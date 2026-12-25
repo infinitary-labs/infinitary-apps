@@ -7,15 +7,35 @@ import Foundation
 /// `PhoneLinkedWordsTests`.
 public enum PhoneLinkedWords {
     public enum Part: Equatable, Sendable {
-        case text(String)
-        case address(String)
+        case text(String, code: Bool = false)
+        case address(String, code: Bool = false)
     }
 
+    private static let codeExpression = try! NSRegularExpression(pattern: PhoneAddressRule.threadCode)
     private static let expression = try! NSRegularExpression(pattern: PhoneAddressRule.pattern, options: [.caseInsensitive])
 
     /// The reply's words in order, each address the opener takes a part of its own. Positions are counted in UTF-16, as
     /// the pattern's matches and the computer's are.
     public static func parts(_ text: String) -> [Part] {
+        guard text.contains("`") else { return linked(text, code: false) }
+        let whole = text as NSString
+        var parts: [Part] = []
+        var cursor = 0
+        for match in codeExpression.matches(in: text, range: NSRange(location: 0, length: whole.length)) {
+            let range = match.range
+            if cursor < range.location {
+                let prefix = whole.substring(with: NSRange(location: cursor, length: range.location - cursor))
+                parts += linked(prefix, code: false)
+            }
+            let command = whole.substring(with: NSRange(location: range.location + 1, length: range.length - 2))
+            parts += linked(command, code: true)
+            cursor = NSMaxRange(range)
+        }
+        if cursor < whole.length { parts += linked(whole.substring(from: cursor), code: false) }
+        return parts
+    }
+
+    private static func linked(_ text: String, code: Bool) -> [Part] {
         let whole = text as NSString
         var parts: [Part] = []
         var cursor = 0
@@ -23,12 +43,12 @@ public enum PhoneLinkedWords {
             let address = trimmed(whole.substring(with: match.range))
             guard !address.isEmpty, opens(address) else { continue }
             if match.range.location > cursor {
-                parts.append(.text(whole.substring(with: NSRange(location: cursor, length: match.range.location - cursor))))
+                parts.append(.text(whole.substring(with: NSRange(location: cursor, length: match.range.location - cursor)), code: code))
             }
-            parts.append(.address(address))
+            parts.append(.address(address, code: code))
             cursor = match.range.location + (address as NSString).length
         }
-        if cursor < whole.length { parts.append(.text(whole.substring(from: cursor))) }
+        if cursor < whole.length { parts.append(.text(whole.substring(from: cursor), code: code)) }
         return parts
     }
 

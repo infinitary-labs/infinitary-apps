@@ -710,6 +710,7 @@ object PhoneSSHCommand {
 }
 
 object PhoneAddressRule {
+    const val threadCode = "(?<!`)`[^`\\r\\n]+`(?!`)"
     const val pattern = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+"
     const val trailing = ".,;:!?'"
     val closers: Map<Char, Char> = mapOf(')' to '(', ']' to '[', '}' to '{')

@@ -150,8 +150,10 @@ internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: In
         horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(PhoneCardWords.threadWho[who] ?: who, style = PhoneFonts.mono, color = whoColor(who))
+        val words = PhoneSentLine.words(last)
         Text(
-            PhoneSentLine.cue(last), style = PhoneFonts.caption.ownDirectionFromLeading(), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            if (words.isBlank()) AnnotatedString(PhoneSentLine.cue(last)) else linkedWords(words),
+            style = PhoneFonts.caption.ownDirectionFromLeading(), maxLines = 1, overflow = TextOverflow.Ellipsis,
             color = if (who == "host") palette.muted else palette.secondary, modifier = Modifier.weight(1f),
         )
         Text(state, style = PhoneFonts.mono, color = if (unread > 0 && !working) palette.accent else palette.muted)
@@ -471,16 +473,17 @@ private fun ThreadLine(session: PhoneSession, message: JsonElement, onNote: (sus
     }
 }
 
-/**
- * A reply's words with each address the safe opener takes a link, split where the computer splits them
- * (`PhoneLinkedWords`), as the iPhone's `linkedWords`; a press, or Enter on a focused link, opens it in the default browser.
- */
-internal fun linkedWords(text: String, accent: Color): AnnotatedString = buildAnnotatedString {
-    for (part in PhoneLinkedWords.parts(text)) when (part) {
-        is PhoneLinkedWords.Part.Text -> append(part.value)
-        is PhoneLinkedWords.Part.Address -> withLink(
-            LinkAnnotation.Url(part.value, TextLinkStyles(SpanStyle(color = accent, textDecoration = TextDecoration.Underline))),
-        ) { append(part.value) }
+/** The face turns the card over as one button, so only the open thread supplies a link color and enables taps. */
+internal fun linkedWords(text: String, accent: Color? = null): AnnotatedString = buildAnnotatedString {
+    for (part in PhoneLinkedWords.parts(text)) {
+        val start = length
+        when (part) {
+            is PhoneLinkedWords.Part.Text -> append(part.value)
+            is PhoneLinkedWords.Part.Address -> if (accent == null) append(part.value) else withLink(
+                LinkAnnotation.Url(part.value, TextLinkStyles(SpanStyle(color = accent, textDecoration = TextDecoration.Underline))),
+            ) { append(part.value) }
+        }
+        if (part.code) addStyle(SpanStyle(fontFamily = PhoneFonts.data), start, length)
     }
 }
 

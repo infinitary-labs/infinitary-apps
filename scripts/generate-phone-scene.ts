@@ -128,7 +128,7 @@ try {
   const { arrangePanels, RAIL_SLOTS } = await runner.import<typeof import("../src/shared/panelArrangement.ts")>(join(REPO_ROOT, "src/shared/panelArrangement.ts"));
   const { offForFocus, panelShowsIn } = await runner.import<typeof import("../src/shared/panelProjects.ts")>(join(REPO_ROOT, "src/shared/panelProjects.ts"));
   const { isPanelHidden } = await runner.import<typeof import("../src/shared/preferences.ts")>(join(REPO_ROOT, "src/shared/preferences.ts"));
-  const { OPEN_EXTERNAL_HREF_MAX, splitCardBodyUrls } = await runner.import<typeof import("../src/shared/linkify.ts")>(join(REPO_ROOT, "src/shared/linkify.ts"));
+  const { OPEN_EXTERNAL_HREF_MAX, splitCardBodyUrls, threadSpans } = await runner.import<typeof import("../src/shared/linkify.ts")>(join(REPO_ROOT, "src/shared/linkify.ts"));
   const outputs = {
     "ios/Infinitary/InfinitaryApp/PhoneSceneData.generated.json": {
       orbit: DEFAULT_ORBIT, remoteTrip: REMOTE_TRIP, program: Object.fromEntries(Object.entries(CONSTELLATION).filter(([, value]) => typeof value === "number")),
@@ -189,10 +189,18 @@ try {
       "Two lines\nhttps://openrouter.ai/activity\nend",
       "HTTPS://OpenRouter.ai/Keys in capitals 🚢 then https://openrouter.ai/models?order=top&q=neon#list!",
       "Done, thanks.",
+      // #2545: exercise the desktop reply split in both native kits, including a link inside a command.
+      "Run `git status` or `git diff`. A lone backtick: `",
+      "打开 `curl https://example.org/docs` or see https://example.org/help.",
+      "Keep ``double`` and `two\nlines` literal.",
       // Issue #699: an address the thread's opener can carry stays a link; one character past that cap stays words.
       address(OPEN_EXTERNAL_HREF_MAX),
       address(OPEN_EXTERNAL_HREF_MAX + 1),
-    ].map((text) => ({ text, parts: splitCardBodyUrls(text) }));
+    ].map((text) => ({
+      text,
+      parts: threadSpans(text).flatMap(({ value, code }) =>
+        splitCardBodyUrls(value).map((part) => code ? { ...part, code } : part)),
+    }));
   }
   /** INF-3830 piece 2: the computer's rails read as one column, left top to right bottom, for the phone's panel order to replay. */
   function panelOrderReadings() {

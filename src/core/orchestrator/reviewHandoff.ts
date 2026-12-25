@@ -78,6 +78,7 @@ const LEFT_OUT_WORDS: Partial<Record<ReviewBriefPartKey, string>> = {
   constraints: "the constraints and delivery note this review was started with",
   instruction: "the review instructions",
   coverage: "the checklist rules",
+  changeSections: "what to also check for the files the change touches",
   honor: "how to honor the captain's decisions",
   validationRules: "the live-validation rules",
   pushCondition: "the push condition",
@@ -121,6 +122,8 @@ export function renderReviewHandoff(input: {
   for (const key of ["scope", "outgrown", "coverage"] as const)
     if (changed(key)) lines.push(...part(key));
   if (moved || changed("checklist")) lines.push("", ...checklistLines(input));
+  if (changed("changeSections") && part("changeSections").length > 0)
+    lines.push("", ...part("changeSections"));
   if (changed("verdict"))
     lines.push(
       "",

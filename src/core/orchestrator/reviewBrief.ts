@@ -93,6 +93,8 @@ export type ReviewBriefFacts = {
   evidenceDir?: string;
   /** Committed paths at the assigned head, or null when that commit is not local. */
   changedFiles: string[] | null;
+  /** The runbook sections served for the files the change touches (docs/runbooks.md, "Reach by file names"). */
+  changeSections?: string[];
   /**
    * The commits and paths between the version a reviewer conversation last
    * read and the assigned head, read where the working copy lives; absent
@@ -397,6 +399,7 @@ export type ReviewBriefPartKey =
   | "outgrown"
   | "coverage"
   | "checklist"
+  | "changeSections"
   | "verdict"
   | "honor"
   | "history"
@@ -574,6 +577,18 @@ export function reviewBriefParts(
           : []),
         "",
       ],
+    },
+    {
+      key: "changeSections",
+      // A proof read judges no code, so what to look for in the code is left out.
+      lines:
+        proofRead || !facts.changeSections?.length
+          ? []
+          : [
+              // i18n-exempt: served to the reviewer crewmate in its brief, stays English
+              "Also check this, for the files the change touches:",
+              ...facts.changeSections.flatMap((section) => [section, ""]),
+            ],
     },
     {
       key: "verdict",

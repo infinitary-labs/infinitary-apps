@@ -1,10 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ResourceObservation } from "@shared/resources";
-import { afterEach, describe, expect, it } from "vitest";
+import { RESOURCE_REFRESH_MS, type ResourceObservation } from "@shared/resources";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { NEVER_A_TASKS_WHY, NOT_SIGNALLED, NOT_THE_TASKS } from "./groupOwners";
-import { type LoadJobs, stopLoadGroup } from "./loadGroup";
+import { type LoadJobs, loadGroupExists, stopLoadGroup } from "./loadGroup";
 import { LoadLine } from "./loadLine";
 import type { Held } from "./loadRunCalls";
 import { ProcessAttribution, type ProcessReading, processesFromPs } from "./processResources";
@@ -84,6 +84,8 @@ function table(): ProcessReading[] {
 const cleanups: (() => void)[] = [];
 afterEach(() => {
   for (const cleanup of cleanups.splice(0).reverse()) cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 
 /** The owners the app keeps for the programs in `TABLE`. */
@@ -107,6 +109,8 @@ function open(saved: Held[] = [], rows = table(), jobs?: LoadJobs) {
   const stateFile = join(dir, "holds.json");
   if (saved.length) writeFileSync(stateFile, JSON.stringify(saved));
   const signals: [number, string][] = [];
+  /** The groups the line asked the system about, whether each still exists. */
+  const asked = new Set<number>();
   const clock = { now: 0 };
   const living = new Set(rows.map((each) => each.group));
   const shells = crewShells();
@@ -115,7 +119,10 @@ function open(saved: Held[] = [], rows = table(), jobs?: LoadJobs) {
     now: () => clock.now,
     wallClock: () => Date.parse("2026-12-24T16:40:00-08:00") + clock.now,
     processes: async () => rows.filter((each) => living.has(each.group)),
-    groupExists: (group) => living.has(group),
+    groupExists: (group) => {
+      asked.add(group);
+      return living.has(group);
+    },
     owners: { shells: (group) => shells.of(group), app: APP },
     ...(jobs ? { jobs } : {}),
     stopGroup: (group, signal) => {
@@ -128,6 +135,8 @@ function open(saved: Held[] = [], rows = table(), jobs?: LoadJobs) {
     line,
     clock,
     signals,
+    asked,
+    living,
     rows,
     holds: (): number[] => line.snapshot().runs.map((run) => heldPid(line, run.taskId, run.id)),
     saved: (): Held[] => JSON.parse(readFileSync(stateFile, "utf8")),
@@ -205,6 +214,8 @@ describe("whose process group a run is", () => {
     launch?: Held["launch"];
     stays: "from the open" | "from the first reading" | "no";
     signalled: boolean;
+    /** Whether the line may ask the system if the group still exists, which is a signal too. */
+    askedAbout: boolean;
   }[] = [
     {
       what: "the system's first process",
@@ -212,13 +223,21 @@ describe("whose process group a run is", () => {
       started: "Fri Dec  4 18:15:59 2026",
       stays: "no",
       signalled: false,
+      askedAbout: false,
     },
-    { what: "the app's own group", pid: APP, stays: "from the first reading", signalled: false },
+    {
+      what: "the app's own group",
+      pid: APP,
+      stays: "from the first reading",
+      signalled: false,
+      askedAbout: false,
+    },
     {
       what: "the group of a program above the app",
       pid: 39000,
       stays: "from the first reading",
       signalled: false,
+      askedAbout: false,
     },
     {
       what: "the app's own group, marked owned",
@@ -226,14 +245,22 @@ describe("whose process group a run is", () => {
       owned: true,
       stays: "from the first reading",
       signalled: false,
+      askedAbout: true,
     },
-    { what: "the person's editor", pid: 880, stays: "from the open", signalled: false },
+    {
+      what: "the person's editor",
+      pid: 880,
+      stays: "from the open",
+      signalled: false,
+      askedAbout: false,
+    },
     {
       what: "a run this app saved",
       pid: 61208,
       owned: true,
       stays: "from the open",
       signalled: true,
+      askedAbout: true,
     },
     {
       what: "a run an earlier app saved with its verified launch",
@@ -241,6 +268,7 @@ describe("whose process group a run is", () => {
       launch: { pid: 66001, started: BIRTH },
       stays: "from the open",
       signalled: true,
+      askedAbout: true,
     },
   ];
 
@@ -285,6 +313,51 @@ describe("whose process group a run is", () => {
           for (const cleanup of cleanups.splice(0).reverse()) cleanup();
         }
     expect(cases).toBe(28);
+  });
+
+  // A saved hold on process 1 had the line's 2-second watch call `kill(-1, 0)`, which walks every
+  // process on the computer and froze the app for up to 15 seconds (INF-17511's reading).
+  it("asks the system whether a saved run's group exists only where it was shown to be its task's", async () => {
+    vi.useFakeTimers();
+    let cases = 0;
+    for (const { what, pid, started, owned, launch, askedAbout, stays } of SAVED)
+      for (const state of ["running", "waiting"] as const) {
+        cases++;
+        const named = `${what}, ${state}`;
+        const caller = { pid: 61207, started: BIRTH };
+        const { line, asked, holds, living, rows } = open([
+          {
+            id: "3e0b7a52-93f1-4d08-8f5c-6a1d20c4be97",
+            taskId: "task-a",
+            demand,
+            pid,
+            started: started ?? BIRTH,
+            state,
+            caller,
+            joined: Date.parse("2026-12-24T16:17:51-08:00"),
+            ...(owned ? { owned } : {}),
+            ...(launch ? { launch } : {}),
+          },
+        ]);
+        // Its wrapper asks for its peak too, which waits for the group to end.
+        const peak = line
+          .forTask("task-a")
+          .peak(caller.pid)
+          .catch(() => undefined);
+        await vi.advanceTimersByTimeAsync(3 * RESOURCE_REFRESH_MS);
+        await peak;
+        expect([...asked], named).toEqual(askedAbout ? [pid] : []);
+        expect(holds(), named).toEqual(stays === "no" ? [] : [pid]);
+        // The program ends, and the next process table no longer lists its group.
+        living.delete(pid);
+        line.observe(
+          reading,
+          rows.filter((each) => each.group !== pid),
+        );
+        expect(holds(), named).toEqual([]);
+        for (const cleanup of cleanups.splice(0).reverse()) cleanup();
+      }
+    expect(cases).toBe(14);
   });
 
   // On Windows no wrapper sends a launch: the line reads one from the table, whoever's program
@@ -342,6 +415,14 @@ describe("whose process group a run is", () => {
     expect(sent).toEqual([]);
     stop(61208, "SIGTERM");
     expect(sent).toEqual([[-61208, "SIGTERM"]]);
+  });
+
+  it("never asks the system whether group 1 or below exists, whoever asks", () => {
+    const asked = vi.spyOn(process, "kill").mockReturnValue(true);
+    for (const group of [1, 0, -1, Number.NaN]) expect(loadGroupExists(group)).toBe(false);
+    expect(asked).not.toHaveBeenCalled();
+    expect(loadGroupExists(61208)).toBe(true);
+    expect(asked.mock.calls).toEqual([[-61208, 0]]);
   });
 });
 

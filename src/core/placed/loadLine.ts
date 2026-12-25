@@ -435,7 +435,7 @@ export class LoadLine {
       commit: (next, why, keep, ending) => this.commit(next, why, keep, ending),
       processes: () => (options.processes ?? readProcesses)(),
       rowsFor: (pid) => this.rowsFor(pid),
-      groupExists: (group) => (options.groupExists ?? loadGroupExists)(group),
+      groupLives: (held) => this.groupLives(held),
       owners: options.owners,
       stopGroup: () => options.stopGroup ?? stopLoadGroup(this.jobs()),
       cancelling: this.cancelling,
@@ -1617,6 +1617,16 @@ export class LoadLine {
     );
   }
 
+  /**
+   * Whether a run's group still exists. On a Mac and Linux asking is a signal, so a group not
+   * shown to be its task's is not asked: that hold leaves with the first process table that
+   * lists no living program in its group (`observe`). On Windows the question reads a job.
+   */
+  private groupLives(held: Held): boolean {
+    if (hostPlatform() !== "win32" && !shownTheTasks(held, this.options.owners)) return true;
+    return (this.options.groupExists ?? loadGroupExists)(held.pid);
+  }
+
   private jobs(): LoadJobs | undefined {
     return this.options.jobs ?? (hostPlatform() === "win32" ? windowsJobs : undefined);
   }
@@ -1626,8 +1636,7 @@ export class LoadLine {
     const pass = () => {
       if (!this.recover()) return;
       try {
-        const exists = this.options.groupExists ?? loadGroupExists;
-        this.commit(this.held.filter((held) => exists(held.pid)));
+        this.commit(this.held.filter((held) => this.groupLives(held)));
         this.admit();
         if (!this.active && this.timer) {
           clearInterval(this.timer);

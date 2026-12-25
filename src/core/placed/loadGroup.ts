@@ -6,10 +6,13 @@ import { windowsJobs } from "./windowsProcesses";
 
 /**
  * Signal zero observes existence only. It never kills, pauses or changes scheduling.
+ * Group 1 is never asked about: `kill(-1, 0)` walks every process on the computer, which
+ * held the app's main thread for up to 15 s on a busy Mac, every 2 seconds.
  * Windows has no process groups: there the group is the job the app made, and
  * it exists while a program is in it.
  */
 export function loadGroupExists(group: number): boolean {
+  if (neverATasks(group)) return false;
   if (hostPlatform() === "win32") return windowsJobs.exists(group);
   try {
     process.kill(-group, 0);

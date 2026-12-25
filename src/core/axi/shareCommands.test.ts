@@ -1,0 +1,46 @@
+import { decode } from "@toon-format/toon";
+import { expect, it, vi } from "vitest";
+import { channelFixture, shell } from "../../../tests/helpers/axiChannelFixture";
+import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
+import { deferred } from "../../../tests/helpers/deferred";
+import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
+import { SHELL_CAP_ENV } from "./channel";
+
+/**
+ * A bug the share journey showed on a slow runner: an answer past the
+ * shell's limit is kept for the task's next command, and the share command
+ * dropped it there and said to run the same command again, so a draft that
+ * is always slow could never be read. Through the real launcher, channel and
+ * command process; the share behind them answers when the test says.
+ */
+const { openChannel } = channelFixture(bundleAxiProcess);
+const LIMIT = { [SHELL_CAP_ENV]: "1500" };
+
+it("hands a slow draft's answer to the next share command, once, and drafts only once", async () => {
+  const kept = deferred<ShareAnswer>();
+  const draft = vi.fn(() => kept.promise);
+  const status = vi.fn(async (): Promise<ShareAnswer> => ({ data: { state: "not sent" } }));
+  const share = { draft, status } as unknown as TaskShare;
+  const granted = (await openChannel()).grant("task-a", { share });
+  const run = (...args: string[]) => shell(granted, args, LIMIT, "infinitary-share-axi");
+  const drafting = ["draft", "--folder", "/x/clock", "--name", "Tokyo"];
+  const facts = ["--description", "Shows the time in Tokyo.", "--license", "MIT"];
+
+  const slow = await run(...drafting, ...facts);
+  expect(slow.exitCode).toBe(0);
+  expect(decode(slow.stdout)).toMatchObject({ running: "draft" });
+
+  const early = await run("status");
+  expect(early.exitCode).toBe(1);
+  expect(decode(early.stdout)).toMatchObject({ code: "BUSY" });
+
+  kept.resolve({ data: { ask: "wa1f2e3d4c5b6a" } });
+  const read = await run("status");
+  expect(read.exitCode).toBe(0);
+  expect(read.stdout).toContain("ask: wa1f2e3d4c5b6a");
+  expect(read.stdout).toContain("Your earlier draft finished, so this status was not run");
+  expect(status).not.toHaveBeenCalled();
+
+  expect(decode((await run("status")).stdout)).toMatchObject({ state: "not sent" });
+  expect(draft).toHaveBeenCalledTimes(1);
+});

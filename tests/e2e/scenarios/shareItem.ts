@@ -48,7 +48,11 @@ export const shareItem: Scenario =
       (body.includes(SHARE_ASKED) ? "tokyo-clock" : undefined);
     if (!item || !folder) return undefined;
     const [, kind, name = ""] = item;
-    const { results } = sinceLastUser(body);
+    // An answer past the shell's limit is kept for the task's next share command, which reads it.
+    const late = (one: string) => /running: (?:draft|status)|is still running, so this/.test(one);
+    const said = sinceLastUser(body).results;
+    if (late(said.at(-1) ?? "")) return bash(`${SHARE_COMMAND} status`);
+    const results = said.filter((one) => !late(one));
     const last = results.at(-1) ?? "";
     if (latestUserTail.includes(WRITE_ANSWERED_LEAD)) {
       if (results.length === 0)

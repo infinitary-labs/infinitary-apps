@@ -58,19 +58,41 @@ const HELP = [
   "Read the share-item skill for the steps and the card",
 ];
 
-function output(reply: ShareReply): string {
-  if (reply.kind !== "answer")
-    throw new AxiError(
-      "The answer did not come back in time. Run the same command again to read it.",
-      "BUSY",
-    );
-  const { answer } = reply;
+function answered(answer: ShareAnswer, lead = ""): string {
   if (answer.refused)
     throw new AxiError(
-      answer.text ?? "Refused.",
+      `${lead ? `${lead}: ` : ""}${answer.text ?? "Refused."}`,
       answer.refused === "invalid" ? "VALIDATION_ERROR" : "REFUSED",
     );
-  return `${encode(answer.data ?? {})}\n${encode({ help: HELP })}\n`;
+  return `${lead ? `${encode({ earlier: lead })}\n` : ""}${encode(answer.data ?? {})}\n${encode({ help: HELP })}\n`;
+}
+
+/** What one command prints for the app's reply: the answer, or how a kept one stands. */
+function output(command: string, reply: ShareReply): string {
+  // i18n-exempt: the share command's answers are read by a crewmate, in English
+  switch (reply.kind) {
+    case "answer":
+      return answered(reply.answer);
+    case "running":
+      return `${encode({
+        running: command,
+        note: `The app is still working past this shell's time limit; its answer is kept for your next \`${SHARE_COMMAND}\` command that asks the app.`,
+        help: [`Run \`${SHARE_COMMAND} status\` to read the answer of ${command} once it finishes`],
+      })}\n`;
+    case "earlier":
+      return answered(
+        reply.answer,
+        reply.command === command
+          ? `Your earlier ${command} finished`
+          : `Your earlier ${reply.command} finished, so this ${command} was not run; run it again if you still need it`,
+      );
+    case "busy":
+      throw new AxiError(
+        `Your earlier ${reply.command} is still running, so this ${command} was not run`,
+        "BUSY",
+        [`Run \`${SHARE_COMMAND} status\` to read the earlier answer once it finishes`],
+      );
+  }
 }
 
 function required(args: AxiArguments, flag: string, what: string): string {
@@ -108,7 +130,8 @@ export function shareAxi(
         usage: "list",
         description:
           "The panels and runbooks in the captain's own workspace: kind, id, name, folder.",
-        run: async (_args, connection) => output(await connection.call("list", "share.list", {})),
+        run: async (_args, connection) =>
+          output("list", await connection.call("list", "share.list", {})),
       },
       check: {
         usage: "check --folder <full path> [--public <word>]",
@@ -117,6 +140,7 @@ export function shareAxi(
         flags: { "--folder": "value", "--public": "values" },
         run: async (args, connection) =>
           output(
+            "check",
             await connection.call("check", "share.check", {
               folder: required(args, "--folder", "the panel's or runbook's folder"),
               meantPublic: meantPublic(args),
@@ -139,6 +163,7 @@ export function shareAxi(
           const repository = optional(args, "--repository");
           // i18n-exempt: the crewmate command's usage and refusals
           return output(
+            "draft",
             await connection.call("draft", "share.draft", {
               folder: required(args, "--folder", "the panel's or runbook's folder"),
               name: required(args, "--name", "its public name"),
@@ -157,7 +182,7 @@ export function shareAxi(
         run: async (args, connection) => {
           const [id] = args.positional;
           if (!id) throw new AxiError("Name the listing by its id.", "VALIDATION_ERROR", HELP);
-          return output(await connection.call("withdraw", "share.withdraw", { id }));
+          return output("withdraw", await connection.call("withdraw", "share.withdraw", { id }));
         },
       },
       status: {
@@ -167,7 +192,10 @@ export function shareAxi(
         flags: { "--id": "value" },
         run: async (args, connection) => {
           const id = optional(args, "--id");
-          return output(await connection.call("status", "share.status", id ? { id } : {}));
+          return output(
+            "status",
+            await connection.call("status", "share.status", id ? { id } : {}),
+          );
         },
       },
       finish: {
@@ -175,7 +203,7 @@ export function shareAxi(
         description:
           "Go on with a share that stopped partway after the captain's click, from where it stopped, making nothing twice.",
         run: async (_args, connection) =>
-          output(await connection.call("finish", "share.finish", {})),
+          output("finish", await connection.call("finish", "share.finish", {})),
       },
     },
   };

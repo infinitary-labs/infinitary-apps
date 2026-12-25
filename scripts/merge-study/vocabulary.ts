@@ -17,7 +17,7 @@ function words(text: string) {
 // Check containment in both directions, not Jaccard: padding a copied sentence cannot hide it.
 export function checkPools(pools: Pools) {
   const sizes = { training: 24, development: 10, "held-out": 20 };
-  const frozen = new Set(original(1));
+  const frozen = new Set<string>(original(1));
   const earlier = new Map<string, Set<string>>();
   for (const split of splits) {
     const v = pools[split];

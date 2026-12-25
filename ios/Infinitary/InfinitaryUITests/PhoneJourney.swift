@@ -559,7 +559,11 @@ import XCTest
             // A stale element is scrolled, never asked whether it is hittable: XCTest takes its hit point from the same
             // stale frames, and when they put the element outside an ancestor's frame, as the body's choice once read below
             // its page's container, XCTest records "Activation point invalid" as a test failure instead of answering false.
-            if !stale && element.isHittable { return }
+            // While a card is read its scroller runs to the screen's edge, 8 points past the card's, where a tap presses nothing
+            // (docs/ios.md, "Reading a card nearly full screen"); a control whose middle, where a tap lands, stands there
+            // still reads hittable, so it is scrolled on.
+            let underEdge = !view.isNull && element.exists && element.frame.midY > view.maxY - 8 && app.staticTexts["card-head-count"].exists
+            if !stale && !underEdge && element.isHittable { return }
             // Use the card's actual viewport: a whole-screen swipe hits the keyboard while replying.
             let down = stale || (element.exists && !view.isNull && element.frame.maxY < view.minY)
             if view.isNull { if down { scroll.swipeDown() } else { scroll.swipeUp() }; continue }

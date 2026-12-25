@@ -47,12 +47,21 @@ it("reads what the sweep needs first, then what the board shows, and nothing on 
   file("soundings", OLD, { parentId: "survey", closed: true });
   tasks.close("survey", { status: "done", reason: "answered", actor: "captain" });
   file("origin", OLD, { closed: true });
+  file("almanac", OLD, { closed: true });
   file("unrelated", OLD, { closed: true });
-  file("tides", NOW, { closed: true });
-  file("harbour", NOW);
+  // The part closed this week, the work it belongs to before.
+  file("regatta", OLD);
+  file("tides", NOW, { parentId: "regatta", closed: true });
+  clock = OLD;
+  tasks.close("regatta", { status: "done", reason: "answered", actor: "captain" });
+  file("harbour", OLD);
   file("gauge", NOW, { parentId: "harbour" });
+  // Work closed with a part still planned under it.
+  clock = OLD;
+  tasks.close("harbour", { status: "done", reason: "answered", actor: "captain" });
   tasks.graph.link("survey", "gauge", "blocks", "firstmate");
-  tasks.graph.link("origin", "tides", "discovered-from", "firstmate");
+  tasks.graph.link("tides", "origin", "discovered-from", "firstmate");
+  tasks.graph.link("almanac", "tides", "related", "firstmate");
 
   const through = vi.spyOn(sqliteThread(), "through");
   const onMainThread: string[] = [];
@@ -61,9 +70,17 @@ it("reads what the sweep needs first, then what the board shows, and nothing on 
     const reads = startReadsAhead(db, NOW - BOARD_RECENT_MS);
     await reads.sweep;
     // The live tasks' own records are read before this (`readLiveTasksAhead`).
-    expect(readAhead(through)).toEqual(["soundings", "survey"]);
+    expect(readAhead(through)).toEqual(["harbour", "soundings", "survey"]);
     await reads.board;
-    expect(readAhead(through)).toEqual(["origin", "soundings", "survey", "tides"]);
+    expect(readAhead(through)).toEqual([
+      "almanac",
+      "harbour",
+      "origin",
+      "regatta",
+      "soundings",
+      "survey",
+      "tides",
+    ]);
     await reads.stop();
   } finally {
     restore();

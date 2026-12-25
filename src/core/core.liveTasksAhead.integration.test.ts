@@ -84,8 +84,16 @@ it("a start has read the closed tasks its idle sweep and its first board read ah
   closeSurvey();
   closed("question", { kind: "decision" })();
   closed("origin")();
+  closed("almanac")();
+  // The part closed this week, the work it belongs to before.
+  const closeRegatta = closed("regatta");
+  const closeTides = closed("tides", { parentId: "regatta" });
+  const old = at;
   at = Date.now() - 1_000;
-  closed("tides")();
+  closeTides();
+  at = old;
+  closeRegatta();
+  at = Date.now() - 1_000;
   seedTask(tasks, {
     id: "gauge",
     title: "Read the harbour gauge",
@@ -96,8 +104,9 @@ it("a start has read the closed tasks its idle sweep and its first board read ah
   });
   tasks.graph.link("survey", "gauge", "blocks", "firstmate");
   tasks.graph.link("question", "gauge", "related", "firstmate");
-  tasks.graph.link("origin", "tides", "discovered-from", "firstmate");
-  const closedIds = ["survey", "soundings", "question", "origin", "tides"];
+  tasks.graph.link("tides", "origin", "discovered-from", "firstmate");
+  tasks.graph.link("almanac", "tides", "related", "firstmate");
+  const closedIds = ["survey", "soundings", "question", "origin", "almanac", "regatta", "tides"];
 
   const ahead = new Set<string>();
   const thread = sqliteThread();
@@ -138,11 +147,11 @@ it("a start has read the closed tasks its idle sweep and its first board read ah
     const core = await startCore(fakeHost(home, true).host);
     try {
       const board = await core.dispatch("inf:tasks:board", []);
-      expect(board.tasks.map((task) => task.id).sort()).toEqual(["gauge", "tides"]);
+      expect(board.tasks.map((task) => task.id).sort()).toEqual(["gauge", "regatta", "tides"]);
       const readBy = (name: typeof by) =>
         new Set(read.filter((each) => each.by === name).map((each) => each.id));
       expect(readBy("sweep")).toEqual(new Set(["survey", "soundings", "question"]));
-      expect(readBy("board")).toEqual(new Set(["origin", "tides"]));
+      expect(readBy("board")).toEqual(new Set(["origin", "almanac", "regatta", "tides"]));
       expect(read.filter((each) => !each.ahead)).toEqual([]);
     } finally {
       await core.dispose();

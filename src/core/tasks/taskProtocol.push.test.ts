@@ -903,7 +903,7 @@ describe("a board pushed from nothing", () => {
     f.db.close();
   });
 
-  /** Live tasks filed from work closed long before the week, which the board reads as the other end of a link. */
+  /** Two live tasks crewmates filed from work closed long before the week, which each row names (`foundOn`). */
   const filedFromOldWork = (f: ReturnType<typeof turnByTurn>, ends: number) => {
     const day = 24 * 60 * 60 * 1000;
     const origins = Array.from({ length: ends }, (_, at) => `origin-${at}`);
@@ -915,7 +915,7 @@ describe("a board pushed from nothing", () => {
     for (const id of ["notes", "changes"])
       f.tasks.create({ id, title: `Draft the ${id}`, prompt: "Draft it", repoId: "r1" });
     for (const [at, id] of origins.entries())
-      f.tasks.graph.link(id, at % 2 ? "changes" : "notes", "discovered-from", "firstmate");
+      f.tasks.graph.link(at % 2 ? "changes" : "notes", id, "discovered-from", "crewmate");
     return origins;
   };
 
@@ -935,12 +935,10 @@ describe("a board pushed from nothing", () => {
     } finally {
       getMany.mockRestore();
     }
-    expect(read.filter((ids) => ids.length > 0)).toEqual([
-      ["notes", "changes"],
-      origins.slice(0, 2),
-      origins.slice(2, 4),
-      origins.slice(4),
-    ]);
+    const [rows, ...ends] = read.filter((ids) => ids.length > 0);
+    expect(rows).toEqual(["notes", "changes"]);
+    expect(ends.map((ids) => ids.length)).toEqual([2, 2, 1]);
+    expect(ends.flat().toSorted()).toEqual(origins);
     await f.settle();
     expect(f.boards()).toEqual([f.fresh()]);
     f.protocol.dispose();
@@ -1005,15 +1003,15 @@ describe("a board pushed from nothing", () => {
     const writes: Record<string, (f: ReturnType<typeof turnByTurn>, end: string) => void> = {
       "the task removed": (f, end) => f.tasks.archive.discardFailedSpawn(end),
       "its link removed": (f, end) => {
-        for (const link of f.tasks.graph.linksFrom(end))
+        for (const link of f.tasks.graph.linksTo(end))
           f.tasks.graph.unlink(link.fromId, link.toId, link.type, "firstmate");
       },
-      "a second link from it added": (f, end) => {
-        f.tasks.graph.link(end, "changes", "related", "firstmate");
+      "a second link to it added": (f, end) => {
+        f.tasks.graph.link("changes", end, "related", "firstmate");
       },
-      "the task it leads to closed": (f, end) => {
-        const to = f.tasks.graph.linksFrom(end)[0]?.toId as string;
-        f.tasks.close(to, { status: "dropped", reason: "cancelled", actor: "captain" });
+      "the task filed from it closed": (f, end) => {
+        const filed = f.tasks.graph.linksTo(end)[0]?.fromId as string;
+        f.tasks.close(filed, { status: "dropped", reason: "cancelled", actor: "captain" });
       },
     };
     const pushed = () => new Promise((resolve) => setTimeout(resolve, 0));

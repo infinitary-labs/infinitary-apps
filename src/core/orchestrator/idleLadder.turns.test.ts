@@ -141,7 +141,22 @@ describe("the start's idle sweep, a page of tasks per turn (INF-17647)", () => {
     expect(idleWakes(h.ops)).toEqual([]);
   });
 
-  it("takes down the card of a part that started between its page's turn and the last", async () => {
+  it("says nothing of a part closed since the sweep began", async () => {
+    const h = harness();
+    const [closed, open] = h.workstream(2) as [string, string];
+    await h.sweep();
+    clock.now += STALL_WAKE_MS;
+    // The turn of the one page of parts.
+    await h.sweep((turn) => {
+      if (turn === 1)
+        h.tasks.close(closed, { status: "dropped", reason: "cancelled", actor: "captain" });
+    });
+    const told = h.ops.filter((line) => line.includes("is begun work"));
+    expect(told).toHaveLength(1);
+    expect(told[0]).toContain(h.tasks.get(open)?.key);
+  });
+
+  it("takes down the card of a part the captain stopped between its page's turn and the last", async () => {
     const h = harness();
     const [part] = h.workstream(1) as [string];
     for (const later of [0, STALL_WAKE_MS, IDLE_IGNORED_MS, IDLE_IGNORED_MS]) {

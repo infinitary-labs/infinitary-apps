@@ -186,7 +186,10 @@ The contributor's published story is a note without merge actions, not a merge o
 For GitHub contributions, the existing numbered pull request reads retain GitHub's additions, deletions, changed-file total and target commit; neither rendering nor missing totals adds a request.
 The task keeps this optional `upstreamLines` reading separately from local Git figures, and each matching change record exposes it under the version's check facts.
 A note for a non-current request reads that request's own saved facts and target branch, never totals from the currently selected request.
-The contribution note shows its file total beside additions and deletions and uses it only for the matching upstream repository, request number, head and target branch, with its target commit retained in the reading.
+The contribution note shows its file total beside additions and deletions and uses it only for the matching upstream repository,
+request number,
+head and target branch,
+with its target commit retained in the reading.
 GitHub’s `base.sha` is the target tip, not necessarily the merge base used for its diff.
 Absent or mismatched totals leave the line count blank, never replaced with local totals or a guessed zero.
 A numbered fallback supplies an outcome only after its upstream identity is confirmed; an unavailable reading clears the current totals.
@@ -2997,7 +3000,8 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   A project recorded as running no checks arms nothing for a reading where no check ran, and `check_change` says no wake will come ("A project with no checks").
 - **Durable**: the watch is a delivery fact on the task, `ciWatch { head, since, nextAt, tries, failureSeen, queue }`, so it outlives a restart and ends with the task.
   A reading at the head already watched keeps its start.
-  A poll superseded by another reading is discarded and scheduled again without an unreadable wake or ending the active watch; obsolete request failures follow the same fence before sign-in or error classification.
+  A poll superseded by another reading is discarded and scheduled again without an unreadable wake or ending the active watch;
+  obsolete request failures follow the same fence before sign-in or error classification.
   `failureSeen` means the early wake for that head already went, or the crewmate already read a red check, so that wake is not sent again.
 - **Read** on the shared 60 s tick (`CrewWatch.pollCheckWatches`, through `ChangeChecks.readWatched`): every minute for 10 minutes, then every 2, up to the two-hour bound, which leaves out time held in its CI's queue ("Waiting in its CI's queue" below).
 - **Waiting in its CI's queue**: a check the host reports as not started carries `queued` and `queuedAt` (`ForgeCheck`, `checkItemSchema`), a typed host fact: on GitHub a workflow run that is `pending` or `queued` and a check run that is `queued` or `pending` (GitHub sets a check run's `started_at` when it is created, so a waiting one carries no start); on GitLab a pipeline or job that is `created`, `pending` or `waiting_for_resource`; on Bitbucket Pipelines a pipeline none of whose steps has started (`Workflows.waiting`).

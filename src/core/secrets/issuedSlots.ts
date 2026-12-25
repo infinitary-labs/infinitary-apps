@@ -138,17 +138,6 @@ export function slotValues(spend: SlotSpend): Record<string, Buffer> | undefined
   return values;
 }
 
-/**
- * Put a spend's values into a run's delivery map by variable. False when a
- * field is gone, so the run ends before anything starts.
- */
-export function applySlotSpend(values: Record<string, Buffer>, spend: SlotSpend): boolean {
-  const spent = slotValues(spend);
-  if (!spent) return false;
-  Object.assign(values, spent);
-  return true;
-}
-
 /** Fresh copies from a live re-peek, burning the slot; undefined when it may not spend. */
 function claimSlotSpend(
   slots: IssuedSlots,
@@ -235,10 +224,6 @@ export function elsewhereSlotAnswer(
   return { decision: slotDecision(effect) };
 }
 
-/**
- * Fill a producing run's slot from the fields it printed, on success only.
- * Returns the captured field names, and zeroes the run's copies either way.
- */
 /** The bound value from an opened kept secret, or undefined (zeroing a mismatch). */
 export function boundValue(
   opened: { entry: { version: number; revision: string }; value: Buffer } | undefined,
@@ -267,6 +252,10 @@ export function fillLaunched(
   return fillCaptured(slots, spec, asker, outcome.captured, outcome.exitCode === 0);
 }
 
+/**
+ * Fill a producing run's slot from the fields it printed, on success only.
+ * Returns the captured field names, and zeroes the run's copies either way.
+ */
 export function fillCaptured(
   slots: IssuedSlots,
   spec: IssuedCapture | undefined,
@@ -298,9 +287,9 @@ export class IssuedSlots {
   constructor(private readonly now: () => number = Date.now) {}
 
   /**
-   * Copies of the named fields when the slot is live for this task, whatever
-   * successor it is bound to: the pre-check's liveness answer, which carries
-   * no intent. Binding to the successor stays inject's to enforce.
+   * Whether every named field is live in this task's slot, whatever successor
+   * it is bound to: the pre-check's liveness answer, which carries no intent.
+   * Binding to the successor stays inject's to enforce.
    */
   peekAny(slot: string, task: string | undefined, fields: readonly string[]): boolean {
     const held = this.live(slot);

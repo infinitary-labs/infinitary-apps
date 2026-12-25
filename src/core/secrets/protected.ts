@@ -26,15 +26,12 @@ import {
   boundValue,
   claimInto,
   elsewhereSlot,
-  elsewhereSlotAnswer,
   fillLaunched,
   IssuedSlots,
   boundEnv as issuedBoundEnv,
   openKeptValues,
   runSlotSpend,
   type SlotSpend,
-  slotDecision,
-  slotProblem,
 } from "./issuedSlots";
 import { type HistoryItem, type JournalEntry, UseJournal } from "./journal";
 import type { DecisionEntries } from "./keptDecisions";

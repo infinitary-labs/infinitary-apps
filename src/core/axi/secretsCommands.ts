@@ -139,7 +139,7 @@ const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
     usage:
       'check --env \'<JSON references>\' [--from-slot \'<JSON {"slot":"<slot>","as":{"<variable>":"<field>"}}>\'] -- <program> [args...]',
     description:
-      "Check one exact program operation before asking: the same checks inject makes. Asks no one, records nothing and runs nothing. --from-slot checks a successor that spends a captured slot: it always answers ask, since slot runs take no saved decision.",
+      "Check one exact program operation before asking: the same checks inject makes. Asks no one, records nothing and runs nothing. --from-slot checks a successor that spends a captured slot: it answers ask, or never when a saved refusal covers the run, since slot runs take no saved decision.",
     flags: { "--env": "value", "--from-slot": "value" },
     parse: { programAfterDash: true },
     run: async (args, connection) => {

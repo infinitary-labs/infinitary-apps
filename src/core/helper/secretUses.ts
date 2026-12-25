@@ -18,13 +18,13 @@ import type { SecretBringCommand } from "../secrets/bring";
 import type { TaskPageKeys } from "../secrets/bringSource";
 import { SECRET_BRING_WORDS, SECRET_GIVE_COMMAND_WORDS } from "../secrets/commandWords";
 import { canonical } from "../secrets/custody";
-import { boundEnv } from "../secrets/issuedSlots";
 import {
   type SecretGiveAnswer,
   type SecretGiveCommand,
   type SecretGiveStatus,
   validSecretGive,
 } from "../secrets/give";
+import { boundEnv, slotDecision } from "../secrets/issuedSlots";
 import {
   copiedSlots,
   type LaunchResult,
@@ -278,9 +278,8 @@ export class SecretUsesThere implements SecretsCommand {
       const slotRun = copied.fromSlot !== undefined;
       const copies = !slotRun && answer.check.inPlace ? [] : copiedSlots(facts);
       return {
-        // A slot successor takes no saved decision, whatever the home's
-        // saved-decision answer for its kept references says.
-        decision: slotRun ? "ask" : answer.check.decision,
+        // A slot successor takes no saved decision, but a saved Never still refuses it.
+        decision: slotRun ? slotDecision(answer.check.decision) : answer.check.decision,
         ...(!slotRun && answer.check.allowedBy ? { allowedBy: answer.check.allowedBy } : {}),
         program: facts.executable.path,
         ...(facts.interpreter ? { interpreter: facts.interpreter.path } : {}),
@@ -294,7 +293,8 @@ export class SecretUsesThere implements SecretsCommand {
         ...(copies.length > 0 ? { copies } : {}),
         // The home says its card offers Allow for this task, which starts the
         // run where it is; in place, only a script and file arguments leave their copies.
-        ...(answer.check.firstInPlace &&
+        ...(!slotRun &&
+        answer.check.firstInPlace &&
         copies.some((slot) => slot === "script" || slot === "files")
           ? { firstInPlace: true as const }
           : {}),

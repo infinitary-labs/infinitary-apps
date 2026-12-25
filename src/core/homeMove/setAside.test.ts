@@ -17,8 +17,9 @@ import { SetAsideFolders, setAsideOnWork } from "./setAside";
 
 /**
  * INF-17241's goal: the person can free what a settled move or join set
- * aside (docs/devices.md, "What a move set aside"). When it may go is
- * `setAside.bounded.test.ts`'s; this file holds what is listed and what goes.
+ * aside (docs/devices.md, "What a move set aside"). When a folder may go and
+ * what of it stays are `setAside.bounded.test.ts`'s; this file holds what is
+ * listed, and that a removal takes one folder and answers orders.
  */
 
 const JOINED = "joined-1797280290473";
@@ -41,12 +42,12 @@ function computer() {
   return { homeData, away };
 }
 
-function foldersOf(homeData: string, takeOver: string | null = null) {
+function foldersOf(homeData: string) {
   return new SetAsideFolders({
     homeData,
     trashDir: join(homeData, "worktree-trash"),
     deleteInBackground: (dir) => rmSync(dir, { recursive: true, force: true }),
-    takeOver: () => takeOver,
+    takeOver: () => null,
     homeKey: () => null,
   });
 }
@@ -87,38 +88,6 @@ describe("the folders moves set aside on a computer", () => {
 
     expect(listing(homeData).filter((line) => !line.startsWith("worktree-trash"))).toEqual(rest);
     expect(readdirSync(join(homeData, "worktree-trash"))).toEqual([]);
-  });
-
-  it("leaves the way to the first mate this one replaced, and the files a person chose to keep", async () => {
-    const { homeData, away } = computer();
-    put(join(away, TOOK_OVER, "joined", "home.json"), '{"grant":"kept"}');
-    put(join(away, TOOK_OVER, "firstmate.db"), "SQLite format 3\0");
-    put(join(away, TOOK_OVER, "work", "kept-files", "INF-1", "evidence", "a.png"), "png bytes");
-    put(join(away, TOOK_OVER, "work", "crewmates", "t9", "notes.md"), "old notes");
-    const folders = foldersOf(homeData, TOOK_OVER);
-
-    await folders.remove(TOOK_OVER);
-
-    expect(listing(join(away, TOOK_OVER)).map((line) => line.split(" ")[0])).toEqual([
-      "joined/",
-      "joined/home.json",
-      "work/",
-      "work/kept-files/",
-      "work/kept-files/INF-1/",
-      "work/kept-files/INF-1/evidence/",
-      "work/kept-files/INF-1/evidence/a.png",
-    ]);
-    // Nothing in it can go any more, so it is no longer offered.
-    expect(await folders.list()).toEqual([]);
-  });
-
-  it("frees the way back too once the first mate living here is another takeover's", async () => {
-    const { homeData, away } = computer();
-    put(join(away, TOOK_OVER, "joined", "home.json"), '{"grant":"old"}');
-
-    await foldersOf(homeData, "move-3").remove(TOOK_OVER);
-
-    expect(existsSync(join(away, TOOK_OVER))).toBe(false);
   });
 
   it("refuses a name that is not a move's folder", async () => {

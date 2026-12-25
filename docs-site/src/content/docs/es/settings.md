@@ -77,6 +77,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
   Cuando tu primer oficial se muda a otra computadora o toma el relevo del trabajo en una, lo que había allí antes se aparta, no se elimina, y puede ocupar mucho espacio.
   Cada línea indica la computadora, la fecha y el espacio máximo que recuperas; puede ser menos, porque las copias en una Mac pueden compartir espacio.
   Presiona **Eliminar** y luego **Eliminar para siempre**: también se pierde lo que solo está en esa copia, como una rama que nunca subiste.
+  Los archivos de trabajo que elegiste conservar se quedan, igual que los archivos de un trabajo en segundo plano que pediste mantener en marcha.
   Una copia que la mudanza aún necesita no tiene **Eliminar** todavía, y una computadora fuera de alcance o con una versión anterior no aparece.
 - **Eliminar los datos de las tareas** quita todas las tareas, con su copia de trabajo, sus notas, sus tarjetas y sus archivos de trabajo conservados, y el conocimiento que registró tu tripulación.
   Tus proyectos, inicios de sesión y configuración se conservan.

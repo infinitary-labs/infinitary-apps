@@ -73,6 +73,8 @@ The app never reads the job's own files; the keep carries what the crewmate decl
 A keep is saved in the same `stops.json`, under `keeps`, with its label, its check and remove commands, the folder the shell was in, the account the shell runs as, when it was recorded, and its kept folder; keeps and stops share one count of ids (`src/core/tasks/taskStops.ts`).
 Recording one answers a kept folder for the job's files, `kept/<task>-<id>` beside the task folders (`<userData>/kept` here, `kept` in the work folder of a computer that runs work), made readable only by the user.
 It is outside the task's working copy and temporary folder, so no close removes it, and a removal of a computer that runs work leaves it, as it leaves the person's other files.
+Removing what a move set aside leaves any kept folder a hand-over moved there (`docs/devices.md`,
+"What a move set aside").
 The job's remove runs in that kept folder at a close, as its check and remove do under Kept running (`runKeptCommand`, `src/core/tasks/leftoverPrograms.ts`), never in the folder the shell was in, which is usually the working copy: a command written with a relative path does the same from each, here and on a computer that runs work.
 A kept folder that is gone is made again before the command runs, so it never runs among other jobs' folders; one that cannot be made runs nothing and counts as a remove that failed.
 

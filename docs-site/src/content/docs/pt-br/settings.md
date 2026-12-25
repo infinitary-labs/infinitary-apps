@@ -77,6 +77,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
   Quando seu imediato se muda para outro computador ou assume o trabalho em um, o que havia lá antes é posto de lado, não excluído, e pode ocupar muito espaço.
   Cada linha mostra o computador, a data e o máximo de espaço que você recupera; pode ser menos, porque cópias em um Mac podem compartilhar espaço.
   Pressione **Remover** e depois **Excluir para sempre**: o que só existe nessa cópia, como um branch que você nunca enviou, também se perde.
+  Os arquivos de trabalho que você escolheu manter ficam, assim como os arquivos de um trabalho em segundo plano que você pediu para continuar rodando.
   Uma cópia de que a mudança ainda precisa não tem **Remover** ainda, e um computador fora de alcance ou com uma versão mais antiga não aparece.
 - **Excluir dados das tarefas** remove todas as tarefas, com a cópia de trabalho, as notas, os cartões e os arquivos de trabalho mantidos de cada uma, e o conhecimento que sua tripulação registrou.
   Seus projetos, logins e ajustes ficam.

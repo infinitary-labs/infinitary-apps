@@ -78,6 +78,7 @@ Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
   Khi thuyền phó của bạn chuyển sang máy tính khác hoặc tiếp quản công việc trên một máy, những gì có ở đó trước đây được để riêng, không bị xóa, và có thể chiếm nhiều dung lượng.
   Mỗi dòng cho biết máy tính, ngày và dung lượng tối đa bạn lấy lại được; con số thật có thể thấp hơn, vì các bản sao trên máy Mac có thể dùng chung dung lượng.
   Nhấn **Xóa**, rồi **Xóa vĩnh viễn**: những gì chỉ có trong bản sao đó, như một nhánh bạn chưa từng đẩy lên, cũng mất.
+  Tệp làm việc bạn đã chọn giữ vẫn còn, và tệp của công việc chạy nền mà bạn yêu cầu cho chạy tiếp cũng vậy.
   Bản sao mà lần chuyển vẫn cần thì chưa có nút **Xóa**, và máy tính ngoài tầm với hoặc chạy phiên bản cũ hơn không có trong danh sách.
 - **Xóa sạch dữ liệu tác vụ** xóa mọi tác vụ, cùng bản sao làm việc, ghi chú, thẻ và tệp làm việc đã giữ của nó, và kiến thức thủy thủ đoàn đã ghi nhận.
   Các dự án, thông tin đăng nhập và cài đặt của bạn vẫn được giữ nguyên.

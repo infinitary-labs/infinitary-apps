@@ -12,6 +12,7 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { createKeyIdentity } from "../devices/identity";
 import { openDatabase } from "../storage/db";
+import { keptRoot } from "../tasks/taskStops";
 import { ARRIVED_FILE, ARRIVING_FILE } from "./arriving";
 import { COPIES_CHECKED_FILE, repairHandedOver } from "./handOverRepair";
 import {
@@ -29,19 +30,25 @@ import { SetAsideFolders } from "./setAside";
 /**
  * INF-17241's goal, "after a first mate's join or move has settled": a
  * folder a move set aside goes on the person's Remove, and never while a
- * join, a move or a hand-over that can still be undone or finished needs it
+ * join, a move or a hand-over that can still be undone or finished needs it.
+ * What the person asked to keep stays whatever else goes: working files, and
+ * the folders of background jobs, which a join moves while they run (#2391)
  * (docs/devices.md, "What a move set aside").
  */
 
 const BOUNDED_TIMEOUT_MS = 60_000;
 
 /** The folders of one computer, whose deletions run at once so a test can look right after. */
-function foldersOf(homeData: string, homeKey: string | null = null) {
+function foldersOf(
+  homeData: string,
+  homeKey: string | null = null,
+  takeOver: string | null = null,
+) {
   return new SetAsideFolders({
     homeData,
     trashDir: join(homeData, "worktree-trash"),
     deleteInBackground: (dir) => rmSync(dir, { recursive: true, force: true }),
-    takeOver: () => null,
+    takeOver: () => takeOver,
     homeKey: () => homeKey,
   });
 }
@@ -51,6 +58,10 @@ const asideOf = (homeData: string, move: string) => join(homeData, MOVED_AWAY_DI
 /** Every file outside the trash, which a removal makes and leaves empty. */
 const filesOf = (homeData: string) =>
   listing(homeData).filter((line) => !line.startsWith("worktree-trash"));
+
+/** Each folder and file under `dir`, by its place in it; none once `dir` is gone. */
+const placesIn = (dir: string) =>
+  existsSync(dir) ? listing(dir).map((line) => line.split(" ")[0] as string) : [];
 
 /** Whether Remove was refused; any other failure is a failed test. */
 async function refused(folders: SetAsideFolders, move: string): Promise<boolean> {
@@ -207,6 +218,8 @@ const SIGN_INS: Fact[] = [
 
 const SERVICE = "service-device";
 const JOIN_ID = "joined-1000";
+/** The kept folder of a background job the captain asked to keep, named by its task and keep. */
+const KEPT_JOB = "t1-s1";
 
 const joinHere = (homeData: string, more: Partial<JoinWorkOptions> = {}) =>
   joinWorkHere({
@@ -219,7 +232,7 @@ const joinHere = (homeData: string, more: Partial<JoinWorkOptions> = {}) =>
     ...more,
   });
 
-/** A first mate's record with a work service of its own beside it: its sign-ins, a clone, and what its start reads. */
+/** A first mate's record with a work service of its own beside it: its sign-ins, a clone, a kept job, and what its start reads. */
 function besideItsService(): string {
   const homeData = join(realpathSync(scratchDir("infinitary-set-aside-join-")), "userData");
   const workDir = join(homeData, "work");
@@ -239,6 +252,7 @@ function besideItsService(): string {
   // No HEAD, so the look finds no repository in it and runs no git.
   put(join(workDir, "repos", "acme", "objects", "pack", "pack-1.pack"), "objects");
   put(join(workDir, "crewmates", "t1", "sessions", "conv-1.jsonl"), "{}\n");
+  put(join(keptRoot(join(workDir, "tasks")), KEPT_JOB, "backup.sh"), "#!/bin/sh\n");
   // As the app makes it, and as an undone join makes it again.
   chmodSync(workDir, 0o700);
   return homeData;
@@ -344,9 +358,66 @@ describe("what a move set aside is removed only once nothing needs it", () => {
       await repairHandedOver(homeData, () => {});
       const live = filesOf(homeData).filter((line) => !line.startsWith(MOVED_AWAY_DIR));
       expect(await refused(folders, JOIN_ID)).toBe(false);
-      expect(existsSync(asideOf(homeData, JOIN_ID))).toBe(false);
+      // The kept job runs from its folder until the person removes the job.
+      expect(placesIn(asideOf(homeData, JOIN_ID))).toEqual([
+        "work/",
+        "work/kept/",
+        `work/kept/${KEPT_JOB}/`,
+        `work/kept/${KEPT_JOB}/backup.sh`,
+      ]);
       expect(filesOf(homeData).filter((line) => !line.startsWith(MOVED_AWAY_DIR))).toEqual(live);
     },
     BOUNDED_TIMEOUT_MS,
   );
+});
+
+/** Whether a set-aside work folder holds what a person asked to keep, and how. */
+const KEPT_STATES = ["none", "empty", "held", "held, unreadable"] as const;
+const TOOK_OVER = [null, MOVE, OTHER];
+const REST = [[], ["work"], ["handed-over"], ["work", "handed-over"]];
+
+describe("a removal leaves what a person asked to keep and what this home still reads, and takes the rest", () => {
+  it("over every combination of the files kept, the kept jobs, the takeover and the rest a folder holds", async () => {
+    let asked = 0;
+    for (const files of KEPT_STATES)
+      for (const jobs of KEPT_STATES)
+        for (const takeOver of TOOK_OVER)
+          for (const rest of REST) {
+            const says = `files ${files}, jobs ${jobs}, takeover ${takeOver}, rest ${rest.join("+")}`;
+            const homeData = join(
+              realpathSync(scratchDir("infinitary-set-aside-kept-")),
+              "userData",
+            );
+            const aside = asideOf(homeData, MOVE);
+            const stays: string[] = [];
+            const keep = (state: (typeof KEPT_STATES)[number], dir: string, file: string) => {
+              if (state === "none") return;
+              mkdirSync(dir, { recursive: true });
+              if (state === "empty") return;
+              put(join(dir, file), "kept");
+              if (state === "held, unreadable") chmodSync(dir, 0o000);
+              stays.push(join(dir, file));
+            };
+            const keptFiles = join(aside, "work", "kept-files");
+            const keptJobs = keptRoot(join(aside, "work", "tasks"));
+            keep(files, keptFiles, join("INF-1", "after.png"));
+            keep(jobs, keptJobs, join(KEPT_JOB, "backup.sh"));
+            put(join(aside, "joined", "home.json"), "the way back");
+            if (takeOver === MOVE) stays.push(join(aside, "joined", "home.json"));
+            for (const place of rest)
+              put(join(aside, place, "crewmates", "t9", "notes.md"), "old notes");
+            const folders = foldersOf(homeData, null, takeOver);
+
+            await folders.remove(MOVE);
+
+            // Nothing in it can go any more, so it is no longer offered.
+            expect([says, await folders.list()]).toEqual([says, []]);
+            for (const dir of [keptFiles, keptJobs]) if (existsSync(dir)) chmodSync(dir, 0o700);
+            const left = placesIn(aside).filter((at) => !at.endsWith("/"));
+            expect([says, left.map((at) => join(aside, at)).sort()]).toEqual([says, stays.sort()]);
+            rmSync(dirname(homeData), { recursive: true, force: true });
+            asked += 1;
+          }
+    expect(asked).toBe(4 * 4 * 3 * 4);
+  });
 });

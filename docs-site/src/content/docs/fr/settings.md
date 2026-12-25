@@ -77,6 +77,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
   Quand votre second se déplace vers un autre ordinateur ou y reprend le travail, ce qui s’y trouvait avant est mis de côté, pas supprimé, et peut prendre beaucoup de place.
   Chaque ligne nomme l’ordinateur, la date et l’espace que vous récupérez au plus ; ce peut être moins, car les copies sur un Mac peuvent partager de l’espace.
   Appuyez sur **Retirer**, puis sur **Supprimer définitivement** : ce qui n’existe que dans cette copie, comme une branche jamais poussée, disparaît aussi.
+  Les fichiers de travail que vous avez choisi de garder restent, tout comme les fichiers d’un programme en arrière-plan que vous avez demandé de laisser tourner.
   Une copie dont le déplacement a encore besoin n’a pas encore **Retirer**, et un ordinateur hors de portée ou sur une version plus ancienne n’est pas listé.
 - **Effacer les données des tâches** supprime chaque tâche, avec sa copie de travail, ses notes, ses cartes et ses fichiers de travail gardés, ainsi que les connaissances enregistrées par votre équipage.
   Vos projets, connexions et réglages restent.

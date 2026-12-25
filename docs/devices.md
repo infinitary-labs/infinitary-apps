@@ -1520,11 +1520,17 @@ One rule decides what Remove may take: a folder goes only on the person's Remove
 A move that arrived is never undone, so what waits after that, such as the old home's hearing, holds no folder: those steps only move more into it.
 A computer the first mate left before its next start looked at the clones keeps that folder, since no first mate is there to look; one that lives there again looks at its start.
 
-Two things in a folder stay when the rest goes:
+Three things in a folder stay when the rest goes:
 the `joined` folder of the takeover that made the first mate living there,
 which it reads to know the home it replaced when that one comes back,
-and `work/kept-files/`,
-which holds files a person chose to keep.
+`work/kept-files/`,
+which holds files a person chose to keep,
+and `work/kept/`,
+which holds the kept folders of background jobs the captain asked to keep (`docs/leftover-programs.md`,
+"A job the captain asked to keep").
+A hand-over moves those folders with the rest of the work,
+so the copy there can be the only one of a job's script and of what it made.
+Either of the last two stays as well when it cannot be read.
 A folder with nothing else in it is not listed.
 
 Remove renames what goes into the trash folder of working copies on the same disk and deletes it in the background,

@@ -13,6 +13,7 @@ import { hostEnv } from "../hostEnv";
 import { lstat, mkdir, pathExists, readdir, rename, rm } from "../plainFs";
 import { hostPlatform } from "../platform";
 import { sizeOf } from "../tasks/taskLeftovers";
+import { KEPT_JOBS_DIR } from "../tasks/taskStops";
 import { atUtilityQos } from "../utilityQos";
 import { arriveNeeds } from "./arriving";
 import { repairNeeds } from "./handOverRepair";
@@ -29,8 +30,14 @@ const MEASURE_WAIT_MS = 5_000;
 /** In a set-aside folder: a returned home's way to the home that took over, read as long as that home lives (`StepDownWatch`). */
 const JOINED_DIR = "joined";
 const WORK_DIR = "work";
-/** In a set-aside work folder: files a person chose to keep (docs/task-retention.md, "Keeping working files longer"). */
-const KEPT_FILES_DIR = "kept-files";
+/**
+ * In a set-aside work folder, what a person asked to keep: working files
+ * (docs/task-retention.md, "Keeping working files longer") and background
+ * jobs (docs/leftover-programs.md, "A job the captain asked to keep"), whose
+ * copy here can be the only one, since a hand-over moves it and the list of
+ * jobs goes on naming the place it left.
+ */
+const ASKED_TO_KEEP = ["kept-files", KEPT_JOBS_DIR];
 
 /** Whose computer the folder is on, as the process that lists it knows. */
 export type SetAsideHost = {
@@ -76,22 +83,31 @@ const TRASH_PREFIX = "set-aside-";
 /** The whole folder, as `join` reads it. */
 const WHOLE = ".";
 
+/** Whether a folder holds anything; one that is there and cannot be read may, so it counts. */
+const holdsAny = (dir: string): Promise<boolean> =>
+  readdir(dir).then(
+    (inside) => inside.length > 0,
+    (caught: NodeJS.ErrnoException) => caught.code !== "ENOENT",
+  );
+
 /**
  * What a removal takes from `move`'s folder, by place in it: the whole
  * folder, or everything beside what stays, which is the `joined` folder the
- * first mate living here still reads after a takeover and the files a person
- * chose to keep that a hand-over set aside with the work.
+ * first mate living here still reads after a takeover and what a person
+ * asked to keep that a hand-over set aside with the work.
  */
 async function removable(aside: string, move: string, takeOver: string | null): Promise<string[]> {
   const inside = await names(aside);
   const joinedStays = move === takeOver && inside.includes(JOINED_DIR);
-  const keptStays = (await names(join(aside, WORK_DIR, KEPT_FILES_DIR))).length > 0;
-  if (!joinedStays && !keptStays) return inside.length > 0 ? [WHOLE] : [];
-  const inWork = keptStays ? await names(join(aside, WORK_DIR)) : [];
+  const kept: string[] = [];
+  for (const name of ASKED_TO_KEEP)
+    if (await holdsAny(join(aside, WORK_DIR, name))) kept.push(name);
+  if (!joinedStays && kept.length === 0) return inside.length > 0 ? [WHOLE] : [];
+  const inWork = kept.length > 0 ? await names(join(aside, WORK_DIR)) : [];
   return inside.flatMap((name) => {
     if (joinedStays && name === JOINED_DIR) return [];
-    if (!keptStays || name !== WORK_DIR) return [name];
-    return inWork.filter((inner) => inner !== KEPT_FILES_DIR).map((inner) => join(name, inner));
+    if (kept.length === 0 || name !== WORK_DIR) return [name];
+    return inWork.filter((inner) => !kept.includes(inner)).map((inner) => join(name, inner));
   });
 }
 

@@ -77,6 +77,7 @@ Siehe [Deine anderen Computer](/de/your-other-computers/).
   Wenn dein erster Offizier auf einen anderen Computer umzieht oder dort die Arbeit übernimmt, wird beiseitegelegt, was vorher dort war, nicht gelöscht, und das kann viel Platz belegen.
   Jede Zeile nennt den Computer, das Datum und den Platz, den du höchstens zurückbekommst; es kann weniger sein, weil Kopien auf einem Mac sich Platz teilen können.
   Drück auf **Entfernen** und dann auf **Endgültig löschen**: Was nur diese Kopie enthält, etwa ein nie gepushter Branch, geht mit.
+  Arbeitsdateien, die du behalten wolltest, bleiben, ebenso die Dateien eines Hintergrundjobs, der auf deine Bitte weiterläuft.
   Eine Kopie, die der Umzug noch braucht, hat noch kein **Entfernen**, und ein Computer, der außer Reichweite ist oder eine ältere Version ausführt, steht nicht in der Liste.
 - **Aufgabendaten endgültig löschen** entfernt jede Aufgabe mit ihrer Arbeitskopie, ihren Notizen, ihren Karten und ihren behaltenen Arbeitsdateien sowie das Wissen, das deine Crew festgehalten hat.
   Deine Projekte, Anmeldungen und Einstellungen bleiben.

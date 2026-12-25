@@ -85,7 +85,7 @@ export function SubscriptionCard({
             {account ? `${FACT_GAP}${account}` : ""}
           </span>
         </div>
-        <Badge tone={stateTone} dot mono>
+        <Badge tone={stateTone} dot>
           {stateLabel}
         </Badge>
       </div>

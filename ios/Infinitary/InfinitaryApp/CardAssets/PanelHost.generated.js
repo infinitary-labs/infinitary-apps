@@ -371323,7 +371323,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-TZrK9atMkQijibruVQYqpTvr1ZlNQYFer3embCUq5y4=";
+  const FRAME_BRIDGE_SHA256 = "sha256-4JHuDwBSq82+7or4qQJbpHAT4ZXMjESEMX92dboxrsU=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

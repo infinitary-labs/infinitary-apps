@@ -393,9 +393,7 @@ export function CardStack({
                     description={m.uiCardStackMarkShownRead()}
                   />
                 ) : (
-                  <Badge tone="accent" mono>
-                    {m.uiCardStackNew({ count: unread })}
-                  </Badge>
+                  <Badge tone="accent">{m.uiCardStackNew({ count: unread })}</Badge>
                 )}
               </span>
             )}
@@ -495,7 +493,6 @@ function NewBadgeButton({
     >
       <Badge
         tone="accent"
-        mono
         style={{
           boxShadow: hover ? "inset 0 0 0 1px var(--accent)" : undefined,
           transition: "box-shadow var(--dur-fast) var(--ease-out)",

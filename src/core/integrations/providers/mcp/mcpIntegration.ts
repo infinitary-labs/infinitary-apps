@@ -677,7 +677,7 @@ export function mcpIntegration(
       if (used.state === "completed" && used.result instanceof Response) return used.result;
       throw new McpSignInError(
         used.state === "unavailable"
-          ? `${name} could not finish its sign-in: ${unavailableWords(used.why, `Sign in to ${name} again.`)}`
+          ? `${name} could not finish its sign-in: ${unavailableWords(used.why, name, "sign-in")}`
           : `${name} could not finish its sign-in with your app's secret.`,
       );
     } finally {
@@ -708,7 +708,7 @@ export function mcpIntegration(
       if (used.state === "unavailable") {
         setHealth(id, "unavailable");
         throw new McpConnectError(
-          `${name} could not renew its sign-in: ${unavailableWords(used.why, `Sign in to ${name} again.`)}`,
+          `${name} could not renew its sign-in: ${unavailableWords(used.why, name, "sign-in")}`,
         );
       }
       const response = used.state === "completed" ? used.result : undefined;
@@ -1699,7 +1699,7 @@ function keptWords(
       return `${name} did not start: nobody answered whether it may have its keys.`;
     case "unavailable":
       return keys.shown()
-        ? `${name} could not get its keys: ${unavailableWords(why, `Remove ${name} and add it again with its keys.`)}`
+        ? `${name} could not get its keys: ${unavailableWords(why, name, "remove")}`
         : `${name} keeps its keys in Secrets, which this computer does not offer, so it cannot start here.`;
     default:
       return `${name} did not start: a key or your decisions changed while it waited. Try again.`;
@@ -1708,19 +1708,25 @@ function keptWords(
 
 /**
  * Why Secrets could not hand over a kept key, each reason in its own words;
- * only a key that is really gone takes `goneRemedy`, so a working
- * connection is never advised away.
+ * only a key that is really gone advises removing the server or signing in
+ * again, so a working connection is never advised away.
  */
-function unavailableWords(why: KeyUnavailable | undefined, goneRemedy: string): string {
+function unavailableWords(
+  why: KeyUnavailable | undefined,
+  name: string,
+  gone: "remove" | "sign-in",
+): string {
   switch (why) {
     case "not-ready":
-      return "Infinitary had not finished starting. Try again.";
+      return m.integrationsMcpKeyNotReady();
     case "locked":
-      return "Secrets is locked. Unlock it in Settings → Secrets.";
+      return m.integrationsMcpKeyLocked();
     case "gone":
-      return `a key it needs is no longer kept in Secrets. ${goneRemedy}`;
+      return gone === "remove"
+        ? m.integrationsMcpKeyGoneRemove({ name })
+        : m.integrationsMcpKeyGoneSignIn({ name });
     default:
-      return "Secrets could not be read just now. Try again, and if this keeps happening, open Settings → Secrets.";
+      return m.integrationsMcpKeyUnreadable();
   }
 }
 

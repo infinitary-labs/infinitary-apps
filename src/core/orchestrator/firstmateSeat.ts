@@ -300,17 +300,20 @@ export class FirstmateSeat {
    * `cleared` empties what else the purge deletes, before anything attaches.
    */
   async forget(cleared: () => void): Promise<void> {
-    const purge = Promise.withResolvers<void>();
+    let done = () => {};
+    const purge = new Promise<void>((resolve) => {
+      done = resolve;
+    });
     // Before the detach, which hands back a message the client still held and
     // so drains the lane at once: an attach there would write its session into
     // the folders being removed, and the removal would fail.
-    this.purging = purge.promise;
+    this.purging = purge;
     try {
       await this.removeConversation();
       cleared();
     } finally {
-      if (this.purging === purge.promise) this.purging = undefined;
-      purge.resolve();
+      if (this.purging === purge) this.purging = undefined;
+      done();
     }
   }
 

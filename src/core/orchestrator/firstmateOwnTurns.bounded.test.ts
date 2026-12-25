@@ -348,11 +348,14 @@ describe("a message the Claude client may answer in a turn of its own", () => {
 
       const [conversation] = w.opened;
       if (!conversation) throw new Error("no conversation was opened");
-      const letGo = Promise.withResolvers<void>();
+      let letGo = () => {};
+      const held = new Promise<void>((resolve) => {
+        letGo = resolve;
+      });
       const closed = conversation.closed.bind(conversation);
       vi.spyOn(conversation, "closed").mockImplementation(async () => {
         await closed();
-        await letGo.promise;
+        await held;
       });
       const purged = f.agent.reset();
       // A purge during a prompt's turn puts up no failure card either.
@@ -363,7 +366,7 @@ describe("a message the Claude client may answer in a turn of its own", () => {
       await settle();
       // One opened now would write into the folders the purge removes.
       expect(w.opened).toHaveLength(1);
-      letGo.resolve();
+      letGo();
       await purged;
 
       notifyProse(f.db, f.agent, REPORT, "crewmate-report");

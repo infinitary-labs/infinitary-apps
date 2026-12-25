@@ -193,7 +193,7 @@ describe("Antigravity per-account folder isolation", () => {
         drain: async () => {},
       },
     );
-    await seat.forget();
+    await seat.forget(() => {});
     expect(clearedAgySeatId).toBe(true);
     expect(existsSync(seatHome)).toBe(false);
     expect(readFileSync(tokenFile, "utf8")).toBe('{"token":"keep-me"}');

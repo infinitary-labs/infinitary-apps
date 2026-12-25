@@ -11,8 +11,8 @@ import { parseArgs } from "node:util";
 import { AWAITS_JUDGE, gateBatch } from "./gate.mjs";
 
 /**
- * How many issues share one judge. It reads many files for each, and all of them stay in its
- * context for the next: 20 together cost over twice as much for each issue as 5.
+ * How many issues share one judge. With 5 it looked twice as often for each issue as with 20, on the
+ * same input tokens, since what it read for the others stays in its context.
  */
 export const ISSUES_PER_JUDGE = 5;
 

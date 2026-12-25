@@ -140,7 +140,7 @@ export class FirstmateSeat {
   session: ModelSession | undefined;
   /** The attach in flight, so a second asker shares it. */
   creating: Promise<ModelSession> | undefined;
-  /** The purge under way, which every attach waits out (`forget`). */
+  /** The purge under way, which an attach asked for after it began waits out (`forget`). */
   private purging: Promise<void> | undefined;
   private unsubscribe: (() => void) | undefined;
   /** Set by the quit: no attach goes on after it (`dispose`). */
@@ -297,7 +297,8 @@ export class FirstmateSeat {
   /**
    * The purge (captain decision Q4): let go of the rolling session, forget
    * every backend's pointer and the digest, and remove the transcripts.
-   * `cleared` empties what else the purge deletes, before anything attaches.
+   * `cleared` empties what else the purge deletes, before an attach that waited
+   * for the purge goes on. An attach already in flight as it began does not wait.
    */
   async forget(cleared: () => void): Promise<void> {
     let done = () => {};

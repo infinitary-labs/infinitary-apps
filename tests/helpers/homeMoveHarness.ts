@@ -144,7 +144,7 @@ export function destination(
   const incomingAt = (
     start = startHome,
     atLogin = homeAtLogin,
-    selfUpdate?: () => boolean | undefined,
+    selfUpdate?: () => Promise<boolean | undefined>,
   ) =>
     new IncomingHomeMove({
       homeData,

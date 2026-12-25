@@ -338,7 +338,7 @@ export type StartHelperOptions = {
    * Ready list warns of when false (`homeSelfUpdate`, src/core/helper/homeCopy.ts);
    * undefined, or absent, says nothing.
    */
-  homeSelfUpdate?: () => boolean | undefined;
+  homeSelfUpdate?: () => Promise<boolean | undefined>;
   /** Start at login for that first mate, which a move sets as the captain chose; absent where nothing starts one. */
   homeAtLogin?: HomeAtLogin;
   /** Where a first mate here would answer; this computer's own offered addresses unless a test says. */

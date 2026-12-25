@@ -390,7 +390,7 @@ describe("moving the first mate to a computer that runs work", () => {
   it("warns, without blocking, that the first mate could not update itself on a destination that says so (#1605)", async () => {
     const old = oldHome();
     const to = destination();
-    to.incoming = to.incomingAt(undefined, undefined, () => false);
+    to.incoming = to.incomingAt(undefined, undefined, async () => false);
     const { outgoing } = move(old, to);
     const ready = await outgoing.ready("mini");
     expect(ready.gaps.find((gap) => gap.id === "self-update")).toEqual({
@@ -401,7 +401,7 @@ describe("moving the first mate to a computer that runs work", () => {
     });
     expect(ready.gaps.filter((gap) => gap.level === "blocks")).toEqual([]);
     const said = destination();
-    said.incoming = said.incomingAt(undefined, undefined, () => true);
+    said.incoming = said.incomingAt(undefined, undefined, async () => true);
     expect((await move(old, said).outgoing.ready("mini")).gaps.map((gap) => gap.id)).not.toContain(
       "self-update",
     );

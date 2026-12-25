@@ -177,7 +177,7 @@ export type IncomingHomeMoveOptions = {
   /** Whether this computer can start a first mate in the background. */
   background: boolean;
   /** Whether a first mate started here could update itself; undefined says nothing. */
-  selfUpdate?: () => boolean | undefined;
+  selfUpdate?: () => Promise<boolean | undefined>;
   /**
    * Listens at `addresses` for the old home's reach check
    * (`home-move-reach`), and stops before an arrive places anything.
@@ -1075,7 +1075,7 @@ export class IncomingHomeMove {
 
   private async facts(): Promise<HomeMoveFacts> {
     const { homeData, arrivingDir, free } = this.options;
-    const selfUpdate = this.options.selfUpdate?.();
+    const selfUpdate = await this.options.selfUpdate?.();
     return {
       appVersion: this.options.appVersion,
       freeBytes: freeAt(homeData, free),

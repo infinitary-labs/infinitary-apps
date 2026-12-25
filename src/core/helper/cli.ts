@@ -746,7 +746,7 @@ async function runCommand(
       // itself, never the one kept here (`placeHomeCopy`, #1605).
       const homeAgent = (
         manager: RunManager,
-        copy = homeCopyPlaced(readInstalled(dataDir).app, context.homeDir),
+        copy = readInstalled(dataDir).app,
       ): RunAgentContext => ({
         label: runLabelOf(place.flavor),
         dataDir: dirname(dataDir),
@@ -809,7 +809,14 @@ async function runCommand(
               homeSelfUpdate: () => homeSelfUpdate(readInstalled(dataDir).app, context.homeDir),
               homeAtLogin: {
                 get: () => runAgentAtLogin(homeAgent(serviceManager)),
-                set: (on: boolean) => setRunAgentAtLogin(homeAgent(serviceManager), on),
+                set: async (on: boolean) =>
+                  setRunAgentAtLogin(
+                    homeAgent(
+                      serviceManager,
+                      await homeCopyPlaced(readInstalled(dataDir).app, context.homeDir),
+                    ),
+                    on,
+                  ),
               },
             }
           : {}),

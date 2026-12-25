@@ -30,8 +30,9 @@ function system(fails?: "copy" | "mark"): HomeCopySystem & { copies: string[] } 
       if (fails === "mark") throw new Error("xattr: Operation not permitted");
       writeFileSync(join(at, "Contents", "receipt"), "direct");
     },
-    version: (at) => read(join(at, "Contents", "version")),
-    receipt: (at) => (read(join(at, "Contents", "receipt")) === "direct" ? "direct" : "unknown"),
+    version: async (at) => read(join(at, "Contents", "version")),
+    receipt: async (at) =>
+      read(join(at, "Contents", "receipt")) === "direct" ? "direct" : "unknown",
   };
 }
 
@@ -51,12 +52,12 @@ describe("the copy a first mate moved onto a Mac starts from", () => {
     expect(await placeHomeCopy({ kept, homeDir, system: tools, log: (l) => lines.push(l) })).toBe(
       placed,
     );
-    expect(tools.receipt(placed)).toBe("direct");
-    expect(tools.version(placed)).toBe("0.8.20");
+    expect(await tools.receipt(placed)).toBe("direct");
+    expect(await tools.version(placed)).toBe("0.8.20");
     expect(readdirSync(join(homeDir, "Applications"))).toEqual(["Infinitary.app"]);
     expect(lines).toEqual([]);
     // Once placed, Start at login and a later start name it without placing it again.
-    expect(homeCopyPlaced(kept, homeDir)).toBe(placed);
+    expect(await homeCopyPlaced(kept, homeDir)).toBe(placed);
   });
 
   it("keeps a newer copy there, which the first mate updated itself, and a confirmed copy of the same version", async () => {
@@ -64,7 +65,7 @@ describe("the copy a first mate moved onto a Mac starts from", () => {
     bundle(placed, "0.8.21", "direct");
     const tools = system();
     expect(await placeHomeCopy({ kept, homeDir, system: tools, log: () => {} })).toBe(placed);
-    expect(tools.version(placed)).toBe("0.8.21");
+    expect(await tools.version(placed)).toBe("0.8.21");
     const same = mac();
     bundle(same.placed, "0.8.20", "direct");
     expect(
@@ -83,8 +84,8 @@ describe("the copy a first mate moved onto a Mac starts from", () => {
       const tools = system();
       expect(await placeHomeCopy({ kept, homeDir, system: tools, log: () => {} })).toBe(placed);
       expect(tools.copies).toEqual([kept]);
-      expect(tools.version(placed)).toBe("0.8.20");
-      expect(tools.receipt(placed)).toBe("direct");
+      expect(await tools.version(placed)).toBe("0.8.20");
+      expect(await tools.receipt(placed)).toBe("direct");
       expect(readdirSync(join(homeDir, "Applications"))).toEqual(["Infinitary.app"]);
     }
   });
@@ -99,7 +100,7 @@ describe("the copy a first mate moved onto a Mac starts from", () => {
         await placeHomeCopy({ kept, homeDir, system: tools, log: (l) => lines.push(l) }),
       ).toBeNull();
       expect(lines).toHaveLength(1);
-      expect(tools.version(placed)).toBe("0.8.19");
+      expect(await tools.version(placed)).toBe("0.8.19");
       expect(readdirSync(join(homeDir, "Applications"))).toEqual(["Infinitary.app"]);
     }
   });
@@ -113,22 +114,24 @@ describe("the copy a first mate moved onto a Mac starts from", () => {
       join(homeDir, "Infinitary.exe"),
     ]) {
       expect(await placeHomeCopy({ kept, homeDir, system: tools, log: () => {} })).toBeNull();
-      expect(homeCopyPlaced(kept, homeDir)).toBe(kept);
-      expect(homeSelfUpdate(kept, homeDir)).toBeUndefined();
+      expect(await homeCopyPlaced(kept, homeDir)).toBe(kept);
+      expect(await homeSelfUpdate(kept, homeDir)).toBeUndefined();
     }
     expect(tools.copies).toEqual([]);
   });
 
-  it("tells the Ready list the first mate could not update itself only where ~/Applications cannot be written", () => {
+  it("tells the Ready list the first mate could not update itself only where ~/Applications cannot be written", async () => {
     const { homeDir, kept, placed } = mac();
-    const all = () => true;
-    const none = () => false;
-    expect(homeSelfUpdate(kept, homeDir, all)).toBe(true);
-    expect(homeSelfUpdate(kept, homeDir, none)).toBe(false);
+    const all = async () => true;
+    const none = async () => false;
+    expect(await homeSelfUpdate(kept, homeDir, all)).toBe(true);
+    expect(await homeSelfUpdate(kept, homeDir, none)).toBe(false);
     // Neither the home folder nor Applications there yet: the nearest folder that is decides.
-    expect(homeSelfUpdate(kept, join(homeDir, "absent"), (at) => at === homeDir)).toBe(true);
+    expect(await homeSelfUpdate(kept, join(homeDir, "absent"), async (at) => at === homeDir)).toBe(
+      true,
+    );
     bundle(placed, "0.8.20", "direct");
-    expect(homeSelfUpdate(kept, homeDir, (at) => at !== placed)).toBe(false);
-    expect(homeSelfUpdate(kept, homeDir, all)).toBe(true);
+    expect(await homeSelfUpdate(kept, homeDir, async (at) => at !== placed)).toBe(false);
+    expect(await homeSelfUpdate(kept, homeDir, all)).toBe(true);
   });
 });

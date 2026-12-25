@@ -357,9 +357,9 @@ private final class FittingWebView: WKWebView {
 // The delegate is registered exclusively on the main queue below.
 @MainActor final class MemoryCardRecording: NSObject, @preconcurrency AVAssetResourceLoaderDelegate {
     private let bytes: Data
-    private let onCall: () -> Bool
-    private let ready: (_ sounding: Bool) async -> Void
-    private let end: () -> Void
+    private let onCall: @MainActor () -> Bool
+    private let ready: @MainActor (_ sounding: Bool) async -> Void
+    private let end: @MainActor () -> Void
     private var watch: NSKeyValueObservation?
     lazy var player: AVPlayer = {
         let asset = AVURLAsset(url: URL(string: "infinitary-recording://local/clip.mp4")!, options: [
@@ -371,9 +371,9 @@ private final class FittingWebView: WKWebView {
         return player
     }()
     /// `ready` and `end` reach the phone's sound session, which a test keeps count of instead.
-    init(bytes: Data, onCall: @escaping () -> Bool,
-         ready: @escaping (_ sounding: Bool) async -> Void = CardSound.Output.ready(sounding:),
-         end: @escaping () -> Void = CardSound.Output.endSession) {
+    init(bytes: Data, onCall: @escaping @MainActor () -> Bool,
+         ready: @escaping @MainActor (_ sounding: Bool) async -> Void = CardSound.Output.ready(sounding:),
+         end: @escaping @MainActor () -> Void = CardSound.Output.endSession) {
         self.bytes = bytes; self.onCall = onCall; self.ready = ready; self.end = end
     }
     /// Runs before the player shows, so whatever starts it, its own button included, is heard from the first word with the

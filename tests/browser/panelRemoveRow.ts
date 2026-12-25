@@ -70,9 +70,11 @@ export async function rowRemovals(
   bridge.answer("inf:plugins:remove", () => ({ removed: false, why: "unknown" }));
   await openSize();
   await openWindow(bridge);
-  // Escape on the list closes Settings, so each sequence starts from the list again.
+  // Escape on the list closes Settings, and Enter on the list's Open Community opens that tab,
+  // so each sequence starts from the list again.
   const openPanels = async () => {
-    await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
+    if (!document.querySelector('[data-screen-label="Settings"]'))
+      await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
     await userEvent.click(page.getByRole("tab", { name: m.panelSettingsPanels(), exact: true }));
     await expect.poll(row).not.toBeNull();
   };

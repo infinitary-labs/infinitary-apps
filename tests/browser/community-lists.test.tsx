@@ -227,19 +227,20 @@ test("Community lists what people share, in every state the list can be in", asy
   await expect.poll(active).toBe(guide);
 
   // Files that did not come can be asked for again.
-  let looks = 0;
-  bridge.answer("inf:settings:listings:look", (): ListedLook => {
-    looks += 1;
-    return looks === 1
-      ? { state: "refused", why: "unfetched" }
-      : { state: "runbook", files: [{ name: "guide.md", size: 3, text: "ok\n" }] };
-  });
+  bridge.answer(
+    "inf:settings:listings:look",
+    (): ListedLook => ({ state: "refused", why: "unfetched" }),
+  );
   const notesDoor = (await row("standup-notes")).querySelector("button") as HTMLButtonElement;
   notesDoor.click();
   await gone("[data-shared-details]");
   notesDoor.click();
   const failed = await shown('[data-shared-details="refused"]');
   expect(failed.textContent).toContain("Its files could not be fetched. Try again later.");
+  bridge.answer("inf:settings:listings:look", (): ListedLook => ({
+    state: "runbook",
+    files: [{ name: "guide.md", size: 3, text: "ok\n" }],
+  }));
   button(failed, "Try again").click();
   await shown('[data-shared-details="runbook"]');
   expect(active()).toBe(notesDoor);

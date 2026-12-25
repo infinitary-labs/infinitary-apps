@@ -38,7 +38,8 @@ function github(counts: { runs: Count; pulls: Count; graphql: Count }) {
     const count =
       path === "/graphql" ? counts.graphql : path.includes("/pulls") ? counts.pulls : counts.runs;
     const unchanged = new Headers(init?.headers).get("if-none-match") === '"one"';
-    if (!unchanged) count.used += 1;
+    // The sign-in's own read comes before a test's count begins.
+    if (!unchanged && path !== "/user") count.used += 1;
     const headers = {
       "Content-Type": "application/json",
       "x-ratelimit-limit": String(count.limit),

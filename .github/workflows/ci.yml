@@ -229,8 +229,7 @@ jobs:
           from: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
           size-headroom: true
       # A stand-in differs from the base's exactly when a job, need, condition
-      # or output of its source workflow changed (docs/testing.md, "The job
-      # order stand-ins"); `pnpm check` below refuses one not regenerated.
+      # or output of its source workflow changed (docs/testing/job-order.md); `pnpm check` below refuses one not regenerated.
       - name: Find job order changes
         id: job-order
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
@@ -626,7 +625,7 @@ jobs:
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --end-history --run
         timeout-minutes: 60
 
-  # The job order stand-ins (docs/testing.md, "The job order stand-ins"):
+  # The job order stand-ins (docs/testing/job-order.md):
   # GitHub decides which jobs of release.yml and batch-checks.yml start, from
   # their real needs and conditions, with every job's work left out. Alphas
   # 249 to 252 published nothing because a new stable-only job made GitHub

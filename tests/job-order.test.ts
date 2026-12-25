@@ -39,6 +39,8 @@ describe.each(STAND_INS)("the stand-in of $source", ({ source }) => {
   // Every value a condition compares an output or an input with.
   const values = [
     "",
+    // The attempt a batch's stop jobs compare the watch's with.
+    "1",
     ...new Set(
       ids.flatMap((id) => [...String(real[id]?.if ?? "").matchAll(/'([^']*)'/g)].map((m) => m[1])),
     ),
@@ -106,10 +108,15 @@ describe.each(STAND_INS)("the stand-in of $source", ({ source }) => {
         };
         const expected =
           !told.includes(id) &&
-          starts(real[id]?.if, { ...reading("failure"), github: { ref } } as never);
+          starts(real[id]?.if, {
+            ...reading("failure"),
+            github: { ref, run_attempt: "1" },
+          } as never);
         const got = starts(stand[id]?.if, {
           ...reading("skipped"),
           inputs: { stand_in_fail: JSON.stringify(told), stand_in_ref: ref },
+          // The caller's own ref, which no rewritten condition reads.
+          github: { ref: "refs/pull/1/merge", run_attempt: "1" },
         } as never);
         expect(got, `${id} with ${JSON.stringify({ results, outputs, told, ref })}`).toBe(expected);
       }

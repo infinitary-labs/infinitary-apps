@@ -6,7 +6,7 @@ import { staleGeneratedFile } from "./github-errors.ts";
 
 /**
  * Writes the stand-ins of release.yml and batch-checks.yml that ci.yml runs on
- * GitHub (docs/testing.md, "The job order stand-ins"): each job keeps its id,
+ * GitHub (docs/testing/job-order.md): each job keeps its id,
  * needs, condition and outputs, and does nothing. GitHub alone decides which
  * jobs a condition starts, so a job it would skip skips here too. A copy of
  * that rule in a test passed while alphas 249 to 252 published nothing. With

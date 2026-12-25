@@ -3,8 +3,7 @@ import { fileURLToPath } from "node:url";
 import { errorLine } from "./github-errors.ts";
 
 /**
- * Compares which jobs a stand-in run ran (ci.yml, "Job order"; docs/testing.md,
- * "The job order stand-ins") with the list its kind must run: each listed job
+ * Compares which jobs a stand-in run ran (ci.yml, "Job order"; docs/testing/job-order.md) with the list its kind must run: each listed job
  * passes and every other job skips, one told to fail included. Plain Node.
  */
 export function jobOrderProblems(

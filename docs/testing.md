@@ -1430,21 +1430,6 @@ A reader that judges a run by its jobs (the alpha's proof, stable promotion, the
 `tests/workflow-hygiene.test.ts` holds every workflow to a top-level `permissions` block and every shell step, composite actions included, to reading values through its environment rather than an expression pasted into the script.
 It also holds every caller of one of the project's workflows to granting at least the permissions each called job asks for, since GitHub starts no job of a run whose called job asks for more, even one its condition would skip (INF-2548).
 
-## The job order stand-ins
-
-A change to the jobs, needs, conditions or outputs of `release.yml` or `batch-checks.yml` runs a stand-in of that workflow on GitHub before it merges, since only GitHub says which jobs a condition starts.
-A test's own copy of that rule passed while alphas 249 to 252 published nothing: a new stable-only job made GitHub skip every job behind it on an alpha.
-`scripts/generate-job-order.ts` writes the stand-ins (`release-job-order.generated.yml`, `batch-job-order.generated.yml` and `job-order-called.generated.yml`), and `pnpm check` refuses a stale one, so run the script after such an edit.
-Each job keeps its id, needs, condition and outputs; its steps only write the outputs the caller gives, a called workflow is one empty job, the `stop` jobs are left out, and `github.ref` is the caller's to give.
-A job the caller tells to fail skips, and the conditions behind it read its result as `failure`: a real failure would turn the change's own check red, and GitHub reports a failure it tolerates (`continue-on-error`) as `success` to the jobs behind it.
-A skip makes `success()` false behind it as a failure does, so the generator refuses only a condition that calls `failure()`, which would tell the two apart.
-The branch check's code checks ask for the stand-ins when the version changes one of them, their generator, `scripts/check-job-order.ts` or `ci.yml`.
-A branch built on a batch's version skips them, as it does every step but `pnpm check`, and the batch's own checks run none.
-`ci.yml` then runs a rolling alpha, a stable, an alpha whose Linux packages fail, and a batch whose hosted Mac lane needs its retry, and `Job order (Linux)` compares which jobs ran and skipped with each kind's list.
-A new job joins the list of each kind that must run it, in `ci.yml`'s `job-order` job; a kind that skips it needs no edit.
-The stand-ins run where the branch check's jobs do, GitHub's hosted Ubuntu in this project, about five minutes of job time in all.
-They say nothing about what a step does, how secrets behave, such as an output GitHub drops for looking like part of one, or the jobs inside a called workflow.
-
 ## A release's hosted machines
 
 Main's desktop release check and a release's Linux jobs run on GitHub's hosted Ubuntu, except publishing release packages when `RELEASE_LINUX_PACKAGES_RUNNER` names their queue.
@@ -1773,7 +1758,6 @@ No pull request runs the Linux startup fixtures, the node-headers proof or the a
 ### A pushed branch
 
 The same jobs run for a pushed branch as for its pull request, named `Branch push · Code checks (Linux)`, `Branch push · Tests a change reaches (Linux)`, `Branch push · Browser tests (Linux; group 1/3)` to `(Linux; group 3/3)` and `Branch push · Build and critical path (Linux)` (INF-3759's plan, piece 2), with `Branch push · Tests a change reaches (Linux; part 2)` to `(Linux; part 4)` beside them, and `Branch push · Tests a change reaches (Linux; part 5/6)` and so on for a wider change's parts past the fourth, and `Branch push · Windows-only tests a change reaches / Branch push · Run the Windows-only tests` for a change that reaches one.
-A change to a job order of `release.yml` or `batch-checks.yml` adds the `Job order` jobs ("The job order stand-ins").
 A pull request's change starts at the base parent of its merge commit; a pushed branch has no merge commit, so its change starts at the commit the branch left `main` at.
 Each job's `Find the change's base` step, one shared action (`.github/actions/change-base`), finds that commit, and the release notes check, the paths step, the reader of changed files and the critical path all measure the change from it, so commits `main` gained since are never read as the branch's own.
 The release notes check alone reads the branch merged onto `main`'s current version with that version's `scripts/release-notes.ts` (`scripts/release-notes-change.sh`), as the batch will, so a release notes rule `main` gained after the branch left it refuses the change here rather than in its batch (INF-7820's weekly audit, the captain's pick "Run the release notes check with main's current rules"); a branch that does not merge onto `main` without conflicts keeps its own script, with a notice to bring it up to date.

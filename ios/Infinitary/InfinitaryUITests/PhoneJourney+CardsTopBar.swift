@@ -158,14 +158,19 @@ extension PhoneJourney {
         guard body.frame.maxY <= scroll.frame.maxY else { return ["full screen: the drags never reached the end of the words"] }
         var problems: [String] = []
         if tabs.exists { problems.append("full screen: the top bar was back before the end of the words") }
+        // The thread's line, the reply and the choices follow the body: longer drags until the last choice shows whole.
+        let lastChoice = app.buttons["card-action-both"]
         var still = false
         for _ in 0..<20 where !still {
             let before = body.frame.minY
-            dragInCardMargin(scroll, from: scroll.frame.midY, by: -36, speed: 60)
+            let left = lastChoice.frame.maxY - scroll.frame.maxY
+            dragInCardMargin(scroll, from: scroll.frame.midY, by: -min(max(36, left), 150), speed: left > 36 ? 120 : 60)
             still = abs(body.frame.minY - before) < 1
         }
         if !still { problems.append("full screen: the words never came to rest at their end") }
-        if !tabs.waitForPresence(timeout: 5) || !box.waitForPresence(timeout: 5) || !box.isHittable {
+        // The last drag moved nothing, so the bar and the row are where they stay; waiting here for a bar that never
+        // comes would spend the test's whole time and leave this problem unsaid.
+        if !tabs.exists || !box.exists || !box.isHittable {
             problems.append("full screen: the end of the words did not bring the top bar and the row back")
         }
         return problems

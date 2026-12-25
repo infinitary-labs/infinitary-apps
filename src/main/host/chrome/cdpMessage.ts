@@ -61,7 +61,7 @@ export class CdpMessage {
       if (this.inText) {
         const end = this.textEnd(piece, at);
         if (this.depth <= BODY_DEPTH && this.name.length < NAME_MOST) {
-          this.name += piece.latin1Slice(at, Math.min(end, at + NAME_MOST));
+          this.name += piece.toString("latin1", at, Math.min(end, at + NAME_MOST));
         }
         if (end < piece.length) this.inText = false;
         at = end + 1;

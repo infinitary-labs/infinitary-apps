@@ -1266,11 +1266,22 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   and a pass can ask for many at once,
   such as the tag look's first look (one per wait) or the project-files step (one per project).
   The runner starts them in the order asked, at most `GIT_START_SLICE_MS` (8 ms) of starts per turn of the main thread, and hands the rest to the turns after; a lone git, or a turn's first, starts at once.
-- **On Linux a small process of its own starts them** (`gitRunner.ts`, `gitRunProcess.ts`): Node starts a child there with `fork`, which copies the page tables of the process that asks and holds its thread until the child's program loads, so a start from the app's own process, hundreds of megabytes large, holds the window for tens of milliseconds on a busy computer.
-  The app and its windowless run therefore keep one Electron utility process, "Infinitary Git" (`HostCapabilities.gitRunProcess`, `src/main/host/gitRunProcess.ts`), which starts each git of `git()` and answers with its output.
+- **On Linux a small process of its own starts them** (`gitRunner.ts`,
+  `gitRunProcess.ts`):
+  Node starts a child there with `fork`,
+  which copies the page tables of the process that asks and holds its thread until the child's program loads,
+  so a start from the app's own process,
+  hundreds of megabytes large,
+  holds the window for tens of milliseconds on a busy computer.
+  The app and its windowless run therefore keep one Electron utility process,
+  "Infinitary Git" (`HostCapabilities.gitRunProcess`,
+  `src/main/host/gitRunProcess.ts`),
+  which starts each git of `git()` and answers with its output.
   It runs the same `runGitProcess`, so a time limit, a stop, an output cap and a failure's fields are the same either way.
   Until it is ready, while there is none and once the app lets it go, a git starts from the app's own process, so none ever waits for it.
-  A git it held when it ended fails and is never run again, since it may already have changed the repository; the next process starts at the first git asked for a minute or more after the last one started (`GIT_RUNNER_RESTART_MS`).
+  A git it held when it ended fails and is never run again,
+  since it may already have changed the repository;
+  the next process starts at the first git asked for a minute or more after the last one started (`GIT_RUNNER_RESTART_MS`).
   It ignores SIGINT and SIGHUP, which a terminal sends to every process it started, because the app's own stop still asks for gits; it ends when the app lets it go or ends.
   `writeGitBlob` still starts its git from the app's own process, and a Mac (`posix_spawn`) and Windows, which have no such copy, keep no such process.
 - **Without it**: an unpackaged checkout that has not vendored the trees (any platform but macOS), or whose Mac could not build the launcher, runs the git on its search path, as before; `INFINITARY_SYSTEM_GIT=1` asks for that on purpose in dev and e2e, and a packaged app ignores it.

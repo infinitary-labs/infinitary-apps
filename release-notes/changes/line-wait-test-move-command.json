@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "line-wait-test-move-command",
-      "reason": "Tests only: the test of the notice about heavy runs waiting in line expects the app command a first mate on Pi is now given in release builds, where it expected the tool's old name; nothing in the app changes."
+      "reason": "Tests only: two tests expect words that other changes replaced on purpose. One expects the app command a first mate on Pi is now given in the notice about heavy runs waiting in line, and one expects Community in the list of Settings sections a card can open; nothing in the app changes."
     }
   ]
 }

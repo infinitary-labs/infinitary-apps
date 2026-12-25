@@ -93,15 +93,16 @@ describe("commentOnly", () => {
     ).toBe(false);
   });
 
-  it("reads a Swift interpolation's own strings, so an edit after them is code", () => {
-    // ios/Infinitary/InfinitaryApp/CardWebView.swift
-    const line = String.raw`        view?.evaluateJavaScript("window.phoneCard?.theme('\(theme == "dark" ? "dark" : "light")', \(PhoneDrawnTheme.script(colorTheme)))",
-                                 completionHandler: nil)
+  it("reads a Swift interpolation's own strings, so an escaped quote in one leaves a comment edit beside it a comment", () => {
+    // ios/Infinitary/InfinitaryApp/CardMediaView.swift
+    const path = "ios/Infinitary/InfinitaryApp/CardMediaView.swift";
+    const line = String.raw`        let element = "<img alt=\"Card picture\" src=\"\(escaped)\"\(zoom?.drawing == true ? " class=\"drawing\"" : "")>" // the picture
+        return element
 `;
-    expect(
-      commentOnly(SWIFT, line, line.replace("completionHandler: nil", "completionHandler: done")),
-    ).toBe(false);
-    expect(commentOnly(SWIFT, line, line.replace(`"light"`, `"dim"`))).toBe(false);
+    expect(commentOnly(path, line, line.replace("// the picture", "// the card's picture"))).toBe(
+      true,
+    );
+    expect(commentOnly(path, line, line.replace("return element", "return nil"))).toBe(false);
   });
 
   it("counts a changed indentation inside a Swift multi-line string as code", () => {
@@ -119,16 +120,11 @@ describe("commentOnly", () => {
     ).toBe(true);
   });
 
-  it("reads a Kotlin template's own strings, so an edit inside one is code", () => {
-    // android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CallJourney.kt
-    const line = `            Log.i("CallJourney", "The sound counted as open once the output had played \${played ?: "an unknown number of"} frames")\n`;
-    const path = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CallJourney.kt";
-    expect(
-      commentOnly(path, line, line.replace("an unknown number of", "no known number of")),
-    ).toBe(false);
-    expect(
-      commentOnly(path, line, line.replace('frames")', "frames\") // the output's count")),
-    ).toBe(true);
+  it("reads `//` after a Kotlin template as the string's, so an edit after it is code", () => {
+    // android/kit/src/main/kotlin/com/getinfinitary/kit/JoinLink.kt
+    const path = "android/kit/src/main/kotlin/com/getinfinitary/kit/JoinLink.kt";
+    const line = `            return "\${if (websocket) "wss" else "https"}://$address$path"\n`;
+    expect(commentOnly(path, line, line.replace("$path", "$route"))).toBe(false);
   });
 
   it("counts a missing side, an unclosed comment, Package.swift and other files as code", () => {

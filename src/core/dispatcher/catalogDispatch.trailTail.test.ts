@@ -67,8 +67,14 @@ function genericTail(): ActionName[] {
   });
 }
 
-/** Keys a value leaves out on purpose: only a theme of the captain's own has a name. */
-const LEFT_OUT: Partial<Record<ActionName, readonly string[]>> = { theme: ["name"] };
+/**
+ * Keys a value leaves out on purpose: only a theme of the captain's own has a name, and the
+ * voice model's status says whether it is ready, never that its download was requested.
+ */
+const LEFT_OUT: Partial<Record<ActionName, readonly string[]>> = {
+  theme: ["name"],
+  "voice-model": ["requested"],
+};
 
 /** The keys `done` reads that the value it was given does not hold. */
 function missingReads(name: ActionName, current: unknown): string[] {

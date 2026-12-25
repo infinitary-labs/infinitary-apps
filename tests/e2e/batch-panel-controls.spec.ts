@@ -49,8 +49,8 @@ test("a batch whose checks wait in its CI's queue reads as waiting there", async
     // Read 40 minutes after the run was created, or 41 once the launch crossed a minute.
     await expect(count).toHaveText(
       new RegExp(
-        // The count after the first follows its " · " separator.
-        `^( · )?(${["40m", "41m"].map((duration) => words.batchesPanelCountQueuedFor({ duration })).join("|")})$`,
+        // The count after the first follows the space that sets it apart.
+        `^\\s?(${["40m", "41m"].map((duration) => words.batchesPanelCountQueuedFor({ duration })).join("|")})$`,
       ),
     );
     await expect(body.locator('[data-batches-count="running"]')).toHaveCount(0);
@@ -233,7 +233,7 @@ test("a waiting part whose base is out of line reads as waiting for that change"
       [
         words.batchesPanelPracticeFits({ count: 3 }),
         words.batchesPanelPracticeWaitsFor({ count: 1, key: base }),
-      ].join(" · "),
+      ].join("\u2003"),
       { timeout: 30_000 },
     );
     if (evidence) {
@@ -333,7 +333,7 @@ test("a stacked change whose base task is out of line reads as waiting for that 
       [
         words.batchesPanelPracticeFits({ count: 3 }),
         words.batchesPanelPracticeWaitsFor({ count: 1, key: dates }),
-      ].join(" · "),
+      ].join("\u2003"),
       { timeout: 30_000 },
     );
     if (evidence) {

@@ -182,6 +182,7 @@ with the brief,
 as an unopenable one is;
 a task still starting,
 waiting to start or closed opens none,
+one at the home whose record names no folder opens none (`TaskService.homeFolderOf`),
 and a notice of the app's own opens none either (`CrewFacts.asksForCrewmate`).
 The current resume pointer is the task's resume binding on its execution record, and `current` is derived from that binding rather than stored on the conversation row.
 A by-key `tasks` read includes `sessions`; list reads stay compact.

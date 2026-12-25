@@ -244,7 +244,8 @@ describe("a started task with no saved conversation", () => {
   });
 
   // Every state a task can be in, on the home and on the PC: only one whose start finished and
-  // that is still open opens a conversation; one starting, waiting or closed opens none.
+  // that is still open opens a conversation; one starting, waiting or closed opens none, and
+  // neither does one at the home whose record names no folder to open in.
   const STATES: { status: LegacyTaskStatus | "starting"; opens: boolean }[] = [
     { status: "queued", opens: false },
     { status: "starting", opens: false },
@@ -259,14 +260,15 @@ describe("a started task with no saved conversation", () => {
     STATES.flatMap((state) => [
       { ...state, where: "the home" },
       { ...state, where: "the PC" },
+      { ...state, where: "the home with no folder", opens: false },
     ]),
   )("on $where, $status, opens a conversation for a steer: $opens", async (each) => {
     const { h, opened } = windowsPc(undefined);
-    const local = each.where === "the home";
     seedTask(h.tasks, {
       id: "t1",
       title: "Fix the meter test",
-      ...(local ? { worktreeDir: "/tmp/wt" } : { deviceId: PC }),
+      ...(each.where === "the home" ? { worktreeDir: "/tmp/wt" } : {}),
+      ...(each.where === "the PC" ? { deviceId: PC } : {}),
       branch: "fm/task-t1",
       model: SOL,
       status: each.status === "starting" ? "running" : each.status,

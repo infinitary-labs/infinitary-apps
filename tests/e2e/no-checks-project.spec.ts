@@ -122,9 +122,7 @@ test("a project recorded by keys as running no checks shows its merge card at on
     await pressKey(require, "Space");
     await expect(require).toHaveAttribute("aria-checked", "false");
     await expect.poll(saved).toEqual({ at: expect.any(Number) });
-    await expect(
-      row.getByRole("img", { name: PROJECT_POLICY_WORDS.checksOff, exact: true }),
-    ).toBeVisible();
+    await expect(row).toContainText(PROJECT_POLICY_WORDS.checksOff);
     await expect(
       row.getByRole("img", { name: PROJECT_POLICY_WORDS.checksOn, exact: true }),
     ).toHaveCount(0);

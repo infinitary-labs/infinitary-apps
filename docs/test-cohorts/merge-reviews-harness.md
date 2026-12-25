@@ -4,8 +4,7 @@
 So the unit cohort fence (`tests/lint/unit-cohort.grit`) refuses an import of it, and every file that imports it is on the integration list:
 `mergeReviews.test.ts`,
 `mergeReviews.forkUpdate.test.ts`,
-`mergeReviews.forkUpdate.bounded.test.ts`
-and `mergeReviews.outside.test.ts` under `src/core/orchestrator/`.
+`mergeReviews.forkUpdate.bounded.test.ts` and `mergeReviews.outside.test.ts` under `src/core/orchestrator/`.
 
 | File | Depends on | Budget |
 | --- | --- | --- |

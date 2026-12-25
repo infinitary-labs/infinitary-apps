@@ -168,7 +168,7 @@ type ParsedCall = {
 /** The calls one tool call made, and the app commands it ran when it carried a line of them. */
 type AnsweredBy = {
   calls: ParsedCall[];
-  line?: { commands: AppCommandOnLine[]; lastDecidesExit: boolean };
+  line?: { commands: AppCommandOnLine[]; lastDecidesExit: boolean; othersRefuse: boolean };
   /**
    * What a Pi shell's background job printed before its receipt: its exit wake's tail goes on
    * from here, or holds it again.
@@ -355,15 +355,19 @@ export function commandWordsOf(line: string): { commands: string[][]; sequential
  * The app's bridged commands a shell line or a command tool's line runs, in order, each with the
  * tool its verb calls. The browser's, the integrations' and the other task commands call no app
  * tool, so they are left out. `lastDecidesExit` says the line's exit status is its last app
- * command's: every command runs, and that call is the line's last command.
+ * command's: every command runs, and that call is the line's last command. `othersRefuse` says
+ * the line also runs another `-axi` program, such as `infinitary-browser-axi`, which prints its
+ * refusals in the same `error`/`code` shape (`docs/axi-commands.md`, "The runtime").
  */
 export function appCommandsOfLine(line: string): {
   commands: AppCommandOnLine[];
   lastDecidesExit: boolean;
+  othersRefuse: boolean;
 } {
   const found: AppCommandOnLine[] = [];
   const read = commandWordsOf(line);
   let lastIsCall = false;
+  let othersRefuse = false;
   for (const words of read.commands) {
     lastIsCall = false;
     const start = words.findIndex((item) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(item));
@@ -371,8 +375,12 @@ export function appCommandsOfLine(line: string): {
     const rest = words.slice(start);
     const first = rest[0] ?? "";
     const base = first.slice(Math.max(first.lastIndexOf("/"), first.lastIndexOf("\\")) + 1);
-    const spec = appToolCommandSpec(base.toLowerCase().endsWith(".cmd") ? base.slice(0, -4) : base);
-    if (!spec) continue;
+    const name = base.toLowerCase().endsWith(".cmd") ? base.slice(0, -4) : base;
+    const spec = appToolCommandSpec(name);
+    if (!spec) {
+      if (name.endsWith("-axi")) othersRefuse = true;
+      continue;
+    }
     const verbWord = rest[1];
     const flags = rest.slice(1, rest.includes("--") ? rest.indexOf("--") : undefined);
     const verb = spec.verbs.find((entry) => entry.verb === verbWord);
@@ -388,7 +396,7 @@ export function appCommandsOfLine(line: string): {
     });
     lastIsCall = !helpRead;
   }
-  return { commands: found, lastDecidesExit: read.sequential && lastIsCall };
+  return { commands: found, lastDecidesExit: read.sequential && lastIsCall, othersRefuse };
 }
 
 /** A TOON value as text: a quoted one takes JSON's escapes, which TOON's quoting shares. */
@@ -556,7 +564,10 @@ type KeptAnswers = {
  * tool's head, or to the line's one call; on a line whose last call decides its exit status, the
  * last refusal to that call when the status is its code's and nothing failed after it; and the
  * rest one each when calls and refusals match in number. Any other refusal stays unplaced on the
- * line's first call, since a shell's output does not say which command printed what.
+ * line's first call, since a shell's output does not say which command printed what. On a line
+ * that also runs another program printing refusals in the same shape, only a head naming an app
+ * command or the exit status places one; the line's one call and matching numbers prove nothing
+ * there, and a refusal left over is left out rather than blamed on an app command.
  *
  * A verb that printed `running:` is the one its program keeps an answer for, unless a later line
  * of that program was already answered, which took the answer. A command that printed an earlier
@@ -667,14 +678,14 @@ function placeCommandRefusals(
       const at = open.findIndex((call) => call.on?.shown === refusal.under);
       const owner = at >= 0 ? open.splice(at, 1)[0] : undefined;
       if (owner) own(owner, refusal);
-      else unplaced.push(refusal);
+      else if (!isOthersHead(refusal.under)) unplaced.push(refusal);
     }
   } else if (refusals.length > 0) {
     const open = [...callable];
     const left = [...refusals];
     const lastRefusal = left.at(-1);
     const lastCall = open.at(-1);
-    if (open.length === 1 && lastCall && left[0]) {
+    if (open.length === 1 && lastCall && left[0] && !line.othersRefuse) {
       own(lastCall, left[0]);
       open.length = 0;
       left.shift();
@@ -689,12 +700,12 @@ function placeCommandRefusals(
       open.pop();
       left.pop();
     }
-    if (open.length === left.length) {
+    if (!line.othersRefuse && open.length === left.length) {
       open.forEach((call, index) => {
         const refusal = left[index];
         if (refusal) own(call, refusal);
       });
-    } else {
+    } else if (!line.othersRefuse) {
       unplaced.push(...left);
     }
   }
@@ -710,6 +721,12 @@ function placeCommandRefusals(
       })),
     ],
   });
+}
+
+/** Whether a command tool's head names another `-axi` program, such as the browser's. */
+function isOthersHead(under: string | undefined): boolean {
+  const program = under?.split(" ")[0];
+  return program !== undefined && program.endsWith("-axi") && !appToolCommandSpec(program);
 }
 
 export function isAppTool(rawName: string): boolean {

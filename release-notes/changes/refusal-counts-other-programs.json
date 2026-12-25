@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "refusal-counts-other-programs",
+      "reason": "Internal repo rule: the weekly reach audit's offline scripts/refusal-counts.ts no longer counts a refusal printed by the browser's or another non-app command as a refusal of the one app command on the same shell line, and docs/agents-reach.md says so. Nothing a person sees changes."
+    }
+  ]
+}

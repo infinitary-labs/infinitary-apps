@@ -9,7 +9,7 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// Integration budget (docs/test-cohorts.md): real git against a bare host.
+// Integration budget (docs/test-cohorts/leftover-batch-branches.md): real git against a bare host.
 vi.setConfig({ testTimeout: 20_000 });
 
 // Intent: a push cut at its time limit left two batch branches that no batch named, and the fix

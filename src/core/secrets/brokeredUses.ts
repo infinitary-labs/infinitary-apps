@@ -9,7 +9,7 @@ import {
 import { canonical, sha256 } from "./custody";
 import type { EndState as Ended, UseJournal } from "./journal";
 import type { ReadAccess } from "./readAccess";
-import type { PreparedUse } from "./requests";
+import type { PreparedUse, UseGone } from "./requests";
 import { type PreparedSecret, preparedSecret, type SecretVault, type VaultEntry } from "./vault";
 
 export type BrokerUseDescription = {
@@ -50,8 +50,6 @@ export class BrokeredUses {
   private readonly brokers = new Map<string, SecretBroker>();
   private readonly brokered = new Map<string, KeptBroker>();
   private readonly brokerResults = new Map<string, unknown>();
-  /** Uses refused because a secret they name is no longer kept, until `takeGone`. */
-  private readonly gone = new Set<string>();
 
   constructor(
     private readonly ready: Ready | undefined,
@@ -88,15 +86,6 @@ export class BrokeredUses {
 
   clear(): void {
     this.brokered.clear();
-    this.gone.clear();
-  }
-
-  /**
-   * Whether a use was refused because a secret it names is no longer kept,
-   * answered once (`AppServices.use` words that apart from a lock).
-   */
-  takeGone(request: string): boolean {
-    return this.gone.delete(request);
   }
 
   /** Whether a registered consumer has a response still to take, which refuses replacing the home. */
@@ -113,7 +102,7 @@ export class BrokeredUses {
     input: BrokeredUse,
     request: string,
     _expires: number,
-  ): Promise<PreparedUse | undefined> {
+  ): Promise<PreparedUse | UseGone | undefined> {
     if (this.host.stopped()) return undefined;
     const ready = this.ready;
     const adapter = this.brokers.get(input.broker);
@@ -130,9 +119,8 @@ export class BrokeredUses {
       const entry = await ready.vault.entry(ref);
       // A registered app service may use hidden credentials; registration alone is not approval.
       if (!entry) {
-        this.gone.add(request);
         await prepared.dispose?.();
-        return undefined;
+        return { gone: true };
       }
       entries.push(entry);
     }

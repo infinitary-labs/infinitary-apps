@@ -210,8 +210,10 @@ export type PreparedUse = {
  * out where Secrets is kept (docs/secrets.md, "On a computer that cannot confirm you").
  */
 export type UseRefused = { refused: "confirmation" };
+/** A brokered use refused because a secret it names is no longer kept (`SecretRequests.gone`). */
+export type UseGone = { gone: true };
 /** What a backend's prepare answers: the checked use, a typed refusal, or a refusal naming nothing. */
-export type Prepared = PreparedUse | UseRefused | undefined;
+export type Prepared = PreparedUse | UseRefused | UseGone | undefined;
 export interface SecretsBackend {
   /** The captain's own entries' metadata, never system credentials or values. */
   list(): Promise<SecretReference[]>;
@@ -246,7 +248,7 @@ export interface SecretsBackend {
     input: BrokeredUse,
     request: string,
     expires: number,
-  ): Promise<PreparedUse | undefined>;
+  ): Promise<PreparedUse | UseGone | undefined>;
   /** Trusted controller checks fresh authentication, nonce, expiry and exact digest. Not an agent operation. */
   authenticate(request: string, digest: string, expires: number, proof: unknown): Promise<boolean>;
   /**
@@ -271,6 +273,8 @@ type Kept = {
   inputDigest: string;
   prepared?: PreparedUse;
   receipt: UseReceipt;
+  /** Refused because a secret it names is no longer kept. */
+  gone?: true;
   /** When a waiting use ends unanswered; null while it waits for the captain however long. */
   expires: number | null;
   disposing?: boolean;
@@ -500,7 +504,8 @@ export class SecretRequests {
     this.requests.set(kept.receipt.request, kept);
     try {
       const prepared = await prepare(kept.receipt.request, this.window(kept));
-      if (prepared && "refused" in prepared) kept.receipt.reason = prepared.refused;
+      if (prepared && "gone" in prepared) kept.gone = true;
+      else if (prepared && "refused" in prepared) kept.receipt.reason = prepared.refused;
       else kept.prepared = prepared;
       if (kept.prepared) {
         kept.receipt.state = kept.prepared.rule === "never" ? "denied" : "waiting";
@@ -536,6 +541,11 @@ export class SecretRequests {
   status(request: string): UseReceipt | undefined {
     const kept = this.requests.get(request);
     return kept ? this.view(kept) : undefined;
+  }
+
+  /** Whether a use was refused because a secret it names is no longer kept. */
+  gone(request: string): boolean {
+    return this.requests.get(request)?.gone === true;
   }
 
   /** Why a use was allowed with no card, when its secrets' Always allowed setting allowed it. */

@@ -161,8 +161,8 @@ export class SecretAppServices {
     }
     // Always allow sets its secrets once the use has begun: the consumer's next use waits for that save.
     await this.host.deciding.get(`use-${final.request}`);
-    const gone = owner.protected.takeBrokeredGone(final.request);
-    if (final.state === "unavailable") return { state: final.state, why: await whyOf(owner, gone) };
+    if (final.state === "unavailable")
+      return { state: final.state, why: await whyOf(owner, owner.requests.gone(final.request)) };
     if (final.state !== "completed") return { state: final.state };
     return { state: "completed", result: owner.protected.takeBrokerResult(final.request) };
   }

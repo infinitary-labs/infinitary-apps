@@ -167,6 +167,26 @@ it("a full copy asked again leaves each file the attempt before already put in p
   });
 });
 
+it("a file an attempt could not replace is still let go once the record no longer names it", async () => {
+  const workDir = scratchDir("infinitary-standby-refused-");
+  const keeper = keeperIn(workDir);
+  await attempt(keeper, { "tasks/a": "one", "tasks/b": "two", "tasks/c": "three" }, 1, 1);
+  const changed = { "tasks/a": "one", "tasks/b": "two, changed", "tasks/c": "three" };
+  await attempt(keeper, changed, 2, "crossed");
+  renameSync(
+    join(workDir, STANDBY_DIR, "blobs", sha256Of(Buffer.from("two, changed"))),
+    join(workDir, "lost"),
+  );
+  const [a, b] = filesOf(changed) as [StandbyFile, StandbyFile];
+  const order = { stream: STREAM, seq: 2, at: 2, part: 0, last: false, files: [a, b] };
+  expect(await keeper.answer(STANDBY_FULL_ORDER, [order])).toEqual({ ok: false });
+
+  const listing = { "tasks/a": "one", "tasks/c": "three" };
+  await untilWhole(keeper, listing, 3);
+
+  expect(textsUnder(join(workDir, STANDBY_DIR, STANDBY_COPY))).toEqual(listing);
+});
+
 it("the computer goes on answering between any two files a full copy puts in place, and while what it replaced is removed", async () => {
   const workDir = scratchDir("infinitary-standby-answering-");
   const keeper = keeperIn(workDir);

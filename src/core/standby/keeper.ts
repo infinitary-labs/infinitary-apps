@@ -564,7 +564,6 @@ export class StandbyKeeper {
       before.attempt = this.attempt;
       return true;
     }
-    this.placed.delete(file.path);
     let from = join(this.at(BLOBS), file.sha256);
     if (!(await this.blobHolds(file.sha256))) {
       from = this.copyPath(file.path);
@@ -572,6 +571,8 @@ export class StandbyKeeper {
     }
     await mkdir(dirname(to), { recursive: true, mode: 0o700 });
     await rm(to, { force: true });
+    // Only now: what an attempt refused above leaves there is still known, and let go in turn.
+    this.placed.delete(file.path);
     await privateCopyApart(from, to);
     this.placed.set(file.path, { sha256: file.sha256, attempt: this.attempt });
     return true;

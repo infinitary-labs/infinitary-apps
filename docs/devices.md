@@ -2710,6 +2710,7 @@ A link that expires with nothing paired stops the listener.
   a copy there before or not,
   and the app restarted between or not;
   a file already in place left as it is;
+  one an attempt could not replace let go once the record no longer names it;
   the computer answering between any two files it puts in place or removes;
   a folder on its way out removed at the next start;
   and how an order's files are bounded.

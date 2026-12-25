@@ -25,9 +25,11 @@ export function SetAsideRow() {
   const list = useRef<HTMLUListElement>(null);
   const keep = useRef<HTMLButtonElement>(null);
   const note = useRef<HTMLDivElement>(null);
-  // The line whose question just closed, so focus goes back to its Remove, or to the next one.
-  const answered = useRef<number | null>(null);
+  // The line being asked about, so focus goes back to its Remove, or to the next one, once its question closes.
+  const askedAt = useRef<number | null>(null);
   const folders = save.value ?? [];
+  // A copy can leave the list under its question, as when its computer answers too late: the question goes with it.
+  if (asking !== null && !folders.some((folder) => folderId(folder) === asking)) setAsking(null);
 
   // A size still being measured is read again: the read itself waits for it a while, so this never spins.
   useEffect(() => {
@@ -40,9 +42,10 @@ export function SetAsideRow() {
       if (keep.current) focusWithRing(keep.current);
       return;
     }
-    const from = answered.current;
-    answered.current = null;
-    if (from === null) return;
+    const from = askedAt.current;
+    askedAt.current = null;
+    // Focus the person moved elsewhere meanwhile stays there.
+    if (from === null || document.activeElement !== document.body) return;
     const removes = [
       ...(list.current?.querySelectorAll<HTMLElement>("[data-set-aside-remove]") ?? []),
     ];
@@ -54,11 +57,11 @@ export function SetAsideRow() {
     if (next) focusWithRing(next);
   }, [asking]);
 
-  const close = (index: number) => {
-    answered.current = index;
-    setAsking(null);
+  const ask = (id: string, index: number) => {
+    askedAt.current = index;
+    setAsking(id);
   };
-  const remove = ({ deviceId, move }: SetAsidePlace, index: number) => {
+  const remove = ({ deviceId, move }: SetAsidePlace) => {
     setRemoved(false);
     void save
       .save(async () => {
@@ -66,7 +69,7 @@ export function SetAsideRow() {
         setRemoved(true);
         return left;
       })
-      .finally(() => close(index));
+      .finally(() => setAsking(null));
   };
 
   if (folders.length === 0 && !removed) return null;
@@ -129,7 +132,7 @@ export function SetAsideRow() {
                           data-set-aside-remove={index}
                           aria-label={m.settingsGeneralSetAsideRemoveNamed({ computer, date })}
                           disabled={asking !== null || save.saving}
-                          onClick={() => setAsking(id)}
+                          onClick={() => ask(id, index)}
                         >
                           {m.settingsGeneralSetAsideRemove()}
                         </Button>
@@ -161,7 +164,7 @@ export function SetAsideRow() {
                             size="sm"
                             ref={keep}
                             disabled={save.saving}
-                            onClick={() => close(index)}
+                            onClick={() => setAsking(null)}
                           >
                             {m.settingsGeneralSetAsideKeep()}
                           </Button>
@@ -169,7 +172,7 @@ export function SetAsideRow() {
                             variant="danger"
                             size="sm"
                             pending={save.saving}
-                            onClick={() => remove(folder, index)}
+                            onClick={() => remove(folder)}
                           >
                             {m.settingsGeneralSetAsideConfirm()}
                           </Button>

@@ -46,11 +46,19 @@ import SwiftUI
     }
 }
 
-extension PhoneCardPane: @MainActor Equatable {
+/// The pane as Home's row places it, drawn again only for another card or place. The pane itself is never `Equatable`: its
+/// face, bar and foot each take the whole pane, so SwiftUI would pass over them too when only the pane's own state changed,
+/// and leave the card at an old height.
+struct PhoneCardPlaced: View, @MainActor Equatable {
+    let pane: PhoneCardPane
+
+    var body: some View { pane }
+
     /// Whether the pane would draw the same card in the same place. Its callbacks are left out: each reads only the card
     /// and what stays the same for as long as Home shows. What else the pane draws, it observes itself.
-    static func == (a: Self, b: Self) -> Bool {
-        a.shown == b.shown && a.visible == b.visible && a.replyLeaves == b.replyLeaves && a.session === b.session
+    static func == (placed: Self, other: Self) -> Bool {
+        let a = placed.pane, b = other.pane
+        return a.shown == b.shown && a.visible == b.visible && a.replyLeaves == b.replyLeaves && a.session === b.session
             && a.desk === b.desk && a.bodies === b.bodies && a.deckBridge === b.deckBridge && a.voice === b.voice && a.card == b.card
     }
 }

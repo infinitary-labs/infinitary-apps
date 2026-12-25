@@ -258,9 +258,10 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
   field,
   photos and notes,
   the same for as long as Home shows (`PhoneCardDesk`),
-  and is `Equatable`:
+  and the row places it in an `Equatable` wrapper (`PhoneCardPlaced`):
   SwiftUI skips a pane whose card,
   place and objects are the same.
+  The pane itself is never `Equatable`, since its parts each hold the whole pane and would then miss a change of the pane's own state.
   A value a pane draws must be in that comparison or observed by the pane itself; its callbacks are in neither, so they read only the card and what never changes.
 - **Wait for nothing.**
   The Keychain and iOS's widget service answer from other processes, so the widget's record is saved on a queue of its own ("The Home Screen widget").
@@ -270,6 +271,7 @@ a message on another card,
 an activity line and a task update draw neither the stage nor the shown card,
 a new card draws the stage and not the shown card,
 and a message on the shown card or a change to it draws it, with what changed on screen.
+It also checks that the card stands at the height its loaded body gives it.
 `PhoneFrameTests` checks that parts are joined off the main thread,
 that a pushed card's words are worked out once and none on the main thread,
 and that an unchanged card stays the one held;

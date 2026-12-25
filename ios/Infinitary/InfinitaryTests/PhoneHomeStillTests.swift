@@ -115,6 +115,13 @@ import XCTest
         // The shown card draws as its body loads, and takes taps only after the last of those draws: the first web page
         // after a simulator starts can take longer than Home's second of rest.
         try await until("the shown card's body taking taps") { Self.shownBody(in: window)?.isUserInteractionEnabled == true }
+        // The pane's own state still draws: the scroller takes the height its body grew to, past half the window here, where
+        // one left at the height it had before the body loaded stays under it.
+        try await still()
+        let body = try XCTUnwrap(Self.shownBody(in: window))
+        let scroller = try XCTUnwrap(sequence(first: body as UIView, next: \.superview).first { $0 is UIScrollView })
+        XCTAssertGreaterThan(scroller.bounds.height, window.bounds.height / 2, "The card kept the height it had before its body loaded")
+
         // The message goes to a card put aside, which Home does not show.
         let aside = try XCTUnwrap(session.cards.first { $0.minimized }?.id)
         let elsewhere = try await draws("full-list-thread:\(aside)") { _ in session.threads[aside] != nil }

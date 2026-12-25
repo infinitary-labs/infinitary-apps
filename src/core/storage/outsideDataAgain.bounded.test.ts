@@ -136,14 +136,20 @@ describe.each(Object.entries(WRITERS))("deleting again from %s", (name, writer) 
   });
 
   it("finds nothing after a delete in an answer cut at any character", () => {
+    const failed: string[] = [];
+    let cuts = 0;
     for (const parts of answers(2).filter(holds)) {
       const call = writer.call(asksOf(parts));
       const whole = writer.result(textOf(parts));
       for (let end = 1; end < whole.length; end += 1) {
         const first = deleted(`${call}\n${whole.slice(0, end)}\n`);
+        cuts += 1;
         if (first.saved.includes("Lena") || deleted(first.saved).replaced > 0)
-          expect.fail(`cut at ${end} of ${whole}: ${first.saved}`);
+          failed.push(`cut at ${end} of ${whole}: ${first.saved}`);
       }
     }
+    expect(cuts).toBeGreaterThan(1_000);
+    // One failure is enough to read.
+    expect(failed.slice(0, 1)).toEqual([]);
   });
 });

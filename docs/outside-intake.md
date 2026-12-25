@@ -1150,6 +1150,7 @@ A round that is already open takes no new start, and the next one lists every la
 
 An issue two answers fit waits for the maintainer ("What is odd"), and its words rarely show the second one: the project's own files do.
 So on GitHub the drafter and the judge each name every answer that fits an issue, neither seeing the other's list, and a reply counts only when both name that reply's answer and no other.
+What its author filed it as is an answer too: the gate holds an issue whose label calls it a bug, an idea or a question (`docs/public-ci.md`, "Intake") when the reader read it as another of them.
 An answer is `bug-first` (a bug's first reply, which carries no mark), `measure-first` (the first reply to an idea whose author measured it, which carries no mark) or a disposition.
 It fits when the maintainer could send it as the whole first reply and a line, a release or the issue itself shows why; a mere possibility with nothing to show for it does not.
 

@@ -78,6 +78,13 @@ export function actionFor({ decision, digest, meta, finished }) {
 /** Every answer an issue can draw: the two first replies without a mark, and each mark's disposition. */
 export const ANSWERS = ["bug-first", "measure-first", ...Object.keys(DISPOSITIONS)];
 
+/**
+ * The readings that agree with each label an issue gets as it is filed, from its form or from
+ * `/feedback` (docs/public-ci.md, "Intake"): what its author calls it, so another reading is a
+ * second answer.
+ */
+const FILED_AS = new Map([["bug", ["bug"]], ["idea", ["idea", "idea-number"]], ["question", ["question"]]]);
+
 /** The one reason left on an issue whose reply passes everything but a judge, which has not read it. */
 export const AWAITS_JUDGE = "the judge did not name the answers that fit";
 
@@ -131,6 +138,8 @@ export function decide({ draft, digest, judged, verdict, meta, releases, strateg
   if ((meta?.kind ?? draft.kind) !== "pull") {
     const answer = draft.noMark ? (draft.offer === "plan" ? "measure-first" : "bug-first") : check.disposition;
     reasons.push(...fitProblems("the drafter", draft.fits, answer), ...(judged ? fitProblems("the judge", judged.answers, answer) : [AWAITS_JUDGE]));
+    const filed = (meta?.labels ?? []).filter((name) => FILED_AS.has(name));
+    if (digest && filed.length && !filed.some((name) => FILED_AS.get(name).includes(digest.reading))) reasons.push(`its author filed it as ${filed.join(" and ")}, and it reads as ${digest.reading}`);
     // A judge that opened nothing cannot have looked for a design the project recorded.
     if (judged && !judged.looked?.length) reasons.push("the judge looked in no file or release for a second answer");
   }

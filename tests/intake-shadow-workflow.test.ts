@@ -148,11 +148,17 @@ describe("the intake shadow's workflow", () => {
       (s) => s.with?.name === "intake-to-judge-${{ matrix.batch.index }}",
     );
     expect(picks?.with?.path).toBe("${{ runner.temp }}/judge");
-    const intoIt = workflow.jobs.check!.steps.filter((s) =>
-      (s.run ?? "").includes('"$RUNNER_TEMP/judge'),
-    );
-    expect(intoIt.map((s) => s.run!.match(/node (\S+)/)?.[1])).toEqual([
-      "scripts/intake/shadow/judge-items.mjs",
+    const commands = workflow.jobs
+      .check!.steps.filter((s) => s.run?.includes("$RUNNER_TEMP/judge"))
+      .flatMap((s) =>
+        s
+          .run!.replace(/\\\n\s*/g, "")
+          .trim()
+          .split(/\n|;|&&/),
+      );
+    expect(commands.map((c) => c.trim().split(" ").slice(0, 2).join(" "))).toEqual([
+      "mkdir -p",
+      "node scripts/intake/shadow/judge-items.mjs",
     ]);
   });
 

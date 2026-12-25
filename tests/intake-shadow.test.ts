@@ -862,6 +862,7 @@ const openMeta = () => ({
   kind: "issue" as const,
   state: "open",
   author: "octo-reporter",
+  labels: ["question", "needs triage"],
   createdAt: "2026-12-18T16:02:00Z",
   comments: [
     { bot: true, canWrite: false, createdAt: "2026-12-18T16:03:00Z" },
@@ -1003,8 +1004,8 @@ describe("the gate", () => {
 
 /**
  * Formal verification, bounded check: the gate marks a draft `would-send` only when every check
- * passes. Each of the 25 reasons decide() holds on has a break below; every set of up to three of
- * them, 2,625 cases, and the one with none run on the real gate. The expected decision is typed
+ * passes. Each of the 26 reasons decide() holds on has a break below; every set of up to three of
+ * them, 2,951 cases, and the one with none run on the real gate. The expected decision is typed
  * from the rule: would-send exactly when nothing is broken, and a lone break holds for its own
  * reason. Breaks that remove a whole input come last so no later break restores it.
  */
@@ -1134,6 +1135,13 @@ describe("Rule: no draft would send unless every check passes", () => {
       "odd: Someone other",
     ],
     [
+      "filedAsAnother",
+      (c) => {
+        if (c.meta) c.meta.labels = ["bug", "needs triage"];
+      },
+      "its author filed it as bug, and it reads as question",
+    ],
+    [
       "drafterTwo",
       (c) => c.draft.fits.push({ answer: "accepted", why: "the wider ask", where: "#412" }),
       "the drafter found 2 answers fit: answered (docs/tasks.md:12), accepted (#412)",
@@ -1209,7 +1217,7 @@ describe("Rule: no draft would send unless every check passes", () => {
   };
 
   it("holds each lone break for its own reason", () => {
-    expect(breaks).toHaveLength(25);
+    expect(breaks).toHaveLength(26);
     breaks.forEach(([name, , reason], i) => {
       const { decision, reasons } = run([i]);
       expect(decision, name).toBe("hold");
@@ -1236,7 +1244,7 @@ describe("Rule: no draft would send unless every check passes", () => {
       cases++;
       if (decision === "would-send") sent++;
     }
-    expect([cases, sent]).toEqual([1 + 25 + 300 + 2300, 1]);
+    expect([cases, sent]).toEqual([1 + 26 + 325 + 2600, 1]);
   });
 });
 
@@ -1250,15 +1258,17 @@ describe("Rule: no draft would send unless every check passes", () => {
 describe("Rule: no issue is answered unless both agents name that answer and no other", () => {
   const unmarked = `${CREWMATE}\n\nThank you, @octo-reporter, for the report. The maintainer's crew read it and will reply here when it knows more.`;
   const replies = [
-    { answer: "answered", reading: "question", draft: {} },
+    { answer: "answered", reading: "question", filed: "question", draft: {} },
     {
       answer: "bug-first",
       reading: "bug",
+      filed: "bug",
       draft: { body: unmarked, noMark: true, disposition: null, offer: "reproduce" },
     },
     {
       answer: "measure-first",
       reading: "idea-number",
+      filed: "idea",
       draft: { body: unmarked, noMark: true, disposition: null, offer: "plan" },
     },
   ];
@@ -1280,7 +1290,7 @@ describe("Rule: no issue is answered unless both agents name that answer and no 
           digest: digestItem({ reading: reply.reading, steps: ["Open the task list"] }),
           judged: { ...judgedAnswered(), answers: named(judge) },
           verdict: holdsVerdict(),
-          meta: openMeta(),
+          meta: { ...openMeta(), labels: [reply.filed] },
           releases: [],
           strategyFile: STRATEGY,
         });

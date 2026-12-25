@@ -144,7 +144,7 @@ function fakeGitHub(
   return { github, gh, writes, listed, commentsOf };
 }
 
-const untouched = (labels = [NEEDS_TRIAGE, "bug"]): Issue => ({
+const untouched = (labels = [NEEDS_TRIAGE, "from-app"]): Issue => ({
   labels: new Set(labels),
   state: "open",
   comments: [],
@@ -263,18 +263,33 @@ const post = (api: ReturnType<typeof fakeGitHub>, decisions: Decided[], now = FI
 
 describe("what GitHub's side does with an issue the gate decided", () => {
   it.each([
-    ["answered", { labels: ["bug"], state: "closed", posted: true, owed: false }],
+    ["answered", { labels: ["from-app"], state: "closed", posted: true, owed: false }],
     [
       "bug",
-      { labels: ["bug", NEEDS_REPRODUCE, NEEDS_TRIAGE], state: "open", posted: true, owed: true },
+      {
+        labels: ["from-app", NEEDS_REPRODUCE, NEEDS_TRIAGE],
+        state: "open",
+        posted: true,
+        owed: true,
+      },
     ],
     [
       "idea",
-      { labels: ["accepted", "bug", NEEDS_MAINTAINER], state: "open", posted: true, owed: true },
+      {
+        labels: ["accepted", "from-app", NEEDS_MAINTAINER],
+        state: "open",
+        posted: true,
+        owed: true,
+      },
     ],
     [
       "odd",
-      { labels: ["bug", NEEDS_MAINTAINER, NEEDS_TRIAGE], state: "open", posted: false, owed: true },
+      {
+        labels: ["from-app", NEEDS_MAINTAINER, NEEDS_TRIAGE],
+        state: "open",
+        posted: false,
+        owed: true,
+      },
     ],
   ] as const)(
     "settles %s with its reply, its mark's labels and its hand-off label, once",

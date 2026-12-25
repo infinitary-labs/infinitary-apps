@@ -90,7 +90,7 @@ describe("a move whose rehearsal refuses at the safe pause (real git)", { timeou
       `Its move to Kun's Mac mini did not start: ${words} It stays on ${HERE.this}.`,
     );
     // INF-17558: Activity words the reason in the window's language, inside the line.
-    expect(h.tasks.timeline(h.taskId).map((event) => event.said)).toContainEqual({
+    expect(h.tasks.timeline(h.taskId).map((event) => event.data?.said)).toContainEqual({
       m: "crewmateMoveNotStarted",
       a: {
         to: { m: "recordMoveNamedComputer", a: { computer: "Kun's Mac mini" } },

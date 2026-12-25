@@ -417,7 +417,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       `its move to Kun's Mac mini did not finish: the Mac mini's disk is full. It stays on ${HERE.this}`,
     );
     // INF-17558: words that came from outside the app stay as they were, inside a worded line.
-    expect(h.tasks.timeline(h.taskId).map((event) => event.said)).toContainEqual({
+    expect(h.tasks.timeline(h.taskId).map((event) => event.data?.said)).toContainEqual({
       m: "crewmateMoveNotFinished",
       a: {
         to: { m: "recordMoveNamedComputer", a: { computer: "Kun's Mac mini" } },

@@ -226,7 +226,7 @@ describe("a started task moves to another computer (INF-1713, real git)", {
       `its move to Kun's Mac mini did not finish: Infinitary stopped while its work moved. It stays on ${HERE.this}`,
     );
     // INF-17558: Activity words why in the window's language, inside the line.
-    expect(h.tasks.timeline(h.taskId).map((event) => event.said)).toContainEqual({
+    expect(h.tasks.timeline(h.taskId).map((event) => event.data?.said)).toContainEqual({
       m: "crewmateMoveNotFinished",
       a: {
         to: { m: "recordMoveNamedComputer", a: { computer: "Kun's Mac mini" } },

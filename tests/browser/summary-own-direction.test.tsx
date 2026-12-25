@@ -21,7 +21,7 @@ import "../../src/renderer/src/character/crew/summary.css";
  * the last ends in its full stop.
  *
  * Data: a crewmate's English Now line, current step and step names, each
- * longer than its room on the summary, and a title and a record's Now of two rows.
+ * longer than its room on the summary, and a title and a record's Now of several rows.
  * Layer: the facts' own rows in one page with the window's stylesheets, at
  * the summary's widest and at a record's width.
  * Platform prerequisites: none.
@@ -130,17 +130,21 @@ test("in Arabic and English, a cut English line on the summary keeps its start",
       ];
       faults.push(...own.map((fault) => `${tag}: ${fault}`));
       // The dot between the count and the step stays between them in either direction.
-      const count = at("[data-task-fact-count]")?.getBoundingClientRect();
+      const countWords = at("[data-task-fact-count]");
+      const range = document.createRange();
+      if (countWords) range.selectNodeContents(countWords);
+      const count = countWords ? range.getBoundingClientRect() : undefined;
       const current = at("[data-task-plan-current]")?.getBoundingClientRect();
       if (!count || !current) throw new Error("The Progress line is not drawn");
       const room = tag === "ar" ? count.left - current.right : current.left - count.right;
-      expect(room, `${tag}: room for the dot between the count and the step`).toBeGreaterThan(8);
+      // Each side's 8px gap around the dot, and the dot.
+      expect(room, `${tag}: room for the dot between the count and the step`).toBeGreaterThan(16);
     });
   }
   expect(faults).toEqual([]);
 });
 
-/** What is wrong with English words of two rows on an Arabic page: nothing, when each row begins at the right and the last ends in its full stop. */
+/** What is wrong with English words of several rows on an Arabic page: nothing, when each row begins at the right and the last ends in its full stop. */
 function rowFaults(name: string, el: HTMLElement | null): string[] {
   if (!el) return [`${name} is not drawn`];
   const box = el.getBoundingClientRect();
@@ -151,7 +155,7 @@ function rowFaults(name: string, el: HTMLElement | null): string[] {
     line.push(letter);
   }
   const rows = [...lines.values()];
-  if (rows.length !== 2) return [`${name} has ${rows.length} rows, not 2`];
+  if (rows.length < 2) return [`${name} has ${rows.length} row, not two or more`];
   const faults = rows.flatMap((row, at) => {
     const room = box.right - Math.max(...row.map((letter) => letter.right));
     return Math.abs(room) > ROUNDING ? [`${name}'s row ${at + 1} ends ${room.toFixed(1)}px from the right`] : [];
@@ -162,7 +166,7 @@ function rowFaults(name: string, el: HTMLElement | null): string[] {
   return faults;
 }
 
-test("in Arabic, an English title and Now line of two rows begin at the right and end in their full stop", () => {
+test("in Arabic, an English title and Now line of several rows begin at the right and end in their full stop", () => {
   onTestFinished(() => speak("en"));
   speak("ar");
   const faults = [

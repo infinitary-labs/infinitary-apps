@@ -60,6 +60,8 @@ const RESULTS: Record<string, string> = {
 };
 
 export class BitbucketWorkflows implements ForgeWorkflows {
+  readonly rerunKeepsJobIds = true;
+
   constructor(
     private readonly client: BitbucketClient,
     private readonly repositoryPath: () => string,

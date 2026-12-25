@@ -2,6 +2,7 @@ package com.getinfinitary.app
 
 import android.app.Application
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -14,6 +15,7 @@ import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -45,9 +47,14 @@ class YourAsksTest : PhoneScreenFixture() {
         compose.waitForIdle()
     }
 
+    private fun newestIsFirst() {
+        val (newest, next) = listOf("ask-ask-secrets", "ask-ask-rows").map { compose.onNodeWithTag(it).assertIsDisplayed().getUnclippedBoundsInRoot().top }
+        assertTrue("The newest message is drawn first: $newest, then $next", newest < next)
+    }
+
     @Test fun theSwitchShowsEachMessageOverItsWork() {
         yourAsks()
-        compose.onNodeWithTag("ask-ask-secrets").assertIsDisplayed()
+        newestIsFirst()
         compose.onNodeWithTag("ask-task-${taskId("INF-3001")}").assertIsDisplayed()
         picture("your-asks-light")
         compose.onNodeWithTag("tasks-show-tasks").performClick()
@@ -57,7 +64,7 @@ class YourAsksTest : PhoneScreenFixture() {
 
     @Test fun yourAsksInTheDark() {
         yourAsks(dark = true)
-        compose.onNodeWithTag("ask-ask-secrets").assertIsDisplayed()
+        newestIsFirst()
         picture("your-asks-dark")
     }
 

@@ -80,9 +80,13 @@ function bind(): GraphicsCalls {
     // i18n-exempt: a C declaration koffi binds, read by no one
     typeOf: cf.func("unsigned long CFGetTypeID(void *ref)"),
     kinds: {
+      // i18n-exempt: a C declaration koffi binds, read by no one
       dictionary: cf.func("unsigned long CFDictionaryGetTypeID()")(),
+      // i18n-exempt: a C declaration koffi binds, read by no one
       array: cf.func("unsigned long CFArrayGetTypeID()")(),
+      // i18n-exempt: a C declaration koffi binds, read by no one
       number: cf.func("unsigned long CFNumberGetTypeID()")(),
+      // i18n-exempt: a C declaration koffi binds, read by no one
       text: cf.func("unsigned long CFStringGetTypeID()")(),
     },
     // i18n-exempt: a C declaration koffi binds, read by no one

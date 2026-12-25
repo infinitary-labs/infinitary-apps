@@ -49,7 +49,12 @@ const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
 const LABELLED_KEY = draw(32, HEX_DIGITS);
 const SHAPED_KEY = `aQ7${draw(37, LETTERS)}`;
 const ISSUED_KEY = ["github", "pat", draw(40, LETTERS)].join("_");
-export const KEYS = [LABELLED_KEY, SHAPED_KEY, ISSUED_KEY];
+const RECOVERY_CODES = Array.from(
+  { length: 2 },
+  () => `${draw(4, HEX_DIGITS)}7-${draw(5, HEX_DIGITS)}`,
+);
+const CODE_LINES = RECOVERY_CODES.map((code) => `<p>${code}</p>`).join("");
+export const KEYS = [LABELLED_KEY, SHAPED_KEY, ISSUED_KEY, ...RECOVERY_CODES];
 
 const KEY_TEXTS: Record<string, Field> = {
   "a labelled key": (a = "") => `<p>API key</p><p ${a}>${LABELLED_KEY}</p>`,
@@ -59,6 +64,7 @@ const KEY_TEXTS: Record<string, Field> = {
   "a key on a form's button": (a = "") => `<input type="submit" ${a} value="${SHAPED_KEY}">`,
   "a key chosen in a list": (a = "") =>
     `<select ${a}><option>None<option selected>${SHAPED_KEY}</select>`,
+  "recovery codes": (a = "") => `<h2>Recovery codes</h2><div ${a}>${CODE_LINES}</div>`,
 };
 
 const HIDDEN = 'aria-hidden="true"';
@@ -137,6 +143,14 @@ export function drawnCases(): DrawnCase[] {
       { way: "hidden from readers", field, drawn: true, html: inside(HIDDEN, html) },
       { way: "behind an open dialog", field, drawn: true, html: html + modal("Sure?") },
     );
+  }
+  // Words anywhere on the page name a recovery code, those outside its frame included.
+  for (const [way, frame] of [
+    ["in a frame hidden from readers", framed],
+    ["in another site's frame hidden from readers", elsewhere],
+  ] as const) {
+    const html = `<h2>Recovery codes</h2>${frame(HIDDEN, CODE_LINES)}`;
+    cases.push({ way, field: "recovery codes named outside the frame", drawn: true, html });
   }
   for (const [field, html] of Object.entries(UNTYPED))
     cases.push({ way: "hidden from readers", field, drawn: false, html: inside(HIDDEN, html) });

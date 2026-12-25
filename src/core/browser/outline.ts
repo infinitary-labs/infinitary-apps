@@ -409,7 +409,8 @@ export function unreadTypedOn(
 /**
  * Whether a picture of the page would show a key its tree does not read. The
  * words it draws are judged as a page's own are (`keysHidden`), so one rule
- * says what a key is.
+ * says what a key is; the page's own come with them, since words anywhere on
+ * a page name its recovery codes, its title and what is around a frame included.
  */
 export function unreadKeyOn(nodes: readonly BrowserNode[]): boolean {
   const drawn = nodes
@@ -426,7 +427,7 @@ export function unreadKeyOn(nodes: readonly BrowserNode[]): boolean {
       const childIds = pieces.map((piece) => piece.id);
       return [{ ...bare, id: `${document}`, role: "RootWebArea", name: "", childIds }, ...pieces];
     });
-  return keysHidden(drawn).hidden;
+  return drawn.length > 0 && keysHidden(drawn, nodes).hidden;
 }
 
 /** One line each, children folded into the line: a heading's or a button's text is its name. */
@@ -678,13 +679,16 @@ export type OutlineOptions = {
  * The page's nodes with every key in a known format, every run shaped like
  * a key and every recovery code hidden in their words
  * (`OutlineOptions.hideKeys`), and whether any was: then a picture would
- * show it.
+ * show it. `around` is what else the page says (`pageKeyRule`).
  */
-export function keysHidden(nodes: readonly BrowserNode[]): {
+export function keysHidden(
+  nodes: readonly BrowserNode[],
+  around: readonly BrowserNode[] = [],
+): {
   nodes: BrowserNode[];
   hidden: boolean;
 } {
-  const rule = pageKeyRule(nodes);
+  const rule = pageKeyRule(nodes, around);
   const read = nodes.map((node) => nodeKeysHidden(node, rule));
   return { nodes: read.map((each) => each.node), hidden: read.some((each) => each.hidden) };
 }

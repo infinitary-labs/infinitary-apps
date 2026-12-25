@@ -721,7 +721,8 @@ The host reads that from typed facts - the captain returned control, the browser
   the host keeps all the words it draws, in order, on the document's first node (`drawnText`, `BrowserNode.drawnText`),
   since the label that tells a key may be one the tree does read;
   the outline's own rule judges them (`unreadKeyOn`, `keysHidden`),
-  so what is a key is said once.
+  so what is a key is said once,
+  and the page's other words count too in naming a recovery code, as they do in the outline.
   Those words are never read out: the refusal says there is a key the outline does not list.
   A masked key, which the page draws as bullets, refuses nothing;
   one clipped to nothing, or in the page's own background color, still counts as drawn.

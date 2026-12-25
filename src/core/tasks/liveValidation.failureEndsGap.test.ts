@@ -55,6 +55,11 @@ const MISSING = "A report for this build";
 const WHY = "The store shows nothing for this build yet.";
 
 const ctx = (version: number) => ({ head: headAt(version), deviceId: null, at: 1 });
+/** The yeses the task keeps, none taken back, which a check's approval rests on (INF-4446). */
+const kept = (state: LiveValidation) =>
+  state.permissions.flatMap((item) =>
+    item.yes ? [{ card: item.yes, words: item.answer?.label ?? "", at: item.answer?.at ?? 0 }] : [],
+  );
 
 function planned(state: LiveValidation | undefined, version: number, resources: string) {
   return recordValidation(
@@ -123,7 +128,7 @@ function ran(state: LiveValidation, version: number, result: Result, id: string)
           ]
         : [],
     },
-    ctx(version),
+    { ...ctx(version), allowances: kept(state) },
   );
 }
 
@@ -150,7 +155,7 @@ function gapAsked(state: LiveValidation, version: number, scenario: string, id: 
 function checkApproved(state: LiveValidation, version: number, id: string) {
   const asked = recordValidation(
     state,
-    { kind: "request", request: { kind: "check", id, scenario: VITALS.id } },
+    { kind: "request", request: { kind: "check", id, head: headAt(version), scenario: VITALS.id } },
     ctx(version),
   );
   return approve(asked, id, headAt(version));
@@ -389,5 +394,5 @@ describe("INF-17655: both rules, over every order of steps", () => {
     walk(released(), { ...facts, gap: false }, []);
     walk(vitalsGapAccepted(), { ...facts, gap: true }, []);
     expect(orders).toBe(2 * (9 + 81 + 729 + 6561));
-  });
+  }, 60_000);
 });

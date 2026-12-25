@@ -1126,9 +1126,10 @@ Its exemption for a preview's controls ended for named controls with INF-8777's 
   The bridge gives each row a text field of its own, after the row's label or under the select, with no `name`.
   It is one line that grows to three, placeholder "Say what you want instead", named "Your own answer to:" and the question's wording.
   It takes 500 characters (`CARD_WRITTEN_MAX`) and never cuts what is typed or pasted (outside issue #1505).
-  From 400 a mono count under it reads "412 / 500"; past 500 the count turns to `--warn` and the field reads `aria-invalid`.
+  From 400 a mono count above it, at its end edge, reads "412 / 500"; past 500 the count turns to `--warn` and the field reads `aria-invalid`.
   Past the limit the question counts as unanswered, even one the captain may skip, so the default waits and its click focuses the field.
-  The reading leaves those words out until they fit, so no button sends them cut.
+  A footer click's reading leaves those words out, so no button sends them cut.
+  The draft keeps their first 500 characters, so a redrawn body, such as one whose thread opened, brings back those and drops the rest.
   It shows only while the row is picked, and picking the row moves focus into it, except when the bridge restores a revision's draft.
   Picking another option hides it and keeps its words, which are sent only with the row.
 - **The answer.**

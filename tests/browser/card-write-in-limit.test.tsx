@@ -92,7 +92,8 @@ test("a long Something else answer is kept whole, counted and held until it fits
   await frame.getByRole("radio", { name: "A long letter" }).click();
   await frame.getByRole("radio", { name: "Something else" }).click();
   (document.activeElement as HTMLElement | null)?.blur();
-  await writeIt.click();
+  // Playwright never clicks an aria-disabled button, so the held press goes to the element itself.
+  (writeIt.element() as HTMLElement).click();
   await expect.poll(async () => (await readField()).focused).toBe(true);
   expect(bridge.requests("inf:cards:act")).toEqual([]);
 

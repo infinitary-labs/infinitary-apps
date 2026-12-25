@@ -351385,11 +351385,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     var field = row && form.fields.get(row);
     return field && rowPicked(row) ? field.value.trim() : "";
   }
-  // Words past WRITTEN_MAX are never cut (#1505): the reading leaves them
-  // out and the question waits on its field until the captain shortens it.
-  function writtenOf(row) {
+  // Words past WRITTEN_MAX stay whole in the field (#1505), and the
+  // question waits on it until the captain shortens them. A footer click's
+  // reading leaves them out, so no button sends them cut; the draft keeps
+  // their first WRITTEN_MAX, so a redrawn body loses no more than before.
+  function writtenOf(row, sending) {
     var typed = typedOf(row);
-    return typed.length > WRITTEN_MAX ? "" : typed;
+    if (typed.length <= WRITTEN_MAX) return typed;
+    return sending ? "" : typed.slice(0, WRITTEN_MAX);
   }
   function overLimit(group) {
     return typedOf(pickedWriteIn(group)).length > WRITTEN_MAX;
@@ -351412,7 +351415,7 @@ ${FRAME_QUESTION_SCRIPT}
   function tagged(group) {
     return group.controls.some(function (control) { return control.hasAttribute("data-inf-recommended") || (kindOf(control) === "select" && control.querySelector("option[data-inf-recommended]")); });
   }
-  function answerOf(group) {
+  function answerOf(group, sending) {
     if (group.staged) return { name: group.name, values: [form.staged[group.name]], changed: true, json: true };
     if (form.unshown[group.name]) return form.unshown[group.name];
     var values = [];
@@ -351454,7 +351457,7 @@ ${FRAME_QUESTION_SCRIPT}
       }
     });
     // The captain's own words are never what the author proposed.
-    var written = writtenOf(pickedWriteIn(group));
+    var written = writtenOf(pickedWriteIn(group), sending);
     var changed = written !== "" || overLimit(group) || ((!tagged(group) || values.length > 0 || (form.touched[group.name] === true && group.controls.some(function (control) { return kindOf(control) === "checkbox"; }))) && JSON.stringify(values.slice().sort()) !== JSON.stringify(proposed.slice().sort()));
     var answer = { name: group.name, values: values, changed: changed };
     // A question the captain may skip and left untouched sends its Default
@@ -351612,9 +351615,11 @@ ${FRAME_QUESTION_SCRIPT}
     var changed = 0;
     var picked = 0;
     var defaults = 0;
+    var withheld = false;
     var groups = questions();
     groups.forEach(function (group) {
-      var answer = answerOf(group);
+      if (seq !== undefined && overLimit(group)) withheld = true;
+      var answer = answerOf(group, seq !== undefined);
       answers.push(answer);
       if (answer.skipped) defaults += 1;
       // A Something else past its limit holds the default even on a
@@ -351645,6 +351650,12 @@ ${FRAME_QUESTION_SCRIPT}
       }
     }
     post(message);
+    // The host keeps the newest reading as the draft a redrawn body fills
+    // from: one that left words out is followed at once by one that keeps them.
+    if (withheld) {
+      form.last = "";
+      readForm();
+    }
   }
   // The question the captain is typing in now: a text field of it, or its
   // Something else field, holds focus in a document that has it. A pick
@@ -351818,13 +351829,15 @@ ${FRAME_TAG_SCRIPT}
       while (isSelectTag(anchor.nextElementSibling)) anchor = anchor.nextElementSibling;
     }
     anchor.after(field);
-    // The count under it, as the app's own limited fields show theirs.
+    // Its count, as the app's own limited fields show theirs.
     var count = document.createElement("span");
     count.id = "inf-write-in-count-" + Math.random().toString(36).slice(2);
     count.setAttribute("data-inf-write-in-count", owner === row ? "row" : "select");
     count.setAttribute("dir", "ltr");
     count.hidden = true;
-    field.after(count);
+    // Above the field, beside the row the caret keeps in view: below it, a
+    // field at the body's foot would hide it.
+    field.before(count);
     field.setAttribute("aria-describedby", count.id);
     form.counts.set(field, count);
     return field;
@@ -351845,9 +351858,11 @@ ${FRAME_TAG_SCRIPT}
     var band = length > WRITTEN_MAX ? "over" : length >= WRITTEN_COUNT_FROM ? "near" : "";
     // A past card answers nothing more, so it shows no count.
     var hidden = field.hidden || form.locked || band === "";
-    if (count.hidden !== hidden) count.hidden = hidden;
+    // The words go in before the count shows: showing it resizes the frame,
+    // which measures the count as it stands then.
     var text = hidden ? "" : counted(length) + " / " + counted(WRITTEN_MAX);
     if (count.textContent !== text) count.textContent = text;
+    if (count.hidden !== hidden) count.hidden = hidden;
     if (count.getAttribute("data-inf-band") !== band) count.setAttribute("data-inf-band", band);
     if (band === "over") field.setAttribute("aria-invalid", "true");
     else if (field.hasAttribute("aria-invalid")) field.removeAttribute("aria-invalid");
@@ -354934,7 +354949,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-AgunfYNkPjRPo6FY3uRXn1x70wLAPOvTYRJw3urFDBI=";
+  const FRAME_BRIDGE_SHA256 = "sha256-V6Vwotpz0wKN0cPsibVyPwnPaeFShHLDB7nb1lvHn98=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

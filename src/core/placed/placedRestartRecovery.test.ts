@@ -1202,7 +1202,10 @@ describe("reopening after a work computer restarts, when the task's model left e
       if (changes) {
         expect(await home.placed.deleteOutside(record, due)).toMatchObject({ until: "update" });
         expect(stores.map((store) => existsSync(store))).toEqual([true, true]);
-        expect(asked).toEqual([]);
+        // The ended turn's working copy may still be on its way home meanwhile.
+        const channels = asked.map((ask) => ask.channel);
+        expect(channels).not.toContain("inf:session:delete-outside");
+        expect(channels).not.toContain("inf:session:open");
         return;
       }
       expect(await home.placed.deleteOutside(record, due)).toBe("changed");

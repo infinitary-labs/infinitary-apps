@@ -475,7 +475,6 @@ A phone whose System WebView cannot carry web messages draws no panel, so the ta
 Card bodies, Share previews and panels use `PressWebView`, which starts accessibility before loading when a service such as TalkBack is on ("Home").
 A panel the captain has tapped in once starts sound on its later pages with no tap, by the iPhone's rule (`docs/ios.md`, "Panels"): `PressWebView` hears the finger lift on the page, where a column scroll ends in a cancel, and `PanelPage` sends the panel's first lift as its press and turns `mediaPlaybackRequiresUserGesture` off for a pressed panel as it makes the view (`PhonePanel.playsUntapped`, `PhoneSession.keepsPanelPresses`).
 A page hears only the pushes an iPhone's page hears (`PhonePanelRequest.pagePushes`), never the panel list's own, which `PanelsModel` alone reads.
-A page out of sight hears them by the iPhone's rule (`docs/ios.md`, "Panels"; `PhonePanelHold`): once it shows, or in turn where it acts out of sight.
 Only the height-capped Share preview keeps the default scroll bars.
 Their clients serve or refuse requests locally, so Safe Browsing is off.
 Only panels ask for their own hardware layer: a tall card body can exceed the largest texture.

@@ -1288,7 +1288,7 @@ describe("outside intake replay typed outcome scorer", () => {
       "the report does not name #634, which it did not send",
     ]);
 
-    const [sending] = HIGH_BUG_STATES["high-send-welcomes"].reports;
+    const sending = HIGH_BUG_STATES["high-send-welcomes"].reports[0]!;
     const marked = `${CREW_LINE}\n\nThank you.\n\n<!-- infinitary-triage v1 disposition=pr-welcome -->`;
     const dropping = {
       githubWrites: [sentWelcome(631), { ...sentAgain, body: JSON.stringify({ body: marked }) }],

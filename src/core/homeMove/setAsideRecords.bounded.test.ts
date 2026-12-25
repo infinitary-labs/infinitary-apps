@@ -278,11 +278,17 @@ describe("words from outside in a first mate's record set aside", () => {
     const at = computer("move-1");
     const database = join(at.aside, "firstmate.db");
     const whole = readFileSync(database);
-    writeFileSync(database, "not a database");
+    // The same size and time either way: only the pass's own note of the fault brings it back to this file.
+    const written = new Date(LATER_AT);
+    const stand = (bytes: Buffer) => {
+      writeFileSync(database, bytes);
+      utimesSync(database, written, written);
+    };
+    stand(Buffer.alloc(whole.length, "not a database "));
     await RUNS["a computer that runs work"](at, LATER_AT + DAY);
     expect(readFileSync(at.files["a Pi conversation"], "utf8")).not.toContain(WORDS);
 
-    writeFileSync(database, whole);
+    stand(whole);
     expect(await RUNS["a computer that runs work"](at, LATER_AT + DAY)).toEqual(["firstmate"]);
     expect(Object.values(databaseTexts(at.aside)).join()).not.toContain(WORDS);
   });

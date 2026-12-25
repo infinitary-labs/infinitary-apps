@@ -1283,6 +1283,10 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   since it may already have changed the repository;
   the next process starts at the first git asked for a minute or more after the last one started (`GIT_RUNNER_RESTART_MS`).
   It ignores SIGINT and SIGHUP, which a terminal sends to every process it started, because the app's own stop still asks for gits; it ends when the app lets it go or ends.
+  A git whose caller notes its process number (`onStart`),
+  as a move to another computer does for each git copying a project,
+  starts from the app's own process,
+  so the number is noted before git has done anything.
   `writeGitBlob` still starts its git from the app's own process, and a Mac (`posix_spawn`) and Windows, which have no such copy, keep no such process.
 - **Without it**: an unpackaged checkout that has not vendored the trees (any platform but macOS), or whose Mac could not build the launcher, runs the git on its search path, as before; `INFINITARY_SYSTEM_GIT=1` asks for that on purpose in dev and e2e, and a packaged app ignores it.
 - **A limit**: Apple's git reads its own system config, which names the Mac keychain's credential helper; the app's git does not, and that helper is not part of it.

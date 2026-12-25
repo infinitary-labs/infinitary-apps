@@ -145,6 +145,23 @@ it("runs the app's own git commands, past a Ctrl-C in the terminal that started 
   expect(sent.slice(before)).toEqual(["run"]);
 });
 
+/**
+ * A move to another computer notes each copying git's number as it starts, so an undo after the app
+ * ended can end that git first (docs/devices.md).
+ */
+it("starts a git whose caller notes its number from the app, which hears it at once", async () => {
+  const before = sent.length;
+  const noted: number[] = [];
+  const answer = runGitApart(
+    "git",
+    ["-C", repo, "symbolic-ref", "HEAD"],
+    plain({ onStart: (pid) => noted.push(pid) }),
+  );
+  expect(noted).toHaveLength(1);
+  expect(await answer).toBe("refs/heads/main\n");
+  expect(sent.slice(before)).toEqual([]);
+});
+
 it("fails a git whose process ended under it, and starts the next one from the app", async () => {
   const cut = read(runGitApart("sleep", ["60"], plain({ timeoutMs: 15_000 })));
   child.kill();

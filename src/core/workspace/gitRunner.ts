@@ -39,6 +39,9 @@ type Pending = {
  *
  * - Until the process says it is ready, while there is none and after
  *   `retire`, a git starts from this process, so none waits for it.
+ * - A git whose caller notes its number (`onStart`) starts from this process:
+ *   a message would bring that number after git had begun, and an app that
+ *   ended in between would leave a git no note names.
  * - A git is asked for once: one the process held when it ended fails, since
  *   it may already have changed the repository, and is never run again here.
  */
@@ -70,9 +73,9 @@ export class GitRunner {
       this.options.now() - this.openedAt >= this.options.restartMs
     )
       this.open();
-    const { signal, ...sent } = options;
+    const { signal, onStart, ...sent } = options;
     const child = this.ready && !this.retired ? this.child : undefined;
-    if (!child || signal?.aborted) return this.options.here(file, args, options);
+    if (!child || onStart || signal?.aborted) return this.options.here(file, args, options);
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       // Sent before it is held: `retire` would wait for ever for one held and never sent.

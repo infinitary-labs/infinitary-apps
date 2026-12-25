@@ -7,7 +7,7 @@ export type GitRunParent =
       id: number;
       file: string;
       args: readonly string[];
-      options: Omit<GitProcessOptions, "signal">;
+      options: Omit<GitProcessOptions, "signal" | "onStart">;
       /** Whether a `stop` may follow, which gives the git a process group of its own (`gitProcess.ts`). */
       stoppable: boolean;
     }

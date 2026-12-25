@@ -179,18 +179,72 @@ export function typedFromSnapshot(snapshot: PageSnapshot): Set<number> {
 }
 
 /**
- * Mark what holds typed text among the elements the accessibility tree
- * leaves out (`BrowserNode.typed`); each that it reads says so itself.
- * With no snapshot nothing tells, so each such element with nothing inside
- * it may; one that wraps parts the tree does read is only a wrapper.
+ * Say of each node what the accessibility tree does not: whether the page has
+ * typed text in there that the tree leaves out (`BrowserNode.typedInside`).
+ * The tree has no node at all for some elements that the browser still names
+ * things by. In `namedBy` such a one reads as the parts in it that the tree
+ * does have, and stays there itself while the page holds typed text.
+ *
+ * With no snapshot nothing tells. Then each element the tree leaves out with
+ * nothing inside it may hold typed text, one that wraps parts the tree does
+ * read being only a wrapper, and so may each it has no node for.
  */
 export function applyTyped(
   nodes: readonly BrowserNode[],
-  typed: ReadonlySet<number> | undefined,
+  snapshot: PageSnapshot | undefined,
 ): BrowserNode[] {
-  const holds = (node: BrowserNode): boolean =>
-    typed ? node.target !== undefined && typed.has(node.target) : node.childIds.length === 0;
-  return nodes.map((node) => (node.ignored && holds(node) ? { ...node, typed: true } : node));
+  const typed = snapshot && typedFromSnapshot(snapshot);
+  const around = snapshot && typed && aroundTyped(snapshot, typed);
+  const holds = (node: BrowserNode): boolean => {
+    if (!typed || !around) return node.ignored && node.childIds.length === 0;
+    if (node.target === undefined || !around.has(node.target)) return false;
+    // A field that the tree reads says itself what it holds, and may hold the crewmate's own text.
+    return node.ignored || !typed.has(node.target);
+  };
+  const inTree = new Set(nodes.map((node) => node.target));
+  const inside = childrenInSnapshot(snapshot);
+  const partsOf = (element: number): number[] =>
+    inTree.has(element) ? [element] : (inside.get(element) ?? []).flatMap(partsOf);
+  const unread = (element: number): boolean => !inTree.has(element) && typed?.size !== 0;
+  const named = (element: number): number[] =>
+    unread(element) ? [element, ...partsOf(element)] : partsOf(element);
+  return nodes.map((node) => ({
+    ...node,
+    ...(node.namedBy ? { namedBy: node.namedBy.flatMap(named) } : {}),
+    ...(holds(node) ? { typedInside: true } : {}),
+  }));
+}
+
+function childrenInSnapshot(snapshot: PageSnapshot | undefined): Map<number, number[]> {
+  const inside = new Map<number, number[]>();
+  for (const { nodes } of snapshot?.documents ?? []) {
+    const ids = nodes?.backendNodeId ?? [];
+    ids.forEach((id, at) => {
+      const parent = ids[nodes?.parentIndex?.[at] ?? -1];
+      if (parent === undefined) return;
+      const beside = inside.get(parent);
+      if (beside) beside.push(id);
+      else inside.set(parent, [id]);
+    });
+  }
+  return inside;
+}
+
+/** The elements that have typed text inside them, and those that hold it. */
+function aroundTyped(snapshot: PageSnapshot, typed: ReadonlySet<number>): Set<number> {
+  const around = new Set<number>();
+  for (const { nodes } of snapshot.documents ?? []) {
+    const ids = nodes?.backendNodeId ?? [];
+    ids.forEach((id, held) => {
+      if (!typed.has(id)) return;
+      for (let at = held; at >= 0; at = nodes?.parentIndex?.[at] ?? -1) {
+        const holder = ids[at];
+        if (holder === undefined || around.has(holder)) return;
+        around.add(holder);
+      }
+    });
+  }
+  return around;
 }
 
 /**

@@ -27,6 +27,8 @@ export const TYPED = {
   kept: "Ada's spare key",
   desk: "Pier 9 locker",
   floor: "mezzanine",
+  day: "17 March",
+  gate: "north stairs",
   /** A password field on a part of the page that is not shown, whose value the browser gives whole. */
   old: "Harbor-Lantern-41",
 } as const;

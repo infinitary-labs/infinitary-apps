@@ -22,7 +22,7 @@ import { pageOfPairs, typedIn, typedNamePairs } from "./typedNamePairs";
  */
 
 /** Pages the pairs are split over, so no one read of them is long. */
-const PAGES = 4;
+const PAGES = 7;
 
 /** Ways the engine is known to put a field's text into a name: a page that stopped would prove nothing. */
 const REPEATED = [
@@ -32,6 +32,10 @@ const REPEATED = [
   "heading, holding a button named elsewhere",
   "link, named by a part not drawn",
   "group, legend",
+  "radio, named by a part with a title of its own",
+  "button, named by a part of no role",
+  "checkbox, named by a part in a shadow tree",
+  "heading, holding a named list",
 ];
 
 test("no name reads back what was typed on a page the captain handed back, however a control is named", async ({

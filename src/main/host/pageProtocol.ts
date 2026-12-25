@@ -8,7 +8,6 @@ import {
   marksFromSnapshot,
   type PageSnapshot,
   screenFromSnapshot,
-  typedFromSnapshot,
 } from "@core/browser/reading";
 import {
   HOST_ASK_KINDS,
@@ -1051,10 +1050,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
             { computedStyles: [], includeDOMRects: false },
             sessionId,
           );
-          const marked = applyMarks(
-            applyTyped(nodes, typedFromSnapshot(snapshot)),
-            marksFromSnapshot(snapshot),
-          );
+          const marked = applyMarks(applyTyped(nodes, snapshot), marksFromSnapshot(snapshot));
           return sessionId ? marked : applyScreen(marked, screenFromSnapshot(snapshot, state.size));
         } catch {
           return applyTyped(nodes, undefined);

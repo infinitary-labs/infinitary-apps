@@ -83,6 +83,17 @@ const HIDDEN: Record<string, string> = {
   transparent: 'style="opacity:0"',
 };
 
+/** A list the page draws itself, with a name of its own, around a field. */
+const namedList = (content: string): string =>
+  `<span role="combobox" aria-expanded="false" tabindex="0" aria-label="Own">${content}</span>`;
+
+/** A text box the page draws itself around a field, switched off: the tree has no node for the field. */
+const inertBox = (content: string): string => `<div role="textbox" inert>${content}</div>`;
+
+/** Markup in a shadow tree, whose slot shows `light`. */
+const shadow = (tree: string, light = ""): string =>
+  `<x-part>${light}<template shadowrootmode="open"><div>${tree}</div></template></x-part>`;
+
 /** Builds one way's markup from its field, the pair's place in the page and its typed text. */
 type Way = (field: (attributes?: string) => string, at: number, typed: string) => string;
 
@@ -95,12 +106,31 @@ function ways(): [string, Way][] {
         `${name}, label for it`,
         (f, i) => `<label for="c${i}">Lead${i} ${f()}</label>${control(`id="c${i}"`)}`,
       ],
+      [
+        `${name}, label around it and a named list`,
+        (f, i) => `<label>Lead${i} ${control("")} ${namedList(f())}</label>`,
+      ],
+      [
+        `${name}, label around it and an inert drawn box`,
+        (f, i) => `<label>Lead${i} ${control("")} ${inertBox(f())}</label>`,
+      ],
     );
     for (const [how, hide] of Object.entries(HIDDEN)) {
-      all.push([
-        `${name}, label around it, field ${how}`,
-        (f, i) => `<label>Lead${i} ${control("")} <span ${hide}>${f()}</span></label>`,
-      ]);
+      all.push(
+        [
+          `${name}, label around it, field ${how}`,
+          (f, i) => `<label>Lead${i} ${control("")} <span ${hide}>${f()}</span></label>`,
+        ],
+        [
+          `${name}, label around it, field itself ${how}`,
+          (f, i) => `<label>Lead${i} ${control("")} ${f(hide)}</label>`,
+        ],
+        [
+          `${name}, named by a field itself ${how}`,
+          (f, i) =>
+            `<span id="l${i}">Lead${i}</span>${f(`id="f${i}" ${hide}`)}${control(`aria-labelledby="l${i} f${i}"`)}`,
+        ],
+      );
     }
   }
   for (const [name, control] of Object.entries({ ...LABELLED, ...NAMED_BY_CONTENT, ...PARTS })) {
@@ -129,6 +159,37 @@ function ways(): [string, Way][] {
         (_f, i, typed) =>
           `<div contenteditable>a <strong id="p${i}">${typed}</strong></div><span id="l${i}">Lead${i}</span>${control(`aria-labelledby="l${i} p${i}"`)}`,
       ],
+      [
+        `${name}, named by a part with a title of its own`,
+        (f, i) =>
+          `<div role="group" id="p${i}" aria-labelledby="t${i}"><b id="t${i}">Lead${i}</b> ${f()}</div>${by(i)}`,
+      ],
+      [
+        `${name}, named by a part around a tooltip`,
+        (f, i) => `<div id="p${i}">Lead${i} <figure title="Tip">more ${f()}</figure></div>${by(i)}`,
+      ],
+      [
+        `${name}, named by a part and a hidden one in it`,
+        (f, i) =>
+          `<div id="p${i}">Lead${i} <i id="q${i}" hidden>${f()}</i></div>${control(`aria-labelledby="p${i} q${i}"`)}`,
+      ],
+      [
+        `${name}, named by a part of no role`,
+        (f, i) => `<p role="none" id="p${i}">Lead${i} ${f()}</p>${by(i)}`,
+      ],
+      [
+        `${name}, named by an inert field of no role`,
+        (f, i) =>
+          `<span id="l${i}">Lead${i}</span><p inert role="none"><b>${f(`id="f${i}"`)}</b></p>${control(`aria-labelledby="l${i} f${i}"`)}`,
+      ],
+      [
+        `${name}, named by a part in a shadow tree`,
+        (f, i) => shadow(`<b><span id="p${i}">Lead${i} ${f()}</span></b>${by(i)}`),
+      ],
+      [
+        `${name}, named by a part showing a slot`,
+        (f, i) => shadow(`<b><span id="p${i}">Lead${i} <slot></slot></span></b>${by(i)}`, f()),
+      ],
     );
     for (const [how, hide] of Object.entries(HIDDEN)) {
       all.push([
@@ -140,6 +201,8 @@ function ways(): [string, Way][] {
   for (const [name, control] of Object.entries(NAMED_BY_CONTENT)) {
     all.push(
       [`${name}, holding it`, (f, i) => control("", `Lead${i} ${f()} tail`)],
+      [`${name}, holding a named list`, (f, i) => control("", `Lead${i} ${namedList(f())}`)],
+      [`${name}, holding an inert drawn box`, (f, i) => control("", `Lead${i} ${inertBox(f())}`)],
       [
         `${name}, holding it deep`,
         (f, i) => control("", `<span>Lead${i} <span><em>${f()}</em></span></span>`),
@@ -160,10 +223,13 @@ function ways(): [string, Way][] {
       ],
     );
     for (const [how, hide] of Object.entries(HIDDEN)) {
-      all.push([
-        `${name}, holding it ${how}`,
-        (f, i) => control("", `Lead${i} <span ${hide}>${f()}</span>`),
-      ]);
+      all.push(
+        [
+          `${name}, holding it ${how}`,
+          (f, i) => control("", `Lead${i} <span ${hide}>${f()}</span>`),
+        ],
+        [`${name}, holding it, itself ${how}`, (f, i) => control("", `Lead${i} ${f(hide)}`)],
+      );
     }
   }
   all.push(

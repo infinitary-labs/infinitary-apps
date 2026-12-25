@@ -78,6 +78,14 @@ describe('typed text in the name of what holds it (docs/task-browser.md, "A sign
       'combobox "Floor" (value hidden) (collapsed)',
       // Of a label the page does not show, the tree gives none of its words.
       'checkbox "(value hidden)" (not checked)',
+      // The browser names this one by all the card holds, not by the card's own title.
+      'group "Another day"',
+      'textbox "Day" (value hidden)',
+      'radio "Another day (value hidden)" (not checked)',
+      // The tree has no node for the part that names this one, only for what is in it.
+      'text "Meet at"',
+      'textbox "Gate" (value hidden)',
+      'checkbox "Meet at (value hidden)" (not checked)',
       'button "Continue"',
     ]);
     expect(typedIn(read.text)).toEqual([]);
@@ -89,9 +97,13 @@ describe('typed text in the name of what holds it (docs/task-browser.md, "A sign
       return outlineOf((await browser.inspect({ full: true })).text);
     };
     const inFrame = await lines(framed);
-    expect(inFrame).toHaveLength(21);
+    expect(inFrame).toHaveLength(27);
     expect(inFrame).toEqual(await lines(nodes));
-    expect(await lines(unsnapped)).toEqual(await lines(nodes));
+    // Only the snapshot says what is in a part the tree has no node for.
+    const unread = 'checkbox "(value hidden)" (not checked)';
+    expect(await lines(unsnapped)).toEqual(
+      inFrame.map((line) => (line.startsWith('checkbox "Meet at') ? unread : line)),
+    );
   });
 
   it("never gives it to a search, a wait, a whole passage, an action's words or Point at", async () => {
@@ -103,7 +115,7 @@ describe('typed text in the name of what holds it (docs/task-browser.md, "A sign
     }
     const read = await said(browser.inspect({ full: true }));
     const refs = [...read.matchAll(/^ *(?:radio|button|checkbox|combobox) .*\[(g\d+:e\d+)\]/gm)];
-    expect(refs).toHaveLength(8);
+    expect(refs).toHaveLength(10);
     // What the captain's view says the crewmate did last names the control too.
     const did: string[] = [];
     for (const ref of refs.map((match) => match[1] as string)) {

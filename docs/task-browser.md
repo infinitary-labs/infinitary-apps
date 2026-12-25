@@ -449,12 +449,18 @@ The host reads that from typed facts - the captain returned control, the browser
   and the name is put together again from those,
   never by looking for the typed text in it:
   a single typed digit is in many names that hold nothing typed.
-  A label the page keeps hidden may hold a field too,
+  The browser's own rules for names have many exceptions and change with its versions,
+  so only words from parts that hold no typed text are ever used,
+  and where they do not account for the whole of a name that may take such text in,
+  they stand in its place with `(value hidden)` after them.
+  The accessibility tree leaves out some fields a name still takes its text from:
+  one on a part of the page that is not shown,
   whose value the browser gives whole,
-  a password's included;
-  the accessibility tree gives no value for that field,
-  so the host reads from the page snapshot that it holds one (`BrowserNode.typed`),
-  and with none of the label's words to read the name is `(value hidden)` alone.
+  a password's included,
+  or one inside a part switched off with `inert`.
+  So the host reads from the page snapshot what holds typed text (`BrowserNode.typedInside`),
+  and what is in a naming part the tree has no node for, such as a `role="none"` one (`applyTyped`, `src/core/browser/reading.ts`).
+  A hidden label's own words are in neither, so the name is `(value hidden)` alone.
 - A key in a format a service issues reads as `[key hidden]` in place, so the rest of its line still reads (`OutlineOptions.hideKeys`, `hideKeys` in `src/core/keyFormats.ts`).
   A page the captain held may show a key just made there, such as a new access token, and copying it is the captain's.
   That holds wherever the page's words reach the crewmate: a line of text, a control's or link's name, a list's options, including those a refused choice names, a field's value, a tooltip or description, a full passage, the page's title in the facts block, the pages list and its Also open line, a dialog's message, and every address, the network list's included.

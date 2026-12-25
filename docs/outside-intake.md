@@ -364,7 +364,8 @@ From the digest, the task record and the project's files, the proposer:
   one that does gets no new offer unless its report asks for something its tasks do not cover,
   no ending reply except under "A comment after the crew's last reply",
   and a reply only when a finished step gives something new to say ("After the reproduce step",
-  "After the evaluation") when it has no crew reply yet because its first reply never reached GitHub (redrafted from the record's states,
+  "After the evaluation"),
+  when it has no crew reply yet because its first reply never reached GitHub (redrafted from the record's states,
   naming the waiting task and each task it rests on by key,
   with no new offer),
   or when it is a bug the crew does not take whose reproduce step has not started ("Which bugs the crew takes");

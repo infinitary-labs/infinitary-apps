@@ -7,17 +7,10 @@ import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type React from "react";
 import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import {
-  Button,
-  IconButton,
-  Input,
-  SlotBadge,
-  Switch,
-  useRestLabel,
-  useRestLabelWith,
-} from "../design";
+import { Button, IconButton, Input, SlotBadge, Switch, useRestLabel } from "../design";
 import { thisDesktop } from "../design/core/desktop";
 import { fixedKeys } from "../design/core/fixedKeys";
+import { useRestLabelWith } from "../design/core/restLabel";
 import {
   alwaysUseBanner,
   chipDisplayParts,

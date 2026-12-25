@@ -67,4 +67,7 @@ Served sentences removed or altered:
 27. `github_write`, "An accepted dispatch, rerun or Bitbucket pipeline start starts the run watch, finding a dispatch's new run when no run number came back."
     Mark: dropped: the write's answer says whether a run is watched and what to do when none is.
 
+28. Every tool schema, a `title` label on a field.
+    Mark: kept: a session given the schema still reads the field's description; the label is for a command's call template, which is built from the tool itself and still shows it.
+
 `src/core/prompts/contract-revisions/trim-first-mate-unusable-fields.md` is the same rule in the other direction: a seat is not served words it can never use.

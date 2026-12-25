@@ -1780,7 +1780,7 @@
   "settingsLiveVoiceReplaceKey": "Reemplazar la clave de Gemini",
   "settingsLiveVoiceShared": "Durante una llamada, lo que dices, el título, el texto y las opciones de la tarjeta que tienes delante, y las respuestas habladas de tu primer oficial van a {model} de {provider}. El audio nunca se guarda en esta computadora.",
   "settingsLiveVoiceSharedOpenrouter": "Durante una llamada, lo que dices, el título, el texto y las opciones de la tarjeta que tienes delante, y las respuestas habladas de tu primer oficial van a OpenRouter, que los pasa a {model} de xAI. El audio nunca se guarda en esta computadora.",
-  "settingsLiveVoiceSpeakerAbout": "{name} · {about}",
+  "settingsLiveVoiceSpeakerAbout": "{name} {about}",
   "settingsLiveVoiceSpeakerBreathy": "aireada",
   "settingsLiveVoiceSpeakerBreezy": "desenfadada",
   "settingsLiveVoiceSpeakerBright": "brillante",

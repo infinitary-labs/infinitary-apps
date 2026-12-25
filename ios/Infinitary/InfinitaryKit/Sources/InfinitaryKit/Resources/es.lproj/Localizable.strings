@@ -7138,7 +7138,7 @@
 "settingsLiveVoiceReplaceKey" = "Reemplazar la clave de Gemini";
 "settingsLiveVoiceShared" = "Durante una llamada, lo que dices, el título, el texto y las opciones de la tarjeta que tienes delante, y las respuestas habladas de tu primer oficial van a %1$@ de %2$@. El audio nunca se guarda en esta computadora.";
 "settingsLiveVoiceSharedOpenrouter" = "Durante una llamada, lo que dices, el título, el texto y las opciones de la tarjeta que tienes delante, y las respuestas habladas de tu primer oficial van a OpenRouter, que los pasa a %1$@ de xAI. El audio nunca se guarda en esta computadora.";
-"settingsLiveVoiceSpeakerAbout" = "%2$@ · %1$@";
+"settingsLiveVoiceSpeakerAbout" = "%2$@ %1$@";
 "settingsLiveVoiceSpeakerBreathy" = "aireada";
 "settingsLiveVoiceSpeakerBreezy" = "desenfadada";
 "settingsLiveVoiceSpeakerBright" = "brillante";

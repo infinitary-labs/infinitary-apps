@@ -8767,7 +8767,7 @@
     <string name="settingsLiveVoiceReplaceKey">Заменить ключ Gemini</string>
     <string name="settingsLiveVoiceShared">Во время звонка то, что вы говорите, заголовок, текст и варианты карточки перед вами, а также устные ответы вашего старпома уходят в модель %1$s провайдера %2$s. Звук никогда не хранится на этом компьютере.</string>
     <string name="settingsLiveVoiceSharedOpenrouter">Во время звонка то, что вы говорите, заголовок, текст и варианты карточки перед вами, а также устные ответы вашего старпома уходят в OpenRouter, который передаёт их модели %1$s от xAI. Звук никогда не хранится на этом компьютере.</string>
-    <string name="settingsLiveVoiceSpeakerAbout">%2$s · %1$s</string>
+    <string name="settingsLiveVoiceSpeakerAbout">%2$s %1$s</string>
     <string name="settingsLiveVoiceSpeakerBreathy">воздушный</string>
     <string name="settingsLiveVoiceSpeakerBreezy">лёгкий</string>
     <string name="settingsLiveVoiceSpeakerBright">яркий</string>

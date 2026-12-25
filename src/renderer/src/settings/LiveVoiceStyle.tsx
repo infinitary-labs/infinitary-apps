@@ -17,6 +17,7 @@ import type { LiveVoiceStyleSet } from "@shared/liveVoiceStyle";
 import type { CSSProperties } from "react";
 import { GroupedPills } from "../design";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
+import { InfoMark } from "./InfoMark";
 
 const NOTE_STYLE: CSSProperties = { fontSize: "var(--text-xs)", color: "var(--fg-3)" };
 
@@ -108,7 +109,7 @@ function firstStandard(
  * sounds"): the picked model's own voices, and the pace and wait every model
  * shares, each written as soon as it is chosen. A line says where the picked
  * model takes a setting only approximately or not at all, and which settings
- * its provider refused. A call open now takes a change at its next pause.
+ * its provider refused. The info mark says when an open call takes a change.
  */
 export function LiveVoiceStyle({
   style,
@@ -165,6 +166,8 @@ export function LiveVoiceStyle({
   return (
     <fieldset
       data-live-voice-style=""
+      // Named by the heading alone, since the legend also holds the info mark's words.
+      aria-labelledby="live-voice-style-heading"
       disabled={disabled}
       style={{
         border: 0,
@@ -180,6 +183,9 @@ export function LiveVoiceStyle({
     >
       <legend
         style={{
+          display: "flex",
+          alignItems: "center",
+          gap: "var(--space-2)",
           padding: 0,
           fontSize: "var(--text-xs)",
           fontWeight: 500,
@@ -187,7 +193,8 @@ export function LiveVoiceStyle({
           marginBlockEnd: 2,
         }}
       >
-        {m.settingsLiveVoiceStyleHeading()}
+        <span id="live-voice-style-heading">{m.settingsLiveVoiceStyleHeading()}</span>
+        <InfoMark words={m.settingsLiveVoiceStyleNote()} />
       </legend>
       {pick.speakers.length > 0 &&
         row(
@@ -251,7 +258,6 @@ export function LiveVoiceStyle({
           {note.text}
         </span>
       ))}
-      <span style={NOTE_STYLE}>{m.settingsLiveVoiceStyleNote()}</span>
     </fieldset>
   );
 }

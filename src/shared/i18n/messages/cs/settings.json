@@ -1817,7 +1817,7 @@
   "settingsLiveVoiceReplaceKey": "Nahradit klíč Gemini",
   "settingsLiveVoiceShared": "Během hovoru se modelu {model} od poskytovatele {provider} posílá to, co říkáte, nadpis, text a volby karty, kterou máte před sebou, a mluvené odpovědi vašeho prvního důstojníka. Zvuk se na tomto počítači nikdy neuchovává.",
   "settingsLiveVoiceSharedOpenrouter": "Během hovoru se službě OpenRouter posílá to, co říkáte, nadpis, text a volby karty, kterou máte před sebou, a mluvené odpovědi vašeho prvního důstojníka; OpenRouter je předá modelu {model} od společnosti xAI. Zvuk se na tomto počítači nikdy neuchovává.",
-  "settingsLiveVoiceSpeakerAbout": "{name} · {about}",
+  "settingsLiveVoiceSpeakerAbout": "{name} {about}",
   "settingsLiveVoiceSpeakerBreathy": "vzdušný",
   "settingsLiveVoiceSpeakerBreezy": "svěží",
   "settingsLiveVoiceSpeakerBright": "jasný",

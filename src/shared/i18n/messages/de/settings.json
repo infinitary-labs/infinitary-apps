@@ -1743,7 +1743,7 @@
   "settingsLiveVoiceReplaceKey": "Gemini-Schlüssel ersetzen",
   "settingsLiveVoiceShared": "Während eines Anrufs gehen das, was du sagst, Titel, Text und Auswahlmöglichkeiten der Karte vor dir sowie die gesprochenen Antworten deines ersten Offiziers an {model} von {provider}. Audio wird nie auf diesem Computer aufbewahrt.",
   "settingsLiveVoiceSharedOpenrouter": "Während eines Anrufs gehen das, was du sagst, Titel, Text und Auswahlmöglichkeiten der Karte vor dir sowie die gesprochenen Antworten deines ersten Offiziers an OpenRouter, das sie an {model} von xAI weitergibt. Audio wird nie auf diesem Computer aufbewahrt.",
-  "settingsLiveVoiceSpeakerAbout": "{name} · {about}",
+  "settingsLiveVoiceSpeakerAbout": "{name} {about}",
   "settingsLiveVoiceSpeakerBreathy": "hauchig",
   "settingsLiveVoiceSpeakerBreezy": "luftig",
   "settingsLiveVoiceSpeakerBright": "hell",

@@ -1706,7 +1706,7 @@
   "settingsLiveVoiceReplaceKey": "Thay khóa Gemini",
   "settingsLiveVoiceShared": "Trong lúc gọi, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến {model} của {provider}. Âm thanh không bao giờ được giữ trên máy tính này.",
   "settingsLiveVoiceSharedOpenrouter": "Trong lúc gọi, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến OpenRouter, rồi OpenRouter chuyển tiếp đến {model} của xAI. Âm thanh không bao giờ được giữ trên máy tính này.",
-  "settingsLiveVoiceSpeakerAbout": "{name} · {about}",
+  "settingsLiveVoiceSpeakerAbout": "{name} {about}",
   "settingsLiveVoiceSpeakerBreathy": "nhiều hơi",
   "settingsLiveVoiceSpeakerBreezy": "thanh thoát",
   "settingsLiveVoiceSpeakerBright": "tươi sáng",

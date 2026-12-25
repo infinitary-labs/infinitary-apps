@@ -9309,7 +9309,7 @@
     <string name="settingsLiveVoiceReplaceKey">استبدال مفتاح Gemini</string>
     <string name="settingsLiveVoiceShared">أثناء المكالمة، يذهب ما تقوله، وعنوان البطاقة التي أمامك ونصها وخياراتها، وردود نائب القبطان المنطوقة إلى %1$s من %2$s. لا يُحفظ الصوت أبدًا على هذا الحاسوب.</string>
     <string name="settingsLiveVoiceSharedOpenrouter">أثناء المكالمة، يذهب ما تقوله، وعنوان البطاقة التي أمامك ونصها وخياراتها، وردود نائب القبطان المنطوقة إلى OpenRouter، الذي يمررها إلى %1$s من xAI. لا يُحفظ الصوت أبدًا على هذا الحاسوب.</string>
-    <string name="settingsLiveVoiceSpeakerAbout">%2$s · %1$s</string>
+    <string name="settingsLiveVoiceSpeakerAbout">%2$s %1$s</string>
     <string name="settingsLiveVoiceSpeakerBreathy">هامس</string>
     <string name="settingsLiveVoiceSpeakerBreezy">خفيف</string>
     <string name="settingsLiveVoiceSpeakerBright">مشرق</string>

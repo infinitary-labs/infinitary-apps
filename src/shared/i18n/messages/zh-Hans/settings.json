@@ -1706,7 +1706,7 @@
   "settingsLiveVoiceReplaceKey": "替换 Gemini 密钥",
   "settingsLiveVoiceShared": "通话期间，你说的话、你面前卡片的标题、文字和选项，以及你的大副的语音回复，都会发送给 {provider} 的 {model}。音频绝不会保存在这台电脑上。",
   "settingsLiveVoiceSharedOpenrouter": "通话期间，你说的话、你面前卡片的标题、文字和选项，以及你的大副的语音回复，都会发送给 OpenRouter，再由它转交给 xAI 的 {model}。音频绝不会保存在这台电脑上。",
-  "settingsLiveVoiceSpeakerAbout": "{name} · {about}",
+  "settingsLiveVoiceSpeakerAbout": "{name} {about}",
   "settingsLiveVoiceSpeakerBreathy": "气声",
   "settingsLiveVoiceSpeakerBreezy": "轻快",
   "settingsLiveVoiceSpeakerBright": "明亮",

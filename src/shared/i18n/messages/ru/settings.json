@@ -1817,7 +1817,7 @@
   "settingsLiveVoiceReplaceKey": "Заменить ключ Gemini",
   "settingsLiveVoiceShared": "Во время звонка то, что вы говорите, заголовок, текст и варианты карточки перед вами, а также устные ответы вашего старпома уходят в модель {model} провайдера {provider}. Звук никогда не хранится на этом компьютере.",
   "settingsLiveVoiceSharedOpenrouter": "Во время звонка то, что вы говорите, заголовок, текст и варианты карточки перед вами, а также устные ответы вашего старпома уходят в OpenRouter, который передаёт их модели {model} от xAI. Звук никогда не хранится на этом компьютере.",
-  "settingsLiveVoiceSpeakerAbout": "{name} · {about}",
+  "settingsLiveVoiceSpeakerAbout": "{name} {about}",
   "settingsLiveVoiceSpeakerBreathy": "воздушный",
   "settingsLiveVoiceSpeakerBreezy": "лёгкий",
   "settingsLiveVoiceSpeakerBright": "яркий",

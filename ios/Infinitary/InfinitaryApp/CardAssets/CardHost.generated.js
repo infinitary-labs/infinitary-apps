@@ -238565,37 +238565,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "cs":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "de":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "es":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "fr":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "ja":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "ko":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "pl":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "pt-BR":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "ru":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "vi":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "zh-Hans":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "zh-Hant":
-        return `${name} · ${about}`;
+        return `${name} ${about}`;
       case "en-XA":
-        return `[${name} · ${about} ~]`;
+        return `[${name} ${about} ~]`;
       case "ar-XB":
-        return `${name}‮ · ‬${about}`;
+        return `${name}‮ ‬${about}`;
     }
-    return `${name} · ${about}`;
+    return `${name} ${about}`;
   }
   function settingsLiveVoiceSpeakerBreathy() {
     switch (currentLanguage()) {

@@ -98,6 +98,20 @@ test("shows How it sounds under the picked voice, opening on the voice calls use
   expect(notes()).toEqual([]);
 });
 
+// Clean UI practices 1 and 5: an explanation waits behind the info mark, and no dot joins two facts.
+test("keeps when a change takes effect on the info mark, and lists voices without a dot", async () => {
+  render(PICKED);
+  const group = await shown("[data-live-voice-style]");
+  expect(group.textContent).not.toContain(m.settingsLiveVoiceStyleNote());
+  const marks = [...group.querySelectorAll("[data-info-mark]")];
+  expect(marks.map((mark) => mark.getAttribute("aria-label"))).toEqual([
+    m.settingsLiveVoiceStyleNote(),
+  ]);
+  const listed = [...group.querySelectorAll("[data-live-voice-speaker] option")];
+  expect(listed.map((option) => option.textContent)).toContain("Eve (standard)\u2003English");
+  expect(listed.filter((option) => option.textContent?.includes("·"))).toEqual([]);
+});
+
 test("sends each choice as it is made: a voice, a pace and a wait", async () => {
   render(PICKED);
   bridge.answer("inf:settings:live-voice:style", styled({ pace: "slower" }));

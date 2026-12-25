@@ -99,8 +99,10 @@ describe("a host step whose page never finishes loading (#1695)", () => {
     const { handle } = await asked(h, false);
     h.stall();
     const grant = h.browsers.grantSavedSignIn("t1", handle, SITE);
-    const take = h.browsers.takeControl("t1", handle);
     expect(await answered(grant)).toBe("still waiting");
+    // The captain presses Take control in the view the click opened.
+    const take = h.browsers.takeControl("t1", handle);
+    expect(await answered(take)).toBe("still waiting");
     expect(h.control()).toBe("taking");
     h.fire(BOUND_MS);
     expect(await answered(grant)).toEqual({ ok: true });

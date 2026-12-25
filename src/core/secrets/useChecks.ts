@@ -44,7 +44,7 @@ export class UseChecks {
         placedCopy?: (task: string, computer: string) => WorkingCopy | undefined;
         commandFolders?: () => readonly string[];
       };
-      /** Whether the owner is recovering or retired: every check answers unavailable then. */
+      /** Whether the owner is recovering or retired: `check` and `checkElsewhere` answer unavailable then. */
       stopped: () => boolean;
       current: () => Promise<boolean>;
       canConfirm: () => Promise<boolean>;

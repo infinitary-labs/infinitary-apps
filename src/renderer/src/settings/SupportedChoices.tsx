@@ -64,8 +64,9 @@ export function ChoiceRow({
           whiteSpace: "normal",
           lineHeight: 1.4,
           flexShrink: 1,
-          marginInlineStart: -13,
-          width: "calc(100% + 13px)",
+          // The ghost button's own padding and border, taken back so its ring starts where the box's words do.
+          marginInlineStart: "calc(-1 * var(--space-3) - 1px)",
+          width: "calc(100% + var(--space-3) + 1px)",
         }}
       >
         <span style={{ display: "flex", alignItems: "flex-start", gap: 10, minWidth: 0 }}>
@@ -185,6 +186,8 @@ export function LockedChoice({
     <div {...data} className="fm-choices-locked-row">
       <span style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
         <span style={CHOICE_NOTE_STYLE}>{names}</span>
+        {/* With no button to rest on, what it needs has no other place to show. */}
+        {!act && <span style={CHOICE_NOTE_STYLE}>{need}</span>}
         {warnings.map((line) => (
           <span key={line} style={{ ...CHOICE_NOTE_STYLE, color: "var(--warn)" }}>
             {line}

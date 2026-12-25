@@ -23,9 +23,9 @@ import {
   hookWhenWords,
   organizationProblemWords,
 } from "./hooksWords";
+import { InfoMark } from "./InfoMark";
 import { PolicyLockedValue, PolicySourcesLine } from "./policyLock";
-import { RowNote, SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
-import { trial } from "./trial";
+import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 
 /**
  * Settings → General's Hooks (docs/hooks.md): the person's own Claude Code
@@ -86,16 +86,8 @@ export function HooksRow() {
       id="hooks"
       error={error}
       title={m.settingsHooks()}
-      titleTag={
-        trial("general") && !managedOnly ? <RowNote words={m.settingsHooksNote()} /> : undefined
-      }
-      description={
-        managedOnly
-          ? m.settingsHooksManagedOnly()
-          : trial("general")
-            ? m.settingsHooksShort()
-            : m.settingsHooksDescription()
-      }
+      titleTag={managedOnly ? undefined : <InfoMark words={m.settingsHooksNote()} />}
+      description={managedOnly ? m.settingsHooksManagedOnly() : m.settingsHooksDescription()}
       detail={
         managedOnly ? (
           <PolicySourcesLine policyKey="allowManagedHooksOnly" sources={managedOnly} />

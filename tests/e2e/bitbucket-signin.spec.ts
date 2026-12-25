@@ -32,6 +32,7 @@ import { redirectGitClones } from "./homeFixtures";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
 import { heroShot, regionShot } from "./pictures";
+import { openAddProject } from "./projects";
 import { expectNoCard, shownCard } from "./stack";
 import { pressKey } from "./windowKeys";
 
@@ -88,7 +89,7 @@ test("signs in to Bitbucket with an API token, refuses a bad one, clones a liste
     await resizeWindow(launched.app, page, { width: 1280, height: 800 });
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await pressKey(page.getByRole("tab", { name: "Projects", exact: true }), "Enter");
-    const add = page.locator("[data-add-project]");
+    const add = await openAddProject(page);
     const choose = add.getByRole("button", { name: "Bitbucket repo", exact: true });
     if (evidence) await regionShot(add, join(evidence, "add-project-after.png"));
     await pressKey(choose, "Enter");

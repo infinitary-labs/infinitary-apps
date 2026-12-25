@@ -4,7 +4,7 @@ import type { ForgeProject, ForgesView } from "@shared/forges";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { ProjectAccountRef, RepoSetupSpec, RepoView } from "@shared/repos";
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
@@ -44,8 +44,8 @@ type FolderComputer = { id: string; name: string; here: boolean };
 
 /**
  * Design skill components/projects/AddProject: the foot of the projects list
- * box, above the folder line. Setup continues if Settings closes. With
- * `into` it is a project's Add a repository row (design skill
+ * box, one button that opens the choices and the projects folder's line in
+ * place. Setup continues if Settings closes. With `into` it is a project's Add a repository row (design skill
  * components/projects/ProjectRepositories, INF-4220): the same pills, no
  * task key, and what it adds joins that project.
  */
@@ -55,10 +55,13 @@ export function AddProject({
   into,
   notice,
   foot,
+  first = false,
 }: {
   repos: RepoView[];
   /** The projects folder's line, shown with the choices it applies to. */
   foot?: ReactNode;
+  /** No project is listed yet, so its choices show at once. */
+  first?: boolean;
   /**
    * What was added, with the confirmation this row shows for it, and whether
    * it was added from a project's Add a repository row.
@@ -81,11 +84,10 @@ export function AddProject({
   const place = useFirstMatePlace();
   const [forges, setForges] = useState<ForgesView | null>(null);
   const [mode, setMode] = useState<string | null>(null);
-  // A first project's choices show at once; after that they wait behind Add project.
-  const [choosing, setChoosing] = useState(
-    into !== undefined || repos.every((repo) => repo.kind === "personal"),
-  );
-  const choices = useRef<HTMLDivElement>(null);
+  // The choices wait behind Add project, and stand open where there is
+  // nothing else to do yet: in a page's Add a repository, or before the first project.
+  const [pressed, setPressed] = useState<boolean | null>(null);
+  const choosing = into !== undefined || (pressed ?? first);
   const [folderPath, setFolderPath] = useState("");
   const [folderAccount, setFolderAccount] = useState("");
   const [name, setName] = useState("");
@@ -356,13 +358,10 @@ export function AddProject({
           size="sm"
           aria-expanded={choosing}
           disabled={!!busy}
+          data-add-project-open=""
           onClick={() => {
             chooseMode(null);
-            setChoosing(!choosing);
-            if (!choosing)
-              requestAnimationFrame(() =>
-                choices.current?.querySelector<HTMLElement>("button")?.focus(),
-              );
+            setPressed(!choosing);
           }}
         >
           <PlusMark />
@@ -371,7 +370,6 @@ export function AddProject({
       )}
       {choosing && (
         <div
-          ref={choices}
           style={{
             display: "flex",
             alignItems: "center",
@@ -520,12 +518,12 @@ export function AddProject({
           />
         </div>
       )}
-      {!into && taskKey && (
+      {!into && choosing && taskKey && (
         <p style={{ color: "var(--fg-3)", margin: "var(--space-2) 0 0" }}>
           {TASK_KEY_WORDS.next(taskKey)}
         </p>
       )}
-      {offersChoices && (
+      {choosing && offersChoices && (
         <ProjectAccountChoices
           chosen={accountChoices}
           onChoose={setAccountChoices}

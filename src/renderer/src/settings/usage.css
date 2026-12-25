@@ -393,7 +393,7 @@
   grid-template-columns: minmax(200px, 2.6fr) repeat(5, minmax(82px, 1fr));
   align-items: start;
   gap: var(--space-2) var(--space-3);
-  padding: var(--space-2) 0;
+  padding: var(--space-3) 0;
   font-size: var(--text-sm);
   border-radius: var(--radius-s);
 }
@@ -420,22 +420,6 @@
 
 .fm-usage-task-name > span {
   display: block;
-}
-
-.fm-usage-task-name > .fm-usage-task-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 var(--space-3);
-}
-
-.fm-usage-missing {
-  color: var(--fg-3);
-}
-
-.fm-usage-missing:focus-visible {
-  outline: none;
-  border-radius: var(--radius-xs);
-  box-shadow: var(--focus-ring);
 }
 
 .fm-usage-figures {

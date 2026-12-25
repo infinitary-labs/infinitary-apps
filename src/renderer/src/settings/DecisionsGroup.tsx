@@ -837,22 +837,6 @@ function ProviderCheckLine({
   );
 }
 
-/** What each use does, in a few words; its whole sentence and what it reads show on the switch's rest. */
-const SHORT_USE: Readonly<Record<string, string>> = {
-  kind: "Easy tasks run on models that cost less",
-  "reply-checks": "Offers to remember how you like things done",
-  computer: "Starts a task where your directions point",
-  awake: "Stays awake while plugged in and working",
-  reviewer: "Follows your directions for who reviews",
-  "event-screen": "Skips events that miss an automation's condition",
-  "card-reader": "Crew rewrite cards that are hard to read",
-  "saved-reset": "Spends a saved Codex reset when it is worth it",
-  tags: "Adds the project's tags that fit",
-  "inside-job": "Lets through requests a job you allowed covers",
-  merge: "Checks a merge against your directions",
-  "action-review": "Stops risky commands before they run",
-};
-
 function DecisionUseRow({
   use,
   approvalFor,
@@ -878,7 +862,7 @@ function DecisionUseRow({
             lineHeight: "var(--leading-body)",
           }}
         >
-          {SHORT_USE[use.id] ?? readsOf(use)}
+          {doesOf(use)}
         </div>
         {approvalFor && (
           <div style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}>
@@ -981,27 +965,41 @@ function DecisionAnswerer({
  */
 const USE_WORDS: Record<
   DecisionUseId,
-  { name: () => string; reads: () => string; disclosure?: () => readonly string[] }
+  {
+    name: () => string;
+    does: () => string;
+    reads: () => string;
+    disclosure?: () => readonly string[];
+  }
 > = {
-  kind: { name: m.settingsDecisionUseKindName, reads: m.settingsDecisionUseKindReads },
+  kind: {
+    name: m.settingsDecisionUseKindName,
+    does: m.settingsDecisionUseKindDoes,
+    reads: m.settingsDecisionUseKindReads,
+  },
   "reply-checks": {
     name: m.settingsDecisionUseReplyChecksName,
+    does: m.settingsDecisionUseReplyChecksDoes,
     reads: m.settingsDecisionUseReplyChecksReads,
   },
   computer: {
     name: m.settingsDecisionUseComputerName,
+    does: m.settingsDecisionUseComputerDoes,
     reads: m.settingsDecisionUseComputerReads,
   },
   awake: {
     name: m.settingsDecisionUseAwakeName,
+    does: m.settingsDecisionUseAwakeDoes,
     reads: m.settingsDecisionUseAwakeReads,
   },
   reviewer: {
     name: m.settingsDecisionUseReviewerName,
+    does: m.settingsDecisionUseReviewerDoes,
     reads: m.settingsDecisionUseReviewerReads,
   },
   "event-screen": {
     name: m.settingsDecisionUseEventScreenName,
+    does: m.settingsDecisionUseEventScreenDoes,
     reads: m.settingsDecisionUseEventScreenReads,
     disclosure: () => [
       m.settingsDecisionUseEventScreenShared(),
@@ -1011,6 +1009,7 @@ const USE_WORDS: Record<
   },
   "card-reader": {
     name: m.settingsDecisionUseCardReaderName,
+    does: m.settingsDecisionUseCardReaderDoes,
     reads: m.settingsDecisionUseCardReaderReads,
     disclosure: () => [
       m.settingsDecisionUseCardReaderShared(),
@@ -1020,11 +1019,17 @@ const USE_WORDS: Record<
   },
   "saved-reset": {
     name: m.settingsDecisionUseSavedResetName,
+    does: m.settingsDecisionUseSavedResetDoes,
     reads: m.settingsDecisionUseSavedResetReads,
   },
-  tags: { name: m.settingsDecisionUseTagsName, reads: m.settingsDecisionUseTagsReads },
+  tags: {
+    name: m.settingsDecisionUseTagsName,
+    does: m.settingsDecisionUseTagsDoes,
+    reads: m.settingsDecisionUseTagsReads,
+  },
   "inside-job": {
     name: m.settingsDecisionUseInsideJobName,
+    does: m.settingsDecisionUseInsideJobDoes,
     reads: m.settingsDecisionUseInsideJobReads,
     disclosure: () => [
       m.settingsDecisionUseInsideJobShared(),
@@ -1032,9 +1037,14 @@ const USE_WORDS: Record<
       m.settingsDecisionUseInsideJobCost(),
     ],
   },
-  merge: { name: m.settingsDecisionUseMergeName, reads: m.settingsDecisionUseMergeReads },
+  merge: {
+    name: m.settingsDecisionUseMergeName,
+    does: m.settingsDecisionUseMergeDoes,
+    reads: m.settingsDecisionUseMergeReads,
+  },
   "action-review": {
     name: m.settingsDecisionUseActionReviewName,
+    does: m.settingsDecisionUseActionReviewDoes,
     reads: m.settingsDecisionUseActionReviewReads,
   },
 };
@@ -1045,6 +1055,11 @@ function wordsOf(id: string) {
 
 function nameOf(use: Pick<DecisionUseView, "id" | "name">): string {
   return wordsOf(use.id)?.name() ?? use.name;
+}
+
+/** What the use does in a few words; a use from a newer first mate has only its whole sentence. */
+function doesOf(use: Pick<DecisionUseView, "id" | "reads">): string {
+  return wordsOf(use.id)?.does() ?? use.reads;
 }
 
 function readsOf(use: Pick<DecisionUseView, "id" | "reads">): string {

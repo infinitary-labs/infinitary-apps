@@ -163,8 +163,8 @@ test("a Grok subscription's Grok Voice is picked by keyboard after its test call
     expect(standIn?.urls).toEqual([]);
   });
 
-  // Settings keeps the Models heading's state only while it stays open, so ⌥⌘C is pressed there.
-  await test.step("with the Models heading closed in Settings, ⌥⌘C opens it on the first voice to pick", async () => {
+  // Live voice is a section beside Models (INF-17677, candidate 23), so a closed Models hides none of it.
+  await test.step("with the Models heading closed in Settings, ⌥⌘C still lands on the first voice to pick", async () => {
     const heading = page.locator('button[aria-controls="fm-subs-models-panel"]');
     await expect(heading).toHaveAttribute("aria-expanded", "true");
     await focusOn(heading);
@@ -173,7 +173,7 @@ test("a Grok subscription's Grok Voice is picked by keyboard after its test call
     await pressWindowKey(app.app, "C", ["meta", "alt"]);
     const choose = page.locator("[data-live-voice-land]");
     await expect(choose).toBeFocused();
-    await expect(heading).toHaveAttribute("aria-expanded", "true");
+    await expect(heading).toHaveAttribute("aria-expanded", "false");
     await expect(choose).toHaveAccessibleName(
       m.settingsLiveVoiceLine({ model: GROK_VOICE_NAME, provider: "Grok" }),
     );

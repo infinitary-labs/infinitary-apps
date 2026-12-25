@@ -7,7 +7,7 @@ import { useShellStore } from "../app/store";
 import { useProjectTags } from "../app/useProjectTags";
 import { Button, Input } from "../design";
 import { ProjectTagCheck } from "./ProjectTagCheck";
-import { RowFact } from "./RowFact";
+import { RowTitle } from "./RowTitle";
 import { SettingError } from "./settingRows";
 
 /**
@@ -40,12 +40,9 @@ const ROW_STYLE = {
 export function ProjectTags({
   projectId,
   projectName,
-  row = false,
 }: {
   projectId: string;
   projectName: string;
-  /** Drawn among a project's other rows, with its own name, where no Tags label stands over it. */
-  row?: boolean;
 }) {
   const tags = useProjectTags(projectId);
   const [phase, setPhase] = useState<Phase>({ kind: "rest" });
@@ -105,17 +102,9 @@ export function ProjectTags({
 
   return (
     <div ref={box} data-project-tags={projectId}>
-      {row && !suggesting && (
-        <div style={{ ...ROW_STYLE, fontSize: "var(--text-sm)", fontWeight: 500 }}>
-          {m.settingsProjectsTagsLabel()}
-        </div>
-      )}
-      {suggesting && !row && (
-        <div
-          data-project-tags-empty
-          style={{ ...ROW_STYLE, fontSize: "var(--text-xs)", color: "var(--fg-3)" }}
-        >
-          {m.settingsProjectsTagsEmpty()}
+      {!suggesting && (
+        <div style={ROW_STYLE}>
+          <RowTitle title={m.settingsProjectsTagsLabel()} />
         </div>
       )}
       {tags.map((tag) =>
@@ -249,24 +238,19 @@ export function ProjectTags({
           }
         />
       ) : (
-        <div
-          style={suggesting && !row ? { ...ROW_STYLE, justifyContent: "flex-start" } : ROW_STYLE}
-        >
-          {suggesting && row && (
-            <span
-              data-project-tags-empty=""
-              style={{ fontSize: "var(--text-sm)", fontWeight: 500 }}
-            >
-              {m.settingsProjectsTagsLabel()}
-              <RowFact
-                words={`${m.settingsProjectsTagsEmpty()} ${m.settingsProjectsTagsSuggestHint()}`}
+        <div style={ROW_STYLE}>
+          {suggesting && (
+            <div data-project-tags-empty="">
+              <RowTitle
+                title={m.settingsProjectsTagsLabel()}
+                note={`${m.settingsProjectsTagsEmpty()} ${m.settingsProjectsTagsSuggestHint()}`}
               />
-            </span>
+            </div>
           )}
           <span style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             {suggesting && (
               <Button
-                variant={row ? "secondary" : "primary"}
+                variant="secondary"
                 size="sm"
                 data-tag-suggest
                 pending={suggest.busy}
@@ -289,14 +273,16 @@ export function ProjectTags({
               {m.settingsProjectsTagsAdd()}
             </Button>
           </span>
-          {suggesting && (!row || suggest.held || suggest.refusal) && (
+          {suggesting && (suggest.held || suggest.refusal) && (
             <div style={{ flexBasis: "100%" }}>
-              <div
-                data-tag-suggest-line
-                style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}
-              >
-                {suggest.held ?? m.settingsProjectsTagsSuggestHint()}
-              </div>
+              {suggest.held && (
+                <div
+                  data-tag-suggest-line
+                  style={{ fontSize: "var(--text-xs)", color: "var(--fg-3)" }}
+                >
+                  {suggest.held}
+                </div>
+              )}
               <SettingError error={suggest.refusal} surface="project-tags-suggest" />
             </div>
           )}

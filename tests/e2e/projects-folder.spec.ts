@@ -21,6 +21,7 @@ import { type MockProviderServer, startMockProvider } from "./mockProvider";
 import {
   addedProjects,
   addFromSetupCard,
+  openAddProject,
   openProject,
   projectLine,
   projectRowWords,
@@ -253,7 +254,7 @@ test("a refused clone offers Firstmate's sign-in way and opens Projects with a c
   try {
     const { page } = launched;
     await openProjectsSettings(page);
-    const add = page.locator("[data-add-project]");
+    const add = await openAddProject(page);
     await add.getByRole("button", { name: "GitHub repo", exact: true }).click();
     await add.getByLabel("Paste a GitHub link").fill(origin);
     await add.getByRole("button", { name: "Add", exact: true }).click();

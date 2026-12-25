@@ -1,5 +1,8 @@
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
+  COST_MIN_TASKS,
+  COST_WINDOW_DAYS,
   type CostPoint,
   type CostSelection,
   type CostSeries,
@@ -83,7 +86,10 @@ export function CostPerTask({
           <h3>{m.settingsUsageCostHeading()}</h3>
         </div>
         <p className="fm-usage-muted" style={{ margin: 0 }} data-usage-cost-empty="">
-          Shows once 5 tasks finish within 7 days.
+          {m.settingsUsageCostWaits({
+            tasks: formatNumber(COST_MIN_TASKS),
+            days: formatNumber(COST_WINDOW_DAYS),
+          })}
         </p>
       </section>
     );

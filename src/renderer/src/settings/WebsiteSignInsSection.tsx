@@ -254,7 +254,7 @@ export function WebsiteSignInsSectionView({
           ? { onAutomatic: (signIn, automatic) => onAutomatic(signIn, automatic, {}) }
           : {})}
       />
-      {onRemoveAll && view.signIns.length > 0 && (
+      {onRemoveAll && (
         <RemoveAll
           computer={thisComputer}
           busy={busy()(EVERY_SITE)}

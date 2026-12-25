@@ -55,8 +55,8 @@
   background: var(--accent);
 }
 /* Three groups by room alone: the window, the work, what it connects to. */
-[data-settings-tabs="grouped"] [data-settings-tab="projects"],
-[data-settings-tabs="grouped"] [data-settings-tab="integrations"] {
+[data-settings-tabs] [data-settings-tab="projects"],
+[data-settings-tabs] [data-settings-tab="integrations"] {
   margin-block-start: var(--space-4);
 }
 [data-settings-tab-label] {

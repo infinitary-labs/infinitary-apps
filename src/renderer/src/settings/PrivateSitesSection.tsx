@@ -78,7 +78,11 @@ export function PrivateSitesSectionView({
         <div id={`${ids}-title`} className="fm-integrations-inbox-title">
           {PRIVATE_SITES_WORDS.title}
         </div>
-        <p className="fm-integrations-door-lead">{PRIVATE_SITES_WORDS.lead}</p>
+        <p className="fm-integrations-door-lead">
+          {view.sites.length > 0
+            ? `${PRIVATE_SITES_WORDS.lead} ${PRIVATE_SITES_WORDS.everywhere}`
+            : PRIVATE_SITES_WORDS.lead}
+        </p>
       </div>
       {view.sites.length > 0 && (
         <ul className="fm-private-sites-list" aria-label={PRIVATE_SITES_WORDS.title}>

@@ -23,7 +23,7 @@ import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from 
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { KeyedText } from "../cards/TaskKey";
-import { Button, GroupedPills, useRestLabel } from "../design";
+import { Button, GroupedPills } from "../design";
 import { focusWithRing } from "../design/focus";
 import { isView } from "../devices/viewWords";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
@@ -55,7 +55,6 @@ import {
   taskNote,
   tokenCategoryCoverage,
   UNIT_WORDS,
-  USAGE_WORDS,
   unitHeading,
   whereRows,
 } from "./usageWords";
@@ -369,11 +368,19 @@ function UsageTotal({ summary, unit }: { summary: UsageSummary; unit: UsageUnit 
         {total?.note}
       </span>
       <span className="fm-usage-muted fm-usage-total-counts">
-        <span data-usage-readout="finished">{`${finished?.label}: ${finished?.value}`}</span>
+        {finished && <Count readout={finished} data="finished" />}
         <br />
-        <span data-usage-readout="models">{`${models?.label}: ${models?.value}`}</span>
+        {models && <Count readout={models} data="models" />}
       </span>
     </div>
+  );
+}
+
+function Count({ readout, data }: { readout: { label: string; value: string }; data: string }) {
+  return (
+    <span data-usage-readout={data}>
+      {m.settingsUsageCount({ label: readout.label, value: readout.value })}
+    </span>
   );
 }
 
@@ -414,7 +421,7 @@ function DailyUsage({ summary, unit }: { summary: UsageSummary; unit: UsageUnit 
       </div>
       <div className="fm-usage-chart-foot">
         <span>{first ? shortDate(first.date) : ""}</span>
-        <span>Today so far</span>
+        <span>{m.settingsUsageTodaySoFar()}</span>
       </div>
       <p className="fm-usage-legend">
         {hoveredDay
@@ -863,9 +870,11 @@ export function RecentTasksView({
             </select>
           </label>
         )}
+        <span className="fm-usage-muted">{unitHeading(unit)}</span>
       </div>
-      <p className="fm-usage-muted fm-usage-recent-lead">
-        {`${m.settingsUsageRecentLead()}. A dash means nothing was recorded for it.`}
+      <p className="fm-usage-muted fm-usage-recent-lead">{m.settingsUsageRecentLead()}</p>
+      <p className="fm-usage-legend fm-usage-recent-lead">
+        {unit === "tokens" ? m.settingsUsageRecentTokensLegend() : m.settingsUsageRecentUsdLegend()}
       </p>
       {value === null ? (
         failed ? (
@@ -897,33 +906,26 @@ export function RecentTasksView({
                 >
                   <div className="fm-usage-task-name">
                     <span className="fm-usage-row-name">{each.task.title}</span>
-                    <span className="fm-usage-muted fm-usage-task-facts">
-                      <span>
-                        {each.task.project ? `${each.task.project} · ` : ""}
-                        <span className="fm-usage-mono">
-                          <KeyedText text={each.task.key} look="quiet" />
-                        </span>
+                    <span className="fm-usage-muted">
+                      {each.task.project ? `${each.task.project} · ` : ""}
+                      <span className="fm-usage-mono">
+                        <KeyedText text={each.task.key} look="quiet" />
                       </span>
-                      <span>{createdWords(each.createdAt)}</span>
                     </span>
+                    <span className="fm-usage-muted">{createdWords(each.createdAt)}</span>
                   </div>
                   <dl className="fm-usage-figures">
-                    {taskFigures(each, unit).map((figure, index) => (
+                    {taskFigures(each, unit).map((figure) => (
                       <div key={figure.figure} data-usage-figure={figure.figure}>
                         <dt>{figure.label}</dt>
-                        <dd className="fm-usage-mono">
-                          {figure.value === USAGE_WORDS.notAvailable ? (
-                            <MissingFigure why={note ?? figure.value} reachable={index === 0} />
-                          ) : (
-                            figure.value
-                          )}
-                        </dd>
+                        <dd className="fm-usage-mono">{figure.value}</dd>
                         {figure.coverage && (
                           <dd className="fm-usage-coverage">{figure.coverage}</dd>
                         )}
                       </div>
                     ))}
                   </dl>
+                  {note && <p className="fm-usage-task-note">{note}</p>}
                 </li>
               );
             })}
@@ -942,26 +944,6 @@ export function RecentTasksView({
         </>
       )}
     </section>
-  );
-}
-
-/**
- * A figure nothing recorded: a dash, its reason on rest and as its name. One
- * dash a row is a Tab stop, since every dash in a row has the same reason.
- */
-function MissingFigure({ why, reachable }: { why: string; reachable: boolean }) {
-  const rest = useRestLabel(why, { fact: true });
-  return (
-    <span
-      role="img"
-      aria-label={`${USAGE_WORDS.notAvailable}. ${why}`}
-      className="fm-usage-missing"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard reaches the reason as the pointer does (docs/keyboard.md, "Facts shown on rest")
-      tabIndex={reachable ? 0 : undefined}
-      {...rest}
-    >
-      –
-    </span>
   );
 }
 

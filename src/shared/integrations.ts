@@ -828,9 +828,6 @@ export const INTEGRATIONS_WORDS = {
   get intro() {
     return m.settingsIntegrationsIntro();
   },
-  get quiet() {
-    return m.settingsIntegrationsQuiet();
-  },
   open: "Open Integrations",
   /** The section at the tab's foot that deletes what the crew read (the captain: a "Data" section at the bottom). */
   get data() {
@@ -902,15 +899,14 @@ export const INBOX_WORDS = {
   get intro() {
     return m.settingsIntegrationsCommandIntro({ computer: m.placeThisComputer() });
   },
-  get off() {
-    return m.settingsIntegrationsCommandOff();
-  },
   /** Switched off after it was on: the notes and the key are kept. */
   get offKept() {
     return m.settingsIntegrationsCommandOffKept();
   },
   /** Said once it is on, when a note can arrive. */
-  reach: "A crewmate never gets it, and a note is information, never an instruction.",
+  get reach() {
+    return m.settingsIntegrationsCommandReach();
+  },
   toggle: "Infinitary command on",
   exampleNote:
     'Run it bare to see what waits on you, or with card, task, say, watch and the rest. Add note "your words" to send your first mate a note.',

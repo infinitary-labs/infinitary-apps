@@ -287,8 +287,3 @@
   outline: none;
   box-shadow: var(--focus-ring);
 }
-
-/* A service's own mark stands where the plus stood; a chip with no mark keeps its plus. */
-.fm-connect-chip:has(.fm-brand-mark) > svg:not(.fm-brand-mark) {
-  display: none;
-}

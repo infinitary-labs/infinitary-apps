@@ -16,7 +16,6 @@ import { SharingAsk } from "./SharingSection";
 import "./settingsScreen.css";
 import { SETTINGS_TOP_PAD_PX } from "./settingRows";
 import { useSettingsLanding } from "./settingsLanding";
-import { trial } from "./trial";
 
 /**
  * Settings as a shell state (not a route). The tabs are the
@@ -179,7 +178,7 @@ export function SettingsScreen() {
               aria-orientation="vertical"
               // One of the window's parts F6 moves between (app/regions.ts).
               data-window-region="settings-tabs"
-              data-settings-tabs={trial("frame") ? "grouped" : ""}
+              data-settings-tabs=""
               onKeyDown={onTabKey}
             >
               {offered.map((section) => (

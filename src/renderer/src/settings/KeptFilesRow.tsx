@@ -9,8 +9,8 @@ import {
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
-import { RowNote, SettingRow } from "./settingRows";
-import { trial } from "./trial";
+import { InfoMark } from "./InfoMark";
+import { SettingRow } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 
 /** Each length's words in the row's select and its question. */
@@ -139,19 +139,12 @@ export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?:
       id="kept-working-files"
       error={save.error ?? opening}
       title={m.settingsGeneralKeptFiles()}
-      titleTag={
-        trial("general") ? <RowNote words={m.settingsGeneralKeptFilesDescription()} /> : undefined
-      }
-      description={
-        <>
-          {trial("general") ? null : m.settingsGeneralKeptFilesDescription()}
-          {held.map((line) => (
-            <span key={line} data-kept-files-held="" style={{ display: "block" }}>
-              {line}
-            </span>
-          ))}
-        </>
-      }
+      titleTag={<InfoMark words={m.settingsGeneralKeptFilesDescription()} />}
+      description={held.map((line) => (
+        <span key={line} data-kept-files-held="" style={{ display: "block" }}>
+          {line}
+        </span>
+      ))}
       detail={
         asking ? (
           <div

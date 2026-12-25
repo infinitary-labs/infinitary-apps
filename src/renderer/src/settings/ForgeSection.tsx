@@ -30,7 +30,7 @@ import {
 import * as m from "@shared/i18n/messages.generated";
 import { INTEGRATIONS_SIGN_IN_HOST, integrationHostArrival } from "@shared/integrations";
 import { type FormEvent, useCallback, useEffect, useId, useState } from "react";
-import { BrandMark } from "../accounts/BrandMark";
+import { ChipLead } from "../accounts/BrandMark";
 import { SignInStep } from "../accounts/SignInStep";
 import { forgeFlow } from "../accounts/signInFlow";
 import { useShellStore } from "../app/store";
@@ -320,8 +320,7 @@ export function HostChip({
       disabled={busy}
       onClick={onConnect}
     >
-      {plusIcon}
-      <BrandMark name={host.name} />
+      <ChipLead name={host.name} plus={plusIcon} />
       <span>{busy ? m.settingsForgeConnecting() : host.name}</span>
     </button>
   );

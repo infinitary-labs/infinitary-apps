@@ -3,9 +3,9 @@ import * as m from "@shared/i18n/messages.generated";
 import { useCallback, useEffect, useState } from "react";
 import { approvalModeDoes, approvalModeWords } from "./crewActionsWords";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
+import { InfoMark } from "./InfoMark";
 import { PolicyLockedLine, useManagedPolicy } from "./policyLock";
-import { RowNote, SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
-import { trial } from "./trial";
+import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 
 /**
  * Settings → General's Crew actions (docs/managed-policy.md, "Approval
@@ -56,12 +56,8 @@ export function CrewActionsRow() {
       id="crew-actions"
       error={error}
       title={m.settingsCrewActions()}
-      titleTag={
-        trial("general") ? <RowNote words={m.settingsCrewActionsDescription()} /> : undefined
-      }
-      description={
-        trial("general") ? approvalModeDoes(view.pick) : m.settingsCrewActionsDescription()
-      }
+      titleTag={<InfoMark words={m.settingsCrewActionsDescription()} />}
+      description={approvalModeDoes(view.pick)}
       detail={
         view.mode !== view.pick || limited ? (
           <div style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}>

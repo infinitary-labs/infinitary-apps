@@ -92,6 +92,16 @@ test("a page held from a paired browser gets the file picked in that browser", a
       .click();
     await expect(view).toHaveAttribute("data-browser-state", "captain", { timeout: 60_000 });
 
+    // The page pressed below is the one Take control moved into the kept profile: a read of the
+    // page it replaces, closed by the move, is never answered.
+    await expect
+      .poll(() =>
+        tab.evaluate(
+          async (id) => (await window.infinitary.tasks.detail(id))?.browser?.kept,
+          task.id,
+        ),
+      )
+      .toBe(true);
     // The page the captain holds is drawn in the tab before anything on it is pressed.
     const drawn = async () => (await canvasReading(tab)).frames;
     await expect.poll(drawn, { timeout: 30_000 }).toBeGreaterThan(0);

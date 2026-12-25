@@ -5,8 +5,8 @@ import type { SessionCompaction, SessionSpec } from "./session";
 export const SESSION_COMPACTION_TOKENS = AUTOMATIC_SUMMARY_TOKENS;
 
 /**
- * The one automatic summary rule every Pi conversation of the first mate and
- * the crew carries (INF-6693): summarize at `SESSION_COMPACTION_TOKENS`, or
+ * The app's own summary rule (INF-6693), which every crewmate carries and the
+ * first mate's own point rises from (`firstmateCompaction`): summarize at `SESSION_COMPACTION_TOKENS`, or
  * before a request would cross the model's first usable price step, where
  * every input token costs more, when that comes sooner. Claude sessions take
  * the same point through the client's own window (`claudeCompactionSettings`).

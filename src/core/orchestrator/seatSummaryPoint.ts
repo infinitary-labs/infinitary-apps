@@ -4,7 +4,7 @@ import {
   summaryCompaction,
 } from "../session/compaction";
 import type { SessionCompaction } from "../session/session";
-import type { SettingsStore } from "../storage/settingsStore";
+import type { FirstmateReload, SettingsStore } from "../storage/settingsStore";
 import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "./seat";
 
 /**
@@ -41,27 +41,31 @@ export class SeatSummaryPoint {
 
   /**
    * A session opened on `conversation`; `resumed` when it carries on one that
-   * already held turns. One resumed with no saved reload, as from a build that
-   * measured none, keeps the floor until its next summary.
+   * already held turns. The crew is the same in another conversation, so its
+   * last reload stands until this one is measured: a large crew's first turn
+   * never runs at the floor. Only with none measured yet does the floor stand.
    */
   opened(conversation: string, resumed: boolean): void {
-    if (this.settings.getFirstmateReload()?.conversation === conversation) return;
-    this.wholeRead = false;
-    this.held = undefined;
-    this.settings.setFirstmateReload({ conversation, ...(resumed ? {} : { measuring: true }) });
+    const saved = this.settings.getFirstmateReload();
+    if (saved?.conversation === conversation) return;
+    this.start(conversation, saved, !resumed);
   }
 
   /** The conversation was folded into a summary: its next whole context is a new reload. */
   folded(): void {
+    const saved = this.settings.getFirstmateReload();
+    if (saved) this.start(saved.conversation, saved, true);
+  }
+
+  /** A new stretch starts from the newest reload known, a smaller one not yet taken included. */
+  private start(conversation: string, last: FirstmateReload | null, measuring: boolean): void {
     this.wholeRead = false;
     this.held = undefined;
-    const saved = this.settings.getFirstmateReload();
-    if (!saved) return;
-    const tokens = saved.lower ?? saved.tokens;
+    const tokens = last?.lower ?? last?.tokens;
     this.settings.setFirstmateReload({
-      conversation: saved.conversation,
+      conversation,
       ...(tokens === undefined ? {} : { tokens }),
-      measuring: true,
+      ...(measuring ? { measuring } : {}),
     });
   }
 

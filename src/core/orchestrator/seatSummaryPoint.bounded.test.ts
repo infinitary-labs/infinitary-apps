@@ -65,6 +65,8 @@ it("sets the point again after each summary and lowers it on no open conversatio
       if (event === "new-conversation") {
         conversations += 1;
         point.opened(conversation(), false);
+        const first = prompt();
+        if (first !== given) faults.push(`${order.slice(0, at + 1)}: opened at ${first}`);
         size = RELOADS[0];
         wholeContext(size);
         reload = size;
@@ -144,6 +146,20 @@ it.each([
   expect(point.moved()).toBe(reopens);
   point.rule(FLOOR);
   expect(point.moved()).toBe(false);
+});
+
+// A changed first mate prompt starts a fresh conversation for the same crew,
+// whose first turn would otherwise run, and could summarize, at the floor.
+it("starts a fresh conversation at the last reload, and lets its own whole context lower it", () => {
+  const point = new SeatSummaryPoint(new SettingsStore(freshDatabase()));
+  point.opened("claude:one", false);
+  point.wholeContextRead();
+  point.requestHeld(158_000);
+  point.opened("claude:two", false);
+  expect(point.rule(FLOOR).maxContextTokens).toBe(408_000);
+  point.wholeContextRead();
+  point.requestHeld(100_000);
+  expect(point.rule(FLOOR).maxContextTokens).toBe(350_000);
 });
 
 // A build that measured nothing left a long conversation: its restart's whole context is no reload.

@@ -9,6 +9,7 @@ import { type LaunchedApp, launchApp } from "./launch";
 import { MOCK_MODEL_ID, MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
 import { type MockProviderServer, startMockProvider } from "./mockProvider";
 import { readSavedData } from "./savedData";
+import { starterFor } from "./starters";
 
 /**
  * INF-17701's approved plan, part first-mate-point: "Show on both Claude and
@@ -23,6 +24,8 @@ import { readSavedData } from "./savedData";
 
 /** The captain's crew on Dec 24: its measured whole context after a summary. */
 const LARGE_RELOAD = 160_000;
+/** The same crew grown: its point is 450,000. */
+const GROWN_RELOAD = 200_000;
 const SMALL_RELOAD = 35_000;
 
 /** Each client's own words when it asks for a summary: Claude's prompt, then Pi's. */
@@ -75,11 +78,12 @@ async function seat(backend: "claude" | "pi"): Promise<Seat> {
           ...(userDataDir ? { userDataDir, homeDir } : {}),
         });
   let app = await open();
-  if (backend === "pi")
-    await app.page.evaluate((model) => window.infinitary.settings.setFirstmateModel(model), {
-      provider: MOCK_PROVIDER_ID,
-      id: MOCK_MODEL_ID,
-    });
+  await app.page.evaluate(
+    (model) => window.infinitary.settings.setFirstmateModel(model),
+    backend === "claude"
+      ? { provider: "anthropic-claude", id: starterFor("anthropic-claude", "high") }
+      : { provider: MOCK_PROVIDER_ID, id: MOCK_MODEL_ID },
+  );
   const reload = () =>
     readSavedData(app.userDataDir, (db) => new SettingsStore(db).getFirstmateReload()?.tokens);
   return {
@@ -120,7 +124,7 @@ function setPoint(page: Page, point: SummaryPoint) {
 }
 
 for (const backend of ["claude", "pi"] as const) {
-  test(`on ${backend}, a large reload moves the first mate's summary past 300,000, once, and a picked number still wins`, async () => {
+  test(`on ${backend}, the first mate's summary follows a large reload past 300,000 and a grown one after it, and a picked number still wins`, async () => {
     const mate = await seat(backend);
     try {
       await mate.turn(LARGE_RELOAD);
@@ -130,12 +134,14 @@ for (const backend of ["claude", "pi"] as const) {
       await mate.turn(380_000);
       expect(mate.summaries()).toBe(0);
       // Past 410,000: one summary, by the next turn at the latest.
-      await mate.turn(420_000, LARGE_RELOAD);
-      await mate.turn(LARGE_RELOAD);
+      await mate.turn(420_000, GROWN_RELOAD);
+      await mate.turn(GROWN_RELOAD);
       expect(mate.summaries()).toBe(1);
-      for (let turn = 0; turn < 3; turn += 1) await mate.turn(LARGE_RELOAD + 40_000 * turn);
+      expect(mate.reload()).toBe(GROWN_RELOAD);
+      // Past the first point and under the grown one: still that one summary.
+      await mate.turn(430_000);
+      await mate.turn(435_000);
       expect(mate.summaries()).toBe(1);
-      expect(mate.reload()).toBe(LARGE_RELOAD);
       await mate.pick(200_000);
       await mate.turn(210_000, LARGE_RELOAD);
       await mate.turn(LARGE_RELOAD);

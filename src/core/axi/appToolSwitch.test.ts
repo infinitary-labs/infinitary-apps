@@ -1,3 +1,4 @@
+import { SHORT_TITLE_MAX, SHORT_TITLE_WORDS } from "@shared/taskTitle";
 import { describe, expect, it } from "vitest";
 import {
   CREWMATE_TOOLS,
@@ -303,6 +304,19 @@ describe("appCommandLines", () => {
 
   // INF-13683's baseline: 58 of Claude's 81 failed commands lines were `tasks --key <key> --full`,
   // under a line saying to "add `--full`" with no verb beside it; it now names --full with --help.
+  // Intent: outside issue #1521's fix: crewmates learned these from refusals, 18 short titles past
+  // their room and 61 task searches by a guessed flag in one week.
+  it("shows the short title's room, the task search and where sql's views are named", () => {
+    const lines = appCommandLines(holding("file_followup", "tasks", "sql"));
+    const template = (verb: string) =>
+      lines.find((line) => line.includes(`infinitary-task-axi ${verb} `)) ?? "";
+    expect(template("followup")).toContain(
+      `--short-title "<At most ${SHORT_TITLE_WORDS} words and ${SHORT_TITLE_MAX} characters>"`,
+    );
+    expect(template("tasks")).toContain('[--text "<Substring over title and goal>"]');
+    expect(template("sql")).toMatch(/--query "<[^"]*v_tasks_v1[^"]*--help names the views>"/);
+  });
+
   it("orders no help read and says when to read a verb's help", () => {
     const note = appCommandsNote(holding("report")) ?? "";
     expect(note).not.toContain("before first use");

@@ -1,6 +1,6 @@
 import { servedNumber } from "@shared/i18n/format";
 import type { SqlAnswer } from "@shared/personal/contracts";
-import { isSqlRefusal, SQL_AGENT_VIEWS, SQL_LIMITS } from "@shared/sql";
+import { isSqlRefusal, SQL_AGENT_VIEWS, SQL_LIMITS, type SqlAgentViewName } from "@shared/sql";
 import { type Static, Type } from "typebox";
 import { appTool } from "../axi/appToolWords";
 import { boundTool, callWithSignal, crewmateTool } from "../session/tools";
@@ -43,10 +43,17 @@ const DESCRIPTION = () =>
     `An answer shows at most ${servedNumber(SERVED_CHARACTERS)} characters, cut at a whole row, and each cell at most ${CELL_CHARACTERS}: let SQL do the counting.`,
   ].join(" ");
 
+/** A view a call template names, so a first query is written in the views' names. */
+const EXAMPLE_VIEW: SqlAgentViewName = "v_tasks_v1";
+
+// i18n-exempt: served to agents in English
+const QUERY_TITLE = `One SELECT, such as from ${EXAMPLE_VIEW}; --help names the views`;
+
+/** Concise help cuts at the first sentence, so that sentence names every view. */
 // i18n-exempt: served to agents in English
 const QUERY_DESCRIPTION = () =>
   [
-    "One SELECT, ? per param.",
+    `One SELECT, each param a ?, over these views: ${SQL_AGENT_VIEWS.join(", ")}.`,
     `It is at most 4 KB, names each view exactly as written below, runs for at most 2 seconds and answers at most ${servedNumber(SQL_LIMITS.rows)} rows or ${SQL_LIMITS.resultBytes / 1024} KB.`,
     "Times are milliseconds since 1970 (closed_at > ? with a param), and a value an unsafe data reader wrote reads (reader words: read <KEY> by key).",
     `The views and their columns: ${viewCatalog()}.`,
@@ -65,6 +72,7 @@ function parameters(files: boolean) {
     query: Type.String({
       minLength: 1,
       maxLength: SQL_LIMITS.textBytes,
+      title: QUERY_TITLE,
       description: QUERY_DESCRIPTION(),
     }),
     param: Type.Optional(

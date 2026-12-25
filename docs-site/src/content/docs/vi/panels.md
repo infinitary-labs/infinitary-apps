@@ -116,6 +116,22 @@ Trong ô một dòng, hãy nhấn Enter.
 Trong ô nhiều dòng, Enter thêm một dòng, còn ⌘Enter (Ctrl+Enter trên Linux và Windows) sẽ gửi.
 Nếu một bảng làm từ trước chưa gửi được theo cách này, hãy nhờ thuyền phó cập nhật nó.
 
+## Cập nhật hoặc gỡ bỏ những gì bạn đã thêm {#update-or-remove-what-you-added}
+
+Một bảng bạn đã thêm nằm dưới **Đã thêm** trong **Cài đặt**, **Bảng**, và một quy trình bạn đã thêm có hàng riêng trong **Cài đặt**, **Quy trình**.
+Mỗi hàng nêu tác giả, nơi nó đến và phiên bản, cùng nút **Gỡ bỏ**.
+
+Mỗi ngày một lần, Infinitary kiểm tra xem những gì bạn đã thêm từ danh sách công khai có phiên bản mới hơn không.
+Khi có, Hoạt động báo một lần, và hàng đó hiện **Cập nhật**.
+Không có gì được cập nhật cho đến khi bạn nhấn nút đó hoặc nhờ thuyền phó.
+
+- Bản cập nhật của một quy trình hiện một thẻ với từng tệp đã đổi, trước và sau, và **Cập nhật** trên thẻ lấy phiên bản mới.
+- Bản cập nhật của một bảng được áp dụng ngay khi những gì bảng có thể đọc và làm không đổi, còn không thì hỏi trước trên một thẻ.
+
+Nếu thứ bạn đã thêm bị rút vì gây hại, bản của bạn dừng lại, và một thẻ nói lý do.
+Nó không làm gì cho đến khi bạn chọn: **Gỡ bỏ** xóa nó cùng dữ liệu đã lưu, và **Bật lại** dùng lại bản của bạn, không thay đổi.
+Nếu tác giả rút nó, hoặc nó không còn trong kho của tác giả, hàng đó sẽ nói vậy và bản của bạn vẫn hoạt động.
+
 ## Các tệp mà một bảng hiển thị {#files-a-panel-shows}
 
 Một bảng bạn đã yêu cầu có thể cho bạn xem một tệp PDF, một video, một hình ảnh hay một âm thanh, chẳng hạn một báo cáo nó lấy về cho bạn.

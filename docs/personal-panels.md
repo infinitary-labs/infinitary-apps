@@ -606,6 +606,38 @@ an add never keeps files from a commit other than the one the index lists for th
 no index text changes what a card says an item reaches.
 `tests/e2e/listed-adds.spec.ts` drives the whole path, from another computer's window too.
 
+## Updates and withdrawals
+
+What a read of the public list says of an item already added is kept on that item's own record (`plugins.listing_state_json`, `src/core/plugins/listingState.ts`), so it holds across a restart and with no network.
+`AddedListings` (`src/core/plugins/addedListings.ts`) hears every read of the index, and the last kept answer again at each start.
+A listing over another repository, or one the index does not hold, says nothing of the item; an index without the version added is older than the add, so nothing in it is newer.
+
+| The list says | What happens |
+| --- | --- |
+| A newer version | Update on the row and one Activity line for that version, never a card or an update by itself |
+| Withdrawn as harmful | The copy serves nothing from that read on, and one card says why with Remove and Turn back on |
+| Withdrawn by its author, or gone | A quiet line on the row; the copy keeps serving |
+
+Update on the row (`inf:settings:added:update`), or asking the first mate, is the listed add above at the newest version, with every one of its checks.
+A runbook always asks, and its card shows each changed file before and after (`src/core/plugins/changedFiles.ts`).
+A file that is not text, is over 16 KB, or no longer fits the 96 KB one card shows is named with a link to it at the listed commit, never left off.
+A panel asks only when its reach changes, on the card its first add raised.
+An update of a listed runbook leaves its switch as its owner set it.
+
+A stopped item is kept from serving beside one the organization's policy blocks: its panel leaves the rail, its guidance and skills reach nobody, and a built-in it replaced serves in its place.
+Its files and what its owner agreed to stay as they were.
+The stop holds, whatever the list says next, until its owner presses Turn back on, on the card or the row (`inf:settings:added:turn-on`); its switch, the first mate and another add of it are refused.
+Turned back on, it stays on while the list still calls it harmful; once a read no longer does, a later harmful mark stops it again.
+
+Settings, Panels lists added panels under Added, and Settings, Runbooks shows the same on an added runbook's row: author, source and version, what the list last said, Update or Turn back on, and Remove.
+The phones' Runbooks page shows the runbook's part in the same words (`addedLines`, `src/renderer/src/settings/phonePages.ts`).
+Items added by an address, a package or a folder show who made them, their source and version with Remove; nothing is read about them, and they update as before.
+
+`src/core/plugins/listedUpdates.bounded.test.ts` checks three rules on the real installer, panel host and runbooks.
+An update never widens what an item reaches without a card naming the new reach: every change between two reads a panel or a runbook's panel may declare.
+A withdrawal only pauses, never changing a file, and a paused item serves nothing until turned back on: every run of three among nine events.
+`tests/e2e/listed-updates.spec.ts` drives the whole path, across a restart and from another computer's window.
+
 ## Notes moved from AGENTS.md
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.

@@ -152,9 +152,9 @@ The card names where the runbook comes from, who made it, what it reaches, and a
 - **Don't add** turns it down and deletes what was fetched.
 
 A card you put aside keeps the offer waiting.
-An update to an added runbook asks you again on the same kind of card.
+An update to an added runbook asks you again, and [Update or remove what you added](/panels/#update-or-remove-what-you-added) says how you learn of one.
 
-To remove an added runbook, ask your first mate to remove it by its name.
+To remove an added runbook, press **Remove** on its row in **Settings**, **Runbooks**, or ask your first mate to remove it by its name.
 A built-in runbook it turned off stays off until you turn it on again.
 
 Only a built-in runbook or one of your own brings automations, so an added runbook or a project's runbook that holds them shows why, with no switch, and guides nobody.

@@ -116,6 +116,22 @@ In a one-line field, press Enter.
 In a box of several lines, Enter adds a line, and ⌘Enter (Ctrl+Enter on Linux and Windows) sends.
 If a panel built earlier does not send this way, ask your first mate to update it.
 
+## Update or remove what you added
+
+A panel you added shows under **Added** in **Settings**, **Panels**, and a runbook you added has its own row in **Settings**, **Runbooks**.
+Each row names the author, where it came from and its version, with **Remove**.
+
+Infinitary checks once a day for newer versions of what you added from the public list.
+When there is one, Activity says so once, and the row shows **Update**.
+Nothing updates until you press it or ask your first mate.
+
+- A runbook's update shows a card with each changed file before and after, and **Update it** takes the new version.
+- A panel's update goes in at once when what it can read and do stays the same, and otherwise asks on a card first.
+
+If something you added is withdrawn as harmful, your copy stops, and a card says why.
+It does nothing until you choose: **Remove** deletes it with its saved data, and **Turn back on** uses your copy again, unchanged.
+If its author withdraws it, or it is gone from its author's repository, the row says so and your copy keeps working.
+
 ## Files a panel shows
 
 A panel you asked for can show you a PDF, a video, a picture or a sound, such as a report it fetched for you.

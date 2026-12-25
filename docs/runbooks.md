@@ -106,18 +106,20 @@ Existing saved records remain panels.
 Nothing is served until the captain chooses Add it on the host's card; Don't add declines and removes the staged files.
 Putting the card aside keeps the staged offer pending without serving or declining it.
 Every runbook update asks again, because new guidance or a different replacement changes what the agents follow even when no panel grant changes.
+The card for a newer version of a listed one shows each changed file before and after (`docs/personal-panels.md`, "Updates and withdrawals").
 The card leads with the runbook's description, then labeled rows: From (its author and the whole source), Reaches, Turns off for a built-in it replaces, and Shows a panel or Shows panels ("Panels" below).
 One quiet line under the rows says it runs nothing, or, with panels, that adding it agrees to them and that they run no code of their own and send nothing off this computer.
 The rows are `runbookConsentBody` in `src/core/plugins/consentWords.ts`, each label and line a catalog message.
 Adding leaves one feed line, including that replacement; the built-in stays available to turn back on.
 An update cannot take a name from a different source or change a panel into a runbook.
-Ask the first mate to remove an added runbook by name; the installer's remove action uses its id and removes its files and record.
-Removal does not turn the replaced built-in back on or remove a separately installed panel, except that removing a runbook the policy blocks (below) turns its replaced built-in on while that built-in serves in its place.
+Its row in Settings > Runbooks names its author, source and version beside Remove, which asks once in the row (`inf:settings:runbooks:remove`); the first mate removes one by name.
+Both are the installer's remove action, which removes its files and record.
+Removal does not turn the replaced built-in back on or remove a separately installed panel, except that removing a runbook the policy blocks (below) or a harmful withdrawal stopped turns its replaced built-in on while that built-in serves in its place.
 
 An organization may limit where runbooks are added from with the `allowedInstallSources` policy key (`docs/managed-policy.md`, "Install sources").
 An add from a place no entry allows is refused before anything is fetched, and again at the Add it click.
 An added runbook whose saved source the policy no longer allows serves nowhere, and a built-in it replaced serves in its place.
-Its row in Settings > Runbooks reads Blocked by your organization, with Remove in place of its switch; Remove asks once in the row and removes it as the first mate's remove does (`inf:settings:runbooks:remove`), turning on the built-in it replaced only while that built-in serves in its place (the runbook's own switch on, the built-in neither locked nor replaced by a locked runbook), so removing it changes nothing the crew is served.
+Its row in Settings > Runbooks reads Blocked by your organization, with no switch; its Remove turns on the built-in it replaced only while that built-in serves in its place (the runbook's own switch on, the built-in neither locked nor replaced by a locked runbook), so removing it changes nothing the crew is served.
 Built-in runbooks and the person's own runbooks are never blocked by this key.
 
 An installed manifest uses the bundle's schema and additionally names `author` and `version`.

@@ -152,9 +152,9 @@ La tarjeta nombra de dónde viene el manual, quién lo hizo, a qué llega y cual
 - **No agregar** lo rechaza y borra lo que se obtuvo.
 
 Una tarjeta que apartas deja la oferta en espera.
-Una actualización de un manual agregado vuelve a preguntarte en el mismo tipo de tarjeta.
+Una actualización de un manual agregado vuelve a preguntarte, y [Actualizar o quitar lo que agregaste](/es/panels/#update-or-remove-what-you-added) dice cómo te enteras.
 
-Para quitar un manual agregado, pide a tu primer oficial que lo quite por su nombre.
+Para quitar un manual agregado, pulsa **Quitar** en su fila en **Configuración**, **Manuales**, o pide a tu primer oficial que lo quite por su nombre.
 Un manual incluido que desactivó se queda desactivado hasta que lo vuelvas a activar.
 
 Solo un manual incluido o uno tuyo trae automatizaciones, así que un manual agregado o un manual de un proyecto que las contenga muestra por qué, sin interruptor, y no guía a nadie.

@@ -116,6 +116,22 @@ En un campo de una línea, presiona Enter.
 En un cuadro de varias líneas, Enter añade una línea, y ⌘Enter (Ctrl+Enter en Linux y Windows) envía.
 Si un panel creado antes no envía así, pide a tu primer oficial que lo actualice.
 
+## Actualizar o quitar lo que agregaste {#update-or-remove-what-you-added}
+
+Un panel que agregaste aparece en **Agregados**, en **Configuración**, **Paneles**, y un manual que agregaste tiene su propia fila en **Configuración**, **Manuales**.
+Cada fila nombra al autor, de dónde vino y su versión, con **Quitar**.
+
+Infinitary busca una vez al día versiones más nuevas de lo que agregaste desde la lista pública.
+Cuando hay una, Actividad lo dice una vez y la fila muestra **Actualizar**.
+Nada se actualiza hasta que lo pulsas o se lo pides a tu primer oficial.
+
+- La actualización de un manual muestra una tarjeta con cada archivo cambiado antes y después, y **Actualizar** toma la versión nueva.
+- La actualización de un panel entra de inmediato cuando lo que puede leer y hacer no cambia, y si no, pregunta antes en una tarjeta.
+
+Si algo que agregaste se retira por dañino, tu copia se detiene y una tarjeta dice por qué.
+No hace nada hasta que eliges: **Quitar** la borra con sus datos guardados, y **Volver a activar** usa tu copia de nuevo, sin cambios.
+Si su autor lo retira, o ya no está en el repositorio de su autor, la fila lo dice y tu copia sigue funcionando.
+
 ## Archivos que muestra un panel {#files-a-panel-shows}
 
 Un panel que pediste puede mostrarte un PDF, un video, una imagen o un sonido, como un informe que obtuvo para ti.

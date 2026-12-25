@@ -152,9 +152,9 @@ La carte indique d’où vient la procédure, qui l’a créée, ce à quoi elle
 - **Ne pas l’ajouter** la refuse et supprime ce qui a été récupéré.
 
 Une carte que vous mettez de côté garde l’offre en attente.
-Une mise à jour d’une procédure ajoutée vous demande de nouveau sur le même type de carte.
+Une mise à jour d’une procédure ajoutée vous demande de nouveau, et [Mettre à jour ou retirer ce que vous avez ajouté](/fr/panels/#update-or-remove-what-you-added) dit comment vous l’apprenez.
 
-Pour retirer une procédure ajoutée, demandez à votre second de la retirer en la nommant.
+Pour retirer une procédure ajoutée, appuyez sur **Retirer** sur sa ligne dans **Réglages**, **Procédures**, ou demandez à votre second de la retirer en la nommant.
 Une procédure intégrée qu’elle a désactivée reste désactivée jusqu’à ce que vous la réactiviez.
 
 Seule une procédure intégrée ou l’une des vôtres apporte des automatisations : une procédure ajoutée ou une procédure venue d’un projet qui en contient en indique donc la raison, sans interrupteur, et ne guide personne.

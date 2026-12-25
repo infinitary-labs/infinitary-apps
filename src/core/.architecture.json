@@ -4272,6 +4272,32 @@
           "by": "cardLinks"
         }
       ]
+    },
+    {
+      "name": "an added panel or runbook",
+      "in": "plugins",
+      "about": "One item added from the public list, and whether it serves",
+      "states": ["serving", "stopped", "turned back on"],
+      "moves": [
+        {
+          "from": "serving",
+          "to": "stopped",
+          "why": "a read of the public list finds it withdrawn as harmful",
+          "by": "plugins"
+        },
+        {
+          "from": "stopped",
+          "to": "turned back on",
+          "why": "its owner presses Turn back on",
+          "by": "plugins"
+        },
+        {
+          "from": "turned back on",
+          "to": "serving",
+          "why": "a read of the public list no longer calls it harmful",
+          "by": "plugins"
+        }
+      ]
     }
   ]
 }

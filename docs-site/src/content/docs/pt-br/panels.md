@@ -116,6 +116,22 @@ Em um campo de uma linha, pressione Enter.
 Em uma caixa de várias linhas, Enter adiciona uma linha, e ⌘Enter (Ctrl+Enter no Linux e no Windows) envia.
 Se um painel feito antes não envia assim, peça ao seu imediato que o atualize.
 
+## Atualizar ou remover o que você adicionou {#update-or-remove-what-you-added}
+
+Um painel que você adicionou aparece em **Adicionados**, em **Ajustes**, **Painéis**, e um manual que você adicionou tem a própria linha em **Ajustes**, **Manuais**.
+Cada linha diz o autor, de onde veio e a versão, com **Remover**.
+
+O Infinitary verifica uma vez por dia se há versões mais novas do que você adicionou da lista pública.
+Quando há uma, Atividade diz isso uma vez, e a linha mostra **Atualizar**.
+Nada é atualizado até você pressionar ou pedir ao seu imediato.
+
+- A atualização de um manual mostra um cartão com cada arquivo alterado antes e depois, e **Atualizar** traz a versão nova.
+- A atualização de um painel entra na hora quando o que ele pode ler e fazer não muda, e, se não, pergunta antes em um cartão.
+
+Se algo que você adicionou for retirado como nocivo, sua cópia para, e um cartão diz por quê.
+Ela não faz nada até você escolher: **Remover** apaga a cópia com os dados salvos dela, e **Ativar de novo** volta a usar sua cópia, sem mudanças.
+Se o autor o retirar, ou se ele sumir do repositório do autor, a linha diz isso, e sua cópia continua funcionando.
+
 ## Arquivos que um painel mostra {#files-a-panel-shows}
 
 Um painel que você pediu pode mostrar um PDF, um vídeo, uma imagem ou um som, como um relatório que ele buscou para você.

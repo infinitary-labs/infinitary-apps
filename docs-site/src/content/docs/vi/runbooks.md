@@ -152,9 +152,9 @@ Thẻ nêu quy trình đến từ đâu, ai tạo ra nó, nó chạm tới nhữ
 - **Không thêm** từ chối nó và xóa những gì đã tải về.
 
 Một thẻ bạn để sang một bên vẫn giữ lời đề nghị đang chờ.
-Một bản cập nhật cho quy trình đã thêm sẽ hỏi lại bạn trên cùng loại thẻ.
+Một bản cập nhật cho quy trình đã thêm sẽ hỏi lại bạn, và [Cập nhật hoặc gỡ bỏ những gì bạn đã thêm](/vi/panels/#update-or-remove-what-you-added) cho biết bạn được báo thế nào.
 
-Để gỡ bỏ một quy trình đã thêm, hãy nhờ thuyền phó gỡ nó theo tên.
+Để gỡ bỏ một quy trình đã thêm, hãy nhấn **Gỡ bỏ** ở hàng của nó trong **Cài đặt**, **Quy trình**, hoặc nhờ thuyền phó gỡ nó theo tên.
 Một quy trình tích hợp sẵn mà nó đã tắt vẫn tắt cho đến khi bạn bật lại.
 
 Chỉ một quy trình tích hợp sẵn hoặc một quy trình của riêng bạn mới mang theo tự động hóa, nên một quy trình đã thêm hoặc quy trình từ một dự án có chứa chúng sẽ hiện lý do, không có công tắc, và không hướng dẫn ai.

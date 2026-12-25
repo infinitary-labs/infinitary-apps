@@ -152,9 +152,9 @@ O cartão diz de onde o manual vem, quem o criou, o que ele alcança e qualquer 
 - **Não adicionar** recusa e apaga o que foi baixado.
 
 Um cartão que você deixa de lado mantém a oferta esperando.
-Uma atualização de um manual adicionado pergunta de novo a você no mesmo tipo de cartão.
+Uma atualização de um manual adicionado pergunta de novo a você, e [Atualizar ou remover o que você adicionou](/pt-br/panels/#update-or-remove-what-you-added) diz como você fica sabendo.
 
-Para remover um manual adicionado, peça ao seu imediato para removê-lo pelo nome.
+Para remover um manual adicionado, pressione **Remover** na linha dele em **Ajustes**, **Manuais**, ou peça ao seu imediato para removê-lo pelo nome.
 Um manual incluído que ele desativou continua desativado até você ativá-lo de novo.
 
 Só um manual incluído ou um dos seus traz automações, então um manual adicionado ou um manual de um projeto que as tenha mostra o motivo, sem interruptor, e não orienta ninguém.

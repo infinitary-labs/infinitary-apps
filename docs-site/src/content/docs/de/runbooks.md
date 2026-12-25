@@ -152,9 +152,9 @@ Die Karte nennt, woher der Leitfaden kommt, wer ihn erstellt hat, worauf er zugr
 - **Nicht hinzufügen** lehnt ihn ab und löscht, was geholt wurde.
 
 Eine Karte, die du beiseitelegst, hält das Angebot bereit.
-Ein Update eines hinzugefügten Leitfadens fragt dich auf derselben Art Karte erneut.
+Ein Update eines hinzugefügten Leitfadens fragt dich erneut, und [Aktualisieren oder entfernen, was du hinzugefügt hast](/de/panels/#update-or-remove-what-you-added) sagt, wie du davon erfährst.
 
-Um einen hinzugefügten Leitfaden zu entfernen, bitte deinen ersten Offizier, ihn mit seinem Namen zu entfernen.
+Um einen hinzugefügten Leitfaden zu entfernen, drück **Entfernen** in seiner Zeile in **Einstellungen**, **Leitfäden**, oder bitte deinen ersten Offizier, ihn mit seinem Namen zu entfernen.
 Ein mitgelieferter Leitfaden, den er ausgeschaltet hat, bleibt aus, bis du ihn wieder einschaltest.
 
 Nur ein mitgelieferter oder ein eigener Leitfaden bringt Automatisierungen mit, deshalb zeigt ein hinzugefügter Leitfaden oder ein Leitfaden aus einem Projekt, der welche enthält, den Grund, hat keinen Schalter und leitet niemanden an.

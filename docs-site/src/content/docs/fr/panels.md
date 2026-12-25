@@ -116,6 +116,22 @@ Dans un champ d’une ligne, appuyez sur Entrée.
 Dans une zone de plusieurs lignes, Entrée ajoute une ligne, et ⌘Entrée (Ctrl+Entrée sous Linux et Windows) envoie.
 Si un panneau construit plus tôt n’envoie pas ainsi, demandez à votre second de le mettre à jour.
 
+## Mettre à jour ou retirer ce que vous avez ajouté {#update-or-remove-what-you-added}
+
+Un panneau que vous avez ajouté figure sous **Ajoutés** dans **Réglages**, **Panneaux**, et une procédure ajoutée a sa propre ligne dans **Réglages**, **Procédures**.
+Chaque ligne indique l’auteur, la provenance et la version, avec **Retirer**.
+
+Infinitary cherche une fois par jour des versions plus récentes de ce que vous avez ajouté depuis la liste publique.
+Quand il y en a une, Activité le dit une fois et la ligne affiche **Mettre à jour**.
+Rien ne se met à jour tant que vous n’avez pas appuyé dessus ou demandé à votre second.
+
+- La mise à jour d’une procédure montre une carte avec chaque fichier modifié avant et après, et **Mettre à jour** prend la nouvelle version.
+- La mise à jour d’un panneau s’applique aussitôt quand ce qu’il peut lire et faire ne change pas, et sinon demande d’abord sur une carte.
+
+Si quelque chose que vous avez ajouté est retiré comme nuisible, votre copie s’arrête et une carte dit pourquoi.
+Elle ne fait rien tant que vous n’avez pas choisi : **Retirer** la supprime avec ses données enregistrées, et **Réactiver** utilise de nouveau votre copie, inchangée.
+Si son auteur le retire, ou s’il a disparu du dépôt de son auteur, la ligne le dit et votre copie continue de fonctionner.
+
 ## Les fichiers qu’un panneau affiche {#files-a-panel-shows}
 
 Un panneau que vous avez demandé peut vous montrer un PDF, une vidéo, une image ou un son, comme un rapport qu’il est allé chercher pour vous.

@@ -116,6 +116,22 @@ In einem einzeiligen Feld drückst du Enter.
 In einem Kasten mit mehreren Zeilen fügt Enter eine Zeile hinzu, und ⌘Enter (Ctrl+Enter unter Linux und Windows) sendet.
 Wenn ein früher gebautes Panel noch nicht so sendet, bitte deinen ersten Offizier, es zu aktualisieren.
 
+## Aktualisieren oder entfernen, was du hinzugefügt hast {#update-or-remove-what-you-added}
+
+Ein Panel, das du hinzugefügt hast, steht unter **Hinzugefügt** in **Einstellungen**, **Panels**, und ein hinzugefügter Leitfaden hat seine eigene Zeile in **Einstellungen**, **Leitfäden**.
+Jede Zeile nennt den Autor, die Herkunft und die Version, mit **Entfernen**.
+
+Infinitary prüft einmal am Tag, ob es neuere Versionen von dem gibt, was du aus der öffentlichen Liste hinzugefügt hast.
+Gibt es eine, sagt Aktivität das einmal, und die Zeile zeigt **Aktualisieren**.
+Nichts wird aktualisiert, bevor du es drückst oder deinen ersten Offizier darum bittest.
+
+- Das Update eines Leitfadens zeigt eine Karte mit jeder geänderten Datei vorher und nachher, und **Aktualisieren** darauf übernimmt die neue Version.
+- Das Update eines Panels wird sofort übernommen, wenn gleich bleibt, was es lesen und tun kann, und fragt sonst zuerst auf einer Karte.
+
+Wird etwas, das du hinzugefügt hast, als schädlich zurückgezogen, stoppt deine Kopie, und eine Karte sagt, warum.
+Sie tut nichts, bis du wählst: **Entfernen** löscht sie mit ihren gespeicherten Daten, und **Wieder einschalten** nutzt deine Kopie unverändert weiter.
+Zieht der Autor es zurück oder ist es aus dem Repository des Autors verschwunden, sagt die Zeile das, und deine Kopie funktioniert weiter.
+
 ## Dateien, die ein Panel zeigt {#files-a-panel-shows}
 
 Ein Panel, um das du gebeten hast, kann dir ein PDF, ein Video, ein Bild oder einen Ton zeigen, zum Beispiel einen Bericht, den es für dich geholt hat.

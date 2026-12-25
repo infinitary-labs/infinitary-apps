@@ -103,6 +103,9 @@ const ENDED_TEXT = "This Claude session has ended.";
 /** What a continuation the client's exit cut short, or a prompt it stranded, is told. */
 const STOPPED_TEXT = "Claude stopped before the turn finished.";
 
+/** The client's own shells: PowerShell stands in for Bash on a Windows computer without Git Bash. */
+const SHELL_TOOLS: ReadonlySet<string> = new Set(["Bash", "PowerShell"]);
+
 type Connection = {
   /** The session id this client runs, which a renewal can leave behind. */
   sessionId: string;
@@ -511,6 +514,30 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.held.push(text);
     }
     return Promise.resolve();
+  }
+
+  /**
+   * Asks the client for each waiting shell command by its call, since asking
+   * for all of them would move a running subagent too. A command moved this
+   * way outlives its own time limit (measured on 2.1.234 and 2.1.358).
+   */
+  async backgroundCommands(): Promise<boolean> {
+    const connection = this.connection;
+    if (this.life !== "open" || !connection || connection.closing) return false;
+    if (this.turn.kind !== "running" || this.safeStop.stopping) return false;
+    const moved = await Promise.all(
+      this.safeStop.running
+        .filter((call) => SHELL_TOOLS.has(call.toolName))
+        .map(async (call) => {
+          try {
+            return await connection.query.backgroundTasks(call.callId);
+          } catch (caught) {
+            this.note(`a waiting command was not moved to the background: ${String(caught)}`);
+            return false;
+          }
+        }),
+    );
+    return moved.includes(true);
   }
 
   hasUnreadPrompt(): boolean {

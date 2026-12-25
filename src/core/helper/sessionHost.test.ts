@@ -35,7 +35,7 @@ import type { SecretsCommand } from "../secrets/requests";
 import { answersDir, savedAnswerText } from "../session/answerFiles";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { ConversationFacts } from "../session/conversationRules";
-import type { SessionEvent, SessionSpec } from "../session/session";
+import type { ModelSession, SessionEvent, SessionSpec } from "../session/session";
 import { PlacedTasks } from "./placedTasks";
 import type { SessionHostOptions } from "./sessionHostOptions";
 import { PLACED_REQUEST_WAIT_MS } from "./toolWait";
@@ -448,6 +448,38 @@ describe("a conversation held on a computer that runs work", () => {
     for (const listener of listeners) listener({ type: "continuation_started" });
     for (const listener of listeners) listener({ type: "continuation_ended" });
     expect(heard).toEqual([false, true, false]);
+  });
+
+  // INF-17878's approved plan: a waiting command moves to the background on work computers too.
+  it("asks its own session to move a waiting command, once an order, and says when it cannot", async () => {
+    const at = await placed();
+    const factory = (
+      at.host() as unknown as {
+        options: { factories: { pi: { open: (spec: never) => Promise<ModelSession> } } };
+      }
+    ).options.factories.pi;
+    const open = factory.open.bind(factory);
+    let asked = 0;
+    vi.spyOn(factory, "open").mockImplementationOnce(async (spec) =>
+      Object.assign(await open(spec), {
+        backgroundCommands: async () => {
+          asked += 1;
+          return true;
+        },
+      }),
+    );
+    await at.open();
+    const move = (id: string) =>
+      at.order("inf:session:background", [{ orderId: `background:${id}`, task: TASK }]);
+    expect(await move("1")).toEqual({ moved: true });
+    expect(await move("1")).toEqual({ moved: true });
+    expect(asked).toBe(1);
+
+    const plain = await placed();
+    await plain.open();
+    expect(
+      await plain.order("inf:session:background", [{ orderId: "background:2", task: TASK }]),
+    ).toEqual({ moved: false });
   });
 
   it("answers an order it already applied as it did, without doing it again", async () => {

@@ -9882,6 +9882,8 @@ uiTaskPriorityHigh
 uiTaskPriorityLow		
 uiTaskPriorityNormal		
 uiTaskPriorityUrgent		
+uiTaskResourceMemoryGb	size	
+uiTaskResourceMemoryMb	size	
 uiTaskResourceRun		
 uiTaskResourceRunAhead	ahead	
 uiTaskResourceRunDeclared	memory,processors	processors

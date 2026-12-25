@@ -641,6 +641,29 @@ describe("the tasks tool's word search (INF-8383 part 1)", () => {
     }
   });
 
+  // The plan: "Searches run with today's filters". The marker filter names a
+  // task by a bare `id`, which the word index's join of two tables with one
+  // each cannot read, and a failed ranking answers title and goal finds alone.
+  it("ranks words inside a marker's tasks, naming both the match and the marker", async () => {
+    const w = world();
+    try {
+      for (const id of ["marked", "plain"]) {
+        seedTask(w.tasks, { id, title: `Survey the ${id} quay`, status: "running" });
+        w.tasks.turns.recordReport(id, { text: "The quay carries a wombat buoy", summary: "Done" });
+      }
+      w.tasks.replaceMarkers("marked", ["item:2080"], "firstmate");
+      const key = w.tasks.get("marked")?.key;
+      for (const filter of [{ marker: "item:2080" }, { marker_prefix: "item:" }]) {
+        const rows = rowsOf((await w.tool.run({ text: "wombat", ...filter })).text);
+        expect(rows).toMatchObject([
+          { key, match: { in: "report" }, matching_markers: [{ marker: "item:2080" }] },
+        ]);
+      }
+    } finally {
+      w.db.close();
+    }
+  });
+
   it("steps the word index while copies are kept without folding a page their stream has not read", async () => {
     // The review of INF-16648: the record process's writer kept SQLite's own
     // fold, which the copies' stream turns off only on the main connection,

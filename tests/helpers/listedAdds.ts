@@ -12,7 +12,12 @@ export const DESK = "https://github.com/ana-r/desk";
 export const NOW = Date.UTC(2026, 11, 26, 9);
 
 /** The files of a small panel or runbook that says `version` and carries `mark`, so what was kept names its commit. */
-export function itemFiles(kind: "panel" | "runbook", id: string, version: string, mark: string) {
+export function itemFiles(
+  kind: "panel" | "runbook",
+  id: string,
+  version: string,
+  mark: string,
+): Record<string, string> {
   return kind === "panel"
     ? {
         "manifest.json": manifest({ version, sql: undefined }),

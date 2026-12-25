@@ -52,6 +52,13 @@ type StepJson = {
   state?: StateJson;
 };
 
+/**
+ * The repository's newest pipelines, every branch's among them, read to find
+ * a replacement. Real pages of 100 pass `API_RESPONSE_MAX_BYTES`, and of 50
+ * take about half of it.
+ */
+const NEWEST_PIPELINES = 50;
+
 /** Bitbucket's states, in lower case, of a step no runner has taken yet. */
 const WAITING_STEPS = new Set(["pending", "ready"]);
 
@@ -80,7 +87,7 @@ export class BitbucketWorkflows implements ForgeWorkflows {
     const own = workflowOf(cancelled);
     if (own === undefined) return undefined;
     const read = await this.client.get<{ values?: PipelineJson[] } | null>(
-      `${this.repositoryPath()}/pipelines?sort=-created_on&pagelen=${WORKFLOW_JOBS_PER_PAGE}`,
+      `${this.repositoryPath()}/pipelines?sort=-created_on&pagelen=${NEWEST_PIPELINES}`,
     );
     // i18n-exempt: only the app's log reads it, since the run watch then tells the cancel
     if (!Array.isArray(read?.values)) throw unreadable(this.client.place, "its pipelines");

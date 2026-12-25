@@ -283,6 +283,26 @@ function asked(ask: CallAsk): void {
   else endCall();
 }
 
+/** Lets go of this page's microphone, kept for the call another page holds. */
+let releaseShared: (() => void) | null = null;
+
+/**
+ * A call another page holds uses this computer's microphone, so it takes it
+ * from a card here as this page's own call does
+ * (docs/live-voice/who-has-the-microphone.md).
+ */
+function holdForShared(): void {
+  if (useSharedCall.getState().call) releaseShared ??= microphone.claim("call");
+}
+
+function heardShared(call: SharedCall | null): void {
+  useSharedCall.setState({ call });
+  holdForShared();
+  if (call) return;
+  releaseShared?.();
+  releaseShared = null;
+}
+
 /**
  * This page's part in the one call of this program: it draws a call
  * another page holds and acts on what other pages ask of the call it holds.
@@ -294,15 +314,18 @@ export function followSharedCall(): () => void {
     const before = useSharedCall.getState().call;
     if (call) dropEndedTurns();
     else if (before) keepEndedTurns(before.turns);
-    useSharedCall.setState({ call });
+    heardShared(call);
   });
+  // Dictation here can end while the call goes on elsewhere: the call has the microphone next.
+  const stopFree = microphone.onFree(holdForShared);
   const stopAsked = api.onCallAsked(asked);
   void api
     .sharedCall()
-    .then((call) => useSharedCall.setState({ call }))
+    .then(heardShared)
     .catch(() => {});
   return () => {
     stopShared();
+    stopFree();
     stopAsked();
   };
 }

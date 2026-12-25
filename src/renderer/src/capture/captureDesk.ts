@@ -377,8 +377,9 @@ export class CaptureDesk {
     const capture = this.capture;
     if (capture?.microphoneState !== "offered" || !this.deps.shown()) return;
     if (!this.deps.takePress()) return;
-    if (!this.takeMicrophone(capture)) return;
+    const taken = this.takeMicrophone(capture);
     this.draw();
+    if (!taken) return;
     for (const track of [...capture.tracks]) {
       if (track.kind !== "microphone" || track.real) continue;
       const real = await this.openDevice(capture, "microphone", track.constraints);

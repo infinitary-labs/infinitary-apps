@@ -112,7 +112,6 @@ import com.getinfinitary.kit.PhoneTheirs
 import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.text
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -439,6 +438,8 @@ internal fun CardDeck(
     }
 
     fun released(card: PhoneCard, dx: Float, velocity: Float?) {
+        // Compose lifts the finger itself as the page it holds leaves the deck.
+        if (stageNow.none { it.id == card.id }) { lost(); return }
         val now = drag ?: run { glideBack(); return }
         val start = PhoneSwipeDecideMotion.START_DP.toFloat() * density.density
         val travel = sign(dx) * max(0f, abs(dx) - start) / density.density
@@ -569,30 +570,25 @@ internal fun CardDeck(
                                 var dx = 0f
                                 var dy = 0f
                                 var claimed = false
-                                try {
-                                    while (true) {
-                                        val event = awaitPointerEvent()
-                                        // A second finger ends the throw where it stands.
-                                        if (event.changes.count { it.pressed } > 1) { if (claimed) glideBack(); break }
-                                        val change = event.changes.firstOrNull { it.id == down.id } ?: run { if (claimed) glideBack(); null } ?: break
-                                        if (!change.pressed) { if (claimed) released(cardNow, dx, tracker.calculateVelocity().x); break }
-                                        // The body's own sideways scroll and the card's scroller keep what they took.
-                                        if (!claimed && change.isConsumed) break
-                                        val step = change.positionChange()
-                                        dx += step.x; dy += step.y
-                                        tracker.addPosition(change.uptimeMillis, change.position)
-                                        if (!claimed) {
-                                            // A drag is a throw once it goes half again as far sideways as up or down.
-                                            if (abs(dx) > slop && abs(dx) > 1.5f * abs(dy)) { claimed = true; grabbed() }
-                                            else if (abs(dy) > slop) break
-                                            else continue
-                                        }
-                                        change.consume()
-                                        dragged(cardNow, dx)
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    // A second finger ends the throw where it stands.
+                                    if (event.changes.count { it.pressed } > 1) { if (claimed) glideBack(); break }
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: run { if (claimed) glideBack(); null } ?: break
+                                    if (!change.pressed) { if (claimed) released(cardNow, dx, tracker.calculateVelocity().x); break }
+                                    // The body's own sideways scroll and the card's scroller keep what they took.
+                                    if (!claimed && change.isConsumed) break
+                                    val step = change.positionChange()
+                                    dx += step.x; dy += step.y
+                                    tracker.addPosition(change.uptimeMillis, change.position)
+                                    if (!claimed) {
+                                        // A drag is a throw once it goes half again as far sideways as up or down.
+                                        if (abs(dx) > slop && abs(dx) > 1.5f * abs(dy)) { claimed = true; grabbed() }
+                                        else if (abs(dy) > slop) break
+                                        else continue
                                     }
-                                } catch (gone: CancellationException) {
-                                    if (claimed) lost()
-                                    throw gone
+                                    change.consume()
+                                    dragged(cardNow, dx)
                                 }
                             }
                         }),

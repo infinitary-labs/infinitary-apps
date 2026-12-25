@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.app.Application
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -136,10 +137,17 @@ class PhoneSwipeDrawsTest : PhoneScreenFixture() {
     @Test fun aCardThatClosesUnderAFingerLeavesTheNextOneStill() {
         joined(cards = 3)
         val card = compose.onNodeWithTag("card-c-1")
+        val rest = card.getBoundsInRoot().left
         card.performTouchInput { down(center) }
         repeat(12) { card.performTouchInput { moveBy(Offset(60f, 0f)) }; frames(1) { false } }
         push(stack.drop(1))
         assertTrue(frames(80) { session.cards.value.none { it.id == "c-1" } })
+        // The bug: the next card took the closed one's place under the finger, flew off and jumped back.
+        assertTrue(frames(5) { compose.onAllNodesWithTag("card-c-2").fetchSemanticsNodes().isNotEmpty() })
+        repeat(LANDING_FRAMES) {
+            assertEquals("the next card stands still", rest, compose.onNodeWithTag("card-c-2").getBoundsInRoot().left)
+            frames(1) { false }
+        }
         compose.onNodeWithTag("card-deck").performTouchInput { up() }
         rest()
         assertFalse(showing("swipe-bookmark"))

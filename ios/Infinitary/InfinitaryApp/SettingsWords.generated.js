@@ -30698,6 +30698,12 @@ ${events}` : prompt;
      * on once known. Beside the job posture, so older views read background work.
      */
     critique: object({ model: string().min(1).optional() }).optional(),
+    /**
+     * Another model advises on its reviewer's findings while their card waits
+     * off the stack (docs/delivery-rigor.md, "Advising on review findings"),
+     * on the same terms as `critique`.
+     */
+    advice: object({ model: string().min(1).optional() }).optional(),
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**

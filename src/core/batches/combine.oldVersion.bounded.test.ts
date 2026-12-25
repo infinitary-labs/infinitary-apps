@@ -2,6 +2,7 @@ import type { BatchChange, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import { describe, expect, it, vi } from "vitest";
 import { AT, change, type Host, host, run, write } from "../../../tests/helpers/combineHost";
+import { practiceAt } from "../../../tests/helpers/practiceAt";
 import type { Forge } from "../forge";
 import { withBatchVersions } from "./branchVersions";
 import { type Combined, combine, LEFT_OUT_WORDS, pushBatch } from "./combine";
@@ -21,6 +22,7 @@ import {
   withdraw,
 } from "./line";
 import { BatchRebuilds } from "./rebuild";
+import type { StackReplay } from "./stackReplay";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -40,8 +42,9 @@ vi.setConfig({ testTimeout: 60_000 });
 //
 // Bounded check: every route by which a batch leaves a version behind, against every set of that
 // version's other changes leaving, with that version carrying an earlier version of the change or
-// not. The record steps, its one writer, the marks, the combine's input and the combine are the
-// app's own, over real git. `combine.ownEarlier.bounded.test.ts` owns what happens to the change's
+// not, and the same change built on another task's version, itself built on that version or not.
+// The record steps, its one writer, the marks, the waiting line's try, the combine's input and the
+// combine are the app's own, over real git. `combine.ownEarlier.bounded.test.ts` owns what happens to the change's
 // own earlier files on a version the batch still offers.
 
 const LABELS = "src/labels.ts";
@@ -65,10 +68,13 @@ class World {
   readonly repo = { ...REPO, path: this.at.home } as RepoView;
   record: BatchRecord = { line: [], leftOut: [], receipts: [] };
   private pushed: string | null = null;
+  /** What the approvals prove of a parent's earlier version, where the change is built on one. */
+  replay: StackReplay | undefined;
   /** Each combine writes its commits at a time of its own, so no two batch versions share one. */
   private clock = AT;
 
   constructor() {
+    run(this.at.work, "config", "user.email", "ada@meter.dev");
     this.onMain({ [LABELS]: labels({}) }, "chore: add the labels");
   }
 
@@ -99,10 +105,20 @@ class World {
   }
 
   /** The legend change's version built on `on`, `merging` another version, its own work on top. */
-  approvedOn(on: string, more: { merging?: string; files?: Record<string, string> } = {}) {
+  approvedOn(
+    on: string,
+    more: {
+      merging?: string | readonly string[];
+      /** The merge keeps the branch's own copy of a file both sides changed. */
+      keeping?: boolean;
+      files?: Record<string, string>;
+      stack?: Pick<BatchChange, "after" | "base" | "admission">;
+    } = {},
+  ) {
     const { work } = this.at;
     run(work, "checkout", "--quiet", "-B", "fm/task-legend", on);
-    if (more.merging) run(work, "merge", "-m", "wip: bring it up to date", more.merging);
+    for (const version of [more.merging ?? []].flat())
+      run(work, "merge", ...(more.keeping ? ["-Xours"] : []), "-m", "wip: update", version);
     const now = run(work, "show", `HEAD:${LABELS}`);
     const own = { [LABELS]: `${now.replace(/^\/\/ legend.*$/m, "// legend, again")}\n` };
     for (const [path, text] of Object.entries({
@@ -122,9 +138,57 @@ class World {
       title: "feat(chart): add a legend with a key",
       body: "",
       at: 10,
+      ...more.stack,
     };
     this.save(enqueue(this.record, again));
     return again;
+  }
+
+  /** The axis change approved again at a version with one more file, built on `on`. */
+  axisOn(on: string): BatchChange {
+    const { work } = this.at;
+    run(work, "config", "user.email", "grace@meter.dev");
+    const again = change(this.at, {
+      taskId: "task-axis",
+      title: "feat(chart): add the axis with its ticks",
+      files: { "src/ticks.ts": "ticks\n" },
+      from: on,
+      author: "Grace Crew",
+      approvedAt: 9,
+    });
+    run(work, "config", "user.email", "ada@meter.dev");
+    this.save(enqueue(this.record, again));
+    return again;
+  }
+
+  /**
+   * Why the waiting line's try would have the legend's crewmate told to rebuild, if it would. The
+   * try is made only while a batch is open that no change left since it was combined.
+   */
+  async tried(practice = false): Promise<string[]> {
+    const told: string[] = [];
+    let record = this.record;
+    const rebuilds = new BatchRebuilds({
+      options: {
+        now: () => this.clock,
+        settle: () => {},
+        taskNote: () => {},
+        forgeFor,
+        ...(practice ? { practice: true } : {}),
+        rebuild: ({ change, reason }) => {
+          if (change.taskId === "task-legend") told.push(reason);
+        },
+      },
+      record: () => record,
+      save: (_id, next) => {
+        record = next;
+        return next;
+      },
+      stillAt: () => true,
+    });
+    await rebuilds.markRebuilt(this.repo, record);
+    await rebuilds.tryLine(this.repo);
+    return told;
   }
 
   /** One pass's combine: the marks a pass makes, what the record carries, and the batch pushed. */
@@ -143,8 +207,9 @@ class World {
         .filter((entry) => declarationsOf(this.record, entry).length > 0)
         .map((entry) => entry.taskId),
     );
+    const stackReplay = () => this.replay;
     const result = await combine({
-      ...(await batchCombineInput({ forgeFor }, this.repo, this.record)),
+      ...(await batchCombineInput({ forgeFor, stackReplay }, this.repo, this.record)),
       changes,
       ...(fixTasks.size ? { fixTasks } : {}),
       at: this.clock,
@@ -225,14 +290,22 @@ type Route = keyof typeof ROUTES;
 
 const OTHERS: readonly Other[] = ["axis", "export"];
 const SOME: readonly (readonly Other[])[] = [["export"], ["axis"]];
-/** The other changes that leave: a batch combined again keeps one, and one that lost its last keeps none. */
+/**
+ * The other changes that leave. Where the batch goes on without both, the change's own earlier
+ * version is what it still carries; one that lost its last carries none.
+ */
 const LEAVING: Record<Route, readonly (readonly Other[])[]> = {
-  "the open batch was combined again": SOME,
+  "the open batch was combined again": [...SOME, OTHERS],
   "the batch lost its last change": [OTHERS],
   "the batch was stopped": [...SOME, OTHERS],
   "the batch merged": [...SOME, []],
-  "the batch held later, and the change is its fix": SOME,
+  "the batch held later, and the change is its fix": [...SOME, OTHERS],
 };
+/** The routes on which a batch combined again needs a change left to carry. */
+const GOES_ON: readonly Route[] = [
+  "the open batch was combined again",
+  "the batch held later, and the change is its fix",
+];
 
 /** The batch pushed with `names` in it, and its version. */
 async function world(names: readonly Name[]): Promise<{ at: World; version: string }> {
@@ -267,13 +340,16 @@ describe("a change approved on a version its batch has left", () => {
   it.each(cases)(
     "goes with its own work and none of a change that left: $route, $leaves gone",
     async ({ route, left }) => {
-      // Where nothing left, the change's own earlier version merged with that batch too.
-      for (const carriesOwn of left.length ? [true, false] : [false]) {
+      // Where nothing left, the change's own earlier version merged with that batch too, and
+      // where both others did, only that version keeps a batch going.
+      const empties = left.length === OTHERS.length && GOES_ON.includes(route);
+      for (const carriesOwn of empties ? [true] : left.length ? [true, false] : [false]) {
         const where = `that version carried ${carriesOwn ? "its earlier version" : "none of it"}`;
         const { at, version } = await world(carriesOwn ? NAMES : OTHERS);
         const branch = await ROUTES[route](at, left);
         const again = at.approvedOn(version);
         const isFix = declarationsOf(at.record, again).length > 0;
+        expect(await at.tried(), where).toEqual([]);
         const result = await at.pass(isFix ? "fixes" : "line", branch);
         const stay = OTHERS.filter((name) => !left.includes(name));
         expect(reasons(result), where).toEqual([]);
@@ -293,14 +369,57 @@ describe("a change approved on a version its batch has left", () => {
   ] as const)(
     "is left out with a reason where its own work needs what a change that left added: $route",
     async ({ route, join, why }) => {
-      const { at, version } = await world(NAMES);
+      const { at, version } = await world(OTHERS);
       const branch = await ROUTES[route](at, ["export"]);
       at.approvedOn(version, { files: { [file("export")]: "export, with the legend\n" } });
+      // A fix is judged by the combine alone.
+      expect(await at.tried()).toEqual(join === "line" ? [LEFT_OUT_WORDS.clashesBatch] : []);
       const result = await at.pass(join, branch);
       expect(reasons(result)).toEqual([["task-legend", why(version)]]);
       expect(at.files(result.head)).toEqual(holding(at, ["axis"], false));
     },
   );
+
+  // The withdrawn work under the branch clashes with its own replacement, and the change does not.
+  it("waits in line with nothing told where only the work that left clashes with the batch", async () => {
+    const { at, version } = await world(OTHERS);
+    at.leave(["export"]);
+    const replaced = change(at.at, {
+      taskId: "task-export",
+      title: "feat(chart): export the chart as a picture",
+      files: { [file("export")]: "export, as a picture\n" },
+      approvedAt: 9,
+    });
+    at.save(enqueue(at.record, replaced));
+    await at.pass("line", BRANCH);
+    at.approvedOn(version);
+    expect(await at.tried()).toEqual([]);
+    const result = await at.pass("line", BRANCH);
+    expect(reasons(result)).toEqual([]);
+    expect(at.files(result.head)).toEqual({
+      ...holding(at, ["axis"], true),
+      [file("export")]: "export, as a picture\n",
+    });
+  });
+
+  it("leaves to the combine a change whose branch it would leave out, though the batch also clashes with it", async () => {
+    const { at, version } = await world(OTHERS);
+    const exported = (text: string) => {
+      const files = { [file("export")]: `${text}\n` };
+      const title = "feat(chart): export the chart as a picture";
+      at.save(
+        enqueue(at.record, change(at.at, { taskId: "task-export", title, files, approvedAt: 9 })),
+      );
+    };
+    exported("export, as a picture");
+    const newer = (await at.pass("line", BRANCH)).head;
+    exported("export, as a drawing");
+    await at.pass("line", BRANCH);
+    at.approvedOn(version, { merging: newer, keeping: true });
+    expect(await at.tried()).toEqual([]);
+    const result = await at.pass("line", BRANCH);
+    expect(reasons(result)).toEqual([["task-legend", LEFT_OUT_WORDS.departedWork(version)]]);
+  });
 
   it("goes as a change of its own, built on no batch, where that version carried only its earlier one", async () => {
     const { at, version } = await world(["legend"]);
@@ -335,6 +454,8 @@ describe("a change approved on a version its batch has left", () => {
       if (left.endsWith("again")) at.save(enqueue(at.record, asChange(exported)));
       if (left === "after both") at.leave(["export"]);
       at.approvedOn(version, { merging: newer });
+      // The combine names the version to drop, which a clash told early would not.
+      expect(await at.tried()).toEqual([]);
       const result = await at.pass("line", BRANCH);
       expect(reasons(result)).toEqual(
         goes ? [] : [["task-legend", LEFT_OUT_WORDS.departedWork(version)]],
@@ -388,9 +509,194 @@ describe("a change approved on a version its batch has left", () => {
     const branch = await ROUTES["the batch lost its last change"](at);
     const { heldCarried: _carried, ...saved } = at.record;
     at.record = saved;
+    at.save(enqueue(at.record, at.first("axis")));
+    await at.pass("line", branch);
     at.approvedOn(version);
+    expect(await at.tried()).toEqual([]);
     const result = await at.pass("line", branch);
-    expect(reasons(result)).toEqual([["task-legend", LEFT_OUT_WORDS.earlierWork(version)]]);
-    expect(names(result)).toEqual([]);
+    expect(reasons(result)).toEqual([["task-legend", LEFT_OUT_WORDS.unknownWork(version)]]);
+    expect(names(result)).toEqual(["task-axis"]);
   });
+
+  it("is left to the practice where the version under it carries a change still waiting in line", async () => {
+    const { at, version } = await world(["axis"]);
+    const exported = at.first("export");
+    at.save(enqueue(at.record, exported));
+    const practiced = await combine({
+      ...(await batchCombineInput({ forgeFor }, at.repo, at.record)),
+      changes: [exported],
+      priorMembers: at.record.open?.members ?? [],
+      onto: version,
+      at: AT + 1_000,
+    });
+    run(at.at.home, "push", "--quiet", "origin", `${practiced.head}:refs/heads/practiced`);
+    run(at.at.work, "fetch", "--quiet", "origin");
+    const told = {
+      on: practiced.head,
+      branch: "refs/infinitary/practice/1a2b",
+      members: [...(at.record.open?.members ?? []), exported].map(({ taskId, head }) => ({
+        ...{ taskId, head },
+      })),
+    };
+    at.save(toldPractice(at.record, { taskId: "task-grid", head: version }, told, AT).record);
+    at.onMain({ "src/clock.ts": "clock\n" }, "feat: add a clock");
+    await at.pass("none", BRANCH);
+    at.approvedOn(practiced.head, { files: { [file("export")]: "export, with the legend\n" } });
+    expect(await at.tried(true)).toEqual([]);
+    // With no practice to judge it, the try does.
+    expect(await at.tried()).toEqual([LEFT_OUT_WORDS.clashesBatch]);
+  });
+
+  it("is told, by a practice, to rebuild on what its own work clashes with, not what the work that left does", async () => {
+    const { at, version } = await world(OTHERS);
+    at.leave(OTHERS);
+    at.save(abandoned(at.record, AT));
+    const again = (name: Other, files: Record<string, string>) =>
+      at.save(
+        enqueue(
+          at.record,
+          change(at.at, { taskId: `task-${name}`, title: `feat: ${name}`, files, approvedAt: 5 }),
+        ),
+      );
+    again("axis", { [LABELS]: labels({ legend: "// legend, by the axis" }) });
+    again("export", { [file("export")]: "export, as a picture\n" });
+    at.approvedOn(version);
+    const home = practiceAt(at.at, at.record);
+    await home.run();
+    expect(home.told.map(({ taskId, told }) => [taskId, told.settles])).toEqual([
+      ["task-legend", ["task-axis"]],
+    ]);
+  });
+
+  it("is told, by a practice of the line, which version to rebuild without", async () => {
+    const { at, version } = await world(OTHERS);
+    at.leave(["export"]);
+    const newer = (await at.pass("none", BRANCH)).head;
+    at.save(reopened(at.record, AT, true));
+    at.approvedOn(version, { merging: newer });
+    const home = practiceAt(at.at, at.record);
+    await home.run();
+    expect(home.told.map(({ taskId, reason }) => [taskId, reason])).toEqual([
+      ["task-legend", LEFT_OUT_WORDS.departedWork(version)],
+    ]);
+  });
+});
+
+describe("a change built on another task's version, and on a version its batch has left", () => {
+  const stack = { after: "task-axis", base: "fm/task-axis" };
+
+  const cases = (["its first version", "one built on the older batch version"] as const).flatMap(
+    (parent) =>
+      (["older", "older and the newer"] as const).flatMap((holds) =>
+        (["left", "stands"] as const).flatMap((other) =>
+          (["a change in line", "a held batch's fix"] as const).map((as) => ({
+            ...{ parent, holds, other, as },
+          })),
+        ),
+      ),
+  );
+  it.each(cases)(
+    "goes without work that left, or not at all: on $parent, holding the $holds, the export $other, as $as",
+    async ({ parent, holds, other, as }) => {
+      // Whether the older version carried an earlier version of the change's own too.
+      for (const carriesOwn of [true, false]) {
+        const { at, version } = await world(carriesOwn ? NAMES : OTHERS);
+        const first = at.record.open?.members.find((member) => member.taskId === "task-axis");
+        if (other === "left") at.leave(["export"]);
+        if (carriesOwn) at.leave(["legend"]);
+        at.onMain({ "src/clock.ts": "clock\n" }, "feat: add a clock");
+        const again = parent === "its first version" ? undefined : at.axisOn(version);
+        const newer = (await at.pass("line", BRANCH)).head;
+        const isFix = as !== "a change in line";
+        if (isFix) {
+          const checks = ["unit-tests"];
+          at.save(hold(at.record, { at: AT, head: newer, reason: "checks", checks }).record);
+          at.save(declared(at.record, "task-legend"));
+        }
+        const both = holds !== "older";
+        at.approvedOn(again?.head ?? version, { stack, ...(both ? { merging: newer } : {}) });
+        const result = await at.pass(isFix ? "fixes" : "line", BRANCH);
+        // Only a version its batch carries at the axis version now stands in for the axis branch.
+        const why =
+          !again && (isFix || !both)
+            ? LEFT_OUT_WORDS.behindBase(first?.head ?? "")
+            : both && other === "left"
+              ? LEFT_OUT_WORDS.departedWork(version)
+              : undefined;
+        const where = `that version carried ${carriesOwn ? "its earlier version" : "none of it"}`;
+        expect(reasons(result), where).toEqual(why ? [["task-legend", why]] : []);
+        expect(at.files(result.head), where).toEqual({
+          ...holding(at, other === "left" ? ["axis"] : OTHERS, !why),
+          ...(again ? { "src/ticks.ts": "ticks\n" } : {}),
+        });
+        if (!why)
+          expect(result.members.at(-1)?.credit, where).toEqual({
+            author: { name: "Ada Crew", email: "ada@meter.dev" },
+            coAuthors: [],
+          });
+      }
+    },
+  );
+
+  // The axis version it is built on dropped a file its first one had, which that batch carried.
+  it("is left out where the older batch version brings back what the task's own version dropped", async () => {
+    const at = new World();
+    const axis = { taskId: "task-axis", title: "feat(chart): add the axis", approvedAt: 2 };
+    const files = { [file("axis")]: "axis\n" };
+    at.save(
+      enqueue(at.record, change(at.at, { ...axis, files: { ...files, "src/scale.ts": "s\n" } })),
+    );
+    const older = (await at.pass("line", BRANCH)).head;
+    const now = change(at.at, { ...axis, files });
+    at.save(enqueue(at.record, now));
+    const newer = (await at.pass("line", BRANCH)).head;
+    at.approvedOn(now.head, { stack, merging: [older, newer] });
+    const result = await at.pass("line", BRANCH);
+    expect(reasons(result)).toEqual([["task-legend", LEFT_OUT_WORDS.departedWork(older)]]);
+    expect(Object.keys(at.files(result.head))).not.toContain("src/scale.ts");
+  });
+
+  it.each([
+    { other: "left", with: "alone", goes: false },
+    { other: "stands", with: "alone", goes: true },
+    { other: "stands", with: "beside the replaced version", goes: true },
+  ])(
+    "brings back no replaced version of that task beside a batch version that carried the export $with, which $other",
+    async ({ goes, with: beside }) => {
+      const at = new World();
+      const retired = change(at.at, {
+        taskId: "task-old",
+        title: "feat(chart): add an old scale",
+        files: { "src/scale.ts": "scale\n" },
+        approvedAt: 1,
+      });
+      const files = { [file("axis")]: "axis\n", [LABELS]: labels({ axis: "// axis, added" }) };
+      const axis = { taskId: "task-axis", title: "feat(chart): add the axis", approvedAt: 2 };
+      const replaced = change(at.at, { ...axis, files, from: retired.head });
+      if (beside !== "alone") at.save(enqueue(at.record, replaced));
+      at.save(enqueue(at.record, at.first("export")));
+      const version = (await at.pass("line", BRANCH)).head;
+      at.onMain({ "src/clock.ts": "clock\n" }, "feat: add a clock");
+      const main = run(at.at.work, "rev-parse", "origin/main");
+      if (!goes) at.leave(["export"]);
+      const now = change(at.at, { ...axis, files });
+      at.save(enqueue(at.record, now));
+      await at.pass("line", BRANCH);
+      at.approvedOn(replaced.head, {
+        merging: version,
+        stack: { ...stack, admission: { approval: "legend-click", base: replaced.head } },
+      });
+      at.replay = {
+        original: { head: replaced.head, base: retired.head },
+        steps: [{ head: now.head, base: main }],
+      };
+      const result = await at.pass("line", BRANCH);
+      expect(reasons(result)).toEqual(
+        goes ? [] : [["task-legend", LEFT_OUT_WORDS.departedWork(version)]],
+      );
+      expect(at.files(result.head)).toEqual(
+        holding(at, goes ? ["axis", "export"] : ["axis"], goes),
+      );
+    },
+  );
 });

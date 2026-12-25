@@ -2036,7 +2036,7 @@ all of the change's own work and no other change's (`ownWork`,
 `src/core/batches/ownEarlier.ts`).
 Where that work cannot be told apart,
 because a later change of that version edited the same lines or the version's commits are not its changes',
-the change is left out with that reason and its crewmate is told to rebuild it (`LEFT_OUT_WORDS.earlierWork`).
+the change is left out with that reason and its crewmate is told to rebuild it without that version (`LEFT_OUT_WORDS.earlierWork`).
 A mark an earlier build saved without a change its version carried is made again on the next pass,
 in line and in the open batch,
 while the record still names that version with them all;
@@ -2053,18 +2053,34 @@ an ended batch's,
 and any practice version a crewmate was told of.
 The combine reads each change's branch against every such version the record can name (`recordedVersions`,
 `src/core/batches/branchVersions.ts`) and carries a change no mark covers from the nearest one,
-marked as built on it (`versionsUnder`,
+marked as built on it (`readFrom`,
 `src/core/batches/versionsUnder.ts`),
 so the work of a change whose approval ended never comes back with another change built on that version.
+A change built on another task's approved version is read from the nearest version its branch holds that this task's version does not,
+and without one from that task's version;
+one that a verified replay carries from that task's earlier version is always read from there.
+Where the task's version holds a batch version that carried an earlier version of the change itself,
+that earlier work goes with the change as it does from a batch version (`ownWork`).
 A held batch's fix that builds on no held version is read from there too,
 without being bound to it.
-A branch that also holds another such version,
+Wherever its difference starts,
+a marked change's included,
+a branch that also holds another such version that the start does not,
 as after a merge of a newer batch version into a branch built on an older one,
-is left out when that other version carried a change that no longer stands,
+is left out when that other version carried a change that no longer stands (`departedBeyond`),
 and its crewmate is told to rebuild it without that version (`LEFT_OUT_WORDS.departedWork`).
+An earlier version of the task it was built on is no such change where that task's version was built on that batch version.
+A version whose changes the record cannot say leaves the change out too (`LEFT_OUT_WORDS.unknownWork`).
+A practice that finds either tells the same reason,
+whatever version it names to rebuild on.
 The record names an ended batch's versions for 14 days ("A held batch");
 a change approved later on one of them is carried whole.
-While the batch stays open, a version waiting behind it whose batch version carried a change that left the batch is tried once against each new version of the open batch as its own difference from its batch version (`clashesWithBatch` with `onBatch`), and only one whose difference no longer combines is told once to rebuild on the open batch as it is now (`LEFT_OUT_WORDS.batchChanged`); one that combines waits in line and goes in the next batch with no wake.
+While the batch stays open,
+a version waiting behind it whose batch version carried a change that left the batch,
+whether a pass marked it as built there or only the combine would read it from there,
+is tried once against each new version of the open batch as its own difference from its batch version (`clashesWithBatch`),
+and only one whose difference no longer combines is told once to rebuild on the open batch as it is now (`LEFT_OUT_WORDS.batchChanged`);
+one that combines waits in line and goes in the next batch with no wake.
 While practice runs, a version rebuilt on a practice version that also carried a change still waiting in line is left to practice rather than tried against the open batch alone, whose version leaves that change out: practice tries it behind the changes ahead of it and, only when its own difference clashes there, tells it to rebuild on the practice version, so its crewmate is not sent back and forth between the two (`BatchRebuilds.practiceJudges`, INF-10344).
 A stacked change told to rebuild and rebuilt on a practice version goes the same way: practice tells it as an ordinary change once its stacked branch merged, and one whose stacked branch has not merged keeps its own place until a batch forms, as an unrebuilt stacked change does.
 When the batch merges carrying each change its crewmate was told about, at those versions, the rebuild stands (`merged` on the told entry, `rebuildStands`): the clashing version stays out of every later batch and reads as left out, in its merge and in the Batches panel, even when it was told while waiting in line, saying it clashed with a batch that merged and waits for its version rebuilt on that batch (`LEFT_OUT_WORDS.batchMerged`, `standingRebuild`); a version rebuilt on that batch first goes in the next batch.
@@ -2081,8 +2097,10 @@ every way a batch leaves a version behind,
 against each set of its other changes leaving,
 for a change that version carried or not,
 a fix among them;
+the same change built on another task's version;
 a branch holding two versions;
-and a version saved without its changes),
+a version saved without its changes;
+and what the waiting line's try and a practice say of each),
 `src/core/batches/combine.ownEarlier.bounded.test.ts` (real git:
 every route a change approved again on the batch version that carried its earlier version takes to a combine,
 a held batch's fix approved after that batch ended included,

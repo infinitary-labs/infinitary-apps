@@ -25706,15 +25706,18 @@ ${events}` : prompt;
      */
     heldBase: string().optional(),
     /**
-     * The open batch's version this change was rebuilt on while that batch
-     * ran (docs/forge.md, "A change rebuilt on an open batch"), and the
-     * changes, by task and approved version, that version carries in commit
-     * order. It goes behind the other changes among them, carried as its own
-     * difference from `head`, never whole; once any of those is neither ahead
-     * of it at that version nor merged at it, that difference still goes while
-     * it combines, and the change is left out for its crewmate to rebuild when
-     * it clashes. This change's own earlier version may be among them: it never
-     * waits for that one, whose files in `head` go with it (`ownWork`,
+     * The batch or practice version this change was built on (docs/forge.md,
+     * "A change rebuilt on an open batch"): the one a pass offered it, or the
+     * nearest its branch holds of those the record names, an older or ended
+     * batch's included, as a combine read it (`readFrom`,
+     * `src/core/batches/versionsUnder.ts`); and the changes, by task and
+     * approved version, that version carries in commit order. It goes behind
+     * the other changes among them, carried as its own difference from `head`,
+     * never whole; once any of those is neither ahead of it at that version nor
+     * merged at it, that difference still goes while it combines, and the
+     * change is left out for its crewmate to rebuild when it clashes. This
+     * change's own earlier version may be among them: it never waits for that
+     * one, whose files in `head` go with it (`ownWork`,
      * `src/core/batches/ownEarlier.ts`).
      */
     onBatch: object({

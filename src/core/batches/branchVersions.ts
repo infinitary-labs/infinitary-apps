@@ -238,7 +238,8 @@ function endedWithDepartures(record: BatchRecord): string[] {
  * batch (`repairSet`), as an ended batch's version does (`endedVersions`),
  * while `openBatchVersions` ends with it, and only these lists say which of a
  * version's commits is whose. A version neither record can name is left
- * without an entry.
+ * without an entry; an ended one whose changes neither can say is kept with
+ * none, which still names it as a version nobody can read (`recordedVersions`).
  */
 function withHeldCarried(previous: BatchRecord, next: BatchRecord): BatchRecord {
   const known = [...recordedVersions(previous), ...recordedVersions(next)];

@@ -238,7 +238,11 @@ describe("a noted line in the reader's language", () => {
     const db = freshDatabase();
     try {
       const tasks = new TaskService({ db, strict: true });
-      const { id } = seedTask(tasks, { id: "meter-docs", title: "Document the meter" });
+      const { id } = seedTask(tasks, {
+        id: "meter-docs",
+        title: "Document the meter",
+        status: "running",
+      });
       tasks.placement.keepInLine(
         id,
         { on: null, from: "card-line-stay" },

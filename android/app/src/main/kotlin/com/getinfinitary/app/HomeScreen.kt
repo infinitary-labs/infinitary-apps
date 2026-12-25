@@ -86,6 +86,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -170,6 +171,16 @@ import java.util.concurrent.atomic.AtomicReference
 
 /** The shown page alone publishes readiness: neighbouring bodies can finish drawing before it. */
 internal fun Modifier.cardDrawn(ready: Boolean): Modifier = if (ready) testTag("frame-drawn") else this
+
+/** A card's own surface: the page's, and the edge the deck draws until the page underneath is built. */
+@Composable
+internal fun Modifier.cardSurface(snug: Boolean, shape: Shape = RoundedCornerShape(PhoneTheme.cardRadius)): Modifier {
+    val palette = LocalPalette.current
+    val shadow = PhoneTheme.cardShadows(LocalDark.current).firstOrNull()
+    return padding(vertical = if (snug) 0.dp else PhoneTheme.space2)
+        .shadow(shadow?.blur?.div(2) ?: 8.dp, shape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
+        .clip(shape).background(palette.raised).border(1.dp, palette.line, shape)
+}
 
 /** Home once a computer is joined: the workspace, in the plain look the screen tests draw. */
 @Composable
@@ -567,6 +578,8 @@ internal fun CardPage(
     val dark = LocalDark.current
     val drawn = LocalDrawn.current
     SideEffect { drawn(card.id) }
+    remember { drawn("page:${card.id}") }
+    if (keepsBody) remember { drawn("body:${card.id}") }
     val colorTheme = LocalColorTheme.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1162,8 +1175,6 @@ internal fun CardPage(
             deck.answerFirst = { stepQuestion(1, unpicked = true, keyboard = false) }
         }
     }
-    val shape = RoundedCornerShape(PhoneTheme.cardRadius)
-    val shadow = PhoneTheme.cardShadows(dark).firstOrNull()
     val keyboardNow = rememberKeyboardUp()
     val keyboardDown = rememberKeyboardDown()
     // INF-2568, the captain: "scrolling a card should dismiss the keyboard if keyboard is up". Only a finger's drag starts
@@ -1190,10 +1201,7 @@ internal fun CardPage(
     }
     val endZone = tucked && chrome?.overRow == true
     val rise = if (endZone) chrome!!.edgeRise * chrome.span * density else 0f
-    val faceShape = if (rise > 0f) RisenCardShape(PhoneTheme.cardRadius, rise) else shape
-    val surface = Modifier.padding(vertical = if (snug) 0.dp else PhoneTheme.space2)
-        .shadow(shadow?.blur?.div(2) ?: 8.dp, faceShape, ambientColor = shadow?.color ?: palette.background, spotColor = shadow?.color ?: palette.background)
-        .clip(faceShape).background(palette.raised).border(1.dp, palette.line, faceShape)
+    val surface = Modifier.cardSurface(snug, if (rise > 0f) RisenCardShape(PhoneTheme.cardRadius, rise) else RoundedCornerShape(PhoneTheme.cardRadius))
     // The turn: the face swings away about its upright middle while the back swings in, each shown only on its own half.
     val angle by animateFloatAsState(
         if (showsBack) 180f else 0f, tween(PhoneTheme.surfaceMillis, easing = PhoneTheme.surfaceMove), label = "card-turn",

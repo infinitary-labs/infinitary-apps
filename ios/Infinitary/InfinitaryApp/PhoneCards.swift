@@ -35,10 +35,11 @@ struct PhoneCards<Content: View>: View {
     /// INF-9611: deck drag, bookmark, popover menu, and 4-second Undo hold when Swipe to decide is on.
     @State var deck = PhoneCardDeckState()
     @State var deckBridge = PhoneDeckBridge()
+    @State var stands = PhoneCardStands()
     /// The shown card's scroller and minus, which a call's voice moves reach (`voiceMove`).
     @State var voiceHooks = PhoneVoiceHooks()
     /// The row is still moving to the card the count already names; that card is read once it settles.
-    @State private var moving = false
+    @State var moving = false
     /// The card a swipe started on; a swipe whose card left the stack meanwhile lets go without paging.
     @State var swipedFrom: String?
     /// The cards built beside the shown one while the row moves; once it stops they are plain edges again.
@@ -53,7 +54,7 @@ struct PhoneCards<Content: View>: View {
     /// INF-3460: moves the row frame by frame through a release, a chevron's slide or a page key's.
     @State var driver = PhoneCardRowDriver()
     /// INF-3460: the bodies of the shown card and the cards beside it, kept loaded while the row is still.
-    @State private var bodies = PhoneCardBodies()
+    @State var bodies = PhoneCardBodies()
     /// INF-4541: with two cards the row's other card sits on one side only, the side the last move came from or the one a
     /// swipe heads to: 1 after the shown card, -1 before it. Nil leaves it on its side in the stack.
     @State private var ringSide: Int?
@@ -125,7 +126,9 @@ struct PhoneCards<Content: View>: View {
         // INF-9611: one light selection tick each time a throw crosses the decide line.
         .sensoryFeedback(.selection, trigger: deck.tickCount)
         .onAppear {
-            PhoneHoldProbe.shared?.throwCard = { throwForProbe() }
+            #if targetEnvironment(simulator)
+            PhoneDeckHand.taken = deckHand
+            #endif
             deckBridge.flushBeforeTap = { flushHeld() }
             deckBridge.tapFlyOff = { await playTapFlyOff($0, $1) }
             deckBridge.tapSettled = { tapSettled($0) }
@@ -137,17 +140,19 @@ struct PhoneCards<Content: View>: View {
             if phase != .active { flushHeld(); dismissDeckMenu(glideBack: false) }
         }
         .onChange(of: swipeToDecide) { _, on in
-            if !on { flushHeld(); releaseDeck() }
+            if !on { flushHeld(); releaseDeck(); deck.preparing?.cancel(); desks.finish() }
         }
         .onChange(of: session.canChange) { _, _ in reconcileDeckReach() }
-        .onChange(of: swipeReasonShown) { _, shown in messageContext.swipeReason = shown }
-        // Undo, the reason pill and the swipe menu each hold the chrome shown while they are up (`PhoneChrome.Pin`).
+        // Undo and the swipe menu each hold the chrome shown while they are up (`PhoneChrome.Pin`).
         .onChange(of: deck.heldEntry != nil || deck.notSent != nil, initial: true) { _, up in messageContext.chrome { $0.pin(.undo, up) } }
-        .onChange(of: swipeReasonShown != nil, initial: true) { _, up in messageContext.chrome { $0.pin(.reason, up) } }
         .onChange(of: deck.menuOpen, initial: true) { _, up in messageContext.chrome { $0.pin(.menu, up) } }
         .onChange(of: pagerLabel, initial: true) { _, count in messageContext.pagerCount = count }
-        .onChange(of: swipeReasonOpacity) { _, opacity in messageContext.swipeReasonOpacity = opacity }
-        .onDisappear { messageContext.swipeReason = nil; messageContext.swipeReasonOpacity = 0; session.call.mover = nil }
+        .background { PhoneSwipeReasonTells(deck: deck, reduceMotion: reduceMotion, rightToLeft: isRightToLeft, context: messageContext) }
+        .onChange(of: [card?.id ?? "", String(!moving && messageContext.cardsVisible), String(swipeToDecide)], initial: true) { _, _ in standDeck() }
+        .onDisappear {
+            messageContext.swipeReason = nil; messageContext.swipeReasonOpacity = 0; session.call.mover = nil
+            deck.preparing?.cancel(); deck.resting?.cancel(); session.cardsMove(false)
+        }
         .onChange(of: deck.menuOpen) { old, open in
             if old && !open && deck.menuCardID != nil { dismissDeckMenu(glideBack: true) }
         }
@@ -199,7 +204,8 @@ struct PhoneCards<Content: View>: View {
             showRestored(ids)
             known.previous = ids
             known.held = Set(session.openStack.map(\.id)).subtracting(ids)
-            if !moving && swipedFrom == nil { bodies.keep(only: ids.isEmpty ? [] : keptCards); bodies.setAside(except: card) }
+            if decks && !ids.isEmpty { keepDeckBodies() }
+            else if !moving && swipedFrom == nil { bodies.keep(only: ids.isEmpty ? [] : keptCards); bodies.setAside(except: card) }
             desks.turnBack(except: Set(ids + [past?.id].compactMap { $0 }))
             if let past, ids.contains(past.id) { self.past = nil }
             reconcileDeckStack()
@@ -223,14 +229,16 @@ struct PhoneCards<Content: View>: View {
         // INF-3460: a card shown from the count's menu, or by the stack's own rule, leaves the row still: the card that
         // showed before sits beside it again, its body set aside with the rest.
         .onChange(of: selected) { _, _ in
-            if !moving && swipedFrom == nil && !stack.isEmpty { bodies.keep(only: keptCards); bodies.setAside(except: card) }
+            if swipeToDecide && past == nil { keepDeckBodies() }
+            else if !moving && swipedFrom == nil && !stack.isEmpty { bodies.keep(only: keptCards); bodies.setAside(except: card) }
         }
         // INF-5531 piece 2: each kept body's live reads follow its card, so one its author ended stops updating at once,
         // shown or loaded beside the shown one.
         .onChange(of: stack.map { CardWebHost.liveReads($0, part: .body) }) { _, _ in bodies.declare(stack) }
         // INF-3460: a revision draws a new body, so the row lets the old one go once it is still.
         .onChange(of: stack.map(PhoneCardBodies.key)) { _, _ in
-            if !moving && swipedFrom == nil && !stack.isEmpty { bodies.keep(only: keptCards) }
+            if swipeToDecide && past == nil { keepDeckBodies() }
+            else if !moving && swipedFrom == nil && !stack.isEmpty { bodies.keep(only: keptCards) }
             reconcileDeckStack()
         }
         .onChange(of: session.showCardID, initial: true) { _, id in
@@ -258,7 +266,7 @@ struct PhoneCards<Content: View>: View {
     /// The cards whose bodies stay loaded: the row's neighbours, or with Swipe to decide on the deck's own next cards
     /// (INF-11143), which are the cards a throw brings up, with the card held for Undo, which Undo brings back, and the
     /// card before the shown one, which the back chevron brings up.
-    private var keptCards: [PhoneCard] {
+    var keptCards: [PhoneCard] {
         guard swipeToDecide && past == nil else { return rowCards.map(\.card) }
         var cards = deckSlots.map(\.card)
         let held = deck.heldEntry.flatMap { entry in stack.first { $0.id == entry.version.cardID } }
@@ -268,20 +276,13 @@ struct PhoneCards<Content: View>: View {
         return cards
     }
 
-    /// INF-11143: the deck's next cards keep their bodies loaded, and the rest are let go, once the deck rests.
-    func keepDeckBodies() {
-        guard !moving, !deck.holdsDeck, !stack.isEmpty else { return }
-        bodies.keep(only: keptCards)
-        bodies.setAside(except: card)
-    }
-
     /// The cards beside the shown one are built as the row starts to move, so the one it brings in is the real card.
     private func buildBeside() {
         built = Set(PhoneCardRing.slots(around: index, count: stack.count, side: ringSide).map { stack[$0.place].id })
     }
 
     @ViewBuilder
-    private func cardPane(for card: PhoneCard, shown: Bool, visible: Bool, replyLeaves: Bool, deckBridge: PhoneDeckBridge? = nil) -> some View {
+    private func cardPane(for card: PhoneCard, shown: Bool, visible: Bool, replyLeaves: Bool, inDeck: Bool = false) -> some View {
         if let entry = card.panelEntryID, let panels {
             PhonePanelCardPane(entryID: entry, model: panels, shown: shown, visible: visible, row: row)
         } else {
@@ -291,7 +292,8 @@ struct PhoneCards<Content: View>: View {
                 onRead: { newRead.insert(Self.newKey(card)) },
                 onHide: { past = nil },
                 onSent: { sent += 1 },
-                shown: shown, visible: visible,
+                placed: inDeck ? .init(shown: false, visible: false) : .init(shown: shown, visible: visible),
+                stands: inDeck ? stands : nil,
                 replyLeaves: replyLeaves,
                 row: row,
                 onTask: { messageContext.openTask = $0 },
@@ -299,7 +301,7 @@ struct PhoneCards<Content: View>: View {
                     messageContext.voiceTab = .init(task: id, tab: "crewmate"); messageContext.openTask = key
                 },
                 onDraft: { messageContext.draft = $0 },
-                deckBridge: deckBridge, voice: shown ? voiceHooks : nil))
+                deckBridge: inDeck ? deckBridge : nil, voice: inDeck || shown ? voiceHooks : nil))
                 .equatable()
         }
     }
@@ -312,18 +314,18 @@ struct PhoneCards<Content: View>: View {
             ForEach(deckSlots) { place in
                 let c = place.card
                 let leaves = !c.value["holdsPlace"].flag && visibleStack.count > 1
-                // INF-11143: the card underneath is a built pane from the touch that starts a drag until the deck rests,
-                // in the same branch as the shown card, so the pane drawn underneath is the view that comes up.
-                if place.depth == 0 || (place.depth == 1 && deck.holdsDeck) {
+                // INF-11143: the card underneath is a pane once the resting deck built it, and at the latest from the touch
+                // that starts a drag, in the same branch as the shown card, so that pane is the view that comes up.
+                if place.depth == 0 || (place.depth == 1 && (deck.holdsDeck || deck.prepared == place.id)) {
                     let shown = place.depth == 0
                     cardPane(for: c, shown: shown, visible: shown && !moving && messageContext.cardsVisible,
-                             replyLeaves: leaves, deckBridge: shown ? deckBridge : nil)
+                             replyLeaves: leaves, inDeck: true)
                         .modifier(PhoneCardDeckPlace(deck: deck, row: row, depth: place.depth, reduceMotion: reduceMotion,
                                                      rightToLeft: isRightToLeft))
                         .zIndex(shown ? 4 : 2)
                 } else {
                     PhoneCardDeckEdge(row: row, deck: deck, depth: place.depth)
-                        .background(alignment: .top) { if place.depth == 1 { loading(c) } }
+                        .background(alignment: .top) { if place.depth == 1 && deck.loads == place.id { loading(c) } }
                         .zIndex(Double(3 - place.depth))
                 }
             }

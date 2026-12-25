@@ -4,6 +4,8 @@ A phone change keeps the UI thread free for touch (`docs/ios.md`, "What may run 
 A test on every change counts work and never reads a clock:
 how often Home and a card's page draw for each kind of arrival,
 how often a card's words are worked out and where,
+what a swipe makes and draws from its touch until the next card is in place,
+what is applied while a card moves,
 and what order the widget's saves leave.
 A new kind of arrival, or a new thing a card's page shows, adds its count beside those.
 A timed run is taken on request and gates nothing,

@@ -20,5 +20,9 @@ internal fun <T, R> StateFlow<T>.collectPart(vararg keys: Any?, part: (T) -> R):
     return remember(this, *keys) { derivedStateOf { part(whole) } }
 }
 
-/** Hears `workspace` or a card's id each time the workspace or that card's page is drawn again, which only a test counts. */
+/**
+ * Hears `workspace`, `deck` or a card's id each time the workspace, Swipe to decide's deck or that card's page is drawn
+ * again, `page:` with its id as a card's page is made, and `body:` with it as the page takes the place its WebView is made
+ * in. Only a test counts them.
+ */
 internal val LocalDrawn = staticCompositionLocalOf<(String) -> Unit> { {} }

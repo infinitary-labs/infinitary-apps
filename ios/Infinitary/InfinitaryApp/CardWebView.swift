@@ -155,6 +155,7 @@ import SwiftUI
     /// The body's one view: made and loaded the first time, then the same view, already drawn, wherever it shows next.
     func makeView(theme: String, colorTheme: PhoneDrawnTheme?) -> WKWebView {
         if let view { updateTheme(theme, colorTheme: colorTheme); return view }
+        PhoneDraws.drew("web")
         self.theme = theme
         self.colorTheme = colorTheme
         let configuration = WKWebViewConfiguration()

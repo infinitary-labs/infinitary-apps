@@ -4,6 +4,7 @@ import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -444,6 +445,8 @@ class PhoneSession(
     /** The current connection's catch-up showed (`settleCatchUp`): only then does the next round dial at once. */
     private var shownOnConnection = false
     private var held: HeldCatchUp? = null
+    /** The pushes that wait while a card moves on Home's deck. */
+    private val moving = PhonePushHold<PhoneFrame>()
     private var pause: CompletableDeferred<Unit>? = null
     private var woken = false
     private var checking: PhoneSocket? = null
@@ -653,6 +656,8 @@ class PhoneSession(
     /** Greets the opened socket and reads it until it ends; true when the computer was in reach on it. */
     private suspend fun serve(address: String, socket: PhoneSocket, current: Int): Boolean {
         this.socket = socket; serving = address; cutting = null; pongsHeard = socket.pongs; shownOnConnection = false
+        // A push still waiting as a closed connection was left was never counted as read, so this one's replay brings it.
+        moving.drain()
         var reached = false
         val opened = now()
         val watchdog = scope.launch {
@@ -685,10 +690,20 @@ class PhoneSession(
                     if (welcomed) { hear(); framed = now() }
                     continue
                 }
-                val frame = PhoneFrame.decode(whole, pending.toMap(), decoding, _mac.value.name, syncedCards)
+                val newest = moving.waiting.lastOrNull { it.frame["channel"].text == "inf:cards" }?.let { runCatching(it::cards).getOrNull() }
+                val arrived = PhoneFrame.decode(whole, pending.toMap(), decoding, _mac.value.name, newest ?: syncedCards)
                 if (current != generation) break
-                receive(frame, socket, PhoneParts.isCall(whole))
-                if (frame.kind == "welcome") welcomed = true
+                val waited = moving.due
+                val ready = moving.takes(arrived, holdKind(arrived), now())
+                // Sent after its longest wait whether or not the card has come to rest by then.
+                moving.due?.takeIf { it != waited }?.let { due -> scope.launch { delay(PhonePushHold.AT_MOST_MS); lookAtHeld(due) } }
+                // A push that waits is still the computer talking.
+                if (ready.isEmpty()) { hear(); framed = now() }
+                for (frame in ready) {
+                    receive(frame, socket, PhoneParts.isCall(whole))
+                    if (frame.kind == "welcome") welcomed = true
+                    if (current != generation || removed) break
+                }
                 if (current != generation || removed) break
                 if (contact == PhoneReach.InReach) { refused = 0; reached = true }
             }
@@ -701,7 +716,11 @@ class PhoneSession(
         } finally {
             watchdog.cancel()
         }
-        if (current == generation) showHeld()
+        if (current == generation) {
+            // Taken as they stand; a read one of them asks for goes with the next connection (`owed`).
+            try { for (frame in moving.drain()) receive(frame, socket, ofCall = false) } catch (_: Exception) {}
+            showHeld()
+        }
         owed += pending.values
         failCalls(); _firstmateBusy.value = false; _firstmateObserved.value = false
         socket.cancel(1001)
@@ -787,6 +806,31 @@ class PhoneSession(
         _reach.value = target
         // Only Out of reach said while the phone keeps trying makes the next In reach a return.
         if (target == PhoneReach.Lost && loop != null) missed = true
+    }
+
+    /** Home says a card started to move under a finger or came to rest: the pushes that change cards wait meanwhile. */
+    fun cardsMove(on: Boolean) {
+        if (on == moving.moving) return
+        moving.moving = on
+        if (!on) lookAtHeld(now())
+    }
+
+    /** Applying a frame never suspends, so no frame the reader takes meanwhile comes between two held ones. */
+    private fun lookAtHeld(at: Long) {
+        val socket = socket ?: return
+        val ready = moving.letGo(at).ifEmpty { return }
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            try { for (frame in ready) receive(frame, socket, ofCall = false) } catch (_: Exception) { cut(socket, Cut.Failed) }
+        }
+    }
+
+    private fun holdKind(frame: PhoneFrame): PhonePushHold.Kind = when (frame.kind) {
+        "push" -> if (frame.frame["channel"].text in CARD_PUSHES) PhonePushHold.Kind.Cards else PhonePushHold.Kind.Push
+        "result" -> when (frame.frame["id"].whole?.let(pending::get)) {
+            PhoneContract.cards, PhoneRequest.`board`.raw -> PhonePushHold.Kind.WholeRead
+            else -> PhonePushHold.Kind.Other
+        }
+        else -> PhonePushHold.Kind.Other
     }
 
     private suspend fun receive(decoded: PhoneFrame, socket: PhoneSocket, ofCall: Boolean) {
@@ -1367,6 +1411,9 @@ class PhoneSession(
         val atAsk = syncedThreads[id]
         val value = read(PhoneCardRequest.`thread`.raw, listOf(JsonPrimitive(id)))
         if (syncedThreads[id] !== atAsk) return
+        // A push of this thread that waits for a moving card is applied after this answer, so an answer newer than that push
+        // would show and then go back; the push's own successor brings what is newer.
+        if (moving.waiting.any { it.frame["channel"].text == "inf:cards:thread" && it.frame["payload"]["cardId"].text == id }) return
         syncedThreads = syncedThreads + (id to value)
         saw(PhoneSnapshot.Thread(id, value))
     }
@@ -1461,6 +1508,7 @@ class PhoneSession(
 
     private fun clearContent() {
         waitingReads.wake()
+        moving.drain()
         syncedCards = emptyList(); syncedThreads = emptyMap(); ledger.clear(); restorers.clear()
         syncedBoard = null
         attention.clear()
@@ -1547,6 +1595,8 @@ class PhoneSession(
 
 
     companion object {
+        private val CARD_PUSHES = setOf("inf:cards", "inf:cards:thread", "inf:card-links", "inf:card-link-input")
+
         /**
          * The sample: every read and change goes to a home on this phone, so the app's own views draw it, and nothing
          * dials a computer or uses this phone's key.

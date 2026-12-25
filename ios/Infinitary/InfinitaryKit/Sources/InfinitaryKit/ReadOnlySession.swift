@@ -196,7 +196,7 @@ import Observation
     public private(set) var homeOffersCalls = false
     @ObservationIgnored private var homeSaysCalls = false
     /// The home keeps where a call's voice plays in its trace (`call-output`).
-    @ObservationIgnored private var homeTakesCallOutput = false
+    @ObservationIgnored var homeTakesCallOutput = false
     /// Whether the message box offers a call now.
     public var offersCall: Bool { homeOffersCalls && canChange && !isSample }
     /// Whether the revert icon and Edit may stand beside the newest message now.
@@ -463,6 +463,9 @@ import Observation
     /// INF-2773, the captain's pick "keep what they showed, then change once when the catch-up is read": while a
     /// welcome's replay is read, its pushes update the synced copies and this record, and the screens change once.
     @ObservationIgnored private var held: HeldCatchUp?
+    /// The pushes that wait while a card moves on Home's deck, and what has this connection's reader look at them again.
+    @ObservationIgnored var moving = PhonePushHold<PhoneFrame>()
+    @ObservationIgnored var lookAtHeld: (() -> Void)?
     private struct HeldCatchUp {
         /// The cards before the replay, so the cards that left while away are read into Past once.
         let cards: [PhoneCard]
@@ -686,7 +689,10 @@ import Observation
     public func readThread(_ id: String) async throws {
         let revision = threadRevisions[id, default: 0]
         let thread = try await ask(.thread, [.string(id)])
-        if revision == threadRevisions[id, default: 0] { syncedThreads[id] = thread; saw(.thread(card: id, thread)) }
+        // A push of this thread that waits for a moving card is applied after this answer, so an answer newer than that push
+        // would show and then go back; the push's own successor brings what is newer.
+        let waits = moving.waiting.contains { $0.threadCard == id }
+        if revision == threadRevisions[id, default: 0], !waits { syncedThreads[id] = thread; saw(.thread(card: id, thread)) }
     }
 
     /// INF-6366: the strip's rounds, newest first.
@@ -750,7 +756,7 @@ import Observation
 
     private func clearContent() {
         computers = []
-        held = nil; boardAwaitsRead = false
+        held = nil; boardAwaitsRead = false; _ = moving.drain()
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmateBusy = false; firstmateObserved = false; firstmateFolding = false
         syncedThreads = [:]; pastCards = []; showCardID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
@@ -839,6 +845,14 @@ import Observation
         if let busy = fold.busy { firstmateBusy = busy; firstmateObserved = true }
         if let computers = fold.computers { self.computers = computers }
         if !fold.panelPushes.isEmpty { onPanelPush?(fold.panelPushes) }
+    }
+
+    /// The pushes that wait when the connection ends are taken as they stand; a read one of them asks for goes with the
+    /// next connection (`owed`).
+    private func takeHeld(on socket: any PhoneSocket) async {
+        for frame in moving.drain() {
+            do { try await receive(frame, on: socket, ofCall: false) } catch { return }
+        }
     }
 
     func refold() {
@@ -1204,6 +1218,8 @@ import Observation
         let (address, transport, socket) = (dialed.address, dialed.transport, dialed.socket)
         self.socket = socket; self.transport = transport; serving = address; servingOverTailscale = dialed.overTailscale; cutting = nil
         shownOnConnection = false
+        // A push still waiting as a closed connection was left was never counted as read, so this one's replay brings it.
+        _ = moving.drain()
         var reached = false
         var hello: [String: Any] = ["t": "hello", "protocolVersion": PhoneContract.version,
             "as": "view", "viewFloor": PhoneContract.viewFloor, "system": "ios", "spellings": ["inf"],
@@ -1257,20 +1273,32 @@ import Observation
         // sample's connection has no transport, so its socket is cancelled as this serve ends, which ends its reader.
         // INF-7084: a send still going as the close arrives loses the code even with a read waiting, so a computer
         // that lists `removalNotice` says `unpaired` as a frame first, which the reader always gets.
-        let (messages, delivered) = AsyncThrowingStream<URLSessionWebSocketTask.Message, Error>.makeStream()
+        // The held pushes are looked at again in the same line, so a push never overtakes one that waits: applying a frame
+        // can suspend while it sends a read.
+        let (arrivals, delivered) = AsyncThrowingStream<Arrival, Error>.makeStream()
         Task.detached { [socket] in
-            do { while true { delivered.yield(try await socket.receive()) } } catch { delivered.finish(throwing: error) }
+            do { while true { delivered.yield(.message(try await socket.receive())) } } catch { delivered.finish(throwing: error) }
         }
+        lookAtHeld = { delivered.yield(.lookAtHeld(at: .now)) }
         defer { if transport == nil { socket.cancel(with: .goingAway, reason: nil) } }
-        var reading = messages.makeAsyncIterator()
+        var reading = arrivals.makeAsyncIterator()
         var welcomed = false
         do {
             helloSent = .now
             try await send(hello, on: socket)
             while !Task.isCancelled {
                 // The stream ends without an error only when this task is cancelled.
-                guard let message = try await reading.next() else { throw CancellationError() }
+                guard let arrival = try await reading.next() else { throw CancellationError() }
                 guard current == generation, !Task.isCancelled else { break }
+                if case .lookAtHeld(let at) = arrival {
+                    for frame in moving.letGo(at: at) {
+                        try await receive(frame, on: socket, ofCall: false)
+                        guard current == generation, !Task.isCancelled, !removed else { break }
+                    }
+                    guard current == generation, !Task.isCancelled, !removed else { break }
+                    continue
+                }
+                guard case .message(let message) = arrival else { continue }
                 guard case .string(let text) = message else { throw PhoneError.invalidReply }
                 // INF-2832: each part of a long frame is the computer sending, heard as it arrives; the frame is read
                 // once whole, so an answer still arriving is never cut as a stuck one. A welcome is heard only once it
@@ -1281,10 +1309,22 @@ import Observation
                     continue
                 }
                 // INF-2566: the frame is parsed and its payload decoded off the main thread, then read here in order.
-                let frame = try await PhoneFrame.decode(whole, reads: pending, home: mac.name, panels: panelsHear, held: syncedCards)
+                let newest = moving.waiting.lazy.reversed().compactMap { try? $0.cards() }.first ?? syncedCards
+                let arrived = try await PhoneFrame.decode(whole, reads: pending, home: mac.name, panels: panelsHear, held: newest)
                 guard current == generation, !Task.isCancelled else { break }
-                try await receive(frame, on: socket, ofCall: PhoneParts.isCall(whole[0]))
-                if frame.frame["t"] as? String == "welcome" { welcomed = true }
+                let waited = moving.due
+                let ready = moving.takes(arrived, arrived.holdKind(reads: pending), at: .now)
+                if let due = moving.due, due != waited {
+                    // Sent after its longest wait whether or not the card has come to rest by then.
+                    Task { try? await Task.sleep(until: due, clock: .continuous); delivered.yield(.lookAtHeld(at: due)) }
+                }
+                // A push that waits is still the computer talking.
+                if ready.isEmpty { hear(); framed = .now }
+                for frame in ready {
+                    try await receive(frame, on: socket, ofCall: PhoneParts.isCall(whole[0]))
+                    if frame.frame["t"] as? String == "welcome" { welcomed = true }
+                    guard current == generation, !Task.isCancelled, !removed else { break }
+                }
                 guard current == generation, !Task.isCancelled, !removed else { break }
                 if contact == "in-reach" { refused = 0; reached = true }
             }
@@ -1301,6 +1341,7 @@ import Observation
                 finishLeave(PhoneError.unavailable)
             }
         }
+        if current == generation { await takeHeld(on: socket) }
         if current == generation { showHeld() }
         owed.formUnion(pending.values)
         failCalls(); firstmateBusy = false; firstmateObserved = false; firstmateFolding = false
@@ -1754,27 +1795,4 @@ import Observation
         guard let text = String(data: data, encoding: .utf8) else { throw PhoneError.invalidReply }
         try await socket.send(.string(text))
     }
-}
-
-/// The phone's call over the paired connection. A start, a card and an end are changes; speech is too, but one piece
-/// the home is slow to answer, or a voice slow to open, is never a home that stopped answering.
-extension ReadOnlySession: PhoneCallLink {
-    public func liveVoiceState() async throws -> String { try await request(.liveVoice, as: PhoneLiveVoice.self).state }
-    public func startCall(card: String?) async throws -> PhoneCallStarted {
-        try await request(.callStart, args: [card.map { ["cardId": $0] } ?? [:]], as: PhoneCallStarted.self, waits: false)
-    }
-    public func sendSpeech(_ callID: String, _ pcm: Data) async throws -> Double? {
-        try await request(.callAudio, args: [callID, pcm.base64EncodedString()], as: PhoneJSON.self, waits: false)["heardAt"].numeric
-    }
-    public func showOnCall(_ callID: String, card: String?) async throws {
-        _ = try await request(.callCard, args: [callID, card ?? NSNull()], as: PhoneJSON.self)
-    }
-    public func tellOutput(_ callID: String, _ output: PhoneCallOutput) async throws {
-        guard homeTakesCallOutput else { return }
-        _ = try await request(.callOutput, args: [callID, output.rawValue], as: PhoneJSON.self)
-    }
-    public func answerMove(_ callID: String, _ moveID: String, _ moved: PhoneVoiceMoved) async throws {
-        _ = try await request(.callMoved, args: [callID, moveID, moved.payload], as: PhoneJSON.self)
-    }
-    public func endCall(_ callID: String) async throws { _ = try await request(.callEnd, args: [callID], as: PhoneJSON.self) }
 }

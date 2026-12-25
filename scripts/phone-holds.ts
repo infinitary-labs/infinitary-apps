@@ -1,7 +1,8 @@
 /**
  * The iPhone app's timed run on request (docs/ios.md, "What may run on the main thread"): how long one build holds its
- * main thread as a card, an activity line, a thread message and a task update arrive, a thrown choice is sent and the app
- * comes back from another app, on a list of 46 open cards. It reads times, so no check runs it: take one build and the
+ * main thread as a card, an activity line, a thread message and a task update arrive, a card is swiped, with a card
+ * arriving under the finger too and twice in a row, its choice is sent and the app comes back from another app, on a list
+ * of 47 open cards. It reads times, so no check runs it: take one build and the
  * next back to back on the same quiet simulator, and compare only those.
  *
  *   node scripts/phone-holds.ts <Infinitary.app> <booted simulator's id> <output folder outside the project>
@@ -66,6 +67,37 @@ async function read(name: string, act: () => unknown, windows: Record<string, [n
   }
 }
 
+const longest = (holds: Hold[]) => Math.max(0, ...holds.map(({ held }) => held));
+/** Swipes the shown card by the notification `name`, and reads each part of the swipe by the app's own marks. */
+async function swipe(name: string, notify: string, meanwhile?: () => Promise<unknown>, rest = 7) {
+  const began = Date.now() / 1000;
+  simctl(["spawn", simulator as string, "notifyutil", "-p", `com.getinfinitary.test.${notify}`]);
+  await meanwhile?.();
+  await wait((began + rest) * 1000 - Date.now());
+  const all = holds().filter(({ at }) => at >= began);
+  const marked = (mark: string, from = 0) => all.findIndex((hold, at) => at >= from && hold.drawn[mark] !== undefined);
+  const touch = marked("touch");
+  const landed = marked("landed", touch);
+  if (touch < 0 || landed < 0) throw new Error(`Never saw a touch and a landing in ${name}`);
+  const at = (index: number) => (all[index] as Hold).at;
+  // A build that prepares nothing at rest has no such mark, and its landing runs on to the end of the same time.
+  const prepare = marked("prepare", landed);
+  const until = prepare < 0 ? at(landed) + 0.45 : at(prepare);
+  const parts: Record<string, Hold[]> = {
+    touch: all.filter((hold) => hold.at >= at(touch) && hold.at < at(touch) + 0.05),
+    moving: all.filter((hold) => hold.at >= at(touch) + 0.05 && hold.at < at(landed)),
+    landing: all.filter((hold) => hold.at >= at(landed) && hold.at < until),
+    preparing: all.filter((hold) => hold.at >= until && hold.at < at(landed) + 3),
+  };
+  if (rest >= 7) parts.sent = all.filter((hold) => hold.at >= at(landed) + 3.5);
+  for (const [part, during] of Object.entries(parts)) {
+    const drawn: Record<string, number> = {};
+    for (const hold of during)
+      for (const [view, times] of Object.entries(hold.drawn)) drawn[view] = (drawn[view] ?? 0) + times;
+    readings.push({ act: `${name}, ${part}`, longest: longest(during), held: during.reduce((sum, { held }) => sum + held, 0), drawn });
+  }
+}
+
 try {
   await until("the test home", 120, () => existsSync(control));
   const { url } = JSON.parse(readFileSync(control, "utf8")) as { url: string };
@@ -93,11 +125,18 @@ try {
     await read("A message on another card", () => post("full-list-thread"));
     await read("A task update", () => post("board-task"));
   }
-  for (let round = 0; round < 5; round++)
-    await read("A thrown choice", () => simctl(["spawn", simulator, "notifyutil", "-p", "com.getinfinitary.test.throw-card"]), {
-      landing: [0, 3.2],
-      sent: [3.2, 7],
+  for (let round = 0; round < 4; round++) await swipe("A swipe", "throw-card");
+  // The finger rests 0.6 s on the way, and the card arrives within it.
+  for (let round = 0; round < 4; round++)
+    await swipe("A swipe with a card arriving", "throw-card-slowly", async () => {
+      await wait(150);
+      await post("full-list-card");
     });
+  // The second swipe begins about 0.2 s after the first one's card landed, before the next card is prepared.
+  for (let round = 0; round < 2; round++) {
+    await swipe("The first of two quick swipes", "throw-card", undefined, 0.75);
+    await swipe("A quick second swipe", "throw-card");
+  }
   for (let round = 0; round < 3; round++) {
     simctl(["launch", simulator, "com.apple.Preferences"]);
     await wait(4_000);
@@ -109,8 +148,9 @@ try {
   const median = (values: number[]) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0;
   for (const act of new Set(readings.map((reading) => reading.act))) {
     const longest = readings.filter((reading) => reading.act === act).map((reading) => reading.longest);
+    const made = readings.filter((reading) => reading.act === act).map(({ drawn }) => `${drawn.made ?? 0}+${drawn.web ?? 0}`);
     const drew = readings.filter((reading) => reading.act === act).map(({ drawn }) => drawn.card ?? 0);
-    console.log(`${act}: longest hold ${median(longest).toFixed(1)} ms at the median, ${Math.max(...longest).toFixed(1)} at most; the shown card drew ${drew.join(", ")} times`);
+    console.log(`${act}: longest hold ${median(longest).toFixed(1)} ms at the median, ${Math.max(...longest).toFixed(1)} at most; the shown card drew ${drew.join(", ")} times; panes+web views made ${made.join(", ")}`);
   }
 } finally {
   home.kill("SIGTERM");

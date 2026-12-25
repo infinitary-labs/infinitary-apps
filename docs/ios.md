@@ -275,6 +275,21 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
   A new card widens the pager by its "N new",
   so the workspace reads whether the pager and the message box share a row (`rowFits`),
   never the width that decides it.
+- **Keep a moving card's frames for it.**
+  From the touch that takes a card until the next card is in place the deck draws only that card's place:
+  `ReadOnlySession.cardsMove` holds what changes a card (`PhonePushHold`),
+  in order and for 0.9 s at most,
+  and shows it once the frame that brought the deck to rest was drawn.
+  An answer to the phone's own request never waits,
+  and a whole read of the cards or the board first takes in what waits before it.
+- **Prepare at rest, a part at a time.**
+  Once the deck has lain still for 450 ms (`keepDeckBodies`) it lets go of the bodies it no longer needs,
+  loads the next card's body behind its edge,
+  then builds that card's pane one part at a turn of the run loop (`PhoneCardDesk.built`).
+  A swipe that comes sooner builds the pane at its touch.
+- **Land without handing the pane anything new.**
+  Which card is on top is one observed object every pane of the deck holds (`PhoneCardStands`),
+  so the card that comes up keeps its pane and draws again only what depends on being on top.
 - **Wait for nothing.**
   The Keychain and iOS's widget service answer from other processes, so the widget's record is saved on a queue of its own ("The Home Screen widget").
 
@@ -285,7 +300,15 @@ a new card,
 with "N new" coming beside the pager,
 draws the stage and neither the workspace nor the shown card,
 and a message on the shown card or a change to it draws it, with what changed on screen.
-It also checks that the card stands at the height its loaded body gives it.
+It also checks that the card stands at the height its loaded body gives it,
+and that a swipe makes one pane and one web view,
+both once the deck rests,
+that a finger's step draws nothing around the card,
+that no card change is applied while a card moves,
+and that the computer closes the cards that were swiped and no other,
+with a card arriving mid-swipe,
+quick swipes in a row and Undo.
+`PhonePushHoldTests` runs every order of up to six steps through the hold.
 `PhoneFrameTests` checks that parts are joined off the main thread,
 that a pushed card's words are worked out once and none on the main thread,
 and that an unchanged card stays the one held;
@@ -300,16 +323,21 @@ For a change that may touch these rules, take the timed run on request on the bu
 node scripts/phone-holds.ts <Infinitary.app> <booted simulator> <output folder outside the project>
 ```
 
-It joins the Release build to a test home holding 46 open cards,
-14 of them put aside,
+It joins the Release build to a test home holding 47 open cards,
+15 of them put aside,
+the home's own one among them,
 0.93 MB in all (`tests/helpers/phoneFullList.ts`),
 sends five of each arrival,
-throws five cards toward their main choice and comes back from another app three times.
+swipes twelve cards toward their main choice,
+four of them with a card arriving under the finger and two begun before the next card is prepared,
+and comes back from another app three times.
+It reads each swipe in parts by the app's own marks (`PhoneDraws`): the touch, the move, the landing, the next card's preparation and the choice sent.
 For each it prints the longest unbroken hold of the main thread,
 in the thread's own processor time,
 which a busy Mac does not stretch,
 and how often the shown card drew;
-the bar is 16.7 ms for a new card at rest and for a sent choice.
+the bar is 8.3 ms while a finger or a card moves,
+and 16.7 ms for a landing, the next card's preparation, a new card at rest and a sent choice.
 The readings come from the app itself, in a simulator build started for the run only (`PhoneHoldProbe`).
 A simulator's times compare two builds, never a real phone's frame budget.
 

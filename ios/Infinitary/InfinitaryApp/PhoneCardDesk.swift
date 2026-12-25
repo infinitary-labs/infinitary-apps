@@ -24,6 +24,9 @@ struct PhoneCardSide: Equatable {
     var side = PhoneCardSide()
     /// INF-5608 piece 2: the field's photos, kept here past the pane, so a refused press brings them back to it.
     var photos: [PhonePhoto] = []
+    /// How much of the pane is built. The card underneath the deck builds one part at a turn of the run loop, so no turn
+    /// takes a frame; every other card is whole.
+    var built = PhoneCardPart.whole
     /// INF-5445 piece 2: the words in the field and the queued notes are the card's draft, which the session shares with
     /// every other screen (docs/ios.md, "Unsent picks on the phone").
     var reply: String {
@@ -39,6 +42,40 @@ struct PhoneCardSide: Equatable {
     init(id: String, session: ReadOnlySession) { self.id = id; self.session = session }
 }
 
+/// The parts a pane is built in while its card waits underneath the deck, in the order they come.
+enum PhoneCardPart: Int, CaseIterable, Comparable {
+    case shell, bar, head, body, whole
+    static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
+}
+
+/// The card on top of the deck and whether it is read there. Every pane of the deck holds the same one, so the card that
+/// comes up is handed nothing new: only what it draws from `shown` and `visible` draws again.
+@MainActor @Observable final class PhoneCardStands {
+    private(set) var shown: String?
+    private(set) var visible = false
+
+    func stand(_ card: String?, visible: Bool) {
+        if shown != card { shown = card }
+        if self.visible != visible { self.visible = visible }
+    }
+}
+
+/// What a call's voice reaches on the shown card's own pane: its scroller and its minus (`PhoneCards.voiceMove`). Only
+/// the shown pane fills it, naming its card, so a move never reaches a card beside the shown one.
+@MainActor final class PhoneVoiceHooks {
+    var card: String?
+    var scroll: ((Int) -> Bool)?
+    var putAside: (() -> Void)?
+}
+
+/// Where the card's scroller stands, in its content offset's terms, for a voice move that scrolls it.
+struct PhoneVoiceScroll: Equatable {
+    var offset: CGFloat = 0
+    var top: CGFloat = 0
+    var end: CGFloat = 0
+    var room: CGFloat = 0
+}
+
 /// Every card's desk, made the first time Home draws the card. A desk stays after its card leaves, since a press the
 /// computer refuses brings the card back with the photos it held.
 @MainActor final class PhoneCardDesks {
@@ -49,6 +86,11 @@ struct PhoneCardSide: Equatable {
         let desk = PhoneCardDesk(id: id, session: session)
         desks[id] = desk
         return desk
+    }
+
+    /// Every pane is whole again, as the row draws them.
+    func finish() {
+        for desk in desks.values where desk.built != .whole { desk.built = .whole }
     }
 
     /// A card off the stack comes back on its face.
@@ -69,13 +111,15 @@ struct PhoneCardPlaced: View, @MainActor Equatable {
     /// and what stays the same for as long as Home shows. What else the pane draws, it observes itself.
     static func == (placed: Self, other: Self) -> Bool {
         let a = placed.pane, b = other.pane
-        return a.shown == b.shown && a.visible == b.visible && a.replyLeaves == b.replyLeaves && a.session === b.session
+        return a.placed == b.placed && a.stands === b.stands && a.replyLeaves == b.replyLeaves && a.session === b.session
             && a.desk === b.desk && a.bodies === b.bodies && a.deckBridge === b.deckBridge && a.voice === b.voice && a.card == b.card
     }
 }
 
 /// Hears each time the app's root (`app`), the workspace (`workspace`), the card stage (`cards`), the shown card's pane
-/// (`card`) or another card's (`next`) draws again, which the timed run and a test count.
+/// (`card`) or another card's (`next`) draws again, each time a card's pane (`made`) or a web view (`web`) is made, and when
+/// a finger takes the deck (`touch`), it rests (`landed`) and its next card is prepared (`prepare` to `prepared`), which
+/// the timed run and a test count.
 @MainActor enum PhoneDraws {
     static var heard: ((String) -> Void)?
     static func drew(_ view: String) { heard?(view) }

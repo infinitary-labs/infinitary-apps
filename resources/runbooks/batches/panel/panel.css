@@ -244,10 +244,11 @@
    they wrap too, and a left-out change's sentences keep a shorter measure. The headings, states
    and join times wrap only between words: without keep-all, Chinese or Japanese may break after
    any character, so a column as narrow as one character reads down one character per line.
-   Titles and sentences keep the usual breaks, since one written without spaces would otherwise
-   push the table out of the card. Japanese breaks between phrases (入る / タイミング), as its
-   whole headings and join times, such as 入るタイミング, are too wide beside a title on a phone's
-   card; a browser without auto-phrase, such as the iPhone's, keeps keep-all. */
+   Titles and sentences, a left-out change's next step among them, keep the usual breaks, since
+   one written without spaces would otherwise push the table out of the card. Japanese breaks
+   between phrases (入る / タイミング), as its whole headings and join times, such as 入るタイミング,
+   are too wide beside a title on a phone's card; a browser without auto-phrase, such as the
+   iPhone's, keeps keep-all. */
 @container (max-width: 619px) {
   .fm-batches-details-changes .fm-batches-details-state,
   .fm-batches-details-changes .fm-batches-details-joins {
@@ -255,13 +256,13 @@
   }
 
   .fm-batches-details-changes th,
-  .fm-batches-details-changes .fm-batches-details-state,
+  .fm-batches-details-changes .fm-batches-details-state:not(.fm-batches-details-sentence),
   .fm-batches-details-changes .fm-batches-details-joins {
     word-break: keep-all;
   }
 
   .fm-batches-details-changes th:lang(ja),
-  .fm-batches-details-changes .fm-batches-details-state:lang(ja),
+  .fm-batches-details-changes .fm-batches-details-state:not(.fm-batches-details-sentence):lang(ja),
   .fm-batches-details-changes .fm-batches-details-joins:lang(ja) {
     word-break: auto-phrase;
   }

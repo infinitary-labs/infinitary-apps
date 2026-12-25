@@ -331,7 +331,7 @@ struct PhoneCardThread: View {
             switch part {
             case .text(let value, let code), .address(let value, let code):
                 var run = AttributedString(value)
-                if code { run.font = PhoneFont.mono }
+                if code { run.font = preview ? PhoneFont.mono : PhoneFont.bodyMono }
                 if !preview, case .address = part {
                     run.link = URL(string: value)
                     run.foregroundColor = PhoneTheme.accent

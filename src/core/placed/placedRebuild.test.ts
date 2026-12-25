@@ -206,9 +206,13 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
 
     const work = at.folders("t-rbb").work;
     const old = await git(work, ["branch", "--show-current"]);
+    const oldRef = `refs/heads/${old}`;
+    // The turn becomes idle before its branch copy lands, so wait for the copy before editing.
+    await expect.poll(() => home.tasks.get("t-rbb")?.shape?.home_copy?.sha).toBe(project.main);
+    expect(await git(project.home, ["rev-parse", oldRef])).toBe(project.main);
     writeFileSync(join(work, "footer.html"), "<footer>red</footer>\n");
     const oldTip = await commit(work, "feat: a red footer");
-    await git(work, ["push", "--quiet", "origin", `HEAD:refs/heads/${old}`]);
+    await git(work, ["push", "--quiet", "origin", `HEAD:${oldRef}`]);
     await git(work, ["switch", "--quiet", "-c", REBUILT, project.main]);
     writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
     const tip = await commit(work, "feat: a blue footer");
@@ -243,12 +247,9 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     expect(home.tasks.get("t-rbb")?.branch).toBe(REBUILT);
     expect(home.tasks.changeFor("t-rbb")?.head.branch).toBe(REBUILT);
     expect(home.tasks.get("t-rbb")?.delivery?.headSha).toBe(tip);
-    // The turn's end brought the rebuilt branch home under its own name, and the old one
-    // home holds is its own tip, not the rebuild.
+    // The old edit went to origin, not through a turn that would copy it home.
     await expect.poll(() => git(project.home, ["rev-parse", `refs/heads/${REBUILT}`])).toBe(tip);
-    expect(["", oldTip]).toContain(
-      await git(project.home, ["for-each-ref", "--format=%(objectname)", `refs/heads/${old}`]),
-    );
+    expect(await git(project.home, ["rev-parse", oldRef])).toBe(project.main);
 
     // The task moves to this Mac: its copy here has the rebuilt branch checked out at its
     // tip, the task's branch stays the rebuilt one, and the old branch is not deleted.
@@ -269,6 +270,7 @@ describe("a placed task whose builder rebuilt its work on a new branch", () => {
     await expect(
       git(project.home, ["config", "--get", `branch.${old}.infinitaryTask`]),
     ).rejects.toThrow();
-    expect(await git(project.origin, ["rev-parse", `refs/heads/${old}`])).toBe(oldTip);
+    expect(await git(project.home, ["rev-parse", oldRef])).toBe(project.main);
+    expect(await git(project.origin, ["rev-parse", oldRef])).toBe(oldTip);
   });
 });

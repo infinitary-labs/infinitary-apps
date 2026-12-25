@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "placed-rebuild-idle-copy-test",
+      "reason": "Internal test repair: synchronize the placed rebuild fixture with its initial branch copy. No application behavior changes."
+    }
+  ]
+}

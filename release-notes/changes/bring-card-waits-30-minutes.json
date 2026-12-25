@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "bring-card-waits-30-minutes",
+      "kind": "fix",
+      "area": "settings",
+      "title": "A Secrets bring card stays up for 30 minutes instead of 5",
+      "body": "When a task asks Infinitary to bring secrets from another tool, the card waiting for your press now stays up for 30 minutes instead of 5. A bring raised while no Infinitary window is open or in front now finds you when a window comes back, instead of ending unseen with no card left to press.",
+      "noPicture": "No screen layout changes: the same bring card simply stays available longer.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

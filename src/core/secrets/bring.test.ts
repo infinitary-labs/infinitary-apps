@@ -501,6 +501,24 @@ describe("bringing secrets from another tool", () => {
     expect(await after.bringInto({ pass, picked: [] })).toMatchObject({ brought: false });
     expect(await f.owner.metadata()).toEqual([]);
   });
+
+  // Intent: issue #2842. A bring raised while no window is open must stay answerable
+  // for 30 minutes, not the 5-minute one-time request lifetime.
+  it("keeps a bring waiting 30 minutes by default, not the 5-minute request lifetime", BUDGET, async () => {
+    const f = await fixture();
+    const av = tool(f.project, "av", `printf 'A=${MARKER}\\0'`);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      await f.command.bring(bring({ run: [av] }, { secrets: [{ name: "A" }] }));
+      vi.advanceTimersByTime(300_001);
+      expect(f.command.bringStatus("av")).toEqual({ bring: "av", state: "waiting" });
+      expect(f.heard).toEqual([]);
+      vi.advanceTimersByTime(1_800_000 - 300_001);
+      expect(f.heard.at(-1)?.ended).toEqual({ bring: "av", state: "expired" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("named JSON bring with a kept unlock key", () => {

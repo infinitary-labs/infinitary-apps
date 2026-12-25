@@ -24,7 +24,6 @@ import { SECRET_BRING_WORDS } from "./commandWords";
 import { canonical, sha256 } from "./custody";
 import type { ProtectedSecrets } from "./protected";
 import type { LaunchResult, RecipientFacts } from "./recipient";
-import { SECRET_REQUEST_LIFETIME_MS } from "./requests";
 import { newReference } from "./settings";
 
 /**
@@ -280,6 +279,9 @@ class SecretBringBook {
   }
 }
 
+/** How long a bring waits for the captain by default, and its source may run: 30 minutes. */
+const SECRET_BRING_LIFETIME_MS = 30 * 60_000;
+
 export type SecretBringsOptions = {
   /** The protected owner, opened (and set up first when `initialize`), or none where it cannot open. */
   owner: (initialize?: boolean) => Promise<ProtectedSecrets | undefined>;
@@ -298,7 +300,7 @@ export type SecretBringsOptions = {
   /** Where waiting brings are kept so a restart ends them; none keeps them in memory. */
   file?: string;
   now?: () => number;
-  /** How long a bring waits for the captain, and its source may run; the request lifetime by default. */
+  /** How long a bring waits for the captain, and its source may run; 30 minutes by default. */
   lifetimeMs?: number;
 };
 
@@ -393,7 +395,7 @@ export class SecretBrings {
   constructor(private readonly options: SecretBringsOptions) {
     this.book = new SecretBringBook(options.file);
     this.now = options.now ?? Date.now;
-    this.lifetime = options.lifetimeMs ?? SECRET_REQUEST_LIFETIME_MS;
+    this.lifetime = options.lifetimeMs ?? SECRET_BRING_LIFETIME_MS;
   }
 
   static key(task: string, id: string): string {

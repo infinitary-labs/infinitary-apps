@@ -817,8 +817,21 @@ describe("the signed channel workflow", () => {
             expect(sent.status, "the background submission opened its log").toBe(0);
           }
         }
-        // Lets a submission still waiting end, as the runner ends it with the job.
+        // Lets a submission still waiting end, as the runner ends it with the job,
+        // and waits for it: a program that outlives its test fails the run. Killing
+        // the background shell leaves its submission running, so its programs are
+        // found by the folder their commands name.
         writeFileSync(checked, "");
+        const running = 'kill -0 "$PID" 2>/dev/null || pgrep -f "$UNDER" >/dev/null';
+        const over = spawnSync("bash", ["-c", `while ${running}; do sleep 0.02; done`], {
+          timeout: 8_000,
+          env: {
+            PATH: process.env.PATH,
+            PID: outputs["notary-start"]?.outputs.pid,
+            UNDER: temp,
+          },
+        });
+        expect(over.status, "the background submission ended").toBe(0);
         return { ...ended, ran: readFileSync(log, "utf8").trim().split("\n") };
       };
       const all = [...Object.keys(checks), "apple"];

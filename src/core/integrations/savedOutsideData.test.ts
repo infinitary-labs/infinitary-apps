@@ -1308,6 +1308,12 @@ describe("words from outside in saved conversations", () => {
       expect(first).toBe(`${BEFORE}\n${NOTE}\n`);
       expect(later).toContain("Payment is due by Nov 4");
 
+      // A pass an hour on, by the disk's clock too, so the last one finds a file nothing wrote since.
+      const now = Date.now;
+      const clock = vi.spyOn(Date, "now").mockImplementation(() => now() + 60 * 60 * 1000);
+      cleanup.push(() => clock.mockRestore());
+      w.clock.now += 60 * 60 * 1000;
+      await w.saved.sweep();
       w.clock.now += 10 * DAY;
       await w.saved.sweep();
       expect(readFileSync(file, "utf8")).toBe(

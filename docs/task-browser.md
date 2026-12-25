@@ -717,10 +717,14 @@ The host reads that from typed facts - the captain returned control, the browser
   Nor is a page that shows a hidden key or recovery code, element pictures included.
   That includes a key the page draws as text and the accessibility tree leaves out,
   in the same places as such a field.
-  Where a document draws any words its tree does not read,
-  the host keeps all the words it draws, in order, on the document's first node (`drawnText`, `BrowserNode.drawnText`),
+  Where a page draws any words its tree does not read,
+  the host keeps all the words it draws, in reading order, on the page's first node (`drawnText`, `BrowserNode.drawnText`),
   since the label that tells a key may be one the tree does read;
-  the outline's own rule judges them (`unreadKeyOn`, `keysHidden`),
+  each frame's words go where the frame stands (`drawInPlace` for another site's), so a label before a frame reaches the key in it.
+  They include what the browser draws from a value or an attribute:
+  a button's text, a field's hint, a list's chosen option, or each of an open list's, by its label when it has one,
+  and the words in an image's place, which count whether or not the image loaded.
+  The outline's own rule judges them (`unreadKeyOn`, `keysHidden`),
   so what is a key is said once,
   and the page's other words count too in naming a recovery code, as they do in the outline.
   Those words are never read out: the refusal says there is a key the outline does not list.

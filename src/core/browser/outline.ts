@@ -81,12 +81,22 @@ export type BrowserNode = {
    */
   drawnTyped?: readonly (DrawnTyped | "unknown")[];
   /**
-   * On a document's first node: every word a picture shows of each document
-   * that draws words its tree does not read (`drawnText` in `reading.ts`).
-   * Never read out, as `drawnTyped` is not.
+   * On the page's first node: every word a picture shows, its frames'
+   * included (`drawnText` in `reading.ts`). Never read out, as `drawnTyped`
+   * is not.
    */
-  drawnText?: readonly (readonly string[])[];
+  drawnText?: DrawnText;
 };
+
+/** The words a picture shows, in the page's reading order, and whether the tree leaves any out. */
+export type DrawnText = { pieces: readonly DrawnPiece[]; unread: boolean };
+
+/**
+ * A piece of text; what a field, a list or an image draws, which is `aside`
+ * as it is no text of the page's own in the tree either; or the element of a
+ * frame from another site, where that frame's own words go.
+ */
+export type DrawnPiece = { text: string; aside?: boolean } | { frame: number };
 
 /** A field or an editable part, and the text it holds. */
 export type DrawnTyped = { target: number; text: string };
@@ -413,21 +423,23 @@ export function unreadTypedOn(
  * a page name its recovery codes, its title and what is around a frame included.
  */
 export function unreadKeyOn(nodes: readonly BrowserNode[]): boolean {
-  const drawn = nodes
-    .flatMap((node) => node.drawnText ?? [])
-    .flatMap((words, document): BrowserNode[] => {
-      const bare = { ignored: false, properties: {} };
-      const pieces = words.map((name, at) => ({
-        ...bare,
-        id: `${document}:${at}`,
-        role: "StaticText",
-        name,
-        childIds: [],
-      }));
-      const childIds = pieces.map((piece) => piece.id);
-      return [{ ...bare, id: `${document}`, role: "RootWebArea", name: "", childIds }, ...pieces];
-    });
-  return drawn.length > 0 && keysHidden(drawn, nodes).hidden;
+  const drawn = nodes.find((node) => node.drawnText)?.drawnText;
+  if (!drawn?.unread) return false;
+  const words = drawn.pieces.flatMap((piece, at): BrowserNode[] =>
+    "frame" in piece
+      ? []
+      : [
+          {
+            id: `${at}`,
+            role: piece.aside ? "generic" : "StaticText",
+            name: piece.text,
+            ignored: false,
+            properties: {},
+            childIds: [],
+          },
+        ],
+  );
+  return keysHidden(words, nodes).hidden;
 }
 
 /** One line each, children folded into the line: a heading's or a button's text is its name. */

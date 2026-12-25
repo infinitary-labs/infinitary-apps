@@ -72,6 +72,7 @@
   "devicesBrowserNameOn": "{system} 上的 {browser}",
   "devicesBrowserNotAllowed": "你的組織原則不允許任何瀏覽器開啟你的大副。",
   "devicesBrowserOpen": "開啟",
+  "devicesBrowserPageBlocked": "你的瀏覽器封鎖了大副開啟的頁面。請在這裡開啟：",
   "devicesBrowserPageExpired": "這個連結已過期。請在你的大副所在電腦的「設定 → 裝置」中，用「+ 瀏覽器」產生新的連結。",
   "devicesBrowserPageNoKeys": "這個瀏覽器無法保存金鑰，所以無法配對。請在私密視窗以外，用最新版的 Chrome、Edge、Firefox 或 Safari 開啟這個連結。",
   "devicesBrowserPageNotPaired": "這個瀏覽器尚未與你的大副配對。請開啟你的大副所在電腦上「設定 → 裝置」中「+ 瀏覽器」提供的連結。",

@@ -72,6 +72,7 @@
   "devicesBrowserNameOn": "{browser} على {system}",
   "devicesBrowserNotAllowed": "لا تسمح سياسة مؤسستك لأي متصفح بفتح نائب القبطان.",
   "devicesBrowserOpen": "فتح",
+  "devicesBrowserPageBlocked": "حظر متصفحك صفحة فتحها نائب القبطان. افتحها من هنا:",
   "devicesBrowserPageExpired": "انتهت صلاحية هذا الرابط. أنشئ رابطًا جديدًا من + متصفح في الإعدادات ← الأجهزة على حاسوب نائب القبطان.",
   "devicesBrowserPageNoKeys": "لا يستطيع هذا المتصفح الاحتفاظ بمفتاح، لذا لا يمكن إقرانه. افتح الرابط في إصدار حديث من Chrome أو Edge أو Firefox أو Safari، خارج النافذة الخاصة.",
   "devicesBrowserPageNotPaired": "هذا المتصفح غير مقترن بنائب القبطان. افتح رابطًا من + متصفح في الإعدادات ← الأجهزة على حاسوب نائب القبطان.",

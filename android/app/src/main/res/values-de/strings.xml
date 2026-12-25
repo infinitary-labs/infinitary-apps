@@ -2226,6 +2226,7 @@
     <string name="devicesBrowserNameOn">%1$s auf %2$s</string>
     <string name="devicesBrowserNotAllowed">Die Richtlinie deiner Organisation erlaubt keinem Browser, deinen ersten Offizier zu öffnen.</string>
     <string name="devicesBrowserOpen">Öffnen</string>
+    <string name="devicesBrowserPageBlocked">Dein Browser hat eine Seite blockiert, die dein erster Offizier geöffnet hat. Öffne sie hier:</string>
     <string name="devicesBrowserPageExpired">Dieser Link ist abgelaufen. Erstelle auf dem Computer deines ersten Offiziers mit + Einen Browser in Einstellungen → Geräte einen neuen.</string>
     <string name="devicesBrowserPageNoKeys">Dieser Browser kann keinen Schlüssel aufbewahren und sich deshalb nicht koppeln. Öffne den Link in einem aktuellen Chrome, Edge, Firefox oder Safari, außerhalb eines privaten Fensters.</string>
     <string name="devicesBrowserPageNotPaired">Dieser Browser ist nicht mit deinem ersten Offizier gekoppelt. Öffne auf dem Computer deines ersten Offiziers einen Link aus + Einen Browser in Einstellungen → Geräte.</string>

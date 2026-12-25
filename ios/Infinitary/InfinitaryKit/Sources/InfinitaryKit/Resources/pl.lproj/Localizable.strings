@@ -1871,6 +1871,7 @@
 "devicesBrowserNameOn" = "%1$@ w systemie %2$@";
 "devicesBrowserNotAllowed" = "Zasady twojej organizacji nie pozwalają żadnej przeglądarce otwierać twojego pierwszego oficera.";
 "devicesBrowserOpen" = "Otwórz";
+"devicesBrowserPageBlocked" = "Twoja przeglądarka zablokowała stronę otwartą przez twojego pierwszego oficera. Otwórz ją tutaj:";
 "devicesBrowserPageExpired" = "Ten link wygasł. Utwórz nowy za pomocą „+ Przeglądarka” w sekcji Ustawienia → Urządzenia na komputerze twojego pierwszego oficera.";
 "devicesBrowserPageNoKeys" = "Ta przeglądarka nie może przechować klucza, więc nie da się jej sparować. Otwórz link w aktualnej wersji Chrome, Edge, Firefox lub Safari, poza oknem prywatnym.";
 "devicesBrowserPageNotPaired" = "Ta przeglądarka nie jest sparowana z twoim pierwszym oficerem. Otwórz link z „+ Przeglądarka” w sekcji Ustawienia → Urządzenia na komputerze twojego pierwszego oficera.";

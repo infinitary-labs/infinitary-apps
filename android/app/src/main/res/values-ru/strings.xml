@@ -2402,6 +2402,7 @@
     <string name="devicesBrowserNameOn">%1$s в системе %2$s</string>
     <string name="devicesBrowserNotAllowed">Политика вашей организации не разрешает ни одному браузеру открывать вашего старпома.</string>
     <string name="devicesBrowserOpen">Открыть</string>
+    <string name="devicesBrowserPageBlocked">Ваш браузер заблокировал страницу, которую открыл ваш старпом. Откройте её здесь:</string>
     <string name="devicesBrowserPageExpired">Срок этой ссылки истёк. Создайте новую с помощью «+ Браузер» в разделе Настройки → Устройства на компьютере вашего старпома.</string>
     <string name="devicesBrowserPageNoKeys">Этот браузер не может хранить ключ, поэтому сопряжение невозможно. Откройте ссылку в актуальной версии Chrome, Edge, Firefox или Safari, не в приватном окне.</string>
     <string name="devicesBrowserPageNotPaired">Этот браузер не сопряжён с вашим старпомом. Откройте ссылку из «+ Браузер» в разделе Настройки → Устройства на компьютере вашего старпома.</string>

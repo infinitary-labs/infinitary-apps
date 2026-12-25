@@ -2138,6 +2138,7 @@
     <string name="devicesBrowserNameOn">%2$s 上的 %1$s</string>
     <string name="devicesBrowserNotAllowed">你的组织的策略不允许任何浏览器打开你的大副。</string>
     <string name="devicesBrowserOpen">打开</string>
+    <string name="devicesBrowserPageBlocked">你的浏览器拦截了大副打开的页面。请在这里打开：</string>
     <string name="devicesBrowserPageExpired">此链接已过期。请在你的大副所在电脑的“设置 → 设备”中用“+ 一个浏览器”生成新的链接。</string>
     <string name="devicesBrowserPageNoKeys">此浏览器无法保存密钥，因此无法配对。请在隐私窗口之外，用最新版的 Chrome、Edge、Firefox 或 Safari 打开此链接。</string>
     <string name="devicesBrowserPageNotPaired">此浏览器尚未与你的大副配对。请打开你的大副所在电脑上“设置 → 设备”中“+ 一个浏览器”给出的链接。</string>

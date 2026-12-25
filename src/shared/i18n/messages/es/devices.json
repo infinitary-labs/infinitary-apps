@@ -72,6 +72,7 @@
   "devicesBrowserNameOn": "{browser} en {system}",
   "devicesBrowserNotAllowed": "La directiva de tu organización no permite que ningún navegador abra a tu primer oficial.",
   "devicesBrowserOpen": "Abrir",
+  "devicesBrowserPageBlocked": "Tu navegador bloqueó una página que abrió tu primer oficial. Ábrela aquí:",
   "devicesBrowserPageExpired": "Este enlace caducó. Crea uno nuevo con + Un navegador en Configuración → Dispositivos, en la computadora de tu primer oficial.",
   "devicesBrowserPageNoKeys": "Este navegador no puede guardar una clave, así que no puede vincularse. Abre el enlace en una versión actual de Chrome, Edge, Firefox o Safari, fuera de una ventana privada.",
   "devicesBrowserPageNotPaired": "Este navegador no está vinculado con tu primer oficial. Abre un enlace de + Un navegador en Configuración → Dispositivos, en la computadora de tu primer oficial.",

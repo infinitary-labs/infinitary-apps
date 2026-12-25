@@ -12,12 +12,16 @@ import {
   CONNECTION_MAX_FRAME_BYTES,
   CONNECTION_PATH,
   type ConnectionCursor,
+  FRAME_REFUSAL,
   invokeArgs,
 } from "@shared/connection";
+import { HOME_TAKES_BY_NAME } from "@shared/homeTakes";
 import { VIEW_FLOOR } from "@shared/protocolVersion";
 import { VIEW_PUSHES } from "@shared/viewPushes";
 import { WINDOW_ASK_LIVE } from "@shared/windowAsks";
+import { packInvokeFrames, STAGED_CHANNELS } from "../core/connection/stagedText";
 import { type KeptKey, signed } from "./browserKey";
+import { PAGE_PUSHES } from "./homePages";
 
 /**
  * The browser's one connection to the first mate (docs/browser-door.md, "The
@@ -36,8 +40,11 @@ export type DoorEnding = "removed" | "not-paired";
 export type DoorLinkOptions = {
   facts: BrowserPageFacts;
   key: KeptKey;
-  /** Each push and live frame the window reads, by its own spelling. */
-  onPush: (channel: string, payload: unknown) => void;
+  /**
+   * Each push and live frame the page reads, by its own spelling: `replayed`
+   * for a push a welcome sent again because the page missed it.
+   */
+  onPush: (channel: string, payload: unknown, replayed: boolean) => void;
   onContact: (contact: DoorContact, welcome: DoorWelcome | null) => void;
   /** A welcomed connection closed, before anything dials again or the link ends. */
   onDropped: () => void;
@@ -114,6 +121,9 @@ export class DoorLink {
   private socket: WebSocket | null = null;
   private welcomed = false;
   private cursor: ConnectionCursor | null = null;
+  /** The newest push the latest welcome numbered: one at or before it is a replay. */
+  private welcomedAt = 0;
+  private takesParts = false;
   private nextId = 1;
   private readonly waiting = new Map<number, Waiting>();
   /** Requests asked before the welcome, sent once it comes. */
@@ -134,8 +144,11 @@ export class DoorLink {
     return new Promise((resolve, reject) => {
       const send = () => {
         const id = this.nextId++;
+        const parts = this.takesParts && STAGED_CHANNELS.has(channel);
+        const packed = packInvokeFrames(id, channel, invokeArgs(args), parts);
+        if (!packed) return reject(new Error(FRAME_REFUSAL));
         this.waiting.set(id, { resolve, reject });
-        this.socket?.send(JSON.stringify({ t: "invoke", id, channel, args: invokeArgs(args) }));
+        for (const frame of packed.frames) this.socket?.send(frame);
       };
       if (this.welcomed && this.socket?.readyState === WebSocket.OPEN) send();
       else this.queued.push(send);
@@ -254,10 +267,12 @@ export class DoorLink {
       case "welcome": {
         this.welcomed = true;
         this.cursor = { epoch: String(frame.epoch), seq: Number(frame.seq) };
+        this.welcomedAt = this.cursor.seq;
         const changes = [
           ...((frame.changes as string[] | undefined) ?? []),
           ...((frame.laterChanges as string[] | undefined) ?? []),
         ];
+        this.takesParts = changes.includes(HOME_TAKES_BY_NAME.pictureSets);
         this.options.onContact("in-reach", {
           name: typeof frame.name === "string" ? frame.name : null,
           access: frame.access === "full" ? "full" : "read",
@@ -275,12 +290,14 @@ export class DoorLink {
         if (this.cursor && typeof frame.seq === "number")
           this.cursor = { ...this.cursor, seq: frame.seq };
         const channel = ownChannel(String(frame.channel));
-        if (VIEW_PUSHES.has(channel as never)) this.options.onPush(channel, frame.payload);
+        const replayed = typeof frame.seq === "number" && frame.seq <= this.welcomedAt;
+        if (VIEW_PUSHES.has(channel as never) || PAGE_PUSHES.has(channel as never))
+          this.options.onPush(channel, frame.payload, replayed);
         return;
       }
       case "live": {
         const channel = ownChannel(String(frame.channel));
-        if (LIVE_SHOWN.has(channel)) this.options.onPush(channel, frame.payload);
+        if (LIVE_SHOWN.has(channel)) this.options.onPush(channel, frame.payload, false);
         return;
       }
       case "result": {

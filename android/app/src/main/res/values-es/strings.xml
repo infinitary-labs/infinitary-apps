@@ -2314,6 +2314,7 @@
     <string name="devicesBrowserNameOn">%1$s en %2$s</string>
     <string name="devicesBrowserNotAllowed">La directiva de tu organización no permite que ningún navegador abra a tu primer oficial.</string>
     <string name="devicesBrowserOpen">Abrir</string>
+    <string name="devicesBrowserPageBlocked">Tu navegador bloqueó una página que abrió tu primer oficial. Ábrela aquí:</string>
     <string name="devicesBrowserPageExpired">Este enlace caducó. Crea uno nuevo con + Un navegador en Configuración → Dispositivos, en la computadora de tu primer oficial.</string>
     <string name="devicesBrowserPageNoKeys">Este navegador no puede guardar una clave, así que no puede vincularse. Abre el enlace en una versión actual de Chrome, Edge, Firefox o Safari, fuera de una ventana privada.</string>
     <string name="devicesBrowserPageNotPaired">Este navegador no está vinculado con tu primer oficial. Abre un enlace de + Un navegador en Configuración → Dispositivos, en la computadora de tu primer oficial.</string>

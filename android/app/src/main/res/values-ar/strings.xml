@@ -2578,6 +2578,7 @@
     <string name="devicesBrowserNameOn">%1$s على %2$s</string>
     <string name="devicesBrowserNotAllowed">لا تسمح سياسة مؤسستك لأي متصفح بفتح نائب القبطان.</string>
     <string name="devicesBrowserOpen">فتح</string>
+    <string name="devicesBrowserPageBlocked">حظر متصفحك صفحة فتحها نائب القبطان. افتحها من هنا:</string>
     <string name="devicesBrowserPageExpired">انتهت صلاحية هذا الرابط. أنشئ رابطًا جديدًا من + متصفح في الإعدادات ← الأجهزة على حاسوب نائب القبطان.</string>
     <string name="devicesBrowserPageNoKeys">لا يستطيع هذا المتصفح الاحتفاظ بمفتاح، لذا لا يمكن إقرانه. افتح الرابط في إصدار حديث من Chrome أو Edge أو Firefox أو Safari، خارج النافذة الخاصة.</string>
     <string name="devicesBrowserPageNotPaired">هذا المتصفح غير مقترن بنائب القبطان. افتح رابطًا من + متصفح في الإعدادات ← الأجهزة على حاسوب نائب القبطان.</string>

@@ -25,7 +25,6 @@ export const BROWSER_NEVER_SAYS = {
   steppedDown: "A browser was never the first mate's home.",
   twoHomes: "A browser knows its home by the door's address, not by a home number.",
   reachesAnother: "A page reaches only the address it was opened at.",
-  signInReturn: "A page cannot listen for a sign-in's return.",
   needsUpdateThere: "The home serves the page, so the page is never newer than its home.",
   browserNeedsUpdateThere: "The home serves the page, so the page is never newer than its home.",
   returnsNeedUpdateThere: "The home serves the page, so the page is never newer than its home.",
@@ -43,6 +42,8 @@ export type BrowserStanding = {
   heardAt: number | null;
   caughtUp: number;
   linkBack: number;
+  /** The sign-in there whose return is pasted in Settings, since a page cannot listen for it. */
+  signIn: string | null;
 };
 
 /** The first mate's computer as the browser's window reads it, as `viewBackend.ts` says it on a computer. */
@@ -66,6 +67,7 @@ export function browserThisMac(at: BrowserStanding): ViewMac {
     ...homeTakes(version, changes),
     heardAt: at.heardAt,
     caughtUp: at.caughtUp,
+    ...(at.signIn ? { signInReturn: { id: at.signIn, caught: false } } : {}),
     ...(at.linkBack > 0 ? { linkBack: at.linkBack } : {}),
   };
   return Object.fromEntries(

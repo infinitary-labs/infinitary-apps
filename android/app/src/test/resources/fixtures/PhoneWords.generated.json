@@ -1977,6 +1977,7 @@
   {"said":{"m":"devicesBrowserNameOn","a":{"browser":"‹browser›","system":"‹system›"}},"words":"‹browser› on ‹system›"},
   {"said":{"m":"devicesBrowserNotAllowed"},"words":"Your organization's policy allows no browser to open your first mate."},
   {"said":{"m":"devicesBrowserOpen"},"words":"Open"},
+  {"said":{"m":"devicesBrowserPageBlocked"},"words":"Your browser blocked a page your first mate opened. Open it here:"},
   {"said":{"m":"devicesBrowserPageExpired"},"words":"This link expired. Make a new one with + A browser in Settings → Devices on your first mate's computer."},
   {"said":{"m":"devicesBrowserPageNoKeys"},"words":"This browser cannot keep a key, so it cannot pair. Open the link in a current Chrome, Edge, Firefox or Safari, outside a private window."},
   {"said":{"m":"devicesBrowserPageNotPaired"},"words":"This browser is not paired with your first mate. Open a link from + A browser in Settings → Devices on your first mate's computer."},

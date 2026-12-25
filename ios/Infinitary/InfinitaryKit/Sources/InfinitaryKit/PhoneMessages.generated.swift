@@ -1964,6 +1964,7 @@ public enum PhoneMessages {
     public static func `devicesBrowserNameOn`(`browser`: String, `system`: String) -> String { PhoneWords.format("devicesBrowserNameOn", [`browser`, `system`]) }
     public static func `devicesBrowserNotAllowed`() -> String { PhoneWords.format("devicesBrowserNotAllowed", []) }
     public static func `devicesBrowserOpen`() -> String { PhoneWords.format("devicesBrowserOpen", []) }
+    public static func `devicesBrowserPageBlocked`() -> String { PhoneWords.format("devicesBrowserPageBlocked", []) }
     public static func `devicesBrowserPageExpired`() -> String { PhoneWords.format("devicesBrowserPageExpired", []) }
     public static func `devicesBrowserPageNoKeys`() -> String { PhoneWords.format("devicesBrowserPageNoKeys", []) }
     public static func `devicesBrowserPageNotPaired`() -> String { PhoneWords.format("devicesBrowserPageNotPaired", []) }
@@ -12248,6 +12249,7 @@ extension PhoneWords {
         "devicesBrowserNameOn": ["browser", "system"],
         "devicesBrowserNotAllowed": [],
         "devicesBrowserOpen": [],
+        "devicesBrowserPageBlocked": [],
         "devicesBrowserPageExpired": [],
         "devicesBrowserPageNoKeys": [],
         "devicesBrowserPageNotPaired": [],

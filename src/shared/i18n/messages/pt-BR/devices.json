@@ -72,6 +72,7 @@
   "devicesBrowserNameOn": "{browser} em {system}",
   "devicesBrowserNotAllowed": "A política da sua organização não permite que nenhum navegador abra seu imediato.",
   "devicesBrowserOpen": "Abrir",
+  "devicesBrowserPageBlocked": "Seu navegador bloqueou uma página que seu imediato abriu. Abra-a aqui:",
   "devicesBrowserPageExpired": "Este link expirou. Crie um novo com + Um navegador em Ajustes → Dispositivos, no computador do seu imediato.",
   "devicesBrowserPageNoKeys": "Este navegador não consegue guardar uma chave, então não pode ser pareado. Abra o link em uma versão atual do Chrome, Edge, Firefox ou Safari, fora de uma janela privada.",
   "devicesBrowserPageNotPaired": "Este navegador não está pareado com seu imediato. Abra um link de + Um navegador em Ajustes → Dispositivos, no computador do seu imediato.",

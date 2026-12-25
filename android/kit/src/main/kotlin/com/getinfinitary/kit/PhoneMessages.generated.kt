@@ -1964,6 +1964,7 @@ object PhoneMessages {
     fun `devicesBrowserNameOn`(`browser`: String, `system`: String): String = PhoneWords.format("devicesBrowserNameOn", listOf(`browser`, `system`))
     fun `devicesBrowserNotAllowed`(): String = PhoneWords.format("devicesBrowserNotAllowed", listOf())
     fun `devicesBrowserOpen`(): String = PhoneWords.format("devicesBrowserOpen", listOf())
+    fun `devicesBrowserPageBlocked`(): String = PhoneWords.format("devicesBrowserPageBlocked", listOf())
     fun `devicesBrowserPageExpired`(): String = PhoneWords.format("devicesBrowserPageExpired", listOf())
     fun `devicesBrowserPageNoKeys`(): String = PhoneWords.format("devicesBrowserPageNoKeys", listOf())
     fun `devicesBrowserPageNotPaired`(): String = PhoneWords.format("devicesBrowserPageNotPaired", listOf())

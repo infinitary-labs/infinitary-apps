@@ -72,6 +72,7 @@
   "devicesBrowserNameOn": "{browser} on {system}",
   "devicesBrowserNotAllowed": "Your organization's policy allows no browser to open your first mate.",
   "devicesBrowserOpen": "Open",
+  "devicesBrowserPageBlocked": "Your browser blocked a page your first mate opened. Open it here:",
   "devicesBrowserPageExpired": "This link expired. Make a new one with + A browser in Settings → Devices on your first mate's computer.",
   "devicesBrowserPageNoKeys": "This browser cannot keep a key, so it cannot pair. Open the link in a current Chrome, Edge, Firefox or Safari, outside a private window.",
   "devicesBrowserPageNotPaired": "This browser is not paired with your first mate. Open a link from + A browser in Settings → Devices on your first mate's computer.",

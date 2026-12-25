@@ -76111,6 +76111,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open`;
   }
+  function devicesBrowserPageBlocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حظر متصفحك صفحة فتحها نائب القبطان. افتحها من هنا:`;
+      case "cs":
+        return `Váš prohlížeč zablokoval stránku, kterou otevřel váš první důstojník. Otevřete ji tady:`;
+      case "de":
+        return `Dein Browser hat eine Seite blockiert, die dein erster Offizier geöffnet hat. Öffne sie hier:`;
+      case "es":
+        return `Tu navegador bloqueó una página que abrió tu primer oficial. Ábrela aquí:`;
+      case "fr":
+        return `Votre navigateur a bloqué une page ouverte par votre second. Ouvrez-la ici :`;
+      case "ja":
+        return `一等航海士が開いたページをブラウザがブロックしました。ここから開いてください：`;
+      case "ko":
+        return `일등항해사가 연 페이지를 브라우저가 차단했어요. 여기에서 여세요:`;
+      case "pl":
+        return `Twoja przeglądarka zablokowała stronę otwartą przez twojego pierwszego oficera. Otwórz ją tutaj:`;
+      case "pt-BR":
+        return `Seu navegador bloqueou uma página que seu imediato abriu. Abra-a aqui:`;
+      case "ru":
+        return `Ваш браузер заблокировал страницу, которую открыл ваш старпом. Откройте её здесь:`;
+      case "vi":
+        return `Trình duyệt đã chặn một trang mà thuyền phó của bạn mở. Hãy mở trang đó tại đây:`;
+      case "zh-Hans":
+        return `你的浏览器拦截了大副打开的页面。请在这里打开：`;
+      case "zh-Hant":
+        return `你的瀏覽器封鎖了大副開啟的頁面。請在這裡開啟：`;
+      case "en-XA":
+        return `[Ýöûŕ ƀŕöŵšéŕ ƀļöçķéð á þáĝé ýöûŕ ƒîŕšţ ɱáţé öþéñéð. Öþéñ îţ ĥéŕé: ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your browser blocked a page your first mate opened. Open it here:‬`;
+    }
+    return `Your browser blocked a page your first mate opened. Open it here:`;
+  }
   function devicesBrowserPageExpired() {
     switch (currentLanguage()) {
       case "ar":
@@ -350146,6 +350181,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesBrowserNameOn,
     devicesBrowserNotAllowed,
     devicesBrowserOpen,
+    devicesBrowserPageBlocked,
     devicesBrowserPageExpired,
     devicesBrowserPageNoKeys,
     devicesBrowserPageNotPaired,
@@ -359013,6 +359049,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesBrowserNameOn": ["browser", "system"],
     "devicesBrowserNotAllowed": [],
     "devicesBrowserOpen": [],
+    "devicesBrowserPageBlocked": [],
     "devicesBrowserPageExpired": [],
     "devicesBrowserPageNoKeys": [],
     "devicesBrowserPageNotPaired": [],

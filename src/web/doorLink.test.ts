@@ -1,0 +1,170 @@
+import { FRAME_REFUSAL } from "@shared/connection";
+import { PROTOCOL_VERSION } from "@shared/protocolVersion";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readStaged, StagedTexts } from "../core/connection/stagedText";
+import { DoorLink } from "./doorLink";
+import { HomePages } from "./homePages";
+
+/**
+ * From the careful review of the browser door (its browser-sign-in-opens-no-page
+ * and browser-long-message-drops-link findings): a paired browser opens the pages
+ * a computer's window would, and sends a long message in parts as it does.
+ */
+
+const MIB = 1024 * 1024;
+const SIGN_IN = {
+  url: "https://accounts.google.com/o/oauth2/v2/auth?client_id=example",
+  id: "return-1",
+  port: 51_703,
+};
+
+/** The first mate's end of the socket: what the page sent, and what it is told. */
+class Socket {
+  static readonly OPEN = 1;
+  static newest: Socket;
+  readonly readyState = Socket.OPEN;
+  readonly sent: string[] = [];
+  onopen?: () => void;
+  onmessage?: (message: { data: string }) => void;
+  constructor() {
+    Socket.newest = this;
+  }
+  send(text: string): void {
+    this.sent.push(text);
+  }
+  tell(frame: unknown): void {
+    this.onmessage?.({ data: JSON.stringify(frame) });
+  }
+}
+
+let opened: string[];
+let blocks: boolean;
+let pressed: boolean;
+
+beforeEach(() => {
+  opened = [];
+  blocks = false;
+  pressed = true;
+  vi.stubGlobal("WebSocket", Socket);
+  vi.stubGlobal("fetch", async () => Response.json({ nonce: "n".repeat(43) }));
+  vi.stubGlobal("navigator", {
+    userActivation: {
+      get isActive() {
+        return pressed;
+      },
+    },
+  });
+  vi.stubGlobal("window", {
+    open: (url: string) => {
+      if (blocks) return null;
+      opened.push(url);
+      return {};
+    },
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+async function connected(changes: string[] = ["message-picture-sets"]) {
+  const keys = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, [
+    "sign",
+    "verify",
+  ])) as CryptoKeyPair;
+  const blocked: string[] = [];
+  const pages = new HomePages({ blocked: (url) => blocked.push(url), changed: () => {} });
+  const before = Socket.newest;
+  const link = new DoorLink({
+    facts: {
+      scripts: ["/assets/index.js"],
+      styles: [],
+      origin: "http://localhost:47113",
+      protocolVersion: PROTOCOL_VERSION,
+      appVersion: "0.8.21",
+    },
+    key: { browserId: "browser-4b7d1e2a-9c3f-4e6a-8d21-5f0c7b9a3e14", keys },
+    onPush: (channel, payload, replayed) => pages.heard(channel, payload, replayed),
+    onContact: () => {},
+    onDropped: () => {},
+    onEnding: () => {},
+    onControlOff: () => {},
+  });
+  link.start();
+  await vi.waitFor(() => expect(Socket.newest).not.toBe(before));
+  const socket = Socket.newest;
+  socket.tell({
+    t: "welcome",
+    epoch: "epoch-1",
+    seq: 7,
+    access: "full",
+    catchUp: "replay",
+    changes,
+  });
+  return { link, socket, pages, blocked };
+}
+
+describe("a page the first mate opens, in a paired browser", () => {
+  it("opens a sign-in's page in the tab just pressed, and asks for its return until it ends", async () => {
+    const { socket, pages } = await connected();
+    socket.tell({ t: "push", seq: 8, channel: "inf:app:sign-in-page", payload: SIGN_IN });
+    expect(opened).toEqual([SIGN_IN.url]);
+    expect(pages.waiting()).toBe("return-1");
+    socket.tell({ t: "push", seq: 9, channel: "inf:app:sign-in-ended", payload: { id: "other" } });
+    expect(pages.waiting()).toBe("return-1");
+    socket.tell({
+      t: "push",
+      seq: 10,
+      channel: "inf:app:sign-in-ended",
+      payload: { id: "return-1" },
+    });
+    expect(pages.waiting()).toBeNull();
+  });
+
+  it("opens none a welcome sent again, nor one another tab or computer asked for", async () => {
+    const { socket, blocked } = await connected();
+    const page = { url: "https://example.com/consent" };
+    socket.tell({ t: "push", seq: 7, channel: "inf:app:open-page", payload: page });
+    pressed = false;
+    socket.tell({ t: "push", seq: 8, channel: "inf:app:open-page", payload: page });
+    expect(opened).toEqual([]);
+    expect(blocked).toEqual([]);
+    pressed = true;
+    socket.tell({ t: "push", seq: 9, channel: "inf:app:open-page", payload: page });
+    expect(opened).toEqual([page.url]);
+  });
+
+  it("offers the address of one the browser blocked", async () => {
+    const { socket, blocked } = await connected();
+    blocks = true;
+    socket.tell({ t: "push", seq: 8, channel: "inf:app:sign-in-page", payload: SIGN_IN });
+    expect(blocked).toEqual([SIGN_IN.url]);
+  });
+});
+
+describe("a request past half a frame, from a paired browser", () => {
+  const picture = (bytes: number) => ({ mimeType: "image/png", data: "A".repeat(bytes) });
+
+  it("leaves in parts the first mate puts back whole", async () => {
+    const { link, socket } = await connected();
+    const message = {
+      text: "What does the tide table say?",
+      images: [picture(20 * MIB), picture(13 * MIB)],
+    };
+    void link.invoke("inf:converse", [message]).catch(() => {});
+    const [first, second, request, ...more] = socket.sent.map((text) => JSON.parse(text));
+    expect(more).toEqual([]);
+    expect([first.t, second.t, request.t]).toEqual(["stage", "stage", "invoke"]);
+    const ahead = new StagedTexts();
+    ahead.hold(first);
+    ahead.hold(second);
+    const read = readStaged(request, request.channel, ahead.take(request.id));
+    // Compared as a boolean: a failed comparison would print 33 MB.
+    expect(JSON.stringify(read) === JSON.stringify([message])).toBe(true);
+  });
+
+  it("is refused with nothing sent when it cannot be packed, and the next one goes", async () => {
+    const { link, socket } = await connected([]);
+    await expect(link.invoke("inf:converse", [picture(65 * MIB)])).rejects.toThrow(FRAME_REFUSAL);
+    expect(socket.sent).toEqual([]);
+    void link.invoke("inf:cards:list", []).catch(() => {});
+    expect(socket.sent).toHaveLength(1);
+  });
+});

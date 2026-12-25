@@ -72,6 +72,7 @@
   "devicesBrowserNameOn": "{browser} trên {system}",
   "devicesBrowserNotAllowed": "Chính sách của tổ chức bạn không cho trình duyệt nào mở thuyền phó của bạn.",
   "devicesBrowserOpen": "Mở",
+  "devicesBrowserPageBlocked": "Trình duyệt đã chặn một trang mà thuyền phó của bạn mở. Hãy mở trang đó tại đây:",
   "devicesBrowserPageExpired": "Liên kết này đã hết hạn. Hãy tạo liên kết mới bằng + Một trình duyệt trong Cài đặt → Thiết bị trên máy tính của thuyền phó.",
   "devicesBrowserPageNoKeys": "Trình duyệt này không thể giữ khóa nên không thể ghép nối. Hãy mở liên kết trong phiên bản mới của Chrome, Edge, Firefox hoặc Safari, ngoài cửa sổ riêng tư.",
   "devicesBrowserPageNotPaired": "Trình duyệt này chưa được ghép nối với thuyền phó của bạn. Hãy mở một liên kết từ + Một trình duyệt trong Cài đặt → Thiết bị trên máy tính của thuyền phó.",

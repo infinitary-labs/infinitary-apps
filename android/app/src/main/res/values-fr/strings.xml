@@ -2314,6 +2314,7 @@
     <string name="devicesBrowserNameOn">%1$s sur %2$s</string>
     <string name="devicesBrowserNotAllowed">La stratégie de votre organisation n’autorise aucun navigateur à ouvrir votre second.</string>
     <string name="devicesBrowserOpen">Ouvrir</string>
+    <string name="devicesBrowserPageBlocked">Votre navigateur a bloqué une page ouverte par votre second. Ouvrez-la ici :</string>
     <string name="devicesBrowserPageExpired">Ce lien a expiré. Créez-en un nouveau avec + Un navigateur dans Réglages → Appareils sur l’ordinateur de votre second.</string>
     <string name="devicesBrowserPageNoKeys">Ce navigateur ne peut pas conserver de clé, il ne peut donc pas être associé. Ouvrez le lien dans une version récente de Chrome, Edge, Firefox ou Safari, hors d’une fenêtre de navigation privée.</string>
     <string name="devicesBrowserPageNotPaired">Ce navigateur n’est pas associé à votre second. Ouvrez un lien de + Un navigateur dans Réglages → Appareils sur l’ordinateur de votre second.</string>

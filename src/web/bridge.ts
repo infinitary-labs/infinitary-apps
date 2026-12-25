@@ -7,6 +7,7 @@ import {
   browserPairGrantSchema,
   browserPairRefusalSchema,
 } from "@shared/browsers";
+import { replayedPointing } from "@shared/events";
 import { textDirection } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
 import { computerLanguage, defaultLanguage, startLanguage } from "@shared/i18n/start";
@@ -16,9 +17,11 @@ import { WINDOW_ASK_LIVE } from "@shared/windowAsks";
 import { CallsOverLink } from "../main/callsHere";
 import { BrowserWatches, isBrowserWatchChannel } from "../main/view/browserWatches";
 import { createApi } from "../preload/api";
+import { showBlockedPage } from "./blockedPage";
 import { forgetKey, keepKey, keptKey, newKeys, publicKeyText } from "./browserKey";
 import { type DoorContact, DoorLink, type DoorWelcome } from "./doorLink";
 import { answerDoorAsk, FilePicks } from "./filePicks";
+import { HomePages, PAGE_PUSHES } from "./homePages";
 import { answerHere, installedKeymap, type StandInContext } from "./standIns";
 import { browserThisMac } from "./thisMac";
 
@@ -186,7 +189,12 @@ async function start(): Promise<void> {
       heardAt,
       caughtUp,
       linkBack,
+      signIn: pages.waiting(),
     });
+  const pages = new HomePages({
+    blocked: (url) => void showBlockedPage(url),
+    changed: () => push("inf:devices:this-mac", thisMac()),
+  });
   const picks = new FilePicks();
   // One page is one window: it goes only with its connection, whose end the first mate hears itself.
   const thisWindow = {
@@ -201,10 +209,14 @@ async function start(): Promise<void> {
   const link: DoorLink = new DoorLink({
     facts: page,
     key,
-    onPush: (channel, payload) => {
+    onPush: (channel, payload, replayed) => {
+      if (PAGE_PUSHES.has(channel as never)) return pages.heard(channel, payload, replayed);
       if (channel === "inf:browser:frame") return watches.show(payload);
       if (channel === "inf:call:live") return calls.heard(payload);
-      if (channel !== WINDOW_ASK_LIVE) return push(channel, payload);
+      if (channel !== WINDOW_ASK_LIVE) {
+        if (!replayedPointing(channel, payload, replayed)) push(channel, payload);
+        return;
+      }
       void answerDoorAsk(payload, key.browserId, picks, (id, answer) =>
         link.invoke("inf:view:answer", [id, answer]),
       );
@@ -220,7 +232,10 @@ async function start(): Promise<void> {
         Object.assign(globalThis, { [BROWSER_FRAME_BASE_GLOBAL]: base });
         heardAt = Date.now();
         welcomes++;
-        if (said.catchUp === "reload") caughtUp++;
+        if (said.catchUp === "reload") {
+          caughtUp++;
+          pages.startOver();
+        }
         if (welcomes > 1) linkBack++;
       }
       push("inf:devices:this-mac", thisMac());

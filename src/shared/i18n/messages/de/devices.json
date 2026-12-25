@@ -72,6 +72,7 @@
   "devicesBrowserNameOn": "{browser} auf {system}",
   "devicesBrowserNotAllowed": "Die Richtlinie deiner Organisation erlaubt keinem Browser, deinen ersten Offizier zu öffnen.",
   "devicesBrowserOpen": "Öffnen",
+  "devicesBrowserPageBlocked": "Dein Browser hat eine Seite blockiert, die dein erster Offizier geöffnet hat. Öffne sie hier:",
   "devicesBrowserPageExpired": "Dieser Link ist abgelaufen. Erstelle auf dem Computer deines ersten Offiziers mit + Einen Browser in Einstellungen → Geräte einen neuen.",
   "devicesBrowserPageNoKeys": "Dieser Browser kann keinen Schlüssel aufbewahren und sich deshalb nicht koppeln. Öffne den Link in einem aktuellen Chrome, Edge, Firefox oder Safari, außerhalb eines privaten Fensters.",
   "devicesBrowserPageNotPaired": "Dieser Browser ist nicht mit deinem ersten Offizier gekoppelt. Öffne auf dem Computer deines ersten Offiziers einen Link aus + Einen Browser in Einstellungen → Geräte.",

@@ -1871,6 +1871,7 @@
 "devicesBrowserNameOn" = "%1$@ v systému %2$@";
 "devicesBrowserNotAllowed" = "Zásady vaší organizace nedovolují žádnému prohlížeči otevřít vašeho prvního důstojníka.";
 "devicesBrowserOpen" = "Otevřít";
+"devicesBrowserPageBlocked" = "Váš prohlížeč zablokoval stránku, kterou otevřel váš první důstojník. Otevřete ji tady:";
 "devicesBrowserPageExpired" = "Platnost tohoto odkazu vypršela. Vytvořte nový pomocí „+ Prohlížeč“ v Nastavení → Zařízení na počítači vašeho prvního důstojníka.";
 "devicesBrowserPageNoKeys" = "Tento prohlížeč neumí uchovat klíč, takže se nemůže spárovat. Otevřete odkaz v aktuálním Chromu, Edgi, Firefoxu nebo Safari mimo anonymní okno.";
 "devicesBrowserPageNotPaired" = "Tento prohlížeč není spárovaný s vaším prvním důstojníkem. Otevřete odkaz z „+ Prohlížeč“ v Nastavení → Zařízení na počítači vašeho prvního důstojníka.";

@@ -1871,6 +1871,7 @@
 "devicesBrowserNameOn" = "%2$@의 %1$@";
 "devicesBrowserNotAllowed" = "조직 정책에 따라 어떤 브라우저도 일등항해사를 열 수 없어요.";
 "devicesBrowserOpen" = "열기";
+"devicesBrowserPageBlocked" = "일등항해사가 연 페이지를 브라우저가 차단했어요. 여기에서 여세요:";
 "devicesBrowserPageExpired" = "이 링크는 만료됐어요. 일등항해사가 있는 컴퓨터의 설정 → 기기에서 + 브라우저로 새 링크를 만드세요.";
 "devicesBrowserPageNoKeys" = "이 브라우저는 키를 보관할 수 없어서 페어링할 수 없어요. 비공개 창이 아닌 최신 Chrome, Edge, Firefox 또는 Safari에서 링크를 여세요.";
 "devicesBrowserPageNotPaired" = "이 브라우저는 일등항해사와 페어링되지 않았어요. 일등항해사가 있는 컴퓨터의 설정 → 기기에서 + 브라우저로 만든 링크를 여세요.";

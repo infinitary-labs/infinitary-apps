@@ -1871,6 +1871,7 @@
 "devicesBrowserNameOn" = "%2$@ の %1$@";
 "devicesBrowserNotAllowed" = "組織のポリシーにより、一等航海士を開けるブラウザはありません。";
 "devicesBrowserOpen" = "開く";
+"devicesBrowserPageBlocked" = "一等航海士が開いたページをブラウザがブロックしました。ここから開いてください：";
 "devicesBrowserPageExpired" = "このリンクは期限切れです。一等航海士のコンピューターの「設定 → デバイス」で「+ ブラウザ」から新しく作成してください。";
 "devicesBrowserPageNoKeys" = "このブラウザはキーを保存できないため、ペアリングできません。プライベートウインドウ以外で、最新の Chrome、Edge、Firefox、Safari のいずれかでリンクを開いてください。";
 "devicesBrowserPageNotPaired" = "このブラウザは一等航海士とペアリングされていません。一等航海士のコンピューターの「設定 → デバイス」にある「+ ブラウザ」のリンクを開いてください。";

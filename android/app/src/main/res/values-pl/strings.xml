@@ -2402,6 +2402,7 @@
     <string name="devicesBrowserNameOn">%1$s w systemie %2$s</string>
     <string name="devicesBrowserNotAllowed">Zasady twojej organizacji nie pozwalają żadnej przeglądarce otwierać twojego pierwszego oficera.</string>
     <string name="devicesBrowserOpen">Otwórz</string>
+    <string name="devicesBrowserPageBlocked">Twoja przeglądarka zablokowała stronę otwartą przez twojego pierwszego oficera. Otwórz ją tutaj:</string>
     <string name="devicesBrowserPageExpired">Ten link wygasł. Utwórz nowy za pomocą „+ Przeglądarka” w sekcji Ustawienia → Urządzenia na komputerze twojego pierwszego oficera.</string>
     <string name="devicesBrowserPageNoKeys">Ta przeglądarka nie może przechować klucza, więc nie da się jej sparować. Otwórz link w aktualnej wersji Chrome, Edge, Firefox lub Safari, poza oknem prywatnym.</string>
     <string name="devicesBrowserPageNotPaired">Ta przeglądarka nie jest sparowana z twoim pierwszym oficerem. Otwórz link z „+ Przeglądarka” w sekcji Ustawienia → Urządzenia na komputerze twojego pierwszego oficera.</string>

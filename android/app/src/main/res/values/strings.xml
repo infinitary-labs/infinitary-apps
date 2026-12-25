@@ -2226,6 +2226,7 @@
     <string name="devicesBrowserNameOn">%1$s on %2$s</string>
     <string name="devicesBrowserNotAllowed">Your organization\'s policy allows no browser to open your first mate.</string>
     <string name="devicesBrowserOpen">Open</string>
+    <string name="devicesBrowserPageBlocked">Your browser blocked a page your first mate opened. Open it here:</string>
     <string name="devicesBrowserPageExpired">This link expired. Make a new one with + A browser in Settings → Devices on your first mate\'s computer.</string>
     <string name="devicesBrowserPageNoKeys">This browser cannot keep a key, so it cannot pair. Open the link in a current Chrome, Edge, Firefox or Safari, outside a private window.</string>
     <string name="devicesBrowserPageNotPaired">This browser is not paired with your first mate. Open a link from + A browser in Settings → Devices on your first mate\'s computer.</string>

@@ -2314,6 +2314,7 @@
     <string name="devicesBrowserNameOn">%1$s em %2$s</string>
     <string name="devicesBrowserNotAllowed">A política da sua organização não permite que nenhum navegador abra seu imediato.</string>
     <string name="devicesBrowserOpen">Abrir</string>
+    <string name="devicesBrowserPageBlocked">Seu navegador bloqueou uma página que seu imediato abriu. Abra-a aqui:</string>
     <string name="devicesBrowserPageExpired">Este link expirou. Crie um novo com + Um navegador em Ajustes → Dispositivos, no computador do seu imediato.</string>
     <string name="devicesBrowserPageNoKeys">Este navegador não consegue guardar uma chave, então não pode ser pareado. Abra o link em uma versão atual do Chrome, Edge, Firefox ou Safari, fora de uma janela privada.</string>
     <string name="devicesBrowserPageNotPaired">Este navegador não está pareado com seu imediato. Abra um link de + Um navegador em Ajustes → Dispositivos, no computador do seu imediato.</string>

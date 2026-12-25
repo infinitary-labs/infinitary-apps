@@ -132,8 +132,6 @@ export const GOOGLE_ACCOUNTS = contractChange("google-accounts");
 export const GOOGLE_ACCOUNTS_UNREAD = "googleAccounts";
 /** The first Google account's connection id, the one an older view reads. */
 const FIRST_GOOGLE = "google";
-/** The person's own app for an MCP server's sign-in (`mcp-own-app.md`). */
-export const MCP_OWN_APPS = contractChange("mcp-own-app");
 /**
  * A view that reads the host an own app's code and secret go to in the
  * integrations view's `signingIn`, which an older view reads strictly.

@@ -156,6 +156,20 @@ Each field it never says is named with its reason (`BROWSER_NEVER_SAYS`,
 `src/web/thisMac.ts`),
 and `src/web/thisMac.test.ts` fails when a computer's window has one the page neither says nor names.
 
+## Pages it would open
+
+A page the first mate opens for a request, such as a sign-in's, reaches every tab and computer that controls it, and opens in a new tab here (`HomePages`,
+`src/web/homePages.ts`).
+Only the tab that was just pressed opens it, and never one a welcome sent again after a drop.
+When the browser blocks it, a strip at the bottom of the window shows its address to press (`showBlockedPage`,
+`src/web/blockedPage.ts`).
+A page cannot listen for a sign-in whose browser returns to the first mate's own loopback address,
+so until that sign-in ends, Settings → Integrations asks for the address the browser ended on (`docs/view.md`, "A sign-in that returns to the first mate's computer").
+
+A message with many pictures or long files leaves the page in parts, packed by the function a computer uses (`packInvokeFrames`;
+`docs/connection.md`,
+"A request longer than a frame").
+
 ## Watched pages and calls
 
 The page keeps two rules of a window over a connection with the desktop program's own code:

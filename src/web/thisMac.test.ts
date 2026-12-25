@@ -31,6 +31,7 @@ const said = (welcome: DoorWelcome | null) =>
     heardAt: 1,
     caughtUp: 0,
     linkBack: 1,
+    signIn: "return-1",
   });
 
 describe("the first mate's computer in a paired browser", () => {

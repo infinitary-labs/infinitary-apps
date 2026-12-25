@@ -47,7 +47,8 @@ export function isCrewSignIn(recordName: string): boolean {
  * Where a crewmate's program keeps its own conversations, by its record
  * folder: the whole of its program folder. Its databases hold every word the
  * crewmate read, in a format Google does not publish, so words from outside
- * leave it only with the folder (docs/task-retention.md, "Words from outside").
+ * leave it only with the folder (docs/task-retention.md, "The Antigravity
+ * program's own conversations").
  */
 export function crewStore(recordDir: string): string {
   return join(recordDir, CREW_HOME_NAME);

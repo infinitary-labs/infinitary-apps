@@ -108,8 +108,9 @@ export class SetAsideEverywhere implements SetAsideOutside {
 
 /**
  * The task folders set aside, as the home cleans them: the Antigravity
- * program's folders in those here go now, since a move or join sets folders aside only around a start,
- * and the words from outside of every place at the outside-data pass.
+ * program's folders in those here go now, since a move or join sets folders
+ * aside only around a start, and the words from outside of every place go at
+ * the outside-data pass.
  */
 export function homeSetAsideWords(
   homeData: string,

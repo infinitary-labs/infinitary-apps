@@ -147,9 +147,16 @@ La primera vez que lo usas, pregunta antes de una descarga única de su modelo d
 Aunque tu primer oficial se ejecute en otra computadora, el audio no sale de la computadora en la que dictas.
 Cada computadora tiene su propia tecla de dictado, su propio interruptor y su propio modelo de voz.
 
+## Una tarjeta que usa tu cámara o tu micrófono {#a-card-that-uses-your-camera-or-microphone}
+
+Lo que una tarjeta ve u oye con una cámara o un micrófono que permitiste se queda en esa computadora hasta que presionas algo en la tarjeta.
+Al presionar, puede enviarse un poco de eso como parte de tu respuesta, como una puntuación, un movimiento o un momento de sonido.
+Va a tu primer oficial o al tripulante que escribió la tarjeta, y por tanto al proveedor a través del que piensan.
+Consulta [Una tarjeta que usa tu cámara o tu micrófono](/es/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
+
 ## Llamadas con tu primer oficial {#calls-with-your-first-mate}
 
-Una llamada es la única vez que tu voz sale de tu computadora.
+Una llamada envía tu voz mientras hablas.
 Mientras dura una llamada que iniciaste, lo que dices, el título, el texto y las opciones de la tarjeta que tienes delante, el título, el título de la tarea y la clave de la tarea de cada una de tus tarjetas abiertas, y las respuestas habladas de tu primer oficial van al modelo de voz en vivo que elegiste, con tu propio inicio de sesión o tu clave: a xAI para Grok Voice, a Google para Gemini, a OpenAI para GPT-Live y GPT-Realtime, a Amazon para Nova Sonic, o a OpenRouter, que los pasa a xAI.
 GPT-Live, que solo habla, no recibe la lista de tus tarjetas abiertas.
 Elegir un modelo también hace una breve llamada de prueba, que envía palabras fijas, no tu voz.

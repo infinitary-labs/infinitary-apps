@@ -147,9 +147,16 @@ Bei der ersten Nutzung fragt es, bevor es einmalig sein Sprachmodell herunterlä
 Auch wenn dein erster Offizier auf einem anderen Computer läuft, bleibt der Ton auf dem Computer, in den du sprichst.
 Jeder Computer hat seine eigene Diktattaste, seinen eigenen Schalter und sein eigenes Sprachmodell.
 
+## Eine Karte, die deine Kamera oder dein Mikrofon verwendet {#a-card-that-uses-your-camera-or-microphone}
+
+Was eine Karte über eine Kamera oder ein Mikrofon sieht oder hört, die du erlaubt hast, bleibt auf diesem Computer, bis du etwas in der Karte drückst.
+Ein Druck kann ein wenig davon als Teil deiner Antwort senden, etwa einen Punktestand, eine Bewegung oder einen Moment Ton.
+Es geht an deinen ersten Offizier oder das Crewmitglied, das die Karte geschrieben hat, und damit an den Anbieter, über den sie denken.
+Siehe [Eine Karte, die deine Kamera oder dein Mikrofon verwendet](/de/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
+
 ## Anrufe mit deinem ersten Offizier {#calls-with-your-first-mate}
 
-Ein Anruf ist das einzige Mal, dass deine Stimme deinen Computer verlässt.
+Ein Anruf sendet deine Stimme, während du sprichst.
 Während ein Anruf läuft, den du gestartet hast, gehen das, was du sagst, Titel, Text und Auswahlmöglichkeiten der Karte vor dir, Titel, Aufgabentitel und Aufgabenkürzel jeder deiner offenen Karten sowie die gesprochenen Antworten deines ersten Offiziers mit deiner eigenen Anmeldung oder deinem Schlüssel an das Live-Sprachmodell, das du gewählt hast: an xAI für Grok Voice, an Google für Gemini, an OpenAI für GPT-Live und GPT-Realtime, an Amazon für Nova Sonic oder an OpenRouter, das sie an xAI weitergibt.
 GPT-Live, das nur spricht, bekommt keine Liste deiner offenen Karten.
 Beim Wählen eines Modells läuft außerdem ein kurzer Testanruf, der feste Worte sendet, nicht deine Stimme.

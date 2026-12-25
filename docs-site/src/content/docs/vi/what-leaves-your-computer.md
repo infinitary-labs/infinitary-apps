@@ -147,9 +147,16 @@ Lần đầu bạn dùng, tính năng này hỏi trước khi tải xuống mộ
 Ngay cả khi thuyền phó chạy trên máy tính khác, âm thanh vẫn không rời khỏi máy tính bạn dùng để đọc chính tả.
 Mỗi máy tính có phím đọc chính tả, công tắc và mô hình giọng nói riêng.
 
+## Thẻ dùng camera hoặc micro của bạn {#a-card-that-uses-your-camera-or-microphone}
+
+Những gì thẻ thấy hoặc nghe qua camera hoặc micro bạn đã cho phép vẫn ở trên máy tính đó cho đến khi bạn nhấn vào thứ gì đó trong thẻ.
+Một lần nhấn có thể gửi đi một phần nhỏ trong đó cùng với câu trả lời của bạn, chẳng hạn điểm số, một chuyển động hoặc một khoảnh khắc âm thanh.
+Phần đó đến thuyền phó hoặc thủy thủ đã viết thẻ, và vì thế đến nhà cung cấp mà họ dùng để suy nghĩ.
+Xem [Thẻ dùng camera hoặc micro của bạn](/vi/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
+
 ## Cuộc gọi với thuyền phó của bạn {#calls-with-your-first-mate}
 
-Cuộc gọi là lần duy nhất giọng nói của bạn rời khỏi máy tính của bạn.
+Cuộc gọi gửi giọng nói của bạn đi trong lúc bạn nói.
 Trong lúc một cuộc gọi do bạn bắt đầu đang diễn ra, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, tiêu đề, tên tác vụ và mã khóa tác vụ của từng thẻ đang mở, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến mô hình giọng nói trực tiếp bạn đã chọn, bằng đăng nhập hoặc khóa của chính bạn: đến xAI với Grok Voice, Google với Gemini, OpenAI với GPT-Live và GPT-Realtime, Amazon với Nova Sonic, hoặc OpenRouter, rồi OpenRouter chuyển tiếp đến xAI.
 GPT-Live, vốn chỉ nói chuyện, không nhận danh sách các thẻ đang mở của bạn.
 Việc chọn một mô hình cũng thực hiện một cuộc gọi thử ngắn, gửi những lời cố định chứ không phải giọng nói của bạn.

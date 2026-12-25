@@ -147,9 +147,16 @@ La première fois que vous l’utilisez, elle demande avant de télécharger une
 Même si votre second fonctionne sur un autre ordinateur, le son ne quitte pas celui sur lequel vous dictez.
 Chaque ordinateur a sa propre touche de dictée, son propre interrupteur et son propre modèle vocal.
 
+## Une carte qui utilise votre caméra ou votre micro {#a-card-that-uses-your-camera-or-microphone}
+
+Ce qu’une carte voit ou entend par une caméra ou un micro que vous avez autorisé reste sur cet ordinateur jusqu’à ce que vous appuyiez sur un élément de la carte.
+Cet appui peut en envoyer une petite partie avec votre réponse, comme un score, un mouvement ou un instant de son.
+Elle va à votre second ou à l’équipier qui a écrit la carte, et donc au fournisseur avec lequel ils réfléchissent.
+Voir [Une carte qui utilise votre caméra ou votre micro](/fr/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
+
 ## Les appels avec votre second {#calls-with-your-first-mate}
 
-Un appel est le seul moment où votre voix quitte votre ordinateur.
+Un appel envoie votre voix pendant que vous parlez.
 Pendant un appel que vous avez lancé, ce que vous dites, le titre, le texte et les choix de la carte devant vous, le titre, le titre de tâche et la clé de tâche de chacune de vos cartes ouvertes, ainsi que les réponses parlées de votre second, vont au modèle de voix en direct que vous avez choisi, avec votre propre connexion ou clé : à xAI pour Grok Voice, à Google pour Gemini, à OpenAI pour GPT-Live et GPT-Realtime, à Amazon pour Nova Sonic, ou à OpenRouter, qui les transmet à xAI.
 GPT-Live, qui ne fait que parler, ne reçoit pas la liste de vos cartes ouvertes.
 Choisir un modèle passe aussi un court appel de test, qui envoie des mots fixes, pas votre voix.

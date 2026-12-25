@@ -147,9 +147,16 @@ The first time you use it, it asks before a one-time download of its speech mode
 Even when your first mate runs on another computer, the computer you speak into keeps the audio to itself.
 Each computer has its own dictation key, switch and speech model.
 
+## A card that uses your camera or microphone
+
+What a card sees or hears through a camera or microphone you allowed stays on that computer until you press something in the card.
+A press can send a little of it as part of your answer, such as a score, a movement or a moment of sound.
+It goes to your first mate or the crewmate who wrote the card, and so to the provider they think through.
+See [A card that uses your camera or microphone](/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
+
 ## Calls with your first mate
 
-A call is the one time your voice leaves your computer.
+A call sends your voice out as you speak.
 While a call you started is on, what you say, the title, words and choices of the card in front of you, the title, task title and task key of each of your open cards, and your first mate's spoken replies go to the live voice model you picked, with your own sign-in or key: to xAI for Grok Voice, Google for Gemini, OpenAI for GPT-Live and GPT-Realtime, Amazon for Nova Sonic, or OpenRouter, which passes them on to xAI.
 GPT-Live, which only talks, gets no list of your open cards.
 Picking a model also holds one short test call, which sends fixed words, not your voice.

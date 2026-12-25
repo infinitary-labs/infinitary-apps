@@ -147,9 +147,16 @@ Na primeira vez que você o usa, ele pergunta antes de baixar, uma única vez, o
 Mesmo quando o imediato roda em outro computador, o áudio não sai do computador em que você dita.
 Cada computador tem sua própria tecla de ditado, seu próprio botão para ativá-lo e seu próprio modelo de fala.
 
+## Um cartão que usa sua câmera ou seu microfone {#a-card-that-uses-your-camera-or-microphone}
+
+O que um cartão vê ou ouve por uma câmera ou um microfone que você permitiu fica naquele computador até você pressionar algo no cartão.
+Ao pressionar, um pouco disso pode ser enviado como parte da sua resposta, como uma pontuação, um movimento ou um instante de som.
+Isso vai para o seu imediato ou para o tripulante que escreveu o cartão e, portanto, para o provedor por meio do qual eles pensam.
+Veja [Um cartão que usa sua câmera ou seu microfone](/pt-br/cards-and-decisions/#a-card-that-uses-your-camera-or-microphone).
+
 ## Ligações com o seu imediato {#calls-with-your-first-mate}
 
-Uma ligação é a única vez em que a sua voz sai do seu computador.
+Uma ligação envia a sua voz enquanto você fala.
 Durante uma ligação que você iniciou, o que você diz, o título, o texto e as opções do cartão à sua frente, o título, o título da tarefa e a chave da tarefa de cada cartão aberto e as respostas faladas do seu imediato vão para o modelo de voz ao vivo que você escolheu, com o seu próprio login ou chave: para a xAI no Grok Voice, o Google no Gemini, a OpenAI no GPT-Live e no GPT-Realtime, a Amazon no Nova Sonic, ou o OpenRouter, que os repassa à xAI.
 O GPT-Live, que só conversa, não recebe a lista dos seus cartões abertos.
 Escolher um modelo também faz uma breve ligação de teste, que envia palavras fixas, não a sua voz.

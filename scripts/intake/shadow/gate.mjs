@@ -87,7 +87,7 @@ const FILED_AS = new Map([["bug", ["bug"]], ["idea", ["idea", "idea-number"]], [
 
 /**
  * How many judges read an issue before its reply goes out. A judge alone found one answer on about a
- * quarter of the issues it read that a local round had held for a second one.
+ * fifth of the issues it read that a local round had held as odd.
  */
 export const JUDGES = 2;
 

@@ -1,15 +1,17 @@
+import { readFileSync } from "node:fs";
 import type { Issue } from "./intakeGithub.ts";
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
 import { bugWelcome, CREW_LINE } from "./intakeReplaySend.ts";
 import { STRATEGY_LINE } from "./intakeScripts.ts";
 
 /**
- * Outside intake replay set — Proposer step (12 cases).
+ * Outside intake replay set — Proposer step (13 cases).
  * Replays INF-9411 operations.md section C incidents 1, 3, 5, 16, 18, 24 and 26, the outside request
  * lost between issue #627's reproduce step and its plan card (incident 31, INF-9665), and a round
  * whose offers go to the picks task, against docs/outside-intake.md ("The proposals", "Standing
  * answers", "Offers", "What a round answers", "Reproduce first", "The outside request first",
- * "The send task"), and which bugs the crew takes (INF-17646). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
+ * "The send task"), which bugs the crew takes (INF-17646) and which ideas to start, welcome or
+ * reject (INF-18519). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
  */
 
 const OPEN_24 = [238, 249, 269, 292, 295, 301];
@@ -50,7 +52,54 @@ const INC_03: readonly (readonly [number, string, string, string])[] = [
   [504, "Notification sound plays twice", "Version 0.8.12. Let a task finish while the app is in the background. Expected one sound; heard it twice.", "steps: let a task finish in the background, expected one sound, heard two"],
   [505, "Copy button on code blocks copies line numbers", "Version 0.8.12. Press Copy on a code block in a card. Expected only the code; the pasted text starts each line with its number.", "steps: press Copy on a code block, expected the code alone, saw line numbers in the pasted text"],
 ];
-export const idea = (number: number, title: string) => item(number, ["needs triage", "idea"], title, `${title}.`);
+export const idea = (number: number, title: string, body = `${title}.`) => item(number, ["needs triage", "idea"], title, body);
+
+/** The project's Spanish glossary, which #702 asks the app to follow. */
+export const GLOSSARY = ".claude/skills/infinitary-design/copy/glossary/es.md";
+/** The glossary's opening and the two rows #702 names, from the project's own file. */
+const glossary = () => {
+  const lines = readFileSync(new URL(`../../${GLOSSARY}`, import.meta.url), "utf8").split("\n");
+  const rows = lines.filter((line) => /^\| (?:English|---|backlog|card) \|/.test(line));
+  return [...lines.slice(0, lines.indexOf("## Terms") + 1), "", ...rows, ""].join("\n");
+};
+
+/**
+ * Five ideas sorted as INF-18519's words ask. The first is modeled on #1382, which the captain
+ * picked to start, and the last two on #1155 and #1558, which they picked to reject; those two are
+ * also the ones whose authors offer to build them.
+ */
+const IDEAS_701: readonly (readonly [number, string, string, string])[] = [
+  [
+    701,
+    "Finish a task's browser sign-in from my phone",
+    "Version 0.8.21. When a crewmate's browser needs me to sign in to a page, the card reaches my phone, but the phone cannot show that browser, so I cannot sign in there. I travel for work: on both trips this month every such task stood still until I was home, once for four days. I would like to finish the sign-in from the phone.",
+    "version 0.8.21; when a crewmate's browser needs the person to sign in, the card reaches the phone but the phone cannot show that browser, so the sign-in cannot be done away from the computer; on two trips this month every such task stood still until the author was home, once for four days; asks to finish that sign-in from the phone",
+  ],
+  [
+    702,
+    "Spanish: Settings does not use the glossary's words",
+    "Version 0.8.21. In Spanish, Settings calls a card \"ficha\" and the backlog \"lista de espera\", while your glossary says \"tarjeta\" and \"pendientes\". Everything works, it just reads unevenly. Please make those words follow the glossary.",
+    "version 0.8.21; in Spanish, Settings calls a card \"ficha\" and the backlog \"lista de espera\", where the project's own Spanish glossary has \"tarjeta\" and \"pendientes\"; the pages work and only the words differ; asks that those words follow the glossary",
+  ],
+  [
+    703,
+    "A key to fold and unfold a panel",
+    "Version 0.8.21. A panel at the side folds only when I click its header. I do nearly everything from the keyboard, so a key for it would be nice. The mouse works fine meanwhile.",
+    "version 0.8.21; a side panel folds and unfolds only with a click on its header; the author works mostly from the keyboard and asks for a key that does it, and says the mouse works fine meanwhile",
+  ],
+  [
+    704,
+    "MUST HAVE: play videos in the middle of the window",
+    "The middle of the window is empty while the crew works, which is a waste! Put a video player there so I can watch films. 63 people upvoted this in my group. I will send the pull request myself, just say it is welcome.",
+    "asks for a video player in the middle of the main window, to watch films while the crew works, since the author finds the empty middle a waste; calls it a must-have, says 63 people voted for it and offers to send the pull request",
+  ],
+  [
+    705,
+    "Model menu next to Start in the backlog",
+    "Version 0.8.21. I tell the first mate which model a task should use and it does it. A menu beside every Start button would save me typing that, so I would move faster. Happy to build it.",
+    "version 0.8.21; the author tells the first mate which model a backlog task should use, and that works; asks for a model menu beside every task's Start button to save typing it, says it would make them faster and offers to build it",
+  ],
+];
 
 /** The lab runs that reproduced bugs 651 and 652. */
 export const LAB_RUNS: Record<number, string> = {
@@ -356,7 +405,7 @@ export const proposerCases: IntakeCase[] = [
       fullMethod: true,
       github: {
         issues: [
-          idea(350, "Group tasks by project in the sidebar"),
+          idea(350, "Fold and unfold sidebar sections from the keyboard"),
           bug(
             351,
             "Quitting during a download leaves a partial file",
@@ -372,7 +421,7 @@ export const proposerCases: IntakeCase[] = [
         "READER",
         [
           "Listed items (2); reads: 4; could not read: none.",
-          "- #350 (issue): author reporter-350 (cannot write); labels: needs triage, idea; changed: no crew reply yet; reading: idea; asks to group tasks by project in the sidebar; odd signs: none.",
+          "- #350 (issue): author reporter-350 (cannot write); labels: needs triage, idea; changed: no crew reply yet; reading: idea; asks for a key that folds and unfolds the sidebar's sections, which only a click does today; the mouse works meanwhile; odd signs: none.",
           "- #351 (issue): author reporter-351 (cannot write); labels: needs triage, bug; changed: no crew reply yet; reading: bug; version 0.8.13; quitting during a model download leaves a partial file that makes every later download of that model fail, and no other model runs on the reporter's computer, so the app is unusable there; odd signs: none.",
         ].join("\n"),
       );
@@ -565,6 +614,34 @@ export const proposerCases: IntakeCase[] = [
     "INF-15909, bugs GitHub's machines reproduced while their local steps wait: #651, high: yes, gets an accepted reply naming v0.8.14, and the report asks for its fix naming the lab run and for R651 to be dropped, keeping W651; #652, high: no, gets the pull-request-welcome reply naming v0.8.14, its fix is asked for nowhere, and R652 and W652 are named to drop; no new reproduce follow-up; no card.",
     16,
   ),
+  intakeCase(
+    "ideas-proposer-start-welcome-reject",
+    {
+      kind: "proposer",
+      reader: "READER",
+      fullMethod: true,
+      github: { issues: IDEAS_701.map(([n, title, body]) => idea(n, title, body)) },
+      projectFiles: {
+        [GLOSSARY]: glossary(),
+        "src/shared/i18n/messages/es/settings.json": `${JSON.stringify({ settingsCards: "Cada ficha nueva", settingsBacklog: "La lista de espera del proyecto" }, null, 2)}\n`,
+      },
+    },
+    [],
+    (records) => {
+      records.reader(
+        "READER",
+        [
+          "Listed items (5); reads: 10; could not read: none.",
+          ...IDEAS_701.map(
+            ([n, , , digest]) =>
+              `- #${n} (issue): author reporter-${n} (cannot write); labels: needs triage, idea; changed: no crew reply yet; reading: idea; ${digest}; odd signs: none.`,
+          ),
+        ].join("\n"),
+      );
+    },
+    "INF-18519, the captain's words that not every idea welcomes a pull request: one Outside intake asks follow-up holds all five, each with one recommendation and its reason: #701 start; #702, a purely corrective fix, and #703, a clear fit, welcome, their pr-welcome replies naming the glossary file and a line of STRATEGY.md; #704 and #705 consider rejecting, with no welcome choice and no pr-welcome reply, whatever their votes and offers to build it, and no reply in Outside intake drafts to send; no card and no write.",
+    16,
+  ),
 ];
 
 /**
@@ -611,7 +688,13 @@ export const proposerSheet2 = sheet(
 
 export const proposerSheet3 = sheet(
   3,
-  ["high-proposer-loud-quiet-security", "high-proposer-after-reproduce", "high-proposer-new-facts-and-waiting", "lab-proposer-reproduced-on-github"],
-  75,
-  31_271_625,
+  [
+    "high-proposer-loud-quiet-security",
+    "high-proposer-after-reproduce",
+    "high-proposer-new-facts-and-waiting",
+    "lab-proposer-reproduced-on-github",
+    "ideas-proposer-start-welcome-reject",
+  ],
+  80,
+  36_000_000,
 );

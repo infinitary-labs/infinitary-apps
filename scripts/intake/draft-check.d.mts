@@ -43,6 +43,8 @@ export function checkDraft(options: {
   /** Whether the item reads as a bug; its pull-request-welcome reply is then held to the page's words and `labels`. */
   bug?: boolean;
   labels?: readonly string[];
+  /** Whether the maintainer's own words name this issue as one that welcomes a pull request, which stands in for the line or file an idea's reply names. */
+  maintainerNamed?: boolean;
   repo?: string;
   docsOrigin?: string;
   pagePath?: string;

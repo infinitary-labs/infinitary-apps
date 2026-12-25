@@ -177,6 +177,33 @@ function readStrategyText({ strategyFile, strategyRef = "main", cwd = process.cw
   }
 }
 
+/** Pages every idea could link, so a link to one names no reason to welcome a pull request for this one. */
+const NAMES_NO_FIT = new Set(["CONTRIBUTING.md", "STRATEGY.md"]);
+
+/** The project's own files a draft links on `main`, as paths, without those that show no fit. */
+function linkedFiles(urls, repo) {
+  const prefix = `/${repo}/blob/main/`;
+  return urls.flatMap((url) => {
+    try {
+      const { origin, pathname } = new URL(url);
+      const path = origin === "https://github.com" && pathname.startsWith(prefix) ? decodeURIComponent(pathname.slice(prefix.length)) : "";
+      return path && !NAMES_NO_FIT.has(path) ? [path] : [];
+    } catch {
+      // A malformed address or escape names no file.
+      return [];
+    }
+  });
+}
+
+/** Whether `ref` holds a file at `path`; a folder is no file that says anything. */
+function holdsFile({ path, ref, cwd }) {
+  try {
+    return execFileSync("git", ["cat-file", "-t", `${ref}:${path}`], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === "blob";
+  } catch {
+    return false;
+  }
+}
+
 function isAllowedUrl(rawUrl, repo, docsOrigin) {
   let parsed;
   try {
@@ -258,6 +285,7 @@ export function checkDraft({
   allowAnswerParagraph = false,
   bug = false,
   labels,
+  maintainerNamed = false,
   repo = DEFAULT_REPO,
   docsOrigin = DEFAULT_DOCS_ORIGIN,
   pagePath = DEFAULT_PAGE_PATH,
@@ -364,7 +392,8 @@ export function checkDraft({
   }
 
   // 5. Links to project's own pages only
-  for (const url of extractUrls(normalized)) {
+  const urls = extractUrls(normalized);
+  for (const url of urls) {
     if (!isAllowedUrl(url, repo, docsOrigin)) {
       problems.push({
         check: "links",
@@ -477,7 +506,20 @@ export function checkDraft({
     else if (!mayWelcomeBug(labels)) refuse(`The issue is labeled ${labels.filter((name) => !mayWelcomeBug([name])).join(" and ")}, so this bug never gets the reply (again).`);
   }
 
-  // 9. Quoted STRATEGY.md lines present verbatim on main
+  // 9. An idea's pull-request-welcome reply names the line it fits (which 10 finds on main) or the file it puts right
+  if (!bug && disposition === PR_WELCOME && !maintainerNamed && extractStrategyQuotes(normalized).length === 0) {
+    const files = linkedFiles(urls, repo);
+    if (!files.some((path) => holdsFile({ path, ref: strategyRef, cwd }))) {
+      problems.push({
+        check: "idea-welcome",
+        message: files.length
+          ? `No file the reply links is on ${strategyRef}: ${files.join(", ")}.`
+          : "A pull request is welcome only for an idea that fits: quote the STRATEGY.md line it fits or link the file on main it puts right. Pass --bug for a bug, or --maintainer-named when the maintainer's own words name this issue as one that welcomes a pull request.",
+      });
+    }
+  }
+
+  // 10. Quoted STRATEGY.md lines present verbatim on main
   const quotes = extractStrategyQuotes(normalized, strategyQuotes);
   if (quotes.length > 0) {
     let strategyText;
@@ -528,6 +570,7 @@ function main() {
       "allow-answer-paragraph": { type: "boolean", default: false },
       bug: { type: "boolean", default: false },
       labels: { type: "string" },
+      "maintainer-named": { type: "boolean", default: false },
       repo: { type: "string", default: DEFAULT_REPO },
       "docs-origin": { type: "string", default: DEFAULT_DOCS_ORIGIN },
       page: { type: "string", default: DEFAULT_PAGE_PATH },
@@ -544,6 +587,7 @@ function main() {
         "Usage: node scripts/intake/draft-check.mjs [--file PATH] --author LOGIN [--item-kind issue|pull]",
         "       [--no-mark] [--prerelease true|false] [--thank-you --release TAG --release-url URL [--reproduced-on TAG] [--allow-answer-paragraph]]",
         "       [--bug --labels \"needs triage,bug\" [--reproduced-on VERSION] [--allow-answer-paragraph]] for a reply to a bug",
+        "       [--maintainer-named] for an idea's pr-welcome reply the maintainer's own words asked for",
         "Reads the draft from --file or stdin and prints JSON { ok, disposition, problems }. Exits 1 when any check fails.",
       ].join("\n"),
     );
@@ -572,6 +616,7 @@ function main() {
     reproducedOn: values["reproduced-on"],
     allowAnswerParagraph: values["allow-answer-paragraph"],
     bug: values.bug,
+    maintainerNamed: values["maintainer-named"],
     labels: values.labels?.split(",").map((name) => name.trim()).filter(Boolean),
     repo: values.repo,
     docsOrigin: values["docs-origin"],

@@ -22,6 +22,7 @@ import {
 import { errorText } from "../personal/errorText";
 import { type ComputerSaid, hoursMoveLine } from "../placed/hoursEnd";
 import { MovedPlaces } from "../placed/movedPlaces";
+import { waitMoveLine } from "../placed/waitingMoves";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { conversationOf } from "../session/tokenFile";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -229,10 +230,11 @@ export class ComputerMoves {
     /** The card whose captain choice asked it (`ComputerMove.card`). */
     card?: string,
     /**
-     * The app asks it because the standing directions stopped allowing the
-     * computer it runs on (`ComputerMove.hours`), quoting the direction.
+     * Why the app asks it itself: the hours ended for the computer it runs on
+     * (`ComputerMove.hours`), quoting a direction that decided, or its heavy
+     * run waited in that computer's line (`ComputerMove.waited`), in minutes.
      */
-    hours?: { direction?: string; workHours?: true },
+    own?: AppMoveCause,
   ): Promise<{ ok: boolean; text: string }> {
     const record = this.options.tasks.get(taskId) ?? this.options.tasks.resolve(taskId);
     if (!record) return { ok: false, text: `Unknown task "${taskId}".` };
@@ -321,12 +323,12 @@ export class ComputerMoves {
           : {}),
         ...(away && SourceConfirmations.mayList(now, from) ? { listed: true as const } : {}),
         ...(card ? { card } : {}),
-        ...(hours ? { hours } : {}),
+        ...(own ? ("waited" in own ? own : { hours: own }) : {}),
       },
-      hours
+      own
         ? {
-            ...hoursMoveLine(
-              hours,
+            ...appMoveLine(
+              "waited" in own ? own : { hours: own },
               computerSaid(from, fromName),
               computerSaid(to, toName),
               "asked",
@@ -776,11 +778,11 @@ export class ComputerMoves {
           restartFrom: conversationOf(record.sessionFile ?? ""),
           preparing: true,
         },
-        ...(move.hours && !away
+        ...((move.hours || move.waited !== undefined) && !away
           ? {
               actor: "host" as const,
-              ...hoursMoveLine(
-                move.hours,
+              ...appMoveLine(
+                move,
                 computerSaid(move.from, fromName),
                 computerSaid(move.to, toName),
                 "moved",
@@ -1002,6 +1004,7 @@ export class ComputerMoves {
           reason: ending.reason,
           by: ending.by,
           ...(ending.hours ? { hours: true as const } : {}),
+          ...(ending.waited ? { waited: true as const } : {}),
           ...(ending.card ? { card: ending.card } : {}),
           at: ending.move,
         },
@@ -1161,6 +1164,7 @@ function endingOf(move: ComputerMove, outcome: MoveEnding["outcome"], reason?: s
     by: move.by,
     ...(reason !== undefined ? { reason } : {}),
     ...(move.hours ? { hours: true as const } : {}),
+    ...(move.waited !== undefined ? { waited: true as const } : {}),
     ...(move.card ? { card: move.card } : {}),
   };
 }
@@ -1168,6 +1172,21 @@ function endingOf(move: ComputerMove, outcome: MoveEnding["outcome"], reason?: s
 /** This computer fills a saved fact's blank as its catalog part, so every language words it. */
 function computerSaid(id: string, name: string): ComputerSaid {
   return id === RUNS_ON_THIS_MAC ? PLACE_SAID.this : name;
+}
+
+/** Why the app asks a move itself: the hours ended there, or a heavy run waited there, in minutes. */
+export type AppMoveCause = { direction?: string; workHours?: true } | { waited: number };
+
+/** A move the app asked itself, as Activity and the feed say it. */
+function appMoveLine(
+  move: Pick<ComputerMove, "hours" | "waited">,
+  from: ComputerSaid,
+  to: ComputerSaid,
+  when: "asked" | "moved",
+) {
+  return move.waited !== undefined
+    ? waitMoveLine(move.waited, from, to, when)
+    : hoursMoveLine(move.hours ?? {}, from, to, when);
 }
 
 /** A move refused when asked, in the words its asker reads. */

@@ -2961,6 +2961,7 @@
     <string name="feedGuidanceKeepsPlace">Twoje scalenie zadania „%1$s” pozostaje w mocy, a jego zmiana zachowuje swoje miejsce. Zostanie scalona, gdy członek załogi potwierdzi, że twoje nowsze słowa nie zmieniają zatwierdzonej przez ciebie pracy.</string>
     <string name="feedHandedToFirstmate">Przekazano twojemu pierwszemu oficerowi, który zrobi to własnymi narzędziami</string>
     <string name="feedLineKeptByDirection">Zostaje tutaj w kolejce ciężkich uruchomień, zgodnie z twoją wytyczną: %1$s</string>
+    <string name="feedLineKeptByReport">Zostaje tutaj w kolejce ciężkich uruchomień: następne kroki potrzebują komputera, na którym działa</string>
     <string name="feedLineKeptOnCard">Zostaje tutaj w kolejce ciężkich uruchomień zgodnie z twoim wyborem, więc przeniesienie nie będzie już proponowane</string>
     <string name="feedLoadLineStoppedDiskFull">Ciężkie uruchomienia na %1$s zatrzymane: dysk jest pełny. Ruszą ponownie, gdy zwolni się miejsce.</string>
     <string name="feedLoadLineStoppedNotWritable">Ciężkie uruchomienia na %1$s zatrzymane: Infinitary nie może zapisywać w swoim folderze danych. Ruszą ponownie, gdy to będzie możliwe.</string>
@@ -5518,6 +5519,8 @@
     <string name="placeUncomparedWait">Oczekiwanie na zgodny komputer z miejscem, na którym zadanie może się uruchomić. Rozpoczęta praca zostaje tam, gdzie się zaczęła.</string>
     <string name="placeUseOnNoneHere">Żadne konto na tym komputerze nie może wykonywać pracy tego projektu. Dodaj projekt do listy „Używaj w” wybranego konta w sekcji Ustawienia → Inteligencja.</string>
     <string name="placeUseOnWait">Oczekiwanie: żadne dostępne konto nie może wykonywać pracy projektu %1$s. Dodaj projekt %1$s do listy „Używaj w” wybranego konta w sekcji Ustawienia → Inteligencja.</string>
+    <string name="placeWaitMoveAsked">Na koniec swojej tury przeniesie się z %1$s na %3$s: jego ciężkie uruchomienie czeka już %2$s min w kolejce na %1$s.</string>
+    <string name="placeWaitMoved">Przeniesiono z %1$s na %3$s: jego ciężkie uruchomienie czekało %2$s min w kolejce na %1$s.</string>
     <string name="placeWorkHoursMoveAsked">Na koniec swojej tury przeniesie się z %1$s na %2$s: skończyły się godziny, w których %1$s przyjmuje pracę, którą aplikacja mu wysyła.</string>
     <string name="placeWorkHoursMoved">Przeniesiono z %1$s na %2$s: skończyły się godziny, w których %1$s przyjmuje pracę, którą aplikacja mu wysyła.</string>
     <string name="placeWorkHoursPaused">Wstrzymano na %1$s, aż zaczną się godziny, w których jakiś komputer przyjmuje pracę, którą aplikacja mu wysyła. Wiadomości do niej czekają.</string>

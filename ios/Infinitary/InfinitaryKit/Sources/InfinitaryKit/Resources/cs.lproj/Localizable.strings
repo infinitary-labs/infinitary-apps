@@ -2370,6 +2370,7 @@
 "feedGuidanceKeepsPlace" = "Vaše sloučení úkolu „%1$@“ zůstává naplánované a jeho změna si drží své místo. Sloučí se, jakmile člen posádky uvede, že vaše novější zprávy schválenou práci nemění.";
 "feedHandedToFirstmate" = "Předáno vašemu prvnímu důstojníkovi, který to udělá vlastními nástroji";
 "feedLineKeptByDirection" = "Zůstává tady ve frontě náročných běhů, jak říká vaše zásada: %1$@";
+"feedLineKeptByReport" = "Zůstává tady ve frontě náročných běhů: další kroky potřebují počítač, na kterém běží";
 "feedLineKeptOnCard" = "Zůstává tady ve frontě náročných běhů: ponechán vaší volbou, takže se přesun už znovu nenabízí";
 "feedLoadLineStoppedDiskFull" = "Náročné běhy na %1$@ zastaveny: disk je plný. Znovu začnou, jakmile bude místo.";
 "feedLoadLineStoppedNotWritable" = "Náročné běhy na %1$@ zastaveny: Infinitary nemůže zapisovat do své datové složky. Znovu začnou, jakmile bude moct.";
@@ -4495,6 +4496,8 @@
 "placeUncomparedWait" = "Ke spuštění čeká na kompatibilní počítač s volnou kapacitou. Rozpracovaná práce zůstává tam, kde začala.";
 "placeUseOnNoneHere" = "Žádný účet na tomto počítači nesmí spouštět práci tohoto projektu. Přidejte projekt do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.";
 "placeUseOnWait" = "Čeká: žádný účet, který by mohl použít, nesmí spouštět projekt %1$@. Přidejte projekt %1$@ do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.";
+"placeWaitMoveAsked" = "Na konci svého kola se přesune z počítače %1$@ na počítač %3$@: jeho náročný běh čeká už %2$@ min ve frontě na počítači %1$@.";
+"placeWaitMoved" = "Přesunut z počítače %1$@ na počítač %3$@: jeho náročný běh čekal %2$@ min ve frontě na počítači %1$@.";
 "placeWorkHoursMoveAsked" = "Na konci svého kola opustí %1$@ a přesune se na %2$@: doba, kdy %1$@ přijímá práci, kterou mu aplikace posílá, skončila.";
 "placeWorkHoursMoved" = "Opustil %1$@ a přesunul se na %2$@: doba, kdy %1$@ přijímá práci, kterou mu aplikace posílá, skončila.";
 "placeWorkHoursPaused" = "Pozastaven – drží ho %1$@, dokud některému počítači nezačne doba, kdy přijímá práci, kterou mu aplikace posílá. Zprávy pro něj čekají.";

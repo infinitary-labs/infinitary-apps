@@ -1,0 +1,96 @@
+import { HERE } from "@shared/deviceNames";
+import { describe, expect, it, vi } from "vitest";
+import { computerMoveHome, MINI, REAL_GIT_WAIT } from "../../../tests/helpers/computerMoveHome";
+import { fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
+
+// This file chains real git and is not about the utility-QoS clamp, so what
+// the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
+fakeCrewTimersEachTest();
+
+// INF-16603's plan, part 3 (the captain's answer: "Yes, at its next safe
+// pause, unless you named or kept its computer"): a move the app asks for a
+// wait never lands mid-turn, says the wait and both computers when asked and
+// when done, and leaves the task free to be moved by the app again.
+describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
+  timeout: 10_000,
+}, () => {
+  const { startedHere } = computerMoveHome();
+
+  it("waits for the turn's end, then moves, saying how long the run waited and where", async () => {
+    const h = await startedHere();
+    h.tasks.placement.setHoursWatch(h.taskId, { watched: true });
+    h.tasks.placement.waitMoveAsked(h.taskId, { cpu: 4, memoryBytes: 8 * 1024 ** 3 });
+    const asked = await h.supervisor.moves.requestComputerMove(
+      h.taskId,
+      MINI,
+      "firstmate",
+      [],
+      false,
+      undefined,
+      { waited: 47 },
+    );
+    expect(asked.ok).toBe(true);
+    await h.supervisor.moves.driveComputerMoves();
+    // Its turn still runs, so nothing of it has crossed.
+    expect(h.tasks.get(h.taskId)?.deviceId ?? null).toBeNull();
+    expect(h.tasks.get(h.taskId)?.shape?.computer_move).toMatchObject({
+      phase: "waiting",
+      waited: 47,
+    });
+
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => {
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
+    }, REAL_GIT_WAIT);
+
+    const lines = h.tasks.timeline(h.taskId).filter((event) => event.actor === "host");
+    const askedLine = lines.find((event) => event.text.startsWith("Moves from"));
+    const movedLine = lines.find((event) => event.text.startsWith("Moved from"));
+    expect(askedLine?.text).toBe(
+      `Moves from ${HERE.this} to Kun's Mac mini at its turn's end: its heavy run has waited 47 minutes in line on ${HERE.this}.`,
+    );
+    expect(movedLine?.text).toBe(
+      `Moved from ${HERE.this} to Kun's Mac mini: its heavy run had waited 47 minutes in line on ${HERE.this}.`,
+    );
+    const shape = h.tasks.get(h.taskId)?.shape;
+    expect(shape?.wait_move?.stays).toBeUndefined();
+    expect(shape?.wait_move?.landed).toEqual(expect.any(Number));
+    expect(shape?.hours_watch).toEqual({ watched: true });
+    await h.supervisor.disposeAll();
+  });
+
+  it("keeps the task where it is, for later waits too, once the captain cancels it", async () => {
+    const h = await startedHere();
+    await h.supervisor.moves.requestComputerMove(
+      h.taskId,
+      MINI,
+      "firstmate",
+      [],
+      false,
+      undefined,
+      { waited: 47 },
+    );
+    expect((await h.supervisor.moves.cancelComputerMove(h.taskId, "captain")).ok).toBe(true);
+    const record = h.tasks.get(h.taskId);
+    expect(record?.shape?.computer_move).toBeUndefined();
+    expect(record?.shape?.wait_move?.stays).toBeNull();
+    await h.supervisor.disposeAll();
+  });
+
+  it("marks a task the captain moves as theirs to place", async () => {
+    const h = await startedHere();
+    expect((await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "captain")).ok).toBe(true);
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => {
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
+    }, REAL_GIT_WAIT);
+    expect(h.tasks.get(h.taskId)?.shape?.wait_move?.stays).toBe(MINI);
+    await h.supervisor.disposeAll();
+  });
+});

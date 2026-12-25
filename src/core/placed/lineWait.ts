@@ -12,6 +12,8 @@ const DISK_MEMBER = "disk";
 type Computer = { computerId: string | null; label: string };
 /** A computer a move may go to, `moveTo` the value move_task's computer takes for it. */
 type MoveDestination = Computer & { moveTo: string };
+/** A computer that takes work now, with an empty line and the room its line gives. */
+export type LineDestination = Computer & { room: LoadDemand };
 type TaskRun = LoadRun & { key: string; taskState: "open" | "finished" | "unknown" };
 /**
  * The room the waiting computer's line last compared its first waiting run's ask
@@ -85,6 +87,30 @@ export function lineMoveOffers(facts: LineWaitFacts): LineMoveOffer[] {
   return to.length && facts.run
     ? [{ taskId: facts.run.taskId, key: facts.run.key, ageMs: facts.run.ageMs, to }]
     : [];
+}
+
+/**
+ * The computers a waiting run could go to now, read by the line's notice and
+ * by the app's own moves (`WaitingMoves`): each takes work, is inside its work
+ * hours, and has a fresh empty line, no pressure that blocks admission and
+ * fresh room.
+ */
+export function lineDestinations(
+  view: ComputerResourcesView,
+  options: {
+    takesWork: (computerId: string) => boolean;
+    inHours?: (computerId: string | null) => boolean;
+  },
+): LineDestination[] {
+  return view.computers.flatMap(({ computerId, label, load, reading }) => {
+    if (load?.status !== "fresh" || load.runs.length > 0) return [];
+    if (computerId !== null && !options.takesWork(computerId)) return [];
+    if (options.inHours && !options.inHours(computerId)) return [];
+    if (reading.status !== "fresh" || pressureBlocksAdmission(reading.observation.memory))
+      return [];
+    const room = resourceCapacity(reading);
+    return room ? [{ computerId, label, room }] : [];
+  });
 }
 
 const lineName = (computerId: string | null) => computerId ?? "home";
@@ -311,15 +337,7 @@ export class LineWait {
   }
 
   private *waits(view: ComputerResourcesView): Generator<Wait> {
-    const ready = view.computers.flatMap(({ computerId, label, load, reading }) => {
-      if (load?.status !== "fresh" || load.runs.length > 0) return [];
-      if (computerId !== null && !this.options.takesWork(computerId)) return [];
-      if (this.options.inHours && !this.options.inHours(computerId)) return [];
-      if (reading.status !== "fresh" || pressureBlocksAdmission(reading.observation.memory))
-        return [];
-      const room = resourceCapacity(reading);
-      return room ? [{ computerId, label, room }] : [];
-    });
+    const ready = lineDestinations(view, this.options);
     for (const { computerId, label, load } of view.computers) {
       if (load?.status !== "fresh") continue;
       for (const run of load.runs) {

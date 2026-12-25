@@ -2667,6 +2667,7 @@
     <string name="feedGuidanceKeepsPlace">你對「%1$s」的合併仍然保留，它的變更也留在原位。等船員說你的新話不改變你核准的工作後，它就會合併。</string>
     <string name="feedHandedToFirstmate">已交給大副，由大副用自己的工具完成</string>
     <string name="feedLineKeptByDirection">按你的指引，留在這裡繁重執行的排隊中：%1$s</string>
+    <string name="feedLineKeptByReport">留在這裡繁重執行的排隊中：接下來的步驟需要它所在的電腦</string>
     <string name="feedLineKeptOnCard">留在這裡繁重執行的排隊中：你選擇了保留，所以不再提議移走</string>
     <string name="feedLoadLineStoppedDiskFull">%1$s 上的繁重執行已停止：磁碟已滿。有空間後會重新開始。</string>
     <string name="feedLoadLineStoppedNotWritable">%1$s 上的繁重執行已停止：Infinitary 無法寫入其資料檔案夾。可以寫入後會重新開始。</string>
@@ -5008,6 +5009,8 @@
     <string name="placeUncomparedWait">等待一台有空間可以開始的相容電腦。現有的工作留在開始的地方。</string>
     <string name="placeUseOnNoneHere">這台電腦上沒有帳號可以執行這個專案的工作。在 設定 → 智慧等級 中把這個專案加入某個帳號的「用於」。</string>
     <string name="placeUseOnWait">等待中：可用的帳號都不能執行 %1$s。在 設定 → 智慧等級 中把 %1$s 加入某個帳號的「用於」。</string>
+    <string name="placeWaitMoveAsked">繁重執行已在 %1$s 排隊等待 %2$s 分鐘，將在本輪結束時從 %1$s 移到 %3$s。</string>
+    <string name="placeWaitMoved">繁重執行已在 %1$s 排隊等待 %2$s 分鐘，已從 %1$s 移到 %3$s。</string>
     <string name="placeWorkHoursMoveAsked">%1$s 接應用程式傳給它的工作的時段已結束，將在本輪結束時從 %1$s 移到 %2$s。</string>
     <string name="placeWorkHoursMoved">%1$s 接應用程式傳給它的工作的時段已結束，已從 %1$s 移到 %2$s。</string>
     <string name="placeWorkHoursPaused">已在 %1$s 上暫停，直到某台電腦接應用程式傳給它的工作的時段開始。傳給它的訊息會等待。</string>

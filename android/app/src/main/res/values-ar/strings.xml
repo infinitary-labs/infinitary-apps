@@ -3157,6 +3157,7 @@
     <string name="feedGuidanceKeepsPlace">دمجك لـ\"%1$s\" محفوظ، ويبقى تغييره في مكانه. يُدمج حالما يقول فرد الطاقم إن كلماتك الأحدث تُبقي العمل الذي وافقت عليه كما هو.</string>
     <string name="feedHandedToFirstmate">سُلّمت إلى نائب القبطان، الذي ينفّذها بأدواته الخاصة</string>
     <string name="feedLineKeptByDirection">يبقى هنا في طابور التشغيلات الثقيلة، كما يقول توجيهك: %1$s</string>
+    <string name="feedLineKeptByReport">يبقى هنا في طابور التشغيلات الثقيلة: خطواته التالية تحتاج إلى الحاسوب الذي يعمل عليه</string>
     <string name="feedLineKeptOnCard">يبقى هنا في طابور التشغيلات الثقيلة: أبقيته، لذا لن يُعرض نقله مرة أخرى</string>
     <string name="feedLoadLineStoppedDiskFull">توقفت التشغيلات الثقيلة على %1$s: القرص ممتلئ. ستبدأ من جديد عند توفر مساحة.</string>
     <string name="feedLoadLineStoppedNotWritable">توقفت التشغيلات الثقيلة على %1$s: لا يستطيع Infinitary الكتابة في مجلد بياناته. ستبدأ من جديد عندما يستطيع.</string>
@@ -5858,6 +5859,8 @@
     <string name="placeUncomparedWait">في انتظار حاسوب متوافق فيه سعة للبدء. يبقى العمل الحالي حيث بدأ.</string>
     <string name="placeUseOnNoneHere">لا يوجد حساب على هذا الكمبيوتر مسموح له بتشغيل عمل هذا المشروع. أضف المشروع إلى «الاستخدام في» لحساب من الإعدادات ← الذكاء.</string>
     <string name="placeUseOnWait">في الانتظار: لا يوجد حساب يمكن استخدامه مسموح له بتشغيل %1$s. أضف %1$s إلى «الاستخدام في» لحساب من الإعدادات ← الذكاء.</string>
+    <string name="placeWaitMoveAsked">ستنتقل من %1$s إلى %3$s عند نهاية دورها: ينتظر تشغيلها الثقيل منذ %2$s د في الطابور على %1$s.</string>
+    <string name="placeWaitMoved">انتقلت من %1$s إلى %3$s: كان تشغيلها الثقيل قد انتظر %2$s د في الطابور على %1$s.</string>
     <string name="placeWorkHoursMoveAsked">ستنتقل من %1$s إلى %2$s عند نهاية دورها: انتهت الساعات التي يأخذ فيها %1$s العمل الذي يرسله التطبيق إليه.</string>
     <string name="placeWorkHoursMoved">انتقلت من %1$s إلى %2$s: كانت الساعات التي يأخذ فيها %1$s العمل الذي يرسله التطبيق إليه قد انتهت.</string>
     <string name="placeWorkHoursPaused">متوقفة مؤقتًا على %1$s حتى تبدأ ساعات حاسوب للعمل الذي يرسله التطبيق إليه. تنتظر الرسائل إليها.</string>

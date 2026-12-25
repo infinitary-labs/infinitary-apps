@@ -2370,6 +2370,7 @@
 "feedGuidanceKeepsPlace" = "Sua mesclagem de \"%1$@\" continua mantida, e a alteração mantém seu lugar. Ela é mesclada assim que o tripulante disser que suas palavras mais recentes deixam o trabalho aprovado como estava.";
 "feedHandedToFirstmate" = "Entregue ao seu imediato, que a faz com as próprias ferramentas";
 "feedLineKeptByDirection" = "Continua aqui na fila de execuções pesadas, como diz sua diretriz: %1$@";
+"feedLineKeptByReport" = "Continua aqui na fila de execuções pesadas: os próximos passos precisam do computador em que está rodando";
 "feedLineKeptOnCard" = "Continua aqui na fila de execuções pesadas: você o manteve, então mover não é mais oferecido";
 "feedLoadLineStoppedDiskFull" = "Execuções pesadas paradas em %1$@: o disco está cheio. Elas voltam a começar assim que houver espaço.";
 "feedLoadLineStoppedNotWritable" = "Execuções pesadas paradas em %1$@: o Infinitary não consegue gravar na pasta de dados. Elas voltam a começar assim que ele conseguir.";
@@ -4495,6 +4496,8 @@
 "placeUncomparedWait" = "Aguardando um computador compatível com espaço para começar. O trabalho existente fica onde começou.";
 "placeUseOnNoneHere" = "Nenhuma conta deste computador pode rodar o trabalho deste projeto. Adicione o projeto ao “Usar em” de uma conta em Ajustes → Inteligência.";
 "placeUseOnWait" = "Aguardando: nenhuma conta que ela poderia usar pode rodar %1$@. Adicione %1$@ ao “Usar em” de uma conta em Ajustes → Inteligência.";
+"placeWaitMoveAsked" = "Passa de %1$@ para %3$@ no fim do turno: sua execução pesada espera há %2$@ min na fila em %1$@.";
+"placeWaitMoved" = "Passou de %1$@ para %3$@: sua execução pesada esperava há %2$@ min na fila em %1$@.";
 "placeWorkHoursMoveAsked" = "Passa de %1$@ para %2$@ no fim do turno: o horário em que %1$@ aceita o trabalho que o app envia para ele acabou.";
 "placeWorkHoursMoved" = "Passou de %1$@ para %2$@: o horário em que %1$@ aceita o trabalho que o app envia para ele tinha acabado.";
 "placeWorkHoursPaused" = "Pausada em %1$@ até abrir o horário de um computador para o trabalho que o app envia para ele. As mensagens para ela aguardam.";

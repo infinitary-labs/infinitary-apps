@@ -2370,6 +2370,7 @@
 "feedGuidanceKeepsPlace" = "Your merge of \"%1$@\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.";
 "feedHandedToFirstmate" = "Handed to your first mate, which does it with its own tools";
 "feedLineKeptByDirection" = "Stays in the heavy-run line here, as your direction says: %1$@";
+"feedLineKeptByReport" = "Stays in the heavy-run line here: its next steps need the computer it runs on";
 "feedLineKeptOnCard" = "Stays in the heavy-run line here: you kept it, so moving it is not offered again";
 "feedLoadLineStoppedDiskFull" = "Heavy runs stopped on %1$@: its disk is full. They start again once there is space.";
 "feedLoadLineStoppedNotWritable" = "Heavy runs stopped on %1$@: Infinitary cannot write its data folder. They start again once it can.";
@@ -4495,6 +4496,8 @@
 "placeUncomparedWait" = "Waiting for a compatible computer with room to start. Existing work stays where it started.";
 "placeUseOnNoneHere" = "No account on this computer may run this project's work. Add the project to an account's Use on in Settings → Intelligence.";
 "placeUseOnWait" = "Waiting: no account it could use may run %1$@. Add %1$@ to an account's Use on in Settings → Intelligence.";
+"placeWaitMoveAsked" = "Moves from %1$@ to %3$@ at its turn's end: its heavy run has waited %2$@ minutes in line on %1$@.";
+"placeWaitMoved" = "Moved from %1$@ to %3$@: its heavy run had waited %2$@ minutes in line on %1$@.";
 "placeWorkHoursMoveAsked" = "Moves from %1$@ to %2$@ at its turn's end: the hours %1$@ takes work the app sends it have ended.";
 "placeWorkHoursMoved" = "Moved from %1$@ to %2$@: the hours %1$@ takes work the app sends it had ended.";
 "placeWorkHoursPaused" = "Paused on %1$@ until a computer's hours for work the app sends it open. Messages to it wait.";

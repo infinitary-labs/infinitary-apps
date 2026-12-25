@@ -2667,6 +2667,7 @@
     <string name="feedGuidanceKeepsPlace">\"%1$s\" 병합은 유지되고, 그 변경은 자리를 지켜요. 선원이 선장님의 새 말이 승인한 작업을 바꾸지 않는다고 답하면 병합돼요.</string>
     <string name="feedHandedToFirstmate">일등항해사에게 넘김. 일등항해사가 자기 도구로 해요</string>
     <string name="feedLineKeptByDirection">지침에 따라 여기 무거운 실행 대기열에 남습니다: %1$s</string>
+    <string name="feedLineKeptByReport">여기 무거운 실행 대기열에 남습니다. 다음 단계에 지금 실행 중인 컴퓨터가 필요합니다</string>
     <string name="feedLineKeptOnCard">여기 무거운 실행 대기열에 남습니다. 선장님이 남겨 두셨으니 옮기기를 다시 제안하지 않습니다</string>
     <string name="feedLoadLineStoppedDiskFull">%1$s에서 무거운 실행이 멈췄습니다: 디스크가 가득 찼습니다. 공간이 생기면 다시 시작합니다.</string>
     <string name="feedLoadLineStoppedNotWritable">%1$s에서 무거운 실행이 멈췄습니다: Infinitary가 데이터 폴더에 쓸 수 없습니다. 쓸 수 있게 되면 다시 시작합니다.</string>
@@ -5008,6 +5009,8 @@
     <string name="placeUncomparedWait">시작할 여유가 있는 호환 컴퓨터를 기다리는 중이에요. 기존 작업은 시작한 곳에 그대로 있어요.</string>
     <string name="placeUseOnNoneHere">이 컴퓨터에는 이 프로젝트의 작업을 실행할 수 있는 계정이 없습니다. 설정 → 지능에서 계정의 사용 범위에 이 프로젝트를 추가하세요.</string>
     <string name="placeUseOnWait">대기 중: 쓸 수 있는 계정 가운데 %1$s을(를) 실행할 수 있는 계정이 없습니다. 설정 → 지능에서 계정의 사용 범위에 %1$s을(를) 추가하세요.</string>
+    <string name="placeWaitMoveAsked">무거운 실행이 %1$s의 대기열에서 %2$s분째 기다리고 있어서 턴이 끝나면 %1$s에서 %3$s(으)로 옮겨요.</string>
+    <string name="placeWaitMoved">무거운 실행이 %1$s의 대기열에서 %2$s분 동안 기다려서 %1$s에서 %3$s(으)로 옮겼어요.</string>
     <string name="placeWorkHoursMoveAsked">%1$s이(가) 앱이 보내는 작업을 맡는 시간이 끝나서 턴이 끝나면 %1$s에서 %2$s(으)로 옮겨요.</string>
     <string name="placeWorkHoursMoved">%1$s이(가) 앱이 보내는 작업을 맡는 시간이 끝나서 %1$s에서 %2$s(으)로 옮겼어요.</string>
     <string name="placeWorkHoursPaused">어느 컴퓨터든 앱이 보내는 작업을 맡는 시간이 될 때까지 %1$s에서 일시 중지했어요. 이 작업에 보내는 메시지는 기다려요.</string>

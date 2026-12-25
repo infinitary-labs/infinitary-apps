@@ -2961,6 +2961,7 @@
     <string name="feedGuidanceKeepsPlace">Vaše sloučení úkolu „%1$s“ zůstává naplánované a jeho změna si drží své místo. Sloučí se, jakmile člen posádky uvede, že vaše novější zprávy schválenou práci nemění.</string>
     <string name="feedHandedToFirstmate">Předáno vašemu prvnímu důstojníkovi, který to udělá vlastními nástroji</string>
     <string name="feedLineKeptByDirection">Zůstává tady ve frontě náročných běhů, jak říká vaše zásada: %1$s</string>
+    <string name="feedLineKeptByReport">Zůstává tady ve frontě náročných běhů: další kroky potřebují počítač, na kterém běží</string>
     <string name="feedLineKeptOnCard">Zůstává tady ve frontě náročných běhů: ponechán vaší volbou, takže se přesun už znovu nenabízí</string>
     <string name="feedLoadLineStoppedDiskFull">Náročné běhy na %1$s zastaveny: disk je plný. Znovu začnou, jakmile bude místo.</string>
     <string name="feedLoadLineStoppedNotWritable">Náročné běhy na %1$s zastaveny: Infinitary nemůže zapisovat do své datové složky. Znovu začnou, jakmile bude moct.</string>
@@ -5518,6 +5519,8 @@
     <string name="placeUncomparedWait">Ke spuštění čeká na kompatibilní počítač s volnou kapacitou. Rozpracovaná práce zůstává tam, kde začala.</string>
     <string name="placeUseOnNoneHere">Žádný účet na tomto počítači nesmí spouštět práci tohoto projektu. Přidejte projekt do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.</string>
     <string name="placeUseOnWait">Čeká: žádný účet, který by mohl použít, nesmí spouštět projekt %1$s. Přidejte projekt %1$s do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.</string>
+    <string name="placeWaitMoveAsked">Na konci svého kola se přesune z počítače %1$s na počítač %3$s: jeho náročný běh čeká už %2$s min ve frontě na počítači %1$s.</string>
+    <string name="placeWaitMoved">Přesunut z počítače %1$s na počítač %3$s: jeho náročný běh čekal %2$s min ve frontě na počítači %1$s.</string>
     <string name="placeWorkHoursMoveAsked">Na konci svého kola opustí %1$s a přesune se na %2$s: doba, kdy %1$s přijímá práci, kterou mu aplikace posílá, skončila.</string>
     <string name="placeWorkHoursMoved">Opustil %1$s a přesunul se na %2$s: doba, kdy %1$s přijímá práci, kterou mu aplikace posílá, skončila.</string>
     <string name="placeWorkHoursPaused">Pozastaven – drží ho %1$s, dokud některému počítači nezačne doba, kdy přijímá práci, kterou mu aplikace posílá. Zprávy pro něj čekají.</string>

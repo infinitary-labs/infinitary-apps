@@ -2765,6 +2765,7 @@
     <string name="feedGuidanceKeepsPlace">Your merge of \"%1$s\" is kept, and its change keeps its place. It merges once its crewmate says your newer words leave the work you approved as it was.</string>
     <string name="feedHandedToFirstmate">Handed to your first mate, which does it with its own tools</string>
     <string name="feedLineKeptByDirection">Stays in the heavy-run line here, as your direction says: %1$s</string>
+    <string name="feedLineKeptByReport">Stays in the heavy-run line here: its next steps need the computer it runs on</string>
     <string name="feedLineKeptOnCard">Stays in the heavy-run line here: you kept it, so moving it is not offered again</string>
     <string name="feedLoadLineStoppedDiskFull">Heavy runs stopped on %1$s: its disk is full. They start again once there is space.</string>
     <string name="feedLoadLineStoppedNotWritable">Heavy runs stopped on %1$s: Infinitary cannot write its data folder. They start again once it can.</string>
@@ -5178,6 +5179,8 @@
     <string name="placeUncomparedWait">Waiting for a compatible computer with room to start. Existing work stays where it started.</string>
     <string name="placeUseOnNoneHere">No account on this computer may run this project\'s work. Add the project to an account\'s Use on in Settings → Intelligence.</string>
     <string name="placeUseOnWait">Waiting: no account it could use may run %1$s. Add %1$s to an account\'s Use on in Settings → Intelligence.</string>
+    <string name="placeWaitMoveAsked">Moves from %1$s to %3$s at its turn\'s end: its heavy run has waited %2$s minutes in line on %1$s.</string>
+    <string name="placeWaitMoved">Moved from %1$s to %3$s: its heavy run had waited %2$s minutes in line on %1$s.</string>
     <string name="placeWorkHoursMoveAsked">Moves from %1$s to %2$s at its turn\'s end: the hours %1$s takes work the app sends it have ended.</string>
     <string name="placeWorkHoursMoved">Moved from %1$s to %2$s: the hours %1$s takes work the app sends it had ended.</string>
     <string name="placeWorkHoursPaused">Paused on %1$s until a computer\'s hours for work the app sends it open. Messages to it wait.</string>

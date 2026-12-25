@@ -2473,6 +2473,7 @@ public enum PhoneMessages {
     public static func `feedGuidanceKeepsPlace`(`task`: String) -> String { PhoneWords.format("feedGuidanceKeepsPlace", [`task`]) }
     public static func `feedHandedToFirstmate`() -> String { PhoneWords.format("feedHandedToFirstmate", []) }
     public static func `feedLineKeptByDirection`(`direction`: String) -> String { PhoneWords.format("feedLineKeptByDirection", [`direction`]) }
+    public static func `feedLineKeptByReport`() -> String { PhoneWords.format("feedLineKeptByReport", []) }
     public static func `feedLineKeptOnCard`() -> String { PhoneWords.format("feedLineKeptOnCard", []) }
     public static func `feedLoadLineStoppedDiskFull`(`computer`: String) -> String { PhoneWords.format("feedLoadLineStoppedDiskFull", [`computer`]) }
     public static func `feedLoadLineStoppedNotWritable`(`computer`: String) -> String { PhoneWords.format("feedLoadLineStoppedNotWritable", [`computer`]) }
@@ -4670,6 +4671,8 @@ public enum PhoneMessages {
     public static func `placeUncomparedWait`() -> String { PhoneWords.format("placeUncomparedWait", []) }
     public static func `placeUseOnNoneHere`() -> String { PhoneWords.format("placeUseOnNoneHere", []) }
     public static func `placeUseOnWait`(`project`: String) -> String { PhoneWords.format("placeUseOnWait", [`project`]) }
+    public static func `placeWaitMoveAsked`(`from`: String, `minutes`: String, `to`: String) -> String { PhoneWords.format("placeWaitMoveAsked", [`from`, `minutes`, `to`]) }
+    public static func `placeWaitMoved`(`from`: String, `minutes`: String, `to`: String) -> String { PhoneWords.format("placeWaitMoved", [`from`, `minutes`, `to`]) }
     public static func `placeWorkHoursMoveAsked`(`from`: String, `to`: String) -> String { PhoneWords.format("placeWorkHoursMoveAsked", [`from`, `to`]) }
     public static func `placeWorkHoursMoved`(`from`: String, `to`: String) -> String { PhoneWords.format("placeWorkHoursMoved", [`from`, `to`]) }
     public static func `placeWorkHoursPaused`(`computer`: String) -> String { PhoneWords.format("placeWorkHoursPaused", [`computer`]) }
@@ -12581,6 +12584,7 @@ extension PhoneWords {
         "feedGuidanceKeepsPlace": ["task"],
         "feedHandedToFirstmate": [],
         "feedLineKeptByDirection": ["direction"],
+        "feedLineKeptByReport": [],
         "feedLineKeptOnCard": [],
         "feedLoadLineStoppedDiskFull": ["computer"],
         "feedLoadLineStoppedNotWritable": ["computer"],
@@ -14778,6 +14782,8 @@ extension PhoneWords {
         "placeUncomparedWait": [],
         "placeUseOnNoneHere": [],
         "placeUseOnWait": ["project"],
+        "placeWaitMoveAsked": ["from", "minutes", "to"],
+        "placeWaitMoved": ["from", "minutes", "to"],
         "placeWorkHoursMoveAsked": ["from", "to"],
         "placeWorkHoursMoved": ["from", "to"],
         "placeWorkHoursPaused": ["computer"],

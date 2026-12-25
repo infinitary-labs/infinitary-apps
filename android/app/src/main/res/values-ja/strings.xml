@@ -2667,6 +2667,7 @@
     <string name="feedGuidanceKeepsPlace">「%1$s」のマージは保たれ、その変更は順番を失いません。担当の乗組員があなたの新しい言葉で承認済みの作業は変わらないと答えると、マージされます。</string>
     <string name="feedHandedToFirstmate">一等航海士に渡しました。一等航海士が自分のツールで行います</string>
     <string name="feedLineKeptByDirection">方針どおり、ここで重い実行の順番待ちを続けます：%1$s</string>
+    <string name="feedLineKeptByReport">ここで重い実行の順番待ちを続けます。次の手順に、実行中のコンピューターが必要です</string>
     <string name="feedLineKeptOnCard">ここで重い実行の順番待ちを続けます。残すと選ばれたので、移動はもう提案しません</string>
     <string name="feedLoadLineStoppedDiskFull">%1$s で重い実行を停止しました：ディスクがいっぱいです。空きができると再び始まります。</string>
     <string name="feedLoadLineStoppedNotWritable">%1$s で重い実行を停止しました：Infinitary がデータフォルダーに書き込めません。書き込めるようになると再び始まります。</string>
@@ -5008,6 +5009,8 @@
     <string name="placeUncomparedWait">開始できる余裕のある、条件に合うコンピューターを待っています。既存の作業は始まった場所に残ります。</string>
     <string name="placeUseOnNoneHere">このコンピュータには、このプロジェクトの作業を実行できるアカウントがありません。設定 → インテリジェンス で、どれかのアカウントの使用先にこのプロジェクトを加えてください。</string>
     <string name="placeUseOnWait">待機中: 使えるアカウントのうち %1$s を実行できるものがありません。設定 → インテリジェンス で、どれかのアカウントの使用先に %1$s を加えてください。</string>
+    <string name="placeWaitMoveAsked">重い実行が %1$s の順番待ちで %2$s 分待っているため、ターンの終わりに %1$s から %3$s へ移ります。</string>
+    <string name="placeWaitMoved">重い実行が %1$s の順番待ちで %2$s 分待っていたため、%1$s から %3$s へ移りました。</string>
     <string name="placeWorkHoursMoveAsked">アプリが送る作業を %1$s が引き受ける時間帯が終わったため、ターンの終わりに %1$s から %2$s へ移ります。</string>
     <string name="placeWorkHoursMoved">アプリが送る作業を %1$s が引き受ける時間帯が終わっていたため、%1$s から %2$s へ移りました。</string>
     <string name="placeWorkHoursPaused">アプリが送る作業をいずれかのコンピューターが引き受ける時間帯になるまで %1$s で一時停止しています。このタスクへのメッセージは待機します。</string>

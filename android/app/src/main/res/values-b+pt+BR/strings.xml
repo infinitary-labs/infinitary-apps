@@ -2863,6 +2863,7 @@
     <string name="feedGuidanceKeepsPlace">Sua mesclagem de \"%1$s\" continua mantida, e a alteração mantém seu lugar. Ela é mesclada assim que o tripulante disser que suas palavras mais recentes deixam o trabalho aprovado como estava.</string>
     <string name="feedHandedToFirstmate">Entregue ao seu imediato, que a faz com as próprias ferramentas</string>
     <string name="feedLineKeptByDirection">Continua aqui na fila de execuções pesadas, como diz sua diretriz: %1$s</string>
+    <string name="feedLineKeptByReport">Continua aqui na fila de execuções pesadas: os próximos passos precisam do computador em que está rodando</string>
     <string name="feedLineKeptOnCard">Continua aqui na fila de execuções pesadas: você o manteve, então mover não é mais oferecido</string>
     <string name="feedLoadLineStoppedDiskFull">Execuções pesadas paradas em %1$s: o disco está cheio. Elas voltam a começar assim que houver espaço.</string>
     <string name="feedLoadLineStoppedNotWritable">Execuções pesadas paradas em %1$s: o Infinitary não consegue gravar na pasta de dados. Elas voltam a começar assim que ele conseguir.</string>
@@ -5348,6 +5349,8 @@
     <string name="placeUncomparedWait">Aguardando um computador compatível com espaço para começar. O trabalho existente fica onde começou.</string>
     <string name="placeUseOnNoneHere">Nenhuma conta deste computador pode rodar o trabalho deste projeto. Adicione o projeto ao “Usar em” de uma conta em Ajustes → Inteligência.</string>
     <string name="placeUseOnWait">Aguardando: nenhuma conta que ela poderia usar pode rodar %1$s. Adicione %1$s ao “Usar em” de uma conta em Ajustes → Inteligência.</string>
+    <string name="placeWaitMoveAsked">Passa de %1$s para %3$s no fim do turno: sua execução pesada espera há %2$s min na fila em %1$s.</string>
+    <string name="placeWaitMoved">Passou de %1$s para %3$s: sua execução pesada esperava há %2$s min na fila em %1$s.</string>
     <string name="placeWorkHoursMoveAsked">Passa de %1$s para %2$s no fim do turno: o horário em que %1$s aceita o trabalho que o app envia para ele acabou.</string>
     <string name="placeWorkHoursMoved">Passou de %1$s para %2$s: o horário em que %1$s aceita o trabalho que o app envia para ele tinha acabado.</string>
     <string name="placeWorkHoursPaused">Pausada em %1$s até abrir o horário de um computador para o trabalho que o app envia para ele. As mensagens para ela aguardam.</string>

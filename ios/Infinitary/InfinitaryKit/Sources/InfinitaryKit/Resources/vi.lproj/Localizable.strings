@@ -2370,6 +2370,7 @@
 "feedGuidanceKeepsPlace" = "Lệnh gộp \"%1$@\" của bạn vẫn được giữ, và thay đổi của nó giữ nguyên chỗ. Nó được gộp khi thủy thủ nói rằng lời mới của bạn để nguyên công việc bạn đã duyệt.";
 "feedHandedToFirstmate" = "Đã giao cho thuyền phó của bạn để tự thực hiện bằng các công cụ của mình";
 "feedLineKeptByDirection" = "Vẫn ở hàng chờ tác vụ nặng tại đây, theo chỉ dẫn của bạn: %1$@";
+"feedLineKeptByReport" = "Vẫn ở hàng chờ tác vụ nặng tại đây: các bước tiếp theo cần máy tính nó đang chạy trên đó";
 "feedLineKeptOnCard" = "Vẫn ở hàng chờ tác vụ nặng tại đây: bạn đã giữ nó, nên việc chuyển đi không được đề xuất nữa";
 "feedLoadLineStoppedDiskFull" = "Đã dừng lượt chạy nặng trên %1$@: ổ đĩa đã đầy. Chúng sẽ chạy lại khi có chỗ trống.";
 "feedLoadLineStoppedNotWritable" = "Đã dừng lượt chạy nặng trên %1$@: Infinitary không ghi được vào thư mục dữ liệu. Chúng sẽ chạy lại khi ghi được.";
@@ -4495,6 +4496,8 @@
 "placeUncomparedWait" = "Đang chờ một máy tính tương thích còn chỗ để bắt đầu. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.";
 "placeUseOnNoneHere" = "Không có tài khoản nào trên máy tính này được phép chạy công việc của dự án này. Hãy thêm dự án vào mục Dùng cho của một tài khoản trong Cài đặt → Trí tuệ.";
 "placeUseOnWait" = "Đang chờ: không có tài khoản phù hợp nào được phép chạy %1$@. Hãy thêm %1$@ vào mục Dùng cho của một tài khoản trong Cài đặt → Trí tuệ.";
+"placeWaitMoveAsked" = "Chuyển từ %1$@ sang %3$@ khi hết lượt: tác vụ nặng của nó đã chờ %2$@ phút trong hàng chờ trên %1$@.";
+"placeWaitMoved" = "Đã chuyển từ %1$@ sang %3$@: tác vụ nặng của nó đã chờ %2$@ phút trong hàng chờ trên %1$@.";
 "placeWorkHoursMoveAsked" = "Chuyển từ %1$@ sang %2$@ khi hết lượt: khung giờ %1$@ nhận công việc ứng dụng gửi cho nó đã kết thúc.";
 "placeWorkHoursMoved" = "Đã chuyển từ %1$@ sang %2$@: khung giờ %1$@ nhận công việc ứng dụng gửi cho nó đã kết thúc.";
 "placeWorkHoursPaused" = "Tạm dừng trên %1$@ đến khi một máy tính tới khung giờ nhận công việc ứng dụng gửi cho nó. Tin nhắn gửi đến nó sẽ chờ.";

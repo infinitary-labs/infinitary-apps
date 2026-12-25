@@ -25,6 +25,7 @@ import { LineWait } from "./lineWait";
 import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLeftovers";
 import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
+import type { WaitingMovesFeed } from "./waitingMoves";
 import type { WorkDevices } from "./workDevices";
 import { hoursOpen } from "./workHours";
 
@@ -66,6 +67,8 @@ export function attachComputerNotices(
     /** A task's work posture, so a memory warning reads a background job as working. */
     workPosture?: (record: TaskRecord) => WorkPosture;
     onHomeMac?: (computerId: string) => boolean;
+    /** The app's own moves of Automatic work waiting in a line (`WaitingMoves`). */
+    waitingMoves?: WaitingMovesFeed;
   },
 ): void {
   const { tasks, inbox } = options;
@@ -151,6 +154,7 @@ export function attachComputerNotices(
       pauses: recorded,
     });
   };
+  const kept = keptOn(tasks);
   const lineBlocked = new LineBlocked({ finished, leftBehind, notify: options.notify });
   const lineWait = new LineWait({
     task: (id) => {
@@ -182,7 +186,9 @@ export function attachComputerNotices(
         eligible.has(idOf(computerId)) ? [{ computerId, label }] : [],
       );
     },
-    kept: keptOn(tasks),
+    // The app moves Automatic work itself, so the line's card offers only the rest.
+    kept: (taskId, computerId) =>
+      kept(taskId, computerId) || options.waitingMoves?.movesItself(taskId) === true,
     waitsFor: (taskId) => options.moves.eligibility.moveWouldWaitFor(taskId),
     notify: options.notify,
     heard,
@@ -254,6 +260,9 @@ export function attachComputerNotices(
     resourcePressure.observe(view);
     lineBlocked.observe(view);
     lineWait.observe(view);
+    void options.waitingMoves?.observe(view).catch((caught: unknown) => {
+      console.warn("[load] waiting work could not be moved yet:", caught);
+    });
     quietRun.observe(view);
     crewMemory?.observe(view);
     captureStops.observe(view);

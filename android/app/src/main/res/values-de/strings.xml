@@ -2765,6 +2765,7 @@
     <string name="feedGuidanceKeepsPlace">Dein Zusammenführen von „%1$s“ bleibt bestehen, und seine Änderung behält ihren Platz. Sie wird zusammengeführt, sobald sein Crewmitglied sagt, dass deine neueren Worte die genehmigte Arbeit unverändert lassen.</string>
     <string name="feedHandedToFirstmate">An deinen ersten Offizier übergeben, der sie mit seinen eigenen Werkzeugen erledigt</string>
     <string name="feedLineKeptByDirection">Bleibt hier in der Warteschlange für aufwendige Läufe, wie deine Vorgabe sagt: %1$s</string>
+    <string name="feedLineKeptByReport">Bleibt hier in der Warteschlange für aufwendige Läufe: Die nächsten Schritte brauchen den Computer, auf dem sie läuft</string>
     <string name="feedLineKeptOnCard">Bleibt hier in der Warteschlange für aufwendige Läufe: Du hast es behalten, daher wird kein Umzug mehr angeboten</string>
     <string name="feedLoadLineStoppedDiskFull">Aufwendige Läufe auf %1$s angehalten: Der Datenträger ist voll. Sie starten wieder, sobald Platz frei ist.</string>
     <string name="feedLoadLineStoppedNotWritable">Aufwendige Läufe auf %1$s angehalten: Infinitary kann seinen Datenordner nicht beschreiben. Sie starten wieder, sobald es das kann.</string>
@@ -5178,6 +5179,8 @@
     <string name="placeUncomparedWait">Wartet auf einen passenden Computer mit Platz zum Starten. Bestehende Arbeit bleibt, wo sie begonnen hat.</string>
     <string name="placeUseOnNoneHere">Kein Konto auf diesem Computer darf die Arbeit dieses Projekts ausführen. Füge das Projekt unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu.</string>
     <string name="placeUseOnWait">Wartet: Kein Konto, das sie nutzen könnte, darf %1$s ausführen. Füge %1$s unter Einstellungen → Intelligenz zu „Verwenden für“ eines Kontos hinzu.</string>
+    <string name="placeWaitMoveAsked">Zieht am Ende ihres Zugs von %1$s auf %3$s um: Ihr aufwendiger Lauf wartet seit %2$s Min. in der Warteschlange auf %1$s.</string>
+    <string name="placeWaitMoved">Von %1$s auf %3$s umgezogen: Ihr aufwendiger Lauf hatte %2$s Min. in der Warteschlange auf %1$s gewartet.</string>
     <string name="placeWorkHoursMoveAsked">Zieht am Ende ihres Zugs von %1$s auf %2$s um: die Zeiten, zu denen die App %1$s Arbeit schickt, sind vorbei.</string>
     <string name="placeWorkHoursMoved">Von %1$s auf %2$s umgezogen: die Zeiten, zu denen die App %1$s Arbeit schickt, waren vorbei.</string>
     <string name="placeWorkHoursPaused">Auf %1$s pausiert, bis die Zeiten beginnen, zu denen die App einem Computer Arbeit schickt. Nachrichten an sie warten.</string>

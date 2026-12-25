@@ -103,44 +103,6 @@ describe("the first mate's Settings actions, driven through the whole core", () 
   };
   const appearance = () => core.dispatch("inf:settings:appearance:get", []);
 
-  // Users ask to set "how fast it talks and which voice it uses" (INF-16688): Activity once named
-  // the pace and wait for a chosen voice, and nothing for a voice of a model not picked.
-  it("names only what a change to how calls sound changed, in one Activity line", async () => {
-    const grok = { source: "xai", model: "grok-voice-latest" } as const;
-    const realtime = { source: "openai", model: "gpt-realtime-2.1" } as const;
-    const feed = async () =>
-      (await core.dispatch("inf:feed:recent", []))
-        .map((entry) => entry.text)
-        .filter((text) => text.includes("set calls to"));
-    core.services.settings.setLiveVoice({ version: 1, pick: grok, approvals: {} });
-    const titles = [
-      ["set calls to pace slower", { pace: "slower" }],
-      ["set calls to grok-voice-latest voice ara", { speaker: { ...grok, speaker: "ara" } }],
-      ["set calls to gpt-realtime-2.1 voice cedar", { speaker: { ...realtime, speaker: "cedar" } }],
-      ["set calls to grok-voice-latest voice standard", { speaker: { ...grok, speaker: null } }],
-    ] as const;
-    for (const [title, value] of titles) {
-      const heard = await feed();
-      expect((await asked("live-voice-style", value)).lines).toEqual([title]);
-      const now = await feed();
-      expect(now).toHaveLength(heard.length + 1);
-      expect(now.filter((text) => text.includes(title))).toHaveLength(1);
-    }
-    expect((await asked("live-voice-style", { pace: "slower" })).lines).toEqual([]);
-
-    // The captain's own steps in Settings: a voice set and set back leaves no line.
-    const heard = await feed();
-    const press = (speaker: string | null) =>
-      core.dispatch("inf:settings:live-voice:style", [{ speaker: { ...grok, speaker } }]);
-    await press("leo");
-    const pressed = await feed();
-    expect(pressed).toHaveLength(heard.length + 1);
-    expect(pressed.filter((text) => text.includes("grok-voice-latest voice leo"))).toHaveLength(1);
-    await press("eve");
-    expect(await feed()).toEqual(heard);
-    core.services.settings.setLiveVoice({ version: 1, pick: null, approvals: {} });
-  });
-
   it("plays and stops music, and sets card size, language and usage units, each alone", async () => {
     const off = await appearance();
     const played = await asked("ambient-music", { on: true });

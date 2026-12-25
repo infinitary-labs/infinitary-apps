@@ -14,7 +14,10 @@ export type KeysReady = {
 };
 
 export function keysReadyGate(): KeysReady {
-  const { promise, resolve } = Promise.withResolvers<boolean>();
+  let resolve: (ready: boolean) => void = () => {};
+  const promise = new Promise<boolean>((done) => {
+    resolve = done;
+  });
   return { wait: () => promise, open: () => resolve(true), end: () => resolve(false) };
 }
 

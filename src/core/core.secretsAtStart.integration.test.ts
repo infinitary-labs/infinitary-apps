@@ -190,7 +190,7 @@ describe("a connection's kept key as the app starts", () => {
     const moving = await boot(custody);
     await waitFor(() => {
       const record = forgeStore.read("github.com");
-      return record !== undefined && keptOf(record) !== undefined;
+      return typeof record === "object" && keptOf(record) !== undefined;
     }, 30_000);
     allowIntegrationReads(moving.services.integrations);
     await moving.dispose();

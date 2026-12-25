@@ -93,15 +93,15 @@ export function ShareButton({
   );
 }
 
-export function ShareSaid({ line, style }: { line: ShareLine; style?: React.CSSProperties }) {
+export function ShareSaid({ line }: { line: ShareLine }) {
   return (
     <span
       role="status"
       data-share-said={line.failed ? "failed" : "started"}
       style={{
+        display: "block",
         fontSize: "var(--text-sm)",
         color: line.failed ? "var(--danger)" : "var(--fg-3)",
-        ...style,
       }}
     >
       {line.words}

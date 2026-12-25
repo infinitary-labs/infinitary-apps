@@ -75,7 +75,8 @@
 [data-panels-group] {
   border: 1px solid var(--line-1);
 }
-[data-panels-row] + [data-panels-row] {
+[data-panels-row] + [data-panels-row],
+[data-panels-share] + [data-panels-row] {
   border-top: 1px solid var(--line-1);
 }
 /* An open projects picker's accent edge is a bar that stops where the group's

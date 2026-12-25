@@ -158,7 +158,7 @@ export function RunbooksTab() {
                   sources={lockSetBy(policy, "runbooks", book.id)}
                 />
               ) : null}
-              {shared ? <ShareSaid line={shared} style={{ display: "block" }} /> : null}
+              {shared ? <ShareSaid line={shared} /> : null}
             </>
           ) : undefined
         }

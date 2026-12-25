@@ -8,7 +8,7 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { type GitHubStub, seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
 import { type LaunchedApp, launchApp } from "./launch";
-import { resizeWindow } from "./layout";
+import { atRest, resizeWindow } from "./layout";
 import { REVIEWED_TIER_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot, windowShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
@@ -146,6 +146,7 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
     m.cardReviewModelHead({ button: m.cardReviewAdvice() }),
   );
   await expect(page.locator('[data-menu-item="auto"]')).toHaveAttribute("aria-checked", "true");
+  await atRest(page.getByRole("menu").first());
   await windowShot(page, evidence("after-advise-menu.png"));
   await page.keyboard.press("Escape");
   await expect(page.getByRole("menu")).toHaveCount(0);

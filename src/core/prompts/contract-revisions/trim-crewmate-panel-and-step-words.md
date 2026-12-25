@@ -3,7 +3,7 @@
 The crewmate's fixed context was 19 tokens over its budget on the largest case (Claude, direct-pr, Careful) after the mechanical-step sentences joined it.
 
 Later words, for task markers among them, put both seats over: the crewmate's largest case read 34,006 of 33,792 tokens and the first mate 21,986 of 21,820.
-They now read 33,737 and 21,760, which leaves room for a change waiting to merge that adds up to 54 tokens to each.
+After the last of these they read 33,725 and 21,751 on a newer main, which leaves room for a change waiting to merge that adds up to 54 tokens to each.
 
 Served sentences removed or altered:
 
@@ -61,5 +61,10 @@ Served sentences removed or altered:
     Mark: shortened: "reopen its operation."
 25. `spawn_crewmate`, `from_card`, "the app writes a line there naming the task"; `repairs_batch`, "as its wake says"; `supervision_log`, ": task, verdict and summary, newest first"; `install_plugin`, "A declared replacement turns the named built-in off."
     Mark: dropped: they describe what the app does or answers.
+
+26. `prepare_change`, "(host keeps immutable copies in the task card folder)" and "(PR shows its After picture)"; `open_change`, "Other hosts publish text; plain Git keeps the story on its card." and "Held writes are read first; a closed story PR stops publication."
+    Mark: dropped: they describe what the app does.
+27. `github_write`, "An accepted dispatch, rerun or Bitbucket pipeline start starts the run watch, finding a dispatch's new run when no run number came back."
+    Mark: dropped: the write's answer says whether a run is watched and what to do when none is.
 
 `src/core/prompts/contract-revisions/trim-first-mate-unusable-fields.md` is the same rule in the other direction: a seat is not served words it can never use.

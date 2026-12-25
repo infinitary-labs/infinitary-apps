@@ -2,7 +2,7 @@
   "exclusions": [
     {
       "id": "credit-load-time-reads",
-      "reason": "Only how the unit test runs record which files each test read changes, with its test and a testing page line; the app is unchanged."
+      "reason": "Only how unit test runs record which files each test read, and how a branch check chooses tests by that record, changes, with its tests and testing pages; the app is unchanged."
     }
   ]
 }

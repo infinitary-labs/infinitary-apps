@@ -17,8 +17,9 @@ import type { FileReport } from "../../scripts/read-ledger.ts";
  * so a read a module makes while it loads happens in the first file to load
  * it and in no later one. A read whose stack passes through Vitest's module
  * evaluator is a load: it is credited to the test file when that is on the
- * stack, and to the module being evaluated and the modules that loaded it,
- * never to a helper whose function the evaluated module called.
+ * stack, and to the module being evaluated and the modules that loaded it.
+ * A helper whose function the evaluated module called is recorded apart, as
+ * called, which only a test no run records is chosen by.
  */
 const DIR = process.env.INFINITARY_READ_LEDGER_DIR;
 const KEY = Symbol.for("infinitary.tests.readRecorder");
@@ -63,7 +64,7 @@ function frameInProject(file: string): string | undefined {
  * The project modules on the stack, whether a module is being evaluated, and the modules a read
  * made then is credited to: the one being evaluated and everything further out, which is what
  * loaded it. A worker evaluates a module once, so none of those would be seen reading the file
- * again. A function the evaluated module called runs again for its next caller, so it gets none.
+ * again. A function the evaluated module called runs again for its next caller, so it is no loader.
  */
 export function callers(): {
   modules: string[];
@@ -110,6 +111,7 @@ type Pending = {
   lists: Set<string>;
   listed: Map<string, Set<string>>;
   loads: Map<string, Set<string>>;
+  calls: Map<string, Set<string>>;
   listsTests: boolean;
   /** The test file whose reads these are, found when the first one came in. */
   test?: string;
@@ -128,6 +130,7 @@ function install(outDir: string): () => void {
       lists: new Set(),
       listed: new Map(),
       loads: new Map(),
+      calls: new Map(),
       listsTests: false,
     };
   }
@@ -176,7 +179,9 @@ function install(outDir: string): () => void {
       }
       if (loading) {
         if (test !== undefined && modules.includes(test)) pending.reads.add(path);
-        for (const module of loaders) if (module !== test) add(pending.loads, module, path);
+        for (const module of modules)
+          if (module !== test)
+            add(loaders.includes(module) ? pending.loads : pending.calls, module, path);
       } else pending.reads.add(path);
     } finally {
       busy = false;
@@ -255,6 +260,12 @@ function install(outDir: string): () => void {
     const test = taken.test;
     if (test === undefined) return;
     const exists = (path: string) => original.existsSync(join(root, path));
+    const credits = (map: Map<string, Set<string>>) =>
+      Object.fromEntries(
+        [...map]
+          .filter(([module]) => exists(module))
+          .map(([module, files]) => [module, [...files].filter(exists).sort()]),
+      );
     const report: FileReport = {
       test,
       reads: [...taken.reads].filter(exists).sort(),
@@ -262,11 +273,8 @@ function install(outDir: string): () => void {
       listed: Object.fromEntries(
         [...taken.listed].map(([folder, names]) => [folder, [...names].sort()]),
       ),
-      loads: Object.fromEntries(
-        [...taken.loads]
-          .filter(([module]) => exists(module))
-          .map(([module, files]) => [module, [...files].filter(exists).sort()]),
-      ),
+      loads: credits(taken.loads),
+      calls: credits(taken.calls),
       listsTests: taken.listsTests,
     };
     original.mkdirSync(outDir, { recursive: true });

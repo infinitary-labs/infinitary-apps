@@ -5,7 +5,6 @@ import { useMinute } from "./useMinute";
 export { useMinute } from "./useMinute";
 
 import { budgetSpentWords } from "@shared/budgetWords";
-import { checksRestWords, checksSpanTime, checksSpanWords } from "@shared/checksSpan";
 import { FACT_DOT, type FactDotState } from "@shared/factDot";
 import { bandWords, MODEL_WHY_WORDS } from "@shared/modelChoice";
 import { resetWhen } from "@shared/modelWhy";
@@ -25,6 +24,7 @@ import { checksWait, taskWaitText } from "@shared/taskWaits";
 import { PULL_REQUEST_WORDS } from "@shared/vocabulary";
 import { type ReactNode, useState } from "react";
 import { SlotBadge } from "../quota/SlotBadge";
+import { checksRest, checksTimeAround, checksTimed } from "./checksWords";
 import { useOverflowTitle } from "./overflowTitle";
 import { useRestLabel } from "./restLabel";
 import "./taskFacts.css";
@@ -87,8 +87,8 @@ function ChecksWords({
   now: number;
   focusable: boolean;
 }) {
-  const words = checks.span ? checksSpanWords(checks.words, checks.span, now) : checks.words;
-  const exact = checksRestWords(checks.span, checks.at);
+  const words = checks.span ? checksTimed(checks.words, checks.span, now) : checks.words;
+  const exact = checksRest(checks.span, checks.at);
   const rest = useRestLabel(exact, { fact: true });
   if (!exact) return <span data-task-fact-checks="">{words}</span>;
   return (
@@ -589,6 +589,7 @@ function SummaryStrip({ facts }: { facts: TaskFacts }) {
   const { change, checks, review } = facts.delivery ?? {};
   if (!facts.model && !change && !checks && !review && !facts.priority) return null;
   const changeWords = change ? (change.label ?? change.noun) : "";
+  const time = checks?.span ? checksTimeAround(checks.span, now) : null;
   return (
     <div className="strip">
       {(facts.model || change || checks) && (
@@ -630,10 +631,9 @@ function SummaryStrip({ facts }: { facts: TaskFacts }) {
                   <span className="state" data-task-fact="checks" data-dot={checks.dot}>
                     <FactDot state={checks.dot} />
                     <span className="reading" data-task-fact-checks="">
+                      {time?.before && <span className="time">{time.before}</span>}
                       <span className="word">{checks.state}</span>
-                      {checks.span && (
-                        <span className="time"> {checksSpanTime(checks.span, now)}</span>
-                      )}
+                      {time?.after && <span className="time">{time.after}</span>}
                     </span>
                   </span>
                 )}

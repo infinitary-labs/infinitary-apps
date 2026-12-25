@@ -118,6 +118,12 @@
   "uiTaskFactsBrowser": "Browser",
   "uiTaskFactsBudget": "Budget: {spent}",
   "uiTaskFactsChecks": "Überprüfungen",
+  "uiTaskFactsChecksAfter": "{checks} nach {duration}",
+  "uiTaskFactsChecksFor": "{checks} seit {duration}",
+  "uiTaskFactsChecksIn": "{checks} in {duration}",
+  "uiTaskFactsChecksRead": "Gelesen {read}",
+  "uiTaskFactsChecksStarted": "Gestartet {started}",
+  "uiTaskFactsChecksStartedRead": "Gestartet {started} · gelesen {read}",
   "uiTaskFactsDifficulty": "Schwierigkeit",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

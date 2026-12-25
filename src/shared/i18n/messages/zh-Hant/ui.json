@@ -115,6 +115,12 @@
   "uiTaskFactsBrowser": "瀏覽器",
   "uiTaskFactsBudget": "預算：{spent}",
   "uiTaskFactsChecks": "檢查",
+  "uiTaskFactsChecksAfter": "{duration}後{checks}",
+  "uiTaskFactsChecksFor": "{checks}，持續 {duration}",
+  "uiTaskFactsChecksIn": "{checks}，耗時 {duration}",
+  "uiTaskFactsChecksRead": "{read} 讀取",
+  "uiTaskFactsChecksStarted": "{started} 開始",
+  "uiTaskFactsChecksStartedRead": "{started} 開始 · {read} 讀取",
   "uiTaskFactsDifficulty": "難度",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

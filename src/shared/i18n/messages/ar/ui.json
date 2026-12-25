@@ -130,6 +130,12 @@
   "uiTaskFactsBrowser": "المتصفح",
   "uiTaskFactsBudget": "الميزانية: {spent}",
   "uiTaskFactsChecks": "الفحوصات",
+  "uiTaskFactsChecksAfter": "{checks} بعد {duration}",
+  "uiTaskFactsChecksFor": "{checks} منذ {duration}",
+  "uiTaskFactsChecksIn": "{checks} خلال {duration}",
+  "uiTaskFactsChecksRead": "القراءة {read}",
+  "uiTaskFactsChecksStarted": "البدء {started}",
+  "uiTaskFactsChecksStartedRead": "البدء {started} · القراءة {read}",
   "uiTaskFactsDifficulty": "الصعوبة",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

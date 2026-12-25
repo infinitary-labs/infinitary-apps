@@ -265,6 +265,8 @@
   "recordLabelMore": "その他",
   "recordLandsCare": "慎重さ：{care}",
   "recordLandsMerged": "マージ済み",
+  "recordLengthHoursMinutes": "{hours}時間{minutes}分",
+  "recordLengthUnderMinute": "1分未満",
   "recordLinkedFollowUp": "フォローアップを登録：「{title}」（{key}）",
   "recordLinkedRelated": "「{title}」（{key}）に関連付け",
   "recordLinkedReplaces": "「{title}」（{key}）を置き換え",

@@ -275,6 +275,8 @@
   "recordLabelMore": "Mehr",
   "recordLandsCare": "Sorgfalt: {care}",
   "recordLandsMerged": "zusammengeführt",
+  "recordLengthHoursMinutes": "{hours} Std. {minutes} Min.",
+  "recordLengthUnderMinute": "unter 1 Min.",
   "recordLinkedFollowUp": "Folgeaufgabe abgelegt: „{title}“ ({key})",
   "recordLinkedRelated": "hängt mit „{title}“ ({key}) zusammen",
   "recordLinkedReplaces": "ersetzt „{title}“ ({key})",

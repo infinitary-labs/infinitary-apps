@@ -265,6 +265,8 @@
   "recordLabelMore": "更多",
   "recordLandsCare": "謹慎度：{care}",
   "recordLandsMerged": "已合併",
+  "recordLengthHoursMinutes": "{hours} 小時 {minutes} 分",
+  "recordLengthUnderMinute": "不到 1 分鐘",
   "recordLinkedFollowUp": "已建立後續任務：「{title}」（{key}）",
   "recordLinkedRelated": "與「{title}」（{key}）相關",
   "recordLinkedReplaces": "取代「{title}」（{key}）",

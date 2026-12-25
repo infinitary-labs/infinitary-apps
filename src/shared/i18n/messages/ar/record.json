@@ -315,6 +315,8 @@
   "recordLabelMore": "المزيد",
   "recordLandsCare": "العناية: {care}",
   "recordLandsMerged": "دُمج",
+  "recordLengthHoursMinutes": "{hours} س {minutes} د",
+  "recordLengthUnderMinute": "أقل من 1 د",
   "recordLinkedFollowUp": "أُنشئت مهمة لاحقة: «{title}» ({key})",
   "recordLinkedRelated": "مرتبطة بـ «{title}» ({key})",
   "recordLinkedReplaces": "تحل محل «{title}» ({key})",

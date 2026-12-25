@@ -179,9 +179,9 @@ export const CHECK_WORDS: Words<NonNullable<TaskDeliveryView["ci"]>> = {
 };
 
 /**
- * `CHECK_WORDS` as facts a person's window words in its own language, for a
- * merge card whose checks were saved as one word before readings kept each
- * check. The English constants stay as the crew reads them.
+ * `CHECK_WORDS` as facts a person's window words in its own language, for
+ * checks known by their one state, as a merge card saved them before readings
+ * kept each check. The English constants stay as the crew reads them.
  */
 export const CHECK_SAID: Readonly<Record<NonNullable<TaskDeliveryView["ci"]>, SaidPart>> = {
   green: saidPart("taskChecksPassed"),
@@ -197,6 +197,14 @@ export const RUN_CHECK_WORDS: Words<RunChecks["state"]> = {
   passed: CHECK_WORDS.green,
   failed: CHECK_WORDS.red,
   cancelled: "cancelled",
+};
+
+/** `RUN_CHECK_WORDS` as facts a person's window words in its own language. */
+export const RUN_CHECK_SAID: Readonly<Record<RunChecks["state"], SaidPart>> = {
+  running: CHECK_SAID.pending,
+  passed: CHECK_SAID.green,
+  failed: CHECK_SAID.red,
+  cancelled: saidPart("taskChecksCancelled"),
 };
 
 /**

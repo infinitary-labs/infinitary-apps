@@ -191,11 +191,13 @@ const FACTS: Fact[] = [
     expected: "open",
   },
   {
-    name: "that the host marked it an internal step",
-    write: ({ tasks }) =>
-      tasks.capture.saveOrigin(TASK, { kind: "automation", ruleId: "nightly-sweep" }, true),
+    name: "that the first mate set the internal step mark after the host did",
+    write: ({ tasks }) => {
+      tasks.capture.saveOrigin(TASK, { kind: "automation", ruleId: "nightly-sweep" }, true);
+      tasks.updateFields(TASK, { internalStep: true }, "firstmate");
+    },
     read: ({ tasks }) => tasks.capture.hostMarked(TASK),
-    expected: true,
+    expected: false,
   },
   {
     name: "when the first mate set its hold",

@@ -724,24 +724,24 @@ describe("the pull request's direct-reader round", () => {
       for (const [args, file] of run.mock.calls) expect(args).toEqual(reachArgs([portable], file));
     });
 
-    it.each([
-      [1, 1],
-      [2, 1],
-      [3, 1],
-      [2, null],
-    ])(
-      "fails when only round %i ends with status %s, and runs no later round",
-      (failing, status) => {
-        const run = vi.fn((args: string[], file: string) =>
-          round({ [portable]: "passed" }, run.mock.calls.length === failing ? status : 0)(
-            args,
-            file,
-          ),
+    // Bounded check: every way three rounds can each pass, fail or be interrupted, 27 in all.
+    it("passes only when all three rounds passed, and runs no round after the first that did not", () => {
+      const ends = [0, 1, null] as const;
+      const sequences = ends.flatMap((a) => ends.flatMap((b) => ends.map((c) => [a, b, c])));
+      expect(sequences).toHaveLength(27);
+      for (const sequence of sequences) {
+        let ran = 0;
+        const status = runEditedRounds(
+          [portable],
+          (args, file) => round({ [portable]: "passed" }, sequence[ran++] ?? null)(args, file),
+          () => {},
+          root,
         );
-        expect(runEditedRounds([portable], run, () => {}, root)).toBe(1);
-        expect(run).toHaveBeenCalledTimes(failing);
-      },
-    );
+        const firstBad = sequence.findIndex((end) => end !== 0);
+        expect(status === 0, JSON.stringify(sequence)).toBe(firstBad === -1);
+        expect(ran, JSON.stringify(sequence)).toBe(firstBad === -1 ? 3 : firstBad + 1);
+      }
+    });
 
     it("fails, naming it, an edited file whose every case skips on Linux for no listed reason", () => {
       const run = vi.fn(round({ [portable]: "skipped" }));

@@ -64,16 +64,33 @@ describe("commentOnly", () => {
   });
 
   it("counts a trailing comment's edit, a removed comment line and an added blank line as comments only", () => {
-    const line = "        guard part == .body, !card.isPast, card.value[\"ended\"] == .null else { return .object([:]) }";
-    expect(commentOnly(SWIFT, `${line} // a past card\n`, `${line} // a past or ended card\n`)).toBe(true);
-    expect(commentOnly(SWIFT, liveReadsBefore, liveReadsBefore.replace(/^ *\/\/\/.*\n/gm, "\n\n"))).toBe(true);
+    const line =
+      '        guard part == .body, !card.isPast, card.value["ended"] == .null else { return .object([:]) }';
+    expect(
+      commentOnly(SWIFT, `${line} // a past card\n`, `${line} // a past or ended card\n`),
+    ).toBe(true);
+    expect(
+      commentOnly(SWIFT, liveReadsBefore, liveReadsBefore.replace(/^ *\/\/\/.*\n/gm, "\n\n")),
+    ).toBe(true);
   });
 
   it("reads `//` inside a Swift string as the string's, so an edit after it on the line is code", () => {
     // ios/Infinitary/InfinitaryApp/CardMediaView.swift
     const line = `        let asset = AVURLAsset(url: URL(string: "infinitary-recording://local/clip.mp4")!, options: [\n`;
-    expect(commentOnly("ios/Infinitary/InfinitaryApp/CardMediaView.swift", line, line.replace("options:", "settings:"))).toBe(false);
-    expect(commentOnly("ios/Infinitary/InfinitaryApp/CardMediaView.swift", line, line.replace("local/clip", "local/clip2"))).toBe(false);
+    expect(
+      commentOnly(
+        "ios/Infinitary/InfinitaryApp/CardMediaView.swift",
+        line,
+        line.replace("options:", "settings:"),
+      ),
+    ).toBe(false);
+    expect(
+      commentOnly(
+        "ios/Infinitary/InfinitaryApp/CardMediaView.swift",
+        line,
+        line.replace("local/clip", "local/clip2"),
+      ),
+    ).toBe(false);
   });
 
   it("reads a Swift interpolation's own strings, so an edit after them is code", () => {
@@ -81,7 +98,9 @@ describe("commentOnly", () => {
     const line = String.raw`        view?.evaluateJavaScript("window.phoneCard?.theme('\(theme == "dark" ? "dark" : "light")', \(PhoneDrawnTheme.script(colorTheme)))",
                                  completionHandler: nil)
 `;
-    expect(commentOnly(SWIFT, line, line.replace("completionHandler: nil", "completionHandler: done"))).toBe(false);
+    expect(
+      commentOnly(SWIFT, line, line.replace("completionHandler: nil", "completionHandler: done")),
+    ).toBe(false);
     expect(commentOnly(SWIFT, line, line.replace(`"light"`, `"dim"`))).toBe(false);
   });
 
@@ -95,15 +114,21 @@ describe("commentOnly", () => {
     const line = `        val end = body.indexOf('"', start).takeIf { it >= 0 } ?: return text // the closing quote\n`;
     const path = "android/kit/src/main/kotlin/com/getinfinitary/kit/PhoneWords.kt";
     expect(commentOnly(path, line, line.replace("?: return text", "?: return body"))).toBe(false);
-    expect(commentOnly(path, line, line.replace("the closing quote", "the quote that closes it"))).toBe(true);
+    expect(
+      commentOnly(path, line, line.replace("the closing quote", "the quote that closes it")),
+    ).toBe(true);
   });
 
   it("reads a Kotlin template's own strings, so an edit inside one is code", () => {
     // android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CallJourney.kt
     const line = `            Log.i("CallJourney", "The sound counted as open once the output had played \${played ?: "an unknown number of"} frames")\n`;
     const path = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CallJourney.kt";
-    expect(commentOnly(path, line, line.replace("an unknown number of", "no known number of"))).toBe(false);
-    expect(commentOnly(path, line, line.replace("frames\")", "frames\") // the output's count"))).toBe(true);
+    expect(
+      commentOnly(path, line, line.replace("an unknown number of", "no known number of")),
+    ).toBe(false);
+    expect(
+      commentOnly(path, line, line.replace('frames")', "frames\") // the output's count")),
+    ).toBe(true);
   });
 
   it("counts a missing side, an unclosed comment, Package.swift and other files as code", () => {
@@ -111,7 +136,15 @@ describe("commentOnly", () => {
     expect(commentOnly(SWIFT, liveReadsBefore, undefined)).toBe(false);
     expect(commentOnly(SWIFT, `${liveReadsBefore}/* open`, `${liveReadsAfter}/* open`)).toBe(false);
     const manifest = "// swift-tools-version:5.9\nimport PackageDescription\n";
-    expect(commentOnly("ios/Infinitary/InfinitaryKit/Package.swift", manifest, manifest.replace("5.9", "6.0"))).toBe(false);
-    expect(commentOnly("ios/Infinitary/InfinitaryApp/Info.plist", "<!-- a -->\n", "<!-- b -->\n")).toBe(false);
+    expect(
+      commentOnly(
+        "ios/Infinitary/InfinitaryKit/Package.swift",
+        manifest,
+        manifest.replace("5.9", "6.0"),
+      ),
+    ).toBe(false);
+    expect(
+      commentOnly("ios/Infinitary/InfinitaryApp/Info.plist", "<!-- a -->\n", "<!-- b -->\n"),
+    ).toBe(false);
   });
 });

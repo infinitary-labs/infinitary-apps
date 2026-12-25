@@ -255960,42 +255960,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Show ${title} in`;
   }
-  function settingsPanelsProjectsOf(input2) {
-    const title = input2.title;
-    switch (currentLanguage()) {
-      case "ar":
-        return `المشاريع التي تظهر فيها ${title}`;
-      case "cs":
-        return `Projekty, ve kterých se zobrazuje ${title}`;
-      case "de":
-        return `Projekte, in denen ${title} erscheint`;
-      case "es":
-        return `Proyectos en los que se muestra ${title}`;
-      case "fr":
-        return `Projets où ${title} s’affiche`;
-      case "ja":
-        return `${title} を表示するプロジェクト`;
-      case "ko":
-        return `${title}이(가) 표시되는 프로젝트`;
-      case "pl":
-        return `Projekty, w których widać panel ${title}`;
-      case "pt-BR":
-        return `Projetos em que ${title} aparece`;
-      case "ru":
-        return `Проекты, где видна панель «${title}»`;
-      case "vi":
-        return `Các dự án hiện ${title}`;
-      case "zh-Hans":
-        return `显示 ${title} 的项目`;
-      case "zh-Hant":
-        return `顯示「${title}」的專案`;
-      case "en-XA":
-        return `[Þŕöĵéçţš ${title} šĥöŵš îñ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Projects ‬${title}‮ shows in‬`;
-    }
-    return `Projects ${title} shows in`;
-  }
   function settingsPanelsReset() {
     switch (currentLanguage()) {
       case "ar":
@@ -256170,6 +256134,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Right rail, top‬`;
     }
     return `Right rail, top`;
+  }
+  function settingsPanelsRowActions(input2) {
+    const title = input2.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إجراءات ${title}`;
+      case "cs":
+        return `Akce panelu ${title}`;
+      case "de":
+        return `Aktionen von ${title}`;
+      case "es":
+        return `Acciones de ${title}`;
+      case "fr":
+        return `Actions de ${title}`;
+      case "ja":
+        return `${title} の操作`;
+      case "ko":
+        return `${title} 동작`;
+      case "pl":
+        return `Działania panelu ${title}`;
+      case "pt-BR":
+        return `Ações de ${title}`;
+      case "ru":
+        return `Действия панели «${title}»`;
+      case "vi":
+        return `Các thao tác của ${title}`;
+      case "zh-Hans":
+        return `${title} 的操作`;
+      case "zh-Hant":
+        return `${title} 的動作`;
+      case "en-XA":
+        return `[${title} áçţîöñš ~~~]`;
+      case "ar-XB":
+        return `${title}‮ actions‬`;
+    }
+    return `${title} actions`;
   }
   function settingsPanelsRunbookOnly() {
     switch (currentLanguage()) {
@@ -354540,12 +354540,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsProjectWaiting,
     settingsPanelsProjects,
     settingsPanelsProjectsLegend,
-    settingsPanelsProjectsOf,
     settingsPanelsReset,
     settingsPanelsResetConfirm,
     settingsPanelsRightBottom,
     settingsPanelsRightRail,
     settingsPanelsRightTop,
+    settingsPanelsRowActions,
     settingsPanelsRunbookOnly,
     settingsPanelsRunbooks,
     settingsPanelsShow,
@@ -363406,12 +363406,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsProjectWaiting": ["commit"],
     "settingsPanelsProjects": [],
     "settingsPanelsProjectsLegend": ["title"],
-    "settingsPanelsProjectsOf": ["title"],
     "settingsPanelsReset": [],
     "settingsPanelsResetConfirm": [],
     "settingsPanelsRightBottom": [],
     "settingsPanelsRightRail": [],
     "settingsPanelsRightTop": [],
+    "settingsPanelsRowActions": ["title"],
     "settingsPanelsRunbookOnly": [],
     "settingsPanelsRunbooks": [],
     "settingsPanelsShow": ["title"],

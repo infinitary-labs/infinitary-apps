@@ -65,7 +65,7 @@ it("reads a few new frames of a log that was large once, not its whole file", ()
 // the whole commits after its place wrote, as the last of them left it, and
 // nothing of a commit that is not whole; it ends at the first frame that is
 // not the log's own. Checked for every place a read can start at and every
-// frame the log can end at, across three pieces, for each way a log ends.
+// frame the log can end at, across four pieces, for each way a log ends.
 //
 // SQLite's largest page makes a piece three frames, so ten frames reach every
 // position in a piece and both sides of each cut between two.

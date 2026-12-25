@@ -35,6 +35,7 @@ import { type FrameTheme, PANEL_SERVER_ACTION } from "@shared/plugins/frameDocum
 import type { ReadGrant } from "@shared/reads";
 import type { ReadExecutor } from "../reads/executor";
 import {
+  captureAnswer,
   type FrameCaptureSpec,
   HELD_REQUEST,
   heldMessage,
@@ -1651,21 +1652,10 @@ export class FrameController {
       return;
     }
     if (!this.admit(asker)) return;
-    try {
-      const answer = await capture.ask(ask);
-      const port = "port" in answer ? answer.port : undefined;
-      // The port goes to the document that asked alone: closed here, the capture's tracks go with that document.
-      if (this.addressed(asker)) this.respond(asker, answer, port ? [port] : []);
-      else port?.close();
-    } catch (caught) {
-      this.refuse(
-        asker,
-        "capability_not_granted",
-        caught instanceof Error ? caught.message : String(caught),
-      );
-    } finally {
-      this.inFlight -= 1;
-    }
+    const given = await captureAnswer(capture, ask, () => this.addressed(asker) !== undefined);
+    this.inFlight -= 1;
+    if ("refused" in given) this.refuse(asker, "capability_not_granted", given.refused);
+    else this.respond(asker, given.answer, given.transfer);
   }
 
   /** Tells the document what it may use now, or that the computer's cameras or microphones changed. */

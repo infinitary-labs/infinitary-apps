@@ -24,6 +24,26 @@ export const HELD_REQUEST =
   // i18n-exempt: not shown (an error for the card's code)
   "this card has used the camera or microphone, so it sends only on the person's own press in it, once a press";
 
+/**
+ * What a mount's capture answers an ask with. The port goes to the document
+ * that asked alone: closed here once that document is gone, the capture's
+ * tracks go with it.
+ */
+export async function captureAnswer(
+  capture: NonNullable<FrameCaptureSpec["capture"]>,
+  ask: CaptureAsk,
+  stillThere: () => boolean,
+): Promise<{ answer: CaptureAnswer; transfer: Transferable[] } | { refused: string }> {
+  try {
+    const answer = await capture.ask(ask);
+    const port = "port" in answer ? answer.port : undefined;
+    if (!stillThere()) port?.close();
+    return { answer, transfer: port ? [port] : [] };
+  } catch (caught) {
+    return { refused: caught instanceof Error ? caught.message : String(caught) };
+  }
+}
+
 /** Whether a message waits for a press; null when nothing holds it. `asked`: the host itself just asked for it. */
 export function heldMessage(
   spec: FrameCaptureSpec,

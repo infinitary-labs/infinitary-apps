@@ -52,8 +52,7 @@ The tested allowance claim rests on the written Mistral support answer recorded 
 ## Execution path
 
 Each crewmate session is a normal Pi session using the Vibe provider through `src/core/pi/session.ts`.
-The adapted ACP client keeps a warm `vibe-acp` session pool and a loopback MCP bridge:
-`vibe-acp` uses the bridge-only profile with `enabled_tools = ["pi_*", "mcp_pi.*"]`, and Vibe's native file and shell tools are disabled.
+The adapted ACP client keeps a warm `vibe-acp` session pool and a loopback MCP bridge: `vibe-acp` uses the bridge-only profile with `enabled_tools = ["pi_*", "mcp_pi.*"]`, and Vibe's native file and shell tools are disabled.
 The bridge listens on `127.0.0.1` with a 256-bit per-session key, rejects wrong Origin, Host or key, lists only that session's active Pi tools and checks every call.
 Permission requests for bridge tools are answered automatically; every other Vibe permission request is declined.
 Every action consequently runs through Pi's `beforeToolCall` gate, hooks and host shell, keeping 64,000-character result truncation with a disclosure.

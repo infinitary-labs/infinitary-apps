@@ -95,7 +95,7 @@ import { startLocalYes } from "./policy/localYesWiring";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { lateHomeCredits, startHomeCredits } from "./quota/homeCredits";
-import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
+import { claudeLoginFoldersOf, openedAllowance, startHomeQuota } from "./quota/homeQuota";
 import { RecordReader } from "./recordReads/recordReader";
 import { restClock } from "./restClock";
 import { startHomeRouting } from "./routing/homeRouting";
@@ -1666,14 +1666,9 @@ async function buildServices(
     quota,
     // Opening Settings reads each account's list unless it was tried in the
     // last ten periods (ten minutes in a packaged app); nothing waits on it.
-    allowanceOpened: async () => {
-      void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
-      const [antigravitySnapshot, vibeSnapshot] = await Promise.all([
-        antigravity.opened(),
-        vibe.opened(),
-      ]);
-      return vibeSnapshot ?? antigravitySnapshot ?? quota.latest();
-    },
+    allowanceOpened: openedAllowance(antigravity, vibe, () =>
+      readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs),
+    ),
     checkModels: checkAccount,
     ...settingsAndRunbooks,
     preferences,

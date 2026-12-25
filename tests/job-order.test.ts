@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { jobOrderProblems } from "../scripts/check-job-order.ts";
 import { calledStandIn, STAND_INS, standIn } from "../scripts/generate-job-order.ts";
 import { jobStarts, read } from "./helpers/releaseWorkflows";
 
@@ -148,4 +149,36 @@ it("refuses a condition that reads failure(), which a skipped job cannot stand f
     "",
   ].join("\n");
   expect(() => standIn("x.yml", source)).toThrow(/failure\(\)/);
+});
+
+// What GitHub reported for the stand-in of the commit whose alphas published
+// nothing, and of the workflow as it is mended.
+describe("the comparison, on GitHub's own readings", () => {
+  const { green, red } = JSON.parse(read("tests/fixtures/job-order/rolling-alpha.json"));
+  const problems = (reading: typeof green) =>
+    jobOrderProblems(reading.results, reading.mustRun.split(" "));
+
+  it("passes the mended workflow", () => {
+    expect(problems(green)).toEqual([]);
+  });
+
+  it("names each job the empty alphas skipped", () => {
+    expect(problems(red)).toEqual([
+      "verify was skipped, and it must run",
+      "linux was skipped, and it must run",
+      "windows was skipped, and it must run",
+      "zip was skipped, and it must run",
+      "update was skipped, and it must run",
+      "signed-installer was skipped, and it must run",
+      "upload was skipped, and it must run",
+      "publish was skipped, and it must run",
+      "live-catalog is listed, and the workflow has no such job",
+    ]);
+  });
+
+  it("names a job that ran though its kind skips it", () => {
+    expect(jobOrderProblems(green.results, green.mustRun.split(" ").slice(1))).toEqual([
+      "resolve ran, and it must be skipped",
+    ]);
+  });
 });

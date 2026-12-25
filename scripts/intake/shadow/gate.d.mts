@@ -6,7 +6,6 @@ export type Action = { post: boolean; label: string | null };
 export const ANSWERS: string[];
 export const JUDGES: number;
 export const AWAITS_JUDGE: string;
-export const HIGH: string[];
 export function hasCrewReply(meta: Meta): boolean;
 export function newestCrewReply(meta: Meta): number;
 export function hashOf(body: string): string;

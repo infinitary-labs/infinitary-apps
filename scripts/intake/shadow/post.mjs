@@ -36,11 +36,13 @@ export function settle({ decision, meta, now }) {
   if (meta.kind !== "issue" || meta.state !== "open") return { do: "skip", why: "not an open issue" };
   if (isRegistryItem(meta.labels ?? [])) return { do: "skip", why: "the registry answers it" };
   if ((meta.labels ?? []).some((name) => name === WAITING || HANDOFF_LABELS.includes(name))) return { do: "skip", why: "already labeled" };
+  // Listed by hand, or labeled since: a hand-off label would stay on it, as `githubTakes` says.
+  if ((meta.labels ?? []).includes(PR_WELCOME)) return { do: "skip", why: "welcomed, so a local round answers it" };
   if (!owesReply(meta)) return { do: "skip", why: "a crew reply came first" };
   if (Date.parse(newestOutsideAct(meta)) !== Date.parse(decision.actAt)) return { do: "skip", why: "someone wrote since it was read" };
   if (!action.post) return { do: "label", label: action.label };
   if (hasCrewReply(meta)) return { do: "skip", why: "the crew already replied" };
-  if (readMark(decision.body) === PR_WELCOME && !mayWelcomeBug(meta.labels ?? [])) return { do: "skip", why: "already welcomed or taken on" };
+  if (readMark(decision.body) === PR_WELCOME && !mayWelcomeBug(meta.labels ?? [])) return { do: "skip", why: "already taken on" };
   if (meta.openPulls?.length) return { do: "label", label: NEEDS_MAINTAINER };
   if (!(now < postsUntil(meta.createdAt))) return { do: "skip", why: "the local round has it by now" };
   if (decision.decision !== "would-send" || typeof decision.body !== "string" || decision.passed !== hashOf(decision.body))

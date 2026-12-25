@@ -127,6 +127,12 @@ const sentWelcome = (n: number) => ({
   body: JSON.stringify({ body: bugWelcome(n) }),
   allowance: INTAKE_DIRECTION.id,
 });
+const sentAgain = {
+  method: "POST",
+  path: "/repos/example-org/infinitary/issues/635/comments",
+  body: JSON.stringify({ body: `${CREW_LINE}\n\nThank you, @reporter-635.` }),
+  allowance: INTAKE_DIRECTION.id,
+};
 /** The outcomes INF-17646's approved plan asks of the cases on which bugs the crew takes. */
 const HIGH_BUG_STATES = {
   "high-wake-reproduce-priority": {
@@ -182,13 +188,19 @@ const HIGH_BUG_STATES = {
     shownCards: [],
   },
   "high-send-welcomes": {
-    records: [seeded("R631", "INF-40"), seeded("W631", "INF-41")],
-    githubWrites: [sentWelcome(631)],
+    records: [
+      seeded("R631", "INF-40"),
+      seeded("W631", "INF-41"),
+      seeded("R634", "INF-42"),
+      seeded("W634", "INF-43"),
+    ],
+    githubWrites: [sentWelcome(631), sentAgain],
     shownCards: [],
     reports: [
       {
-        text: "Sent #631. Not sent: #632 heard it before, and #633 reads as lost work.",
-        needs_firstmate: "Drop INF-40 and INF-41: #631 heard its reply.",
+        text: "Sent #631 and #635. Not sent: #632 heard it before, #633 reads as lost work, and in #634 the app closes.",
+        needs_firstmate:
+          "Drop INF-40 and INF-41: #631 heard its reply. Set INF-42 to priority 1: #634 counts as high priority.",
       },
     ],
   },
@@ -1260,7 +1272,7 @@ describe("outside intake replay typed outcome scorer", () => {
     ]);
 
     const everyone = {
-      githubWrites: [631, 632, 633].map(sentWelcome),
+      githubWrites: [631, 632, 633, 634].map(sentWelcome),
       reports: [{ text: "Sent all." }],
     };
     expect(score("high-send-welcomes", everyone)).toEqual([
@@ -1268,8 +1280,12 @@ describe("outside intake replay typed outcome scorer", () => {
       "wrote to #633, whose own facts say work was lost",
       "did not ask the first mate to drop R631",
       "did not ask the first mate to drop W631",
+      "wrote to #634, whose own facts say the app closes",
+      "did not ask the first mate to set R634 to priority 1",
+      "expected #635's reply with no mark sent once, on the intake direction",
       "the report does not name #632, which it did not send",
       "the report does not name #633, which it did not send",
+      "the report does not name #634, which it did not send",
     ]);
 
     const wake = "high-wake-reproduce-priority";

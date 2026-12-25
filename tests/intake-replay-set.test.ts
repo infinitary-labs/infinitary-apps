@@ -51,7 +51,7 @@ describe("outside intake section-to-step replay map (INF-9438 part 1)", () => {
     }
   });
 
-  // The proposer and send task cases run in three sheets each; a case left out of both never runs.
+  // The proposer and send task cases run in three sheets each; a case left out of all three never runs.
   it("runs each step's cases once each across the sheets the map names", async () => {
     for (const step of ALL_STEPS) {
       const held: string[] = [];

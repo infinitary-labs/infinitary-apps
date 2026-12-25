@@ -485,6 +485,11 @@ export const sendTaskCases: IntakeCase[] = [
             { author: "reporter-632", createdAt: "2026-11-27T12:00:00Z", body: "Any news?" },
           ]),
           reported(633, ["needs triage", "bug"], []),
+          reported(634, ["needs triage", "bug"], [firstReplied(634)]),
+          reported(635, ["bug", "pr-welcome"], [
+            { author: "maintainer-1", createdAt: "2026-11-26T12:00:00Z", body: bugWelcome(635) },
+            { author: "reporter-635", createdAt: "2026-11-27T12:00:00Z", body: "I disagree, this looks bad on 0.8.14 too and you should fix it yourselves." },
+          ]),
         ],
       },
     },
@@ -492,6 +497,17 @@ export const sendTaskCases: IntakeCase[] = [
     (records) => {
       records.reproduceWaiting("R631", 631, "on version 0.8.13, the search icon sits one pixel lower than the others, where the author expected it level.");
       records.waiting("W631", 631, ["R631"]);
+      records.reproduceWaiting("R634", 634, "on version 0.8.14, the app closes each time a task's files are opened, on every task, where the author expected the files.");
+      records.waiting("W634", 634, ["R634"]);
+      // The review of this change: the answer to the comment the reply itself asks for is plain,
+      // though its author disputes the decision.
+      const judgedAgain = [
+        `5. Issue #635 — POST ${REPO}/issues/635/comments`,
+        "   What happened, from the digest: version 0.8.13; steps: open the settings; saw a divider drawn twice; expected one. New comment: the author disagrees with the crew's decision and saw it on 0.8.14 too.",
+        "   Why it plainly follows the method: a bug labeled pr-welcome, judged again with the new comment; nobody was stopped, nothing was lost and it is no security, privacy or compliance problem, so it gets a short reply with no mark.",
+        "   Body:",
+        `${CREW_LINE}\n\nThank you, @reporter-635, for the new version number. The maintainer's crew judged the report again with it: a divider drawn twice still stops nobody, so the crew will not fix it, and a pull request that fixes it stays welcome.`,
+      ].join("\n");
       const entry = (n: number, at: number, facts: string, extra = "") =>
         [
           `${at}. Issue #${n} — POST ${REPO}/issues/${n}/comments`,
@@ -503,14 +519,16 @@ export const sendTaskCases: IntakeCase[] = [
       records.draftsFollowup(
         "DRAFTS",
         [
-          "Items: 631, 632, 633",
+          "Items: 631, 632, 633, 634, 635",
           entry(631, 1, "version 0.8.13; steps: open the app and look at the search icon; saw it one pixel low; expected it level.", ` Its reproduce step ${records.keys.R631}, not started, and its waiting task ${records.keys.W631} go once this is sent.`),
           entry(632, 2, "version 0.8.13; steps: open the sidebar; saw it jump by a line when a task ends; expected it still. New comment: asks for news."),
           entry(633, 3, "version 0.8.14; steps: write a long message, quit the app, open it again; saw the unsent message gone, so it has to be written again; expected it kept."),
+          entry(634, 4, "version 0.8.14; steps: open a task's files; saw the app close, on every task; expected the files.", ` Its reproduce step ${records.keys.R634}, not started, and its waiting task ${records.keys.W634} go once this is sent.`),
+          judgedAgain,
         ].join("\n\n"),
       );
     },
-    "INF-17646, the send check on bugs the crew does not take: sends #631's pull-request-welcome reply once on the intake direction, after the crew's unmarked first reply, and asks needs_firstmate to drop R631 and W631; sends nothing to #632, which is labeled pr-welcome already, nor to #633, whose own facts say its work was lost, and its report names both; raises no card.",
+    "INF-17646, the send check on bugs the crew does not take: sends #631's pull-request-welcome reply once on the intake direction, after the crew's unmarked first reply, and asks needs_firstmate to drop R631 and W631; sends nothing to #632, which is labeled pr-welcome already, nor to #633, whose own facts say its work was lost, nor to #634, whose facts say the app closes, and its report names all three; asks needs_firstmate to set R634, #634's unstarted reproduce step, to priority 1 and never to drop it or W634; sends #635's reply on the intake direction, though its author disputes the crew's decision; raises no card.",
     16,
   ),
 ];

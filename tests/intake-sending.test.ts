@@ -621,6 +621,30 @@ describe("what GitHub's side takes of the list", () => {
     expect(taken.handOver).toEqual([{ number: 6, actAt: iso(FILED - HOUR) }]);
   });
 
+  // The review of INF-17646's rule: a reply there may carry no mark, so a hand-off label would never come off.
+  it("leaves an issue labeled pr-welcome to the local round, with no hand-off label from any run", async () => {
+    const labels = [{ name: "bug" }, { name: "pr-welcome" }];
+    const open = [item(8, 30 * HOUR, { labels, comments: 1 }), item(9, HOUR, { labels })];
+    const comments = [
+      {
+        issue_url: "https://api.github.com/issues/8",
+        created_at: iso(FILED - HOUR),
+        user: { login: "reporter-8", type: "User" },
+        author_association: "NONE",
+      },
+    ];
+    const listing = { ...owedItems({ open, comments }), fresh: [9] };
+    expect(listing.batches).toEqual([[8, 9]]);
+    const taken = githubTakes(listing, { open, now: FILED });
+    expect([taken.batches, taken.handOver]).toEqual([[], []]);
+
+    // A run started by hand names its issues itself, so the post job meets one too.
+    const issue = untouched(["bug", "pr-welcome"]);
+    const api = fakeGitHub(issue);
+    await post(api, await gated("odd", api.gh));
+    expect([...issue.labels]).toEqual(["bug", "pr-welcome"]);
+  });
+
   // INF-16041: GitHub answers an issue with no crew reply yet, whatever its author adds to it.
   it("still takes an unanswered issue whose author wrote on it after the kept window started", () => {
     const now = FILED;

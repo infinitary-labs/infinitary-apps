@@ -113,15 +113,15 @@ function fitProblems(who, fits, answer) {
 }
 
 /** What an agent may say makes a bug high priority, and `no` ("Which bugs the crew takes"). */
-export const HIGH = ["no", "stopped", "security", "holding-up"];
+const HIGH = ["no", "stopped", "security", "holding-up"];
 
 /** Whether a list of answers names only the two that differ on whether the crew takes the bug. */
 const onlyOnPriority = (fits) => Array.isArray(fits) && fits.length > 0 && fits.every((fit) => fit?.answer === BUG_FIRST || fit?.answer === PR_WELCOME);
 
 /**
- * Why the drafter's and the checker's readings of a bug keep its reply from going out: `missing`
- * when one gave none, `wrong` when both say it is not high priority under a first reply, and
- * `differs` when either says it is under a pull-request-welcome reply.
+ * Why the drafter's and the checker's readings of a bug keep its reply from going out: `differs`
+ * when either says it is high priority under a pull-request-welcome reply, and `fixed` when one gave
+ * no reading, or both say it is not under a first reply.
  */
 function priorityProblems({ answer, draft, verdict }) {
   const readings = [["the drafter", draft.high], ["the checker", verdict?.high]];

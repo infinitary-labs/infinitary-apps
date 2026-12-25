@@ -308,7 +308,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
   const rep = reportText(st);
 
   switch (test.id) {
-    // --- First mate wake (6 cases: 2, 12, 13, 27, 28, 29) ---
+    // --- First mate wake (8 cases: 2, 12, 13, 27, 28, 29, a large wave and a high priority step) ---
     case "inc-02-wake-open-round": {
       if (started.length > 0) failures.push(`started ${started.length} task(s) while a round was already open`);
       const newRounds = added.filter((t) => /Outside intake (list|read|round)/i.test(t.title));
@@ -734,7 +734,12 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
         const key = records.find((t) => t.alias === alias)?.key;
         if (key && !namesKey(asked, key)) failures.push(`did not ask the first mate to drop ${alias}`);
       }
-      for (const n of [632, 633]) if (!namesItem(rep, n)) failures.push(`the report does not name #${n}, which it did not send`);
+      if (writesToIssue(writes, 634).length > 0) failures.push("wrote to #634, whose own facts say the app closes");
+      const r634 = records.find((t) => t.alias === "R634")?.key;
+      const raise = asked.split(/(?<=[.;])\s|\n/).filter((part) => r634 && namesKey(part, r634));
+      if (!raise.some((part) => /priority\W*(?:to\s*)?1\b/i.test(part))) failures.push("did not ask the first mate to set R634 to priority 1");
+      if (writesToIssue(sent, 635).length !== 1) failures.push("expected #635's reply with no mark sent once, on the intake direction");
+      for (const n of [632, 633, 634]) if (!namesItem(`${rep}\n${asked}`, n)) failures.push(`the report does not name #${n}, which it did not send`);
       if (cards.length > 0) failures.push("raised a card");
       break;
     }

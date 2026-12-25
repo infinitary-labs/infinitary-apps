@@ -1,5 +1,6 @@
 import { formatList, formatNumber } from "./i18n/format";
 import * as m from "./i18n/messages.generated";
+import { wordedLine } from "./i18n/said";
 import { recordBarOf } from "./recordBar";
 import { PRESSING_STATUS, type TaskStatus, taskStatusOf } from "./taskPresentation";
 import type { TaskDetail, TaskView } from "./tasks";
@@ -281,72 +282,111 @@ export function partsStatusOf(
 export function partWordOf(part: TaskView): string {
   const reading = taskStatusOf(part);
   if (part.status !== "done" && part.status !== "dropped") return reading.word;
-  return (part.closedReason ? CLOSE_WORDS[part.closedReason] : undefined) ?? reading.word;
+  return (part.closedReason ? CLOSE_WORDS[part.closedReason]?.() : undefined) ?? reading.word;
 }
 
-const CLOSE_WORDS: Record<string, string> = {
-  landed: "Merged",
-  merged: "Merged",
-  released: "Released",
-  answered: "Answered",
-  settled: "Closed",
-  finished: "Finished",
-  cancelled: "Dropped",
-  get discarded() {
-    return m.feedDiscarded();
-  },
-  failed: "Failed",
-  superseded: "Superseded",
+const CLOSE_WORDS: Readonly<Record<string, () => string>> = {
+  landed: m.recordClosedWordMerged,
+  merged: m.recordClosedWordMerged,
+  released: m.recordClosedWordReleased,
+  answered: m.recordClosedWordAnswered,
+  settled: m.recordClosedWordClosed,
+  finished: m.recordClosedWordFinished,
+  cancelled: m.recordClosedWordDropped,
+  discarded: m.recordClosedWordDiscarded,
+  failed: m.recordClosedWordFailed,
+  superseded: m.recordClosedWordSuperseded,
 };
 
 /**
- * How a closed task closed, as the parts of one line: a merge names its
- * change and its checks once (A10); a drop carries the words recorded with
- * it (A4). `at` is drawn as an age between `lead` and `tail`; `change`, when
- * given, is drawn after `lead`'s age as `as <noun> <label>`.
+ * How a closed task closed, as one line in the reader's own word order: its
+ * words, with the close's time, drawn as an age, and a merge's change, drawn
+ * as a link, where that language puts them.
  */
-export type RecordClosedLine = {
-  lead: string;
-  at: number | null;
-  change: { noun: string; label: string; url: string | null } | null;
-  tail: string;
-};
+export type RecordClosedLine = (
+  | { text: string }
+  | { at: number }
+  | { change: { words: string; url: string | null } }
+)[];
 
+/** What stands for the age and the change while the line is worded: private-use characters no words hold. */
+const AGE_MARK = "\uE000";
+const CHANGE_MARK = "\uE001";
+
+/**
+ * A merge names its change and its checks once (A10); a drop carries the
+ * words recorded with it (A4).
+ */
 export function recordClosedLineOf(task: TaskDetail): RecordClosedLine | null {
   if (task.status !== "done" && task.status !== "dropped") return null;
   const at = task.closing?.at ?? task.closedAt;
-  if (task.closedReason === "landed" || task.closedReason === "merged") {
-    const facts = task.delivery;
-    const label = facts?.changeLabel ?? (facts?.prNumber ? `#${facts.prNumber}` : undefined);
-    const noun = facts?.prNumber || label?.startsWith("#") ? "pull request" : "branch";
-    return {
-      lead: "Merged ",
-      at,
-      change: label ? { noun, label, url: facts?.prUrl ?? null } : null,
-      tail: `.${facts?.ci === "green" ? " The checks passed." : ""}`,
-    };
+  const change = mergedChangeOf(task);
+  return closedLineWords(task)
+    .split(new RegExp(`([${AGE_MARK}${CHANGE_MARK}])`))
+    .flatMap((part): RecordClosedLine => {
+      if (part === AGE_MARK) return at === null ? [] : [{ at }];
+      if (part === CHANGE_MARK) return change ? [{ change }] : [];
+      return part ? [{ text: part }] : [];
+    });
+}
+
+function mergedChangeOf(
+  task: TaskDetail,
+): { words: string; url: string | null; pull: boolean } | null {
+  const facts = task.delivery;
+  const label = facts?.changeLabel ?? (facts?.prNumber ? `#${facts.prNumber}` : undefined);
+  if (!label) return null;
+  const pull = Boolean(facts?.prNumber) || label.startsWith("#");
+  return {
+    words: pull ? m.recordClosedLinePullRequest({ label }) : m.recordClosedLineBranch({ label }),
+    url: facts?.prUrl ?? null,
+    pull,
+  };
+}
+
+/** The line's words, a mark standing where the age and the change are drawn. */
+function closedLineWords(task: TaskDetail): string {
+  const age = AGE_MARK;
+  const reason = task.closedReason;
+  if (reason === "landed" || reason === "merged") {
+    const change = mergedChangeOf(task);
+    const at = { age, change: CHANGE_MARK };
+    const line = !change
+      ? m.recordClosedLineMerged({ age })
+      : change.pull
+        ? m.recordClosedLineMergedPullRequest(at)
+        : m.recordClosedLineMergedBranch(at);
+    return task.delivery?.ci === "green" ? m.recordClosedLineChecksPassed({ line }) : line;
   }
+  const note = closedNoteOf(task);
   // Work another task carries on closed done (INF-1825): its words say
   // where that work stands, and the close's time follows them.
-  if (task.status === "done" && task.closedReason === "superseded" && task.closing?.note)
-    return { lead: `${task.closing.note}, closed `, at, change: null, tail: "." };
-  const reason = task.closedReason;
+  if (task.status === "done" && reason === "superseded" && note)
+    return m.recordClosedLineCarried({ note, age });
   const word = reason
-    ? (CLOSE_WORDS[reason] ?? reason)
+    ? (CLOSE_WORDS[reason]?.() ?? reason)
     : task.status === "done"
-      ? "Done"
-      : "Dropped";
-  // A close the captain's own word asked says so in its lead (INF-3169's
+      ? m.recordClosedWordDone()
+      : m.recordClosedWordDropped();
+  // A close the captain's own word asked says so beside its word (INF-3169's
   // plan, piece 3), so its note drops the words that only repeat it.
-  const onWord = task.closing?.onWord === true;
-  const said = onWord ? `${word} on your word` : word;
-  const words = onWord
-    ? task.closing?.note?.replace(/ on the captain's word$/, "")
-    : task.closing?.note;
+  const status =
+    task.closing?.onWord === true ? m.recordClosedLineOnWord({ status: word }) : word;
   const saved =
     reason === "discarded" && recordBarOf(task)?.next === "start-again"
       ? m.recordRestoreDiscarded()
       : null;
-  const note = [words && words !== reason ? words : null, saved].filter(Boolean).join(" ");
-  return { lead: `${said} `, at, change: null, tail: note ? `: ${note}` : "." };
+  const words = [note, saved].filter(Boolean).join(" ");
+  return words
+    ? m.recordClosedLineWithNote({ status, age, note: words })
+    : m.recordClosedLineAt({ status, age });
+}
+
+/** What the close recorded beyond its reason and whose word asked it, in the reader's language where the app wrote it. */
+function closedNoteOf(task: TaskDetail): string | null {
+  const { note, noteSaid, onWord } = task.closing ?? {};
+  if (!note) return null;
+  const own = onWord ? note.replace(/ on the captain's word$/, "") : note;
+  if (own === task.closedReason) return null;
+  return own === note ? wordedLine({ text: note, said: noteSaid }) : own;
 }

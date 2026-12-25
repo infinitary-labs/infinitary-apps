@@ -19,6 +19,7 @@ import { askReceipt } from "../storage/askStore";
 import { currentChange, taskPullRequestsOf } from "../storage/changeProjection";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { carriedOnNote, closingNoteOf } from "./closingNote";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
 import { openWorkUnderFinished, settlePartsStatus } from "./partsStatus";
@@ -405,22 +406,7 @@ function closingOf(
     ...(facts.length > 0 ? { facts } : {}),
     ...(onWord ? { onWord: true as const } : {}),
   };
-  if (carried) return { at, note: carriedOnWords(carried), ...done };
-  // The line already says the reason's word: the note keeps only what it adds.
-  let words = (close?.text ?? "").replace(/^(?:dropped|superseded) - /, "").trim();
-  for (const lead of [`${record.closedReason}: `, `${record.closedReason} - `])
-    if (words.startsWith(lead)) words = words.slice(lead.length);
-  const note = words && words !== record.closedReason ? words : null;
-  return { at, note, ...done };
-}
-
-/** Where the work of a task closed as carried on stands, in the record's words (INF-1825). */
-export function carriedOnWords(
-  carried: NonNullable<ReturnType<TaskService["graph"]["carriedOn"]>>,
-): string {
-  if (carried.state === "done") return `Done through ${carried.key}`;
-  if (carried.state === "dropped") return `Carried on by ${carried.key}, which was dropped`;
-  return `Carried on by ${carried.key}`;
+  return { at, ...(carried ? carriedOnNote(carried) : closingNoteOf(record, close)), ...done };
 }
 
 /**

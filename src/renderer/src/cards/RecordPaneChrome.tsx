@@ -9,7 +9,7 @@ import {
   RECORD_NEXT_LABELS,
   type RecordBar,
 } from "@shared/recordBar";
-import { CLOSE_DONE_LABEL, closeDoneConfirm } from "@shared/recordCloseDone";
+import { CLOSE_DONE_WORDS, closeDoneConfirm } from "@shared/recordCloseDone";
 import { dropQuestionOf, dropRefusalOf } from "@shared/recordDrop";
 import type { TaskStatusReading } from "@shared/taskPresentation";
 import type { ComputerMoveView, DropEffects, MoveDestination, MoveOptions } from "@shared/tasks";
@@ -250,7 +250,7 @@ export function RecordPaneChrome({
  */
 export type RecordCloseDone = {
   offered: boolean;
-  close: () => Promise<{ ok: boolean; text: string }>;
+  close: () => Promise<{ ok: boolean; text: string; said?: Said }>;
 };
 
 /**
@@ -409,7 +409,7 @@ export function RecordPaneFooter({
         setConfirming(null);
         if (!done.ok) {
           setClosingDone(false);
-          setError(done.text);
+          setError(wordedLine(done));
         }
       })
       .catch((caught: unknown) => {
@@ -494,7 +494,7 @@ export function RecordPaneFooter({
         disabled={closingDone}
         onClick={confirmDone}
       >
-        {CLOSE_DONE_LABEL}
+        {CLOSE_DONE_WORDS.label}
       </Button>
     );
   } else if (choosing) {
@@ -652,7 +652,7 @@ export function RecordPaneFooter({
             setConfirming("close-done");
           }}
         >
-          {CLOSE_DONE_LABEL}
+          {CLOSE_DONE_WORDS.label}
         </Button>
       );
     if (bar.next === "show-card") {

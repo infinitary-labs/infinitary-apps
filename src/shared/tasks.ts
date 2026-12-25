@@ -1173,7 +1173,8 @@ const taskDetailObject = taskViewSchema.extend({
   plan: taskPlanSchema.nullable(),
   /**
    * How a closed row closed: when, and the words recorded with the close
-   * (a drop's reason) when there were any beyond the reason's own word.
+   * (a drop's reason) when there were any beyond the reason's own word, with
+   * the fact they were worded from where the app wrote them (`noteSaid`).
    * A close as done adds the delivery facts it recorded (`facts`), and
    * `onWord` when the captain's own word asked it (INF-3169's plan, piece
    * 3); both are absent on any other close, and from an older home.
@@ -1182,6 +1183,7 @@ const taskDetailObject = taskViewSchema.extend({
     .object({
       at: z.number(),
       note: z.string().nullable(),
+      noteSaid: saidSchema.optional(),
       facts: z.array(recordDeliveryFactSchema).optional(),
       onWord: z.literal(true).optional(),
     })

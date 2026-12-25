@@ -410,7 +410,7 @@ export type FirstmateApi = {
       from?: TaskMoveFrom,
     ) => Promise<{ ok: true } | { ok: false; text: string }>;
     /** The record's Close as done: close started work as done on the captain's word. */
-    closeDone: (taskId: string) => Promise<{ ok: boolean; text: string }>;
+    closeDone: (taskId: string) => Promise<{ ok: boolean; text: string; said?: Said }>;
     /**
      * Pin a task to the top of Tasks, or unpin it with `pinned` false
      * (INF-3127): the Tasks panel, the task board and the task record.

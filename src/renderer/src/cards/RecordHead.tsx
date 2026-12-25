@@ -68,27 +68,24 @@ export function RecordAttention({
       {!attention?.urgent && box}
       {closed && (
         <p className="context" data-record-context="">
-          {closed.lead}
-          {closed.at !== null && <Age at={closed.at} now={now} focusable ago />}
-          {closed.change && (
-            <>
-              {" as "}
-              {closed.change.url ? (
-                <a
-                  href={closed.change.url}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    onOpenChange(closed.change?.url as string);
-                  }}
-                >
-                  {`${closed.change.noun} ${closed.change.label}`}
-                </a>
-              ) : (
-                `${closed.change.noun} ${closed.change.label}`
-              )}
-            </>
-          )}
-          {closed.tail}
+          {closed.map((part) => {
+            if ("text" in part) return part.text;
+            if ("at" in part) return <Age key="age" at={part.at} now={now} focusable ago />;
+            const { words, url } = part.change;
+            if (!url) return words;
+            return (
+              <a
+                key="change"
+                href={url}
+                onClick={(event) => {
+                  event.preventDefault();
+                  onOpenChange(url);
+                }}
+              >
+                {words}
+              </a>
+            );
+          })}
         </p>
       )}
     </div>

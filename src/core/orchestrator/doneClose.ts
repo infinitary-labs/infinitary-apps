@@ -8,6 +8,7 @@ import type {
 import { overridePasses, softHoldWords } from "@shared/holds";
 import { type Said, said, saidLine, saidPartSchema } from "@shared/i18n/said";
 import { TASK_CARD_VIA } from "@shared/provenance";
+import { closeDoneUnderwayRefusal } from "@shared/recordCloseDone";
 import { assignedToFirstmate } from "@shared/routingPolicy";
 import { seatTool, seatWords } from "../axi/appToolWords";
 import { repairUnanswered } from "../batches/line";
@@ -81,7 +82,13 @@ export function refuseStepDone(record: TaskRecord): DoneCloseResult | undefined 
   };
 }
 
-export type DoneCloseResult = { ok: boolean; text: string; refusal?: SettleRefusal };
+export type DoneCloseResult = {
+  ok: boolean;
+  text: string;
+  /** The fact `text` was worded from, on a refusal the record's own press can meet. */
+  said?: Said;
+  refusal?: SettleRefusal;
+};
 
 /** Whether two tasks deliver through the same pull request or pushed branch. */
 function sameChange(left: TaskRecord, right: TaskRecord): boolean {
@@ -203,7 +210,7 @@ export class DoneClose {
     if (record.kind !== "work") return refuse("it is not crew work.");
     const pending = this.locks.holder(record.id);
     if (pending || record.pendingSettle)
-      return refuse("another settle of it is already in progress. Wait for its outcome.");
+      return { ok: false, ...closeDoneUnderwayRefusal(record.key || record.id, record.title) };
     if (TaskService.isClosed(record)) return refuse(`it is already ${describeStatus(record)}.`);
 
     const words =

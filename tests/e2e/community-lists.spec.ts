@@ -9,7 +9,14 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
 import { redirectGitClones } from "./homeFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
-import { AUTHOR, authorRepository, expectListedFiles, listing, standInIndex } from "./listedItems";
+import {
+  AUTHOR,
+  authorRepository,
+  expectListedFiles,
+  listing,
+  NOTES_GUIDE,
+  standInIndex,
+} from "./listedItems";
 import { recordOpened } from "./openedPages";
 import { feedLine } from "./rails";
 import { expectNoCard, shownCard } from "./stack";
@@ -107,7 +114,7 @@ test("a listed runbook and a listed panel are found, read and added from Communi
       await expect(guide).toBeVisible({ timeout: 30_000 });
       await pressKey(guide, "Enter");
       const reader = page.locator("[data-runbook-reader]");
-      await expect(reader).toContainText("gather what each task did yesterday into one note.");
+      await expect(reader).toContainText(NOTES_GUIDE);
       await page.keyboard.press("Escape");
       await expect(reader).toHaveCount(0);
       await expect(guide).toBeFocused();
@@ -248,7 +255,9 @@ test("Community says when the list is slow, empty or out of reach, and Runbooks,
       index.fail(true);
       await runFromSearch(app, page, "settings.usage");
       await openCommunity(app, page);
-      await expect(notice).toContainText(/Last read: /);
+      // Its age is the clock's, so the words before it are what is read.
+      const [words = ""] = m.communityOutOfReach({ ago: "|" }).split("|");
+      await expect(notice).toContainText(words);
       await expect(row(page, NOTES_ID)).toBeVisible();
     });
   } finally {
@@ -306,7 +315,7 @@ test("a window on another computer reads and adds what the first mate's computer
     const guide = details(page, NOTES_ID).getByRole("button", { name: "guide.md", exact: true });
     await expect(guide).toBeVisible({ timeout: 30_000 });
     await pressKey(guide, "Enter");
-    await expect(page.locator("[data-runbook-reader]")).toContainText("into one note.");
+    await expect(page.locator("[data-runbook-reader]")).toContainText(NOTES_GUIDE);
     await page.keyboard.press("Escape");
     await pressKey(add(page, CLOCK), "Enter");
     await expect(shownCard(page, CLOCK_CARD)).toBeVisible({ timeout: 30_000 });

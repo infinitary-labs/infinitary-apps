@@ -18,6 +18,10 @@ import { scratchDir } from "../helpers/scratchDirs";
 export const AUTHOR = "ana-r";
 const REPOSITORY = `https://github.com/${AUTHOR}/desk`;
 
+/** What the listed runbook's guide says. */
+export const NOTES_GUIDE =
+  "When the captain asks for standup notes, gather what each task did yesterday into one note.";
+
 const git = (dir: string, ...args: string[]) =>
   execFileSync("git", ["-C", dir, "-c", "commit.gpgsign=false", ...args], {
     encoding: "utf8",
@@ -51,10 +55,7 @@ export function authorRepository() {
       firstmate: "guide.md",
     }),
   );
-  writeFileSync(
-    join(notes, "guide.md"),
-    "When the captain asks for standup notes, gather what each task did yesterday into one note.\n",
-  );
+  writeFileSync(join(notes, "guide.md"), `${NOTES_GUIDE}\n`);
   const commit = (message: string) => {
     git(local, "add", ".");
     git(local, "commit", "--quiet", "-m", message);

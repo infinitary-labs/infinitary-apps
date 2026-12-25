@@ -23,7 +23,8 @@ One row is open at a time; Esc closes it, back on the row.
 
 **States.**
 Before the first answer a list says "Reading the list…"; with nothing shared, "No runbooks are shared yet."
-Out of reach, one quiet line under the field says "Could not reach the list. Last read: {ago}." with a secondary `sm` Button "Try again", and the rows last read stay.
+Out of reach, one quiet line under the field says "Could not reach the list.
+Last read: {ago}." with a secondary `sm` Button "Try again", and the rows last read stay.
 None of these is a warning: nothing of the person's is wrong, so no `--warn` and no box.
 
 **The way in from Runbooks and Panels.**

@@ -27645,6 +27645,8 @@ ${events}` : prompt;
       homeResets: literal(true).optional(),
       /** Login, panel recovery and runbook files on the first mate's computer. */
       homeSettings: literal(true).optional(),
+      /** The home answers Settings, Community's lists (the `community-lists` contract change). */
+      communityLists: literal(true).optional(),
       /** The home checks the steps this computer can run over its own SSH. */
       adminSteps: literal(true).optional(),
       /**

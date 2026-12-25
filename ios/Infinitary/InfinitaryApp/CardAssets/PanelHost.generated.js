@@ -66257,6 +66257,1309 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `release, notes, changes, version`;
   }
+  function communityAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة`;
+      case "cs":
+        return `Přidat`;
+      case "de":
+        return `Hinzufügen`;
+      case "es":
+        return `Agregar`;
+      case "fr":
+        return `Ajouter`;
+      case "ja":
+        return `追加`;
+      case "ko":
+        return `추가`;
+      case "pl":
+        return `Dodaj`;
+      case "pt-BR":
+        return `Adicionar`;
+      case "ru":
+        return `Добавить`;
+      case "vi":
+        return `Thêm`;
+      case "zh-Hans":
+        return `添加`;
+      case "zh-Hant":
+        return `新增`;
+      case "en-XA":
+        return `[Åðð ~]`;
+      case "ar-XB":
+        return `‮Add‬`;
+    }
+    return `Add`;
+  }
+  function communityAddNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إضافة ${name}`;
+      case "cs":
+        return `Přidat ${name}`;
+      case "de":
+        return `${name} hinzufügen`;
+      case "es":
+        return `Agregar ${name}`;
+      case "fr":
+        return `Ajouter ${name}`;
+      case "ja":
+        return `${name} を追加`;
+      case "ko":
+        return `${name} 추가`;
+      case "pl":
+        return `Dodaj ${name}`;
+      case "pt-BR":
+        return `Adicionar ${name}`;
+      case "ru":
+        return `Добавить ${name}`;
+      case "vi":
+        return `Thêm ${name}`;
+      case "zh-Hans":
+        return `添加 ${name}`;
+      case "zh-Hant":
+        return `新增 ${name}`;
+      case "en-XA":
+        return `[Åðð ${name} ~~]`;
+      case "ar-XB":
+        return `‮Add ‬${name}`;
+    }
+    return `Add ${name}`;
+  }
+  function communityAdded() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مضاف`;
+      case "cs":
+        return `Přidáno`;
+      case "de":
+        return `Hinzugefügt`;
+      case "es":
+        return `Agregado`;
+      case "fr":
+        return `Ajouté`;
+      case "ja":
+        return `追加済み`;
+      case "ko":
+        return `추가됨`;
+      case "pl":
+        return `Dodano`;
+      case "pt-BR":
+        return `Adicionado`;
+      case "ru":
+        return `Добавлено`;
+      case "vi":
+        return `Đã thêm`;
+      case "zh-Hans":
+        return `已添加`;
+      case "zh-Hant":
+        return `已新增`;
+      case "en-XA":
+        return `[Åððéð ~~]`;
+      case "ar-XB":
+        return `‮Added‬`;
+    }
+    return `Added`;
+  }
+  function communityBy(input2) {
+    const author = input2.author;
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من ${author} · v${version2}`;
+      case "cs":
+        return `od ${author} · v${version2}`;
+      case "de":
+        return `von ${author} · v${version2}`;
+      case "es":
+        return `por ${author} · v${version2}`;
+      case "fr":
+        return `par ${author} · v${version2}`;
+      case "ja":
+        return `作者 ${author} · v${version2}`;
+      case "ko":
+        return `${author} 제작 · v${version2}`;
+      case "pl":
+        return `od ${author} · v${version2}`;
+      case "pt-BR":
+        return `por ${author} · v${version2}`;
+      case "ru":
+        return `автор ${author} · v${version2}`;
+      case "vi":
+        return `của ${author} · v${version2}`;
+      case "zh-Hans":
+        return `作者 ${author} · v${version2}`;
+      case "zh-Hant":
+        return `作者 ${author} · v${version2}`;
+      case "en-XA":
+        return `[ƀý ${author} · ṽ${version2} ~~~]`;
+      case "ar-XB":
+        return `‮by ‬${author}‮ · v‬${version2}`;
+    }
+    return `by ${author} · v${version2}`;
+  }
+  function communityDoorPanels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لوحات يشاركها الآخرون`;
+      case "cs":
+        return `Panely, které lidé sdílejí`;
+      case "de":
+        return `Panels, die andere teilen`;
+      case "es":
+        return `Paneles que comparte la gente`;
+      case "fr":
+        return `Panneaux partagés par d’autres`;
+      case "ja":
+        return `みんなが共有しているパネル`;
+      case "ko":
+        return `사람들이 공유한 패널`;
+      case "pl":
+        return `Panele udostępniane przez innych`;
+      case "pt-BR":
+        return `Painéis que as pessoas compartilham`;
+      case "ru":
+        return `Панели, которыми делятся люди`;
+      case "vi":
+        return `Bảng mọi người chia sẻ`;
+      case "zh-Hans":
+        return `大家分享的面板`;
+      case "zh-Hant":
+        return `大家分享的面板`;
+      case "en-XA":
+        return `[Þáñéļš þéöþļé šĥáŕé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Panels people share‬`;
+    }
+    return `Panels people share`;
+  }
+  function communityDoorPanelsLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ابحث عن لوحة صنعها شخص آخر وأضفها.`;
+      case "cs":
+        return `Najděte panel, který někdo vytvořil, a přidejte si ho.`;
+      case "de":
+        return `Finde ein Panel, das jemand erstellt hat, und füge es hinzu.`;
+      case "es":
+        return `Encuentra un panel que alguien hizo y agrégalo.`;
+      case "fr":
+        return `Trouvez un panneau créé par quelqu’un et ajoutez-le.`;
+      case "ja":
+        return `誰かが作ったパネルを探して追加できます。`;
+      case "ko":
+        return `누군가 만든 패널을 찾아 추가하세요.`;
+      case "pl":
+        return `Znajdź panel, który ktoś przygotował, i dodaj go.`;
+      case "pt-BR":
+        return `Encontre um painel que alguém fez e adicione-o.`;
+      case "ru":
+        return `Найдите панель, которую кто-то сделал, и добавьте её.`;
+      case "vi":
+        return `Tìm một bảng người khác đã tạo và thêm vào.`;
+      case "zh-Hans":
+        return `查找别人制作的面板并添加。`;
+      case "zh-Hant":
+        return `尋找別人製作的面板並新增。`;
+      case "en-XA":
+        return `[Ƒîñð á þáñéļ šöɱéöñé ɱáðé áñð áðð îţ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Find a panel someone made and add it.‬`;
+    }
+    return `Find a panel someone made and add it.`;
+  }
+  function communityDoorRunbooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدلة تشغيل يشاركها الآخرون`;
+      case "cs":
+        return `Postupy, které lidé sdílejí`;
+      case "de":
+        return `Leitfäden, die andere teilen`;
+      case "es":
+        return `Manuales que comparte la gente`;
+      case "fr":
+        return `Procédures partagées par d’autres`;
+      case "ja":
+        return `みんなが共有しているランブック`;
+      case "ko":
+        return `사람들이 공유한 런북`;
+      case "pl":
+        return `Procedury udostępniane przez innych`;
+      case "pt-BR":
+        return `Manuais que as pessoas compartilham`;
+      case "ru":
+        return `Руководства, которыми делятся люди`;
+      case "vi":
+        return `Quy trình mọi người chia sẻ`;
+      case "zh-Hans":
+        return `大家分享的操作手册`;
+      case "zh-Hant":
+        return `大家分享的作業手冊`;
+      case "en-XA":
+        return `[Ŕûñƀööķš þéöþļé šĥáŕé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Runbooks people share‬`;
+    }
+    return `Runbooks people share`;
+  }
+  function communityDoorRunbooksLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ابحث عن دليل تشغيل كتبه شخص آخر وأضفه.`;
+      case "cs":
+        return `Najděte postup, který někdo napsal, a přidejte si ho.`;
+      case "de":
+        return `Finde einen Leitfaden, den jemand geschrieben hat, und füge ihn hinzu.`;
+      case "es":
+        return `Encuentra un manual que alguien escribió y agrégalo.`;
+      case "fr":
+        return `Trouvez une procédure rédigée par quelqu’un et ajoutez-la.`;
+      case "ja":
+        return `誰かが書いたランブックを探して追加できます。`;
+      case "ko":
+        return `누군가 쓴 런북을 찾아 추가하세요.`;
+      case "pl":
+        return `Znajdź procedurę, którą ktoś napisał, i dodaj ją.`;
+      case "pt-BR":
+        return `Encontre um manual que alguém escreveu e adicione-o.`;
+      case "ru":
+        return `Найдите руководство, которое кто-то написал, и добавьте его.`;
+      case "vi":
+        return `Tìm một quy trình người khác đã viết và thêm vào.`;
+      case "zh-Hans":
+        return `查找别人编写的操作手册并添加。`;
+      case "zh-Hant":
+        return `尋找別人編寫的作業手冊並新增。`;
+      case "en-XA":
+        return `[Ƒîñð á ŕûñƀööķ šöɱéöñé ŵŕöţé áñð áðð îţ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Find a runbook someone wrote and add it.‬`;
+    }
+    return `Find a runbook someone wrote and add it.`;
+  }
+  function communityFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الملفات`;
+      case "cs":
+        return `Soubory`;
+      case "de":
+        return `Dateien`;
+      case "es":
+        return `Archivos`;
+      case "fr":
+        return `Fichiers`;
+      case "ja":
+        return `ファイル`;
+      case "ko":
+        return `파일`;
+      case "pl":
+        return `Pliki`;
+      case "pt-BR":
+        return `Arquivos`;
+      case "ru":
+        return `Файлы`;
+      case "vi":
+        return `Tệp`;
+      case "zh-Hans":
+        return `文件`;
+      case "zh-Hant":
+        return `檔案`;
+      case "en-XA":
+        return `[Ƒîļéš ~~]`;
+      case "ar-XB":
+        return `‮Files‬`;
+    }
+    return `Files`;
+  }
+  function communityFind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البحث عن دليل تشغيل أو لوحة`;
+      case "cs":
+        return `Najít postup nebo panel`;
+      case "de":
+        return `Leitfaden oder Panel suchen`;
+      case "es":
+        return `Buscar un manual o panel`;
+      case "fr":
+        return `Rechercher une procédure ou un panneau`;
+      case "ja":
+        return `ランブックやパネルを検索`;
+      case "ko":
+        return `런북 또는 패널 찾기`;
+      case "pl":
+        return `Znajdź procedurę lub panel`;
+      case "pt-BR":
+        return `Buscar um manual ou painel`;
+      case "ru":
+        return `Найти руководство или панель`;
+      case "vi":
+        return `Tìm quy trình hoặc bảng`;
+      case "zh-Hans":
+        return `查找操作手册或面板`;
+      case "zh-Hant":
+        return `尋找作業手冊或面板`;
+      case "en-XA":
+        return `[Ƒîñð á ŕûñƀööķ öŕ þáñéļ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Find a runbook or panel‬`;
+    }
+    return `Find a runbook or panel`;
+  }
+  function communityLicense() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الترخيص`;
+      case "cs":
+        return `Licence`;
+      case "de":
+        return `Lizenz`;
+      case "es":
+        return `Licencia`;
+      case "fr":
+        return `Licence`;
+      case "ja":
+        return `ライセンス`;
+      case "ko":
+        return `라이선스`;
+      case "pl":
+        return `Licencja`;
+      case "pt-BR":
+        return `Licença`;
+      case "ru":
+        return `Лицензия`;
+      case "vi":
+        return `Giấy phép`;
+      case "zh-Hans":
+        return `许可证`;
+      case "zh-Hant":
+        return `授權條款`;
+      case "en-XA":
+        return `[Ļîçéñšé ~~~]`;
+      case "ar-XB":
+        return `‮License‬`;
+    }
+    return `License`;
+  }
+  function communityNoMatch(input2) {
+    const words2 = input2.words;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا شيء مما يشاركه الآخرون يطابق «${words2}».`;
+      case "cs":
+        return `Nic sdíleného neodpovídá hledání „${words2}“.`;
+      case "de":
+        return `Nichts Geteiltes passt zu „${words2}“.`;
+      case "es":
+        return `Nada de lo compartido coincide con «${words2}».`;
+      case "fr":
+        return `Aucun élément partagé ne correspond à « ${words2} ».`;
+      case "ja":
+        return `「${words2}」に一致する共有項目はありません。`;
+      case "ko":
+        return `“${words2}”와 일치하는 공유 항목이 없어요.`;
+      case "pl":
+        return `Nic z udostępnionych nie pasuje do „${words2}”.`;
+      case "pt-BR":
+        return `Nada compartilhado corresponde a "${words2}".`;
+      case "ru":
+        return `Среди общего ничего не найдено по запросу «${words2}».`;
+      case "vi":
+        return `Không có mục nào được chia sẻ khớp với "${words2}".`;
+      case "zh-Hans":
+        return `没有与“${words2}”匹配的分享内容。`;
+      case "zh-Hant":
+        return `沒有符合「${words2}」的分享內容。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ šĥáŕéð ɱáţçĥéš “${words2}”. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing shared matches “‬${words2}‮”.‬`;
+    }
+    return `Nothing shared matches “${words2}”.`;
+  }
+  function communityNoPanels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُشارَك أي لوحات بعد.`;
+      case "cs":
+        return `Zatím nejsou sdíleny žádné panely.`;
+      case "de":
+        return `Noch wurden keine Panels geteilt.`;
+      case "es":
+        return `Aún no hay paneles compartidos.`;
+      case "fr":
+        return `Aucun panneau n’est encore partagé.`;
+      case "ja":
+        return `共有されているパネルはまだありません。`;
+      case "ko":
+        return `아직 공유된 패널이 없어요.`;
+      case "pl":
+        return `Nie udostępniono jeszcze żadnych paneli.`;
+      case "pt-BR":
+        return `Ainda não há painéis compartilhados.`;
+      case "ru":
+        return `Панелями пока никто не поделился.`;
+      case "vi":
+        return `Chưa có bảng nào được chia sẻ.`;
+      case "zh-Hans":
+        return `还没有人分享面板。`;
+      case "zh-Hant":
+        return `還沒有人分享面板。`;
+      case "en-XA":
+        return `[Ñö þáñéļš áŕé šĥáŕéð ýéţ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No panels are shared yet.‬`;
+    }
+    return `No panels are shared yet.`;
+  }
+  function communityNoRunbooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُشارَك أي أدلة تشغيل بعد.`;
+      case "cs":
+        return `Zatím nejsou sdíleny žádné postupy.`;
+      case "de":
+        return `Noch wurden keine Leitfäden geteilt.`;
+      case "es":
+        return `Aún no hay manuales compartidos.`;
+      case "fr":
+        return `Aucune procédure n’est encore partagée.`;
+      case "ja":
+        return `共有されているランブックはまだありません。`;
+      case "ko":
+        return `아직 공유된 런북이 없어요.`;
+      case "pl":
+        return `Nie udostępniono jeszcze żadnych procedur.`;
+      case "pt-BR":
+        return `Ainda não há manuais compartilhados.`;
+      case "ru":
+        return `Руководствами пока никто не поделился.`;
+      case "vi":
+        return `Chưa có quy trình nào được chia sẻ.`;
+      case "zh-Hans":
+        return `还没有人分享操作手册。`;
+      case "zh-Hant":
+        return `還沒有人分享作業手冊。`;
+      case "en-XA":
+        return `[Ñö ŕûñƀööķš áŕé šĥáŕéð ýéţ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No runbooks are shared yet.‬`;
+    }
+    return `No runbooks are shared yet.`;
+  }
+  function communityNotRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُقرأ بعد.`;
+      case "cs":
+        return `Zatím nenačteno.`;
+      case "de":
+        return `Noch nicht gelesen.`;
+      case "es":
+        return `Aún no se ha leído.`;
+      case "fr":
+        return `Pas encore lu.`;
+      case "ja":
+        return `まだ読み取っていません。`;
+      case "ko":
+        return `아직 읽지 않았어요.`;
+      case "pl":
+        return `Jeszcze nie odczytano.`;
+      case "pt-BR":
+        return `Ainda não lido.`;
+      case "ru":
+        return `Ещё не прочитано.`;
+      case "vi":
+        return `Chưa đọc.`;
+      case "zh-Hans":
+        return `尚未读取。`;
+      case "zh-Hant":
+        return `尚未讀取。`;
+      case "en-XA":
+        return `[Ñöţ ŕéáð ýéţ. ~~~~~]`;
+      case "ar-XB":
+        return `‮Not read yet.‬`;
+    }
+    return `Not read yet.`;
+  }
+  function communityOtherFiles(input2) {
+    const files = input2.files;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تُعرض كنص: ${files}.`;
+      case "cs":
+        return `Nezobrazeno jako text: ${files}.`;
+      case "de":
+        return `Nicht als Text angezeigt: ${files}.`;
+      case "es":
+        return `No se muestran como texto: ${files}.`;
+      case "fr":
+        return `Non affichés sous forme de texte : ${files}.`;
+      case "ja":
+        return `テキストとして表示できないもの：${files}。`;
+      case "ko":
+        return `텍스트로 표시되지 않음: ${files}.`;
+      case "pl":
+        return `Niepokazywane jako tekst: ${files}.`;
+      case "pt-BR":
+        return `Não mostrados como texto: ${files}.`;
+      case "ru":
+        return `Не показаны как текст: ${files}.`;
+      case "vi":
+        return `Không hiển thị dạng văn bản: ${files}.`;
+      case "zh-Hans":
+        return `未以文本显示：${files}。`;
+      case "zh-Hant":
+        return `未以文字顯示：${files}。`;
+      case "en-XA":
+        return `[Ñöţ šĥöŵñ áš ţéẋţ: ${files}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not shown as text: ‬${files}‮.‬`;
+    }
+    return `Not shown as text: ${files}.`;
+  }
+  function communityOutOfReach(input2) {
+    const ago = input2.ago;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى القائمة. آخر قراءة: ${ago}.`;
+      case "cs":
+        return `Seznam není dostupný. Naposledy načteno: ${ago}.`;
+      case "de":
+        return `Die Liste ist nicht erreichbar. Zuletzt gelesen: ${ago}.`;
+      case "es":
+        return `No se pudo acceder a la lista. Última lectura: ${ago}.`;
+      case "fr":
+        return `Impossible d’accéder à la liste. Dernière lecture : ${ago}.`;
+      case "ja":
+        return `一覧に接続できませんでした。前回の読み取り：${ago}。`;
+      case "ko":
+        return `목록에 연결하지 못했어요. 마지막으로 읽은 때: ${ago}.`;
+      case "pl":
+        return `Nie można połączyć się z listą. Ostatni odczyt: ${ago}.`;
+      case "pt-BR":
+        return `Não foi possível acessar a lista. Última leitura: ${ago}.`;
+      case "ru":
+        return `Список недоступен. Последнее чтение: ${ago}.`;
+      case "vi":
+        return `Không truy cập được danh sách. Lần đọc gần nhất: ${ago}.`;
+      case "zh-Hans":
+        return `无法访问列表。上次读取：${ago}。`;
+      case "zh-Hant":
+        return `無法存取清單。上次讀取：${ago}。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáçĥ ţĥé ļîšţ. Ļášţ ŕéáð: ${ago}. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not reach the list. Last read: ‬${ago}‮.‬`;
+    }
+    return `Could not reach the list. Last read: ${ago}.`;
+  }
+  function communityOutOfReachNever() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الوصول إلى القائمة. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.`;
+      case "cs":
+        return `Seznam není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.`;
+      case "de":
+        return `Die Liste ist nicht erreichbar. Prüfe die Internetverbindung und versuche es noch einmal.`;
+      case "es":
+        return `No se pudo acceder a la lista. Revisa la conexión a internet e inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible d’accéder à la liste. Vérifiez la connexion internet, puis réessayez.`;
+      case "ja":
+        return `一覧に接続できませんでした。インターネット接続を確認して、もう一度お試しください。`;
+      case "ko":
+        return `목록에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요.`;
+      case "pl":
+        return `Nie można połączyć się z listą. Sprawdź połączenie z internetem i spróbuj ponownie.`;
+      case "pt-BR":
+        return `Não foi possível acessar a lista. Verifique a conexão com a internet e tente de novo.`;
+      case "ru":
+        return `Список недоступен. Проверьте подключение к интернету и повторите попытку.`;
+      case "vi":
+        return `Không truy cập được danh sách. Hãy kiểm tra kết nối internet rồi thử lại.`;
+      case "zh-Hans":
+        return `无法访问列表。请检查网络连接，然后重试。`;
+      case "zh-Hant":
+        return `無法存取清單。請檢查網路連線，然後再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáçĥ ţĥé ļîšţ. Çĥéçķ ţĥé îñţéŕñéţ çöññéçţîöñ, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not reach the list. Check the internet connection, then try again.‬`;
+    }
+    return `Could not reach the list. Check the internet connection, then try again.`;
+  }
+  function communityPanels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اللوحات`;
+      case "cs":
+        return `Panely`;
+      case "de":
+        return `Panels`;
+      case "es":
+        return `Paneles`;
+      case "fr":
+        return `Panneaux`;
+      case "ja":
+        return `パネル`;
+      case "ko":
+        return `패널`;
+      case "pl":
+        return `Panele`;
+      case "pt-BR":
+        return `Painéis`;
+      case "ru":
+        return `Панели`;
+      case "vi":
+        return `Bảng`;
+      case "zh-Hans":
+        return `面板`;
+      case "zh-Hant":
+        return `面板`;
+      case "en-XA":
+        return `[Þáñéļš ~~]`;
+      case "ar-XB":
+        return `‮Panels‬`;
+    }
+    return `Panels`;
+  }
+  function communityPanelsPlace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اللوحات المشتركة`;
+      case "cs":
+        return `Sdílené panely`;
+      case "de":
+        return `Geteilte Panels`;
+      case "es":
+        return `Paneles compartidos`;
+      case "fr":
+        return `Panneaux partagés`;
+      case "ja":
+        return `共有パネル`;
+      case "ko":
+        return `공유 패널`;
+      case "pl":
+        return `Udostępnione panele`;
+      case "pt-BR":
+        return `Painéis compartilhados`;
+      case "ru":
+        return `Общие панели`;
+      case "vi":
+        return `Bảng được chia sẻ`;
+      case "zh-Hans":
+        return `分享的面板`;
+      case "zh-Hant":
+        return `分享的面板`;
+      case "en-XA":
+        return `[Šĥáŕéð þáñéļš ~~~~~]`;
+      case "ar-XB":
+        return `‮Shared panels‬`;
+    }
+    return `Shared panels`;
+  }
+  function communityPlaceWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث, إضافة, تصفح, أشخاص آخرون`;
+      case "cs":
+        return `najít, přidat, procházet, ostatní lidé`;
+      case "de":
+        return `suchen, hinzufügen, stöbern, andere`;
+      case "es":
+        return `buscar, agregar, explorar, otras personas`;
+      case "fr":
+        return `rechercher, ajouter, parcourir, autres personnes`;
+      case "ja":
+        return `検索, 追加, 見て回る, ほかの人`;
+      case "ko":
+        return `찾기, 추가, 둘러보기, 다른 사람`;
+      case "pl":
+        return `znajdź, dodaj, przeglądaj, inni`;
+      case "pt-BR":
+        return `buscar, adicionar, explorar, outras pessoas`;
+      case "ru":
+        return `найти, добавить, обзор, другие люди`;
+      case "vi":
+        return `tìm, thêm, duyệt, người khác`;
+      case "zh-Hans":
+        return `查找, 添加, 浏览, 其他人`;
+      case "zh-Hant":
+        return `尋找, 新增, 瀏覽, 其他人`;
+      case "en-XA":
+        return `[ƒîñð, áðð, ƀŕöŵšé, öţĥéŕ þéöþļé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮find, add, browse, other people‬`;
+    }
+    return `find, add, browse, other people`;
+  }
+  function communityReading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ قراءة القائمة…`;
+      case "cs":
+        return `Načítání seznamu…`;
+      case "de":
+        return `Die Liste wird gelesen …`;
+      case "es":
+        return `Leyendo la lista…`;
+      case "fr":
+        return `Lecture de la liste…`;
+      case "ja":
+        return `一覧を読み取り中…`;
+      case "ko":
+        return `목록 읽는 중…`;
+      case "pl":
+        return `Odczytywanie listy…`;
+      case "pt-BR":
+        return `Lendo a lista…`;
+      case "ru":
+        return `Чтение списка…`;
+      case "vi":
+        return `Đang đọc danh sách…`;
+      case "zh-Hans":
+        return `正在读取列表…`;
+      case "zh-Hant":
+        return `正在讀取清單…`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ ţĥé ļîšţ… ~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading the list…‬`;
+    }
+    return `Reading the list…`;
+  }
+  function communityReadingFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ قراءة ملفاته…`;
+      case "cs":
+        return `Načítání souborů…`;
+      case "de":
+        return `Die Dateien werden gelesen …`;
+      case "es":
+        return `Leyendo sus archivos…`;
+      case "fr":
+        return `Lecture des fichiers…`;
+      case "ja":
+        return `ファイルを読み取り中…`;
+      case "ko":
+        return `파일 읽는 중…`;
+      case "pl":
+        return `Odczytywanie plików…`;
+      case "pt-BR":
+        return `Lendo os arquivos…`;
+      case "ru":
+        return `Чтение файлов…`;
+      case "vi":
+        return `Đang đọc các tệp…`;
+      case "zh-Hans":
+        return `正在读取文件…`;
+      case "zh-Hant":
+        return `正在讀取檔案…`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ îţš ƒîļéš… ~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading its files…‬`;
+    }
+    return `Reading its files…`;
+  }
+  function communityReport() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إبلاغ`;
+      case "cs":
+        return `Nahlásit`;
+      case "de":
+        return `Melden`;
+      case "es":
+        return `Denunciar`;
+      case "fr":
+        return `Signaler`;
+      case "ja":
+        return `報告する`;
+      case "ko":
+        return `신고`;
+      case "pl":
+        return `Zgłoś`;
+      case "pt-BR":
+        return `Denunciar`;
+      case "ru":
+        return `Пожаловаться`;
+      case "vi":
+        return `Báo cáo`;
+      case "zh-Hans":
+        return `举报`;
+      case "zh-Hant":
+        return `檢舉`;
+      case "en-XA":
+        return `[Ŕéþöŕţ ~~]`;
+      case "ar-XB":
+        return `‮Report‬`;
+    }
+    return `Report`;
+  }
+  function communityReportNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإبلاغ عن ${name}`;
+      case "cs":
+        return `Nahlásit ${name}`;
+      case "de":
+        return `${name} melden`;
+      case "es":
+        return `Denunciar ${name}`;
+      case "fr":
+        return `Signaler ${name}`;
+      case "ja":
+        return `${name} を報告する`;
+      case "ko":
+        return `${name} 신고`;
+      case "pl":
+        return `Zgłoś ${name}`;
+      case "pt-BR":
+        return `Denunciar ${name}`;
+      case "ru":
+        return `Пожаловаться на ${name}`;
+      case "vi":
+        return `Báo cáo ${name}`;
+      case "zh-Hans":
+        return `举报 ${name}`;
+      case "zh-Hant":
+        return `檢舉 ${name}`;
+      case "en-XA":
+        return `[Ŕéþöŕţ ${name} ~~~]`;
+      case "ar-XB":
+        return `‮Report ‬${name}`;
+    }
+    return `Report ${name}`;
+  }
+  function communityRepository() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المستودع`;
+      case "cs":
+        return `Repozitář`;
+      case "de":
+        return `Repository`;
+      case "es":
+        return `Repositorio`;
+      case "fr":
+        return `Dépôt`;
+      case "ja":
+        return `リポジトリ`;
+      case "ko":
+        return `저장소`;
+      case "pl":
+        return `Repozytorium`;
+      case "pt-BR":
+        return `Repositório`;
+      case "ru":
+        return `Репозиторий`;
+      case "vi":
+        return `Kho lưu trữ`;
+      case "zh-Hans":
+        return `仓库`;
+      case "zh-Hant":
+        return `存放庫`;
+      case "en-XA":
+        return `[Ŕéþöšîţöŕý ~~~~]`;
+      case "ar-XB":
+        return `‮Repository‬`;
+    }
+    return `Repository`;
+  }
+  function communityRunbooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدلة التشغيل`;
+      case "cs":
+        return `Postupy`;
+      case "de":
+        return `Leitfäden`;
+      case "es":
+        return `Manuales`;
+      case "fr":
+        return `Procédures`;
+      case "ja":
+        return `ランブック`;
+      case "ko":
+        return `런북`;
+      case "pl":
+        return `Procedury`;
+      case "pt-BR":
+        return `Manuais`;
+      case "ru":
+        return `Руководства`;
+      case "vi":
+        return `Quy trình`;
+      case "zh-Hans":
+        return `操作手册`;
+      case "zh-Hant":
+        return `作業手冊`;
+      case "en-XA":
+        return `[Ŕûñƀööķš ~~~]`;
+      case "ar-XB":
+        return `‮Runbooks‬`;
+    }
+    return `Runbooks`;
+  }
+  function communityRunbooksPlace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدلة التشغيل المشتركة`;
+      case "cs":
+        return `Sdílené postupy`;
+      case "de":
+        return `Geteilte Leitfäden`;
+      case "es":
+        return `Manuales compartidos`;
+      case "fr":
+        return `Procédures partagées`;
+      case "ja":
+        return `共有ランブック`;
+      case "ko":
+        return `공유 런북`;
+      case "pl":
+        return `Udostępnione procedury`;
+      case "pt-BR":
+        return `Manuais compartilhados`;
+      case "ru":
+        return `Общие руководства`;
+      case "vi":
+        return `Quy trình được chia sẻ`;
+      case "zh-Hans":
+        return `分享的操作手册`;
+      case "zh-Hant":
+        return `分享的作業手冊`;
+      case "en-XA":
+        return `[Šĥáŕéð ŕûñƀööķš ~~~~~]`;
+      case "ar-XB":
+        return `‮Shared runbooks‬`;
+    }
+    return `Shared runbooks`;
+  }
+  function communityShowMore() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض المزيد`;
+      case "cs":
+        return `Zobrazit více`;
+      case "de":
+        return `Mehr anzeigen`;
+      case "es":
+        return `Mostrar más`;
+      case "fr":
+        return `Afficher plus`;
+      case "ja":
+        return `さらに表示`;
+      case "ko":
+        return `더 보기`;
+      case "pl":
+        return `Pokaż więcej`;
+      case "pt-BR":
+        return `Mostrar mais`;
+      case "ru":
+        return `Показать больше`;
+      case "vi":
+        return `Xem thêm`;
+      case "zh-Hans":
+        return `显示更多`;
+      case "zh-Hant":
+        return `顯示更多`;
+      case "en-XA":
+        return `[Šĥöŵ ɱöŕé ~~~]`;
+      case "ar-XB":
+        return `‮Show more‬`;
+    }
+    return `Show more`;
+  }
+  function communityTryAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المحاولة مجددًا`;
+      case "cs":
+        return `Zkusit znovu`;
+      case "de":
+        return `Erneut versuchen`;
+      case "es":
+        return `Volver a intentar`;
+      case "fr":
+        return `Réessayer`;
+      case "ja":
+        return `再試行`;
+      case "ko":
+        return `다시 시도`;
+      case "pl":
+        return `Spróbuj ponownie`;
+      case "pt-BR":
+        return `Tentar de novo`;
+      case "ru":
+        return `Повторить`;
+      case "vi":
+        return `Thử lại`;
+      case "zh-Hans":
+        return `重试`;
+      case "zh-Hant":
+        return `再試一次`;
+      case "en-XA":
+        return `[Ţŕý áĝáîñ ~~~]`;
+      case "ar-XB":
+        return `‮Try again‬`;
+    }
+    return `Try again`;
+  }
+  function communityUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تستطيع هذه النسخة من Infinitary قراءة أحدث قائمة. حدّث Infinitary لرؤيتها.`;
+      case "cs":
+        return `Tato verze Infinitary neumí načíst nejnovější seznam. Aktualizujte Infinitary, abyste ho viděli.`;
+      case "de":
+        return `Diese Version von Infinitary kann die neueste Liste nicht lesen. Aktualisiere Infinitary, um sie zu sehen.`;
+      case "es":
+        return `Esta versión de Infinitary no puede leer la lista más reciente. Actualiza Infinitary para verla.`;
+      case "fr":
+        return `Cette version d’Infinitary ne peut pas lire la liste la plus récente. Mettez Infinitary à jour pour la voir.`;
+      case "ja":
+        return `このバージョンの Infinitary では最新の一覧を読み取れません。表示するには Infinitary をアップデートしてください。`;
+      case "ko":
+        return `이 버전의 Infinitary는 최신 목록을 읽을 수 없어요. 보려면 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Ta wersja Infinitary nie może odczytać najnowszej listy. Zaktualizuj Infinitary, aby ją zobaczyć.`;
+      case "pt-BR":
+        return `Esta versão do Infinitary não consegue ler a lista mais recente. Atualize o Infinitary para vê-la.`;
+      case "ru":
+        return `Эта версия Infinitary не может прочитать новейший список. Обновите Infinitary, чтобы увидеть его.`;
+      case "vi":
+        return `Phiên bản Infinitary này không đọc được danh sách mới nhất. Hãy cập nhật Infinitary để xem.`;
+      case "zh-Hans":
+        return `此版本的 Infinitary 无法读取最新列表。请更新 Infinitary 后查看。`;
+      case "zh-Hant":
+        return `此版本的 Infinitary 無法讀取最新清單。請更新 Infinitary 後檢視。`;
+      case "en-XA":
+        return `[Ţĥîš ṽéŕšîöñ öƒ Îñƒîñîţáŕý çáññöţ ŕéáð ţĥé ñéŵéšţ ļîšţ. Ûþðáţé Îñƒîñîţáŕý ţö šéé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This version of Infinitary cannot read the newest list. Update Infinitary to see it.‬`;
+    }
+    return `This version of Infinitary cannot read the newest list. Update Infinitary to see it.`;
+  }
+  function communityUpdateThere(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على ${computer} لرؤية ما يشاركه الآخرون.`;
+      case "cs":
+        return `Aktualizujte Infinitary na počítači ${computer}, abyste viděli, co lidé sdílejí.`;
+      case "de":
+        return `Aktualisiere Infinitary auf ${computer}, um zu sehen, was andere teilen.`;
+      case "es":
+        return `Actualiza Infinitary en ${computer} para ver lo que comparte la gente.`;
+      case "fr":
+        return `Mettez à jour Infinitary sur ${computer} pour voir ce que les autres partagent.`;
+      case "ja":
+        return `みんなが共有しているものを見るには、${computer} の Infinitary をアップデートしてください。`;
+      case "ko":
+        return `사람들이 공유한 항목을 보려면 ${computer}에서 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Zaktualizuj Infinitary na komputerze ${computer}, aby zobaczyć, co udostępniają inni.`;
+      case "pt-BR":
+        return `Atualize o Infinitary em ${computer} para ver o que as pessoas compartilham.`;
+      case "ru":
+        return `Обновите Infinitary на компьютере ${computer}, чтобы увидеть, чем делятся люди.`;
+      case "vi":
+        return `Cập nhật Infinitary trên ${computer} để xem những gì mọi người chia sẻ.`;
+      case "zh-Hans":
+        return `请更新 ${computer} 上的 Infinitary，以查看大家分享的内容。`;
+      case "zh-Hant":
+        return `請更新 ${computer} 上的 Infinitary，以檢視大家分享的內容。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ${computer} ţö šéé ŵĥáţ þéöþļé šĥáŕé. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on ‬${computer}‮ to see what people share.‬`;
+    }
+    return `Update Infinitary on ${computer} to see what people share.`;
+  }
+  function communityWhyGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد مشاركًا.`;
+      case "cs":
+        return `Už se nesdílí.`;
+      case "de":
+        return `Das wird nicht mehr geteilt.`;
+      case "es":
+        return `Ya no se comparte.`;
+      case "fr":
+        return `Cet élément n’est plus partagé.`;
+      case "ja":
+        return `もう共有されていません。`;
+      case "ko":
+        return `더 이상 공유되지 않아요.`;
+      case "pl":
+        return `Nie jest już udostępniane.`;
+      case "pt-BR":
+        return `Não está mais compartilhado.`;
+      case "ru":
+        return `Этим больше не делятся.`;
+      case "vi":
+        return `Mục này không còn được chia sẻ.`;
+      case "zh-Hans":
+        return `它已不再分享。`;
+      case "zh-Hant":
+        return `它已不再分享。`;
+      case "en-XA":
+        return `[Îţ îš ñö ļöñĝéŕ šĥáŕéð. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It is no longer shared.‬`;
+    }
+    return `It is no longer shared.`;
+  }
+  function communityWhyMoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تذكر القائمة الآن ملفات أخرى لهذه النسخة، لذا لا يمكن إضافتها.`;
+      case "cs":
+        return `Seznam teď pro tuto verzi uvádí jiné soubory, takže ji nelze přidat.`;
+      case "de":
+        return `Die Liste nennt für diese Version jetzt andere Dateien, daher lässt sie sich nicht hinzufügen.`;
+      case "es":
+        return `La lista ahora indica otros archivos para esta versión, así que no se puede agregar.`;
+      case "fr":
+        return `La liste indique désormais d’autres fichiers pour cette version ; elle ne peut donc pas être ajoutée.`;
+      case "ja":
+        return `一覧に記載されたこのバージョンのファイルが変わったため、追加できません。`;
+      case "ko":
+        return `목록에 적힌 이 버전의 파일이 바뀌어서 추가할 수 없어요.`;
+      case "pl":
+        return `Lista wskazuje teraz inne pliki dla tej wersji, więc nie można jej dodać.`;
+      case "pt-BR":
+        return `A lista agora indica outros arquivos para esta versão, então ela não pode ser adicionada.`;
+      case "ru":
+        return `Теперь в списке для этой версии указаны другие файлы, поэтому её нельзя добавить.`;
+      case "vi":
+        return `Danh sách hiện nêu các tệp khác cho phiên bản này nên không thể thêm.`;
+      case "zh-Hans":
+        return `列表中此版本对应的文件已改变，因此无法添加。`;
+      case "zh-Hant":
+        return `清單中此版本對應的檔案已改變，因此無法新增。`;
+      case "en-XA":
+        return `[Ţĥé ļîšţ ñöŵ ñáɱéš öţĥéŕ ƒîļéš ƒöŕ ţĥîš ṽéŕšîöñ, šö îţ çáññöţ ƀé áððéð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The list now names other files for this version, so it cannot be added.‬`;
+    }
+    return `The list now names other files for this version, so it cannot be added.`;
+  }
+  function communityWhyTaken() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوجد هنا عنصر بهذا الاسم. أزله أولًا ثم أضف هذا.`;
+      case "cs":
+        return `Něco s tímto názvem tu už je. Nejdřív to odeberte a pak přidejte toto.`;
+      case "de":
+        return `Etwas mit diesem Namen ist schon hier. Entferne es zuerst und füge dann dieses hinzu.`;
+      case "es":
+        return `Ya hay algo con este nombre. Quítalo primero y luego agrega este.`;
+      case "fr":
+        return `Un élément portant ce nom existe déjà ici. Retirez-le d’abord, puis ajoutez celui-ci.`;
+      case "ja":
+        return `同じ名前のものがすでにあります。先にそれを削除してから追加してください。`;
+      case "ko":
+        return `같은 이름의 항목이 이미 있어요. 먼저 제거한 다음 추가하세요.`;
+      case "pl":
+        return `Coś o tej nazwie już tu jest. Najpierw to usuń, a potem dodaj tę pozycję.`;
+      case "pt-BR":
+        return `Já existe algo com este nome aqui. Remova-o primeiro e depois adicione este.`;
+      case "ru":
+        return `Здесь уже есть что-то с таким названием. Сначала удалите его, затем добавьте это.`;
+      case "vi":
+        return `Đã có mục trùng tên ở đây. Hãy xóa mục đó trước rồi thêm mục này.`;
+      case "zh-Hans":
+        return `这里已有同名的内容。请先移除它，再添加此项。`;
+      case "zh-Hant":
+        return `這裡已有同名的內容。請先移除它，再新增此項。`;
+      case "en-XA":
+        return `[Šöɱéţĥîñĝ ŵîţĥ ţĥîš ñáɱé îš áļŕéáðý ĥéŕé. Ŕéɱöṽé îţ ƒîŕšţ, ţĥéñ áðð ţĥîš öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Something with this name is already here. Remove it first, then add this one.‬`;
+    }
+    return `Something with this name is already here. Remove it first, then add this one.`;
+  }
+  function communityWhyUnfetched() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر جلب ملفاته. حاول مرة أخرى لاحقًا.`;
+      case "cs":
+        return `Soubory se nepodařilo stáhnout. Zkuste to později.`;
+      case "de":
+        return `Die Dateien konnten nicht abgerufen werden. Versuche es später noch einmal.`;
+      case "es":
+        return `No se pudieron obtener sus archivos. Inténtalo más tarde.`;
+      case "fr":
+        return `Impossible de récupérer ses fichiers. Réessayez plus tard.`;
+      case "ja":
+        return `ファイルを取得できませんでした。後でもう一度お試しください。`;
+      case "ko":
+        return `파일을 가져오지 못했어요. 나중에 다시 시도해 보세요.`;
+      case "pl":
+        return `Nie udało się pobrać plików. Spróbuj ponownie później.`;
+      case "pt-BR":
+        return `Não foi possível obter os arquivos. Tente de novo mais tarde.`;
+      case "ru":
+        return `Не удалось получить файлы. Повторите попытку позже.`;
+      case "vi":
+        return `Không lấy được các tệp. Hãy thử lại sau.`;
+      case "zh-Hans":
+        return `无法获取它的文件。请稍后重试。`;
+      case "zh-Hant":
+        return `無法取得它的檔案。請稍後再試。`;
+      case "en-XA":
+        return `[Îţš ƒîļéš çöûļð ñöţ ƀé ƒéţçĥéð. Ţŕý áĝáîñ ļáţéŕ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its files could not be fetched. Try again later.‬`;
+    }
+    return `Its files could not be fetched. Try again later.`;
+  }
+  function communityWhyUnusable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تستطيع هذه النسخة من Infinitary إضافته.`;
+      case "cs":
+        return `Tato verze Infinitary to neumí přidat.`;
+      case "de":
+        return `Diese Version von Infinitary kann das nicht hinzufügen.`;
+      case "es":
+        return `Esta versión de Infinitary no puede agregarlo.`;
+      case "fr":
+        return `Cette version d’Infinitary ne peut pas l’ajouter.`;
+      case "ja":
+        return `このバージョンの Infinitary では追加できません。`;
+      case "ko":
+        return `이 버전의 Infinitary에서는 추가할 수 없어요.`;
+      case "pl":
+        return `Ta wersja Infinitary nie może tego dodać.`;
+      case "pt-BR":
+        return `Esta versão do Infinitary não consegue adicioná-lo.`;
+      case "ru":
+        return `Эта версия Infinitary не может это добавить.`;
+      case "vi":
+        return `Phiên bản Infinitary này không thể thêm mục đó.`;
+      case "zh-Hans":
+        return `此版本的 Infinitary 无法添加它。`;
+      case "zh-Hant":
+        return `此版本的 Infinitary 無法新增它。`;
+      case "en-XA":
+        return `[Ţĥîš ṽéŕšîöñ öƒ Îñƒîñîţáŕý çáññöţ áðð îţ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This version of Infinitary cannot add it.‬`;
+    }
+    return `This version of Infinitary cannot add it.`;
+  }
   function composerContinueWriting() {
     switch (currentLanguage()) {
       case "ar":
@@ -127310,6 +128613,461 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${count} more`;
   }
+  function panelReadsActivity() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجل النشاط`;
+      case "cs":
+        return `přehled aktivity`;
+      case "de":
+        return `den Aktivitätsverlauf`;
+      case "es":
+        return `el registro de actividad`;
+      case "fr":
+        return `le fil d’activité`;
+      case "ja":
+        return `アクティビティの履歴`;
+      case "ko":
+        return `활동 피드`;
+      case "pl":
+        return `kanał aktywności`;
+      case "pt-BR":
+        return `o feed de atividades`;
+      case "ru":
+        return `ленту активности`;
+      case "vi":
+        return `dòng hoạt động`;
+      case "zh-Hans":
+        return `活动动态`;
+      case "zh-Hant":
+        return `活動動態`;
+      case "en-XA":
+        return `[ţĥé áçţîṽîţý ƒééð ~~~~~~]`;
+      case "ar-XB":
+        return `‮the activity feed‬`;
+    }
+    return `the activity feed`;
+  }
+  function panelReadsAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد باقاتك`;
+      case "cs":
+        return `limity vašich tarifů`;
+      case "de":
+        return `die Kontingente deiner Tarife`;
+      case "es":
+        return `la asignación de tus planes`;
+      case "fr":
+        return `l’allocation de vos forfaits`;
+      case "ja":
+        return `プランの利用枠`;
+      case "ko":
+        return `요금제 한도`;
+      case "pl":
+        return `limity twoich planów subskrypcji`;
+      case "pt-BR":
+        return `a franquia dos seus planos`;
+      case "ru":
+        return `лимиты ваших тарифов`;
+      case "vi":
+        return `hạn mức các gói của bạn`;
+      case "zh-Hans":
+        return `你的套餐额度`;
+      case "zh-Hant":
+        return `你的方案額度`;
+      case "en-XA":
+        return `[ýöûŕ þļáñš' áļļöŵáñçé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮your plans' allowance‬`;
+    }
+    return `your plans' allowance`;
+  }
+  function panelReadsAutomations() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أتمتاتك وأوقات تشغيلها`;
+      case "cs":
+        return `vaše automatizace a kdy běží`;
+      case "de":
+        return `deine Automatisierungen und wann sie laufen`;
+      case "es":
+        return `tus automatizaciones y cuándo se ejecutan`;
+      case "fr":
+        return `vos automatisations et leurs horaires`;
+      case "ja":
+        return `自動化とその実行時刻`;
+      case "ko":
+        return `내 자동화와 실행 시각`;
+      case "pl":
+        return `twoje automatyzacje i to, kiedy działają`;
+      case "pt-BR":
+        return `suas automações e quando elas rodam`;
+      case "ru":
+        return `ваши автоматизации и время их запуска`;
+      case "vi":
+        return `các tự động hóa của bạn và thời điểm chúng chạy`;
+      case "zh-Hans":
+        return `你的自动化及其运行时间`;
+      case "zh-Hant":
+        return `你的自動化及其執行時間`;
+      case "en-XA":
+        return `[ýöûŕ áûţöɱáţîöñš áñð ŵĥéñ ţĥéý ŕûñ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your automations and when they run‬`;
+    }
+    return `your automations and when they run`;
+  }
+  function panelReadsClosedTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهامك المغلقة، بالبحث عن رمز أو عنوان`;
+      case "cs":
+        return `vaše uzavřené úkoly, hledané podle zkratky nebo názvu`;
+      case "de":
+        return `deine geschlossenen Aufgaben, gesucht nach Kürzel oder Titel`;
+      case "es":
+        return `tus tareas cerradas, buscadas por clave o título`;
+      case "fr":
+        return `vos tâches fermées, recherchées par clé ou titre`;
+      case "ja":
+        return `キーやタイトルで検索した、終了したタスク`;
+      case "ko":
+        return `키나 제목으로 찾은 종료된 작업`;
+      case "pl":
+        return `twoje zamknięte zadania, wyszukiwane po numerze lub tytule`;
+      case "pt-BR":
+        return `suas tarefas encerradas, buscadas por chave ou título`;
+      case "ru":
+        return `ваши закрытые задачи, найденные по номеру или названию`;
+      case "vi":
+        return `các tác vụ đã đóng của bạn, tìm theo mã hoặc tiêu đề`;
+      case "zh-Hans":
+        return `你已关闭的任务，按编号或标题查找`;
+      case "zh-Hant":
+        return `你已關閉的任務，依編號或標題尋找`;
+      case "en-XA":
+        return `[ýöûŕ çļöšéð ţášķš, ƒöûñð ƀý á ķéý öŕ ţîţļé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your closed tasks, found by a key or title‬`;
+    }
+    return `your closed tasks, found by a key or title`;
+  }
+  function panelReadsDirectionHistory() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توجيه دائم وسجل تعديلاته`;
+      case "cs":
+        return `trvalou zásadu a historii jejích úprav`;
+      case "de":
+        return `eine dauerhafte Vorgabe und ihren Bearbeitungsverlauf`;
+      case "es":
+        return `una directriz permanente y su historial de cambios`;
+      case "fr":
+        return `une consigne permanente et l’historique de ses modifications`;
+      case "ja":
+        return `継続的な方針とその編集履歴`;
+      case "ko":
+        return `상시 지침과 수정 기록`;
+      case "pl":
+        return `stałą wytyczną i historię jej zmian`;
+      case "pt-BR":
+        return `uma diretriz permanente e seu histórico de edições`;
+      case "ru":
+        return `постоянное указание и историю его правок`;
+      case "vi":
+        return `một chỉ dẫn cố định và lịch sử chỉnh sửa`;
+      case "zh-Hans":
+        return `一条长期指引及其修改历史`;
+      case "zh-Hant":
+        return `一條長期指引及其修改紀錄`;
+      case "en-XA":
+        return `[á šţáñðîñĝ ðîŕéçţîöñ áñð îţš éðîţ ĥîšţöŕý ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮a standing direction and its edit history‬`;
+    }
+    return `a standing direction and its edit history`;
+  }
+  function panelReadsDirections() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توجيهاتك الدائمة`;
+      case "cs":
+        return `vaše trvalé zásady`;
+      case "de":
+        return `deine dauerhaften Vorgaben`;
+      case "es":
+        return `tus directrices permanentes`;
+      case "fr":
+        return `vos consignes permanentes`;
+      case "ja":
+        return `継続的な方針`;
+      case "ko":
+        return `내 상시 지침`;
+      case "pl":
+        return `twoje stałe wytyczne`;
+      case "pt-BR":
+        return `suas diretrizes permanentes`;
+      case "ru":
+        return `ваши постоянные указания`;
+      case "vi":
+        return `các chỉ dẫn cố định của bạn`;
+      case "zh-Hans":
+        return `你的长期指引`;
+      case "zh-Hant":
+        return `你的長期指引`;
+      case "en-XA":
+        return `[ýöûŕ šţáñðîñĝ ðîŕéçţîöñš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your standing directions‬`;
+    }
+    return `your standing directions`;
+  }
+  function panelReadsKeptJobs() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأعمال التي أُبقيت قيد التشغيل بعد إغلاق مهمتها`;
+      case "cs":
+        return `práce, které běží dál i po uzavření úkolu`;
+      case "de":
+        return `die Prozesse, die nach dem Schließen ihrer Aufgabe weiterlaufen`;
+      case "es":
+        return `los procesos que siguen en marcha tras cerrarse su tarea`;
+      case "fr":
+        return `les processus maintenus après la fermeture de leur tâche`;
+      case "ja":
+        return `タスクの終了後も動き続けている処理`;
+      case "ko":
+        return `작업이 끝난 뒤에도 계속 실행 중인 일`;
+      case "pl":
+        return `procesy działające dalej po zamknięciu zadania`;
+      case "pt-BR":
+        return `os processos mantidos em execução depois que a tarefa foi encerrada`;
+      case "ru":
+        return `процессы, которые продолжают работать после закрытия задачи`;
+      case "vi":
+        return `các tiến trình vẫn chạy sau khi tác vụ của chúng đóng`;
+      case "zh-Hans":
+        return `任务关闭后仍在运行的工作`;
+      case "zh-Hant":
+        return `任務關閉後仍在執行的工作`;
+      case "en-XA":
+        return `[ţĥé ĵöƀš ķéþţ ŕûññîñĝ áƒţéŕ ţĥéîŕ ţášķ çļöšéð ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the jobs kept running after their task closed‬`;
+    }
+    return `the jobs kept running after their task closed`;
+  }
+  function panelReadsKnowledgeCollections() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما تعلّمه طاقمك، معدودًا حسب المجموعة`;
+      case "cs":
+        return `co se vaše posádka naučila, počty podle sbírek`;
+      case "de":
+        return `was deine Crew gelernt hat, gezählt nach Sammlung`;
+      case "es":
+        return `lo que aprendió tu tripulación, contado por colección`;
+      case "fr":
+        return `ce que votre équipage a appris, compté par collection`;
+      case "ja":
+        return `乗組員が学んだことのコレクション別の件数`;
+      case "ko":
+        return `선원들이 배운 내용의 모음별 개수`;
+      case "pl":
+        return `czego nauczyła się załoga, policzone według kolekcji`;
+      case "pt-BR":
+        return `o que sua tripulação aprendeu, contado por coleção`;
+      case "ru":
+        return `что узнал ваш экипаж, с подсчётом по коллекциям`;
+      case "vi":
+        return `những gì thủy thủ đoàn đã học, đếm theo bộ sưu tập`;
+      case "zh-Hans":
+        return `船员学到的内容，按集合计数`;
+      case "zh-Hant":
+        return `船員學到的內容，依集合計數`;
+      case "en-XA":
+        return `[ŵĥáţ ýöûŕ çŕéŵ ļéáŕñéð, çöûñţéð ƀý çöļļéçţîöñ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮what your crew learned, counted by collection‬`;
+    }
+    return `what your crew learned, counted by collection`;
+  }
+  function panelReadsKnowledgeEntries() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل فكرة ونتيجة كاملةً، مع أدلتها`;
+      case "cs":
+        return `každý poznatek a zjištění celé, s doklady`;
+      case "de":
+        return `jede Idee und Erkenntnis vollständig, mit ihren Belegen`;
+      case "es":
+        return `cada idea y hallazgo completos, con su evidencia`;
+      case "fr":
+        return `chaque idée et constat en entier, avec ses preuves`;
+      case "ja":
+        return `それぞれの考えと知見の全内容（根拠を含む）`;
+      case "ko":
+        return `각 개념과 발견의 전체 내용과 근거`;
+      case "pl":
+        return `każdą ideę i ustalenie w całości, wraz z dowodami`;
+      case "pt-BR":
+        return `cada ideia e descoberta por completo, com as evidências`;
+      case "ru":
+        return `каждую идею и вывод целиком, с подтверждениями`;
+      case "vi":
+        return `toàn bộ từng ý tưởng và phát hiện, kèm bằng chứng`;
+      case "zh-Hans":
+        return `每个概念和发现的完整内容及其依据`;
+      case "zh-Hant":
+        return `每個概念和發現的完整內容及其依據`;
+      case "en-XA":
+        return `[éáçĥ îðéá áñð ƒîñðîñĝ îñ ƒûļļ, ŵîţĥ îţš éṽîðéñçé ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮each idea and finding in full, with its evidence‬`;
+    }
+    return `each idea and finding in full, with its evidence`;
+  }
+  function panelReadsKnowledgeFindings() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما وجده طاقمك، ومدى التحقق منه`;
+      case "cs":
+        return `co vaše posádka zjistila a jak dobře to bylo ověřeno`;
+      case "de":
+        return `was deine Crew herausgefunden hat und wie gut es geprüft wurde`;
+      case "es":
+        return `lo que encontró tu tripulación y qué tan bien se comprobó`;
+      case "fr":
+        return `ce que votre équipage a trouvé, et à quel point c’est vérifié`;
+      case "ja":
+        return `乗組員が得た知見と、その確認の程度`;
+      case "ko":
+        return `선원들이 찾은 내용과 확인된 정도`;
+      case "pl":
+        return `co ustaliła załoga i jak dobrze to sprawdzono`;
+      case "pt-BR":
+        return `o que sua tripulação descobriu e quão bem foi verificado`;
+      case "ru":
+        return `что выяснил ваш экипаж и насколько это проверено`;
+      case "vi":
+        return `những gì thủy thủ đoàn tìm ra và mức độ kiểm chứng`;
+      case "zh-Hans":
+        return `船员的发现及其核实程度`;
+      case "zh-Hant":
+        return `船員的發現及其查證程度`;
+      case "en-XA":
+        return `[ŵĥáţ ýöûŕ çŕéŵ ƒöûñð, ŵîţĥ ĥöŵ ŵéļļ îţ ŵáš çĥéçķéð ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮what your crew found, with how well it was checked‬`;
+    }
+    return `what your crew found, with how well it was checked`;
+  }
+  function panelReadsKnowledgeGraph() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيف ترتبط الأفكار التي تعلّمها طاقمك`;
+      case "cs":
+        return `jak spolu souvisejí poznatky vaší posádky`;
+      case "de":
+        return `wie die Ideen zusammenhängen, die deine Crew gelernt hat`;
+      case "es":
+        return `cómo se conectan las ideas que aprendió tu tripulación`;
+      case "fr":
+        return `les liens entre les idées que votre équipage a apprises`;
+      case "ja":
+        return `乗組員が学んだ考えのつながり`;
+      case "ko":
+        return `선원들이 배운 개념이 이어지는 방식`;
+      case "pl":
+        return `jak łączą się idee, których nauczyła się załoga`;
+      case "pt-BR":
+        return `como se conectam as ideias que sua tripulação aprendeu`;
+      case "ru":
+        return `как связаны идеи, которые узнал ваш экипаж`;
+      case "vi":
+        return `cách các ý tưởng thủy thủ đoàn đã học liên kết với nhau`;
+      case "zh-Hans":
+        return `船员学到的概念如何相互关联`;
+      case "zh-Hant":
+        return `船員學到的概念如何相互關聯`;
+      case "en-XA":
+        return `[ĥöŵ ţĥé îðéáš ýöûŕ çŕéŵ ļéáŕñéð çöññéçţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮how the ideas your crew learned connect‬`;
+    }
+    return `how the ideas your crew learned connect`;
+  }
+  function panelReadsKnowledgeIdeas() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الأفكار التي تعلّمها طاقمك`;
+      case "cs":
+        return `poznatky, které se vaše posádka naučila`;
+      case "de":
+        return `die Ideen, die deine Crew gelernt hat`;
+      case "es":
+        return `las ideas que aprendió tu tripulación`;
+      case "fr":
+        return `les idées que votre équipage a apprises`;
+      case "ja":
+        return `乗組員が学んだ考え`;
+      case "ko":
+        return `선원들이 배운 개념`;
+      case "pl":
+        return `idee, których nauczyła się załoga`;
+      case "pt-BR":
+        return `as ideias que sua tripulação aprendeu`;
+      case "ru":
+        return `идеи, которые узнал ваш экипаж`;
+      case "vi":
+        return `các ý tưởng thủy thủ đoàn đã học`;
+      case "zh-Hans":
+        return `船员学到的概念`;
+      case "zh-Hant":
+        return `船員學到的概念`;
+      case "en-XA":
+        return `[ţĥé îðéáš ýöûŕ çŕéŵ ļéáŕñéð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the ideas your crew learned‬`;
+    }
+    return `the ideas your crew learned`;
+  }
+  function panelReadsPullRequests() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طلبات السحب الخاصة بك`;
+      case "cs":
+        return `vaše pull requesty`;
+      case "de":
+        return `deine Pull Requests`;
+      case "es":
+        return `tus solicitudes de incorporación de cambios`;
+      case "fr":
+        return `vos demandes de tirage`;
+      case "ja":
+        return `プルリクエスト`;
+      case "ko":
+        return `내 끌어오기 요청`;
+      case "pl":
+        return `twoje pull requesty`;
+      case "pt-BR":
+        return `suas solicitações de pull`;
+      case "ru":
+        return `ваши пул-реквесты`;
+      case "vi":
+        return `các pull request của bạn`;
+      case "zh-Hans":
+        return `你的拉取请求`;
+      case "zh-Hant":
+        return `你的 pull request`;
+      case "en-XA":
+        return `[ýöûŕ þûļļ ŕéǫûéšţš ~~~~~~]`;
+      case "ar-XB":
+        return `‮your pull requests‬`;
+    }
+    return `your pull requests`;
+  }
   function panelReadsSettings() {
     switch (currentLanguage()) {
       case "ar":
@@ -127379,6 +129137,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮your messages that started work, and where that work stands‬`;
     }
     return `your messages that started work, and where that work stands`;
+  }
+  function panelReadsTaskDetail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل مهمة كاملةً، مع كلماتك وتقاريرها`;
+      case "cs":
+        return `každý úkol celý, s vašimi slovy a jeho hlášeními`;
+      case "de":
+        return `jede Aufgabe vollständig, mit deinen Worten und ihren Berichten`;
+      case "es":
+        return `cada tarea completa, con tus palabras y sus informes`;
+      case "fr":
+        return `chaque tâche en entier, avec vos mots et ses rapports`;
+      case "ja":
+        return `各タスクの全内容（あなたの言葉と報告を含む）`;
+      case "ko":
+        return `각 작업 전체(내가 한 말과 보고 포함)`;
+      case "pl":
+        return `każde zadanie w całości, z twoimi słowami i raportami`;
+      case "pt-BR":
+        return `cada tarefa por completo, com suas palavras e os relatórios`;
+      case "ru":
+        return `каждую задачу целиком, с вашими словами и отчётами`;
+      case "vi":
+        return `toàn bộ từng tác vụ, kèm lời của bạn và các báo cáo`;
+      case "zh-Hans":
+        return `每个任务的完整内容，包括你的话和它的汇报`;
+      case "zh-Hant":
+        return `每個任務的完整內容，包括你的話和它的回報`;
+      case "en-XA":
+        return `[éáçĥ ţášķ îñ ƒûļļ, ŵîţĥ ýöûŕ ŵöŕðš áñð îţš ŕéþöŕţš ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮each task in full, with your words and its reports‬`;
+    }
+    return `each task in full, with your words and its reports`;
+  }
+  function panelReadsTasks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مهامك`;
+      case "cs":
+        return `vaše úkoly`;
+      case "de":
+        return `deine Aufgaben`;
+      case "es":
+        return `tus tareas`;
+      case "fr":
+        return `vos tâches`;
+      case "ja":
+        return `タスク`;
+      case "ko":
+        return `내 작업`;
+      case "pl":
+        return `twoje zadania`;
+      case "pt-BR":
+        return `suas tarefas`;
+      case "ru":
+        return `ваши задачи`;
+      case "vi":
+        return `các tác vụ của bạn`;
+      case "zh-Hans":
+        return `你的任务`;
+      case "zh-Hant":
+        return `你的任務`;
+      case "en-XA":
+        return `[ýöûŕ ţášķš ~~~~]`;
+      case "ar-XB":
+        return `‮your tasks‬`;
+    }
+    return `your tasks`;
   }
   function panelRemoveBuilding(input2) {
     const task = input2.task;
@@ -128826,6 +130654,216 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮your cards and what you chose on them‬`;
     }
     return `your cards and what you chose on them`;
+  }
+  function panelViewDataVersion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخة بيانات التطبيق هذه`;
+      case "cs":
+        return `o jakou verzi dat aplikace jde`;
+      case "de":
+        return `welche Version der App-Daten das ist`;
+      case "es":
+        return `qué versión de los datos de la app es`;
+      case "fr":
+        return `la version des données de l’app`;
+      case "ja":
+        return `アプリのデータのバージョン`;
+      case "ko":
+        return `앱 데이터의 버전`;
+      case "pl":
+        return `która to wersja danych aplikacji`;
+      case "pt-BR":
+        return `qual é a versão dos dados do app`;
+      case "ru":
+        return `версию данных приложения`;
+      case "vi":
+        return `phiên bản dữ liệu của ứng dụng`;
+      case "zh-Hans":
+        return `应用数据的版本`;
+      case "zh-Hant":
+        return `App 資料的版本`;
+      case "en-XA":
+        return `[ŵĥîçĥ ṽéŕšîöñ öƒ ţĥé áþþ'š ðáţá ţĥîš îš ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮which version of the app's data this is‬`;
+    }
+    return `which version of the app's data this is`;
+  }
+  function panelViewProjectSetups() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيفية إعداد كل مشروع من مشاريعك`;
+      case "cs":
+        return `jak je nastavený každý váš projekt`;
+      case "de":
+        return `wie jedes deiner Projekte eingerichtet ist`;
+      case "es":
+        return `cómo está configurado cada uno de tus proyectos`;
+      case "fr":
+        return `la configuration de chacun de vos projets`;
+      case "ja":
+        return `各プロジェクトの設定`;
+      case "ko":
+        return `각 프로젝트의 설정 방식`;
+      case "pl":
+        return `jak skonfigurowany jest każdy z twoich projektów`;
+      case "pt-BR":
+        return `como cada um dos seus projetos está configurado`;
+      case "ru":
+        return `как настроен каждый ваш проект`;
+      case "vi":
+        return `cách từng dự án của bạn được thiết lập`;
+      case "zh-Hans":
+        return `你的每个项目的设置方式`;
+      case "zh-Hant":
+        return `你的每個專案的設定方式`;
+      case "en-XA":
+        return `[ĥöŵ éáçĥ öƒ ýöûŕ þŕöĵéçţš îš šéţ ûþ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮how each of your projects is set up‬`;
+    }
+    return `how each of your projects is set up`;
+  }
+  function panelViewProjects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاريعك`;
+      case "cs":
+        return `vaše projekty`;
+      case "de":
+        return `deine Projekte`;
+      case "es":
+        return `tus proyectos`;
+      case "fr":
+        return `vos projets`;
+      case "ja":
+        return `プロジェクト`;
+      case "ko":
+        return `내 프로젝트`;
+      case "pl":
+        return `twoje projekty`;
+      case "pt-BR":
+        return `seus projetos`;
+      case "ru":
+        return `ваши проекты`;
+      case "vi":
+        return `các dự án của bạn`;
+      case "zh-Hans":
+        return `你的项目`;
+      case "zh-Hant":
+        return `你的專案`;
+      case "en-XA":
+        return `[ýöûŕ þŕöĵéçţš ~~~~~]`;
+      case "ar-XB":
+        return `‮your projects‬`;
+    }
+    return `your projects`;
+  }
+  function panelViewRouting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج الذي عملت عليه كل مهمة`;
+      case "cs":
+        return `na jakém modelu běžel každý úkol`;
+      case "de":
+        return `auf welchem Modell jede Aufgabe lief`;
+      case "es":
+        return `en qué modelo se ejecutó cada tarea`;
+      case "fr":
+        return `le modèle utilisé pour chaque tâche`;
+      case "ja":
+        return `各タスクで使われたモデル`;
+      case "ko":
+        return `각 작업에 쓰인 모델`;
+      case "pl":
+        return `na którym modelu działało każde zadanie`;
+      case "pt-BR":
+        return `em qual modelo cada tarefa rodou`;
+      case "ru":
+        return `на какой модели выполнялась каждая задача`;
+      case "vi":
+        return `mỗi tác vụ chạy trên mô hình nào`;
+      case "zh-Hans":
+        return `每个任务使用的模型`;
+      case "zh-Hant":
+        return `每個任務使用的模型`;
+      case "en-XA":
+        return `[ŵĥîçĥ ɱöðéļ éáçĥ ţášķ ŕáñ öñ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮which model each task ran on‬`;
+    }
+    return `which model each task ran on`;
+  }
+  function panelViewTaskEvents() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما حدث في كل مهمة`;
+      case "cs":
+        return `co se dělo u každého úkolu`;
+      case "de":
+        return `was bei jeder Aufgabe passiert ist`;
+      case "es":
+        return `lo que ocurrió en cada tarea`;
+      case "fr":
+        return `ce qui s’est passé sur chaque tâche`;
+      case "ja":
+        return `各タスクで起きたこと`;
+      case "ko":
+        return `각 작업에서 일어난 일`;
+      case "pl":
+        return `co wydarzyło się w każdym zadaniu`;
+      case "pt-BR":
+        return `o que aconteceu em cada tarefa`;
+      case "ru":
+        return `что происходило с каждой задачей`;
+      case "vi":
+        return `những gì đã diễn ra ở từng tác vụ`;
+      case "zh-Hans":
+        return `每个任务发生了什么`;
+      case "zh-Hant":
+        return `每個任務發生了什麼`;
+      case "en-XA":
+        return `[ŵĥáţ ĥáþþéñéð öñ éáçĥ ţášķ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮what happened on each task‬`;
+    }
+    return `what happened on each task`;
+  }
+  function panelViewUsage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما استهلكته كل مهمة من tokens`;
+      case "cs":
+        return `kolik tokenů spotřeboval každý úkol`;
+      case "de":
+        return `die Tokens, die jede Aufgabe verbraucht hat`;
+      case "es":
+        return `los tokens que usó cada tarea`;
+      case "fr":
+        return `les tokens utilisés par chaque tâche`;
+      case "ja":
+        return `各タスクが使ったトークン`;
+      case "ko":
+        return `각 작업이 쓴 토큰`;
+      case "pl":
+        return `tokeny zużyte przez każde zadanie`;
+      case "pt-BR":
+        return `os tokens que cada tarefa usou`;
+      case "ru":
+        return `токены, израсходованные каждой задачей`;
+      case "vi":
+        return `số token mỗi tác vụ đã dùng`;
+      case "zh-Hans":
+        return `每个任务使用的 token`;
+      case "zh-Hant":
+        return `每個任務使用的 token`;
+      case "en-XA":
+        return `[ţĥé ţöķéñš éáçĥ ţášķ ûšéð ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the tokens each task used‬`;
+    }
+    return `the tokens each task used`;
   }
   function pastEndingAnOption() {
     switch (currentLanguage()) {
@@ -348615,6 +350653,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandViewsRightWords,
     commandWhatsNewShow,
     commandWhatsNewShowWords,
+    communityAdd,
+    communityAddNamed,
+    communityAdded,
+    communityBy,
+    communityDoorPanels,
+    communityDoorPanelsLine,
+    communityDoorRunbooks,
+    communityDoorRunbooksLine,
+    communityFiles,
+    communityFind,
+    communityLicense,
+    communityNoMatch,
+    communityNoPanels,
+    communityNoRunbooks,
+    communityNotRead,
+    communityOtherFiles,
+    communityOutOfReach,
+    communityOutOfReachNever,
+    communityPanels,
+    communityPanelsPlace,
+    communityPlaceWords,
+    communityReading,
+    communityReadingFiles,
+    communityReport,
+    communityReportNamed,
+    communityRepository,
+    communityRunbooks,
+    communityRunbooksPlace,
+    communityShowMore,
+    communityTryAgain,
+    communityUnreadable,
+    communityUpdateThere,
+    communityWhyGone,
+    communityWhyMoved,
+    communityWhyTaken,
+    communityWhyUnfetched,
+    communityWhyUnusable,
     composerContinueWriting,
     composerFileOver1gb,
     composerFilesBudget,
@@ -350247,8 +352322,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMoveNotAsked,
     panelRailFolded,
     panelRailMore,
+    panelReadsActivity,
+    panelReadsAllowance,
+    panelReadsAutomations,
+    panelReadsClosedTasks,
+    panelReadsDirectionHistory,
+    panelReadsDirections,
+    panelReadsKeptJobs,
+    panelReadsKnowledgeCollections,
+    panelReadsKnowledgeEntries,
+    panelReadsKnowledgeFindings,
+    panelReadsKnowledgeGraph,
+    panelReadsKnowledgeIdeas,
+    panelReadsPullRequests,
     panelReadsSettings,
     panelReadsTaskAsks,
+    panelReadsTaskDetail,
+    panelReadsTasks,
     panelRemoveBuilding,
     panelRemoveBuildingCrew,
     panelRemoveCancel,
@@ -350290,6 +352380,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelViewCardAnswers,
     panelViewCardThreads,
     panelViewCards,
+    panelViewDataVersion,
+    panelViewProjectSetups,
+    panelViewProjects,
+    panelViewRouting,
+    panelViewTaskEvents,
+    panelViewUsage,
     pastEndingAnOption,
     pastEndingAuthorWithdrawal,
     pastEndingChosenAutomatically,
@@ -357446,6 +359542,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandViewsRightWords": [],
     "commandWhatsNewShow": [],
     "commandWhatsNewShowWords": [],
+    "communityAdd": [],
+    "communityAddNamed": ["name"],
+    "communityAdded": [],
+    "communityBy": ["author", "version"],
+    "communityDoorPanels": [],
+    "communityDoorPanelsLine": [],
+    "communityDoorRunbooks": [],
+    "communityDoorRunbooksLine": [],
+    "communityFiles": [],
+    "communityFind": [],
+    "communityLicense": [],
+    "communityNoMatch": ["words"],
+    "communityNoPanels": [],
+    "communityNoRunbooks": [],
+    "communityNotRead": [],
+    "communityOtherFiles": ["files"],
+    "communityOutOfReach": ["ago"],
+    "communityOutOfReachNever": [],
+    "communityPanels": [],
+    "communityPanelsPlace": [],
+    "communityPlaceWords": [],
+    "communityReading": [],
+    "communityReadingFiles": [],
+    "communityReport": [],
+    "communityReportNamed": ["name"],
+    "communityRepository": [],
+    "communityRunbooks": [],
+    "communityRunbooksPlace": [],
+    "communityShowMore": [],
+    "communityTryAgain": [],
+    "communityUnreadable": [],
+    "communityUpdateThere": ["computer"],
+    "communityWhyGone": [],
+    "communityWhyMoved": [],
+    "communityWhyTaken": [],
+    "communityWhyUnfetched": [],
+    "communityWhyUnusable": [],
     "composerContinueWriting": [],
     "composerFileOver1gb": [],
     "composerFilesBudget": ["max"],
@@ -359078,8 +361211,23 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelMoveNotAsked": [],
     "panelRailFolded": [],
     "panelRailMore": ["count"],
+    "panelReadsActivity": [],
+    "panelReadsAllowance": [],
+    "panelReadsAutomations": [],
+    "panelReadsClosedTasks": [],
+    "panelReadsDirectionHistory": [],
+    "panelReadsDirections": [],
+    "panelReadsKeptJobs": [],
+    "panelReadsKnowledgeCollections": [],
+    "panelReadsKnowledgeEntries": [],
+    "panelReadsKnowledgeFindings": [],
+    "panelReadsKnowledgeGraph": [],
+    "panelReadsKnowledgeIdeas": [],
+    "panelReadsPullRequests": [],
     "panelReadsSettings": [],
     "panelReadsTaskAsks": [],
+    "panelReadsTaskDetail": [],
+    "panelReadsTasks": [],
     "panelRemoveBuilding": ["task", "title"],
     "panelRemoveBuildingCrew": ["title"],
     "panelRemoveCancel": [],
@@ -359121,6 +361269,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelViewCardAnswers": [],
     "panelViewCardThreads": [],
     "panelViewCards": [],
+    "panelViewDataVersion": [],
+    "panelViewProjectSetups": [],
+    "panelViewProjects": [],
+    "panelViewRouting": [],
+    "panelViewTaskEvents": [],
+    "panelViewUsage": [],
     "pastEndingAnOption": [],
     "pastEndingAuthorWithdrawal": [],
     "pastEndingChosenAutomatically": ["label"],
@@ -375936,6 +378090,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       homeResets: literal(true).optional(),
       /** Login, panel recovery and runbook files on the first mate's computer. */
       homeSettings: literal(true).optional(),
+      /** The home answers Settings, Community's lists (the `community-lists` contract change). */
+      communityLists: literal(true).optional(),
       /** The home checks the steps this computer can run over its own SSH. */
       adminSteps: literal(true).optional(),
       /**

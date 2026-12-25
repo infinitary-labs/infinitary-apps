@@ -580,6 +580,9 @@ A body's link leaves only on the captain's own press, when the parent's `isSafeC
 An address longer than the frame's link message can carry stays words, as on the computer.
 MP4 recordings use the native player, whose resource loader serves only bounded bytes read through the pinned connection and writes nothing to disk.
 The asset refuses all external references, and the player disables external playback and picture-in-picture.
+Before the player shows, the sound session is set for playback on the sound clips' queue (`CardSound.Output`), so a recording plays with the silent switch on whether the body's Play, Play again or the player's own button starts it, and the session ends when the recording pauses, ends or closes (`MemoryCardRecording.readySound`, `CardRecordingSoundTests`).
+A recording with a sound track stops a sound clip still playing, as on the desktop; one without mixes with other apps' sound, so it never stops the person's music, and while a call is on a recording leaves the call's sound session alone.
+A simulator has no silent switch, so only an iPhone or iPad shows that the sound is heard.
 A card that can still be answered draws its sound clips' Listen buttons, as the Mac's shown card does (`docs/card-authoring.md`, "Sound clips"); a past card and a part's cover draw the caption alone.
 A press plays the clip in a native strip under the body (`CardSoundStrip`): the micro label and the caption, then Play, Pause or Replay, a seek slider and the time, at normal speed.
 The card's page passes on only a press on a clip its body names, and native code admits only a minted clip's name; the clip's bytes come through the pinned connection into memory, and the system player plays them from there, writing nothing to disk.

@@ -17,6 +17,7 @@ import { cardBody, cardBodyElement } from "./frames";
 import { launchApp } from "./launch";
 import { encodePng } from "./pictureFixtures";
 import { promptInput } from "./prompt";
+import { atRest } from "./rails";
 import { readSavedData } from "./savedData";
 import { shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
@@ -138,9 +139,13 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
     await expect(row).toHaveCount(1);
     await expect(row).toContainText(m.devicesBrowserConnected());
 
-    await shownCard(tab, TITLE)
-      .getByRole("button", { name: "Take the east harbour", exact: true })
-      .click();
+    // The card slides to its place after it appears; a press while it still moves can miss.
+    const answer = shownCard(tab, TITLE).getByRole("button", {
+      name: "Take the east harbour",
+      exact: true,
+    });
+    await atRest(tab, answer);
+    await answer.click();
     await expect
       .poll(() =>
         readSavedData(userDataDir, (saved) =>

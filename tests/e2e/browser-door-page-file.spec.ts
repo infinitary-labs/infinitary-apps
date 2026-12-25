@@ -9,6 +9,7 @@ import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { dropDoorConnections, pairTab } from "./pairedBrowser";
 import { promptInput } from "./prompt";
 import {
+  atRest,
   expandDock,
   expectRecordBody,
   nowRow,
@@ -83,13 +84,18 @@ test("a page held from a paired browser gets the file picked in that browser", a
     await pressRow(tab, task.key);
     await expect(recordCard(tab)).toHaveAttribute("data-task-record", task.id);
     await expectRecordBody(tab);
-    await taskFact(recordCard(tab), "browser").locator("[data-browser-open]").click();
+    // A card slides to its place after it appears: a press while it still moves goes down on the
+    // button and comes up beside it.
+    const open = taskFact(recordCard(tab), "browser").locator("[data-browser-open]");
+    await atRest(tab, open);
+    await open.click();
     const view = browserView(tab, task.id);
     await expect(view).toHaveAttribute("data-browser-state", "waiting", { timeout: 30_000 });
-    await view
+    const takeControl = view
       .locator("[data-browser-chrome]")
-      .getByRole("button", { name: TAKE_CONTROL_LABEL })
-      .click();
+      .getByRole("button", { name: TAKE_CONTROL_LABEL });
+    await atRest(tab, takeControl);
+    await takeControl.click();
     await expect(view).toHaveAttribute("data-browser-state", "captain", { timeout: 60_000 });
 
     // The page pressed below is the one Take control moved into the kept profile: a read of the

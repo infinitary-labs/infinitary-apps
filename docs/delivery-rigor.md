@@ -322,14 +322,36 @@ saying why.
 ### Someone else's pull request
 
 A merge card about a pull request someone else opened reads like one about the captain's own, with one mark saying whose (INF-16705's plan, part 1).
-Each pull request read keeps its author's permanent number and handle on the change's review: GitHub's `user.id` and `login`, GitLab's `author.id` and `username`, Bitbucket Cloud's `author.uuid` and nickname, and Bitbucket Data Center's `author.user.name`, which is also the number its sign-ins keep.
-`pullIsTheirs` in `src/shared/forgeAccounts.ts` alone decides whose it is: the author's number is known, the app holds at least one sign-in on that host, and every one of them names a number other than the author's.
+Each pull request read keeps its author's permanent number and handle on the change's review:
+GitHub's `user.id` and `login`,
+GitLab's `author.id` and `username`,
+Bitbucket Cloud's `author.uuid` and nickname,
+and Bitbucket Data Center's `author.user.name`,
+which is also the number its sign-ins keep.
+`pullIsTheirs` in `src/shared/forgeAccounts.ts` alone decides whose it is:
+the author's number is known,
+the app holds at least one sign-in on that host,
+and every one of them names a number other than the author's.
 It never compares handles, which can be renamed and reused, so while one sign-in on the host names no number the card reads as the captain's own.
 `theirChangeOf` in `src/core/orchestrator/theirChange.ts` names the change for every reader, so the mark, the strip and the confirmation below agree.
 
-The card's head carries one quiet chip, "@handle's pull request" ("merge request" on GitLab), a Tab stop whose label on rest and on keyboard focus says that none of the captain's sign-ins opened it; the iPhone, iPad and Android cards carry the same chip.
+The card's head carries one quiet chip,
+"@handle's pull request" ("merge request" on GitLab),
+a Tab stop whose label on rest and on keyboard focus says that none of the captain's sign-ins opened it;
+the iPhone,
+iPad and Android cards carry the same chip.
 
-On github.com, `check_change` pull also reads the description, and `readPipelineAttestation` beside `pipelineAttestationSection` keeps only Infinitary's own Careful record, read as the project check `scripts/careful-review-check.mjs` reads it: the signature line, then the first record, naming producer `infinitary`, a 40-character head, review, test and document completed, and its live validation's verdict and counts.
+On github.com,
+`check_change` pull also reads the description,
+and `readPipelineAttestation` beside `pipelineAttestationSection` keeps only Infinitary's own Careful record,
+read as the project check `scripts/careful-review-check.mjs` reads it:
+the signature line,
+then the first record,
+naming producer `infinitary`,
+a 40-character head,
+review,
+test and document completed,
+and its live validation's verdict and counts.
 Any other description, another tool's record included, keeps nothing, and the answer to `check_change` says which it found.
 The strip's Review slot takes the first that holds:
 
@@ -340,9 +362,17 @@ The strip's Review slot takes the first that holds:
 5. the crew's review while it runs;
 6. else Review none recorded.
 
-The author's record covers a version under the rule the crew's reviews follow: the version it names, or one with the same files (`reviewCoversHead`, `reviewSameFilesAt`); the crew's own carry and change reading never stretch it.
+The author's record covers a version under the rule the crew's reviews follow:
+the version it names,
+or one with the same files (`reviewCoversHead`,
+`reviewSameFilesAt`);
+the crew's own carry and change reading never stretch it.
 The record is display only: it never sets the task's care, passes a hold, writes an attestation, meets a direction's Careful clause or feeds the merge decision.
-When the author's record covers the version on offer, Review carefully first asks in the card's footer whether to review it again anyway, with Cancel focused and Review again beside it, the way Discard asks; Review again does what the button always does.
+When the author's record covers the version on offer,
+Review carefully first asks in the card's footer whether to review it again anyway,
+with Cancel focused and Review again beside it,
+the way Discard asks;
+Review again does what the button always does.
 
 ### Critiquing a plan
 

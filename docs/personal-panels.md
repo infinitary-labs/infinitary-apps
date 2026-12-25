@@ -608,7 +608,9 @@ no index text changes what a card says an item reaches.
 
 ## Updates and withdrawals
 
-What a read of the public list says of an item already added is kept on that item's own record (`plugins.listing_state_json`, `src/core/plugins/listingState.ts`), so it holds across a restart and with no network.
+What a read of the public list says of an item already added is kept on that item's own record (`plugins.listing_state_json`,
+`src/core/plugins/listingState.ts`),
+so it holds across a restart and with no network.
 `AddedListings` (`src/core/plugins/addedListings.ts`) hears every read of the index, and the last kept answer again at each start.
 A listing over another repository, or one the index does not hold, says nothing of the item; an index without the version added is older than the add, so nothing in it is newer.
 
@@ -629,7 +631,15 @@ Its files and what its owner agreed to stay as they were.
 The stop holds, whatever the list says next, until its owner presses Turn back on, on the card or the row (`inf:settings:added:turn-on`); its switch, the first mate and another add of it are refused.
 Turned back on, it stays on while the list still calls it harmful; once a read no longer does, a later harmful mark stops it again.
 
-Settings, Panels lists added panels under Added, and Settings, Runbooks shows the same on an added runbook's row: author, source and version, what the list last said, Update or Turn back on, and Remove.
+Settings,
+Panels lists added panels under Added,
+and Settings,
+Runbooks shows the same on an added runbook's row:
+author,
+source and version,
+what the list last said,
+Update or Turn back on,
+and Remove.
 The phones' Runbooks page shows the runbook's part in the same words (`addedLines`, `src/renderer/src/settings/phonePages.ts`).
 Items added by an address, a package or a folder show who made them, their source and version with Remove; nothing is read about them, and they update as before.
 

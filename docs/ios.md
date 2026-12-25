@@ -1585,7 +1585,12 @@ An iPhone types the amount on the decimal pad and an iPad on its full keyboard's
 Adding or removing a project, its folder and where it runs stay on the computer.
 
 Runbooks lists the built-in runbooks and the person's own, each with the computer's switch (`inf:settings:runbooks:set`), then one group per project whose own files bring runbooks, each row naming its repository and commit, what waits on the person, and Apply for a change the person did not merge (`inf:settings:runbooks:apply`; `docs/runbooks.md`, "From a project").
-An added runbook's row names its author, source and version and what the public list last said of it, with Update or Turn back on when one applies and Remove, which asks first (`docs/personal-panels.md`, "Updates and withdrawals"); a card an Update raises comes to the phone as any card does.
+An added runbook's row names its author,
+source and version and what the public list last said of it,
+with Update or Turn back on when one applies and Remove,
+which asks first (`docs/personal-panels.md`,
+"Updates and withdrawals");
+a card an Update raises comes to the phone as any card does.
 Writing a runbook and opening its folder stay on the computer.
 
 Every row and control on these pages is a keyboard stop (`PhoneStopsPage`): the up and down arrows and Tab walk them and keep the one under the ring in view, Return or Space presses it, the left and right arrows step a choice, and Esc or Command-[ goes back one page.

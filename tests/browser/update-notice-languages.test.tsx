@@ -77,7 +77,10 @@ async function draw(what: React.ReactNode, notice: string): Promise<HTMLElement>
   flushSync(() => root.render(what));
   await expect.poll(() => host.querySelectorAll(`${notice} button`).length).toBeGreaterThan(1);
   await document.fonts.ready;
-  return host.querySelector(notice) as HTMLElement;
+  const drawn = host.querySelector(notice) as HTMLElement;
+  // The notice opens with a scale, which shrinks its box but not the padding the reading takes off.
+  await Promise.all(drawn.getAnimations().map((motion) => motion.finished));
+  return drawn;
 }
 
 /** Each labelled button of the notice's foot, and how far its words and box leave the notice's padding, in px. */

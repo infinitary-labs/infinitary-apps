@@ -1028,6 +1028,23 @@ describe("the whose-turn rule at the report's call site (S7c, R4.8)", () => {
       expect(reportWakes(ops)).toHaveLength(0);
     });
 
+    // A request no relay sent rides into the turn's next report, and the
+    // captain's words that vouch for it must go with it.
+    it("keeps the captain's words with a request a later report of the turn says nothing of", async () => {
+      const { supervisor, crewmate, card, specs, tasks, taskId } = await plannerWithCard("client");
+      supervisor.cardActions.replyToCard(card.id, APPROVAL);
+      await tick();
+      specs[0]?.onReport?.(RELAY, undefined, { needsFirstmate: ASK, captainWordsFrom: card.id });
+      specs[0]?.onReport?.("The plan is unchanged.");
+      await endTurn(crewmate, taskId);
+      expect(
+        tasks
+          .timeline(taskId)
+          .filter((event) => event.kind === "report")
+          .at(-1)?.data,
+      ).toMatchObject({ needsFirstmate: ASK, captainWords: { from: card.id, text: APPROVAL } });
+    });
+
     it("rides the durable report wake: one report per turn, and a repeated relay queues once", async () => {
       const { supervisor, crewmate, card, inbox, specs, sorts, taskId } =
         await plannerWithCard("client");

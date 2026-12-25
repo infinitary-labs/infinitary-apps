@@ -157,10 +157,11 @@ test("a person changes keys, moves one on purpose, and keeps them across a resta
         expect(await menuItemAccelerator(app, "settings-open")).toBe(SETTINGS_OPEN_ACCELERATOR);
       await pressWindowKey(app, "k", ["meta"]);
       const search = commandSearch(page);
+      // Neither command can run here, with Settings open and no subscription, so only words find them (docs/keyboard.md).
+      await search.field.fill("open settings");
       await expect(search.row("settings.open").locator("kbd")).toHaveText(
         keyWords({ key: ",", meta: true }),
       );
-      // The message box cannot be typed in yet, so only words find its command (docs/keyboard.md).
       await search.field.fill("main message");
       await expect(search.row("focus.main-message").locator("kbd")).toHaveText(COMMAND_L);
       await pressWindowKey(app, "Escape");

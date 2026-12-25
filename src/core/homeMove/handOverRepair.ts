@@ -25,8 +25,9 @@ export function repairNeeds(homeData: string, move: string): boolean {
  * them, so what each copy in the work folder names and its project lacks is
  * brought from the clones the hand-over set aside, or left in the work
  * folder for a copy still on one. Each hand-over is looked at once, at the
- * first mate's first start after it; a look that fails is taken again at the
- * next start.
+ * first mate's first start after it, or at the work run's where that first
+ * mate has since left (`setAsideOnWork`); a look that fails is taken again at
+ * the next start.
  */
 export async function repairHandedOver(
   homeData: string,

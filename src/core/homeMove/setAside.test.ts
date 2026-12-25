@@ -104,9 +104,9 @@ describe("a computer that runs work, asked what moves set aside there", () => {
     const { homeData, away } = computer();
     put(join(away, JOINED, "work", "notes.md"), "old notes");
     const ask = (dataDir: string) =>
-      setAsideOnWork({ dataDir, homeKey: "home-key", deleteInBackground: () => {} })([
-        { remove: JOINED },
-      ]);
+      setAsideOnWork({ dataDir, homeKey: "home-key", deleteInBackground: () => {}, log: () => {} })(
+        [{ remove: JOINED }],
+      );
 
     expect(await ask(join(homeData, "work"))).toEqual({ folders: [] });
     rmSync(join(homeData, "firstmate.db"));
@@ -128,6 +128,7 @@ describe("a computer that runs work, asked what moves set aside there", () => {
       dataDir: join(homeData, "work"),
       homeKey: "home-key",
       deleteInBackground: (dir) => deleted.push(dir),
+      log: () => {},
     });
 
     await vi.waitFor(() => expect(deleted).toEqual([join(trash, "set-aside-1a2b3c4d")]));

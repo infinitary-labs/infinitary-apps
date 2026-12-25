@@ -1453,6 +1453,7 @@ A takeover asks after no old home, so it takes the last step at once.
 A hand-over by a version before `carryNamed` left those objects in the clone it set aside.
 So once after each hand-over, at the first mate's next start and in the background, the first mate looks at every copy in `work/worktrees/` and brings what its index and history log name and its project lacks from the clones in `moved-away/<move>/work/repos/` and those still in `work/repos/` (`repairHandedOver`, `src/core/homeMove/handOverRepair.ts`).
 It writes nothing in a copy or its index, and notes the look in `moved-away/<move>/copies-checked.json`; one that could not read a copy or a clone it needed is taken again at the next start.
+Where that first mate has left before its look, and none lives or is arriving there, the work run takes the same look at its start (`setAsideOnWork`, `src/core/homeMove/setAside.ts`).
 The person's Remove waits for that look (below,
 "What a move set aside");
 where a person deleted the clone by hand first,
@@ -1536,7 +1537,7 @@ One rule decides what Remove may take: a folder goes only on the person's Remove
 | the work half here has not taken the sign-ins the first mate left, whose record says whose they are, or a take of them is not settled | `signInsNeed` (above, "The computer it leaves") |
 
 A move that arrived is never undone, so what waits after that, such as the old home's hearing, holds no folder: those steps only move more into it.
-A computer the first mate left before its next start looked at the clones keeps that folder, since no first mate is there to look; one that lives there again looks at its start.
+Where the first mate left before it looked at the clones, the work run there takes that look at its own start (above, "The work already there"), so that folder can go too.
 
 Three things in a folder stay when the rest goes:
 the `joined` folder of the takeover that made the first mate living there,

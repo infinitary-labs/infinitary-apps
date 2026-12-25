@@ -9,4 +9,7 @@ and removes the one the order's `remove` names (`setAsideOnWork`,
 It answers none where a first mate lives in that data folder, whose own app lists them, and none where its work folder is not the app's own `work`.
 It refuses a folder something there still needs, whatever the home believed when the person clicked.
 A computer that does not list `set-aside-records` is never asked.
+At its start the run also takes the look at the set-aside clones that a first mate which has since left never took (`docs/devices.md`,
+"The work already there"),
+since until then the folder counts as needed.
 A removal cut short leaves a `set-aside-` folder in `worktree-trash/`, which the next run deletes at its start, since that run sweeps the rest of its trash only once it loads a conversation.

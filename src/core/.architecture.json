@@ -2337,7 +2337,7 @@
     {
       "from": "helper",
       "to": "homeMove",
-      "why": "answers the move's orders, starts the first mate, takes the sign-ins a first mate that moved away left, and lists or removes the folders moves set aside there"
+      "why": "answers the move's orders, starts the first mate, takes the sign-ins a first mate that moved away left, and checks, lists or removes the folders moves set aside there"
     },
     {
       "from": "main",

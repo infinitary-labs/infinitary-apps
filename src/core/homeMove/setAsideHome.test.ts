@@ -43,6 +43,7 @@ const answering = (homeData: string): Answer =>
     dataDir: join(homeData, "work"),
     homeKey: "home-key",
     deleteInBackground: () => {},
+    log: () => {},
   });
 
 function home(homeData: string, devices: Device[]) {

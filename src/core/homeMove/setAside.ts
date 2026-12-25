@@ -15,8 +15,8 @@ import { hostPlatform } from "../platform";
 import { sizeOf } from "../tasks/taskLeftovers";
 import { keptRoot } from "../tasks/taskStops";
 import { atUtilityQos } from "../utilityQos";
-import { arriveNeeds } from "./arriving";
-import { repairNeeds } from "./handOverRepair";
+import { arriveNeeds, arriveUnderWay } from "./arriving";
+import { repairHandedOver, repairNeeds } from "./handOverRepair";
 import { joinNeeds } from "./joinHere";
 import { signInsNeed } from "./leavingSignIns";
 import { pendingNeeds } from "./pendingMove";
@@ -243,6 +243,7 @@ export function setAsideOnWork(options: {
   dataDir: string;
   homeKey: string;
   deleteInBackground: (dir: string) => void;
+  log: (line: string) => void;
 }): (args: unknown) => Promise<{ folders: SetAsideThere[] }> {
   const homeData = dirname(options.dataDir);
   const trashDir = join(options.dataDir, "worktree-trash");
@@ -258,13 +259,21 @@ export function setAsideOnWork(options: {
     for (const name of left)
       if (name.startsWith(TRASH_PREFIX)) options.deleteInBackground(join(trashDir, name));
   });
+  const tells = async () =>
+    basename(options.dataDir) === WORK_DIR && !(await pathExists(join(homeData, "firstmate.db")));
+  // A first mate that left before its own look at the clones leaves nobody else to take it, and
+  // its folder would stay needed for good. One arriving here looks at its own start.
+  void tells()
+    .then((here) => {
+      if (here && !arriveUnderWay(options.dataDir)) return repairHandedOver(homeData, options.log);
+    })
+    .catch((error: unknown) =>
+      // i18n-exempt: a line of the work log, never shown
+      options.log(`the clones a move set aside here were not looked at: ${String(error)}`),
+    );
   return async (args) => {
     const [{ remove }] = setAsideOrders[SET_ASIDE_ORDER].request.parse(args);
-    if (
-      basename(options.dataDir) !== WORK_DIR ||
-      (await pathExists(join(homeData, "firstmate.db")))
-    )
-      return { folders: [] };
+    if (!(await tells())) return { folders: [] };
     if (remove !== undefined) await folders.remove(remove);
     return { folders: await folders.list() };
   };

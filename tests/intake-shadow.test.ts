@@ -1497,6 +1497,25 @@ describe("the comparison with the local rounds", () => {
     expect(heldUndecided(decisions, held)).toEqual([418, 424, 430]);
   });
 
+  // INF-17917: a batch whose checker or judge failed stores every item as held, and that hold kept
+  // the finished second read of the same act out of the comparison.
+  it("takes the finished read of an act over the holds a failed batch stored", () => {
+    const actAt = "2026-12-19T09:10:00Z";
+    const failed = { finished: false, decisions: [{ number: 412, actAt, decision: "hold" }] };
+    const again = {
+      finished: true,
+      decisions: [{ number: 412, actAt, decision: "would-send", disposition: "answered" }],
+    };
+    const replies = localReplies(comments, permissions);
+    const held = [{ number: 412 }];
+    const alone = compareShadow({ gates: [failed], usages: [], replies, held });
+    expect(alone.rows.map((row) => row.outcome)).toEqual(["not-comparable"]);
+    expect(alone.held).toEqual({ items: 1, posted: [], undecided: [412] });
+    const both = compareShadow({ gates: [failed, again], usages: [], replies, held });
+    expect(both.rows.map((row) => row.outcome)).toEqual(["agree"]);
+    expect(both.held).toEqual({ items: 1, posted: [412], undecided: [] });
+  });
+
   // INF-16041: at least 100 items are compared before sending turns on.
   it("counts an item once toward the comparison, however many of its acts were answered", () => {
     const acts = ["2026-12-19T09:10:00Z", "2026-12-19T12:00:00Z"];

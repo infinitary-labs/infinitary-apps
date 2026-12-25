@@ -1017,11 +1017,12 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    Beside each issue's draft it names every answer that fits the issue ("Every answer that fits").
    A batch whose read left no digest is skipped here with a notice, as the check skips one with no drafts, so a failed read spends no more of the plan.
 4. **Check**: a checker rechecks each claim against the files and releases, as "The send task" does.
-   A script with no model then picks the issues whose reply passes everything but the judge (`judge-items.mjs`), since the judge changes nothing about the rest and costs the most.
+   A script with no model then picks the issues whose reply passes everything but the judges (`judge-items.mjs`), since their word changes nothing about the rest and costs the most.
 5. **Judge**: a judge names every answer that fits each picked issue, from its digest, the project's files and its releases, 5 issues at a time (`judge.mjs`).
-   Its job holds no draft, so none leads it.
-6. **Gate**, with no model: `gate.mjs` decides each draft as the send task would, from `draft-check.mjs` with the item's kind as GitHub gives it, the one-reply rule, "What is odd", the answers the drafter and the judge name and the checker's verdicts, and stores the decision; no agent certifies its own reply.
-   An issue's reply passes only when the drafter and the judge each name its answer and no other, and the judge names a file or release it looked in.
+   A second judge then reads each issue the first found one answer for.
+   Their job holds no draft, so none leads them.
+6. **Gate**, with no model: `gate.mjs` decides each draft as the send task would, from `draft-check.mjs` with the item's kind as GitHub gives it, the one-reply rule, "What is odd", the answers the drafter and the judges name and the checker's verdicts, and stores the decision; no agent certifies its own reply.
+   An issue's reply passes only when the drafter and both judges each name its answer and no other, and each judge names a file or release it looked in.
    Each claim the draft lists needs the checker's passing verdict: a claim resting on a file or a release holds only when reread, and one resting on the item passes as the reader's reading.
    Every odd sign an agent writes holds the draft; one account on several items is a field of the digest, which holds only beside another sign ("Standing answers").
    An issue someone wrote on after it was read gets no reply and no label: the next run reads it again.
@@ -1082,6 +1083,7 @@ one row for each item and outside act however often the shadow read it,
 whether the shadow would have sent the same disposition;
 how many tokens each item read cost;
 and how many items ran before a plan limit stopped runs.
+A batch a step failed in counts as unread there, since its gate stores its items as held for the missing answers.
 With `--held FILE`, the items the local rounds held as odd, it also names each one whose draft the gate passed and each one GitHub's side never decided.
 `GITHUB_SENDS` turns on only once at least 100 items are compared and no draft the local rounds held as odd passed.
 
@@ -1149,7 +1151,8 @@ A round that is already open takes no new start, and the next one lists every la
 ### Every answer that fits
 
 An issue two answers fit waits for the maintainer ("What is odd"), and its words rarely show the second one: the project's own files do.
-So on GitHub the drafter and the judge each name every answer that fits an issue, neither seeing the other's list, and a reply counts only when both name that reply's answer and no other.
+So on GitHub the drafter and two judges each name every answer that fits an issue, none seeing another's list, and a reply counts only when all three name that reply's answer and no other.
+One judge alone is not enough: it finds a single answer for about a quarter of the issues it reads that a local round held for a second one.
 What its author filed it as is an answer too: the gate holds an issue whose label calls it a bug, an idea or a question (`docs/public-ci.md`, "Intake") when the reader read it as another of them.
 An answer is `bug-first` (a bug's first reply, which carries no mark), `measure-first` (the first reply to an idea whose author measured it, which carries no mark) or a disposition.
 It fits when the maintainer could send it as the whole first reply and a line, a release or the issue itself shows why; a mere possibility with nothing to show for it does not.

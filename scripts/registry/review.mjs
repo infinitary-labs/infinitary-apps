@@ -74,16 +74,23 @@ export async function review(input, ask) {
   return { result: match.word === "match" ? "pass" : "refused", reason: match.reason };
 }
 
-/** The line holding a streamed run's result, or all it printed when it printed none. */
-export function resultLine(stdout) {
-  const isResult = (line) => {
+/**
+ * A streamed run's output: the line holding its result, or all it printed when it printed none, and
+ * whether Claude Code met an API error on the way. When the API refuses a picture, Claude Code drops
+ * it, asks again and reports success, and that error message is all that says so.
+ */
+export function streamed(stdout) {
+  const lines = stdout.split("\n").map((line) => {
     try {
-      return JSON.parse(line).type === "result";
+      return { line, message: JSON.parse(line) };
     } catch {
-      return false;
+      return { line };
     }
+  });
+  return {
+    result: lines.findLast(({ message }) => message?.type === "result")?.line ?? stdout,
+    changed: lines.some(({ message }) => message?.is_api_error_message === true),
   };
-  return stdout.split("\n").findLast(isResult) ?? stdout;
 }
 
 /** Claude Code, with no tools, on one reading. */
@@ -102,7 +109,13 @@ export function claudeAsk({ claude, cwd, home, token, usage = () => {} }) {
       cwd,
       input: `${JSON.stringify({ type: "user", message: { role: "user", content } })}\n`,
     });
-    const read = readResult(resultLine(stdout), stderr);
+    const { result, changed } = streamed(stdout);
+    const answered = readResult(result, stderr);
+    // An answer about less than the whole submission is no answer.
+    const read =
+      changed && !answered.error && !answered.refused
+        ? { ...answered, answer: undefined, error: "Claude Code could not send the whole submission" }
+        : answered;
     usage(reading, read);
     return read;
   };

@@ -8,15 +8,16 @@
  * listing holds. The long side is Claude Code's limit, read from the request it sends, and lower than
  * the API's 2576; the patches are the API's (platform.claude.com/docs, Vision).
  */
+export const PICTURES_MEASURED_WITH = "2.1.353";
 export const PICTURE_EDGE_CAP = 2000;
 export const PICTURE_PATCH_CAP = 4784;
 export const PICTURE_PATCH = 28;
 /**
- * Claude Code re-encodes a larger picture, losing detail: measured in the request it sends, where
+ * Claude Code PICTURES_MEASURED_WITH re-encodes a larger picture, losing detail: measured in the request it sends, where
  * 500,000 bytes of each type passed unchanged and 519,536 did not.
  */
 export const PICTURE_BYTES_CAP = 500_000;
-/** With the byte cap, keeps one request near 13 MB of base64, under the API's 32 MB. */
+/** Past 20 pictures in one request the API holds each to stricter dimensions (the same page). */
 export const PICTURES_CAP = 20;
 
 const TYPES = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp" };

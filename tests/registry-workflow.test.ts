@@ -9,6 +9,7 @@
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { claudeArgs, settingsFor } from "../scripts/intake/shadow/agent.mjs";
+import { PICTURES_MEASURED_WITH } from "../scripts/registry/pictures.mjs";
 import { REVIEWER } from "../scripts/registry/review.mjs";
 import { loadYamlFile, read } from "./helpers/releaseWorkflows";
 
@@ -82,6 +83,13 @@ describe("the registry's workflows", () => {
     expect(
       jobs.filter(([, job]) => writes(job).includes("contents")).map(([name]) => name),
     ).toEqual(["settle", "gone"]);
+  });
+
+  it("pins the Claude Code the picture caps were measured on", () => {
+    expect(
+      listing.env?.CLAUDE_CODE_VERSION,
+      "This version may shrink, re-encode or drop pictures the caps let through. Measure again before moving it: send pictures at the caps through it to a local stand-in Messages API (ANTHROPIC_BASE_URL), compare the image blocks received with the files, answer 400 once to see the error message a dropped picture leaves, then update scripts/registry/pictures.mjs.",
+    ).toBe(PICTURES_MEASURED_WITH);
   });
 
   it("review with the intake shadow's Claude Code, on Claude Opus 5.5 with no tool and no other model", () => {

@@ -119,6 +119,8 @@ async function run(
 const index = (hub: FakeRegistry) =>
   listingIndexSchema.parse(JSON.parse(hub.files()["index.json"] as string)).listings;
 
+const second = { version: "1.1.0", commit: "a".repeat(40), listedOn: DAY };
+
 describe("a sample listing", () => {
   it("merges with no person, and the index holds it", async () => {
     const hub = registry();
@@ -179,9 +181,21 @@ describe("a sample listing", () => {
     const hub = registry();
     hub.open(1, octocat, file(listing()));
     await run(hub, 1);
-    hub.open(2, octocat, file(listing({ id: "other" })));
+    // A second pull request, checked and reviewed while the registry still answered.
+    hub.open(2, octocat, file(listing({ versions: [...listing().versions, second] })));
+    const gh = hub.client();
+    const checked = {
+      action: "review",
+      head: hub.pulls.get(2)?.head.sha as string,
+      author: octocat.id,
+      listing: listing({ versions: [...listing().versions, second] }),
+    };
     hub.listingsUnanswered = true;
     const before = hub.refs.registry;
+    const passed = { result: "pass", reason: "" };
+    await expect(settlePull({ gh, number: 2, checked, review: passed })).rejects.toThrow(
+      "answered no listings",
+    );
     await expect(markGone({ gh: hub.client(), served: async () => true })).rejects.toThrow(
       "answered no listings",
     );
@@ -210,7 +224,6 @@ describe("each refusal case", () => {
     });
     return hub;
   };
-  const second = { version: "1.1.0", commit: "a".repeat(40), listedOn: DAY };
 
   it.each([
     ["two changed files", { ...file(listing()), "index.json": "{}" }, "It changes 2 files"],
@@ -358,39 +371,69 @@ describe("each refusal case", () => {
 });
 
 describe("one reading", () => {
-  it("sends the pictures to Claude Code as pictures, and reads the streamed result", async () => {
+  const picture: Content = [
+    { type: "text", text: "a listing" },
+    { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw0KGgo=" } },
+  ];
+  /** Stands for Claude Code: keeps what it was sent and prints `lines`. */
+  const standIn = (lines: unknown[]) => {
     const dir = scratchDir("registry-claude");
     const claude = join(dir, "claude");
-    // Claude Code does not print "type" first on its result line.
-    const result = {
-      duration_ms: 34,
-      is_error: false,
-      result: JSON.stringify(SAFE),
-      type: "result",
-    };
     writeFileSync(
       claude,
       [
         `#!${process.execPath}`,
         'const fs = require("node:fs");',
         `fs.writeFileSync(${JSON.stringify(join(dir, "sent.json"))}, JSON.stringify({ args: process.argv.slice(2), input: fs.readFileSync(0, "utf8") }));`,
-        'console.log(\'{"type":"system","subtype":"init"}\');',
-        `console.log(${JSON.stringify(JSON.stringify(result))});`,
+        ...lines.map((line) => `console.log(${JSON.stringify(JSON.stringify(line))});`),
       ].join("\n"),
       { mode: 0o755 },
     );
-    const content: Content = [
-      { type: "text", text: "a listing" },
-      { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw0KGgo=" } },
-    ];
-    const ask = claudeAsk({ claude, cwd: dir, home: join(dir, "home"), token: "stand-in" });
-    expect((await ask("harm", content)).answer).toEqual(SAFE);
-    const sent = JSON.parse(readFileSync(join(dir, "sent.json"), "utf8"));
-    expect(sent.args.join(" ")).toContain(
+    return {
+      ask: claudeAsk({ claude, cwd: dir, home: join(dir, "home"), token: "stand-in" }),
+      sent: () => JSON.parse(readFileSync(join(dir, "sent.json"), "utf8")),
+    };
+  };
+  const init = { type: "system", subtype: "init" };
+  // Claude Code does not print "type" first on its result line.
+  const result = { duration_ms: 34, is_error: false, result: JSON.stringify(SAFE), type: "result" };
+
+  it("sends the pictures to Claude Code as pictures, and reads the streamed result", async () => {
+    const { ask, sent } = standIn([init, result]);
+    expect((await ask("harm", picture)).answer).toEqual(SAFE);
+    expect(sent().args.join(" ")).toContain(
       "--input-format stream-json --output-format stream-json --verbose",
     );
-    expect(sent.args.join(" ")).not.toContain("--output-format json");
-    expect(JSON.parse(sent.input)).toEqual({ type: "user", message: { role: "user", content } });
+    expect(sent().args.join(" ")).not.toContain("--output-format json");
+    expect(JSON.parse(sent().input)).toEqual({
+      type: "user",
+      message: { role: "user", content: picture },
+    });
+  });
+
+  it("gives no answer when Claude Code dropped a picture the API refused", async () => {
+    // As Claude Code 2.1.353 printed it when a stand-in API answered 400 "Could not process image".
+    const removed = {
+      type: "assistant",
+      message: {
+        model: "<synthetic>",
+        role: "assistant",
+        content: [
+          {
+            type: "text",
+            text: "API Error: an image in the conversation could not be processed and was removed. Re-read the file with a different approach if you still need it.",
+          },
+        ],
+      },
+      error: "invalid_request",
+      is_api_error_message: true,
+      api_error: "media_removed",
+    };
+    const { ask } = standIn([init, removed, result]);
+    const read = await ask("harm", picture);
+    expect(read.answer).toBeUndefined();
+    const listed = { listing: listing(), files: [] };
+    expect((await review(listed, async () => read)).result).toBe("failed");
   });
 });
 

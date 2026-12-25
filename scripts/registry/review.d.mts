@@ -9,7 +9,7 @@ export type Reading = { answer?: unknown; error?: string; refused?: string[]; li
 export type ReviewVerdict = { result: string; reason: string };
 export function systemPrompt(reading: string): string;
 export function submissionContent(input: Submission, mark?: string): Content;
-export function resultLine(stdout: string): string;
+export function streamed(stdout: string): { result: string; changed: boolean };
 export function review(input: Submission, ask: (reading: string, content: Content) => Promise<Reading>): Promise<ReviewVerdict>;
 export function claudeAsk(options: {
   claude: string;

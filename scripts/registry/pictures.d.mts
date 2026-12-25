@@ -1,3 +1,4 @@
+export const PICTURES_MEASURED_WITH: string;
 export const PICTURE_EDGE_CAP: number;
 export const PICTURE_PATCH_CAP: number;
 export const PICTURE_PATCH: number;

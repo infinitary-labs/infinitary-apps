@@ -44,7 +44,7 @@ export const ANSWER_BOUND = 15 * 60 * 1000;
 /**
  * A move to another computer holds its task's lane while it holds the
  * task's stay (`taken`: from its safe pause, before its rehearsal's read,
- * until it lands or stays; docs/helper.md, "A stay's holder"), and in the
+ * until it lands or stays; docs/helper/stay-holder.md), and in the
  * stay it lands in until its new conversation opened there and its
  * dependencies installed (`restartFrom`, `preparing`, `reopenMovedTask`). A
  * move still waiting for a safe pause holds nothing: what it waits for,

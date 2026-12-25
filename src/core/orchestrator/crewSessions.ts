@@ -768,7 +768,7 @@ export class CrewSessions {
    * for an open under way, whose crewmate it let go (`openResumed`). A switch
    * to another model a quit kept from its turn's end runs first, opening the
    * conversation itself (docs/task-record.md). Every open passes the stay's
-   * conversation door as `actor` (docs/helper.md, "A stay's holder"): while
+   * conversation door as `actor` (docs/helper/stay-holder.md): while
    * a move holds the stay it waits behind it or is refused (`StayRefused`),
    * as the actor's row says.
    */
@@ -788,7 +788,8 @@ export class CrewSessions {
     const stays = this.core.options.tasks.stays;
     const open = async (): Promise<TaskRuntime> => {
       for (;;) {
-        // An open stay passes in this turn: a restart registers its crewmate before this returns.
+        // An open stay passes in this turn, so a switch to a named model on the first mate's
+        // computer can register its crewmate before this returns; any other open waits on the way.
         const met = stays.door(taskId, actor);
         const door = met.kind === "wait" ? await stays.enter(taskId, actor) : met;
         if (door.kind !== "pass") throw new StayRefused(door);

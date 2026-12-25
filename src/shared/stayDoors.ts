@@ -1,8 +1,8 @@
 import type { StayHold, StayTaker } from "./workStay";
 
 /**
- * The doors every actor on a task passes (docs/helper.md, "A stay's
- * holder"), each asked of the task's stay through `atDoor` alone.
+ * The doors every actor on a task passes (docs/helper/stay-holder.md), each
+ * asked of the task's stay through `atDoor` alone.
  */
 export type StayDoor = "conversation" | "turn" | "switch" | "working-copy" | "line-claim" | "close";
 
@@ -136,7 +136,7 @@ const TAKER_WORDS: Record<StayTaker, string> = {
 };
 
 /**
- * The one door check (docs/helper.md, "A stay's holder"): what `actor`
+ * The one door check (docs/helper/stay-holder.md): what `actor`
  * meets at its door for `task`, whose stay stands as `hold`. Only an open
  * stay accepts work.
  */

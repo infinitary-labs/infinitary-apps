@@ -665,8 +665,7 @@ export class CrewFacts {
     const yes = this.yesWaits.get(taskId);
     if (yes?.held) return { kind: "local-yes", computer: yes.computer };
     // A move holds the stay: what waits on the lane stays there until the
-    // stay it lands or stays in is open (the `lane-turn` door, docs/helper.md
-    // "A stay's holder").
+    // stay it lands or stays in is open (the `lane-turn` door, docs/helper/stay-holder.md).
     const door = this.core.options.tasks.stays.door(taskId, "lane-turn");
     const taken = door.kind === "wait" && door.hold.taker === "move";
     if (moveHoldsLane(record?.shape?.computer_move, taken)) return { kind: "move" };

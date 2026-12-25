@@ -88,7 +88,7 @@ export class WorkDevices {
    * (`stays.ts`), named on every order to a computer that lists
    * `stay-numbers.md`; without it, no order names one. `door` is the
    * working copy door of the task an order names (`working-copy-order`,
-   * docs/helper.md "A stay's holder"); without it, every order goes.
+   * docs/helper/stay-holder.md); without it, every order goes.
    */
   constructor(
     private readonly options: {

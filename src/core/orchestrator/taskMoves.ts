@@ -715,7 +715,7 @@ export class TaskMoves {
    * A move or switch under way, or a move to another computer. One that holds
    * the stay carries the conversation between computers, and one that landed
    * opens its new conversation first, so a switch waits for no turn there and
-   * is refused (the `model-switch` door, docs/helper.md "A stay's holder").
+   * is refused (the `model-switch` door, docs/helper/stay-holder.md).
    */
   private alreadyMoving(taskId: string): boolean {
     return (

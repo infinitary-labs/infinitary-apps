@@ -605,7 +605,7 @@ export class ComputerMoves {
     this.sourceAsked.delete(taskId);
     // The safe pause: the move takes the task's stay, so every other actor
     // waits behind it or is refused at its door until the move gives it back
-    // (docs/helper.md, "A stay's holder"). A stay a close or a discard took,
+    // (docs/helper/stay-holder.md). A stay a close or a discard took,
     // or one that ended, is not the move's to take.
     if (!this.options.tasks.stays.take(taskId, "move")) return false;
     // Held through its rehearsal too, so no other look starts it and no cancel lands mid-read.

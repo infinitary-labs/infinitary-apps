@@ -60,8 +60,7 @@ They have no page here; the manuals linked beside each own them.
   orders a working copy,
   claims a line place or closes a task names its row in `STAY_ACTORS` and passes,
   waits or is refused,
-  never with a guard of its own ([`docs/helper.md`](../docs/helper.md),
-  "A stay's holder").
+  never with a guard of its own ([`docs/helper/stay-holder.md`](../docs/helper/stay-holder.md)).
 
 ## How these pages relate to the manuals
 

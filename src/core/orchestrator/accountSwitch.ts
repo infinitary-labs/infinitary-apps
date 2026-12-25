@@ -89,7 +89,7 @@ export async function switchTaskAccount(
   // The `account-switch` door: a move that holds the stay let go of the
   // conversation, and opening it again on the new account would hold it on
   // the computer the move leaves; one that landed opens its new
-  // conversation first (docs/helper.md, "A stay's holder").
+  // conversation first (docs/helper/stay-holder.md).
   if (
     options.tasks.stays.door(taskId, "account-switch").kind !== "pass" ||
     moveHoldsLane(record.shape?.computer_move, false)

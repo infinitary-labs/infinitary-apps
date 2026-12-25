@@ -407,8 +407,8 @@ export class TaskClosing {
    * recorder tags a stall with the part running and times each part
    * (docs/freeze-recorder.md, "A task's close").
    *
-   * A close waits for its read ahead (`readAhead`) before it changes
-   * anything, as if it had been called a moment later. One that must record
+   * A close takes the task's stay, then waits for its read ahead
+   * (`readAhead`) before it changes anything else. One that must record
    * before anything yields (`recordBeforeStop`) does not: its caller awaits
    * the read ahead before its own last checks.
    */
@@ -417,7 +417,7 @@ export class TaskClosing {
     close: TaskClose,
     options: { recordBeforeStop?: boolean } = {},
   ): Promise<void> {
-    // The close door (docs/helper.md, "A stay's holder"): a close waits
+    // The close door (docs/helper/stay-holder.md): a close waits
     // behind a move that holds the task's stay, then takes the stay itself,
     // so no move or other actor starts on the task while it closes; the
     // stay ends with the close. A stay that already ended, as when a task

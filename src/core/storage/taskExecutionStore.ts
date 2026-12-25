@@ -53,7 +53,7 @@ export type TaskExecution = {
   stay: number;
   /** The computer the stay is on, by its device id; null for the first mate's own. */
   stayOn: string | null;
-  /** Where the stay stands (docs/helper.md, "A stay's holder"); `open` unless taken or ended. */
+  /** Where the stay stands (docs/helper/stay-holder.md); `open` unless taken or ended. */
   stayState: StayState;
   /** What took the stay, while it is `ending`. */
   stayTaker: StayTaker | null;
@@ -404,7 +404,7 @@ export class TaskExecutionStore {
   }
 
   /**
-   * Writes where the task's stay stands (docs/helper.md, "A stay's holder").
+   * Writes where the task's stay stands (docs/helper/stay-holder.md).
    * `TaskPlacement` alone calls it, at the moments the stay is taken, given
    * back or ended; a table without the columns keeps every stay open.
    */

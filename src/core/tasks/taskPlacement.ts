@@ -54,7 +54,7 @@ export class TaskPlacement {
   }
 
   /**
-   * Where the task's stay stands (docs/helper.md, "A stay's holder"): its
+   * Where the task's stay stands (docs/helper/stay-holder.md): its
    * number, `open`, `ending` with what took it, or `ended`. A home without
    * the state columns reads every stay as open.
    */
@@ -147,7 +147,7 @@ export class TaskPlacement {
   }
 
   /**
-   * Ends a move that did not cross (docs/helper.md, "A move's one ending"):
+   * Ends a move that did not cross (docs/helper/move-ending.md):
    * in one write, the record's move becomes `next` (null when nothing is
    * left of it, `undoing` while what it made on its destination goes) with
    * its timeline line, the stay the move took is given back open, and the

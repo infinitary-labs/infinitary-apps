@@ -30,7 +30,7 @@ export function movingOffLine(tasks: MovingTasks, computerId: string): readonly 
 
 /**
  * Whose runs leave the home's own line, and why, read at the line-claim door
- * (docs/helper.md, "A stay's holder"): `moving` for a move that waits or holds
+ * (docs/helper/stay-holder.md): `moving` for a move that waits or holds
  * the stay, whose runs keep their place, and `closing` for a stay a close
  * holds or ended, whose runs keep none.
  *

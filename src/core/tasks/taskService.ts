@@ -342,7 +342,7 @@ export class TaskService {
   readonly starts: TaskStarts;
   /** Where work runs: moves between computers, placement and the workspace (taskPlacement.ts). */
   readonly placement: TaskPlacement;
-  /** Each task's stay's holder, which every door asks (docs/helper.md, "A stay's holder"). */
+  /** Each task's stay's holder, which every door asks (docs/helper/stay-holder.md). */
   readonly stays: StayHolder;
   /** The change, its validation, write asks and required actions (taskDeliveries.ts). */
   readonly delivery: TaskDeliveries;

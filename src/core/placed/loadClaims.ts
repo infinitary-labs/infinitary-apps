@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import {
   type LoadDemand,
+  type LoadEnding,
   type LoadRun,
   type LoadSnapshot,
   loadDemandSchema,
@@ -27,6 +28,10 @@ export const MOVING_REFUSAL = `This task is moving to another computer, so this 
 // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
 export const CLOSED_REFUSAL =
   "This task has closed or is closing, so this run left the line before it started; nothing ran, and it keeps no place. Run it again only if the task goes on.";
+// i18n-exempt: a journal line for reading later, never shown in the window
+const MOVING_WHY = "its task is moving to another computer";
+// i18n-exempt: a journal line for reading later, never shown in the window
+const CLOSED_WHY = "its task closed or is closing";
 const MIB = 1024 ** 2;
 /**
  * How long the line keeps a waiting run's repeated claim before answering it
@@ -83,7 +88,13 @@ export type LoadClaimHost = {
   now: () => number;
   wallNow: () => number;
   held: () => Held[];
-  commit: (next: Held[], why?: string) => void;
+  commit: (
+    next: Held[],
+    why?: string,
+    keep?: boolean,
+    ending?: LoadEnding,
+    moving?: ReadonlySet<string>,
+  ) => void;
   journal: (entry: Omit<LoadJournalEntry, "at">) => void;
   admit: () => void;
   watch: () => void;
@@ -102,7 +113,6 @@ export type LoadClaimHost = {
   priorityOf: (taskId: string) => number;
   /** How many waiting runs in line start ahead of `run`. */
   aheadOf: (run: Held) => number;
-  leaveForStays: () => void;
   listeners: Set<LoadListener>;
   left: Map<string, string>;
   used: Map<string, number>;
@@ -396,8 +406,32 @@ export class LoadClaims {
           this.host.granted.has(held.id),
       );
     if (granted) return;
-    this.host.leaveForStays();
+    this.leaveForStays();
     throw new Error(words);
+  }
+
+  /** Takes every moving or closing task's runs that no wrapper was told to start out of the line. */
+  leaveForStays(): void {
+    const { closing, moving } = this.host.options;
+    const waiting = (tasks: Pick<ReadonlySet<string>, "has">) =>
+      this.host.held().filter((held) => !this.host.granted.has(held.id) && tasks.has(held.taskId));
+    const stay = (left: Held[]) => this.host.held().filter((held) => !left.includes(held));
+    const closes = closing?.();
+    const closed = closes ? waiting(closes) : [];
+    if (closed.length) this.host.commit(stay(closed), CLOSED_WHY, false);
+    const moves = moving?.();
+    if (!moves?.size) return;
+    const leaving = waiting(moves);
+    // Only a waiting run keeps its place: an admission no wrapper collected
+    // was never started, and leaves as any other uncollected admission does.
+    if (leaving.length)
+      this.host.commit(
+        stay(leaving),
+        MOVING_WHY,
+        false,
+        undefined,
+        new Set(leaving.filter((held) => held.state === "waiting").map((held) => held.id)),
+      );
   }
 
   /** A waiting run's answer, with the empty computer's room when its ask is over half of it. */

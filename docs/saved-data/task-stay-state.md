@@ -1,6 +1,6 @@
 # A stay's state
 
-The migration `src/core/storage/migration-steps/task-stay-state.ts` adds three nullable columns to `task_execution` (docs/helper.md, "A stay's holder" and "A move's one ending"):
+The migration `src/core/storage/migration-steps/task-stay-state.ts` adds three nullable columns to `task_execution` (`docs/helper/stay-holder.md`, `docs/helper/move-ending.md`):
 
 - `stay_state`: null for an open stay, or `ending` or `ended`.
 - `stay_taker`: `move`, `close` or `discard` while the stay is ending, null otherwise.

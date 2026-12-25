@@ -4,7 +4,7 @@ import type { Migration } from "../migration";
 
 /**
  * Where a task's stay stands (docs/saved-data/task-stay-state.md;
- * docs/helper.md, "A stay's holder"): `task_execution.stay_state` is `ending`
+ * docs/helper/stay-holder.md): `task_execution.stay_state` is `ending`
  * or `ended`, null while the stay is open, `stay_taker` names what took an ending stay, and
  * `move_ending_json` keeps the task's last move's one ending. Every row
  * already there reads as open with no ending. `TaskExecutionStore` is the

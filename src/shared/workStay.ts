@@ -70,7 +70,7 @@ export class StaleStay extends Error {
 }
 
 /**
- * Where a task's stay stands (docs/helper.md, "A stay's holder"), written by
+ * Where a task's stay stands (docs/helper/stay-holder.md), written by
  * its home alone beside its number:
  *
  * - `open`: the stay accepts work;
@@ -91,12 +91,12 @@ export type StayTaker = "move" | "close" | "discard";
 export type StayHold = { stay: number; state: StayState; taker?: StayTaker };
 
 /**
- * A move's one ending, written by the step that ends it (docs/helper.md, "A
- * move's one ending"): `landed` at its commit, `stayed` with why when it
- * ended before its work crossed, `called-off` when its cancel counted.
- * `move` names the ending once: the move's `at` (`ComputerMove.at`), or
- * its cancel's when the line it leaves confirmed the cancel
- * (`MoveCancel.at`), so a second ending of the same move is never written. The crewmate's notice,
+ * A move's one ending, written by the step that ends it
+ * (docs/helper/move-ending.md): `landed` at its commit, `stayed` with why when
+ * it ended before its work crossed, `called-off` when its cancel counted.
+ * `move` names the ending once: the move's `at` (`ComputerMove.at`), or its
+ * cancel's when the line it leaves confirmed the cancel (`MoveCancel.at`), so
+ * a second ending of the same move is never written. The crewmate's notice,
  * the first mate's wake and the line's places read it.
  */
 export type MoveEnding = {

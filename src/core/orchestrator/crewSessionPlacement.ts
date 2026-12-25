@@ -39,7 +39,7 @@ export class CrewSessionPlacement {
    * Never while a move holds the task's stay: that computer let go of the
    * conversation for the move, and what it says now, such as its client's
    * end, is refused at the conversation door (`placed-adoption`,
-   * docs/helper.md "A stay's holder").
+   * docs/helper/stay-holder.md).
    */
   async adoptPlaced(taskId: string): Promise<void> {
     if (this.core.tasks.get(taskId)?.session) return;

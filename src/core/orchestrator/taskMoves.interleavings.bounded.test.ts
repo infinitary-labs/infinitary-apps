@@ -347,7 +347,7 @@ it.each(schedules)("$actor during $step: the move $end once", async ({ actor, st
 
 // A close, a discard or a cancel of the task asked while its work crosses waits behind the move,
 // then closes the task where the move left it: the move still lands or stays once, and the task's
-// stay ends with its record (docs/helper.md, "A stay's holder").
+// stay ends with its record (docs/helper/stay-holder.md).
 type Ask = "close" | "discard" | "cancel task" | "stronger-model retry";
 async function askClose(w: ReturnType<typeof world>, ask: Ask) {
   if (ask === "stronger-model retry")
@@ -564,7 +564,7 @@ it("moves off an unreachable computer from the home copy without retiring its on
 });
 
 // A restart at any step of a move leaves its task's stay open and the move one written ending
-// (docs/helper.md, "A stay's holder"). Each phase is saved with the stay as the app saves it.
+// (docs/helper/stay-holder.md). Each phase is saved with the stay as the app saves it.
 it.each(["moving", "undoing", "retiring"] as const)(
   "a new home process recovers the saved %s phase",
   async (phase) => {
@@ -660,7 +660,7 @@ it("a new home process opens again the stay a waiting move took, and the move st
 });
 
 // The move's one ending reaches the crewmate for a move an older build committed too, which
-// saved no ending with its commit (docs/helper.md, "A stay's holder").
+// saved no ending with its commit (docs/helper/stay-holder.md).
 it("tells a landed move whose commit saved no ending, once", async () => {
   const w = world();
   w.h.tasks.placement.commitComputerMove(TASK, {
@@ -698,7 +698,7 @@ it("tells a landed move whose commit saved no ending, once", async () => {
   }
 });
 
-// A failure closes the record itself, with no close asked first (docs/helper.md, "A stay's holder").
+// A failure closes the record itself, with no close asked first (docs/helper/stay-holder.md).
 it("a turn that fails where the task landed closes it only once the copy it left is gone", async () => {
   const w = world();
   try {

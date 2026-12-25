@@ -285,7 +285,7 @@ export class RecordCloses {
         pendingSettle: null,
         updatedAt: at,
       });
-      // Every close ends the task's stay in its own write (docs/helper.md, "A stay's holder").
+      // Every close ends the task's stay in its own write (docs/helper/stay-holder.md).
       this.tasks.placement.endStay(id);
       if (input.reason === "merged" || input.reason === "landed") {
         this.tasks.delivery.activateRequiredActions(id, undefined, true);

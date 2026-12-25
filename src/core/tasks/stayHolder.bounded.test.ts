@@ -6,8 +6,7 @@ import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
 // Intent: one holder of a task's stay that every door checks (INF-15980, part
-// "stay-holder" of INF-15289's approved plan; docs/helper.md, "A stay's
-// holder"). The rule, in one sentence: only an open stay accepts work; a move,
+// "stay-holder" of INF-15289's approved plan; docs/helper/stay-holder.md). The rule, in one sentence: only an open stay accepts work; a move,
 // a close or a discard takes the open stay and nothing else can, a move gives
 // back the same stay or a new open one at its commit, a close ends it, and
 // every actor asking while it is taken waits until it is open again or is

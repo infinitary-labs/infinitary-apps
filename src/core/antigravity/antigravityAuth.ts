@@ -735,11 +735,6 @@ function writeTier(dir: string, tier: string | null): void {
 }
 
 /**
- * The first web link the program printed whole (followed by a space or a
- * line end, so a link split across two reads is never opened cut short)
- * that is not its own page on this computer.
- */
-/**
  * The program's own reason for a failed sign-in: the last line it printed
  * that is neither Google's link nor a line ending in a colon, which only
  * introduces the link or the paste prompt (#542). agy prints its reason on
@@ -755,6 +750,11 @@ export function loginFailureReason(output: string): string | undefined {
   return said.at(-1);
 }
 
+/**
+ * The first web link the program printed whole (followed by a space or a
+ * line end, so a link split across two reads is never opened cut short)
+ * that is not its own page on this computer.
+ */
 export function signInLink(output: string): string | undefined {
   for (const match of output.matchAll(/https:\/\/[^\s"'<>]+(?=\s)/g)) {
     try {

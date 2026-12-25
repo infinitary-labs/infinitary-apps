@@ -334,11 +334,27 @@ describe("Your asks' read (tasks.asks)", () => {
     const home = startHomeAsks({
       tasks: h.tasks,
       taskProtocol: protocol,
-      ending: h.ending,
-      tags: { firstTag: async () => ({ tag: null }), firstHoldingAt: async () => undefined },
+      supervisor: {
+        askEnding: h.ending,
+        inPlaceWork: {
+          tagWaits: {
+            reader: {
+              firstTag: async () => ({ tag: null }),
+              firstHoldingAt: async () => undefined,
+            },
+          },
+        },
+      },
       repos: { get: () => undefined },
-      homeBuild: () => ({ version: "0.8.21", commit: null }),
-      devices: () => [],
+      sourceLocation: {
+        isPackaged: true,
+        resourcesPath: "/no-app",
+        appPath: "/no-app",
+        version: "0.8.21",
+        computer: "Mac mini",
+      },
+      starter: null,
+      devices: { list: () => [] },
       work: { version: () => undefined },
       ticker: { register: () => () => {}, now: () => h.clock.t },
       broadcast: () => {},

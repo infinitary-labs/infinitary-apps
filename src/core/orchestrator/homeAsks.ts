@@ -1,11 +1,13 @@
-import type { BuildIdentity } from "@shared/buildIdentity";
 import { type DeviceView, deviceRunsWork } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { starterBuild } from "../devices/sourceArchive";
 import type { WorkDevices } from "../placed/workDevices";
+import { readSelfSourceIdentity } from "../selfSource/resolve";
 import { ReleaseFacts } from "../tasks/releaseFacts";
 import type { TaskProtocol } from "../tasks/taskProtocol";
 import type { TaskService } from "../tasks/taskService";
+import type { StarterSession } from "../update/devStarter";
 import type { TagReader } from "../workspace/tagReader";
 import { AskBoard } from "./askBoard";
 import type { AskEnding } from "./askEnding";
@@ -20,21 +22,35 @@ import type { Ticker } from "./ticker";
 export function startHomeAsks(options: {
   tasks: TaskService;
   taskProtocol: Pick<TaskProtocol, "boardRead" | "viewsOf">;
-  ending: Pick<AskEnding, "ownWorkOf">;
-  tags: Pick<TagReader, "firstTag" | "firstHoldingAt">;
+  supervisor: {
+    askEnding: Pick<AskEnding, "ownWorkOf">;
+    inPlaceWork: { tagWaits: { reader: Pick<TagReader, "firstTag" | "firstHoldingAt"> } };
+  };
   repos: { get(id: string): { path: string } | undefined };
-  /** The home's version and the commit its source index names, read once. */
-  homeBuild: () => { version: string; commit: string | null; build?: BuildIdentity };
-  devices: () => readonly DeviceView[];
+  /** Where the home's source index is, which names the commit it runs. */
+  sourceLocation: Parameters<typeof readSelfSourceIdentity>[0];
+  /** The clean copy a development run started from, when it named one. */
+  starter: StarterSession | null;
+  devices: { list(): readonly DeviceView[] };
   work: Pick<WorkDevices, "version">;
   ticker: Pick<Ticker, "register" | "now">;
   broadcast: (event: FmEvent) => void;
 }): { board: AskBoard; facts: ReleaseFacts; stop: () => void } {
-  let home: ReturnType<typeof options.homeBuild> | undefined;
+  const { sourceLocation, starter, supervisor } = options;
+  const homeBuild = () => {
+    const identity = readSelfSourceIdentity(sourceLocation);
+    return {
+      version: identity.version ?? sourceLocation.version,
+      commit: identity.commit,
+      ...(starter ? { build: starterBuild(starter) } : {}),
+    };
+  };
+  // Read once: the running build never changes under it.
+  let home: ReturnType<typeof homeBuild> | undefined;
   const facts = new ReleaseFacts({
-    tags: options.tags,
+    tags: supervisor.inPlaceWork.tagWaits.reader,
     builds: () => {
-      home ??= options.homeBuild();
+      home ??= homeBuild();
       return {
         home: {
           contract: PROTOCOL_VERSION,
@@ -43,7 +59,7 @@ export function startHomeAsks(options: {
           version: home.version,
           commit: home.commit,
         },
-        computers: options.devices().flatMap((device) => {
+        computers: options.devices.list().flatMap((device) => {
           if (!deviceRunsWork(device.kind) || device.onThisMac) return [];
           const said = options.work.version(device.id);
           if (!said) return [];
@@ -64,7 +80,7 @@ export function startHomeAsks(options: {
   });
   const board: AskBoard = new AskBoard({
     tasks: options.tasks,
-    ending: options.ending,
+    ending: supervisor.askEnding,
     board: () => options.taskProtocol.boardRead(),
     views: (ids) => options.taskProtocol.viewsOf(ids),
     facts,

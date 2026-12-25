@@ -1299,18 +1299,11 @@ export async function createServices(
   const asks = startHomeAsks({
     tasks,
     taskProtocol,
-    ending: supervisor.askEnding,
-    tags: supervisor.inPlaceWork.tagWaits.reader,
+    supervisor,
     repos,
-    homeBuild: () => {
-      const identity = readSelfSourceIdentity(sourceLocation);
-      return {
-        version: identity.version ?? host.app.version,
-        commit: identity.commit,
-        ...(starter ? { build: starterBuild(starter) } : {}),
-      };
-    },
-    devices: () => devices.list(),
+    sourceLocation,
+    starter,
+    devices,
     work: workDevices,
     ticker,
     broadcast: broadcastEvent,

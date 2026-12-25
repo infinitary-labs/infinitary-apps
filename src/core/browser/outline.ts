@@ -229,8 +229,15 @@ function typedInto(node: BrowserNode): boolean {
   return TYPED.has(node.role) || Boolean(node.properties.editable);
 }
 
-/** Nodes what they hold never names: a document, a frame, a field. */
-const NOT_NAMED_BY_CONTENT = new Set(["RootWebArea", "Iframe", "IframePresentational", ...FIELDS]);
+/** Whether a node is a frame, whose content is another document's. */
+function isFrame(node: BrowserNode): boolean {
+  return node.role === "Iframe" || node.role === "IframePresentational";
+}
+
+/** Whether what a node holds may name it: never a document, a frame or a field. */
+function namedByContent(node: BrowserNode): boolean {
+  return node.role !== "RootWebArea" && !isFrame(node) && !FIELDS.has(node.role);
+}
 
 /** What `typedHidden` answers: the page's nodes, and which of them hold the text it kept back. */
 export type TypedHidden = {
@@ -346,7 +353,7 @@ export function typedHidden(nodes: readonly BrowserNode[], refs?: RefBook): Type
     around,
     nodes: nodes.map((node) => {
       if (!holding.has(node.id)) return node;
-      const built = node.namedBy ? node.namedBy.length > 0 : !NOT_NAMED_BY_CONTENT.has(node.role);
+      const built = node.namedBy ? node.namedBy.length > 0 : namedByContent(node);
       const name = (node.name && built ? composed(node) : undefined) ?? node.name;
       // A list the page draws itself takes its value from its content, as a name may.
       const repeats = FIELDS.has(node.role) && composed(node, true) !== undefined;
@@ -466,8 +473,7 @@ export function marksById(nodes: readonly BrowserNode[]): Map<string, Mark> {
       ...(ownTitle || from?.title ? { title: ownTitle ?? from?.title } : {}),
     };
     // A frame's document is its own: the frame's title names the frame, not what is inside it.
-    const frame = node.role === "Iframe" || node.role === "IframePresentational";
-    const next = !frame && (passed.datetime || passed.title) ? passed : undefined;
+    const next = !isFrame(node) && (passed.datetime || passed.title) ? passed : undefined;
     for (const child of node.childIds) collect(child, next);
   };
   for (const node of nodes) {
@@ -898,7 +904,7 @@ export function outlinePage(
       for (const child of node.childIds) fold(child);
       return;
     }
-    if (node.role === "Iframe" || node.role === "IframePresentational") {
+    if (isFrame(node)) {
       // A frame's own document, which the host read beneath it, reads under
       // a line naming its site; a human check's controls are the captain's.
       const host = frameHost(node.frameUrl);

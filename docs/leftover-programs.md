@@ -92,7 +92,10 @@ What the close does with a keep follows its close reason (`keepsAtClose`, `src/s
   A close order answered after the task closed, as when the task closes while that computer runs its stops, is decided at once by the close the task has then, even while that close still decides the jobs it read before, and the next start decides the jobs of a closed task that a quit left undecided.
   A move's close order keeps one id for every try of that move (`computer_move.at`), so a try after an answer that never arrived is answered as the first was, with the jobs it kept.
   Back on that computer, the task counts its keeps from 1 again, and a new keep takes the next id whose kept folder is free, never the folder of the job it left running.
-  Free means free in both kept folders of that computer's data folder, its first mate's `kept` and its work's `work/kept` (`keptRootsBeside`), whose jobs Kept running lists under one computer after a first mate's move (below, "A first mate's move").
+  Free means free in both kept folders of that computer's data folder,
+  its first mate's `kept` and its work's `work/kept` (`keptRootsBeside`),
+  whose jobs Kept running lists under one computer after a first mate's move (below,
+  "A first mate's move").
 
 A crewmate whose task runs as another user on the home's own computer is refused a keep: the job would run as that user, not as the captain, so it says so on its card, and the first mate can start the job as a task under the captain's own account.
 An administrator's step, such as a system-wide unit or letting a job run while the captain is logged out, is one required action on the crewmate's card naming its one command; no password or sign-in is ever asked for.
@@ -105,7 +108,12 @@ A job's id is its kept folder's own name, `<task>-<id>`, and for a job on a comp
 Check runs the job's check where it runs and notes on its record whether it exited 0 (running), exited otherwise (not running), ran past the stops' minute, or could not reach that computer.
 Remove asks once, as its button turns into Remove for good, then runs the job's remove there through the catalog's `kept-job-remove`, which the first mate can also run when the captain asks.
 A remove that ran cleanly takes the kept folder and drops the job from `kept/jobs.json`; one that failed, did not finish, or could not reach the computer keeps the job listed with how it went.
-Here the command runs in the kept folder, as a close runs the job's remove; on a computer that runs work the home sends `inf:computer:kept-job` (`kept-job-orders.md`) with the command it keeps, and that computer runs it only in a folder directly inside its own kept folder, or inside the kept folder of the data folder its work sits in while no first mate lives there (below, "A first mate's move").
+Here the command runs in the kept folder,
+as a close runs the job's remove;
+on a computer that runs work the home sends `inf:computer:kept-job` (`kept-job-orders.md`) with the command it keeps,
+and that computer runs it only in a folder directly inside its own kept folder,
+or inside the kept folder of the data folder its work sits in while no first mate lives there (below,
+"A first mate's move").
 A computer out of reach, or one without that change, runs nothing, and the job stays.
 Beside a remove that did not finish, Forget takes the job off the list without running anything (`inf:automation:kept-forget`, through `KeptJobs.forget`); its words say the job may still run on that computer, whose kept folder stays.
 Forget stays the captain's click:
@@ -140,19 +148,47 @@ A computer without the change gets neither, and its tasks keep today's close.
 
 ## A first mate's move
 
-A first mate that moves to another computer (`docs/devices.md`, "Moving the first mate") leaves each kept job running where it runs, in its kept folder at its path, and each task's stops and keeps with the computer that registered them.
+A first mate that moves to another computer (`docs/devices.md`,
+"Moving the first mate") leaves each kept job running where it runs,
+in its kept folder at its path,
+and each task's stops and keeps with the computer that registered them.
 
 - The record of kept jobs, `kept/jobs.json`, crosses with the record (`crossesInMove`, `src/core/homeMove/record.ts`); a standby's copy never holds it (`MOVE_ONLY_ROOTS`).
   No kept folder crosses, and no task's `stops.json`.
-- At the stop, the old home waits for the closes' sweeps already begun, so each job one keeps is recorded (`LeftoverPrograms.allSettled`), then names each job it ran itself under the entry it makes for itself as a computer that runs work (`KeptJobs.leave`); a move that does not finish names them its own again (`KeptJobs.stay`), and its undo goes on even when that list cannot be written.
+- At the stop,
+  the old home waits for the closes' sweeps already begun,
+  so each job one keeps is recorded (`LeftoverPrograms.allSettled`),
+  then names each job it ran itself under the entry it makes for itself as a computer that runs work (`KeptJobs.leave`);
+  a move that does not finish names them its own again (`KeptJobs.stay`),
+  and its undo goes on even when that list cannot be written.
   As the record arrives, the destination names each job recorded on itself as its own (`handOverKeptJobs`, `src/core/homeMove/handOver.ts`), and an arrive it undoes puts the file back as it came.
   A job on any other computer stays listed there, so Kept running lists every job under the computer it runs on.
-- The old home's kept folders stay in `<userData>/kept`, which its work answers Kept running's orders for while no first mate lives in that data folder (`keptRoots`, `src/core/tasks/keptRunning.ts`); the destination's stay in its work's `kept`, which its work never sets aside (`KEPT_IN_WORK`).
-- Once the old home's record goes aside, each task's stops and keeps there go to that task's folder in its own work, after any that folder holds (`takeStopsLeftHere`, `src/core/homeMove/leavingStops.ts`), under the work folder's lock; while a run already holds it they stay in the set-aside record.
-  The new home then finds the folder as one a task left there and closes it (`PlacedCopies.retireLeftover`): the stops run on that computer, and a task still open leaves each keep running, recorded under that computer as kept until the task's close (above, "A job the captain asked to keep").
-- On the destination, the stops and keeps its work holds for a task come after the first mate's own for it (`docs/devices.md`, "The work already there"), so the task's close there runs or decides them.
+- The old home's kept folders stay in `<userData>/kept`,
+  which its work answers Kept running's orders for while no first mate lives in that data folder (`keptRoots`,
+  `src/core/tasks/keptRunning.ts`);
+  the destination's stay in its work's `kept`,
+  which its work never sets aside (`KEPT_IN_WORK`).
+- Once the old home's record goes aside,
+  each task's stops and keeps there go to that task's folder in its own work,
+  after any that folder holds (`takeStopsLeftHere`,
+  `src/core/homeMove/leavingStops.ts`),
+  under the work folder's lock;
+  while a run already holds it they stay in the set-aside record.
+  The new home then finds the folder as one a task left there and closes it (`PlacedCopies.retireLeftover`):
+  the stops run on that computer,
+  and a task still open leaves each keep running,
+  recorded under that computer as kept until the task's close (above,
+  "A job the captain asked to keep").
+- On the destination,
+  the stops and keeps its work holds for a task come after the first mate's own for it (`docs/devices.md`,
+  "The work already there"),
+  so the task's close there runs or decides them.
 
-A takeover from a kept copy (`docs/devices.md`, "Taking over") is not a move: the copy holds no record of kept jobs, so Kept running starts with none there, and it holds each task's stops as the old home kept them.
+A takeover from a kept copy (`docs/devices.md`,
+"Taking over") is not a move:
+the copy holds no record of kept jobs,
+so Kept running starts with none there,
+and it holds each task's stops as the old home kept them.
 
 ## A page's saved start
 

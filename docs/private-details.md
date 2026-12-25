@@ -95,7 +95,8 @@ A frame born without the attribute, such as a shared card's public page or a pho
 Pointing at a bar shows a label saying what it hides, such as "Hidden email address.
 Click to show it."
 A click shows those words everywhere the window draws them, and does nothing else.
-A click belongs to what the pointer was released on: a bar that moves under the pointer after the release, as a card settles once a press lets go, neither shows its words nor takes the click from the control that was pressed (`tests/browser/private-detail-press.test.ts`).
+A click shows them only when its press went down and came up on that bar.
+A bar that moves under the pointer after the release, as a card settles once a press lets go, takes no click from the control that was pressed (`tests/browser/private-detail-press.test.ts`).
 The keyboard's focus on a control holding a hidden detail says what it holds, and Enter shows it before the control acts.
 The control is the focused element, or the row a list lights while it keeps the focus itself (`aria-activedescendant`); with nothing focused, Enter shows nothing.
 Every Esc hides every detail shown again, in the window and in every page.

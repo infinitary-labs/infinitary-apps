@@ -5,8 +5,8 @@ import { FRAME_PRIVATE_ATTRIBUTE } from "../../src/shared/plugins/bridge";
 import { FRAME_PRIVATE_SCRIPT } from "../../src/shared/plugins/framePrivateScript";
 
 /**
- * A click belongs to what the pointer was released on, though a hidden detail
- * moves under it before the click arrives. On a hosted Mac a record's Open was
+ * A click belongs to what was pressed, though a hidden detail moves under the
+ * pointer before the click arrives. On a hosted Mac a record's Open was
  * pressed and released, the card settled 19.7 px lower as the press let go, and
  * the click fell where the line above now drew the page's address: the window
  * took it as a press on that bar, and the browser view never opened

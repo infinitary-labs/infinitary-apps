@@ -127,6 +127,9 @@ export async function measureLogins(
   const reads = new OutsideReads(join(paths.userData, "integrations"));
   reads.note(FIRSTMATE_READER, at);
   reads.note("running-0", at);
+  // The look over every open task for an earlier version's deletes runs once
+  // ever; the sweep measured here is the one the app repeats.
+  reads.oweStores([]);
   const text = "Invoice 2214 for the October shoot, from Lena";
   const content = fencedAnswer(text, { label: "google-data", value: "6b1f0c9e2a4d7385", at });
   const line = JSON.stringify({

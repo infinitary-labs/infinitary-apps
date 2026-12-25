@@ -24,7 +24,10 @@ The scorer uses the identifier outside the prompt to join predictions back to th
 The training order groups the two cases from each commit and orders pairs by a seeded hash, so a smaller training set is a prefix of every larger one.
 Development and frozen cases have different jobs: all selection and calibration use the former, only the final comparison uses the latter.
 
-Use a fresh Python 3.12 or 3.13 environment with `scikit-learn==1.8.0` for the linear model and `torch==2.16.0`, `transformers==5.27.1`, `peft==0.22.0`, `safetensors==0.8.0` and `jinja2==3.1.6` for neural models.
+Use a fresh Python 3.12 or 3.13 environment with `scikit-learn==1.8.0` for the linear model and `torch==2.16.0`,
+`transformers==5.27.1`,
+`peft==0.22.0`,
+`safetensors==0.8.0` and `jinja2==3.1.6` for neural models.
 For training, prefer a CUDA GPU with native bfloat16 support and install `flash-linear-attention==0.6.2` for Qwen's gated attention.
 On older CUDA GPUs without native bfloat16 arithmetic the encoders use float32, and Qwen3.5-4B and Tev1-4B use float16 backbones with float32 adapters.
 Gemma and the larger decoders require native bfloat16 for GPU training.

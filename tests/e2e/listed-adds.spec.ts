@@ -182,6 +182,13 @@ test("asking for a shared panel and runbook raises the consent card, and only wh
       await expect(body).toContainText(m.cardConsentListedGuidance());
       await expect(body).not.toContainText("without asking");
       await waitForFirstmateIdle(page);
+      await pressKey(page.getByRole("button", { name: "Don't add", exact: true }), "Enter");
+      await expectNoCard(page, title);
+      expect(existsSync(join(userDataDir, "plugins", NOTES_ID))).toBe(false);
+
+      await say(page, ADD_LISTED_MARKER + NOTES_ID);
+      await expect(shownCard(page, title)).toBeVisible({ timeout: 30_000 });
+      await waitForFirstmateIdle(page);
       await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
       await expect(feedLine(page, runbookAddedLine(NOTES, "Ana"))).toBeVisible({ timeout: 30_000 });
       expectListedFiles(userDataDir, NOTES_ID, repo.local, repo.listed);

@@ -35,5 +35,5 @@ A generator that starts reading a new folder needs that folder added, or the bra
 
 ## How long it takes
 
-Most changes end within about 30 seconds.
+A change that no phone generator reads took 7 seconds on a busy MacBook Pro.
 A change that every phone generator reads, such as one to `package.json`, took 34 to 40 seconds on a busy MacBook Pro.

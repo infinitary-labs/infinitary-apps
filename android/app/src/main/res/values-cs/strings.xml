@@ -3877,6 +3877,7 @@
     <string name="listingStripFileNew">nové</string>
     <string name="listingStripFileSame">beze změny</string>
     <string name="listingStripFiles">Všechny soubory, které budou veřejné. Otevřením si soubor přečtete celý.</string>
+    <string name="listingStripFork">Pull request vychází z veřejné kopie %1$s ve vašem účtu GitHub. Pokud ji nemáte, vytvoří ji vaše kliknutí.</string>
     <string name="listingStripHeading">Kliknutím to zveřejníte na GitHubu, kde si to může přečíst kdokoli</string>
     <string name="listingStripListing">Záznam, jak bude veřejný</string>
     <string name="listingStripMeantPublic">Slova o vás, která se tím zveřejní</string>

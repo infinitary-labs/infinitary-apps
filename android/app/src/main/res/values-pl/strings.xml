@@ -3877,6 +3877,7 @@
     <string name="listingStripFileNew">nowy</string>
     <string name="listingStripFileSame">bez zmian</string>
     <string name="listingStripFiles">Wszystkie pliki, które staną się publiczne. Otwórz plik, aby przeczytać go w całości.</string>
+    <string name="listingStripFork">Pull request pochodzi z publicznej kopii %1$s na twoim koncie GitHub. Jeśli jej nie masz, utworzy ją twoje kliknięcie.</string>
     <string name="listingStripHeading">Twoje kliknięcie publikuje to na GitHubie, gdzie każdy może to przeczytać</string>
     <string name="listingStripListing">Wpis w takiej postaci, w jakiej będzie publiczny</string>
     <string name="listingStripMeantPublic">Słowa o tobie, które staną się publiczne</string>

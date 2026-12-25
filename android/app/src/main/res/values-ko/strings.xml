@@ -3502,6 +3502,7 @@
     <string name="listingStripFileNew">새 파일</string>
     <string name="listingStripFileSame">그대로</string>
     <string name="listingStripFiles">공개되는 모든 파일이에요. 열면 전체를 읽을 수 있어요.</string>
+    <string name="listingStripFork">풀 리퀘스트는 내 GitHub 계정에 있는 %1$s의 공개 사본에서 보내요. 사본이 없으면 클릭할 때 만들어져요.</string>
     <string name="listingStripHeading">클릭하면 GitHub에 게시되어 누구나 읽을 수 있어요</string>
     <string name="listingStripListing">공개될 등록 내용</string>
     <string name="listingStripMeantPublic">함께 공개되는 나에 관한 단어</string>

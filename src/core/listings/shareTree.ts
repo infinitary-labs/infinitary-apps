@@ -67,15 +67,14 @@ export async function fetchBranch(dir: string, fullName: string, branch: string)
 
 /**
  * Pushes one commit to one branch. `expects` is what the branch must still
- * name for a push that replaces it, "" for a branch that must not exist yet;
- * absent, the push only ever moves the branch forward.
+ * name, or "" for one that must not exist yet, so nobody's newer work is replaced.
  */
 export async function pushCommit(
   dir: string,
   fullName: string,
   commit: string,
   branch: string,
-  expects?: string,
+  expects: string,
 ): Promise<void> {
   const ref = `refs/heads/${branch}`;
   await git(
@@ -84,7 +83,7 @@ export async function pushCommit(
       "push",
       "--quiet",
       "--no-verify",
-      ...(expects === undefined ? [] : [`--force-with-lease=${ref}:${expects}`]),
+      `--force-with-lease=${ref}:${expects}`,
       gitAddress(fullName),
       `${commit}:${ref}`,
     ],

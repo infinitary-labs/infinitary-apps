@@ -17,6 +17,7 @@
   "listingStripFileNew": "新增",
   "listingStripFileSame": "未變更",
   "listingStripFiles": "將會公開的每個檔案。開啟即可閱讀全文。",
+  "listingStripFork": "pull request 來自你 GitHub 帳號中 {project} 的公開副本。如果還沒有，會在你按下時建立。",
   "listingStripHeading": "按下後會發布到 GitHub，任何人都能閱讀",
   "listingStripListing": "將會公開的條目內容",
   "listingStripMeantPublic": "會隨之公開的與你有關的詞語",

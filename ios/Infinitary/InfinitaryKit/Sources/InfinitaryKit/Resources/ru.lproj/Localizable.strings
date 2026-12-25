@@ -3124,6 +3124,7 @@
 "listingStripFileNew" = "новый";
 "listingStripFileSame" = "без изменений";
 "listingStripFiles" = "Все файлы, которые станут публичными. Откройте файл, чтобы прочитать его целиком.";
+"listingStripFork" = "Pull request отправляется из публичной копии %1$@ в вашем аккаунте GitHub. Если её нет, она создаётся вашим нажатием.";
 "listingStripHeading" = "Ваше нажатие опубликует это на GitHub, где прочитать сможет любой";
 "listingStripListing" = "Запись в том виде, в каком она станет публичной";
 "listingStripMeantPublic" = "Слова о вас, которые станут публичными";

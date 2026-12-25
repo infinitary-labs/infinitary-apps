@@ -1,5 +1,13 @@
-import { appendFileSync, cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  cpSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SENTENCE } from "../../../scripts/contributor-agreement.mjs";
 import { freshDatabase } from "../../../tests/helpers/database";
@@ -142,6 +150,19 @@ describe("what stops a share before its card", () => {
     expect(hub.asked).toBe(0);
   });
 
+  it("a name the app knows in the item's id or the repository's name, which no file repeats", async () => {
+    const folder = join(root, "made", "monalisa");
+    renameSync(panel(), folder);
+    for (const answer of [
+      await share.check({ folder, meantPublic: [] }),
+      await draft(folder),
+      await draft(panel(), [], "monalisa"),
+    ])
+      expect(answer.text).toContain('"monalisa", the person\'s account name');
+    expect(asks()).toEqual([]);
+    expect(hub.asked).toBe(0);
+  });
+
   it("never lets a key through, however it is named", async () => {
     const answer = await draft(panel({ "notes.md": `key ${PLANTED}\n` }), [PLANTED]);
     expect(answer.refused).toBe("refused");
@@ -166,6 +187,7 @@ describe("the share card and its click", () => {
     const strip = await shareStrip(ask.share);
     expect(strip).toContain("made by monalisa\n&lt;script&gt;alert(1)&lt;/script&gt;\n");
     expect(strip).toContain("MIT License\n\nCopyright octocat\n");
+    expect(strip).toContain(m.listingStripFork({ project: REGISTRY }));
     for (const path of ["LICENSE", "NOTES.md", "manifest.json", "panel.tsx"])
       expect(strip).toContain(`data-inf-share-file="${path}"`);
     expect(strip).toContain("octocat/tokyo-clock");
@@ -236,8 +258,8 @@ describe("the share card and its click", () => {
     hub.make(`${AUTHOR.login}/tools`, AUTHOR);
     hub.commit(`${AUTHOR.login}/tools`, "main", { "README.md": "my tools\n" });
     const { data } = await draft(panel(), [], "tools");
-    // The account and the repository answer; the pull requests read after the push does not.
-    hub.readsLeft = 2;
+    // The account, the agreement and the repository answer; the pull requests read after the push does not.
+    hub.readsLeft = 3;
     const sent = await click(data?.ask);
     expect(Object.keys(hub.files(`${AUTHOR.login}/tools`, "main"))).toContain(
       "tokyo-clock/manifest.json",

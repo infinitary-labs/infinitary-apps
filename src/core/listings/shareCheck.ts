@@ -110,7 +110,10 @@ async function personalDetails(
         why: `names ${JSON.stringify(text)}, the person's ${kind}.`,
         ...(file === undefined ? {} : { file }),
         // i18n-exempt: served to the crewmate as what stops the share
-        fix: "Reword it, or, when they mean it to be public, name it with --public.",
+        fix:
+          file === undefined
+            ? "Reword it, or give the item or its repository another name; when they mean it to be public, name it with --public."
+            : "Reword it, or, when they mean it to be public, name it with --public.",
       });
     }
   };

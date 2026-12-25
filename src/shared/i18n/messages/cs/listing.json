@@ -17,6 +17,7 @@
   "listingStripFileNew": "nové",
   "listingStripFileSame": "beze změny",
   "listingStripFiles": "Všechny soubory, které budou veřejné. Otevřením si soubor přečtete celý.",
+  "listingStripFork": "Pull request vychází z veřejné kopie {project} ve vašem účtu GitHub. Pokud ji nemáte, vytvoří ji vaše kliknutí.",
   "listingStripHeading": "Kliknutím to zveřejníte na GitHubu, kde si to může přečíst kdokoli",
   "listingStripListing": "Záznam, jak bude veřejný",
   "listingStripMeantPublic": "Slova o vás, která se tím zveřejní",

@@ -77,6 +77,24 @@ async function drafted(folder: string, more: Partial<DraftInput> = {}): Promise<
   return result.share;
 }
 
+/** What stops a draft, in its own words. */
+async function stopped(folder: string, more: Partial<DraftInput> = {}): Promise<string> {
+  const result = await draftShare(
+    join(root, "share"),
+    {
+      folder,
+      name: "Tokyo clock",
+      description: "Tokyo time.",
+      license: "MIT",
+      meantPublic: [],
+      ...more,
+    },
+    draftHost(),
+  );
+  if ("share" in result) throw new Error("nothing stopped it");
+  return result.refusals.map(({ why }) => why).join("\n");
+}
+
 const publish = (share: ShareAskFacts) =>
   publishShare(share, { github: new ShareGitHub(hub), at: CLICKED_AT, sleep: async () => {} });
 
@@ -204,5 +222,68 @@ describe("a share", () => {
     expect(hub.landed).toEqual([]);
     // A push asks nothing of the REST side, so the author's own branch is read too.
     expect(hub.files("octocat/tools", "main")).toEqual({ "README.md": "changed\n" });
+  });
+
+  it("pushes nothing while it is drafted, to a repository or a fork already there", async () => {
+    await publish(await drafted(panel()));
+    hub.accept(100);
+    const there = () => [
+      hub.branches("octocat/tokyo-clock"),
+      hub.branches("octocat/infinitary-apps"),
+    ];
+    const before = there();
+    await drafted(panel("1.1.0"));
+    await draftWithdrawal(join(root, "share"), "tokyo-clock", draftHost());
+    expect(there()).toEqual(before);
+  });
+
+  it("publishes the files its card showed though the staged copies changed after it", async () => {
+    const share = await drafted(panel());
+    writeFileSync(join(share.dir, "files", "tokyo-clock", "LICENSE"), "changed after the card\n");
+    await publish(share);
+    expect(publicFiles(await judged())).toEqual(shown(share));
+  });
+
+  it("puts corrected files in place of those its review refused, in the same repository", async () => {
+    await publish(await drafted(panel("1.0.0", { "odd.md": "what the review refused\n" })));
+    hub.refuse(100, "odd.md reads oddly.");
+    const again = await drafted(panel("1.0.1"));
+    expect(again.repository).toMatchObject({ name: "tokyo-clock", creates: false });
+    expect(again.removed).toEqual(["odd.md"]);
+    await publish(again);
+    const listing = await judged();
+    expect(listing.folder).toBeUndefined();
+    expect(publicFiles(listing)).toEqual(shown(again));
+    expect(hub.pulls.map((pull) => pull.state)).toEqual(["closed", "open"]);
+  });
+
+  it("sends nothing once the agreement its card showed has a new version", async () => {
+    const share = await drafted(panel());
+    hub.commit(REGISTRY, "main", { "CLA.md": "# Contributor License Agreement\n\nVersion 2\n" });
+    await expect(publish(share)).rejects.toThrow("agreement changed");
+    expect(hub.landed).toEqual([]);
+    expect((await drafted(panel())).agreement?.version).toBe(2);
+  });
+
+  it("refuses at the draft a listed version, another author's listing and one withdrawn as harmful", async () => {
+    await publish(await drafted(panel()));
+    const listed = hub.accept(100);
+    expect(await stopped(panel())).toContain("must list each version number once");
+
+    const relist = (listing: Listing) =>
+      hub.commit(REGISTRY, "registry", { "listings/tokyo-clock.json": listingText(listing) });
+    relist({ ...listed, withdrawn: { reason: "harmful" } });
+    expect(await stopped(panel("1.1.0"))).toContain("withdrawn as harmful");
+    const theirs = hub.make("hubot/tokyo-clock", { id: 9, login: "hubot" });
+    relist({ ...listed, author: "hubot", repositoryId: theirs.id });
+    expect(await stopped(panel("1.1.0"))).toContain("does not own");
+    expect(hub.pulls).toHaveLength(1);
+  });
+
+  it("refuses files that would add under another id once their repository was renamed", async () => {
+    await publish(await drafted(panel()));
+    hub.accept(100);
+    hub.rename("octocat/tokyo-clock", "octocat/clocks");
+    expect(await stopped(panel("1.1.0"))).toContain('add as "clocks", not "tokyo-clock"');
   });
 });

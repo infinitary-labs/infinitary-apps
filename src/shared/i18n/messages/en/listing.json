@@ -17,6 +17,7 @@
   "listingStripFileNew": "new",
   "listingStripFileSame": "unchanged",
   "listingStripFiles": "Every file that becomes public. Open one to read it whole.",
+  "listingStripFork": "The pull request comes from a public copy of {project} in your GitHub account. Your click makes that copy if you have none.",
   "listingStripHeading": "Your click publishes this on GitHub, for anyone to read",
   "listingStripListing": "The listing, as it will be public",
   "listingStripMeantPublic": "Words about you that become public with it",

@@ -3124,6 +3124,7 @@
 "listingStripFileNew" = "neu";
 "listingStripFileSame" = "unverändert";
 "listingStripFiles" = "Jede Datei, die öffentlich wird. Öffne eine, um sie ganz zu lesen.";
+"listingStripFork" = "Der Pull Request kommt aus einer öffentlichen Kopie von %1$@ in deinem GitHub-Konto. Dein Klick legt sie an, wenn du noch keine hast.";
 "listingStripHeading" = "Dein Klick veröffentlicht dies auf GitHub, für alle lesbar";
 "listingStripListing" = "Der Eintrag, wie er öffentlich wird";
 "listingStripMeantPublic" = "Worte über dich, die damit öffentlich werden";

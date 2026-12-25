@@ -3254,6 +3254,7 @@ object PhoneMessages {
     fun `listingStripFileNew`(): String = PhoneWords.format("listingStripFileNew", listOf())
     fun `listingStripFileSame`(): String = PhoneWords.format("listingStripFileSame", listOf())
     fun `listingStripFiles`(): String = PhoneWords.format("listingStripFiles", listOf())
+    fun `listingStripFork`(`project`: String): String = PhoneWords.format("listingStripFork", listOf(`project`))
     fun `listingStripHeading`(): String = PhoneWords.format("listingStripHeading", listOf())
     fun `listingStripListing`(): String = PhoneWords.format("listingStripListing", listOf())
     fun `listingStripMeantPublic`(): String = PhoneWords.format("listingStripMeantPublic", listOf())

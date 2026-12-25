@@ -1,6 +1,6 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { rm } from "node:fs/promises";
-import { isAbsolute, join, resolve } from "node:path";
+import { basename, isAbsolute, join, resolve } from "node:path";
 import {
   type DraftListing,
   SHARE_COMMAND,
@@ -59,7 +59,6 @@ export type ShareHost = Omit<DraftHost, "github"> & {
   keepPicture: (taskId: string, file: string) => string | undefined;
   /** Keeps the share for the captain's click; answers the ask's id. */
   keep: (taskId: string, share: ShareAskFacts) => string;
-  held: DraftHost["held"];
   shareOf: (taskId: string) => HeldShare | undefined;
   finish: (taskId: string) => Promise<{ outcome: WriteAskOutcome; answer?: string } | undefined>;
 };
@@ -183,13 +182,15 @@ export function taskShare(host: ShareHost, taskId: string): TaskShare {
       if (!isAbsolute(folder)) return invalid(SAY.folder);
       const dir = join(root(), randomUUID());
       try {
-        const files = join(dir, resolve(folder).split(/[\\/]/).at(-1) as string);
+        const name = basename(resolve(folder));
+        const files = join(dir, name);
         await copyPlainTree(resolve(folder), files);
         const verdict = await checkShare({ folder: files }, files, {
           builtinRunbooksDir: host.builtinRunbooksDir,
           held: host.held,
           login: host.login(),
           meantPublic,
+          words: name,
         });
         if (!verdict.pass) return refuse(SAY.blocked(refusalLines(verdict.refusals)));
         const { kind, id, version } = verdict;

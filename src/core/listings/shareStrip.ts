@@ -48,6 +48,7 @@ export async function shareStrip(share: ShareAskFacts): Promise<string> {
     `<pre data-inf-call-body>${escapeCardText(JSON.stringify(listing, null, 2))}</pre>`,
     repository?.creates ? `<p class="inf-muted">${escapeCardText(m.listingStripNumber())}</p>` : "",
     share.files ? `<p>${escapeCardText(m.listingStripFiles())}</p>${files.join("")}` : "",
+    `<p>${escapeCardText(m.listingStripFork({ project: registry }))}</p>`,
     list(m.listingStripRemoved(), share.removed),
     list(m.listingStripMeantPublic(), share.meantPublic),
     share.agreement ? agreementStrip(share.agreement) : "",

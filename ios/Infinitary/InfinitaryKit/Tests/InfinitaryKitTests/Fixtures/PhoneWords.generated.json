@@ -3096,6 +3096,7 @@
   {"said":{"m":"listingStripFileNew"},"words":"new"},
   {"said":{"m":"listingStripFileSame"},"words":"unchanged"},
   {"said":{"m":"listingStripFiles"},"words":"Every file that becomes public. Open one to read it whole."},
+  {"said":{"m":"listingStripFork","a":{"project":"‹project›"}},"words":"The pull request comes from a public copy of ‹project› in your GitHub account. Your click makes that copy if you have none."},
   {"said":{"m":"listingStripHeading"},"words":"Your click publishes this on GitHub, for anyone to read"},
   {"said":{"m":"listingStripListing"},"words":"The listing, as it will be public"},
   {"said":{"m":"listingStripMeantPublic"},"words":"Words about you that become public with it"},

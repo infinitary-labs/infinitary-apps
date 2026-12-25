@@ -3124,6 +3124,7 @@
 "listingStripFileNew" = "新規";
 "listingStripFileSame" = "変更なし";
 "listingStripFiles" = "公開されるすべてのファイルです。開くと全文を読めます。";
+"listingStripFork" = "プルリクエストは、あなたの GitHub アカウントにある %1$@ の公開コピーから送られます。コピーがなければ、クリックしたときに作成されます。";
 "listingStripHeading" = "クリックすると GitHub に公開され、誰でも読めます";
 "listingStripListing" = "公開される掲載内容";
 "listingStripMeantPublic" = "一緒に公開されるあなたに関する言葉";

@@ -3752,6 +3752,7 @@
     <string name="listingStripFileNew">novo</string>
     <string name="listingStripFileSame">sem alterações</string>
     <string name="listingStripFiles">Todos os arquivos que ficam públicos. Abra um para ler por inteiro.</string>
+    <string name="listingStripFork">O pull request sai de uma cópia pública de %1$s na sua conta do GitHub. Seu clique cria essa cópia se você não tiver uma.</string>
     <string name="listingStripHeading">Seu clique publica isto no GitHub, para qualquer pessoa ler</string>
     <string name="listingStripListing">A ficha, como ficará pública</string>
     <string name="listingStripMeantPublic">Palavras sobre você que ficam públicas</string>

@@ -115644,6 +115644,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Every file that becomes public. Open one to read it whole.`;
   }
+  function listingStripFork(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يأتي طلب السحب من نسخة علنية من ${project} في حسابك على GitHub. تنشئ نقرتك هذه النسخة إن لم تكن لديك.`;
+      case "cs":
+        return `Pull request vychází z veřejné kopie ${project} ve vašem účtu GitHub. Pokud ji nemáte, vytvoří ji vaše kliknutí.`;
+      case "de":
+        return `Der Pull Request kommt aus einer öffentlichen Kopie von ${project} in deinem GitHub-Konto. Dein Klick legt sie an, wenn du noch keine hast.`;
+      case "es":
+        return `El pull request sale de una copia pública de ${project} en tu cuenta de GitHub. Tu clic crea esa copia si no tienes ninguna.`;
+      case "fr":
+        return `La pull request part d’une copie publique de ${project} dans votre compte GitHub. Votre clic crée cette copie si vous n’en avez pas.`;
+      case "ja":
+        return `プルリクエストは、あなたの GitHub アカウントにある ${project} の公開コピーから送られます。コピーがなければ、クリックしたときに作成されます。`;
+      case "ko":
+        return `풀 리퀘스트는 내 GitHub 계정에 있는 ${project}의 공개 사본에서 보내요. 사본이 없으면 클릭할 때 만들어져요.`;
+      case "pl":
+        return `Pull request pochodzi z publicznej kopii ${project} na twoim koncie GitHub. Jeśli jej nie masz, utworzy ją twoje kliknięcie.`;
+      case "pt-BR":
+        return `O pull request sai de uma cópia pública de ${project} na sua conta do GitHub. Seu clique cria essa cópia se você não tiver uma.`;
+      case "ru":
+        return `Pull request отправляется из публичной копии ${project} в вашем аккаунте GitHub. Если её нет, она создаётся вашим нажатием.`;
+      case "vi":
+        return `Pull request được gửi từ một bản sao công khai của ${project} trong tài khoản GitHub của bạn. Nếu chưa có, bản sao được tạo khi bạn nhấn.`;
+      case "zh-Hans":
+        return `拉取请求来自你 GitHub 账户中 ${project} 的公开副本。如果还没有，你的点击会创建它。`;
+      case "zh-Hant":
+        return `pull request 來自你 GitHub 帳號中 ${project} 的公開副本。如果還沒有，會在你按下時建立。`;
+      case "en-XA":
+        return `[Ţĥé þûļļ ŕéǫûéšţ çöɱéš ƒŕöɱ á þûƀļîç çöþý öƒ ${project} îñ ýöûŕ ĜîţĤûƀ áççöûñţ. Ýöûŕ çļîçķ ɱáķéš ţĥáţ çöþý îƒ ýöû ĥáṽé ñöñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The pull request comes from a public copy of ‬${project}‮ in your GitHub account. Your click makes that copy if you have none.‬`;
+    }
+    return `The pull request comes from a public copy of ${project} in your GitHub account. Your click makes that copy if you have none.`;
+  }
   function listingStripHeading() {
     switch (currentLanguage()) {
       case "ar":
@@ -350863,6 +350899,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     listingStripFileNew,
     listingStripFileSame,
     listingStripFiles,
+    listingStripFork,
     listingStripHeading,
     listingStripListing,
     listingStripMeantPublic,
@@ -359728,6 +359765,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "listingStripFileNew": [],
     "listingStripFileSame": [],
     "listingStripFiles": [],
+    "listingStripFork": ["project"],
     "listingStripHeading": [],
     "listingStripListing": [],
     "listingStripMeantPublic": [],

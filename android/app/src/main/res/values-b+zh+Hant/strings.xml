@@ -3502,6 +3502,7 @@
     <string name="listingStripFileNew">新增</string>
     <string name="listingStripFileSame">未變更</string>
     <string name="listingStripFiles">將會公開的每個檔案。開啟即可閱讀全文。</string>
+    <string name="listingStripFork">pull request 來自你 GitHub 帳號中 %1$s 的公開副本。如果還沒有，會在你按下時建立。</string>
     <string name="listingStripHeading">按下後會發布到 GitHub，任何人都能閱讀</string>
     <string name="listingStripListing">將會公開的條目內容</string>
     <string name="listingStripMeantPublic">會隨之公開的與你有關的詞語</string>

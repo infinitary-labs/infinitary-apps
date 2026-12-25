@@ -17,6 +17,7 @@
   "listingStripFileNew": "mới",
   "listingStripFileSame": "không đổi",
   "listingStripFiles": "Mọi tệp sẽ được công khai. Mở một tệp để đọc toàn bộ.",
+  "listingStripFork": "Pull request được gửi từ một bản sao công khai của {project} trong tài khoản GitHub của bạn. Nếu chưa có, bản sao được tạo khi bạn nhấn.",
   "listingStripHeading": "Khi bạn nhấn, nội dung này được đăng lên GitHub để ai cũng đọc được",
   "listingStripListing": "Mục đăng, đúng như khi được công khai",
   "listingStripMeantPublic": "Những từ về bạn sẽ được công khai cùng",

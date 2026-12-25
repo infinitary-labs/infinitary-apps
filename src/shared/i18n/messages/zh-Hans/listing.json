@@ -17,6 +17,7 @@
   "listingStripFileNew": "新增",
   "listingStripFileSame": "未更改",
   "listingStripFiles": "将会公开的每个文件。打开即可阅读全文。",
+  "listingStripFork": "拉取请求来自你 GitHub 账户中 {project} 的公开副本。如果还没有，你的点击会创建它。",
   "listingStripHeading": "点击后会发布到 GitHub，任何人都能阅读",
   "listingStripListing": "将会公开的条目内容",
   "listingStripMeantPublic": "会随之公开的与你有关的词语",

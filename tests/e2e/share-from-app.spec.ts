@@ -95,6 +95,9 @@ async function openTab(page: Page, name: "Panels" | "Runbooks") {
 const shareButton = (page: Page, { kind, id }: ShareItem) =>
   page.locator(`[data-share="${kind}:${id}"]`);
 
+/** The clock's row in Settings, Panels; S shares it, and Enter anywhere in the row is the row's own key. */
+const panelRow = (page: Page) => page.locator('[data-panels-row="tokyo-clock"]');
+
 /** From the click on the card to the live notice, and what GitHub holds at the end. */
 async function publish(
   page: Page,
@@ -147,14 +150,14 @@ test("Share on a panel's row publishes it on the click and says when it is live"
   test.setTimeout(240_000);
   const { page, hub } = await open();
   await openTab(page, "Panels");
-  const row = page.locator('[data-panels-row="tokyo-clock"]');
+  const row = panelRow(page);
   await expect(row).toBeVisible({ timeout: 30_000 });
   // The app's own panels are not the person's to share.
   await expect(page.locator('[data-panels-row="activity"] [data-share]')).toHaveCount(0);
   if (evidence) await regionShot(row, join(evidence, "share-panel-row.png"));
   await pressKey(row, "s");
   await expect(row.locator("[data-share-said]")).toHaveText(m.listingShareStarted());
-  await pressKey(shareButton(page, { kind: "panel", id: "tokyo-clock" }), "Enter");
+  await shareButton(page, { kind: "panel", id: "tokyo-clock" }).click();
   await expect(row.locator("[data-share-said]")).toHaveText(m.listingShareAlready());
   if (evidence) await regionShot(row, join(evidence, "share-panel-row-started.png"));
   await page.keyboard.press("Escape");
@@ -185,6 +188,36 @@ test("Share on a runbook's row publishes it on the click and says when it is liv
   expect(listing).toMatchObject({ kind: "runbook", author: STUB_LOGIN });
 });
 
+test("a window controlling another computer shares a panel kept there", async () => {
+  test.setTimeout(240_000);
+  const { page: home, hub } = await open();
+  const invite = await home.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+  const view = await launchApp({ env: { INFINITARY_DEVICE_NAME: "MacBook Air" } });
+  try {
+    const { page } = view;
+    // Joining starts the window over as the other computer's, so the call is not awaited in it.
+    await page.evaluate((link) => {
+      void window.infinitary.devices.join(link);
+    }, invite.link);
+    await expect(page.locator("[data-remote-control]")).toHaveAttribute(
+      "data-remote-control",
+      "in-reach",
+      { timeout: 30_000 },
+    );
+    await resizeWindow(view.app, page, { width: 1280, height: 900 });
+    await openTab(page, "Panels");
+    await expect(panelRow(page)).toBeVisible({ timeout: 30_000 });
+    await pressKey(panelRow(page), "s");
+    await expect(panelRow(page).locator("[data-share-said]")).toHaveText(m.listingShareStarted());
+    if (evidence) await regionShot(panelRow(page), join(evidence, "share-from-a-view.png"));
+    await page.keyboard.press("Escape");
+    const listing = await publish(page, hub, "Tokyo", "tokyo-clock");
+    expect(listing).toMatchObject({ kind: "panel", author: STUB_LOGIN });
+  } finally {
+    await view.close();
+  }
+});
+
 test("asking the first mate in words starts the same share, up to its card", async () => {
   test.setTimeout(120_000);
   const { page, hub } = await open();
@@ -210,7 +243,7 @@ for (const [what, clock, reason] of [
     test.setTimeout(120_000);
     const { page, hub } = await open({ clock });
     await openTab(page, "Panels");
-    await pressKey(shareButton(page, { kind: "panel", id: "tokyo-clock" }), "Enter");
+    await pressKey(panelRow(page), "s");
     await page.keyboard.press("Escape");
     const title = cardTitles.blocked("Tokyo");
     await expect(shownCard(page, title)).toBeVisible({ timeout: 60_000 });
@@ -232,7 +265,7 @@ test("without a GitHub sign-in the card offers the sign-in, and nothing is sent"
   test.setTimeout(120_000);
   const { page, hub } = await open({ signedIn: false });
   await openTab(page, "Panels");
-  await pressKey(shareButton(page, { kind: "panel", id: "tokyo-clock" }), "Enter");
+  await pressKey(panelRow(page), "s");
   await page.keyboard.press("Escape");
   const card = shownCard(page, cardTitles.signIn("Tokyo"));
   await expect(card).toBeVisible({ timeout: 60_000 });

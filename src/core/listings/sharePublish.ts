@@ -38,6 +38,7 @@ export async function publishShare(share: ShareAskFacts, host: PublishHost): Pro
     throw new ShareChanged(
       `the GitHub sign-in is ${account.login} now, and the card named ${share.login}`,
     );
+  await agreed(share, host);
   await unlisted(share, account, host);
   const repositoryId =
     share.change === "list" ? await publishFiles(share, account, host) : share.listing.repositoryId;
@@ -45,9 +46,20 @@ export async function publishShare(share: ShareAskFacts, host: PublishHost): Pro
   if (repositoryId === undefined) throw new ShareChanged("the listing names no repository");
   const listing: Listing = { ...share.listing, repositoryId };
   const pull = await sendListing(share, listing, account, host);
-  if (share.agreement && pull.state === "open")
+  if (share.agreement && pull.state === "open") {
+    await agreed(share, host);
     await github.accept(share.registry, pull.number, account);
+  }
   return pull;
+}
+
+/** The tick accepted the words the card showed, and the project's check records whichever version stands when it reads the reply. */
+async function agreed({ agreement, registry }: ShareAskFacts, { github }: PublishHost) {
+  if (!agreement) return;
+  const now = await github.agreement(registry);
+  if (now.version !== agreement.version || now.text !== agreement.text)
+    // i18n-exempt: served to the crewmate as why the share stopped
+    throw new ShareChanged("the contributor agreement changed since the card was shown");
 }
 
 /**

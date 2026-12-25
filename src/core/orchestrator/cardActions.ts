@@ -747,15 +747,23 @@ export class CardActions {
         throw new CardChoiceUnavailableError("not-ready");
       }
     }
-    // A share publishes under an agreement its card asks one tick for
-    // (docs/listing-share.md, "The card"): a click without that tick is
-    // refused before it resolves the card, so nothing is taken or sent.
+    // A share's click publishes the files the person read (docs/listing-share.md,
+    // "The card"): one that names no offer, or an older one than a revision
+    // now shows, is refused before it resolves the card, so nothing is sent.
     const shared =
       card.taskId && effect?.kind === "request_write" && !effect.integration
         ? this.core.options.tasks
             .get(card.taskId)
             ?.delivery?.writeAsks?.find((ask) => ask.id === effect.ask)
         : undefined;
+    if (shared && "share" in shared && shared.share) {
+      const gesture = gestureSchema.safeParse(submission);
+      if (!gesture.success || gesture.data.remounted || gesture.data.offerId !== card.offerId) {
+        this.core.cards.showOpenCard(card.id);
+        throw new CardChoiceUnavailableError("action-changed");
+      }
+    }
+    // Its agreement takes one tick, and a click without it is refused as early.
     if (
       shared &&
       "share" in shared &&

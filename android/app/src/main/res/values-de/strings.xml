@@ -3627,6 +3627,7 @@
     <string name="listingStripFileNew">neu</string>
     <string name="listingStripFileSame">unverändert</string>
     <string name="listingStripFiles">Jede Datei, die öffentlich wird. Öffne eine, um sie ganz zu lesen.</string>
+    <string name="listingStripFork">Der Pull Request kommt aus einer öffentlichen Kopie von %1$s in deinem GitHub-Konto. Dein Klick legt sie an, wenn du noch keine hast.</string>
     <string name="listingStripHeading">Dein Klick veröffentlicht dies auf GitHub, für alle lesbar</string>
     <string name="listingStripListing">Der Eintrag, wie er öffentlich wird</string>
     <string name="listingStripMeantPublic">Worte über dich, die damit öffentlich werden</string>

@@ -3248,6 +3248,7 @@ listingStripFileChanged
 listingStripFileNew		
 listingStripFileSame		
 listingStripFiles		
+listingStripFork	project	
 listingStripHeading		
 listingStripListing		
 listingStripMeantPublic		

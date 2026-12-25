@@ -147,10 +147,17 @@ async function draft(dir: string, input: DraftInput, host: DraftHost): Promise<D
       held: host.held,
       login: account.login,
       meantPublic: input.meantPublic,
-      words: `${input.name}\n${input.description}`,
+      words: [input.name, input.description, id, repository.name].join("\n"),
     },
   );
   if (!verdict.pass) return verdict;
+  // A panel at a repository's top is named by the repository, so a rename there gives its files another id.
+  if (verdict.id !== id)
+    // i18n-exempt: served to the crewmate as the share command's refusal
+    return refused(
+      `In ${account.login}/${repository.name} the files add as "${verdict.id}", not "${id}".`,
+      `Its repository was renamed: the captain can name it "${id}" again on GitHub.`,
+    );
 
   const listing: DraftListing = {
     id,
@@ -277,13 +284,33 @@ async function placeOf(
   if (!parent && branches.size > 0)
     // i18n-exempt: served to the crewmate as the share command's refusal
     return bad(`${held.fullName} has no ${held.defaultBranch} branch to add the files to.`);
-  const top = !parent && (kind === "runbook" || held.name.toLowerCase() === id);
+  const own = kind === "runbook" || held.name.toLowerCase() === id;
+  const top = own && (!parent || (await holdsAtTop(registryDir, held, kind, id)));
   const folder = before ? before.folder : top ? undefined : id;
   return {
     repository: { name: held.name, id: held.id, branch: held.defaultBranch },
     ...(folder ? { folder } : {}),
     ...(parent ? { parent } : {}),
   };
+}
+
+/**
+ * Whether the repository's top already is this item, as after a first share
+ * its review refused: the corrected files replace those, never sit beside them.
+ */
+async function holdsAtTop(
+  dir: string,
+  { fullName, defaultBranch }: Repository,
+  kind: "panel" | "runbook",
+  id: string,
+): Promise<boolean> {
+  const tip = await fetchBranch(dir, fullName, defaultBranch);
+  if (kind === "panel") return (await filesAt(dir, tip)).has("manifest.json");
+  try {
+    return JSON.parse((await textAt(dir, tip, "runbook.json")) ?? "null")?.id === id;
+  } catch {
+    return false;
+  }
 }
 
 /** Taking one's own listing back: the same listing, marked withdrawn by its author, and no files. */

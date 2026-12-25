@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { entryComment, RECORD_TITLE } from "../../scripts/contributor-agreement.mjs";
 import type { Listing } from "../../src/shared/listings";
@@ -95,6 +95,13 @@ export class ShareGitHubStandIn {
     const repo = { id: ++this.numbers, private: false, owner, ...more };
     this.repos.set(fullName.toLowerCase(), repo);
     return repo;
+  }
+
+  /** Its owner renaming a repository, which keeps its number. */
+  rename(from: string, to: string): void {
+    renameSync(this.dir(from), this.dir(to));
+    this.repos.set(to.toLowerCase(), this.repos.get(from.toLowerCase()) as Repo);
+    this.repos.delete(from.toLowerCase());
   }
 
   /** One commit on a branch holding exactly these files beside the branch's own. */

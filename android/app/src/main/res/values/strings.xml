@@ -3627,6 +3627,7 @@
     <string name="listingStripFileNew">new</string>
     <string name="listingStripFileSame">unchanged</string>
     <string name="listingStripFiles">Every file that becomes public. Open one to read it whole.</string>
+    <string name="listingStripFork">The pull request comes from a public copy of %1$s in your GitHub account. Your click makes that copy if you have none.</string>
     <string name="listingStripHeading">Your click publishes this on GitHub, for anyone to read</string>
     <string name="listingStripListing">The listing, as it will be public</string>
     <string name="listingStripMeantPublic">Words about you that become public with it</string>

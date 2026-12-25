@@ -3502,6 +3502,7 @@
     <string name="listingStripFileNew">mới</string>
     <string name="listingStripFileSame">không đổi</string>
     <string name="listingStripFiles">Mọi tệp sẽ được công khai. Mở một tệp để đọc toàn bộ.</string>
+    <string name="listingStripFork">Pull request được gửi từ một bản sao công khai của %1$s trong tài khoản GitHub của bạn. Nếu chưa có, bản sao được tạo khi bạn nhấn.</string>
     <string name="listingStripHeading">Khi bạn nhấn, nội dung này được đăng lên GitHub để ai cũng đọc được</string>
     <string name="listingStripListing">Mục đăng, đúng như khi được công khai</string>
     <string name="listingStripMeantPublic">Những từ về bạn sẽ được công khai cùng</string>

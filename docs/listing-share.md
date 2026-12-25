@@ -41,7 +41,14 @@ Without a github.com sign-in, `draft`, `withdraw` and a `status` that asks GitHu
 - whatever the registry refuses, by the registry's own code (`checkListing`, `src/core/plugins/listingCheck.ts`): keys, home-folder paths, a missing license and what the installer would refuse;
 - more files than a review can read, by the registry's own limits (`scripts/registry/rules.mjs`);
 - a picture the card cannot draw, or one that carries hidden details such as where it was taken (`src/core/listings/pictureDetails.ts`);
-- the personal details the app holds, by the feedback guard's own list (`docs/feedback.md`, "The guard"), in a file, a file's name or the listing's words, except the login the share goes under.
+- the personal details the app holds,
+  by the feedback guard's own list (`docs/feedback.md`,
+  "The guard"),
+  in a file,
+  a file's name,
+  the listing's words,
+  the item's id or the repository's name,
+  except the login the share goes under.
 
 A word the person means to be public passes once named with `--public`, and the card lists it.
 A key never passes, and no answer quotes one.
@@ -56,27 +63,29 @@ The kept write is a `ForgeWriteAsk` with `share` facts (`GithubGatewayService.ke
 A new item goes to a new public repository named after its id, at its top.
 In a repository the author already has, its files go to a folder named after its id, and nothing else there changes.
 A private repository is refused, never made public.
-A new version keeps the listing's repository and folder, and its version must rise.
+A repository whose top already is the item, as after a first share the review refused, keeps it there: the corrected files replace those.
+A new version keeps the listing's repository and folder, and takes a version number not yet listed.
+Files that would add under another id there, as after the repository of a panel at its top was renamed, are refused.
 
 ## The card
 
 The host draws the share under the crewmate's words (`shareStrip`, `src/core/listings/shareStrip.ts`), in this order:
 
 - the account, and the repository and whether the click makes it;
-- the listing's text;
+- the listing's text, and the public copy of the project the pull request comes from;
 - every file whole, marked new, changed or unchanged, and the files a version leaves out;
 - any words about the person that become public.
 
 It reads each file from the kept copy and refuses the card when one no longer has the hash the share names.
 The first time an account shares under a version of the Contributor License Agreement, the card carries the agreement's text and one required tick.
-A click without that tick is refused before the card resolves (`CardActions.act`), and Not now needs none.
+A click without that tick, or on an older draft than the card now shows, is refused before the card resolves (`CardActions.act`), and Not now needs none.
 The host names the button "Share it publicly", or "Take it back".
 
 ## What the click does
 
 `publishShare` (`src/core/listings/sharePublish.ts`) runs these steps in order, through the app's github.com sign-in:
 
-1. refuse, before anything is sent, when the account or the listing changed since the card;
+1. refuse, before anything is sent, when the account, the agreement or the listing changed since the card;
 2. make the author's repository, or read the one they have, and push the commit to its default branch;
 3. fork the project into the author's account, its default branch only;
 4. push one commit holding the listing to the fork's `listing/<id>` branch;
@@ -104,14 +113,15 @@ Copies people already added stay with them, and the author's repository stays as
 Integration, with GitHub played by `tests/helpers/shareGitHub.ts`: real bare repositories on disk and the REST answers a share asks for.
 
 - `src/core/listings/sharePublish.integration.test.ts`: the files and listing shown are what lands, judged by the registry's own rules.
-  It also covers a repository's other files, a new version, taking back, and nothing sent when something changed.
+  It also covers a repository's other files, a new version, sharing again after a refused review, taking back, and what is refused at the draft.
+  Nothing is pushed while drafting, or once the listing, the repository or the agreement changed since the card.
 - `src/core/listings/shareStopped.bounded.integration.test.ts`: every write of a first share stopped before and after it lands, once and twice in a row, then finished.
 - `src/core/listings/shareCommand.integration.test.ts`: what stops a share, the card's strip, the click, following and finishing.
 
 Unit:
 
-- `src/core/orchestrator/shareClick.test.ts`: the button, the tick, and a share cut by a quit.
+- `src/core/orchestrator/shareClick.test.ts`: the button, the tick, a press on an older draft, and a share cut by a quit.
 - `src/core/listings/shareFromApp.test.ts`: one task for an item, the runbook off, an item that is not theirs.
 
 Journey: `tests/e2e/share-from-app.spec.ts` walks Share on a panel's and a runbook's row to the live notice.
-It also covers background code and a planted key stopped before any share card, and no sign-in.
+It also covers a window controlling another computer, asking the first mate, background code and a planted key stopped before any share card, and no sign-in.

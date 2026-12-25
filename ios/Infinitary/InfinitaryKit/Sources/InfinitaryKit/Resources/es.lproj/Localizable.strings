@@ -3124,6 +3124,7 @@
 "listingStripFileNew" = "nuevo";
 "listingStripFileSame" = "sin cambios";
 "listingStripFiles" = "Todos los archivos que serán públicos. Abre uno para leerlo entero.";
+"listingStripFork" = "El pull request sale de una copia pública de %1$@ en tu cuenta de GitHub. Tu clic crea esa copia si no tienes ninguna.";
 "listingStripHeading" = "Tu clic publica esto en GitHub, para que cualquiera lo lea";
 "listingStripListing" = "La ficha, tal como será pública";
 "listingStripMeantPublic" = "Palabras sobre ti que se harán públicas";

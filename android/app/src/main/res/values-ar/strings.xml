@@ -4127,6 +4127,7 @@
     <string name="listingStripFileNew">جديد</string>
     <string name="listingStripFileSame">بلا تغيير</string>
     <string name="listingStripFiles">كل ملف سيصبح علنيًا. افتح أي ملف لقراءته كاملًا.</string>
+    <string name="listingStripFork">يأتي طلب السحب من نسخة علنية من %1$s في حسابك على GitHub. تنشئ نقرتك هذه النسخة إن لم تكن لديك.</string>
     <string name="listingStripHeading">نقرتك تنشر هذا على GitHub ليقرأه أي شخص</string>
     <string name="listingStripListing">الإدراج كما سيظهر علنًا</string>
     <string name="listingStripMeantPublic">كلمات عنك ستصبح علنية معه</string>

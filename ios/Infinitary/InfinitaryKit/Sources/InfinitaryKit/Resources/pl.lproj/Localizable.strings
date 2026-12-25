@@ -3124,6 +3124,7 @@
 "listingStripFileNew" = "nowy";
 "listingStripFileSame" = "bez zmian";
 "listingStripFiles" = "Wszystkie pliki, które staną się publiczne. Otwórz plik, aby przeczytać go w całości.";
+"listingStripFork" = "Pull request pochodzi z publicznej kopii %1$@ na twoim koncie GitHub. Jeśli jej nie masz, utworzy ją twoje kliknięcie.";
 "listingStripHeading" = "Twoje kliknięcie publikuje to na GitHubie, gdzie każdy może to przeczytać";
 "listingStripListing" = "Wpis w takiej postaci, w jakiej będzie publiczny";
 "listingStripMeantPublic" = "Słowa o tobie, które staną się publiczne";

@@ -60,6 +60,12 @@ const SENT: WriteAskSent = {
   outcome: { kind: "answered", status: 201, requestId: null },
 };
 
+/** The window's own words on which draft of the card a press was made on. */
+const pressOn = (offerId: string | undefined) => ({ id: "press-0001", offerId });
+const TICKED = {
+  answers: [{ name: "inf-share-agreement", values: ["accept"], changed: true }],
+};
+
 async function shown() {
   const send = vi.fn(async () => SENT);
   const crewmate = fakeCrewmate();
@@ -72,6 +78,7 @@ async function shown() {
   h.tasks.delivery.keepWriteAsk(taskId, ASK);
   const cardId = syncCardId(
     await h.specs[0]?.onCard?.({
+      id: "share-review",
       title: "Take Tokyo clock back?",
       body: "<p>Nobody new can add it after this.</p>",
       actions: [
@@ -100,15 +107,43 @@ describe("the click on a share's card", () => {
   it("sends nothing without the tick, keeps the card up, and sends once with it", async () => {
     const { h, taskId, card, send } = await shown();
     const button = card.actions.find((action) => action.effect)?.id ?? "";
-    expect(() => h.supervisor.cardActions.act(card.id, button)).toThrow(CardChoiceUnavailableError);
+    const press = pressOn(card.offerId);
+    expect(() => h.supervisor.cardActions.act(card.id, button, "chrome", undefined, press)).toThrow(
+      CardChoiceUnavailableError,
+    );
     expect(send).not.toHaveBeenCalled();
     expect(h.supervisor.cards.get(card.id)).toBeDefined();
-    h.supervisor.cardActions.act(card.id, button, "chrome", {
-      answers: [{ name: "inf-share-agreement", values: ["accept"], changed: true }],
-    });
+    h.supervisor.cardActions.act(card.id, button, "chrome", TICKED, press);
     await tick();
     expect(send).toHaveBeenCalledTimes(1);
     expect(send).toHaveBeenCalledWith(taskId, ASK.id);
+  });
+
+  it("sends nothing for a press on an older draft than the card now shows", async () => {
+    const { h, taskId, card, send } = await shown();
+    const button = card.actions.find((action) => action.effect)?.id ?? "";
+    const later = { ...ASK, id: "ask-share-later", at: 2 };
+    h.tasks.delivery.keepWriteAsk(taskId, later);
+    await h.specs[0]?.onCard?.({
+      id: "share-review",
+      title: "Take Tokyo clock back?",
+      body: "<p>Reworded after your note.</p>",
+      actions: [
+        { id: "", label: "", effect: { kind: "request_write", ask: later.id }, default: true },
+        { id: "not-now", label: "Not now" },
+      ],
+    });
+    await tick();
+    const now = h.supervisor.cards.get(card.id);
+    expect(now?.actions.find((action) => action.effect)?.id).toBe(button);
+    for (const press of [undefined, pressOn(undefined), pressOn(card.offerId)])
+      expect(() => h.supervisor.cardActions.act(card.id, button, "chrome", TICKED, press)).toThrow(
+        CardChoiceUnavailableError,
+      );
+    expect(send).not.toHaveBeenCalled();
+    h.supervisor.cardActions.act(card.id, button, "chrome", TICKED, pressOn(now?.offerId));
+    await tick();
+    expect(send).toHaveBeenCalledWith(taskId, later.id);
   });
 
   it("lets Not now through without the tick", async () => {

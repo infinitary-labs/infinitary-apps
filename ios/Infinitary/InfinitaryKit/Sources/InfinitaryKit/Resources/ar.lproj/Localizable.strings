@@ -3124,6 +3124,7 @@
 "listingStripFileNew" = "جديد";
 "listingStripFileSame" = "بلا تغيير";
 "listingStripFiles" = "كل ملف سيصبح علنيًا. افتح أي ملف لقراءته كاملًا.";
+"listingStripFork" = "يأتي طلب السحب من نسخة علنية من %1$@ في حسابك على GitHub. تنشئ نقرتك هذه النسخة إن لم تكن لديك.";
 "listingStripHeading" = "نقرتك تنشر هذا على GitHub ليقرأه أي شخص";
 "listingStripListing" = "الإدراج كما سيظهر علنًا";
 "listingStripMeantPublic" = "كلمات عنك ستصبح علنية معه";

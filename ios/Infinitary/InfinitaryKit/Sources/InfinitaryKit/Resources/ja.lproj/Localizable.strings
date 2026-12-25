@@ -8338,7 +8338,7 @@
 "settingsSpendMonth" = "今月は約%1$@(推定)";
 "settingsSpendNoEstimate" = "今月の推定はありません";
 "settingsSpendNothing" = "今月の記録はありません";
-"settingsSteppedDownKept" = "このコンピューターはその間の自分の記録を別に取っておき、二度と開きません。";
+"settingsSteppedDownKept" = "このコンピューターはその間の自分の記録を別の場所に移しました。その記録が再び開かれることはありません。";
 "settingsSteppedDownLabel" = "引き渡し済み";
 "settingsSteppedDownNothing" = "ありません。%1$@ はこのコンピューターが保存した内容をすべて持っていました。";
 "settingsSteppedDownSay" = "このコンピューターは、%1$@ が %2$@ 時点のコピーから引き継ぐまで一等航海士を実行していました。その後このコンピューターが保存した内容は %1$@ に届いていません:";

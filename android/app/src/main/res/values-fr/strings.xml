@@ -9856,7 +9856,7 @@
         <item quantity="other">%1$s réponses n’avaient pas de prix</item>
     </plurals>
     <string name="settingsSpendNothing">Rien d’enregistré ce mois-ci</string>
-    <string name="settingsSteppedDownKept">Cet ordinateur met de côté sa propre fiche de cette période, et rien ne la rouvre.</string>
+    <string name="settingsSteppedDownKept">Cet ordinateur a mis de côté sa propre fiche de cette période, et rien ne la rouvre.</string>
     <string name="settingsSteppedDownLabel">Relayé</string>
     <string name="settingsSteppedDownNothing">Rien : %1$s avait tout ce que cet ordinateur a enregistré.</string>
     <string name="settingsSteppedDownSay">Cet ordinateur a fait tourner votre second jusqu’à ce que %1$s prenne le relais depuis sa copie de %2$s. Ce que cet ordinateur a enregistré ensuite n’a jamais atteint %1$s :</string>

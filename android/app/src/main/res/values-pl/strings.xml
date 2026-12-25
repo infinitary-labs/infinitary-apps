@@ -10159,7 +10159,7 @@
         <item quantity="other">%1$s odpowiedzi nie miało ceny</item>
     </plurals>
     <string name="settingsSpendNothing">Nic nie zapisano w tym miesiącu</string>
-    <string name="settingsSteppedDownKept">Ten komputer przechowuje osobno własny zapis z tamtego czasu i nic go już nie otworzy.</string>
+    <string name="settingsSteppedDownKept">Ten komputer odłożył na bok własny zapis z tamtego czasu i nic go już nie otworzy.</string>
     <string name="settingsSteppedDownLabel">Rola oddana</string>
     <string name="settingsSteppedDownNothing">Nic: komputer %1$s miał wszystko, co zapisał ten komputer.</string>
     <string name="settingsSteppedDownSay">Na tym komputerze działał twój pierwszy oficer, dopóki komputer %1$s nie przejął pracy na podstawie swojej kopii (%2$s). To, co ten komputer zapisał później, nigdy nie dotarło na komputer %1$s:</string>

@@ -9250,7 +9250,7 @@
         <item quantity="other">%1$s câu trả lời không có giá</item>
     </plurals>
     <string name="settingsSpendNothing">Tháng này chưa ghi nhận gì</string>
-    <string name="settingsSteppedDownKept">Máy tính này giữ riêng hồ sơ của khoảng thời gian đó ở một bên, và không có gì mở lại nữa.</string>
+    <string name="settingsSteppedDownKept">Máy tính này đã để riêng hồ sơ của khoảng thời gian đó, và không có gì mở lại nữa.</string>
     <string name="settingsSteppedDownLabel">Đã nhường quyền</string>
     <string name="settingsSteppedDownNothing">Không có gì: %1$s đã có mọi thứ máy tính này lưu.</string>
     <string name="settingsSteppedDownSay">Máy tính này đã chạy thuyền phó cho đến khi %1$s tiếp quản từ bản sao lúc %2$s. Những gì máy tính này lưu sau đó chưa bao giờ tới %1$s:</string>

@@ -354,7 +354,8 @@ Vous y trouvez **Prendre le relais** pour chaque ordinateur qui peut faire tourn
 
 Quand l’ordinateur perdu revient, il cesse de faire tourner votre second et garde une copie à la place.
 Sous **Relayé**, ses Réglages → **Appareils** listent ce qu’il a enregistré après la copie, qui n’a jamais atteint votre second.
-Il garde cette fiche de côté, et rien ne l’ouvre de nouveau.
+Il a mis cette fiche de côté, et rien ne l’ouvre de nouveau.
+Pour libérer son espace, retirez-la sous **Anciennes copies d’un déplacement** dans Réglages → **Général**.
 
 Si deux ordinateurs disent tous deux faire tourner votre second, Réglages → **Appareils** demande sous **Deux seconds** : **Garder celui-ci**, ou garder l’autre.
 Dans une autre fenêtre, chaque bouton indique le nom de l’ordinateur que vous garderez.

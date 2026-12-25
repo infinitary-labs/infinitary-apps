@@ -8338,7 +8338,7 @@
 "settingsSpendMonth" = "Etwa %1$@ diesen Monat, geschätzt";
 "settingsSpendNoEstimate" = "Diesen Monat keine Schätzung";
 "settingsSpendNothing" = "Diesen Monat nichts erfasst";
-"settingsSteppedDownKept" = "Dieser Computer legt sein eigenes Protokoll dieser Zeit beiseite, und nichts öffnet es wieder.";
+"settingsSteppedDownKept" = "Dieser Computer hat sein eigenes Protokoll dieser Zeit beiseitegelegt, und nichts öffnet es wieder.";
 "settingsSteppedDownLabel" = "Abgegeben";
 "settingsSteppedDownNothing" = "Nichts: %1$@ hatte alles, was dieser Computer speicherte.";
 "settingsSteppedDownSay" = "Dieser Computer führte deinen ersten Offizier aus, bis %1$@ von seiner Kopie, Stand %2$@, übernahm. Was dieser Computer danach speicherte, hat %1$@ nie erreicht:";

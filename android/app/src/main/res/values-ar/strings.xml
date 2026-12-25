@@ -10765,7 +10765,7 @@
         <item quantity="other">%1$s رد بلا سعر</item>
     </plurals>
     <string name="settingsSpendNothing">لم يُسجَّل شيء هذا الشهر</string>
-    <string name="settingsSteppedDownKept">يضع هذا الحاسوب سجله الخاص بتلك الفترة جانبًا، ولا شيء يفتحه مرة أخرى.</string>
+    <string name="settingsSteppedDownKept">وضع هذا الحاسوب سجله الخاص بتلك الفترة جانبًا، ولا شيء يفتحه مرة أخرى.</string>
     <string name="settingsSteppedDownLabel">تخلّى عن الدور</string>
     <string name="settingsSteppedDownNothing">لا شيء: كان لدى %1$s كل ما حفظه هذا الحاسوب.</string>
     <string name="settingsSteppedDownSay">كان هذا الحاسوب يشغّل نائب القبطان حتى تولى %1$s من نسخته العائدة إلى %2$s. ما حفظه هذا الحاسوب بعد ذلك لم يصل إلى %1$s قط:</string>

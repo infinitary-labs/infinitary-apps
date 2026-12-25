@@ -354,7 +354,8 @@ Ahí se ofrece **Tomar el relevo** para cada computadora que puede ejecutar a tu
 
 Cuando la computadora que se perdió vuelve, deja de ejecutar a tu primer oficial y guarda una copia en su lugar.
 En **Relevado**, su Configuración → **Dispositivos** enumera lo que guardó después de la copia, que nunca llegó a tu primer oficial.
-Guarda ese registro aparte, y nada vuelve a abrirlo.
+Apartó ese registro, y nada vuelve a abrirlo.
+Para liberar su espacio, elimínalo en **Copias antiguas de una mudanza**, en Configuración → **General**.
 
 Si dos computadoras dicen que ejecutan a tu primer oficial, Configuración → **Dispositivos** pregunta en **Dos primeros oficiales**: **Conservar este**, o conservar el otro.
 En otra ventana, cada botón indica el nombre de la computadora que conservarás.

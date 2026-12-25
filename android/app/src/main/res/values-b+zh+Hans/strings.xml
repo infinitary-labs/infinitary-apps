@@ -9250,7 +9250,7 @@
         <item quantity="other">%1$s 次回复没有价格</item>
     </plurals>
     <string name="settingsSpendNothing">本月暂无记录</string>
-    <string name="settingsSteppedDownKept">这台电脑把那段时间自己的记录另外存放，不会再打开。</string>
+    <string name="settingsSteppedDownKept">这台电脑已把那段时间自己的记录移到一旁，不会再打开。</string>
     <string name="settingsSteppedDownLabel">已交接</string>
     <string name="settingsSteppedDownNothing">没有：%1$s 拥有这台电脑保存的全部内容。</string>
     <string name="settingsSteppedDownSay">在 %1$s 从 %2$s 的副本接手之前，这台电脑一直运行你的大副。此后这台电脑保存的内容从未到达 %1$s：</string>

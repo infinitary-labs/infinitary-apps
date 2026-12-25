@@ -10159,7 +10159,7 @@
         <item quantity="other">%1$s odpovědí nemělo cenu</item>
     </plurals>
     <string name="settingsSpendNothing">Tento měsíc nic nezaznamenáno</string>
-    <string name="settingsSteppedDownKept">Tento počítač si vlastní záznam z té doby uchová stranou a nic ho znovu neotevře.</string>
+    <string name="settingsSteppedDownKept">Tento počítač odložil vlastní záznam z té doby stranou a nic ho znovu neotevře.</string>
     <string name="settingsSteppedDownLabel">Role předána</string>
     <string name="settingsSteppedDownNothing">Nic: počítač %1$s měl vše, co tento počítač uložil.</string>
     <string name="settingsSteppedDownSay">Tento počítač spouštěl vašeho prvního důstojníka, dokud jeho roli nepřevzal počítač %1$s ze své kopie (stav: %2$s). Co tento počítač uložil potom, se k počítači %1$s nikdy nedostalo:</string>

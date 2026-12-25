@@ -2771,7 +2771,7 @@
     "other": "{count} replies had no price"
   },
   "settingsSpendNothing": "Nothing recorded this month",
-  "settingsSteppedDownKept": "This computer keeps its own record of that time set aside, and nothing opens it again.",
+  "settingsSteppedDownKept": "This computer set its own record of that time aside, and nothing opens it again.",
   "settingsSteppedDownLabel": "Stepped down",
   "settingsSteppedDownNothing": "Nothing: {name} had everything this computer saved.",
   "settingsSteppedDownSay": "This computer ran your first mate until {name} took over from its copy of {when}. What this computer saved after that never reached {name}:",

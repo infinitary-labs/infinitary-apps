@@ -8338,7 +8338,7 @@
 "settingsSpendMonth" = "Cerca de %1$@ este mês, estimado";
 "settingsSpendNoEstimate" = "Sem estimativa este mês";
 "settingsSpendNothing" = "Nada registrado este mês";
-"settingsSteppedDownKept" = "Este computador guarda à parte o próprio registro desse período, e nada o abre de novo.";
+"settingsSteppedDownKept" = "Este computador pôs de lado o próprio registro desse período, e nada o abre de novo.";
 "settingsSteppedDownLabel" = "Passou o posto";
 "settingsSteppedDownNothing" = "Nada: %1$@ tinha tudo o que este computador salvou.";
 "settingsSteppedDownSay" = "Este computador executou seu imediato até %1$@ assumir a partir da cópia de %2$@. O que este computador salvou depois nunca chegou a %1$@:";

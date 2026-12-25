@@ -8338,7 +8338,7 @@
 "settingsSpendMonth" = "Khoảng %1$@ tháng này, ước tính";
 "settingsSpendNoEstimate" = "Chưa có ước tính tháng này";
 "settingsSpendNothing" = "Tháng này chưa ghi nhận gì";
-"settingsSteppedDownKept" = "Máy tính này giữ riêng hồ sơ của khoảng thời gian đó ở một bên, và không có gì mở lại nữa.";
+"settingsSteppedDownKept" = "Máy tính này đã để riêng hồ sơ của khoảng thời gian đó, và không có gì mở lại nữa.";
 "settingsSteppedDownLabel" = "Đã nhường quyền";
 "settingsSteppedDownNothing" = "Không có gì: %1$@ đã có mọi thứ máy tính này lưu.";
 "settingsSteppedDownSay" = "Máy tính này đã chạy thuyền phó cho đến khi %1$@ tiếp quản từ bản sao lúc %2$@. Những gì máy tính này lưu sau đó chưa bao giờ tới %1$@:";

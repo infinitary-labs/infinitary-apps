@@ -2771,7 +2771,7 @@
     "other": "{count} Antworten hatten keinen Preis"
   },
   "settingsSpendNothing": "Diesen Monat nichts erfasst",
-  "settingsSteppedDownKept": "Dieser Computer legt sein eigenes Protokoll dieser Zeit beiseite, und nichts öffnet es wieder.",
+  "settingsSteppedDownKept": "Dieser Computer hat sein eigenes Protokoll dieser Zeit beiseitegelegt, und nichts öffnet es wieder.",
   "settingsSteppedDownLabel": "Abgegeben",
   "settingsSteppedDownNothing": "Nichts: {name} hatte alles, was dieser Computer speicherte.",
   "settingsSteppedDownSay": "Dieser Computer führte deinen ersten Offizier aus, bis {name} von seiner Kopie, Stand {when}, übernahm. Was dieser Computer danach speicherte, hat {name} nie erreicht:",

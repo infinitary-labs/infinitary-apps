@@ -2831,7 +2831,7 @@
     "other": "{count} respostas não tinham preço"
   },
   "settingsSpendNothing": "Nada registrado este mês",
-  "settingsSteppedDownKept": "Este computador guarda à parte o próprio registro desse período, e nada o abre de novo.",
+  "settingsSteppedDownKept": "Este computador pôs de lado o próprio registro desse período, e nada o abre de novo.",
   "settingsSteppedDownLabel": "Passou o posto",
   "settingsSteppedDownNothing": "Nada: {name} tinha tudo o que este computador salvou.",
   "settingsSteppedDownSay": "Este computador executou seu imediato até {name} assumir a partir da cópia de {when}. O que este computador salvou depois nunca chegou a {name}:",

@@ -8338,7 +8338,7 @@
 "settingsSpendMonth" = "Tento měsíc odhadem %1$@";
 "settingsSpendNoEstimate" = "Tento měsíc bez odhadu";
 "settingsSpendNothing" = "Tento měsíc nic nezaznamenáno";
-"settingsSteppedDownKept" = "Tento počítač si vlastní záznam z té doby uchová stranou a nic ho znovu neotevře.";
+"settingsSteppedDownKept" = "Tento počítač odložil vlastní záznam z té doby stranou a nic ho znovu neotevře.";
 "settingsSteppedDownLabel" = "Role předána";
 "settingsSteppedDownNothing" = "Nic: počítač %1$@ měl vše, co tento počítač uložil.";
 "settingsSteppedDownSay" = "Tento počítač spouštěl vašeho prvního důstojníka, dokud jeho roli nepřevzal počítač %1$@ ze své kopie (stav: %2$@). Co tento počítač uložil potom, se k počítači %1$@ nikdy nedostalo:";

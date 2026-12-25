@@ -2831,7 +2831,7 @@
     "other": "{count} réponses n’avaient pas de prix"
   },
   "settingsSpendNothing": "Rien d’enregistré ce mois-ci",
-  "settingsSteppedDownKept": "Cet ordinateur met de côté sa propre fiche de cette période, et rien ne la rouvre.",
+  "settingsSteppedDownKept": "Cet ordinateur a mis de côté sa propre fiche de cette période, et rien ne la rouvre.",
   "settingsSteppedDownLabel": "Relayé",
   "settingsSteppedDownNothing": "Rien : {name} avait tout ce que cet ordinateur a enregistré.",
   "settingsSteppedDownSay": "Cet ordinateur a fait tourner votre second jusqu’à ce que {name} prenne le relais depuis sa copie de {when}. Ce que cet ordinateur a enregistré ensuite n’a jamais atteint {name} :",

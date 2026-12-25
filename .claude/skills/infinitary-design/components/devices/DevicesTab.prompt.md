@@ -471,7 +471,7 @@ On a Mac that was the first mate's computer until a copy took over, Controlling 
 One `--fg-2` sentence, "This Mac ran your first mate until Mac Studio took over from its copy of 9:05.
 What this Mac saved after that never reached Mac Studio:", says which computer took over and from when its copy was.
 A box lists the newest task feed lines this Mac saved after that copy, one row each with a `warn` dot: the task's title as the name, then the line and its time in `--fg-2`; with none, one row with an `ok` dot reads "Nothing: Mac Studio had everything this Mac saved."
-A last `--fg-2` sentence says this Mac keeps its own record of that time set aside, and nothing opens it again.
+A last `--fg-2` sentence says this Mac set its own record of that time aside, and nothing opens it again; it never says the record is still there, since a person can remove it in Settings, General.
 
 **Work that could not join.**
 The work service on the first mate's own computer, whose work could not join the first mate at its start (`docs/devices.md`, "Work a move left beside the first mate"), keeps its own row, and its first strip, in `--warn` with no button, reads "Its work could not join your first mate on the same computer, so it keeps running as before.

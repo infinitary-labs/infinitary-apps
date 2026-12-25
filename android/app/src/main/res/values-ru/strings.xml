@@ -10159,7 +10159,7 @@
         <item quantity="other">У %1$s ответа не было цены</item>
     </plurals>
     <string name="settingsSpendNothing">В этом месяце ничего не записано</string>
-    <string name="settingsSteppedDownKept">Этот компьютер хранит собственную запись о том времени отдельно, и ничто её больше не откроет.</string>
+    <string name="settingsSteppedDownKept">Этот компьютер отложил собственную запись о том времени в сторону, и ничто её больше не откроет.</string>
     <string name="settingsSteppedDownLabel">Роль передана</string>
     <string name="settingsSteppedDownNothing">Ничего: у компьютера %1$s есть всё, что сохранил этот компьютер.</string>
     <string name="settingsSteppedDownSay">Этот компьютер запускал вашего старпома, пока компьютер %1$s не принял роль по своей копии, сделанной %2$s. То, что этот компьютер сохранил после этого, так и не попало на компьютер %1$s:</string>

@@ -354,7 +354,8 @@ It offers **Take over** for each computer that can run your first mate, then ask
 
 When the computer that was lost comes back, it stops running your first mate and keeps a copy instead.
 Under **Stepped down**, its Settings → **Devices** lists what it saved after the copy, which never reached your first mate.
-It keeps that record set aside, and nothing opens it again.
+It set that record aside, and nothing opens it again.
+To free its space, remove it under **Old copies from a move** in Settings → **General**.
 
 If two computers both say they run your first mate, Settings → **Devices** asks under **Two first mates**: **Keep this one**, or keep the other.
 In another window, both buttons name the computer you would keep.

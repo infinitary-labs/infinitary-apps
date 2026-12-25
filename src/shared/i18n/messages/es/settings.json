@@ -2831,7 +2831,7 @@
     "other": "{count} respuestas no tenían precio"
   },
   "settingsSpendNothing": "Nada registrado este mes",
-  "settingsSteppedDownKept": "Esta computadora aparta su propio registro de ese tiempo, y nada lo vuelve a abrir.",
+  "settingsSteppedDownKept": "Esta computadora apartó su propio registro de ese tiempo, y nada lo vuelve a abrir.",
   "settingsSteppedDownLabel": "Relevado",
   "settingsSteppedDownNothing": "Nada: {name} tenía todo lo que guardó esta computadora.",
   "settingsSteppedDownSay": "Esta computadora ejecutó a tu primer oficial hasta que {name} tomó el relevo desde su copia de {when}. Lo que esta computadora guardó después nunca llegó a {name}:",

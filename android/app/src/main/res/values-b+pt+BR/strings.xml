@@ -9856,7 +9856,7 @@
         <item quantity="other">%1$s respostas não tinham preço</item>
     </plurals>
     <string name="settingsSpendNothing">Nada registrado este mês</string>
-    <string name="settingsSteppedDownKept">Este computador guarda à parte o próprio registro desse período, e nada o abre de novo.</string>
+    <string name="settingsSteppedDownKept">Este computador pôs de lado o próprio registro desse período, e nada o abre de novo.</string>
     <string name="settingsSteppedDownLabel">Passou o posto</string>
     <string name="settingsSteppedDownNothing">Nada: %1$s tinha tudo o que este computador salvou.</string>
     <string name="settingsSteppedDownSay">Este computador executou seu imediato até %1$s assumir a partir da cópia de %2$s. O que este computador salvou depois nunca chegou a %1$s:</string>

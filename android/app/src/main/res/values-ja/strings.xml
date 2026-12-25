@@ -9250,7 +9250,7 @@
         <item quantity="other">%1$s件の返答に価格がありませんでした</item>
     </plurals>
     <string name="settingsSpendNothing">今月の記録はありません</string>
-    <string name="settingsSteppedDownKept">このコンピューターはその間の自分の記録を別に取っておき、二度と開きません。</string>
+    <string name="settingsSteppedDownKept">このコンピューターはその間の自分の記録を別の場所に移しました。その記録が再び開かれることはありません。</string>
     <string name="settingsSteppedDownLabel">引き渡し済み</string>
     <string name="settingsSteppedDownNothing">ありません。%1$s はこのコンピューターが保存した内容をすべて持っていました。</string>
     <string name="settingsSteppedDownSay">このコンピューターは、%1$s が %2$s 時点のコピーから引き継ぐまで一等航海士を実行していました。その後このコンピューターが保存した内容は %1$s に届いていません:</string>

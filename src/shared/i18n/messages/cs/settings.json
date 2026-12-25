@@ -2891,7 +2891,7 @@
     "other": "{count} odpovědí nemělo cenu"
   },
   "settingsSpendNothing": "Tento měsíc nic nezaznamenáno",
-  "settingsSteppedDownKept": "Tento počítač si vlastní záznam z té doby uchová stranou a nic ho znovu neotevře.",
+  "settingsSteppedDownKept": "Tento počítač odložil vlastní záznam z té doby stranou a nic ho znovu neotevře.",
   "settingsSteppedDownLabel": "Role předána",
   "settingsSteppedDownNothing": "Nic: počítač {name} měl vše, co tento počítač uložil.",
   "settingsSteppedDownSay": "Tento počítač spouštěl vašeho prvního důstojníka, dokud jeho roli nepřevzal počítač {name} ze své kopie (stav: {when}). Co tento počítač uložil potom, se k počítači {name} nikdy nedostalo:",

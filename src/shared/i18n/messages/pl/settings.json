@@ -2891,7 +2891,7 @@
     "other": "{count} odpowiedzi nie miało ceny"
   },
   "settingsSpendNothing": "Nic nie zapisano w tym miesiącu",
-  "settingsSteppedDownKept": "Ten komputer przechowuje osobno własny zapis z tamtego czasu i nic go już nie otworzy.",
+  "settingsSteppedDownKept": "Ten komputer odłożył na bok własny zapis z tamtego czasu i nic go już nie otworzy.",
   "settingsSteppedDownLabel": "Rola oddana",
   "settingsSteppedDownNothing": "Nic: komputer {name} miał wszystko, co zapisał ten komputer.",
   "settingsSteppedDownSay": "Na tym komputerze działał twój pierwszy oficer, dopóki komputer {name} nie przejął pracy na podstawie swojej kopii ({when}). To, co ten komputer zapisał później, nigdy nie dotarło na komputer {name}:",

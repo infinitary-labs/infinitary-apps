@@ -284911,37 +284911,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSteppedDownKept() {
     switch (currentLanguage()) {
       case "ar":
-        return `يضع هذا الحاسوب سجله الخاص بتلك الفترة جانبًا، ولا شيء يفتحه مرة أخرى.`;
+        return `وضع هذا الحاسوب سجله الخاص بتلك الفترة جانبًا، ولا شيء يفتحه مرة أخرى.`;
       case "cs":
-        return `Tento počítač si vlastní záznam z té doby uchová stranou a nic ho znovu neotevře.`;
+        return `Tento počítač odložil vlastní záznam z té doby stranou a nic ho znovu neotevře.`;
       case "de":
-        return `Dieser Computer legt sein eigenes Protokoll dieser Zeit beiseite, und nichts öffnet es wieder.`;
+        return `Dieser Computer hat sein eigenes Protokoll dieser Zeit beiseitegelegt, und nichts öffnet es wieder.`;
       case "es":
-        return `Esta computadora aparta su propio registro de ese tiempo, y nada lo vuelve a abrir.`;
+        return `Esta computadora apartó su propio registro de ese tiempo, y nada lo vuelve a abrir.`;
       case "fr":
-        return `Cet ordinateur met de côté sa propre fiche de cette période, et rien ne la rouvre.`;
+        return `Cet ordinateur a mis de côté sa propre fiche de cette période, et rien ne la rouvre.`;
       case "ja":
-        return `このコンピューターはその間の自分の記録を別に取っておき、二度と開きません。`;
+        return `このコンピューターはその間の自分の記録を別の場所に移しました。その記録が再び開かれることはありません。`;
       case "ko":
-        return `이 컴퓨터는 그 기간의 자기 기록을 따로 보관하고, 다시 열지 않아요.`;
+        return `이 컴퓨터는 그 기간의 자기 기록을 따로 옮겨 두었고, 다시 열지 않아요.`;
       case "pl":
-        return `Ten komputer przechowuje osobno własny zapis z tamtego czasu i nic go już nie otworzy.`;
+        return `Ten komputer odłożył na bok własny zapis z tamtego czasu i nic go już nie otworzy.`;
       case "pt-BR":
-        return `Este computador guarda à parte o próprio registro desse período, e nada o abre de novo.`;
+        return `Este computador pôs de lado o próprio registro desse período, e nada o abre de novo.`;
       case "ru":
-        return `Этот компьютер хранит собственную запись о том времени отдельно, и ничто её больше не откроет.`;
+        return `Этот компьютер отложил собственную запись о том времени в сторону, и ничто её больше не откроет.`;
       case "vi":
-        return `Máy tính này giữ riêng hồ sơ của khoảng thời gian đó ở một bên, và không có gì mở lại nữa.`;
+        return `Máy tính này đã để riêng hồ sơ của khoảng thời gian đó, và không có gì mở lại nữa.`;
       case "zh-Hans":
-        return `这台电脑把那段时间自己的记录另外存放，不会再打开。`;
+        return `这台电脑已把那段时间自己的记录移到一旁，不会再打开。`;
       case "zh-Hant":
-        return `這台電腦把那段時間自己的紀錄另外存放，不會再打開。`;
+        return `這台電腦已把那段時間自己的紀錄移到一旁，不會再打開。`;
       case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ ķééþš îţš öŵñ ŕéçöŕð öƒ ţĥáţ ţîɱé šéţ ášîðé, áñð ñöţĥîñĝ öþéñš îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥîš çöɱþûţéŕ šéţ îţš öŵñ ŕéçöŕð öƒ ţĥáţ ţîɱé ášîðé, áñð ñöţĥîñĝ öþéñš îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮This computer keeps its own record of that time set aside, and nothing opens it again.‬`;
+        return `‮This computer set its own record of that time aside, and nothing opens it again.‬`;
     }
-    return `This computer keeps its own record of that time set aside, and nothing opens it again.`;
+    return `This computer set its own record of that time aside, and nothing opens it again.`;
   }
   function settingsSteppedDownLabel() {
     switch (currentLanguage()) {

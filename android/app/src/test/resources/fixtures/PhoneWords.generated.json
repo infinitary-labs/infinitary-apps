@@ -7894,7 +7894,7 @@
   {"said":{"m":"settingsSpendNoPrice","a":{"count":2}},"words":"2 replies had no price"},
   {"said":{"m":"settingsSpendNoPrice","a":{"count":1234}},"words":"1,234 replies had no price"},
   {"said":{"m":"settingsSpendNothing"},"words":"Nothing recorded this month"},
-  {"said":{"m":"settingsSteppedDownKept"},"words":"This computer keeps its own record of that time set aside, and nothing opens it again."},
+  {"said":{"m":"settingsSteppedDownKept"},"words":"This computer set its own record of that time aside, and nothing opens it again."},
   {"said":{"m":"settingsSteppedDownLabel"},"words":"Stepped down"},
   {"said":{"m":"settingsSteppedDownNothing","a":{"name":"‹name›"}},"words":"Nothing: ‹name› had everything this computer saved."},
   {"said":{"m":"settingsSteppedDownSay","a":{"name":"‹name›","when":"‹when›"}},"words":"This computer ran your first mate until ‹name› took over from its copy of ‹when›. What this computer saved after that never reached ‹name›:"},

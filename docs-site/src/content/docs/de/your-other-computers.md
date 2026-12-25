@@ -354,7 +354,8 @@ Dort steht **Übernehmen** für jeden Computer, der deinen ersten Offizier ausf�
 
 Wenn der Computer, der verloren war, zurückkommt, führt er deinen ersten Offizier nicht mehr aus und behält stattdessen eine Kopie.
 Unter **Abgegeben** listen seine Einstellungen → **Geräte** auf, was er nach der Kopie gespeichert hat und was deinen ersten Offizier nie erreicht hat.
-Er legt dieses Protokoll beiseite, und nichts öffnet es je wieder.
+Er hat dieses Protokoll beiseitegelegt, und nichts öffnet es je wieder.
+Um seinen Platz freizugeben, entferne es unter **Alte Kopien von einem Umzug** in Einstellungen → **Allgemein**.
 
 Wenn zwei Computer beide sagen, dass sie deinen ersten Offizier ausführen, fragt dich Einstellungen → **Geräte** unter **Zwei erste Offiziere**: **Diesen behalten** oder den anderen behalten.
 In einem anderen Fenster nennt jede Taste den Computer, den du damit behältst.

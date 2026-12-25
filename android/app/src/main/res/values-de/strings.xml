@@ -9553,7 +9553,7 @@
         <item quantity="other">%1$s Antworten hatten keinen Preis</item>
     </plurals>
     <string name="settingsSpendNothing">Diesen Monat nichts erfasst</string>
-    <string name="settingsSteppedDownKept">Dieser Computer legt sein eigenes Protokoll dieser Zeit beiseite, und nichts öffnet es wieder.</string>
+    <string name="settingsSteppedDownKept">Dieser Computer hat sein eigenes Protokoll dieser Zeit beiseitegelegt, und nichts öffnet es wieder.</string>
     <string name="settingsSteppedDownLabel">Abgegeben</string>
     <string name="settingsSteppedDownNothing">Nichts: %1$s hatte alles, was dieser Computer speicherte.</string>
     <string name="settingsSteppedDownSay">Dieser Computer führte deinen ersten Offizier aus, bis %1$s von seiner Kopie, Stand %2$s, übernahm. Was dieser Computer danach speicherte, hat %1$s nie erreicht:</string>

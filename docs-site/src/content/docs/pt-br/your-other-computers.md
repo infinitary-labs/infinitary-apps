@@ -354,7 +354,8 @@ Ali aparece **Assumir** para cada computador que pode executar seu imediato, e d
 
 Quando o computador que se perdeu volta, ele deixa de executar seu imediato e passa a manter uma cópia.
 Em **Passou o posto**, os Ajustes → **Dispositivos** dele listam o que ele salvou depois da cópia, que nunca chegou ao seu imediato.
-Ele guarda esse registro à parte, e nada o abre de novo.
+Ele pôs esse registro de lado, e nada o abre de novo.
+Para liberar o espaço dele, remova-o em **Cópias antigas de uma mudança**, em Ajustes → **Geral**.
 
 Se dois computadores disserem que executam seu imediato, Ajustes → **Dispositivos** pergunta em **Dois imediatos**: **Manter este**, ou manter o outro.
 Em outra janela, cada botão mostra o nome do computador que você vai manter.

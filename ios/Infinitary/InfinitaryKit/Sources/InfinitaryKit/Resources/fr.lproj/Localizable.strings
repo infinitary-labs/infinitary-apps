@@ -8338,7 +8338,7 @@
 "settingsSpendMonth" = "Environ %1$@ ce mois-ci, estimé";
 "settingsSpendNoEstimate" = "Aucune estimation ce mois-ci";
 "settingsSpendNothing" = "Rien d’enregistré ce mois-ci";
-"settingsSteppedDownKept" = "Cet ordinateur met de côté sa propre fiche de cette période, et rien ne la rouvre.";
+"settingsSteppedDownKept" = "Cet ordinateur a mis de côté sa propre fiche de cette période, et rien ne la rouvre.";
 "settingsSteppedDownLabel" = "Relayé";
 "settingsSteppedDownNothing" = "Rien : %1$@ avait tout ce que cet ordinateur a enregistré.";
 "settingsSteppedDownSay" = "Cet ordinateur a fait tourner votre second jusqu’à ce que %1$@ prenne le relais depuis sa copie de %2$@. Ce que cet ordinateur a enregistré ensuite n’a jamais atteint %1$@ :";

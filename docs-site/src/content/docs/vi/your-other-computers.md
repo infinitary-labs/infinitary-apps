@@ -354,7 +354,8 @@ Khi máy tính nơi thuyền phó của bạn sống ở ngoài tầm với, hã
 
 Khi máy tính đã mất quay lại, nó ngừng chạy thuyền phó của bạn và thay vào đó giữ một bản sao.
 Dưới **Đã nhường quyền**, Cài đặt → **Thiết bị** của máy đó liệt kê những gì nó đã lưu sau bản sao, những thứ chưa bao giờ đến được thuyền phó của bạn.
-Máy giữ hồ sơ đó để riêng, và không có gì mở lại nó.
+Máy đã để riêng hồ sơ đó, và không có gì mở lại nó.
+Để lấy lại dung lượng, hãy xóa nó dưới **Bản sao cũ từ một lần chuyển** trong Cài đặt → **Chung**.
 
 Nếu cả hai máy tính đều nói rằng chúng chạy thuyền phó của bạn, Cài đặt → **Thiết bị** hỏi dưới **Hai thuyền phó**: **Giữ bản này**, hoặc giữ bản kia.
 Trong cửa sổ khác, mỗi nút ghi tên máy tính bạn sẽ giữ.

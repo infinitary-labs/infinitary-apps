@@ -18,7 +18,7 @@ import type { Card } from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { GROK_VOICE_MODEL, LIVE_VOICE_APPROVAL_VERSION } from "../../src/shared/liveVoice";
 import { VOICE_MOVE_REFUSALS } from "../../src/shared/voiceMoves";
-import { cardInFront, seedGrokSubscription } from "../helpers/liveVoiceHome";
+import { cardHandle, cardInFront, resultOf, seedGrokSubscription } from "../helpers/liveVoiceHome";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountRegistry } from "./accountFixtures";
 import { voiceSettled } from "./dictation";
@@ -82,30 +82,10 @@ test.afterEach(async () => {
   standIn = undefined;
 });
 
-/** The result the app gave the voice for one press, once given. */
-const resultOf = (voice: VoiceStandIn, callId: string) =>
-  voice.received.flatMap((message) => {
-    const item = message.item as { type?: string; call_id?: string; output?: string } | undefined;
-    return message.type === "conversation.item.create" &&
-      item?.type === "function_call_output" &&
-      item.call_id === callId
-      ? [item.output ?? ""]
-      : [];
-  })[0];
-
-/**
- * The handle the cards list in the voice's newest instructions gives the card
- * titled `title`, as a real voice reads it there. The list reaches the voice in
- * an update after the call's tools do, so this waits for it.
- */
+/** The card's handle once the cards list names it. */
 async function handleOf(voice: VoiceStandIn, title: string): Promise<string> {
-  const quoted = `"${title}"`;
-  const read = () =>
-    (voice.instructions() ?? "")
-      .split("\n")
-      .find((one) => one.includes(` ${quoted} (`))
-      ?.split(" ")[0] ?? "";
-  await expect.poll(read, { message: `the cards list names the card ${quoted}` }).not.toBe("");
+  const read = () => cardHandle(voice, title);
+  await expect.poll(read, { message: `the cards list names the card "${title}"` }).not.toBe("");
   return read();
 }
 

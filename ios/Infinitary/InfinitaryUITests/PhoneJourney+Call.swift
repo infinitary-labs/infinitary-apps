@@ -9,8 +9,8 @@ extension PhoneJourney {
     /// (tests/helpers/phoneCall.ts), and two first mate cards. The simulator has no microphone to speak into, so the app
     /// sends its own steady test tone as the captain's speech (PhoneCallSound.swift); what the voice says is fixed, so
     /// this shows what the phone and its computer send and draw, never what a real voice says or how a room sounds.
-    /// Completion: the voice hears the tone and reads the card in front; the words, the mute, the spoken message and
-    /// each end show on the phone; and no call is left open at the voice.
+    /// Completion: the voice hears the tone, reads the card in front and brings forward the card it picks; the words, the
+    /// mute, the spoken message and each end show on the phone; and no call is left open at the voice.
     func testCallTheFirstMate() async throws {
         app.launchEnvironment["INFINITARY_TEST_CALL_SPEECH"] = "tone"
         try await launchJoined()
@@ -49,6 +49,9 @@ extension PhoneJourney {
         // Another card in front is the one the voice knows now.
         showCard(other)
         try await callReads("The voice knows the card now in front") { $0.instructions.contains(cardInFront(other)) && !$0.instructions.contains(cardInFront(first)) }
+
+        try await voiceGoesTo(first)
+        try await voiceGoesTo(other)
 
         try await muteAndOpen()
         try await callElsewhere()
@@ -244,16 +247,27 @@ extension PhoneJourney {
         callIsOffered()
     }
 
+    /// SCR-2865's approved plan, part voice-picks-card: the card the voice picks from the cards list comes to the front of
+    /// the phone with no touch, and the voice hears which card that is.
+    private func voiceGoesTo(_ title: String) async throws {
+        _ = try await home("call-go-to", body: title)
+        XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 10), "The voice's go-to never brought \(title) forward: \(app.debugDescription)")
+        try await callReads("The voice hears that \(title) came to the front") {
+            $0.pressed.contains("The card in front now: \"\(title)\"") && $0.instructions.contains(cardInFront(title))
+        }
+    }
+
     private struct CallState {
         let opened: Int, closed: Int, pieces: Int, loud: Int
-        let instructions: String
+        let instructions: String, pressed: String
     }
 
     private func callState() async throws -> CallState {
         let state = try await home("call-state", method: "GET")
         func count(_ key: String) throws -> Int { try XCTUnwrap(state[key] as? Int, "\(state)") }
         return CallState(opened: try count("opened"), closed: try count("closed"), pieces: try count("pieces"), loud: try count("loud"),
-                         instructions: try XCTUnwrap(state["instructions"] as? String))
+                         instructions: try XCTUnwrap(state["instructions"] as? String),
+                         pressed: try XCTUnwrap(state["pressed"] as? String))
     }
 
     /// Reads the computer's side of the call once a second until it holds.

@@ -9,7 +9,7 @@ import {
   GROK_VOICE_MODEL,
   LIVE_VOICE_APPROVAL_VERSION,
 } from "@shared/liveVoice";
-import { seedGrokVoicePicked } from "./liveVoiceHome";
+import { cardHandle, resultOf, seedGrokVoicePicked } from "./liveVoiceHome";
 
 /** The changes a computer from before calls leaves out of its welcome, with the choice attachments that came before them. */
 export const BEFORE_CALLS = [
@@ -46,6 +46,7 @@ const loud = (pcm: Buffer) => {
 };
 
 function phoneCallControls(core: Core, voice: VoiceStandIn) {
+  let press = "";
   const pick = (picked: boolean) => {
     core.services.settings.setLiveVoice({
       ...DEFAULT_LIVE_VOICE,
@@ -64,6 +65,7 @@ function phoneCallControls(core: Core, voice: VoiceStandIn) {
       instructions: voice.instructions() ?? "",
       pieces: speech.length,
       loud: speech.filter(loud).length,
+      pressed: resultOf(voice, press) ?? "",
     };
   };
   /** Answers one of this part's commands; undefined for any other. */
@@ -84,6 +86,14 @@ function phoneCallControls(core: Core, voice: VoiceStandIn) {
       case "POST call-ask":
         voice.askForWork(await body());
         return state();
+      // The voice picks the card with this title from the cards list and goes to it by its handle, as a real voice does.
+      case "POST call-go-to": {
+        const title = await body();
+        const handle = cardHandle(voice, title);
+        if (!handle) throw new Error(`The cards list names no card titled "${title}"`);
+        press = voice.press("cards.go-to", handle);
+        return state();
+      }
       case "POST call-hang-up":
         voice.hangUp();
         return state();

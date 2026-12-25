@@ -32,16 +32,10 @@ import kotlin.math.sin
  * (tests/helpers/phoneCall.ts), and two first mate cards. The captain's speech is a steady tone this journey hands the
  * app in place of its microphone, until the last call, which opens the emulator's own; what the voice says is fixed, so
  * this shows what the phone and its computer send and draw, never what a real voice says or how a room sounds.
- * Completion: Android's microphone question, refused and then allowed; the voice hears the tone and reads the card in
- * front; the words, the mute, the spoken message and each end show on the phone; no call is left open at the voice; and
- * Android's output has played by the time a call's sound counts as open.
+ * Completion: Android's microphone question, refused and then allowed; the voice hears the tone, reads the card in
+ * front and brings forward the card it picks; the words, the mute, the spoken message and each end show on the phone;
+ * no call is left open at the voice; and Android's output has played by the time a call's sound counts as open.
  */
-/**
- * The card note's own title line (`cardNoteText` in `src/core/prompts/liveVoiceCall.ts`): the call also gets the cards
- * list, which names every open card, so a title alone in the instructions no longer says which card is in front.
- */
-private fun cardInFront(title: String) = "Title: \"$title\""
-
 @RunWith(AndroidJUnit4::class)
 class CallJourney : TalkJourney() {
     @After fun ownSoundAgain() { phoneCallSound = ::PhoneCallSound }
@@ -76,6 +70,9 @@ class CallJourney : TalkJourney() {
         // Another card in front is the one the voice knows now.
         showCard(other)
         callReads("The voice knows the card now in front") { cardInFront(other) in it.instructions && cardInFront(JOIN_CARD) !in it.instructions }
+
+        voiceGoesTo(JOIN_CARD)
+        voiceGoesTo(other)
 
         muteAndOpen()
         callElsewhere()
@@ -251,12 +248,24 @@ class CallJourney : TalkJourney() {
         }
     }
 
-    private class CallState(val opened: Int, val closed: Int, val pieces: Int, val loud: Int, val instructions: String) {
-        override fun toString() = "opened $opened, closed $closed, pieces $pieces, loud $loud, told:\n$instructions"
+    private class CallState(val opened: Int, val closed: Int, val pieces: Int, val loud: Int, val instructions: String, val pressed: String) {
+        override fun toString() = "opened $opened, closed $closed, pieces $pieces, loud $loud, pressed: $pressed, told:\n$instructions"
     }
 
     private fun callState(): CallState = home("call-state", method = "GET")
-        .let { CallState(it.getInt("opened"), it.getInt("closed"), it.getInt("pieces"), it.getInt("loud"), it.getString("instructions")) }
+        .let { CallState(it.getInt("opened"), it.getInt("closed"), it.getInt("pieces"), it.getInt("loud"), it.getString("instructions"), it.getString("pressed")) }
+
+    /**
+     * SCR-2865's approved plan, part voice-picks-card: the card the voice picks from the cards list comes to the front of
+     * the phone with no touch, and the voice hears which card that is.
+     */
+    private fun voiceGoesTo(title: String) {
+        home("call-go-to", body = title)
+        cardTitle(title)
+        callReads("The voice hears that $title came to the front") {
+            "The card in front now: \"$title\"" in it.pressed && cardInFront(title) in it.instructions
+        }
+    }
 
     /** Reads the computer's side of the call once a second until it holds. */
     private fun callReads(what: String, holds: (CallState) -> Boolean) {
@@ -295,3 +304,9 @@ class CallJourney : TalkJourney() {
         val CHIP: BySelector = By.res("call-chip")
     }
 }
+
+/**
+ * The card note's own title line (`cardNoteText` in `src/core/prompts/liveVoiceCall.ts`): the call also gets the cards
+ * list, which names every open card, so a title alone in the instructions no longer says which card is in front.
+ */
+private fun cardInFront(title: String) = "Title: \"$title\""

@@ -18,6 +18,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | action (an integration's) | thao tác | "Các thao tác của {name}"; kept apart from "tác vụ" (task). |
 | administrative template (Windows) | mẫu quản trị | The Group Policy editor's own folder names (Administrative Templates, Computer Configuration, Enabled) stay in English, as most administrators see them. |
 | administrator password | Mật khẩu quản trị viên | The account password for sudo, not a password to sign in over SSH. |
+| advice (on a review's findings) | tư vấn | The Advise button: "Tư vấn". |
 | agent plugins | plugin tác nhân | Only the plugins turned on in the person's coding agent; a panel stays "bảng". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | tác nhân dùng AI | "các tác nhân AI" for AI agents in general. |
 | Allow (secrets approval button) | Cho phép | |

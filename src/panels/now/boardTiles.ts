@@ -57,6 +57,12 @@ export const BOARD_LANE_LABELS: Readonly<Record<BoardLane, string>> = {
   },
 };
 
+/** A lane's name led by a capital, "Waiting on you": the words are lowercase for the middle of a line. */
+export function laneName(lane: BoardLane): string {
+  const label = BOARD_LANE_LABELS[lane];
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
 /** The Board view's columns, left to right: the work not yet done. Done · 7d is a list. */
 export const BOARD_FOCUS_COLUMNS = ["backlog", "queued", "working"] as const;
 

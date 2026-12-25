@@ -65,7 +65,6 @@ import {
   BOARD_COLUMN_PAGE,
   BOARD_EMPTY_WORDS,
   BOARD_FOCUS_COLUMNS,
-  BOARD_LANE_LABELS,
   BOARD_LIST_PAGE,
   BOARD_WAITING_SHOWN,
   type BoardEarlier,
@@ -83,6 +82,7 @@ import {
   boardTagRowsOf,
   boardTilesOf,
   failedInBacklog,
+  laneName,
   newInBacklog,
   type TilePoint,
 } from "../boardTiles";
@@ -249,12 +249,6 @@ function filled(worded: string, parts: readonly ReactNode[]): ReactNode[] {
   return worded
     .split(/\uE000(\d+)\uE001/)
     .map((piece, i) => (i % 2 === 0 ? piece : parts[Number(piece)]));
-}
-
-/** A lane's name in a sentence: "Done · 7d", "Waiting on you". */
-function laneName(lane: BoardLane): string {
-  const label = BOARD_LANE_LABELS[lane];
-  return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
 /** How long Find waits for the earlier matches before saying they cannot be read. */
@@ -1322,7 +1316,7 @@ export default function TaskBoardCard({
   const failed = failedInBacklog(tiles);
   const laneHead = (name: BoardLane, extra?: ReactNode) => (
     <div className="fm-board-lane-head" data-board-lane-head={name}>
-      <span className="fm-board-lane-label">{BOARD_LANE_LABELS[name]}</span>
+      <span className="fm-board-lane-label">{laneName(name)}</span>
       <span className="fm-board-n" data-board-count={name}>
         {lane(name).length}
       </span>

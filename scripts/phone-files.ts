@@ -1,6 +1,6 @@
 /**
  * The phone's generated files, which git never holds: every build writes them
- * (docs/testing.md, "The phone's generated files").
+ * (docs/testing/phone-files.md).
  *
  *   node scripts/phone-files.ts             writes them all
  *   node scripts/phone-files.ts --if-none   writes them only when none is written yet

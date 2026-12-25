@@ -140,7 +140,11 @@ Each line is one row: its dot, its task key, its words cut with an ellipsis and 
 Tapping a row opens the line's summary with the whole words and its exact time; tapping a key on the board opens that task's record.
 The list opens at the bottom and follows a new line while the reader is at the bottom, as a chat does; a reader scrolled up stays where they are.
 The native contract constants are generated from `docs/contract.json` with `node scripts/generate-phone-contract.ts`.
-These and the other generated files under `ios/` are not committed, so before opening `ios/Infinitary/Infinitary.xcodeproj` in a fresh clone, or running `swift test` in `InfinitaryKit`, run `pnpm install` at the repository's root, which writes them (`docs/testing.md`, "The phone's generated files").
+These and the other generated files under `ios/` are not committed,
+so before opening `ios/Infinitary/Infinitary.xcodeproj` in a fresh clone,
+or running `swift test` in `InfinitaryKit`,
+run `pnpm install` at the repository's root,
+which writes them (`docs/testing/phone-files.md`).
 After changing what they are written from, run `node scripts/phone-files.ts` again before building.
 Generation also verifies the required native fields in cards, Activity, task boards, records, search, last turns and crewmate transcripts, including the pushed card and task snapshots.
 The shown card reads its thread once and follows numbered `inf:cards:thread` pushes; a newer push supersedes an older thread read.
@@ -1616,7 +1620,14 @@ Runbooks lists the built-in runbooks and the person's own, each with the compute
 Writing a runbook and opening its folder stay on the computer.
 
 Every row and control on these pages is a keyboard stop (`PhoneStopsPage`): the up and down arrows and Tab walk them and keep the one under the ring in view, Return or Space presses it, the left and right arrows step a choice, and Esc or Command-[ goes back one page.
-`tests/phone-settings-pages.test.ts` builds every page from a stand-in computer's answers, read as a paired phone reads them, with the written script; `phonePages.test.ts` owns the grouping by computer; and the settings-pages part of the phone check drives the pages on a home that holds accounts, rules, usage, projects and runbooks (`tests/helpers/phoneSettings.ts`).
+`tests/phone-settings-pages.test.ts` builds every page from a stand-in computer's answers,
+read as a paired phone reads them,
+with the written script;
+`phonePages.test.ts` owns the grouping by computer;
+and the settings-pages part of the phone check drives the pages on a home that holds accounts,
+rules,
+usage,
+projects and runbooks (`tests/helpers/phoneSettings.ts`).
 
 ## Installing on a phone
 

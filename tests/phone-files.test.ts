@@ -136,7 +136,6 @@ describe("the phone's generated files", () => {
     expect(writtenPhoneFiles(root)).toEqual([]);
   });
 
-  // An install only warns, so the code checks are what refuse a generator that fails.
   // An install only warns, so pnpm check is what refuses a generator that fails. It
   // is all a held batch's fix runs on a batch's version (INF-16542).
   it.each([

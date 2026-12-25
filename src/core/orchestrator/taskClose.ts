@@ -423,7 +423,9 @@ export class TaskClosing {
     // stay ends with the close. A stay that already ended, as when a task
     // already done is discarded, is closed again without one.
     const stays = this.host.tasks.stays;
-    const door = await stays.enter(taskId, "close");
+    // An open stay passes in this turn: a close that records before anything yields relies on it.
+    const met = stays.door(taskId, "close");
+    const door = met.kind === "wait" ? await stays.enter(taskId, "close") : met;
     const taker = close.status === "dropped" ? "discard" : "close";
     const took = door.kind === "pass" && stays.hold(taskId).stay > 0 && stays.take(taskId, taker);
     try {

@@ -39,9 +39,7 @@ export function movingOffLine(tasks: MovingTasks, computerId: string): readonly 
  * turn. `closing` asks the door for a task the first time it is asked about,
  * since listing every task that ever closed would read thousands of rows.
  */
-export function homeLineLeaves(
-  tasks: MovingTasks & Pick<TaskService, "stays" | "placement">,
-): {
+export function homeLineLeaves(tasks: MovingTasks & Pick<TaskService, "stays" | "placement">): {
   moving: () => ReadonlySet<string>;
   closing: () => Pick<ReadonlySet<string>, "has">;
 } {

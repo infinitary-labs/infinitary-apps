@@ -785,12 +785,22 @@ export class CrewSessions {
     if (!opening && !replaces && live?.session && !live.turn.closing) return Promise.resolve(live);
     const ran = replaces || live ? undefined : this.core.moves.switchBeforeOpen(taskId);
     if (ran) return ran.then(() => this.core.tasks.get(taskId) ?? this.resumeTask(taskId, actor));
-    const open = async () => {
-      const door = await this.core.options.tasks.stays.enter(taskId, actor);
-      if (door.kind !== "pass") throw new StayRefused(door);
-      return openOnLane(this.core, taskId, { move, restart }, (m, r) =>
-        this.openResumed(taskId, m, r),
-      );
+    const stays = this.core.options.tasks.stays;
+    const open = async (): Promise<TaskRuntime> => {
+      for (;;) {
+        // An open stay passes in this turn: a restart registers its crewmate before this returns.
+        const met = stays.door(taskId, actor);
+        const door = met.kind === "wait" ? await stays.enter(taskId, actor) : met;
+        if (door.kind !== "pass") throw new StayRefused(door);
+        try {
+          return await openOnLane(this.core, taskId, { move, restart }, (m, r) =>
+            this.openResumed(taskId, actor, m, r),
+          );
+        } catch (caught) {
+          // A move took the stay before the crewmate was registered: wait behind it, then open.
+          if (!(caught instanceof StayRefused && caught.answer.kind === "wait")) throw caught;
+        }
+      }
     };
     const resuming = opening ? opening.then(open, open) : open();
     this.resuming.set(taskId, resuming);
@@ -803,6 +813,7 @@ export class CrewSessions {
 
   private async openResumed(
     taskId: string,
+    actor: StayActor,
     move?: MoveTarget,
     restart?: CrewmateRestart,
     /** The computer answered that it holds no conversation to reattach to. */
@@ -1038,6 +1049,11 @@ export class CrewSessions {
     // only reattaches to what is held there. A move's, and an older
     // computer's, which may reattach or open anew, are checked as new.
     const creation = !reattaching;
+    // Asked again with nothing awaited before the crewmate is registered: this
+    // open waited for its turn and its readings, and a move sees no crewmate
+    // to wait for until then, so it may have taken the stay meanwhile.
+    const door = this.core.options.tasks.stays.door(record.id, actor);
+    if (door.kind !== "pass") throw new StayRefused(door);
     // One opened anew on a computer that runs work is marked refused there
     // before it is asked, so a quit or a failure before it is accepted
     // leaves nothing the next open reattaches to (`refusedThere`).
@@ -1084,14 +1100,14 @@ export class CrewSessions {
         this.core.updates.waitForUpdate(record.id, behind);
       // Nothing is held there: a new conversation opens, routed first.
       if (reattaching && caught instanceof NeedsNewConversation)
-        return this.openResumed(taskId, move, restart, true);
+        return this.openResumed(taskId, actor, move, restart, true);
       // A routed open that surely opened nothing - it failed here, or its
       // computer answered that it left nothing new there - passes that model
       // and account over, and routes among the rest with no delivery spent.
       const nothing = machine === LOCAL_MACHINE_ID || caught instanceof NothingOpenedThere;
       if (rerouted && !superseded() && nothing) {
         rerouted.passOver();
-        return this.openResumed(taskId, move, restart, known);
+        return this.openResumed(taskId, actor, move, restart, known);
       }
       if (superseded()) throw caught;
       // One on a model it keeps gives its work back unspent all the same.
@@ -1159,7 +1175,7 @@ export class CrewSessions {
     }
     if (verdict !== "committed") {
       refuse();
-      if (verdict === "again") return this.openResumed(taskId, move, restart, known);
+      if (verdict === "again") return this.openResumed(taskId, actor, move, restart, known);
       if (verdict === "elsewhere") {
         throw new NotAcceptedError(
           "This task's conversation opened on another model or conversation than it asked, so it takes no words.",

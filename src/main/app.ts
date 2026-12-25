@@ -161,6 +161,7 @@ import { appWindows, confirmationWindow, mainWindowOpen, startWindowsOver } from
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
 import { workContext, workEntryStart, workKeepsOwnCopy } from "./workContext";
+import { relaunchWindowOnWayland } from "./wslgWayland";
 
 /**
  * The Electron host (daemon study D1): the window, the security lockdown,
@@ -404,6 +405,15 @@ export async function startApp(
     packaged: app.isPackaged,
     env: process.env,
     choice: userDataChoice,
+  });
+  // Chromium chose its display system before this code ran; under WSLg a visible window starts
+  // this same process again on Wayland, before it takes a lock or opens anything (./wslgWayland.ts).
+  relaunchWindowOnWayland({
+    platform: hostPlatform(),
+    chromiumPlatform: app.commandLine.getSwitchValue("ozone-platform"),
+    argv: process.argv,
+    env: process.env,
+    hidden: windowless || hideWindow,
   });
 
   const desktopScreen = sessionScreen(process.env); // Before a run's own display, which no one sees.

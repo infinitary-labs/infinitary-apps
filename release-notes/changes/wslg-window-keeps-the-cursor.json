@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "wslg-window-keeps-the-cursor",
+      "kind": "fix",
+      "area": "other",
+      "title": "The mouse pointer shows in Infinitary's window in WSL on Windows",
+      "body": "When Infinitary runs in WSL with Windows 11's Linux app window, the mouse pointer now shows as it moves over the window. Before, hover highlights followed the pointer while the pointer itself was invisible. A window started with its display platform chosen on the command line keeps that choice.",
+      "noPicture": "The pointer is Windows' own and a picture of the app's views cannot show it.",
+      "noDocsSite": "The docs site has no page on the window's display under WSL; this fixes a hidden pointer there.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

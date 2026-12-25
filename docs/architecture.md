@@ -1263,6 +1263,10 @@ A unit that needs one takes it from its composer rather than reading the host it
 - Closing: a Mac keeps Infinitary in its Dock; another desktop keeps it working with its icon in the top bar (`src/main/trayIcon.ts`, its mark rendered by `scripts/render-tray-icon.mjs`).
   Pressing that icon, a second launch or a notification's click opens the window again, shown and focused, even one that is there but hidden (`bringWindowForward`, `src/main/runCommand.ts`); a development run quits on either desktop, except one `pnpm dev`'s starter started, which keeps working as the installed app does (`docs/alpha.md`, "Updates from source").
 - Showing a new window: it is made hidden and shows once its page first painted, so it never opens blank; where Chromium draws on Wayland, a compositor sends no frame to a window not yet shown, so it shows once its page finished loading instead (`src/main/showWhenReady.ts`).
+- WSLg's window cursor:
+  WSLg has a Wayland compositor and no Wayland session type, so Chromium chooses X11, whose windows under WSLg hide the mouse pointer while hover highlights still follow it.
+  A visible window that Chromium chose X11 for starts the same process again on Wayland under WSLg, before the data folder's lock or any window (`relaunchWindowOnWayland`, `src/main/wslgWayland.ts`);
+  hidden windows, the run's own display and a platform chosen on the command line keep theirs.
 - Notifications: a click on a card's notification brings the window forward with that card at the front, on every desktop (`docs/view.md`, "Notifications").
   On Windows the app names itself to the system with its app id (`appIdOf`, `src/shared/codeNames.ts`), the one the installer gives its Start menu shortcut, which Windows needs to show the app's notifications as its own.
 - Start at login: a native login item where Electron has one (on Windows naming the program and, for a development run, its app folder), and on Linux an XDG autostart entry named as the data folder is, `$XDG_CONFIG_HOME/autostart/infinitary.desktop` (`infinitary-dev.desktop` for the local dev bundle and an isolated run from source), written by `src/main/host/autostartEntry.ts`.

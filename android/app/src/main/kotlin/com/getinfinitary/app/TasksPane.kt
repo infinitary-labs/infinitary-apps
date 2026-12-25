@@ -10,10 +10,13 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -101,7 +104,7 @@ private const val SEARCH_MOST = 200
  * A long press, or the context-menu key, offers Open record and Pin. Ctrl+Shift+F opens the search from anywhere.
  * What it remembers, its open groups, search, tag and place, the workspace keeps while a record or another tab shows.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, found: () -> Unit, openTask: (String) -> Unit, modifier: Modifier) {
     val palette = LocalPalette.current
@@ -267,7 +270,9 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
     }
 
     Column(modifier.testTag("tasks-pane")) {
-        if (asksOffered && searchOpen) {
+        // While the keyboard is up, a small phone has room for the search's own rows and little else, so the switch steps
+        // aside until it is put away.
+        if (asksOffered && searchOpen && !WindowInsets.isImeVisible) {
             TasksSwitch(asksPicked, { asksPicked = it }, Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4))
         }
         if (searchOpen) {

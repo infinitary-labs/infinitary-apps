@@ -472,7 +472,7 @@ export class PluginInstaller {
       const existing = this.options.records.get(id);
       // Compared before the staged copy moves, so a failed read leaves nothing staged.
       const update =
-        listed && existing?.installedAt
+        listed && existing?.installedAt && existing.version !== manifest.version
           ? {
               name: manifest.name,
               from: existing.version ?? "",
@@ -585,7 +585,10 @@ export class PluginInstaller {
     const target = join(this.options.pluginsDir, id);
     const old = join(this.options.stagingDir, `.old-${id}-${randomUUID()}`);
     // Read before the files move: an update keeps a switch its owner turned off.
-    const listedUpdate = Boolean(previous?.installedAt && staged.listing);
+    // The version already here, asked for again, is an add as its card says.
+    const listedUpdate = Boolean(
+      previous?.installedAt && staged.listing && previous.version !== staged.version,
+    );
     const on = !listedUpdate || this.options.runbooks?.isOn(id);
     await mkdir(this.options.pluginsDir, { recursive: true });
     if (await isDirectory(target)) await rename(target, old);

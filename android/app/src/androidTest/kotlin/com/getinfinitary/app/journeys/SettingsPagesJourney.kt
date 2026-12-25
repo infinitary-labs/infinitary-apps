@@ -447,7 +447,7 @@ class SettingsPagesJourney : TalkJourney() {
         pressWhenOn(remove)
         requireVisible(By.res("runbook-remove-confirm"), "the question's Remove", 20_000).tapWhenStill()
         requireSoon("The added runbook never left the page", 20_000) { device.findObject(book) == null }
-        keeps("runbooks.standup-notes", "null")
+        keeps("runbooks.standup-notes", null)
     }
 
     /**
@@ -769,8 +769,8 @@ class SettingsPagesJourney : TalkJourney() {
         settingsReveal(selector, "$selector").tapWhenStill()
     }
 
-    /** What the computer holds at a dotted path of `settings-state`, read once the page showed the change. */
-    private fun keeps(path: String, expected: String) {
+    /** What the computer holds at a dotted path of `settings-state`, null for nothing there, read once the page showed the change. */
+    private fun keeps(path: String, expected: String?) {
         var kept: String? = null
         requireSoon("The computer keeps $path = $kept, not $expected", 20_000) {
             var value: Any? = home("settings-state", method = "GET")

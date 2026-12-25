@@ -326,7 +326,11 @@ export class RunWatcher {
       const cancelled = runChecksState(read.run) === "cancelled";
       const newer = cancelled ? await this.newerRun(inTurn, taskId, watch, now) : undefined;
       if (!this.current(taskId, watch)) return;
-      const replaced = this.saved(taskId, watch.runId)?.replaced;
+      if (newer) {
+        this.record(taskId, observed());
+        this.moveOn(taskId, watch, newer, now);
+        return;
+      }
       const queue = queueAfter(watch.queue, watch.since, now, waiting, held);
       const current: RunWatch = {
         ...watch,
@@ -356,25 +360,8 @@ export class RunWatcher {
         jobs: failed,
         complete: read.list.complete,
         ...(batch ? { batch } : {}),
-        ...(replaced ? { replaced: replaced.runId } : {}),
       };
       if (finished || timedOut || firstFailure) this.record(taskId, observed());
-      if (newer) {
-        const once = runWatchOnce(watch, "failure");
-        if (firstFailure && !this.host.inbox.woken(taskId, once))
-          await inTurn(
-            this.host.steer(taskId, {
-              facts: {
-                ...facts,
-                outcome: "first-failure",
-                newer: { id: newer.id, name: newer.name },
-              },
-              once,
-            }),
-          );
-        this.moveOn(taskId, watch, newer, now);
-        return;
-      }
       if (finished) {
         const conclusion = read.run.conclusion;
         await this.end(inTurn, taskId, current, {
@@ -402,11 +389,8 @@ export class RunWatcher {
       }
       if (firstFailure) {
         const once = runWatchOnce(watch, "failure");
-        if (!this.host.inbox.woken(taskId, once)) {
-          await inTurn(
-            this.host.steer(taskId, { facts: { ...facts, outcome: "first-failure" }, once }),
-          );
-        }
+        if (!this.host.inbox.woken(taskId, once))
+          await inTurn(this.wake(taskId, watch, once, { ...facts, outcome: "first-failure" }));
         // A turn woken above may already have taken its own reading.
         if (!this.current(taskId, watch)) return;
         current.failureSeen = true;
@@ -536,6 +520,20 @@ export class RunWatcher {
     this.noteStopped(taskId, watch);
   }
 
+  /** Every wake goes through here, so each names the run the crewmate asked about. */
+  private wake(
+    taskId: string,
+    watch: RunWatch,
+    once: string,
+    facts: Extract<TypedWake["facts"], { kind: "run-watch" }>,
+  ): Promise<unknown> {
+    const replaced = this.saved(taskId, watch.runId)?.replaced;
+    return this.host.steer(taskId, {
+      facts: { ...facts, ...(replaced ? { replaced: replaced.runId } : {}) },
+      once,
+    });
+  }
+
   private async end(
     inTurn: <T>(answer: Promise<T>) => Promise<T>,
     taskId: string,
@@ -545,7 +543,7 @@ export class RunWatcher {
     const once = runWatchOnce(watch, "end");
     if (!this.host.inbox.woken(taskId, once)) {
       this.host.tasks.turns.endIdle(taskId);
-      await inTurn(this.host.steer(taskId, { facts, once }));
+      await inTurn(this.wake(taskId, watch, once, facts));
     }
     this.clear(taskId, watch);
   }

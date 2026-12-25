@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { rowWrites } from "../../../tests/helpers/rowWrites";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import { ForgeAllowanceSpent } from "../forge";
+import { ForgeAllowanceSpent, ForgeError } from "../forge";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -380,10 +380,14 @@ describe("RunWatcher once a newer run replaced its run", () => {
     /** The newest run there is: every run before it reads cancelled. */
     let newest = 1;
     let conclusion: string | null = null;
+    let gone = false;
     const watcher = new RunWatcher({
       tasks,
       inbox: { woken: () => false },
-      read: async (_taskId, id) => reading(id, id < newest ? "cancelled" : conclusion),
+      read: async (_taskId, id) => {
+        if (gone) throw new ForgeError("not-found", "No such run.");
+        return reading(id, id < newest ? "cancelled" : conclusion);
+      },
       newerRun: async (_taskId, id) => (id < newest ? reading(newest, conclusion).run : undefined),
       steer: async (_taskId, wake) => {
         steers.push(wake);
@@ -398,12 +402,26 @@ describe("RunWatcher once a newer run replaced its run", () => {
       end: (as: string) => {
         conclusion = as;
       },
+      remove: () => {
+        gone = true;
+      },
       at: async (ms: number) => {
         now = start + ms;
         await watcher.poll(now);
       },
     };
   }
+
+  // The review of this change: a wake that a run is gone named only a run the crewmate never asked about.
+  it("names the run the crewmate asked about when the newer run cannot be read", async () => {
+    const { steers, replace, remove, at } = setup();
+    replace();
+    await at(0);
+    remove();
+    await at(RUN_WATCH_TICK_MS);
+    expect(steers).toHaveLength(1);
+    expect(steers[0]).toMatchObject({ facts: { outcome: "gone", runId: 2, replaced: 1 } });
+  });
 
   it("names the run the crewmate asked about, through every run between them", async () => {
     const { steers, watches, replace, end, at } = setup();

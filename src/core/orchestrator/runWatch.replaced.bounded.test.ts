@@ -8,9 +8,9 @@
  * has a newer one, none, or one the host will not name; and the newer run is
  * unwatched, watched since the start, or watched and ended a minute sooner.
  *
- * The rule: a run cancelled for a newer one wakes nobody, and that newer run
- * is watched; everything else wakes the crewmate exactly once - a watched
- * run's first failure, its pass or fail, a watch that timed out, and a
+ * The rule: a reading that finds a run cancelled for a newer one wakes nobody,
+ * whatever jobs it shows failed, and that newer run is watched; everything else wakes the crewmate exactly once - a watched
+ * run's first failure while it goes, its pass or fail, a watch that timed out, and a
  * cancelled run with no newer run or whose newer run cannot be read.
  */
 import { expect, it, vi } from "vitest";
@@ -60,11 +60,9 @@ function expectedWakes(chain: Life[]): string[] {
   return chain.flatMap((life, index) => {
     const replaced = life.newer === "yes";
     const wakes: string[] = [];
-    // A failure first seen in the reading that ends the run goes with its end wake, if it has one.
-    if (
-      life.failure === "while it goes" ||
-      (life.failure === "as it ends" && (replaced || life.end === "never"))
-    )
+    // A failure first seen in the reading that ends a run has no wake of its own: a gate job
+    // that always runs fails because of the cancel itself. A run that never ends still goes on.
+    if (life.failure === "while it goes" || (life.failure === "as it ends" && life.end === "never"))
       wakes.push(`${index + 1} first-failure`);
     if (!replaced) wakes.push(`${index + 1} ${life.end === "never" ? "timed-out" : life.end}`);
     return wakes;

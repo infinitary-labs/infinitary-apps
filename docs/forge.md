@@ -2954,8 +2954,11 @@ child pipelines left out;
 and Bitbucket's pipelines of one target and selector.
 Who cancelled the run is not asked, so a run a person cancelled beside such a newer one moves on too, and the newer run's wake names it.
 A cancelled run with no such newer run, or whose newer run the host does not name for any reason, wakes the crewmate once as cancelled.
-Every wake about the newer run names the run the crewmate asked about, through any runs between them (`RunWatch.replaced`).
-A failed job of the replaced run that no reading had shown before still sends that run's first-failure wake, which names the newer run.
+Every wake about the newer run, and a quiet look while the app watches it, names the run the crewmate asked about, through any runs between them (`RunWatch.replaced`).
+The reading that finds a run replaced sends nothing whatever jobs it shows failed,
+since a gate job that always runs fails because of the cancel itself;
+those jobs still go on the repair ledger,
+and a failure the work still has fails the newer run too.
 A newer run that is watched already keeps its own watch, and one whose end the crewmate already heard starts none.
 Each newer run gets its own three hours.
 Once runs have replaced each other for three hours, the next cancel wakes the crewmate, so a branch whose runs never finish, such as a busy default branch, does not leave it waiting.

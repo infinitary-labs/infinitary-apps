@@ -495,7 +495,7 @@ export class ComputerConnectionUpdates {
     published: UpdateDownload,
     say: (
       stage: DeviceUpdateEvent["stage"],
-      text: string,
+      line: RemoteLoginLine,
       tone?: "info" | "warn",
       extra?: Pick<DeviceUpdateEvent, "copy" | "run">,
     ) => void,

@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
-import { COMPUTER } from "../../src/shared/deviceNames";
 import { inLanguage } from "../../src/shared/i18n/current";
 import * as m from "../../src/shared/i18n/messages.generated";
 import "../helpers/everyLanguage";
@@ -67,7 +66,7 @@ test("Japanese first launch joins another computer and reports its connection", 
     await expect(join).toBeVisible();
     await atRest(join);
     await expect(join).toContainText(
-      inLanguage("ja", () => m.devicesJoinPasteHead({ computer: COMPUTER.one })),
+      inLanguage("ja", () => m.devicesJoinPasteHead()),
     );
     await windowShot(page, test.info().outputPath("evidence", "join.png"));
     await join.locator("input").fill(invite.link);

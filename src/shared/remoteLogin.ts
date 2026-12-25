@@ -1330,7 +1330,7 @@ function wordedWith<T extends Record<string, (...args: never[]) => unknown>>(
         return Array.isArray(lines) ? lines.map(word) : word(lines as RemoteLoginLine);
       },
     ]),
-  ) as WordedWords<T>;
+  ) as unknown as WordedWords<T>;
 }
 
 /** `remoteLoginSaid` in the language the process speaks, for a window and a line shown at once. */

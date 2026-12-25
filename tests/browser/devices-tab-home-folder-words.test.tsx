@@ -58,7 +58,7 @@ test("Settings, Devices says in the window's language what another user can read
 
   /** The paragraph above the list, drawn anew by leaving the tab and coming back. */
   const intro = async () => {
-    useShellStore.setState({ view: "settings", settingsSection: "appearance" });
+    useShellStore.setState({ view: "settings", settingsSection: "keyboard" });
     await expect.poll(() => document.querySelector("[data-devices-intro]")).toBeNull();
     useShellStore.setState({ settingsSection: "devices" });
     return (await shown("[data-devices-intro]")).textContent ?? "";

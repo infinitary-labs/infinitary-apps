@@ -13,4 +13,11 @@ What the first mate is now told:
 - The `device-hours` action's line says nothing reads work hours in a direction, so the first mate sets those a kept direction gives and offers it reworded without them. Its home is that line.
 - A steer held on a task paused for its computer's hours, and the `computer-move-unfinished` wake for a move the hours asked, name the computer's hours rather than the standing directions.
 
-SERVED_LIST
+The served sentences it alters, from `node scripts/served-sentences.ts` (one altered, none removed):
+
+- tool update_task · runs_on
+  - Before: Name a computer only when the captain names one for this task or crew reports a need; a direction about where or when work runs keeps automatic, which follows it unless the directions served say it reads no hours now.
+  - After: Name a computer only when the captain names one for this task or crew reports a need; a direction about where work runs keeps automatic, which follows it while the computer decision use is on.
+  - Mark: moved for the hours, whose home is now that parameter's last sentence, "Never pin for a computer's hours: set its device-hours.", and the `device-hours` action line; kept for the rest.
+
+The script reads the fixed text, so it does not list the action lines, the wakes or the context line above.

@@ -39,7 +39,8 @@ struct PhoneAskListTests {
             #expect(list.rows.map(\.id) == reading.rows.map(\.id), "\(reading.name): the asks that show, newest first")
             for (row, want) in zip(list.rows, reading.rows) {
                 #expect(row.words == want.words, "\(reading.name) \(want.id): its words")
-                #expect([row.done, row.total] == [want.done, want.total], "\(reading.name) \(want.id): its done count")
+                #expect(row.done == want.done, "\(reading.name) \(want.id): its done count")
+                #expect(row.total == want.total, "\(reading.name) \(want.id): its count of tasks")
                 func line(_ line: PhoneAskList.TaskLine) -> Line {
                     Line(key: line.task.key, mark: line.status.mark, note: line.note, folded: line.folded)
                 }

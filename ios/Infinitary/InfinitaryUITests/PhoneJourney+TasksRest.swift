@@ -65,6 +65,7 @@ extension PhoneJourney {
         try await appearances("tasks-asks", showing: list)
         tapOnPhone(fold)
         XCTAssertTrue(done.waitForPresence(timeout: 10), "The done line opens\n\(app.debugDescription)")
+        waitForSteadyTarget(fold)
         picture("tasks-asks-open")
 
         pullDownOnPhone(list)

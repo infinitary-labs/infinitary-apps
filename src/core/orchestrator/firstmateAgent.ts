@@ -696,9 +696,9 @@ export class FirstmateAgent {
       this.delivery.endTurn({ asks: [ask.id], held: true, unread: [] });
       return;
     }
-    // Built for the session that reads it: admission may replace the
-    // session and renewed instructions may start it over, and either makes
-    // the next context complete.
+    // Built for the session that reads it: admission may open another
+    // conversation and renewed instructions may start it over, and either
+    // makes the next context complete; the same one reopened keeps its reads.
     const contextNow = () =>
       this.context.forTurn(
         visibleCardId,

@@ -541,9 +541,11 @@ export type IntegrationBinding = {
     confirmed?: IntegrationConfirmed,
   ) => Promise<IntegrationAnswer>;
   /**
-   * The answer a crewmate's call gets in place of an approval card: the call
-   * to make when another of its own tools sends the same one at once, or why
-   * it could never run. It runs nothing. Answering nothing, or absent, the call asks.
+   * The answer a crewmate's call gets in place of an approval card or a
+   * reviewer's reading (`CallConsent.insteadOfAsking`): the call to make
+   * when another of its own tools sends the same one at once, or why it
+   * could never run. It runs nothing. Answering nothing, or absent, the call
+   * goes on to the crew's mode and the captain's yeses.
    */
   insteadOfAsking?: (
     id: string,

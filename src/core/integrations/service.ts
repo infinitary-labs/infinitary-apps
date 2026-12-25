@@ -457,11 +457,8 @@ export class IntegrationsService {
     };
     const unexplained = reasonRefusal(row, view.name, spec.name, this.callerKind(caller), reason);
     if (unexplained) return audit(unexplained, checked, "none", "refused");
-    const instead = () => this.consent.insteadOfAsking(caller, row, spec, parsed);
-    // Named before the crew's mode is read, so no reviewer reads or stops a call the crewmate's own tool makes at once.
-    const yesHeld = "goes" in this.consent.ahead(caller, row, spec, parsed);
-    const named = yesHeld ? undefined : await instead();
-    if (named) return audit(named, checked, "none", "refused");
+    const instead = await this.consent.insteadOfAsking(caller, row, spec, parsed);
+    if (instead) return audit(instead, checked, "none", "refused");
     // The yes is read once, before the run, so a rule changed while a slow call runs does not rewrite what let it run.
     const covered = await coverReviewed(
       this.consent.write(row, spec, parsed),
@@ -492,11 +489,7 @@ export class IntegrationsService {
       "screen" in covered && covered.screen && caller.kind === "task"
         ? await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason)
         : undefined;
-    if (!runs && !placed) {
-      const stopped = yesHeld ? await instead() : undefined;
-      if (stopped) return audit(stopped, checked, "none", "refused");
-      return audit(asks(), checked, "none", "asked");
-    }
+    if (!runs && !placed) return audit(asks(), checked, "none", "asked");
     const at = placed ?? { row, view, spec };
     const { answer, unknown } = await this.run(at.row, at.view.name, at.spec.name, parsed, caller);
     audit(answer, at, yes ?? "job", callOutcome(answer, unknown));
@@ -693,10 +686,10 @@ export class IntegrationsService {
         const checked = await this.checked(caller, one.name, one.action, one.input);
         if (!("spec" in checked)) return { refused: checked };
         const { row, view, spec, parsed } = checked;
-        const covered = this.consent.ahead(caller, row, spec, parsed);
-        if ("goes" in covered) return { covered: scopeOf(spec, parsed).words };
         const instead = await this.consent.insteadOfAsking(caller, row, spec, parsed);
         if (instead) return { refused: instead };
+        const covered = this.consent.ahead(caller, row, spec, parsed);
+        if ("goes" in covered) return { covered: scopeOf(spec, parsed).words };
         // Under Ask first no yes lets a change or send go, so none is kept ahead.
         if ("once" in covered)
           return { refused: { text: AHEAD_WORDS.askFirst, refused: "refused" } };

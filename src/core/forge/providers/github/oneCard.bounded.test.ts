@@ -61,15 +61,29 @@ describe("R2: one answer through github_write and the integrations call", () => 
               integrations.setRule(row?.id ?? "", "write", true, row?.runsRevision);
             } else if (held !== "none") {
               // A shipping task's own write raises no ask to click, but one github_write refuses does,
-              // and a yes to it covers the same project.
+              // and a yes to it covers the same project though the write itself never goes.
+              const ownWrite = caller === "task-1" && target === "own";
               const refused = { ...input, body: "Fixed." };
-              await (caller === "task-1" && target === "own"
+              await (ownWrite
                 ? integrations.forTask(caller).call("GitHub", "write", refused, undefined, REASON)
                 : call());
               const ask = asksOf(caller).at(-1);
               expect(ask?.always, label).toBe("place");
               const choice = held === "task" ? "task" : "always";
-              await integrations.sendAsk(caller, ask?.id ?? "", choice);
+              expect(
+                await integrations.sendAsk(caller, ask?.id ?? "", choice),
+                label,
+              ).toMatchObject(
+                ownWrite
+                  ? {
+                      ok: false,
+                      outcome: {
+                        kind: "refused",
+                        why: expect.stringContaining("body must be JSON text"),
+                      },
+                    }
+                  : { ok: true },
+              );
             }
             // The captain's yeses were kept under Full access; the mode applies to the writes after.
             world.setMode(crew.mode);
@@ -94,12 +108,12 @@ describe("R2: one answer through github_write and the integrations call", () => 
               crew.mode === "ask" || ("verdict" in crew && crew.verdict !== "allow");
             const expected: Outcome = held === "none" || modeKeeps ? "asked" : "sent";
             if (caller === "task-1" && target === "own") {
-              // The shipping task's own write is not kept: github_write sends it at once, and the
-              // call that would have asked names that call instead of a card, in every mode.
-              expect([viaTool, viaCall], label).toEqual([
-                "sent",
-                expected === "asked" ? "refused" : "sent",
-              ]);
+              // The shipping task's own write is not kept: github_write sends it at once in every mode.
+              // A yes runs the call too where no mode comes before it, and any other call names
+              // github_write's instead of a card, with no reviewer reading it.
+              const runs = held !== "none" && crew.mode === "full";
+              expect([viaTool, viaCall], label).toEqual(["sent", runs ? "sent" : "refused"]);
+              expect(reviewed, label).toEqual([0, 0]);
               continue;
             }
             expect([viaTool, viaCall], label).toEqual([expected, expected]);

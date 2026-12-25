@@ -90,9 +90,10 @@ export class CallConsent {
   }
 
   /**
-   * A crewmate's call that would ask, answered with the call its own tool
-   * makes at once (`IntegrationBinding.insteadOfAsking`), in every mode: the
-   * tool makes it without asking whichever mode the crew works in.
+   * A crewmate's call answered with the call its own tool makes at once
+   * (`IntegrationBinding.insteadOfAsking`), unless a yes runs this one with
+   * no reviewer. Read before the crew's mode is: the tool makes the call in
+   * every mode, so no reviewer may read or stop it here.
    */
   async insteadOfAsking(
     caller: IntegrationCaller,
@@ -101,6 +102,7 @@ export class CallConsent {
     input: unknown,
   ): Promise<IntegrationAnswer | undefined> {
     if (caller.kind !== "task" || this.isReader(caller)) return undefined;
+    if ("goes" in this.cover(this.outside(caller), row, spec, input)) return undefined;
     const { binding, connection } = row;
     const text = await binding.insteadOfAsking?.(connection.id, spec.name, input, caller.taskId);
     return text === undefined ? undefined : { text, refused: "refused" };

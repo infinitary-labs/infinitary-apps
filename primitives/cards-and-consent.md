@@ -114,7 +114,8 @@ It answers in order: an unsafe data reader's write waits for the click; a shippi
 A write that goes names the one source that let it go, by the audit stream's approval names for an integration call, and `words` for a `github_write` a yes in words sent.
 A `github_write` it keeps asks through the connection that serves its sign-in, when one does (`through`): the integrations service answers it with the same typed yeses and approval card as that connection's `write` (`docs/forge.md`, "A write that asks").
 The other way round,
-a crewmate's integration call that would ask for a read or write its own tool makes at once is answered with that tool's call and raises no card (`IntegrationBinding.insteadOfAsking`;
+a crewmate's integration call for a read or write its own tool makes at once is answered with that tool's call and raises no card,
+unless a yes runs it with no reviewer (`IntegrationBinding.insteadOfAsking`;
 `docs/integrations.md`,
 "The rules").
 A task's typed yeses carry to the same work: a takeover or retry along `sameWorkLineage` reads them, a follow-up does not.

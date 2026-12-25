@@ -153,13 +153,21 @@ describe("a shipping task starts its own project's check", () => {
     expect(asksOf("task-1")).toEqual([]);
   });
 
-  it("hears the call that sends it from the integrations command, called or asked ahead, with no card under any crew's mode", async () => {
-    const { integrations, presented, asksOf, seen, setMode } = await oneCard();
+  it("hears the call that sends it from the integrations command, called or asked ahead, with no card or reviewer under any crew's mode, a kept yes or none", async () => {
+    const { integrations, presented, asksOf, seen, setMode, reviews } = await oneCard();
     const crewmate = integrations.forTask("task-1");
-    const cases = (["full", "ask", "auto"] as const).flatMap((mode) =>
-      ["octo/meter", "{owner}/{repo}"].map((project) => ({ mode, input: start(project) })),
-    );
-    for (const { mode, input } of cases) {
+    const cases = [
+      { mode: "full", yes: false },
+      { mode: "ask", yes: false },
+      { mode: "auto", yes: false },
+      { mode: "ask", yes: true },
+      { mode: "auto", yes: true },
+    ] as const;
+    for (const { mode, yes, input } of cases.flatMap((one) =>
+      ["octo/meter", "{owner}/{repo}"].map((project) => ({ ...one, input: start(project) })),
+    )) {
+      const row = integrations.view().integrations[0];
+      integrations.setRule(row?.id ?? "", "write", yes, row?.runsRevision);
       setMode(mode);
       const answer = await crewmate.call("GitHub", "write", input, undefined, REASON);
       expect(answer.refused).toBe("refused");
@@ -171,6 +179,7 @@ describe("a shipping task starts its own project's check", () => {
       ]);
       expect(JSON.stringify(ahead)).toContain("Call github_write with method POST");
     }
+    expect(reviews).toEqual([]);
     expect(presented).toEqual([]);
     expect(asksOf("task-1")).toEqual([]);
     expect(seen).toEqual([]);

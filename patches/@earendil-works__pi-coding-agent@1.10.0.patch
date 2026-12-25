@@ -45,3 +45,150 @@ index e10d046..b551a5e 100644
          };
      }
      registerProvider(providerId, config) {
+diff --git a/dist/core/agent-session.js b/dist/core/agent-session.js
+--- a/dist/core/agent-session.js
++++ b/dist/core/agent-session.js
+@@ -2674,6 +2674,124 @@
+      * @param willRetry Whether to continue the interrupted turn after overflow compaction
+      * @returns Whether the post-run loop should call `agent.continue()`
+      */
++    _firstmateSummaryScope() {
++        return typeof this._cwd === "string" && /[/\\]firstmate[/\\]home$/.test(this._cwd);
++    }
++    _firstmateSummaryState() {
++        const branch = this.sessionManager.getBranch();
++        const last = branch.findLast((entry) => entry.type === "compaction");
++        const at = last ? Date.parse(last.timestamp) || 0 : 0;
++        let state = this._summaryLimitState;
++        if (!state) {
++            state = this._summaryLimitState = { armed: true, lastSummaryAt: at };
++        }
++        else if (at > state.lastSummaryAt) {
++            state.lastSummaryAt = at;
++        }
++        return { state, branch };
++    }
++    _firstmateHasNewContent(branch) {
++        const last = branch.findLastIndex((entry) => entry.type === "compaction");
++        if (last < 0)
++            return true;
++        for (let i = last + 1; i < branch.length; i++) {
++            const entry = branch[i];
++            if (entry.type === "message") {
++                const role = entry.message?.role;
++                if (role === "user" || role === "assistant" || role === "toolResult")
++                    return true;
++            }
++            else if (entry.type === "custom_message") {
++                return true;
++            }
++        }
++        return false;
++    }
++    _firstmateClearOldToolResults(branch, settings) {
++        const placeholder = "[Old tool output cleared to save context. Run the command or read the file again if it is still needed.]";
++        const keepTokens = Math.max(2000, Math.min(settings?.keepRecentTokens ?? 20000, 40000));
++        const entries = this.sessionManager.buildSessionProjection().entries;
++        let keptTokens = 0;
++        let keptCount = 0;
++        const edits = [];
++        for (let i = entries.length - 1; i >= 0; i--) {
++            const entry = entries[i];
++            if (entry.sourceEntry.type !== "message")
++                continue;
++            const message = entry.messages.find((m) => m.role === "toolResult");
++            if (!message)
++                continue;
++            const text = typeof message.content === "string"
++                ? message.content
++                : message.content.map((b) => b?.type === "text" ? b.text : "").join("");
++            if (text === placeholder || text.length <= placeholder.length + 80)
++                continue;
++            const tokens = estimateTokens(message);
++            if (keptCount < 3 || (keptTokens < keepTokens && keptTokens + tokens <= keepTokens)) {
++                keptTokens += tokens;
++                keptCount++;
++                continue;
++            }
++            edits.push(entry.sourceEntry.id);
++        }
++        let changed = 0;
++        for (let i = edits.length - 1; i >= 0; i--) {
++            const id = this.sessionManager.appendContextEdit(edits[i], { content: placeholder });
++            const added = this.sessionManager.getEntry(id);
++            if (added) {
++                this._emit({ type: "entry_appended", entry: added });
++                changed++;
++            }
++        }
++        if (changed > 0)
++            this._refreshFinalizedContext();
++        return changed;
++    }
++    _firstmateSummaryGateAllowed(model, settings) {
++        if (!this._firstmateSummaryScope() || !settings?.enabled || !model || !(model.contextWindow > 0))
++            return true;
++        const window = model.contextWindow;
++        const highWater = window - settings.reserveTokens;
++        if (!(highWater > 0))
++            return true;
++        const lowWater = Math.floor(highWater * 0.75);
++        const hardCap = Math.min(highWater * 2, window - 16384);
++        const now = Date.now();
++        let { state, branch } = this._firstmateSummaryState();
++        let tokens = estimateProjectedContextTokens(this.sessionManager.buildSessionProjection(), branch).tokens;
++        if (tokens <= lowWater)
++            state.armed = true;
++        if (tokens <= highWater)
++            return false;
++        if (this._firstmateClearOldToolResults(branch, settings) > 0) {
++            branch = this.sessionManager.getBranch();
++            tokens = estimateProjectedContextTokens(this.sessionManager.buildSessionProjection(), branch).tokens;
++        }
++        if (tokens <= lowWater) {
++            state.armed = true;
++            return false;
++        }
++        if (tokens <= highWater)
++            return false;
++        if (now - state.lastSummaryAt < 600000 && tokens <= hardCap)
++            return false;
++        if (!this._firstmateHasNewContent(branch))
++            return false;
++        if (!state.armed && tokens <= hardCap)
++            return false;
++        state.lastSummaryAt = now;
++        state.armed = false;
++        return true;
++    }
++    _firstmateSummaryAfterCompaction(model, settings) {
++        if (!this._firstmateSummaryScope())
++            return;
++        const state = this._firstmateSummaryState().state;
++        const tokens = estimateProjectedContextTokens(this.sessionManager.buildSessionProjection(), this.sessionManager.getBranch()).tokens;
++        const highWater = model.contextWindow - (settings?.reserveTokens ?? 0);
++        state.lastSummaryAt = Date.now();
++        state.armed = highWater > 0 ? tokens <= Math.floor(highWater * 0.75) : true;
++    }
+     async _runAutoCompaction(reason, willRetry) {
+         const model = this.model;
+         const settings = this.settingsManager.getCompactionSettings(model);
+@@ -2685,6 +2803,10 @@
+             if (!model) {
+                 return false;
+             }
++            if (reason === "overflow" && this._firstmateSummaryScope())
++                this._firstmateClearOldToolResults(this.sessionManager.getBranch(), settings);
++            if (reason === "threshold" && !this._firstmateSummaryGateAllowed(model, settings))
++                return false;
+             const pathEntries = this.sessionManager.getBranch();
+             const preparation = prepareCompaction(pathEntries, settings);
+             if (!preparation) {
+@@ -2742,6 +2864,7 @@
+             this.sessionManager.appendCompaction(summary, firstKeptEntryId, tokensBefore, details, fromExtension, usage);
+             const newEntries = this.sessionManager.getEntries();
+             this._refreshFinalizedContext();
++            this._firstmateSummaryAfterCompaction(model, settings);
+             const estimatedTokensAfter = estimateMessagesTokens(this.sessionManager.buildSessionProjection().messages);
+             // Get the saved compaction entry for the extension event
+             const savedCompactionEntry = newEntries.find((e) => e.type === "compaction" && e.summary === summary);

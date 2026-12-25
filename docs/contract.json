@@ -167020,6 +167020,32 @@
                 "properties": {
                   "kind": {
                     "type": "string",
+                    "const": "confirmation-window"
+                  },
+                  "window": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "window"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
                     "const": "failed"
                   },
                   "message": {
@@ -212536,6 +212562,18 @@
                 "required": [
                   "kind",
                   "step"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "confirmation-window"
+                  }
+                },
+                "required": [
+                  "kind"
                 ]
               }
             ]

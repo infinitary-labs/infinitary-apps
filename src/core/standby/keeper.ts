@@ -300,6 +300,7 @@ export class StandbyKeeper {
     this.going = this.going
       .then(() => removeTree(dir))
       .catch((error: unknown) => {
+        // i18n-exempt: a developer log line.
         this.options.log(
           `could not remove ${dir}, tried again at the next start: ${String(error)}`,
         );
@@ -704,21 +705,21 @@ export class StandbyKeeper {
       }
       case "file": {
         const blob = join(this.at(BLOBS), change.sha256);
-        if (change.data === undefined && this.trusted.has(change.sha256) && existsSync(blob)) {
-          if (statSync(blob).size !== change.size)
-            throw new Refused(`${change.path} arrived at another size`);
-          // The blob stays until the whole apply is done, since a restart asks for it again.
-          replaceWhole(file, (temp) => privateCopy(blob, temp));
-          used.push(change.sha256);
-          return;
-        }
-        const data =
-          change.data !== undefined
+        const clones =
+          change.data === undefined && this.trusted.has(change.sha256) && existsSync(blob);
+        const data = clones
+          ? null
+          : change.data !== undefined
             ? Buffer.from(change.data, "base64")
             : this.blobOf(change.sha256, used);
-        if (data.length !== change.size)
+        if ((data?.length ?? statSync(blob).size) !== change.size)
           throw new Refused(`${change.path} arrived at another size`);
-        replaceWhole(file, (temp) => writeFileSync(temp, data, { mode: 0o600 }));
+        replaceWhole(file, (temp) => {
+          if (data) writeFileSync(temp, data, { mode: 0o600 });
+          else privateCopy(blob, temp);
+        });
+        // Let go only once the whole apply is done, since a restart asks for it again.
+        if (clones) used.push(change.sha256);
         return;
       }
       case "append": {

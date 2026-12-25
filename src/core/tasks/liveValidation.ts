@@ -51,6 +51,7 @@ function reviewVerdictProblem(
   const scenarios = scenariosOfRun(state, run);
   const problem =
     verdictContradiction(verdict, run, scenarios) ??
+    // i18n-exempt: served only to the reviewer as a report tool refusal
     (run.verdict === "no-go" && verdict !== "no-go" ? "A no-go run remains no-go." : undefined);
   if (!problem) return undefined;
   const ruled = `${problem} Run ${run.revision}'s own record rules out ${verdict}, so a review of it cannot record it either; record the verdict that run can carry.`;
@@ -316,8 +317,10 @@ export function recordValidation(
         );
       const judged = validationRunForReview(state, input.head, input.revision);
       if (!judged && input.revision !== 0)
+        // i18n-exempt: served only to the reviewer as a report tool refusal
         fail("The assigned evidence cannot be judged at this commit. Request a fresh review turn.");
       if (!judged && input.verdict !== "inconclusive")
+        // i18n-exempt: served only to the reviewer as a report tool refusal
         fail("With no assigned evidence (revision 0), record verdict inconclusive.");
       if (judged) {
         const problem = reviewVerdictProblem(state, judged, input.verdict);

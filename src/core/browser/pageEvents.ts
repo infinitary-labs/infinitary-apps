@@ -87,10 +87,10 @@ export class PageEvents {
         const address = withoutFragment(url);
         if (sameDocument) {
           // The hidden key may still be on the page, now at this address.
-          if (entry.hidden) entry.hiddenAddresses?.add(address);
+          if (entry.hidden) browser.hiddenAddresses.add(address);
         } else {
-          if (entry.reloading) entry.hiddenAddresses?.delete(address);
-          entry.hidden = entry.hiddenAddresses?.has(address) || undefined;
+          if (entry.reloading) browser.hiddenAddresses.delete(address);
+          entry.hidden = browser.hiddenAddresses.has(address) || undefined;
         }
         entry.refs = this.core.newBook(taskId);
         entry.answered = undefined;

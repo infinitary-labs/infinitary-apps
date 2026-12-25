@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   type FakePage,
   formNodes,
@@ -6,6 +7,7 @@ import {
   openPopup,
 } from "../../../tests/helpers/taskBrowserStandIn";
 import { type BrowserAnswer, HIDDEN_PAGE_WORDS } from "./crewmateCommands";
+import { WebSignIns } from "./webSignIns";
 
 /**
  * Hiding the page at Return control (docs/task-browser.md, "Hiding the
@@ -232,6 +234,46 @@ describe("a page the captain hid at Return control", () => {
     page.opened.onNavigated(page.current, true);
     await browser.navigate({ url: OTHER });
     expect((await browser.navigate({ url: `${PAGE}/new` })).text).toContain(HIDDEN_PAGE_WORDS);
+  });
+
+  // The independent review's finding: a site the task may not use in the
+  // kept profile opens in new pages, and the key page after it in new ones again.
+  it("stays hidden when the crewmate comes back in new pages, after leaving the kept profile", async () => {
+    const account = "http://localhost:5173/account";
+    const signIns = new WebSignIns(scratchDir("infinitary-hidden-sign-ins-"), () => 1_000);
+    const h = harness({ signIns, now: () => 1_000 });
+    const browser = h.browsers.forTask("t1");
+    await browser.navigate({ url: account });
+    const handle = { session: h.browsers.session, generation: 1 };
+    const why = { site: "localhost:5173", reason: "Your sign-in", after: "read the account page" };
+    await h.browsers.requestHelp("t1", { ...why, signIn: true });
+    await h.browsers.takeControl("t1", handle);
+    h.kept.cookies.cookies = [
+      {
+        name: "sid",
+        value: "sam-1",
+        domain: "localhost",
+        hostOnly: true,
+        path: "/",
+        secure: false,
+        httpOnly: true,
+        sameSite: "lax",
+      },
+    ];
+    const answered = { site: "localhost:5173", automatic: false, hidePage: true as const };
+    expect(await h.browsers.returnControl("t1", handle, answered)).toEqual({ ok: true });
+    const first = h.pages.at(-1) as FakePage;
+    expect((await browser.inspect({})).text).toContain(HIDDEN_PAGE_WORDS);
+    await browser.navigate({ url: "https://elsewhere.example/" });
+    expect(first.closed).toBe(true);
+    expect((await browser.navigate({ url: account })).text).toContain(HIDDEN_PAGE_WORDS);
+    const again = h.pages.at(-1) as FakePage;
+    expect(again.opened.kept).toBe(true);
+    again.reload = async () => {
+      again.opened.onNavigated(account);
+      return { ok: true };
+    };
+    expect((await browser.navigate({ go: "reload" })).text).not.toContain(HIDDEN_PAGE_WORDS);
   });
 
   it("reads another page the crewmate opens, and one it goes back to", async () => {

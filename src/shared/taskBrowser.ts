@@ -583,8 +583,8 @@ export type TaskBrowserPlaces = z.infer<typeof taskBrowserPlacesSchema>;
  * the captain each time - and `site` binds it to the displayed site. `words`
  * are what they left in the reply field of the request docked beside the page
  * ("Asking for help"), which ride the crewmate's one wake. `hidePage` keeps
- * every page the browser holds from the crewmate until it loads a new
- * document ("Hiding the page"). `remember` and
+ * every page the browser holds from the crewmate until the crewmate
+ * reloads it ("Hiding the page"). `remember` and
  * `savedId` were the retired copies' choices and are no longer read.
  */
 export const taskBrowserReturnSchema = z.object({

@@ -61,12 +61,6 @@ export type PageEntry = {
    * is read out until the crewmate reloads it.
    */
   hidden?: true;
-  /**
-   * The addresses hidden so, without their fragments. Coming back to one is
-   * still hidden: back can show the browser's saved copy, which the site is
-   * never asked for, so only the crewmate's own reload ends it.
-   */
-  hiddenAddresses?: Set<string>;
   /** The crewmate's own reload is on its way. */
   reloading?: true;
 };
@@ -122,6 +116,14 @@ export type Browser = {
   size: HostBrowserViewport;
   /** The page the crewmate's commands, the captain's input and the view go to. */
   current: PageEntry;
+  /**
+   * The addresses the captain hid at Return control, without their
+   * fragments. Coming back to one is still hidden: back can show the
+   * browser's saved copy, which the site is never asked for, so only the
+   * crewmate's own reload ends it. The browser's, not a page's: its pages
+   * are replaced when it moves to another profile.
+   */
+  hiddenAddresses: Set<string>;
   /** The one way its pages reach the internet; it closes with the browser. */
   guard: ConnectionGuardHandle;
   /** Origins on this Mac the crewmate opened: the local servers every page of it reaches. */

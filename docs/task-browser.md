@@ -932,7 +932,7 @@ Return control then sends `hidePage` (`inf:browser:return`), and a later return 
 
 Open, back, forward, reload, `selectpage`, `closepage`, stop and the console and network lists work as before.
 Any other page reads as pages of a handed-back browser do.
-The hidden one stays hidden, by its address up to any `#` (`PageEntry.hiddenAddresses`), until the crewmate's own `reload` of it, which asks the site again.
+The hidden one stays hidden, by its address up to any `#` (`Browser.hiddenAddresses`, kept through a move to another profile), until the crewmate's own `reload` of it, which asks the site again.
 Coming back to it does not end it:
 back can show the browser's saved copy,
 key included,

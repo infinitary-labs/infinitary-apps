@@ -227,10 +227,9 @@ export class BrowserControl {
       // The newest return decides, after any move of its own to another profile.
       for (const entry of browser.pages) {
         entry.hidden = options.hidePage || undefined;
-        entry.hiddenAddresses ??= new Set();
         const address = withoutFragment(entry.page.url());
-        if (options.hidePage) entry.hiddenAddresses.add(address);
-        else entry.hiddenAddresses.delete(address);
+        if (options.hidePage) browser.hiddenAddresses.add(address);
+        else browser.hiddenAddresses.delete(address);
       }
       this.handBack(taskId, browser, {
         notice: `${options.hidePage ? RETURNED_HIDDEN_NOTICE : RETURNED_NOTICE}${askedApp ? `\n${askedAppWords(askedApp)}` : ""}${block ? `\n${blockedPageWords(block, heldHttp)}` : ""}${google ? `\n${googleRefusalPageWords()}` : ""}${moved ? `\n${moved}` : ""}`,

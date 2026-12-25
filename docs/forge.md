@@ -223,7 +223,9 @@ GitLab opens the merge request in the source fork with the upstream target proje
 Bitbucket opens the pull request on the original repository with the fork as its source repository (`source.repository.full_name`), and reads a fork's commits in the fork.
 GitHub and Bitbucket compare a fork's owner and name without case (`contributionOriginMatches`, the kind's `foldsNames`).
 Branch-head and open-change reads retain that source identity rather than confusing an identically named upstream branch.
-When the person asks for a draft, `open_change` `draft` opens the contribution's new request as one (GitHub's draft, GitLab's `Draft:` title, Bitbucket's draft) through the same saved-story publisher, and the task keeps its number (`delivery.askedDraft`) as soon as the host answers the opening, before the story is read back.
+When the person asks for a draft,
+`open_change` `draft` opens the contribution's new request as one (GitHub's draft, GitLab's `Draft:` title, Bitbucket's draft) through the same saved-story publisher.
+The task keeps that draft's number (`delivery.askedDraft`) as soon as the host answers the opening, before the story is read back.
 No check reading, republication or prerequisite readiness marks that draft ready, so it leaves draft only when a person marks it ready on the host.
 `draft` sends nothing outside an upstream contribution or onto its request already open and ready, and its answer says when it applies.
 When GitHub refuses to open a pull request with a 403, 404 or 422, `GitHubForge.openChange` reads what it holds before it answers, and carries the facts typed on the `ForgeWriteError` (`OpenRefusalFacts`, `providers/github/openRefusal.ts`): whether the branch is on the repository the pull request reads it from, whether the sign-in can push to the project, and when it cannot, the sign-in's open pull requests there, drafts counted apart, through two search counts.
@@ -272,7 +274,11 @@ A contribution destination may declare `media: card-only` before publication.
 That is the explicit text-story fallback when fork-upload visibility has not been established: the upstream description receives text, and the inspected pictures stay on the card.
 It is not recovery from a failed or uncertain native upload, and ordinary story uploads retain their existing destination, permission and send-once checks.
 `githubStoryDestination` and `gitlabStoryDestination` separate reading the upstream description's identity from requesting upload permission; only the contribution's text route uses the description reading.
-The provider tests, `projectContributions.test.ts`, and the `fork-contribution.spec.ts` journey own these boundaries; `changePublication.test.ts` ("an upstream contribution asked for as a draft") holds the asked draft's opening, its refusals, its number past a failed read-back and the prerequisite readiness that leaves it a draft, and the journey runs the draft through the app.
+The provider tests, `projectContributions.test.ts`, and the `fork-contribution.spec.ts` journey own these boundaries.
+`changePublication.askedDraft.test.ts` holds the asked draft's opening,
+its refusals,
+its number past a failed read-back and the prerequisite readiness that leaves it a draft;
+the journey runs the draft through the app.
 
 ## The kinds
 

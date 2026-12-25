@@ -5,6 +5,7 @@ import { type SourceIdentity, sourceIdentitySchema } from "@shared/selfSource";
 import { z } from "zod";
 import releaseConfig from "../../../packaging/release-source.json" with { type: "json" };
 import type { TypedWake } from "../orchestrator/wakes";
+import { threadModulePath } from "../plainFs";
 import type { VersionSummary } from "./freezeTally";
 import { MemoryRecorder } from "./memoryRecorder";
 import type { PassSteps, RunEnded, StepMark } from "./passSteps";
@@ -181,6 +182,24 @@ const gcSchema = z.object({
 });
 export type GcReading = z.infer<typeof gcSchema>;
 
+/**
+ * How long the main thread was ready to run and had no processor
+ * (`./readyTime.ts`): `ms` of the `overMs` it was read in, from `samples`
+ * readings, all inside the stall. The readings start once the stall is
+ * noticed, so `overMs` is shorter than `wallMs`. With no such time the line
+ * says why, never zero: `system`, this system gives no such reading;
+ * `failed`, it should have and did not; `missed`, fewer than two readings
+ * fell inside the stall.
+ */
+const readySchema = z.union([
+  z.object({
+    ms: z.number().int().nonnegative(),
+    overMs: z.number().int().nonnegative(),
+    samples: z.number().int().min(2),
+  }),
+  z.object({ unavailable: z.enum(["system", "failed", "missed"]) }),
+]);
+
 const frameSchema = z.object({
   name: z.string(),
   file: z.string(),
@@ -247,6 +266,8 @@ export const freezeLineSchema = z.object({
   paging: pagingSchema.optional(),
   // Optional for old records.
   waits: waitsSchema.optional(),
+  // Optional for old records only.
+  ready: readySchema.optional(),
   // Optional for old records and stalls with no collection in them.
   gc: gcSchema.optional(),
   // Optional for old records, hosts with no such reading, and stalls before the first one.
@@ -482,6 +503,7 @@ export class FreezeRecorder {
         passMaxLines: PASS_RECORD_MAX_LINES,
         childEnv: this.options.childEnv,
         beatClock,
+        koffiPath: threadModulePath("koffi"),
       },
     });
     // The watchdog hears each mark, for a stall it sees while it lasts. The

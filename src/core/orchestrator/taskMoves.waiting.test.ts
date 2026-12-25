@@ -118,9 +118,58 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
       }, REAL_GIT_WAIT);
       expect(h.tasks.get(h.taskId)?.deviceId ?? null).toBeNull();
       expect(h.tasks.timeline(h.taskId).some((event) => event.text.includes(words))).toBe(true);
+      const told = h.opWakes.filter(({ wake }) => wake.facts.kind === "computer-move-unfinished");
+      expect(told.map(({ wake }) => wake.facts)).toEqual([
+        expect.objectContaining("waited" in own ? { waited: true } : { hours: true }),
+      ]);
       await h.supervisor.disposeAll();
     },
   );
+
+  // docs/helper/stay-holder.md: a move that ends before its commit gives the
+  // stay back, so the task's turns go on and the move can try again.
+  it.each<[string, AppMoveCheck]>([
+    ["has no current reading", async () => "unread"],
+    ["does not answer", () => Promise.reject(new Error("no answer within 30 seconds"))],
+  ])("lets the crewmate's turns go on while the computer it goes to %s", async (_what, check) => {
+    const h = await startedHere();
+    h.supervisor.moves.checksAppMoves(check);
+    const own = { waited: 47 };
+    expect(
+      (
+        await h.supervisor.moves.requestComputerMove(
+          h.taskId,
+          MINI,
+          "firstmate",
+          [],
+          false,
+          undefined,
+          own,
+        )
+      ).ok,
+    ).toBe(true);
+    h.crewmate.finishPrompt();
+    await vi.waitFor(
+      () =>
+        expect(h.tasks.get(h.taskId)?.shape?.computer_move?.problem).toContain(
+          "Kun's Mac mini did not answer",
+        ),
+      REAL_GIT_WAIT,
+    );
+    await Promise.all(h.supervisor.moves.operations());
+
+    expect(h.tasks.stays.hold(h.taskId).state).toBe("open");
+    await h.supervisor.steer.steerCrewmate(h.taskId, "Check the header too.");
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
+
+    h.supervisor.moves.checksAppMoves(async () => undefined);
+    h.crewmate.finishPrompt();
+    await vi.waitFor(async () => {
+      await h.supervisor.moves.driveComputerMoves();
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+    }, REAL_GIT_WAIT);
+    await h.supervisor.disposeAll();
+  });
 
   it("keeps the task where it is, for later waits too, once the captain cancels it", async () => {
     const h = await startedHere();

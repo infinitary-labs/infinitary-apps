@@ -9,7 +9,11 @@ export function carriedBy(open: OpenBatch): BatchRebuild["members"] {
 /** A version of the open batch's branch and the changes, by task and version, it carried. */
 export type BatchBranchVersion = NonNullable<OpenBatch["earlier"]>[number];
 
-/** The versions of the open batch's branch `record` names now: the batch's own and each early run's. */
+/**
+ * The versions of the open batch's branch `record` names now: the batch's own and each early
+ * run's. While the batch holds, its repair set lists what its version carries: the batch's own
+ * list loses a change sent back, and a record saved before `OpenBatch.earlier` keeps it nowhere else.
+ */
 function namedBatchVersions(record: Pick<BatchRecord, "open" | "repairSet">): BatchBranchVersion[] {
   const open = record.open;
   if (!open) return [];
@@ -23,7 +27,11 @@ function namedBatchVersions(record: Pick<BatchRecord, "open" | "repairSet">): Ba
         ]
       : [],
   );
-  return [{ head: open.head, members: carriedBy(open) }, ...runs];
+  const held = open.hold?.head === open.head ? record.repairSet?.members : undefined;
+  const members = held?.length
+    ? held.map(({ taskId, head }) => ({ taskId, head }))
+    : carriedBy(open);
+  return [{ head: open.head, members }, ...runs];
 }
 
 /**

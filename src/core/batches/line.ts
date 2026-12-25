@@ -1433,27 +1433,35 @@ export function builtOnBatch(
 }
 
 /**
- * The record with each mark an earlier build saved without the change's own
- * earlier version (`BatchChange.onBatch`) made again, while the record still
- * names what that version carried. A change the open batch already carries
- * went in without that version's files, so the batch is combined again.
+ * The record with each mark an earlier build saved (`BatchChange.onBatch`)
+ * without a change its version carried made again, while the record still
+ * names them all: the combine leaves a change out when its version holds a
+ * commit its mark does not name (`ownWork`). A change the open batch already
+ * carries whose mark named no earlier version of its own went in without that
+ * version's files, so the batch is combined again.
  */
 export function remarked(record: BatchRecord): BatchRecord {
   const again = <Entry extends BatchChange>(entry: Entry): Entry => {
-    const own = (carried: { taskId: string }) => carried.taskId === entry.taskId;
-    if (!entry.onBatch || entry.onBatch.members.some(own)) return entry;
-    const onBatch = builtOnBatch(record, entry.taskId, entry.onBatch.head);
-    return onBatch?.members.some(own) ? { ...entry, onBatch } : entry;
+    const mark = entry.onBatch;
+    if (!mark) return entry;
+    const onBatch = builtOnBatch(record, entry.taskId, mark.head);
+    return onBatch && onBatch.members.length > mark.members.length ? { ...entry, onBatch } : entry;
   };
   const line = record.line.map(again);
   const open = record.open;
-  const members = open?.members.map(again);
-  const joined = members?.some((entry, at) => entry !== open?.members[at]);
-  if (!joined && line.every((entry, at) => entry === record.line[at])) return record;
+  const carried = open?.members ?? [];
+  const members = carried.map(again);
+  const was = [...record.line, ...carried];
+  if ([...line, ...members].every((entry, at) => entry === was[at])) return record;
+  const namingOwn = (entries: readonly BatchChange[]) =>
+    entries.filter(({ taskId, onBatch }) =>
+      onBatch?.members.some((change) => change.taskId === taskId),
+    ).length;
+  const lost = namingOwn(members) > namingOwn(carried);
   return {
     ...record,
     line,
-    ...(open && members && joined ? { open: { ...open, members, stale: true } } : {}),
+    ...(open ? { open: { ...open, members, ...(lost ? { stale: true as const } : {}) } } : {}),
   };
 }
 

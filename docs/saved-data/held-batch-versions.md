@@ -12,9 +12,12 @@ or as the `heldBase` of a change in line or in the open batch.
 `Batches.save` is its one writer,
 and it drops a version once nothing names it.
 A record saved by an earlier build has none.
-The first save of this build fills it in for the versions the open batch still names with their changes.
+The first save of this build fills it in for the versions the open batch still names with their changes,
+and takes those of the version that holds from `repairSet.members`,
+which still names a change sent back since.
 A fix built on a held version whose changes the record cannot say is left out of the batch with a reason,
-rather than carried without files of its own.
+rather than carried without files of its own,
+until the default branch holds that version.
 An older build's schema strips the field on read,
 and its next save of the record drops it.
 No database migration or saved-data format revision is needed.

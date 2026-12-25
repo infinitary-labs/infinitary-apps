@@ -88,7 +88,9 @@ export async function ownWork(input: {
  * commit each. The project's checks may have added one commit of generated
  * files (`generatedOnTop`, `./combine`), on top or under a practice's own
  * changes; undefined when which commit that is would change the answer, or
- * when the version's commits are not its changes'.
+ * when the version's commits are not its changes'. With no place to find, the
+ * newest such commit answers: every rebuilt change of a batch asks, and each
+ * commit read costs several git processes.
  */
 async function commitsAt(
   repoDir: string,
@@ -100,10 +102,11 @@ async function commitsAt(
   if (commits.length === count) return at(commits);
   if (commits.length !== count + 1) return undefined;
   const answers = new Map<string, string[]>();
-  for (const [place, commit] of commits.entries()) {
+  for (const [place, commit] of [...commits.entries()].reverse()) {
     if (!(await generatedOnly(repoDir, commit))) continue;
     const answer = at(commits.filter((_, index) => index !== place));
     answers.set(answer.join(), answer);
+    if (places.length === 0) break;
   }
   return answers.size === 1 ? [...answers.values()][0] : undefined;
 }

@@ -29,8 +29,8 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// Integration budget (docs/test-cohorts.md): each batch's combines run real git against a bare
-// host, up to twenty-seven of them in one test.
+// Integration budget (docs/test-cohorts.md): one test runs every case of its batch, each with one
+// or more combines on real git against a bare host.
 vi.setConfig({ testTimeout: 200_000 });
 
 // Intent: a bug being fixed, in the words it was filed with: a change approved again at a version

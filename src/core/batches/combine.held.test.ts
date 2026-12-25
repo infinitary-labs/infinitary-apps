@@ -3,6 +3,7 @@ import {
   type BatchMember,
   type BatchRecord,
   EMPTY_BATCH_RECORD,
+  normalizeBatchRecord,
 } from "@shared/batches";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -24,6 +25,7 @@ import {
   enqueue,
   heldVersions,
   release,
+  sendBack,
   withdraw,
 } from "./line";
 
@@ -203,21 +205,86 @@ describe("a held batch's fix built on the version that held", () => {
       fix: true,
     };
 
-    const result = await combine({
-      repoDir: at.home,
-      defaultBranch: "main",
-      changes: [column, next],
-      fixTasks: new Set([page.taskId]),
-      at: AT + 60_000,
-      held: [held],
-      versions: [],
-    });
+    const combineWith = (changes: BatchChange[]) =>
+      combine({
+        repoDir: at.home,
+        defaultBranch: "main",
+        changes,
+        fixTasks: new Set([page.taskId]),
+        at: AT + 60_000,
+        held: [held],
+        versions: [],
+      });
 
+    const result = await combineWith([column, next]);
     expect(result.members.map((member) => member.taskId)).toEqual(["task-column"]);
     expect(result.leftOut).toEqual([
       { change: { ...next, heldBase: held }, reason: LEFT_OUT_WORDS.fixEarlierWork(held) },
     ]);
+
+    // Once the default branch holds that version, its files are there whoever brought them.
+    run(at.work, "push", "origin", `${held}:refs/heads/main`);
+    const landed = await combineWith([next]);
+    expect(landed.leftOut).toEqual([]);
+    expect(run(at.home, "ls-tree", "-r", "--name-only", landed.head, "docs/")).toBe(
+      "docs/report.md\ndocs/zones.md",
+    );
   });
+
+  // Intent: a bug being fixed: a record saved before the open batch kept its earlier versions named
+  // its held version without the change sent back, so every fix built on that version was left out.
+  it.each([
+    {
+      whose: "another task",
+      taskId: "task-fix",
+      adds: "src/zones.ts",
+      holds: ["src/parser.ts", "src/report.ts", "src/zones.ts"],
+    },
+    {
+      whose: "the change sent back",
+      taskId: "task-page",
+      adds: "docs/zones.md",
+      holds: ["docs/report.md", "docs/zones.md", "src/parser.ts", "src/report.ts"],
+    },
+  ])(
+    "carries the fix of $whose from a record an earlier build saved once a change was sent back",
+    async ({ taskId, adds, holds }) => {
+      const at = host();
+      const { column, page, held, record } = await heldBatch(at);
+      const { heldCarried: _carried, ...earlier } = record;
+      const saved = sendBack(
+        normalizeBatchRecord(earlier),
+        page.taskId,
+        page,
+        "its page is stale",
+        AT,
+      ).record;
+      const fix: BatchChange = {
+        ...change(at, {
+          taskId,
+          title: "fix(report): list the time zones",
+          files: { [adds]: "// UTC\n" },
+          from: `origin/${BATCH}`,
+          approvedAt: 3_000,
+        }),
+        fix: true,
+      };
+
+      const result = await combine({
+        repoDir: at.home,
+        defaultBranch: "main",
+        changes: [column, fix],
+        fixTasks: new Set([taskId]),
+        at: AT + 60_000,
+        held: heldVersions(saved),
+        versions: recordedVersions(keptBatchVersions(saved, saved)),
+      });
+
+      expect(result.leftOut).toEqual([]);
+      expect(result.members.at(-1)).toMatchObject({ taskId, heldBase: held });
+      expect(run(at.home, "ls-tree", "-r", "--name-only", result.head).split("\n")).toEqual(holds);
+    },
+  );
 
   it("is left out with its reason when its difference touches what a change sent back wrote", async () => {
     const at = host();

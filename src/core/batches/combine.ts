@@ -112,7 +112,8 @@ export type CombineInput = {
    * The batch versions the record can name the changes of, in commit order
    * (`recordedVersions`): whether the held version a fix is built on carried an
    * earlier version of the fix's own change (`ownWork`). A fix built on a held
-   * version not among them is left out, since nobody can say what it would lose.
+   * version not among them is left out, since nobody can say what it would lose,
+   * unless the default branch already holds that version.
    */
   versions?: readonly BatchBranchVersion[];
   /** Tasks carrying a declared fix from `repairSet`, so `combine` resolves their held base without `change.fix`. */
@@ -221,7 +222,7 @@ export const LEFT_OUT_WORDS = {
     `it builds on ${head}, the approved version of a change that closed without merging, so the batch would carry that change's work that never merged; rebuild your branch on the branch work goes into without that work`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   fixEarlierWork: (held: string) =>
-    `it is a held batch's fix, built on that batch's version ${held}, and what an earlier version of this same change already had there cannot be told apart, so the batch would leave files of this change out; bring the whole change again from a new task, built on the held batch's current version or, once no batch is held, on the branch work goes into`,
+    `it is a held batch's fix, built on that batch's version ${held}, and what an earlier version of this same change already had there cannot be told apart, so the batch would leave files of this change out; bring the whole change again from a new task, built on the branch work goes into and on no version of that batch, since each may still hold those files`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   earlierWork: (head: string) =>
     `it was rebuilt on ${head}, and what an earlier version of this same change already had there cannot be told apart, so the batch would leave files of this change out; rebuild your branch, with all of its own work, on the batch's version as it is now and show a new version`,
@@ -566,14 +567,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // The version is verified now, whether its difference applies or not: it goes with the
     // fix, left out or joined, so its repair keeps it (`repairSet.fixes[].base`).
     if (heldOn) change = { ...change, heldBase: heldOn };
-    const carriedThere = input.versions?.find((version) => version.head === heldOn)?.members;
     const work = heldOn
-      ? carriedThere &&
-        (await ownWork({
+      ? await ownWork({
           repoDir: input.repoDir,
           taskId: change.taskId,
           version: heldOn,
-          members: carriedThere,
+          members: input.versions?.find((version) => version.head === heldOn)?.members ?? [],
           stands: (version) =>
             preceding().some(
               (member) => member.taskId === change.taskId && member.head === version,
@@ -582,10 +581,10 @@ export async function combine(input: CombineInput): Promise<Combined> {
           theirs: change.head,
           tip: defaultTip ?? base,
           regenerates,
-        }))
+        })
       : undefined;
-    if (heldOn && !work) {
-      leftOut.push({ change, reason: LEFT_OUT_WORDS.fixEarlierWork(heldOn) });
+    if (work === null) {
+      leftOut.push({ change, reason: LEFT_OUT_WORDS.fixEarlierWork(heldOn as string) });
       continue;
     }
     const from = work?.from ?? stackFrom ?? (based === "own" ? builtOn : undefined);

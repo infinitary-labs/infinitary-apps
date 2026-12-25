@@ -30,9 +30,11 @@ import {
   rebuildTold,
   rebuildVersions,
   release,
+  remarked,
   reopened,
   repaired,
   reworded,
+  sendBack,
   standing,
   toldPractice,
   toldRebuild,
@@ -1009,6 +1011,32 @@ describe("a change rebuilt on an open batch", () => {
       EXPORT.taskId,
       LEGEND.taskId,
     ]);
+  });
+
+  // Intent: a bug being fixed: a mark an earlier build saved after a send-back names one change
+  // fewer than its version holds, and the combine leaves out a change whose version it cannot read.
+  it("makes a mark again that misses another change its version carried, and combines no batch again for it", () => {
+    const carriedThere = [PARSER, EXPORT].map(({ taskId, head }) => ({ taskId, head }));
+    const whole = { ...REBUILT, onBatch: { head: BATCH_HEAD, members: carriedThere } };
+    const short = {
+      ...REBUILT,
+      onBatch: { head: BATCH_HEAD, members: carriedThere.slice(0, 1) },
+    };
+    const start = openBatch();
+    const held = hold(start, { at: 6_000, head: BATCH_HEAD, reason: "checks", checks: ["unit"] });
+    const sent = sendBack(held.record, EXPORT.taskId, EXPORT, "its test fails", 7_000).record;
+    expect(remarked({ ...sent, line: [short] }).line).toEqual([whole]);
+
+    const open = {
+      ...(start.open as NonNullable<BatchRecord["open"]>),
+      head: "5".repeat(40),
+      members: [member(PARSER, PARSER_COMMIT), member(short, "5".repeat(40))],
+      earlier: [{ head: BATCH_HEAD, members: carriedThere }],
+    };
+    expect(remarked({ ...start, open }).open).toEqual({
+      ...open,
+      members: [member(PARSER, PARSER_COMMIT), member(whole, "5".repeat(40))],
+    });
   });
 
   it("joins right behind the batch's changes when the open batch is combined again, and only while they are in it", () => {

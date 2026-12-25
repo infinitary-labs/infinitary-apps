@@ -21,8 +21,9 @@ so its `onBatch` may name that earlier version among its members,
 in the same saved shape.
 An earlier build carries such a change as the plain difference from that version,
 and lets it into the next batch rather than the open one combined again.
-A mark an earlier build saved names no version of the change's own.
-The next pass makes it again while the record still names that version,
+A mark an earlier build saved names no version of the change's own,
+and may miss a change that had been sent back.
+The next pass makes it again while the record still names that version with them all,
 and otherwise the change is left out with a reason when the version holds a commit the mark does not name.
 An older build's schema strips the field on read, and its next save of the record drops it.
 No database migration or saved-data format revision is needed.

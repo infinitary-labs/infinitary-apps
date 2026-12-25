@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { READING_MS } from "../../src/renderer/src/app/lastTurnFade";
 import { drawnTurn, find, openFollowing, sharedTurns, turnOf, words } from "./callTurnLine";
+import { stageAtRest } from "./stack";
 
 /**
  * Intent: docs/composer.md, "a press on a round opens the conversation at
@@ -46,6 +47,8 @@ test("a press on an exchange no request took opens the conversation at it, and a
   await expect
     .poll(() => find("[data-landed]")?.getAttribute("data-conversation-round"))
     .toBe("call:c.1");
+  // The conversation closes on Escape only once it has arrived.
+  await stageAtRest();
   await userEvent.keyboard("{Escape}");
   await expect.poll(() => find(older)).not.toBeNull();
 

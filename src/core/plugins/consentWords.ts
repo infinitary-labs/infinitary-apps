@@ -10,7 +10,7 @@ import {
   type PluginCapabilities,
 } from "@shared/plugins/manifest";
 import { READ_WORDS, viewWords } from "@shared/vocabulary";
-import { type ChangedFile, editedPart } from "./changedFiles";
+import type { ChangedFile } from "./changedFiles";
 
 /**
  * The consent cards' bodies (`pluginInstaller.ts`, A2a): a runbook's add
@@ -184,10 +184,9 @@ function changedText(file: ChangedFile, source: ConsentSource): string {
   }
   if (file.before === undefined || file.after === undefined)
     return `<pre>${escapeHtml(file.after ?? file.before ?? "")}</pre>`;
-  const part = editedPart(file.before, file.after);
   return (
-    `<figure data-inf-wording><blockquote data-inf-before>${escapeHtml(part.before)}</blockquote><blockquote data-inf-after>${escapeHtml(part.after)}</blockquote></figure>` +
-    (part.cut ? saidMark(said("cardUpdateFileCut"), "p", quiet) : "")
+    `<figure data-inf-wording><blockquote data-inf-before>${escapeHtml(file.before)}</blockquote><blockquote data-inf-after>${escapeHtml(file.after)}</blockquote></figure>` +
+    (file.cut ? saidMark(said("cardUpdateFileCut"), "p", quiet) : "")
   );
 }
 

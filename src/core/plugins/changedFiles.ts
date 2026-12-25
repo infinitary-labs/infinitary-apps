@@ -11,13 +11,16 @@ import { PROJECT_RUNBOOK_CHANGE_TEXT } from "@shared/runbooks";
 export type ChangedFile = {
   path: string;
   change: "add" | "edit" | "remove";
+  /** An edit's two texts hold only the part around its changes. */
   before?: string;
   after?: string;
+  /** Unchanged lines of an edit are left out. */
+  cut?: true;
   /** Not text, or more of it than a card shows. */
   unshown?: true;
 };
 
-/** The text all of a card's files show together. */
+/** The text all of a card's files show together, counted as shown: an edit's left-out lines take none of it. */
 const CARD_TEXT = 6 * PROJECT_RUNBOOK_CHANGE_TEXT;
 
 export async function changedFiles(before: string, after: string): Promise<ChangedFile[]> {
@@ -28,9 +31,13 @@ export async function changedFiles(before: string, after: string): Promise<Chang
     const next = now.get(path);
     if (old && next && old.equals(next)) return [];
     const change = !old ? "add" : !next ? "remove" : "edit";
-    const sides = { before: old && textOf(old), after: next && textOf(next) };
+    const whole = { before: old && textOf(old), after: next && textOf(next) };
+    const unread = (old && whole.before === undefined) || (next && whole.after === undefined);
+    const { cut, ...sides } =
+      whole.before !== undefined && whole.after !== undefined
+        ? editedPart(whole.before, whole.after)
+        : { ...whole, cut: false };
     const size = (sides.before?.length ?? 0) + (sides.after?.length ?? 0);
-    const unread = (old && sides.before === undefined) || (next && sides.after === undefined);
     if (unread || size > left) return [{ path, change, unshown: true }];
     left -= size;
     return [
@@ -39,6 +46,7 @@ export async function changedFiles(before: string, after: string): Promise<Chang
         change,
         ...(sides.before === undefined ? {} : { before: sides.before }),
         ...(sides.after === undefined ? {} : { after: sides.after }),
+        ...(cut ? { cut } : {}),
       },
     ];
   });
@@ -71,7 +79,7 @@ const AROUND = 2;
  * An edited file's two texts without the unchanged lines before the first
  * change and after the last, and whether any were left out.
  */
-export function editedPart(before: string, after: string) {
+function editedPart(before: string, after: string) {
   const was = before.split("\n");
   const now = after.split("\n");
   const most = Math.min(was.length, now.length);
@@ -81,6 +89,6 @@ export function editedPart(before: string, after: string) {
   while (end < most - top && was[was.length - 1 - end] === now[now.length - 1 - end]) end++;
   const from = Math.max(0, top - AROUND);
   const to = Math.max(0, end - AROUND);
-  const cut = (lines: string[]) => lines.slice(from, lines.length - to).join("\n");
-  return { before: cut(was), after: cut(now), cut: from > 0 || to > 0 };
+  const part = (lines: string[]) => lines.slice(from, lines.length - to).join("\n");
+  return { before: part(was), after: part(now), cut: from > 0 || to > 0 };
 }

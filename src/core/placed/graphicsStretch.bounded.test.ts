@@ -180,6 +180,27 @@ describe("a run that fills the graphics chip", () => {
     expect(after?.sums).toEqual([{ overMs: 0, runMs: 0, chipMs: 0 }]);
   });
 
+  // The orders above read ten seconds apart, where one missed reading already leaves a gap too
+  // long to count; the feed reads every two, where it does not.
+  it("counts no time on either side of a reading that misses a fact, two seconds apart", () => {
+    const read = computer();
+    let clock = 0;
+    let stretch: GraphicsStretch | undefined;
+    const over = (kind: Kind) => {
+      stretch = nextGraphicsStretch(stretch, read(kind), clock);
+      clock += 2_000;
+      return stretch?.sums.at(-1)?.overMs;
+    };
+    expect([over("fills"), over("fills")]).toEqual([0, 2_000]);
+    // Three misses, since each leaves out another of the three facts.
+    for (const counted of [2_000, 4_000, 6_000])
+      expect([over("missing"), over("fills"), over("fills")]).toEqual([
+        counted,
+        counted,
+        counted + 2_000,
+      ]);
+  });
+
   it("is told on the real line without a signal, a pause or a new place, over all 1,296 orders", async () => {
     const all = orders<Kind>([...(Object.keys(KINDS) as Kind[]), "missing"], 4);
     expect(all).toHaveLength(1_296);

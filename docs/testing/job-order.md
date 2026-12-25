@@ -19,7 +19,7 @@ A skip makes `success()` false behind it as a failure does.
 ## What runs, and when
 
 The branch check's code checks ask for the stand-ins when the version changes one of them, their generator, `scripts/check-job-order.ts` or `ci.yml`.
-A branch built on a batch's version skips them, as it does every step but `pnpm check`, and the batch's own checks run none.
+A branch built on a batch's version skips them, and the batch's own checks run none.
 `ci.yml` then runs a rolling alpha, a stable, an alpha whose Linux packages fail, and a batch whose hosted Mac lane needs its retry.
 `Job order (Linux)` compares which jobs ran and skipped with each kind's list.
 A new job joins the list of each kind that must run it, in `ci.yml`'s `job-order` job; a kind that skips it needs no edit.

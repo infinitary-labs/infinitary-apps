@@ -2,6 +2,15 @@
    row's name, maker and line are one button that opens its details, with Add
    beside it. The row's box is every Settings row's own (settingsScreen.css). */
 
+/* A landing marks a whole list, whose heading and boxes fill its edges: the
+   accent bar stands beside them, and no tint shows square behind the boxes. */
+.fm-shared-list[data-setting][data-setting-landed] {
+  background: transparent;
+}
+.fm-shared-list[data-setting][data-setting-landed]::before {
+  inset-inline-start: calc(-1 * var(--space-2));
+}
+
 .fm-shared-row {
   display: flex;
   flex-wrap: wrap;

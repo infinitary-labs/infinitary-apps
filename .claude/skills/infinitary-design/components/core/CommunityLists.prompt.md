@@ -29,6 +29,7 @@ None of these is a warning: nothing of the person's is wrong, so no `--warn` and
 
 **The way in from Runbooks and Panels.**
 Each of those tabs ends its own rows with a "Community" label over one `SettingRow`, "Runbooks people share" or "Panels people share", whose secondary `sm` Button "Open Community" lands on that list (`SettingsTabs.prompt.md`, "A landed row").
+The landing marks the whole list with the accent bar alone, `--space-2` out from its boxes and its heading, with no tint.
 
 **Words.**
 Say shared, never plugin, extension or registry.

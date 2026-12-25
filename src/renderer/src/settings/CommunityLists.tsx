@@ -156,12 +156,20 @@ export function CommunityLists() {
       ) : (
         <>
           {(runbooks.length > 0 || asked.length === 0) && (
-            <div data-setting="community-runbooks" style={{ marginTop: SECTION_GAP }}>
+            <div
+              className="fm-shared-list"
+              data-setting="community-runbooks"
+              style={{ marginTop: SECTION_GAP }}
+            >
               {list("runbook", runbooks)}
             </div>
           )}
           {(panels.length > 0 || asked.length === 0) && (
-            <div data-setting="community-panels" style={{ marginTop: SECTION_GAP }}>
+            <div
+              className="fm-shared-list"
+              data-setting="community-panels"
+              style={{ marginTop: SECTION_GAP }}
+            >
               {list("panel", panels)}
             </div>
           )}

@@ -877,7 +877,9 @@ internal fun CardPage(
 
     val inReach = session.reach.collectAsState().value == PhoneReach.InReach
     // Its sound clip stops when the card leaves the front, ends or goes.
-    LaunchedEffect(shown, card.isPast) { if (!shown || card.isPast) CardSound.stop(card.id) }
+    LaunchedEffect(shown, card.isPast) {
+        if (!shown || card.isPast) { CardSound.stop(card.id); CardSpeech.interrupt(card.id) }
+    }
     DisposableEffect(card.id) { onDispose { CardSound.stop(card.id) } }
     // As on the iPhone, a card shown while out of reach reads its thread once the computer is back. A past card came
     // whole with its thread.

@@ -558,7 +558,7 @@ private fun MemoryRecordingPlayer(bytes: ByteArray, play: Boolean) {
         player.setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
         player.setOnPreparedListener {
             length = it.duration / 1000.0
-            if (play) { it.start(); state = CardSound.State.Playing } else state = CardSound.State.Paused
+            if (play) { CardSpeech.interrupt(); it.start(); state = CardSound.State.Playing } else state = CardSound.State.Paused
         }
         player.setOnVideoSizeChangedListener { _, width, height -> if (width > 0 && height > 0) aspect = width.toFloat() / height }
         player.setOnCompletionListener { time = length; state = CardSound.State.Ended; finished = true }
@@ -577,7 +577,7 @@ private fun MemoryRecordingPlayer(bytes: ByteArray, play: Boolean) {
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) {
         if (state == CardSound.State.Playing) { player.pause(); state = CardSound.State.Paused }
     }
-    fun start() { player.start(); state = CardSound.State.Playing; finished = false }
+    fun start() { CardSpeech.interrupt(); player.start(); state = CardSound.State.Playing; finished = false }
     AndroidView(
         modifier = Modifier.fillMaxWidth().aspectRatio(aspect).testTag("card-recording"),
         factory = { context ->

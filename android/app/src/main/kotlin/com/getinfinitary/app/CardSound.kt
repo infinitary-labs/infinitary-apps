@@ -88,6 +88,7 @@ object CardSound {
     fun play(context: Context, card: String, payload: JsonElement, assets: PhoneCardAssets) {
         val src = payload["src"].text ?: return
         stop()
+        CardSpeech.interrupt()
         presses += 1
         val clip = Clip(card, src, payload["caption"].text.orEmpty(), max(0.0, payload["durationMs"].numeric ?: 0.0), presses)
         this.clip = clip
@@ -156,6 +157,7 @@ object CardSound {
         val player = player ?: return
         // Another app, such as a call, holds the sound: the clip waits paused for the next press.
         if (!holdSound()) { state = State.Paused; return }
+        CardSpeech.interrupt()
         player.start()
         state = State.Playing
         clock?.cancel()

@@ -72,6 +72,9 @@ import kotlin.math.abs
  * focused text box lies, and the page passes it on as `focus`. Unlike the iPhone's, it runs beside the body's own scripts,
  * which could feed it a false place; a false place only moves the card's own scroller.
  *
+ * Android System WebView has no speechSynthesis, so another such script (`SPEECH`) gives a live card's frame one that
+ * the phone's own voice speaks (`CardSpeech`). The trusted page passes a speak on only after a tap in the card.
+ *
  * With `covering`, the view is the cover of one of the body's parts, such as the architecture map (the iPhone's Card
  * diagram cover, INF-3881): the same body again, with no choices or draft, its part opened at `covering` and its frame
  * filling the view.
@@ -98,6 +101,15 @@ class CardBody(
     /** The card was shared as a link, so its frame also draws the counts of what came in from it (`votes`). */
     private val shared: Boolean = false,
 ) : PressWebView(context) {
+    /** This body as [CardSpeech] knows it. */
+    private val speaker = object : CardSpeech.Page {
+        override val card: String get() = this@CardBody.card.id
+        override val screen: View get() = this@CardBody
+        override fun said(event: JsonElement) {
+            if (!closed) evaluateJavascript("window.cardSpeechSaid?.(${PhoneJson.write(event)})", null)
+        }
+    }
+
     /** What the body tells the card around it. */
     interface Events {
         fun drawn(height: Int)
@@ -168,8 +180,13 @@ class CardBody(
     /**
      * The card is the one at the front of Home's row, set by the card around the body. Only a body at the front, loaded and
      * in a window on the screen is counted, so a card paged away from or an app in the background is never stopped.
+     * A body that leaves the front stops reading aloud.
      */
     var front = false
+        set(value) {
+            field = value
+            if (!value) CardSpeech.interrupt(card.id)
+        }
     /** A cover's last place, handed back before the page could mount (a body drawn again after a turn), for the mount to pass on. */
     private var handedBack: PhoneCardPlace? = null
     /** The card takes notes and shows, so the selection's menu offers Annotate (INF-3296's phone piece). */
@@ -204,6 +221,8 @@ class CardBody(
         if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
             WebViewCompat.addDocumentStartJavaScript(this, CLAIMS, setOf("*"))
             WebViewCompat.addDocumentStartJavaScript(this, FOCUS, setOf("*"))
+            // A cover and a past card make no sound, so their reader says, as before, that there is no voice.
+            if (covering == null && !card.isPast) WebViewCompat.addDocumentStartJavaScript(this, SPEECH, setOf("*"))
         }
         loadDataWithBaseURL("$ORIGIN/card/", PAGE, "text/html", "utf-8", null)
         main.postDelayed(::look, LOOK_MS)
@@ -240,6 +259,7 @@ class CardBody(
 
     fun close() {
         closed = true
+        CardSpeech.close(speaker)
         hearing?.let(session::stopHearingReads)
         hearing = null
         annotating = null
@@ -253,6 +273,7 @@ class CardBody(
 
     /** Parks the body out of sight: it keeps running and drawing, and its card page hears nothing until `rebind`. */
     fun park() {
+        CardSpeech.interrupt(card.id)
         events = Parked
     }
 
@@ -538,6 +559,21 @@ class CardBody(
                 if (card.isPast || covering != null || src == null || !SOUND.matches(src)) return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
                 payload?.let(events::sound); answer(null)
             }
+            "speech" -> {
+                // The page forwards only the card's own frame, and a speak only after a tap in it.
+                when (payload["do"].text) {
+                    "voices" -> CardSpeech.voices(context, speaker)
+                    "cancel" -> CardSpeech.cancel(speaker)
+                    "speak" -> {
+                        val utterance = payload["id"].numeric?.toInt() ?: return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                        val text = payload["text"].text ?: return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                        if (front && isShown && windowVisibility == VISIBLE) CardSpeech.speak(context, speaker, utterance, text, payload["voice"].text, payload["lang"].text.orEmpty(), payload["rate"].numeric ?: 1.0)
+                        else speaker.said(PhoneJson.obj("id" to JsonPrimitive(utterance), "type" to JsonPrimitive("error"), "error" to JsonPrimitive("not-allowed")))
+                    }
+                    else -> return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
+                }
+                answer(null)
+            }
             "expand" -> {
                 // The part's place is its own small JSON: a card opens its cover there, a cover keeps it for its close.
                 val place = PhoneCardPlace.of(payload) ?: return answer(null, PhoneMessages.`phoneCardWebCannotDo`())
@@ -760,10 +796,70 @@ class CardBody(
         """.trimIndent()
 
         /**
+         * `speechSynthesis` and `SpeechSynthesisUtterance` for the card's own frame, only where the WebView has none:
+         * each ask goes to the trusted page above it, and `CardSpeech`'s events come back the same way. It keeps what
+         * the card page's reader uses; speech cannot be paused mid-utterance on Android, so there is no `pause`.
+         */
+        private val SPEECH = """
+            (() => {
+              if (window === window.top || window.parent !== window.top || "speechSynthesis" in window) return;
+              const host = window.parent, post = host.postMessage.bind(host);
+              const ask = (message) => post({ cardSpeech: message }, "*");
+              const live = new Map();
+              let voices = [], asked = false, next = 0;
+              class SpeechSynthesisUtterance extends EventTarget {
+                constructor(text = "") {
+                  super();
+                  Object.assign(this, { text: String(text), lang: "", voice: null, rate: 1, pitch: 1, volume: 1 });
+                }
+              }
+              const tell = (target, type, more) => {
+                const event = Object.assign(new Event(type), more);
+                target["on" + type]?.(event);
+                target.dispatchEvent(event);
+              };
+              class SpeechSynthesis extends EventTarget {
+                get speaking() { return live.size > 0; }
+                get pending() { return live.size > 1; }
+                get paused() { return false; }
+                getVoices() {
+                  if (!asked) { asked = true; ask({ do: "voices" }); }
+                  return voices.slice();
+                }
+                speak(utterance) {
+                  const id = ++next;
+                  live.set(id, utterance);
+                  ask({ do: "speak", id, text: String(utterance.text), voice: utterance.voice?.voiceURI ?? null,
+                    lang: utterance.lang || document.documentElement.lang, rate: Number(utterance.rate) });
+                }
+                cancel() {
+                  const ended = [...live.values()];
+                  live.clear();
+                  ask({ do: "cancel" });
+                  for (const utterance of ended) tell(utterance, "error", { utterance, error: "canceled" });
+                }
+              }
+              const synth = new SpeechSynthesis();
+              Object.defineProperty(window, "speechSynthesis", { value: synth });
+              window.SpeechSynthesisUtterance = SpeechSynthesisUtterance;
+              window.addEventListener("message", (event) => {
+                const said = event.source === host && event.data?.cardSpeechSaid;
+                if (!said) return;
+                if (said.voices) { voices = said.voices; tell(synth, "voiceschanged"); return; }
+                const utterance = live.get(said.id);
+                if (!utterance) return;
+                if (said.type === "end" || said.type === "error") live.delete(said.id);
+                tell(utterance, said.type, { utterance, name: said.type === "boundary" ? "word" : "", charIndex: said.at ?? 0, error: said.error });
+              });
+            })();
+        """.trimIndent()
+
+        /**
          * The trusted page: the same parent the iPhone loads, with the bridge's shim before the runtime. The runtime asks
          * `window.webkit.messageHandlers.cardHost` as on the iPhone, and the shim carries each ask to this host and back.
          * It also carries the claims the card's own frame posts (`CLAIMS`), moved from the frame's CSS pixels to this
-         * view's pixels by where the frame sits on the page, each with its slider mark. Its `frame-src` lets the frame
+         * view's pixels by where the frame sits on the page, each with its slider mark. It passes on the frame's speech
+         * asks (`SPEECH`), a speak only once the captain has tapped in the card, and hands the answers back. Its `frame-src` lets the frame
          * navigate to a web address only so that the request reaches `Client`, which answers it with nothing
          * (`PhoneCardPage`).
          */
@@ -783,7 +879,12 @@ class CardBody(
             window.webkit.messageHandlers.cardHost.postMessage({type:"claims",boxes:out}).catch(function(){});});
             window.addEventListener("message",function(event){var frame=document.querySelector("iframe");if(!frame||event.source!==frame.contentWindow)return;
             var box=event.data&&event.data.cardFocus;if(!Array.isArray(box))return;if(box.length===4){var at=frame.getBoundingClientRect();box=[box[0]+at.left,box[1]+at.top,box[2],box[3]];}
-            window.webkit.messageHandlers.cardHost.postMessage({type:"focus",box:box}).catch(function(){});});})();</script>
+            window.webkit.messageHandlers.cardHost.postMessage({type:"focus",box:box}).catch(function(){});});
+            window.cardSpeechSaid=function(said){var frame=document.querySelector("iframe");if(frame)frame.contentWindow.postMessage({cardSpeechSaid:said},"*");};
+            window.addEventListener("message",function(event){var frame=document.querySelector("iframe");if(!frame||event.source!==frame.contentWindow)return;
+            var ask=event.data&&event.data.cardSpeech;if(!ask)return;
+            if(ask.do==="speak"&&!(navigator.userActivation&&navigator.userActivation.hasBeenActive)){window.cardSpeechSaid({id:ask.id,type:"error",error:"not-allowed"});return;}
+            window.webkit.messageHandlers.cardHost.postMessage({type:"speech",do:ask.do,id:ask.id,text:ask.text,voice:ask.voice,lang:ask.lang,rate:ask.rate}).catch(function(){});});})();</script>
             <script src="${PhoneCardPage.RUNTIME}"></script></head><body></body></html>
         """.trimIndent()
     }

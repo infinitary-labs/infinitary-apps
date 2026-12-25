@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "android-cards-read-aloud",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Cards read aloud on Android phones",
+      "body": "In the Android phone app, a card with a read-aloud button now speaks in the phone's own voice and lights each word, with Pause, Back, Next, speed and voice choice. Before, those buttons stayed off. Only voices installed on the phone are used.",
+      "noPicture": "No app screen changes: the card's own reader buttons now work.",
+      "noDocsSite": "No page covers reading a card aloud; the buttons are the card's own.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

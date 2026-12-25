@@ -180,6 +180,8 @@ fun PhoneWorkspace(
     val haze = remember { HazeState() }
     // A card's sound clip pauses when the captain leaves the app, as on the iPhone; their next press plays it on.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CardSound.pause() }
+    // A card being read stops too; its reader shows paused.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { CardSpeech.shutdown() }
     val call by session.call.shown.collectAsState()
     val window = LocalActivity.current
     // Android keeps the microphone from an app out of sight, so a call ends as the captain leaves; a window made again

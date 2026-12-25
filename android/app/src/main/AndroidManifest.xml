@@ -11,6 +11,13 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
+    <!-- A card's read-aloud speaks through the phone's text to speech engine, which Android hides without this. -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <!-- The phone's pairing and pin live in no backup: a restored phone joins again with its own key.
          A large heap because a message's photos, up to 12 MB, go as one text frame of up to 16 MiB: OkHttp encodes it
          to UTF-8 at up to three times its length at once, past the default heap of many phones, which would lose the message. -->

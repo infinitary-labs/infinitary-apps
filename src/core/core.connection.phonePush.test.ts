@@ -1091,8 +1091,8 @@ describe("an Android phone's cards reach it sealed through the relay's FCM path"
 // What's new note, and turning every notification off was the only way to
 // stop it. The note goes up while the app starts, before any window is in
 // front, so both the computer's notifier and a paired phone's saw it as a
-// new card. A note Infinitary writes from its own copy now makes no
-// notification on any surface, while a card arriving after it still does.
+// new card. The arrival of a note Infinitary writes from its own copy makes
+// no notification on any surface, while a card arriving after it still does.
 
 /** The version `fakeHost` runs, and the one the profile last opened. */
 const VERSION = "9.9.9";

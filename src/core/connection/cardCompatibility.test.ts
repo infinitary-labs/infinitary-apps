@@ -1169,7 +1169,7 @@ describe("what a card file's bytes said it is", () => {
 });
 
 // #656 (`card-app-note.md`): Infinitary's own notes carry `appNote` so no
-// notifier shows them, and an older desktop view reads a card strictly, so a
+// notifier shows their arrival, and an older desktop view reads a card strictly, so a
 // home sends it such a note without the mark rather than a card it refuses.
 describe("app note compatibility", () => {
   const note = cardSchema.parse({

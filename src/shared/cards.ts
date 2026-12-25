@@ -744,8 +744,10 @@ export const cardSchema = z.strictObject({
    * person's work (`cards.app_note`): the startup note and the first
    * crewmate's note, which `CardService.addRecordedFirstmateNote` alone
    * marks. Its arrival makes no notification on any surface, though an answer
-   * to a reply under it does (`CardNotifier`, #656);
-   * no emitted card can carry it, since `buildEmittedCard` names its fields.
+   * to a reply under it does (`CardNotifier`, #656). A note put off until
+   * later comes back without the mark, so its return notifies
+   * (`CardService.putOffs`).
+   * No emitted card can carry it, since `buildEmittedCard` names its fields.
    */
   appNote: z.literal(true).optional(),
   /**

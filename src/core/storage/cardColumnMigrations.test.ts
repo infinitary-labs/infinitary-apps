@@ -537,8 +537,7 @@ const CARD_COLUMNS: CardColumnCase[] = [
     rows: 1,
   },
   // #656: the startup note and the first crewmate's note keep their mark
-  // across a restart, so a card that leaves the stage and returns stays
-  // quiet; every older card reads unmarked and notifies as before.
+  // across a restart; every older card reads unmarked and notifies as before.
   {
     it: "#656 upgrades existing cards with no mark, keeps an app note's across reopen and reverses without losing it",
     from: CARD_APP_NOTE_MIGRATION_VERSION - 1,

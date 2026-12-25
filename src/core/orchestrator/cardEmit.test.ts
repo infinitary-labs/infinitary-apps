@@ -426,8 +426,8 @@ describe("CardService", () => {
     expect(restored.find((card) => card.id === plain)).not.toHaveProperty("replies");
   });
 
-  // #656: a note Infinitary writes from its own copy makes no notification,
-  // so the host marks every recorded note, keeps the mark with the card,
+  // #656: the arrival of a note Infinitary writes from its own copy makes no
+  // notification, so the host marks every recorded note, keeps the mark with the card,
   // and no author's card can claim it.
   it("#656 marks the first crewmate's note as Infinitary's own across a restart, and never an author's card", () => {
     const { make } = setup();

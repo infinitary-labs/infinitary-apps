@@ -444,7 +444,7 @@ describe("CardNotifier", () => {
 // #656: the reporter's computer showed a notification for the update's
 // What's new note, and only turning every notification off stopped it. A
 // note Infinitary writes from its own copy asks nothing of the person, so it
-// makes no notification, while every card about their work still does.
+// makes no notification when it arrives, while every card about their work still does.
 describe("CardNotifier and Infinitary's own notes (#656)", () => {
   /** The first crewmate's note as `CardService.addRecordedFirstmateNote` puts it up. */
   const appNote = (): Card =>

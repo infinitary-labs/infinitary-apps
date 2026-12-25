@@ -164,6 +164,7 @@
   "recordClosedNoteProgramEnded": "jego program zakończył się, nie czekając na to zadanie",
   "recordClosedNoteProgramRead": "jego program odczytał wynik",
   "recordClosedNoteResultHandedOn": "podany wynik przekazano dalej",
+  "recordClosedNoteUnknownError": "nieznany błąd",
   "recordClosedParentClosed": "zastąpione – zadanie „{title}” zostało zamknięte",
   "recordClosedParentDropped": "zastąpione – zadanie „{title}” ({key}) zostało porzucone",
   "recordClosedProgramDropped": "zastąpione – jego program został porzucony",

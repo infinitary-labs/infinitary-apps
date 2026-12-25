@@ -386,7 +386,20 @@ data class PhoneTask(
         }
     }
 
-    data class Closing(val at: Double, val note: String?)
+    data class Closing(val at: Double, val note: String?) {
+        companion object {
+            /**
+             * The app's own words on how a task closed read in the phone's language from the fact beside them (`noteSaid`);
+             * a note a person or the crew wrote, and one an older Mac sends, reads as the Mac wrote it.
+             */
+            internal fun read(value: JsonElement): Closing {
+                val c = PhoneFields.of(value)
+                val fact = runCatching { c.objOr("noteSaid", PhoneSaid::read) }.getOrNull()
+                return Closing(c.double("at"), c.stringOr("note")?.let { english -> fact?.let(PhoneWords::word) ?: english })
+            }
+        }
+    }
+
     data class Hold(val title: String, val text: String)
     data class Filing(val why: String, val originKey: String, val verdict: String?)
     data class Ask(val id: String, val at: Double, val text: String)
@@ -690,7 +703,7 @@ data class PhoneTask(
                 },
                 rigor = f.stringOr("rigor"),
                 dropEffects = f.objOr("dropEffects", DropEffects::read),
-                closing = f.objOr("closing") { val c = PhoneFields.of(it); Closing(c.double("at"), c.stringOr("note")) },
+                closing = f.objOr("closing", Closing::read),
                 hold = f.objOr("hold") { val h = PhoneFields.of(it); Hold(h.string("title"), h.string("text")) },
                 filing = f.objOr("filing") { val g = PhoneFields.of(it); Filing(g.string("why"), g.string("originKey"), g.stringOr("verdict")) },
                 asks = f.listOr("asks") { val a = PhoneFields.of(it); Ask(a.string("id"), a.double("at"), a.string("text")) },

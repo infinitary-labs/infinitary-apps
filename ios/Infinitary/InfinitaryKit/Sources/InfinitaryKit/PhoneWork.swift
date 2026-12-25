@@ -249,7 +249,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public struct Part: Decodable, Sendable { public let key: String; public let title: String; public let started: Bool? }
         public struct Named: Decodable, Sendable { public let key: String; public let title: String }
     }
-    public struct Closing: Decodable, Sendable { public let at: Double; public let note: String? }
+    public struct Closing: Sendable { public let at: Double; public let note: String? }
     public struct Hold: Decodable, Sendable { public let title: String; public let text: String }
     public struct Filing: Decodable, Sendable { public let why: String; public let originKey: String; public let verdict: String? }
     public struct Ask: Decodable, Identifiable, Sendable { public let id: String; public let at: Double; public let text: String }
@@ -719,6 +719,19 @@ extension PhoneTask.CardRow {
             files: try row.decodeIfPresent(PhoneJSON.self, forKey: .files),
             pictures: try row.decodeIfPresent(PhoneJSON.self, forKey: .pictures),
             sounds: try row.decodeIfPresent(PhoneJSON.self, forKey: .sounds))
+    }
+}
+
+extension PhoneTask.Closing: Decodable {
+    private enum Keys: String, CodingKey { case at, note, noteSaid }
+
+    /// The app's own words on how a task closed read in the phone's language from the fact beside them (`noteSaid`);
+    /// a note a person or the crew wrote, and one an older Mac sends, reads as the Mac wrote it.
+    public init(from decoder: Decoder) throws {
+        let closing = try decoder.container(keyedBy: Keys.self)
+        let fact = try? closing.decodeIfPresent(PhoneSaid.self, forKey: .noteSaid)
+        self.init(at: try closing.decode(Double.self, forKey: .at),
+                  note: try closing.decodeIfPresent(String.self, forKey: .note).map { text in fact.flatMap { PhoneWords.word($0) } ?? text })
     }
 }
 

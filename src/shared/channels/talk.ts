@@ -12,6 +12,7 @@ import {
 import { pastedFilesSchema } from "../composer";
 import { conversationPageRequestSchema, conversationPageSchema } from "../conversation";
 import { crewSendResultSchema } from "../crewTranscript";
+import { saidSchema } from "../i18n/said";
 import { lastTurnSchema } from "../lastTurn";
 import { slotSchema } from "../modelSlots";
 import { switchOptionsSchema } from "../modelSwitch";

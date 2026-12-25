@@ -828,6 +828,7 @@ with the first mate's evidence,
 a task's title and each key as written;
 a close saved before its facts were stays in the English it saved.
 A close the captain's word asked reads `Finished on your word` (`closing.onWord`), and the line keeps only the words the close adds beyond its reason.
+The closed line reads in the window's language, each language placing the time and the change where its sentence wants them (`docs/i18n/closed-line.md`).
 
 A started task's record offers Close as done (`recordOffersCloseDone`, `src/shared/recordCloseDone.ts`): the captain's own word, from the record, that the work is done.
 It sits just left of the bar's next slot on started work whose start was accepted and that has no saved answer waiting for Done, and command search lists it as Close the task as done (`task.close-done`).

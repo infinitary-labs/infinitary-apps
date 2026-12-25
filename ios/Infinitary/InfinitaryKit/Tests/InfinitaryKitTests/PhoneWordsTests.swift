@@ -128,6 +128,24 @@ struct PhoneWordsTests {
         #expect(decoded.map(\.title) == ["Move the harbour charts", "How to chart the harbour", "Which tide table", "Soundings are in", "Which berth"])
     }
 
+    /// INF-17311's goal: a closed task's line reads in the phone's language, the app's own note from the fact the Mac
+    /// sends beside it (`closing.noteSaid`), and a note a person wrote, an older Mac's, or one with a fact this catalog
+    /// cannot word, as the Mac wrote it. The words beside the facts are German, as `readsHowACardEndedFromItsFact`
+    /// does, to see which of the two it read.
+    @Test func readsHowATaskClosedFromItsFact() throws {
+        let german = "ihr Crewmitglied hat die Antwort berichtet"
+        let closings: [[String: Any]] = [
+            ["at": 4, "note": german, "noteSaid": ["m": "recordClosedNoteAnswerReported"]],
+            ["at": 3, "note": "Erledigt durch INF-3020", "noteSaid": ["m": "recordClosedCarriedDone", "a": ["key": "INF-3020"]]],
+            ["at": 2, "note": german],
+            ["at": 1, "note": german, "noteSaid": ["m": "noSuchMessage"]],
+            ["at": 0, "note": NSNull()],
+        ]
+        let decoded = try JSONDecoder().decode([PhoneTask.Closing].self, from: JSONSerialization.data(withJSONObject: closings))
+        #expect(decoded.map(\.note) == ["its crewmate reported the answer", "Done through INF-3020", german, german, nil])
+        #expect(decoded.map(\.at) == [4, 3, 2, 1, 0])
+    }
+
     /// INF-15156: an ended card's line reads in the phone's language from the fact the Mac saves beside its English,
     /// whatever language the words beside it are in, and as saved on a card ended before that fact. The words beside the
     /// fact are French, as `wordsANotesButtonFromItsFacts` does, to see which of the two it read.

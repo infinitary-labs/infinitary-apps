@@ -8,7 +8,6 @@
  */
 
 import type { Card } from "@shared/cards";
-import { closeDoneClosedRefusal, closeDoneNotStartedRefusal } from "@shared/recordCloseDone";
 import { queueStartedBacklogRefusal } from "@shared/taskQueue";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -811,7 +810,8 @@ describe("the task graph (R1)", () => {
     const key = tasks.get(unstarted.id)?.key || unstarted.id;
     await expect(supervisor.hostOps.closeDoneFromRecord(unstarted.id)).resolves.toEqual({
       ok: false,
-      text: closeDoneNotStartedRefusal(key),
+      text: `Cannot close ${key} as done: it has not started. Drop task drops it.`,
+      said: { m: "recordCloseDoneNotStarted", a: { key } },
     });
     expect(tasks.get(unstarted.id)?.status).toBe("open");
 
@@ -835,7 +835,11 @@ describe("the task graph (R1)", () => {
       data: { via: "task-card", onWord: true, captainWords: CLOSE_AS_DONE_PRESS, why: "word" },
     });
     const again = await supervisor.hostOps.closeDoneFromRecord(planned.id);
-    expect(again).toEqual({ ok: false, text: closeDoneClosedRefusal(key2) });
+    expect(again).toEqual({
+      ok: false,
+      text: `Cannot close ${key2} as done: it is already closed.`,
+      said: { m: "recordCloseDoneClosed", a: { key: key2 } },
+    });
     // The press reads as itself, never as one of the record's other buttons, and woke nobody.
     expect(tasks.taskCardClicksSince(0).map(({ op }) => op)).toEqual(["close-done", "start-task"]);
     expect(ops).toEqual([]);

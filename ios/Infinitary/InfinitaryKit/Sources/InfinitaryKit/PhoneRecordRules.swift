@@ -371,11 +371,11 @@ public enum PhoneRecord {
     }
 
     static var closeWords: [String: String] {
-        ["landed": PhoneMessages.phoneRecordClosedMerged(), "merged": PhoneMessages.phoneRecordClosedMerged(),
-         "released": PhoneMessages.phoneRecordClosedReleased(), "answered": PhoneMessages.phoneRecordClosedAnswered(),
-         "settled": PhoneMessages.phoneRecordClosedClosed(), "finished": PhoneMessages.phoneRecordClosedFinished(),
-         "cancelled": PhoneMessages.phoneRecordClosedDropped(), "discarded": PhoneMessages.phoneRecordClosedDiscarded(),
-         "failed": PhoneMessages.phoneRecordClosedFailed(), "superseded": PhoneMessages.phoneRecordClosedSuperseded()]
+        ["landed": PhoneMessages.recordClosedWordMerged(), "merged": PhoneMessages.recordClosedWordMerged(),
+         "released": PhoneMessages.recordClosedWordReleased(), "answered": PhoneMessages.recordClosedWordAnswered(),
+         "settled": PhoneMessages.recordClosedWordClosed(), "finished": PhoneMessages.recordClosedWordFinished(),
+         "cancelled": PhoneMessages.recordClosedWordDropped(), "discarded": PhoneMessages.recordClosedWordDiscarded(),
+         "failed": PhoneMessages.recordClosedWordFailed(), "superseded": PhoneMessages.recordClosedWordSuperseded()]
     }
 
     /// How a closed task closed: a merge with its change and checks, work another task carries on, or the word it
@@ -393,15 +393,17 @@ public enum PhoneRecord {
             let age = at.map { PhoneTaskFacts.checksFinishedAgo($0, now: now) } ?? ""
             switch lead {
             case .merged(let pullRequest, let checksPassed):
-                let merged = change.map { change in
-                    pullRequest ? PhoneMessages.phoneRecordClosedMergedPullRequest(age: age, label: change.label ?? "")
-                        : PhoneMessages.phoneRecordClosedMergedBranch(age: age, label: change.label ?? "")
-                } ?? PhoneMessages.phoneRecordClosedMergedAt(age: age)
-                return checksPassed ? "\(merged) \(PhoneMessages.phoneRecordClosedChecksPassed())" : merged
-            case .carried(let note): return PhoneMessages.phoneRecordClosedCarried(age: age, note: note)
+                let merged = change.map { change -> String in
+                    let label = change.label ?? ""
+                    return pullRequest
+                        ? PhoneMessages.recordClosedLineMergedPullRequest(age: age, change: PhoneMessages.recordClosedLinePullRequest(label: label))
+                        : PhoneMessages.recordClosedLineMergedBranch(age: age, change: PhoneMessages.recordClosedLineBranch(label: label))
+                } ?? PhoneMessages.recordClosedLineMerged(age: age)
+                return checksPassed ? PhoneMessages.recordClosedLineChecksPassed(line: merged) : merged
+            case .carried(let note): return PhoneMessages.recordClosedLineCarried(age: age, note: note)
             case .closed(let word, let note):
-                return note.map { PhoneMessages.phoneRecordClosedWithNote(age: age, note: $0, status: word) }
-                    ?? PhoneMessages.phoneRecordClosedAt(age: age, status: word)
+                return note.map { PhoneMessages.recordClosedLineWithNote(age: age, note: $0, status: word) }
+                    ?? PhoneMessages.recordClosedLineAt(age: age, status: word)
             }
         }
     }
@@ -424,7 +426,7 @@ public enum PhoneRecord {
             return ClosedLine(lead: .carried(note: note), at: at, change: nil)
         }
         let word = task.closedReason.map { closeWords[$0] ?? $0 }
-            ?? (task.status == "done" ? PhoneMessages.phoneRecordClosedDone() : PhoneMessages.phoneRecordClosedDropped())
+            ?? (task.status == "done" ? PhoneMessages.recordClosedWordDone() : PhoneMessages.recordClosedWordDropped())
         let note = task.closing?.note.flatMap { $0.isEmpty ? nil : $0 }
         let saved = task.closedReason == "discarded" && bar(task)?.next == .startAgain
             ? PhoneMessages.recordRestoreDiscarded() : nil

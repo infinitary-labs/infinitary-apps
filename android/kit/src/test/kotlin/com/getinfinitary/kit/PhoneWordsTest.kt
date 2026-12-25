@@ -130,4 +130,23 @@ class PhoneWordsTest {
         )
         assertEquals(listOf("Move the harbour charts", "How to chart the harbour", "Which tide table", "Soundings are in", "Which berth"), rows.map { it.title })
     }
+
+    /**
+     * INF-17311's goal: a closed task's line reads in the app's language, the app's own note from the fact the Mac sends
+     * beside it (`closing.noteSaid`), and a note a person wrote, an older Mac's, or one with a fact this catalog cannot
+     * word, as the Mac wrote it. The words beside the facts are German, as `readsHowACardEndedFromItsFact` does, to see
+     * which of the two it read.
+     */
+    @Test fun readsHowATaskClosedFromItsFact() {
+        val german = "ihr Crewmitglied hat die Antwort berichtet"
+        val closings = (json(listOf(
+            mapOf("at" to 4, "note" to german, "noteSaid" to mapOf("m" to "recordClosedNoteAnswerReported")),
+            mapOf("at" to 3, "note" to "Erledigt durch INF-3020", "noteSaid" to mapOf("m" to "recordClosedCarriedDone", "a" to mapOf("key" to "INF-3020"))),
+            mapOf("at" to 2, "note" to german),
+            mapOf("at" to 1, "note" to german, "noteSaid" to mapOf("m" to "noSuchMessage")),
+            mapOf("at" to 0, "note" to null),
+        )) as JsonArray).map(PhoneTask.Closing::read)
+        assertEquals(listOf("its crewmate reported the answer", "Done through INF-3020", german, german, null), closings.map { it.note })
+        assertEquals(listOf(4.0, 3.0, 2.0, 1.0, 0.0), closings.map { it.at })
+    }
 }

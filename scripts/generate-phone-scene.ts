@@ -1100,7 +1100,7 @@ try {
         files: filesReading(row),
         crew: crewStateOf(row, live ? { taskId: row.id, text: "", since: live.since } : null),
         attention: recordAttentionOf(row, now),
-        closed: closed ? `${closed.lead}${closed.at !== null ? checksFinishedAgo(closed.at, now) : ""}${closed.change ? ` as ${closed.change.noun} ${closed.change.label}` : ""}${closed.tail}` : null,
+        closed: closed?.map((part) => ("text" in part ? part.text : "at" in part ? checksFinishedAgo(part.at, now) : part.change.words)).join("") ?? null,
         fold: recordWordsFoldName(row), asks: recordAsksOf(row).map((entry) => entry.id),
         drop: end ? { refusal, question } : null };
     }) };

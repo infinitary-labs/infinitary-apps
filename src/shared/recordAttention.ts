@@ -370,8 +370,7 @@ function closedLineWords(task: TaskDetail): string {
       : m.recordClosedWordDropped();
   // A close the captain's own word asked says so beside its word (INF-3169's
   // plan, piece 3), so its note drops the words that only repeat it.
-  const status =
-    task.closing?.onWord === true ? m.recordClosedLineOnWord({ status: word }) : word;
+  const status = task.closing?.onWord === true ? m.recordClosedLineOnWord({ status: word }) : word;
   const saved =
     reason === "discarded" && recordBarOf(task)?.next === "start-again"
       ? m.recordRestoreDiscarded()

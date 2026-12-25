@@ -170,6 +170,7 @@
   "recordClosedNoteProgramEnded": "انتهى برنامجها دون أن ينتظرها",
   "recordClosedNoteProgramRead": "قرأ برنامجها نتيجتها",
   "recordClosedNoteResultHandedOn": "مُرّرت النتيجة التي قدّمتها",
+  "recordClosedNoteUnknownError": "السبب غير معروف",
   "recordClosedParentClosed": "لم تعد لازمة - أُغلقت «{title}»",
   "recordClosedParentDropped": "لم تعد لازمة - أُسقطت «{title}» ({key})",
   "recordClosedProgramDropped": "لم تعد لازمة - أُسقط برنامجها",

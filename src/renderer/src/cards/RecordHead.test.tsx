@@ -241,6 +241,31 @@ describe("the head above the goal", () => {
     ).toMatch(/^Finished .*: The shoal is sounded\.$/);
   });
 
+  // INF-17311's goal: "In every language, a closed task record's line saying
+  // how it closed ... read in the window's language."
+  it("words how a merge closed in the window's language, its change still the link", () => {
+    const url = "https://github.com/demo/repo/pull/57";
+    const merged = task({
+      status: "done",
+      activity: null,
+      closedReason: "merged",
+      closedAt: now,
+      closing: { at: now, note: null },
+      delivery: { mode: "direct-pr", prNumber: 57, prUrl: url, ci: "green" },
+    });
+    const line = inLanguage("de", () =>
+      find(
+        renderToStaticMarkup(<RecordAttention detail={merged} onOpenChange={() => {}} />),
+        "data-record-context",
+      ),
+    );
+    expect(textOf(line)).toMatch(
+      /^Zusammengeführt .+ als Pull Request #57\. Die Überprüfungen waren erfolgreich\.$/,
+    );
+    const link = line?.children?.find((child) => child.attribs?.href);
+    expect([link?.attribs?.href, textOf(link)]).toEqual([url, "Pull Request #57"]);
+  });
+
   // INF-17283: "In every language, the desktop task record's Delivered row
   // and Pull requests row show their labels and their fixed words in that
   // language." An older close's facts hold only the English it saved.

@@ -155,6 +155,7 @@
   "recordClosedNoteProgramEnded": "它的程序沒等它就結束了",
   "recordClosedNoteProgramRead": "它的程序已讀取它的結果",
   "recordClosedNoteResultHandedOn": "它回報的結果已轉交",
+  "recordClosedNoteUnknownError": "未知錯誤",
   "recordClosedParentClosed": "已無需繼續，「{title}」已關閉",
   "recordClosedParentDropped": "已無需繼續，「{title}」（{key}）已放棄",
   "recordClosedProgramDropped": "已無需繼續，它的程序已被放棄",

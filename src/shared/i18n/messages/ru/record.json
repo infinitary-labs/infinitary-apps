@@ -164,6 +164,7 @@
   "recordClosedNoteProgramEnded": "её программа завершилась, не дождавшись этой задачи",
   "recordClosedNoteProgramRead": "её программа прочитала результат",
   "recordClosedNoteResultHandedOn": "результат из её отчёта передан дальше",
+  "recordClosedNoteUnknownError": "неизвестная ошибка",
   "recordClosedParentClosed": "заменена — задача «{title}» закрыта",
   "recordClosedParentDropped": "заменена — задача «{title}» ({key}) снята",
   "recordClosedProgramDropped": "заменена — её программа снята",

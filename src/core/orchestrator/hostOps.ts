@@ -14,7 +14,7 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
-import { type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { slotSchema } from "@shared/modelSlots";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import {

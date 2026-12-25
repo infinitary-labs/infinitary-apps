@@ -161,6 +161,7 @@
   "recordClosedNoteProgramEnded": "o programa dela terminou sem esperar por ela",
   "recordClosedNoteProgramRead": "o programa dela leu o resultado",
   "recordClosedNoteResultHandedOn": "o resultado relatado foi repassado",
+  "recordClosedNoteUnknownError": "erro desconhecido",
   "recordClosedParentClosed": "substituída - a tarefa “{title}” foi encerrada",
   "recordClosedParentDropped": "substituída - a tarefa “{title}” ({key}) foi abandonada",
   "recordClosedProgramDropped": "substituída - o programa dela foi abandonado",

@@ -4122,23 +4122,6 @@ phoneRecordCardEnded	age,ending
 phoneRecordCardNote		
 phoneRecordCardOnStage		
 phoneRecordChecks		
-phoneRecordClosedAnswered		
-phoneRecordClosedAt	age,status	
-phoneRecordClosedCarried	age,note	
-phoneRecordClosedChecksPassed		
-phoneRecordClosedClosed		
-phoneRecordClosedDiscarded		
-phoneRecordClosedDone		
-phoneRecordClosedDropped		
-phoneRecordClosedFailed		
-phoneRecordClosedFinished		
-phoneRecordClosedMerged		
-phoneRecordClosedMergedAt	age	
-phoneRecordClosedMergedBranch	age,label	
-phoneRecordClosedMergedPullRequest	age,label	
-phoneRecordClosedReleased		
-phoneRecordClosedSuperseded		
-phoneRecordClosedWithNote	age,note,status	
 phoneRecordCrewEarlier	count	count
 phoneRecordDelivery		
 phoneRecordDeliveryBatched		
@@ -4954,12 +4937,20 @@ recordChecksReadOnPullRequest	change,tally
 recordChecksRunning		
 recordChecksRunningOnBranch	change	
 recordChecksRunningOnPullRequest	change	
+recordCloseDone		
+recordCloseDoneClosed	key	
+recordCloseDoneConfirm	key	
+recordCloseDoneMissing	key	
+recordCloseDoneNotStarted	key	
+recordCloseDoneUnderway	key,title	
 recordClosedAllFinished		
 recordClosedAnswered		
 recordClosedBeforeStart		
 recordClosedBuilderClosed		
 recordClosedCancelled		
 recordClosedCardGone		
+recordClosedCarriedDone	key	
+recordClosedCarriedDropped	key	
 recordClosedChose	label	
 recordClosedCrewAnswerCarriesOn	key,title	
 recordClosedCrewAnswerReported		
@@ -4979,6 +4970,16 @@ recordClosedLanded
 recordClosedLandedFastForward		
 recordClosedLandedMerge		
 recordClosedLandedPr		
+recordClosedLineAt	age,status	
+recordClosedLineBranch	label	
+recordClosedLineCarried	age,note	
+recordClosedLineChecksPassed	line	
+recordClosedLineMerged	age	
+recordClosedLineMergedBranch	age,change	
+recordClosedLineMergedPullRequest	age,change	
+recordClosedLineOnWord	status	
+recordClosedLinePullRequest	label	
+recordClosedLineWithNote	age,note,status	
 recordClosedMergeAlreadyOn	change,place	
 recordClosedMergeAlreadyOnHost	change	
 recordClosedMergeFolderUpToDate		
@@ -4996,6 +4997,20 @@ recordClosedMergeTitleWhereItLives	title
 recordClosedMerged		
 recordClosedNoLongerWanted		
 recordClosedNoneWentAhead		
+recordClosedNoteAnswerCarriesOn	key,title	
+recordClosedNoteAnswerReported		
+recordClosedNoteBuilderClosed		
+recordClosedNoteNewerRepair		
+recordClosedNoteNoAnswerReported		
+recordClosedNoteNoLongerWanted		
+recordClosedNoteParentClosed	title	
+recordClosedNoteParentDropped	key,title	
+recordClosedNotePastTime		
+recordClosedNoteProgramDropped		
+recordClosedNoteProgramEnded		
+recordClosedNoteProgramRead		
+recordClosedNoteResultHandedOn		
+recordClosedNoteUnknownError		
 recordClosedParentClosed	title	
 recordClosedParentDropped	key,title	
 recordClosedProgramDropped		
@@ -5023,6 +5038,16 @@ recordClosedTaskCheckedByFirstmate
 recordClosedTaskConfirmedByYou		
 recordClosedTaskRanInTerminal		
 recordClosedWithdrawn		
+recordClosedWordAnswered		
+recordClosedWordClosed		
+recordClosedWordDiscarded		
+recordClosedWordDone		
+recordClosedWordDropped		
+recordClosedWordFailed		
+recordClosedWordFinished		
+recordClosedWordMerged		
+recordClosedWordReleased		
+recordClosedWordSuperseded		
 recordCompacted	count	count
 recordComparedComputers		
 recordContinue		

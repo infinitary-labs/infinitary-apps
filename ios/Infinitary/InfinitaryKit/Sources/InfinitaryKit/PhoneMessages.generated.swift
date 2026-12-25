@@ -4128,23 +4128,6 @@ public enum PhoneMessages {
     public static func `phoneRecordCardNote`() -> String { PhoneWords.format("phoneRecordCardNote", []) }
     public static func `phoneRecordCardOnStage`() -> String { PhoneWords.format("phoneRecordCardOnStage", []) }
     public static func `phoneRecordChecks`() -> String { PhoneWords.format("phoneRecordChecks", []) }
-    public static func `phoneRecordClosedAnswered`() -> String { PhoneWords.format("phoneRecordClosedAnswered", []) }
-    public static func `phoneRecordClosedAt`(`age`: String, `status`: String) -> String { PhoneWords.format("phoneRecordClosedAt", [`age`, `status`]) }
-    public static func `phoneRecordClosedCarried`(`age`: String, `note`: String) -> String { PhoneWords.format("phoneRecordClosedCarried", [`age`, `note`]) }
-    public static func `phoneRecordClosedChecksPassed`() -> String { PhoneWords.format("phoneRecordClosedChecksPassed", []) }
-    public static func `phoneRecordClosedClosed`() -> String { PhoneWords.format("phoneRecordClosedClosed", []) }
-    public static func `phoneRecordClosedDiscarded`() -> String { PhoneWords.format("phoneRecordClosedDiscarded", []) }
-    public static func `phoneRecordClosedDone`() -> String { PhoneWords.format("phoneRecordClosedDone", []) }
-    public static func `phoneRecordClosedDropped`() -> String { PhoneWords.format("phoneRecordClosedDropped", []) }
-    public static func `phoneRecordClosedFailed`() -> String { PhoneWords.format("phoneRecordClosedFailed", []) }
-    public static func `phoneRecordClosedFinished`() -> String { PhoneWords.format("phoneRecordClosedFinished", []) }
-    public static func `phoneRecordClosedMerged`() -> String { PhoneWords.format("phoneRecordClosedMerged", []) }
-    public static func `phoneRecordClosedMergedAt`(`age`: String) -> String { PhoneWords.format("phoneRecordClosedMergedAt", [`age`]) }
-    public static func `phoneRecordClosedMergedBranch`(`age`: String, `label`: String) -> String { PhoneWords.format("phoneRecordClosedMergedBranch", [`age`, `label`]) }
-    public static func `phoneRecordClosedMergedPullRequest`(`age`: String, `label`: String) -> String { PhoneWords.format("phoneRecordClosedMergedPullRequest", [`age`, `label`]) }
-    public static func `phoneRecordClosedReleased`() -> String { PhoneWords.format("phoneRecordClosedReleased", []) }
-    public static func `phoneRecordClosedSuperseded`() -> String { PhoneWords.format("phoneRecordClosedSuperseded", []) }
-    public static func `phoneRecordClosedWithNote`(`age`: String, `note`: String, `status`: String) -> String { PhoneWords.format("phoneRecordClosedWithNote", [`age`, `note`, `status`]) }
     public static func `phoneRecordCrewEarlier`(`count`: Int) -> String { PhoneWords.format("phoneRecordCrewEarlier", [`count`]) }
     public static func `phoneRecordDelivery`() -> String { PhoneWords.format("phoneRecordDelivery", []) }
     public static func `phoneRecordDeliveryBatched`() -> String { PhoneWords.format("phoneRecordDeliveryBatched", []) }
@@ -4960,12 +4943,20 @@ public enum PhoneMessages {
     public static func `recordChecksRunning`() -> String { PhoneWords.format("recordChecksRunning", []) }
     public static func `recordChecksRunningOnBranch`(`change`: String) -> String { PhoneWords.format("recordChecksRunningOnBranch", [`change`]) }
     public static func `recordChecksRunningOnPullRequest`(`change`: String) -> String { PhoneWords.format("recordChecksRunningOnPullRequest", [`change`]) }
+    public static func `recordCloseDone`() -> String { PhoneWords.format("recordCloseDone", []) }
+    public static func `recordCloseDoneClosed`(`key`: String) -> String { PhoneWords.format("recordCloseDoneClosed", [`key`]) }
+    public static func `recordCloseDoneConfirm`(`key`: String) -> String { PhoneWords.format("recordCloseDoneConfirm", [`key`]) }
+    public static func `recordCloseDoneMissing`(`key`: String) -> String { PhoneWords.format("recordCloseDoneMissing", [`key`]) }
+    public static func `recordCloseDoneNotStarted`(`key`: String) -> String { PhoneWords.format("recordCloseDoneNotStarted", [`key`]) }
+    public static func `recordCloseDoneUnderway`(`key`: String, `title`: String) -> String { PhoneWords.format("recordCloseDoneUnderway", [`key`, `title`]) }
     public static func `recordClosedAllFinished`() -> String { PhoneWords.format("recordClosedAllFinished", []) }
     public static func `recordClosedAnswered`() -> String { PhoneWords.format("recordClosedAnswered", []) }
     public static func `recordClosedBeforeStart`() -> String { PhoneWords.format("recordClosedBeforeStart", []) }
     public static func `recordClosedBuilderClosed`() -> String { PhoneWords.format("recordClosedBuilderClosed", []) }
     public static func `recordClosedCancelled`() -> String { PhoneWords.format("recordClosedCancelled", []) }
     public static func `recordClosedCardGone`() -> String { PhoneWords.format("recordClosedCardGone", []) }
+    public static func `recordClosedCarriedDone`(`key`: String) -> String { PhoneWords.format("recordClosedCarriedDone", [`key`]) }
+    public static func `recordClosedCarriedDropped`(`key`: String) -> String { PhoneWords.format("recordClosedCarriedDropped", [`key`]) }
     public static func `recordClosedChose`(`label`: String) -> String { PhoneWords.format("recordClosedChose", [`label`]) }
     public static func `recordClosedCrewAnswerCarriesOn`(`key`: String, `title`: String) -> String { PhoneWords.format("recordClosedCrewAnswerCarriesOn", [`key`, `title`]) }
     public static func `recordClosedCrewAnswerReported`() -> String { PhoneWords.format("recordClosedCrewAnswerReported", []) }
@@ -4985,6 +4976,16 @@ public enum PhoneMessages {
     public static func `recordClosedLandedFastForward`() -> String { PhoneWords.format("recordClosedLandedFastForward", []) }
     public static func `recordClosedLandedMerge`() -> String { PhoneWords.format("recordClosedLandedMerge", []) }
     public static func `recordClosedLandedPr`() -> String { PhoneWords.format("recordClosedLandedPr", []) }
+    public static func `recordClosedLineAt`(`age`: String, `status`: String) -> String { PhoneWords.format("recordClosedLineAt", [`age`, `status`]) }
+    public static func `recordClosedLineBranch`(`label`: String) -> String { PhoneWords.format("recordClosedLineBranch", [`label`]) }
+    public static func `recordClosedLineCarried`(`age`: String, `note`: String) -> String { PhoneWords.format("recordClosedLineCarried", [`age`, `note`]) }
+    public static func `recordClosedLineChecksPassed`(`line`: String) -> String { PhoneWords.format("recordClosedLineChecksPassed", [`line`]) }
+    public static func `recordClosedLineMerged`(`age`: String) -> String { PhoneWords.format("recordClosedLineMerged", [`age`]) }
+    public static func `recordClosedLineMergedBranch`(`age`: String, `change`: String) -> String { PhoneWords.format("recordClosedLineMergedBranch", [`age`, `change`]) }
+    public static func `recordClosedLineMergedPullRequest`(`age`: String, `change`: String) -> String { PhoneWords.format("recordClosedLineMergedPullRequest", [`age`, `change`]) }
+    public static func `recordClosedLineOnWord`(`status`: String) -> String { PhoneWords.format("recordClosedLineOnWord", [`status`]) }
+    public static func `recordClosedLinePullRequest`(`label`: String) -> String { PhoneWords.format("recordClosedLinePullRequest", [`label`]) }
+    public static func `recordClosedLineWithNote`(`age`: String, `note`: String, `status`: String) -> String { PhoneWords.format("recordClosedLineWithNote", [`age`, `note`, `status`]) }
     public static func `recordClosedMergeAlreadyOn`(`change`: String, `place`: String) -> String { PhoneWords.format("recordClosedMergeAlreadyOn", [`change`, `place`]) }
     public static func `recordClosedMergeAlreadyOnHost`(`change`: String) -> String { PhoneWords.format("recordClosedMergeAlreadyOnHost", [`change`]) }
     public static func `recordClosedMergeFolderUpToDate`() -> String { PhoneWords.format("recordClosedMergeFolderUpToDate", []) }
@@ -5002,6 +5003,20 @@ public enum PhoneMessages {
     public static func `recordClosedMerged`() -> String { PhoneWords.format("recordClosedMerged", []) }
     public static func `recordClosedNoLongerWanted`() -> String { PhoneWords.format("recordClosedNoLongerWanted", []) }
     public static func `recordClosedNoneWentAhead`() -> String { PhoneWords.format("recordClosedNoneWentAhead", []) }
+    public static func `recordClosedNoteAnswerCarriesOn`(`key`: String, `title`: String) -> String { PhoneWords.format("recordClosedNoteAnswerCarriesOn", [`key`, `title`]) }
+    public static func `recordClosedNoteAnswerReported`() -> String { PhoneWords.format("recordClosedNoteAnswerReported", []) }
+    public static func `recordClosedNoteBuilderClosed`() -> String { PhoneWords.format("recordClosedNoteBuilderClosed", []) }
+    public static func `recordClosedNoteNewerRepair`() -> String { PhoneWords.format("recordClosedNoteNewerRepair", []) }
+    public static func `recordClosedNoteNoAnswerReported`() -> String { PhoneWords.format("recordClosedNoteNoAnswerReported", []) }
+    public static func `recordClosedNoteNoLongerWanted`() -> String { PhoneWords.format("recordClosedNoteNoLongerWanted", []) }
+    public static func `recordClosedNoteParentClosed`(`title`: String) -> String { PhoneWords.format("recordClosedNoteParentClosed", [`title`]) }
+    public static func `recordClosedNoteParentDropped`(`key`: String, `title`: String) -> String { PhoneWords.format("recordClosedNoteParentDropped", [`key`, `title`]) }
+    public static func `recordClosedNotePastTime`() -> String { PhoneWords.format("recordClosedNotePastTime", []) }
+    public static func `recordClosedNoteProgramDropped`() -> String { PhoneWords.format("recordClosedNoteProgramDropped", []) }
+    public static func `recordClosedNoteProgramEnded`() -> String { PhoneWords.format("recordClosedNoteProgramEnded", []) }
+    public static func `recordClosedNoteProgramRead`() -> String { PhoneWords.format("recordClosedNoteProgramRead", []) }
+    public static func `recordClosedNoteResultHandedOn`() -> String { PhoneWords.format("recordClosedNoteResultHandedOn", []) }
+    public static func `recordClosedNoteUnknownError`() -> String { PhoneWords.format("recordClosedNoteUnknownError", []) }
     public static func `recordClosedParentClosed`(`title`: String) -> String { PhoneWords.format("recordClosedParentClosed", [`title`]) }
     public static func `recordClosedParentDropped`(`key`: String, `title`: String) -> String { PhoneWords.format("recordClosedParentDropped", [`key`, `title`]) }
     public static func `recordClosedProgramDropped`() -> String { PhoneWords.format("recordClosedProgramDropped", []) }
@@ -5029,6 +5044,16 @@ public enum PhoneMessages {
     public static func `recordClosedTaskConfirmedByYou`() -> String { PhoneWords.format("recordClosedTaskConfirmedByYou", []) }
     public static func `recordClosedTaskRanInTerminal`() -> String { PhoneWords.format("recordClosedTaskRanInTerminal", []) }
     public static func `recordClosedWithdrawn`() -> String { PhoneWords.format("recordClosedWithdrawn", []) }
+    public static func `recordClosedWordAnswered`() -> String { PhoneWords.format("recordClosedWordAnswered", []) }
+    public static func `recordClosedWordClosed`() -> String { PhoneWords.format("recordClosedWordClosed", []) }
+    public static func `recordClosedWordDiscarded`() -> String { PhoneWords.format("recordClosedWordDiscarded", []) }
+    public static func `recordClosedWordDone`() -> String { PhoneWords.format("recordClosedWordDone", []) }
+    public static func `recordClosedWordDropped`() -> String { PhoneWords.format("recordClosedWordDropped", []) }
+    public static func `recordClosedWordFailed`() -> String { PhoneWords.format("recordClosedWordFailed", []) }
+    public static func `recordClosedWordFinished`() -> String { PhoneWords.format("recordClosedWordFinished", []) }
+    public static func `recordClosedWordMerged`() -> String { PhoneWords.format("recordClosedWordMerged", []) }
+    public static func `recordClosedWordReleased`() -> String { PhoneWords.format("recordClosedWordReleased", []) }
+    public static func `recordClosedWordSuperseded`() -> String { PhoneWords.format("recordClosedWordSuperseded", []) }
     public static func `recordCompacted`(`count`: Int) -> String { PhoneWords.format("recordCompacted", [`count`]) }
     public static func `recordComparedComputers`() -> String { PhoneWords.format("recordComparedComputers", []) }
     public static func `recordContinue`() -> String { PhoneWords.format("recordContinue", []) }
@@ -14290,23 +14315,6 @@ extension PhoneWords {
         "phoneRecordCardNote": [],
         "phoneRecordCardOnStage": [],
         "phoneRecordChecks": [],
-        "phoneRecordClosedAnswered": [],
-        "phoneRecordClosedAt": ["age", "status"],
-        "phoneRecordClosedCarried": ["age", "note"],
-        "phoneRecordClosedChecksPassed": [],
-        "phoneRecordClosedClosed": [],
-        "phoneRecordClosedDiscarded": [],
-        "phoneRecordClosedDone": [],
-        "phoneRecordClosedDropped": [],
-        "phoneRecordClosedFailed": [],
-        "phoneRecordClosedFinished": [],
-        "phoneRecordClosedMerged": [],
-        "phoneRecordClosedMergedAt": ["age"],
-        "phoneRecordClosedMergedBranch": ["age", "label"],
-        "phoneRecordClosedMergedPullRequest": ["age", "label"],
-        "phoneRecordClosedReleased": [],
-        "phoneRecordClosedSuperseded": [],
-        "phoneRecordClosedWithNote": ["age", "note", "status"],
         "phoneRecordCrewEarlier": ["count"],
         "phoneRecordDelivery": [],
         "phoneRecordDeliveryBatched": [],
@@ -15122,12 +15130,20 @@ extension PhoneWords {
         "recordChecksRunning": [],
         "recordChecksRunningOnBranch": ["change"],
         "recordChecksRunningOnPullRequest": ["change"],
+        "recordCloseDone": [],
+        "recordCloseDoneClosed": ["key"],
+        "recordCloseDoneConfirm": ["key"],
+        "recordCloseDoneMissing": ["key"],
+        "recordCloseDoneNotStarted": ["key"],
+        "recordCloseDoneUnderway": ["key", "title"],
         "recordClosedAllFinished": [],
         "recordClosedAnswered": [],
         "recordClosedBeforeStart": [],
         "recordClosedBuilderClosed": [],
         "recordClosedCancelled": [],
         "recordClosedCardGone": [],
+        "recordClosedCarriedDone": ["key"],
+        "recordClosedCarriedDropped": ["key"],
         "recordClosedChose": ["label"],
         "recordClosedCrewAnswerCarriesOn": ["key", "title"],
         "recordClosedCrewAnswerReported": [],
@@ -15147,6 +15163,16 @@ extension PhoneWords {
         "recordClosedLandedFastForward": [],
         "recordClosedLandedMerge": [],
         "recordClosedLandedPr": [],
+        "recordClosedLineAt": ["age", "status"],
+        "recordClosedLineBranch": ["label"],
+        "recordClosedLineCarried": ["age", "note"],
+        "recordClosedLineChecksPassed": ["line"],
+        "recordClosedLineMerged": ["age"],
+        "recordClosedLineMergedBranch": ["age", "change"],
+        "recordClosedLineMergedPullRequest": ["age", "change"],
+        "recordClosedLineOnWord": ["status"],
+        "recordClosedLinePullRequest": ["label"],
+        "recordClosedLineWithNote": ["age", "note", "status"],
         "recordClosedMergeAlreadyOn": ["change", "place"],
         "recordClosedMergeAlreadyOnHost": ["change"],
         "recordClosedMergeFolderUpToDate": [],
@@ -15164,6 +15190,20 @@ extension PhoneWords {
         "recordClosedMerged": [],
         "recordClosedNoLongerWanted": [],
         "recordClosedNoneWentAhead": [],
+        "recordClosedNoteAnswerCarriesOn": ["key", "title"],
+        "recordClosedNoteAnswerReported": [],
+        "recordClosedNoteBuilderClosed": [],
+        "recordClosedNoteNewerRepair": [],
+        "recordClosedNoteNoAnswerReported": [],
+        "recordClosedNoteNoLongerWanted": [],
+        "recordClosedNoteParentClosed": ["title"],
+        "recordClosedNoteParentDropped": ["key", "title"],
+        "recordClosedNotePastTime": [],
+        "recordClosedNoteProgramDropped": [],
+        "recordClosedNoteProgramEnded": [],
+        "recordClosedNoteProgramRead": [],
+        "recordClosedNoteResultHandedOn": [],
+        "recordClosedNoteUnknownError": [],
         "recordClosedParentClosed": ["title"],
         "recordClosedParentDropped": ["key", "title"],
         "recordClosedProgramDropped": [],
@@ -15191,6 +15231,16 @@ extension PhoneWords {
         "recordClosedTaskConfirmedByYou": [],
         "recordClosedTaskRanInTerminal": [],
         "recordClosedWithdrawn": [],
+        "recordClosedWordAnswered": [],
+        "recordClosedWordClosed": [],
+        "recordClosedWordDiscarded": [],
+        "recordClosedWordDone": [],
+        "recordClosedWordDropped": [],
+        "recordClosedWordFailed": [],
+        "recordClosedWordFinished": [],
+        "recordClosedWordMerged": [],
+        "recordClosedWordReleased": [],
+        "recordClosedWordSuperseded": [],
         "recordCompacted": ["count"],
         "recordComparedComputers": [],
         "recordContinue": [],

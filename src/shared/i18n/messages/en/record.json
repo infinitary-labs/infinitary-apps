@@ -158,6 +158,7 @@
   "recordClosedNoteProgramEnded": "its program ended without waiting for it",
   "recordClosedNoteProgramRead": "its program read its result",
   "recordClosedNoteResultHandedOn": "its reported result was handed on",
+  "recordClosedNoteUnknownError": "unknown error",
   "recordClosedParentClosed": "superseded - \"{title}\" closed",
   "recordClosedParentDropped": "superseded - \"{title}\" ({key}) was dropped",
   "recordClosedProgramDropped": "superseded - its program was dropped",

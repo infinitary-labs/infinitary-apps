@@ -155,6 +155,7 @@
   "recordClosedNoteProgramEnded": "chương trình của nó đã kết thúc mà không chờ nó",
   "recordClosedNoteProgramRead": "chương trình của nó đã đọc kết quả",
   "recordClosedNoteResultHandedOn": "kết quả mà nó báo cáo đã được chuyển tiếp",
+  "recordClosedNoteUnknownError": "không rõ nguyên nhân",
   "recordClosedParentClosed": "đã bị thay thế - “{title}” đã đóng",
   "recordClosedParentDropped": "đã bị thay thế - “{title}” ({key}) đã bị bỏ qua",
   "recordClosedProgramDropped": "đã bị thay thế - chương trình của nó đã bị bỏ qua",

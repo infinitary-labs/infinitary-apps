@@ -261,7 +261,7 @@ class PhoneMessagesTest {
         for (line in listOf(
             PhoneMessages.`phoneSessionOutOfReach`(`computer` = "MacBook Pro (2)"),
             PhoneMessages.`phoneSshJoinNotOpen`(`host` = "studio.local"),
-            PhoneMessages.`phoneRecordClosedAt`(`age` = PhoneTaskFacts.checksFinishedAgo(0.0, 120_000.0), `status` = PhoneMessages.`phoneRecordClosedDiscarded`()),
+            PhoneMessages.`recordClosedLineAt`(`age` = PhoneTaskFacts.checksFinishedAgo(0.0, 120_000.0), `status` = PhoneMessages.`recordClosedWordDiscarded`()),
         )) assertTrue("\"$line\" reads left to right", TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(line, 0, line.length))
     }
 

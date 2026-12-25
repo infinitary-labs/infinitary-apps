@@ -164,6 +164,7 @@
   "recordClosedNoteProgramEnded": "jeho program skončil, aniž na něj počkal",
   "recordClosedNoteProgramRead": "jeho program si přečetl výsledek",
   "recordClosedNoteResultHandedOn": "jeho ohlášený výsledek byl předán dál",
+  "recordClosedNoteUnknownError": "neznámá chyba",
   "recordClosedParentClosed": "nahrazen – úkol „{title}“ byl uzavřen",
   "recordClosedParentDropped": "nahrazen – úkol „{title}“ ({key}) byl vzdán",
   "recordClosedProgramDropped": "nahrazen – jeho program byl vzdán",

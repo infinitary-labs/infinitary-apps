@@ -158,6 +158,7 @@
   "recordClosedNoteProgramEnded": "ihr Programm endete, ohne auf sie zu warten",
   "recordClosedNoteProgramRead": "ihr Programm hat ihr Ergebnis gelesen",
   "recordClosedNoteResultHandedOn": "ihr berichtetes Ergebnis wurde weitergegeben",
+  "recordClosedNoteUnknownError": "unbekannter Fehler",
   "recordClosedParentClosed": "ersetzt – „{title}“ wurde geschlossen",
   "recordClosedParentDropped": "ersetzt – „{title}“ ({key}) wurde aufgegeben",
   "recordClosedProgramDropped": "ersetzt – ihr Programm wurde aufgegeben",

@@ -1,5 +1,5 @@
 import * as m from "./i18n/messages.generated";
-import { englishOf, type SaidLine, said, saidLine } from "./i18n/said";
+import { type SaidLine, said, saidLine } from "./i18n/said";
 import type { RecordBarInput } from "./recordBar";
 import { taskStatusOf } from "./taskPresentation";
 
@@ -10,12 +10,9 @@ import { taskStatusOf } from "./taskPresentation";
  * once, inline, and the host closes the task as done through the one close
  * as done, which meets only the real limits.
  */
-export const CLOSE_DONE_WORDS = {
-  get label() {
-    return m.recordCloseDone();
-  },
-};
-export const CLOSE_DONE_LABEL = englishOf(said("recordCloseDone"));
+export function closeDoneLabel(): string {
+  return m.recordCloseDone();
+}
 
 /**
  * Whether a record offers Close as done: started work whose start was

@@ -161,6 +161,7 @@
   "recordClosedNoteProgramEnded": "su programa terminó sin esperarla",
   "recordClosedNoteProgramRead": "su programa leyó su resultado",
   "recordClosedNoteResultHandedOn": "el resultado que informó se transmitió",
+  "recordClosedNoteUnknownError": "error desconocido",
   "recordClosedParentClosed": "reemplazada - «{title}» se cerró",
   "recordClosedParentDropped": "reemplazada - «{title}» ({key}) se abandonó",
   "recordClosedProgramDropped": "reemplazada - su programa se abandonó",

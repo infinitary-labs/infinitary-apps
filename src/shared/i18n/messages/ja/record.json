@@ -155,6 +155,7 @@
   "recordClosedNoteProgramEnded": "プログラムがこのタスクを待たずに終了しました",
   "recordClosedNoteProgramRead": "プログラムが結果を読み取りました",
   "recordClosedNoteResultHandedOn": "報告された結果は引き継がれました",
+  "recordClosedNoteUnknownError": "不明なエラー",
   "recordClosedParentClosed": "置き換え済み - 「{title}」が終了しました",
   "recordClosedParentDropped": "置き換え済み - 「{title}」（{key}）が取りやめになりました",
   "recordClosedProgramDropped": "置き換え済み - プログラムが取りやめになりました",

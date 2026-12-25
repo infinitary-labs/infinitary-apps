@@ -1,5 +1,5 @@
 import type { MessageName } from "@shared/i18n/messages.generated";
-import { type ReaderLine, type Said, said, saidLine, saidSchema } from "@shared/i18n/said";
+import { type Said, said, saidLine, saidSchema } from "@shared/i18n/said";
 import type { TaskEventView } from "@shared/tasks";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "./taskService";
@@ -20,7 +20,7 @@ const BEYOND_REASON: Partial<Record<MessageName, MessageName | null>> = {
   recordClosedCrewResultHandedOn: "recordClosedNoteResultHandedOn",
   recordClosedDroppedWhy: null,
   recordClosedFailed: null,
-  recordClosedFailedUnknown: null,
+  recordClosedFailedUnknown: "recordClosedNoteUnknownError",
   recordClosedFinishedWith: null,
   recordClosedNoLongerWanted: "recordClosedNoteNoLongerWanted",
   recordClosedParentClosed: "recordClosedNoteParentClosed",
@@ -35,7 +35,7 @@ const BEYOND_REASON: Partial<Record<MessageName, MessageName | null>> = {
 /** The closing event's words as the closed line adds them after the reason's own word. */
 export function closingNoteOf(
   record: Pick<TaskRecord, "closedReason">,
-  close: TaskEventView | undefined,
+  close: Pick<TaskEventView, "text" | "data"> | undefined,
 ): ClosingNote {
   let words = (close?.text ?? "").replace(/^(?:dropped|superseded) - /, "").trim();
   for (const lead of [`${record.closedReason}: `, `${record.closedReason} - `])
@@ -54,7 +54,7 @@ export function carriedOnNote({
   key,
   state,
 }: NonNullable<ReturnType<TaskService["graph"]["carriedOn"]>>): ClosingNote {
-  const line: ReaderLine = saidLine(
+  const line = saidLine(
     state === "done"
       ? said("recordClosedCarriedDone", { key })
       : state === "dropped"

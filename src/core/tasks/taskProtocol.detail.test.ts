@@ -1,3 +1,4 @@
+import { said, saidLine } from "@shared/i18n/said";
 import {
   DROPPED_BEFORE_START_ACTIVITY,
   dropReviewKeys,
@@ -824,6 +825,23 @@ describe("the task protocol (task-system P3)", () => {
     expect(protocol.detail("b").closing).toEqual({
       at: expect.any(Number),
       note: "The shoal is sounded.",
+    });
+
+    // INF-17311: a close the app worded carries its note's fact, so a window
+    // words the closed line in its own language.
+    tasks.create({ id: "c", title: "Read the tide", prompt: "p", repoId: "r1" });
+    const answered = saidLine(said("recordClosedCrewAnswerReported"));
+    tasks.close("c", {
+      status: "done",
+      reason: "answered",
+      actor: "host",
+      text: answered.text,
+      data: { said: answered.said },
+    });
+    expect(taskDetailSchema.parse(protocol.detail("c")).closing).toEqual({
+      at: expect.any(Number),
+      note: "its crewmate reported the answer",
+      noteSaid: { m: "recordClosedNoteAnswerReported" },
     });
   });
 

@@ -78,6 +78,9 @@ export function actionFor({ decision, digest, meta, finished }) {
 /** Every answer an issue can draw: the two first replies without a mark, and each mark's disposition. */
 export const ANSWERS = ["bug-first", "measure-first", ...Object.keys(DISPOSITIONS)];
 
+/** The one reason left on an issue whose reply passes everything but a judge, which has not read it. */
+export const AWAITS_JUDGE = "the judge did not name the answers that fit";
+
 /**
  * Why the answers `who` says fit an issue keep a reply giving `answer` from going out: only a list
  * naming that one answer and no other lets it go ("Every answer that fits").
@@ -127,7 +130,7 @@ export function decide({ draft, digest, judged, verdict, meta, releases, strateg
   // GitHub's side never answers a pull request, so the judge reads issues alone.
   if ((meta?.kind ?? draft.kind) !== "pull") {
     const answer = draft.noMark ? (draft.offer === "plan" ? "measure-first" : "bug-first") : check.disposition;
-    reasons.push(...fitProblems("the drafter", draft.fits, answer), ...fitProblems("the judge", judged?.answers, answer));
+    reasons.push(...fitProblems("the drafter", draft.fits, answer), ...(judged ? fitProblems("the judge", judged.answers, answer) : [AWAITS_JUDGE]));
     // A judge that opened nothing cannot have looked for a design the project recorded.
     if (judged && !judged.looked?.length) reasons.push("the judge looked in no file or release for a second answer");
   }

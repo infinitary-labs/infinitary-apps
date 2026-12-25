@@ -31,6 +31,7 @@ import { checkDigest, dateDigest } from "../scripts/intake/shadow/digest.mjs";
 import { fetchItems } from "../scripts/intake/shadow/fetch-items.mjs";
 import { ANSWERS, decide, gateBatch, owesReply } from "../scripts/intake/shadow/gate.mjs";
 import { gitHubReader } from "../scripts/intake/shadow/github.mjs";
+import { ISSUES_PER_JUDGE, issuesToJudge } from "../scripts/intake/shadow/judge-items.mjs";
 import {
   BATCHES_PER_DAY,
   BATCHES_PER_RUN,
@@ -1309,6 +1310,39 @@ describe("Rule: no issue is answered unless both agents name that answer and no 
   });
 });
 
+// INF-17917: a judge costs more of the plan than the other agents together, so it reads only the
+// issues its word can still change, and every one of those.
+describe("the issues the judge reads", () => {
+  const actAt = "2026-12-19T09:10:00Z";
+  const input = (numbers: number[], change: Record<number, Record<string, unknown>> = {}) => ({
+    digest: { items: numbers.map((number) => digestItem({ number, actAt })) },
+    drafts: {
+      drafts: numbers.map((number) => ({ ...plainDraft(), number, ...change[number] })),
+    },
+    verdicts: { verdicts: numbers.map((number) => ({ ...holdsVerdict(), number })) },
+    releases: [],
+    strategyFile: STRATEGY,
+  });
+  const numbersOf = (groups: { number: number }[][]) => groups.map((g) => g.map((i) => i.number));
+
+  it("are those whose reply passes every other check, never one held for another reason or a pull request", () => {
+    const two = [...plainDraft().fits, { answer: "accepted", why: "the ask", where: "#414" }];
+    const change = { 413: { odd: ["The author disputes a reply."] }, 414: { fits: two } };
+    const given = input([412, 413, 414, 415], change);
+    given.digest.items.push(digestItem({ number: 416, kind: "pull", actAt }));
+    given.drafts.drafts.push({ ...plainDraft(), number: 416, kind: "pull" });
+    expect(numbersOf(issuesToJudge(given))).toEqual([[412, 415]]);
+  });
+
+  it("come in groups of five, with none left out", () => {
+    expect(ISSUES_PER_JUDGE).toBe(5);
+    const numbers = Array.from({ length: 12 }, (_, i) => 401 + i);
+    const groups = numbersOf(issuesToJudge(input(numbers)));
+    expect(groups.map((g) => g.length)).toEqual([5, 5, 2]);
+    expect(groups.flat()).toEqual(numbers);
+  });
+});
+
 describe("the comparison with the local rounds", () => {
   const comments = [
     {
@@ -1496,7 +1530,7 @@ it("gives the drafter the crewmate line exactly as draft-check requires it", () 
 });
 
 it("builds each agent's prompt from its role file and the method's sections, each once", () => {
-  for (const role of ["reader", "drafter", "judge", "checker"] as const) {
+  for (const role of ["reader", "drafter", "checker", "judge"] as const) {
     const prompt = systemPrompt(role);
     const own = readFileSync(
       join(process.cwd(), "scripts/intake/shadow/prompts", `${role}.md`),

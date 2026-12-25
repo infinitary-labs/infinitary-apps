@@ -67,7 +67,6 @@ const ANSWERS = {
       ],
       unread: [],
     },
-    judge: { items: [] },
     drafter: { drafts: [], skipped: [] },
     checker: { verdicts: [] },
   },
@@ -143,7 +142,7 @@ const ANSWERS = {
   },
 };
 
-/** What the stand-in saw of one judge, drafter or checker run. */
+/** What the stand-in saw of one drafter, checker or judge run. */
 type Seen = {
   role: string;
   sawDrafts: boolean;
@@ -237,11 +236,10 @@ it("ends with an error naming the case whose agent was refused its files, and gi
     .split("\n")
     .map((line) => JSON.parse(line) as Seen);
   expect(seen.map((s) => [s.role, s.sawDrafts])).toEqual([
-    ["judge", false],
     ["drafter", false],
-    ["judge", false],
     ["drafter", false],
     ["checker", true],
+    ["judge", false],
   ]);
   for (const { cwd, settingsBytes, denied } of seen) {
     expect(settingsBytes).toBeLessThan(SETTINGS_LIMIT_BYTES);

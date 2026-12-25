@@ -1015,9 +1015,11 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    The scripts, never the reader, store with each digest when the author or another outside account last acted on the item as it was read; every later step decides about that act.
 3. **Draft**: a drafter sees the digest, the project's files on `main` and its published releases, never an item's words, and drafts only replies whose claims rest on the item, a file or a release; a reply resting on the crew's tasks is left to the local round.
    Beside each issue's draft it names every answer that fits the issue ("Every answer that fits").
-   A batch whose read left no digest is skipped here with a notice, as the judge skips it and the check skips one with no drafts, so a failed read spends no more of the plan.
-4. **Judge**, beside the draft: a judge names every answer that fits each issue, from the same digest, files and releases, in a job that holds no draft, so no draft leads it.
-5. **Check**: a checker rechecks each claim against the files and releases, as "The send task" does.
+   A batch whose read left no digest is skipped here with a notice, as the check skips one with no drafts, so a failed read spends no more of the plan.
+4. **Check**: a checker rechecks each claim against the files and releases, as "The send task" does.
+   A script with no model then picks the issues whose reply passes everything but the judge (`judge-items.mjs`), since the judge changes nothing about the rest and costs the most.
+5. **Judge**: a judge names every answer that fits each picked issue, from its digest, the project's files and its releases, 5 issues at a time (`judge.mjs`).
+   Its job holds no draft, so none leads it.
 6. **Gate**, with no model: `gate.mjs` decides each draft as the send task would, from `draft-check.mjs` with the item's kind as GitHub gives it, the one-reply rule, "What is odd", the answers the drafter and the judge name and the checker's verdicts, and stores the decision; no agent certifies its own reply.
    An issue's reply passes only when the drafter and the judge each name its answer and no other, and the judge names a file or release it looked in.
    Each claim the draft lists needs the checker's passing verdict: a claim resting on a file or a release holds only when reread, and one resting on the item passes as the reader's reading.
@@ -1043,7 +1045,7 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    When GitHub limits a write or refuses it as forbidden, the job tries at most that issue's hand-over label, writes nothing on any later issue and fails.
 
 The four agents run Claude Code signed in by a Claude plan bought only for this, through its token from `claude setup-token`; the reader and drafter use Claude Sonnet 5.5 and the checker Claude Opus 5.5, as the local reader, proposer and send task do, the judge uses Claude Opus 5.5 too, and a request the model's checks flag ends its turn rather than going on with another model.
-The token is a secret of the `intake-agents` environment, which admits only `main`, and only the agent step of the read, draft, judge and check jobs names it; `scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
+The token is a secret of the `intake-agents` environment, which admits only `main`, and only the agent step of the read, draft, check and judge jobs names it; `scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
 Its setting that keeps the sign-in out of child processes (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`) makes Claude Code on Linux refuse to start without bubblewrap, so `install-claude.sh` installs both.
 When Claude Code gives no result, the job prints one of a few fixed reasons, never Claude Code's own words, which can echo what it read.
 The reader has no tool; the drafter, the judge and the checker have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.

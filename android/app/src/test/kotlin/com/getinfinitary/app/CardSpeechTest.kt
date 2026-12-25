@@ -29,8 +29,7 @@ import java.util.Locale
 /**
  * The voice a card's reader borrows from the phone (`CardSpeech`), as the approved plan for reading cards aloud on
  * Android set it: only installed voices that need no network, so a card's words stay on the phone, and the reading
- * stops when a call takes the sound or the card leaves the front, with the screen kept on only while it reads. The
- * independent review of that change added what a lost engine, a refused voice and a trip away from the app must do.
+ * stops when a call takes the sound or the card leaves the front, with the screen kept on only while it reads.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [35], shadows = [FaultyTextToSpeech::class])

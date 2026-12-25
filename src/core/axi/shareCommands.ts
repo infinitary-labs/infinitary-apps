@@ -3,13 +3,14 @@ import { encode } from "@toon-format/toon";
 import { AxiError } from "axi-sdk-js";
 import type { ShareAnswer } from "../listings/shareCommand";
 import type { AxiArguments, TaskAxiCli } from "./cli";
+import { renderReply } from "./keptReply";
 import type { ChannelReply } from "./protocol";
 
 /**
- * `infinitary-share-axi`, the share command (docs/axi-commands.md, "The
- * share command"; docs/listing-share.md): a crewmate checks a panel or
- * runbook of the captain's, keeps a draft for their click and follows it
- * after. It never publishes anything itself.
+ * `infinitary-share-axi`, the share command (docs/listing-share.md, "The
+ * command"): a crewmate checks a panel or runbook of the captain's, keeps a
+ * draft for their click and follows it after. It never publishes anything
+ * itself.
  */
 
 export type ShareOpInput = {
@@ -58,41 +59,12 @@ const HELP = [
   "Read the share-item skill for the steps and the card",
 ];
 
-function answered(answer: ShareAnswer, lead = ""): string {
-  if (answer.refused)
-    throw new AxiError(
-      `${lead ? `${lead}: ` : ""}${answer.text ?? "Refused."}`,
-      answer.refused === "invalid" ? "VALIDATION_ERROR" : "REFUSED",
-    );
-  return `${lead ? `${encode({ earlier: lead })}\n` : ""}${encode(answer.data ?? {})}\n${encode({ help: HELP })}\n`;
-}
+/** The bare command asks the app nothing, so status reads a kept answer. */
+// i18n-exempt: a command line
+const TOOL = { name: SHARE_COMMAND, reads: `${SHARE_COMMAND} status` };
 
-/** What one command prints for the app's reply: the answer, or how a kept one stands. */
 function output(command: string, reply: ShareReply): string {
-  // i18n-exempt: the share command's answers are read by a crewmate, in English
-  switch (reply.kind) {
-    case "answer":
-      return answered(reply.answer);
-    case "running":
-      return `${encode({
-        running: command,
-        note: `The app is still working past this shell's time limit; its answer is kept for your next \`${SHARE_COMMAND}\` command that asks the app.`,
-        help: [`Run \`${SHARE_COMMAND} status\` to read the answer of ${command} once it finishes`],
-      })}\n`;
-    case "earlier":
-      return answered(
-        reply.answer,
-        reply.command === command
-          ? `Your earlier ${command} finished`
-          : `Your earlier ${reply.command} finished, so this ${command} was not run; run it again if you still need it`,
-      );
-    case "busy":
-      throw new AxiError(
-        `Your earlier ${reply.command} is still running, so this ${command} was not run`,
-        "BUSY",
-        [`Run \`${SHARE_COMMAND} status\` to read the earlier answer once it finishes`],
-      );
-  }
+  return renderReply(TOOL, command, reply, HELP);
 }
 
 function required(args: AxiArguments, flag: string, what: string): string {

@@ -16,17 +16,19 @@ import { SHELL_CAP_ENV } from "./channel";
 const { openChannel } = channelFixture(bundleAxiProcess);
 const LIMIT = { [SHELL_CAP_ENV]: "1500" };
 
-it("hands a slow draft's answer to the next share command, once, and drafts only once", async () => {
+it("hands a slow draft's answer to the next share command once, and says that command was not run", async () => {
   const kept = deferred<ShareAnswer>();
-  const draft = vi.fn(() => kept.promise);
-  const status = vi.fn(async (): Promise<ShareAnswer> => ({ data: { state: "not sent" } }));
-  const share = { draft, status } as unknown as TaskShare;
+  const draft = vi
+    .fn<TaskShare["draft"]>()
+    .mockReturnValueOnce(kept.promise)
+    .mockResolvedValue({ data: { ask: "wa6b5a4c3d2e1f" } });
+  const share = { draft } as unknown as TaskShare;
   const granted = (await openChannel()).grant("task-a", { share });
   const run = (...args: string[]) => shell(granted, args, LIMIT, "infinitary-share-axi");
-  const drafting = ["draft", "--folder", "/x/clock", "--name", "Tokyo"];
-  const facts = ["--description", "Shows the time in Tokyo.", "--license", "MIT"];
+  const drafting = ["draft", "--folder", "/x/clock", "--name", "Tokyo", "--license", "MIT"];
+  const again = () => run(...drafting, "--description", "Shows the time in Tokyo.");
 
-  const slow = await run(...drafting, ...facts);
+  const slow = await again();
   expect(slow.exitCode).toBe(0);
   expect(decode(slow.stdout)).toMatchObject({ running: "draft" });
 
@@ -34,13 +36,14 @@ it("hands a slow draft's answer to the next share command, once, and drafts only
   expect(early.exitCode).toBe(1);
   expect(decode(early.stdout)).toMatchObject({ code: "BUSY" });
 
+  // The copy was edited meanwhile: this second draft reads the first one's answer.
   kept.resolve({ data: { ask: "wa1f2e3d4c5b6a" } });
-  const read = await run("status");
+  const read = await again();
   expect(read.exitCode).toBe(0);
+  expect(read.stdout).toContain("Your earlier draft finished, so this command was not run");
   expect(read.stdout).toContain("ask: wa1f2e3d4c5b6a");
-  expect(read.stdout).toContain("Your earlier draft finished, so this status was not run");
-  expect(status).not.toHaveBeenCalled();
-
-  expect(decode((await run("status")).stdout)).toMatchObject({ state: "not sent" });
   expect(draft).toHaveBeenCalledTimes(1);
+
+  expect(decode((await again()).stdout)).toMatchObject({ ask: "wa6b5a4c3d2e1f" });
+  expect(draft).toHaveBeenCalledTimes(2);
 });

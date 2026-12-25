@@ -123,6 +123,7 @@ Unit:
 
 - `src/core/orchestrator/shareClick.test.ts`: the button, the tick, a press on an older draft, and a share cut by a quit.
 - `src/core/listings/shareFromApp.test.ts`: one task for an item, the runbook off, an item that is not theirs.
+- `src/core/axi/shareCommands.test.ts`: a slow draft's answer, read by the next command.
 
 Journey: `tests/e2e/share-from-app.spec.ts` walks Share on a panel's and a runbook's row to the live notice.
 It also covers a window controlling another computer, asking the first mate, background code and a planted key stopped before any share card, and no sign-in.

@@ -9,3 +9,6 @@
 A missing or malformed flag exits 2 before reaching the app.
 A refusal names each file and what to do with exit 1 (`REFUSED`), and never quotes a key.
 Only `finish` sends anything, and only what a click already sent for; `draft`, `withdraw` and `status` read GitHub.
+
+A kept answer is worded by `renderReply` (`src/core/axi/keptReply.ts`), as for the integrations and files commands.
+The share command's bare form asks the app nothing, so its `status` reads a kept answer.

@@ -432,7 +432,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       services.deviceSignIns.dispose();
       services.automaticPlacement.dispose();
       services.loadLine.dispose();
-      const lineJournal = services.loadLine.journalWritten();
+      const lineJournal = services.loadLine.journalLog.written();
       services.stopCrewWatch();
       services.computerLoads.dispose();
       services.computerResourceFeed.dispose();

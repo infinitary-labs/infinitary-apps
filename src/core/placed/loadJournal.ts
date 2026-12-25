@@ -1,4 +1,6 @@
+import { mkdirSync } from "node:fs";
 import { appendFile, readFile, rename, stat, truncate, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 
 /** The journal keeps its newest lines within this size; the oldest half drops. */
 export const JOURNAL_MAX_BYTES = 1024 * 1024;
@@ -34,6 +36,27 @@ export function appendJournal(file: string, entry: object): void {
 /** Resolves once every entry given so far is in the journal, or its write failed. */
 export function journalWritten(file: string): Promise<void> {
   return writing.get(file)?.ended ?? Promise.resolve();
+}
+
+/** One line's journal: where it is, its entries, and when they are written. */
+export class LoadJournal {
+  constructor(private readonly file: string) {
+    try {
+      // Once, here: an entry written after the folder is gone never makes it again.
+      mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+    } catch {
+      // The line's first save makes the folder or stops the line; the journal alone never does.
+    }
+  }
+
+  add(entry: object): void {
+    appendJournal(this.file, entry);
+  }
+
+  /** Resolves once every entry given so far is written: a quit waits for it. */
+  written(): Promise<void> {
+    return journalWritten(this.file);
+  }
 }
 
 async function writeWaiting(file: string, waiting: string[]): Promise<void> {

@@ -760,7 +760,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     takeOver?.dispose();
     moveReach.close();
     loadLine.dispose();
-    const lineJournal = loadLine.journalWritten();
+    const lineJournal = loadLine.journalLog.written();
     crewWatch.stop();
     peers.stop();
     void options.tailscale?.close(remoteSignal?.aborted);

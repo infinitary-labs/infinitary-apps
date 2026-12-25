@@ -1059,7 +1059,7 @@ describe("reservations that nothing uses", () => {
       old.repeat(Math.ceil(JOURNAL_MAX_BYTES / old.length)),
     );
     await f.line.forTask("new").claim({ pid: 4302, demand: { cpu: 2, memoryBytes: gib } });
-    await f.line.journalWritten();
+    await f.line.journalLog.written();
     const text = readFileSync(join(f.folder, JOURNAL_FILE), "utf8");
     expect(text.length).toBeLessThan(JOURNAL_MAX_BYTES);
     // With no reading yet, the new run is journaled waiting and blocked on an unread capacity.
@@ -1680,7 +1680,7 @@ describe("a group left holding only exited processes (#1139)", () => {
     expect(run.state).toBe(state);
     table = [...caller, ...leaders[leader], ...living.slice(0, kept), ...exited.slice(0, zombies)];
     line.observe(now, table);
-    await line.journalWritten();
+    await line.journalLog.written();
     const journal = readFileSync(join(folder, JOURNAL_FILE), "utf8");
     return { run, runs: line.snapshot().runs, journal };
   }

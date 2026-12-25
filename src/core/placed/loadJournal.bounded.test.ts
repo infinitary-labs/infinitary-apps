@@ -241,7 +241,7 @@ it("answers a claim while the disk holds the journal's first write, then writes 
     expect(run.state).toBe("running");
     expect(existsSync(file)).toBe(false);
     release();
-    await line.journalWritten();
+    await line.journalLog.written();
     const entries = readFileSync(file, "utf8").trim().split("\n");
     expect(entries.map((text) => JSON.parse(text).event)).toEqual(["wait", "admit"]);
   } finally {

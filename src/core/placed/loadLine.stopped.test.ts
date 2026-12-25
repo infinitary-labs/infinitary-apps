@@ -84,7 +84,7 @@ describe("a heavy-run line whose holds could not be kept (#1536)", () => {
     made.observe(reading, identities);
     await made.forTask("first").claim({ pid: pid(0), demand });
     // A read-only folder still takes entries into a journal it holds, never a new file.
-    await made.journalWritten();
+    await made.journalLog.written();
     chmodSync(folder, 0o500);
     restores.push(() => chmodSync(folder, 0o700));
     firstRunEnds(made);

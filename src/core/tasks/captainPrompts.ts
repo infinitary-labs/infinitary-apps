@@ -30,7 +30,7 @@ type Stretch = { shown: number | null };
  * worked out from its entries as they are given, in any pieces.
  */
 export class CaptainPromptsFold {
-  private readonly kept: (JsonRecord | Stretch)[] = [];
+  private readonly kept: ({ entry: JsonRecord } | Stretch)[] = [];
   private stretch: Stretch = { shown: null };
   /** The messages no line is shown for yet, by id: a later block of one may show it where it stands. */
   private readonly unshown = new Map<string, Stretch>();
@@ -55,7 +55,7 @@ export class CaptainPromptsFold {
   prompts(): SessionPrompts | null {
     if (this.untimed) return null;
     return {
-      entries: this.kept.flatMap((item) => ("shown" in item ? stretchEntries(item) : [item])),
+      entries: this.kept.flatMap((item) => ("entry" in item ? [item.entry] : stretchEntries(item))),
       start: this.start,
       otherLines: this.otherLines,
     };
@@ -65,7 +65,7 @@ export class CaptainPromptsFold {
     const at = entryTimeOf(entry);
     this.start ??= at;
     if (entry.type === "session") {
-      this.kept.push({ type: "session", id: entry.id });
+      this.kept.push({ entry: { type: "session", id: entry.id } });
       return;
     }
     const id = typeof entry.id === "string" ? entry.id : "";
@@ -75,11 +75,13 @@ export class CaptainPromptsFold {
       this.stretch = { shown: null };
       this.kept.push(
         {
-          type: "message",
-          id: entry.id,
-          served: entry.served,
-          timestamp: at,
-          message: { role: "user", content: text },
+          entry: {
+            type: "message",
+            id: entry.id,
+            served: entry.served,
+            timestamp: at,
+            message: { role: "user", content: text },
+          },
         },
         this.stretch,
       );

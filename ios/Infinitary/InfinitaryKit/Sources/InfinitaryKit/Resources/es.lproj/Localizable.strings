@@ -5775,6 +5775,8 @@
 "secretsGiveFailed" = "%1$@ no se inició ni respondió con %2$@, o cambió antes. No se dio nada y funciona como antes.";
 "secretsGiveForgetHolds" = "Queda una copia en %1$@, y olvidar el secreto no pone fin a su uso allí. Para ponerle fin, elimina la conexión en Configuración.";
 "secretsGiveKeep" = "La conexión conserva su propia copia hasta que elimines la conexión.";
+"secretsGiveNoAllow" = "¿No ves Permitir aquí? Púlsalo en Infinitary en la computadora del primer oficial, o actualiza Infinitary en esta.";
+"secretsGiveNoAllowUpdate" = "¿No ves Permitir aquí? Actualiza Infinitary en esta computadora.";
 "secretsGiveReplaces" = "Sustituye a";
 "secretsGiveReplacesValue" = "La clave que recibe %1$@ ahora";
 "secretsGiveSavedHeld" = "El valor anterior sigue en %1$@. Pide a tu primer oficial que vuelva a dar allí este secreto.";

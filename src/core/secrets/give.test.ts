@@ -1,6 +1,7 @@
 import { sign } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { type McpPolicy, NO_MCP_POLICY } from "@shared/mcpPolicy";
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { SECRET_QUESTION_WORDS, SECRETS_WORDS } from "@shared/secrets";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -20,6 +21,7 @@ import {
 } from "../../../tests/helpers/mcpStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { decisionMessage } from "./approvals";
+import { SECRET_GIVE_COMMAND_WORDS } from "./commandWords";
 import type { SecretGiveEnded, SecretGiveRequest } from "./give";
 import { cardOfUse, DEVICE, enrolled, type Fixture, fixture, signRows } from "./settingsTestKit";
 
@@ -62,7 +64,8 @@ async function home() {
     },
   } satisfies Parameters<typeof fixture>[0];
   const f = fixture(options);
-  const { service, close } = serviceIn(root, f.settings);
+  const policy: { mcp: McpPolicy } = { mcp: NO_MCP_POLICY };
+  const { service, close } = serviceIn(root, f.settings, { mcpPolicy: () => policy.mcp });
   connections = service;
   opened.push({ service, close });
   await f.put(SECRET);
@@ -94,6 +97,7 @@ async function home() {
     give,
     card,
     options,
+    policy,
     heard,
     failures,
     rules,
@@ -253,11 +257,38 @@ describe("handing a kept secret to a connection", () => {
     expect(await h.copies()).toEqual([]);
   });
 
+  it("shows the PATH word that decides which program runs, on the card and an approving device, and no other key", async () => {
+    const h = await home();
+    const runs = `PATH='/opt/notes tools:/usr/bin' ${h.program}`;
+    await enrolled(h.f);
+    await h.service.add("mcp", { name: "Notes", runs });
+    await h.give();
+    const shown = async () =>
+      (await h.f.settings.approvals(DEVICE)).waiting[0]?.facts.map(({ value }) => value);
+    expect(wordsOf(h.card()?.body ?? "")).toContain(runs);
+    expect(await shown()).toContain(runs);
+    await h.f.click(SECRET_GIVE_WORDS.allow, h.card());
+    await h.ended();
+    expect(h.heard[0]?.ended.state).toBe("given");
+    await h.give({ id: "again", to: { connection: "Notes", variable: "OTHER_KEY" } });
+    expect(await shown()).toContain(runs);
+  });
+
+  it("answers the same ask after a restart with how that give ended", async () => {
+    const h = await keyless();
+    await h.give({ id: "refused" });
+    await h.f.click(SECRETS_WORDS.deny, h.card());
+    h.serveNotes("another-services-key");
+    await h.give({ id: "failing" });
+    await h.f.click(SECRET_GIVE_WORDS.allow, h.card());
+    await vi.waitFor(() => expect(h.heard).toHaveLength(2), { timeout: 10_000 });
+    await h.f.restart();
+    expect(await h.give({ id: "refused" })).toMatchObject({ state: "not-given" });
+    expect(await h.give({ id: "failing" })).toMatchObject({ state: "failed" });
+  });
+
   it("refuses before any card, saying what passes", async () => {
     const h = await keyless();
-    await h.service
-      .add("mcp", { name: "Weather", runs: "https://mcp.example.com/mcp" })
-      .catch(() => undefined);
     const refusal = async (input: Partial<SecretGiveRequest>) => {
       const answer = await h.give({ id: `r-${Math.random().toString(36).slice(2, 8)}`, ...input });
       return answer?.state === "unavailable" ? answer : undefined;
@@ -274,6 +305,18 @@ describe("handing a kept secret to a connection", () => {
     });
     expect(await refusal(to("Fresh", NOTES_KEY_VARIABLE, `TOKEN=abc ${h.program}`))).toMatchObject({
       refused: "runs",
+    });
+    expect(
+      await refusal(to("Fresh", NOTES_KEY_VARIABLE, "https://mcp.example.com/mcp")),
+    ).toMatchObject({ refused: "not-a-program" });
+    h.policy.mcp = {
+      ...NO_MCP_POLICY,
+      allowedMcpServers: [[{ serverCommand: ["/usr/bin/true"] }]],
+    };
+    // The crew reads English whatever the captain's language, and never the captain's own sentence.
+    expect(await refusal(to("Notes"))).toMatchObject({
+      refused: "policy",
+      help: SECRET_GIVE_COMMAND_WORDS.refused.policy,
     });
     expect(h.f.cards).toEqual([]);
   });
@@ -309,6 +352,8 @@ describe("handing a kept secret to a connection", () => {
       expect(h.row()?.health).toBe("ok");
     });
 
+    // A connection the organization's policy stops still holds its copy.
+    h.policy.mcp = { ...NO_MCP_POLICY, allowedMcpServers: [] };
     await h.f.settings.action({ kind: "forget", ref: SECRET });
     const question = (await h.f.settings.view()).question;
     expect(question?.title).toBe(SECRET_QUESTION_WORDS.forgetTitle(SECRET));

@@ -220,7 +220,7 @@ describe("giving a kept secret to a connection by command", () => {
               keeps: { actions: [], groups: [] },
               keyed: [],
             }
-          : { refused: "connection", help: "Name Notes instead." },
+          : { refused: "connection" },
       stands: () => true,
       give: async () => undefined,
       holding: () => [],
@@ -265,7 +265,7 @@ describe("giving a kept secret to a connection by command", () => {
 
     expect(await run(...giveArgs(ref, "other", { ...TO, connection: "Mail" }))).toEqual({
       give: { give: "other", state: "unavailable", refused: "connection" },
-      help: `Name Notes instead. ${SECRET_GIVE_COMMAND_WORDS.nothingAsked}`,
+      help: SECRET_GIVE_COMMAND_WORDS.refused.connection,
     });
     expect(cards).toHaveLength(1);
   });

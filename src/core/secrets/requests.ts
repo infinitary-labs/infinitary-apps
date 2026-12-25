@@ -290,6 +290,7 @@ type Kept = {
 export class SecretRequests {
   private readonly intents = new Map<string, Promise<Kept>>();
   private readonly requests = new Map<string, Kept>();
+  private readonly earlier = new Set<string>();
   private paused = false;
   private readonly active = new Set<Promise<unknown>>();
 
@@ -347,12 +348,18 @@ export class SecretRequests {
         expires: 0,
       };
       this.requests.set(receipt.request, kept);
+      this.earlier.add(receipt.request);
       this.intents.set(intent, Promise.resolve(kept));
     }
   }
 
   async list(): Promise<SecretReference[]> {
     return this.backend.list();
+  }
+
+  /** Whether this use ended before the app last started, so its receipt says how it ended and nothing was refused now. */
+  settledEarlier(request: string): boolean {
+    return this.earlier.has(request);
   }
 
   receipts(): UseReceipt[] {

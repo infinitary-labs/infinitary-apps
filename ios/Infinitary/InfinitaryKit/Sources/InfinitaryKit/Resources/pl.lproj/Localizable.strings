@@ -5775,6 +5775,8 @@
 "secretsGiveFailed" = "Połączenie %1$@ nie uruchomiło się i nie odpowiedziało z sekretem %2$@ albo wcześniej się zmieniło. Nic nie przekazano i działa jak dotąd.";
 "secretsGiveForgetHolds" = "Kopia pozostaje tutaj: %1$@. Zapomnienie sekretu nie kończy jego używania w tym miejscu. Aby je zakończyć, usuń połączenie w Ustawieniach.";
 "secretsGiveKeep" = "Połączenie zachowuje własną kopię, dopóki go nie usuniesz.";
+"secretsGiveNoAllow" = "Nie widać tu przycisku Zezwól? Naciśnij go w Infinitary na komputerze pierwszego oficera albo zaktualizuj Infinitary na tym komputerze.";
+"secretsGiveNoAllowUpdate" = "Nie widać tu przycisku Zezwól? Zaktualizuj Infinitary na tym komputerze.";
 "secretsGiveReplaces" = "Zastępuje";
 "secretsGiveReplacesValue" = "Klucz, który teraz otrzymuje %1$@";
 "secretsGiveSavedHeld" = "Wcześniejsza wartość pozostaje tutaj: %1$@. Poproś swojego pierwszego oficera, aby ponownie przekazał tam ten sekret.";

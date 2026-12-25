@@ -1,4 +1,8 @@
-import { SECRET_GIVE_WORDS } from "@shared/secretGive";
+import {
+  SECRET_GIVE_ASKS_SHOWN,
+  SECRET_GIVE_NO_ALLOW_HIDDEN,
+  SECRET_GIVE_WORDS,
+} from "@shared/secretGive";
 import { secretName } from "@shared/secretNames";
 import {
   SECRET_APPROVAL_CARD_WORDS,
@@ -85,7 +89,11 @@ export function secretGiveBody(
     ${
       confirms === "nowhere"
         ? `<p class="secret-request-none">${text(card.cannotConfirm(noPassword))}</p>`
-        : `<p class="inf-muted">${text(`${words.keep} ${card.keep(false)} ${confirms === "here" ? words.asksHere : card.confirmElsewhere(approvers)}`)}</p>`
+        : `<p class="inf-muted">${text(`${words.keep} ${card.keep(false)}`)} ${
+            confirms === "here"
+              ? `${SECRET_GIVE_ASKS_SHOWN}${text(words.asksHere)}</span>`
+              : text(card.confirmElsewhere(approvers))
+          } ${SECRET_GIVE_NO_ALLOW_HIDDEN}${text(words.noAllow(confirms === "here"))}</span></p>`
     }
   </div>`;
 }

@@ -1,13 +1,19 @@
 import { execFile } from "node:child_process";
+import { generateKeyPairSync, randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, type Page, test } from "@playwright/test";
 import { decode } from "@toon-format/toon";
 import { hostEnv } from "../../src/core/hostEnv";
+import { hostPlatform } from "../../src/core/platform";
 import { SECRET_GIVE_COMMAND_WORDS } from "../../src/core/secrets/commandWords";
 import { SECRETS_COMMAND } from "../../src/core/secrets/requests";
 import { SECRET_GIVE_WORDS } from "../../src/shared/secretGive";
-import { SECRET_QUESTION_WORDS, SECRETS_WORDS } from "../../src/shared/secrets";
+import {
+  SECRET_DEVICE_WORDS,
+  SECRET_QUESTION_WORDS,
+  SECRETS_WORDS,
+} from "../../src/shared/secrets";
 import {
   addedNote,
   NOTES_ADD_TOOL,
@@ -17,18 +23,29 @@ import {
 } from "../helpers/mcpStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
+import type { LaunchedApp } from "./launch";
 import { readSavedData } from "./savedData";
 import { savedText } from "./savedText";
+import { GIVE_GOAL, GIVE_REPORT, giveElsewhere } from "./scenarios/giveElsewhere";
 import { launchSecrets, type SecretsJourneyGlobal } from "./secretsHarness";
 import { settingsSection } from "./settings";
-import { shownCard } from "./stack";
+import { showCard, shownCard } from "./stack";
+import { MAC_ONLY_TAG } from "./tags";
 import { pressKey, runFromSearch } from "./windowKeys";
+import {
+  ask,
+  homeAndComputer,
+  projectWithOrigin,
+  stopHomesAndComputers,
+} from "./workComputerSecrets";
 
 // Intent: INF-17632, from the captain's words "the app should NEVER rely on
 // the user to do manual steps like this ... the user should only need to grant
 // permissions, never doing manual mechanical steps themselves": a crewmate asks
 // by command, one Allow by keys hands a kept secret to a connection's program,
-// and a failure changes nothing.
+// and a failure changes nothing. Its goal adds "works from every window" and
+// "every crewmate": an approving window on another computer, and a crewmate on
+// a computer that runs work.
 // Data: the notes stand-in (`tests/helpers/mcpStandIn.ts`), a real MCP program
 // started by the app, which stops when its book names a key and the variable
 // holds another; the real app, renderer, IPC, task command, connections and
@@ -44,15 +61,21 @@ const NAME = "Notes";
 const REASON = "The notes service needs its key";
 const TITLE = SECRET_GIVE_WORDS.title(SECRET.label, NAME);
 
-let launched: Awaited<ReturnType<typeof launchSecrets>> | undefined;
+const launched: LaunchedApp[] = [];
 test.afterEach(async () => {
-  await launched?.close();
-  launched = undefined;
+  for (const app of launched.splice(0).reverse()) await app.close();
+  await stopHomesAndComputers();
 });
 
-async function home({ connected }: { connected: boolean }) {
-  launched = await launchSecrets();
-  const { app, page, userDataDir } = launched;
+/** An app over disposable custody, closed after its test. */
+async function launch(options: Parameters<typeof launchSecrets>[0] = {}) {
+  const app = await launchSecrets(options);
+  launched.push(app);
+  return app;
+}
+
+async function home({ connected, at }: { connected: boolean; at?: LaunchedApp }) {
+  const { app, page, userDataDir } = at ?? (await launch());
   const book = join(scratchDir("secret-give-notes-"), "notes.json");
   const serveNotes = (key?: string) =>
     publishNotes(book, { notes: [...SAMPLE_NOTES], ...(key ? { key } : {}) });
@@ -111,6 +134,7 @@ async function home({ connected }: { connected: boolean }) {
     app,
     page,
     userDataDir,
+    ref,
     program,
     serveNotes,
     run,
@@ -267,4 +291,143 @@ test("Replace updates the connection and names it, and Forget names where a copy
   // The connection keeps its own copy, as the question said.
   expect((await h.row())?.health).toBe("ok");
   h.leaksNothing();
+});
+
+// The home names only a window that reports macOS as one that approves here.
+test("an approving window on another computer gives it with its own one confirmation", {
+  tag: MAC_ONLY_TAG,
+}, async () => {
+  test.skip(hostPlatform() !== "darwin", "the home lists a window that reports macOS");
+  test.setTimeout(180_000);
+  const h = await home({ connected: true });
+  const pair = generateKeyPairSync("ec", { namedCurve: "prime256v1" });
+  const own = {
+    device: randomUUID(),
+    privateKey: pair.privateKey.export({ format: "der", type: "pkcs8" }).toString("base64"),
+    publicKey: pair.publicKey.export({ format: "der", type: "spki" }).toString("base64"),
+  };
+  const computer = "MacBook Air";
+  const invite = await h.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+  const there = await launch({
+    approver: Buffer.from(JSON.stringify(own)),
+    env: { INFINITARY_DEVICE_NAME: computer },
+  });
+  // Joining starts the window over as the home's, so the call is not awaited in it.
+  await there.page.evaluate((link) => {
+    void window.infinitary.devices.join(link);
+  }, invite.link);
+  await expect(there.page.locator("[data-remote-control]")).toHaveAttribute(
+    "data-remote-control",
+    "in-reach",
+    { timeout: 30_000 },
+  );
+  await h.page.evaluate(async (name) => {
+    const paired = (await window.infinitary.devices.list()).find((one) => one.name === name);
+    if (!paired) throw new Error("The home did not list the linked window.");
+    await window.infinitary.secrets.action({ kind: "ask-phone", paired: paired.id });
+  }, computer);
+  await pressKey(
+    shownCard(h.page, SECRET_DEVICE_WORDS.enrollTitle(computer)).getByRole("button", {
+      name: SECRET_DEVICE_WORDS.confirm,
+      exact: true,
+    }),
+    "Enter",
+  );
+  await expect
+    .poll(async () =>
+      (await h.page.evaluate(() => window.infinitary.secrets.view())).devices.map(
+        ({ device }) => device,
+      ),
+    )
+    .toEqual([own.device]);
+  const confirmations = (app: LaunchedApp["app"]) =>
+    app.evaluate(() => (globalThis as SecretsJourneyGlobal).secretsJourney.confirmations);
+  const atHome = await confirmations(h.app);
+  const inWindow = await confirmations(there.app);
+
+  h.serveNotes(SECRET.value);
+  await h.give("notes");
+  await showCard(there.page, TITLE);
+  const body = cardBody(there.page, TITLE).locator("body");
+  for (const fact of [SECRET.label, NAME, NOTES_KEY_VARIABLE, SECRET_GIVE_WORDS.usedValue])
+    await expect(body).toContainText(fact);
+  await expect(body.getByText(SECRET_GIVE_WORDS.noAllow(true))).toBeHidden();
+  await press(there.page, SECRET_GIVE_WORDS.allow);
+  await expect(shownCard(there.page, TITLE)).toHaveCount(0);
+  await h.ended("notes", "given");
+  expect(await confirmations(there.app)).toBe(inWindow + 1);
+  expect(await confirmations(h.app)).toBe(atHome);
+  expect(await h.addNote()).toContain(addedNote(SAMPLE_NOTES.length + 1));
+  h.leaksNothing();
+  for (const { file, text } of savedText(there.userDataDir))
+    expect(text, file).not.toContain(SECRET.value);
+});
+
+test("a crewmate on a computer that runs work hands the home's connection its key", async () => {
+  test.setTimeout(240_000);
+  let secret = "";
+  const { app, deviceId, dataDir } = await homeAndComputer([
+    giveElsewhere(() => ({
+      id: "notes-there",
+      reason: REASON,
+      secret,
+      to: { connection: NAME, variable: NOTES_KEY_VARIABLE },
+    })),
+  ]);
+  const h = await home({ connected: true, at: app });
+  secret = h.ref;
+  h.serveNotes(SECRET.value);
+  const repo = await h.page.evaluate(
+    async ({ path, device }) => {
+      const result = await window.infinitary.repos.setup({ kind: "adopt", path, name: "website" });
+      await window.infinitary.devices.runsOn(result.repo.id, device);
+      return result.repo.id;
+    },
+    { path: projectWithOrigin(), device: deviceId },
+  );
+  const title = "Connect the notes from there";
+  // e2e-typed-words: the captain asks for a task in the project that runs on the Mac mini
+  await ask(app, "Connect the notes for website.", [
+    {
+      name: "spawn_crewmate",
+      args: {
+        title,
+        goal: GIVE_GOAL,
+        user_words: "Connect the notes for website.",
+        repo_id: repo,
+        shape: { skipped_plan_because: "One give of a kept key" },
+      },
+    },
+  ]);
+  // The computer's own setup card may be shown first; the give waits beside it.
+  await expect
+    .poll(
+      async () =>
+        (await h.page.evaluate(() => window.infinitary.cards.list())).map((card) => card.title),
+      { timeout: 90_000 },
+    )
+    .toContain(TITLE);
+  await showCard(h.page, TITLE);
+  await expect(cardBody(h.page, TITLE).locator("body")).toContainText(REASON);
+  await press(h.page, SECRET_GIVE_WORDS.allow);
+  await expect
+    .poll(
+      () =>
+        readSavedData(
+          h.userDataDir,
+          (db) =>
+            (
+              db.prepare("SELECT outcome FROM tasks WHERE title = ?").get(title) as
+                | { outcome: string | null }
+                | undefined
+            )?.outcome,
+        ),
+      { timeout: 90_000 },
+    )
+    .toBe(GIVE_REPORT);
+  expect((await h.row())?.health).toBe("ok");
+  expect(await h.addNote()).toContain(addedNote(SAMPLE_NOTES.length + 1));
+  h.leaksNothing();
+  expect((app.mockProvider?.requestBodies() ?? []).join("\n")).not.toContain(SECRET.value);
+  for (const { file, text } of savedText(dataDir)) expect(text, file).not.toContain(SECRET.value);
 });

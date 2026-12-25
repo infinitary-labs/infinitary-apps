@@ -7188,6 +7188,8 @@
     <string name="secretsGiveFailed">Připojení %1$s se s údajem %2$s nespustilo a neodpovědělo, nebo se mezitím změnilo. Nic se nepředalo a funguje jako dřív.</string>
     <string name="secretsGiveForgetHolds">Kopie zůstává zde: %1$s. Zapomenutí tajného údaje jeho používání tam neukončí. Chcete-li ho ukončit, odeberte připojení v Nastavení.</string>
     <string name="secretsGiveKeep">Připojení si ponechá vlastní kopii, dokud ho neodeberete.</string>
+    <string name="secretsGiveNoAllow">Nevidíte tu Povolit? Stiskněte ho v aplikaci Infinitary na počítači prvního důstojníka, nebo aktualizujte aplikaci Infinitary na tomto počítači.</string>
+    <string name="secretsGiveNoAllowUpdate">Nevidíte tu Povolit? Aktualizujte aplikaci Infinitary na tomto počítači.</string>
     <string name="secretsGiveReplaces">Nahrazuje</string>
     <string name="secretsGiveReplacesValue">Klíč, který teď dostává %1$s</string>
     <string name="secretsGiveSavedHeld">Dřívější hodnota zůstává zde: %1$s. Požádejte svého prvního důstojníka, aby tam tento tajný údaj předal znovu.</string>

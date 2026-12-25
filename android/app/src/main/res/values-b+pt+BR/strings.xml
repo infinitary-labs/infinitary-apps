@@ -6953,6 +6953,8 @@
     <string name="secretsGiveFailed">%1$s não iniciou nem respondeu com %2$s, ou mudou antes disso. Nada foi dado, e tudo funciona como antes.</string>
     <string name="secretsGiveForgetHolds">Uma cópia fica em %1$s, e esquecer o segredo não encerra o uso dele ali. Para encerrar, remova a conexão em Ajustes.</string>
     <string name="secretsGiveKeep">A conexão guarda a própria cópia até você remover a conexão.</string>
+    <string name="secretsGiveNoAllow">Permitir não aparece aqui? Pressione-o no Infinitary no computador do imediato, ou atualize o Infinitary neste.</string>
+    <string name="secretsGiveNoAllowUpdate">Permitir não aparece aqui? Atualize o Infinitary neste computador.</string>
     <string name="secretsGiveReplaces">Substitui</string>
     <string name="secretsGiveReplacesValue">A chave que %1$s recebe agora</string>
     <string name="secretsGiveSavedHeld">O valor anterior continua em %1$s. Peça ao seu imediato para dar este segredo ali de novo.</string>

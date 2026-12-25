@@ -146,6 +146,7 @@ async function home() {
       const runs = "id" in at ? rowOf(at.id).runs : at.runs;
       return { program: runs, keys: keysOf(runs) };
     },
+    heldKeys: (id) => Object.values(keysOf(rowOf(id).runs)),
     giveKey: async (id, { variable, keep }, commit) => {
       const ref = await keep(id);
       if (!ref) throw new Error("Secrets kept no copy.");
@@ -229,6 +230,8 @@ async function check(gives: [Give, Give], answers: (typeof ANSWERS)[number], eve
   const ends = (index: 0 | 1) =>
     event === "restarted" ||
     (event === "withdrawn" && index === 0) ||
+    // Both connections trade names, so neither card names its connection any more.
+    event === "names traded" ||
     (event === "edited" && gives[index].connection === gives[0].connection) ||
     (event === "replaced" && gives[index].secret === gives[0].secret);
   const press = (index: 0 | 1, allow: boolean) =>
@@ -265,8 +268,7 @@ async function check(gives: [Give, Give], answers: (typeof ANSWERS)[number], eve
   for (const index of given) expect(ends(index), label).toBe(false);
   // The first Allow gives when nothing its card showed changed.
   const [first] = pressed;
-  if (first !== undefined && event !== "names traded" && !ends(first))
-    expect(stateOf(first), label).toBe("given");
+  if (first !== undefined && !ends(first)) expect(stateOf(first), label).toBe("given");
 
   const everything = JSON.stringify([said, h.heard, h.f.cards, await h.f.settings.view()]);
   for (const secret of SECRETS)

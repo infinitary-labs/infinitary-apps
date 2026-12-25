@@ -692,14 +692,14 @@ A give is a brokered use (`secret-give`, `handsOver`), so custody, its card, the
 It always asks, Always allowed included, and a saved Never refuses it.
 Its card (`giveCard.ts`) names the secret,
 the connection,
-its program,
+its program with the PATH word that decides which program that is,
 the variable and the reason,
 says the key is used at every start with no further question,
 and lists the Always allow settings and the event rules the same press keeps;
 its answers are Not now and one Allow,
 `allow-give`.
 It never shares a card with other uses.
-While it waits, an edited command, a new Always allow or a new event rule on the connection, or a write to that secret, ends it with nothing given; another secret's write does not.
+While it waits, an edited command, a new name, a new Always allow or a new event rule on the connection, or a write to that secret, ends it with nothing given; another secret's write does not.
 
 On Allow the protected owner opens the value and `KeyHandOver` (`src/core/integrations/keyHandOver.ts`) has the binding start the program beside the live one with a hidden `forProgram` copy,
 then save the line and swap ("Programs that keep running").
@@ -726,14 +726,18 @@ Replace on the kept secret writes the new value into each copy in the same turn 
 `secretGiveCopies.ts`),
 starts those connections again and names them,
 along with any whose copy kept the earlier value.
-Forget asks first, naming the connections that still hold a copy, and leaves those copies in use (`detachCopies`); removing the connection forgets its copy.
+Forget asks first, naming the connections that still hold a copy, and leaves those copies in use; removing the connection forgets its copy.
+A secret kept later under a forgotten one's reference is another secret, so the copies stop naming that reference before it is saved (`detachCopies`).
 Editing a connection's command keeps its saved keys, the copy included.
 
 A phone,
 another Mac or a Windows PC that approves signs a give's Allow as one use of the ordinary format ("Remote decisions"),
 under a confirmation that says it is for every start;
 an Allow signed for Only this time over a list of rows allows no give.
-An app from before this answer shows the card without Allow and says where to press.
+An app from before this answer shows the card without Allow and says where to press:
+a phone in its own words,
+and a desktop window in the card's,
+which the home shows to a window that does not list `secret-gives-elsewhere` (`withoutUnreadActions`).
 A crewmate on a computer that runs work sends the same ask home in `inf:work:secret-ask`,
 behind the contract change `secret-gives-elsewhere`;
 with an older home the command says a give is not offered from there and asks nothing.

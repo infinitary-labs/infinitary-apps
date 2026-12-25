@@ -28,7 +28,6 @@ export type KeyTarget = {
 
 export type KeyTargetRefused = {
   refused: "connection" | "not-a-program" | "policy" | "runs" | "name";
-  help: string;
 };
 
 /**
@@ -61,9 +60,8 @@ export class KeyHandOver {
     if (to.runs !== undefined) return this.adding(to.connection, to.runs);
     const rows = this.host.rows();
     const row = this.host.find(to.connection, rows, caller);
-    if (!("binding" in row)) return { refused: "connection", help: row.text };
-    const outside = this.useOn.refused(caller, row);
-    if (outside) return { refused: "connection", help: outside.text };
+    if (!("binding" in row)) return { refused: "connection" };
+    if (this.useOn.refused(caller, row)) return { refused: "connection" };
     const place = this.placeOf(row);
     if ("refused" in place) return place;
     return { ...this.targetOf(row), program: place.program, keyed: Object.keys(place.keys) };
@@ -71,8 +69,8 @@ export class KeyHandOver {
 
   /**
    * Whether the target still stands as its card showed it: the same
-   * connection and command, and nothing more allowed for good on it than the
-   * card listed. A new one's name must still be free.
+   * connection, name and command, and nothing more allowed for good on it than
+   * the card listed. A new one's name must still be free.
    */
   stands(target: KeyTarget): boolean {
     if ("runs" in target.at) return !("refused" in this.adding(target.name, target.at.runs));
@@ -111,10 +109,9 @@ export class KeyHandOver {
   holding(refs: readonly string[]): { id: string; name: string; refs: string[] }[] {
     if (refs.length === 0) return [];
     return this.host.rows().flatMap((row) => {
-      if (!row.binding.keyPlace || !row.connection.canEditRuns) return [];
-      const place = row.binding.keyPlace({ id: row.connection.id });
-      if ("refused" in place) return [];
-      const held = Object.values(place.keys).filter((ref) => refs.includes(ref));
+      const held = (row.binding.heldKeys?.(row.connection.id) ?? []).filter((ref) =>
+        refs.includes(ref),
+      );
       return held.length > 0
         ? [{ id: row.connection.id, name: this.names.rowName(row), refs: held }]
         : [];
@@ -132,31 +129,16 @@ export class KeyHandOver {
 
   private adding(name: string, runs: string): KeyTarget | KeyTargetRefused {
     const parsed = integrationMcpAddSchema.safeParse({ name, runs });
-    if (!parsed.success)
-      return {
-        refused: "runs",
-        // i18n-exempt: served to the crew in English
-        help: "Give the new connection a short name and, in runs, its program and arguments on one line.",
-      };
+    if (!parsed.success) return { refused: "runs" };
     const binding = this.programs();
     const place = binding?.keyPlace?.({ runs: parsed.data.runs });
-    if (!place)
-      return {
-        refused: "not-a-program",
-        // i18n-exempt: served to the crew in English
-        help: "No connection that runs a program can be added here.",
-      };
+    if (!place) return { refused: "not-a-program" };
     if ("refused" in place) return place;
-    if (Object.keys(place.keys).length > 0)
-      return {
-        refused: "runs",
-        // i18n-exempt: served to the crew in English
-        help: "runs names a key kept in Secrets: leave it off, and name the secret and its variable instead.",
-      };
+    if (Object.keys(place.keys).length > 0) return { refused: "runs" };
     try {
       assertNameFree(this.names, parsed.data.name);
-    } catch (error) {
-      return { refused: "name", help: error instanceof Error ? error.message : String(error) };
+    } catch {
+      return { refused: "name" };
     }
     return {
       name: parsed.data.name,
@@ -173,11 +155,7 @@ export class KeyHandOver {
 
   private placeOf(row: Row): IntegrationKeyPlace {
     if (!row.binding.keyPlace || !row.binding.giveKey || !row.connection.canEditRuns)
-      return {
-        refused: "not-a-program",
-        // i18n-exempt: served to the crew in English
-        help: `${this.names.rowName(row)} runs no program here, so no variable can hold a key. Name a connection that runs a program.`,
-      };
+      return { refused: "not-a-program" };
     return row.binding.keyPlace({ id: row.connection.id });
   }
 
@@ -188,7 +166,10 @@ export class KeyHandOver {
       .rows()
       .find(
         (row) =>
-          row.connection.id === at.id && row.ref === at.ref && commandRevision(row) === at.revision,
+          row.connection.id === at.id &&
+          row.ref === at.ref &&
+          this.names.rowName(row) === target.name &&
+          commandRevision(row) === at.revision,
       );
   }
 

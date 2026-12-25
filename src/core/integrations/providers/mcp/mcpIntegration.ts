@@ -74,6 +74,7 @@ import {
   parseRuns,
   runsWithKey,
   runsWithKeys,
+  runsWithoutKeys,
   STAYS_ON_LINE,
   serverFacts,
 } from "./runs";
@@ -1018,21 +1019,17 @@ export function mcpIntegration(
       let runs: McpRuns;
       try {
         runs = parseRuns(line);
-      } catch (error) {
-        return { refused: "runs", help: wordsOf(error) };
+      } catch {
+        return { refused: "runs" };
       }
-      const refused = policyRefusal(line);
-      if (refused) return { refused: "policy", help: refused };
-      if (runs.kind !== "program")
-        return { refused: "not-a-program", help: m.integrationsMcpEditUnavailable() };
+      if (policyRefusal(line)) return { refused: "policy" };
+      if (runs.kind !== "program") return { refused: "not-a-program" };
       if (Object.keys(runs.env).some((name) => !STAYS_ON_LINE.has(name)))
-        return {
-          refused: "runs",
-          // i18n-exempt: served to the crew in English
-          help: "Its line holds a value beside its program. Leave every NAME=value word but PATH off runs; for a saved connection, Secrets must be unlocked once so its keys move there.",
-        };
-      return { program: line.trim().slice(runs.assignmentsEnd).trim(), keys: { ...runs.keys } };
+        return { refused: "runs" };
+      return { program: runsWithoutKeys(line), keys: { ...runs.keys } };
     },
+
+    heldKeys: (id) => [...(namedRefs([serverOf(id)]) ?? [])],
 
     signInAgain: async (id, handle) => {
       const server = serverOf(id);

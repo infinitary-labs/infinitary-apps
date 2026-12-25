@@ -234,11 +234,11 @@ export class SecretGives {
   async ask(task: string | null, input: SecretGiveRequest): Promise<SecretGiveAnswer> {
     const copied = structuredClone(input);
     if (!validSecretGive(copied)) throw new Error("Invalid give request.");
-    const refuse = (refused: SecretGiveRefusal, help: string = WORDS.refused[refused]) => ({
+    const refuse = (refused: SecretGiveRefusal) => ({
       give: copied.id,
       state: "unavailable" as const,
       refused,
-      help,
+      help: WORDS.refused[refused],
     });
     const digest = sha256(canonical(copied));
     const earlier = this.gives.get(giveIntent(task, copied.id));
@@ -258,7 +258,7 @@ export class SecretGives {
       task,
     };
     const target = connections.target(placeOf(asked), callerOf(task));
-    if ("refused" in target) return refuse(target.refused, `${target.help} ${WORDS.nothingAsked}`);
+    if ("refused" in target) return refuse(target.refused);
     if ((await secretAllowsWhere(owner.protected)) === "nowhere") return refuse("cannot-confirm");
     return this.submit(owner, task, copied, asked, target.name, digest, refuse);
   }
@@ -295,6 +295,9 @@ export class SecretGives {
       if (receipt.state === "waiting") await this.host.offerUse(owner, receipt.request);
       return this.standing(kept);
     }
+    // Asked before the app last started: the answer is how that give ended.
+    if (owner.requests.settledEarlier(receipt.request))
+      return { ...kept.named, state: ENDED[receipt.state] };
     // Refused before any card: a saved Never, or a check that no longer passes.
     if (receipt.state === "denied") return refuse("never");
     if (receipt.state === "unavailable") return refuse("unavailable");

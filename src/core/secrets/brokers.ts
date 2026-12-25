@@ -33,7 +33,7 @@ export type BrokerFacts = {
 /** What a give's card shows and its Allow covers (docs/secrets.md, "Handing a kept secret to a connection"). */
 export type GiveFacts = {
   connection: string;
-  /** The program and its arguments, as the connection's line has them. */
+  /** The program and its arguments, as the connection's line has them, with the PATH word that decides which program it is. */
   program: string;
   variable: string;
   /** The connection is added with this press. */
@@ -101,7 +101,7 @@ export type SecretBroker = {
   keeps?: { consumer: SecretConsumer; named(): readonly string[] | undefined };
   /**
    * The adapter keeps a copy of a secret the crew can see for one connection
-   * (`secretGiveBroker`), so every use asks, Always allowed included, and its
+   * (`SecretGives.broker`), so every use asks, Always allowed included, and its
    * approval stands on its own secret and target, not on other secrets'
    * writes, while it waits.
    */

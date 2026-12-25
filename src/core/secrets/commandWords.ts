@@ -330,8 +330,6 @@ export const SECRET_GIVE_COMMAND_WORDS = {
   // i18n-exempt: served to the asking agent, which reads English
   waitingFirstMate:
     "Infinitary's own card asks the captain to allow it; emit none. You hear once whether the connection got it, never the value.",
-  // i18n-exempt: served to the asking agent, which reads English
-  nothingAsked: "Nothing was asked: fix that, then ask with a new id.",
   /** A computer that runs work whose app or home carries no give (no `secret-gives-elsewhere`). */
   // i18n-exempt: served to the asking agent, which reads English
   notHere:
@@ -340,14 +338,15 @@ export const SECRET_GIVE_COMMAND_WORDS = {
   refused: {
     secret: `That reference names no secret the captain added. Run \`${SECRETS_COMMAND}\` to list them, then ask with a new id.`,
     connection:
-      "No connection by that name can be used here. Read the integrations' names, then ask with a new id.",
+      "No connection by that name can be used here, so nothing was asked. Name one from the integrations list, by its reference when two share a name, then ask with a new id.",
     "not-a-program":
       "That connection runs no program on this computer, so no variable can hold a key. Name one that runs a program, then ask with a new id.",
     variable:
       "That variable cannot hold a key: name one the program reads, in letters, digits and underscores, not starting with a digit, and none that steers the system or the program's start, such as PATH, HOME or NODE_OPTIONS.",
-    policy: "The organization's policy does not allow that program. Nothing was asked.",
-    name: "That connection name cannot be taken. Choose another, then ask with a new id.",
-    runs: "runs is the new connection's program and its arguments on one line, with no NAME=value word but PATH.",
+    policy:
+      "The organization's policy does not allow that program, so nothing was asked. Name one it allows with a new id, or say so in your report.",
+    name: "The new connection cannot take that name, which is in use or kept by the app. Choose another, or leave runs off to give the secret to the connection that has it, then ask with a new id.",
+    runs: "That program line cannot take a key, so nothing was asked. For a new connection, runs is its program and arguments on one line that no shell reads, with no NAME=value word but PATH: the secret goes in by its variable. A saved connection's line still holds a value beside its program, which moves to Secrets once Secrets is unlocked. Then ask with a new id.",
     never:
       "A saved decision never gives this secret, so nothing was asked. Say so in your report when the work needs it.",
     id: "This id was already used for another give. Ask with a new id.",

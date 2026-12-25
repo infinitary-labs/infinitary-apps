@@ -6483,6 +6483,8 @@
     <string name="secretsGiveFailed">%1$s 未能使用 %2$s 啟動並回應，或在此之前已有變更。沒有交出任何內容，它仍照常運作。</string>
     <string name="secretsGiveForgetHolds">%1$s 中仍留有副本，忘記此機密不會終止它在那裡的使用。若要終止，請在設定中移除該連線。</string>
     <string name="secretsGiveKeep">該連線會保留自己的副本，直到你移除該連線。</string>
+    <string name="secretsGiveNoAllow">這裡沒有「允許」？請在大副所在電腦上的 Infinitary 按下，或在這台電腦上更新 Infinitary。</string>
+    <string name="secretsGiveNoAllowUpdate">這裡沒有「允許」？請在這台電腦上更新 Infinitary。</string>
     <string name="secretsGiveReplaces">取代</string>
     <string name="secretsGiveReplacesValue">%1$s 目前收到的金鑰</string>
     <string name="secretsGiveSavedHeld">%1$s 仍保留先前的值。請讓你的大副再次把此機密交到那裡。</string>

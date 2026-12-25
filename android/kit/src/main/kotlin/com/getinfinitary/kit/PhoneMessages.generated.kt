@@ -6015,6 +6015,8 @@ object PhoneMessages {
     fun `secretsGiveFailed`(`connection`: String, `name`: String): String = PhoneWords.format("secretsGiveFailed", listOf(`connection`, `name`))
     fun `secretsGiveForgetHolds`(`connections`: String): String = PhoneWords.format("secretsGiveForgetHolds", listOf(`connections`))
     fun `secretsGiveKeep`(): String = PhoneWords.format("secretsGiveKeep", listOf())
+    fun `secretsGiveNoAllow`(): String = PhoneWords.format("secretsGiveNoAllow", listOf())
+    fun `secretsGiveNoAllowUpdate`(): String = PhoneWords.format("secretsGiveNoAllowUpdate", listOf())
     fun `secretsGiveReplaces`(): String = PhoneWords.format("secretsGiveReplaces", listOf())
     fun `secretsGiveReplacesValue`(`variable`: String): String = PhoneWords.format("secretsGiveReplacesValue", listOf(`variable`))
     fun `secretsGiveSavedHeld`(`connections`: String): String = PhoneWords.format("secretsGiveSavedHeld", listOf(`connections`))

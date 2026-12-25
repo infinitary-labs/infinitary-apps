@@ -411,12 +411,12 @@ export type IntegrationKeyGiven = {
 
 export type IntegrationKeyPlace =
   | {
-      /** The program and its arguments as written, without the words before them. */
+      /** Which program runs, as the line writes it: no key's word, and PATH's, which decides where the program is found. */
       program: string;
       /** Each variable a kept key goes in already, by its reference in Secrets. */
       keys: Record<string, string>;
     }
-  | { refused: "not-a-program" | "policy" | "runs"; help: string };
+  | { refused: "not-a-program" | "policy" | "runs" };
 
 export type IntegrationBinding = {
   kind: IntegrationKind;
@@ -549,6 +549,8 @@ export type IntegrationBinding = {
    * names, or why it can go nowhere there.
    */
   keyPlace?: (at: { id: string } | { runs: string }) => IntegrationKeyPlace;
+  /** The kept keys a connection's saved line names, by reference, whether or not it may run now. */
+  heldKeys?: (id: string) => readonly string[];
   /**
    * Start the connection's program with one more key beside the live one, then
    * hand `commit` the save, as `editRuns` does; throws words and leaves the

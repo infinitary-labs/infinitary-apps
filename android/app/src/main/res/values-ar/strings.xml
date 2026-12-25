@@ -7658,6 +7658,8 @@
     <string name="secretsGiveFailed">لم يبدأ %1$s ويستجب باستخدام %2$s، أو أنه تغيّر قبل ذلك. لم يُعطَ أي شيء، وهو يعمل كما كان.</string>
     <string name="secretsGiveForgetHolds">تبقى نسخة لدى %1$s، ولا يُنهي نسيان السر استخدامه هناك. لإنهاء ذلك، أزل الاتصال من الإعدادات.</string>
     <string name="secretsGiveKeep">يحتفظ الاتصال بنسخته الخاصة حتى تزيل الاتصال.</string>
+    <string name="secretsGiveNoAllow">لا يظهر «سماح» هنا؟ اضغطه في Infinitary على حاسوب نائب القبطان، أو حدِّث Infinitary على هذا الحاسوب.</string>
+    <string name="secretsGiveNoAllowUpdate">لا يظهر «سماح» هنا؟ حدِّث Infinitary على هذا الحاسوب.</string>
     <string name="secretsGiveReplaces">يحلّ محل</string>
     <string name="secretsGiveReplacesValue">المفتاح الذي يتلقاه %1$s الآن</string>
     <string name="secretsGiveSavedHeld">تبقى القيمة السابقة لدى %1$s. اطلب من نائب القبطان إعطاء هذا السر هناك مجددًا.</string>

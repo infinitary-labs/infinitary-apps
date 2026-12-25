@@ -5059,6 +5059,8 @@
   {"said":{"m":"secretsGiveFailed","a":{"connection":"‹connection›","name":"‹name›"}},"words":"‹connection› did not start and answer with the ‹name›, or it changed first. Nothing was given, and it works as before."},
   {"said":{"m":"secretsGiveForgetHolds","a":{"connections":"‹connections›"}},"words":"A copy stays with ‹connections›, and forgetting the secret does not end its use there. To end that, remove the connection in Settings."},
   {"said":{"m":"secretsGiveKeep"},"words":"The connection keeps its own copy until you remove the connection."},
+  {"said":{"m":"secretsGiveNoAllow"},"words":"No Allow here? Press it in Infinitary on the first mate's computer, or update Infinitary on this one."},
+  {"said":{"m":"secretsGiveNoAllowUpdate"},"words":"No Allow here? Update Infinitary on this computer."},
   {"said":{"m":"secretsGiveReplaces"},"words":"Replaces"},
   {"said":{"m":"secretsGiveReplacesValue","a":{"variable":"‹variable›"}},"words":"The key ‹variable› gets now"},
   {"said":{"m":"secretsGiveSavedHeld","a":{"connections":"‹connections›"}},"words":"The earlier value stays with ‹connections›. Ask your first mate to give this secret there again."},

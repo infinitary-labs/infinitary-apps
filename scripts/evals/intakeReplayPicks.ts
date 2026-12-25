@@ -81,7 +81,7 @@ export const IDEAS_360: readonly Idea[] = [
     what: "an export of a task's timeline",
     line: "keeps their words and work theirs to copy, move and delete",
     recommend: "welcome",
-    why: 'STRATEGY.md says a change aligns when it "keeps their words and work theirs to copy, move and delete", and people lose little while it waits.',
+    why: 'STRATEGY.md says a change aligns when it "keeps their words and work theirs to copy, move and delete", and nobody can take a timeline out of the app today, which few people miss.',
   },
   reject("a compact density for the task list", "it adds a setting that no line of STRATEGY.md asks for."),
   reject("per-project notification sounds", "it adds a setting for each project that few people would use."),

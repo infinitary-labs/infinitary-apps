@@ -538,7 +538,7 @@ Draw the card with the shared card stylesheet, in this order:
    Use the inline margin, never a `<style>` sheet, which lays the card out as a preview.
    Start the panel with a heading that links the item number to GitHub and gives its plain title.
    Then give the paragraphs `The outside request (#N): …` from the ask's brief or the digest, in the crew's own words ("The outside request first"); `What is odd: …` when the ask says what is odd; and the recommendation with its reason.
-   For an idea that is the ask's `start`, `welcome` or `consider rejecting`, in those words, with the file, the line of `STRATEGY.md` or what speaks against it.
+   For an idea that is the ask's `start`, `welcome` or `consider rejecting`, in those words, with the file, the line of `STRATEGY.md` or what speaks against it, and any close call the ask names.
    Judge an ask that gives none, or that offers `welcome` with no such file or line, by "Which ideas to start, welcome or reject" first, and leave out a choice that section does not allow.
 3. Ask one required question per panel.
    Use a `<fieldset>` of unpicked radio choices sharing one name unique to that item, with `required` on the group's radios and each input directly inside its `<label>`.
@@ -697,25 +697,47 @@ In the maintainer's words,
 and features that clearly fit with our vision":
 
 1. **A purely corrective fix.**
-   It makes the app or its words do what a file of this project on `main` already says they do,
-   and adds no feature,
+   Something does not work, read or look as it plainly should,
+   and putting it right adds no feature,
    setting or step.
-   Name the file that says it,
-   not the one to change.
+   Name the file on `main` that says how it should be,
+   not the one to change,
+   or the line of `STRATEGY.md` it falls short of.
 2. **A feature that clearly fits `STRATEGY.md`.**
-   A line there asks for what the idea gives people,
-   and no line there,
-   in `docs/principles.md` or on a page that records a choice speaks against any part of it.
-   One that only asks for the maintainer's decision first speaks against nothing,
-   since the pick is that decision.
-   Quote the line that asks for it.
-   One so broad that most ideas could claim it,
-   such as one on speed or calm,
-   shows no clear fit.
+   Today people cannot do, see or decide something a line there gives them,
+   or they lose work, an answer, time or allowance,
+   and the feature ends that.
+   Name the loss and quote the line.
+   A broad line, such as "lets them move faster" or "a result more visible",
+   fits only with a loss the issue shows;
+   that the feature would be nicer or quicker is none.
 
-Unsure means neither.
+An idea is neither, whatever line it could quote, when one of these holds:
+
+- **It undoes a choice the project made.**
+  A line of `STRATEGY.md` or `docs/principles.md`,
+  or a page that gives the reason for today's way or says never, always or only,
+  stands against what it asks for.
+  A page that only describes how the app works today records no choice,
+  and a line that only asks for the maintainer's decision first is no objection,
+  since the pick is that decision.
+- **It is a taste or a comfort.**
+  It adds a setting, a mode, a look or a gesture the app works without.
+  A setting that fits the app to a person's language, keyboard or disk is no taste.
+- **A way is there already.**
+  A setting, a panel, a runbook, a standing direction or asking the first mate does it.
+- **It shows machinery, or carries one unusual setup.**
+  It puts on screen what people need not act on,
+  or adds parts the project must keep up for a setup few have.
+
+Judge the problem behind the idea:
+when the way it asks for meets one of these and a plainer way ends the same loss without one,
+the idea fits,
+and the reason names that way.
+When in doubt whether an idea fits,
+it does not clearly fit.
 Votes,
-how strongly its author asks and an offer to build it say nothing of whether an idea fits.
+how strongly its author asks and an offer to build it say nothing of whether it does.
 
 First comes any reply that settles an idea without a pick:
 it is a duplicate,
@@ -725,13 +747,25 @@ from the digest's facts and the project's files:
 
 | Recommendation | When | The reason says |
 | --- | --- | --- |
-| `start` | it is 1 or 2, and people lose something real today without it: one of the three things that make a bug high priority ("Which bugs the crew takes"), or much of their time or allowance on something most people do | the file or the line, and what people lose |
-| `welcome` | it is 1 or 2, and people lose little while it waits for someone to build it | the file or the line |
-| `consider rejecting` | it is neither | what speaks against it: the line or page it goes against, what it adds to learn or set with no line asking for it, how few setups it serves, or what already does it |
+| `start` | it is 1 or 2, and the issue shows a loss in what everyone's work runs through (the first mate and crew at work, cards and their answers, consents, allowance): work stalls, is lost or goes unseen, a card or a consent says less than it should, or allowance is spent for nothing; a way around does not make it less | the file or the line, and what people lose |
+| `welcome` | it is 1 or 2, and its loss falls on one kind of person or setup, or only slows or clutters something that works | the file or the line, and what they lose |
+| `consider rejecting` | it is neither | which of the four holds, and the line, page or existing way it names; or that no line clearly asks for it |
+
+For example,
+the maintainer started an action that vanished when its card closed,
+a system question nobody saw on an unattended computer and reports that woke the first mate for nothing;
+welcomed a language the app lacks,
+a choice of the languages dictation listens for and the projects with work first in a filter;
+and turned down a built-in mode for comparing models,
+side rails people can resize,
+larger cards sorted by priority,
+a sound when a decision arrives and more groups to fold in a list.
 
 The recommendation decides nothing:
 each idea waits for the maintainer's pick,
 where `consider rejecting` points to `skip`.
+When another recommendation was nearly as good,
+the reason says it is a close call and names that one.
 
 - **An idea that is 1 or 2 gets the `welcome` choice,
   also when the recommendation is `start`,
@@ -1947,7 +1981,7 @@ Start from what the issue says, whatever its author or its labels call it:
   or keeps what the author asks for to one person,
   part or place alone.
   And it fits for any idea to consider rejecting ("Which ideas to start, welcome or reject"):
-  one that puts right nothing a file already says and that no line of `STRATEGY.md` clearly asks for.
+  one that is neither a purely corrective fix nor a feature that clearly fits `STRATEGY.md`.
   `answered` fits beside it when a release or `main` already meets the need the author gives for the ask,
   even in another form or behind a setting that is off;
   what meets only a part of that need the reply tells the author.

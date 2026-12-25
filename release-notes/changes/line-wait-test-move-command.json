@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "line-wait-test-move-command",
-      "reason": "Tests only: two tests expect words that other changes replaced on purpose. One expects the app command a first mate on Pi is now given in the notice about heavy runs waiting in line, and one expects Community in the list of Settings sections a card can open; nothing in the app changes."
+      "reason": "Tests only: two tests expect words that other changes replaced on purpose, the app command a first mate on Pi is now given and Community among the Settings sections a card can open. Two more no longer fail by chance: one reads a clock that stands still, and one presses a page only once it is drawn. Nothing in the app changes."
     }
   ]
 }

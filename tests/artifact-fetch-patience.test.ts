@@ -1,6 +1,6 @@
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { githubScript, loadYamlFile } from "./helpers/releaseWorkflows";
 
 /**
@@ -68,6 +68,7 @@ describe("the wait after a failed catalog fetch", () => {
   let service: Awaited<ReturnType<typeof standIn>> | undefined;
 
   afterEach(async () => {
+    vi.useRealTimers();
     await service?.close();
     service = undefined;
   });
@@ -89,6 +90,9 @@ describe("the wait after a failed catalog fetch", () => {
   });
 
   it("lets the fetch try once more, with a warning, once its patience is spent", async () => {
+    // The wait rounds what it waited to whole seconds, and a busy machine takes half a second to
+    // lose one connection, so the clock it reads stands still.
+    vi.useFakeTimers({ toFake: ["Date"] });
     service = await standIn(["drop"]);
     const { warnings } = await runWait({
       ACTIONS_RESULTS_URL: service.url,

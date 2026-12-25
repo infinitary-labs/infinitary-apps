@@ -2720,7 +2720,7 @@
     <plurals name="feedRepairsCapped">
         <item quantity="other">%1$s번 고쳤지만 검사를 통과하지 못했어요 - 일등항해사가 어떻게 할지 물어볼 거예요</item>
     </plurals>
-    <string name="feedReported">보고함: %1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">보고함</string>
     <string name="feedRepositoryMoved">%1$s 저장소로 옮김</string>
     <string name="feedRepositoryRestarted">첫 커밋 전에 %1$s 저장소로 옮김: 그곳에서 다시 시작</string>
@@ -3692,7 +3692,6 @@
     <string name="nowPanelBoardAskStart">%1$s을(를) 지금 시작할까요? 사용 한도를 쓰고, 기다리는 작업은 먼저 다시 확인해요.</string>
     <string name="nowPanelBoardAskStartAgain">%1$s을(를) 다시 시작할까요? 선원이 같은 대화에서 이어서 하고 사용 한도를 써요.</string>
     <string name="nowPanelBoardAskedAt">요청함 · %1$s</string>
-    <string name="nowPanelBoardAsksHint">화살표로 이동 · %1$s 열기</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="other">내 요청, 메시지 %1$s개</item>
     </plurals>
@@ -3714,9 +3713,6 @@
     <string name="nowPanelBoardDragStarted">열로 끌어다 놓으세요. 각 열에 놓으면 어떻게 되는지 나와 있어요.</string>
     <string name="nowPanelBoardDropAsks">작업 중단은 한 번 물어봐요. 취소하면 아무것도 기록하지 않아요.</string>
     <string name="nowPanelBoardDropChanged">%1$s이(가) 바뀌었어요. 놓기 전에 다시 확인하세요.</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="other">중단됨 · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">검색은 가장 최근 결과까지만 보여 줘요. 키나 제목을 더 입력해 범위를 좁히세요.</string>
     <string name="nowPanelBoardEarlierReading">이전 작업을 찾는 중…</string>
     <string name="nowPanelBoardEarlierUnavailable">지금은 이전 결과를 볼 수 없어요. 완료 · 7일에는 이번 주 작업이 그대로 나와요.</string>
@@ -3730,7 +3726,6 @@
     <string name="nowPanelBoardEmptyWorking">작업 중인 것이 없어요</string>
     <string name="nowPanelBoardFindLabel">작업 보드에서 찾기</string>
     <string name="nowPanelBoardFindPlaceholder">작업 찾기</string>
-    <string name="nowPanelBoardHint">화살표로 이동 · %1$s 열기 · %2$s 메뉴</string>
     <string name="nowPanelBoardKeyList">%1$s 및 %2$s</string>
     <string name="nowPanelBoardLabel">작업 보드</string>
     <string name="nowPanelBoardLandedAsks">타일을 놓았고 한 번 물어봐요. 취소하면 제자리로 돌아가요.</string>
@@ -3818,7 +3813,6 @@
     <string name="nowPanelBoardViewLanded">완료 · 7일</string>
     <string name="nowPanelBoardViews">작업 보드 보기</string>
     <string name="nowPanelBoardWaitRecorded">기다림 기록 %1$s</string>
-    <string name="nowPanelBoardWaitingNote">선장님을 기다리는 카드</string>
     <string name="nowPanelCloseSearch">검색 닫기</string>
     <string name="nowPanelFilterLabel">작업 필터</string>
     <string name="nowPanelFilterPlaceholder">키 또는 제목</string>
@@ -10364,6 +10358,7 @@
     <string name="taskQueueWaitPlanParts">계획의 부분 생성 대기 중</string>
     <string name="taskQueueWaitSince">%2$s · %1$s부터</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · 대기 시작 시각이 기록되지 않음</string>
+    <string name="taskQueueWaitStarts">%1$s에 시작</string>
     <string name="taskQueueWaitTag">%1$s을(를) 포함한 태그 대기 중</string>
     <string name="taskQueueWaitTagApart">스스로 시작할 수 없어요. 여러 프로젝트에 병합된 작업을 모두 담는 태그는 없어요(%1$s, 나머지는 %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s은(는) %1$s</string>

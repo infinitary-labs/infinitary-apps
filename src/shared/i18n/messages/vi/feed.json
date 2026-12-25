@@ -216,7 +216,7 @@
     "plural": "rounds",
     "other": "{rounds} lần sửa chữa vẫn chưa giúp các kiểm tra đạt – thuyền phó của bạn sẽ hỏi bạn muốn làm gì"
   },
-  "feedReported": "Báo cáo: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "Đã báo cáo",
   "feedRepositoryMoved": "Đã chuyển sang kho lưu trữ {repository}",
   "feedRepositoryRestarted": "Đã chuyển sang kho lưu trữ {repository} trước commit đầu tiên; tác vụ bắt đầu lại ở đó",

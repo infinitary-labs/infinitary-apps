@@ -215,7 +215,7 @@ describe("the task protocol (task-system P3)", () => {
       { kind: "dispatched", text: "Started", feed: true, key: "NIA-1" },
       {
         kind: "report",
-        text: "Reported: Steady as she goes.",
+        text: "Steady as she goes.",
         feed: true,
         key: "NIA-1",
       },

@@ -1,11 +1,11 @@
 import type { PanelProject, PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
+import { taskStatusOf } from "@shared/taskPresentation";
 import { BOARD_RECENT_MS } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
 import {
   type BoardLane,
   type BoardTile,
   boardChipsOf,
-  boardCountOf,
   boardEarlierOf,
   boardLaneOf,
   boardNavMove,
@@ -18,6 +18,7 @@ import {
   failedInBacklog,
   newInBacklog,
   type TilePoint,
+  tileStatusOf,
   tileWordOf,
 } from "./boardTiles";
 
@@ -104,8 +105,6 @@ describe("the task board's lanes", () => {
     expect(keys(tiles, "dropped")).toEqual(["FI3-8"]);
     expect(boardLaneOf(tasks[8] as PanelTaskRow, 1)).toBeNull();
     expect(boardLaneOf(tasks[9] as PanelTaskRow, 1)).toBeNull();
-    // The count is Waiting on you and the four lanes of work; Dropped is aside.
-    expect(boardCountOf(tiles)).toBe(7);
   });
 
   // INF-3127, the approved plan's rule that a pinned task lists in Pinned
@@ -371,6 +370,46 @@ describe("a tile's one dim word", () => {
       "held",
     );
     expect(tileWordOf(task({ firstmate: "handed", status: "done" }), null)).toBe("");
+  });
+});
+
+// The captain's pick of the board that opens on its tasks (candidate 9 of the
+// practice audit): "Show each fact once per page".
+describe("a tile's status under its lane's name", () => {
+  const go = { kind: "backlog", label: "the first mate’s go", next: null } as const;
+  const said = (overrides: Partial<PanelTaskRow>, lane: BoardLane) => {
+    const row = task(overrides);
+    const { word, reason, plain } = tileStatusOf(row, lane, taskStatusOf(row));
+    return { word, reason, plain };
+  };
+
+  it("says nothing on backlog work that only waits for Start", () => {
+    const waiting = { waits: [go], queueWait: { line: "Waiting for the first mate’s go" } };
+    expect(said(waiting, "backlog")).toEqual({ word: "", reason: "", plain: true });
+    expect(said(waiting, "earlier").word).toBe("Backlog");
+  });
+
+  it("keeps why on backlog work that something else holds", () => {
+    const blocker = {
+      kind: "dependency",
+      label: "FI3-2",
+      taskKeys: ["FI3-2"],
+      next: null,
+    } as const;
+    const held: Partial<PanelTaskRow>[] = [
+      { waits: [blocker] },
+      { waits: [go, blocker] },
+      { waits: [go], firstmate: "assigned" },
+      { waits: [go], startNotice: { reason: "No crewmate could start." } },
+    ];
+    for (const overrides of held) expect(said(overrides, "backlog").plain).toBe(false);
+  });
+
+  it("drops only the word the lane already says", () => {
+    expect(said({ status: "active", activity: "running" }, "working").word).toBe("");
+    expect(said({ status: "active", activity: "idle" }, "working").word).toBe("Idle");
+    expect(said({ status: "done", closedAt: 1 }, "landed").word).toBe("");
+    expect(said({ status: "done", closedAt: 1 }, "earlier").word).toBe("Done");
   });
 });
 

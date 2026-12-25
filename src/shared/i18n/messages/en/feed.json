@@ -221,7 +221,7 @@
     "one": "{rounds} repairs did not get the checks to pass - your first mate will ask you what to do",
     "other": "{rounds} repairs did not get the checks to pass - your first mate will ask you what to do"
   },
-  "feedReported": "Reported: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "Reported",
   "feedRepositoryMoved": "Moved to the {repository} repository",
   "feedRepositoryRestarted": "Moved to the {repository} repository before its first commit; it starts again there",

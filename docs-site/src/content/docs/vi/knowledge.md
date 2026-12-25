@@ -10,8 +10,8 @@ Nó chứa ba loại:
 - Ngữ cảnh cá nhân: những gì bạn kể với thuyền phó về bản thân.
 - Nguồn đã lưu: các bài viết và trang bạn đã nhờ thủy thủ đoàn giữ lại, cùng nội dung của chúng.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Thẻ Kiến thức ở thẻ mục Chỉ dẫn: bốn chỉ dẫn bằng lời của chính bạn, một cho Mọi nơi, một chỉ cho thuyền phó của bạn và mỗi cái một cho dự án harbor và website, với chỉ dẫn phát hành Harbor đang được chọn." width="876" height="493" />
 
 ## Đưa ra một chỉ dẫn cố định {#give-a-standing-direction}
 
@@ -123,6 +123,7 @@ Kiến thức mở trên thẻ riêng của nó, với bốn thẻ mục:
 - **Đồ thị**: các khái niệm của bạn, được vẽ trong ba chiều.
   Một mũi tên liền là một nhận định mà một phát hiện đưa ra từ ý tưởng này đến ý tưởng khác, và một đường nét đứt nối hai ý tưởng đáng đọc cùng nhau.
   Kéo để xoay nó, hoặc dùng các phím mũi tên để chọn một khái niệm và Enter để đọc nó.
+  Các nút ở góc của nó dùng để xoay, thu phóng và đặt lại góc nhìn.
 - **Khái niệm**: mọi khái niệm theo tên, cùng số phát hiện của mỗi khái niệm.
 - **Phát hiện**: mọi phát hiện, mới nhất trước.
   **Hiển thị** thu hẹp danh sách về **Cần kiểm tra lại** hoặc **Bằng chứng khác nhau**.

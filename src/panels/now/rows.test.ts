@@ -334,6 +334,17 @@ describe("the Tasks panel's rows", () => {
     }
   });
 
+  // The captain's pick of names shown whole (candidate 10 of the practice audit):
+  // a row shows its short name, so Find reaches the words the row shows.
+  it("finds a task by its short name or by its whole title", () => {
+    const tasks = [task({ title: "Remember the search across restarts", shortTitle: "Keep it" })];
+    const found = (query: string) =>
+      [...rowsOf(board({ tasks }), { query, projectId: null }).values()].flat().length;
+    expect(found("keep it")).toBe(1);
+    expect(found("restarts")).toBe(1);
+    expect(found("website")).toBe(0);
+  });
+
   it("finds a title with a curly apostrophe or quote from the plain one typed (FI3-930)", () => {
     const current = board({
       projects: [project()],

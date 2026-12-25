@@ -10,8 +10,8 @@ Es umfasst drei Arten von Inhalten:
 - Persönlicher Kontext: was du deinem ersten Offizier über dich erzählst.
 - Gespeicherte Quellen: Artikel und Seiten, die deine Crew für dich aufbewahren soll, samt dem, was darin steht.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="Die Karte „Wissen“ auf dem Tab „Vorgaben“: vier Vorgaben in deinen eigenen Worten, eine für Überall, eine nur für deinen ersten Offizier und je eine für die Projekte Harbor und Website. Die Vorgabe „Harbor-Release“ ist ausgewählt." width="876" height="493" />
 
 ## Eine dauerhafte Vorgabe machen {#give-a-standing-direction}
 
@@ -123,6 +123,7 @@ Wissen öffnet sich auf einer eigenen Karte mit vier Tabs:
 - **Graph**: deine Begriffe, dreidimensional gezeichnet.
   Ein durchgezogener Pfeil ist eine Aussage, die eine Erkenntnis von einer Idee zu einer anderen macht, und eine gestrichelte Linie verbindet zwei Ideen, die man zusammen lesen sollte.
   Zieh, um ihn zu drehen, oder wähl mit den Pfeiltasten einen Begriff und lies ihn mit der Eingabetaste.
+  Die Schaltflächen in seiner Ecke drehen ihn, zoomen und setzen die Ansicht zurück.
 - **Begriffe**: jeder Begriff mit Namen, dazu, wie viele Erkenntnisse er hat.
 - **Erkenntnisse**: jede Erkenntnis, die neueste zuerst.
   **Anzeigen** begrenzt die Liste auf **Muss neu geprüft werden** oder **Widersprüchliche Belege**.

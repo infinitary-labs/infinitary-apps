@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "Pull request otevřen";
 "feedReleased" = "Vydáno mimo tento úkol";
 "feedRemembered" = "První důstojník · zapamatováno: %1$@";
-"feedReported" = "Nahlášeno: %1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "Nahlášeno";
 "feedRepositoryMoved" = "Přesunuto do repozitáře %1$@";
 "feedRepositoryRestarted" = "Přesunuto do repozitáře %1$@ před prvním commitem; začne tam znovu";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "Spustit úkol %1$@ hned? Čerpá limit vašeho tarifu; nejdřív se znovu ověří, na co čeká.";
 "nowPanelBoardAskStartAgain" = "Spustit úkol %1$@ znovu? Jeho člen posádky pokračuje ve stejné konverzaci a čerpá limit vašeho tarifu.";
 "nowPanelBoardAskedAt" = "Požádali jste · %1$@";
-"nowPanelBoardAsksHint" = "Šipky přesouvají · %1$@ otevře";
 "nowPanelBoardBroughtCard" = "Jeho karta ke sloučení je teď vpředu. Sloučit může jen tlačítko na samotné kartě.";
 "nowPanelBoardCancel" = "Zrušit";
 "nowPanelBoardCannotMove" = "Tato nástěnka sem úkoly přesouvat nemůže.";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "Nic neprobíhá";
 "nowPanelBoardFindLabel" = "Hledat na nástěnce úkolů";
 "nowPanelBoardFindPlaceholder" = "Najít úkol";
-"nowPanelBoardHint" = "Šipky přesouvají · %1$@ otevře · %2$@ nabídka";
 "nowPanelBoardKeyList" = "%1$@ a %2$@";
 "nowPanelBoardLabel" = "Nástěnka úkolů";
 "nowPanelBoardLandedAsks" = "Dlaždice je na místě a jednou se zeptá. „Zrušit“ ji vrátí zpět.";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "Hotovo · 7 d";
 "nowPanelBoardViews" = "Zobrazení nástěnky úkolů";
 "nowPanelBoardWaitRecorded" = "Čekání zaznamenáno %1$@";
-"nowPanelBoardWaitingNote" = "Karty, které na vás čekají";
 "nowPanelCloseSearch" = "Zavřít hledání";
 "nowPanelFilterLabel" = "Filtrovat úkoly";
 "nowPanelFilterPlaceholder" = "zkratka nebo název";
@@ -9335,6 +9332,7 @@
 "taskQueueWaitPlanParts" = "Čeká na založení částí plánu";
 "taskQueueWaitSince" = "%2$@ · od %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · začátek čekání nebyl zaznamenán";
+"taskQueueWaitStarts" = "Spustí se %1$@";
 "taskQueueWaitTag" = "Čeká na tag, který obsahuje %1$@";
 "taskQueueWaitTagApart" = "Nemůže se spustit sám: žádný jeden tag neobsahuje práci sloučenou ve více projektech (%1$@; zbytek v projektu %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@ v projektu %1$@";

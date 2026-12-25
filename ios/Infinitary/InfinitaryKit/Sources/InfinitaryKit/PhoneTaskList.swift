@@ -134,8 +134,8 @@ public struct PhoneTaskList: Sendable {
         let tasks = board?.tasks ?? []
         let groups = board?.groups ?? [:]
         let words = Self.fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
-        func wordsMatch(_ title: String, _ key: String = "") -> Bool {
-            words.isEmpty || Self.fold(title).contains(words) || Self.fold(key).contains(words)
+        func wordsMatch(_ texts: String...) -> Bool {
+            words.isEmpty || texts.contains { Self.fold($0).contains(words) }
         }
         // The Mac's `tagChipsOf`: All tags, each of the project's tags even at 0, then No tag, each counting the open
         // tasks the list would show under it after the typed words. A card put aside with no task carries no tag.
@@ -144,7 +144,7 @@ public struct PhoneTaskList: Sendable {
         if let project = Self.tagProject(board, focus: focus) {
             let open = tasks.filter { task in
                 (task.status == "open" || task.status == "active") && (groups[task.id] != nil || task.pinnedAt != nil)
-                    && inFocus(task) && wordsMatch(task.title, task.key)
+                    && inFocus(task) && wordsMatch(task.title, task.shortTitle ?? "", task.key)
             }
             let aside = (board?.tasklessMinimized(cards) ?? []).filter { wordsMatch($0.title) }.count
             chips = [TagChip(id: nil, name: PhoneMessages.nowPanelAllTags(), count: nil)]
@@ -158,7 +158,7 @@ public struct PhoneTaskList: Sendable {
         let tag = asked.flatMap { asked in chips.contains { $0.id == asked } ? asked : nil }
         self.tag = tag
         func asideMatches(_ title: String) -> Bool { wordsMatch(title) && (tag == nil || tag == Self.noTag) }
-        func matches(_ task: PhoneTask) -> Bool { inFocus(task) && wordsMatch(task.title, task.key) && Self.carries(task, tag) }
+        func matches(_ task: PhoneTask) -> Bool { inFocus(task) && wordsMatch(task.title, task.shortTitle ?? "", task.key) && Self.carries(task, tag) }
         // INF-3127: a pinned task lists in Pinned at the top, whatever its state or age, by priority, then in the order
         // it was pinned, newest last (INF-11097's question 2, the captain's "By priority, then the order you pinned
         // them"). INF-3512: its parts, and theirs, move there with it, under it, by priority then age, each still

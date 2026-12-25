@@ -233,6 +233,7 @@
   "taskQueueWaitPlanParts": "Čeká na založení částí plánu",
   "taskQueueWaitSince": "{wait} · od {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · začátek čekání nebyl zaznamenán",
+  "taskQueueWaitStarts": "Spustí se {time}",
   "taskQueueWaitTag": "Čeká na tag, který obsahuje {tasks}",
   "taskQueueWaitTagApart": "Nemůže se spustit sám: žádný jeden tag neobsahuje práci sloučenou ve více projektech ({apart}; zbytek v projektu {project})",
   "taskQueueWaitTagApartIn": "{tasks} v projektu {project}",

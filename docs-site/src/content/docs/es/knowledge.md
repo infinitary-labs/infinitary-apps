@@ -10,8 +10,8 @@ Contiene tres tipos de cosas:
 - Contexto personal: lo que le cuentas a tu primer oficial sobre ti.
 - Fuentes guardadas: artículos y páginas que pediste a tu tripulación que guarde, con lo que dicen.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="La tarjeta de Conocimiento en su pestaña Directions: cuatro directrices con tus propias palabras, una para En todas partes, una solo para tu primer oficial y una para cada uno de los proyectos harbor y website, con la directriz de publicación de Harbor seleccionada." width="876" height="493" />
 
 ## Dar una directriz permanente {#give-a-standing-direction}
 
@@ -123,6 +123,7 @@ Conocimiento se abre en su propia tarjeta, con cuatro pestañas:
 - **Grafo**: tus conceptos, dibujados en tres dimensiones.
   Una flecha continua es una afirmación que hace un hallazgo de una idea a otra, y una línea discontinua une dos ideas que vale la pena leer juntas.
   Arrástralo para girarlo, o usa las teclas de flecha para elegir un concepto y Enter para leerlo.
+  Los botones de su esquina lo giran, lo acercan o alejan y restablecen la vista.
 - **Conceptos**: cada concepto por su nombre, con cuántos hallazgos tiene cada uno.
 - **Hallazgos**: cada hallazgo, el más reciente primero.
   **Mostrar** filtra la lista a **Hay que volver a comprobarlo** o **Evidencias contrarias**.

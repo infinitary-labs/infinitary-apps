@@ -70,8 +70,10 @@ struct PhoneTasks: View {
     private var searchShown: Bool { searchOpen || !query.isEmpty || tag != nil || voiceOver }
     private var searching: Bool { !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || tag != nil }
     /// INF-2928, the captain's pick: a title may take two lines on an iPhone, which has no pointer to show the rest, and
-    /// one on an iPad, as on the Mac.
-    private var titleLines: Int { UIDevice.current.userInterfaceIdiom == .pad ? 1 : 2 }
+    /// one on an iPad, as on the Mac, where only a task with no short name takes a second line.
+    private func titleLines(_ task: PhoneTask) -> Int {
+        UIDevice.current.userInterfaceIdiom == .pad && task.shortTitle != nil ? 1 : 2
+    }
 
     /// INF-2553: on an iPhone on its side, a card brought back and put aside again by its refusal says why on this
     /// list's line, as a refused bring-back did before.
@@ -358,7 +360,7 @@ struct PhoneTasks: View {
             .accessibilityAddTraits(.isHeader).accessibilityIdentifier("subline-\(rest.rawValue)")
     }
 
-    /// The Mac's row: its status mark, the key and title with the one dim word after them, then, only while its computer
+    /// The Mac's row: its status mark, the key and the short name, or the title without one, with the one dim word after them, then, only while its computer
     /// cannot take work now, why not. A part sits indented under its parent, and a Queued row adds the home's dated wait
     /// line below.
     private func taskRow(_ row: PhoneTaskList.Row, in part: PhoneTaskList.Part, list: PhoneTaskList, last: Bool) -> some View {
@@ -369,7 +371,7 @@ struct PhoneTasks: View {
         let wait = part.waitLine(of: task)
         let priority = PhoneTaskList.priority(task)
         var title = Text("\(task.key) ").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
-            + Text(task.title).font(PhoneFont.body)
+            + Text(task.shortTitle ?? task.title).font(PhoneFont.body)
             .foregroundStyle(part.section == .group(.waiting) ? PhoneTheme.text : PhoneTheme.secondary)
         if !word.isEmpty {
             title = title + Text(" · \(word)").font(PhoneFont.body)
@@ -398,7 +400,7 @@ struct PhoneTasks: View {
                             PhoneTaskPriorityMark(level: priority).accessibilityHidden(true)
                                 .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
                         }
-                        title.lineLimit(titleLines).layoutPriority(1)
+                        title.lineLimit(titleLines(task)).layoutPriority(1)
                         Spacer(minLength: PhoneTheme.space2)
                         if trailing.outOfReach {
                             Text(trailing.reach).font(PhoneFont.mono)

@@ -252,6 +252,21 @@
   text-overflow: ellipsis;
   line-height: var(--leading-body);
 }
+/* A task with no short name shows its title on two lines before it is cut,
+   its mark level with the first. */
+.title.whole {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+[data-now-row]:has(> .title.whole) > [data-now-dot] {
+  align-self: start;
+  display: flex;
+  align-items: center;
+  height: calc(var(--text-sm) * var(--leading-body));
+}
 /* A row waiting on you, in Waiting on you or in a tag group, reads brighter. */
 [data-now-row-group="waiting"] .title {
   color: var(--fg-1);

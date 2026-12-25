@@ -3017,7 +3017,7 @@
         <item quantity="many">%1$s napraw nie doprowadziło do zaliczenia kontroli – twój pierwszy oficer zapyta cię, co robić</item>
         <item quantity="other">%1$s naprawy nie doprowadziło do zaliczenia kontroli – twój pierwszy oficer zapyta cię, co robić</item>
     </plurals>
-    <string name="feedReported">Zgłoszono: %1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">Zgłoszono</string>
     <string name="feedRepositoryMoved">Przeniesiono do repozytorium %1$s</string>
     <string name="feedRepositoryRestarted">Przeniesiono do repozytorium %1$s przed pierwszym commitem; zaczyna się tam od nowa</string>
@@ -4070,7 +4070,6 @@
     <string name="nowPanelBoardAskStart">Uruchomić zadanie %1$s teraz? Zużywa limit twojego planu; najpierw zostanie ponownie sprawdzone, na co czeka.</string>
     <string name="nowPanelBoardAskStartAgain">Uruchomić zadanie %1$s ponownie? Jego członek załogi kontynuuje w tej samej rozmowie i zużywa limit twojego planu.</string>
     <string name="nowPanelBoardAskedAt">Poprosiłeś · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Strzałki przesuwają · %1$s otwiera</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Twoje prośby, %1$s wiadomość</item>
         <item quantity="few">Twoje prośby, %1$s wiadomości</item>
@@ -4095,12 +4094,6 @@
     <string name="nowPanelBoardDragStarted">Przeciągnij do kolumny. Każda mówi, co się stanie po upuszczeniu.</string>
     <string name="nowPanelBoardDropAsks">„Porzuć zadanie” pyta raz. „Anuluj” niczego nie zapisuje.</string>
     <string name="nowPanelBoardDropChanged">Zadanie %1$s się zmieniło. Przyjrzyj mu się jeszcze raz, zanim je porzucisz.</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="one">Porzucone · %1$s</item>
-        <item quantity="few">Porzucone · %1$s</item>
-        <item quantity="many">Porzucone · %1$s</item>
-        <item quantity="other">Porzucone · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">Wyszukiwanie kończy się na najnowszych wynikach. Wpisz większą część klucza lub tytułu, aby je zawęzić.</string>
     <string name="nowPanelBoardEarlierReading">Szukanie wcześniejszych zadań…</string>
     <string name="nowPanelBoardEarlierUnavailable">Wcześniejsze wyniki są teraz niedostępne. „Gotowe · 7 dni” nadal pokazuje zadania z tego tygodnia.</string>
@@ -4114,7 +4107,6 @@
     <string name="nowPanelBoardEmptyWorking">Nic nie jest w toku</string>
     <string name="nowPanelBoardFindLabel">Znajdź na tablicy zadań</string>
     <string name="nowPanelBoardFindPlaceholder">Znajdź zadanie</string>
-    <string name="nowPanelBoardHint">Strzałki przesuwają · %1$s otwiera · %2$s menu</string>
     <string name="nowPanelBoardKeyList">%1$s i %2$s</string>
     <string name="nowPanelBoardLabel">Tablica zadań</string>
     <string name="nowPanelBoardLandedAsks">Kafelek trafił na miejsce i pyta raz. „Anuluj” cofa go z powrotem.</string>
@@ -4214,7 +4206,6 @@
     <string name="nowPanelBoardViewLanded">Gotowe · 7 dni</string>
     <string name="nowPanelBoardViews">Widoki tablicy zadań</string>
     <string name="nowPanelBoardWaitRecorded">Oczekiwanie zapisano %1$s</string>
-    <string name="nowPanelBoardWaitingNote">Karty czekające na ciebie</string>
     <string name="nowPanelCloseSearch">Zamknij wyszukiwanie</string>
     <string name="nowPanelFilterLabel">Filtruj zadania</string>
     <string name="nowPanelFilterPlaceholder">klucz lub tytuł</string>
@@ -11390,6 +11381,7 @@
     <string name="taskQueueWaitPlanParts">Czeka na dodanie części planu do backlogu</string>
     <string name="taskQueueWaitSince">%2$s · od %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · nie zapisano początku oczekiwania</string>
+    <string name="taskQueueWaitStarts">Zacznie się %1$s</string>
     <string name="taskQueueWaitTag">Czeka na tag obejmujący: %1$s</string>
     <string name="taskQueueWaitTagApart">Nie uruchomi się samo: żaden pojedynczy tag nie obejmuje pracy scalonej w więcej niż jednym projekcie (%1$s; reszta w %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s w %1$s</string>

@@ -231,7 +231,7 @@
     "many": "{rounds} попыток исправления не помогли пройти проверки — ваш старпом спросит вас, что делать",
     "other": "{rounds} попытки исправления не помогли пройти проверки — ваш старпом спросит вас, что делать"
   },
-  "feedReported": "Отчёт: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "Отчёт отправлен",
   "feedRepositoryMoved": "Перенесена в репозиторий {repository}",
   "feedRepositoryRestarted": "Перенесена в репозиторий {repository} до первого коммита; там она начнётся заново",

@@ -143,8 +143,9 @@ export function selectClosedTasks(db: AppDatabase, input: ClosedTaskSearchInput)
        AND (status = 'dropped' OR kind <> 'work' OR COALESCE(closed_at, 0) < ?)
        AND (instr(task_search_fold(COALESCE(key, '')), ?) > 0
          OR instr(task_search_fold(title), ?) > 0
+         OR instr(task_search_fold(COALESCE(short_title, '')), ?) > 0
          OR instr(task_search_fold(COALESCE(goal, '')), ?) > 0)`,
-  ).all(input.recentFrom, needle, needle, needle) as ClosedMatch[];
+  ).all(input.recentFrom, needle, needle, needle, needle) as ClosedMatch[];
   // Sorting the compact matches here keeps SQLite from a temporary sort.
   matches.sort(
     (a, b) =>

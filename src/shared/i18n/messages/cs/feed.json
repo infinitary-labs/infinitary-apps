@@ -231,7 +231,7 @@
     "many": "Po {rounds} pokusu o opravu kontroly stále neprošly – váš první důstojník se vás zeptá, co dál",
     "other": "Po {rounds} pokusech o opravu kontroly stále neprošly – váš první důstojník se vás zeptá, co dál"
   },
-  "feedReported": "Nahlášeno: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "Nahlášeno",
   "feedRepositoryMoved": "Přesunuto do repozitáře {repository}",
   "feedRepositoryRestarted": "Přesunuto do repozitáře {repository} před prvním commitem; začne tam znovu",

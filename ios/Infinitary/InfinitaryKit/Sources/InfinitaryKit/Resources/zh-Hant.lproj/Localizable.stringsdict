@@ -1781,20 +1781,6 @@
       <string>你的請求，%1$ld 則訊息</string>
     </dict>
   </dict>
-  <key>nowPanelBoardDroppedToggle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>已放棄 · %1$ld</string>
-    </dict>
-  </dict>
   <key>nowPanelBoardListLabel</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

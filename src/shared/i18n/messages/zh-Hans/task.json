@@ -182,6 +182,7 @@
   "taskQueueWaitPlanParts": "正在等待创建计划的各个部分",
   "taskQueueWaitSince": "{wait} · 自 {since} 起",
   "taskQueueWaitSinceUnrecorded": "{wait} · 未记录等待开始时间",
+  "taskQueueWaitStarts": "{time} 开始",
   "taskQueueWaitTag": "正在等待包含 {tasks} 的标签",
   "taskQueueWaitTagApart": "无法自行开始：没有一个标签能包含合并到多个项目中的工作（{apart}；其余在 {project}）",
   "taskQueueWaitTagApartIn": "{tasks} 在 {project}",

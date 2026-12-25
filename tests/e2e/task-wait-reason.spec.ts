@@ -463,7 +463,10 @@ test("grouped waits reconcile into kanban and task card, the hover stays short, 
     await expect(list).toHaveAttribute("data-wait-test-identity", "kept");
     await openBoardButton(page).click();
     await pressInBoard(boardViewTab(page, "backlog"));
-    await expect(boardTile(page, owner.key)).toContainText(owner.queueWait.line);
+    // The captain's pick of the board that opens on its tasks: a row of Backlog that only
+    // waits for Start leaves out what all of Backlog waits for.
+    await expect(boardTile(page, owner.key)).toBeVisible();
+    await expect(boardTile(page, owner.key).locator("[data-board-status]")).toHaveCount(0);
     await expect(boardEntry(page).locator("[data-board-wait]")).toHaveCount(0);
     await pressKey(boardTile(page, owner.key), "Space");
     const menu = boardMenu(page, owner.key);

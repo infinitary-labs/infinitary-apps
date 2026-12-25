@@ -216,6 +216,7 @@
   "taskQueueWaitPlanParts": "Esperando a que se creen las partes del plan",
   "taskQueueWaitSince": "{wait} · desde {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · inicio de la espera no registrado",
+  "taskQueueWaitStarts": "Se inicia el {time}",
   "taskQueueWaitTag": "Esperando un tag que contenga {tasks}",
   "taskQueueWaitTagApart": "No puede iniciarse sola: ningún tag contiene por sí solo trabajo fusionado en más de un proyecto ({apart}; el resto en {project})",
   "taskQueueWaitTagApartIn": "{tasks} en {project}",

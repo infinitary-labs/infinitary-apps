@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "已创建拉取请求";
 "feedReleased" = "已在此任务之外发布";
 "feedRemembered" = "大副 · 已记住：%1$@";
-"feedReported" = "已汇报：%1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "已汇报";
 "feedRepositoryMoved" = "已移到 %1$@ 仓库";
 "feedRepositoryRestarted" = "在第一次提交前已移到 %1$@ 仓库，将在那里重新开始";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "现在开始 %1$@ 吗？这会消耗你的套餐额度；它所等待的内容会先重新确认。";
 "nowPanelBoardAskStartAgain" = "再次开始 %1$@ 吗？它的船员会在同一段对话中继续，并消耗你的套餐额度。";
 "nowPanelBoardAskedAt" = "你的请求 · %1$@";
-"nowPanelBoardAsksHint" = "方向键移动 · %1$@ 打开";
 "nowPanelBoardBroughtCard" = "已把它的合并卡片调到前面。只有卡片自己的按钮能合并。";
 "nowPanelBoardCancel" = "取消";
 "nowPanelBoardCannotMove" = "这个看板不能把任务移到这里。";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "没有进行中的任务";
 "nowPanelBoardFindLabel" = "在任务看板中查找";
 "nowPanelBoardFindPlaceholder" = "查找任务";
-"nowPanelBoardHint" = "方向键移动 · %1$@ 打开 · %2$@ 菜单";
 "nowPanelBoardKeyList" = "%1$@ 和 %2$@";
 "nowPanelBoardLabel" = "任务看板";
 "nowPanelBoardLandedAsks" = "任务已放下，会询问一次。取消会把它放回原处。";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "已完成 · 7 天";
 "nowPanelBoardViews" = "任务看板视图";
 "nowPanelBoardWaitRecorded" = "等待记录于 %1$@";
-"nowPanelBoardWaitingNote" = "等你处理的卡片";
 "nowPanelCloseSearch" = "关闭搜索";
 "nowPanelFilterLabel" = "筛选任务";
 "nowPanelFilterPlaceholder" = "编号或标题";
@@ -9335,6 +9332,7 @@
 "taskQueueWaitPlanParts" = "正在等待创建计划的各个部分";
 "taskQueueWaitSince" = "%2$@ · 自 %1$@ 起";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 未记录等待开始时间";
+"taskQueueWaitStarts" = "%1$@ 开始";
 "taskQueueWaitTag" = "正在等待包含 %1$@ 的标签";
 "taskQueueWaitTagApart" = "无法自行开始：没有一个标签能包含合并到多个项目中的工作（%1$@；其余在 %2$@）";
 "taskQueueWaitTagApartIn" = "%2$@ 在 %1$@";

@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "Abrió una solicitud de incorporación de cambios";
 "feedReleased" = "Publicada fuera de esta tarea";
 "feedRemembered" = "Primer oficial · recordó: %1$@";
-"feedReported" = "Informó: %1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "Informó";
 "feedRepositoryMoved" = "Se movió al repositorio %1$@";
 "feedRepositoryRestarted" = "Se movió al repositorio %1$@ antes de su primera confirmación; vuelve a empezar allí";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "¿Iniciar %1$@ ahora? Gasta la asignación de tu plan; antes se vuelve a comprobar lo que espera.";
 "nowPanelBoardAskStartAgain" = "¿Volver a iniciar %1$@? Su tripulante sigue en la misma conversación y gasta la asignación de tu plan.";
 "nowPanelBoardAskedAt" = "Pediste · %1$@";
-"nowPanelBoardAsksHint" = "Flechas mueven · %1$@ abre";
 "nowPanelBoardBroughtCard" = "Su tarjeta de fusión pasó al frente. Solo el botón de la propia tarjeta fusiona.";
 "nowPanelBoardCancel" = "Cancelar";
 "nowPanelBoardCannotMove" = "Este tablero no puede mover tareas aquí.";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "Nada en marcha";
 "nowPanelBoardFindLabel" = "Buscar en el tablero de tareas";
 "nowPanelBoardFindPlaceholder" = "Buscar una tarea";
-"nowPanelBoardHint" = "Flechas mueven · %1$@ abre · %2$@ menú";
 "nowPanelBoardKeyList" = "%1$@ y %2$@";
 "nowPanelBoardLabel" = "Tablero de tareas";
 "nowPanelBoardLandedAsks" = "La ficha se soltó y pregunta una vez. Cancelar la devuelve.";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "Terminadas · 7 d";
 "nowPanelBoardViews" = "Vistas del tablero de tareas";
 "nowPanelBoardWaitRecorded" = "Espera registrada %1$@";
-"nowPanelBoardWaitingNote" = "Tarjetas que te esperan";
 "nowPanelCloseSearch" = "Cerrar búsqueda";
 "nowPanelFilterLabel" = "Filtrar tareas";
 "nowPanelFilterPlaceholder" = "clave o título";
@@ -9335,6 +9332,7 @@
 "taskQueueWaitPlanParts" = "Esperando a que se creen las partes del plan";
 "taskQueueWaitSince" = "%2$@ · desde %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · inicio de la espera no registrado";
+"taskQueueWaitStarts" = "Se inicia el %1$@";
 "taskQueueWaitTag" = "Esperando un tag que contenga %1$@";
 "taskQueueWaitTagApart" = "No puede iniciarse sola: ningún tag contiene por sí solo trabajo fusionado en más de un proyecto (%1$@; el resto en %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@ en %1$@";

@@ -729,6 +729,8 @@ const taskViewShape = {
     .object({
       line: z.string(),
       since: z.number().optional(),
+      /** When it starts, while a set start time is all it waits for; `line` says that time. */
+      starts: z.number().optional(),
       /** The wait's saved fact, which a display in another language words with `since`. Absent on older waits. */
       said: saidPartSchema.optional(),
     })

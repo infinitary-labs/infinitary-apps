@@ -226,7 +226,7 @@
     "many": "{rounds} de reparaciones no lograron que se superaran las comprobaciones: tu primer oficial te preguntará qué hacer",
     "other": "{rounds} reparaciones no lograron que se superaran las comprobaciones: tu primer oficial te preguntará qué hacer"
   },
-  "feedReported": "Informó: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "Informó",
   "feedRepositoryMoved": "Se movió al repositorio {repository}",
   "feedRepositoryRestarted": "Se movió al repositorio {repository} antes de su primera confirmación; vuelve a empezar allí",

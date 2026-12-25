@@ -233,6 +233,7 @@
   "taskQueueWaitPlanParts": "Czeka na dodanie części planu do backlogu",
   "taskQueueWaitSince": "{wait} · od {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · nie zapisano początku oczekiwania",
+  "taskQueueWaitStarts": "Zacznie się {time}",
   "taskQueueWaitTag": "Czeka na tag obejmujący: {tasks}",
   "taskQueueWaitTagApart": "Nie uruchomi się samo: żaden pojedynczy tag nie obejmuje pracy scalonej w więcej niż jednym projekcie ({apart}; reszta w {project})",
   "taskQueueWaitTagApartIn": "{tasks} w {project}",

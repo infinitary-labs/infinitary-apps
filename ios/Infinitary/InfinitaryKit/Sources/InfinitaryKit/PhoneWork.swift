@@ -67,6 +67,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let parentId: String?
     public let kind: String
     public let title: String
+    /// Its author's short name, which a Tasks row shows in the title's place. Absent on a task without one.
+    public let shortTitle: String?
     public internal(set) var status: String
     public let createdAt: Double
     /// When the Mac last wrote the task, a note on its record included: the take and the return of its browser each
@@ -723,15 +725,22 @@ extension PhoneTask.CardRow {
 }
 
 extension PhoneTask.QueueWait {
-    private enum Keys: String, CodingKey { case line, since, said }
+    private enum Keys: String, CodingKey { case line, since, said, starts }
 
     /// A wait the Mac saved with its fact reads in the phone's language, with when it began (the Mac's `queueWaitOf`);
-    /// an older wait, or one this catalog cannot word, keeps the line the Mac wrote.
+    /// an older wait, or one this catalog cannot word, keeps the line the Mac wrote. A wait for a set time says that
+    /// time alone (`starts`), never when the wait began.
     public init(from decoder: Decoder) throws {
         let wait = try decoder.container(keyedBy: Keys.self)
         let since = try wait.decodeIfPresent(Double.self, forKey: .since)
         let fact = try? wait.decodeIfPresent(PhoneSaid.self, forKey: .said)
-        self.init(line: Self.worded(try wait.decode(String.self, forKey: .line), said: fact ?? nil, since: since), since: since)
+        let line = try wait.decode(String.self, forKey: .line)
+        if let starts = try wait.decodeIfPresent(Double.self, forKey: .starts) {
+            let time = PhoneFormats.monthDayTime(Date(timeIntervalSince1970: starts / 1000))
+            self.init(line: PhoneMessages.taskQueueWaitStarts(time: time), since: since)
+        } else {
+            self.init(line: Self.worded(line, said: fact ?? nil, since: since), since: since)
+        }
     }
 
     static func worded(_ line: String, said: PhoneSaid?, since: Double?) -> String {

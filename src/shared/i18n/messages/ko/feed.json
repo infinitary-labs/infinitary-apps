@@ -216,7 +216,7 @@
     "plural": "rounds",
     "other": "{rounds}번 고쳤지만 검사를 통과하지 못했어요 - 일등항해사가 어떻게 할지 물어볼 거예요"
   },
-  "feedReported": "보고함: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "보고함",
   "feedRepositoryMoved": "{repository} 저장소로 옮김",
   "feedRepositoryRestarted": "첫 커밋 전에 {repository} 저장소로 옮김: 그곳에서 다시 시작",

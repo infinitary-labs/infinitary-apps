@@ -241,7 +241,7 @@
     "many": "بعد {rounds} محاولةً للإصلاح لم تنجح الفحوصات - سيسألك نائب القبطان عمّا تريد فعله",
     "other": "بعد {rounds} محاولة إصلاح لم تنجح الفحوصات - سيسألك نائب القبطان عمّا تريد فعله"
   },
-  "feedReported": "التقرير: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "أُرسل تقرير",
   "feedRepositoryMoved": "نُقلت إلى المستودع {repository}",
   "feedRepositoryRestarted": "نُقلت إلى المستودع {repository} قبل أول إيداع لها؛ تبدأ من جديد هناك",

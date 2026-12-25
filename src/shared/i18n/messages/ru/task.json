@@ -233,6 +233,7 @@
   "taskQueueWaitPlanParts": "Ждёт, пока будут созданы части плана",
   "taskQueueWaitSince": "{wait} · с {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · начало ожидания не записано",
+  "taskQueueWaitStarts": "Начнётся {time}",
   "taskQueueWaitTag": "Ждёт тега, в который войдёт работа: {tasks}",
   "taskQueueWaitTagApart": "Не запустится сама: ни один тег не содержит работу, слитую в нескольких проектах ({apart}; остальное в {project})",
   "taskQueueWaitTagApartIn": "{tasks} в {project}",

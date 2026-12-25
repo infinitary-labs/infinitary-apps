@@ -10,8 +10,8 @@ description: 大副保留的長期指引、你告訴它的關於你自己的事�
 - 個人背景：你告訴大副的關於你自己的事。
 - 保存的來源：你請船員保留的文章和網頁，以及它們的內容。
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="打開在「指引」分頁的知識卡片：四項用你自己的話寫的指引，一項適用於所有地方，一項僅限大副，另外兩項分別適用於 harbor 和 website 專案；Harbor 發布指引已選取。" width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="打開在「指引」分頁的知識卡片：四項用你自己的話寫的指引，一項適用於所有地方，一項僅限大副，另外兩項分別適用於 harbor 和 website 專案；Harbor 發布指引已選取。" width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="打開在「指引」分頁的知識卡片：四項用你自己的話寫的指引，一項適用於所有地方，一項僅限大副，另外兩項分別適用於 harbor 和 website 專案；Harbor 發布指引已選取。" width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="打開在「指引」分頁的知識卡片：四項用你自己的話寫的指引，一項適用於所有地方，一項僅限大副，另外兩項分別適用於 harbor 和 website 專案；Harbor 發布指引已選取。" width="876" height="493" />
 
 ## 給一項長期指引 {#give-a-standing-direction}
 
@@ -125,6 +125,7 @@ description: 大副保留的長期指引、你告訴它的關於你自己的事�
 - **圖譜**：你的概念，以立體方式繪製。
   實線箭頭是一項發現從一個想法指向另一個想法的論斷，虛線則連起兩個值得一起閱讀的想法。
   拖曳就能轉動它，或用方向鍵選擇一個概念，再按 Enter 閱讀它。
+  它角落裡的按鈕可以旋轉、縮放和重設檢視。
 - **概念**：依名稱列出每個概念，以及每個概念有多少項發現。
 - **發現**：每一項發現，最新的在最前面。
   **顯示** 會把清單縮小到 **需要重新查證** 或 **證據有分歧**。

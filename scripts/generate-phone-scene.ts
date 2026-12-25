@@ -705,7 +705,7 @@ try {
     const lines = [
       { kind: "spawn", taskKey: "INF-2", text: "Started: Port the row's word", at: now - 9 * min },
       { kind: "info", text: "First mate answered you", at: now - 8 * min },
-      { kind: "report", taskKey: "HAR-5", text: "Reported: Relight the lamp", at: now - 7 * min },
+      { kind: "report", taskKey: "HAR-5", text: "Relight the lamp", at: now - 7 * min },
       { kind: "spawn", taskKey: "INFRA-3", text: "Started: a key that only begins with INF", at: now - 6 * min },
       { kind: "done", taskKey: "INF-77", text: "Merged: a task the board no longer lists", at: now - 5 * min },
     ];
@@ -746,7 +746,8 @@ try {
       row(2908, "Paint the jetty", { startPolicy: "on-request", startNotice: { reason: "No crewmate could start" },
         queueWait: { line: "Could not start. No crewmate could start · since Nov 6, 8:10 AM", since: now - 50 * min } }),
       row(2909, "Clear the slipway", { startPolicy: "on-request", ...flags(false, true), pinnedAt: now - 40 * min }),
-      row(2910, "Dredge the channel", { startPolicy: "on-request", priority: 0, ...flags(true, false) }),
+      // Only its short name holds "harbour", so a search finds the words a row shows.
+      row(2910, "Dredge the channel", { shortTitle: "Harbour channel", startPolicy: "on-request", priority: 0, ...flags(true, false) }),
       row(2918, "Repair the crane", { ...started(60), ...idle("inactive"), backlogSince: now - 15 * min, startPolicy: "on-request" }),
       row(2920, "Answer the pilot's note", { ...started(70), ...idle("inactive"), answerNoteId: "note-2920", answerSince: now - 95 * min }),
       row(2911, "Survey the harbour floor", { ...done(60), pinnedAt: now - 25 * min }),

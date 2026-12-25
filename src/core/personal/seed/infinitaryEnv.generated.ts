@@ -279,7 +279,7 @@ declare module "@infinitary/contracts" {
      */
     waitChain?: { on: string; end?: string; until?: number; update?: true };
     /** The home’s dated start-wait line, also read by the first mate. */
-    queueWait?: { line: string; since?: number };
+    queueWait?: { line: string; since?: number; starts?: number };
     /**
      * Started work that went back to the backlog: when it went. It waits for Start with its work
      * kept. Absent otherwise, and on an older home.

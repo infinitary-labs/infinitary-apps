@@ -1183,7 +1183,7 @@ struct PhoneActivityFeed: View {
 }
 
 /// INF-1845, the captain's plan B: Activity as the Mac's panel draws it, with the Mac's own words. The newest line is
-/// at the bottom, and each line is one row: its dot, its key inside the words, the words cut with "…", and its age.
+/// at the bottom, and each line is one row: its dot, its key, its words on two lines at most, and its age.
 /// The list opens at its newest line and follows each new one while the reader is at the bottom, as a chat does; once
 /// they scroll up it stays where they read until they come back down. A tap on a line shows the Mac's line summary
 /// (INF-1761); a tap on its key opens the task's record, as a click on a key does on the Mac.
@@ -1248,7 +1248,7 @@ struct PhoneActivity: View {
                 }
             }
             Text(line.text).font(PhoneFont.callout).foregroundStyle(PhoneTheme.secondary)
-                .lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
+                .lineLimit(2).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("activity-text")
             Text(Self.age(line.at, now: now)).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
                 .fixedSize().accessibilityLabel(Self.exactTime(line.at))

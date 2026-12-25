@@ -419,7 +419,7 @@ private fun TaskRow(
     var menu by remember { mutableStateOf(false) }
     val waiting = part.section == PhoneTaskList.Section.group(PhoneTaskGroup.waiting)
     val title = buildAnnotatedString {
-        val said = PhoneWords.led(task.key, task.title)
+        val said = PhoneWords.led(task.key, task.shortTitle ?: task.title)
         val end = said.indexOf(' ', said.indexOf(task.key) + task.key.length) + 1
         withStyle(SpanStyle(color = palette.muted, fontFamily = PhoneFonts.data)) { append(said.take(end)) }
         withStyle(SpanStyle(color = if (waiting) palette.text else palette.secondary)) { append(said.drop(end)) }

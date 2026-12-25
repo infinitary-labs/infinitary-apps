@@ -669,7 +669,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -2351,7 +2352,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -4748,7 +4750,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -5580,9 +5583,23 @@
         {
           "section": "backlog",
           "folds": true,
-          "count": 1,
+          "count": 2,
           "newWords": " · 1 new",
           "rows": [
+            {
+              "key": "INF-2910",
+              "depth": 0,
+              "word": "blocked",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "backlog",
+              "reason": "Blocked by another task",
+              "priority": "urgent",
+              "home": "backlog"
+            },
             {
               "key": "INF-2907",
               "depth": 0,
@@ -6333,7 +6350,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -8111,7 +8129,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -9515,7 +9534,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -11210,7 +11230,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -11982,7 +12003,7 @@
         {
           "id": "none",
           "name": "No tag",
-          "count": 4
+          "count": 5
         }
       ],
       "sections": [
@@ -12731,7 +12752,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -14459,7 +14481,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -15792,7 +15815,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -16603,9 +16627,23 @@
         {
           "section": "backlog",
           "folds": true,
-          "count": 1,
+          "count": 2,
           "newWords": " · 1 new",
           "rows": [
+            {
+              "key": "INF-2910",
+              "depth": 0,
+              "word": "blocked",
+              "trailing": {
+                "outOfReach": false,
+                "connecting": false,
+                "reach": "out of reach"
+              },
+              "mark": "backlog",
+              "reason": "Blocked by another task",
+              "priority": "urgent",
+              "home": "backlog"
+            },
             {
               "key": "INF-2907",
               "depth": 0,
@@ -17356,7 +17394,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",
@@ -18714,7 +18753,8 @@
             "createdAt": 1793979000000,
             "updatedAt": 1793984340000,
             "startedAt": null,
-            "closedAt": null
+            "closedAt": null,
+            "shortTitle": "Harbour channel"
           },
           {
             "id": "t-2918",

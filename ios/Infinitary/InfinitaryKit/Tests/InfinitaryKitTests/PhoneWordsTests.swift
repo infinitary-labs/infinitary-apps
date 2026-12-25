@@ -57,6 +57,15 @@ struct PhoneWordsTests {
         #expect(decoded[2].line == "Waiting for a computer to start it · start of wait not recorded")
     }
 
+    /// The captain's pick of a queued row's words: a wait for a set time says when it starts and nothing else, in the
+    /// phone's own language and time zone from the time the Mac sends, whatever language the Mac wrote its line in.
+    @Test func wordsAStartTimeFromItsTime() throws {
+        let wait: [String: Any] = ["line": "Startet 15. Nov., 10:00", "since": 1_793_000_000_000, "starts": 1_794_765_600_000]
+        let decoded = try JSONDecoder().decode(PhoneTask.QueueWait.self, from: JSONSerialization.data(withJSONObject: wait))
+        #expect(decoded.line.hasPrefix("Starts Nov 1"))
+        #expect(!decoded.line.contains("since"))
+    }
+
     /// INF-6917's goal: the phone's Tasks and crew summary read where a task runs in the phone's language, from the
     /// place facts the Mac sends beside its English (`TaskPlacement.taskPlace`), and an older Mac's place with no facts
     /// as the Mac wrote it. This package's tests run in English, where the facts word as the Mac's own English, so the

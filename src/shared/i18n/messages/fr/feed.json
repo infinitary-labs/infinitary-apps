@@ -226,7 +226,7 @@
     "many": "{rounds} réparations n’ont pas suffi à faire réussir les vérifications – votre second va vous demander quoi faire",
     "other": "{rounds} réparations n’ont pas suffi à faire réussir les vérifications – votre second va vous demander quoi faire"
   },
-  "feedReported": "Rapport : {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "Rapport rendu",
   "feedRepositoryMoved": "Déplacée vers le dépôt {repository}",
   "feedRepositoryRestarted": "Déplacée vers le dépôt {repository} avant son premier commit ; elle recommence là-bas",

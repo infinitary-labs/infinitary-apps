@@ -226,7 +226,7 @@
     "many": "{rounds} tentativas de correção não fizeram as verificações passarem - seu imediato vai perguntar o que fazer",
     "other": "{rounds} tentativas de correção não fizeram as verificações passarem - seu imediato vai perguntar o que fazer"
   },
-  "feedReported": "Relatou: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "Relatou",
   "feedRepositoryMoved": "Movida para o repositório {repository}",
   "feedRepositoryRestarted": "Movida para o repositório {repository} antes do primeiro commit; começa de novo lá",

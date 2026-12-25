@@ -221,7 +221,7 @@
     "one": "Nach {rounds} Reparaturversuch sind die Überprüfungen noch nicht erfolgreich – dein erster Offizier fragt dich, wie es weitergeht",
     "other": "Nach {rounds} Reparaturversuchen sind die Überprüfungen noch nicht erfolgreich – dein erster Offizier fragt dich, wie es weitergeht"
   },
-  "feedReported": "Berichtet: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "Berichtet",
   "feedRepositoryMoved": "In das Repository {repository} verschoben",
   "feedRepositoryRestarted": "Vor dem ersten Commit in das Repository {repository} verschoben; beginnt dort neu",

@@ -332,6 +332,22 @@ describe("the task protocol (task-system P3)", () => {
     expect(found[0]?.id).toBe("old-54");
   });
 
+  // The captain's pick of names shown whole (candidate 10 of the practice
+  // audit): an earlier match's row shows its short name, so Find reaches it.
+  it("finds closed work by the short name its row shows", async () => {
+    const { tasks, protocol } = taskProtocolFixture();
+    tasks.create({
+      id: "search",
+      kind: "question",
+      title: "Remember the last words across restarts",
+      shortTitle: "Keep last search",
+      prompt: "p",
+      repoId: null,
+    });
+    tasks.close("search", { status: "done", reason: "answered", actor: "host" });
+    expect((await protocol.search("LAST SEARCH")).map((task) => task.id)).toEqual(["search"]);
+  });
+
   it("finds a title with a curly apostrophe or quote from the plain one typed (FI3-930)", async () => {
     const { tasks, protocol } = taskProtocolFixture();
     const titles = {
@@ -1042,7 +1058,7 @@ describe("the task protocol (task-system P3)", () => {
       ["Captain: build it", null],
       ["Started", "NIA-1"],
       ["First mate · remembered: squash merges", null],
-      ["Reported: Built.", "NIA-1"],
+      ["Built.", "NIA-1"],
     ]);
     expect(feed.map((line) => line.kind)).toEqual(["you", "info", "info", "info"]);
     // A task line names the timeline event it was authored from; a task-less
@@ -1051,7 +1067,7 @@ describe("the task protocol (task-system P3)", () => {
     // The limit cuts the oldest, whichever table they came from.
     expect(recentFeed(tasks, activity, 2).map((line) => line.text)).toEqual([
       "First mate · remembered: squash merges",
-      "Reported: Built.",
+      "Built.",
     ]);
   });
 

@@ -1781,20 +1781,6 @@
       <string>你的请求，%1$ld 条消息</string>
     </dict>
   </dict>
-  <key>nowPanelBoardDroppedToggle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>other</key>
-      <string>已放弃 · %1$ld</string>
-    </dict>
-  </dict>
   <key>nowPanelBoardListLabel</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

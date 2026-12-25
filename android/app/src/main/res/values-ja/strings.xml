@@ -2720,7 +2720,7 @@
     <plurals name="feedRepairsCapped">
         <item quantity="other">%1$s回修正してもチェックに合格しませんでした - どうするかは一等航海士がお尋ねします</item>
     </plurals>
-    <string name="feedReported">報告：%1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">報告</string>
     <string name="feedRepositoryMoved">%1$s リポジトリに移動</string>
     <string name="feedRepositoryRestarted">最初のコミットの前に %1$s リポジトリに移動：そこで最初からやり直します</string>
@@ -3692,7 +3692,6 @@
     <string name="nowPanelBoardAskStart">%1$s を今すぐ開始しますか？プランの利用枠を消費します。待っている対象は先に改めて確認されます。</string>
     <string name="nowPanelBoardAskStartAgain">%1$s を再び開始しますか？担当の乗組員が同じ会話で続け、プランの利用枠を消費します。</string>
     <string name="nowPanelBoardAskedAt">依頼 · %1$s</string>
-    <string name="nowPanelBoardAsksHint">矢印キーで移動 · %1$s で開く</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="other">あなたの依頼、%1$s 件のメッセージ</item>
     </plurals>
@@ -3714,9 +3713,6 @@
     <string name="nowPanelBoardDragStarted">列までドラッグしてください。各列に、ドロップしたときの動作が表示されます。</string>
     <string name="nowPanelBoardDropAsks">「タスクを取りやめ」は一度だけ確認します。キャンセルしても何も書き込まれません。</string>
     <string name="nowPanelBoardDropChanged">%1$s が変更されました。ドロップする前にもう一度確認してください。</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="other">取りやめ · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">検索は最新の一致で止まります。キーやタイトルをもっと入力して絞り込んでください。</string>
     <string name="nowPanelBoardEarlierReading">以前のタスクを探しています…</string>
     <string name="nowPanelBoardEarlierUnavailable">以前の結果は現在利用できません。「完了 · 7日」には今週の分が引き続き表示されます。</string>
@@ -3730,7 +3726,6 @@
     <string name="nowPanelBoardEmptyWorking">作業中のものはありません</string>
     <string name="nowPanelBoardFindLabel">タスクボードで検索</string>
     <string name="nowPanelBoardFindPlaceholder">タスクを検索</string>
-    <string name="nowPanelBoardHint">矢印キーで移動 · %1$s で開く · %2$s でメニュー</string>
     <string name="nowPanelBoardKeyList">%1$s と %2$s</string>
     <string name="nowPanelBoardLabel">タスクボード</string>
     <string name="nowPanelBoardLandedAsks">タイルをドロップしました。一度だけ確認します。キャンセルすると元に戻ります。</string>
@@ -3818,7 +3813,6 @@
     <string name="nowPanelBoardViewLanded">完了 · 7日</string>
     <string name="nowPanelBoardViews">タスクボードの表示</string>
     <string name="nowPanelBoardWaitRecorded">%1$s に待ちを記録</string>
-    <string name="nowPanelBoardWaitingNote">あなたを待っているカード</string>
     <string name="nowPanelCloseSearch">検索を閉じる</string>
     <string name="nowPanelFilterLabel">タスクを絞り込む</string>
     <string name="nowPanelFilterPlaceholder">キーまたはタイトル</string>
@@ -10364,6 +10358,7 @@
     <string name="taskQueueWaitPlanParts">計画のパートの作成待ち</string>
     <string name="taskQueueWaitSince">%2$s · %1$s から</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · 待機開始時刻は記録されていません</string>
+    <string name="taskQueueWaitStarts">%1$s に開始</string>
     <string name="taskQueueWaitTag">%1$s を含むタグ待ち</string>
     <string name="taskQueueWaitTagApart">自動では開始できません。複数のプロジェクトにマージされた作業をすべて含むタグはありません（%1$s、残りは %2$s）</string>
     <string name="taskQueueWaitTagApartIn">%2$s は %1$s</string>

@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "Đã mở một pull request";
 "feedReleased" = "Đã phát hành bên ngoài tác vụ này";
 "feedRemembered" = "Thuyền phó · đã ghi nhớ: %1$@";
-"feedReported" = "Báo cáo: %1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "Đã báo cáo";
 "feedRepositoryMoved" = "Đã chuyển sang kho lưu trữ %1$@";
 "feedRepositoryRestarted" = "Đã chuyển sang kho lưu trữ %1$@ trước commit đầu tiên; tác vụ bắt đầu lại ở đó";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "Khởi chạy %1$@ ngay? Tác vụ sẽ dùng hạn mức gói của bạn; các mục đang chờ sẽ được kiểm tra lại trước.";
 "nowPanelBoardAskStartAgain" = "Khởi chạy lại %1$@? Thủy thủ phụ trách sẽ tiếp tục trong cùng cuộc trò chuyện và dùng hạn mức gói của bạn.";
 "nowPanelBoardAskedAt" = "Bạn đã yêu cầu · %1$@";
-"nowPanelBoardAsksHint" = "Phím mũi tên di chuyển · %1$@ mở";
 "nowPanelBoardBroughtCard" = "Đã đưa thẻ gộp lên phía trước. Chỉ nút trên chính thẻ đó mới thực hiện gộp.";
 "nowPanelBoardCancel" = "Hủy";
 "nowPanelBoardCannotMove" = "Bảng này không thể di chuyển tác vụ tại đây.";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "Không có gì đang làm";
 "nowPanelBoardFindLabel" = "Tìm trên bảng tác vụ";
 "nowPanelBoardFindPlaceholder" = "Tìm một tác vụ";
-"nowPanelBoardHint" = "Phím mũi tên di chuyển · %1$@ mở · %2$@ menu";
 "nowPanelBoardKeyList" = "%1$@ và %2$@";
 "nowPanelBoardLabel" = "Bảng tác vụ";
 "nowPanelBoardLandedAsks" = "Ô đã thả và sẽ hỏi lại một lần. Hủy để trả về chỗ cũ.";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "Xong · 7 ng";
 "nowPanelBoardViews" = "Chế độ xem bảng tác vụ";
 "nowPanelBoardWaitRecorded" = "Ghi nhận chờ %1$@";
-"nowPanelBoardWaitingNote" = "Các thẻ đang chờ bạn";
 "nowPanelCloseSearch" = "Đóng tìm kiếm";
 "nowPanelFilterLabel" = "Lọc tác vụ";
 "nowPanelFilterPlaceholder" = "mã hoặc tiêu đề";
@@ -9335,6 +9332,7 @@
 "taskQueueWaitPlanParts" = "Đang chờ các phần của kế hoạch được đưa vào kho chờ";
 "taskQueueWaitSince" = "%2$@ · từ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · chưa ghi nhận thời điểm bắt đầu chờ";
+"taskQueueWaitStarts" = "Bắt đầu lúc %1$@";
 "taskQueueWaitTag" = "Đang chờ một tag chứa %1$@";
 "taskQueueWaitTagApart" = "Không thể tự khởi chạy: không tag nào chứa được công việc đã gộp ở nhiều dự án (%1$@; phần còn lại ở %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@ ở %1$@";

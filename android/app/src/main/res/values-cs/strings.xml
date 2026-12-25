@@ -3017,7 +3017,7 @@
         <item quantity="many">Po %1$s pokusu o opravu kontroly stále neprošly – váš první důstojník se vás zeptá, co dál</item>
         <item quantity="other">Po %1$s pokusech o opravu kontroly stále neprošly – váš první důstojník se vás zeptá, co dál</item>
     </plurals>
-    <string name="feedReported">Nahlášeno: %1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">Nahlášeno</string>
     <string name="feedRepositoryMoved">Přesunuto do repozitáře %1$s</string>
     <string name="feedRepositoryRestarted">Přesunuto do repozitáře %1$s před prvním commitem; začne tam znovu</string>
@@ -4070,7 +4070,6 @@
     <string name="nowPanelBoardAskStart">Spustit úkol %1$s hned? Čerpá limit vašeho tarifu; nejdřív se znovu ověří, na co čeká.</string>
     <string name="nowPanelBoardAskStartAgain">Spustit úkol %1$s znovu? Jeho člen posádky pokračuje ve stejné konverzaci a čerpá limit vašeho tarifu.</string>
     <string name="nowPanelBoardAskedAt">Požádali jste · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Šipky přesouvají · %1$s otevře</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Vaše žádosti, %1$s zpráva</item>
         <item quantity="few">Vaše žádosti, %1$s zprávy</item>
@@ -4095,12 +4094,6 @@
     <string name="nowPanelBoardDragStarted">Přetáhněte ho do sloupce. U každého je vidět, co by se po puštění stalo.</string>
     <string name="nowPanelBoardDropAsks">„Vzdát úkol“ se jednou zeptá. „Zrušit“ nic nezapíše.</string>
     <string name="nowPanelBoardDropChanged">Úkol %1$s se změnil. Než ho vzdáte, podívejte se na něj znovu.</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="one">Vzdáno · %1$s</item>
-        <item quantity="few">Vzdáno · %1$s</item>
-        <item quantity="many">Vzdáno · %1$s</item>
-        <item quantity="other">Vzdáno · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">Hledání končí u nejnovějších shod. Pro zúžení napište víc ze zkratky nebo názvu.</string>
     <string name="nowPanelBoardEarlierReading">Hledají se starší úkoly…</string>
     <string name="nowPanelBoardEarlierUnavailable">Starší výsledky teď nejsou k dispozici. „Hotovo · 7 d“ dál ukazuje úkoly z tohoto týdne.</string>
@@ -4114,7 +4107,6 @@
     <string name="nowPanelBoardEmptyWorking">Nic neprobíhá</string>
     <string name="nowPanelBoardFindLabel">Hledat na nástěnce úkolů</string>
     <string name="nowPanelBoardFindPlaceholder">Najít úkol</string>
-    <string name="nowPanelBoardHint">Šipky přesouvají · %1$s otevře · %2$s nabídka</string>
     <string name="nowPanelBoardKeyList">%1$s a %2$s</string>
     <string name="nowPanelBoardLabel">Nástěnka úkolů</string>
     <string name="nowPanelBoardLandedAsks">Dlaždice je na místě a jednou se zeptá. „Zrušit“ ji vrátí zpět.</string>
@@ -4214,7 +4206,6 @@
     <string name="nowPanelBoardViewLanded">Hotovo · 7 d</string>
     <string name="nowPanelBoardViews">Zobrazení nástěnky úkolů</string>
     <string name="nowPanelBoardWaitRecorded">Čekání zaznamenáno %1$s</string>
-    <string name="nowPanelBoardWaitingNote">Karty, které na vás čekají</string>
     <string name="nowPanelCloseSearch">Zavřít hledání</string>
     <string name="nowPanelFilterLabel">Filtrovat úkoly</string>
     <string name="nowPanelFilterPlaceholder">zkratka nebo název</string>
@@ -11390,6 +11381,7 @@
     <string name="taskQueueWaitPlanParts">Čeká na založení částí plánu</string>
     <string name="taskQueueWaitSince">%2$s · od %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · začátek čekání nebyl zaznamenán</string>
+    <string name="taskQueueWaitStarts">Spustí se %1$s</string>
     <string name="taskQueueWaitTag">Čeká na tag, který obsahuje %1$s</string>
     <string name="taskQueueWaitTagApart">Nemůže se spustit sám: žádný jeden tag neobsahuje práci sloučenou ve více projektech (%1$s; zbytek v projektu %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s v projektu %1$s</string>

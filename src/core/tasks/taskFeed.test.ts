@@ -36,8 +36,8 @@ function event(kind: TaskEvent["kind"], data: TaskEvent["data"] = null): TaskEve
 describe("task feed updates", () => {
   it.each<[TaskEvent["kind"], TaskEvent["data"], string]>([
     ["dispatched", null, "Started"],
-    ["report", null, "Reported: The update itself."],
-    ["report", { summary: "The chosen headline." }, "Reported: The chosen headline."],
+    ["report", null, "The update itself."],
+    ["report", { summary: "The chosen headline." }, "The chosen headline."],
     // INF-14703: a crewmate's task that fails closes, so nobody is told to try again.
     ["failed", null, "Failed: something went wrong - your first mate is told"],
     // INF-14709: a failure on a task that lives on, which the honest retry did not
@@ -132,14 +132,12 @@ describe("task feed updates", () => {
       text: words,
     });
     expect(line?.text).toBe(words);
-    expect(taskFeedLine(record, event("report", { summary: words }))?.text).toBe(
-      `Reported: ${words}`,
-    );
+    expect(taskFeedLine(record, event("report", { summary: words }))?.text).toBe(`${words}`);
   });
 
   it("keeps the update's own words, even when they name the task", () => {
     expect(taskFeedLine(record, event("report", { summary: record.title }))?.text).toBe(
-      `Reported: ${record.title}`,
+      `${record.title}`,
     );
   });
 
@@ -179,9 +177,7 @@ describe("task feed updates", () => {
     expect(
       taskFeedLine(record, event("report", { summary: "All done.", finished: true })),
     ).toBeNull();
-    expect(taskFeedLine(record, event("report", { summary: "All done." }))?.text).toBe(
-      "Reported: All done.",
-    );
+    expect(taskFeedLine(record, event("report", { summary: "All done." }))?.text).toBe("All done.");
   });
 
   // INF-1845: a merge that left the project's folder behind still says so, as a warning.
@@ -267,7 +263,7 @@ describe("the first mate's own words on the feed", () => {
           { text: joined, event: undefined, saidHere: true },
           { text: captain.text, event: undefined, saidHere: undefined },
           {
-            text: `Reported: The form is filled in on ${HERE.this} and waits for the captain's sign-in.`,
+            text: `The form is filled in on ${HERE.this} and waits for the captain's sign-in.`,
             event: "report",
             saidHere: undefined,
           },

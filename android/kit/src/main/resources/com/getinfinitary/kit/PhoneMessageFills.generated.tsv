@@ -3436,7 +3436,6 @@ nowPanelBoardAskQueue	key
 nowPanelBoardAskStart	key	
 nowPanelBoardAskStartAgain	key	
 nowPanelBoardAskedAt	when	
-nowPanelBoardAsksHint	enter	
 nowPanelBoardAsksLabel	count	count
 nowPanelBoardBroughtCard		
 nowPanelBoardCancel		
@@ -3456,7 +3455,6 @@ nowPanelBoardDoneUnqueued	key
 nowPanelBoardDragStarted		
 nowPanelBoardDropAsks		
 nowPanelBoardDropChanged	key	
-nowPanelBoardDroppedToggle	count	count
 nowPanelBoardEarlierCapped		
 nowPanelBoardEarlierReading		
 nowPanelBoardEarlierUnavailable		
@@ -3470,7 +3468,6 @@ nowPanelBoardEmptyWaiting
 nowPanelBoardEmptyWorking		
 nowPanelBoardFindLabel		
 nowPanelBoardFindPlaceholder		
-nowPanelBoardHint	enter,space	
 nowPanelBoardKeyList	keys,last	
 nowPanelBoardLabel		
 nowPanelBoardLandedAsks		
@@ -3550,7 +3547,6 @@ nowPanelBoardViewEarlier
 nowPanelBoardViewLanded		
 nowPanelBoardViews		
 nowPanelBoardWaitRecorded	when	
-nowPanelBoardWaitingNote		
 nowPanelCloseSearch		
 nowPanelFilterLabel		
 nowPanelFilterPlaceholder		
@@ -9676,6 +9672,7 @@ taskQueueWaitFilingYours
 taskQueueWaitPlanParts		
 taskQueueWaitSince	since,wait	
 taskQueueWaitSinceUnrecorded	wait	
+taskQueueWaitStarts	time	
 taskQueueWaitTag	tasks	
 taskQueueWaitTagApart	apart,project	
 taskQueueWaitTagApartIn	project,tasks	

@@ -2720,7 +2720,7 @@
     <plurals name="feedRepairsCapped">
         <item quantity="other">%1$s lần sửa chữa vẫn chưa giúp các kiểm tra đạt – thuyền phó của bạn sẽ hỏi bạn muốn làm gì</item>
     </plurals>
-    <string name="feedReported">Báo cáo: %1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">Đã báo cáo</string>
     <string name="feedRepositoryMoved">Đã chuyển sang kho lưu trữ %1$s</string>
     <string name="feedRepositoryRestarted">Đã chuyển sang kho lưu trữ %1$s trước commit đầu tiên; tác vụ bắt đầu lại ở đó</string>
@@ -3692,7 +3692,6 @@
     <string name="nowPanelBoardAskStart">Khởi chạy %1$s ngay? Tác vụ sẽ dùng hạn mức gói của bạn; các mục đang chờ sẽ được kiểm tra lại trước.</string>
     <string name="nowPanelBoardAskStartAgain">Khởi chạy lại %1$s? Thủy thủ phụ trách sẽ tiếp tục trong cùng cuộc trò chuyện và dùng hạn mức gói của bạn.</string>
     <string name="nowPanelBoardAskedAt">Bạn đã yêu cầu · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Phím mũi tên di chuyển · %1$s mở</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="other">Yêu cầu của bạn, %1$s tin nhắn</item>
     </plurals>
@@ -3714,9 +3713,6 @@
     <string name="nowPanelBoardDragStarted">Kéo sang một cột. Mỗi cột sẽ cho biết thao tác thả làm gì.</string>
     <string name="nowPanelBoardDropAsks">Thao tác bỏ qua tác vụ sẽ hỏi lại một lần. Hủy sẽ không ghi gì.</string>
     <string name="nowPanelBoardDropChanged">%1$s đã thay đổi. Hãy xem lại trước khi bỏ qua.</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="other">Đã bỏ qua · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">Tìm kiếm dừng ở các kết quả mới nhất. Nhập thêm mã hoặc tiêu đề để thu hẹp.</string>
     <string name="nowPanelBoardEarlierReading">Đang tìm các tác vụ cũ hơn…</string>
     <string name="nowPanelBoardEarlierUnavailable">Hiện không thể xem kết quả cũ hơn. Xong · 7 ng vẫn liệt kê các tác vụ trong tuần này.</string>
@@ -3730,7 +3726,6 @@
     <string name="nowPanelBoardEmptyWorking">Không có gì đang làm</string>
     <string name="nowPanelBoardFindLabel">Tìm trên bảng tác vụ</string>
     <string name="nowPanelBoardFindPlaceholder">Tìm một tác vụ</string>
-    <string name="nowPanelBoardHint">Phím mũi tên di chuyển · %1$s mở · %2$s menu</string>
     <string name="nowPanelBoardKeyList">%1$s và %2$s</string>
     <string name="nowPanelBoardLabel">Bảng tác vụ</string>
     <string name="nowPanelBoardLandedAsks">Ô đã thả và sẽ hỏi lại một lần. Hủy để trả về chỗ cũ.</string>
@@ -3818,7 +3813,6 @@
     <string name="nowPanelBoardViewLanded">Xong · 7 ng</string>
     <string name="nowPanelBoardViews">Chế độ xem bảng tác vụ</string>
     <string name="nowPanelBoardWaitRecorded">Ghi nhận chờ %1$s</string>
-    <string name="nowPanelBoardWaitingNote">Các thẻ đang chờ bạn</string>
     <string name="nowPanelCloseSearch">Đóng tìm kiếm</string>
     <string name="nowPanelFilterLabel">Lọc tác vụ</string>
     <string name="nowPanelFilterPlaceholder">mã hoặc tiêu đề</string>
@@ -10364,6 +10358,7 @@
     <string name="taskQueueWaitPlanParts">Đang chờ các phần của kế hoạch được đưa vào kho chờ</string>
     <string name="taskQueueWaitSince">%2$s · từ %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · chưa ghi nhận thời điểm bắt đầu chờ</string>
+    <string name="taskQueueWaitStarts">Bắt đầu lúc %1$s</string>
     <string name="taskQueueWaitTag">Đang chờ một tag chứa %1$s</string>
     <string name="taskQueueWaitTagApart">Không thể tự khởi chạy: không tag nào chứa được công việc đã gộp ở nhiều dự án (%1$s; phần còn lại ở %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s ở %1$s</string>

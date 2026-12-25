@@ -267,6 +267,7 @@
   "taskQueueWaitPlanParts": "بانتظار إنشاء أجزاء الخطة",
   "taskQueueWaitSince": "{wait} · منذ {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · لم يُسجَّل بدء الانتظار",
+  "taskQueueWaitStarts": "تبدأ {time}",
   "taskQueueWaitTag": "بانتظار وسم يتضمن {tasks}",
   "taskQueueWaitTagApart": "لا يمكن أن تبدأ من تلقاء نفسها: لا يتضمن وسم واحد عملًا دُمج في أكثر من مشروع ({apart}؛ والباقي في {project})",
   "taskQueueWaitTagApartIn": "{tasks} في {project}",

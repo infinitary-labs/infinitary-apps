@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "Otwarto pull request";
 "feedReleased" = "Wydano poza tym zadaniem";
 "feedRemembered" = "Pierwszy oficer · zapamiętano: %1$@";
-"feedReported" = "Zgłoszono: %1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "Zgłoszono";
 "feedRepositoryMoved" = "Przeniesiono do repozytorium %1$@";
 "feedRepositoryRestarted" = "Przeniesiono do repozytorium %1$@ przed pierwszym commitem; zaczyna się tam od nowa";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "Uruchomić zadanie %1$@ teraz? Zużywa limit twojego planu; najpierw zostanie ponownie sprawdzone, na co czeka.";
 "nowPanelBoardAskStartAgain" = "Uruchomić zadanie %1$@ ponownie? Jego członek załogi kontynuuje w tej samej rozmowie i zużywa limit twojego planu.";
 "nowPanelBoardAskedAt" = "Poprosiłeś · %1$@";
-"nowPanelBoardAsksHint" = "Strzałki przesuwają · %1$@ otwiera";
 "nowPanelBoardBroughtCard" = "Wysunięto na pierwszy plan jego kartę scalenia. Scala tylko przycisk na samej karcie.";
 "nowPanelBoardCancel" = "Anuluj";
 "nowPanelBoardCannotMove" = "Ta tablica nie może tu przenosić zadań.";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "Nic nie jest w toku";
 "nowPanelBoardFindLabel" = "Znajdź na tablicy zadań";
 "nowPanelBoardFindPlaceholder" = "Znajdź zadanie";
-"nowPanelBoardHint" = "Strzałki przesuwają · %1$@ otwiera · %2$@ menu";
 "nowPanelBoardKeyList" = "%1$@ i %2$@";
 "nowPanelBoardLabel" = "Tablica zadań";
 "nowPanelBoardLandedAsks" = "Kafelek trafił na miejsce i pyta raz. „Anuluj” cofa go z powrotem.";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "Gotowe · 7 dni";
 "nowPanelBoardViews" = "Widoki tablicy zadań";
 "nowPanelBoardWaitRecorded" = "Oczekiwanie zapisano %1$@";
-"nowPanelBoardWaitingNote" = "Karty czekające na ciebie";
 "nowPanelCloseSearch" = "Zamknij wyszukiwanie";
 "nowPanelFilterLabel" = "Filtruj zadania";
 "nowPanelFilterPlaceholder" = "klucz lub tytuł";
@@ -9335,6 +9332,7 @@
 "taskQueueWaitPlanParts" = "Czeka na dodanie części planu do backlogu";
 "taskQueueWaitSince" = "%2$@ · od %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · nie zapisano początku oczekiwania";
+"taskQueueWaitStarts" = "Zacznie się %1$@";
 "taskQueueWaitTag" = "Czeka na tag obejmujący: %1$@";
 "taskQueueWaitTagApart" = "Nie uruchomi się samo: żaden pojedynczy tag nie obejmuje pracy scalonej w więcej niż jednym projekcie (%1$@; reszta w %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@ w %1$@";

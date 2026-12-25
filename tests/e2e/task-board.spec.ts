@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -11,7 +11,7 @@ import { launchApp } from "./launch";
 import { expectClearOf } from "./layout";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
-import { expandDock, openRowSummary, POINT_SUMMARY, recordCard, rowSummary } from "./rails";
+import { expandDock, nowRow, openRowSummary, POINT_SUMMARY, recordCard, rowSummary } from "./rails";
 import { clickInBody, SHOWN_ENTRY, stagePrepared } from "./stack";
 import {
   BOARD_PANEL,
@@ -149,6 +149,7 @@ function seedBoard(userDataDir: string): void {
   seed({
     id: "setup",
     title: "Simplify project setup",
+    shortTitle: "Project setup",
     status: "completed",
     worktreeDir: worktree("setup"),
   });
@@ -210,6 +211,25 @@ test("the task board opens from the Tasks header and ⌘B, and the keyboard driv
       expect(await laneKeys(page, "queued")).toEqual(["FM3K-4"]);
       expect(await laneKeys(page, "working")).toEqual(["FM3K-5"]);
       expect(await laneKeys(page, "landed")).toEqual([]);
+      // The captain's pick of the board that opens on its tasks (candidate 9 of the practice
+      // audit): the views, the chips and Find share one row, and a tile says each fact once.
+      const mid = async (target: Locator) => {
+        const box = await target.boundingBox();
+        if (!box) throw new Error("A control of the board's row is not drawn");
+        return Math.round(box.y + box.height / 2);
+      };
+      const row = await mid(boardViewTab(page, "board"));
+      for (const control of [
+        boardViewTab(page, "dropped"),
+        boardEntry(page).locator('[data-board-chip="WEB"]'),
+        boardEntry(page).locator("[data-board-find]"),
+      ]) {
+        expect(Math.abs((await mid(control)) - row)).toBeLessThanOrEqual(1);
+      }
+      await expect(boardTile(page, "FM3K-3")).toHaveText("FM3K-3Search task history");
+      const starts = (await detail("cards")).queueWait?.line ?? "";
+      expect(starts).toMatch(/^Starts /);
+      await expect(boardTile(page, "FM3K-4").locator("[data-board-wait]")).toHaveText(starts);
       await pressInBoard(boardViewTab(page, "landed"));
       await expect(boardViewTab(page, "landed")).toHaveAttribute("aria-pressed", "true");
       expect(await laneKeys(page, "landed")).toEqual(["FM3K-6"]);
@@ -217,6 +237,13 @@ test("the task board opens from the Tasks header and ⌘B, and the keyboard driv
       expect(await laneKeys(page, "waiting")).toEqual(["FM3K-1"]);
       expect(await laneKeys(page, "dropped")).toEqual([]);
       await expandDock(page, "now");
+      // Candidate 10, names shown whole: a row shows its short name, a title without one is
+      // whole on two lines, and a queued row says when it starts.
+      const titleOf = (key: string) => nowRow(page, key).locator("[data-now-title]");
+      await expect(titleOf("FM3K-5").locator("[data-now-title-text]")).toHaveText("Project setup");
+      await expect(titleOf("FM3K-4")).toContainText("Make cards easier to read");
+      expect(await titleOf("FM3K-4").evaluate((el) => el.scrollHeight - el.clientHeight)).toBe(0);
+      await expect(nowRow(page, "FM3K-4").locator("[data-now-queue-wait]")).toHaveText(starts);
       await openBoardButton(page).click();
       await expect(boardsOnStage(page)).toHaveCount(1);
       await hideBoard(page).click();
@@ -260,11 +287,11 @@ test("the task board opens from the Tasks header and ⌘B, and the keyboard driv
         boardTile(page, "FM3K-4"),
         page.locator("[data-prompt-dock]"),
       );
-      // The tiles are one stop: Tab leaves them for the foot.
-      await page.keyboard.press("Tab");
+      // The tiles are one stop: Shift+Tab leaves them all for Find, the last of the board's one row.
+      await page.keyboard.press("Shift+Tab");
       await expect.poll(() => focusedTileKey(page)).toBeNull();
       await expect
-        .poll(() => boardFocusOn(page, boardEntry(page).locator("[data-board-dropped-toggle]")))
+        .poll(() => boardFocusOn(page, boardEntry(page).locator("[data-board-find]")))
         .toBe(true);
     });
 
@@ -363,10 +390,7 @@ test("the task board opens from the Tasks header and ⌘B, and the keyboard driv
       await runFromSearch(app, page, `panel:${BOARD_PANEL}/board-dropped`);
       await expect.poll(() => focusedTileKey(page)).toBe("FM3K-7");
       expect(await laneKeys(page, "dropped")).toEqual(["FM3K-7"]);
-      await expect(boardEntry(page).locator("[data-board-dropped-toggle]")).toHaveAttribute(
-        "aria-pressed",
-        "true",
-      );
+      await expect(boardViewTab(page, "dropped")).toHaveAttribute("aria-pressed", "true");
       await page.keyboard.press("ArrowUp");
       await expect.poll(() => focusedTileKey(page)).toBe("FM3K-1");
       await page.keyboard.press("ArrowDown");

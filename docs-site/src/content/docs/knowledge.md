@@ -10,8 +10,8 @@ It holds three kinds of thing:
 - Personal context: what you tell your first mate about yourself.
 - Saved sources: articles and pages you asked your crew to keep, with what they say.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="The Knowledge card on its Directions tab: four directions in your own words, one for Everywhere, one for your first mate only and one each for the harbor and website projects, with the Harbor release direction selected." width="876" height="493" />
 
 ## Give a standing direction
 
@@ -123,6 +123,7 @@ Knowledge opens on its own card, with four tabs:
 - **Graph**: your concepts, drawn in three dimensions.
   A solid arrow is a claim a finding makes from one idea to another, and a dashed line joins two ideas worth reading together.
   Drag to turn it, or use the arrow keys to pick a concept and Enter to read it.
+  The buttons in its corner turn it, zoom it and reset the view.
 - **Concepts**: every concept by name, with how many findings each has.
 - **Findings**: every finding, newest first.
   **Show** narrows the list to **Needs rechecking** or **Differing evidence**.

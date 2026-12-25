@@ -111,6 +111,8 @@ data class PhoneTask(
     val title: String,
     val status: String,
     val createdAt: Double,
+    /** Its author's short name, which a Tasks row shows in the title's place. Absent on a task without one. */
+    val shortTitle: String? = null,
     /**
      * When the Mac last wrote the task, a note on its record included: the take and the return of its browser each note
      * it, so the row moves with them (`PhoneRecord.browserLineRead`). Absent from an older Mac's rows.
@@ -242,11 +244,15 @@ data class PhoneTask(
         companion object {
             /**
              * A wait the Mac saved with its fact reads in the phone's language, with when it began (the Mac's
-             * `queueWaitOf`); an older wait, or one this catalog cannot word, keeps the line the Mac wrote.
+             * `queueWaitOf`); an older wait, or one this catalog cannot word, keeps the line the Mac wrote. A wait for a
+             * set time says that time alone (`starts`), never when the wait began.
              */
             fun read(value: JsonElement): QueueWait {
                 val f = PhoneFields.of(value)
                 val since = f.doubleOr("since")
+                f.doubleOr("starts")?.let {
+                    return QueueWait(PhoneMessages.taskQueueWaitStarts(time = PhoneFormats.monthDayTime(it)), since)
+                }
                 val fact = runCatching { f.objOr("said", PhoneSaid::read) }.getOrNull()
                 return QueueWait(worded(f.string("line"), fact, since), since)
             }
@@ -613,6 +619,7 @@ data class PhoneTask(
                 title = f.string("title"),
                 status = f.string("status"),
                 createdAt = f.double("createdAt"),
+                shortTitle = f.stringOr("shortTitle"),
                 updatedAt = f.doubleOr("updatedAt"),
                 startPolicy = f.stringOr("startPolicy"),
                 queueWait = f.objOr("queueWait", QueueWait::read),

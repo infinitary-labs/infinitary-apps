@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "끌어오기 요청을 열었어요";
 "feedReleased" = "이 작업 밖에서 릴리스됨";
 "feedRemembered" = "일등항해사 · 기억함: %1$@";
-"feedReported" = "보고함: %1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "보고함";
 "feedRepositoryMoved" = "%1$@ 저장소로 옮김";
 "feedRepositoryRestarted" = "첫 커밋 전에 %1$@ 저장소로 옮김: 그곳에서 다시 시작";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "%1$@을(를) 지금 시작할까요? 사용 한도를 쓰고, 기다리는 작업은 먼저 다시 확인해요.";
 "nowPanelBoardAskStartAgain" = "%1$@을(를) 다시 시작할까요? 선원이 같은 대화에서 이어서 하고 사용 한도를 써요.";
 "nowPanelBoardAskedAt" = "요청함 · %1$@";
-"nowPanelBoardAsksHint" = "화살표로 이동 · %1$@ 열기";
 "nowPanelBoardBroughtCard" = "병합 카드를 앞으로 가져왔어요. 병합은 카드의 버튼으로만 해요.";
 "nowPanelBoardCancel" = "취소";
 "nowPanelBoardCannotMove" = "이 보드에서는 작업을 여기로 옮길 수 없어요.";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "작업 중인 것이 없어요";
 "nowPanelBoardFindLabel" = "작업 보드에서 찾기";
 "nowPanelBoardFindPlaceholder" = "작업 찾기";
-"nowPanelBoardHint" = "화살표로 이동 · %1$@ 열기 · %2$@ 메뉴";
 "nowPanelBoardKeyList" = "%1$@ 및 %2$@";
 "nowPanelBoardLabel" = "작업 보드";
 "nowPanelBoardLandedAsks" = "타일을 놓았고 한 번 물어봐요. 취소하면 제자리로 돌아가요.";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "완료 · 7일";
 "nowPanelBoardViews" = "작업 보드 보기";
 "nowPanelBoardWaitRecorded" = "기다림 기록 %1$@";
-"nowPanelBoardWaitingNote" = "선장님을 기다리는 카드";
 "nowPanelCloseSearch" = "검색 닫기";
 "nowPanelFilterLabel" = "작업 필터";
 "nowPanelFilterPlaceholder" = "키 또는 제목";
@@ -9337,6 +9334,7 @@
 "taskQueueWaitPlanParts" = "계획의 부분 생성 대기 중";
 "taskQueueWaitSince" = "%2$@ · %1$@부터";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 대기 시작 시각이 기록되지 않음";
+"taskQueueWaitStarts" = "%1$@에 시작";
 "taskQueueWaitTag" = "%1$@을(를) 포함한 태그 대기 중";
 "taskQueueWaitTagApart" = "스스로 시작할 수 없어요. 여러 프로젝트에 병합된 작업을 모두 담는 태그는 없어요(%1$@, 나머지는 %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@은(는) %1$@";

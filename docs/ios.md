@@ -128,7 +128,7 @@ SwiftNIO SSH has no keyboard-interactive sign-in, so a computer that takes passw
 The session sends a view hello and its current in-memory epoch/sequence cursor, then reads cards, Activity, the task board and the last turn.
 The generated `PhoneRequest` limits the additional requests to the published view channels and derives their read/change distinction and message limits from the contract.
 Activity shows the newest line at the bottom, as on the Mac, and uses the Mac's feed wording, not a second event-to-words implementation.
-Each line is one row: its dot, its task key, its words cut with an ellipsis and its age (INF-1845).
+Each line is one row: its dot, its task key, its words on two lines at most and its age (INF-1845).
 Tapping a row opens the line's summary with the whole words and its exact time; tapping a key on the board opens that task's record.
 The list opens at the bottom and follows a new line while the reader is at the bottom, as a chat does; a reader scrolled up stays where they are.
 The native contract constants are generated from `docs/contract.json` with `node scripts/generate-phone-contract.ts`.
@@ -1227,9 +1227,10 @@ Rows follow the Mac's order: priority, then oldest first, with Done newest close
 Each row shows the Mac's status mark (`PhoneTaskMark`), the key, the title and the Mac's one dim word: starting, could not start, checks, waiting, blocked, held, first mate or found on another task.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`PhoneTaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.
 Working lists last the tasks resting at its end, under the Mac's "waiting on others" and "put off by you" sub-lines, each row's word naming who holds it, and the Filter's counts leave them out (`PhoneTaskList.rest`, the Mac's `workingRestOf`).
-A title takes up to two lines on an iPhone, which has no pointer to show the rest, and one on an iPad, as on the Mac.
+A row shows the task's short name (`shortTitle`), or its title without one, and search finds either.
+It takes up to two lines on an iPhone, which has no pointer to show the rest, and one on an iPad, as on the Mac, where only a title with no short name takes a second.
 After the title a row names neither its project nor where the task runs, as on the Mac; only when that computer cannot take work does it end with out of reach, takes no new work or connecting, kept whole beside a long title, while its spoken label still names the project and the computer.
-A Queued row, and any row whose start failed, shows the home’s dated `queueWait` line below its title (the Mac's `rowWaitLine`), so a Backlog row says why its start failed, without deciding readiness on the phone; a wait the Mac saved with its fact (`said`) is worded in the phone’s language with its start time, and any other keeps the Mac’s line.
+A Queued row, and any row whose start failed, shows the home’s dated `queueWait` line below its title (the Mac's `rowWaitLine`), so a Backlog row says why its start failed, without deciding readiness on the phone; a wait for a set time (`starts`) says when the task starts in the phone’s language, a wait the Mac saved with its fact (`said`) is worded in it with when the wait began, and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
 A tap follows the Mac's order (`openTask`), which `PhoneBoard.opening` holds: a row whose task has cards put aside first brings them all back on every Mac.

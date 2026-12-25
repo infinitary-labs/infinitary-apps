@@ -182,6 +182,7 @@
   "taskQueueWaitPlanParts": "계획의 부분 생성 대기 중",
   "taskQueueWaitSince": "{wait} · {since}부터",
   "taskQueueWaitSinceUnrecorded": "{wait} · 대기 시작 시각이 기록되지 않음",
+  "taskQueueWaitStarts": "{time}에 시작",
   "taskQueueWaitTag": "{tasks}을(를) 포함한 태그 대기 중",
   "taskQueueWaitTagApart": "스스로 시작할 수 없어요. 여러 프로젝트에 병합된 작업을 모두 담는 태그는 없어요({apart}, 나머지는 {project})",
   "taskQueueWaitTagApartIn": "{tasks}은(는) {project}",

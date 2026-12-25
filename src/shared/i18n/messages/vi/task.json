@@ -182,6 +182,7 @@
   "taskQueueWaitPlanParts": "Đang chờ các phần của kế hoạch được đưa vào kho chờ",
   "taskQueueWaitSince": "{wait} · từ {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · chưa ghi nhận thời điểm bắt đầu chờ",
+  "taskQueueWaitStarts": "Bắt đầu lúc {time}",
   "taskQueueWaitTag": "Đang chờ một tag chứa {tasks}",
   "taskQueueWaitTagApart": "Không thể tự khởi chạy: không tag nào chứa được công việc đã gộp ở nhiều dự án ({apart}; phần còn lại ở {project})",
   "taskQueueWaitTagApartIn": "{tasks} ở {project}",

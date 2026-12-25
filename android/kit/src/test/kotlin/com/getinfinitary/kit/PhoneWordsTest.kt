@@ -2,6 +2,7 @@ package com.getinfinitary.kit
 
 import kotlinx.serialization.json.JsonArray
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -63,6 +64,18 @@ class PhoneWordsTest {
         assertTrue(waits[1].line, waits[1].line.startsWith("$english · since "))
         assertEquals(1_795_975_200_000.0, waits[1].since!!, 0.0)
         assertEquals("Waiting for a computer to start it · start of wait not recorded", waits[2].line)
+    }
+
+    /**
+     * The captain's pick of a queued row's words: a wait for a set time says when it starts and nothing else, in the
+     * phone's own language and time zone from the time the Mac sends, whatever language the Mac wrote its line in.
+     */
+    @Test fun wordsAStartTimeFromItsTime() {
+        val wait = PhoneTask.QueueWait.read(json(mapOf(
+            "line" to "Startet 15. Nov., 10:00", "since" to 1_793_000_000_000, "starts" to 1_794_765_600_000,
+        )))
+        assertTrue(wait.line, wait.line.startsWith("Starts Nov 1"))
+        assertFalse(wait.line, "since" in wait.line)
     }
 
     /**

@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "Opened a pull request";
 "feedReleased" = "Released outside this task";
 "feedRemembered" = "First mate · remembered: %1$@";
-"feedReported" = "Reported: %1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "Reported";
 "feedRepositoryMoved" = "Moved to the %1$@ repository";
 "feedRepositoryRestarted" = "Moved to the %1$@ repository before its first commit; it starts again there";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "Start %1$@ now? It spends your plan's allowance; what it waits on is checked again first.";
 "nowPanelBoardAskStartAgain" = "Start %1$@ again? Its crewmate carries on in the same conversation and spends your plan's allowance.";
 "nowPanelBoardAskedAt" = "You asked · %1$@";
-"nowPanelBoardAsksHint" = "Arrows move · %1$@ opens";
 "nowPanelBoardBroughtCard" = "Brought its merge card forward. Only the card's own button merges.";
 "nowPanelBoardCancel" = "Cancel";
 "nowPanelBoardCannotMove" = "This board cannot move tasks here.";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "Nothing working";
 "nowPanelBoardFindLabel" = "Find on task board";
 "nowPanelBoardFindPlaceholder" = "Find a task";
-"nowPanelBoardHint" = "Arrows move · %1$@ opens · %2$@ menu";
 "nowPanelBoardKeyList" = "%1$@ and %2$@";
 "nowPanelBoardLabel" = "Task board";
 "nowPanelBoardLandedAsks" = "The tile landed and asks once. Cancel returns it.";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "Done · 7d";
 "nowPanelBoardViews" = "Task board views";
 "nowPanelBoardWaitRecorded" = "Wait recorded %1$@";
-"nowPanelBoardWaitingNote" = "Cards waiting for you";
 "nowPanelCloseSearch" = "Close search";
 "nowPanelFilterLabel" = "Filter tasks";
 "nowPanelFilterPlaceholder" = "key or title";
@@ -9335,6 +9332,7 @@
 "taskQueueWaitPlanParts" = "Waiting for the plan's parts to be filed";
 "taskQueueWaitSince" = "%2$@ · since %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · start of wait not recorded";
+"taskQueueWaitStarts" = "Starts %1$@";
 "taskQueueWaitTag" = "Waiting for a tag holding %1$@";
 "taskQueueWaitTagApart" = "Cannot start by itself: no one tag holds work merged in more than one project (%1$@; the rest in %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@ in %1$@";

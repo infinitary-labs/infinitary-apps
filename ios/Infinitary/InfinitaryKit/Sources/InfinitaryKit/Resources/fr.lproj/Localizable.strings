@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "Demande de tirage ouverte";
 "feedReleased" = "Publiée en dehors de cette tâche";
 "feedRemembered" = "Second · retenu : %1$@";
-"feedReported" = "Rapport : %1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "Rapport rendu";
 "feedRepositoryMoved" = "Déplacée vers le dépôt %1$@";
 "feedRepositoryRestarted" = "Déplacée vers le dépôt %1$@ avant son premier commit ; elle recommence là-bas";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "Démarrer %1$@ maintenant ? Elle consomme l’allocation de votre forfait ; ce qu’elle attend est d’abord revérifié.";
 "nowPanelBoardAskStartAgain" = "Redémarrer %1$@ ? Son équipier poursuit dans la même conversation et consomme l’allocation de votre forfait.";
 "nowPanelBoardAskedAt" = "Vous avez demandé · %1$@";
-"nowPanelBoardAsksHint" = "Flèches : déplacer · %1$@ : ouvrir";
 "nowPanelBoardBroughtCard" = "Sa carte de fusion est passée au premier plan. Seul le bouton de la carte fusionne.";
 "nowPanelBoardCancel" = "Annuler";
 "nowPanelBoardCannotMove" = "Ce tableau ne peut pas déplacer de tâches ici.";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "Rien en cours";
 "nowPanelBoardFindLabel" = "Rechercher dans le tableau des tâches";
 "nowPanelBoardFindPlaceholder" = "Rechercher une tâche";
-"nowPanelBoardHint" = "Flèches : déplacer · %1$@ : ouvrir · %2$@ : menu";
 "nowPanelBoardKeyList" = "%1$@ et %2$@";
 "nowPanelBoardLabel" = "Tableau des tâches";
 "nowPanelBoardLandedAsks" = "La vignette a été déposée et demande une fois. Annuler la remet en place.";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "Terminées · 7 j";
 "nowPanelBoardViews" = "Vues du tableau des tâches";
 "nowPanelBoardWaitRecorded" = "Attente enregistrée %1$@";
-"nowPanelBoardWaitingNote" = "Cartes qui vous attendent";
 "nowPanelCloseSearch" = "Fermer la recherche";
 "nowPanelFilterLabel" = "Filtrer les tâches";
 "nowPanelFilterPlaceholder" = "clé ou titre";
@@ -9335,6 +9332,7 @@
 "taskQueueWaitPlanParts" = "Attend la création des parties du plan";
 "taskQueueWaitSince" = "%2$@ · depuis %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · début de l’attente non enregistré";
+"taskQueueWaitStarts" = "Démarre le %1$@";
 "taskQueueWaitTag" = "Attend un tag qui contienne %1$@";
 "taskQueueWaitTagApart" = "Ne peut pas démarrer d’elle-même : aucun tag ne contient à lui seul un travail fusionné dans plus d’un projet (%1$@ ; le reste dans %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@ dans %1$@";

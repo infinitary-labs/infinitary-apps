@@ -231,7 +231,7 @@
     "many": "{rounds} napraw nie doprowadziło do zaliczenia kontroli – twój pierwszy oficer zapyta cię, co robić",
     "other": "{rounds} naprawy nie doprowadziło do zaliczenia kontroli – twój pierwszy oficer zapyta cię, co robić"
   },
-  "feedReported": "Zgłoszono: {summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "Zgłoszono",
   "feedRepositoryMoved": "Przeniesiono do repozytorium {repository}",
   "feedRepositoryRestarted": "Przeniesiono do repozytorium {repository} przed pierwszym commitem; zaczyna się tam od nowa",

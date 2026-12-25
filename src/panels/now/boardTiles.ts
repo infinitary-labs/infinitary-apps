@@ -1,11 +1,11 @@
 import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
   closedPastWeek,
-  foldForSearch,
   NOW_GROUP_LABELS,
   type NowGroup,
   nowGroupOf,
   pinnedPastWeek,
+  type taskStatusOf,
 } from "@infinitary/ui";
 import * as m from "./messages.generated";
 import {
@@ -14,8 +14,10 @@ import {
   failedStartCount,
   NO_TAG,
   restingLast,
+  startFailed,
   type TagFilter,
   tagProjectOf,
+  wordsMatch,
 } from "./rows";
 
 /**
@@ -158,13 +160,50 @@ export function tileWordOf(task: PanelTaskRow, partOf: string | null): string {
   return partOf ? m.nowPanelBoardTilePartOf({ key: partOf }) : "";
 }
 
+/** The status each lane's own name already says; Earlier matches' names none, and Your asks reads as it does. */
+const LANE_STATUS: Readonly<Record<BoardLane, string | null>> = {
+  waiting: "waiting",
+  backlog: "backlog",
+  queued: "queued",
+  working: "working",
+  landed: "done",
+  dropped: "dropped",
+  earlier: null,
+};
+
+/**
+ * What a tile or a row says of its status, each fact once: no word its lane
+ * already says, and neither word nor reason (`plain`) on backlog work that
+ * only waits for Start, as all of Backlog does. Backlog work that a blocker,
+ * a stop, a failed start, a crew filing or the first mate holds still says so.
+ */
+export function tileStatusOf(
+  task: PanelTaskRow,
+  lane: BoardLane,
+  reading: ReturnType<typeof taskStatusOf>,
+): { word: string; reason: string; plain: boolean } {
+  const [wait, ...more] = task.waits ?? [];
+  const plain =
+    lane === "backlog" &&
+    reading.mark === "backlog" &&
+    task.status === "open" &&
+    !reading.outOfReach &&
+    !startFailed(task) &&
+    !task.crewFiling &&
+    !task.firstmate &&
+    wait?.kind === "backlog" &&
+    more.length === 0;
+  return {
+    word: LANE_STATUS[lane] === reading.mark ? "" : reading.word,
+    reason: plain ? "" : reading.reason,
+    plain,
+  };
+}
+
 /** Whether a task passes the project chip, the tag and Find's words (its title or key). */
 export function boardMatches(task: PanelTaskRow, filter: BoardFilter): boolean {
   if (filter.projectId && task.projectId !== filter.projectId) return false;
-  if (!carriesTag(task, filter.tag)) return false;
-  const q = foldForSearch(filter.query.trim());
-  if (!q) return true;
-  return foldForSearch(task.title).includes(q) || foldForSearch(task.key).includes(q);
+  return carriesTag(task, filter.tag) && wordsMatch(task, filter.query);
 }
 
 /**
@@ -315,14 +354,6 @@ export function boardEarlierOf(
   }
   tiles.sort((a, b) => (b.task.closedAt ?? 0) - (a.task.closedAt ?? 0));
   return { tiles, capped: found.length >= EARLIER_SEARCH_LIMIT };
-}
-
-/** The board's count: every task in Waiting on you and the four lanes of work, every page of them. */
-export function boardCountOf(tiles: ReadonlyMap<BoardLane, readonly BoardTile[]>): number {
-  return (["waiting", ...BOARD_COLUMNS] as const).reduce(
-    (sum, lane) => sum + (tiles.get(lane)?.length ?? 0),
-    0,
-  );
 }
 
 /** Backlog tasks whose last start failed, for its "· N could not start". */

@@ -20,12 +20,14 @@ A finished part - a done review, plan or piece of work - stays under done · 7d,
 Working lists last the started tasks that rest: those only someone outside can move under a "waiting on others" sub-line, then the captain's own put-offs under "put off by you", each sub-line in `--text-xs`, `--tracking-label`, `--fg-3`, lowercase, unlike the uppercase group titles, above its first row.
 A resting row's one dim word names who holds it: "maintainers", the declared owner's own words, or "put off"; a tree rests only when every live row in it rests the same way, and resting rows leave the `N working` count; the board's Working column still counts every tile it shows.
 
-A row is a shared task status mark, the task key in dim mono at the start of the title, and the title (one line, ellipsized); the row names neither its project nor the computer that runs it, so the title has the row's width (the captain: the right side was noisy, and the computer's name is not important there).
+A row is a shared task status mark, the task key in dim mono at the start of the title, and the task's short name on one line; a task with no short name shows its title, on two lines at most, its mark level with the first.
+The names read whole at the rail's width: the full title is in the row's accessible label, its summary on rest and its record, and search finds a task by either.
+The row names neither its project nor the computer that runs it, so the name has the row's width (the captain: the right side was noisy, and the computer's name is not important there).
 The key's prefix says the project, and the row's summary names both.
 Only while the task's computer cannot take work does the row end with why, in dim mono: `out of reach` or `takes no new work` in `--warn`, `connecting` in `--fg-3` with no warn mark while its connection is being made, `updating` in `--fg-3` with no warn mark while Infinitary there is updated, and `catching up` in `--fg-3` with no warn mark while it is connected and the app is still catching up with the task, its time left to the status reason the row's summary shows (`../devices/RunsOn.prompt.md`).
 Those words name no computer; their track is `auto`, as wide as they are, so a long title gives way and never cuts them, at every panel width.
 Count from the full board, not the visible-task filter.
-Only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, supplied by the home and shared with the first mate.
+Only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, or, for a set start time, only when it starts ("Starts Dec 29, 5:00 PM"), supplied by the home and shared with the first mate.
 Backlog keeps its compact row without that extra line, since it normally waits for an explicit go; the task's record and first-mate reads retain the wait fact.
 The Queued line wraps without ellipsis, and carries no control or new status.
 The row keeps the full project name and where it runs in its accessible label; the preview shows them, and the row has no hover title.

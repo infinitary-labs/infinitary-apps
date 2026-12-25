@@ -216,7 +216,7 @@
     "plural": "rounds",
     "other": "{rounds} 次修复仍未让检查通过——你的大副会问你接下来怎么办"
   },
-  "feedReported": "已汇报：{summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "已汇报",
   "feedRepositoryMoved": "已移到 {repository} 仓库",
   "feedRepositoryRestarted": "在第一次提交前已移到 {repository} 仓库，将在那里重新开始",

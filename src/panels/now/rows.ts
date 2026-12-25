@@ -295,12 +295,18 @@ export function carriesTag(task: PanelTaskRow, tag: TagFilter | undefined): bool
   return (task.tags ?? []).some((carried) => carried.id === tag);
 }
 
+/** Whether Find's words are in a task's key, title or short name; no words match every task. */
+export function wordsMatch(task: PanelTaskRow, query: string): boolean {
+  const q = foldForSearch(query.trim());
+  if (!q) return true;
+  return [task.key, task.title, task.shortTitle ?? ""].some((text) =>
+    foldForSearch(text).includes(q),
+  );
+}
+
 function matches(task: PanelTaskRow, filter: NowFilter): boolean {
   if (filter.projectId && task.projectId !== filter.projectId) return false;
-  if (!carriesTag(task, filter.tag)) return false;
-  const q = foldForSearch(filter.query.trim());
-  if (!q) return true;
-  return foldForSearch(task.title).includes(q) || foldForSearch(task.key).includes(q);
+  return carriesTag(task, filter.tag) && wordsMatch(task, filter.query);
 }
 
 export function isPinned(task: PanelTaskRow): boolean {

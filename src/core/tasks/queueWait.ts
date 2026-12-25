@@ -231,6 +231,15 @@ export function queueWaitOf(
   const event = eventStartWait(record);
   if (event) return dated(m.taskQueueWaitEvent({ event }), stamps?.gate);
   if (gate) {
+    const startsAt = gateFacts(gate).continuation === null ? undefined : gate.until;
+    if (gateFacts(gate).decision === null && startsAt !== undefined && !failed)
+      // Its fact is a typed time, not `said`: a reader words a `said` wait with
+      // when it began, which this line leaves out.
+      return {
+        line: m.taskQueueWaitStarts({ time: sinceWords(startsAt) }),
+        starts: startsAt,
+        ...(stamps?.gate === undefined ? {} : { since: stamps.gate }),
+      };
     const level = gateLevel(gate.ref);
     const reason =
       gateFacts(gate).decision !== null

@@ -2543,26 +2543,6 @@
       <string>Twoje prośby, %1$ld wiadomości</string>
     </dict>
   </dict>
-  <key>nowPanelBoardDroppedToggle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Porzucone · %1$ld</string>
-      <key>few</key>
-      <string>Porzucone · %1$ld</string>
-      <key>many</key>
-      <string>Porzucone · %1$ld</string>
-      <key>other</key>
-      <string>Porzucone · %1$ld</string>
-    </dict>
-  </dict>
   <key>nowPanelBoardListLabel</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

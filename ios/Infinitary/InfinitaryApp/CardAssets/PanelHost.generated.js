@@ -97357,37 +97357,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const summary = input2.summary;
     switch (currentLanguage()) {
       case "ar":
-        return `التقرير: ${summary}`;
+        return `${summary}`;
       case "cs":
-        return `Nahlášeno: ${summary}`;
+        return `${summary}`;
       case "de":
-        return `Berichtet: ${summary}`;
+        return `${summary}`;
       case "es":
-        return `Informó: ${summary}`;
+        return `${summary}`;
       case "fr":
-        return `Rapport : ${summary}`;
+        return `${summary}`;
       case "ja":
-        return `報告：${summary}`;
+        return `${summary}`;
       case "ko":
-        return `보고함: ${summary}`;
+        return `${summary}`;
       case "pl":
-        return `Zgłoszono: ${summary}`;
+        return `${summary}`;
       case "pt-BR":
-        return `Relatou: ${summary}`;
+        return `${summary}`;
       case "ru":
-        return `Отчёт: ${summary}`;
+        return `${summary}`;
       case "vi":
-        return `Báo cáo: ${summary}`;
+        return `${summary}`;
       case "zh-Hans":
-        return `已汇报：${summary}`;
+        return `${summary}`;
       case "zh-Hant":
-        return `已回報：${summary}`;
+        return `${summary}`;
       case "en-XA":
-        return `[Ŕéþöŕţéð: ${summary} ~~~~]`;
+        return `[${summary} ]`;
       case "ar-XB":
-        return `‮Reported: ‬${summary}`;
+        return `${summary}`;
     }
-    return `Reported: ${summary}`;
+    return `${summary}`;
   }
   function feedReportedBare() {
     switch (currentLanguage()) {
@@ -325275,6 +325275,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${wait} · start of wait not recorded`;
   }
+  function taskQueueWaitStarts(input2) {
+    const time2 = input2.time;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تبدأ ${time2}`;
+      case "cs":
+        return `Spustí se ${time2}`;
+      case "de":
+        return `Startet am ${time2}`;
+      case "es":
+        return `Se inicia el ${time2}`;
+      case "fr":
+        return `Démarre le ${time2}`;
+      case "ja":
+        return `${time2} に開始`;
+      case "ko":
+        return `${time2}에 시작`;
+      case "pl":
+        return `Zacznie się ${time2}`;
+      case "pt-BR":
+        return `Começa em ${time2}`;
+      case "ru":
+        return `Начнётся ${time2}`;
+      case "vi":
+        return `Bắt đầu lúc ${time2}`;
+      case "zh-Hans":
+        return `${time2} 开始`;
+      case "zh-Hant":
+        return `${time2} 開始`;
+      case "en-XA":
+        return `[Šţáŕţš ${time2} ~~~]`;
+      case "ar-XB":
+        return `‮Starts ‬${time2}`;
+    }
+    return `Starts ${time2}`;
+  }
   function taskQueueWaitTag(input2) {
     const tasks = input2.tasks;
     switch (currentLanguage()) {
@@ -352064,6 +352100,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitPlanParts,
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
+    taskQueueWaitStarts,
     taskQueueWaitTag,
     taskQueueWaitTagApart,
     taskQueueWaitTagApartIn,
@@ -360810,6 +360847,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitPlanParts": [],
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
+    "taskQueueWaitStarts": ["time"],
     "taskQueueWaitTag": ["tasks"],
     "taskQueueWaitTagApart": ["apart", "project"],
     "taskQueueWaitTagApartIn": ["project", "tasks"],
@@ -382134,6 +382172,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     queueWait: object({
       line: string(),
       since: number().optional(),
+      /** When it starts, while a set start time is all it waits for; `line` says that time. */
+      starts: number().optional(),
       /** The wait's saved fact, which a display in another language words with `since`. Absent on older waits. */
       said: saidPartSchema.optional()
     }).optional(),

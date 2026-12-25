@@ -216,7 +216,7 @@
     "plural": "rounds",
     "other": "{rounds}回修正してもチェックに合格しませんでした - どうするかは一等航海士がお尋ねします"
   },
-  "feedReported": "報告：{summary}",
+  "feedReported": "{summary}",
   "feedReportedBare": "報告",
   "feedRepositoryMoved": "{repository} リポジトリに移動",
   "feedRepositoryRestarted": "最初のコミットの前に {repository} リポジトリに移動：そこで最初からやり直します",

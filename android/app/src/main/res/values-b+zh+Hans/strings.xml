@@ -2720,7 +2720,7 @@
     <plurals name="feedRepairsCapped">
         <item quantity="other">%1$s 次修复仍未让检查通过——你的大副会问你接下来怎么办</item>
     </plurals>
-    <string name="feedReported">已汇报：%1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">已汇报</string>
     <string name="feedRepositoryMoved">已移到 %1$s 仓库</string>
     <string name="feedRepositoryRestarted">在第一次提交前已移到 %1$s 仓库，将在那里重新开始</string>
@@ -3692,7 +3692,6 @@
     <string name="nowPanelBoardAskStart">现在开始 %1$s 吗？这会消耗你的套餐额度；它所等待的内容会先重新确认。</string>
     <string name="nowPanelBoardAskStartAgain">再次开始 %1$s 吗？它的船员会在同一段对话中继续，并消耗你的套餐额度。</string>
     <string name="nowPanelBoardAskedAt">你的请求 · %1$s</string>
-    <string name="nowPanelBoardAsksHint">方向键移动 · %1$s 打开</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="other">你的请求，%1$s 条消息</item>
     </plurals>
@@ -3714,9 +3713,6 @@
     <string name="nowPanelBoardDragStarted">拖到某一列。每一列都会说明放下后会发生什么。</string>
     <string name="nowPanelBoardDropAsks">“放弃任务”会询问一次。取消不会写入任何内容。</string>
     <string name="nowPanelBoardDropChanged">%1$s 已有变化。放下之前请再看一眼。</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="other">已放弃 · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">搜索只显示最新的匹配。多输入一些编号或标题来缩小范围。</string>
     <string name="nowPanelBoardEarlierReading">正在查找更早的任务…</string>
     <string name="nowPanelBoardEarlierUnavailable">目前无法获取更早的结果。“已完成 · 7 天”仍会列出本周的任务。</string>
@@ -3730,7 +3726,6 @@
     <string name="nowPanelBoardEmptyWorking">没有进行中的任务</string>
     <string name="nowPanelBoardFindLabel">在任务看板中查找</string>
     <string name="nowPanelBoardFindPlaceholder">查找任务</string>
-    <string name="nowPanelBoardHint">方向键移动 · %1$s 打开 · %2$s 菜单</string>
     <string name="nowPanelBoardKeyList">%1$s 和 %2$s</string>
     <string name="nowPanelBoardLabel">任务看板</string>
     <string name="nowPanelBoardLandedAsks">任务已放下，会询问一次。取消会把它放回原处。</string>
@@ -3818,7 +3813,6 @@
     <string name="nowPanelBoardViewLanded">已完成 · 7 天</string>
     <string name="nowPanelBoardViews">任务看板视图</string>
     <string name="nowPanelBoardWaitRecorded">等待记录于 %1$s</string>
-    <string name="nowPanelBoardWaitingNote">等你处理的卡片</string>
     <string name="nowPanelCloseSearch">关闭搜索</string>
     <string name="nowPanelFilterLabel">筛选任务</string>
     <string name="nowPanelFilterPlaceholder">编号或标题</string>
@@ -10364,6 +10358,7 @@
     <string name="taskQueueWaitPlanParts">正在等待创建计划的各个部分</string>
     <string name="taskQueueWaitSince">%2$s · 自 %1$s 起</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · 未记录等待开始时间</string>
+    <string name="taskQueueWaitStarts">%1$s 开始</string>
     <string name="taskQueueWaitTag">正在等待包含 %1$s 的标签</string>
     <string name="taskQueueWaitTagApart">无法自行开始：没有一个标签能包含合并到多个项目中的工作（%1$s；其余在 %2$s）</string>
     <string name="taskQueueWaitTagApartIn">%2$s 在 %1$s</string>

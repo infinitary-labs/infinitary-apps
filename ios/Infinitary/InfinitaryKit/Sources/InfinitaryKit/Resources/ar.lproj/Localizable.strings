@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "فُتح طلب سحب";
 "feedReleased" = "أُصدرت خارج هذه المهمة";
 "feedRemembered" = "نائب القبطان · تذكّر: %1$@";
-"feedReported" = "التقرير: %1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "أُرسل تقرير";
 "feedRepositoryMoved" = "نُقلت إلى المستودع %1$@";
 "feedRepositoryRestarted" = "نُقلت إلى المستودع %1$@ قبل أول إيداع لها؛ تبدأ من جديد هناك";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "بدء %1$@ الآن؟ تستهلك من رصيد باقتك، ويُتحقق أولًا مجددًا مما تنتظره.";
 "nowPanelBoardAskStartAgain" = "بدء %1$@ من جديد؟ يواصل فرد الطاقم في المحادثة نفسها ويستهلك من رصيد باقتك.";
 "nowPanelBoardAskedAt" = "طلبتَ · %1$@";
-"nowPanelBoardAsksHint" = "الأسهم للتنقل · %1$@ للفتح";
 "nowPanelBoardBroughtCard" = "أُظهرت بطاقة الدمج الخاصة بها. وحده زر البطاقة نفسها يدمج.";
 "nowPanelBoardCancel" = "إلغاء";
 "nowPanelBoardCannotMove" = "لا يمكن لهذا اللوح نقل المهام إلى هنا.";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "لا شيء قيد العمل";
 "nowPanelBoardFindLabel" = "البحث في لوح المهام";
 "nowPanelBoardFindPlaceholder" = "البحث عن مهمة";
-"nowPanelBoardHint" = "الأسهم للتنقل · %1$@ للفتح · %2$@ للقائمة";
 "nowPanelBoardKeyList" = "%1$@ و%2$@";
 "nowPanelBoardLabel" = "لوح المهام";
 "nowPanelBoardLandedAsks" = "أُفلتت البطاقة وتسأل مرة واحدة. الإلغاء يعيدها.";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "تمّت · 7 أيام";
 "nowPanelBoardViews" = "طرق عرض لوح المهام";
 "nowPanelBoardWaitRecorded" = "سُجّل الانتظار %1$@";
-"nowPanelBoardWaitingNote" = "بطاقات بانتظارك";
 "nowPanelCloseSearch" = "إغلاق البحث";
 "nowPanelFilterLabel" = "تصفية المهام";
 "nowPanelFilterPlaceholder" = "المعرّف أو العنوان";
@@ -9335,6 +9332,7 @@
 "taskQueueWaitPlanParts" = "بانتظار إنشاء أجزاء الخطة";
 "taskQueueWaitSince" = "%2$@ · منذ %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · لم يُسجَّل بدء الانتظار";
+"taskQueueWaitStarts" = "تبدأ %1$@";
 "taskQueueWaitTag" = "بانتظار وسم يتضمن %1$@";
 "taskQueueWaitTagApart" = "لا يمكن أن تبدأ من تلقاء نفسها: لا يتضمن وسم واحد عملًا دُمج في أكثر من مشروع (%1$@؛ والباقي في %2$@)";
 "taskQueueWaitTagApartIn" = "%2$@ في %1$@";

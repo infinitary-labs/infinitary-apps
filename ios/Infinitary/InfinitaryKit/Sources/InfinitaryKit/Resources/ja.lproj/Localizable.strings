@@ -2420,7 +2420,7 @@
 "feedPullOpened" = "プルリクエストを作成しました";
 "feedReleased" = "このタスクの外でリリース済み";
 "feedRemembered" = "一等航海士 · 記憶：%1$@";
-"feedReported" = "報告：%1$@";
+"feedReported" = "%1$@";
 "feedReportedBare" = "報告";
 "feedRepositoryMoved" = "%1$@ リポジトリに移動";
 "feedRepositoryRestarted" = "最初のコミットの前に %1$@ リポジトリに移動：そこで最初からやり直します";
@@ -3311,7 +3311,6 @@
 "nowPanelBoardAskStart" = "%1$@ を今すぐ開始しますか？プランの利用枠を消費します。待っている対象は先に改めて確認されます。";
 "nowPanelBoardAskStartAgain" = "%1$@ を再び開始しますか？担当の乗組員が同じ会話で続け、プランの利用枠を消費します。";
 "nowPanelBoardAskedAt" = "依頼 · %1$@";
-"nowPanelBoardAsksHint" = "矢印キーで移動 · %1$@ で開く";
 "nowPanelBoardBroughtCard" = "マージカードを前面に表示しました。マージするのはカード自身のボタンだけです。";
 "nowPanelBoardCancel" = "キャンセル";
 "nowPanelBoardCannotMove" = "このボードでは、ここにタスクを移動できません。";
@@ -3343,7 +3342,6 @@
 "nowPanelBoardEmptyWorking" = "作業中のものはありません";
 "nowPanelBoardFindLabel" = "タスクボードで検索";
 "nowPanelBoardFindPlaceholder" = "タスクを検索";
-"nowPanelBoardHint" = "矢印キーで移動 · %1$@ で開く · %2$@ でメニュー";
 "nowPanelBoardKeyList" = "%1$@ と %2$@";
 "nowPanelBoardLabel" = "タスクボード";
 "nowPanelBoardLandedAsks" = "タイルをドロップしました。一度だけ確認します。キャンセルすると元に戻ります。";
@@ -3419,7 +3417,6 @@
 "nowPanelBoardViewLanded" = "完了 · 7日";
 "nowPanelBoardViews" = "タスクボードの表示";
 "nowPanelBoardWaitRecorded" = "%1$@ に待ちを記録";
-"nowPanelBoardWaitingNote" = "あなたを待っているカード";
 "nowPanelCloseSearch" = "検索を閉じる";
 "nowPanelFilterLabel" = "タスクを絞り込む";
 "nowPanelFilterPlaceholder" = "キーまたはタイトル";
@@ -9335,6 +9332,7 @@
 "taskQueueWaitPlanParts" = "計画のパートの作成待ち";
 "taskQueueWaitSince" = "%2$@ · %1$@ から";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · 待機開始時刻は記録されていません";
+"taskQueueWaitStarts" = "%1$@ に開始";
 "taskQueueWaitTag" = "%1$@ を含むタグ待ち";
 "taskQueueWaitTagApart" = "自動では開始できません。複数のプロジェクトにマージされた作業をすべて含むタグはありません（%1$@、残りは %2$@）";
 "taskQueueWaitTagApartIn" = "%2$@ は %1$@";

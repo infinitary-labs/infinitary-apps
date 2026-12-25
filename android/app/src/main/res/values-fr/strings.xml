@@ -2918,7 +2918,7 @@
         <item quantity="many">%1$s réparations n’ont pas suffi à faire réussir les vérifications – votre second va vous demander quoi faire</item>
         <item quantity="other">%1$s réparations n’ont pas suffi à faire réussir les vérifications – votre second va vous demander quoi faire</item>
     </plurals>
-    <string name="feedReported">Rapport : %1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">Rapport rendu</string>
     <string name="feedRepositoryMoved">Déplacée vers le dépôt %1$s</string>
     <string name="feedRepositoryRestarted">Déplacée vers le dépôt %1$s avant son premier commit ; elle recommence là-bas</string>
@@ -3944,7 +3944,6 @@
     <string name="nowPanelBoardAskStart">Démarrer %1$s maintenant ? Elle consomme l’allocation de votre forfait ; ce qu’elle attend est d’abord revérifié.</string>
     <string name="nowPanelBoardAskStartAgain">Redémarrer %1$s ? Son équipier poursuit dans la même conversation et consomme l’allocation de votre forfait.</string>
     <string name="nowPanelBoardAskedAt">Vous avez demandé · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Flèches : déplacer · %1$s : ouvrir</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Vos demandes, %1$s message</item>
         <item quantity="many">Vos demandes, %1$s messages</item>
@@ -3968,11 +3967,6 @@
     <string name="nowPanelBoardDragStarted">Faites glisser vers une colonne. Chacune indique ce que le dépôt ferait.</string>
     <string name="nowPanelBoardDropAsks">Écarter la tâche demande une fois. Annuler n’écrit rien.</string>
     <string name="nowPanelBoardDropChanged">%1$s a changé. Regardez-la de nouveau avant de la déposer.</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="one">Écartées · %1$s</item>
-        <item quantity="many">Écartées · %1$s</item>
-        <item quantity="other">Écartées · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">La recherche s’arrête à ses résultats les plus récents. Tapez davantage d’une clé ou d’un titre pour les affiner.</string>
     <string name="nowPanelBoardEarlierReading">Recherche de tâches plus anciennes…</string>
     <string name="nowPanelBoardEarlierUnavailable">Les résultats plus anciens sont indisponibles pour l’instant. Terminées · 7 j liste toujours celles de cette semaine.</string>
@@ -3986,7 +3980,6 @@
     <string name="nowPanelBoardEmptyWorking">Rien en cours</string>
     <string name="nowPanelBoardFindLabel">Rechercher dans le tableau des tâches</string>
     <string name="nowPanelBoardFindPlaceholder">Rechercher une tâche</string>
-    <string name="nowPanelBoardHint">Flèches : déplacer · %1$s : ouvrir · %2$s : menu</string>
     <string name="nowPanelBoardKeyList">%1$s et %2$s</string>
     <string name="nowPanelBoardLabel">Tableau des tâches</string>
     <string name="nowPanelBoardLandedAsks">La vignette a été déposée et demande une fois. Annuler la remet en place.</string>
@@ -4082,7 +4075,6 @@
     <string name="nowPanelBoardViewLanded">Terminées · 7 j</string>
     <string name="nowPanelBoardViews">Vues du tableau des tâches</string>
     <string name="nowPanelBoardWaitRecorded">Attente enregistrée %1$s</string>
-    <string name="nowPanelBoardWaitingNote">Cartes qui vous attendent</string>
     <string name="nowPanelCloseSearch">Fermer la recherche</string>
     <string name="nowPanelFilterLabel">Filtrer les tâches</string>
     <string name="nowPanelFilterPlaceholder">clé ou titre</string>
@@ -11048,6 +11040,7 @@
     <string name="taskQueueWaitPlanParts">Attend la création des parties du plan</string>
     <string name="taskQueueWaitSince">%2$s · depuis %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · début de l’attente non enregistré</string>
+    <string name="taskQueueWaitStarts">Démarre le %1$s</string>
     <string name="taskQueueWaitTag">Attend un tag qui contienne %1$s</string>
     <string name="taskQueueWaitTagApart">Ne peut pas démarrer d’elle-même : aucun tag ne contient à lui seul un travail fusionné dans plus d’un projet (%1$s ; le reste dans %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s dans %1$s</string>

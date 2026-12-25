@@ -10,8 +10,8 @@ Ele guarda três tipos de coisa:
 - Contexto pessoal: o que você conta ao seu imediato sobre você.
 - Fontes salvas: artigos e páginas que você pediu para sua tripulação guardar, com o que eles dizem.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="O cartão de Conhecimento na aba Diretrizes: quatro diretrizes com as suas próprias palavras, uma para Em todo lugar, uma só para o seu imediato e uma para cada um dos projetos harbor e website, com a diretriz de lançamento do Harbor selecionada." width="876" height="493" />
 
 ## Dar uma diretriz permanente {#give-a-standing-direction}
 
@@ -123,6 +123,7 @@ O Conhecimento se abre no próprio cartão, com quatro abas:
 - **Grafo**: seus conceitos, desenhados em três dimensões.
   Uma seta contínua é uma afirmação que uma constatação faz de uma ideia para outra, e uma linha tracejada liga duas ideias que vale a pena ler juntas.
   Arraste para girá-lo, ou use as setas do teclado para escolher um conceito e Enter para lê-lo.
+  Os botões no canto dele giram o grafo, ajustam o zoom e redefinem a visualização.
 - **Conceitos**: todos os conceitos por nome, com quantas constatações cada um tem.
 - **Constatações**: todas as constatações, das mais novas para as mais antigas.
   **Mostrar** filtra a lista para **Precisa ser verificada de novo** ou **Evidências divergentes**.

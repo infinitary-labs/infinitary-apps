@@ -199,6 +199,7 @@
   "taskQueueWaitPlanParts": "Waiting for the plan's parts to be filed",
   "taskQueueWaitSince": "{wait} · since {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · start of wait not recorded",
+  "taskQueueWaitStarts": "Starts {time}",
   "taskQueueWaitTag": "Waiting for a tag holding {tasks}",
   "taskQueueWaitTagApart": "Cannot start by itself: no one tag holds work merged in more than one project ({apart}; the rest in {project})",
   "taskQueueWaitTagApartIn": "{tasks} in {project}",

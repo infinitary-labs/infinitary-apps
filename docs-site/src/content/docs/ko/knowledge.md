@@ -10,8 +10,8 @@ description: 일등항해사가 지키는 지침, 선장님이 자신에 대해 
 - 개인 맥락: 선장님이 자신에 대해 일등항해사에게 알려 준 것이에요.
 - 저장한 출처: 선원들에게 보관해 달라고 한 글과 페이지, 그리고 그 내용이에요.
 
-<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="지침 탭이 열린 지식 카드: 선장님의 말로 된 지침 네 개(모든 곳에 하나, 일등항해사만 보는 것 하나, harbor와 website 프로젝트에 하나씩)가 있고, Harbor 릴리스 지침이 선택되어 있어요." width="1031" height="580" />
-<img class="picture-light" src="/pictures/knowledge-light.webp" alt="지침 탭이 열린 지식 카드: 선장님의 말로 된 지침 네 개(모든 곳에 하나, 일등항해사만 보는 것 하나, harbor와 website 프로젝트에 하나씩)가 있고, Harbor 릴리스 지침이 선택되어 있어요." width="1031" height="580" />
+<img class="picture-dark" src="/pictures/knowledge-dark.webp" alt="지침 탭이 열린 지식 카드: 선장님의 말로 된 지침 네 개(모든 곳에 하나, 일등항해사만 보는 것 하나, harbor와 website 프로젝트에 하나씩)가 있고, Harbor 릴리스 지침이 선택되어 있어요." width="876" height="493" />
+<img class="picture-light" src="/pictures/knowledge-light.webp" alt="지침 탭이 열린 지식 카드: 선장님의 말로 된 지침 네 개(모든 곳에 하나, 일등항해사만 보는 것 하나, harbor와 website 프로젝트에 하나씩)가 있고, Harbor 릴리스 지침이 선택되어 있어요." width="876" height="493" />
 
 ## 지침 주기 {#give-a-standing-direction}
 
@@ -126,6 +126,7 @@ description: 일등항해사가 지키는 지침, 선장님이 자신에 대해 
 - **그래프**: 개념을 3차원으로 그려요.
   실선 화살표는 발견이 한 생각에서 다른 생각으로 하는 주장이고, 점선은 함께 읽을 만한 두 생각을 이어요.
   끌어서 돌리거나, 화살표 키로 개념을 고르고 Enter로 읽으세요.
+  모서리의 버튼으로 돌리고, 확대·축소하고, 보기를 재설정할 수 있어요.
 - **개념**: 모든 개념을 이름순으로, 각각의 발견 수와 함께 보여 줘요.
 - **발견**: 모든 발견을 최근 것부터 보여 줘요.
   **보기**로 목록을 **다시 확인 필요**나 **엇갈리는 근거**로 좁혀요.

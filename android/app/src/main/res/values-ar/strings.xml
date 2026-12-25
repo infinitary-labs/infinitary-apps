@@ -3215,7 +3215,7 @@
         <item quantity="many">بعد %1$s محاولةً للإصلاح لم تنجح الفحوصات - سيسألك نائب القبطان عمّا تريد فعله</item>
         <item quantity="other">بعد %1$s محاولة إصلاح لم تنجح الفحوصات - سيسألك نائب القبطان عمّا تريد فعله</item>
     </plurals>
-    <string name="feedReported">التقرير: %1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">أُرسل تقرير</string>
     <string name="feedRepositoryMoved">نُقلت إلى المستودع %1$s</string>
     <string name="feedRepositoryRestarted">نُقلت إلى المستودع %1$s قبل أول إيداع لها؛ تبدأ من جديد هناك</string>
@@ -4322,7 +4322,6 @@
     <string name="nowPanelBoardAskStart">بدء %1$s الآن؟ تستهلك من رصيد باقتك، ويُتحقق أولًا مجددًا مما تنتظره.</string>
     <string name="nowPanelBoardAskStartAgain">بدء %1$s من جديد؟ يواصل فرد الطاقم في المحادثة نفسها ويستهلك من رصيد باقتك.</string>
     <string name="nowPanelBoardAskedAt">طلبتَ · %1$s</string>
-    <string name="nowPanelBoardAsksHint">الأسهم للتنقل · %1$s للفتح</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="zero">طلباتك، %1$s رسالة</item>
         <item quantity="one">طلباتك، %1$s رسالة</item>
@@ -4349,14 +4348,6 @@
     <string name="nowPanelBoardDragStarted">اسحب إلى عمود. يوضح كل عمود ما سيفعله الإفلات.</string>
     <string name="nowPanelBoardDropAsks">يسأل «إسقاط المهمة» مرة واحدة. الإلغاء لا يكتب شيئًا.</string>
     <string name="nowPanelBoardDropChanged">تغيّرت %1$s. انظر إليها مجددًا قبل إفلاتها.</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="zero">أُسقطت · %1$s</item>
-        <item quantity="one">أُسقطت · %1$s</item>
-        <item quantity="two">أُسقطت · %1$s</item>
-        <item quantity="few">أُسقطت · %1$s</item>
-        <item quantity="many">أُسقطت · %1$s</item>
-        <item quantity="other">أُسقطت · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">يتوقف البحث عند أحدث نتائجه. اكتب المزيد من معرّف أو عنوان لتضييقها.</string>
     <string name="nowPanelBoardEarlierReading">جارٍ البحث عن مهام أقدم…</string>
     <string name="nowPanelBoardEarlierUnavailable">النتائج الأقدم غير متاحة الآن. لا تزال «تمّت · 7 أيام» تعرض مهام هذا الأسبوع.</string>
@@ -4370,7 +4361,6 @@
     <string name="nowPanelBoardEmptyWorking">لا شيء قيد العمل</string>
     <string name="nowPanelBoardFindLabel">البحث في لوح المهام</string>
     <string name="nowPanelBoardFindPlaceholder">البحث عن مهمة</string>
-    <string name="nowPanelBoardHint">الأسهم للتنقل · %1$s للفتح · %2$s للقائمة</string>
     <string name="nowPanelBoardKeyList">%1$s و%2$s</string>
     <string name="nowPanelBoardLabel">لوح المهام</string>
     <string name="nowPanelBoardLandedAsks">أُفلتت البطاقة وتسأل مرة واحدة. الإلغاء يعيدها.</string>
@@ -4478,7 +4468,6 @@
     <string name="nowPanelBoardViewLanded">تمّت · 7 أيام</string>
     <string name="nowPanelBoardViews">طرق عرض لوح المهام</string>
     <string name="nowPanelBoardWaitRecorded">سُجّل الانتظار %1$s</string>
-    <string name="nowPanelBoardWaitingNote">بطاقات بانتظارك</string>
     <string name="nowPanelCloseSearch">إغلاق البحث</string>
     <string name="nowPanelFilterLabel">تصفية المهام</string>
     <string name="nowPanelFilterPlaceholder">المعرّف أو العنوان</string>
@@ -12074,6 +12063,7 @@
     <string name="taskQueueWaitPlanParts">بانتظار إنشاء أجزاء الخطة</string>
     <string name="taskQueueWaitSince">%2$s · منذ %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · لم يُسجَّل بدء الانتظار</string>
+    <string name="taskQueueWaitStarts">تبدأ %1$s</string>
     <string name="taskQueueWaitTag">بانتظار وسم يتضمن %1$s</string>
     <string name="taskQueueWaitTagApart">لا يمكن أن تبدأ من تلقاء نفسها: لا يتضمن وسم واحد عملًا دُمج في أكثر من مشروع (%1$s؛ والباقي في %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s في %1$s</string>

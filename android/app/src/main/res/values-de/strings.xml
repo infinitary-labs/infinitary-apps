@@ -2819,7 +2819,7 @@
         <item quantity="one">Nach %1$s Reparaturversuch sind die Überprüfungen noch nicht erfolgreich – dein erster Offizier fragt dich, wie es weitergeht</item>
         <item quantity="other">Nach %1$s Reparaturversuchen sind die Überprüfungen noch nicht erfolgreich – dein erster Offizier fragt dich, wie es weitergeht</item>
     </plurals>
-    <string name="feedReported">Berichtet: %1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">Berichtet</string>
     <string name="feedRepositoryMoved">In das Repository %1$s verschoben</string>
     <string name="feedRepositoryRestarted">Vor dem ersten Commit in das Repository %1$s verschoben; beginnt dort neu</string>
@@ -3818,7 +3818,6 @@
     <string name="nowPanelBoardAskStart">%1$s jetzt starten? Das verbraucht das Kontingent deines Tarifs; worauf sie wartet, wird vorher noch einmal geprüft.</string>
     <string name="nowPanelBoardAskStartAgain">%1$s erneut starten? Ihr Crewmitglied macht in derselben Unterhaltung weiter und verbraucht das Kontingent deines Tarifs.</string>
     <string name="nowPanelBoardAskedAt">Du hast gefragt · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Pfeile bewegen · %1$s öffnet</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Deine Anfragen, %1$s Nachricht</item>
         <item quantity="other">Deine Anfragen, %1$s Nachrichten</item>
@@ -3841,10 +3840,6 @@
     <string name="nowPanelBoardDragStarted">Zieh sie in eine Spalte. Jede sagt, was das Ablegen bewirken würde.</string>
     <string name="nowPanelBoardDropAsks">„Aufgabe aufgeben“ fragt einmal. Abbrechen schreibt nichts.</string>
     <string name="nowPanelBoardDropChanged">%1$s hat sich geändert. Sieh sie dir noch einmal an, bevor du sie ablegst.</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="one">Aufgegeben · %1$s</item>
-        <item quantity="other">Aufgegeben · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">Die Suche endet bei ihren neuesten Treffern. Tipp mehr von einem Schlüssel oder Titel, um sie einzugrenzen.</string>
     <string name="nowPanelBoardEarlierReading">Frühere Aufgaben werden gesucht …</string>
     <string name="nowPanelBoardEarlierUnavailable">Frühere Ergebnisse sind gerade nicht verfügbar. „Fertig · 7 T.“ listet weiterhin die dieser Woche.</string>
@@ -3858,7 +3853,6 @@
     <string name="nowPanelBoardEmptyWorking">Nichts in Arbeit</string>
     <string name="nowPanelBoardFindLabel">Auf dem Aufgabenboard suchen</string>
     <string name="nowPanelBoardFindPlaceholder">Aufgabe suchen</string>
-    <string name="nowPanelBoardHint">Pfeile bewegen · %1$s öffnet · %2$s Menü</string>
     <string name="nowPanelBoardKeyList">%1$s und %2$s</string>
     <string name="nowPanelBoardLabel">Aufgabenboard</string>
     <string name="nowPanelBoardLandedAsks">Die Kachel wurde abgelegt und fragt einmal. Abbrechen bringt sie zurück.</string>
@@ -3950,7 +3944,6 @@
     <string name="nowPanelBoardViewLanded">Fertig · 7 T.</string>
     <string name="nowPanelBoardViews">Ansichten des Aufgabenboards</string>
     <string name="nowPanelBoardWaitRecorded">Warten erfasst %1$s</string>
-    <string name="nowPanelBoardWaitingNote">Karten, die auf dich warten</string>
     <string name="nowPanelCloseSearch">Suche schließen</string>
     <string name="nowPanelFilterLabel">Aufgaben filtern</string>
     <string name="nowPanelFilterPlaceholder">Schlüssel oder Titel</string>
@@ -10706,6 +10699,7 @@
     <string name="taskQueueWaitPlanParts">Wartet, bis die Teile des Plans angelegt sind</string>
     <string name="taskQueueWaitSince">%2$s · seit %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · Beginn der Wartezeit nicht erfasst</string>
+    <string name="taskQueueWaitStarts">Startet am %1$s</string>
     <string name="taskQueueWaitTag">Wartet auf ein Tag, das %1$s enthält</string>
     <string name="taskQueueWaitTagApart">Kann nicht von selbst starten: Kein einzelnes Tag enthält Arbeit, die in mehr als einem Projekt zusammengeführt wurde (%1$s; der Rest in %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s in %1$s</string>

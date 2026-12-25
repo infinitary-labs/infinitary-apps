@@ -2918,7 +2918,7 @@
         <item quantity="many">%1$s de reparaciones no lograron que se superaran las comprobaciones: tu primer oficial te preguntará qué hacer</item>
         <item quantity="other">%1$s reparaciones no lograron que se superaran las comprobaciones: tu primer oficial te preguntará qué hacer</item>
     </plurals>
-    <string name="feedReported">Informó: %1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">Informó</string>
     <string name="feedRepositoryMoved">Se movió al repositorio %1$s</string>
     <string name="feedRepositoryRestarted">Se movió al repositorio %1$s antes de su primera confirmación; vuelve a empezar allí</string>
@@ -3944,7 +3944,6 @@
     <string name="nowPanelBoardAskStart">¿Iniciar %1$s ahora? Gasta la asignación de tu plan; antes se vuelve a comprobar lo que espera.</string>
     <string name="nowPanelBoardAskStartAgain">¿Volver a iniciar %1$s? Su tripulante sigue en la misma conversación y gasta la asignación de tu plan.</string>
     <string name="nowPanelBoardAskedAt">Pediste · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Flechas mueven · %1$s abre</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Tus peticiones, %1$s mensaje</item>
         <item quantity="many">Tus peticiones, %1$s de mensajes</item>
@@ -3968,11 +3967,6 @@
     <string name="nowPanelBoardDragStarted">Arrastra a una columna. Cada una dice qué haría al soltarla ahí.</string>
     <string name="nowPanelBoardDropAsks">Abandonar tarea pregunta una vez. Cancelar no escribe nada.</string>
     <string name="nowPanelBoardDropChanged">%1$s cambió. Vuelve a mirarla antes de soltarla.</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="one">Abandonadas · %1$s</item>
-        <item quantity="many">Abandonadas · %1$s</item>
-        <item quantity="other">Abandonadas · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">La búsqueda se detiene en sus coincidencias más recientes. Escribe más de una clave o un título para acotarlas.</string>
     <string name="nowPanelBoardEarlierReading">Buscando tareas anteriores…</string>
     <string name="nowPanelBoardEarlierUnavailable">Los resultados anteriores no están disponibles ahora. Terminadas · 7 d sigue listando las de esta semana.</string>
@@ -3986,7 +3980,6 @@
     <string name="nowPanelBoardEmptyWorking">Nada en marcha</string>
     <string name="nowPanelBoardFindLabel">Buscar en el tablero de tareas</string>
     <string name="nowPanelBoardFindPlaceholder">Buscar una tarea</string>
-    <string name="nowPanelBoardHint">Flechas mueven · %1$s abre · %2$s menú</string>
     <string name="nowPanelBoardKeyList">%1$s y %2$s</string>
     <string name="nowPanelBoardLabel">Tablero de tareas</string>
     <string name="nowPanelBoardLandedAsks">La ficha se soltó y pregunta una vez. Cancelar la devuelve.</string>
@@ -4082,7 +4075,6 @@
     <string name="nowPanelBoardViewLanded">Terminadas · 7 d</string>
     <string name="nowPanelBoardViews">Vistas del tablero de tareas</string>
     <string name="nowPanelBoardWaitRecorded">Espera registrada %1$s</string>
-    <string name="nowPanelBoardWaitingNote">Tarjetas que te esperan</string>
     <string name="nowPanelCloseSearch">Cerrar búsqueda</string>
     <string name="nowPanelFilterLabel">Filtrar tareas</string>
     <string name="nowPanelFilterPlaceholder">clave o título</string>
@@ -11048,6 +11040,7 @@
     <string name="taskQueueWaitPlanParts">Esperando a que se creen las partes del plan</string>
     <string name="taskQueueWaitSince">%2$s · desde %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · inicio de la espera no registrado</string>
+    <string name="taskQueueWaitStarts">Se inicia el %1$s</string>
     <string name="taskQueueWaitTag">Esperando un tag que contenga %1$s</string>
     <string name="taskQueueWaitTagApart">No puede iniciarse sola: ningún tag contiene por sí solo trabajo fusionado en más de un proyecto (%1$s; el resto en %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s en %1$s</string>

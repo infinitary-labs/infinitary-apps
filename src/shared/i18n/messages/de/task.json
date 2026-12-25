@@ -199,6 +199,7 @@
   "taskQueueWaitPlanParts": "Wartet, bis die Teile des Plans angelegt sind",
   "taskQueueWaitSince": "{wait} · seit {since}",
   "taskQueueWaitSinceUnrecorded": "{wait} · Beginn der Wartezeit nicht erfasst",
+  "taskQueueWaitStarts": "Startet am {time}",
   "taskQueueWaitTag": "Wartet auf ein Tag, das {tasks} enthält",
   "taskQueueWaitTagApart": "Kann nicht von selbst starten: Kein einzelnes Tag enthält Arbeit, die in mehr als einem Projekt zusammengeführt wurde ({apart}; der Rest in {project})",
   "taskQueueWaitTagApartIn": "{tasks} in {project}",

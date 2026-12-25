@@ -2918,7 +2918,7 @@
         <item quantity="many">%1$s tentativas de correção não fizeram as verificações passarem - seu imediato vai perguntar o que fazer</item>
         <item quantity="other">%1$s tentativas de correção não fizeram as verificações passarem - seu imediato vai perguntar o que fazer</item>
     </plurals>
-    <string name="feedReported">Relatou: %1$s</string>
+    <string name="feedReported">%1$s</string>
     <string name="feedReportedBare">Relatou</string>
     <string name="feedRepositoryMoved">Movida para o repositório %1$s</string>
     <string name="feedRepositoryRestarted">Movida para o repositório %1$s antes do primeiro commit; começa de novo lá</string>
@@ -3944,7 +3944,6 @@
     <string name="nowPanelBoardAskStart">Iniciar %1$s agora? Ela gasta a franquia do seu plano; o que ela aguarda é verificado de novo antes.</string>
     <string name="nowPanelBoardAskStartAgain">Iniciar %1$s de novo? O tripulante dela continua na mesma conversa e gasta a franquia do seu plano.</string>
     <string name="nowPanelBoardAskedAt">Você pediu · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Setas movem · %1$s abre</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Seus pedidos, %1$s mensagem</item>
         <item quantity="many">Seus pedidos, %1$s mensagens</item>
@@ -3968,11 +3967,6 @@
     <string name="nowPanelBoardDragStarted">Arraste para uma coluna. Cada uma diz o que soltar ali faria.</string>
     <string name="nowPanelBoardDropAsks">Abandonar tarefa pergunta uma vez. Cancelar não grava nada.</string>
     <string name="nowPanelBoardDropChanged">%1$s mudou. Olhe de novo antes de soltá-la.</string>
-    <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="one">Abandonadas · %1$s</item>
-        <item quantity="many">Abandonadas · %1$s</item>
-        <item quantity="other">Abandonadas · %1$s</item>
-    </plurals>
     <string name="nowPanelBoardEarlierCapped">A busca para nos resultados mais recentes. Digite mais de uma chave ou de um título para refinar.</string>
     <string name="nowPanelBoardEarlierReading">Procurando tarefas anteriores…</string>
     <string name="nowPanelBoardEarlierUnavailable">Os resultados anteriores não estão disponíveis agora. Concluídas · 7 d ainda lista as desta semana.</string>
@@ -3986,7 +3980,6 @@
     <string name="nowPanelBoardEmptyWorking">Nada em andamento</string>
     <string name="nowPanelBoardFindLabel">Buscar no quadro de tarefas</string>
     <string name="nowPanelBoardFindPlaceholder">Buscar uma tarefa</string>
-    <string name="nowPanelBoardHint">Setas movem · %1$s abre · %2$s menu</string>
     <string name="nowPanelBoardKeyList">%1$s e %2$s</string>
     <string name="nowPanelBoardLabel">Quadro de tarefas</string>
     <string name="nowPanelBoardLandedAsks">O bloco foi solto e pergunta uma vez. Cancelar o devolve.</string>
@@ -4082,7 +4075,6 @@
     <string name="nowPanelBoardViewLanded">Concluídas · 7 d</string>
     <string name="nowPanelBoardViews">Visualizações do quadro de tarefas</string>
     <string name="nowPanelBoardWaitRecorded">Espera registrada %1$s</string>
-    <string name="nowPanelBoardWaitingNote">Cartões aguardando você</string>
     <string name="nowPanelCloseSearch">Fechar busca</string>
     <string name="nowPanelFilterLabel">Filtrar tarefas</string>
     <string name="nowPanelFilterPlaceholder">chave ou título</string>
@@ -11048,6 +11040,7 @@
     <string name="taskQueueWaitPlanParts">Aguardando a criação das partes do plano</string>
     <string name="taskQueueWaitSince">%2$s · desde %1$s</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · início da espera não registrado</string>
+    <string name="taskQueueWaitStarts">Começa em %1$s</string>
     <string name="taskQueueWaitTag">Aguardando uma tag que contenha %1$s</string>
     <string name="taskQueueWaitTagApart">Não pode iniciar sozinha: nenhuma tag contém sozinha trabalho mesclado em mais de um projeto (%1$s; o resto em %2$s)</string>
     <string name="taskQueueWaitTagApartIn">%2$s em %1$s</string>

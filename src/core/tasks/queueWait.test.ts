@@ -275,8 +275,13 @@ describe("queued task wait facts (nightly audit finding 4)", () => {
       f.tick();
       const since = f.now();
       f.tasks.placement.setGate("build", { kind: "at-time", until: since + 60_000 });
-      expect(f.line("build")).toMatchObject({ since });
-      expect(f.line("build")?.line).toContain("Waiting for its start time");
+      // The captain's pick of a queued row's words (candidate 10 of the practice
+      // audit): when it starts, with no second time beside it.
+      expect(f.line("build")).toEqual({
+        line: "Starts Jan 15, 12:02 AM",
+        starts: since + 60_000,
+        since,
+      });
       f.tick();
       f.tasks.updateFields("build", { priority: 0 }, "firstmate");
       expect(f.line("build")?.since).toBe(since);

@@ -878,7 +878,7 @@ for (const version of ["0.1.30", "0.1.31-alpha.4"])
       const tab = page.locator('[role="tab"][id$="-tab-subscriptions"]');
       await focusOn(tab);
       await pressKey(tab, "Enter");
-      await expect(page.locator("[data-decision-row]").first()).toBeVisible();
+      await expect(page.locator('[data-decision-choice="auto"]')).toBeVisible();
       await expect(liveVoice).toHaveCount(1);
       await page.screenshot({ path: test.info().outputPath("intelligence.png") });
     });

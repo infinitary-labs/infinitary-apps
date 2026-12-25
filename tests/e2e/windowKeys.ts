@@ -316,7 +316,7 @@ export async function typeToOption(select: Locator, value: string): Promise<void
 }
 
 /** Opens the menu of `command`'s row in Keyboard settings by Enter, and returns it. */
-async function openKeyMenu(page: Page, command: string): Promise<Locator> {
+export async function openKeyMenu(page: Page, command: string): Promise<Locator> {
   const more = keyboardSettings(page)
     .row(command)
     .getByRole("button", { name: /^More for / });

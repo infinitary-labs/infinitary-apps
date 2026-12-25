@@ -172,6 +172,7 @@ test("signs in to Bitbucket with an API token, refuses a bad one, clones a liste
 
     // Each workspace's newest projects are listed, newest first, and one clones with git.
     await pressKey(page.getByRole("tab", { name: "Projects", exact: true }), "Enter");
+    await openAddProject(page);
     const listing = add.getByRole("button", { name: "Bitbucket repo", exact: true });
     if ((await listing.getAttribute("aria-expanded")) !== "true") await pressKey(listing, "Enter");
     for (const project of ["field-team/survey-app", "octo/dotfiles", BITBUCKET_STUB_PROJECT])
@@ -202,6 +203,7 @@ test("signs in to Bitbucket with an API token, refuses a bad one, clones a liste
     // The project the listing left out is added by pasting its link, from
     // Add project on the projects list the added project's page leads back to.
     await pressKey(page.getByRole("button", { name: "Projects", exact: true }), "Enter");
+    await openAddProject(page);
     const listingAgain = add.getByRole("button", { name: "Bitbucket repo", exact: true });
     if ((await listingAgain.getAttribute("aria-expanded")) !== "true")
       await pressKey(listingAgain, "Enter");

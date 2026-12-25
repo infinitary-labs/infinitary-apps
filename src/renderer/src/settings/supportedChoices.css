@@ -39,6 +39,8 @@
 }
 
 .fm-choices-provider {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--text-sm);
   color: var(--fg-1);
 }

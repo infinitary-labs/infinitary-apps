@@ -530,7 +530,6 @@ export function AddProject({
           busy={Boolean(busy)}
         />
       )}
-      {choosing && foot}
       {mode && (
         <div
           style={{
@@ -774,6 +773,7 @@ export function AddProject({
       >
         {error ?? status ?? (busy === "folder" ? m.settingsAddProjectAdding() : null)}
       </div>
+      {choosing && foot}
     </section>
   );
 }

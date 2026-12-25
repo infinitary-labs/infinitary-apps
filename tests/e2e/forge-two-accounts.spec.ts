@@ -271,9 +271,10 @@ test("two GitHub accounts: each project's requests carry its own account, and a 
   });
 
   await test.step("a pasted link uses the only account that can open it, else the only one that can push, and asks when both can push", async () => {
-    const add = await openAddProject(page);
+    const add = page.locator("[data-add-project]");
     const paste = async (fullName: string) => {
       await page.locator("[data-project-back]").click();
+      await openAddProject(page);
       await add.getByRole("button", { name: "GitHub repo", exact: true }).click();
       const link = add.getByPlaceholder("https://github.com/owner/project");
       await link.fill(`https://github.com/${fullName}`);

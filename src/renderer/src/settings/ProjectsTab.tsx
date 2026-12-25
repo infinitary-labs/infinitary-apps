@@ -638,7 +638,7 @@ function ProjectLine({
  * up never move.
  */
 function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsFolder> }) {
-  const { refresh, save } = folder;
+  const { save } = folder;
   const [choosing, setChoosing] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
   const pathCut = useCutWords(folder.value?.path);
@@ -646,10 +646,6 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
   // folder picker here shows only this computer's folders (docs/run.md).
   const there = useShellStore((s) => (isView(s.thisMac) ? s.thisMac.name : null));
   const [typed, setTyped] = useState<string | null>(null);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
 
   const saveTyped = () => {
     const path = typed?.trim();
@@ -764,5 +760,12 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
 
 /** The projects folder as Settings last read it, shared by the rows and the folder line. */
 function useProjectsFolder() {
-  return useSettingSave(() => window.infinitary.repos.folder());
+  const folder = useSettingSave(() => window.infinitary.repos.folder());
+  const { refresh } = folder;
+  // Read with the tab, not with the folder line, which waits behind Add project: a row says
+  // whether its folder sits outside this one.
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  return folder;
 }

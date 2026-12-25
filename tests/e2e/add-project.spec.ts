@@ -33,9 +33,10 @@ function addedNotice(page: Page): Locator {
   return page.locator("[data-repository-notice]");
 }
 
-async function backToList(page: Page): Promise<void> {
+/** Back to the list, with Add project's choices open again. */
+async function backToAddProject(page: Page): Promise<void> {
   await page.locator("[data-project-back]").click();
-  await expect(page.locator("[data-add-project]")).toBeVisible();
+  await openAddProject(page);
 }
 
 test("adds folders and new projects in Settings without waking Firstmate, opens duplicates and reports refusals", async () => {
@@ -69,7 +70,7 @@ test("adds folders and new projects in Settings without waking Firstmate, opens 
     expect(execFileSync("git", ["-C", folder, "status", "--short"], { encoding: "utf8" })).toBe(
       "?? notes.txt\n",
     );
-    await backToList(page);
+    await backToAddProject(page);
     await add.getByRole("button", { name: ADD_PROJECT_WORDS.folderHere }).click();
     await expect(addedNotice(page)).toContainText("already added");
     await expect(projectSettings(page, adopted.id)).toBeVisible();
@@ -78,7 +79,7 @@ test("adds folders and new projects in Settings without waking Firstmate, opens 
         (repo) => repo.path === folder,
       ),
     ).toHaveLength(1);
-    await backToList(page);
+    await backToAddProject(page);
     const chosen = realpathSync(scratchDir("infinitary-add-chosen-folder-"));
     await app.evaluate(({ dialog }, path) => {
       dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [path] });
@@ -113,7 +114,7 @@ test("adds folders and new projects in Settings without waking Firstmate, opens 
     await expect(projectSettings(page, created.id)).toBeVisible();
     await assertSettingsFits(page);
     if (evidence) await page.screenshot({ path: join(evidence, "new-project-open.png") });
-    await backToList(page);
+    await backToAddProject(page);
     await add.getByRole("button", { name: "New project", exact: true }).click();
     await expect(taskKey).toHaveValue("");
     const keys = () => page.evaluate(() => window.infinitary.projects.list());
@@ -224,7 +225,7 @@ test("lists and adds GitHub repos using the app sign-in, filters and marks added
         JSON.stringify({ repo, requests: github.requests() }, null, 2),
       );
     }
-    await backToList(page);
+    await backToAddProject(page);
     await add.getByRole("button", { name: "GitHub repo", exact: true }).click();
     await add.getByLabel("Find a repo").fill("field");
     await expect(add.getByText("added", { exact: true })).toBeVisible();

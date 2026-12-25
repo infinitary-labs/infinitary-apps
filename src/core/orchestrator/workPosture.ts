@@ -20,6 +20,7 @@ export type PostureFacts = Witnesses & {
   blocked: boolean;
   /** The typed cut-off behind `accountHeld`, as the waiting line names it. */
   hold?: AccountHold;
+  costWait?: WorkPosture["costWait"];
   /** Its lane is failing at the provider: retried on its own, or stuck (docs/inbox.md). */
   atProvider?: "retrying" | "stuck";
   /** Beside `atProvider` `stuck`: the hold is the app stopping under its turn twice, not a provider (docs/inbox.md). */
@@ -52,7 +53,11 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
   if (record.status !== "active") return { state: "idle", reason: "inactive" };
   const facts = gather();
   if (facts.turnRunning) return { state: "active", reason: "turn" };
-  if (facts.liveJobs || (facts.clientJobs ?? 0) > 0) return { state: "active", reason: "job" };
+  const costWait = facts.costWait === undefined ? {} : { costWait: facts.costWait };
+  if (facts.liveJobs || (facts.clientJobs ?? 0) > 0)
+    return { state: "active", reason: "job", ...costWait };
+  if (facts.pendingSettle) return { state: "active", reason: "settlement" };
+  if (facts.costWait) return { state: "paused", reason: "captain", ...costWait };
   // A plan's critique moves the work while its card waits for it.
   const critique = record.delivery?.planCritique?.run;
   if (critique?.state === "running")
@@ -61,7 +66,6 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
       reason: "job",
       critique: critique.model ? { model: critique.model } : {},
     };
-  if (facts.pendingSettle) return { state: "active", reason: "settlement" };
   // A held lane is not evidence that its queued delivery can proceed.
   if (facts.accountHeld)
     return {
@@ -179,6 +183,7 @@ export type WorkPostureHost = {
   witnesses: IdleLadder["witnesses"];
   /** The account and cut-off a task's lane is held on (`IdleLadder.heldBy`). */
   heldBy: IdleLadder["heldBy"];
+  costWait?(taskId: string): WorkPosture["costWait"];
   /** A task's crewmate running here, when one runs. */
   runtime(taskId: string): TaskRuntime | undefined;
   /** What the task's put-off cards wait for (`PutOffs.postureOf`); absent = none is kept. */
@@ -233,6 +238,7 @@ export class WorkPostures {
     return this.options.tasks.projectedFact(record, this.postureInputs, () => {
       const runtime = this.host.runtime(record.id);
       const hold = this.holdOf(record);
+      const costWait = this.host.costWait?.(record.id);
       const stuck = this.options.inbox.stuck(record.id);
       const atProvider = stuck
         ? ("stuck" as const)
@@ -250,6 +256,7 @@ export class WorkPostures {
         observable: runtime?.session?.controlProfile.backgroundWork === "host",
         blocked: this.options.tasks.graph.flagsOf(record).blocked,
         ...(hold ? { hold } : {}),
+        ...(costWait ? { costWait } : {}),
         ...(atProvider ? { atProvider } : {}),
         ...(stuck?.crashes !== undefined ? { crashHeld: true as const } : {}),
         ...(putOffWait ? { putOffWait } : {}),

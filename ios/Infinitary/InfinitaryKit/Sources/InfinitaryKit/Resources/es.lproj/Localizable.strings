@@ -1001,6 +1001,7 @@
 "cardPlanCritique" = "Criticar";
 "cardPlanCritiqueAgain" = "Criticar de nuevo";
 "cardPlanCritiqueBlocked" = "Crítica: no se hizo, porque el crítico no pudo leer el plan: %1$@";
+"cardPlanCritiqueCostLimit" = "Este trabajo está detenido por su límite de gasto. Permite gastar más en la tarjeta del límite de gasto y vuelve a pulsar «Criticar».";
 "cardPlanCritiqueDone" = "Crítica: hecha con %1$@. Graves: %2$@. Para considerar: %3$@.";
 "cardPlanCritiqueEarlier" = "Crítica: hecha con %1$@, sobre una versión anterior de este plan.";
 "cardPlanCritiqueFailed" = "Crítica: no se hizo, porque la app no pudo iniciarla.";
@@ -1253,6 +1254,8 @@
 "cardThreadSettingChanged" = "cambiado";
 "cardThreadSettingsNote" = "Se enviaron al autor como contexto. Una respuesta nunca aprueba construir.";
 "cardThreadSettingsSent" = "Ajustes enviados con tu respuesta a las %1$@";
+"cardThreadWaitCostAnswer" = "Guardado, aún no enviado. Para continuar, permite gastar más en la tarjeta del límite de gasto.";
+"cardThreadWaitCostStart" = "Guardado, aún no enviado. Inicia la tarea detenida desde pendientes para volver a ver la tarjeta del límite de gasto.";
 "cardThreadWaitModelCredits" = "Guardado, aún sin enviar: el modelo de esta tarea necesita uso adicional en tu plan de %1$@, y está agotado. Le llega a %2$@ por sí solo en cuanto el uso adicional vuelva a tener margen o el plan se restablezca.";
 "cardThreadWaitReworkAuthor" = "Respondido. %1$@ todavía está actualizando esta tarjeta para la nueva versión, y vuelve a ti cuando termine.";
 "cardThreadWaitReworkChecks" = "Respondido. Las comprobaciones se están ejecutando en la nueva versión, y esta tarjeta vuelve a ti cuando terminen.";

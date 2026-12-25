@@ -1001,6 +1001,7 @@
 "cardPlanCritique" = "Critiquer";
 "cardPlanCritiqueAgain" = "Critiquer à nouveau";
 "cardPlanCritiqueBlocked" = "Critique : pas faite, car le critique n’a pas pu lire le plan : %1$@";
+"cardPlanCritiqueCostLimit" = "Ce travail est arrêté à sa limite de dépense. Autorisez une dépense supplémentaire sur la carte de limite de dépense, puis appuyez de nouveau sur « Critiquer ».";
 "cardPlanCritiqueDone" = "Critique : faite sur %1$@. Graves : %2$@. À considérer : %3$@.";
 "cardPlanCritiqueEarlier" = "Critique : faite sur %1$@, sur une version antérieure de ce plan.";
 "cardPlanCritiqueFailed" = "Critique : pas faite, car l’app n’a pas pu la démarrer.";
@@ -1253,6 +1254,8 @@
 "cardThreadSettingChanged" = "modifié";
 "cardThreadSettingsNote" = "Envoyés à l’auteur comme contexte. Une réponse n’autorise jamais à construire.";
 "cardThreadSettingsSent" = "Réglages envoyés avec votre réponse à %1$@";
+"cardThreadWaitCostAnswer" = "Enregistré, pas encore envoyé. Pour continuer, autorisez une dépense supplémentaire sur la carte de limite de dépense.";
+"cardThreadWaitCostStart" = "Enregistré, pas encore envoyé. Démarrez la tâche arrêtée depuis la réserve pour revoir la carte de limite de dépense.";
 "cardThreadWaitModelCredits" = "Enregistré, pas encore envoyé : le modèle de cette tâche a besoin d’utilisation supplémentaire sur votre forfait %1$@, et elle est épuisée. Le message part tout seul vers %2$@ dès que l’utilisation supplémentaire a de nouveau de la marge ou que le forfait se réinitialise.";
 "cardThreadWaitReworkAuthor" = "Réponse donnée. %1$@ met encore cette carte à jour pour la nouvelle version, et elle vous revient quand c’est fait.";
 "cardThreadWaitReworkChecks" = "Réponse donnée. Les vérifications sont en cours sur la nouvelle version, et cette carte vous revient quand elles se terminent.";

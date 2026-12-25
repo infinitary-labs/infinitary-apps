@@ -1001,6 +1001,7 @@
 "cardPlanCritique" = "Critique";
 "cardPlanCritiqueAgain" = "Critique again";
 "cardPlanCritiqueBlocked" = "Critique: not run, because the critic could not read the plan: %1$@";
+"cardPlanCritiqueCostLimit" = "This work is stopped at its cost limit. Allow more spending on the cost limit card, then press Critique again.";
 "cardPlanCritiqueDone" = "Critique: done on %1$@. Serious: %2$@. Worth raising: %3$@.";
 "cardPlanCritiqueEarlier" = "Critique: done on %1$@, on an earlier version of this plan.";
 "cardPlanCritiqueFailed" = "Critique: not run, because the app could not start it.";
@@ -1253,6 +1254,8 @@
 "cardThreadSettingChanged" = "changed";
 "cardThreadSettingsNote" = "Sent to the author as context. A reply never approves building.";
 "cardThreadSettingsSent" = "Settings sent with your reply at %1$@";
+"cardThreadWaitCostAnswer" = "Saved, not sent yet. To continue, allow more spending on the cost limit card.";
+"cardThreadWaitCostStart" = "Saved, not sent yet. Start the stopped task from the backlog to see the cost limit card again.";
 "cardThreadWaitModelCredits" = "Saved, not sent yet: this task's model needs extra usage on your %1$@ plan, and it is used up. It goes to %2$@ on its own once extra usage has room again or the plan resets.";
 "cardThreadWaitReworkAuthor" = "Answered. %1$@ is still updating this card for the new version, and it comes back to you when that is done.";
 "cardThreadWaitReworkChecks" = "Answered. Checks are running on the new version, and this card comes back to you when they finish.";

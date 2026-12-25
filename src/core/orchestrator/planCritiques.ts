@@ -344,7 +344,9 @@ export class PlanCritiques {
    * The press: records the critique as starting, draws the card again with
    * its line and without the button, sends it off the stack, writes its
    * started line in the card's thread and on the feed, and starts the
-   * critique behind it. The card comes back once the critique is in
+   * critique behind it. Under a standing cost hold, the press is refused
+   * instead so the plan card stays up with any typed words and the cost card
+   * comes up. The card comes back once the critique is in
    * (`critiqueHolds`); one that cannot start says why on the line and comes
    * back at once. Its choices stay the captain's either way, and the press
    * resolves nothing: its click answers with no choice.
@@ -355,6 +357,7 @@ export class PlanCritiques {
     if (!planner || !shown) return {};
     const open = planCritiqueOf(planner)?.run;
     if (open?.state === "running") return {};
+    if (this.core.costLimits.reask(planner.id)) throw new Error(m.cardPlanCritiqueCostLimit());
     const trimmed = words?.trim() || undefined;
     const now = this.core.now();
     recordCritiqueRun(this.tasks, planner.id, {

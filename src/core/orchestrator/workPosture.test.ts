@@ -542,4 +542,27 @@ describe("a held model group's wait words", () => {
       fixture.db.close();
     }
   });
+
+  it("lets a cost hold outrank a running plan critique", () => {
+    const fixture = record();
+    try {
+      const running = {
+        ...fixture.record,
+        status: "active" as const,
+        delivery: {
+          mode: "local-only" as const,
+          planCritique: {
+            run: { cardId: "plan-card", version: "v1", state: "running" as const, at: Date.now() },
+          },
+        },
+      };
+      expect(deriveWorkPosture(running, () => ({ ...base, costWait: "answer" }))).toEqual({
+        state: "paused",
+        reason: "captain",
+        costWait: "answer",
+      });
+    } finally {
+      fixture.db.close();
+    }
+  });
 });

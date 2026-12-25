@@ -1252,6 +1252,7 @@
     <string name="cardPlanCritique">Critique</string>
     <string name="cardPlanCritiqueAgain">Critique again</string>
     <string name="cardPlanCritiqueBlocked">Critique: not run, because the critic could not read the plan: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">This work is stopped at its cost limit. Allow more spending on the cost limit card, then press Critique again.</string>
     <string name="cardPlanCritiqueDone">Critique: done on %1$s. Serious: %2$s. Worth raising: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Critique: done on %1$s, on an earlier version of this plan.</string>
     <string name="cardPlanCritiqueFailed">Critique: not run, because the app could not start it.</string>
@@ -1584,6 +1585,8 @@
     </plurals>
     <string name="cardThreadSettingsNote">Sent to the author as context. A reply never approves building.</string>
     <string name="cardThreadSettingsSent">Settings sent with your reply at %1$s</string>
+    <string name="cardThreadWaitCostAnswer">Saved, not sent yet. To continue, allow more spending on the cost limit card.</string>
+    <string name="cardThreadWaitCostStart">Saved, not sent yet. Start the stopped task from the backlog to see the cost limit card again.</string>
     <string name="cardThreadWaitModelCredits">Saved, not sent yet: this task\'s model needs extra usage on your %1$s plan, and it is used up. It goes to %2$s on its own once extra usage has room again or the plan resets.</string>
     <string name="cardThreadWaitReworkAuthor">Answered. %1$s is still updating this card for the new version, and it comes back to you when that is done.</string>
     <string name="cardThreadWaitReworkChecks">Answered. Checks are running on the new version, and this card comes back to you when they finish.</string>

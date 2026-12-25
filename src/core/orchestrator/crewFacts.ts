@@ -646,12 +646,12 @@ export class CrewFacts {
   /**
    * What holds the lane (`laneHeld`), or undefined when nothing does, so
    * steer_crewmate answers a kept message with its real hold. A cost limit
-   * comes first: only the captain's answer on its card ends it.
+   * comes first: only a spending decision ends it.
    */
   laneHold(taskId: string): LaneHold | undefined {
     const record = this.core.options.tasks.get(taskId);
     // The task, or a task above it, passed its cost limit: nothing starts
-    // until the captain answers its card (docs/usage.md, "The cost limit").
+    // until the captain allows more spending (docs/usage.md, "The cost limit").
     const cost = this.core.costLimits.heldBy(taskId);
     if (cost)
       return {
@@ -659,7 +659,7 @@ export class CrewFacts {
         holder: cost.taskId,
         holderKey: this.core.options.tasks.get(cost.taskId)?.key || cost.taskId,
         limitUsd: cost.limitUsd,
-        cardId: costCardId(cost.taskId),
+        ...(this.core.costLimits.cardOpen(cost.taskId) ? { cardId: costCardId(cost.taskId) } : {}),
       };
     // Its turn's words wait for the person at its computer to say yes (`waitForYes`).
     const yes = this.yesWaits.get(taskId);

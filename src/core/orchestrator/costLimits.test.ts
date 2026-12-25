@@ -6,9 +6,14 @@
  * captain's words. Each case drives a real CrewSupervisor through the crew
  * harness (tests/helpers/crewHarness.ts) over a real usage ledger.
  */
+import { onStage } from "@shared/cards";
 import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
+import * as m from "@shared/i18n/messages.generated";
+import { isPlanCritique, PLAN_CRITIQUE_ACTION } from "@shared/planCritique";
+import { threadWait } from "@shared/threadWait";
 import { describe, expect, it, vi } from "vitest";
 import {
+  endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -20,6 +25,7 @@ import type { FakeSessionOptions } from "../../../tests/helpers/fakeSession";
 import { heldSteerText } from "../pi/crewTools";
 import { CostLimitStore } from "../storage/costLimitStore";
 import { UsageStore } from "../storage/usageStore";
+import { seedTask } from "../tasks/seedTask";
 import { costCardId } from "./costLimits";
 
 fakeCrewTimersEachTest();
@@ -38,13 +44,14 @@ function safelyStoppingCrewmate(options: FakeSessionOptions = {}) {
   return Object.assign(crewmate, { stops });
 }
 
-function costSetup() {
+function costSetup(crewmates: ReturnType<typeof fakeCrewmate>[] = []) {
   const crewmate = safelyStoppingCrewmate({
     model: { provider: "anthropic", id: "claude-opus-5-5" },
   });
   let usage: UsageStore | undefined;
   let store: CostLimitStore | undefined;
   const h = setup(crewmate, {
+    crewmates,
     costLimits: (db) => {
       usage = new UsageStore(db);
       store = new CostLimitStore(db);
@@ -76,13 +83,18 @@ function costSetup() {
   };
 }
 
-async function heldTask() {
-  const h = costSetup();
+async function heldTask(
+  notes: readonly string[] = [],
+  crewmates: ReturnType<typeof fakeCrewmate>[] = [],
+) {
+  const h = costSetup(crewmates);
   const { taskId } = await h.supervisor.intake.commission({
     title: "Rewrite the importer",
     intent: intentOf("rewrite the importer"),
   });
   await tick();
+  for (const title of notes)
+    await h.specs[0]?.onCard?.({ title, body: "<p>A sample note.</p>", actions: [] });
   h.respond(30);
   expect(h.cards().find((card) => card.id === costCardId(taskId))).toBeUndefined();
   h.respond(21.5);
@@ -176,9 +188,175 @@ describe("CostLimits", () => {
     await tick();
     expect(h.tasks.get(h.taskId)?.backlogSince).not.toBeNull();
     expect(h.tasks.get(h.taskId)?.status).toBe("active");
-    expect(h.store().hold(h.taskId)).toBeUndefined();
+    expect(h.store().hold(h.taskId)).toMatchObject({ limitUsd: 50, spentUsd: 51.5 });
     expect(h.workspace.removeTaskWorktree).not.toHaveBeenCalled();
     await h.supervisor.disposeAll();
+  });
+
+  it.each(["allow-more", "no-limit"] as const)(
+    "keeps a reply and Got it after Stop here until Start re-asks and %s releases them",
+    async (approve) => {
+      const h = await heldTask(["The importer report", "A note on the importer"]);
+      try {
+        const costId = costCardId(h.taskId);
+        const cards = () => h.cards().filter((card) => card.id === costId);
+        const replyCard = () => h.cards().find((card) => card.title === "The importer report");
+        const note = replyCard();
+        const ack = h.cards().find((card) => card.title === "A note on the importer");
+        if (!note || !ack) throw new Error("The task did not emit both notes");
+        h.crewmate.stops[0]?.();
+        await tick();
+        const prompts = h.crewmate.promptCalls.length;
+        const reply = "Which input files does it accept?";
+        h.supervisor.cardActions.act(costId, "stop-here");
+        await tick();
+        expect(cards()).toHaveLength(0);
+        h.supervisor.cardActions.replyToCard(note.id, reply);
+        await tick();
+        expect(h.crewmate.promptCalls).toHaveLength(prompts);
+        expect(cards()).toHaveLength(0);
+        h.supervisor.pressNote(ack.id);
+        await tick();
+        expect(h.cards().some((card) => card.id === ack.id)).toBe(false);
+        expect(h.crewmate.promptCalls).toHaveLength(prompts);
+        expect(cards()).toHaveLength(0);
+
+        const waitingCard = replyCard();
+        const record = h.tasks.get(h.taskId);
+        if (!waitingCard || !record) throw new Error("The stopped task lost its work");
+        const held = heldSteerText(h.taskId, h.supervisor.facts.laneHold(h.taskId));
+        expect(held).toContain("Start it from the backlog");
+        expect(held).not.toContain(costId);
+        expect(threadWait(waitingCard, h.supervisor.postures.workPosture(record))).toEqual({
+          on: "cost-limit",
+          next: "start",
+        });
+        h.supervisor.hostOps.startFromBacklog(record, "captain");
+        await tick();
+        expect(cards()).toHaveLength(1);
+        expect(h.crewmate.promptCalls).toHaveLength(prompts);
+        h.supervisor.cardActions.act(costId, approve);
+        await tick();
+        expect(h.store().hold(h.taskId)).toBeUndefined();
+        expect(cards()).toHaveLength(0);
+        expect(h.crewmate.promptCalls).toHaveLength(prompts + 1);
+        expect(h.crewmate.promptCalls.at(-1)).toContain(reply);
+        expect(h.crewmate.promptCalls.at(-1)).toContain("pressed Got it");
+        expect(h.crewmate.promptCalls.at(-1)).toContain("the captain let it go on");
+      } finally {
+        await h.supervisor.disposeAll();
+      }
+    },
+  );
+
+  it("asks on the parent hold once when its stopped part and parent start", async () => {
+    const h = await heldTask();
+    try {
+      const part = seedTask(h.tasks, {
+        id: "part",
+        title: "Importer tests",
+        status: "idle",
+        parentId: h.taskId,
+      });
+      const costId = costCardId(h.taskId);
+      h.crewmate.stops[0]?.();
+      await tick();
+      h.supervisor.cardActions.act(costId, "stop-here");
+      await tick();
+      const stoppedPart = h.tasks.get(part.id);
+      const stoppedParent = h.tasks.get(h.taskId);
+      if (!stoppedPart || !stoppedParent) throw new Error("The stopped family lost its work");
+      expect(stoppedPart.backlogSince).not.toBeNull();
+      expect(stoppedParent.backlogSince).not.toBeNull();
+      const prompts = h.crewmate.promptCalls.length;
+      h.supervisor.hostOps.startFromBacklog(stoppedPart, "captain");
+      await tick();
+      const card = h.cards().find((card) => card.id === costId);
+      expect(card?.taskId).toBe(h.taskId);
+      h.supervisor.hostOps.startFromBacklog(stoppedParent, "firstmate");
+      await tick();
+      expect(h.cards().filter((card) => card.id.startsWith("card-cost-"))).toEqual([card]);
+      expect(h.crewmate.promptCalls).toHaveLength(prompts);
+    } finally {
+      await h.supervisor.disposeAll();
+    }
+  });
+
+  it.each(["sweep", "captain", "firstmate"] as const)(
+    "keeps a never-started part queued under its parent's cost hold on %s",
+    async (source) => {
+      const h = await heldTask();
+      try {
+        const part = seedTask(h.tasks, {
+          id: "queued-part",
+          title: "Importer tests",
+          status: "queued",
+          parentId: h.taskId,
+          intent: intentOf("test the importer"),
+          startPolicy: source === "sweep" ? "when-ready" : "on-request",
+        });
+        const costId = costCardId(h.taskId);
+        h.crewmate.stops[0]?.();
+        await tick();
+        h.supervisor.cardActions.act(costId, "stop-here");
+        await tick();
+        const count = h.crewmate.promptCalls.length;
+        if (source === "sweep") {
+          h.tasks.starts.recordGo(part.id, "captain", { text: "Run the importer tests." }, false);
+          await h.supervisor.starts.dispatchQueuedTask(part.id);
+        } else {
+          await h.supervisor.starts.startQueuedNow(part.id, {
+            audience: source === "captain" ? "captain" : "tool",
+            direct: true,
+          });
+        }
+        await tick();
+        expect(h.tasks.get(part.id)?.status).toBe("open");
+        expect(h.crewmate.promptCalls).toHaveLength(count);
+        expect(h.cards().filter((card) => card.id === costId)).toHaveLength(
+          source === "sweep" ? 0 : 1,
+        );
+      } finally {
+        await h.supervisor.disposeAll();
+      }
+    },
+  );
+
+  it("sends a directly started part's brief once, only after Allow more", async () => {
+    const reviewer = fakeCrewmate({ sessionId: "review-session" });
+    const h = await heldTask([], [reviewer]);
+    try {
+      h.crewmate.stops[0]?.();
+      await tick();
+      const part = seedTask(h.tasks, {
+        id: "review",
+        title: "Review the importer",
+        status: "idle",
+        parentId: h.taskId,
+      });
+      const brief = "Check which input formats the importer supports.";
+      await h.supervisor.starts.startTask({
+        taskId: part.id,
+        title: part.title,
+        brief,
+        repoId: null,
+        routed: undefined,
+        fresh: true,
+      });
+      await tick();
+      expect(reviewer.promptCalls).toHaveLength(0);
+      expect(h.inbox.pending(part.id)).toHaveLength(1);
+
+      h.supervisor.cardActions.act(costCardId(h.taskId), "allow-more");
+      await tick();
+      expect(reviewer.promptCalls).toEqual([expect.stringContaining(brief)]);
+      reviewer.finishPrompt();
+      await tick();
+      expect(h.inbox.pending(part.id)).toHaveLength(0);
+      expect(reviewer.promptCalls).toHaveLength(1);
+    } finally {
+      await h.supervisor.disposeAll();
+    }
   });
 
   it("lets the captain's words set another amount, which lifts a hold it now clears", async () => {
@@ -478,6 +656,63 @@ describe("CostLimits", () => {
     expect(() => h.supervisor.cards.close(costCardId(h.taskId), { kind: "firstmate" })).not.toThrow(
       /Decline/,
     );
+    await h.supervisor.disposeAll();
+  });
+
+  it("keeps the plan card on the stack and re-asks on the cost card when Critique is pressed after Stop here", async () => {
+    const critic = fakeCrewmate();
+    const h = costSetup([critic]);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Plan the importer",
+      intent: {
+        ...intentOf("plan the importer"),
+        constraints: [{ kind: "read-only" }],
+      },
+      shape: { kind: "plan" },
+    });
+    await tick();
+    await h.specs[0]?.onCard?.({
+      id: "importer-plan",
+      title: "Plan: build the importer",
+      body: "<p>Build the importer.</p>",
+      actions: [
+        { id: "build", label: "Build it", default: true },
+        { id: "later", label: "Save and defer" },
+      ],
+    } as never);
+    await endTurn(h.crewmate, taskId, "The plan is up.");
+    await tick();
+    h.respond(51.42);
+    await tick();
+    h.crewmate.stops[0]?.();
+    await tick();
+    h.supervisor.cardActions.act(costCardId(taskId), "stop-here");
+    await tick();
+
+    const planCard = h
+      .cards()
+      .find((card) => card.taskId === taskId && card.id !== costCardId(taskId));
+    if (!planCard) throw new Error("expected plan card on stack");
+    expect(onStage(planCard)).toBe(true);
+
+    expect(() =>
+      h.supervisor.cardActions.act(planCard.id, PLAN_CRITIQUE_ACTION, "chrome", {
+        answers: [
+          { name: "anything_else", values: [], changed: true, written: "Check edge cases" },
+        ],
+      }),
+    ).toThrow(m.cardPlanCritiqueCostLimit());
+    await tick();
+
+    const afterPlan = h.supervisor.cards.snapshot().find((card) => card.id === planCard.id);
+    if (!afterPlan) throw new Error("expected plan card after Critique press");
+    expect(onStage(afterPlan)).toBe(true);
+    expect(h.tasks.get(taskId)?.delivery?.planCritique?.run).toBeUndefined();
+    expect(h.cards().filter((card) => card.id === costCardId(taskId))).toHaveLength(1);
+    expect(
+      h.tasks.graph.children(taskId).filter((child) => isPlanCritique(child.shape)),
+    ).toHaveLength(0);
+    expect(critic.promptCalls).toHaveLength(0);
     await h.supervisor.disposeAll();
   });
 });

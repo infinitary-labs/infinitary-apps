@@ -1068,6 +1068,7 @@ public enum PhoneMessages {
     public static func `cardPlanCritique`() -> String { PhoneWords.format("cardPlanCritique", []) }
     public static func `cardPlanCritiqueAgain`() -> String { PhoneWords.format("cardPlanCritiqueAgain", []) }
     public static func `cardPlanCritiqueBlocked`(`reason`: String) -> String { PhoneWords.format("cardPlanCritiqueBlocked", [`reason`]) }
+    public static func `cardPlanCritiqueCostLimit`() -> String { PhoneWords.format("cardPlanCritiqueCostLimit", []) }
     public static func `cardPlanCritiqueDone`(`model`: String, `serious`: String, `worthRaising`: String) -> String { PhoneWords.format("cardPlanCritiqueDone", [`model`, `serious`, `worthRaising`]) }
     public static func `cardPlanCritiqueEarlier`(`model`: String) -> String { PhoneWords.format("cardPlanCritiqueEarlier", [`model`]) }
     public static func `cardPlanCritiqueFailed`() -> String { PhoneWords.format("cardPlanCritiqueFailed", []) }
@@ -1340,6 +1341,8 @@ public enum PhoneMessages {
     public static func `cardThreadSettingsCount`(`count`: Int) -> String { PhoneWords.format("cardThreadSettingsCount", [`count`]) }
     public static func `cardThreadSettingsNote`() -> String { PhoneWords.format("cardThreadSettingsNote", []) }
     public static func `cardThreadSettingsSent`(`time`: String) -> String { PhoneWords.format("cardThreadSettingsSent", [`time`]) }
+    public static func `cardThreadWaitCostAnswer`() -> String { PhoneWords.format("cardThreadWaitCostAnswer", []) }
+    public static func `cardThreadWaitCostStart`() -> String { PhoneWords.format("cardThreadWaitCostStart", []) }
     public static func `cardThreadWaitModelCredits`(`provider`: String, `who`: String) -> String { PhoneWords.format("cardThreadWaitModelCredits", [`provider`, `who`]) }
     public static func `cardThreadWaitReworkAuthor`(`who`: String) -> String { PhoneWords.format("cardThreadWaitReworkAuthor", [`who`]) }
     public static func `cardThreadWaitReworkChecks`() -> String { PhoneWords.format("cardThreadWaitReworkChecks", []) }
@@ -10831,6 +10834,7 @@ extension PhoneWords {
         "cardPlanCritique": [],
         "cardPlanCritiqueAgain": [],
         "cardPlanCritiqueBlocked": ["reason"],
+        "cardPlanCritiqueCostLimit": [],
         "cardPlanCritiqueDone": ["model", "serious", "worthRaising"],
         "cardPlanCritiqueEarlier": ["model"],
         "cardPlanCritiqueFailed": [],
@@ -11103,6 +11107,8 @@ extension PhoneWords {
         "cardThreadSettingsCount": ["count"],
         "cardThreadSettingsNote": [],
         "cardThreadSettingsSent": ["time"],
+        "cardThreadWaitCostAnswer": [],
+        "cardThreadWaitCostStart": [],
         "cardThreadWaitModelCredits": ["provider", "who"],
         "cardThreadWaitReworkAuthor": ["who"],
         "cardThreadWaitReworkChecks": [],

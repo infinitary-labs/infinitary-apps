@@ -1314,6 +1314,7 @@
     <string name="cardPlanCritique">Criticar</string>
     <string name="cardPlanCritiqueAgain">Criticar de novo</string>
     <string name="cardPlanCritiqueBlocked">Crítica: não feita, porque o crítico não conseguiu ler o plano: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">Este trabalho está parado no limite de gastos. Permita mais gastos no cartão do limite de gastos e pressione \"Criticar\" novamente.</string>
     <string name="cardPlanCritiqueDone">Crítica: feita no %1$s. Graves: %2$s. A considerar: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Crítica: feita no %1$s, sobre uma versão anterior deste plano.</string>
     <string name="cardPlanCritiqueFailed">Crítica: não feita, porque o app não conseguiu iniciá-la.</string>
@@ -1666,6 +1667,8 @@
     </plurals>
     <string name="cardThreadSettingsNote">Enviado ao autor como contexto. Uma resposta nunca aprova a construção.</string>
     <string name="cardThreadSettingsSent">Ajustes enviados com sua resposta às %1$s</string>
+    <string name="cardThreadWaitCostAnswer">Salvo, ainda não enviado. Para continuar, permita mais gastos no cartão do limite de gastos.</string>
+    <string name="cardThreadWaitCostStart">Salvo, ainda não enviado. Inicie a tarefa parada no backlog para ver o cartão do limite de gastos novamente.</string>
     <string name="cardThreadWaitModelCredits">Salvo, ainda não enviado: o modelo desta tarefa precisa de uso extra no seu plano %1$s, e ele acabou. Vai para %2$s sozinho assim que o uso extra tiver espaço de novo ou o plano for renovado.</string>
     <string name="cardThreadWaitReworkAuthor">Respondido. %1$s ainda está atualizando este cartão para a nova versão, e ele volta para você quando terminar.</string>
     <string name="cardThreadWaitReworkChecks">Respondido. As verificações estão em execução na nova versão, e este cartão volta para você quando terminarem.</string>

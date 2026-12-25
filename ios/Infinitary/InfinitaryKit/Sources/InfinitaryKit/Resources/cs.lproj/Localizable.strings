@@ -1001,6 +1001,7 @@
 "cardPlanCritique" = "Kritizovat";
 "cardPlanCritiqueAgain" = "Znovu kritizovat";
 "cardPlanCritiqueBlocked" = "Kritika: neproběhla, protože kritik nemohl plán přečíst: %1$@";
+"cardPlanCritiqueCostLimit" = "Tato práce je zastavena na limitu nákladů. Povolte vyšší výdaje na kartě limitu nákladů a pak znovu stiskněte „Kritizovat“.";
 "cardPlanCritiqueDone" = "Kritika: dokončena modelem %1$@. Závažné: %2$@. Stojí za zmínku: %3$@.";
 "cardPlanCritiqueEarlier" = "Kritika: dokončena modelem %1$@ u dřívější verze tohoto plánu.";
 "cardPlanCritiqueFailed" = "Kritika: neproběhla, protože ji aplikace nemohla spustit.";
@@ -1253,6 +1254,8 @@
 "cardThreadSettingChanged" = "změněno";
 "cardThreadSettingsNote" = "Odesláno autorovi jako kontext. Odpověď nikdy neschvaluje realizaci.";
 "cardThreadSettingsSent" = "Nastavení odesláno s vaší odpovědí v %1$@";
+"cardThreadWaitCostAnswer" = "Uloženo, zatím neodesláno. Chcete-li pokračovat, povolte vyšší výdaje na kartě limitu nákladů.";
+"cardThreadWaitCostStart" = "Uloženo, zatím neodesláno. Spusťte zastavený úkol z backlogu, aby se karta limitu nákladů znovu zobrazila.";
 "cardThreadWaitModelCredits" = "Uloženo, zatím neodesláno: model tohoto úkolu potřebuje využití navíc ve vašem tarifu %1$@ a to je vyčerpané. Jakmile bude využití navíc znovu k dispozici nebo se tarif obnoví, dostane zprávu automaticky %2$@.";
 "cardThreadWaitReworkAuthor" = "Zodpovězeno. %1$@ ještě tuto kartu upravuje pro novou verzi; až bude hotovo, karta se vám vrátí.";
 "cardThreadWaitReworkChecks" = "Zodpovězeno. Na nové verzi běží kontroly a tato karta se vám vrátí, až doběhnou.";

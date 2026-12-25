@@ -172,9 +172,11 @@ export class CrewTurns {
       return;
     }
     this.core.options.tasks.recordBrief(task.id, brief, inboxIds[0]);
-    if (task.turn.takeStop()) {
+    const stopped = task.turn.takeStop();
+    if (stopped || this.core.costLimits.heldBy(task.id)) {
       this.core.options.inbox.reparkUndelivered(task.turn.takeRows());
-      task.turn.rest("stopped");
+      // A cost hold gates delivery itself; a stopped turn still needs an explicit admission.
+      task.turn.rest(stopped ? "stopped" : "idle");
       this.core.options.tasks.turns.setActivity(task.id, "idle");
       this.turnEnded(task.id);
       this.core.facts.broadcastCrewCounts();

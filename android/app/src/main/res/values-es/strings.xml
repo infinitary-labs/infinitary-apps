@@ -1314,6 +1314,7 @@
     <string name="cardPlanCritique">Criticar</string>
     <string name="cardPlanCritiqueAgain">Criticar de nuevo</string>
     <string name="cardPlanCritiqueBlocked">Crítica: no se hizo, porque el crítico no pudo leer el plan: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">Este trabajo está detenido por su límite de gasto. Permite gastar más en la tarjeta del límite de gasto y vuelve a pulsar «Criticar».</string>
     <string name="cardPlanCritiqueDone">Crítica: hecha con %1$s. Graves: %2$s. Para considerar: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Crítica: hecha con %1$s, sobre una versión anterior de este plan.</string>
     <string name="cardPlanCritiqueFailed">Crítica: no se hizo, porque la app no pudo iniciarla.</string>
@@ -1666,6 +1667,8 @@
     </plurals>
     <string name="cardThreadSettingsNote">Se enviaron al autor como contexto. Una respuesta nunca aprueba construir.</string>
     <string name="cardThreadSettingsSent">Ajustes enviados con tu respuesta a las %1$s</string>
+    <string name="cardThreadWaitCostAnswer">Guardado, aún no enviado. Para continuar, permite gastar más en la tarjeta del límite de gasto.</string>
+    <string name="cardThreadWaitCostStart">Guardado, aún no enviado. Inicia la tarea detenida desde pendientes para volver a ver la tarjeta del límite de gasto.</string>
     <string name="cardThreadWaitModelCredits">Guardado, aún sin enviar: el modelo de esta tarea necesita uso adicional en tu plan de %1$s, y está agotado. Le llega a %2$s por sí solo en cuanto el uso adicional vuelva a tener margen o el plan se restablezca.</string>
     <string name="cardThreadWaitReworkAuthor">Respondido. %1$s todavía está actualizando esta tarjeta para la nueva versión, y vuelve a ti cuando termine.</string>
     <string name="cardThreadWaitReworkChecks">Respondido. Las comprobaciones se están ejecutando en la nueva versión, y esta tarjeta vuelve a ti cuando terminen.</string>

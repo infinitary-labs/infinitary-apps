@@ -1376,6 +1376,7 @@
     <string name="cardPlanCritique">Krytyka</string>
     <string name="cardPlanCritiqueAgain">Skrytykuj ponownie</string>
     <string name="cardPlanCritiqueBlocked">Krytyka: nie uruchomiono, bo krytyk nie mógł odczytać planu: %1$s</string>
+    <string name="cardPlanCritiqueCostLimit">Ta praca jest zatrzymana na limicie kosztów. Zezwól na dalsze wydatki na karcie limitu kosztów, a potem ponownie naciśnij „Krytyka”.</string>
     <string name="cardPlanCritiqueDone">Krytyka: gotowa, model %1$s. Poważne: %2$s. Warte poruszenia: %3$s.</string>
     <string name="cardPlanCritiqueEarlier">Krytyka: gotowa, model %1$s, dla wcześniejszej wersji tego planu.</string>
     <string name="cardPlanCritiqueFailed">Krytyka: nie uruchomiono, bo aplikacja nie mogła jej rozpocząć.</string>
@@ -1748,6 +1749,8 @@
     </plurals>
     <string name="cardThreadSettingsNote">Wysłane autorowi jako kontekst. Odpowiedź nigdy nie zatwierdza budowania.</string>
     <string name="cardThreadSettingsSent">Ustawienia wysłane z twoją odpowiedzią o %1$s</string>
+    <string name="cardThreadWaitCostAnswer">Zapisano, jeszcze nie wysłano. Aby kontynuować, zezwól na dalsze wydatki na karcie limitu kosztów.</string>
+    <string name="cardThreadWaitCostStart">Zapisano, jeszcze nie wysłano. Uruchom zatrzymane zadanie z backlogu, aby ponownie zobaczyć kartę limitu kosztów.</string>
     <string name="cardThreadWaitModelCredits">Zapisano, jeszcze nie wysłano: model tego zadania wymaga dodatkowego użycia w twoim planie %1$s, a jest ono wyczerpane. %2$s dostanie wiadomość automatycznie, gdy dodatkowe użycie znów będzie dostępne albo plan się zresetuje.</string>
     <string name="cardThreadWaitReworkAuthor">Odpowiedź wysłana. %1$s nadal aktualizuje tę kartę do nowej wersji – karta wróci do ciebie, gdy to się skończy.</string>
     <string name="cardThreadWaitReworkChecks">Odpowiedź wysłana. Kontrole nowej wersji trwają – karta wróci do ciebie, gdy się zakończą.</string>

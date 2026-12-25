@@ -1062,6 +1062,7 @@ cardPicturesUnreadWaits	model
 cardPlanCritique		
 cardPlanCritiqueAgain		
 cardPlanCritiqueBlocked	reason	
+cardPlanCritiqueCostLimit		
 cardPlanCritiqueDone	model,serious,worthRaising	
 cardPlanCritiqueEarlier	model	
 cardPlanCritiqueFailed		
@@ -1334,6 +1335,8 @@ cardThreadSettingChanged
 cardThreadSettingsCount	count	count
 cardThreadSettingsNote		
 cardThreadSettingsSent	time	
+cardThreadWaitCostAnswer		
+cardThreadWaitCostStart		
 cardThreadWaitModelCredits	provider,who	
 cardThreadWaitReworkAuthor	who	
 cardThreadWaitReworkChecks		

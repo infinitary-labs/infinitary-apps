@@ -998,7 +998,7 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    An item GitHub left unanswered stays owed: it is read once a Pacific day for each outside act, and again only after a new one or when its batch did not finish.
    It starts at most 25 batches of 20 in one run and 60 in a day, counted in a run artifact that names each attempt it counts; the rest wait for a later run.
    When it has batches to start, it installs Claude Code and checks that it starts with each role's settings, holding no token (`start-check.mjs`); a failed check fails the run there, before any batch is counted or read.
-   The run's last job, which starts even when a batch failed, keeps the window and the items read in a run artifact (`cursor.mjs`): an item counts as read once its batch went through steps 2 to 5.
+   The run's last job, which starts even when a batch failed, keeps the window and the items read in a run artifact (`cursor.mjs`): an item counts as read once its batch went through steps 2 to 6.
    When a step of a batch fails, gives no usable answer or is stopped at its time limit, the batch's items are read once more by a later run the same day, and no other batch is read again with them.
    A post job that failed or was stopped counts as every batch of the run not finishing, and an issue it already answered or labeled is owed nothing more.
    After a second failure at the same outside act they are left unread until a new one or the next Pacific day, so a batch that always fails cannot use up the day's batches.

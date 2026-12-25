@@ -806,7 +806,16 @@ describe("the signed channel workflow", () => {
           if (ended.status !== 0) break;
           outputs[each.id ?? ""] = { outputs: outputsOf(output) };
           const pid = Number(outputs["notary-start"]?.outputs.pid);
-          if (killed && each.id === "notary-start") process.kill(pid, "SIGKILL");
+          // The start returns before its background process has opened the log
+          // the wait step prints: killed earlier, the job would stop on the missing log.
+          if (killed && each.id === "notary-start") {
+            const kill = 'until [[ -e "$1" ]]; do sleep 0.02; done; kill -KILL "$2"';
+            const opened = join(temp, "notary/log");
+            const sent = spawnSync("bash", ["-c", kill, "kill", opened, `${pid}`], {
+              timeout: 8_000,
+            });
+            expect(sent.status, "the background submission opened its log").toBe(0);
+          }
         }
         // Lets a submission still waiting end, as the runner ends it with the job.
         writeFileSync(checked, "");

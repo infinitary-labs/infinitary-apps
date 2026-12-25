@@ -88883,6 +88883,9 @@
           "ok": {
             "type": "boolean",
             "const": true
+          },
+          "heardAt": {
+            "type": "number"
           }
         },
         "required": [

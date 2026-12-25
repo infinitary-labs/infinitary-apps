@@ -1,11 +1,30 @@
 # Speech a phone sends on a call
 
 A phone sends each piece of speech, 100 ms long, without waiting for the home's answer to an earlier one.
-It drops new speech only past two seconds of pieces it has not written out to the network (`unsentPieces` in `PhoneCall.swift`, `UNSENT_PIECES` in `PhoneCall.kt`); what the phone's system already took to send comes on top of those two seconds.
-The home's answers do not count: they come in order behind whatever the home is sending the phone, so a task board of a few megabytes holds them back for seconds while the home hears each piece on time.
-On iOS the WebSocket's send returns once a piece is written out; OkHttp on Android says only how much still waits, which `PhoneSocket.written` reads until the piece has gone.
+It counts the pieces the home has not answered, and past a limit it drops new speech rather than have it heard late (`PhoneSpeechOnItsWay` in `PhoneCall.swift` and `PhoneCall.kt`, one rule in both):
+
+- Up to 20 pieces, two seconds of speech, every piece leaves.
+- Past those, up to 60 more leave while no answer comes.
+- An answer to a piece the home heard on time brings the 60 back, and so does having fewer than 10 pieces left to answer.
+- An answer to a piece the home heard late, with 20 or more still to answer, leaves only as many more as left past the 20 so far, at most 20, for a stall that ends to catch up in. After them a new piece leaves only when fewer than 20 wait.
+
+The home's answers are the phone's only word of what arrived, and they come in order behind whatever the home is sending the phone.
+A task board of a few megabytes holds them back for seconds while the home hears each piece on time, so while no answer comes the phone cannot tell a stalled upload from a long board, and it keeps sending.
+Speech is lost once either has lasted eight seconds with no answer.
+
+Each answer says when the home heard its piece (`heardAt`, `src/shared/contract-changes/call-speech-heard-at.md`), which tells the two apart as soon as one comes.
+The home's clock and the phone's share only their pace, so the phone takes the piece that was heard soonest as one heard on time, and a piece heard a second or more later than that as late.
+An older home says nothing, and the phone then takes every answer that comes while 20 pieces still wait as one of a slow upload.
+
+Speech needs an upload of about 43 KB a second.
+A slower one can never carry every word, so the phone drops single pieces and the rest is heard a few seconds late: 20 pieces at the speed of the upload, 2.9 s at 30 KB a second and 4.4 s at 20.
+
+What the phone's system has taken to send is no measure of this.
+A connection through Tailscale in the app takes about a megabyte, over 20 s of speech, before a send waits.
+A call that held back only speech its system had not taken yet ran over a minute late on a slow upload, and ended when the phone then heard nothing from the home for 20 s.
 
 In a call trace (`docs/live-voice.md`, "The call trace"), a `piece` line whose `ms` comes much more than 0.1 s after the last one's, with no burst of pieces behind it, is speech a phone never sent.
 
-`PhoneCallTests` (iOS) and `PhoneCallTest` (Android) check that every piece leaves while the home's answers never come, and that past two seconds the network has not taken, new speech is dropped until it does.
-`PhoneSocketTest` (Android) holds `written` against a computer that stops reading.
+`PhoneCallTests` (iOS) and `PhoneCallTest` (Android) check on a phone's own session that seven seconds of speech leave while no answer comes, twice in one call, that ten seconds leave when a few answers come between two long waits, and that a stall stops it at eight until answers come.
+They also check the rule alone, with a home that says when it heard each piece and one that does not: over uploads that carry from a fifth to nine tenths of the speech, no more than 20 pieces stay on their way, and a stall of five seconds loses nothing.
+`core.connection.test.ts` checks the home's clock over the real connection.

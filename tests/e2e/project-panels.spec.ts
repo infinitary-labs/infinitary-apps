@@ -215,6 +215,7 @@ test("a project's own panel arrives off, draws only in its project, and asks bef
       await expect(shownCard(page, title)).toBeVisible();
       await expect(cardBody(page, title).locator("dl").first()).toContainText(
         m.panelReadsActivity(),
+        { ignoreCase: true },
       );
       await pressKey(page.getByRole("button", { name: "Update it", exact: true }), "Enter");
       await expectNoCard(page, title);

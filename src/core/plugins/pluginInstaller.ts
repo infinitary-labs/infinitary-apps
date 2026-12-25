@@ -123,9 +123,6 @@ function refused(why: ListedRefusal, said: string): InstallAnswer {
   return { state: "refused", why, said: `Not added: ${said}` };
 }
 
-/** A runbook's text past this is named with its size alone: a listed one holds 300,000 characters at most. */
-const LOOK_TEXT_CAP = 2 * 1024 * 1024;
-
 export type PluginCards = {
   raise: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => void;
   withdraw: (id: string, reason: string) => void;
@@ -879,13 +876,10 @@ async function readableFiles(dir: string) {
     .map((entry) => relative(dir, join(entry.parentPath, entry.name)).split(sep).join("/"))
     .sort();
   const files: { name: string; size: number; text?: string }[] = [];
-  let carried = 0;
   for (const name of names) {
     const bytes = await readFile(join(dir, ...name.split("/")));
     const text = isUtf8(bytes) && !bytes.includes(0) ? bytes.toString("utf8") : undefined;
-    const fits = text !== undefined && carried + bytes.length <= LOOK_TEXT_CAP;
-    if (fits) carried += bytes.length;
-    files.push({ name, size: bytes.length, ...(fits ? { text } : {}) });
+    files.push({ name, size: bytes.length, ...(text === undefined ? {} : { text }) });
   }
   return files;
 }

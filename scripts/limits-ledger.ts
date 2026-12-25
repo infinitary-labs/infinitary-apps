@@ -326,11 +326,6 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the read stops past 16 MiB, about forty thousand listings, and counts as out of reach; the last reading is kept, and a list that outgrows it moves to an index in parts",
     ),
   },
-  "src/core/plugins/pluginInstaller.ts": {
-    LOOK_TEXT_CAP: physical(
-      "a look's files cross to the window in one message; a file past 2 MiB of text in all is named with its size, and the repository link opens it",
-    ),
-  },
   "src/core/tailscale/tailscaleService.ts": {
     HEADER_MAX_BYTES: physical(
       "matches the 4 KiB LimitReader on the private loopback control channel; oversized headers close the local socket",

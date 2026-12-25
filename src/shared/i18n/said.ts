@@ -15,8 +15,9 @@ import { MESSAGE_FILLS, MESSAGES, type MessageName } from "./messages.generated.
  * captain or the crew wrote), a count, a time of day worded where it is
  * shown, or another message with its own fills: one level deep, so the
  * shape stays plain data any reader can check. A list of the app's own names
- * fills a blank as such a message too (`saidList`), and so does a tally of
- * messages that each fill their own blanks (`saidTally`).
+ * fills a blank as such a message too, or is a line of its own (`saidList`),
+ * and a tally of messages that each fill their own blanks fills one
+ * (`saidTally`).
  */
 
 /** A time of day, worded where it is shown ("3:12 PM"). */

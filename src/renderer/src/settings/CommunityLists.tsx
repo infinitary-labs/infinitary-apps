@@ -568,7 +568,7 @@ function Refused({ words, onRetry }: { words: string; onRetry?: () => void }) {
   );
 }
 
-/** A runbook's files, each opening as text; a picture, or text too long to carry, is named with its size. */
+/** A runbook's files, each opening as text; a picture is named with its size. */
 function Files({
   name,
   files,

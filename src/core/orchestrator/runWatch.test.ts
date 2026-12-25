@@ -3,8 +3,10 @@ import { rowWrites } from "../../../tests/helpers/rowWrites";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { ForgeAllowanceSpent, ForgeError } from "../forge";
 import { openInMemoryDatabase } from "../storage/db";
+import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { quietLookWait } from "./quietLook";
 import { RUN_WATCH_TICK_MS, type RunReading, RunWatcher } from "./runWatch";
 import type { TypedWake } from "./wakes";
 
@@ -396,6 +398,7 @@ describe("RunWatcher once a newer run replaced its run", () => {
     return {
       steers,
       watches: () => tasks.get("t1")?.delivery?.runWatches,
+      look: () => quietLookWait(tasks.get("t1") as TaskRecord),
       replace: () => {
         newest++;
       },
@@ -424,7 +427,7 @@ describe("RunWatcher once a newer run replaced its run", () => {
   });
 
   it("names the run the crewmate asked about, through every run between them", async () => {
-    const { steers, watches, replace, end, at } = setup();
+    const { steers, watches, look, replace, end, at } = setup();
     await at(0);
     replace();
     await at(RUN_WATCH_TICK_MS);
@@ -433,6 +436,7 @@ describe("RunWatcher once a newer run replaced its run", () => {
     expect(steers).toEqual([]);
     // Each run gets its own three hours.
     expect(watches()).toMatchObject([{ runId: 3, since: start + 2 * RUN_WATCH_TICK_MS }]);
+    expect(look()).toMatchObject({ kind: "run", runId: 3, replaced: 1 });
     end("success");
     await at(3 * RUN_WATCH_TICK_MS);
     expect(steers).toHaveLength(1);

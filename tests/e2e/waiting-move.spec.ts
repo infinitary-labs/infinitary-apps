@@ -273,6 +273,8 @@ async function failHomeReading(app: LaunchedApp): Promise<() => Promise<void>> {
       throw new Error("Isolated unavailable load reading");
     };
   });
+  // The line goes by its last good reading until the next one fails, and a fast computer joins a run before that.
+  await expect.poll(async () => (await homeReading(app))?.status).toBe("unknown");
   return () =>
     app.app.evaluate(() => {
       const kept = (

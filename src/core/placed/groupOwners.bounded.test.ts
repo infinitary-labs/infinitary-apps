@@ -26,7 +26,7 @@ const BIRTH = "Thu Dec 24 16:02:11 2026";
 const row = (pid: number, parent: number, group: number, started = BIRTH) =>
   `${pid} ${parent} ${group} 0:07.41 3100 ${started} S`;
 const TABLE = [
-  "1 0 1 460:48.22 25040 Fri Dec 4 18:15:59 2026 Ss",
+  "1 0 1 460:48.22 25040 Fri Dec  4 18:15:59 2026 Ss",
   row(880, 1, 880), // the person's editor
   row(39000, 1, 39000), // the terminal the app was started from
   row(APP, 39000, APP),

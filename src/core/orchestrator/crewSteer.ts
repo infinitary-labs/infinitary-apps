@@ -14,8 +14,7 @@ import { seatTool } from "../axi/appToolWords";
 import { OrderTooLongError } from "../connection/orderFrame";
 import { capWithOverflow, type MessageFile, withPastedFiles } from "../overflow";
 import { NotOpenThere } from "../placed/crewMachines";
-import type { GraphicsRunFacts } from "../placed/graphicsRunNotice";
-import type { OverAskFacts } from "../placed/overAskNotice";
+import type { LiveRunFacts } from "../placed/graphicsRunNotice";
 import type { SecretAnswerFacts, SecretUseConsent } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { LOCAL_MACHINE_ID, type ModelSession, type SessionEvent } from "../session/session";
@@ -228,15 +227,10 @@ export class CrewSteer {
   }
 
   /**
-   * A task's running heavy run is far over its ask, or fills the graphics chip
-   * of a computer someone uses (docs/heavy-runs.md, "A run past its ask" and
-   * "A run that fills the graphics chip"): its crewmate hears each once-name
-   * once, while the run still goes.
+   * A task's running heavy run is far over its ask or fills the graphics chip
+   * (docs/heavy-runs.md, "A run past its ask"): its crewmate hears each name once.
    */
-  async heavyRunOverAsk(
-    taskId: string,
-    wake: TypedWake & { facts: OverAskFacts | GraphicsRunFacts },
-  ): Promise<void> {
+  async heavyRunOverAsk(taskId: string, wake: TypedWake & { facts: LiveRunFacts }): Promise<void> {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
     const moved = await moveWaitingCommands(this.core, taskId);
     await this.steerRun(taskId, moved ? { ...wake, facts: { ...wake.facts, moved } } : wake);

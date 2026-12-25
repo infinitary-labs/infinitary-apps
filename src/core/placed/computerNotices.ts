@@ -19,11 +19,11 @@ import { CaptureStopNotices } from "./captureStopNotices";
 import type { ComputerResources } from "./computerResources";
 import { type CrewMemoryFacts, CrewMemoryNotices } from "./crewMemoryNotices";
 import { type DiskComputerSample, DiskWarning } from "./diskWarning";
-import { type GraphicsRunFacts, GraphicsRunNotice } from "./graphicsRunNotice";
+import { GraphicsRunNotice, type LiveRunFacts } from "./graphicsRunNotice";
 import { finishedTask, LineBlocked, leftBehindReader } from "./leftBehindNotices";
 import { LineStoppedNotice } from "./lineStoppedNotice";
 import { type LineReach, LineWait } from "./lineWait";
-import { type OverAskFacts, OverAskNotice } from "./overAskNotice";
+import { OverAskNotice } from "./overAskNotice";
 import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLeftovers";
 import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
@@ -70,10 +70,7 @@ export function attachComputerNotices(
      * Tells a task's crewmate its run is past its ask or fills the graphics chip,
      * reaching one that waits on the run (`OverAskNotice`, `GraphicsRunNotice`).
      */
-    steerOverAsk: (
-      taskId: string,
-      wake: TypedWake & { facts: OverAskFacts | GraphicsRunFacts },
-    ) => unknown;
+    steerOverAsk: (taskId: string, wake: TypedWake & { facts: LiveRunFacts }) => unknown;
     inbox: Pick<InboxStore, "wokenNames" | "recordOnce" | "woken">;
     broadcast: (event: FmEvent) => void;
     observeDaemon?: (view: ComputerResourcesView) => void;

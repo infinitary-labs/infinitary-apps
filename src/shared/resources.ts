@@ -12,7 +12,10 @@ import { keptFilesOrders } from "./keptFiles";
 import { keptJobOrders } from "./keptJobs";
 import { leftBehindOrders } from "./leftoverPrograms";
 import { computerLoadReadingSchema, loadOrders } from "./load";
-import type { PanelComputerResourceReading, PanelComputerResources } from "./personal/contracts";
+import type {
+  PanelComputerResourceReading,
+  PanelComputerResources,
+} from "./personal/computerContracts";
 
 /** Resource facts are observations, never a promise or an enforced process limit. */
 export const RESOURCE_SAMPLE_MS = 250;

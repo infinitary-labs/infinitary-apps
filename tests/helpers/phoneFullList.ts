@@ -52,10 +52,13 @@ export function phoneFullList(core: Core) {
   };
   /** Leaves the home as the list found it: its cards back, and no task of the list's in its crew. */
   const clear = () => {
-    // Closing a crewmate's decision only puts it aside, so its author withdraws each one, which takes it off the list.
+    // Closing a crewmate's decision only puts it aside, so its author withdraws each one. A withdrawn card the phone has
+    // seen stays on the stack as ended unless it was put aside first (`EndedCards.end`).
     for (const { task, card } of raised) {
-      if (cards.chosenAction(card) === undefined)
+      if (cards.chosenAction(card) === undefined) {
+        cards.setMinimized(card, true);
         core.services.supervisor.closeCard(card, { kind: "crewmate", taskId: task }, "Full list");
+      }
       core.services.tasks.close(task, { status: "dropped", reason: "cancelled", actor: "host" });
     }
     raised = [];
@@ -92,9 +95,12 @@ export function phoneFullList(core: Core) {
           const list = await core.dispatch("inf:cards:list", []);
           return { shown, cards: list.length, bytes: Buffer.byteLength(JSON.stringify(list)) };
         }
-        case "POST full-list-clear":
+        case "POST full-list-clear": {
+          const listed = new Set(raised.map(({ card }) => card));
           clear();
-          return { ok: true };
+          const list = await core.dispatch("inf:cards:list", []);
+          return { left: list.filter(({ id }) => listed.has(id)).length };
+        }
         case "POST full-list-sort": {
           // The oldest card's task is sorted as a quick answer, which its card shows with no new offer.
           const first = raised[0];

@@ -75,7 +75,8 @@ import XCTest
         let count = try XCTUnwrap(list["cards"] as? Int)
         var failure: Error?
         do { try await arrivals(session, over: count) } catch { failure = error }
-        _ = try await home("full-list-clear")
+        let cleared = try await home("full-list-clear")
+        XCTAssertEqual(cleared["left"] as? Int, 0, "The list stayed on the stack for the checks that share this home")
         _ = try await home("remove")
         if let failure { throw failure }
     }

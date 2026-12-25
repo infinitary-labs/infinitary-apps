@@ -99,13 +99,23 @@ function preservedLines(before: Buffer, boundary: Json | undefined): string[] {
   const ids = new Set(
     [preserved?.allUuids, preserved?.uuids].flatMap((list) => (Array.isArray(list) ? list : [])),
   );
-  if (ids.size === 0) return [];
-  return linesOf(before).filter((line) => {
-    // Read without parsing first: a long conversation holds thousands of lines before its last summary.
-    for (const found of line.matchAll(/"uuid":"([^"]+)"/g))
-      if (ids.has(found[1])) return ids.has(parsed(line)?.uuid);
-    return false;
-  });
+  const lines = new Map<number, string>();
+  for (const id of ids) {
+    const named = Buffer.from(`"uuid":"${id}"`);
+    // From the end: they are the last messages before the summary, after what can be many megabytes.
+    let at = before.lastIndexOf(named);
+    while (at >= 0) {
+      const start = before.lastIndexOf(0x0a, at) + 1;
+      const end = before.indexOf(0x0a, at);
+      const line = before.toString("utf8", start, end < 0 ? before.length : end);
+      if (parsed(line)?.uuid === id) {
+        lines.set(start, line);
+        break;
+      }
+      at = start === 0 ? -1 : before.lastIndexOf(named, start - 1);
+    }
+  }
+  return [...lines].sort(([a], [b]) => a - b).map(([, line]) => line);
 }
 
 function textBlocks(content: unknown): string[] {

@@ -440,8 +440,7 @@ Such a turn goes on in a cut copy instead (`src/core/session/lateTurnCut.ts`), o
 
 **When.**
 The turn starts 60 minutes or more after the conversation's last request began (`LATE_TURN_MS`),
-as the usage ledger keeps it,
-a quiet look included (`FirstmateAgentOptions.lastRequestAt`),
+as the usage ledger keeps it (`FirstmateAgentOptions.lastRequestAt`),
 and the cut takes at least 25,000 tokens off its request (`CUT_LEAST_TOKENS`).
 The count is an estimate from characters, less the state sent again.
 

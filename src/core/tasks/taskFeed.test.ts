@@ -224,7 +224,7 @@ describe("a refused turn's server reason on the feed", () => {
     if (!fact) throw new Error("the line saved no fact");
     setCurrentLanguage("de");
     expect(wordSaid(fact)).toBe(
-      "Problem: the provider refused the crewmate's request · Der Server meldete: The block is bound to a different conversation.",
+      "Problem: the provider refused the crewmate's request\u2003Der Server meldete: The block is bound to a different conversation.",
     );
   });
 });

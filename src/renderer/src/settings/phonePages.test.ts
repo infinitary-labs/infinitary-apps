@@ -682,7 +682,7 @@ describe("the phone's Runbooks and Automation rows in the phone's language", () 
       inLanguage("ar", () => automationPage({ list, home: "Studio Mac" }).summary);
     expect(summary({ state: "ready", rules })).toBe("نشطة: 1\u2003موقوفة مؤقتًا: 2");
     expect(summary({ state: "unavailable", reason: "The rules file is locked", rules })).toBe(
-      "نشطة: 1\u2003موقوفة مؤقتًا: 2\u2003تتعذّر قراءتها",
+      "نشطة: 1\u2003موقوفة مؤقتًا: 2، تتعذّر قراءتها",
     );
   });
 });

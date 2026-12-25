@@ -62,7 +62,7 @@ export function authorDesk() {
     dir,
     commit(folder: string, files: Record<string, string>): string {
       rmSync(join(dir, folder), { recursive: true, force: true });
-      mkdirSync(join(dir, folder));
+      mkdirSync(join(dir, folder), { recursive: true });
       for (const [name, text] of Object.entries(files))
         writeFileSync(join(dir, folder, name), text);
       git("add", "-A");

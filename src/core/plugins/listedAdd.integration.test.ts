@@ -87,6 +87,26 @@ describe("adding by a listing", () => {
     }
   });
 
+  it.each([
+    ["C# tools/standup-notes", "C%23%20tools/standup-notes"],
+    // As written, a browser would read each "%2e%2e" as a step up and open github.com/other/repo.
+    [
+      "x/%2e%2e/%2e%2e/%2e%2e/%2e%2e/%2e%2e/other/repo/tree/main/standup-notes",
+      "x/%252e%252e/%252e%252e/%252e%252e/%252e%252e/%252e%252e/other/repo/tree/main/standup-notes",
+    ],
+  ])("links the card to the listed folder itself, whatever its name: %s", async (folder, path) => {
+    const desk = authorDesk();
+    const commit = desk.commit(folder, itemFiles("runbook", "standup-notes", "1.0.0", "x"));
+    const h = await listedHarness(desk.dir);
+    try {
+      h.list(listed("runbook", "standup-notes", [["1.0.0", commit]], { folder }));
+      await h.installer.install({ source: "listed", spec: "standup-notes" });
+      expect(h.cards()[0]?.body).toContain(`<a href="${DESK}/tree/${commit}/${path}">`);
+    } finally {
+      h.personal.dispose();
+    }
+  });
+
   it("is judged by an organization's sources as the GitHub repository it names, before anything is fetched", async () => {
     let policy: ManagedPolicy = UNMANAGED;
     const desk = authorDesk();
@@ -199,9 +219,11 @@ describe("adding by a listing", () => {
         ];
         const repository = "https://github.com/ana-renamed/desk";
         // The plan: "The listing keeps GitHub's numeric repository id, which survives a rename."
-        h.list(listed(kind, id, versions, { repository, repositoryId: 987_654_321 }));
-        expect(await add()).toContain("was already added from");
-        expect(h.records.get(id)?.version).toBe("1.0.0");
+        for (const other of [{ repository }, {}]) {
+          h.list(listed(kind, id, versions, { ...other, repositoryId: 987_654_321 }));
+          expect(await add()).toContain("was already added from");
+          expect(h.records.get(id)?.version).toBe("1.0.0");
+        }
         h.list(listed(kind, id, versions, { repository, author: "ana-renamed" }));
         await add();
         expect(h.records.get(id)).toMatchObject({

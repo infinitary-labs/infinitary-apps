@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { Card } from "@shared/cards";
 import type { FmEvent } from "@shared/events";
 import { saidLine } from "@shared/i18n/said";
+import type { AddedListing } from "@shared/listings";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import { type OffPanel, sameOffPanel } from "@shared/personal/panelRemoval";
 import { canonicalCapabilities, type PluginCapabilities } from "@shared/plugins/manifest";
@@ -369,20 +370,22 @@ export class PluginInstaller {
     // i18n-exempt: a tool answer the first mate words for the person.
     if (listed && listedElsewhere(existing, listed))
       return `Not added: ${notListedWords("moved", id)}`;
-    const sameListing = Boolean(listed && isOfListing(existing, listed));
     const identity = `${request.source}:${fetched.identity}`;
+    // Two listings are told apart by their repository's number alone: an address can change hands.
+    const sameSource = (record: PluginRecord) =>
+      listed && record.listing
+        ? isOfListing(record.listing, listed)
+        : identityOf(record) === identity;
     if (kind === "runbook") {
-      return (existing?.installedAt &&
-        (existing.kind !== "runbook" || (!sameListing && identityOf(existing) !== identity))) ||
+      return (existing?.installedAt && (existing.kind !== "runbook" || !sameSource(existing))) ||
         (existing?.pending && existing.pending.kind !== "runbook")
         ? "Not added: that name was already added from somewhere else; remove it first."
         : undefined;
     }
     if (existing?.kind === "runbook" || existing?.pending?.kind === "runbook")
       return "Not added: that name belongs to a runbook.";
-    const existingIdentity = existing?.installedAt ? identityOf(existing) : null;
-    if (existingIdentity && !sameListing && existingIdentity !== identity) {
-      return `Not added: a panel called "${id}" was already added from ${existing?.spec}; remove it first.`;
+    if (existing?.installedAt && identityOf(existing) && !sameSource(existing)) {
+      return `Not added: a panel called "${id}" was already added from ${existing.spec}; remove it first.`;
     }
     // The same version packed from another registry goes on, so the registry
     // the policy names is saved and a panel added before it serves again. So
@@ -391,7 +394,7 @@ export class PluginInstaller {
       existing?.installedAt &&
       existing.pinned === fetched.pinned &&
       existing.registry === (registry ?? null) &&
-      (!listed || sameListing)
+      (!listed || existing.listing)
     ) {
       return `"${id}" is already added at that version (${existing.version}); nothing changed.`;
     }
@@ -633,8 +636,8 @@ function identityOf(record: PluginRecord): string | null {
  * Whether an item was added by this listing: the same id over the same
  * repository, by GitHub's number for it, since its address may change.
  */
-function isOfListing(existing: PluginRecord | undefined, { added }: ListedAdd): boolean {
-  return existing?.listing?.id === added.id && existing.listing.repositoryId === added.repositoryId;
+function isOfListing(kept: AddedListing, { added }: ListedAdd): boolean {
+  return kept.id === added.id && kept.repositoryId === added.repositoryId;
 }
 
 /**
@@ -656,11 +659,13 @@ function consentSource(staged: StagedPlugin): ConsentSource {
   const { listing } = staged;
   if (!listing) return { author: staged.name, spec: staged.spec, folder: staged.source === "path" };
   const address = staged.spec.slice(0, staged.spec.lastIndexOf("#"));
+  // Its author names the folder, so "%2e%2e" in one is a name, never a way to another page.
+  const folder = listing.folder?.split("/") ?? [];
   return {
     author: staged.name,
     spec: listing.folder ? `${address}/${listing.folder}` : address,
     folder: false,
-    page: `${address}/tree/${staged.pinned}${listing.folder ? `/${listing.folder}` : ""}`,
+    page: [`${address}/tree/${staged.pinned}`, ...folder.map(encodeURIComponent)].join("/"),
     listing: { id: listing.id, version: listing.version },
   };
 }

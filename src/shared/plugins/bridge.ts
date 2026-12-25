@@ -804,7 +804,7 @@ export type HostMessage =
    * so the drawing waits only for the fonts its layout asked for, never for the page's load (INF-1562).
    * `rebuildAccessibility`: the host's engine can keep stale parts of the document's accessibility tree, so the document
    * has it rebuilt as it first reports its drawing, and again each time an empty element is given its first content
-   * (docs/android.md, "Home").
+   * (docs/android/words-drawn-after-an-empty-read.md).
    */
   | {
       fm: typeof FRAME_BRIDGE_VERSION;

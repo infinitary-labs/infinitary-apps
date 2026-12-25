@@ -57,6 +57,7 @@
   "panelChangePanel": "Расположение панелей",
   "panelChangePanelCollapse": "Свернуть или развернуть панель",
   "panelChangePersonalResources": "Ваши личные ресурсы",
+  "panelChangePersonalSkill": "Навыки, предлагаемые членам экипажа",
   "panelChangePrivateSiteRemove": "Убрать частный сайт, доступный браузеру задачи",
   "panelChangeProjectBatchAnswer": "Ответить на вопрос проекта о пакетах",
   "panelChangeProjectBatchControl": "Запустить, поставить на паузу, возобновить или остановить пакеты проекта",

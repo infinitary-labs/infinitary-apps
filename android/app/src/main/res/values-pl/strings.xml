@@ -4229,6 +4229,7 @@
     <string name="panelChangePanel">Położenie paneli</string>
     <string name="panelChangePanelCollapse">Zwiń lub otwórz panel</string>
     <string name="panelChangePersonalResources">Twoje zasoby osobiste</string>
+    <string name="panelChangePersonalSkill">Umiejętności oferowane członkom załogi</string>
     <string name="panelChangePrivateSiteRemove">Cofnij dostęp przeglądarki zadania do strony prywatnej</string>
     <string name="panelChangeProjectBatchAnswer">Odpowiedz na pytanie projektu o pakiet</string>
     <string name="panelChangeProjectBatchControl">Uruchom, zapauzuj, wznów lub przerwij pakiety projektu</string>
@@ -8869,7 +8870,14 @@
     <string name="settingsPanelsTop">Góra</string>
     <string name="settingsPanelsWaitsForKnowledge">Pojawi się, gdy będzie jakaś wiedza</string>
     <string name="settingsPanelsWaitsForRule">Pojawi się, gdy zostanie zapisana reguła</string>
+    <string name="settingsPersonalResourcesDoneOff">globalne instrukcje i umiejętności wyłączone</string>
+    <string name="settingsPersonalResourcesDoneOn">globalne instrukcje i umiejętności włączone</string>
     <string name="settingsPersonalResourcesPolicyRefused">Zasady twojej organizacji wyłączają globalne instrukcje i umiejętności na tym komputerze, więc pozostają one wyłączone.</string>
+    <string name="settingsPersonalSkillNotOffered">Umiejętność %1$s nie jest oferowana członkom załogi</string>
+    <string name="settingsPersonalSkillOffered">Umiejętność %1$s jest oferowana członkom załogi</string>
+    <string name="settingsPersonalSkillsEmpty">Nie znaleziono osobistych umiejętności. Tu pojawiają się umiejętności z twoich folderów umiejętności lub wtyczek agenta.</string>
+    <string name="settingsPersonalSkillsFolders">Foldery umiejętności</string>
+    <string name="settingsPersonalSkillsLabel">Umiejętności, które oferuje to ustawienie. Wyłącz jedną z nich, aby przestać oferować członkom załogi tylko tę umiejętność.</string>
     <string name="settingsPhoneAccountsThere">Logowania pozostają na komputerze %1$s. Tam dodasz, zapauzujesz lub usuniesz konto.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s aktywna</item>
@@ -9843,7 +9851,7 @@
     <string name="settingsSubscriptionsOneAtATime">po jednym naraz</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">po jednym naraz · brak aktywnego</string>
     <string name="settingsSubscriptionsPaused">pauza</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Nowe rozmowy członków załogi korzystają z globalnych instrukcji i umiejętności komputera, na którym działa twój pierwszy oficer, oraz z umiejętności wtyczek agenta, które tam włączono. Inne komputery wykonujące pracę przechowują kopię, wysyłaną ponownie tylko wtedy, gdy się zmieni. Zasady załogi rządzą dostarczaniem; twój plik kształtuje styl i ocenę sytuacji.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Nowe rozmowy członków załogi korzystają z globalnych instrukcji i umiejętności komputera, na którym działa twój pierwszy oficer, oraz z umiejętności wtyczek agenta, które tam włączono. To ustawienie oferuje je wszystkie; gdy jest włączone, lista pod nim pozwala nie oferować pojedynczych umiejętności. Inne komputery wykonujące pracę przechowują kopię, wysyłaną ponownie tylko wtedy, gdy się zmieni. Zasady załogi rządzą dostarczaniem; twój plik kształtuje styl i ocenę sytuacji.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Globalne instrukcje i umiejętności</string>
     <string name="settingsSubscriptionsReaderEmpty">Twój odczyt limitu nie znalazł żadnego limitu do pokazania, więc Infinitary go nie mierzy.</string>
     <string name="settingsSubscriptionsReaderFailed">Twój odczyt limitu zakończył się błędem, więc tym razem limit nie został odczytany.</string>

@@ -685,6 +685,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         ),
       getCrewActions: () => invoke("inf:settings:crew-actions:get"),
       setCrewActions: (pick) => invoke("inf:settings:crew-actions:set", pick),
+      getPersonalSkills: () => invoke("inf:settings:personal-skills:get"),
+      setPersonalSkill: (change) =>
+        readableRequest("inf:settings:personal-skills:set", () =>
+          invoke("inf:settings:personal-skills:set", change),
+        ),
       getHooks: () => invoke("inf:settings:hooks:get"),
       changeHooks: (change) => invoke("inf:settings:hooks:change", change),
       readHookFile: (id, sha256) => invoke("inf:settings:hooks:file", id, sha256),

@@ -3416,6 +3416,7 @@
 "panelChangePanel" = "面板的位置";
 "panelChangePanelCollapse" = "折叠或展开面板";
 "panelChangePersonalResources" = "你的个人资源";
+"panelChangePersonalSkill" = "提供给船员的技能";
 "panelChangePrivateSiteRemove" = "收回任务浏览器可访问的私有站点";
 "panelChangeProjectBatchAnswer" = "回答项目的批次问题";
 "panelChangeProjectBatchControl" = "开始、暂停、恢复或停止项目的批次";
@@ -7240,7 +7241,14 @@
 "settingsPanelsTop" = "顶部";
 "settingsPanelsWaitsForKnowledge" = "有知识后显示";
 "settingsPanelsWaitsForRule" = "保存规则后显示";
+"settingsPersonalResourcesDoneOff" = "全局说明和技能已关闭";
+"settingsPersonalResourcesDoneOn" = "全局说明和技能已开启";
 "settingsPersonalResourcesPolicyRefused" = "你的组织的策略在这台电脑上关闭了全局说明和技能，所以它们保持关闭。";
+"settingsPersonalSkillNotOffered" = "不再向船员提供 %1$@";
+"settingsPersonalSkillOffered" = "已向船员提供 %1$@";
+"settingsPersonalSkillsEmpty" = "没有找到个人技能。技能文件夹或智能体插件中的技能会显示在这里。";
+"settingsPersonalSkillsFolders" = "技能文件夹";
+"settingsPersonalSkillsLabel" = "此设置提供的技能。关闭某项技能，就只对船员停止提供该技能。";
 "settingsPhoneAccountsThere" = "登录保留在 %1$@ 上。请在那里添加、暂停或移除账户。";
 "settingsPhoneAutomationLead" = "按计划发给你的大副的提示。";
 "settingsPhoneAutomationUnreadable" = "%1$@ · 无法读取";
@@ -8082,7 +8090,7 @@
 "settingsSubscriptionsOneAtATime" = "一次一个";
 "settingsSubscriptionsOneAtATimeNoneActive" = "一次一个 · 无当前账户";
 "settingsSubscriptionsPaused" = "已暂停";
-"settingsSubscriptionsPersonalResourcesDescription" = "新的船员对话使用你的大副所在电脑上的全局说明和技能，以及你在那里开启的智能体插件的技能。运行工作的其他电脑会保留一份副本，只在内容变化时重新发送。船员规则决定交付方式；你的文件引导风格和判断。";
+"settingsSubscriptionsPersonalResourcesDescription" = "新的船员对话使用你的大副所在电脑上的全局说明和技能，以及你在那里开启的智能体插件的技能。此设置会全部提供；开启期间，可在下方列表中逐个停止提供某项技能。运行工作的其他电脑会保留一份副本，只在内容变化时重新发送。船员规则决定交付方式；你的文件引导风格和判断。";
 "settingsSubscriptionsPersonalResourcesTitle" = "全局说明和技能";
 "settingsSubscriptionsReaderEmpty" = "你的额度读取器没有找到可显示的额度，因此 Infinitary 不测量它。";
 "settingsSubscriptionsReaderFailed" = "你的额度读取器因出错而停止，因此这次没有读取额度。";

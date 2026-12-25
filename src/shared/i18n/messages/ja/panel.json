@@ -57,6 +57,7 @@
   "panelChangePanel": "パネルの配置",
   "panelChangePanelCollapse": "パネルを折りたたむ・開く",
   "panelChangePersonalResources": "個人リソース",
+  "panelChangePersonalSkill": "乗組員に提供するスキル",
   "panelChangePrivateSiteRemove": "タスクのブラウザが開ける非公開サイトを取り消す",
   "panelChangeProjectBatchAnswer": "プロジェクトのバッチの質問に答える",
   "panelChangeProjectBatchControl": "プロジェクトの一括プルリクエストを開始、一時停止、再開、停止する",

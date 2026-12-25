@@ -4094,6 +4094,7 @@
     <string name="panelChangePanel">L’emplacement des panneaux</string>
     <string name="panelChangePanelCollapse">Replier ou ouvrir un panneau</string>
     <string name="panelChangePersonalResources">Vos ressources personnelles</string>
+    <string name="panelChangePersonalSkill">Compétences proposées aux équipiers</string>
     <string name="panelChangePrivateSiteRemove">Retirer un site privé accessible au navigateur d’une tâche</string>
     <string name="panelChangeProjectBatchAnswer">Répondre à la question de lot d’un projet</string>
     <string name="panelChangeProjectBatchControl">Démarrer, mettre en pause, reprendre ou arrêter les lots d’un projet</string>
@@ -8598,7 +8599,14 @@
     <string name="settingsPanelsTop">Haut</string>
     <string name="settingsPanelsWaitsForKnowledge">S’affiche dès qu’il y a des connaissances</string>
     <string name="settingsPanelsWaitsForRule">S’affiche quand une règle est enregistrée</string>
+    <string name="settingsPersonalResourcesDoneOff">instructions et compétences globales désactivées</string>
+    <string name="settingsPersonalResourcesDoneOn">instructions et compétences globales activées</string>
     <string name="settingsPersonalResourcesPolicyRefused">La politique de votre organisation désactive les instructions et compétences globales sur cet ordinateur : elles restent désactivées.</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s n’est pas proposée aux équipiers</string>
+    <string name="settingsPersonalSkillOffered">%1$s est proposée aux équipiers</string>
+    <string name="settingsPersonalSkillsEmpty">Aucune compétence personnelle trouvée. Les compétences de vos dossiers de compétences ou de vos plugins d’agent apparaissent ici.</string>
+    <string name="settingsPersonalSkillsFolders">Dossiers de compétences</string>
+    <string name="settingsPersonalSkillsLabel">Compétences que ce réglage propose. Désactivez-en une pour ne plus proposer cette seule compétence aux équipiers.</string>
     <string name="settingsPhoneAccountsThere">Les connexions restent sur %1$s. C’est là que vous ajoutez, mettez en pause ou retirez un compte.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s active</item>
@@ -9550,7 +9558,7 @@
     <string name="settingsSubscriptionsOneAtATime">un à la fois</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">un à la fois · aucun actif</string>
     <string name="settingsSubscriptionsPaused">en pause</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Les nouvelles conversations des équipiers utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; votre fichier guide le style et le jugement.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Les nouvelles conversations des équipiers utilisent les instructions et compétences globales du ordinateur où vit votre second, avec les compétences des plugins d’agent que vous y avez activés. Ce réglage les propose toutes ; tant qu’il est activé, la liste en dessous peut retenir des compétences précises. Les autres ordinateurs qui exécutent du travail en gardent une copie, renvoyée seulement quand elle change. Les règles de l’équipage régissent la livraison ; votre fichier guide le style et le jugement.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Instructions et compétences globales</string>
     <string name="settingsSubscriptionsReaderEmpty">Votre lecteur d’allocation n’a trouvé aucune allocation à afficher, donc Infinitary ne la mesure pas.</string>
     <string name="settingsSubscriptionsReaderFailed">Votre lecteur d’allocation s’est arrêté sur une erreur, donc l’allocation n’a pas été lue cette fois.</string>

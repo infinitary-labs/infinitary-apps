@@ -57,6 +57,7 @@
   "panelChangePanel": "L’emplacement des panneaux",
   "panelChangePanelCollapse": "Replier ou ouvrir un panneau",
   "panelChangePersonalResources": "Vos ressources personnelles",
+  "panelChangePersonalSkill": "Compétences proposées aux équipiers",
   "panelChangePrivateSiteRemove": "Retirer un site privé accessible au navigateur d’une tâche",
   "panelChangeProjectBatchAnswer": "Répondre à la question de lot d’un projet",
   "panelChangeProjectBatchControl": "Démarrer, mettre en pause, reprendre ou arrêter les lots d’un projet",

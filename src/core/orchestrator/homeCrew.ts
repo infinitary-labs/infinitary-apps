@@ -377,6 +377,7 @@ export function startHomeCrew({
     modelName: (model) => slots.nameOf(model),
     personalResourcesEnabled: () => settings.getPersonalResourcesEnabled(),
     policyOf: (taskId) => taskPolicy(later.port(), tasks.get(taskId)?.deviceId ?? null),
+    personalSkillsHidden: () => settings.getPersonalSkillsHidden(),
     computerPolicyOf: (taskId) =>
       later
         .port()

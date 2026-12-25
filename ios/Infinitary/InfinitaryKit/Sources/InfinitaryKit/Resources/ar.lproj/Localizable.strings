@@ -3416,6 +3416,7 @@
 "panelChangePanel" = "أماكن اللوحات";
 "panelChangePanelCollapse" = "طي لوحة أو فتحها";
 "panelChangePersonalResources" = "مواردك الشخصية";
+"panelChangePersonalSkill" = "المهارات المتاحة لأفراد الطاقم";
 "panelChangePrivateSiteRemove" = "سحب موقع خاص يمكن لمتصفح مهمة الوصول إليه";
 "panelChangeProjectBatchAnswer" = "الإجابة عن سؤال دفعة مشروع";
 "panelChangeProjectBatchControl" = "بدء دفعات مشروع أو إيقافها مؤقتًا أو استئنافها أو إيقافها";
@@ -7240,7 +7241,14 @@
 "settingsPanelsTop" = "أعلى";
 "settingsPanelsWaitsForKnowledge" = "تظهر عند وجود معرفة";
 "settingsPanelsWaitsForRule" = "تظهر عند حفظ قاعدة";
+"settingsPersonalResourcesDoneOff" = "التعليمات والمهارات العامة متوقفة";
+"settingsPersonalResourcesDoneOn" = "التعليمات والمهارات العامة قيد التشغيل";
 "settingsPersonalResourcesPolicyRefused" = "تُوقف سياسة مؤسستك التعليمات والمهارات العامة على هذا الحاسوب، لذا تبقى متوقفة.";
+"settingsPersonalSkillNotOffered" = "%1$@ غير متاح لأفراد الطاقم";
+"settingsPersonalSkillOffered" = "%1$@ متاح لأفراد الطاقم";
+"settingsPersonalSkillsEmpty" = "لم يتم العثور على مهارات شخصية. تظهر هنا المهارات الموجودة في مجلدات المهارات أو في إضافات الوكلاء.";
+"settingsPersonalSkillsFolders" = "مجلدات المهارات";
+"settingsPersonalSkillsLabel" = "المهارات التي يتيحها هذا الإعداد. عطّل إحداها لتحجب تلك المهارة وحدها عن أفراد الطاقم.";
 "settingsPhoneAccountsThere" = "تبقى عمليات تسجيل الدخول على %1$@. أضف حسابًا أو أوقفه مؤقتًا أو أزله هناك.";
 "settingsPhoneAutomationLead" = "رسائل يتلقاها نائب القبطان وفق جدول.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · تتعذّر قراءتها";
@@ -8082,7 +8090,7 @@
 "settingsSubscriptionsOneAtATime" = "واحد في كل مرة";
 "settingsSubscriptionsOneAtATimeNoneActive" = "واحد في كل مرة · لا يوجد نشط";
 "settingsSubscriptionsPaused" = "متوقف مؤقتًا";
-"settingsSubscriptionsPersonalResourcesDescription" = "تستخدم محادثات أفراد الطاقم الجديدة التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفك يوجّه الأسلوب والتقدير.";
+"settingsSubscriptionsPersonalResourcesDescription" = "تستخدم محادثات أفراد الطاقم الجديدة التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. يتيحها هذا الإعداد كلها؛ وما دام مفعّلًا، تتيح القائمة التي تحته حجب مهارات بعينها. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفك يوجّه الأسلوب والتقدير.";
 "settingsSubscriptionsPersonalResourcesTitle" = "التعليمات والمهارات العامة";
 "settingsSubscriptionsReaderEmpty" = "لم يجد قارئ الرصيد رصيدًا لعرضه، لذا لا يقيسه Infinitary.";
 "settingsSubscriptionsReaderFailed" = "توقف قارئ الرصيد بخطأ، لذا لم يُقرأ الرصيد هذه المرة.";

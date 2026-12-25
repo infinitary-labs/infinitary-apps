@@ -3959,6 +3959,7 @@
     <string name="panelChangePanel">Wo Panels sitzen</string>
     <string name="panelChangePanelCollapse">Panel ein- oder ausklappen</string>
     <string name="panelChangePersonalResources">Deine persönlichen Ressourcen</string>
+    <string name="panelChangePersonalSkill">Skills, die Crewmitgliedern angeboten werden</string>
     <string name="panelChangePrivateSiteRemove">Privaten Ort zurücknehmen, den ein Aufgaben-Browser erreichen darf</string>
     <string name="panelChangeProjectBatchAnswer">Batch-Frage eines Projekts beantworten</string>
     <string name="panelChangeProjectBatchControl">Bündel eines Projekts starten, pausieren, fortsetzen oder stoppen</string>
@@ -8327,7 +8328,14 @@
     <string name="settingsPanelsTop">Oben</string>
     <string name="settingsPanelsWaitsForKnowledge">Erscheint, sobald es Wissen gibt</string>
     <string name="settingsPanelsWaitsForRule">Erscheint, sobald eine Regel gespeichert ist</string>
+    <string name="settingsPersonalResourcesDoneOff">globale Anweisungen und Skills aus</string>
+    <string name="settingsPersonalResourcesDoneOn">globale Anweisungen und Skills an</string>
     <string name="settingsPersonalResourcesPolicyRefused">Die Richtlinie deiner Organisation schaltet globale Anweisungen und Skills auf diesem Computer aus, deshalb bleiben sie aus.</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s wird Crewmitgliedern nicht angeboten</string>
+    <string name="settingsPersonalSkillOffered">%1$s wird Crewmitgliedern angeboten</string>
+    <string name="settingsPersonalSkillsEmpty">Keine persönlichen Skills gefunden. Skills aus deinen Skill-Ordnern oder Agenten-Plugins erscheinen hier.</string>
+    <string name="settingsPersonalSkillsFolders">Skill-Ordner</string>
+    <string name="settingsPersonalSkillsLabel">Skills, die diese Einstellung anbietet. Schalte einen aus, um nur diesen Skill den Crewmitgliedern nicht anzubieten.</string>
     <string name="settingsPhoneAccountsThere">Anmeldungen bleiben auf %1$s. Dort kannst du ein Konto hinzufügen, pausieren oder entfernen.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s aktiv</item>
@@ -9257,7 +9265,7 @@
     <string name="settingsSubscriptionsOneAtATime">jeweils eines</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">jeweils eines · keines aktiv</string>
     <string name="settingsSubscriptionsPaused">pausiert</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Neue Unterhaltungen von Crewmitgliedern verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Datei leitet Stil und Urteil.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Neue Unterhaltungen von Crewmitgliedern verwenden die globalen Anweisungen und Skills auf dem Computer, auf dem dein erster Offizier lebt, samt den Skills der Agenten-Plugins, die du dort eingeschaltet hast. Diese Einstellung bietet sie alle an; solange sie eingeschaltet ist, kann die Liste darunter einzelne Skills zurückhalten. Andere Computer, die Arbeit ausführen, behalten eine Kopie, die nur nach einer Änderung neu gesendet wird. Die Crew-Regeln bestimmen die Lieferung; deine Datei leitet Stil und Urteil.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Globale Anweisungen und Skills</string>
     <string name="settingsSubscriptionsReaderEmpty">Dein Kontingent-Leser hat kein Kontingent zum Anzeigen gefunden, daher misst Infinitary es nicht.</string>
     <string name="settingsSubscriptionsReaderFailed">Dein Kontingent-Leser wurde mit einem Fehler beendet, daher wurde das Kontingent diesmal nicht gelesen.</string>

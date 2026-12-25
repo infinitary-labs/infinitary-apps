@@ -206,3 +206,34 @@
   white-space: nowrap;
   font-size: var(--text-sm);
 }
+
+/* Settings → Intelligence: the skills the personal switch offers, inside
+   its row under the switch, as the off panels sit under theirs. */
+[data-personal-skills] {
+  flex: 0 0 100%;
+  margin-block-start: var(--space-3);
+}
+[data-personal-skill-group] {
+  margin-block-start: var(--space-4);
+}
+[data-personal-skill-group] > ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+[data-personal-skill] {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-block-start: 1px solid var(--line-1);
+}
+[data-personal-skill] > span[title] {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-sm);
+  color: var(--fg-1);
+}

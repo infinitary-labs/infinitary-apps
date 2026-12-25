@@ -104,6 +104,9 @@ export const PLACED_SPEC_FIELDS = {
     stays: "owns",
     why: "each computer reads its own kept copy of the home's personal set (docs/personal-resources.md)",
   },
+  personalSkillsHidden: {
+    home: "the home leaves each turned-off skill out of the personal set it sends (`personalSetFiles`), so the copy kept there never holds one",
+  },
   noClaudePluginSkills: { carries: ["noClaudePluginSkills", "personalResources"] },
   noRepositorySkills: { carries: ["noRepositorySkills"] },
   runbookSkills: { carries: ["runbookSkills"] },

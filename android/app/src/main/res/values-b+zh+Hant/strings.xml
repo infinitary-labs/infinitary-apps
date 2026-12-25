@@ -3824,6 +3824,7 @@
     <string name="panelChangePanel">面板的位置</string>
     <string name="panelChangePanelCollapse">摺疊或展開面板</string>
     <string name="panelChangePersonalResources">你的個人資源</string>
+    <string name="panelChangePersonalSkill">提供給船員的技能</string>
     <string name="panelChangePrivateSiteRemove">收回任務瀏覽器可存取的私人網站</string>
     <string name="panelChangeProjectBatchAnswer">回答專案的批次問題</string>
     <string name="panelChangeProjectBatchControl">開始、暫停、繼續或停止專案的批次</string>
@@ -8056,7 +8057,14 @@
     <string name="settingsPanelsTop">上方</string>
     <string name="settingsPanelsWaitsForKnowledge">有知識後顯示</string>
     <string name="settingsPanelsWaitsForRule">儲存規則後顯示</string>
+    <string name="settingsPersonalResourcesDoneOff">全域指示和技能已關閉</string>
+    <string name="settingsPersonalResourcesDoneOn">全域指示和技能已開啟</string>
     <string name="settingsPersonalResourcesPolicyRefused">你的組織的政策在這台電腦上關閉了全域指示和技能，所以它們保持關閉。</string>
+    <string name="settingsPersonalSkillNotOffered">不再向船員提供 %1$s</string>
+    <string name="settingsPersonalSkillOffered">已向船員提供 %1$s</string>
+    <string name="settingsPersonalSkillsEmpty">找不到個人技能。技能資料夾或代理程式外掛中的技能會顯示在這裡。</string>
+    <string name="settingsPersonalSkillsFolders">技能資料夾</string>
+    <string name="settingsPersonalSkillsLabel">這項設定提供的技能。關閉某項技能，就只對船員停止提供該技能。</string>
     <string name="settingsPhoneAccountsThere">登入保存在 %1$s 上。請在那裡加入、暫停或移除帳號。</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="other">%1$s 個啟用中</item>
@@ -8964,7 +8972,7 @@
     <string name="settingsSubscriptionsOneAtATime">一次一個</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">一次一個 · 無目前帳號</string>
     <string name="settingsSubscriptionsPaused">已暫停</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">新的船員對話會使用你的大副所在電腦上的全域指示和技能，以及你在那裡開啟的代理程式外掛的技能。執行工作的其他電腦會保留一份副本，只在內容變更時重新傳送。船員規則決定交付方式；你的檔案引導風格和判斷。</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">新的船員對話會使用你的大副所在電腦上的全域指示和技能，以及你在那裡開啟的代理程式外掛的技能。這項設定會全部提供；開啟期間，可在下方清單中逐一停止提供某項技能。執行工作的其他電腦會保留一份副本，只在內容變更時重新傳送。船員規則決定交付方式；你的檔案引導風格和判斷。</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">全域指示和技能</string>
     <string name="settingsSubscriptionsReaderEmpty">你的額度讀取器沒有找到可顯示的額度，因此 Infinitary 不測量它。</string>
     <string name="settingsSubscriptionsReaderFailed">你的額度讀取器因發生錯誤而停止，因此這次沒有讀取額度。</string>

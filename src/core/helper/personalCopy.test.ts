@@ -1,13 +1,6 @@
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { personalSkillKey } from "@shared/personalSkills";
 import { describe, expect, it } from "vitest";
 import {
   installClaudePlugin,
@@ -23,6 +16,7 @@ import {
   personalFingerprint,
   personalFingerprintOf,
   personalSetFiles,
+  pluginFiles,
 } from "../session/personalSet";
 import { PersonalCopy, type PersonalKeep } from "./personalCopy";
 
@@ -205,4 +199,127 @@ describe("the personal set a computer keeps", () => {
       "claude-security",
     ]);
   });
+
+  // A turned-off skill is never staged or sent, and the set's version moves so
+  // each computer is sent it once.
+  it("leaves a turned-off skill's files out of the set and moves its version", async () => {
+    const home = scratchDir("infinitary-personal-hidden-set-");
+    for (const name of ["lavish", "vision"]) {
+      mkdirSync(join(home, ".claude", "skills", name), { recursive: true });
+      writeFileSync(join(home, ".claude", "skills", name, "SKILL.md"), `${name} body`);
+      writeFileSync(join(home, ".claude", "skills", name, "notes.md"), `${name} notes`);
+    }
+    const plugin = installClaudePlugin(home, { name: "claude-security" });
+    const setting = await readEnabledClaudePlugins(pluginSettings({ [plugin.id]: true }));
+    const everything = personalSetFiles(home, setting);
+    const hidden = new Set(["vision", `${plugin.id}/claude-security`]);
+    const sent = personalSetFiles(home, setting, [], hidden);
+    expect(everything.files.map((file) => file.path)).toContain(".claude/skills/vision/notes.md");
+    expect(sent.files.map((file) => file.path).sort()).toEqual([
+      ".claude/skills/lavish/SKILL.md",
+      ".claude/skills/lavish/notes.md",
+    ]);
+    expect(personalFingerprint(sent.files)).not.toBe(personalFingerprint(everything.files));
+    const copy = new PersonalCopy(scratchDir("infinitary-personal-copy-"));
+    copy.keep(set(sent.files));
+    expect(
+      personalResources(copy.root(), new Set(), { kept: true }).skills.map((s) => s.name),
+    ).toEqual(["lavish"]);
+  });
+
+  // The maintainers' review: a computer that runs work leaves a plugin's
+  // turned-off skill out while that plugin keeps another skill on.
+  it("leaves a plugin's turned-off skill out of the kept copy while its other skill stays on", async () => {
+    const home = scratchDir("infinitary-personal-hidden-plugin-skill-");
+    const plugin = installClaudePlugin(home, { name: "release-tools" });
+    putSkill(plugin.root, "skills/changelog", "Write the changelog.");
+    const setting = await readEnabledClaudePlugins(pluginSettings({ [plugin.id]: true }));
+    const turnedOff = new Set([personalSkillKey("changelog", plugin.id)]);
+    const everything = keptFrom(personalSetFiles(home, setting).files);
+    expect(everything.plugins).toEqual([`${plugin.id}/changelog`, `${plugin.id}/release-tools`]);
+    const sent = personalSetFiles(home, setting, [], turnedOff).files;
+    const kept = keptFrom(sent);
+    expect(kept.plugins).toEqual([`${plugin.id}/release-tools`]);
+    expect(sent.map((file) => file.path)).toContain(
+      `.claude/plugins/${plugin.id}/scripts/render_report.py`,
+    );
+    expect(sent.filter((file) => file.path.includes("/skills/changelog/"))).toEqual([]);
+    // The copy a crewmate here reads holds none of its files either (`stagePluginTrees`).
+    const [offered] = personalResources(home, new Set(), { enabled: setting }, turnedOff).plugins;
+    expect(
+      offered &&
+        pluginFiles(offered)
+          ?.map((file) => file.path)
+          .sort(),
+    ).toEqual([
+      ".claude-plugin/plugin.json",
+      "README.md",
+      "scripts/lib/finding.py",
+      "scripts/render_report.py",
+      "skills/release-tools/SKILL.md",
+    ]);
+  });
+
+  // The maintainers' review: a plugin's skill that a turned-off folder skill
+  // of its name keeps out at home stays out on a computer that runs work.
+  it("keeps a plugin's skill shadowed by a turned-off folder skill out of the kept copy", async () => {
+    const home = scratchDir("infinitary-personal-hidden-shadowed-");
+    const plugin = installClaudePlugin(home, { name: "release-tools" });
+    putSkill(plugin.root, "skills/changelog", "Write the changelog.");
+    putSkill(home, ".claude/skills/changelog", "The person's own changelog.");
+    const setting = await readEnabledClaudePlugins(pluginSettings({ [plugin.id]: true }));
+    const turnedOff = new Set(["changelog"]);
+    const atHome = personalResources(home, new Set(), { enabled: setting }, turnedOff);
+    expect(offeredNames(atHome)).toEqual({ folders: [], plugins: [`${plugin.id}/release-tools`] });
+    expect(keptFrom(personalSetFiles(home, setting, [], turnedOff).files)).toEqual(
+      offeredNames(atHome),
+    );
+  });
+
+  // The maintainers' review, for a skill a plugin's manifest names by its own
+  // path written with a trailing slash, as a plugin author may write it.
+  it("leaves out a turned-off skill its plugin's manifest names with a trailing slash", async () => {
+    const home = scratchDir("infinitary-personal-hidden-declared-");
+    const plugin = installClaudePlugin(home, { name: "release-tools" });
+    writeFileSync(
+      join(plugin.root, ".claude-plugin", "plugin.json"),
+      JSON.stringify({ name: "release-tools", version: "1.0.0", skills: ["./changelog/"] }),
+    );
+    putSkill(plugin.root, "changelog", "Write the changelog.");
+    const setting = await readEnabledClaudePlugins(pluginSettings({ [plugin.id]: true }));
+    const turnedOff = new Set([personalSkillKey("changelog", plugin.id)]);
+    expect(keptFrom(personalSetFiles(home, setting).files).plugins).toEqual([
+      `${plugin.id}/release-tools`,
+      `${plugin.id}/changelog`,
+    ]);
+    const sent = personalSetFiles(home, setting, [], turnedOff).files;
+    expect(keptFrom(sent).plugins).toEqual([`${plugin.id}/release-tools`]);
+    expect(sent.filter((file) => file.path.includes("/changelog/"))).toEqual([]);
+  });
 });
+
+function putSkill(root: string, folder: string, description: string): void {
+  const dir = join(root, ...folder.split("/"));
+  mkdirSync(dir, { recursive: true });
+  const name = folder.split("/").at(-1);
+  writeFileSync(join(dir, "SKILL.md"), `---\nname: ${name}\ndescription: ${description}\n---\n`);
+}
+
+function offeredNames(read: ReturnType<typeof personalResources>): {
+  folders: string[];
+  plugins: string[];
+} {
+  return {
+    folders: read.skills.map((skill) => skill.name),
+    plugins: read.plugins.flatMap((plugin) =>
+      plugin.skills.map((skill) => personalSkillKey(skill.name, plugin.id)),
+    ),
+  };
+}
+
+/** What a computer that runs work offers from the set it was sent. */
+function keptFrom(files: PersonalFile[]): { folders: string[]; plugins: string[] } {
+  const copy = new PersonalCopy(scratchDir("infinitary-personal-copy-"));
+  copy.keep(set(files));
+  return offeredNames(personalResources(copy.root(), new Set(), { kept: true }));
+}

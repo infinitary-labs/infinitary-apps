@@ -57,6 +57,7 @@
   "panelChangePanel": "Dónde están los paneles",
   "panelChangePanelCollapse": "Plegar o abrir un panel",
   "panelChangePersonalResources": "Tus recursos personales",
+  "panelChangePersonalSkill": "Habilidades que se ofrecen a los tripulantes",
   "panelChangePrivateSiteRemove": "Retirar un sitio privado que puede abrir el navegador de una tarea",
   "panelChangeProjectBatchAnswer": "Responder la pregunta de lote de un proyecto",
   "panelChangeProjectBatchControl": "Iniciar, pausar, reanudar o detener los lotes de un proyecto",

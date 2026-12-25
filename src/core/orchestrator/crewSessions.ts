@@ -295,6 +295,8 @@ export class CrewSessions {
     const optedIn = this.core.options.personalResourcesEnabled?.() === true;
     spec.personalResources = !spec.fenced && !policy.disablePersonalResources && optedIn;
     if (policy.disableClaudePluginSkills) spec.noClaudePluginSkills = true;
+    const hidden = this.core.options.personalSkillsHidden?.() ?? [];
+    if (spec.personalResources && hidden.length > 0) spec.personalSkillsHidden = hidden;
     const summaryPoint = this.core.options.summaryPoint;
     if (summaryPoint) {
       // Automatic stays the spec's own rule, read from what it was served.

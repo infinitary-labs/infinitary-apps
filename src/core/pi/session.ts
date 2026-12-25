@@ -21,7 +21,11 @@ import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { BashOutcome } from "../jobs/jobManager";
 import { requestTimeoutErrorMessage } from "../session/bounds";
-import { personalPluginSource, personalResources } from "../session/personalResources";
+import {
+  hiddenPersonalSkills,
+  personalPluginSource,
+  personalResources,
+} from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
 import {
   admits,
@@ -359,6 +363,7 @@ async function openCoding(
         spec.personalRoot,
         new Set(projectSkillFolders(spec).map((skill) => skill.name)),
         await personalPluginSource(spec),
+        hiddenPersonalSkills(spec),
       )
     : undefined;
   // A plugin is served from its own files alone, staged beside the record;

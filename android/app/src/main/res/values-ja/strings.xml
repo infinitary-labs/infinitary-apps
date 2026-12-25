@@ -3824,6 +3824,7 @@
     <string name="panelChangePanel">パネルの配置</string>
     <string name="panelChangePanelCollapse">パネルを折りたたむ・開く</string>
     <string name="panelChangePersonalResources">個人リソース</string>
+    <string name="panelChangePersonalSkill">乗組員に提供するスキル</string>
     <string name="panelChangePrivateSiteRemove">タスクのブラウザが開ける非公開サイトを取り消す</string>
     <string name="panelChangeProjectBatchAnswer">プロジェクトのバッチの質問に答える</string>
     <string name="panelChangeProjectBatchControl">プロジェクトの一括プルリクエストを開始、一時停止、再開、停止する</string>
@@ -8056,7 +8057,14 @@
     <string name="settingsPanelsTop">上</string>
     <string name="settingsPanelsWaitsForKnowledge">ナレッジができると表示されます</string>
     <string name="settingsPanelsWaitsForRule">ルールが保存されると表示されます</string>
+    <string name="settingsPersonalResourcesDoneOff">全体の指示とスキルをオフにしました</string>
+    <string name="settingsPersonalResourcesDoneOn">全体の指示とスキルをオンにしました</string>
     <string name="settingsPersonalResourcesPolicyRefused">組織のポリシーにより、このコンピューターでは全体の指示とスキルがオフになっているため、オフのままです。</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s を乗組員に提供しません</string>
+    <string name="settingsPersonalSkillOffered">%1$s を乗組員に提供します</string>
+    <string name="settingsPersonalSkillsEmpty">個人のスキルが見つかりません。スキルフォルダやエージェントプラグインのスキルがここに表示されます。</string>
+    <string name="settingsPersonalSkillsFolders">スキルフォルダ</string>
+    <string name="settingsPersonalSkillsLabel">この設定が提供するスキルです。オフにすると、そのスキルだけを乗組員に提供しません。</string>
     <string name="settingsPhoneAccountsThere">サインインは %1$s に保管されます。アカウントの追加、一時停止、削除はそちらで行ってください。</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="other">%1$s件が有効</item>
@@ -8964,7 +8972,7 @@
     <string name="settingsSubscriptionsOneAtATime">一度に1つ</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">一度に1つ · アクティブなし</string>
     <string name="settingsSubscriptionsPaused">一時停止中</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">新しい乗組員の会話では、一等航海士がいるコンピューターの全体の指示とスキルと、そこでオンにしたエージェントプラグインのスキルを使います。作業を実行するほかのコンピューターはその写しを持ち、変更されたときだけ送り直されます。届け方は乗組員のルールが決め、あなたのファイルは書き方と判断の指針になります。</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">新しい乗組員の会話では、一等航海士がいるコンピューターの全体の指示とスキルと、そこでオンにしたエージェントプラグインのスキルを使います。この設定はそれらをすべて提供します。オンの間は、下のリストで個別のスキルを提供しないようにできます。作業を実行するほかのコンピューターはその写しを持ち、変更されたときだけ送り直されます。届け方は乗組員のルールが決め、あなたのファイルは書き方と判断の指針になります。</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">全体の指示とスキル</string>
     <string name="settingsSubscriptionsReaderEmpty">利用枠リーダーが表示できる利用枠を見つけなかったため、Infinitary はこの利用枠を測りません。</string>
     <string name="settingsSubscriptionsReaderFailed">利用枠リーダーがエラーで終了したため、今回は利用枠を読み取れませんでした。</string>

@@ -154,9 +154,34 @@ export function carriedPluginEntries(root: string): string[] {
 }
 
 /**
- * The plugin in `root`: its manifest's name, and its skills from `skills/`,
- * the manifest's own skill paths inside the plugin, or a SKILL.md at its top.
- * Undefined when it has no skill.
+ * Every folder in the plugin `root` the reader may take a skill from, in the
+ * order it looks: `skills/`, then the manifest's own skill paths inside the
+ * plugin. A name found again is listed again; its first folder is the skill.
+ */
+export function pluginSkillFolders(
+  root: string,
+  manifest: Record<string, unknown> = manifestOf(root) ?? {},
+): { name: string; dir: string }[] {
+  const declared = typeof manifest.skills === "string" ? [manifest.skills] : manifest.skills;
+  const paths = ["skills", ...(Array.isArray(declared) ? declared : [])].flatMap((path) => {
+    if (typeof path !== "string") return [];
+    const inside = posix.normalize(path.replaceAll("\\", "/")).replace(/\/+$/, "");
+    const first = inside.split("/")[0] ?? "";
+    if (posix.isAbsolute(inside) || first === ".." || first === "." || !first) return [];
+    return PLUGIN_PARTS_LEFT_OUT.has(first) ? [] : [join(root, inside)];
+  });
+  return paths.flatMap((path) =>
+    (isFile(join(path, "SKILL.md"))
+      ? [{ name: basename(path), dir: path }]
+      : skillFolders([path])
+    ).filter((skill) => ownSkill(root, skill.dir)),
+  );
+}
+
+/**
+ * The plugin in `root`: its manifest's name, and its skills from its skill
+ * folders (`pluginSkillFolders`), or a SKILL.md at its top. Undefined when
+ * it has no skill.
  */
 export function claudePluginAt(
   id: string,
@@ -166,22 +191,9 @@ export function claudePluginAt(
   const manifest = manifestOf(root) ?? {};
   const named = typeof manifest.name === "string" ? manifest.name : "";
   const name = safePluginName(named) ? named : (id.split("@")[0] ?? id);
-  const declared = typeof manifest.skills === "string" ? [manifest.skills] : manifest.skills;
-  const paths = ["skills", ...(Array.isArray(declared) ? declared : [])].flatMap((path) => {
-    if (typeof path !== "string") return [];
-    const inside = posix.normalize(path.replaceAll("\\", "/"));
-    const first = inside.split("/")[0] ?? "";
-    if (posix.isAbsolute(inside) || first === ".." || first === "." || !first) return [];
-    return PLUGIN_PARTS_LEFT_OUT.has(first) ? [] : [join(root, inside)];
-  });
   const found = new Map<string, string>();
-  for (const path of paths) {
-    const skills = isFile(join(path, "SKILL.md"))
-      ? [{ name: basename(path), dir: path }]
-      : skillFolders([path]);
-    for (const skill of skills)
-      if (!found.has(skill.name) && ownSkill(root, skill.dir)) found.set(skill.name, skill.dir);
-  }
+  for (const skill of pluginSkillFolders(root, manifest))
+    if (!found.has(skill.name)) found.set(skill.name, skill.dir);
   if (found.size === 0 && isFile(join(root, "SKILL.md")) && ownSkill(root, root))
     found.set(name, root);
   if (found.size === 0) return undefined;

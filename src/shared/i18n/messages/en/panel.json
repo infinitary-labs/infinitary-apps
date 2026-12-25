@@ -57,6 +57,7 @@
   "panelChangePanel": "Where panels sit",
   "panelChangePanelCollapse": "Fold or open a panel",
   "panelChangePersonalResources": "Your personal resources",
+  "panelChangePersonalSkill": "Skills offered to crewmates",
   "panelChangePrivateSiteRemove": "Take back a private site a task browser may reach",
   "panelChangeProjectBatchAnswer": "Answer a project's batch question",
   "panelChangeProjectBatchControl": "Start, pause, resume or stop a project's batches",

@@ -57,6 +57,7 @@
   "panelChangePanel": "패널 위치",
   "panelChangePanelCollapse": "패널 접기 또는 펼치기",
   "panelChangePersonalResources": "개인 리소스",
+  "panelChangePersonalSkill": "선원에게 제공할 스킬",
   "panelChangePrivateSiteRemove": "작업 브라우저가 열 수 있는 비공개 사이트 취소",
   "panelChangeProjectBatchAnswer": "프로젝트의 일괄 처리 질문에 답하기",
   "panelChangeProjectBatchControl": "프로젝트의 일괄 끌어오기 요청을 시작, 일시 정지, 재개 또는 중지하기",

@@ -3824,6 +3824,7 @@
     <string name="panelChangePanel">Vị trí đặt các bảng</string>
     <string name="panelChangePanelCollapse">Thu gọn hoặc mở một bảng</string>
     <string name="panelChangePersonalResources">Tài nguyên cá nhân của bạn</string>
+    <string name="panelChangePersonalSkill">Kỹ năng được cung cấp cho thủy thủ</string>
     <string name="panelChangePrivateSiteRemove">Thu hồi một trang riêng tư mà trình duyệt tác vụ được phép truy cập</string>
     <string name="panelChangeProjectBatchAnswer">Trả lời câu hỏi về lô của một dự án</string>
     <string name="panelChangeProjectBatchControl">Bắt đầu, tạm dừng, tiếp tục hoặc dừng các lô của một dự án</string>
@@ -8056,7 +8057,14 @@
     <string name="settingsPanelsTop">Trên</string>
     <string name="settingsPanelsWaitsForKnowledge">Hiện ra khi đã có kiến thức</string>
     <string name="settingsPanelsWaitsForRule">Hiện ra khi có quy tắc được lưu</string>
+    <string name="settingsPersonalResourcesDoneOff">đã tắt chỉ dẫn và kỹ năng chung</string>
+    <string name="settingsPersonalResourcesDoneOn">đã bật chỉ dẫn và kỹ năng chung</string>
     <string name="settingsPersonalResourcesPolicyRefused">Chính sách của tổ chức bạn tắt chỉ dẫn và kỹ năng chung trên máy tính này, nên chúng vẫn tắt.</string>
+    <string name="settingsPersonalSkillNotOffered">Không cung cấp kỹ năng %1$s cho thủy thủ</string>
+    <string name="settingsPersonalSkillOffered">Cung cấp kỹ năng %1$s cho thủy thủ</string>
+    <string name="settingsPersonalSkillsEmpty">Không tìm thấy kỹ năng cá nhân. Kỹ năng trong thư mục hoặc phần bổ trợ của tác nhân sẽ xuất hiện ở đây.</string>
+    <string name="settingsPersonalSkillsFolders">Thư mục kỹ năng</string>
+    <string name="settingsPersonalSkillsLabel">Các kỹ năng cài đặt này cung cấp. Tắt một kỹ năng để chỉ ngừng cung cấp kỹ năng đó cho thủy thủ.</string>
     <string name="settingsPhoneAccountsThere">Thông tin đăng nhập được giữ trên %1$s. Hãy thêm, tạm dừng hoặc gỡ tài khoản tại đó.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="other">%1$s đang hoạt động</item>
@@ -8964,7 +8972,7 @@
     <string name="settingsSubscriptionsOneAtATime">mỗi lần một</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">mỗi lần một · chưa có cái nào đang dùng</string>
     <string name="settingsSubscriptionsPaused">tạm dừng</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Cài đặt này cung cấp tất cả; khi đang bật, danh sách bên dưới có thể giữ lại từng kỹ năng riêng. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Chỉ dẫn và kỹ năng chung</string>
     <string name="settingsSubscriptionsReaderEmpty">Trình đọc hạn mức của bạn không thấy hạn mức nào để hiển thị, nên Infinitary không đo mục này.</string>
     <string name="settingsSubscriptionsReaderFailed">Trình đọc hạn mức của bạn dừng vì gặp sự cố, nên lần này chưa đọc được hạn mức.</string>

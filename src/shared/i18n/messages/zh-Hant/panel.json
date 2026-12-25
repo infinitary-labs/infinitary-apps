@@ -57,6 +57,7 @@
   "panelChangePanel": "面板的位置",
   "panelChangePanelCollapse": "摺疊或展開面板",
   "panelChangePersonalResources": "你的個人資源",
+  "panelChangePersonalSkill": "提供給船員的技能",
   "panelChangePrivateSiteRemove": "收回任務瀏覽器可存取的私人網站",
   "panelChangeProjectBatchAnswer": "回答專案的批次問題",
   "panelChangeProjectBatchControl": "開始、暫停、繼續或停止專案的批次",

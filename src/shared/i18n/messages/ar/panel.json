@@ -57,6 +57,7 @@
   "panelChangePanel": "أماكن اللوحات",
   "panelChangePanelCollapse": "طي لوحة أو فتحها",
   "panelChangePersonalResources": "مواردك الشخصية",
+  "panelChangePersonalSkill": "المهارات المتاحة لأفراد الطاقم",
   "panelChangePrivateSiteRemove": "سحب موقع خاص يمكن لمتصفح مهمة الوصول إليه",
   "panelChangeProjectBatchAnswer": "الإجابة عن سؤال دفعة مشروع",
   "panelChangeProjectBatchControl": "بدء دفعات مشروع أو إيقافها مؤقتًا أو استئنافها أو إيقافها",

@@ -338,7 +338,9 @@ test("Administrator policy: turning off personal resources holds the switch, the
       const intelligence = page.locator('[role="tab"][id$="-tab-subscriptions"]');
       await focusOn(intelligence);
       await pressKey(intelligence, "Enter");
-      const toggle = settingRow(page, "personal-resources").getByRole("switch");
+      const toggle = settingRow(page, "personal-resources").getByRole("switch", {
+        name: m.settingsSubscriptionsPersonalResourcesTitle(),
+      });
       await expect(toggle).toBeChecked();
       await expect(toggle).toBeEnabled();
     });

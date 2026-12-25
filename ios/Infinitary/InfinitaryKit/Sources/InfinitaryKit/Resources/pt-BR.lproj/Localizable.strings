@@ -3416,6 +3416,7 @@
 "panelChangePanel" = "Onde ficam os painéis";
 "panelChangePanelCollapse" = "Recolher ou abrir um painel";
 "panelChangePersonalResources" = "Seus recursos pessoais";
+"panelChangePersonalSkill" = "Habilidades oferecidas aos tripulantes";
 "panelChangePrivateSiteRemove" = "Retirar um site privado que o navegador de uma tarefa pode abrir";
 "panelChangeProjectBatchAnswer" = "Responder à pergunta de lote de um projeto";
 "panelChangeProjectBatchControl" = "Iniciar, pausar, retomar ou parar os lotes de um projeto";
@@ -7240,7 +7241,14 @@
 "settingsPanelsTop" = "Em cima";
 "settingsPanelsWaitsForKnowledge" = "Aparece quando houver conhecimento";
 "settingsPanelsWaitsForRule" = "Aparece quando uma regra é salva";
+"settingsPersonalResourcesDoneOff" = "instruções e habilidades globais desativadas";
+"settingsPersonalResourcesDoneOn" = "instruções e habilidades globais ativadas";
 "settingsPersonalResourcesPolicyRefused" = "A política da sua organização desativa as instruções e habilidades globais neste computador, então elas continuam desativadas.";
+"settingsPersonalSkillNotOffered" = "%1$@ não é oferecida aos tripulantes";
+"settingsPersonalSkillOffered" = "%1$@ é oferecida aos tripulantes";
+"settingsPersonalSkillsEmpty" = "Nenhuma habilidade pessoal encontrada. As habilidades das suas pastas de habilidades ou dos plugins de agente aparecem aqui.";
+"settingsPersonalSkillsFolders" = "Pastas de habilidades";
+"settingsPersonalSkillsLabel" = "Habilidades que este ajuste oferece. Desative uma para deixar de oferecer só essa habilidade aos tripulantes.";
 "settingsPhoneAccountsThere" = "Os logins ficam em %1$@. Adicione, pause ou remova uma conta lá.";
 "settingsPhoneAutomationLead" = "Pedidos que seu imediato recebe em horários agendados.";
 "settingsPhoneAutomationUnreadable" = "%1$@ · não pode ser lida";
@@ -8082,7 +8090,7 @@
 "settingsSubscriptionsOneAtATime" = "uma por vez";
 "settingsSubscriptionsOneAtATimeNoneActive" = "uma por vez · nenhuma ativa";
 "settingsSubscriptionsPaused" = "pausada";
-"settingsSubscriptionsPersonalResourcesDescription" = "As novas conversas dos tripulantes usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seu arquivo orienta o estilo e o julgamento.";
+"settingsSubscriptionsPersonalResourcesDescription" = "As novas conversas dos tripulantes usam as instruções e habilidades globais do computador onde mora seu imediato, junto com as habilidades dos plugins de agente que você ativou lá. Este ajuste oferece tudo isso; enquanto ele está ativado, a lista abaixo pode reter habilidades específicas. Os outros computadores que executam trabalho guardam uma cópia, enviada de novo só quando ela muda. As regras da tripulação regem a entrega; seu arquivo orienta o estilo e o julgamento.";
 "settingsSubscriptionsPersonalResourcesTitle" = "Instruções e habilidades globais";
 "settingsSubscriptionsReaderEmpty" = "Seu leitor de franquia não encontrou franquia para mostrar, então o Infinitary não a mede.";
 "settingsSubscriptionsReaderFailed" = "Seu leitor de franquia parou com um erro, então a franquia não foi lida desta vez.";

@@ -4229,6 +4229,7 @@
     <string name="panelChangePanel">Umístění panelů</string>
     <string name="panelChangePanelCollapse">Sbalit nebo rozbalit panel</string>
     <string name="panelChangePersonalResources">Vaše osobní zdroje</string>
+    <string name="panelChangePersonalSkill">Dovednosti nabízené členům posádky</string>
     <string name="panelChangePrivateSiteRemove">Odebrat prohlížeči úkolu přístup k soukromému webu</string>
     <string name="panelChangeProjectBatchAnswer">Odpovědět na otázku projektu k dávkám</string>
     <string name="panelChangeProjectBatchControl">Spustit, pozastavit, obnovit nebo zastavit dávky projektu</string>
@@ -8869,7 +8870,14 @@
     <string name="settingsPanelsTop">Nahoře</string>
     <string name="settingsPanelsWaitsForKnowledge">Zobrazí se, jakmile budou nějaké znalosti</string>
     <string name="settingsPanelsWaitsForRule">Zobrazí se po uložení pravidla</string>
+    <string name="settingsPersonalResourcesDoneOff">globální pokyny a dovednosti vypnuté</string>
+    <string name="settingsPersonalResourcesDoneOn">globální pokyny a dovednosti zapnuté</string>
     <string name="settingsPersonalResourcesPolicyRefused">Politika vaší organizace na tomto počítači vypíná globální pokyny a dovednosti, takže zůstávají vypnuté.</string>
+    <string name="settingsPersonalSkillNotOffered">dovednost %1$s se členům posádky nenabízí</string>
+    <string name="settingsPersonalSkillOffered">dovednost %1$s se členům posádky nabízí</string>
+    <string name="settingsPersonalSkillsEmpty">Nenašly se žádné osobní dovednosti. Zobrazují se tu dovednosti z vašich složek dovedností nebo pluginů agenta.</string>
+    <string name="settingsPersonalSkillsFolders">Složky dovedností</string>
+    <string name="settingsPersonalSkillsLabel">Dovednosti, které toto nastavení nabízí. Když některou vypnete, přestane se členům posádky nabízet jen ona.</string>
     <string name="settingsPhoneAccountsThere">Přihlášení zůstávají na počítači %1$s. Účet tam můžete přidat, pozastavit nebo odebrat.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s aktivní</item>
@@ -9843,7 +9851,7 @@
     <string name="settingsSubscriptionsOneAtATime">vždy jen jeden</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">vždy jen jeden · žádný aktivní</string>
     <string name="settingsSubscriptionsPaused">pozastaveno</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Nové konverzace členů posádky používají globální pokyny a dovednosti z počítače, na kterém běží váš první důstojník, spolu s dovednostmi pluginů agenta, které tam máte zapnuté. Ostatní počítače, na kterých běží práce, si uchovávají kopii, která se znovu odešle jen při změně. Doručení se řídí pravidly posádky; váš soubor určuje styl a úsudek.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Nové konverzace členů posádky používají globální pokyny a dovednosti z počítače, na kterém běží váš první důstojník, spolu s dovednostmi pluginů agenta, které tam máte zapnuté. Toto nastavení je nabízí všechny; když je zapnuté, v seznamu pod ním můžete jednotlivé dovednosti vypnout. Ostatní počítače, na kterých běží práce, si uchovávají kopii, která se znovu odešle jen při změně. Doručení se řídí pravidly posádky; váš soubor určuje styl a úsudek.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Globální pokyny a dovednosti</string>
     <string name="settingsSubscriptionsReaderEmpty">Vaše čtečka limitu nenašla žádný limit k zobrazení, takže ho aplikace Infinitary neměří.</string>
     <string name="settingsSubscriptionsReaderFailed">Vaše čtečka limitu skončila chybou, takže se limit tentokrát nenačetl.</string>

@@ -4229,6 +4229,7 @@
     <string name="panelChangePanel">Расположение панелей</string>
     <string name="panelChangePanelCollapse">Свернуть или развернуть панель</string>
     <string name="panelChangePersonalResources">Ваши личные ресурсы</string>
+    <string name="panelChangePersonalSkill">Навыки, предлагаемые членам экипажа</string>
     <string name="panelChangePrivateSiteRemove">Убрать частный сайт, доступный браузеру задачи</string>
     <string name="panelChangeProjectBatchAnswer">Ответить на вопрос проекта о пакетах</string>
     <string name="panelChangeProjectBatchControl">Запустить, поставить на паузу, возобновить или остановить пакеты проекта</string>
@@ -8869,7 +8870,14 @@
     <string name="settingsPanelsTop">Вверху</string>
     <string name="settingsPanelsWaitsForKnowledge">Появится, когда будут знания</string>
     <string name="settingsPanelsWaitsForRule">Появится, когда будет сохранено правило</string>
+    <string name="settingsPersonalResourcesDoneOff">глобальные инструкции и навыки отключены</string>
+    <string name="settingsPersonalResourcesDoneOn">глобальные инструкции и навыки включены</string>
     <string name="settingsPersonalResourcesPolicyRefused">Политика вашей организации отключает глобальные инструкции и навыки на этом компьютере, поэтому они остаются отключёнными.</string>
+    <string name="settingsPersonalSkillNotOffered">Навык «%1$s» не предлагается членам экипажа</string>
+    <string name="settingsPersonalSkillOffered">Навык «%1$s» предлагается членам экипажа</string>
+    <string name="settingsPersonalSkillsEmpty">Личные навыки не найдены. Здесь отображаются навыки из ваших папок и плагинов агентов.</string>
+    <string name="settingsPersonalSkillsFolders">Папки навыков</string>
+    <string name="settingsPersonalSkillsLabel">Навыки, которые предлагает эта настройка. Выключите навык, чтобы больше не предлагать его членам экипажа; остальные останутся.</string>
     <string name="settingsPhoneAccountsThere">Входы хранятся на компьютере %1$s. Добавить аккаунт, поставить его на паузу или удалить можно там.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">%1$s активная</item>
@@ -9843,7 +9851,7 @@
     <string name="settingsSubscriptionsOneAtATime">по одному за раз</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">по одному за раз · ни один не активен</string>
     <string name="settingsSubscriptionsPaused">на паузе</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Новые разговоры членов экипажа используют глобальные инструкции и навыки компьютера, где живёт ваш старпом, а также навыки плагинов агента, которые вы там включили. Другие компьютеры, выполняющие работу, хранят копию и получают её заново, только когда она меняется. Правила экипажа определяют доставку, а ваш файл задаёт стиль и подход к решениям.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Новые разговоры членов экипажа используют глобальные инструкции и навыки компьютера, где живёт ваш старпом, а также навыки плагинов агента, которые вы там включили. Эта настройка предлагает их все; пока она включена, список под ней позволяет не предлагать отдельные навыки. Другие компьютеры, выполняющие работу, хранят копию и получают её заново, только когда она меняется. Правила экипажа определяют доставку, а ваш файл задаёт стиль и подход к решениям.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Глобальные инструкции и навыки</string>
     <string name="settingsSubscriptionsReaderEmpty">Чтение лимита не нашло лимита, который можно показать, поэтому Infinitary его не измеряет.</string>
     <string name="settingsSubscriptionsReaderFailed">Чтение лимита остановилось с ошибкой, поэтому на этот раз лимит не прочитан.</string>

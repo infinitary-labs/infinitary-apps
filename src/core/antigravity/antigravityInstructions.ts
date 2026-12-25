@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { ServedInstructions } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
 import {
+  hiddenPersonalSkills,
   PERSONAL_RESOURCE_RULES,
   personalInstructionsText,
   personalResources,
@@ -56,9 +57,8 @@ export function antigravityInstructionsText(c: InstructionsContext): string | un
     ? personalResources(
         c.spec.personalRoot ?? c.home,
         new Set(projectSkills.map((skill) => skill.name)),
-        // The program is given no plugin's files, so its skills stay out
-        // under the policy as they always have here.
-        c.spec.noClaudePluginSkills ? { none: true } : undefined,
+        { none: true }, // Antigravity does not stage plugin files.
+        hiddenPersonalSkills(c.spec),
       )
     : undefined;
   if (personal) {

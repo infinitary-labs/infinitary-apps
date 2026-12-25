@@ -4499,6 +4499,7 @@
     <string name="panelChangePanel">أماكن اللوحات</string>
     <string name="panelChangePanelCollapse">طي لوحة أو فتحها</string>
     <string name="panelChangePersonalResources">مواردك الشخصية</string>
+    <string name="panelChangePersonalSkill">المهارات المتاحة لأفراد الطاقم</string>
     <string name="panelChangePrivateSiteRemove">سحب موقع خاص يمكن لمتصفح مهمة الوصول إليه</string>
     <string name="panelChangeProjectBatchAnswer">الإجابة عن سؤال دفعة مشروع</string>
     <string name="panelChangeProjectBatchControl">بدء دفعات مشروع أو إيقافها مؤقتًا أو استئنافها أو إيقافها</string>
@@ -9411,7 +9412,14 @@
     <string name="settingsPanelsTop">أعلى</string>
     <string name="settingsPanelsWaitsForKnowledge">تظهر عند وجود معرفة</string>
     <string name="settingsPanelsWaitsForRule">تظهر عند حفظ قاعدة</string>
+    <string name="settingsPersonalResourcesDoneOff">التعليمات والمهارات العامة متوقفة</string>
+    <string name="settingsPersonalResourcesDoneOn">التعليمات والمهارات العامة قيد التشغيل</string>
     <string name="settingsPersonalResourcesPolicyRefused">تُوقف سياسة مؤسستك التعليمات والمهارات العامة على هذا الحاسوب، لذا تبقى متوقفة.</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s غير متاح لأفراد الطاقم</string>
+    <string name="settingsPersonalSkillOffered">%1$s متاح لأفراد الطاقم</string>
+    <string name="settingsPersonalSkillsEmpty">لم يتم العثور على مهارات شخصية. تظهر هنا المهارات الموجودة في مجلدات المهارات أو في إضافات الوكلاء.</string>
+    <string name="settingsPersonalSkillsFolders">مجلدات المهارات</string>
+    <string name="settingsPersonalSkillsLabel">المهارات التي يتيحها هذا الإعداد. عطّل إحداها لتحجب تلك المهارة وحدها عن أفراد الطاقم.</string>
     <string name="settingsPhoneAccountsThere">تبقى عمليات تسجيل الدخول على %1$s. أضف حسابًا أو أوقفه مؤقتًا أو أزله هناك.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="zero">نشطة: %1$s</item>
@@ -10429,7 +10437,7 @@
     <string name="settingsSubscriptionsOneAtATime">واحد في كل مرة</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">واحد في كل مرة · لا يوجد نشط</string>
     <string name="settingsSubscriptionsPaused">متوقف مؤقتًا</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">تستخدم محادثات أفراد الطاقم الجديدة التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفك يوجّه الأسلوب والتقدير.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">تستخدم محادثات أفراد الطاقم الجديدة التعليمات والمهارات العامة على الحاسوب الذي يقيم عليه نائب القبطان، ومعها مهارات إضافات الوكلاء التي شغّلتها هناك. يتيحها هذا الإعداد كلها؛ وما دام مفعّلًا، تتيح القائمة التي تحته حجب مهارات بعينها. تحتفظ الحواسيب الأخرى التي تشغّل العمل بنسخة، لا تُرسل من جديد إلا عند تغيّرها. قواعد الطاقم تحكم التسليم؛ وملفك يوجّه الأسلوب والتقدير.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">التعليمات والمهارات العامة</string>
     <string name="settingsSubscriptionsReaderEmpty">لم يجد قارئ الرصيد رصيدًا لعرضه، لذا لا يقيسه Infinitary.</string>
     <string name="settingsSubscriptionsReaderFailed">توقف قارئ الرصيد بخطأ، لذا لم يُقرأ الرصيد هذه المرة.</string>

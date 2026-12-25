@@ -464,6 +464,8 @@ export type CrewSupervisorOptions = {
    * keeps its seeded skills under `disableRepositorySkills`: they are the app's.
    */
   policyOf?: (taskId: string) => import("@shared/managedPolicy").EffectivePolicy;
+  /** The personal skills the person turned off, read as each session opens (docs/personal-resources.md). */
+  personalSkillsHidden?: () => string[];
   /**
    * The policy of the computer a task runs on, source by source: the home's
    * own for a task at the home, null for a computer that said nothing.

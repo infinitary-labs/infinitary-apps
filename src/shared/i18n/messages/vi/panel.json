@@ -57,6 +57,7 @@
   "panelChangePanel": "Vị trí đặt các bảng",
   "panelChangePanelCollapse": "Thu gọn hoặc mở một bảng",
   "panelChangePersonalResources": "Tài nguyên cá nhân của bạn",
+  "panelChangePersonalSkill": "Kỹ năng được cung cấp cho thủy thủ",
   "panelChangePrivateSiteRemove": "Thu hồi một trang riêng tư mà trình duyệt tác vụ được phép truy cập",
   "panelChangeProjectBatchAnswer": "Trả lời câu hỏi về lô của một dự án",
   "panelChangeProjectBatchControl": "Bắt đầu, tạm dừng, tiếp tục hoặc dừng các lô của một dự án",

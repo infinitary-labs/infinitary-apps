@@ -4094,6 +4094,7 @@
     <string name="panelChangePanel">Dónde están los paneles</string>
     <string name="panelChangePanelCollapse">Plegar o abrir un panel</string>
     <string name="panelChangePersonalResources">Tus recursos personales</string>
+    <string name="panelChangePersonalSkill">Habilidades que se ofrecen a los tripulantes</string>
     <string name="panelChangePrivateSiteRemove">Retirar un sitio privado que puede abrir el navegador de una tarea</string>
     <string name="panelChangeProjectBatchAnswer">Responder la pregunta de lote de un proyecto</string>
     <string name="panelChangeProjectBatchControl">Iniciar, pausar, reanudar o detener los lotes de un proyecto</string>
@@ -8598,7 +8599,14 @@
     <string name="settingsPanelsTop">Arriba</string>
     <string name="settingsPanelsWaitsForKnowledge">Aparece cuando haya conocimiento</string>
     <string name="settingsPanelsWaitsForRule">Aparece cuando se guarda una regla</string>
+    <string name="settingsPersonalResourcesDoneOff">instrucciones y habilidades globales desactivadas</string>
+    <string name="settingsPersonalResourcesDoneOn">instrucciones y habilidades globales activadas</string>
     <string name="settingsPersonalResourcesPolicyRefused">La política de tu organización desactiva las instrucciones y habilidades globales en esta computadora, así que siguen desactivadas.</string>
+    <string name="settingsPersonalSkillNotOffered">%1$s no se ofrece a los tripulantes</string>
+    <string name="settingsPersonalSkillOffered">%1$s se ofrece a los tripulantes</string>
+    <string name="settingsPersonalSkillsEmpty">No se encontraron habilidades personales. Aquí aparecen las habilidades de tus carpetas de habilidades o de los plugins de agente.</string>
+    <string name="settingsPersonalSkillsFolders">Carpetas de habilidades</string>
+    <string name="settingsPersonalSkillsLabel">Habilidades que ofrece este ajuste. Desactiva una para dejar de ofrecer solo esa habilidad a los tripulantes.</string>
     <string name="settingsPhoneAccountsThere">Los inicios de sesión se quedan en %1$s. Agrega, pausa o quita una cuenta allí.</string>
     <plurals name="settingsPhoneAutomationActive">
         <item quantity="one">activas: %1$s</item>
@@ -9550,7 +9558,7 @@
     <string name="settingsSubscriptionsOneAtATime">una a la vez</string>
     <string name="settingsSubscriptionsOneAtATimeNoneActive">una a la vez · ninguna activa</string>
     <string name="settingsSubscriptionsPaused">en pausa</string>
-    <string name="settingsSubscriptionsPersonalResourcesDescription">Las nuevas conversaciones de los tripulantes usan las instrucciones y habilidades globales de la computadora donde vive tu primer oficial, junto con las habilidades de los plugins de agente que activaste allí. Otras computadoras que ejecutan trabajo guardan una copia, que se vuelve a enviar solo cuando cambia. Las reglas de la tripulación rigen la entrega; tu archivo orienta el estilo y el criterio.</string>
+    <string name="settingsSubscriptionsPersonalResourcesDescription">Las nuevas conversaciones de los tripulantes usan las instrucciones y habilidades globales de la computadora donde vive tu primer oficial, junto con las habilidades de los plugins de agente que activaste allí. Este ajuste las ofrece todas; mientras está activado, la lista de abajo puede retener habilidades concretas. Otras computadoras que ejecutan trabajo guardan una copia, que se vuelve a enviar solo cuando cambia. Las reglas de la tripulación rigen la entrega; tu archivo orienta el estilo y el criterio.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Instrucciones y habilidades globales</string>
     <string name="settingsSubscriptionsReaderEmpty">Tu lector de asignación no encontró ninguna asignación que mostrar, así que Infinitary no la mide.</string>
     <string name="settingsSubscriptionsReaderFailed">Tu lector de asignación terminó con un error, así que esta vez no se leyó la asignación.</string>

@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { sentenceCase } from "@shared/sentenceCase";
 import { claudeOwnFolderCardId } from "../../src/core/orchestrator/hostCards";
 import { claudeWindowLabel } from "../../src/core/quota/providers/claude";
 import { COPILOT_PLAN, COPILOT_PREMIUM_LABEL } from "../../src/core/quota/providers/copilot";
@@ -849,7 +850,7 @@ test.describe("the real quota sensor, end to end", () => {
     await expect(row.getByText(grokBuild, { exact: true })).toBeVisible({
       timeout: 20_000,
     });
-    await expect(row.getByText(GROK_CREDITS_LABEL, { exact: true })).toBeVisible();
+    await expect(row.getByText(sentenceCase(GROK_CREDITS_LABEL), { exact: true })).toBeVisible();
     await expect(row.getByText(EMPTY_QUOTA_TEXT.notYet)).toHaveCount(0);
     await expect(row.getByText(EMPTY_QUOTA_TEXT.unread)).toHaveCount(0);
     await expect(row.getByText(GROK_NO_WINDOW_DETAIL)).toHaveCount(0);
@@ -877,7 +878,7 @@ test.describe("the real quota sensor, end to end", () => {
     await openSubscriptions(app);
     const row = accountRow(app, GROK_PERSONAL);
 
-    await expect(row.getByText(GROK_CREDITS_LABEL, { exact: true })).toBeVisible({
+    await expect(row.getByText(sentenceCase(GROK_CREDITS_LABEL), { exact: true })).toBeVisible({
       timeout: 20_000,
     });
     await expect(row.getByText(EMPTY_QUOTA_TEXT.notYet)).toHaveCount(0);

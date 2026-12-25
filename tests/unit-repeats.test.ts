@@ -376,23 +376,30 @@ describe("what stays local beside the branch check", () => {
     expect(selectLinuxReach(edited).repeat).toEqual(edited.toSorted());
   });
 
-  // One wide change, a shared module every card surface imports, and one narrow one.
-  it.each([
-    ["wide", ["src/shared/cards.ts", portable]],
-    ["narrow", ["scripts/heavy-run-place.ts"]],
-  ])(
-    "leaves the unedited readers the branch check runs to it for a %s change",
-    (_kind, changed) => {
-      const readers = directUnitReach(changed, unitFiles(root), root);
-      const selection = selectLocalUnits(changed);
+  // One wide change, a shared module every card surface imports, and one narrow one. Read here, outside any test's
+  // limit, since each selection parses every test file.
+  const changes = [
+    { kind: "wide", changed: ["src/shared/cards.ts", portable] },
+    { kind: "narrow", changed: ["scripts/heavy-run-place.ts"] },
+  ].map(({ kind, changed }) => ({
+    kind,
+    readers: directUnitReach(changed, unitFiles(root), root),
+    selection: selectLocalUnits(changed),
+    reach: selectLinuxReach(changed),
+  }));
+
+  it.each(changes)(
+    "leaves the unedited readers the branch check runs to it for a $kind change",
+    ({ readers, selection, reach }) => {
       expect(selection.once).toEqual(readers.filter((file) => localFiles.has(file)));
       expect(selection.toBranchCheck).toEqual(readers.filter((file) => !localFiles.has(file)));
       expect(selection.toBranchCheck.length).toBeGreaterThan(0);
-      const { run, elsewhere } = selectLinuxReach(changed);
-      const covered = new Set([...run, ...elsewhere.map(({ file }) => file)]);
-      for (const file of selection.toBranchCheck) expect(covered).toContain(file);
+      const covered = new Set([...reach.run, ...reach.elsewhere.map(({ file }) => file)]);
       const text = summaryLines("origin/main", selection);
-      for (const file of selection.toBranchCheck) expect(text).toContain(`- \`${file}\``);
+      for (const file of selection.toBranchCheck) {
+        expect(covered).toContain(file);
+        expect(text).toContain(`- \`${file}\``);
+      }
       expect(localRunNeeds(selection).needs.memoryMib).toBeLessThan(
         localRunNeeds({ ...selection, once: readers }).needs.memoryMib,
       );

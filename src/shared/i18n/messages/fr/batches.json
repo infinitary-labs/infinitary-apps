@@ -15,9 +15,9 @@
   "batchesPanelAfter": "après #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "one": "Lot #{number} · {count} modification",
-    "many": "Lot #{number} · {count} modifications",
-    "other": "Lot #{number} · {count} modifications"
+    "one": "Lot #{number}\u2003{count} modification",
+    "many": "Lot #{number}\u2003{count} modifications",
+    "other": "Lot #{number}\u2003{count} modifications"
   },
   "batchesPanelChangeClashesTrial": "En conflit sur l’exécution anticipée de #{number}",
   "batchesPanelChangeClashesWith": "En conflit avec {branch}",
@@ -57,7 +57,7 @@
   "batchesPanelCountQueuedFor": "en attente dans la file de sa CI depuis {duration}",
   "batchesPanelCountRunning": "{count} en cours",
   "batchesPanelEmpty": "Aucun lot dans ce projet",
-  "batchesPanelEndedTook": "{time} · a duré {took}",
+  "batchesPanelEndedTook": "{time}\u2003a duré {took}",
   "batchesPanelFailedNames": "Vérifications échouées : {names}",
   "batchesPanelFix": "correctif {keys}",
   "batchesPanelFixRunFailed": "vérifications avec le correctif {key} échouées avant son approbation",
@@ -103,9 +103,9 @@
   "batchesPanelNeedsYou": "vous attend depuis {duration}",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "one": "Nouveau lot · {count} modification",
-    "many": "Nouveau lot · {count} modifications",
-    "other": "Nouveau lot · {count} modifications"
+    "one": "Nouveau lot\u2003{count} modification",
+    "many": "Nouveau lot\u2003{count} modifications",
+    "other": "Nouveau lot\u2003{count} modifications"
   },
   "batchesPanelNext": "prochain à {time}",
   "batchesPanelNextAfter": "après {key}",
@@ -252,7 +252,7 @@
     "many": "{count} en attente",
     "other": "{count} en attente"
   },
-  "batchesPanelWaitingHeading": "en attente",
+  "batchesPanelWaitingHeading": "En attente",
   "batchesPanelWaitsForWords": "attend {key} depuis {duration}",
   "batchesPanelWhoApprove": "{key} a préparé un correctif. Approuvez-le pour fusionner ce lot.",
   "batchesPanelWhoCard": "{key} a besoin de votre réponse pour continuer.",

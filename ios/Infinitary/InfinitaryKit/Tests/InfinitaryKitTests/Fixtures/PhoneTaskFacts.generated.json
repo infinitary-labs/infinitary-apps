@@ -217,7 +217,7 @@
           },
           "checks": {
             "dot": "running",
-            "words": "2 running · 1 passed",
+            "words": "2 running 1 passed",
             "state": "running",
             "at": 1793293140000,
             "span": {
@@ -261,7 +261,7 @@
             "state": "next"
           }
         ],
-        "checksWords": "2 running · 1 passed for 15m",
+        "checksWords": "2 running 1 passed for 15m",
         "checksStateWords": "running for 15m"
       }
     },
@@ -565,7 +565,7 @@
           },
           "checks": {
             "dot": "ok",
-            "words": "2 passed · 1 skipped",
+            "words": "2 passed 1 skipped",
             "state": "passed",
             "at": 1793292960000,
             "span": {
@@ -578,7 +578,7 @@
         },
         "browser": null,
         "priority": "Urgent",
-        "label": "Waiting on you · Waiting for your merge",
+        "label": "Waiting on you Waiting for your merge",
         "reasoningWords": "High",
         "nowAge": "5m",
         "planAge": "6m",
@@ -609,7 +609,7 @@
             "state": "next"
           }
         ],
-        "checksWords": "2 passed · 1 skipped in 14m",
+        "checksWords": "2 passed 1 skipped in 14m",
         "checksStateWords": "passed in 14m",
         "checksAgo": "16m ago"
       }
@@ -675,7 +675,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Waiting on you · A decision card is ready"
+        "label": "Waiting on you A decision card is ready"
       }
     },
     {
@@ -744,7 +744,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Queued · Waiting for prerequisites"
+        "label": "Waiting on you Waiting for prerequisites"
       }
     },
     {
@@ -886,7 +886,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Queued · Its card comes up once a tag matching ^v[0-9]+\\.[0-9]+\\.[0-9]+$ holds its work"
+        "label": "Waiting on you Its card comes up once a tag matching ^v[0-9]+\\.[0-9]+\\.[0-9]+$ holds its work"
       }
     },
     {
@@ -958,7 +958,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Queued · Its card comes up once a tag holds its work"
+        "label": "Waiting on you Its card comes up once a tag holds its work"
       }
     },
     {
@@ -1034,7 +1034,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Queued · Its card comes up once this work is done: INF-1880, INF-1881"
+        "label": "Waiting on you Its card comes up once this work is done: INF-1880, INF-1881"
       }
     },
     {
@@ -1107,7 +1107,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Queued · Its card comes up after a workflow run succeeds"
+        "label": "Waiting on you Its card comes up after a workflow run succeeds"
       }
     },
     {
@@ -1169,7 +1169,7 @@
         "status": {
           "mark": "waiting",
           "word": "Waiting on you",
-          "reason": "Put off · nothing is set to bring its card back"
+          "reason": "Put off. Nothing is set to bring its card back"
         },
         "title": "Show the crewmate's checks on the phone",
         "model": "GPT-6.1 Terra",
@@ -1179,7 +1179,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Waiting on you · Put off · nothing is set to bring its card back"
+        "label": "Waiting on you Put off. Nothing is set to bring its card back"
       }
     },
     {
@@ -1306,7 +1306,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Backlog · Could not start"
+        "label": "Backlog Could not start"
       }
     },
     {
@@ -1370,7 +1370,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Queued · Waiting for a crew place since 9:58 AM"
+        "label": "Queued Waiting for a crew place since 9:58 AM"
       }
     },
     {
@@ -1430,7 +1430,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Backlog · Blocked by another task"
+        "label": "Backlog Blocked by another task"
       }
     },
     {
@@ -1490,7 +1490,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Queued · Held"
+        "label": "Queued Held"
       }
     },
     {
@@ -1551,7 +1551,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Queued · Its 3 parts do the work"
+        "label": "Queued Its 3 parts do the work"
       }
     },
     {
@@ -1612,7 +1612,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Its 3 parts do the work"
+        "label": "Working Its 3 parts do the work"
       }
     },
     {
@@ -1673,7 +1673,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Waiting on you · Its 3 parts do the work"
+        "label": "Waiting on you Its 3 parts do the work"
       }
     },
     {
@@ -1734,7 +1734,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Queued · Its 1 part does the work"
+        "label": "Queued Its 1 part does the work"
       }
     },
     {
@@ -1801,7 +1801,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Backlog · Mac mini is out of reach"
+        "label": "Backlog Mac mini is out of reach"
       }
     },
     {
@@ -1861,7 +1861,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Backlog · Starts when you press Start"
+        "label": "Backlog Starts when you press Start"
       }
     },
     {
@@ -1922,7 +1922,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · With your first mate"
+        "label": "Working With your first mate"
       }
     },
     {
@@ -1983,7 +1983,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Backlog · Your first mate does it when you press Start"
+        "label": "Backlog Your first mate does it when you press Start"
       }
     },
     {
@@ -2169,7 +2169,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Waiting for the batch check",
+        "label": "Working Waiting for the batch check",
         "reasoningWords": "High",
         "nowAge": "5m",
         "planAge": "6m",
@@ -2385,7 +2385,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Waiting for the batch check",
+        "label": "Working Waiting for the batch check",
         "reasoningWords": "High",
         "nowAge": "5m",
         "planAge": "6m",
@@ -2601,7 +2601,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Waiting for the batch check",
+        "label": "Working Waiting for the batch check",
         "reasoningWords": "High",
         "nowAge": "5m",
         "planAge": "6m",
@@ -2816,7 +2816,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Retrying at its provider",
+        "label": "Working Retrying at its provider",
         "reasoningWords": "High",
         "nowAge": "5m",
         "planAge": "6m",
@@ -3031,7 +3031,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Idle · Stuck at its provider",
+        "label": "Idle Stuck at its provider",
         "reasoningWords": "High",
         "nowAge": "5m",
         "planAge": "6m",
@@ -3246,7 +3246,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Interrupted · The app stopped unexpectedly twice during its turn",
+        "label": "Interrupted The app stopped unexpectedly twice during its turn",
         "reasoningWords": "High",
         "nowAge": "5m",
         "planAge": "6m",
@@ -3492,7 +3492,7 @@
           },
           "checks": {
             "dot": "failed",
-            "words": "1 failed · 2 passed",
+            "words": "1 failed 2 passed",
             "state": "failed",
             "at": null,
             "span": {
@@ -3505,7 +3505,7 @@
         },
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Waiting for checks",
+        "label": "Working Waiting for checks",
         "reasoningWords": "High",
         "nowAge": "5m",
         "planAge": "6m",
@@ -3536,7 +3536,7 @@
             "state": "next"
           }
         ],
-        "checksWords": "1 failed · 2 passed after 12m",
+        "checksWords": "1 failed 2 passed after 12m",
         "checksStateWords": "failed after 12m",
         "checksAgo": "38m ago"
       }
@@ -3603,7 +3603,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Background work continues"
+        "label": "Working Background work continues"
       }
     },
     {
@@ -3673,7 +3673,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Mac mini is connecting"
+        "label": "Working Mac mini is connecting"
       }
     },
     {
@@ -3744,7 +3744,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Mac mini is out of reach"
+        "label": "Working Mac mini is out of reach"
       }
     },
     {
@@ -3815,7 +3815,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Working · Mac mini is updating"
+        "label": "Working Mac mini is updating"
       }
     },
     {
@@ -3887,7 +3887,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Idle · Mac mini is updating"
+        "label": "Idle Mac mini is updating"
       }
     },
     {
@@ -3947,7 +3947,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Interrupted · Work was interrupted"
+        "label": "Interrupted Work was interrupted"
       }
     },
     {
@@ -4020,7 +4020,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Idle · Waiting on INF-1880"
+        "label": "Idle Waiting on INF-1880"
       }
     },
     {
@@ -4091,7 +4091,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Idle · Waiting on 2 tasks"
+        "label": "Idle Waiting on 2 tasks"
       }
     },
     {
@@ -4162,7 +4162,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Idle · No continuing work"
+        "label": "Idle No continuing work"
       }
     },
     {
@@ -4234,7 +4234,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Idle · Mac mini takes no new work"
+        "label": "Idle Mac mini takes no new work"
       }
     },
     {
@@ -4442,7 +4442,7 @@
         },
         "browser": null,
         "priority": "Urgent",
-        "label": "Idle · No continuing work",
+        "label": "Idle No continuing work",
         "reasoningWords": "Extra high",
         "nowAge": "5m",
         "planAge": "6m",
@@ -4651,7 +4651,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Idle · No continuing work",
+        "label": "Idle No continuing work",
         "nowAge": "5m",
         "planAge": "6m",
         "planWords": {
@@ -4767,7 +4767,7 @@
           "checks": {
             "problem": "the host refused the read",
             "dot": "warn",
-            "words": "passed · cannot read all checks: the host refused the read",
+            "words": "passed cannot read all checks: the host refused the read",
             "state": "cannot read all checks",
             "at": null,
             "span": null
@@ -4776,8 +4776,8 @@
         },
         "browser": null,
         "priority": "Urgent",
-        "label": "Idle · Paused for access",
-        "checksWords": "passed · cannot read all checks: the host refused the read",
+        "label": "Idle Paused for access",
+        "checksWords": "passed cannot read all checks: the host refused the read",
         "checksStateWords": "cannot read all checks"
       }
     },
@@ -4968,12 +4968,12 @@
           "checks": null,
           "review": {
             "dot": "ok",
-            "words": "passed · risk low"
+            "words": "passed, risk low"
           }
         },
         "browser": null,
         "priority": "Urgent",
-        "label": "Done · Answered",
+        "label": "Done Answered",
         "reasoningWords": "High",
         "nowAge": "5m",
         "planAge": "6m",
@@ -5068,7 +5068,7 @@
         "delivery": null,
         "browser": null,
         "priority": "Urgent",
-        "label": "Done · Installed 1.4"
+        "label": "Done Installed 1.4"
       }
     },
     {
@@ -5137,12 +5137,12 @@
           "checks": null,
           "review": {
             "dot": "warn",
-            "words": "findings · risk high"
+            "words": "findings, risk high"
           }
         },
         "browser": null,
         "priority": "Urgent",
-        "label": "Dropped · Failed"
+        "label": "Dropped Failed"
       }
     },
     {
@@ -5328,7 +5328,7 @@
           },
           "checks": {
             "dot": "running",
-            "words": "1 passed · 1 neutral · reading incomplete",
+            "words": "1 passed 1 neutral reading incomplete",
             "state": "reading incomplete",
             "at": null,
             "span": null
@@ -5338,7 +5338,7 @@
         "browser": null,
         "priority": "Urgent",
         "label": "Working",
-        "checksWords": "1 passed · 1 neutral · reading incomplete",
+        "checksWords": "1 passed 1 neutral reading incomplete",
         "checksStateWords": "reading incomplete"
       }
     },
@@ -5428,7 +5428,7 @@
           },
           "checks": {
             "dot": "ok",
-            "words": "1 neutral · 1 passed",
+            "words": "1 neutral 1 passed",
             "state": "passed",
             "at": null,
             "span": null
@@ -5438,7 +5438,7 @@
         "browser": null,
         "priority": "Urgent",
         "label": "Working",
-        "checksWords": "1 neutral · 1 passed",
+        "checksWords": "1 neutral 1 passed",
         "checksStateWords": "passed"
       }
     },
@@ -5529,7 +5529,7 @@
           },
           "checks": {
             "dot": "warn",
-            "words": "1 passed · 1 waiting to be started",
+            "words": "1 passed 1 waiting to be started",
             "state": "waiting to be started",
             "at": null,
             "span": null
@@ -5539,7 +5539,7 @@
         "browser": null,
         "priority": "Urgent",
         "label": "Working",
-        "checksWords": "1 passed · 1 waiting to be started",
+        "checksWords": "1 passed 1 waiting to be started",
         "checksStateWords": "waiting to be started"
       }
     },
@@ -5630,7 +5630,7 @@
           },
           "checks": {
             "dot": "ok",
-            "words": "1 passed · 1 allowed to fail",
+            "words": "1 passed 1 allowed to fail",
             "state": "passed",
             "at": null,
             "span": null
@@ -5640,7 +5640,7 @@
         "browser": null,
         "priority": "Urgent",
         "label": "Working",
-        "checksWords": "1 passed · 1 allowed to fail",
+        "checksWords": "1 passed 1 allowed to fail",
         "checksStateWords": "passed"
       }
     },
@@ -5735,7 +5735,7 @@
           },
           "checks": {
             "dot": "idle",
-            "words": "waiting for its batch · 2 passed",
+            "words": "waiting for its batch 2 passed",
             "state": "waiting for its batch",
             "at": null,
             "span": null
@@ -5745,7 +5745,7 @@
         "browser": null,
         "priority": "Urgent",
         "label": "Working",
-        "checksWords": "waiting for its batch · 2 passed",
+        "checksWords": "waiting for its batch 2 passed",
         "checksStateWords": "waiting for its batch"
       }
     },

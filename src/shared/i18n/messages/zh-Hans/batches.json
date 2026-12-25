@@ -15,7 +15,7 @@
   "batchesPanelAfter": "排在 #{number} 之后",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "other": "第 #{number} 批 · {count} 个改动"
+    "other": "第 #{number} 批\u2003{count} 个改动"
   },
   "batchesPanelChangeClashesTrial": "在 #{number} 的提前运行上冲突",
   "batchesPanelChangeClashesWith": "与 {branch} 冲突",
@@ -55,7 +55,7 @@
   "batchesPanelCountQueuedFor": "已在 CI 队列中等待 {duration}",
   "batchesPanelCountRunning": "运行中 {count}",
   "batchesPanelEmpty": "这个项目没有批量拉取请求",
-  "batchesPanelEndedTook": "{time} · 用时 {took}",
+  "batchesPanelEndedTook": "{time}\u2003用时 {took}",
   "batchesPanelFailedNames": "未通过的检查：{names}",
   "batchesPanelFix": "修复：{keys}",
   "batchesPanelFixRunFailed": "批准前带着修复 {key} 的检查失败",
@@ -97,7 +97,7 @@
   "batchesPanelNeedsYou": "需要你 {duration}",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "other": "新一批 · {count} 个改动"
+    "other": "新一批\u2003{count} 个改动"
   },
   "batchesPanelNext": "下一批 {time}",
   "batchesPanelNextAfter": "排在 {key} 之后",

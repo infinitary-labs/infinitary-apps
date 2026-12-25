@@ -1,5 +1,6 @@
 import type { PanelTaskRow } from "@infinitary/contracts";
 import {
+  FACT_GAP,
   PanelExpandChevron,
   PinGlyph,
   pinActionLabel,
@@ -120,15 +121,15 @@ export const Row = memo(function Row({
   const word = wordOf(task);
   const trailing = rowTrailing(task);
   const waitLine = rowWaitLine(task, group, home);
-  const place = task.place ? ` · ${task.place.where}` : "";
+  const place = task.place ? `, ${task.place.where}` : "";
   const waiting =
     task.blockedBy.length > 0
-      ? ` · ${m.nowPanelRowBlockedBy({ keys: task.blockedBy.join(", ") })}`
+      ? `, ${m.nowPanelRowBlockedBy({ keys: task.blockedBy.join(", ") })}`
       : "";
   const [closedParts = "", allParts = ""] = parts?.split("/") ?? [];
-  const partsWords = parts ? ` · ${partsCountWords(Number(closedParts), Number(allParts))}` : "";
-  const shutWords = shut ? ` · ${ROW_COLLAPSED_WORDS}` : "";
-  const label = `${task.key} · ${task.title} · ${projectName}${place} · ${taskStatusLabel(taskStatusOf(task))}${taskPriorityLabelPart(task)}${waiting}${partsWords}${shutWords}`;
+  const partsWords = parts ? `, ${partsCountWords(Number(closedParts), Number(allParts))}` : "";
+  const shutWords = shut ? `, ${ROW_COLLAPSED_WORDS}` : "";
+  const label = `${task.key}, ${task.title}, ${projectName}${place}, ${taskStatusLabel(taskStatusOf(task))}${taskPriorityLabelPart(task)}${waiting}${partsWords}${shutWords}`;
   const row = (
     <button
       type="button"
@@ -170,7 +171,7 @@ export const Row = memo(function Row({
         <span data-now-title-text="">{task.title}</span>
         {word && (
           <span className="word" data-now-word={word}>
-            {` · ${word}`}
+            {`${FACT_GAP}${word}`}
           </span>
         )}
       </span>

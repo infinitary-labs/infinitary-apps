@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import {
   clockTime,
   creditsOfferOf,
@@ -45,7 +46,7 @@ export type CreditsChange = {
 type Seen = { spending: boolean; state: QuotaCreditState | undefined };
 
 function nameOf(row: QuotaProviderView): string {
-  return row.accountLabel ? `${row.label} · ${row.accountLabel}` : row.label;
+  return row.accountLabel ? `${row.label}${FACT_GAP}${row.accountLabel}` : row.label;
 }
 
 /**

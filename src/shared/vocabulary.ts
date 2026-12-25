@@ -1,3 +1,4 @@
+import { FACT_GAP } from "./factGap.ts";
 import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
@@ -320,7 +321,7 @@ export const PULL_REQUEST_WORDS = {
  * count reads as the other.
  */
 export function changeLinesWords(added: number, deleted: number): string {
-  return `+${formatNumber(added)} added · −${formatNumber(deleted)} deleted`;
+  return `+${formatNumber(added)} added${FACT_GAP}−${formatNumber(deleted)} deleted`;
 }
 
 /** The same counts and words as a fact each window words in its own language. */

@@ -60,7 +60,7 @@ describe("the status command's task counts", () => {
       unknown
     >;
     expect(home.tasks).toBe(
-      "0 waiting on you · 1 working · 2 idle · 2 waiting on others · 1 put off by you · 0 queued · 0 in the backlog · 0 done this week",
+      "0 waiting on you\u20031 working\u20032 idle · 2 waiting on others · 1 put off by you · 0 queued · 0 in the backlog · 0 done this week",
     );
     expect(home.working).toEqual([{ key: "INF-1", title: "Task 1", activity: "idle" }]);
   });
@@ -80,7 +80,7 @@ describe("the status command's task counts", () => {
       unknown
     >;
     expect(home.tasks).toBe(
-      "0 waiting on you · 1 working · 0 idle · 0 queued · 0 in the backlog · 1 done this week",
+      "0 waiting on you\u20031 working\u20030 idle · 0 queued · 0 in the backlog · 1 done this week",
     );
   });
 });

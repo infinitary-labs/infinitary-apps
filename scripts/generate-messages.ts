@@ -57,6 +57,7 @@ import {
   PSEUDO_LANGUAGES,
   SOURCE_LANGUAGE,
 } from "../src/shared/i18n/languages.ts";
+import { FACT_GAP } from "../src/shared/factGap.ts";
 import { printErrors } from "./github-errors.ts";
 import { ANDROID_APP_FIXTURES, ANDROID_KIT, ANDROID_KIT_RESOURCES, ANDROID_RES, ktName } from "./phone-android.ts";
 
@@ -623,8 +624,7 @@ function androidText(text: string, first: boolean, last: boolean): string {
     else if (char === "<") out += "&lt;";
     else if (char === ">") out += "&gt;";
     else if ((char === "@" || char === "?") && first && at === 0) out += `\\${char}`;
-    else if (char.charCodeAt(0) < 0x20 || /[\u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000]/.test(char))
-      out += `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`;
+    else if (char.charCodeAt(0) < 0x20 || char === FACT_GAP) out += `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`;
     else out += char;
   });
   return out;
@@ -1070,6 +1070,8 @@ export function readCatalogs(root = "."): Record<string, string> {
  * A language's messages as the compiler lays them out: one file per area,
  * each one JSON object with its messages in name order, so two changes that
  * add different messages write different lines (docs/i18n.md, "The catalog").
+ * The space between two facts is written `\\u2003`, which a reader can tell from
+ * a plain space.
  */
 export function catalogLayout(messages: Record<string, unknown>): Record<string, string> {
   const areas: Record<string, Record<string, unknown>> = {};
@@ -1081,7 +1083,7 @@ export function catalogLayout(messages: Record<string, unknown>): Record<string,
   return Object.fromEntries(
     Object.entries(areas)
       .sort(([a], [b]) => byName(a, b))
-      .map(([area, entries]) => [area, `${JSON.stringify(entries, null, 2)}\n`]),
+      .map(([area, entries]) => [area, `${JSON.stringify(entries, null, 2).replaceAll(FACT_GAP, "\\u2003")}\n`]),
   );
 }
 

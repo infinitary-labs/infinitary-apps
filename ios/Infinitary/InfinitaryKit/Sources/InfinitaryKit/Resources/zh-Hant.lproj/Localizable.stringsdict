@@ -210,7 +210,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>批次 #%2$@ · %1$ld 項變更</string>
+      <string>批次 #%2$@ %1$ld 項變更</string>
     </dict>
   </dict>
   <key>batchesPanelLeftOutCount</key>
@@ -252,7 +252,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>新批次 · %1$ld 項變更</string>
+      <string>新批次 %1$ld 項變更</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeClashes</key>
@@ -490,7 +490,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %1$ld 項預設</string>
+      <string>%2$@，%1$ld 項預設</string>
     </dict>
   </dict>
   <key>cardAnswersToAnswer</key>
@@ -518,7 +518,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>· 經過 %1$ld 項任務</string>
+      <string>經過 %1$ld 項任務</string>
     </dict>
   </dict>
   <key>cardAsksMoreWaiting</key>
@@ -1162,7 +1162,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>設定 · %1$ld 個值</string>
+      <string>設定 %1$ld 個值</string>
     </dict>
   </dict>
   <key>composerLines</key>
@@ -1260,7 +1260,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>還有 %2$ld 個步驟未開始 · %1$@ 上沒有任何變更</string>
+      <string>還有 %2$ld 個步驟未開始 %1$@ 上沒有任何變更</string>
     </dict>
   </dict>
   <key>devicesHomeLeftRunning</key>
@@ -1274,7 +1274,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>還有 %2$ld 個步驟未開始 · 你的大副會在 %1$@ 上繼續執行</string>
+      <string>還有 %2$ld 個步驟未開始 你的大副會在 %1$@ 上繼續執行</string>
     </dict>
   </dict>
   <key>devicesMoveStepAboutFiles</key>
@@ -1680,7 +1680,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>圖譜 · %1$ld 個概念</string>
+      <string>圖譜 %1$ld 個概念</string>
     </dict>
   </dict>
   <key>knowledgePanelHops</key>
@@ -1792,7 +1792,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>已放棄 · %1$ld</string>
+      <string>已放棄 %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -1988,7 +1988,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %3$@ · 經過 %1$ld 項任務</string>
+      <string>%2$@ %3$@ 經過 %1$ld 項任務</string>
     </dict>
   </dict>
   <key>phoneCardsReplyTooLong</key>
@@ -2212,7 +2212,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld 行 · %2$@</string>
+      <string>%1$ld 行 %2$@</string>
     </dict>
   </dict>
   <key>phoneRowMoveMustFinishFirst</key>
@@ -2282,7 +2282,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · 另有 %1$ld 台電腦</string>
+      <string>%2$@ 另有 %1$ld 台電腦</string>
     </dict>
   </dict>
   <key>phoneShortcutMoreCards</key>
@@ -3136,7 +3136,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>顯示較早的項目 · %1$ld</string>
+      <string>顯示較早的項目 %1$ld</string>
     </dict>
   </dict>
   <key>recordUsesMore</key>
@@ -3402,7 +3402,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ · %2$ld 個需要登入</string>
+      <string>%1$@ %2$ld 個需要登入</string>
     </dict>
   </dict>
   <key>settingsAppearanceThemeAll</key>
@@ -3640,7 +3640,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>副本正在追上 · %1$ld 處變更</string>
+      <string>副本正在追上 %1$ld 處變更</string>
     </dict>
   </dict>
   <key>settingsDevicesTasks</key>
@@ -3934,7 +3934,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ · %2$ld 個已暫停</string>
+      <string>%1$@ %2$ld 個已暫停</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -3962,7 +3962,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %1$ld 個關閉</string>
+      <string>%2$@ %1$ld 個關閉</string>
     </dict>
   </dict>
   <key>settingsPhoneRunbooksOn</key>
@@ -4228,7 +4228,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld 次已儲存的重設 · 在 %2$@ 使用</string>
+      <string>%1$ld 次已儲存的重設 在 %2$@ 使用</string>
     </dict>
   </dict>
   <key>settingsSubscriptionsUseOnCount</key>
@@ -4480,7 +4480,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>筆記 · %1$ld</string>
+      <string>筆記 %1$ld</string>
     </dict>
   </dict>
   <key>shareVotesClosed</key>
@@ -4872,7 +4872,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>· 略過 %1$ld 項</string>
+      <string>略過 %1$ld 項</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunDeclared</key>
@@ -4900,7 +4900,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>排在最前 · 閒置 %2$ld 個處理器和 %1$@ GB</string>
+      <string>排在最前 閒置 %2$ld 個處理器和 %1$@ GB</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEnded</key>
@@ -4914,7 +4914,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ 上的命令已結束 · 剩餘 %2$ld 個處理程序</string>
+      <string>%1$@ 上的命令已結束 剩餘 %2$ld 個處理程序</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEndedHere</key>

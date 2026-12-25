@@ -106,7 +106,7 @@ describe("the checks cell's time", () => {
   it("puts the start and the last reading on rest, either part only where it is known", () => {
     const span = checksSpanOf({ ci: "pending", ciStartedAt: started });
     expect(checksRestWords(span, read)).toMatch(
-      /^Started \d{1,2}:\d{2}\S* ?\S* · read \d{1,2}:\d{2}/,
+      /^Started \d{1,2}:\d{2}\S* ?\S*\sread \d{1,2}:\d{2}/,
     );
     expect(checksRestWords(null, read)).toMatch(/^Read \d{1,2}:\d{2}/);
     expect(checksRestWords(null, null)).toBe("");

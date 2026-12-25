@@ -398,7 +398,7 @@ function Header({
               display: "flex",
               flexWrap: "wrap",
               alignItems: "center",
-              gap: "2px 6px",
+              gap: "2px var(--space-3)",
               fontSize: "var(--text-sm)",
               color: "var(--fg-3)",
             }}
@@ -412,14 +412,13 @@ function Header({
               {automationStateWords(rule)}
             </span>
             <span>
-              ·{" "}
               {rule.stopped
                 ? automationStoppedWhen(rule)
                 : automationWhenWords(rule.spec, rule.when)}
             </span>
             {nextFire !== null && (
               <span>
-                · {m.settingsAutomationNextRun()}{" "}
+                {m.settingsAutomationNextRun()}{" "}
                 <span style={{ fontFamily: "var(--font-mono)", color: "var(--fg-2)" }}>
                   {automationDateWords(nextFire, automationZoneOf(rule.spec))}
                 </span>
@@ -427,7 +426,7 @@ function Header({
             )}
             {/* A rule from a repository's files names its file in Setup instead. */}
             {!rule.captainRequested && !rule.source && (
-              <span>· {m.settingsAutomationSetUpByFirstMate()}</span>
+              <span>{m.settingsAutomationSetUpByFirstMate()}</span>
             )}
           </div>
         )}

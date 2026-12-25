@@ -42,7 +42,7 @@ struct GlanceFacts {
 
     var when: String { PhoneFormats.since(Date(timeIntervalSince1970: glance.at), now: now) }
     /// The large widget's corner: the computer's name and the time.
-    var place: String { computer.name.isEmpty ? when : "\(computer.name) · \(when)" }
+    var place: String { computer.name.isEmpty ? when : "\(computer.name)\(PhoneWords.factGap)\(when)" }
     /// Cards are listed while any task waits or any card is open, such as a first mate's note that waits with no task.
     var waiting: Bool { glance.waiting > 0 || !glance.cards.isEmpty }
     /// The headline is the Filter's total of tasks waiting on you, never the cards listed: one task can wait with
@@ -251,7 +251,7 @@ struct GlanceCardRow: View {
         case .decision: PhoneMessages.phoneRecordCardDecision()
         case .note: PhoneMessages.phoneRecordCardNote()
         }
-        return card.project.map { "\(ask) · \($0)" } ?? ask
+        return card.project.map { "\(ask)\(PhoneWords.factGap)\($0)" } ?? ask
     }
 }
 

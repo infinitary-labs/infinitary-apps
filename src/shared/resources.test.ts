@@ -49,10 +49,10 @@ describe("task resource words", () => {
   it("renders one process and processor distinctly from plural counts", () => {
     const residentBytes = 48_807_936;
     expect(taskResourceWords({ cpuCores: 1, residentBytes, processCount: 1 })).toMatch(
-      /^1\.00 processor · .* · 1 process$/,
+      /^1\.00 processor\s.*\s1 process$/,
     );
     expect(taskResourceWords({ cpuCores: 0, residentBytes, processCount: 2 })).toMatch(
-      /^0\.00 processors · .* · 2 processes$/,
+      /^0\.00 processors\s.*\s2 processes$/,
     );
   });
 

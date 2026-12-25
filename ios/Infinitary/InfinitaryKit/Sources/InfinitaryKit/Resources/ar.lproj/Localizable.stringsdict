@@ -350,17 +350,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>الدفعة #%2$@ · التغييرات: %1$ld</string>
+      <string>الدفعة #%2$@ التغييرات: %1$ld</string>
       <key>one</key>
-      <string>الدفعة #%2$@ · التغييرات: %1$ld</string>
+      <string>الدفعة #%2$@ التغييرات: %1$ld</string>
       <key>two</key>
-      <string>الدفعة #%2$@ · التغييرات: %1$ld</string>
+      <string>الدفعة #%2$@ التغييرات: %1$ld</string>
       <key>few</key>
-      <string>الدفعة #%2$@ · التغييرات: %1$ld</string>
+      <string>الدفعة #%2$@ التغييرات: %1$ld</string>
       <key>many</key>
-      <string>الدفعة #%2$@ · التغييرات: %1$ld</string>
+      <string>الدفعة #%2$@ التغييرات: %1$ld</string>
       <key>other</key>
-      <string>الدفعة #%2$@ · التغييرات: %1$ld</string>
+      <string>الدفعة #%2$@ التغييرات: %1$ld</string>
     </dict>
   </dict>
   <key>batchesPanelLeftOutCount</key>
@@ -422,17 +422,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>دفعة جديدة · التغييرات: %1$ld</string>
+      <string>دفعة جديدة التغييرات: %1$ld</string>
       <key>one</key>
-      <string>دفعة جديدة · التغييرات: %1$ld</string>
+      <string>دفعة جديدة التغييرات: %1$ld</string>
       <key>two</key>
-      <string>دفعة جديدة · التغييرات: %1$ld</string>
+      <string>دفعة جديدة التغييرات: %1$ld</string>
       <key>few</key>
-      <string>دفعة جديدة · التغييرات: %1$ld</string>
+      <string>دفعة جديدة التغييرات: %1$ld</string>
       <key>many</key>
-      <string>دفعة جديدة · التغييرات: %1$ld</string>
+      <string>دفعة جديدة التغييرات: %1$ld</string>
       <key>other</key>
-      <string>دفعة جديدة · التغييرات: %1$ld</string>
+      <string>دفعة جديدة التغييرات: %1$ld</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeClashes</key>
@@ -830,17 +830,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%2$@ · %1$ld افتراضي</string>
+      <string>%2$@، %1$ld افتراضي</string>
       <key>one</key>
-      <string>%2$@ · %1$ld افتراضي</string>
+      <string>%2$@، %1$ld افتراضي</string>
       <key>two</key>
-      <string>%2$@ · %1$ld افتراضيان</string>
+      <string>%2$@، %1$ld افتراضيان</string>
       <key>few</key>
-      <string>%2$@ · %1$ld افتراضية</string>
+      <string>%2$@، %1$ld افتراضية</string>
       <key>many</key>
-      <string>%2$@ · %1$ld افتراضيًا</string>
+      <string>%2$@، %1$ld افتراضيًا</string>
       <key>other</key>
-      <string>%2$@ · %1$ld افتراضي</string>
+      <string>%2$@، %1$ld افتراضي</string>
     </dict>
   </dict>
   <key>cardAnswersToAnswer</key>
@@ -878,17 +878,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>· عبر %1$ld مهمة</string>
+      <string>عبر %1$ld مهمة</string>
       <key>one</key>
-      <string>· عبر %1$ld مهمة</string>
+      <string>عبر %1$ld مهمة</string>
       <key>two</key>
-      <string>· عبر %1$ld مهمتين</string>
+      <string>عبر %1$ld مهمتين</string>
       <key>few</key>
-      <string>· عبر %1$ld مهام</string>
+      <string>عبر %1$ld مهام</string>
       <key>many</key>
-      <string>· عبر %1$ld مهمةً</string>
+      <string>عبر %1$ld مهمةً</string>
       <key>other</key>
-      <string>· عبر %1$ld مهمة</string>
+      <string>عبر %1$ld مهمة</string>
     </dict>
   </dict>
   <key>cardAsksMoreWaiting</key>
@@ -1982,17 +1982,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>الإعدادات · %1$ld قيمة</string>
+      <string>الإعدادات %1$ld قيمة</string>
       <key>one</key>
-      <string>الإعدادات · %1$ld قيمة</string>
+      <string>الإعدادات %1$ld قيمة</string>
       <key>two</key>
-      <string>الإعدادات · %1$ld قيمتان</string>
+      <string>الإعدادات %1$ld قيمتان</string>
       <key>few</key>
-      <string>الإعدادات · %1$ld قيم</string>
+      <string>الإعدادات %1$ld قيم</string>
       <key>many</key>
-      <string>الإعدادات · %1$ld قيمةً</string>
+      <string>الإعدادات %1$ld قيمةً</string>
       <key>other</key>
-      <string>الإعدادات · %1$ld قيمة</string>
+      <string>الإعدادات %1$ld قيمة</string>
     </dict>
   </dict>
   <key>composerLines</key>
@@ -2150,17 +2150,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%2$ld خطوة أخرى لم تبدأ · لم يتغير شيء على %1$@</string>
+      <string>%2$ld خطوة أخرى لم تبدأ لم يتغير شيء على %1$@</string>
       <key>one</key>
-      <string>خطوة أخرى (%2$ld) لم تبدأ · لم يتغير شيء على %1$@</string>
+      <string>خطوة أخرى (%2$ld) لم تبدأ لم يتغير شيء على %1$@</string>
       <key>two</key>
-      <string>خطوتان أخريان (%2$ld) لم تبدآ · لم يتغير شيء على %1$@</string>
+      <string>خطوتان أخريان (%2$ld) لم تبدآ لم يتغير شيء على %1$@</string>
       <key>few</key>
-      <string>%2$ld خطوات أخرى لم تبدأ · لم يتغير شيء على %1$@</string>
+      <string>%2$ld خطوات أخرى لم تبدأ لم يتغير شيء على %1$@</string>
       <key>many</key>
-      <string>%2$ld خطوة أخرى لم تبدأ · لم يتغير شيء على %1$@</string>
+      <string>%2$ld خطوة أخرى لم تبدأ لم يتغير شيء على %1$@</string>
       <key>other</key>
-      <string>%2$ld خطوة أخرى لم تبدأ · لم يتغير شيء على %1$@</string>
+      <string>%2$ld خطوة أخرى لم تبدأ لم يتغير شيء على %1$@</string>
     </dict>
   </dict>
   <key>devicesHomeLeftRunning</key>
@@ -2174,17 +2174,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%2$ld خطوة أخرى لم تبدأ · يبقى نائب القبطان يعمل على %1$@</string>
+      <string>%2$ld خطوة أخرى لم تبدأ يبقى نائب القبطان يعمل على %1$@</string>
       <key>one</key>
-      <string>خطوة أخرى (%2$ld) لم تبدأ · يبقى نائب القبطان يعمل على %1$@</string>
+      <string>خطوة أخرى (%2$ld) لم تبدأ يبقى نائب القبطان يعمل على %1$@</string>
       <key>two</key>
-      <string>خطوتان أخريان (%2$ld) لم تبدآ · يبقى نائب القبطان يعمل على %1$@</string>
+      <string>خطوتان أخريان (%2$ld) لم تبدآ يبقى نائب القبطان يعمل على %1$@</string>
       <key>few</key>
-      <string>%2$ld خطوات أخرى لم تبدأ · يبقى نائب القبطان يعمل على %1$@</string>
+      <string>%2$ld خطوات أخرى لم تبدأ يبقى نائب القبطان يعمل على %1$@</string>
       <key>many</key>
-      <string>%2$ld خطوة أخرى لم تبدأ · يبقى نائب القبطان يعمل على %1$@</string>
+      <string>%2$ld خطوة أخرى لم تبدأ يبقى نائب القبطان يعمل على %1$@</string>
       <key>other</key>
-      <string>%2$ld خطوة أخرى لم تبدأ · يبقى نائب القبطان يعمل على %1$@</string>
+      <string>%2$ld خطوة أخرى لم تبدأ يبقى نائب القبطان يعمل على %1$@</string>
     </dict>
   </dict>
   <key>devicesMoveStepAboutFiles</key>
@@ -2870,17 +2870,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>المخطط · %1$ld مفهوم</string>
+      <string>المخطط %1$ld مفهوم</string>
       <key>one</key>
-      <string>المخطط · %1$ld مفهوم</string>
+      <string>المخطط %1$ld مفهوم</string>
       <key>two</key>
-      <string>المخطط · %1$ld مفهومان</string>
+      <string>المخطط %1$ld مفهومان</string>
       <key>few</key>
-      <string>المخطط · %1$ld مفاهيم</string>
+      <string>المخطط %1$ld مفاهيم</string>
       <key>many</key>
-      <string>المخطط · %1$ld مفهومًا</string>
+      <string>المخطط %1$ld مفهومًا</string>
       <key>other</key>
-      <string>المخطط · %1$ld مفهوم</string>
+      <string>المخطط %1$ld مفهوم</string>
     </dict>
   </dict>
   <key>knowledgePanelHops</key>
@@ -3062,17 +3062,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>أُسقطت · %1$ld</string>
+      <string>أُسقطت %1$ld</string>
       <key>one</key>
-      <string>أُسقطت · %1$ld</string>
+      <string>أُسقطت %1$ld</string>
       <key>two</key>
-      <string>أُسقطت · %1$ld</string>
+      <string>أُسقطت %1$ld</string>
       <key>few</key>
-      <string>أُسقطت · %1$ld</string>
+      <string>أُسقطت %1$ld</string>
       <key>many</key>
-      <string>أُسقطت · %1$ld</string>
+      <string>أُسقطت %1$ld</string>
       <key>other</key>
-      <string>أُسقطت · %1$ld</string>
+      <string>أُسقطت %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -3398,17 +3398,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%2$@ · %3$@ · عبر %1$ld مهمة</string>
+      <string>%2$@ %3$@ عبر %1$ld مهمة</string>
       <key>one</key>
-      <string>%2$@ · %3$@ · عبر %1$ld مهمة</string>
+      <string>%2$@ %3$@ عبر %1$ld مهمة</string>
       <key>two</key>
-      <string>%2$@ · %3$@ · عبر %1$ld مهمتين</string>
+      <string>%2$@ %3$@ عبر %1$ld مهمتين</string>
       <key>few</key>
-      <string>%2$@ · %3$@ · عبر %1$ld مهام</string>
+      <string>%2$@ %3$@ عبر %1$ld مهام</string>
       <key>many</key>
-      <string>%2$@ · %3$@ · عبر %1$ld مهمةً</string>
+      <string>%2$@ %3$@ عبر %1$ld مهمةً</string>
       <key>other</key>
-      <string>%2$@ · %3$@ · عبر %1$ld مهمة</string>
+      <string>%2$@ %3$@ عبر %1$ld مهمة</string>
     </dict>
   </dict>
   <key>phoneCardsReplyTooLong</key>
@@ -3782,17 +3782,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%1$ld سطر · %2$@</string>
+      <string>%1$ld سطر %2$@</string>
       <key>one</key>
-      <string>%1$ld سطر · %2$@</string>
+      <string>%1$ld سطر %2$@</string>
       <key>two</key>
-      <string>%1$ld سطران · %2$@</string>
+      <string>%1$ld سطران %2$@</string>
       <key>few</key>
-      <string>%1$ld أسطر · %2$@</string>
+      <string>%1$ld أسطر %2$@</string>
       <key>many</key>
-      <string>%1$ld سطرًا · %2$@</string>
+      <string>%1$ld سطرًا %2$@</string>
       <key>other</key>
-      <string>%1$ld سطر · %2$@</string>
+      <string>%1$ld سطر %2$@</string>
     </dict>
   </dict>
   <key>phoneRowMoveMustFinishFirst</key>
@@ -3902,17 +3902,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%2$@ · %1$ld حاسوب آخر</string>
+      <string>%2$@ %1$ld حاسوب آخر</string>
       <key>one</key>
-      <string>%2$@ · حاسوب آخر واحد</string>
+      <string>%2$@ حاسوب آخر واحد</string>
       <key>two</key>
-      <string>%2$@ · حاسوبان آخران</string>
+      <string>%2$@ حاسوبان آخران</string>
       <key>few</key>
-      <string>%2$@ · %1$ld حواسيب أخرى</string>
+      <string>%2$@ %1$ld حواسيب أخرى</string>
       <key>many</key>
-      <string>%2$@ · %1$ld حاسوبًا آخر</string>
+      <string>%2$@ %1$ld حاسوبًا آخر</string>
       <key>other</key>
-      <string>%2$@ · %1$ld حاسوب آخر</string>
+      <string>%2$@ %1$ld حاسوب آخر</string>
     </dict>
   </dict>
   <key>phoneShortcutMoreCards</key>
@@ -5366,17 +5366,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>عرض الأقدم · %1$ld</string>
+      <string>عرض الأقدم %1$ld</string>
       <key>one</key>
-      <string>عرض الأقدم · %1$ld</string>
+      <string>عرض الأقدم %1$ld</string>
       <key>two</key>
-      <string>عرض الأقدم · %1$ld</string>
+      <string>عرض الأقدم %1$ld</string>
       <key>few</key>
-      <string>عرض الأقدم · %1$ld</string>
+      <string>عرض الأقدم %1$ld</string>
       <key>many</key>
-      <string>عرض الأقدم · %1$ld</string>
+      <string>عرض الأقدم %1$ld</string>
       <key>other</key>
-      <string>عرض الأقدم · %1$ld</string>
+      <string>عرض الأقدم %1$ld</string>
     </dict>
   </dict>
   <key>recordUsesMore</key>
@@ -5822,17 +5822,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%1$@ · %2$ld تحتاج إلى تسجيل الدخول</string>
+      <string>%1$@ %2$ld تحتاج إلى تسجيل الدخول</string>
       <key>one</key>
-      <string>%1$@ · %2$ld يحتاج إلى تسجيل الدخول</string>
+      <string>%1$@ %2$ld يحتاج إلى تسجيل الدخول</string>
       <key>two</key>
-      <string>%1$@ · %2$ld يحتاجان إلى تسجيل الدخول</string>
+      <string>%1$@ %2$ld يحتاجان إلى تسجيل الدخول</string>
       <key>few</key>
-      <string>%1$@ · %2$ld تحتاج إلى تسجيل الدخول</string>
+      <string>%1$@ %2$ld تحتاج إلى تسجيل الدخول</string>
       <key>many</key>
-      <string>%1$@ · %2$ld تحتاج إلى تسجيل الدخول</string>
+      <string>%1$@ %2$ld تحتاج إلى تسجيل الدخول</string>
       <key>other</key>
-      <string>%1$@ · %2$ld تحتاج إلى تسجيل الدخول</string>
+      <string>%1$@ %2$ld تحتاج إلى تسجيل الدخول</string>
     </dict>
   </dict>
   <key>settingsAppearanceThemeAll</key>
@@ -6230,17 +6230,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>النسخة تلحق · لا تغييرات</string>
+      <string>النسخة تلحق لا تغييرات</string>
       <key>one</key>
-      <string>النسخة تلحق · تغيير واحد</string>
+      <string>النسخة تلحق تغيير واحد</string>
       <key>two</key>
-      <string>النسخة تلحق · تغييران</string>
+      <string>النسخة تلحق تغييران</string>
       <key>few</key>
-      <string>النسخة تلحق · %1$ld تغييرات</string>
+      <string>النسخة تلحق %1$ld تغييرات</string>
       <key>many</key>
-      <string>النسخة تلحق · %1$ld تغييرًا</string>
+      <string>النسخة تلحق %1$ld تغييرًا</string>
       <key>other</key>
-      <string>النسخة تلحق · %1$ld تغيير</string>
+      <string>النسخة تلحق %1$ld تغيير</string>
     </dict>
   </dict>
   <key>settingsDevicesTasks</key>
@@ -6734,17 +6734,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <string>%1$@ موقوفة مؤقتًا: %2$ld</string>
       <key>one</key>
-      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <string>%1$@ موقوفة مؤقتًا: %2$ld</string>
       <key>two</key>
-      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <string>%1$@ موقوفة مؤقتًا: %2$ld</string>
       <key>few</key>
-      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <string>%1$@ موقوفة مؤقتًا: %2$ld</string>
       <key>many</key>
-      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <string>%1$@ موقوفة مؤقتًا: %2$ld</string>
       <key>other</key>
-      <string>%1$@ · موقوفة مؤقتًا: %2$ld</string>
+      <string>%1$@ موقوفة مؤقتًا: %2$ld</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -6782,17 +6782,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%2$@ · معطّلة: %1$ld</string>
+      <string>%2$@ معطّلة: %1$ld</string>
       <key>one</key>
-      <string>%2$@ · معطّلة: %1$ld</string>
+      <string>%2$@ معطّلة: %1$ld</string>
       <key>two</key>
-      <string>%2$@ · معطّلة: %1$ld</string>
+      <string>%2$@ معطّلة: %1$ld</string>
       <key>few</key>
-      <string>%2$@ · معطّلة: %1$ld</string>
+      <string>%2$@ معطّلة: %1$ld</string>
       <key>many</key>
-      <string>%2$@ · معطّلة: %1$ld</string>
+      <string>%2$@ معطّلة: %1$ld</string>
       <key>other</key>
-      <string>%2$@ · معطّلة: %1$ld</string>
+      <string>%2$@ معطّلة: %1$ld</string>
     </dict>
   </dict>
   <key>settingsPhoneRunbooksOn</key>
@@ -7238,17 +7238,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>إعادات تعيين محفوظة: %1$ld · استخدم واحدة على %2$@</string>
+      <string>إعادات تعيين محفوظة: %1$ld استخدم واحدة على %2$@</string>
       <key>one</key>
-      <string>إعادة تعيين محفوظة واحدة · استخدمها على %2$@</string>
+      <string>إعادة تعيين محفوظة واحدة استخدمها على %2$@</string>
       <key>two</key>
-      <string>إعادتا تعيين محفوظتان · استخدم واحدة على %2$@</string>
+      <string>إعادتا تعيين محفوظتان استخدم واحدة على %2$@</string>
       <key>few</key>
-      <string>إعادات تعيين محفوظة: %1$ld · استخدم واحدة على %2$@</string>
+      <string>إعادات تعيين محفوظة: %1$ld استخدم واحدة على %2$@</string>
       <key>many</key>
-      <string>إعادات تعيين محفوظة: %1$ld · استخدم واحدة على %2$@</string>
+      <string>إعادات تعيين محفوظة: %1$ld استخدم واحدة على %2$@</string>
       <key>other</key>
-      <string>إعادات تعيين محفوظة: %1$ld · استخدم واحدة على %2$@</string>
+      <string>إعادات تعيين محفوظة: %1$ld استخدم واحدة على %2$@</string>
     </dict>
   </dict>
   <key>settingsSubscriptionsUseOnCount</key>
@@ -7670,17 +7670,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>الملاحظات · %1$ld</string>
+      <string>الملاحظات %1$ld</string>
       <key>one</key>
-      <string>الملاحظات · %1$ld</string>
+      <string>الملاحظات %1$ld</string>
       <key>two</key>
-      <string>الملاحظات · %1$ld</string>
+      <string>الملاحظات %1$ld</string>
       <key>few</key>
-      <string>الملاحظات · %1$ld</string>
+      <string>الملاحظات %1$ld</string>
       <key>many</key>
-      <string>الملاحظات · %1$ld</string>
+      <string>الملاحظات %1$ld</string>
       <key>other</key>
-      <string>الملاحظات · %1$ld</string>
+      <string>الملاحظات %1$ld</string>
     </dict>
   </dict>
   <key>shareVotesClosed</key>
@@ -8342,17 +8342,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>· تم تخطي %1$ld</string>
+      <string>تم تخطي %1$ld</string>
       <key>one</key>
-      <string>· تم تخطي %1$ld</string>
+      <string>تم تخطي %1$ld</string>
       <key>two</key>
-      <string>· تم تخطي %1$ld</string>
+      <string>تم تخطي %1$ld</string>
       <key>few</key>
-      <string>· تم تخطي %1$ld</string>
+      <string>تم تخطي %1$ld</string>
       <key>many</key>
-      <string>· تم تخطي %1$ld</string>
+      <string>تم تخطي %1$ld</string>
       <key>other</key>
-      <string>· تم تخطي %1$ld</string>
+      <string>تم تخطي %1$ld</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunDeclared</key>
@@ -8390,17 +8390,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
+      <string>الأول في الدور المتاح: %2$ld معالج و%1$@ غيغابايت</string>
       <key>one</key>
-      <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
+      <string>الأول في الدور المتاح: %2$ld معالج و%1$@ غيغابايت</string>
       <key>two</key>
-      <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
+      <string>الأول في الدور المتاح: %2$ld معالج و%1$@ غيغابايت</string>
       <key>few</key>
-      <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
+      <string>الأول في الدور المتاح: %2$ld معالج و%1$@ غيغابايت</string>
       <key>many</key>
-      <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
+      <string>الأول في الدور المتاح: %2$ld معالج و%1$@ غيغابايت</string>
       <key>other</key>
-      <string>الأول في الدور · المتاح: %2$ld معالج و%1$@ غيغابايت</string>
+      <string>الأول في الدور المتاح: %2$ld معالج و%1$@ غيغابايت</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEnded</key>
@@ -8414,17 +8414,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+      <string>انتهى البرنامج على %1$@ بقيت %2$ld عملية</string>
       <key>one</key>
-      <string>انتهى البرنامج على %1$@ · بقيت عملية واحدة</string>
+      <string>انتهى البرنامج على %1$@ بقيت عملية واحدة</string>
       <key>two</key>
-      <string>انتهى البرنامج على %1$@ · بقيت عمليتان</string>
+      <string>انتهى البرنامج على %1$@ بقيت عمليتان</string>
       <key>few</key>
-      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عمليات</string>
+      <string>انتهى البرنامج على %1$@ بقيت %2$ld عمليات</string>
       <key>many</key>
-      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+      <string>انتهى البرنامج على %1$@ بقيت %2$ld عملية</string>
       <key>other</key>
-      <string>انتهى البرنامج على %1$@ · بقيت %2$ld عملية</string>
+      <string>انتهى البرنامج على %1$@ بقيت %2$ld عملية</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEndedHere</key>

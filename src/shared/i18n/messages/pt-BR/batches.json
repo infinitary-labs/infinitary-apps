@@ -15,9 +15,9 @@
   "batchesPanelAfter": "após #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "one": "Lote #{number} · {count} alteração",
-    "many": "Lote #{number} · {count} alterações",
-    "other": "Lote #{number} · {count} alterações"
+    "one": "Lote #{number}\u2003{count} alteração",
+    "many": "Lote #{number}\u2003{count} alterações",
+    "other": "Lote #{number}\u2003{count} alterações"
   },
   "batchesPanelChangeClashesTrial": "Em conflito na execução antecipada de #{number}",
   "batchesPanelChangeClashesWith": "Em conflito com {branch}",
@@ -57,7 +57,7 @@
   "batchesPanelCountQueuedFor": "aguardando na fila do seu CI há {duration}",
   "batchesPanelCountRunning": "{count} rodando",
   "batchesPanelEmpty": "Nenhum lote neste projeto",
-  "batchesPanelEndedTook": "{time} · levou {took}",
+  "batchesPanelEndedTook": "{time}\u2003levou {took}",
   "batchesPanelFailedNames": "Verificações que falharam: {names}",
   "batchesPanelFix": "correção {keys}",
   "batchesPanelFixRunFailed": "verificações com a correção {key} falharam antes da aprovação",
@@ -103,9 +103,9 @@
   "batchesPanelNeedsYou": "precisa de você há {duration}",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "one": "Novo lote · {count} alteração",
-    "many": "Novo lote · {count} alterações",
-    "other": "Novo lote · {count} alterações"
+    "one": "Novo lote\u2003{count} alteração",
+    "many": "Novo lote\u2003{count} alterações",
+    "other": "Novo lote\u2003{count} alterações"
   },
   "batchesPanelNext": "próximo às {time}",
   "batchesPanelNextAfter": "após {key}",
@@ -252,7 +252,7 @@
     "many": "{count} esperando",
     "other": "{count} esperando"
   },
-  "batchesPanelWaitingHeading": "esperando",
+  "batchesPanelWaitingHeading": "Esperando",
   "batchesPanelWaitsForWords": "esperando {key} há {duration}",
   "batchesPanelWhoApprove": "{key} fez uma correção. Aprove para mesclar este lote.",
   "batchesPanelWhoCard": "{key} precisa da sua resposta para continuar.",

@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import {
   formatLanguageDate,
   formatLanguageDateTime,
@@ -233,7 +234,7 @@ export function modelLine(model: UsageModel, unit?: UsageUnit): string {
   const line =
     model.attribution === "recorded" ? m.settingsUsageModelLineRecorded({ provider }) : provider;
   const recorded = unit === "usd" ? tokensRecorded(model.amount) : undefined;
-  return recorded ? `${line} · ${recorded}` : line;
+  return recorded ? `${line}${FACT_GAP}${recorded}` : line;
 }
 
 const ATTRIBUTION_WORDS: Readonly<Record<UsageAttribution, () => string>> = {

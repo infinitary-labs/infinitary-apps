@@ -1322,7 +1322,7 @@ test("an OpenRouter sign-in turned on with Settings open turns its decision mode
     await test.step("its row opens the grouped list, and a pick asks its test question before it answers", async () => {
       await group.locator('[data-decision-choice="provider-openrouter"]').click();
       const picker = group.getByRole("group", { name: "OpenRouter decision models" });
-      await expect(picker.getByRole("button", { name: /^Jev 1.13 · / })).toBeVisible();
+      await expect(picker.getByRole("button", { name: /^Jev 1.13\u2003/ })).toBeVisible();
       await picker.getByRole("button", { name: /^Jev 1.13/ }).click();
       const dialog = page.getByRole("dialog", { name: "Turn on Jev 1.13 through OpenRouter" });
       await dialog.getByRole("button", { name: "Turn on", exact: true }).click();
@@ -1451,7 +1451,7 @@ test("OpenCode Go's decision model is chosen from its own row, named with its co
     await group.locator(`[data-decision-choice="provider-${OPENCODE_GO_PROVIDER_ID}"]`).click();
     const picker = group.getByRole("group", { name: "OpenCode Go decision models" });
     await expect(picker.getByRole("button")).toHaveCount(offered?.length ?? 0);
-    await picker.getByRole("button", { name: /^Jev 1.14 · \$0.042/ }).click();
+    await picker.getByRole("button", { name: /^Jev 1.14\u2003\$0.042/ }).click();
     const dialog = page.getByRole("dialog", { name: "Turn on Jev 1.14 through OpenCode Go" });
     for (const sentence of providerDecisionConsent(jev, OPENCODE_GO_PROVIDER_ID))
       await expect(dialog).toContainText(sentence);

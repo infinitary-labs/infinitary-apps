@@ -480,8 +480,8 @@ export function StackedCard({
           alignSelf: "center",
           // The note that a file goes first follows it, at the left.
           marginInlineEnd: footLine ? undefined : "auto",
-          fontFamily: "var(--font-mono)",
-          fontSize: "var(--text-xs)",
+          fontFamily: "var(--font-ui)",
+          fontSize: "var(--text-sm)",
           color: "var(--fg-3)",
           whiteSpace: "nowrap",
         }}

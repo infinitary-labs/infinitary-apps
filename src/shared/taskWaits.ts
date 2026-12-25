@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FACT_GAP } from "./factGap.ts";
 import { dateTimeFormat } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated";
 import { type TaskStatusInput, type TaskStatusReading, waitChainWords } from "./taskPresentation";
@@ -58,7 +59,7 @@ export function taskWaitText(
     ? `${words[wait.next.kind]}${wait.next.at <= now ? " was due" : ""} ${clock(wait.next.at)}`
     : null;
   const recorded =
-    detail && wait.since !== undefined ? ` · wait recorded ${clock(wait.since)}` : "";
+    detail && wait.since !== undefined ? `${FACT_GAP}wait recorded ${clock(wait.since)}` : "";
   // A lone task wait whose line goes further, or ends in a hold, says where
   // it stops in place of its label, as the tile does (INF-5578).
   if (line) return `${waitChainWords(line, now)}${recorded}`;
@@ -70,7 +71,7 @@ export function taskWaitText(
   // language is left with the English label.
   if (wait.kind === "job" && !event && wait.since !== undefined)
     return m.taskWaitBackgroundRunningSince({ time: clock(wait.since) });
-  return `${[label, event].filter(Boolean).join(" · ")}${recorded}`;
+  return `${[label, event].filter(Boolean).join(FACT_GAP)}${recorded}`;
 }
 
 /**
@@ -224,7 +225,7 @@ export function taskWaitStatus(
   return reason
     ? {
         ...reading,
-        reason: [reading.reason, reason].filter(Boolean).join(" · "),
+        reason: [reading.reason, reason].filter(Boolean).join(FACT_GAP),
       }
     : reading;
 }

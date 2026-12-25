@@ -127,14 +127,14 @@ internal object PhoneCardWords {
         if (rewritten) return PhoneMessages.`cardRevisedRewritten`(`time` = time)
         return when (Pair(if (added >= 2) -1 else added, if (removed >= 2) -1 else removed)) {
             Pair(0, 0) -> PhoneMessages.`cardRevisedRevised`(`time` = time)
-            Pair(0, 1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} · ${PhoneMessages.`cardRevisedPartsRemoved`(`count` = 1)}"
-            Pair(0, -1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} · ${PhoneMessages.`cardRevisedPartsRemoved`(`count` = removed)}"
-            Pair(1, 0) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} · ${PhoneMessages.`cardRevisedPartsNew`(`count` = 1)}"
-            Pair(1, 1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} · ${PhoneMessages.`cardRevisedPartsNew`(`count` = 1)} · ${PhoneMessages.`cardRevisedRemoved`(`count` = "1")}"
-            Pair(1, -1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} · ${PhoneMessages.`cardRevisedPartsNew`(`count` = 1)} · ${PhoneMessages.`cardRevisedRemoved`(`count` = "${removed}")}"
-            Pair(-1, 0) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} · ${PhoneMessages.`cardRevisedPartsNew`(`count` = added)}"
-            Pair(-1, 1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} · ${PhoneMessages.`cardRevisedPartsNew`(`count` = added)} · ${PhoneMessages.`cardRevisedRemoved`(`count` = "1")}"
-            Pair(-1, -1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} · ${PhoneMessages.`cardRevisedPartsNew`(`count` = added)} · ${PhoneMessages.`cardRevisedRemoved`(`count` = "${removed}")}"
+            Pair(0, 1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} ${PhoneMessages.`cardRevisedPartsRemoved`(`count` = 1)}"
+            Pair(0, -1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} ${PhoneMessages.`cardRevisedPartsRemoved`(`count` = removed)}"
+            Pair(1, 0) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} ${PhoneMessages.`cardRevisedPartsNew`(`count` = 1)}"
+            Pair(1, 1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} ${PhoneMessages.`cardRevisedPartsNew`(`count` = 1)} ${PhoneMessages.`cardRevisedRemoved`(`count` = "1")}"
+            Pair(1, -1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} ${PhoneMessages.`cardRevisedPartsNew`(`count` = 1)} ${PhoneMessages.`cardRevisedRemoved`(`count` = "${removed}")}"
+            Pair(-1, 0) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} ${PhoneMessages.`cardRevisedPartsNew`(`count` = added)}"
+            Pair(-1, 1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} ${PhoneMessages.`cardRevisedPartsNew`(`count` = added)} ${PhoneMessages.`cardRevisedRemoved`(`count` = "1")}"
+            Pair(-1, -1) -> "${PhoneMessages.`cardRevisedRevised`(`time` = time)} ${PhoneMessages.`cardRevisedPartsNew`(`count` = added)} ${PhoneMessages.`cardRevisedRemoved`(`count` = "${removed}")}"
             else -> ""
         }
     }

@@ -443,7 +443,7 @@ private struct PhonePanelSection: View {
             HStack(alignment: .center, spacing: 0) {
                 // The mark sits on the title's line, between the title and the fold's room, in both header states.
                 Button(action: fold) {
-                    Text(panel.shownTitle.uppercased()).font(PhoneFont.micro).tracking(PhoneFont.labelTracking).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
+                    Text(panel.title).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
                         .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -455,7 +455,7 @@ private struct PhonePanelSection: View {
                 Button(action: fold) {
                     HStack(alignment: .center, spacing: PhoneTheme.space2) {
                         if let owner = panel.owner {
-                            Text(owner).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted).lineLimit(1)
+                            Text(owner).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                     }

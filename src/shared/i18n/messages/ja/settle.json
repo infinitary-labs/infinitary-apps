@@ -52,7 +52,7 @@
   "settleBranchOpenElsewhere": "マージ先のブランチが別のフォルダで開かれています - 先にそのフォルダを別のブランチに切り替えてください",
   "settleCannotMerge": "マージできません：{problem}",
   "settleCare": "慎重さ：{care}",
-  "settleChangeDraft": "ドラフト · クリックで準備完了にします",
+  "settleChangeDraft": "ドラフト、クリックで準備完了にします",
   "settleChangeDraftAgain": "プルリクエストが再びドラフトになっています",
   "settleChangeDraftUnanswered": "準備完了にする要求に応答がなく、まだドラフトのままです",
   "settleChecksLabel": "チェック",

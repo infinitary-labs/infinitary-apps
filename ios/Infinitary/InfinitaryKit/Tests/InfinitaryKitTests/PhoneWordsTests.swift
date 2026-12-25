@@ -97,7 +97,7 @@ struct PhoneWordsTests {
         ])
         let worded = try #require(try note(.object(withFacts)).noteDone)
         #expect(worded.label == "Got it")
-        #expect(worded.rest == "Got it · the note stays on INF-7's record")
+        #expect(worded.rest == "Got it\u{2003}the note stays on INF-7's record")
         let older = try #require(try note(.object(french)).noteDone)
         #expect(older.label == "Compris")
         #expect(older.rest == "Compris · la note reste dans la fiche de INF-7")

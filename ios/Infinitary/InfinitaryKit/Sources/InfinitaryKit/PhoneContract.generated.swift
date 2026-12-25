@@ -528,8 +528,8 @@ public enum PhoneTaskRowWords {
     public static let start = PhoneMessages.`nowPanelRowStart`()
     public static let tryAgain = PhoneMessages.`nowPanelRowTryAgain`()
     public static func foundOn(_ key: String) -> String { PhoneMessages.`nowPanelRowFoundOn`(key: key) }
-    public static func newCount(_ count: Int) -> String { " · \(PhoneMessages.`nowPanelRowNewCount`(count: count))" }
-    public static func failedCount(_ count: Int) -> String { " · \(PhoneMessages.`nowPanelRowFailedCount`(count: count))" }
+    public static func newCount(_ count: Int) -> String { PhoneMessages.`nowPanelRowNewCount`(count: count) }
+    public static func failedCount(_ count: Int) -> String { PhoneMessages.`nowPanelRowFailedCount`(count: count) }
 }
 
 public enum PhoneRowMoveWords {

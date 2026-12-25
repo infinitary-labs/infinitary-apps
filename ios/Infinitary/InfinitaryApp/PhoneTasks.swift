@@ -297,7 +297,7 @@ struct PhoneTasks: View {
                         HStack(spacing: 6) {
                             Text(chip.name)
                             if let count = chip.count { Text(count, format: .number).foregroundStyle(PhoneTheme.muted) }
-                        }.font(PhoneFont.mono).foregroundStyle(pressed ? PhoneTheme.text : PhoneTheme.secondary)
+                        }.font(PhoneFont.caption).foregroundStyle(pressed ? PhoneTheme.text : PhoneTheme.secondary)
                             .padding(.horizontal, PhoneTheme.space3).frame(minHeight: 32)
                             .background(pressed ? PhoneTheme.raised : .clear, in: Capsule())
                             .overlay(Capsule().strokeBorder(PhoneTheme.line))
@@ -325,18 +325,20 @@ struct PhoneTasks: View {
         withAnimation(.snappy) { searchOpen = false }
     }
 
-    // The Mac's micro label: uppercase, tracked, tertiary. Only a folding group is a button, and only it shows its count,
+    // The Mac's small heading: sentence case, tertiary. Only a folding group is a button, and only it shows its count,
     // with Backlog's new filings and failed starts after it (the Mac's `Group`).
     @ViewBuilder private func groupHeader(_ part: PhoneTaskList.Part, open: Bool) -> some View {
-        let title = Text(part.section.title).font(Self.label).textCase(.uppercase).tracking(PhoneFont.labelTracking)
+        let title = Text(part.section.title).font(Self.label)
         if part.section.folds {
             Button {
                 if !expanded.insert(part.section).inserted { expanded.remove(part.section) }
             } label: {
                 HStack(spacing: PhoneTheme.space2) {
                     title
-                    Text("\(part.count)\(part.section == .group(.backlog) && part.failed > 0 ? PhoneTaskRowWords.failedCount(part.failed) : "")\(part.new > 0 ? PhoneTaskRowWords.newCount(part.new) : "")")
-                        .font(PhoneFont.micro).lineLimit(1)
+                    Text([String(part.count),
+                          part.section == .group(.backlog) && part.failed > 0 ? PhoneTaskRowWords.failedCount(part.failed) : nil,
+                          part.new > 0 ? PhoneTaskRowWords.newCount(part.new) : nil].compactMap { $0 }.joined(separator: PhoneWords.factGap))
+                        .font(PhoneFont.caption).lineLimit(1)
                     Spacer()
                     Image(systemName: open ? "chevron.down" : "chevron.forward")
                         .font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary).accessibilityHidden(true)
@@ -351,9 +353,9 @@ struct PhoneTasks: View {
         }
     }
 
-    /// The Mac's rest sub-line under Working (`RestSubline`): small, tracked and tertiary, above the trees that rest that way.
+    /// The Mac's rest sub-line under Working (`RestSubline`): small and tertiary, above the trees that rest that way.
     private func restSubline(_ rest: PhoneTaskList.Rest) -> some View {
-        Text(rest.title).font(PhoneFont.micro).tracking(PhoneFont.labelTracking).foregroundStyle(PhoneTheme.muted)
+        Text(rest.title).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.top, PhoneTheme.space2).padding(.bottom, 2)
             .accessibilityAddTraits(.isHeader).accessibilityIdentifier("subline-\(rest.rawValue)")
     }
@@ -372,11 +374,11 @@ struct PhoneTasks: View {
             + Text(task.title).font(PhoneFont.body)
             .foregroundStyle(part.section == .group(.waiting) ? PhoneTheme.text : PhoneTheme.secondary)
         if !word.isEmpty {
-            title = title + Text(" · \(word)").font(PhoneFont.body)
+            title = title + Text("\(PhoneWords.factGap)\(word)").font(PhoneFont.body)
                 .foregroundStyle(word == PhoneTaskRowWords.couldNotStart ? PhoneTheme.warning : PhoneTheme.muted)
         }
         // The spoken label still names the project and where the task runs; the row shows neither.
-        let ends = [list.projectName(of: task), task.place?.wordedWhere ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        let ends = [list.projectName(of: task), task.place?.wordedWhere ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
         // What the Mac's row shows at rest. INF-2928 piece 3: a Backlog row's Start, which a swipe shows, says why under the
         // row when it cannot start. A pinned backlog task keeps it, as on the Mac (INF-3127).
         let controls = PhoneRowMoves.rowControls(task, home: part.home(of: task))
@@ -401,7 +403,7 @@ struct PhoneTasks: View {
                         title.lineLimit(titleLines).layoutPriority(1)
                         Spacer(minLength: PhoneTheme.space2)
                         if trailing.outOfReach {
-                            Text(trailing.reach).font(PhoneFont.mono)
+                            Text(trailing.reach).font(PhoneFont.caption)
                                 .foregroundStyle(trailing.connecting ? PhoneTheme.muted : PhoneTheme.warning).fixedSize()
                         }
                     }
@@ -647,7 +649,7 @@ struct PhoneTasks: View {
     private static let markWidth: CGFloat = 12
     /// How wide a Backlog row's Start shows once a swipe holds it open: room for Try again.
     private static let startWidth: CGFloat = 104
-    private static let label = Font.custom("SpaceGrotesk-Light", size: 11, relativeTo: .caption2).weight(.medium)
+    private static let label = PhoneFont.caption.weight(.medium)
 
     /// A move from a row's long press that asks once: the Mac's sentence, its button, and Drop task's review.
     struct RowAsk: Identifiable {

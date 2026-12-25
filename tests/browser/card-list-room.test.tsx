@@ -99,7 +99,7 @@ test("the card list keeps within the stage's room and sizes its key column to th
   // Section: open, the fold still ends above the pager, the first mate row's
   // key is whole, and every row, waiting or put aside, keeps one key column.
   await userEvent.click(asideLine() as HTMLButtonElement);
-  await expect.poll(() => firstmateKey()?.textContent).toMatch(/ · First mate$/);
+  await expect.poll(() => firstmateKey()?.textContent).toMatch(/\sFirst mate$/);
   const key = firstmateKey();
   if (!key) throw new Error("The open fold drew no first mate row");
   expect(key.scrollWidth, "the first mate row's key is drawn whole").toBeLessThanOrEqual(

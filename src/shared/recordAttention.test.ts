@@ -422,11 +422,11 @@ describe("the record's attention sentence", () => {
     );
     expect(failed?.title).toBe("Work was interrupted");
     expect(failed?.guidance).toMatch(/^The computer disconnected\./);
-    expect(failed?.guidance).toContain("Waiting on WEB-41 · wait recorded");
+    expect(failed?.guidance).toContain("Waiting on WEB-41\u2003wait recorded");
     expect(failed?.guidance).toContain("start time was due");
     expect(failed?.guidance).not.toContain("Website checks");
     const waiting = say(task({ blockedBy: ["WEB-41"], waits }));
-    expect(waiting?.title).toContain("Waiting on WEB-41 · wait recorded");
+    expect(waiting?.title).toContain("Waiting on WEB-41\u2003wait recorded");
     expect(waiting?.title).toContain("start time was due");
   });
 
@@ -476,7 +476,7 @@ describe("the record's attention sentence", () => {
       { on: "WEB-41", until: now + 3_600_000 },
     ]) {
       const title = say(task({ activity: "idle", blockedBy: ["WEB-41"], waits, waitChain }))?.title;
-      expect(title?.startsWith(`${waitChainWords(waitChain, now)} · wait recorded `)).toBe(true);
+      expect(title?.startsWith(`${waitChainWords(waitChain, now)}\u2003wait recorded `)).toBe(true);
       expect(title).not.toContain("time unknown");
     }
     // A line that stops at the task waited on, with no hold, keeps the wait's own words.
@@ -488,7 +488,7 @@ describe("the record's attention sentence", () => {
         waitChain: { on: "WEB-41" },
       }),
     );
-    expect(plain?.title).toMatch(/^Waiting on WEB-41 · wait recorded/);
+    expect(plain?.title).toMatch(/^Waiting on WEB-41\swait recorded/);
   });
 });
 

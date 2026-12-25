@@ -88,7 +88,7 @@ test("a 40-line log's chip opens its whole text in every message box, Esc return
     await expect.poll(readText).toBe(LOG);
     expect(reader()?.getAttribute("aria-label")).toBe("Text not sent yet");
     expect(readName()).toBe("$ pnpm test --filter guide");
-    expect(readSize()).toBe("file · 40 lines · 2 KB");
+    expect(readSize()).toBe("file\u200340 lines\u20032 KB");
     const text = reader()?.querySelector("[data-log-text]") as HTMLElement;
     expect(document.activeElement).toBe(text);
     await userEvent.keyboard("typed over it");
@@ -112,7 +112,7 @@ test("a 40-line log's chip opens its whole text in every message box, Esc return
   const file = openers(box)[1] as HTMLButtonElement;
   await userEvent.click(file);
   await expect.poll(readName).toBe("release-checklist.md");
-  expect(readSize()).toBe("4 lines · 62 B");
+  expect(readSize()).toBe("4 lines\u200362 B");
   expect(readText()?.split("\n")).toEqual([
     "# Release checklist",
     "",

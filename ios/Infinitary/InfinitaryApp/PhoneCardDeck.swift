@@ -539,7 +539,7 @@ struct PhoneSwipeMenuPopover: View {
 }
 
 /// Undo capsule taking the count's place in the pager during the 4-second hold:
-/// revert icon (`arrow.uturn.backward`), `Undo · <choice>`, and a draining ring.
+/// revert icon (`arrow.uturn.backward`), `Undo`, a gap and the choice, and a draining ring.
 struct PhoneSwipeUndoCapsule: View {
     let label: String
     let startedAt: Date

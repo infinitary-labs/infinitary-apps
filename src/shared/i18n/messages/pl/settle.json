@@ -67,7 +67,7 @@
   "settleBranchOpenElsewhere": "gałąź, z którą zmiana ma zostać scalona, jest otwarta w innym folderze – najpierw przełącz ten folder na inną gałąź",
   "settleCannotMerge": "Nie można scalić: {problem}",
   "settleCare": "Staranność: {care}",
-  "settleChangeDraft": "wersja robocza · twoje kliknięcie oznaczy ją jako gotową",
+  "settleChangeDraft": "wersja robocza, twoje kliknięcie oznaczy ją jako gotową",
   "settleChangeDraftAgain": "jej pull request jest znów wersją roboczą",
   "settleChangeDraftUnanswered": "prośba o oznaczenie jako gotowy pozostała bez odpowiedzi i pull request nadal jest wersją roboczą",
   "settleChecksLabel": "Kontrole",

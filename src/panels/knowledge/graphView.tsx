@@ -5,6 +5,7 @@ import type {
 } from "@infinitary/contracts";
 import { Button, focusWithRing } from "@infinitary/ui";
 import {
+  FACT_GAP,
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
@@ -100,7 +101,7 @@ function countLine(graph: ReadyGraph): string {
           count: graph.total.connections,
         })
       : m.knowledgePanelConnectionCount({ count: graph.shown.connections });
-  return `${concepts} · ${connections} · 3D`;
+  return `${concepts}${FACT_GAP}${connections}${FACT_GAP}3D`;
 }
 
 type Drag = {

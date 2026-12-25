@@ -16,7 +16,7 @@ const BODY = [
   "",
   "<details><summary>Diagnostics from the app</summary>",
   "",
-  "- App (this computer): Infinitary 0.8.6-alpha.23 · alpha · app · en",
+  "- App (this computer): Infinitary 0.8.6-alpha.23\u2003alpha\u2003app\u2003en",
   "",
   "</details>",
   "",
@@ -156,7 +156,7 @@ describe("a merge past the branch rules' strip", () => {
     });
     const strip = inLanguage("de", () => skipRulesStrip(review, "GitHub"));
     expect(strip).toContain(
-      '<div class="inf-call-line" data-inf-call-line>#500 bei 31b7187 · Squash · überspringt</div>',
+      '<div class="inf-call-line" data-inf-call-line>#500 bei 31b7187\u2003Squash\u2003überspringt</div>',
     );
     expect(strip).toContain(
       '<li data-inf-skip="rule">ein Review vor dem Zusammenführen <span class="inf-muted">· Regelsatz main</span></li>',

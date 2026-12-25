@@ -229,7 +229,7 @@ describe("card thread reply settings", () => {
     expect(markup).toMatch(
       /<button type="button" data-thread-settings-toggle="" aria-expanded="false" aria-controls="[^"]+">/,
     );
-    expect(markup).toContain("settings · 2 values");
+    expect(markup).toContain("Settings\u20032 values");
     // Collapsed by default: the panel is not drawn until he opens it.
     expect(markup).not.toContain("data-thread-settings=");
   });

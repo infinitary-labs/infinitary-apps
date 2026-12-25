@@ -210,7 +210,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Lô #%2$@ · %1$ld thay đổi</string>
+      <string>Lô #%2$@ %1$ld thay đổi</string>
     </dict>
   </dict>
   <key>batchesPanelLeftOutCount</key>
@@ -252,7 +252,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Lô mới · %1$ld thay đổi</string>
+      <string>Lô mới %1$ld thay đổi</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeClashes</key>
@@ -490,7 +490,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %1$ld mặc định</string>
+      <string>%2$@, %1$ld mặc định</string>
     </dict>
   </dict>
   <key>cardAnswersToAnswer</key>
@@ -518,7 +518,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>· qua %1$ld tác vụ</string>
+      <string>qua %1$ld tác vụ</string>
     </dict>
   </dict>
   <key>cardAsksMoreWaiting</key>
@@ -1162,7 +1162,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>cài đặt · %1$ld giá trị</string>
+      <string>Cài đặt %1$ld giá trị</string>
     </dict>
   </dict>
   <key>composerLines</key>
@@ -1260,7 +1260,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Còn %2$ld bước chưa bắt đầu · chưa có gì thay đổi trên %1$@</string>
+      <string>Còn %2$ld bước chưa bắt đầu chưa có gì thay đổi trên %1$@</string>
     </dict>
   </dict>
   <key>devicesHomeLeftRunning</key>
@@ -1274,7 +1274,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Còn %2$ld bước chưa bắt đầu · thuyền phó của bạn vẫn tiếp tục chạy trên %1$@</string>
+      <string>Còn %2$ld bước chưa bắt đầu thuyền phó của bạn vẫn tiếp tục chạy trên %1$@</string>
     </dict>
   </dict>
   <key>devicesMoveStepAboutFiles</key>
@@ -1680,7 +1680,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Đồ thị · %1$ld khái niệm</string>
+      <string>Đồ thị %1$ld khái niệm</string>
     </dict>
   </dict>
   <key>knowledgePanelHops</key>
@@ -1792,7 +1792,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Đã bỏ qua · %1$ld</string>
+      <string>Đã bỏ qua %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -1988,7 +1988,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %3$@ · qua %1$ld tác vụ</string>
+      <string>%2$@ %3$@ qua %1$ld tác vụ</string>
     </dict>
   </dict>
   <key>phoneCardsReplyTooLong</key>
@@ -2212,7 +2212,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld dòng · %2$@</string>
+      <string>%1$ld dòng %2$@</string>
     </dict>
   </dict>
   <key>phoneRowMoveMustFinishFirst</key>
@@ -2282,7 +2282,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · thêm %1$ld máy tính</string>
+      <string>%2$@ thêm %1$ld máy tính</string>
     </dict>
   </dict>
   <key>phoneShortcutMoreCards</key>
@@ -3136,7 +3136,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Hiện các mục trước · %1$ld</string>
+      <string>Hiện các mục trước %1$ld</string>
     </dict>
   </dict>
   <key>recordUsesMore</key>
@@ -3402,7 +3402,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ · %2$ld cần đăng nhập</string>
+      <string>%1$@ %2$ld cần đăng nhập</string>
     </dict>
   </dict>
   <key>settingsAppearanceThemeAll</key>
@@ -3640,7 +3640,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Bản sao đang bắt kịp · %1$ld thay đổi</string>
+      <string>Bản sao đang bắt kịp %1$ld thay đổi</string>
     </dict>
   </dict>
   <key>settingsDevicesTasks</key>
@@ -3934,7 +3934,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ · %2$ld đang tạm dừng</string>
+      <string>%1$@ %2$ld đang tạm dừng</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -3962,7 +3962,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %1$ld đang tắt</string>
+      <string>%2$@ %1$ld đang tắt</string>
     </dict>
   </dict>
   <key>settingsPhoneRunbooksOn</key>
@@ -4228,7 +4228,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld lượt đặt lại đã lưu · dùng trên %2$@</string>
+      <string>%1$ld lượt đặt lại đã lưu dùng trên %2$@</string>
     </dict>
   </dict>
   <key>settingsSubscriptionsUseOnCount</key>
@@ -4480,7 +4480,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Ghi chú · %1$ld</string>
+      <string>Ghi chú %1$ld</string>
     </dict>
   </dict>
   <key>shareVotesClosed</key>
@@ -4872,7 +4872,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>· bỏ qua %1$ld</string>
+      <string>bỏ qua %1$ld</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunDeclared</key>
@@ -4900,7 +4900,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>đứng đầu hàng chờ · còn trống %2$ld bộ xử lý và %1$@ GB</string>
+      <string>đứng đầu hàng chờ còn trống %2$ld bộ xử lý và %1$@ GB</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEnded</key>
@@ -4914,7 +4914,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Chương trình đã kết thúc trên %1$@ · còn %2$ld tiến trình</string>
+      <string>Chương trình đã kết thúc trên %1$@ còn %2$ld tiến trình</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEndedHere</key>

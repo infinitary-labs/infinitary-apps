@@ -42,13 +42,13 @@ data class PhoneAsked(
         get() {
             if (kind != PhoneAskedKind.chose) return text
             val written = text.trim()
-            return if (written.isEmpty()) choice ?: "" else "${choice ?: ""} · $written"
+            return if (written.isEmpty()) choice ?: "" else "${choice ?: ""}${FACT_GAP}$written"
         }
 
     fun words(open: Boolean): String = phoneQuestionWords(shown, open)
 
     /**
-     * "You asked · 9:10 AM", with the date in front when it was not today, then "· through 3 tasks" when the source is on
+     * "You asked", a gap, "9:10 AM", with the date in front when it was not today, then "through 3 tasks" when the source is on
      * another task; "From INF-2081" for the nearest task.
      */
     fun label(now: Double = System.currentTimeMillis().toDouble(), zone: ZoneId = ZoneId.systemDefault()): String {

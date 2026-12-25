@@ -85,12 +85,12 @@ public struct PhoneAsked: Equatable, Sendable {
     public var shown: String {
         guard kind == .chose else { return text }
         let written = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return written.isEmpty ? (choice ?? "") : "\(choice ?? "") · \(written)"
+        return written.isEmpty ? (choice ?? "") : "\(choice ?? "")\(PhoneWords.factGap)\(written)"
     }
     /// Folded, the lines of a long message run together; opened, its paragraphs stay as written.
     public func words(open: Bool) -> String { phoneQuestionWords(shown, open: open) }
-    /// "You asked · 9:10 AM", with the date in front when it was not today, as the Mac writes it, then
-    /// "· through 3 tasks" when the source is on another task; "From INF-2081" for the nearest task.
+    /// "You asked", a gap, "9:10 AM", with the date in front when it was not today, as the Mac writes it, then
+    /// "through 3 tasks" when the source is on another task; "From INF-2081" for the nearest task.
     public func label(now: Date = Date(), calendar: Calendar = .current) -> String {
         if kind == .from { return PhoneMessages.phoneAskedFrom(key: key ?? "") }
         let name: String

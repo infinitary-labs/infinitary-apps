@@ -1,3 +1,4 @@
+import { FACT_GAP } from "./factGap";
 import { formatList } from "./i18n/format";
 import * as m from "./i18n/messages.generated";
 import { allowedRemoteKinds, type RemoteKind, type RemotePolicy } from "./remoteAccess";
@@ -25,11 +26,7 @@ export function connectionKindWords(kind: RemoteKind): string {
 
 /** The organization's remote access as Settings names it, for a notice or a refusal. */
 export function remoteAllowsLine(allows: readonly RemoteKind[]): string {
-  return m.settingsPolicyRemoteLine({
-    heading: m.settingsPolicyHeading(),
-    row: m.settingsPolicyRemote(),
-    allows: remoteAllowsWords(allows),
-  });
+  return `${m.settingsPolicyHeading()}${FACT_GAP}${m.settingsPolicyRemote()}: ${remoteAllowsWords(allows)}`;
 }
 
 /** The same line for a policy as read. */

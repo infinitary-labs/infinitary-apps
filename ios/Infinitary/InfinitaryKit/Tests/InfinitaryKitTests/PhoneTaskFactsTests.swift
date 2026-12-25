@@ -73,7 +73,7 @@ struct PhoneTaskFactsTests {
     @Test func aTaskHandedToTheFirstMateReadsWorking() throws {
         let cases = try fixture().cases
         let handed = try #require(cases.first { $0.name == "handed to the first mate" }).row
-        #expect(handed.state == "Working · With your first mate")
+        #expect(handed.state == "Working\u{2003}With your first mate")
         #expect(handed.group == .working)
         #expect(PhoneTaskList.word(handed) == "first mate")
         let assigned = try #require(cases.first { $0.name == "assigned to the first mate" }).row

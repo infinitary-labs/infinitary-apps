@@ -1,6 +1,14 @@
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
-import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
+import {
+  DICTATION_KEY_PICKING,
+  type DictationSettings,
+  dictationKeyCap,
+  dictationKeyChoices,
+  dictationKeyLabel,
+  dictationKeySchema,
+} from "@shared/dictation";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry, catalogServesRole } from "@shared/providers";
 import type { PiModelRefView } from "@shared/quota";
@@ -130,7 +138,7 @@ export function firstmateModelOptionLabel(model: PiModelRefView): string {
   const name = isCustomApiProvider(model.provider)
     ? m.settingsGeneralCustomApi()
     : (catalogEntry(model.provider)?.name ?? model.provider);
-  return `${name} · ${model.id}`;
+  return `${name}${FACT_GAP}${model.id}`;
 }
 
 /**
@@ -164,7 +172,7 @@ export function nextFirstmateModel(
 
 /** The native select Firstmate's own model and account pickers share. */
 export const FIRSTMATE_SELECT_STYLE = {
-  fontFamily: "var(--font-mono)",
+  fontFamily: "var(--font-ui)",
   fontSize: "var(--text-sm)",
   color: "var(--fg-1)",
   background: "var(--bg-2)",
@@ -352,7 +360,7 @@ export function FirstmateModelRow({ account }: { account?: FirstmateAccountSlot 
         view.byName.map((model) => ({
           provider: model.provider,
           id: model.id,
-          label: `${model.providerLabel} · ${model.label}`,
+          label: `${model.providerLabel}${FACT_GAP}${model.label}`,
         })),
       ),
     );

@@ -210,7 +210,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>일괄 끌어오기 요청 #%2$@ · 변경 %1$ld개</string>
+      <string>일괄 끌어오기 요청 #%2$@ 변경 %1$ld개</string>
     </dict>
   </dict>
   <key>batchesPanelLeftOutCount</key>
@@ -252,7 +252,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>새 일괄 끌어오기 요청 · 변경 %1$ld개</string>
+      <string>새 일괄 끌어오기 요청 변경 %1$ld개</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeClashes</key>
@@ -490,7 +490,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · 기본값 %1$ld개</string>
+      <string>%2$@, 기본값 %1$ld개</string>
     </dict>
   </dict>
   <key>cardAnswersToAnswer</key>
@@ -518,7 +518,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>· 작업 %1$ld개를 거쳐</string>
+      <string>작업 %1$ld개를 거쳐</string>
     </dict>
   </dict>
   <key>cardAsksMoreWaiting</key>
@@ -1162,7 +1162,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>설정 · 값 %1$ld개</string>
+      <string>설정 값 %1$ld개</string>
     </dict>
   </dict>
   <key>composerLines</key>
@@ -1260,7 +1260,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>남은 %2$ld단계는 시작하지 않음 · %1$@에서 바뀐 것은 없습니다</string>
+      <string>남은 %2$ld단계는 시작하지 않음 %1$@에서 바뀐 것은 없습니다</string>
     </dict>
   </dict>
   <key>devicesHomeLeftRunning</key>
@@ -1274,7 +1274,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>남은 %2$ld단계는 시작하지 않음 · 일등항해사는 %1$@에서 계속 실행됩니다</string>
+      <string>남은 %2$ld단계는 시작하지 않음 일등항해사는 %1$@에서 계속 실행됩니다</string>
     </dict>
   </dict>
   <key>devicesMoveStepAboutFiles</key>
@@ -1680,7 +1680,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>그래프 · 개념 %1$ld개</string>
+      <string>그래프 개념 %1$ld개</string>
     </dict>
   </dict>
   <key>knowledgePanelHops</key>
@@ -1792,7 +1792,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>중단됨 · %1$ld</string>
+      <string>중단됨 %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -1988,7 +1988,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %3$@ · 작업 %1$ld개 거침</string>
+      <string>%2$@ %3$@ 작업 %1$ld개 거침</string>
     </dict>
   </dict>
   <key>phoneCardsReplyTooLong</key>
@@ -2212,7 +2212,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld줄 · %2$@</string>
+      <string>%1$ld줄 %2$@</string>
     </dict>
   </dict>
   <key>phoneRowMoveMustFinishFirst</key>
@@ -2282,7 +2282,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · 컴퓨터 %1$ld대 더</string>
+      <string>%2$@ 컴퓨터 %1$ld대 더</string>
     </dict>
   </dict>
   <key>phoneShortcutMoreCards</key>
@@ -3136,7 +3136,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>이전 항목 보기 · %1$ld</string>
+      <string>이전 항목 보기 %1$ld</string>
     </dict>
   </dict>
   <key>recordUsesMore</key>
@@ -3402,7 +3402,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ · %2$ld개 로그인 필요</string>
+      <string>%1$@ %2$ld개 로그인 필요</string>
     </dict>
   </dict>
   <key>settingsAppearanceThemeAll</key>
@@ -3640,7 +3640,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>사본 따라잡는 중 · 변경 %1$ld개</string>
+      <string>사본 따라잡는 중 변경 %1$ld개</string>
     </dict>
   </dict>
   <key>settingsDevicesTasks</key>
@@ -3934,7 +3934,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ · %2$ld개 일시 정지됨</string>
+      <string>%1$@ %2$ld개 일시 정지됨</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -3962,7 +3962,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %1$ld개 꺼짐</string>
+      <string>%2$@ %1$ld개 꺼짐</string>
     </dict>
   </dict>
   <key>settingsPhoneRunbooksOn</key>
@@ -4200,7 +4200,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>저장된 재설정 %1$ld개 · %2$@에서 사용</string>
+      <string>저장된 재설정 %1$ld개 %2$@에서 사용</string>
     </dict>
   </dict>
   <key>settingsSubscriptionsUseOnCount</key>
@@ -4452,7 +4452,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>메모 · %1$ld</string>
+      <string>메모 %1$ld</string>
     </dict>
   </dict>
   <key>shareVotesClosed</key>
@@ -4844,7 +4844,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>· %1$ld개 건너뜀</string>
+      <string>%1$ld개 건너뜀</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunDeclared</key>
@@ -4872,7 +4872,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>다음 차례 · 프로세서 %2$ld개와 %1$@GB 여유</string>
+      <string>다음 차례 프로세서 %2$ld개와 %1$@GB 여유</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEnded</key>
@@ -4886,7 +4886,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@에서 프로그램 종료 · 남은 프로세스 %2$ld개</string>
+      <string>%1$@에서 프로그램 종료 남은 프로세스 %2$ld개</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEndedHere</key>

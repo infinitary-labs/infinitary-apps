@@ -583,8 +583,8 @@ object PhoneTaskRowWords {
     val tryAgain: String
         get() = PhoneMessages.`nowPanelRowTryAgain`()
     fun foundOn(key: String): String = PhoneMessages.`nowPanelRowFoundOn`(`key` = key)
-    fun newCount(count: Int): String = " · ${PhoneMessages.`nowPanelRowNewCount`(`count` = count)}"
-    fun failedCount(count: Int): String = " · ${PhoneMessages.`nowPanelRowFailedCount`(`count` = count)}"
+    fun newCount(count: Int): String = PhoneMessages.`nowPanelRowNewCount`(`count` = count)
+    fun failedCount(count: Int): String = PhoneMessages.`nowPanelRowFailedCount`(`count` = count)
 }
 
 object PhoneRowMoveWords {

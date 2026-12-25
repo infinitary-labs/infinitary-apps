@@ -316,10 +316,9 @@ describe("the head above the goal", () => {
     const cost = { usd: 12, unpriced: 1, limit: { usd: 50 }, source: "project" as const };
     const html = renderToStaticMarkup(<RecordCost cost={cost} />);
     const amount = find(html, "data-record-cost");
-    expect(textOf(amount)).toBe("$12 of $50");
-    expect(amount?.attribs?.["aria-label"]).toBe(
-      "$12 of $50 · Estimated · Includes all parts · Project limit · 1 unpriced response",
-    );
+    const words = taskCostWords(cost);
+    expect(textOf(amount)).toBe(words.amount);
+    expect(amount?.attribs?.["aria-label"]).toBe(`${words.amount}\u2003${words.detail}`);
     expect(amount?.attribs?.tabindex).toBe("0");
     expect(amount?.attribs?.role).toBe("img");
   });

@@ -204,7 +204,7 @@ describe("one task's facts on the crew summary and the task record", () => {
     expect(rowsAt).toBeGreaterThan(-1);
     expect(stripAt).toBeGreaterThan(rowsAt);
     expect(Object.fromEntries(shown)).toMatchObject({
-      status: "Idle · Waiting for checks",
+      status: "Idle\u2003Waiting for checks",
       task: "Speed up the first paint",
       now: "Opened pull request #57.",
       plan: "1 of 3Cut the first request5m",
@@ -212,7 +212,7 @@ describe("one task's facts on the crew summary and the task record", () => {
       change: "#57",
       checks: "running for 15m",
       priority: "High",
-      review: "passed · risk low",
+      review: "passed, risk low",
     });
     // Every strip cell has its micro label over its value, as the merge card's do.
     // The Info tab's row (INF-2261) keeps the preview's shape: the model carries
@@ -297,7 +297,7 @@ describe("one task's facts on the crew summary and the task record", () => {
     expect(summary).not.toContain("skipped");
     expect(summary).not.toContain("next read");
     expect(Object.fromEntries(factsOf(record)).checks).toContain(
-      "1 skipped · 1 passed · 2 running",
+      "1 skipped\u20031 passed\u20032 running",
     );
     expect(Object.fromEntries(factsOf(record)).checks).toContain("next read");
   });

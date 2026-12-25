@@ -35,6 +35,9 @@ public struct PhoneSaid: Decodable, Equatable, Sendable {
 /// The catalog's words on the phone (docs/i18n.md, "On the phone"): the Apple string files the message compiler
 /// writes into this package, worded in the phone's language, and the Mac's saved facts worded from them.
 public enum PhoneWords {
+    /// What stands between separate facts in one line of text: an em space, as the Mac's `FACT_GAP`.
+    public static let factGap = "\u{2003}"
+
     /// The language the phone words the catalog in: the string files' language iOS chose for this phone.
     public static var language: String { Bundle.module.preferredLocalizations.first ?? "en" }
 
@@ -97,7 +100,7 @@ public enum PhoneWords {
     }
 
     /// A tally fill in the phone's language, as the Mac's `saidTally` shapes it and `wordSaid` words it: the tallied
-    /// messages under "0", "1" and on, each one's own fills under its number and a dot, joined by a middle dot, or nil
+    /// messages under "0", "1" and on, each one's own fills under its number and a dot, joined by the gap, or nil
     /// when the tally is empty or any message is not one this catalog words.
     private static func tally(_ part: PhoneSaid, locale: Locale) -> String? {
         let given = part.a ?? [:]
@@ -113,7 +116,7 @@ public enum PhoneWords {
             items.append(item)
             at += 1
         }
-        return items.isEmpty ? nil : items.joined(separator: " · ")
+        return items.isEmpty ? nil : items.joined(separator: PhoneWords.factGap)
     }
 }
 

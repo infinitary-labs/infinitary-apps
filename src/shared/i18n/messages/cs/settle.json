@@ -67,7 +67,7 @@
   "settleBranchOpenElsewhere": "větev, do které se slučuje, je otevřená v jiné složce – nejdřív v té složce přepněte na jinou větev",
   "settleCannotMerge": "Nelze sloučit: {problem}",
   "settleCare": "Důkladnost: {care}",
-  "settleChangeDraft": "koncept · vaše kliknutí ho označí jako připravený",
+  "settleChangeDraft": "koncept, vaše kliknutí ho označí jako připravený",
   "settleChangeDraftAgain": "jeho pull request je znovu koncept",
   "settleChangeDraftUnanswered": "žádost o označení jako připravený zůstala bez odpovědi a pull request je stále veden jako koncept",
   "settleChecksLabel": "Kontroly",

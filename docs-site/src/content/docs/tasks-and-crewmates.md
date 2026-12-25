@@ -20,7 +20,7 @@ Tasks, on the right of the window, lists your tasks by where they stand:
 - **Backlog**: it waits for you to start it.
   Press **Start** on its row when you want it to begin.
   A task assigned to your first mate, such as a step it does itself after a merge, waits here too: its **Start** hands it to your first mate instead of a crewmate. Once your first mate has it, it moves to **Working**, reads *With your first mate* and has no **Start**, and it stays until your first mate closes it.
-- **Done · 7d**: finished this week.
+- **Done, last 7 days**: finished this week.
 
 A row may add a word after its title, such as "blocked", "held", "checks" or "could not start".
 A task that could not start offers **Try again**.
@@ -83,9 +83,7 @@ The board shows Waiting on you at the top, then three columns: Backlog, Queued a
 <img class="picture-dark" src="/pictures/task-board-dark.webp" alt="The task board: a row of the project's tags, one task waiting on you at the top, then the Backlog, Queued and Working columns." width="876" height="493" />
 <img class="picture-light" src="/pictures/task-board-light.webp" alt="The task board: a row of the project's tags, one task waiting on you at the top, then the Backlog, Queued and Working columns." width="876" height="493" />
 
-Its views also list the whole backlog, Done · 7d, and work dropped this week.
-**Your asks** lists each of your messages that started work on the board, newest first, with the tasks it started.
-A merged task says whether your app has it yet, and finished tasks fold into one line you can open.
+Its views also list the whole backlog, **Done, last 7 days**, and work dropped this week.
 Type a key or title in **Find a task** to narrow every lane, including older done work.
 When your project has tags, the board shows a row of them, and pressing one narrows the board to its tasks; see [Tags](#tags).
 

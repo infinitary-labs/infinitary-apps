@@ -1,4 +1,5 @@
 import { answerWaitWords } from "./cardLeave.ts";
+import { FACT_GAP } from "./factGap.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { type RequiredActionStatus, stepAsksCaptain, stepWayBackWords } from "./requiredActions.ts";
@@ -100,7 +101,7 @@ export const PRESSING_STATUS = [
 ] as const satisfies readonly TaskStatus[];
 
 /** The reason beside Backlog on started work that went back there (INF-2062). */
-export const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
+export const STARTED_BACKLOG_REASON = "Started. Its work waits for your Start";
 
 const words: Record<TaskStatus, string> = {
   backlog: "Backlog",
@@ -339,7 +340,7 @@ export function waitRecordedTime(at: number, now: number): string {
 }
 
 export function taskStatusLabel(reading: TaskStatusReading): string {
-  return reading.reason ? `${reading.word} · ${reading.reason}` : reading.word;
+  return reading.reason ? `${reading.word}${FACT_GAP}${reading.reason}` : reading.word;
 }
 
 /**

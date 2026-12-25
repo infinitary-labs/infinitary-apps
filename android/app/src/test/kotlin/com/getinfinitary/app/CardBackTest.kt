@@ -173,7 +173,7 @@ class CardBackTest {
         val card = mapOf(
             "id" to "meter-plan", "title" to "The meter reads kWh", "author" to "firstmate",
             "body" to "<p>The meter reads kilowatt-hours.</p>", "actions" to emptyList<Any>(),
-            "noteDone" to mapOf("label" to "Close", "restWords" to "Close · nothing on it waits on you", "closesTask" to false),
+            "noteDone" to mapOf("label" to "Close", "restWords" to "Close\u2003nothing on it waits on you", "closesTask" to false),
             "ended" to mapOf("by" to "firstmate", "reason" to "The crewmate on this task answered it under its own card.",
                 "at" to 1_793_000_300_000, "line" to ended),
             "lifecycleId" to "life-meter-1", "offerId" to "offer-meter-1",

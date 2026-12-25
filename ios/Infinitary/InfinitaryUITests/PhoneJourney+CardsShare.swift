@@ -12,9 +12,9 @@ extension PhoneJourney {
     /// Completion: the card's menu opens Share, whose sheet shows the finished page and the path among the private details;
     /// a word typed in Hide words is listed as hidden; Link lasts lists 14 and 30 days, held off, as opening after the
     /// first week; Create link hands the link to the system's share sheet and the computer holds one open link; after the
-    /// vote the card's count reads "1 vote · 1 note" and its body draws 1 beside Every week; From the link names Ana as
+    /// vote the card's count reads "1 vote  1 note" and its body draws 1 beside Every week; From the link names Ana as
     /// not checked with her note, and Use in my reply puts the quote in the card's reply field, unsent; Remove takes the
-    /// note away and the count reads "1 vote · 0 notes"; hiding another word on the shared card and pressing Update link
+    /// note away and the count reads "1 vote  0 notes"; hiding another word on the shared card and pressing Update link
     /// sends the computer's link a second version; End link leaves no link open.
     func testCardShare() async throws {
         try await launchJoined()
@@ -81,7 +81,7 @@ extension PhoneJourney {
         // the test at once, so the wait for its words starts after it is there.
         let count = app.buttons["card-link-input"]
         XCTAssertTrue(count.waitForPresence(timeout: 30), "The card shows no count after the vote\n\(app.debugDescription)")
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "From the link: 1 vote · 1 note"), object: count, timeout: 30),
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "From the link: 1 vote\u{2003}1 note"), object: count, timeout: 30),
                        .completed, "The card's count did not follow the vote\n\(app.debugDescription)")
         waitForShownBodyRevealed()
         // WebKit reads the count drawn inside an option's label as part of that option, so the option VoiceOver reads
@@ -113,7 +113,7 @@ extension PhoneJourney {
         tapOnPhone(app.buttons["link-input-remove"].firstMatch)
         XCTAssertTrue(row.waitForAbsence(timeout: 20), "Remove left the note\n\(app.debugDescription)")
         tapOnPhone(app.buttons["link-input-close"])
-        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "From the link: 1 vote · 0 notes"), object: count, timeout: 30),
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "label == %@", "From the link: 1 vote\u{2003}0 notes"), object: count, timeout: 30),
                        .completed, "The card's count did not follow Remove\n\(app.debugDescription)")
 
         // Hiding another word on the shared card lets Update link send it: the computer's link holds a second version.

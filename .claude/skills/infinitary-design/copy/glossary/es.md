@@ -275,7 +275,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it, masculine ("un tag"), so it never reads as a task's "etiqueta". |
 | tag (a project's name for a kind of task) | etiqueta | The app's own word ("Etiquetas", "Por etiqueta"), the usual Spanish for a label that sorts things; feminine, plural "etiquetas"; the verb is "etiquetar" and a task "lleva" a tag ("las tareas que la llevan"). |
 | task | tarea | Feminine, so feed lines agree: "Iniciada", "Terminada", "Fusionada". |
-| task board / its lanes | tablero de tareas / Esperándote, Pendientes, En cola, Trabajando, Terminadas · 7 d | |
+| task board / its lanes | tablero de tareas / Esperándote, Pendientes, En cola, Trabajando, Terminadas, últimos 7 días | |
 | tenant (a Microsoft Entra tenant) | inquilino | Microsoft's own Spanish word ("restricciones de inquilino"); in the administrator guide's section on the crew's browser. |
 | test call (a live voice model's check) | llamada de prueba | "una breve llamada de prueba". |
 | Text size; Text Size, Control Center (iOS's own names) | Tamaño del texto; Tamaño del texto, Centro de control | iOS's own Spanish names for the control. |

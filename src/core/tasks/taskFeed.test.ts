@@ -215,7 +215,7 @@ describe("a refused turn's server reason on the feed", () => {
 
   it("closes the failure's line with the server's reason", () => {
     expect(taskFeedLine(record, event("failed", refused))?.text).toBe(
-      "Problem: the provider refused the crewmate's request · The server said: The block is bound to a different conversation.",
+      "Problem: the provider refused the crewmate's request\u2003The server said: The block is bound to a different conversation.",
     );
   });
 

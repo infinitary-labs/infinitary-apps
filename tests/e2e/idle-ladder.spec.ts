@@ -106,7 +106,7 @@ test("a crewmate stuck past every nudge and wake is the app's own card, which ta
     const title = await stallTitle(page, "stuck-task", TASK_TITLE, idleSince);
     await expect(shownCard(page, title)).toBeVisible();
     // Its head names the task once, by the key that leads it as on every
-    // card about a task (INF-418: it read "SCR-1 · SCR-1").
+    // card about a task (INF-418: it read "SCR-1 SCR-1").
     const key = await taskKey(page, TASK_TITLE);
     const head = shownCard(page, title).locator("[data-card-head]");
     await expect(taskKeyLinks(head.locator("[data-card-key]"))).toHaveText([key]);

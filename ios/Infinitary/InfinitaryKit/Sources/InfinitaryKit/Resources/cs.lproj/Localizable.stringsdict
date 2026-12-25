@@ -294,13 +294,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Dávka #%2$@ · %1$ld změna</string>
+      <string>Dávka #%2$@ %1$ld změna</string>
       <key>few</key>
-      <string>Dávka #%2$@ · %1$ld změny</string>
+      <string>Dávka #%2$@ %1$ld změny</string>
       <key>many</key>
-      <string>Dávka #%2$@ · %1$ld změny</string>
+      <string>Dávka #%2$@ %1$ld změny</string>
       <key>other</key>
-      <string>Dávka #%2$@ · %1$ld změn</string>
+      <string>Dávka #%2$@ %1$ld změn</string>
     </dict>
   </dict>
   <key>batchesPanelLeftOutCount</key>
@@ -354,13 +354,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Nová dávka · %1$ld změna</string>
+      <string>Nová dávka %1$ld změna</string>
       <key>few</key>
-      <string>Nová dávka · %1$ld změny</string>
+      <string>Nová dávka %1$ld změny</string>
       <key>many</key>
-      <string>Nová dávka · %1$ld změny</string>
+      <string>Nová dávka %1$ld změny</string>
       <key>other</key>
-      <string>Nová dávka · %1$ld změn</string>
+      <string>Nová dávka %1$ld změn</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeClashes</key>
@@ -694,13 +694,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · %1$ld výchozí volba</string>
+      <string>%2$@, %1$ld výchozí volba</string>
       <key>few</key>
-      <string>%2$@ · %1$ld výchozí volby</string>
+      <string>%2$@, %1$ld výchozí volby</string>
       <key>many</key>
-      <string>%2$@ · %1$ld výchozí volby</string>
+      <string>%2$@, %1$ld výchozí volby</string>
       <key>other</key>
-      <string>%2$@ · %1$ld výchozích voleb</string>
+      <string>%2$@, %1$ld výchozích voleb</string>
     </dict>
   </dict>
   <key>cardAnswersToAnswer</key>
@@ -734,13 +734,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>· přes %1$ld úkol</string>
+      <string>přes %1$ld úkol</string>
       <key>few</key>
-      <string>· přes %1$ld úkoly</string>
+      <string>přes %1$ld úkoly</string>
       <key>many</key>
-      <string>· přes %1$ld úkolu</string>
+      <string>přes %1$ld úkolu</string>
       <key>other</key>
-      <string>· přes %1$ld úkolů</string>
+      <string>přes %1$ld úkolů</string>
     </dict>
   </dict>
   <key>cardAsksMoreWaiting</key>
@@ -1654,13 +1654,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>nastavení · %1$ld hodnota</string>
+      <string>Nastavení %1$ld hodnota</string>
       <key>few</key>
-      <string>nastavení · %1$ld hodnoty</string>
+      <string>Nastavení %1$ld hodnoty</string>
       <key>many</key>
-      <string>nastavení · %1$ld hodnoty</string>
+      <string>Nastavení %1$ld hodnoty</string>
       <key>other</key>
-      <string>nastavení · %1$ld hodnot</string>
+      <string>Nastavení %1$ld hodnot</string>
     </dict>
   </dict>
   <key>composerLines</key>
@@ -1794,13 +1794,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$ld další krok nezahájen · na počítači %1$@ se nic nezměnilo</string>
+      <string>%2$ld další krok nezahájen na počítači %1$@ se nic nezměnilo</string>
       <key>few</key>
-      <string>%2$ld další kroky nezahájeny · na počítači %1$@ se nic nezměnilo</string>
+      <string>%2$ld další kroky nezahájeny na počítači %1$@ se nic nezměnilo</string>
       <key>many</key>
-      <string>%2$ld dalšího kroku nezahájeno · na počítači %1$@ se nic nezměnilo</string>
+      <string>%2$ld dalšího kroku nezahájeno na počítači %1$@ se nic nezměnilo</string>
       <key>other</key>
-      <string>%2$ld dalších kroků nezahájeno · na počítači %1$@ se nic nezměnilo</string>
+      <string>%2$ld dalších kroků nezahájeno na počítači %1$@ se nic nezměnilo</string>
     </dict>
   </dict>
   <key>devicesHomeLeftRunning</key>
@@ -1814,13 +1814,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$ld další krok nezahájen · váš první důstojník dál běží na počítači %1$@</string>
+      <string>%2$ld další krok nezahájen váš první důstojník dál běží na počítači %1$@</string>
       <key>few</key>
-      <string>%2$ld další kroky nezahájeny · váš první důstojník dál běží na počítači %1$@</string>
+      <string>%2$ld další kroky nezahájeny váš první důstojník dál běží na počítači %1$@</string>
       <key>many</key>
-      <string>%2$ld dalšího kroku nezahájeno · váš první důstojník dál běží na počítači %1$@</string>
+      <string>%2$ld dalšího kroku nezahájeno váš první důstojník dál běží na počítači %1$@</string>
       <key>other</key>
-      <string>%2$ld dalších kroků nezahájeno · váš první důstojník dál běží na počítači %1$@</string>
+      <string>%2$ld dalších kroků nezahájeno váš první důstojník dál běží na počítači %1$@</string>
     </dict>
   </dict>
   <key>devicesMoveStepAboutFiles</key>
@@ -2394,13 +2394,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Graf · %1$ld pojem</string>
+      <string>Graf %1$ld pojem</string>
       <key>few</key>
-      <string>Graf · %1$ld pojmy</string>
+      <string>Graf %1$ld pojmy</string>
       <key>many</key>
-      <string>Graf · %1$ld pojmu</string>
+      <string>Graf %1$ld pojmu</string>
       <key>other</key>
-      <string>Graf · %1$ld pojmů</string>
+      <string>Graf %1$ld pojmů</string>
     </dict>
   </dict>
   <key>knowledgePanelHops</key>
@@ -2554,13 +2554,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Vzdáno · %1$ld</string>
+      <string>Vzdáno %1$ld</string>
       <key>few</key>
-      <string>Vzdáno · %1$ld</string>
+      <string>Vzdáno %1$ld</string>
       <key>many</key>
-      <string>Vzdáno · %1$ld</string>
+      <string>Vzdáno %1$ld</string>
       <key>other</key>
-      <string>Vzdáno · %1$ld</string>
+      <string>Vzdáno %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -2834,13 +2834,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · %3$@ · přes %1$ld úkol</string>
+      <string>%2$@ %3$@ přes %1$ld úkol</string>
       <key>few</key>
-      <string>%2$@ · %3$@ · přes %1$ld úkoly</string>
+      <string>%2$@ %3$@ přes %1$ld úkoly</string>
       <key>many</key>
-      <string>%2$@ · %3$@ · přes %1$ld úkolu</string>
+      <string>%2$@ %3$@ přes %1$ld úkolu</string>
       <key>other</key>
-      <string>%2$@ · %3$@ · přes %1$ld úkolů</string>
+      <string>%2$@ %3$@ přes %1$ld úkolů</string>
     </dict>
   </dict>
   <key>phoneCardsReplyTooLong</key>
@@ -3154,13 +3154,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld řádek · %2$@</string>
+      <string>%1$ld řádek %2$@</string>
       <key>few</key>
-      <string>%1$ld řádky · %2$@</string>
+      <string>%1$ld řádky %2$@</string>
       <key>many</key>
-      <string>%1$ld řádku · %2$@</string>
+      <string>%1$ld řádku %2$@</string>
       <key>other</key>
-      <string>%1$ld řádků · %2$@</string>
+      <string>%1$ld řádků %2$@</string>
     </dict>
   </dict>
   <key>phoneRowMoveMustFinishFirst</key>
@@ -3254,13 +3254,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · %1$ld další počítač</string>
+      <string>%2$@ %1$ld další počítač</string>
       <key>few</key>
-      <string>%2$@ · %1$ld další počítače</string>
+      <string>%2$@ %1$ld další počítače</string>
       <key>many</key>
-      <string>%2$@ · %1$ld dalšího počítače</string>
+      <string>%2$@ %1$ld dalšího počítače</string>
       <key>other</key>
-      <string>%2$@ · %1$ld dalších počítačů</string>
+      <string>%2$@ %1$ld dalších počítačů</string>
     </dict>
   </dict>
   <key>phoneShortcutMoreCards</key>
@@ -4474,13 +4474,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Zobrazit starší · %1$ld</string>
+      <string>Zobrazit starší %1$ld</string>
       <key>few</key>
-      <string>Zobrazit starší · %1$ld</string>
+      <string>Zobrazit starší %1$ld</string>
       <key>many</key>
-      <string>Zobrazit starší · %1$ld</string>
+      <string>Zobrazit starší %1$ld</string>
       <key>other</key>
-      <string>Zobrazit starší · %1$ld</string>
+      <string>Zobrazit starší %1$ld</string>
     </dict>
   </dict>
   <key>recordUsesMore</key>
@@ -4854,13 +4854,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@ · %2$ld potřebuje přihlášení</string>
+      <string>%1$@ %2$ld potřebuje přihlášení</string>
       <key>few</key>
-      <string>%1$@ · %2$ld potřebují přihlášení</string>
+      <string>%1$@ %2$ld potřebují přihlášení</string>
       <key>many</key>
-      <string>%1$@ · %2$ld potřebuje přihlášení</string>
+      <string>%1$@ %2$ld potřebuje přihlášení</string>
       <key>other</key>
-      <string>%1$@ · %2$ld potřebuje přihlášení</string>
+      <string>%1$@ %2$ld potřebuje přihlášení</string>
     </dict>
   </dict>
   <key>settingsAppearanceThemeAll</key>
@@ -5194,13 +5194,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Kopie dohání · %1$ld změna</string>
+      <string>Kopie dohání %1$ld změna</string>
       <key>few</key>
-      <string>Kopie dohání · %1$ld změny</string>
+      <string>Kopie dohání %1$ld změny</string>
       <key>many</key>
-      <string>Kopie dohání · %1$ld změny</string>
+      <string>Kopie dohání %1$ld změny</string>
       <key>other</key>
-      <string>Kopie dohání · %1$ld změn</string>
+      <string>Kopie dohání %1$ld změn</string>
     </dict>
   </dict>
   <key>settingsDevicesTasks</key>
@@ -5614,13 +5614,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@ · %2$ld pozastavená</string>
+      <string>%1$@ %2$ld pozastavená</string>
       <key>few</key>
-      <string>%1$@ · %2$ld pozastavené</string>
+      <string>%1$@ %2$ld pozastavené</string>
       <key>many</key>
-      <string>%1$@ · %2$ld pozastavené</string>
+      <string>%1$@ %2$ld pozastavené</string>
       <key>other</key>
-      <string>%1$@ · %2$ld pozastavených</string>
+      <string>%1$@ %2$ld pozastavených</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -5654,13 +5654,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · %1$ld vypnutý</string>
+      <string>%2$@ %1$ld vypnutý</string>
       <key>few</key>
-      <string>%2$@ · %1$ld vypnuté</string>
+      <string>%2$@ %1$ld vypnuté</string>
       <key>many</key>
-      <string>%2$@ · %1$ld vypnutého</string>
+      <string>%2$@ %1$ld vypnutého</string>
       <key>other</key>
-      <string>%2$@ · %1$ld vypnutých</string>
+      <string>%2$@ %1$ld vypnutých</string>
     </dict>
   </dict>
   <key>settingsPhoneRunbooksOn</key>
@@ -6034,13 +6034,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld uložený reset · uplatněte ho na webu %2$@</string>
+      <string>%1$ld uložený reset uplatněte ho na webu %2$@</string>
       <key>few</key>
-      <string>%1$ld uložené resety · uplatněte jeden na webu %2$@</string>
+      <string>%1$ld uložené resety uplatněte jeden na webu %2$@</string>
       <key>many</key>
-      <string>%1$ld uloženého resetu · uplatněte jeden na webu %2$@</string>
+      <string>%1$ld uloženého resetu uplatněte jeden na webu %2$@</string>
       <key>other</key>
-      <string>%1$ld uložených resetů · uplatněte jeden na webu %2$@</string>
+      <string>%1$ld uložených resetů uplatněte jeden na webu %2$@</string>
     </dict>
   </dict>
   <key>settingsSubscriptionsUseOnCount</key>
@@ -6394,13 +6394,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Připomínky · %1$ld</string>
+      <string>Připomínky %1$ld</string>
       <key>few</key>
-      <string>Připomínky · %1$ld</string>
+      <string>Připomínky %1$ld</string>
       <key>many</key>
-      <string>Připomínky · %1$ld</string>
+      <string>Připomínky %1$ld</string>
       <key>other</key>
-      <string>Připomínky · %1$ld</string>
+      <string>Připomínky %1$ld</string>
     </dict>
   </dict>
   <key>shareVotesClosed</key>
@@ -6954,13 +6954,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>· %1$ld přeskočeno</string>
+      <string>%1$ld přeskočeno</string>
       <key>few</key>
-      <string>· %1$ld přeskočeno</string>
+      <string>%1$ld přeskočeno</string>
       <key>many</key>
-      <string>· %1$ld přeskočeno</string>
+      <string>%1$ld přeskočeno</string>
       <key>other</key>
-      <string>· %1$ld přeskočeno</string>
+      <string>%1$ld přeskočeno</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunDeclared</key>
@@ -6994,13 +6994,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>první na řadě · volno: %2$ld procesor a %1$@ GB</string>
+      <string>první na řadě volno: %2$ld procesor a %1$@ GB</string>
       <key>few</key>
-      <string>první na řadě · volno: %2$ld procesory a %1$@ GB</string>
+      <string>první na řadě volno: %2$ld procesory a %1$@ GB</string>
       <key>many</key>
-      <string>první na řadě · volno: %2$ld procesoru a %1$@ GB</string>
+      <string>první na řadě volno: %2$ld procesoru a %1$@ GB</string>
       <key>other</key>
-      <string>první na řadě · volno: %2$ld procesorů a %1$@ GB</string>
+      <string>první na řadě volno: %2$ld procesorů a %1$@ GB</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEnded</key>
@@ -7014,13 +7014,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Program na počítači %1$@ skončil · zbývá %2$ld proces</string>
+      <string>Program na počítači %1$@ skončil zbývá %2$ld proces</string>
       <key>few</key>
-      <string>Program na počítači %1$@ skončil · zbývají %2$ld procesy</string>
+      <string>Program na počítači %1$@ skončil zbývají %2$ld procesy</string>
       <key>many</key>
-      <string>Program na počítači %1$@ skončil · zbývá %2$ld procesu</string>
+      <string>Program na počítači %1$@ skončil zbývá %2$ld procesu</string>
       <key>other</key>
-      <string>Program na počítači %1$@ skončil · zbývá %2$ld procesů</string>
+      <string>Program na počítači %1$@ skončil zbývá %2$ld procesů</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEndedHere</key>

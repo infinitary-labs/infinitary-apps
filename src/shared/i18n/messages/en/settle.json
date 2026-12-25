@@ -57,7 +57,7 @@
   "settleBranchOpenElsewhere": "the branch it merges into is open in another folder - switch that folder to another branch first",
   "settleCannotMerge": "Cannot merge: {problem}",
   "settleCare": "{care} rigor",
-  "settleChangeDraft": "draft · your click marks it ready",
+  "settleChangeDraft": "draft, your click marks it ready",
   "settleChangeDraftAgain": "its pull request is a draft again",
   "settleChangeDraftUnanswered": "the ready request got no answer, and it still reads as a draft",
   "settleChecksLabel": "Checks",

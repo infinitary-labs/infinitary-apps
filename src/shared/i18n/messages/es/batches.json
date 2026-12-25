@@ -15,9 +15,9 @@
   "batchesPanelAfter": "tras el #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "one": "Lote #{number} · {count} cambio",
-    "many": "Lote #{number} · {count} cambios",
-    "other": "Lote #{number} · {count} cambios"
+    "one": "Lote #{number}\u2003{count} cambio",
+    "many": "Lote #{number}\u2003{count} cambios",
+    "other": "Lote #{number}\u2003{count} cambios"
   },
   "batchesPanelChangeClashesTrial": "Choca en la ejecución anticipada de #{number}",
   "batchesPanelChangeClashesWith": "Choca con {branch}",
@@ -57,7 +57,7 @@
   "batchesPanelCountQueuedFor": "esperando en la cola de su CI desde hace {duration}",
   "batchesPanelCountRunning": "{count} en curso",
   "batchesPanelEmpty": "No hay lotes en este proyecto",
-  "batchesPanelEndedTook": "{time} · duró {took}",
+  "batchesPanelEndedTook": "{time}\u2003duró {took}",
   "batchesPanelFailedNames": "Comprobaciones fallidas: {names}",
   "batchesPanelFix": "corrección {keys}",
   "batchesPanelFixRunFailed": "comprobaciones con la corrección {key} fallidas antes de su aprobación",
@@ -103,9 +103,9 @@
   "batchesPanelNeedsYou": "te necesita {duration}",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "one": "Lote nuevo · {count} cambio",
-    "many": "Lote nuevo · {count} cambios",
-    "other": "Lote nuevo · {count} cambios"
+    "one": "Lote nuevo\u2003{count} cambio",
+    "many": "Lote nuevo\u2003{count} cambios",
+    "other": "Lote nuevo\u2003{count} cambios"
   },
   "batchesPanelNext": "próximo: {time}",
   "batchesPanelNextAfter": "tras {key}",
@@ -252,7 +252,7 @@
     "many": "{count} en espera",
     "other": "{count} en espera"
   },
-  "batchesPanelWaitingHeading": "en espera",
+  "batchesPanelWaitingHeading": "En espera",
   "batchesPanelWaitsForWords": "espera a {key} {duration}",
   "batchesPanelWhoApprove": "{key} hizo una corrección. Apruébala para fusionar este lote.",
   "batchesPanelWhoCard": "{key} necesita tu respuesta para seguir.",

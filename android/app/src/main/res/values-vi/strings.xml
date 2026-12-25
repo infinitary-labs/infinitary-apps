@@ -54,8 +54,6 @@
     <string name="accountsClaudeAlreadyConnected">Tài khoản Claude này đã được kết nối. Để thêm tài khoản khác, hãy đăng nhập vào một tài khoản Claude khác.</string>
     <string name="accountsClaudeChecking">Đang kiểm tra Claude Code...</string>
     <string name="accountsClaudeInstallFirst">hãy cài đặt Claude Code trước</string>
-    <string name="accountsClaudeLoginCrashed">Claude Code trên máy tính này đã dừng do lỗi trước khi kịp đăng nhập (%1$s). Hãy cài đặt lại hoặc cập nhật Claude Code trên máy tính này, rồi thử lại.</string>
-    <string name="accountsClaudeLoginCrashedThere">Claude Code trên máy tính đó đã dừng do lỗi trước khi kịp đăng nhập (%1$s). Hãy cài đặt lại hoặc cập nhật Claude Code trên máy tính đó, rồi thử lại.</string>
     <string name="accountsClaudeLoginSilent">Claude Code không mở trang đăng nhập trong nửa phút, nên việc đăng nhập đã dừng. Hãy cập nhật Claude Code, rồi thử lại.</string>
     <string name="accountsClaudeLoginUnfinished">Không thể đăng nhập Claude. Hãy kiểm tra kết nối mạng trên %1$s, rồi thử lại.</string>
     <string name="accountsClaudeLoginUnreadable">Infinitary không đọc được tài khoản đăng nhập Claude trên %1$s, nên đã không bắt đầu đăng nhập mới đè lên. Hãy thử lại – nếu vẫn tiếp diễn, hãy thoát Infinitary và mở lại từ Dock.</string>
@@ -80,7 +78,7 @@
     <string name="accountsConnectConnected">Đã kết nối %1$s</string>
     <string name="accountsConnectConnecting">Đang kết nối...</string>
     <string name="accountsConnectCopyAddress">Sao chép địa chỉ</string>
-    <string name="accountsConnectCrewOnly">chỉ dành cho thủy thủ đoàn</string>
+    <string name="accountsConnectCrewOnly">Chỉ dành cho thủy thủ đoàn</string>
     <string name="accountsConnectCustomApi">API tùy chỉnh</string>
     <string name="accountsConnectHow">Bạn muốn kết nối %1$s theo cách nào?</string>
     <string name="accountsConnectInstallClaudeThere">hãy cài đặt Claude Code ở đó trước</string>
@@ -160,9 +158,9 @@
     <string name="accountsCustomApiChooseFailed">Không thể chọn mô hình này.</string>
     <string name="accountsCustomApiChooseLater">Chọn sau</string>
     <string name="accountsCustomApiChooseQuestion">Thuyền phó của bạn nên trả lời bằng mô hình nào?</string>
-    <string name="accountsCustomApiColumnFirstmate">THUYỀN PHÓ</string>
-    <string name="accountsCustomApiColumnModel">MÔ HÌNH</string>
-    <string name="accountsCustomApiColumnStatus">TRẠNG THÁI</string>
+    <string name="accountsCustomApiColumnFirstmate">Thuyền phó</string>
+    <string name="accountsCustomApiColumnModel">Mô hình</string>
+    <string name="accountsCustomApiColumnStatus">Trạng thái</string>
     <string name="accountsCustomApiCommandApproval">Nhấn Lưu hoặc Lấy từ máy chủ sẽ chạy lệnh này để lấy mã thông báo. Infinitary sẽ chạy lại sau khoảng thời gian làm mới hoặc sau một lần bị từ chối.</string>
     <string name="accountsCustomApiCommandHint">Chạy trên %1$s bằng quyền truy cập của bạn. Chỉ in ra mã thông báo. Hãy gia hạn đăng nhập của tổ chức bạn bên ngoài Infinitary khi cần.</string>
     <string name="accountsCustomApiCommandNeeded">Nhập một lệnh lấy mã thông báo và một số giây nguyên dương.</string>
@@ -252,14 +250,14 @@
     <string name="accountsCustomApiHttpPublic">Gửi qua HTTP không mã hóa. Bất kỳ ai trên đường mạng đều có thể đọc khóa, yêu cầu, mã dự án và phản hồi, hoặc thay đổi phản hồi điều khiển công việc trên %1$s. Điều này bao gồm cả internet công cộng; chỉ dùng máy chủ và đường mạng bạn tin cậy.</string>
     <string name="accountsCustomApiHttpToSave">Chấp thuận HTTP không mã hóa để lưu địa chỉ này.</string>
     <string name="accountsCustomApiIncompatible">%1$s không hoàn tất lệnh gọi công cụ của bài kiểm tra. Infinitary cần lệnh gọi công cụ để làm việc; hãy thử mô hình khác hoặc giao thức API khác.</string>
-    <string name="accountsCustomApiIssuer">Đơn vị cấp: %2$s · %1$s – %3$s</string>
+    <string name="accountsCustomApiIssuer">Đơn vị cấp: %2$s\u2003%1$s – %3$s</string>
     <string name="accountsCustomApiKeepConnection">Giữ kết nối</string>
     <string name="accountsCustomApiKeyEmpty">Để trống nếu máy chủ không cần</string>
     <string name="accountsCustomApiKeyFormat">Nhập khóa trên một dòng văn bản thuần, không có dấu cách ở hai đầu.</string>
     <string name="accountsCustomApiKeyGoesTo">Khóa được gửi tới %2$s một lần. %1$s không giữ bản sao.</string>
     <string name="accountsCustomApiKeyLabel">Khóa API</string>
     <string name="accountsCustomApiKeyNeeded">Máy chủ này cần một khóa.</string>
-    <string name="accountsCustomApiKeyOptional">· tùy chọn</string>
+    <string name="accountsCustomApiKeyOptional">tùy chọn</string>
     <string name="accountsCustomApiKeyRefused">Máy chủ đã từ chối khóa này.</string>
     <string name="accountsCustomApiLimits">Máy chủ này không liệt kê kích thước của mô hình này. Hãy nhập số token ngữ cảnh và đầu ra của nó.</string>
     <string name="accountsCustomApiListFailed">Không thể đọc các kết nối tùy chỉnh của bạn.</string>
@@ -303,8 +301,6 @@
     <string name="accountsCustomApiPriceInvalid">Viết mỗi mức giá dưới dạng số đô la Mỹ, chẳng hạn 3 hoặc 0,25.</string>
     <string name="accountsCustomApiPriceName">Tên hiển thị</string>
     <string name="accountsCustomApiPriceOutput">Đầu ra</string>
-    <string name="accountsCustomApiPriceProvider">Tên nhà cung cấp</string>
-    <string name="accountsCustomApiPriceProviderHint">Nhà cung cấp mà báo cáo sử dụng ghi cho mô hình này, chẳng hạn công ty lưu trữ mô hình. Để trống, báo cáo sẽ ghi %1$s theo giao thức API. Đổi tên này sẽ không kiểm tra lại mô hình.</string>
     <string name="accountsCustomApiPriceTitle">Tên và giá</string>
     <string name="accountsCustomApiProfileRefused">Máy chủ đã từ chối các cài đặt mà %1$s gửi, và đã phản hồi khi không có chúng.</string>
     <string name="accountsCustomApiProfileRefusedSaid">Máy chủ đã từ chối các cài đặt mà %1$s gửi, và đã phản hồi khi không có chúng. Phản hồi: “%2$s”</string>
@@ -322,9 +318,9 @@
     <string name="accountsCustomApiReasoningDetail">Cách Lưu gửi cài đặt suy luận</string>
     <string name="accountsCustomApiReasoningFollows">Theo mức suy luận của bạn</string>
     <string name="accountsCustomApiReasoningFor">Cấu hình suy luận cho %1$s</string>
-    <string name="accountsCustomApiReasoningOff">Của riêng mô hình · không gửi gì</string>
+    <string name="accountsCustomApiReasoningOff">Của riêng mô hình, không gửi gì</string>
     <string name="accountsCustomApiReasoningSwitch">Bật suy luận ở mọi mức</string>
-    <string name="accountsCustomApiReasoningUnseen">Đã gửi mức · không hiển thị suy luận</string>
+    <string name="accountsCustomApiReasoningUnseen">Đã gửi mức, không hiển thị suy luận</string>
     <string name="accountsCustomApiReasoningWayChatTemplate">Công tắc mẫu trò chuyện</string>
     <string name="accountsCustomApiReasoningWayDeepSeek">Công tắc DeepSeek</string>
     <string name="accountsCustomApiReasoningWayEffort">Trường mức độ suy luận</string>
@@ -359,7 +355,7 @@
     <plurals name="accountsCustomApiSavePlanSome">
         <item quantity="other">Nhấn Lưu sẽ kiểm tra %1$s mô hình. Các kiểm tra được giữ lại: %2$s.</item>
     </plurals>
-    <string name="accountsCustomApiSavedKeyKept">Giữ nguyên khóa đã lưu · nhập để thay thế</string>
+    <string name="accountsCustomApiSavedKeyKept">Giữ nguyên khóa đã lưu. Nhập để thay thế</string>
     <string name="accountsCustomApiSavedReasoning">Cài đặt suy luận đã lưu</string>
     <string name="accountsCustomApiSavedValueKept">Giữ nguyên giá trị đã lưu; nhập để thay thế</string>
     <string name="accountsCustomApiSaving">Đang lưu…</string>
@@ -377,7 +373,7 @@
     <string name="accountsCustomApiStatusChecked">Đã kiểm tra</string>
     <string name="accountsCustomApiStatusNotChecked">Chưa kiểm tra</string>
     <string name="accountsCustomApiStatusPaused">Tạm dừng</string>
-    <string name="accountsCustomApiStatusPausedNotChecked">Tạm dừng · chưa kiểm tra</string>
+    <string name="accountsCustomApiStatusPausedNotChecked">Tạm dừng, chưa kiểm tra</string>
     <string name="accountsCustomApiStatusReady">Sẵn sàng</string>
     <string name="accountsCustomApiStopAndDisconnect">Dừng công việc và ngắt kết nối</string>
     <string name="accountsCustomApiStorage">Cho phép mặc định lưu trữ của máy chủ này. Nếu không chọn, các yêu cầu sẽ đề nghị máy chủ không lưu phản hồi; khi chọn, máy chủ có thể giữ lại chúng. Không dùng cuộc trò chuyện nào được lưu trên máy chủ.</string>
@@ -462,7 +458,7 @@
         <item quantity="other">%1$s đang giữ chạy</item>
     </plurals>
     <string name="automationPanelKeptHeading">Đang giữ chạy</string>
-    <string name="automationPanelKeptRow">%2$s · %1$s · Mở trong Cài đặt</string>
+    <string name="automationPanelKeptRow">%2$s, %1$s, Mở trong Cài đặt</string>
     <string name="automationPanelListLabel">Tự động hóa</string>
     <plurals name="automationPanelPausedCount">
         <item quantity="other">%1$s đang tạm dừng</item>
@@ -512,7 +508,7 @@
     <string name="batchesControlStopUnread">Ứng dụng đã yêu cầu đóng %1$s nhưng không đọc lại được từ nơi lưu trữ dự án, nên không biết lô đã đóng chưa. Các lô mới đã được tạm dừng, và ứng dụng sẽ đọc lại ở lượt kế tiếp.</string>
     <string name="batchesPanelAfter">sau #%1$s</string>
     <plurals name="batchesPanelBatchTitle">
-        <item quantity="other">Lô #%2$s · %1$s thay đổi</item>
+        <item quantity="other">Lô #%2$s\u2003%1$s thay đổi</item>
     </plurals>
     <string name="batchesPanelChangeClashesTrial">Xung đột trên lượt chạy sớm của #%1$s</string>
     <string name="batchesPanelChangeClashesWith">Xung đột với %1$s</string>
@@ -552,7 +548,7 @@
     <string name="batchesPanelCountQueuedFor">đang chờ trong hàng đợi CI %1$s</string>
     <string name="batchesPanelCountRunning">%1$s đang chạy</string>
     <string name="batchesPanelEmpty">Chưa có lô nào trong dự án này</string>
-    <string name="batchesPanelEndedTook">%1$s · mất %2$s</string>
+    <string name="batchesPanelEndedTook">%1$s\u2003mất %2$s</string>
     <string name="batchesPanelFailedNames">Các kiểm tra thất bại: %1$s</string>
     <string name="batchesPanelFix">bản sửa %1$s</string>
     <string name="batchesPanelFixRunFailed">kiểm tra với bản sửa %1$s đã thất bại trước khi duyệt</string>
@@ -591,7 +587,7 @@
     </plurals>
     <string name="batchesPanelNeedsYou">đang chờ bạn %1$s</string>
     <plurals name="batchesPanelNewBatchTitle">
-        <item quantity="other">Lô mới · %1$s thay đổi</item>
+        <item quantity="other">Lô mới\u2003%1$s thay đổi</item>
     </plurals>
     <string name="batchesPanelNext">tiếp theo %1$s</string>
     <string name="batchesPanelNextAfter">sau %1$s</string>
@@ -696,7 +692,7 @@
     <plurals name="batchesPanelWaitingCount">
         <item quantity="other">%1$s đang chờ</item>
     </plurals>
-    <string name="batchesPanelWaitingHeading">đang chờ</string>
+    <string name="batchesPanelWaitingHeading">Đang chờ</string>
     <string name="batchesPanelWaitsForWords">chờ %2$s %1$s</string>
     <string name="batchesPanelWhoApprove">%1$s đã tạo bản sửa. Hãy duyệt để gộp lô này.</string>
     <string name="batchesPanelWhoCard">%1$s cần câu trả lời của bạn để tiếp tục.</string>
@@ -757,12 +753,12 @@
     <plurals name="cardAfterMergeWait">
         <item quantity="other">Bắt đầu sau khi %2$s cũng được gộp</item>
     </plurals>
-    <string name="cardAnnotationKeys">Enter để xếp hàng · %1$s để xếp hàng và gửi · Esc để đóng khi trống</string>
+    <string name="cardAnnotationKeys">Enter để xếp hàng\u2003%1$s để xếp hàng và gửi\u2003Esc để đóng khi trống</string>
     <string name="cardAnswerDone">Xong</string>
-    <string name="cardAnswerDoneRest">Xong · đóng %1$s với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ</string>
-    <string name="cardAnswersChanged">%2$s · đã thay đổi %1$s</string>
+    <string name="cardAnswerDoneRest">Xong\u2003đóng %1$s với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ</string>
+    <string name="cardAnswersChanged">%2$s, đã thay đổi %1$s</string>
     <plurals name="cardAnswersDefaults">
-        <item quantity="other">%2$s · %1$s mặc định</item>
+        <item quantity="other">%2$s, %1$s mặc định</item>
     </plurals>
     <string name="cardAnswersPicked">Đã chọn %1$s trên %2$s</string>
     <plurals name="cardAnswersToAnswer">
@@ -797,7 +793,7 @@
     <string name="cardAskedShowAll">Hiện tất cả</string>
     <string name="cardAskedShowLess">Thu gọn</string>
     <plurals name="cardAskedThrough">
-        <item quantity="other">· qua %1$s tác vụ</item>
+        <item quantity="other">qua %1$s tác vụ</item>
     </plurals>
     <string name="cardAskedYouAsked">Bạn đã hỏi</string>
     <string name="cardAskedYouChose">Bạn đã chọn</string>
@@ -884,12 +880,8 @@
     <string name="cardBrowserOpenOverHttp">Mở qua http</string>
     <string name="cardBrowserPageWatching">Trang tại %1$s, như trình duyệt của thủy thủ đang hiển thị</string>
     <string name="cardBrowserPageYours">Trang tại %1$s, dưới quyền điều khiển của bạn</string>
-    <string name="cardBrowserPageYoursOff">Trang tại %2$s, dưới quyền điều khiển của bạn · %1$s</string>
+    <string name="cardBrowserPageYoursOff">Trang tại %2$s, dưới quyền điều khiển của bạn, %1$s</string>
     <string name="cardBrowserQuitLead">Trình duyệt này đã dừng khi Infinitary thoát.</string>
-    <string name="cardBrowserReachAllowed">%2$s được truy cập %1$s cho đến khi bạn trả lại quyền điều khiển. Hãy bắt đầu đăng nhập lại trên trang.</string>
-    <string name="cardBrowserReachApp">%2$s muốn mở một ứng dụng khác bằng liên kết %1$s:. Nếu bạn cho phép, ứng dụng sẽ mở trên máy tính chạy trình duyệt và có thể yêu cầu bạn xác nhận ở đó.</string>
-    <string name="cardBrowserReachAppFailed">Máy tính không mở được ứng dụng đó.</string>
-    <string name="cardBrowserReachPort">%2$s muốn truy cập một chương trình trên máy tính chạy trình duyệt tại %1$s, chẳng hạn ứng dụng đăng nhập.</string>
     <string name="cardBrowserRecord">Hồ sơ tác vụ</string>
     <string name="cardBrowserReload">Tải lại</string>
     <string name="cardBrowserReport">Báo cáo sự cố</string>
@@ -1026,7 +1018,7 @@
     <string name="cardDecline">Từ chối</string>
     <string name="cardEndedClose">Đóng</string>
     <string name="cardEndedCloseCard">Đóng thẻ</string>
-    <string name="cardEndedCloseRest">Đóng · không có gì trên thẻ này đang chờ bạn</string>
+    <string name="cardEndedCloseRest">Đóng\u2003không có gì trên thẻ này đang chờ bạn</string>
     <string name="cardEndedLineCrewmate">Thủy thủ đã kết thúc thẻ này. Không có gì trên thẻ này đang chờ bạn.</string>
     <string name="cardEndedLineCrewmateReason">Thủy thủ đã kết thúc thẻ này: %1$s. Không có gì trên thẻ này đang chờ bạn.</string>
     <string name="cardEndedLineFirstmate">Thuyền phó của bạn đã kết thúc thẻ này. Không có gì trên thẻ này đang chờ bạn.</string>
@@ -1069,8 +1061,8 @@
     <string name="cardGateStripHeading">%1$s cho lệnh gọi bị dừng này chạy một lần</string>
     <string name="cardGateStripNote">Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.</string>
     <string name="cardGotIt">Đã hiểu</string>
-    <string name="cardGotItRest">Đã hiểu · ghi chú vẫn được lưu</string>
-    <string name="cardGotItRestRecord">Đã hiểu · ghi chú được giữ lại trong hồ sơ của %1$s</string>
+    <string name="cardGotItRest">Đã hiểu\u2003ghi chú vẫn được lưu</string>
+    <string name="cardGotItRestRecord">Đã hiểu\u2003ghi chú được giữ lại trong hồ sơ của %1$s</string>
     <string name="cardHeadMoreProjects">+%1$s</string>
     <plurals name="cardHeadMoreProjectsLabel">
         <item quantity="other">Thêm %1$s dự án</item>
@@ -1099,11 +1091,11 @@
     <string name="cardLastPartWaiting">Đang chờ</string>
     <string name="cardLastPartWays">Chọn Khởi chạy ngay để bắt đầu. Chọn Tiếp tục để chờ sẽ giữ nguyên như hiện tại, và thẻ này chỉ quay lại nếu có phần khác hoàn thành sau đó. Để thay đổi hoặc bỏ qua, hãy trả lời tại đây.</string>
     <string name="cardLeaveAside">Đặt sang một bên</string>
-    <string name="cardLeaveAsideDecisionRest">Đặt sang một bên · vẫn đang chờ bạn; Từ chối sẽ kết thúc thẻ</string>
-    <string name="cardLeaveAsideRest">Đặt sang một bên · chờ trong Tác vụ, quay lại khi có thay đổi</string>
+    <string name="cardLeaveAsideDecisionRest">Đặt sang một bên\u2003vẫn đang chờ bạn; Từ chối sẽ kết thúc thẻ</string>
+    <string name="cardLeaveAsideRest">Đặt sang một bên\u2003chờ trong Tác vụ, quay lại khi có thay đổi</string>
     <string name="cardLeaveHide">Ẩn</string>
-    <string name="cardLeaveHidePanelRest">Ẩn · chế độ xem vẫn có thể mở lại</string>
-    <string name="cardLeaveHideRest">Ẩn · tác vụ vẫn tiếp tục</string>
+    <string name="cardLeaveHidePanelRest">Ẩn\u2003chế độ xem vẫn có thể mở lại</string>
+    <string name="cardLeaveHideRest">Ẩn\u2003tác vụ vẫn tiếp tục</string>
     <string name="cardLinkInputEmpty">Chưa có gì đến từ liên kết.</string>
     <string name="cardLinkInputLead">Những người có liên kết đã viết những điều này. Tên là do họ tự nhập và chưa ai kiểm tra.</string>
     <string name="cardLinkInputOpen">Từ liên kết: %1$s</string>
@@ -1129,7 +1121,7 @@
     </plurals>
     <string name="cardMergeDiscard">Hủy bỏ</string>
     <string name="cardMergeDiscardConfirm">Tác vụ kết thúc mà không gộp, nhưng công việc của bạn vẫn được lưu.</string>
-    <string name="cardModelAndEffort">%2$s · Suy luận: %1$s</string>
+    <string name="cardModelAndEffort">%2$s\u2003Suy luận: %1$s</string>
     <string name="cardModelCreditsMove">Chuyển thuyền phó của bạn sang %1$s cho đến lúc đó?</string>
     <string name="cardModelCreditsOthers">Các mô hình khác của tài khoản vẫn còn hạn mức, và tin nhắn của bạn được giữ lại.</string>
     <string name="cardModelCreditsSpent">%2$s cần mức dùng thêm, và %1$s đã dùng hết</string>
@@ -1154,12 +1146,12 @@
     <string name="cardNoteEditUnavailable">Không thể sửa trong chế độ xem này</string>
     <string name="cardNoteEmpty">Không có nhận xét</string>
     <string name="cardNoteLabel">Đã chỉ vào %2$s: “%1$s”</string>
-    <string name="cardNoteMarkHintBox">Kéo tạo khung hoặc nhấn vào một điểm · phím mũi tên di chuyển khung, Shift đổi kích thước, Enter viết ghi chú</string>
-    <string name="cardNoteMarkHintLine">Vẽ trên ảnh · nét vẽ tay cần con trỏ</string>
+    <string name="cardNoteMarkHintBox">Kéo tạo khung hoặc nhấn vào một điểm. Phím mũi tên di chuyển khung, Shift đổi kích thước, Enter viết ghi chú.</string>
+    <string name="cardNoteMarkHintLine">Vẽ trên ảnh. Nét vẽ tay cần con trỏ.</string>
     <string name="cardNoteMarkLabel">Đã chỉ vào dấu %3$s trong %2$s: “%1$s”</string>
     <string name="cardNoteMarkedPicture">Ảnh đã đánh dấu</string>
     <string name="cardNoteNotSent">Chưa gửi</string>
-    <string name="cardNotePageHint">Trang đang được giữ đứng yên · nhấn vào một điểm, kéo khung hoặc vẽ · phím mũi tên di chuyển qua trang, Enter viết ghi chú</string>
+    <string name="cardNotePageHint">Trang đang được giữ đứng yên. Nhấn vào một điểm, kéo khung hoặc vẽ. Phím mũi tên di chuyển qua trang, Enter viết ghi chú.</string>
     <string name="cardNotePagePicture">Ảnh sẽ được gửi</string>
     <string name="cardNotePageShows">Khi gửi, ảnh chụp trang này sẽ được gửi cho thủy thủ.</string>
     <string name="cardNotePicturesFull">Một tin nhắn mang được tối đa %1$s ảnh. Hãy gửi ghi chú của bạn hoặc gỡ bớt một ảnh trước.</string>
@@ -1178,8 +1170,6 @@
     <string name="cardNoteToolBox">Khung hoặc điểm</string>
     <string name="cardNoteToolLine">Nét vẽ tay</string>
     <string name="cardNoteUnavailable">Không thể hiển thị phần này trong chế độ xem hiện tại</string>
-    <string name="cardOverlayCallMicFirst">Hãy gọi lần đầu từ cửa sổ Infinitary, nơi macOS hỏi quyền dùng micrô.</string>
-    <string name="cardOverlayCallNoModel">Chọn mô hình giọng nói trực tiếp sẽ mở cửa sổ Infinitary, nên hãy chọn tại đó.</string>
     <string name="cardOverlayHide">Ẩn các thẻ</string>
     <string name="cardOverlayNothing">Không có thẻ nào đang chờ</string>
     <string name="cardOverlayOpensWindow">Lựa chọn này sẽ mở cửa sổ Infinitary, nên hãy chọn tại đó.</string>
@@ -1237,10 +1227,6 @@
     <string name="cardRecordChecking">Đang kiểm tra xem đã khởi chạy chưa</string>
     <string name="cardRecordChildrenClosed">Đã đóng %1$s trên %2$s</string>
     <string name="cardRecordCouldNotStart">Không thể khởi chạy. %1$s</string>
-    <string name="cardRecordDelivered">Đã bàn giao</string>
-    <string name="cardRecordDeliveredChecked">Đã kiểm tra</string>
-    <string name="cardRecordDeliveredStated">Như đã nêu</string>
-    <string name="cardRecordDeliveredUnread">Chưa đọc được</string>
     <string name="cardRecordDelivery">Bàn giao</string>
     <string name="cardRecordDeliveryDirectPr">Pull request</string>
     <string name="cardRecordDeliveryInPlace">Xây dựng tại chỗ</string>
@@ -1260,7 +1246,7 @@
     <string name="cardRecordNotLoaded">Chưa tải được</string>
     <string name="cardRecordPartOf">Thuộc về</string>
     <string name="cardRecordParts">Các phần</string>
-    <string name="cardRecordProjectRepository">%1$s · %2$s</string>
+    <string name="cardRecordProjectRepository">%1$s\u2003%2$s</string>
     <string name="cardRecordRunsOn">Chạy trên</string>
     <string name="cardRecordSpend">Chi phí</string>
     <string name="cardRecordSpendDetailApp">Ước tính · Gồm tất cả các phần · Giới hạn của ứng dụng</string>
@@ -1372,7 +1358,7 @@
     <string name="cardRunRowUnsafe">Tác vụ này đọc dữ liệu bên ngoài không tin cậy, nên hãy xem xét kỹ nội dung của nó.</string>
     <string name="cardRunSend">Gửi các lựa chọn của tôi</string>
     <string name="cardRunSendWords">Gửi lựa chọn ở từng dòng tới tác vụ đã hỏi.</string>
-    <string name="cardRunTitle">%1$s · %2$s</string>
+    <string name="cardRunTitle">%1$s\u2003%2$s</string>
     <string name="cardRunUnnamed">Một tự động hóa</string>
     <plurals name="cardRunWaiting">
         <item quantity="other">Còn %1$s mục nữa chờ lượt tiếp theo</item>
@@ -1458,10 +1444,10 @@
     <string name="cardShareUnhide">Hiện lại</string>
     <string name="cardShareUpdate">Cập nhật liên kết</string>
     <string name="cardSignInAgainNotNow">Để sau</string>
-    <string name="cardSinceSeenApproved">Bạn đã duyệt một phiên bản trước · %1$s</string>
-    <string name="cardSinceSeenChose">Bạn đã chọn “%1$s” · %2$s</string>
-    <string name="cardSinceSeenSaw">Kể từ thẻ bạn đã xem · %1$s</string>
-    <string name="cardSkipStripCallLine">%1$s ở %2$s · squash · bỏ qua</string>
+    <string name="cardSinceSeenApproved">Bạn đã duyệt một phiên bản trước\u2003%1$s</string>
+    <string name="cardSinceSeenChose">Bạn đã chọn “%1$s”\u2003%2$s</string>
+    <string name="cardSinceSeenSaw">Kể từ thẻ bạn đã xem\u2003%1$s</string>
+    <string name="cardSkipStripCallLine">%1$s ở %2$s\u2003squash\u2003bỏ qua</string>
     <plurals name="cardSkipStripExempt">
         <item quantity="other">%3$s cho biết tài khoản đăng nhập của bạn được miễn khỏi bộ quy tắc %2$s, nên không quy tắc nào của chúng được áp dụng cho lần gộp này.</item>
     </plurals>
@@ -1508,7 +1494,7 @@
     <string name="cardThreadCard">thẻ</string>
     <string name="cardThreadCardUpdated">đã cập nhật</string>
     <string name="cardThreadCollapse">Thu gọn chuỗi trao đổi</string>
-    <string name="cardThreadCount">chuỗi trao đổi · %1$s</string>
+    <string name="cardThreadCount">Chuỗi trao đổi\u2003%1$s</string>
     <string name="cardThreadCue">Hiện chuỗi trao đổi, %1$s</string>
     <string name="cardThreadCueWorking">Hiện chuỗi trao đổi, tác giả đang làm việc</string>
     <string name="cardThreadFromCommand">Từ %1$s</string>
@@ -1529,17 +1515,17 @@
     <string name="cardThreadSettingAsProposed">như đề xuất</string>
     <string name="cardThreadSettingChanged">đã thay đổi</string>
     <plurals name="cardThreadSettingsCount">
-        <item quantity="other">cài đặt · %1$s giá trị</item>
+        <item quantity="other">Cài đặt\u2003%1$s giá trị</item>
     </plurals>
     <string name="cardThreadSettingsNote">Được gửi cho tác giả làm ngữ cảnh. Một phản hồi không bao giờ tự động duyệt việc xây dựng.</string>
     <string name="cardThreadSettingsSent">Cài đặt đã gửi kèm phản hồi của bạn lúc %1$s</string>
     <string name="cardThreadWaitModelCredits">Đã lưu, chưa gửi: mô hình của tác vụ này cần mức dùng thêm trong gói %1$s của bạn, và phần đó đã dùng hết. Tin nhắn sẽ tự gửi tới %2$s khi mức dùng thêm còn chỗ hoặc gói đặt lại.</string>
     <string name="cardThreadWaitReworkAuthor">Đã trả lời. %1$s vẫn đang cập nhật thẻ này cho phiên bản mới, và thẻ sẽ quay lại với bạn khi xong.</string>
     <string name="cardThreadWaitReworkChecks">Đã trả lời. Các kiểm tra đang chạy trên phiên bản mới, và thẻ này sẽ quay lại với bạn khi chúng hoàn tất.</string>
-    <string name="cardThreadWhoCaptain">bạn</string>
-    <string name="cardThreadWhoCrewmate">thủy thủ</string>
-    <string name="cardThreadWhoFirstmate">thuyền phó</string>
-    <string name="cardThreadWhoHost">ứng dụng</string>
+    <string name="cardThreadWhoCaptain">Bạn</string>
+    <string name="cardThreadWhoCrewmate">Thủy thủ</string>
+    <string name="cardThreadWhoFirstmate">Thuyền phó</string>
+    <string name="cardThreadWhoHost">Ứng dụng</string>
     <string name="cardThreadWorking">đang làm việc</string>
     <string name="cardThreadWrittenAfterClose">Viết sau khi thẻ đã đóng</string>
     <string name="cardThreadWrittenBy">Viết bởi %1$s</string>
@@ -1550,7 +1536,6 @@
     <string name="cardWhyOnlyYou">Lý do chỉ bạn mới làm được: %1$s</string>
     <string name="cardWordingAfter">Cách viết đề xuất</string>
     <string name="cardWordingBefore">Cách viết hiện tại</string>
-    <string name="cardWorkingCueLabel">Thủy thủ đang làm việc, hiện cuộc trò chuyện</string>
     <string name="closeYourFirstMate">Thuyền phó của bạn: “%1$s”</string>
     <string name="closedDropped">%1$s đã bỏ qua</string>
     <string name="closedFinished">%1$s đã hoàn thành</string>
@@ -1721,7 +1706,7 @@
     <string name="commandNoticeRestart">Khởi động lại</string>
     <string name="commandNoticeStartHere">Khởi động tại đây</string>
     <string name="commandNoticeStarting">Thuyền phó vẫn đang khởi động</string>
-    <string name="commandNoticeStep">Bước %2$s/%1$s · %3$s</string>
+    <string name="commandNoticeStep">Bước %2$s/%1$s\u2003%3$s</string>
     <string name="commandNoticeStepAccountWarm">Đang chuẩn bị tài khoản</string>
     <string name="commandNoticeStepConnected">Đang chờ phản hồi</string>
     <string name="commandNoticeStepCrewPlugins">Đang tải tiện ích</string>
@@ -1741,7 +1726,7 @@
     <string name="commandNoticeStepStoresQuota">Đang kiểm tra hạn mức</string>
     <string name="commandNoticeStepTaskChannel">Đang mở tin nhắn công việc</string>
     <string name="commandNoticeStopping">Thuyền phó của bạn đang được dừng lại. Cửa sổ này sẽ khởi chạy lại tại đây ngay khi dừng xong.</string>
-    <string name="commandNoticeTime">%1$s giây ở bước này · tổng cộng %2$s giây</string>
+    <string name="commandNoticeTime">%1$s giây ở bước này\u2003tổng cộng %2$s giây</string>
     <string name="commandNoticeTitle">Infinitary không phản hồi</string>
     <string name="commandNoticeUnreachable">Đã khởi động xong nhưng cửa sổ này không thể kết nối. Hãy kiểm tra xem phần mềm bảo mật có cho phép Infinitary kết nối cục bộ không.</string>
     <string name="commandNoticeWait">Hãy chờ một chút. Cửa sổ này sẽ tự kết nối.</string>
@@ -1864,7 +1849,7 @@
     <string name="composerFolderNotProject">Không thể thêm thư mục đó làm dự án.</string>
     <string name="composerFolderProject">Thư mục đó đã là một trong các dự án của bạn.</string>
     <string name="composerHintFeedback">%1$s: báo cho người tạo Infinitary về một vấn đề hoặc ý tưởng</string>
-    <string name="composerHintReplaces">thay thế ·</string>
+    <string name="composerHintReplaces">thay thế</string>
     <string name="composerHintSendsAsNew">gửi như tin mới</string>
     <plurals name="composerLines">
         <item quantity="other">%1$s dòng</item>
@@ -1982,14 +1967,9 @@
     <string name="crewmateMoveCancelAsked">Đang hủy việc chuyển sang %2$s; tác vụ sẽ ở lại trên %1$s khi %1$s xác nhận hủy</string>
     <string name="crewmateMoveCancelConfirmed">%1$s đã xác nhận hủy, nên tác vụ ở lại đó</string>
     <string name="crewmateMoveCancelled">Việc chuyển sang %2$s đã bị hủy; tác vụ ở lại trên %1$s</string>
-    <string name="crewmateMoveCommandsFinish">các lệnh nó đã chạy hoàn tất</string>
-    <string name="crewmateMoveComputerInReach">%1$s ở trong tầm với</string>
-    <string name="crewmateMoveMergeSettles">việc gộp của nó hoàn tất</string>
-    <string name="crewmateMoveModelSwitchEnds">việc chuyển sang mô hình khác hoàn tất</string>
     <string name="crewmateMoveNoAnswer">%1$s chưa trả lời liệu có nhận được tác vụ không (%2$s). Hãy yêu cầu lại khi máy trả lời.</string>
     <string name="crewmateMoveNoAnswerWaiting">%1$s chưa trả lời liệu có nhận được tác vụ không (%2$s). Việc chuyển sẽ chờ và hỏi lại.</string>
     <string name="crewmateMoveNotStarted">Việc chuyển sang %3$s chưa bắt đầu: %2$s Tác vụ ở lại trên %1$s.</string>
-    <string name="crewmateMovePageCloses">trình duyệt của nó được đóng</string>
     <string name="crewmateMoveRefusedBranchCheckedOut">Nhánh %1$s đang được checkout trong một bản sao làm việc khác ở nơi tác vụ chuyển đến, nên việc chuyển để nguyên nhánh đó. Tác vụ chuyển đến đó khi không còn bản sao làm việc nào ở đó checkout nhánh này.</string>
     <string name="crewmateMoveRefusedBranchHoldsMore">Nhánh %1$s ở nơi tác vụ chuyển đến có commit mà tác vụ này không có, nên việc chuyển để nguyên nhánh đó. Tác vụ chuyển đến đó khi nhánh đó không còn hoặc chỉ chứa commit mà tác vụ có.</string>
     <string name="crewmateMoveRefusedBranchOtherTask">Nhánh %1$s ở nơi tác vụ chuyển đến thuộc về một tác vụ khác, nên việc chuyển để nguyên nhánh đó. Tác vụ chuyển đến đó khi nhánh đó không còn.</string>
@@ -2003,18 +1983,16 @@
     <string name="crewmateMoveRefusedOtherOrigin">Máy tính mà tác vụ chuyển đến giữ một bản clone của dự án từ địa chỉ khác. Tác vụ chuyển đến đó khi bản clone đó được xóa.</string>
     <string name="crewmateMoveRefusedSpace">Máy tính mà tác vụ chuyển đến còn trống %1$s ở nơi đặt bản sao làm việc, và công việc của tác vụ cần khoảng %2$s. Tác vụ chuyển đến đó khi trống được chừng ấy.</string>
     <string name="crewmateMoveRefusedUnreachable">Máy tính mà tác vụ chuyển đến không kết nối được tới nơi lưu dự án, nên không thể tạo bản sao làm việc của tác vụ. Tác vụ chuyển đến đó khi máy tính đó lấy được dự án, chẳng hạn khi đã đăng nhập ở nơi lưu dự án.</string>
-    <string name="crewmateMoveReviewAsksFirstmate">thuyền phó của bạn trả lời đợt rà soát độc lập của nó</string>
-    <string name="crewmateMoveReviewFinishes">đợt rà soát độc lập của nó hoàn tất</string>
-    <string name="crewmateMoveReviewReadsValidation">đợt rà soát độc lập của nó đọc xong phần kiểm chứng trực tiếp</string>
+    <string name="crewmateMoveReviewAsksFirstmate">thuyền phó của bạn trả lời đánh giá độc lập</string>
+    <string name="crewmateMoveReviewReadsValidation">đánh giá độc lập đọc phần kiểm chứng trực tiếp</string>
     <string name="crewmateMoveSourceConfirms">%1$s xác nhận việc di chuyển</string>
     <string name="crewmateMoveSourceSilent">%1$s đang kết nối nhưng không phản hồi, nên việc di chuyển không thể tiếp tục ở đó</string>
     <string name="crewmateMoveSpentThere">Hạn mức cho %2$s trên %1$s đã dùng hết; hạn mức đặt lại lúc %3$s.</string>
     <string name="crewmateMoveSpentThereUnread">Hạn mức cho %2$s trên %1$s đã dùng hết, và chưa có lần đọc hạn mức nào cho biết khi nào đặt lại.</string>
-    <string name="crewmateMoveTurnEnds">lượt hiện tại của thủy thủ kết thúc</string>
     <string name="crewmateNoOutput">không có đầu ra</string>
     <string name="crewmateNoResult">không có kết quả</string>
     <string name="crewmateOpen">mở</string>
-    <string name="crewmatePaused">Đang tạm dừng · bạn đang giữ trình duyệt của nó</string>
+    <string name="crewmatePaused">Đang tạm dừng, bạn đang giữ trình duyệt của nó</string>
     <string name="crewmatePicture">Một ảnh mà lệnh gọi của thủy thủ trả về</string>
     <string name="crewmatePictureLarger">Xem lớn hơn</string>
     <string name="crewmatePictureSmaller">Xem nhỏ hơn</string>
@@ -2157,10 +2135,10 @@
     <string name="devicesHomeKeepsRunning">Đã dừng. Thuyền phó của bạn vẫn tiếp tục chạy trên %1$s.</string>
     <string name="devicesHomeKeyWay">Đăng nhập từ xa của máy đó có thể đang đọc khóa từ một tệp khác. Thay vào đó, hãy thiết lập bằng câu lệnh.</string>
     <plurals name="devicesHomeLeftNothing">
-        <item quantity="other">Còn %2$s bước chưa bắt đầu · chưa có gì thay đổi trên %1$s</item>
+        <item quantity="other">Còn %2$s bước chưa bắt đầu\u2003chưa có gì thay đổi trên %1$s</item>
     </plurals>
     <plurals name="devicesHomeLeftRunning">
-        <item quantity="other">Còn %2$s bước chưa bắt đầu · thuyền phó của bạn vẫn tiếp tục chạy trên %1$s</item>
+        <item quantity="other">Còn %2$s bước chưa bắt đầu\u2003thuyền phó của bạn vẫn tiếp tục chạy trên %1$s</item>
     </plurals>
     <string name="devicesHomeLinger">Để giữ cho thuyền phó của bạn tiếp tục chạy sau khi khởi động lại, người quản trị chạy lệnh này trên %1$s một lần:</string>
     <string name="devicesHomeNoPrivate">%1$s chưa có địa chỉ trên mạng riêng, nên máy tính này không thể kết nối tới đó.</string>
@@ -2273,7 +2251,7 @@
     <string name="devicesMovePanelFootStopped">Thuyền phó đã dừng để làm bản sao cuối, nên không thể hủy việc chuyển nữa. Việc chuyển tạm dừng khi một trong hai máy tính ngủ.</string>
     <string name="devicesMovePanelLeft">Khoảng %1$s nữa thì thuyền phó tạm dừng</string>
     <string name="devicesMovePanelLeftLater">Thời gian còn lại hiện sau một phút sao chép</string>
-    <string name="devicesMovePanelPausedAt">Bắt đầu lúc %2$s · tạm dừng từ %1$s</string>
+    <string name="devicesMovePanelPausedAt">Bắt đầu lúc %2$s, tạm dừng từ %1$s</string>
     <string name="devicesMovePanelPausedFor">Tạm dừng %1$s</string>
     <string name="devicesMovePanelPausedSoFar">Đã tạm dừng %1$s</string>
     <string name="devicesMovePanelSecretsStay">Bí mật của bạn không thể niêm phong cho %1$s, nên sẽ ở lại máy tính này.</string>
@@ -2398,10 +2376,10 @@
     <string name="devicesRemoteBack">%1$s đã trở lại</string>
     <string name="devicesRemoteChangesOff">Đã tắt thay đổi</string>
     <string name="devicesRemoteControlling">Đang điều khiển %1$s</string>
-    <string name="devicesRemoteLineCatchingUp">· đang cập nhật</string>
+    <string name="devicesRemoteLineCatchingUp">đang cập nhật</string>
     <string name="devicesRemoteLineOutOfReach">đang ngoài tầm với</string>
-    <string name="devicesRemoteLineOutOfReachSince">đang ngoài tầm với · từ</string>
-    <string name="devicesRemoteLineReadOnly">· chỉ đọc</string>
+    <string name="devicesRemoteLineOutOfReachSince">đang ngoài tầm với từ</string>
+    <string name="devicesRemoteLineReadOnly">chỉ đọc</string>
     <string name="devicesRemoteOutOfReach">%1$s đang ngoài tầm với</string>
     <string name="devicesRestart">Khởi động lại Infinitary</string>
     <string name="devicesRestartBusy">%1$s hiện đang được cập nhật, di chuyển hoặc gỡ bỏ.</string>
@@ -2570,14 +2548,14 @@
     <string name="feedBuildRowNotFiled">Không đưa “%1$s” vào kho chờ.</string>
     <string name="feedBuildRowStarted">Đã đưa “%2$s” vào kho chờ dưới tên %1$s và khởi chạy.</string>
     <string name="feedBuiltInPlace">Xây dựng tại chỗ</string>
-    <string name="feedByCaptain">Thuyền trưởng ·\u0020</string>
-    <string name="feedByCaptainInPanel">Thuyền trưởng, trong bảng %1$s ·\u0020</string>
-    <string name="feedByFirstMate">Thuyền phó ·\u0020</string>
+    <string name="feedByCaptain">Thuyền trưởng\u2003</string>
+    <string name="feedByCaptainInPanel">Thuyền trưởng, trong bảng %1$s\u2003</string>
+    <string name="feedByFirstMate">Thuyền phó\u2003</string>
     <string name="feedCaptainImage">Thuyền trưởng: ảnh</string>
     <string name="feedCaptainSaid">Thuyền trưởng: %1$s</string>
-    <string name="feedCaptainSet">Thuyền trưởng · %1$s</string>
-    <string name="feedCaptainSetInPanel">Thuyền trưởng, trong bảng %1$s · %2$s</string>
-    <string name="feedCardView">%3$s%1$s · %2$s</string>
+    <string name="feedCaptainSet">Thuyền trưởng\u2003%1$s</string>
+    <string name="feedCaptainSetInPanel">Thuyền trưởng, trong bảng %1$s\u2003%2$s</string>
+    <string name="feedCardView">%3$s%1$s\u2003%2$s</string>
     <string name="feedCareQuick">Nhanh</string>
     <string name="feedCareReviewed">Cẩn thận</string>
     <string name="feedCareStandard">Mặc định</string>
@@ -2652,21 +2630,21 @@
     <string name="feedDirectionRetiredAtClose">Đã ngừng dùng chỉ dẫn được giữ đến khi việc này xong: %1$s</string>
     <string name="feedDiscarded">Đã hủy bỏ</string>
     <string name="feedDiscardedSaved">Đã hủy bỏ. Đã lưu công việc. Chọn “Bắt đầu lại” trong hồ sơ tác vụ để khôi phục.</string>
-    <string name="feedDiskFilling">Ổ đĩa sắp đầy · %1$s</string>
-    <string name="feedDiskLow">Ổ đĩa gần hết dung lượng · %1$s</string>
+    <string name="feedDiskFilling">Ổ đĩa sắp đầy\u2003%1$s</string>
+    <string name="feedDiskLow">Ổ đĩa gần hết dung lượng\u2003%1$s</string>
     <string name="feedDiskWriterPaused">Đã tạm dừng %1$s: ổ đĩa gần hết dung lượng</string>
     <string name="feedDropped">Đã bỏ qua: %1$s</string>
     <string name="feedFailed">Không thành công: %1$s</string>
-    <string name="feedFileSettingsApplied">Dự án %2$s · hiện đang dùng cài đặt trong tệp .infinitary/settings.json tại %1$s.</string>
-    <string name="feedFileSettingsCleared">Dự án %2$s · tệp .infinitary/settings.json tại %1$s hiện không đặt mục nào, nên cài đặt đã lưu của dự án được áp dụng lại.</string>
-    <string name="feedFileSettingsWaiting">Dự án %2$s · tệp .infinitary/settings.json đã thay đổi tại %1$s trong một thay đổi bạn chưa gộp. Hãy áp dụng trong Cài đặt → Dự án.</string>
+    <string name="feedFileSettingsApplied">Dự án %2$s: hiện đang dùng cài đặt trong tệp .infinitary/settings.json tại %1$s.</string>
+    <string name="feedFileSettingsCleared">Dự án %2$s: tệp .infinitary/settings.json tại %1$s hiện không đặt mục nào, nên cài đặt đã lưu của dự án được áp dụng lại.</string>
+    <string name="feedFileSettingsWaiting">Dự án %2$s: tệp .infinitary/settings.json đã thay đổi tại %1$s trong một thay đổi bạn chưa gộp. Hãy áp dụng trong Cài đặt → Dự án.</string>
     <string name="feedFinished">Đã hoàn tất</string>
     <string name="feedFirstMateMovedKeptConversation">Thuyền phó của bạn đã chuyển sang %2$s (%1$s); cuộc trò chuyện vẫn được giữ nguyên.</string>
     <string name="feedFirstMateMovedNewConversation">Thuyền phó của bạn đã chuyển sang %2$s (%1$s); nó sẽ bắt đầu một cuộc trò chuyện mới tại đó.</string>
-    <string name="feedFirstMateProblem">Thuyền phó · sự cố: %1$s</string>
+    <string name="feedFirstMateProblem">Thuyền phó\u2003sự cố: %1$s</string>
     <string name="feedFirstMateRenewedInstructions">Hướng dẫn của thuyền phó đã thay đổi, nên nó tiếp tục trong một cuộc trò chuyện mới trên %2$s (%1$s).</string>
     <string name="feedFirstMateSaid">Thuyền phó: %1$s</string>
-    <string name="feedFirstMateSet">Thuyền phó · %1$s</string>
+    <string name="feedFirstMateSet">Thuyền phó\u2003%1$s</string>
     <string name="feedFirstmateStepFiled">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê</string>
     <string name="feedFirstmateStepFiledWhy">Đã chuyển cho thuyền phó của bạn khi %1$s được gộp, đúng như thẻ gộp đã liệt kê: %2$s</string>
     <string name="feedFirstmateWaitedOnCommand">thuyền phó của bạn sẽ tự thử lại - lệnh %1$s của ứng dụng không trả lời kịp</string>
@@ -2686,37 +2664,30 @@
     <string name="feedModelCreditsRanOut">mô hình này cần mức dùng thêm nhưng đã dùng hết – tác vụ sẽ tiếp tục khi mức dùng thêm còn chỗ hoặc gói đặt lại</string>
     <string name="feedMoved">Đã chuyển sang mô hình mạnh hơn: tiếp tục dưới tên %1$s</string>
     <string name="feedMovedOnTier">Đã chuyển sang mô hình mạnh hơn: %2$s; tiếp tục dưới tên %1$s</string>
-    <string name="feedNoChecksEnded">Dự án %3$s · lại yêu cầu các kiểm tra cho pull request: %2$s đã chạy trên %1$s.</string>
-    <string name="feedNoChecksRecorded">Dự án %1$s · không chạy các kiểm tra cho pull request, như thủy thủ của %2$s đã ghi nhận. Các thay đổi của dự án sẽ được gộp mà không chờ kiểm tra.</string>
+    <string name="feedNoChecksEnded">Dự án %3$s: lại yêu cầu các kiểm tra cho pull request: %2$s đã chạy trên %1$s.</string>
+    <string name="feedNoChecksRecorded">Dự án %1$s: không chạy các kiểm tra cho pull request, như thủy thủ của %2$s đã ghi nhận. Các thay đổi của dự án sẽ được gộp mà không chờ kiểm tra.</string>
     <string name="feedNoted">Đã ghi nhận: %1$s</string>
-    <string name="feedNotedMergeEndedChanged">Đã ghi nhận: %1$s đã kết thúc: %2$s. Bạn quyết định trên thẻ gộp mới.</string>
-    <string name="feedNotedMergeEndedChangedDirections">Đã ghi nhận: %1$s đã kết thúc: %2$s. Thẻ gộp mới sẽ hỏi bạn, trừ khi một chỉ dẫn thường trực của bạn áp dụng cho nó.</string>
-    <string name="feedNotedMergeEndedChangedSelf">Đã ghi nhận: %1$s đã kết thúc: %2$s. Tác vụ này tự động gộp, nên ứng dụng phê duyệt thẻ gộp mới khi các kiểm tra đạt.</string>
-    <string name="feedNotedMergeKeptEndedApp">Đã ghi nhận: Phê duyệt gộp được giữ lại của ứng dụng đã kết thúc: %1$s.</string>
-    <string name="feedNotedMergeKeptEndedCaptain">Đã ghi nhận: Phê duyệt gộp được giữ lại của thuyền trưởng đã kết thúc: %1$s.</string>
-    <string name="feedNotedMergeKeptEndedDirection">Đã ghi nhận: Phê duyệt gộp được giữ lại mà ứng dụng cấp theo một chỉ dẫn cố định đã kết thúc: %1$s.</string>
-    <string name="feedNotedMergeQueuedEndedToo">Đã ghi nhận: Các phê duyệt gộp được giữ lại của %1$s cũng đã kết thúc: %2$s.</string>
-    <string name="feedPersonalized">Thuyền phó · đã cá nhân hóa: %1$s</string>
+    <string name="feedPersonalized">Thuyền phó\u2003đã cá nhân hóa: %1$s</string>
     <string name="feedProblem">Sự cố: %1$s</string>
     <string name="feedProblemFirstMateTold">đã có lỗi xảy ra - thuyền phó của bạn đã được báo</string>
     <string name="feedProblemNamedFirstMateTold">%1$s - thuyền phó của bạn đã được báo</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s - ứng dụng sẽ tự thử lại</string>
     <string name="feedProblemRetryStopped">%1$s - ứng dụng đã ngừng thử lại, và thuyền phó của bạn đang chọn cách xử lý</string>
     <string name="feedProblemUnnamed">đã có lỗi xảy ra</string>
-    <string name="feedProgramParts">%1$s/%3$s phần xong · %2$s</string>
-    <string name="feedProgramPartsStopped">%1$s/%4$s phần xong · %2$s đã dừng · %3$s</string>
-    <string name="feedProjectCloned">%2$sDự án %1$s · đã clone</string>
-    <string name="feedProjectCreated">%2$sDự án %1$s · đã tạo</string>
+    <string name="feedProgramParts">%1$s/%3$s phần xong\u2003%2$s</string>
+    <string name="feedProgramPartsStopped">%1$s/%4$s phần xong\u2003%2$s đã dừng\u2003%3$s</string>
+    <string name="feedProjectCloned">%2$sDự án %1$s\u2003đã clone</string>
+    <string name="feedProjectCreated">%2$sDự án %1$s\u2003đã tạo</string>
     <string name="feedProjectFolderBack">Thư mục của dự án đã trở lại: trên nhánh %1$s, không có thay đổi chưa commit.</string>
     <string name="feedProjectFolderUpToDate">Thư mục của dự án đã được cập nhật: trên nhánh %1$s, không có thay đổi chưa commit.</string>
-    <string name="feedProjectLinked">%2$sDự án %1$s · đã liên kết</string>
-    <string name="feedProjectRemoved">%2$sDự án %1$s · đã gỡ bỏ</string>
-    <string name="feedProjectRepositoryAdded">%3$sDự án %2$s · đã thêm %1$s</string>
-    <string name="feedProjectSettings">%4$sDự án %3$s · cài đặt: %1$s, %2$s</string>
-    <string name="feedProjectSettingsCare">%5$sDự án %4$s · cài đặt: %2$s, %3$s, độ kỹ lưỡng: %1$s</string>
+    <string name="feedProjectLinked">%2$sDự án %1$s\u2003đã liên kết</string>
+    <string name="feedProjectRemoved">%2$sDự án %1$s\u2003đã gỡ bỏ</string>
+    <string name="feedProjectRepositoryAdded">%3$sDự án %2$s\u2003đã thêm %1$s</string>
+    <string name="feedProjectSettings">%4$sDự án %3$s\u2003cài đặt: %1$s, %2$s</string>
+    <string name="feedProjectSettingsCare">%5$sDự án %4$s\u2003cài đặt: %2$s, %3$s, độ kỹ lưỡng: %1$s</string>
     <string name="feedPullOpened">Đã mở một pull request</string>
     <string name="feedReleased">Đã phát hành bên ngoài tác vụ này</string>
-    <string name="feedRemembered">Thuyền phó · đã ghi nhớ: %1$s</string>
+    <string name="feedRemembered">Thuyền phó\u2003đã ghi nhớ: %1$s</string>
     <plurals name="feedRepairsCapped">
         <item quantity="other">%1$s lần sửa chữa vẫn chưa giúp các kiểm tra đạt – thuyền phó của bạn sẽ hỏi bạn muốn làm gì</item>
     </plurals>
@@ -2741,7 +2712,7 @@
     <string name="feedRunsOnFromHere">%2$s hiện chạy %3$s. Tác vụ tiếp theo sẽ bắt đầu ở đó; tác vụ đang chạy %1$s sẽ hoàn tất %1$s.</string>
     <string name="feedRunsOnHere">%3$s hiện chạy trên %1$s. Tác vụ tiếp theo sẽ bắt đầu %2$s.</string>
     <string name="feedRunsOnThere">%1$s hiện chạy %2$s. Tác vụ tiếp theo sẽ bắt đầu ở đó; tác vụ đang chạy sẽ hoàn tất ở nơi nó bắt đầu.</string>
-    <string name="feedServerReason">%1$s · Máy chủ cho biết: %2$s</string>
+    <string name="feedServerReason">%1$s\u2003Máy chủ cho biết: %2$s</string>
     <string name="feedSignedOff">Thủy thủ đã khép lại câu trả lời sau khi bạn trả lời bên dưới</string>
     <string name="feedStarted">Đã khởi chạy</string>
     <string name="feedStopped">Đã dừng</string>
@@ -2815,7 +2786,7 @@
     <string name="fseventsdOffChanged">Dọn dẹp máy tính đã bật trở lại, nên Infinitary giữ nguyên trạng thái tự động khởi động lại.</string>
     <string name="fseventsdOffThere">Hộp thoại quản trị viên chỉ xuất hiện trên %1$s. Hãy nhấn Tắt tự động khởi động lại trong Infinitary trên máy Mac đó.</string>
     <string name="fseventsdOffer">Khởi động lại sẽ giải phóng phần lớn bộ nhớ này. macOS sẽ yêu cầu quản trị viên phê duyệt, và Infinitary sẽ lưu một mẫu chẩn đoán 10 giây trước đó. Các ứng dụng đang theo dõi tệp có thể cần mở lại.</string>
-    <string name="fseventsdPressureLine">%1$s · fseventsd: chiếm %2$s GB</string>
+    <string name="fseventsdPressureLine">%1$s\u2003fseventsd: chiếm %2$s GB</string>
     <string name="fseventsdReadingChanged">Số liệu đo đã thay đổi. Infinitary không yêu cầu khởi động lại.</string>
     <string name="fseventsdRecovered">Đã thu hồi %2$s trên %1$s</string>
     <string name="fseventsdReplaced">Dịch vụ theo dõi thay đổi tệp đã khởi động lại trên %1$s</string>
@@ -3072,7 +3043,6 @@
     <string name="integrationsMcpLoopbackRule">Chính sách của tổ chức bạn chỉ kết nối tới máy chủ MCP trên máy tính này qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.</string>
     <string name="integrationsMcpLoopbackSignIn">Trang đăng nhập của máy chủ tại %1$s nằm trên máy tính này, và chính sách của tổ chức bạn chỉ kết nối tới nó qua localhost hoặc 127.0.0.1, với cổng từ 1024 đến 65535 ghi trong địa chỉ.</string>
     <string name="integrationsMcpNameTooLong">Tên có thể dài tối đa %1$s ký tự.</string>
-    <string name="integrationsMcpNeedsFirstSignIn">cần đăng nhập</string>
     <string name="integrationsMcpNeedsSignIn">cần đăng nhập lại</string>
     <string name="integrationsMcpNoRegistration">%1$s không cho Infinitary tự đăng ký để đăng nhập. Hãy đăng ký một ứng dụng của riêng bạn ở đó, rồi kết nối bằng ID của nó trong “Dùng ứng dụng của riêng bạn” ở biểu mẫu máy chủ MCP.</string>
     <string name="integrationsMcpOfferBody">%1$s yêu cầu đăng nhập, và bạn sẽ thực hiện trong trình duyệt. Các công cụ của kết nối sau đó sẽ hỏi bạn trên thẻ cho đến khi bạn chọn Luôn cho phép.</string>
@@ -3233,21 +3203,21 @@
     <plurals name="knowledgePanelCheckCount">
         <item quantity="other">%1$s lần kiểm tra</item>
     </plurals>
-    <string name="knowledgePanelCheckHead">%3$s · phiên bản %2$s · %1$s · %4$s</string>
+    <string name="knowledgePanelCheckHead">%3$s\u2003phiên bản %2$s\u2003%1$s\u2003%4$s</string>
     <string name="knowledgePanelCheckNoEvidence">Mục này không dẫn bằng chứng nào, nên không kiểm tra điều gì.</string>
     <string name="knowledgePanelChecks">Kiểm tra</string>
-    <string name="knowledgePanelClaimDetail">%1$s · nhận định đã ghi nhận · %2$s</string>
-    <string name="knowledgePanelClaimKindLine">Nhận định đã ghi nhận · %1$s</string>
-    <string name="knowledgePanelCompareChanged">%1$s · đã thay đổi</string>
+    <string name="knowledgePanelClaimDetail">%1$s\u2003nhận định đã ghi nhận\u2003%2$s</string>
+    <string name="knowledgePanelClaimKindLine">Nhận định đã ghi nhận\u2003%1$s</string>
+    <string name="knowledgePanelCompareChanged">%1$s\u2003đã thay đổi</string>
     <string name="knowledgePanelCompareExplanation">Phần giải thích</string>
     <string name="knowledgePanelCompareHeading">So sánh với phiên bản hiện tại</string>
     <string name="knowledgePanelCompareName">Tên</string>
     <string name="knowledgePanelCompareNote">Đây là phiên bản %2$s. Phiên bản hiện tại là %1$s, và việc đọc bất kỳ phiên bản nào cũng không thay đổi gì.</string>
-    <string name="knowledgePanelCompareSourcesChanged">Nguồn đã lưu · đã thay đổi</string>
+    <string name="knowledgePanelCompareSourcesChanged">Nguồn đã lưu\u2003đã thay đổi</string>
     <string name="knowledgePanelCompareSourcesCounts">Phiên bản %4$s dẫn %3$s; phiên bản %1$s dẫn %2$s.</string>
-    <string name="knowledgePanelCompareSourcesSame">Nguồn đã lưu · giữ nguyên</string>
+    <string name="knowledgePanelCompareSourcesSame">Nguồn đã lưu\u2003giữ nguyên</string>
     <string name="knowledgePanelCompareStatement">Nội dung nêu ra</string>
-    <string name="knowledgePanelCompareUnchanged">%1$s · không đổi</string>
+    <string name="knowledgePanelCompareUnchanged">%1$s\u2003không đổi</string>
     <string name="knowledgePanelConceptColumn">Khái niệm</string>
     <plurals name="knowledgePanelConceptCount">
         <item quantity="other">%1$s khái niệm</item>
@@ -3270,25 +3240,25 @@
     <string name="knowledgePanelConnectionMissing">Kết nối này không còn được ghi nhận nữa.</string>
     <string name="knowledgePanelConnections">Kết nối</string>
     <string name="knowledgePanelConnectionsFor">Kết nối của %1$s</string>
-    <string name="knowledgePanelContextDetail">%1$s · đọc cùng nhau</string>
-    <string name="knowledgePanelContextKindLine">Đọc cùng nhau · không phải nhận định</string>
+    <string name="knowledgePanelContextDetail">%1$s\u2003đọc cùng nhau</string>
+    <string name="knowledgePanelContextKindLine">Đọc cùng nhau, không phải nhận định</string>
     <string name="knowledgePanelContextNoEvidence">Liên kết đọc cùng nhau chỉ mang lý do liên kết, không mang bằng chứng. Các khái niệm của nó giữ bằng chứng riêng.</string>
     <string name="knowledgePanelContextNoUse">Công việc khai báo các khái niệm và phát hiện đã dùng, không khai báo liên kết.</string>
-    <string name="knowledgePanelCounts">%1$s · %2$s</string>
-    <string name="knowledgePanelCountsWithDirections">%1$s · %3$s · %2$s</string>
+    <string name="knowledgePanelCounts">%1$s\u2003%2$s</string>
+    <string name="knowledgePanelCountsWithDirections">%1$s\u2003%3$s\u2003%2$s</string>
     <string name="knowledgePanelCurrentShownHere">Phiên bản hiện tại, đang hiển thị ở đây</string>
     <string name="knowledgePanelDeclaredUseNote">Là mức sử dụng được khai báo, không phải bằng chứng rằng suy luận đã đúng.</string>
     <plurals name="knowledgePanelDirectionCount">
         <item quantity="other">%1$s chỉ dẫn</item>
     </plurals>
-    <string name="knowledgePanelDirectionDates">%1$s · cập nhật %2$s</string>
-    <string name="knowledgePanelDirectionEyebrow">Chỉ dẫn · phiên bản %1$s</string>
+    <string name="knowledgePanelDirectionDates">%1$s\u2003cập nhật %2$s</string>
+    <string name="knowledgePanelDirectionEyebrow">Chỉ dẫn\u2003phiên bản %1$s</string>
     <string name="knowledgePanelDirectionHistoryNote">Các chỉnh sửa trong Kiến thức lưu lại câu chữ, nguồn gốc và dự án cho từng phiên bản.</string>
-    <string name="knowledgePanelDirectionLabel">%1$s · Mở Kiến thức</string>
+    <string name="knowledgePanelDirectionLabel">%1$s, Mở Kiến thức</string>
     <string name="knowledgePanelDirectionNote">Kiến thức cung cấp chỉ dẫn này. Chỉ lời của bạn mới là mệnh lệnh; không có bản ghi nào tự cấp quyền.</string>
     <string name="knowledgePanelDirectionRetiredRevision">Phiên bản này đã ngừng dùng bản ghi mà không có nội dung mới.</string>
-    <string name="knowledgePanelDirectionRevisionHead">Phiên bản %2$s · %1$s · %3$s</string>
-    <string name="knowledgePanelDirectionScopedLabel">%2$s · %1$s · Mở Kiến thức</string>
+    <string name="knowledgePanelDirectionRevisionHead">Phiên bản %2$s\u2003%1$s\u2003%3$s</string>
+    <string name="knowledgePanelDirectionScopedLabel">%2$s, %1$s, Mở Kiến thức</string>
     <string name="knowledgePanelDirectionsEverywhere">Chỉ thuyền phó</string>
     <string name="knowledgePanelDirectionsLabel">Chỉ dẫn</string>
     <string name="knowledgePanelDirectionsNote">Kiến thức cung cấp các chỉ dẫn này ở mọi lượt. Việc đọc chúng không thay đổi gì và không cấp quyền nào.</string>
@@ -3312,8 +3282,8 @@
     <plurals name="knowledgePanelFindingCount">
         <item quantity="other">%1$s phát hiện</item>
     </plurals>
-    <string name="knowledgePanelFindingEarlierEyebrow">Phát hiện · phiên bản %2$s trên %1$s</string>
-    <string name="knowledgePanelFindingEyebrow">Phát hiện · phiên bản %1$s</string>
+    <string name="knowledgePanelFindingEarlierEyebrow">Phát hiện\u2003phiên bản %2$s trên %1$s</string>
+    <string name="knowledgePanelFindingEyebrow">Phát hiện\u2003phiên bản %1$s</string>
     <string name="knowledgePanelFindingsColumn">Phát hiện</string>
     <string name="knowledgePanelFindingsLabel">Phát hiện</string>
     <string name="knowledgePanelFocusNearby">Tập trung vùng lân cận</string>
@@ -3324,9 +3294,9 @@
         <item quantity="other">%2$s trên %1$s kết nối</item>
     </plurals>
     <string name="knowledgePanelGraphLabel">Các khái niệm trong không gian ba chiều</string>
-    <string name="knowledgePanelGraphLegend">Mũi tên nét liền: nhận định đã ghi nhận · Đường nét đứt: đọc cùng nhau · Chiều sâu chỉ để bố cục</string>
+    <string name="knowledgePanelGraphLegend">Mũi tên nét liền: nhận định đã ghi nhận\u2003Đường nét đứt: đọc cùng nhau\u2003Chiều sâu chỉ để bố cục</string>
     <plurals name="knowledgePanelGraphLink">
-        <item quantity="other">Đồ thị · %1$s khái niệm</item>
+        <item quantity="other">Đồ thị\u2003%1$s khái niệm</item>
     </plurals>
     <string name="knowledgePanelHeardCard">Nghe từ bạn trên thẻ “%1$s”</string>
     <string name="knowledgePanelHeardStanding">Nghe từ bạn trong phản hồi cố định trên %1$s</string>
@@ -3368,7 +3338,7 @@
     <string name="knowledgePanelNone">Không có</string>
     <string name="knowledgePanelNotHeard">Không phải nghe từ bạn, nên bản thân mục này không duyệt điều gì</string>
     <string name="knowledgePanelNothingRecorded">Chưa có gì được ghi nhận</string>
-    <string name="knowledgePanelObservedBy">Quan sát được · bởi %1$s</string>
+    <string name="knowledgePanelObservedBy">Quan sát được\u2003bởi %1$s</string>
     <string name="knowledgePanelOpLink">Đã liên kết</string>
     <string name="knowledgePanelOpPublish">Đã ghi nhận</string>
     <string name="knowledgePanelOpRestore">Đã khôi phục</string>
@@ -3382,10 +3352,10 @@
     <string name="knowledgePanelOriginArticleBy">Bài viết đã lưu: %2$s (%3$s), %1$s</string>
     <string name="knowledgePanelOriginArticleByOn">Bài viết đã lưu: %3$s (%4$s), %1$s, xuất bản %2$s</string>
     <string name="knowledgePanelOriginArticleOn">Bài viết đã lưu: %2$s (%3$s), xuất bản %1$s</string>
-    <string name="knowledgePanelOriginCrewmateReport">Báo cáo của thủy thủ · %1$s</string>
+    <string name="knowledgePanelOriginCrewmateReport">Báo cáo của thủy thủ\u2003%1$s</string>
     <string name="knowledgePanelOriginFile">%2$s, %1$s</string>
-    <string name="knowledgePanelOriginFileKept">%3$s, %2$s · lưu tại commit %1$s</string>
-    <string name="knowledgePanelOriginFileKeptDirty">%3$s, %2$s · lưu tại commit %1$s kèm thay đổi chưa commit</string>
+    <string name="knowledgePanelOriginFileKept">%3$s, %2$s\u2003lưu tại commit %1$s</string>
+    <string name="knowledgePanelOriginFileKeptDirty">%3$s, %2$s\u2003lưu tại commit %1$s kèm thay đổi chưa commit</string>
     <string name="knowledgePanelOriginLine">dòng %1$s</string>
     <string name="knowledgePanelOriginLines">dòng %1$s–%2$s</string>
     <string name="knowledgePanelOriginQuote">Trích từ %1$s</string>
@@ -3403,7 +3373,7 @@
     <string name="knowledgePanelReading">Đang đọc…</string>
     <string name="knowledgePanelReadingCurrent">Đang đọc phiên bản hiện tại…</string>
     <string name="knowledgePanelReadingSuggestionNote">Đây là gợi ý đọc cùng nhau, không phải bằng chứng về mối liên hệ hay nhận định nhân quả.</string>
-    <string name="knowledgePanelReasonedBy">Suy luận ra · bởi %1$s</string>
+    <string name="knowledgePanelReasonedBy">Suy luận ra\u2003bởi %1$s</string>
     <string name="knowledgePanelRecordUnavailable">Bản ghi này không có sẵn ở đây.</string>
     <string name="knowledgePanelRecordedClaim">Nhận định đã ghi nhận</string>
     <string name="knowledgePanelRecordedOrigin">Nguồn gốc đã ghi nhận</string>
@@ -3416,7 +3386,7 @@
     <string name="knowledgePanelRelationshipClaimed">Mối liên hệ được nêu ra</string>
     <string name="knowledgePanelResetView">Đặt lại góc nhìn</string>
     <string name="knowledgePanelRetired">Đã ngừng dùng</string>
-    <string name="knowledgePanelRevisionHead">Phiên bản %3$s · %2$s bởi %1$s · %4$s</string>
+    <string name="knowledgePanelRevisionHead">Phiên bản %3$s\u2003%2$s bởi %1$s\u2003%4$s</string>
     <string name="knowledgePanelRevisionLabel">Phiên bản %1$s</string>
     <string name="knowledgePanelRevisions">Các phiên bản</string>
     <string name="knowledgePanelSaidAskReady">Một câu hỏi về mục này đã sẵn sàng trong ô tin nhắn. Chưa có gì được gửi.</string>
@@ -3441,7 +3411,7 @@
     <string name="knowledgePanelSomeConcept">một khái niệm</string>
     <string name="knowledgePanelSourceChanged">Đã thay đổi kể từ khi lưu</string>
     <string name="knowledgePanelSourceChangedNote">Một nguồn mà mục này dẫn đã thay đổi kể từ khi được lưu.</string>
-    <string name="knowledgePanelSourceCheckLine">%1$s · lưu %2$s</string>
+    <string name="knowledgePanelSourceCheckLine">%1$s\u2003lưu %2$s</string>
     <plurals name="knowledgePanelSourceCount">
         <item quantity="other">%1$s nguồn</item>
     </plurals>
@@ -3463,7 +3433,7 @@
     <string name="knowledgePanelTabFindings">Phát hiện</string>
     <string name="knowledgePanelTabGraph">Đồ thị</string>
     <string name="knowledgePanelUnreadableSummary">không thể đọc</string>
-    <string name="knowledgePanelUseHead">%1$s · phiên bản %2$s · %3$s</string>
+    <string name="knowledgePanelUseHead">%1$s\u2003phiên bản %2$s\u2003%3$s</string>
     <string name="knowledgePanelVerdictContradicts">Mâu thuẫn với mục này</string>
     <string name="knowledgePanelVerdictInconclusive">Chưa đủ kết luận</string>
     <string name="knowledgePanelVerdictSupports">Hỗ trợ mục này</string>
@@ -3678,7 +3648,7 @@
     <plurals name="modelWhyUnplaced">
         <item quantity="other">Thêm %1$s mô hình được cung cấp không thuộc mức nào</item>
     </plurals>
-    <string name="noticeAskInProject">%1$s · %2$s</string>
+    <string name="noticeAskInProject">%1$s\u2003%2$s</string>
     <string name="noticeReadyToMerge">Sẵn sàng gộp</string>
     <string name="noticeReply">Trả lời</string>
     <string name="nowPanelAllTags">Tất cả nhãn</string>
@@ -3715,12 +3685,11 @@
     <string name="nowPanelBoardDropAsks">Thao tác bỏ qua tác vụ sẽ hỏi lại một lần. Hủy sẽ không ghi gì.</string>
     <string name="nowPanelBoardDropChanged">%1$s đã thay đổi. Hãy xem lại trước khi bỏ qua.</string>
     <plurals name="nowPanelBoardDroppedToggle">
-        <item quantity="other">Đã bỏ qua · %1$s</item>
+        <item quantity="other">Đã bỏ qua\u2003%1$s</item>
     </plurals>
     <string name="nowPanelBoardEarlierCapped">Tìm kiếm dừng ở các kết quả mới nhất. Nhập thêm mã hoặc tiêu đề để thu hẹp.</string>
     <string name="nowPanelBoardEarlierReading">Đang tìm các tác vụ cũ hơn…</string>
-    <string name="nowPanelBoardEarlierUnavailable">Hiện không thể xem kết quả cũ hơn. Xong · 7 ng vẫn liệt kê các tác vụ trong tuần này.</string>
-    <string name="nowPanelBoardEmptyAsks">Không tin nhắn nào của bạn có việc trên bảng</string>
+    <string name="nowPanelBoardEarlierUnavailable">Hiện không thể xem kết quả cũ hơn. “Xong, 7 ngày qua” vẫn liệt kê các tác vụ trong tuần này.</string>
     <string name="nowPanelBoardEmptyBacklog">Không có gì trong kho chờ</string>
     <string name="nowPanelBoardEmptyDropped">Không có gì bị bỏ qua tuần này</string>
     <string name="nowPanelBoardEmptyEarlier">Không có tác vụ cũ hơn nào khớp</string>
@@ -3734,8 +3703,8 @@
     <string name="nowPanelBoardKeyList">%1$s và %2$s</string>
     <string name="nowPanelBoardLabel">Bảng tác vụ</string>
     <string name="nowPanelBoardLandedAsks">Ô đã thả và sẽ hỏi lại một lần. Hủy để trả về chỗ cũ.</string>
-    <string name="nowPanelBoardLaneDropped">đã bỏ qua · 7 ng</string>
-    <string name="nowPanelBoardLaneEarlier">kết quả cũ hơn</string>
+    <string name="nowPanelBoardLaneDropped">Đã bỏ qua, 7 ngày qua</string>
+    <string name="nowPanelBoardLaneEarlier">Kết quả cũ hơn</string>
     <plurals name="nowPanelBoardListLabel">
         <item quantity="other">%2$s, %1$s tác vụ</item>
     </plurals>
@@ -3743,13 +3712,13 @@
     <string name="nowPanelBoardMenuContinueDetail">Làm tiếp từ chỗ đã dừng</string>
     <string name="nowPanelBoardMenuDropDetail">Hỏi lại một lần</string>
     <string name="nowPanelBoardMenuOpenRecord">Mở hồ sơ</string>
-    <string name="nowPanelBoardMenuQueueAskDetail">Có thể bắt đầu ngay · hỏi lại một lần</string>
-    <string name="nowPanelBoardMenuQueueBlockedDetail">Tự bắt đầu khi %1$s xong · áp dụng ngay</string>
-    <string name="nowPanelBoardMenuQueueHeldDetail">Tự bắt đầu khi hết tạm giữ · áp dụng ngay</string>
+    <string name="nowPanelBoardMenuQueueAskDetail">Có thể bắt đầu ngay\u2003hỏi lại một lần</string>
+    <string name="nowPanelBoardMenuQueueBlockedDetail">Tự bắt đầu khi %1$s xong\u2003áp dụng ngay</string>
+    <string name="nowPanelBoardMenuQueueHeldDetail">Tự bắt đầu khi hết tạm giữ\u2003áp dụng ngay</string>
     <string name="nowPanelBoardMenuShowCard">Hiện thẻ</string>
-    <string name="nowPanelBoardMenuStartDetail">Hỏi lại một lần · nút Bắt đầu của hồ sơ</string>
-    <string name="nowPanelBoardMenuStopDetail">Dừng lượt chạy, giữ lại công việc · áp dụng ngay</string>
-    <string name="nowPanelBoardMenuUnqueueDetail">Quay lại chờ lệnh của bạn · áp dụng ngay</string>
+    <string name="nowPanelBoardMenuStartDetail">Hỏi lại một lần\u2003nút Bắt đầu của hồ sơ</string>
+    <string name="nowPanelBoardMenuStopDetail">Dừng lượt chạy, giữ lại công việc\u2003áp dụng ngay</string>
+    <string name="nowPanelBoardMenuUnqueueDetail">Quay lại chờ lệnh của bạn\u2003áp dụng ngay</string>
     <string name="nowPanelBoardMoveAlreadyHere">Đã ở đây rồi. Thứ tự xếp theo độ ưu tiên và thời gian, nên thả vào đây không thay đổi gì.</string>
     <string name="nowPanelBoardMoveAlreadyQueued">Tác vụ đã xếp hàng để tự bắt đầu. Kéo thả không thể ép chạy ngay.</string>
     <string name="nowPanelBoardMoveAlreadyStarted">Tác vụ đã bắt đầu rồi.</string>
@@ -3787,7 +3756,7 @@
     <plurals name="nowPanelBoardPartsFinished">
         <item quantity="other">Đã xong %1$s trên %2$s phần</item>
     </plurals>
-    <string name="nowPanelBoardPinDetail">Giữ ở đầu mục Tác vụ · áp dụng ngay</string>
+    <string name="nowPanelBoardPinDetail">Giữ ở đầu mục Tác vụ\u2003áp dụng ngay</string>
     <string name="nowPanelBoardPrevious">Trước</string>
     <string name="nowPanelBoardPreviousPage">Trang trước của %1$s</string>
     <string name="nowPanelBoardQueueLabel">Xếp hàng</string>
@@ -3809,13 +3778,13 @@
     <string name="nowPanelBoardTileFoundOn">phát hiện trên %1$s</string>
     <string name="nowPanelBoardTilePartOf">một phần của %1$s</string>
     <string name="nowPanelBoardTileVerdict">Thuyền phó: %1$s</string>
-    <string name="nowPanelBoardUnpinDetail">Đưa lại về đúng trạng thái trong Tác vụ · áp dụng ngay</string>
+    <string name="nowPanelBoardUnpinDetail">Đưa lại về đúng trạng thái trong Tác vụ\u2003áp dụng ngay</string>
     <string name="nowPanelBoardUnqueueLabel">Đưa về kho chờ</string>
     <string name="nowPanelBoardViewAsks">Yêu cầu của bạn</string>
     <string name="nowPanelBoardViewBacklog">Kho chờ</string>
     <string name="nowPanelBoardViewBoard">Bảng</string>
     <string name="nowPanelBoardViewEarlier">Kết quả cũ hơn</string>
-    <string name="nowPanelBoardViewLanded">Xong · 7 ng</string>
+    <string name="nowPanelBoardViewLanded">Xong, 7 ngày qua</string>
     <string name="nowPanelBoardViews">Chế độ xem bảng tác vụ</string>
     <string name="nowPanelBoardWaitRecorded">Ghi nhận chờ %1$s</string>
     <string name="nowPanelBoardWaitingNote">Các thẻ đang chờ bạn</string>
@@ -3825,8 +3794,8 @@
     <string name="nowPanelGroupByPriority">Theo mức ưu tiên</string>
     <string name="nowPanelGroupByStatus">Theo trạng thái</string>
     <string name="nowPanelGroupByTag">Theo nhãn</string>
-    <string name="nowPanelGroupEarlier">cũ hơn</string>
-    <string name="nowPanelGroupPinned">đã ghim</string>
+    <string name="nowPanelGroupEarlier">Cũ hơn</string>
+    <string name="nowPanelGroupPinned">Đã ghim</string>
     <string name="nowPanelGroupTasks">Nhóm tác vụ</string>
     <string name="nowPanelNoTag">Chưa gắn nhãn</string>
     <string name="nowPanelNoTasks">Chưa có tác vụ nào</string>
@@ -3963,7 +3932,7 @@
     <string name="panelCommandRecording">Đang có bản ghi đang chạy</string>
     <string name="panelCouldNotOpen">Không thể mở bảng này. %1$s</string>
     <string name="panelExpand">Mở rộng %1$s</string>
-    <string name="panelExpandFolded">Mở rộng %1$s · thu gọn để chừa chỗ</string>
+    <string name="panelExpandFolded">Mở rộng %1$s, thu gọn để chừa chỗ</string>
     <string name="panelFailingAsk">Hỏi thuyền phó</string>
     <string name="panelFailingAsked">Đã hỏi</string>
     <string name="panelFailingClears">Bảng sẽ tự thử lại, và thông báo này sẽ biến mất ngay khi đọc được trở lại.</string>
@@ -4056,7 +4025,7 @@
     <string name="pastEndingTaskRetired">Đã gỡ xuống khi tác vụ kết thúc</string>
     <string name="pastEndingUnknown">Đã đóng</string>
     <string name="pastEndingYouChose">Bạn đã chọn %1$s</string>
-    <string name="pastedFileMeta">tệp · %2$s · %1$s KB</string>
+    <string name="pastedFileMeta">tệp\u2003%2$s\u2003%1$s KB</string>
     <string name="pastedFileRemove">Gỡ tệp, %1$s</string>
     <string name="pastedFileRemoveNamed">Gỡ %1$s</string>
     <string name="phoneActivityEmpty">Chưa có hoạt động nào</string>
@@ -4115,9 +4084,9 @@
     <string name="phoneAskedChoseOn">Bạn đã chọn trên “%1$s”</string>
     <string name="phoneAskedDateTime">%1$s, %2$s</string>
     <string name="phoneAskedFrom">Từ %1$s</string>
-    <string name="phoneAskedLabel">%1$s · %2$s</string>
+    <string name="phoneAskedLabel">%1$s\u2003%2$s</string>
     <plurals name="phoneAskedLabelThrough">
-        <item quantity="other">%2$s · %3$s · qua %1$s tác vụ</item>
+        <item quantity="other">%2$s\u2003%3$s\u2003qua %1$s tác vụ</item>
     </plurals>
     <string name="phoneAskedPicture">Một ảnh</string>
     <string name="phoneAskedReplied">Bạn đã trả lời</string>
@@ -4191,7 +4160,7 @@
     <string name="phoneCardsSwipeStillLoading">Vẫn đang tải</string>
     <string name="phoneCardsSwipeTakesATap">Cần chạm để chọn</string>
     <string name="phoneCardsSwipeUndo">Hoàn tác</string>
-    <string name="phoneCardsSwipeUndoChoice">Hoàn tác · %1$s</string>
+    <string name="phoneCardsSwipeUndoChoice">Hoàn tác\u2003%1$s</string>
     <string name="phoneCardsTakePhoto">Chụp ảnh</string>
     <string name="phoneCardsTaskKeyHint">Mở hồ sơ tác vụ</string>
     <string name="phoneCharacterFirstMate">Thuyền phó của bạn</string>
@@ -4251,7 +4220,7 @@
     <string name="phoneComputerShowHint">Hiển thị máy tính này</string>
     <string name="phoneComputerTitle">Máy tính của bạn</string>
     <string name="phoneCrewSummaryOpenTask">Mở tác vụ</string>
-    <string name="phoneFilterCounts">%2$s đang chờ bạn · %3$s đang làm · %1$s đang nghỉ</string>
+    <string name="phoneFilterCounts">%2$s đang chờ bạn\u2003%3$s đang làm\u2003%1$s đang nghỉ</string>
     <string name="phoneFilterProject">Dự án</string>
     <string name="phoneFilterTitle">Lọc</string>
     <plurals name="phoneFilterWaitingElsewhere">
@@ -4414,7 +4383,7 @@
     <string name="phoneRecordCardAside">Đã gác lại</string>
     <string name="phoneRecordCardClosed">Đã đóng</string>
     <string name="phoneRecordCardDecision">Quyết định</string>
-    <string name="phoneRecordCardEnded">%2$s · %1$s</string>
+    <string name="phoneRecordCardEnded">%2$s\u2003%1$s</string>
     <string name="phoneRecordCardNote">Ghi chú</string>
     <string name="phoneRecordCardOnStage">Đang mở</string>
     <string name="phoneRecordChecks">Các kiểm tra</string>
@@ -4523,12 +4492,12 @@
         <item quantity="other">%1$s ký tự nữa không được hiển thị.</item>
     </plurals>
     <plurals name="phoneRecordResultLines">
-        <item quantity="other">%1$s dòng · %2$s</item>
+        <item quantity="other">%1$s dòng\u2003%2$s</item>
     </plurals>
     <string name="phoneRecordReview">Rà soát</string>
     <string name="phoneRecordRunsOn">Chạy trên</string>
     <string name="phoneRecordShowCardRefused">%1$s không thể hiển thị thẻ.</string>
-    <string name="phoneRecordShowEarlier">Hiển thị trước đó · %1$s</string>
+    <string name="phoneRecordShowEarlier">Hiển thị trước đó\u2003%1$s</string>
     <string name="phoneRecordStartChecking">Đang kiểm tra xem đã khởi chạy chưa</string>
     <string name="phoneRecordStartFailed">Không thể khởi chạy. %1$s</string>
     <string name="phoneRecordStartSlow">Vẫn đang khởi chạy. Bạn có thể tiếp tục làm việc.</string>
@@ -4539,9 +4508,9 @@
     <string name="phoneRecordWaitDueRead">đến hạn đọc tiếp lúc %1$s</string>
     <string name="phoneRecordWaitDueReset">đến hạn đặt lại lúc %1$s</string>
     <string name="phoneRecordWaitDueStart">đến giờ bắt đầu lúc %1$s</string>
-    <string name="phoneRecordWaitLabelRecorded">%1$s · ghi nhận chờ lúc %2$s</string>
-    <string name="phoneRecordWaitLine">%2$s · %1$s</string>
-    <string name="phoneRecordWaitLineRecorded">%2$s · %1$s · ghi nhận chờ lúc %3$s</string>
+    <string name="phoneRecordWaitLabelRecorded">%1$s\u2003ghi nhận chờ lúc %2$s</string>
+    <string name="phoneRecordWaitLine">%2$s\u2003%1$s</string>
+    <string name="phoneRecordWaitLineRecorded">%2$s\u2003%1$s\u2003ghi nhận chờ lúc %3$s</string>
     <string name="phoneRecordWaitNextCheckBack">kiểm tra lại %1$s</string>
     <string name="phoneRecordWaitNextOther">%1$s %2$s</string>
     <string name="phoneRecordWaitNextRead">lần đọc tiếp theo %1$s</string>
@@ -4584,7 +4553,7 @@
     <string name="phoneReviewBlocked">bị chặn</string>
     <string name="phoneReviewFindings">phát hiện</string>
     <string name="phoneReviewPassed">đã đạt</string>
-    <string name="phoneReviewWithRisk">%2$s · rủi ro %1$s</string>
+    <string name="phoneReviewWithRisk">%2$s, rủi ro %1$s</string>
     <string name="phoneRowMoveAlreadyHere">Đã ở ngay đây. Thứ tự sắp xếp theo độ ưu tiên và thời gian, nên việc kéo thả này không thay đổi gì.</string>
     <string name="phoneRowMoveAlreadyQueued">Tác vụ đã đang xếp hàng để tự khởi chạy. Kéo thả không thể ép khởi chạy ngay.</string>
     <string name="phoneRowMoveAlreadyStarted">Tác vụ đã khởi chạy rồi.</string>
@@ -4611,21 +4580,21 @@
     <string name="phoneRowMovePartsQueue">Các phần của tác vụ mới là nơi thực hiện công việc. Hãy đưa một phần vào hàng chờ, không phải mục chứa.</string>
     <string name="phoneRowMovePartsStart">Các phần của tác vụ đã được lên kế hoạch. Hãy khởi chạy một phần, không phải mục chứa.</string>
     <string name="phoneRowMoveQueueAsk">Tự động khởi chạy? %1$s có thể bắt đầu ngay và sẽ dùng hạn mức gói của bạn.</string>
-    <string name="phoneRowMoveQueueAskDetail">Có thể bắt đầu ngay · hỏi một lần</string>
-    <string name="phoneRowMoveQueueBlockedDetail">Tự khởi chạy khi %1$s xong · ngay lập tức</string>
-    <string name="phoneRowMoveQueueHeldDetail">Tự khởi chạy khi hết tạm giữ · ngay lập tức</string>
+    <string name="phoneRowMoveQueueAskDetail">Có thể bắt đầu ngay\u2003hỏi một lần</string>
+    <string name="phoneRowMoveQueueBlockedDetail">Tự khởi chạy khi %1$s xong\u2003ngay lập tức</string>
+    <string name="phoneRowMoveQueueHeldDetail">Tự khởi chạy khi hết tạm giữ\u2003ngay lập tức</string>
     <string name="phoneRowMoveQueuedBlockedDone">Đã chuyển %1$s sang Đang xếp hàng. Tác vụ sẽ tự khởi chạy khi %2$s xong.</string>
     <string name="phoneRowMoveQueuedBlockedText">Đã xếp hàng ngay. Tác vụ sẽ tự khởi chạy khi %1$s xong.</string>
     <string name="phoneRowMoveQueuedHeldDone">Đã chuyển %1$s sang Đang xếp hàng. Tác vụ sẽ tự khởi chạy khi hết tạm giữ.</string>
     <string name="phoneRowMoveQueuedHeldText">Đã xếp hàng ngay. Tác vụ sẽ tự khởi chạy khi hết tạm giữ.</string>
-    <string name="phoneRowMoveRowStartDetail">Ngay lập tức · nút Khởi chạy trong hồ sơ</string>
+    <string name="phoneRowMoveRowStartDetail">Ngay lập tức\u2003nút Khởi chạy trong hồ sơ</string>
     <string name="phoneRowMoveShowCard">Hiển thị thẻ</string>
     <string name="phoneRowMoveStartAgainAsk">Khởi chạy lại %1$s? Thủy thủ sẽ tiếp tục trong cùng cuộc trò chuyện và dùng hạn mức gói của bạn.</string>
     <string name="phoneRowMoveStartAsk">Khởi chạy %1$s ngay? Tác vụ sẽ dùng hạn mức gói của bạn; các mục đang chờ sẽ được kiểm tra lại trước.</string>
-    <string name="phoneRowMoveStartDetail">Hỏi một lần · nút Khởi chạy trong hồ sơ</string>
+    <string name="phoneRowMoveStartDetail">Hỏi một lần\u2003nút Khởi chạy trong hồ sơ</string>
     <string name="phoneRowMoveStartedBacklogDone">Đã chuyển %1$s vào Kho chờ. Công việc vẫn được giữ lại; nhấn Khởi chạy để tiếp tục.</string>
-    <string name="phoneRowMoveStopDetail">Dừng lượt làm việc, giữ nguyên công việc · ngay lập tức</string>
-    <string name="phoneRowMoveUnqueueDetail">Chờ lệnh của bạn trở lại · ngay lập tức</string>
+    <string name="phoneRowMoveStopDetail">Dừng lượt làm việc, giữ nguyên công việc\u2003ngay lập tức</string>
+    <string name="phoneRowMoveUnqueueDetail">Chờ lệnh của bạn trở lại\u2003ngay lập tức</string>
     <string name="phoneRowMoveWaitingNeedsDecision">Chỉ khi có quyết định sẵn sàng thì tác vụ mới nằm trong mục Đang chờ bạn.</string>
     <string name="phoneRowMoveWaitsForYou">Tác vụ đang chờ bạn. Hãy mở hồ sơ tác vụ; di chuyển tác vụ không thể trả lời yêu cầu chờ đó.</string>
     <string name="phoneSSHKeyStorageFailed">Không thể đọc hoặc lưu khóa của điện thoại này. Hãy mở khóa điện thoại và thử lại.</string>
@@ -4714,7 +4683,7 @@
     <string name="phoneSettingsBackTo">Quay lại %1$s</string>
     <string name="phoneSettingsCapabilityFull">Trả lời thẻ, gửi tin nhắn và điều khiển tác vụ trên %1$s.</string>
     <string name="phoneSettingsCapabilityRead">Đọc thẻ, Hoạt động và tác vụ. %1$s</string>
-    <string name="phoneSettingsComputerSummary">%1$s · %2$s</string>
+    <string name="phoneSettingsComputerSummary">%1$s\u2003%2$s</string>
     <string name="phoneSettingsConversationStays">Cuộc trò chuyện vẫn nằm trên %1$s.</string>
     <string name="phoneSettingsCrewGrouping">Nhóm hoạt ảnh thủy thủ đoàn</string>
     <string name="phoneSettingsCrewGroupingScope">Chỉ áp dụng trên %1$s này. Máy tính và các thiết bị khác của bạn giữ lựa chọn riêng.</string>
@@ -4729,7 +4698,7 @@
     <string name="phoneSettingsLanguageOpen">Thay đổi trong Cài đặt</string>
     <string name="phoneSettingsLanguageScope">Đặt trên trang của Infinitary trong Cài đặt của %2$s này. %1$s giữ nguyên ngôn ngữ riêng của máy và thủy thủ đoàn viết bằng ngôn ngữ đó.</string>
     <plurals name="phoneSettingsMoreComputers">
-        <item quantity="other">%2$s · thêm %1$s máy tính</item>
+        <item quantity="other">%2$s\u2003thêm %1$s máy tính</item>
     </plurals>
     <string name="phoneSettingsNotifications">Thông báo</string>
     <string name="phoneSettingsNotificationsNeedPlay">Đang tắt: thông báo cần dịch vụ Google Play, mà %1$s này không có.</string>
@@ -4856,7 +4825,7 @@
     <string name="phoneTakeOverUnreachable">Điện thoại này cũng không liên lạc được với máy đó.</string>
     <string name="phoneTaskChangeRefused">%1$s không thể thực hiện thay đổi này.</string>
     <string name="phoneTaskFactsAnswerReady">Đã có câu trả lời</string>
-    <string name="phoneTaskFactsAnswerReadyWaiting">Đã có câu trả lời · đang chờ %1$s</string>
+    <string name="phoneTaskFactsAnswerReadyWaiting">Đã có câu trả lời, đang chờ %1$s</string>
     <string name="phoneTaskFactsAwayConnecting">Đang kết nối: %1$s</string>
     <string name="phoneTaskFactsAwayNoNewWork">Không nhận công việc mới: %1$s</string>
     <string name="phoneTaskFactsAwayOutOfReach">Ngoài tầm với: %1$s</string>
@@ -4901,7 +4870,7 @@
     <string name="phoneTaskFactsProviderStuck">Đang bị kẹt ở nhà cung cấp</string>
     <string name="phoneTaskFactsReasoningCapped">Đang dùng mức suy luận cao nhất mà mô hình này hỗ trợ.</string>
     <string name="phoneTaskFactsReasoningQuick">Giảm một mức suy luận cho Độ kỹ lưỡng Nhanh.</string>
-    <string name="phoneTaskFactsStartedInBacklog">Đã khởi chạy · công việc đang chờ bạn nhấn Khởi chạy</string>
+    <string name="phoneTaskFactsStartedInBacklog">Đã khởi chạy. Công việc đang chờ bạn nhấn Khởi chạy</string>
     <string name="phoneTaskFactsStartsOnStart">Khởi chạy khi bạn nhấn Khởi chạy</string>
     <string name="phoneTaskFactsStartsWhenReady">Tự khởi chạy khi sẵn sàng</string>
     <string name="phoneTaskFactsStatusBacklog">Kho chờ</string>
@@ -5254,7 +5223,7 @@
     <string name="projectsSetupWorkLead">Bắt đầu sẽ thêm %1$s vào các dự án của bạn và một thủy thủ sẽ bắt đầu công việc. Chưa có gì thay đổi cho đến khi bạn nhấp Bắt đầu.</string>
     <string name="projectsSetupWorkLeadInto">Bắt đầu sẽ thêm kho lưu trữ %2$s vào %3$s (mã %1$s) và một thủy thủ sẽ bắt đầu công việc. Chưa có gì thay đổi cho đến khi bạn nhấp Bắt đầu.</string>
     <string name="projectsSetupWorkStart">Bắt đầu</string>
-    <string name="projectsSetupWorkSuggested">Cài đặt đề xuất · %3$s · %1$s · %2$s</string>
+    <string name="projectsSetupWorkSuggested">Cài đặt đề xuất\u2003%3$s\u2003%1$s\u2003%2$s</string>
     <string name="projectsSetupWorkTitleClone">%2$s trong một bản clone của %1$s?</string>
     <string name="projectsSetupWorkTitleFolder">%2$s trong %1$s?</string>
     <string name="projectsSetupWorkTitleNew">%1$s trong một dự án mới?</string>
@@ -5422,34 +5391,6 @@
     <string name="recordCrewmateOnModel">%1$s trên %2$s</string>
     <string name="recordCrewmateReplied">Thủy thủ đã trả lời trên “%1$s”: %2$s</string>
     <string name="recordCrewmateRepliedUntitled">Thủy thủ đã trả lời trên một thẻ: %1$s</string>
-    <string name="recordDeliveredAnswerCarriesOn">Câu trả lời của nó được tiếp nối trong %1$s “%2$s”</string>
-    <string name="recordDeliveredAnswerNone">Thủy thủ của nó không báo cáo câu trả lời nào</string>
-    <string name="recordDeliveredAnswerReported">Thủy thủ của nó đã báo cáo câu trả lời</string>
-    <string name="recordDeliveredCommitNotFound">Không tìm thấy commit %1$s</string>
-    <string name="recordDeliveredCommitNotOnMain">Commit %1$s không nằm trên nhánh chính</string>
-    <string name="recordDeliveredCommitOnMain">Commit %1$s nằm trên nhánh chính</string>
-    <string name="recordDeliveredCopyClean">Bản sao làm việc của nó không có thay đổi nào</string>
-    <plurals name="recordDeliveredCopyCommits">
-        <item quantity="other">%1$s commit không nằm trên nhánh chính, đã lưu</item>
-    </plurals>
-    <plurals name="recordDeliveredCopyCommitsEdits">
-        <item quantity="other">%1$s commit không nằm trên nhánh chính và thay đổi chưa commit, đã lưu</item>
-    </plurals>
-    <string name="recordDeliveredCopyEdits">Thay đổi chưa commit, đã lưu</string>
-    <string name="recordDeliveredCopyUnread">Không thể đọc bản sao làm việc của nó</string>
-    <string name="recordDeliveredOwnPullMerged">Pull request %1$s của chính tác vụ đã được gộp</string>
-    <string name="recordDeliveredOwnPullOpen">Pull request %1$s của chính tác vụ vẫn đang mở</string>
-    <string name="recordDeliveredOwnPullUnread">Không thể đọc pull request %1$s của chính tác vụ</string>
-    <string name="recordDeliveredOwnPullWasOpen">Pull request %1$s của chính tác vụ khi đó đang mở</string>
-    <plurals name="recordDeliveredPartsPlanned">
-        <item quantity="other">Phần đang mở %2$s vẫn được giữ trong kế hoạch</item>
-    </plurals>
-    <string name="recordDeliveredPullClosed">Pull request %1$s đã đóng, chưa gộp</string>
-    <string name="recordDeliveredPullMerged">Pull request %1$s đã được gộp</string>
-    <string name="recordDeliveredPullOpen">Pull request %1$s đang mở, chưa gộp</string>
-    <string name="recordDeliveredPullUnread">Không thể đọc pull request %1$s</string>
-    <string name="recordDeliveredRelease">Bản phát hành do thuyền phó nêu: %1$s</string>
-    <string name="recordDeliveredResult">Kết quả do thuyền phó nêu: %1$s</string>
     <string name="recordDeliveryBatched">Pull request theo lô</string>
     <string name="recordDeliveryLocalMerge">Gộp cục bộ</string>
     <string name="recordDeliveryPullRequest">Pull request</string>
@@ -5558,32 +5499,9 @@
         <item quantity="other">kiến thức %1$s</item>
     </plurals>
     <string name="recordMoreValidation">kiểm chứng trực tiếp</string>
-    <string name="recordMoveCancel">Hủy chuyển</string>
     <string name="recordMoveCancelling">Đang hủy việc di chuyển: tác vụ sẽ ở lại trên %1$s sau khi %1$s xác nhận. Tin nhắn gửi cho nó sẽ chờ đến lúc đó.</string>
-    <string name="recordMoveCancellingHere">Đang hủy việc di chuyển: tác vụ sẽ ở lại trên máy tính này sau khi máy tính này xác nhận. Tin nhắn gửi cho nó sẽ chờ đến lúc đó.</string>
-    <string name="recordMoveConfirm">Chuyển</string>
-    <string name="recordMoveCrossing">Đang chuyển sang %1$s.</string>
-    <plurals name="recordMoveHoursAgo">
-        <item quantity="other">%1$s giờ trước</item>
-    </plurals>
     <string name="recordMoveKeepsWorking">Tác vụ vẫn tiếp tục làm việc cho đến lúc đó.</string>
-    <string name="recordMoveLastTry">Lần thử trước: %1$s.</string>
-    <string name="recordMoveLeavesBehind">Nó tiếp tục từ commit %1$s. Những gì chỉ có trên %2$s sẽ ở lại đó: các commit sau mốc đó, các chỉnh sửa chưa commit, các tệp git không theo dõi và các tệp trong thư mục tác vụ của nó ở đó.</string>
-    <string name="recordMoveLeavesBehindSince">Nó tiếp tục từ commit %2$s, được %4$s mang về %1$s. Những gì chỉ có trên %3$s sẽ ở lại đó: các commit sau mốc đó, các chỉnh sửa chưa commit, các tệp git không theo dõi và các tệp trong thư mục tác vụ của nó ở đó.</string>
     <string name="recordMoveMessagesWait">Tin nhắn gửi cho tác vụ sẽ chờ cho đến khi nó mở ở đó.</string>
-    <plurals name="recordMoveMinutesAgo">
-        <item quantity="other">%1$s phút trước</item>
-    </plurals>
-    <string name="recordMoveNamedComputer">%1$s</string>
-    <string name="recordMoveOpen">Chuyển sang một máy tính</string>
-    <string name="recordMoveOutOfReach">%1$s đang ngoài tầm với.</string>
-    <string name="recordMoveRetiring">Đã chuyển sang %2$s. Đang gỡ bản sao làm việc nó để lại trên %1$s.</string>
-    <string name="recordMoveStarts">Tác vụ sẽ chuyển sang %1$s.</string>
-    <string name="recordMoveTaskTo">Chuyển %1$s sang</string>
-    <string name="recordMoveThisComputer">máy tính này</string>
-    <string name="recordMoveTo">Chuyển sang</string>
-    <string name="recordMoveWaits">Tác vụ sẽ chuyển sang %1$s khi %2$s.</string>
-    <string name="recordMoveWithout">Chuyển mà không có phần đó</string>
     <string name="recordMovedAfterSafeguards">Đã chuyển từ %1$s sang %2$s sau khi cơ chế bảo vệ của %1$s chặn một câu trả lời.</string>
     <string name="recordMovedFromTo">Đã chuyển từ %1$s sang %2$s.</string>
     <string name="recordMovedJoined">đã chuyển vào dự án %2$s, vẫn giữ %1$s</string>
@@ -5819,19 +5737,7 @@
     <string name="recordNoteMergeTookNotIn">%1$s Lần gộp đã thực hiện không vào được, nên lệnh gộp được giữ lại chạy lại mọi kiểm tra và chỉ gửi lại khi các kiểm tra đạt.</string>
     <string name="recordNoteMergeTookNotInPeriod">%1$s. Lần gộp đã thực hiện không vào được, nên lệnh gộp được giữ lại chạy lại mọi kiểm tra và chỉ gửi lại khi các kiểm tra đạt.</string>
     <string name="recordNoteMergeTookUnread">Máy chủ dự án không cho biết lần gộp đã thực hiện kết thúc ra sao, nên lệnh gộp vẫn chưa được gửi cho đến khi pull request của nó hiện là đã gộp hoặc đã đóng trên máy chủ dự án; không có gì được gửi lại.</string>
-    <string name="recordNoteMergeWhyCaptainInterrupted">thuyền trưởng đã ngắt thủy thủ</string>
-    <string name="recordNoteMergeWhyCaptainWithdrew">thuyền trưởng đã rút lại</string>
-    <string name="recordNoteMergeWhyFirstMateInterrupted">thuyền phó đã ngắt thủy thủ</string>
     <string name="recordNoteMergeWhyGuidanceChangedWork">thủy thủ của nó đã khai báo rằng hướng dẫn mới hơn của thuyền trưởng làm thay đổi công việc đã duyệt</string>
-    <string name="recordNoteMergeWhyMergedOther">pull request đã được gộp ở một phiên bản khác</string>
-    <string name="recordNoteMergeWhyNoPullDelivery">dự án không còn giao dưới dạng pull request</string>
-    <string name="recordNoteMergeWhyNotApprovedPull">pull request của nhánh không phải là pull request đã được phê duyệt</string>
-    <string name="recordNoteMergeWhyNotOwnMerge">tác vụ này không còn tự động gộp</string>
-    <string name="recordNoteMergeWhyOtherProject">dự án của tác vụ không còn là dự án đã được phê duyệt</string>
-    <string name="recordNoteMergeWhyPlaceChanged">nơi lưu trữ dự án đã thay đổi</string>
-    <string name="recordNoteMergeWhyPolicyChanged">chính sách của tác vụ đã thay đổi</string>
-    <string name="recordNoteMergeWhyPullNotTasks">pull request đã được phê duyệt không còn là một thay đổi của tác vụ</string>
-    <string name="recordNoteMergeWhySentBack">thay đổi của nó đã bị gửi trả lại từ lô: %1$s</string>
     <string name="recordNoteMergeWriteAllowed">Thuyền trưởng đã cho phép %1$s trên %2$s trong phần còn lại của tác vụ này, khi được hỏi trước. Chưa có gì chạy.</string>
     <string name="recordNoteMergeWriteAllowedFor">Thuyền trưởng đã cho phép %1$s trên %2$s trong phần còn lại của tác vụ này, khi được hỏi trước, cho %3$s. Chưa có gì chạy.</string>
     <string name="recordNoteMergeWriteAllowedRest">Thuyền trưởng đã cho phép %1$s trên %2$s trong phần còn lại của tác vụ này, cho %3$s.</string>
@@ -5938,7 +5844,7 @@
     <string name="recordNoteTaskUpdated">đã cập nhật: %1$s</string>
     <string name="recordNoteTaskValidation">Kiểm chứng trực tiếp: %1$s</string>
     <string name="recordNoteTaskValidationAnswered">Thuyền trưởng đã trả lời một yêu cầu kiểm chứng trực tiếp</string>
-    <string name="recordNoteTaskValidationConsent">Kiểm chứng trực tiếp: %2$s · %1$s</string>
+    <string name="recordNoteTaskValidationConsent">Kiểm chứng trực tiếp: %2$s\u2003%1$s</string>
     <string name="recordNoteTaskValidationDecision">quyết định</string>
     <string name="recordNoteTaskValidationEffectState">trạng thái tác động</string>
     <string name="recordNoteTaskValidationPlan">kế hoạch</string>
@@ -6011,7 +5917,7 @@
     <string name="recordReviewSameFilesHere">cùng tệp với phiên bản này</string>
     <string name="recordShowCard">Hiện thẻ</string>
     <plurals name="recordShowEarlier">
-        <item quantity="other">Hiện các mục trước · %1$s</item>
+        <item quantity="other">Hiện các mục trước\u2003%1$s</item>
     </plurals>
     <string name="recordSourceGone">Nguồn lịch sử này không còn khả dụng.</string>
     <string name="recordStart">Bắt đầu</string>
@@ -6041,7 +5947,7 @@
     <string name="recordToldCrewmate">Bạn đã nói với thủy thủ: %1$s</string>
     <string name="recordToldCrewmateSomething">Bạn đã nói gì đó với thủy thủ.</string>
     <string name="recordTryAgain">Thử lại</string>
-    <string name="recordUndated">Không ghi ngày · %1$s</string>
+    <string name="recordUndated">Không ghi ngày\u2003%1$s</string>
     <string name="recordUnlinkedBlockedBy">không còn chờ “%1$s”</string>
     <string name="recordUnlinkedDiscoveredFrom">“%1$s” không còn là tác vụ tiếp nối</string>
     <string name="recordUnlinkedRelated">không còn liên quan đến “%1$s”</string>
@@ -6049,7 +5955,7 @@
     <string name="recordUnreadable">Không thể đọc hồ sơ này.</string>
     <string name="recordUseConcept">Khái niệm</string>
     <string name="recordUseCurrentRevision">đã dùng phiên bản %1$s, phiên bản hiện tại</string>
-    <string name="recordUseEarlierRevision">đã dùng phiên bản %2$s · phiên bản hiện tại %1$s</string>
+    <string name="recordUseEarlierRevision">đã dùng phiên bản %2$s, phiên bản hiện tại %1$s</string>
     <string name="recordUseFinding">Phát hiện</string>
     <string name="recordUseRetired">đã ngừng dùng từ sau đó</string>
     <plurals name="recordUsesMore">
@@ -6567,7 +6473,7 @@
         <item quantity="other">%1$s tài khoản</item>
     </plurals>
     <plurals name="settingsAccountsWaiting">
-        <item quantity="other">%1$s · %2$s cần đăng nhập</item>
+        <item quantity="other">%1$s\u2003%2$s cần đăng nhập</item>
     </plurals>
     <string name="settingsAddProjectAccount">Tài khoản</string>
     <string name="settingsAddProjectAccountAutomatic">Tài khoản mở được dự án</string>
@@ -6601,7 +6507,7 @@
     <string name="settingsAddProjectOrPasteLink">Hoặc dán liên kết %1$s</string>
     <string name="settingsAddProjectOtherHost">Với máy chủ dự án khác, hãy hỏi thuyền phó của bạn.</string>
     <string name="settingsAddProjectPasteLink">Dán liên kết %1$s</string>
-    <string name="settingsAddProjectPrivate">· riêng tư</string>
+    <string name="settingsAddProjectPrivate">riêng tư</string>
     <string name="settingsAddProjectReading">Đang đọc các dự án của bạn…</string>
     <string name="settingsAddProjectSignIn">Đăng nhập vào %1$s</string>
     <string name="settingsAddProjectSomeAccountsUnconfirmed">Đã thêm %2$s. Không thể xác nhận quyền truy cập cho %1$s. Hãy kiểm tra mục Dùng cho trong Cài đặt → Trí tuệ.</string>
@@ -6749,18 +6655,18 @@
     <string name="settingsAutomationInsertScheduledTime">Thời gian đã lên lịch</string>
     <string name="settingsAutomationInsertTimeZone">Múi giờ</string>
     <string name="settingsAutomationKeptCheck">Kiểm tra</string>
-    <string name="settingsAutomationKeptCheckUnfinished">Kiểm tra chưa hoàn tất · %1$s</string>
+    <string name="settingsAutomationKeptCheckUnfinished">Kiểm tra chưa hoàn tất\u2003%1$s</string>
     <string name="settingsAutomationKeptDescription">Các công việc mà thủy thủ đã thiết lập theo yêu cầu của bạn và vẫn tiếp tục chạy sau khi tác vụ đóng lại hoặc chuyển sang máy tính khác. Chúng chạy trên máy tính đó ngay cả khi Infinitary đã đóng.</string>
     <string name="settingsAutomationKeptForget">Quên (công việc vẫn có thể đang chạy trên %1$s)</string>
-    <string name="settingsAutomationKeptFrom">%2$s · %1$s · do %3$s thiết lập</string>
+    <string name="settingsAutomationKeptFrom">%2$s\u2003%1$s\u2003do %3$s thiết lập</string>
     <string name="settingsAutomationKeptList">Các công việc vẫn đang chạy</string>
-    <string name="settingsAutomationKeptNotRunning">Không chạy · kiểm tra lúc %1$s</string>
-    <string name="settingsAutomationKeptOutOfReach">%1$s đang ngoài tầm với · %2$s</string>
+    <string name="settingsAutomationKeptNotRunning">Không chạy\u2003kiểm tra lúc %1$s</string>
+    <string name="settingsAutomationKeptOutOfReach">%1$s đang ngoài tầm với\u2003%2$s</string>
     <string name="settingsAutomationKeptRemove">Gỡ bỏ</string>
     <string name="settingsAutomationKeptRemoveAsk">Gỡ bỏ sẽ chạy lệnh gỡ bỏ mà thủy thủ đã ghi lại trên %1$s.</string>
     <string name="settingsAutomationKeptRemoveForGood">Gỡ bỏ vĩnh viễn</string>
-    <string name="settingsAutomationKeptRemoveUnfinished">Việc gỡ bỏ chưa hoàn tất nên công việc vẫn còn trong danh sách · %1$s</string>
-    <string name="settingsAutomationKeptRunning">Đang chạy · kiểm tra lúc %1$s</string>
+    <string name="settingsAutomationKeptRemoveUnfinished">Việc gỡ bỏ chưa hoàn tất nên công việc vẫn còn trong danh sách\u2003%1$s</string>
+    <string name="settingsAutomationKeptRunning">Đang chạy\u2003kiểm tra lúc %1$s</string>
     <string name="settingsAutomationKeptTitle">Vẫn đang chạy</string>
     <string name="settingsAutomationKeptUnreadable">Hiện không thể đọc các công việc vẫn đang chạy của bạn.</string>
     <string name="settingsAutomationKindDaily">Hằng ngày</string>
@@ -6798,8 +6704,8 @@
     <string name="settingsAutomationNoteRetrying">Thuyền phó của bạn chưa nhận được. Hệ thống đang thử gửi lại.</string>
     <string name="settingsAutomationNoteWaiting">Thuyền phó của bạn chưa xử lý.</string>
     <string name="settingsAutomationNotes">Ghi chú</string>
-    <string name="settingsAutomationNotesByCrew">Phiên bản %2$s · %1$s · do thủy thủ viết</string>
-    <string name="settingsAutomationNotesByYou">Phiên bản %2$s · %1$s · do bạn viết</string>
+    <string name="settingsAutomationNotesByCrew">Phiên bản %2$s\u2003%1$s\u2003do thủy thủ viết</string>
+    <string name="settingsAutomationNotesByYou">Phiên bản %2$s\u2003%1$s\u2003do bạn viết</string>
     <string name="settingsAutomationNotesClear">Xóa ghi chú</string>
     <string name="settingsAutomationNotesCount">%1$s trên %2$s ký tự</string>
     <string name="settingsAutomationNotesEarlier">Các phiên bản trước</string>
@@ -6887,7 +6793,7 @@
     <string name="settingsAutomationWritePrompt">Viết nội dung cần báo cho thuyền phó của bạn.</string>
     <string name="settingsAutomationZoneNote">Chạy vào giờ này theo múi giờ bạn chọn, bất kể máy tính này đang ở đâu. Tự động hóa chỉ chạy khi Infinitary đang mở và máy tính đang thức; lần chạy bị lỡ trong lúc đó sẽ chạy bù một lần khi hoạt động lại.</string>
     <string name="settingsAutomationZoneNoteThere">Chạy vào giờ này theo múi giờ bạn chọn. Tự động hóa chạy trên %1$s, chỉ khi Infinitary đang mở ở đó và máy đang thức; lần chạy bị lỡ trong lúc đó sẽ chạy bù một lần khi hoạt động lại.</string>
-    <string name="settingsAutomationZoneThisComputer">%1$s · máy tính này</string>
+    <string name="settingsAutomationZoneThisComputer">%1$s\u2003máy tính này</string>
     <string name="settingsBudgetAllFree">Mọi mô hình trên kết nối này đều Miễn phí, nên ngân sách không có gì để tính.</string>
     <string name="settingsBudgetAmount">Đô la Mỹ</string>
     <string name="settingsBudgetAmountWrong">Nhập một số tiền bằng đô la Mỹ, chẳng hạn 25 hoặc 12.50.</string>
@@ -6946,7 +6852,7 @@
     <string name="settingsCommunityXOpen">Mở X</string>
     <string name="settingsControllingAway">%1$s đang ngoài tầm với, nên máy đó vẫn liệt kê máy tính này cho đến khi bạn gỡ bỏ ở đó.</string>
     <string name="settingsControllingCarriedOn">%1$s hiện giữ một hàng cho máy tính này, là hàng đang chạy công việc của nó. Cửa sổ này tiếp tục dùng hàng đó, nên không có gì thay đổi ở đây.</string>
-    <string name="settingsControllingJoined">đã tham gia %2$s · %1$s</string>
+    <string name="settingsControllingJoined">đã tham gia %2$s\u2003%1$s</string>
     <string name="settingsControllingLabel">Đang điều khiển</string>
     <string name="settingsControllingLeave">Rời khỏi %1$s? Máy tính này sẽ ngừng điều khiển máy đó.</string>
     <string name="settingsControllingLeaveButton">Rời khỏi</string>
@@ -7076,20 +6982,20 @@
     <string name="settingsDecisionsAnswerUnsure">không xác định được</string>
     <string name="settingsDecisionsAnswerUsualPick">lựa chọn thường dùng</string>
     <string name="settingsDecisionsAnswerWith">Trả lời quyết định bằng %1$s</string>
-    <string name="settingsDecisionsAuto">tự động · mô hình rẻ nhất trong các mức của bạn</string>
+    <string name="settingsDecisionsAuto">tự động, mô hình rẻ nhất trong các mức của bạn</string>
     <string name="settingsDecisionsAutoName">Tự động</string>
     <string name="settingsDecisionsAutoNote">Mô hình rẻ nhất trong các mức của bạn trả lời</string>
     <string name="settingsDecisionsCannotAnswer">không thể trả lời các câu hỏi của Infinitary</string>
-    <string name="settingsDecisionsCheckBusy">%1$s hiện đang bận · không có gì thay đổi</string>
-    <string name="settingsDecisionsCheckNoCredit">Tài khoản %1$s của bạn không còn tín dụng · không có gì thay đổi</string>
-    <string name="settingsDecisionsCheckRateLimited">%1$s hiện đang giới hạn yêu cầu · không có gì thay đổi</string>
-    <string name="settingsDecisionsCheckRefused">%1$s không thể trả lời các câu hỏi của Infinitary · không có gì thay đổi</string>
-    <string name="settingsDecisionsCheckSignIn">%1$s đã từ chối đăng nhập · không có gì thay đổi</string>
-    <string name="settingsDecisionsCheckTimeout">%1$s không trả lời kịp thời gian · không có gì thay đổi</string>
-    <string name="settingsDecisionsCheckUnreachable">Không thể liên lạc với %1$s · không có gì thay đổi</string>
+    <string name="settingsDecisionsCheckBusy">%1$s hiện đang bận. Không có gì thay đổi.</string>
+    <string name="settingsDecisionsCheckNoCredit">Tài khoản %1$s của bạn không còn tín dụng. Không có gì thay đổi.</string>
+    <string name="settingsDecisionsCheckRateLimited">%1$s hiện đang giới hạn yêu cầu. Không có gì thay đổi.</string>
+    <string name="settingsDecisionsCheckRefused">%1$s không thể trả lời các câu hỏi của Infinitary. Không có gì thay đổi.</string>
+    <string name="settingsDecisionsCheckSignIn">%1$s đã từ chối đăng nhập. Không có gì thay đổi.</string>
+    <string name="settingsDecisionsCheckTimeout">%1$s không trả lời kịp thời gian. Không có gì thay đổi.</string>
+    <string name="settingsDecisionsCheckUnreachable">Không thể liên lạc với %1$s. Không có gì thay đổi.</string>
     <string name="settingsDecisionsChecking">Đang hỏi %1$s một câu thử</string>
-    <string name="settingsDecisionsChosenFallback">mô hình đã chọn không khả dụng · đang dùng mô hình rẻ nhất trong các mức của bạn</string>
-    <string name="settingsDecisionsChosenHeld">mô hình đã chọn không khả dụng · các quyết định chưa được trả lời</string>
+    <string name="settingsDecisionsChosenFallback">mô hình đã chọn không khả dụng, đang dùng mô hình rẻ nhất trong các mức của bạn</string>
+    <string name="settingsDecisionsChosenHeld">mô hình đã chọn không khả dụng, các quyết định chưa được trả lời</string>
     <string name="settingsDecisionsConnect">Kết nối %1$s</string>
     <string name="settingsDecisionsDisclosureChoice">Lựa chọn của bạn</string>
     <string name="settingsDecisionsDisclosureCost">Chi phí</string>
@@ -7104,15 +7010,15 @@
     <string name="settingsDecisionsKeyPlaceholder">Khóa %1$s của bạn</string>
     <string name="settingsDecisionsKeySaving">Đang giữ khóa…</string>
     <string name="settingsDecisionsKeysFrom">Lấy khóa tại %1$s</string>
-    <string name="settingsDecisionsLastAnswerSaid">câu trả lời gần nhất · %3$s: %1$s · %2$s token</string>
-    <string name="settingsDecisionsLastAnswerTokens">câu trả lời gần nhất · %1$s token</string>
-    <string name="settingsDecisionsLastAnswerUse">câu trả lời gần nhất · %2$s · %1$s token</string>
-    <string name="settingsDecisionsLineNative">%1$s · %2$s · đang bật</string>
+    <string name="settingsDecisionsLastAnswerSaid">câu trả lời gần nhất\u2003%3$s: %1$s\u2003%2$s token</string>
+    <string name="settingsDecisionsLastAnswerTokens">câu trả lời gần nhất\u2003%1$s token</string>
+    <string name="settingsDecisionsLastAnswerUse">câu trả lời gần nhất\u2003%2$s\u2003%1$s token</string>
+    <string name="settingsDecisionsLineNative">%1$s\u2003%2$s\u2003đang bật</string>
     <string name="settingsDecisionsLiveVoiceKeyApart">Khóa Gemini của Giọng nói trực tiếp được giữ riêng; quyết định chỉ dùng khóa thêm ở đây</string>
     <plurals name="settingsDecisionsModelCount">
         <item quantity="other">%1$s mô hình quyết định</item>
     </plurals>
-    <string name="settingsDecisionsModelPrice">%1$s · $%2$s / triệu token đầu vào</string>
+    <string name="settingsDecisionsModelPrice">%1$s\u2003$%2$s / triệu token đầu vào</string>
     <string name="settingsDecisionsNativeAbout">Trả lời bằng khóa %1$s của riêng bạn</string>
     <string name="settingsDecisionsNeedKey">Cần một khóa API %1$s, được giữ trong Bí mật cho quyết định</string>
     <string name="settingsDecisionsNeedSignIn">Cần đăng nhập %1$s</string>
@@ -7127,7 +7033,7 @@
     <string name="settingsDecisionsReplaceKey">Thay khóa %1$s</string>
     <string name="settingsDecisionsSpecificName">Một mô hình cụ thể</string>
     <string name="settingsDecisionsSpecificNote">Một trong các mô hình trong các mức của bạn</string>
-    <string name="settingsDecisionsSpecificPicked">%1$s · một trong các mô hình trong các mức của bạn</string>
+    <string name="settingsDecisionsSpecificPicked">%1$s, một trong các mô hình trong các mức của bạn</string>
     <string name="settingsDecisionsStateKeyKept">đã giữ khóa</string>
     <string name="settingsDecisionsStateKeyRejected">khóa bị từ chối</string>
     <string name="settingsDecisionsStateLocked">chưa kết nối</string>
@@ -7144,11 +7050,11 @@
     <string name="settingsDecisionsUsesNeedsApproval">Khi bật sẽ hỏi xác nhận của bạn cho %1$s một lần.</string>
     <string name="settingsDecisionsUsesTurnOn">Bật</string>
     <string name="settingsDecisionsUsesTurnOnNamed">Bật %1$s</string>
-    <string name="settingsDecisionsWaitsApproval">Bạn đã chọn %1$s · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi bạn bật nó</string>
-    <string name="settingsDecisionsWaitsKey">Bạn đã chọn %1$s · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi khóa của nó được thêm</string>
-    <string name="settingsDecisionsWaitsKeyRejected">Bạn đã chọn %1$s · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi khóa của nó được thay</string>
-    <string name="settingsDecisionsWaitsListed">Bạn đã chọn %1$s · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi %2$s có lại nó</string>
-    <string name="settingsDecisionsWaitsSignIn">Bạn đã chọn %1$s · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi bạn đăng nhập %2$s</string>
+    <string name="settingsDecisionsWaitsApproval">Bạn đã chọn %1$s. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi bạn bật nó.</string>
+    <string name="settingsDecisionsWaitsKey">Bạn đã chọn %1$s. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi khóa của nó được thêm.</string>
+    <string name="settingsDecisionsWaitsKeyRejected">Bạn đã chọn %1$s. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi khóa của nó được thay.</string>
+    <string name="settingsDecisionsWaitsListed">Bạn đã chọn %1$s. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi %2$s có lại nó.</string>
+    <string name="settingsDecisionsWaitsSignIn">Bạn đã chọn %1$s. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi bạn đăng nhập %2$s.</string>
     <string name="settingsDecisionsWhyNoModels">%1$s hiện không có mô hình quyết định nào cho đăng nhập của bạn.</string>
     <string name="settingsDecisionsWhyPaused">Đăng nhập %1$s của bạn đang bị tắt trong Trí tuệ.</string>
     <string name="settingsDecisionsWhySignedOut">Đăng nhập %1$s của bạn đã bị đăng xuất. Đăng nhập lại trong Trí tuệ.</string>
@@ -7207,8 +7113,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Không thể gỡ bỏ địa chỉ đó. Vui lòng thử lại.</string>
     <string name="settingsDevicesAddedRemoveNamed">Gỡ bỏ %1$s</string>
     <string name="settingsDevicesAddedSay">Thiết bị của bạn thử các địa chỉ này sau các địa chỉ của %1$s, máy không lắng nghe trên chúng: mỗi địa chỉ đến máy qua một thứ ở giữa, chẳng hạn một cổng được chuyển tiếp.</string>
-    <string name="settingsDevicesAddedSayHere">Thiết bị của bạn thử các địa chỉ này sau các địa chỉ của máy tính này, máy không lắng nghe trên chúng: mỗi địa chỉ đến máy qua một thứ ở giữa, chẳng hạn một cổng được chuyển tiếp.</string>
-    <string name="settingsDevicesAddingDetail">một máy tính · %1$s</string>
+    <string name="settingsDevicesAddingDetail">một máy tính\u2003%1$s</string>
     <string name="settingsDevicesAddressAddSay">Địa chỉ bạn dùng với SSH cho máy đó. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Địa chỉ bạn dùng với SSH cho máy đó, dưới tên người dùng %2$s. %1$s</string>
     <string name="settingsDevicesAddressChange">Đổi địa chỉ</string>
@@ -7318,7 +7223,7 @@
     <string name="settingsDevicesMapLive">Đã kết nối</string>
     <string name="settingsDevicesMapMode">Sơ đồ</string>
     <string name="settingsDevicesMapNext">Tiếp</string>
-    <string name="settingsDevicesMapNoNewWork">Đã kết nối · không nhận việc mới</string>
+    <string name="settingsDevicesMapNoNewWork">Đã kết nối, không nhận việc mới</string>
     <string name="settingsDevicesMapNoTailscale">Không có Tailscale</string>
     <string name="settingsDevicesMapPage">%1$s trên %2$s</string>
     <string name="settingsDevicesMapPrevious">Trước</string>
@@ -7329,7 +7234,7 @@
     <string name="settingsDevicesMapTrying">Đang kết nối</string>
     <string name="settingsDevicesMapUpdating">Đang cập nhật</string>
     <string name="settingsDevicesMapWaitingForWork">Đang chờ phần chạy việc phản hồi</string>
-    <string name="settingsDevicesMapWorkNotReady">Cửa sổ đã kết nối · phần chạy việc chưa sẵn sàng</string>
+    <string name="settingsDevicesMapWorkNotReady">Cửa sổ đã kết nối, phần chạy việc chưa sẵn sàng</string>
     <string name="settingsDevicesMatch">Khớp</string>
     <string name="settingsDevicesMatchNamed">Khớp %1$s với máy tính này</string>
     <string name="settingsDevicesMoveCancel">Hủy chuyển</string>
@@ -7376,7 +7281,7 @@
     <string name="settingsDevicesNoSignIns">Chưa có đăng nhập nào</string>
     <string name="settingsDevicesOtherAddress">Địa chỉ khác</string>
     <string name="settingsDevicesOwnNamePart">tên gốc là %1$s</string>
-    <string name="settingsDevicesPanelCommandLabel">Lệnh mới · máy tính khác</string>
+    <string name="settingsDevicesPanelCommandLabel">Lệnh mới\u2003máy tính khác</string>
     <string name="settingsDevicesPanelCommandNetwork">Máy đó lấy Infinitary từ máy tính này, nên cả hai cần cùng một mạng.</string>
     <string name="settingsDevicesPanelCommandRun">Chạy lệnh này một lần trong Terminal trên máy tính kia, dưới tên người dùng sẽ chạy công việc.</string>
     <string name="settingsDevicesPanelControlOnly">Thao tác này thêm một máy tính có thể điều khiển thuyền phó của bạn và không nhận công việc.</string>
@@ -7388,11 +7293,11 @@
     <string name="settingsDevicesPanelPhoneAppStore">Tải Infinitary cho iPhone và iPad trên App Store.</string>
     <string name="settingsDevicesPanelPhoneGooglePlay">Tải Infinitary cho điện thoại Android trên Google Play.</string>
     <string name="settingsDevicesPanelPhoneHaveApp">Tôi đã có ứng dụng</string>
-    <string name="settingsDevicesPanelPhoneLabel">Liên kết mới · một điện thoại</string>
+    <string name="settingsDevicesPanelPhoneLabel">Liên kết mới\u2003một điện thoại</string>
     <string name="settingsDevicesPanelPhoneStepApp">Tải ứng dụng</string>
     <string name="settingsDevicesPanelPhoneStepJoin">Tham gia</string>
     <string name="settingsDevicesPanelPhoneSteps">Các bước thêm điện thoại</string>
-    <string name="settingsDevicesPanelUserCommandLabel">Lệnh mới · chạy dưới tên người dùng khác</string>
+    <string name="settingsDevicesPanelUserCommandLabel">Lệnh mới\u2003chạy dưới tên người dùng khác</string>
     <string name="settingsDevicesPanelUserCommandLogIn">Đăng nhập dưới tên người dùng sẽ chạy công việc, rồi chạy lệnh này một lần trong Terminal.</string>
     <string name="settingsDevicesPanelUserCommandLogInWindows">Đăng nhập Windows dưới tên người dùng sẽ chạy công việc, cài Infinitary ở đó, rồi chạy lệnh này một lần trong PowerShell.</string>
     <string name="settingsDevicesPanelUserCommandSwitchBack">Chuyển lại khi màn hình báo đã tham gia.</string>
@@ -7492,7 +7397,7 @@
     <string name="settingsDevicesStandbyAway">Bản sao từ %1$s</string>
     <string name="settingsDevicesStandbyAwayNone">Chưa có bản sao</string>
     <plurals name="settingsDevicesStandbyCatchingUp">
-        <item quantity="other">Bản sao đang bắt kịp · %1$s thay đổi</item>
+        <item quantity="other">Bản sao đang bắt kịp\u2003%1$s thay đổi</item>
     </plurals>
     <string name="settingsDevicesStandbyClose">Đóng</string>
     <string name="settingsDevicesStandbyCopying">Đang tạo bản sao đầy đủ của thuyền phó</string>
@@ -7633,7 +7538,7 @@
     <string name="settingsDevicesWorkOtherHome">Không thể khởi chạy công việc: %1$s đang chạy công việc cho một thuyền phó khác.</string>
     <string name="settingsDevicesWorkRemovalUnfinished">Chưa thể khởi chạy công việc: lần gỡ bỏ trước đó trên %1$s chưa hoàn tất.</string>
     <string name="settingsDevicesWorkStarting">Công việc trên %1$s đang khởi chạy.</string>
-    <string name="settingsDevicesWorksOnce">dùng một lần · còn %1$s</string>
+    <string name="settingsDevicesWorksOnce">dùng một lần\u2003còn %1$s</string>
     <string name="settingsFirstMatesLabel">Các thuyền phó của bạn</string>
     <string name="settingsFirstMatesListedAsWork">%1$s ghi máy tính này là máy chạy công việc; nhưng không có công việc nào chạy ở đây</string>
     <string name="settingsFirstMatesRunsWork">Máy tính này nhận công việc cho thuyền phó đó</string>
@@ -7699,19 +7604,17 @@
     <string name="settingsForgeSignInTo">Đăng nhập vào %1$s</string>
     <string name="settingsForgeSignOut">Đăng xuất</string>
     <string name="settingsForgeSignedIn">đã đăng nhập</string>
-    <string name="settingsForgeSignedInChecking">đã đăng nhập · đang kiểm tra</string>
-    <string name="settingsForgeSignedInUnreachable">đã đăng nhập · không thể liên lạc với %1$s</string>
+    <string name="settingsForgeSignedInChecking">đã đăng nhập, đang kiểm tra</string>
+    <string name="settingsForgeSignedInUnreachable">đã đăng nhập, không thể liên lạc với %1$s</string>
     <string name="settingsForgeStarting">Đang khởi chạy…</string>
-    <string name="settingsForgeThisMacRole">máy tính này · mở, kiểm tra và gộp pull request</string>
+    <string name="settingsForgeThisMacRole">máy tính này\u2003mở, kiểm tra và gộp pull request</string>
     <string name="settingsForgeTryAgain">Thử lại</string>
     <string name="settingsForgeUnreachable">Không thể liên lạc với %1$s — hãy thử lại.</string>
     <string name="settingsGeneralCustomApi">API tùy chỉnh</string>
     <string name="settingsGeneralDictation">Đọc chính tả</string>
     <string name="settingsGeneralDictationDescription">Nhấn hoặc giữ phím để nói. Lời bạn được chuyển thành chữ trên %1$s.</string>
     <string name="settingsGeneralDictationKey">Phím đọc chính tả</string>
-    <string name="settingsGeneralDictationOnView">Nhấn hoặc giữ phím để đọc chính tả. Âm thanh không rời khỏi máy tính này, còn phím và công tắc chỉ áp dụng trên máy này.</string>
-    <string name="settingsGeneralDictationPicking">Nhấn phím %1$s phải, %3$s phải hoặc %4$s phải để giữ khi đọc chính tả. Esc giữ nguyên phím %2$s phải.</string>
-    <string name="settingsGeneralDictationPickingKey">nhấn một phím…</string>
+    <string name="settingsGeneralDictationPicking">Nhấn %1$s để giữ khi đọc chính tả. Esc giữ nguyên %2$s.</string>
     <string name="settingsGeneralDictationRight">bên phải</string>
     <string name="settingsGeneralFirstMateModel">Mô hình của thuyền phó</string>
     <string name="settingsGeneralFirstMateModelAccount">Mô hình và tài khoản của thuyền phó</string>
@@ -7846,8 +7749,8 @@
     <string name="settingsHooksCallsWeb">đọc web</string>
     <string name="settingsHooksCallsWrite">tệp mới</string>
     <string name="settingsHooksChangedNote">Hook này đã thay đổi từ khi bạn bật nó. Bản sao bạn đã duyệt, ở bên dưới, vẫn tiếp tục chạy cho đến khi bạn bật lại.</string>
-    <string name="settingsHooksDescription">Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ.</string>
-    <string name="settingsHooksFile">%2$s · %1$s</string>
+    <string name="settingsHooksDescription">Chạy hook Claude Code của riêng bạn trước và sau mỗi lệnh gọi của thủy thủ, trên mọi mô hình. Một hook có thể dừng lệnh gọi hoặc đánh dấu kết quả của nó là thất bại. Không có gì chạy cho đến khi bạn bật một hook bên dưới.</string>
+    <string name="settingsHooksFile">%2$s\u2003%1$s</string>
     <string name="settingsHooksFileNotText">Tệp này không phải văn bản.</string>
     <string name="settingsHooksFileUnreadable">Không đọc được tệp này.</string>
     <string name="settingsHooksFoundIn">%2$s, trong %1$s</string>
@@ -7983,7 +7886,6 @@
     <string name="settingsIntegrationsRuleNoteAsker">Chọn Hỏi bạn hoặc %1$s hỏi</string>
     <string name="settingsIntegrationsRuleOff">Bật thao tác này để thay đổi chế độ duyệt</string>
     <string name="settingsIntegrationsRunsAt">chạy %1$s</string>
-    <string name="settingsIntegrationsSignIn">Đăng nhập</string>
     <string name="settingsIntegrationsSignInAgain">Đăng nhập lại</string>
     <string name="settingsIntegrationsSignOutRemove">Đăng xuất và gỡ bỏ</string>
     <string name="settingsIntegrationsSignedIn">đã đăng nhập</string>
@@ -8003,16 +7905,7 @@
     <string name="settingsKeepHomeSay">%1$s cũng nói rằng nó đang chạy thuyền phó của bạn, mang cùng số hiệu với máy này.</string>
     <string name="settingsKeepHomeWaits">Việc gộp, đẩy lên và dùng bí mật sẽ chờ cho đến khi bạn chọn giữ một bản. Bản bạn không giữ sẽ ngừng chạy thuyền phó và lưu một bản sao của bản còn lại.</string>
     <string name="settingsKeyboardAddBeside">Thêm cạnh các phím khác</string>
-    <string name="settingsKeyboardCallMute">Tắt tiếng cuộc gọi từ mọi ứng dụng</string>
-    <string name="settingsKeyboardCallMuteChangeLabel">Đổi phím tắt tiếng cuộc gọi từ mọi ứng dụng</string>
-    <string name="settingsKeyboardCallMuteDescription">Trong cuộc gọi, nhấn %1$s ở bất kỳ ứng dụng nào, kể cả trò chơi toàn màn hình, để tắt hoặc bật lại micrô. Phím này hoạt động khi hiện thẻ phía trên ứng dụng khác đang bật.</string>
-    <string name="settingsKeyboardCallMuteKept">%3$s không chấp nhận %2$s. Cuộc gọi vẫn giữ phím %1$s.</string>
-    <string name="settingsKeyboardCallMuteNotAllowed">%1$s không thể dùng để tắt tiếng cuộc gọi: hãy chọn phím có Control, Option hoặc Command, ngoại trừ Escape, Tab, Return, Space hoặc Delete.</string>
-    <string name="settingsKeyboardCallMuteNotAllowedWindows">%1$s không thể dùng để tắt tiếng cuộc gọi: hãy chọn phím có Ctrl hoặc Alt, ngoại trừ Escape, Tab, Enter, Space hoặc Backspace.</string>
-    <string name="settingsKeyboardCallMuteRecording">Đang ghi phím tắt tiếng cuộc gọi</string>
-    <string name="settingsKeyboardCallMuteSame">%1$s đã dùng để hiện thẻ. Hãy chọn phím khác.</string>
-    <string name="settingsKeyboardCallMuteSystem">%3$s đang dùng %2$s cho một phím tắt riêng. Cuộc gọi vẫn giữ phím %1$s.</string>
-    <string name="settingsKeyboardCallMuteTaken">%2$s không chấp nhận %1$s cho cuộc gọi này, nên hiện tại phím này không có tác dụng. Hãy chọn phím khác.</string>
+    <string name="settingsKeyboardAnywhere">Mọi nơi</string>
     <string name="settingsKeyboardCancel">Hủy</string>
     <string name="settingsKeyboardCardOverlay">Hiện thẻ phía trên ứng dụng khác</string>
     <string name="settingsKeyboardCardOverlayArm">Tính năng hiện thẻ phía trên ứng dụng khác chưa hoạt động trên máy tính Windows dùng Arm, nên công tắc này vẫn tắt.</string>
@@ -8026,7 +7919,6 @@
     <string name="settingsKeyboardCardOverlayPress">Nhấn phím có Control, Option hoặc Command. Escape để hủy.</string>
     <string name="settingsKeyboardCardOverlayPressWindows">Nhấn phím có Ctrl hoặc Alt. Escape để hủy.</string>
     <string name="settingsKeyboardCardOverlayRecording">Đang ghi phím cho thẻ phía trên ứng dụng khác</string>
-    <string name="settingsKeyboardCardOverlaySame">%1$s đã dùng để tắt tiếng cuộc gọi. Hãy chọn phím khác.</string>
     <string name="settingsKeyboardCardOverlaySystem">%2$s đang dùng %1$s cho một phím tắt riêng. Hãy chọn phím khác.</string>
     <string name="settingsKeyboardCardOverlaySystemKept">%3$s đang dùng %2$s cho một phím tắt riêng. Các thẻ vẫn giữ phím %1$s.</string>
     <string name="settingsKeyboardCardOverlayTaken">%2$s không chấp nhận %1$s, nên hiện tại phím này không có tác dụng. Hãy chọn phím khác.</string>
@@ -8096,14 +7988,14 @@
     <string name="settingsKeyboardOwnJobTab">Tab di chuyển giữa các điều khiển, và giữ nguyên vai trò đó</string>
     <string name="settingsKeyboardPlaceMainMessage">Trong tin nhắn chính</string>
     <string name="settingsKeyboardPlaceMessageField">Trong tin nhắn chính và phần trả lời của thẻ</string>
-    <string name="settingsKeyboardPlacePanel">%1$s · mọi nơi trong cửa sổ</string>
+    <string name="settingsKeyboardPlacePanel">%1$s\u2003mọi nơi trong cửa sổ</string>
     <string name="settingsKeyboardPlaceWindow">Mọi nơi trong cửa sổ</string>
     <string name="settingsKeyboardPrefix">Phím tiền tố</string>
     <string name="settingsKeyboardPrefixAlone">%1$s là phím tiền tố; hãy nhấn phím đi sau nó</string>
     <string name="settingsKeyboardPrefixCancel">Hủy</string>
     <string name="settingsKeyboardPrefixDescription">Phím mở đầu cho mọi phím tắt Tmux, chẳng hạn %1$s rồi N để sang thẻ tiếp theo. Phím này hoạt động ở mọi nơi, kể cả khi đang gõ. Đổi ở đây sẽ đổi toàn bộ phím tắt bắt đầu bằng phím này.</string>
     <string name="settingsKeyboardPrefixFree">Mọi phím tắt Tmux sẽ bắt đầu bằng phím này.</string>
-    <string name="settingsKeyboardPrefixKeys">Enter để lưu · Esc để hủy</string>
+    <string name="settingsKeyboardPrefixKeys">Enter để lưu\u2003Esc để hủy</string>
     <string name="settingsKeyboardPrefixPress">Nhấn phím bạn muốn dùng làm mở đầu cho mọi phím tắt Tmux.</string>
     <string name="settingsKeyboardPrefixRecord">Ghi phím</string>
     <string name="settingsKeyboardPrefixRecordLabel">Ghi phím cho phím tiền tố</string>
@@ -8118,8 +8010,8 @@
     <string name="settingsKeyboardPress">Nhấn các phím bạn muốn.</string>
     <string name="settingsKeyboardRecord">Ghi phím</string>
     <string name="settingsKeyboardRecordLabel">Ghi phím cho %1$s</string>
-    <string name="settingsKeyboardRecorderKeys">Enter để lưu · %1$s thêm cạnh các phím khác · Esc để hủy</string>
-    <string name="settingsKeyboardRecorderKeysSecond">Enter để lưu · %1$s thêm cạnh các phím khác · Esc để hủy · Nhấn thêm một phím nữa để tạo tổ hợp hai phím</string>
+    <string name="settingsKeyboardRecorderKeys">Enter để lưu\u2003%1$s thêm cạnh các phím khác\u2003Esc để hủy</string>
+    <string name="settingsKeyboardRecorderKeysSecond">Enter để lưu\u2003%1$s thêm cạnh các phím khác\u2003Esc để hủy\u2003Nhấn thêm một phím nữa để tạo tổ hợp hai phím</string>
     <string name="settingsKeyboardRecordingLabel">Đang ghi phím cho %1$s</string>
     <string name="settingsKeyboardRecordingWait">Đang ghi…</string>
     <string name="settingsKeyboardRefusalAccent">Phím này bắt đầu một dấu thanh, nên không thể là phím tắt</string>
@@ -8172,7 +8064,7 @@
     <string name="settingsLevelsAlwaysUseLabel">Thử %1$s trước</string>
     <string name="settingsLevelsAlwaysUseNote">Khi bạn không chỉ định mô hình cho tác vụ, Infinitary sẽ thử các mô hình đã ghim trước khi chọn theo mức.</string>
     <string name="settingsLevelsBoardHint">Kéo một mô hình sang mức khác để di chuyển. Giữ %1$s khi thả để dùng ở cả hai mức. Hoặc chọn mô hình để chọn các mức của nó.</string>
-    <string name="settingsLevelsDefaultReasoning">Suy luận mặc định · %1$s</string>
+    <string name="settingsLevelsDefaultReasoning">Suy luận mặc định\u2003%1$s</string>
     <string name="settingsLevelsDropAlready">Đã dùng cho mức %1$s</string>
     <string name="settingsLevelsDropAlso">Cũng dùng cho mức %1$s</string>
     <string name="settingsLevelsDropMove">Chuyển sang mức %1$s</string>
@@ -8186,7 +8078,7 @@
     <string name="settingsLevelsHintLow">Cấu hình, tài liệu, các việc chỉnh sửa nhỏ</string>
     <string name="settingsLevelsHintMedium">Xây dựng hoặc sửa chữa dựa trên kế hoạch, đặc tả hoặc bản tái hiện đã kiểm chứng</string>
     <string name="settingsLevelsHintPremium">Thủy thủ đoàn không bao giờ tự chọn mức này; chế độ Tự động của thuyền phó có thể chuyển sang mức này sau các mô hình cho tác vụ khó và thường.</string>
-    <string name="settingsLevelsNew">mới</string>
+    <string name="settingsLevelsNew">Mới</string>
     <string name="settingsLevelsNewNotInUse">Mới thêm — chưa được dùng cho đến khi bạn xếp vào một mức.</string>
     <string name="settingsLevelsNewUsedAt">Mới thêm — đang dùng cho %1$s.</string>
     <string name="settingsLevelsNotInUse">Không dùng</string>
@@ -8214,17 +8106,17 @@
     <string name="settingsLevelsTurnOffLabel">Bỏ ghim %1$s</string>
     <string name="settingsLevelsUsedAt">Đang dùng cho %1$s.</string>
     <string name="settingsLevelsUsedNone">Không dùng. Mô hình này không bao giờ tự động được chọn.</string>
-    <string name="settingsLiveVoiceAbout">%1$s · %2$s</string>
+    <string name="settingsLiveVoiceAbout">%1$s\u2003%2$s</string>
     <string name="settingsLiveVoiceAddKey">Thêm khóa Gemini</string>
     <string name="settingsLiveVoiceCallsOff">Đã tắt cuộc gọi</string>
     <string name="settingsLiveVoiceCallsOffNote">Nút gọi không làm gì cho đến khi bạn chọn một giọng</string>
     <string name="settingsLiveVoiceCannotCall">không thể giữ cuộc gọi</string>
-    <string name="settingsLiveVoiceCheckLimited">%1$s hiện đang bị giới hạn · không có gì thay đổi</string>
-    <string name="settingsLiveVoiceCheckNetwork">Không thể liên lạc với %1$s · không có gì thay đổi</string>
-    <string name="settingsLiveVoiceCheckNoAccount">Hiện không có đăng nhập nào dùng được %1$s · không có gì thay đổi</string>
-    <string name="settingsLiveVoiceCheckRefused">%1$s đã nhận cuộc gọi thử nhưng không nói hay làm gì · không thể giữ cuộc gọi</string>
-    <string name="settingsLiveVoiceCheckSignIn">%1$s đã từ chối đăng nhập · không có gì thay đổi</string>
-    <string name="settingsLiveVoiceCheckTimeout">%1$s không trả lời cuộc gọi thử kịp thời gian · không có gì thay đổi</string>
+    <string name="settingsLiveVoiceCheckLimited">%1$s hiện đang bị giới hạn. Không có gì thay đổi.</string>
+    <string name="settingsLiveVoiceCheckNetwork">Không thể liên lạc với %1$s. Không có gì thay đổi.</string>
+    <string name="settingsLiveVoiceCheckNoAccount">Hiện không có đăng nhập nào dùng được %1$s. Không có gì thay đổi.</string>
+    <string name="settingsLiveVoiceCheckRefused">%1$s đã nhận cuộc gọi thử nhưng không nói hay làm gì. Không thể giữ cuộc gọi.</string>
+    <string name="settingsLiveVoiceCheckSignIn">%1$s đã từ chối đăng nhập. Không có gì thay đổi.</string>
+    <string name="settingsLiveVoiceCheckTimeout">%1$s không trả lời cuộc gọi thử kịp thời gian. Không có gì thay đổi.</string>
     <string name="settingsLiveVoiceChecking">Đang gọi thử ngắn với %1$s</string>
     <string name="settingsLiveVoiceChoice">Bạn có thể chọn mô hình khác hoặc tắt cuộc gọi bất cứ lúc nào. Không có gì được gửi cho đến khi bạn bắt đầu cuộc gọi, ngoài một cuộc gọi thử ngắn ngay bây giờ.</string>
     <string name="settingsLiveVoiceCostBedrock">Amazon tính phí từng cuộc gọi vào tài khoản AWS của bạn trong suốt thời gian gọi.</string>
@@ -8241,11 +8133,11 @@
     <string name="settingsLiveVoiceKeyNotKept">Bí mật hiện không thể lưu khóa. Mở Cài đặt → Bí mật, rồi thêm lại khóa.</string>
     <string name="settingsLiveVoiceKeyNote">Infinitary giữ khóa trong Bí mật và chỉ gửi nó đến Google, để liệt kê các mô hình trực tiếp của Google và mở từng cuộc gọi.</string>
     <string name="settingsLiveVoiceKeyPlaceholder">Khóa API Gemini của bạn</string>
-    <string name="settingsLiveVoiceKeyRejected">Google đã từ chối khóa Gemini · thay khóa để liệt kê các mô hình Gemini</string>
+    <string name="settingsLiveVoiceKeyRejected">Google đã từ chối khóa Gemini. Thay khóa để liệt kê các mô hình Gemini.</string>
     <string name="settingsLiveVoiceKeySave">Giữ khóa</string>
     <string name="settingsLiveVoiceKeyTitle">Thêm khóa Gemini cho giọng nói trực tiếp</string>
     <string name="settingsLiveVoiceKeysFrom">Lấy khóa tại %1$s</string>
-    <string name="settingsLiveVoiceLine">%1$s · %2$s</string>
+    <string name="settingsLiveVoiceLine">%1$s\u2003%2$s</string>
     <string name="settingsLiveVoiceMovesAnswers">Chuyển qua các thẻ và trả lời chúng; những nút đang chờ bạn nhấp vẫn cần một cú nhấp</string>
     <string name="settingsLiveVoiceMovesFull">Chuyển qua các thẻ, trả lời chúng và xác nhận bằng giọng nói cả những nút đang chờ bạn nhấp</string>
     <string name="settingsLiveVoiceMovesTalks">Chỉ nói; thuyền phó của bạn thực hiện các thao tác</string>
@@ -8259,7 +8151,7 @@
     <string name="settingsLiveVoicePaceStandard">Chuẩn</string>
     <string name="settingsLiveVoicePaceWords">%1$s không có cài đặt tốc độ, nên tốc độ nói được yêu cầu trong hướng dẫn của nó và có thể bị lệch.</string>
     <string name="settingsLiveVoicePickFailed">Chưa chọn được %1$s. Hãy thử lại.</string>
-    <string name="settingsLiveVoicePickGone">Lựa chọn của bạn · đăng nhập hoặc khóa của nó không còn nữa</string>
+    <string name="settingsLiveVoicePickGone">Lựa chọn của bạn, đăng nhập hoặc khóa của nó không còn nữa</string>
     <string name="settingsLiveVoicePriceBedrock">Amazon tính phí vào tài khoản AWS của bạn</string>
     <string name="settingsLiveVoicePriceGemini">Google tính phí vào tài khoản của khóa Gemini của bạn</string>
     <string name="settingsLiveVoicePriceGrok">dùng hạn mức của gói đăng ký Grok của bạn</string>
@@ -8307,7 +8199,7 @@
     <string name="settingsLiveVoiceThrough">%1$s qua %2$s</string>
     <string name="settingsLiveVoiceTurnOn">Bật</string>
     <string name="settingsLiveVoiceTurnOnTitle">Nói chuyện qua %1$s</string>
-    <string name="settingsLiveVoiceUnavailable">%1$s · không khả dụng. Hãy chọn giọng khác.</string>
+    <string name="settingsLiveVoiceUnavailable">%1$s, không khả dụng. Hãy chọn giọng khác.</string>
     <string name="settingsLiveVoiceUnlockBedrock">Kết nối Amazon Bedrock</string>
     <string name="settingsLiveVoiceUnlockGrok">Đăng nhập Grok</string>
     <string name="settingsLiveVoiceUnlockOpenai">Thêm khóa OpenAI</string>
@@ -8367,12 +8259,12 @@
     <string name="settingsPanelsCollapsed">Thu gọn</string>
     <string name="settingsPanelsHidden">Đang ẩn</string>
     <string name="settingsPanelsIntro">Vị trí theo thứ tự của từng bảng trên các thanh bên của bạn.</string>
-    <string name="settingsPanelsKeysMove">di chuyển ·</string>
-    <string name="settingsPanelsKeysOpenOrCollapse">mở hoặc thu gọn ·</string>
-    <string name="settingsPanelsKeysOtherRail">thanh bên kia ·</string>
-    <string name="settingsPanelsKeysProjects">dự án ·</string>
+    <string name="settingsPanelsKeysMove">di chuyển</string>
+    <string name="settingsPanelsKeysOpenOrCollapse">mở hoặc thu gọn</string>
+    <string name="settingsPanelsKeysOtherRail">thanh bên kia</string>
+    <string name="settingsPanelsKeysProjects">dự án</string>
     <string name="settingsPanelsKeysRemove">gỡ bỏ</string>
-    <string name="settingsPanelsKeysShowOrHide">hiện hoặc ẩn ·</string>
+    <string name="settingsPanelsKeysShowOrHide">hiện hoặc ẩn</string>
     <string name="settingsPanelsLeftBottom">Thanh bên trái, phía dưới</string>
     <string name="settingsPanelsLeftRail">Thanh bên trái</string>
     <string name="settingsPanelsLeftTop">Thanh bên trái, phía trên</string>
@@ -8406,9 +8298,9 @@
     </plurals>
     <string name="settingsPhoneAutomationLead">Các yêu cầu thuyền phó nhận theo lịch.</string>
     <plurals name="settingsPhoneAutomationPaused">
-        <item quantity="other">%1$s · %2$s đang tạm dừng</item>
+        <item quantity="other">%1$s\u2003%2$s đang tạm dừng</item>
     </plurals>
-    <string name="settingsPhoneAutomationUnreadable">%1$s · không thể đọc</string>
+    <string name="settingsPhoneAutomationUnreadable">%1$s, không thể đọc</string>
     <string name="settingsPhoneAutomationsThere">Để tạo, thay đổi hoặc xóa một tự động hóa, hãy mở Cài đặt → Tự động hóa trên %1$s.</string>
     <string name="settingsPhoneByFirstMate">Do thuyền phó thiết lập</string>
     <string name="settingsPhoneLastRan">Lần chạy gần nhất</string>
@@ -8422,7 +8314,7 @@
     <string name="settingsPhoneProjectsThere">Để thêm, gỡ dự án hoặc đổi thư mục của dự án, hãy mở Cài đặt → Dự án trên %1$s.</string>
     <string name="settingsPhoneRunbooksLead">Hướng dẫn mà thuyền phó và thủy thủ đoàn làm theo. Tắt một mục để làm việc không dùng đến nó.</string>
     <plurals name="settingsPhoneRunbooksOff">
-        <item quantity="other">%2$s · %1$s đang tắt</item>
+        <item quantity="other">%2$s\u2003%1$s đang tắt</item>
     </plurals>
     <plurals name="settingsPhoneRunbooksOn">
         <item quantity="other">%1$s đang bật</item>
@@ -8854,7 +8746,7 @@
     <string name="settingsReasoningNone">Không</string>
     <string name="settingsReasoningPersistent">Persistent</string>
     <string name="settingsReasoningSaveFailed">Không thể lưu mức suy luận. Lựa chọn trước đó của bạn vẫn được giữ. Hãy thử lại.</string>
-    <string name="settingsReasoningSavedUnavailable">%1$s · đã lưu, không khả dụng</string>
+    <string name="settingsReasoningSavedUnavailable">%1$s, đã lưu, không khả dụng</string>
     <string name="settingsReasoningUnavailable">Các lựa chọn suy luận không khả dụng</string>
     <string name="settingsRunbookArchitectureDescription">Lập bản đồ các thành phần, liên kết và máy trạng thái của dự án, rồi xem một thay đổi tác động tới đâu trên bản đồ đó. Thử nghiệm.</string>
     <string name="settingsRunbookArchitectureName">Kiến trúc nâng cao</string>
@@ -8906,7 +8798,7 @@
     <string name="settingsRunbooksFileFailed">Không đọc được tệp này. Hãy mở lại thư mục rồi thử lại.</string>
     <string name="settingsRunbooksFilesClose">Đóng tệp</string>
     <string name="settingsRunbooksFilesEmpty">Thư mục này trống.</string>
-    <string name="settingsRunbooksFilesOn">Tệp trên %1$s · Chỉ đọc</string>
+    <string name="settingsRunbooksFilesOn">Tệp trên %1$s\u2003Chỉ đọc</string>
     <string name="settingsRunbooksFolder">Thư mục quy trình của bạn</string>
     <string name="settingsRunbooksFolderHere">Các quy trình mà thuyền phó tạo hoặc sao chép cho bạn được lưu ở đây.</string>
     <string name="settingsRunbooksFolderRemote">Thư mục quy trình của bạn nằm trên %1$s. Hãy mở và xem các quy trình tại đó.</string>
@@ -8944,7 +8836,7 @@
     <string name="settingsRunsOnDescription">Nơi chạy các tác vụ của dự án. Khi máy tính đó ngoài tầm với, tác vụ sẽ chờ chứ không chạy trên máy tính này thay thế.</string>
     <string name="settingsRunsOnLabel">Chạy trên</string>
     <string name="settingsRunsOnNoSignIns">chưa có tài khoản đăng nhập</string>
-    <string name="settingsRunsOnRemoved">Máy tính kia · đã gỡ bỏ</string>
+    <string name="settingsRunsOnRemoved">Máy tính kia, đã gỡ bỏ</string>
     <string name="settingsRunsOnYourComputers">Máy tính của bạn</string>
     <string name="settingsSaveFailed">Không thể lưu cài đặt này. Vui lòng thử lại.</string>
     <string name="settingsSaveLoadFailed">Không thể tải cài đặt này. Vui lòng thử lại.</string>
@@ -8970,7 +8862,7 @@
     <string name="settingsSecretsAlwaysOnSaved">%1$s giờ là “Luôn cho phép”.</string>
     <string name="settingsSecretsAlwaysOnlyThere">Bật “Luôn cho phép” trong Infinitary trên %1$s</string>
     <string name="settingsSecretsAlwaysPolicyOff">Tổ chức của bạn đã tắt “Luôn cho phép” cho bí mật.</string>
-    <string name="settingsSecretsAlwaysStatus">Luôn cho phép · %1$s</string>
+    <string name="settingsSecretsAlwaysStatus">Luôn cho phép\u2003%1$s</string>
     <string name="settingsSecretsBackupNote">Lưu một bản sao đã mã hóa và một khóa khôi phục riêng biệt. Hãy cất giữ tách riêng: bất kỳ ai có cả hai đều có thể đọc các giá trị đã lưu. Không thể đặt lại khóa.</string>
     <string name="settingsSecretsBroughtFrom">Chuyển từ %1$s</string>
     <string name="settingsSecretsCancel">Hủy</string>
@@ -9182,10 +9074,10 @@
     <string name="settingsSpeedLastServed">%1$s đã phản hồi mô hình này lần gần nhất ở mức %2$s trong ngày qua.</string>
     <string name="settingsSpeedRepliesUnknown">%1$s cho biết tốc độ đã dùng trong mỗi phản hồi. Chưa có phản hồi nào cho yêu cầu nhanh hơn trong ngày qua.</string>
     <string name="settingsSpeedSaveFailed">Không thể lưu tốc độ thủy thủ đoàn. Lựa chọn trước đó của bạn vẫn được giữ. Hãy thử lại.</string>
-    <string name="settingsSpeedSavedUnavailable">%1$s · đã lưu, không khả dụng</string>
+    <string name="settingsSpeedSavedUnavailable">%1$s, đã lưu, không khả dụng</string>
     <string name="settingsSpeedScope">Chỉ công việc của thủy thủ đoàn và phần tóm tắt cuộc trò chuyện của họ. Thuyền phó của bạn và Quyết định vẫn dùng mức Chuẩn.</string>
     <string name="settingsSpeedShared">Dùng chung giữa các tài khoản hỗ trợ tốc độ này. Nếu không, công việc sẽ dùng mức Chuẩn trên cùng mô hình và tài khoản.</string>
-    <string name="settingsSpeedUnavailable">%1$s · không khả dụng</string>
+    <string name="settingsSpeedUnavailable">%1$s, không khả dụng</string>
     <string name="settingsSpeedUnknown">Chưa rõ tình trạng khả dụng. Công việc dùng mức Chuẩn cho đến khi có tài khoản xác nhận hỗ trợ.</string>
     <string name="settingsSpendAddPrices">Thêm giá</string>
     <string name="settingsSpendModelNoPrice">%1$s chưa có giá</string>
@@ -9223,9 +9115,9 @@
     <string name="settingsSubscriptionsComputers">Máy tính</string>
     <string name="settingsSubscriptionsConnecting">Đang kết nối...</string>
     <string name="settingsSubscriptionsCreditsClaudeAvailable">Mức dùng thêm đang bật</string>
-    <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">Mức dùng thêm đang bật · đã dùng %1$s%% giới hạn tháng của bạn</string>
+    <string name="settingsSubscriptionsCreditsClaudeAvailableUsed">Mức dùng thêm đang bật, đã dùng %1$s%% giới hạn tháng của bạn</string>
     <string name="settingsSubscriptionsCreditsClaudeInUse">Hiện đang trả lời bằng mức dùng thêm</string>
-    <string name="settingsSubscriptionsCreditsClaudeInUseUsed">Hiện đang trả lời bằng mức dùng thêm · đã dùng %1$s%% giới hạn tháng của bạn</string>
+    <string name="settingsSubscriptionsCreditsClaudeInUseUsed">Hiện đang trả lời bằng mức dùng thêm, đã dùng %1$s%% giới hạn tháng của bạn</string>
     <string name="settingsSubscriptionsCreditsClaudeOff">Mức dùng thêm đang tắt</string>
     <string name="settingsSubscriptionsCreditsClaudeSpent">Đã dùng hết mức dùng thêm</string>
     <string name="settingsSubscriptionsCreditsCodexAvailable">Có tín dụng</string>
@@ -9240,11 +9132,11 @@
     <string name="settingsSubscriptionsCreditsRefusedHoldText">Số dư tín dụng của tài khoản đăng nhập này quá thấp.</string>
     <string name="settingsSubscriptionsCreditsWhere">thay đổi trên %1$s</string>
     <string name="settingsSubscriptionsCrewPreferredMarkTitle">Công việc của thủy thủ đoàn ưu tiên tài khoản này</string>
-    <string name="settingsSubscriptionsDotNoReading">%1$s · chưa có lần đọc hạn mức</string>
+    <string name="settingsSubscriptionsDotNoReading">%1$s, chưa có lần đọc hạn mức</string>
     <string name="settingsSubscriptionsDotNotSignedInYet">chưa đăng nhập</string>
-    <string name="settingsSubscriptionsDotReading">%1$s · đang đọc…</string>
+    <string name="settingsSubscriptionsDotReading">%1$s, đang đọc…</string>
     <string name="settingsSubscriptionsDotSignInAgain">đăng nhập lại</string>
-    <string name="settingsSubscriptionsDotStale">%1$s · lần đọc gần nhất đã cũ</string>
+    <string name="settingsSubscriptionsDotStale">%1$s, lần đọc gần nhất đã cũ</string>
     <string name="settingsSubscriptionsEmptyIn">hết sau %1$s</string>
     <string name="settingsSubscriptionsEmptyNotYet">Chưa có lần đọc hạn mức.</string>
     <string name="settingsSubscriptionsEmptyNow">hiện đã hết</string>
@@ -9252,7 +9144,7 @@
     <string name="settingsSubscriptionsEmptySlowDown">Hiện không đọc được hạn mức của bạn — nhà cung cấp yêu cầu giảm tần suất gửi yêu cầu.</string>
     <string name="settingsSubscriptionsEmptyUnread">Vừa rồi không đọc được hạn mức của bạn.</string>
     <string name="settingsSubscriptionsFirstmateAccountLabel">Tài khoản thuyền phó</string>
-    <string name="settingsSubscriptionsFirstmateAccountTag">thuyền phó</string>
+    <string name="settingsSubscriptionsFirstmateAccountTag">Thuyền phó</string>
     <string name="settingsSubscriptionsFirstmateAccountTagTitle">Thuyền phó của bạn chạy trên tài khoản này</string>
     <string name="settingsSubscriptionsHeading">Gói đăng ký AI</string>
     <string name="settingsSubscriptionsKindSubscription">gói đăng ký</string>
@@ -9298,14 +9190,14 @@
     <string name="settingsSubscriptionsModelCheckSignedOut">Chưa kiểm tra: hãy đăng nhập lại trước.</string>
     <string name="settingsSubscriptionsModelCheckTimedOut">Kiểm tra mất quá nhiều thời gian. Ứng dụng sẽ tự thử lại sau.</string>
     <string name="settingsSubscriptionsNoReader">Infinitary không đọc hạn mức cho nhà cung cấp này.</string>
-    <string name="settingsSubscriptionsNoReaderKey">Đã đặt %1$s · Infinitary không đọc hạn mức cho nhà cung cấp này.</string>
+    <string name="settingsSubscriptionsNoReaderKey">Đã đặt %1$s, Infinitary không đọc hạn mức cho nhà cung cấp này.</string>
     <string name="settingsSubscriptionsNotActive">không dùng</string>
     <string name="settingsSubscriptionsNotChosenYet">Chưa chọn</string>
     <string name="settingsSubscriptionsNotReady">chưa sẵn sàng</string>
     <string name="settingsSubscriptionsOnPace">đúng nhịp</string>
     <string name="settingsSubscriptionsOnPaceAll">đúng nhịp ✓</string>
     <string name="settingsSubscriptionsOneAtATime">mỗi lần một</string>
-    <string name="settingsSubscriptionsOneAtATimeNoneActive">mỗi lần một · chưa có cái nào đang dùng</string>
+    <string name="settingsSubscriptionsOneAtATimeNoneActive">mỗi lần một, chưa có cái nào đang dùng</string>
     <string name="settingsSubscriptionsPaused">tạm dừng</string>
     <string name="settingsSubscriptionsPersonalResourcesDescription">Các cuộc trò chuyện mới của thủy thủ dùng chỉ dẫn và kỹ năng chung của máy tính nơi thuyền phó ở, cùng kỹ năng của các plugin tác nhân bạn đã bật ở đó. Các máy tính khác chạy việc sẽ giữ một bản sao, chỉ gửi lại khi có thay đổi. Quy tắc thủy thủ đoàn điều phối việc bàn giao; tệp của bạn định hướng phong cách và đánh giá.</string>
     <string name="settingsSubscriptionsPersonalResourcesTitle">Chỉ dẫn và kỹ năng chung</string>
@@ -9331,7 +9223,7 @@
     <string name="settingsSubscriptionsRetrying">Đang thử lại...</string>
     <string name="settingsSubscriptionsRowActions">Thao tác cho %1$s</string>
     <plurals name="settingsSubscriptionsSavedResets">
-        <item quantity="other">%1$s lượt đặt lại đã lưu · dùng trên %2$s</item>
+        <item quantity="other">%1$s lượt đặt lại đã lưu\u2003dùng trên %2$s</item>
     </plurals>
     <string name="settingsSubscriptionsSentThrough">gửi qua %1$s</string>
     <string name="settingsSubscriptionsSignIn">Đăng nhập</string>
@@ -9404,7 +9296,7 @@
     <string name="settingsUsageConnectionEdit">Sửa</string>
     <string name="settingsUsageConnectionEmailLine">Mỗi mục ghi kèm email đăng nhập Claude Code của bạn nếu máy tính này có, để chế độ xem theo từng người tính đúng phần việc của bạn.</string>
     <string name="settingsUsageConnectionFailed">Không thể lưu kết nối. Vui lòng thử lại.</string>
-    <string name="settingsUsageConnectionHeaderKept">Lưu trong Bí mật · nhập để thay thế</string>
+    <string name="settingsUsageConnectionHeaderKept">Lưu trong Bí mật. Nhập để thay thế</string>
     <string name="settingsUsageConnectionHeaderName">Tên tiêu đề (header)</string>
     <string name="settingsUsageConnectionHeaderValue">Giá trị tiêu đề (header)</string>
     <string name="settingsUsageConnectionHeaders">Tiêu đề (header)</string>
@@ -9487,7 +9379,7 @@
     <string name="settingsUsageCostTasks">Tác vụ</string>
     <string name="settingsUsageCostTooFew">Quá ít tác vụ hoàn thành trong lựa chọn này để vẽ đường trung vị. Mỗi điểm cần ít nhất 5 tác vụ.</string>
     <string name="settingsUsageCostTooFewCell">Quá ít tác vụ</string>
-    <string name="settingsUsageCostUnit">%1$s · Trung vị mỗi tác vụ</string>
+    <string name="settingsUsageCostUnit">%1$s\u2003Trung vị mỗi tác vụ</string>
     <string name="settingsUsageCostUp">Tăng %1$s%%</string>
     <string name="settingsUsageCostValues">Giá trị</string>
     <string name="settingsUsageCostWaits">Hiện khi có %2$s tác vụ hoàn thành trong %1$s ngày.</string>
@@ -9497,6 +9389,7 @@
     <string name="settingsUsageDailyChartTokens">Tổng token mỗi ngày trong khoảng thời gian đã chọn</string>
     <string name="settingsUsageDailyChartUsd">Tổng chi phí USD ước tính mỗi ngày trong khoảng thời gian đã chọn</string>
     <string name="settingsUsageDailyHeading">Sử dụng hằng ngày</string>
+    <string name="settingsUsageDailyPartial">%1$s\u2003Hôm nay chưa hết ngày</string>
     <string name="settingsUsageDailyValues">Giá trị hằng ngày</string>
     <string name="settingsUsageDayValue">%1$s: %2$s</string>
     <string name="settingsUsageEmptyLead">Dữ liệu sử dụng xuất hiện sau khi thuyền phó hoặc thủy thủ hoàn thành một phản hồi từ mô hình.</string>
@@ -9528,11 +9421,11 @@
     <string name="settingsUsageMilestoneNone">Chưa hoàn thành tác vụ nào</string>
     <string name="settingsUsageMilestoneNote">Toàn bộ lịch sử được lưu giữ. Tiến độ đến từ công việc hoàn thành, không phải dùng thêm token.</string>
     <string name="settingsUsageMilestoneReached">Đã đạt %1$s</string>
-    <string name="settingsUsageMilestoneTitle">%1$s · %2$s</string>
-    <string name="settingsUsageModelBreakdownTokens">%1$s · Chi tiết token</string>
-    <string name="settingsUsageModelBreakdownUsd">%1$s · Chi tiết USD ước tính</string>
+    <string name="settingsUsageMilestoneTitle">%1$s\u2003%2$s</string>
+    <string name="settingsUsageModelBreakdownTokens">%1$s\u2003Chi tiết token</string>
+    <string name="settingsUsageModelBreakdownUsd">%1$s\u2003Chi tiết USD ước tính</string>
     <string name="settingsUsageModelDetails">Chi tiết %1$s</string>
-    <string name="settingsUsageModelLineRecorded">%1$s · Mô hình đã ghi nhận</string>
+    <string name="settingsUsageModelLineRecorded">%1$s\u2003Mô hình đã ghi nhận</string>
     <string name="settingsUsageModelNotRecorded">Chưa ghi nhận mô hình</string>
     <string name="settingsUsageModelsTokens">Token theo mô hình</string>
     <string name="settingsUsageModelsUsd">USD ước tính theo mô hình</string>
@@ -9546,8 +9439,8 @@
     <string name="settingsUsagePeriod7d">7 ngày qua</string>
     <string name="settingsUsagePeriodAll">Toàn bộ thời gian đã ghi nhận</string>
     <string name="settingsUsagePeriodLabel">Khoảng thời gian</string>
-    <string name="settingsUsagePeriodRange">%1$s–%2$s · Ngày địa phương</string>
-    <string name="settingsUsagePeriodSince">Từ %1$s · Ngày địa phương</string>
+    <string name="settingsUsagePeriodRange">%1$s–%2$s\u2003Ngày địa phương</string>
+    <string name="settingsUsagePeriodSince">Từ %1$s\u2003Ngày địa phương</string>
     <string name="settingsUsagePriceClaude">Ước tính do chính Claude đưa ra cho từng phản hồi.</string>
     <string name="settingsUsagePriceListed">Ước tính dùng bảng giá niêm yết của mô hình tại thời điểm mỗi phản hồi được ghi nhận.</string>
     <string name="settingsUsagePriceReported">Ước tính dùng chi phí nhà cung cấp báo về cho từng phản hồi.</string>
@@ -9561,10 +9454,10 @@
     <string name="settingsUsageProviderNotRecorded">Chưa ghi nhận nhà cung cấp</string>
     <string name="settingsUsageReadFailed">Hiện không đọc được dữ liệu sử dụng.</string>
     <string name="settingsUsageReading">Đang đọc dữ liệu sử dụng đã ghi nhận…</string>
-    <string name="settingsUsageReadoutEstimate">Giá trị ước tính · USD</string>
+    <string name="settingsUsageReadoutEstimate">Giá trị ước tính\u2003USD</string>
     <string name="settingsUsageReadoutFinished">Tác vụ đã hoàn thành</string>
     <string name="settingsUsageReadoutFinishedNote">Trong khoảng thời gian và phạm vi việc này</string>
-    <string name="settingsUsageReadoutKnownEstimate">Ước tính đã biết · USD</string>
+    <string name="settingsUsageReadoutKnownEstimate">Ước tính đã biết\u2003USD</string>
     <string name="settingsUsageReadoutModelsNote">Trên phần việc đã chọn</string>
     <string name="settingsUsageReadoutModelsUsed">Mô hình đã dùng</string>
     <string name="settingsUsageReadoutRecordedModels">Mô hình đã ghi nhận</string>
@@ -9574,7 +9467,7 @@
     <string name="settingsUsageRecentEmpty">Không có dữ liệu sử dụng tác vụ nào trong lựa chọn này.</string>
     <string name="settingsUsageRecentFailed">Hiện không đọc được các tác vụ gần đây.</string>
     <string name="settingsUsageRecentHeading">Tác vụ gần đây</string>
-    <string name="settingsUsageRecentLead">Tác vụ mới nhất trước · Số liệu trong khoảng thời gian đã chọn</string>
+    <string name="settingsUsageRecentLead">Số liệu trong khoảng thời gian đã chọn</string>
     <string name="settingsUsageRecentList">Tác vụ gần đây</string>
     <string name="settingsUsageRecentReading">Đang đọc các tác vụ gần đây…</string>
     <string name="settingsUsageRecentTokensLegend">Đầu vào không bao gồm token từ bộ nhớ đệm. Tổng số tính mỗi hạng mục một lần.</string>
@@ -9600,7 +9493,7 @@
     <string name="settingsUsageSortNewest">Mới nhất</string>
     <string name="settingsUsageSplitFor">Đã tách theo hạng mục cho %2$s/%1$s mục ghi có đơn giá.</string>
     <string name="settingsUsageSubtotal">Tổng phụ</string>
-    <string name="settingsUsageSummary">%2$s token · %1$s</string>
+    <string name="settingsUsageSummary">%2$s token\u2003%1$s</string>
     <string name="settingsUsageTaskColumn">Tác vụ</string>
     <string name="settingsUsageTaskCountAll">Đang hiển thị tất cả %1$s tác vụ</string>
     <string name="settingsUsageTaskCountOne">Đang hiển thị 1 tác vụ</string>
@@ -9665,7 +9558,7 @@
     <string name="settingsUsageWrappedSaveFailed">Không thể lưu ảnh. Hãy thử lại.</string>
     <string name="settingsUsageWrappedSaved">Đã lưu thành %1$s.</string>
     <string name="settingsUsageWrappedShowHere">Hiển thị ở đây</string>
-    <string name="settingsVersionNoNewChanges">· không có thay đổi mới</string>
+    <string name="settingsVersionNoNewChanges">không có thay đổi mới</string>
     <string name="settingsVersionNoNotes">%1$s. Chưa có ghi chú phát hành.</string>
     <string name="settingsVersionNotes">%1$s. Mỗi ghi chú phát hành từng hiển thị với bạn sẽ mở lại đúng như bạn đã thấy.</string>
     <string name="settingsVersionReading">Đang đọc phiên bản…</string>
@@ -9768,7 +9661,7 @@
     <string name="settleBranchOpenElsewhere">nhánh đích đang mở ở một thư mục khác - hãy chuyển thư mục đó sang nhánh khác trước</string>
     <string name="settleCannotMerge">Không thể gộp: %1$s</string>
     <string name="settleCare">Độ kỹ lưỡng %1$s</string>
-    <string name="settleChangeDraft">nháp · nhấn sẽ đánh dấu sẵn sàng</string>
+    <string name="settleChangeDraft">nháp, nhấn sẽ đánh dấu sẵn sàng</string>
     <string name="settleChangeDraftAgain">pull request lại đang ở trạng thái nháp</string>
     <string name="settleChangeDraftUnanswered">yêu cầu đánh dấu sẵn sàng không nhận được phản hồi và pull request vẫn đang ở trạng thái nháp</string>
     <string name="settleChecksLabel">Các kiểm tra</string>
@@ -9796,56 +9689,28 @@
     <string name="settleFollowupDeferredSentence">Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.</string>
     <string name="settleFollowupFilingVerdict">Nhận định của thuyền phó: %1$s</string>
     <string name="settleHoldAllowance">tác vụ đang chờ hạn mức gói của bạn có lại - hãy chờ, hoặc tự gộp</string>
-    <string name="settleHoldAlreadyMerged">đã được gộp rồi</string>
-    <string name="settleHoldAnswerTask">tác vụ này đưa ra câu trả lời chứ không phải thay đổi, nên không có gì để gộp</string>
-    <string name="settleHoldApprovalEnded">phê duyệt gộp của nó đã kết thúc</string>
     <string name="settleHoldAsksFirst">bạn là người quyết định lần gộp này - hãy gộp từ thẻ của nó</string>
-    <string name="settleHoldBatchBehind">đang chờ %1$s, mà tác vụ đó không có trong hàng chờ của lô nào</string>
-    <string name="settleHoldBatchChecksFailed">các kiểm tra của lô chứa nó không đạt</string>
-    <string name="settleHoldBatchLeftOut">đã bị loại khỏi lô của nó</string>
-    <string name="settleHoldBatchLoop">đang chờ %1$s, trong một vòng các thay đổi chờ lẫn nhau</string>
-    <string name="settleHoldBatchNeedsCard">nó vào lô từ thẻ gộp của nó</string>
-    <string name="settleHoldBatchSentBack">đã bị gửi trả lại từ lô của nó</string>
-    <string name="settleHoldBatchWaiting">đang chờ kiểm tra lô</string>
     <string name="settleHoldChecksFailed">các kiểm tra đã thất bại</string>
     <string name="settleHoldChecksUnfinished">các kiểm tra chưa đạt hết</string>
     <string name="settleHoldChecksUnread">không đọc được các kiểm tra: %1$s</string>
     <string name="settleHoldClosed">tác vụ đã đóng</string>
     <string name="settleHoldCommitAfterCard">một commit mới hơn đã đến sau thẻ gộp của nó - thủy thủ của nó cần hiện lại thẻ</string>
-    <string name="settleHoldContribution">đóng góp này đang chờ người bảo trì dự án</string>
     <string name="settleHoldCrewmateWaiting">thủy thủ của tác vụ đang chờ bạn - hãy trả lời, hoặc tự gộp</string>
     <string name="settleHoldCrewmateWorking">thủy thủ của tác vụ vẫn đang làm việc - hãy gộp khi thủy thủ làm xong</string>
     <string name="settleHoldDecision">tác vụ đang chờ quyết định của bạn - hãy trả lời, hoặc tự gộp</string>
-    <string name="settleHoldEarlierMerge">một lần gộp trước đó của pull request này vẫn đang được xác nhận</string>
-    <string name="settleHoldFromCard">chỉ có thể gộp từ thẻ gộp của nó</string>
-    <string name="settleHoldGuidance">thủy thủ của nó chưa trả lời tin nhắn mới hơn của bạn</string>
     <string name="settleHoldHostBehind">tác vụ đang chậm hơn nhánh chính và cần được cập nhật</string>
     <string name="settleHoldHostComputing">%1$s chưa xác định được có thể gộp hay không</string>
     <string name="settleHoldHostConflict">không khớp với công việc mới hơn trong dự án</string>
     <string name="settleHoldHostDraft">pull request của nó đang ở trạng thái nháp</string>
     <string name="settleHoldHostRules">%1$s đang giữ lại để chờ một lượt rà soát bắt buộc hoặc quy tắc khác trên nhánh chính</string>
-    <string name="settleHoldMergeQueue">đang chờ hàng chờ gộp</string>
-    <string name="settleHoldMergeQueueRemoved">đã bị gỡ khỏi hàng chờ gộp mà chưa gộp</string>
-    <string name="settleHoldMergeWayChanged">cách gộp của nó đã thay đổi trong lúc thủy thủ của nó đang làm việc</string>
-    <string name="settleHoldMoved">đã thay đổi sau phiên bản bạn phê duyệt</string>
     <string name="settleHoldNoPull">không tìm thấy pull request nào đang mở cho tác vụ</string>
-    <string name="settleHoldNotPull">tác vụ này không được giao dưới dạng pull request</string>
-    <string name="settleHoldNothingPushed">chưa có gì được đẩy lên nhánh của nó</string>
     <string name="settleHoldNothingToMerge">không có gì để gộp</string>
     <string name="settleHoldOfferChecking">ứng dụng vẫn đang kiểm tra xem lần gộp này có cần bạn trả lời không - hãy thử lại sau giây lát</string>
     <string name="settleHoldOpenQuestion">một câu hỏi về tác vụ đang chờ bạn trả lời - hãy trả lời, hoặc tự gộp</string>
-    <string name="settleHoldOperationTask">tác vụ này thực hiện một thao tác chứ không phải mã, nên không có gì để gộp</string>
-    <string name="settleHoldOtherChange">thay đổi của nó không phải là thay đổi bạn đã phê duyệt</string>
-    <string name="settleHoldOtherPull">pull request của nó không phải là pull request bạn đã phê duyệt</string>
-    <string name="settleHoldPersonalDiscard">tác vụ này làm trực tiếp trong không gian làm việc cá nhân của bạn, nên không có gì để hủy bỏ</string>
-    <string name="settleHoldPersonalMerge">tác vụ này làm trực tiếp trong không gian làm việc cá nhân của bạn, nên không có gì để gộp</string>
-    <string name="settleHoldPullClosed">pull request của nó đã bị đóng mà chưa gộp</string>
-    <string name="settleHoldPullNotOpen">pull request của nó không còn mở</string>
     <string name="settleHoldReviewQuestions">lượt rà soát vẫn đang chờ câu trả lời của bạn</string>
     <string name="settleHoldScheduled">tác vụ được hẹn tiếp tục vào lúc khác - hãy chờ, hoặc tự gộp</string>
     <string name="settleHoldSettingsChanged">cài đặt của tác vụ đã thay đổi trong lúc gộp - hãy gộp lại</string>
     <string name="settleHoldStoryNotReady">bản mô tả của nó chưa khớp với phiên bản cần gộp - thủy thủ của nó cần cập nhật</string>
-    <string name="settleHoldUnpushed">nhánh của nó có các commit mới hơn chưa được đẩy lên</string>
     <string name="settleIntoBranch">vào %1$s</string>
     <string name="settleLinesGenerated">%1$s được tạo tự động</string>
     <string name="settleLinesGeneratedRest">%1$s trong tệp được tạo tự động</string>
@@ -9854,20 +9719,6 @@
     <string name="settleMergingAfterTurn">Sẽ gộp ngay khi thủy thủ hoàn tất việc đang làm</string>
     <string name="settleMergingChange">Đang gộp %1$s</string>
     <string name="settleMergingChangeAfterTurn">Sẽ gộp %1$s ngay khi thủy thủ hoàn tất việc đang làm</string>
-    <string name="settleOverrideLabel">Ngoại lệ</string>
-    <string name="settleProblemConflict">không khớp với công việc mới hơn trong dự án - thủy thủ của nó cần cập nhật</string>
-    <string name="settleProblemDetachedHead">dự án của bạn không ở trên nhánh có tên nào - hãy chuyển sang một nhánh trước</string>
-    <string name="settleProblemHostRefused">máy chủ dự án không cho phép - hãy xin quyền truy cập từ chủ dự án</string>
-    <string name="settleProblemHostUnreached">không kết nối được với máy chủ dự án - hãy thử lại</string>
-    <string name="settleProblemLocalConflict">không cập nhật được - phần việc này và dự án của bạn đã sửa cùng một chỗ</string>
-    <string name="settleProblemMissingHere">máy tính này thiếu thứ mà tác vụ cần</string>
-    <string name="settleProblemNotSignedIn">ứng dụng chưa đăng nhập vào nơi lưu trữ dự án - hãy đăng nhập trong Cài đặt → Dự án, hoặc giữ dự án trên máy tính này</string>
-    <string name="settleProblemProjectNotFound">không tìm thấy dự án ở nơi lưu trữ dự án</string>
-    <string name="settleProblemSignInAgain">máy chủ dự án không chấp nhận đăng nhập trên máy tính này - hãy đăng nhập lại trong Cài đặt → Dự án</string>
-    <string name="settleProblemSignInRefused">máy chủ dự án không chấp nhận đăng nhập trên máy tính này</string>
-    <string name="settleProblemStopped">đã bị dừng trước khi hoàn tất</string>
-    <string name="settleProblemUncommittedEdits">dự án của bạn có chỉnh sửa chưa commit - hãy commit hoặc cất chúng sang một bên trước</string>
-    <string name="settleProblemUnknown">đã có lỗi xảy ra - hãy thử lại</string>
     <string name="settleProjectAddressChanged">Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.</string>
     <string name="settleQueuedFor">đã xếp hàng %1$s</string>
     <string name="settleReviewBlocked">bị chặn</string>
@@ -9942,7 +9793,7 @@
     <string name="shareNotesHeading">Ghi chú</string>
     <string name="shareNotesShow">Hiện ghi chú, %1$s</string>
     <plurals name="shareNotesTab">
-        <item quantity="other">Ghi chú · %1$s</item>
+        <item quantity="other">Ghi chú\u2003%1$s</item>
     </plurals>
     <string name="shareOpenLink">Mở</string>
     <string name="sharePausedHeading">Trang này đang tạm dừng</string>
@@ -10029,7 +9880,7 @@
     <string name="shellCardSearchWaitsForMerge">Quay lại khi thay đổi được gộp</string>
     <string name="shellCardShowPanels">Hiện các bảng</string>
     <string name="shellCardTaskRecord">Hồ sơ tác vụ</string>
-    <string name="shellCommandSearchHint">Phím mũi tên chọn · Enter chạy · Escape quay lại</string>
+    <string name="shellCommandSearchHint">Phím mũi tên chọn\u2003Enter chạy\u2003Escape quay lại</string>
     <string name="shellCommandSearchLabel">Tìm lệnh, thẻ và cài đặt</string>
     <string name="shellCommandSearchList">Lệnh, thẻ và cài đặt</string>
     <string name="shellCommandSearchNoMatch">Không có kết quả khớp</string>
@@ -10104,7 +9955,7 @@
     <string name="shellMainMessageConnectFirst">Hãy kết nối gói đăng ký trước</string>
     <string name="shellMainMessagePickingKey">Cài đặt đang chờ phím nhập giọng nói</string>
     <string name="shellMainMessageRecording">Đang có bản ghi đang chạy</string>
-    <string name="shellNextKeysHint">Esc hủy · phím khác hoạt động như bình thường</string>
+    <string name="shellNextKeysHint">Esc hủy\u2003phím khác hoạt động như bình thường</string>
     <string name="shellNextKeysLabel">Phím tiếp theo</string>
     <string name="shellNextKeysThen">rồi</string>
     <string name="shellProjectAll">Tất cả dự án</string>
@@ -10115,7 +9966,7 @@
         <item quantity="other">Thêm %1$s dự án</item>
     </plurals>
     <string name="shellProjectMoreMenu">Thêm dự án</string>
-    <string name="shellProjectPillWords">%2$s · %3$s đang chờ bạn · %4$s đang làm · %1$s đang nghỉ</string>
+    <string name="shellProjectPillWords">%2$s\u2003%3$s đang chờ bạn\u2003%4$s đang làm\u2003%1$s đang nghỉ</string>
     <string name="shellProjectShowAll">Hiện tất cả dự án</string>
     <plurals name="shellProjectWaitingElsewhere">
         <item quantity="other">%1$s đang chờ nơi khác</item>
@@ -10150,7 +10001,7 @@
     <string name="shellReducedMotionWaveformSubject">Sóng âm giọng nói</string>
     <string name="shellReducedMotionWaveformText">đứng yên khi bạn nói.</string>
     <string name="shellSettingSearchGroup">Cài đặt</string>
-    <string name="shellSettingSearchHint">Phím mũi tên chọn · Enter mở · Escape quay lại</string>
+    <string name="shellSettingSearchHint">Phím mũi tên chọn\u2003Enter mở\u2003Escape quay lại</string>
     <string name="shellSettingSearchLabel">Tìm trong Cài đặt</string>
     <string name="shellTopBarBack">Quay lại</string>
     <string name="shellTopBarCloseWindow">Đóng cửa sổ</string>
@@ -10291,13 +10142,13 @@
     <string name="taskFilesNone">Chưa có thẻ nào của tác vụ này chứa tệp, ảnh, bản ghi hay đoạn âm thanh.</string>
     <string name="taskFilesOpenPicture">Mở ảnh: %1$s</string>
     <string name="taskFilesPlayRecording">Phát bản ghi: %1$s</string>
-    <string name="taskGroupBacklog">kho chờ</string>
-    <string name="taskGroupLanded">xong · 7 ng</string>
-    <string name="taskGroupPutOffByYou">bạn đã hoãn</string>
-    <string name="taskGroupQueued">đang xếp hàng</string>
-    <string name="taskGroupWaiting">đang chờ bạn</string>
-    <string name="taskGroupWaitingOnOthers">đang chờ người khác</string>
-    <string name="taskGroupWorking">đang làm</string>
+    <string name="taskGroupBacklog">Kho chờ</string>
+    <string name="taskGroupLanded">Xong, 7 ngày qua</string>
+    <string name="taskGroupPutOffByYou">Bạn đã hoãn</string>
+    <string name="taskGroupQueued">Đang xếp hàng</string>
+    <string name="taskGroupWaiting">Đang chờ bạn</string>
+    <string name="taskGroupWaitingOnOthers">Đang chờ người khác</string>
+    <string name="taskGroupWorking">Đang làm</string>
     <string name="taskHandedToFirstmate">Đã giao %1$s cho thuyền phó của bạn.</string>
     <string name="taskHoldAsksFirst">hỏi trước</string>
     <string name="taskHoldChecks">các kiểm tra</string>
@@ -10326,8 +10177,6 @@
     <plurals name="taskLeftoversOthers">
         <item quantity="other">%1$s mục mà thủy thủ để lại, %2$s</item>
     </plurals>
-    <string name="taskMarkersAdded">Đã gắn mã đánh dấu cho tác vụ này: %1$s.</string>
-    <string name="taskMarkersRemoved">Đã gỡ mã đánh dấu khỏi tác vụ này: %1$s.</string>
     <string name="taskMoveCrashHeld">Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.</string>
     <string name="taskMoveWithFirstmate">Tác vụ đang ở chỗ thuyền phó của bạn.</string>
     <string name="taskNextMoveCrewStopped">Thủy thủ của tác vụ đã dừng nó %1$s trước và chuyển về Kho chờ: %3$s. Đang chờ: %2$s, và không có gì quay lại rà soát cho đến khi nó bắt đầu.</string>
@@ -10392,9 +10241,9 @@
     <string name="taskStatusStepBackOnEvent">Thẻ hiện ra sau %1$s</string>
     <string name="taskStatusStepBackOnTag">Thẻ hiện ra khi một tag khớp %1$s chứa công việc của nó</string>
     <string name="taskStatusStepBackOnWork">Thẻ hiện ra khi công việc này xong: %1$s</string>
-    <string name="taskStatusStepPutOff">Đã hoãn · chưa đặt gì để đưa thẻ trở lại</string>
-    <string name="taskStatusStoppedByCrewmate">Thủy thủ của tác vụ đã dừng · %1$s</string>
-    <string name="taskStatusStoppedByReview">Lượt rà soát %1$s đã dừng · %2$s</string>
+    <string name="taskStatusStepPutOff">Đã hoãn. Chưa đặt gì để đưa thẻ trở lại</string>
+    <string name="taskStatusStoppedByCrewmate">Thủy thủ của tác vụ đã dừng: %1$s</string>
+    <string name="taskStatusStoppedByReview">Lượt rà soát %1$s đã dừng: %2$s</string>
     <string name="taskStatusSwitchingModel">Đang chuyển mô hình</string>
     <string name="taskStatusWithFirstmate">Đang ở chỗ thuyền phó của bạn</string>
     <string name="taskTabActivity">Hoạt động</string>
@@ -10428,14 +10277,14 @@
     <string name="taskTimeUnderMinute">dưới 1 phút</string>
     <string name="taskTimeWholeClosed">%1$s từ lúc tạo đến lúc đóng</string>
     <string name="taskTimeWholeOpen">%1$s từ lúc tạo đến giờ, vẫn đang mở</string>
-    <string name="taskWaitBackgroundRunningSince">Công việc chạy nền · đang chạy từ %1$s</string>
-    <string name="taskWaitChainUntil">Đang chờ %2$s · %1$s chờ đến %3$s</string>
-    <string name="taskWaitChainUpdate">Đang chờ %2$s · %1$s chờ cập nhật ứng dụng</string>
-    <string name="taskWaitChainVia">Đang chờ %2$s · đang chờ %1$s</string>
+    <string name="taskWaitBackgroundRunningSince">Công việc chạy nền, đang chạy từ %1$s</string>
+    <string name="taskWaitChainUntil">Đang chờ %2$s. %1$s chờ đến %3$s</string>
+    <string name="taskWaitChainUpdate">Đang chờ %2$s. %1$s chờ cập nhật ứng dụng</string>
+    <string name="taskWaitChainVia">Đang chờ %2$s, đang chờ %1$s</string>
     <string name="taskWaitNotStarted">%1$s (chưa khởi chạy)</string>
     <string name="taskWaitOn">Đang chờ %1$s</string>
-    <string name="taskWaitOnUntil">Đang chờ %1$s · chờ đến %2$s</string>
-    <string name="taskWaitOnUpdate">Đang chờ %1$s · chờ cập nhật ứng dụng</string>
+    <string name="taskWaitOnUntil">Đang chờ %1$s. Chờ đến %2$s</string>
+    <string name="taskWaitOnUpdate">Đang chờ %1$s. Chờ cập nhật ứng dụng</string>
     <string name="terminalStepClose">Kết quả đã gửi tới thẻ của bước. Nhấn Return để đóng cửa sổ này.</string>
     <string name="terminalStepCommand">Lệnh, đúng như sẽ chạy:</string>
     <string name="terminalStepExited">Xong. Mã trạng thái thoát:</string>
@@ -10484,7 +10333,7 @@
     <string name="uiCallEnd">Kết thúc cuộc gọi</string>
     <string name="uiCallMute">Tắt tiếng</string>
     <string name="uiCallMuted">Đã tắt tiếng</string>
-    <string name="uiCallMutedKey">Đã tắt tiếng · phím %1$s phải mở micro</string>
+    <string name="uiCallMutedKey">Đã tắt tiếng, phím %1$s phải mở micro</string>
     <string name="uiCallSpoken">Nói trong cuộc gọi</string>
     <string name="uiCallStart">Gọi thuyền phó</string>
     <string name="uiCallUnmute">Bật tiếng</string>
@@ -10515,7 +10364,7 @@
     <string name="uiCardNextQuestion">Câu hỏi tiếp theo</string>
     <string name="uiCardPreviousQuestion">Câu hỏi trước</string>
     <string name="uiCardPutEveryCardAside">Gác tất cả thẻ sang một bên</string>
-    <string name="uiCardPutEveryCardAsideRest">Gác tất cả thẻ sang một bên · mỗi thẻ chờ trong Tác vụ và quay lại khi có thay đổi</string>
+    <string name="uiCardPutEveryCardAsideRest">Gác tất cả thẻ sang một bên\u2003mỗi thẻ chờ trong Tác vụ và quay lại khi có thay đổi</string>
     <string name="uiCardRestore">Khôi phục kích thước thẻ</string>
     <string name="uiCardStackMarkShownRead">Đánh dấu thẻ này là đã đọc</string>
     <plurals name="uiCardStackNew">
@@ -10551,9 +10400,9 @@
     <string name="uiPictureViewerCopyPicture">Sao chép ảnh</string>
     <string name="uiPictureViewerDemoFrom">Bản minh họa từ %1$s</string>
     <string name="uiPictureViewerFitToWindow">Vừa cửa sổ</string>
-    <string name="uiPictureViewerHintFitted">%1$s · vừa khung · nhấp hoặc nhấn Z để xem 1:1</string>
-    <string name="uiPictureViewerHintOne">%1$s · 1:1 · kéo hoặc cuộn để di chuyển</string>
-    <string name="uiPictureViewerHintOwn">%1$s · hiển thị đúng kích thước thật</string>
+    <string name="uiPictureViewerHintFitted">%1$s\u2003vừa khung\u2003nhấp hoặc nhấn Z để xem 1:1</string>
+    <string name="uiPictureViewerHintOne">%1$s\u20031:1\u2003kéo hoặc cuộn để di chuyển</string>
+    <string name="uiPictureViewerHintOwn">%1$s\u2003hiển thị đúng kích thước thật</string>
     <string name="uiPictureViewerMenu">Thao tác với ảnh</string>
     <string name="uiPictureViewerNext">Ảnh tiếp theo</string>
     <string name="uiPictureViewerPartFrom">%1$s, toàn màn hình</string>
@@ -10603,19 +10452,11 @@
     <string name="uiTaskFactsPlanCount">%1$s / %2$s</string>
     <string name="uiTaskFactsPlanDotsName">Tiến độ: xong %1$s / %2$s</string>
     <plurals name="uiTaskFactsPlanSkipped">
-        <item quantity="other">· bỏ qua %1$s</item>
+        <item quantity="other">bỏ qua %1$s</item>
     </plurals>
     <string name="uiTaskFactsPriority">Mức ưu tiên</string>
     <string name="uiTaskFactsProgress">Tiến độ</string>
     <string name="uiTaskFactsProject">Dự án</string>
-    <string name="uiTaskFactsPullChecksFailed">các kiểm tra thất bại</string>
-    <string name="uiTaskFactsPullChecksMergedOutside">các kiểm tra đã được gộp bên ngoài ứng dụng</string>
-    <string name="uiTaskFactsPullChecksPassed">các kiểm tra đã đạt</string>
-    <string name="uiTaskFactsPullChecksRunning">các kiểm tra đang chạy</string>
-    <string name="uiTaskFactsPullChecksUnread">chưa đọc các kiểm tra</string>
-    <string name="uiTaskFactsPullCloses">gộp nó sẽ đóng tác vụ</string>
-    <string name="uiTaskFactsPullMerged">đã gộp</string>
-    <string name="uiTaskFactsPullRequests">Pull request</string>
     <string name="uiTaskFactsReadDaysBefore">đọc trước đó %1$s ng</string>
     <string name="uiTaskFactsReadHoursBefore">đọc trước đó %1$s g</string>
     <string name="uiTaskFactsReadJustBefore">vừa đọc ngay trước đó</string>
@@ -10623,7 +10464,7 @@
     <string name="uiTaskFactsReasoning">Suy luận</string>
     <string name="uiTaskFactsResets">đặt lại vào %1$s</string>
     <string name="uiTaskFactsReview">Rà soát</string>
-    <string name="uiTaskFactsShowEarlier">Hiện các mục trước · %1$s</string>
+    <string name="uiTaskFactsShowEarlier">Hiện các mục trước\u2003%1$s</string>
     <string name="uiTaskFactsSkipped">đã bỏ qua</string>
     <string name="uiTaskFactsTask">Tác vụ</string>
     <string name="uiTaskPriorityHigh">Cao</string>
@@ -10633,19 +10474,15 @@
     <string name="uiTaskResourceMemoryGb">%1$s GB bộ nhớ</string>
     <string name="uiTaskResourceMemoryMb">%1$s MB bộ nhớ</string>
     <string name="uiTaskResourceRun">Lượt chạy</string>
-    <string name="uiTaskResourceRunAhead">%1$s lượt phía trước</string>
-    <plurals name="uiTaskResourceRunDeclared">
-        <item quantity="other">%2$s bộ xử lý · khai báo %1$s GB</item>
-    </plurals>
-    <string name="uiTaskResourceRunDisk">đang chờ dung lượng đĩa · còn trống %1$s GB</string>
+    <string name="uiTaskResourceRunDisk">đang chờ dung lượng đĩa\u2003còn trống %1$s GB</string>
     <plurals name="uiTaskResourceRunFree">
-        <item quantity="other">đứng đầu hàng chờ · còn trống %2$s bộ xử lý và %1$s GB</item>
+        <item quantity="other">đứng đầu hàng chờ\u2003còn trống %2$s bộ xử lý và %1$s GB</item>
     </plurals>
     <string name="uiTaskResourceRunHigh">ưu tiên cao</string>
     <string name="uiTaskResourceRunLow">ưu tiên thấp</string>
     <string name="uiTaskResourceRunPressure">áp lực bộ nhớ</string>
     <plurals name="uiTaskResourceRunProgramEnded">
-        <item quantity="other">Chương trình đã kết thúc trên %1$s · còn %2$s tiến trình</item>
+        <item quantity="other">Chương trình đã kết thúc trên %1$s\u2003còn %2$s tiến trình</item>
     </plurals>
     <plurals name="uiTaskResourceRunProgramEndedHere">
         <item quantity="other">Chương trình đã kết thúc trên máy tính này · còn %1$s tiến trình</item>
@@ -10850,7 +10687,7 @@
     <string name="wrappedLabelTasks">Tác vụ hoàn thành</string>
     <string name="wrappedLabelTokens">Token</string>
     <string name="wrappedModelShare">%1$s %2$s</string>
-    <string name="wrappedNameAndBrand">%2$s · %1$s</string>
+    <string name="wrappedNameAndBrand">%2$s\u2003%1$s</string>
     <string name="wrappedNoteCalls">do tôi đưa ra</string>
     <string name="wrappedNoteCost">theo giá niêm yết</string>
     <string name="wrappedNoteCourse">trong các quyết định của tôi</string>
@@ -10865,7 +10702,7 @@
     <string name="wrappedOneLinePerDay">Mỗi ngày một dòng</string>
     <string name="wrappedOrbitLineOne">thủy thủ làm việc</string>
     <string name="wrappedOrbitLineTwo">cùng một lúc</string>
-    <string name="wrappedOrbitTitle">%1$s · %2$s</string>
+    <string name="wrappedOrbitTitle">%1$s\u2003%2$s</string>
     <string name="wrappedOtherModels">Khác</string>
     <plurals name="wrappedRunUnit">
         <item quantity="other">ngày</item>

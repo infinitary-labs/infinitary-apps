@@ -166,7 +166,7 @@ describe("a run's card", () => {
 
     const stack = h.cards();
     const card = runCardOf(stack);
-    expect(card?.title.startsWith("Outside intake · ")).toBe(true);
+    expect(card?.title.startsWith("Outside intake\u2003")).toBe(true);
     expect(card?.author).toBe("host");
     expect(card?.actions.map((action) => action.label)).toEqual(["Send my picks", "Not now"]);
     // One row per question, oldest first, each naming the task that asks.
@@ -619,7 +619,7 @@ describe("a run's card's title and folds", () => {
     h.supervisor.cards.runs.bindFiredAt((runId) => (runId === 41 ? fired : undefined));
     await h.ask(0, RUN);
     expect(runCardOf(h.cards())?.title).toBe(
-      `Outside intake · ${formatTime(fired, { hour: "numeric", minute: "2-digit" })}`,
+      `Outside intake\u2003${formatTime(fired, { hour: "numeric", minute: "2-digit" })}`,
     );
   });
 

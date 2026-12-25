@@ -210,7 +210,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>一括プルリクエスト #%2$@ · 変更%1$ld件</string>
+      <string>一括プルリクエスト #%2$@ 変更%1$ld件</string>
     </dict>
   </dict>
   <key>batchesPanelLeftOutCount</key>
@@ -252,7 +252,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>新しい一括プルリクエスト · 変更%1$ld件</string>
+      <string>新しい一括プルリクエスト 変更%1$ld件</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeClashes</key>
@@ -490,7 +490,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · 既定 %1$ld件</string>
+      <string>%2$@、既定 %1$ld件</string>
     </dict>
   </dict>
   <key>cardAnswersToAnswer</key>
@@ -518,7 +518,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>· %1$ld件のタスク経由</string>
+      <string>%1$ld件のタスク経由</string>
     </dict>
   </dict>
   <key>cardAsksMoreWaiting</key>
@@ -1162,7 +1162,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>設定 · %1$ld項目</string>
+      <string>設定 %1$ld項目</string>
     </dict>
   </dict>
   <key>composerLines</key>
@@ -1260,7 +1260,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>残り %2$ld ステップは未開始 · %1$@ では何も変わっていません</string>
+      <string>残り %2$ld ステップは未開始 %1$@ では何も変わっていません</string>
     </dict>
   </dict>
   <key>devicesHomeLeftRunning</key>
@@ -1274,7 +1274,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>残り %2$ld ステップは未開始 · 一等航海士は %1$@ で動き続けます</string>
+      <string>残り %2$ld ステップは未開始 一等航海士は %1$@ で動き続けます</string>
     </dict>
   </dict>
   <key>devicesMoveStepAboutFiles</key>
@@ -1680,7 +1680,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>グラフ · 概念%1$ld件</string>
+      <string>グラフ 概念%1$ld件</string>
     </dict>
   </dict>
   <key>knowledgePanelHops</key>
@@ -1792,7 +1792,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>取りやめ · %1$ld</string>
+      <string>取りやめ %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -1988,7 +1988,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %3$@ · %1$ld件のタスク経由</string>
+      <string>%2$@ %3$@ %1$ld件のタスク経由</string>
     </dict>
   </dict>
   <key>phoneCardsReplyTooLong</key>
@@ -2212,7 +2212,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$ld行 · %2$@</string>
+      <string>%1$ld行 %2$@</string>
     </dict>
   </dict>
   <key>phoneRowMoveMustFinishFirst</key>
@@ -2282,7 +2282,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · ほかに %1$ld 台のコンピューター</string>
+      <string>%2$@ ほかに %1$ld 台のコンピューター</string>
     </dict>
   </dict>
   <key>phoneShortcutMoreCards</key>
@@ -3136,7 +3136,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>以前の項目を表示 · %1$ld</string>
+      <string>以前の項目を表示 %1$ld</string>
     </dict>
   </dict>
   <key>recordUsesMore</key>
@@ -3402,7 +3402,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ · %2$ld件はサインインが必要</string>
+      <string>%1$@ %2$ld件はサインインが必要</string>
     </dict>
   </dict>
   <key>settingsAppearanceThemeAll</key>
@@ -3640,7 +3640,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>コピーを同期中 · 変更%1$ld件</string>
+      <string>コピーを同期中 変更%1$ld件</string>
     </dict>
   </dict>
   <key>settingsDevicesTasks</key>
@@ -3934,7 +3934,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ · %2$ld件が一時停止中</string>
+      <string>%1$@ %2$ld件が一時停止中</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -3962,7 +3962,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$@ · %1$ld件がオフ</string>
+      <string>%2$@ %1$ld件がオフ</string>
     </dict>
   </dict>
   <key>settingsPhoneRunbooksOn</key>
@@ -4228,7 +4228,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>保存済みのリセット %1$ld 回分 · %2$@ で使用</string>
+      <string>保存済みのリセット %1$ld 回分 %2$@ で使用</string>
     </dict>
   </dict>
   <key>settingsSubscriptionsUseOnCount</key>
@@ -4480,7 +4480,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>メモ · %1$ld</string>
+      <string>メモ %1$ld</string>
     </dict>
   </dict>
   <key>shareVotesClosed</key>
@@ -4872,7 +4872,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>· %1$ld件スキップ</string>
+      <string>%1$ld件スキップ</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunDeclared</key>
@@ -4900,7 +4900,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>次に実行 · 空き %2$ld プロセッサ・%1$@ GB</string>
+      <string>次に実行 空き %2$ld プロセッサ、%1$@ GB</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEnded</key>
@@ -4914,7 +4914,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%1$@ でプログラム終了 · 残りのプロセス %2$ld 個</string>
+      <string>%1$@ でプログラム終了 残りのプロセス %2$ld 個</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEndedHere</key>

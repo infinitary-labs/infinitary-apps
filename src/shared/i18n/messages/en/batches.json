@@ -15,8 +15,8 @@
   "batchesPanelAfter": "after #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "one": "Batch #{number} · {count} change",
-    "other": "Batch #{number} · {count} changes"
+    "one": "Batch #{number}\u2003{count} change",
+    "other": "Batch #{number}\u2003{count} changes"
   },
   "batchesPanelChangeClashesTrial": "Clashes on #{number}’s early run",
   "batchesPanelChangeClashesWith": "Clashes with {branch}",
@@ -56,7 +56,7 @@
   "batchesPanelCountQueuedFor": "waiting in its CI's queue for {duration}",
   "batchesPanelCountRunning": "{count} running",
   "batchesPanelEmpty": "No batches in this project",
-  "batchesPanelEndedTook": "{time} · took {took}",
+  "batchesPanelEndedTook": "{time}\u2003took {took}",
   "batchesPanelFailedNames": "Failed checks: {names}",
   "batchesPanelFix": "fix {keys}",
   "batchesPanelFixRunFailed": "checks with fix {key} failed before its approval",
@@ -100,8 +100,8 @@
   "batchesPanelNeedsYou": "needs you {duration}",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "one": "New batch · {count} change",
-    "other": "New batch · {count} changes"
+    "one": "New batch\u2003{count} change",
+    "other": "New batch\u2003{count} changes"
   },
   "batchesPanelNext": "next {time}",
   "batchesPanelNextAfter": "after {key}",
@@ -234,7 +234,7 @@
     "one": "{count} waiting",
     "other": "{count} waiting"
   },
-  "batchesPanelWaitingHeading": "waiting",
+  "batchesPanelWaitingHeading": "Waiting",
   "batchesPanelWaitsForWords": "waits for {key} {duration}",
   "batchesPanelWhoApprove": "{key} made a fix. Approve it to merge this batch.",
   "batchesPanelWhoCard": "{key} needs your answer to go on.",

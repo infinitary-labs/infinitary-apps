@@ -1,4 +1,5 @@
 import { type DomNode, ELEMENT_TYPES, NON_COPY, textOf } from "@shared/cardHeadings";
+import { FACT_GAP } from "@shared/factGap";
 import { type Said, type SaidPart, said, saidMark, saidPart } from "@shared/i18n/said";
 import { isAnswerPart, type PlanNeed, type PlanPart, type PlanTagWait } from "@shared/planParts";
 import type { RequiredAction } from "@shared/requiredActions";
@@ -632,7 +633,7 @@ export function planStepsPanel(
   const items = steps
     .map(
       (step) =>
-        `<li><span>${escapeCardText(`${step.title} · ${step.target}`)}</span><p>${escapeCardText(step.consequence)}</p>${step.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: step.whyOnlyYou }), "p") : ""}${asks(step)}${onlyIf(step.when, labels)}${command(step)}</li>`,
+        `<li><span>${escapeCardText(`${step.title}${FACT_GAP}${step.target}`)}</span><p>${escapeCardText(step.consequence)}</p>${step.whyOnlyYou ? saidMark(said("cardWhyOnlyYou", { reason: step.whyOnlyYou }), "p") : ""}${asks(step)}${onlyIf(step.when, labels)}${command(step)}</li>`,
     )
     .join("");
   return `<section class="inf-plan-steps" data-inf-plan-steps>${saidMark(said("cardCaptainStepsLead"), "p", 'class="inf-plan-steps-k"')}<ul>${items}</ul></section>`;

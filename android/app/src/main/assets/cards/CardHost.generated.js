@@ -9273,35 +9273,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `للطاقم فقط`;
       case "cs":
-        return `jen pro posádku`;
+        return `Jen pro posádku`;
       case "de":
-        return `nur für die Crew`;
+        return `Nur für die Crew`;
       case "es":
-        return `solo tripulación`;
+        return `Solo tripulación`;
       case "fr":
-        return `équipage seulement`;
+        return `Équipage seulement`;
       case "ja":
         return `乗組員のみ`;
       case "ko":
         return `선원 전용`;
       case "pl":
-        return `tylko załoga`;
+        return `Tylko załoga`;
       case "pt-BR":
-        return `só tripulação`;
+        return `Só tripulação`;
       case "ru":
-        return `только для экипажа`;
+        return `Только для экипажа`;
       case "vi":
-        return `chỉ dành cho thủy thủ đoàn`;
+        return `Chỉ dành cho thủy thủ đoàn`;
       case "zh-Hans":
         return `仅限船员`;
       case "zh-Hant":
         return `僅限船員`;
       case "en-XA":
-        return `[çŕéŵ öñļý ~~~]`;
+        return `[Çŕéŵ öñļý ~~~]`;
       case "ar-XB":
-        return `‮crew only‬`;
+        return `‮Crew only‬`;
     }
-    return `crew only`;
+    return `Crew only`;
   }
   function accountsConnectCustomApi() {
     switch (currentLanguage()) {
@@ -12120,105 +12120,105 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `نائب القبطان`;
       case "cs":
-        return `DŮSTOJNÍK`;
+        return `Důstojník`;
       case "de":
-        return `ERSTER OFFIZIER`;
+        return `Erster Offizier`;
       case "es":
-        return `PRIMER OFICIAL`;
+        return `Primer oficial`;
       case "fr":
-        return `SECOND`;
+        return `Second`;
       case "ja":
         return `一等航海士`;
       case "ko":
         return `일등항해사`;
       case "pl":
-        return `PIERWSZY OFICER`;
+        return `Pierwszy oficer`;
       case "pt-BR":
-        return `IMEDIATO`;
+        return `Imediato`;
       case "ru":
-        return `СТАРПОМ`;
+        return `Старпом`;
       case "vi":
-        return `THUYỀN PHÓ`;
+        return `Thuyền phó`;
       case "zh-Hans":
         return `大副`;
       case "zh-Hant":
         return `大副`;
       case "en-XA":
-        return `[ƑÎŔŠŢ ṀÅŢÉ ~~~~]`;
+        return `[Ƒîŕšţ ɱáţé ~~~~]`;
       case "ar-XB":
-        return `‮FIRST MATE‬`;
+        return `‮First mate‬`;
     }
-    return `FIRST MATE`;
+    return `First mate`;
   }
   function accountsCustomApiColumnModel() {
     switch (currentLanguage()) {
       case "ar":
         return `النموذج`;
       case "cs":
-        return `MODEL`;
+        return `Model`;
       case "de":
-        return `MODELL`;
+        return `Modell`;
       case "es":
-        return `MODELO`;
+        return `Modelo`;
       case "fr":
-        return `MODÈLE`;
+        return `Modèle`;
       case "ja":
         return `モデル`;
       case "ko":
         return `모델`;
       case "pl":
-        return `MODEL`;
+        return `Model`;
       case "pt-BR":
-        return `MODELO`;
+        return `Modelo`;
       case "ru":
-        return `МОДЕЛЬ`;
+        return `Модель`;
       case "vi":
-        return `MÔ HÌNH`;
+        return `Mô hình`;
       case "zh-Hans":
         return `模型`;
       case "zh-Hant":
         return `模型`;
       case "en-XA":
-        return `[ṀÖÐÉĻ ~~]`;
+        return `[Ṁöðéļ ~~]`;
       case "ar-XB":
-        return `‮MODEL‬`;
+        return `‮Model‬`;
     }
-    return `MODEL`;
+    return `Model`;
   }
   function accountsCustomApiColumnStatus() {
     switch (currentLanguage()) {
       case "ar":
         return `الحالة`;
       case "cs":
-        return `STAV`;
+        return `Stav`;
       case "de":
-        return `ZUSTAND`;
+        return `Zustand`;
       case "es":
-        return `ESTADO`;
+        return `Estado`;
       case "fr":
-        return `ÉTAT`;
+        return `État`;
       case "ja":
         return `状態`;
       case "ko":
         return `상태`;
       case "pl":
-        return `STAN`;
+        return `Stan`;
       case "pt-BR":
-        return `STATUS`;
+        return `Status`;
       case "ru":
-        return `СТАТУС`;
+        return `Статус`;
       case "vi":
-        return `TRẠNG THÁI`;
+        return `Trạng thái`;
       case "zh-Hans":
         return `状态`;
       case "zh-Hant":
         return `狀態`;
       case "en-XA":
-        return `[ŠŢÅŢÛŠ ~~]`;
+        return `[Šţáţûš ~~]`;
       case "ar-XB":
-        return `‮STATUS‬`;
+        return `‮Status‬`;
     }
-    return `STATUS`;
+    return `Status`;
   }
   function accountsCustomApiCommandApproval() {
     switch (currentLanguage()) {
@@ -15403,37 +15403,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const to = input2.to;
     switch (currentLanguage()) {
       case "ar":
-        return `المُصدِر: ${issuer} · ${from} – ${to}`;
+        return `المُصدِر: ${issuer} ${from} – ${to}`;
       case "cs":
-        return `Vydavatel: ${issuer} · ${from} – ${to}`;
+        return `Vydavatel: ${issuer} ${from} – ${to}`;
       case "de":
-        return `Aussteller: ${issuer} · ${from} – ${to}`;
+        return `Aussteller: ${issuer} ${from} – ${to}`;
       case "es":
-        return `Emisor: ${issuer} · ${from} – ${to}`;
+        return `Emisor: ${issuer} ${from} – ${to}`;
       case "fr":
-        return `Émetteur : ${issuer} · ${from} – ${to}`;
+        return `Émetteur : ${issuer} ${from} – ${to}`;
       case "ja":
-        return `発行者：${issuer} · ${from} – ${to}`;
+        return `発行者：${issuer} ${from} – ${to}`;
       case "ko":
-        return `발급자: ${issuer} · ${from} – ${to}`;
+        return `발급자: ${issuer} ${from} – ${to}`;
       case "pl":
-        return `Wystawca: ${issuer} · ${from} – ${to}`;
+        return `Wystawca: ${issuer} ${from} – ${to}`;
       case "pt-BR":
-        return `Emissor: ${issuer} · ${from} – ${to}`;
+        return `Emissor: ${issuer} ${from} – ${to}`;
       case "ru":
-        return `Кем выдан: ${issuer} · ${from} – ${to}`;
+        return `Кем выдан: ${issuer} ${from} – ${to}`;
       case "vi":
-        return `Đơn vị cấp: ${issuer} · ${from} – ${to}`;
+        return `Đơn vị cấp: ${issuer} ${from} – ${to}`;
       case "zh-Hans":
-        return `颁发者：${issuer} · ${from} – ${to}`;
+        return `颁发者：${issuer} ${from} – ${to}`;
       case "zh-Hant":
-        return `簽發者：${issuer} · ${from} – ${to}`;
+        return `簽發者：${issuer} ${from} – ${to}`;
       case "en-XA":
-        return `[Îššûéŕ: ${issuer} · ${from} – ${to} ~~~~~]`;
+        return `[Îššûéŕ: ${issuer} ${from} – ${to} ~~~~]`;
       case "ar-XB":
-        return `‮Issuer: ‬${issuer}‮ · ‬${from}‮ – ‬${to}`;
+        return `‮Issuer: ‬${issuer}‮ ‬${from}‮ – ‬${to}`;
     }
-    return `Issuer: ${issuer} · ${from} – ${to}`;
+    return `Issuer: ${issuer} ${from} – ${to}`;
   }
   function accountsCustomApiKeepConnection() {
     switch (currentLanguage()) {
@@ -15650,37 +15650,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCustomApiKeyOptional() {
     switch (currentLanguage()) {
       case "ar":
-        return `· اختياري`;
+        return `اختياري`;
       case "cs":
-        return `· nepovinné`;
+        return `nepovinné`;
       case "de":
-        return `· optional`;
+        return `optional`;
       case "es":
-        return `· opcional`;
+        return `opcional`;
       case "fr":
-        return `· facultatif`;
+        return `facultatif`;
       case "ja":
-        return `· 任意`;
+        return `任意`;
       case "ko":
-        return `· 선택 사항`;
+        return `선택 사항`;
       case "pl":
-        return `· opcjonalnie`;
+        return `opcjonalnie`;
       case "pt-BR":
-        return `· opcional`;
+        return `opcional`;
       case "ru":
-        return `· необязательно`;
+        return `необязательно`;
       case "vi":
-        return `· tùy chọn`;
+        return `tùy chọn`;
       case "zh-Hans":
-        return `· 可选`;
+        return `可选`;
       case "zh-Hant":
-        return `· 選填`;
+        return `選填`;
       case "en-XA":
-        return `[· öþţîöñáļ ~~~~]`;
+        return `[öþţîöñáļ ~~~]`;
       case "ar-XB":
-        return `‮· optional‬`;
+        return `‮optional‬`;
     }
-    return `· optional`;
+    return `optional`;
   }
   function accountsCustomApiKeyRefused() {
     switch (currentLanguage()) {
@@ -17899,37 +17899,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCustomApiReasoningOff() {
     switch (currentLanguage()) {
       case "ar":
-        return `افتراضي النموذج · لا يُرسل شيء`;
+        return `افتراضي النموذج، لا يُرسل شيء`;
       case "cs":
-        return `Podle modelu · nic se neposílá`;
+        return `Podle modelu, nic se neposílá`;
       case "de":
-        return `Modellstandard · nichts gesendet`;
+        return `Modellstandard, nichts gesendet`;
       case "es":
-        return `El del modelo · no se envía nada`;
+        return `El del modelo, no se envía nada`;
       case "fr":
-        return `Celui du modèle · rien n'est envoyé`;
+        return `Celui du modèle, rien n'est envoyé`;
       case "ja":
-        return `モデルの既定値 · 何も送信しない`;
+        return `モデルの既定値、何も送信しない`;
       case "ko":
-        return `모델 기본값 · 아무것도 보내지 않음`;
+        return `모델 기본값, 아무것도 보내지 않음`;
       case "pl":
-        return `Według modelu · nic nie jest wysyłane`;
+        return `Według modelu, nic nie jest wysyłane`;
       case "pt-BR":
-        return `Padrão do modelo · nada é enviado`;
+        return `Padrão do modelo, nada é enviado`;
       case "ru":
-        return `На усмотрение модели · ничего не отправляется`;
+        return `На усмотрение модели, ничего не отправляется`;
       case "vi":
-        return `Của riêng mô hình · không gửi gì`;
+        return `Của riêng mô hình, không gửi gì`;
       case "zh-Hans":
-        return `模型默认 · 不发送任何设置`;
+        return `模型默认，不发送任何设置`;
       case "zh-Hant":
-        return `模型預設 · 不傳送任何設定`;
+        return `模型預設，不傳送任何設定`;
       case "en-XA":
-        return `[Ṁöðéļ'š öŵñ · ñöţĥîñĝ šéñţ ~~~~~~~~~]`;
+        return `[Ṁöðéļ'š öŵñ, ñöţĥîñĝ šéñţ ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Model's own · nothing sent‬`;
+        return `‮Model's own, nothing sent‬`;
     }
-    return `Model's own · nothing sent`;
+    return `Model's own, nothing sent`;
   }
   function accountsCustomApiReasoningSwitch() {
     switch (currentLanguage()) {
@@ -17969,37 +17969,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCustomApiReasoningUnseen() {
     switch (currentLanguage()) {
       case "ar":
-        return `المستوى مُرسَل · الاستدلال غير ظاهر`;
+        return `المستوى مُرسَل، الاستدلال غير ظاهر`;
       case "cs":
-        return `Úroveň odeslána · uvažování se nezobrazuje`;
+        return `Úroveň odeslána, uvažování se nezobrazuje`;
       case "de":
-        return `Stufe gesendet · Denken nicht sichtbar`;
+        return `Stufe gesendet, Denken nicht sichtbar`;
       case "es":
-        return `Nivel enviado · el razonamiento no se muestra`;
+        return `Nivel enviado, el razonamiento no se muestra`;
       case "fr":
-        return `Niveau envoyé · raisonnement non visible`;
+        return `Niveau envoyé, raisonnement non visible`;
       case "ja":
-        return `レベルを送信 · 推論は表示されない`;
+        return `レベルを送信、推論は表示されない`;
       case "ko":
-        return `수준 전송됨 · 추론이 보이지 않음`;
+        return `수준 전송됨, 추론이 보이지 않음`;
       case "pl":
-        return `Poziom wysłany · rozumowanie niepokazywane`;
+        return `Poziom wysłany, rozumowanie niepokazywane`;
       case "pt-BR":
-        return `Nível enviado · raciocínio não exibido`;
+        return `Nível enviado, raciocínio não exibido`;
       case "ru":
-        return `Уровень отправлен · рассуждения не показаны`;
+        return `Уровень отправлен, рассуждения не показаны`;
       case "vi":
-        return `Đã gửi mức · không hiển thị suy luận`;
+        return `Đã gửi mức, không hiển thị suy luận`;
       case "zh-Hans":
-        return `已发送级别 · 未显示推理`;
+        return `已发送级别，未显示推理`;
       case "zh-Hant":
-        return `已傳送等級 · 未顯示推理`;
+        return `已傳送等級，未顯示推理`;
       case "en-XA":
-        return `[Ļéṽéļ šéñţ · ŕéášöñîñĝ ñöţ šĥöŵñ ~~~~~~~~~~~]`;
+        return `[Ļéṽéļ šéñţ, ŕéášöñîñĝ ñöţ šĥöŵñ ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Level sent · reasoning not shown‬`;
+        return `‮Level sent, reasoning not shown‬`;
     }
-    return `Level sent · reasoning not shown`;
+    return `Level sent, reasoning not shown`;
   }
   function accountsCustomApiReasoningWayChatTemplate() {
     switch (currentLanguage()) {
@@ -19281,37 +19281,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCustomApiSavedKeyKept() {
     switch (currentLanguage()) {
       case "ar":
-        return `المفتاح المحفوظ باقٍ · اكتب لاستبداله`;
+        return `المفتاح المحفوظ باقٍ. اكتب لاستبداله`;
       case "cs":
-        return `Uložený klíč zůstává · psaním ho nahradíte`;
+        return `Uložený klíč zůstává. Psaním ho nahradíte`;
       case "de":
-        return `Gespeicherter Schlüssel bleibt · zum Ersetzen tippen`;
+        return `Gespeicherter Schlüssel bleibt. Zum Ersetzen tippen`;
       case "es":
-        return `Clave guardada conservada · escribe para reemplazarla`;
+        return `Clave guardada conservada. Escribe para reemplazarla`;
       case "fr":
-        return `Clé enregistrée conservée · saisissez pour la remplacer`;
+        return `Clé enregistrée conservée. Saisissez pour la remplacer`;
       case "ja":
-        return `保存したキーを保持 · 入力すると置き換え`;
+        return `保存したキーを保持。入力すると置き換え`;
       case "ko":
-        return `저장된 키 유지됨 · 바꾸려면 입력`;
+        return `저장된 키 유지됨. 바꾸려면 입력`;
       case "pl":
-        return `Zapisany klucz zachowany · wpisz, aby zastąpić`;
+        return `Zapisany klucz zachowany. Wpisz, aby zastąpić`;
       case "pt-BR":
-        return `Chave salva mantida · digite para substituir`;
+        return `Chave salva mantida. Digite para substituir`;
       case "ru":
-        return `Сохранённый ключ оставлен · введите новый, чтобы заменить`;
+        return `Сохранённый ключ оставлен. Введите новый, чтобы заменить`;
       case "vi":
-        return `Giữ nguyên khóa đã lưu · nhập để thay thế`;
+        return `Giữ nguyên khóa đã lưu. Nhập để thay thế`;
       case "zh-Hans":
-        return `已保留保存的密钥 · 输入即可替换`;
+        return `已保留保存的密钥。输入即可替换`;
       case "zh-Hant":
-        return `已保留儲存的金鑰 · 輸入即可取代`;
+        return `已保留儲存的金鑰。輸入即可取代`;
       case "en-XA":
-        return `[Šáṽéð ķéý ķéþţ · ţýþé ţö ŕéþļáçé ~~~~~~~~~~~]`;
+        return `[Šáṽéð ķéý ķéþţ. Ţýþé ţö ŕéþļáçé ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Saved key kept · type to replace‬`;
+        return `‮Saved key kept. Type to replace‬`;
     }
-    return `Saved key kept · type to replace`;
+    return `Saved key kept. Type to replace`;
   }
   function accountsCustomApiSavedReasoning() {
     switch (currentLanguage()) {
@@ -19917,37 +19917,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function accountsCustomApiStatusPausedNotChecked() {
     switch (currentLanguage()) {
       case "ar":
-        return `متوقف مؤقتًا · لم يُفحص`;
+        return `متوقف مؤقتًا، لم يُفحص`;
       case "cs":
-        return `Pozastaveno · neověřeno`;
+        return `Pozastaveno, neověřeno`;
       case "de":
-        return `Pausiert · nicht geprüft`;
+        return `Pausiert, nicht geprüft`;
       case "es":
-        return `En pausa · sin comprobar`;
+        return `En pausa, sin comprobar`;
       case "fr":
-        return `En pause · non vérifiée`;
+        return `En pause, non vérifiée`;
       case "ja":
-        return `一時停止中 · 未チェック`;
+        return `一時停止中、未チェック`;
       case "ko":
-        return `일시 정지됨 · 확인 안 됨`;
+        return `일시 정지됨, 확인 안 됨`;
       case "pl":
-        return `Pauza · niesprawdzone`;
+        return `Pauza, niesprawdzone`;
       case "pt-BR":
-        return `Pausada · não verificada`;
+        return `Pausada, não verificada`;
       case "ru":
-        return `На паузе · не проверено`;
+        return `На паузе, не проверено`;
       case "vi":
-        return `Tạm dừng · chưa kiểm tra`;
+        return `Tạm dừng, chưa kiểm tra`;
       case "zh-Hans":
-        return `已暂停 · 未检查`;
+        return `已暂停，未检查`;
       case "zh-Hant":
-        return `已暫停 · 未檢查`;
+        return `已暫停，未檢查`;
       case "en-XA":
-        return `[Þáûšéð · ñöţ çĥéçķéð ~~~~~~~]`;
+        return `[Þáûšéð, ñöţ çĥéçķéð ~~~~~~~]`;
       case "ar-XB":
-        return `‮Paused · not checked‬`;
+        return `‮Paused, not checked‬`;
     }
-    return `Paused · not checked`;
+    return `Paused, not checked`;
   }
   function accountsCustomApiStatusReady() {
     switch (currentLanguage()) {
@@ -25632,37 +25632,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const sendKey = input2.sendKey;
     switch (currentLanguage()) {
       case "ar":
-        return `Enter يضيف إلى القائمة · ${sendKey} يضيف ويرسل · Esc يغلق عندما يكون فارغًا`;
+        return `Enter يضيف إلى القائمة ${sendKey} يضيف ويرسل Esc يغلق عندما يكون فارغًا`;
       case "cs":
-        return `Enter zařadí · ${sendKey} zařadí a odešle · Esc zavře prázdné pole`;
+        return `Enter zařadí ${sendKey} zařadí a odešle Esc zavře prázdné pole`;
       case "de":
-        return `Enter merkt vor · ${sendKey} merkt vor und sendet · Esc schließt, wenn leer`;
+        return `Enter merkt vor ${sendKey} merkt vor und sendet Esc schließt, wenn leer`;
       case "es":
-        return `Enter pone en cola · ${sendKey} pone en cola y envía · Esc cierra si está vacío`;
+        return `Enter pone en cola ${sendKey} pone en cola y envía Esc cierra si está vacío`;
       case "fr":
-        return `Enter met en file · ${sendKey} met en file et envoie · Esc ferme si vide`;
+        return `Enter met en file ${sendKey} met en file et envoie Esc ferme si vide`;
       case "ja":
-        return `Enter で追加 · ${sendKey} で追加して送信 · 空のとき Esc で閉じる`;
+        return `Enter で追加 ${sendKey} で追加して送信 空のとき Esc で閉じる`;
       case "ko":
-        return `Enter 대기열에 추가 · ${sendKey} 추가하고 보내기 · 비어 있으면 Esc로 닫기`;
+        return `Enter 대기열에 추가 ${sendKey} 추가하고 보내기 비어 있으면 Esc로 닫기`;
       case "pl":
-        return `Enter dodaje do kolejki · ${sendKey} dodaje do kolejki i wysyła · Esc zamyka, gdy pole jest puste`;
+        return `Enter dodaje do kolejki ${sendKey} dodaje do kolejki i wysyła Esc zamyka, gdy pole jest puste`;
       case "pt-BR":
-        return `Enter põe na fila · ${sendKey} põe na fila e envia · Esc fecha quando vazio`;
+        return `Enter põe na fila ${sendKey} põe na fila e envia Esc fecha quando vazio`;
       case "ru":
-        return `Enter — в очередь · ${sendKey} — в очередь и отправить · Esc закрывает пустое поле`;
+        return `Enter — в очередь ${sendKey} — в очередь и отправить Esc закрывает пустое поле`;
       case "vi":
-        return `Enter để xếp hàng · ${sendKey} để xếp hàng và gửi · Esc để đóng khi trống`;
+        return `Enter để xếp hàng ${sendKey} để xếp hàng và gửi Esc để đóng khi trống`;
       case "zh-Hans":
-        return `Enter 加入队列 · ${sendKey} 加入队列并发送 · 为空时按 Esc 关闭`;
+        return `Enter 加入队列 ${sendKey} 加入队列并发送 为空时按 Esc 关闭`;
       case "zh-Hant":
-        return `Enter 加入佇列 · ${sendKey} 加入並送出 · 空白時按 Esc 關閉`;
+        return `Enter 加入佇列 ${sendKey} 加入並送出 空白時按 Esc 關閉`;
       case "en-XA":
-        return `[Éñţéŕ ǫûéûéš · ${sendKey} ǫûéûéš áñð šéñðš · Éšç çļöšéš ŵĥéñ éɱþţý ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Éñţéŕ ǫûéûéš ${sendKey} ǫûéûéš áñð šéñðš Éšç çļöšéš ŵĥéñ éɱþţý ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Enter queues · ‬${sendKey}‮ queues and sends · Esc closes when empty‬`;
+        return `‮Enter queues ‬${sendKey}‮ queues and sends Esc closes when empty‬`;
     }
-    return `Enter queues · ${sendKey} queues and sends · Esc closes when empty`;
+    return `Enter queues ${sendKey} queues and sends Esc closes when empty`;
   }
   function cardAnswerDone() {
     switch (currentLanguage()) {
@@ -25703,74 +25703,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `تم · يغلق ${key} بوصفها مُجابة؛ تبقى الإجابة في سجلها`;
+        return `تم يغلق ${key} بوصفها مُجابة؛ تبقى الإجابة في سجلها`;
       case "cs":
-        return `Hotovo · uzavře úkol ${key} jako zodpovězený; odpověď zůstane v jeho záznamu`;
+        return `Hotovo uzavře úkol ${key} jako zodpovězený; odpověď zůstane v jeho záznamu`;
       case "de":
-        return `Fertig · schließt ${key} als beantwortet; die Antwort bleibt im Protokoll`;
+        return `Fertig schließt ${key} als beantwortet; die Antwort bleibt im Protokoll`;
       case "es":
-        return `Hecho · cierra ${key} como respondida; la respuesta queda en su registro`;
+        return `Hecho cierra ${key} como respondida; la respuesta queda en su registro`;
       case "fr":
-        return `Terminé · clôt ${key} comme traitée ; la réponse reste dans sa fiche`;
+        return `Terminé clôt ${key} comme traitée ; la réponse reste dans sa fiche`;
       case "ja":
-        return `完了 · ${key} を回答済みとして閉じます。回答は記録に残ります`;
+        return `完了 ${key} を回答済みとして閉じます。回答は記録に残ります`;
       case "ko":
-        return `완료 · ${key}을(를) 답변됨으로 닫아요. 답변은 기록에 남아요`;
+        return `완료 ${key}을(를) 답변됨으로 닫아요. 답변은 기록에 남아요`;
       case "pl":
-        return `Gotowe · zamyka zadanie ${key} jako zakończone odpowiedzią; odpowiedź zostaje w jego dzienniku`;
+        return `Gotowe zamyka zadanie ${key} jako zakończone odpowiedzią; odpowiedź zostaje w jego dzienniku`;
       case "pt-BR":
-        return `Concluído · encerra ${key} como respondida; a resposta fica no registro dela`;
+        return `Concluído encerra ${key} como respondida; a resposta fica no registro dela`;
       case "ru":
-        return `Готово · закрывает задачу ${key} как отвеченную; ответ остаётся в её журнале`;
+        return `Готово закрывает задачу ${key} как отвеченную; ответ остаётся в её журнале`;
       case "vi":
-        return `Xong · đóng ${key} với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ`;
+        return `Xong đóng ${key} với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ`;
       case "zh-Hans":
-        return `完成 · 将 ${key} 关闭为已回答；回答会保留在它的记录中`;
+        return `完成 将 ${key} 关闭为已回答；回答会保留在它的记录中`;
       case "zh-Hant":
-        return `完成 · 將 ${key} 以已回答關閉；回答會留在它的紀錄中`;
+        return `完成 將 ${key} 以已回答關閉；回答會留在它的紀錄中`;
       case "en-XA":
-        return `[Ðöñé · çļöšéš ${key} áš áñšŵéŕéð; ţĥé áñšŵéŕ šţáýš öñ îţš ŕéçöŕð ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ðöñé çļöšéš ${key} áš áñšŵéŕéð; ţĥé áñšŵéŕ šţáýš öñ îţš ŕéçöŕð ~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Done · closes ‬${key}‮ as answered; the answer stays on its record‬`;
+        return `‮Done closes ‬${key}‮ as answered; the answer stays on its record‬`;
     }
-    return `Done · closes ${key} as answered; the answer stays on its record`;
+    return `Done closes ${key} as answered; the answer stays on its record`;
   }
   function cardAnswersChanged(input2) {
     const changed = input2.changed;
     const counted = input2.counted;
     switch (currentLanguage()) {
       case "ar":
-        return `${counted} · تغيّر ${changed}`;
+        return `${counted}، تغيّر ${changed}`;
       case "cs":
-        return `${counted} · změněno: ${changed}`;
+        return `${counted}, změněno: ${changed}`;
       case "de":
-        return `${counted} · ${changed} geändert`;
+        return `${counted}, ${changed} geändert`;
       case "es":
-        return `${counted} · con cambios: ${changed}`;
+        return `${counted}, con cambios: ${changed}`;
       case "fr":
-        return `${counted} · ${changed} modifiées`;
+        return `${counted}, ${changed} modifiées`;
       case "ja":
-        return `${counted} · ${changed}件変更`;
+        return `${counted}、${changed}件変更`;
       case "ko":
-        return `${counted} · ${changed}개 바뀜`;
+        return `${counted}, ${changed}개 바뀜`;
       case "pl":
-        return `${counted} · zmieniono: ${changed}`;
+        return `${counted}, zmieniono: ${changed}`;
       case "pt-BR":
-        return `${counted} · ${changed} alteradas`;
+        return `${counted}, ${changed} alteradas`;
       case "ru":
-        return `${counted} · изменено: ${changed}`;
+        return `${counted}, изменено: ${changed}`;
       case "vi":
-        return `${counted} · đã thay đổi ${changed}`;
+        return `${counted}, đã thay đổi ${changed}`;
       case "zh-Hans":
-        return `${counted} · 已改 ${changed}`;
+        return `${counted}，已改 ${changed}`;
       case "zh-Hant":
-        return `${counted} · ${changed} 項已變更`;
+        return `${counted}，${changed} 項已變更`;
       case "en-XA":
-        return `[${counted} · ${changed} çĥáñĝéð ~~~~]`;
+        return `[${counted}, ${changed} çĥáñĝéð ~~~~]`;
       case "ar-XB":
-        return `${counted}‮ · ‬${changed}‮ changed‬`;
+        return `${counted}‮, ‬${changed}‮ changed‬`;
     }
-    return `${counted} · ${changed} changed`;
+    return `${counted}, ${changed} changed`;
   }
   function cardAnswersDefaults(input2) {
     const count = formatNumber(input2.count);
@@ -25779,130 +25779,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `${counted} · ${count} افتراضي`;
+            return `${counted}، ${count} افتراضي`;
           case "one":
-            return `${counted} · ${count} افتراضي`;
+            return `${counted}، ${count} افتراضي`;
           case "two":
-            return `${counted} · ${count} افتراضيان`;
+            return `${counted}، ${count} افتراضيان`;
           case "few":
-            return `${counted} · ${count} افتراضية`;
+            return `${counted}، ${count} افتراضية`;
           case "many":
-            return `${counted} · ${count} افتراضيًا`;
+            return `${counted}، ${count} افتراضيًا`;
           default:
-            return `${counted} · ${count} افتراضي`;
+            return `${counted}، ${count} افتراضي`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${counted} · ${count} výchozí volba`;
+            return `${counted}, ${count} výchozí volba`;
           case "few":
-            return `${counted} · ${count} výchozí volby`;
+            return `${counted}, ${count} výchozí volby`;
           case "many":
-            return `${counted} · ${count} výchozí volby`;
+            return `${counted}, ${count} výchozí volby`;
           default:
-            return `${counted} · ${count} výchozích voleb`;
+            return `${counted}, ${count} výchozích voleb`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${counted} · ${count} Standardwahl`;
+            return `${counted}, ${count} Standardwahl`;
           default:
-            return `${counted} · ${count} Standardwahlen`;
+            return `${counted}, ${count} Standardwahlen`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${counted} · ${count} predeterminada`;
+            return `${counted}, ${count} predeterminada`;
           case "many":
-            return `${counted} · ${count} de predeterminadas`;
+            return `${counted}, ${count} de predeterminadas`;
           default:
-            return `${counted} · ${count} predeterminadas`;
+            return `${counted}, ${count} predeterminadas`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${counted} · ${count} par défaut`;
+            return `${counted}, ${count} par défaut`;
           case "many":
-            return `${counted} · ${count} par défaut`;
+            return `${counted}, ${count} par défaut`;
           default:
-            return `${counted} · ${count} par défaut`;
+            return `${counted}, ${count} par défaut`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${counted} · 既定 ${count}件`;
+            return `${counted}、既定 ${count}件`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${counted} · 기본값 ${count}개`;
+            return `${counted}, 기본값 ${count}개`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${counted} · ${count} opcja domyślna`;
+            return `${counted}, ${count} opcja domyślna`;
           case "few":
-            return `${counted} · ${count} opcje domyślne`;
+            return `${counted}, ${count} opcje domyślne`;
           case "many":
-            return `${counted} · ${count} opcji domyślnych`;
+            return `${counted}, ${count} opcji domyślnych`;
           default:
-            return `${counted} · ${count} opcji domyślnej`;
+            return `${counted}, ${count} opcji domyślnej`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${counted} · ${count} padrão`;
+            return `${counted}, ${count} padrão`;
           case "many":
-            return `${counted} · ${count} padrão`;
+            return `${counted}, ${count} padrão`;
           default:
-            return `${counted} · ${count} padrão`;
+            return `${counted}, ${count} padrão`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${counted} · ${count} по умолчанию`;
+            return `${counted}, ${count} по умолчанию`;
           case "few":
-            return `${counted} · ${count} по умолчанию`;
+            return `${counted}, ${count} по умолчанию`;
           case "many":
-            return `${counted} · ${count} по умолчанию`;
+            return `${counted}, ${count} по умолчанию`;
           default:
-            return `${counted} · ${count} по умолчанию`;
+            return `${counted}, ${count} по умолчанию`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${counted} · ${count} mặc định`;
+            return `${counted}, ${count} mặc định`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${counted} · 默认 ${count}`;
+            return `${counted}，默认 ${count}`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${counted} · ${count} 項預設`;
+            return `${counted}，${count} 項預設`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[${counted} · ${count} ðéƒáûļţ ~~~~]`;
+            return `[${counted}, ${count} ðéƒáûļţ ~~~~]`;
           default:
-            return `[${counted} · ${count} ðéƒáûļţš ~~~~]`;
+            return `[${counted}, ${count} ðéƒáûļţš ~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `${counted}‮ · ‬${count}‮ default‬`;
+            return `${counted}‮, ‬${count}‮ default‬`;
           default:
-            return `${counted}‮ · ‬${count}‮ defaults‬`;
+            return `${counted}‮, ‬${count}‮ defaults‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `${counted} · ${count} default`;
+        return `${counted}, ${count} default`;
       default:
-        return `${counted} · ${count} defaults`;
+        return `${counted}, ${count} defaults`;
     }
   }
   function cardAnswersPicked(input2) {
@@ -27073,130 +27073,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `· عبر ${count} مهمة`;
+            return `عبر ${count} مهمة`;
           case "one":
-            return `· عبر ${count} مهمة`;
+            return `عبر ${count} مهمة`;
           case "two":
-            return `· عبر ${count} مهمتين`;
+            return `عبر ${count} مهمتين`;
           case "few":
-            return `· عبر ${count} مهام`;
+            return `عبر ${count} مهام`;
           case "many":
-            return `· عبر ${count} مهمةً`;
+            return `عبر ${count} مهمةً`;
           default:
-            return `· عبر ${count} مهمة`;
+            return `عبر ${count} مهمة`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· přes ${count} úkol`;
+            return `přes ${count} úkol`;
           case "few":
-            return `· přes ${count} úkoly`;
+            return `přes ${count} úkoly`;
           case "many":
-            return `· přes ${count} úkolu`;
+            return `přes ${count} úkolu`;
           default:
-            return `· přes ${count} úkolů`;
+            return `přes ${count} úkolů`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· über ${count} Aufgabe`;
+            return `über ${count} Aufgabe`;
           default:
-            return `· über ${count} Aufgaben`;
+            return `über ${count} Aufgaben`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· a través de ${count} tarea`;
+            return `a través de ${count} tarea`;
           case "many":
-            return `· a través de ${count} de tareas`;
+            return `a través de ${count} de tareas`;
           default:
-            return `· a través de ${count} tareas`;
+            return `a través de ${count} tareas`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· via ${count} tâche`;
+            return `via ${count} tâche`;
           case "many":
-            return `· via ${count} tâches`;
+            return `via ${count} tâches`;
           default:
-            return `· via ${count} tâches`;
+            return `via ${count} tâches`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· ${count}件のタスク経由`;
+            return `${count}件のタスク経由`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· 작업 ${count}개를 거쳐`;
+            return `작업 ${count}개를 거쳐`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· przez ${count} zadanie`;
+            return `przez ${count} zadanie`;
           case "few":
-            return `· przez ${count} zadania`;
+            return `przez ${count} zadania`;
           case "many":
-            return `· przez ${count} zadań`;
+            return `przez ${count} zadań`;
           default:
-            return `· przez ${count} zadania`;
+            return `przez ${count} zadania`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· por meio de ${count} tarefa`;
+            return `por meio de ${count} tarefa`;
           case "many":
-            return `· por meio de ${count} tarefas`;
+            return `por meio de ${count} tarefas`;
           default:
-            return `· por meio de ${count} tarefas`;
+            return `por meio de ${count} tarefas`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· через ${count} задачу`;
+            return `через ${count} задачу`;
           case "few":
-            return `· через ${count} задачи`;
+            return `через ${count} задачи`;
           case "many":
-            return `· через ${count} задач`;
+            return `через ${count} задач`;
           default:
-            return `· через ${count} задачи`;
+            return `через ${count} задачи`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· qua ${count} tác vụ`;
+            return `qua ${count} tác vụ`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· 经由 ${count} 个任务`;
+            return `经由 ${count} 个任务`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· 經過 ${count} 項任務`;
+            return `經過 ${count} 項任務`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[· ţĥŕöûĝĥ ${count} ţášķ ~~~~~]`;
+            return `[ţĥŕöûĝĥ ${count} ţášķ ~~~~~]`;
           default:
-            return `[· ţĥŕöûĝĥ ${count} ţášķš ~~~~~~]`;
+            return `[ţĥŕöûĝĥ ${count} ţášķš ~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `‮· through ‬${count}‮ task‬`;
+            return `‮through ‬${count}‮ task‬`;
           default:
-            return `‮· through ‬${count}‮ tasks‬`;
+            return `‮through ‬${count}‮ tasks‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `· through ${count} task`;
+        return `through ${count} task`;
       default:
-        return `· through ${count} tasks`;
+        return `through ${count} tasks`;
     }
   }
   function cardAskedYouAsked() {
@@ -30287,37 +30287,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const site = input2.site;
     switch (currentLanguage()) {
       case "ar":
-        return `الصفحة على ${site}، تحت تحكمك · ${off}`;
+        return `الصفحة على ${site}، تحت تحكمك، ${off}`;
       case "cs":
-        return `Stránka na adrese ${site}, kterou ovládáte vy · ${off}`;
+        return `Stránka na adrese ${site}, kterou ovládáte vy, ${off}`;
       case "de":
-        return `Die Seite auf ${site}, unter deiner Kontrolle · ${off}`;
+        return `Die Seite auf ${site}, unter deiner Kontrolle, ${off}`;
       case "es":
-        return `La página de ${site}, bajo tu control · ${off}`;
+        return `La página de ${site}, bajo tu control, ${off}`;
       case "fr":
-        return `La page sur ${site}, sous votre contrôle · ${off}`;
+        return `La page sur ${site}, sous votre contrôle, ${off}`;
       case "ja":
-        return `${site} のページ（あなたが操作中） · ${off}`;
+        return `${site} のページ（あなたが操作中）、${off}`;
       case "ko":
-        return `${site} 페이지, 내가 제어 중 · ${off}`;
+        return `${site} 페이지, 내가 제어 중, ${off}`;
       case "pl":
-        return `Strona ${site} pod twoim sterowaniem · ${off}`;
+        return `Strona ${site} pod twoim sterowaniem, ${off}`;
       case "pt-BR":
-        return `A página em ${site}, sob seu controle · ${off}`;
+        return `A página em ${site}, sob seu controle, ${off}`;
       case "ru":
-        return `Страница ${site} под вашим управлением · ${off}`;
+        return `Страница ${site} под вашим управлением, ${off}`;
       case "vi":
-        return `Trang tại ${site}, dưới quyền điều khiển của bạn · ${off}`;
+        return `Trang tại ${site}, dưới quyền điều khiển của bạn, ${off}`;
       case "zh-Hans":
-        return `${site} 上的网页，由你控制 · ${off}`;
+        return `${site} 上的网页，由你控制，${off}`;
       case "zh-Hant":
-        return `${site} 的網頁，由你控制 · ${off}`;
+        return `${site} 的網頁，由你控制，${off}`;
       case "en-XA":
-        return `[Ţĥé þáĝé áţ ${site}, ûñðéŕ ýöûŕ çöñţŕöļ · ${off} ~~~~~~~~~~~~]`;
+        return `[Ţĥé þáĝé áţ ${site}, ûñðéŕ ýöûŕ çöñţŕöļ, ${off} ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The page at ‬${site}‮, under your control · ‬${off}`;
+        return `‮The page at ‬${site}‮, under your control, ‬${off}`;
     }
-    return `The page at ${site}, under your control · ${off}`;
+    return `The page at ${site}, under your control, ${off}`;
   }
   function cardBrowserQuitLead() {
     switch (currentLanguage()) {
@@ -35616,37 +35616,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardEndedCloseRest() {
     switch (currentLanguage()) {
       case "ar":
-        return `إغلاق · لا شيء فيها بانتظارك`;
+        return `إغلاق لا شيء فيها بانتظارك`;
       case "cs":
-        return `Zavřít · nic na kartě na vás nečeká`;
+        return `Zavřít nic na kartě na vás nečeká`;
       case "de":
-        return `Schließen · nichts darauf wartet auf dich`;
+        return `Schließen nichts darauf wartet auf dich`;
       case "es":
-        return `Cerrar · nada en ella te espera`;
+        return `Cerrar nada en ella te espera`;
       case "fr":
-        return `Fermer · rien n’y attend plus de vous`;
+        return `Fermer rien n’y attend plus de vous`;
       case "ja":
-        return `閉じる · このカードであなたを待っているものはありません`;
+        return `閉じる このカードであなたを待っているものはありません`;
       case "ko":
-        return `닫기 · 이 카드에서 선장님을 기다리는 것이 없어요`;
+        return `닫기 이 카드에서 선장님을 기다리는 것이 없어요`;
       case "pl":
-        return `Zamknij · nic w tej sprawie nie czeka na ciebie`;
+        return `Zamknij nic w tej sprawie nie czeka na ciebie`;
       case "pt-BR":
-        return `Fechar · nada nele aguarda você`;
+        return `Fechar nada nele aguarda você`;
       case "ru":
-        return `Закрыть · здесь вас ничего не ждёт`;
+        return `Закрыть здесь вас ничего не ждёт`;
       case "vi":
-        return `Đóng · không có gì trên thẻ này đang chờ bạn`;
+        return `Đóng không có gì trên thẻ này đang chờ bạn`;
       case "zh-Hans":
-        return `关闭 · 这张卡片上没有等你处理的事`;
+        return `关闭 这张卡片上没有等你处理的事`;
       case "zh-Hant":
-        return `關閉 · 這張卡片上沒有等你處理的事`;
+        return `關閉 這張卡片上沒有等你處理的事`;
       case "en-XA":
-        return `[Çļöšé · ñöţĥîñĝ öñ îţ ŵáîţš öñ ýöû ~~~~~~~~~~~~]`;
+        return `[Çļöšé ñöţĥîñĝ öñ îţ ŵáîţš öñ ýöû ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Close · nothing on it waits on you‬`;
+        return `‮Close nothing on it waits on you‬`;
     }
-    return `Close · nothing on it waits on you`;
+    return `Close nothing on it waits on you`;
   }
   function cardEndedLineCrewmate() {
     switch (currentLanguage()) {
@@ -37196,73 +37196,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardGotItRest() {
     switch (currentLanguage()) {
       case "ar":
-        return `فهمت · تبقى الملاحظة محفوظة`;
+        return `فهمت تبقى الملاحظة محفوظة`;
       case "cs":
-        return `Rozumím · oznámení zůstane uložené`;
+        return `Rozumím oznámení zůstane uložené`;
       case "de":
-        return `Verstanden · die Notiz bleibt gespeichert`;
+        return `Verstanden die Notiz bleibt gespeichert`;
       case "es":
-        return `Entendido · la nota queda guardada`;
+        return `Entendido la nota queda guardada`;
       case "fr":
-        return `Compris · la note reste enregistrée`;
+        return `Compris la note reste enregistrée`;
       case "ja":
-        return `了解 · お知らせは保存されたままです`;
+        return `了解 お知らせは保存されたままです`;
       case "ko":
-        return `확인 · 알림은 저장된 채로 남아요`;
+        return `확인 알림은 저장된 채로 남아요`;
       case "pl":
-        return `Rozumiem · notatka zostaje zapisana`;
+        return `Rozumiem notatka zostaje zapisana`;
       case "pt-BR":
-        return `Entendi · a nota fica salva`;
+        return `Entendi a nota fica salva`;
       case "ru":
-        return `Понятно · заметка остаётся сохранённой`;
+        return `Понятно заметка остаётся сохранённой`;
       case "vi":
-        return `Đã hiểu · ghi chú vẫn được lưu`;
+        return `Đã hiểu ghi chú vẫn được lưu`;
       case "zh-Hans":
-        return `知道了 · 便笺会保留`;
+        return `知道了 便笺会保留`;
       case "zh-Hant":
-        return `知道了 · 筆記會保留`;
+        return `知道了 筆記會保留`;
       case "en-XA":
-        return `[Ĝöţ îţ · ţĥé ñöţé šţáýš šáṽéð ~~~~~~~~~~]`;
+        return `[Ĝöţ îţ ţĥé ñöţé šţáýš šáṽéð ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Got it · the note stays saved‬`;
+        return `‮Got it the note stays saved‬`;
     }
-    return `Got it · the note stays saved`;
+    return `Got it the note stays saved`;
   }
   function cardGotItRestRecord(input2) {
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `فهمت · تبقى الملاحظة في سجل ${key}`;
+        return `فهمت تبقى الملاحظة في سجل ${key}`;
       case "cs":
-        return `Rozumím · oznámení zůstane v záznamu úkolu ${key}`;
+        return `Rozumím oznámení zůstane v záznamu úkolu ${key}`;
       case "de":
-        return `Verstanden · die Notiz bleibt im Protokoll von ${key}`;
+        return `Verstanden die Notiz bleibt im Protokoll von ${key}`;
       case "es":
-        return `Entendido · la nota queda en el registro de ${key}`;
+        return `Entendido la nota queda en el registro de ${key}`;
       case "fr":
-        return `Compris · la note reste dans la fiche de ${key}`;
+        return `Compris la note reste dans la fiche de ${key}`;
       case "ja":
-        return `了解 · お知らせは ${key} の記録に残ります`;
+        return `了解 お知らせは ${key} の記録に残ります`;
       case "ko":
-        return `확인 · 알림은 ${key} 기록에 남아요`;
+        return `확인 알림은 ${key} 기록에 남아요`;
       case "pl":
-        return `Rozumiem · notatka zostaje w dzienniku zadania ${key}`;
+        return `Rozumiem notatka zostaje w dzienniku zadania ${key}`;
       case "pt-BR":
-        return `Entendi · a nota fica no registro de ${key}`;
+        return `Entendi a nota fica no registro de ${key}`;
       case "ru":
-        return `Понятно · заметка остаётся в журнале задачи ${key}`;
+        return `Понятно заметка остаётся в журнале задачи ${key}`;
       case "vi":
-        return `Đã hiểu · ghi chú được giữ lại trong hồ sơ của ${key}`;
+        return `Đã hiểu ghi chú được giữ lại trong hồ sơ của ${key}`;
       case "zh-Hans":
-        return `知道了 · 便笺会保留在 ${key} 的记录中`;
+        return `知道了 便笺会保留在 ${key} 的记录中`;
       case "zh-Hant":
-        return `知道了 · 筆記會留在 ${key} 的紀錄中`;
+        return `知道了 筆記會留在 ${key} 的紀錄中`;
       case "en-XA":
-        return `[Ĝöţ îţ · ţĥé ñöţé šţáýš öñ ${key}'š ŕéçöŕð ~~~~~~~~~~~~]`;
+        return `[Ĝöţ îţ ţĥé ñöţé šţáýš öñ ${key}'š ŕéçöŕð ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Got it · the note stays on ‬${key}‮'s record‬`;
+        return `‮Got it the note stays on ‬${key}‮'s record‬`;
     }
-    return `Got it · the note stays on ${key}'s record`;
+    return `Got it the note stays on ${key}'s record`;
   }
   function cardHeadMoreProjects(input2) {
     const count = input2.count;
@@ -38337,72 +38337,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardLeaveAsideDecisionRest() {
     switch (currentLanguage()) {
       case "ar":
-        return `وضع جانبًا · لا تزال بانتظارك؛ الرفض ينهيها`;
+        return `وضع جانبًا لا تزال بانتظارك؛ الرفض ينهيها`;
       case "cs":
-        return `Dát stranou · dál čeká na vás; „Odmítnout“ ji ukončí`;
+        return `Dát stranou dál čeká na vás; „Odmítnout“ ji ukončí`;
       case "de":
-        return `Beiseitelegen · wartet weiter auf dich; Ablehnen beendet sie`;
+        return `Beiseitelegen wartet weiter auf dich; Ablehnen beendet sie`;
       case "es":
-        return `Apartar · sigue esperándote; Rechazar la termina`;
+        return `Apartar sigue esperándote; Rechazar la termina`;
       case "fr":
-        return `Mettre de côté · attend toujours votre réponse ; Refuser y met fin`;
+        return `Mettre de côté attend toujours votre réponse ; Refuser y met fin`;
       case "ja":
-        return `脇に置く · あなたの返答待ちのまま；お断りで終了`;
+        return `脇に置く あなたの返答待ちのまま；お断りで終了`;
       case "ko":
-        return `치워 두기 · 계속 답변을 기다려요; 거절하면 끝나요`;
+        return `치워 두기 계속 답변을 기다려요; 거절하면 끝나요`;
       case "pl":
-        return `Odłóż na bok · nadal czeka na ciebie; „Odmów” ją kończy`;
+        return `Odłóż na bok nadal czeka na ciebie; „Odmów” ją kończy`;
       case "pt-BR":
-        return `Deixar de lado · ainda espera por você; Recusar encerra`;
+        return `Deixar de lado ainda espera por você; Recusar encerra`;
       case "ru":
-        return `Отложить · всё ещё ждёт вас; «Отклонить» завершает её`;
+        return `Отложить всё ещё ждёт вас; «Отклонить» завершает её`;
       case "vi":
-        return `Đặt sang một bên · vẫn đang chờ bạn; Từ chối sẽ kết thúc thẻ`;
+        return `Đặt sang một bên vẫn đang chờ bạn; Từ chối sẽ kết thúc thẻ`;
       case "zh-Hans":
-        return `放到一边 · 仍在等你回复；拒绝即可结束`;
+        return `放到一边 仍在等你回复；拒绝即可结束`;
       case "zh-Hant":
-        return `放到一旁 · 仍在等你回覆；拒絕即可結束`;
+        return `放到一旁 仍在等你回覆；拒絕即可結束`;
       case "en-XA":
-        return `[Þûţ ášîðé · šţîļļ ŵáîţš öñ ýöû; Ðéçļîñé éñðš îţ ~~~~~~~~~~~~~~~~]`;
+        return `[Þûţ ášîðé šţîļļ ŵáîţš öñ ýöû; Ðéçļîñé éñðš îţ ~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Put aside · still waits on you; Decline ends it‬`;
+        return `‮Put aside still waits on you; Decline ends it‬`;
     }
-    return `Put aside · still waits on you; Decline ends it`;
+    return `Put aside still waits on you; Decline ends it`;
   }
   function cardLeaveAsideRest() {
     switch (currentLanguage()) {
       case "ar":
-        return `وضع جانبًا · تنتظر في المهام وتعود عندما تتغيّر`;
+        return `وضع جانبًا تنتظر في المهام وتعود عندما تتغيّر`;
       case "cs":
-        return `Dát stranou · počká v části Úkoly a vrátí se, až se něco změní`;
+        return `Dát stranou počká v části Úkoly a vrátí se, až se něco změní`;
       case "de":
-        return `Beiseitelegen · wartet in Aufgaben, kommt zurück, sobald sich etwas ändert`;
+        return `Beiseitelegen wartet in Aufgaben, kommt zurück, sobald sich etwas ändert`;
       case "es":
-        return `Apartar · espera en Tareas y vuelve cuando cambie`;
+        return `Apartar espera en Tareas y vuelve cuando cambie`;
       case "fr":
-        return `Mettre de côté · attend dans Tâches, revient dès qu’elle change`;
+        return `Mettre de côté attend dans Tâches, revient dès qu’elle change`;
       case "ja":
-        return `脇に置く · タスクで待機し、変化があると戻ります`;
+        return `脇に置く タスクで待機し、変化があると戻ります`;
       case "ko":
-        return `치워 두기 · 작업에서 기다리다가 바뀌면 다시 나와요`;
+        return `치워 두기 작업에서 기다리다가 바뀌면 다시 나와요`;
       case "pl":
-        return `Odłóż na bok · czeka w Zadaniach, wróci, gdy coś się zmieni`;
+        return `Odłóż na bok czeka w Zadaniach, wróci, gdy coś się zmieni`;
       case "pt-BR":
-        return `Deixar de lado · aguarda em Tarefas, volta quando mudar`;
+        return `Deixar de lado aguarda em Tarefas, volta quando mudar`;
       case "ru":
-        return `Отложить · ждёт в «Задачах», вернётся, когда изменится`;
+        return `Отложить ждёт в «Задачах», вернётся, когда изменится`;
       case "vi":
-        return `Đặt sang một bên · chờ trong Tác vụ, quay lại khi có thay đổi`;
+        return `Đặt sang một bên chờ trong Tác vụ, quay lại khi có thay đổi`;
       case "zh-Hans":
-        return `放到一边 · 在任务中等候，有变化时再回来`;
+        return `放到一边 在任务中等候，有变化时再回来`;
       case "zh-Hant":
-        return `放到一旁 · 留在任務中，有變動時再回來`;
+        return `放到一旁 留在任務中，有變動時再回來`;
       case "en-XA":
-        return `[Þûţ ášîðé · ŵáîţš îñ Ţášķš, ƀáçķ ŵĥéñ îţ çĥáñĝéš ~~~~~~~~~~~~~~~~]`;
+        return `[Þûţ ášîðé ŵáîţš îñ Ţášķš, ƀáçķ ŵĥéñ îţ çĥáñĝéš ~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Put aside · waits in Tasks, back when it changes‬`;
+        return `‮Put aside waits in Tasks, back when it changes‬`;
     }
-    return `Put aside · waits in Tasks, back when it changes`;
+    return `Put aside waits in Tasks, back when it changes`;
   }
   function cardLeaveHide() {
     switch (currentLanguage()) {
@@ -38442,72 +38442,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardLeaveHidePanelRest() {
     switch (currentLanguage()) {
       case "ar":
-        return `إخفاء · يبقى العرض متاحًا`;
+        return `إخفاء يبقى العرض متاحًا`;
       case "cs":
-        return `Skrýt · zobrazení zůstane dostupné`;
+        return `Skrýt zobrazení zůstane dostupné`;
       case "de":
-        return `Ausblenden · die Ansicht bleibt verfügbar`;
+        return `Ausblenden die Ansicht bleibt verfügbar`;
       case "es":
-        return `Ocultar · la vista sigue disponible`;
+        return `Ocultar la vista sigue disponible`;
       case "fr":
-        return `Masquer · la vue reste disponible`;
+        return `Masquer la vue reste disponible`;
       case "ja":
-        return `隠す · ビューは引き続き使えます`;
+        return `隠す ビューは引き続き使えます`;
       case "ko":
-        return `숨기기 · 보기는 계속 쓸 수 있어요`;
+        return `숨기기 보기는 계속 쓸 수 있어요`;
       case "pl":
-        return `Ukryj · widok pozostaje dostępny`;
+        return `Ukryj widok pozostaje dostępny`;
       case "pt-BR":
-        return `Ocultar · a visualização continua disponível`;
+        return `Ocultar a visualização continua disponível`;
       case "ru":
-        return `Скрыть · вид остаётся доступен`;
+        return `Скрыть вид остаётся доступен`;
       case "vi":
-        return `Ẩn · chế độ xem vẫn có thể mở lại`;
+        return `Ẩn chế độ xem vẫn có thể mở lại`;
       case "zh-Hans":
-        return `隐藏 · 视图仍可使用`;
+        return `隐藏 视图仍可使用`;
       case "zh-Hant":
-        return `隱藏 · 這個檢視仍可使用`;
+        return `隱藏 這個檢視仍可使用`;
       case "en-XA":
-        return `[Ĥîðé · ţĥé ṽîéŵ šţáýš áṽáîļáƀļé ~~~~~~~~~~~]`;
+        return `[Ĥîðé ţĥé ṽîéŵ šţáýš áṽáîļáƀļé ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Hide · the view stays available‬`;
+        return `‮Hide the view stays available‬`;
     }
-    return `Hide · the view stays available`;
+    return `Hide the view stays available`;
   }
   function cardLeaveHideRest() {
     switch (currentLanguage()) {
       case "ar":
-        return `إخفاء · تستمر المهمة`;
+        return `إخفاء تستمر المهمة`;
       case "cs":
-        return `Skrýt · úkol pokračuje`;
+        return `Skrýt úkol pokračuje`;
       case "de":
-        return `Ausblenden · die Aufgabe geht weiter`;
+        return `Ausblenden die Aufgabe geht weiter`;
       case "es":
-        return `Ocultar · la tarea sigue`;
+        return `Ocultar la tarea sigue`;
       case "fr":
-        return `Masquer · la tâche continue`;
+        return `Masquer la tâche continue`;
       case "ja":
-        return `隠す · タスクは続行します`;
+        return `隠す タスクは続行します`;
       case "ko":
-        return `숨기기 · 작업은 계속돼요`;
+        return `숨기기 작업은 계속돼요`;
       case "pl":
-        return `Ukryj · zadanie trwa dalej`;
+        return `Ukryj zadanie trwa dalej`;
       case "pt-BR":
-        return `Ocultar · a tarefa continua`;
+        return `Ocultar a tarefa continua`;
       case "ru":
-        return `Скрыть · задача продолжается`;
+        return `Скрыть задача продолжается`;
       case "vi":
-        return `Ẩn · tác vụ vẫn tiếp tục`;
+        return `Ẩn tác vụ vẫn tiếp tục`;
       case "zh-Hans":
-        return `隐藏 · 任务继续进行`;
+        return `隐藏 任务继续进行`;
       case "zh-Hant":
-        return `隱藏 · 任務繼續進行`;
+        return `隱藏 任務繼續進行`;
       case "en-XA":
-        return `[Ĥîðé · ţĥé ţášķ ĝöéš öñ ~~~~~~~~]`;
+        return `[Ĥîðé ţĥé ţášķ ĝöéš öñ ~~~~~~~]`;
       case "ar-XB":
-        return `‮Hide · the task goes on‬`;
+        return `‮Hide the task goes on‬`;
     }
-    return `Hide · the task goes on`;
+    return `Hide the task goes on`;
   }
   function cardLinkInputEmpty() {
     switch (currentLanguage()) {
@@ -39473,37 +39473,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `${model} · الاستدلال: ${level}`;
+        return `${model} الاستدلال: ${level}`;
       case "cs":
-        return `${model} · Uvažování: ${level}`;
+        return `${model} Uvažování: ${level}`;
       case "de":
-        return `${model} · Denkaufwand: ${level}`;
+        return `${model} Denkaufwand: ${level}`;
       case "es":
-        return `${model} · Razonamiento: ${level}`;
+        return `${model} Razonamiento: ${level}`;
       case "fr":
-        return `${model} · Raisonnement : ${level}`;
+        return `${model} Raisonnement : ${level}`;
       case "ja":
-        return `${model} · 推論：${level}`;
+        return `${model} 推論：${level}`;
       case "ko":
-        return `${model} · 추론: ${level}`;
+        return `${model} 추론: ${level}`;
       case "pl":
-        return `${model} · Rozumowanie: ${level}`;
+        return `${model} Rozumowanie: ${level}`;
       case "pt-BR":
-        return `${model} · Raciocínio: ${level}`;
+        return `${model} Raciocínio: ${level}`;
       case "ru":
-        return `${model} · Рассуждение: ${level}`;
+        return `${model} Рассуждение: ${level}`;
       case "vi":
-        return `${model} · Suy luận: ${level}`;
+        return `${model} Suy luận: ${level}`;
       case "zh-Hans":
-        return `${model} · 推理：${level}`;
+        return `${model} 推理：${level}`;
       case "zh-Hant":
-        return `${model} · 推理：${level}`;
+        return `${model} 推理：${level}`;
       case "en-XA":
-        return `[${model} · Ŕéášöñîñĝ: ${level} ~~~~~]`;
+        return `[${model} Ŕéášöñîñĝ: ${level} ~~~~]`;
       case "ar-XB":
-        return `${model}‮ · Reasoning: ‬${level}`;
+        return `${model}‮ Reasoning: ‬${level}`;
     }
-    return `${model} · Reasoning: ${level}`;
+    return `${model} Reasoning: ${level}`;
   }
   function cardModelCreditsMove(input2) {
     const model = input2.model;
@@ -40361,72 +40361,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardNoteMarkHintBox() {
     switch (currentLanguage()) {
       case "ar":
-        return `اسحب لرسم إطار أو اضغط على موضع · الأسهم تحرّك الإطار، Shift يغيّر حجمه، Enter يكتب الملاحظة`;
+        return `اسحب لرسم إطار أو اضغط على موضع. الأسهم تحرّك الإطار، Shift يغيّر حجمه، Enter يكتب الملاحظة.`;
       case "cs":
-        return `Nakreslete rámeček nebo klikněte na místo · šipky posouvají rámeček, Shift mění jeho velikost, Enter napíše připomínku`;
+        return `Nakreslete rámeček nebo klikněte na místo. Šipky posouvají rámeček, Shift mění jeho velikost, Enter napíše připomínku.`;
       case "de":
-        return `Rahmen ziehen oder Stelle drücken · Pfeile bewegen den Rahmen, Shift ändert die Größe, Enter schreibt die Notiz`;
+        return `Rahmen ziehen oder Stelle drücken. Pfeile bewegen den Rahmen, Shift ändert die Größe, Enter schreibt die Notiz.`;
       case "es":
-        return `Arrastra un recuadro o pulsa un punto · las flechas mueven el recuadro, Mayús cambia su tamaño, Enter escribe la nota`;
+        return `Arrastra un recuadro o pulsa un punto. Las flechas mueven el recuadro, Mayús cambia su tamaño, Enter escribe la nota.`;
       case "fr":
-        return `Tracez un cadre ou appuyez sur un point · les flèches déplacent le cadre, Maj le redimensionne, Enter écrit la note`;
+        return `Tracez un cadre ou appuyez sur un point. Les flèches déplacent le cadre, Maj le redimensionne, Enter écrit la note.`;
       case "ja":
-        return `ドラッグで枠、クリックで一点 · 矢印キーで枠を移動、Shift で大きさ変更、Enter でメモを書く`;
+        return `ドラッグで枠、クリックで一点。矢印キーで枠を移動、Shift で大きさ変更、Enter でメモを書く。`;
       case "ko":
-        return `드래그해 상자를 그리거나 한 곳을 누르기 · 화살표로 상자 이동, Shift로 크기 조절, Enter로 메모 쓰기`;
+        return `드래그해 상자를 그리거나 한 곳을 누르기. 화살표로 상자 이동, Shift로 크기 조절, Enter로 메모 쓰기.`;
       case "pl":
-        return `Przeciągnij ramkę lub naciśnij punkt · strzałki przesuwają ramkę, Shift zmienia jej rozmiar, Enter zapisuje uwagę`;
+        return `Przeciągnij ramkę lub naciśnij punkt. Strzałki przesuwają ramkę, Shift zmienia jej rozmiar, Enter zapisuje uwagę.`;
       case "pt-BR":
-        return `Arraste uma caixa ou pressione um ponto · as setas movem a caixa, Shift muda o tamanho, Enter escreve a nota`;
+        return `Arraste uma caixa ou pressione um ponto. As setas movem a caixa, Shift muda o tamanho, Enter escreve a nota.`;
       case "ru":
-        return `Растяните рамку или нажмите на место · стрелки двигают рамку, Shift меняет её размер, Enter — написать пометку`;
+        return `Растяните рамку или нажмите на место. Стрелки двигают рамку, Shift меняет её размер, Enter — написать пометку.`;
       case "vi":
-        return `Kéo tạo khung hoặc nhấn vào một điểm · phím mũi tên di chuyển khung, Shift đổi kích thước, Enter viết ghi chú`;
+        return `Kéo tạo khung hoặc nhấn vào một điểm. Phím mũi tên di chuyển khung, Shift đổi kích thước, Enter viết ghi chú.`;
       case "zh-Hans":
-        return `拖出一个框或点按一处 · 方向键移动框，按住 Shift 调整大小，Enter 写备注`;
+        return `拖出一个框或点按一处。方向键移动框，按住 Shift 调整大小，Enter 写备注。`;
       case "zh-Hant":
-        return `拖出一個框或按一下某處 · 方向鍵移動框，按住 Shift 調整大小，Enter 寫備註`;
+        return `拖出一個框或按一下某處。方向鍵移動框，按住 Shift 調整大小，Enter 寫備註。`;
       case "en-XA":
-        return `[Ðŕáĝ á ƀöẋ öŕ þŕéšš á šþöţ · áŕŕöŵš ɱöṽé á ƀöẋ, Šĥîƒţ šîžéš îţ, Éñţéŕ ŵŕîţéš ţĥé ñöţé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ðŕáĝ á ƀöẋ öŕ þŕéšš á šþöţ. Åŕŕöŵš ɱöṽé á ƀöẋ, Šĥîƒţ šîžéš îţ, Éñţéŕ ŵŕîţéš ţĥé ñöţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Drag a box or press a spot · arrows move a box, Shift sizes it, Enter writes the note‬`;
+        return `‮Drag a box or press a spot. Arrows move a box, Shift sizes it, Enter writes the note.‬`;
     }
-    return `Drag a box or press a spot · arrows move a box, Shift sizes it, Enter writes the note`;
+    return `Drag a box or press a spot. Arrows move a box, Shift sizes it, Enter writes the note.`;
   }
   function cardNoteMarkHintLine() {
     switch (currentLanguage()) {
       case "ar":
-        return `ارسم على الصورة · الخط يحتاج إلى مؤشر`;
+        return `ارسم على الصورة. الخط يحتاج إلى مؤشر.`;
       case "cs":
-        return `Kreslete do obrázku · čára vyžaduje myš nebo pero`;
+        return `Kreslete do obrázku. Čára vyžaduje myš nebo pero.`;
       case "de":
-        return `Auf dem Bild zeichnen · eine Linie braucht einen Zeiger`;
+        return `Auf dem Bild zeichnen. Eine Linie braucht einen Zeiger.`;
       case "es":
-        return `Dibuja sobre la imagen · una línea necesita un puntero`;
+        return `Dibuja sobre la imagen. Una línea necesita un puntero.`;
       case "fr":
-        return `Dessinez sur l’image · un trait demande un pointeur`;
+        return `Dessinez sur l’image. Un trait demande un pointeur.`;
       case "ja":
-        return `画像の上に線を描く · 線にはポインターが必要`;
+        return `画像の上に線を描く。線にはポインターが必要。`;
       case "ko":
-        return `사진 위에 선 그리기 · 선은 포인터가 필요해요`;
+        return `사진 위에 선 그리기. 선은 포인터가 필요해요.`;
       case "pl":
-        return `Rysuj po obrazie · linia wymaga wskaźnika`;
+        return `Rysuj po obrazie. Linia wymaga wskaźnika.`;
       case "pt-BR":
-        return `Desenhe na imagem · uma linha precisa de um ponteiro`;
+        return `Desenhe na imagem. Uma linha precisa de um ponteiro.`;
       case "ru":
-        return `Рисуйте на изображении · линию можно нарисовать только мышью или трекпадом`;
+        return `Рисуйте на изображении. Линию можно нарисовать только мышью или трекпадом.`;
       case "vi":
-        return `Vẽ trên ảnh · nét vẽ tay cần con trỏ`;
+        return `Vẽ trên ảnh. Nét vẽ tay cần con trỏ.`;
       case "zh-Hans":
-        return `在图片上画线 · 画线需要指针设备`;
+        return `在图片上画线。画线需要指针设备。`;
       case "zh-Hant":
-        return `在圖片上畫線 · 畫線需要指標裝置`;
+        return `在圖片上畫線。畫線需要指標裝置。`;
       case "en-XA":
-        return `[Ðŕáŵ öñ ţĥé þîçţûŕé · á ļîñé ñééðš á þöîñţéŕ ~~~~~~~~~~~~~~~]`;
+        return `[Ðŕáŵ öñ ţĥé þîçţûŕé. Å ļîñé ñééðš á þöîñţéŕ. ~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Draw on the picture · a line needs a pointer‬`;
+        return `‮Draw on the picture. A line needs a pointer.‬`;
     }
-    return `Draw on the picture · a line needs a pointer`;
+    return `Draw on the picture. A line needs a pointer.`;
   }
   function cardNoteMarkLabel(input2) {
     const excerpt = input2.excerpt;
@@ -40539,37 +40539,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardNotePageHint() {
     switch (currentLanguage()) {
       case "ar":
-        return `الصفحة مثبّتة · اضغط على موضع أو اسحب إطارًا أو ارسم · الأسهم تنتقل بين أجزاء الصفحة، Enter يكتب الملاحظة`;
+        return `الصفحة مثبّتة. اضغط على موضع أو اسحب إطارًا أو ارسم. الأسهم تنتقل بين أجزاء الصفحة، Enter يكتب الملاحظة.`;
       case "cs":
-        return `Stránka je zastavená · klikněte na místo, nakreslete rámeček nebo kreslete · šipkami procházíte stránku, Enter napíše připomínku`;
+        return `Stránka je zastavená. Klikněte na místo, nakreslete rámeček nebo kreslete. Šipkami procházíte stránku, Enter napíše připomínku.`;
       case "de":
-        return `Die Seite steht still · Stelle drücken, Rahmen ziehen oder zeichnen · Pfeile gehen durch die Seite, Enter schreibt die Notiz`;
+        return `Die Seite steht still. Stelle drücken, Rahmen ziehen oder zeichnen. Pfeile gehen durch die Seite, Enter schreibt die Notiz.`;
       case "es":
-        return `La página está detenida · pulsa un punto, arrastra un recuadro o dibuja · las flechas recorren la página, Enter escribe la nota`;
+        return `La página está detenida. Pulsa un punto, arrastra un recuadro o dibuja. Las flechas recorren la página, Enter escribe la nota.`;
       case "fr":
-        return `La page est figée · appuyez sur un point, tracez un cadre ou dessinez · les flèches parcourent la page, Enter écrit la note`;
+        return `La page est figée. Appuyez sur un point, tracez un cadre ou dessinez. Les flèches parcourent la page, Enter écrit la note.`;
       case "ja":
-        return `ページは静止中 · クリックで一点、ドラッグで枠、または線を描く · 矢印キーでページ内を移動、Enter でメモを書く`;
+        return `ページは静止中。クリックで一点、ドラッグで枠、または線を描く。矢印キーでページ内を移動、Enter でメモを書く。`;
       case "ko":
-        return `페이지가 멈춰 있어요 · 한 곳을 누르거나 상자를 드래그하거나 선 그리기 · 화살표로 페이지 안을 이동, Enter로 메모 쓰기`;
+        return `페이지가 멈춰 있어요. 한 곳을 누르거나 상자를 드래그하거나 선 그리기. 화살표로 페이지 안을 이동, Enter로 메모 쓰기.`;
       case "pl":
-        return `Strona jest zatrzymana · naciśnij punkt, przeciągnij ramkę lub rysuj · strzałki przewijają stronę, Enter zapisuje uwagę`;
+        return `Strona jest zatrzymana. Naciśnij punkt, przeciągnij ramkę lub rysuj. Strzałki przewijają stronę, Enter zapisuje uwagę.`;
       case "pt-BR":
-        return `A página está parada · pressione um ponto, arraste uma caixa ou desenhe · as setas percorrem a página, Enter escreve a nota`;
+        return `A página está parada. Pressione um ponto, arraste uma caixa ou desenhe. As setas percorrem a página, Enter escreve a nota.`;
       case "ru":
-        return `Страница остановлена · нажмите на место, растяните рамку или рисуйте · стрелки листают страницу, Enter — написать пометку`;
+        return `Страница остановлена. Нажмите на место, растяните рамку или рисуйте. Стрелки листают страницу, Enter — написать пометку.`;
       case "vi":
-        return `Trang đang được giữ đứng yên · nhấn vào một điểm, kéo khung hoặc vẽ · phím mũi tên di chuyển qua trang, Enter viết ghi chú`;
+        return `Trang đang được giữ đứng yên. Nhấn vào một điểm, kéo khung hoặc vẽ. Phím mũi tên di chuyển qua trang, Enter viết ghi chú.`;
       case "zh-Hans":
-        return `页面已定格 · 点按一处、拖出一个框或画线 · 方向键在页面各部分之间移动，Enter 写备注`;
+        return `页面已定格。点按一处、拖出一个框或画线。方向键在页面各部分之间移动，Enter 写备注。`;
       case "zh-Hant":
-        return `頁面已定格 · 按一下某處、拖出一個框或畫線 · 方向鍵在頁面各部分之間移動，Enter 寫備註`;
+        return `頁面已定格。按一下某處、拖出一個框或畫線。方向鍵在頁面各部分之間移動，Enter 寫備註。`;
       case "en-XA":
-        return `[Ţĥé þáĝé îš ĥéļð šţîļļ · þŕéšš á šþöţ, ðŕáĝ á ƀöẋ öŕ ðŕáŵ · áŕŕöŵš šţéþ ţĥŕöûĝĥ ţĥé þáĝé, Éñţéŕ ŵŕîţéš ţĥé ñöţé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé þáĝé îš ĥéļð šţîļļ. Þŕéšš á šþöţ, ðŕáĝ á ƀöẋ öŕ ðŕáŵ. Åŕŕöŵš šţéþ ţĥŕöûĝĥ ţĥé þáĝé, Éñţéŕ ŵŕîţéš ţĥé ñöţé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The page is held still · press a spot, drag a box or draw · arrows step through the page, Enter writes the note‬`;
+        return `‮The page is held still. Press a spot, drag a box or draw. Arrows step through the page, Enter writes the note.‬`;
     }
-    return `The page is held still · press a spot, drag a box or draw · arrows step through the page, Enter writes the note`;
+    return `The page is held still. Press a spot, drag a box or draw. Arrows step through the page, Enter writes the note.`;
   }
   function cardNotePagePicture() {
     switch (currentLanguage()) {
@@ -44212,37 +44212,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const repository = input2.repository;
     switch (currentLanguage()) {
       case "ar":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "cs":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "de":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "es":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "fr":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "ja":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "ko":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "pl":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "pt-BR":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "ru":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "vi":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "zh-Hans":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "zh-Hant":
-        return `${project} · ${repository}`;
+        return `${project} ${repository}`;
       case "en-XA":
-        return `[${project} · ${repository} ~]`;
+        return `[${project} ${repository} ~]`;
       case "ar-XB":
-        return `${project}‮ · ‬${repository}`;
+        return `${project}‮ ‬${repository}`;
     }
-    return `${project} · ${repository}`;
+    return `${project} ${repository}`;
   }
   function cardRecordRunsOn() {
     switch (currentLanguage()) {
@@ -48423,37 +48423,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "cs":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "de":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "es":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "fr":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "ja":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "ko":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "pl":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "pt-BR":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "ru":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "vi":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "zh-Hans":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "zh-Hant":
-        return `${rule} · ${time2}`;
+        return `${rule} ${time2}`;
       case "en-XA":
-        return `[${rule} · ${time2} ~]`;
+        return `[${rule} ${time2} ~]`;
       case "ar-XB":
-        return `${rule}‮ · ‬${time2}`;
+        return `${rule}‮ ‬${time2}`;
     }
-    return `${rule} · ${time2}`;
+    return `${rule} ${time2}`;
   }
   function cardRunUnnamed() {
     switch (currentLanguage()) {
@@ -51642,147 +51642,147 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const when = input2.when;
     switch (currentLanguage()) {
       case "ar":
-        return `وافقت على نسخة سابقة · ${when}`;
+        return `وافقت على نسخة سابقة ${when}`;
       case "cs":
-        return `Vaše schválení dřívější verze · ${when}`;
+        return `Vaše schválení dřívější verze ${when}`;
       case "de":
-        return `Du hast eine frühere Version genehmigt · ${when}`;
+        return `Du hast eine frühere Version genehmigt ${when}`;
       case "es":
-        return `Aprobaste una versión anterior · ${when}`;
+        return `Aprobaste una versión anterior ${when}`;
       case "fr":
-        return `Vous avez approuvé une version précédente · ${when}`;
+        return `Vous avez approuvé une version précédente ${when}`;
       case "ja":
-        return `以前のバージョンを承認しました · ${when}`;
+        return `以前のバージョンを承認しました ${when}`;
       case "ko":
-        return `이전 버전을 승인함 · ${when}`;
+        return `이전 버전을 승인함 ${when}`;
       case "pl":
-        return `Zatwierdzono wcześniejszą wersję · ${when}`;
+        return `Zatwierdzono wcześniejszą wersję ${when}`;
       case "pt-BR":
-        return `Você aprovou uma versão anterior · ${when}`;
+        return `Você aprovou uma versão anterior ${when}`;
       case "ru":
-        return `Вы одобрили более раннюю версию · ${when}`;
+        return `Вы одобрили более раннюю версию ${when}`;
       case "vi":
-        return `Bạn đã duyệt một phiên bản trước · ${when}`;
+        return `Bạn đã duyệt một phiên bản trước ${when}`;
       case "zh-Hans":
-        return `你批准了较早的版本 · ${when}`;
+        return `你批准了较早的版本 ${when}`;
       case "zh-Hant":
-        return `你核准了較早的版本 · ${when}`;
+        return `你核准了較早的版本 ${when}`;
       case "en-XA":
-        return `[Ýöû áþþŕöṽéð áñ éáŕļîéŕ ṽéŕšîöñ · ${when} ~~~~~~~~~~~~]`;
+        return `[Ýöû áþþŕöṽéð áñ éáŕļîéŕ ṽéŕšîöñ ${when} ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮You approved an earlier version · ‬${when}`;
+        return `‮You approved an earlier version ‬${when}`;
     }
-    return `You approved an earlier version · ${when}`;
+    return `You approved an earlier version ${when}`;
   }
   function cardSinceSeenChose(input2) {
     const button = input2.button;
     const when = input2.when;
     switch (currentLanguage()) {
       case "ar":
-        return `اخترت «${button}» · ${when}`;
+        return `اخترت «${button}» ${when}`;
       case "cs":
-        return `Vaše volba: „${button}“ · ${when}`;
+        return `Vaše volba: „${button}“ ${when}`;
       case "de":
-        return `Du hast „${button}“ gewählt · ${when}`;
+        return `Du hast „${button}“ gewählt ${when}`;
       case "es":
-        return `Elegiste «${button}» · ${when}`;
+        return `Elegiste «${button}» ${when}`;
       case "fr":
-        return `Vous avez choisi « ${button} » · ${when}`;
+        return `Vous avez choisi « ${button} » ${when}`;
       case "ja":
-        return `「${button}」を選択しました · ${when}`;
+        return `「${button}」を選択しました ${when}`;
       case "ko":
-        return `“${button}”을(를) 고름 · ${when}`;
+        return `“${button}”을(를) 고름 ${when}`;
       case "pl":
-        return `Wybrano „${button}” · ${when}`;
+        return `Wybrano „${button}” ${when}`;
       case "pt-BR":
-        return `Você escolheu “${button}” · ${when}`;
+        return `Você escolheu “${button}” ${when}`;
       case "ru":
-        return `Вы выбрали «${button}» · ${when}`;
+        return `Вы выбрали «${button}» ${when}`;
       case "vi":
-        return `Bạn đã chọn “${button}” · ${when}`;
+        return `Bạn đã chọn “${button}” ${when}`;
       case "zh-Hans":
-        return `你选择了“${button}” · ${when}`;
+        return `你选择了“${button}” ${when}`;
       case "zh-Hant":
-        return `你選擇了「${button}」 · ${when}`;
+        return `你選擇了「${button}」 ${when}`;
       case "en-XA":
-        return `[Ýöû çĥöšé “${button}” · ${when} ~~~~~]`;
+        return `[Ýöû çĥöšé “${button}” ${when} ~~~~~]`;
       case "ar-XB":
-        return `‮You chose “‬${button}‮” · ‬${when}`;
+        return `‮You chose “‬${button}‮” ‬${when}`;
     }
-    return `You chose “${button}” · ${when}`;
+    return `You chose “${button}” ${when}`;
   }
   function cardSinceSeenSaw(input2) {
     const when = input2.when;
     switch (currentLanguage()) {
       case "ar":
-        return `منذ البطاقة التي رأيتها · ${when}`;
+        return `منذ البطاقة التي رأيتها ${when}`;
       case "cs":
-        return `Od karty, kterou už znáte · ${when}`;
+        return `Od karty, kterou už znáte ${when}`;
       case "de":
-        return `Seit der Karte, die du gesehen hast · ${when}`;
+        return `Seit der Karte, die du gesehen hast ${when}`;
       case "es":
-        return `Desde la tarjeta que viste · ${when}`;
+        return `Desde la tarjeta que viste ${when}`;
       case "fr":
-        return `Depuis la carte que vous avez vue · ${when}`;
+        return `Depuis la carte que vous avez vue ${when}`;
       case "ja":
-        return `前に見たカードから · ${when}`;
+        return `前に見たカードから ${when}`;
       case "ko":
-        return `확인한 카드 이후 · ${when}`;
+        return `확인한 카드 이후 ${when}`;
       case "pl":
-        return `Od ostatnio widzianej karty · ${when}`;
+        return `Od ostatnio widzianej karty ${when}`;
       case "pt-BR":
-        return `Desde o cartão que você viu · ${when}`;
+        return `Desde o cartão que você viu ${when}`;
       case "ru":
-        return `После карточки, которую вы видели · ${when}`;
+        return `После карточки, которую вы видели ${when}`;
       case "vi":
-        return `Kể từ thẻ bạn đã xem · ${when}`;
+        return `Kể từ thẻ bạn đã xem ${when}`;
       case "zh-Hans":
-        return `自你看过的卡片以来 · ${when}`;
+        return `自你看过的卡片以来 ${when}`;
       case "zh-Hant":
-        return `自你看過的卡片以來 · ${when}`;
+        return `自你看過的卡片以來 ${when}`;
       case "en-XA":
-        return `[Šîñçé ţĥé çáŕð ýöû šáŵ · ${when} ~~~~~~~~~]`;
+        return `[Šîñçé ţĥé çáŕð ýöû šáŵ ${when} ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Since the card you saw · ‬${when}`;
+        return `‮Since the card you saw ‬${when}`;
     }
-    return `Since the card you saw · ${when}`;
+    return `Since the card you saw ${when}`;
   }
   function cardSkipStripCallLine(input2) {
     const change = input2.change;
     const version2 = input2.version;
     switch (currentLanguage()) {
       case "ar":
-        return `${change} على النسخة ${version2} · squash · مع التخطي`;
+        return `${change} على النسخة ${version2} squash مع التخطي`;
       case "cs":
-        return `${change} ve verzi ${version2} · squash · s obejitím`;
+        return `${change} ve verzi ${version2} squash s obejitím`;
       case "de":
-        return `${change} bei ${version2} · Squash · überspringt`;
+        return `${change} bei ${version2} Squash überspringt`;
       case "es":
-        return `${change} en ${version2} · squash · omitiendo`;
+        return `${change} en ${version2} squash omitiendo`;
       case "fr":
-        return `${change} sur ${version2} · squash · en ignorant`;
+        return `${change} sur ${version2} squash en ignorant`;
       case "ja":
-        return `${version2} の ${change} · スカッシュ · スキップ`;
+        return `${version2} の ${change} スカッシュ スキップ`;
       case "ko":
-        return `${change}(${version2}) · 스쿼시 · 건너뜀`;
+        return `${change}(${version2}) 스쿼시 건너뜀`;
       case "pl":
-        return `${change} w wersji ${version2} · squash · z pominięciem`;
+        return `${change} w wersji ${version2} squash z pominięciem`;
       case "pt-BR":
-        return `${change} em ${version2} · squash · ignorando`;
+        return `${change} em ${version2} squash ignorando`;
       case "ru":
-        return `${change} на версии ${version2} · squash · в обход`;
+        return `${change} на версии ${version2} squash в обход`;
       case "vi":
-        return `${change} ở ${version2} · squash · bỏ qua`;
+        return `${change} ở ${version2} squash bỏ qua`;
       case "zh-Hans":
-        return `${change}（${version2}）· 压缩合并 · 跳过`;
+        return `${change}（${version2}） 压缩合并 跳过`;
       case "zh-Hant":
-        return `${change}（${version2}）· 壓縮合併 · 略過`;
+        return `${change}（${version2}） 壓縮合併 略過`;
       case "en-XA":
-        return `[${change} áţ ${version2} · šǫûášĥ · šķîþþîñĝ ~~~~~~~~]`;
+        return `[${change} áţ ${version2} šǫûášĥ šķîþþîñĝ ~~~~~~~]`;
       case "ar-XB":
-        return `${change}‮ at ‬${version2}‮ · squash · skipping‬`;
+        return `${change}‮ at ‬${version2}‮ squash skipping‬`;
     }
-    return `${change} at ${version2} · squash · skipping`;
+    return `${change} at ${version2} squash skipping`;
   }
   function cardSkipStripExempt(input2) {
     formatNumber(input2.count);
@@ -53455,37 +53455,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const count = input2.count;
     switch (currentLanguage()) {
       case "ar":
-        return `السلسلة · ${count}`;
+        return `السلسلة ${count}`;
       case "cs":
-        return `vlákno · ${count}`;
+        return `Vlákno ${count}`;
       case "de":
-        return `Verlauf · ${count}`;
+        return `Verlauf ${count}`;
       case "es":
-        return `hilo · ${count}`;
+        return `Hilo ${count}`;
       case "fr":
-        return `fil · ${count}`;
+        return `Fil ${count}`;
       case "ja":
-        return `スレッド · ${count}`;
+        return `スレッド ${count}`;
       case "ko":
-        return `스레드 · ${count}`;
+        return `스레드 ${count}`;
       case "pl":
-        return `wątek · ${count}`;
+        return `Wątek ${count}`;
       case "pt-BR":
-        return `conversa · ${count}`;
+        return `Conversa ${count}`;
       case "ru":
-        return `переписка · ${count}`;
+        return `Переписка ${count}`;
       case "vi":
-        return `chuỗi trao đổi · ${count}`;
+        return `Chuỗi trao đổi ${count}`;
       case "zh-Hans":
-        return `讨论 · ${count}`;
+        return `讨论 ${count}`;
       case "zh-Hant":
-        return `討論串 · ${count}`;
+        return `討論串 ${count}`;
       case "en-XA":
-        return `[ţĥŕéáð · ${count} ~~~]`;
+        return `[Ţĥŕéáð ${count} ~~~]`;
       case "ar-XB":
-        return `‮thread · ‬${count}`;
+        return `‮Thread ‬${count}`;
     }
-    return `thread · ${count}`;
+    return `Thread ${count}`;
   }
   function cardThreadCue(input2) {
     const count = input2.count;
@@ -54217,130 +54217,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `الإعدادات · ${count} قيمة`;
+            return `الإعدادات ${count} قيمة`;
           case "one":
-            return `الإعدادات · ${count} قيمة`;
+            return `الإعدادات ${count} قيمة`;
           case "two":
-            return `الإعدادات · ${count} قيمتان`;
+            return `الإعدادات ${count} قيمتان`;
           case "few":
-            return `الإعدادات · ${count} قيم`;
+            return `الإعدادات ${count} قيم`;
           case "many":
-            return `الإعدادات · ${count} قيمةً`;
+            return `الإعدادات ${count} قيمةً`;
           default:
-            return `الإعدادات · ${count} قيمة`;
+            return `الإعدادات ${count} قيمة`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `nastavení · ${count} hodnota`;
+            return `Nastavení ${count} hodnota`;
           case "few":
-            return `nastavení · ${count} hodnoty`;
+            return `Nastavení ${count} hodnoty`;
           case "many":
-            return `nastavení · ${count} hodnoty`;
+            return `Nastavení ${count} hodnoty`;
           default:
-            return `nastavení · ${count} hodnot`;
+            return `Nastavení ${count} hodnot`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Einstellungen · ${count} Wert`;
+            return `Einstellungen ${count} Wert`;
           default:
-            return `Einstellungen · ${count} Werte`;
+            return `Einstellungen ${count} Werte`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `ajustes · ${count} valor`;
+            return `Ajustes ${count} valor`;
           case "many":
-            return `ajustes · ${count} de valores`;
+            return `Ajustes ${count} de valores`;
           default:
-            return `ajustes · ${count} valores`;
+            return `Ajustes ${count} valores`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `réglages · ${count} valeur`;
+            return `Réglages ${count} valeur`;
           case "many":
-            return `réglages · ${count} valeurs`;
+            return `Réglages ${count} valeurs`;
           default:
-            return `réglages · ${count} valeurs`;
+            return `Réglages ${count} valeurs`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `設定 · ${count}項目`;
+            return `設定 ${count}項目`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `설정 · 값 ${count}개`;
+            return `설정 값 ${count}개`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `ustawienia · ${count} wartość`;
+            return `Ustawienia ${count} wartość`;
           case "few":
-            return `ustawienia · ${count} wartości`;
+            return `Ustawienia ${count} wartości`;
           case "many":
-            return `ustawienia · ${count} wartości`;
+            return `Ustawienia ${count} wartości`;
           default:
-            return `ustawienia · ${count} wartości`;
+            return `Ustawienia ${count} wartości`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `ajustes · ${count} valor`;
+            return `Ajustes ${count} valor`;
           case "many":
-            return `ajustes · ${count} valores`;
+            return `Ajustes ${count} valores`;
           default:
-            return `ajustes · ${count} valores`;
+            return `Ajustes ${count} valores`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `настройки · ${count} значение`;
+            return `Настройки ${count} значение`;
           case "few":
-            return `настройки · ${count} значения`;
+            return `Настройки ${count} значения`;
           case "many":
-            return `настройки · ${count} значений`;
+            return `Настройки ${count} значений`;
           default:
-            return `настройки · ${count} значения`;
+            return `Настройки ${count} значения`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `cài đặt · ${count} giá trị`;
+            return `Cài đặt ${count} giá trị`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `设置 · ${count} 个值`;
+            return `设置 ${count} 个值`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `設定 · ${count} 個值`;
+            return `設定 ${count} 個值`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[šéţţîñĝš · ${count} ṽáļûé ~~~~~~]`;
+            return `[Šéţţîñĝš ${count} ṽáļûé ~~~~~]`;
           default:
-            return `[šéţţîñĝš · ${count} ṽáļûéš ~~~~~~]`;
+            return `[Šéţţîñĝš ${count} ṽáļûéš ~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `‮settings · ‬${count}‮ value‬`;
+            return `‮Settings ‬${count}‮ value‬`;
           default:
-            return `‮settings · ‬${count}‮ values‬`;
+            return `‮Settings ‬${count}‮ values‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `settings · ${count} value`;
+        return `Settings ${count} value`;
       default:
-        return `settings · ${count} values`;
+        return `Settings ${count} values`;
     }
   }
   function cardThreadSettingsNote() {
@@ -54527,140 +54527,140 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `أنت`;
       case "cs":
-        return `vy`;
+        return `Vy`;
       case "de":
-        return `du`;
+        return `Du`;
       case "es":
-        return `tú`;
+        return `Tú`;
       case "fr":
-        return `vous`;
+        return `Vous`;
       case "ja":
         return `あなた`;
       case "ko":
         return `나`;
       case "pl":
-        return `ty`;
+        return `Ty`;
       case "pt-BR":
-        return `você`;
+        return `Você`;
       case "ru":
         return `Вы`;
       case "vi":
-        return `bạn`;
+        return `Bạn`;
       case "zh-Hans":
         return `你`;
       case "zh-Hant":
         return `你`;
       case "en-XA":
-        return `[ýöû ~]`;
+        return `[Ýöû ~]`;
       case "ar-XB":
-        return `‮you‬`;
+        return `‮You‬`;
     }
-    return `you`;
+    return `You`;
   }
   function cardThreadWhoCrewmate() {
     switch (currentLanguage()) {
       case "ar":
         return `الطاقم`;
       case "cs":
-        return `posádka`;
+        return `Posádka`;
       case "de":
         return `Crew`;
       case "es":
-        return `tripulante`;
+        return `Tripulante`;
       case "fr":
-        return `équipier`;
+        return `Équipier`;
       case "ja":
         return `乗組員`;
       case "ko":
         return `선원`;
       case "pl":
-        return `załoga`;
+        return `Załoga`;
       case "pt-BR":
-        return `tripulante`;
+        return `Tripulante`;
       case "ru":
         return `Экипаж`;
       case "vi":
-        return `thủy thủ`;
+        return `Thủy thủ`;
       case "zh-Hans":
         return `船员`;
       case "zh-Hant":
         return `船員`;
       case "en-XA":
-        return `[çŕéŵ ~~]`;
+        return `[Çŕéŵ ~~]`;
       case "ar-XB":
-        return `‮crew‬`;
+        return `‮Crew‬`;
     }
-    return `crew`;
+    return `Crew`;
   }
   function cardThreadWhoFirstmate() {
     switch (currentLanguage()) {
       case "ar":
         return `النائب`;
       case "cs":
-        return `důstojník`;
+        return `Důstojník`;
       case "de":
         return `Offizier`;
       case "es":
-        return `oficial`;
+        return `Oficial`;
       case "fr":
-        return `second`;
+        return `Second`;
       case "ja":
         return `航海士`;
       case "ko":
         return `항해사`;
       case "pl":
-        return `oficer`;
+        return `Oficer`;
       case "pt-BR":
-        return `imediato`;
+        return `Imediato`;
       case "ru":
         return `Старпом`;
       case "vi":
-        return `thuyền phó`;
+        return `Thuyền phó`;
       case "zh-Hans":
         return `大副`;
       case "zh-Hant":
         return `大副`;
       case "en-XA":
-        return `[ɱáţé ~~]`;
+        return `[Ṁáţé ~~]`;
       case "ar-XB":
-        return `‮mate‬`;
+        return `‮Mate‬`;
     }
-    return `mate`;
+    return `Mate`;
   }
   function cardThreadWhoHost() {
     switch (currentLanguage()) {
       case "ar":
         return `التطبيق`;
       case "cs":
-        return `aplikace`;
+        return `Aplikace`;
       case "de":
         return `App`;
       case "es":
-        return `app`;
+        return `App`;
       case "fr":
-        return `app`;
+        return `App`;
       case "ja":
         return `アプリ`;
       case "ko":
         return `앱`;
       case "pl":
-        return `aplikacja`;
+        return `Aplikacja`;
       case "pt-BR":
-        return `app`;
+        return `App`;
       case "ru":
         return `Приложение`;
       case "vi":
-        return `ứng dụng`;
+        return `Ứng dụng`;
       case "zh-Hans":
         return `应用`;
       case "zh-Hant":
         return `程式`;
       case "en-XA":
-        return `[áþþ ~]`;
+        return `[Åþþ ~]`;
       case "ar-XB":
-        return `‮app‬`;
+        return `‮App‬`;
     }
-    return `app`;
+    return `App`;
   }
   function cardThreadWorking() {
     switch (currentLanguage()) {
@@ -61013,37 +61013,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const step = input2.step;
     switch (currentLanguage()) {
       case "ar":
-        return `الخطوة ${index} من ${count} · ${step}`;
+        return `الخطوة ${index} من ${count} ${step}`;
       case "cs":
-        return `Krok ${index} z ${count} · ${step}`;
+        return `Krok ${index} z ${count} ${step}`;
       case "de":
-        return `Schritt ${index} von ${count} · ${step}`;
+        return `Schritt ${index} von ${count} ${step}`;
       case "es":
-        return `Paso ${index} de ${count} · ${step}`;
+        return `Paso ${index} de ${count} ${step}`;
       case "fr":
-        return `Étape ${index} sur ${count} · ${step}`;
+        return `Étape ${index} sur ${count} ${step}`;
       case "ja":
-        return `ステップ ${index}/${count} · ${step}`;
+        return `ステップ ${index}/${count} ${step}`;
       case "ko":
-        return `${count}단계 중 ${index}단계 · ${step}`;
+        return `${count}단계 중 ${index}단계 ${step}`;
       case "pl":
-        return `Krok ${index} z ${count} · ${step}`;
+        return `Krok ${index} z ${count} ${step}`;
       case "pt-BR":
-        return `Etapa ${index} de ${count} · ${step}`;
+        return `Etapa ${index} de ${count} ${step}`;
       case "ru":
-        return `Шаг ${index} из ${count} · ${step}`;
+        return `Шаг ${index} из ${count} ${step}`;
       case "vi":
-        return `Bước ${index}/${count} · ${step}`;
+        return `Bước ${index}/${count} ${step}`;
       case "zh-Hans":
-        return `第 ${index} 步，共 ${count} 步 · ${step}`;
+        return `第 ${index} 步，共 ${count} 步 ${step}`;
       case "zh-Hant":
-        return `第 ${index} 步，共 ${count} 步 · ${step}`;
+        return `第 ${index} 步，共 ${count} 步 ${step}`;
       case "en-XA":
-        return `[Šţéþ ${index} öƒ ${count} · ${step} ~~~~]`;
+        return `[Šţéþ ${index} öƒ ${count} ${step} ~~~~]`;
       case "ar-XB":
-        return `‮Step ‬${index}‮ of ‬${count}‮ · ‬${step}`;
+        return `‮Step ‬${index}‮ of ‬${count}‮ ‬${step}`;
     }
-    return `Step ${index} of ${count} · ${step}`;
+    return `Step ${index} of ${count} ${step}`;
   }
   function commandNoticeStepAccountWarm() {
     switch (currentLanguage()) {
@@ -61715,37 +61715,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const total = input2.total;
     switch (currentLanguage()) {
       case "ar":
-        return `${seconds} ث في هذه الخطوة · المجموع ${total} ث`;
+        return `${seconds} ث في هذه الخطوة المجموع ${total} ث`;
       case "cs":
-        return `Tento krok: ${seconds} s · Celkem: ${total} s`;
+        return `Tento krok: ${seconds} s Celkem: ${total} s`;
       case "de":
-        return `${seconds} s für diesen Schritt · ${total} s insgesamt`;
+        return `${seconds} s für diesen Schritt ${total} s insgesamt`;
       case "es":
-        return `${seconds} s en este paso · ${total} s en total`;
+        return `${seconds} s en este paso ${total} s en total`;
       case "fr":
-        return `${seconds} s à cette étape · ${total} s au total`;
+        return `${seconds} s à cette étape ${total} s au total`;
       case "ja":
-        return `このステップで ${seconds} 秒 · 合計 ${total} 秒`;
+        return `このステップで ${seconds} 秒 合計 ${total} 秒`;
       case "ko":
-        return `이 단계에서 ${seconds}초 · 총 ${total}초`;
+        return `이 단계에서 ${seconds}초 총 ${total}초`;
       case "pl":
-        return `${seconds} s na tym etapie · łącznie ${total} s`;
+        return `${seconds} s na tym etapie łącznie ${total} s`;
       case "pt-BR":
-        return `${seconds} s nesta etapa · ${total} s no total`;
+        return `${seconds} s nesta etapa ${total} s no total`;
       case "ru":
-        return `На этом шаге ${seconds} с · всего ${total} с`;
+        return `На этом шаге ${seconds} с всего ${total} с`;
       case "vi":
-        return `${seconds} giây ở bước này · tổng cộng ${total} giây`;
+        return `${seconds} giây ở bước này tổng cộng ${total} giây`;
       case "zh-Hans":
-        return `此步骤已用 ${seconds} 秒 · 共用 ${total} 秒`;
+        return `此步骤已用 ${seconds} 秒 共用 ${total} 秒`;
       case "zh-Hant":
-        return `此步驟已用 ${seconds} 秒 · 共用 ${total} 秒`;
+        return `此步驟已用 ${seconds} 秒 共用 ${total} 秒`;
       case "en-XA":
-        return `[${seconds} š öñ ţĥîš šţéþ · ${total} š îñ áļļ ~~~~~~~~~]`;
+        return `[${seconds} š öñ ţĥîš šţéþ ${total} š îñ áļļ ~~~~~~~~~]`;
       case "ar-XB":
-        return `${seconds}‮ s on this step · ‬${total}‮ s in all‬`;
+        return `${seconds}‮ s on this step ‬${total}‮ s in all‬`;
     }
-    return `${seconds} s on this step · ${total} s in all`;
+    return `${seconds} s on this step ${total} s in all`;
   }
   function commandNoticeTitle() {
     switch (currentLanguage()) {
@@ -66022,37 +66022,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function composerHintReplaces() {
     switch (currentLanguage()) {
       case "ar":
-        return `يستبدل ·`;
+        return `يستبدل`;
       case "cs":
-        return `nahradí ·`;
+        return `nahradí`;
       case "de":
-        return `ersetzt ·`;
+        return `ersetzt`;
       case "es":
-        return `reemplaza ·`;
+        return `reemplaza`;
       case "fr":
-        return `remplace ·`;
+        return `remplace`;
       case "ja":
-        return `置き換え ·`;
+        return `置き換え`;
       case "ko":
-        return `대신 보내기 ·`;
+        return `대신 보내기`;
       case "pl":
-        return `zastępuje ·`;
+        return `zastępuje`;
       case "pt-BR":
-        return `substitui ·`;
+        return `substitui`;
       case "ru":
-        return `заменяет ·`;
+        return `заменяет`;
       case "vi":
-        return `thay thế ·`;
+        return `thay thế`;
       case "zh-Hans":
-        return `替换 ·`;
+        return `替换`;
       case "zh-Hant":
-        return `取代 ·`;
+        return `取代`;
       case "en-XA":
-        return `[ŕéþļáçéš · ~~~~]`;
+        return `[ŕéþļáçéš ~~~]`;
       case "ar-XB":
-        return `‮replaces ·‬`;
+        return `‮replaces‬`;
     }
-    return `replaces ·`;
+    return `replaces`;
   }
   function composerHintSendsAsNew() {
     switch (currentLanguage()) {
@@ -71484,37 +71484,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function crewmatePaused() {
     switch (currentLanguage()) {
       case "ar":
-        return `متوقف مؤقتًا · متصفحه بيدك`;
+        return `متوقف مؤقتًا، متصفحه بيدك`;
       case "cs":
-        return `Pozastaveno · jeho prohlížeč máte vy`;
+        return `Pozastaveno, jeho prohlížeč máte vy`;
       case "de":
-        return `Pausiert · du hast seinen Browser`;
+        return `Pausiert, du hast seinen Browser`;
       case "es":
-        return `En pausa · tienes su navegador`;
+        return `En pausa, tienes su navegador`;
       case "fr":
-        return `En pause · vous tenez son navigateur`;
+        return `En pause, vous tenez son navigateur`;
       case "ja":
-        return `一時停止中 · ブラウザはあなたが操作中`;
+        return `一時停止中、ブラウザはあなたが操作中`;
       case "ko":
-        return `멈춤 · 선장님이 브라우저를 쥐고 있어요`;
+        return `멈춤, 선장님이 브라우저를 쥐고 있어요`;
       case "pl":
-        return `Pauza · sterujesz jego przeglądarką`;
+        return `Pauza, sterujesz jego przeglądarką`;
       case "pt-BR":
-        return `Em pausa · você está com o navegador dele`;
+        return `Em pausa, você está com o navegador dele`;
       case "ru":
-        return `На паузе · его браузер у вас`;
+        return `На паузе, его браузер у вас`;
       case "vi":
-        return `Đang tạm dừng · bạn đang giữ trình duyệt của nó`;
+        return `Đang tạm dừng, bạn đang giữ trình duyệt của nó`;
       case "zh-Hans":
-        return `已暂停 · 浏览器由你操作`;
+        return `已暂停，浏览器由你操作`;
       case "zh-Hant":
-        return `已暫停 · 瀏覽器由你操作`;
+        return `已暫停，瀏覽器由你操作`;
       case "en-XA":
-        return `[Þáûšéð · ýöû ĥöļð îţš ƀŕöŵšéŕ ~~~~~~~~~~]`;
+        return `[Þáûšéð, ýöû ĥöļð îţš ƀŕöŵšéŕ ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Paused · you hold its browser‬`;
+        return `‮Paused, you hold its browser‬`;
     }
-    return `Paused · you hold its browser`;
+    return `Paused, you hold its browser`;
   }
   function crewmatePicture() {
     switch (currentLanguage()) {
@@ -76579,130 +76579,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `${count} خطوة أخرى لم تبدأ · لم يتغير شيء على ${computer}`;
+            return `${count} خطوة أخرى لم تبدأ لم يتغير شيء على ${computer}`;
           case "one":
-            return `خطوة أخرى (${count}) لم تبدأ · لم يتغير شيء على ${computer}`;
+            return `خطوة أخرى (${count}) لم تبدأ لم يتغير شيء على ${computer}`;
           case "two":
-            return `خطوتان أخريان (${count}) لم تبدآ · لم يتغير شيء على ${computer}`;
+            return `خطوتان أخريان (${count}) لم تبدآ لم يتغير شيء على ${computer}`;
           case "few":
-            return `${count} خطوات أخرى لم تبدأ · لم يتغير شيء على ${computer}`;
+            return `${count} خطوات أخرى لم تبدأ لم يتغير شيء على ${computer}`;
           case "many":
-            return `${count} خطوة أخرى لم تبدأ · لم يتغير شيء على ${computer}`;
+            return `${count} خطوة أخرى لم تبدأ لم يتغير شيء على ${computer}`;
           default:
-            return `${count} خطوة أخرى لم تبدأ · لم يتغير شيء على ${computer}`;
+            return `${count} خطوة أخرى لم تبدأ لم يتغير شيء على ${computer}`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} další krok nezahájen · na počítači ${computer} se nic nezměnilo`;
+            return `${count} další krok nezahájen na počítači ${computer} se nic nezměnilo`;
           case "few":
-            return `${count} další kroky nezahájeny · na počítači ${computer} se nic nezměnilo`;
+            return `${count} další kroky nezahájeny na počítači ${computer} se nic nezměnilo`;
           case "many":
-            return `${count} dalšího kroku nezahájeno · na počítači ${computer} se nic nezměnilo`;
+            return `${count} dalšího kroku nezahájeno na počítači ${computer} se nic nezměnilo`;
           default:
-            return `${count} dalších kroků nezahájeno · na počítači ${computer} se nic nezměnilo`;
+            return `${count} dalších kroků nezahájeno na počítači ${computer} se nic nezměnilo`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} weiterer Schritt nicht begonnen · auf ${computer} hat sich nichts geändert`;
+            return `${count} weiterer Schritt nicht begonnen auf ${computer} hat sich nichts geändert`;
           default:
-            return `${count} weitere Schritte nicht begonnen · auf ${computer} hat sich nichts geändert`;
+            return `${count} weitere Schritte nicht begonnen auf ${computer} hat sich nichts geändert`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} paso más sin empezar · no cambió nada en ${computer}`;
+            return `${count} paso más sin empezar no cambió nada en ${computer}`;
           case "many":
-            return `${count} pasos más sin empezar · no cambió nada en ${computer}`;
+            return `${count} pasos más sin empezar no cambió nada en ${computer}`;
           default:
-            return `${count} pasos más sin empezar · no cambió nada en ${computer}`;
+            return `${count} pasos más sin empezar no cambió nada en ${computer}`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} étape restante non commencée · rien n'a changé sur ${computer}`;
+            return `${count} étape restante non commencée rien n'a changé sur ${computer}`;
           case "many":
-            return `${count} étapes restantes non commencées · rien n'a changé sur ${computer}`;
+            return `${count} étapes restantes non commencées rien n'a changé sur ${computer}`;
           default:
-            return `${count} étapes restantes non commencées · rien n'a changé sur ${computer}`;
+            return `${count} étapes restantes non commencées rien n'a changé sur ${computer}`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `残り ${count} ステップは未開始 · ${computer} では何も変わっていません`;
+            return `残り ${count} ステップは未開始 ${computer} では何も変わっていません`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `남은 ${count}단계는 시작하지 않음 · ${computer}에서 바뀐 것은 없습니다`;
+            return `남은 ${count}단계는 시작하지 않음 ${computer}에서 바뀐 것은 없습니다`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Nie rozpoczęto jeszcze ${count} kroku · na komputerze ${computer} nic się nie zmieniło`;
+            return `Nie rozpoczęto jeszcze ${count} kroku na komputerze ${computer} nic się nie zmieniło`;
           case "few":
-            return `Nie rozpoczęto jeszcze ${count} kroków · na komputerze ${computer} nic się nie zmieniło`;
+            return `Nie rozpoczęto jeszcze ${count} kroków na komputerze ${computer} nic się nie zmieniło`;
           case "many":
-            return `Nie rozpoczęto jeszcze ${count} kroków · na komputerze ${computer} nic się nie zmieniło`;
+            return `Nie rozpoczęto jeszcze ${count} kroków na komputerze ${computer} nic się nie zmieniło`;
           default:
-            return `Nie rozpoczęto jeszcze ${count} kroku · na komputerze ${computer} nic się nie zmieniło`;
+            return `Nie rozpoczęto jeszcze ${count} kroku na komputerze ${computer} nic się nie zmieniło`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} etapa a mais não iniciada · nada mudou em ${computer}`;
+            return `${count} etapa a mais não iniciada nada mudou em ${computer}`;
           case "many":
-            return `${count} etapas a mais não iniciadas · nada mudou em ${computer}`;
+            return `${count} etapas a mais não iniciadas nada mudou em ${computer}`;
           default:
-            return `${count} etapas a mais não iniciadas · nada mudou em ${computer}`;
+            return `${count} etapas a mais não iniciadas nada mudou em ${computer}`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Ещё ${count} шаг не начат · на компьютере ${computer} ничего не изменилось`;
+            return `Ещё ${count} шаг не начат на компьютере ${computer} ничего не изменилось`;
           case "few":
-            return `Ещё ${count} шага не начаты · на компьютере ${computer} ничего не изменилось`;
+            return `Ещё ${count} шага не начаты на компьютере ${computer} ничего не изменилось`;
           case "many":
-            return `Ещё ${count} шагов не начато · на компьютере ${computer} ничего не изменилось`;
+            return `Ещё ${count} шагов не начато на компьютере ${computer} ничего не изменилось`;
           default:
-            return `Ещё ${count} шага не начаты · на компьютере ${computer} ничего не изменилось`;
+            return `Ещё ${count} шага не начаты на компьютере ${computer} ничего не изменилось`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `Còn ${count} bước chưa bắt đầu · chưa có gì thay đổi trên ${computer}`;
+            return `Còn ${count} bước chưa bắt đầu chưa có gì thay đổi trên ${computer}`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `还有 ${count} 个步骤未开始 · ${computer} 上没有任何改动`;
+            return `还有 ${count} 个步骤未开始 ${computer} 上没有任何改动`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `還有 ${count} 個步驟未開始 · ${computer} 上沒有任何變更`;
+            return `還有 ${count} 個步驟未開始 ${computer} 上沒有任何變更`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[${count} ɱöŕé šţéþ ñöţ šţáŕţéð · ñöţĥîñĝ çĥáñĝéð öñ ${computer} ~~~~~~~~~~~~~~~]`;
+            return `[${count} ɱöŕé šţéþ ñöţ šţáŕţéð ñöţĥîñĝ çĥáñĝéð öñ ${computer} ~~~~~~~~~~~~~~]`;
           default:
-            return `[${count} ɱöŕé šţéþš ñöţ šţáŕţéð · ñöţĥîñĝ çĥáñĝéð öñ ${computer} ~~~~~~~~~~~~~~~]`;
+            return `[${count} ɱöŕé šţéþš ñöţ šţáŕţéð ñöţĥîñĝ çĥáñĝéð öñ ${computer} ~~~~~~~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `${count}‮ more step not started · nothing changed on ‬${computer}`;
+            return `${count}‮ more step not started nothing changed on ‬${computer}`;
           default:
-            return `${count}‮ more steps not started · nothing changed on ‬${computer}`;
+            return `${count}‮ more steps not started nothing changed on ‬${computer}`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `${count} more step not started · nothing changed on ${computer}`;
+        return `${count} more step not started nothing changed on ${computer}`;
       default:
-        return `${count} more steps not started · nothing changed on ${computer}`;
+        return `${count} more steps not started nothing changed on ${computer}`;
     }
   }
   function devicesHomeLeftRunning(input2) {
@@ -76712,130 +76712,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `${count} خطوة أخرى لم تبدأ · يبقى نائب القبطان يعمل على ${computer}`;
+            return `${count} خطوة أخرى لم تبدأ يبقى نائب القبطان يعمل على ${computer}`;
           case "one":
-            return `خطوة أخرى (${count}) لم تبدأ · يبقى نائب القبطان يعمل على ${computer}`;
+            return `خطوة أخرى (${count}) لم تبدأ يبقى نائب القبطان يعمل على ${computer}`;
           case "two":
-            return `خطوتان أخريان (${count}) لم تبدآ · يبقى نائب القبطان يعمل على ${computer}`;
+            return `خطوتان أخريان (${count}) لم تبدآ يبقى نائب القبطان يعمل على ${computer}`;
           case "few":
-            return `${count} خطوات أخرى لم تبدأ · يبقى نائب القبطان يعمل على ${computer}`;
+            return `${count} خطوات أخرى لم تبدأ يبقى نائب القبطان يعمل على ${computer}`;
           case "many":
-            return `${count} خطوة أخرى لم تبدأ · يبقى نائب القبطان يعمل على ${computer}`;
+            return `${count} خطوة أخرى لم تبدأ يبقى نائب القبطان يعمل على ${computer}`;
           default:
-            return `${count} خطوة أخرى لم تبدأ · يبقى نائب القبطان يعمل على ${computer}`;
+            return `${count} خطوة أخرى لم تبدأ يبقى نائب القبطان يعمل على ${computer}`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} další krok nezahájen · váš první důstojník dál běží na počítači ${computer}`;
+            return `${count} další krok nezahájen váš první důstojník dál běží na počítači ${computer}`;
           case "few":
-            return `${count} další kroky nezahájeny · váš první důstojník dál běží na počítači ${computer}`;
+            return `${count} další kroky nezahájeny váš první důstojník dál běží na počítači ${computer}`;
           case "many":
-            return `${count} dalšího kroku nezahájeno · váš první důstojník dál běží na počítači ${computer}`;
+            return `${count} dalšího kroku nezahájeno váš první důstojník dál běží na počítači ${computer}`;
           default:
-            return `${count} dalších kroků nezahájeno · váš první důstojník dál běží na počítači ${computer}`;
+            return `${count} dalších kroků nezahájeno váš první důstojník dál běží na počítači ${computer}`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} weiterer Schritt nicht begonnen · dein erster Offizier läuft auf ${computer} weiter`;
+            return `${count} weiterer Schritt nicht begonnen dein erster Offizier läuft auf ${computer} weiter`;
           default:
-            return `${count} weitere Schritte nicht begonnen · dein erster Offizier läuft auf ${computer} weiter`;
+            return `${count} weitere Schritte nicht begonnen dein erster Offizier läuft auf ${computer} weiter`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} paso más sin empezar · tu primer oficial sigue funcionando en ${computer}`;
+            return `${count} paso más sin empezar tu primer oficial sigue funcionando en ${computer}`;
           case "many":
-            return `${count} pasos más sin empezar · tu primer oficial sigue funcionando en ${computer}`;
+            return `${count} pasos más sin empezar tu primer oficial sigue funcionando en ${computer}`;
           default:
-            return `${count} pasos más sin empezar · tu primer oficial sigue funcionando en ${computer}`;
+            return `${count} pasos más sin empezar tu primer oficial sigue funcionando en ${computer}`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} étape restante non commencée · votre second continue de tourner sur ${computer}`;
+            return `${count} étape restante non commencée votre second continue de tourner sur ${computer}`;
           case "many":
-            return `${count} étapes restantes non commencées · votre second continue de tourner sur ${computer}`;
+            return `${count} étapes restantes non commencées votre second continue de tourner sur ${computer}`;
           default:
-            return `${count} étapes restantes non commencées · votre second continue de tourner sur ${computer}`;
+            return `${count} étapes restantes non commencées votre second continue de tourner sur ${computer}`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `残り ${count} ステップは未開始 · 一等航海士は ${computer} で動き続けます`;
+            return `残り ${count} ステップは未開始 一等航海士は ${computer} で動き続けます`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `남은 ${count}단계는 시작하지 않음 · 일등항해사는 ${computer}에서 계속 실행됩니다`;
+            return `남은 ${count}단계는 시작하지 않음 일등항해사는 ${computer}에서 계속 실행됩니다`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Nie rozpoczęto jeszcze ${count} kroku · twój pierwszy oficer nadal działa na komputerze ${computer}`;
+            return `Nie rozpoczęto jeszcze ${count} kroku twój pierwszy oficer nadal działa na komputerze ${computer}`;
           case "few":
-            return `Nie rozpoczęto jeszcze ${count} kroków · twój pierwszy oficer nadal działa na komputerze ${computer}`;
+            return `Nie rozpoczęto jeszcze ${count} kroków twój pierwszy oficer nadal działa na komputerze ${computer}`;
           case "many":
-            return `Nie rozpoczęto jeszcze ${count} kroków · twój pierwszy oficer nadal działa na komputerze ${computer}`;
+            return `Nie rozpoczęto jeszcze ${count} kroków twój pierwszy oficer nadal działa na komputerze ${computer}`;
           default:
-            return `Nie rozpoczęto jeszcze ${count} kroku · twój pierwszy oficer nadal działa na komputerze ${computer}`;
+            return `Nie rozpoczęto jeszcze ${count} kroku twój pierwszy oficer nadal działa na komputerze ${computer}`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} etapa a mais não iniciada · seu imediato continua rodando em ${computer}`;
+            return `${count} etapa a mais não iniciada seu imediato continua rodando em ${computer}`;
           case "many":
-            return `${count} etapas a mais não iniciadas · seu imediato continua rodando em ${computer}`;
+            return `${count} etapas a mais não iniciadas seu imediato continua rodando em ${computer}`;
           default:
-            return `${count} etapas a mais não iniciadas · seu imediato continua rodando em ${computer}`;
+            return `${count} etapas a mais não iniciadas seu imediato continua rodando em ${computer}`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Ещё ${count} шаг не начат · ваш старпом продолжает работать на компьютере ${computer}`;
+            return `Ещё ${count} шаг не начат ваш старпом продолжает работать на компьютере ${computer}`;
           case "few":
-            return `Ещё ${count} шага не начаты · ваш старпом продолжает работать на компьютере ${computer}`;
+            return `Ещё ${count} шага не начаты ваш старпом продолжает работать на компьютере ${computer}`;
           case "many":
-            return `Ещё ${count} шагов не начато · ваш старпом продолжает работать на компьютере ${computer}`;
+            return `Ещё ${count} шагов не начато ваш старпом продолжает работать на компьютере ${computer}`;
           default:
-            return `Ещё ${count} шага не начаты · ваш старпом продолжает работать на компьютере ${computer}`;
+            return `Ещё ${count} шага не начаты ваш старпом продолжает работать на компьютере ${computer}`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `Còn ${count} bước chưa bắt đầu · thuyền phó của bạn vẫn tiếp tục chạy trên ${computer}`;
+            return `Còn ${count} bước chưa bắt đầu thuyền phó của bạn vẫn tiếp tục chạy trên ${computer}`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `还有 ${count} 个步骤未开始 · 你的大副会在 ${computer} 上继续运行`;
+            return `还有 ${count} 个步骤未开始 你的大副会在 ${computer} 上继续运行`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `還有 ${count} 個步驟未開始 · 你的大副會在 ${computer} 上繼續執行`;
+            return `還有 ${count} 個步驟未開始 你的大副會在 ${computer} 上繼續執行`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[${count} ɱöŕé šţéþ ñöţ šţáŕţéð · ýöûŕ ƒîŕšţ ɱáţé ķééþš ŕûññîñĝ öñ ${computer} ~~~~~~~~~~~~~~~~~~~~]`;
+            return `[${count} ɱöŕé šţéþ ñöţ šţáŕţéð ýöûŕ ƒîŕšţ ɱáţé ķééþš ŕûññîñĝ öñ ${computer} ~~~~~~~~~~~~~~~~~~~]`;
           default:
-            return `[${count} ɱöŕé šţéþš ñöţ šţáŕţéð · ýöûŕ ƒîŕšţ ɱáţé ķééþš ŕûññîñĝ öñ ${computer} ~~~~~~~~~~~~~~~~~~~~]`;
+            return `[${count} ɱöŕé šţéþš ñöţ šţáŕţéð ýöûŕ ƒîŕšţ ɱáţé ķééþš ŕûññîñĝ öñ ${computer} ~~~~~~~~~~~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `${count}‮ more step not started · your first mate keeps running on ‬${computer}`;
+            return `${count}‮ more step not started your first mate keeps running on ‬${computer}`;
           default:
-            return `${count}‮ more steps not started · your first mate keeps running on ‬${computer}`;
+            return `${count}‮ more steps not started your first mate keeps running on ‬${computer}`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `${count} more step not started · your first mate keeps running on ${computer}`;
+        return `${count} more step not started your first mate keeps running on ${computer}`;
       default:
-        return `${count} more steps not started · your first mate keeps running on ${computer}`;
+        return `${count} more steps not started your first mate keeps running on ${computer}`;
     }
   }
   function devicesHomeLinger(input2) {
@@ -80774,37 +80774,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `بدأ ${time2} · متوقف مؤقتًا منذ ${paused}`;
+        return `بدأ ${time2}، متوقف مؤقتًا منذ ${paused}`;
       case "cs":
-        return `Zahájeno v ${time2} · pozastaveno v ${paused}`;
+        return `Zahájeno v ${time2}, pozastaveno v ${paused}`;
       case "de":
-        return `Gestartet ${time2} · pausiert seit ${paused}`;
+        return `Gestartet ${time2}, pausiert seit ${paused}`;
       case "es":
-        return `Empezó a las ${time2} · en pausa desde las ${paused}`;
+        return `Empezó a las ${time2}, en pausa desde las ${paused}`;
       case "fr":
-        return `Commencé à ${time2} · en pause depuis ${paused}`;
+        return `Commencé à ${time2}, en pause depuis ${paused}`;
       case "ja":
-        return `${time2} に開始 · ${paused} から一時停止中`;
+        return `${time2} に開始、${paused} から一時停止中`;
       case "ko":
-        return `${time2}에 시작 · ${paused}부터 멈춤`;
+        return `${time2}에 시작, ${paused}부터 멈춤`;
       case "pl":
-        return `Początek: ${time2} · pauza od ${paused}`;
+        return `Początek: ${time2}, pauza od ${paused}`;
       case "pt-BR":
-        return `Começou às ${time2} · pausado desde ${paused}`;
+        return `Começou às ${time2}, pausado desde ${paused}`;
       case "ru":
-        return `Начат в ${time2} · пауза с ${paused}`;
+        return `Начат в ${time2}, пауза с ${paused}`;
       case "vi":
-        return `Bắt đầu lúc ${time2} · tạm dừng từ ${paused}`;
+        return `Bắt đầu lúc ${time2}, tạm dừng từ ${paused}`;
       case "zh-Hans":
-        return `${time2} 开始 · ${paused} 起暂停`;
+        return `${time2} 开始，${paused} 起暂停`;
       case "zh-Hant":
-        return `${time2} 開始 · ${paused} 起暫停`;
+        return `${time2} 開始，${paused} 起暫停`;
       case "en-XA":
-        return `[Šţáŕţéð ${time2} · þáûšéð áţ ${paused} ~~~~~~~]`;
+        return `[Šţáŕţéð ${time2}, þáûšéð áţ ${paused} ~~~~~~~]`;
       case "ar-XB":
-        return `‮Started ‬${time2}‮ · paused at ‬${paused}`;
+        return `‮Started ‬${time2}‮, paused at ‬${paused}`;
     }
-    return `Started ${time2} · paused at ${paused}`;
+    return `Started ${time2}, paused at ${paused}`;
   }
   function devicesMovePanelPausedFor(input2) {
     const duration2 = input2.duration;
@@ -85328,37 +85328,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function devicesRemoteLineCatchingUp() {
     switch (currentLanguage()) {
       case "ar":
-        return `· يلحق`;
+        return `يلحق`;
       case "cs":
-        return `· doplňuje se`;
+        return `doplňuje se`;
       case "de":
-        return `· holt auf`;
+        return `holt auf`;
       case "es":
-        return `· poniéndose al día`;
+        return `poniéndose al día`;
       case "fr":
-        return `· rattrapage`;
+        return `rattrapage`;
       case "ja":
-        return `· 追いつき中`;
+        return `追いつき中`;
       case "ko":
-        return `· 따라잡는 중`;
+        return `따라잡는 중`;
       case "pl":
-        return `· nadrabia zaległości`;
+        return `nadrabia zaległości`;
       case "pt-BR":
-        return `· atualizando`;
+        return `atualizando`;
       case "ru":
-        return `· загружает изменения`;
+        return `загружает изменения`;
       case "vi":
-        return `· đang cập nhật`;
+        return `đang cập nhật`;
       case "zh-Hans":
-        return `· 正在追上`;
+        return `正在追上`;
       case "zh-Hant":
-        return `· 正在追上`;
+        return `正在追上`;
       case "en-XA":
-        return `[· çáţçĥîñĝ ûþ ~~~~~]`;
+        return `[çáţçĥîñĝ ûþ ~~~~]`;
       case "ar-XB":
-        return `‮· catching up‬`;
+        return `‮catching up‬`;
     }
-    return `· catching up`;
+    return `catching up`;
   }
   function devicesRemoteLineOutOfReach() {
     switch (currentLanguage()) {
@@ -85398,72 +85398,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function devicesRemoteLineOutOfReachSince() {
     switch (currentLanguage()) {
       case "ar":
-        return `خارج المتناول · منذ`;
+        return `خارج المتناول، منذ`;
       case "cs":
-        return `je mimo dosah · od`;
+        return `je mimo dosah od`;
       case "de":
-        return `ist außer Reichweite · seit`;
+        return `ist außer Reichweite seit`;
       case "es":
-        return `está fuera de alcance · desde`;
+        return `está fuera de alcance desde`;
       case "fr":
-        return `est hors de portée · depuis`;
+        return `est hors de portée depuis`;
       case "ja":
-        return `と連絡がつきません · 最終`;
+        return `と連絡がつきません、最終`;
       case "ko":
-        return `연락 닿지 않음 · 마지막 연락`;
+        return `연락 닿지 않음, 마지막 연락`;
       case "pl":
-        return `jest poza zasięgiem · od`;
+        return `jest poza zasięgiem od`;
       case "pt-BR":
-        return `está fora de alcance · desde`;
+        return `está fora de alcance desde`;
       case "ru":
-        return `вне досягаемости · с`;
+        return `вне досягаемости с`;
       case "vi":
-        return `đang ngoài tầm với · từ`;
+        return `đang ngoài tầm với từ`;
       case "zh-Hans":
-        return `无法联系 · 自`;
+        return `无法联系，自`;
       case "zh-Hant":
-        return `連絡不上 · 自`;
+        return `連絡不上，自`;
       case "en-XA":
-        return `[îš öûţ öƒ ŕéáçĥ · šîñçé ~~~~~~~~]`;
+        return `[îš öûţ öƒ ŕéáçĥ šîñçé ~~~~~~~]`;
       case "ar-XB":
-        return `‮is out of reach · since‬`;
+        return `‮is out of reach since‬`;
     }
-    return `is out of reach · since`;
+    return `is out of reach since`;
   }
   function devicesRemoteLineReadOnly() {
     switch (currentLanguage()) {
       case "ar":
-        return `· للقراءة فقط`;
+        return `للقراءة فقط`;
       case "cs":
-        return `· jen pro čtení`;
+        return `jen pro čtení`;
       case "de":
-        return `· nur lesen`;
+        return `nur lesen`;
       case "es":
-        return `· solo lectura`;
+        return `solo lectura`;
       case "fr":
-        return `· lecture seule`;
+        return `lecture seule`;
       case "ja":
-        return `· 閲覧のみ`;
+        return `閲覧のみ`;
       case "ko":
-        return `· 읽기 전용`;
+        return `읽기 전용`;
       case "pl":
-        return `· tylko do odczytu`;
+        return `tylko do odczytu`;
       case "pt-BR":
-        return `· somente leitura`;
+        return `somente leitura`;
       case "ru":
-        return `· только чтение`;
+        return `только чтение`;
       case "vi":
-        return `· chỉ đọc`;
+        return `chỉ đọc`;
       case "zh-Hans":
-        return `· 只读`;
+        return `只读`;
       case "zh-Hant":
-        return `· 唯讀`;
+        return `唯讀`;
       case "en-XA":
-        return `[· ŕéáð öñļý ~~~~]`;
+        return `[ŕéáð öñļý ~~~]`;
       case "ar-XB":
-        return `‮· read only‬`;
+        return `‮read only‬`;
     }
-    return `· read only`;
+    return `read only`;
   }
   function devicesRemoteOutOfReach(input2) {
     const name = input2.name;
@@ -91598,108 +91598,108 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function feedByCaptain() {
     switch (currentLanguage()) {
       case "ar":
-        return `القبطان · `;
+        return `القبطان `;
       case "cs":
-        return `Kapitán · `;
+        return `Kapitán `;
       case "de":
-        return `Kapitän · `;
+        return `Kapitän `;
       case "es":
-        return `Capitán · `;
+        return `Capitán `;
       case "fr":
-        return `Capitaine · `;
+        return `Capitaine `;
       case "ja":
-        return `船長 · `;
+        return `船長 `;
       case "ko":
-        return `선장 · `;
+        return `선장 `;
       case "pl":
-        return `Kapitan · `;
+        return `Kapitan `;
       case "pt-BR":
-        return `Capitão · `;
+        return `Capitão `;
       case "ru":
-        return `Капитан · `;
+        return `Капитан `;
       case "vi":
-        return `Thuyền trưởng · `;
+        return `Thuyền trưởng `;
       case "zh-Hans":
-        return `船长 · `;
+        return `船长 `;
       case "zh-Hant":
-        return `船長 · `;
+        return `船長 `;
       case "en-XA":
-        return `[Çáþţáîñ ·  ~~~~]`;
+        return `[Çáþţáîñ  ~~~]`;
       case "ar-XB":
-        return `‮Captain · ‬`;
+        return `‮Captain ‬`;
     }
-    return `Captain · `;
+    return `Captain `;
   }
   function feedByCaptainInPanel(input2) {
     const panel = input2.panel;
     switch (currentLanguage()) {
       case "ar":
-        return `القبطان، في لوحة ${panel} · `;
+        return `القبطان، في لوحة ${panel} `;
       case "cs":
-        return `Kapitán, v panelu ${panel} · `;
+        return `Kapitán, v panelu ${panel} `;
       case "de":
-        return `Kapitän, im Panel ${panel} · `;
+        return `Kapitän, im Panel ${panel} `;
       case "es":
-        return `Capitán, en el panel ${panel} · `;
+        return `Capitán, en el panel ${panel} `;
       case "fr":
-        return `Capitaine, dans le panneau ${panel} · `;
+        return `Capitaine, dans le panneau ${panel} `;
       case "ja":
-        return `船長（${panel} パネル）· `;
+        return `船長（${panel} パネル） `;
       case "ko":
-        return `선장, ${panel} 패널에서 · `;
+        return `선장, ${panel} 패널에서 `;
       case "pl":
-        return `Kapitan, w panelu ${panel} · `;
+        return `Kapitan, w panelu ${panel} `;
       case "pt-BR":
-        return `Capitão, no painel ${panel} · `;
+        return `Capitão, no painel ${panel} `;
       case "ru":
-        return `Капитан, в панели ${panel} · `;
+        return `Капитан, в панели ${panel} `;
       case "vi":
-        return `Thuyền trưởng, trong bảng ${panel} · `;
+        return `Thuyền trưởng, trong bảng ${panel} `;
       case "zh-Hans":
-        return `船长，在 ${panel} 面板中 · `;
+        return `船长，在 ${panel} 面板中 `;
       case "zh-Hant":
-        return `船長，在 ${panel} 面板中 · `;
+        return `船長，在 ${panel} 面板中 `;
       case "en-XA":
-        return `[Çáþţáîñ, îñ ţĥé ${panel} þáñéļ ·  ~~~~~~~~~]`;
+        return `[Çáþţáîñ, îñ ţĥé ${panel} þáñéļ  ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Captain, in the ‬${panel}‮ panel · ‬`;
+        return `‮Captain, in the ‬${panel}‮ panel ‬`;
     }
-    return `Captain, in the ${panel} panel · `;
+    return `Captain, in the ${panel} panel `;
   }
   function feedByFirstMate() {
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان · `;
+        return `نائب القبطان `;
       case "cs":
-        return `První důstojník · `;
+        return `První důstojník `;
       case "de":
-        return `Erster Offizier · `;
+        return `Erster Offizier `;
       case "es":
-        return `Primer oficial · `;
+        return `Primer oficial `;
       case "fr":
-        return `Second · `;
+        return `Second `;
       case "ja":
-        return `一等航海士 · `;
+        return `一等航海士 `;
       case "ko":
-        return `일등항해사 · `;
+        return `일등항해사 `;
       case "pl":
-        return `Pierwszy oficer · `;
+        return `Pierwszy oficer `;
       case "pt-BR":
-        return `Imediato · `;
+        return `Imediato `;
       case "ru":
-        return `Старпом · `;
+        return `Старпом `;
       case "vi":
-        return `Thuyền phó · `;
+        return `Thuyền phó `;
       case "zh-Hans":
-        return `大副 · `;
+        return `大副 `;
       case "zh-Hant":
-        return `大副 · `;
+        return `大副 `;
       case "en-XA":
-        return `[Ƒîŕšţ ɱáţé ·  ~~~~~]`;
+        return `[Ƒîŕšţ ɱáţé  ~~~~]`;
       case "ar-XB":
-        return `‮First mate · ‬`;
+        return `‮First mate ‬`;
     }
-    return `First mate · `;
+    return `First mate `;
   }
   function feedCaptainImage() {
     switch (currentLanguage()) {
@@ -91776,74 +91776,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const text = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `القبطان · ${text}`;
+        return `القبطان ${text}`;
       case "cs":
-        return `Kapitán · ${text}`;
+        return `Kapitán ${text}`;
       case "de":
-        return `Kapitän · ${text}`;
+        return `Kapitän ${text}`;
       case "es":
-        return `Capitán · ${text}`;
+        return `Capitán ${text}`;
       case "fr":
-        return `Capitaine · ${text}`;
+        return `Capitaine ${text}`;
       case "ja":
-        return `船長 · ${text}`;
+        return `船長 ${text}`;
       case "ko":
-        return `선장 · ${text}`;
+        return `선장 ${text}`;
       case "pl":
-        return `Kapitan · ${text}`;
+        return `Kapitan ${text}`;
       case "pt-BR":
-        return `Capitão · ${text}`;
+        return `Capitão ${text}`;
       case "ru":
-        return `Капитан · ${text}`;
+        return `Капитан ${text}`;
       case "vi":
-        return `Thuyền trưởng · ${text}`;
+        return `Thuyền trưởng ${text}`;
       case "zh-Hans":
-        return `船长 · ${text}`;
+        return `船长 ${text}`;
       case "zh-Hant":
-        return `船長 · ${text}`;
+        return `船長 ${text}`;
       case "en-XA":
-        return `[Çáþţáîñ · ${text} ~~~~]`;
+        return `[Çáþţáîñ ${text} ~~~]`;
       case "ar-XB":
-        return `‮Captain · ‬${text}`;
+        return `‮Captain ‬${text}`;
     }
-    return `Captain · ${text}`;
+    return `Captain ${text}`;
   }
   function feedCaptainSetInPanel(input2) {
     const panel = input2.panel;
     const text = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `القبطان، في لوحة ${panel} · ${text}`;
+        return `القبطان، في لوحة ${panel} ${text}`;
       case "cs":
-        return `Kapitán, v panelu ${panel} · ${text}`;
+        return `Kapitán, v panelu ${panel} ${text}`;
       case "de":
-        return `Kapitän, im Panel ${panel} · ${text}`;
+        return `Kapitän, im Panel ${panel} ${text}`;
       case "es":
-        return `Capitán, en el panel ${panel} · ${text}`;
+        return `Capitán, en el panel ${panel} ${text}`;
       case "fr":
-        return `Capitaine, dans le panneau ${panel} · ${text}`;
+        return `Capitaine, dans le panneau ${panel} ${text}`;
       case "ja":
-        return `船長（${panel} パネル）· ${text}`;
+        return `船長（${panel} パネル） ${text}`;
       case "ko":
-        return `선장, ${panel} 패널에서 · ${text}`;
+        return `선장, ${panel} 패널에서 ${text}`;
       case "pl":
-        return `Kapitan, w panelu ${panel} · ${text}`;
+        return `Kapitan, w panelu ${panel} ${text}`;
       case "pt-BR":
-        return `Capitão, no painel ${panel} · ${text}`;
+        return `Capitão, no painel ${panel} ${text}`;
       case "ru":
-        return `Капитан, в панели ${panel} · ${text}`;
+        return `Капитан, в панели ${panel} ${text}`;
       case "vi":
-        return `Thuyền trưởng, trong bảng ${panel} · ${text}`;
+        return `Thuyền trưởng, trong bảng ${panel} ${text}`;
       case "zh-Hans":
-        return `船长，在 ${panel} 面板中 · ${text}`;
+        return `船长，在 ${panel} 面板中 ${text}`;
       case "zh-Hant":
-        return `船長，在 ${panel} 面板中 · ${text}`;
+        return `船長，在 ${panel} 面板中 ${text}`;
       case "en-XA":
-        return `[Çáþţáîñ, îñ ţĥé ${panel} þáñéļ · ${text} ~~~~~~~~~]`;
+        return `[Çáþţáîñ, îñ ţĥé ${panel} þáñéļ ${text} ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Captain, in the ‬${panel}‮ panel · ‬${text}`;
+        return `‮Captain, in the ‬${panel}‮ panel ‬${text}`;
     }
-    return `Captain, in the ${panel} panel · ${text}`;
+    return `Captain, in the ${panel} panel ${text}`;
   }
   function feedCardView(input2) {
     const computer = input2.computer;
@@ -91851,37 +91851,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const who = input2.who;
     switch (currentLanguage()) {
       case "ar":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "cs":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "de":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "es":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "fr":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "ja":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "ko":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "pl":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "pt-BR":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "ru":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "vi":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "zh-Hans":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "zh-Hant":
-        return `${who}${computer} · ${view}`;
+        return `${who}${computer} ${view}`;
       case "en-XA":
-        return `[${who}${computer} · ${view} ~]`;
+        return `[${who}${computer} ${view} ~]`;
       case "ar-XB":
-        return `${who}${computer}‮ · ‬${view}`;
+        return `${who}${computer}‮ ‬${view}`;
     }
-    return `${who}${computer} · ${view}`;
+    return `${who}${computer} ${view}`;
   }
   function feedCareQuick() {
     switch (currentLanguage()) {
@@ -94594,73 +94594,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `القرص يمتلئ · ${computer}`;
+        return `القرص يمتلئ ${computer}`;
       case "cs":
-        return `Disk se plní · ${computer}`;
+        return `Disk se plní ${computer}`;
       case "de":
-        return `Datenträger füllt sich · ${computer}`;
+        return `Datenträger füllt sich ${computer}`;
       case "es":
-        return `El disco se está llenando · ${computer}`;
+        return `El disco se está llenando ${computer}`;
       case "fr":
-        return `Le disque se remplit · ${computer}`;
+        return `Le disque se remplit ${computer}`;
       case "ja":
-        return `ディスクの空き容量が減少中 · ${computer}`;
+        return `ディスクの空き容量が減少中 ${computer}`;
       case "ko":
-        return `디스크가 차고 있음 · ${computer}`;
+        return `디스크가 차고 있음 ${computer}`;
       case "pl":
-        return `Dysk się zapełnia · ${computer}`;
+        return `Dysk się zapełnia ${computer}`;
       case "pt-BR":
-        return `O disco está enchendo · ${computer}`;
+        return `O disco está enchendo ${computer}`;
       case "ru":
-        return `Диск заполняется · ${computer}`;
+        return `Диск заполняется ${computer}`;
       case "vi":
-        return `Ổ đĩa sắp đầy · ${computer}`;
+        return `Ổ đĩa sắp đầy ${computer}`;
       case "zh-Hans":
-        return `磁盘空间正在耗尽 · ${computer}`;
+        return `磁盘空间正在耗尽 ${computer}`;
       case "zh-Hant":
-        return `磁碟空間正在耗盡 · ${computer}`;
+        return `磁碟空間正在耗盡 ${computer}`;
       case "en-XA":
-        return `[Ðîšķ ƒîļļîñĝ · ${computer} ~~~~~]`;
+        return `[Ðîšķ ƒîļļîñĝ ${computer} ~~~~~]`;
       case "ar-XB":
-        return `‮Disk filling · ‬${computer}`;
+        return `‮Disk filling ‬${computer}`;
     }
-    return `Disk filling · ${computer}`;
+    return `Disk filling ${computer}`;
   }
   function feedDiskLow(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `مساحة القرص منخفضة · ${computer}`;
+        return `مساحة القرص منخفضة ${computer}`;
       case "cs":
-        return `Málo místa na disku · ${computer}`;
+        return `Málo místa na disku ${computer}`;
       case "de":
-        return `Wenig freier Speicherplatz · ${computer}`;
+        return `Wenig freier Speicherplatz ${computer}`;
       case "es":
-        return `Poco espacio en disco · ${computer}`;
+        return `Poco espacio en disco ${computer}`;
       case "fr":
-        return `Peu d’espace disque · ${computer}`;
+        return `Peu d’espace disque ${computer}`;
       case "ja":
-        return `ディスクの空き容量が不足 · ${computer}`;
+        return `ディスクの空き容量が不足 ${computer}`;
       case "ko":
-        return `디스크 공간 부족 · ${computer}`;
+        return `디스크 공간 부족 ${computer}`;
       case "pl":
-        return `Mało miejsca na dysku · ${computer}`;
+        return `Mało miejsca na dysku ${computer}`;
       case "pt-BR":
-        return `Pouco espaço em disco · ${computer}`;
+        return `Pouco espaço em disco ${computer}`;
       case "ru":
-        return `Мало места на диске · ${computer}`;
+        return `Мало места на диске ${computer}`;
       case "vi":
-        return `Ổ đĩa gần hết dung lượng · ${computer}`;
+        return `Ổ đĩa gần hết dung lượng ${computer}`;
       case "zh-Hans":
-        return `磁盘空间不足 · ${computer}`;
+        return `磁盘空间不足 ${computer}`;
       case "zh-Hant":
-        return `磁碟空間不足 · ${computer}`;
+        return `磁碟空間不足 ${computer}`;
       case "en-XA":
-        return `[Ðîšķ ļöŵ · ${computer} ~~~~]`;
+        return `[Ðîšķ ļöŵ ${computer} ~~~]`;
       case "ar-XB":
-        return `‮Disk low · ‬${computer}`;
+        return `‮Disk low ‬${computer}`;
     }
-    return `Disk low · ${computer}`;
+    return `Disk low ${computer}`;
   }
   function feedDiskWriterPaused(input2) {
     const program2 = input2.program;
@@ -94775,111 +94775,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `المشروع ${name} · يستخدم الآن الإعدادات في ملفه ‎.infinitary/settings.json‎ عند ${commit}.`;
+        return `المشروع ${name}: يستخدم الآن الإعدادات في ملفه ‎.infinitary/settings.json‎ عند ${commit}.`;
       case "cs":
-        return `Projekt ${name} · teď používá nastavení ze svého souboru .infinitary/settings.json v commitu ${commit}.`;
+        return `Projekt ${name}: teď používá nastavení ze svého souboru .infinitary/settings.json v commitu ${commit}.`;
       case "de":
-        return `Projekt ${name} · verwendet jetzt die Einstellungen in seiner .infinitary/settings.json bei ${commit}.`;
+        return `Projekt ${name}: verwendet jetzt die Einstellungen in seiner .infinitary/settings.json bei ${commit}.`;
       case "es":
-        return `Proyecto ${name} · ahora usa los ajustes de su .infinitary/settings.json en ${commit}.`;
+        return `Proyecto ${name}: ahora usa los ajustes de su .infinitary/settings.json en ${commit}.`;
       case "fr":
-        return `Projet ${name} · utilise désormais les réglages de son .infinitary/settings.json à ${commit}.`;
+        return `Projet ${name} : utilise désormais les réglages de son .infinitary/settings.json à ${commit}.`;
       case "ja":
-        return `プロジェクト ${name} · ${commit} 時点の .infinitary/settings.json の設定を使うようになりました。`;
+        return `プロジェクト ${name}：${commit} 時点の .infinitary/settings.json の設定を使うようになりました。`;
       case "ko":
-        return `프로젝트 ${name} · 이제 ${commit} 시점의 .infinitary/settings.json 설정을 사용합니다.`;
+        return `프로젝트 ${name}: 이제 ${commit} 시점의 .infinitary/settings.json 설정을 사용합니다.`;
       case "pl":
-        return `Projekt ${name} · używa teraz ustawień z pliku .infinitary/settings.json w wersji ${commit}.`;
+        return `Projekt ${name}: używa teraz ustawień z pliku .infinitary/settings.json w wersji ${commit}.`;
       case "pt-BR":
-        return `Projeto ${name} · agora usa as configurações do seu .infinitary/settings.json em ${commit}.`;
+        return `Projeto ${name}: agora usa as configurações do seu .infinitary/settings.json em ${commit}.`;
       case "ru":
-        return `Проект ${name} · теперь использует настройки из своего .infinitary/settings.json в версии ${commit}.`;
+        return `Проект ${name}: теперь использует настройки из своего .infinitary/settings.json в версии ${commit}.`;
       case "vi":
-        return `Dự án ${name} · hiện đang dùng cài đặt trong tệp .infinitary/settings.json tại ${commit}.`;
+        return `Dự án ${name}: hiện đang dùng cài đặt trong tệp .infinitary/settings.json tại ${commit}.`;
       case "zh-Hans":
-        return `项目 ${name} · 现在使用 ${commit} 处其 .infinitary/settings.json 中的设置。`;
+        return `项目 ${name}：现在使用 ${commit} 处其 .infinitary/settings.json 中的设置。`;
       case "zh-Hant":
-        return `專案 ${name} · 現在使用 ${commit} 處其 .infinitary/settings.json 中的設定。`;
+        return `專案 ${name}：現在使用 ${commit} 處其 .infinitary/settings.json 中的設定。`;
       case "en-XA":
-        return `[Þŕöĵéçţ ${name} · ñöŵ ûšéš ţĥé šéţţîñĝš îñ îţš .îñƒîñîţáŕý/šéţţîñĝš.ĵšöñ áţ ${commit}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þŕöĵéçţ ${name}: ñöŵ ûšéš ţĥé šéţţîñĝš îñ îţš .îñƒîñîţáŕý/šéţţîñĝš.ĵšöñ áţ ${commit}. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Project ‬${name}‮ · now uses the settings in its .infinitary/settings.json at ‬${commit}‮.‬`;
+        return `‮Project ‬${name}‮: now uses the settings in its .infinitary/settings.json at ‬${commit}‮.‬`;
     }
-    return `Project ${name} · now uses the settings in its .infinitary/settings.json at ${commit}.`;
+    return `Project ${name}: now uses the settings in its .infinitary/settings.json at ${commit}.`;
   }
   function feedFileSettingsCleared(input2) {
     const commit = input2.commit;
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `المشروع ${name} · لم يعد ملفه ‎.infinitary/settings.json‎ عند ${commit} يضبط شيئًا، لذا تعود إعدادات المشروع المحفوظة للتطبيق.`;
+        return `المشروع ${name}: لم يعد ملفه ‎.infinitary/settings.json‎ عند ${commit} يضبط شيئًا، لذا تعود إعدادات المشروع المحفوظة للتطبيق.`;
       case "cs":
-        return `Projekt ${name} · jeho soubor .infinitary/settings.json v commitu ${commit} teď nic nenastavuje, takže znovu platí vlastní uložené nastavení projektu.`;
+        return `Projekt ${name}: jeho soubor .infinitary/settings.json v commitu ${commit} teď nic nenastavuje, takže znovu platí vlastní uložené nastavení projektu.`;
       case "de":
-        return `Projekt ${name} · seine .infinitary/settings.json bei ${commit} legt nichts mehr fest, daher gelten wieder die gespeicherten Einstellungen des Projekts.`;
+        return `Projekt ${name}: seine .infinitary/settings.json bei ${commit} legt nichts mehr fest, daher gelten wieder die gespeicherten Einstellungen des Projekts.`;
       case "es":
-        return `Proyecto ${name} · su .infinitary/settings.json en ${commit} ya no establece nada, así que vuelven a aplicarse los ajustes guardados del proyecto.`;
+        return `Proyecto ${name}: su .infinitary/settings.json en ${commit} ya no establece nada, así que vuelven a aplicarse los ajustes guardados del proyecto.`;
       case "fr":
-        return `Projet ${name} · son .infinitary/settings.json à ${commit} ne fixe plus rien, donc les réglages enregistrés du projet s’appliquent à nouveau.`;
+        return `Projet ${name} : son .infinitary/settings.json à ${commit} ne fixe plus rien, donc les réglages enregistrés du projet s’appliquent à nouveau.`;
       case "ja":
-        return `プロジェクト ${name} · ${commit} 時点の .infinitary/settings.json は何も設定していないため、プロジェクトに保存された設定が再び適用されます。`;
+        return `プロジェクト ${name}：${commit} 時点の .infinitary/settings.json は何も設定していないため、プロジェクトに保存された設定が再び適用されます。`;
       case "ko":
-        return `프로젝트 ${name} · ${commit} 시점의 .infinitary/settings.json이 아무것도 설정하지 않으므로 프로젝트에 저장된 설정이 다시 적용됩니다.`;
+        return `프로젝트 ${name}: ${commit} 시점의 .infinitary/settings.json이 아무것도 설정하지 않으므로 프로젝트에 저장된 설정이 다시 적용됩니다.`;
       case "pl":
-        return `Projekt ${name} · plik .infinitary/settings.json w wersji ${commit} niczego już nie ustawia, więc znów obowiązują zapisane ustawienia samego projektu.`;
+        return `Projekt ${name}: plik .infinitary/settings.json w wersji ${commit} niczego już nie ustawia, więc znów obowiązują zapisane ustawienia samego projektu.`;
       case "pt-BR":
-        return `Projeto ${name} · seu .infinitary/settings.json em ${commit} não define mais nada, então as configurações salvas do projeto voltam a valer.`;
+        return `Projeto ${name}: seu .infinitary/settings.json em ${commit} não define mais nada, então as configurações salvas do projeto voltam a valer.`;
       case "ru":
-        return `Проект ${name} · его .infinitary/settings.json на коммите ${commit} теперь ничего не задаёт, поэтому снова действуют настройки, сохранённые для проекта.`;
+        return `Проект ${name}: его .infinitary/settings.json на коммите ${commit} теперь ничего не задаёт, поэтому снова действуют настройки, сохранённые для проекта.`;
       case "vi":
-        return `Dự án ${name} · tệp .infinitary/settings.json tại ${commit} hiện không đặt mục nào, nên cài đặt đã lưu của dự án được áp dụng lại.`;
+        return `Dự án ${name}: tệp .infinitary/settings.json tại ${commit} hiện không đặt mục nào, nên cài đặt đã lưu của dự án được áp dụng lại.`;
       case "zh-Hans":
-        return `项目 ${name} · 其 ${commit} 处的 .infinitary/settings.json 不再设置任何内容，因此项目自己保存的设置重新生效。`;
+        return `项目 ${name}：其 ${commit} 处的 .infinitary/settings.json 不再设置任何内容，因此项目自己保存的设置重新生效。`;
       case "zh-Hant":
-        return `專案 ${name} · 其 ${commit} 處的 .infinitary/settings.json 不再設定任何內容，因此專案自己儲存的設定重新生效。`;
+        return `專案 ${name}：其 ${commit} 處的 .infinitary/settings.json 不再設定任何內容，因此專案自己儲存的設定重新生效。`;
       case "en-XA":
-        return `[Þŕöĵéçţ ${name} · îţš .îñƒîñîţáŕý/šéţţîñĝš.ĵšöñ áţ ${commit} šéţš ñöţĥîñĝ ñöŵ, šö ţĥé þŕöĵéçţ'š öŵñ šáṽéð šéţţîñĝš áþþļý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þŕöĵéçţ ${name}: îţš .îñƒîñîţáŕý/šéţţîñĝš.ĵšöñ áţ ${commit} šéţš ñöţĥîñĝ ñöŵ, šö ţĥé þŕöĵéçţ'š öŵñ šáṽéð šéţţîñĝš áþþļý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Project ‬${name}‮ · its .infinitary/settings.json at ‬${commit}‮ sets nothing now, so the project's own saved settings apply again.‬`;
+        return `‮Project ‬${name}‮: its .infinitary/settings.json at ‬${commit}‮ sets nothing now, so the project's own saved settings apply again.‬`;
     }
-    return `Project ${name} · its .infinitary/settings.json at ${commit} sets nothing now, so the project's own saved settings apply again.`;
+    return `Project ${name}: its .infinitary/settings.json at ${commit} sets nothing now, so the project's own saved settings apply again.`;
   }
   function feedFileSettingsWaiting(input2) {
     const commit = input2.commit;
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `المشروع ${name} · تغيّر ملفه ‎.infinitary/settings.json‎ عند ${commit} في تغيير لم تدمجه. طبّقه من الإعدادات ← المشاريع.`;
+        return `المشروع ${name}: تغيّر ملفه ‎.infinitary/settings.json‎ عند ${commit} في تغيير لم تدمجه. طبّقه من الإعدادات ← المشاريع.`;
       case "cs":
-        return `Projekt ${name} · jeho soubor .infinitary/settings.json se změnil v commitu ${commit}, ve změně sloučené bez vás. Použijte ho v Nastavení → Projekty.`;
+        return `Projekt ${name}: jeho soubor .infinitary/settings.json se změnil v commitu ${commit}, ve změně sloučené bez vás. Použijte ho v Nastavení → Projekty.`;
       case "de":
-        return `Projekt ${name} · seine .infinitary/settings.json wurde bei ${commit} in einer Änderung geändert, die du nicht zusammengeführt hast. Übernimm sie unter Einstellungen → Projekte.`;
+        return `Projekt ${name}: seine .infinitary/settings.json wurde bei ${commit} in einer Änderung geändert, die du nicht zusammengeführt hast. Übernimm sie unter Einstellungen → Projekte.`;
       case "es":
-        return `Proyecto ${name} · su .infinitary/settings.json cambió en ${commit} en un cambio que no fusionaste. Aplícalo en Configuración → Proyectos.`;
+        return `Proyecto ${name}: su .infinitary/settings.json cambió en ${commit} en un cambio que no fusionaste. Aplícalo en Configuración → Proyectos.`;
       case "fr":
-        return `Projet ${name} · son .infinitary/settings.json a changé à ${commit} dans une modification que tu n’as pas fusionnée. Applique-la dans Réglages → Projets.`;
+        return `Projet ${name} : son .infinitary/settings.json a changé à ${commit} dans une modification que tu n’as pas fusionnée. Applique-la dans Réglages → Projets.`;
       case "ja":
-        return `プロジェクト ${name} · .infinitary/settings.json が、あなたがマージしていない変更の ${commit} で変わりました。設定 → プロジェクトで適用してください。`;
+        return `プロジェクト ${name}：.infinitary/settings.json が、あなたがマージしていない変更の ${commit} で変わりました。設定 → プロジェクトで適用してください。`;
       case "ko":
-        return `프로젝트 ${name} · .infinitary/settings.json이 병합하지 않은 변경의 ${commit}에서 바뀌었습니다. 설정 → 프로젝트에서 적용하세요.`;
+        return `프로젝트 ${name}: .infinitary/settings.json이 병합하지 않은 변경의 ${commit}에서 바뀌었습니다. 설정 → 프로젝트에서 적용하세요.`;
       case "pl":
-        return `Projekt ${name} · plik .infinitary/settings.json zmienił się w wersji ${commit}, w zmianie scalonej nie przez ciebie. Zastosuj go w sekcji Ustawienia → Projekty.`;
+        return `Projekt ${name}: plik .infinitary/settings.json zmienił się w wersji ${commit}, w zmianie scalonej nie przez ciebie. Zastosuj go w sekcji Ustawienia → Projekty.`;
       case "pt-BR":
-        return `Projeto ${name} · seu .infinitary/settings.json mudou em ${commit} numa alteração que você não mesclou. Aplique-a em Ajustes → Projetos.`;
+        return `Projeto ${name}: seu .infinitary/settings.json mudou em ${commit} numa alteração que você não mesclou. Aplique-a em Ajustes → Projetos.`;
       case "ru":
-        return `Проект ${name} · его .infinitary/settings.json изменился на коммите ${commit} в изменении, которое вы не сливали. Примените его в разделе Настройки → Проекты.`;
+        return `Проект ${name}: его .infinitary/settings.json изменился на коммите ${commit} в изменении, которое вы не сливали. Примените его в разделе Настройки → Проекты.`;
       case "vi":
-        return `Dự án ${name} · tệp .infinitary/settings.json đã thay đổi tại ${commit} trong một thay đổi bạn chưa gộp. Hãy áp dụng trong Cài đặt → Dự án.`;
+        return `Dự án ${name}: tệp .infinitary/settings.json đã thay đổi tại ${commit} trong một thay đổi bạn chưa gộp. Hãy áp dụng trong Cài đặt → Dự án.`;
       case "zh-Hans":
-        return `项目 ${name} · 其 .infinitary/settings.json 在你未合并的更改中于 ${commit} 处发生了变化。请在 设置 → 项目 中应用。`;
+        return `项目 ${name}：其 .infinitary/settings.json 在你未合并的更改中于 ${commit} 处发生了变化。请在 设置 → 项目 中应用。`;
       case "zh-Hant":
-        return `專案 ${name} · 其 .infinitary/settings.json 在你未合併的變更中於 ${commit} 處發生了變化。請在 設定 → 專案 中套用。`;
+        return `專案 ${name}：其 .infinitary/settings.json 在你未合併的變更中於 ${commit} 處發生了變化。請在 設定 → 專案 中套用。`;
       case "en-XA":
-        return `[Þŕöĵéçţ ${name} · îţš .îñƒîñîţáŕý/šéţţîñĝš.ĵšöñ çĥáñĝéð áţ ${commit} îñ á çĥáñĝé ýöû ðîð ñöţ ɱéŕĝé. Åþþļý îţ îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þŕöĵéçţ ${name}: îţš .îñƒîñîţáŕý/šéţţîñĝš.ĵšöñ çĥáñĝéð áţ ${commit} îñ á çĥáñĝé ýöû ðîð ñöţ ɱéŕĝé. Åþþļý îţ îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Project ‬${name}‮ · its .infinitary/settings.json changed at ‬${commit}‮ in a change you did not merge. Apply it in Settings → Projects.‬`;
+        return `‮Project ‬${name}‮: its .infinitary/settings.json changed at ‬${commit}‮ in a change you did not merge. Apply it in Settings → Projects.‬`;
     }
-    return `Project ${name} · its .infinitary/settings.json changed at ${commit} in a change you did not merge. Apply it in Settings → Projects.`;
+    return `Project ${name}: its .infinitary/settings.json changed at ${commit} in a change you did not merge. Apply it in Settings → Projects.`;
   }
   function feedFinished() {
     switch (currentLanguage()) {
@@ -94994,37 +94994,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const problem = input2.problem;
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان · مشكلة: ${problem}`;
+        return `نائب القبطان مشكلة: ${problem}`;
       case "cs":
-        return `První důstojník · problém: ${problem}`;
+        return `První důstojník problém: ${problem}`;
       case "de":
-        return `Erster Offizier · Problem: ${problem}`;
+        return `Erster Offizier Problem: ${problem}`;
       case "es":
-        return `Primer oficial · problema: ${problem}`;
+        return `Primer oficial problema: ${problem}`;
       case "fr":
-        return `Second · problème : ${problem}`;
+        return `Second problème : ${problem}`;
       case "ja":
-        return `一等航海士 · 問題：${problem}`;
+        return `一等航海士 問題：${problem}`;
       case "ko":
-        return `일등항해사 · 문제: ${problem}`;
+        return `일등항해사 문제: ${problem}`;
       case "pl":
-        return `Pierwszy oficer · problem: ${problem}`;
+        return `Pierwszy oficer problem: ${problem}`;
       case "pt-BR":
-        return `Imediato · problema: ${problem}`;
+        return `Imediato problema: ${problem}`;
       case "ru":
-        return `Старпом · проблема: ${problem}`;
+        return `Старпом проблема: ${problem}`;
       case "vi":
-        return `Thuyền phó · sự cố: ${problem}`;
+        return `Thuyền phó sự cố: ${problem}`;
       case "zh-Hans":
-        return `大副 · 问题：${problem}`;
+        return `大副 问题：${problem}`;
       case "zh-Hant":
-        return `大副 · 問題：${problem}`;
+        return `大副 問題：${problem}`;
       case "en-XA":
-        return `[Ƒîŕšţ ɱáţé · þŕöƀļéɱ: ${problem} ~~~~~~~~]`;
+        return `[Ƒîŕšţ ɱáţé þŕöƀļéɱ: ${problem} ~~~~~~~]`;
       case "ar-XB":
-        return `‮First mate · problem: ‬${problem}`;
+        return `‮First mate problem: ‬${problem}`;
     }
-    return `First mate · problem: ${problem}`;
+    return `First mate problem: ${problem}`;
   }
   function feedFirstMateRenewedInstructions(input2) {
     const model = input2.model;
@@ -95103,37 +95103,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const text = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان · ${text}`;
+        return `نائب القبطان ${text}`;
       case "cs":
-        return `První důstojník · ${text}`;
+        return `První důstojník ${text}`;
       case "de":
-        return `Erster Offizier · ${text}`;
+        return `Erster Offizier ${text}`;
       case "es":
-        return `Primer oficial · ${text}`;
+        return `Primer oficial ${text}`;
       case "fr":
-        return `Second · ${text}`;
+        return `Second ${text}`;
       case "ja":
-        return `一等航海士 · ${text}`;
+        return `一等航海士 ${text}`;
       case "ko":
-        return `일등항해사 · ${text}`;
+        return `일등항해사 ${text}`;
       case "pl":
-        return `Pierwszy oficer · ${text}`;
+        return `Pierwszy oficer ${text}`;
       case "pt-BR":
-        return `Imediato · ${text}`;
+        return `Imediato ${text}`;
       case "ru":
-        return `Старпом · ${text}`;
+        return `Старпом ${text}`;
       case "vi":
-        return `Thuyền phó · ${text}`;
+        return `Thuyền phó ${text}`;
       case "zh-Hans":
-        return `大副 · ${text}`;
+        return `大副 ${text}`;
       case "zh-Hant":
-        return `大副 · ${text}`;
+        return `大副 ${text}`;
       case "en-XA":
-        return `[Ƒîŕšţ ɱáţé · ${text} ~~~~~]`;
+        return `[Ƒîŕšţ ɱáţé ${text} ~~~~]`;
       case "ar-XB":
-        return `‮First mate · ‬${text}`;
+        return `‮First mate ‬${text}`;
     }
-    return `First mate · ${text}`;
+    return `First mate ${text}`;
   }
   function feedFirstmateStepFiled(input2) {
     const change = input2.change;
@@ -95820,74 +95820,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `المشروع ${name} · يطلب فحوصات طلبات السحب من جديد: عمل ${check} على ${change}.`;
+        return `المشروع ${name}: يطلب فحوصات طلبات السحب من جديد: عمل ${check} على ${change}.`;
       case "cs":
-        return `Projekt ${name} · znovu vyžaduje kontroly pull requestů: kontrola ${check} proběhla na změně ${change}.`;
+        return `Projekt ${name}: znovu vyžaduje kontroly pull requestů: kontrola ${check} proběhla na změně ${change}.`;
       case "de":
-        return `Projekt ${name} · verlangt wieder Überprüfungen für Pull Requests: ${check} lief auf ${change}.`;
+        return `Projekt ${name}: verlangt wieder Überprüfungen für Pull Requests: ${check} lief auf ${change}.`;
       case "es":
-        return `Proyecto ${name} · vuelve a exigir comprobaciones: ${check} se ejecutó en ${change}.`;
+        return `Proyecto ${name}: vuelve a exigir comprobaciones: ${check} se ejecutó en ${change}.`;
       case "fr":
-        return `Projet ${name} · exige de nouveau les vérifications : ${check} s’est exécutée sur ${change}.`;
+        return `Projet ${name} : exige de nouveau les vérifications : ${check} s’est exécutée sur ${change}.`;
       case "ja":
-        return `プロジェクト ${name} · プルリクエストのチェックを再び必須にしました：${change}で${check}が実行されました。`;
+        return `プロジェクト ${name}：プルリクエストのチェックを再び必須にしました：${change}で${check}が実行されました。`;
       case "ko":
-        return `프로젝트 ${name} · 끌어오기 요청 검사를 다시 요구해요: ${change}에서 ${check}가 실행됐어요.`;
+        return `프로젝트 ${name}: 끌어오기 요청 검사를 다시 요구해요: ${change}에서 ${check}가 실행됐어요.`;
       case "pl":
-        return `Projekt ${name} · znów wymaga kontroli pull requestów: kontrola ${check} uruchomiła się na zmianie ${change}.`;
+        return `Projekt ${name}: znów wymaga kontroli pull requestów: kontrola ${check} uruchomiła się na zmianie ${change}.`;
       case "pt-BR":
-        return `Projeto ${name} · volta a exigir verificações: ${check} rodou em ${change}.`;
+        return `Projeto ${name}: volta a exigir verificações: ${check} rodou em ${change}.`;
       case "ru":
-        return `Проект ${name} · снова требует проверок пул-реквестов: проверка ${check} выполнена для ${change}.`;
+        return `Проект ${name}: снова требует проверок пул-реквестов: проверка ${check} выполнена для ${change}.`;
       case "vi":
-        return `Dự án ${name} · lại yêu cầu các kiểm tra cho pull request: ${check} đã chạy trên ${change}.`;
+        return `Dự án ${name}: lại yêu cầu các kiểm tra cho pull request: ${check} đã chạy trên ${change}.`;
       case "zh-Hans":
-        return `项目 ${name} · 重新要求拉取请求检查：${check} 在 ${change} 上运行了。`;
+        return `项目 ${name}：重新要求拉取请求检查：${check} 在 ${change} 上运行了。`;
       case "zh-Hant":
-        return `專案 ${name} · 重新要求 pull request 檢查：${check} 在 ${change} 上執行了。`;
+        return `專案 ${name}：重新要求 pull request 檢查：${check} 在 ${change} 上執行了。`;
       case "en-XA":
-        return `[Þŕöĵéçţ ${name} · ŕéǫûîŕéš þûļļ ŕéǫûéšţ çĥéçķš áĝáîñ: ${check} ŕáñ öñ ${change}. ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þŕöĵéçţ ${name}: ŕéǫûîŕéš þûļļ ŕéǫûéšţ çĥéçķš áĝáîñ: ${check} ŕáñ öñ ${change}. ~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Project ‬${name}‮ · requires pull request checks again: ‬${check}‮ ran on ‬${change}‮.‬`;
+        return `‮Project ‬${name}‮: requires pull request checks again: ‬${check}‮ ran on ‬${change}‮.‬`;
     }
-    return `Project ${name} · requires pull request checks again: ${check} ran on ${change}.`;
+    return `Project ${name}: requires pull request checks again: ${check} ran on ${change}.`;
   }
   function feedNoChecksRecorded(input2) {
     const name = input2.name;
     const task = input2.task;
     switch (currentLanguage()) {
       case "ar":
-        return `المشروع ${name} · لا يشغّل فحوصات طلبات السحب، كما وجد فرد طاقم ${task}. تُدمج تغييراته دون انتظار الفحوصات.`;
+        return `المشروع ${name}: لا يشغّل فحوصات طلبات السحب، كما وجد فرد طاقم ${task}. تُدمج تغييراته دون انتظار الفحوصات.`;
       case "cs":
-        return `Projekt ${name} · nespouští žádné kontroly pull requestů, jak zjistil člen posádky úkolu ${task}. Jeho změny se slučují bez čekání na kontroly.`;
+        return `Projekt ${name}: nespouští žádné kontroly pull requestů, jak zjistil člen posádky úkolu ${task}. Jeho změny se slučují bez čekání na kontroly.`;
       case "de":
-        return `Projekt ${name} · führt keine Überprüfungen für Pull Requests aus, wie das Crewmitglied von ${task} feststellte. Seine Änderungen werden ohne Warten auf Überprüfungen zusammengeführt.`;
+        return `Projekt ${name}: führt keine Überprüfungen für Pull Requests aus, wie das Crewmitglied von ${task} feststellte. Seine Änderungen werden ohne Warten auf Überprüfungen zusammengeführt.`;
       case "es":
-        return `Proyecto ${name} · no ejecuta comprobaciones en las solicitudes de incorporación de cambios, según encontró el tripulante de ${task}. Sus cambios se fusionan sin esperar comprobaciones.`;
+        return `Proyecto ${name}: no ejecuta comprobaciones en las solicitudes de incorporación de cambios, según encontró el tripulante de ${task}. Sus cambios se fusionan sin esperar comprobaciones.`;
       case "fr":
-        return `Projet ${name} · n’exécute aucune vérification de demande de tirage, comme l’a constaté l’équipier de ${task}. Ses modifications sont fusionnées sans attendre de vérifications.`;
+        return `Projet ${name} : n’exécute aucune vérification de demande de tirage, comme l’a constaté l’équipier de ${task}. Ses modifications sont fusionnées sans attendre de vérifications.`;
       case "ja":
-        return `プロジェクト ${name} · ${task}の乗組員が確認したとおり、プルリクエストのチェックを実行しません。変更はチェックを待たずにマージされます。`;
+        return `プロジェクト ${name}：${task}の乗組員が確認したとおり、プルリクエストのチェックを実行しません。変更はチェックを待たずにマージされます。`;
       case "ko":
-        return `프로젝트 ${name} · ${task}의 선원이 확인한 대로 끌어오기 요청 검사를 실행하지 않아요. 변경은 검사를 기다리지 않고 병합돼요.`;
+        return `프로젝트 ${name}: ${task}의 선원이 확인한 대로 끌어오기 요청 검사를 실행하지 않아요. 변경은 검사를 기다리지 않고 병합돼요.`;
       case "pl":
-        return `Projekt ${name} · nie uruchamia kontroli pull requestów, co ustalił członek załogi zadania ${task}. Jego zmiany są scalane bez czekania na kontrole.`;
+        return `Projekt ${name}: nie uruchamia kontroli pull requestów, co ustalił członek załogi zadania ${task}. Jego zmiany są scalane bez czekania na kontrole.`;
       case "pt-BR":
-        return `Projeto ${name} · não roda verificações nas solicitações de pull, como o tripulante de ${task} constatou. Suas alterações são mescladas sem esperar verificações.`;
+        return `Projeto ${name}: não roda verificações nas solicitações de pull, como o tripulante de ${task} constatou. Suas alterações são mescladas sem esperar verificações.`;
       case "ru":
-        return `Проект ${name} · не запускает проверок пул-реквестов — это выяснил член экипажа задачи ${task}. Его изменения сливаются без ожидания проверок.`;
+        return `Проект ${name}: не запускает проверок пул-реквестов — это выяснил член экипажа задачи ${task}. Его изменения сливаются без ожидания проверок.`;
       case "vi":
-        return `Dự án ${name} · không chạy các kiểm tra cho pull request, như thủy thủ của ${task} đã ghi nhận. Các thay đổi của dự án sẽ được gộp mà không chờ kiểm tra.`;
+        return `Dự án ${name}: không chạy các kiểm tra cho pull request, như thủy thủ của ${task} đã ghi nhận. Các thay đổi của dự án sẽ được gộp mà không chờ kiểm tra.`;
       case "zh-Hans":
-        return `项目 ${name} · 不运行拉取请求检查，这是 ${task} 的船员发现的。它的改动不等检查就会合并。`;
+        return `项目 ${name}：不运行拉取请求检查，这是 ${task} 的船员发现的。它的改动不等检查就会合并。`;
       case "zh-Hant":
-        return `專案 ${name} · 不執行 pull request 檢查，這是 ${task} 的船員發現的。它的變更不等檢查就會合併。`;
+        return `專案 ${name}：不執行 pull request 檢查，這是 ${task} 的船員發現的。它的變更不等檢查就會合併。`;
       case "en-XA":
-        return `[Þŕöĵéçţ ${name} · ŕûñš ñö þûļļ ŕéǫûéšţ çĥéçķš, áš ţĥé çŕéŵɱáţé öƒ ${task} ƒöûñð. Îţš çĥáñĝéš ɱéŕĝé ŵîţĥöûţ ŵáîţîñĝ ƒöŕ çĥéçķš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þŕöĵéçţ ${name}: ŕûñš ñö þûļļ ŕéǫûéšţ çĥéçķš, áš ţĥé çŕéŵɱáţé öƒ ${task} ƒöûñð. Îţš çĥáñĝéš ɱéŕĝé ŵîţĥöûţ ŵáîţîñĝ ƒöŕ çĥéçķš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Project ‬${name}‮ · runs no pull request checks, as the crewmate of ‬${task}‮ found. Its changes merge without waiting for checks.‬`;
+        return `‮Project ‬${name}‮: runs no pull request checks, as the crewmate of ‬${task}‮ found. Its changes merge without waiting for checks.‬`;
     }
-    return `Project ${name} · runs no pull request checks, as the crewmate of ${task} found. Its changes merge without waiting for checks.`;
+    return `Project ${name}: runs no pull request checks, as the crewmate of ${task} found. Its changes merge without waiting for checks.`;
   }
   function feedNoted(input2) {
     const text = input2.text;
@@ -96185,37 +96185,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const text = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان · خصّص: ${text}`;
+        return `نائب القبطان خصّص: ${text}`;
       case "cs":
-        return `První důstojník · přizpůsobeno: ${text}`;
+        return `První důstojník přizpůsobeno: ${text}`;
       case "de":
-        return `Erster Offizier · personalisiert: ${text}`;
+        return `Erster Offizier personalisiert: ${text}`;
       case "es":
-        return `Primer oficial · personalizó: ${text}`;
+        return `Primer oficial personalizó: ${text}`;
       case "fr":
-        return `Second · personnalisé : ${text}`;
+        return `Second personnalisé : ${text}`;
       case "ja":
-        return `一等航海士 · パーソナライズ：${text}`;
+        return `一等航海士 パーソナライズ：${text}`;
       case "ko":
-        return `일등항해사 · 맞춤 설정: ${text}`;
+        return `일등항해사 맞춤 설정: ${text}`;
       case "pl":
-        return `Pierwszy oficer · spersonalizowano: ${text}`;
+        return `Pierwszy oficer spersonalizowano: ${text}`;
       case "pt-BR":
-        return `Imediato · personalizou: ${text}`;
+        return `Imediato personalizou: ${text}`;
       case "ru":
-        return `Старпом · персонализация: ${text}`;
+        return `Старпом персонализация: ${text}`;
       case "vi":
-        return `Thuyền phó · đã cá nhân hóa: ${text}`;
+        return `Thuyền phó đã cá nhân hóa: ${text}`;
       case "zh-Hans":
-        return `大副 · 已个性化：${text}`;
+        return `大副 已个性化：${text}`;
       case "zh-Hant":
-        return `大副 · 已個人化：${text}`;
+        return `大副 已個人化：${text}`;
       case "en-XA":
-        return `[Ƒîŕšţ ɱáţé · þéŕšöñáļîžéð: ${text} ~~~~~~~~~]`;
+        return `[Ƒîŕšţ ɱáţé þéŕšöñáļîžéð: ${text} ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮First mate · personalized: ‬${text}`;
+        return `‮First mate personalized: ‬${text}`;
     }
-    return `First mate · personalized: ${text}`;
+    return `First mate personalized: ${text}`;
   }
   function feedProblem(input2) {
     const problem = input2.problem;
@@ -96437,37 +96437,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const total = input2.total;
     switch (currentLanguage()) {
       case "ar":
-        return `اكتمل ${done}/${total} من الأجزاء · ${title}`;
+        return `اكتمل ${done}/${total} من الأجزاء ${title}`;
       case "cs":
-        return `Hotové části: ${done}/${total} · ${title}`;
+        return `Hotové části: ${done}/${total} ${title}`;
       case "de":
-        return `${done}/${total} Teile erledigt · ${title}`;
+        return `${done}/${total} Teile erledigt ${title}`;
       case "es":
-        return `${done}/${total} partes hechas · ${title}`;
+        return `${done}/${total} partes hechas ${title}`;
       case "fr":
-        return `${done}/${total} parties terminées · ${title}`;
+        return `${done}/${total} parties terminées ${title}`;
       case "ja":
-        return `${done}/${total} パート完了 · ${title}`;
+        return `${done}/${total} パート完了 ${title}`;
       case "ko":
-        return `${done}/${total}개 부분 완료 · ${title}`;
+        return `${done}/${total}개 부분 완료 ${title}`;
       case "pl":
-        return `Ukończone części: ${done}/${total} · ${title}`;
+        return `Ukończone części: ${done}/${total} ${title}`;
       case "pt-BR":
-        return `${done}/${total} partes concluídas · ${title}`;
+        return `${done}/${total} partes concluídas ${title}`;
       case "ru":
-        return `Готово частей: ${done}/${total} · ${title}`;
+        return `Готово частей: ${done}/${total} ${title}`;
       case "vi":
-        return `${done}/${total} phần xong · ${title}`;
+        return `${done}/${total} phần xong ${title}`;
       case "zh-Hans":
-        return `已完成 ${done}/${total} 个部分 · ${title}`;
+        return `已完成 ${done}/${total} 个部分 ${title}`;
       case "zh-Hant":
-        return `已完成 ${done}/${total} 個部分 · ${title}`;
+        return `已完成 ${done}/${total} 個部分 ${title}`;
       case "en-XA":
-        return `[${done}/${total} þáŕţš ðöñé · ${title} ~~~~~]`;
+        return `[${done}/${total} þáŕţš ðöñé ${title} ~~~~~]`;
       case "ar-XB":
-        return `${done}‮/‬${total}‮ parts done · ‬${title}`;
+        return `${done}‮/‬${total}‮ parts done ‬${title}`;
     }
-    return `${done}/${total} parts done · ${title}`;
+    return `${done}/${total} parts done ${title}`;
   }
   function feedProgramPartsStopped(input2) {
     const done = input2.done;
@@ -96476,111 +96476,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const total = input2.total;
     switch (currentLanguage()) {
       case "ar":
-        return `اكتمل ${done}/${total} من الأجزاء · توقف ${stopped} · ${title}`;
+        return `اكتمل ${done}/${total} من الأجزاء توقف ${stopped} ${title}`;
       case "cs":
-        return `Hotové části: ${done}/${total} · zastaveno: ${stopped} · ${title}`;
+        return `Hotové části: ${done}/${total} zastaveno: ${stopped} ${title}`;
       case "de":
-        return `${done}/${total} Teile erledigt · ${stopped} gestoppt · ${title}`;
+        return `${done}/${total} Teile erledigt ${stopped} gestoppt ${title}`;
       case "es":
-        return `${done}/${total} partes hechas · detenidas: ${stopped} · ${title}`;
+        return `${done}/${total} partes hechas detenidas: ${stopped} ${title}`;
       case "fr":
-        return `${done}/${total} parties terminées · ${stopped} arrêtées · ${title}`;
+        return `${done}/${total} parties terminées ${stopped} arrêtées ${title}`;
       case "ja":
-        return `${done}/${total} パート完了 · ${stopped}件停止 · ${title}`;
+        return `${done}/${total} パート完了 ${stopped}件停止 ${title}`;
       case "ko":
-        return `${done}/${total}개 부분 완료 · ${stopped}개 중지 · ${title}`;
+        return `${done}/${total}개 부분 완료 ${stopped}개 중지 ${title}`;
       case "pl":
-        return `Ukończone części: ${done}/${total} · zatrzymane: ${stopped} · ${title}`;
+        return `Ukończone części: ${done}/${total} zatrzymane: ${stopped} ${title}`;
       case "pt-BR":
-        return `${done}/${total} partes concluídas · ${stopped} paradas · ${title}`;
+        return `${done}/${total} partes concluídas ${stopped} paradas ${title}`;
       case "ru":
-        return `Готово частей: ${done}/${total} · остановлено: ${stopped} · ${title}`;
+        return `Готово частей: ${done}/${total} остановлено: ${stopped} ${title}`;
       case "vi":
-        return `${done}/${total} phần xong · ${stopped} đã dừng · ${title}`;
+        return `${done}/${total} phần xong ${stopped} đã dừng ${title}`;
       case "zh-Hans":
-        return `已完成 ${done}/${total} 个部分 · ${stopped} 个已停止 · ${title}`;
+        return `已完成 ${done}/${total} 个部分 ${stopped} 个已停止 ${title}`;
       case "zh-Hant":
-        return `已完成 ${done}/${total} 個部分 · ${stopped} 個已停止 · ${title}`;
+        return `已完成 ${done}/${total} 個部分 ${stopped} 個已停止 ${title}`;
       case "en-XA":
-        return `[${done}/${total} þáŕţš ðöñé · ${stopped} šţöþþéð · ${title} ~~~~~~~~~]`;
+        return `[${done}/${total} þáŕţš ðöñé ${stopped} šţöþþéð ${title} ~~~~~~~~]`;
       case "ar-XB":
-        return `${done}‮/‬${total}‮ parts done · ‬${stopped}‮ stopped · ‬${title}`;
+        return `${done}‮/‬${total}‮ parts done ‬${stopped}‮ stopped ‬${title}`;
     }
-    return `${done}/${total} parts done · ${stopped} stopped · ${title}`;
+    return `${done}/${total} parts done ${stopped} stopped ${title}`;
   }
   function feedProjectCloned(input2) {
     const name = input2.name;
     const who = input2.who;
     switch (currentLanguage()) {
       case "ar":
-        return `${who}المشروع ${name} · استُنسخ`;
+        return `${who}المشروع ${name} استُنسخ`;
       case "cs":
-        return `${who}Projekt ${name} · naklonován`;
+        return `${who}Projekt ${name} naklonován`;
       case "de":
-        return `${who}Projekt ${name} · geklont`;
+        return `${who}Projekt ${name} geklont`;
       case "es":
-        return `${who}Proyecto ${name} · clonado`;
+        return `${who}Proyecto ${name} clonado`;
       case "fr":
-        return `${who}Projet ${name} · cloné`;
+        return `${who}Projet ${name} cloné`;
       case "ja":
-        return `${who}プロジェクト ${name} · クローン済み`;
+        return `${who}プロジェクト ${name} クローン済み`;
       case "ko":
-        return `${who}프로젝트 ${name} · 복제됨`;
+        return `${who}프로젝트 ${name} 복제됨`;
       case "pl":
-        return `${who}Projekt ${name} · sklonowano`;
+        return `${who}Projekt ${name} sklonowano`;
       case "pt-BR":
-        return `${who}Projeto ${name} · clonado`;
+        return `${who}Projeto ${name} clonado`;
       case "ru":
-        return `${who}Проект ${name} · клонирован`;
+        return `${who}Проект ${name} клонирован`;
       case "vi":
-        return `${who}Dự án ${name} · đã clone`;
+        return `${who}Dự án ${name} đã clone`;
       case "zh-Hans":
-        return `${who}项目 ${name} · 已克隆`;
+        return `${who}项目 ${name} 已克隆`;
       case "zh-Hant":
-        return `${who}專案 ${name} · 已複製`;
+        return `${who}專案 ${name} 已複製`;
       case "en-XA":
-        return `[${who}Þŕöĵéçţ ${name} · çļöñéð ~~~~~~]`;
+        return `[${who}Þŕöĵéçţ ${name} çļöñéð ~~~~~]`;
       case "ar-XB":
-        return `${who}‮Project ‬${name}‮ · cloned‬`;
+        return `${who}‮Project ‬${name}‮ cloned‬`;
     }
-    return `${who}Project ${name} · cloned`;
+    return `${who}Project ${name} cloned`;
   }
   function feedProjectCreated(input2) {
     const name = input2.name;
     const who = input2.who;
     switch (currentLanguage()) {
       case "ar":
-        return `${who}المشروع ${name} · أُنشئ`;
+        return `${who}المشروع ${name} أُنشئ`;
       case "cs":
-        return `${who}Projekt ${name} · vytvořen`;
+        return `${who}Projekt ${name} vytvořen`;
       case "de":
-        return `${who}Projekt ${name} · erstellt`;
+        return `${who}Projekt ${name} erstellt`;
       case "es":
-        return `${who}Proyecto ${name} · creado`;
+        return `${who}Proyecto ${name} creado`;
       case "fr":
-        return `${who}Projet ${name} · créé`;
+        return `${who}Projet ${name} créé`;
       case "ja":
-        return `${who}プロジェクト ${name} · 作成済み`;
+        return `${who}プロジェクト ${name} 作成済み`;
       case "ko":
-        return `${who}프로젝트 ${name} · 만듦`;
+        return `${who}프로젝트 ${name} 만듦`;
       case "pl":
-        return `${who}Projekt ${name} · utworzono`;
+        return `${who}Projekt ${name} utworzono`;
       case "pt-BR":
-        return `${who}Projeto ${name} · criado`;
+        return `${who}Projeto ${name} criado`;
       case "ru":
-        return `${who}Проект ${name} · создан`;
+        return `${who}Проект ${name} создан`;
       case "vi":
-        return `${who}Dự án ${name} · đã tạo`;
+        return `${who}Dự án ${name} đã tạo`;
       case "zh-Hans":
-        return `${who}项目 ${name} · 已创建`;
+        return `${who}项目 ${name} 已创建`;
       case "zh-Hant":
-        return `${who}專案 ${name} · 已建立`;
+        return `${who}專案 ${name} 已建立`;
       case "en-XA":
-        return `[${who}Þŕöĵéçţ ${name} · çŕéáţéð ~~~~~~]`;
+        return `[${who}Þŕöĵéçţ ${name} çŕéáţéð ~~~~~~]`;
       case "ar-XB":
-        return `${who}‮Project ‬${name}‮ · created‬`;
+        return `${who}‮Project ‬${name}‮ created‬`;
     }
-    return `${who}Project ${name} · created`;
+    return `${who}Project ${name} created`;
   }
   function feedProjectFolderBack(input2) {
     const branch = input2.branch;
@@ -96659,74 +96659,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const who = input2.who;
     switch (currentLanguage()) {
       case "ar":
-        return `${who}المشروع ${name} · رُبط`;
+        return `${who}المشروع ${name} رُبط`;
       case "cs":
-        return `${who}Projekt ${name} · propojen`;
+        return `${who}Projekt ${name} propojen`;
       case "de":
-        return `${who}Projekt ${name} · verknüpft`;
+        return `${who}Projekt ${name} verknüpft`;
       case "es":
-        return `${who}Proyecto ${name} · vinculado`;
+        return `${who}Proyecto ${name} vinculado`;
       case "fr":
-        return `${who}Projet ${name} · lié`;
+        return `${who}Projet ${name} lié`;
       case "ja":
-        return `${who}プロジェクト ${name} · リンク済み`;
+        return `${who}プロジェクト ${name} リンク済み`;
       case "ko":
-        return `${who}프로젝트 ${name} · 연결됨`;
+        return `${who}프로젝트 ${name} 연결됨`;
       case "pl":
-        return `${who}Projekt ${name} · połączono`;
+        return `${who}Projekt ${name} połączono`;
       case "pt-BR":
-        return `${who}Projeto ${name} · vinculado`;
+        return `${who}Projeto ${name} vinculado`;
       case "ru":
-        return `${who}Проект ${name} · подключён`;
+        return `${who}Проект ${name} подключён`;
       case "vi":
-        return `${who}Dự án ${name} · đã liên kết`;
+        return `${who}Dự án ${name} đã liên kết`;
       case "zh-Hans":
-        return `${who}项目 ${name} · 已关联`;
+        return `${who}项目 ${name} 已关联`;
       case "zh-Hant":
-        return `${who}專案 ${name} · 已連結`;
+        return `${who}專案 ${name} 已連結`;
       case "en-XA":
-        return `[${who}Þŕöĵéçţ ${name} · ļîñķéð ~~~~~~]`;
+        return `[${who}Þŕöĵéçţ ${name} ļîñķéð ~~~~~]`;
       case "ar-XB":
-        return `${who}‮Project ‬${name}‮ · linked‬`;
+        return `${who}‮Project ‬${name}‮ linked‬`;
     }
-    return `${who}Project ${name} · linked`;
+    return `${who}Project ${name} linked`;
   }
   function feedProjectRemoved(input2) {
     const name = input2.name;
     const who = input2.who;
     switch (currentLanguage()) {
       case "ar":
-        return `${who}المشروع ${name} · أُزيل`;
+        return `${who}المشروع ${name} أُزيل`;
       case "cs":
-        return `${who}Projekt ${name} · odebrán`;
+        return `${who}Projekt ${name} odebrán`;
       case "de":
-        return `${who}Projekt ${name} · entfernt`;
+        return `${who}Projekt ${name} entfernt`;
       case "es":
-        return `${who}Proyecto ${name} · quitado`;
+        return `${who}Proyecto ${name} quitado`;
       case "fr":
-        return `${who}Projet ${name} · retiré`;
+        return `${who}Projet ${name} retiré`;
       case "ja":
-        return `${who}プロジェクト ${name} · 削除済み`;
+        return `${who}プロジェクト ${name} 削除済み`;
       case "ko":
-        return `${who}프로젝트 ${name} · 제거됨`;
+        return `${who}프로젝트 ${name} 제거됨`;
       case "pl":
-        return `${who}Projekt ${name} · usunięto`;
+        return `${who}Projekt ${name} usunięto`;
       case "pt-BR":
-        return `${who}Projeto ${name} · removido`;
+        return `${who}Projeto ${name} removido`;
       case "ru":
-        return `${who}Проект ${name} · удалён`;
+        return `${who}Проект ${name} удалён`;
       case "vi":
-        return `${who}Dự án ${name} · đã gỡ bỏ`;
+        return `${who}Dự án ${name} đã gỡ bỏ`;
       case "zh-Hans":
-        return `${who}项目 ${name} · 已移除`;
+        return `${who}项目 ${name} 已移除`;
       case "zh-Hant":
-        return `${who}專案 ${name} · 已移除`;
+        return `${who}專案 ${name} 已移除`;
       case "en-XA":
-        return `[${who}Þŕöĵéçţ ${name} · ŕéɱöṽéð ~~~~~~]`;
+        return `[${who}Þŕöĵéçţ ${name} ŕéɱöṽéð ~~~~~~]`;
       case "ar-XB":
-        return `${who}‮Project ‬${name}‮ · removed‬`;
+        return `${who}‮Project ‬${name}‮ removed‬`;
     }
-    return `${who}Project ${name} · removed`;
+    return `${who}Project ${name} removed`;
   }
   function feedProjectRepositoryAdded(input2) {
     const name = input2.name;
@@ -96734,37 +96734,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const who = input2.who;
     switch (currentLanguage()) {
       case "ar":
-        return `${who}المشروع ${project} · أُضيف ${name}`;
+        return `${who}المشروع ${project} أُضيف ${name}`;
       case "cs":
-        return `${who}Projekt ${project} · přidán repozitář ${name}`;
+        return `${who}Projekt ${project} přidán repozitář ${name}`;
       case "de":
-        return `${who}Projekt ${project} · ${name} hinzugefügt`;
+        return `${who}Projekt ${project} ${name} hinzugefügt`;
       case "es":
-        return `${who}Proyecto ${project} · se agregó ${name}`;
+        return `${who}Proyecto ${project} se agregó ${name}`;
       case "fr":
-        return `${who}Projet ${project} · ${name} ajouté`;
+        return `${who}Projet ${project} ${name} ajouté`;
       case "ja":
-        return `${who}プロジェクト ${project} · ${name} を追加`;
+        return `${who}プロジェクト ${project} ${name} を追加`;
       case "ko":
-        return `${who}프로젝트 ${project} · ${name} 추가됨`;
+        return `${who}프로젝트 ${project} ${name} 추가됨`;
       case "pl":
-        return `${who}Projekt ${project} · dodano repozytorium ${name}`;
+        return `${who}Projekt ${project} dodano repozytorium ${name}`;
       case "pt-BR":
-        return `${who}Projeto ${project} · ${name} adicionado`;
+        return `${who}Projeto ${project} ${name} adicionado`;
       case "ru":
-        return `${who}Проект ${project} · добавлен репозиторий ${name}`;
+        return `${who}Проект ${project} добавлен репозиторий ${name}`;
       case "vi":
-        return `${who}Dự án ${project} · đã thêm ${name}`;
+        return `${who}Dự án ${project} đã thêm ${name}`;
       case "zh-Hans":
-        return `${who}项目 ${project} · 已添加 ${name}`;
+        return `${who}项目 ${project} 已添加 ${name}`;
       case "zh-Hant":
-        return `${who}專案 ${project} · 已加入 ${name}`;
+        return `${who}專案 ${project} 已加入 ${name}`;
       case "en-XA":
-        return `[${who}Þŕöĵéçţ ${project} · áððéð ${name} ~~~~~~]`;
+        return `[${who}Þŕöĵéçţ ${project} áððéð ${name} ~~~~~]`;
       case "ar-XB":
-        return `${who}‮Project ‬${project}‮ · added ‬${name}`;
+        return `${who}‮Project ‬${project}‮ added ‬${name}`;
     }
-    return `${who}Project ${project} · added ${name}`;
+    return `${who}Project ${project} added ${name}`;
   }
   function feedProjectSettings(input2) {
     const delivery = input2.delivery;
@@ -96773,37 +96773,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const who = input2.who;
     switch (currentLanguage()) {
       case "ar":
-        return `${who}المشروع ${name} · الإعدادات: ${delivery}، ${merging}`;
+        return `${who}المشروع ${name} الإعدادات: ${delivery}، ${merging}`;
       case "cs":
-        return `${who}Projekt ${name} · nastavení: ${delivery}, ${merging}`;
+        return `${who}Projekt ${name} nastavení: ${delivery}, ${merging}`;
       case "de":
-        return `${who}Projekt ${name} · Einstellungen: ${delivery}, ${merging}`;
+        return `${who}Projekt ${name} Einstellungen: ${delivery}, ${merging}`;
       case "es":
-        return `${who}Proyecto ${name} · configuración: ${delivery}, ${merging}`;
+        return `${who}Proyecto ${name} configuración: ${delivery}, ${merging}`;
       case "fr":
-        return `${who}Projet ${name} · réglages : ${delivery}, ${merging}`;
+        return `${who}Projet ${name} réglages : ${delivery}, ${merging}`;
       case "ja":
-        return `${who}プロジェクト ${name} · 設定：${delivery}、${merging}`;
+        return `${who}プロジェクト ${name} 設定：${delivery}、${merging}`;
       case "ko":
-        return `${who}프로젝트 ${name} · 설정: ${delivery}, ${merging}`;
+        return `${who}프로젝트 ${name} 설정: ${delivery}, ${merging}`;
       case "pl":
-        return `${who}Projekt ${name} · ustawienia: ${delivery}, ${merging}`;
+        return `${who}Projekt ${name} ustawienia: ${delivery}, ${merging}`;
       case "pt-BR":
-        return `${who}Projeto ${name} · ajustes: ${delivery}, ${merging}`;
+        return `${who}Projeto ${name} ajustes: ${delivery}, ${merging}`;
       case "ru":
-        return `${who}Проект ${name} · настройки: ${delivery}, ${merging}`;
+        return `${who}Проект ${name} настройки: ${delivery}, ${merging}`;
       case "vi":
-        return `${who}Dự án ${name} · cài đặt: ${delivery}, ${merging}`;
+        return `${who}Dự án ${name} cài đặt: ${delivery}, ${merging}`;
       case "zh-Hans":
-        return `${who}项目 ${name} · 设置：${delivery}，${merging}`;
+        return `${who}项目 ${name} 设置：${delivery}，${merging}`;
       case "zh-Hant":
-        return `${who}專案 ${name} · 設定：${delivery}，${merging}`;
+        return `${who}專案 ${name} 設定：${delivery}，${merging}`;
       case "en-XA":
-        return `[${who}Þŕöĵéçţ ${name} · šéţţîñĝš: ${delivery}, ${merging} ~~~~~~~~]`;
+        return `[${who}Þŕöĵéçţ ${name} šéţţîñĝš: ${delivery}, ${merging} ~~~~~~~]`;
       case "ar-XB":
-        return `${who}‮Project ‬${name}‮ · settings: ‬${delivery}‮, ‬${merging}`;
+        return `${who}‮Project ‬${name}‮ settings: ‬${delivery}‮, ‬${merging}`;
     }
-    return `${who}Project ${name} · settings: ${delivery}, ${merging}`;
+    return `${who}Project ${name} settings: ${delivery}, ${merging}`;
   }
   function feedProjectSettingsCare(input2) {
     const care = input2.care;
@@ -96813,37 +96813,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const who = input2.who;
     switch (currentLanguage()) {
       case "ar":
-        return `${who}المشروع ${name} · الإعدادات: ${delivery}، ${merging}، العناية: ${care}`;
+        return `${who}المشروع ${name} الإعدادات: ${delivery}، ${merging}، العناية: ${care}`;
       case "cs":
-        return `${who}Projekt ${name} · nastavení: ${delivery}, ${merging}, důkladnost: ${care}`;
+        return `${who}Projekt ${name} nastavení: ${delivery}, ${merging}, důkladnost: ${care}`;
       case "de":
-        return `${who}Projekt ${name} · Einstellungen: ${delivery}, ${merging}, Sorgfalt: ${care}`;
+        return `${who}Projekt ${name} Einstellungen: ${delivery}, ${merging}, Sorgfalt: ${care}`;
       case "es":
-        return `${who}Proyecto ${name} · configuración: ${delivery}, ${merging}, cuidado: ${care}`;
+        return `${who}Proyecto ${name} configuración: ${delivery}, ${merging}, cuidado: ${care}`;
       case "fr":
-        return `${who}Projet ${name} · réglages : ${delivery}, ${merging}, soin : ${care}`;
+        return `${who}Projet ${name} réglages : ${delivery}, ${merging}, soin : ${care}`;
       case "ja":
-        return `${who}プロジェクト ${name} · 設定：${delivery}、${merging}、慎重さ：${care}`;
+        return `${who}プロジェクト ${name} 設定：${delivery}、${merging}、慎重さ：${care}`;
       case "ko":
-        return `${who}프로젝트 ${name} · 설정: ${delivery}, ${merging}, 주의 수준: ${care}`;
+        return `${who}프로젝트 ${name} 설정: ${delivery}, ${merging}, 주의 수준: ${care}`;
       case "pl":
-        return `${who}Projekt ${name} · ustawienia: ${delivery}, ${merging}, staranność: ${care}`;
+        return `${who}Projekt ${name} ustawienia: ${delivery}, ${merging}, staranność: ${care}`;
       case "pt-BR":
-        return `${who}Projeto ${name} · ajustes: ${delivery}, ${merging}, cuidado: ${care}`;
+        return `${who}Projeto ${name} ajustes: ${delivery}, ${merging}, cuidado: ${care}`;
       case "ru":
-        return `${who}Проект ${name} · настройки: ${delivery}, ${merging}, тщательность: ${care}`;
+        return `${who}Проект ${name} настройки: ${delivery}, ${merging}, тщательность: ${care}`;
       case "vi":
-        return `${who}Dự án ${name} · cài đặt: ${delivery}, ${merging}, độ kỹ lưỡng: ${care}`;
+        return `${who}Dự án ${name} cài đặt: ${delivery}, ${merging}, độ kỹ lưỡng: ${care}`;
       case "zh-Hans":
-        return `${who}项目 ${name} · 设置：${delivery}，${merging}，把关：${care}`;
+        return `${who}项目 ${name} 设置：${delivery}，${merging}，把关：${care}`;
       case "zh-Hant":
-        return `${who}專案 ${name} · 設定：${delivery}，${merging}，謹慎度：${care}`;
+        return `${who}專案 ${name} 設定：${delivery}，${merging}，謹慎度：${care}`;
       case "en-XA":
-        return `[${who}Þŕöĵéçţ ${name} · šéţţîñĝš: ${delivery}, ${merging}, ŕîĝöŕ: ${care} ~~~~~~~~~~~]`;
+        return `[${who}Þŕöĵéçţ ${name} šéţţîñĝš: ${delivery}, ${merging}, ŕîĝöŕ: ${care} ~~~~~~~~~~]`;
       case "ar-XB":
-        return `${who}‮Project ‬${name}‮ · settings: ‬${delivery}‮, ‬${merging}‮, rigor: ‬${care}`;
+        return `${who}‮Project ‬${name}‮ settings: ‬${delivery}‮, ‬${merging}‮, rigor: ‬${care}`;
     }
-    return `${who}Project ${name} · settings: ${delivery}, ${merging}, rigor: ${care}`;
+    return `${who}Project ${name} settings: ${delivery}, ${merging}, rigor: ${care}`;
   }
   function feedPullOpened() {
     switch (currentLanguage()) {
@@ -96919,37 +96919,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const text = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان · تذكّر: ${text}`;
+        return `نائب القبطان تذكّر: ${text}`;
       case "cs":
-        return `První důstojník · zapamatováno: ${text}`;
+        return `První důstojník zapamatováno: ${text}`;
       case "de":
-        return `Erster Offizier · gemerkt: ${text}`;
+        return `Erster Offizier gemerkt: ${text}`;
       case "es":
-        return `Primer oficial · recordó: ${text}`;
+        return `Primer oficial recordó: ${text}`;
       case "fr":
-        return `Second · retenu : ${text}`;
+        return `Second retenu : ${text}`;
       case "ja":
-        return `一等航海士 · 記憶：${text}`;
+        return `一等航海士 記憶：${text}`;
       case "ko":
-        return `일등항해사 · 기억함: ${text}`;
+        return `일등항해사 기억함: ${text}`;
       case "pl":
-        return `Pierwszy oficer · zapamiętano: ${text}`;
+        return `Pierwszy oficer zapamiętano: ${text}`;
       case "pt-BR":
-        return `Imediato · lembrou: ${text}`;
+        return `Imediato lembrou: ${text}`;
       case "ru":
-        return `Старпом · запомнил: ${text}`;
+        return `Старпом запомнил: ${text}`;
       case "vi":
-        return `Thuyền phó · đã ghi nhớ: ${text}`;
+        return `Thuyền phó đã ghi nhớ: ${text}`;
       case "zh-Hans":
-        return `大副 · 已记住：${text}`;
+        return `大副 已记住：${text}`;
       case "zh-Hant":
-        return `大副 · 已記住：${text}`;
+        return `大副 已記住：${text}`;
       case "en-XA":
-        return `[Ƒîŕšţ ɱáţé · ŕéɱéɱƀéŕéð: ${text} ~~~~~~~~~]`;
+        return `[Ƒîŕšţ ɱáţé ŕéɱéɱƀéŕéð: ${text} ~~~~~~~~]`;
       case "ar-XB":
-        return `‮First mate · remembered: ‬${text}`;
+        return `‮First mate remembered: ‬${text}`;
     }
-    return `First mate · remembered: ${text}`;
+    return `First mate remembered: ${text}`;
   }
   function feedRepairsCapped(input2) {
     const rounds = formatNumber(input2.rounds);
@@ -97845,37 +97845,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const reason = input2.reason;
     switch (currentLanguage()) {
       case "ar":
-        return `${line2} · قال الخادم: ${reason}`;
+        return `${line2} قال الخادم: ${reason}`;
       case "cs":
-        return `${line2} · Odpověď serveru: ${reason}`;
+        return `${line2} Odpověď serveru: ${reason}`;
       case "de":
-        return `${line2} · Der Server meldete: ${reason}`;
+        return `${line2} Der Server meldete: ${reason}`;
       case "es":
-        return `${line2} · El servidor dijo: ${reason}`;
+        return `${line2} El servidor dijo: ${reason}`;
       case "fr":
-        return `${line2} · Le serveur a répondu : ${reason}`;
+        return `${line2} Le serveur a répondu : ${reason}`;
       case "ja":
-        return `${line2} · サーバーの説明：${reason}`;
+        return `${line2} サーバーの説明：${reason}`;
       case "ko":
-        return `${line2} · 서버 응답: ${reason}`;
+        return `${line2} 서버 응답: ${reason}`;
       case "pl":
-        return `${line2} · Odpowiedź serwera: ${reason}`;
+        return `${line2} Odpowiedź serwera: ${reason}`;
       case "pt-BR":
-        return `${line2} · O servidor disse: ${reason}`;
+        return `${line2} O servidor disse: ${reason}`;
       case "ru":
-        return `${line2} · Ответ сервера: ${reason}`;
+        return `${line2} Ответ сервера: ${reason}`;
       case "vi":
-        return `${line2} · Máy chủ cho biết: ${reason}`;
+        return `${line2} Máy chủ cho biết: ${reason}`;
       case "zh-Hans":
-        return `${line2} · 服务器说明：${reason}`;
+        return `${line2} 服务器说明：${reason}`;
       case "zh-Hant":
-        return `${line2} · 伺服器說明：${reason}`;
+        return `${line2} 伺服器說明：${reason}`;
       case "en-XA":
-        return `[${line2} · Ţĥé šéŕṽéŕ šáîð: ${reason} ~~~~~~~]`;
+        return `[${line2} Ţĥé šéŕṽéŕ šáîð: ${reason} ~~~~~~]`;
       case "ar-XB":
-        return `${line2}‮ · The server said: ‬${reason}`;
+        return `${line2}‮ The server said: ‬${reason}`;
     }
-    return `${line2} · The server said: ${reason}`;
+    return `${line2} The server said: ${reason}`;
   }
   function feedSignedOff() {
     switch (currentLanguage()) {
@@ -100562,37 +100562,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const size = input2.size;
     switch (currentLanguage()) {
       case "ar":
-        return `${heading} · بصمة ذاكرة fseventsd: ‏${size} غيغابايت`;
+        return `${heading} بصمة ذاكرة fseventsd: ‏${size} غيغابايت`;
       case "cs":
-        return `${heading} · fseventsd: ${size} GB v paměti`;
+        return `${heading} fseventsd: ${size} GB v paměti`;
       case "de":
-        return `${heading} · Speicherbedarf von fseventsd: ${size} GB`;
+        return `${heading} Speicherbedarf von fseventsd: ${size} GB`;
       case "es":
-        return `${heading} · Memoria ocupada por fseventsd: ${size} GB`;
+        return `${heading} Memoria ocupada por fseventsd: ${size} GB`;
       case "fr":
-        return `${heading} · Empreinte mémoire de fseventsd : ${size} Go`;
+        return `${heading} Empreinte mémoire de fseventsd : ${size} Go`;
       case "ja":
-        return `${heading} · fseventsd のメモリ使用量：${size} GB`;
+        return `${heading} fseventsd のメモリ使用量：${size} GB`;
       case "ko":
-        return `${heading} · fseventsd 메모리 사용량: ${size}GB`;
+        return `${heading} fseventsd 메모리 사용량: ${size}GB`;
       case "pl":
-        return `${heading} · fseventsd: zajmuje ${size} GB`;
+        return `${heading} fseventsd: zajmuje ${size} GB`;
       case "pt-BR":
-        return `${heading} · Memória ocupada pelo fseventsd: ${size} GB`;
+        return `${heading} Memória ocupada pelo fseventsd: ${size} GB`;
       case "ru":
-        return `${heading} · fseventsd: занято ${size} ГБ`;
+        return `${heading} fseventsd: занято ${size} ГБ`;
       case "vi":
-        return `${heading} · fseventsd: chiếm ${size} GB`;
+        return `${heading} fseventsd: chiếm ${size} GB`;
       case "zh-Hans":
-        return `${heading} · fseventsd 的内存占用：${size} GB`;
+        return `${heading} fseventsd 的内存占用：${size} GB`;
       case "zh-Hant":
-        return `${heading} · fseventsd 的記憶體用量：${size} GB`;
+        return `${heading} fseventsd 的記憶體用量：${size} GB`;
       case "en-XA":
-        return `[${heading} · ƒšéṽéñţšð: ${size} ĜƁ ƒööţþŕîñţ ~~~~~~~~~]`;
+        return `[${heading} ƒšéṽéñţšð: ${size} ĜƁ ƒööţþŕîñţ ~~~~~~~~~]`;
       case "ar-XB":
-        return `${heading}‮ · fseventsd: ‬${size}‮ GB footprint‬`;
+        return `${heading}‮ fseventsd: ‬${size}‮ GB footprint‬`;
     }
-    return `${heading} · fseventsd: ${size} GB footprint`;
+    return `${heading} fseventsd: ${size} GB footprint`;
   }
   function fseventsdReadingChanged() {
     switch (currentLanguage()) {
@@ -121897,37 +121897,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const project = input2.project;
     switch (currentLanguage()) {
       case "ar":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "cs":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "de":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "es":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "fr":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "ja":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "ko":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "pl":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "pt-BR":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "ru":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "vi":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "zh-Hans":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "zh-Hant":
-        return `${ask} · ${project}`;
+        return `${ask} ${project}`;
       case "en-XA":
-        return `[${ask} · ${project} ~]`;
+        return `[${ask} ${project} ~]`;
       case "ar-XB":
-        return `${ask}‮ · ‬${project}`;
+        return `${ask}‮ ‬${project}`;
     }
-    return `${ask} · ${project}`;
+    return `${ask} ${project}`;
   }
   function noticeReadyToMerge() {
     switch (currentLanguage()) {
@@ -125235,37 +125235,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const title = input2.title;
     switch (currentLanguage()) {
       case "ar":
-        return `توسيع ${title} · مطوية لتوفير المساحة`;
+        return `توسيع ${title}، مطوية لتوفير المساحة`;
       case "cs":
-        return `Rozbalit panel ${title} · sbaleno kvůli místu`;
+        return `Rozbalit panel ${title}, sbaleno kvůli místu`;
       case "de":
-        return `${title} ausklappen · aus Platzgründen eingeklappt`;
+        return `${title} ausklappen, aus Platzgründen eingeklappt`;
       case "es":
-        return `Expandir ${title} · plegado por falta de espacio`;
+        return `Expandir ${title}, plegado por falta de espacio`;
       case "fr":
-        return `Déplier ${title} · replié faute de place`;
+        return `Déplier ${title}, replié faute de place`;
       case "ja":
-        return `${title} を展開 · スペースが足りないため折りたたみ中`;
+        return `${title} を展開、スペースが足りないため折りたたみ中`;
       case "ko":
-        return `${title} 펼치기 · 공간이 부족해 접힘`;
+        return `${title} 펼치기, 공간이 부족해 접힘`;
       case "pl":
-        return `Rozwiń panel ${title} · zwinięty, żeby zrobić miejsce`;
+        return `Rozwiń panel ${title}, zwinięty, żeby zrobić miejsce`;
       case "pt-BR":
-        return `Expandir ${title} · recolhido por falta de espaço`;
+        return `Expandir ${title}, recolhido por falta de espaço`;
       case "ru":
-        return `Развернуть панель ${title} · свёрнута, чтобы освободить место`;
+        return `Развернуть панель ${title}, свёрнута, чтобы освободить место`;
       case "vi":
-        return `Mở rộng ${title} · thu gọn để chừa chỗ`;
+        return `Mở rộng ${title}, thu gọn để chừa chỗ`;
       case "zh-Hans":
-        return `展开 ${title} · 已折叠以腾出空间`;
+        return `展开 ${title}，已折叠以腾出空间`;
       case "zh-Hant":
-        return `展開 ${title} · 已收合以騰出空間`;
+        return `展開 ${title}，已收合以騰出空間`;
       case "en-XA":
-        return `[Éẋþáñð ${title} · ƒöļðéð ƒöŕ ŕööɱ ~~~~~~~~~]`;
+        return `[Éẋþáñð ${title}, ƒöļðéð ƒöŕ ŕööɱ ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Expand ‬${title}‮ · folded for room‬`;
+        return `‮Expand ‬${title}‮, folded for room‬`;
     }
-    return `Expand ${title} · folded for room`;
+    return `Expand ${title}, folded for room`;
   }
   function panelFailingAsk() {
     switch (currentLanguage()) {
@@ -128575,37 +128575,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const lines = input2.lines;
     switch (currentLanguage()) {
       case "ar":
-        return `ملف · ${lines} · ${kilobytes} ك.ب`;
+        return `ملف ${lines} ${kilobytes} ك.ب`;
       case "cs":
-        return `soubor · ${lines} · ${kilobytes} kB`;
+        return `soubor ${lines} ${kilobytes} kB`;
       case "de":
-        return `Datei · ${lines} · ${kilobytes} KB`;
+        return `Datei ${lines} ${kilobytes} KB`;
       case "es":
-        return `archivo · ${lines} · ${kilobytes} KB`;
+        return `archivo ${lines} ${kilobytes} KB`;
       case "fr":
-        return `fichier · ${lines} · ${kilobytes} Ko`;
+        return `fichier ${lines} ${kilobytes} Ko`;
       case "ja":
-        return `ファイル · ${lines} · ${kilobytes} KB`;
+        return `ファイル ${lines} ${kilobytes} KB`;
       case "ko":
-        return `파일 · ${lines} · ${kilobytes} KB`;
+        return `파일 ${lines} ${kilobytes} KB`;
       case "pl":
-        return `plik · ${lines} · ${kilobytes} KB`;
+        return `plik ${lines} ${kilobytes} KB`;
       case "pt-BR":
-        return `arquivo · ${lines} · ${kilobytes} KB`;
+        return `arquivo ${lines} ${kilobytes} KB`;
       case "ru":
-        return `файл · ${lines} · ${kilobytes} КБ`;
+        return `файл ${lines} ${kilobytes} КБ`;
       case "vi":
-        return `tệp · ${lines} · ${kilobytes} KB`;
+        return `tệp ${lines} ${kilobytes} KB`;
       case "zh-Hans":
-        return `文件 · ${lines} · ${kilobytes} KB`;
+        return `文件 ${lines} ${kilobytes} KB`;
       case "zh-Hant":
-        return `檔案 · ${lines} · ${kilobytes} KB`;
+        return `檔案 ${lines} ${kilobytes} KB`;
       case "en-XA":
-        return `[ƒîļé · ${lines} · ${kilobytes} ĶƁ ~~~~~]`;
+        return `[ƒîļé ${lines} ${kilobytes} ĶƁ ~~~]`;
       case "ar-XB":
-        return `‮file · ‬${lines}‮ · ‬${kilobytes}‮ KB‬`;
+        return `‮file ‬${lines}‮ ‬${kilobytes}‮ KB‬`;
     }
-    return `file · ${lines} · ${kilobytes} KB`;
+    return `file ${lines} ${kilobytes} KB`;
   }
   function pastedFileRemove(input2) {
     const lines = input2.lines;
@@ -139904,37 +139904,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const delivery = input2.delivery;
     switch (currentLanguage()) {
       case "ar":
-        return `الإعدادات المقترحة · ${delivery} · ${autonomy} · ${care}`;
+        return `الإعدادات المقترحة ${delivery} ${autonomy} ${care}`;
       case "cs":
-        return `Navržené nastavení · ${delivery} · ${autonomy} · ${care}`;
+        return `Navržené nastavení ${delivery} ${autonomy} ${care}`;
       case "de":
-        return `Vorgeschlagene Einstellungen · ${delivery} · ${autonomy} · ${care}`;
+        return `Vorgeschlagene Einstellungen ${delivery} ${autonomy} ${care}`;
       case "es":
-        return `Ajustes sugeridos · ${delivery} · ${autonomy} · ${care}`;
+        return `Ajustes sugeridos ${delivery} ${autonomy} ${care}`;
       case "fr":
-        return `Réglages suggérés · ${delivery} · ${autonomy} · ${care}`;
+        return `Réglages suggérés ${delivery} ${autonomy} ${care}`;
       case "ja":
-        return `提案された設定 · ${delivery} · ${autonomy} · ${care}`;
+        return `提案された設定 ${delivery} ${autonomy} ${care}`;
       case "ko":
-        return `추천 설정 · ${delivery} · ${autonomy} · ${care}`;
+        return `추천 설정 ${delivery} ${autonomy} ${care}`;
       case "pl":
-        return `Sugerowane ustawienia · ${delivery} · ${autonomy} · ${care}`;
+        return `Sugerowane ustawienia ${delivery} ${autonomy} ${care}`;
       case "pt-BR":
-        return `Configurações sugeridas · ${delivery} · ${autonomy} · ${care}`;
+        return `Configurações sugeridas ${delivery} ${autonomy} ${care}`;
       case "ru":
-        return `Предлагаемые настройки · ${delivery} · ${autonomy} · ${care}`;
+        return `Предлагаемые настройки ${delivery} ${autonomy} ${care}`;
       case "vi":
-        return `Cài đặt đề xuất · ${delivery} · ${autonomy} · ${care}`;
+        return `Cài đặt đề xuất ${delivery} ${autonomy} ${care}`;
       case "zh-Hans":
-        return `建议设置 · ${delivery} · ${autonomy} · ${care}`;
+        return `建议设置 ${delivery} ${autonomy} ${care}`;
       case "zh-Hant":
-        return `建議設定 · ${delivery} · ${autonomy} · ${care}`;
+        return `建議設定 ${delivery} ${autonomy} ${care}`;
       case "en-XA":
-        return `[Šûĝĝéšţéð šéţţîñĝš · ${delivery} · ${autonomy} · ${care} ~~~~~~~~~]`;
+        return `[Šûĝĝéšţéð šéţţîñĝš ${delivery} ${autonomy} ${care} ~~~~~~~]`;
       case "ar-XB":
-        return `‮Suggested settings · ‬${delivery}‮ · ‬${autonomy}‮ · ‬${care}`;
+        return `‮Suggested settings ‬${delivery}‮ ‬${autonomy}‮ ‬${care}`;
     }
-    return `Suggested settings · ${delivery} · ${autonomy} · ${care}`;
+    return `Suggested settings ${delivery} ${autonomy} ${care}`;
   }
   function projectsSetupWorkTitleClone(input2) {
     const name = input2.name;
@@ -165097,37 +165097,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const kind = input2.kind;
     switch (currentLanguage()) {
       case "ar":
-        return `التحقق المباشر: ${kind} · ${consent}`;
+        return `التحقق المباشر: ${kind} ${consent}`;
       case "cs":
-        return `Ověření naživo: ${kind} · ${consent}`;
+        return `Ověření naživo: ${kind} ${consent}`;
       case "de":
-        return `Live-Prüfung: ${kind} · ${consent}`;
+        return `Live-Prüfung: ${kind} ${consent}`;
       case "es":
-        return `Validación en vivo: ${kind} · ${consent}`;
+        return `Validación en vivo: ${kind} ${consent}`;
       case "fr":
-        return `Validation en direct : ${kind} · ${consent}`;
+        return `Validation en direct : ${kind} ${consent}`;
       case "ja":
-        return `実地検証：${kind} · ${consent}`;
+        return `実地検証：${kind} ${consent}`;
       case "ko":
-        return `실제 검증: ${kind} · ${consent}`;
+        return `실제 검증: ${kind} ${consent}`;
       case "pl":
-        return `Sprawdzenie na żywo: ${kind} · ${consent}`;
+        return `Sprawdzenie na żywo: ${kind} ${consent}`;
       case "pt-BR":
-        return `Validação ao vivo: ${kind} · ${consent}`;
+        return `Validação ao vivo: ${kind} ${consent}`;
       case "ru":
-        return `Проверка вживую: ${kind} · ${consent}`;
+        return `Проверка вживую: ${kind} ${consent}`;
       case "vi":
-        return `Kiểm chứng trực tiếp: ${kind} · ${consent}`;
+        return `Kiểm chứng trực tiếp: ${kind} ${consent}`;
       case "zh-Hans":
-        return `实测验证：${kind} · ${consent}`;
+        return `实测验证：${kind} ${consent}`;
       case "zh-Hant":
-        return `實際驗證：${kind} · ${consent}`;
+        return `實際驗證：${kind} ${consent}`;
       case "en-XA":
-        return `[Ļîṽé ṽáļîðáţîöñ: ${kind} · ${consent} ~~~~~~~]`;
+        return `[Ļîṽé ṽáļîðáţîöñ: ${kind} ${consent} ~~~~~~]`;
       case "ar-XB":
-        return `‮Live validation: ‬${kind}‮ · ‬${consent}`;
+        return `‮Live validation: ‬${kind}‮ ‬${consent}`;
     }
-    return `Live validation: ${kind} · ${consent}`;
+    return `Live validation: ${kind} ${consent}`;
   }
   function recordNoteTaskValidationDecision() {
     switch (currentLanguage()) {
@@ -167894,130 +167894,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `عرض الأقدم · ${count}`;
+            return `عرض الأقدم ${count}`;
           case "one":
-            return `عرض الأقدم · ${count}`;
+            return `عرض الأقدم ${count}`;
           case "two":
-            return `عرض الأقدم · ${count}`;
+            return `عرض الأقدم ${count}`;
           case "few":
-            return `عرض الأقدم · ${count}`;
+            return `عرض الأقدم ${count}`;
           case "many":
-            return `عرض الأقدم · ${count}`;
+            return `عرض الأقدم ${count}`;
           default:
-            return `عرض الأقدم · ${count}`;
+            return `عرض الأقدم ${count}`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Zobrazit starší · ${count}`;
+            return `Zobrazit starší ${count}`;
           case "few":
-            return `Zobrazit starší · ${count}`;
+            return `Zobrazit starší ${count}`;
           case "many":
-            return `Zobrazit starší · ${count}`;
+            return `Zobrazit starší ${count}`;
           default:
-            return `Zobrazit starší · ${count}`;
+            return `Zobrazit starší ${count}`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Früheres anzeigen · ${count}`;
+            return `Früheres anzeigen ${count}`;
           default:
-            return `Früheres anzeigen · ${count}`;
+            return `Früheres anzeigen ${count}`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Mostrar anteriores · ${count}`;
+            return `Mostrar anteriores ${count}`;
           case "many":
-            return `Mostrar anteriores · ${count}`;
+            return `Mostrar anteriores ${count}`;
           default:
-            return `Mostrar anteriores · ${count}`;
+            return `Mostrar anteriores ${count}`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Afficher les précédentes · ${count}`;
+            return `Afficher les précédentes ${count}`;
           case "many":
-            return `Afficher les précédentes · ${count}`;
+            return `Afficher les précédentes ${count}`;
           default:
-            return `Afficher les précédentes · ${count}`;
+            return `Afficher les précédentes ${count}`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `以前の項目を表示 · ${count}`;
+            return `以前の項目を表示 ${count}`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `이전 항목 보기 · ${count}`;
+            return `이전 항목 보기 ${count}`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Pokaż wcześniejsze · ${count}`;
+            return `Pokaż wcześniejsze ${count}`;
           case "few":
-            return `Pokaż wcześniejsze · ${count}`;
+            return `Pokaż wcześniejsze ${count}`;
           case "many":
-            return `Pokaż wcześniejsze · ${count}`;
+            return `Pokaż wcześniejsze ${count}`;
           default:
-            return `Pokaż wcześniejsze · ${count}`;
+            return `Pokaż wcześniejsze ${count}`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Mostrar anteriores · ${count}`;
+            return `Mostrar anteriores ${count}`;
           case "many":
-            return `Mostrar anteriores · ${count}`;
+            return `Mostrar anteriores ${count}`;
           default:
-            return `Mostrar anteriores · ${count}`;
+            return `Mostrar anteriores ${count}`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Показать более ранние · ${count}`;
+            return `Показать более ранние ${count}`;
           case "few":
-            return `Показать более ранние · ${count}`;
+            return `Показать более ранние ${count}`;
           case "many":
-            return `Показать более ранние · ${count}`;
+            return `Показать более ранние ${count}`;
           default:
-            return `Показать более ранние · ${count}`;
+            return `Показать более ранние ${count}`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `Hiện các mục trước · ${count}`;
+            return `Hiện các mục trước ${count}`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `显示更早的 · ${count}`;
+            return `显示更早的 ${count}`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `顯示較早的項目 · ${count}`;
+            return `顯示較早的項目 ${count}`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[Šĥöŵ éáŕļîéŕ · ${count} ~~~~~]`;
+            return `[Šĥöŵ éáŕļîéŕ ${count} ~~~~~]`;
           default:
-            return `[Šĥöŵ éáŕļîéŕ · ${count} ~~~~~]`;
+            return `[Šĥöŵ éáŕļîéŕ ${count} ~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `‮Show earlier · ‬${count}`;
+            return `‮Show earlier ‬${count}`;
           default:
-            return `‮Show earlier · ‬${count}`;
+            return `‮Show earlier ‬${count}`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `Show earlier · ${count}`;
+        return `Show earlier ${count}`;
       default:
-        return `Show earlier · ${count}`;
+        return `Show earlier ${count}`;
     }
   }
   function recordSourceGone() {
@@ -169017,37 +169017,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const summary = input2.summary;
     switch (currentLanguage()) {
       case "ar":
-        return `بلا تاريخ · ${summary}`;
+        return `بلا تاريخ ${summary}`;
       case "cs":
-        return `Bez data · ${summary}`;
+        return `Bez data ${summary}`;
       case "de":
-        return `Ohne Datum · ${summary}`;
+        return `Ohne Datum ${summary}`;
       case "es":
-        return `Sin fecha · ${summary}`;
+        return `Sin fecha ${summary}`;
       case "fr":
-        return `Sans date · ${summary}`;
+        return `Sans date ${summary}`;
       case "ja":
-        return `日付なし · ${summary}`;
+        return `日付なし ${summary}`;
       case "ko":
-        return `날짜 없음 · ${summary}`;
+        return `날짜 없음 ${summary}`;
       case "pl":
-        return `Bez daty · ${summary}`;
+        return `Bez daty ${summary}`;
       case "pt-BR":
-        return `Sem data · ${summary}`;
+        return `Sem data ${summary}`;
       case "ru":
-        return `Без даты · ${summary}`;
+        return `Без даты ${summary}`;
       case "vi":
-        return `Không ghi ngày · ${summary}`;
+        return `Không ghi ngày ${summary}`;
       case "zh-Hans":
-        return `无日期 · ${summary}`;
+        return `无日期 ${summary}`;
       case "zh-Hant":
-        return `無日期 · ${summary}`;
+        return `無日期 ${summary}`;
       case "en-XA":
-        return `[Ûñðáţéð · ${summary} ~~~~]`;
+        return `[Ûñðáţéð ${summary} ~~~]`;
       case "ar-XB":
-        return `‮Undated · ‬${summary}`;
+        return `‮Undated ‬${summary}`;
     }
-    return `Undated · ${summary}`;
+    return `Undated ${summary}`;
   }
   function recordUnlinkedBlockedBy(input2) {
     const title = input2.title;
@@ -169304,37 +169304,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const revision2 = input2.revision;
     switch (currentLanguage()) {
       case "ar":
-        return `استُخدم التعديل ${revision2} · التعديل الحالي ${current}`;
+        return `استُخدم التعديل ${revision2}، التعديل الحالي ${current}`;
       case "cs":
-        return `použita revize ${revision2} · aktuální revize ${current}`;
+        return `použita revize ${revision2}, aktuální revize ${current}`;
       case "de":
-        return `Revision ${revision2} genutzt · aktuelle Revision ${current}`;
+        return `Revision ${revision2} genutzt, aktuelle Revision ${current}`;
       case "es":
-        return `usó la versión ${revision2} · versión actual ${current}`;
+        return `usó la versión ${revision2}, versión actual ${current}`;
       case "fr":
-        return `révision ${revision2} utilisée · révision actuelle ${current}`;
+        return `révision ${revision2} utilisée, révision actuelle ${current}`;
       case "ja":
-        return `改訂${revision2}を使用 · 現在は改訂${current}`;
+        return `改訂${revision2}を使用、現在は改訂${current}`;
       case "ko":
-        return `수정본 ${revision2} 사용 · 현재 수정본 ${current}`;
+        return `수정본 ${revision2} 사용, 현재 수정본 ${current}`;
       case "pl":
-        return `użyto rewizji ${revision2} · aktualna rewizja ${current}`;
+        return `użyto rewizji ${revision2}, aktualna rewizja ${current}`;
       case "pt-BR":
-        return `usou a versão ${revision2} · versão atual ${current}`;
+        return `usou a versão ${revision2}, versão atual ${current}`;
       case "ru":
-        return `использована редакция ${revision2} · текущая редакция ${current}`;
+        return `использована редакция ${revision2}, текущая редакция ${current}`;
       case "vi":
-        return `đã dùng phiên bản ${revision2} · phiên bản hiện tại ${current}`;
+        return `đã dùng phiên bản ${revision2}, phiên bản hiện tại ${current}`;
       case "zh-Hans":
-        return `使用了修订 ${revision2} · 当前修订 ${current}`;
+        return `使用了修订 ${revision2}，当前修订 ${current}`;
       case "zh-Hant":
-        return `使用了修訂 ${revision2} · 目前修訂 ${current}`;
+        return `使用了修訂 ${revision2}，目前修訂 ${current}`;
       case "en-XA":
-        return `[ûšéð ŕéṽîšîöñ ${revision2} · çûŕŕéñţ ŕéṽîšîöñ ${current} ~~~~~~~~~~~~]`;
+        return `[ûšéð ŕéṽîšîöñ ${revision2}, çûŕŕéñţ ŕéṽîšîöñ ${current} ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮used revision ‬${revision2}‮ · current revision ‬${current}`;
+        return `‮used revision ‬${revision2}‮, current revision ‬${current}`;
     }
-    return `used revision ${revision2} · current revision ${current}`;
+    return `used revision ${revision2}, current revision ${current}`;
   }
   function recordUseFinding() {
     switch (currentLanguage()) {
@@ -188106,130 +188106,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `${accounts} · ${count} تحتاج إلى تسجيل الدخول`;
+            return `${accounts} ${count} تحتاج إلى تسجيل الدخول`;
           case "one":
-            return `${accounts} · ${count} يحتاج إلى تسجيل الدخول`;
+            return `${accounts} ${count} يحتاج إلى تسجيل الدخول`;
           case "two":
-            return `${accounts} · ${count} يحتاجان إلى تسجيل الدخول`;
+            return `${accounts} ${count} يحتاجان إلى تسجيل الدخول`;
           case "few":
-            return `${accounts} · ${count} تحتاج إلى تسجيل الدخول`;
+            return `${accounts} ${count} تحتاج إلى تسجيل الدخول`;
           case "many":
-            return `${accounts} · ${count} تحتاج إلى تسجيل الدخول`;
+            return `${accounts} ${count} تحتاج إلى تسجيل الدخول`;
           default:
-            return `${accounts} · ${count} تحتاج إلى تسجيل الدخول`;
+            return `${accounts} ${count} تحتاج إلى تسجيل الدخول`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${accounts} · ${count} potřebuje přihlášení`;
+            return `${accounts} ${count} potřebuje přihlášení`;
           case "few":
-            return `${accounts} · ${count} potřebují přihlášení`;
+            return `${accounts} ${count} potřebují přihlášení`;
           case "many":
-            return `${accounts} · ${count} potřebuje přihlášení`;
+            return `${accounts} ${count} potřebuje přihlášení`;
           default:
-            return `${accounts} · ${count} potřebuje přihlášení`;
+            return `${accounts} ${count} potřebuje přihlášení`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${accounts} · ${count} braucht eine Anmeldung`;
+            return `${accounts} ${count} braucht eine Anmeldung`;
           default:
-            return `${accounts} · ${count} brauchen eine Anmeldung`;
+            return `${accounts} ${count} brauchen eine Anmeldung`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${accounts} · ${count} necesita iniciar sesión`;
+            return `${accounts} ${count} necesita iniciar sesión`;
           case "many":
-            return `${accounts} · ${count} necesitan iniciar sesión`;
+            return `${accounts} ${count} necesitan iniciar sesión`;
           default:
-            return `${accounts} · ${count} necesitan iniciar sesión`;
+            return `${accounts} ${count} necesitan iniciar sesión`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${accounts} · ${count} nécessite une connexion`;
+            return `${accounts} ${count} nécessite une connexion`;
           case "many":
-            return `${accounts} · ${count} nécessitent une connexion`;
+            return `${accounts} ${count} nécessitent une connexion`;
           default:
-            return `${accounts} · ${count} nécessitent une connexion`;
+            return `${accounts} ${count} nécessitent une connexion`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${accounts} · ${count}件はサインインが必要`;
+            return `${accounts} ${count}件はサインインが必要`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${accounts} · ${count}개 로그인 필요`;
+            return `${accounts} ${count}개 로그인 필요`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${accounts} · ${count} wymaga logowania`;
+            return `${accounts} ${count} wymaga logowania`;
           case "few":
-            return `${accounts} · ${count} wymagają logowania`;
+            return `${accounts} ${count} wymagają logowania`;
           case "many":
-            return `${accounts} · ${count} wymaga logowania`;
+            return `${accounts} ${count} wymaga logowania`;
           default:
-            return `${accounts} · ${count} wymaga logowania`;
+            return `${accounts} ${count} wymaga logowania`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${accounts} · ${count} precisa de login`;
+            return `${accounts} ${count} precisa de login`;
           case "many":
-            return `${accounts} · ${count} precisam de login`;
+            return `${accounts} ${count} precisam de login`;
           default:
-            return `${accounts} · ${count} precisam de login`;
+            return `${accounts} ${count} precisam de login`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${accounts} · ${count} ждёт входа`;
+            return `${accounts} ${count} ждёт входа`;
           case "few":
-            return `${accounts} · ${count} ждут входа`;
+            return `${accounts} ${count} ждут входа`;
           case "many":
-            return `${accounts} · ${count} ждут входа`;
+            return `${accounts} ${count} ждут входа`;
           default:
-            return `${accounts} · ${count} ждут входа`;
+            return `${accounts} ${count} ждут входа`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${accounts} · ${count} cần đăng nhập`;
+            return `${accounts} ${count} cần đăng nhập`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${accounts} · ${count} 个需要登录`;
+            return `${accounts} ${count} 个需要登录`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${accounts} · ${count} 個需要登入`;
+            return `${accounts} ${count} 個需要登入`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[${accounts} · ${count} ñééðš á šîĝñ-îñ ~~~~~~~]`;
+            return `[${accounts} ${count} ñééðš á šîĝñ-îñ ~~~~~~]`;
           default:
-            return `[${accounts} · ${count} ñééð á šîĝñ-îñ ~~~~~~]`;
+            return `[${accounts} ${count} ñééð á šîĝñ-îñ ~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `${accounts}‮ · ‬${count}‮ needs a sign-in‬`;
+            return `${accounts}‮ ‬${count}‮ needs a sign-in‬`;
           default:
-            return `${accounts}‮ · ‬${count}‮ need a sign-in‬`;
+            return `${accounts}‮ ‬${count}‮ need a sign-in‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `${accounts} · ${count} needs a sign-in`;
+        return `${accounts} ${count} needs a sign-in`;
       default:
-        return `${accounts} · ${count} need a sign-in`;
+        return `${accounts} ${count} need a sign-in`;
     }
   }
   function settingsAddProjectAccount() {
@@ -189374,37 +189374,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsAddProjectPrivate() {
     switch (currentLanguage()) {
       case "ar":
-        return `· خاص`;
+        return `خاص`;
       case "cs":
-        return `· soukromý`;
+        return `soukromý`;
       case "de":
-        return `· privat`;
+        return `privat`;
       case "es":
-        return `· privado`;
+        return `privado`;
       case "fr":
-        return `· privé`;
+        return `privé`;
       case "ja":
-        return `· 非公開`;
+        return `非公開`;
       case "ko":
-        return `· 비공개`;
+        return `비공개`;
       case "pl":
-        return `· prywatne`;
+        return `prywatne`;
       case "pt-BR":
-        return `· privado`;
+        return `privado`;
       case "ru":
-        return `· закрытый`;
+        return `закрытый`;
       case "vi":
-        return `· riêng tư`;
+        return `riêng tư`;
       case "zh-Hans":
-        return `· 私有`;
+        return `私有`;
       case "zh-Hant":
-        return `· 私人`;
+        return `私人`;
       case "en-XA":
-        return `[· þŕîṽáţé ~~~]`;
+        return `[þŕîṽáţé ~~~]`;
       case "ar-XB":
-        return `‮· private‬`;
+        return `‮private‬`;
     }
-    return `· private`;
+    return `private`;
   }
   function settingsAddProjectReading() {
     switch (currentLanguage()) {
@@ -194689,37 +194689,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `لم يكتمل الفحص · ${time2}`;
+        return `لم يكتمل الفحص ${time2}`;
       case "cs":
-        return `Kontrola nedoběhla · ${time2}`;
+        return `Kontrola nedoběhla ${time2}`;
       case "de":
-        return `Die Prüfung wurde nicht fertig · ${time2}`;
+        return `Die Prüfung wurde nicht fertig ${time2}`;
       case "es":
-        return `La comprobación no terminó · ${time2}`;
+        return `La comprobación no terminó ${time2}`;
       case "fr":
-        return `La vérification n’a pas abouti · ${time2}`;
+        return `La vérification n’a pas abouti ${time2}`;
       case "ja":
-        return `確認が終わりませんでした · ${time2}`;
+        return `確認が終わりませんでした ${time2}`;
       case "ko":
-        return `확인이 끝나지 않았어요 · ${time2}`;
+        return `확인이 끝나지 않았어요 ${time2}`;
       case "pl":
-        return `Sprawdzanie nie zostało ukończone · ${time2}`;
+        return `Sprawdzanie nie zostało ukończone ${time2}`;
       case "pt-BR":
-        return `A verificação não terminou · ${time2}`;
+        return `A verificação não terminou ${time2}`;
       case "ru":
-        return `Проверка не завершилась · ${time2}`;
+        return `Проверка не завершилась ${time2}`;
       case "vi":
-        return `Kiểm tra chưa hoàn tất · ${time2}`;
+        return `Kiểm tra chưa hoàn tất ${time2}`;
       case "zh-Hans":
-        return `检查没有完成 · ${time2}`;
+        return `检查没有完成 ${time2}`;
       case "zh-Hant":
-        return `檢查沒有完成 · ${time2}`;
+        return `檢查沒有完成 ${time2}`;
       case "en-XA":
-        return `[Ţĥé çĥéçķ ðîð ñöţ ƒîñîšĥ · ${time2} ~~~~~~~~~]`;
+        return `[Ţĥé çĥéçķ ðîð ñöţ ƒîñîšĥ ${time2} ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The check did not finish · ‬${time2}`;
+        return `‮The check did not finish ‬${time2}`;
     }
-    return `The check did not finish · ${time2}`;
+    return `The check did not finish ${time2}`;
   }
   function settingsAutomationKeptDescription() {
     switch (currentLanguage()) {
@@ -194798,37 +194798,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `${computer} · ${account} · أعدّتها ${key}`;
+        return `${computer} ${account} أعدّتها ${key}`;
       case "cs":
-        return `${computer} · ${account} · nastaveno v úkolu ${key}`;
+        return `${computer} ${account} nastaveno v úkolu ${key}`;
       case "de":
-        return `${computer} · ${account} · eingerichtet von ${key}`;
+        return `${computer} ${account} eingerichtet von ${key}`;
       case "es":
-        return `${computer} · ${account} · configurado por ${key}`;
+        return `${computer} ${account} configurado por ${key}`;
       case "fr":
-        return `${computer} · ${account} · mise en place par ${key}`;
+        return `${computer} ${account} mise en place par ${key}`;
       case "ja":
-        return `${computer} · ${account} · ${key} で設定`;
+        return `${computer} ${account} ${key} で設定`;
       case "ko":
-        return `${computer} · ${account} · ${key}에서 설정`;
+        return `${computer} ${account} ${key}에서 설정`;
       case "pl":
-        return `${computer} · ${account} · skonfigurowano w zadaniu ${key}`;
+        return `${computer} ${account} skonfigurowano w zadaniu ${key}`;
       case "pt-BR":
-        return `${computer} · ${account} · configurada por ${key}`;
+        return `${computer} ${account} configurada por ${key}`;
       case "ru":
-        return `${computer} · ${account} · настроено в задаче ${key}`;
+        return `${computer} ${account} настроено в задаче ${key}`;
       case "vi":
-        return `${computer} · ${account} · do ${key} thiết lập`;
+        return `${computer} ${account} do ${key} thiết lập`;
       case "zh-Hans":
-        return `${computer} · ${account} · 由 ${key} 设置`;
+        return `${computer} ${account} 由 ${key} 设置`;
       case "zh-Hant":
-        return `${computer} · ${account} · 由 ${key} 設定`;
+        return `${computer} ${account} 由 ${key} 設定`;
       case "en-XA":
-        return `[${computer} · ${account} · šéţ ûþ ƀý ${key} ~~~~~~]`;
+        return `[${computer} ${account} šéţ ûþ ƀý ${key} ~~~~]`;
       case "ar-XB":
-        return `${computer}‮ · ‬${account}‮ · set up by ‬${key}`;
+        return `${computer}‮ ‬${account}‮ set up by ‬${key}`;
     }
-    return `${computer} · ${account} · set up by ${key}`;
+    return `${computer} ${account} set up by ${key}`;
   }
   function settingsAutomationKeptList() {
     switch (currentLanguage()) {
@@ -194869,74 +194869,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `لا تعمل · فُحصت ${time2}`;
+        return `لا تعمل فُحصت ${time2}`;
       case "cs":
-        return `Neběží · zkontrolováno ${time2}`;
+        return `Neběží zkontrolováno ${time2}`;
       case "de":
-        return `Läuft nicht · geprüft ${time2}`;
+        return `Läuft nicht geprüft ${time2}`;
       case "es":
-        return `Detenido · comprobado ${time2}`;
+        return `Detenido comprobado ${time2}`;
       case "fr":
-        return `Arrêté · vérifié ${time2}`;
+        return `Arrêté vérifié ${time2}`;
       case "ja":
-        return `停止中 · ${time2} に確認`;
+        return `停止中 ${time2} に確認`;
       case "ko":
-        return `실행 안 됨 · ${time2}에 확인`;
+        return `실행 안 됨 ${time2}에 확인`;
       case "pl":
-        return `Nie działa · sprawdzono ${time2}`;
+        return `Nie działa sprawdzono ${time2}`;
       case "pt-BR":
-        return `Parada · verificada ${time2}`;
+        return `Parada verificada ${time2}`;
       case "ru":
-        return `Не работает · проверено ${time2}`;
+        return `Не работает проверено ${time2}`;
       case "vi":
-        return `Không chạy · kiểm tra lúc ${time2}`;
+        return `Không chạy kiểm tra lúc ${time2}`;
       case "zh-Hans":
-        return `未运行 · ${time2} 检查`;
+        return `未运行 ${time2} 检查`;
       case "zh-Hant":
-        return `未執行 · ${time2} 檢查`;
+        return `未執行 ${time2} 檢查`;
       case "en-XA":
-        return `[Ñöţ ŕûññîñĝ · çĥéçķéð ${time2} ~~~~~~~~]`;
+        return `[Ñöţ ŕûññîñĝ çĥéçķéð ${time2} ~~~~~~~]`;
       case "ar-XB":
-        return `‮Not running · checked ‬${time2}`;
+        return `‮Not running checked ‬${time2}`;
     }
-    return `Not running · checked ${time2}`;
+    return `Not running checked ${time2}`;
   }
   function settingsAutomationKeptOutOfReach(input2) {
     const computer = input2.computer;
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `كان ${computer} خارج المتناول · ${time2}`;
+        return `كان ${computer} خارج المتناول ${time2}`;
       case "cs":
-        return `Počítač ${computer} byl mimo dosah · ${time2}`;
+        return `Počítač ${computer} byl mimo dosah ${time2}`;
       case "de":
-        return `${computer} war außer Reichweite · ${time2}`;
+        return `${computer} war außer Reichweite ${time2}`;
       case "es":
-        return `${computer} no estaba al alcance · ${time2}`;
+        return `${computer} no estaba al alcance ${time2}`;
       case "fr":
-        return `${computer} était hors de portée · ${time2}`;
+        return `${computer} était hors de portée ${time2}`;
       case "ja":
-        return `${computer} と連絡がつきませんでした · ${time2}`;
+        return `${computer} と連絡がつきませんでした ${time2}`;
       case "ko":
-        return `${computer}와(과) 연락이 닿지 않았어요 · ${time2}`;
+        return `${computer}와(과) 연락이 닿지 않았어요 ${time2}`;
       case "pl":
-        return `Komputer ${computer} był poza zasięgiem · ${time2}`;
+        return `Komputer ${computer} był poza zasięgiem ${time2}`;
       case "pt-BR":
-        return `${computer} estava fora de alcance · ${time2}`;
+        return `${computer} estava fora de alcance ${time2}`;
       case "ru":
-        return `Компьютер ${computer} был вне досягаемости · ${time2}`;
+        return `Компьютер ${computer} был вне досягаемости ${time2}`;
       case "vi":
-        return `${computer} đang ngoài tầm với · ${time2}`;
+        return `${computer} đang ngoài tầm với ${time2}`;
       case "zh-Hans":
-        return `${computer} 当时无法联系 · ${time2}`;
+        return `${computer} 当时无法联系 ${time2}`;
       case "zh-Hant":
-        return `${computer} 當時連絡不上 · ${time2}`;
+        return `${computer} 當時連絡不上 ${time2}`;
       case "en-XA":
-        return `[${computer} ŵáš öûţ öƒ ŕéáçĥ · ${time2} ~~~~~~~]`;
+        return `[${computer} ŵáš öûţ öƒ ŕéáçĥ ${time2} ~~~~~~]`;
       case "ar-XB":
-        return `${computer}‮ was out of reach · ‬${time2}`;
+        return `${computer}‮ was out of reach ‬${time2}`;
     }
-    return `${computer} was out of reach · ${time2}`;
+    return `${computer} was out of reach ${time2}`;
   }
   function settingsAutomationKeptRemove() {
     switch (currentLanguage()) {
@@ -195048,73 +195048,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `لم تكتمل الإزالة، لذا ما زالت المهمة المجدولة في القائمة · ${time2}`;
+        return `لم تكتمل الإزالة، لذا ما زالت المهمة المجدولة في القائمة ${time2}`;
       case "cs":
-        return `Odebrání nedoběhlo, takže úloha je stále v seznamu · ${time2}`;
+        return `Odebrání nedoběhlo, takže úloha je stále v seznamu ${time2}`;
       case "de":
-        return `Das Entfernen wurde nicht fertig, daher steht der Job noch in der Liste · ${time2}`;
+        return `Das Entfernen wurde nicht fertig, daher steht der Job noch in der Liste ${time2}`;
       case "es":
-        return `La eliminación no terminó, así que el trabajo sigue en la lista · ${time2}`;
+        return `La eliminación no terminó, así que el trabajo sigue en la lista ${time2}`;
       case "fr":
-        return `Le retrait n’a pas abouti, le programme reste donc listé · ${time2}`;
+        return `Le retrait n’a pas abouti, le programme reste donc listé ${time2}`;
       case "ja":
-        return `削除が終わらなかったため、ジョブは一覧に残っています · ${time2}`;
+        return `削除が終わらなかったため、ジョブは一覧に残っています ${time2}`;
       case "ko":
-        return `제거가 끝나지 않아 목록에 남아 있어요 · ${time2}`;
+        return `제거가 끝나지 않아 목록에 남아 있어요 ${time2}`;
       case "pl":
-        return `Usuwanie nie zostało ukończone, więc proces nadal jest na liście · ${time2}`;
+        return `Usuwanie nie zostało ukończone, więc proces nadal jest na liście ${time2}`;
       case "pt-BR":
-        return `A remoção não terminou, então a rotina continua na lista · ${time2}`;
+        return `A remoção não terminou, então a rotina continua na lista ${time2}`;
       case "ru":
-        return `Удаление не завершилось, поэтому задание всё ещё в списке · ${time2}`;
+        return `Удаление не завершилось, поэтому задание всё ещё в списке ${time2}`;
       case "vi":
-        return `Việc gỡ bỏ chưa hoàn tất nên công việc vẫn còn trong danh sách · ${time2}`;
+        return `Việc gỡ bỏ chưa hoàn tất nên công việc vẫn còn trong danh sách ${time2}`;
       case "zh-Hans":
-        return `移除没有完成，所以作业仍在列表中 · ${time2}`;
+        return `移除没有完成，所以作业仍在列表中 ${time2}`;
       case "zh-Hant":
-        return `移除沒有完成，所以工作仍在清單中 · ${time2}`;
+        return `移除沒有完成，所以工作仍在清單中 ${time2}`;
       case "en-XA":
-        return `[Ţĥé ŕéɱöṽé ðîð ñöţ ƒîñîšĥ, šö ţĥé ĵöƀ îš šţîļļ ļîšţéð · ${time2} ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé ŕéɱöṽé ðîð ñöţ ƒîñîšĥ, šö ţĥé ĵöƀ îš šţîļļ ļîšţéð ${time2} ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The remove did not finish, so the job is still listed · ‬${time2}`;
+        return `‮The remove did not finish, so the job is still listed ‬${time2}`;
     }
-    return `The remove did not finish, so the job is still listed · ${time2}`;
+    return `The remove did not finish, so the job is still listed ${time2}`;
   }
   function settingsAutomationKeptRunning(input2) {
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `تعمل · فُحصت ${time2}`;
+        return `تعمل فُحصت ${time2}`;
       case "cs":
-        return `Běží · zkontrolováno ${time2}`;
+        return `Běží zkontrolováno ${time2}`;
       case "de":
-        return `Läuft · geprüft ${time2}`;
+        return `Läuft geprüft ${time2}`;
       case "es":
-        return `En marcha · comprobado ${time2}`;
+        return `En marcha comprobado ${time2}`;
       case "fr":
-        return `En marche · vérifié ${time2}`;
+        return `En marche vérifié ${time2}`;
       case "ja":
-        return `動作中 · ${time2} に確認`;
+        return `動作中 ${time2} に確認`;
       case "ko":
-        return `실행 중 · ${time2}에 확인`;
+        return `실행 중 ${time2}에 확인`;
       case "pl":
-        return `Działa · sprawdzono ${time2}`;
+        return `Działa sprawdzono ${time2}`;
       case "pt-BR":
-        return `Rodando · verificada ${time2}`;
+        return `Rodando verificada ${time2}`;
       case "ru":
-        return `Работает · проверено ${time2}`;
+        return `Работает проверено ${time2}`;
       case "vi":
-        return `Đang chạy · kiểm tra lúc ${time2}`;
+        return `Đang chạy kiểm tra lúc ${time2}`;
       case "zh-Hans":
-        return `运行中 · ${time2} 检查`;
+        return `运行中 ${time2} 检查`;
       case "zh-Hant":
-        return `執行中 · ${time2} 檢查`;
+        return `執行中 ${time2} 檢查`;
       case "en-XA":
-        return `[Ŕûññîñĝ · çĥéçķéð ${time2} ~~~~~~]`;
+        return `[Ŕûññîñĝ çĥéçķéð ${time2} ~~~~~~]`;
       case "ar-XB":
-        return `‮Running · checked ‬${time2}`;
+        return `‮Running checked ‬${time2}`;
     }
-    return `Running · checked ${time2}`;
+    return `Running checked ${time2}`;
   }
   function settingsAutomationKeptTitle() {
     switch (currentLanguage()) {
@@ -196422,74 +196422,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const version2 = input2.version;
     switch (currentLanguage()) {
       case "ar":
-        return `النسخة ${version2} · ${date2} · بواسطة أحد أفراد الطاقم`;
+        return `النسخة ${version2} ${date2} بواسطة أحد أفراد الطاقم`;
       case "cs":
-        return `Verze ${version2} · ${date2} · od člena posádky`;
+        return `Verze ${version2} ${date2} od člena posádky`;
       case "de":
-        return `Fassung ${version2} · ${date2} · von einem Crewmitglied`;
+        return `Fassung ${version2} ${date2} von einem Crewmitglied`;
       case "es":
-        return `Versión ${version2} · ${date2} · de un tripulante`;
+        return `Versión ${version2} ${date2} de un tripulante`;
       case "fr":
-        return `Version ${version2} · ${date2} · par un équipier`;
+        return `Version ${version2} ${date2} par un équipier`;
       case "ja":
-        return `第 ${version2} 版 · ${date2} · 乗組員が作成`;
+        return `第 ${version2} 版 ${date2} 乗組員が作成`;
       case "ko":
-        return `버전 ${version2} · ${date2} · 선원 작성`;
+        return `버전 ${version2} ${date2} 선원 작성`;
       case "pl":
-        return `Wersja ${version2} · ${date2} · napisana przez członka załogi`;
+        return `Wersja ${version2} ${date2} napisana przez członka załogi`;
       case "pt-BR":
-        return `Versão ${version2} · ${date2} · por um tripulante`;
+        return `Versão ${version2} ${date2} por um tripulante`;
       case "ru":
-        return `Версия ${version2} · ${date2} · член экипажа`;
+        return `Версия ${version2} ${date2} член экипажа`;
       case "vi":
-        return `Phiên bản ${version2} · ${date2} · do thủy thủ viết`;
+        return `Phiên bản ${version2} ${date2} do thủy thủ viết`;
       case "zh-Hans":
-        return `第 ${version2} 版 · ${date2} · 由船员编写`;
+        return `第 ${version2} 版 ${date2} 由船员编写`;
       case "zh-Hant":
-        return `第 ${version2} 版 · ${date2} · 由船員撰寫`;
+        return `第 ${version2} 版 ${date2} 由船員撰寫`;
       case "en-XA":
-        return `[Ṽéŕšîöñ ${version2} · ${date2} · ƀý á çŕéŵɱáţé ~~~~~~~~~]`;
+        return `[Ṽéŕšîöñ ${version2} ${date2} ƀý á çŕéŵɱáţé ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Version ‬${version2}‮ · ‬${date2}‮ · by a crewmate‬`;
+        return `‮Version ‬${version2}‮ ‬${date2}‮ by a crewmate‬`;
     }
-    return `Version ${version2} · ${date2} · by a crewmate`;
+    return `Version ${version2} ${date2} by a crewmate`;
   }
   function settingsAutomationNotesByYou(input2) {
     const date2 = input2.date;
     const version2 = input2.version;
     switch (currentLanguage()) {
       case "ar":
-        return `النسخة ${version2} · ${date2} · بواسطتك`;
+        return `النسخة ${version2} ${date2} بواسطتك`;
       case "cs":
-        return `Verze ${version2} · ${date2} · od vás`;
+        return `Verze ${version2} ${date2} od vás`;
       case "de":
-        return `Fassung ${version2} · ${date2} · von dir`;
+        return `Fassung ${version2} ${date2} von dir`;
       case "es":
-        return `Versión ${version2} · ${date2} · tuya`;
+        return `Versión ${version2} ${date2} tuya`;
       case "fr":
-        return `Version ${version2} · ${date2} · par vous`;
+        return `Version ${version2} ${date2} par vous`;
       case "ja":
-        return `第 ${version2} 版 · ${date2} · あなた`;
+        return `第 ${version2} 版 ${date2} あなた`;
       case "ko":
-        return `버전 ${version2} · ${date2} · 직접 작성`;
+        return `버전 ${version2} ${date2} 직접 작성`;
       case "pl":
-        return `Wersja ${version2} · ${date2} · napisana przez ciebie`;
+        return `Wersja ${version2} ${date2} napisana przez ciebie`;
       case "pt-BR":
-        return `Versão ${version2} · ${date2} · por você`;
+        return `Versão ${version2} ${date2} por você`;
       case "ru":
-        return `Версия ${version2} · ${date2} · вы`;
+        return `Версия ${version2} ${date2} вы`;
       case "vi":
-        return `Phiên bản ${version2} · ${date2} · do bạn viết`;
+        return `Phiên bản ${version2} ${date2} do bạn viết`;
       case "zh-Hans":
-        return `第 ${version2} 版 · ${date2} · 由你编写`;
+        return `第 ${version2} 版 ${date2} 由你编写`;
       case "zh-Hant":
-        return `第 ${version2} 版 · ${date2} · 由你撰寫`;
+        return `第 ${version2} 版 ${date2} 由你撰寫`;
       case "en-XA":
-        return `[Ṽéŕšîöñ ${version2} · ${date2} · ƀý ýöû ~~~~~~~]`;
+        return `[Ṽéŕšîöñ ${version2} ${date2} ƀý ýöû ~~~~~~]`;
       case "ar-XB":
-        return `‮Version ‬${version2}‮ · ‬${date2}‮ · by you‬`;
+        return `‮Version ‬${version2}‮ ‬${date2}‮ by you‬`;
     }
-    return `Version ${version2} · ${date2} · by you`;
+    return `Version ${version2} ${date2} by you`;
   }
   function settingsAutomationNotesClear() {
     switch (currentLanguage()) {
@@ -199640,37 +199640,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const zone = input2.zone;
     switch (currentLanguage()) {
       case "ar":
-        return `${zone} · هذا الحاسوب`;
+        return `${zone} هذا الحاسوب`;
       case "cs":
-        return `${zone} · tento počítač`;
+        return `${zone} tento počítač`;
       case "de":
-        return `${zone} · dieser Computer`;
+        return `${zone} dieser Computer`;
       case "es":
-        return `${zone} · esta computadora`;
+        return `${zone} esta computadora`;
       case "fr":
-        return `${zone} · cet ordinateur`;
+        return `${zone} cet ordinateur`;
       case "ja":
-        return `${zone} · このコンピューター`;
+        return `${zone} このコンピューター`;
       case "ko":
-        return `${zone} · 이 컴퓨터`;
+        return `${zone} 이 컴퓨터`;
       case "pl":
-        return `${zone} · ten komputer`;
+        return `${zone} ten komputer`;
       case "pt-BR":
-        return `${zone} · este computador`;
+        return `${zone} este computador`;
       case "ru":
-        return `${zone} · этот компьютер`;
+        return `${zone} этот компьютер`;
       case "vi":
-        return `${zone} · máy tính này`;
+        return `${zone} máy tính này`;
       case "zh-Hans":
-        return `${zone} · 这台电脑`;
+        return `${zone} 这台电脑`;
       case "zh-Hant":
-        return `${zone} · 這台電腦`;
+        return `${zone} 這台電腦`;
       case "en-XA":
-        return `[${zone} · ţĥîš çöɱþûţéŕ ~~~~~~]`;
+        return `[${zone} ţĥîš çöɱþûţéŕ ~~~~~]`;
       case "ar-XB":
-        return `${zone}‮ · this computer‬`;
+        return `${zone}‮ this computer‬`;
     }
-    return `${zone} · this computer`;
+    return `${zone} this computer`;
   }
   function settingsBudgetAllFree() {
     switch (currentLanguage()) {
@@ -201723,37 +201723,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const when = input2.when;
     switch (currentLanguage()) {
       case "ar":
-        return `انضم ${when} · ${address}`;
+        return `انضم ${when} ${address}`;
       case "cs":
-        return `připojen ${when} · ${address}`;
+        return `připojen ${when} ${address}`;
       case "de":
-        return `beigetreten ${when} · ${address}`;
+        return `beigetreten ${when} ${address}`;
       case "es":
-        return `se unió ${when} · ${address}`;
+        return `se unió ${when} ${address}`;
       case "fr":
-        return `a rejoint ${when} · ${address}`;
+        return `a rejoint ${when} ${address}`;
       case "ja":
-        return `${when} に参加 · ${address}`;
+        return `${when} に参加 ${address}`;
       case "ko":
-        return `${when} 참여 · ${address}`;
+        return `${when} 참여 ${address}`;
       case "pl":
-        return `połączono ${when} · ${address}`;
+        return `połączono ${when} ${address}`;
       case "pt-BR":
-        return `entrou ${when} · ${address}`;
+        return `entrou ${when} ${address}`;
       case "ru":
-        return `подключён ${when} · ${address}`;
+        return `подключён ${when} ${address}`;
       case "vi":
-        return `đã tham gia ${when} · ${address}`;
+        return `đã tham gia ${when} ${address}`;
       case "zh-Hans":
-        return `加入于 ${when} · ${address}`;
+        return `加入于 ${when} ${address}`;
       case "zh-Hant":
-        return `${when} 加入 · ${address}`;
+        return `${when} 加入 ${address}`;
       case "en-XA":
-        return `[ĵöîñéð ${when} · ${address} ~~~~]`;
+        return `[ĵöîñéð ${when} ${address} ~~~]`;
       case "ar-XB":
-        return `‮joined ‬${when}‮ · ‬${address}`;
+        return `‮joined ‬${when}‮ ‬${address}`;
     }
-    return `joined ${when} · ${address}`;
+    return `joined ${when} ${address}`;
   }
   function settingsControllingLabel() {
     switch (currentLanguage()) {
@@ -206323,37 +206323,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDecisionsAuto() {
     switch (currentLanguage()) {
       case "ar":
-        return `تلقائي · أرخص نموذج وضعته في مستوى`;
+        return `تلقائي، أرخص نموذج وضعته في مستوى`;
       case "cs":
-        return `automaticky · váš nejlevnější zařazený model`;
+        return `automaticky, váš nejlevnější zařazený model`;
       case "de":
-        return `automatisch · dein günstigstes eingeordnetes Modell`;
+        return `automatisch, dein günstigstes eingeordnetes Modell`;
       case "es":
-        return `automático · tu modelo más barato con nivel asignado`;
+        return `automático, tu modelo más barato con nivel asignado`;
       case "fr":
-        return `automatique · votre modèle le moins cher placé dans un niveau`;
+        return `automatique, votre modèle le moins cher placé dans un niveau`;
       case "ja":
-        return `自動 · レベル内で最も安いモデル`;
+        return `自動、レベル内で最も安いモデル`;
       case "ko":
-        return `자동 · 수준에 둔 모델 중 가장 저렴한 모델`;
+        return `자동, 수준에 둔 모델 중 가장 저렴한 모델`;
       case "pl":
-        return `automatycznie · twój najtańszy model przypisany do poziomu`;
+        return `automatycznie, twój najtańszy model przypisany do poziomu`;
       case "pt-BR":
-        return `automático · seu modelo mais barato com nível`;
+        return `automático, seu modelo mais barato com nível`;
       case "ru":
-        return `авто · самая дешёвая из ваших моделей на уровнях`;
+        return `авто, самая дешёвая из ваших моделей на уровнях`;
       case "vi":
-        return `tự động · mô hình rẻ nhất trong các mức của bạn`;
+        return `tự động, mô hình rẻ nhất trong các mức của bạn`;
       case "zh-Hans":
-        return `自动 · 级别中最便宜的模型`;
+        return `自动，级别中最便宜的模型`;
       case "zh-Hant":
-        return `自動 · 等級中最便宜的模型`;
+        return `自動，等級中最便宜的模型`;
       case "en-XA":
-        return `[áûţö · ýöûŕ çĥéáþéšţ šļöţţéð ɱöðéļ ~~~~~~~~~~~~]`;
+        return `[áûţö, ýöûŕ çĥéáþéšţ šļöţţéð ɱöðéļ ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮auto · your cheapest slotted model‬`;
+        return `‮auto, your cheapest slotted model‬`;
     }
-    return `auto · your cheapest slotted model`;
+    return `auto, your cheapest slotted model`;
   }
   function settingsDecisionsAutoName() {
     switch (currentLanguage()) {
@@ -206464,253 +206464,253 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `${model} مشغول الآن · لم يتغير شيء`;
+        return `${model} مشغول الآن. لم يتغير شيء.`;
       case "cs":
-        return `Model ${model} je teď vytížený · nic se nezměnilo`;
+        return `Model ${model} je teď vytížený. Nic se nezměnilo.`;
       case "de":
-        return `${model} ist gerade ausgelastet · nichts geändert`;
+        return `${model} ist gerade ausgelastet. Nichts geändert.`;
       case "es":
-        return `${model} está ocupado ahora · no cambió nada`;
+        return `${model} está ocupado ahora. No cambió nada.`;
       case "fr":
-        return `${model} est occupé en ce moment · rien n’a changé`;
+        return `${model} est occupé en ce moment. Rien n’a changé.`;
       case "ja":
-        return `${model} は現在混み合っています · 変更なし`;
+        return `${model} は現在混み合っています。変更なし。`;
       case "ko":
-        return `${model}이 지금 바빠요 · 바뀐 것 없음`;
+        return `${model}이 지금 바빠요. 바뀐 것 없음.`;
       case "pl":
-        return `Model ${model} jest teraz zajęty · nic się nie zmieniło`;
+        return `Model ${model} jest teraz zajęty. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `${model} está ocupado agora · nada mudou`;
+        return `${model} está ocupado agora. Nada mudou.`;
       case "ru":
-        return `Модель ${model} сейчас занята · ничего не изменилось`;
+        return `Модель ${model} сейчас занята. Ничего не изменилось.`;
       case "vi":
-        return `${model} hiện đang bận · không có gì thay đổi`;
+        return `${model} hiện đang bận. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `${model} 目前繁忙 · 未做更改`;
+        return `${model} 目前繁忙。未做更改。`;
       case "zh-Hant":
-        return `${model} 目前忙碌 · 未做變更`;
+        return `${model} 目前忙碌。未做變更。`;
       case "en-XA":
-        return `[${model} îš ƀûšý ŕîĝĥţ ñöŵ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~]`;
+        return `[${model} îš ƀûšý ŕîĝĥţ ñöŵ. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ is busy right now · nothing changed‬`;
+        return `${model}‮ is busy right now. Nothing changed.‬`;
     }
-    return `${model} is busy right now · nothing changed`;
+    return `${model} is busy right now. Nothing changed.`;
   }
   function settingsDecisionsCheckNoCredit(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
       case "ar":
-        return `لم يتبقَّ رصيد في حسابك على ${provider} · لم يتغير شيء`;
+        return `لم يتبقَّ رصيد في حسابك على ${provider}. لم يتغير شيء.`;
       case "cs":
-        return `Na vašem účtu u poskytovatele ${provider} nezbývá žádný kredit · nic se nezměnilo`;
+        return `Na vašem účtu u poskytovatele ${provider} nezbývá žádný kredit. Nic se nezměnilo.`;
       case "de":
-        return `Dein ${provider}-Konto hat kein Guthaben mehr · nichts geändert`;
+        return `Dein ${provider}-Konto hat kein Guthaben mehr. Nichts geändert.`;
       case "es":
-        return `Tu cuenta de ${provider} no tiene saldo · no cambió nada`;
+        return `Tu cuenta de ${provider} no tiene saldo. No cambió nada.`;
       case "fr":
-        return `Votre compte ${provider} n’a plus de crédit · rien n’a changé`;
+        return `Votre compte ${provider} n’a plus de crédit. Rien n’a changé.`;
       case "ja":
-        return `${provider} アカウントのクレジットが残っていません · 変更なし`;
+        return `${provider} アカウントのクレジットが残っていません。変更なし。`;
       case "ko":
-        return `${provider} 계정에 남은 크레딧이 없어요 · 바뀐 것 없음`;
+        return `${provider} 계정에 남은 크레딧이 없어요. 바뀐 것 없음.`;
       case "pl":
-        return `Na twoim koncie ${provider} nie ma już środków · nic się nie zmieniło`;
+        return `Na twoim koncie ${provider} nie ma już środków. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `Sua conta do ${provider} está sem crédito · nada mudou`;
+        return `Sua conta do ${provider} está sem crédito. Nada mudou.`;
       case "ru":
-        return `На вашем аккаунте ${provider} закончились средства · ничего не изменилось`;
+        return `На вашем аккаунте ${provider} закончились средства. Ничего не изменилось.`;
       case "vi":
-        return `Tài khoản ${provider} của bạn không còn tín dụng · không có gì thay đổi`;
+        return `Tài khoản ${provider} của bạn không còn tín dụng. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `你的 ${provider} 账户已无余额 · 未做更改`;
+        return `你的 ${provider} 账户已无余额。未做更改。`;
       case "zh-Hant":
-        return `你的 ${provider} 帳戶已無餘額 · 未做變更`;
+        return `你的 ${provider} 帳戶已無餘額。未做變更。`;
       case "en-XA":
-        return `[Ýöûŕ ${provider} áççöûñţ ĥáš ñö çŕéðîţ ļéƒţ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ ${provider} áççöûñţ ĥáš ñö çŕéðîţ ļéƒţ. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your ‬${provider}‮ account has no credit left · nothing changed‬`;
+        return `‮Your ‬${provider}‮ account has no credit left. Nothing changed.‬`;
     }
-    return `Your ${provider} account has no credit left · nothing changed`;
+    return `Your ${provider} account has no credit left. Nothing changed.`;
   }
   function settingsDecisionsCheckRateLimited(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
       case "ar":
-        return `يحدّ ${provider} من الطلبات الآن · لم يتغير شيء`;
+        return `يحدّ ${provider} من الطلبات الآن. لم يتغير شيء.`;
       case "cs":
-        return `Poskytovatel ${provider} teď omezuje požadavky · nic se nezměnilo`;
+        return `Poskytovatel ${provider} teď omezuje požadavky. Nic se nezměnilo.`;
       case "de":
-        return `${provider} begrenzt gerade die Anfragen · nichts geändert`;
+        return `${provider} begrenzt gerade die Anfragen. Nichts geändert.`;
       case "es":
-        return `${provider} está limitando las solicitudes ahora · no cambió nada`;
+        return `${provider} está limitando las solicitudes ahora. No cambió nada.`;
       case "fr":
-        return `${provider} limite les requêtes en ce moment · rien n’a changé`;
+        return `${provider} limite les requêtes en ce moment. Rien n’a changé.`;
       case "ja":
-        return `${provider} が現在リクエストを制限しています · 変更なし`;
+        return `${provider} が現在リクエストを制限しています。変更なし。`;
       case "ko":
-        return `${provider}가 지금 요청을 제한하고 있어요 · 바뀐 것 없음`;
+        return `${provider}가 지금 요청을 제한하고 있어요. 바뀐 것 없음.`;
       case "pl":
-        return `Dostawca ${provider} ogranicza teraz liczbę żądań · nic się nie zmieniło`;
+        return `Dostawca ${provider} ogranicza teraz liczbę żądań. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `${provider} está limitando as solicitações agora · nada mudou`;
+        return `${provider} está limitando as solicitações agora. Nada mudou.`;
       case "ru":
-        return `Провайдер ${provider} сейчас ограничивает запросы · ничего не изменилось`;
+        return `Провайдер ${provider} сейчас ограничивает запросы. Ничего не изменилось.`;
       case "vi":
-        return `${provider} hiện đang giới hạn yêu cầu · không có gì thay đổi`;
+        return `${provider} hiện đang giới hạn yêu cầu. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `${provider} 目前正在限制请求 · 未做更改`;
+        return `${provider} 目前正在限制请求。未做更改。`;
       case "zh-Hant":
-        return `${provider} 目前正在限制請求 · 未做變更`;
+        return `${provider} 目前正在限制請求。未做變更。`;
       case "en-XA":
-        return `[${provider} îš ļîɱîţîñĝ ŕéǫûéšţš ŕîĝĥţ ñöŵ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~~~~]`;
+        return `[${provider} îš ļîɱîţîñĝ ŕéǫûéšţš ŕîĝĥţ ñöŵ. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${provider}‮ is limiting requests right now · nothing changed‬`;
+        return `${provider}‮ is limiting requests right now. Nothing changed.‬`;
     }
-    return `${provider} is limiting requests right now · nothing changed`;
+    return `${provider} is limiting requests right now. Nothing changed.`;
   }
   function settingsDecisionsCheckRefused(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يستطيع ${model} الإجابة عن أسئلة Infinitary · لم يتغير شيء`;
+        return `لا يستطيع ${model} الإجابة عن أسئلة Infinitary. لم يتغير شيء.`;
       case "cs":
-        return `Model ${model} nedokáže odpovídat na otázky aplikace Infinitary · nic se nezměnilo`;
+        return `Model ${model} nedokáže odpovídat na otázky aplikace Infinitary. Nic se nezměnilo.`;
       case "de":
-        return `${model} kann die Fragen von Infinitary nicht beantworten · nichts geändert`;
+        return `${model} kann die Fragen von Infinitary nicht beantworten. Nichts geändert.`;
       case "es":
-        return `${model} no puede responder las preguntas de Infinitary · no cambió nada`;
+        return `${model} no puede responder las preguntas de Infinitary. No cambió nada.`;
       case "fr":
-        return `${model} ne peut pas répondre aux questions d’Infinitary · rien n’a changé`;
+        return `${model} ne peut pas répondre aux questions d’Infinitary. Rien n’a changé.`;
       case "ja":
-        return `${model} は Infinitary の質問に答えられません · 変更なし`;
+        return `${model} は Infinitary の質問に答えられません。変更なし。`;
       case "ko":
-        return `${model}은 Infinitary의 질문에 답할 수 없어요 · 바뀐 것 없음`;
+        return `${model}은 Infinitary의 질문에 답할 수 없어요. 바뀐 것 없음.`;
       case "pl":
-        return `Model ${model} nie może odpowiadać na pytania Infinitary · nic się nie zmieniło`;
+        return `Model ${model} nie może odpowiadać na pytania Infinitary. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `${model} não consegue responder às perguntas do Infinitary · nada mudou`;
+        return `${model} não consegue responder às perguntas do Infinitary. Nada mudou.`;
       case "ru":
-        return `Модель ${model} не может отвечать на вопросы Infinitary · ничего не изменилось`;
+        return `Модель ${model} не может отвечать на вопросы Infinitary. Ничего не изменилось.`;
       case "vi":
-        return `${model} không thể trả lời các câu hỏi của Infinitary · không có gì thay đổi`;
+        return `${model} không thể trả lời các câu hỏi của Infinitary. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `${model} 无法回答 Infinitary 的问题 · 未做更改`;
+        return `${model} 无法回答 Infinitary 的问题。未做更改。`;
       case "zh-Hant":
-        return `${model} 無法回答 Infinitary 的問題 · 未做變更`;
+        return `${model} 無法回答 Infinitary 的問題。未做變更。`;
       case "en-XA":
-        return `[${model} çáñ'ţ áñšŵéŕ Îñƒîñîţáŕý'š ǫûéšţîöñš · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~~~~~]`;
+        return `[${model} çáñ'ţ áñšŵéŕ Îñƒîñîţáŕý'š ǫûéšţîöñš. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ can't answer Infinitary's questions · nothing changed‬`;
+        return `${model}‮ can't answer Infinitary's questions. Nothing changed.‬`;
     }
-    return `${model} can't answer Infinitary's questions · nothing changed`;
+    return `${model} can't answer Infinitary's questions. Nothing changed.`;
   }
   function settingsDecisionsCheckSignIn(input2) {
     const provider = input2.provider;
     switch (currentLanguage()) {
       case "ar":
-        return `رفض ${provider} تسجيل الدخول · لم يتغير شيء`;
+        return `رفض ${provider} تسجيل الدخول. لم يتغير شيء.`;
       case "cs":
-        return `Poskytovatel ${provider} odmítl přihlášení · nic se nezměnilo`;
+        return `Poskytovatel ${provider} odmítl přihlášení. Nic se nezměnilo.`;
       case "de":
-        return `${provider} hat die Anmeldung abgelehnt · nichts geändert`;
+        return `${provider} hat die Anmeldung abgelehnt. Nichts geändert.`;
       case "es":
-        return `${provider} rechazó el inicio de sesión · no cambió nada`;
+        return `${provider} rechazó el inicio de sesión. No cambió nada.`;
       case "fr":
-        return `${provider} a refusé la connexion · rien n’a changé`;
+        return `${provider} a refusé la connexion. Rien n’a changé.`;
       case "ja":
-        return `${provider} がサインインを拒否しました · 変更なし`;
+        return `${provider} がサインインを拒否しました。変更なし。`;
       case "ko":
-        return `${provider}가 로그인을 거부했어요 · 바뀐 것 없음`;
+        return `${provider}가 로그인을 거부했어요. 바뀐 것 없음.`;
       case "pl":
-        return `Dostawca ${provider} odrzucił logowanie · nic się nie zmieniło`;
+        return `Dostawca ${provider} odrzucił logowanie. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `${provider} recusou o login · nada mudou`;
+        return `${provider} recusou o login. Nada mudou.`;
       case "ru":
-        return `Провайдер ${provider} отклонил вход · ничего не изменилось`;
+        return `Провайдер ${provider} отклонил вход. Ничего не изменилось.`;
       case "vi":
-        return `${provider} đã từ chối đăng nhập · không có gì thay đổi`;
+        return `${provider} đã từ chối đăng nhập. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `${provider} 拒绝了登录 · 未做更改`;
+        return `${provider} 拒绝了登录。未做更改。`;
       case "zh-Hant":
-        return `${provider} 拒絕了登入 · 未做變更`;
+        return `${provider} 拒絕了登入。未做變更。`;
       case "en-XA":
-        return `[${provider} ŕéƒûšéð ţĥé šîĝñ-îñ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~]`;
+        return `[${provider} ŕéƒûšéð ţĥé šîĝñ-îñ. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${provider}‮ refused the sign-in · nothing changed‬`;
+        return `${provider}‮ refused the sign-in. Nothing changed.‬`;
     }
-    return `${provider} refused the sign-in · nothing changed`;
+    return `${provider} refused the sign-in. Nothing changed.`;
   }
   function settingsDecisionsCheckTimeout(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `لم يُجب ${model} في الوقت المحدد · لم يتغير شيء`;
+        return `لم يُجب ${model} في الوقت المحدد. لم يتغير شيء.`;
       case "cs":
-        return `Model ${model} neodpověděl včas · nic se nezměnilo`;
+        return `Model ${model} neodpověděl včas. Nic se nezměnilo.`;
       case "de":
-        return `${model} hat nicht rechtzeitig geantwortet · nichts geändert`;
+        return `${model} hat nicht rechtzeitig geantwortet. Nichts geändert.`;
       case "es":
-        return `${model} no respondió a tiempo · no cambió nada`;
+        return `${model} no respondió a tiempo. No cambió nada.`;
       case "fr":
-        return `${model} n’a pas répondu à temps · rien n’a changé`;
+        return `${model} n’a pas répondu à temps. Rien n’a changé.`;
       case "ja":
-        return `${model} が時間内に答えませんでした · 変更なし`;
+        return `${model} が時間内に答えませんでした。変更なし。`;
       case "ko":
-        return `${model}이 제시간에 답하지 않았어요 · 바뀐 것 없음`;
+        return `${model}이 제시간에 답하지 않았어요. 바뀐 것 없음.`;
       case "pl":
-        return `Model ${model} nie odpowiedział na czas · nic się nie zmieniło`;
+        return `Model ${model} nie odpowiedział na czas. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `${model} não respondeu a tempo · nada mudou`;
+        return `${model} não respondeu a tempo. Nada mudou.`;
       case "ru":
-        return `Модель ${model} не ответила вовремя · ничего не изменилось`;
+        return `Модель ${model} не ответила вовремя. Ничего не изменилось.`;
       case "vi":
-        return `${model} không trả lời kịp thời gian · không có gì thay đổi`;
+        return `${model} không trả lời kịp thời gian. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `${model} 未及时回答 · 未做更改`;
+        return `${model} 未及时回答。未做更改。`;
       case "zh-Hant":
-        return `${model} 未及時回答 · 未做變更`;
+        return `${model} 未及時回答。未做變更。`;
       case "en-XA":
-        return `[${model} ðîð ñöţ áñšŵéŕ îñ ţîɱé · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~]`;
+        return `[${model} ðîð ñöţ áñšŵéŕ îñ ţîɱé. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ did not answer in time · nothing changed‬`;
+        return `${model}‮ did not answer in time. Nothing changed.‬`;
     }
-    return `${model} did not answer in time · nothing changed`;
+    return `${model} did not answer in time. Nothing changed.`;
   }
   function settingsDecisionsCheckUnreachable(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر الوصول إلى ${model} · لم يتغير شيء`;
+        return `تعذّر الوصول إلى ${model}. لم يتغير شيء.`;
       case "cs":
-        return `S modelem ${model} se nepodařilo spojit · nic se nezměnilo`;
+        return `S modelem ${model} se nepodařilo spojit. Nic se nezměnilo.`;
       case "de":
-        return `${model} war nicht erreichbar · nichts geändert`;
+        return `${model} war nicht erreichbar. Nichts geändert.`;
       case "es":
-        return `No se pudo contactar con ${model} · no cambió nada`;
+        return `No se pudo contactar con ${model}. No cambió nada.`;
       case "fr":
-        return `${model} est injoignable · rien n’a changé`;
+        return `${model} est injoignable. Rien n’a changé.`;
       case "ja":
-        return `${model} に接続できませんでした · 変更なし`;
+        return `${model} に接続できませんでした。変更なし。`;
       case "ko":
-        return `${model}에 연결할 수 없었어요 · 바뀐 것 없음`;
+        return `${model}에 연결할 수 없었어요. 바뀐 것 없음.`;
       case "pl":
-        return `Nie udało się połączyć z modelem ${model} · nic się nie zmieniło`;
+        return `Nie udało się połączyć z modelem ${model}. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `Não foi possível acessar ${model} · nada mudou`;
+        return `Não foi possível acessar ${model}. Nada mudou.`;
       case "ru":
-        return `Не удалось связаться с моделью ${model} · ничего не изменилось`;
+        return `Не удалось связаться с моделью ${model}. Ничего не изменилось.`;
       case "vi":
-        return `Không thể liên lạc với ${model} · không có gì thay đổi`;
+        return `Không thể liên lạc với ${model}. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `无法连接 ${model} · 未做更改`;
+        return `无法连接 ${model}。未做更改。`;
       case "zh-Hant":
-        return `無法連線 ${model} · 未做變更`;
+        return `無法連線 ${model}。未做變更。`;
       case "en-XA":
-        return `[Çöûļð ñöţ ŕéáçĥ ${model} · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~]`;
+        return `[Çöûļð ñöţ ŕéáçĥ ${model}. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Could not reach ‬${model}‮ · nothing changed‬`;
+        return `‮Could not reach ‬${model}‮. Nothing changed.‬`;
     }
-    return `Could not reach ${model} · nothing changed`;
+    return `Could not reach ${model}. Nothing changed.`;
   }
   function settingsDecisionsChecking(input2) {
     const model = input2.model;
@@ -206751,72 +206751,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDecisionsChosenFallback() {
     switch (currentLanguage()) {
       case "ar":
-        return `النموذج المختار غير متاح · يُستخدم أرخص نموذج وضعته في مستوى`;
+        return `النموذج المختار غير متاح، يُستخدم أرخص نموذج وضعته في مستوى`;
       case "cs":
-        return `zvolený model není dostupný · používá se váš nejlevnější zařazený model`;
+        return `zvolený model není dostupný, používá se váš nejlevnější zařazený model`;
       case "de":
-        return `gewähltes Modell nicht verfügbar · dein günstigstes eingeordnetes Modell wird verwendet`;
+        return `gewähltes Modell nicht verfügbar, dein günstigstes eingeordnetes Modell wird verwendet`;
       case "es":
-        return `modelo elegido no disponible · se usa tu modelo más barato con nivel asignado`;
+        return `modelo elegido no disponible, se usa tu modelo más barato con nivel asignado`;
       case "fr":
-        return `modèle choisi indisponible · votre modèle le moins cher placé dans un niveau est utilisé`;
+        return `modèle choisi indisponible, votre modèle le moins cher placé dans un niveau est utilisé`;
       case "ja":
-        return `選んだモデルを利用できません · レベル内で最も安いモデルを使用中`;
+        return `選んだモデルを利用できません、レベル内で最も安いモデルを使用中`;
       case "ko":
-        return `고른 모델 사용 불가 · 수준에 둔 모델 중 가장 저렴한 모델 사용 중`;
+        return `고른 모델 사용 불가, 수준에 둔 모델 중 가장 저렴한 모델 사용 중`;
       case "pl":
-        return `wybrany model niedostępny · używany jest twój najtańszy model przypisany do poziomu`;
+        return `wybrany model niedostępny, używany jest twój najtańszy model przypisany do poziomu`;
       case "pt-BR":
-        return `modelo escolhido indisponível · usando seu modelo mais barato com nível`;
+        return `modelo escolhido indisponível, usando seu modelo mais barato com nível`;
       case "ru":
-        return `выбранная модель недоступна · используется самая дешёвая из ваших моделей на уровнях`;
+        return `выбранная модель недоступна, используется самая дешёвая из ваших моделей на уровнях`;
       case "vi":
-        return `mô hình đã chọn không khả dụng · đang dùng mô hình rẻ nhất trong các mức của bạn`;
+        return `mô hình đã chọn không khả dụng, đang dùng mô hình rẻ nhất trong các mức của bạn`;
       case "zh-Hans":
-        return `所选模型不可用 · 正在使用级别中最便宜的模型`;
+        return `所选模型不可用，正在使用级别中最便宜的模型`;
       case "zh-Hant":
-        return `無法使用所選模型 · 正在使用等級中最便宜的模型`;
+        return `無法使用所選模型，正在使用等級中最便宜的模型`;
       case "en-XA":
-        return `[çĥöšéñ ɱöðéļ ûñáṽáîļáƀļé · ûšîñĝ ýöûŕ çĥéáþéšţ šļöţţéð ɱöðéļ ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[çĥöšéñ ɱöðéļ ûñáṽáîļáƀļé, ûšîñĝ ýöûŕ çĥéáþéšţ šļöţţéð ɱöðéļ ~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮chosen model unavailable · using your cheapest slotted model‬`;
+        return `‮chosen model unavailable, using your cheapest slotted model‬`;
     }
-    return `chosen model unavailable · using your cheapest slotted model`;
+    return `chosen model unavailable, using your cheapest slotted model`;
   }
   function settingsDecisionsChosenHeld() {
     switch (currentLanguage()) {
       case "ar":
-        return `النموذج المختار غير متاح · تبقى القرارات بلا إجابة`;
+        return `النموذج المختار غير متاح، تبقى القرارات بلا إجابة`;
       case "cs":
-        return `zvolený model není dostupný · rozhodnutí zůstávají bez odpovědi`;
+        return `zvolený model není dostupný, rozhodnutí zůstávají bez odpovědi`;
       case "de":
-        return `gewähltes Modell nicht verfügbar · Entscheidungen bleiben unbeantwortet`;
+        return `gewähltes Modell nicht verfügbar, Entscheidungen bleiben unbeantwortet`;
       case "es":
-        return `modelo elegido no disponible · las decisiones quedan sin respuesta`;
+        return `modelo elegido no disponible, las decisiones quedan sin respuesta`;
       case "fr":
-        return `modèle choisi indisponible · les décisions restent sans réponse`;
+        return `modèle choisi indisponible, les décisions restent sans réponse`;
       case "ja":
-        return `選んだモデルを利用できません · 判断に応答がありません`;
+        return `選んだモデルを利用できません、判断に応答がありません`;
       case "ko":
-        return `고른 모델 사용 불가 · 결정에 답하지 않음`;
+        return `고른 모델 사용 불가, 결정에 답하지 않음`;
       case "pl":
-        return `wybrany model niedostępny · decyzje pozostają bez odpowiedzi`;
+        return `wybrany model niedostępny, decyzje pozostają bez odpowiedzi`;
       case "pt-BR":
-        return `modelo escolhido indisponível · as decisões ficam sem resposta`;
+        return `modelo escolhido indisponível, as decisões ficam sem resposta`;
       case "ru":
-        return `выбранная модель недоступна · решения остаются без ответа`;
+        return `выбранная модель недоступна, решения остаются без ответа`;
       case "vi":
-        return `mô hình đã chọn không khả dụng · các quyết định chưa được trả lời`;
+        return `mô hình đã chọn không khả dụng, các quyết định chưa được trả lời`;
       case "zh-Hans":
-        return `所选模型不可用 · 决定暂无人作答`;
+        return `所选模型不可用，决定暂无人作答`;
       case "zh-Hant":
-        return `無法使用所選模型 · 決定暫時無人回覆`;
+        return `無法使用所選模型，決定暫時無人回覆`;
       case "en-XA":
-        return `[çĥöšéñ ɱöðéļ ûñáṽáîļáƀļé · ðéçîšîöñš ĝö ûñáñšŵéŕéð ~~~~~~~~~~~~~~~~~]`;
+        return `[çĥöšéñ ɱöðéļ ûñáṽáîļáƀļé, ðéçîšîöñš ĝö ûñáñšŵéŕéð ~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮chosen model unavailable · decisions go unanswered‬`;
+        return `‮chosen model unavailable, decisions go unanswered‬`;
     }
-    return `chosen model unavailable · decisions go unanswered`;
+    return `chosen model unavailable, decisions go unanswered`;
   }
   function settingsDecisionsConnect(input2) {
     const provider = input2.provider;
@@ -207324,147 +207324,147 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const use = input2.use;
     switch (currentLanguage()) {
       case "ar":
-        return `آخر إجابة · ${use}: ${answer} · ${tokens} رمز`;
+        return `آخر إجابة ${use}: ${answer} ${tokens} رمز`;
       case "cs":
-        return `poslední odpověď · ${use}: ${answer} · tokeny: ${tokens}`;
+        return `poslední odpověď ${use}: ${answer} tokeny: ${tokens}`;
       case "de":
-        return `letzte Antwort · ${use}: ${answer} · ${tokens} Tokens`;
+        return `letzte Antwort ${use}: ${answer} ${tokens} Tokens`;
       case "es":
-        return `última respuesta · ${use}: ${answer} · ${tokens} tokens`;
+        return `última respuesta ${use}: ${answer} ${tokens} tokens`;
       case "fr":
-        return `dernière réponse · ${use} : ${answer} · ${tokens} jetons`;
+        return `dernière réponse ${use} : ${answer} ${tokens} jetons`;
       case "ja":
-        return `前回の応答 · ${use}：${answer} · ${tokens}トークン`;
+        return `前回の応答 ${use}：${answer} ${tokens}トークン`;
       case "ko":
-        return `마지막 답 · ${use}: ${answer} · 토큰 ${tokens}개`;
+        return `마지막 답 ${use}: ${answer} 토큰 ${tokens}개`;
       case "pl":
-        return `ostatnia odpowiedź · ${use}: ${answer} · tokeny: ${tokens}`;
+        return `ostatnia odpowiedź ${use}: ${answer} tokeny: ${tokens}`;
       case "pt-BR":
-        return `última resposta · ${use}: ${answer} · ${tokens} tokens`;
+        return `última resposta ${use}: ${answer} ${tokens} tokens`;
       case "ru":
-        return `последний ответ · ${use}: ${answer} · токенов: ${tokens}`;
+        return `последний ответ ${use}: ${answer} токенов: ${tokens}`;
       case "vi":
-        return `câu trả lời gần nhất · ${use}: ${answer} · ${tokens} token`;
+        return `câu trả lời gần nhất ${use}: ${answer} ${tokens} token`;
       case "zh-Hans":
-        return `上次回答 · ${use}：${answer} · ${tokens} 个 token`;
+        return `上次回答 ${use}：${answer} ${tokens} 个 token`;
       case "zh-Hant":
-        return `上次回覆 · ${use}：${answer} · ${tokens} 個 token`;
+        return `上次回覆 ${use}：${answer} ${tokens} 個 token`;
       case "en-XA":
-        return `[ļášţ áñšŵéŕ · ${use}: ${answer} · ${tokens} ţöķéñš ~~~~~~~~~]`;
+        return `[ļášţ áñšŵéŕ ${use}: ${answer} ${tokens} ţöķéñš ~~~~~~~~]`;
       case "ar-XB":
-        return `‮last answer · ‬${use}‮: ‬${answer}‮ · ‬${tokens}‮ tokens‬`;
+        return `‮last answer ‬${use}‮: ‬${answer}‮ ‬${tokens}‮ tokens‬`;
     }
-    return `last answer · ${use}: ${answer} · ${tokens} tokens`;
+    return `last answer ${use}: ${answer} ${tokens} tokens`;
   }
   function settingsDecisionsLastAnswerTokens(input2) {
     const tokens = input2.tokens;
     switch (currentLanguage()) {
       case "ar":
-        return `آخر إجابة · ${tokens} رمز`;
+        return `آخر إجابة ${tokens} رمز`;
       case "cs":
-        return `poslední odpověď · tokeny: ${tokens}`;
+        return `poslední odpověď tokeny: ${tokens}`;
       case "de":
-        return `letzte Antwort · ${tokens} Tokens`;
+        return `letzte Antwort ${tokens} Tokens`;
       case "es":
-        return `última respuesta · ${tokens} tokens`;
+        return `última respuesta ${tokens} tokens`;
       case "fr":
-        return `dernière réponse · ${tokens} jetons`;
+        return `dernière réponse ${tokens} jetons`;
       case "ja":
-        return `前回の応答 · ${tokens}トークン`;
+        return `前回の応答 ${tokens}トークン`;
       case "ko":
-        return `마지막 답 · 토큰 ${tokens}개`;
+        return `마지막 답 토큰 ${tokens}개`;
       case "pl":
-        return `ostatnia odpowiedź · tokeny: ${tokens}`;
+        return `ostatnia odpowiedź tokeny: ${tokens}`;
       case "pt-BR":
-        return `última resposta · ${tokens} tokens`;
+        return `última resposta ${tokens} tokens`;
       case "ru":
-        return `последний ответ · токенов: ${tokens}`;
+        return `последний ответ токенов: ${tokens}`;
       case "vi":
-        return `câu trả lời gần nhất · ${tokens} token`;
+        return `câu trả lời gần nhất ${tokens} token`;
       case "zh-Hans":
-        return `上次回答 · ${tokens} 个 token`;
+        return `上次回答 ${tokens} 个 token`;
       case "zh-Hant":
-        return `上次回覆 · ${tokens} 個 token`;
+        return `上次回覆 ${tokens} 個 token`;
       case "en-XA":
-        return `[ļášţ áñšŵéŕ · ${tokens} ţöķéñš ~~~~~~~]`;
+        return `[ļášţ áñšŵéŕ ${tokens} ţöķéñš ~~~~~~~]`;
       case "ar-XB":
-        return `‮last answer · ‬${tokens}‮ tokens‬`;
+        return `‮last answer ‬${tokens}‮ tokens‬`;
     }
-    return `last answer · ${tokens} tokens`;
+    return `last answer ${tokens} tokens`;
   }
   function settingsDecisionsLastAnswerUse(input2) {
     const tokens = input2.tokens;
     const use = input2.use;
     switch (currentLanguage()) {
       case "ar":
-        return `آخر إجابة · ${use} · ${tokens} رمز`;
+        return `آخر إجابة ${use} ${tokens} رمز`;
       case "cs":
-        return `poslední odpověď · ${use} · tokeny: ${tokens}`;
+        return `poslední odpověď ${use} tokeny: ${tokens}`;
       case "de":
-        return `letzte Antwort · ${use} · ${tokens} Tokens`;
+        return `letzte Antwort ${use} ${tokens} Tokens`;
       case "es":
-        return `última respuesta · ${use} · ${tokens} tokens`;
+        return `última respuesta ${use} ${tokens} tokens`;
       case "fr":
-        return `dernière réponse · ${use} · ${tokens} jetons`;
+        return `dernière réponse ${use} ${tokens} jetons`;
       case "ja":
-        return `前回の応答 · ${use} · ${tokens}トークン`;
+        return `前回の応答 ${use} ${tokens}トークン`;
       case "ko":
-        return `마지막 답 · ${use} · 토큰 ${tokens}개`;
+        return `마지막 답 ${use} 토큰 ${tokens}개`;
       case "pl":
-        return `ostatnia odpowiedź · ${use} · tokeny: ${tokens}`;
+        return `ostatnia odpowiedź ${use} tokeny: ${tokens}`;
       case "pt-BR":
-        return `última resposta · ${use} · ${tokens} tokens`;
+        return `última resposta ${use} ${tokens} tokens`;
       case "ru":
-        return `последний ответ · ${use} · токенов: ${tokens}`;
+        return `последний ответ ${use} токенов: ${tokens}`;
       case "vi":
-        return `câu trả lời gần nhất · ${use} · ${tokens} token`;
+        return `câu trả lời gần nhất ${use} ${tokens} token`;
       case "zh-Hans":
-        return `上次回答 · ${use} · ${tokens} 个 token`;
+        return `上次回答 ${use} ${tokens} 个 token`;
       case "zh-Hant":
-        return `上次回覆 · ${use} · ${tokens} 個 token`;
+        return `上次回覆 ${use} ${tokens} 個 token`;
       case "en-XA":
-        return `[ļášţ áñšŵéŕ · ${use} · ${tokens} ţöķéñš ~~~~~~~~]`;
+        return `[ļášţ áñšŵéŕ ${use} ${tokens} ţöķéñš ~~~~~~~]`;
       case "ar-XB":
-        return `‮last answer · ‬${use}‮ · ‬${tokens}‮ tokens‬`;
+        return `‮last answer ‬${use}‮ ‬${tokens}‮ tokens‬`;
     }
-    return `last answer · ${use} · ${tokens} tokens`;
+    return `last answer ${use} ${tokens} tokens`;
   }
   function settingsDecisionsLineNative(input2) {
     const model = input2.model;
     const vendor = input2.vendor;
     switch (currentLanguage()) {
       case "ar":
-        return `${model} · ${vendor} · مفعّل`;
+        return `${model} ${vendor} مفعّل`;
       case "cs":
-        return `${model} · ${vendor} · zapnuto`;
+        return `${model} ${vendor} zapnuto`;
       case "de":
-        return `${model} · ${vendor} · an`;
+        return `${model} ${vendor} an`;
       case "es":
-        return `${model} · ${vendor} · activado`;
+        return `${model} ${vendor} activado`;
       case "fr":
-        return `${model} · ${vendor} · activé`;
+        return `${model} ${vendor} activé`;
       case "ja":
-        return `${model} · ${vendor} · オン`;
+        return `${model} ${vendor} オン`;
       case "ko":
-        return `${model} · ${vendor} · 켜짐`;
+        return `${model} ${vendor} 켜짐`;
       case "pl":
-        return `${model} · ${vendor} · włączony`;
+        return `${model} ${vendor} włączony`;
       case "pt-BR":
-        return `${model} · ${vendor} · ativado`;
+        return `${model} ${vendor} ativado`;
       case "ru":
-        return `${model} · ${vendor} · вкл.`;
+        return `${model} ${vendor} вкл.`;
       case "vi":
-        return `${model} · ${vendor} · đang bật`;
+        return `${model} ${vendor} đang bật`;
       case "zh-Hans":
-        return `${model} · ${vendor} · 已开启`;
+        return `${model} ${vendor} 已开启`;
       case "zh-Hant":
-        return `${model} · ${vendor} · 已開啟`;
+        return `${model} ${vendor} 已開啟`;
       case "en-XA":
-        return `[${model} · ${vendor} · öñ ~~~]`;
+        return `[${model} ${vendor} öñ ~~]`;
       case "ar-XB":
-        return `${model}‮ · ‬${vendor}‮ · on‬`;
+        return `${model}‮ ‬${vendor}‮ on‬`;
     }
-    return `${model} · ${vendor} · on`;
+    return `${model} ${vendor} on`;
   }
   function settingsDecisionsLiveVoiceKeyApart() {
     switch (currentLanguage()) {
@@ -207638,37 +207638,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const price = input2.price;
     switch (currentLanguage()) {
       case "ar":
-        return `${model} · $${price} / مليون رمز إدخال`;
+        return `${model} $${price} / مليون رمز إدخال`;
       case "cs":
-        return `${model} · ${price} $ / milion vstupních tokenů`;
+        return `${model} ${price} $ / milion vstupních tokenů`;
       case "de":
-        return `${model} · $${price} / Million Eingabe-Tokens`;
+        return `${model} $${price} / Million Eingabe-Tokens`;
       case "es":
-        return `${model} · $${price} / millón de tokens de entrada`;
+        return `${model} $${price} / millón de tokens de entrada`;
       case "fr":
-        return `${model} · $${price} / million de jetons en entrée`;
+        return `${model} $${price} / million de jetons en entrée`;
       case "ja":
-        return `${model} · 入力100万トークンあたり $${price}`;
+        return `${model} 入力100万トークンあたり $${price}`;
       case "ko":
-        return `${model} · 입력 토큰 100만 개당 $${price}`;
+        return `${model} 입력 토큰 100만 개당 $${price}`;
       case "pl":
-        return `${model} · $${price} / milion tokenów wejściowych`;
+        return `${model} $${price} / milion tokenów wejściowych`;
       case "pt-BR":
-        return `${model} · $${price} / milhão de tokens de entrada`;
+        return `${model} $${price} / milhão de tokens de entrada`;
       case "ru":
-        return `${model} · $${price} / млн входных токенов`;
+        return `${model} $${price} / млн входных токенов`;
       case "vi":
-        return `${model} · $${price} / triệu token đầu vào`;
+        return `${model} $${price} / triệu token đầu vào`;
       case "zh-Hans":
-        return `${model} · $${price} / 百万输入 token`;
+        return `${model} $${price} / 百万输入 token`;
       case "zh-Hant":
-        return `${model} · $${price} / 百萬輸入 token`;
+        return `${model} $${price} / 百萬輸入 token`;
       case "en-XA":
-        return `[${model} · $${price} / ɱîļļîöñ îñþûţ ţöķéñš ~~~~~~~~~]`;
+        return `[${model} $${price} / ɱîļļîöñ îñþûţ ţöķéñš ~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ · $‬${price}‮ / million input tokens‬`;
+        return `${model}‮ $‬${price}‮ / million input tokens‬`;
     }
-    return `${model} · $${price} / million input tokens`;
+    return `${model} $${price} / million input tokens`;
   }
   function settingsDecisionsNativeAbout(input2) {
     const vendor = input2.vendor;
@@ -208179,37 +208179,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `${model} · أحد النماذج التي وضعتها في مستوى`;
+        return `${model}، أحد النماذج التي وضعتها في مستوى`;
       case "cs":
-        return `${model} · jeden z vašich zařazených modelů`;
+        return `${model}, jeden z vašich zařazených modelů`;
       case "de":
-        return `${model} · eines deiner eingeordneten Modelle`;
+        return `${model}, eines deiner eingeordneten Modelle`;
       case "es":
-        return `${model} · uno de tus modelos con nivel asignado`;
+        return `${model}, uno de tus modelos con nivel asignado`;
       case "fr":
-        return `${model} · un de vos modèles placés dans un niveau`;
+        return `${model}, un de vos modèles placés dans un niveau`;
       case "ja":
-        return `${model} · レベル内のモデルのひとつ`;
+        return `${model}、レベル内のモデルのひとつ`;
       case "ko":
-        return `${model} · 수준에 둔 모델 중 하나`;
+        return `${model}, 수준에 둔 모델 중 하나`;
       case "pl":
-        return `${model} · jeden z twoich modeli przypisanych do poziomu`;
+        return `${model}, jeden z twoich modeli przypisanych do poziomu`;
       case "pt-BR":
-        return `${model} · um dos seus modelos com nível`;
+        return `${model}, um dos seus modelos com nível`;
       case "ru":
-        return `${model} · одна из ваших моделей на уровнях`;
+        return `${model}, одна из ваших моделей на уровнях`;
       case "vi":
-        return `${model} · một trong các mô hình trong các mức của bạn`;
+        return `${model}, một trong các mô hình trong các mức của bạn`;
       case "zh-Hans":
-        return `${model} · 级别中的一个模型`;
+        return `${model}，级别中的一个模型`;
       case "zh-Hant":
-        return `${model} · 等級中的一個模型`;
+        return `${model}，等級中的一個模型`;
       case "en-XA":
-        return `[${model} · öñé öƒ ýöûŕ þļáçéð ɱöðéļš ~~~~~~~~~~]`;
+        return `[${model}, öñé öƒ ýöûŕ þļáçéð ɱöðéļš ~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ · one of your placed models‬`;
+        return `${model}‮, one of your placed models‬`;
     }
-    return `${model} · one of your placed models`;
+    return `${model}, one of your placed models`;
   }
   function settingsDecisionsStateKeyKept() {
     switch (currentLanguage()) {
@@ -208783,183 +208783,183 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `اخترت ${model} · يجيب أرخص نموذج وضعته في مستوى إلى أن تشغّله`;
+        return `اخترت ${model}. يجيب أرخص نموذج وضعته في مستوى إلى أن تشغّله.`;
       case "cs":
-        return `Vybrali jste ${model} · odpovídá váš nejlevnější zařazený model, dokud ho nezapnete`;
+        return `Vybrali jste ${model}. Odpovídá váš nejlevnější zařazený model, dokud ho nezapnete.`;
       case "de":
-        return `Du hast ${model} gewählt · dein günstigstes eingeordnetes Modell antwortet, bis du es einschaltest`;
+        return `Du hast ${model} gewählt. Dein günstigstes eingeordnetes Modell antwortet, bis du es einschaltest.`;
       case "es":
-        return `Elegiste ${model} · responde tu modelo más barato con nivel asignado hasta que lo actives`;
+        return `Elegiste ${model}. Responde tu modelo más barato con nivel asignado hasta que lo actives.`;
       case "fr":
-        return `Vous avez choisi ${model} · votre modèle le moins cher placé dans un niveau répond jusqu'à ce que vous l'activiez`;
+        return `Vous avez choisi ${model}. Votre modèle le moins cher placé dans un niveau répond jusqu'à ce que vous l'activiez.`;
       case "ja":
-        return `あなたが選んだのは ${model} · オンにするまでレベル内で最も安いモデルが答えます`;
+        return `あなたが選んだのは ${model}。オンにするまでレベル内で最も安いモデルが答えます。`;
       case "ko":
-        return `${model}을(를) 골랐어요 · 켤 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요`;
+        return `${model}을(를) 골랐어요. 켤 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요.`;
       case "pl":
-        return `Wybrano ${model} · odpowiada twój najtańszy model przypisany do poziomu, dopóki go nie włączysz`;
+        return `Wybrano ${model}. Odpowiada twój najtańszy model przypisany do poziomu, dopóki go nie włączysz.`;
       case "pt-BR":
-        return `Você escolheu ${model} · seu modelo mais barato com nível responde até que você o ative`;
+        return `Você escolheu ${model}. Seu modelo mais barato com nível responde até que você o ative.`;
       case "ru":
-        return `Вы выбрали ${model} · отвечает самая дешёвая из ваших моделей на уровнях, пока вы её не включите`;
+        return `Вы выбрали ${model}. Отвечает самая дешёвая из ваших моделей на уровнях, пока вы её не включите.`;
       case "vi":
-        return `Bạn đã chọn ${model} · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi bạn bật nó`;
+        return `Bạn đã chọn ${model}. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi bạn bật nó.`;
       case "zh-Hans":
-        return `你选择了 ${model} · 在你打开它之前，由级别中最便宜的模型回答`;
+        return `你选择了 ${model}。在你打开它之前，由级别中最便宜的模型回答。`;
       case "zh-Hant":
-        return `你選擇了 ${model} · 在你開啟它之前，由等級中最便宜的模型回答`;
+        return `你選擇了 ${model}。在你開啟它之前，由等級中最便宜的模型回答。`;
       case "en-XA":
-        return `[Ýöû çĥöšé ${model} · ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ ýöû ţûŕñ îţ öñ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöû çĥöšé ${model}. Ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ ýöû ţûŕñ îţ öñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮You chose ‬${model}‮ · your cheapest placed model answers until you turn it on‬`;
+        return `‮You chose ‬${model}‮. Your cheapest placed model answers until you turn it on.‬`;
     }
-    return `You chose ${model} · your cheapest placed model answers until you turn it on`;
+    return `You chose ${model}. Your cheapest placed model answers until you turn it on.`;
   }
   function settingsDecisionsWaitsKey(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `اخترت ${model} · يجيب أرخص نموذج وضعته في مستوى إلى أن يُضاف مفتاحه`;
+        return `اخترت ${model}. يجيب أرخص نموذج وضعته في مستوى إلى أن يُضاف مفتاحه.`;
       case "cs":
-        return `Vybrali jste ${model} · odpovídá váš nejlevnější zařazený model, dokud nepřidáte jeho klíč`;
+        return `Vybrali jste ${model}. Odpovídá váš nejlevnější zařazený model, dokud nepřidáte jeho klíč.`;
       case "de":
-        return `Du hast ${model} gewählt · dein günstigstes eingeordnetes Modell antwortet, bis sein Schlüssel hinzugefügt ist`;
+        return `Du hast ${model} gewählt. Dein günstigstes eingeordnetes Modell antwortet, bis sein Schlüssel hinzugefügt ist.`;
       case "es":
-        return `Elegiste ${model} · responde tu modelo más barato con nivel asignado hasta que se añada su clave`;
+        return `Elegiste ${model}. Responde tu modelo más barato con nivel asignado hasta que se añada su clave.`;
       case "fr":
-        return `Vous avez choisi ${model} · votre modèle le moins cher placé dans un niveau répond jusqu'à ce que sa clé soit ajoutée`;
+        return `Vous avez choisi ${model}. Votre modèle le moins cher placé dans un niveau répond jusqu'à ce que sa clé soit ajoutée.`;
       case "ja":
-        return `あなたが選んだのは ${model} · キーを追加するまでレベル内で最も安いモデルが答えます`;
+        return `あなたが選んだのは ${model}。キーを追加するまでレベル内で最も安いモデルが答えます。`;
       case "ko":
-        return `${model}을(를) 골랐어요 · 키를 추가할 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요`;
+        return `${model}을(를) 골랐어요. 키를 추가할 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요.`;
       case "pl":
-        return `Wybrano ${model} · odpowiada twój najtańszy model przypisany do poziomu, dopóki nie dodasz jego klucza`;
+        return `Wybrano ${model}. Odpowiada twój najtańszy model przypisany do poziomu, dopóki nie dodasz jego klucza.`;
       case "pt-BR":
-        return `Você escolheu ${model} · seu modelo mais barato com nível responde até que a chave dele seja adicionada`;
+        return `Você escolheu ${model}. Seu modelo mais barato com nível responde até que a chave dele seja adicionada.`;
       case "ru":
-        return `Вы выбрали ${model} · отвечает самая дешёвая из ваших моделей на уровнях, пока не добавите её ключ`;
+        return `Вы выбрали ${model}. Отвечает самая дешёвая из ваших моделей на уровнях, пока не добавите её ключ.`;
       case "vi":
-        return `Bạn đã chọn ${model} · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi khóa của nó được thêm`;
+        return `Bạn đã chọn ${model}. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi khóa của nó được thêm.`;
       case "zh-Hans":
-        return `你选择了 ${model} · 在添加它的密钥之前，由级别中最便宜的模型回答`;
+        return `你选择了 ${model}。在添加它的密钥之前，由级别中最便宜的模型回答。`;
       case "zh-Hant":
-        return `你選擇了 ${model} · 在新增它的金鑰之前，由等級中最便宜的模型回答`;
+        return `你選擇了 ${model}。在新增它的金鑰之前，由等級中最便宜的模型回答。`;
       case "en-XA":
-        return `[Ýöû çĥöšé ${model} · ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ îţš ķéý îš áððéð ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöû çĥöšé ${model}. Ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ îţš ķéý îš áððéð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮You chose ‬${model}‮ · your cheapest placed model answers until its key is added‬`;
+        return `‮You chose ‬${model}‮. Your cheapest placed model answers until its key is added.‬`;
     }
-    return `You chose ${model} · your cheapest placed model answers until its key is added`;
+    return `You chose ${model}. Your cheapest placed model answers until its key is added.`;
   }
   function settingsDecisionsWaitsKeyRejected(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `اخترت ${model} · يجيب أرخص نموذج وضعته في مستوى إلى أن يُستبدل مفتاحه`;
+        return `اخترت ${model}. يجيب أرخص نموذج وضعته في مستوى إلى أن يُستبدل مفتاحه.`;
       case "cs":
-        return `Vybrali jste ${model} · odpovídá váš nejlevnější zařazený model, dokud nenahradíte jeho klíč`;
+        return `Vybrali jste ${model}. Odpovídá váš nejlevnější zařazený model, dokud nenahradíte jeho klíč.`;
       case "de":
-        return `Du hast ${model} gewählt · dein günstigstes eingeordnetes Modell antwortet, bis sein Schlüssel ersetzt ist`;
+        return `Du hast ${model} gewählt. Dein günstigstes eingeordnetes Modell antwortet, bis sein Schlüssel ersetzt ist.`;
       case "es":
-        return `Elegiste ${model} · responde tu modelo más barato con nivel asignado hasta que se reemplace su clave`;
+        return `Elegiste ${model}. Responde tu modelo más barato con nivel asignado hasta que se reemplace su clave.`;
       case "fr":
-        return `Vous avez choisi ${model} · votre modèle le moins cher placé dans un niveau répond jusqu'à ce que sa clé soit remplacée`;
+        return `Vous avez choisi ${model}. Votre modèle le moins cher placé dans un niveau répond jusqu'à ce que sa clé soit remplacée.`;
       case "ja":
-        return `あなたが選んだのは ${model} · キーを差し替えるまでレベル内で最も安いモデルが答えます`;
+        return `あなたが選んだのは ${model}。キーを差し替えるまでレベル内で最も安いモデルが答えます。`;
       case "ko":
-        return `${model}을(를) 골랐어요 · 키를 바꿀 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요`;
+        return `${model}을(를) 골랐어요. 키를 바꿀 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요.`;
       case "pl":
-        return `Wybrano ${model} · odpowiada twój najtańszy model przypisany do poziomu, dopóki nie zastąpisz jego klucza`;
+        return `Wybrano ${model}. Odpowiada twój najtańszy model przypisany do poziomu, dopóki nie zastąpisz jego klucza.`;
       case "pt-BR":
-        return `Você escolheu ${model} · seu modelo mais barato com nível responde até que a chave dele seja trocada`;
+        return `Você escolheu ${model}. Seu modelo mais barato com nível responde até que a chave dele seja trocada.`;
       case "ru":
-        return `Вы выбрали ${model} · отвечает самая дешёвая из ваших моделей на уровнях, пока не замените её ключ`;
+        return `Вы выбрали ${model}. Отвечает самая дешёвая из ваших моделей на уровнях, пока не замените её ключ.`;
       case "vi":
-        return `Bạn đã chọn ${model} · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi khóa của nó được thay`;
+        return `Bạn đã chọn ${model}. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi khóa của nó được thay.`;
       case "zh-Hans":
-        return `你选择了 ${model} · 在替换它的密钥之前，由级别中最便宜的模型回答`;
+        return `你选择了 ${model}。在替换它的密钥之前，由级别中最便宜的模型回答。`;
       case "zh-Hant":
-        return `你選擇了 ${model} · 在替換它的金鑰之前，由等級中最便宜的模型回答`;
+        return `你選擇了 ${model}。在替換它的金鑰之前，由等級中最便宜的模型回答。`;
       case "en-XA":
-        return `[Ýöû çĥöšé ${model} · ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ îţš ķéý îš ŕéþļáçéð ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöû çĥöšé ${model}. Ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ îţš ķéý îš ŕéþļáçéð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮You chose ‬${model}‮ · your cheapest placed model answers until its key is replaced‬`;
+        return `‮You chose ‬${model}‮. Your cheapest placed model answers until its key is replaced.‬`;
     }
-    return `You chose ${model} · your cheapest placed model answers until its key is replaced`;
+    return `You chose ${model}. Your cheapest placed model answers until its key is replaced.`;
   }
   function settingsDecisionsWaitsListed(input2) {
     const model = input2.model;
     const provider = input2.provider;
     switch (currentLanguage()) {
       case "ar":
-        return `اخترت ${model} · يجيب أرخص نموذج وضعته في مستوى إلى أن يعرضه ${provider} مجددًا`;
+        return `اخترت ${model}. يجيب أرخص نموذج وضعته في مستوى إلى أن يعرضه ${provider} مجددًا.`;
       case "cs":
-        return `Vybrali jste ${model} · odpovídá váš nejlevnější zařazený model, dokud ho ${provider} znovu neuvede`;
+        return `Vybrali jste ${model}. Odpovídá váš nejlevnější zařazený model, dokud ho ${provider} znovu neuvede.`;
       case "de":
-        return `Du hast ${model} gewählt · dein günstigstes eingeordnetes Modell antwortet, bis ${provider} es wieder führt`;
+        return `Du hast ${model} gewählt. Dein günstigstes eingeordnetes Modell antwortet, bis ${provider} es wieder führt.`;
       case "es":
-        return `Elegiste ${model} · responde tu modelo más barato con nivel asignado hasta que ${provider} vuelva a ofrecerlo`;
+        return `Elegiste ${model}. Responde tu modelo más barato con nivel asignado hasta que ${provider} vuelva a ofrecerlo.`;
       case "fr":
-        return `Vous avez choisi ${model} · votre modèle le moins cher placé dans un niveau répond jusqu'à ce que ${provider} le propose de nouveau`;
+        return `Vous avez choisi ${model}. Votre modèle le moins cher placé dans un niveau répond jusqu'à ce que ${provider} le propose de nouveau.`;
       case "ja":
-        return `あなたが選んだのは ${model} · ${provider} がまた載せるまでレベル内で最も安いモデルが答えます`;
+        return `あなたが選んだのは ${model}。${provider} がまた載せるまでレベル内で最も安いモデルが答えます。`;
       case "ko":
-        return `${model}을(를) 골랐어요 · ${provider}에 다시 나올 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요`;
+        return `${model}을(를) 골랐어요. ${provider}에 다시 나올 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요.`;
       case "pl":
-        return `Wybrano ${model} · odpowiada twój najtańszy model przypisany do poziomu, dopóki ${provider} znowu go nie poda`;
+        return `Wybrano ${model}. Odpowiada twój najtańszy model przypisany do poziomu, dopóki ${provider} znowu go nie poda.`;
       case "pt-BR":
-        return `Você escolheu ${model} · seu modelo mais barato com nível responde até que o ${provider} volte a listá-lo`;
+        return `Você escolheu ${model}. Seu modelo mais barato com nível responde até que o ${provider} volte a listá-lo.`;
       case "ru":
-        return `Вы выбрали ${model} · отвечает самая дешёвая из ваших моделей на уровнях, пока ${provider} снова её не предложит`;
+        return `Вы выбрали ${model}. Отвечает самая дешёвая из ваших моделей на уровнях, пока ${provider} снова её не предложит.`;
       case "vi":
-        return `Bạn đã chọn ${model} · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi ${provider} có lại nó`;
+        return `Bạn đã chọn ${model}. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi ${provider} có lại nó.`;
       case "zh-Hans":
-        return `你选择了 ${model} · 在${provider} 重新列出它之前，由级别中最便宜的模型回答`;
+        return `你选择了 ${model}。在${provider} 重新列出它之前，由级别中最便宜的模型回答。`;
       case "zh-Hant":
-        return `你選擇了 ${model} · 在${provider} 重新列出它之前，由等級中最便宜的模型回答`;
+        return `你選擇了 ${model}。在${provider} 重新列出它之前，由等級中最便宜的模型回答。`;
       case "en-XA":
-        return `[Ýöû çĥöšé ${model} · ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ ${provider} ļîšţš îţ áĝáîñ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöû çĥöšé ${model}. Ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ ${provider} ļîšţš îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮You chose ‬${model}‮ · your cheapest placed model answers until ‬${provider}‮ lists it again‬`;
+        return `‮You chose ‬${model}‮. Your cheapest placed model answers until ‬${provider}‮ lists it again.‬`;
     }
-    return `You chose ${model} · your cheapest placed model answers until ${provider} lists it again`;
+    return `You chose ${model}. Your cheapest placed model answers until ${provider} lists it again.`;
   }
   function settingsDecisionsWaitsSignIn(input2) {
     const model = input2.model;
     const provider = input2.provider;
     switch (currentLanguage()) {
       case "ar":
-        return `اخترت ${model} · يجيب أرخص نموذج وضعته في مستوى إلى أن تسجّل الدخول إلى ${provider}`;
+        return `اخترت ${model}. يجيب أرخص نموذج وضعته في مستوى إلى أن تسجّل الدخول إلى ${provider}.`;
       case "cs":
-        return `Vybrali jste ${model} · odpovídá váš nejlevnější zařazený model, dokud se nepřihlásíte k ${provider}`;
+        return `Vybrali jste ${model}. Odpovídá váš nejlevnější zařazený model, dokud se nepřihlásíte k ${provider}.`;
       case "de":
-        return `Du hast ${model} gewählt · dein günstigstes eingeordnetes Modell antwortet, bis du bei ${provider} angemeldet bist`;
+        return `Du hast ${model} gewählt. Dein günstigstes eingeordnetes Modell antwortet, bis du bei ${provider} angemeldet bist.`;
       case "es":
-        return `Elegiste ${model} · responde tu modelo más barato con nivel asignado hasta que inicies sesión en ${provider}`;
+        return `Elegiste ${model}. Responde tu modelo más barato con nivel asignado hasta que inicies sesión en ${provider}.`;
       case "fr":
-        return `Vous avez choisi ${model} · votre modèle le moins cher placé dans un niveau répond jusqu'à ce que vous soyez connecté à ${provider}`;
+        return `Vous avez choisi ${model}. Votre modèle le moins cher placé dans un niveau répond jusqu'à ce que vous soyez connecté à ${provider}.`;
       case "ja":
-        return `あなたが選んだのは ${model} · ${provider} にサインインするまでレベル内で最も安いモデルが答えます`;
+        return `あなたが選んだのは ${model}。${provider} にサインインするまでレベル内で最も安いモデルが答えます。`;
       case "ko":
-        return `${model}을(를) 골랐어요 · ${provider}에 로그인할 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요`;
+        return `${model}을(를) 골랐어요. ${provider}에 로그인할 때까지 수준에 둔 모델 중 가장 저렴한 모델이 답해요.`;
       case "pl":
-        return `Wybrano ${model} · odpowiada twój najtańszy model przypisany do poziomu, dopóki nie zalogujesz się u dostawcy ${provider}`;
+        return `Wybrano ${model}. Odpowiada twój najtańszy model przypisany do poziomu, dopóki nie zalogujesz się u dostawcy ${provider}.`;
       case "pt-BR":
-        return `Você escolheu ${model} · seu modelo mais barato com nível responde até que você faça login no ${provider}`;
+        return `Você escolheu ${model}. Seu modelo mais barato com nível responde até que você faça login no ${provider}.`;
       case "ru":
-        return `Вы выбрали ${model} · отвечает самая дешёвая из ваших моделей на уровнях, пока вы не войдёте в ${provider}`;
+        return `Вы выбрали ${model}. Отвечает самая дешёвая из ваших моделей на уровнях, пока вы не войдёте в ${provider}.`;
       case "vi":
-        return `Bạn đã chọn ${model} · mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi bạn đăng nhập ${provider}`;
+        return `Bạn đã chọn ${model}. Mô hình rẻ nhất trong các mức của bạn trả lời cho đến khi bạn đăng nhập ${provider}.`;
       case "zh-Hans":
-        return `你选择了 ${model} · 在登录 ${provider}之前，由级别中最便宜的模型回答`;
+        return `你选择了 ${model}。在登录 ${provider}之前，由级别中最便宜的模型回答。`;
       case "zh-Hant":
-        return `你選擇了 ${model} · 在登入 ${provider}之前，由等級中最便宜的模型回答`;
+        return `你選擇了 ${model}。在登入 ${provider}之前，由等級中最便宜的模型回答。`;
       case "en-XA":
-        return `[Ýöû çĥöšé ${model} · ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ ${provider} îš šîĝñéð îñ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ýöû çĥöšé ${model}. Ýöûŕ çĥéáþéšţ þļáçéð ɱöðéļ áñšŵéŕš ûñţîļ ${provider} îš šîĝñéð îñ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮You chose ‬${model}‮ · your cheapest placed model answers until ‬${provider}‮ is signed in‬`;
+        return `‮You chose ‬${model}‮. Your cheapest placed model answers until ‬${provider}‮ is signed in.‬`;
     }
-    return `You chose ${model} · your cheapest placed model answers until ${provider} is signed in`;
+    return `You chose ${model}. Your cheapest placed model answers until ${provider} is signed in.`;
   }
   function settingsDecisionsWhyNoModels(input2) {
     const provider = input2.provider;
@@ -211045,37 +211045,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const address = input2.address;
     switch (currentLanguage()) {
       case "ar":
-        return `حاسوب · ${address}`;
+        return `حاسوب ${address}`;
       case "cs":
-        return `počítač · ${address}`;
+        return `počítač ${address}`;
       case "de":
-        return `ein Computer · ${address}`;
+        return `ein Computer ${address}`;
       case "es":
-        return `una computadora · ${address}`;
+        return `una computadora ${address}`;
       case "fr":
-        return `un ordinateur · ${address}`;
+        return `un ordinateur ${address}`;
       case "ja":
-        return `コンピューター · ${address}`;
+        return `コンピューター ${address}`;
       case "ko":
-        return `컴퓨터 · ${address}`;
+        return `컴퓨터 ${address}`;
       case "pl":
-        return `komputer · ${address}`;
+        return `komputer ${address}`;
       case "pt-BR":
-        return `um computador · ${address}`;
+        return `um computador ${address}`;
       case "ru":
-        return `компьютер · ${address}`;
+        return `компьютер ${address}`;
       case "vi":
-        return `một máy tính · ${address}`;
+        return `một máy tính ${address}`;
       case "zh-Hans":
-        return `一台电脑 · ${address}`;
+        return `一台电脑 ${address}`;
       case "zh-Hant":
-        return `一台電腦 · ${address}`;
+        return `一台電腦 ${address}`;
       case "en-XA":
-        return `[á çöɱþûţéŕ · ${address} ~~~~~]`;
+        return `[á çöɱþûţéŕ ${address} ~~~~]`;
       case "ar-XB":
-        return `‮a computer · ‬${address}`;
+        return `‮a computer ‬${address}`;
     }
-    return `a computer · ${address}`;
+    return `a computer ${address}`;
   }
   function settingsDevicesAddressAddSay(input2) {
     const sshOn = input2.sshOn;
@@ -215012,37 +215012,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesMapNoNewWork() {
     switch (currentLanguage()) {
       case "ar":
-        return `متصل · لا يقبل عملاً جديدًا`;
+        return `متصل، لا يقبل عملاً جديدًا`;
       case "cs":
-        return `Připojeno · žádná nová práce`;
+        return `Připojeno, žádná nová práce`;
       case "de":
-        return `Verbunden · keine neue Arbeit`;
+        return `Verbunden, keine neue Arbeit`;
       case "es":
-        return `Conectado · sin trabajo nuevo`;
+        return `Conectado, sin trabajo nuevo`;
       case "fr":
-        return `Connecté · pas de nouveau travail`;
+        return `Connecté, pas de nouveau travail`;
       case "ja":
-        return `接続済み・新規作業は不可`;
+        return `接続済み、新規作業は不可`;
       case "ko":
-        return `연결됨 · 새 작업 받지 않음`;
+        return `연결됨, 새 작업 받지 않음`;
       case "pl":
-        return `Połączono · bez nowej pracy`;
+        return `Połączono, bez nowej pracy`;
       case "pt-BR":
-        return `Conectado · sem novo trabalho`;
+        return `Conectado, sem novo trabalho`;
       case "ru":
-        return `Подключён · новую работу не берёт`;
+        return `Подключён, новую работу не берёт`;
       case "vi":
-        return `Đã kết nối · không nhận việc mới`;
+        return `Đã kết nối, không nhận việc mới`;
       case "zh-Hans":
-        return `已连接 · 不接收新工作`;
+        return `已连接，不接收新工作`;
       case "zh-Hant":
-        return `已連線 · 不接收新工作`;
+        return `已連線，不接收新工作`;
       case "en-XA":
-        return `[Çöññéçţéð · ñö ñéŵ ŵöŕķ ~~~~~~~~]`;
+        return `[Çöññéçţéð, ñö ñéŵ ŵöŕķ ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Connected · no new work‬`;
+        return `‮Connected, no new work‬`;
     }
-    return `Connected · no new work`;
+    return `Connected, no new work`;
   }
   function settingsDevicesMapNoTailscale() {
     switch (currentLanguage()) {
@@ -215401,37 +215401,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesMapWorkNotReady() {
     switch (currentLanguage()) {
       case "ar":
-        return `النافذة متصلة · العمل غير جاهز`;
+        return `النافذة متصلة، العمل غير جاهز`;
       case "cs":
-        return `Okno připojeno · práce není připravená`;
+        return `Okno připojeno, práce není připravená`;
       case "de":
-        return `Fenster verbunden · Arbeit nicht bereit`;
+        return `Fenster verbunden, Arbeit nicht bereit`;
       case "es":
-        return `Ventana conectada · trabajo no disponible`;
+        return `Ventana conectada, trabajo no disponible`;
       case "fr":
-        return `Fenêtre connectée · travail indisponible`;
+        return `Fenêtre connectée, travail indisponible`;
       case "ja":
-        return `ウインドウ接続済み・作業の準備中`;
+        return `ウインドウ接続済み、作業の準備中`;
       case "ko":
-        return `창 연결됨 · 작업 준비 안 됨`;
+        return `창 연결됨, 작업 준비 안 됨`;
       case "pl":
-        return `Okno połączone · praca niegotowa`;
+        return `Okno połączone, praca niegotowa`;
       case "pt-BR":
-        return `Janela conectada · trabalho indisponível`;
+        return `Janela conectada, trabalho indisponível`;
       case "ru":
-        return `Окно подключено · работа не готова`;
+        return `Окно подключено, работа не готова`;
       case "vi":
-        return `Cửa sổ đã kết nối · phần chạy việc chưa sẵn sàng`;
+        return `Cửa sổ đã kết nối, phần chạy việc chưa sẵn sàng`;
       case "zh-Hans":
-        return `窗口已连接 · 工作未就绪`;
+        return `窗口已连接，工作未就绪`;
       case "zh-Hant":
-        return `視窗已連線 · 工作尚未就緒`;
+        return `視窗已連線，工作尚未就緒`;
       case "en-XA":
-        return `[Ŵîñðöŵ çöññéçţéð · ŵöŕķ ñöţ ŕéáðý ~~~~~~~~~~~]`;
+        return `[Ŵîñðöŵ çöññéçţéð, ŵöŕķ ñöţ ŕéáðý ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Window connected · work not ready‬`;
+        return `‮Window connected, work not ready‬`;
     }
-    return `Window connected · work not ready`;
+    return `Window connected, work not ready`;
   }
   function settingsDevicesMatch() {
     switch (currentLanguage()) {
@@ -217073,37 +217073,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesPanelCommandLabel() {
     switch (currentLanguage()) {
       case "ar":
-        return `أمر جديد · حاسوب آخر`;
+        return `أمر جديد حاسوب آخر`;
       case "cs":
-        return `Nový příkaz · jiný počítač`;
+        return `Nový příkaz jiný počítač`;
       case "de":
-        return `Neuer Befehl · ein anderer Computer`;
+        return `Neuer Befehl ein anderer Computer`;
       case "es":
-        return `Comando nuevo · otra computadora`;
+        return `Comando nuevo otra computadora`;
       case "fr":
-        return `Nouvelle commande · un autre ordinateur`;
+        return `Nouvelle commande un autre ordinateur`;
       case "ja":
-        return `新しいコマンド · 別のコンピューター`;
+        return `新しいコマンド 別のコンピューター`;
       case "ko":
-        return `새 명령 · 다른 컴퓨터`;
+        return `새 명령 다른 컴퓨터`;
       case "pl":
-        return `Nowe polecenie · inny komputer`;
+        return `Nowe polecenie inny komputer`;
       case "pt-BR":
-        return `Novo comando · outro computador`;
+        return `Novo comando outro computador`;
       case "ru":
-        return `Новая команда · другой компьютер`;
+        return `Новая команда другой компьютер`;
       case "vi":
-        return `Lệnh mới · máy tính khác`;
+        return `Lệnh mới máy tính khác`;
       case "zh-Hans":
-        return `新命令 · 另一台电脑`;
+        return `新命令 另一台电脑`;
       case "zh-Hant":
-        return `新指令 · 另一台電腦`;
+        return `新指令 另一台電腦`;
       case "en-XA":
-        return `[Ñéŵ çöɱɱáñð · áñöţĥéŕ çöɱþûţéŕ ~~~~~~~~~~]`;
+        return `[Ñéŵ çöɱɱáñð áñöţĥéŕ çöɱþûţéŕ ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮New command · another computer‬`;
+        return `‮New command another computer‬`;
     }
-    return `New command · another computer`;
+    return `New command another computer`;
   }
   function settingsDevicesPanelCommandNetwork() {
     switch (currentLanguage()) {
@@ -217493,37 +217493,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesPanelPhoneLabel() {
     switch (currentLanguage()) {
       case "ar":
-        return `رابط جديد · هاتف`;
+        return `رابط جديد هاتف`;
       case "cs":
-        return `Nový odkaz · telefon`;
+        return `Nový odkaz telefon`;
       case "de":
-        return `Neuer Link · ein Telefon`;
+        return `Neuer Link ein Telefon`;
       case "es":
-        return `Enlace nuevo · un teléfono`;
+        return `Enlace nuevo un teléfono`;
       case "fr":
-        return `Nouveau lien · un téléphone`;
+        return `Nouveau lien un téléphone`;
       case "ja":
-        return `新しいリンク · スマートフォン`;
+        return `新しいリンク スマートフォン`;
       case "ko":
-        return `새 링크 · 휴대폰`;
+        return `새 링크 휴대폰`;
       case "pl":
-        return `Nowy link · telefon`;
+        return `Nowy link telefon`;
       case "pt-BR":
-        return `Novo link · um celular`;
+        return `Novo link um celular`;
       case "ru":
-        return `Новая ссылка · телефон`;
+        return `Новая ссылка телефон`;
       case "vi":
-        return `Liên kết mới · một điện thoại`;
+        return `Liên kết mới một điện thoại`;
       case "zh-Hans":
-        return `新链接 · 手机`;
+        return `新链接 手机`;
       case "zh-Hant":
-        return `新連結 · 手機`;
+        return `新連結 手機`;
       case "en-XA":
-        return `[Ñéŵ ļîñķ · á þĥöñé ~~~~~~]`;
+        return `[Ñéŵ ļîñķ á þĥöñé ~~~~~~]`;
       case "ar-XB":
-        return `‮New link · a phone‬`;
+        return `‮New link a phone‬`;
     }
-    return `New link · a phone`;
+    return `New link a phone`;
   }
   function settingsDevicesPanelPhoneStepApp() {
     switch (currentLanguage()) {
@@ -217633,37 +217633,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesPanelUserCommandLabel() {
     switch (currentLanguage()) {
       case "ar":
-        return `أمر جديد · التشغيل باسم مستخدم آخر`;
+        return `أمر جديد التشغيل باسم مستخدم آخر`;
       case "cs":
-        return `Nový příkaz · běh jako jiný uživatel`;
+        return `Nový příkaz běh jako jiný uživatel`;
       case "de":
-        return `Neuer Befehl · als anderer Benutzer`;
+        return `Neuer Befehl als anderer Benutzer`;
       case "es":
-        return `Comando nuevo · como otro usuario`;
+        return `Comando nuevo como otro usuario`;
       case "fr":
-        return `Nouvelle commande · sous un autre utilisateur`;
+        return `Nouvelle commande sous un autre utilisateur`;
       case "ja":
-        return `新しいコマンド · 別のユーザーとして実行`;
+        return `新しいコマンド 別のユーザーとして実行`;
       case "ko":
-        return `새 명령 · 다른 사용자로 실행`;
+        return `새 명령 다른 사용자로 실행`;
       case "pl":
-        return `Nowe polecenie · działanie jako inny użytkownik`;
+        return `Nowe polecenie działanie jako inny użytkownik`;
       case "pt-BR":
-        return `Novo comando · rodando como outro usuário`;
+        return `Novo comando rodando como outro usuário`;
       case "ru":
-        return `Новая команда · как другой пользователь`;
+        return `Новая команда как другой пользователь`;
       case "vi":
-        return `Lệnh mới · chạy dưới tên người dùng khác`;
+        return `Lệnh mới chạy dưới tên người dùng khác`;
       case "zh-Hans":
-        return `新命令 · 以另一个用户身份运行`;
+        return `新命令 以另一个用户身份运行`;
       case "zh-Hant":
-        return `新指令 · 以另一位使用者身分執行`;
+        return `新指令 以另一位使用者身分執行`;
       case "en-XA":
-        return `[Ñéŵ çöɱɱáñð · ŕûññîñĝ áš áñöţĥéŕ ûšéŕ ~~~~~~~~~~~~~]`;
+        return `[Ñéŵ çöɱɱáñð ŕûññîñĝ áš áñöţĥéŕ ûšéŕ ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮New command · running as another user‬`;
+        return `‮New command running as another user‬`;
     }
-    return `New command · running as another user`;
+    return `New command running as another user`;
   }
   function settingsDevicesPanelUserCommandLogIn() {
     switch (currentLanguage()) {
@@ -220057,7 +220057,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `連絡がつかなくなった時刻`;
       case "ko":
-        return `연락 닿지 않음 · 마지막 연결`;
+        return `연락 닿지 않음, 마지막 연결`;
       case "pl":
         return `poza zasięgiem od`;
       case "pt-BR":
@@ -221267,130 +221267,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `النسخة تلحق · لا تغييرات`;
+            return `النسخة تلحق لا تغييرات`;
           case "one":
-            return `النسخة تلحق · تغيير واحد`;
+            return `النسخة تلحق تغيير واحد`;
           case "two":
-            return `النسخة تلحق · تغييران`;
+            return `النسخة تلحق تغييران`;
           case "few":
-            return `النسخة تلحق · ${count} تغييرات`;
+            return `النسخة تلحق ${count} تغييرات`;
           case "many":
-            return `النسخة تلحق · ${count} تغييرًا`;
+            return `النسخة تلحق ${count} تغييرًا`;
           default:
-            return `النسخة تلحق · ${count} تغيير`;
+            return `النسخة تلحق ${count} تغيير`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Kopie dohání · ${count} změna`;
+            return `Kopie dohání ${count} změna`;
           case "few":
-            return `Kopie dohání · ${count} změny`;
+            return `Kopie dohání ${count} změny`;
           case "many":
-            return `Kopie dohání · ${count} změny`;
+            return `Kopie dohání ${count} změny`;
           default:
-            return `Kopie dohání · ${count} změn`;
+            return `Kopie dohání ${count} změn`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Kopie holt auf · ${count} Änderung`;
+            return `Kopie holt auf ${count} Änderung`;
           default:
-            return `Kopie holt auf · ${count} Änderungen`;
+            return `Kopie holt auf ${count} Änderungen`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Copia poniéndose al día · ${count} cambio`;
+            return `Copia poniéndose al día ${count} cambio`;
           case "many":
-            return `Copia poniéndose al día · ${count} cambios`;
+            return `Copia poniéndose al día ${count} cambios`;
           default:
-            return `Copia poniéndose al día · ${count} cambios`;
+            return `Copia poniéndose al día ${count} cambios`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Copie en rattrapage · ${count} modification`;
+            return `Copie en rattrapage ${count} modification`;
           case "many":
-            return `Copie en rattrapage · ${count} modifications`;
+            return `Copie en rattrapage ${count} modifications`;
           default:
-            return `Copie en rattrapage · ${count} modifications`;
+            return `Copie en rattrapage ${count} modifications`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `コピーを同期中 · 変更${count}件`;
+            return `コピーを同期中 変更${count}件`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `사본 따라잡는 중 · 변경 ${count}개`;
+            return `사본 따라잡는 중 변경 ${count}개`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Kopia nadrabia · ${count} zmiana`;
+            return `Kopia nadrabia ${count} zmiana`;
           case "few":
-            return `Kopia nadrabia · ${count} zmiany`;
+            return `Kopia nadrabia ${count} zmiany`;
           case "many":
-            return `Kopia nadrabia · ${count} zmian`;
+            return `Kopia nadrabia ${count} zmian`;
           default:
-            return `Kopia nadrabia · ${count} zmiany`;
+            return `Kopia nadrabia ${count} zmiany`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Cópia se atualizando · ${count} mudança`;
+            return `Cópia se atualizando ${count} mudança`;
           case "many":
-            return `Cópia se atualizando · ${count} mudanças`;
+            return `Cópia se atualizando ${count} mudanças`;
           default:
-            return `Cópia se atualizando · ${count} mudanças`;
+            return `Cópia se atualizando ${count} mudanças`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Копия догоняет · ${count} изменение`;
+            return `Копия догоняет ${count} изменение`;
           case "few":
-            return `Копия догоняет · ${count} изменения`;
+            return `Копия догоняет ${count} изменения`;
           case "many":
-            return `Копия догоняет · ${count} изменений`;
+            return `Копия догоняет ${count} изменений`;
           default:
-            return `Копия догоняет · ${count} изменения`;
+            return `Копия догоняет ${count} изменения`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `Bản sao đang bắt kịp · ${count} thay đổi`;
+            return `Bản sao đang bắt kịp ${count} thay đổi`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `副本正在追上 · ${count} 处变化`;
+            return `副本正在追上 ${count} 处变化`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `副本正在追上 · ${count} 處變更`;
+            return `副本正在追上 ${count} 處變更`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[Çöþý çáţçĥîñĝ ûþ · ${count} çĥáñĝé ~~~~~~~~~]`;
+            return `[Çöþý çáţçĥîñĝ ûþ ${count} çĥáñĝé ~~~~~~~~]`;
           default:
-            return `[Çöþý çáţçĥîñĝ ûþ · ${count} çĥáñĝéš ~~~~~~~~~]`;
+            return `[Çöþý çáţçĥîñĝ ûþ ${count} çĥáñĝéš ~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `‮Copy catching up · ‬${count}‮ change‬`;
+            return `‮Copy catching up ‬${count}‮ change‬`;
           default:
-            return `‮Copy catching up · ‬${count}‮ changes‬`;
+            return `‮Copy catching up ‬${count}‮ changes‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `Copy catching up · ${count} change`;
+        return `Copy catching up ${count} change`;
       default:
-        return `Copy catching up · ${count} changes`;
+        return `Copy catching up ${count} changes`;
     }
   }
   function settingsDevicesStandbyClose() {
@@ -226402,37 +226402,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const left = input2.left;
     switch (currentLanguage()) {
       case "ar":
-        return `يعمل مرة واحدة · متبقٍّ ${left}`;
+        return `يعمل مرة واحدة متبقٍّ ${left}`;
       case "cs":
-        return `platí jednou · zbývá ${left}`;
+        return `platí jednou zbývá ${left}`;
       case "de":
-        return `funktioniert einmal · noch ${left}`;
+        return `funktioniert einmal noch ${left}`;
       case "es":
-        return `funciona una vez · quedan ${left}`;
+        return `funciona una vez quedan ${left}`;
       case "fr":
-        return `fonctionne une fois · reste ${left}`;
+        return `fonctionne une fois reste ${left}`;
       case "ja":
-        return `1回だけ有効 · 残り ${left}`;
+        return `1回だけ有効 残り ${left}`;
       case "ko":
-        return `한 번만 사용 가능 · ${left} 남음`;
+        return `한 번만 사용 가능 ${left} 남음`;
       case "pl":
-        return `działa raz · zostało ${left}`;
+        return `działa raz zostało ${left}`;
       case "pt-BR":
-        return `funciona uma vez · faltam ${left}`;
+        return `funciona uma vez faltam ${left}`;
       case "ru":
-        return `действует один раз · осталось ${left}`;
+        return `действует один раз осталось ${left}`;
       case "vi":
-        return `dùng một lần · còn ${left}`;
+        return `dùng một lần còn ${left}`;
       case "zh-Hans":
-        return `仅可使用一次 · 剩余 ${left}`;
+        return `仅可使用一次 剩余 ${left}`;
       case "zh-Hant":
-        return `只能用一次 · 剩餘 ${left}`;
+        return `只能用一次 剩餘 ${left}`;
       case "en-XA":
-        return `[ŵöŕķš öñçé · ${left} ļéƒţ ~~~~~~]`;
+        return `[ŵöŕķš öñçé ${left} ļéƒţ ~~~~~~]`;
       case "ar-XB":
-        return `‮works once · ‬${left}‮ left‬`;
+        return `‮works once ‬${left}‮ left‬`;
     }
-    return `works once · ${left} left`;
+    return `works once ${left} left`;
   }
   function settingsFirstMatesLabel() {
     switch (currentLanguage()) {
@@ -228748,73 +228748,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsForgeSignedInChecking() {
     switch (currentLanguage()) {
       case "ar":
-        return `مسجّل الدخول · جارٍ التحقق`;
+        return `مسجّل الدخول، جارٍ التحقق`;
       case "cs":
-        return `přihlášeno · kontrola`;
+        return `přihlášeno, kontrola`;
       case "de":
-        return `angemeldet · wird geprüft`;
+        return `angemeldet, wird geprüft`;
       case "es":
-        return `sesión iniciada · comprobando`;
+        return `sesión iniciada, comprobando`;
       case "fr":
-        return `connecté · vérification`;
+        return `connecté, vérification`;
       case "ja":
-        return `サインイン済み · 確認中`;
+        return `サインイン済み、確認中`;
       case "ko":
-        return `로그인됨 · 확인 중`;
+        return `로그인됨, 확인 중`;
       case "pl":
-        return `zalogowano · sprawdzanie`;
+        return `zalogowano, sprawdzanie`;
       case "pt-BR":
-        return `com login · verificando`;
+        return `com login, verificando`;
       case "ru":
-        return `вход выполнен · проверка`;
+        return `вход выполнен, проверка`;
       case "vi":
-        return `đã đăng nhập · đang kiểm tra`;
+        return `đã đăng nhập, đang kiểm tra`;
       case "zh-Hans":
-        return `已登录 · 正在检查`;
+        return `已登录，正在检查`;
       case "zh-Hant":
-        return `已登入 · 正在檢查`;
+        return `已登入，正在檢查`;
       case "en-XA":
-        return `[šîĝñéð îñ · çĥéçķîñĝ ~~~~~~~]`;
+        return `[šîĝñéð îñ, çĥéçķîñĝ ~~~~~~~]`;
       case "ar-XB":
-        return `‮signed in · checking‬`;
+        return `‮signed in, checking‬`;
     }
-    return `signed in · checking`;
+    return `signed in, checking`;
   }
   function settingsForgeSignedInUnreachable(input2) {
     const host = input2.host;
     switch (currentLanguage()) {
       case "ar":
-        return `مسجّل الدخول · تعذّر الوصول إلى ${host}`;
+        return `مسجّل الدخول، تعذّر الوصول إلى ${host}`;
       case "cs":
-        return `přihlášeno · bez spojení se serverem ${host}`;
+        return `přihlášeno, bez spojení se serverem ${host}`;
       case "de":
-        return `angemeldet · ${host} nicht erreichbar`;
+        return `angemeldet, ${host} nicht erreichbar`;
       case "es":
-        return `sesión iniciada · no se pudo conectar con ${host}`;
+        return `sesión iniciada, no se pudo conectar con ${host}`;
       case "fr":
-        return `connecté · impossible de joindre ${host}`;
+        return `connecté, impossible de joindre ${host}`;
       case "ja":
-        return `サインイン済み · ${host} に接続できませんでした`;
+        return `サインイン済み、${host} に接続できませんでした`;
       case "ko":
-        return `로그인됨 · ${host}에 연결할 수 없음`;
+        return `로그인됨, ${host}에 연결할 수 없음`;
       case "pl":
-        return `zalogowano · nie udało się połączyć z serwisem ${host}`;
+        return `zalogowano, nie udało się połączyć z serwisem ${host}`;
       case "pt-BR":
-        return `com login · não foi possível alcançar o ${host}`;
+        return `com login, não foi possível alcançar o ${host}`;
       case "ru":
-        return `вход выполнен · не удалось связаться с ${host}`;
+        return `вход выполнен, не удалось связаться с ${host}`;
       case "vi":
-        return `đã đăng nhập · không thể liên lạc với ${host}`;
+        return `đã đăng nhập, không thể liên lạc với ${host}`;
       case "zh-Hans":
-        return `已登录 · 无法连接 ${host}`;
+        return `已登录，无法连接 ${host}`;
       case "zh-Hant":
-        return `已登入 · 無法連絡 ${host}`;
+        return `已登入，無法連絡 ${host}`;
       case "en-XA":
-        return `[šîĝñéð îñ · çöûļð ñöţ ŕéáçĥ ${host} ~~~~~~~~~~]`;
+        return `[šîĝñéð îñ, çöûļð ñöţ ŕéáçĥ ${host} ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮signed in · could not reach ‬${host}`;
+        return `‮signed in, could not reach ‬${host}`;
     }
-    return `signed in · could not reach ${host}`;
+    return `signed in, could not reach ${host}`;
   }
   function settingsForgeStarting() {
     switch (currentLanguage()) {
@@ -228854,37 +228854,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsForgeThisMacRole() {
     switch (currentLanguage()) {
       case "ar":
-        return `هذا الحاسوب · يفتح طلبات السحب ويفحصها ويدمجها`;
+        return `هذا الحاسوب يفتح طلبات السحب ويفحصها ويدمجها`;
       case "cs":
-        return `tento počítač · otevírá, kontroluje a slučuje pull requesty`;
+        return `tento počítač otevírá, kontroluje a slučuje pull requesty`;
       case "de":
-        return `dieser Computer · öffnet, prüft und führt Pull Requests zusammen`;
+        return `dieser Computer öffnet, prüft und führt Pull Requests zusammen`;
       case "es":
-        return `esta computadora · abre, comprueba y fusiona solicitudes de incorporación de cambios`;
+        return `esta computadora abre, comprueba y fusiona solicitudes de incorporación de cambios`;
       case "fr":
-        return `cet ordinateur · ouvre, vérifie et fusionne les demandes de tirage`;
+        return `cet ordinateur ouvre, vérifie et fusionne les demandes de tirage`;
       case "ja":
-        return `このコンピューター · プルリクエストの作成、チェック、マージ`;
+        return `このコンピューター プルリクエストの作成、チェック、マージ`;
       case "ko":
-        return `이 컴퓨터 · 끌어오기 요청을 열고, 검사하고, 병합해요`;
+        return `이 컴퓨터 끌어오기 요청을 열고, 검사하고, 병합해요`;
       case "pl":
-        return `ten komputer · otwiera, sprawdza i scala pull requesty`;
+        return `ten komputer otwiera, sprawdza i scala pull requesty`;
       case "pt-BR":
-        return `este computador · abre, verifica e mescla solicitações de pull`;
+        return `este computador abre, verifica e mescla solicitações de pull`;
       case "ru":
-        return `этот компьютер · открывает, проверяет и сливает пул-реквесты`;
+        return `этот компьютер открывает, проверяет и сливает пул-реквесты`;
       case "vi":
-        return `máy tính này · mở, kiểm tra và gộp pull request`;
+        return `máy tính này mở, kiểm tra và gộp pull request`;
       case "zh-Hans":
-        return `这台电脑 · 创建、检查和合并拉取请求`;
+        return `这台电脑 创建、检查和合并拉取请求`;
       case "zh-Hant":
-        return `這台電腦 · 開啟、檢查並合併 pull request`;
+        return `這台電腦 開啟、檢查並合併 pull request`;
       case "en-XA":
-        return `[ţĥîš çöɱþûţéŕ · öþéñš, çĥéçķš áñð ɱéŕĝéš þûļļ ŕéǫûéšţš ~~~~~~~~~~~~~~~~~~]`;
+        return `[ţĥîš çöɱþûţéŕ öþéñš, çĥéçķš áñð ɱéŕĝéš þûļļ ŕéǫûéšţš ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮this computer · opens, checks and merges pull requests‬`;
+        return `‮this computer opens, checks and merges pull requests‬`;
     }
-    return `this computer · opens, checks and merges pull requests`;
+    return `this computer opens, checks and merges pull requests`;
   }
   function settingsForgeTryAgain() {
     switch (currentLanguage()) {
@@ -234269,37 +234269,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const path = input2.path;
     switch (currentLanguage()) {
       case "ar":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "cs":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "de":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "es":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "fr":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "ja":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "ko":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "pl":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "pt-BR":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "ru":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "vi":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "zh-Hans":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "zh-Hant":
-        return `${path} · ${fingerprint}`;
+        return `${path} ${fingerprint}`;
       case "en-XA":
-        return `[${path} · ${fingerprint} ~]`;
+        return `[${path} ${fingerprint} ~]`;
       case "ar-XB":
-        return `${path}‮ · ‬${fingerprint}`;
+        return `${path}‮ ‬${fingerprint}`;
     }
-    return `${path} · ${fingerprint}`;
+    return `${path} ${fingerprint}`;
   }
   function settingsHooksFileNotText() {
     switch (currentLanguage()) {
@@ -243243,37 +243243,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const panel = input2.panel;
     switch (currentLanguage()) {
       case "ar":
-        return `${panel} · في أي مكان في النافذة`;
+        return `${panel} في أي مكان في النافذة`;
       case "cs":
-        return `${panel} · kdekoli v okně`;
+        return `${panel} kdekoli v okně`;
       case "de":
-        return `${panel} · überall im Fenster`;
+        return `${panel} überall im Fenster`;
       case "es":
-        return `${panel} · en cualquier lugar de la ventana`;
+        return `${panel} en cualquier lugar de la ventana`;
       case "fr":
-        return `${panel} · partout dans la fenêtre`;
+        return `${panel} partout dans la fenêtre`;
       case "ja":
-        return `${panel} · ウインドウのどこでも`;
+        return `${panel} ウインドウのどこでも`;
       case "ko":
-        return `${panel} · 창 어디서나`;
+        return `${panel} 창 어디서나`;
       case "pl":
-        return `${panel} · wszędzie w oknie`;
+        return `${panel} wszędzie w oknie`;
       case "pt-BR":
-        return `${panel} · em qualquer lugar da janela`;
+        return `${panel} em qualquer lugar da janela`;
       case "ru":
-        return `${panel} · везде в окне`;
+        return `${panel} везде в окне`;
       case "vi":
-        return `${panel} · mọi nơi trong cửa sổ`;
+        return `${panel} mọi nơi trong cửa sổ`;
       case "zh-Hans":
-        return `${panel} · 窗口内任何地方`;
+        return `${panel} 窗口内任何地方`;
       case "zh-Hant":
-        return `${panel} · 視窗內任何地方`;
+        return `${panel} 視窗內任何地方`;
       case "en-XA":
-        return `[${panel} · áñýŵĥéŕé îñ ţĥé ŵîñðöŵ ~~~~~~~~~]`;
+        return `[${panel} áñýŵĥéŕé îñ ţĥé ŵîñðöŵ ~~~~~~~~]`;
       case "ar-XB":
-        return `${panel}‮ · anywhere in the window‬`;
+        return `${panel}‮ anywhere in the window‬`;
     }
-    return `${panel} · anywhere in the window`;
+    return `${panel} anywhere in the window`;
   }
   function settingsKeyboardPlaceWindow() {
     switch (currentLanguage()) {
@@ -243490,37 +243490,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsKeyboardPrefixKeys() {
     switch (currentLanguage()) {
       case "ar":
-        return `Enter للحفظ · Esc للإلغاء`;
+        return `Enter للحفظ Esc للإلغاء`;
       case "cs":
-        return `Enter uloží · Esc zruší`;
+        return `Enter uloží Esc zruší`;
       case "de":
-        return `Enter speichert · Esc bricht ab`;
+        return `Enter speichert Esc bricht ab`;
       case "es":
-        return `Enter guarda · Esc cancela`;
+        return `Enter guarda Esc cancela`;
       case "fr":
-        return `Entrée enregistre · Échap annule`;
+        return `Entrée enregistre Échap annule`;
       case "ja":
-        return `Enter で保存 · Esc でキャンセル`;
+        return `Enter で保存 Esc でキャンセル`;
       case "ko":
-        return `Enter 저장 · Esc 취소`;
+        return `Enter 저장 Esc 취소`;
       case "pl":
-        return `Enter zapisuje · Esc anuluje`;
+        return `Enter zapisuje Esc anuluje`;
       case "pt-BR":
-        return `Enter salva · Esc cancela`;
+        return `Enter salva Esc cancela`;
       case "ru":
-        return `Enter — сохранить · Esc — отменить`;
+        return `Enter — сохранить Esc — отменить`;
       case "vi":
-        return `Enter để lưu · Esc để hủy`;
+        return `Enter để lưu Esc để hủy`;
       case "zh-Hans":
-        return `Enter 保存 · Esc 取消`;
+        return `Enter 保存 Esc 取消`;
       case "zh-Hant":
-        return `Enter 儲存 · Esc 取消`;
+        return `Enter 儲存 Esc 取消`;
       case "en-XA":
-        return `[Éñţéŕ šáṽéš · Éšç çáñçéļš ~~~~~~~~~]`;
+        return `[Éñţéŕ šáṽéš Éšç çáñçéļš ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Enter saves · Esc cancels‬`;
+        return `‮Enter saves Esc cancels‬`;
     }
-    return `Enter saves · Esc cancels`;
+    return `Enter saves Esc cancels`;
   }
   function settingsKeyboardPrefixPress() {
     switch (currentLanguage()) {
@@ -244017,73 +244017,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const addKey = input2.addKey;
     switch (currentLanguage()) {
       case "ar":
-        return `Enter للحفظ · ${addKey} لإضافته بجانب المفاتيح الأخرى · Esc للإلغاء`;
+        return `Enter للحفظ ${addKey} لإضافته بجانب المفاتيح الأخرى Esc للإلغاء`;
       case "cs":
-        return `Enter uloží · ${addKey} ji přidá k ostatním klávesám · Esc zruší`;
+        return `Enter uloží ${addKey} ji přidá k ostatním klávesám Esc zruší`;
       case "de":
-        return `Enter speichert · ${addKey} fügt sie neben den anderen Tasten hinzu · Esc bricht ab`;
+        return `Enter speichert ${addKey} fügt sie neben den anderen Tasten hinzu Esc bricht ab`;
       case "es":
-        return `Enter guarda · ${addKey} la agrega junto a las demás teclas · Esc cancela`;
+        return `Enter guarda ${addKey} la agrega junto a las demás teclas Esc cancela`;
       case "fr":
-        return `Enter enregistre · ${addKey} l’ajoute à côté des autres raccourcis · Esc annule`;
+        return `Enter enregistre ${addKey} l’ajoute à côté des autres raccourcis Esc annule`;
       case "ja":
-        return `Enter で保存 · ${addKey} でほかのキーに追加 · Esc でキャンセル`;
+        return `Enter で保存 ${addKey} でほかのキーに追加 Esc でキャンセル`;
       case "ko":
-        return `Enter 저장 · ${addKey} 다른 키 옆에 추가 · Esc 취소`;
+        return `Enter 저장 ${addKey} 다른 키 옆에 추가 Esc 취소`;
       case "pl":
-        return `Enter zapisuje · ${addKey} dodaje go obok pozostałych skrótów · Esc anuluje`;
+        return `Enter zapisuje ${addKey} dodaje go obok pozostałych skrótów Esc anuluje`;
       case "pt-BR":
-        return `Enter salva · ${addKey} adiciona ao lado das outras teclas · Esc cancela`;
+        return `Enter salva ${addKey} adiciona ao lado das outras teclas Esc cancela`;
       case "ru":
-        return `Enter — сохранить · ${addKey} — добавить к другим клавишам · Esc — отменить`;
+        return `Enter — сохранить ${addKey} — добавить к другим клавишам Esc — отменить`;
       case "vi":
-        return `Enter để lưu · ${addKey} thêm cạnh các phím khác · Esc để hủy`;
+        return `Enter để lưu ${addKey} thêm cạnh các phím khác Esc để hủy`;
       case "zh-Hans":
-        return `Enter 保存 · ${addKey} 添加到其他按键旁 · Esc 取消`;
+        return `Enter 保存 ${addKey} 添加到其他按键旁 Esc 取消`;
       case "zh-Hant":
-        return `Enter 儲存 · ${addKey} 加在其他按鍵旁 · Esc 取消`;
+        return `Enter 儲存 ${addKey} 加在其他按鍵旁 Esc 取消`;
       case "en-XA":
-        return `[Éñţéŕ šáṽéš · ${addKey} áððš îţ ƀéšîðé ţĥé öţĥéŕ ķéýš · Éšç çáñçéļš ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Éñţéŕ šáṽéš ${addKey} áððš îţ ƀéšîðé ţĥé öţĥéŕ ķéýš Éšç çáñçéļš ~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Enter saves · ‬${addKey}‮ adds it beside the other keys · Esc cancels‬`;
+        return `‮Enter saves ‬${addKey}‮ adds it beside the other keys Esc cancels‬`;
     }
-    return `Enter saves · ${addKey} adds it beside the other keys · Esc cancels`;
+    return `Enter saves ${addKey} adds it beside the other keys Esc cancels`;
   }
   function settingsKeyboardRecorderKeysSecond(input2) {
     const addKey = input2.addKey;
     switch (currentLanguage()) {
       case "ar":
-        return `Enter للحفظ · ${addKey} لإضافته بجانب المفاتيح الأخرى · Esc للإلغاء · مفتاح آخر الآن يجعله مفتاحين متتاليين`;
+        return `Enter للحفظ ${addKey} لإضافته بجانب المفاتيح الأخرى Esc للإلغاء مفتاح آخر الآن يجعله مفتاحين متتاليين`;
       case "cs":
-        return `Enter uloží · ${addKey} ji přidá k ostatním klávesám · Esc zruší · Další klávesa teď vytvoří dvojici kláves`;
+        return `Enter uloží ${addKey} ji přidá k ostatním klávesám Esc zruší Další klávesa teď vytvoří dvojici kláves`;
       case "de":
-        return `Enter speichert · ${addKey} fügt sie neben den anderen Tasten hinzu · Esc bricht ab · Eine weitere Taste jetzt macht daraus eine Folge aus zwei Tasten`;
+        return `Enter speichert ${addKey} fügt sie neben den anderen Tasten hinzu Esc bricht ab Eine weitere Taste jetzt macht daraus eine Folge aus zwei Tasten`;
       case "es":
-        return `Enter guarda · ${addKey} la agrega junto a las demás teclas · Esc cancela · Otra tecla ahora forma una secuencia de dos teclas`;
+        return `Enter guarda ${addKey} la agrega junto a las demás teclas Esc cancela Otra tecla ahora forma una secuencia de dos teclas`;
       case "fr":
-        return `Enter enregistre · ${addKey} l’ajoute à côté des autres raccourcis · Esc annule · Une autre touche maintenant en fait un raccourci à deux touches`;
+        return `Enter enregistre ${addKey} l’ajoute à côté des autres raccourcis Esc annule Une autre touche maintenant en fait un raccourci à deux touches`;
       case "ja":
-        return `Enter で保存 · ${addKey} でほかのキーに追加 · Esc でキャンセル · 続けて別のキーを押すと2つのキーの連続になります`;
+        return `Enter で保存 ${addKey} でほかのキーに追加 Esc でキャンセル 続けて別のキーを押すと2つのキーの連続になります`;
       case "ko":
-        return `Enter 저장 · ${addKey} 다른 키 옆에 추가 · Esc 취소 · 지금 다른 키를 누르면 두 키를 이어 누르는 키가 돼요`;
+        return `Enter 저장 ${addKey} 다른 키 옆에 추가 Esc 취소 지금 다른 키를 누르면 두 키를 이어 누르는 키가 돼요`;
       case "pl":
-        return `Enter zapisuje · ${addKey} dodaje go obok pozostałych skrótów · Esc anuluje · Kolejny klawisz teraz utworzy skrót z dwóch klawiszy`;
+        return `Enter zapisuje ${addKey} dodaje go obok pozostałych skrótów Esc anuluje Kolejny klawisz teraz utworzy skrót z dwóch klawiszy`;
       case "pt-BR":
-        return `Enter salva · ${addKey} adiciona ao lado das outras teclas · Esc cancela · Outra tecla agora forma uma sequência de duas teclas`;
+        return `Enter salva ${addKey} adiciona ao lado das outras teclas Esc cancela Outra tecla agora forma uma sequência de duas teclas`;
       case "ru":
-        return `Enter — сохранить · ${addKey} — добавить к другим клавишам · Esc — отменить · Ещё одна клавиша сейчас — последовательность из двух клавиш`;
+        return `Enter — сохранить ${addKey} — добавить к другим клавишам Esc — отменить Ещё одна клавиша сейчас — последовательность из двух клавиш`;
       case "vi":
-        return `Enter để lưu · ${addKey} thêm cạnh các phím khác · Esc để hủy · Nhấn thêm một phím nữa để tạo tổ hợp hai phím`;
+        return `Enter để lưu ${addKey} thêm cạnh các phím khác Esc để hủy Nhấn thêm một phím nữa để tạo tổ hợp hai phím`;
       case "zh-Hans":
-        return `Enter 保存 · ${addKey} 添加到其他按键旁 · Esc 取消 · 现在再按一个键会组成连续两个按键`;
+        return `Enter 保存 ${addKey} 添加到其他按键旁 Esc 取消 现在再按一个键会组成连续两个按键`;
       case "zh-Hant":
-        return `Enter 儲存 · ${addKey} 加在其他按鍵旁 · Esc 取消 · 現在再按一個鍵，就會變成連續兩個按鍵`;
+        return `Enter 儲存 ${addKey} 加在其他按鍵旁 Esc 取消 現在再按一個鍵，就會變成連續兩個按鍵`;
       case "en-XA":
-        return `[Éñţéŕ šáṽéš · ${addKey} áððš îţ ƀéšîðé ţĥé öţĥéŕ ķéýš · Éšç çáñçéļš · Åñöţĥéŕ ķéý ñöŵ ɱáķéš îţ ţŵö ķéýš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Éñţéŕ šáṽéš ${addKey} áððš îţ ƀéšîðé ţĥé öţĥéŕ ķéýš Éšç çáñçéļš Åñöţĥéŕ ķéý ñöŵ ɱáķéš îţ ţŵö ķéýš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Enter saves · ‬${addKey}‮ adds it beside the other keys · Esc cancels · Another key now makes it two keys‬`;
+        return `‮Enter saves ‬${addKey}‮ adds it beside the other keys Esc cancels Another key now makes it two keys‬`;
     }
-    return `Enter saves · ${addKey} adds it beside the other keys · Esc cancels · Another key now makes it two keys`;
+    return `Enter saves ${addKey} adds it beside the other keys Esc cancels Another key now makes it two keys`;
   }
   function settingsKeyboardRecordingLabel(input2) {
     const command = input2.command;
@@ -245938,37 +245938,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const reasoning = input2.reasoning;
     switch (currentLanguage()) {
       case "ar":
-        return `الاستدلال الافتراضي · ${reasoning}`;
+        return `الاستدلال الافتراضي ${reasoning}`;
       case "cs":
-        return `Výchozí uvažování · ${reasoning}`;
+        return `Výchozí uvažování ${reasoning}`;
       case "de":
-        return `Standard-Denkaufwand · ${reasoning}`;
+        return `Standard-Denkaufwand ${reasoning}`;
       case "es":
-        return `Razonamiento predeterminado · ${reasoning}`;
+        return `Razonamiento predeterminado ${reasoning}`;
       case "fr":
-        return `Raisonnement par défaut · ${reasoning}`;
+        return `Raisonnement par défaut ${reasoning}`;
       case "ja":
-        return `標準の推論 · ${reasoning}`;
+        return `標準の推論 ${reasoning}`;
       case "ko":
-        return `기본 추론 · ${reasoning}`;
+        return `기본 추론 ${reasoning}`;
       case "pl":
-        return `Domyślne rozumowanie · ${reasoning}`;
+        return `Domyślne rozumowanie ${reasoning}`;
       case "pt-BR":
-        return `Raciocínio padrão · ${reasoning}`;
+        return `Raciocínio padrão ${reasoning}`;
       case "ru":
-        return `Рассуждения по умолчанию · ${reasoning}`;
+        return `Рассуждения по умолчанию ${reasoning}`;
       case "vi":
-        return `Suy luận mặc định · ${reasoning}`;
+        return `Suy luận mặc định ${reasoning}`;
       case "zh-Hans":
-        return `默认推理 · ${reasoning}`;
+        return `默认推理 ${reasoning}`;
       case "zh-Hant":
-        return `預設推理 · ${reasoning}`;
+        return `預設推理 ${reasoning}`;
       case "en-XA":
-        return `[Ðéƒáûļţ ŕéášöñîñĝ · ${reasoning} ~~~~~~~]`;
+        return `[Ðéƒáûļţ ŕéášöñîñĝ ${reasoning} ~~~~~~]`;
       case "ar-XB":
-        return `‮Default reasoning · ‬${reasoning}`;
+        return `‮Default reasoning ‬${reasoning}`;
     }
-    return `Default reasoning · ${reasoning}`;
+    return `Default reasoning ${reasoning}`;
   }
   function settingsLevelsDropAlready(input2) {
     const level = input2.level;
@@ -246435,35 +246435,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `جديد`;
       case "cs":
-        return `nový`;
+        return `Nový`;
       case "de":
-        return `neu`;
+        return `Neu`;
       case "es":
-        return `nuevo`;
+        return `Nuevo`;
       case "fr":
-        return `nouveau`;
+        return `Nouveau`;
       case "ja":
         return `新規`;
       case "ko":
         return `새로 추가됨`;
       case "pl":
-        return `nowy`;
+        return `Nowy`;
       case "pt-BR":
-        return `novo`;
+        return `Novo`;
       case "ru":
-        return `новая`;
+        return `Новая`;
       case "vi":
-        return `mới`;
+        return `Mới`;
       case "zh-Hans":
         return `新`;
       case "zh-Hant":
         return `新`;
       case "en-XA":
-        return `[ñéŵ ~]`;
+        return `[Ñéŵ ~]`;
       case "ar-XB":
-        return `‮new‬`;
+        return `‮New‬`;
     }
-    return `new`;
+    return `New`;
   }
   function settingsLevelsNewNotInUse() {
     switch (currentLanguage()) {
@@ -247433,37 +247433,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const price = input2.price;
     switch (currentLanguage()) {
       case "ar":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "cs":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "de":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "es":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "fr":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "ja":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "ko":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "pl":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "pt-BR":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "ru":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "vi":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "zh-Hans":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "zh-Hant":
-        return `${moves} · ${price}`;
+        return `${moves} ${price}`;
       case "en-XA":
-        return `[${moves} · ${price} ~]`;
+        return `[${moves} ${price} ~]`;
       case "ar-XB":
-        return `${moves}‮ · ‬${price}`;
+        return `${moves}‮ ‬${price}`;
     }
-    return `${moves} · ${price}`;
+    return `${moves} ${price}`;
   }
   function settingsLiveVoiceAddKey() {
     switch (currentLanguage()) {
@@ -247609,217 +247609,217 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `${model} محدود الآن · لم يتغير شيء`;
+        return `${model} محدود الآن. لم يتغير شيء.`;
       case "cs":
-        return `Model ${model} je teď omezený · nic se nezměnilo`;
+        return `Model ${model} je teď omezený. Nic se nezměnilo.`;
       case "de":
-        return `${model} ist gerade begrenzt · nichts geändert`;
+        return `${model} ist gerade begrenzt. Nichts geändert.`;
       case "es":
-        return `${model} está limitado ahora · no cambió nada`;
+        return `${model} está limitado ahora. No cambió nada.`;
       case "fr":
-        return `${model} est limité en ce moment · rien n’a changé`;
+        return `${model} est limité en ce moment. Rien n’a changé.`;
       case "ja":
-        return `${model} は現在制限されています · 変更なし`;
+        return `${model} は現在制限されています。変更なし。`;
       case "ko":
-        return `${model}은(는) 지금 제한되어 있어요 · 바뀐 것 없음`;
+        return `${model}은(는) 지금 제한되어 있어요. 바뀐 것 없음.`;
       case "pl":
-        return `Model ${model} jest teraz ograniczony · nic się nie zmieniło`;
+        return `Model ${model} jest teraz ograniczony. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `${model} está limitado agora · nada mudou`;
+        return `${model} está limitado agora. Nada mudou.`;
       case "ru":
-        return `Модель ${model} сейчас ограничена · ничего не изменилось`;
+        return `Модель ${model} сейчас ограничена. Ничего не изменилось.`;
       case "vi":
-        return `${model} hiện đang bị giới hạn · không có gì thay đổi`;
+        return `${model} hiện đang bị giới hạn. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `${model} 目前受到限制 · 未做更改`;
+        return `${model} 目前受到限制。未做更改。`;
       case "zh-Hant":
-        return `${model} 目前受到限制 · 未做變更`;
+        return `${model} 目前受到限制。未做變更。`;
       case "en-XA":
-        return `[${model} îš ļîɱîţéð ŕîĝĥţ ñöŵ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~]`;
+        return `[${model} îš ļîɱîţéð ŕîĝĥţ ñöŵ. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ is limited right now · nothing changed‬`;
+        return `${model}‮ is limited right now. Nothing changed.‬`;
     }
-    return `${model} is limited right now · nothing changed`;
+    return `${model} is limited right now. Nothing changed.`;
   }
   function settingsLiveVoiceCheckNetwork(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر الوصول إلى ${model} · لم يتغير شيء`;
+        return `تعذّر الوصول إلى ${model}. لم يتغير شيء.`;
       case "cs":
-        return `S modelem ${model} se nepodařilo spojit · nic se nezměnilo`;
+        return `S modelem ${model} se nepodařilo spojit. Nic se nezměnilo.`;
       case "de":
-        return `${model} war nicht erreichbar · nichts geändert`;
+        return `${model} war nicht erreichbar. Nichts geändert.`;
       case "es":
-        return `No se pudo contactar con ${model} · no cambió nada`;
+        return `No se pudo contactar con ${model}. No cambió nada.`;
       case "fr":
-        return `${model} est injoignable · rien n’a changé`;
+        return `${model} est injoignable. Rien n’a changé.`;
       case "ja":
-        return `${model} に接続できませんでした · 変更なし`;
+        return `${model} に接続できませんでした。変更なし。`;
       case "ko":
-        return `${model}에 연결할 수 없었어요 · 바뀐 것 없음`;
+        return `${model}에 연결할 수 없었어요. 바뀐 것 없음.`;
       case "pl":
-        return `Nie udało się połączyć z modelem ${model} · nic się nie zmieniło`;
+        return `Nie udało się połączyć z modelem ${model}. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `Não foi possível acessar ${model} · nada mudou`;
+        return `Não foi possível acessar ${model}. Nada mudou.`;
       case "ru":
-        return `Не удалось связаться с моделью ${model} · ничего не изменилось`;
+        return `Не удалось связаться с моделью ${model}. Ничего не изменилось.`;
       case "vi":
-        return `Không thể liên lạc với ${model} · không có gì thay đổi`;
+        return `Không thể liên lạc với ${model}. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `无法连接 ${model} · 未做更改`;
+        return `无法连接 ${model}。未做更改。`;
       case "zh-Hant":
-        return `無法連線 ${model} · 未做變更`;
+        return `無法連線 ${model}。未做變更。`;
       case "en-XA":
-        return `[${model} çöûļð ñöţ ƀé ŕéáçĥéð · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~]`;
+        return `[${model} çöûļð ñöţ ƀé ŕéáçĥéð. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ could not be reached · nothing changed‬`;
+        return `${model}‮ could not be reached. Nothing changed.‬`;
     }
-    return `${model} could not be reached · nothing changed`;
+    return `${model} could not be reached. Nothing changed.`;
   }
   function settingsLiveVoiceCheckNoAccount(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `لا يوجد تسجيل دخول يصل إلى ${model} الآن · لم يتغير شيء`;
+        return `لا يوجد تسجيل دخول يصل إلى ${model} الآن. لم يتغير شيء.`;
       case "cs":
-        return `K modelu ${model} teď nevede žádné přihlášení · nic se nezměnilo`;
+        return `K modelu ${model} teď nevede žádné přihlášení. Nic se nezměnilo.`;
       case "de":
-        return `Gerade erreicht keine Anmeldung ${model} · nichts geändert`;
+        return `Gerade erreicht keine Anmeldung ${model}. Nichts geändert.`;
       case "es":
-        return `Ningún inicio de sesión llega a ${model} ahora · no cambió nada`;
+        return `Ningún inicio de sesión llega a ${model} ahora. No cambió nada.`;
       case "fr":
-        return `Aucune connexion n’atteint ${model} pour l’instant · rien n’a changé`;
+        return `Aucune connexion n’atteint ${model} pour l’instant. Rien n’a changé.`;
       case "ja":
-        return `現在 ${model} に届くサインインがありません · 変更なし`;
+        return `現在 ${model} に届くサインインがありません。変更なし。`;
       case "ko":
-        return `지금 ${model}에 닿는 로그인이 없어요 · 바뀐 것 없음`;
+        return `지금 ${model}에 닿는 로그인이 없어요. 바뀐 것 없음.`;
       case "pl":
-        return `Żadne logowanie nie daje teraz dostępu do modelu ${model} · nic się nie zmieniło`;
+        return `Żadne logowanie nie daje teraz dostępu do modelu ${model}. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `Nenhum login alcança ${model} agora · nada mudou`;
+        return `Nenhum login alcança ${model} agora. Nada mudou.`;
       case "ru":
-        return `Сейчас ни один вход не даёт доступа к модели ${model} · ничего не изменилось`;
+        return `Сейчас ни один вход не даёт доступа к модели ${model}. Ничего не изменилось.`;
       case "vi":
-        return `Hiện không có đăng nhập nào dùng được ${model} · không có gì thay đổi`;
+        return `Hiện không có đăng nhập nào dùng được ${model}. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `目前没有可连接 ${model} 的登录 · 未做更改`;
+        return `目前没有可连接 ${model} 的登录。未做更改。`;
       case "zh-Hant":
-        return `目前沒有可連到 ${model} 的登入 · 未做變更`;
+        return `目前沒有可連到 ${model} 的登入。未做變更。`;
       case "en-XA":
-        return `[Ñö šîĝñ-îñ ŕéáçĥéš ${model} ñöŵ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~]`;
+        return `[Ñö šîĝñ-îñ ŕéáçĥéš ${model} ñöŵ. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮No sign-in reaches ‬${model}‮ now · nothing changed‬`;
+        return `‮No sign-in reaches ‬${model}‮ now. Nothing changed.‬`;
     }
-    return `No sign-in reaches ${model} now · nothing changed`;
+    return `No sign-in reaches ${model} now. Nothing changed.`;
   }
   function settingsLiveVoiceCheckRefused(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `ردّ ${model} على المكالمة التجريبية دون أن يتكلم أو يتصرف · لا يستطيع إجراء مكالمة`;
+        return `ردّ ${model} على المكالمة التجريبية دون أن يتكلم أو يتصرف. لا يستطيع إجراء مكالمة.`;
       case "cs":
-        return `Model ${model} odpověděl na zkušební hovor, aniž by mluvil nebo jednal · nedokáže vést hovor`;
+        return `Model ${model} odpověděl na zkušební hovor, aniž by mluvil nebo jednal. Nedokáže vést hovor.`;
       case "de":
-        return `${model} hat auf den Testanruf geantwortet, ohne zu sprechen oder zu handeln · kann keinen Anruf führen`;
+        return `${model} hat auf den Testanruf geantwortet, ohne zu sprechen oder zu handeln. Kann keinen Anruf führen.`;
       case "es":
-        return `${model} respondió la llamada de prueba sin hablar ni actuar · no puede mantener una llamada`;
+        return `${model} respondió la llamada de prueba sin hablar ni actuar. No puede mantener una llamada.`;
       case "fr":
-        return `${model} a répondu à l’appel de test sans parler ni agir · il ne peut pas tenir un appel`;
+        return `${model} a répondu à l’appel de test sans parler ni agir. Il ne peut pas tenir un appel.`;
       case "ja":
-        return `${model} はテスト通話に応答しましたが、話すことも操作することもありませんでした · 通話できません`;
+        return `${model} はテスト通話に応答しましたが、話すことも操作することもありませんでした。通話できません。`;
       case "ko":
-        return `${model}이(가) 테스트 통화에 응답했지만 말하거나 동작하지 않았어요 · 통화할 수 없어요`;
+        return `${model}이(가) 테스트 통화에 응답했지만 말하거나 동작하지 않았어요. 통화할 수 없어요.`;
       case "pl":
-        return `Model ${model} odpowiedział na połączenie testowe, nic nie mówiąc ani nie robiąc · nie obsługuje połączeń`;
+        return `Model ${model} odpowiedział na połączenie testowe, nic nie mówiąc ani nie robiąc. Nie obsługuje połączeń.`;
       case "pt-BR":
-        return `${model} atendeu a ligação de teste sem falar nem agir · não consegue manter uma ligação`;
+        return `${model} atendeu a ligação de teste sem falar nem agir. Não consegue manter uma ligação.`;
       case "ru":
-        return `Модель ${model} ответила на тестовый звонок, но не заговорила и ничего не сделала · она не может вести звонок`;
+        return `Модель ${model} ответила на тестовый звонок, но не заговорила и ничего не сделала. Она не может вести звонок.`;
       case "vi":
-        return `${model} đã nhận cuộc gọi thử nhưng không nói hay làm gì · không thể giữ cuộc gọi`;
+        return `${model} đã nhận cuộc gọi thử nhưng không nói hay làm gì. Không thể giữ cuộc gọi.`;
       case "zh-Hans":
-        return `${model} 应答了测试通话，但没有说话或执行操作 · 无法进行通话`;
+        return `${model} 应答了测试通话，但没有说话或执行操作。无法进行通话。`;
       case "zh-Hant":
-        return `${model} 接聽了測試通話，但沒有說話或執行動作 · 無法進行通話`;
+        return `${model} 接聽了測試通話，但沒有說話或執行動作。無法進行通話。`;
       case "en-XA":
-        return `[${model} áñšŵéŕéð ţĥé ţéšţ çáļļ ŵîţĥöûţ šþéáķîñĝ öŕ áçţîñĝ · îţ çáññöţ ĥöļð á çáļļ ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${model} áñšŵéŕéð ţĥé ţéšţ çáļļ ŵîţĥöûţ šþéáķîñĝ öŕ áçţîñĝ. Îţ çáññöţ ĥöļð á çáļļ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ answered the test call without speaking or acting · it cannot hold a call‬`;
+        return `${model}‮ answered the test call without speaking or acting. It cannot hold a call.‬`;
     }
-    return `${model} answered the test call without speaking or acting · it cannot hold a call`;
+    return `${model} answered the test call without speaking or acting. It cannot hold a call.`;
   }
   function settingsLiveVoiceCheckSignIn(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `رفض ${model} تسجيل الدخول · لم يتغير شيء`;
+        return `رفض ${model} تسجيل الدخول. لم يتغير شيء.`;
       case "cs":
-        return `Model ${model} odmítl přihlášení · nic se nezměnilo`;
+        return `Model ${model} odmítl přihlášení. Nic se nezměnilo.`;
       case "de":
-        return `${model} hat die Anmeldung abgelehnt · nichts geändert`;
+        return `${model} hat die Anmeldung abgelehnt. Nichts geändert.`;
       case "es":
-        return `${model} rechazó el inicio de sesión · no cambió nada`;
+        return `${model} rechazó el inicio de sesión. No cambió nada.`;
       case "fr":
-        return `${model} a refusé la connexion · rien n’a changé`;
+        return `${model} a refusé la connexion. Rien n’a changé.`;
       case "ja":
-        return `${model} がサインインを拒否しました · 変更なし`;
+        return `${model} がサインインを拒否しました。変更なし。`;
       case "ko":
-        return `${model}이(가) 로그인을 거부했어요 · 바뀐 것 없음`;
+        return `${model}이(가) 로그인을 거부했어요. 바뀐 것 없음.`;
       case "pl":
-        return `Model ${model} odrzucił logowanie · nic się nie zmieniło`;
+        return `Model ${model} odrzucił logowanie. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `${model} recusou o login · nada mudou`;
+        return `${model} recusou o login. Nada mudou.`;
       case "ru":
-        return `Модель ${model} отклонила вход · ничего не изменилось`;
+        return `Модель ${model} отклонила вход. Ничего не изменилось.`;
       case "vi":
-        return `${model} đã từ chối đăng nhập · không có gì thay đổi`;
+        return `${model} đã từ chối đăng nhập. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `${model} 拒绝了登录 · 未做更改`;
+        return `${model} 拒绝了登录。未做更改。`;
       case "zh-Hant":
-        return `${model} 拒絕了登入 · 未做變更`;
+        return `${model} 拒絕了登入。未做變更。`;
       case "en-XA":
-        return `[${model} ŕéƒûšéð ţĥé šîĝñ-îñ · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~]`;
+        return `[${model} ŕéƒûšéð ţĥé šîĝñ-îñ. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ refused the sign-in · nothing changed‬`;
+        return `${model}‮ refused the sign-in. Nothing changed.‬`;
     }
-    return `${model} refused the sign-in · nothing changed`;
+    return `${model} refused the sign-in. Nothing changed.`;
   }
   function settingsLiveVoiceCheckTimeout(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `لم يردّ ${model} على المكالمة التجريبية في الوقت المحدد · لم يتغير شيء`;
+        return `لم يردّ ${model} على المكالمة التجريبية في الوقت المحدد. لم يتغير شيء.`;
       case "cs":
-        return `Model ${model} na zkušební hovor neodpověděl včas · nic se nezměnilo`;
+        return `Model ${model} na zkušební hovor neodpověděl včas. Nic se nezměnilo.`;
       case "de":
-        return `${model} hat nicht rechtzeitig auf den Testanruf geantwortet · nichts geändert`;
+        return `${model} hat nicht rechtzeitig auf den Testanruf geantwortet. Nichts geändert.`;
       case "es":
-        return `${model} no respondió a tiempo la llamada de prueba · no cambió nada`;
+        return `${model} no respondió a tiempo la llamada de prueba. No cambió nada.`;
       case "fr":
-        return `${model} n’a pas répondu à temps à l’appel de test · rien n’a changé`;
+        return `${model} n’a pas répondu à temps à l’appel de test. Rien n’a changé.`;
       case "ja":
-        return `${model} がテスト通話に時間内に応答しませんでした · 変更なし`;
+        return `${model} がテスト通話に時間内に応答しませんでした。変更なし。`;
       case "ko":
-        return `${model}이(가) 테스트 통화에 제시간에 응답하지 않았어요 · 바뀐 것 없음`;
+        return `${model}이(가) 테스트 통화에 제시간에 응답하지 않았어요. 바뀐 것 없음.`;
       case "pl":
-        return `Model ${model} nie odpowiedział na połączenie testowe na czas · nic się nie zmieniło`;
+        return `Model ${model} nie odpowiedział na połączenie testowe na czas. Nic się nie zmieniło.`;
       case "pt-BR":
-        return `${model} não atendeu a ligação de teste a tempo · nada mudou`;
+        return `${model} não atendeu a ligação de teste a tempo. Nada mudou.`;
       case "ru":
-        return `Модель ${model} не ответила на тестовый звонок вовремя · ничего не изменилось`;
+        return `Модель ${model} не ответила на тестовый звонок вовремя. Ничего не изменилось.`;
       case "vi":
-        return `${model} không trả lời cuộc gọi thử kịp thời gian · không có gì thay đổi`;
+        return `${model} không trả lời cuộc gọi thử kịp thời gian. Không có gì thay đổi.`;
       case "zh-Hans":
-        return `${model} 未及时应答测试通话 · 未做更改`;
+        return `${model} 未及时应答测试通话。未做更改。`;
       case "zh-Hant":
-        return `${model} 未及時接聽測試通話 · 未做變更`;
+        return `${model} 未及時接聽測試通話。未做變更。`;
       case "en-XA":
-        return `[${model} ðîð ñöţ áñšŵéŕ ţĥé ţéšţ çáļļ îñ ţîɱé · ñöţĥîñĝ çĥáñĝéð ~~~~~~~~~~~~~~~~~~~]`;
+        return `[${model} ðîð ñöţ áñšŵéŕ ţĥé ţéšţ çáļļ îñ ţîɱé. Ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ did not answer the test call in time · nothing changed‬`;
+        return `${model}‮ did not answer the test call in time. Nothing changed.‬`;
     }
-    return `${model} did not answer the test call in time · nothing changed`;
+    return `${model} did not answer the test call in time. Nothing changed.`;
   }
   function settingsLiveVoiceChecking(input2) {
     const model = input2.model;
@@ -248385,37 +248385,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsLiveVoiceKeyRejected() {
     switch (currentLanguage()) {
       case "ar":
-        return `رفضت Google مفتاح Gemini · استبدله لعرض نماذج Gemini`;
+        return `رفضت Google مفتاح Gemini. استبدله لعرض نماذج Gemini.`;
       case "cs":
-        return `Google klíč Gemini odmítl · chcete-li zobrazit modely Gemini, nahraďte ho`;
+        return `Google klíč Gemini odmítl. Chcete-li zobrazit modely Gemini, nahraďte ho.`;
       case "de":
-        return `Google hat den Gemini-Schlüssel abgelehnt · ersetze ihn, um Gemini-Modelle aufzulisten`;
+        return `Google hat den Gemini-Schlüssel abgelehnt. Ersetze ihn, um Gemini-Modelle aufzulisten.`;
       case "es":
-        return `Google rechazó la clave de Gemini · reemplázala para listar los modelos de Gemini`;
+        return `Google rechazó la clave de Gemini. Reemplázala para listar los modelos de Gemini.`;
       case "fr":
-        return `Google a refusé la clé Gemini · remplacez-la pour lister les modèles Gemini`;
+        return `Google a refusé la clé Gemini. Remplacez-la pour lister les modèles Gemini.`;
       case "ja":
-        return `Google が Gemini キーを拒否しました · Gemini モデルを一覧するにはキーを置き換えてください`;
+        return `Google が Gemini キーを拒否しました。Gemini モデルを一覧するにはキーを置き換えてください。`;
       case "ko":
-        return `Google이 Gemini 키를 거부했어요 · Gemini 모델 목록을 보려면 키를 바꾸세요`;
+        return `Google이 Gemini 키를 거부했어요. Gemini 모델 목록을 보려면 키를 바꾸세요.`;
       case "pl":
-        return `Google odrzucił klucz Gemini · zastąp go, aby wyświetlić modele Gemini`;
+        return `Google odrzucił klucz Gemini. Zastąp go, aby wyświetlić modele Gemini.`;
       case "pt-BR":
-        return `O Google recusou a chave do Gemini · substitua-a para listar os modelos do Gemini`;
+        return `O Google recusou a chave do Gemini. Substitua-a para listar os modelos do Gemini.`;
       case "ru":
-        return `Google отклонил ключ Gemini · замените его, чтобы получить список моделей Gemini`;
+        return `Google отклонил ключ Gemini. Замените его, чтобы получить список моделей Gemini.`;
       case "vi":
-        return `Google đã từ chối khóa Gemini · thay khóa để liệt kê các mô hình Gemini`;
+        return `Google đã từ chối khóa Gemini. Thay khóa để liệt kê các mô hình Gemini.`;
       case "zh-Hans":
-        return `Google 拒绝了 Gemini 密钥 · 替换密钥以列出 Gemini 模型`;
+        return `Google 拒绝了 Gemini 密钥。替换密钥以列出 Gemini 模型。`;
       case "zh-Hant":
-        return `Google 拒絕了 Gemini 金鑰 · 更換金鑰以列出 Gemini 模型`;
+        return `Google 拒絕了 Gemini 金鑰。更換金鑰以列出 Gemini 模型。`;
       case "en-XA":
-        return `[Ĝööĝļé ŕéƒûšéð ţĥé Ĝéɱîñî ķéý · ŕéþļáçé îţ ţö ļîšţ Ĝéɱîñî ɱöðéļš ~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĝööĝļé ŕéƒûšéð ţĥé Ĝéɱîñî ķéý. Ŕéþļáçé îţ ţö ļîšţ Ĝéɱîñî ɱöðéļš. ~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Google refused the Gemini key · replace it to list Gemini models‬`;
+        return `‮Google refused the Gemini key. Replace it to list Gemini models.‬`;
     }
-    return `Google refused the Gemini key · replace it to list Gemini models`;
+    return `Google refused the Gemini key. Replace it to list Gemini models.`;
   }
   function settingsLiveVoiceKeySave() {
     switch (currentLanguage()) {
@@ -248528,37 +248528,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const provider = input2.provider;
     switch (currentLanguage()) {
       case "ar":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "cs":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "de":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "es":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "fr":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "ja":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "ko":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "pl":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "pt-BR":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "ru":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "vi":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "zh-Hans":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "zh-Hant":
-        return `${model} · ${provider}`;
+        return `${model} ${provider}`;
       case "en-XA":
-        return `[${model} · ${provider} ~]`;
+        return `[${model} ${provider} ~]`;
       case "ar-XB":
-        return `${model}‮ · ‬${provider}`;
+        return `${model}‮ ‬${provider}`;
     }
-    return `${model} · ${provider}`;
+    return `${model} ${provider}`;
   }
   function settingsLiveVoiceMovesAnswers() {
     switch (currentLanguage()) {
@@ -249022,37 +249022,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsLiveVoicePickGone() {
     switch (currentLanguage()) {
       case "ar":
-        return `اختيارك · لم يعد تسجيل دخوله أو مفتاحه موجودًا`;
+        return `اختيارك، لم يعد تسجيل دخوله أو مفتاحه موجودًا`;
       case "cs":
-        return `Vaše volba · přihlášení nebo klíč už není k dispozici`;
+        return `Vaše volba, přihlášení nebo klíč už není k dispozici`;
       case "de":
-        return `Deine Wahl · ihre Anmeldung oder ihr Schlüssel ist weg`;
+        return `Deine Wahl, ihre Anmeldung oder ihr Schlüssel ist weg`;
       case "es":
-        return `Tu elección · su inicio de sesión o su clave ya no está`;
+        return `Tu elección, su inicio de sesión o su clave ya no está`;
       case "fr":
-        return `Votre choix · sa connexion ou sa clé a disparu`;
+        return `Votre choix, sa connexion ou sa clé a disparu`;
       case "ja":
-        return `選択中の声 · サインインまたはキーがなくなりました`;
+        return `選択中の声、サインインまたはキーがなくなりました`;
       case "ko":
-        return `고른 목소리 · 로그인 또는 키가 없어졌어요`;
+        return `고른 목소리, 로그인 또는 키가 없어졌어요`;
       case "pl":
-        return `Twój wybór · logowanie lub klucz nie są już dostępne`;
+        return `Twój wybór, logowanie lub klucz nie są już dostępne`;
       case "pt-BR":
-        return `Sua escolha · o login ou a chave dela não existe mais`;
+        return `Sua escolha, o login ou a chave dela não existe mais`;
       case "ru":
-        return `Ваш выбор · его вход или ключ пропал`;
+        return `Ваш выбор, его вход или ключ пропал`;
       case "vi":
-        return `Lựa chọn của bạn · đăng nhập hoặc khóa của nó không còn nữa`;
+        return `Lựa chọn của bạn, đăng nhập hoặc khóa của nó không còn nữa`;
       case "zh-Hans":
-        return `你选择的声音 · 其登录或密钥已不存在`;
+        return `你选择的声音，其登录或密钥已不存在`;
       case "zh-Hant":
-        return `你選擇的聲音 · 其登入或金鑰已不存在`;
+        return `你選擇的聲音，其登入或金鑰已不存在`;
       case "en-XA":
-        return `[Ýöûŕ þîçķ · îţš šîĝñ-îñ öŕ ķéý îš ĝöñé ~~~~~~~~~~~~~]`;
+        return `[Ýöûŕ þîçķ, îţš šîĝñ-îñ öŕ ķéý îš ĝöñé ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Your pick · its sign-in or key is gone‬`;
+        return `‮Your pick, its sign-in or key is gone‬`;
     }
-    return `Your pick · its sign-in or key is gone`;
+    return `Your pick, its sign-in or key is gone`;
   }
   function settingsLiveVoicePriceBedrock() {
     switch (currentLanguage()) {
@@ -249352,7 +249352,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `通話中は、あなたが話す内容、目の前のカードのタイトル・文面・選択肢、一等航海士の音声での返答が ${provider} の ${model} に送られます。音声がこのコンピューターに保存されることはありません。`;
       case "ko":
-        return `통화 중에는 선장님이 하는 말, 앞에 있는 카드의 제목·내용·선택지, 일등항해사가 말로 한 답이 ${provider}의 ${model}에 전달돼요. 음성은 이 컴퓨터에 절대 보관하지 않아요.`;
+        return `통화 중에는 선장님이 하는 말, 앞에 있는 카드의 제목, 내용, 선택지, 일등항해사가 말로 한 답이 ${provider}의 ${model}에 전달돼요. 음성은 이 컴퓨터에 절대 보관하지 않아요.`;
       case "pl":
         return `Podczas połączenia to, co mówisz, tytuł, treść i opcje karty, którą masz przed sobą, oraz mówione odpowiedzi twojego pierwszego oficera trafiają do modelu ${model} od ${provider}. Dźwięk nigdy nie jest przechowywany na tym komputerze.`;
       case "pt-BR":
@@ -249388,7 +249388,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ja":
         return `通話中は、あなたが話す内容、目の前のカードのタイトル・文面・選択肢、一等航海士の音声での返答が OpenRouter に送られ、OpenRouter から xAI の ${model} に渡されます。音声がこのコンピューターに保存されることはありません。`;
       case "ko":
-        return `통화 중에는 선장님이 하는 말, 앞에 있는 카드의 제목·내용·선택지, 일등항해사가 말로 한 답이 OpenRouter에 전달되고, OpenRouter가 xAI의 ${model}에 넘겨요. 음성은 이 컴퓨터에 절대 보관하지 않아요.`;
+        return `통화 중에는 선장님이 하는 말, 앞에 있는 카드의 제목, 내용, 선택지, 일등항해사가 말로 한 답이 OpenRouter에 전달되고, OpenRouter가 xAI의 ${model}에 넘겨요. 음성은 이 컴퓨터에 절대 보관하지 않아요.`;
       case "pl":
         return `Podczas połączenia to, co mówisz, tytuł, treść i opcje karty, którą masz przed sobą, oraz mówione odpowiedzi twojego pierwszego oficera trafiają do OpenRouter, który przekazuje je do modelu ${model} od xAI. Dźwięk nigdy nie jest przechowywany na tym komputerze.`;
       case "pt-BR":
@@ -250717,37 +250717,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `${model} · غير متاح. اختر صوتًا آخر.`;
+        return `${model}، غير متاح. اختر صوتًا آخر.`;
       case "cs":
-        return `${model} · nedostupný. Vyberte jiný hlas.`;
+        return `${model}, nedostupný. Vyberte jiný hlas.`;
       case "de":
-        return `${model} · nicht verfügbar. Wähl eine andere Stimme.`;
+        return `${model}, nicht verfügbar. Wähl eine andere Stimme.`;
       case "es":
-        return `${model} · no disponible. Elige otra voz.`;
+        return `${model}, no disponible. Elige otra voz.`;
       case "fr":
-        return `${model} · indisponible. Choisissez une autre voix.`;
+        return `${model}, indisponible. Choisissez une autre voix.`;
       case "ja":
-        return `${model} · 利用不可。別の声を選んでください。`;
+        return `${model}、利用不可。別の声を選んでください。`;
       case "ko":
-        return `${model} · 사용할 수 없어요. 다른 목소리를 고르세요.`;
+        return `${model}, 사용할 수 없어요. 다른 목소리를 고르세요.`;
       case "pl":
-        return `${model} · niedostępny. Wybierz inny głos.`;
+        return `${model}, niedostępny. Wybierz inny głos.`;
       case "pt-BR":
-        return `${model} · indisponível. Escolha outra voz.`;
+        return `${model}, indisponível. Escolha outra voz.`;
       case "ru":
-        return `Модель ${model} · недоступна. Выберите другой голос.`;
+        return `Модель ${model}, недоступна. Выберите другой голос.`;
       case "vi":
-        return `${model} · không khả dụng. Hãy chọn giọng khác.`;
+        return `${model}, không khả dụng. Hãy chọn giọng khác.`;
       case "zh-Hans":
-        return `${model} · 不可用。请选择其他声音。`;
+        return `${model}，不可用。请选择其他声音。`;
       case "zh-Hant":
-        return `${model} · 無法使用。請選擇其他聲音。`;
+        return `${model}，無法使用。請選擇其他聲音。`;
       case "en-XA":
-        return `[${model} · ûñáṽáîļáƀļé. Þîçķ áñöţĥéŕ ṽöîçé. ~~~~~~~~~~~~]`;
+        return `[${model}, ûñáṽáîļáƀļé. Þîçķ áñöţĥéŕ ṽöîçé. ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${model}‮ · unavailable. Pick another voice.‬`;
+        return `${model}‮, unavailable. Pick another voice.‬`;
     }
-    return `${model} · unavailable. Pick another voice.`;
+    return `${model}, unavailable. Pick another voice.`;
   }
   function settingsLiveVoiceUnlockBedrock() {
     switch (currentLanguage()) {
@@ -252833,142 +252833,142 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPanelsKeysMove() {
     switch (currentLanguage()) {
       case "ar":
-        return `نقل ·`;
+        return `نقل`;
       case "cs":
-        return `přesunout ·`;
+        return `přesunout`;
       case "de":
-        return `verschieben ·`;
+        return `verschieben`;
       case "es":
-        return `mover ·`;
+        return `mover`;
       case "fr":
-        return `déplacer ·`;
+        return `déplacer`;
       case "ja":
-        return `移動 ·`;
+        return `移動`;
       case "ko":
-        return `이동 ·`;
+        return `이동`;
       case "pl":
-        return `przenieś ·`;
+        return `przenieś`;
       case "pt-BR":
-        return `mover ·`;
+        return `mover`;
       case "ru":
-        return `переместить ·`;
+        return `переместить`;
       case "vi":
-        return `di chuyển ·`;
+        return `di chuyển`;
       case "zh-Hans":
-        return `移动 ·`;
+        return `移动`;
       case "zh-Hant":
-        return `移動 ·`;
+        return `移動`;
       case "en-XA":
-        return `[ɱöṽé · ~~]`;
+        return `[ɱöṽé ~~]`;
       case "ar-XB":
-        return `‮move ·‬`;
+        return `‮move‬`;
     }
-    return `move ·`;
+    return `move`;
   }
   function settingsPanelsKeysOpenOrCollapse() {
     switch (currentLanguage()) {
       case "ar":
-        return `فتح أو طي ·`;
+        return `فتح أو طي`;
       case "cs":
-        return `rozbalit nebo sbalit ·`;
+        return `rozbalit nebo sbalit`;
       case "de":
-        return `aufklappen oder einklappen ·`;
+        return `aufklappen oder einklappen`;
       case "es":
-        return `abrir o contraer ·`;
+        return `abrir o contraer`;
       case "fr":
-        return `ouvrir ou replier ·`;
+        return `ouvrir ou replier`;
       case "ja":
-        return `開く/折りたたむ ·`;
+        return `開く/折りたたむ`;
       case "ko":
-        return `펼치기 또는 접기 ·`;
+        return `펼치기 또는 접기`;
       case "pl":
-        return `otwórz lub zwiń ·`;
+        return `otwórz lub zwiń`;
       case "pt-BR":
-        return `abrir ou recolher ·`;
+        return `abrir ou recolher`;
       case "ru":
-        return `открыть или свернуть ·`;
+        return `открыть или свернуть`;
       case "vi":
-        return `mở hoặc thu gọn ·`;
+        return `mở hoặc thu gọn`;
       case "zh-Hans":
-        return `展开或折叠 ·`;
+        return `展开或折叠`;
       case "zh-Hant":
-        return `展開或收合 ·`;
+        return `展開或收合`;
       case "en-XA":
-        return `[öþéñ öŕ çöļļáþšé · ~~~~~~]`;
+        return `[öþéñ öŕ çöļļáþšé ~~~~~~]`;
       case "ar-XB":
-        return `‮open or collapse ·‬`;
+        return `‮open or collapse‬`;
     }
-    return `open or collapse ·`;
+    return `open or collapse`;
   }
   function settingsPanelsKeysOtherRail() {
     switch (currentLanguage()) {
       case "ar":
-        return `الشريط الآخر ·`;
+        return `الشريط الآخر`;
       case "cs":
-        return `druhá lišta ·`;
+        return `druhá lišta`;
       case "de":
-        return `andere Leiste ·`;
+        return `andere Leiste`;
       case "es":
-        return `otra barra ·`;
+        return `otra barra`;
       case "fr":
-        return `autre colonne ·`;
+        return `autre colonne`;
       case "ja":
-        return `反対のパネル列 ·`;
+        return `反対のパネル列`;
       case "ko":
-        return `다른 레일 ·`;
+        return `다른 레일`;
       case "pl":
-        return `drugi pasek boczny ·`;
+        return `drugi pasek boczny`;
       case "pt-BR":
-        return `outra barra ·`;
+        return `outra barra`;
       case "ru":
-        return `другая колонка ·`;
+        return `другая колонка`;
       case "vi":
-        return `thanh bên kia ·`;
+        return `thanh bên kia`;
       case "zh-Hans":
-        return `另一侧栏 ·`;
+        return `另一侧栏`;
       case "zh-Hant":
-        return `另一側欄 ·`;
+        return `另一側欄`;
       case "en-XA":
-        return `[öţĥéŕ ŕáîļ · ~~~~]`;
+        return `[öţĥéŕ ŕáîļ ~~~~]`;
       case "ar-XB":
-        return `‮other rail ·‬`;
+        return `‮other rail‬`;
     }
-    return `other rail ·`;
+    return `other rail`;
   }
   function settingsPanelsKeysProjects() {
     switch (currentLanguage()) {
       case "ar":
-        return `المشاريع ·`;
+        return `المشاريع`;
       case "cs":
-        return `projekty ·`;
+        return `projekty`;
       case "de":
-        return `Projekte ·`;
+        return `Projekte`;
       case "es":
-        return `proyectos ·`;
+        return `proyectos`;
       case "fr":
-        return `projets ·`;
+        return `projets`;
       case "ja":
-        return `プロジェクト ·`;
+        return `プロジェクト`;
       case "ko":
-        return `프로젝트 ·`;
+        return `프로젝트`;
       case "pl":
-        return `projekty ·`;
+        return `projekty`;
       case "pt-BR":
-        return `projetos ·`;
+        return `projetos`;
       case "ru":
-        return `проекты ·`;
+        return `проекты`;
       case "vi":
-        return `dự án ·`;
+        return `dự án`;
       case "zh-Hans":
-        return `项目 ·`;
+        return `项目`;
       case "zh-Hant":
-        return `專案 ·`;
+        return `專案`;
       case "en-XA":
-        return `[þŕöĵéçţš · ~~~~]`;
+        return `[þŕöĵéçţš ~~~]`;
       case "ar-XB":
-        return `‮projects ·‬`;
+        return `‮projects‬`;
     }
-    return `projects ·`;
+    return `projects`;
   }
   function settingsPanelsKeysRemove() {
     switch (currentLanguage()) {
@@ -253008,37 +253008,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPanelsKeysShowOrHide() {
     switch (currentLanguage()) {
       case "ar":
-        return `إظهار أو إخفاء ·`;
+        return `إظهار أو إخفاء`;
       case "cs":
-        return `zobrazit nebo skrýt ·`;
+        return `zobrazit nebo skrýt`;
       case "de":
-        return `anzeigen oder ausblenden ·`;
+        return `anzeigen oder ausblenden`;
       case "es":
-        return `mostrar u ocultar ·`;
+        return `mostrar u ocultar`;
       case "fr":
-        return `afficher ou masquer ·`;
+        return `afficher ou masquer`;
       case "ja":
-        return `表示/非表示 ·`;
+        return `表示/非表示`;
       case "ko":
-        return `표시 또는 숨기기 ·`;
+        return `표시 또는 숨기기`;
       case "pl":
-        return `pokaż lub ukryj ·`;
+        return `pokaż lub ukryj`;
       case "pt-BR":
-        return `mostrar ou ocultar ·`;
+        return `mostrar ou ocultar`;
       case "ru":
-        return `показать или скрыть ·`;
+        return `показать или скрыть`;
       case "vi":
-        return `hiện hoặc ẩn ·`;
+        return `hiện hoặc ẩn`;
       case "zh-Hans":
-        return `显示或隐藏 ·`;
+        return `显示或隐藏`;
       case "zh-Hant":
-        return `顯示或隱藏 ·`;
+        return `顯示或隱藏`;
       case "en-XA":
-        return `[šĥöŵ öŕ ĥîðé · ~~~~~]`;
+        return `[šĥöŵ öŕ ĥîðé ~~~~]`;
       case "ar-XB":
-        return `‮show or hide ·‬`;
+        return `‮show or hide‬`;
     }
-    return `show or hide ·`;
+    return `show or hide`;
   }
   function settingsPanelsLeftBottom() {
     switch (currentLanguage()) {
@@ -254201,167 +254201,167 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `${active} · موقوفة مؤقتًا: ${count}`;
+            return `${active} موقوفة مؤقتًا: ${count}`;
           case "one":
-            return `${active} · موقوفة مؤقتًا: ${count}`;
+            return `${active} موقوفة مؤقتًا: ${count}`;
           case "two":
-            return `${active} · موقوفة مؤقتًا: ${count}`;
+            return `${active} موقوفة مؤقتًا: ${count}`;
           case "few":
-            return `${active} · موقوفة مؤقتًا: ${count}`;
+            return `${active} موقوفة مؤقتًا: ${count}`;
           case "many":
-            return `${active} · موقوفة مؤقتًا: ${count}`;
+            return `${active} موقوفة مؤقتًا: ${count}`;
           default:
-            return `${active} · موقوفة مؤقتًا: ${count}`;
+            return `${active} موقوفة مؤقتًا: ${count}`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${active} · ${count} pozastavená`;
+            return `${active} ${count} pozastavená`;
           case "few":
-            return `${active} · ${count} pozastavené`;
+            return `${active} ${count} pozastavené`;
           case "many":
-            return `${active} · ${count} pozastavené`;
+            return `${active} ${count} pozastavené`;
           default:
-            return `${active} · ${count} pozastavených`;
+            return `${active} ${count} pozastavených`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${active} · ${count} pausiert`;
+            return `${active} ${count} pausiert`;
           default:
-            return `${active} · ${count} pausiert`;
+            return `${active} ${count} pausiert`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${active} · en pausa: ${count}`;
+            return `${active} en pausa: ${count}`;
           case "many":
-            return `${active} · en pausa: ${count}`;
+            return `${active} en pausa: ${count}`;
           default:
-            return `${active} · en pausa: ${count}`;
+            return `${active} en pausa: ${count}`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${active} · ${count} en pause`;
+            return `${active} ${count} en pause`;
           case "many":
-            return `${active} · ${count} en pause`;
+            return `${active} ${count} en pause`;
           default:
-            return `${active} · ${count} en pause`;
+            return `${active} ${count} en pause`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${active} · ${count}件が一時停止中`;
+            return `${active} ${count}件が一時停止中`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${active} · ${count}개 일시 정지됨`;
+            return `${active} ${count}개 일시 정지됨`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${active} · ${count} na pauzie`;
+            return `${active} ${count} na pauzie`;
           case "few":
-            return `${active} · ${count} na pauzie`;
+            return `${active} ${count} na pauzie`;
           case "many":
-            return `${active} · ${count} na pauzie`;
+            return `${active} ${count} na pauzie`;
           default:
-            return `${active} · ${count} na pauzie`;
+            return `${active} ${count} na pauzie`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${active} · ${count} pausada`;
+            return `${active} ${count} pausada`;
           case "many":
-            return `${active} · ${count} pausadas`;
+            return `${active} ${count} pausadas`;
           default:
-            return `${active} · ${count} pausadas`;
+            return `${active} ${count} pausadas`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${active} · ${count} на паузе`;
+            return `${active} ${count} на паузе`;
           case "few":
-            return `${active} · ${count} на паузе`;
+            return `${active} ${count} на паузе`;
           case "many":
-            return `${active} · ${count} на паузе`;
+            return `${active} ${count} на паузе`;
           default:
-            return `${active} · ${count} на паузе`;
+            return `${active} ${count} на паузе`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${active} · ${count} đang tạm dừng`;
+            return `${active} ${count} đang tạm dừng`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${active} · ${count} 个已暂停`;
+            return `${active} ${count} 个已暂停`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${active} · ${count} 個已暫停`;
+            return `${active} ${count} 個已暫停`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[${active} · ${count} þáûšéð ~~~~]`;
+            return `[${active} ${count} þáûšéð ~~~]`;
           default:
-            return `[${active} · ${count} þáûšéð ~~~~]`;
+            return `[${active} ${count} þáûšéð ~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `${active}‮ · ‬${count}‮ paused‬`;
+            return `${active}‮ ‬${count}‮ paused‬`;
           default:
-            return `${active}‮ · ‬${count}‮ paused‬`;
+            return `${active}‮ ‬${count}‮ paused‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `${active} · ${count} paused`;
+        return `${active} ${count} paused`;
       default:
-        return `${active} · ${count} paused`;
+        return `${active} ${count} paused`;
     }
   }
   function settingsPhoneAutomationUnreadable(input2) {
     const summary = input2.summary;
     switch (currentLanguage()) {
       case "ar":
-        return `${summary} · تتعذّر قراءتها`;
+        return `${summary}، تتعذّر قراءتها`;
       case "cs":
-        return `${summary} · nelze načíst`;
+        return `${summary}, nelze načíst`;
       case "de":
-        return `${summary} · nicht lesbar`;
+        return `${summary}, nicht lesbar`;
       case "es":
-        return `${summary} · no se puede leer`;
+        return `${summary}, no se puede leer`;
       case "fr":
-        return `${summary} · illisible`;
+        return `${summary}, illisible`;
       case "ja":
-        return `${summary} · 読み取れません`;
+        return `${summary}、読み取れません`;
       case "ko":
-        return `${summary} · 읽을 수 없음`;
+        return `${summary}, 읽을 수 없음`;
       case "pl":
-        return `${summary} · nie można odczytać`;
+        return `${summary}, nie można odczytać`;
       case "pt-BR":
-        return `${summary} · não pode ser lida`;
+        return `${summary}, não pode ser lida`;
       case "ru":
-        return `${summary} · не удаётся прочитать`;
+        return `${summary}, не удаётся прочитать`;
       case "vi":
-        return `${summary} · không thể đọc`;
+        return `${summary}, không thể đọc`;
       case "zh-Hans":
-        return `${summary} · 无法读取`;
+        return `${summary}，无法读取`;
       case "zh-Hant":
-        return `${summary} · 無法讀取`;
+        return `${summary}，無法讀取`;
       case "en-XA":
-        return `[${summary} · çáññöţ ƀé ŕéáð ~~~~~~]`;
+        return `[${summary}, çáññöţ ƀé ŕéáð ~~~~~~]`;
       case "ar-XB":
-        return `${summary}‮ · cannot be read‬`;
+        return `${summary}‮, cannot be read‬`;
     }
-    return `${summary} · cannot be read`;
+    return `${summary}, cannot be read`;
   }
   function settingsPhoneAutomationsThere(input2) {
     const home = input2.home;
@@ -254821,130 +254821,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `${on} · معطّلة: ${count}`;
+            return `${on} معطّلة: ${count}`;
           case "one":
-            return `${on} · معطّلة: ${count}`;
+            return `${on} معطّلة: ${count}`;
           case "two":
-            return `${on} · معطّلة: ${count}`;
+            return `${on} معطّلة: ${count}`;
           case "few":
-            return `${on} · معطّلة: ${count}`;
+            return `${on} معطّلة: ${count}`;
           case "many":
-            return `${on} · معطّلة: ${count}`;
+            return `${on} معطّلة: ${count}`;
           default:
-            return `${on} · معطّلة: ${count}`;
+            return `${on} معطّلة: ${count}`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${on} · ${count} vypnutý`;
+            return `${on} ${count} vypnutý`;
           case "few":
-            return `${on} · ${count} vypnuté`;
+            return `${on} ${count} vypnuté`;
           case "many":
-            return `${on} · ${count} vypnutého`;
+            return `${on} ${count} vypnutého`;
           default:
-            return `${on} · ${count} vypnutých`;
+            return `${on} ${count} vypnutých`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${on} · ${count} aus`;
+            return `${on} ${count} aus`;
           default:
-            return `${on} · ${count} aus`;
+            return `${on} ${count} aus`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${on} · desactivados: ${count}`;
+            return `${on} desactivados: ${count}`;
           case "many":
-            return `${on} · desactivados: ${count}`;
+            return `${on} desactivados: ${count}`;
           default:
-            return `${on} · desactivados: ${count}`;
+            return `${on} desactivados: ${count}`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${on} · ${count} désactivée`;
+            return `${on} ${count} désactivée`;
           case "many":
-            return `${on} · ${count} désactivées`;
+            return `${on} ${count} désactivées`;
           default:
-            return `${on} · ${count} désactivées`;
+            return `${on} ${count} désactivées`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${on} · ${count}件がオフ`;
+            return `${on} ${count}件がオフ`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${on} · ${count}개 꺼짐`;
+            return `${on} ${count}개 꺼짐`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${on} · ${count} wyłączona`;
+            return `${on} ${count} wyłączona`;
           case "few":
-            return `${on} · ${count} wyłączone`;
+            return `${on} ${count} wyłączone`;
           case "many":
-            return `${on} · ${count} wyłączonych`;
+            return `${on} ${count} wyłączonych`;
           default:
-            return `${on} · ${count} wyłączonej`;
+            return `${on} ${count} wyłączonej`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${on} · ${count} desativado`;
+            return `${on} ${count} desativado`;
           case "many":
-            return `${on} · ${count} desativados`;
+            return `${on} ${count} desativados`;
           default:
-            return `${on} · ${count} desativados`;
+            return `${on} ${count} desativados`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${on} · выключено: ${count}`;
+            return `${on} выключено: ${count}`;
           case "few":
-            return `${on} · выключено: ${count}`;
+            return `${on} выключено: ${count}`;
           case "many":
-            return `${on} · выключено: ${count}`;
+            return `${on} выключено: ${count}`;
           default:
-            return `${on} · выключено: ${count}`;
+            return `${on} выключено: ${count}`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${on} · ${count} đang tắt`;
+            return `${on} ${count} đang tắt`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${on} · ${count} 个关闭`;
+            return `${on} ${count} 个关闭`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${on} · ${count} 個關閉`;
+            return `${on} ${count} 個關閉`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[${on} · ${count} öƒƒ ~~~]`;
+            return `[${on} ${count} öƒƒ ~~]`;
           default:
-            return `[${on} · ${count} öƒƒ ~~~]`;
+            return `[${on} ${count} öƒƒ ~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `${on}‮ · ‬${count}‮ off‬`;
+            return `${on}‮ ‬${count}‮ off‬`;
           default:
-            return `${on}‮ · ‬${count}‮ off‬`;
+            return `${on}‮ ‬${count}‮ off‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `${on} · ${count} off`;
+        return `${on} ${count} off`;
       default:
-        return `${on} · ${count} off`;
+        return `${on} ${count} off`;
     }
   }
   function settingsPhoneRunbooksOn(input2) {
@@ -270498,37 +270498,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const reasoning = input2.reasoning;
     switch (currentLanguage()) {
       case "ar":
-        return `${reasoning} · محفوظ، غير متاح`;
+        return `${reasoning}، محفوظ، غير متاح`;
       case "cs":
-        return `${reasoning} · uloženo, nedostupné`;
+        return `${reasoning}, uloženo, nedostupné`;
       case "de":
-        return `${reasoning} · gespeichert, nicht verfügbar`;
+        return `${reasoning}, gespeichert, nicht verfügbar`;
       case "es":
-        return `${reasoning} · guardado, no disponible`;
+        return `${reasoning}, guardado, no disponible`;
       case "fr":
-        return `${reasoning} · enregistré, indisponible`;
+        return `${reasoning}, enregistré, indisponible`;
       case "ja":
-        return `${reasoning} · 保存済み、利用不可`;
+        return `${reasoning}、保存済み、利用不可`;
       case "ko":
-        return `${reasoning} · 저장됨, 사용 불가`;
+        return `${reasoning}, 저장됨, 사용 불가`;
       case "pl":
-        return `${reasoning} · zapisane, niedostępne`;
+        return `${reasoning}, zapisane, niedostępne`;
       case "pt-BR":
-        return `${reasoning} · salvo, indisponível`;
+        return `${reasoning}, salvo, indisponível`;
       case "ru":
-        return `${reasoning} · сохранено, недоступно`;
+        return `${reasoning}, сохранено, недоступно`;
       case "vi":
-        return `${reasoning} · đã lưu, không khả dụng`;
+        return `${reasoning}, đã lưu, không khả dụng`;
       case "zh-Hans":
-        return `${reasoning} · 已保存，不可用`;
+        return `${reasoning}，已保存，不可用`;
       case "zh-Hant":
-        return `${reasoning} · 已儲存，無法使用`;
+        return `${reasoning}，已儲存，無法使用`;
       case "en-XA":
-        return `[${reasoning} · šáṽéð, ûñáṽáîļáƀļé ~~~~~~~]`;
+        return `[${reasoning}, šáṽéð, ûñáṽáîļáƀļé ~~~~~~~]`;
       case "ar-XB":
-        return `${reasoning}‮ · saved, unavailable‬`;
+        return `${reasoning}‮, saved, unavailable‬`;
     }
-    return `${reasoning} · saved, unavailable`;
+    return `${reasoning}, saved, unavailable`;
   }
   function settingsReasoningUnavailable() {
     switch (currentLanguage()) {
@@ -271755,76 +271755,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Pull request comments`;
   }
-  function settingsRunbookSelfImprovementDescription() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يضيف مراجعة أسبوعية لعمل الطاقم تقترح تغييرات على إعدادك، وبطاقة تخطيط يساعدك فيها نائب القبطان على اختيار المراجعات لكل مشروع.`;
-      case "cs":
-        return `Přidá týdenní posouzení posádky, které navrhuje změny vašeho nastavení, a plánovací kartu, na které vám první důstojník pomůže vybrat posouzení pro každý projekt.`;
-      case "de":
-        return `Bringt einen wöchentlichen Crew-Rückblick, der Änderungen an deinem Setup vorschlägt, und eine Planungskarte, auf der dein erster Offizier dir hilft, Rückblicke für jedes Projekt zu wählen.`;
-      case "es":
-        return `Añade una revisión semanal de la tripulación que propone cambios en tu configuración, y una tarjeta de planificación donde tu primer oficial te ayuda a elegir revisiones para cada proyecto.`;
-      case "fr":
-        return `Ajoute une revue hebdomadaire de l’équipage qui propose des changements à votre configuration, et une carte de planification où votre second vous aide à choisir les revues de chaque projet.`;
-      case "ja":
-        return `設定の変更を提案する毎週の乗組員レビューと、一等航海士がプロジェクトごとのレビュー選びを手伝う計画カードを追加します。`;
-      case "ko":
-        return `설정 변경을 제안하는 주간 선원 검토와, 일등항해사가 프로젝트마다 받을 검토를 고르도록 돕는 계획 카드를 추가해요.`;
-      case "pl":
-        return `Dodaje cotygodniowy przegląd załogi, który proponuje zmiany w twojej konfiguracji, i kartę planowania, na której pierwszy oficer pomaga ci wybrać przeglądy dla każdego projektu.`;
-      case "pt-BR":
-        return `Traz uma revisão semanal da tripulação que propõe mudanças na sua configuração, e um cartão de planejamento em que o seu imediato ajuda você a escolher revisões para cada projeto.`;
-      case "ru":
-        return `Добавляет еженедельный обзор работы экипажа, который предлагает изменения в вашей настройке, и карточку планирования, где старпом помогает выбрать обзоры для каждого проекта.`;
-      case "vi":
-        return `Thêm một buổi rà soát thủy thủ đoàn hằng tuần đề xuất thay đổi cho thiết lập của bạn, và một thẻ lập kế hoạch nơi thuyền phó giúp bạn chọn các buổi rà soát cho từng dự án.`;
-      case "zh-Hans":
-        return `带来每周一次的船员回顾，提出对你的设置的改动；还有一张规划卡片，由大副帮你为每个项目选择回顾。`;
-      case "zh-Hant":
-        return `帶來每週一次的船員回顧，提出對你的設定的改動；還有一張規劃卡片，由大副幫你為每個專案選擇回顧。`;
-      case "en-XA":
-        return `[Ɓŕîñĝš á ŵééķļý çŕéŵ ŕéṽîéŵ ţĥáţ þŕöþöšéš çĥáñĝéš ţö ýöûŕ šéţûþ, áñð á þļáññîñĝ çáŕð ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé ĥéļþš ýöû çĥööšé ŕéṽîéŵš ƒöŕ éáçĥ þŕöĵéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Brings a weekly crew review that proposes changes to your setup, and a planning card where your first mate helps you choose reviews for each project.‬`;
-    }
-    return `Brings a weekly crew review that proposes changes to your setup, and a planning card where your first mate helps you choose reviews for each project.`;
-  }
-  function settingsRunbookSelfImprovementName() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحسين الذاتي`;
-      case "cs":
-        return `Sebezlepšování`;
-      case "de":
-        return `Selbstverbesserung`;
-      case "es":
-        return `Automejora`;
-      case "fr":
-        return `Auto-amélioration`;
-      case "ja":
-        return `自己改善`;
-      case "ko":
-        return `자기 개선`;
-      case "pl":
-        return `Samodoskonalenie`;
-      case "pt-BR":
-        return `Autoaperfeiçoamento`;
-      case "ru":
-        return `Самосовершенствование`;
-      case "vi":
-        return `Tự cải thiện`;
-      case "zh-Hans":
-        return `自我改进`;
-      case "zh-Hant":
-        return `自我改進`;
-      case "en-XA":
-        return `[Šéļƒ-îɱþŕöṽéɱéñţ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Self-improvement‬`;
-    }
-    return `Self-improvement`;
-  }
   function settingsRunbookSequencesDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -272320,37 +272250,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const computer = input2.computer;
     switch (currentLanguage()) {
       case "ar":
-        return `ملفات على ${computer} · للقراءة فقط`;
+        return `ملفات على ${computer} للقراءة فقط`;
       case "cs":
-        return `Soubory na počítači ${computer} · Jen pro čtení`;
+        return `Soubory na počítači ${computer} Jen pro čtení`;
       case "de":
-        return `Dateien auf ${computer} · Nur lesen`;
+        return `Dateien auf ${computer} Nur lesen`;
       case "es":
-        return `Archivos en ${computer} · Solo lectura`;
+        return `Archivos en ${computer} Solo lectura`;
       case "fr":
-        return `Fichiers sur ${computer} · Lecture seule`;
+        return `Fichiers sur ${computer} Lecture seule`;
       case "ja":
-        return `${computer} のファイル · 読み取り専用`;
+        return `${computer} のファイル 読み取り専用`;
       case "ko":
-        return `${computer}의 파일 · 읽기 전용`;
+        return `${computer}의 파일 읽기 전용`;
       case "pl":
-        return `Pliki na komputerze ${computer} · Tylko do odczytu`;
+        return `Pliki na komputerze ${computer} Tylko do odczytu`;
       case "pt-BR":
-        return `Arquivos em ${computer} · Somente leitura`;
+        return `Arquivos em ${computer} Somente leitura`;
       case "ru":
-        return `Файлы на компьютере ${computer} · Только чтение`;
+        return `Файлы на компьютере ${computer} Только чтение`;
       case "vi":
-        return `Tệp trên ${computer} · Chỉ đọc`;
+        return `Tệp trên ${computer} Chỉ đọc`;
       case "zh-Hans":
-        return `${computer} 上的文件 · 只读`;
+        return `${computer} 上的文件 只读`;
       case "zh-Hant":
-        return `${computer} 上的檔案 · 唯讀`;
+        return `${computer} 上的檔案 唯讀`;
       case "en-XA":
-        return `[Ƒîļéš öñ ${computer} · Ŕéáð öñļý ~~~~~~~]`;
+        return `[Ƒîļéš öñ ${computer} Ŕéáð öñļý ~~~~~~~]`;
       case "ar-XB":
-        return `‮Files on ‬${computer}‮ · Read only‬`;
+        return `‮Files on ‬${computer}‮ Read only‬`;
     }
-    return `Files on ${computer} · Read only`;
+    return `Files on ${computer} Read only`;
   }
   function settingsRunbooksFolder() {
     switch (currentLanguage()) {
@@ -273668,37 +273598,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsRunsOnRemoved() {
     switch (currentLanguage()) {
       case "ar":
-        return `الحاسوب الآخر · أُزيل`;
+        return `الحاسوب الآخر، أُزيل`;
       case "cs":
-        return `Druhý počítač · odebrán`;
+        return `Druhý počítač, odebrán`;
       case "de":
-        return `Der andere Computer · entfernt`;
+        return `Der andere Computer, entfernt`;
       case "es":
-        return `La otra computadora · quitada`;
+        return `La otra computadora, quitada`;
       case "fr":
-        return `L’autre ordinateur · retiré`;
+        return `L’autre ordinateur, retiré`;
       case "ja":
-        return `別のコンピューター · 削除済み`;
+        return `別のコンピューター、削除済み`;
       case "ko":
-        return `다른 컴퓨터 · 제거됨`;
+        return `다른 컴퓨터, 제거됨`;
       case "pl":
-        return `Drugi komputer · usunięty`;
+        return `Drugi komputer, usunięty`;
       case "pt-BR":
-        return `O outro computador · removido`;
+        return `O outro computador, removido`;
       case "ru":
-        return `Другой компьютер · удалён`;
+        return `Другой компьютер, удалён`;
       case "vi":
-        return `Máy tính kia · đã gỡ bỏ`;
+        return `Máy tính kia, đã gỡ bỏ`;
       case "zh-Hans":
-        return `另一台电脑 · 已移除`;
+        return `另一台电脑，已移除`;
       case "zh-Hant":
-        return `另一台電腦 · 已移除`;
+        return `另一台電腦，已移除`;
       case "en-XA":
-        return `[Ţĥé öţĥéŕ çöɱþûţéŕ · ŕéɱöṽéð ~~~~~~~~~~]`;
+        return `[Ţĥé öţĥéŕ çöɱþûţéŕ, ŕéɱöṽéð ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The other computer · removed‬`;
+        return `‮The other computer, removed‬`;
     }
-    return `The other computer · removed`;
+    return `The other computer, removed`;
   }
   function settingsRunsOnYourComputers() {
     switch (currentLanguage()) {
@@ -274593,37 +274523,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const status = input2.status;
     switch (currentLanguage()) {
       case "ar":
-        return `مسموح دائمًا · ${status}`;
+        return `مسموح دائمًا ${status}`;
       case "cs":
-        return `Vždy povoleno · ${status}`;
+        return `Vždy povoleno ${status}`;
       case "de":
-        return `Immer erlaubt · ${status}`;
+        return `Immer erlaubt ${status}`;
       case "es":
-        return `Siempre permitida · ${status}`;
+        return `Siempre permitida ${status}`;
       case "fr":
-        return `Toujours autorisée · ${status}`;
+        return `Toujours autorisée ${status}`;
       case "ja":
-        return `常に許可 · ${status}`;
+        return `常に許可 ${status}`;
       case "ko":
-        return `항상 허용 · ${status}`;
+        return `항상 허용 ${status}`;
       case "pl":
-        return `Zawsze dozwolone · ${status}`;
+        return `Zawsze dozwolone ${status}`;
       case "pt-BR":
-        return `Sempre permitida · ${status}`;
+        return `Sempre permitida ${status}`;
       case "ru":
-        return `Всегда разрешено · ${status}`;
+        return `Всегда разрешено ${status}`;
       case "vi":
-        return `Luôn cho phép · ${status}`;
+        return `Luôn cho phép ${status}`;
       case "zh-Hans":
-        return `始终允许 · ${status}`;
+        return `始终允许 ${status}`;
       case "zh-Hant":
-        return `一律允許 · ${status}`;
+        return `一律允許 ${status}`;
       case "en-XA":
-        return `[Åļŵáýš áļļöŵéð · ${status} ~~~~~~]`;
+        return `[Åļŵáýš áļļöŵéð ${status} ~~~~~]`;
       case "ar-XB":
-        return `‮Always allowed · ‬${status}`;
+        return `‮Always allowed ‬${status}`;
     }
-    return `Always allowed · ${status}`;
+    return `Always allowed ${status}`;
   }
   function settingsSecretsBackupNote() {
     switch (currentLanguage()) {
@@ -282093,37 +282023,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const speed = input2.speed;
     switch (currentLanguage()) {
       case "ar":
-        return `${speed} · محفوظة، غير متاحة`;
+        return `${speed}، محفوظة، غير متاحة`;
       case "cs":
-        return `${speed} · uloženo, nedostupné`;
+        return `${speed}, uloženo, nedostupné`;
       case "de":
-        return `${speed} · gespeichert, nicht verfügbar`;
+        return `${speed}, gespeichert, nicht verfügbar`;
       case "es":
-        return `${speed} · guardada, no disponible`;
+        return `${speed}, guardada, no disponible`;
       case "fr":
-        return `${speed} · enregistrée, indisponible`;
+        return `${speed}, enregistrée, indisponible`;
       case "ja":
-        return `${speed} · 保存済み、利用不可`;
+        return `${speed}、保存済み、利用不可`;
       case "ko":
-        return `${speed} · 저장됨, 사용 불가`;
+        return `${speed}, 저장됨, 사용 불가`;
       case "pl":
-        return `${speed} · zapisana, niedostępna`;
+        return `${speed}, zapisana, niedostępna`;
       case "pt-BR":
-        return `${speed} · salva, indisponível`;
+        return `${speed}, salva, indisponível`;
       case "ru":
-        return `${speed} · сохранено, недоступно`;
+        return `${speed}, сохранено, недоступно`;
       case "vi":
-        return `${speed} · đã lưu, không khả dụng`;
+        return `${speed}, đã lưu, không khả dụng`;
       case "zh-Hans":
-        return `${speed} · 已保存，不可用`;
+        return `${speed}，已保存，不可用`;
       case "zh-Hant":
-        return `${speed} · 已儲存，無法使用`;
+        return `${speed}，已儲存，無法使用`;
       case "en-XA":
-        return `[${speed} · šáṽéð, ûñáṽáîļáƀļé ~~~~~~~]`;
+        return `[${speed}, šáṽéð, ûñáṽáîļáƀļé ~~~~~~~]`;
       case "ar-XB":
-        return `${speed}‮ · saved, unavailable‬`;
+        return `${speed}‮, saved, unavailable‬`;
     }
-    return `${speed} · saved, unavailable`;
+    return `${speed}, saved, unavailable`;
   }
   function settingsSpeedScope() {
     switch (currentLanguage()) {
@@ -282199,37 +282129,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const speed = input2.speed;
     switch (currentLanguage()) {
       case "ar":
-        return `${speed} · غير متاحة`;
+        return `${speed}، غير متاحة`;
       case "cs":
-        return `${speed} · nedostupné`;
+        return `${speed}, nedostupné`;
       case "de":
-        return `${speed} · nicht verfügbar`;
+        return `${speed}, nicht verfügbar`;
       case "es":
-        return `${speed} · no disponible`;
+        return `${speed}, no disponible`;
       case "fr":
-        return `${speed} · indisponible`;
+        return `${speed}, indisponible`;
       case "ja":
-        return `${speed} · 利用不可`;
+        return `${speed}、利用不可`;
       case "ko":
-        return `${speed} · 사용 불가`;
+        return `${speed}, 사용 불가`;
       case "pl":
-        return `${speed} · niedostępna`;
+        return `${speed}, niedostępna`;
       case "pt-BR":
-        return `${speed} · indisponível`;
+        return `${speed}, indisponível`;
       case "ru":
-        return `${speed} · недоступно`;
+        return `${speed}, недоступно`;
       case "vi":
-        return `${speed} · không khả dụng`;
+        return `${speed}, không khả dụng`;
       case "zh-Hans":
-        return `${speed} · 不可用`;
+        return `${speed}，不可用`;
       case "zh-Hant":
-        return `${speed} · 無法使用`;
+        return `${speed}，無法使用`;
       case "en-XA":
-        return `[${speed} · ûñáṽáîļáƀļé ~~~~~]`;
+        return `[${speed}, ûñáṽáîļáƀļé ~~~~~]`;
       case "ar-XB":
-        return `${speed}‮ · unavailable‬`;
+        return `${speed}‮, unavailable‬`;
     }
-    return `${speed} · unavailable`;
+    return `${speed}, unavailable`;
   }
   function settingsSpeedUnknown() {
     switch (currentLanguage()) {
@@ -283628,37 +283558,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const percent = input2.percent;
     switch (currentLanguage()) {
       case "ar":
-        return `الاستخدام الإضافي مفعّل · استُخدم ${percent}% من حدّك الشهري`;
+        return `الاستخدام الإضافي مفعّل، استُخدم ${percent}% من حدّك الشهري`;
       case "cs":
-        return `Využití navíc zapnuto · využito ${percent} % vašeho měsíčního limitu`;
+        return `Využití navíc zapnuto, využito ${percent} % vašeho měsíčního limitu`;
       case "de":
-        return `Zusätzliche Nutzung an · ${percent} % deines Monatslimits verbraucht`;
+        return `Zusätzliche Nutzung an, ${percent} % deines Monatslimits verbraucht`;
       case "es":
-        return `Uso adicional activado · ${percent} % de tu límite mensual usado`;
+        return `Uso adicional activado, ${percent} % de tu límite mensual usado`;
       case "fr":
-        return `Utilisation supplémentaire activée · ${percent} % de votre limite mensuelle utilisés`;
+        return `Utilisation supplémentaire activée, ${percent} % de votre limite mensuelle utilisés`;
       case "ja":
-        return `追加使用量オン · 月間上限の${percent}%を使用`;
+        return `追加使用量オン、月間上限の${percent}%を使用`;
       case "ko":
-        return `추가 사용량 켜짐 · 월 한도의 ${percent}% 사용`;
+        return `추가 사용량 켜짐, 월 한도의 ${percent}% 사용`;
       case "pl":
-        return `Dodatkowe użycie włączone · wykorzystano ${percent}% twojego limitu miesięcznego`;
+        return `Dodatkowe użycie włączone, wykorzystano ${percent}% twojego limitu miesięcznego`;
       case "pt-BR":
-        return `Uso extra ativado · ${percent}% do seu limite mensal usado`;
+        return `Uso extra ativado, ${percent}% do seu limite mensal usado`;
       case "ru":
-        return `Дополнительное использование включено · израсходовано ${percent} % месячного лимита`;
+        return `Дополнительное использование включено, израсходовано ${percent} % месячного лимита`;
       case "vi":
-        return `Mức dùng thêm đang bật · đã dùng ${percent}% giới hạn tháng của bạn`;
+        return `Mức dùng thêm đang bật, đã dùng ${percent}% giới hạn tháng của bạn`;
       case "zh-Hans":
-        return `额外用量已开启 · 已用每月上限的 ${percent}%`;
+        return `额外用量已开启，已用每月上限的 ${percent}%`;
       case "zh-Hant":
-        return `額外用量已開啟 · 已用每月上限的 ${percent}%`;
+        return `額外用量已開啟，已用每月上限的 ${percent}%`;
       case "en-XA":
-        return `[Éẋţŕá ûšáĝé öñ · ${percent}% öƒ ýöûŕ ɱöñţĥļý ļîɱîţ ûšéð ~~~~~~~~~~~~~~~]`;
+        return `[Éẋţŕá ûšáĝé öñ, ${percent}% öƒ ýöûŕ ɱöñţĥļý ļîɱîţ ûšéð ~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Extra usage on · ‬${percent}‮% of your monthly limit used‬`;
+        return `‮Extra usage on, ‬${percent}‮% of your monthly limit used‬`;
     }
-    return `Extra usage on · ${percent}% of your monthly limit used`;
+    return `Extra usage on, ${percent}% of your monthly limit used`;
   }
   function settingsSubscriptionsCreditsClaudeInUse() {
     switch (currentLanguage()) {
@@ -283699,37 +283629,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const percent = input2.percent;
     switch (currentLanguage()) {
       case "ar":
-        return `يجيب الآن على الاستخدام الإضافي · استُخدم ${percent}% من حدّك الشهري`;
+        return `يجيب الآن على الاستخدام الإضافي، استُخدم ${percent}% من حدّك الشهري`;
       case "cs":
-        return `Teď odpovídá z využití navíc · využito ${percent} % vašeho měsíčního limitu`;
+        return `Teď odpovídá z využití navíc, využito ${percent} % vašeho měsíčního limitu`;
       case "de":
-        return `Antwortet gerade über zusätzliche Nutzung · ${percent} % deines Monatslimits verbraucht`;
+        return `Antwortet gerade über zusätzliche Nutzung, ${percent} % deines Monatslimits verbraucht`;
       case "es":
-        return `Respondiendo ahora con uso adicional · ${percent} % de tu límite mensual usado`;
+        return `Respondiendo ahora con uso adicional, ${percent} % de tu límite mensual usado`;
       case "fr":
-        return `Répond en ce moment sur l’utilisation supplémentaire · ${percent} % de votre limite mensuelle utilisés`;
+        return `Répond en ce moment sur l’utilisation supplémentaire, ${percent} % de votre limite mensuelle utilisés`;
       case "ja":
-        return `現在、追加使用量で応答中 · 月間上限の${percent}%を使用`;
+        return `現在、追加使用量で応答中、月間上限の${percent}%を使用`;
       case "ko":
-        return `지금 추가 사용량으로 응답 중 · 월 한도의 ${percent}% 사용`;
+        return `지금 추가 사용량으로 응답 중, 월 한도의 ${percent}% 사용`;
       case "pl":
-        return `Odpowiada teraz w ramach dodatkowego użycia · wykorzystano ${percent}% twojego limitu miesięcznego`;
+        return `Odpowiada teraz w ramach dodatkowego użycia, wykorzystano ${percent}% twojego limitu miesięcznego`;
       case "pt-BR":
-        return `Respondendo agora com uso extra · ${percent}% do seu limite mensal usado`;
+        return `Respondendo agora com uso extra, ${percent}% do seu limite mensal usado`;
       case "ru":
-        return `Сейчас ответы идут за счёт дополнительного использования · израсходовано ${percent} % месячного лимита`;
+        return `Сейчас ответы идут за счёт дополнительного использования, израсходовано ${percent} % месячного лимита`;
       case "vi":
-        return `Hiện đang trả lời bằng mức dùng thêm · đã dùng ${percent}% giới hạn tháng của bạn`;
+        return `Hiện đang trả lời bằng mức dùng thêm, đã dùng ${percent}% giới hạn tháng của bạn`;
       case "zh-Hans":
-        return `正在使用额外用量回答 · 已用每月上限的 ${percent}%`;
+        return `正在使用额外用量回答，已用每月上限的 ${percent}%`;
       case "zh-Hant":
-        return `正在使用額外用量回答 · 已用每月上限的 ${percent}%`;
+        return `正在使用額外用量回答，已用每月上限的 ${percent}%`;
       case "en-XA":
-        return `[Åñšŵéŕîñĝ öñ éẋţŕá ûšáĝé ñöŵ · ${percent}% öƒ ýöûŕ ɱöñţĥļý ļîɱîţ ûšéð ~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åñšŵéŕîñĝ öñ éẋţŕá ûšáĝé ñöŵ, ${percent}% öƒ ýöûŕ ɱöñţĥļý ļîɱîţ ûšéð ~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Answering on extra usage now · ‬${percent}‮% of your monthly limit used‬`;
+        return `‮Answering on extra usage now, ‬${percent}‮% of your monthly limit used‬`;
     }
-    return `Answering on extra usage now · ${percent}% of your monthly limit used`;
+    return `Answering on extra usage now, ${percent}% of your monthly limit used`;
   }
   function settingsSubscriptionsCreditsClaudeOff() {
     switch (currentLanguage()) {
@@ -284227,37 +284157,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const signedIn = input2.signedIn;
     switch (currentLanguage()) {
       case "ar":
-        return `${signedIn} · لا قراءة للرصيد`;
+        return `${signedIn}، لا قراءة للرصيد`;
       case "cs":
-        return `${signedIn} · limit nenačten`;
+        return `${signedIn}, limit nenačten`;
       case "de":
-        return `${signedIn} · kein Kontingent gelesen`;
+        return `${signedIn}, kein Kontingent gelesen`;
       case "es":
-        return `${signedIn} · sin lectura de la asignación`;
+        return `${signedIn}, sin lectura de la asignación`;
       case "fr":
-        return `${signedIn} · aucune lecture de l’allocation`;
+        return `${signedIn}, aucune lecture de l’allocation`;
       case "ja":
-        return `${signedIn} · 利用枠の読み取りなし`;
+        return `${signedIn}、利用枠の読み取りなし`;
       case "ko":
-        return `${signedIn} · 읽은 사용 한도 없음`;
+        return `${signedIn}, 읽은 사용 한도 없음`;
       case "pl":
-        return `${signedIn} · limit nieodczytany`;
+        return `${signedIn}, limit nieodczytany`;
       case "pt-BR":
-        return `${signedIn} · sem leitura da franquia`;
+        return `${signedIn}, sem leitura da franquia`;
       case "ru":
-        return `${signedIn} · лимит не прочитан`;
+        return `${signedIn}, лимит не прочитан`;
       case "vi":
-        return `${signedIn} · chưa có lần đọc hạn mức`;
+        return `${signedIn}, chưa có lần đọc hạn mức`;
       case "zh-Hans":
-        return `${signedIn} · 没有额度读数`;
+        return `${signedIn}，没有额度读数`;
       case "zh-Hant":
-        return `${signedIn} · 沒有方案額度讀數`;
+        return `${signedIn}，沒有方案額度讀數`;
       case "en-XA":
-        return `[${signedIn} · ñö áļļöŵáñçé ŕéáðîñĝ ~~~~~~~~]`;
+        return `[${signedIn}, ñö áļļöŵáñçé ŕéáðîñĝ ~~~~~~~~]`;
       case "ar-XB":
-        return `${signedIn}‮ · no allowance reading‬`;
+        return `${signedIn}‮, no allowance reading‬`;
     }
-    return `${signedIn} · no allowance reading`;
+    return `${signedIn}, no allowance reading`;
   }
   function settingsSubscriptionsDotNotSignedInYet() {
     switch (currentLanguage()) {
@@ -284298,37 +284228,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const signedIn = input2.signedIn;
     switch (currentLanguage()) {
       case "ar":
-        return `${signedIn} · جارٍ القراءة…`;
+        return `${signedIn}، جارٍ القراءة…`;
       case "cs":
-        return `${signedIn} · načítání…`;
+        return `${signedIn}, načítání…`;
       case "de":
-        return `${signedIn} · wird gelesen …`;
+        return `${signedIn}, wird gelesen …`;
       case "es":
-        return `${signedIn} · leyendo…`;
+        return `${signedIn}, leyendo…`;
       case "fr":
-        return `${signedIn} · lecture…`;
+        return `${signedIn}, lecture…`;
       case "ja":
-        return `${signedIn} · 読み取り中…`;
+        return `${signedIn}、読み取り中…`;
       case "ko":
-        return `${signedIn} · 읽는 중…`;
+        return `${signedIn}, 읽는 중…`;
       case "pl":
-        return `${signedIn} · odczytywanie…`;
+        return `${signedIn}, odczytywanie…`;
       case "pt-BR":
-        return `${signedIn} · lendo…`;
+        return `${signedIn}, lendo…`;
       case "ru":
-        return `${signedIn} · чтение…`;
+        return `${signedIn}, чтение…`;
       case "vi":
-        return `${signedIn} · đang đọc…`;
+        return `${signedIn}, đang đọc…`;
       case "zh-Hans":
-        return `${signedIn} · 正在读取…`;
+        return `${signedIn}，正在读取…`;
       case "zh-Hant":
-        return `${signedIn} · 讀取中…`;
+        return `${signedIn}，讀取中…`;
       case "en-XA":
-        return `[${signedIn} · ŕéáðîñĝ… ~~~~]`;
+        return `[${signedIn}, ŕéáðîñĝ… ~~~~]`;
       case "ar-XB":
-        return `${signedIn}‮ · reading…‬`;
+        return `${signedIn}‮, reading…‬`;
     }
-    return `${signedIn} · reading…`;
+    return `${signedIn}, reading…`;
   }
   function settingsSubscriptionsDotSignInAgain() {
     switch (currentLanguage()) {
@@ -284369,37 +284299,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const signedIn = input2.signedIn;
     switch (currentLanguage()) {
       case "ar":
-        return `${signedIn} · آخر قراءة قديمة`;
+        return `${signedIn}، آخر قراءة قديمة`;
       case "cs":
-        return `${signedIn} · poslední stav je zastaralý`;
+        return `${signedIn}, poslední stav je zastaralý`;
       case "de":
-        return `${signedIn} · letzter Stand veraltet`;
+        return `${signedIn}, letzter Stand veraltet`;
       case "es":
-        return `${signedIn} · la última lectura está desactualizada`;
+        return `${signedIn}, la última lectura está desactualizada`;
       case "fr":
-        return `${signedIn} · la dernière lecture n’est plus à jour`;
+        return `${signedIn}, la dernière lecture n’est plus à jour`;
       case "ja":
-        return `${signedIn} · 前回の読み取りは古くなっています`;
+        return `${signedIn}、前回の読み取りは古くなっています`;
       case "ko":
-        return `${signedIn} · 마지막으로 읽은 값이 오래됨`;
+        return `${signedIn}, 마지막으로 읽은 값이 오래됨`;
       case "pl":
-        return `${signedIn} · dane nieaktualne`;
+        return `${signedIn}, dane nieaktualne`;
       case "pt-BR":
-        return `${signedIn} · a última leitura está desatualizada`;
+        return `${signedIn}, a última leitura está desatualizada`;
       case "ru":
-        return `${signedIn} · данные устарели`;
+        return `${signedIn}, данные устарели`;
       case "vi":
-        return `${signedIn} · lần đọc gần nhất đã cũ`;
+        return `${signedIn}, lần đọc gần nhất đã cũ`;
       case "zh-Hans":
-        return `${signedIn} · 上次读取已过时`;
+        return `${signedIn}，上次读取已过时`;
       case "zh-Hant":
-        return `${signedIn} · 上次讀取已過時`;
+        return `${signedIn}，上次讀取已過時`;
       case "en-XA":
-        return `[${signedIn} · ļášţ ŕéáðîñĝ îš šţáļé ~~~~~~~~]`;
+        return `[${signedIn}, ļášţ ŕéáðîñĝ îš šţáļé ~~~~~~~~]`;
       case "ar-XB":
-        return `${signedIn}‮ · last reading is stale‬`;
+        return `${signedIn}‮, last reading is stale‬`;
     }
-    return `${signedIn} · last reading is stale`;
+    return `${signedIn}, last reading is stale`;
   }
   function settingsSubscriptionsEmptyIn(input2) {
     const duration2 = input2.duration;
@@ -284652,35 +284582,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `النائب`;
       case "cs":
-        return `důstojník`;
+        return `Důstojník`;
       case "de":
         return `Offizier`;
       case "es":
-        return `primer oficial`;
+        return `Primer oficial`;
       case "fr":
-        return `second`;
+        return `Second`;
       case "ja":
         return `航海士`;
       case "ko":
         return `일등항해사`;
       case "pl":
-        return `pierwszy oficer`;
+        return `Pierwszy oficer`;
       case "pt-BR":
-        return `imediato`;
+        return `Imediato`;
       case "ru":
-        return `старпом`;
+        return `Старпом`;
       case "vi":
-        return `thuyền phó`;
+        return `Thuyền phó`;
       case "zh-Hans":
         return `大副`;
       case "zh-Hant":
         return `大副`;
       case "en-XA":
-        return `[ƒîŕšţɱáţé ~~~]`;
+        return `[Ƒîŕšţ ɱáţé ~~~~]`;
       case "ar-XB":
-        return `‮firstmate‬`;
+        return `‮First mate‬`;
     }
-    return `firstmate`;
+    return `First mate`;
   }
   function settingsSubscriptionsFirstmateAccountTagTitle() {
     switch (currentLanguage()) {
@@ -286276,37 +286206,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const apiKey = input2.apiKey;
     switch (currentLanguage()) {
       case "ar":
-        return `${apiKey} مضبوط · لا يقرأ Infinitary الرصيد لدى هذا المزوّد.`;
+        return `${apiKey} مضبوط، لا يقرأ Infinitary الرصيد لدى هذا المزوّد.`;
       case "cs":
-        return `Nastaveno: ${apiKey} · Aplikace Infinitary limit tohoto poskytovatele nenačítá.`;
+        return `Nastaveno: ${apiKey}, Aplikace Infinitary limit tohoto poskytovatele nenačítá.`;
       case "de":
-        return `${apiKey} gesetzt · Infinitary liest das Kontingent dieses Anbieters nicht.`;
+        return `${apiKey} gesetzt, Infinitary liest das Kontingent dieses Anbieters nicht.`;
       case "es":
-        return `${apiKey} configurada · Infinitary no lee la asignación de este proveedor.`;
+        return `${apiKey} configurada, Infinitary no lee la asignación de este proveedor.`;
       case "fr":
-        return `${apiKey} définie · Infinitary ne lit pas l’allocation de ce fournisseur.`;
+        return `${apiKey} définie, Infinitary ne lit pas l’allocation de ce fournisseur.`;
       case "ja":
-        return `${apiKey} 設定済み · Infinitary はこのプロバイダーの利用枠を読み取りません。`;
+        return `${apiKey} 設定済み、Infinitary はこのプロバイダーの利用枠を読み取りません。`;
       case "ko":
-        return `${apiKey} 설정됨 · Infinitary는 이 제공자의 사용 한도를 읽지 않아요.`;
+        return `${apiKey} 설정됨, Infinitary는 이 제공자의 사용 한도를 읽지 않아요.`;
       case "pl":
-        return `${apiKey}: ustawiono · Infinitary nie odczytuje limitu dla tego dostawcy.`;
+        return `${apiKey}: ustawiono, Infinitary nie odczytuje limitu dla tego dostawcy.`;
       case "pt-BR":
-        return `${apiKey} definida · O Infinitary não lê a franquia deste provedor.`;
+        return `${apiKey} definida, O Infinitary não lê a franquia deste provedor.`;
       case "ru":
-        return `${apiKey} задан · Infinitary не читает лимит этого провайдера.`;
+        return `${apiKey} задан, Infinitary не читает лимит этого провайдера.`;
       case "vi":
-        return `Đã đặt ${apiKey} · Infinitary không đọc hạn mức cho nhà cung cấp này.`;
+        return `Đã đặt ${apiKey}, Infinitary không đọc hạn mức cho nhà cung cấp này.`;
       case "zh-Hans":
-        return `${apiKey} 已设置 · Infinitary 不读取这个服务商的额度。`;
+        return `${apiKey} 已设置，Infinitary 不读取这个服务商的额度。`;
       case "zh-Hant":
-        return `已設定 ${apiKey} · Infinitary 不會讀取這個供應商的方案額度。`;
+        return `已設定 ${apiKey}，Infinitary 不會讀取這個供應商的方案額度。`;
       case "en-XA":
-        return `[${apiKey} šéţ · Îñƒîñîţáŕý ðöéšñ'ţ ŕéáð ţĥé áļļöŵáñçé ƒöŕ ţĥîš þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${apiKey} šéţ, Îñƒîñîţáŕý ðöéšñ'ţ ŕéáð ţĥé áļļöŵáñçé ƒöŕ ţĥîš þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${apiKey}‮ set · Infinitary doesn't read the allowance for this provider.‬`;
+        return `${apiKey}‮ set, Infinitary doesn't read the allowance for this provider.‬`;
     }
-    return `${apiKey} set · Infinitary doesn't read the allowance for this provider.`;
+    return `${apiKey} set, Infinitary doesn't read the allowance for this provider.`;
   }
   function settingsSubscriptionsNotActive() {
     switch (currentLanguage()) {
@@ -286521,37 +286451,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSubscriptionsOneAtATimeNoneActive() {
     switch (currentLanguage()) {
       case "ar":
-        return `واحد في كل مرة · لا يوجد نشط`;
+        return `واحد في كل مرة، لا يوجد نشط`;
       case "cs":
-        return `vždy jen jeden · žádný aktivní`;
+        return `vždy jen jeden, žádný aktivní`;
       case "de":
-        return `jeweils eines · keines aktiv`;
+        return `jeweils eines, keines aktiv`;
       case "es":
-        return `una a la vez · ninguna activa`;
+        return `una a la vez, ninguna activa`;
       case "fr":
-        return `un à la fois · aucun actif`;
+        return `un à la fois, aucun actif`;
       case "ja":
-        return `一度に1つ · アクティブなし`;
+        return `一度に1つ、アクティブなし`;
       case "ko":
-        return `한 번에 하나 · 활성 없음`;
+        return `한 번에 하나, 활성 없음`;
       case "pl":
-        return `po jednym naraz · brak aktywnego`;
+        return `po jednym naraz, brak aktywnego`;
       case "pt-BR":
-        return `uma por vez · nenhuma ativa`;
+        return `uma por vez, nenhuma ativa`;
       case "ru":
-        return `по одному за раз · ни один не активен`;
+        return `по одному за раз, ни один не активен`;
       case "vi":
-        return `mỗi lần một · chưa có cái nào đang dùng`;
+        return `mỗi lần một, chưa có cái nào đang dùng`;
       case "zh-Hans":
-        return `一次一个 · 无当前账户`;
+        return `一次一个，无当前账户`;
       case "zh-Hant":
-        return `一次一個 · 無目前帳號`;
+        return `一次一個，無目前帳號`;
       case "en-XA":
-        return `[öñé áţ á ţîɱé · ñöñé áçţîṽé ~~~~~~~~~]`;
+        return `[öñé áţ á ţîɱé, ñöñé áçţîṽé ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮one at a time · none active‬`;
+        return `‮one at a time, none active‬`;
     }
-    return `one at a time · none active`;
+    return `one at a time, none active`;
   }
   function settingsSubscriptionsPaused() {
     switch (currentLanguage()) {
@@ -287401,130 +287331,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `إعادات تعيين محفوظة: ${count} · استخدم واحدة على ${site}`;
+            return `إعادات تعيين محفوظة: ${count} استخدم واحدة على ${site}`;
           case "one":
-            return `إعادة تعيين محفوظة واحدة · استخدمها على ${site}`;
+            return `إعادة تعيين محفوظة واحدة استخدمها على ${site}`;
           case "two":
-            return `إعادتا تعيين محفوظتان · استخدم واحدة على ${site}`;
+            return `إعادتا تعيين محفوظتان استخدم واحدة على ${site}`;
           case "few":
-            return `إعادات تعيين محفوظة: ${count} · استخدم واحدة على ${site}`;
+            return `إعادات تعيين محفوظة: ${count} استخدم واحدة على ${site}`;
           case "many":
-            return `إعادات تعيين محفوظة: ${count} · استخدم واحدة على ${site}`;
+            return `إعادات تعيين محفوظة: ${count} استخدم واحدة على ${site}`;
           default:
-            return `إعادات تعيين محفوظة: ${count} · استخدم واحدة على ${site}`;
+            return `إعادات تعيين محفوظة: ${count} استخدم واحدة على ${site}`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} uložený reset · uplatněte ho na webu ${site}`;
+            return `${count} uložený reset uplatněte ho na webu ${site}`;
           case "few":
-            return `${count} uložené resety · uplatněte jeden na webu ${site}`;
+            return `${count} uložené resety uplatněte jeden na webu ${site}`;
           case "many":
-            return `${count} uloženého resetu · uplatněte jeden na webu ${site}`;
+            return `${count} uloženého resetu uplatněte jeden na webu ${site}`;
           default:
-            return `${count} uložených resetů · uplatněte jeden na webu ${site}`;
+            return `${count} uložených resetů uplatněte jeden na webu ${site}`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} gespeicherter Reset · einlösbar auf ${site}`;
+            return `${count} gespeicherter Reset einlösbar auf ${site}`;
           default:
-            return `${count} gespeicherte Resets · einlösbar auf ${site}`;
+            return `${count} gespeicherte Resets einlösbar auf ${site}`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} restablecimiento guardado · úsalo en ${site}`;
+            return `${count} restablecimiento guardado úsalo en ${site}`;
           case "many":
-            return `${count} restablecimientos guardados · usa uno en ${site}`;
+            return `${count} restablecimientos guardados usa uno en ${site}`;
           default:
-            return `${count} restablecimientos guardados · usa uno en ${site}`;
+            return `${count} restablecimientos guardados usa uno en ${site}`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} réinitialisation enregistrée · à utiliser sur ${site}`;
+            return `${count} réinitialisation enregistrée à utiliser sur ${site}`;
           case "many":
-            return `${count} réinitialisations enregistrées · à utiliser sur ${site}`;
+            return `${count} réinitialisations enregistrées à utiliser sur ${site}`;
           default:
-            return `${count} réinitialisations enregistrées · à utiliser sur ${site}`;
+            return `${count} réinitialisations enregistrées à utiliser sur ${site}`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `保存済みのリセット ${count} 回分 · ${site} で使用`;
+            return `保存済みのリセット ${count} 回分 ${site} で使用`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `저장된 재설정 ${count}개 · ${site}에서 사용`;
+            return `저장된 재설정 ${count}개 ${site}에서 사용`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} zapisany reset · wykorzystaj go na stronie ${site}`;
+            return `${count} zapisany reset wykorzystaj go na stronie ${site}`;
           case "few":
-            return `${count} zapisane resety · wykorzystaj jeden na stronie ${site}`;
+            return `${count} zapisane resety wykorzystaj jeden na stronie ${site}`;
           case "many":
-            return `${count} zapisanych resetów · wykorzystaj jeden na stronie ${site}`;
+            return `${count} zapisanych resetów wykorzystaj jeden na stronie ${site}`;
           default:
-            return `${count} zapisanego resetu · wykorzystaj jeden na stronie ${site}`;
+            return `${count} zapisanego resetu wykorzystaj jeden na stronie ${site}`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} redefinição salva · use em ${site}`;
+            return `${count} redefinição salva use em ${site}`;
           case "many":
-            return `${count} redefinições salvas · use uma em ${site}`;
+            return `${count} redefinições salvas use uma em ${site}`;
           default:
-            return `${count} redefinições salvas · use uma em ${site}`;
+            return `${count} redefinições salvas use uma em ${site}`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `${count} сохранённый сброс · используйте его на сайте ${site}`;
+            return `${count} сохранённый сброс используйте его на сайте ${site}`;
           case "few":
-            return `${count} сохранённых сброса · используйте один на сайте ${site}`;
+            return `${count} сохранённых сброса используйте один на сайте ${site}`;
           case "many":
-            return `${count} сохранённых сбросов · используйте один на сайте ${site}`;
+            return `${count} сохранённых сбросов используйте один на сайте ${site}`;
           default:
-            return `${count} сохранённых сброса · используйте один на сайте ${site}`;
+            return `${count} сохранённых сброса используйте один на сайте ${site}`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${count} lượt đặt lại đã lưu · dùng trên ${site}`;
+            return `${count} lượt đặt lại đã lưu dùng trên ${site}`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${count} 次已保存的重置 · 在 ${site} 使用`;
+            return `${count} 次已保存的重置 在 ${site} 使用`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `${count} 次已儲存的重設 · 在 ${site} 使用`;
+            return `${count} 次已儲存的重設 在 ${site} 使用`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[${count} šáṽéð ŕéšéţ · ûšé îţ öñ ${site} ~~~~~~~~~]`;
+            return `[${count} šáṽéð ŕéšéţ ûšé îţ öñ ${site} ~~~~~~~~]`;
           default:
-            return `[${count} šáṽéð ŕéšéţš · ûšé öñé öñ ${site} ~~~~~~~~~]`;
+            return `[${count} šáṽéð ŕéšéţš ûšé öñé öñ ${site} ~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `${count}‮ saved reset · use it on ‬${site}`;
+            return `${count}‮ saved reset use it on ‬${site}`;
           default:
-            return `${count}‮ saved resets · use one on ‬${site}`;
+            return `${count}‮ saved resets use one on ‬${site}`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `${count} saved reset · use it on ${site}`;
+        return `${count} saved reset use it on ${site}`;
       default:
-        return `${count} saved resets · use one on ${site}`;
+        return `${count} saved resets use one on ${site}`;
     }
   }
   function settingsSubscriptionsSentThrough(input2) {
@@ -290078,37 +290008,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsUsageConnectionHeaderKept() {
     switch (currentLanguage()) {
       case "ar":
-        return `محفوظة في الأسرار · اكتب لاستبدالها`;
+        return `محفوظة في الأسرار. اكتب لاستبدالها`;
       case "cs":
-        return `Uloženo v Tajných údajích · pro nahrazení pište`;
+        return `Uloženo v Tajných údajích. Pro nahrazení pište`;
       case "de":
-        return `In Geheimnisse aufbewahrt · zum Ersetzen tippen`;
+        return `In Geheimnisse aufbewahrt. Zum Ersetzen tippen`;
       case "es":
-        return `Guardado en Secretos · escribe para reemplazarlo`;
+        return `Guardado en Secretos. Escribe para reemplazarlo`;
       case "fr":
-        return `Gardé dans Secrets · saisissez pour le remplacer`;
+        return `Gardé dans Secrets. Saisissez pour le remplacer`;
       case "ja":
-        return `シークレットに保管済み・入力すると置き換え`;
+        return `シークレットに保管済み。入力すると置き換え`;
       case "ko":
-        return `비밀 정보에 보관됨 · 바꾸려면 입력`;
+        return `비밀 정보에 보관됨. 바꾸려면 입력`;
       case "pl":
-        return `Przechowywane w Sekretach · wpisz, aby zastąpić`;
+        return `Przechowywane w Sekretach. Wpisz, aby zastąpić`;
       case "pt-BR":
-        return `Guardado em Segredos · digite para substituir`;
+        return `Guardado em Segredos. Digite para substituir`;
       case "ru":
-        return `Хранится в Секретах · введите, чтобы заменить`;
+        return `Хранится в Секретах. Введите, чтобы заменить`;
       case "vi":
-        return `Lưu trong Bí mật · nhập để thay thế`;
+        return `Lưu trong Bí mật. Nhập để thay thế`;
       case "zh-Hans":
-        return `已保存在机密中 · 输入以替换`;
+        return `已保存在机密中。输入以替换`;
       case "zh-Hant":
-        return `已保存在機密中 · 輸入以取代`;
+        return `已保存在機密中。輸入以取代`;
       case "en-XA":
-        return `[Ķéþţ îñ Šéçŕéţš · ţýþé ţö ŕéþļáçé ~~~~~~~~~~~]`;
+        return `[Ķéþţ îñ Šéçŕéţš. Ţýþé ţö ŕéþļáçé ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Kept in Secrets · type to replace‬`;
+        return `‮Kept in Secrets. Type to replace‬`;
     }
-    return `Kept in Secrets · type to replace`;
+    return `Kept in Secrets. Type to replace`;
   }
   function settingsUsageConnectionHeaderName() {
     switch (currentLanguage()) {
@@ -293169,37 +293099,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const unit = input2.unit;
     switch (currentLanguage()) {
       case "ar":
-        return `${unit} · الوسيط لكل مهمة`;
+        return `${unit} الوسيط لكل مهمة`;
       case "cs":
-        return `${unit} · Medián na úkol`;
+        return `${unit} Medián na úkol`;
       case "de":
-        return `${unit} · Median pro Aufgabe`;
+        return `${unit} Median pro Aufgabe`;
       case "es":
-        return `${unit} · Mediana por tarea`;
+        return `${unit} Mediana por tarea`;
       case "fr":
-        return `${unit} · Médiane par tâche`;
+        return `${unit} Médiane par tâche`;
       case "ja":
-        return `${unit} · タスクあたりの中央値`;
+        return `${unit} タスクあたりの中央値`;
       case "ko":
-        return `${unit} · 작업당 중앙값`;
+        return `${unit} 작업당 중앙값`;
       case "pl":
-        return `${unit} · Mediana na zadanie`;
+        return `${unit} Mediana na zadanie`;
       case "pt-BR":
-        return `${unit} · Mediana por tarefa`;
+        return `${unit} Mediana por tarefa`;
       case "ru":
-        return `${unit} · Медиана на задачу`;
+        return `${unit} Медиана на задачу`;
       case "vi":
-        return `${unit} · Trung vị mỗi tác vụ`;
+        return `${unit} Trung vị mỗi tác vụ`;
       case "zh-Hans":
-        return `${unit} · 每个任务的中位数`;
+        return `${unit} 每个任务的中位数`;
       case "zh-Hant":
-        return `${unit} · 每個任務的中位數`;
+        return `${unit} 每個任務的中位數`;
       case "en-XA":
-        return `[${unit} · Ṁéðîáñ þéŕ ţášķ ~~~~~~]`;
+        return `[${unit} Ṁéðîáñ þéŕ ţášķ ~~~~~~]`;
       case "ar-XB":
-        return `${unit}‮ · Median per task‬`;
+        return `${unit}‮ Median per task‬`;
     }
-    return `${unit} · Median per task`;
+    return `${unit} Median per task`;
   }
   function settingsUsageCostUp(input2) {
     const percent = input2.percent;
@@ -293521,6 +293451,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Daily usage‬`;
     }
     return `Daily usage`;
+  }
+  function settingsUsageDailyPartial(input2) {
+    const unit = input2.unit;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${unit} اليوم غير مكتمل`;
+      case "cs":
+        return `${unit} Dnešek je neúplný`;
+      case "de":
+        return `${unit} Heute ist unvollständig`;
+      case "es":
+        return `${unit} Hoy está incompleto`;
+      case "fr":
+        return `${unit} Aujourd’hui est incomplet`;
+      case "ja":
+        return `${unit} 今日はまだ途中です`;
+      case "ko":
+        return `${unit} 오늘은 아직 진행 중`;
+      case "pl":
+        return `${unit} Dzisiejszy dzień jest niepełny`;
+      case "pt-BR":
+        return `${unit} Hoje está incompleto`;
+      case "ru":
+        return `${unit} Сегодняшний день неполный`;
+      case "vi":
+        return `${unit} Hôm nay chưa hết ngày`;
+      case "zh-Hans":
+        return `${unit} 今天尚未结束`;
+      case "zh-Hant":
+        return `${unit} 今天尚未結束`;
+      case "en-XA":
+        return `[${unit} Ţöðáý îš þáŕţîáļ ~~~~~~]`;
+      case "ar-XB":
+        return `${unit}‮ Today is partial‬`;
+    }
+    return `${unit} Today is partial`;
   }
   function settingsUsageDailyValues() {
     switch (currentLanguage()) {
@@ -294617,109 +294583,109 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const where = input2.where;
     switch (currentLanguage()) {
       case "ar":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "cs":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "de":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "es":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "fr":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "ja":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "ko":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "pl":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "pt-BR":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "ru":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "vi":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "zh-Hans":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "zh-Hant":
-        return `${finished} · ${where}`;
+        return `${finished} ${where}`;
       case "en-XA":
-        return `[${finished} · ${where} ~]`;
+        return `[${finished} ${where} ~]`;
       case "ar-XB":
-        return `${finished}‮ · ‬${where}`;
+        return `${finished}‮ ‬${where}`;
     }
-    return `${finished} · ${where}`;
+    return `${finished} ${where}`;
   }
   function settingsUsageModelBreakdownTokens(input2) {
     const line2 = input2.line;
     switch (currentLanguage()) {
       case "ar":
-        return `${line2} · تفصيل الرموز`;
+        return `${line2} تفصيل الرموز`;
       case "cs":
-        return `${line2} · Rozpis tokenů`;
+        return `${line2} Rozpis tokenů`;
       case "de":
-        return `${line2} · Aufschlüsselung der Tokens`;
+        return `${line2} Aufschlüsselung der Tokens`;
       case "es":
-        return `${line2} · Desglose de tokens`;
+        return `${line2} Desglose de tokens`;
       case "fr":
-        return `${line2} · Répartition des jetons`;
+        return `${line2} Répartition des jetons`;
       case "ja":
-        return `${line2} · トークンの内訳`;
+        return `${line2} トークンの内訳`;
       case "ko":
-        return `${line2} · 토큰 내역`;
+        return `${line2} 토큰 내역`;
       case "pl":
-        return `${line2} · Podział tokenów`;
+        return `${line2} Podział tokenów`;
       case "pt-BR":
-        return `${line2} · Detalhamento de tokens`;
+        return `${line2} Detalhamento de tokens`;
       case "ru":
-        return `${line2} · Разбивка по токенам`;
+        return `${line2} Разбивка по токенам`;
       case "vi":
-        return `${line2} · Chi tiết token`;
+        return `${line2} Chi tiết token`;
       case "zh-Hans":
-        return `${line2} · token 明细`;
+        return `${line2} token 明细`;
       case "zh-Hant":
-        return `${line2} · token 明細`;
+        return `${line2} token 明細`;
       case "en-XA":
-        return `[${line2} · Ţöķéñ ƀŕéáķðöŵñ ~~~~~~]`;
+        return `[${line2} Ţöķéñ ƀŕéáķðöŵñ ~~~~~~]`;
       case "ar-XB":
-        return `${line2}‮ · Token breakdown‬`;
+        return `${line2}‮ Token breakdown‬`;
     }
-    return `${line2} · Token breakdown`;
+    return `${line2} Token breakdown`;
   }
   function settingsUsageModelBreakdownUsd(input2) {
     const line2 = input2.line;
     switch (currentLanguage()) {
       case "ar":
-        return `${line2} · تفصيل الدولارات التقديرية`;
+        return `${line2} تفصيل الدولارات التقديرية`;
       case "cs":
-        return `${line2} · Rozpis odhadu v USD`;
+        return `${line2} Rozpis odhadu v USD`;
       case "de":
-        return `${line2} · Aufschlüsselung in geschätzten USD`;
+        return `${line2} Aufschlüsselung in geschätzten USD`;
       case "es":
-        return `${line2} · Desglose estimado en USD`;
+        return `${line2} Desglose estimado en USD`;
       case "fr":
-        return `${line2} · Répartition estimée en USD`;
+        return `${line2} Répartition estimée en USD`;
       case "ja":
-        return `${line2} · 推定ドルの内訳`;
+        return `${line2} 推定ドルの内訳`;
       case "ko":
-        return `${line2} · 추정 USD 내역`;
+        return `${line2} 추정 USD 내역`;
       case "pl":
-        return `${line2} · Podział szacunku w USD`;
+        return `${line2} Podział szacunku w USD`;
       case "pt-BR":
-        return `${line2} · Detalhamento estimado em USD`;
+        return `${line2} Detalhamento estimado em USD`;
       case "ru":
-        return `${line2} · Разбивка оценки в USD`;
+        return `${line2} Разбивка оценки в USD`;
       case "vi":
-        return `${line2} · Chi tiết USD ước tính`;
+        return `${line2} Chi tiết USD ước tính`;
       case "zh-Hans":
-        return `${line2} · 估算美元明细`;
+        return `${line2} 估算美元明细`;
       case "zh-Hant":
-        return `${line2} · 估計美元明細`;
+        return `${line2} 估計美元明細`;
       case "en-XA":
-        return `[${line2} · Éšţîɱáţéð ÛŠÐ ƀŕéáķðöŵñ ~~~~~~~~~]`;
+        return `[${line2} Éšţîɱáţéð ÛŠÐ ƀŕéáķðöŵñ ~~~~~~~~]`;
       case "ar-XB":
-        return `${line2}‮ · Estimated USD breakdown‬`;
+        return `${line2}‮ Estimated USD breakdown‬`;
     }
-    return `${line2} · Estimated USD breakdown`;
+    return `${line2} Estimated USD breakdown`;
   }
   function settingsUsageModelDetails(input2) {
     const model = input2.model;
@@ -294761,37 +294727,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const provider = input2.provider;
     switch (currentLanguage()) {
       case "ar":
-        return `${provider} · نموذج مسجّل`;
+        return `${provider} نموذج مسجّل`;
       case "cs":
-        return `${provider} · Zaznamenaný model`;
+        return `${provider} Zaznamenaný model`;
       case "de":
-        return `${provider} · Erfasstes Modell`;
+        return `${provider} Erfasstes Modell`;
       case "es":
-        return `${provider} · Modelo registrado`;
+        return `${provider} Modelo registrado`;
       case "fr":
-        return `${provider} · Modèle enregistré`;
+        return `${provider} Modèle enregistré`;
       case "ja":
-        return `${provider} · 記録されたモデル`;
+        return `${provider} 記録されたモデル`;
       case "ko":
-        return `${provider} · 기록된 모델`;
+        return `${provider} 기록된 모델`;
       case "pl":
-        return `${provider} · Zapisany model`;
+        return `${provider} Zapisany model`;
       case "pt-BR":
-        return `${provider} · Modelo registrado`;
+        return `${provider} Modelo registrado`;
       case "ru":
-        return `${provider} · Записанная модель`;
+        return `${provider} Записанная модель`;
       case "vi":
-        return `${provider} · Mô hình đã ghi nhận`;
+        return `${provider} Mô hình đã ghi nhận`;
       case "zh-Hans":
-        return `${provider} · 已记录的模型`;
+        return `${provider} 已记录的模型`;
       case "zh-Hant":
-        return `${provider} · 已記錄的模型`;
+        return `${provider} 已記錄的模型`;
       case "en-XA":
-        return `[${provider} · Ŕéçöŕðéð ɱöðéļ ~~~~~~]`;
+        return `[${provider} Ŕéçöŕðéð ɱöðéļ ~~~~~]`;
       case "ar-XB":
-        return `${provider}‮ · Recorded model‬`;
+        return `${provider}‮ Recorded model‬`;
     }
-    return `${provider} · Recorded model`;
+    return `${provider} Recorded model`;
   }
   function settingsUsageModelNotRecorded() {
     switch (currentLanguage()) {
@@ -295253,73 +295219,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const last = input2.last;
     switch (currentLanguage()) {
       case "ar":
-        return `${first}–${last} · بالتواريخ المحلية`;
+        return `${first}–${last} بالتواريخ المحلية`;
       case "cs":
-        return `${first}–${last} · Místní data`;
+        return `${first}–${last} Místní data`;
       case "de":
-        return `${first}–${last} · Lokale Daten`;
+        return `${first}–${last} Lokale Daten`;
       case "es":
-        return `${first}–${last} · Fechas locales`;
+        return `${first}–${last} Fechas locales`;
       case "fr":
-        return `${first}–${last} · Dates locales`;
+        return `${first}–${last} Dates locales`;
       case "ja":
-        return `${first}–${last} · 現地の日付`;
+        return `${first}–${last} 現地の日付`;
       case "ko":
-        return `${first}–${last} · 현지 날짜`;
+        return `${first}–${last} 현지 날짜`;
       case "pl":
-        return `${first}–${last} · Daty lokalne`;
+        return `${first}–${last} Daty lokalne`;
       case "pt-BR":
-        return `${first}–${last} · Datas locais`;
+        return `${first}–${last} Datas locais`;
       case "ru":
-        return `${first}–${last} · Местные даты`;
+        return `${first}–${last} Местные даты`;
       case "vi":
-        return `${first}–${last} · Ngày địa phương`;
+        return `${first}–${last} Ngày địa phương`;
       case "zh-Hans":
-        return `${first}–${last} · 本地日期`;
+        return `${first}–${last} 本地日期`;
       case "zh-Hant":
-        return `${first}–${last} · 當地日期`;
+        return `${first}–${last} 當地日期`;
       case "en-XA":
-        return `[${first}–${last} · Ļöçáļ ðáţéš ~~~~~]`;
+        return `[${first}–${last} Ļöçáļ ðáţéš ~~~~~]`;
       case "ar-XB":
-        return `${first}‮–‬${last}‮ · Local dates‬`;
+        return `${first}‮–‬${last}‮ Local dates‬`;
     }
-    return `${first}–${last} · Local dates`;
+    return `${first}–${last} Local dates`;
   }
   function settingsUsagePeriodSince(input2) {
     const date2 = input2.date;
     switch (currentLanguage()) {
       case "ar":
-        return `منذ ${date2} · بالتواريخ المحلية`;
+        return `منذ ${date2} بالتواريخ المحلية`;
       case "cs":
-        return `Od ${date2} · Místní data`;
+        return `Od ${date2} Místní data`;
       case "de":
-        return `Seit ${date2} · Lokale Daten`;
+        return `Seit ${date2} Lokale Daten`;
       case "es":
-        return `Desde ${date2} · Fechas locales`;
+        return `Desde ${date2} Fechas locales`;
       case "fr":
-        return `Depuis le ${date2} · Dates locales`;
+        return `Depuis le ${date2} Dates locales`;
       case "ja":
-        return `${date2} 以降 · 現地の日付`;
+        return `${date2} 以降 現地の日付`;
       case "ko":
-        return `${date2}부터 · 현지 날짜`;
+        return `${date2}부터 현지 날짜`;
       case "pl":
-        return `Od ${date2} · Daty lokalne`;
+        return `Od ${date2} Daty lokalne`;
       case "pt-BR":
-        return `Desde ${date2} · Datas locais`;
+        return `Desde ${date2} Datas locais`;
       case "ru":
-        return `С ${date2} · Местные даты`;
+        return `С ${date2} Местные даты`;
       case "vi":
-        return `Từ ${date2} · Ngày địa phương`;
+        return `Từ ${date2} Ngày địa phương`;
       case "zh-Hans":
-        return `自 ${date2} 起 · 本地日期`;
+        return `自 ${date2} 起 本地日期`;
       case "zh-Hant":
-        return `自 ${date2} 起 · 當地日期`;
+        return `自 ${date2} 起 當地日期`;
       case "en-XA":
-        return `[Šîñçé ${date2} · Ļöçáļ ðáţéš ~~~~~~~]`;
+        return `[Šîñçé ${date2} Ļöçáļ ðáţéš ~~~~~~]`;
       case "ar-XB":
-        return `‮Since ‬${date2}‮ · Local dates‬`;
+        return `‮Since ‬${date2}‮ Local dates‬`;
     }
-    return `Since ${date2} · Local dates`;
+    return `Since ${date2} Local dates`;
   }
   function settingsUsagePriceClaude() {
     switch (currentLanguage()) {
@@ -295785,37 +295751,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsUsageReadoutEstimate() {
     switch (currentLanguage()) {
       case "ar":
-        return `قيمة تقديرية · دولار`;
+        return `قيمة تقديرية دولار`;
       case "cs":
-        return `Odhadovaná hodnota · USD`;
+        return `Odhadovaná hodnota USD`;
       case "de":
-        return `Geschätzter Wert · USD`;
+        return `Geschätzter Wert USD`;
       case "es":
-        return `Valor estimado · USD`;
+        return `Valor estimado USD`;
       case "fr":
-        return `Valeur estimée · USD`;
+        return `Valeur estimée USD`;
       case "ja":
-        return `推定値 · 米ドル`;
+        return `推定値 米ドル`;
       case "ko":
-        return `추정 금액 · USD`;
+        return `추정 금액 USD`;
       case "pl":
-        return `Szacunkowa wartość · USD`;
+        return `Szacunkowa wartość USD`;
       case "pt-BR":
-        return `Valor estimado · USD`;
+        return `Valor estimado USD`;
       case "ru":
-        return `Оценка · USD`;
+        return `Оценка USD`;
       case "vi":
-        return `Giá trị ước tính · USD`;
+        return `Giá trị ước tính USD`;
       case "zh-Hans":
-        return `估算值 · 美元`;
+        return `估算值 美元`;
       case "zh-Hant":
-        return `估計值 · 美元`;
+        return `估計值 美元`;
       case "en-XA":
-        return `[Éšţîɱáţéð ṽáļûé · ÛŠÐ ~~~~~~~]`;
+        return `[Éšţîɱáţéð ṽáļûé ÛŠÐ ~~~~~~~]`;
       case "ar-XB":
-        return `‮Estimated value · USD‬`;
+        return `‮Estimated value USD‬`;
     }
-    return `Estimated value · USD`;
+    return `Estimated value USD`;
   }
   function settingsUsageReadoutFinished() {
     switch (currentLanguage()) {
@@ -295890,37 +295856,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsUsageReadoutKnownEstimate() {
     switch (currentLanguage()) {
       case "ar":
-        return `تقدير معروف · دولار`;
+        return `تقدير معروف دولار`;
       case "cs":
-        return `Známý odhad · USD`;
+        return `Známý odhad USD`;
       case "de":
-        return `Bekannte Schätzung · USD`;
+        return `Bekannte Schätzung USD`;
       case "es":
-        return `Estimación conocida · USD`;
+        return `Estimación conocida USD`;
       case "fr":
-        return `Estimation connue · USD`;
+        return `Estimation connue USD`;
       case "ja":
-        return `判明している推定 · 米ドル`;
+        return `判明している推定 米ドル`;
       case "ko":
-        return `확인된 추정 · USD`;
+        return `확인된 추정 USD`;
       case "pl":
-        return `Znany szacunek · USD`;
+        return `Znany szacunek USD`;
       case "pt-BR":
-        return `Estimativa conhecida · USD`;
+        return `Estimativa conhecida USD`;
       case "ru":
-        return `Известная оценка · USD`;
+        return `Известная оценка USD`;
       case "vi":
-        return `Ước tính đã biết · USD`;
+        return `Ước tính đã biết USD`;
       case "zh-Hans":
-        return `已知估算 · 美元`;
+        return `已知估算 美元`;
       case "zh-Hant":
-        return `已知估計 · 美元`;
+        return `已知估計 美元`;
       case "en-XA":
-        return `[Ķñöŵñ éšţîɱáţé · ÛŠÐ ~~~~~~~]`;
+        return `[Ķñöŵñ éšţîɱáţé ÛŠÐ ~~~~~~]`;
       case "ar-XB":
-        return `‮Known estimate · USD‬`;
+        return `‮Known estimate USD‬`;
     }
-    return `Known estimate · USD`;
+    return `Known estimate USD`;
   }
   function settingsUsageReadoutModelsNote() {
     switch (currentLanguage()) {
@@ -296260,7 +296226,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ru":
         return `Суммы за выбранный период`;
       case "vi":
-        return `Tác vụ mới nhất trước · Số liệu trong khoảng thời gian đã chọn`;
+        return `Số liệu trong khoảng thời gian đã chọn`;
       case "zh-Hans":
         return `所选时段内的金额`;
       case "zh-Hant":
@@ -297165,37 +297131,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const tokens = input2.tokens;
     switch (currentLanguage()) {
       case "ar":
-        return `${tokens} رمز · ${period}`;
+        return `${tokens} رمز ${period}`;
       case "cs":
-        return `Tokeny: ${tokens} · ${period}`;
+        return `Tokeny: ${tokens} ${period}`;
       case "de":
-        return `${tokens} Tokens · ${period}`;
+        return `${tokens} Tokens ${period}`;
       case "es":
-        return `${tokens} tokens · ${period}`;
+        return `${tokens} tokens ${period}`;
       case "fr":
-        return `${tokens} jetons · ${period}`;
+        return `${tokens} jetons ${period}`;
       case "ja":
-        return `${tokens} トークン · ${period}`;
+        return `${tokens} トークン ${period}`;
       case "ko":
-        return `${tokens} 토큰 · ${period}`;
+        return `${tokens} 토큰 ${period}`;
       case "pl":
-        return `Tokeny: ${tokens} · ${period}`;
+        return `Tokeny: ${tokens} ${period}`;
       case "pt-BR":
-        return `${tokens} tokens · ${period}`;
+        return `${tokens} tokens ${period}`;
       case "ru":
-        return `Токенов: ${tokens} · ${period}`;
+        return `Токенов: ${tokens} ${period}`;
       case "vi":
-        return `${tokens} token · ${period}`;
+        return `${tokens} token ${period}`;
       case "zh-Hans":
-        return `${tokens} token · ${period}`;
+        return `${tokens} token ${period}`;
       case "zh-Hant":
-        return `${tokens} token · ${period}`;
+        return `${tokens} token ${period}`;
       case "en-XA":
-        return `[${tokens} ţöķéñš · ${period} ~~~~]`;
+        return `[${tokens} ţöķéñš ${period} ~~~]`;
       case "ar-XB":
-        return `${tokens}‮ tokens · ‬${period}`;
+        return `${tokens}‮ tokens ‬${period}`;
     }
-    return `${tokens} tokens · ${period}`;
+    return `${tokens} tokens ${period}`;
   }
   function settingsUsageTaskColumn() {
     switch (currentLanguage()) {
@@ -299504,37 +299470,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsVersionNoNewChanges() {
     switch (currentLanguage()) {
       case "ar":
-        return `· لا تغييرات جديدة`;
+        return `لا تغييرات جديدة`;
       case "cs":
-        return `· žádné nové změny`;
+        return `žádné nové změny`;
       case "de":
-        return `· keine neuen Änderungen`;
+        return `keine neuen Änderungen`;
       case "es":
-        return `· sin cambios nuevos`;
+        return `sin cambios nuevos`;
       case "fr":
-        return `· aucune nouveauté`;
+        return `aucune nouveauté`;
       case "ja":
-        return `· 新しい変更はありません`;
+        return `新しい変更はありません`;
       case "ko":
-        return `· 새로운 변경 없음`;
+        return `새로운 변경 없음`;
       case "pl":
-        return `· bez nowych zmian`;
+        return `bez nowych zmian`;
       case "pt-BR":
-        return `· sem novidades`;
+        return `sem novidades`;
       case "ru":
-        return `· без новых изменений`;
+        return `без новых изменений`;
       case "vi":
-        return `· không có thay đổi mới`;
+        return `không có thay đổi mới`;
       case "zh-Hans":
-        return `· 没有新变化`;
+        return `没有新变化`;
       case "zh-Hant":
-        return `· 沒有新的變更`;
+        return `沒有新的變更`;
       case "en-XA":
-        return `[· ñö ñéŵ çĥáñĝéš ~~~~~~]`;
+        return `[ñö ñéŵ çĥáñĝéš ~~~~~]`;
       case "ar-XB":
-        return `‮· no new changes‬`;
+        return `‮no new changes‬`;
     }
-    return `· no new changes`;
+    return `no new changes`;
   }
   function settingsVersionNoNotes(input2) {
     const name = input2.name;
@@ -303278,37 +303244,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settleChangeDraft() {
     switch (currentLanguage()) {
       case "ar":
-        return `مسودة · نقرتك تجعلها جاهزة`;
+        return `مسودة، نقرتك تجعلها جاهزة`;
       case "cs":
-        return `koncept · vaše kliknutí ho označí jako připravený`;
+        return `koncept, vaše kliknutí ho označí jako připravený`;
       case "de":
-        return `Entwurf · dein Klick markiert ihn als bereit`;
+        return `Entwurf, dein Klick markiert ihn als bereit`;
       case "es":
-        return `borrador · tu clic lo marca como listo`;
+        return `borrador, tu clic lo marca como listo`;
       case "fr":
-        return `brouillon · votre clic la marque comme prête`;
+        return `brouillon, votre clic la marque comme prête`;
       case "ja":
-        return `ドラフト · クリックで準備完了にします`;
+        return `ドラフト、クリックで準備完了にします`;
       case "ko":
-        return `초안 · 클릭하면 준비 완료로 표시돼요`;
+        return `초안, 클릭하면 준비 완료로 표시돼요`;
       case "pl":
-        return `wersja robocza · twoje kliknięcie oznaczy ją jako gotową`;
+        return `wersja robocza, twoje kliknięcie oznaczy ją jako gotową`;
       case "pt-BR":
-        return `rascunho · seu clique o marca como pronto`;
+        return `rascunho, seu clique o marca como pronto`;
       case "ru":
-        return `черновик · ваше нажатие отметит его как готовый`;
+        return `черновик, ваше нажатие отметит его как готовый`;
       case "vi":
-        return `nháp · nhấn sẽ đánh dấu sẵn sàng`;
+        return `nháp, nhấn sẽ đánh dấu sẵn sàng`;
       case "zh-Hans":
-        return `草稿 · 你点击后会标为就绪`;
+        return `草稿，你点击后会标为就绪`;
       case "zh-Hant":
-        return `草稿 · 你點擊後會標為就緒`;
+        return `草稿，你點擊後會標為就緒`;
       case "en-XA":
-        return `[ðŕáƒţ · ýöûŕ çļîçķ ɱáŕķš îţ ŕéáðý ~~~~~~~~~~~]`;
+        return `[ðŕáƒţ, ýöûŕ çļîçķ ɱáŕķš îţ ŕéáðý ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮draft · your click marks it ready‬`;
+        return `‮draft, your click marks it ready‬`;
     }
-    return `draft · your click marks it ready`;
+    return `draft, your click marks it ready`;
   }
   function settleChangeDraftAgain() {
     switch (currentLanguage()) {
@@ -309487,130 +309453,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `الملاحظات · ${count}`;
+            return `الملاحظات ${count}`;
           case "one":
-            return `الملاحظات · ${count}`;
+            return `الملاحظات ${count}`;
           case "two":
-            return `الملاحظات · ${count}`;
+            return `الملاحظات ${count}`;
           case "few":
-            return `الملاحظات · ${count}`;
+            return `الملاحظات ${count}`;
           case "many":
-            return `الملاحظات · ${count}`;
+            return `الملاحظات ${count}`;
           default:
-            return `الملاحظات · ${count}`;
+            return `الملاحظات ${count}`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Připomínky · ${count}`;
+            return `Připomínky ${count}`;
           case "few":
-            return `Připomínky · ${count}`;
+            return `Připomínky ${count}`;
           case "many":
-            return `Připomínky · ${count}`;
+            return `Připomínky ${count}`;
           default:
-            return `Připomínky · ${count}`;
+            return `Připomínky ${count}`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Notizen · ${count}`;
+            return `Notizen ${count}`;
           default:
-            return `Notizen · ${count}`;
+            return `Notizen ${count}`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Notas · ${count}`;
+            return `Notas ${count}`;
           case "many":
-            return `Notas · ${count}`;
+            return `Notas ${count}`;
           default:
-            return `Notas · ${count}`;
+            return `Notas ${count}`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Notes · ${count}`;
+            return `Notes ${count}`;
           case "many":
-            return `Notes · ${count}`;
+            return `Notes ${count}`;
           default:
-            return `Notes · ${count}`;
+            return `Notes ${count}`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `メモ · ${count}`;
+            return `メモ ${count}`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `메모 · ${count}`;
+            return `메모 ${count}`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Uwagi · ${count}`;
+            return `Uwagi ${count}`;
           case "few":
-            return `Uwagi · ${count}`;
+            return `Uwagi ${count}`;
           case "many":
-            return `Uwagi · ${count}`;
+            return `Uwagi ${count}`;
           default:
-            return `Uwagi · ${count}`;
+            return `Uwagi ${count}`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Notas · ${count}`;
+            return `Notas ${count}`;
           case "many":
-            return `Notas · ${count}`;
+            return `Notas ${count}`;
           default:
-            return `Notas · ${count}`;
+            return `Notas ${count}`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `Пометки · ${count}`;
+            return `Пометки ${count}`;
           case "few":
-            return `Пометки · ${count}`;
+            return `Пометки ${count}`;
           case "many":
-            return `Пометки · ${count}`;
+            return `Пометки ${count}`;
           default:
-            return `Пометки · ${count}`;
+            return `Пометки ${count}`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `Ghi chú · ${count}`;
+            return `Ghi chú ${count}`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `批注 · ${count}`;
+            return `批注 ${count}`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `筆記 · ${count}`;
+            return `筆記 ${count}`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[Ñöţéš · ${count} ~~~]`;
+            return `[Ñöţéš ${count} ~~]`;
           default:
-            return `[Ñöţéš · ${count} ~~~]`;
+            return `[Ñöţéš ${count} ~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `‮Notes · ‬${count}`;
+            return `‮Notes ‬${count}`;
           default:
-            return `‮Notes · ‬${count}`;
+            return `‮Notes ‬${count}`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `Notes · ${count}`;
+        return `Notes ${count}`;
       default:
-        return `Notes · ${count}`;
+        return `Notes ${count}`;
     }
   }
   function shareOpenLink() {
@@ -312653,37 +312619,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellCommandSearchHint() {
     switch (currentLanguage()) {
       case "ar":
-        return `مفاتيح الأسهم للاختيار · Enter للتنفيذ · Escape للرجوع`;
+        return `مفاتيح الأسهم للاختيار Enter للتنفيذ Escape للرجوع`;
       case "cs":
-        return `Šipky vybírají · Enter spustí · Escape vrátí zpět`;
+        return `Šipky vybírají Enter spustí Escape vrátí zpět`;
       case "de":
-        return `Pfeiltasten wählen · Enter führt aus · Esc geht zurück`;
+        return `Pfeiltasten wählen Enter führt aus Esc geht zurück`;
       case "es":
-        return `Las flechas eligen · Enter ejecuta · Escape vuelve`;
+        return `Las flechas eligen Enter ejecuta Escape vuelve`;
       case "fr":
-        return `Flèches pour choisir · Enter pour exécuter · Esc pour revenir`;
+        return `Flèches pour choisir Enter pour exécuter Esc pour revenir`;
       case "ja":
-        return `矢印キーで選択 · Enter で実行 · Escape で戻る`;
+        return `矢印キーで選択 Enter で実行 Escape で戻る`;
       case "ko":
-        return `화살표 키로 고르기 · Enter로 실행 · Escape로 돌아가기`;
+        return `화살표 키로 고르기 Enter로 실행 Escape로 돌아가기`;
       case "pl":
-        return `Strzałki wybierają · Enter uruchamia · Escape cofa`;
+        return `Strzałki wybierają Enter uruchamia Escape cofa`;
       case "pt-BR":
-        return `Setas escolhem · Enter executa · Esc volta`;
+        return `Setas escolhem Enter executa Esc volta`;
       case "ru":
-        return `Стрелки — выбор · Enter — выполнить · Escape — назад`;
+        return `Стрелки — выбор Enter — выполнить Escape — назад`;
       case "vi":
-        return `Phím mũi tên chọn · Enter chạy · Escape quay lại`;
+        return `Phím mũi tên chọn Enter chạy Escape quay lại`;
       case "zh-Hans":
-        return `方向键选择 · Enter 运行 · Escape 返回`;
+        return `方向键选择 Enter 运行 Escape 返回`;
       case "zh-Hant":
-        return `方向鍵選擇 · Enter 執行 · Escape 返回`;
+        return `方向鍵選擇 Enter 執行 Escape 返回`;
       case "en-XA":
-        return `[Åŕŕöŵ ķéýš çĥööšé · Éñţéŕ ŕûñš · Éšçáþé ĝöéš ƀáçķ ~~~~~~~~~~~~~~~~~]`;
+        return `[Åŕŕöŵ ķéýš çĥööšé Éñţéŕ ŕûñš Éšçáþé ĝöéš ƀáçķ ~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Arrow keys choose · Enter runs · Escape goes back‬`;
+        return `‮Arrow keys choose Enter runs Escape goes back‬`;
     }
-    return `Arrow keys choose · Enter runs · Escape goes back`;
+    return `Arrow keys choose Enter runs Escape goes back`;
   }
   function shellCommandSearchLabel() {
     switch (currentLanguage()) {
@@ -315314,37 +315280,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellNextKeysHint() {
     switch (currentLanguage()) {
       case "ar":
-        return `Esc للإلغاء · أي مفتاح آخر يعمل كالمعتاد`;
+        return `Esc للإلغاء أي مفتاح آخر يعمل كالمعتاد`;
       case "cs":
-        return `Esc zruší · jiná klávesa funguje jako obvykle`;
+        return `Esc zruší jiná klávesa funguje jako obvykle`;
       case "de":
-        return `Esc bricht ab · jede andere Taste wirkt wie gewohnt`;
+        return `Esc bricht ab jede andere Taste wirkt wie gewohnt`;
       case "es":
-        return `Esc cancela · cualquier otra tecla actúa como siempre`;
+        return `Esc cancela cualquier otra tecla actúa como siempre`;
       case "fr":
-        return `Esc annule · une autre touche agit comme d’habitude`;
+        return `Esc annule une autre touche agit comme d’habitude`;
       case "ja":
-        return `Esc で取り消し · 他のキーは通常どおり動作`;
+        return `Esc で取り消し 他のキーは通常どおり動作`;
       case "ko":
-        return `Esc로 취소 · 다른 키는 평소대로 동작`;
+        return `Esc로 취소 다른 키는 평소대로 동작`;
       case "pl":
-        return `Esc anuluje · inny klawisz działa jak zwykle`;
+        return `Esc anuluje inny klawisz działa jak zwykle`;
       case "pt-BR":
-        return `Esc cancela · outra tecla age como de costume`;
+        return `Esc cancela outra tecla age como de costume`;
       case "ru":
-        return `Esc — отмена · другие клавиши работают как обычно`;
+        return `Esc — отмена другие клавиши работают как обычно`;
       case "vi":
-        return `Esc hủy · phím khác hoạt động như bình thường`;
+        return `Esc hủy phím khác hoạt động như bình thường`;
       case "zh-Hans":
-        return `Esc 取消 · 其他按键照常生效`;
+        return `Esc 取消 其他按键照常生效`;
       case "zh-Hant":
-        return `Esc 取消 · 按其他鍵則照常運作`;
+        return `Esc 取消 按其他鍵則照常運作`;
       case "en-XA":
-        return `[Éšç çáñçéļš · áñöţĥéŕ ķéý áçţš áš ûšûáļ ~~~~~~~~~~~~~]`;
+        return `[Éšç çáñçéļš áñöţĥéŕ ķéý áçţš áš ûšûáļ ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Esc cancels · another key acts as usual‬`;
+        return `‮Esc cancels another key acts as usual‬`;
     }
-    return `Esc cancels · another key acts as usual`;
+    return `Esc cancels another key acts as usual`;
   }
   function shellNextKeysLabel() {
     switch (currentLanguage()) {
@@ -315731,37 +315697,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const working = input2.working;
     switch (currentLanguage()) {
       case "ar":
-        return `${name} · ${waiting} بانتظارك · ${working} قيد العمل · ${idle} خامل`;
+        return `${name} ${waiting} بانتظارك ${working} قيد العمل ${idle} خامل`;
       case "cs":
-        return `${name} · čeká na vás: ${waiting} · probíhá: ${working} · nečinné: ${idle}`;
+        return `${name} čeká na vás: ${waiting} probíhá: ${working} nečinné: ${idle}`;
       case "de":
-        return `${name} · ${waiting} warten auf dich · ${working} in Arbeit · ${idle} im Leerlauf`;
+        return `${name} ${waiting} warten auf dich ${working} in Arbeit ${idle} im Leerlauf`;
       case "es":
-        return `${name} · ${waiting} esperándote · ${working} trabajando · ${idle} en reposo`;
+        return `${name} ${waiting} esperándote ${working} trabajando ${idle} en reposo`;
       case "fr":
-        return `${name} · ${waiting} en attente de vous · ${working} en cours · ${idle} au repos`;
+        return `${name} ${waiting} en attente de vous ${working} en cours ${idle} au repos`;
       case "ja":
-        return `${name} · ${waiting}件があなた待ち · ${working}件が作業中 · ${idle}件がアイドル`;
+        return `${name} ${waiting}件があなた待ち ${working}件が作業中 ${idle}件がアイドル`;
       case "ko":
-        return `${name} · 내 응답 대기 ${waiting} · 작업 중 ${working} · 유휴 ${idle}`;
+        return `${name} 내 응답 대기 ${waiting} 작업 중 ${working} 유휴 ${idle}`;
       case "pl":
-        return `${name} · czeka na ciebie: ${waiting} · pracuje: ${working} · bezczynne: ${idle}`;
+        return `${name} czeka na ciebie: ${waiting} pracuje: ${working} bezczynne: ${idle}`;
       case "pt-BR":
-        return `${name} · ${waiting} esperando por você · ${working} trabalhando · ${idle} ociosas`;
+        return `${name} ${waiting} esperando por você ${working} trabalhando ${idle} ociosas`;
       case "ru":
-        return `${name} · ждут вас: ${waiting} · в работе: ${working} · простаивают: ${idle}`;
+        return `${name} ждут вас: ${waiting} в работе: ${working} простаивают: ${idle}`;
       case "vi":
-        return `${name} · ${waiting} đang chờ bạn · ${working} đang làm · ${idle} đang nghỉ`;
+        return `${name} ${waiting} đang chờ bạn ${working} đang làm ${idle} đang nghỉ`;
       case "zh-Hans":
-        return `${name} · ${waiting} 个等你处理 · ${working} 个进行中 · ${idle} 个空闲`;
+        return `${name} ${waiting} 个等你处理 ${working} 个进行中 ${idle} 个空闲`;
       case "zh-Hant":
-        return `${name} · ${waiting} 項等你處理 · ${working} 項進行中 · ${idle} 項閒置`;
+        return `${name} ${waiting} 項等你處理 ${working} 項進行中 ${idle} 項閒置`;
       case "en-XA":
-        return `[${name} · ${waiting} ŵáîţîñĝ öñ ýöû · ${working} ŵöŕķîñĝ · ${idle} îðļé ~~~~~~~~~~~~~]`;
+        return `[${name} ${waiting} ŵáîţîñĝ öñ ýöû ${working} ŵöŕķîñĝ ${idle} îðļé ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${name}‮ · ‬${waiting}‮ waiting on you · ‬${working}‮ working · ‬${idle}‮ idle‬`;
+        return `${name}‮ ‬${waiting}‮ waiting on you ‬${working}‮ working ‬${idle}‮ idle‬`;
     }
-    return `${name} · ${waiting} waiting on you · ${working} working · ${idle} idle`;
+    return `${name} ${waiting} waiting on you ${working} working ${idle} idle`;
   }
   function shellProjectShowAll() {
     switch (currentLanguage()) {
@@ -316991,37 +316957,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function shellSettingSearchHint() {
     switch (currentLanguage()) {
       case "ar":
-        return `مفاتيح الأسهم للاختيار · Enter للفتح · Escape للرجوع`;
+        return `مفاتيح الأسهم للاختيار Enter للفتح Escape للرجوع`;
       case "cs":
-        return `Šipky vybírají · Enter otevře · Escape vrátí zpět`;
+        return `Šipky vybírají Enter otevře Escape vrátí zpět`;
       case "de":
-        return `Pfeiltasten wählen · Enter öffnet · Esc geht zurück`;
+        return `Pfeiltasten wählen Enter öffnet Esc geht zurück`;
       case "es":
-        return `Las flechas eligen · Enter abre · Escape vuelve`;
+        return `Las flechas eligen Enter abre Escape vuelve`;
       case "fr":
-        return `Flèches pour choisir · Enter pour ouvrir · Esc pour revenir`;
+        return `Flèches pour choisir Enter pour ouvrir Esc pour revenir`;
       case "ja":
-        return `矢印キーで選択 · Enter で開く · Escape で戻る`;
+        return `矢印キーで選択 Enter で開く Escape で戻る`;
       case "ko":
-        return `화살표 키로 고르기 · Enter로 열기 · Escape로 돌아가기`;
+        return `화살표 키로 고르기 Enter로 열기 Escape로 돌아가기`;
       case "pl":
-        return `Strzałki wybierają · Enter otwiera · Escape cofa`;
+        return `Strzałki wybierają Enter otwiera Escape cofa`;
       case "pt-BR":
-        return `Setas escolhem · Enter abre · Esc volta`;
+        return `Setas escolhem Enter abre Esc volta`;
       case "ru":
-        return `Стрелки — выбор · Enter — открыть · Escape — назад`;
+        return `Стрелки — выбор Enter — открыть Escape — назад`;
       case "vi":
-        return `Phím mũi tên chọn · Enter mở · Escape quay lại`;
+        return `Phím mũi tên chọn Enter mở Escape quay lại`;
       case "zh-Hans":
-        return `方向键选择 · Enter 打开 · Escape 返回`;
+        return `方向键选择 Enter 打开 Escape 返回`;
       case "zh-Hant":
-        return `方向鍵選擇 · Enter 開啟 · Escape 返回`;
+        return `方向鍵選擇 Enter 開啟 Escape 返回`;
       case "en-XA":
-        return `[Åŕŕöŵ ķéýš çĥööšé · Éñţéŕ öþéñš · Éšçáþé ĝöéš ƀáçķ ~~~~~~~~~~~~~~~~~]`;
+        return `[Åŕŕöŵ ķéýš çĥööšé Éñţéŕ öþéñš Éšçáþé ĝöéš ƀáçķ ~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Arrow keys choose · Enter opens · Escape goes back‬`;
+        return `‮Arrow keys choose Enter opens Escape goes back‬`;
     }
-    return `Arrow keys choose · Enter opens · Escape goes back`;
+    return `Arrow keys choose Enter opens Escape goes back`;
   }
   function shellSettingSearchLabel() {
     switch (currentLanguage()) {
@@ -322351,245 +322317,245 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `المؤجلة`;
       case "cs":
-        return `backlog`;
+        return `Backlog`;
       case "de":
         return `Backlog`;
       case "es":
-        return `pendientes`;
+        return `Pendientes`;
       case "fr":
-        return `réserve`;
+        return `Réserve`;
       case "ja":
         return `バックログ`;
       case "ko":
         return `백로그`;
       case "pl":
-        return `backlog`;
+        return `Backlog`;
       case "pt-BR":
-        return `backlog`;
+        return `Backlog`;
       case "ru":
-        return `бэклог`;
+        return `Бэклог`;
       case "vi":
-        return `kho chờ`;
+        return `Kho chờ`;
       case "zh-Hans":
         return `待办`;
       case "zh-Hant":
         return `待辦清單`;
       case "en-XA":
-        return `[ƀáçķļöĝ ~~~]`;
+        return `[Ɓáçķļöĝ ~~~]`;
       case "ar-XB":
-        return `‮backlog‬`;
+        return `‮Backlog‬`;
     }
-    return `backlog`;
+    return `Backlog`;
   }
   function taskGroupLanded() {
     switch (currentLanguage()) {
       case "ar":
-        return `دُمجت · 7 أيام`;
+        return `دُمجت، آخر 7 أيام`;
       case "cs":
-        return `hotovo · 7 d`;
+        return `Hotovo, posledních 7 dní`;
       case "de":
-        return `erledigt · 7 T.`;
+        return `Erledigt, letzte 7 Tage`;
       case "es":
-        return `terminadas · 7 d`;
+        return `Terminadas, últimos 7 días`;
       case "fr":
-        return `terminées · 7 j`;
+        return `Terminées, 7 derniers jours`;
       case "ja":
-        return `完了 · 7日`;
+        return `完了、過去7日間`;
       case "ko":
-        return `완료 · 7일`;
+        return `완료, 최근 7일`;
       case "pl":
-        return `gotowe · 7 dni`;
+        return `Gotowe, ostatnie 7 dni`;
       case "pt-BR":
-        return `concluídas · 7 d`;
+        return `Concluídas, últimos 7 dias`;
       case "ru":
-        return `готово · 7 д`;
+        return `Готово, за 7 дней`;
       case "vi":
-        return `xong · 7 ng`;
+        return `Xong, 7 ngày qua`;
       case "zh-Hans":
-        return `完成 · 7 天`;
+        return `完成，最近 7 天`;
       case "zh-Hant":
-        return `完成 · 7 天`;
+        return `完成，最近 7 天`;
       case "en-XA":
-        return `[ðöñé · 7ð ~~~]`;
+        return `[Ðöñé, ļášţ 7 ðáýš ~~~~~~]`;
       case "ar-XB":
-        return `‮done · 7d‬`;
+        return `‮Done, last 7 days‬`;
     }
-    return `done · 7d`;
+    return `Done, last 7 days`;
   }
   function taskGroupPutOffByYou() {
     switch (currentLanguage()) {
       case "ar":
         return `أجّلتَها`;
       case "cs":
-        return `odloženo vámi`;
+        return `Odloženo vámi`;
       case "de":
-        return `von dir verschoben`;
+        return `Von dir verschoben`;
       case "es":
-        return `pospuesto por ti`;
+        return `Pospuesto por ti`;
       case "fr":
-        return `reporté par vous`;
+        return `Reporté par vous`;
       case "ja":
         return `あなたが後回し`;
       case "ko":
         return `선장님이 미룸`;
       case "pl":
-        return `odroczone przez ciebie`;
+        return `Odroczone przez ciebie`;
       case "pt-BR":
-        return `adiado por você`;
+        return `Adiado por você`;
       case "ru":
-        return `отложено вами`;
+        return `Отложено вами`;
       case "vi":
-        return `bạn đã hoãn`;
+        return `Bạn đã hoãn`;
       case "zh-Hans":
         return `你已推迟`;
       case "zh-Hant":
         return `你已延後`;
       case "en-XA":
-        return `[þûţ öƒƒ ƀý ýöû ~~~~~]`;
+        return `[Þûţ öƒƒ ƀý ýöû ~~~~~]`;
       case "ar-XB":
-        return `‮put off by you‬`;
+        return `‮Put off by you‬`;
     }
-    return `put off by you`;
+    return `Put off by you`;
   }
   function taskGroupQueued() {
     switch (currentLanguage()) {
       case "ar":
         return `في قائمة الانتظار`;
       case "cs":
-        return `ve frontě`;
+        return `Ve frontě`;
       case "de":
-        return `eingereiht`;
+        return `Eingereiht`;
       case "es":
-        return `en cola`;
+        return `En cola`;
       case "fr":
-        return `en attente`;
+        return `En attente`;
       case "ja":
         return `待機中`;
       case "ko":
         return `대기열`;
       case "pl":
-        return `w kolejce`;
+        return `W kolejce`;
       case "pt-BR":
-        return `na fila`;
+        return `Na fila`;
       case "ru":
-        return `в очереди`;
+        return `В очереди`;
       case "vi":
-        return `đang xếp hàng`;
+        return `Đang xếp hàng`;
       case "zh-Hans":
         return `排队中`;
       case "zh-Hant":
         return `排入佇列`;
       case "en-XA":
-        return `[ǫûéûéð ~~]`;
+        return `[Ǫûéûéð ~~]`;
       case "ar-XB":
-        return `‮queued‬`;
+        return `‮Queued‬`;
     }
-    return `queued`;
+    return `Queued`;
   }
   function taskGroupWaiting() {
     switch (currentLanguage()) {
       case "ar":
         return `بانتظارك`;
       case "cs":
-        return `čeká na vás`;
+        return `Čeká na vás`;
       case "de":
-        return `wartet auf dich`;
+        return `Wartet auf dich`;
       case "es":
-        return `esperándote`;
+        return `Esperándote`;
       case "fr":
-        return `en attente de vous`;
+        return `En attente de vous`;
       case "ja":
         return `あなた待ち`;
       case "ko":
         return `선장님을 기다림`;
       case "pl":
-        return `czeka na ciebie`;
+        return `Czeka na ciebie`;
       case "pt-BR":
-        return `aguardando você`;
+        return `Aguardando você`;
       case "ru":
-        return `ждёт вас`;
+        return `Ждёт вас`;
       case "vi":
-        return `đang chờ bạn`;
+        return `Đang chờ bạn`;
       case "zh-Hans":
         return `等你处理`;
       case "zh-Hant":
         return `等你處理`;
       case "en-XA":
-        return `[ŵáîţîñĝ öñ ýöû ~~~~~]`;
+        return `[Ŵáîţîñĝ öñ ýöû ~~~~~]`;
       case "ar-XB":
-        return `‮waiting on you‬`;
+        return `‮Waiting on you‬`;
     }
-    return `waiting on you`;
+    return `Waiting on you`;
   }
   function taskGroupWaitingOnOthers() {
     switch (currentLanguage()) {
       case "ar":
         return `بانتظار الآخرين`;
       case "cs":
-        return `čeká na ostatní`;
+        return `Čeká na ostatní`;
       case "de":
-        return `wartet auf andere`;
+        return `Wartet auf andere`;
       case "es":
-        return `esperando a otros`;
+        return `Esperando a otros`;
       case "fr":
-        return `en attente d'autres personnes`;
+        return `En attente d'autres personnes`;
       case "ja":
         return `他の人待ち`;
       case "ko":
         return `다른 사람을 기다림`;
       case "pl":
-        return `czeka na innych`;
+        return `Czeka na innych`;
       case "pt-BR":
-        return `aguardando outras pessoas`;
+        return `Aguardando outras pessoas`;
       case "ru":
-        return `ждёт других`;
+        return `Ждёт других`;
       case "vi":
-        return `đang chờ người khác`;
+        return `Đang chờ người khác`;
       case "zh-Hans":
         return `等待他人`;
       case "zh-Hant":
         return `等待他人`;
       case "en-XA":
-        return `[ŵáîţîñĝ öñ öţĥéŕš ~~~~~~]`;
+        return `[Ŵáîţîñĝ öñ öţĥéŕš ~~~~~~]`;
       case "ar-XB":
-        return `‮waiting on others‬`;
+        return `‮Waiting on others‬`;
     }
-    return `waiting on others`;
+    return `Waiting on others`;
   }
   function taskGroupWorking() {
     switch (currentLanguage()) {
       case "ar":
         return `قيد العمل`;
       case "cs":
-        return `probíhá`;
+        return `Probíhá`;
       case "de":
-        return `in Arbeit`;
+        return `In Arbeit`;
       case "es":
-        return `trabajando`;
+        return `Trabajando`;
       case "fr":
-        return `en cours`;
+        return `En cours`;
       case "ja":
         return `作業中`;
       case "ko":
         return `작업 중`;
       case "pl":
-        return `w toku`;
+        return `W toku`;
       case "pt-BR":
-        return `trabalhando`;
+        return `Trabalhando`;
       case "ru":
-        return `в работе`;
+        return `В работе`;
       case "vi":
-        return `đang làm`;
+        return `Đang làm`;
       case "zh-Hans":
         return `处理中`;
       case "zh-Hant":
         return `進行中`;
       case "en-XA":
-        return `[ŵöŕķîñĝ ~~~]`;
+        return `[Ŵöŕķîñĝ ~~~]`;
       case "ar-XB":
-        return `‮working‬`;
+        return `‮Working‬`;
     }
-    return `working`;
+    return `Working`;
   }
   function taskHandedToFirstmate(input2) {
     const task = input2.task;
@@ -326007,110 +325973,110 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function taskStatusStepPutOff() {
     switch (currentLanguage()) {
       case "ar":
-        return `مؤجَّلة · لم يُضبط شيء لإعادة بطاقتها`;
+        return `مؤجَّلة. لم يُضبط شيء لإعادة بطاقتها`;
       case "cs":
-        return `Odloženo · návrat karty není nijak nastaven`;
+        return `Odloženo. Návrat karty není nijak nastaven`;
       case "de":
-        return `Verschoben · nichts ist eingestellt, um ihre Karte zurückzubringen`;
+        return `Verschoben. Nichts ist eingestellt, um ihre Karte zurückzubringen`;
       case "es":
-        return `Pospuesto · nada está configurado para traer su tarjeta de vuelta`;
+        return `Pospuesto. Nada está configurado para traer su tarjeta de vuelta`;
       case "fr":
-        return `Reportée · rien n'est prévu pour ramener sa carte`;
+        return `Reportée. Rien n'est prévu pour ramener sa carte`;
       case "ja":
-        return `後回し · カードを戻す設定はありません`;
+        return `後回し。カードを戻す設定はありません`;
       case "ko":
-        return `미룸 · 카드를 다시 띄울 설정이 없어요`;
+        return `미룸. 카드를 다시 띄울 설정이 없어요`;
       case "pl":
-        return `Przełożone · nic nie przywróci jego karty`;
+        return `Przełożone. Nic nie przywróci jego karty`;
       case "pt-BR":
-        return `Adiado · nada está configurado para trazer o cartão de volta`;
+        return `Adiado. Nada está configurado para trazer o cartão de volta`;
       case "ru":
-        return `Отложено · ничего не настроено, чтобы вернуть карточку`;
+        return `Отложено. Ничего не настроено, чтобы вернуть карточку`;
       case "vi":
-        return `Đã hoãn · chưa đặt gì để đưa thẻ trở lại`;
+        return `Đã hoãn. Chưa đặt gì để đưa thẻ trở lại`;
       case "zh-Hans":
-        return `已推迟 · 没有设置任何内容让卡片回来`;
+        return `已推迟。没有设置任何内容让卡片回来`;
       case "zh-Hant":
-        return `已延後 · 沒有設定任何內容讓卡片回來`;
+        return `已延後。沒有設定任何內容讓卡片回來`;
       case "en-XA":
-        return `[Þûţ öƒƒ · ñöţĥîñĝ îš šéţ ţö ƀŕîñĝ îţš çáŕð ƀáçķ ~~~~~~~~~~~~~~~~]`;
+        return `[Þûţ öƒƒ. Ñöţĥîñĝ îš šéţ ţö ƀŕîñĝ îţš çáŕð ƀáçķ ~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Put off · nothing is set to bring its card back‬`;
+        return `‮Put off. Nothing is set to bring its card back‬`;
     }
-    return `Put off · nothing is set to bring its card back`;
+    return `Put off. Nothing is set to bring its card back`;
   }
   function taskStatusStoppedByCrewmate(input2) {
     const why = input2.why;
     switch (currentLanguage()) {
       case "ar":
-        return `أوقفها فرد الطاقم · ${why}`;
+        return `أوقفها فرد الطاقم: ${why}`;
       case "cs":
-        return `Zastaveno jeho členem posádky · ${why}`;
+        return `Zastaveno jeho členem posádky: ${why}`;
       case "de":
-        return `Von ihrem Crewmitglied gestoppt · ${why}`;
+        return `Von ihrem Crewmitglied gestoppt: ${why}`;
       case "es":
-        return `Detenida por su tripulante · ${why}`;
+        return `Detenida por su tripulante: ${why}`;
       case "fr":
-        return `Arrêtée par son équipier · ${why}`;
+        return `Arrêtée par son équipier : ${why}`;
       case "ja":
-        return `担当の乗組員が停止 · ${why}`;
+        return `担当の乗組員が停止：${why}`;
       case "ko":
-        return `담당 선원이 중지함 · ${why}`;
+        return `담당 선원이 중지함: ${why}`;
       case "pl":
-        return `Zatrzymane przez członka załogi · ${why}`;
+        return `Zatrzymane przez członka załogi: ${why}`;
       case "pt-BR":
-        return `Parada pelo tripulante dela · ${why}`;
+        return `Parada pelo tripulante dela: ${why}`;
       case "ru":
-        return `Остановлена членом экипажа · ${why}`;
+        return `Остановлена членом экипажа: ${why}`;
       case "vi":
-        return `Thủy thủ của tác vụ đã dừng · ${why}`;
+        return `Thủy thủ của tác vụ đã dừng: ${why}`;
       case "zh-Hans":
-        return `由它的船员停止 · ${why}`;
+        return `由它的船员停止：${why}`;
       case "zh-Hant":
-        return `由它的船員停止 · ${why}`;
+        return `由它的船員停止：${why}`;
       case "en-XA":
-        return `[Šţöþþéð ƀý îţš çŕéŵɱáţé · ${why} ~~~~~~~~~]`;
+        return `[Šţöþþéð ƀý îţš çŕéŵɱáţé: ${why} ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Stopped by its crewmate · ‬${why}`;
+        return `‮Stopped by its crewmate: ‬${why}`;
     }
-    return `Stopped by its crewmate · ${why}`;
+    return `Stopped by its crewmate: ${why}`;
   }
   function taskStatusStoppedByReview(input2) {
     const review = input2.review;
     const why = input2.why;
     switch (currentLanguage()) {
       case "ar":
-        return `أوقفتها المراجعة ${review} · ${why}`;
+        return `أوقفتها المراجعة ${review}: ${why}`;
       case "cs":
-        return `Zastaveno jeho posouzením ${review} · ${why}`;
+        return `Zastaveno jeho posouzením ${review}: ${why}`;
       case "de":
-        return `Von ihrem Review ${review} gestoppt · ${why}`;
+        return `Von ihrem Review ${review} gestoppt: ${why}`;
       case "es":
-        return `Detenida por su revisión ${review} · ${why}`;
+        return `Detenida por su revisión ${review}: ${why}`;
       case "fr":
-        return `Arrêtée par sa revue ${review} · ${why}`;
+        return `Arrêtée par sa revue ${review} : ${why}`;
       case "ja":
-        return `レビュー ${review} が停止 · ${why}`;
+        return `レビュー ${review} が停止：${why}`;
       case "ko":
-        return `검토 ${review}이(가) 중지함 · ${why}`;
+        return `검토 ${review}이(가) 중지함: ${why}`;
       case "pl":
-        return `Zatrzymane przez recenzję ${review} · ${why}`;
+        return `Zatrzymane przez recenzję ${review}: ${why}`;
       case "pt-BR":
-        return `Parada pela revisão ${review} · ${why}`;
+        return `Parada pela revisão ${review}: ${why}`;
       case "ru":
-        return `Остановлена ревью ${review} · ${why}`;
+        return `Остановлена ревью ${review}: ${why}`;
       case "vi":
-        return `Lượt rà soát ${review} đã dừng · ${why}`;
+        return `Lượt rà soát ${review} đã dừng: ${why}`;
       case "zh-Hans":
-        return `由它的审查 ${review} 停止 · ${why}`;
+        return `由它的审查 ${review} 停止：${why}`;
       case "zh-Hant":
-        return `由它的審查 ${review} 停止 · ${why}`;
+        return `由它的審查 ${review} 停止：${why}`;
       case "en-XA":
-        return `[Šţöþþéð ƀý îţš ŕéṽîéŵ ${review} · ${why} ~~~~~~~~~]`;
+        return `[Šţöþþéð ƀý îţš ŕéṽîéŵ ${review}: ${why} ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Stopped by its review ‬${review}‮ · ‬${why}`;
+        return `‮Stopped by its review ‬${review}‮: ‬${why}`;
     }
-    return `Stopped by its review ${review} · ${why}`;
+    return `Stopped by its review ${review}: ${why}`;
   }
   function taskStatusSwitchingModel() {
     switch (currentLanguage()) {
@@ -327290,37 +327256,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `العمل في الخلفية · قيد التشغيل منذ ${time2}`;
+        return `العمل في الخلفية، قيد التشغيل منذ ${time2}`;
       case "cs":
-        return `Práce na pozadí · běží od ${time2}`;
+        return `Práce na pozadí, běží od ${time2}`;
       case "de":
-        return `Hintergrundarbeit · läuft seit ${time2}`;
+        return `Hintergrundarbeit, läuft seit ${time2}`;
       case "es":
-        return `Trabajo en segundo plano · en ejecución desde ${time2}`;
+        return `Trabajo en segundo plano, en ejecución desde ${time2}`;
       case "fr":
-        return `Travail en arrière-plan · en cours depuis ${time2}`;
+        return `Travail en arrière-plan, en cours depuis ${time2}`;
       case "ja":
-        return `バックグラウンド処理 · ${time2} から実行中`;
+        return `バックグラウンド処理、${time2} から実行中`;
       case "ko":
-        return `백그라운드 작업 · ${time2}부터 실행 중`;
+        return `백그라운드 작업, ${time2}부터 실행 중`;
       case "pl":
-        return `Praca w tle · trwa od ${time2}`;
+        return `Praca w tle, trwa od ${time2}`;
       case "pt-BR":
-        return `Trabalho em segundo plano · em execução desde ${time2}`;
+        return `Trabalho em segundo plano, em execução desde ${time2}`;
       case "ru":
-        return `Фоновая работа · выполняется с ${time2}`;
+        return `Фоновая работа, выполняется с ${time2}`;
       case "vi":
-        return `Công việc chạy nền · đang chạy từ ${time2}`;
+        return `Công việc chạy nền, đang chạy từ ${time2}`;
       case "zh-Hans":
-        return `后台工作 · 自 ${time2} 起运行`;
+        return `后台工作，自 ${time2} 起运行`;
       case "zh-Hant":
-        return `背景工作 · 自 ${time2} 起執行中`;
+        return `背景工作，自 ${time2} 起執行中`;
       case "en-XA":
-        return `[Ɓáçķĝŕöûñð ŵöŕķ · ŕûññîñĝ šîñçé ${time2} ~~~~~~~~~~~]`;
+        return `[Ɓáçķĝŕöûñð ŵöŕķ, ŕûññîñĝ šîñçé ${time2} ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Background work · running since ‬${time2}`;
+        return `‮Background work, running since ‬${time2}`;
     }
-    return `Background work · running since ${time2}`;
+    return `Background work, running since ${time2}`;
   }
   function taskWaitChainUntil(input2) {
     const end = input2.end;
@@ -327328,111 +327294,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `بانتظار ${on} · ${end} ينتظر حتى ${time2}`;
+        return `بانتظار ${on}. ${end} ينتظر حتى ${time2}`;
       case "cs":
-        return `Čeká na úkol ${on} · úkol ${end} čeká do ${time2}`;
+        return `Čeká na úkol ${on}. Úkol ${end} čeká do ${time2}`;
       case "de":
-        return `Wartet auf ${on} · ${end} wartet bis ${time2}`;
+        return `Wartet auf ${on}. ${end} wartet bis ${time2}`;
       case "es":
-        return `Esperando a ${on} · ${end} espera hasta ${time2}`;
+        return `Esperando a ${on}. ${end} espera hasta ${time2}`;
       case "fr":
-        return `Attend ${on} · ${end} attend jusqu’à ${time2}`;
+        return `Attend ${on}. ${end} attend jusqu’à ${time2}`;
       case "ja":
-        return `${on} 待ち · ${end} は ${time2} まで待機`;
+        return `${on} 待ち。${end} は ${time2} まで待機`;
       case "ko":
-        return `${on} 기다리는 중 · ${end}은(는) ${time2}까지 대기`;
+        return `${on} 기다리는 중. ${end}은(는) ${time2}까지 대기`;
       case "pl":
-        return `Czeka na ${on} · ${end} czeka do ${time2}`;
+        return `Czeka na ${on}. ${end} czeka do ${time2}`;
       case "pt-BR":
-        return `Aguardando ${on} · ${end} aguarda até ${time2}`;
+        return `Aguardando ${on}. ${end} aguarda até ${time2}`;
       case "ru":
-        return `Ждёт ${on} · ${end} ждёт до ${time2}`;
+        return `Ждёт ${on}. ${end} ждёт до ${time2}`;
       case "vi":
-        return `Đang chờ ${on} · ${end} chờ đến ${time2}`;
+        return `Đang chờ ${on}. ${end} chờ đến ${time2}`;
       case "zh-Hans":
-        return `正在等待 ${on} · ${end} 等到 ${time2}`;
+        return `正在等待 ${on}。${end} 等到 ${time2}`;
       case "zh-Hant":
-        return `正在等待 ${on} · ${end} 等到 ${time2}`;
+        return `正在等待 ${on}。${end} 等到 ${time2}`;
       case "en-XA":
-        return `[Ŵáîţîñĝ öñ ${on} · ${end} ŵáîţš ûñţîļ ${time2} ~~~~~~~~~]`;
+        return `[Ŵáîţîñĝ öñ ${on}. ${end} ŵáîţš ûñţîļ ${time2} ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Waiting on ‬${on}‮ · ‬${end}‮ waits until ‬${time2}`;
+        return `‮Waiting on ‬${on}‮. ‬${end}‮ waits until ‬${time2}`;
     }
-    return `Waiting on ${on} · ${end} waits until ${time2}`;
+    return `Waiting on ${on}. ${end} waits until ${time2}`;
   }
   function taskWaitChainUpdate(input2) {
     const end = input2.end;
     const on = input2.on;
     switch (currentLanguage()) {
       case "ar":
-        return `بانتظار ${on} · ${end} ينتظر تحديث التطبيق`;
+        return `بانتظار ${on}. ${end} ينتظر تحديث التطبيق`;
       case "cs":
-        return `Čeká na úkol ${on} · úkol ${end} čeká na aktualizaci aplikace`;
+        return `Čeká na úkol ${on}. Úkol ${end} čeká na aktualizaci aplikace`;
       case "de":
-        return `Wartet auf ${on} · ${end} wartet auf ein App-Update`;
+        return `Wartet auf ${on}. ${end} wartet auf ein App-Update`;
       case "es":
-        return `Esperando a ${on} · ${end} espera una actualización de la app`;
+        return `Esperando a ${on}. ${end} espera una actualización de la app`;
       case "fr":
-        return `Attend ${on} · ${end} attend une mise à jour de l’app`;
+        return `Attend ${on}. ${end} attend une mise à jour de l’app`;
       case "ja":
-        return `${on} 待ち · ${end} はアプリのアップデート待ち`;
+        return `${on} 待ち。${end} はアプリのアップデート待ち`;
       case "ko":
-        return `${on} 기다리는 중 · ${end}은(는) 앱 업데이트 대기`;
+        return `${on} 기다리는 중. ${end}은(는) 앱 업데이트 대기`;
       case "pl":
-        return `Czeka na ${on} · ${end} czeka na aktualizację aplikacji`;
+        return `Czeka na ${on}. ${end} czeka na aktualizację aplikacji`;
       case "pt-BR":
-        return `Aguardando ${on} · ${end} aguarda uma atualização do app`;
+        return `Aguardando ${on}. ${end} aguarda uma atualização do app`;
       case "ru":
-        return `Ждёт ${on} · ${end} ждёт обновления приложения`;
+        return `Ждёт ${on}. ${end} ждёт обновления приложения`;
       case "vi":
-        return `Đang chờ ${on} · ${end} chờ cập nhật ứng dụng`;
+        return `Đang chờ ${on}. ${end} chờ cập nhật ứng dụng`;
       case "zh-Hans":
-        return `正在等待 ${on} · ${end} 在等待应用更新`;
+        return `正在等待 ${on}。${end} 在等待应用更新`;
       case "zh-Hant":
-        return `正在等待 ${on} · ${end} 在等待應用程式更新`;
+        return `正在等待 ${on}。${end} 在等待應用程式更新`;
       case "en-XA":
-        return `[Ŵáîţîñĝ öñ ${on} · ${end} ŵáîţš ƒöŕ áñ áþþ ûþðáţé ~~~~~~~~~~~~~]`;
+        return `[Ŵáîţîñĝ öñ ${on}. ${end} ŵáîţš ƒöŕ áñ áþþ ûþðáţé ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Waiting on ‬${on}‮ · ‬${end}‮ waits for an app update‬`;
+        return `‮Waiting on ‬${on}‮. ‬${end}‮ waits for an app update‬`;
     }
-    return `Waiting on ${on} · ${end} waits for an app update`;
+    return `Waiting on ${on}. ${end} waits for an app update`;
   }
   function taskWaitChainVia(input2) {
     const end = input2.end;
     const on = input2.on;
     switch (currentLanguage()) {
       case "ar":
-        return `بانتظار ${on} · الذي ينتظر ${end}`;
+        return `بانتظار ${on}، الذي ينتظر ${end}`;
       case "cs":
-        return `Čeká na úkol ${on} · ten čeká na úkol ${end}`;
+        return `Čeká na úkol ${on}, ten čeká na úkol ${end}`;
       case "de":
-        return `Wartet auf ${on} · das auf ${end} wartet`;
+        return `Wartet auf ${on}, das auf ${end} wartet`;
       case "es":
-        return `Esperando a ${on} · que espera a ${end}`;
+        return `Esperando a ${on}, que espera a ${end}`;
       case "fr":
-        return `Attend ${on} · qui attend ${end}`;
+        return `Attend ${on}, qui attend ${end}`;
       case "ja":
-        return `${on} 待ち · その先は ${end} 待ち`;
+        return `${on} 待ち、その先は ${end} 待ち`;
       case "ko":
-        return `${on} 기다리는 중 · 그 작업은 ${end} 대기`;
+        return `${on} 기다리는 중, 그 작업은 ${end} 대기`;
       case "pl":
-        return `Czeka na ${on} · a to czeka na ${end}`;
+        return `Czeka na ${on}, a to czeka na ${end}`;
       case "pt-BR":
-        return `Aguardando ${on} · que aguarda ${end}`;
+        return `Aguardando ${on}, que aguarda ${end}`;
       case "ru":
-        return `Ждёт ${on} · а та ждёт ${end}`;
+        return `Ждёт ${on}, а та ждёт ${end}`;
       case "vi":
-        return `Đang chờ ${on} · đang chờ ${end}`;
+        return `Đang chờ ${on}, đang chờ ${end}`;
       case "zh-Hans":
-        return `正在等待 ${on} · 它在等待 ${end}`;
+        return `正在等待 ${on}，它在等待 ${end}`;
       case "zh-Hant":
-        return `正在等待 ${on} · 它在等待 ${end}`;
+        return `正在等待 ${on}，它在等待 ${end}`;
       case "en-XA":
-        return `[Ŵáîţîñĝ öñ ${on} · ŵĥîçĥ ŵáîţš öñ ${end} ~~~~~~~~~~]`;
+        return `[Ŵáîţîñĝ öñ ${on}, ŵĥîçĥ ŵáîţš öñ ${end} ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Waiting on ‬${on}‮ · which waits on ‬${end}`;
+        return `‮Waiting on ‬${on}‮, which waits on ‬${end}`;
     }
-    return `Waiting on ${on} · which waits on ${end}`;
+    return `Waiting on ${on}, which waits on ${end}`;
   }
   function taskWaitNotStarted(input2) {
     const task = input2.task;
@@ -327511,73 +327477,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const time2 = input2.time;
     switch (currentLanguage()) {
       case "ar":
-        return `بانتظار ${on} · الذي ينتظر حتى ${time2}`;
+        return `بانتظار ${on}، الذي ينتظر حتى ${time2}`;
       case "cs":
-        return `Čeká na úkol ${on} · ten čeká do ${time2}`;
+        return `Čeká na úkol ${on}, ten čeká do ${time2}`;
       case "de":
-        return `Wartet auf ${on} · das wartet bis ${time2}`;
+        return `Wartet auf ${on}. Das wartet bis ${time2}`;
       case "es":
-        return `Esperando a ${on} · espera hasta ${time2}`;
+        return `Esperando a ${on}. Espera hasta ${time2}`;
       case "fr":
-        return `Attend ${on} · qui attend jusqu’à ${time2}`;
+        return `Attend ${on}, qui attend jusqu’à ${time2}`;
       case "ja":
-        return `${on} 待ち · ${time2} まで待機`;
+        return `${on} 待ち。${time2} まで待機`;
       case "ko":
-        return `${on} 기다리는 중 · ${time2}까지 대기`;
+        return `${on} 기다리는 중. ${time2}까지 대기`;
       case "pl":
-        return `Czeka na ${on} · a to czeka do ${time2}`;
+        return `Czeka na ${on}, a to czeka do ${time2}`;
       case "pt-BR":
-        return `Aguardando ${on} · que aguarda até ${time2}`;
+        return `Aguardando ${on}, que aguarda até ${time2}`;
       case "ru":
-        return `Ждёт ${on} · она ждёт до ${time2}`;
+        return `Ждёт ${on}. Она ждёт до ${time2}`;
       case "vi":
-        return `Đang chờ ${on} · chờ đến ${time2}`;
+        return `Đang chờ ${on}. Chờ đến ${time2}`;
       case "zh-Hans":
-        return `正在等待 ${on} · 它等到 ${time2}`;
+        return `正在等待 ${on}。它等到 ${time2}`;
       case "zh-Hant":
-        return `正在等待 ${on} · 它等到 ${time2}`;
+        return `正在等待 ${on}。它等到 ${time2}`;
       case "en-XA":
-        return `[Ŵáîţîñĝ öñ ${on} · îţ ŵáîţš ûñţîļ ${time2} ~~~~~~~~~~]`;
+        return `[Ŵáîţîñĝ öñ ${on}. Îţ ŵáîţš ûñţîļ ${time2} ~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Waiting on ‬${on}‮ · it waits until ‬${time2}`;
+        return `‮Waiting on ‬${on}‮. It waits until ‬${time2}`;
     }
-    return `Waiting on ${on} · it waits until ${time2}`;
+    return `Waiting on ${on}. It waits until ${time2}`;
   }
   function taskWaitOnUpdate(input2) {
     const on = input2.on;
     switch (currentLanguage()) {
       case "ar":
-        return `بانتظار ${on} · الذي ينتظر تحديث التطبيق`;
+        return `بانتظار ${on}، الذي ينتظر تحديث التطبيق`;
       case "cs":
-        return `Čeká na úkol ${on} · ten čeká na aktualizaci aplikace`;
+        return `Čeká na úkol ${on}, ten čeká na aktualizaci aplikace`;
       case "de":
-        return `Wartet auf ${on} · das wartet auf ein App-Update`;
+        return `Wartet auf ${on}. Das wartet auf ein App-Update`;
       case "es":
-        return `Esperando a ${on} · espera una actualización de la app`;
+        return `Esperando a ${on}. Espera una actualización de la app`;
       case "fr":
-        return `Attend ${on} · qui attend une mise à jour de l’app`;
+        return `Attend ${on}, qui attend une mise à jour de l’app`;
       case "ja":
-        return `${on} 待ち · アプリのアップデート待ち`;
+        return `${on} 待ち。アプリのアップデート待ち`;
       case "ko":
-        return `${on} 기다리는 중 · 앱 업데이트 대기`;
+        return `${on} 기다리는 중. 앱 업데이트 대기`;
       case "pl":
-        return `Czeka na ${on} · a to czeka na aktualizację aplikacji`;
+        return `Czeka na ${on}, a to czeka na aktualizację aplikacji`;
       case "pt-BR":
-        return `Aguardando ${on} · que aguarda uma atualização do app`;
+        return `Aguardando ${on}, que aguarda uma atualização do app`;
       case "ru":
-        return `Ждёт ${on} · она ждёт обновления приложения`;
+        return `Ждёт ${on}. Она ждёт обновления приложения`;
       case "vi":
-        return `Đang chờ ${on} · chờ cập nhật ứng dụng`;
+        return `Đang chờ ${on}. Chờ cập nhật ứng dụng`;
       case "zh-Hans":
-        return `正在等待 ${on} · 它在等待应用更新`;
+        return `正在等待 ${on}。它在等待应用更新`;
       case "zh-Hant":
-        return `正在等待 ${on} · 它在等待應用程式更新`;
+        return `正在等待 ${on}。它在等待應用程式更新`;
       case "en-XA":
-        return `[Ŵáîţîñĝ öñ ${on} · îţ ŵáîţš ƒöŕ áñ áþþ ûþðáţé ~~~~~~~~~~~~~~]`;
+        return `[Ŵáîţîñĝ öñ ${on}. Îţ ŵáîţš ƒöŕ áñ áþþ ûþðáţé ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Waiting on ‬${on}‮ · it waits for an app update‬`;
+        return `‮Waiting on ‬${on}‮. It waits for an app update‬`;
     }
-    return `Waiting on ${on} · it waits for an app update`;
+    return `Waiting on ${on}. It waits for an app update`;
   }
   function terminalStepClose() {
     switch (currentLanguage()) {
@@ -329275,37 +329241,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const key = input2.key;
     switch (currentLanguage()) {
       case "ar":
-        return `الصوت مكتوم · ${key} الأيمن يفتح الميكروفون`;
+        return `الصوت مكتوم، ${key} الأيمن يفتح الميكروفون`;
       case "cs":
-        return `Ztlumeno · pravá klávesa ${key} zapne mikrofon`;
+        return `Ztlumeno, pravá klávesa ${key} zapne mikrofon`;
       case "de":
-        return `Stumm · rechte ${key} öffnet das Mikrofon`;
+        return `Stumm, rechte ${key} öffnet das Mikrofon`;
       case "es":
-        return `Silenciado · ${key} derecha abre el micrófono`;
+        return `Silenciado, ${key} derecha abre el micrófono`;
       case "fr":
-        return `Micro coupé · ${key} droite ouvre le micro`;
+        return `Micro coupé, ${key} droite ouvre le micro`;
       case "ja":
-        return `ミュート中 · 右 ${key} でマイクが入ります`;
+        return `ミュート中、右 ${key} でマイクが入ります`;
       case "ko":
-        return `음소거됨 · 오른쪽 ${key} 키로 마이크 켜기`;
+        return `음소거됨, 오른쪽 ${key} 키로 마이크 켜기`;
       case "pl":
-        return `Mikrofon wyciszony · prawy ${key} go włącza`;
+        return `Mikrofon wyciszony, prawy ${key} go włącza`;
       case "pt-BR":
-        return `Silenciado · o ${key} direito abre o microfone`;
+        return `Silenciado, o ${key} direito abre o microfone`;
       case "ru":
-        return `Микрофон выключен · правый ${key} включает его`;
+        return `Микрофон выключен, правый ${key} включает его`;
       case "vi":
-        return `Đã tắt tiếng · phím ${key} phải mở micro`;
+        return `Đã tắt tiếng, phím ${key} phải mở micro`;
       case "zh-Hans":
-        return `已静音 · 右侧 ${key} 可打开麦克风`;
+        return `已静音，右侧 ${key} 可打开麦克风`;
       case "zh-Hant":
-        return `已靜音 · 右側 ${key} 可開啟麥克風`;
+        return `已靜音，右側 ${key} 可開啟麥克風`;
       case "en-XA":
-        return `[Ṁûţéð · ŕîĝĥţ ${key} öþéñš ţĥé ɱîçŕöþĥöñé ~~~~~~~~~~~~]`;
+        return `[Ṁûţéð, ŕîĝĥţ ${key} öþéñš ţĥé ɱîçŕöþĥöñé ~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Muted · right ‬${key}‮ opens the microphone‬`;
+        return `‮Muted, right ‬${key}‮ opens the microphone‬`;
     }
-    return `Muted · right ${key} opens the microphone`;
+    return `Muted, right ${key} opens the microphone`;
   }
   function uiCallSpoken() {
     switch (currentLanguage()) {
@@ -330416,37 +330382,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function uiCardPutEveryCardAsideRest() {
     switch (currentLanguage()) {
       case "ar":
-        return `وضع كل البطاقات جانبًا · كلٌّ منها ينتظر في المهام ويعود عندما يتغيّر`;
+        return `وضع كل البطاقات جانبًا كلٌّ منها ينتظر في المهام ويعود عندما يتغيّر`;
       case "cs":
-        return `Dát všechny karty stranou · každá čeká v Úkolech a vrátí se, až se změní`;
+        return `Dát všechny karty stranou každá čeká v Úkolech a vrátí se, až se změní`;
       case "de":
-        return `Alle Karten beiseitelegen · jede wartet in Aufgaben, kommt zurück, sobald sich etwas ändert`;
+        return `Alle Karten beiseitelegen jede wartet in Aufgaben, kommt zurück, sobald sich etwas ändert`;
       case "es":
-        return `Apartar todas las tarjetas · cada una espera en Tareas y vuelve cuando cambie`;
+        return `Apartar todas las tarjetas cada una espera en Tareas y vuelve cuando cambie`;
       case "fr":
-        return `Mettre toutes les cartes de côté · chacune attend dans Tâches, revient dès qu’elle change`;
+        return `Mettre toutes les cartes de côté chacune attend dans Tâches, revient dès qu’elle change`;
       case "ja":
-        return `すべてのカードを脇に置く · 各カードはタスクで待機し、変化があると戻ります`;
+        return `すべてのカードを脇に置く 各カードはタスクで待機し、変化があると戻ります`;
       case "ko":
-        return `모든 카드 치워 두기 · 각 카드는 작업에서 기다리다가 바뀌면 다시 나와요`;
+        return `모든 카드 치워 두기 각 카드는 작업에서 기다리다가 바뀌면 다시 나와요`;
       case "pl":
-        return `Odłóż wszystkie karty na bok · każda czeka w Zadaniach i wróci, gdy się zmieni`;
+        return `Odłóż wszystkie karty na bok każda czeka w Zadaniach i wróci, gdy się zmieni`;
       case "pt-BR":
-        return `Deixar todos os cartões de lado · cada um aguarda em Tarefas, volta quando mudar`;
+        return `Deixar todos os cartões de lado cada um aguarda em Tarefas, volta quando mudar`;
       case "ru":
-        return `Убрать все карточки в сторону · каждая ждёт в Задачах и вернётся, когда изменится`;
+        return `Убрать все карточки в сторону каждая ждёт в Задачах и вернётся, когда изменится`;
       case "vi":
-        return `Gác tất cả thẻ sang một bên · mỗi thẻ chờ trong Tác vụ và quay lại khi có thay đổi`;
+        return `Gác tất cả thẻ sang một bên mỗi thẻ chờ trong Tác vụ và quay lại khi có thay đổi`;
       case "zh-Hans":
-        return `把所有卡片放到一边 · 每张都在任务中等候，有变化时再回来`;
+        return `把所有卡片放到一边 每张都在任务中等候，有变化时再回来`;
       case "zh-Hant":
-        return `把所有卡片放到一旁 · 每張都留在任務中，有變動時再回來`;
+        return `把所有卡片放到一旁 每張都留在任務中，有變動時再回來`;
       case "en-XA":
-        return `[Þûţ éṽéŕý çáŕð ášîðé · éáçĥ ŵáîţš îñ Ţášķš, ƀáçķ ŵĥéñ îţ çĥáñĝéš ~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Þûţ éṽéŕý çáŕð ášîðé éáçĥ ŵáîţš îñ Ţášķš, ƀáçķ ŵĥéñ îţ çĥáñĝéš ~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Put every card aside · each waits in Tasks, back when it changes‬`;
+        return `‮Put every card aside each waits in Tasks, back when it changes‬`;
     }
-    return `Put every card aside · each waits in Tasks, back when it changes`;
+    return `Put every card aside each waits in Tasks, back when it changes`;
   }
   function uiCardRestore() {
     switch (currentLanguage()) {
@@ -331709,109 +331675,109 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const size = input2.size;
     switch (currentLanguage()) {
       case "ar":
-        return `${size} · ملائمة للمساحة · انقر أو اضغط Z لعرض 1:1`;
+        return `${size} ملائمة للمساحة انقر أو اضغط Z لعرض 1:1`;
       case "cs":
-        return `${size} · přizpůsobeno · klikněte nebo Z pro 1:1`;
+        return `${size} přizpůsobeno klikněte nebo Z pro 1:1`;
       case "de":
-        return `${size} · eingepasst · klicken oder Z für 1:1`;
+        return `${size} eingepasst klicken oder Z für 1:1`;
       case "es":
-        return `${size} · ajustada · haz clic o pulsa Z para 1:1`;
+        return `${size} ajustada haz clic o pulsa Z para 1:1`;
       case "fr":
-        return `${size} · ajustée · cliquez ou appuyez sur Z pour 1:1`;
+        return `${size} ajustée cliquez ou appuyez sur Z pour 1:1`;
       case "ja":
-        return `${size} · 画面に合わせて表示 · クリックまたは Z で 1:1`;
+        return `${size} 画面に合わせて表示 クリックまたは Z で 1:1`;
       case "ko":
-        return `${size} · 맞춤 · 클릭하거나 Z를 눌러 1:1`;
+        return `${size} 맞춤 클릭하거나 Z를 눌러 1:1`;
       case "pl":
-        return `${size} · dopasowany · kliknij lub naciśnij Z, żeby zobaczyć 1:1`;
+        return `${size} dopasowany kliknij lub naciśnij Z, żeby zobaczyć 1:1`;
       case "pt-BR":
-        return `${size} · ajustada · clique ou Z para 1:1`;
+        return `${size} ajustada clique ou Z para 1:1`;
       case "ru":
-        return `${size} · по размеру окна · клик или Z — масштаб 1:1`;
+        return `${size} по размеру окна клик или Z — масштаб 1:1`;
       case "vi":
-        return `${size} · vừa khung · nhấp hoặc nhấn Z để xem 1:1`;
+        return `${size} vừa khung nhấp hoặc nhấn Z để xem 1:1`;
       case "zh-Hans":
-        return `${size} · 已适应窗口 · 点击或按 Z 查看 1:1`;
+        return `${size} 已适应窗口 点击或按 Z 查看 1:1`;
       case "zh-Hant":
-        return `${size} · 符合視窗 · 按一下或按 Z 以 1:1 顯示`;
+        return `${size} 符合視窗 按一下或按 Z 以 1:1 顯示`;
       case "en-XA":
-        return `[${size} · ƒîţţéð · çļîçķ öŕ Ž ƒöŕ 1:1 ~~~~~~~~~~]`;
+        return `[${size} ƒîţţéð çļîçķ öŕ Ž ƒöŕ 1:1 ~~~~~~~~~]`;
       case "ar-XB":
-        return `${size}‮ · fitted · click or Z for 1:1‬`;
+        return `${size}‮ fitted click or Z for 1:1‬`;
     }
-    return `${size} · fitted · click or Z for 1:1`;
+    return `${size} fitted click or Z for 1:1`;
   }
   function uiPictureViewerHintOne(input2) {
     const size = input2.size;
     switch (currentLanguage()) {
       case "ar":
-        return `${size} · 1:1 · اسحب أو مرّر للتحريك`;
+        return `${size} 1:1 اسحب أو مرّر للتحريك`;
       case "cs":
-        return `${size} · 1:1 · posun tažením nebo rolováním`;
+        return `${size} 1:1 posun tažením nebo rolováním`;
       case "de":
-        return `${size} · 1:1 · ziehen oder scrollen zum Verschieben`;
+        return `${size} 1:1 ziehen oder scrollen zum Verschieben`;
       case "es":
-        return `${size} · 1:1 · arrastra o desplázate para moverla`;
+        return `${size} 1:1 arrastra o desplázate para moverla`;
       case "fr":
-        return `${size} · 1:1 · faites glisser ou défilez pour vous déplacer`;
+        return `${size} 1:1 faites glisser ou défilez pour vous déplacer`;
       case "ja":
-        return `${size} · 1:1 · ドラッグまたはスクロールで移動`;
+        return `${size} 1:1 ドラッグまたはスクロールで移動`;
       case "ko":
-        return `${size} · 1:1 · 드래그하거나 스크롤해서 이동`;
+        return `${size} 1:1 드래그하거나 스크롤해서 이동`;
       case "pl":
-        return `${size} · 1:1 · przeciągnij lub przewiń, żeby przesunąć`;
+        return `${size} 1:1 przeciągnij lub przewiń, żeby przesunąć`;
       case "pt-BR":
-        return `${size} · 1:1 · arraste ou role para mover`;
+        return `${size} 1:1 arraste ou role para mover`;
       case "ru":
-        return `${size} · 1:1 · перетащите или прокрутите, чтобы сдвинуть`;
+        return `${size} 1:1 перетащите или прокрутите, чтобы сдвинуть`;
       case "vi":
-        return `${size} · 1:1 · kéo hoặc cuộn để di chuyển`;
+        return `${size} 1:1 kéo hoặc cuộn để di chuyển`;
       case "zh-Hans":
-        return `${size} · 1:1 · 拖动或滚动以移动`;
+        return `${size} 1:1 拖动或滚动以移动`;
       case "zh-Hant":
-        return `${size} · 1:1 · 拖曳或捲動即可移動`;
+        return `${size} 1:1 拖曳或捲動即可移動`;
       case "en-XA":
-        return `[${size} · 1:1 · ðŕáĝ öŕ šçŕöļļ ţö ɱöṽé ~~~~~~~~~~~]`;
+        return `[${size} 1:1 ðŕáĝ öŕ šçŕöļļ ţö ɱöṽé ~~~~~~~~~]`;
       case "ar-XB":
-        return `${size}‮ · 1:1 · drag or scroll to move‬`;
+        return `${size}‮ 1:1 drag or scroll to move‬`;
     }
-    return `${size} · 1:1 · drag or scroll to move`;
+    return `${size} 1:1 drag or scroll to move`;
   }
   function uiPictureViewerHintOwn(input2) {
     const size = input2.size;
     switch (currentLanguage()) {
       case "ar":
-        return `${size} · معروضة بحجمها الأصلي`;
+        return `${size} معروضة بحجمها الأصلي`;
       case "cs":
-        return `${size} · zobrazeno ve vlastní velikosti`;
+        return `${size} zobrazeno ve vlastní velikosti`;
       case "de":
-        return `${size} · in eigener Größe angezeigt`;
+        return `${size} in eigener Größe angezeigt`;
       case "es":
-        return `${size} · se muestra a su propio tamaño`;
+        return `${size} se muestra a su propio tamaño`;
       case "fr":
-        return `${size} · affichée à sa propre taille`;
+        return `${size} affichée à sa propre taille`;
       case "ja":
-        return `${size} · 元のサイズで表示`;
+        return `${size} 元のサイズで表示`;
       case "ko":
-        return `${size} · 원래 크기로 표시`;
+        return `${size} 원래 크기로 표시`;
       case "pl":
-        return `${size} · pokazany we własnym rozmiarze`;
+        return `${size} pokazany we własnym rozmiarze`;
       case "pt-BR":
-        return `${size} · exibida no próprio tamanho`;
+        return `${size} exibida no próprio tamanho`;
       case "ru":
-        return `${size} · в собственном размере`;
+        return `${size} в собственном размере`;
       case "vi":
-        return `${size} · hiển thị đúng kích thước thật`;
+        return `${size} hiển thị đúng kích thước thật`;
       case "zh-Hans":
-        return `${size} · 以原始大小显示`;
+        return `${size} 以原始大小显示`;
       case "zh-Hant":
-        return `${size} · 以原始大小顯示`;
+        return `${size} 以原始大小顯示`;
       case "en-XA":
-        return `[${size} · šĥöŵñ áţ îţš öŵñ šîžé ~~~~~~~~]`;
+        return `[${size} šĥöŵñ áţ îţš öŵñ šîžé ~~~~~~~~]`;
       case "ar-XB":
-        return `${size}‮ · shown at its own size‬`;
+        return `${size}‮ shown at its own size‬`;
     }
-    return `${size} · shown at its own size`;
+    return `${size} shown at its own size`;
   }
   function uiPictureViewerMenu() {
     switch (currentLanguage()) {
@@ -333570,130 +333536,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.count)) {
           case "zero":
-            return `· تم تخطي ${count}`;
+            return `تم تخطي ${count}`;
           case "one":
-            return `· تم تخطي ${count}`;
+            return `تم تخطي ${count}`;
           case "two":
-            return `· تم تخطي ${count}`;
+            return `تم تخطي ${count}`;
           case "few":
-            return `· تم تخطي ${count}`;
+            return `تم تخطي ${count}`;
           case "many":
-            return `· تم تخطي ${count}`;
+            return `تم تخطي ${count}`;
           default:
-            return `· تم تخطي ${count}`;
+            return `تم تخطي ${count}`;
         }
       case "cs":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· ${count} přeskočeno`;
+            return `${count} přeskočeno`;
           case "few":
-            return `· ${count} přeskočeno`;
+            return `${count} přeskočeno`;
           case "many":
-            return `· ${count} přeskočeno`;
+            return `${count} přeskočeno`;
           default:
-            return `· ${count} přeskočeno`;
+            return `${count} přeskočeno`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· ${count} übersprungen`;
+            return `${count} übersprungen`;
           default:
-            return `· ${count} übersprungen`;
+            return `${count} übersprungen`;
         }
       case "es":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· ${count} omitido`;
+            return `${count} omitido`;
           case "many":
-            return `· ${count} omitidos`;
+            return `${count} omitidos`;
           default:
-            return `· ${count} omitidos`;
+            return `${count} omitidos`;
         }
       case "fr":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· ${count} ignorée`;
+            return `${count} ignorée`;
           case "many":
-            return `· ${count} ignorées`;
+            return `${count} ignorées`;
           default:
-            return `· ${count} ignorées`;
+            return `${count} ignorées`;
         }
       case "ja":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· ${count}件スキップ`;
+            return `${count}件スキップ`;
         }
       case "ko":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· ${count}개 건너뜀`;
+            return `${count}개 건너뜀`;
         }
       case "pl":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· ${count} pominięty`;
+            return `${count} pominięty`;
           case "few":
-            return `· ${count} pominięte`;
+            return `${count} pominięte`;
           case "many":
-            return `· ${count} pominiętych`;
+            return `${count} pominiętych`;
           default:
-            return `· ${count} pominiętego`;
+            return `${count} pominiętego`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· ${count} pulado`;
+            return `${count} pulado`;
           case "many":
-            return `· ${count} pulados`;
+            return `${count} pulados`;
           default:
-            return `· ${count} pulados`;
+            return `${count} pulados`;
         }
       case "ru":
         switch (pluralCategory(input2.count)) {
           case "one":
-            return `· пропущено: ${count}`;
+            return `пропущено: ${count}`;
           case "few":
-            return `· пропущено: ${count}`;
+            return `пропущено: ${count}`;
           case "many":
-            return `· пропущено: ${count}`;
+            return `пропущено: ${count}`;
           default:
-            return `· пропущено: ${count}`;
+            return `пропущено: ${count}`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· bỏ qua ${count}`;
+            return `bỏ qua ${count}`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· 已跳过 ${count} 项`;
+            return `已跳过 ${count} 项`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.count)) {
           default:
-            return `· 略過 ${count} 項`;
+            return `略過 ${count} 項`;
         }
       case "en-XA":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `[· ${count} šķîþþéð ~~~~]`;
+            return `[${count} šķîþþéð ~~~]`;
           default:
-            return `[· ${count} šķîþþéð ~~~~]`;
+            return `[${count} šķîþþéð ~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.count, "en")) {
           case "one":
-            return `‮· ‬${count}‮ skipped‬`;
+            return `${count}‮ skipped‬`;
           default:
-            return `‮· ‬${count}‮ skipped‬`;
+            return `${count}‮ skipped‬`;
         }
     }
     switch (pluralCategory(input2.count)) {
       case "one":
-        return `· ${count} skipped`;
+        return `${count} skipped`;
       default:
-        return `· ${count} skipped`;
+        return `${count} skipped`;
     }
   }
   function uiTaskFactsPriority() {
@@ -334334,37 +334300,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const count = input2.count;
     switch (currentLanguage()) {
       case "ar":
-        return `عرض الأقدم · ${count}`;
+        return `عرض الأقدم ${count}`;
       case "cs":
-        return `Zobrazit starší · ${count}`;
+        return `Zobrazit starší ${count}`;
       case "de":
-        return `Früheres anzeigen · ${count}`;
+        return `Früheres anzeigen ${count}`;
       case "es":
-        return `Mostrar anteriores · ${count}`;
+        return `Mostrar anteriores ${count}`;
       case "fr":
-        return `Afficher les précédentes · ${count}`;
+        return `Afficher les précédentes ${count}`;
       case "ja":
-        return `以前の項目を表示 · ${count}`;
+        return `以前の項目を表示 ${count}`;
       case "ko":
-        return `이전 항목 보기 · ${count}`;
+        return `이전 항목 보기 ${count}`;
       case "pl":
-        return `Pokaż wcześniejsze · ${count}`;
+        return `Pokaż wcześniejsze ${count}`;
       case "pt-BR":
-        return `Mostrar anteriores · ${count}`;
+        return `Mostrar anteriores ${count}`;
       case "ru":
-        return `Показать более ранние · ${count}`;
+        return `Показать более ранние ${count}`;
       case "vi":
-        return `Hiện các mục trước · ${count}`;
+        return `Hiện các mục trước ${count}`;
       case "zh-Hans":
-        return `显示更早的 · ${count}`;
+        return `显示更早的 ${count}`;
       case "zh-Hant":
-        return `顯示較早的項目 · ${count}`;
+        return `顯示較早的項目 ${count}`;
       case "en-XA":
-        return `[Šĥöŵ éáŕļîéŕ · ${count} ~~~~~]`;
+        return `[Šĥöŵ éáŕļîéŕ ${count} ~~~~~]`;
       case "ar-XB":
-        return `‮Show earlier · ‬${count}`;
+        return `‮Show earlier ‬${count}`;
     }
-    return `Show earlier · ${count}`;
+    return `Show earlier ${count}`;
   }
   function uiTaskFactsSkipped() {
     switch (currentLanguage()) {
@@ -334856,37 +334822,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const space = input2.space;
     switch (currentLanguage()) {
       case "ar":
-        return `بانتظار مساحة على القرص · المتاح: ${space} غيغابايت`;
+        return `بانتظار مساحة على القرص المتاح: ${space} غيغابايت`;
       case "cs":
-        return `čeká na místo na disku · volno: ${space} GB`;
+        return `čeká na místo na disku volno: ${space} GB`;
       case "de":
-        return `wartet auf Speicherplatz · ${space} GB frei`;
+        return `wartet auf Speicherplatz ${space} GB frei`;
       case "es":
-        return `esperando espacio en disco · ${space} GB libres`;
+        return `esperando espacio en disco ${space} GB libres`;
       case "fr":
-        return `en attente d’espace disque · ${space} Go libres`;
+        return `en attente d’espace disque ${space} Go libres`;
       case "ja":
-        return `ディスクの空き待ち · 空き ${space} GB`;
+        return `ディスクの空き待ち 空き ${space} GB`;
       case "ko":
-        return `디스크 공간 대기 중 · ${space}GB 여유`;
+        return `디스크 공간 대기 중 ${space}GB 여유`;
       case "pl":
-        return `czeka na miejsce na dysku · wolne: ${space} GB`;
+        return `czeka na miejsce na dysku wolne: ${space} GB`;
       case "pt-BR":
-        return `aguardando espaço em disco · ${space} GB livres`;
+        return `aguardando espaço em disco ${space} GB livres`;
       case "ru":
-        return `ждёт места на диске · свободно: ${space} ГБ`;
+        return `ждёт места на диске свободно: ${space} ГБ`;
       case "vi":
-        return `đang chờ dung lượng đĩa · còn trống ${space} GB`;
+        return `đang chờ dung lượng đĩa còn trống ${space} GB`;
       case "zh-Hans":
-        return `等待磁盘空间 · 空闲 ${space} GB`;
+        return `等待磁盘空间 空闲 ${space} GB`;
       case "zh-Hant":
-        return `等待磁碟空間 · 閒置 ${space} GB`;
+        return `等待磁碟空間 閒置 ${space} GB`;
       case "en-XA":
-        return `[ŵáîţîñĝ ƒöŕ ðîšķ šþáçé · ${space} ĜƁ ƒŕéé ~~~~~~~~~~~]`;
+        return `[ŵáîţîñĝ ƒöŕ ðîšķ šþáçé ${space} ĜƁ ƒŕéé ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮waiting for disk space · ‬${space}‮ GB free‬`;
+        return `‮waiting for disk space ‬${space}‮ GB free‬`;
     }
-    return `waiting for disk space · ${space} GB free`;
+    return `waiting for disk space ${space} GB free`;
   }
   function uiTaskResourceRunFree(input2) {
     const memory = input2.memory;
@@ -334895,130 +334861,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.processors)) {
           case "zero":
-            return `الأول في الدور · المتاح: ${processors} معالج و${memory} غيغابايت`;
+            return `الأول في الدور المتاح: ${processors} معالج و${memory} غيغابايت`;
           case "one":
-            return `الأول في الدور · المتاح: ${processors} معالج و${memory} غيغابايت`;
+            return `الأول في الدور المتاح: ${processors} معالج و${memory} غيغابايت`;
           case "two":
-            return `الأول في الدور · المتاح: ${processors} معالج و${memory} غيغابايت`;
+            return `الأول في الدور المتاح: ${processors} معالج و${memory} غيغابايت`;
           case "few":
-            return `الأول في الدور · المتاح: ${processors} معالج و${memory} غيغابايت`;
+            return `الأول في الدور المتاح: ${processors} معالج و${memory} غيغابايت`;
           case "many":
-            return `الأول في الدور · المتاح: ${processors} معالج و${memory} غيغابايت`;
+            return `الأول في الدور المتاح: ${processors} معالج و${memory} غيغابايت`;
           default:
-            return `الأول في الدور · المتاح: ${processors} معالج و${memory} غيغابايت`;
+            return `الأول في الدور المتاح: ${processors} معالج و${memory} غيغابايت`;
         }
       case "cs":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `první na řadě · volno: ${processors} procesor a ${memory} GB`;
+            return `první na řadě volno: ${processors} procesor a ${memory} GB`;
           case "few":
-            return `první na řadě · volno: ${processors} procesory a ${memory} GB`;
+            return `první na řadě volno: ${processors} procesory a ${memory} GB`;
           case "many":
-            return `první na řadě · volno: ${processors} procesoru a ${memory} GB`;
+            return `první na řadě volno: ${processors} procesoru a ${memory} GB`;
           default:
-            return `první na řadě · volno: ${processors} procesorů a ${memory} GB`;
+            return `první na řadě volno: ${processors} procesorů a ${memory} GB`;
         }
       case "de":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `als Nächster an der Reihe · ${processors} Prozessor und ${memory} GB frei`;
+            return `als Nächster an der Reihe ${processors} Prozessor und ${memory} GB frei`;
           default:
-            return `als Nächster an der Reihe · ${processors} Prozessoren und ${memory} GB frei`;
+            return `als Nächster an der Reihe ${processors} Prozessoren und ${memory} GB frei`;
         }
       case "es":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `primero en la fila · ${processors} procesador y ${memory} GB libres`;
+            return `primero en la fila ${processors} procesador y ${memory} GB libres`;
           case "many":
-            return `primero en la fila · ${processors} procesadores y ${memory} GB libres`;
+            return `primero en la fila ${processors} procesadores y ${memory} GB libres`;
           default:
-            return `primero en la fila · ${processors} procesadores y ${memory} GB libres`;
+            return `primero en la fila ${processors} procesadores y ${memory} GB libres`;
         }
       case "fr":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `premier dans la file · ${processors} processeur et ${memory} Go libres`;
+            return `premier dans la file ${processors} processeur et ${memory} Go libres`;
           case "many":
-            return `premier dans la file · ${processors} processeurs et ${memory} Go libres`;
+            return `premier dans la file ${processors} processeurs et ${memory} Go libres`;
           default:
-            return `premier dans la file · ${processors} processeurs et ${memory} Go libres`;
+            return `premier dans la file ${processors} processeurs et ${memory} Go libres`;
         }
       case "ja":
         switch (pluralCategory(input2.processors)) {
           default:
-            return `次に実行 · 空き ${processors} プロセッサ・${memory} GB`;
+            return `次に実行 空き ${processors} プロセッサ、${memory} GB`;
         }
       case "ko":
         switch (pluralCategory(input2.processors)) {
           default:
-            return `다음 차례 · 프로세서 ${processors}개와 ${memory}GB 여유`;
+            return `다음 차례 프로세서 ${processors}개와 ${memory}GB 여유`;
         }
       case "pl":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `pierwsze w kolejce · wolne: ${processors} procesor i ${memory} GB`;
+            return `pierwsze w kolejce wolne: ${processors} procesor i ${memory} GB`;
           case "few":
-            return `pierwsze w kolejce · wolne: ${processors} procesory i ${memory} GB`;
+            return `pierwsze w kolejce wolne: ${processors} procesory i ${memory} GB`;
           case "many":
-            return `pierwsze w kolejce · wolne: ${processors} procesorów i ${memory} GB`;
+            return `pierwsze w kolejce wolne: ${processors} procesorów i ${memory} GB`;
           default:
-            return `pierwsze w kolejce · wolne: ${processors} procesora i ${memory} GB`;
+            return `pierwsze w kolejce wolne: ${processors} procesora i ${memory} GB`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `primeiro da fila · ${processors} processador e ${memory} GB livres`;
+            return `primeiro da fila ${processors} processador e ${memory} GB livres`;
           case "many":
-            return `primeiro da fila · ${processors} processadores e ${memory} GB livres`;
+            return `primeiro da fila ${processors} processadores e ${memory} GB livres`;
           default:
-            return `primeiro da fila · ${processors} processadores e ${memory} GB livres`;
+            return `primeiro da fila ${processors} processadores e ${memory} GB livres`;
         }
       case "ru":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `первый в очереди · свободно: ${processors} процессор и ${memory} ГБ`;
+            return `первый в очереди свободно: ${processors} процессор и ${memory} ГБ`;
           case "few":
-            return `первый в очереди · свободно: ${processors} процессора и ${memory} ГБ`;
+            return `первый в очереди свободно: ${processors} процессора и ${memory} ГБ`;
           case "many":
-            return `первый в очереди · свободно: ${processors} процессоров и ${memory} ГБ`;
+            return `первый в очереди свободно: ${processors} процессоров и ${memory} ГБ`;
           default:
-            return `первый в очереди · свободно: ${processors} процессора и ${memory} ГБ`;
+            return `первый в очереди свободно: ${processors} процессора и ${memory} ГБ`;
         }
       case "vi":
         switch (pluralCategory(input2.processors)) {
           default:
-            return `đứng đầu hàng chờ · còn trống ${processors} bộ xử lý và ${memory} GB`;
+            return `đứng đầu hàng chờ còn trống ${processors} bộ xử lý và ${memory} GB`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.processors)) {
           default:
-            return `排在最前 · 空闲 ${processors} 个处理器和 ${memory} GB`;
+            return `排在最前 空闲 ${processors} 个处理器和 ${memory} GB`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.processors)) {
           default:
-            return `排在最前 · 閒置 ${processors} 個處理器和 ${memory} GB`;
+            return `排在最前 閒置 ${processors} 個處理器和 ${memory} GB`;
         }
       case "en-XA":
         switch (pluralCategory(input2.processors, "en")) {
           case "one":
-            return `[ƒîŕšţ îñ ļîñé · ${processors} þŕöçéššöŕ áñð ${memory} ĜƁ ƒŕéé ~~~~~~~~~~~~~]`;
+            return `[ƒîŕšţ îñ ļîñé ${processors} þŕöçéššöŕ áñð ${memory} ĜƁ ƒŕéé ~~~~~~~~~~~~~]`;
           default:
-            return `[ƒîŕšţ îñ ļîñé · ${processors} þŕöçéššöŕš áñð ${memory} ĜƁ ƒŕéé ~~~~~~~~~~~~~~]`;
+            return `[ƒîŕšţ îñ ļîñé ${processors} þŕöçéššöŕš áñð ${memory} ĜƁ ƒŕéé ~~~~~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.processors, "en")) {
           case "one":
-            return `‮first in line · ‬${processors}‮ processor and ‬${memory}‮ GB free‬`;
+            return `‮first in line ‬${processors}‮ processor and ‬${memory}‮ GB free‬`;
           default:
-            return `‮first in line · ‬${processors}‮ processors and ‬${memory}‮ GB free‬`;
+            return `‮first in line ‬${processors}‮ processors and ‬${memory}‮ GB free‬`;
         }
     }
     switch (pluralCategory(input2.processors)) {
       case "one":
-        return `first in line · ${processors} processor and ${memory} GB free`;
+        return `first in line ${processors} processor and ${memory} GB free`;
       default:
-        return `first in line · ${processors} processors and ${memory} GB free`;
+        return `first in line ${processors} processors and ${memory} GB free`;
     }
   }
   function uiTaskResourceRunHigh() {
@@ -335133,130 +335099,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.processes)) {
           case "zero":
-            return `انتهى البرنامج على ${computer} · بقيت ${processes} عملية`;
+            return `انتهى البرنامج على ${computer} بقيت ${processes} عملية`;
           case "one":
-            return `انتهى البرنامج على ${computer} · بقيت عملية واحدة`;
+            return `انتهى البرنامج على ${computer} بقيت عملية واحدة`;
           case "two":
-            return `انتهى البرنامج على ${computer} · بقيت عمليتان`;
+            return `انتهى البرنامج على ${computer} بقيت عمليتان`;
           case "few":
-            return `انتهى البرنامج على ${computer} · بقيت ${processes} عمليات`;
+            return `انتهى البرنامج على ${computer} بقيت ${processes} عمليات`;
           case "many":
-            return `انتهى البرنامج على ${computer} · بقيت ${processes} عملية`;
+            return `انتهى البرنامج على ${computer} بقيت ${processes} عملية`;
           default:
-            return `انتهى البرنامج على ${computer} · بقيت ${processes} عملية`;
+            return `انتهى البرنامج على ${computer} بقيت ${processes} عملية`;
         }
       case "cs":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Program na počítači ${computer} skončil · zbývá ${processes} proces`;
+            return `Program na počítači ${computer} skončil zbývá ${processes} proces`;
           case "few":
-            return `Program na počítači ${computer} skončil · zbývají ${processes} procesy`;
+            return `Program na počítači ${computer} skončil zbývají ${processes} procesy`;
           case "many":
-            return `Program na počítači ${computer} skončil · zbývá ${processes} procesu`;
+            return `Program na počítači ${computer} skončil zbývá ${processes} procesu`;
           default:
-            return `Program na počítači ${computer} skončil · zbývá ${processes} procesů`;
+            return `Program na počítači ${computer} skončil zbývá ${processes} procesů`;
         }
       case "de":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Programm auf ${computer} beendet · ${processes} Prozess übrig`;
+            return `Programm auf ${computer} beendet ${processes} Prozess übrig`;
           default:
-            return `Programm auf ${computer} beendet · ${processes} Prozesse übrig`;
+            return `Programm auf ${computer} beendet ${processes} Prozesse übrig`;
         }
       case "es":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Programa terminado en ${computer} · queda ${processes} proceso`;
+            return `Programa terminado en ${computer} queda ${processes} proceso`;
           case "many":
-            return `Programa terminado en ${computer} · quedan ${processes} procesos`;
+            return `Programa terminado en ${computer} quedan ${processes} procesos`;
           default:
-            return `Programa terminado en ${computer} · quedan ${processes} procesos`;
+            return `Programa terminado en ${computer} quedan ${processes} procesos`;
         }
       case "fr":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Programme terminé sur ${computer} · ${processes} processus restant`;
+            return `Programme terminé sur ${computer} ${processes} processus restant`;
           case "many":
-            return `Programme terminé sur ${computer} · ${processes} processus restants`;
+            return `Programme terminé sur ${computer} ${processes} processus restants`;
           default:
-            return `Programme terminé sur ${computer} · ${processes} processus restants`;
+            return `Programme terminé sur ${computer} ${processes} processus restants`;
         }
       case "ja":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `${computer} でプログラム終了 · 残りのプロセス ${processes} 個`;
+            return `${computer} でプログラム終了 残りのプロセス ${processes} 個`;
         }
       case "ko":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `${computer}에서 프로그램 종료 · 남은 프로세스 ${processes}개`;
+            return `${computer}에서 프로그램 종료 남은 프로세스 ${processes}개`;
         }
       case "pl":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Program zakończył się na komputerze ${computer} · pozostał ${processes} proces`;
+            return `Program zakończył się na komputerze ${computer} pozostał ${processes} proces`;
           case "few":
-            return `Program zakończył się na komputerze ${computer} · pozostały ${processes} procesy`;
+            return `Program zakończył się na komputerze ${computer} pozostały ${processes} procesy`;
           case "many":
-            return `Program zakończył się na komputerze ${computer} · pozostało ${processes} procesów`;
+            return `Program zakończył się na komputerze ${computer} pozostało ${processes} procesów`;
           default:
-            return `Program zakończył się na komputerze ${computer} · pozostało ${processes} procesu`;
+            return `Program zakończył się na komputerze ${computer} pozostało ${processes} procesu`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Programa encerrado em ${computer} · resta ${processes} processo`;
+            return `Programa encerrado em ${computer} resta ${processes} processo`;
           case "many":
-            return `Programa encerrado em ${computer} · restam ${processes} processos`;
+            return `Programa encerrado em ${computer} restam ${processes} processos`;
           default:
-            return `Programa encerrado em ${computer} · restam ${processes} processos`;
+            return `Programa encerrado em ${computer} restam ${processes} processos`;
         }
       case "ru":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Программа завершилась на компьютере ${computer} · остался ${processes} процесс`;
+            return `Программа завершилась на компьютере ${computer} остался ${processes} процесс`;
           case "few":
-            return `Программа завершилась на компьютере ${computer} · осталось ${processes} процесса`;
+            return `Программа завершилась на компьютере ${computer} осталось ${processes} процесса`;
           case "many":
-            return `Программа завершилась на компьютере ${computer} · осталось ${processes} процессов`;
+            return `Программа завершилась на компьютере ${computer} осталось ${processes} процессов`;
           default:
-            return `Программа завершилась на компьютере ${computer} · осталось ${processes} процесса`;
+            return `Программа завершилась на компьютере ${computer} осталось ${processes} процесса`;
         }
       case "vi":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `Chương trình đã kết thúc trên ${computer} · còn ${processes} tiến trình`;
+            return `Chương trình đã kết thúc trên ${computer} còn ${processes} tiến trình`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `${computer} 上的命令已结束 · 剩余 ${processes} 个进程`;
+            return `${computer} 上的命令已结束 剩余 ${processes} 个进程`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `${computer} 上的命令已結束 · 剩餘 ${processes} 個處理程序`;
+            return `${computer} 上的命令已結束 剩餘 ${processes} 個處理程序`;
         }
       case "en-XA":
         switch (pluralCategory(input2.processes, "en")) {
           case "one":
-            return `[Þŕöĝŕáɱ éñðéð öñ ${computer} · ${processes} þŕöçéšš ļéƒţ ~~~~~~~~~~~]`;
+            return `[Þŕöĝŕáɱ éñðéð öñ ${computer} ${processes} þŕöçéšš ļéƒţ ~~~~~~~~~~~]`;
           default:
-            return `[Þŕöĝŕáɱ éñðéð öñ ${computer} · ${processes} þŕöçéššéš ļéƒţ ~~~~~~~~~~~~]`;
+            return `[Þŕöĝŕáɱ éñðéð öñ ${computer} ${processes} þŕöçéššéš ļéƒţ ~~~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.processes, "en")) {
           case "one":
-            return `‮Program ended on ‬${computer}‮ · ‬${processes}‮ process left‬`;
+            return `‮Program ended on ‬${computer}‮ ‬${processes}‮ process left‬`;
           default:
-            return `‮Program ended on ‬${computer}‮ · ‬${processes}‮ processes left‬`;
+            return `‮Program ended on ‬${computer}‮ ‬${processes}‮ processes left‬`;
         }
     }
     switch (pluralCategory(input2.processes)) {
       case "one":
-        return `Program ended on ${computer} · ${processes} process left`;
+        return `Program ended on ${computer} ${processes} process left`;
       default:
-        return `Program ended on ${computer} · ${processes} processes left`;
+        return `Program ended on ${computer} ${processes} processes left`;
     }
   }
   function uiTaskResourceRunProgramEndedHere(input2) {
@@ -342623,37 +342589,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const name = input2.name;
     switch (currentLanguage()) {
       case "ar":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "cs":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "de":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "es":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "fr":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "ja":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "ko":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "pl":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "pt-BR":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "ru":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "vi":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "zh-Hans":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "zh-Hant":
-        return `${name} · ${brand}`;
+        return `${name} ${brand}`;
       case "en-XA":
-        return `[${name} · ${brand} ~]`;
+        return `[${name} ${brand} ~]`;
       case "ar-XB":
-        return `${name}‮ · ‬${brand}`;
+        return `${name}‮ ‬${brand}`;
     }
-    return `${name} · ${brand}`;
+    return `${name} ${brand}`;
   }
   function wrappedNoteCalls() {
     switch (currentLanguage()) {
@@ -343150,37 +343116,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const when = input2.when;
     switch (currentLanguage()) {
       case "ar":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "cs":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "de":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "es":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "fr":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "ja":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "ko":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "pl":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "pt-BR":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "ru":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "vi":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "zh-Hans":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "zh-Hant":
-        return `${brand} · ${when}`;
+        return `${brand} ${when}`;
       case "en-XA":
-        return `[${brand} · ${when} ~]`;
+        return `[${brand} ${when} ~]`;
       case "ar-XB":
-        return `${brand}‮ · ‬${when}`;
+        return `${brand}‮ ‬${when}`;
     }
-    return `${brand} · ${when}`;
+    return `${brand} ${when}`;
   }
   function wrappedOtherModels() {
     switch (currentLanguage()) {
@@ -350410,8 +350376,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookProgramsName,
     settingsRunbookPullCommentsDescription,
     settingsRunbookPullCommentsName,
-    settingsRunbookSelfImprovementDescription,
-    settingsRunbookSelfImprovementName,
     settingsRunbookSequencesDescription,
     settingsRunbookSequencesName,
     settingsRunbookTestingDescription,
@@ -359156,8 +359120,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbookProgramsName": [],
     "settingsRunbookPullCommentsDescription": [],
     "settingsRunbookPullCommentsName": [],
-    "settingsRunbookSelfImprovementDescription": [],
-    "settingsRunbookSelfImprovementName": [],
     "settingsRunbookSequencesDescription": [],
     "settingsRunbookSequencesName": [],
     "settingsRunbookTestingDescription": [],
@@ -361734,6 +361696,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     fileId: string().min(1).max(128)
   });
   _enum(["opened", "revealed", "missing", "failed"]);
+  const FACT_GAP = " ";
   const saidTimeSchema = strictObject({ time: number() });
   const leafFillSchema = union([string(), number(), saidTimeSchema]);
   const saidPartSchema = strictObject({
@@ -361767,7 +361730,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   const SAID_TALLY = "[tally]";
   function wordTally(fills) {
-    return wordNumbered(fills)?.join(" · ");
+    return wordNumbered(fills)?.join(FACT_GAP);
   }
   const SAID_WORDS = "[words]";
   // @__NO_SIDE_EFFECTS__
@@ -361919,7 +361882,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     said: object({ label: saidSchema, restWords: saidSchema }).optional()
   });
   function answerWaitWords(since, now) {
-    return `Answer ready · waiting ${formatDurationShort(Math.max(0, now - since))}`;
+    return `Answer ready, waiting ${formatDurationShort(Math.max(0, now - since))}`;
   }
   const NOTE_LINE_POINTS_MAX = 256;
   const NOTE_PLACE_LINES_MAX = 8;
@@ -366556,7 +366519,7 @@ ${FRAME_TAG_SCRIPT}
       button.type = "button";
       button.setAttribute("data-inf-demo-play", "");
       button.setAttribute("aria-label", "Play the demo" + (demo.sound ? " with sound" : "") + ", " + seconds + (seconds === 1 ? " second" : " seconds"));
-      button.textContent = "Play · " + seconds + " s" + (demo.sound ? " · sound" : "");
+      button.textContent = "Play " + seconds + " s" + (demo.sound ? " sound" : "");
       demo.poster.insertAdjacentElement("afterend", button);
       drawn = true;
     }
@@ -367165,7 +367128,7 @@ ${FRAME_PRIVATE_FINDER}
       button.type = "button";
       button.setAttribute("data-inf-sound-play", "");
       button.setAttribute("aria-label", ms ? "Listen, " + soundWords(ms) : "Listen");
-      button.textContent = ms ? "Listen \\u00b7 " + soundClock(ms) : "Listen";
+      button.textContent = ms ? "Listen\\u2003" + soundClock(ms) : "Listen";
       listen.call(button, "click", function (event) {
         var at = event.currentTarget.closest("figure[data-inf-sound]");
         if (!at) return;
@@ -369013,9 +368976,9 @@ ${FRAME_KEYBOARD_SCRIPT}
       var line = document.createElement('span');
       line.textContent = seen.line;
       // The author's select keeps its own look, so its options' counts are named on the line under it.
-      if (AUTHOR && group.select && seen.shown) line.textContent += ' · ' + group.options.map(function (option) {
+      if (AUTHOR && group.select && seen.shown) line.textContent += '\\u2003' + group.options.map(function (option) {
         return option.label + ' ' + (seen.countWords[option.value] || String(seen.counts[option.value] || 0));
-      }).join(' · ');
+      }).join('\\u2003');
       under.appendChild(line);
       (seen.acts || []).forEach(function (act) {
         var button = document.createElement('button');
@@ -374607,8 +374570,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     pieces2.push(html.slice(copied));
     return { html: pieces2.join(""), scripts };
   }
-  const map = /* @__PURE__ */ JSON.parse('{"style":".mz{border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);overflow:hidden;margin:var(--space-3) 0;position:relative;font-size:var(--text-sm);[hidden]{display:none!important}>svg{display:block;width:100%;height:440px;outline:none;touch-action:none;cursor:grab;font-family:var(--font-mono);user-select:none}>svg:focus-visible{box-shadow:var(--focus-ring-inset)}.n>rect{pointer-events:all}.n rect{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.2}.n .lbl{fill:var(--fg-1);font-size:12px}.sub,.flabel{fill:var(--fg-3);font-size:10.5px}.n.open rect{stroke:var(--fg-3)}.n.k-ext rect{fill:none;stroke-dasharray:4 3}.n.k-ext .lbl{fill:var(--fg-2)}.n.k-mach rect{stroke:var(--fg-2);stroke-dasharray:1 3;stroke-width:1.6;stroke-linecap:round}.n.first rect{stroke:var(--fg-1)}.n.end rect{fill:none}.n.end rect.in{fill:var(--bg-2)}.chev{fill:none;stroke:var(--fg-3);stroke-width:1.4}.frame{fill:none;stroke:var(--line-2);stroke-dasharray:6 4}.e{fill:none;stroke:var(--fg-3);stroke-opacity:.45}.e.back{stroke-dasharray:4 4}.e.thin{display:none}.e.thin.lit{display:inline}.n rect.stack{fill:var(--bg-1);stroke:var(--line-1)}.el rect{fill:var(--bg-1);stroke:var(--line-1)}.el text{fill:var(--fg-2);font-size:10px}.el{display:none}.el.show{display:inline}.dim{opacity:.22}.e.lit{stroke:var(--accent);stroke-opacity:1}.n.sel rect{stroke:var(--accent);stroke-width:2}.s0{color:var(--ok)}.s1{color:var(--danger)}.s2{color:var(--warn)}.n.s0>rect:not(.stack){stroke:var(--ok);fill:var(--ok-dim)}.n.s1>rect{stroke:var(--danger);stroke-dasharray:4 3;fill:none}.n.s1 .lbl{text-decoration:line-through}.n.s2>rect:not(.stack){stroke:var(--warn)}.same{opacity:.35}.e.add{stroke:var(--ok);stroke-opacity:1}.e.rem{stroke:var(--danger);stroke-opacity:1;stroke-dasharray:4 3}.e.chg{stroke:var(--warn);stroke-opacity:1}.el.s2 text{fill:var(--warn)}.el.s0 text{fill:var(--ok)}.el.s1 text{fill:var(--danger)}.mp.s0 rect{stroke:var(--ok)}.mp.s0 circle{fill:var(--ok)}.mp.s1 rect{stroke:var(--danger);stroke-dasharray:4 3}.mp.s1 circle{fill:var(--danger)}.mp.s1 text{text-decoration:line-through}.mp.s2 rect{stroke:var(--warn)}.mp.s2 circle{fill:var(--warn)}.tag rect{fill:var(--bg-1);stroke:currentColor}.tag text{fill:currentColor;font-size:10px}.mp rect{fill:var(--bg-1);stroke:var(--line-2)}.mp circle{fill:var(--fg-3)}.mp text{fill:var(--fg-2);font-size:10px}.mp.go{cursor:pointer}.mp.go:hover rect{stroke:var(--fg-2)}.bar,.st,.step{display:flex;align-items:center}.bar{gap:6px;padding:6px 10px 0;border-block-start:1px solid var(--line-1)}button{font:inherit;line-height:1.5;color:var(--fg-2);background:none;border:1px solid var(--line-2);border-radius:var(--radius-s);padding:1px 8px;cursor:pointer;min-height:0}button:hover{background:var(--bg-3)}button:focus-visible{box-shadow:var(--focus-ring);outline:none}[aria-pressed=true],[aria-expanded=true]{color:var(--fg-1);background:var(--accent-dim);border-color:var(--accent)}button[aria-label]{inline-size:26px;padding:0;flex:none;font-size:15px;line-height:1.3}.crumbs{flex:1;min-width:0;direction:rtl;text-align:end;font:11px var(--font-mono);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumbs>span{direction:ltr;unicode-bidi:isolate}.crumbs button{border:0;padding:0 2px}.crumbs [aria-current]{color:var(--fg-1)}.cmp{display:flex;gap:4px;min-width:0}.cmp button,.chg button,.live{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp button{max-width:16em}.zoom{display:flex;gap:2px;flex:none}.st{gap:8px;padding:4px 10px 6px;min-height:30px}.live{flex:1}.step{gap:4px;flex:none}[data-pos]{font:11px var(--font-mono);b{font-weight:500}}.more,.bad{padding:0 10px 8px}.mcmp,.chg p,.chg>div{margin:0 0 6px}.chg p{color:var(--fg-1)}.chg>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.chg h4{margin:0 0 4px;font-size:1em;font-weight:500}.chg button{display:block;margin:0 0 3px;font:11px var(--font-mono);border-color:currentColor;max-width:100%}.keys{color:var(--fg-3);margin:0}.bad{color:var(--warn)}.bad ul{margin:2px 0 0;padding-inline-start:18px}&.touch:after{content:\\"Tap to open\\";position:absolute;inset-inline-end:8px;inset-block-start:8px;padding:2px 7px;border-radius:var(--radius-s);background:var(--bg-3);color:var(--fg-2);font:var(--text-xs) / 1.4 var(--font-mono);pointer-events:none}}.mz.narrow{.live{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.chg>div{grid-template-columns:1fr}}.mz.touch{>svg{touch-action:auto;cursor:zoom-in}.zoom{display:none}}.mz.full{display:flex;flex-direction:column;>svg{flex:1;min-height:0;height:auto}[data-fs]{display:none}.more{max-height:40vh;overflow:auto}}.mz.full.touch{.zoom{display:flex}&:after{content:none}}","script":"(async()=>{const K=document.getElementById(\\"map\\"),j=t=>K.querySelector(t),O=j(\\"svg\\");O.tabIndex=0;const Gt=j(\\"[data-live]\\"),Jt=j(\\"[data-crumbs]\\"),gt=j(\\"[data-chg]\\"),Bt=j(\\"[data-bad]\\"),It=j(\\"[data-morebox]\\"),xe=j(\\"[data-more]\\"),ve=j(\\"[data-step]\\"),at=j(\\"[data-pos]\\"),Me=j(\\"[data-open]\\"),Oe=j(\\"[data-fs]\\"),tt=matchMedia(\\"(hover: none) and (pointer: coarse)\\").matches;K.classList.toggle(\\"touch\\",tt);const Tt=window.inf?.expanded?.(K)||null,z=!!Tt&&typeof Tt==\\"object\\";K.classList.toggle(\\"full\\",z);const Ee=matchMedia(\\"(prefers-reduced-motion: reduce)\\").matches,Ce=\\"http://www.w3.org/2000/svg\\",C=t=>t.toLocaleString(\\"en-US\\"),lt=[\\"added\\",\\"removed\\",\\"changed\\"],Zt=[],W=t=>Zt.push(t);let it={};try{const t=j(\\"script[data-map]\\"),n=t.getAttribute(\\"src\\");let o=t.textContent;if(n){if(!window.inf?.data)throw new Error(\\"only a card can read its data file\\");o=await window.inf.data(n)}else if(t.hasAttribute(\\"data-packed\\")){const l=Uint8Array.from(atob(o.trim()),i=>i.charCodeAt(0));o=await new Response(new Blob([l]).stream().pipeThrough(new DecompressionStream(\\"deflate-raw\\"))).text()}it=JSON.parse(o)}catch(t){W(`The map data could not be read: ${t.message}`)}const et=it.maps||{},Ae=it.counts||{},X=it.compare||[],ct=[],rt=[],J={},ft={},Se=(t,n)=>!n||t===n||t.startsWith(`${n}/`);function Nt(t,n,o){const l={},i={};for(const r of t.groups)i[r.name]=r;const u=(r,a)=>!r||typeof r.name!=\\"string\\"||!r.name?W(`A ${a} in ${t.where} has no name.`):(l[r.name]&&!o&&W(`${t.where} names ${r.name} twice.`),r.name),e=[];for(const r of n.parts||[]){if(!u(r,\\"part\\"))continue;(typeof r.path!=\\"string\\"||!Se(r.path,t.folder)||r.path===t.folder)&&W(`${r.name} in ${t.where} needs a folder inside ${t.folder||\\"the project\\"}.`);const a={kind:\\"part\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t,g:null,sub:null,mach:[],gone:o};r.group&&(a.g=i[r.group]||null,!a.g&&!o&&W(`${r.name} in ${t.where} names a group, ${r.group}, the file does not list.`)),l[a.name]=a,e.push(a)}const m=[];for(const r of n.outside||[]){if(!u(r,\\"outside box\\"))continue;const a={kind:\\"out\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t};l[a.name]=a,m.push(a)}const s=[];for(const r of n.links||[]){const a=l[r.from],c=l[r.to];if(!a||!c){o||W(`A link in ${t.where} names ${a?r.to:r.from}, which is not a part or outside box there.`);continue}s.push({a,b:c,why:r.why||\\"\\"})}return{names:l,ps:e,os:m,ls:s}}function zt(t,n,o,l){const i=Array.isArray(t.states)?t.states:[],u={kind:\\"mach\\",name:t.name,about:t.about||\\"\\",states:i,opens:t.opens||{},lvl:n,holder:o[t.in],tr:[]};!l&&(!u.holder||u.holder.kind!==\\"part\\")&&W(`The machine ${t.name} in ${n.where} needs \\"in\\" to name one of its parts.`);for(const e of t.moves||[]){if(!i.includes(e.from)||!i.includes(e.to)){l||W(`A move of ${t.name} goes from ${e.from} to ${e.to}, and both must be its states.`);continue}e.by&&!o[e.by]&&!l&&W(`A move of ${t.name} names ${e.by} as its maker, which is not a part or outside box in ${n.where}.`),u.tr.push([e.from,e.to,e.why||\\"\\",e.by||\\"\\"])}return u}function Pt(t,n,o,l){const i={kind:\\"lvl\\",folder:t,file:n,part:o,name:o?o.name:n.name||\\"Map\\",about:n.about||o?.about||\\"\\",place:n.place||null,where:t?`${t}/.architecture.json`:\\".architecture.json\\"};i.groups=(n.groups||[]).filter(a=>a&&a.name).map(a=>({kind:\\"grp\\",name:a.name,why:a.why||\\"\\",lvl:i}));const{names:u,ps:e,os:m,ls:s}=Nt(i,n,!1),r={};for(const[a,c]of Object.entries(i.place||{}))r[c]&&W(`${i.where} places ${a} and ${r[c]} in one spot.`),r[c]=a;Object.assign(i,{names:u,parts:e,outs:m,links:s,machs:[]});for(const a of n.machines||[]){if(!a||!a.name)continue;const c=zt(a,i,u,!1);ft[c.name]&&W(`Two machines are named ${c.name}.`),ft[c.name]=c,i.machs.push(c),rt.push(c),c.holder&&c.holder.kind===\\"part\\"&&c.holder.mach.push(c)}for(const a of e)ct.push(a),J[a.path]=a,et[a.path]&&!l.has(a.path)&&(a.sub=Pt(a.path,et[a.path],a,new Set([...l,a.path])));return i}const ht=\\"\\"in et?\\"\\":Object.keys(et).sort((t,n)=>t.length-n.length)[0];ht===void 0&&W(\\"No map files were given.\\");const Q=Pt(ht||\\"\\",et[ht]||{name:\\"Map\\",parts:[]},null,new Set([ht]));for(const t of Object.keys(et))t!==ht&&!J[t]&&W(`The map file in ${t} is not a part\'s folder on the map above it.`);for(const t of rt)for(const n of Object.values(t.opens))ft[n]||W(`${t.name} opens ${n}, which is not a machine on the map.`);const Vt=t=>t.sub?t.sub.parts:[];function te(t){const n=Ae[t.path],o=Vt(t).map(te).filter(Boolean);return t.files=n?n.files:o.length?o.reduce((l,i)=>l+i.files,0):void 0,t.lines=n?n.lines:o.length?o.reduce((l,i)=>l+i.lines,0):void 0,t.files===void 0?null:t}for(const t of Q.parts)te(t);const ee=t=>{const n=t.filter(o=>o.files!==void 0);return n.length?{files:n.reduce((o,l)=>o+l.files,0),lines:n.reduce((o,l)=>o+(l.lines||0),0)}:null},bt=t=>y<0||!t.gm?t.mach:[...t.mach,...t.gm],Wt=t=>[...bt(t),...Vt(t).flatMap(Wt)],nt=t=>yt(t.lvl).filter(n=>n.g===t);let y=-1;const je=t=>{let n=null;for(const o of ct)t.startsWith(`${o.path}/`)&&(!n||o.path.length>n.path.length)&&(n=o);return n},Kt=t=>t.lvl.part?[t,...Kt(t.lvl.part)]:[t],ne=(t,n)=>t.names[n]||(t.gp||[]).find(o=>o.name===n)||(t.go||[]).find(o=>o.name===n);function $t(t){y=t;const n=X[t]||{},o=[],l=e=>{o.push(e);for(const m of e.parts)m.sub&&l(m.sub)};l(Q);for(const e of ct)Object.assign(e,{st:\\"\\",ch:[0,0,0],fl:[],gm:[]});for(const e of o){Object.assign(e,{gp:[],go:[],gl:[],gm:[],wk:void 0});for(const m of e.outs)m.st=\\"\\";for(const m of e.links)delete m.st,delete m.old}if(t<0){for(const e of rt)Object.assign(e,{st:\\"\\",known:!1,sst:{},tst:[],goneSt:[],goneTr:[],o:m=>m});return}const i=n.was||{},u=new Set(n.untraced||[]);for(const e of o){const m=e.folder in i?i[e.folder]:e.file;if(e.wk=m,!m)continue;const s=Nt(e,m,!0);for(const a of s.ps)(!e.names[a.name]||e.names[a.name].kind!==\\"part\\")&&(Object.assign(a,{st:\\"-\\",ch:[0,0,0],fl:[],gm:[]}),a.g&&(a.g=e.groups.find(c=>c.name===a.g.name)||null),e.gp.push(a));for(const a of e.parts)s.names[a.name]||(a.st=\\"+\\");for(const a of s.os)(!e.names[a.name]||e.names[a.name].kind!==\\"out\\")&&e.go.push(Object.assign(a,{st:\\"-\\",gone:!0}));for(const a of e.outs)s.names[a.name]||(a.st=\\"+\\");const r=a=>ne(e,a.name);for(const a of e.links){const c=s.ls.find(d=>d.a.name===a.a.name&&d.b.name===a.b.name);a.st=c?c.why!==a.why?\\"~\\":\\"=\\":\\"+\\",a.old=c&&c.why}for(const a of s.ls){if(e.links.some(p=>p.a.name===a.a.name&&p.b.name===a.b.name))continue;const c=r(a.a),d=r(a.b);c&&d&&e.gl.push({a:c,b:d,why:a.why,st:\\"-\\"})}for(const a of m.machines||[]){if(!a||!a.name||u.has(a.name)||e.machs.some(p=>p.name===a.name))continue;const c=zt(a,e,s.names,!0),d=c.holder&&r(c.holder);!d||d.kind!==\\"part\\"||(Object.assign(c,{holder:d,gone:!0,st:\\"-\\",known:!0,opens:{},sst:Object.fromEntries(c.states.map(p=>[p,\\"-\\"])),tst:c.tr.map(()=>[\\"-\\"]),goneSt:[],goneTr:[],o:p=>p,cs:[[0,c.states.length,0],[0,c.tr.length,0]]}),c.ch=[0,c.states.length+c.tr.length,0],d.gm.push(c),e.gm.push(c))}}for(const[e,m,s,r]of n.files||[]){let a=je(e);for(const c of o.flatMap(d=>d.gp))e.startsWith(`${c.path}/`)&&(!a||c.path.length>a.path.length)&&(a=c);if(!(!a||!\\"+-~\\".includes(m))){a.fl.push({kind:\\"file\\",name:e.slice(a.path.length+1),st:m,add:s||0,del:r||0});for(const c of a.gone?[a,...a.lvl.part?Kt(a.lvl.part):[]]:Kt(a))c.ch[\\"+-~\\".indexOf(m)]++}}for(const e of ct)!e.st&&e.ch.some(Boolean)&&(e.st=e.files&&e.ch[0]===e.files?\\"+\\":\\"~\\");for(const e of rt){const m=e.lvl.wk,s=!!m&&!u.has(e.name);if(Object.assign(e,{st:\\"\\",known:s,sst:{},tst:e.tr.map(()=>[\\"\\"]),goneSt:[],goneTr:[],o:f=>f}),!s)continue;const r=(m.machines||[]).find(f=>f&&f.name===e.name),a=r?zt(r,e.lvl,Nt(e.lvl,m,!0).names,!0):{states:[],tr:[]},c=(n.names||{})[e.name]||{};e.o=f=>c[f]||f;const d=e.o;for(const f of e.states)e.sst[f]=a.states.includes(d(f))?d(f)!==f?\\"~\\":\\"\\":\\"+\\";e.goneSt=a.states.filter(f=>!e.states.some(k=>d(k)===f)),e.tst=e.tr.map(([f,k,M])=>{const h=a.tr.find(g=>g[0]===d(f)&&g[1]===d(k));return h?h[2]!==M?[\\"~\\",h[2]]:[\\"\\"]:[\\"+\\"]}),e.goneTr=a.tr.filter(f=>!e.tr.some(([k,M])=>d(k)===f[0]&&d(M)===f[1]));const p=(f,k)=>[0,k,0].map((M,h)=>M+f.filter(g=>g===\\"+-~\\"[h]).length);e.cs=[p(Object.values(e.sst),e.goneSt.length),p(e.tst.map(f=>f[0]),e.goneTr.length)],e.ch=[0,1,2].map(f=>e.cs[0][f]+e.cs[1][f]),r?e.ch.some(Boolean)&&(e.st=\\"~\\"):e.st=\\"+\\"}}$t(-1);const yt=t=>[...t.parts,...y<0?[]:t.gp],se=t=>[...t.links,...y<0?[]:t.gl],oe=t=>{const n=nt(t);return y<0||!n.length?\\"\\":n.every(o=>o.st===\\"+\\")?\\"+\\":n.every(o=>o.st===\\"-\\")?\\"-\\":n.some(o=>o.st)?\\"~\\":\\"\\"},ae=t=>nt(t).reduce((n,o)=>n.map((l,i)=>l+o.ch[i]),[0,0,0]),dt=(t,n)=>y<0||!t.st?n:t.kind===\\"file\\"?t.st===\\"~\\"?`+${C(t.add)} −${C(t.del)} lines`:`${C(t.st===\\"+\\"?t.add:t.del)} lines`:t.kind===\\"mach\\"?t.st===\\"~\\"?le(t.ch):n:le(t.ch)||n,le=t=>(t||[]).map((n,o)=>n&&`${C(n)} ${lt[o]}`).filter(Boolean).join(\\" · \\"),_=(t,n,o,l,i,u)=>Object.assign({ref:t,key:n,label:o,sub:l,kind:i,pull:0},u),Be=t=>t&&t.files!==void 0?`${C(t.files)} files`:\\"\\",ie=(t,n,o,l,i,u)=>{wt(t,n,o,0,u?`moves ${l.name}`:null);const e=t.get(`${n.key}>${o.key}`);u&&(e.label=`moves ${l.name}`),e.mv=e.mv||[],e.mv.push([l,i])},wt=(t,n,o,l,i,u,e)=>{const m=`${n.key}>${o.key}`;let s=t.get(m);s||(s={a:n,b:o,n:0,w:0,why:i,old:e,c:[0,0,0,0],unk:!1},t.set(m,s)),s.n+=l,s.w+=u===\\"-\\"?0:l,u?s.c[\\"+-~=\\".indexOf(u)]++:l&&y>=0&&(s.unk=!0)},Ie=t=>{if(y<0||t.unk||!t.n)return\\"\\";const[n,o,l]=t.c;return n&&!o&&!l&&!t.c[3]?\\"+\\":o&&!n&&!l&&!t.c[3]?\\"-\\":n||o||l?\\"~\\":\\"=\\"},ce=t=>_(t,t.name,t.name,dt(t,Be(t)),\\"part\\",{mach:Wt(t)}),Te=t=>{const n=nt(t);return _(t,`g:${t.name}`,t.name,dt({st:oe(t),ch:ae(t)},n.length===1?\\"1 part\\":`${n.length} parts`),\\"grp\\",{mach:n.flatMap(Wt)})};function Ne(t){const n=new Map,o=new Map,l=e=>n.has(e.key)?n.get(e.key):(n.set(e.key,e),e);let i=null;if(t.kind===\\"lvl\\"||t.kind===\\"grp\\"){const e=t.kind===\\"lvl\\"?t:t.lvl,m=t.kind===\\"lvl\\"&&e.groups.length>0,s=a=>a.kind===\\"part\\"&&(t.kind===\\"lvl\\"||a.g===t);if(t.kind===\\"lvl\\"&&e.part)for(const a of bt(e.part))l(_(a,`#${a.name}`,a.name,dt(a,`${a.states.length} states`),\\"mach\\"));if(m){for(const a of e.groups)nt(a).length&&l(Te(a));for(const a of yt(e))a.g||l(ce(a))}else for(const a of yt(e))s(a)&&l(ce(a));const r=a=>a.kind===\\"out\\"?l(_(a,`o:${a.name}`,a.name,a.about||\\"outside\\",\\"ext\\")):s(a)?n.get(m&&a.g?`g:${a.g.name}`:a.name):a.g?l(_(a.g,`@g:${a.g.name}`,a.g.name,\\"another group\\",\\"ext\\")):l(_(a,`@${a.name}`,a.name,\\"outside this group\\",\\"ext\\"));for(const a of se(e)){if(!s(a.a)&&!s(a.b))continue;const c=r(a.a),d=r(a.b);c&&d&&c!==d&&wt(o,c,d,1,a.why,a.st,a.old)}for(const a of e.machs){if(!a.holder||!s(a.holder))continue;const c={};for(const[d,p]of a.tr.entries())p[3]&&(c[p[3]]=c[p[3]]||[],c[p[3]].push(d));for(const[d,p]of Object.entries(c)){const f=e.names[d];if(!f)continue;const k=r(f),M=r(a.holder);k&&M&&k!==M&&ie(o,k,M,a,p,!0)}}}else if(t.kind===\\"part\\"){i={label:t.path};for(const s of bt(t))l(_(s,`#${s.name}`,s.name,dt(s,`${s.states.length} states`),\\"mach\\"));if(y>=0){const s={\\"+\\":0,\\"~\\":1,\\"-\\":2};for(const a of[...t.fl].sort((c,d)=>s[c.st]-s[d.st]||d.add+d.del-c.add-c.del))l(_(a,`f:${a.name}`,a.name,dt(a,\\"\\"),\\"file\\",{inFrame:!0}));const r=t.files===void 0?0:t.files-t.fl.filter(a=>a.st!==\\"-\\").length;r>0&&l(_(null,\\"=\\",r===1?\\"1 unchanged file\\":`${C(r)} unchanged files`,\\"\\",\\"file\\",{inFrame:!0,same:!0}))}const e=new Map,m=new Map;for(const s of se(t.lvl)){const r=y<0||s.st===void 0||s.st===\\"=\\"?\\"\\":s.st,a=(c,d,p)=>p.has(c.name)||p.set(c.name,[l(_(c,`${d}${c.name}`,c.name,d===\\"<\\"?\\"uses this part\\":\\"used by this part\\",\\"ext\\",{side:d})),r,y>=0&&s.st===\\"=\\"]);s.b===t&&s.a!==t&&a(s.a,\\"<\\",e),s.a===t&&s.b!==t&&a(s.b,\\">\\",m)}Object.assign(i,{ins:[...e.values()],outs:[...m.values()],more:[0,0]})}else if(t.kind===\\"mach\\"){const e=new Set(t.states.filter(r=>!t.tr.some(a=>a[0]===r)));t.states.forEach((r,a)=>{const c=ft[t.opens[r]],d=t.sst[r];l(_(c||null,r,r,d===\\"~\\"?`was ${t.o(r)}`:c?`opens ${c.name}`:a===0?\\"first state\\":e.has(r)?\\"final state\\":\\"\\",\\"state\\",{first:a===0,end:e.has(r),openable:!!c,st:d}))});for(const r of t.goneSt)l(_(null,`-${r}`,r,\\"\\",\\"state\\",{st:\\"-\\"}));t.tr.forEach(([r,a,c],d)=>{const[p,f]=t.tst[d]||[];n.has(r)&&n.has(a)&&wt(o,n.get(r),n.get(a),0,p===\\"~\\"?`${c} · was ${f}`:c,y<0||!t.known?null:p||\\"=\\")});const m=r=>n.get(t.states.find(a=>t.o(a)===r))||n.get(`-${r}`);for(const[r,a,c]of t.goneTr)m(r)&&m(a)&&wt(o,m(r),m(a),0,c,\\"-\\");const s={};for(const[r,a]of t.tr.entries())a[3]&&(s[a[3]]=s[a[3]]||[],s[a[3]].push(r));for(const[r,a]of Object.entries(s)){const c=ne(t.lvl,r);if(!c)continue;const d=l(_(c,`@by:${r}`,r,\\"makes moves\\",\\"ext\\"));for(const p of a)ie(o,d,n.get(t.tr[p][1]),t,[p])}}const u=[...o.values()];for(const e of u)e.st=t.kind===\\"mach\\"?y<0||!t.known||e.mv?\\"\\":e.c[1]?\\"-\\":e.c[0]?\\"+\\":e.c[2]?\\"~\\":\\"\\":e.mv?\\"\\":Ie(e),e.st===\\"=\\"&&(e.st=\\"\\"),e.same=y>=0&&!e.st&&!e.unk&&!e.mv&&(t.kind!==\\"mach\\"||t.known),e.label||(e.label=e.n>1?e.st===\\"~\\"?`${e.c[0]?`+${C(e.c[0])} `:\\"\\"}${e.c[1]?`−${C(e.c[1])} `:\\"\\"}${e.c[2]?`~${C(e.c[2])} `:\\"\\"}links`:`${C(e.n)} links`:e.st===\\"~\\"&&e.old!==void 0&&e.old!==e.why?`${e.why} · was ${e.old}`:e.why||\\"\\");for(const e of u)e.a!==e.b&&(e.b.pull+=e.w||1);return{ref:t,nodes:[...n.values()],edges:u,frame:i}}const ze=7.2,re=t=>t.length*6.2+26;function We(t){const n=Math.max(1,...t.nodes.map(o=>o.pull));for(const o of t.nodes){const l=Math.sqrt(o.pull/n),i=Math.max(o.label.length*1.08,(o.sub||\\"\\").length*.86),u=o.mach||[],e=y<0?0:u.filter(s=>s.st).length;o.mp=u.length>3?[`${u.length} state machines${e?`, ${e} changed`:\\"\\"}`]:u.map(s=>s.name),o.mc=o.mp.length===u.length?u.map(s=>y>=0&&s.st||\\"\\"):[e>0?\\"~\\":\\"\\"],o.mm=o.mp.length===u.length?u:null;const m=Math.max(0,...o.mp.map(re));o.w=Math.round(Math.max(84+56*l,i*ze+26,m+16)),o.hb=Math.round(40+16*l+(o.sub?8:0)),o.h=o.hb+(o.mp.length?o.mp.length*19+4:0)}}function Ke(t,n,o=0){const l=new Map(t.map((h,g)=>[h,g])),i=t.map(()=>[]),u=t.map(()=>[]);for(const h of n)h.a!==h.b&&(i[l.get(h.a)].push(h),u[l.get(h.b)].push(h));const e=new Set(t.keys()),m=[],s=[];t.forEach((h,g)=>{h.first&&(m.push(g),e.delete(g))});const r=(h,g)=>g[h].reduce((x,w)=>x+(e.has(l.get(g===i?w.b:w.a))?1+Math.log1p(w.w):0),0);for(;e.size;){let h=!0;for(;h;){h=!1;for(const w of[...e])r(w,i)?r(w,u)||(m.push(w),e.delete(w),h=!0):(s.unshift(w),e.delete(w),h=!0)}if(!e.size)break;let g=-1,x=-1/0;for(const w of e){const E=r(w,i)-r(w,u)-t[w].pull*1e-6;E>x&&(x=E,g=w)}m.push(g),e.delete(g)}const a=new Map([...m,...s].map((h,g)=>[h,g])),c=t.map(()=>0);for(const h of[...m,...s])for(const g of i[h]){const x=l.get(g.b);g.back=a.get(x)<a.get(h),g.back||(c[x]=Math.max(c[x],c[h]+1))}for(let h=0;h<t.length;h++){const g=i[h].filter(x=>!x.back).map(x=>c[l.get(x.b)]-1);g.length&&!u[h].some(x=>!x.back)&&(c[h]=Math.min(...g))}const d=Math.max(2,Math.min(6,Math.round(Math.sqrt(t.length*1.6)))-o);Math.max(...c)+1>d&&t.map((g,x)=>x).sort((g,x)=>c[g]-c[x]||a.get(g)-a.get(x)).forEach((g,x)=>{c[g]=Math.floor(x*d/t.length)});const p=[];for(const[h,g]of t.entries())p[c[h]]=p[c[h]]||[],p[c[h]].push(g);const f=[];for(const h of p.filter(Boolean))if(h.length>9){const g=Math.ceil(h.length/2);f.push(h.slice(0,g),h.slice(g))}else f.push(h);f.forEach((h,g)=>{for(const x of h)x.c=g});const k=h=>n.filter(g=>(g.a===h||g.b===h)&&g.a!==g.b).map(g=>g.a===h?g.b:g.a);for(let h=0;h<8;h++)for(const g of h%2?[...f].reverse():f){for(const w of g){const E=k(w).filter(T=>T.c!==w.c&&T.y!==void 0);w.bary=E.length?E.reduce((T,R)=>T+R.y,0)/E.length:w.y??0}g.sort((w,E)=>w.bary-E.bary||E.pull-w.pull);let x=0;for(const w of g)w.y=x+w.h/2,x+=w.h+22;for(const w of g)w.y-=x/2}let M=0;f.forEach((h,g)=>{const x=Math.max(...h.map(E=>E.w));for(const E of h)E.x=M+x/2;const w=n.filter(E=>!E.back&&E.a.c===g&&E.b.c===g+1&&E.label).map(E=>E.label.length*6+10);M+=x+Math.max(64,36+Math.max(0,...w))})}function _e(t){const n=t.nodes.filter(h=>h.kind!==\\"ext\\"),o=t.nodes.filter(h=>h.kind===\\"ext\\"),l=new Set(n),i=t.ref,u=i===Q||i.kind===\\"mach\\"?0:new Set(o.map(h=>t.edges.some(g=>g.a===h)?\\"L\\":\\"R\\")).size,e=i.kind===\\"lvl\\"&&i.place;e?Fe(n,t.edges,e):Ke(n,t.edges.filter(h=>l.has(h.a)&&l.has(h.b)),u);let m=1/0,s=1/0,r=-1/0,a=-1/0;for(const h of n)m=Math.min(m,h.x-h.w/2),s=Math.min(s,h.y-h.h/2),r=Math.max(r,h.x+h.w/2),a=Math.max(a,h.y+h.h/2);n.length||([m,s,r,a]=[0,0,160,40]);const c=i.kind===\\"grp\\"?`${Et(i.lvl)} › ${i.name}`:i.kind===\\"mach\\"?`${i.holder?i.holder.path:\\"\\"} › ${i.name}`:Et(i);t.frame={label:c,x:m-22,y:s-44,w:r-m+44,h:a-s+66,ins:[],outs:[],more:[0,0]};const d=t.frame,p=[],f=[];for(const h of o){let g=0,x=0,w=0,E=0;for(const T of t.edges)T.a===h&&l.has(T.b)&&(g+=T.w||1,w+=T.b.y,E++),T.b===h&&l.has(T.a)&&(x+=T.w||1,w+=T.a.y,E++);h.bary=E?w/E:0,(g>=x?p:f).push(h)}const k=(h,g,x)=>{h.sort((R,jt)=>R.bary-jt.bary||jt.pull-R.pull);const w=y<0?16:24,E=h.reduce((R,jt)=>R+jt.h+w,-w);let T=d.y+d.h/2-E/2;for(const R of h)R.x=x?g+R.w/2:g-R.w/2,R.y=T+R.h/2,T+=R.h+w},M=h=>Math.max(48,...t.edges.filter(g=>g.label&&h.includes(g.a)!==h.includes(g.b)&&!(l.has(g.a)&&l.has(g.b))).map(g=>g.label.length*6-8));k(p,d.x-M(p),!1),k(f,d.x+d.w+M(f),!0);for(const h of t.edges)(!l.has(h.a)||!l.has(h.b))&&(h.back=h.a.x>h.b.x)}function Fe(t,n,o){const l=[],i=[];let u=0;const e=f=>Array.isArray(f)&&Number.isInteger(f[0])&&Number.isInteger(f[1])&&f[0]>=0&&f[1]>=0,m=Math.max(0,...Object.values(o).filter(e).map(f=>f[1]+1)),s=new Set;for(const f of t){const k=o[f.label],M=e(k)&&!s.has(`${k}`),[h,g]=M?k:[0,m+u++];s.add(`${[h,g]}`),f.c=h,f.r=g,l[h]=Math.max(l[h]||0,f.w),i[g]=Math.max(i[g]||0,f.h)}const r=[],a=[];let c=0;for(let f=0;f<l.length;f++){r[f]=c+(l[f]||0)/2;const k=n.filter(M=>M.label&&M.a.c===f&&M.b.c===f+1&&M.a.r===M.b.r).map(M=>M.label.length*6+10);c+=(l[f]||0)+Math.max(64,36+Math.max(0,...k))}let d=0;for(let f=0;f<i.length;f++)a[f]=d+(i[f]||0)/2,d+=(i[f]||0)+(i[f]?44:0);for(const f of t)f.x=r[f.c],f.y=a[f.r];const p=new Set(t);for(const f of n){if(!p.has(f.a)||!p.has(f.b))continue;f.back=!1;const k=f.a.c===f.b.c&&t.some(M=>M.c===f.a.c&&(M.r-f.a.r)*(M.r-f.b.r)<0);f.down=!k&&f.a.r!==f.b.r&&(f.a.c===f.b.c||f.b.x<f.a.x)}}function De(t){const n=t.nodes.filter(c=>c.inFrame||c.kind===\\"mach\\"),o=Math.max(120,...n.map(c=>c.w))+14,l=Math.max(40,...n.map(c=>c.h))+20,i=2*(Math.max(0,...[...t.frame.ins,...t.frame.outs].map(([c])=>c.w))+56);let u=1,e=0;for(let c=1;c<=Math.max(1,n.length);c++){const d=Math.min(U()/(c*o+32+i),Z()/(Math.ceil(n.length/c)*l+70));d>e&&(e=d,u=c)}let m=0;for(let c=0;c*u<n.length;c++){const d=n.slice(c*u,c*u+u),p=Math.max(...d.map(f=>f.h));d.forEach((f,k)=>{f.x=k*o+o/2,f.y=m+p/2}),m+=p+20}const s=t.frame;Object.assign(s,{x:-16,y:-44,w:Math.max(1,Math.min(n.length,u))*o+32,h:Math.max(m,40)+46});const r=y<0?10:24,a=(c,d)=>{let p=s.y+s.h/2-c.reduce((f,[k])=>f+k.h+r,-r)/2;for(const[f]of c)f.x=d,f.y=p+f.h/2,p+=f.h+r};a(s.ins,s.x-56-Math.max(0,...s.ins.map(([c])=>c.w/2))),a(s.outs,s.x+s.w+56+Math.max(0,...s.outs.map(([c])=>c.w/2)))}const A=(t,n,o)=>{const l=document.createElementNS(Ce,t);for(const i in n)l.setAttribute(i,n[i]);return o&&o.appendChild(l),l},L=A(\\"g\\",{class:\\"scene\\"},O);let b=null,F=[],$=null;const v={x:0,y:0,k:1},U=()=>O.clientWidth||700,Z=()=>O.clientHeight||440,ut=()=>O.setAttribute(\\"viewBox\\",`${v.x} ${v.y} ${U()/v.k} ${Z()/v.k}`),_t=t=>t.kind===\\"state\\"?t.st:t.ref&&t.ref.kind===\\"grp\\"?oe(t.ref):t.ref&&t.ref.st,He=t=>t.kind===\\"mach\\"?t.ref.known:b.ref.kind===\\"mach\\"?b.ref.known:!(t.ref&&t.ref.kind===\\"out\\"&&!t.ref.lvl.wk),kt=t=>{if(y<0||!He(t))return\\"\\";const n=_t(t);return n?` s${\\"+-~\\".indexOf(n)}`:\\" same\\"},xt=t=>t.kind===\\"part\\"?t.sub||t:t.kind===\\"out\\"?J[t.path]&&xt(J[t.path]):t,Ft=t=>!t.gone&&(t.sub||bt(t).length||y>=0&&t.fl.length);function st(t){if(t.kind===\\"state\\")return!!t.openable;if(t.kind===\\"file\\"||!t.ref)return!1;if(t.kind===\\"grp\\"||t.kind===\\"mach\\")return!0;const n=t.ref;return n.kind===\\"grp\\"?!0:n.kind===\\"out\\"?!!(J[n.path]&&Ft(J[n.path])):n.kind===\\"part\\"&&!!Ft(n)}const mt=t=>Math.abs(t.a.x-t.b.x)<1,vt=(t,n)=>b.nodes.some(o=>o!==t&&Math.abs(o.x-t.x)<(o.w+t.w)/2&&(o.y-t.y)*n>0),Mt=t=>{const{a:n,b:o}=t,l=26+Math.abs(n.x-o.x)/12;return t.up?Math.min(n.y-n.h/2,o.y-o.h/2)-l:Math.max(n.y+n.h/2,o.y+o.h/2)+l};function Re(t){const n=t.a,o=t.b;if(t.down){const e=o.y>n.y?1:-1,m=n.y+e*n.h/2,s=o.y-e*o.h/2;return`M${n.x} ${m}C${n.x} ${(m+s)/2} ${o.x} ${(m+s)/2} ${o.x} ${s}`}if(mt(t)){const e=Math.max(n.x+n.w/2,o.x+o.w/2);return`M${n.x+n.w/2} ${n.y}C${e+46} ${n.y} ${e+46} ${o.y} ${o.x+o.w/2} ${o.y}`}if(t.back){const e=t.up?-1:1,m=Mt(t);return`M${n.x} ${n.y+e*n.h/2}C${n.x} ${m} ${o.x} ${m} ${o.x} ${o.y+e*o.h/2}`}const l=n.x+n.w/2,i=o.x-o.w/2;if(t.lane!==void 0){const e=Math.min(40,(i-l)/4);return`M${l} ${n.y}C${l+e} ${n.y} ${l+e} ${t.lane} ${l+2*e} ${t.lane}L${i-2*e} ${t.lane}C${i-e} ${t.lane} ${i-e} ${o.y} ${i} ${o.y}`}const u=Math.max(30,(i-l)/2);return`M${l} ${n.y}C${l+u} ${n.y} ${i-u} ${o.y} ${i} ${o.y}`}function Le(){for(const t of b.edges){if(delete t.lane,t.back||t.down||t.a===t.b||mt(t))continue;const n=t.a,o=t.b,l=n.x+n.w/2,i=o.x-o.w/2;if(i<=l)continue;const u=Math.max(30,(i-l)/2),e=[];for(let d=1;d<12;d++){const p=d/12,f=1-p;e.push([f*f*f*l+3*f*f*p*(l+u)+3*f*p*p*(i-u)+p*p*p*i,f*f*f*n.y+3*f*f*p*n.y+3*f*p*p*o.y+p*p*p*o.y])}const m=b.nodes.filter(d=>d!==n&&d!==o&&d.x+d.w/2>l&&d.x-d.w/2<i);if(!m.some(d=>e.some(([p,f])=>Math.abs(p-d.x)<d.w/2+4&&Math.abs(f-d.y)<d.h/2+4)))continue;const r=Math.min(...m.map(d=>d.y-d.h/2))-14,a=Math.max(...m.map(d=>d.y+d.h/2))+14,c=(n.y+o.y)/2;t.lane=Math.abs(r-c)<=Math.abs(a-c)?r:a}}const fe=(t,n)=>t?` ${{\\"+\\":\\"add\\",\\"-\\":\\"rem\\",\\"~\\":\\"chg\\"}[t]}`:n?\\" same\\":\\"\\";function Ye(){L.textContent=\\"\\";const t=b.frame;if(t){A(\\"rect\\",{class:\\"frame\\",x:t.x,y:t.y,width:t.w,height:t.h,rx:10},L),A(\\"text\\",{class:\\"flabel\\",x:t.x+12,y:t.y+20},L).textContent=t.label;const s=A(\\"g\\",{class:\\"edges\\"},L),r=(a,c,d,p)=>{const f=p?t.x+t.w:a.x+a.w/2,k=p?a.x-a.w/2:t.x,M=p?t.y+t.h/2:a.y,h=p?a.y:t.y+t.h/2,g=A(\\"path\\",{class:`e${fe(c,d)}`,d:`M${f} ${M}C${(f+k)/2} ${M} ${(f+k)/2} ${h} ${k} ${h}`,\\"stroke-width\\":1.2,\\"marker-end\\":\\"url(#mza)\\"},s);g._n=a};for(const[a,c,d]of t.ins||[])r(a,c,d,!1);for(const[a,c,d]of t.outs||[])r(a,c,d,!0)}const n=b.edges.length>2.5*b.nodes.length,o=new Set;if(n)for(const s of b.nodes){const r=c=>{let d=null;for(const p of b.edges)p[c]===s&&p.a!==p.b&&!p.back&&(!d||p.w>d.w)&&(d=p);return d},a=r(\\"a\\")||r(\\"b\\");a&&o.add(a)}for(const s of b.edges)(s.mv||s.st===\\"+\\"||s.st===\\"-\\")&&o.add(s);for(const s of b.edges)s.thin=n&&!o.has(s);b.busy=n,Le();for(const s of b.edges)s.up=!!s.back&&(vt(s.a,1)||vt(s.b,1))&&!vt(s.a,-1)&&!vt(s.b,-1);const l=A(\\"g\\",{class:\\"edges\\"},L);for(const s of b.edges)s.a!==s.b&&(s.el=A(\\"path\\",{class:`e${s.back?\\" back\\":\\"\\"}${s.thin?\\" thin\\":\\"\\"}${fe(s.st,s.same)}`,d:Re(s),\\"stroke-width\\":1+Math.log10(1+(s.w||1)),\\"marker-end\\":\\"url(#mza)\\",\\"data-from\\":s.a.label,\\"data-to\\":s.b.label},l));const i=A(\\"g\\",{class:\\"elabels\\"},L),u=b.nodes.map(s=>[s.x-s.w/2,s.y-s.h/2-(/ s\\\\d/.test(kt(s))?18:0),s.x+s.w/2,s.y+s.h/2]);t&&u.push([t.x,t.y,t.x+t.label.length*6.4+24,t.y+28]);const e=s=>u.some(r=>s[0]<r[2]+2&&s[2]>r[0]-2&&s[1]<r[3]+2&&s[3]>r[1]-2);for(const s of[...b.edges].sort((r,a)=>!!a.label-!!r.label)){if(s.a===s.b||!s.label)continue;const r=s.label,a=r.length*6+10;let c=s.back?(s.a.x+s.b.x)/2:(s.a.x+s.a.w/2+s.b.x-s.b.w/2)/2,d=s.back?Mt(s)+(s.up?6:-6):(s.a.y+s.b.y)/2;mt(s)&&(c=Math.max(s.a.x+s.a.w/2,s.b.x+s.b.w/2)+36+a/2,d=(s.a.y+s.b.y)/2),s.lane!==void 0&&(d=s.lane),s.down&&(c=(s.a.x+s.b.x)/2,d=(s.a.y+s.b.y)/2);let p=!1;if(!s.thin){for(const k of[0,14,-14,26,-26])if(!e([c-a/2,d+k-8,c+a/2,d+k+8])){d+=k,p=!0;break}p&&u.push([c-a/2,d-8,c+a/2,d+8])}s.lx=[c-a/2,d-8,c+a/2,d+8];const f=A(\\"g\\",{class:`el${p?\\" named\\":\\"\\"}${s.st?` s${\\"+-~\\".indexOf(s.st)}`:\\"\\"}`},i);A(\\"rect\\",{x:c-a/2,y:d-8,width:a,height:16,rx:4},f),A(\\"text\\",{x:c,y:d+4,\\"text-anchor\\":\\"middle\\"},f).textContent=r,s.lab=f}const m=A(\\"g\\",{class:\\"nodes\\"},L);for(const s of b.nodes){const r=A(\\"g\\",{class:`n k-${s.kind}${st(s)?\\" open\\":\\"\\"}${s.end?\\" end\\":\\"\\"}${s.first?\\" first\\":\\"\\"}${kt(s)}`,transform:`translate(${s.x-s.w/2} ${s.y-s.h/2})`,\\"data-box\\":s.label},m);(s.kind===\\"grp\\"||s.kind===\\"part\\"&&s.ref.sub)&&A(\\"rect\\",{class:\\"stack\\",x:4,y:4,width:s.w,height:s.h,rx:7},r),A(\\"rect\\",{width:s.w,height:s.h,rx:s.kind===\\"state\\"?s.h/2:7},r),s.end&&A(\\"rect\\",{class:\\"in\\",x:3,y:3,width:s.w-6,height:s.h-6,rx:(s.h-6)/2},r),A(\\"text\\",{class:\\"lbl\\",x:s.w/2,y:s.sub?s.hb/2-2:s.hb/2+4,\\"text-anchor\\":\\"middle\\"},r).textContent=s.label,s.sub&&(A(\\"text\\",{class:\\"sub\\",x:s.w/2,y:s.hb/2+13,\\"text-anchor\\":\\"middle\\"},r).textContent=s.sub),st(s)&&A(\\"path\\",{class:\\"chev\\",d:`M${s.w-13} ${s.hb/2-4}l4 4l-4 4`},r),s.mp.forEach((c,d)=>{const p=re(c),f=A(\\"g\\",{class:`mp${s.mm?\\" go\\":\\"\\"}${s.mc[d]?` s${\\"+-~\\".indexOf(s.mc[d])}`:\\"\\"}`,transform:`translate(${(s.w-p)/2} ${s.hb-4+d*19})`,\\"data-pill\\":c},r);A(\\"rect\\",{width:p,height:15,rx:7.5},f),A(\\"circle\\",{cx:9,cy:7.5,r:2.5},f),A(\\"text\\",{x:p/2+4,y:11,\\"text-anchor\\":\\"middle\\"},f).textContent=c,s.mm&&(f._m=s.mm[d])});const a=y>=0&&/ s\\\\d/.test(kt(s))&&_t(s);if(a){const c=lt[\\"+-~\\".indexOf(a)],d=A(\\"g\\",{class:\\"tag\\",transform:\\"translate(0 -16)\\"},r);A(\\"rect\\",{width:c.length*6.2+12,height:13,rx:3},d),A(\\"text\\",{x:6,y:10},d).textContent=c}s.el=r,r._n=s}P()}function P(){$&&(S=null);const t=new Set,n=!!$||!!S;if($){t.add($);for(const l of b.edges)(l.a===$||l.b===$)&&t.add(l.a).add(l.b)}S&&t.add(S.a).add(S.b);for(const l of b.nodes)l.el.classList.toggle(\\"dim\\",n&&!t.has(l)&&!($&&b.frame&&l.inFrame&&$.kind===\\"ext\\"));for(const l of b.nodes)l.el.classList.toggle(\\"sel\\",l===$);for(const l of b.edges){if(!l.el)continue;const i=S?l===S:$&&(l.a===$||l.b===$);l.el.classList.toggle(\\"lit\\",!!i),l.el.classList.toggle(\\"dim\\",n&&!i),l.lab&&l.lab.classList.toggle(\\"show\\",!!i||!n&&l.lab.classList.contains(\\"named\\"))}for(const l of L.querySelectorAll(\\".edges path\\"))l._n&&l.classList.toggle(\\"lit\\",l._n===$);const o=S?`${S.a.label} → ${S.b.label}${S.label?`: ${S.label}`:\\"\\"} · ${lt[\\"+-~\\".indexOf(S.st)]}`:Xe($);Gt.textContent=o,Me.hidden=!($&&st($)),$&&(B<0||H[B].n!==$)&&(B=H.findIndex(l=>l.n===$&&!l.e)),n||(B=-1),de(),z&&window.inf?.expand?.(K,we())}const Dt=t=>`${C(t)} file${t===1?\\"\\":\\"s\\"}`,Ot=t=>t&&t.files!==void 0?` · ${Dt(t.files)}${t.lines!==void 0?` · ${C(t.lines)} lines`:\\"\\"}`:\\"\\",he=t=>y>=0&&t&&t[0]+t[1]+t[2]?` · ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed`:\\"\\",Qe=t=>{if(y<0||!t.known||!t.cs)return\\"\\";const n=(l,i,u)=>lt.map((e,m)=>l[m]&&`${C(l[m])} ${l[m]===1?i:u} ${e}`).filter(Boolean),o=[...n(t.cs[0],\\"state\\",\\"states\\"),...n(t.cs[1],\\"move\\",\\"moves\\")];return` · ${o.length?o.join(\\", \\"):\\"unchanged\\"}`};function Xe(t){const n=b.busy?\\" · strongest links shown, click a box for all of them\\":\\"\\";if(!t){const e=b.ref;if(e.kind===\\"mach\\"){const s=[...new Set(e.tr.map(r=>r[3]).filter(Boolean))];return`${e.states.length} states, ${e.tr.length} moves${e.about?` · ${e.about}`:\\"\\"}${s.length?` · moved by ${s.join(\\", \\")}`:\\"\\"}`}if(e.kind===\\"grp\\"){const s=nt(e);return`${e.why?`${e.why} · `:\\"\\"}${s.length===1?\\"1 part\\":`${s.length} parts`}${Ot(ee(s))}${n}`}if(e.kind===\\"part\\")return`${e.path}${e.about?`: ${e.about}`:\\"\\"}${Ot(e)}`;const m=e.parts;return`${m.length===1?\\"1 part\\":`${m.length} parts`}${e.groups.length?` in ${e.groups.length} groups`:\\"\\"}${Ot(e.part||ee(m))}${n}`}const o=b.edges.filter(e=>e.a===t&&e.b!==t),l=b.edges.filter(e=>e.b===t&&e.a!==t),i=t.ref;let u=t.label;t.kind===\\"file\\"&&i?u+=`: ${i.st===\\"~\\"?`${C(i.add)} lines added and ${C(i.del)} removed`:i.st===\\"+\\"?`added, ${C(i.add)} lines`:`removed, ${C(i.del)} lines`}`:t.kind===\\"file\\"?u+=\\": not changed\\":t.kind===\\"state\\"?u+=`: ${o.length===1?\\"1 way out\\":`${o.length} ways out`}, ${l.length===1?\\"1 way in\\":`${l.length} ways in`}`:t.kind===\\"mach\\"?u+=`: ${i.states.join(\\", \\")}${Qe(i)}`:i&&i.kind===\\"grp\\"?u+=`: ${i.why?`${i.why} · `:\\"\\"}${nt(i).map(e=>e.name).join(\\", \\")}${he(ae(i))}`:i&&(i.kind===\\"part\\"||i.kind===\\"out\\")&&(u+=`${i.about?`: ${i.about}`:\\"\\"}${i.kind===\\"part\\"?`${Ot(i)}${i.gone?\\" · removed\\":he(i.ch)}`:i.st===\\"+\\"?\\" · added\\":i.st===\\"-\\"?\\" · removed\\":\\"\\"}`),t.mach&&t.mach.length&&(u+=` · holds ${t.mach.map(e=>e.name).join(\\", \\")}`);for(const e of b.edges)if(e.mv&&(e.a===t||e.b===t))for(const[m,s]of e.mv)u+=` · ${e.a.label} moves ${m.name}: ${s.map(r=>m.tr[r][2]).join(\\", \\")}`;if(t.kind!==\\"state\\"&&t.kind!==\\"file\\"){const e=[...o.map(m=>m.n===1&&m.why&&`uses ${m.b.label} for ${m.why}`),...l.map(m=>m.n===1&&m.why&&`${m.a.label} uses it for ${m.why}`)].filter(Boolean);(o.length||l.length)&&(u+=` · uses ${o.length}, used by ${l.length} here${e.length?` (${e.slice(0,4).join(\\"; \\")})`:\\"\\"}`)}return st(t)&&(u+=\\" · Enter to go in\\"),u}const Et=t=>t.kind===\\"lvl\\"&&t.part?t.part.name:t.name;function Ue(){Jt.textContent=\\"\\";const t=D(\\"span\\",\\"\\",Jt);F.forEach((n,o)=>{o&&t.append(\\" › \\");const l=D(\\"button\\",Et(n),t);o===F.length-1&&l.setAttribute(\\"aria-current\\",\\"true\\"),l.onclick=()=>q(F.slice(0,o+1))})}const D=(t,n,o)=>{const l=document.createElement(t);return n&&(l.textContent=n),o.append(l),l};let H=[],B=-1,S=null;function qe(){if(gt.textContent=\\"\\",gt.hidden=y<0,H=[],B=-1,S=null,y<0)return;const t=[0,0,0];let n=0,o=0;for(const[,s,r,a]of X[y].files||[])\\"+-~\\".includes(s)&&(t[\\"+-~\\".indexOf(s)]++,n+=r||0,o+=a||0);D(\\"p\\",`${X[y].label}: ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed · ${C(n)} lines added, ${C(o)} removed`,gt);const l=D(\\"div\\",\\"\\",gt),i=b.frame,u=i&&b.ref.kind===\\"part\\"?b.ref.name:\\"\\",e=[...b.edges.filter(s=>s.st&&!s.mv),...u?[...i.ins.map(([s,r])=>({a:s,b:{label:u},st:r})),...i.outs.map(([s,r])=>({a:{label:u},b:s,st:r}))]:[]],m=s=>b.ref.kind!==\\"mach\\"||s.kind===\\"state\\";[\\"Added\\",\\"Removed\\",\\"Changed\\"].forEach((s,r)=>{const a=b.nodes.filter(h=>m(h)&&/ s\\\\d/.test(kt(h))&&_t(h)===\\"+-~\\"[r]).map(h=>({label:h.label,n:h,s:r})),c=e.filter(h=>h.st===\\"+-~\\"[r]).map(h=>({label:`${h.a.label} → ${h.b.label}`,n:h.a.x===void 0?h.b:h.a,e:h.el?h:null,s:r})),d=D(\\"div\\",\\"\\",l);d.className=`s${r}`;const[p,f,k,M]=b.ref.kind===\\"mach\\"?[\\"state\\",\\"states\\",\\"move\\",\\"moves\\"]:[\\"box\\",\\"boxes\\",\\"link\\",\\"links\\"];D(\\"h4\\",`${s} here: ${a.length||c.length?[a.length&&`${C(a.length)} ${a.length===1?p:f}`,c.length&&`${C(c.length)} ${c.length===1?k:M}`].filter(Boolean).join(\\", \\"):\\"none\\"}`,d);for(const h of[...a,...c]){const g=H.push(h)-1,x=D(\\"button\\",h.label,d);x.onclick=()=>ot(g)}})}function de(){if(ve.hidden=y<0,y<0)return;if(at.textContent=\\"\\",B>=0||!H.length){at.textContent=H.length?`${B+1} of ${H.length}`:\\"no changes here\\";return}const t=[0,0,0];for(const n of H)t[n.s]++;t.forEach((n,o)=>{n&&(at.childNodes.length&&at.append(\\" · \\"),D(\\"b\\",`${C(n)} ${lt[o]}`,at).className=`s${o}`)})}function ot(t){if(!H.length)return;B=(t+H.length)%H.length;const n=H[B];S=n.e,$=S?null:n.n,P(),Rt(S?S.el:$&&$.el)}function ue(){let t=1/0,n=1/0,o=-1/0,l=-1/0;const i=(e,m,s,r)=>{t=Math.min(t,e),n=Math.min(n,m),o=Math.max(o,s),l=Math.max(l,r)};for(const e of b.nodes)i(e.x-e.w/2,e.y-e.h/2-18,e.x+e.w/2,e.y+e.h/2);b.frame&&i(b.frame.x,b.frame.y,b.frame.x+b.frame.w,b.frame.y+b.frame.h);const u=e=>!(b.busy&&e.el&&e.el.classList.contains(\\"thin\\"));for(const e of b.edges)e.lx&&e.lab&&e.lab.classList.contains(\\"named\\")&&i(...e.lx);for(const e of b.edges)e.lane!==void 0&&u(e)&&i(e.a.x,e.lane-4,e.b.x,e.lane+4);for(const e of b.edges)mt(e)&&!e.down&&u(e)&&i(e.a.x,Math.min(e.a.y,e.b.y),Math.max(e.a.x+e.a.w/2,e.b.x+e.b.w/2)+40,Math.max(e.a.y,e.b.y));for(const e of b.edges)e.back&&!mt(e)&&u(e)&&i(Math.min(e.a.x,e.b.x),Mt(e)-8,Math.max(e.a.x,e.b.x),Mt(e)+8);return[t,n,o,l]}function Ct(){const[t,n,o,l]=ue();if(tt&&!z){const u=Math.min(1.25,(U()-32)/(o-t));O.style.height=`${Math.max(150,Math.min(290,(l-n)*u+64))}px`}const i=Math.min(1.25,(U()-40)/(o-t),(Z()-40)/(l-n));v.k=i,v.x=(t+o)/2-U()/i/2,v.y=(n+l)/2-Z()/i/2,ut()}function pt(t,n,o){const l=Math.max(.15,Math.min(4,v.k*t)),i=v.x+(n??U()/2)/v.k,u=v.y+(o??Z()/2)/v.k;v.k=l,v.x=i-(n??U()/2)/l,v.y=u-(o??Z()/2)/l,ut()}function Ge(t){b=Ne(t),We(b),b.frame?De(b):_e(b),$=null,Ye(),Ct(),Ue(),qe(),de()}function q(t,n){if(F=t,L.style.transition=\\"\\",Ge(t[t.length-1]),n){const o=b.nodes.find(l=>l.ref===n||l.ref&&l.ref.sub===n);o&&($=o,P())}Ee||(L.style.opacity=0,requestAnimationFrame(()=>{L.style.transition=\\"opacity var(--dur-med, 180ms)\\",L.style.opacity=1}))}const me=t=>t.g&&t.lvl.groups.length?[...I(t.lvl),t.g]:I(t.lvl);function I(t){return t.kind===\\"lvl\\"?t.part?[...me(t.part),t]:[t]:t.kind===\\"grp\\"?[...I(t.lvl),t]:t.kind===\\"part\\"?[...me(t),t]:t.kind===\\"mach\\"?t.holder?[...I(t.holder.sub||t.holder),t]:[...I(t.lvl),t]:[Q]}function At(t){if(!t||!st(t))return;const n=t.ref;if(t.kind===\\"ext\\"||t.kind===\\"state\\"){q(I(n.kind===\\"grp\\"?n:xt(n)));return}q([...F,xt(n)])}function pe(){F.length>1&&q(F.slice(0,-1),F[F.length-1])}const ge=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._n)return n._n;return null},Je=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._m)return n._m;return null};let N=null,Ht=null,St=!1;O.addEventListener(\\"pointerdown\\",t=>{if(t.button)return;if(N?.finger&&t.pointerType===\\"touch\\"){N=null;return}Ht=ge(t);const n=t.pointerType===\\"touch\\";n||O.focus({preventScroll:!0}),N={x:t.clientX,y:t.clientY,cx:v.x,cy:v.y,moved:!1,finger:n,n:Ht,m:Je(t)},n||O.setPointerCapture(t.pointerId)}),O.addEventListener(\\"pointermove\\",t=>{if(!N)return;const n=t.clientX-N.x,o=t.clientY-N.y;Math.abs(n)+Math.abs(o)>(N.finger?8:3)&&(N.moved=!0),!(!N.moved||N.finger&&!z)&&(v.x=N.cx-n/v.k,v.y=N.cy-o/v.k,ut())}),O.addEventListener(\\"pointercancel\\",()=>{N=null}),O.addEventListener(\\"pointerup\\",()=>{const t=N;N=null,!(!t||t.moved)&&(St=t.finger&&!z,!St&&(t.m?q(I(t.m)):t.finger&&t.n&&t.n===$&&st(t.n)?At(t.n):($=t.n,P())))}),O.addEventListener(\\"click\\",t=>{t.preventDefault(),St&&!z&&Lt(),St=!1}),O.addEventListener(\\"dblclick\\",t=>{tt||At(ge(t)||Ht)}),O.addEventListener(\\"wheel\\",t=>{if(!t.ctrlKey&&!t.metaKey&&!z)return;if(t.preventDefault(),!t.ctrlKey&&!t.metaKey)return v.x+=t.deltaX/v.k,v.y+=t.deltaY/v.k,ut();const n=O.getBoundingClientRect();pt(Math.exp(-t.deltaY*(t.ctrlKey?.01:.002)),t.clientX-n.left,t.clientY-n.top)},{passive:!1});function Rt(t){if(!t||tt&&!z)return;const n=t._n,o=n?{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h}:t.getBBox(),l=()=>U()/v.k,i=()=>Z()/v.k,u=o.x+o.width,e=o.y+o.height;v.k>=.6&&o.x>=v.x&&u<=v.x+l()&&o.y>=v.y&&e<=v.y+i()||(v.k<.6&&(v.k=Math.min(1,(U()-40)/o.width,(Z()-40)/o.height)),v.x=o.x+o.width/2-l()/2,v.y=o.y+o.height/2-i()/2,ut())}const Ze=(t,n)=>{const o=b.nodes;if(!$){$=[...o].sort((u,e)=>u.x-e.x||u.y-e.y)[0]||null;return}let l=null,i=1/0;for(const u of o){if(u===$)continue;const e=u.x-$.x,m=u.y-$.y,s=e*t+m*n;if(s<=1)continue;const r=s+2.5*Math.abs(e*n-m*t);r<i&&(i=r,l=u)}l&&($=l)};function Pe(){const[t,n,o,l]=ue(),i=[O.getAttribute(\\"viewBox\\"),O.getAttribute(\\"aria-label\\")];O.setAttribute(\\"viewBox\\",`${t-24} ${n-24} ${o-t+48} ${l-n+48}`),O.setAttribute(\\"aria-label\\",`${F.map(Et).join(\\" › \\")}${y>=0?`, with ${X[y].label}`:\\"\\"}: ${Gt.textContent}`),window.inf?.picture?.(O),O.setAttribute(\\"viewBox\\",i[0]),O.setAttribute(\\"aria-label\\",i[1])}function Lt(){z||(tt||Oe.focus({preventScroll:!0}),window.inf?.expand?.(K,we())||Pe())}O.addEventListener(\\"keydown\\",t=>{const n=t.key;if(t.metaKey||t.ctrlKey||t.altKey||z&&n===\\"Escape\\")return;const o={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(o[n])Ze(...o[n]),P(),$&&Rt($.el);else if(n===\\"Enter\\")At($);else if(n===\\"Escape\\"||n===\\"Backspace\\"){if(!$&&!S&&F.length<2)return;$||S?($=null,S=null,P()):pe()}else if(n===\\"+\\"||n===\\"=\\")pt(1.25);else if(n===\\"-\\")pt(.8);else if(n===\\"0\\")Ct();else if((n===\\"f\\"||n===\\"F\\")&&!z)Lt();else if(n===\\"]\\"&&y>=0)ot(B+1);else if(n===\\"[\\"&&y>=0)ot(B<0?-1:B-1);else return;t.preventDefault()});const G=(t,n)=>{j(t).onclick=n};G(\\"[data-up]\\",pe),G(\\"[data-fit]\\",Ct),G(\\"[data-zo]\\",()=>pt(.8)),G(\\"[data-zi]\\",()=>pt(1.25)),G(\\"[data-fs]\\",Lt),G(\\"[data-open]\\",()=>At($)),G(\\"[data-next]\\",()=>ot(B+1)),G(\\"[data-prev]\\",()=>ot(B<0?-1:B-1)),G(\\"[data-more]\\",()=>{It.hidden=!It.hidden,xe.setAttribute(\\"aria-expanded\\",String(!It.hidden))}),j(\\"[data-keys]\\").textContent=tt?\\"\\":`Click or arrows choose · Enter goes in · ${z?\\"Backspace up · [ ] step through changes · scroll moves · ⌘-scroll zooms · Esc closes\\":\\"Esc back · [ ] step through changes · ⌘-scroll zooms · F full screen\\"}`;const Yt=()=>{let t=null;const n=i=>{if(!t)t=i;else{let u=0;for(;u<t.length&&t[u]===i[u];)u++;t=t.slice(0,u)}},o=[],l=i=>{o.push(i);for(const u of i.parts)u.sub&&l(u.sub)};l(Q);for(const i of ct)i.fl.length&&n(I(i.sub||i));for(const i of o){for(const u of i.gp)n(u.g?I(u.g):I(i));for(const u of[...i.links.filter(e=>e.st&&e.st!==\\"=\\"),...i.gl])n(u.a.g&&u.a.g===u.b.g?I(u.a.g):I(i));for(const u of i.gm)n(I(u))}for(const i of rt)i.st&&n(I(i));return t&&t.length?t:[Q]},Qt=j(\\"[data-cmps]\\"),Ve=[...X.keys()].map(t=>{const n=X[t].label||`Comparison ${t+1}`,o=D(\\"button\\",n,Qt);return o.setAttribute(\\"aria-pressed\\",\\"false\\"),o.onclick=()=>tn(y===t?-1:t),o}),Xt=()=>{for(const[t,n]of Ve.entries())n.setAttribute(\\"aria-pressed\\",String(t===y))};Qt.hidden=!X.length;function tn(t){if($t(t),Xt(),y>=0)return q(Yt());const n=l=>l.gone||l.kind===\\"part\\"&&!Ft(l);let o=F;for(;o.length>1&&n(o[o.length-1]);)o=o.slice(0,-1);q(o)}let Ut=0,be=0;new ResizeObserver(()=>{if(K.clientWidth===Ut&&(!z||K.clientHeight===be))return;Ut=K.clientWidth,be=K.clientHeight;const t=Ut<560;K.classList.toggle(\\"narrow\\",t),j(t?\\"[data-mcmp]\\":\\".bar\\").insertBefore(Qt,t?null:j(\\".zoom\\")),b&&Ct()}).observe(K);const Y=it.open||{},V=[...Zt];Number.isInteger(Y.changes)&&X[Y.changes]&&($t(Y.changes),Xt());function $e(t){const n=t.gm.find(l=>l.name===Y.at);if(n)return n;const o=t.gp.find(l=>l.path===Y.at);if(o)return o.g||t;for(const l of t.parts){const i=l.sub&&$e(l.sub);if(i)return i}return null}const qt=Y.at===void 0?null:Y.at===\\"\\"?Q:J[Y.at]?xt(J[Y.at]):ft[Y.at]||y>=0&&$e(Q)||null;if(Y.at!==void 0&&!qt&&V.push(`\\"open\\" names ${Y.at}, which is not a part\'s folder or a machine on the map.`),V.length){Bt.hidden=!1,D(\\"p\\",V.length===1?\\"This map has a problem to fix in its map files:\\":`This map has ${V.length} problems to fix in its map files:`,Bt);const t=D(\\"ul\\",\\"\\",Bt);for(const n of V.slice(0,8))D(\\"li\\",n,t);V.length>8&&D(\\"li\\",`and ${V.length-8} more`,t)}function ye(t){return t.kind===\\"lvl\\"?`L:${t.folder}`:t.kind===\\"grp\\"?`G:${t.lvl.folder}/${t.name}`:t.kind===\\"part\\"?`P:${t.path}`:`M:${t.name}`}function en(t){const n=o=>[o,...o.groups,...yt(o),...o.machs,...y<0?[]:o.gm].find(l=>ye(l)===t)||o.parts.reduce((l,i)=>l||i.sub&&n(i.sub),null);return typeof t==\\"string\\"?n(Q):null}function we(){return{place:F.map(ye),changes:y,chosen:$?$.key:null,step:B}}function ke(t){if(!t||typeof t!=\\"object\\")return;const n=Number.isInteger(t.changes)&&X[t.changes]?t.changes:-1;n!==y&&($t(n),Xt());const o=Array.isArray(t.place)?t.place.map(en):[],l=o.filter(Boolean).pop();q(o.length&&o.every(Boolean)?o:l?I(l):y>=0?Yt():[Q]),Number.isInteger(t.step)&&t.step>=0&&H[t.step]?ot(t.step):($=b.nodes.find(i=>i.key===t.chosen)||null,P(),$&&Rt($.el))}if(K.addEventListener(\\"inf-expanded\\",t=>ke(t.detail)),z){ke(Tt);const t=()=>document.activeElement===document.body&&O.focus({preventScroll:!0});t(),window.addEventListener(\\"focus\\",t)}else q(qt?I(qt):y>=0?Yt():[Q])})();"}');
-  const stage = /* @__PURE__ */ JSON.parse('{"style":"[data-inf-stage]{position:relative;pointer-events:none}[data-inf-stage] canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}","script":"(function(){\\"use strict\\";const Pe={ring:.8,arcDeg:110,line:1.2,alpha:.6,turnRadPerS:.5},A=Math.PI*2,S=t=>Math.max(0,Math.min(1,t)),U=t=>t*t*(3-2*t),Po=t=>1-(1-t)*(1-t);function yt(t,e,n){const s=(t-e)/n;return s<=0||s>=1?0:Math.sin(s*Math.PI)}function It(t,e,n,s,o){return S((t-e)/n)*(1-S((t-s)/o))}function ce(t){return Math.sin(t*1.7)*.5+Math.sin(t*2.9+1.3)*.3+Math.sin(t*4.7+4.1)*.2}class Et{constructor(e=0,n=3,s=.8){this.freq=n,this.zeta=s,this.x=e}freq;zeta;x;v=0;step(e,n){const s=A*this.freq,o=Math.max(1,Math.ceil(n*s/.5)),a=n/o;for(let r=0;r<o;r++)this.v+=(-2*this.zeta*s*this.v-s*s*(this.x-e))*a,this.x+=this.v*a;return this.x}}class Ao{next=1.5+Math.random()*3;t=-1;again=!1;update(e,n){if(this.t<0)return n||(this.next-=e,this.next<=0&&(this.t=0,this.again=Math.random()<.22)),0;this.t+=e;const s=.16;return this.t>=s?this.again?(this.again=!1,this.t=0,0):(this.t=-1,this.next=2.4+Math.random()*4.2,0):Math.sin(this.t/s*Math.PI)}}const Le=2.2;class Ro{sx=new Et(0,Le,.9);sy=new Et(0,Le,.9);tx=0;ty=0;next=1+Math.random()*2;hold=null;pull=null;update(e){let n,s;if(this.hold)n=this.hold.x,s=this.hold.y;else{if(this.next-=e,this.next<=0){this.next=1.2+Math.random()*2.6;const o=Math.random()*A,a=Math.random()*.7;this.tx=Math.cos(o)*a,this.ty=Math.sin(o)*a*.6,Math.random()<.3&&(this.tx=0,this.ty=0)}n=this.tx,s=this.ty}return this.pull&&(n+=(this.pull.x-n)*this.pull.w,s+=(this.pull.y-s)*this.pull.w),this.sx.step(n,e),this.sy.step(s,e),{x:this.sx.x,y:this.sy.x}}look(e,n){this.hold={x:e,y:n}}free(){this.hold=null}attract(e,n,s){const o=S(s);this.pull=o>0?{x:e,y:n,w:o}:null}setResponse(e){this.sx.freq=e,this.sy.freq=e}}const es={reach:1,gain:1.2,yScale:.85,holdSeconds:2.5,releaseSeconds:1.2,captureSeconds:.25,trackHz:3.2};class vo{px=0;py=0;present=!1;sinceMove=Number.POSITIVE_INFINITY;w=0;tx=0;ty=0;opts;constructor(e={}){this.opts={...es,...e}}configure(e){this.opts={...this.opts,...e}}move(e,n){this.px=e,this.py=n,this.present=!0,this.sinceMove=0}leave(){this.present=!1}update(e){this.sinceMove+=e;const n=this.opts,s=this.present&&this.sinceMove<n.holdSeconds,o=(s?n.captureSeconds:n.releaseSeconds)/3;this.w+=((s?1:0)-this.w)*(1-Math.exp(-e/Math.max(o,.001))),this.w<.001&&(this.w=0);const a=Math.hypot(this.px,this.py);if(a>1e-6){const r=a/Math.max(n.reach,.001),c=r/Math.sqrt(1+r*r)*n.gain;this.tx=this.px/a*c,this.ty=this.py/a*c*n.yScale}else this.tx=0,this.ty=0;return{x:this.tx,y:this.ty,weight:this.w,phase:s?\\"engaged\\":this.present?\\"resting\\":\\"absent\\"}}}const cn={tokenMin:100,tokenMax:5e5,minBoost:.1,maxBoost:1.4,durationMs:2e3,pulses:4,depth:1,glowSpill:.12};function hn(t,e=cn){if(!(t>=0))return 0;const n=t/Math.max(1,e.durationMs);if(n>=1)return 0;const s=n<.07?n/.07*(n/.07)*(3-2*n/.07):1,o=(1-n)**1.7,a=1+e.depth*Math.sin(n*e.pulses*Math.PI*2)*(1-n);return s*o*a}function ln(t,e){return .62+.34*Math.sin(e/103+t*2.17)+.12*Math.sin(e/41+t*4.91)}function Io(t,e,n,s){return Math.max(n,hn(s-t)*e)}const ht={ringPx:40,tiltDeg:40,speedDegS:26,secondRingPastParts:10,partArcPx:30,ringStepPx:26,secondTiltDropDeg:18,firstNodeRad:-.3,secondNodeRad:1.1,collapse:\\"fold\\",crewGapPx:25,gemSpinRadS:.5};function Eo(t){return t.filter(e=>e.state===\\"live\\")}function To(t){if(t.state===\\"done\\")return 1;if(t.share!==void 0)return t.share;const e=t.parts.filter(n=>n.state===\\"done\\").length;return t.parts.length?e/t.parts.length:0}const ns=Math.PI*2,ss=Math.PI/180;function Co(t,e=ht.crewGapPx){if(t<=0)return[];const n=e/ht.crewGapPx,s=t>ht.secondRingPastParts?[Math.ceil(t/2),Math.floor(t/2)]:[t],o=[];let a=0;for(const[r,c]of s.entries()){const i=Math.max(ht.ringPx,c*ht.partArcPx/ns,r>0?a+ht.ringStepPx:0);a=i,o.push({radius:i*n,tilt:Math.max(0,ht.tiltDeg-r*ht.secondTiltDropDeg)*ss,node:r===0?ht.firstNodeRad:ht.secondNodeRad,count:c})}return o}function os(t,e){const n=t.radius*Math.cos(e),s=t.radius*Math.sin(e),o=s*Math.cos(t.tilt),a=Math.cos(t.node),r=Math.sin(t.node);return{x:n*a-o*r,y:n*r+o*a,z:s*Math.sin(t.tilt)}}function No(t,e,n=ht.crewGapPx,s=0){const o=Co(t.length,n),a=new Map,r=s*ht.speedDegS*ss;let c=0;for(const[i,h]of o.entries())for(let l=0;l<h.count;l++){const f=t[c++];if(!f)continue;const u=ns*l/h.count+(i===0?r:.5-r),g=os(h,u);a.set(f.id,{x:e.x+g.x,y:e.y+g.y,z:g.z,ring:i})}return{places:a,rings:o}}const it={startRadiusPx:150,capRadiusPx:256,orbitStepPx:46,seatsPerOrbit:24,firstTiltDeg:42,tiltStepDeg:23,firstNode:-.42,nodeStepDeg:46,speedDegPerSec:8,innerFasterShare:.75,phaseStep:.53},he=Math.PI/180;function as(t){return{radius:it.capRadiusPx-t*it.orbitStepPx,capacity:it.seatsPerOrbit,inclination:8+((it.firstTiltDeg-8+t*it.tiltStepDeg)%74+74)%74,node:it.firstNode+t*it.nodeStepDeg*he,speedDegPerSec:it.speedDegPerSec*(t%2===1?-1:1)*(1+it.innerFasterShare*t),phase:t*it.phaseStep}}const V=[as(0),as(1)];function Fo(t,e){const n=t.length+e.length,s=[];let o=0,a=0;for(let r=0;r<n;r++)(a<e.length&&r>=Math.floor((a+.5)*n/e.length)||o>=t.length)&&a<e.length?s.push(e[a++]):s.push(t[o++]);return s}function Ot(t,e){const n=V[t];if(!n)throw new Error(\\"Unknown orbital plane\\");let s=0;if(e.forEach((r,c)=>{r>0&&(s=c)}),t<s)return n.radius;const o=e[t]??0;if(o<=1)return it.startRadiusPx;const a=it.startRadiusPx+(n.radius-it.startRadiusPx)*(o-1)/(n.capacity-1);return Math.min(n.radius,a)}function is(t,e){const n=V[t];if(!n)throw new Error(\\"Unknown orbital plane\\");return-(e/1e3)*he*n.speedDegPerSec}function rs(t,e,n,s=0){const o=V[t];if(!o)throw new Error(\\"Unknown orbital plane\\");const a=n??o.radius,r=o.inclination*he*(1-s),c=a*Math.cos(e),i=a*Math.sin(e)*Math.cos(r);return{x:c*Math.cos(o.node)-i*Math.sin(o.node),y:c*Math.sin(o.node)+i*Math.cos(o.node),z:a*Math.sin(e)*Math.sin(r)}}const E={threshold:48,innerRadiusPx:92,outerRadiusPx:272,sweepTurns:.725,armSteps:240,tiltDeg:40,node:it.firstNode,armStarts:[.4,.4+Math.PI],speedDegPerSec:8,minGlyphShare:.44,roomGlyphs:.9,glideInMs:1500,shimmer:.25,glideOutMs:600,dust:{motes:520,seed:7,spreadRad:.1,spreadPx:9,spreadGrowPx:18,innerCutPx:70}};function un(t){return t>E.threshold}const pt={threshold:96,web:{ringPx:230,spreadPx:36,depthPx:24,smallShare:.8,fullCrew:300,clearPx:115,outerPx:300,tiltDeg:40,node:it.firstNode,degPerSec:4,startRad:.2,gapRad:.12,knotShare:.5,knotCrew:16,knotSpread:.55,knotDepth:.6,settleMs:450},links:{reachPx:46,perCrewmate:4,bridges:3,bridgeReach:3,fadeFrom:.8,fadeTo:1.12},motion:{driftPx:6,pulseMs:520,programRingPx:16,reviewCirclePx:11},moment:{style:\\"wire\\",durationMs:1800,foldShare:.55,wireFrom:.45,wireReachPx:600,backMs:600}};function cs(t){return t>pt.threshold}const hs=(()=>{const t=E.sweepTurns*2*Math.PI,e=E.outerRadiusPx-E.innerRadiusPx,n=[0];for(let o=1;o<=E.armSteps;o++){const a=E.innerRadiusPx+e*(o-.5)/E.armSteps;n.push((n[o-1]??0)+Math.hypot(e/E.armSteps,a*t/E.armSteps))}const s=n[E.armSteps]??0;return{length:s,turnAt(o){const a=Math.max(0,Math.min(1,o))*s;let r=0,c=E.armSteps;for(;c-r>1;){const h=r+c>>1;(n[h]??0)<a?r=h:c=h}const i=(n[c]??0)-(n[r]??0)||1;return(r+(a-(n[r]??0))/i)/E.armSteps}}})();function ls(t){return-(t/1e3)*he*E.speedDegPerSec}function us(t,e,n,s=1,o=0){const a=hs.turnAt(e),r=(E.armStarts[t%2]??0)+a*E.sweepTurns*2*Math.PI+n,c=(E.innerRadiusPx+(E.outerRadiusPx-E.innerRadiusPx)*a)*s;return fn(r,c,o)}function fn(t,e,n=0){const s=E.tiltDeg*he*(1-n),o=e*Math.cos(t),a=e*Math.sin(t)*Math.cos(s);return{x:o*Math.cos(E.node)-a*Math.sin(E.node),y:o*Math.sin(E.node)+a*Math.cos(E.node),z:e*Math.sin(t)*Math.sin(s)}}function _o(t,e,n,s){if(s<=0)return 1;const o=hs.length/Math.max(1,t)*e*Math.cos(E.tiltDeg*he);return 1+(Math.max(E.minGlyphShare,Math.min(1,o/(n*E.roomGlyphs)))-1)*Math.min(1,s)}const zo=(()=>{let t=E.dust.seed;const e=()=>(t=t*16807%2147483647,(t-1)/2147483646),n=()=>Math.sqrt(-2*Math.log(e()+1e-9))*Math.cos(2*Math.PI*e());return Array.from({length:E.dust.motes},(s,o)=>{const a=e()*1.16-.08;return{arm:o%2,u:a,turn:n()*E.dust.spreadRad,offsetPx:n()*(E.dust.spreadPx+E.dust.spreadGrowPx*Math.abs(a)),sizePx:.5+e(),alpha:.16+e()*.4,twinkle:e()*2*Math.PI,tint:e()}})})(),Ae=Math.PI/180,lt={clearOfOrbitPx:50,edgePx:240,rays:1.4,sideRay:.62,rayWidth:1.15,glow:.22,light:.82,twinkle:.5,twinkleLight:.18,twinkleLength:.12,twinkleRate:1.3,lift:.25,depth:.62,placeRate:6,blendRate:4.5},fs=[-135,45,-45,135],Oo=[.4,.82,.3,.74,.46,.88,.28,.7,.42,.84,.34,.78,.4],Go=[0,1.5,-2,1,-1.5,2,-1,.5,-2,1.5,0,-1,2],Do=12,Lo=11,ds=16,dn=41;function Bo(t,e,n){const s=V[t];if(!s)return 0;const o=e-s.node,a=n*Math.cos(s.inclination*Ae);return n*a/Math.hypot(a*Math.cos(o),n*Math.sin(o))}function jo(t,e){if(t<=0)return{points:[],joins:[]};const n=u=>e.reduce((g,m)=>Math.max(g,Bo(m.plane,u,m.radius)),0)+lt.clearOfOrbitPx,s=u=>lt.edgePx/Math.max(Math.abs(Math.cos(u)),Math.abs(Math.sin(u))),o=u=>s(u*Ae)-n(u*Ae),a=(u,g)=>{let m=u;const d=Math.round((m-45)/90)*90+45;let y=m*Ae,M=n(y),x=s(y);for(let b=0;b<14&&(y=m*Ae,M=n(y),x=s(y),!(x-M>=10));b++)m+=(d-m)*.25;const k=M+g*Math.max(0,x-M);return{x:Math.cos(y)*k,y:Math.sin(y)*k}},r=(u,g,m)=>{let d=u,y=u;for(;d-2>=g&&o(d-2)>=ds;)d-=2;for(;y+2<=m&&o(y+2)>=ds;)y+=2;return[d,y]},c=[],i=[];let h=t;for(const u of fs){const g=c[0],m=u===-45&&g?Math.min(u,Math.max(u-dn,g[1]+14)):u-dn,d=u===-135?-44:u+dn,y=r(u,m,d);c.push(y);const M=Math.min(h,Math.floor((y[1]-y[0])/Lo)+1);i.push(M),h-=M}for(let u=0;h>0;u++,h--)i[u%2]=(i[u%2]??0)+1;const l=[],f=[];return fs.forEach((u,g)=>{const[m,d]=c[g]??[u,u],y=i[g]??0;if(y===0)return;const M=Math.min(Do,(d-m)/Math.max(1,y-1)),x=[];let k=0,b=0;for(let P=0;P<y;P++){const I=u+(b+1)*M<=d+.01,W=u-(k+1)*M>=m-.01;P===0?x.push(0):P%2===1&&I||!W?x.push(++b):x.push(-++k)}const v=Math.min(Math.max(u,m-Math.min(...x)*M),d-Math.max(...x)*M),R=l.length;for(const P of x){const I=((P<0?P-1:P)%13+13)%13;l.push(a(v+P*M+(Go[I]??0)*Math.min(1,M/8),Oo[I]??.5))}const C=x.map((P,I)=>I).sort((P,I)=>(x[P]??0)-(x[I]??0));for(let P=1;P<C.length;P++)f.push([R+(C[P-1]??0),R+(C[P]??0)])}),{points:l,joins:f}}function Wo(t,e,n){return n?0:lt.twinkle*Math.sin(e/1e3*lt.twinkleRate+t*11)}const Pt=1/Math.sqrt(3),$o=[[Pt,Pt,Pt],[Pt,-Pt,-Pt],[-Pt,Pt,-Pt],[-Pt,-Pt,Pt]],Vo=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],ps=(t,e)=>Math.hypot(t[0]-e[0],t[1]-e[1],t[2]-e[2]),gs=([t,e,n])=>{const s=Math.hypot(t,e,n);return[t/s,e/s,n/s]};function ms(t){let e=Number.POSITIVE_INFINITY;for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)e=Math.min(e,ps(t[s],t[o]));const n=[];for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)ps(t[s],t[o])<e*1.01&&n.push([s,o]);return n}const Ms=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],pn=(1+Math.sqrt(5))/2,Be=[-1,1].flatMap(t=>[-1,1].flatMap(e=>[[0,t,e*pn],[t,e*pn,0],[e*pn,0,t]].map(gs))),gn=ms(Be);(()=>{const t=[...gn],e=[],n=(s,o)=>e.some(([a,r])=>a===s&&r===o||a===o&&r===s);for(;t.length>0;){let s=0,o=-1;for(const[a,[r,c]]of t.entries()){let i=0;for(let h=0;h<Be.length;h++)n(r,h)&&n(c,h)&&(i+=3);e.some(([h,l])=>h===r||l===r||h===c||l===c)&&i++,i>o&&(o=i,s=a)}e.push(...t.splice(s,1))}return e})();function Ho(){const t=[...Be],e=new Map,n=(c,i)=>{const h=`${Math.min(c,i)}:${Math.max(c,i)}`,l=e.get(h);if(l!==void 0)return l;const f=t[c],u=t[i];return t.push(gs([f[0]+u[0],f[1]+u[1],f[2]+u[2]])),e.set(h,t.length-1),t.length-1},s=new Set(gn.map(([c,i])=>`${c}:${i}`)),o=(c,i)=>s.has(`${Math.min(c,i)}:${Math.max(c,i)}`),a=new Map,r=(c,i)=>a.set(`${Math.min(c,i)}:${Math.max(c,i)}`,[c,i]);for(let c=0;c<12;c++)for(let i=c+1;i<12;i++)for(let h=i+1;h<12;h++){if(!o(c,i)||!o(i,h)||!o(c,h))continue;const l=n(c,i),f=n(i,h),u=n(h,c);for(const[g,m]of[[c,l],[l,i],[i,f],[f,h],[h,u],[u,c],[l,f],[f,u],[u,l]])r(g,m)}return{v:t,e:[...a.values()],ink:[.62,.62,.66*.8],nodes:12}}const ys={v:$o,e:Vo,ink:[1,1,1]},Yo={low:ys,medium:{v:Ms,e:ms(Ms),ink:[.92,.95,.9]},high:{v:Be,e:gn,ink:[.8,.82,.66]},premium:Ho()};function qo(t){return t?Yo[t]:ys}const Yt=[255,244,224],Ko=900,ws=.3;function Lt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function X(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`}function mn(t,e,n=0,s=0,o=0){const a=Math.max(0,Math.min(1,e)),r=Math.max(0,Math.min(1,n)),c=Math.max(0,Math.min(1,s)),i=Math.max(0,Math.min(1,o)),h=.55+.45*a,l=h+(le.strength-h)*r;return{color:Lt(t.accent,t.hot,Math.max(a,r*i)),strength:l+(Bt.wire-l)*c}}const le={strength:.6,ring:.8,arc:1.1,dashes:12,dashShare:.55},Bt={ring:.9,lo:.25,hi:.85,swell:.06,halo:.12,haloReach:1.3,wire:.55,line:1.2};function Uo(t,e,n,s,o){const a=(e.captain??0)*e.alpha*e.unfold;if(a<=.01)return;const r=e.captainBreath??.5,c=e.size*Bt.haloReach,i=Bt.halo*(.4+.6*r)*a;if(i>.005){const l=t.createRadialGradient(n,s,0,n,s,c);l.addColorStop(0,X(o.accent,i)),l.addColorStop(1,X(o.accent,0)),t.fillStyle=l,t.beginPath(),t.arc(n,s,c,0,A),t.fill()}const h=e.size*Bt.ring*(1+Bt.swell*(r-.5));t.globalAlpha=1,t.lineCap=\\"round\\",t.strokeStyle=X(o.accent,(Bt.lo+(Bt.hi-Bt.lo)*r)*a*o.boost),t.lineWidth=Bt.line,t.beginPath(),t.arc(n,s,h,0,A),t.stroke()}function Xo(t,e,n,s,o){const a=(e.wait??0)*e.alpha*e.unfold;if(a<=.01)return;if(e.batch){const i=Pe.arcDeg*Math.PI/360,h=e.batchTurn??0;t.globalAlpha=1,t.lineCap=\\"round\\",t.lineWidth=Pe.line,t.strokeStyle=X(o.accent,Pe.alpha*a*o.boost);for(const l of[0,Math.PI])t.beginPath(),t.arc(n,s,e.size*Pe.ring,l-i+h,l+i+h),t.stroke();return}const r=e.size*le.ring,c=A*r/le.dashes;t.lineCap=\\"butt\\",t.globalAlpha=1,t.strokeStyle=X(o.accent,(e.waitArc===void 0?.6:.3)*a*o.boost),t.lineWidth=1,t.setLineDash([c*le.dashShare,c*(1-le.dashShare)]),t.beginPath(),t.arc(n,s,r,0,A),t.stroke(),t.setLineDash([]),e.waitArc!==void 0&&(t.lineCap=\\"round\\",t.strokeStyle=X(Lt(o.accent,Yt,.2),.9*a),t.lineWidth=1.4,t.beginPath(),t.arc(n,s,r,e.waitArc,e.waitArc+le.arc),t.stroke())}function Qo(t,e){return Lt(mn(e,t.work,t.wait,t.captain,t.job).color,Yt,lt.lift)}function Zo(t,e,n,s,o){const a=(e.star??0)*e.alpha*e.unfold;if(a<=.01)return;const r=e.twinkle??0,c=Qo(e,o),i=a*(lt.light+lt.twinkleLight*r)*o.boost,h=e.size,l=lt.rays*h*(1+lt.twinkleLength*r);t.globalAlpha=1;const f=t.createRadialGradient(n,s,0,n,s,h);f.addColorStop(0,X(c,lt.glow*i)),f.addColorStop(1,X(c,0)),t.fillStyle=f,t.beginPath(),t.arc(n,s,h,0,A),t.fill();const u=lt.rayWidth;for(const[g,m,d]of[[0,-1,1],[0,1,1],[-1,0,lt.sideRay],[1,0,lt.sideRay]]){const y=n+g*l*d,M=s+m*l*d,x=t.createLinearGradient(n,s,y,M);x.addColorStop(0,X(c,i)),x.addColorStop(.4,X(c,i*.5)),x.addColorStop(1,X(c,0)),t.fillStyle=x,t.beginPath(),t.moveTo(n-m*u,s+g*u),t.lineTo(y,M),t.lineTo(n+m*u,s-g*u),t.closePath(),t.fill()}}function Jo(t){return Lt(t.accent,Yt,.4)}function ta(t,e,n,s,o,a){const r=Lt(mn(a,n.work,n.wait,n.captain,n.job).color,Yt,.25),c=e.length-1;t.lineCap=\\"round\\";for(let i=0;i<c;i++){const h=e[i],l=e[i+1];if(!h||!l)continue;const f=1-i/c;t.strokeStyle=X(r,.42*f*f*n.alpha*n.unfold*a.boost),t.lineWidth=Math.max(.6,n.size*.2*f),t.beginPath(),t.moveTo(s+h.x,o+h.y),t.lineTo(s+l.x,o+l.y),t.stroke()}}function xs(t,e,n,s,o,a){const r=e.nudge>.001?e.nudge*3:0,c=n+e.x+(r?ce(a/1e3*14+e.seed)*r:0),i=s+e.y+(r?ce(a/1e3*13+e.seed*1.7)*r:0),h=e.size,l=h*.4,f=Jo(o);if(e.streak&&e.unfold>.01&&ta(t,e.streak,e,n,s,o),e.spark>.01){for(let $=0;$<e.trail.length;$++){const j=e.trail[$];j&&(t.fillStyle=X(f,(.55-$*.15)*e.spark*e.alpha),t.beginPath(),t.arc(n+j.x,s+j.y,(2.2-$*.4)*(h/30),0,A),t.fill())}const T=2.8*e.spark*(h/30)+.6,B=t.createRadialGradient(c,i,0,c,i,T*4);B.addColorStop(0,X(o.accent,.35*e.spark*e.alpha)),B.addColorStop(1,X(o.accent,0)),t.fillStyle=B,t.beginPath(),t.arc(c,i,T*4,0,A),t.fill(),t.fillStyle=X(f,.95*e.spark*e.alpha),t.beginPath(),t.arc(c,i,T,0,A),t.fill()}if(e.unfold<=.01)return;Zo(t,e,c,i,o),Uo(t,e,c,i,o),Xo(t,e,c,i,o);const u=e.work,g=e.flicker,m=mn(o,u,e.wait,e.captain,e.job),d=g*cn.glowSpill,y=(.14*u+.5*d)*e.alpha*e.unfold,M=h*(.95+.2*d);if(y>.005){const T=t.createRadialGradient(c,i,0,c,i,M);T.addColorStop(0,X(m.color,y)),T.addColorStop(1,X(m.color,0)),t.fillStyle=T,t.beginPath(),t.arc(c,i,M,0,A),t.fill()}const x=Lt(m.color,Yt,Math.min(1,e.flash*.5+d*.4)),k=Math.cos(e.spin),b=Math.sin(e.spin),v=Math.cos(e.spin*.6),R=Math.sin(e.spin*.6),C=e.unfold,P=qo(e.tier),[I,W,wt]=P.ink,G=P.v.map(([T,B,$])=>{const j=T*k-$*b,K=T*b+$*k,p=B*v-K*R,_=3/(3-(B*R+K*v));return[c+j*_*l*C,i+p*_*l*C,_]}),D=m.strength*e.alpha*o.boost,ut=Math.max(1,Math.min(1.6,1.4*(h/30)))*W;t.lineWidth=ut,t.lineCap=\\"round\\",t.strokeStyle=X(x,1);const gt=Math.floor(e.seed*8);for(let T=0;T<P.e.length;T++){const[B,$]=P.e[T],j=G[B],K=G[$];if(!j||!K)continue;let p=Math.max(.35,Math.min(.9,.4+((j[2]+K[2])/2-.85)*.9))*D*I;if(g>0){const O=g*ln(T+gt,a);t.strokeStyle=X(Lt(x,Yt,Math.min(1,O*.7)),1),p*=1+.9*O}t.globalAlpha=Math.min(1,p),t.beginPath(),t.moveTo(j[0],j[1]),t.lineTo(K[0],K[1]),t.stroke()}if(u>.05&&C>.9){const T=a/Ko+e.seed,B=T-Math.floor(T);if(B<ws){const $=Math.sin(B/ws*Math.PI)*u*e.alpha,j=P.e[Math.floor(T)%P.e.length],K=j?G[j[0]]:void 0,p=j?G[j[1]]:void 0;K&&p&&(t.globalAlpha=$,t.strokeStyle=X(Lt(m.color,Yt,.75),1),t.lineWidth=ut*.6,t.beginPath(),t.moveTo(K[0],K[1]),t.lineTo(p[0],p[1]),t.stroke(),t.lineWidth=ut)}}t.fillStyle=X(x,1);const rt=P.nodes??G.length;for(let T=0;T<rt;T++){const B=G[T];if(!B)continue;let $=1+.5*u*Math.max(0,Math.sin(a/300+T*1.3+e.seed)),j=Math.max(.5,Math.min(1,.5+(B[2]-.85)*.8))*D*I;if(g>0){const K=g*ln(T+gt+20,a);t.fillStyle=X(Lt(x,Yt,Math.min(1,K*.6)),1),$+=.15*g,j*=1+.45*K}t.globalAlpha=Math.min(1,j),t.beginPath(),t.arc(B[0],B[1],1.2*(h/28)*$*(.4+.6*C)*wt,0,A),t.fill()}t.globalAlpha=1}const Re={radiusPx:64,degPerSec:24,maxCompanions:3},Mn={durationMs:6e3,warpSpeed:1},Zt={inAt:.03,inFor:.17,outAt:.8,outFor:.16,jumpAt:.14,exitAt:.78},ea={tunnel:9,sphere:5,corkscrew:4},na=t=>It(t,Zt.inAt,Zt.inFor,Zt.outAt,Zt.outFor);function sa(t){const e=U(S((t-Zt.inAt)/.11))*.16,n=U(S((t-Zt.jumpAt)/.07));return(e+.84*n)*(1-U(S((t-Zt.exitAt)/.09)))}const bs=1.15,je=600;(()=>{const t=new Float64Array(je+1),e=Mn.durationMs/1e3;let n=0;for(let s=1;s<=je;s++)n+=sa((s-.5)/je)*bs*Mn.warpSpeed*e/je,t[s]=n;return t})();const oa=(t,e)=>1+ea[t]*bs*Mn.warpSpeed*e;function aa(t,e){const n=na(t);return e*1.12*U(S(n*1.4))*(1+.22*yt(t,.45,.13))}const ia=(t,e)=>Math.sqrt((e*1.3)**2+.72*t*t),ra=.3;function ca(t,e,n){const o=-(64+Math.min(35,253/Math.max(e,1))*t),a=ia(o,n.coreR)*.62,r=n.tv*2.2+n.t*.8-t*Math.min(.78,9/Math.max(e,1));return{x:o+ra*a*Math.sin(r),y:-a*Math.cos(r),z:Math.sin(r)}}const ha=(t,e)=>[ce(t*14+e*3.1),ce(t*13+e*5.7)];function la(t,e){const n=V[t];if(!n)throw new Error(\\"Unknown orbital plane\\");const s=n.inclination*Math.PI/180,o=Math.cos(n.node),a=Math.sin(n.node),r=[o*Math.cos(e)-a*Math.cos(s)*Math.sin(e),a*Math.cos(e)+o*Math.cos(s)*Math.sin(e),Math.sin(s)*Math.sin(e)],c=[a*Math.sin(s),-o*Math.sin(s),Math.cos(s)];return{radial:r,normal:c}}function ua(t,e,n,s=Re.radiusPx){const{radial:o,normal:a}=la(t,e);return[s*(o[0]*Math.cos(n)+a[0]*Math.sin(n)),s*(o[1]*Math.cos(n)+a[1]*Math.sin(n)),s*(o[2]*Math.cos(n)+a[2]*Math.sin(n))]}function fa(t,e,n,s){const o=s?0:n/1e3*(Math.PI/180)*Re.degPerSec;return 1.2+t/Math.max(1,e)*Math.PI*2+o}function da(t,e,n){const s=new Map(t);for(const[a,r]of e){const c=s.get(r);if(c?.blockerId!==a&&!c?.arrows.includes(a))continue;const i=c.arrows.filter(h=>h!==a);c.mode===\\"tether\\"&&i.length>0?s.set(r,{...c,arrows:i}):s.delete(r)}const o=new Map;for(const[a,r]of e){if(s.has(a)||a===r||!n(a)||!n(r))continue;const c=o.get(r)??[];c.push(a),o.set(r,c)}for(const[a,r]of o){r.sort();const c=[...s.values()].filter(f=>f.mode===\\"satellite\\"&&f.blockerId===a).sort((f,u)=>f.index-u.index),i=c.length+r.length,l=!(s.get(a)?.mode===\\"satellite\\")&&i<=Re.maxCompanions;if(l)for(const[f,u]of c.entries())s.set(u.waiterId,{...u,index:f,count:i});r.forEach((f,u)=>{s.set(f,{waiterId:f,mode:l?\\"satellite\\":\\"tether\\",blockerId:a,index:c.length+u,count:l?i:1,arrows:[a]})})}return s}function pa(t,e){for(const[n,s]of t)e.has(n)?s.arrows.length>0?t.set(n,{...s,mode:\\"tether\\",index:0,count:1}):t.delete(n):s.mode===\\"satellite\\"&&e.has(s.blockerId)&&t.set(n,{...s,mode:\\"tether\\",index:0,count:1})}function ga(t){const{cues:e,seats:n,scenes:s,crew:o,now:a,settled:r}=t,c=new Map,i=new Map,h=new Set(n.keys()),l=new Map,f=[];for(const[u,g]of e){if(g.mode!==\\"satellite\\"||t.blending){c.set(u,{x:0,y:0,z:0,arrows:g.arrows});continue}const m=i.get(g.blockerId)??[];m.push(u),i.set(g.blockerId,m)}for(const[u,g]of i){const m=o.get(u),d=m?s.get(u):void 0;if(m?.phase!==\\"orbiting\\"||!d){for(const x of g)c.set(x,{x:0,y:0,z:0,arrows:[u]});continue}const y=g.flatMap(x=>{const k=e.get(x),b=o.get(x);if(!k||!b||b.phase!==\\"orbiting\\")return[];const v=ua(m.plane,m.angle.x,fa(k.index,k.count,a,r),Re.radiusPx*(t.circle?.(m.plane)??1));return[{id:x,x:d.x+v[0],y:d.y+v[1],z:v[2]}]}),M=!g.some(x=>t.fallback.has(x))&&y.length===g.length;if(!M)f.push(...g);else for(const x of g)h.add(x),l.set(x,{blocker:u,origin:{x:d.x,y:d.y,z:d.z}});for(const x of g){const k=y.find(v=>v.id===x),b=s.get(x);c.set(x,M&&k&&b?{x:k.x-b.x,y:k.y-b.y,z:k.z-(b.z??0),arrows:[u]}:{x:0,y:0,z:0,arrows:[u]})}}for(const[u,g]of n){const m=s.get(u);m&&c.set(u,{x:g.x-m.x,y:g.y-m.y,z:g.z-m.z,arrows:e.get(u)?.arrows??[]})}return{wanted:c,offMain:h,circleBases:l,failed:f}}function yn(t){let e=2166136261;for(let n=0;n<t.length;n++)e^=t.charCodeAt(n),e=Math.imul(e,16777619);return e>>>0}function Tt(t,e){let n=Math.imul(t+1,374761393)^Math.imul(e+7,668265263);return n=Math.imul(n^n>>>13,1274126177),n^=n>>>16,n=Math.imul(n^n>>>15,2246822519),n^=n>>>13,(n>>>0)/4294967296}function wn(t,e){const n=Math.max(1e-7,Tt(t,e)),s=Tt(t,e+101),o=Math.sqrt(-2*Math.log(n))*Math.cos(A*s);return Math.max(-2.4,Math.min(2.4,o))}const ve=(t,e,n)=>{const s=S((n-t)/(e-t));return s*s*(3-2*s)};function ks(t){return[...new Set(t.map(n=>n.project))].sort((n,s)=>n===\\"\\"?1:s===\\"\\"||n<s?-1:n>s?1:0)}function ma(t){const e=pt.web,n=new Map,s=t.length;if(s===0)return n;const o=ks(t),a=o.length>1?e.gapRad:0,r=e.smallShare+(1-e.smallShare)*S((s-pt.threshold)/Math.max(1,e.fullCrew-pt.threshold)),c=A-o.length*a,i=e.ringPx*r,h=e.tiltDeg*(Math.PI/180);let l=e.startRad;for(const f of o){const u=t.filter(M=>M.project===f).map(M=>({key:M.key,seed:yn(M.key)})).sort((M,x)=>M.seed-x.seed||(M.key<x.key?-1:1)),g=c*u.length/s,m=Math.max(1,Math.round(u.length/e.knotCrew)),d=yn(`project:${f}`),y=u.filter(M=>Tt(M.seed,15)>=e.knotShare).sort((M,x)=>Tt(M.seed,11)-Tt(x.seed,11));for(const M of u){const x=y.indexOf(M);let k,b=1,v=1;if(x>=0)k=(x+.5+.8*(Tt(M.seed,12)-.5))/y.length;else{const W=Math.floor(Tt(M.seed,16)*m);k=(W+.5+.5*(Tt(d,40+W)-.5))/m+wn(M.seed,17)*9/Math.max(40,g*i),b=e.knotSpread,v=e.knotDepth}const R=l+S(k)*g,C=wn(M.seed,14)*e.depthPx*v,P=(e.clearPx+Math.abs(C)*Math.sin(h))/Math.cos(h),I=Math.max(P,Math.min(e.outerPx,i+wn(M.seed,13)*e.spreadPx*r*b));n.set(M.key,{x:I*Math.cos(R),y:I*Math.sin(R),h:C})}l+=g+a}return n}const Ss=(t,e)=>Math.hypot(t.x-e.x,t.y-e.y,t.h-e.h);function Ma(t,e){const n=pt.links,s=[],o=new Set,r=ks(t).map(i=>t.filter(h=>h.project===i&&h.linked&&e.has(h.key))).filter(i=>i.length>0);for(const i of r)for(const h of i){const l=e.get(h.key),f=[];for(const u of i){if(u===h)continue;const g=Ss(l,e.get(u.key));g<=n.reachPx&&f.push({d:g,key:u.key})}f.sort((u,g)=>u.d-g.d||(u.key<g.key?-1:1));for(const{key:u}of f.slice(0,n.perCrewmate)){const g=h.key<u?`${h.key}\\n${u}`:`${u}\\n${h.key}`;o.has(g)||(o.add(g),s.push({a:h.key,b:u,kind:\\"mesh\\"}))}}if(r.length<2)return s;const c=r.length===2?1:r.length;for(let i=0;i<c;i++){const h=r[i]??[],l=r[(i+1)%r.length]??[],f=[];for(const u of h)for(const g of l){const m=Ss(e.get(u.key),e.get(g.key));m<=n.reachPx*n.bridgeReach&&f.push({d:m,a:u.key,b:g.key})}f.sort((u,g)=>u.d-g.d);for(const{a:u,b:g}of f.slice(0,n.bridges))s.push({a:u,b:g,kind:\\"bridge\\"})}return s}function ya(t,e,n=0){const s=pt.web,o=s.tiltDeg*(Math.PI/180)*(1-n),a=t.x*Math.cos(e)-t.y*Math.sin(e),r=t.x*Math.sin(e)+t.y*Math.cos(e),c=r*Math.cos(o)-t.h*Math.sin(o),i=r*Math.sin(o)+t.h*Math.cos(o);return{x:a*Math.cos(s.node)-c*Math.sin(s.node),y:a*Math.sin(s.node)+c*Math.cos(s.node),z:i}}function Ps(t){return-(t/1e3)*(Math.PI/180)*pt.web.degPerSec}function wa(t,e){if(t.length!==e.length)return!1;for(let n=0;n<t.length;n++){const s=t[n],o=e[n];if(!s||!o||s.key!==o.key||s.project!==o.project||s.linked!==o.linked)return!1}return!0}class xa{blend=0;on=!1;from=0;at=Number.NEGATIVE_INFINITY;style=\\"glide\\";origin=null;progress=1;settled=!0;time=0;flatten=0;live=new Map;targets=new Map;edges=[];layoutKey=\\"\\";lastMembers=[];flashes=new Map;neighbours=new Map;advance(e,n,s,o,a){if(this.settled=a.settled,this.time=a.time,this.flatten=a.flatten,this.step(n,s,o,a.now,a.settled),!this.on&&this.blend<=0){this.live.size>0&&(this.live.clear(),this.targets.clear(),this.edges=[],this.layoutKey=\\"\\",this.lastMembers=[],this.flashes.clear(),this.neighbours.clear());return}if(!wa(e,this.lastMembers)){this.lastMembers=e.map(h=>({...h}));const i=e.map(h=>`${h.key}\\t${h.project}\\t${h.linked?1:0}`).sort().join(`\\n`);i!==this.layoutKey&&(this.layoutKey=i,this.targets=ma(e),this.edges=Ma(e,this.targets))}const r=a.settled?1:1-Math.exp(-a.dt/(pt.web.settleMs/1e3));for(const i of e){const h=this.targets.get(i.key);if(!h)continue;const l=this.live.get(i.key);if(!l){this.live.set(i.key,{place:{...h},seed:yn(i.key),working:i.working,mark:i.key.startsWith(\\"mark:\\")});continue}l.working=i.working,l.place.x+=(h.x-l.place.x)*r,l.place.y+=(h.y-l.place.y)*r,l.place.h+=(h.h-l.place.h)*r}const c=a.settled||!this.on?0:Math.exp(-a.dt/.35);for(const[i,h]of this.flashes){const l=h*c;l<.01?this.flashes.delete(i):this.flashes.set(i,l)}}step(e,n,s,o,a){const r=cs(e),c=pt.moment;if(a){this.on=r,this.blend=this.from=r?1:0,this.at=Number.NEGATIVE_INFINITY,this.progress=1,this.origin=null;return}const i=r&&!this.on&&!cs(n);r!==this.on&&!i&&(this.on=r,this.from=this.blend,this.at=o,this.style=r?c.style:\\"glide\\",this.origin=r?s:null);const h=this.on?c.durationMs:c.backMs;this.progress=S((o-this.at)/h);const l=this.on?1:0,f=this.on&&this.style===\\"wire\\"?S(this.progress/c.foldShare):this.progress;this.blend=this.from+(l-this.from)*f}get wiring(){return this.on&&this.style===\\"wire\\"&&this.progress<1}forget(e){this.live.delete(e),this.flashes.delete(e)}scene(e,n=1){const s=this.live.get(e);if(!s)return null;const o=this.settled?0:pt.motion.driftPx*(s.mark?.5:1),a=s.working||s.mark?.32:.14,r=this.time/1e3,c=h=>o*Math.sin(r*a*(.6+Tt(s.seed,23+h)*.8)+Tt(s.seed,20+h)*A),i=ya({x:(s.place.x+c(0))*n,y:(s.place.y+c(1))*n,h:(s.place.h+c(2))*n},this.settled?Ps(0):Ps(this.time),this.flatten);return{...i,depth:.5+i.z/512}}share(e){const n=this.live.get(e);return!n||this.blend<=0?0:this.blend>=1?1:S((this.blend-.25*Tt(n.seed,31))/.75)}blendScene(e,n,s){const o=U(this.share(n));if(o<=0)return e;const a=this.scene(n,s);if(!a)return e;if(o>=1)return a;const r=Math.atan2(e.y,e.x);let c=Math.atan2(a.y,a.x)-r;for(;c>Math.PI;)c-=A;for(;c<-Math.PI;)c+=A;const i=Math.hypot(e.x,e.y),h=i+(Math.hypot(a.x,a.y)-i)*o,l=r+c*o;return{x:h*Math.cos(l),y:h*Math.sin(l),z:e.z+(a.z-e.z)*o,depth:e.depth+(a.depth-e.depth)*o}}crewFrame(e){return this.blend<=0?{}:{web:{blend:this.blend,flash:this.flashes.get(e)??0}}}links(){if(this.neighbours.clear(),this.blend<=.02)return[];const e=pt.links,n=pt.moment,o=this.wiring&&this.origin?this.scene(this.origin):null,a=ve(n.wireFrom,1,this.progress)*n.wireReachPx,r=this.on&&this.progress<1,c=ve(.8,1,this.blend),i=[],h=new Map,l=f=>{let u=h.get(f);return u===void 0&&(u=this.scene(f),h.set(f,u)),u};for(const f of this.edges){const u=l(f.a),g=l(f.b);if(!u||!g)continue;const m=f.kind===\\"bridge\\"?e.reachPx*e.bridgeReach:e.reachPx,d=1-ve(m*e.fadeFrom,m*e.fadeTo,Math.hypot(u.x-g.x,u.y-g.y,u.z-g.z));if(d<=.01)continue;let y=d*c;if(o){const M=Math.hypot((u.x+g.x)/2-o.x,(u.y+g.y)/2-o.y,(u.z+g.z)/2-o.z);y*=ve(M-24,M+24,a),Math.abs(a-M)<20&&(this.flashes.set(f.a,Math.max(this.flashes.get(f.a)??0,.75)),this.flashes.set(f.b,Math.max(this.flashes.get(f.b)??0,.75)))}else y*=r?ve(.6,1,this.progress):this.blend;y<.01||(f.kind===\\"mesh\\"&&d>.5&&(this.neighbours.set(f.a,[...this.neighbours.get(f.a)??[],f.b]),this.neighbours.set(f.b,[...this.neighbours.get(f.b)??[],f.a])),i.push({fromId:f.a,toId:f.b,kind:f.kind,light:y}))}return i}pulses(e,n,s){const o=pt.motion;if(this.settled||this.blend<.9)return[];if(n<0||n>=o.pulseMs||s<=0)return[];const a=n/o.pulseMs;return(this.neighbours.get(e)??[]).map(r=>({fromId:e,toId:r,t:a,strength:s}))}edgeList(){return this.edges}}function As(t,e,n){const s=V[e]?.speedDegPerSec??E.speedDegPerSec;return{key:t,offset:n*E.speedDegPerSec/s}}const Rs=t=>(t%A+A)%A;class ba{constructor(e){this.glyph=e}glyph;blend=0;shimmer=0;large=!1;from=0;at=Number.NEGATIVE_INFINITY;along=new Map;first=[];cuts=[];seatCounts=[];tick={now:0,settled:!0,dt:0,time:0,counts:[],mix:1};advance(e,n,s){this.tick=s;const o=!this.large&&!s.settled&&un(e.length)&&!un(e.reduce((a,r)=>a+ +(r.phase!==\\"spawning\\"),0));this.step(e.length,o,s.now,s.settled),this.large||this.blend>0?this.seat(n(),s.dt,s.settled):this.first.length&&(this.along.clear(),this.first=[],this.cuts=[],this.seatCounts=[])}blendScene(e,n,s,o,a,r){const c=this.blend*r;if(c<=0)return e;const i=Math.max(0,Math.min(V.length-1,Math.floor(n))),h=Math.min(V.length-1,i+1),l=S(n-i),f=Ot(i,this.tick.counts),u=Ot(h,this.tick.counts),g=f+(u-f)*l||1,m=this.scene(n,this.alongOf(o.key),this.tick.time,o.offset,s/g,a);return{x:e.x+(m.x-e.x)*c,y:e.y+(m.y-e.y)*c,z:e.z+(m.z-e.z)*c,depth:e.depth+(m.depth-e.depth)*c}}rimPoint(e,n,s,o,a){const r=this.blend*o;if(r<=0)return e;const c=Ot(0,this.tick.counts)||1,i=fn(n,E.outerRadiusPx*s/c,a);return{x:e.x+(i.x-e.x)*r,y:e.y+(i.y-e.y)*r,z:e.z+(i.z-e.z)*r,depth:e.depth}}glyphShare(e,n){return _o(this.seats(e),this.glyph.share,this.glyph.px,n)}circleShare(e){return this.glyphShare(e,this.blend*this.tick.mix)}crewFrame(e,n){return n>0?{galaxy:{blend:n,seats:this.seats(e)}}:{}}frame(e,n,s,o){if(e<=0)return{};const a=o({x:0,y:0,depth:.5}),r=o({x:1,y:0,depth:.5}),c=Math.hypot(r.x-a.x,r.y-a.y)||1;return{galaxy:{blend:e,dust:this.dust(e,this.tick.time,n,s,c,o)}}}step(e,n,s,o){const a=un(e);if(o){this.large=a,this.from=this.blend=a?1:0,this.at=Number.NEGATIVE_INFINITY,this.shimmer=0;return}if(a!==this.large&&(!a||!n)&&(this.large=a,this.from=this.blend,this.at=s),this.large){const r=S((s-this.at)/E.glideInMs);this.blend=this.from+(1-this.from)*U(r),this.shimmer=this.from<1?E.shimmer*Math.sin(Math.PI*r):0}else this.blend=this.from*(1-U(S((s-this.at)/E.glideOutMs))),this.shimmer=0}seat(e,n,s){this.seatCounts=e.map(o=>o.length),e.forEach((o,a)=>{if(o.length===0){this.first[a]=void 0;return}const c=o.find(h=>h.key===this.first[a])?.slot??this.cuts[a]??V[a]?.phase??0,i=[...o].sort((h,l)=>Rs(h.slot-c)-Rs(l.slot-c));this.first[a]=i[0]?.key,this.cuts[a]=i[0]?.slot??c,i.forEach((h,l)=>{const f=(l+.5)/i.length,u=this.along.get(h.key);u?s?(u.x=f,u.v=0):u.step(f,n):this.along.set(h.key,new Et(f,.8,1))})})}forget(e){return this.along.delete(e)}alongOf(e){return this.along.get(e)?.x??.5}seats(e){return this.seatCounts[e]??0}scene(e,n,s,o,a,r){const c=ls(s)+o,i=Math.max(0,Math.min(V.length-1,Math.floor(e))),h=Math.min(V.length-1,i+1),l=S(e-i),f=us(i,n,c,a,r),u=l===0?f:us(h,n,c,a,r),g=f.z+(u.z-f.z)*l;return{x:f.x+(u.x-f.x)*l,y:f.y+(u.y-f.y)*l,z:g,depth:.5+g/512}}dust(e,n,s,o,a,r){if(e<.01)return[];const c=E.sweepTurns*A,i=E.outerRadiusPx-E.innerRadiusPx,h=ls(n),l=[];for(const f of zo){const u=E.innerRadiusPx+i*f.u+f.offsetPx;if(u<E.dust.innerCutPx)continue;const g=(E.armStarts[f.arm]??0)+f.u*c+h+f.turn,m=fn(g,u),d=r({x:m.x,y:m.y,depth:.5+m.z/512}),y=o?1:.75+.25*Math.sin(s/1e3*1.3+f.twinkle);l.push({x:d.x,y:d.y,size:f.sizePx*Math.max(.6,a),alpha:f.alpha*e*y,tint:f.tint})}return l}}const Jt={shower:{durationMs:6500,meteors:50,trail:1,wish:!0},storm:{durationMs:6500,meteors:200,trail:1},fireball:{durationMs:7e3,fragments:30,trail:1},stars:90,crewLight:.6,reachPx:276},L={radiant:[.5,-.62],showerFrom:.15,showerFor:.66,brightAt:.5,brightFor:.16,stormDeg:118,stormFrom:.09,stormFor:.72,landAt:.58,landSpread:.22,landFor:.06,from:[-1.05,-.5],to:[1.05,.22],crossAt:.2,crossFor:.44,flares:[[.36,.5],[.58,.7],[.86,1]]},Y=Jt.reachPx,ka=280*.27,vs=Y*1.2,Sa=t=>t-Math.floor(t),Ie=(t,e=1e6)=>Math.round(t*e)/e,te=t=>Object.fromEntries(Object.entries(t).map(([e,n])=>[e,typeof n==\\"number\\"?Ie(n):n])),F=(t,e)=>Ie(Sa(Math.sin(t*127.1+e*311.7)*43758.5453),1e4),Pa=t=>Jt[t].durationMs/1e3,xn=(t,e)=>1-U(S((Math.hypot(t,e)/Y-.72)/.28)),We=[Ie(Math.cos(L.stormDeg*Math.PI/180)),Ie(Math.sin(L.stormDeg*Math.PI/180))],Aa=(()=>{const t=[],e=L.radiant[0]*Y,n=L.radiant[1]*Y;for(let i=0;i<Jt.shower.meteors;i++){const h=Y*Math.sqrt(F(i,51))*.96,l=F(i,52)*A,f=Math.cos(l)*h,u=Math.sin(l)*h,g=Math.hypot(f-e,u-n)||1,m=(f-e)/g,d=(u-n)/g,y=18.7+g*(.5+.45*F(i,53)),M=F(i,55)**2.2;t.push({x0:f-m*y/2,y0:u-d*y/2,ux:m,uy:d,L:y,t0:i===0?.085:i===1?.885:L.showerFrom+L.showerFor*((F(i,56)+F(i,57))/2)**.9,life:.45+.5*F(i,54),lifeF:0,mag:.5+.7*M,w:1.6+2*M,flare:M>.45?.5:0,linger:M>.4?.4+.7*M:0,near:!1})}const s=.33*Y,o=-.5*Y,a=-.66*Y,r=.36*Y,c=Math.hypot(a-s,r-o);return t.push({x0:s,y0:o,ux:(a-s)/c,uy:(r-o)/c,L:c,t0:L.brightAt,life:1,lifeF:L.brightFor,mag:1.5,w:4.6,flare:.9,linger:1.3,near:!1}),t.map(te)})(),$e=(t,e,n,s)=>t===0?e:t===1?n:s,Ra=(()=>{const t=[],e=-We[0]*Y*5,n=-We[1]*Y*5;for(let s=0;s<Jt.storm.meteors;s++){const o=F(s,61),a=o<.58?0:o<.9?1:2,r=F(s,64),c=Y*Math.sqrt(F(s,62)),i=F(s,63)*A;let h=Math.cos(i)*c,l=Math.sin(i)*c;const f=Math.hypot(h-e,l-n),u=(h-e)/f,g=(l-n)/f;if(a===2){const d=h*-g+l*u,y=ka*1.25;if(Math.abs(d)<y){const M=(d<0?-y:y)-d;h+=-g*M,l+=u*M}}const m=Y*$e(a,.36+.26*r,.6+.4*r,1+.5*r);t.push({x0:h-u*m/2,y0:l-g*m/2,ux:u,uy:g,L:m,t0:L.stormFrom+L.stormFor*((F(s,65)+F(s,66))/2),life:$e(a,.6+.3*r,.44+.2*r,.32+.14*r),lifeF:0,mag:$e(a,.42+.22*r,.62+.3*r,.95+.3*r),w:$e(a,1.3,2,3),flare:0,linger:a===2?.35:0,near:a===2})}return t.map(te)})(),At=(()=>{const t=L.from[0]*Y,e=L.from[1]*Y,n=Math.hypot(L.to[0]-L.from[0],L.to[1]-L.from[1])*Y;return te({x0:t,y0:e,len:n,ux:(L.to[0]-L.from[0])*Y/n,uy:(L.to[1]-L.from[1])*Y/n})})();[[.07,-.42,.5,.5],[.135,.3,.42,.42],[.76,.2,.46,.5]].map(([t,e,n,s])=>({x0:-At.ux*n*Y*.5-At.uy*e*Y,y0:-At.uy*n*Y*.5+At.ux*e*Y,ux:At.ux,uy:At.uy,L:n*Y,t0:t,life:.55,lifeF:0,mag:s,w:1.3,flare:0,linger:0,near:!1})).map(te),Array.from({length:Jt.fireball.fragments},(t,e)=>{const n=F(e,71);return{u:n<.2?.36+.03*F(e,72):n<.4?.58+.03*F(e,72):.14+.7*F(e,72),v:.82+.18*F(e,73),drag:.9+1.6*F(e,74),side:(F(e,75)-.5)*2*(8+20*F(e,76)),life:.8+.9*F(e,77),w:1.4+1.7*F(e,78),a:.65+.35*F(e,79),turn:0}}).map(te),Array.from({length:9},(t,e)=>({u:L.flares[2][0],v:.6+.7*F(e,82),drag:2,side:0,life:.6+.6*F(e,83),w:1.4+1.4*F(e,84),a:1,turn:(F(e,81)-.5)*.8})).map(te),Array.from({length:Math.floor(At.len/1.5)+1},(t,e)=>[Ie(F(e,85)*2-1),F(e,86),F(e,87),F(e,88)]),Array.from({length:Jt.stars},(t,e)=>{const n=Y*Math.sqrt(F(e,91))*.98,s=F(e,92)*A;return te({x:Math.cos(s)*n,y:Math.sin(s)*n,m:F(e,93)**3})});function va(t,e,n){const s=t.lifeF?t.lifeF*n:t.life,o=(e-t.t0)*n/s;if(o<=0)return null;const a=o<1?t.L*o*(1.12-.12*o):t.L,r=o<1?S(o/.1)*(.8+.2*Math.sin(o*Math.PI))*(1-S((o-.88)/.12))+t.flare*yt(o,.66,.3):0;return{x:t.x0+t.ux*a,y:t.y0+t.uy*a,lum:r,u:o,life:s}}const Ia=t=>At.len*t*(1.1-.1*t),Ea=t=>L.flares.reduce((e,[n,s])=>e+s*yt(t,n-.035,.09),0),Ta=t=>t<=0||t>=1?0:S(t/.07)*(.94+.8*Ea(t))*(1-S((t-.9)/.1)),Ca=t=>(t-L.crossAt)/L.crossFor;function Na(t,e){const n=L.landAt+t/15*L.landSpread;return{tl:n,dn:(e-n)/L.landFor}}function Fa(t,e,n){const s=[];for(let o=0;o<16;o++){const{dn:a}=Na(e[o]??0,t);if(a<=0||a>=1)continue;const r=(1-a)**1.6;s.push({i:o,x:(n[2*o]??0)-We[0]*vs*r,y:(n[2*o+1]??0)-We[1]*vs*r,dn:a})}return s}function _a(t,e,n=[]){const s=[],o={x:0,y:0,v:0,r:0},a=(c,i,h,l)=>{h>.05&&s.push({x:c,y:i,v:h,r:l}),h>o.v&&Object.assign(o,{x:c,y:i,v:h,r:l})},r=Pa(t);if(t===\\"fireball\\"){const c=Ca(e);if(c>0&&c<1){const i=Ia(c),h=At.x0+At.ux*i,l=At.y0+At.uy*i;a(h,l,Math.min(1.6,Ta(c))*xn(h,l),230)}return{lights:s,watch:o}}for(const c of t===\\"shower\\"?Aa:Ra){if(c.mag<=.8)continue;const i=va(c,e,r);if(!i||i.u>=1)continue;const h=xn(i.x,i.y);a(i.x,i.y,Math.min(1.4,c.mag*i.lum*h)*(c.lifeF?1:.5),c.lifeF?150:46)}for(const c of n)a(c.x,c.y,.6*xn(c.x,c.y),60);return{lights:s,watch:o}}function za(t,e,n){let s=0;for(const o of t)s=Math.max(s,o.v*S(1-Math.hypot(e-o.x,n-o.y)/o.r)**2);return s}const bn=[255,246,230],kn=(t,e)=>`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`,Oa=(t,e)=>t.bg[0]+t.bg[1]+t.bg[2]>380?t.wire:[t.wire[0]+(bn[0]-t.wire[0])*e,t.wire[1]+(bn[1]-t.wire[1])*e,t.wire[2]+(bn[2]-t.wire[2])*e];function Ga(t,e,n,s,o,a){if(!(a<.012)){t.lineWidth=1;for(const[r,c]of[[1,0],[0,1]]){const i=t.createLinearGradient(n-r*o,s-c*o,n+r*o,s+c*o);i.addColorStop(0,kn(e.wire,0)),i.addColorStop(.5,kn(Oa(e,.8),a)),i.addColorStop(1,kn(e.wire,0)),t.strokeStyle=i,t.beginPath(),t.moveTo(n-r*o,s-c*o),t.lineTo(n+r*o,s+c*o),t.stroke()}}}function Da(t,e,n){for(const s of e)Ga(t,n,s.x,s.y,9+9*(1-s.q),(1-s.q)**1.5*n.boost)}const Sn=6;function La(t,e,n,s){const{k:o,sp:a,et:r}=s;if(o<=.001)return;if(s.variant===\\"tunnel\\"){const[b,v]=ha(s.t*.5,t.seed);t.x+=b*2.9*a,t.y+=v*2.9*a,o>.5&&(t.depth=.5+Math.abs(t.depth-.5));const R=Math.hypot(t.x,t.y)||1;Is(t,t.x/R,t.y/R,21*a);return}if(s.variant===\\"corkscrew\\"){const b=U(S(o*1.7-e/Math.max(n,1)*.7));if(b<=0)return;const v=ca(e,n,s);t.x+=(v.x-t.x)*b,t.y+=(v.y-t.y)*b,t.depth+=((v.z+1)/2-t.depth)*b,t.size*=1+.25*v.z*b,t.alpha*=1-.4*b*S(-v.z),Is(t,-1,0,19*a*b);return}const c=Math.max(1,n-1),i=.11,h=.17+.22*e/c,l=.56+.2*e/c;if(r<h)return;const f=Math.hypot(t.x,t.y),u=Math.atan2(t.y,t.x),g=Math.max(aa(r,s.coreR),1),m=r<l,d=S((r-(m?h:l))/i);if(m&&d>=1){t.alpha=0;return}if(!m&&d>=1)return;const y=1.8,M=b=>{const v=f*(m?1-b:b),R=u+y*(m?b:b-1);return{x:Math.cos(R)*v,y:Math.sin(R)*v,r:v}},x=M(U(d)),k=S(1-x.r/g);t.x=x.x,t.y=x.y,t.depth=1,t.size*=1-.8*k,t.alpha*=!m&&d<=0?0:1-k*.85,t.streak=[{x:x.x,y:x.y}];for(let b=1;b<Sn;b++){const v=M(U(S(d-b*.035)));t.streak.push({x:v.x,y:v.y})}}function Is(t,e,n,s){if(!(s<1)){t.streak=[];for(let o=0;o<Sn;o++){const a=o/(Sn-1)*s;t.streak.push({x:t.x+e*a,y:t.y+n*a})}}}function Ba(t){const e=t.variant===\\"storm\\"?Fa(t.et,t.rank,t.home):[];return _a(t.variant,t.et,e).lights}function ja(t,e,n){const s=Math.min(1,za(n,t.x,t.y)*Jt.crewLight*1.5)*e.release;s>t.flash&&(t.flash=s)}const ee=t=>t*t,Pn=t=>1-(1-t)**3;function An(t,e,n){const s=e.x-t.x,o=e.y-t.y,a=Math.hypot(s,o)||1,r=s/a,c=o/a,i=-c,h=r,l=n*.8;return{from:t,c1:{x:t.x+(r*Math.cos(l)+i*Math.sin(l))*a*.38,y:t.y+(c*Math.cos(l)+h*Math.sin(l))*a*.38},c2:{x:e.x-r*a*.22+i*n*a*.1,y:e.y-c*a*.22+h*n*a*.1},to:e}}function Rn(t,e){const n=1-e,s=n*n*n,o=3*n*n*e,a=3*n*e*e,r=e*e*e;return{x:s*t.from.x+o*t.c1.x+a*t.c2.x+r*t.to.x,y:s*t.from.y+o*t.c1.y+a*t.c2.y+r*t.to.y}}function vn(t){const e=Math.hypot(t.x,t.y);return e>0?{x:t.x/e,y:t.y/e}:{x:1,y:0}}function Wa(t,e,n){const s=e.x*e.x+n.x*n.x,o=e.y*e.y+n.y*n.y,a=e.x*e.y+n.x*n.y,r=(s+o)/2,c=Math.hypot((s-o)/2,a);return{x:t.x,y:t.y,major:Math.sqrt(r+c),minor:Math.sqrt(Math.max(0,r-c)),angle:Math.atan2(2*a,s-o)/2}}const Es=360;function $a(t,e,n){const s=o=>o.map(a=>a.id).join();return s(t.parts)===s(e)&&t.share===n?!1:(t.parts=e,t.share=n,!0)}function Ts(t,e,n){t.leaving=e,t.leaveAt=n,t.packets=[]}function Va(t,e){for(const n of t)if(!n.leaving&&n.parts.some(s=>s.id===e))return n}function Ha(t,e,n,s,o,a,r,c=1){const i=n+(Ot(0,o)-n)*s,h=r({x:0,y:0,depth:.5},i),l=r({x:1,y:0,depth:.5},i),f=Math.hypot(l.x-h.x,l.y-h.y)||1;return[...t].map(u=>{const g=u.rootAngle.x+is(0,e),m={...a(0,g,i,u.id),radius:i},d=e/1e3,{places:y,rings:M}=No(u.parts,m,ht.crewGapPx/f*c,d);return{program:u,root:m,places:y,rings:M,seconds:d}})}function Ya(t){const e=new Map;for(const n of t)if(!n.program.leaving)for(const s of n.program.parts){const o=n.places.get(s.id);s.state===\\"live\\"&&o&&e.set(s.id,{x:o.x,y:o.y,z:n.root.z+o.z})}return e}const Cs=48;function qa(t,e,n,s,o,a,r,c){const i=[],h=new Map(e.filter(u=>u.phase!==\\"leaving\\").map(u=>[u.id,u])),l=new Map(e.map(u=>[u.id,u])),f=[];for(const{program:u,root:g,places:m,rings:d,seconds:y}of t){const M=u.leaving?s?1:(n-u.leaveAt)/(u.leaving===\\"home\\"?o.homeMs+o.packetMs:o.awayMs):0;if(M>=1){f.push(u.id);continue}const x=u.leaving===\\"home\\",k=o.homeMs/(o.homeMs+o.packetMs),b=x&&ht.collapse===\\"fold\\"?U(S(M/k)):0,v=u.leaving?x?1:1-ee(S(M)):1,R=a(g,g.radius),C=[];for(const G of u.leaving?[]:u.parts){const D=m.has(G.id)?h.get(G.id):void 0;D&&C.push({id:G.id,x:D.x,y:D.y})}const P=x?ee(S((M-k)/(1-k))):0,I={x:R.x*(1-P),y:R.y*(1-P)},W=[];for(const G of u.packets){const D=[];for(const p of G.route){const O=p===u.id?I:l.get(p);O&&D.push({x:O.x,y:O.y})}G.home&&D.push({x:0,y:0});const ut=Math.max(1,D.length-1),gt=o.packetMs*(.6+.4*ut),rt=s?1:S((n-G.at)/gt);if(rt>=1||D.length<2){G.home?c():u.litAt=n;continue}W.push(G);const T=U(rt)*ut,B=Math.min(ut-1,Math.floor(T)),$=D[B],j=D[B+1],K=T-B;r.push({direction:\\"report\\",x:$.x+(j.x-$.x)*K,y:$.y+(j.y-$.y)*K,t:rt,alpha:Math.sin(rt*Math.PI)**.5})}u.packets=W;const wt=[];if(b<1)for(const G of d){const D={...G,radius:G.radius*(1-b)},ut=[];for(let gt=0;gt<=Cs;gt++){const rt=os(D,gt/Cs*Math.PI*2),T=a({x:g.x+rt.x,y:g.y+rt.y,depth:g.depth},g.radius);ut.push({x:T.x*(1-P),y:T.y*(1-P),near:rt.z>0})}wt.push(ut)}x&&M>0&&P>0&&r.push({direction:\\"report\\",x:I.x,y:I.y,t:P,alpha:1-P}),i.push({id:u.id,x:I.x,y:I.y,depth:R.depth,alpha:v*(1-P),lit:s?0:S(1-(n-u.litAt)/Es),gem:x?1:u.share,spin:y*ht.gemSpinRadS,nodes:b>=1?[]:C,rings:wt})}return{frames:i,ended:f}}function Ka(t,e,n,s,o,a,r){{r.fill(0);return}}function Ua(t,e,n,s,o,a){return{x:n[0],y:n[1],depthMul:1}}const Ve={peak:36,spinShare:.25,streakSeconds:.06,streakMaxRad:1.5},Xa=.02;function Qa(t,e){const n=Math.min(Ve.streakMaxRad,Math.abs(t)*Ve.streakSeconds)*e;return n<Xa?0:n}const Gt={durationMs:6e3,flash:1,sparks:80,crewKickPx:40,reachPx:264,rays:44,shards:32,kickMs:750},He={bounceAt:.22,flashFor:.11,frontFor:.3},Za=t=>t-Math.floor(t),et=(t,e)=>Za(Math.sin(t*127.1+e*311.7)*43758.5453),In=2.399963,Ja=t=>He.bounceAt+He.frontFor*(1-(1-S(t))**(1/4));function ti(t){const e=(t-He.bounceAt)/He.flashFor;return e<0||e>=1?0:(1-e)**2*Gt.flash}Array.from({length:Gt.sparks},(t,e)=>{const n=1-2*et(e,8),s=.5+.5*n,o=et(e,10)>.7;return{a:e*In+et(e,7)*1.3,f:(.68+.32*Math.sqrt(et(e,13)))*Math.sqrt(1-n*n),near:s,size:(.65+1.2*et(e,10))*(.8+.4*s),alpha:(.4+.6*et(e,9))*(.6+.4*s),big:o,glint:o&&et(e,12)<.5}}),Array.from({length:Gt.rays+4},(t,e)=>{const n=e<4;return{a:n?e/4*A+.12:e*In+et(e,30)*.6,len:n?e%2?.84:1:.34+.6*et(e,31),alpha:n?1:.4+.5*et(e,32),width:n?2:.7+1.1*et(e,33)}}),Array.from({length:Gt.shards},(t,e)=>({a:e*In+et(e,40)*1.1,r:.2+.42*et(e,41),spin:(et(e,42)-.5)*9,turn:et(e,43)*A,half:.6+.6*et(e,44),alpha:.5+.4*et(e,45)})),Array.from({length:16},(t,e)=>({far:.9+.6*et(e,11),delay:.006*et(e,1)}));const ei=.394;function ni(t,e){const n=Gt.reachPx;if(t>=n||Gt.crewKickPx<=0)return 0;const s=(e.et-Ja(t/n))*Gt.durationMs/Gt.kickMs;if(s<=0||s>=2)return 0;const o=Math.sin(Math.PI*s)*Math.exp(-2.4*s)/ei;return Gt.crewKickPx*o*(1-.5*t/n)*e.release}function si(t,e){const n=Math.hypot(t.x,t.y);let s=ti(e.et)*.7*e.release;const o=ni(n,e);o!==0&&n>0&&(t.x+=t.x/n*o,t.y+=t.y/n*o,s=Math.max(s,o/Gt.crewKickPx)),s>t.flash&&(t.flash=Math.min(1,s))}const En={radius:190,tilt:.58,glyph:30,ringPeriodMs:64e3,spawnMs:720,swirl:1.1,staggerMs:150,idleOffset:.06,homeMs:620,awayMs:720,packetMs:520},Tn=25,oi=240,Ye={homeDistancePx:147,acrossPx:320,acrossMs:1e3};function Cn(t,e){const n=(Ye.acrossMs-En.spawnMs)*(e-Ye.homeDistancePx)/(Ye.acrossPx-Ye.homeDistancePx);return t+Math.max(0,n)}const ai=.09,Ns=5,ii=600,Fs=12,_s=t=>({key:t.id,get slot(){return t.planeSlot},set slot(e){t.planeSlot=e}}),zs=t=>({key:`mark:${t.id}`,get slot(){return t.rootSlot},set slot(e){t.rootSlot=e}}),ri=1.6,ci=3200;function Os(t,e){const n=Math.max(0,t-Ns);return e.radius*Math.min(1.25,1+n*.035)}function hi(t){const e=Math.max(0,t-Ns);return Math.max(.6,1-e*.05)}function ue(t,e){t.x=e,t.v=0}function fe(t,e,n,s){s?ue(t,e):t.step(e,n)}const qe=[\\"x\\",\\"y\\",\\"z\\"],Nn=t=>Math.hypot(t.companion.x.x,t.companion.y.x,t.companion.z.x);class li{constructor(e,n={...En},s=Math.random,o=\\"ring\\",a){this.tuning=n,this.random=s,this.formation=o,this.projection=a,this.last=e}tuning;random;formation;projection;crew=new Map;reviews=new Map;dependencies=new Map;programs=new Map;offMain=new Set;captainWaits=new Set;pinned=[];stars=new Set;seatsChanged=!1;frameFallback=new Set;nextOrder=0;lastSpawnAt=Number.NEGATIVE_INFINITY;cues=[];last;crowded=!1;planeBlend=new Et(0,.8,1);fleet=new ba({px:Tn,share:1});web=new xa;projects=new Map;lead=0;counts=[];warpFlat=0;warpShrink=1;listeners=new Set;version=0;subscribe=e=>(this.listeners.add(e),()=>{this.listeners.delete(e)});bump(){this.version+=1;for(const e of this.listeners)e()}present(){return this.roster().map(e=>e.id)}removeCrew(e){this.crew.delete(e),this.fleet.forget(e),this.web.forget(e)}setProjectOf(e){this.projects=e}has(e){return this.crew.has(e)}statusOf(e){return this.crew.get(e)?.status}waitOf(e){return this.crew.get(e)?.wait}phaseOf(e){return this.crew.get(e)?.phase}discard(e){const n=this.crew.get(e);n&&(this.removeCrew(e),n.phase!==\\"leaving\\"&&(this.fillPlaneVacancies(),this.respacePlanes()),this.bump())}setDependencies(e){const n=new Map(e.map(s=>[s.waiterId,s]));if(n.size===this.dependencies.size){let s=!0;for(const[o,a]of n){const r=this.dependencies.get(o);if(!r||r.mode!==a.mode||r.blockerId!==a.blockerId||r.index!==a.index||r.count!==a.count||r.arrows.join()!==a.arrows.join()){s=!1;break}}if(s)return}this.dependencies=n,this.bump()}setReview(e,n){this.reviews.get(e)===n||!n&&!this.reviews.has(e)||(n?this.reviews.set(e,n):this.reviews.delete(e),this.bump())}setPrograms(e,n){let s=!1,o=!1;const a=new Set;for(const r of e){a.add(r.id);const c=this.programs.get(r.id),i=Eo(r.parts),h=To(r);if(!c){if(r.state!==\\"live\\"||i.length===0)continue;const l=this.openPlaneSlot(0);this.programs.set(r.id,{id:r.id,parts:i,share:h,rootSlot:l,rootAngle:new Et(l,.7,1),leaving:null,leaveAt:0,litAt:Number.NEGATIVE_INFINITY,packets:[]}),s=!0,o=!0;continue}c.leaving||(r.state===\\"live\\"&&$a(c,i,h)&&(s=!0),r.state!==\\"live\\"&&(Ts(c,r.state===\\"done\\"?\\"home\\":\\"away\\",n),s=!0,o=!0))}for(const r of this.programs.values())a.has(r.id)||r.leaving||(Ts(r,\\"away\\",n),s=!0,o=!0);o&&this.respacePlanes(),s&&this.bump()}spawn(e,n,s,o=!1,a,r=null){const c=this.crew.get(e);if(c&&c.phase!==\\"leaving\\"){c.leaveAfter&&(delete c.leaveAfter,this.bump());return}c&&this.removeCrew(e);const i=o?s:Math.max(s,this.lastSpawnAt+this.tuning.staggerMs);o||(this.lastSpawnAt=i);const h=this.roster().length+1,l=Os(h,this.tuning),f=V.map((M,x)=>this.roster().filter(k=>k.plane===x).length),u=f.findIndex((M,x)=>M<(V[x]?.capacity??0)),g=u<0?f.indexOf(Math.min(...f)):u,m=n===\\"working\\"&&r!==null,d=n===\\"working\\"&&!m,y={id:e,status:n,phase:o?\\"orbiting\\":\\"spawning\\",leaveMode:null,spawnAt:i,sendoffCued:o,leaveAt:0,leaveFromR:l,angle:new Et(0,.7,1),radius:new Et(l*(d?1:1+this.tuning.idleOffset),.8,1),work:d?1:0,wait:r,waitBlend:m?1:0,jobBlend:m&&r===\\"job\\"?1:0,captainBlend:this.captainWaits.has(e)?1:0,captainSince:s,seed:this.random()*1e3,spin:this.random()*A,spinVel:d?1.5:.35,nudgeAt:Number.NEGATIVE_INFINITY,flashAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,packets:[],order:this.nextOrder++,plane:g,planePosition:new Et(g,.8,1),planeSlot:this.openPlaneSlot(g),companion:{x:new Et(0,.8,1),y:new Et(0,.8,1),z:new Et(0,.8,1)},star:0,starX:Number.NaN,starY:Number.NaN,...a?{tier:a}:{}};this.crew.set(e,y),this.respacePlanes(),this.layout(),ue(y.angle,this.slotAngle(y,s+this.lead)),this.bump()}setStatus(e,n){const s=this.crew.get(e);!s||s.status===n||(s.status=n,this.bump())}setWait(e,n){const s=this.crew.get(e);!s||s.wait===n||(s.wait=n,this.bump())}setCaptainWaits(e){const n=new Set(e);n.size===this.captainWaits.size&&[...n].every(s=>this.captainWaits.has(s))||(this.captainWaits=n,this.bump())}setPinned(e){const n=[...new Set(e)];if(n.length===this.pinned.length&&n.every((o,a)=>this.pinned[a]===o))return;const s=new Set(n);for(const o of this.roster())!this.stars.has(o.id)||s.has(o.id)||(o.planeSlot=this.openPlaneSlot(o.plane),this.stars.delete(o.id));this.pinned=n,this.stars=s,this.respacePlanes(),this.bump()}setTier(e,n){const s=this.crew.get(e);!s||s.tier===n||(n?s.tier=n:delete s.tier,this.bump())}signal(e,n,s){const o=this.crew.get(e);if(n===\\"report\\"){const a=o&&o.phase!==\\"leaving\\"?Va(this.programs.values(),e):void 0,r=this.programs.get(e);if(a?a.packets.push({route:[e,a.id],at:s,home:!1}):!o&&r&&!r.leaving&&r.packets.push({route:[e],at:s,home:!0}),a||!o&&r){this.bump();return}}if(!(!o||o.phase===\\"leaving\\")){if(o.packets.push({direction:n,at:s}),n===\\"steer\\"){const a=o.angle.x,r=Nn(o)>.5,c=this.planeBlend.x===0&&!this.projection?{x:Math.cos(a),y:Math.sin(a)}:this.position(o,a,this.projection?o.radius.x:1),i=r&&o.drawn?vn(o.drawn):this.projection?vn(c):c;this.cues.push({kind:\\"sendoff\\",dx:i.x,dy:i.y,strength:.5})}this.bump()}}nudge(e,n){const s=this.crew.get(e);s&&(s.nudgeAt=n,this.bump())}flicker(e,n,s){const o=this.crew.get(e);!o||o.phase===\\"leaving\\"||(o.flickerBoost=Io(o.flickerAt,o.flickerBoost,n,s),o.flickerAt=s)}leave(e,n,s){const o=this.crew.get(e);if(!(!o||o.phase===\\"leaving\\")){if(o.packets.some(a=>a.direction===\\"steer\\")){o.leaveAfter=n,this.bump();return}this.depart(o,n,s)}}depart(e,n,s){if(delete e.leaveAfter,e.phase=\\"leaving\\",e.leaveMode=n,e.leaveAt=s,e.leaveFromR=e.radius.x,e.packets=[],delete e.drawn,delete e.path,delete e.tripMs,this.projection&&n===\\"home\\"){const o=this.position(e,e.angle.x,e.radius.x);e.path=An({x:o.x,y:o.y},{x:0,y:0},-1),e.tripMs=Cn(this.tuning.homeMs,Math.hypot(o.x,o.y))}this.fillPlaneVacancies(),this.respacePlanes(),this.bump()}leaveMs(e){return e.tripMs??(e.leaveMode===\\"home\\"?this.tuning.homeMs:this.tuning.awayMs)}takeCues(){const e=this.cues;return this.cues=[],e}roster(){return[...this.crew.values()].filter(e=>e.phase!==\\"leaving\\").sort((e,n)=>e.order-n.order)}ringPhase(e){return-(e/this.tuning.ringPeriodMs)*A}slotRate(e){return this.crowded?-(Math.PI/180)*(V[e.plane]?.speedDegPerSec??0)/1e3:-A/this.tuning.ringPeriodMs}slotAngle(e,n){if(this.crowded){const c=e.planeSlot+is(e.plane,n);return c+Math.round((e.angle.x-c)/A)*A}const s=this.roster(),o=Math.max(1,s.length),a=Math.max(0,s.indexOf(e)),r=this.ringPhase(n)+a/o*A;return r+Math.round((e.angle.x-r)/A)*A}seatedRoots(){return this.formation!==\\"adaptive\\"?[]:[...this.programs.values()].filter(e=>!e.leaving).sort((e,n)=>e.id.localeCompare(n.id))}planeSeats(e,n){const s=n.filter(o=>o.plane===e&&!this.offMain.has(o.id)&&!this.stars.has(o.id)).map(_s);return e===0?[...s,...this.seatedRoots().map(zs)]:s}fillPlaneVacancies(){const e=this.roster();for(let n=0;n<V.length-1;n++){let s=e.filter(o=>o.plane===n).length;for(;s<(V[n]?.capacity??0);){let o;for(let a=n+1;a<V.length&&!o;a++)o=e.find(r=>r.plane===a);if(!o)break;o.planeSlot=this.openPlaneSlot(n),o.plane=n,s++}}}respacePlanes(){const e=this.roster();for(let n=0;n<V.length;n++){const s=this.planeSeats(n,e).sort((i,h)=>(i.slot%A+A)%A-(h.slot%A+A)%A),o=s.length;if(o===0)continue;let a=0,r=0;s.forEach((i,h)=>{const l=i.slot-h/o*A;a+=Math.sin(l),r+=Math.cos(l)});const c=Math.atan2(a,r);s.forEach((i,h)=>{const l=c+h/o*A;i.slot=l+Math.round((i.slot-l)/A)*A})}}seatVisible(e){for(const n of this.roster())this.offMain.has(n.id)&&!e.has(n.id)&&(n.planeSlot=this.openPlaneSlot(n.plane),this.offMain.delete(n.id));this.offMain=e}openPlaneSlot(e){const n=this.planeSeats(e,this.roster()).map(a=>(a.slot%A+A)%A).sort((a,r)=>a-r);let s=V[e]?.phase??0,o=0;for(let a=0;a<n.length;a++){const r=n[a]??0,c=(n[(a+1)%n.length]??0)+(a===n.length-1?A:0);c-r>o&&(o=c-r,s=(r+c)/2)}return s}scenePoint(e,n,s,o){const a=this.planeBlend.x,r=s*this.warpShrink,c=this.warpFlat,i={x:Math.cos(n)*r,y:Math.sin(n)*r*(this.tuning.tilt+(1-this.tuning.tilt)*c),z:0,depth:.5+.5*Math.sin(n)};if(a===0)return i;const h=Math.max(0,Math.min(V.length-1,Math.floor(e))),l=Math.min(V.length-1,h+1),f=S(e-h),u=rs(h,n,r,c),g=f===0?u:rs(l,n,r,c),m={x:u.x+(g.x-u.x)*f,y:u.y+(g.y-u.y)*f,z:u.z+(g.z-u.z)*f},d={x:i.x+(m.x-i.x)*a,y:i.y+(m.y-i.y)*a,z:m.z*a,depth:i.depth+(.5+m.z/512-i.depth)*a};if(!o)return d;const y=this.fleet.blendScene(d,e,r,o,c,a);if(this.web.blend<=0)return y;const M=Ot(h,this.counts)+(Ot(l,this.counts)-Ot(h,this.counts))*f||1;return this.web.blendScene(y,o.key,r/M)}crewScene(e,n,s){const o=As(e.id,e.plane,n-e.angle.x);return this.scenePoint(e.planePosition.x,n,s,o)}projectScene(e,n){return this.projection?this.projection(e,n):e}position(e,n,s){return this.projectScene(this.crewScene(e,n,s),s)}orbitPaths(e,n,s,o){const a=n*(1+this.tuning.idleOffset);return(s===0?[...e].slice(0,1):[...e]).map(c=>{const i=a+(Ot(c,o)-a)*s,h=this.projectScene({x:0,y:0,depth:.5},i),l=f=>{const u=this.scenePoint(c,f,i),g=this.projectScene(this.fleet.rimPoint(u,f,i,s,this.warpFlat),i);return{x:g.x-h.x,y:g.y-h.y}};return Wa(h,l(0),l(Math.PI/2))})}advanceWeb(e,n,s,o,a){const r=this.formation===\\"adaptive\\",c=[];let i=0,h=null;if(r){const l=new Set;for(const f of this.programs.values())for(const u of f.parts)l.add(u.id);for(const f of e)f.phase!==\\"spawning\\"&&(i+=1),(!h||f.spawnAt>h.spawnAt)&&(h=f),c.push({key:f.id,project:this.projects.get(f.id)??\\"\\",linked:!this.offMain.has(f.id)&&!this.stars.has(f.id)&&!l.has(f.id),working:f.status===\\"working\\"&&f.wait===null});for(const f of this.programs.keys())c.push({key:`mark:${f}`,project:this.projects.get(f)??\\"\\",linked:!1,working:!1})}this.web.advance(c,r?e.length:0,i,h?.id??null,{now:n,settled:s,dt:o,time:a,flatten:this.warpFlat})}circleShare(e){const n=this.fleet.circleShare(e),s=pt.motion.reviewCirclePx/Re.radiusPx;return n+(s-n)*this.web.blend*this.planeBlend.x}programShare(){const e=this.fleet.circleShare(0),n=pt.motion.programRingPx/ht.ringPx;return e+(n-e)*this.web.blend*this.planeBlend.x}webFrame(e,n){if(e<=0)return{};const s=this.web.links(),o=[...this.crew.values()].flatMap(a=>a.phase===\\"orbiting\\"?this.web.pulses(a.id,n-a.flickerAt,a.flickerBoost):[]);return{web:{blend:e,links:s,pulses:o}}}planeCounts(e){const n=V.map(()=>0);for(const s of e)n[s.plane]=(n[s.plane]??0)+1;return n}layout(){const e=this.roster(),n=e.length,s=this.formation===\\"adaptive\\"&&(n>0||this.programs.size>0);return s&&!this.crowded&&this.spacePlaneSlots(e),this.crowded=s,{ringR:Os(n,this.tuning),glyphK:hi(n),roster:e}}spacePlaneSlots(e){for(let n=0;n<V.length;n++){const s=e.filter(r=>r.plane===n&&!this.offMain.has(r.id)&&!this.stars.has(r.id)).map(_s),o=n===0?this.seatedRoots().map(zs):[],a=Fo(s,o);a.forEach((r,c)=>{r.slot=c/a.length*A+(V[n]?.phase??0)})}}settleBootRoster(e){this.layout(),this.crowded&&(this.spacePlaneSlots(this.roster()),this.update(e,!0),this.bump())}update(e,n=!1,s=0,o=null,a=null,r=null){this.frameFallback.clear();const c=new Map(this.roster().map(f=>[f.id,f.planeSlot])),i=new Map([...this.programs].map(([f,u])=>[f,u.rootSlot])),h=new Set(this.offMain);let l;do if(this.seatsChanged=!1,l=this.updateFrame(e,n,s,o,n||this.projection?null:a,n||this.projection?null:r),this.seatsChanged){const f=this.offMain;for(const u of this.roster())u.planeSlot=c.get(u.id)??u.planeSlot;for(const[u,g]of this.programs)g.rootSlot=i.get(u)??g.rootSlot;this.offMain=new Set(h),this.seatVisible(f),this.respacePlanes()}while(this.seatsChanged);return l}updateFrame(e,n,s,o,a,r){const c=Math.min(Math.max(0,e-this.last)/1e3,.05);this.last=e;for(const p of this.crew.values())p.leaveAfter&&(n||!p.packets.some(O=>O.direction===\\"steer\\"))&&this.depart(p,p.leaveAfter,e);const i=this.tuning,{ringR:h,glyphK:l,roster:f}=this.layout(),u=n?0:S(s),g=n||this.projection?null:o;this.warpFlat=g?.variant===\\"tunnel\\"?g.k:0,this.warpShrink=g?1-(g.variant===\\"tunnel\\"?.12:g.variant===\\"sphere\\"?.05:0)*g.k:1;const m=1+(Ve.peak-1)*u+(g?oa(g.variant,g.sp)-1:0),d=(m-1)*c*1e3;this.lead+=d;const y=this.crowded?1:0;fe(this.planeBlend,y,c,n),Math.abs(this.planeBlend.x-y)<1e-5&&ue(this.planeBlend,y);const M=this.planeBlend.x,x=this.planeCounts(f),k=n&&this.crowded?0:e+this.lead;this.counts=x,this.fleet.advance(this.formation===\\"adaptive\\"?f:[],()=>V.map((p,O)=>this.planeSeats(O,f)),{now:e,settled:n,dt:c,time:k,counts:x,mix:M});const b=this.fleet.blend*M;this.advanceWeb(f,e,n,c,k);const v=this.web.blend*M,R=h*ai,C=[],P=new Map,I=[],W=new Map,wt=[],G=new Set;let D=0,ut=0;for(const p of this.crew.values()){fe(p.planePosition,p.plane,c,n),p.phase!==\\"leaving\\"&&(p.status===\\"working\\"?D+=1:ut+=1),d>0&&(p.angle.x+=this.slotRate(p)*d);const O=p.status===\\"working\\"&&p.wait!==null,_=p.status===\\"working\\"&&!O?1:0,mt=O?1:0,ye=n?1:Math.min(c*4,1);p.work+=(_-p.work)*ye,p.waitBlend+=(mt-p.waitBlend)*ye,O&&(p.jobBlend+=((p.wait===\\"job\\"?1:0)-p.jobBlend)*ye);const Nt=this.captainWaits.has(p.id)?1:0;Nt&&p.captainBlend<.001&&(p.captainSince=e),p.captainBlend+=(Nt-p.captainBlend)*ye;const qt=.35+1.15*p.work;p.spinVel+=(qt-p.spinVel)*Math.min(c*3,1),p.spin+=p.spinVel*c*(1+(m-1)*Ve.spinShare);const Kt=1+i.idleOffset*(1-p.work),oe=h*Kt,Rt=oe+(Ot(p.plane,x)-oe)*M;let vt,ft,Ft=1,_t=1,$t=0;const ae=[];let Ut=null;if(p.phase===\\"spawning\\"){const tt=this.slotAngle(p,k);if(!p.sendoffCued&&e>=p.spawnAt-oi){p.sendoffCued=!0;const Mt=this.position(p,tt,this.projection?Rt:1),zt=this.projection?vn(Mt):Mt;this.cues.push({kind:\\"sendoff\\",dx:zt.x,dy:zt.y,strength:1})}if(this.projection){const Mt=this.position(p,tt,Rt),zt={x:Mt.x,y:Mt.y};p.path?p.path=An(p.path.from,zt,1):(p.path=An({x:0,y:0},zt,1),p.tripMs=Cn(i.spawnMs,Math.hypot(zt.x,zt.y)))}const ot=p.tripMs??i.spawnMs,Vt=n?1:S((e-p.spawnAt)/ot);if(e<p.spawnAt&&!n){p.angle.x=tt,p.radius.x=Rt;continue}Vt>=1&&(p.phase=\\"orbiting\\",ue(p.angle,tt),ue(p.radius,Rt),delete p.path,delete p.tripMs),p.angle.x=tt,p.radius.x=Rt;const Qt=Pn(Vt);if(Ft=S(Vt/.15),_t=U(S((Vt-.35)/.65)),$t=1-_t,p.path){if(vt=tt,ft=Rt,Ut=Rn(p.path,Qt),$t>.01)for(let Mt=1;Mt<=3;Mt++)ae.push(Rn(p.path,Pn(S(Vt-Mt*.035))))}else if(ft=R+(Rt-R)*Qt,vt=tt+i.swirl*(1-Qt),$t>.01)for(let Mt=1;Mt<=3;Mt++){const zt=S(Vt-Mt*.035),Se=Pn(zt),uo=R+(Rt-R)*Se,on=tt+i.swirl*(1-Se),Oe=this.position(p,on,uo);ae.push({x:Oe.x,y:Oe.y})}}else if(p.phase===\\"leaving\\"){const tt=p.leaveMode??\\"away\\",ot=n?1:S((e-p.leaveAt)/this.leaveMs(p));if(p.angle.step(p.angle.x,c),vt=p.angle.x,tt===\\"home\\"?(ft=p.leaveFromR+(R-p.leaveFromR)*ee(ot),p.path&&(ft=p.leaveFromR,Ut=Rn(p.path,ee(ot))),_t=1-U(S(ot/.66)),Ft=1-ee(S((ot-.75)/.25)),$t=S((ot-.4)/.4)*(1-ee(S((ot-.85)/.15)))):(ft=p.leaveFromR+40*Po(ot),_t=1-U(ot),Ft=1-ee(ot)),ot>=1){wt.push(p.id),tt===\\"home\\"&&this.cues.push({kind:\\"receive\\"});continue}}else{const tt=this.slotAngle(p,k);fe(p.angle,tt,c,n),fe(p.radius,Rt,c,n),vt=p.angle.x,ft=p.radius.x}const ie=this.crewScene(p,vt,ft);P.set(p.id,{x:ie.x,y:ie.y,z:ie.z,depth:ie.depth,radius:ft});const Fe=this.projectScene(ie,ft),we=Ut?{x:Ut.x,y:Ut.y,depth:Fe.depth}:Fe,nt=we.depth,Xt=(1-p.work)*Math.sin(e/1e3*1.1+p.seed)*3*_t*(1-M);let xe;const re=this.slotRate(p),be=p.phase===\\"orbiting\\"?Qa(re*1e3*m,u):0;if(be>0){xe=[];for(let tt=0;tt<=Fs;tt++){const ot=this.position(p,vt-Math.sign(re)*be*(tt/Fs),ft);xe.push({x:ot.x,y:ot.y+Xt})}}const ke=n?0:S(1-(e-p.nudgeAt)/ii),_e=n?0:S(1-(e-p.flashAt)/Es),ze=n?0:hn(e-p.flickerAt)*p.flickerBoost;p.phase!==\\"leaving\\"&&G.add(p.plane),C.push({id:p.id,status:p.status,phase:p.phase,leaveMode:p.leaveMode,...this.formation===\\"adaptive\\"?{plane:p.plane}:{},x:we.x,y:we.y+Xt,depth:nt,size:(i.glyph*l+(Tn-i.glyph*l)*M)*(.84+.32*nt)*(this.fleet.glyphShare(p.plane,b)+(1-this.fleet.glyphShare(p.plane,b))*v),...this.fleet.crewFrame(p.plane,b),...this.web.crewFrame(p.id),alpha:Ft*(.78+.22*nt+(-.1+.1*nt)*M),unfold:_t,spark:$t,trail:ae,...xe?{streak:xe}:{},work:p.work,...p.waitBlend>.001?{wait:p.waitBlend,...p.jobBlend>.001?{job:p.jobBlend}:{},...p.wait===\\"batch\\"||p.wait===\\"batch-running\\"?{batch:!0,batchTurn:!n&&p.wait===\\"batch-running\\"?e/1e3*Pe.turnRadPerS+p.seed:0}:n?{}:{waitArc:e/1e3*ri+p.seed}}:{},...p.captainBlend>.001?{captain:p.captainBlend,...n?{}:{captainBreath:.5-.5*Math.cos(A*(e-p.captainSince)/ci)}}:{},spin:p.spin,nudge:ke*Math.sin(ke*Math.PI),flash:Math.max(_e,this.fleet.shimmer),flicker:ze,...p.tier?{tier:p.tier}:{},seed:p.seed}),W.set(p.id,{c:p,wobble:Xt})}for(const p of wt)this.removeCrew(p);wt.length>0&&this.bump();for(const p of this.programs.values())fe(p.rootAngle,p.rootSlot,c,n);const gt=(p,O)=>this.projectScene(p,O),rt=this.formation!==\\"adaptive\\"||M<.999?[]:Ha(this.programs.values(),k,h,M,x,(p,O,_,mt)=>this.scenePoint(p,O,_,As(`mark:${mt}`,0,0)),gt,this.programShare()),T=Ya(rt),B=this.applyCompanions(C,P,e,n,c,T),$=this.applyStars(C,x,e,n,c,T),{frames:j,ended:K}=qa(rt,C,e,n,i,gt,I,()=>this.cues.push({kind:\\"receive\\"}));for(const p of K){const O=this.programs.get(p);this.programs.delete(p),this.fleet.forget(`mark:${p}`),this.web.forget(`mark:${p}`),O?.leaving===\\"home\\"&&!n&&this.cues.push({kind:\\"receive\\"})}if(K.length>0&&this.bump(),g||a||r){const p=C.filter(_=>_.phase===\\"orbiting\\"&&!T.has(_.id)&&(_.star??0)<.5),O=r?Ba(r):[];for(const[_,mt]of p.entries())g&&La(mt,_,p.length,g),a&&si(mt,a),r&&ja(mt,r,O)}for(const p of C){const O=W.get(p.id);O&&(O.c.drawn={x:p.x,y:p.y-O.wobble},this.ridePackets(O.c,O.c.drawn,e,n,I))}return{crew:M>0?C.sort((p,O)=>p.depth-O.depth):C,orbits:this.orbitPaths(G,h,M,x),packets:I,links:B,programs:j,...$.length>0?{starJoins:$}:{},...this.fleet.frame(b*(1-v),e,n,p=>this.projectScene(p,0)),...this.webFrame(v,e),formation:this.crowded?\\"planes\\":\\"ring\\",planeBlend:M,travel:m,ringRadius:h,ringTilt:i.tilt,count:D+ut,working:D,idle:ut}}applyStars(e,n,s,o,a,r){if(this.formation!==\\"adaptive\\")return[];const c=this.pinned.filter(m=>{const d=this.crew.get(m);return d!==void 0&&d.phase!==\\"leaving\\"&&!r.has(m)}),i=n.flatMap((m,d)=>m>0?[{plane:d,radius:Ot(d,n)*(1+this.tuning.idleOffset)}]:[]),h=jo(c.length,i),l=new Map(c.map((m,d)=>[m,h.points[d]])),f=o?1:Math.min(a*lt.blendRate,1),u=o?1:Math.min(a*lt.placeRate,1),g=new Set;for(const m of e){const d=this.crew.get(m.id);if(!d)continue;const y=l.get(d.id);if(d.phase!==\\"leaving\\"){const R=y&&d.phase===\\"orbiting\\"?1:0;d.star+=(R-d.star)*f,R===0&&d.star<.001&&(d.star=0),y&&(d.star<.02||Number.isNaN(d.starX)?(d.starX=y.x,d.starY=y.y):(d.starX+=(y.x-d.starX)*u,d.starY+=(y.y-d.starY)*u))}if(d.star<=0||Number.isNaN(d.starX))continue;const M=d.phase===\\"leaving\\"&&!o?1-S((s-d.leaveAt)/this.leaveMs(d)):1,k=d.star*d.star*(3-2*d.star)*M,b=this.projectScene({x:d.starX,y:d.starY,depth:lt.depth},0),v=m.depth+(b.depth-m.depth)*k;m.x+=(b.x-m.x)*k,m.y+=(b.y-m.y)*k,m.size*=(.84+.32*v)/(.84+.32*m.depth),m.depth=v,k>.5&&delete m.streak,m.star=k,o||(m.twinkle=Wo(d.seed,s,o)),k>.01&&g.add(d.id)}return h.joins.flatMap(([m,d])=>{const y=c[m],M=c[d];return y&&M&&g.has(y)&&g.has(M)?[{fromId:y,toId:M}]:[]})}ridePackets(e,n,s,o,a){const r=[],c=this.projection?Cn(this.tuning.packetMs,Math.hypot(n.x,n.y)):this.tuning.packetMs;for(const i of e.packets){const h=o?1:S((s-i.at)/c);if(h>=1){i.direction===\\"report\\"?this.cues.push({kind:\\"receive\\"}):e.flashAt=s;continue}r.push(i);const l=n.x,f=n.y,u=i.direction===\\"report\\"?{x:l,y:f}:{x:0,y:0},g=i.direction===\\"report\\"?{x:0,y:0}:{x:l,y:f},m=g.x-u.x,d=g.y-u.y,y=(u.x+g.x)/2-d*.12,M=(u.y+g.y)/2+m*.12,x=U(h),k=(1-x)*(1-x),b=2*(1-x)*x,v=x*x;a.push({direction:i.direction,x:k*u.x+b*y+v*g.x,y:k*u.y+b*M+v*g.y,t:h,alpha:Math.sin(h*Math.PI)**.5})}e.packets=r}applyCompanions(e,n,s,o,a,r=new Map){const c=[],i=da(this.dependencies,this.reviews,d=>this.crew.get(d)?.phase===\\"orbiting\\");if(pa(i,r),i.size===0&&r.size===0&&this.offMain.size===0&&![...this.crew.values()].some(d=>qe.some(y=>d.companion[y].x)))return c;const h=new Map(e.map(d=>[d.id,d])),l=new Set(this.frameFallback);for(const[d,y]of i)(this.stars.has(d)||y.mode===\\"satellite\\"&&this.stars.has(y.blockerId))&&l.add(d);const{wanted:f,offMain:u,circleBases:g,failed:m}=ga({circle:d=>this.circleShare(d),cues:i,seats:r,scenes:n,crew:this.crew,blending:this.planeBlend.x<.999,fallback:l,now:s,settled:o});for(const d of m)this.frameFallback.add(d);(u.size!==this.offMain.size||[...u].some(d=>!this.offMain.has(d)))&&(this.seatVisible(u),this.seatsChanged=!0);for(const d of e){const y=this.crew.get(d.id),M=n.get(d.id);if(!y||!M)continue;const x=y.phase===\\"leaving\\"?{x:0,y:0,z:0,arrows:[]}:f.get(d.id)??{x:0,y:0,z:0,arrows:[]},k=g.get(d.id),b=y.companionBase;if(!o&&k&&b?.blocker===k.blocker&&y.phase===\\"orbiting\\")for(const R of qe)y.companion[R].x+=k.origin[R]-b.origin[R]-(M[R]-b.slot[R]);if(y.companionBase=k?{...k,slot:{x:M.x,y:M.y,z:M.z}}:void 0,y.phase!==\\"spawning\\"){for(const R of qe)fe(y.companion[R],x[R],a,o);if(!o&&!x.x&&!x.y&&!x.z&&Nn(y)<.05)for(const R of qe)ue(y.companion[R],0)}if(Nn(y)>.5&&d.phase!==\\"spawning\\"){const R=this.projectScene(M,M.radius),C=this.projectScene({x:M.x+y.companion.x.x,y:M.y+y.companion.y.x,depth:M.depth+y.companion.z.x/512},M.radius),P=y.phase===\\"leaving\\"&&!o?1-S((s-y.leaveAt)/this.leaveMs(y)):1;d.x+=(C.x-R.x)*P,d.y+=(C.y-R.y)*P,d.size*=(.84+.32*C.depth)/(.84+.32*d.depth),d.depth=C.depth,delete d.streak}if(y.phase===\\"orbiting\\")for(const R of x.arrows){if(!h.has(R))continue;const C=this.reviews.get(d.id)===R?\\"review\\":\\"wait\\";c.push({fromId:d.id,toId:R,kind:C})}}return c}}const Gs={riseS:1.2,fallS:2.4},ui=[0,Math.PI/6],fi=.85;function di(t,e,n){const s=e-t;return t+Math.max(-n/Gs.fallS,Math.min(n/Gs.riseS,s))}function pi(){return{ring:0,listenAt:0,wasListening:!1}}function gi(t,e,n,s){t.wasListening=e,t.ring=di(t.ring,0,n)}function Ke(t,e){return t.ring*(e===0?1:fi)}function mi(t,e,n,s,o,a,r,c){const i=(h,l)=>`rgba(${Math.round(h[0])},${Math.round(h[1])},${Math.round(h[2])},${l})`;t.save(),t.lineJoin=\\"round\\",n.forEach((h,l)=>{const f=Math.min(1,Ke(e,l))*o;if(f<.02)return;const u=()=>{t.beginPath(),h.forEach((g,m)=>{const d=s[g];m===0?t.moveTo(d[0],d[1]):t.lineTo(d[0],d[1])}),t.closePath()};for(const[g,m,d]of[[7,a,.2*f],[3.2,a,.34*f],[1.5,r,Math.min(1,.95*f)]])t.lineWidth=g*c,t.strokeStyle=i(m,d),u(),t.stroke()}),t.restore()}const N={tightness:.45,inMs:900,outMs:1100,rhythmS:2.4,release:.7,pump:.1,spinKeep:.55,lid:.45,outerDim:.35,ringFrom:1.5,ringTight:.95,ringGrow:.7,throwShare:.45,moteInMs:110,moteHoldMs:625,moteLifeMs:750,moteLifeSpread:300,arrivalMs:400},Mi=t=>1+(1.70158+1)*(t-1)**3+1.70158*(t-1)**2;function Ds(t){return .5-.5*Math.cos(A*t/N.rhythmS)}function yi(t,e){if(t<0)return null;const n=e===null?Number.POSITIVE_INFINITY:Math.max(e,N.inMs);if(t<N.inMs)return{phase:\\"in\\",k:U(t/N.inMs),t,holdS:0,u:0,vis:S(t/(N.inMs*.3)),lift:0,holdEnd:n};if(t<n){const r=(t-N.inMs)/1e3;return{phase:\\"hold\\",k:1-N.pump*Ds(r),t,holdS:r,u:0,vis:1,lift:0,holdEnd:n}}const s=(t-n)/N.outMs;if(s>=1)return null;const o=(n-N.inMs)/1e3;return{phase:\\"out\\",k:(1-N.pump*Ds(o))*(1-Mi(s)),t,holdS:o,u:s,vis:1-U(s),lift:Math.sin(Math.PI*s)*N.release,holdEnd:n}}function wi(t){return null}class xi{seen;at=Number.NEGATIVE_INFINITY;endedAt=0;constructor(e){this.seen=e}update(e,n,s){const o=this.endedAt===null;(s!==this.seen||n&&!o)&&(this.seen=s,this.at=e,this.endedAt=null),!n&&this.endedAt===null&&(this.endedAt=e-this.at)}frame(e){return yi(e-this.at,this.endedAt)}}function Fn(t){const e=Math.sin(t*12.9898+78.233)*43758.5453;return e-Math.floor(e)}function bi(t){return N.moteLifeMs+N.moteLifeSpread*Fn(t+.5)}function ki(t){const e=[];let n=0;const s=Math.min(t.t,t.holdEnd),o=(c,i)=>{const h=t.t-i,l=bi(c);h<0||(h<l?e.push({slot:c,u:h/l}):n=Math.max(n,Math.exp(-(h-l)/N.arrivalMs)))},a=N.moteLifeMs+N.moteLifeSpread+N.arrivalMs*3,r=Math.ceil(N.inMs/N.moteInMs);for(let c=0;c<r;c++){const i=c*N.moteInMs;if(i>s)break;t.t-i<a&&o(c,i)}if(s>N.inMs){const c=Math.max(0,Math.floor((t.t-a-N.inMs)/N.moteHoldMs));for(let i=c;;i++){const h=N.inMs+i*N.moteHoldMs;if(h>s)break;o(1e3+i,h)}}return{motes:e,arrival:n}}function _n(t){const e=S(t);return{scale:1-(1-N.tightness)*t,spin:1-(1-N.spinKeep)*e,lid:N.lid*e,outer:1-N.outerDim*e,look:[.12*(1-e),.4-.3*e]}}const zn=[255,246,230];function Si(t,e){const{ctx:n,frame:s,c:o,R0:a,colors:r}=t,c=S(t.k),i=t.gate,h=s.vis*i;if(h<=.01&&c<=.01)return;const l=a*_n(t.k).scale;if(n.save(),c>.01){const d=t.still?.6:.35+.65*e,y=o-.04*l,M=n.createRadialGradient(o,y,0,o,y,l*.5);M.addColorStop(0,ne(Ue(r.bright,zn,.3),.26*c*d)),M.addColorStop(1,ne(r.bright,0)),n.fillStyle=M,n.beginPath(),n.arc(o,y,l*.5,0,A),n.fill()}const f=s.phase===\\"out\\"?U(s.u)*a*N.ringGrow:0,u=a*(N.ringFrom*(1-c)+N.ringTight*N.tightness*c)+f,g=s.phase===\\"in\\"?S(s.t/(N.inMs*N.throwShare))*A:A,m=t.size/280;if(n.lineCap=\\"round\\",n.strokeStyle=ne(Ue(r.dim,r.bright,.6),Math.min(1,.5*h*r.boost)),n.lineWidth=1.3*m,n.beginPath(),n.arc(o,o,u,-Math.PI/2,-Math.PI/2+g),n.stroke(),s.phase===\\"hold\\"&&!t.still){const d=-Math.PI/2+A*s.holdS/N.rhythmS,y=Ue(r.bright,zn,.5);n.strokeStyle=ne(y,Math.min(1,.12*r.boost*i)),n.lineWidth=6*m,n.beginPath(),n.arc(o,o,u,d-.35,d+.35),n.stroke(),n.strokeStyle=ne(y,Math.min(1,.95*r.boost*i)),n.lineWidth=2*m,n.beginPath(),n.arc(o,o,u,d-.3,d+.3),n.stroke()}n.restore()}function Pi(t,e){if(t.still||e.length===0)return;const{ctx:n,c:s,pts:o,colors:a}=t,r=t.gate,c=t.R0*_n(t.k).scale,i=s,h=s-.04*c,l=Ue(a.bright,zn,.3),f=t.size/280;n.save(),n.lineCap=\\"round\\",n.lineWidth=1*f;for(const u of e){const g=Ai(o,u.slot),m=g[0]-s,d=g[1]-s,y=Math.hypot(m,d)||1,M=(y+t.R0*.35)*(1+.4*Fn(u.slot+.25)),x=s+m/y*M,k=s+d/y*M,b=u.u**1.6,v=Math.max(0,u.u-.1)**1.6,R=r*t.frame.vis*(1-b*.6),C=x+(i-x)*b,P=k+(h-k)*b;n.strokeStyle=ne(l,.45*R),n.beginPath(),n.moveTo(x+(i-x)*v,k+(h-k)*v),n.lineTo(C,P),n.stroke(),n.fillStyle=ne(l,.9*R),n.beginPath(),n.arc(C,P,1.8*f*(1-.5*b),0,A),n.fill()}n.restore()}function Ai(t,e){const n=t.filter(o=>o[3]>0),s=n.length>0?n:t;return s[Math.floor(Fn(e)*s.length)%s.length]}function Ue(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function ne(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,e)})`}const q=(t,e,n,s={})=>({x:t,y:e,mag:n,...s});q(-6.8,-7.4,.5),q(.7,-6.3,1.6),q(-3.2,1.9,1.8),q(-2.05,1.2,1.7),q(-1,.3,2.2),q(-4.9,9.7,2.1),q(3.4,8.2,.1,{white:!0}),q(-1.8,-9.9,3.4),q(-1.9,5.9,2.8),q(-1.8,5.4,4,{nebula:!0}),q(-1.8,4.8,4.6),q(9.5,-7,3.2),q(9.2,-5.6,3.7),q(8.4,-2.4,3.7),q(9.3,-8.9,4.4),q(-8.6,-9.6,4.1),q(11.2,-5.75,1.8),q(11.5,-.4,2.4),q(4.2,2.3,2.4),q(1.2,-1,3.3),q(-4.2,0,1.8),q(-8.4,1.1,2.2),q(-9.1,.3,4),q(-11.7,6.7,1.9);const Ls=900,Bs=600,Ri={look:0,glow:0,exhale:0};function vi(t,e=1){if(!(t>=0)||t>=Ls)return Ri;const n=t/Ls,s=S(e);return{look:It(n,0,.12,.55,.3)*s,glow:It(n,.04,.16,.5,.4)*s,exhale:yt(n,.2,.32)*s}}const Ii={glow:0};function Ei(t){if(!(t>=0)||t>=Bs)return Ii;const e=t/Bs,n=.2;return{glow:e<n?e/n:(1-(e-n)/(1-n))**2}}const Z={turn:.45,innerCounter:.6,tilt:.34,apex:1.18,equator:.98,inner:.5,bandPeriod:3,bandWidth:.28,bandGain:1.1,apexGlow:1},js=1100,Ti=.5,Ws=3.4;function Ci(t){const e=[];for(const n of[t.equator,t.inner])n.forEach((s,o)=>{e.push([s,n[(o+1)%n.length]])});for(const n of t.equator)e.push([n,t.apexes[0]]),e.push([n,t.apexes[1]]);return e}function Ni(t,e){const n=new Map,s=e*Z.turn,o=Math.cos(Z.tilt),a=Math.sin(Z.tilt),r=(h,l,f,u)=>{n.set(h,[l,f*o+u*a,-f*a+u*o])},c=t.equator.length;t.equator.forEach((h,l)=>{const f=s+l/c*Math.PI*2;r(h,Math.cos(f)*Z.equator,0,Math.sin(f)*Z.equator)});const i=t.inner.length;t.inner.forEach((h,l)=>{const f=-s*Z.innerCounter+(l+.5)/i*Math.PI*2;r(h,Math.cos(f)*Z.inner,0,Math.sin(f)*Z.inner)}),r(t.apexes[0],0,-1.18,0),r(t.apexes[1],0,Z.apex,0);for(const h of t.sinks)n.set(h,[0,0,0]);return n}function Fi(t,e,n){const s=Ws/(Ws-t[2]);return{x:e+t[0]*n*s,y:e+t[1]*n*s,scale:s}}function _i(t,e,n,s,o,a,r){if(t<=.001)return;const c=U(S(t));for(const[i,h]of Ni(e,a)){const l=n[i],f=Fi(h,s,o);l[0]+=(f.x-l[0])*c,l[1]+=(f.y-l[1])*c,l[2]+=(f.scale-l[2])*c,l[3]+=(h[2]*.6-l[3])*c,r[i]=S(.5+h[2]/(2*Z.apex))}}function zi(t){const e=n=>[t[0]+(255-t[0])*n,t[1]+(255-t[1])*n,t[2]+(255-t[2])*n];return{cool:e(.55),coolCore:e(.85)}}function Oi(t,e){return{wire:t*(1-e),core:t*(1-e*(1-Ti))}}function Gi(t){const e=(t%Z.bandPeriod+Z.bandPeriod)%Z.bandPeriod/Z.bandPeriod,n=Z.bandWidth/(2*Z.apex);return-n*2+e*(1+n*4)}function Di(t){if(t<0||t>=js)return null;const e=Z.bandWidth/(2*Z.apex);return 1+e*2-t/js*(1+e*4)}function $s(t,e){const n=(t-e)*2*Z.apex/Z.bandWidth;return Math.exp(-n*n)}const On=8;function Li(t){const{ctx:e,k:n,pts:s,depth:o,colors:a}=t;if(n<=.01)return;const r=U(S(n)),c=Gi(t.ageSec),i=Di(t.sinceAnswerMs),h=s[t.layout.apexes[0]],l=s[t.layout.apexes[1]],f=l[1]-h[1]||1;e.save(),e.lineCap=\\"round\\";for(const[u,g]of t.edges){const m=s[u],d=s[g],y=((o[u]??.5)+(o[g]??.5))/2,M=(.24+.56*y)*r*a.boost,x=.2+.6*y;e.strokeStyle=Gn(Bi(a.dim,a.cool,x),Math.min(1,M)),e.lineWidth=1.4,e.beginPath(),e.moveTo(m[0],m[1]),e.lineTo(d[0],d[1]),e.stroke();for(let k=0;k<On;k++){const b=k/On,v=(k+1)/On,R=m[1]+(d[1]-m[1])*((b+v)/2),C=S((l[1]-R)/f),I=(i===null?$s(C,c):$s(C,i))*Z.bandGain*r*(.55+.45*y);if(I<.02)continue;const W=m[0]+(d[0]-m[0])*b,wt=m[1]+(d[1]-m[1])*b,G=m[0]+(d[0]-m[0])*v,D=m[1]+(d[1]-m[1])*v;e.lineWidth=3,e.strokeStyle=Gn(a.cool,Math.min(1,I*.35)),e.beginPath(),e.moveTo(W,wt),e.lineTo(G,D),e.stroke(),e.lineWidth=1.3,e.strokeStyle=Gn(a.coolCore,Math.min(1,I)),e.beginPath(),e.moveTo(W,wt),e.lineTo(G,D),e.stroke()}}e.restore()}function Bi(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Gn(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}const Dn=4;function Vs(t,e,n){return 14*t*(e/280)*n}function Hs(t,e,n){if(t&&t.mask.width===e&&t.mask.height===n)return t;const s=document.createElement(\\"canvas\\");s.width=e,s.height=n;const o=document.createElement(\\"canvas\\");return o.width=e*2,o.height=n,{mask:s,blur:o}}function ji(t,e,n,s){Ys(t,e,{dpr:n,blurPx:s,tint:\\"rgb(255,236,200)\\",alpha:1},o=>{o.globalAlpha=1/Dn,o.beginPath(),o.arc(4,4,2,0,Math.PI*2),o.fill()})}function Ys(t,e,n,s){const{mask:o,blur:a}=e,r=o.getContext(\\"2d\\"),c=a.getContext(\\"2d\\");if(!r||!c)return;const i=o.width,h=o.height;r.setTransform(1,0,0,1,0,0),r.globalCompositeOperation=\\"source-over\\",r.globalAlpha=1,r.clearRect(0,0,i,h),r.setTransform(n.dpr,0,0,n.dpr,0,0),r.globalCompositeOperation=\\"lighter\\",r.strokeStyle=n.tint,r.fillStyle=n.tint,s(r),r.globalCompositeOperation=\\"source-over\\",r.globalAlpha=1,c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation=\\"source-over\\",c.globalAlpha=1,c.clearRect(0,0,a.width,a.height),c.shadowColor=n.tint,c.shadowBlur=n.blurPx,c.shadowOffsetX=i,c.drawImage(o,0,0),c.shadowBlur=0,c.shadowOffsetX=0,c.shadowColor=\\"rgba(0,0,0,0)\\",t.setTransform(1,0,0,1,0,0),t.globalAlpha=Math.min(1,n.alpha);for(let l=0;l<Dn;l++)t.drawImage(a,i,0,i,h,0,0,i,h);t.setTransform(n.dpr,0,0,n.dpr,0,0),t.globalAlpha=1}const qs=1400,Wi={strength:0,spread:0};function $i(t){if(!(t>=0)||t>=qs)return Wi;const e=t/qs,n=.18,s=e<n?e/n:(1-(e-n)/(1-n))**2,o=1-(1-e)**3;return{strength:s,spread:o}}function Vi(){return typeof window>\\"u\\"||typeof window.matchMedia!=\\"function\\"?null:window.matchMedia(\\"(prefers-reduced-motion: reduce)\\")}function de(){return Vi()?.matches??!1}const Hi=[\\"nod\\",\\"salute\\",\\"tick\\",\\"tuck\\",\\"aww\\"],Ks=t=>Hi.includes(t),Ee={pitch:0,spin:0,rot:0,tx:0,ty:0,sx:1,sy:1,gaze:null,pointer:!0,lid:0,happy:0,suppressBlink:!1,glow:0};function Yi(t){return yt(t,.05,.3)+yt(t,.36,.24)*.6}function qi(t){const n=S(t)-1;return 1+(1.9+1)*n*n*n+1.9*n*n}function Ki(t){return qi((t-.2)/.24)}function Ui(t){return yt(t,0,.26)}const Us={x:1.12,y:.74},Xs=.44,Xi=[{x:-.5,y:-.02},{x:-.14,y:.36},{x:.6,y:-.52}],Ln={from:.17,to:.43};function Bn(t){const e=Xi[t];return{x:Us.x+e.x*Xs,y:Us.y+e.y*Xs}}const Qi=(()=>{const t=Bn(0),e=Bn(1),n=Bn(2),s=Math.hypot(e.x-t.x,e.y-t.y),o=Math.hypot(n.x-e.x,n.y-e.y);return{a:t,b:e,c:n,l1:s,l2:o,total:s+o}})();function Zi(t){return U(S((t-Ln.from)/(Ln.to-Ln.from)))}function Ji(t){const{a:e,b:n,c:s,l1:o,total:a}=Qi,r=t*a;if(r<=o){const i=r/o;return{x:e.x+(n.x-e.x)*i,y:e.y+(n.y-e.y)*i}}const c=(r-o)/(a-o);return{x:n.x+(s.x-n.x)*c,y:n.y+(s.y-n.y)*c}}function tr(t){return null}function er(t){return null}function jn(t){return{x:Math.max(-1,Math.min(1,t.x*.85)),y:Math.max(-1,Math.min(1,t.y*.8))}}function nr(t,e){switch(t){case\\"nod\\":{const n=Yi(e);return{...Ee,pitch:-.5*n,ty:.045*n,sx:1+.02*n,sy:1-.04*n,gaze:{x:0,y:.25+.55*n},happy:It(e,.1,.08,.68,.1),glow:yt(e,.05,.3)*.8}}case\\"salute\\":{const n=Ui(e),s=yt(e,.2,.36);return{...Ee,spin:-.2*n+Math.PI/2*Ki(e),pitch:.16*s,ty:.012*n-.03*s,sx:1+.045*n-.02*s,sy:1-.06*n+.05*s,gaze:{x:0,y:.1-.3*s},pointer:!1,lid:.5*It(e,.02,.08,.36,.1),suppressBlink:!0,glow:s}}case\\"tick\\":{const n=tr(),s=Zi(e),o=It(e,.08,.14,.62,.2),a=Ji(.55),r=n!==null?jn(n):s>0?jn(a):{x:0,y:.15};return{...Ee,rot:.06*o,ty:.018*yt(e,.4,.2),gaze:r,pointer:!1,happy:It(e,.47,.06,.84,.1),glow:yt(e,.41,.2)*.9}}case\\"tuck\\":{const n=er(),s=yt(e,.53,.22);return{...Ee,sx:1-.05*s,sy:1-.05*s,pitch:.18*It(e,.06,.14,.36,.18),gaze:n?{x:jn(n).x,y:Math.max(-1,n.y*1.1)}:{x:0,y:.1},pointer:!1,lid:yt(e,.6,.26),suppressBlink:!0,glow:s}}case\\"aww\\":{const n=It(e,.05,.15,.8,.18),s=Math.sin((e-.12)*A*2.1)*.035*It(e,.12,.12,.74,.16);return{...Ee,rot:-.07*n+s,ty:.012*n,sx:1-.045*n,sy:1-.045*n,gaze:{x:-.55,y:.55},pointer:!1,happy:It(e,.06,.1,.84,.12),glow:n*.6}}}}function sr(t){const{ctx:e}=t;e.save(),e.lineCap=\\"round\\",e.lineJoin=\\"round\\",e.restore()}const Wn={dropSeconds:.11,riseSeconds:.23,settle:.01};class or{rate=1;target=1;stage=0;lag=0;last=null;advance(e){if(this.last===null)return this.last=e,this.stage=e-this.lag,this.stage;const n=e-this.last;if(n<=0)return this.stage;if(this.last=e,this.rate===1&&this.target===1)return this.stage=e-this.lag,this.stage;const s=(this.target<this.rate?Wn.dropSeconds:Wn.riseSeconds)*1e3,o=this.rate-this.target,a=Math.exp(-n/s);return this.stage+=this.target*n+o*s*(1-a),this.rate=this.target+o*a,Math.abs(this.rate-this.target)<Wn.settle&&(this.rate=this.target),this.lag=e-this.stage,this.stage}settle(){this.rate=1,this.target=1}read(e){return this.last===null||this.rate===1&&this.target===1?e-this.lag:this.stage+Math.max(0,e-this.last)*this.rate}}const ar=new or;function ir(){return ar.read(performance.now())}const $n={idle:{sa:.05,sb:.03,pulse:.05,glow:.35,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},listening:{sa:0,sb:0,pulse:0,glow:1,shimmer:0,breath:0,flat:1,scale:1,lidBase:0,eyeScale:1.22,jitter:0},working:{sa:1.15,sb:.78,pulse:.9,glow:1,shimmer:.5,breath:0,flat:0,scale:1,lidBase:.32,eyeScale:.95,jitter:0},greet:{sa:.05,sb:.04,pulse:.1,glow:.8,shimmer:0,breath:0,flat:0,scale:1.06,lidBase:0,eyeScale:1.1,jitter:0},celebrate:{sa:.9,sb:.6,pulse:.8,glow:1,shimmer:0,breath:0,flat:0,scale:1.1,lidBase:0,eyeScale:1.1,jitter:0},ponder:{sa:.05,sb:.16,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:.28,eyeScale:1,jitter:0},confused:{sa:0,sb:0,pulse:.2,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:.1,eyeScale:1,jitter:1},fidget:{sa:.09,sb:.06,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},salute:{sa:.04,sb:.03,pulse:.25,glow:.7,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.14,jitter:0},nod:{sa:.04,sb:.03,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.06,jitter:0},tick:{sa:.05,sb:.04,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.06,jitter:0},tuck:{sa:.05,sb:.04,pulse:.15,glow:.55,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.1,jitter:0},aww:{sa:.03,sb:.02,pulse:.05,glow:.75,shimmer:0,breath:0,flat:0,scale:.98,lidBase:0,eyeScale:1.05,jitter:0}};function rr(t){return{enabled:!1,priority:\\"natural\\",pupilShift:0,options:{}}}function cr(t,e,n,s){return n===\\"always\\"?!0:s?s.pointer:!0}const hr={sa:.02,sb:.02,pulse:.15,shimmer:0,lidBase:.12,eyeScale:1.05};function Qs(t,e){const n=t.trim();if(n[0]===\\"#\\"){const s=Number.parseInt(n.slice(1),16);return`rgba(${s>>16&255},${s>>8&255},${s&255},${e})`}return n.indexOf(\\"rgb(\\")===0?n.replace(\\"rgb(\\",\\"rgba(\\").replace(\\")\\",`,${e})`):n}function Xe(t){const e=t.trim();if(e[0]===\\"#\\"){const s=Number.parseInt(e.slice(1),16);return[s>>16&255,s>>8&255,s&255]}const n=e.match(/[\\\\d.]+/g);return n?[Number(n[0]),Number(n[1]),Number(n[2])]:[127,220,255]}function pe(t,e,n){return`rgb(${Math.round(t[0]+(e[0]-t[0])*n)},${Math.round(t[1]+(e[1]-t[1])*n)},${Math.round(t[2]+(e[2]-t[2])*n)})`}function xt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function jt(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}function lr(){const t=[];for(let n=0;n<16;n++)t.push([n&1?1:-1,n&2?1:-1,n&4?1:-1,n&8?1:-1]);const e=[];for(let n=0;n<16;n++)for(let s=n+1;s<16;s++){let o=0;for(let a=0;a<4;a++)t[n]?.[a]!==t[s]?.[a]&&o++;o===1&&e.push([n,s])}return{v:t,e}}const{v:Wt,e:bt}=lr(),Ct=[[0,1,5,4,12,8],[9,11,10,14,15,13],[2,3,7,6]],ge=new Array(16);Ct.forEach((t,e)=>{t.forEach((n,s)=>{ge[n]={ri:e,k:s,n:t.length}})});const Zs=[1,.62],Js=bt.map(([t,e])=>{const n=ge[t],s=ge[e];return n.ri===s.ri&&n.ri<2&&((n.k+1)%n.n===s.k||(s.k+1)%s.n===n.k)}),Te=new Array(16);Ct[2]?.forEach((t,e)=>{Te[t]=e}),Ct[1]?.forEach((t,e)=>{Te[t]=4+e}),Ct[0]?.forEach((t,e)=>{Te[t]=10+e});const ur={order:[...Array(16).keys()].sort((t,e)=>(Te[t]??0)-(Te[e]??0))},Ce={equator:Ct[0],inner:Ct[1],apexes:[Ct[2]?.[0],Ct[2]?.[1]],sinks:Ct[2].slice(2)},fr=Ci(Ce),Qe=new Uint8Array(bt.length),Ze=new Float64Array(bt.length),Je=new Float64Array(bt.length),Vn=new Uint8Array(bt.length),tn=new Float64Array(bt.length),Hn=new Float64Array(Wt.length),to=new Float64Array(Wt.length),eo=new Float64Array(Wt.length),en=new Uint8Array(Wt.length),se=new Float64Array(Wt.length),Yn=new Float64Array(16),dr=new Float64Array(16),me={scale:new Float64Array(16),fade:new Float64Array(16),white:new Float64Array(16)},no=new Float64Array(bt.length),so=new Float64Array(bt.length),oo=new Float64Array(Wt.length),ao=new Float64Array(Wt.length),io=new Float64Array(bt.length),qn=new Float64Array(Wt.length),ro=new Float64Array(16);function pr(t,e,n,s){const o=window.devicePixelRatio||1;return e.width=t*o,e.height=t*o,{size:t,accent:\\"\\",dim:\\"\\",hot:\\"\\",bg:\\"\\",accRgb:[127,220,255],dimRgb:[93,104,132],hotRgb:[255,162,87],bgRgb:[5,7,13],boost:1,haloBoost:1,lastRead:0,a:.4,b:.9,last:ir(),lastReal:performance.now(),cur:{...$n.idle},heat:0,blink:new Ao,gaze:new Ro,lid:0,wink:0,happy:0,eye:{x:0,y:0},pointer:new vo,glow:null,noticeAt:Number.NEGATIVE_INFINITY,sendoffAt:Number.NEGATIVE_INFINITY,sendoffDir:{dx:1,dy:0},sendoffStrength:1,receiveAt:Number.NEGATIVE_INFINITY,crystal:0,crystalRaw:!1,crystalAt:Number.NEGATIVE_INFINITY,answerAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,cinch:new xi(s),cinchGate:0,stormHome:new Float64Array(32),meteorFollow:0,calm:pi()}}function co(t,e,n,s){const o=n===null;t.lineWidth=1.4;for(let a=0;a<bt.length;a++){if(Qe[a])continue;const[r,c]=bt[a],i=e[r],h=e[c],l=no[a];n&&(t.strokeStyle=pe(xt(n.dim,n.bright,Je[a]),n.cool,l));const f=o?so[a]:1;if(!(f<=.01)&&(t.globalAlpha=Ze[a]*s*f,t.beginPath(),t.moveTo(i[0],i[1]),t.lineTo(h[0],h[1]),t.stroke(),Vn[a])){const u=o?io[a]:1;t.globalAlpha=tn[a]*s*u,n&&(t.strokeStyle=pe(xt(n.bright,[255,244,224],.75),n.coolCore,l)),t.lineWidth=.7,t.beginPath(),t.moveTo(i[0],i[1]),t.lineTo(h[0],h[1]),t.stroke(),t.lineWidth=1.4}}for(let a=0;a<e.length;a++){const r=e[a],c=eo[a],i=o?ao[a]:1;if(Hn[a]*i<=.01)continue;const h=oo[a];if(t.globalAlpha=Hn[a]*s*i,n&&(t.fillStyle=pe(xt(n.dim,n.bright,Math.max(to[a],.35)),n.cool,h)),t.beginPath(),t.arc(r[0],r[1],c,0,Math.PI*2),t.fill(),en[a]){const l=o?i*qn[a]:1;t.globalAlpha=se[a]*s*l,n&&(t.fillStyle=pe(xt(n.bright,[255,248,235],.8),n.coolCore,h)),t.beginPath(),t.arc(r[0],r[1],c*.45,0,Math.PI*2),t.fill()}}}function gr(t,e,n,s,o,a,r,c){const i=e.getContext(\\"2d\\");if(!i)return;const h=window.devicePixelRatio||1,l=t.size;if(t.glow||(t.glow=Hs(null,e.width,e.height),ji(i,t.glow,h,Vs(1,l,h))),t.lastRead===0||s-t.lastRead>400){const w=getComputedStyle(e);t.accent=(w.getPropertyValue(\\"--wire-accent\\")||w.getPropertyValue(\\"--accent\\")||t.accent).trim(),t.dim=(w.getPropertyValue(\\"--wire-dim\\")||w.getPropertyValue(\\"--fg-3\\")||t.dim).trim(),t.hot=(w.getPropertyValue(\\"--wire-hot\\")||t.hot).trim(),t.bg=(w.getPropertyValue(\\"--bg-0\\")||t.bg).trim(),t.boost=Number.parseFloat(w.getPropertyValue(\\"--wire-boost\\"))||1,t.haloBoost=Number.parseFloat(w.getPropertyValue(\\"--halo-boost\\"))||1,t.accRgb=Xe(t.accent),t.dimRgb=Xe(t.dim),t.hotRgb=Xe(t.hot),t.bgRgb=Xe(t.bg||\\"#05070d\\"),t.lastRead=s}const f=Math.min((n-t.last)/1e3,.05);t.last=n;const u=Math.min(Math.max(0,s-t.lastReal)/1e3,.05);t.lastReal=s;const g=n/1e3,m=o.state,d=o.emoteT,y=null,M=Ks(m)?nr(m,d):null,x=0,k=0,b=1,v=$n[m]??$n.idle,R=de(),C=o.crystalActive&&m===\\"working\\"?1:0;t.crystal=R?C:t.crystal+(C-t.crystal)*Math.min(f*3,1),o.crystalActive!==t.crystalRaw&&(t.crystalRaw=o.crystalActive,o.crystalActive?t.crystalAt=n:t.answerAt=n);const P=t.crystal,I=t.cur;for(const w of Object.keys(I)){const Q=v[w]+((hr[w]??v[w])-v[w])*P;I[w]+=(Q-I[w])*Math.min(f*4,1)}t.heat+=(0-t.heat)*Math.min(f*3,1);const W=R?wi():t.cinch.frame(n),wt=0;t.cinchGate=R?wt:t.cinchGate+(wt-t.cinchGate)*Math.min(f*3,1);const G=W?W.k*t.cinchGate:0,D=_n(G),ut=S(G),gt=W?W.lift*t.cinchGate:0,rt=W&&!R?ki(W):{motes:[],arrival:0},T=R?0:t.flickerBoost*hn(n-t.flickerAt),B=T*cn.glowSpill;gi(t.calm,m===\\"listening\\",f);const $=1;t.a+=(I.sa*D.spin*$+0+0)*f,t.b+=(I.sb*D.spin*$+0)*f,t.meteorFollow=0,M?.gaze?t.gaze.look(M.gaze.x,M.gaze.y):t.gaze.free(),t.pointer.configure(c.options);const j=t.pointer.update(u),K=c.enabled&&cr(m,y,c.priority,M)?j.weight:0,p=vi(n-t.sendoffAt,t.sendoffStrength);p.look>K?t.gaze.attract(t.sendoffDir.dx*.9,t.sendoffDir.dy*.8,p.look):t.gaze.attract(j.x,j.y,K);const O=c.options.trackHz??es.trackHz;t.gaze.setResponse(Le+(O-Le)*Math.max(K,p.look)),t.eye=t.gaze.update(u),t.lid=Math.max(I.lidBase,t.blink.update(u,M?.suppressBlink??!1)),M&&(t.lid=Math.max(t.lid,M.lid)),t.lid=Math.max(t.lid,D.lid),W?.phase===\\"out\\"&&(t.lid=Math.max(t.lid,yt(W.u,.1,.65)*t.cinchGate)),t.wink=0,t.happy=Math.max(M?.happy??0,0);const _=l/2,{accRgb:mt,dimRgb:ye,hotRgb:Nt,bgRgb:qt,boost:Kt}=t,oe=(qt[0]+qt[1]+qt[2])/3>128,Rt=t.heat,{wire:vt,core:ft}=Oi(Rt,P),{cool:Ft,coolCore:_t}=zi(mt),$t=xt(mt,Nt,vt),ae=xt(ye,[Nt[0]*.55,Nt[1]*.5,Nt[2]*.45],vt),Ut=pe(xt(mt,Nt,vt),Ft,P),ie=xt(xt(mt,Nt,vt),Ft,P),Fe=(1+I.breath*Math.sin(n/650)+0*I.breath*1.6)*(1+.035*p.exhale),we=l*.27*Fe*I.scale*1,nt=we*D.scale,Xt=0,xe=0;let re=0,be=0,ke=0,_e=1,ze=1;M&&(re=M.rot,be=M.tx*l,ke=M.ty*l,_e=M.sx,ze=M.sy);const tt=Math.cos(re),ot=Math.sin(re),Vt=(w,Q)=>{const H=(w-_)*_e,z=(Q-_)*ze;return[_+be+H*tt-z*ot,_+ke+H*ot+z*tt]};i.setTransform(h,0,0,h,0,0),i.clearRect(0,0,l,l);const Qt=$i(n-t.noticeAt),Mt=Ei(n-t.receiveAt),zt=b*1*(1-.7*k)*(1+3*x)*(t.haloBoost*I.glow*1*(.1+Rt*.16+I.breath*.6*(.5+.5*Math.sin(n/650)))+Qt.strength*.3+p.glow*.22+Mt.glow*.2+(M?.glow??0)*.18+ut*.08*(.4+.6*rt.arrival)+gt*.3+B*.5+Ke(t.calm,0)*.25*I.flat),Se=i.createRadialGradient(_,_,0,_,_,l/2);Se.addColorStop(0,Qs(Ut,zt)),Se.addColorStop(1,Qs(Ut,0)),i.fillStyle=Se,i.fillRect(0,0,l,l);const on=xe+0+(M?.spin??0),Oe=Math.cos(t.a+on),fo=Math.sin(t.a+on),po=Math.cos(t.b+(M?.pitch??0)),go=Math.sin(t.b+(M?.pitch??0)),Xn=I.jitter*Math.sin(d*Math.PI)*.09,kt=Wt.map(([w=0,Q=0,H=0,z=0],ct)=>{const dt=w*Oe-z*fo,Dt=w*fo+z*Oe,J=Q*po-H*go,St=Q*go+H*po,st=2.6/(2.6-Dt*.55),Ht=dt*st,rn=J*st,ts=3.4/(3.4-St*st*.5);let ko=_+Ht*ts*nt*.5,So=_+rn*ts*nt*.5;return Xn>.001&&(ko+=ce(g*14+ct*3.1)*Xn*nt,So+=ce(g*13+ct*5.7)*Xn*nt),[ko,So,(st+ts)/2,Dt]}),at=I.flat*I.flat*(3-2*I.flat);if(at>.001){const w=l*.4*Fe;for(let Q=0;Q<16;Q++){const H=ge[Q],z=kt[Q];if(H.ri===2){z[0]+=(_-z[0])*at,z[1]+=(_-z[1])*at;continue}const ct=ui[H.ri]+H.k/H.n*Math.PI*2-Math.PI/2;z[0]+=(_+Math.cos(ct)*Zs[H.ri]*w-z[0])*at,z[1]+=(_+Math.sin(ct)*Zs[H.ri]*w-z[1])*at}}Ka(Xt,ur,kt,_,nt,g,Yn),me.scale.fill(1),me.fade.fill(1),me.white.fill(0);const mo=0;dr.fill(0);const Mo=[];if(_i(P,Ce,kt,_,nt,g,ro),re!==0||be!==0||ke!==0||_e!==1||ze!==1)for(const w of kt){const[Q,H]=Vt(w[0],w[1]);w[0]=Q,w[1]=H}const Ge=vt,Pr=1-S(P*1.6);for(let w=0;w<bt.length;w++){const[Q,H]=bt[w],z=kt[Q],ct=kt[H],dt=(z[2]+ct[2])/2-.9,Dt=(1-Math.min(Yn[Q]??0,Yn[H]??0)*.97)*b;let J=Math.max(.3,Math.min(.9,.35+dt*.5))*Kt;if(I.shimmer>0&&(J*=1-I.shimmer*.3*(.5+.5*Math.sin(n/240+w*2.7))),Js[w])J+=(Math.min(1,.85*Kt)-J)*at;else if(J*=1-at,J*Dt<.02){Qe[w]=1;continue}if(J*=Pr,z[3]>0&&ct[3]>0&&(J*=D.outer),J*=(1+.5*gt)*(1+.5*mo),J<.02){Qe[w]=1;continue}Qe[w]=0;const St=Math.max(Math.max(0,Math.min(1,.5+(z[3]+ct[3])*.35)),at*.9),st=T>0?T*ln(w,n):0;if(Je[w]=Math.max(St,Math.min(1,st*.8),mo,.6*x),Ze[w]=Math.min(1,J*(.85+.15*St)*(1+.85*st))*Dt,Vn[w]=(Ge>.02||st>.08)&&St>.5?1:0,tn[w]=Math.min(1,J)*Math.max(Ge,st*1.1)*.85*Dt,Js[w]&&at>.01){const Ht=Ke(t.calm,ge[Q].ri)*at;Ht>.01&&(Je[w]=Math.min(1,Je[w]+Ht),Ze[w]=Math.min(1,Ze[w]*(1+.6*Ht)),oe||(Vn[w]=1,tn[w]=Math.max(tn[w],Math.min(1,.75*Ht))))}no[w]=P,so[w]=1/(1+.85*st),io[w]=st>0?Ge/Math.max(Ge,st*1.1):1}for(let w=0;w<kt.length;w++){const Q=kt[w],H=ge[w],z=w===Ce.apexes[0]||w===Ce.apexes[1],ct=!z&&H.ri===2,dt=(H.ri===2?1-at:1)*(ct?1-P:1),Dt=1+I.pulse*.6*Math.max(0,Math.sin(n/300+w*.8)),J=Math.max(Math.max(0,Math.min(1,.5+Q[3]*.6)),at);to[w]=J,eo[w]=(2.1+.7*J)*Dt*(l/280)*me.scale[w],Hn[w]=Math.min(1,Math.max(.65,Math.min(1,.6+(Q[2]-.9)*.5))*Kt)*dt*me.fade[w]*b*(1+.4*gt);const St=(ft>.02||T>.2)&&J>.4&&dt>.5,st=z?P:0;en[w]=St||st>.02?1:0,se[w]=Math.max(St?Math.max(ft,T*.5)*dt:0,st*dt);const Ht=se[w];if(T>0&&Ht>0){const De=ft>.02&&J>.4&&dt>.5?ft*dt:0;qn[w]=Math.min(1,Math.max(De,st*dt)/Ht)}else qn[w]=1;const rn=me.white[w];if(rn>.02&&(en[w]=1,se[w]=Math.max(se[w],rn*dt*b)),H.ri<2&&at>.01&&!oe){const De=Ke(t.calm,H.ri)*at;De>.01&&(en[w]=1,se[w]=Math.max(se[w],Math.min(1,.85*De)))}oo[w]=P,ao[w]=z?1-P+P*Z.apexGlow:1-P}Li({ctx:i,k:P,layout:Ce,edges:fr,pts:kt,depth:ro,ageSec:R?3:(n-t.crystalAt)/1e3,sinceAnswerMs:o.crystalActive?Number.POSITIVE_INFINITY:n-t.answerAt,colors:{dim:ae,cool:Ft,coolCore:_t,boost:Kt}});const an=W?{ctx:i,frame:W,k:G,gate:t.cinchGate,c:_,R0:we,size:l,pts:kt,still:R,colors:{dim:ae,bright:$t,boost:Kt}}:null;an&&Si(an,rt.arrival);const Qn=Math.min(1.6,(Math.max(Ge,P*.55)+B)*t.haloBoost);Qn>.02&&(t.glow=Hs(t.glow,e.width,e.height),Ys(i,t.glow,{dpr:h,blurPx:Vs(Qn,l,h),tint:pe(xt(Nt,[255,236,200],.3),_t,P*.7),alpha:Math.min(1,.9*Qn)},w=>co(w,kt,null,1/Dn))),co(i,kt,{dim:ae,bright:$t,cool:Ft,coolCore:_t},1),i.globalAlpha=1,at>.01&&mi(i,t.calm,[Ct[0],Ct[1]],kt,at,oe?mt:Ft,oe?mt:_t,l/280),Mo.length>0&&Da(i,Mo,{wire:$t,bg:qt,boost:Kt}),an&&Pi(an,rt.motes),Qt.strength>.005&&(i.strokeStyle=jt(ie,.6*Qt.strength),i.lineWidth=1.4*(l/280),i.beginPath(),i.arc(_,_,Math.min(l*.48,nt*(1.1+.65*Qt.spread)),0,A),i.stroke());const Zn=xt(xt(mt,Nt,ft),Ft,.4*P),Jn=xt(Zn,[255,246,230],Math.min(.95,.45+B*.3)),yo=1,Ar=(1-Xt*.18)*I.eyeScale*1*1,wo=t.eye.x*nt*.1,xo=t.eye.y*nt*.08,Rr=Math.sin(t.a)*nt*.05*(1-at),vr=Math.sin(t.b*.8)*nt*.04*(1-at),bo=[];for(const w of[-1,1]){const Q=Vt(_+(w*nt*.34+wo+Rr)*yo,_+(-nt*.1+xo+vr)*yo);bo.push({side:w,...Ua(Xt,w,Q),alpha:1,z:0})}const Ir=w=>{const H=(1-Math.max(t.lid,w.side===1?t.wink:0))*I.eyeScale,z=nt*.085*Ar*w.depthMul,ct=w.alpha*b,dt=i.createRadialGradient(w.x,w.y,0,w.x,w.y,z*3.2);if(dt.addColorStop(0,jt(qt,.75)),dt.addColorStop(1,jt(qt,0)),i.fillStyle=dt,i.beginPath(),i.arc(w.x,w.y,z*3.2,0,A),i.fill(),i.lineCap=\\"round\\",t.happy>.5)i.strokeStyle=jt(Jn,.95*ct),i.lineWidth=Math.max(1.4,z*.5),i.beginPath(),i.arc(w.x,w.y+z*.7,z*1.15,Math.PI*1.15,Math.PI*1.85),i.stroke();else if(H<.12)i.strokeStyle=jt(Jn,.8*ct),i.lineWidth=Math.max(1.2,z*.4),i.beginPath(),i.moveTo(w.x-z,w.y),i.lineTo(w.x+z,w.y),i.stroke();else{const Dt=z*1.35*Math.max(.1,H),J=z*(2.1+B*.5),St=i.createRadialGradient(w.x,w.y,0,w.x,w.y,J);St.addColorStop(0,jt(Jn,.95*ct)),St.addColorStop(.45,jt(Zn,.5*ct)),St.addColorStop(1,jt(Zn,0)),i.fillStyle=St,i.beginPath(),i.arc(w.x,w.y,J,0,A),i.fill();const st=c.pupilShift*(1-Xt);i.fillStyle=jt([255,248,235],.95*ct),i.beginPath(),i.ellipse(w.x+wo*st,w.y+xo*st,z*.62,Dt*.62,0,0,A),i.fill()}};for(const w of bo)Ir(w);i.globalAlpha=1,M&&Ks(m)&&sr({ctx:i})}function ho(t,e){const n=Math.round(e*(window.devicePixelRatio||1));return t.width===n&&t.height===n?!1:(t.width=n,t.height=n,!0)}const Me={sendoffFirstmate:.56,sendoffOrbit:.37,sendoffGlyph:.11,crewmateGlyph:.8,sendoffDelayMs:500,workingSpin:1.5},mr=rr();function Mr(t){return{state:\\"idle\\",busy:!1,phase:t,emoteT:0,variant:null,clip:\\"none\\",blendT:1,crystalActive:!1,folding:!1}}function Kn(t,e){const n=t.trim();if(n[0]===\\"#\\"&&n.length>=7){const o=Number.parseInt(n.slice(1,7),16);return[o>>16&255,o>>8&255,o&255]}const s=n.match(/[\\\\d.]+/g);return s&&s.length>=3?[Number(s[0]),Number(s[1]),Number(s[2])]:e}function nn(t,e){const n=getComputedStyle(t);return{accent:Kn(n.getPropertyValue(\\"--wire-accent\\")||n.getPropertyValue(\\"--accent\\"),e?.accent??[127,220,255]),hot:Kn(n.getPropertyValue(\\"--wire-hot\\")||n.getPropertyValue(\\"--hot\\"),e?.hot??[255,162,87]),quiet:Kn(n.getPropertyValue(\\"--fg-3\\"),e?.quiet??[148,156,168]),boost:Number.parseFloat(n.getPropertyValue(\\"--wire-boost\\"))||1}}function Ne(t,e){const n=document.createElement(\\"canvas\\");return n.setAttribute(\\"aria-hidden\\",\\"true\\"),n.style.zIndex=String(e),n.style.width=\\"0px\\",n.style.height=\\"0px\\",t.append(n),n}function sn(t,e){const n=`${e}px`;return t.style.width!==n&&(t.style.width=n,t.style.height=n),ho(t,e)}function Un(t,e){const n=t.getContext(\\"2d\\");if(!n)return null;const s=window.devicePixelRatio||1;return n.setTransform(s,0,0,s,0,0),n.clearRect(0,0,e,e),n}class lo{constructor(e){this.canvas=e}canvas;sim=null;since=performance.now();restyle(){this.sim&&(this.sim.lastRead=0)}sendoff(e,n,s,o){if(!this.sim)return;const a=Math.hypot(n,s)||1;this.sim.sendoffAt=e,this.sim.sendoffDir={dx:n/a,dy:s/a},this.sim.sendoffStrength=o}draw(e,n){const s=sn(this.canvas,e);if(!this.sim||this.sim.size!==e||s){const o=this.sim;this.sim=pr(e,this.canvas,0,0),ho(this.canvas,e),o&&(this.sim.sendoffAt=o.sendoffAt,this.sim.sendoffDir=o.sendoffDir,this.sim.sendoffStrength=o.sendoffStrength)}gr(this.sim,this.canvas,n,n,Mr(n-this.since),0,0,mr)}}function yr(t){const e=new lo(Ne(t,0));return{host:t,draw:n=>e.draw(t.clientWidth,n),restyle:()=>e.restyle()}}function wr(t){const e=Ne(t,0),n=Math.random()*1e3;let s=Math.random()*Math.PI*2,o=Number.NaN,a=null;return{host:t,draw(r,c){const i=t.clientWidth,h=i*Me.crewmateGlyph,l=Math.ceil(i*2);sn(e,l);const f=Un(e,l);f&&(a??=nn(t),!c&&Number.isFinite(o)&&(s+=Me.workingSpin*Math.min((r-o)/1e3,.05)),o=r,xs(f,xr(0,0,h,s,n),l/2,l/2,a,r))},restyle(){a=nn(t,a??void 0)}}}function xr(t,e,n,s,o){return{id:\\"crewmate\\",status:\\"working\\",phase:\\"orbiting\\",leaveMode:null,x:t,y:e,depth:1,size:n,alpha:1,unfold:1,spark:0,trail:[],work:1,spin:s,nudge:0,flash:0,flicker:0,seed:o}}function br(t,e){const n=Ne(t,0),s=new lo(Ne(t,1)),o=Ne(t,2),a=performance.now(),r=new li(a,{...En,radius:it.startRadiusPx},Math.random,\\"adaptive\\");r.spawn(\\"crewmate\\",\\"working\\",e?a:a+Me.sendoffDelayMs,e);let c=null;return{host:t,draw(i,h){const l=t.clientWidth,f=r.update(i,h);for(const y of r.takeCues())y.kind===\\"sendoff\\"&&s.sendoff(i,y.dx,y.dy,y.strength);s.draw(Math.round(l*Me.sendoffFirstmate),i),sn(n,l),sn(o,l);const u=Un(n,l),g=Un(o,l);if(!u||!g)return;c??=nn(t);const m=l*Me.sendoffOrbit/it.startRadiusPx,d=l*Me.sendoffGlyph/Tn;for(const y of f.crew){const M=y.depth>=.5||y.spark>.7?g:u,{streak:x,...k}=y;xs(M,{...k,x:y.x*m,y:y.y*m,size:y.size*d,trail:y.trail.map(b=>({x:b.x*m,y:b.y*m}))},l/2,l/2,c,i)}},restyle(){s.restyle(),c=nn(t,c??void 0)}}}function kr(t){return t.offsetParent!==null&&getComputedStyle(t).visibility!==\\"hidden\\"}function Sr(t=document){const e=[...t.querySelectorAll(\\"[data-inf-stage]\\")];if(!e.length)return;for(const l of t.querySelectorAll(\\"[data-inf-stage-still]\\"))l.style.display=\\"none\\";const n=de(),s=[];for(const l of e){l.hidden=!1;const f=l.dataset.infStage;f===\\"firstmate\\"?s.push(yr(l)):f===\\"crewmate\\"?s.push(wr(l)):f===\\"sendoff\\"&&s.push(br(l,n))}const o=new Set(s.map(l=>l.host));let a=0;const r=()=>{if(a=0,de())return;const l=performance.now();for(const f of s)o.has(f.host)&&kr(f.host)&&f.draw(l,!1);o.size&&(a=requestAnimationFrame(r))},c=()=>{if(de()){cancelAnimationFrame(a),a=0;const l=performance.now();for(const f of s)f.draw(l,!0)}else!a&&o.size&&(a=requestAnimationFrame(r))};if(typeof IntersectionObserver==\\"function\\"){const l=new IntersectionObserver(f=>{for(const u of f){const g=u.target;u.isIntersecting?o.add(g):o.delete(g)}c()});for(const f of s)l.observe(f.host)}typeof ResizeObserver==\\"function\\"&&new ResizeObserver(()=>{de()&&c()}).observe(t.body);const i=()=>{for(const l of s)l.restyle();de()&&c()};window.inf?.onTheme?.(i),window.matchMedia?.(\\"(prefers-reduced-motion: reduce)\\").addEventListener?.(\\"change\\",c),c()}Sr()})();"}');
+  const map = /* @__PURE__ */ JSON.parse('{"style":".mz{border:1px solid var(--line-1);border-radius:var(--radius-m);background:var(--bg-1);overflow:hidden;margin:var(--space-3) 0;position:relative;font-size:var(--text-sm);[hidden]{display:none!important}>svg{display:block;width:100%;height:440px;outline:none;touch-action:none;cursor:grab;font-family:var(--font-mono);user-select:none}>svg:focus-visible{box-shadow:var(--focus-ring-inset)}.n>rect{pointer-events:all}.n rect{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.2}.n .lbl{fill:var(--fg-1);font-size:12px}.sub,.flabel{fill:var(--fg-3);font-size:10.5px}.n.open rect{stroke:var(--fg-3)}.n.k-ext rect{fill:none;stroke-dasharray:4 3}.n.k-ext .lbl{fill:var(--fg-2)}.n.k-mach rect{stroke:var(--fg-2);stroke-dasharray:1 3;stroke-width:1.6;stroke-linecap:round}.n.first rect{stroke:var(--fg-1)}.n.end rect{fill:none}.n.end rect.in{fill:var(--bg-2)}.chev{fill:none;stroke:var(--fg-3);stroke-width:1.4}.frame{fill:none;stroke:var(--line-2);stroke-dasharray:6 4}.e{fill:none;stroke:var(--fg-3);stroke-opacity:.45}.e.back{stroke-dasharray:4 4}.e.thin{display:none}.e.thin.lit{display:inline}.n rect.stack{fill:var(--bg-1);stroke:var(--line-1)}.el rect{fill:var(--bg-1);stroke:var(--line-1)}.el text{fill:var(--fg-2);font-size:10px}.el{display:none}.el.show{display:inline}.dim{opacity:.22}.e.lit{stroke:var(--accent);stroke-opacity:1}.n.sel rect{stroke:var(--accent);stroke-width:2}.s0{color:var(--ok)}.s1{color:var(--danger)}.s2{color:var(--warn)}.n.s0>rect:not(.stack){stroke:var(--ok);fill:var(--ok-dim)}.n.s1>rect{stroke:var(--danger);stroke-dasharray:4 3;fill:none}.n.s1 .lbl{text-decoration:line-through}.n.s2>rect:not(.stack){stroke:var(--warn)}.same{opacity:.35}.e.add{stroke:var(--ok);stroke-opacity:1}.e.rem{stroke:var(--danger);stroke-opacity:1;stroke-dasharray:4 3}.e.chg{stroke:var(--warn);stroke-opacity:1}.el.s2 text{fill:var(--warn)}.el.s0 text{fill:var(--ok)}.el.s1 text{fill:var(--danger)}.mp.s0 rect{stroke:var(--ok)}.mp.s0 circle{fill:var(--ok)}.mp.s1 rect{stroke:var(--danger);stroke-dasharray:4 3}.mp.s1 circle{fill:var(--danger)}.mp.s1 text{text-decoration:line-through}.mp.s2 rect{stroke:var(--warn)}.mp.s2 circle{fill:var(--warn)}.tag rect{fill:var(--bg-1);stroke:currentColor}.tag text{fill:currentColor;font-size:10px}.mp rect{fill:var(--bg-1);stroke:var(--line-2)}.mp circle{fill:var(--fg-3)}.mp text{fill:var(--fg-2);font-size:10px}.mp.go{cursor:pointer}.mp.go:hover rect{stroke:var(--fg-2)}.bar,.st,.step{display:flex;align-items:center}.bar{gap:6px;padding:6px 10px 0;border-block-start:1px solid var(--line-1)}button{font:inherit;line-height:1.5;color:var(--fg-2);background:none;border:1px solid var(--line-2);border-radius:var(--radius-s);padding:1px 8px;cursor:pointer;min-height:0}button:hover{background:var(--bg-3)}button:focus-visible{box-shadow:var(--focus-ring);outline:none}[aria-pressed=true],[aria-expanded=true]{color:var(--fg-1);background:var(--accent-dim);border-color:var(--accent)}button[aria-label]{inline-size:26px;padding:0;flex:none;font-size:15px;line-height:1.3}.crumbs{flex:1;min-width:0;direction:rtl;text-align:end;font:11px var(--font-mono);color:var(--fg-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crumbs>span{direction:ltr;unicode-bidi:isolate}.crumbs button{border:0;padding:0 2px}.crumbs [aria-current]{color:var(--fg-1)}.cmp{display:flex;gap:4px;min-width:0}.cmp button,.chg button,.live{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cmp button{max-width:16em}.zoom{display:flex;gap:2px;flex:none}.st{gap:8px;padding:4px 10px 6px;min-height:30px}.live{flex:1}.step{gap:4px;flex:none}[data-pos]{font:11px var(--font-mono);b{font-weight:500}}.more,.bad{padding:0 10px 8px}.mcmp,.chg p,.chg>div{margin:0 0 6px}.chg p{color:var(--fg-1)}.chg>div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.chg h4{margin:0 0 4px;font-size:1em;font-weight:500}.chg button{display:block;margin:0 0 3px;font:11px var(--font-mono);border-color:currentColor;max-width:100%}.keys{color:var(--fg-3);margin:0}.bad{color:var(--warn)}.bad ul{margin:2px 0 0;padding-inline-start:18px}&.touch:after{content:\\"Tap to open\\";position:absolute;inset-inline-end:8px;inset-block-start:8px;padding:2px 7px;border-radius:var(--radius-s);background:var(--bg-3);color:var(--fg-2);font:var(--text-xs) / 1.4 var(--font-mono);pointer-events:none}}.mz.narrow{.live{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.chg>div{grid-template-columns:1fr}}.mz.touch{>svg{touch-action:auto;cursor:zoom-in}.zoom{display:none}}.mz.full{display:flex;flex-direction:column;>svg{flex:1;min-height:0;height:auto}[data-fs]{display:none}.more{max-height:40vh;overflow:auto}}.mz.full.touch{.zoom{display:flex}&:after{content:none}}","script":"(async()=>{const K=document.getElementById(\\"map\\"),j=t=>K.querySelector(t),O=j(\\"svg\\");O.tabIndex=0;const Gt=j(\\"[data-live]\\"),Jt=j(\\"[data-crumbs]\\"),gt=j(\\"[data-chg]\\"),Bt=j(\\"[data-bad]\\"),It=j(\\"[data-morebox]\\"),xe=j(\\"[data-more]\\"),ve=j(\\"[data-step]\\"),at=j(\\"[data-pos]\\"),Me=j(\\"[data-open]\\"),Oe=j(\\"[data-fs]\\"),tt=matchMedia(\\"(hover: none) and (pointer: coarse)\\").matches;K.classList.toggle(\\"touch\\",tt);const Tt=window.inf?.expanded?.(K)||null,z=!!Tt&&typeof Tt==\\"object\\";K.classList.toggle(\\"full\\",z);const Ee=matchMedia(\\"(prefers-reduced-motion: reduce)\\").matches,Ce=\\"http://www.w3.org/2000/svg\\",C=t=>t.toLocaleString(\\"en-US\\"),lt=[\\"added\\",\\"removed\\",\\"changed\\"],Zt=[],W=t=>Zt.push(t);let it={};try{const t=j(\\"script[data-map]\\"),n=t.getAttribute(\\"src\\");let o=t.textContent;if(n){if(!window.inf?.data)throw new Error(\\"only a card can read its data file\\");o=await window.inf.data(n)}else if(t.hasAttribute(\\"data-packed\\")){const l=Uint8Array.from(atob(o.trim()),i=>i.charCodeAt(0));o=await new Response(new Blob([l]).stream().pipeThrough(new DecompressionStream(\\"deflate-raw\\"))).text()}it=JSON.parse(o)}catch(t){W(`The map data could not be read: ${t.message}`)}const et=it.maps||{},Ae=it.counts||{},X=it.compare||[],ct=[],rt=[],J={},ft={},Se=(t,n)=>!n||t===n||t.startsWith(`${n}/`);function Nt(t,n,o){const l={},i={};for(const r of t.groups)i[r.name]=r;const u=(r,a)=>!r||typeof r.name!=\\"string\\"||!r.name?W(`A ${a} in ${t.where} has no name.`):(l[r.name]&&!o&&W(`${t.where} names ${r.name} twice.`),r.name),e=[];for(const r of n.parts||[]){if(!u(r,\\"part\\"))continue;(typeof r.path!=\\"string\\"||!Se(r.path,t.folder)||r.path===t.folder)&&W(`${r.name} in ${t.where} needs a folder inside ${t.folder||\\"the project\\"}.`);const a={kind:\\"part\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t,g:null,sub:null,mach:[],gone:o};r.group&&(a.g=i[r.group]||null,!a.g&&!o&&W(`${r.name} in ${t.where} names a group, ${r.group}, the file does not list.`)),l[a.name]=a,e.push(a)}const m=[];for(const r of n.outside||[]){if(!u(r,\\"outside box\\"))continue;const a={kind:\\"out\\",name:r.name,about:r.about||\\"\\",path:r.path||\\"\\",lvl:t};l[a.name]=a,m.push(a)}const s=[];for(const r of n.links||[]){const a=l[r.from],c=l[r.to];if(!a||!c){o||W(`A link in ${t.where} names ${a?r.to:r.from}, which is not a part or outside box there.`);continue}s.push({a,b:c,why:r.why||\\"\\"})}return{names:l,ps:e,os:m,ls:s}}function zt(t,n,o,l){const i=Array.isArray(t.states)?t.states:[],u={kind:\\"mach\\",name:t.name,about:t.about||\\"\\",states:i,opens:t.opens||{},lvl:n,holder:o[t.in],tr:[]};!l&&(!u.holder||u.holder.kind!==\\"part\\")&&W(`The machine ${t.name} in ${n.where} needs \\"in\\" to name one of its parts.`);for(const e of t.moves||[]){if(!i.includes(e.from)||!i.includes(e.to)){l||W(`A move of ${t.name} goes from ${e.from} to ${e.to}, and both must be its states.`);continue}e.by&&!o[e.by]&&!l&&W(`A move of ${t.name} names ${e.by} as its maker, which is not a part or outside box in ${n.where}.`),u.tr.push([e.from,e.to,e.why||\\"\\",e.by||\\"\\"])}return u}function Pt(t,n,o,l){const i={kind:\\"lvl\\",folder:t,file:n,part:o,name:o?o.name:n.name||\\"Map\\",about:n.about||o?.about||\\"\\",place:n.place||null,where:t?`${t}/.architecture.json`:\\".architecture.json\\"};i.groups=(n.groups||[]).filter(a=>a&&a.name).map(a=>({kind:\\"grp\\",name:a.name,why:a.why||\\"\\",lvl:i}));const{names:u,ps:e,os:m,ls:s}=Nt(i,n,!1),r={};for(const[a,c]of Object.entries(i.place||{}))r[c]&&W(`${i.where} places ${a} and ${r[c]} in one spot.`),r[c]=a;Object.assign(i,{names:u,parts:e,outs:m,links:s,machs:[]});for(const a of n.machines||[]){if(!a||!a.name)continue;const c=zt(a,i,u,!1);ft[c.name]&&W(`Two machines are named ${c.name}.`),ft[c.name]=c,i.machs.push(c),rt.push(c),c.holder&&c.holder.kind===\\"part\\"&&c.holder.mach.push(c)}for(const a of e)ct.push(a),J[a.path]=a,et[a.path]&&!l.has(a.path)&&(a.sub=Pt(a.path,et[a.path],a,new Set([...l,a.path])));return i}const ht=\\"\\"in et?\\"\\":Object.keys(et).sort((t,n)=>t.length-n.length)[0];ht===void 0&&W(\\"No map files were given.\\");const Q=Pt(ht||\\"\\",et[ht]||{name:\\"Map\\",parts:[]},null,new Set([ht]));for(const t of Object.keys(et))t!==ht&&!J[t]&&W(`The map file in ${t} is not a part\'s folder on the map above it.`);for(const t of rt)for(const n of Object.values(t.opens))ft[n]||W(`${t.name} opens ${n}, which is not a machine on the map.`);const Vt=t=>t.sub?t.sub.parts:[];function te(t){const n=Ae[t.path],o=Vt(t).map(te).filter(Boolean);return t.files=n?n.files:o.length?o.reduce((l,i)=>l+i.files,0):void 0,t.lines=n?n.lines:o.length?o.reduce((l,i)=>l+i.lines,0):void 0,t.files===void 0?null:t}for(const t of Q.parts)te(t);const ee=t=>{const n=t.filter(o=>o.files!==void 0);return n.length?{files:n.reduce((o,l)=>o+l.files,0),lines:n.reduce((o,l)=>o+(l.lines||0),0)}:null},bt=t=>y<0||!t.gm?t.mach:[...t.mach,...t.gm],Wt=t=>[...bt(t),...Vt(t).flatMap(Wt)],nt=t=>yt(t.lvl).filter(n=>n.g===t);let y=-1;const je=t=>{let n=null;for(const o of ct)t.startsWith(`${o.path}/`)&&(!n||o.path.length>n.path.length)&&(n=o);return n},Kt=t=>t.lvl.part?[t,...Kt(t.lvl.part)]:[t],ne=(t,n)=>t.names[n]||(t.gp||[]).find(o=>o.name===n)||(t.go||[]).find(o=>o.name===n);function $t(t){y=t;const n=X[t]||{},o=[],l=e=>{o.push(e);for(const m of e.parts)m.sub&&l(m.sub)};l(Q);for(const e of ct)Object.assign(e,{st:\\"\\",ch:[0,0,0],fl:[],gm:[]});for(const e of o){Object.assign(e,{gp:[],go:[],gl:[],gm:[],wk:void 0});for(const m of e.outs)m.st=\\"\\";for(const m of e.links)delete m.st,delete m.old}if(t<0){for(const e of rt)Object.assign(e,{st:\\"\\",known:!1,sst:{},tst:[],goneSt:[],goneTr:[],o:m=>m});return}const i=n.was||{},u=new Set(n.untraced||[]);for(const e of o){const m=e.folder in i?i[e.folder]:e.file;if(e.wk=m,!m)continue;const s=Nt(e,m,!0);for(const a of s.ps)(!e.names[a.name]||e.names[a.name].kind!==\\"part\\")&&(Object.assign(a,{st:\\"-\\",ch:[0,0,0],fl:[],gm:[]}),a.g&&(a.g=e.groups.find(c=>c.name===a.g.name)||null),e.gp.push(a));for(const a of e.parts)s.names[a.name]||(a.st=\\"+\\");for(const a of s.os)(!e.names[a.name]||e.names[a.name].kind!==\\"out\\")&&e.go.push(Object.assign(a,{st:\\"-\\",gone:!0}));for(const a of e.outs)s.names[a.name]||(a.st=\\"+\\");const r=a=>ne(e,a.name);for(const a of e.links){const c=s.ls.find(d=>d.a.name===a.a.name&&d.b.name===a.b.name);a.st=c?c.why!==a.why?\\"~\\":\\"=\\":\\"+\\",a.old=c&&c.why}for(const a of s.ls){if(e.links.some(p=>p.a.name===a.a.name&&p.b.name===a.b.name))continue;const c=r(a.a),d=r(a.b);c&&d&&e.gl.push({a:c,b:d,why:a.why,st:\\"-\\"})}for(const a of m.machines||[]){if(!a||!a.name||u.has(a.name)||e.machs.some(p=>p.name===a.name))continue;const c=zt(a,e,s.names,!0),d=c.holder&&r(c.holder);!d||d.kind!==\\"part\\"||(Object.assign(c,{holder:d,gone:!0,st:\\"-\\",known:!0,opens:{},sst:Object.fromEntries(c.states.map(p=>[p,\\"-\\"])),tst:c.tr.map(()=>[\\"-\\"]),goneSt:[],goneTr:[],o:p=>p,cs:[[0,c.states.length,0],[0,c.tr.length,0]]}),c.ch=[0,c.states.length+c.tr.length,0],d.gm.push(c),e.gm.push(c))}}for(const[e,m,s,r]of n.files||[]){let a=je(e);for(const c of o.flatMap(d=>d.gp))e.startsWith(`${c.path}/`)&&(!a||c.path.length>a.path.length)&&(a=c);if(!(!a||!\\"+-~\\".includes(m))){a.fl.push({kind:\\"file\\",name:e.slice(a.path.length+1),st:m,add:s||0,del:r||0});for(const c of a.gone?[a,...a.lvl.part?Kt(a.lvl.part):[]]:Kt(a))c.ch[\\"+-~\\".indexOf(m)]++}}for(const e of ct)!e.st&&e.ch.some(Boolean)&&(e.st=e.files&&e.ch[0]===e.files?\\"+\\":\\"~\\");for(const e of rt){const m=e.lvl.wk,s=!!m&&!u.has(e.name);if(Object.assign(e,{st:\\"\\",known:s,sst:{},tst:e.tr.map(()=>[\\"\\"]),goneSt:[],goneTr:[],o:f=>f}),!s)continue;const r=(m.machines||[]).find(f=>f&&f.name===e.name),a=r?zt(r,e.lvl,Nt(e.lvl,m,!0).names,!0):{states:[],tr:[]},c=(n.names||{})[e.name]||{};e.o=f=>c[f]||f;const d=e.o;for(const f of e.states)e.sst[f]=a.states.includes(d(f))?d(f)!==f?\\"~\\":\\"\\":\\"+\\";e.goneSt=a.states.filter(f=>!e.states.some(k=>d(k)===f)),e.tst=e.tr.map(([f,k,M])=>{const h=a.tr.find(g=>g[0]===d(f)&&g[1]===d(k));return h?h[2]!==M?[\\"~\\",h[2]]:[\\"\\"]:[\\"+\\"]}),e.goneTr=a.tr.filter(f=>!e.tr.some(([k,M])=>d(k)===f[0]&&d(M)===f[1]));const p=(f,k)=>[0,k,0].map((M,h)=>M+f.filter(g=>g===\\"+-~\\"[h]).length);e.cs=[p(Object.values(e.sst),e.goneSt.length),p(e.tst.map(f=>f[0]),e.goneTr.length)],e.ch=[0,1,2].map(f=>e.cs[0][f]+e.cs[1][f]),r?e.ch.some(Boolean)&&(e.st=\\"~\\"):e.st=\\"+\\"}}$t(-1);const yt=t=>[...t.parts,...y<0?[]:t.gp],se=t=>[...t.links,...y<0?[]:t.gl],oe=t=>{const n=nt(t);return y<0||!n.length?\\"\\":n.every(o=>o.st===\\"+\\")?\\"+\\":n.every(o=>o.st===\\"-\\")?\\"-\\":n.some(o=>o.st)?\\"~\\":\\"\\"},ae=t=>nt(t).reduce((n,o)=>n.map((l,i)=>l+o.ch[i]),[0,0,0]),dt=(t,n)=>y<0||!t.st?n:t.kind===\\"file\\"?t.st===\\"~\\"?`+${C(t.add)} −${C(t.del)} lines`:`${C(t.st===\\"+\\"?t.add:t.del)} lines`:t.kind===\\"mach\\"?t.st===\\"~\\"?le(t.ch):n:le(t.ch)||n,le=t=>(t||[]).map((n,o)=>n&&`${C(n)} ${lt[o]}`).filter(Boolean).join(\\" \\"),_=(t,n,o,l,i,u)=>Object.assign({ref:t,key:n,label:o,sub:l,kind:i,pull:0},u),Be=t=>t&&t.files!==void 0?`${C(t.files)} files`:\\"\\",ie=(t,n,o,l,i,u)=>{wt(t,n,o,0,u?`moves ${l.name}`:null);const e=t.get(`${n.key}>${o.key}`);u&&(e.label=`moves ${l.name}`),e.mv=e.mv||[],e.mv.push([l,i])},wt=(t,n,o,l,i,u,e)=>{const m=`${n.key}>${o.key}`;let s=t.get(m);s||(s={a:n,b:o,n:0,w:0,why:i,old:e,c:[0,0,0,0],unk:!1},t.set(m,s)),s.n+=l,s.w+=u===\\"-\\"?0:l,u?s.c[\\"+-~=\\".indexOf(u)]++:l&&y>=0&&(s.unk=!0)},Ie=t=>{if(y<0||t.unk||!t.n)return\\"\\";const[n,o,l]=t.c;return n&&!o&&!l&&!t.c[3]?\\"+\\":o&&!n&&!l&&!t.c[3]?\\"-\\":n||o||l?\\"~\\":\\"=\\"},ce=t=>_(t,t.name,t.name,dt(t,Be(t)),\\"part\\",{mach:Wt(t)}),Te=t=>{const n=nt(t);return _(t,`g:${t.name}`,t.name,dt({st:oe(t),ch:ae(t)},n.length===1?\\"1 part\\":`${n.length} parts`),\\"grp\\",{mach:n.flatMap(Wt)})};function Ne(t){const n=new Map,o=new Map,l=e=>n.has(e.key)?n.get(e.key):(n.set(e.key,e),e);let i=null;if(t.kind===\\"lvl\\"||t.kind===\\"grp\\"){const e=t.kind===\\"lvl\\"?t:t.lvl,m=t.kind===\\"lvl\\"&&e.groups.length>0,s=a=>a.kind===\\"part\\"&&(t.kind===\\"lvl\\"||a.g===t);if(t.kind===\\"lvl\\"&&e.part)for(const a of bt(e.part))l(_(a,`#${a.name}`,a.name,dt(a,`${a.states.length} states`),\\"mach\\"));if(m){for(const a of e.groups)nt(a).length&&l(Te(a));for(const a of yt(e))a.g||l(ce(a))}else for(const a of yt(e))s(a)&&l(ce(a));const r=a=>a.kind===\\"out\\"?l(_(a,`o:${a.name}`,a.name,a.about||\\"outside\\",\\"ext\\")):s(a)?n.get(m&&a.g?`g:${a.g.name}`:a.name):a.g?l(_(a.g,`@g:${a.g.name}`,a.g.name,\\"another group\\",\\"ext\\")):l(_(a,`@${a.name}`,a.name,\\"outside this group\\",\\"ext\\"));for(const a of se(e)){if(!s(a.a)&&!s(a.b))continue;const c=r(a.a),d=r(a.b);c&&d&&c!==d&&wt(o,c,d,1,a.why,a.st,a.old)}for(const a of e.machs){if(!a.holder||!s(a.holder))continue;const c={};for(const[d,p]of a.tr.entries())p[3]&&(c[p[3]]=c[p[3]]||[],c[p[3]].push(d));for(const[d,p]of Object.entries(c)){const f=e.names[d];if(!f)continue;const k=r(f),M=r(a.holder);k&&M&&k!==M&&ie(o,k,M,a,p,!0)}}}else if(t.kind===\\"part\\"){i={label:t.path};for(const s of bt(t))l(_(s,`#${s.name}`,s.name,dt(s,`${s.states.length} states`),\\"mach\\"));if(y>=0){const s={\\"+\\":0,\\"~\\":1,\\"-\\":2};for(const a of[...t.fl].sort((c,d)=>s[c.st]-s[d.st]||d.add+d.del-c.add-c.del))l(_(a,`f:${a.name}`,a.name,dt(a,\\"\\"),\\"file\\",{inFrame:!0}));const r=t.files===void 0?0:t.files-t.fl.filter(a=>a.st!==\\"-\\").length;r>0&&l(_(null,\\"=\\",r===1?\\"1 unchanged file\\":`${C(r)} unchanged files`,\\"\\",\\"file\\",{inFrame:!0,same:!0}))}const e=new Map,m=new Map;for(const s of se(t.lvl)){const r=y<0||s.st===void 0||s.st===\\"=\\"?\\"\\":s.st,a=(c,d,p)=>p.has(c.name)||p.set(c.name,[l(_(c,`${d}${c.name}`,c.name,d===\\"<\\"?\\"uses this part\\":\\"used by this part\\",\\"ext\\",{side:d})),r,y>=0&&s.st===\\"=\\"]);s.b===t&&s.a!==t&&a(s.a,\\"<\\",e),s.a===t&&s.b!==t&&a(s.b,\\">\\",m)}Object.assign(i,{ins:[...e.values()],outs:[...m.values()],more:[0,0]})}else if(t.kind===\\"mach\\"){const e=new Set(t.states.filter(r=>!t.tr.some(a=>a[0]===r)));t.states.forEach((r,a)=>{const c=ft[t.opens[r]],d=t.sst[r];l(_(c||null,r,r,d===\\"~\\"?`was ${t.o(r)}`:c?`opens ${c.name}`:a===0?\\"first state\\":e.has(r)?\\"final state\\":\\"\\",\\"state\\",{first:a===0,end:e.has(r),openable:!!c,st:d}))});for(const r of t.goneSt)l(_(null,`-${r}`,r,\\"\\",\\"state\\",{st:\\"-\\"}));t.tr.forEach(([r,a,c],d)=>{const[p,f]=t.tst[d]||[];n.has(r)&&n.has(a)&&wt(o,n.get(r),n.get(a),0,p===\\"~\\"?`${c} was ${f}`:c,y<0||!t.known?null:p||\\"=\\")});const m=r=>n.get(t.states.find(a=>t.o(a)===r))||n.get(`-${r}`);for(const[r,a,c]of t.goneTr)m(r)&&m(a)&&wt(o,m(r),m(a),0,c,\\"-\\");const s={};for(const[r,a]of t.tr.entries())a[3]&&(s[a[3]]=s[a[3]]||[],s[a[3]].push(r));for(const[r,a]of Object.entries(s)){const c=ne(t.lvl,r);if(!c)continue;const d=l(_(c,`@by:${r}`,r,\\"makes moves\\",\\"ext\\"));for(const p of a)ie(o,d,n.get(t.tr[p][1]),t,[p])}}const u=[...o.values()];for(const e of u)e.st=t.kind===\\"mach\\"?y<0||!t.known||e.mv?\\"\\":e.c[1]?\\"-\\":e.c[0]?\\"+\\":e.c[2]?\\"~\\":\\"\\":e.mv?\\"\\":Ie(e),e.st===\\"=\\"&&(e.st=\\"\\"),e.same=y>=0&&!e.st&&!e.unk&&!e.mv&&(t.kind!==\\"mach\\"||t.known),e.label||(e.label=e.n>1?e.st===\\"~\\"?`${e.c[0]?`+${C(e.c[0])} `:\\"\\"}${e.c[1]?`−${C(e.c[1])} `:\\"\\"}${e.c[2]?`~${C(e.c[2])} `:\\"\\"}links`:`${C(e.n)} links`:e.st===\\"~\\"&&e.old!==void 0&&e.old!==e.why?`${e.why} was ${e.old}`:e.why||\\"\\");for(const e of u)e.a!==e.b&&(e.b.pull+=e.w||1);return{ref:t,nodes:[...n.values()],edges:u,frame:i}}const ze=7.2,re=t=>t.length*6.2+26;function We(t){const n=Math.max(1,...t.nodes.map(o=>o.pull));for(const o of t.nodes){const l=Math.sqrt(o.pull/n),i=Math.max(o.label.length*1.08,(o.sub||\\"\\").length*.86),u=o.mach||[],e=y<0?0:u.filter(s=>s.st).length;o.mp=u.length>3?[`${u.length} state machines${e?`, ${e} changed`:\\"\\"}`]:u.map(s=>s.name),o.mc=o.mp.length===u.length?u.map(s=>y>=0&&s.st||\\"\\"):[e>0?\\"~\\":\\"\\"],o.mm=o.mp.length===u.length?u:null;const m=Math.max(0,...o.mp.map(re));o.w=Math.round(Math.max(84+56*l,i*ze+26,m+16)),o.hb=Math.round(40+16*l+(o.sub?8:0)),o.h=o.hb+(o.mp.length?o.mp.length*19+4:0)}}function Ke(t,n,o=0){const l=new Map(t.map((h,g)=>[h,g])),i=t.map(()=>[]),u=t.map(()=>[]);for(const h of n)h.a!==h.b&&(i[l.get(h.a)].push(h),u[l.get(h.b)].push(h));const e=new Set(t.keys()),m=[],s=[];t.forEach((h,g)=>{h.first&&(m.push(g),e.delete(g))});const r=(h,g)=>g[h].reduce((x,w)=>x+(e.has(l.get(g===i?w.b:w.a))?1+Math.log1p(w.w):0),0);for(;e.size;){let h=!0;for(;h;){h=!1;for(const w of[...e])r(w,i)?r(w,u)||(m.push(w),e.delete(w),h=!0):(s.unshift(w),e.delete(w),h=!0)}if(!e.size)break;let g=-1,x=-1/0;for(const w of e){const E=r(w,i)-r(w,u)-t[w].pull*1e-6;E>x&&(x=E,g=w)}m.push(g),e.delete(g)}const a=new Map([...m,...s].map((h,g)=>[h,g])),c=t.map(()=>0);for(const h of[...m,...s])for(const g of i[h]){const x=l.get(g.b);g.back=a.get(x)<a.get(h),g.back||(c[x]=Math.max(c[x],c[h]+1))}for(let h=0;h<t.length;h++){const g=i[h].filter(x=>!x.back).map(x=>c[l.get(x.b)]-1);g.length&&!u[h].some(x=>!x.back)&&(c[h]=Math.min(...g))}const d=Math.max(2,Math.min(6,Math.round(Math.sqrt(t.length*1.6)))-o);Math.max(...c)+1>d&&t.map((g,x)=>x).sort((g,x)=>c[g]-c[x]||a.get(g)-a.get(x)).forEach((g,x)=>{c[g]=Math.floor(x*d/t.length)});const p=[];for(const[h,g]of t.entries())p[c[h]]=p[c[h]]||[],p[c[h]].push(g);const f=[];for(const h of p.filter(Boolean))if(h.length>9){const g=Math.ceil(h.length/2);f.push(h.slice(0,g),h.slice(g))}else f.push(h);f.forEach((h,g)=>{for(const x of h)x.c=g});const k=h=>n.filter(g=>(g.a===h||g.b===h)&&g.a!==g.b).map(g=>g.a===h?g.b:g.a);for(let h=0;h<8;h++)for(const g of h%2?[...f].reverse():f){for(const w of g){const E=k(w).filter(T=>T.c!==w.c&&T.y!==void 0);w.bary=E.length?E.reduce((T,R)=>T+R.y,0)/E.length:w.y??0}g.sort((w,E)=>w.bary-E.bary||E.pull-w.pull);let x=0;for(const w of g)w.y=x+w.h/2,x+=w.h+22;for(const w of g)w.y-=x/2}let M=0;f.forEach((h,g)=>{const x=Math.max(...h.map(E=>E.w));for(const E of h)E.x=M+x/2;const w=n.filter(E=>!E.back&&E.a.c===g&&E.b.c===g+1&&E.label).map(E=>E.label.length*6+10);M+=x+Math.max(64,36+Math.max(0,...w))})}function _e(t){const n=t.nodes.filter(h=>h.kind!==\\"ext\\"),o=t.nodes.filter(h=>h.kind===\\"ext\\"),l=new Set(n),i=t.ref,u=i===Q||i.kind===\\"mach\\"?0:new Set(o.map(h=>t.edges.some(g=>g.a===h)?\\"L\\":\\"R\\")).size,e=i.kind===\\"lvl\\"&&i.place;e?Fe(n,t.edges,e):Ke(n,t.edges.filter(h=>l.has(h.a)&&l.has(h.b)),u);let m=1/0,s=1/0,r=-1/0,a=-1/0;for(const h of n)m=Math.min(m,h.x-h.w/2),s=Math.min(s,h.y-h.h/2),r=Math.max(r,h.x+h.w/2),a=Math.max(a,h.y+h.h/2);n.length||([m,s,r,a]=[0,0,160,40]);const c=i.kind===\\"grp\\"?`${Et(i.lvl)} › ${i.name}`:i.kind===\\"mach\\"?`${i.holder?i.holder.path:\\"\\"} › ${i.name}`:Et(i);t.frame={label:c,x:m-22,y:s-44,w:r-m+44,h:a-s+66,ins:[],outs:[],more:[0,0]};const d=t.frame,p=[],f=[];for(const h of o){let g=0,x=0,w=0,E=0;for(const T of t.edges)T.a===h&&l.has(T.b)&&(g+=T.w||1,w+=T.b.y,E++),T.b===h&&l.has(T.a)&&(x+=T.w||1,w+=T.a.y,E++);h.bary=E?w/E:0,(g>=x?p:f).push(h)}const k=(h,g,x)=>{h.sort((R,jt)=>R.bary-jt.bary||jt.pull-R.pull);const w=y<0?16:24,E=h.reduce((R,jt)=>R+jt.h+w,-w);let T=d.y+d.h/2-E/2;for(const R of h)R.x=x?g+R.w/2:g-R.w/2,R.y=T+R.h/2,T+=R.h+w},M=h=>Math.max(48,...t.edges.filter(g=>g.label&&h.includes(g.a)!==h.includes(g.b)&&!(l.has(g.a)&&l.has(g.b))).map(g=>g.label.length*6-8));k(p,d.x-M(p),!1),k(f,d.x+d.w+M(f),!0);for(const h of t.edges)(!l.has(h.a)||!l.has(h.b))&&(h.back=h.a.x>h.b.x)}function Fe(t,n,o){const l=[],i=[];let u=0;const e=f=>Array.isArray(f)&&Number.isInteger(f[0])&&Number.isInteger(f[1])&&f[0]>=0&&f[1]>=0,m=Math.max(0,...Object.values(o).filter(e).map(f=>f[1]+1)),s=new Set;for(const f of t){const k=o[f.label],M=e(k)&&!s.has(`${k}`),[h,g]=M?k:[0,m+u++];s.add(`${[h,g]}`),f.c=h,f.r=g,l[h]=Math.max(l[h]||0,f.w),i[g]=Math.max(i[g]||0,f.h)}const r=[],a=[];let c=0;for(let f=0;f<l.length;f++){r[f]=c+(l[f]||0)/2;const k=n.filter(M=>M.label&&M.a.c===f&&M.b.c===f+1&&M.a.r===M.b.r).map(M=>M.label.length*6+10);c+=(l[f]||0)+Math.max(64,36+Math.max(0,...k))}let d=0;for(let f=0;f<i.length;f++)a[f]=d+(i[f]||0)/2,d+=(i[f]||0)+(i[f]?44:0);for(const f of t)f.x=r[f.c],f.y=a[f.r];const p=new Set(t);for(const f of n){if(!p.has(f.a)||!p.has(f.b))continue;f.back=!1;const k=f.a.c===f.b.c&&t.some(M=>M.c===f.a.c&&(M.r-f.a.r)*(M.r-f.b.r)<0);f.down=!k&&f.a.r!==f.b.r&&(f.a.c===f.b.c||f.b.x<f.a.x)}}function De(t){const n=t.nodes.filter(c=>c.inFrame||c.kind===\\"mach\\"),o=Math.max(120,...n.map(c=>c.w))+14,l=Math.max(40,...n.map(c=>c.h))+20,i=2*(Math.max(0,...[...t.frame.ins,...t.frame.outs].map(([c])=>c.w))+56);let u=1,e=0;for(let c=1;c<=Math.max(1,n.length);c++){const d=Math.min(U()/(c*o+32+i),Z()/(Math.ceil(n.length/c)*l+70));d>e&&(e=d,u=c)}let m=0;for(let c=0;c*u<n.length;c++){const d=n.slice(c*u,c*u+u),p=Math.max(...d.map(f=>f.h));d.forEach((f,k)=>{f.x=k*o+o/2,f.y=m+p/2}),m+=p+20}const s=t.frame;Object.assign(s,{x:-16,y:-44,w:Math.max(1,Math.min(n.length,u))*o+32,h:Math.max(m,40)+46});const r=y<0?10:24,a=(c,d)=>{let p=s.y+s.h/2-c.reduce((f,[k])=>f+k.h+r,-r)/2;for(const[f]of c)f.x=d,f.y=p+f.h/2,p+=f.h+r};a(s.ins,s.x-56-Math.max(0,...s.ins.map(([c])=>c.w/2))),a(s.outs,s.x+s.w+56+Math.max(0,...s.outs.map(([c])=>c.w/2)))}const A=(t,n,o)=>{const l=document.createElementNS(Ce,t);for(const i in n)l.setAttribute(i,n[i]);return o&&o.appendChild(l),l},L=A(\\"g\\",{class:\\"scene\\"},O);let b=null,F=[],$=null;const v={x:0,y:0,k:1},U=()=>O.clientWidth||700,Z=()=>O.clientHeight||440,ut=()=>O.setAttribute(\\"viewBox\\",`${v.x} ${v.y} ${U()/v.k} ${Z()/v.k}`),_t=t=>t.kind===\\"state\\"?t.st:t.ref&&t.ref.kind===\\"grp\\"?oe(t.ref):t.ref&&t.ref.st,He=t=>t.kind===\\"mach\\"?t.ref.known:b.ref.kind===\\"mach\\"?b.ref.known:!(t.ref&&t.ref.kind===\\"out\\"&&!t.ref.lvl.wk),kt=t=>{if(y<0||!He(t))return\\"\\";const n=_t(t);return n?` s${\\"+-~\\".indexOf(n)}`:\\" same\\"},xt=t=>t.kind===\\"part\\"?t.sub||t:t.kind===\\"out\\"?J[t.path]&&xt(J[t.path]):t,Ft=t=>!t.gone&&(t.sub||bt(t).length||y>=0&&t.fl.length);function st(t){if(t.kind===\\"state\\")return!!t.openable;if(t.kind===\\"file\\"||!t.ref)return!1;if(t.kind===\\"grp\\"||t.kind===\\"mach\\")return!0;const n=t.ref;return n.kind===\\"grp\\"?!0:n.kind===\\"out\\"?!!(J[n.path]&&Ft(J[n.path])):n.kind===\\"part\\"&&!!Ft(n)}const mt=t=>Math.abs(t.a.x-t.b.x)<1,vt=(t,n)=>b.nodes.some(o=>o!==t&&Math.abs(o.x-t.x)<(o.w+t.w)/2&&(o.y-t.y)*n>0),Mt=t=>{const{a:n,b:o}=t,l=26+Math.abs(n.x-o.x)/12;return t.up?Math.min(n.y-n.h/2,o.y-o.h/2)-l:Math.max(n.y+n.h/2,o.y+o.h/2)+l};function Re(t){const n=t.a,o=t.b;if(t.down){const e=o.y>n.y?1:-1,m=n.y+e*n.h/2,s=o.y-e*o.h/2;return`M${n.x} ${m}C${n.x} ${(m+s)/2} ${o.x} ${(m+s)/2} ${o.x} ${s}`}if(mt(t)){const e=Math.max(n.x+n.w/2,o.x+o.w/2);return`M${n.x+n.w/2} ${n.y}C${e+46} ${n.y} ${e+46} ${o.y} ${o.x+o.w/2} ${o.y}`}if(t.back){const e=t.up?-1:1,m=Mt(t);return`M${n.x} ${n.y+e*n.h/2}C${n.x} ${m} ${o.x} ${m} ${o.x} ${o.y+e*o.h/2}`}const l=n.x+n.w/2,i=o.x-o.w/2;if(t.lane!==void 0){const e=Math.min(40,(i-l)/4);return`M${l} ${n.y}C${l+e} ${n.y} ${l+e} ${t.lane} ${l+2*e} ${t.lane}L${i-2*e} ${t.lane}C${i-e} ${t.lane} ${i-e} ${o.y} ${i} ${o.y}`}const u=Math.max(30,(i-l)/2);return`M${l} ${n.y}C${l+u} ${n.y} ${i-u} ${o.y} ${i} ${o.y}`}function Le(){for(const t of b.edges){if(delete t.lane,t.back||t.down||t.a===t.b||mt(t))continue;const n=t.a,o=t.b,l=n.x+n.w/2,i=o.x-o.w/2;if(i<=l)continue;const u=Math.max(30,(i-l)/2),e=[];for(let d=1;d<12;d++){const p=d/12,f=1-p;e.push([f*f*f*l+3*f*f*p*(l+u)+3*f*p*p*(i-u)+p*p*p*i,f*f*f*n.y+3*f*f*p*n.y+3*f*p*p*o.y+p*p*p*o.y])}const m=b.nodes.filter(d=>d!==n&&d!==o&&d.x+d.w/2>l&&d.x-d.w/2<i);if(!m.some(d=>e.some(([p,f])=>Math.abs(p-d.x)<d.w/2+4&&Math.abs(f-d.y)<d.h/2+4)))continue;const r=Math.min(...m.map(d=>d.y-d.h/2))-14,a=Math.max(...m.map(d=>d.y+d.h/2))+14,c=(n.y+o.y)/2;t.lane=Math.abs(r-c)<=Math.abs(a-c)?r:a}}const fe=(t,n)=>t?` ${{\\"+\\":\\"add\\",\\"-\\":\\"rem\\",\\"~\\":\\"chg\\"}[t]}`:n?\\" same\\":\\"\\";function Ye(){L.textContent=\\"\\";const t=b.frame;if(t){A(\\"rect\\",{class:\\"frame\\",x:t.x,y:t.y,width:t.w,height:t.h,rx:10},L),A(\\"text\\",{class:\\"flabel\\",x:t.x+12,y:t.y+20},L).textContent=t.label;const s=A(\\"g\\",{class:\\"edges\\"},L),r=(a,c,d,p)=>{const f=p?t.x+t.w:a.x+a.w/2,k=p?a.x-a.w/2:t.x,M=p?t.y+t.h/2:a.y,h=p?a.y:t.y+t.h/2,g=A(\\"path\\",{class:`e${fe(c,d)}`,d:`M${f} ${M}C${(f+k)/2} ${M} ${(f+k)/2} ${h} ${k} ${h}`,\\"stroke-width\\":1.2,\\"marker-end\\":\\"url(#mza)\\"},s);g._n=a};for(const[a,c,d]of t.ins||[])r(a,c,d,!1);for(const[a,c,d]of t.outs||[])r(a,c,d,!0)}const n=b.edges.length>2.5*b.nodes.length,o=new Set;if(n)for(const s of b.nodes){const r=c=>{let d=null;for(const p of b.edges)p[c]===s&&p.a!==p.b&&!p.back&&(!d||p.w>d.w)&&(d=p);return d},a=r(\\"a\\")||r(\\"b\\");a&&o.add(a)}for(const s of b.edges)(s.mv||s.st===\\"+\\"||s.st===\\"-\\")&&o.add(s);for(const s of b.edges)s.thin=n&&!o.has(s);b.busy=n,Le();for(const s of b.edges)s.up=!!s.back&&(vt(s.a,1)||vt(s.b,1))&&!vt(s.a,-1)&&!vt(s.b,-1);const l=A(\\"g\\",{class:\\"edges\\"},L);for(const s of b.edges)s.a!==s.b&&(s.el=A(\\"path\\",{class:`e${s.back?\\" back\\":\\"\\"}${s.thin?\\" thin\\":\\"\\"}${fe(s.st,s.same)}`,d:Re(s),\\"stroke-width\\":1+Math.log10(1+(s.w||1)),\\"marker-end\\":\\"url(#mza)\\",\\"data-from\\":s.a.label,\\"data-to\\":s.b.label},l));const i=A(\\"g\\",{class:\\"elabels\\"},L),u=b.nodes.map(s=>[s.x-s.w/2,s.y-s.h/2-(/ s\\\\d/.test(kt(s))?18:0),s.x+s.w/2,s.y+s.h/2]);t&&u.push([t.x,t.y,t.x+t.label.length*6.4+24,t.y+28]);const e=s=>u.some(r=>s[0]<r[2]+2&&s[2]>r[0]-2&&s[1]<r[3]+2&&s[3]>r[1]-2);for(const s of[...b.edges].sort((r,a)=>!!a.label-!!r.label)){if(s.a===s.b||!s.label)continue;const r=s.label,a=r.length*6+10;let c=s.back?(s.a.x+s.b.x)/2:(s.a.x+s.a.w/2+s.b.x-s.b.w/2)/2,d=s.back?Mt(s)+(s.up?6:-6):(s.a.y+s.b.y)/2;mt(s)&&(c=Math.max(s.a.x+s.a.w/2,s.b.x+s.b.w/2)+36+a/2,d=(s.a.y+s.b.y)/2),s.lane!==void 0&&(d=s.lane),s.down&&(c=(s.a.x+s.b.x)/2,d=(s.a.y+s.b.y)/2);let p=!1;if(!s.thin){for(const k of[0,14,-14,26,-26])if(!e([c-a/2,d+k-8,c+a/2,d+k+8])){d+=k,p=!0;break}p&&u.push([c-a/2,d-8,c+a/2,d+8])}s.lx=[c-a/2,d-8,c+a/2,d+8];const f=A(\\"g\\",{class:`el${p?\\" named\\":\\"\\"}${s.st?` s${\\"+-~\\".indexOf(s.st)}`:\\"\\"}`},i);A(\\"rect\\",{x:c-a/2,y:d-8,width:a,height:16,rx:4},f),A(\\"text\\",{x:c,y:d+4,\\"text-anchor\\":\\"middle\\"},f).textContent=r,s.lab=f}const m=A(\\"g\\",{class:\\"nodes\\"},L);for(const s of b.nodes){const r=A(\\"g\\",{class:`n k-${s.kind}${st(s)?\\" open\\":\\"\\"}${s.end?\\" end\\":\\"\\"}${s.first?\\" first\\":\\"\\"}${kt(s)}`,transform:`translate(${s.x-s.w/2} ${s.y-s.h/2})`,\\"data-box\\":s.label},m);(s.kind===\\"grp\\"||s.kind===\\"part\\"&&s.ref.sub)&&A(\\"rect\\",{class:\\"stack\\",x:4,y:4,width:s.w,height:s.h,rx:7},r),A(\\"rect\\",{width:s.w,height:s.h,rx:s.kind===\\"state\\"?s.h/2:7},r),s.end&&A(\\"rect\\",{class:\\"in\\",x:3,y:3,width:s.w-6,height:s.h-6,rx:(s.h-6)/2},r),A(\\"text\\",{class:\\"lbl\\",x:s.w/2,y:s.sub?s.hb/2-2:s.hb/2+4,\\"text-anchor\\":\\"middle\\"},r).textContent=s.label,s.sub&&(A(\\"text\\",{class:\\"sub\\",x:s.w/2,y:s.hb/2+13,\\"text-anchor\\":\\"middle\\"},r).textContent=s.sub),st(s)&&A(\\"path\\",{class:\\"chev\\",d:`M${s.w-13} ${s.hb/2-4}l4 4l-4 4`},r),s.mp.forEach((c,d)=>{const p=re(c),f=A(\\"g\\",{class:`mp${s.mm?\\" go\\":\\"\\"}${s.mc[d]?` s${\\"+-~\\".indexOf(s.mc[d])}`:\\"\\"}`,transform:`translate(${(s.w-p)/2} ${s.hb-4+d*19})`,\\"data-pill\\":c},r);A(\\"rect\\",{width:p,height:15,rx:7.5},f),A(\\"circle\\",{cx:9,cy:7.5,r:2.5},f),A(\\"text\\",{x:p/2+4,y:11,\\"text-anchor\\":\\"middle\\"},f).textContent=c,s.mm&&(f._m=s.mm[d])});const a=y>=0&&/ s\\\\d/.test(kt(s))&&_t(s);if(a){const c=lt[\\"+-~\\".indexOf(a)],d=A(\\"g\\",{class:\\"tag\\",transform:\\"translate(0 -16)\\"},r);A(\\"rect\\",{width:c.length*6.2+12,height:13,rx:3},d),A(\\"text\\",{x:6,y:10},d).textContent=c}s.el=r,r._n=s}P()}function P(){$&&(S=null);const t=new Set,n=!!$||!!S;if($){t.add($);for(const l of b.edges)(l.a===$||l.b===$)&&t.add(l.a).add(l.b)}S&&t.add(S.a).add(S.b);for(const l of b.nodes)l.el.classList.toggle(\\"dim\\",n&&!t.has(l)&&!($&&b.frame&&l.inFrame&&$.kind===\\"ext\\"));for(const l of b.nodes)l.el.classList.toggle(\\"sel\\",l===$);for(const l of b.edges){if(!l.el)continue;const i=S?l===S:$&&(l.a===$||l.b===$);l.el.classList.toggle(\\"lit\\",!!i),l.el.classList.toggle(\\"dim\\",n&&!i),l.lab&&l.lab.classList.toggle(\\"show\\",!!i||!n&&l.lab.classList.contains(\\"named\\"))}for(const l of L.querySelectorAll(\\".edges path\\"))l._n&&l.classList.toggle(\\"lit\\",l._n===$);const o=S?`${S.a.label} → ${S.b.label}${S.label?`: ${S.label}`:\\"\\"} ${lt[\\"+-~\\".indexOf(S.st)]}`:Xe($);Gt.textContent=o,Me.hidden=!($&&st($)),$&&(B<0||H[B].n!==$)&&(B=H.findIndex(l=>l.n===$&&!l.e)),n||(B=-1),de(),z&&window.inf?.expand?.(K,we())}const Dt=t=>`${C(t)} file${t===1?\\"\\":\\"s\\"}`,Ot=t=>t&&t.files!==void 0?` ${Dt(t.files)}${t.lines!==void 0?` ${C(t.lines)} lines`:\\"\\"}`:\\"\\",he=t=>y>=0&&t&&t[0]+t[1]+t[2]?` ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed`:\\"\\",Qe=t=>{if(y<0||!t.known||!t.cs)return\\"\\";const n=(l,i,u)=>lt.map((e,m)=>l[m]&&`${C(l[m])} ${l[m]===1?i:u} ${e}`).filter(Boolean),o=[...n(t.cs[0],\\"state\\",\\"states\\"),...n(t.cs[1],\\"move\\",\\"moves\\")];return` ${o.length?o.join(\\", \\"):\\"unchanged\\"}`};function Xe(t){const n=b.busy?\\" strongest links shown, click a box for all of them\\":\\"\\";if(!t){const e=b.ref;if(e.kind===\\"mach\\"){const s=[...new Set(e.tr.map(r=>r[3]).filter(Boolean))];return`${e.states.length} states, ${e.tr.length} moves${e.about?` ${e.about}`:\\"\\"}${s.length?` moved by ${s.join(\\", \\")}`:\\"\\"}`}if(e.kind===\\"grp\\"){const s=nt(e);return`${e.why?`${e.why} `:\\"\\"}${s.length===1?\\"1 part\\":`${s.length} parts`}${Ot(ee(s))}${n}`}if(e.kind===\\"part\\")return`${e.path}${e.about?`: ${e.about}`:\\"\\"}${Ot(e)}`;const m=e.parts;return`${m.length===1?\\"1 part\\":`${m.length} parts`}${e.groups.length?` in ${e.groups.length} groups`:\\"\\"}${Ot(e.part||ee(m))}${n}`}const o=b.edges.filter(e=>e.a===t&&e.b!==t),l=b.edges.filter(e=>e.b===t&&e.a!==t),i=t.ref;let u=t.label;t.kind===\\"file\\"&&i?u+=`: ${i.st===\\"~\\"?`${C(i.add)} lines added and ${C(i.del)} removed`:i.st===\\"+\\"?`added, ${C(i.add)} lines`:`removed, ${C(i.del)} lines`}`:t.kind===\\"file\\"?u+=\\": not changed\\":t.kind===\\"state\\"?u+=`: ${o.length===1?\\"1 way out\\":`${o.length} ways out`}, ${l.length===1?\\"1 way in\\":`${l.length} ways in`}`:t.kind===\\"mach\\"?u+=`: ${i.states.join(\\", \\")}${Qe(i)}`:i&&i.kind===\\"grp\\"?u+=`: ${i.why?`${i.why} `:\\"\\"}${nt(i).map(e=>e.name).join(\\", \\")}${he(ae(i))}`:i&&(i.kind===\\"part\\"||i.kind===\\"out\\")&&(u+=`${i.about?`: ${i.about}`:\\"\\"}${i.kind===\\"part\\"?`${Ot(i)}${i.gone?\\" removed\\":he(i.ch)}`:i.st===\\"+\\"?\\" added\\":i.st===\\"-\\"?\\" removed\\":\\"\\"}`),t.mach&&t.mach.length&&(u+=` holds ${t.mach.map(e=>e.name).join(\\", \\")}`);for(const e of b.edges)if(e.mv&&(e.a===t||e.b===t))for(const[m,s]of e.mv)u+=` ${e.a.label} moves ${m.name}: ${s.map(r=>m.tr[r][2]).join(\\", \\")}`;if(t.kind!==\\"state\\"&&t.kind!==\\"file\\"){const e=[...o.map(m=>m.n===1&&m.why&&`uses ${m.b.label} for ${m.why}`),...l.map(m=>m.n===1&&m.why&&`${m.a.label} uses it for ${m.why}`)].filter(Boolean);(o.length||l.length)&&(u+=` uses ${o.length}, used by ${l.length} here${e.length?` (${e.slice(0,4).join(\\"; \\")})`:\\"\\"}`)}return st(t)&&(u+=\\" Enter to go in\\"),u}const Et=t=>t.kind===\\"lvl\\"&&t.part?t.part.name:t.name;function Ue(){Jt.textContent=\\"\\";const t=D(\\"span\\",\\"\\",Jt);F.forEach((n,o)=>{o&&t.append(\\" › \\");const l=D(\\"button\\",Et(n),t);o===F.length-1&&l.setAttribute(\\"aria-current\\",\\"true\\"),l.onclick=()=>q(F.slice(0,o+1))})}const D=(t,n,o)=>{const l=document.createElement(t);return n&&(l.textContent=n),o.append(l),l};let H=[],B=-1,S=null;function qe(){if(gt.textContent=\\"\\",gt.hidden=y<0,H=[],B=-1,S=null,y<0)return;const t=[0,0,0];let n=0,o=0;for(const[,s,r,a]of X[y].files||[])\\"+-~\\".includes(s)&&(t[\\"+-~\\".indexOf(s)]++,n+=r||0,o+=a||0);D(\\"p\\",`${X[y].label}: ${Dt(t[0])} added, ${C(t[1])} removed, ${C(t[2])} changed ${C(n)} lines added, ${C(o)} removed`,gt);const l=D(\\"div\\",\\"\\",gt),i=b.frame,u=i&&b.ref.kind===\\"part\\"?b.ref.name:\\"\\",e=[...b.edges.filter(s=>s.st&&!s.mv),...u?[...i.ins.map(([s,r])=>({a:s,b:{label:u},st:r})),...i.outs.map(([s,r])=>({a:{label:u},b:s,st:r}))]:[]],m=s=>b.ref.kind!==\\"mach\\"||s.kind===\\"state\\";[\\"Added\\",\\"Removed\\",\\"Changed\\"].forEach((s,r)=>{const a=b.nodes.filter(h=>m(h)&&/ s\\\\d/.test(kt(h))&&_t(h)===\\"+-~\\"[r]).map(h=>({label:h.label,n:h,s:r})),c=e.filter(h=>h.st===\\"+-~\\"[r]).map(h=>({label:`${h.a.label} → ${h.b.label}`,n:h.a.x===void 0?h.b:h.a,e:h.el?h:null,s:r})),d=D(\\"div\\",\\"\\",l);d.className=`s${r}`;const[p,f,k,M]=b.ref.kind===\\"mach\\"?[\\"state\\",\\"states\\",\\"move\\",\\"moves\\"]:[\\"box\\",\\"boxes\\",\\"link\\",\\"links\\"];D(\\"h4\\",`${s} here: ${a.length||c.length?[a.length&&`${C(a.length)} ${a.length===1?p:f}`,c.length&&`${C(c.length)} ${c.length===1?k:M}`].filter(Boolean).join(\\", \\"):\\"none\\"}`,d);for(const h of[...a,...c]){const g=H.push(h)-1,x=D(\\"button\\",h.label,d);x.onclick=()=>ot(g)}})}function de(){if(ve.hidden=y<0,y<0)return;if(at.textContent=\\"\\",B>=0||!H.length){at.textContent=H.length?`${B+1} of ${H.length}`:\\"no changes here\\";return}const t=[0,0,0];for(const n of H)t[n.s]++;t.forEach((n,o)=>{n&&(at.childNodes.length&&at.append(\\" \\"),D(\\"b\\",`${C(n)} ${lt[o]}`,at).className=`s${o}`)})}function ot(t){if(!H.length)return;B=(t+H.length)%H.length;const n=H[B];S=n.e,$=S?null:n.n,P(),Rt(S?S.el:$&&$.el)}function ue(){let t=1/0,n=1/0,o=-1/0,l=-1/0;const i=(e,m,s,r)=>{t=Math.min(t,e),n=Math.min(n,m),o=Math.max(o,s),l=Math.max(l,r)};for(const e of b.nodes)i(e.x-e.w/2,e.y-e.h/2-18,e.x+e.w/2,e.y+e.h/2);b.frame&&i(b.frame.x,b.frame.y,b.frame.x+b.frame.w,b.frame.y+b.frame.h);const u=e=>!(b.busy&&e.el&&e.el.classList.contains(\\"thin\\"));for(const e of b.edges)e.lx&&e.lab&&e.lab.classList.contains(\\"named\\")&&i(...e.lx);for(const e of b.edges)e.lane!==void 0&&u(e)&&i(e.a.x,e.lane-4,e.b.x,e.lane+4);for(const e of b.edges)mt(e)&&!e.down&&u(e)&&i(e.a.x,Math.min(e.a.y,e.b.y),Math.max(e.a.x+e.a.w/2,e.b.x+e.b.w/2)+40,Math.max(e.a.y,e.b.y));for(const e of b.edges)e.back&&!mt(e)&&u(e)&&i(Math.min(e.a.x,e.b.x),Mt(e)-8,Math.max(e.a.x,e.b.x),Mt(e)+8);return[t,n,o,l]}function Ct(){const[t,n,o,l]=ue();if(tt&&!z){const u=Math.min(1.25,(U()-32)/(o-t));O.style.height=`${Math.max(150,Math.min(290,(l-n)*u+64))}px`}const i=Math.min(1.25,(U()-40)/(o-t),(Z()-40)/(l-n));v.k=i,v.x=(t+o)/2-U()/i/2,v.y=(n+l)/2-Z()/i/2,ut()}function pt(t,n,o){const l=Math.max(.15,Math.min(4,v.k*t)),i=v.x+(n??U()/2)/v.k,u=v.y+(o??Z()/2)/v.k;v.k=l,v.x=i-(n??U()/2)/l,v.y=u-(o??Z()/2)/l,ut()}function Ge(t){b=Ne(t),We(b),b.frame?De(b):_e(b),$=null,Ye(),Ct(),Ue(),qe(),de()}function q(t,n){if(F=t,L.style.transition=\\"\\",Ge(t[t.length-1]),n){const o=b.nodes.find(l=>l.ref===n||l.ref&&l.ref.sub===n);o&&($=o,P())}Ee||(L.style.opacity=0,requestAnimationFrame(()=>{L.style.transition=\\"opacity var(--dur-med, 180ms)\\",L.style.opacity=1}))}const me=t=>t.g&&t.lvl.groups.length?[...I(t.lvl),t.g]:I(t.lvl);function I(t){return t.kind===\\"lvl\\"?t.part?[...me(t.part),t]:[t]:t.kind===\\"grp\\"?[...I(t.lvl),t]:t.kind===\\"part\\"?[...me(t),t]:t.kind===\\"mach\\"?t.holder?[...I(t.holder.sub||t.holder),t]:[...I(t.lvl),t]:[Q]}function At(t){if(!t||!st(t))return;const n=t.ref;if(t.kind===\\"ext\\"||t.kind===\\"state\\"){q(I(n.kind===\\"grp\\"?n:xt(n)));return}q([...F,xt(n)])}function pe(){F.length>1&&q(F.slice(0,-1),F[F.length-1])}const ge=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._n)return n._n;return null},Je=t=>{for(let n=t.target;n&&n!==O;n=n.parentNode)if(n._m)return n._m;return null};let N=null,Ht=null,St=!1;O.addEventListener(\\"pointerdown\\",t=>{if(t.button)return;if(N?.finger&&t.pointerType===\\"touch\\"){N=null;return}Ht=ge(t);const n=t.pointerType===\\"touch\\";n||O.focus({preventScroll:!0}),N={x:t.clientX,y:t.clientY,cx:v.x,cy:v.y,moved:!1,finger:n,n:Ht,m:Je(t)},n||O.setPointerCapture(t.pointerId)}),O.addEventListener(\\"pointermove\\",t=>{if(!N)return;const n=t.clientX-N.x,o=t.clientY-N.y;Math.abs(n)+Math.abs(o)>(N.finger?8:3)&&(N.moved=!0),!(!N.moved||N.finger&&!z)&&(v.x=N.cx-n/v.k,v.y=N.cy-o/v.k,ut())}),O.addEventListener(\\"pointercancel\\",()=>{N=null}),O.addEventListener(\\"pointerup\\",()=>{const t=N;N=null,!(!t||t.moved)&&(St=t.finger&&!z,!St&&(t.m?q(I(t.m)):t.finger&&t.n&&t.n===$&&st(t.n)?At(t.n):($=t.n,P())))}),O.addEventListener(\\"click\\",t=>{t.preventDefault(),St&&!z&&Lt(),St=!1}),O.addEventListener(\\"dblclick\\",t=>{tt||At(ge(t)||Ht)}),O.addEventListener(\\"wheel\\",t=>{if(!t.ctrlKey&&!t.metaKey&&!z)return;if(t.preventDefault(),!t.ctrlKey&&!t.metaKey)return v.x+=t.deltaX/v.k,v.y+=t.deltaY/v.k,ut();const n=O.getBoundingClientRect();pt(Math.exp(-t.deltaY*(t.ctrlKey?.01:.002)),t.clientX-n.left,t.clientY-n.top)},{passive:!1});function Rt(t){if(!t||tt&&!z)return;const n=t._n,o=n?{x:n.x-n.w/2,y:n.y-n.h/2,width:n.w,height:n.h}:t.getBBox(),l=()=>U()/v.k,i=()=>Z()/v.k,u=o.x+o.width,e=o.y+o.height;v.k>=.6&&o.x>=v.x&&u<=v.x+l()&&o.y>=v.y&&e<=v.y+i()||(v.k<.6&&(v.k=Math.min(1,(U()-40)/o.width,(Z()-40)/o.height)),v.x=o.x+o.width/2-l()/2,v.y=o.y+o.height/2-i()/2,ut())}const Ze=(t,n)=>{const o=b.nodes;if(!$){$=[...o].sort((u,e)=>u.x-e.x||u.y-e.y)[0]||null;return}let l=null,i=1/0;for(const u of o){if(u===$)continue;const e=u.x-$.x,m=u.y-$.y,s=e*t+m*n;if(s<=1)continue;const r=s+2.5*Math.abs(e*n-m*t);r<i&&(i=r,l=u)}l&&($=l)};function Pe(){const[t,n,o,l]=ue(),i=[O.getAttribute(\\"viewBox\\"),O.getAttribute(\\"aria-label\\")];O.setAttribute(\\"viewBox\\",`${t-24} ${n-24} ${o-t+48} ${l-n+48}`),O.setAttribute(\\"aria-label\\",`${F.map(Et).join(\\" › \\")}${y>=0?`, with ${X[y].label}`:\\"\\"}: ${Gt.textContent}`),window.inf?.picture?.(O),O.setAttribute(\\"viewBox\\",i[0]),O.setAttribute(\\"aria-label\\",i[1])}function Lt(){z||(tt||Oe.focus({preventScroll:!0}),window.inf?.expand?.(K,we())||Pe())}O.addEventListener(\\"keydown\\",t=>{const n=t.key;if(t.metaKey||t.ctrlKey||t.altKey||z&&n===\\"Escape\\")return;const o={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(o[n])Ze(...o[n]),P(),$&&Rt($.el);else if(n===\\"Enter\\")At($);else if(n===\\"Escape\\"||n===\\"Backspace\\"){if(!$&&!S&&F.length<2)return;$||S?($=null,S=null,P()):pe()}else if(n===\\"+\\"||n===\\"=\\")pt(1.25);else if(n===\\"-\\")pt(.8);else if(n===\\"0\\")Ct();else if((n===\\"f\\"||n===\\"F\\")&&!z)Lt();else if(n===\\"]\\"&&y>=0)ot(B+1);else if(n===\\"[\\"&&y>=0)ot(B<0?-1:B-1);else return;t.preventDefault()});const G=(t,n)=>{j(t).onclick=n};G(\\"[data-up]\\",pe),G(\\"[data-fit]\\",Ct),G(\\"[data-zo]\\",()=>pt(.8)),G(\\"[data-zi]\\",()=>pt(1.25)),G(\\"[data-fs]\\",Lt),G(\\"[data-open]\\",()=>At($)),G(\\"[data-next]\\",()=>ot(B+1)),G(\\"[data-prev]\\",()=>ot(B<0?-1:B-1)),G(\\"[data-more]\\",()=>{It.hidden=!It.hidden,xe.setAttribute(\\"aria-expanded\\",String(!It.hidden))}),j(\\"[data-keys]\\").textContent=tt?\\"\\":`Click or arrows choose Enter goes in ${z?\\"Backspace up [ ] step through changes scroll moves ⌘-scroll zooms Esc closes\\":\\"Esc back [ ] step through changes ⌘-scroll zooms F full screen\\"}`;const Yt=()=>{let t=null;const n=i=>{if(!t)t=i;else{let u=0;for(;u<t.length&&t[u]===i[u];)u++;t=t.slice(0,u)}},o=[],l=i=>{o.push(i);for(const u of i.parts)u.sub&&l(u.sub)};l(Q);for(const i of ct)i.fl.length&&n(I(i.sub||i));for(const i of o){for(const u of i.gp)n(u.g?I(u.g):I(i));for(const u of[...i.links.filter(e=>e.st&&e.st!==\\"=\\"),...i.gl])n(u.a.g&&u.a.g===u.b.g?I(u.a.g):I(i));for(const u of i.gm)n(I(u))}for(const i of rt)i.st&&n(I(i));return t&&t.length?t:[Q]},Qt=j(\\"[data-cmps]\\"),Ve=[...X.keys()].map(t=>{const n=X[t].label||`Comparison ${t+1}`,o=D(\\"button\\",n,Qt);return o.setAttribute(\\"aria-pressed\\",\\"false\\"),o.onclick=()=>tn(y===t?-1:t),o}),Xt=()=>{for(const[t,n]of Ve.entries())n.setAttribute(\\"aria-pressed\\",String(t===y))};Qt.hidden=!X.length;function tn(t){if($t(t),Xt(),y>=0)return q(Yt());const n=l=>l.gone||l.kind===\\"part\\"&&!Ft(l);let o=F;for(;o.length>1&&n(o[o.length-1]);)o=o.slice(0,-1);q(o)}let Ut=0,be=0;new ResizeObserver(()=>{if(K.clientWidth===Ut&&(!z||K.clientHeight===be))return;Ut=K.clientWidth,be=K.clientHeight;const t=Ut<560;K.classList.toggle(\\"narrow\\",t),j(t?\\"[data-mcmp]\\":\\".bar\\").insertBefore(Qt,t?null:j(\\".zoom\\")),b&&Ct()}).observe(K);const Y=it.open||{},V=[...Zt];Number.isInteger(Y.changes)&&X[Y.changes]&&($t(Y.changes),Xt());function $e(t){const n=t.gm.find(l=>l.name===Y.at);if(n)return n;const o=t.gp.find(l=>l.path===Y.at);if(o)return o.g||t;for(const l of t.parts){const i=l.sub&&$e(l.sub);if(i)return i}return null}const qt=Y.at===void 0?null:Y.at===\\"\\"?Q:J[Y.at]?xt(J[Y.at]):ft[Y.at]||y>=0&&$e(Q)||null;if(Y.at!==void 0&&!qt&&V.push(`\\"open\\" names ${Y.at}, which is not a part\'s folder or a machine on the map.`),V.length){Bt.hidden=!1,D(\\"p\\",V.length===1?\\"This map has a problem to fix in its map files:\\":`This map has ${V.length} problems to fix in its map files:`,Bt);const t=D(\\"ul\\",\\"\\",Bt);for(const n of V.slice(0,8))D(\\"li\\",n,t);V.length>8&&D(\\"li\\",`and ${V.length-8} more`,t)}function ye(t){return t.kind===\\"lvl\\"?`L:${t.folder}`:t.kind===\\"grp\\"?`G:${t.lvl.folder}/${t.name}`:t.kind===\\"part\\"?`P:${t.path}`:`M:${t.name}`}function en(t){const n=o=>[o,...o.groups,...yt(o),...o.machs,...y<0?[]:o.gm].find(l=>ye(l)===t)||o.parts.reduce((l,i)=>l||i.sub&&n(i.sub),null);return typeof t==\\"string\\"?n(Q):null}function we(){return{place:F.map(ye),changes:y,chosen:$?$.key:null,step:B}}function ke(t){if(!t||typeof t!=\\"object\\")return;const n=Number.isInteger(t.changes)&&X[t.changes]?t.changes:-1;n!==y&&($t(n),Xt());const o=Array.isArray(t.place)?t.place.map(en):[],l=o.filter(Boolean).pop();q(o.length&&o.every(Boolean)?o:l?I(l):y>=0?Yt():[Q]),Number.isInteger(t.step)&&t.step>=0&&H[t.step]?ot(t.step):($=b.nodes.find(i=>i.key===t.chosen)||null,P(),$&&Rt($.el))}if(K.addEventListener(\\"inf-expanded\\",t=>ke(t.detail)),z){ke(Tt);const t=()=>document.activeElement===document.body&&O.focus({preventScroll:!0});t(),window.addEventListener(\\"focus\\",t)}else q(qt?I(qt):y>=0?Yt():[Q])})();"}');
+  const stage = /* @__PURE__ */ JSON.parse('{"style":"[data-inf-stage]{position:relative;pointer-events:none}[data-inf-stage] canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:block}","script":"(function(){\\"use strict\\";const Pe={ring:.8,arcDeg:110,line:1.2,alpha:.6,turnRadPerS:.5},A=Math.PI*2,S=t=>Math.max(0,Math.min(1,t)),K=t=>t*t*(3-2*t),Po=t=>1-(1-t)*(1-t);function yt(t,e,n){const s=(t-e)/n;return s<=0||s>=1?0:Math.sin(s*Math.PI)}function It(t,e,n,s,o){return S((t-e)/n)*(1-S((t-s)/o))}function ce(t){return Math.sin(t*1.7)*.5+Math.sin(t*2.9+1.3)*.3+Math.sin(t*4.7+4.1)*.2}class Et{constructor(e=0,n=3,s=.8){this.freq=n,this.zeta=s,this.x=e}freq;zeta;x;v=0;step(e,n){const s=A*this.freq,o=Math.max(1,Math.ceil(n*s/.5)),i=n/o;for(let r=0;r<o;r++)this.v+=(-2*this.zeta*s*this.v-s*s*(this.x-e))*i,this.x+=this.v*i;return this.x}}class Ao{next=1.5+Math.random()*3;t=-1;again=!1;update(e,n){if(this.t<0)return n||(this.next-=e,this.next<=0&&(this.t=0,this.again=Math.random()<.22)),0;this.t+=e;const s=.16;return this.t>=s?this.again?(this.again=!1,this.t=0,0):(this.t=-1,this.next=2.4+Math.random()*4.2,0):Math.sin(this.t/s*Math.PI)}}const De=2.2;class Ro{sx=new Et(0,De,.9);sy=new Et(0,De,.9);tx=0;ty=0;next=1+Math.random()*2;hold=null;pull=null;update(e){let n,s;if(this.hold)n=this.hold.x,s=this.hold.y;else{if(this.next-=e,this.next<=0){this.next=1.2+Math.random()*2.6;const o=Math.random()*A,i=Math.random()*.7;this.tx=Math.cos(o)*i,this.ty=Math.sin(o)*i*.6,Math.random()<.3&&(this.tx=0,this.ty=0)}n=this.tx,s=this.ty}return this.pull&&(n+=(this.pull.x-n)*this.pull.w,s+=(this.pull.y-s)*this.pull.w),this.sx.step(n,e),this.sy.step(s,e),{x:this.sx.x,y:this.sy.x}}look(e,n){this.hold={x:e,y:n}}free(){this.hold=null}attract(e,n,s){const o=S(s);this.pull=o>0?{x:e,y:n,w:o}:null}setResponse(e){this.sx.freq=e,this.sy.freq=e}}const es={reach:1,gain:1.2,yScale:.85,holdSeconds:2.5,releaseSeconds:1.2,captureSeconds:.25,trackHz:3.2};class vo{px=0;py=0;present=!1;sinceMove=Number.POSITIVE_INFINITY;w=0;tx=0;ty=0;opts;constructor(e={}){this.opts={...es,...e}}configure(e){this.opts={...this.opts,...e}}move(e,n){this.px=e,this.py=n,this.present=!0,this.sinceMove=0}leave(){this.present=!1}update(e){this.sinceMove+=e;const n=this.opts,s=this.present&&this.sinceMove<n.holdSeconds,o=(s?n.captureSeconds:n.releaseSeconds)/3;this.w+=((s?1:0)-this.w)*(1-Math.exp(-e/Math.max(o,.001))),this.w<.001&&(this.w=0);const i=Math.hypot(this.px,this.py);if(i>1e-6){const r=i/Math.max(n.reach,.001),c=r/Math.sqrt(1+r*r)*n.gain;this.tx=this.px/i*c,this.ty=this.py/i*c*n.yScale}else this.tx=0,this.ty=0;return{x:this.tx,y:this.ty,weight:this.w,phase:s?\\"engaged\\":this.present?\\"resting\\":\\"absent\\"}}}const cn={tokenMin:100,tokenMax:5e5,minBoost:.1,maxBoost:1.4,durationMs:2e3,pulses:4,depth:1,glowSpill:.12};function hn(t,e=cn){if(!(t>=0))return 0;const n=t/Math.max(1,e.durationMs);if(n>=1)return 0;const s=n<.07?n/.07*(n/.07)*(3-2*n/.07):1,o=(1-n)**1.7,i=1+e.depth*Math.sin(n*e.pulses*Math.PI*2)*(1-n);return s*o*i}function ln(t,e){return .62+.34*Math.sin(e/103+t*2.17)+.12*Math.sin(e/41+t*4.91)}function Io(t,e,n,s){return Math.max(n,hn(s-t)*e)}const ht={ringPx:40,tiltDeg:40,speedDegS:26,secondRingPastParts:10,partArcPx:30,ringStepPx:26,secondTiltDropDeg:18,firstNodeRad:-.3,secondNodeRad:1.1,collapse:\\"fold\\",crewGapPx:25,gemSpinRadS:.5};function Eo(t){return t.filter(e=>e.state===\\"live\\")}function To(t){if(t.state===\\"done\\")return 1;if(t.share!==void 0)return t.share;const e=t.parts.filter(n=>n.state===\\"done\\").length;return t.parts.length?e/t.parts.length:0}const ns=Math.PI*2,ss=Math.PI/180;function Co(t,e=ht.crewGapPx){if(t<=0)return[];const n=e/ht.crewGapPx,s=t>ht.secondRingPastParts?[Math.ceil(t/2),Math.floor(t/2)]:[t],o=[];let i=0;for(const[r,c]of s.entries()){const a=Math.max(ht.ringPx,c*ht.partArcPx/ns,r>0?i+ht.ringStepPx:0);i=a,o.push({radius:a*n,tilt:Math.max(0,ht.tiltDeg-r*ht.secondTiltDropDeg)*ss,node:r===0?ht.firstNodeRad:ht.secondNodeRad,count:c})}return o}function os(t,e){const n=t.radius*Math.cos(e),s=t.radius*Math.sin(e),o=s*Math.cos(t.tilt),i=Math.cos(t.node),r=Math.sin(t.node);return{x:n*i-o*r,y:n*r+o*i,z:s*Math.sin(t.tilt)}}function No(t,e,n=ht.crewGapPx,s=0){const o=Co(t.length,n),i=new Map,r=s*ht.speedDegS*ss;let c=0;for(const[a,h]of o.entries())for(let l=0;l<h.count;l++){const f=t[c++];if(!f)continue;const u=ns*l/h.count+(a===0?r:.5-r),g=os(h,u);i.set(f.id,{x:e.x+g.x,y:e.y+g.y,z:g.z,ring:a})}return{places:i,rings:o}}const at={startRadiusPx:150,capRadiusPx:256,orbitStepPx:46,seatsPerOrbit:24,firstTiltDeg:42,tiltStepDeg:23,firstNode:-.42,nodeStepDeg:46,speedDegPerSec:8,innerFasterShare:.75,phaseStep:.53},he=Math.PI/180;function is(t){return{radius:at.capRadiusPx-t*at.orbitStepPx,capacity:at.seatsPerOrbit,inclination:8+((at.firstTiltDeg-8+t*at.tiltStepDeg)%74+74)%74,node:at.firstNode+t*at.nodeStepDeg*he,speedDegPerSec:at.speedDegPerSec*(t%2===1?-1:1)*(1+at.innerFasterShare*t),phase:t*at.phaseStep}}const $=[is(0),is(1)];function Fo(t,e){const n=t.length+e.length,s=[];let o=0,i=0;for(let r=0;r<n;r++)(i<e.length&&r>=Math.floor((i+.5)*n/e.length)||o>=t.length)&&i<e.length?s.push(e[i++]):s.push(t[o++]);return s}function Ot(t,e){const n=$[t];if(!n)throw new Error(\\"Unknown orbital plane\\");let s=0;if(e.forEach((r,c)=>{r>0&&(s=c)}),t<s)return n.radius;const o=e[t]??0;if(o<=1)return at.startRadiusPx;const i=at.startRadiusPx+(n.radius-at.startRadiusPx)*(o-1)/(n.capacity-1);return Math.min(n.radius,i)}function as(t,e){const n=$[t];if(!n)throw new Error(\\"Unknown orbital plane\\");return-(e/1e3)*he*n.speedDegPerSec}function rs(t,e,n,s=0){const o=$[t];if(!o)throw new Error(\\"Unknown orbital plane\\");const i=n??o.radius,r=o.inclination*he*(1-s),c=i*Math.cos(e),a=i*Math.sin(e)*Math.cos(r);return{x:c*Math.cos(o.node)-a*Math.sin(o.node),y:c*Math.sin(o.node)+a*Math.cos(o.node),z:i*Math.sin(e)*Math.sin(r)}}const E={threshold:48,innerRadiusPx:92,outerRadiusPx:272,sweepTurns:.725,armSteps:240,tiltDeg:40,node:at.firstNode,armStarts:[.4,.4+Math.PI],speedDegPerSec:8,minGlyphShare:.44,roomGlyphs:.9,glideInMs:1500,shimmer:.25,glideOutMs:600,dust:{motes:520,seed:7,spreadRad:.1,spreadPx:9,spreadGrowPx:18,innerCutPx:70}};function un(t){return t>E.threshold}const pt={threshold:96,web:{ringPx:190,spreadPx:36,depthPx:24,smallShare:.8,fullCrew:300,innerPx:96,outerPx:268,tiltDeg:40,node:at.firstNode,degPerSec:4,startRad:.2,gapRad:.12,knotShare:.5,knotCrew:16,knotSpread:.55,knotDepth:.6,settleMs:450},links:{reachPx:46,perCrewmate:4,bridges:3,bridgeReach:3,fadeFrom:.8,fadeTo:1.12},motion:{driftPx:6,pulseMs:520,programRingPx:16,reviewCirclePx:11},moment:{style:\\"wire\\",durationMs:1800,foldShare:.55,wireFrom:.45,wireReachPx:600,backMs:600}};function cs(t){return t>pt.threshold}const hs=(()=>{const t=E.sweepTurns*2*Math.PI,e=E.outerRadiusPx-E.innerRadiusPx,n=[0];for(let o=1;o<=E.armSteps;o++){const i=E.innerRadiusPx+e*(o-.5)/E.armSteps;n.push((n[o-1]??0)+Math.hypot(e/E.armSteps,i*t/E.armSteps))}const s=n[E.armSteps]??0;return{length:s,turnAt(o){const i=Math.max(0,Math.min(1,o))*s;let r=0,c=E.armSteps;for(;c-r>1;){const h=r+c>>1;(n[h]??0)<i?r=h:c=h}const a=(n[c]??0)-(n[r]??0)||1;return(r+(i-(n[r]??0))/a)/E.armSteps}}})();function ls(t){return-(t/1e3)*he*E.speedDegPerSec}function us(t,e,n,s=1,o=0){const i=hs.turnAt(e),r=(E.armStarts[t%2]??0)+i*E.sweepTurns*2*Math.PI+n,c=(E.innerRadiusPx+(E.outerRadiusPx-E.innerRadiusPx)*i)*s;return fn(r,c,o)}function fn(t,e,n=0){const s=E.tiltDeg*he*(1-n),o=e*Math.cos(t),i=e*Math.sin(t)*Math.cos(s);return{x:o*Math.cos(E.node)-i*Math.sin(E.node),y:o*Math.sin(E.node)+i*Math.cos(E.node),z:e*Math.sin(t)*Math.sin(s)}}function _o(t,e,n,s){if(s<=0)return 1;const o=hs.length/Math.max(1,t)*e*Math.cos(E.tiltDeg*he);return 1+(Math.max(E.minGlyphShare,Math.min(1,o/(n*E.roomGlyphs)))-1)*Math.min(1,s)}const zo=(()=>{let t=E.dust.seed;const e=()=>(t=t*16807%2147483647,(t-1)/2147483646),n=()=>Math.sqrt(-2*Math.log(e()+1e-9))*Math.cos(2*Math.PI*e());return Array.from({length:E.dust.motes},(s,o)=>{const i=e()*1.16-.08;return{arm:o%2,u:i,turn:n()*E.dust.spreadRad,offsetPx:n()*(E.dust.spreadPx+E.dust.spreadGrowPx*Math.abs(i)),sizePx:.5+e(),alpha:.16+e()*.4,twinkle:e()*2*Math.PI,tint:e()}})})(),Ae=Math.PI/180,lt={clearOfOrbitPx:50,edgePx:240,rays:1.4,sideRay:.62,rayWidth:1.15,glow:.22,light:.82,twinkle:.5,twinkleLight:.18,twinkleLength:.12,twinkleRate:1.3,lift:.25,depth:.62,placeRate:6,blendRate:4.5},fs=[-135,45,-45,135],Oo=[.4,.82,.3,.74,.46,.88,.28,.7,.42,.84,.34,.78,.4],Go=[0,1.5,-2,1,-1.5,2,-1,.5,-2,1.5,0,-1,2],Lo=12,Do=11,ds=16,dn=41;function Bo(t,e,n){const s=$[t];if(!s)return 0;const o=e-s.node,i=n*Math.cos(s.inclination*Ae);return n*i/Math.hypot(i*Math.cos(o),n*Math.sin(o))}function jo(t,e){if(t<=0)return{points:[],joins:[]};const n=u=>e.reduce((g,m)=>Math.max(g,Bo(m.plane,u,m.radius)),0)+lt.clearOfOrbitPx,s=u=>lt.edgePx/Math.max(Math.abs(Math.cos(u)),Math.abs(Math.sin(u))),o=u=>s(u*Ae)-n(u*Ae),i=(u,g)=>{let m=u;const d=Math.round((m-45)/90)*90+45;let M=m*Ae,y=n(M),x=s(M);for(let b=0;b<14&&(M=m*Ae,y=n(M),x=s(M),!(x-y>=10));b++)m+=(d-m)*.25;const k=y+g*Math.max(0,x-y);return{x:Math.cos(M)*k,y:Math.sin(M)*k}},r=(u,g,m)=>{let d=u,M=u;for(;d-2>=g&&o(d-2)>=ds;)d-=2;for(;M+2<=m&&o(M+2)>=ds;)M+=2;return[d,M]},c=[],a=[];let h=t;for(const u of fs){const g=c[0],m=u===-45&&g?Math.min(u,Math.max(u-dn,g[1]+14)):u-dn,d=u===-135?-44:u+dn,M=r(u,m,d);c.push(M);const y=Math.min(h,Math.floor((M[1]-M[0])/Do)+1);a.push(y),h-=y}for(let u=0;h>0;u++,h--)a[u%2]=(a[u%2]??0)+1;const l=[],f=[];return fs.forEach((u,g)=>{const[m,d]=c[g]??[u,u],M=a[g]??0;if(M===0)return;const y=Math.min(Lo,(d-m)/Math.max(1,M-1)),x=[];let k=0,b=0;for(let P=0;P<M;P++){const I=u+(b+1)*y<=d+.01,X=u-(k+1)*y>=m-.01;P===0?x.push(0):P%2===1&&I||!X?x.push(++b):x.push(-++k)}const v=Math.min(Math.max(u,m-Math.min(...x)*y),d-Math.max(...x)*y),R=l.length;for(const P of x){const I=((P<0?P-1:P)%13+13)%13;l.push(i(v+P*y+(Go[I]??0)*Math.min(1,y/8),Oo[I]??.5))}const C=x.map((P,I)=>I).sort((P,I)=>(x[P]??0)-(x[I]??0));for(let P=1;P<C.length;P++)f.push([R+(C[P-1]??0),R+(C[P]??0)])}),{points:l,joins:f}}function Wo(t,e,n){return n?0:lt.twinkle*Math.sin(e/1e3*lt.twinkleRate+t*11)}const Pt=1/Math.sqrt(3),$o=[[Pt,Pt,Pt],[Pt,-Pt,-Pt],[-Pt,Pt,-Pt],[-Pt,-Pt,Pt]],Vo=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]],ps=(t,e)=>Math.hypot(t[0]-e[0],t[1]-e[1],t[2]-e[2]),gs=([t,e,n])=>{const s=Math.hypot(t,e,n);return[t/s,e/s,n/s]};function ms(t){let e=Number.POSITIVE_INFINITY;for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)e=Math.min(e,ps(t[s],t[o]));const n=[];for(let s=0;s<t.length;s++)for(let o=s+1;o<t.length;o++)ps(t[s],t[o])<e*1.01&&n.push([s,o]);return n}const Ms=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],pn=(1+Math.sqrt(5))/2,Be=[-1,1].flatMap(t=>[-1,1].flatMap(e=>[[0,t,e*pn],[t,e*pn,0],[e*pn,0,t]].map(gs))),gn=ms(Be);(()=>{const t=[...gn],e=[],n=(s,o)=>e.some(([i,r])=>i===s&&r===o||i===o&&r===s);for(;t.length>0;){let s=0,o=-1;for(const[i,[r,c]]of t.entries()){let a=0;for(let h=0;h<Be.length;h++)n(r,h)&&n(c,h)&&(a+=3);e.some(([h,l])=>h===r||l===r||h===c||l===c)&&a++,a>o&&(o=a,s=i)}e.push(...t.splice(s,1))}return e})();function Ho(){const t=[...Be],e=new Map,n=(c,a)=>{const h=`${Math.min(c,a)}:${Math.max(c,a)}`,l=e.get(h);if(l!==void 0)return l;const f=t[c],u=t[a];return t.push(gs([f[0]+u[0],f[1]+u[1],f[2]+u[2]])),e.set(h,t.length-1),t.length-1},s=new Set(gn.map(([c,a])=>`${c}:${a}`)),o=(c,a)=>s.has(`${Math.min(c,a)}:${Math.max(c,a)}`),i=new Map,r=(c,a)=>i.set(`${Math.min(c,a)}:${Math.max(c,a)}`,[c,a]);for(let c=0;c<12;c++)for(let a=c+1;a<12;a++)for(let h=a+1;h<12;h++){if(!o(c,a)||!o(a,h)||!o(c,h))continue;const l=n(c,a),f=n(a,h),u=n(h,c);for(const[g,m]of[[c,l],[l,a],[a,f],[f,h],[h,u],[u,c],[l,f],[f,u],[u,l]])r(g,m)}return{v:t,e:[...i.values()],ink:[.62,.62,.66*.8],nodes:12}}const ys={v:$o,e:Vo,ink:[1,1,1]},Yo={low:ys,medium:{v:Ms,e:ms(Ms),ink:[.92,.95,.9]},high:{v:Be,e:gn,ink:[.8,.82,.66]},premium:Ho()};function qo(t){return t?Yo[t]:ys}const Yt=[255,244,224],Ko=900,ws=.3;function Dt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function U(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`}function mn(t,e,n=0,s=0,o=0){const i=Math.max(0,Math.min(1,e)),r=Math.max(0,Math.min(1,n)),c=Math.max(0,Math.min(1,s)),a=Math.max(0,Math.min(1,o)),h=.55+.45*i,l=h+(le.strength-h)*r;return{color:Dt(t.accent,t.hot,Math.max(i,r*a)),strength:l+(Bt.wire-l)*c}}const le={strength:.6,ring:.8,arc:1.1,dashes:12,dashShare:.55},Bt={ring:.9,lo:.25,hi:.85,swell:.06,halo:.12,haloReach:1.3,wire:.55,line:1.2};function Uo(t,e,n,s,o){const i=(e.captain??0)*e.alpha*e.unfold;if(i<=.01)return;const r=e.captainBreath??.5,c=e.size*Bt.haloReach,a=Bt.halo*(.4+.6*r)*i;if(a>.005){const l=t.createRadialGradient(n,s,0,n,s,c);l.addColorStop(0,U(o.accent,a)),l.addColorStop(1,U(o.accent,0)),t.fillStyle=l,t.beginPath(),t.arc(n,s,c,0,A),t.fill()}const h=e.size*Bt.ring*(1+Bt.swell*(r-.5));t.globalAlpha=1,t.lineCap=\\"round\\",t.strokeStyle=U(o.accent,(Bt.lo+(Bt.hi-Bt.lo)*r)*i*o.boost),t.lineWidth=Bt.line,t.beginPath(),t.arc(n,s,h,0,A),t.stroke()}function Xo(t,e,n,s,o){const i=(e.wait??0)*e.alpha*e.unfold;if(i<=.01)return;if(e.batch){const a=Pe.arcDeg*Math.PI/360,h=e.batchTurn??0;t.globalAlpha=1,t.lineCap=\\"round\\",t.lineWidth=Pe.line,t.strokeStyle=U(o.accent,Pe.alpha*i*o.boost);for(const l of[0,Math.PI])t.beginPath(),t.arc(n,s,e.size*Pe.ring,l-a+h,l+a+h),t.stroke();return}const r=e.size*le.ring,c=A*r/le.dashes;t.lineCap=\\"butt\\",t.globalAlpha=1,t.strokeStyle=U(o.accent,(e.waitArc===void 0?.6:.3)*i*o.boost),t.lineWidth=1,t.setLineDash([c*le.dashShare,c*(1-le.dashShare)]),t.beginPath(),t.arc(n,s,r,0,A),t.stroke(),t.setLineDash([]),e.waitArc!==void 0&&(t.lineCap=\\"round\\",t.strokeStyle=U(Dt(o.accent,Yt,.2),.9*i),t.lineWidth=1.4,t.beginPath(),t.arc(n,s,r,e.waitArc,e.waitArc+le.arc),t.stroke())}function Qo(t,e){return Dt(mn(e,t.work,t.wait,t.captain,t.job).color,Yt,lt.lift)}function Zo(t,e,n,s,o){const i=(e.star??0)*e.alpha*e.unfold;if(i<=.01)return;const r=e.twinkle??0,c=Qo(e,o),a=i*(lt.light+lt.twinkleLight*r)*o.boost,h=e.size,l=lt.rays*h*(1+lt.twinkleLength*r);t.globalAlpha=1;const f=t.createRadialGradient(n,s,0,n,s,h);f.addColorStop(0,U(c,lt.glow*a)),f.addColorStop(1,U(c,0)),t.fillStyle=f,t.beginPath(),t.arc(n,s,h,0,A),t.fill();const u=lt.rayWidth;for(const[g,m,d]of[[0,-1,1],[0,1,1],[-1,0,lt.sideRay],[1,0,lt.sideRay]]){const M=n+g*l*d,y=s+m*l*d,x=t.createLinearGradient(n,s,M,y);x.addColorStop(0,U(c,a)),x.addColorStop(.4,U(c,a*.5)),x.addColorStop(1,U(c,0)),t.fillStyle=x,t.beginPath(),t.moveTo(n-m*u,s+g*u),t.lineTo(M,y),t.lineTo(n+m*u,s-g*u),t.closePath(),t.fill()}}function Jo(t){return Dt(t.accent,Yt,.4)}function ti(t,e,n,s,o,i){const r=Dt(mn(i,n.work,n.wait,n.captain,n.job).color,Yt,.25),c=e.length-1;t.lineCap=\\"round\\";for(let a=0;a<c;a++){const h=e[a],l=e[a+1];if(!h||!l)continue;const f=1-a/c;t.strokeStyle=U(r,.42*f*f*n.alpha*n.unfold*i.boost),t.lineWidth=Math.max(.6,n.size*.2*f),t.beginPath(),t.moveTo(s+h.x,o+h.y),t.lineTo(s+l.x,o+l.y),t.stroke()}}function xs(t,e,n,s,o,i){const r=e.nudge>.001?e.nudge*3:0,c=n+e.x+(r?ce(i/1e3*14+e.seed)*r:0),a=s+e.y+(r?ce(i/1e3*13+e.seed*1.7)*r:0),h=e.size,l=h*.4,f=Jo(o);if(e.streak&&e.unfold>.01&&ti(t,e.streak,e,n,s,o),e.spark>.01){for(let W=0;W<e.trail.length;W++){const j=e.trail[W];j&&(t.fillStyle=U(f,(.55-W*.15)*e.spark*e.alpha),t.beginPath(),t.arc(n+j.x,s+j.y,(2.2-W*.4)*(h/30),0,A),t.fill())}const T=2.8*e.spark*(h/30)+.6,B=t.createRadialGradient(c,a,0,c,a,T*4);B.addColorStop(0,U(o.accent,.35*e.spark*e.alpha)),B.addColorStop(1,U(o.accent,0)),t.fillStyle=B,t.beginPath(),t.arc(c,a,T*4,0,A),t.fill(),t.fillStyle=U(f,.95*e.spark*e.alpha),t.beginPath(),t.arc(c,a,T,0,A),t.fill()}if(e.unfold<=.01)return;Zo(t,e,c,a,o),Uo(t,e,c,a,o),Xo(t,e,c,a,o);const u=e.work,g=e.flicker,m=mn(o,u,e.wait,e.captain,e.job),d=g*cn.glowSpill,M=(.14*u+.5*d)*e.alpha*e.unfold,y=h*(.95+.2*d);if(M>.005){const T=t.createRadialGradient(c,a,0,c,a,y);T.addColorStop(0,U(m.color,M)),T.addColorStop(1,U(m.color,0)),t.fillStyle=T,t.beginPath(),t.arc(c,a,y,0,A),t.fill()}const x=Dt(m.color,Yt,Math.min(1,e.flash*.5+d*.4)),k=Math.cos(e.spin),b=Math.sin(e.spin),v=Math.cos(e.spin*.6),R=Math.sin(e.spin*.6),C=e.unfold,P=qo(e.tier),[I,X,wt]=P.ink,G=P.v.map(([T,B,W])=>{const j=T*k-W*b,q=T*b+W*k,p=B*v-q*R,_=3/(3-(B*R+q*v));return[c+j*_*l*C,a+p*_*l*C,_]}),L=m.strength*e.alpha*o.boost,ut=Math.max(1,Math.min(1.6,1.4*(h/30)))*X;t.lineWidth=ut,t.lineCap=\\"round\\",t.strokeStyle=U(x,1);const gt=Math.floor(e.seed*8);for(let T=0;T<P.e.length;T++){const[B,W]=P.e[T],j=G[B],q=G[W];if(!j||!q)continue;let p=Math.max(.35,Math.min(.9,.4+((j[2]+q[2])/2-.85)*.9))*L*I;if(g>0){const O=g*ln(T+gt,i);t.strokeStyle=U(Dt(x,Yt,Math.min(1,O*.7)),1),p*=1+.9*O}t.globalAlpha=Math.min(1,p),t.beginPath(),t.moveTo(j[0],j[1]),t.lineTo(q[0],q[1]),t.stroke()}if(u>.05&&C>.9){const T=i/Ko+e.seed,B=T-Math.floor(T);if(B<ws){const W=Math.sin(B/ws*Math.PI)*u*e.alpha,j=P.e[Math.floor(T)%P.e.length],q=j?G[j[0]]:void 0,p=j?G[j[1]]:void 0;q&&p&&(t.globalAlpha=W,t.strokeStyle=U(Dt(m.color,Yt,.75),1),t.lineWidth=ut*.6,t.beginPath(),t.moveTo(q[0],q[1]),t.lineTo(p[0],p[1]),t.stroke(),t.lineWidth=ut)}}t.fillStyle=U(x,1);const rt=P.nodes??G.length;for(let T=0;T<rt;T++){const B=G[T];if(!B)continue;let W=1+.5*u*Math.max(0,Math.sin(i/300+T*1.3+e.seed)),j=Math.max(.5,Math.min(1,.5+(B[2]-.85)*.8))*L*I;if(g>0){const q=g*ln(T+gt+20,i);t.fillStyle=U(Dt(x,Yt,Math.min(1,q*.6)),1),W+=.15*g,j*=1+.45*q}t.globalAlpha=Math.min(1,j),t.beginPath(),t.arc(B[0],B[1],1.2*(h/28)*W*(.4+.6*C)*wt,0,A),t.fill()}t.globalAlpha=1}const Re={radiusPx:64,degPerSec:24,maxCompanions:3},Mn={durationMs:6e3,warpSpeed:1},Zt={inAt:.03,inFor:.17,outAt:.8,outFor:.16,jumpAt:.14,exitAt:.78},ei={tunnel:9,sphere:5,corkscrew:4},ni=t=>It(t,Zt.inAt,Zt.inFor,Zt.outAt,Zt.outFor);function si(t){const e=K(S((t-Zt.inAt)/.11))*.16,n=K(S((t-Zt.jumpAt)/.07));return(e+.84*n)*(1-K(S((t-Zt.exitAt)/.09)))}const bs=1.15,je=600;(()=>{const t=new Float64Array(je+1),e=Mn.durationMs/1e3;let n=0;for(let s=1;s<=je;s++)n+=si((s-.5)/je)*bs*Mn.warpSpeed*e/je,t[s]=n;return t})();const oi=(t,e)=>1+ei[t]*bs*Mn.warpSpeed*e;function ii(t,e){const n=ni(t);return e*1.12*K(S(n*1.4))*(1+.22*yt(t,.45,.13))}const ai=(t,e)=>Math.sqrt((e*1.3)**2+.72*t*t),ri=.3;function ci(t,e,n){const o=-(64+Math.min(35,253/Math.max(e,1))*t),i=ai(o,n.coreR)*.62,r=n.tv*2.2+n.t*.8-t*Math.min(.78,9/Math.max(e,1));return{x:o+ri*i*Math.sin(r),y:-i*Math.cos(r),z:Math.sin(r)}}const hi=(t,e)=>[ce(t*14+e*3.1),ce(t*13+e*5.7)];function li(t,e){const n=$[t];if(!n)throw new Error(\\"Unknown orbital plane\\");const s=n.inclination*Math.PI/180,o=Math.cos(n.node),i=Math.sin(n.node),r=[o*Math.cos(e)-i*Math.cos(s)*Math.sin(e),i*Math.cos(e)+o*Math.cos(s)*Math.sin(e),Math.sin(s)*Math.sin(e)],c=[i*Math.sin(s),-o*Math.sin(s),Math.cos(s)];return{radial:r,normal:c}}function ui(t,e,n,s=Re.radiusPx){const{radial:o,normal:i}=li(t,e);return[s*(o[0]*Math.cos(n)+i[0]*Math.sin(n)),s*(o[1]*Math.cos(n)+i[1]*Math.sin(n)),s*(o[2]*Math.cos(n)+i[2]*Math.sin(n))]}function fi(t,e,n,s){const o=s?0:n/1e3*(Math.PI/180)*Re.degPerSec;return 1.2+t/Math.max(1,e)*Math.PI*2+o}function di(t,e,n){const s=new Map(t);for(const[i,r]of e){const c=s.get(r);if(c?.blockerId!==i&&!c?.arrows.includes(i))continue;const a=c.arrows.filter(h=>h!==i);c.mode===\\"tether\\"&&a.length>0?s.set(r,{...c,arrows:a}):s.delete(r)}const o=new Map;for(const[i,r]of e){if(s.has(i)||i===r||!n(i)||!n(r))continue;const c=o.get(r)??[];c.push(i),o.set(r,c)}for(const[i,r]of o){r.sort();const c=[...s.values()].filter(f=>f.mode===\\"satellite\\"&&f.blockerId===i).sort((f,u)=>f.index-u.index),a=c.length+r.length,l=!(s.get(i)?.mode===\\"satellite\\")&&a<=Re.maxCompanions;if(l)for(const[f,u]of c.entries())s.set(u.waiterId,{...u,index:f,count:a});r.forEach((f,u)=>{s.set(f,{waiterId:f,mode:l?\\"satellite\\":\\"tether\\",blockerId:i,index:c.length+u,count:l?a:1,arrows:[i]})})}return s}function pi(t,e){for(const[n,s]of t)e.has(n)?s.arrows.length>0?t.set(n,{...s,mode:\\"tether\\",index:0,count:1}):t.delete(n):s.mode===\\"satellite\\"&&e.has(s.blockerId)&&t.set(n,{...s,mode:\\"tether\\",index:0,count:1})}function gi(t){const{cues:e,seats:n,scenes:s,crew:o,now:i,settled:r}=t,c=new Map,a=new Map,h=new Set(n.keys()),l=new Map,f=[];for(const[u,g]of e){if(g.mode!==\\"satellite\\"||t.blending){c.set(u,{x:0,y:0,z:0,arrows:g.arrows});continue}const m=a.get(g.blockerId)??[];m.push(u),a.set(g.blockerId,m)}for(const[u,g]of a){const m=o.get(u),d=m?s.get(u):void 0;if(m?.phase!==\\"orbiting\\"||!d){for(const x of g)c.set(x,{x:0,y:0,z:0,arrows:[u]});continue}const M=g.flatMap(x=>{const k=e.get(x),b=o.get(x);if(!k||!b||b.phase!==\\"orbiting\\")return[];const v=ui(m.plane,m.angle.x,fi(k.index,k.count,i,r),Re.radiusPx*(t.circle?.(m.plane)??1));return[{id:x,x:d.x+v[0],y:d.y+v[1],z:v[2]}]}),y=!g.some(x=>t.fallback.has(x))&&M.length===g.length;if(!y)f.push(...g);else for(const x of g)h.add(x),l.set(x,{blocker:u,origin:{x:d.x,y:d.y,z:d.z}});for(const x of g){const k=M.find(v=>v.id===x),b=s.get(x);c.set(x,y&&k&&b?{x:k.x-b.x,y:k.y-b.y,z:k.z-(b.z??0),arrows:[u]}:{x:0,y:0,z:0,arrows:[u]})}}for(const[u,g]of n){const m=s.get(u);m&&c.set(u,{x:g.x-m.x,y:g.y-m.y,z:g.z-m.z,arrows:e.get(u)?.arrows??[]})}return{wanted:c,offMain:h,circleBases:l,failed:f}}function yn(t){let e=2166136261;for(let n=0;n<t.length;n++)e^=t.charCodeAt(n),e=Math.imul(e,16777619);return e>>>0}function Tt(t,e){let n=Math.imul(t+1,374761393)^Math.imul(e+7,668265263);return n=Math.imul(n^n>>>13,1274126177),n^=n>>>16,n=Math.imul(n^n>>>15,2246822519),n^=n>>>13,(n>>>0)/4294967296}function wn(t,e){const n=Math.max(1e-7,Tt(t,e)),s=Tt(t,e+101),o=Math.sqrt(-2*Math.log(n))*Math.cos(A*s);return Math.max(-2.4,Math.min(2.4,o))}const ve=(t,e,n)=>{const s=S((n-t)/(e-t));return s*s*(3-2*s)};function ks(t){return[...new Set(t.map(n=>n.project))].sort((n,s)=>n===\\"\\"?1:s===\\"\\"||n<s?-1:n>s?1:0)}function mi(t){const e=pt.web,n=new Map,s=t.length;if(s===0)return n;const o=ks(t),i=o.length>1?e.gapRad:0,r=e.smallShare+(1-e.smallShare)*S((s-pt.threshold)/Math.max(1,e.fullCrew-pt.threshold)),c=A-o.length*i,a=e.ringPx*r;let h=e.startRad;for(const l of o){const f=t.filter(M=>M.project===l).map(M=>({key:M.key,seed:yn(M.key)})).sort((M,y)=>M.seed-y.seed||(M.key<y.key?-1:1)),u=c*f.length/s,g=Math.max(1,Math.round(f.length/e.knotCrew)),m=yn(`project:${l}`),d=f.filter(M=>Tt(M.seed,15)>=e.knotShare).sort((M,y)=>Tt(M.seed,11)-Tt(y.seed,11));for(const M of f){const y=d.indexOf(M);let x,k=1,b=1;if(y>=0)x=(y+.5+.8*(Tt(M.seed,12)-.5))/d.length;else{const C=Math.floor(Tt(M.seed,16)*g);x=(C+.5+.5*(Tt(m,40+C)-.5))/g+wn(M.seed,17)*9/Math.max(40,u*a),k=e.knotSpread,b=e.knotDepth}const v=h+S(x)*u,R=Math.max(e.innerPx,Math.min(e.outerPx,a+wn(M.seed,13)*e.spreadPx*r*k));n.set(M.key,{x:R*Math.cos(v),y:R*Math.sin(v),h:wn(M.seed,14)*e.depthPx*b})}h+=u+i}return n}const Ss=(t,e)=>Math.hypot(t.x-e.x,t.y-e.y,t.h-e.h);function Mi(t,e){const n=pt.links,s=[],o=new Set,r=ks(t).map(a=>t.filter(h=>h.project===a&&h.linked&&e.has(h.key))).filter(a=>a.length>0);for(const a of r)for(const h of a){const l=e.get(h.key),f=[];for(const u of a){if(u===h)continue;const g=Ss(l,e.get(u.key));g<=n.reachPx&&f.push({d:g,key:u.key})}f.sort((u,g)=>u.d-g.d||(u.key<g.key?-1:1));for(const{key:u}of f.slice(0,n.perCrewmate)){const g=h.key<u?`${h.key}\\n${u}`:`${u}\\n${h.key}`;o.has(g)||(o.add(g),s.push({a:h.key,b:u,kind:\\"mesh\\"}))}}if(r.length<2)return s;const c=r.length===2?1:r.length;for(let a=0;a<c;a++){const h=r[a]??[],l=r[(a+1)%r.length]??[],f=[];for(const u of h)for(const g of l){const m=Ss(e.get(u.key),e.get(g.key));m<=n.reachPx*n.bridgeReach&&f.push({d:m,a:u.key,b:g.key})}f.sort((u,g)=>u.d-g.d);for(const{a:u,b:g}of f.slice(0,n.bridges))s.push({a:u,b:g,kind:\\"bridge\\"})}return s}function yi(t,e,n=0){const s=pt.web,o=s.tiltDeg*(Math.PI/180)*(1-n),i=t.x*Math.cos(e)-t.y*Math.sin(e),r=t.x*Math.sin(e)+t.y*Math.cos(e),c=r*Math.cos(o)-t.h*Math.sin(o),a=r*Math.sin(o)+t.h*Math.cos(o);return{x:i*Math.cos(s.node)-c*Math.sin(s.node),y:i*Math.sin(s.node)+c*Math.cos(s.node),z:a}}function Ps(t){return-(t/1e3)*(Math.PI/180)*pt.web.degPerSec}function wi(t,e){if(t.length!==e.length)return!1;for(let n=0;n<t.length;n++){const s=t[n],o=e[n];if(!s||!o||s.key!==o.key||s.project!==o.project||s.linked!==o.linked)return!1}return!0}class xi{blend=0;on=!1;from=0;at=Number.NEGATIVE_INFINITY;style=\\"glide\\";origin=null;progress=1;settled=!0;time=0;flatten=0;live=new Map;targets=new Map;edges=[];layoutKey=\\"\\";lastMembers=[];flashes=new Map;neighbours=new Map;advance(e,n,s,o,i){if(this.settled=i.settled,this.time=i.time,this.flatten=i.flatten,this.step(n,s,o,i.now,i.settled),!this.on&&this.blend<=0){this.live.size>0&&(this.live.clear(),this.targets.clear(),this.edges=[],this.layoutKey=\\"\\",this.lastMembers=[],this.flashes.clear(),this.neighbours.clear());return}if(!wi(e,this.lastMembers)){this.lastMembers=e.map(h=>({...h}));const a=e.map(h=>`${h.key}\\t${h.project}\\t${h.linked?1:0}`).sort().join(`\\n`);a!==this.layoutKey&&(this.layoutKey=a,this.targets=mi(e),this.edges=Mi(e,this.targets))}const r=i.settled?1:1-Math.exp(-i.dt/(pt.web.settleMs/1e3));for(const a of e){const h=this.targets.get(a.key);if(!h)continue;const l=this.live.get(a.key);if(!l){this.live.set(a.key,{place:{...h},seed:yn(a.key),working:a.working,mark:a.key.startsWith(\\"mark:\\")});continue}l.working=a.working,l.place.x+=(h.x-l.place.x)*r,l.place.y+=(h.y-l.place.y)*r,l.place.h+=(h.h-l.place.h)*r}const c=i.settled||!this.on?0:Math.exp(-i.dt/.35);for(const[a,h]of this.flashes){const l=h*c;l<.01?this.flashes.delete(a):this.flashes.set(a,l)}}step(e,n,s,o,i){const r=cs(e),c=pt.moment;if(i){this.on=r,this.blend=this.from=r?1:0,this.at=Number.NEGATIVE_INFINITY,this.progress=1,this.origin=null;return}const a=r&&!this.on&&!cs(n);r!==this.on&&!a&&(this.on=r,this.from=this.blend,this.at=o,this.style=r?c.style:\\"glide\\",this.origin=r?s:null);const h=this.on?c.durationMs:c.backMs;this.progress=S((o-this.at)/h);const l=this.on?1:0,f=this.on&&this.style===\\"wire\\"?S(this.progress/c.foldShare):this.progress;this.blend=this.from+(l-this.from)*f}get wiring(){return this.on&&this.style===\\"wire\\"&&this.progress<1}forget(e){this.live.delete(e),this.flashes.delete(e)}scene(e,n=1){const s=this.live.get(e);if(!s)return null;const o=this.settled?0:pt.motion.driftPx*(s.mark?.5:1),i=s.working||s.mark?.32:.14,r=this.time/1e3,c=h=>o*Math.sin(r*i*(.6+Tt(s.seed,23+h)*.8)+Tt(s.seed,20+h)*A),a=yi({x:(s.place.x+c(0))*n,y:(s.place.y+c(1))*n,h:(s.place.h+c(2))*n},this.settled?Ps(0):Ps(this.time),this.flatten);return{...a,depth:.5+a.z/512}}share(e){const n=this.live.get(e);return!n||this.blend<=0?0:this.blend>=1?1:S((this.blend-.25*Tt(n.seed,31))/.75)}blendScene(e,n,s){const o=K(this.share(n));if(o<=0)return e;const i=this.scene(n,s);if(!i)return e;if(o>=1)return i;const r=Math.atan2(e.y,e.x);let c=Math.atan2(i.y,i.x)-r;for(;c>Math.PI;)c-=A;for(;c<-Math.PI;)c+=A;const a=Math.hypot(e.x,e.y),h=a+(Math.hypot(i.x,i.y)-a)*o,l=r+c*o;return{x:h*Math.cos(l),y:h*Math.sin(l),z:e.z+(i.z-e.z)*o,depth:e.depth+(i.depth-e.depth)*o}}crewFrame(e){return this.blend<=0?{}:{web:{blend:this.blend,flash:this.flashes.get(e)??0}}}links(){if(this.neighbours.clear(),this.blend<=.02)return[];const e=pt.links,n=pt.moment,o=this.wiring&&this.origin?this.scene(this.origin):null,i=ve(n.wireFrom,1,this.progress)*n.wireReachPx,r=this.on&&this.progress<1,c=ve(.8,1,this.blend),a=[],h=new Map,l=f=>{let u=h.get(f);return u===void 0&&(u=this.scene(f),h.set(f,u)),u};for(const f of this.edges){const u=l(f.a),g=l(f.b);if(!u||!g)continue;const m=f.kind===\\"bridge\\"?e.reachPx*e.bridgeReach:e.reachPx,d=1-ve(m*e.fadeFrom,m*e.fadeTo,Math.hypot(u.x-g.x,u.y-g.y,u.z-g.z));if(d<=.01)continue;let M=d*c;if(o){const y=Math.hypot((u.x+g.x)/2-o.x,(u.y+g.y)/2-o.y,(u.z+g.z)/2-o.z);M*=ve(y-24,y+24,i),Math.abs(i-y)<20&&(this.flashes.set(f.a,Math.max(this.flashes.get(f.a)??0,.75)),this.flashes.set(f.b,Math.max(this.flashes.get(f.b)??0,.75)))}else M*=r?ve(.6,1,this.progress):this.blend;M<.01||(f.kind===\\"mesh\\"&&d>.5&&(this.neighbours.set(f.a,[...this.neighbours.get(f.a)??[],f.b]),this.neighbours.set(f.b,[...this.neighbours.get(f.b)??[],f.a])),a.push({fromId:f.a,toId:f.b,kind:f.kind,light:M}))}return a}pulses(e,n,s){const o=pt.motion;if(this.settled||this.blend<.9)return[];if(n<0||n>=o.pulseMs||s<=0)return[];const i=n/o.pulseMs;return(this.neighbours.get(e)??[]).map(r=>({fromId:e,toId:r,t:i,strength:s}))}edgeList(){return this.edges}}function As(t,e,n){const s=$[e]?.speedDegPerSec??E.speedDegPerSec;return{key:t,offset:n*E.speedDegPerSec/s}}const Rs=t=>(t%A+A)%A;class bi{constructor(e){this.glyph=e}glyph;blend=0;shimmer=0;large=!1;from=0;at=Number.NEGATIVE_INFINITY;along=new Map;first=[];cuts=[];seatCounts=[];tick={now:0,settled:!0,dt:0,time:0,counts:[],mix:1};advance(e,n,s){this.tick=s;const o=!this.large&&!s.settled&&un(e.length)&&!un(e.reduce((i,r)=>i+ +(r.phase!==\\"spawning\\"),0));this.step(e.length,o,s.now,s.settled),this.large||this.blend>0?this.seat(n(),s.dt,s.settled):this.first.length&&(this.along.clear(),this.first=[],this.cuts=[],this.seatCounts=[])}blendScene(e,n,s,o,i,r){const c=this.blend*r;if(c<=0)return e;const a=Math.max(0,Math.min($.length-1,Math.floor(n))),h=Math.min($.length-1,a+1),l=S(n-a),f=Ot(a,this.tick.counts),u=Ot(h,this.tick.counts),g=f+(u-f)*l||1,m=this.scene(n,this.alongOf(o.key),this.tick.time,o.offset,s/g,i);return{x:e.x+(m.x-e.x)*c,y:e.y+(m.y-e.y)*c,z:e.z+(m.z-e.z)*c,depth:e.depth+(m.depth-e.depth)*c}}rimPoint(e,n,s,o,i){const r=this.blend*o;if(r<=0)return e;const c=Ot(0,this.tick.counts)||1,a=fn(n,E.outerRadiusPx*s/c,i);return{x:e.x+(a.x-e.x)*r,y:e.y+(a.y-e.y)*r,z:e.z+(a.z-e.z)*r,depth:e.depth}}glyphShare(e,n){return _o(this.seats(e),this.glyph.share,this.glyph.px,n)}circleShare(e){return this.glyphShare(e,this.blend*this.tick.mix)}crewFrame(e,n){return n>0?{galaxy:{blend:n,seats:this.seats(e)}}:{}}frame(e,n,s,o){if(e<=0)return{};const i=o({x:0,y:0,depth:.5}),r=o({x:1,y:0,depth:.5}),c=Math.hypot(r.x-i.x,r.y-i.y)||1;return{galaxy:{blend:e,dust:this.dust(e,this.tick.time,n,s,c,o)}}}step(e,n,s,o){const i=un(e);if(o){this.large=i,this.from=this.blend=i?1:0,this.at=Number.NEGATIVE_INFINITY,this.shimmer=0;return}if(i!==this.large&&(!i||!n)&&(this.large=i,this.from=this.blend,this.at=s),this.large){const r=S((s-this.at)/E.glideInMs);this.blend=this.from+(1-this.from)*K(r),this.shimmer=this.from<1?E.shimmer*Math.sin(Math.PI*r):0}else this.blend=this.from*(1-K(S((s-this.at)/E.glideOutMs))),this.shimmer=0}seat(e,n,s){this.seatCounts=e.map(o=>o.length),e.forEach((o,i)=>{if(o.length===0){this.first[i]=void 0;return}const c=o.find(h=>h.key===this.first[i])?.slot??this.cuts[i]??$[i]?.phase??0,a=[...o].sort((h,l)=>Rs(h.slot-c)-Rs(l.slot-c));this.first[i]=a[0]?.key,this.cuts[i]=a[0]?.slot??c,a.forEach((h,l)=>{const f=(l+.5)/a.length,u=this.along.get(h.key);u?s?(u.x=f,u.v=0):u.step(f,n):this.along.set(h.key,new Et(f,.8,1))})})}forget(e){return this.along.delete(e)}alongOf(e){return this.along.get(e)?.x??.5}seats(e){return this.seatCounts[e]??0}scene(e,n,s,o,i,r){const c=ls(s)+o,a=Math.max(0,Math.min($.length-1,Math.floor(e))),h=Math.min($.length-1,a+1),l=S(e-a),f=us(a,n,c,i,r),u=l===0?f:us(h,n,c,i,r),g=f.z+(u.z-f.z)*l;return{x:f.x+(u.x-f.x)*l,y:f.y+(u.y-f.y)*l,z:g,depth:.5+g/512}}dust(e,n,s,o,i,r){if(e<.01)return[];const c=E.sweepTurns*A,a=E.outerRadiusPx-E.innerRadiusPx,h=ls(n),l=[];for(const f of zo){const u=E.innerRadiusPx+a*f.u+f.offsetPx;if(u<E.dust.innerCutPx)continue;const g=(E.armStarts[f.arm]??0)+f.u*c+h+f.turn,m=fn(g,u),d=r({x:m.x,y:m.y,depth:.5+m.z/512}),M=o?1:.75+.25*Math.sin(s/1e3*1.3+f.twinkle);l.push({x:d.x,y:d.y,size:f.sizePx*Math.max(.6,i),alpha:f.alpha*e*M,tint:f.tint})}return l}}const Jt={shower:{durationMs:6500,meteors:50,trail:1,wish:!0},storm:{durationMs:6500,meteors:200,trail:1},fireball:{durationMs:7e3,fragments:30,trail:1},stars:90,crewLight:.6,reachPx:276},D={radiant:[.5,-.62],showerFrom:.15,showerFor:.66,brightAt:.5,brightFor:.16,stormDeg:118,stormFrom:.09,stormFor:.72,landAt:.58,landSpread:.22,landFor:.06,from:[-1.05,-.5],to:[1.05,.22],crossAt:.2,crossFor:.44,flares:[[.36,.5],[.58,.7],[.86,1]]},H=Jt.reachPx,ki=280*.27,vs=H*1.2,Si=t=>t-Math.floor(t),Ie=(t,e=1e6)=>Math.round(t*e)/e,te=t=>Object.fromEntries(Object.entries(t).map(([e,n])=>[e,typeof n==\\"number\\"?Ie(n):n])),F=(t,e)=>Ie(Si(Math.sin(t*127.1+e*311.7)*43758.5453),1e4),Pi=t=>Jt[t].durationMs/1e3,xn=(t,e)=>1-K(S((Math.hypot(t,e)/H-.72)/.28)),We=[Ie(Math.cos(D.stormDeg*Math.PI/180)),Ie(Math.sin(D.stormDeg*Math.PI/180))],Ai=(()=>{const t=[],e=D.radiant[0]*H,n=D.radiant[1]*H;for(let a=0;a<Jt.shower.meteors;a++){const h=H*Math.sqrt(F(a,51))*.96,l=F(a,52)*A,f=Math.cos(l)*h,u=Math.sin(l)*h,g=Math.hypot(f-e,u-n)||1,m=(f-e)/g,d=(u-n)/g,M=18.7+g*(.5+.45*F(a,53)),y=F(a,55)**2.2;t.push({x0:f-m*M/2,y0:u-d*M/2,ux:m,uy:d,L:M,t0:a===0?.085:a===1?.885:D.showerFrom+D.showerFor*((F(a,56)+F(a,57))/2)**.9,life:.45+.5*F(a,54),lifeF:0,mag:.5+.7*y,w:1.6+2*y,flare:y>.45?.5:0,linger:y>.4?.4+.7*y:0,near:!1})}const s=.33*H,o=-.5*H,i=-.66*H,r=.36*H,c=Math.hypot(i-s,r-o);return t.push({x0:s,y0:o,ux:(i-s)/c,uy:(r-o)/c,L:c,t0:D.brightAt,life:1,lifeF:D.brightFor,mag:1.5,w:4.6,flare:.9,linger:1.3,near:!1}),t.map(te)})(),$e=(t,e,n,s)=>t===0?e:t===1?n:s,Ri=(()=>{const t=[],e=-We[0]*H*5,n=-We[1]*H*5;for(let s=0;s<Jt.storm.meteors;s++){const o=F(s,61),i=o<.58?0:o<.9?1:2,r=F(s,64),c=H*Math.sqrt(F(s,62)),a=F(s,63)*A;let h=Math.cos(a)*c,l=Math.sin(a)*c;const f=Math.hypot(h-e,l-n),u=(h-e)/f,g=(l-n)/f;if(i===2){const d=h*-g+l*u,M=ki*1.25;if(Math.abs(d)<M){const y=(d<0?-M:M)-d;h+=-g*y,l+=u*y}}const m=H*$e(i,.36+.26*r,.6+.4*r,1+.5*r);t.push({x0:h-u*m/2,y0:l-g*m/2,ux:u,uy:g,L:m,t0:D.stormFrom+D.stormFor*((F(s,65)+F(s,66))/2),life:$e(i,.6+.3*r,.44+.2*r,.32+.14*r),lifeF:0,mag:$e(i,.42+.22*r,.62+.3*r,.95+.3*r),w:$e(i,1.3,2,3),flare:0,linger:i===2?.35:0,near:i===2})}return t.map(te)})(),At=(()=>{const t=D.from[0]*H,e=D.from[1]*H,n=Math.hypot(D.to[0]-D.from[0],D.to[1]-D.from[1])*H;return te({x0:t,y0:e,len:n,ux:(D.to[0]-D.from[0])*H/n,uy:(D.to[1]-D.from[1])*H/n})})();[[.07,-.42,.5,.5],[.135,.3,.42,.42],[.76,.2,.46,.5]].map(([t,e,n,s])=>({x0:-At.ux*n*H*.5-At.uy*e*H,y0:-At.uy*n*H*.5+At.ux*e*H,ux:At.ux,uy:At.uy,L:n*H,t0:t,life:.55,lifeF:0,mag:s,w:1.3,flare:0,linger:0,near:!1})).map(te),Array.from({length:Jt.fireball.fragments},(t,e)=>{const n=F(e,71);return{u:n<.2?.36+.03*F(e,72):n<.4?.58+.03*F(e,72):.14+.7*F(e,72),v:.82+.18*F(e,73),drag:.9+1.6*F(e,74),side:(F(e,75)-.5)*2*(8+20*F(e,76)),life:.8+.9*F(e,77),w:1.4+1.7*F(e,78),a:.65+.35*F(e,79),turn:0}}).map(te),Array.from({length:9},(t,e)=>({u:D.flares[2][0],v:.6+.7*F(e,82),drag:2,side:0,life:.6+.6*F(e,83),w:1.4+1.4*F(e,84),a:1,turn:(F(e,81)-.5)*.8})).map(te),Array.from({length:Math.floor(At.len/1.5)+1},(t,e)=>[Ie(F(e,85)*2-1),F(e,86),F(e,87),F(e,88)]),Array.from({length:Jt.stars},(t,e)=>{const n=H*Math.sqrt(F(e,91))*.98,s=F(e,92)*A;return te({x:Math.cos(s)*n,y:Math.sin(s)*n,m:F(e,93)**3})});function vi(t,e,n){const s=t.lifeF?t.lifeF*n:t.life,o=(e-t.t0)*n/s;if(o<=0)return null;const i=o<1?t.L*o*(1.12-.12*o):t.L,r=o<1?S(o/.1)*(.8+.2*Math.sin(o*Math.PI))*(1-S((o-.88)/.12))+t.flare*yt(o,.66,.3):0;return{x:t.x0+t.ux*i,y:t.y0+t.uy*i,lum:r,u:o,life:s}}const Ii=t=>At.len*t*(1.1-.1*t),Ei=t=>D.flares.reduce((e,[n,s])=>e+s*yt(t,n-.035,.09),0),Ti=t=>t<=0||t>=1?0:S(t/.07)*(.94+.8*Ei(t))*(1-S((t-.9)/.1)),Ci=t=>(t-D.crossAt)/D.crossFor;function Ni(t,e){const n=D.landAt+t/15*D.landSpread;return{tl:n,dn:(e-n)/D.landFor}}function Fi(t,e,n){const s=[];for(let o=0;o<16;o++){const{dn:i}=Ni(e[o]??0,t);if(i<=0||i>=1)continue;const r=(1-i)**1.6;s.push({i:o,x:(n[2*o]??0)-We[0]*vs*r,y:(n[2*o+1]??0)-We[1]*vs*r,dn:i})}return s}function _i(t,e,n=[]){const s=[],o={x:0,y:0,v:0,r:0},i=(c,a,h,l)=>{h>.05&&s.push({x:c,y:a,v:h,r:l}),h>o.v&&Object.assign(o,{x:c,y:a,v:h,r:l})},r=Pi(t);if(t===\\"fireball\\"){const c=Ci(e);if(c>0&&c<1){const a=Ii(c),h=At.x0+At.ux*a,l=At.y0+At.uy*a;i(h,l,Math.min(1.6,Ti(c))*xn(h,l),230)}return{lights:s,watch:o}}for(const c of t===\\"shower\\"?Ai:Ri){if(c.mag<=.8)continue;const a=vi(c,e,r);if(!a||a.u>=1)continue;const h=xn(a.x,a.y);i(a.x,a.y,Math.min(1.4,c.mag*a.lum*h)*(c.lifeF?1:.5),c.lifeF?150:46)}for(const c of n)i(c.x,c.y,.6*xn(c.x,c.y),60);return{lights:s,watch:o}}function zi(t,e,n){let s=0;for(const o of t)s=Math.max(s,o.v*S(1-Math.hypot(e-o.x,n-o.y)/o.r)**2);return s}const bn=[255,246,230],kn=(t,e)=>`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,Math.min(1,e))})`,Oi=(t,e)=>t.bg[0]+t.bg[1]+t.bg[2]>380?t.wire:[t.wire[0]+(bn[0]-t.wire[0])*e,t.wire[1]+(bn[1]-t.wire[1])*e,t.wire[2]+(bn[2]-t.wire[2])*e];function Gi(t,e,n,s,o,i){if(!(i<.012)){t.lineWidth=1;for(const[r,c]of[[1,0],[0,1]]){const a=t.createLinearGradient(n-r*o,s-c*o,n+r*o,s+c*o);a.addColorStop(0,kn(e.wire,0)),a.addColorStop(.5,kn(Oi(e,.8),i)),a.addColorStop(1,kn(e.wire,0)),t.strokeStyle=a,t.beginPath(),t.moveTo(n-r*o,s-c*o),t.lineTo(n+r*o,s+c*o),t.stroke()}}}function Li(t,e,n){for(const s of e)Gi(t,n,s.x,s.y,9+9*(1-s.q),(1-s.q)**1.5*n.boost)}const Sn=6;function Di(t,e,n,s){const{k:o,sp:i,et:r}=s;if(o<=.001)return;if(s.variant===\\"tunnel\\"){const[b,v]=hi(s.t*.5,t.seed);t.x+=b*2.9*i,t.y+=v*2.9*i,o>.5&&(t.depth=.5+Math.abs(t.depth-.5));const R=Math.hypot(t.x,t.y)||1;Is(t,t.x/R,t.y/R,21*i);return}if(s.variant===\\"corkscrew\\"){const b=K(S(o*1.7-e/Math.max(n,1)*.7));if(b<=0)return;const v=ci(e,n,s);t.x+=(v.x-t.x)*b,t.y+=(v.y-t.y)*b,t.depth+=((v.z+1)/2-t.depth)*b,t.size*=1+.25*v.z*b,t.alpha*=1-.4*b*S(-v.z),Is(t,-1,0,19*i*b);return}const c=Math.max(1,n-1),a=.11,h=.17+.22*e/c,l=.56+.2*e/c;if(r<h)return;const f=Math.hypot(t.x,t.y),u=Math.atan2(t.y,t.x),g=Math.max(ii(r,s.coreR),1),m=r<l,d=S((r-(m?h:l))/a);if(m&&d>=1){t.alpha=0;return}if(!m&&d>=1)return;const M=1.8,y=b=>{const v=f*(m?1-b:b),R=u+M*(m?b:b-1);return{x:Math.cos(R)*v,y:Math.sin(R)*v,r:v}},x=y(K(d)),k=S(1-x.r/g);t.x=x.x,t.y=x.y,t.depth=1,t.size*=1-.8*k,t.alpha*=!m&&d<=0?0:1-k*.85,t.streak=[{x:x.x,y:x.y}];for(let b=1;b<Sn;b++){const v=y(K(S(d-b*.035)));t.streak.push({x:v.x,y:v.y})}}function Is(t,e,n,s){if(!(s<1)){t.streak=[];for(let o=0;o<Sn;o++){const i=o/(Sn-1)*s;t.streak.push({x:t.x+e*i,y:t.y+n*i})}}}function Bi(t){const e=t.variant===\\"storm\\"?Fi(t.et,t.rank,t.home):[];return _i(t.variant,t.et,e).lights}function ji(t,e,n){const s=Math.min(1,zi(n,t.x,t.y)*Jt.crewLight*1.5)*e.release;s>t.flash&&(t.flash=s)}const ee=t=>t*t,Pn=t=>1-(1-t)**3;function An(t,e,n){const s=e.x-t.x,o=e.y-t.y,i=Math.hypot(s,o)||1,r=s/i,c=o/i,a=-c,h=r,l=n*.8;return{from:t,c1:{x:t.x+(r*Math.cos(l)+a*Math.sin(l))*i*.38,y:t.y+(c*Math.cos(l)+h*Math.sin(l))*i*.38},c2:{x:e.x-r*i*.22+a*n*i*.1,y:e.y-c*i*.22+h*n*i*.1},to:e}}function Rn(t,e){const n=1-e,s=n*n*n,o=3*n*n*e,i=3*n*e*e,r=e*e*e;return{x:s*t.from.x+o*t.c1.x+i*t.c2.x+r*t.to.x,y:s*t.from.y+o*t.c1.y+i*t.c2.y+r*t.to.y}}function vn(t){const e=Math.hypot(t.x,t.y);return e>0?{x:t.x/e,y:t.y/e}:{x:1,y:0}}function Wi(t,e,n){const s=e.x*e.x+n.x*n.x,o=e.y*e.y+n.y*n.y,i=e.x*e.y+n.x*n.y,r=(s+o)/2,c=Math.hypot((s-o)/2,i);return{x:t.x,y:t.y,major:Math.sqrt(r+c),minor:Math.sqrt(Math.max(0,r-c)),angle:Math.atan2(2*i,s-o)/2}}const Es=360;function $i(t,e,n){const s=o=>o.map(i=>i.id).join();return s(t.parts)===s(e)&&t.share===n?!1:(t.parts=e,t.share=n,!0)}function Ts(t,e,n){t.leaving=e,t.leaveAt=n,t.packets=[]}function Vi(t,e){for(const n of t)if(!n.leaving&&n.parts.some(s=>s.id===e))return n}function Hi(t,e,n,s,o,i,r,c=1){const a=n+(Ot(0,o)-n)*s,h=r({x:0,y:0,depth:.5},a),l=r({x:1,y:0,depth:.5},a),f=Math.hypot(l.x-h.x,l.y-h.y)||1;return[...t].map(u=>{const g=u.rootAngle.x+as(0,e),m={...i(0,g,a,u.id),radius:a},d=e/1e3,{places:M,rings:y}=No(u.parts,m,ht.crewGapPx/f*c,d);return{program:u,root:m,places:M,rings:y,seconds:d}})}function Yi(t){const e=new Map;for(const n of t)if(!n.program.leaving)for(const s of n.program.parts){const o=n.places.get(s.id);s.state===\\"live\\"&&o&&e.set(s.id,{x:o.x,y:o.y,z:n.root.z+o.z})}return e}const Cs=48;function qi(t,e,n,s,o,i,r,c){const a=[],h=new Map(e.filter(u=>u.phase!==\\"leaving\\").map(u=>[u.id,u])),l=new Map(e.map(u=>[u.id,u])),f=[];for(const{program:u,root:g,places:m,rings:d,seconds:M}of t){const y=u.leaving?s?1:(n-u.leaveAt)/(u.leaving===\\"home\\"?o.homeMs+o.packetMs:o.awayMs):0;if(y>=1){f.push(u.id);continue}const x=u.leaving===\\"home\\",k=o.homeMs/(o.homeMs+o.packetMs),b=x&&ht.collapse===\\"fold\\"?K(S(y/k)):0,v=u.leaving?x?1:1-ee(S(y)):1,R=i(g,g.radius),C=[];for(const G of u.leaving?[]:u.parts){const L=m.has(G.id)?h.get(G.id):void 0;L&&C.push({id:G.id,x:L.x,y:L.y})}const P=x?ee(S((y-k)/(1-k))):0,I={x:R.x*(1-P),y:R.y*(1-P)},X=[];for(const G of u.packets){const L=[];for(const p of G.route){const O=p===u.id?I:l.get(p);O&&L.push({x:O.x,y:O.y})}G.home&&L.push({x:0,y:0});const ut=Math.max(1,L.length-1),gt=o.packetMs*(.6+.4*ut),rt=s?1:S((n-G.at)/gt);if(rt>=1||L.length<2){G.home?c():u.litAt=n;continue}X.push(G);const T=K(rt)*ut,B=Math.min(ut-1,Math.floor(T)),W=L[B],j=L[B+1],q=T-B;r.push({direction:\\"report\\",x:W.x+(j.x-W.x)*q,y:W.y+(j.y-W.y)*q,t:rt,alpha:Math.sin(rt*Math.PI)**.5})}u.packets=X;const wt=[];if(b<1)for(const G of d){const L={...G,radius:G.radius*(1-b)},ut=[];for(let gt=0;gt<=Cs;gt++){const rt=os(L,gt/Cs*Math.PI*2),T=i({x:g.x+rt.x,y:g.y+rt.y,depth:g.depth},g.radius);ut.push({x:T.x*(1-P),y:T.y*(1-P),near:rt.z>0})}wt.push(ut)}x&&y>0&&P>0&&r.push({direction:\\"report\\",x:I.x,y:I.y,t:P,alpha:1-P}),a.push({id:u.id,x:I.x,y:I.y,depth:R.depth,alpha:v*(1-P),lit:s?0:S(1-(n-u.litAt)/Es),gem:x?1:u.share,spin:M*ht.gemSpinRadS,nodes:b>=1?[]:C,rings:wt})}return{frames:a,ended:f}}function Ki(t,e,n,s,o,i,r){{r.fill(0);return}}function Ui(t,e,n,s,o,i){return{x:n[0],y:n[1],depthMul:1}}const Ve={peak:36,spinShare:.25,streakSeconds:.06,streakMaxRad:1.5},Xi=.02;function Qi(t,e){const n=Math.min(Ve.streakMaxRad,Math.abs(t)*Ve.streakSeconds)*e;return n<Xi?0:n}const Gt={durationMs:6e3,flash:1,sparks:80,crewKickPx:40,reachPx:264,rays:44,shards:32,kickMs:750},He={bounceAt:.22,flashFor:.11,frontFor:.3},Zi=t=>t-Math.floor(t),et=(t,e)=>Zi(Math.sin(t*127.1+e*311.7)*43758.5453),In=2.399963,Ji=t=>He.bounceAt+He.frontFor*(1-(1-S(t))**(1/4));function ta(t){const e=(t-He.bounceAt)/He.flashFor;return e<0||e>=1?0:(1-e)**2*Gt.flash}Array.from({length:Gt.sparks},(t,e)=>{const n=1-2*et(e,8),s=.5+.5*n,o=et(e,10)>.7;return{a:e*In+et(e,7)*1.3,f:(.68+.32*Math.sqrt(et(e,13)))*Math.sqrt(1-n*n),near:s,size:(.65+1.2*et(e,10))*(.8+.4*s),alpha:(.4+.6*et(e,9))*(.6+.4*s),big:o,glint:o&&et(e,12)<.5}}),Array.from({length:Gt.rays+4},(t,e)=>{const n=e<4;return{a:n?e/4*A+.12:e*In+et(e,30)*.6,len:n?e%2?.84:1:.34+.6*et(e,31),alpha:n?1:.4+.5*et(e,32),width:n?2:.7+1.1*et(e,33)}}),Array.from({length:Gt.shards},(t,e)=>({a:e*In+et(e,40)*1.1,r:.2+.42*et(e,41),spin:(et(e,42)-.5)*9,turn:et(e,43)*A,half:.6+.6*et(e,44),alpha:.5+.4*et(e,45)})),Array.from({length:16},(t,e)=>({far:.9+.6*et(e,11),delay:.006*et(e,1)}));const ea=.394;function na(t,e){const n=Gt.reachPx;if(t>=n||Gt.crewKickPx<=0)return 0;const s=(e.et-Ji(t/n))*Gt.durationMs/Gt.kickMs;if(s<=0||s>=2)return 0;const o=Math.sin(Math.PI*s)*Math.exp(-2.4*s)/ea;return Gt.crewKickPx*o*(1-.5*t/n)*e.release}function sa(t,e){const n=Math.hypot(t.x,t.y);let s=ta(e.et)*.7*e.release;const o=na(n,e);o!==0&&n>0&&(t.x+=t.x/n*o,t.y+=t.y/n*o,s=Math.max(s,o/Gt.crewKickPx)),s>t.flash&&(t.flash=Math.min(1,s))}const En={radius:190,tilt:.58,glyph:30,ringPeriodMs:64e3,spawnMs:720,swirl:1.1,staggerMs:150,idleOffset:.06,homeMs:620,awayMs:720,packetMs:520},Tn=25,oa=240,Ye={homeDistancePx:147,acrossPx:320,acrossMs:1e3};function Cn(t,e){const n=(Ye.acrossMs-En.spawnMs)*(e-Ye.homeDistancePx)/(Ye.acrossPx-Ye.homeDistancePx);return t+Math.max(0,n)}const ia=.09,Ns=5,aa=600,Fs=12,_s=t=>({key:t.id,get slot(){return t.planeSlot},set slot(e){t.planeSlot=e}}),zs=t=>({key:`mark:${t.id}`,get slot(){return t.rootSlot},set slot(e){t.rootSlot=e}}),ra=1.6,ca=3200;function Os(t,e){const n=Math.max(0,t-Ns);return e.radius*Math.min(1.25,1+n*.035)}function ha(t){const e=Math.max(0,t-Ns);return Math.max(.6,1-e*.05)}function ue(t,e){t.x=e,t.v=0}function fe(t,e,n,s){s?ue(t,e):t.step(e,n)}const qe=[\\"x\\",\\"y\\",\\"z\\"],Nn=t=>Math.hypot(t.companion.x.x,t.companion.y.x,t.companion.z.x);class la{constructor(e,n={...En},s=Math.random,o=\\"ring\\",i){this.tuning=n,this.random=s,this.formation=o,this.projection=i,this.last=e}tuning;random;formation;projection;crew=new Map;reviews=new Map;dependencies=new Map;programs=new Map;offMain=new Set;captainWaits=new Set;pinned=[];stars=new Set;seatsChanged=!1;frameFallback=new Set;nextOrder=0;lastSpawnAt=Number.NEGATIVE_INFINITY;cues=[];last;crowded=!1;planeBlend=new Et(0,.8,1);fleet=new bi({px:Tn,share:1});web=new xi;projects=new Map;lead=0;counts=[];warpFlat=0;warpShrink=1;listeners=new Set;version=0;subscribe=e=>(this.listeners.add(e),()=>{this.listeners.delete(e)});bump(){this.version+=1;for(const e of this.listeners)e()}present(){return this.roster().map(e=>e.id)}removeCrew(e){this.crew.delete(e),this.fleet.forget(e),this.web.forget(e)}setProjectOf(e){this.projects=e}has(e){return this.crew.has(e)}statusOf(e){return this.crew.get(e)?.status}waitOf(e){return this.crew.get(e)?.wait}phaseOf(e){return this.crew.get(e)?.phase}discard(e){const n=this.crew.get(e);n&&(this.removeCrew(e),n.phase!==\\"leaving\\"&&(this.fillPlaneVacancies(),this.respacePlanes()),this.bump())}setDependencies(e){const n=new Map(e.map(s=>[s.waiterId,s]));if(n.size===this.dependencies.size){let s=!0;for(const[o,i]of n){const r=this.dependencies.get(o);if(!r||r.mode!==i.mode||r.blockerId!==i.blockerId||r.index!==i.index||r.count!==i.count||r.arrows.join()!==i.arrows.join()){s=!1;break}}if(s)return}this.dependencies=n,this.bump()}setReview(e,n){this.reviews.get(e)===n||!n&&!this.reviews.has(e)||(n?this.reviews.set(e,n):this.reviews.delete(e),this.bump())}setPrograms(e,n){let s=!1,o=!1;const i=new Set;for(const r of e){i.add(r.id);const c=this.programs.get(r.id),a=Eo(r.parts),h=To(r);if(!c){if(r.state!==\\"live\\"||a.length===0)continue;const l=this.openPlaneSlot(0);this.programs.set(r.id,{id:r.id,parts:a,share:h,rootSlot:l,rootAngle:new Et(l,.7,1),leaving:null,leaveAt:0,litAt:Number.NEGATIVE_INFINITY,packets:[]}),s=!0,o=!0;continue}c.leaving||(r.state===\\"live\\"&&$i(c,a,h)&&(s=!0),r.state!==\\"live\\"&&(Ts(c,r.state===\\"done\\"?\\"home\\":\\"away\\",n),s=!0,o=!0))}for(const r of this.programs.values())i.has(r.id)||r.leaving||(Ts(r,\\"away\\",n),s=!0,o=!0);o&&this.respacePlanes(),s&&this.bump()}spawn(e,n,s,o=!1,i,r=null){const c=this.crew.get(e);if(c&&c.phase!==\\"leaving\\"){c.leaveAfter&&(delete c.leaveAfter,this.bump());return}c&&this.removeCrew(e);const a=o?s:Math.max(s,this.lastSpawnAt+this.tuning.staggerMs);o||(this.lastSpawnAt=a);const h=this.roster().length+1,l=Os(h,this.tuning),f=$.map((y,x)=>this.roster().filter(k=>k.plane===x).length),u=f.findIndex((y,x)=>y<($[x]?.capacity??0)),g=u<0?f.indexOf(Math.min(...f)):u,m=n===\\"working\\"&&r!==null,d=n===\\"working\\"&&!m,M={id:e,status:n,phase:o?\\"orbiting\\":\\"spawning\\",leaveMode:null,spawnAt:a,sendoffCued:o,leaveAt:0,leaveFromR:l,angle:new Et(0,.7,1),radius:new Et(l*(d?1:1+this.tuning.idleOffset),.8,1),work:d?1:0,wait:r,waitBlend:m?1:0,jobBlend:m&&r===\\"job\\"?1:0,captainBlend:this.captainWaits.has(e)?1:0,captainSince:s,seed:this.random()*1e3,spin:this.random()*A,spinVel:d?1.5:.35,nudgeAt:Number.NEGATIVE_INFINITY,flashAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,packets:[],order:this.nextOrder++,plane:g,planePosition:new Et(g,.8,1),planeSlot:this.openPlaneSlot(g),companion:{x:new Et(0,.8,1),y:new Et(0,.8,1),z:new Et(0,.8,1)},star:0,starX:Number.NaN,starY:Number.NaN,...i?{tier:i}:{}};this.crew.set(e,M),this.respacePlanes(),this.layout(),ue(M.angle,this.slotAngle(M,s+this.lead)),this.bump()}setStatus(e,n){const s=this.crew.get(e);!s||s.status===n||(s.status=n,this.bump())}setWait(e,n){const s=this.crew.get(e);!s||s.wait===n||(s.wait=n,this.bump())}setCaptainWaits(e){const n=new Set(e);n.size===this.captainWaits.size&&[...n].every(s=>this.captainWaits.has(s))||(this.captainWaits=n,this.bump())}setPinned(e){const n=[...new Set(e)];if(n.length===this.pinned.length&&n.every((o,i)=>this.pinned[i]===o))return;const s=new Set(n);for(const o of this.roster())!this.stars.has(o.id)||s.has(o.id)||(o.planeSlot=this.openPlaneSlot(o.plane),this.stars.delete(o.id));this.pinned=n,this.stars=s,this.respacePlanes(),this.bump()}setTier(e,n){const s=this.crew.get(e);!s||s.tier===n||(n?s.tier=n:delete s.tier,this.bump())}signal(e,n,s){const o=this.crew.get(e);if(n===\\"report\\"){const i=o&&o.phase!==\\"leaving\\"?Vi(this.programs.values(),e):void 0,r=this.programs.get(e);if(i?i.packets.push({route:[e,i.id],at:s,home:!1}):!o&&r&&!r.leaving&&r.packets.push({route:[e],at:s,home:!0}),i||!o&&r){this.bump();return}}if(!(!o||o.phase===\\"leaving\\")){if(o.packets.push({direction:n,at:s}),n===\\"steer\\"){const i=o.angle.x,r=Nn(o)>.5,c=this.planeBlend.x===0&&!this.projection?{x:Math.cos(i),y:Math.sin(i)}:this.position(o,i,this.projection?o.radius.x:1),a=r&&o.drawn?vn(o.drawn):this.projection?vn(c):c;this.cues.push({kind:\\"sendoff\\",dx:a.x,dy:a.y,strength:.5})}this.bump()}}nudge(e,n){const s=this.crew.get(e);s&&(s.nudgeAt=n,this.bump())}flicker(e,n,s){const o=this.crew.get(e);!o||o.phase===\\"leaving\\"||(o.flickerBoost=Io(o.flickerAt,o.flickerBoost,n,s),o.flickerAt=s)}leave(e,n,s){const o=this.crew.get(e);if(!(!o||o.phase===\\"leaving\\")){if(o.packets.some(i=>i.direction===\\"steer\\")){o.leaveAfter=n,this.bump();return}this.depart(o,n,s)}}depart(e,n,s){if(delete e.leaveAfter,e.phase=\\"leaving\\",e.leaveMode=n,e.leaveAt=s,e.leaveFromR=e.radius.x,e.packets=[],delete e.drawn,delete e.path,delete e.tripMs,this.projection&&n===\\"home\\"){const o=this.position(e,e.angle.x,e.radius.x);e.path=An({x:o.x,y:o.y},{x:0,y:0},-1),e.tripMs=Cn(this.tuning.homeMs,Math.hypot(o.x,o.y))}this.fillPlaneVacancies(),this.respacePlanes(),this.bump()}leaveMs(e){return e.tripMs??(e.leaveMode===\\"home\\"?this.tuning.homeMs:this.tuning.awayMs)}takeCues(){const e=this.cues;return this.cues=[],e}roster(){return[...this.crew.values()].filter(e=>e.phase!==\\"leaving\\").sort((e,n)=>e.order-n.order)}ringPhase(e){return-(e/this.tuning.ringPeriodMs)*A}slotRate(e){return this.crowded?-(Math.PI/180)*($[e.plane]?.speedDegPerSec??0)/1e3:-A/this.tuning.ringPeriodMs}slotAngle(e,n){if(this.crowded){const c=e.planeSlot+as(e.plane,n);return c+Math.round((e.angle.x-c)/A)*A}const s=this.roster(),o=Math.max(1,s.length),i=Math.max(0,s.indexOf(e)),r=this.ringPhase(n)+i/o*A;return r+Math.round((e.angle.x-r)/A)*A}seatedRoots(){return this.formation!==\\"adaptive\\"?[]:[...this.programs.values()].filter(e=>!e.leaving).sort((e,n)=>e.id.localeCompare(n.id))}planeSeats(e,n){const s=n.filter(o=>o.plane===e&&!this.offMain.has(o.id)&&!this.stars.has(o.id)).map(_s);return e===0?[...s,...this.seatedRoots().map(zs)]:s}fillPlaneVacancies(){const e=this.roster();for(let n=0;n<$.length-1;n++){let s=e.filter(o=>o.plane===n).length;for(;s<($[n]?.capacity??0);){let o;for(let i=n+1;i<$.length&&!o;i++)o=e.find(r=>r.plane===i);if(!o)break;o.planeSlot=this.openPlaneSlot(n),o.plane=n,s++}}}respacePlanes(){const e=this.roster();for(let n=0;n<$.length;n++){const s=this.planeSeats(n,e).sort((a,h)=>(a.slot%A+A)%A-(h.slot%A+A)%A),o=s.length;if(o===0)continue;let i=0,r=0;s.forEach((a,h)=>{const l=a.slot-h/o*A;i+=Math.sin(l),r+=Math.cos(l)});const c=Math.atan2(i,r);s.forEach((a,h)=>{const l=c+h/o*A;a.slot=l+Math.round((a.slot-l)/A)*A})}}seatVisible(e){for(const n of this.roster())this.offMain.has(n.id)&&!e.has(n.id)&&(n.planeSlot=this.openPlaneSlot(n.plane),this.offMain.delete(n.id));this.offMain=e}openPlaneSlot(e){const n=this.planeSeats(e,this.roster()).map(i=>(i.slot%A+A)%A).sort((i,r)=>i-r);let s=$[e]?.phase??0,o=0;for(let i=0;i<n.length;i++){const r=n[i]??0,c=(n[(i+1)%n.length]??0)+(i===n.length-1?A:0);c-r>o&&(o=c-r,s=(r+c)/2)}return s}scenePoint(e,n,s,o){const i=this.planeBlend.x,r=s*this.warpShrink,c=this.warpFlat,a={x:Math.cos(n)*r,y:Math.sin(n)*r*(this.tuning.tilt+(1-this.tuning.tilt)*c),z:0,depth:.5+.5*Math.sin(n)};if(i===0)return a;const h=Math.max(0,Math.min($.length-1,Math.floor(e))),l=Math.min($.length-1,h+1),f=S(e-h),u=rs(h,n,r,c),g=f===0?u:rs(l,n,r,c),m={x:u.x+(g.x-u.x)*f,y:u.y+(g.y-u.y)*f,z:u.z+(g.z-u.z)*f},d={x:a.x+(m.x-a.x)*i,y:a.y+(m.y-a.y)*i,z:m.z*i,depth:a.depth+(.5+m.z/512-a.depth)*i};if(!o)return d;const M=this.fleet.blendScene(d,e,r,o,c,i);if(this.web.blend<=0)return M;const y=Ot(h,this.counts)+(Ot(l,this.counts)-Ot(h,this.counts))*f||1;return this.web.blendScene(M,o.key,r/y)}crewScene(e,n,s){const o=As(e.id,e.plane,n-e.angle.x);return this.scenePoint(e.planePosition.x,n,s,o)}projectScene(e,n){return this.projection?this.projection(e,n):e}position(e,n,s){return this.projectScene(this.crewScene(e,n,s),s)}orbitPaths(e,n,s,o){const i=n*(1+this.tuning.idleOffset);return(s===0?[...e].slice(0,1):[...e]).map(c=>{const a=i+(Ot(c,o)-i)*s,h=this.projectScene({x:0,y:0,depth:.5},a),l=f=>{const u=this.scenePoint(c,f,a),g=this.projectScene(this.fleet.rimPoint(u,f,a,s,this.warpFlat),a);return{x:g.x-h.x,y:g.y-h.y}};return Wi(h,l(0),l(Math.PI/2))})}advanceWeb(e,n,s,o,i){const r=this.formation===\\"adaptive\\",c=[];let a=0,h=null;if(r){const l=new Set;for(const f of this.programs.values())for(const u of f.parts)l.add(u.id);for(const f of e)f.phase!==\\"spawning\\"&&(a+=1),(!h||f.spawnAt>h.spawnAt)&&(h=f),c.push({key:f.id,project:this.projects.get(f.id)??\\"\\",linked:!this.offMain.has(f.id)&&!this.stars.has(f.id)&&!l.has(f.id),working:f.status===\\"working\\"&&f.wait===null});for(const f of this.programs.keys())c.push({key:`mark:${f}`,project:this.projects.get(f)??\\"\\",linked:!1,working:!1})}this.web.advance(c,r?e.length:0,a,h?.id??null,{now:n,settled:s,dt:o,time:i,flatten:this.warpFlat})}circleShare(e){const n=this.fleet.circleShare(e),s=pt.motion.reviewCirclePx/Re.radiusPx;return n+(s-n)*this.web.blend*this.planeBlend.x}programShare(){const e=this.fleet.circleShare(0),n=pt.motion.programRingPx/ht.ringPx;return e+(n-e)*this.web.blend*this.planeBlend.x}webFrame(e,n){if(e<=0)return{};const s=this.web.links(),o=[...this.crew.values()].flatMap(i=>i.phase===\\"orbiting\\"?this.web.pulses(i.id,n-i.flickerAt,i.flickerBoost):[]);return{web:{blend:e,links:s,pulses:o}}}planeCounts(e){const n=$.map(()=>0);for(const s of e)n[s.plane]=(n[s.plane]??0)+1;return n}layout(){const e=this.roster(),n=e.length,s=this.formation===\\"adaptive\\"&&(n>0||this.programs.size>0);return s&&!this.crowded&&this.spacePlaneSlots(e),this.crowded=s,{ringR:Os(n,this.tuning),glyphK:ha(n),roster:e}}spacePlaneSlots(e){for(let n=0;n<$.length;n++){const s=e.filter(r=>r.plane===n&&!this.offMain.has(r.id)&&!this.stars.has(r.id)).map(_s),o=n===0?this.seatedRoots().map(zs):[],i=Fo(s,o);i.forEach((r,c)=>{r.slot=c/i.length*A+($[n]?.phase??0)})}}settleBootRoster(e){this.layout(),this.crowded&&(this.spacePlaneSlots(this.roster()),this.update(e,!0),this.bump())}update(e,n=!1,s=0,o=null,i=null,r=null){this.frameFallback.clear();const c=new Map(this.roster().map(f=>[f.id,f.planeSlot])),a=new Map([...this.programs].map(([f,u])=>[f,u.rootSlot])),h=new Set(this.offMain);let l;do if(this.seatsChanged=!1,l=this.updateFrame(e,n,s,o,n||this.projection?null:i,n||this.projection?null:r),this.seatsChanged){const f=this.offMain;for(const u of this.roster())u.planeSlot=c.get(u.id)??u.planeSlot;for(const[u,g]of this.programs)g.rootSlot=a.get(u)??g.rootSlot;this.offMain=new Set(h),this.seatVisible(f),this.respacePlanes()}while(this.seatsChanged);return l}updateFrame(e,n,s,o,i,r){const c=Math.min(Math.max(0,e-this.last)/1e3,.05);this.last=e;for(const p of this.crew.values())p.leaveAfter&&(n||!p.packets.some(O=>O.direction===\\"steer\\"))&&this.depart(p,p.leaveAfter,e);const a=this.tuning,{ringR:h,glyphK:l,roster:f}=this.layout(),u=n?0:S(s),g=n||this.projection?null:o;this.warpFlat=g?.variant===\\"tunnel\\"?g.k:0,this.warpShrink=g?1-(g.variant===\\"tunnel\\"?.12:g.variant===\\"sphere\\"?.05:0)*g.k:1;const m=1+(Ve.peak-1)*u+(g?oi(g.variant,g.sp)-1:0),d=(m-1)*c*1e3;this.lead+=d;const M=this.crowded?1:0;fe(this.planeBlend,M,c,n),Math.abs(this.planeBlend.x-M)<1e-5&&ue(this.planeBlend,M);const y=this.planeBlend.x,x=this.planeCounts(f),k=n&&this.crowded?0:e+this.lead;this.counts=x,this.fleet.advance(this.formation===\\"adaptive\\"?f:[],()=>$.map((p,O)=>this.planeSeats(O,f)),{now:e,settled:n,dt:c,time:k,counts:x,mix:y});const b=this.fleet.blend*y;this.advanceWeb(f,e,n,c,k);const v=this.web.blend*y,R=h*ia,C=[],P=new Map,I=[],X=new Map,wt=[],G=new Set;let L=0,ut=0;for(const p of this.crew.values()){fe(p.planePosition,p.plane,c,n),p.phase!==\\"leaving\\"&&(p.status===\\"working\\"?L+=1:ut+=1),d>0&&(p.angle.x+=this.slotRate(p)*d);const O=p.status===\\"working\\"&&p.wait!==null,_=p.status===\\"working\\"&&!O?1:0,mt=O?1:0,ye=n?1:Math.min(c*4,1);p.work+=(_-p.work)*ye,p.waitBlend+=(mt-p.waitBlend)*ye,O&&(p.jobBlend+=((p.wait===\\"job\\"?1:0)-p.jobBlend)*ye);const Nt=this.captainWaits.has(p.id)?1:0;Nt&&p.captainBlend<.001&&(p.captainSince=e),p.captainBlend+=(Nt-p.captainBlend)*ye;const qt=.35+1.15*p.work;p.spinVel+=(qt-p.spinVel)*Math.min(c*3,1),p.spin+=p.spinVel*c*(1+(m-1)*Ve.spinShare);const Kt=1+a.idleOffset*(1-p.work),oe=h*Kt,Rt=oe+(Ot(p.plane,x)-oe)*y;let vt,ft,Ft=1,_t=1,$t=0;const ie=[];let Ut=null;if(p.phase===\\"spawning\\"){const tt=this.slotAngle(p,k);if(!p.sendoffCued&&e>=p.spawnAt-oa){p.sendoffCued=!0;const Mt=this.position(p,tt,this.projection?Rt:1),zt=this.projection?vn(Mt):Mt;this.cues.push({kind:\\"sendoff\\",dx:zt.x,dy:zt.y,strength:1})}if(this.projection){const Mt=this.position(p,tt,Rt),zt={x:Mt.x,y:Mt.y};p.path?p.path=An(p.path.from,zt,1):(p.path=An({x:0,y:0},zt,1),p.tripMs=Cn(a.spawnMs,Math.hypot(zt.x,zt.y)))}const ot=p.tripMs??a.spawnMs,Vt=n?1:S((e-p.spawnAt)/ot);if(e<p.spawnAt&&!n){p.angle.x=tt,p.radius.x=Rt;continue}Vt>=1&&(p.phase=\\"orbiting\\",ue(p.angle,tt),ue(p.radius,Rt),delete p.path,delete p.tripMs),p.angle.x=tt,p.radius.x=Rt;const Qt=Pn(Vt);if(Ft=S(Vt/.15),_t=K(S((Vt-.35)/.65)),$t=1-_t,p.path){if(vt=tt,ft=Rt,Ut=Rn(p.path,Qt),$t>.01)for(let Mt=1;Mt<=3;Mt++)ie.push(Rn(p.path,Pn(S(Vt-Mt*.035))))}else if(ft=R+(Rt-R)*Qt,vt=tt+a.swirl*(1-Qt),$t>.01)for(let Mt=1;Mt<=3;Mt++){const zt=S(Vt-Mt*.035),Se=Pn(zt),uo=R+(Rt-R)*Se,on=tt+a.swirl*(1-Se),Oe=this.position(p,on,uo);ie.push({x:Oe.x,y:Oe.y})}}else if(p.phase===\\"leaving\\"){const tt=p.leaveMode??\\"away\\",ot=n?1:S((e-p.leaveAt)/this.leaveMs(p));if(p.angle.step(p.angle.x,c),vt=p.angle.x,tt===\\"home\\"?(ft=p.leaveFromR+(R-p.leaveFromR)*ee(ot),p.path&&(ft=p.leaveFromR,Ut=Rn(p.path,ee(ot))),_t=1-K(S(ot/.66)),Ft=1-ee(S((ot-.75)/.25)),$t=S((ot-.4)/.4)*(1-ee(S((ot-.85)/.15)))):(ft=p.leaveFromR+40*Po(ot),_t=1-K(ot),Ft=1-ee(ot)),ot>=1){wt.push(p.id),tt===\\"home\\"&&this.cues.push({kind:\\"receive\\"});continue}}else{const tt=this.slotAngle(p,k);fe(p.angle,tt,c,n),fe(p.radius,Rt,c,n),vt=p.angle.x,ft=p.radius.x}const ae=this.crewScene(p,vt,ft);P.set(p.id,{x:ae.x,y:ae.y,z:ae.z,depth:ae.depth,radius:ft});const Fe=this.projectScene(ae,ft),we=Ut?{x:Ut.x,y:Ut.y,depth:Fe.depth}:Fe,nt=we.depth,Xt=(1-p.work)*Math.sin(e/1e3*1.1+p.seed)*3*_t*(1-y);let xe;const re=this.slotRate(p),be=p.phase===\\"orbiting\\"?Qi(re*1e3*m,u):0;if(be>0){xe=[];for(let tt=0;tt<=Fs;tt++){const ot=this.position(p,vt-Math.sign(re)*be*(tt/Fs),ft);xe.push({x:ot.x,y:ot.y+Xt})}}const ke=n?0:S(1-(e-p.nudgeAt)/aa),_e=n?0:S(1-(e-p.flashAt)/Es),ze=n?0:hn(e-p.flickerAt)*p.flickerBoost;p.phase!==\\"leaving\\"&&G.add(p.plane),C.push({id:p.id,status:p.status,phase:p.phase,leaveMode:p.leaveMode,...this.formation===\\"adaptive\\"?{plane:p.plane}:{},x:we.x,y:we.y+Xt,depth:nt,size:(a.glyph*l+(Tn-a.glyph*l)*y)*(.84+.32*nt)*(this.fleet.glyphShare(p.plane,b)+(1-this.fleet.glyphShare(p.plane,b))*v),...this.fleet.crewFrame(p.plane,b),...this.web.crewFrame(p.id),alpha:Ft*(.78+.22*nt+(-.1+.1*nt)*y),unfold:_t,spark:$t,trail:ie,...xe?{streak:xe}:{},work:p.work,...p.waitBlend>.001?{wait:p.waitBlend,...p.jobBlend>.001?{job:p.jobBlend}:{},...p.wait===\\"batch\\"||p.wait===\\"batch-running\\"?{batch:!0,batchTurn:!n&&p.wait===\\"batch-running\\"?e/1e3*Pe.turnRadPerS+p.seed:0}:n?{}:{waitArc:e/1e3*ra+p.seed}}:{},...p.captainBlend>.001?{captain:p.captainBlend,...n?{}:{captainBreath:.5-.5*Math.cos(A*(e-p.captainSince)/ca)}}:{},spin:p.spin,nudge:ke*Math.sin(ke*Math.PI),flash:Math.max(_e,this.fleet.shimmer),flicker:ze,...p.tier?{tier:p.tier}:{},seed:p.seed}),X.set(p.id,{c:p,wobble:Xt})}for(const p of wt)this.removeCrew(p);wt.length>0&&this.bump();for(const p of this.programs.values())fe(p.rootAngle,p.rootSlot,c,n);const gt=(p,O)=>this.projectScene(p,O),rt=this.formation!==\\"adaptive\\"||y<.999?[]:Hi(this.programs.values(),k,h,y,x,(p,O,_,mt)=>this.scenePoint(p,O,_,As(`mark:${mt}`,0,0)),gt,this.programShare()),T=Yi(rt),B=this.applyCompanions(C,P,e,n,c,T),W=this.applyStars(C,x,e,n,c,T),{frames:j,ended:q}=qi(rt,C,e,n,a,gt,I,()=>this.cues.push({kind:\\"receive\\"}));for(const p of q){const O=this.programs.get(p);this.programs.delete(p),this.fleet.forget(`mark:${p}`),this.web.forget(`mark:${p}`),O?.leaving===\\"home\\"&&!n&&this.cues.push({kind:\\"receive\\"})}if(q.length>0&&this.bump(),g||i||r){const p=C.filter(_=>_.phase===\\"orbiting\\"&&!T.has(_.id)&&(_.star??0)<.5),O=r?Bi(r):[];for(const[_,mt]of p.entries())g&&Di(mt,_,p.length,g),i&&sa(mt,i),r&&ji(mt,r,O)}for(const p of C){const O=X.get(p.id);O&&(O.c.drawn={x:p.x,y:p.y-O.wobble},this.ridePackets(O.c,O.c.drawn,e,n,I))}return{crew:y>0?C.sort((p,O)=>p.depth-O.depth):C,orbits:this.orbitPaths(G,h,y,x),packets:I,links:B,programs:j,...W.length>0?{starJoins:W}:{},...this.fleet.frame(b*(1-v),e,n,p=>this.projectScene(p,0)),...this.webFrame(v,e),formation:this.crowded?\\"planes\\":\\"ring\\",planeBlend:y,travel:m,ringRadius:h,ringTilt:a.tilt,count:L+ut,working:L,idle:ut}}applyStars(e,n,s,o,i,r){if(this.formation!==\\"adaptive\\")return[];const c=this.pinned.filter(m=>{const d=this.crew.get(m);return d!==void 0&&d.phase!==\\"leaving\\"&&!r.has(m)}),a=n.flatMap((m,d)=>m>0?[{plane:d,radius:Ot(d,n)*(1+this.tuning.idleOffset)}]:[]),h=jo(c.length,a),l=new Map(c.map((m,d)=>[m,h.points[d]])),f=o?1:Math.min(i*lt.blendRate,1),u=o?1:Math.min(i*lt.placeRate,1),g=new Set;for(const m of e){const d=this.crew.get(m.id);if(!d)continue;const M=l.get(d.id);if(d.phase!==\\"leaving\\"){const R=M&&d.phase===\\"orbiting\\"?1:0;d.star+=(R-d.star)*f,R===0&&d.star<.001&&(d.star=0),M&&(d.star<.02||Number.isNaN(d.starX)?(d.starX=M.x,d.starY=M.y):(d.starX+=(M.x-d.starX)*u,d.starY+=(M.y-d.starY)*u))}if(d.star<=0||Number.isNaN(d.starX))continue;const y=d.phase===\\"leaving\\"&&!o?1-S((s-d.leaveAt)/this.leaveMs(d)):1,k=d.star*d.star*(3-2*d.star)*y,b=this.projectScene({x:d.starX,y:d.starY,depth:lt.depth},0),v=m.depth+(b.depth-m.depth)*k;m.x+=(b.x-m.x)*k,m.y+=(b.y-m.y)*k,m.size*=(.84+.32*v)/(.84+.32*m.depth),m.depth=v,k>.5&&delete m.streak,m.star=k,o||(m.twinkle=Wo(d.seed,s,o)),k>.01&&g.add(d.id)}return h.joins.flatMap(([m,d])=>{const M=c[m],y=c[d];return M&&y&&g.has(M)&&g.has(y)?[{fromId:M,toId:y}]:[]})}ridePackets(e,n,s,o,i){const r=[],c=this.projection?Cn(this.tuning.packetMs,Math.hypot(n.x,n.y)):this.tuning.packetMs;for(const a of e.packets){const h=o?1:S((s-a.at)/c);if(h>=1){a.direction===\\"report\\"?this.cues.push({kind:\\"receive\\"}):e.flashAt=s;continue}r.push(a);const l=n.x,f=n.y,u=a.direction===\\"report\\"?{x:l,y:f}:{x:0,y:0},g=a.direction===\\"report\\"?{x:0,y:0}:{x:l,y:f},m=g.x-u.x,d=g.y-u.y,M=(u.x+g.x)/2-d*.12,y=(u.y+g.y)/2+m*.12,x=K(h),k=(1-x)*(1-x),b=2*(1-x)*x,v=x*x;i.push({direction:a.direction,x:k*u.x+b*M+v*g.x,y:k*u.y+b*y+v*g.y,t:h,alpha:Math.sin(h*Math.PI)**.5})}e.packets=r}applyCompanions(e,n,s,o,i,r=new Map){const c=[],a=di(this.dependencies,this.reviews,d=>this.crew.get(d)?.phase===\\"orbiting\\");if(pi(a,r),a.size===0&&r.size===0&&this.offMain.size===0&&![...this.crew.values()].some(d=>qe.some(M=>d.companion[M].x)))return c;const h=new Map(e.map(d=>[d.id,d])),l=new Set(this.frameFallback);for(const[d,M]of a)(this.stars.has(d)||M.mode===\\"satellite\\"&&this.stars.has(M.blockerId))&&l.add(d);const{wanted:f,offMain:u,circleBases:g,failed:m}=gi({circle:d=>this.circleShare(d),cues:a,seats:r,scenes:n,crew:this.crew,blending:this.planeBlend.x<.999,fallback:l,now:s,settled:o});for(const d of m)this.frameFallback.add(d);(u.size!==this.offMain.size||[...u].some(d=>!this.offMain.has(d)))&&(this.seatVisible(u),this.seatsChanged=!0);for(const d of e){const M=this.crew.get(d.id),y=n.get(d.id);if(!M||!y)continue;const x=M.phase===\\"leaving\\"?{x:0,y:0,z:0,arrows:[]}:f.get(d.id)??{x:0,y:0,z:0,arrows:[]},k=g.get(d.id),b=M.companionBase;if(!o&&k&&b?.blocker===k.blocker&&M.phase===\\"orbiting\\")for(const R of qe)M.companion[R].x+=k.origin[R]-b.origin[R]-(y[R]-b.slot[R]);if(M.companionBase=k?{...k,slot:{x:y.x,y:y.y,z:y.z}}:void 0,M.phase!==\\"spawning\\"){for(const R of qe)fe(M.companion[R],x[R],i,o);if(!o&&!x.x&&!x.y&&!x.z&&Nn(M)<.05)for(const R of qe)ue(M.companion[R],0)}if(Nn(M)>.5&&d.phase!==\\"spawning\\"){const R=this.projectScene(y,y.radius),C=this.projectScene({x:y.x+M.companion.x.x,y:y.y+M.companion.y.x,depth:y.depth+M.companion.z.x/512},y.radius),P=M.phase===\\"leaving\\"&&!o?1-S((s-M.leaveAt)/this.leaveMs(M)):1;d.x+=(C.x-R.x)*P,d.y+=(C.y-R.y)*P,d.size*=(.84+.32*C.depth)/(.84+.32*d.depth),d.depth=C.depth,delete d.streak}if(M.phase===\\"orbiting\\")for(const R of x.arrows){if(!h.has(R))continue;const C=this.reviews.get(d.id)===R?\\"review\\":\\"wait\\";c.push({fromId:d.id,toId:R,kind:C})}}return c}}const Gs={riseS:1.2,fallS:2.4},ua=[0,Math.PI/6],fa=.85;function da(t,e,n){const s=e-t;return t+Math.max(-n/Gs.fallS,Math.min(n/Gs.riseS,s))}function pa(){return{ring:0,listenAt:0,wasListening:!1}}function ga(t,e,n,s){t.wasListening=e,t.ring=da(t.ring,0,n)}function Ke(t,e){return t.ring*(e===0?1:fa)}function ma(t,e,n,s,o,i,r,c){const a=(h,l)=>`rgba(${Math.round(h[0])},${Math.round(h[1])},${Math.round(h[2])},${l})`;t.save(),t.lineJoin=\\"round\\",n.forEach((h,l)=>{const f=Math.min(1,Ke(e,l))*o;if(f<.02)return;const u=()=>{t.beginPath(),h.forEach((g,m)=>{const d=s[g];m===0?t.moveTo(d[0],d[1]):t.lineTo(d[0],d[1])}),t.closePath()};for(const[g,m,d]of[[7,i,.2*f],[3.2,i,.34*f],[1.5,r,Math.min(1,.95*f)]])t.lineWidth=g*c,t.strokeStyle=a(m,d),u(),t.stroke()}),t.restore()}const N={tightness:.45,inMs:900,outMs:1100,rhythmS:2.4,release:.7,pump:.1,spinKeep:.55,lid:.45,outerDim:.35,ringFrom:1.5,ringTight:.95,ringGrow:.7,throwShare:.45,moteInMs:110,moteHoldMs:625,moteLifeMs:750,moteLifeSpread:300,arrivalMs:400},Ma=t=>1+(1.70158+1)*(t-1)**3+1.70158*(t-1)**2;function Ls(t){return .5-.5*Math.cos(A*t/N.rhythmS)}function ya(t,e){if(t<0)return null;const n=e===null?Number.POSITIVE_INFINITY:Math.max(e,N.inMs);if(t<N.inMs)return{phase:\\"in\\",k:K(t/N.inMs),t,holdS:0,u:0,vis:S(t/(N.inMs*.3)),lift:0,holdEnd:n};if(t<n){const r=(t-N.inMs)/1e3;return{phase:\\"hold\\",k:1-N.pump*Ls(r),t,holdS:r,u:0,vis:1,lift:0,holdEnd:n}}const s=(t-n)/N.outMs;if(s>=1)return null;const o=(n-N.inMs)/1e3;return{phase:\\"out\\",k:(1-N.pump*Ls(o))*(1-Ma(s)),t,holdS:o,u:s,vis:1-K(s),lift:Math.sin(Math.PI*s)*N.release,holdEnd:n}}function wa(t){return null}class xa{seen;at=Number.NEGATIVE_INFINITY;endedAt=0;constructor(e){this.seen=e}update(e,n,s){const o=this.endedAt===null;(s!==this.seen||n&&!o)&&(this.seen=s,this.at=e,this.endedAt=null),!n&&this.endedAt===null&&(this.endedAt=e-this.at)}frame(e){return ya(e-this.at,this.endedAt)}}function Fn(t){const e=Math.sin(t*12.9898+78.233)*43758.5453;return e-Math.floor(e)}function ba(t){return N.moteLifeMs+N.moteLifeSpread*Fn(t+.5)}function ka(t){const e=[];let n=0;const s=Math.min(t.t,t.holdEnd),o=(c,a)=>{const h=t.t-a,l=ba(c);h<0||(h<l?e.push({slot:c,u:h/l}):n=Math.max(n,Math.exp(-(h-l)/N.arrivalMs)))},i=N.moteLifeMs+N.moteLifeSpread+N.arrivalMs*3,r=Math.ceil(N.inMs/N.moteInMs);for(let c=0;c<r;c++){const a=c*N.moteInMs;if(a>s)break;t.t-a<i&&o(c,a)}if(s>N.inMs){const c=Math.max(0,Math.floor((t.t-i-N.inMs)/N.moteHoldMs));for(let a=c;;a++){const h=N.inMs+a*N.moteHoldMs;if(h>s)break;o(1e3+a,h)}}return{motes:e,arrival:n}}function _n(t){const e=S(t);return{scale:1-(1-N.tightness)*t,spin:1-(1-N.spinKeep)*e,lid:N.lid*e,outer:1-N.outerDim*e,look:[.12*(1-e),.4-.3*e]}}const zn=[255,246,230];function Sa(t,e){const{ctx:n,frame:s,c:o,R0:i,colors:r}=t,c=S(t.k),a=t.gate,h=s.vis*a;if(h<=.01&&c<=.01)return;const l=i*_n(t.k).scale;if(n.save(),c>.01){const d=t.still?.6:.35+.65*e,M=o-.04*l,y=n.createRadialGradient(o,M,0,o,M,l*.5);y.addColorStop(0,ne(Ue(r.bright,zn,.3),.26*c*d)),y.addColorStop(1,ne(r.bright,0)),n.fillStyle=y,n.beginPath(),n.arc(o,M,l*.5,0,A),n.fill()}const f=s.phase===\\"out\\"?K(s.u)*i*N.ringGrow:0,u=i*(N.ringFrom*(1-c)+N.ringTight*N.tightness*c)+f,g=s.phase===\\"in\\"?S(s.t/(N.inMs*N.throwShare))*A:A,m=t.size/280;if(n.lineCap=\\"round\\",n.strokeStyle=ne(Ue(r.dim,r.bright,.6),Math.min(1,.5*h*r.boost)),n.lineWidth=1.3*m,n.beginPath(),n.arc(o,o,u,-Math.PI/2,-Math.PI/2+g),n.stroke(),s.phase===\\"hold\\"&&!t.still){const d=-Math.PI/2+A*s.holdS/N.rhythmS,M=Ue(r.bright,zn,.5);n.strokeStyle=ne(M,Math.min(1,.12*r.boost*a)),n.lineWidth=6*m,n.beginPath(),n.arc(o,o,u,d-.35,d+.35),n.stroke(),n.strokeStyle=ne(M,Math.min(1,.95*r.boost*a)),n.lineWidth=2*m,n.beginPath(),n.arc(o,o,u,d-.3,d+.3),n.stroke()}n.restore()}function Pa(t,e){if(t.still||e.length===0)return;const{ctx:n,c:s,pts:o,colors:i}=t,r=t.gate,c=t.R0*_n(t.k).scale,a=s,h=s-.04*c,l=Ue(i.bright,zn,.3),f=t.size/280;n.save(),n.lineCap=\\"round\\",n.lineWidth=1*f;for(const u of e){const g=Aa(o,u.slot),m=g[0]-s,d=g[1]-s,M=Math.hypot(m,d)||1,y=(M+t.R0*.35)*(1+.4*Fn(u.slot+.25)),x=s+m/M*y,k=s+d/M*y,b=u.u**1.6,v=Math.max(0,u.u-.1)**1.6,R=r*t.frame.vis*(1-b*.6),C=x+(a-x)*b,P=k+(h-k)*b;n.strokeStyle=ne(l,.45*R),n.beginPath(),n.moveTo(x+(a-x)*v,k+(h-k)*v),n.lineTo(C,P),n.stroke(),n.fillStyle=ne(l,.9*R),n.beginPath(),n.arc(C,P,1.8*f*(1-.5*b),0,A),n.fill()}n.restore()}function Aa(t,e){const n=t.filter(o=>o[3]>0),s=n.length>0?n:t;return s[Math.floor(Fn(e)*s.length)%s.length]}function Ue(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function ne(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${Math.max(0,e)})`}const Y=(t,e,n,s={})=>({x:t,y:e,mag:n,...s});Y(-6.8,-7.4,.5),Y(.7,-6.3,1.6),Y(-3.2,1.9,1.8),Y(-2.05,1.2,1.7),Y(-1,.3,2.2),Y(-4.9,9.7,2.1),Y(3.4,8.2,.1,{white:!0}),Y(-1.8,-9.9,3.4),Y(-1.9,5.9,2.8),Y(-1.8,5.4,4,{nebula:!0}),Y(-1.8,4.8,4.6),Y(9.5,-7,3.2),Y(9.2,-5.6,3.7),Y(8.4,-2.4,3.7),Y(9.3,-8.9,4.4),Y(-8.6,-9.6,4.1),Y(11.2,-5.75,1.8),Y(11.5,-.4,2.4),Y(4.2,2.3,2.4),Y(1.2,-1,3.3),Y(-4.2,0,1.8),Y(-8.4,1.1,2.2),Y(-9.1,.3,4),Y(-11.7,6.7,1.9);const Ds=900,Bs=600,Ra={look:0,glow:0,exhale:0};function va(t,e=1){if(!(t>=0)||t>=Ds)return Ra;const n=t/Ds,s=S(e);return{look:It(n,0,.12,.55,.3)*s,glow:It(n,.04,.16,.5,.4)*s,exhale:yt(n,.2,.32)*s}}const Ia={glow:0};function Ea(t){if(!(t>=0)||t>=Bs)return Ia;const e=t/Bs,n=.2;return{glow:e<n?e/n:(1-(e-n)/(1-n))**2}}const Z={turn:.45,innerCounter:.6,tilt:.34,apex:1.18,equator:.98,inner:.5,bandPeriod:3,bandWidth:.28,bandGain:1.1,apexGlow:1},js=1100,Ta=.5,Ws=3.4;function Ca(t){const e=[];for(const n of[t.equator,t.inner])n.forEach((s,o)=>{e.push([s,n[(o+1)%n.length]])});for(const n of t.equator)e.push([n,t.apexes[0]]),e.push([n,t.apexes[1]]);return e}function Na(t,e){const n=new Map,s=e*Z.turn,o=Math.cos(Z.tilt),i=Math.sin(Z.tilt),r=(h,l,f,u)=>{n.set(h,[l,f*o+u*i,-f*i+u*o])},c=t.equator.length;t.equator.forEach((h,l)=>{const f=s+l/c*Math.PI*2;r(h,Math.cos(f)*Z.equator,0,Math.sin(f)*Z.equator)});const a=t.inner.length;t.inner.forEach((h,l)=>{const f=-s*Z.innerCounter+(l+.5)/a*Math.PI*2;r(h,Math.cos(f)*Z.inner,0,Math.sin(f)*Z.inner)}),r(t.apexes[0],0,-1.18,0),r(t.apexes[1],0,Z.apex,0);for(const h of t.sinks)n.set(h,[0,0,0]);return n}function Fa(t,e,n){const s=Ws/(Ws-t[2]);return{x:e+t[0]*n*s,y:e+t[1]*n*s,scale:s}}function _a(t,e,n,s,o,i,r){if(t<=.001)return;const c=K(S(t));for(const[a,h]of Na(e,i)){const l=n[a],f=Fa(h,s,o);l[0]+=(f.x-l[0])*c,l[1]+=(f.y-l[1])*c,l[2]+=(f.scale-l[2])*c,l[3]+=(h[2]*.6-l[3])*c,r[a]=S(.5+h[2]/(2*Z.apex))}}function za(t){const e=n=>[t[0]+(255-t[0])*n,t[1]+(255-t[1])*n,t[2]+(255-t[2])*n];return{cool:e(.55),coolCore:e(.85)}}function Oa(t,e){return{wire:t*(1-e),core:t*(1-e*(1-Ta))}}function Ga(t){const e=(t%Z.bandPeriod+Z.bandPeriod)%Z.bandPeriod/Z.bandPeriod,n=Z.bandWidth/(2*Z.apex);return-n*2+e*(1+n*4)}function La(t){if(t<0||t>=js)return null;const e=Z.bandWidth/(2*Z.apex);return 1+e*2-t/js*(1+e*4)}function $s(t,e){const n=(t-e)*2*Z.apex/Z.bandWidth;return Math.exp(-n*n)}const On=8;function Da(t){const{ctx:e,k:n,pts:s,depth:o,colors:i}=t;if(n<=.01)return;const r=K(S(n)),c=Ga(t.ageSec),a=La(t.sinceAnswerMs),h=s[t.layout.apexes[0]],l=s[t.layout.apexes[1]],f=l[1]-h[1]||1;e.save(),e.lineCap=\\"round\\";for(const[u,g]of t.edges){const m=s[u],d=s[g],M=((o[u]??.5)+(o[g]??.5))/2,y=(.24+.56*M)*r*i.boost,x=.2+.6*M;e.strokeStyle=Gn(Ba(i.dim,i.cool,x),Math.min(1,y)),e.lineWidth=1.4,e.beginPath(),e.moveTo(m[0],m[1]),e.lineTo(d[0],d[1]),e.stroke();for(let k=0;k<On;k++){const b=k/On,v=(k+1)/On,R=m[1]+(d[1]-m[1])*((b+v)/2),C=S((l[1]-R)/f),I=(a===null?$s(C,c):$s(C,a))*Z.bandGain*r*(.55+.45*M);if(I<.02)continue;const X=m[0]+(d[0]-m[0])*b,wt=m[1]+(d[1]-m[1])*b,G=m[0]+(d[0]-m[0])*v,L=m[1]+(d[1]-m[1])*v;e.lineWidth=3,e.strokeStyle=Gn(i.cool,Math.min(1,I*.35)),e.beginPath(),e.moveTo(X,wt),e.lineTo(G,L),e.stroke(),e.lineWidth=1.3,e.strokeStyle=Gn(i.coolCore,Math.min(1,I)),e.beginPath(),e.moveTo(X,wt),e.lineTo(G,L),e.stroke()}}e.restore()}function Ba(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function Gn(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}const Ln=4;function Vs(t,e,n){return 14*t*(e/280)*n}function Hs(t,e,n){if(t&&t.mask.width===e&&t.mask.height===n)return t;const s=document.createElement(\\"canvas\\");s.width=e,s.height=n;const o=document.createElement(\\"canvas\\");return o.width=e*2,o.height=n,{mask:s,blur:o}}function ja(t,e,n,s){Ys(t,e,{dpr:n,blurPx:s,tint:\\"rgb(255,236,200)\\",alpha:1},o=>{o.globalAlpha=1/Ln,o.beginPath(),o.arc(4,4,2,0,Math.PI*2),o.fill()})}function Ys(t,e,n,s){const{mask:o,blur:i}=e,r=o.getContext(\\"2d\\"),c=i.getContext(\\"2d\\");if(!r||!c)return;const a=o.width,h=o.height;r.setTransform(1,0,0,1,0,0),r.globalCompositeOperation=\\"source-over\\",r.globalAlpha=1,r.clearRect(0,0,a,h),r.setTransform(n.dpr,0,0,n.dpr,0,0),r.globalCompositeOperation=\\"lighter\\",r.strokeStyle=n.tint,r.fillStyle=n.tint,s(r),r.globalCompositeOperation=\\"source-over\\",r.globalAlpha=1,c.setTransform(1,0,0,1,0,0),c.globalCompositeOperation=\\"source-over\\",c.globalAlpha=1,c.clearRect(0,0,i.width,i.height),c.shadowColor=n.tint,c.shadowBlur=n.blurPx,c.shadowOffsetX=a,c.drawImage(o,0,0),c.shadowBlur=0,c.shadowOffsetX=0,c.shadowColor=\\"rgba(0,0,0,0)\\",t.setTransform(1,0,0,1,0,0),t.globalAlpha=Math.min(1,n.alpha);for(let l=0;l<Ln;l++)t.drawImage(i,a,0,a,h,0,0,a,h);t.setTransform(n.dpr,0,0,n.dpr,0,0),t.globalAlpha=1}const qs=1400,Wa={strength:0,spread:0};function $a(t){if(!(t>=0)||t>=qs)return Wa;const e=t/qs,n=.18,s=e<n?e/n:(1-(e-n)/(1-n))**2,o=1-(1-e)**3;return{strength:s,spread:o}}function Va(){return typeof window>\\"u\\"||typeof window.matchMedia!=\\"function\\"?null:window.matchMedia(\\"(prefers-reduced-motion: reduce)\\")}function de(){return Va()?.matches??!1}const Ha=[\\"nod\\",\\"salute\\",\\"tick\\",\\"tuck\\",\\"aww\\"],Ks=t=>Ha.includes(t),Ee={pitch:0,spin:0,rot:0,tx:0,ty:0,sx:1,sy:1,gaze:null,pointer:!0,lid:0,happy:0,suppressBlink:!1,glow:0};function Ya(t){return yt(t,.05,.3)+yt(t,.36,.24)*.6}function qa(t){const n=S(t)-1;return 1+(1.9+1)*n*n*n+1.9*n*n}function Ka(t){return qa((t-.2)/.24)}function Ua(t){return yt(t,0,.26)}const Us={x:1.12,y:.74},Xs=.44,Xa=[{x:-.5,y:-.02},{x:-.14,y:.36},{x:.6,y:-.52}],Dn={from:.17,to:.43};function Bn(t){const e=Xa[t];return{x:Us.x+e.x*Xs,y:Us.y+e.y*Xs}}const Qa=(()=>{const t=Bn(0),e=Bn(1),n=Bn(2),s=Math.hypot(e.x-t.x,e.y-t.y),o=Math.hypot(n.x-e.x,n.y-e.y);return{a:t,b:e,c:n,l1:s,l2:o,total:s+o}})();function Za(t){return K(S((t-Dn.from)/(Dn.to-Dn.from)))}function Ja(t){const{a:e,b:n,c:s,l1:o,total:i}=Qa,r=t*i;if(r<=o){const a=r/o;return{x:e.x+(n.x-e.x)*a,y:e.y+(n.y-e.y)*a}}const c=(r-o)/(i-o);return{x:n.x+(s.x-n.x)*c,y:n.y+(s.y-n.y)*c}}function tr(t){return null}function er(t){return null}function jn(t){return{x:Math.max(-1,Math.min(1,t.x*.85)),y:Math.max(-1,Math.min(1,t.y*.8))}}function nr(t,e){switch(t){case\\"nod\\":{const n=Ya(e);return{...Ee,pitch:-.5*n,ty:.045*n,sx:1+.02*n,sy:1-.04*n,gaze:{x:0,y:.25+.55*n},happy:It(e,.1,.08,.68,.1),glow:yt(e,.05,.3)*.8}}case\\"salute\\":{const n=Ua(e),s=yt(e,.2,.36);return{...Ee,spin:-.2*n+Math.PI/2*Ka(e),pitch:.16*s,ty:.012*n-.03*s,sx:1+.045*n-.02*s,sy:1-.06*n+.05*s,gaze:{x:0,y:.1-.3*s},pointer:!1,lid:.5*It(e,.02,.08,.36,.1),suppressBlink:!0,glow:s}}case\\"tick\\":{const n=tr(),s=Za(e),o=It(e,.08,.14,.62,.2),i=Ja(.55),r=n!==null?jn(n):s>0?jn(i):{x:0,y:.15};return{...Ee,rot:.06*o,ty:.018*yt(e,.4,.2),gaze:r,pointer:!1,happy:It(e,.47,.06,.84,.1),glow:yt(e,.41,.2)*.9}}case\\"tuck\\":{const n=er(),s=yt(e,.53,.22);return{...Ee,sx:1-.05*s,sy:1-.05*s,pitch:.18*It(e,.06,.14,.36,.18),gaze:n?{x:jn(n).x,y:Math.max(-1,n.y*1.1)}:{x:0,y:.1},pointer:!1,lid:yt(e,.6,.26),suppressBlink:!0,glow:s}}case\\"aww\\":{const n=It(e,.05,.15,.8,.18),s=Math.sin((e-.12)*A*2.1)*.035*It(e,.12,.12,.74,.16);return{...Ee,rot:-.07*n+s,ty:.012*n,sx:1-.045*n,sy:1-.045*n,gaze:{x:-.55,y:.55},pointer:!1,happy:It(e,.06,.1,.84,.12),glow:n*.6}}}}function sr(t){const{ctx:e}=t;e.save(),e.lineCap=\\"round\\",e.lineJoin=\\"round\\",e.restore()}const Wn={dropSeconds:.11,riseSeconds:.23,settle:.01};class or{rate=1;target=1;stage=0;lag=0;last=null;advance(e){if(this.last===null)return this.last=e,this.stage=e-this.lag,this.stage;const n=e-this.last;if(n<=0)return this.stage;if(this.last=e,this.rate===1&&this.target===1)return this.stage=e-this.lag,this.stage;const s=(this.target<this.rate?Wn.dropSeconds:Wn.riseSeconds)*1e3,o=this.rate-this.target,i=Math.exp(-n/s);return this.stage+=this.target*n+o*s*(1-i),this.rate=this.target+o*i,Math.abs(this.rate-this.target)<Wn.settle&&(this.rate=this.target),this.lag=e-this.stage,this.stage}settle(){this.rate=1,this.target=1}read(e){return this.last===null||this.rate===1&&this.target===1?e-this.lag:this.stage+Math.max(0,e-this.last)*this.rate}}const ir=new or;function ar(){return ir.read(performance.now())}const $n={idle:{sa:.05,sb:.03,pulse:.05,glow:.35,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},listening:{sa:0,sb:0,pulse:0,glow:1,shimmer:0,breath:0,flat:1,scale:1,lidBase:0,eyeScale:1.22,jitter:0},working:{sa:1.15,sb:.78,pulse:.9,glow:1,shimmer:.5,breath:0,flat:0,scale:1,lidBase:.32,eyeScale:.95,jitter:0},greet:{sa:.05,sb:.04,pulse:.1,glow:.8,shimmer:0,breath:0,flat:0,scale:1.06,lidBase:0,eyeScale:1.1,jitter:0},celebrate:{sa:.9,sb:.6,pulse:.8,glow:1,shimmer:0,breath:0,flat:0,scale:1.1,lidBase:0,eyeScale:1.1,jitter:0},ponder:{sa:.05,sb:.16,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:.28,eyeScale:1,jitter:0},confused:{sa:0,sb:0,pulse:.2,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:.1,eyeScale:1,jitter:1},fidget:{sa:.09,sb:.06,pulse:.1,glow:.5,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1,jitter:0},salute:{sa:.04,sb:.03,pulse:.25,glow:.7,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.14,jitter:0},nod:{sa:.04,sb:.03,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1.02,lidBase:0,eyeScale:1.06,jitter:0},tick:{sa:.05,sb:.04,pulse:.1,glow:.6,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.06,jitter:0},tuck:{sa:.05,sb:.04,pulse:.15,glow:.55,shimmer:0,breath:0,flat:0,scale:1,lidBase:0,eyeScale:1.1,jitter:0},aww:{sa:.03,sb:.02,pulse:.05,glow:.75,shimmer:0,breath:0,flat:0,scale:.98,lidBase:0,eyeScale:1.05,jitter:0}};function rr(t){return{enabled:!1,priority:\\"natural\\",pupilShift:0,options:{}}}function cr(t,e,n,s){return n===\\"always\\"?!0:s?s.pointer:!0}const hr={sa:.02,sb:.02,pulse:.15,shimmer:0,lidBase:.12,eyeScale:1.05};function Qs(t,e){const n=t.trim();if(n[0]===\\"#\\"){const s=Number.parseInt(n.slice(1),16);return`rgba(${s>>16&255},${s>>8&255},${s&255},${e})`}return n.indexOf(\\"rgb(\\")===0?n.replace(\\"rgb(\\",\\"rgba(\\").replace(\\")\\",`,${e})`):n}function Xe(t){const e=t.trim();if(e[0]===\\"#\\"){const s=Number.parseInt(e.slice(1),16);return[s>>16&255,s>>8&255,s&255]}const n=e.match(/[\\\\d.]+/g);return n?[Number(n[0]),Number(n[1]),Number(n[2])]:[127,220,255]}function pe(t,e,n){return`rgb(${Math.round(t[0]+(e[0]-t[0])*n)},${Math.round(t[1]+(e[1]-t[1])*n)},${Math.round(t[2]+(e[2]-t[2])*n)})`}function xt(t,e,n){return[t[0]+(e[0]-t[0])*n,t[1]+(e[1]-t[1])*n,t[2]+(e[2]-t[2])*n]}function jt(t,e){return`rgba(${Math.round(t[0])},${Math.round(t[1])},${Math.round(t[2])},${e})`}function lr(){const t=[];for(let n=0;n<16;n++)t.push([n&1?1:-1,n&2?1:-1,n&4?1:-1,n&8?1:-1]);const e=[];for(let n=0;n<16;n++)for(let s=n+1;s<16;s++){let o=0;for(let i=0;i<4;i++)t[n]?.[i]!==t[s]?.[i]&&o++;o===1&&e.push([n,s])}return{v:t,e}}const{v:Wt,e:bt}=lr(),Ct=[[0,1,5,4,12,8],[9,11,10,14,15,13],[2,3,7,6]],ge=new Array(16);Ct.forEach((t,e)=>{t.forEach((n,s)=>{ge[n]={ri:e,k:s,n:t.length}})});const Zs=[1,.62],Js=bt.map(([t,e])=>{const n=ge[t],s=ge[e];return n.ri===s.ri&&n.ri<2&&((n.k+1)%n.n===s.k||(s.k+1)%s.n===n.k)}),Te=new Array(16);Ct[2]?.forEach((t,e)=>{Te[t]=e}),Ct[1]?.forEach((t,e)=>{Te[t]=4+e}),Ct[0]?.forEach((t,e)=>{Te[t]=10+e});const ur={order:[...Array(16).keys()].sort((t,e)=>(Te[t]??0)-(Te[e]??0))},Ce={equator:Ct[0],inner:Ct[1],apexes:[Ct[2]?.[0],Ct[2]?.[1]],sinks:Ct[2].slice(2)},fr=Ca(Ce),Qe=new Uint8Array(bt.length),Ze=new Float64Array(bt.length),Je=new Float64Array(bt.length),Vn=new Uint8Array(bt.length),tn=new Float64Array(bt.length),Hn=new Float64Array(Wt.length),to=new Float64Array(Wt.length),eo=new Float64Array(Wt.length),en=new Uint8Array(Wt.length),se=new Float64Array(Wt.length),Yn=new Float64Array(16),dr=new Float64Array(16),me={scale:new Float64Array(16),fade:new Float64Array(16),white:new Float64Array(16)},no=new Float64Array(bt.length),so=new Float64Array(bt.length),oo=new Float64Array(Wt.length),io=new Float64Array(Wt.length),ao=new Float64Array(bt.length),qn=new Float64Array(Wt.length),ro=new Float64Array(16);function pr(t,e,n,s){const o=window.devicePixelRatio||1;return e.width=t*o,e.height=t*o,{size:t,accent:\\"\\",dim:\\"\\",hot:\\"\\",bg:\\"\\",accRgb:[127,220,255],dimRgb:[93,104,132],hotRgb:[255,162,87],bgRgb:[5,7,13],boost:1,haloBoost:1,lastRead:0,a:.4,b:.9,last:ar(),lastReal:performance.now(),cur:{...$n.idle},heat:0,blink:new Ao,gaze:new Ro,lid:0,wink:0,happy:0,eye:{x:0,y:0},pointer:new vo,glow:null,noticeAt:Number.NEGATIVE_INFINITY,sendoffAt:Number.NEGATIVE_INFINITY,sendoffDir:{dx:1,dy:0},sendoffStrength:1,receiveAt:Number.NEGATIVE_INFINITY,crystal:0,crystalRaw:!1,crystalAt:Number.NEGATIVE_INFINITY,answerAt:Number.NEGATIVE_INFINITY,flickerAt:Number.NEGATIVE_INFINITY,flickerBoost:0,cinch:new xa(s),cinchGate:0,stormHome:new Float64Array(32),meteorFollow:0,calm:pa()}}function co(t,e,n,s){const o=n===null;t.lineWidth=1.4;for(let i=0;i<bt.length;i++){if(Qe[i])continue;const[r,c]=bt[i],a=e[r],h=e[c],l=no[i];n&&(t.strokeStyle=pe(xt(n.dim,n.bright,Je[i]),n.cool,l));const f=o?so[i]:1;if(!(f<=.01)&&(t.globalAlpha=Ze[i]*s*f,t.beginPath(),t.moveTo(a[0],a[1]),t.lineTo(h[0],h[1]),t.stroke(),Vn[i])){const u=o?ao[i]:1;t.globalAlpha=tn[i]*s*u,n&&(t.strokeStyle=pe(xt(n.bright,[255,244,224],.75),n.coolCore,l)),t.lineWidth=.7,t.beginPath(),t.moveTo(a[0],a[1]),t.lineTo(h[0],h[1]),t.stroke(),t.lineWidth=1.4}}for(let i=0;i<e.length;i++){const r=e[i],c=eo[i],a=o?io[i]:1;if(Hn[i]*a<=.01)continue;const h=oo[i];if(t.globalAlpha=Hn[i]*s*a,n&&(t.fillStyle=pe(xt(n.dim,n.bright,Math.max(to[i],.35)),n.cool,h)),t.beginPath(),t.arc(r[0],r[1],c,0,Math.PI*2),t.fill(),en[i]){const l=o?a*qn[i]:1;t.globalAlpha=se[i]*s*l,n&&(t.fillStyle=pe(xt(n.bright,[255,248,235],.8),n.coolCore,h)),t.beginPath(),t.arc(r[0],r[1],c*.45,0,Math.PI*2),t.fill()}}}function gr(t,e,n,s,o,i,r,c){const a=e.getContext(\\"2d\\");if(!a)return;const h=window.devicePixelRatio||1,l=t.size;if(t.glow||(t.glow=Hs(null,e.width,e.height),ja(a,t.glow,h,Vs(1,l,h))),t.lastRead===0||s-t.lastRead>400){const w=getComputedStyle(e);t.accent=(w.getPropertyValue(\\"--wire-accent\\")||w.getPropertyValue(\\"--accent\\")||t.accent).trim(),t.dim=(w.getPropertyValue(\\"--wire-dim\\")||w.getPropertyValue(\\"--fg-3\\")||t.dim).trim(),t.hot=(w.getPropertyValue(\\"--wire-hot\\")||t.hot).trim(),t.bg=(w.getPropertyValue(\\"--bg-0\\")||t.bg).trim(),t.boost=Number.parseFloat(w.getPropertyValue(\\"--wire-boost\\"))||1,t.haloBoost=Number.parseFloat(w.getPropertyValue(\\"--halo-boost\\"))||1,t.accRgb=Xe(t.accent),t.dimRgb=Xe(t.dim),t.hotRgb=Xe(t.hot),t.bgRgb=Xe(t.bg||\\"#05070d\\"),t.lastRead=s}const f=Math.min((n-t.last)/1e3,.05);t.last=n;const u=Math.min(Math.max(0,s-t.lastReal)/1e3,.05);t.lastReal=s;const g=n/1e3,m=o.state,d=o.emoteT,M=null,y=Ks(m)?nr(m,d):null,x=0,k=0,b=1,v=$n[m]??$n.idle,R=de(),C=o.crystalActive&&m===\\"working\\"?1:0;t.crystal=R?C:t.crystal+(C-t.crystal)*Math.min(f*3,1),o.crystalActive!==t.crystalRaw&&(t.crystalRaw=o.crystalActive,o.crystalActive?t.crystalAt=n:t.answerAt=n);const P=t.crystal,I=t.cur;for(const w of Object.keys(I)){const Q=v[w]+((hr[w]??v[w])-v[w])*P;I[w]+=(Q-I[w])*Math.min(f*4,1)}t.heat+=(0-t.heat)*Math.min(f*3,1);const X=R?wa():t.cinch.frame(n),wt=0;t.cinchGate=R?wt:t.cinchGate+(wt-t.cinchGate)*Math.min(f*3,1);const G=X?X.k*t.cinchGate:0,L=_n(G),ut=S(G),gt=X?X.lift*t.cinchGate:0,rt=X&&!R?ka(X):{motes:[],arrival:0},T=R?0:t.flickerBoost*hn(n-t.flickerAt),B=T*cn.glowSpill;ga(t.calm,m===\\"listening\\",f);const W=1;t.a+=(I.sa*L.spin*W+0+0)*f,t.b+=(I.sb*L.spin*W+0)*f,t.meteorFollow=0,y?.gaze?t.gaze.look(y.gaze.x,y.gaze.y):t.gaze.free(),t.pointer.configure(c.options);const j=t.pointer.update(u),q=c.enabled&&cr(m,M,c.priority,y)?j.weight:0,p=va(n-t.sendoffAt,t.sendoffStrength);p.look>q?t.gaze.attract(t.sendoffDir.dx*.9,t.sendoffDir.dy*.8,p.look):t.gaze.attract(j.x,j.y,q);const O=c.options.trackHz??es.trackHz;t.gaze.setResponse(De+(O-De)*Math.max(q,p.look)),t.eye=t.gaze.update(u),t.lid=Math.max(I.lidBase,t.blink.update(u,y?.suppressBlink??!1)),y&&(t.lid=Math.max(t.lid,y.lid)),t.lid=Math.max(t.lid,L.lid),X?.phase===\\"out\\"&&(t.lid=Math.max(t.lid,yt(X.u,.1,.65)*t.cinchGate)),t.wink=0,t.happy=Math.max(y?.happy??0,0);const _=l/2,{accRgb:mt,dimRgb:ye,hotRgb:Nt,bgRgb:qt,boost:Kt}=t,oe=(qt[0]+qt[1]+qt[2])/3>128,Rt=t.heat,{wire:vt,core:ft}=Oa(Rt,P),{cool:Ft,coolCore:_t}=za(mt),$t=xt(mt,Nt,vt),ie=xt(ye,[Nt[0]*.55,Nt[1]*.5,Nt[2]*.45],vt),Ut=pe(xt(mt,Nt,vt),Ft,P),ae=xt(xt(mt,Nt,vt),Ft,P),Fe=(1+I.breath*Math.sin(n/650)+0*I.breath*1.6)*(1+.035*p.exhale),we=l*.27*Fe*I.scale*1,nt=we*L.scale,Xt=0,xe=0;let re=0,be=0,ke=0,_e=1,ze=1;y&&(re=y.rot,be=y.tx*l,ke=y.ty*l,_e=y.sx,ze=y.sy);const tt=Math.cos(re),ot=Math.sin(re),Vt=(w,Q)=>{const V=(w-_)*_e,z=(Q-_)*ze;return[_+be+V*tt-z*ot,_+ke+V*ot+z*tt]};a.setTransform(h,0,0,h,0,0),a.clearRect(0,0,l,l);const Qt=$a(n-t.noticeAt),Mt=Ea(n-t.receiveAt),zt=b*1*(1-.7*k)*(1+3*x)*(t.haloBoost*I.glow*1*(.1+Rt*.16+I.breath*.6*(.5+.5*Math.sin(n/650)))+Qt.strength*.3+p.glow*.22+Mt.glow*.2+(y?.glow??0)*.18+ut*.08*(.4+.6*rt.arrival)+gt*.3+B*.5+Ke(t.calm,0)*.25*I.flat),Se=a.createRadialGradient(_,_,0,_,_,l/2);Se.addColorStop(0,Qs(Ut,zt)),Se.addColorStop(1,Qs(Ut,0)),a.fillStyle=Se,a.fillRect(0,0,l,l);const on=xe+0+(y?.spin??0),Oe=Math.cos(t.a+on),fo=Math.sin(t.a+on),po=Math.cos(t.b+(y?.pitch??0)),go=Math.sin(t.b+(y?.pitch??0)),Xn=I.jitter*Math.sin(d*Math.PI)*.09,kt=Wt.map(([w=0,Q=0,V=0,z=0],ct)=>{const dt=w*Oe-z*fo,Lt=w*fo+z*Oe,J=Q*po-V*go,St=Q*go+V*po,st=2.6/(2.6-Lt*.55),Ht=dt*st,rn=J*st,ts=3.4/(3.4-St*st*.5);let ko=_+Ht*ts*nt*.5,So=_+rn*ts*nt*.5;return Xn>.001&&(ko+=ce(g*14+ct*3.1)*Xn*nt,So+=ce(g*13+ct*5.7)*Xn*nt),[ko,So,(st+ts)/2,Lt]}),it=I.flat*I.flat*(3-2*I.flat);if(it>.001){const w=l*.4*Fe;for(let Q=0;Q<16;Q++){const V=ge[Q],z=kt[Q];if(V.ri===2){z[0]+=(_-z[0])*it,z[1]+=(_-z[1])*it;continue}const ct=ua[V.ri]+V.k/V.n*Math.PI*2-Math.PI/2;z[0]+=(_+Math.cos(ct)*Zs[V.ri]*w-z[0])*it,z[1]+=(_+Math.sin(ct)*Zs[V.ri]*w-z[1])*it}}Ki(Xt,ur,kt,_,nt,g,Yn),me.scale.fill(1),me.fade.fill(1),me.white.fill(0);const mo=0;dr.fill(0);const Mo=[];if(_a(P,Ce,kt,_,nt,g,ro),re!==0||be!==0||ke!==0||_e!==1||ze!==1)for(const w of kt){const[Q,V]=Vt(w[0],w[1]);w[0]=Q,w[1]=V}const Ge=vt,Pr=1-S(P*1.6);for(let w=0;w<bt.length;w++){const[Q,V]=bt[w],z=kt[Q],ct=kt[V],dt=(z[2]+ct[2])/2-.9,Lt=(1-Math.min(Yn[Q]??0,Yn[V]??0)*.97)*b;let J=Math.max(.3,Math.min(.9,.35+dt*.5))*Kt;if(I.shimmer>0&&(J*=1-I.shimmer*.3*(.5+.5*Math.sin(n/240+w*2.7))),Js[w])J+=(Math.min(1,.85*Kt)-J)*it;else if(J*=1-it,J*Lt<.02){Qe[w]=1;continue}if(J*=Pr,z[3]>0&&ct[3]>0&&(J*=L.outer),J*=(1+.5*gt)*(1+.5*mo),J<.02){Qe[w]=1;continue}Qe[w]=0;const St=Math.max(Math.max(0,Math.min(1,.5+(z[3]+ct[3])*.35)),it*.9),st=T>0?T*ln(w,n):0;if(Je[w]=Math.max(St,Math.min(1,st*.8),mo,.6*x),Ze[w]=Math.min(1,J*(.85+.15*St)*(1+.85*st))*Lt,Vn[w]=(Ge>.02||st>.08)&&St>.5?1:0,tn[w]=Math.min(1,J)*Math.max(Ge,st*1.1)*.85*Lt,Js[w]&&it>.01){const Ht=Ke(t.calm,ge[Q].ri)*it;Ht>.01&&(Je[w]=Math.min(1,Je[w]+Ht),Ze[w]=Math.min(1,Ze[w]*(1+.6*Ht)),oe||(Vn[w]=1,tn[w]=Math.max(tn[w],Math.min(1,.75*Ht))))}no[w]=P,so[w]=1/(1+.85*st),ao[w]=st>0?Ge/Math.max(Ge,st*1.1):1}for(let w=0;w<kt.length;w++){const Q=kt[w],V=ge[w],z=w===Ce.apexes[0]||w===Ce.apexes[1],ct=!z&&V.ri===2,dt=(V.ri===2?1-it:1)*(ct?1-P:1),Lt=1+I.pulse*.6*Math.max(0,Math.sin(n/300+w*.8)),J=Math.max(Math.max(0,Math.min(1,.5+Q[3]*.6)),it);to[w]=J,eo[w]=(2.1+.7*J)*Lt*(l/280)*me.scale[w],Hn[w]=Math.min(1,Math.max(.65,Math.min(1,.6+(Q[2]-.9)*.5))*Kt)*dt*me.fade[w]*b*(1+.4*gt);const St=(ft>.02||T>.2)&&J>.4&&dt>.5,st=z?P:0;en[w]=St||st>.02?1:0,se[w]=Math.max(St?Math.max(ft,T*.5)*dt:0,st*dt);const Ht=se[w];if(T>0&&Ht>0){const Le=ft>.02&&J>.4&&dt>.5?ft*dt:0;qn[w]=Math.min(1,Math.max(Le,st*dt)/Ht)}else qn[w]=1;const rn=me.white[w];if(rn>.02&&(en[w]=1,se[w]=Math.max(se[w],rn*dt*b)),V.ri<2&&it>.01&&!oe){const Le=Ke(t.calm,V.ri)*it;Le>.01&&(en[w]=1,se[w]=Math.max(se[w],Math.min(1,.85*Le)))}oo[w]=P,io[w]=z?1-P+P*Z.apexGlow:1-P}Da({ctx:a,k:P,layout:Ce,edges:fr,pts:kt,depth:ro,ageSec:R?3:(n-t.crystalAt)/1e3,sinceAnswerMs:o.crystalActive?Number.POSITIVE_INFINITY:n-t.answerAt,colors:{dim:ie,cool:Ft,coolCore:_t,boost:Kt}});const an=X?{ctx:a,frame:X,k:G,gate:t.cinchGate,c:_,R0:we,size:l,pts:kt,still:R,colors:{dim:ie,bright:$t,boost:Kt}}:null;an&&Sa(an,rt.arrival);const Qn=Math.min(1.6,(Math.max(Ge,P*.55)+B)*t.haloBoost);Qn>.02&&(t.glow=Hs(t.glow,e.width,e.height),Ys(a,t.glow,{dpr:h,blurPx:Vs(Qn,l,h),tint:pe(xt(Nt,[255,236,200],.3),_t,P*.7),alpha:Math.min(1,.9*Qn)},w=>co(w,kt,null,1/Ln))),co(a,kt,{dim:ie,bright:$t,cool:Ft,coolCore:_t},1),a.globalAlpha=1,it>.01&&ma(a,t.calm,[Ct[0],Ct[1]],kt,it,oe?mt:Ft,oe?mt:_t,l/280),Mo.length>0&&Li(a,Mo,{wire:$t,bg:qt,boost:Kt}),an&&Pa(an,rt.motes),Qt.strength>.005&&(a.strokeStyle=jt(ae,.6*Qt.strength),a.lineWidth=1.4*(l/280),a.beginPath(),a.arc(_,_,Math.min(l*.48,nt*(1.1+.65*Qt.spread)),0,A),a.stroke());const Zn=xt(xt(mt,Nt,ft),Ft,.4*P),Jn=xt(Zn,[255,246,230],Math.min(.95,.45+B*.3)),yo=1,Ar=(1-Xt*.18)*I.eyeScale*1*1,wo=t.eye.x*nt*.1,xo=t.eye.y*nt*.08,Rr=Math.sin(t.a)*nt*.05*(1-it),vr=Math.sin(t.b*.8)*nt*.04*(1-it),bo=[];for(const w of[-1,1]){const Q=Vt(_+(w*nt*.34+wo+Rr)*yo,_+(-nt*.1+xo+vr)*yo);bo.push({side:w,...Ui(Xt,w,Q),alpha:1,z:0})}const Ir=w=>{const V=(1-Math.max(t.lid,w.side===1?t.wink:0))*I.eyeScale,z=nt*.085*Ar*w.depthMul,ct=w.alpha*b,dt=a.createRadialGradient(w.x,w.y,0,w.x,w.y,z*3.2);if(dt.addColorStop(0,jt(qt,.75)),dt.addColorStop(1,jt(qt,0)),a.fillStyle=dt,a.beginPath(),a.arc(w.x,w.y,z*3.2,0,A),a.fill(),a.lineCap=\\"round\\",t.happy>.5)a.strokeStyle=jt(Jn,.95*ct),a.lineWidth=Math.max(1.4,z*.5),a.beginPath(),a.arc(w.x,w.y+z*.7,z*1.15,Math.PI*1.15,Math.PI*1.85),a.stroke();else if(V<.12)a.strokeStyle=jt(Jn,.8*ct),a.lineWidth=Math.max(1.2,z*.4),a.beginPath(),a.moveTo(w.x-z,w.y),a.lineTo(w.x+z,w.y),a.stroke();else{const Lt=z*1.35*Math.max(.1,V),J=z*(2.1+B*.5),St=a.createRadialGradient(w.x,w.y,0,w.x,w.y,J);St.addColorStop(0,jt(Jn,.95*ct)),St.addColorStop(.45,jt(Zn,.5*ct)),St.addColorStop(1,jt(Zn,0)),a.fillStyle=St,a.beginPath(),a.arc(w.x,w.y,J,0,A),a.fill();const st=c.pupilShift*(1-Xt);a.fillStyle=jt([255,248,235],.95*ct),a.beginPath(),a.ellipse(w.x+wo*st,w.y+xo*st,z*.62,Lt*.62,0,0,A),a.fill()}};for(const w of bo)Ir(w);a.globalAlpha=1,y&&Ks(m)&&sr({ctx:a})}function ho(t,e){const n=Math.round(e*(window.devicePixelRatio||1));return t.width===n&&t.height===n?!1:(t.width=n,t.height=n,!0)}const Me={sendoffFirstmate:.56,sendoffOrbit:.37,sendoffGlyph:.11,crewmateGlyph:.8,sendoffDelayMs:500,workingSpin:1.5},mr=rr();function Mr(t){return{state:\\"idle\\",busy:!1,phase:t,emoteT:0,variant:null,clip:\\"none\\",blendT:1,crystalActive:!1,folding:!1}}function Kn(t,e){const n=t.trim();if(n[0]===\\"#\\"&&n.length>=7){const o=Number.parseInt(n.slice(1,7),16);return[o>>16&255,o>>8&255,o&255]}const s=n.match(/[\\\\d.]+/g);return s&&s.length>=3?[Number(s[0]),Number(s[1]),Number(s[2])]:e}function nn(t,e){const n=getComputedStyle(t);return{accent:Kn(n.getPropertyValue(\\"--wire-accent\\")||n.getPropertyValue(\\"--accent\\"),e?.accent??[127,220,255]),hot:Kn(n.getPropertyValue(\\"--wire-hot\\")||n.getPropertyValue(\\"--hot\\"),e?.hot??[255,162,87]),quiet:Kn(n.getPropertyValue(\\"--fg-3\\"),e?.quiet??[148,156,168]),boost:Number.parseFloat(n.getPropertyValue(\\"--wire-boost\\"))||1}}function Ne(t,e){const n=document.createElement(\\"canvas\\");return n.setAttribute(\\"aria-hidden\\",\\"true\\"),n.style.zIndex=String(e),n.style.width=\\"0px\\",n.style.height=\\"0px\\",t.append(n),n}function sn(t,e){const n=`${e}px`;return t.style.width!==n&&(t.style.width=n,t.style.height=n),ho(t,e)}function Un(t,e){const n=t.getContext(\\"2d\\");if(!n)return null;const s=window.devicePixelRatio||1;return n.setTransform(s,0,0,s,0,0),n.clearRect(0,0,e,e),n}class lo{constructor(e){this.canvas=e}canvas;sim=null;since=performance.now();restyle(){this.sim&&(this.sim.lastRead=0)}sendoff(e,n,s,o){if(!this.sim)return;const i=Math.hypot(n,s)||1;this.sim.sendoffAt=e,this.sim.sendoffDir={dx:n/i,dy:s/i},this.sim.sendoffStrength=o}draw(e,n){const s=sn(this.canvas,e);if(!this.sim||this.sim.size!==e||s){const o=this.sim;this.sim=pr(e,this.canvas,0,0),ho(this.canvas,e),o&&(this.sim.sendoffAt=o.sendoffAt,this.sim.sendoffDir=o.sendoffDir,this.sim.sendoffStrength=o.sendoffStrength)}gr(this.sim,this.canvas,n,n,Mr(n-this.since),0,0,mr)}}function yr(t){const e=new lo(Ne(t,0));return{host:t,draw:n=>e.draw(t.clientWidth,n),restyle:()=>e.restyle()}}function wr(t){const e=Ne(t,0),n=Math.random()*1e3;let s=Math.random()*Math.PI*2,o=Number.NaN,i=null;return{host:t,draw(r,c){const a=t.clientWidth,h=a*Me.crewmateGlyph,l=Math.ceil(a*2);sn(e,l);const f=Un(e,l);f&&(i??=nn(t),!c&&Number.isFinite(o)&&(s+=Me.workingSpin*Math.min((r-o)/1e3,.05)),o=r,xs(f,xr(0,0,h,s,n),l/2,l/2,i,r))},restyle(){i=nn(t,i??void 0)}}}function xr(t,e,n,s,o){return{id:\\"crewmate\\",status:\\"working\\",phase:\\"orbiting\\",leaveMode:null,x:t,y:e,depth:1,size:n,alpha:1,unfold:1,spark:0,trail:[],work:1,spin:s,nudge:0,flash:0,flicker:0,seed:o}}function br(t,e){const n=Ne(t,0),s=new lo(Ne(t,1)),o=Ne(t,2),i=performance.now(),r=new la(i,{...En,radius:at.startRadiusPx},Math.random,\\"adaptive\\");r.spawn(\\"crewmate\\",\\"working\\",e?i:i+Me.sendoffDelayMs,e);let c=null;return{host:t,draw(a,h){const l=t.clientWidth,f=r.update(a,h);for(const M of r.takeCues())M.kind===\\"sendoff\\"&&s.sendoff(a,M.dx,M.dy,M.strength);s.draw(Math.round(l*Me.sendoffFirstmate),a),sn(n,l),sn(o,l);const u=Un(n,l),g=Un(o,l);if(!u||!g)return;c??=nn(t);const m=l*Me.sendoffOrbit/at.startRadiusPx,d=l*Me.sendoffGlyph/Tn;for(const M of f.crew){const y=M.depth>=.5||M.spark>.7?g:u,{streak:x,...k}=M;xs(y,{...k,x:M.x*m,y:M.y*m,size:M.size*d,trail:M.trail.map(b=>({x:b.x*m,y:b.y*m}))},l/2,l/2,c,a)}},restyle(){s.restyle(),c=nn(t,c??void 0)}}}function kr(t){return t.offsetParent!==null&&getComputedStyle(t).visibility!==\\"hidden\\"}function Sr(t=document){const e=[...t.querySelectorAll(\\"[data-inf-stage]\\")];if(!e.length)return;for(const l of t.querySelectorAll(\\"[data-inf-stage-still]\\"))l.style.display=\\"none\\";const n=de(),s=[];for(const l of e){l.hidden=!1;const f=l.dataset.infStage;f===\\"firstmate\\"?s.push(yr(l)):f===\\"crewmate\\"?s.push(wr(l)):f===\\"sendoff\\"&&s.push(br(l,n))}const o=new Set(s.map(l=>l.host));let i=0;const r=()=>{if(i=0,de())return;const l=performance.now();for(const f of s)o.has(f.host)&&kr(f.host)&&f.draw(l,!1);o.size&&(i=requestAnimationFrame(r))},c=()=>{if(de()){cancelAnimationFrame(i),i=0;const l=performance.now();for(const f of s)f.draw(l,!0)}else!i&&o.size&&(i=requestAnimationFrame(r))};if(typeof IntersectionObserver==\\"function\\"){const l=new IntersectionObserver(f=>{for(const u of f){const g=u.target;u.isIntersecting?o.add(g):o.delete(g)}c()});for(const f of s)l.observe(f.host)}typeof ResizeObserver==\\"function\\"&&new ResizeObserver(()=>{de()&&c()}).observe(t.body);const a=()=>{for(const l of s)l.restyle();de()&&c()};window.inf?.onTheme?.(a),window.matchMedia?.(\\"(prefers-reduced-motion: reduce)\\").addEventListener?.(\\"change\\",c),c()}Sr()})();"}');
   const sources = {
     map,
     stage
@@ -375427,7 +375390,7 @@ details[open]::details-content {
   --font-text: var(--font-text-face), var(--font-script-ui, system-ui), system-ui, sans-serif;
   --font-mono:
     var(--font-mono-face), var(--font-script-mono, ui-monospace), ui-monospace, monospace;
-  --text-xs: 11px; /* micro labels, uppercase tracked */
+  --text-xs: 11px; /* tags, badges and quiet facts */
   --text-sm: 12.5px; /* secondary, metadata */
   --text-base: 14px; /* body */
   --text-md: 16px; /* card titles, input text */
@@ -375436,7 +375399,7 @@ details[open]::details-content {
   --text-display: 44px; /* null-state greeting */
   --leading-tight: 1.15;
   --leading-body: 1.55;
-  --tracking-label: 0.09em; /* uppercase micro labels */
+  --tracking-label: 0; /* labels take no tracking; kept for the cards and panels people saved that name it */
   --tracking-display: -0.02em;
   --weight-light: 300;
   --weight-regular: 400;
@@ -375526,7 +375489,7 @@ a:hover {
   h3, h4 { font-size: var(--text-base); }
   h4 { color: var(--fg-2); }
   h5 { font-size: var(--text-sm); }
-  h6 { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; }
+  h6 { font-size: var(--text-sm); color: var(--fg-3); }
   p, ul, ol, pre, blockquote, figure, dl, table, details { margin: 0 0 var(--space-2); }
   figcaption { font-size: var(--text-sm); color: var(--fg-3); margin-top: var(--space-1); }
   /* A quote reads as the captain's words do in the task record: a hairline at its start. */
@@ -375544,7 +375507,7 @@ a:hover {
     content: ""; position: absolute; inset-block: var(--radius-s); inset-inline-start: 0; width: 2px;
     background: var(--accent);
   }
-  .inf-quote-k { display: block; font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
+  .inf-quote-k { display: block; font-size: var(--text-sm); color: var(--fg-3); margin-bottom: 2px; }
   /* Old and new wording of one passage (src/shared/wordingMarks.ts): side by side while each
      keeps 20rem, stacked on a narrower card; removed words struck on the danger tint, added
      words on the ok tint, the tints the crew's edit lines use. Spaces stay as written. Only a
@@ -375765,7 +375728,7 @@ a:hover {
   [data-inf-new]::before {
     content: "New"; position: absolute; top: var(--space-1); inset-inline-start: var(--space-1); z-index: 1;
     padding: 1px var(--space-1); pointer-events: none;
-    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-1);
+    font-family: var(--font-ui); font-size: var(--text-xs); color: var(--fg-1);
     background: var(--accent-dim); border: 1px solid var(--accent); border-radius: var(--radius-s);
   }
   /* One picture per theme (the startup note's hero pairs, docs/release-notes.md):
@@ -375818,7 +375781,7 @@ a:hover {
   /* Its hairline parts it from a body above; beside a card's buttons it stands alone. */
   * + .inf-facts { border-top: 1px solid var(--line-1); padding-top: var(--space-2); margin: var(--space-3) 0 0; }
   .inf-fact { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
-  .inf-fact-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; white-space: nowrap; }
+  .inf-fact-k { font-size: var(--text-sm); color: var(--fg-3); white-space: nowrap; }
   .inf-fact-v { font-size: var(--text-sm); color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* A pull request reads as every pull request link the app draws: underlined only while rested on. */
   .inf-fact-v a { text-decoration: none; }
@@ -375875,7 +375838,7 @@ a:hover {
   .inf-foot-needs .inf-check-evidence { margin: 0; margin-inline-start: 13px; color: var(--fg-2); max-width: 76ch; }
   .inf-foot-needs > .inf-check-outside { min-width: 0; margin: -2px 0 0; margin-inline-start: 13px; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
   .inf-followups { margin: var(--space-3) 0 0; }
-  .inf-followups-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
+  .inf-followups-k { font-size: var(--text-sm); color: var(--fg-3); margin-bottom: 2px; }
   /* A row stays one line while the title keeps at least 8em beside the word;
      on a narrower card, such as a phone's, only the word moves to a line of
      its own under the title, at the row's end, since the longest words run
@@ -375889,7 +375852,7 @@ a:hover {
      each row's words beside a track, a bar where it starts, and each wait a dashed line drawn row by row, so the rows
      touch with no gap and every line's place is the row's own: --inf-gantt-y is the middle of a row's first line. */
   .inf-plan-parts { margin: var(--space-3) 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
-  .inf-plan-parts-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: var(--space-1); }
+  .inf-plan-parts-k { font-size: var(--text-sm); color: var(--fg-3); margin-bottom: var(--space-1); }
   /* The plain list, drawn for a plan whose every part and step starts at approval and saved before the chart on a past card: two columns. */
   .inf-plan-parts ol:not(.inf-gantt-rows) { list-style: none; margin: 0; padding: 0; }
   .inf-plan-parts ol:not(.inf-gantt-rows) > li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-2); align-items: baseline; }
@@ -375899,7 +375862,7 @@ a:hover {
   .inf-gantt-rows > li { --inf-gantt-y: calc(var(--space-1) + 0.75em); grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: start; padding: var(--space-1) 0; line-height: 1.5; }
   .inf-gantt-rows > li + li { border-top: 1px solid var(--line-1); }
   .inf-gantt-rows .inf-plan-part-n { line-height: calc(1.5 * var(--text-base)); }
-  [data-inf-plan-step] > .inf-plan-part-n { color: var(--captain); text-transform: uppercase; }
+  [data-inf-plan-step] > .inf-plan-part-n { color: var(--captain); }
   .inf-plan-parts strong { color: var(--fg-1); font-weight: 500; }
   .inf-gantt-rows > li > div > strong { display: block; }
   .inf-plan-parts p { margin: 0; font-size: var(--text-sm); color: var(--fg-2); }
@@ -375945,14 +375908,14 @@ a:hover {
   .inf-fact-held { color: var(--danger); margin-inline-start: var(--space-1); }
   /* What a card's button sends where the project lives, drawn by the host (FI3-1571). */
   .inf-call { margin: var(--space-3) 0 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--line-1); border-radius: var(--radius-m); }
-  .inf-call-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
+  .inf-call-k { font-size: var(--text-sm); color: var(--fg-3); margin-bottom: 2px; }
   .inf-call-line { font-family: var(--font-mono); font-size: var(--text-sm); color: var(--fg-1); overflow-wrap: anywhere; }
   .inf-call pre { margin: var(--space-1) 0 0; padding: var(--space-2); background: var(--bg-1); border-radius: var(--radius-s); max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
   .inf-call ul { margin: var(--space-1) 0 0; }
   .inf-call li[data-inf-skip="check"] { color: var(--warn); }
   .inf-call-gap details { border: 0; padding: 0; margin: var(--space-2) 0 0; }
   .inf-call-gap fieldset label + details { margin: var(--space-1) 0 var(--space-2); margin-inline-start: var(--space-5); }
-  .inf-call-gap dt { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-top: var(--space-2); }
+  .inf-call-gap dt { font-size: var(--text-sm); color: var(--fg-3); margin-top: var(--space-2); }
   .inf-call-gap dd { margin: var(--space-1) 0 0; color: var(--fg-2); }
   .inf-call-gap dd.inf-mono { color: var(--fg-1); }
   .inf-call p { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
@@ -376063,7 +376026,7 @@ a:hover {
   label[data-inf-recommended-label]::after, label[data-inf-default-label]::after, [data-inf-recommendation] {
     content: "Recommended"; display: inline-block; color: var(--accent);
     background: var(--accent-dim); border-radius: var(--radius-pill);
-    padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 0 var(--space-2); font-family: var(--font-ui); font-size: var(--text-xs);
   }
   [data-inf-recommendation] { margin-top: var(--space-1); }
   /* On a question the captain may skip (INF-4425), the author's pick is its
@@ -376083,7 +376046,7 @@ a:hover {
   label[data-inf-current-label]::before, [data-inf-as-built] {
     content: "${AS_BUILT_WORDS}"; display: inline-block; color: var(--fg-2);
     border: 1px solid var(--line-2); border-radius: var(--radius-pill);
-    padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 0 var(--space-2); font-family: var(--font-ui); font-size: var(--text-xs);
   }
   label[data-inf-current-label]::before { margin-inline-end: var(--space-1); white-space: nowrap; }
   label:is([data-inf-recommended-label], [data-inf-default-label])::after {
@@ -376125,12 +376088,12 @@ a:hover {
   [data-inf-tradeoff-current] [data-inf-tradeoff-words]::before {
     content: "${AS_BUILT_WORDS}"; display: inline-block; margin-inline-end: var(--space-1); white-space: nowrap;
     color: var(--fg-2); border: 1px solid var(--line-2); border-radius: var(--radius-pill);
-    padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 0 var(--space-2); font-family: var(--font-ui); font-size: var(--text-xs);
   }
   :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-tradeoff-words]::after {
     content: "Recommended"; display: inline-block; margin-inline-start: var(--space-2); white-space: nowrap;
     color: var(--accent); background: var(--accent-dim); border-radius: var(--radius-pill);
-    padding: 0 var(--space-2); font-family: var(--font-mono); font-size: var(--text-xs);
+    padding: 0 var(--space-2); font-family: var(--font-ui); font-size: var(--text-xs);
   }
   [data-inf-tradeoff-default] [data-inf-tradeoff-words]::after { content: "${DEFAULT_WORDS}"; }
   [data-inf-tradeoff-chart="radar"] {
@@ -376143,7 +376106,7 @@ a:hover {
   [data-inf-tradeoff-chart="radar"] svg { display: block; max-width: 100%; height: auto; overflow: visible; }
   [data-inf-tradeoff-chart="radar"] p { margin: 0; align-self: stretch; }
   [data-inf-tradeoff-chart] text {
-    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; fill: var(--fg-3);
+    font-family: var(--font-ui); font-size: 11px; fill: var(--fg-3);
   }
   [data-inf-tradeoff-grid] { fill: none; stroke: var(--line-1); }
   [data-inf-tradeoff-shape] {
@@ -376155,7 +376118,7 @@ a:hover {
   }
   :is([data-inf-tradeoff-recommended], [data-inf-tradeoff-default]) [data-inf-tradeoff-dot] { fill: var(--accent); }
   [data-inf-tradeoff-axis] {
-    font-family: var(--font-mono); font-size: var(--text-xs); text-transform: uppercase; color: var(--fg-3);
+    font-family: var(--font-ui); font-size: var(--text-xs); color: var(--fg-3);
   }
   [data-inf-tradeoff-axis="up"]::before { content: "\\2191\\00a0"; }
   [data-inf-tradeoff-axis="across"] { text-align: end; }
@@ -379099,59 +379062,6 @@ ${startersHtml()}`;
      */
     merged: literal(true).optional()
   });
-  const batchCheckedSchema = object({
-    /** When the check finished (epoch ms). */
-    at: number(),
-    /** The open batch's or early run's version it was made on; null on the branch work goes into. */
-    onto: string().nullable(),
-    /** `onto` was held then. */
-    held: boolean(),
-    /** `onto` was a stale held batch's early run. */
-    trial: literal(true).optional(),
-    /** The branch work goes into, kept only while an entry clashes with it. */
-    branch: string().optional(),
-    entries: array(
-      object({
-        taskId: string(),
-        head: string(),
-        /**
-         * A `PracticeLineState`. Open here, since a record that fails to parse reads as no batch
-         * at all: a state a newer build saved is only an entry this one does not show.
-         */
-        state: string(),
-        ahead: string().optional()
-      })
-    )
-  });
-  const batchPushingSchema = object({
-    branch: string(),
-    origin: string().nullable(),
-    head: string(),
-    base: string(),
-    /** The version the branch had where the project lives, or null for a new branch. */
-    expected: string().nullable(),
-    /** When it was combined (epoch ms), which the project's batch gap counts from. */
-    at: number(),
-    /** The open batch combined again, rather than a new batch from the line. */
-    again: literal(true).optional(),
-    members: array(batchMemberSchema),
-    /** Each change the combine left out, with why, as `Combined.leftOut` (src/core/batches/combine.ts). */
-    leftOut: array(
-      object({
-        change: batchChangeSchema,
-        reason: string(),
-        ahead: string().optional(),
-        clash: literal(true).optional(),
-        stackFrom: string().optional(),
-        stackMain: object({ branch: string(), head: string() }).optional(),
-        stackLanded: literal(true).optional(),
-        alone: literal(true).optional(),
-        behind: literal(true).optional(),
-        stacked: literal(true).optional()
-      })
-    ),
-    waiting: array(batchChangeSchema).optional()
-  });
   const batchRecordShape = object({
     line: array(batchChangeSchema),
     open: openBatchSchema.optional(),
@@ -379242,10 +379152,7 @@ ${startersHtml()}`;
      * practice version for a crewmate to rebuild on, until it deletes each
      * once no told rebuild names it.
      */
-    practiced: array(string()).optional(),
-    /** The last finished check of the line, replaced by the next. An older app ignores it. */
-    checked: batchCheckedSchema.optional(),
-    pushing: batchPushingSchema.optional()
+    practiced: array(string()).optional()
   });
   const batchRecordSchema = batchRecordShape;
   discriminatedUnion("action", [
@@ -379350,11 +379257,6 @@ ${startersHtml()}`;
          * which tells no rebuild until that commit is the batch's version.
          */
         practiceOnTrial: boolean().optional(),
-        /**
-         * When the check `line` reads from finished (epoch ms), while that is a saved result: no
-         * check of this app run has finished on the batch as it is now.
-         */
-        practiceAt: number().optional(),
         line: array(
           batchTaskSchema.extend({
             at: number(),
@@ -379377,11 +379279,7 @@ ${startersHtml()}`;
              * Practice has no reading for it because the open batch ahead is stale with no early run
              * to count on: it waits for that batch's repair, or for it to combine again.
              */
-            practiceWaitsBatch: boolean().optional(),
-            /** The branch work goes into, which this outside pull request clashes with. */
-            practiceClashesWith: string().optional(),
-            /** Its pushed branch is no longer at the approved version. */
-            practiceMoved: boolean().optional()
+            practiceWaitsBatch: boolean().optional()
           })
         ),
         open: object({
@@ -386338,7 +386236,7 @@ ${startersHtml()}`;
     /** Every lane, in `TASK_TIME_LANES` order, empty ones included. */
     lanes: array(taskTimeLaneSchema)
   });
-  const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
+  const STARTED_BACKLOG_REASON = "Started. Its work waits for your Start";
   const words$1 = {
     backlog: "Backlog",
     queued: "Queued",

@@ -6,6 +6,7 @@ import {
   diffWords,
   CREWMATE_WORDS as WORDS,
 } from "@shared/crewTranscript";
+import { FACT_GAP } from "@shared/factGap";
 import { type TaskFacts, taskChangeOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
 import type React from "react";
@@ -201,7 +202,7 @@ function ToolLine({
             {summary}
             {foldable && (
               <>
-                {summary ? " · " : ""}
+                {summary ? FACT_GAP : ""}
                 <Fold
                   open={open}
                   label={diff ? WORDS.open : more > 0 ? WORDS.moreLines(more) : WORDS.open}
@@ -277,7 +278,7 @@ function SentLine({
         </span>
         {folds && (
           <>
-            {" · "}
+            {FACT_GAP}
             <Fold open={open} label={WORDS.open} onToggle={onToggle} />
           </>
         )}
@@ -433,7 +434,7 @@ const Row = memo(function Row({
       return (
         <Line line={line} mark={<Prompt />}>
           <span className="fm-crew-note">{WORDS.brief}</span>
-          {" · "}
+          {FACT_GAP}
           <Fold open={open} label={WORDS.open} onToggle={toggle(line.id)} />
           {open && <div className="fm-crew-out">{line.text}</div>}
         </Line>
@@ -464,7 +465,7 @@ const Row = memo(function Row({
         <Line line={line} mark={<Dot />}>
           <div className="fm-crew-block" data-crew-block="plan">
             <div className="k">
-              {total > 0 ? `${WORDS.plan} · ${done} of ${total}` : WORDS.progress}
+              {total > 0 ? `${WORDS.plan}${FACT_GAP}${done} of ${total}` : WORDS.progress}
             </div>
             {line.text && <div className="ti">{line.text}</div>}
             {line.items.length > 0 && (
@@ -489,7 +490,7 @@ const Row = memo(function Row({
               {WORDS.report}
               {line.text !== line.summary && (
                 <>
-                  {" · "}
+                  {FACT_GAP}
                   <Fold open={open} label={WORDS.open} onToggle={toggle(line.id)} />
                 </>
               )}
@@ -508,7 +509,7 @@ const Row = memo(function Row({
           <div className="fm-crew-block" data-crew-block="card">
             <div className="k">
               {WORDS.card}
-              {card?.ending && ` · ${card.ending}`}
+              {card?.ending && `${FACT_GAP}${card.ending}`}
             </div>
             <div className="ti">{line.title}</div>
             {card && showable && (

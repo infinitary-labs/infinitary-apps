@@ -8833,7 +8833,7 @@
       "status": {
         "mark": "waiting",
         "word": "Waiting on you",
-        "reason": "Answer ready · waiting 1h 35m"
+        "reason": "Answer ready, waiting 1h 35m"
       },
       "notice": null,
       "tabs": [
@@ -9927,7 +9927,7 @@
       "status": {
         "mark": "backlog",
         "word": "Backlog",
-        "reason": "Started · its work waits for your Start"
+        "reason": "Started. Its work waits for your Start"
       },
       "notice": null,
       "tabs": [

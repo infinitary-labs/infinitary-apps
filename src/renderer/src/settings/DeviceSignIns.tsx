@@ -53,9 +53,9 @@ import { useDeviceSignIns } from "./useDeviceSignIns";
  */
 
 const LINE_STYLE = { fontSize: "var(--text-sm)", color: "var(--fg-2)" } as const;
-const MONO_NOTE_STYLE = {
-  fontFamily: "var(--font-mono)",
-  fontSize: "var(--text-xs)",
+const WAY_NOTE_STYLE = {
+  fontFamily: "var(--font-ui)",
+  fontSize: "var(--text-sm)",
   color: "var(--fg-3)",
 } as const;
 
@@ -65,7 +65,7 @@ export function OutOfReachNote({ device }: { device: DeviceSignIns }) {
   if (note === null) return null;
   return (
     <div
-      style={MONO_NOTE_STYLE}
+      style={WAY_NOTE_STYLE}
       data-device-out-of-reach={device.reach === "connecting" ? "connecting" : ""}
     >
       {note}

@@ -1,4 +1,5 @@
 import type { CardAsked } from "@shared/cards";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { clock } from "./revisedLine";
 
@@ -31,7 +32,7 @@ export const ASKED_LABELS = {
 /** The label's tail when the source sits on another task: "· through 3 tasks". */
 export function throughWords(through: number | undefined): string {
   if (!through) return "";
-  return ` ${m.cardAskedThrough({ count: through })}`;
+  return `${FACT_GAP}${m.cardAskedThrough({ count: through })}`;
 }
 
 /**
@@ -53,7 +54,7 @@ export function askedLabel(
       : kind === "replied" && asked.card
         ? m.cardAskedRepliedOn({ card: asked.card })
         : ASKED_LABELS[kind];
-  return `${label} · ${clock(asked.at, now)}${throughWords(asked.through)}`;
+  return `${label}${FACT_GAP}${clock(asked.at, now)}${throughWords(asked.through)}`;
 }
 
 /**
@@ -69,7 +70,7 @@ export function askedInBubble(asked: Pick<CardAsked, "kind">): boolean {
 export function askedText(asked: Pick<CardAsked, "kind" | "text" | "choice">): string {
   if (asked.kind !== "chose") return asked.text;
   const written = asked.text.trim();
-  return written ? `${asked.choice ?? ""} · ${written}` : (asked.choice ?? "");
+  return written ? `${asked.choice ?? ""}${FACT_GAP}${written}` : (asked.choice ?? "");
 }
 
 /**

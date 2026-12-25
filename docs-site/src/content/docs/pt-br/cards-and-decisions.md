@@ -33,7 +33,7 @@ Aponte para a parte do projeto, ou chegue a ela com Tab, para ver o nome do proj
 Aponte para o número para ver o resumo da tarefa.
 Clicar em qualquer uma das partes, ou pressionar Enter nela, abre a tarefa.
 Uma chave de tarefa no texto de um cartão, na conversa dele ou no painel Atividade se divide do mesmo jeito, e suas partes funcionam do mesmo jeito.
-Um cartão que seu imediato escreve não nomeia nenhuma tarefa na linha de cima. Em vez disso, ele nomeia os projetos das tarefas em que age ou que menciona, como `APP · WEB · first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
+Um cartão que seu imediato escreve não nomeia nenhuma tarefa na linha de cima. Em vez disso, ele nomeia os projetos das tarefas em que age ou que menciona, como `APP WEB first mate`, e uma contagem como `+1` para os projetos além dos dois primeiros.
 Aponte para um projeto, ou chegue a ele com Tab, para ver o resumo; clicar nele abre a tarefa daquele projeto.
 
 ## A lista {#the-list}

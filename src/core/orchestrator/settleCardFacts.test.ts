@@ -278,7 +278,7 @@ describe("a merge card's status line (INF-3709)", () => {
     expect(line.map(({ words }) => words)).toEqual([
       `Review ${REVIEW_WORDS.findings}`,
       `phone ${RUN_WATCH_WORDS.queued} for ${checksDuration(now - readAt)}`,
-      `Checks ${checkSnapshotState(checks)} · ${checksFinishedAgo(finishedAt, now)}`,
+      `Checks ${checkSnapshotState(checks)}\u2003${checksFinishedAgo(finishedAt, now)}`,
     ]);
     // The reference follows the states, on the same line.
     const html = strip();
@@ -604,7 +604,7 @@ describe("a merge card's Approval state (INF-8759)", () => {
 });
 
 // INF-8759 piece 2: before the click, the strip's Pull request line reads
-// "#42 · draft · your click marks it ready" (the captain's answer on the
+// "#42 draft, your click marks it ready" (the captain's answer on the
 // review of INF-8763: no claim that it is unseen), and the Approval line
 // "names who the click asks, or says no one would be asked automatically".
 describe("a merge card's review draft (INF-8759 piece 2)", () => {
@@ -651,7 +651,7 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
         },
       }),
     ).toEqual({
-      change: "#412 · draft · your click marks it ready",
+      change: "#412\u2003draft, your click marks it ready",
       approval:
         "Approval your click asks @alice and @acme/web-owners (code owners: @acme/web-owners), then merges once they approve",
     });
@@ -1723,13 +1723,13 @@ describe("a merge card's Lines cell", () => {
 
   it("names lines in generated files after the written ones", () => {
     expect(linesCell({ added: 602375, deleted: 2906 })).toEqual({
-      open: "+1,530 −214 · +602,375 −2,906 generated",
-      rest: "+1,530 added · −214 deleted · +602,375 added · −2,906 deleted in generated files",
+      open: "+1,530 −214\u2003+602,375 −2,906 generated",
+      rest: "+1,530 added\u2003−214 deleted\u2003+602,375 added\u2003−2,906 deleted in generated files",
     });
   });
 
   it("shows the written lines alone when no generated file changed", () => {
-    expect(linesCell()).toEqual({ open: "+1,530 −214", rest: "+1,530 added · −214 deleted" });
+    expect(linesCell()).toEqual({ open: "+1,530 −214", rest: "+1,530 added\u2003−214 deleted" });
   });
 
   it("words the lines on rest in the reader's language", () => {

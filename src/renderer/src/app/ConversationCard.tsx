@@ -7,6 +7,7 @@ import type {
   ConversationCard as RoundCard,
 } from "@shared/conversation";
 import { newerRound, sentAsMessage } from "@shared/conversation";
+import { FACT_GAP } from "@shared/factGap";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { LastTurn } from "@shared/lastTurn";
@@ -597,7 +598,9 @@ function Cards({
               <li key={card.id} className="conversation-card-row">
                 <CardTile card={card} onOpen={onOpen} />
                 <span className="conversation-card-fact">
-                  {words} · {when(at)}
+                  {words}
+                  {FACT_GAP}
+                  {when(at)}
                 </span>
               </li>
             ))}

@@ -1,5 +1,6 @@
 import type { CardPlaces, CardWait } from "@shared/cardPlace";
 import { type Card, firstmateOwnCard, onStage } from "@shared/cards";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
 import { shownEntry, visibleCards } from "./stack";
@@ -172,7 +173,7 @@ export function cardSearchRows(
       row: {
         cardId: card.id,
         label: card.title,
-        context: [place, key, states[state]].filter(Boolean).join(" · "),
+        context: [place, key, states[state]].filter(Boolean).join(FACT_GAP),
         refusal:
           state === "waiting"
             ? waitRefusal(holder, wait, thisMac)

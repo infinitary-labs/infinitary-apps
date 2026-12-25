@@ -1,5 +1,5 @@
 import type { PanelBatchRepo, PanelBatchTask, PanelProps, PanelTaskRow } from "@infinitary/contracts";
-import { Button, focusWithRing, StatusDot, type StatusDotTone, useMinute } from "@infinitary/ui";
+import { FACT_GAP, Button, focusWithRing, StatusDot, type StatusDotTone, useMinute } from "@infinitary/ui";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
@@ -330,7 +330,7 @@ export default function BatchesDetails({ reads, point, view, card }: PanelProps)
                 {m.batchesPanelWaiting({ count: repo.line.length })}
               </h3>
               <p className="fm-batches-details-said" data-batches-details-line-practice="">
-                {practiceSummary(repo, false, now).join(" · ")}
+                {practiceSummary(repo, false, now).join(FACT_GAP)}
               </p>
               {repo.practiceOnTrial && repo.open?.number != null && (
                 <p className="fm-batches-details-said" data-batches-details-trial-practice="">

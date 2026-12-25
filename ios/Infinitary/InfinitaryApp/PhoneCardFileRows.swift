@@ -55,7 +55,7 @@ private struct PhoneCardFileList: View {
                 let size = received.map {
                     PhoneMessages.phoneCardFileProgress(received: PhoneFileSize.words($0), total: PhoneFileSize.words(file.bytes))
                 } ?? PhoneFileSize.words(file.bytes)
-                Text("\(Text(file.name).font(PhoneFont.mono).foregroundStyle(PhoneTheme.text)) · \(size)")
+                Text("\(Text(file.name).font(PhoneFont.mono).foregroundStyle(PhoneTheme.text))\(PhoneWords.factGap)\(size)")
                     .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                     .lineLimit(1).truncationMode(.middle)
                     .accessibilityIdentifier("card-file-line")
@@ -94,7 +94,7 @@ private struct PhoneCardFileList: View {
         let bytes = counted.reduce(0) { $0 + $1.bytes }
         return HStack(spacing: PhoneTheme.space3) {
             label
-            Text("\(Text(count).foregroundStyle(PhoneTheme.text)) · \(PhoneFileSize.words(bytes))")
+            Text("\(Text(count).foregroundStyle(PhoneTheme.text))\(PhoneWords.factGap)\(PhoneFileSize.words(bytes))")
                 .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
                 .accessibilityIdentifier("card-files-count")
             Spacer(minLength: 0)
@@ -104,7 +104,7 @@ private struct PhoneCardFileList: View {
     }
 
     private var label: some View {
-        Text(PhoneMessages.cardFileLabel()).textCase(.uppercase).font(PhoneFont.micro).tracking(PhoneFont.labelTracking)
+        Text(PhoneMessages.cardFileLabel()).font(PhoneFont.caption)
             .foregroundStyle(PhoneTheme.secondary).fixedSize()
     }
 }

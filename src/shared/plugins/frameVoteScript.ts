@@ -210,9 +210,9 @@ function frameVoteScript(author: boolean): string {
       var line = document.createElement('span');
       line.textContent = seen.line;
       // The author's select keeps its own look, so its options' counts are named on the line under it.
-      if (AUTHOR && group.select && seen.shown) line.textContent += ' · ' + group.options.map(function (option) {
+      if (AUTHOR && group.select && seen.shown) line.textContent += '\\u2003' + group.options.map(function (option) {
         return option.label + ' ' + (seen.countWords[option.value] || String(seen.counts[option.value] || 0));
-      }).join(' · ');
+      }).join('\\u2003');
       under.appendChild(line);
       (seen.acts || []).forEach(function (act) {
         var button = document.createElement('button');

@@ -1,5 +1,6 @@
 import { markNumbers, placeKey } from "@shared/cardNotes";
 import { anythingElseOf, type CardWidth, cardModelWords, type PastCard } from "@shared/cards";
+import { FACT_GAP } from "@shared/factGap";
 import { formatDateTime, formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordedCardText } from "@shared/i18n/said";
@@ -59,8 +60,8 @@ export function usePastCard(cardId: string | undefined): PastRead | null {
 }
 
 const microText: React.CSSProperties = {
-  fontFamily: "var(--font-mono)",
-  fontSize: "var(--text-xs)",
+  fontFamily: "var(--font-ui)",
+  fontSize: "var(--text-sm)",
   color: "var(--fg-3)",
   whiteSpace: "nowrap",
   overflow: "hidden",
@@ -157,7 +158,7 @@ export function PastCardColumn({
   const ending = label ? { ...past.ending, label: wordedCardText(label, past.body) } : past.ending;
   const strip = [past.taskKey, pastCardEndingWords({ ...past, ending }), pastTime(past.ending.at)]
     .filter(Boolean)
-    .join(" · ");
+    .join(FACT_GAP);
   const endingCut = useCutWords(strip);
   // The find field stands where the ending's line was while it is open.
   const findField = useCardFindField();
@@ -199,7 +200,6 @@ export function PastCardColumn({
               style={{
                 ...microText,
                 color: "var(--accent)",
-                textTransform: "uppercase",
                 flexShrink: 0,
               }}
             >

@@ -101,7 +101,7 @@ struct PhoneShareSheet: View {
             }
             ForEach(choices.hide, id: \.self) { hidden in
                 HStack(spacing: PhoneTheme.space2) {
-                    Text(hidden).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("share-hidden-word")
+                    Text(hidden).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("share-hidden-word")
                     Spacer(minLength: 0)
                     Button(PhoneMessages.cardShareUnhide()) { change { $0.hide.removeAll { $0 == hidden } } }
                         .font(PhoneFont.caption).frame(minHeight: 44)
@@ -115,7 +115,7 @@ struct PhoneShareSheet: View {
             ForEach(preview.details) { detail in
                 HStack(spacing: PhoneTheme.space3) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(PhoneCardLinks.kindWords(detail.kind)) · \(PhoneMessages.cardShareDetailCount(count: detail.count))")
+                        Text("\(PhoneCardLinks.kindWords(detail.kind))\(PhoneWords.factGap)\(PhoneMessages.cardShareDetailCount(count: detail.count))")
                             .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                         Text(detail.kind == "key" ? PhoneMessages.cardShareKeyNeverShown() : detail.text ?? "")
                             .font(PhoneFont.mono).foregroundStyle(PhoneTheme.text).fixedSize(horizontal: false, vertical: true)

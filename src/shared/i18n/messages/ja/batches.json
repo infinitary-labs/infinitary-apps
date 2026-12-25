@@ -15,7 +15,7 @@
   "batchesPanelAfter": "#{number} の後",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "other": "一括プルリクエスト #{number} · 変更{count}件"
+    "other": "一括プルリクエスト #{number}\u2003変更{count}件"
   },
   "batchesPanelChangeClashesTrial": "#{number} の先行実行で競合",
   "batchesPanelChangeClashesWith": "{branch} と競合",
@@ -55,7 +55,7 @@
   "batchesPanelCountQueuedFor": "CI のキューで {duration} 待機中",
   "batchesPanelCountRunning": "実行中 {count}",
   "batchesPanelEmpty": "このプロジェクトに一括プルリクエストはありません",
-  "batchesPanelEndedTook": "{time} · 所要時間 {took}",
+  "batchesPanelEndedTook": "{time}\u2003所要時間 {took}",
   "batchesPanelFailedNames": "失敗したチェック：{names}",
   "batchesPanelFix": "修正：{keys}",
   "batchesPanelFixRunFailed": "承認前の修正 {key} を含めたチェックが失敗",
@@ -97,7 +97,7 @@
   "batchesPanelNeedsYou": "あなたの対応待ち {duration}",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "other": "新しい一括プルリクエスト · 変更{count}件"
+    "other": "新しい一括プルリクエスト\u2003変更{count}件"
   },
   "batchesPanelNext": "次は {time}",
   "batchesPanelNextAfter": "{key} の後",

@@ -294,13 +294,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Пакет #%2$@ · %1$ld изменение</string>
+      <string>Пакет #%2$@ %1$ld изменение</string>
       <key>few</key>
-      <string>Пакет #%2$@ · %1$ld изменения</string>
+      <string>Пакет #%2$@ %1$ld изменения</string>
       <key>many</key>
-      <string>Пакет #%2$@ · %1$ld изменений</string>
+      <string>Пакет #%2$@ %1$ld изменений</string>
       <key>other</key>
-      <string>Пакет #%2$@ · %1$ld изменения</string>
+      <string>Пакет #%2$@ %1$ld изменения</string>
     </dict>
   </dict>
   <key>batchesPanelLeftOutCount</key>
@@ -354,13 +354,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Новый пакет · %1$ld изменение</string>
+      <string>Новый пакет %1$ld изменение</string>
       <key>few</key>
-      <string>Новый пакет · %1$ld изменения</string>
+      <string>Новый пакет %1$ld изменения</string>
       <key>many</key>
-      <string>Новый пакет · %1$ld изменений</string>
+      <string>Новый пакет %1$ld изменений</string>
       <key>other</key>
-      <string>Новый пакет · %1$ld изменения</string>
+      <string>Новый пакет %1$ld изменения</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeClashes</key>
@@ -694,13 +694,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · %1$ld по умолчанию</string>
+      <string>%2$@, %1$ld по умолчанию</string>
       <key>few</key>
-      <string>%2$@ · %1$ld по умолчанию</string>
+      <string>%2$@, %1$ld по умолчанию</string>
       <key>many</key>
-      <string>%2$@ · %1$ld по умолчанию</string>
+      <string>%2$@, %1$ld по умолчанию</string>
       <key>other</key>
-      <string>%2$@ · %1$ld по умолчанию</string>
+      <string>%2$@, %1$ld по умолчанию</string>
     </dict>
   </dict>
   <key>cardAnswersToAnswer</key>
@@ -734,13 +734,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>· через %1$ld задачу</string>
+      <string>через %1$ld задачу</string>
       <key>few</key>
-      <string>· через %1$ld задачи</string>
+      <string>через %1$ld задачи</string>
       <key>many</key>
-      <string>· через %1$ld задач</string>
+      <string>через %1$ld задач</string>
       <key>other</key>
-      <string>· через %1$ld задачи</string>
+      <string>через %1$ld задачи</string>
     </dict>
   </dict>
   <key>cardAsksMoreWaiting</key>
@@ -1654,13 +1654,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>настройки · %1$ld значение</string>
+      <string>Настройки %1$ld значение</string>
       <key>few</key>
-      <string>настройки · %1$ld значения</string>
+      <string>Настройки %1$ld значения</string>
       <key>many</key>
-      <string>настройки · %1$ld значений</string>
+      <string>Настройки %1$ld значений</string>
       <key>other</key>
-      <string>настройки · %1$ld значения</string>
+      <string>Настройки %1$ld значения</string>
     </dict>
   </dict>
   <key>composerLines</key>
@@ -1794,13 +1794,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Ещё %2$ld шаг не начат · на компьютере %1$@ ничего не изменилось</string>
+      <string>Ещё %2$ld шаг не начат на компьютере %1$@ ничего не изменилось</string>
       <key>few</key>
-      <string>Ещё %2$ld шага не начаты · на компьютере %1$@ ничего не изменилось</string>
+      <string>Ещё %2$ld шага не начаты на компьютере %1$@ ничего не изменилось</string>
       <key>many</key>
-      <string>Ещё %2$ld шагов не начато · на компьютере %1$@ ничего не изменилось</string>
+      <string>Ещё %2$ld шагов не начато на компьютере %1$@ ничего не изменилось</string>
       <key>other</key>
-      <string>Ещё %2$ld шага не начаты · на компьютере %1$@ ничего не изменилось</string>
+      <string>Ещё %2$ld шага не начаты на компьютере %1$@ ничего не изменилось</string>
     </dict>
   </dict>
   <key>devicesHomeLeftRunning</key>
@@ -1814,13 +1814,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Ещё %2$ld шаг не начат · ваш старпом продолжает работать на компьютере %1$@</string>
+      <string>Ещё %2$ld шаг не начат ваш старпом продолжает работать на компьютере %1$@</string>
       <key>few</key>
-      <string>Ещё %2$ld шага не начаты · ваш старпом продолжает работать на компьютере %1$@</string>
+      <string>Ещё %2$ld шага не начаты ваш старпом продолжает работать на компьютере %1$@</string>
       <key>many</key>
-      <string>Ещё %2$ld шагов не начато · ваш старпом продолжает работать на компьютере %1$@</string>
+      <string>Ещё %2$ld шагов не начато ваш старпом продолжает работать на компьютере %1$@</string>
       <key>other</key>
-      <string>Ещё %2$ld шага не начаты · ваш старпом продолжает работать на компьютере %1$@</string>
+      <string>Ещё %2$ld шага не начаты ваш старпом продолжает работать на компьютере %1$@</string>
     </dict>
   </dict>
   <key>devicesMoveStepAboutFiles</key>
@@ -2394,13 +2394,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Граф · %1$ld понятие</string>
+      <string>Граф %1$ld понятие</string>
       <key>few</key>
-      <string>Граф · %1$ld понятия</string>
+      <string>Граф %1$ld понятия</string>
       <key>many</key>
-      <string>Граф · %1$ld понятий</string>
+      <string>Граф %1$ld понятий</string>
       <key>other</key>
-      <string>Граф · %1$ld понятия</string>
+      <string>Граф %1$ld понятия</string>
     </dict>
   </dict>
   <key>knowledgePanelHops</key>
@@ -2554,13 +2554,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Снято · %1$ld</string>
+      <string>Снято %1$ld</string>
       <key>few</key>
-      <string>Снято · %1$ld</string>
+      <string>Снято %1$ld</string>
       <key>many</key>
-      <string>Снято · %1$ld</string>
+      <string>Снято %1$ld</string>
       <key>other</key>
-      <string>Снято · %1$ld</string>
+      <string>Снято %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -2834,13 +2834,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · %3$@ · через %1$ld задачу</string>
+      <string>%2$@ %3$@ через %1$ld задачу</string>
       <key>few</key>
-      <string>%2$@ · %3$@ · через %1$ld задачи</string>
+      <string>%2$@ %3$@ через %1$ld задачи</string>
       <key>many</key>
-      <string>%2$@ · %3$@ · через %1$ld задач</string>
+      <string>%2$@ %3$@ через %1$ld задач</string>
       <key>other</key>
-      <string>%2$@ · %3$@ · через %1$ld задачи</string>
+      <string>%2$@ %3$@ через %1$ld задачи</string>
     </dict>
   </dict>
   <key>phoneCardsReplyTooLong</key>
@@ -3154,13 +3154,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld строка · %2$@</string>
+      <string>%1$ld строка %2$@</string>
       <key>few</key>
-      <string>%1$ld строки · %2$@</string>
+      <string>%1$ld строки %2$@</string>
       <key>many</key>
-      <string>%1$ld строк · %2$@</string>
+      <string>%1$ld строк %2$@</string>
       <key>other</key>
-      <string>%1$ld строки · %2$@</string>
+      <string>%1$ld строки %2$@</string>
     </dict>
   </dict>
   <key>phoneRowMoveMustFinishFirst</key>
@@ -3254,13 +3254,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · ещё %1$ld компьютер</string>
+      <string>%2$@ ещё %1$ld компьютер</string>
       <key>few</key>
-      <string>%2$@ · ещё %1$ld компьютера</string>
+      <string>%2$@ ещё %1$ld компьютера</string>
       <key>many</key>
-      <string>%2$@ · ещё %1$ld компьютеров</string>
+      <string>%2$@ ещё %1$ld компьютеров</string>
       <key>other</key>
-      <string>%2$@ · ещё %1$ld компьютера</string>
+      <string>%2$@ ещё %1$ld компьютера</string>
     </dict>
   </dict>
   <key>phoneShortcutMoreCards</key>
@@ -4474,13 +4474,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Показать более ранние · %1$ld</string>
+      <string>Показать более ранние %1$ld</string>
       <key>few</key>
-      <string>Показать более ранние · %1$ld</string>
+      <string>Показать более ранние %1$ld</string>
       <key>many</key>
-      <string>Показать более ранние · %1$ld</string>
+      <string>Показать более ранние %1$ld</string>
       <key>other</key>
-      <string>Показать более ранние · %1$ld</string>
+      <string>Показать более ранние %1$ld</string>
     </dict>
   </dict>
   <key>recordUsesMore</key>
@@ -4854,13 +4854,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@ · %2$ld ждёт входа</string>
+      <string>%1$@ %2$ld ждёт входа</string>
       <key>few</key>
-      <string>%1$@ · %2$ld ждут входа</string>
+      <string>%1$@ %2$ld ждут входа</string>
       <key>many</key>
-      <string>%1$@ · %2$ld ждут входа</string>
+      <string>%1$@ %2$ld ждут входа</string>
       <key>other</key>
-      <string>%1$@ · %2$ld ждут входа</string>
+      <string>%1$@ %2$ld ждут входа</string>
     </dict>
   </dict>
   <key>settingsAppearanceThemeAll</key>
@@ -5194,13 +5194,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Копия догоняет · %1$ld изменение</string>
+      <string>Копия догоняет %1$ld изменение</string>
       <key>few</key>
-      <string>Копия догоняет · %1$ld изменения</string>
+      <string>Копия догоняет %1$ld изменения</string>
       <key>many</key>
-      <string>Копия догоняет · %1$ld изменений</string>
+      <string>Копия догоняет %1$ld изменений</string>
       <key>other</key>
-      <string>Копия догоняет · %1$ld изменения</string>
+      <string>Копия догоняет %1$ld изменения</string>
     </dict>
   </dict>
   <key>settingsDevicesTasks</key>
@@ -5614,13 +5614,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@ · %2$ld на паузе</string>
+      <string>%1$@ %2$ld на паузе</string>
       <key>few</key>
-      <string>%1$@ · %2$ld на паузе</string>
+      <string>%1$@ %2$ld на паузе</string>
       <key>many</key>
-      <string>%1$@ · %2$ld на паузе</string>
+      <string>%1$@ %2$ld на паузе</string>
       <key>other</key>
-      <string>%1$@ · %2$ld на паузе</string>
+      <string>%1$@ %2$ld на паузе</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -5654,13 +5654,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · выключено: %1$ld</string>
+      <string>%2$@ выключено: %1$ld</string>
       <key>few</key>
-      <string>%2$@ · выключено: %1$ld</string>
+      <string>%2$@ выключено: %1$ld</string>
       <key>many</key>
-      <string>%2$@ · выключено: %1$ld</string>
+      <string>%2$@ выключено: %1$ld</string>
       <key>other</key>
-      <string>%2$@ · выключено: %1$ld</string>
+      <string>%2$@ выключено: %1$ld</string>
     </dict>
   </dict>
   <key>settingsPhoneRunbooksOn</key>
@@ -6034,13 +6034,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld сохранённый сброс · используйте его на сайте %2$@</string>
+      <string>%1$ld сохранённый сброс используйте его на сайте %2$@</string>
       <key>few</key>
-      <string>%1$ld сохранённых сброса · используйте один на сайте %2$@</string>
+      <string>%1$ld сохранённых сброса используйте один на сайте %2$@</string>
       <key>many</key>
-      <string>%1$ld сохранённых сбросов · используйте один на сайте %2$@</string>
+      <string>%1$ld сохранённых сбросов используйте один на сайте %2$@</string>
       <key>other</key>
-      <string>%1$ld сохранённых сброса · используйте один на сайте %2$@</string>
+      <string>%1$ld сохранённых сброса используйте один на сайте %2$@</string>
     </dict>
   </dict>
   <key>settingsSubscriptionsUseOnCount</key>
@@ -6394,13 +6394,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Пометки · %1$ld</string>
+      <string>Пометки %1$ld</string>
       <key>few</key>
-      <string>Пометки · %1$ld</string>
+      <string>Пометки %1$ld</string>
       <key>many</key>
-      <string>Пометки · %1$ld</string>
+      <string>Пометки %1$ld</string>
       <key>other</key>
-      <string>Пометки · %1$ld</string>
+      <string>Пометки %1$ld</string>
     </dict>
   </dict>
   <key>shareVotesClosed</key>
@@ -6954,13 +6954,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>· пропущено: %1$ld</string>
+      <string>пропущено: %1$ld</string>
       <key>few</key>
-      <string>· пропущено: %1$ld</string>
+      <string>пропущено: %1$ld</string>
       <key>many</key>
-      <string>· пропущено: %1$ld</string>
+      <string>пропущено: %1$ld</string>
       <key>other</key>
-      <string>· пропущено: %1$ld</string>
+      <string>пропущено: %1$ld</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunDeclared</key>
@@ -6994,13 +6994,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>первый в очереди · свободно: %2$ld процессор и %1$@ ГБ</string>
+      <string>первый в очереди свободно: %2$ld процессор и %1$@ ГБ</string>
       <key>few</key>
-      <string>первый в очереди · свободно: %2$ld процессора и %1$@ ГБ</string>
+      <string>первый в очереди свободно: %2$ld процессора и %1$@ ГБ</string>
       <key>many</key>
-      <string>первый в очереди · свободно: %2$ld процессоров и %1$@ ГБ</string>
+      <string>первый в очереди свободно: %2$ld процессоров и %1$@ ГБ</string>
       <key>other</key>
-      <string>первый в очереди · свободно: %2$ld процессора и %1$@ ГБ</string>
+      <string>первый в очереди свободно: %2$ld процессора и %1$@ ГБ</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEnded</key>
@@ -7014,13 +7014,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Программа завершилась на компьютере %1$@ · остался %2$ld процесс</string>
+      <string>Программа завершилась на компьютере %1$@ остался %2$ld процесс</string>
       <key>few</key>
-      <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процесса</string>
+      <string>Программа завершилась на компьютере %1$@ осталось %2$ld процесса</string>
       <key>many</key>
-      <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процессов</string>
+      <string>Программа завершилась на компьютере %1$@ осталось %2$ld процессов</string>
       <key>other</key>
-      <string>Программа завершилась на компьютере %1$@ · осталось %2$ld процесса</string>
+      <string>Программа завершилась на компьютере %1$@ осталось %2$ld процесса</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEndedHere</key>

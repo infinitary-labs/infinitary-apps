@@ -134,7 +134,7 @@ class PhoneMessagesTest {
             val rules = PluralRules.forLocale(locale)
             val digits = NumberFormat.getIntegerInstance(locale)
             val messages = catalogMessages(tag)
-            val expected = tally.joinToString(" · ") { (_, name, count) ->
+            val expected = tally.joinToString("\u2003") { (_, name, count) ->
                 val forms = messages.getValue(name) as JSONObject
                 filled(forms.optString(rules.select(count.toDouble()), forms.getString("other"))) { digits.format(count) }
             }

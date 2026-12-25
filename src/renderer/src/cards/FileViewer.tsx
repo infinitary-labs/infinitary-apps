@@ -1,4 +1,5 @@
 import { CARD_FILE_PIECE_BYTES } from "@shared/cardFiles";
+import { FACT_GAP } from "@shared/factGap";
 import {
   type FileView,
   type FileViewAnswer,
@@ -302,7 +303,7 @@ export function FileViewer({
     kind === "pdf" && pages ? (
       <>
         <span dir="ltr">{`${formatNumber(pages.page)} / ${formatNumber(pages.pages)}`}</span>
-        {` · ${formatNumber(Math.round(pages.zoom * 100))}%`}
+        {`${FACT_GAP}${formatNumber(Math.round(pages.zoom * 100))}%`}
       </>
     ) : (kind === "video" || kind === "sound") && media ? (
       clock(media.duration)

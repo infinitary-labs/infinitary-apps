@@ -15,6 +15,7 @@ import {
   isPhone,
   wordedDeviceLabel,
 } from "@shared/devices";
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { remoteLoginWords } from "@shared/remoteLogin";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -275,7 +276,7 @@ export function DeviceRow({
       )
     : deviceSummary(device, undefined);
   const lead = abilitiesLead(device.abilities, standby !== undefined);
-  const shownSummary = lead ? [lead, summary].filter(Boolean).join(" · ") : summary;
+  const shownSummary = lead ? [lead, summary].filter(Boolean).join(FACT_GAP) : summary;
   return (
     <div
       className="fm-devices-row fm-devices-entry"
@@ -911,7 +912,7 @@ export function RemoveQuestion({
  * only a part wider than the whole line wraps inside itself.
  */
 function DetailParts({ text }: { text: string }) {
-  const parts = text.split(" · ");
+  const parts = text.split(FACT_GAP);
   return (
     <>
       {parts.map((part, index) => {
@@ -919,8 +920,8 @@ function DetailParts({ text }: { text: string }) {
         return (
           // biome-ignore lint/suspicious/noArrayIndexKey: the parts of one line, in their order.
           <Fragment key={index}>
-            <span className="fm-devices-detail-part">{last ? part : `${part} ·`}</span>
-            {last ? "" : " "}
+            <span className="fm-devices-detail-part">{part}</span>
+            {last ? "" : FACT_GAP}
           </Fragment>
         );
       })}

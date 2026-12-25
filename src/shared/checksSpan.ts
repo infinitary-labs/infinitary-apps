@@ -6,6 +6,7 @@ import {
   queuedSince,
   runNotStarted,
 } from "./checkSnapshot";
+import { FACT_GAP } from "./factGap.ts";
 import { formatTime } from "./i18n/format.ts";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
 import { relativeAge } from "./relativeAge";
@@ -166,7 +167,7 @@ export function checksRestWords(
     ...(lead ? [lead] : []),
     ...(span ? [`started ${clock(span.startedAt)}`] : []),
     ...(readAt !== null ? [`read ${clock(readAt)}`] : []),
-  ].join(" · ");
+  ].join(FACT_GAP);
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 

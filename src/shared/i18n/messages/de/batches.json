@@ -15,8 +15,8 @@
   "batchesPanelAfter": "nach #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "one": "Bündel #{number} · {count} Änderung",
-    "other": "Bündel #{number} · {count} Änderungen"
+    "one": "Bündel #{number}\u2003{count} Änderung",
+    "other": "Bündel #{number}\u2003{count} Änderungen"
   },
   "batchesPanelChangeClashesTrial": "Kollidiert auf dem frühen Lauf von #{number}",
   "batchesPanelChangeClashesWith": "Kollidiert mit {branch}",
@@ -56,7 +56,7 @@
   "batchesPanelCountQueuedFor": "wartet seit {duration} in der Warteschlange seiner CI",
   "batchesPanelCountRunning": "{count} laufen",
   "batchesPanelEmpty": "Keine Bündel in diesem Projekt",
-  "batchesPanelEndedTook": "{time} · Dauer {took}",
+  "batchesPanelEndedTook": "{time}\u2003Dauer {took}",
   "batchesPanelFailedNames": "Fehlgeschlagene Überprüfungen: {names}",
   "batchesPanelFix": "Korrektur {keys}",
   "batchesPanelFixRunFailed": "Überprüfungen mit Korrektur {key} vor ihrer Freigabe fehlgeschlagen",
@@ -100,8 +100,8 @@
   "batchesPanelNeedsYou": "braucht dich seit {duration}",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "one": "Neues Bündel · {count} Änderung",
-    "other": "Neues Bündel · {count} Änderungen"
+    "one": "Neues Bündel\u2003{count} Änderung",
+    "other": "Neues Bündel\u2003{count} Änderungen"
   },
   "batchesPanelNext": "nächstes {time}",
   "batchesPanelNextAfter": "nach {key}",
@@ -234,7 +234,7 @@
     "one": "{count} wartet",
     "other": "{count} warten"
   },
-  "batchesPanelWaitingHeading": "wartend",
+  "batchesPanelWaitingHeading": "Wartend",
   "batchesPanelWaitsForWords": "wartet seit {duration} auf {key}",
   "batchesPanelWhoApprove": "{key} hat eine Korrektur erstellt. Bestätige sie, um dieses Bündel zusammenzuführen.",
   "batchesPanelWhoCard": "{key} braucht deine Antwort, um weiterzumachen.",

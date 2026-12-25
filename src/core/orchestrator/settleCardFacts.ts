@@ -39,6 +39,7 @@ import {
   runningForSaid,
 } from "@shared/checksSpan";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
+import { FACT_GAP } from "@shared/factGap";
 import { sameRequestLink } from "@shared/forge";
 import { changePageUrl } from "@shared/forgeKinds";
 import { overrideCellSaid, overrideRestSaid, standingOverride } from "@shared/holds";
@@ -649,7 +650,7 @@ export class SettleFacts {
             : countsSaid;
       const age =
         span?.finishedAt != null
-          ? `<span class="inf-foot-age"> · ${saidMark(checksFinishedAgoSaid(span.finishedAt, now))}</span>`
+          ? `<span class="inf-foot-age">${FACT_GAP}${checksFinishedAgo(span.finishedAt, now)}</span>`
           : "";
       const alone = STANDALONE_CHECK_WORDS.has(word);
       // On rest the counts and how long the checks took lead, unless the
@@ -741,14 +742,9 @@ export class SettleFacts {
                   : verdict,
           ),
           [
-            reviewRestSaid(verdict, review.reviewSha?.slice(0, 7), review.reviewRisk, more),
-            ...(uncovered ? [said("settleReviewUncovered", { head: offered.slice(0, 7) })] : []),
-            ...(sameFiles
-              ? [
-                  offered
-                    ? said("recordReviewSameFilesCovers", { head: offered.slice(0, 7) })
-                    : said("recordReviewSameFilesHere"),
-                ]
+            `${capital(REVIEW_WORDS[review.reviewVerdict])}${review.reviewSha ? ` ${review.reviewSha.slice(0, 7)}` : ""}${review.reviewRisk ? `, risk ${review.reviewRisk}` : ""}${uncovered || sameFiles || review.reviewRiskNote ? "." : ""}`,
+            ...(uncovered
+              ? [`It does not cover ${offered.slice(0, 7)}, the version on offer.`]
               : []),
             ...(review.reviewRiskNote ? [review.reviewRiskNote] : []),
           ],
@@ -874,7 +870,7 @@ export class SettleFacts {
         "change",
         link ? `<a href="${link}">${label}</a>` : label,
         undefined,
-        draft ? ` · ${saidMark(said("settleChangeDraft"))}` : "",
+        draft ? `${FACT_GAP}${saidMark(said("settleChangeDraft"))}` : "",
       );
     }
     // What the whole offered change adds and deletes (INF-820), read from
@@ -890,17 +886,11 @@ export class SettleFacts {
       ref(
         "lines",
         made
-          ? `${changeLinesShortWords(lines.added, lines.deleted)} · ${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
+          ? `${changeLinesShortWords(lines.added, lines.deleted)}${FACT_GAP}${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
           : changeLinesShortWords(lines.added, lines.deleted),
         made
-          ? [
-              changeLinesSaid(lines.added, lines.deleted),
-              "·",
-              said("settleLinesGeneratedRest", {
-                lines: changeLinesSaid(made.added, made.deleted),
-              }),
-            ]
-          : [changeLinesSaid(lines.added, lines.deleted)],
+          ? `${changeLinesWords(lines.added, lines.deleted)}${FACT_GAP}${englishOf(said("settleLinesGeneratedRest", { lines: changeLinesWords(made.added, made.deleted) }))}`
+          : changeLinesWords(lines.added, lines.deleted),
       );
     }
     // What merging changes in the repository's own rules (docs/project-files.md,

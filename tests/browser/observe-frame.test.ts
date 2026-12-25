@@ -448,28 +448,30 @@ test("shows a session's requests by kind and its re-reads after a pause by what 
   await expect
     .poll(requests)
     .toContain(
-      "turn · 233.0k in · 9.0k out · 762.0k cache read (12/14 requests) · Not available cache write · Estimated Not available (0/14 requests priced) · 14 requests",
+      "turn\u2003233.0k in\u20039.0k out\u2003762.0k cache read (12/14 requests)\u2003Not available cache write\u2003Estimated Not available (0/14 requests priced)\u200314 requests",
     );
   expect(requests()).toContain(
-    "summary · 96.0k in · 4.0k out · Not available cache read · Not available cache write · Estimated $0.2500 (1/1 requests priced) · 1 request",
+    "summary\u200396.0k in\u20034.0k out\u2003Not available cache read\u2003Not available cache write\u2003Estimated $0.2500 (1/1 requests priced)\u20031 request",
   );
   expect(requests()).toContain("Requests by kind (unmarked: request kind not recorded):");
   expect(requests()).toContain(
-    "unmarked · 1.2k in · 600 out · 0 cache read · Not available cache write · Estimated $0.0000 (1/1 records priced)",
+    "unmarked\u20031.2k in\u2003600 out\u20030 cache read\u2003Not available cache write\u2003Estimated $0.0000 (1/1 records priced)",
   );
   expect(requests()).toContain("Re-reads after a pause: 2, by what woke the task:");
   expect(requests()).toContain(
-    "checks-finished · 82.0k in · 600 out · 0 cache read · Not available cache write · Estimated <$0.0001 (1/1 requests priced)",
+    "checks-finished\u200382.0k in\u2003600 out\u20030 cache read\u2003Not available cache write\u2003Estimated <$0.0001 (1/1 requests priced)",
   );
-  expect(requests()).toContain("wake not recorded · 26.0k in · 600 out · Not available cache read");
-  expect(requests()).toContain("18:41:02 · after 14m · checks-finished · 82.0k in");
-  expect(requests()).toContain("after 1h 5m · wake not recorded");
+  expect(requests()).toContain(
+    "wake not recorded\u200326.0k in\u2003600 out\u2003Not available cache read",
+  );
+  expect(requests()).toContain("18:41:02\u2003after 14m\u2003checks-finished\u200382.0k in");
+  expect(requests()).toContain("after 1h 5m\u2003wake not recorded");
   // A re-read judged against an assumed cache lifetime is counted apart, as possible.
   expect(requests()).toContain(
     "1 possible re-read after a pause (the model lists no cache lifetime; five minutes assumed), by what woke the task:",
   );
-  expect(requests()).toContain("card-choice · 150.0k in");
-  expect(requests()).toContain("16:41:02 · possible · after 9m · card-choice");
+  expect(requests()).toContain("card-choice\u2003150.0k in");
+  expect(requests()).toContain("16:41:02\u2003possible\u2003after 9m\u2003card-choice");
 });
 
 test("keeps the transcript in view beside a session's twenty newest re-reads, whose lines the keyboard scrolls", async () => {

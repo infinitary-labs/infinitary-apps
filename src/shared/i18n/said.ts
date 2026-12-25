@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { currentLanguage, inLanguage, languageLocale } from "./current.ts";
+import { FACT_GAP } from "../factGap.ts";
+import { currentLanguage, inLanguage } from "./current.ts";
 import { formatList, formatTime } from "./format.ts";
 import { SOURCE_LANGUAGE } from "./languages.ts";
 import { MESSAGE_FILLS, MESSAGES, type MessageName } from "./messages.generated.ts";
@@ -141,8 +142,8 @@ export function saidTally(parts: readonly SaidPart[]): SaidPart {
 }
 
 /** A tally fill in the reader's language, or undefined when it is empty or any of its messages is one this catalog cannot word. */
-function wordTally(fills: Said["a"]): string | undefined {
-  return wordNumbered(fills)?.join(" · ");
+function wordTally(fills: SaidPart["a"]): string | undefined {
+  return wordNumbered(fills)?.join(FACT_GAP);
 }
 
 /**

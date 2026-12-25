@@ -86,7 +86,7 @@ describe("one task status", () => {
   it("reads started work in the backlog as Backlog, marked started, with its wait", () => {
     const parked = read({ status: "active", activity: "idle", backlogSince: 9 });
     expect(parked).toMatchObject({ mark: "backlog", word: "Backlog", since: 9 });
-    expect(taskStatusLabel(parked)).toBe(`Backlog · ${STARTED_BACKLOG_REASON}`);
+    expect(taskStatusLabel(parked)).toBe(`Backlog\u2003${STARTED_BACKLOG_REASON}`);
   });
   // #357: a stop the crew declared names who stopped it and why on the tile.
   it("reads a crew stop as Backlog with who stopped it and why", () => {
@@ -97,14 +97,14 @@ describe("one task status", () => {
       backlogSince: 9,
       backlogStop: { by: "crewmate", why, until: "a maintainer replies" },
     });
-    expect(own).toMatchObject({ mark: "backlog", reason: `Stopped by its crewmate · ${why}` });
+    expect(own).toMatchObject({ mark: "backlog", reason: `Stopped by its crewmate: ${why}` });
     const review = read({
       status: "active",
       activity: "idle",
       backlogSince: 9,
       backlogStop: { by: "review", review: "INF-12", why, until: "a maintainer replies" },
     });
-    expect(review.reason).toBe(`Stopped by its review INF-12 · ${why}`);
+    expect(review.reason).toBe(`Stopped by its review INF-12: ${why}`);
   });
   it.each([
     [{}, "backlog", "Backlog"],
@@ -123,9 +123,11 @@ describe("one task status", () => {
   // Start off", since starting it means asking the first mate to work on it
   // (the captain's message 7874).
   it("reads a task handed to the first mate as Working with it, and one not yet handed as its Start", () => {
-    expect(taskStatusLabel(read({ firstmate: "handed" }))).toBe("Working · With your first mate");
+    expect(taskStatusLabel(read({ firstmate: "handed" }))).toBe(
+      "Working\u2003With your first mate",
+    );
     expect(taskStatusLabel(read({ firstmate: "assigned" }))).toBe(
-      "Backlog · Your first mate does it when you press Start",
+      "Backlog\u2003Your first mate does it when you press Start",
     );
   });
   // The task's goal (INF-11647, part waiting-model-move): "while it runs,
@@ -134,7 +136,7 @@ describe("one task status", () => {
     const running = { status: "active", activity: "running" } as const;
     const switching = { to: "GPT-6.1 Sol", running: "Grok 5", state: "switching" } as const;
     expect(taskStatusLabel(read({ ...running, modelSwitch: switching }))).toBe(
-      "Working · Switching model",
+      "Working\u2003Switching model",
     );
     expect(
       taskStatusLabel(read({ ...running, modelSwitch: { ...switching, state: "waiting" } })),
@@ -151,7 +153,7 @@ describe("one task status", () => {
     }
     expect(
       taskStatusLabel(read({ status: "active", workPosture: { state: "idle", reason: "checks" } })),
-    ).toBe("Idle · Waiting for checks");
+    ).toBe("Idle\u2003Waiting for checks");
   });
   it("puts closure then ready decisions then continuing work ahead of stale interruption", () => {
     expect(read({ status: "done", waitingCardId: "old", activity: "interrupted" }).mark).toBe(
@@ -204,10 +206,10 @@ describe("one task status", () => {
   it("marks only the checks watch and background work as a wait inside Working", () => {
     const checks = read({ status: "active", workPosture: { state: "active", reason: "checks" } });
     expect(checks).toMatchObject({ mark: "working", word: "Working", wait: "checks" });
-    expect(taskStatusLabel(checks)).toBe("Working · Waiting for checks");
+    expect(taskStatusLabel(checks)).toBe("Working\u2003Waiting for checks");
     const job = read({ status: "active", workPosture: { state: "active", reason: "job" } });
     expect(job).toMatchObject({ mark: "working", word: "Working", wait: "job" });
-    expect(taskStatusLabel(job)).toBe("Working · Background work continues");
+    expect(taskStatusLabel(job)).toBe("Working\u2003Background work continues");
     for (const reason of ["turn", "guidance", "settlement", "timed-wait"] as const)
       expect(
         read({ status: "active", workPosture: { state: "active", reason } }),
@@ -231,7 +233,7 @@ describe("one task status", () => {
     expect(one.waitsOn).toEqual(["INF-12"]);
     expect(read({ ...idle, blockedBy: ["INF-12"] }).since).toBeUndefined();
     const two = read({ ...idle, blockedBy: ["INF-12", "INF-13"], blockedSince: { "INF-12": 1 } });
-    expect(taskStatusLabel(two)).toBe("Idle · Waiting on 2 tasks");
+    expect(taskStatusLabel(two)).toBe("Idle\u2003Waiting on 2 tasks");
     expect(two.since).toBeUndefined();
     // A wait whose blocker the view cannot name keeps the posture's own words.
     expect(read({ ...idle, blockedBy: [] })).toMatchObject({ reason: "Blocked by another task" });
@@ -259,11 +261,11 @@ describe("one task status", () => {
   });
   it("says a parent's parts do the work, after a blocker or hold", () => {
     expect(taskStatusLabel(read({ children: { total: 3, closed: 1 } }))).toBe(
-      "Backlog · Its 3 parts do the work",
+      "Backlog\u2003Its 3 parts do the work",
     );
     expect(
       taskStatusLabel(read({ startPolicy: "when-ready", children: { total: 1, closed: 0 } })),
-    ).toBe("Queued · Its 1 part does the work");
+    ).toBe("Queued\u2003Its 1 part does the work");
     expect(
       read({ children: { total: 2, closed: 0 }, flags: { ...base.flags, held: true } }).reason,
     ).toBe("Held");
@@ -278,7 +280,7 @@ describe("one task status", () => {
   it("reads a parent's word from its parts' status, its own reason beside it", () => {
     const parent = { children: { total: 3, closed: 1 } };
     expect(taskStatusLabel(read({ ...parent, partsStatus: "working" }))).toBe(
-      "Working · Its 3 parts do the work",
+      "Working\u2003Its 3 parts do the work",
     );
     expect(
       read({

@@ -329,9 +329,9 @@ export function CardStack({
                   aria-hidden={showCardCount ? undefined : true}
                   style={{
                     gridArea: "1 / 1",
-                    visibility: showCardCount ? "visible" : "hidden",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: "var(--text-xs)",
+                    visibility: listing ? "visible" : "hidden",
+                    fontFamily: "var(--font-ui)",
+                    fontSize: "var(--text-sm)",
                     color: "var(--fg-3)",
                     lineHeight: "28px",
                     whiteSpace: "nowrap",

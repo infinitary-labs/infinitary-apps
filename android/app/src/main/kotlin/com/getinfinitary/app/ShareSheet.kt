@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.getinfinitary.kit.FACT_GAP
 import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneContract
 import com.getinfinitary.kit.PhoneMessages
@@ -338,7 +339,7 @@ internal fun ShareSheetBody(
                     Modifier.fillMaxWidth().testTag("share-hidden-word"),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
                 ) {
-                    Text(hidden, style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.text, modifier = Modifier.weight(1f))
+                    Text(hidden, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.text, modifier = Modifier.weight(1f))
                     PhoneButton(PhoneMessages.`cardShareUnhide`()) { actions.change(choices.copy(hide = choices.hide - hidden)) }
                 }
             }
@@ -424,7 +425,7 @@ private fun Quiet(words: String) {
 private fun DetailRow(detail: PhoneCardLinks.Detail, onShow: (Boolean) -> Unit) {
     val palette = LocalPalette.current
     val key = detail.kind == "key"
-    val words = "${PhoneCardLinks.kindWords(detail.kind)} · ${PhoneMessages.`cardShareDetailCount`(`count` = detail.count)}"
+    val words = "${PhoneCardLinks.kindWords(detail.kind)}${FACT_GAP}${PhoneMessages.`cardShareDetailCount`(`count` = detail.count)}"
     val label = PhoneMessages.`cardShareDetailShow`(`text` = detail.text.orEmpty())
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)

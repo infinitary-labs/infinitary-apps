@@ -22,6 +22,7 @@ import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
+import { FACT_GAP } from "@shared/factGap";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView } from "@shared/integrations";
@@ -264,7 +265,7 @@ function accountRow(
   const provider = providerName(account.providerId);
   const month =
     spend && rowSaysMonth(account)
-      ? spendParts(spend.find((entry) => entry.accountId === account.id)).join(" · ")
+      ? spendParts(spend.find((entry) => entry.accountId === account.id)).join(FACT_GAP)
       : undefined;
   const stateText = [view.stateText, month].filter(Boolean).join(" ");
   const stale = view.kind === "stale";
@@ -636,7 +637,7 @@ function pendingFacts(rule: AutomationRule): PhoneFact[] {
   return [
     {
       term: m.projectFilesAfter(),
-      value: `${pending.name || automationRuleTitle(pending)} · ${automationWhenWords(pending.spec)}`,
+      value: `${pending.name || automationRuleTitle(pending)}${FACT_GAP}${automationWhenWords(pending.spec)}`,
     },
     { term: m.settingsAutomationPrompt(), value: pending.prompt, prompt: true as const },
   ];
@@ -741,9 +742,9 @@ export function automationRulePage(input: RuleInput): PhoneRule {
           id: run.id,
           tone: DELIVERY_TONES[run.delivery],
           state: runStateWords(run),
-          line: `${runWords(run)} · ${m.settingsAutomationVersion({ version: String(run.revision) })}${
+          line: `${runWords(run)}${FACT_GAP}${m.settingsAutomationVersion({ version: String(run.revision) })}${
             rule.source && run.sourceCommit
-              ? ` · ${m.projectFilesSource({ file: rule.source.md, commit: run.sourceCommit.slice(0, 7) })}`
+              ? `${FACT_GAP}${m.projectFilesSource({ file: rule.source.md, commit: run.sourceCommit.slice(0, 7) })}`
               : ""
           }`,
           ...(note ? { note } : {}),
@@ -1004,7 +1005,7 @@ export function projectsPage(input: {
         groupOf.set(repo.id, {
           id: entry.project.id,
           name: entry.project.name,
-          line: `${entry.project.key} · ${m.settingsProjectsRepositoryCount({ count: entry.repos.length })}`,
+          line: `${entry.project.key}${FACT_GAP}${m.settingsProjectsRepositoryCount({ count: entry.repos.length })}`,
         });
   const projectOf = new Map<string, string>();
   for (const entry of entries)
@@ -1031,7 +1032,7 @@ export function projectsPage(input: {
       id: repo.id,
       name: repo.name,
       ...(group ? { group } : {}),
-      line: words.join(" · "),
+      line: words.join(FACT_GAP),
       ...(!personal && folder !== null && words.includes(PROJECT_ROW_WORDS.linked)
         ? { path: repo.path }
         : {}),

@@ -397,17 +397,17 @@ class PhoneSettingsScreensTest : PhoneScreenFixture() {
 /** The Intelligence page the phone check's computer answers with a second computer still connecting, two accounts kept. */
 private val TWO_COMPUTERS = """
 {
-  "summary": "4 accounts · 1 needs a sign-in",
+  "summary": "4 accounts\u20031 needs a sign-in",
   "asOf": "as of 16:52",
   "computers": "Computers",
   "groups": [
     {
       "id": "home",
       "label": "Test Mac mini",
-      "marked": "Test Mac mini: 4 accounts · 1 needs a sign-in",
+      "marked": "Test Mac mini: 4 accounts\u20031 needs a sign-in",
       "rows": [
         {
-          "id": "acct_phone_personal", "provider": "Codex", "name": "Personal", "sub": "Plus · ada@example.com",
+          "id": "acct_phone_personal", "provider": "Codex", "name": "Personal", "sub": "Plus\u2003ada@example.com",
           "dot": "ok", "dotLabel": "ready", "marks": ["firstmate"],
           "meters": [
             {"id": "session", "label": "session", "text": "74%", "fill": 74, "bar": "accent", "figure": "fg-1", "clock": 33, "stale": false, "reset": "resets in 2h"},

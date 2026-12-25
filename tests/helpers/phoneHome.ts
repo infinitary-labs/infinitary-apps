@@ -1624,7 +1624,7 @@ export async function startPhoneHome(
             sinceSeenLabel: englishOf(sinceSeenSaid(sinceSeen)),
             sinceSeenSummary: MERGE_SINCE_SEEN_SUMMARY,
             why: "Why",
-            blast: `${RISK_WORDS.blast.label} · ${RISK_WORDS.blast.levels.low}`,
+            blast: `${RISK_WORDS.blast.label}\u2003${RISK_WORDS.blast.levels.low}`,
             sentLead: PAST_CARD_WORDS_LEAD,
             anythingElse: ANYTHING_ELSE_ANSWER,
             requiredLead: REQUIRED_ACTIONS_LEAD,

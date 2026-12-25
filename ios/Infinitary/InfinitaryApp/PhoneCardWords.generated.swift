@@ -95,14 +95,14 @@ enum PhoneCardWords {
         if rewritten { return PhoneMessages.`cardRevisedRewritten`(time: time) }
         return switch (min(added, 2) == 2 ? -1 : added, min(removed, 2) == 2 ? -1 : removed) {
         case (0, 0): PhoneMessages.`cardRevisedRevised`(time: time)
-        case (0, 1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) · \(PhoneMessages.`cardRevisedPartsRemoved`(count: 1))"
-        case (0, -1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) · \(PhoneMessages.`cardRevisedPartsRemoved`(count: removed))"
-        case (1, 0): "\(PhoneMessages.`cardRevisedRevised`(time: time)) · \(PhoneMessages.`cardRevisedPartsNew`(count: 1))"
-        case (1, 1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) · \(PhoneMessages.`cardRevisedPartsNew`(count: 1)) · \(PhoneMessages.`cardRevisedRemoved`(count: "1"))"
-        case (1, -1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) · \(PhoneMessages.`cardRevisedPartsNew`(count: 1)) · \(PhoneMessages.`cardRevisedRemoved`(count: "\(removed)"))"
-        case (-1, 0): "\(PhoneMessages.`cardRevisedRevised`(time: time)) · \(PhoneMessages.`cardRevisedPartsNew`(count: added))"
-        case (-1, 1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) · \(PhoneMessages.`cardRevisedPartsNew`(count: added)) · \(PhoneMessages.`cardRevisedRemoved`(count: "1"))"
-        case (-1, -1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) · \(PhoneMessages.`cardRevisedPartsNew`(count: added)) · \(PhoneMessages.`cardRevisedRemoved`(count: "\(removed)"))"
+        case (0, 1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) \(PhoneMessages.`cardRevisedPartsRemoved`(count: 1))"
+        case (0, -1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) \(PhoneMessages.`cardRevisedPartsRemoved`(count: removed))"
+        case (1, 0): "\(PhoneMessages.`cardRevisedRevised`(time: time)) \(PhoneMessages.`cardRevisedPartsNew`(count: 1))"
+        case (1, 1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) \(PhoneMessages.`cardRevisedPartsNew`(count: 1)) \(PhoneMessages.`cardRevisedRemoved`(count: "1"))"
+        case (1, -1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) \(PhoneMessages.`cardRevisedPartsNew`(count: 1)) \(PhoneMessages.`cardRevisedRemoved`(count: "\(removed)"))"
+        case (-1, 0): "\(PhoneMessages.`cardRevisedRevised`(time: time)) \(PhoneMessages.`cardRevisedPartsNew`(count: added))"
+        case (-1, 1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) \(PhoneMessages.`cardRevisedPartsNew`(count: added)) \(PhoneMessages.`cardRevisedRemoved`(count: "1"))"
+        case (-1, -1): "\(PhoneMessages.`cardRevisedRevised`(time: time)) \(PhoneMessages.`cardRevisedPartsNew`(count: added)) \(PhoneMessages.`cardRevisedRemoved`(count: "\(removed)"))"
         default: ""
         }
     }

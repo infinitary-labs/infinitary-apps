@@ -176,7 +176,7 @@ extension PhoneCardPane {
                                                defaults: Int(host.reading["defaults"].numeric ?? 0))
         let steps = Int(host.reading["steps"].numeric ?? 0)
         if steps == 0 {
-            Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+            Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                 .accessibilityIdentifier("card-answers")
         } else {
             HStack(spacing: 0) {
@@ -186,7 +186,7 @@ extension PhoneCardPane {
                     }
                 }
                 Button { stepQuestion(1, unpicked: true, keyboard: false) } label: {
-                    Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+                    Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                         .padding(.horizontal, 4).frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -315,7 +315,7 @@ extension PhoneCardPane {
         return VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             ForEach(titleNames ? [] : use.secrets, id: \.ref) { secret in
                 let name = Text(secret.label).font(PhoneFont.headline).foregroundStyle(PhoneTheme.text)
-                let detail = Text(use.detail(secret).joined(separator: " · ")).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+                let detail = Text(use.detail(secret).joined(separator: PhoneWords.factGap)).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                 Text("\(name)  \(detail)")
                     .accessibilityLabel(use.named(secret)).accessibilityIdentifier("approval-secret-\(secret.ref)")
             }
@@ -371,7 +371,7 @@ extension PhoneCardPane {
         let end = card.endingForWords
         let words = PhonePastEnding.words(end)
         guard let at = end["at"].numeric else { return words }
-        return "\(words) · \(PhoneFormats.dateTime(Date(timeIntervalSince1970: at / 1000)))"
+        return "\(words)\(PhoneWords.factGap)\(PhoneFormats.dateTime(Date(timeIntervalSince1970: at / 1000)))"
     }
     /// The words a past card's choice carried from its field (the Mac's anythingElseOf).
     var sentWords: String? {

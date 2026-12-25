@@ -9,6 +9,8 @@ import {
   parsePairingLink,
   splitDialAddress,
 } from "@shared/devices";
+import { FACT_GAP } from "@shared/factGap";
+import * as m from "@shared/i18n/messages.generated";
 import { REMOTE_ACCESS_DISABLED_REASON } from "@shared/managedPolicy";
 import { remoteAllowsLine } from "@shared/remoteAccessWords";
 import type { WebSocket } from "ws";
@@ -652,7 +654,9 @@ async function inBackground(options: JoinOptions, kept: string | null): Promise<
 }
 
 function restricted(io: HelperIO): Refused {
-  return refuser(io)(REMOTE_ACCESS_DISABLED_REASON, [remoteAllowsLine([])]);
+  return refuser(io)(REMOTE_ACCESS_DISABLED_REASON, [
+    `${m.settingsPolicyHeading()}${FACT_GAP}${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`,
+  ]);
 }
 
 function linkRefused(io: HelperIO, error: unknown, place: HomePlace): Refused {

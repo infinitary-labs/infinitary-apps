@@ -404,9 +404,9 @@ test("the map keeps its own presses and keys, and leaves Escape at the top to th
   for (const key of ["ArrowRight", "ArrowDown", "ArrowRight", "ArrowDown", "ArrowRight"]) {
     expect(await call("key", key)).toBe(true);
     chosen = (await read()).live;
-    if (opening.has(chosen.split(/:| · /)[0] as string)) break;
+    if (opening.has(chosen.split(/:|\u2003/)[0] as string)) break;
   }
-  const name = chosen.split(/:| · /)[0] as string;
+  const name = chosen.split(/:|\u2003/)[0] as string;
   expect(opening.has(name), `the arrows chose a box that opens, not "${chosen}"`).toBe(true);
   expect(await call("key", "Enter")).toBe(true);
   expect((await read()).crumbs.endsWith(` › ${name}`)).toBe(true);
@@ -471,7 +471,7 @@ test("a change view tags boxes, links, states and moves, with counts, and draws 
   const counted = (change: Change) => {
     const of = (mark: string) => change.files.filter((file) => file[1] === mark);
     const sum = (index: 2 | 3) => change.files.reduce((total, file) => total + file[index], 0);
-    return `${change.label}: ${of("+").length} files added, ${of("-").length} removed, ${of("~").length} changed · ${sum(2).toLocaleString("en-US")} lines added, ${sum(3).toLocaleString("en-US")} removed`;
+    return `${change.label}: ${of("+").length} files added, ${of("-").length} removed, ${of("~").length} changed\u2003${sum(2).toLocaleString("en-US")} lines added, ${sum(3).toLocaleString("en-US")} removed`;
   };
 
   // The turn rebuild, opened on the machine it changed.

@@ -87,21 +87,21 @@
         {
           "id": "queue",
           "label": "Queue it",
-          "detail": "May start at once · asks once",
+          "detail": "May start at once asks once",
           "disabled": false,
           "target": "queued"
         },
         {
           "id": "start",
           "label": "Start now",
-          "detail": "Asks once · the record's Start",
+          "detail": "Asks once the record's Start",
           "disabled": false,
           "target": "working"
         },
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -251,7 +251,7 @@
         {
           "id": "queue",
           "label": "Queue it",
-          "detail": "Starts by itself once INF-3101 is done · at once",
+          "detail": "Starts by itself once INF-3101 is done at once",
           "disabled": false,
           "target": "queued"
         },
@@ -265,7 +265,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -415,7 +415,7 @@
         {
           "id": "queue",
           "label": "Queue it",
-          "detail": "Starts by itself once INF-3101, INF-3102 and INF-3110 is done · at once",
+          "detail": "Starts by itself once INF-3101, INF-3102 and INF-3110 is done at once",
           "disabled": false,
           "target": "queued"
         },
@@ -429,7 +429,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -574,7 +574,7 @@
         {
           "id": "queue",
           "label": "Queue it",
-          "detail": "Starts by itself once its hold ends · at once",
+          "detail": "Starts by itself once its hold ends at once",
           "disabled": false,
           "target": "queued"
         },
@@ -588,7 +588,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -749,7 +749,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -908,7 +908,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -1054,21 +1054,21 @@
         {
           "id": "queue",
           "label": "Queue it",
-          "detail": "May start at once · asks once",
+          "detail": "May start at once asks once",
           "disabled": false,
           "target": "queued"
         },
         {
           "id": "start",
           "label": "Start now",
-          "detail": "Asks once · the record's Start",
+          "detail": "Asks once the record's Start",
           "disabled": false,
           "target": "working"
         },
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -1228,14 +1228,14 @@
         {
           "id": "start",
           "label": "Start now",
-          "detail": "Asks once · the record's Start",
+          "detail": "Asks once the record's Start",
           "disabled": false,
           "target": "working"
         },
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -1395,14 +1395,14 @@
         {
           "id": "start",
           "label": "Start now",
-          "detail": "Asks once · the record's Start",
+          "detail": "Asks once the record's Start",
           "disabled": false,
           "target": "working"
         },
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -1548,7 +1548,7 @@
         {
           "id": "unqueue",
           "label": "Back to backlog",
-          "detail": "Waits for your word again · at once",
+          "detail": "Waits for your word again at once",
           "disabled": false,
           "target": "backlog"
         },
@@ -1562,7 +1562,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -1707,7 +1707,7 @@
         {
           "id": "unqueue",
           "label": "Back to backlog",
-          "detail": "Waits for your word again · at once",
+          "detail": "Waits for your word again at once",
           "disabled": false,
           "target": "backlog"
         },
@@ -1721,7 +1721,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -1884,7 +1884,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -2025,7 +2025,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -2170,14 +2170,14 @@
         {
           "id": "unqueue",
           "label": "Back to backlog",
-          "detail": "Stops its turn, keeps its work · at once",
+          "detail": "Stops its turn, keeps its work at once",
           "disabled": false,
           "target": "backlog"
         },
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -2325,14 +2325,14 @@
         {
           "id": "unqueue",
           "label": "Back to backlog",
-          "detail": "Stops its turn, keeps its work · at once",
+          "detail": "Stops its turn, keeps its work at once",
           "disabled": false,
           "target": "backlog"
         },
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -2480,14 +2480,14 @@
         {
           "id": "unqueue",
           "label": "Back to backlog",
-          "detail": "Stops its turn, keeps its work · at once",
+          "detail": "Stops its turn, keeps its work at once",
           "disabled": false,
           "target": "backlog"
         },
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -2634,14 +2634,14 @@
         {
           "id": "unqueue",
           "label": "Back to backlog",
-          "detail": "Stops its turn, keeps its work · at once",
+          "detail": "Stops its turn, keeps its work at once",
           "disabled": false,
           "target": "backlog"
         },
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -2791,7 +2791,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -2940,7 +2940,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -3090,7 +3090,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -3236,7 +3236,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -3381,7 +3381,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -3525,7 +3525,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -3818,7 +3818,7 @@
         {
           "id": "pin",
           "label": "Pin",
-          "detail": "Keeps it at the top of Tasks · at once"
+          "detail": "Keeps it at the top of Tasks at once"
         },
         {
           "separator": true
@@ -3954,21 +3954,21 @@
         {
           "id": "queue",
           "label": "Queue it",
-          "detail": "May start at once · asks once",
+          "detail": "May start at once asks once",
           "disabled": false,
           "target": "queued"
         },
         {
           "id": "start",
           "label": "Start now",
-          "detail": "Asks once · the record's Start",
+          "detail": "Asks once the record's Start",
           "disabled": false,
           "target": "working"
         },
         {
           "id": "pin",
           "label": "Unpin",
-          "detail": "Lists it under its state in Tasks again · at once"
+          "detail": "Lists it under its state in Tasks again at once"
         },
         {
           "separator": true

@@ -1,4 +1,5 @@
 import { type DeviceView, deviceRunsWork, wordedDeviceLabel } from "@shared/devices";
+import { FACT_GAP } from "@shared/factGap";
 import { forgeOf } from "@shared/forge";
 import type { ForgeProject, ForgesView } from "@shared/forges";
 import { formatList } from "@shared/i18n/format";
@@ -352,7 +353,17 @@ export function AddProject({
         overflowWrap: "anywhere",
       }}
     >
-      {!into && (
+      <div
+        style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)" }}
+      >
+        <span
+          style={{
+            color: "var(--fg-3)",
+            fontSize: "var(--text-sm)",
+          }}
+        >
+          {into ? m.settingsAddRepositoryTitle() : m.settingsAddProjectLabel()}
+        </span>
         <Button
           variant="secondary"
           size="sm"
@@ -683,7 +694,7 @@ export function AddProject({
                                 <span
                                   style={{ color: "var(--fg-3)", fontFamily: "var(--font-ui)" }}
                                 >
-                                  {" "}
+                                  {FACT_GAP}
                                   {m.settingsAddProjectPrivate()}
                                 </span>
                               )}

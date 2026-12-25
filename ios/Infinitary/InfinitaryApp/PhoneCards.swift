@@ -541,7 +541,7 @@ struct PhoneCards<Content: View>: View {
                                           reduceMotion: reduceMotion, undo: undoHeld)
                 } else if let words = deck.notSent {
                     // INF-11143: a held choice that was not sent says why, in the count's place, for the length of a hold.
-                    Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(words).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted).lineLimit(1).minimumScaleFactor(0.8)
                         .frame(minHeight: 44).accessibilityIdentifier("swipe-not-sent")
                 } else {
                     PhoneCardPagerButton(items: visibleStack.map { .init(id: $0.id, title: $0.title) }, label: pagerLabel) { id in
@@ -572,7 +572,7 @@ struct PhoneCards<Content: View>: View {
             if !unshown.isEmpty {
                 Button { showNew() } label: {
                     let words = PhoneMessages.uiCardStackNew(count: fresh.count)
-                    Text(words).textCase(.uppercase).font(PhoneFont.micro).fontWeight(.medium).tracking(PhoneFont.labelTracking)
+                    Text(words).font(PhoneFont.caption).fontWeight(.medium)
                         .foregroundStyle(PhoneTheme.accent)
                         .padding(.horizontal, PhoneTheme.space2).padding(.vertical, 3)
                         .background(PhoneTheme.accentDim, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -1394,7 +1394,7 @@ struct PhoneCardPane: View {
                     .keyboardShortcut(shown && showsBack ? KeyboardShortcut("\\", modifiers: .command) : nil)
                     .accessibilityIdentifier("thread-return")
                     Spacer(minLength: PhoneTheme.space2)
-                    Text(PhoneCardWords.threadCount(messages.count).uppercased()).font(PhoneFont.micro)
+                    Text(PhoneCardWords.threadCount(messages.count)).font(PhoneFont.caption)
                         .foregroundStyle(PhoneTheme.muted).accessibilityIdentifier("thread-count")
                     reportButton(.back)
                     // The captain's ask: a card showing its thread still offers its minus, and its size control too.
@@ -1456,11 +1456,11 @@ struct PhoneCardPane: View {
             : unread > 0 ? PhoneCardWords.newCount(unread) : PhoneCardWords.messageCount(messages.count)
         return Button { turnOver(back: true) } label: {
             HStack(spacing: PhoneTheme.space2) {
-                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.mono).foregroundStyle(PhoneCardThread.color(who))
+                Text(PhoneCardWords.threadWho[who] ?? who).font(PhoneFont.caption).foregroundStyle(PhoneCardThread.color(who))
                 Text(last.map(PhoneSentLine.cue) ?? "").font(PhoneFont.caption).lineLimit(1)
                     .foregroundStyle(who == "host" ? PhoneTheme.muted : PhoneTheme.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Text(state).font(PhoneFont.mono).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
+                Text(state).font(PhoneFont.caption).foregroundStyle(unread > 0 && !working ? PhoneTheme.accent : PhoneTheme.muted)
                 if working { ProgressView().controlSize(.mini) }
                 Image(systemName: "chevron.forward").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
                     .overlay(alignment: .topTrailing) {
@@ -1491,7 +1491,7 @@ struct PhoneCardPane: View {
             }
             // INF-4344: the app's Quick answer mark on a crewmate's card from a task sorted as a quick answer.
             if card.value["quick"].flag {
-                Text(PhoneMessages.cardQuickAnswer()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
+                Text(PhoneMessages.cardQuickAnswer()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .overlay { Capsule().strokeBorder(PhoneTheme.line) }
                     .accessibilityIdentifier("card-quick")
@@ -1505,8 +1505,8 @@ struct PhoneCardPane: View {
                     ViewThatFits(in: .horizontal) { key; Color.clear.frame(width: 0, height: 0) }.layoutPriority(1)
                 }
             }
-            if count == nil, let place = card.value["place"].text {
-                Text(place).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.tail)
+            if let place = card.value["place"].text {
+                Text(place).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.tail)
                     .layoutPriority(-1).accessibilityIdentifier("card-place")
             }
             Spacer(minLength: 0)
@@ -1546,7 +1546,7 @@ struct PhoneCardPane: View {
             if card.modelChip != nil || card.value["risk"]["declared"] != .null {
                 PhoneFlowRow(spacing: PhoneTheme.space2, wrapOversize: card.author == "firstmate" && card.modelChip != nil) {
                     if let model = card.modelChip {
-                        Text(model).font(PhoneFont.micro).foregroundStyle(PhoneTheme.secondary)
+                        Text(model).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                             .padding(.horizontal, 6).padding(.vertical, 2)
                             .overlay { Capsule().strokeBorder(PhoneTheme.line) }
                             .accessibilityIdentifier("card-model")
@@ -1603,9 +1603,11 @@ struct PhoneCardPane: View {
         }
     }
 
-    /// The words after a control's name in the Mac's rest line ("Close · stays on INF-1's record"), as its VoiceOver hint.
+    /// The words after a control's name in the Mac's rest line ("Close", a gap, "stays on INF-1's record"), as its VoiceOver hint.
     func rest(_ line: String) -> String {
-        let words = line.components(separatedBy: " · ").dropFirst().joined(separator: " · ")
+        // A computer that has not updated yet still sends the older dot.
+        let mark = line.contains(PhoneWords.factGap) ? PhoneWords.factGap : " \u{B7} "
+        let words = line.components(separatedBy: mark).dropFirst().joined(separator: mark)
         return words.prefix(1).uppercased() + words.dropFirst()
     }
 
@@ -1732,12 +1734,12 @@ private struct PhoneAskedLine: View {
         VStack(alignment: .leading, spacing: 4) {
             if let cardId = asked.cardId, let onOpenCard {
                 Button { onOpenCard(cardId) } label: {
-                    Text(asked.label()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                    Text(asked.label()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                         .underline().multilineTextAlignment(.leading)
                 }.buttonStyle(.plain)
                     .accessibilityIdentifier("card-asked-label")
             } else {
-                Text(asked.label()).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                Text(asked.label()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.muted)
                     .accessibilityIdentifier("card-asked-label")
             }
             if asked.inBubble {

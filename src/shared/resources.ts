@@ -6,7 +6,7 @@ import {
   diskReceiptSchema,
   diskResourcesSchema,
 } from "./diskResources";
-import { formatNumber } from "./i18n/format.ts";
+import { FACT_GAP } from "./factGap.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { keptFilesOrders } from "./keptFiles";
 import { keptJobOrders } from "./keptJobs";
@@ -393,13 +393,16 @@ export function taskResourceWords(share: {
   heldBytes?: number;
   processCount: number;
 }): string {
-  return [
-    share.cpuCores === undefined
-      ? m.uiTaskResourceUseProcessorsUnavailable()
-      : processorsWords(share.cpuCores),
-    memoryWords(share),
-    m.uiTaskResourceUseProcesses({ processes: share.processCount }),
-  ].join(" · ");
+  const used = share.cpuCores?.toFixed(2);
+  const cpu =
+    used === undefined
+      ? "Processor use unavailable"
+      : `${used} ${used === "1.00" ? "processor" : "processors"}`;
+  const memory =
+    share.residentBytes >= 1024 ** 3
+      ? `${(share.residentBytes / 1024 ** 3).toFixed(2)} GB resident`
+      : `${(share.residentBytes / 1024 ** 2).toFixed(1)} MB resident`;
+  return `${cpu}${FACT_GAP}${memory}${FACT_GAP}${share.processCount} ${share.processCount === 1 ? "process" : "processes"}`;
 }
 
 function memoryWords(share: { residentBytes: number; heldBytes?: number }): string {

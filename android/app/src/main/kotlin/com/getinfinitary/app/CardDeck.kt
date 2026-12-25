@@ -652,7 +652,7 @@ internal fun CardDeck(
 }
 
 /**
- * The Undo capsule in the count's place while a choice is held: the undo mark, "Undo · <choice>" and a ring that drains
+ * The Undo capsule in the count's place while a choice is held: the undo mark, "Undo", a gap, the choice and a ring that drains
  * over the 4 seconds, drawn again no faster than the crew scene's level allows, and whole and still with animations off.
  */
 @Composable

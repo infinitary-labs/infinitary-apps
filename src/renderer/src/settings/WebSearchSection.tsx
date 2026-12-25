@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import {
   isSearchService,
@@ -142,7 +143,7 @@ export function WebSearchSection({ accountsKey }: { accountsKey: string }) {
               // One error line, under the last row, so a failed save shows once.
               error={index === rows.length - 1 ? save.error : null}
               title={name}
-              description={`${words.uses()} · ${words.where()}`}
+              description={`${words.uses()}${FACT_GAP}${words.where()}`}
               detail={
                 isSearchService(row.id) ? (
                   <ServiceDetail

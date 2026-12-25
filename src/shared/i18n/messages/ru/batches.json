@@ -15,10 +15,10 @@
   "batchesPanelAfter": "после #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "one": "Пакет #{number} · {count} изменение",
-    "few": "Пакет #{number} · {count} изменения",
-    "many": "Пакет #{number} · {count} изменений",
-    "other": "Пакет #{number} · {count} изменения"
+    "one": "Пакет #{number}\u2003{count} изменение",
+    "few": "Пакет #{number}\u2003{count} изменения",
+    "many": "Пакет #{number}\u2003{count} изменений",
+    "other": "Пакет #{number}\u2003{count} изменения"
   },
   "batchesPanelChangeClashesTrial": "Конфликтует на раннем прогоне #{number}",
   "batchesPanelChangeClashesWith": "Конфликтует с {branch}",
@@ -58,7 +58,7 @@
   "batchesPanelCountQueuedFor": "ждёт в очереди своей CI уже {duration}",
   "batchesPanelCountRunning": "идёт: {count}",
   "batchesPanelEmpty": "В этом проекте нет пакетов",
-  "batchesPanelEndedTook": "{time} · длился {took}",
+  "batchesPanelEndedTook": "{time}\u2003длился {took}",
   "batchesPanelFailedNames": "Непройденные проверки: {names}",
   "batchesPanelFix": "исправление {keys}",
   "batchesPanelFixRunFailed": "проверки с исправлением {key} не прошли до его одобрения",
@@ -106,10 +106,10 @@
   "batchesPanelNeedsYou": "ждёт вас {duration}",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "one": "Новый пакет · {count} изменение",
-    "few": "Новый пакет · {count} изменения",
-    "many": "Новый пакет · {count} изменений",
-    "other": "Новый пакет · {count} изменения"
+    "one": "Новый пакет\u2003{count} изменение",
+    "few": "Новый пакет\u2003{count} изменения",
+    "many": "Новый пакет\u2003{count} изменений",
+    "other": "Новый пакет\u2003{count} изменения"
   },
   "batchesPanelNext": "следующий в {time}",
   "batchesPanelNextAfter": "после {key}",
@@ -270,7 +270,7 @@
     "many": "{count} ждут",
     "other": "{count} ждут"
   },
-  "batchesPanelWaitingHeading": "ожидают",
+  "batchesPanelWaitingHeading": "Ожидают",
   "batchesPanelWaitsForWords": "ждёт {key} {duration}",
   "batchesPanelWhoApprove": "Задача {key} подготовила исправление. Одобрите его, чтобы слить этот пакет.",
   "batchesPanelWhoCard": "Задаче {key} нужен ваш ответ, чтобы продолжить.",

@@ -237,7 +237,7 @@ test("a crewmate asks the captain to sign in, and he takes its browser, signs in
         await showCard(page, MOCK_HANDOFF_CARD_TITLE);
         await expect(strip).toHaveAttribute("data-attachment-handoff", "waiting");
         await expect(strip.locator("[data-attachment-line]")).toContainText(
-          `${site} · ${DRIVER_WORDS.waiting}`,
+          `${site}\u2003${DRIVER_WORDS.waiting}`,
         );
         await shoot(page.locator(SHOWN_ENTRY), "card-request-dark.png");
         if (evidence) {

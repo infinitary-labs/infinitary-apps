@@ -144,12 +144,12 @@ class CardChoicesTest {
 
         reading = reading(day = "tuesday", boat = null)
         compose.waitForIdle()
-        countShowsWhole("1 to answer · 1 changed")
+        countShowsWhole("1 to answer\u20031 changed")
         compose.onRoot().captureRoboImage(File(pictures, "card-answers-one-left.png").path)
 
         reading = reading(day = "tuesday", boat = "pilot")
         compose.waitForIdle()
-        countShowsWhole("2 of 2 picked · 2 changed")
+        countShowsWhole("2 of 2 picked\u20032 changed")
         compose.onRoot().captureRoboImage(File(pictures, "card-answers-answered.png").path)
     }
 
@@ -201,7 +201,7 @@ class CardChoicesTest {
             PhoneLook(dark = false) { CardChoices(survey, settings, enabled = true, onChoose = {}, onNoteDone = {}, onStep = { _, _ -> }) }
         }
 
-        compose.onNodeWithText("2 of 2 picked · 1 changed").assertExists()
+        compose.onNodeWithText("2 of 2 picked\u20031 changed").assertExists()
         for (tag in listOf("card-answers", "card-question-previous", "card-question-next")) {
             compose.onAllNodesWithTag(tag).assertCountEquals(0)
         }

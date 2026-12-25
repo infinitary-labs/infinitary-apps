@@ -28,6 +28,8 @@ export {
   type ListTask,
   listEdges,
 } from "@shared/dependencyVisual";
+// The space between two facts in one line of text, in place of a dot.
+export { FACT_GAP } from "@shared/factGap";
 export {
   countsAsWorking,
   NOW_GROUP_LABELS,

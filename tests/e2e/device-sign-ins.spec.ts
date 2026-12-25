@@ -1207,7 +1207,9 @@ test("a computer signs in to GitHub through its own GitHub CLI from Settings -> 
   await expect(
     page.locator(`[data-forge-group="${deviceId}"] [data-forge-group-label]`),
   ).toHaveText(PLACE.label);
-  await expect(row).toContainText(`${DEVICE_FORGE_WORDS.deviceRole} · ${FORGE_CLI_WORDS.through}`);
+  await expect(row).toContainText(
+    `${DEVICE_FORGE_WORDS.deviceRole}\u2003${FORGE_CLI_WORDS.through}`,
+  );
   await expect(aside).toHaveCount(0);
   await expect(line).toHaveCount(0);
   await regionShot(row, test.info().outputPath("computer-github-cli-row.png"));
@@ -1372,7 +1374,7 @@ test("a custom API added on a computer is kept there and its model can be placed
     await openIntelligence(page, deviceId);
     await expect(customApiBlock(page, accountId).spend).toContainText(
       [m.settingsSpendNoEstimate(), m.settingsSpendNoPrice({ count: month?.unpriced ?? 0 })].join(
-        " · ",
+        "\u2003",
       ),
     );
   } finally {

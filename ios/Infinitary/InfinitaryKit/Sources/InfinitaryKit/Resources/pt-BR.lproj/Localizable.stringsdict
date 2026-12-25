@@ -266,11 +266,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Lote #%2$@ · %1$ld alteração</string>
+      <string>Lote #%2$@ %1$ld alteração</string>
       <key>many</key>
-      <string>Lote #%2$@ · %1$ld alterações</string>
+      <string>Lote #%2$@ %1$ld alterações</string>
       <key>other</key>
-      <string>Lote #%2$@ · %1$ld alterações</string>
+      <string>Lote #%2$@ %1$ld alterações</string>
     </dict>
   </dict>
   <key>batchesPanelLeftOutCount</key>
@@ -320,11 +320,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Novo lote · %1$ld alteração</string>
+      <string>Novo lote %1$ld alteração</string>
       <key>many</key>
-      <string>Novo lote · %1$ld alterações</string>
+      <string>Novo lote %1$ld alterações</string>
       <key>other</key>
-      <string>Novo lote · %1$ld alterações</string>
+      <string>Novo lote %1$ld alterações</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeClashes</key>
@@ -626,11 +626,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · %1$ld padrão</string>
+      <string>%2$@, %1$ld padrão</string>
       <key>many</key>
-      <string>%2$@ · %1$ld padrão</string>
+      <string>%2$@, %1$ld padrão</string>
       <key>other</key>
-      <string>%2$@ · %1$ld padrão</string>
+      <string>%2$@, %1$ld padrão</string>
     </dict>
   </dict>
   <key>cardAnswersToAnswer</key>
@@ -662,11 +662,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>· por meio de %1$ld tarefa</string>
+      <string>por meio de %1$ld tarefa</string>
       <key>many</key>
-      <string>· por meio de %1$ld tarefas</string>
+      <string>por meio de %1$ld tarefas</string>
       <key>other</key>
-      <string>· por meio de %1$ld tarefas</string>
+      <string>por meio de %1$ld tarefas</string>
     </dict>
   </dict>
   <key>cardAsksMoreWaiting</key>
@@ -1490,11 +1490,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>ajustes · %1$ld valor</string>
+      <string>Ajustes %1$ld valor</string>
       <key>many</key>
-      <string>ajustes · %1$ld valores</string>
+      <string>Ajustes %1$ld valores</string>
       <key>other</key>
-      <string>ajustes · %1$ld valores</string>
+      <string>Ajustes %1$ld valores</string>
     </dict>
   </dict>
   <key>composerLines</key>
@@ -1616,11 +1616,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$ld etapa a mais não iniciada · nada mudou em %1$@</string>
+      <string>%2$ld etapa a mais não iniciada nada mudou em %1$@</string>
       <key>many</key>
-      <string>%2$ld etapas a mais não iniciadas · nada mudou em %1$@</string>
+      <string>%2$ld etapas a mais não iniciadas nada mudou em %1$@</string>
       <key>other</key>
-      <string>%2$ld etapas a mais não iniciadas · nada mudou em %1$@</string>
+      <string>%2$ld etapas a mais não iniciadas nada mudou em %1$@</string>
     </dict>
   </dict>
   <key>devicesHomeLeftRunning</key>
@@ -1634,11 +1634,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$ld etapa a mais não iniciada · seu imediato continua rodando em %1$@</string>
+      <string>%2$ld etapa a mais não iniciada seu imediato continua rodando em %1$@</string>
       <key>many</key>
-      <string>%2$ld etapas a mais não iniciadas · seu imediato continua rodando em %1$@</string>
+      <string>%2$ld etapas a mais não iniciadas seu imediato continua rodando em %1$@</string>
       <key>other</key>
-      <string>%2$ld etapas a mais não iniciadas · seu imediato continua rodando em %1$@</string>
+      <string>%2$ld etapas a mais não iniciadas seu imediato continua rodando em %1$@</string>
     </dict>
   </dict>
   <key>devicesMoveStepAboutFiles</key>
@@ -2156,11 +2156,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Grafo · %1$ld conceito</string>
+      <string>Grafo %1$ld conceito</string>
       <key>many</key>
-      <string>Grafo · %1$ld conceitos</string>
+      <string>Grafo %1$ld conceitos</string>
       <key>other</key>
-      <string>Grafo · %1$ld conceitos</string>
+      <string>Grafo %1$ld conceitos</string>
     </dict>
   </dict>
   <key>knowledgePanelHops</key>
@@ -2300,11 +2300,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Abandonadas · %1$ld</string>
+      <string>Abandonadas %1$ld</string>
       <key>many</key>
-      <string>Abandonadas · %1$ld</string>
+      <string>Abandonadas %1$ld</string>
       <key>other</key>
-      <string>Abandonadas · %1$ld</string>
+      <string>Abandonadas %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -2552,11 +2552,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · %3$@ · por %1$ld tarefa</string>
+      <string>%2$@ %3$@ por %1$ld tarefa</string>
       <key>many</key>
-      <string>%2$@ · %3$@ · por %1$ld tarefas</string>
+      <string>%2$@ %3$@ por %1$ld tarefas</string>
       <key>other</key>
-      <string>%2$@ · %3$@ · por %1$ld tarefas</string>
+      <string>%2$@ %3$@ por %1$ld tarefas</string>
     </dict>
   </dict>
   <key>phoneCardsReplyTooLong</key>
@@ -2840,11 +2840,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld linha · %2$@</string>
+      <string>%1$ld linha %2$@</string>
       <key>many</key>
-      <string>%1$ld linhas · %2$@</string>
+      <string>%1$ld linhas %2$@</string>
       <key>other</key>
-      <string>%1$ld linhas · %2$@</string>
+      <string>%1$ld linhas %2$@</string>
     </dict>
   </dict>
   <key>phoneRowMoveMustFinishFirst</key>
@@ -2930,11 +2930,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · mais %1$ld computador</string>
+      <string>%2$@ mais %1$ld computador</string>
       <key>many</key>
-      <string>%2$@ · mais %1$ld computadores</string>
+      <string>%2$@ mais %1$ld computadores</string>
       <key>other</key>
-      <string>%2$@ · mais %1$ld computadores</string>
+      <string>%2$@ mais %1$ld computadores</string>
     </dict>
   </dict>
   <key>phoneShortcutMoreCards</key>
@@ -4028,11 +4028,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Mostrar anteriores · %1$ld</string>
+      <string>Mostrar anteriores %1$ld</string>
       <key>many</key>
-      <string>Mostrar anteriores · %1$ld</string>
+      <string>Mostrar anteriores %1$ld</string>
       <key>other</key>
-      <string>Mostrar anteriores · %1$ld</string>
+      <string>Mostrar anteriores %1$ld</string>
     </dict>
   </dict>
   <key>recordUsesMore</key>
@@ -4370,11 +4370,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@ · %2$ld precisa de login</string>
+      <string>%1$@ %2$ld precisa de login</string>
       <key>many</key>
-      <string>%1$@ · %2$ld precisam de login</string>
+      <string>%1$@ %2$ld precisam de login</string>
       <key>other</key>
-      <string>%1$@ · %2$ld precisam de login</string>
+      <string>%1$@ %2$ld precisam de login</string>
     </dict>
   </dict>
   <key>settingsAppearanceThemeAll</key>
@@ -4676,11 +4676,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Cópia se atualizando · %1$ld mudança</string>
+      <string>Cópia se atualizando %1$ld mudança</string>
       <key>many</key>
-      <string>Cópia se atualizando · %1$ld mudanças</string>
+      <string>Cópia se atualizando %1$ld mudanças</string>
       <key>other</key>
-      <string>Cópia se atualizando · %1$ld mudanças</string>
+      <string>Cópia se atualizando %1$ld mudanças</string>
     </dict>
   </dict>
   <key>settingsDevicesTasks</key>
@@ -5054,11 +5054,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@ · %2$ld pausada</string>
+      <string>%1$@ %2$ld pausada</string>
       <key>many</key>
-      <string>%1$@ · %2$ld pausadas</string>
+      <string>%1$@ %2$ld pausadas</string>
       <key>other</key>
-      <string>%1$@ · %2$ld pausadas</string>
+      <string>%1$@ %2$ld pausadas</string>
     </dict>
   </dict>
   <key>settingsPhonePauseAllAsk</key>
@@ -5090,11 +5090,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$@ · %1$ld desativado</string>
+      <string>%2$@ %1$ld desativado</string>
       <key>many</key>
-      <string>%2$@ · %1$ld desativados</string>
+      <string>%2$@ %1$ld desativados</string>
       <key>other</key>
-      <string>%2$@ · %1$ld desativados</string>
+      <string>%2$@ %1$ld desativados</string>
     </dict>
   </dict>
   <key>settingsPhoneRunbooksOn</key>
@@ -5432,11 +5432,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$ld redefinição salva · use em %2$@</string>
+      <string>%1$ld redefinição salva use em %2$@</string>
       <key>many</key>
-      <string>%1$ld redefinições salvas · use uma em %2$@</string>
+      <string>%1$ld redefinições salvas use uma em %2$@</string>
       <key>other</key>
-      <string>%1$ld redefinições salvas · use uma em %2$@</string>
+      <string>%1$ld redefinições salvas use uma em %2$@</string>
     </dict>
   </dict>
   <key>settingsSubscriptionsUseOnCount</key>
@@ -5756,11 +5756,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Notas · %1$ld</string>
+      <string>Notas %1$ld</string>
       <key>many</key>
-      <string>Notas · %1$ld</string>
+      <string>Notas %1$ld</string>
       <key>other</key>
-      <string>Notas · %1$ld</string>
+      <string>Notas %1$ld</string>
     </dict>
   </dict>
   <key>shareVotesClosed</key>
@@ -6260,11 +6260,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>· %1$ld pulado</string>
+      <string>%1$ld pulado</string>
       <key>many</key>
-      <string>· %1$ld pulados</string>
+      <string>%1$ld pulados</string>
       <key>other</key>
-      <string>· %1$ld pulados</string>
+      <string>%1$ld pulados</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunDeclared</key>
@@ -6296,11 +6296,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>primeiro da fila · %2$ld processador e %1$@ GB livres</string>
+      <string>primeiro da fila %2$ld processador e %1$@ GB livres</string>
       <key>many</key>
-      <string>primeiro da fila · %2$ld processadores e %1$@ GB livres</string>
+      <string>primeiro da fila %2$ld processadores e %1$@ GB livres</string>
       <key>other</key>
-      <string>primeiro da fila · %2$ld processadores e %1$@ GB livres</string>
+      <string>primeiro da fila %2$ld processadores e %1$@ GB livres</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEnded</key>
@@ -6314,11 +6314,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Programa encerrado em %1$@ · resta %2$ld processo</string>
+      <string>Programa encerrado em %1$@ resta %2$ld processo</string>
       <key>many</key>
-      <string>Programa encerrado em %1$@ · restam %2$ld processos</string>
+      <string>Programa encerrado em %1$@ restam %2$ld processos</string>
       <key>other</key>
-      <string>Programa encerrado em %1$@ · restam %2$ld processos</string>
+      <string>Programa encerrado em %1$@ restam %2$ld processos</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunProgramEndedHere</key>

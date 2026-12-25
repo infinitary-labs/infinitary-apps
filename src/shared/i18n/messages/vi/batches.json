@@ -15,7 +15,7 @@
   "batchesPanelAfter": "sau #{number}",
   "batchesPanelBatchTitle": {
     "plural": "count",
-    "other": "Lô #{number} · {count} thay đổi"
+    "other": "Lô #{number}\u2003{count} thay đổi"
   },
   "batchesPanelChangeClashesTrial": "Xung đột trên lượt chạy sớm của #{number}",
   "batchesPanelChangeClashesWith": "Xung đột với {branch}",
@@ -55,7 +55,7 @@
   "batchesPanelCountQueuedFor": "đang chờ trong hàng đợi CI {duration}",
   "batchesPanelCountRunning": "{count} đang chạy",
   "batchesPanelEmpty": "Chưa có lô nào trong dự án này",
-  "batchesPanelEndedTook": "{time} · mất {took}",
+  "batchesPanelEndedTook": "{time}\u2003mất {took}",
   "batchesPanelFailedNames": "Các kiểm tra thất bại: {names}",
   "batchesPanelFix": "bản sửa {keys}",
   "batchesPanelFixRunFailed": "kiểm tra với bản sửa {key} đã thất bại trước khi duyệt",
@@ -97,7 +97,7 @@
   "batchesPanelNeedsYou": "đang chờ bạn {duration}",
   "batchesPanelNewBatchTitle": {
     "plural": "count",
-    "other": "Lô mới · {count} thay đổi"
+    "other": "Lô mới\u2003{count} thay đổi"
   },
   "batchesPanelNext": "tiếp theo {time}",
   "batchesPanelNextAfter": "sau {key}",
@@ -216,7 +216,7 @@
     "plural": "count",
     "other": "{count} đang chờ"
   },
-  "batchesPanelWaitingHeading": "đang chờ",
+  "batchesPanelWaitingHeading": "Đang chờ",
   "batchesPanelWaitsForWords": "chờ {key} {duration}",
   "batchesPanelWhoApprove": "{key} đã tạo bản sửa. Hãy duyệt để gộp lô này.",
   "batchesPanelWhoCard": "{key} cần câu trả lời của bạn để tiếp tục.",

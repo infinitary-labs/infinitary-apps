@@ -1,5 +1,5 @@
 import { ACTIONS } from "@shared/actions";
-import type { Card } from "@shared/cards";
+import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { cardChannels } from "@shared/channels/cards";
 import type { DeviceView } from "@shared/devices";
 import { inLanguage } from "@shared/i18n/current";
@@ -255,6 +255,36 @@ describe("FirstmateAgent", () => {
     session.emitTurnEnd("Offered.");
     session.resolveNextPrompt();
     await tick();
+  });
+
+  // docs/devices.md, "What a computer can do": a card an earlier version saved opens that
+  // computer's row with its switch's question, so the click still carries the switch.
+  it("carries a computer's switch through the click on a card saved before its press turned it", () => {
+    const { supervisor } = setup();
+    const ability = { deviceId: "studio-1", ability: "control" as const, on: false };
+    supervisor.cards.hostCards.raiseHostCard({
+      id: "app-device-ability-studio-1",
+      title: "Stop Studio controlling your first mate?",
+      meta: FIRSTMATE_CARD_META,
+      body: "<p>Settings asks first.</p>",
+      actions: [
+        {
+          id: "open-settings",
+          label: "Open Studio",
+          default: true,
+          effect: { kind: "open", target: "devices", ability },
+        },
+        { id: "not-now", label: "Not now" },
+      ],
+    });
+    const answer = supervisor.cardActions.act("app-device-ability-studio-1", "open-settings");
+    expect(cardChannels["inf:cards:act"].response.parse(answer)).toEqual({
+      effect: {
+        kind: "open",
+        target: "devices",
+        ability: { deviceId: "studio-1", ability: "control", on: false },
+      },
+    });
   });
 
   it("hands adding a Mac by its address, and updating Firstmate on any computer, to Settings -> Devices", async () => {

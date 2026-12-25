@@ -87,11 +87,7 @@ const refuse = (why: Said): never => {
 };
 
 function listed(facts: SettingFacts, deviceId: unknown): DeviceView {
-  const device =
-    facts.devices().find((each) => each.id === deviceId) ?? refuse(said("devicesPressGone"));
-  if (runsForAnotherFirstmate(device.ssh))
-    refuse(said("devicesPressFixed", { device: deviceLabelSaid(device) }));
-  return device;
+  return facts.devices().find((each) => each.id === deviceId) ?? refuse(said("devicesPressGone"));
 }
 
 function abilityOffer(facts: SettingFacts, value: Record<string, unknown>): SettingOffer {
@@ -202,7 +198,9 @@ function copyOffer(facts: SettingFacts, value: Record<string, unknown>): Setting
   const device = listed(facts, value.deviceId);
   const label = deviceLabelSaid(device);
   if (!facts.copiesOpen()) refuse(said("devicesPressNoCopies"));
-  if (!deviceRunsWork(device.kind)) refuse(said("devicesPressFixed", { device: label }));
+  // A computer that left for another first mate keeps its other switches in Settings, so only this card refuses it.
+  if (!deviceRunsWork(device.kind) || runsForAnotherFirstmate(device.ssh))
+    refuse(said("devicesPressFixed", { device: label }));
   if (facts.keepsCopy(device.id)) refuse(said("devicesPressAlready"));
   if (!offersStandby(device, false)) refuse(said("settingsDevicesAbilityFixedRemoving"));
   return offer(`app-standby-keep-${slug(device.id)}`, device.id, {

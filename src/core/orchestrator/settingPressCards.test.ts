@@ -18,6 +18,11 @@ type State = {
   listed: boolean;
   name: string;
   removing: boolean;
+  /** It runs work for another first mate now. */
+  left: boolean;
+  /** The parts it joined with: a switch whose part it lacks is fixed. */
+  parts: "both" | "controls" | "works";
+  system: "macos" | "linux";
   readable: boolean;
   control: boolean;
   work: boolean;
@@ -32,6 +37,9 @@ const USUAL: State = {
   listed: true,
   name: "Mac mini",
   removing: false,
+  left: false,
+  parts: "both",
+  system: "macos",
   readable: true,
   control: true,
   work: true,
@@ -43,18 +51,29 @@ const USUAL: State = {
   removeFailed: true,
 };
 
+const KIND = { both: "mac", controls: "view", works: "work" } as const;
+
+/** Whether it has the part a switch turns. */
+const hasPart = (s: State, ability: "control" | "work") =>
+  s.parts === "both" || s.parts === (ability === "control" ? "controls" : "works");
+const isOn = (s: State, ability: "control" | "work") => hasPart(s, ability) && s[ability];
+
 function factsOf(now: () => State): Omit<SettingFacts, "copiesOpen"> {
   return {
     devices: () => {
       const s = now();
+      const oneSwitch = (ability: "control" | "work") =>
+        hasPart(s, ability) ? { on: s[ability] } : { on: false, fixed: "joined-before" as const };
       const device: DeviceView = {
         id: "mini-7Q",
-        kind: "mac",
+        kind: KIND[s.parts],
+        system: s.system,
         name: s.name,
         pairedAt: 1,
         inReach: true,
         runs: s.runs,
-        abilities: { control: { on: s.control }, work: { on: s.work } },
+        abilities: { control: oneSwitch("control"), work: oneSwitch("work") },
+        ...(s.left ? { ssh: { state: "stopped" as const, reason: "other-home" as const } } : {}),
         ...(s.removing ? { removal: "when-back" as const } : {}),
       };
       return s.listed ? [device] : [];
@@ -161,15 +180,28 @@ type Case = {
   change: (asked: State) => Change;
 };
 
-const abilityStates = everyState({
-  listed: YES_NO,
-  name: ["Mac mini", "Studio"],
-  readable: YES_NO,
-  control: YES_NO,
-  work: YES_NO,
-  copy: YES_NO,
-  runs: [[], ["harbour"]],
-});
+const PARTS = ["both", "controls", "works"] as const;
+// Pairs grow with the square of the states, so what the computer itself is
+// varies in a second set beside the first, and every pair crosses both.
+const abilityStates = [
+  ...everyState({
+    listed: YES_NO,
+    name: ["Mac mini", "Studio"],
+    readable: YES_NO,
+    control: YES_NO,
+    work: YES_NO,
+    copy: YES_NO,
+    runs: [[], ["harbour"]],
+  }),
+  ...everyState({
+    left: YES_NO,
+    parts: PARTS,
+    system: ["macos", "linux"],
+    removing: YES_NO,
+    control: YES_NO,
+    work: YES_NO,
+  }),
+];
 const CASES: Case[] = [
   ...(["control", "work"] as const).flatMap((ability) =>
     YES_NO.map((on): Case => {
@@ -178,8 +210,19 @@ const CASES: Case[] = [
         action: "device-ability",
         value: { deviceId: "mini-7Q", ability, on },
         states: abilityStates,
-        settable: (s) => s.listed && s.readable && s[ability] !== on && (on || s[other] || s.copy),
-        said: (s) => [s.name, !on && ability === "work" ? s.runs : []],
+        // Settings turns these for a computer that left or is being removed too.
+        settable: (s) =>
+          s.listed &&
+          s.readable &&
+          hasPart(s, ability) &&
+          s[ability] !== on &&
+          (on || isOn(s, other) || s.copy),
+        // A Mac that controls the first mate approves uses of secrets; one on Linux cannot.
+        said: (s) => [
+          s.name,
+          !on && ability === "work" ? s.runs : [],
+          !on && ability === "control" && s.system === "macos",
+        ],
         change: () => ({ channel: "inf:devices:set-ability", args: ["mini-7Q", ability, on] }),
       };
     }),
@@ -188,14 +231,17 @@ const CASES: Case[] = [
     (on): Case => ({
       action: "device-scheduler",
       value: { deviceId: "mini-7Q", on },
-      states: everyState({
-        listed: YES_NO,
-        name: ["Mac mini", "Studio"],
-        readable: YES_NO,
-        scheduler: YES_NO,
-        waiting: [0, 1, 3],
-      }),
-      settable: (s) => s.listed && s.readable && s.scheduler !== on,
+      states: [
+        ...everyState({
+          listed: YES_NO,
+          name: ["Mac mini", "Studio"],
+          readable: YES_NO,
+          scheduler: YES_NO,
+          waiting: [0, 1, 3],
+        }),
+        ...everyState({ left: YES_NO, parts: PARTS, removing: YES_NO, scheduler: YES_NO }),
+      ],
+      settable: (s) => s.listed && s.readable && s.parts !== "controls" && s.scheduler !== on,
       said: (s) => [s.name, !on && s.waiting > 0],
       change: (asked) => ({
         channel: "inf:devices:set-scheduler",
@@ -210,10 +256,13 @@ const CASES: Case[] = [
       listed: YES_NO,
       name: ["Mac mini", "Studio"],
       removing: YES_NO,
+      left: YES_NO,
+      parts: PARTS,
       copiesOpen: YES_NO,
       copy: YES_NO,
     }),
-    settable: (s) => s.listed && s.copiesOpen && !s.copy && !s.removing,
+    settable: (s) =>
+      s.listed && s.copiesOpen && s.parts !== "controls" && !s.copy && !s.removing && !s.left,
     said: (s) => s.name,
     change: () => ({ channel: "inf:standby:name", args: ["mini-7Q", true] }),
   },

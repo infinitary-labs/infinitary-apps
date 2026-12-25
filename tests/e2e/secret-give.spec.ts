@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { generateKeyPairSync, randomUUID } from "node:crypto";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { expect, type Page, test } from "@playwright/test";
@@ -8,6 +9,9 @@ import { hostEnv } from "../../src/core/hostEnv";
 import { hostPlatform } from "../../src/core/platform";
 import { SECRET_GIVE_COMMAND_WORDS } from "../../src/core/secrets/commandWords";
 import { SECRETS_COMMAND } from "../../src/core/secrets/requests";
+import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import { SECRET_GIVE_WORDS } from "../../src/shared/secretGive";
 import {
   SECRET_DEVICE_WORDS,
@@ -74,8 +78,30 @@ async function launch(options: Parameters<typeof launchSecrets>[0] = {}) {
   return app;
 }
 
+/**
+ * An app whose asking crewmate rests with a conversation to hear in: the app
+ * drops its own notice to a task that has none, as no real asker does.
+ */
+async function launchWithAsker() {
+  const userDataDir = scratchDir("infinitary-secret-give-home-");
+  const worktreeDir = join(userDataDir, "worktrees", TASK.id);
+  mkdirSync(worktreeDir, { recursive: true });
+  const db = openDatabase(userDataDir);
+  try {
+    seedTask(new TaskService({ db }), {
+      ...TASK,
+      status: "idle",
+      worktreeDir,
+      sessionFile: `${TASK.id}.jsonl`,
+    });
+  } finally {
+    db.close();
+  }
+  return launch({ userDataDir });
+}
+
 async function home({ connected, at }: { connected: boolean; at?: LaunchedApp }) {
-  const { app, page, userDataDir } = at ?? (await launch());
+  const { app, page, userDataDir } = at ?? (await launchWithAsker());
   const book = join(scratchDir("secret-give-notes-"), "notes.json");
   const serveNotes = (key?: string) =>
     publishNotes(book, { notes: [...SAMPLE_NOTES], ...(key ? { key } : {}) });
@@ -100,7 +126,8 @@ async function home({ connected, at }: { connected: boolean; at?: LaunchedApp })
         const row = services.integrations.view().integrations.find((one) => one.id === id);
         services.integrations.setRule(id, add.allowed, true, row?.runsRevision);
       }
-      services.tasks.create({ ...task, prompt: task.title, repoId: null });
+      if (!services.tasks.get(task.id))
+        services.tasks.create({ ...task, prompt: task.title, repoId: null });
       const shell = services.taskCommands.grant("secret-give-proof", {
         secrets: services.secrets.commandFor({ task: task.id }),
       });
@@ -355,6 +382,7 @@ test("an approving window on another computer gives it with its own one confirma
   await press(there.page, SECRET_GIVE_WORDS.allow);
   await expect(shownCard(there.page, TITLE)).toHaveCount(0);
   await h.ended("notes", "given");
+  await expect.poll(() => h.heard("notes")).toBe(1);
   expect(await confirmations(there.app)).toBe(inWindow + 1);
   expect(await confirmations(h.app)).toBe(atHome);
   expect(await h.addNote()).toContain(addedNote(SAMPLE_NOTES.length + 1));

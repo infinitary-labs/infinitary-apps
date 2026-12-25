@@ -323,6 +323,8 @@ describe("words from outside in a first mate's record set aside", () => {
     name: string;
     on: keyof typeof RUNS;
     runsOn?: null;
+    /** Removed first, so the client's files are listed only as the task's own folder is read. */
+    without?: string[];
     file: string;
     kept: (at: Computer) => string[];
   }[] = [
@@ -342,14 +344,16 @@ describe("words from outside in a first mate's record set aside", () => {
       name: "a task that runs here again",
       on: "the first mate's computer",
       runsOn: null,
+      without: ["firstmate", "firstmate.db"],
       file: `crewmates/${TASK}/sessions/${TASK_SESSION}.jsonl`,
       kept: (at) => [at.taskClient],
     },
   ];
   it.each(COMES_BACK)(
     "stay in the client's files of $name since the folder was looked at",
-    async ({ on, runsOn, file, kept }) => {
+    async ({ on, runsOn, without = [], file, kept }) => {
       const at = computer("move-1");
+      for (const name of without) rmSync(join(at.aside, name), { recursive: true });
       const back = join(at.homeData, file);
       await RUNS[on](at, LATER_AT + DAY, { runsOn, whileRead: () => put(back, LINES) });
       expect(existsSync(back)).toBe(true);

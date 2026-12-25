@@ -146,8 +146,20 @@ extension EnvironmentValues {
     var rowHeight: CGFloat = 0
     var bottomSafe: CGFloat = 0
     /// Home's width and the stage pager's own width, which decide whether the pill and the box share one row.
-    var homeWidth: CGFloat = 0
-    var pagerWidth: CGFloat = 0
+    var homeWidth: CGFloat = 0 { didSet { fitRow() } }
+    var pagerWidth: CGFloat = 0 { didSet { fitRow() } }
+    /// Whether they do, with no call and during one. The workspace reads only this answer: the pager's width changes as
+    /// "N new" comes with a new card, and a workspace reading the width drew all of Home again for it (docs/ios.md,
+    /// "What may run on the main thread").
+    private(set) var rowFits = false
+    private(set) var rowFitsInCall = false
+    private func fitRow() {
+        let pill = pagerWidth + 2 * PhoneLayout.pillPadding
+        let fits = PhoneLayout.besideRowFits(width: homeWidth, pill: pill, call: false)
+        let inCall = PhoneLayout.besideRowFits(width: homeWidth, pill: pill, call: true)
+        if rowFits != fits { rowFits = fits }
+        if rowFitsInCall != inCall { rowFitsInCall = inCall }
+    }
     /// The stage draws its pager; `pagerWidth` keeps the last width it had while it does not.
     var pagerShown = false
     /// What the message box's capsule leaves at its start for the pager's pill on the bottom row, 8 points after it. Only
@@ -433,8 +445,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
         shown == .home && pages == .column && (horizontalSize == .compact || phoneOnItsSide(verticalSize)) && !composerOnTop
             && messageContext.cardShown && composer != nil && !maximized
             // The pager's own width, the same under the card or in the pill, so the answer cannot flip as it moves.
-            && PhoneLayout.besideRowFits(width: messageContext.homeWidth, pill: messageContext.pagerWidth + 2 * PhoneLayout.pillPadding,
-                                         call: session.call.on)
+            && (session.call.on ? messageContext.rowFitsInCall : messageContext.rowFits)
     }
     /// The top bar steps aside: on Home while a card is read, on Panels while a panel is read.
     private var barStepsAside: Bool {

@@ -21,6 +21,10 @@ and a card on screen draws again only when it changes.
 - The workspace holds the project focus as one object whose parts tell their readers apart (`ProjectFocus`),
   and its stage as a list that changes only when a card on it does,
   so a task update that moves no count or card on screen draws neither the workspace nor a card's page.
+- A new card widens the pager's pill by its "N new",
+  so the workspace reads whether the pill and the message box share a row,
+  never the width that decides it,
+  and a card's bar reads the pager's count only while it shows it.
 - The app changes the widget's record one change at a time on a thread of its own,
   in the order they were asked (`PhoneGlanceSaves`),
   since Android Keystore can keep its caller waiting:

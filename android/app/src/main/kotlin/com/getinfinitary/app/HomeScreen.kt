@@ -1285,7 +1285,7 @@ internal fun CardPage(
             detectTapGestures { if (keyboardNow()) keyboardDown(); chrome?.showAll() }
         }) {
             CardBar(session, card, enabled = (refusal == null || card.isPast) && !faceAway, onPutAside = ::putAside,
-                count = chrome?.count?.takeIf { tucked && chrome?.hidden == true })
+                count = if (tucked && chrome?.hidden == true) chrome.count else null)
         }
     }
 

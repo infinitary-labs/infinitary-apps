@@ -263,13 +263,19 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
   place and objects are the same.
   The pane itself is never `Equatable`, since its parts each hold the whole pane and would then miss a change of the pane's own state.
   A value a pane draws must be in that comparison or observed by the pane itself; its callbacks are in neither, so they read only the card and what never changes.
+- **Read the answer, not the measure.**
+  A new card widens the pager by its "N new",
+  so the workspace reads whether the pager and the message box share a row (`rowFits`),
+  never the width that decides it.
 - **Wait for nothing.**
   The Keychain and iOS's widget service answer from other processes, so the widget's record is saved on a queue of its own ("The Home Screen widget").
 
 `PhoneHomeStillTests` counts what draws (`PhoneDraws`):
 a message on another card,
 an activity line and a task update draw neither the stage nor the shown card,
-a new card draws the stage and not the shown card,
+a new card,
+with "N new" coming beside the pager,
+draws the stage and neither the workspace nor the shown card,
 and a message on the shown card or a change to it draws it, with what changed on screen.
 It also checks that the card stands at the height its loaded body gives it.
 `PhoneFrameTests` checks that parts are joined off the main thread,

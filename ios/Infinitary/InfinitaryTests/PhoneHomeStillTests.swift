@@ -88,7 +88,7 @@ import XCTest
         var drawn: [String: Int] = [:]
         PhoneDraws.heard = { drawn[$0, default: 0] += 1 }
         window.rootViewController = UIHostingController(rootView: NavigationStack {
-            PhoneWorkspace(session: session, tasks: PhoneTasks(session: session), composer: nil as EmptyView?)
+            PhoneWorkspace(session: session, tasks: PhoneTasks(session: session), composer: MessageComposer(session: session))
         })
         window.makeKeyAndVisible()
 
@@ -131,6 +131,10 @@ import XCTest
         XCTAssertEqual([line.card, line.stage], [0, 0], "An activity line drew Home's stage again")
         let task = try await draws("board-task") { reply in session.board?.tasks.contains { $0.id == reply["id"] as? String } == true }
         XCTAssertEqual([task.card, task.stage], [0, 0], "A task update drew Home's stage again")
+        // Every other card is read, as on a phone in use, so the new one also brings "1 new" and widens the pager, which
+        // shares Home's bottom row with the message box.
+        for card in session.stack { session.markSeen(card) }
+        try await until("every card read") { session.stack.allSatisfy { session.hasSeen($0) } }
         let new = try await draws("full-list-card") { reply in session.cards.contains { $0.id == reply["card"] as? String } }
         XCTAssertEqual(new.stage, 1, "The stage draws once, to count the new card")
         XCTAssertEqual(new.all, 0, "A new card drew the whole workspace again")

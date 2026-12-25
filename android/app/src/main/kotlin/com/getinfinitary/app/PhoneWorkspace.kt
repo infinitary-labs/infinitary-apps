@@ -51,6 +51,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -532,7 +533,11 @@ fun PhoneWorkspace(
         // maximized card keep their own layouts. Panels' own column steps the top bar aside as it is read.
         // As on the iPhone, only a compact width or a phone on its side takes it; an upright tablet keeps its layout.
         val compact = maxWidth < PhoneLayout.REGULAR_WIDTH.dp || onItsSide
-        val rowFits = chrome.pillWidth + PhoneTheme.space2.value + (if (call.on) CALL_BOX_LEAST else BOX_LEAST) <= contentWidth - 2 * PhoneTheme.space4.value
+        // The answer alone is read here: the pill's width changes as "N new" comes with a new card, and read in the
+        // composition it laid all of Home out again for it (docs/android/ui-thread.md).
+        val rowFits by remember(chrome, contentWidth, call.on) {
+            derivedStateOf { chrome.pillWidth + PhoneTheme.space2.value + (if (call.on) CALL_BOX_LEAST else BOX_LEAST) <= contentWidth - 2 * PhoneTheme.space4.value }
+        }
         val beside = onHome && !wide && compact && rowFits && pages is PhonePages.Pages.Column && homeStage.isNotEmpty() && !maximized
             && !PhonePages.composerOnTop(pages, room, choices)
         val assistive = rememberAssistiveOn()

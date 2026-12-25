@@ -166,7 +166,7 @@ describe("Bitbucket Pipelines for the crewmate's evidence tools", () => {
   it("reads a finished step's log once for every page, and again once the pipeline was rerun", async () => {
     let current = { pipeline, log: "+ pnpm test\nFAIL notes.test.ts\n" };
     const { forge, sent } = standIn(null, () => current);
-    forge.signInStamp = () => "bitbucket.org {7c1f} 1766700000000";
+    Object.assign(forge, { signInStamp: () => "bitbucket.org {7c1f} 1766700000000" });
     const service = new WorkflowEvidenceService({
       tasks: {
         get: () => ({ id: "task-1", repoId: "repo-1", worktreeDir: "/unused" }),

@@ -331,7 +331,7 @@ describe("GitLab pipeline evidence through crewmate tools and the key made there
   // INF-18500's approved plan, part logs-once, "the same for GitLab's and Bitbucket's log readers".
   it("reads a finished job's trace once for every later page", async () => {
     const { forge, read, seen } = await fixture();
-    forge.signInStamp = () => "gitlab.com 42 1766700000000";
+    Object.assign(forge, { signInStamp: () => "gitlab.com 42 1766700000000" });
     const lines: string[] = [];
     for (let offset: number | null = 1; offset !== null; ) {
       const page = JSON.parse((await read.run({ runId: 10, jobId: 20, offset, limit: 1 })).text);

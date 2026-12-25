@@ -1126,7 +1126,7 @@ describe("a finished job's log downloaded once", () => {
         return false;
       },
     });
-    f.forge.signInStamp = () => "github.com 583231 1766700000000";
+    Object.assign(f.forge, { signInStamp: () => "github.com 583231 1766700000000" });
     seedTask(f.tasks, {
       id: "task-2",
       title: "Read the same failure",

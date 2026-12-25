@@ -660,6 +660,7 @@ function consentSource(staged: StagedPlugin): ConsentSource {
     author: staged.name,
     spec: listing.folder ? `${address}/${listing.folder}` : address,
     folder: false,
+    page: `${address}/tree/${staged.pinned}${listing.folder ? `/${listing.folder}` : ""}`,
     listing: { id: listing.id, version: listing.version },
   };
 }

@@ -30,6 +30,8 @@ export type ConsentSource = {
   author: string;
   spec: string;
   folder: boolean;
+  /** The page showing exactly these files, where the place's own words open none. */
+  page?: string;
   /** The public listing it was added by, named under its place. */
   listing?: { id: string; version: string };
 };
@@ -180,7 +182,9 @@ function fromRow(source: ConsentSource): string {
   const spec =
     cut > 0
       ? `${escapeHtml(source.spec.slice(0, cut))}<b>${escapeHtml(source.spec.slice(cut).replace(/[\\/]+$/, ""))}</b>`
-      : escapeHtml(source.spec);
+      : source.page
+        ? `<a href="${escapeHtml(source.page)}">${escapeHtml(source.spec)}</a>`
+        : escapeHtml(source.spec);
   return row(
     said("cardConsentFrom"),
     `<dd><b>${escapeHtml(source.author)}</b> <code class="inf-grants-source">${spec}</code>${

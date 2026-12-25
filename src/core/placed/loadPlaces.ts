@@ -88,16 +88,7 @@ export class LoadPlaces {
     });
   }
 
-  /**
-   * Places the home gives back to this line after their task's move ended
-   * with the task here (docs/heavy-runs.md, "A task that moves"): each waits
-   * `MOVED_PLACE_MS` for the task's next claim with the same processors and
-   * memory, which rejoins ahead of every run that joined after the first
-   * join. A run of that task and size already waiting behind that join, a
-   * claim that came before its place, takes it at once. Answers the ids the
-   * line holds or gave already; one listed again is never given twice, and
-   * one the order no longer lists is forgotten.
-   */
+  /** `LoadLine.takePlaces`' rule over `held`; the line saves and admits what it answers. */
   given(places: readonly LoadPlace[], held: Held[]): { listed: string[]; next: Held[] } {
     const listed = new Set(places.map((place) => place.id));
     for (const id of this.placesSeen) if (!listed.has(id)) this.placesSeen.delete(id);

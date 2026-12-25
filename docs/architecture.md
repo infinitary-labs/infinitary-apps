@@ -543,7 +543,8 @@ Persistence:
   and it alone has a time limit,
   started when it becomes the oldest:
   four minutes for every request (`RECOGNIZER_LIMIT_MS`),
-  so a slow card keeps a whole 120 s piece's words.
+  which gives a slow card more room for a 120 s piece;
+  no slow card has been measured against it.
   Past it the recognizer is ended as Dictation off ends it, so every pending request fails, the window says it could not transcribe, and the next press starts a fresh one (#1517, #1686).
 - **Quality guards**: RMS silence gate (0.006), 0.4 s minimum clip for holds (not toggled or explicitly accepted recordings), whole-transcript stock-hallucination filter (letters of every script count, so a transcript in another script is never read as empty), warm-up inference, capture-before-warm-up ordering.
 - **Graphics gate**: no graphics card or WebGPU where the model runs → the voice affordance hides entirely (the captain's answer for Linux too).

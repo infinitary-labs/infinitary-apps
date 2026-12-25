@@ -318,11 +318,11 @@ export const RECOGNIZER_IDLE_MS = 3 * 60_000;
 
 /**
  * How long one request may take once it is the recognizer's current one
- * (#1517, #1686): the same for every request, so a slow graphics card that
- * loads the model or works through a whole 120 s piece (`recordingPieces.ts`)
- * keeps its words, while a pass on a software adapter, which runs on the
- * processor, or one that never ends, is ended (the captain's choice of one
- * 4-minute limit on INF-13616's review).
+ * (#1517, #1686): the same for every request, which gives a slow graphics
+ * card more room to load the model or work through a 120 s piece
+ * (`recordingPieces.ts`; no slow card was measured), while a pass that never
+ * ends is ended (the captain chose one 4-minute limit over a shorter one for
+ * transcriptions).
  */
 export const RECOGNIZER_LIMIT_MS = 4 * 60_000;
 

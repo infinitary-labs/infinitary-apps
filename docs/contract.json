@@ -41159,7 +41159,7 @@
                         "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
                       },
                       "reads": {
-                        "maxItems": 18,
+                        "maxItems": 19,
                         "type": "array",
                         "items": {
                           "type": "string",
@@ -41169,6 +41169,7 @@
                             "tasks.board",
                             "tasks.detail",
                             "tasks.search",
+                            "tasks.asks",
                             "feed.recent",
                             "forge.changes",
                             "automation.list",

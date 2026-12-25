@@ -27,6 +27,9 @@ struct PhoneCardSide: Equatable {
     /// How much of the pane is built. The card underneath the deck builds one part at a turn of the run loop, so no turn
     /// takes a frame; every other card is whole.
     var built = PhoneCardPart.whole
+    /// Whether the choices stand at the frame's foot (`PhoneCardPane.shapeFrame`). A pane learns it only once its foot is
+    /// measured, and moving the foot builds it again, so a card's first pane starts in the shape Home's last card took.
+    var pinsFrame: Bool
     /// INF-5445 piece 2: the words in the field and the queued notes are the card's draft, which the session shares with
     /// every other screen (docs/ios.md, "Unsent picks on the phone").
     var reply: String {
@@ -39,12 +42,14 @@ struct PhoneCardSide: Equatable {
         set { session.cardDrafts.note(id, notes: newValue) }
     }
 
-    init(id: String, session: ReadOnlySession) { self.id = id; self.session = session }
+    init(id: String, session: ReadOnlySession, pinsFrame: Bool = true) {
+        self.id = id; self.session = session; self.pinsFrame = pinsFrame
+    }
 }
 
 /// The parts a pane is built in while its card waits underneath the deck, in the order they come.
 enum PhoneCardPart: Int, CaseIterable, Comparable {
-    case shell, bar, head, body, whole
+    case shell, bar, head, body, foot, whole
     static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
 }
 
@@ -80,10 +85,14 @@ struct PhoneVoiceScroll: Equatable {
 /// computer refuses brings the card back with the photos it held.
 @MainActor final class PhoneCardDesks {
     private var desks: [String: PhoneCardDesk] = [:]
+    /// The desk of the card Home showed last, whose shape the next card's pane starts in.
+    private weak var last: PhoneCardDesk?
+
+    func shows(_ id: String?) { if let id, let desk = desks[id] { last = desk } }
 
     func desk(_ id: String, _ session: ReadOnlySession) -> PhoneCardDesk {
         if let desk = desks[id] { return desk }
-        let desk = PhoneCardDesk(id: id, session: session)
+        let desk = PhoneCardDesk(id: id, session: session, pinsFrame: last?.pinsFrame ?? true)
         desks[id] = desk
         return desk
     }

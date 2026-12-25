@@ -67,35 +67,47 @@ async function read(name: string, act: () => unknown, windows: Record<string, [n
   }
 }
 
-const longest = (holds: Hold[]) => Math.max(0, ...holds.map(({ held }) => held));
-/** Swipes the shown card by the notification `name`, and reads each part of the swipe by the app's own marks. */
-async function swipe(name: string, notify: string, meanwhile?: () => Promise<unknown>, rest = 7) {
-  const began = Date.now() / 1000;
-  simctl(["spawn", simulator as string, "notifyutil", "-p", `com.getinfinitary.test.${notify}`]);
-  await meanwhile?.();
-  await wait((began + rest) * 1000 - Date.now());
+const throwCard = (notify: string) => simctl(["spawn", simulator as string, "notifyutil", "-p", `com.getinfinitary.test.${notify}`]);
+/** Reads each part of the swipes made since `began`, one name for each, by the app's own marks. */
+function readSwipes(began: number, names: string[]) {
   const all = holds().filter(({ at }) => at >= began);
   const marked = (mark: string, from = 0) => all.findIndex((hold, at) => at >= from && hold.drawn[mark] !== undefined);
-  const touch = marked("touch");
-  const landed = marked("landed", touch);
-  if (touch < 0 || landed < 0) throw new Error(`Never saw a touch and a landing in ${name}`);
   const at = (index: number) => (all[index] as Hold).at;
-  // A build that prepares nothing at rest has no such mark, and its landing runs on to the end of the same time.
-  const prepare = marked("prepare", landed);
-  const until = prepare < 0 ? at(landed) + 0.45 : at(prepare);
-  const parts: Record<string, Hold[]> = {
-    touch: all.filter((hold) => hold.at >= at(touch) && hold.at < at(touch) + 0.05),
-    moving: all.filter((hold) => hold.at >= at(touch) + 0.05 && hold.at < at(landed)),
-    landing: all.filter((hold) => hold.at >= at(landed) && hold.at < until),
-    preparing: all.filter((hold) => hold.at >= until && hold.at < at(landed) + 3),
-  };
-  if (rest >= 7) parts.sent = all.filter((hold) => hold.at >= at(landed) + 3.5);
-  for (const [part, during] of Object.entries(parts)) {
-    const drawn: Record<string, number> = {};
-    for (const hold of during)
-      for (const [view, times] of Object.entries(hold.drawn)) drawn[view] = (drawn[view] ?? 0) + times;
-    readings.push({ act: `${name}, ${part}`, longest: longest(during), held: during.reduce((sum, { held }) => sum + held, 0), drawn });
+  let touch = marked("touch");
+  for (const name of names) {
+    const landed = touch < 0 ? -1 : marked("landed", touch);
+    if (landed < 0) throw new Error(`Never saw a touch and a landing in ${name}`);
+    const next = marked("touch", landed + 1);
+    const swipe = next < 0 ? all : all.slice(0, next);
+    // A build that prepares nothing at rest has no such mark, and its landing runs on to the end of the same time.
+    const prepare = swipe.findIndex((hold, index) => index >= landed && hold.drawn.prepare !== undefined);
+    const until = prepare < 0 ? at(landed) + 0.45 : at(prepare);
+    const parts: Record<string, Hold[]> = {
+      touch: swipe.filter((hold) => hold.at >= at(touch) && hold.at < at(touch) + 0.05),
+      moving: swipe.filter((hold) => hold.at >= at(touch) + 0.05 && hold.at < at(landed)),
+      landing: swipe.filter((hold) => hold.at >= at(landed) && hold.at < until),
+    };
+    if (next < 0) {
+      parts.preparing = swipe.filter((hold) => hold.at >= until && hold.at < at(landed) + 3);
+      parts.sent = swipe.filter((hold) => hold.at >= at(landed) + 3.5);
+    }
+    for (const [part, during] of Object.entries(parts)) {
+      const drawn: Record<string, number> = {};
+      for (const hold of during)
+        for (const [view, times] of Object.entries(hold.drawn)) drawn[view] = (drawn[view] ?? 0) + times;
+      readings.push({ act: `${name}, ${part}`, longest: Math.max(0, ...during.map(({ held }) => held)),
+        held: during.reduce((sum, { held }) => sum + held, 0), drawn });
+    }
+    touch = next;
   }
+}
+/** Swipes the shown card by the notification `notify` and reads the swipe once its choice was sent. */
+async function swipe(name: string, notify: string, meanwhile?: () => Promise<unknown>) {
+  const began = Date.now() / 1000;
+  throwCard(notify);
+  await meanwhile?.();
+  await wait((began + 7) * 1000 - Date.now());
+  readSwipes(began, [name]);
 }
 
 try {
@@ -132,10 +144,15 @@ try {
       await wait(150);
       await post("full-list-card");
     });
-  // The second swipe begins about 0.2 s after the first one's card landed, before the next card is prepared.
+  // The second finger comes before the first one's next card is prepared. A notification takes longer to arrive than the
+  // gap between them, so both are sent before either is read.
   for (let round = 0; round < 2; round++) {
-    await swipe("The first of two quick swipes", "throw-card", undefined, 0.75);
-    await swipe("A quick second swipe", "throw-card");
+    const began = Date.now() / 1000;
+    throwCard("throw-card");
+    await wait(Math.max(0, (began + 0.75) * 1000 - Date.now()));
+    throwCard("throw-card");
+    await wait(7_500);
+    readSwipes(began, ["The first of two quick swipes", "A quick second swipe"]);
   }
   for (let round = 0; round < 3; round++) {
     simctl(["launch", simulator, "com.apple.Preferences"]);

@@ -160,6 +160,7 @@ struct PhoneCards<Content: View>: View {
             // A panel's card is this phone's own: the computer hears no card it does not hold.
             messageContext.card = card?.panelEntryID == nil ? shown : nil
             messageContext.cardShown = card != nil
+            desks.shows(card?.id)
             messageContext.chrome { $0.cardChanged() }
             if card == nil { messageContext.replyTucked = false }
             panels?.shownCard = card?.panelEntryID

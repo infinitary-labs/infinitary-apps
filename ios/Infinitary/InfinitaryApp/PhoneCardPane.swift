@@ -271,7 +271,7 @@ struct PhoneCardPane: View {
     /// INF-6136's share, pinned most long cards on an upright iPhone once the head shrank to its one-line bar. One share
     /// covers every device and orientation because it reads the stage's own room, never which device this is.
     static let pinShare: CGFloat = 0.25
-    @State var pinsFrame = true
+    var pinsFrame: Bool { desk.pinsFrame }
     /// The stage, bar and foot heights at which the frame changed its shape.
     @State var shapedAt: Set<[CGFloat]> = []
 
@@ -281,14 +281,15 @@ struct PhoneCardPane: View {
     /// INF-1524: the reply field (and INF-6136 a secret ask's) sits in the pinned foot; moving the foot makes a new field,
     /// so the keyboard its focus raises, which shortens the stage, never reshapes the frame; the shape settles once it closes.
     func shapeFrame() {
-        guard paneHeight > 0, replyFocus == nil, secretFocus == nil, pick == nil else { return }
+        // A pane still being built has not measured its foot, which would read as one that fits.
+        guard desk.built == .whole, paneHeight > 0, replyFocus == nil, secretFocus == nil, pick == nil else { return }
         let pins = barHeight + footHeight <= paneHeight * Self.pinShare
         let measured = [paneHeight, barHeight, footHeight].map { $0.rounded() }
         guard pins != pinsFrame, !shapedAt.contains(measured) else { return }
         shapedAt.insert(measured)
         var moved = Transaction()
         moved.disablesAnimations = true
-        withTransaction(moved) { pinsFrame = pins }
+        withTransaction(moved) { desk.pinsFrame = pins }
     }
 
     /// INF-6136: the bar stays on an upright phone or with the choices at the foot; else the whole card scrolls (docs/ios.md).

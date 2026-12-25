@@ -262,6 +262,7 @@ It never counts as an open round, so new rounds list, read and draft while its c
 
 A round lists an item only when something changed since the crew last answered it, so the same waiting pile never comes back round after round, and it lists every such item, with no cap: a large wave runs in batches instead ("A large wave").
 `scripts/intake/owed-items.mjs` decides from the list step's saved metadata ("The list"), so the same files always give the same batches.
+It never lists a listing pull request or a listing report, which carry the labels `registry listing` and `listing report`: the registry answers those itself (`docs/public-ci.md`, "The registry").
 
 The item's clock is the crew's last reply: its newest comment from an account that can write.
 An item is listed when the metadata shows one of these:

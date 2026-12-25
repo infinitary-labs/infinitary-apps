@@ -1,0 +1,39 @@
+import type { Listing } from "../../src/shared/listings.ts";
+
+export const REGISTRY_BRANCH: string;
+export const INDEX_PATH: string;
+export const AGREEMENT_STATUS: string;
+export const NEEDS_MAINTAINER: string;
+export const REVIEWS_PER_AUTHOR: number;
+export const REVIEWS_PER_DAY: number;
+export const LISTING_BYTES_CAP: number;
+export const REVIEW_CHARS_CAP: number;
+export const MARK: string;
+export type Review = { day: string; author: number; head: string };
+export type Verdict = { head: string; result: string };
+export type CommentRecord = { reviews: Review[]; verdicts: Verdict[] };
+export function listingPath(id: string): string;
+export function quoted(words: unknown): string;
+export function changedListing(
+  files: readonly { filename: string; status: string }[],
+): { id: string; path: string } | { refusal: string };
+export function changeRefusals(change: { id: string; listing: Listing; before: Listing | null; author: string }): string[];
+export function unreadableRefusal(files: readonly { path: string; bytes: Buffer }[]): string | null;
+export function reviewRoom(
+  reviews: readonly Review[],
+  asked: { author: number; day: string },
+): { ok: true } | { ok: false; why: string };
+export function mergeDecision(facts: {
+  pull: { state: string; base: { ref: string }; head: { sha: string } };
+  check?: { head: string; result: string };
+  review?: { head: string; result: string };
+  agreement?: string;
+}): "merge" | "wait" | "refuse" | "leave";
+export function indexText(listings: readonly Listing[]): string;
+export function listingText(listing: Listing): string;
+export function replaceListing(listings: readonly Listing[], listing: Listing): Listing[];
+export function isRegistryComment(comment: { user?: { login?: string } | null; body?: string | null }): boolean;
+export function readRecord(body: string | null | undefined): CommentRecord;
+export function verdictFor(record: CommentRecord, head: string): string | undefined;
+export function commentBody(record: CommentRecord, words: string): string;
+export function reportedId(body: string | null | undefined): string | null;

@@ -104,9 +104,12 @@ export function readFence(cwd) {
   return deny;
 }
 
+/** A role by name, or another workflow's own `{model, tools}` (scripts/registry/review.mjs). */
+const specOf = (role) => (typeof role === "string" ? ROLES[role] : role);
+
 /** The settings each run loads, and only these: no project or user settings file is read. */
 export function settingsFor(role, cwd) {
-  const tools = ROLES[role].tools;
+  const tools = specOf(role).tools;
   return {
     permissions: {
       defaultMode: "dontAsk",
@@ -124,9 +127,9 @@ export function claudeArgs(role, { settingsFile, promptFile }) {
   return [
     "-p",
     "--model",
-    ROLES[role].model,
+    specOf(role).model,
     "--tools",
-    ROLES[role].tools.join(","),
+    specOf(role).tools.join(","),
     "--disallowed-tools",
     FORBIDDEN_TOOLS.join(","),
     "--permission-mode",

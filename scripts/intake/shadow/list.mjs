@@ -206,7 +206,7 @@ async function main() {
     `Listed ${listing.listed} since ${listing.since ?? "none today"}, ${listing.alreadyRead} already read at the same act today; starting ${capped.start.length} batches, ${capped.waiting} waiting for a later run (${capped.usedToday} started earlier today of ${BATCHES_PER_DAY}); ${gh.calls} reads.`,
   );
   for (const [again, count] of Object.entries(started)) console.log(`Run started again: attempt ${again} started ${count} of today's batches.`);
-  if (s) console.log(`Not listed: ${s.waitingOnAuthor} waiting on author, ${s.canWrite} by accounts that can write, ${s.automation} by automation, ${s.unchanged} unchanged.`);
+  if (s) console.log(`Not listed: ${s.registry} for the registry, ${s.waitingOnAuthor} waiting on author, ${s.canWrite} by accounts that can write, ${s.automation} by automation, ${s.unchanged} unchanged.`);
   capped.start.forEach((batch, i) => console.log(`Batch ${i + 1}: ${batch.join(", ")}`));
 }
 

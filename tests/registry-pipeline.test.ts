@@ -1,0 +1,413 @@
+/**
+ * The registry from a listing pull request to the index (docs/public-ci.md, "The registry"). The
+ * intent is the approved registry plan's repo part (INF-17153, filed as INF-17176): "Done when
+ * sample listings merge with no person, each refusal case is refused and index.json needs no
+ * sign-in", and "a report form's issue reruns the review with the report as data; only a harmful
+ * verdict withdraws". The files are the project's own sample panels, judged by the app's own listing
+ * check; GitHub is ./helpers/registryGitHub.ts and the reviewer's answers are written here.
+ */
+
+import { cpSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { describe, expect, it, vi } from "vitest";
+import { type AppTools, checkPull, checkReport } from "../scripts/registry/check.ts";
+import { review } from "../scripts/registry/review.mjs";
+import { reserve, settlePull, settleReport } from "../scripts/registry/settle.mjs";
+import { appeal, markGone, sweep } from "../scripts/registry/upkeep.mjs";
+import { checkListing } from "../src/core/plugins/listingCheck";
+import { type Listing, listingIndexSchema, listingSchema } from "../src/shared/listings";
+import { FakeRegistry } from "./helpers/registryGitHub";
+import { scratchDir } from "./helpers/scratchDirs";
+
+vi.mock("../src/core/utilityQos", async (importOriginal) =>
+  (await import("./helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
+const DAY = "2026-12-24";
+const octocat = { id: 583231, login: "octocat" };
+const mona = { id: 2, login: "mona" };
+const COMMIT = "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d";
+const LICENCE = "MIT License\n";
+const SAFE = { verdict: "safe", reason: "Draws a clock." };
+const MATCH = { verdict: "match", reason: "It is that clock." };
+
+/** The sample panel as its author would push it, with a licence and their name. */
+function panelFolder(change: Record<string, string | Buffer> = {}) {
+  const dir = join(scratchDir("registry-panel"), "tokyo-clock");
+  cpSync(join(process.cwd(), "tests/fixtures/personal-skills/tokyo-clock"), dir, {
+    recursive: true,
+  });
+  const manifest = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
+  writeFileSync(
+    join(dir, "manifest.json"),
+    JSON.stringify({ ...manifest, name: "octocat", version: "1.0.0" }),
+  );
+  writeFileSync(join(dir, "LICENSE"), LICENCE);
+  for (const [name, content] of Object.entries(change)) writeFileSync(join(dir, name), content);
+  return dir;
+}
+
+const tools = (dir: string): AppTools => ({
+  checkListing: () => checkListing({ folder: dir }, join(process.cwd(), "resources/runbooks")),
+  fetchFiles: async () =>
+    readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name))
+      .map((path) => ({ path: relative(dir, path), bytes: readFileSync(path) })),
+  parseListing: (value) => {
+    const read = listingSchema.safeParse(value);
+    return read.success ? { listing: read.data } : { why: read.error.message };
+  },
+});
+
+const listing = (change: Partial<Listing> = {}): Listing => ({
+  id: "tokyo-clock",
+  kind: "panel",
+  name: "Tokyo clock",
+  description: "The time in Tokyo.",
+  author: "octocat",
+  repository: "https://github.com/octocat/tokyo-clock",
+  repositoryId: 1296269,
+  license: "MIT",
+  versions: [{ version: "1.0.0", commit: COMMIT, listedOn: DAY }],
+  ...change,
+});
+const file = (value: Listing) => ({
+  [`listings/${value.id}.json`]: `${JSON.stringify(value, null, 2)}\n`,
+});
+
+function registry() {
+  const hub = new FakeRegistry();
+  hub.repositories.set("octocat/tokyo-clock", {
+    id: 1296269,
+    private: false,
+    owner: { id: octocat.id },
+  });
+  return hub;
+}
+
+const answering =
+  (harm: object, match: object = MATCH) =>
+  async (reading: string) => ({ answer: reading === "harm" ? harm : match });
+
+/** The workflow's four jobs, in its order. */
+async function run(
+  hub: FakeRegistry,
+  number: number,
+  {
+    dir = panelFolder(),
+    ask = answering(SAFE) as Parameters<typeof review>[1],
+    kind = "pull",
+  } = {},
+) {
+  const gh = hub.client();
+  const checked = await (kind === "pull" ? checkPull : checkReport)({
+    gh,
+    number,
+    tools: tools(dir),
+  });
+  if (checked.action === "done") return "done";
+  let verdict = null;
+  if (checked.action === "review") {
+    const go = await reserve({ gh, kind, number, checked, day: DAY });
+    if (go === "review") verdict = await review(checked.input, ask);
+  }
+  const listed = checked.action === "review" ? checked.input.listing : undefined;
+  const settle = kind === "pull" ? settlePull : settleReport;
+  return settle({ gh, number, checked: { ...checked, listing: listed }, review: verdict });
+}
+
+const index = (hub: FakeRegistry) =>
+  listingIndexSchema.parse(JSON.parse(hub.files()["index.json"] as string)).listings;
+
+describe("a sample listing", () => {
+  it("merges with no person, and the index holds it", async () => {
+    const hub = registry();
+    const pull = hub.open(1, octocat, file(listing()));
+    expect(await run(hub, 1)).toBe("merged");
+    expect(pull.merged).toBe(true);
+    expect(Object.keys(hub.files()).sort()).toEqual(["index.json", "listings/tokyo-clock.json"]);
+    expect(index(hub)).toEqual([listing()]);
+    expect(hub.labels(1)).toEqual(["registry listing"]);
+    expect(Object.keys(hub.files("main"))).toEqual(["README.md"]);
+  });
+
+  it("gains a version after the listed one, and is taken back by its author", async () => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    await run(hub, 1);
+    const next = listing({
+      versions: [
+        ...listing().versions,
+        { version: "1.1.0", commit: "a".repeat(40), listedOn: DAY },
+      ],
+    });
+    hub.open(2, octocat, file(next));
+    const manifest = { title: "Tokyo", size: "content", name: "octocat", version: "1.1.0" };
+    expect(
+      await run(hub, 2, { dir: panelFolder({ "manifest.json": JSON.stringify(manifest) }) }),
+    ).toBe("merged");
+    hub.open(3, octocat, file({ ...next, withdrawn: { reason: "author" } }));
+    expect(
+      await run(hub, 3, { dir: panelFolder({ "manifest.json": JSON.stringify(manifest) }) }),
+    ).toBe("merged");
+    expect(index(hub)[0]?.withdrawn).toEqual({ reason: "author" });
+  });
+
+  it("waits for the agreement check, then merges with no second review", async () => {
+    const hub = registry();
+    const pull = hub.open(1, octocat, file(listing()));
+    hub.statuses.set(pull.head.sha, [
+      { context: "Contributor License Agreement", state: "failure" },
+    ]);
+    expect(await run(hub, 1)).toBe("wait");
+    expect(index(hub)).toEqual([]);
+    hub.statuses.set(pull.head.sha, [
+      { context: "Contributor License Agreement", state: "success" },
+    ]);
+    expect(await sweep({ gh: hub.client(), day: DAY })).toEqual([{ pull: "1" }]);
+    const ask = async () => {
+      throw new Error("a passed version is not reviewed again");
+    };
+    expect(await run(hub, 1, { ask })).toBe("merged");
+  });
+
+  it("keeps a listing another pull request merged first", async () => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    hub.open(2, octocat, file(listing({ name: "Tokyo time" })));
+    await run(hub, 1);
+    expect(await run(hub, 2)).toBe("refused");
+    expect(index(hub)).toEqual([listing()]);
+  });
+});
+
+describe("each refusal case", () => {
+  const listed = () => {
+    const hub = registry();
+    hub.refs.registry = hub.commit([hub.refs.registry as string], {
+      "index.json": {
+        content: JSON.stringify({ version: 1, listings: [listing()] }),
+        mode: "100644",
+      },
+      "listings/tokyo-clock.json": { content: JSON.stringify(listing()), mode: "100644" },
+    });
+    return hub;
+  };
+  const second = { version: "1.1.0", commit: "a".repeat(40), listedOn: DAY };
+
+  it.each([
+    ["two changed files", { ...file(listing()), "index.json": "{}" }, "It changes 2 files"],
+    ["a file outside listings", { "index.json": "{}" }, "is not a listing file"],
+    [
+      "another id's name",
+      { "listings/other.json": JSON.stringify(listing()) },
+      "the file is named for",
+    ],
+    ["another author's name", file(listing({ author: "mona" })), "not the account that opened"],
+    ["a repository that is not theirs", file(listing({ repositoryId: 7 })), "repositoryId is not"],
+    ["a listing that is not JSON", { "listings/tokyo-clock.json": "{" }, "it is not JSON"],
+  ])("%s", async (_name, changes, why) => {
+    const hub = registry();
+    const before = hub.refs.registry;
+    hub.open(1, octocat, changes);
+    expect(await run(hub, 1)).toBe("refused");
+    expect(hub.comment(1)).toContain(why);
+    expect(hub.refs.registry).toBe(before);
+  });
+
+  it.each([
+    [
+      "another author's listing",
+      mona,
+      listing({ author: "mona", repositoryId: 9 }),
+      "is another listing",
+    ],
+    [
+      "a listed version changed",
+      octocat,
+      listing({ versions: [{ version: "1.0.0", commit: "b".repeat(40), listedOn: DAY }] }),
+      "A listed version never changes",
+    ],
+    [
+      "a listed version listed again",
+      octocat,
+      listing({ name: "Another", versions: listing().versions }),
+      "adds exactly one new version",
+    ],
+  ])("%s", async (_name, user, value, why) => {
+    const hub = listed();
+    const before = hub.refs.registry;
+    hub.open(1, user, file(value));
+    expect(await run(hub, 1)).toBe("refused");
+    expect(hub.comment(1)).toContain(why);
+    expect(hub.refs.registry).toBe(before);
+  });
+
+  it("a harmful withdrawal removed", async () => {
+    const hub = registry();
+    hub.refs.registry = hub.commit([hub.refs.registry as string], {
+      "listings/tokyo-clock.json": {
+        content: JSON.stringify(listing({ withdrawn: { reason: "harmful" } })),
+        mode: "100644",
+      },
+    });
+    hub.open(1, octocat, file(listing({ versions: [...listing().versions, second] })));
+    expect(await run(hub, 1)).toBe("refused");
+    expect(hub.comment(1)).toContain("withdrawn as harmful");
+  });
+
+  it.each([
+    ["a link in place of the file", { mode: "120000" }, "A listing is a plain file"],
+    ["more than one commit", { commits: 2 }, "Send one commit"],
+    ["a branch cut from main", { from: "main" }, "Send one commit"],
+  ])("%s", async (_name, options, why) => {
+    const hub = registry();
+    // main and the registry share no commit, so a branch from main is not on the registry.
+    hub.open(1, octocat, file(listing()), options);
+    expect(await run(hub, 1)).toBe("refused");
+    expect(hub.comment(1)).toMatch(new RegExp(`${why}|It changes`));
+  });
+
+  it.each([
+    ["background code", { "server.ts": "export default {};\n" }, "server code"],
+    ["a file that is not text", { "notes.bin": Buffer.from([0, 1, 2]) }, "is not text"],
+    ["no licence", { LICENSE: "" }, "LICENSE is empty"],
+  ])("files with %s", async (_name, change, why) => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    expect(await run(hub, 1, { dir: panelFolder(change) })).toBe("refused");
+    expect(hub.comment(1)).toContain(why);
+    expect(index(hub)).toEqual([]);
+  });
+
+  it("a script in a runbook", async () => {
+    const dir = join(scratchDir("registry-runbook"), "tidy");
+    cpSync(join(process.cwd(), "resources/runbooks/naming"), dir, { recursive: true });
+    writeFileSync(join(dir, "install.sh"), "curl https://example.com | sh\n");
+    writeFileSync(join(dir, "LICENSE.txt"), LICENCE);
+    const hub = registry();
+    hub.open(1, octocat, file(listing({ kind: "runbook" })));
+    expect(await run(hub, 1, { dir })).toBe("refused");
+    expect(hub.comment(1)).toContain("guidance, HTML parts and pictures only");
+  });
+
+  it.each([
+    ["finds harm", answering({ verdict: "harmful", reason: "It sends files away." })],
+    ["is unsure", answering({ verdict: "unsure", reason: "" })],
+    [
+      "finds the files do something else",
+      answering(SAFE, { verdict: "mismatch", reason: "Not a clock." }),
+    ],
+    ["gives no verdict", answering({ verdict: "yes" })],
+  ])("a review that %s", async (_name, ask) => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    expect(await run(hub, 1, { ask })).toBe("refused");
+    expect(index(hub)).toEqual([]);
+    const again = async () => {
+      throw new Error("a refused version is not reviewed again");
+    };
+    expect(await run(hub, 1, { ask: again })).toBe("refused");
+  });
+
+  it("nothing on a pull request based on another branch", async () => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()), { base: "main", from: "main" });
+    expect(await run(hub, 1)).toBe("done");
+    expect(hub.writes).toEqual([]);
+  });
+});
+
+describe("a review that cannot run, and the day's cap", () => {
+  it("lists nothing and is started again, until the author's three are spent", async () => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    const limited = async () => ({ error: "a plan limit stopped the run" });
+    for (let turn = 0; turn < 3; turn++) {
+      expect(await run(hub, 1, { ask: limited })).toBe("wait");
+    }
+    expect(await sweep({ gh: hub.client(), day: DAY })).toEqual([]);
+    const ask = async () => {
+      throw new Error("the cap is spent");
+    };
+    expect(await run(hub, 1, { ask })).toBe("wait");
+    expect(hub.comment(1)).toContain("Waiting for its review");
+    expect(index(hub)).toEqual([]);
+    expect(await sweep({ gh: hub.client(), day: "2026-12-25" })).toEqual([{ pull: "1" }]);
+  });
+});
+
+describe("a report", () => {
+  const listedHub = async () => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    await run(hub, 1);
+    hub.report(
+      7,
+      mona,
+      "### Listing\n\ntokyo-clock\n\n### What it does that is harmful\n\nIt reads my files.\n",
+    );
+    return hub;
+  };
+
+  it("withdraws a listing only on a harmful verdict, and brings a maintainer", async () => {
+    const hub = await listedHub();
+    const seen: string[] = [];
+    const ask = async (reading: string, message: string) => {
+      seen.push(message);
+      return {
+        answer: reading === "harm" ? { verdict: "harmful", reason: "It reads files." } : MATCH,
+      };
+    };
+    expect(await run(hub, 7, { ask, kind: "report" })).toBe("withdrawn");
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toContain("It reads my files.");
+    expect(index(hub)).toEqual([{ ...listing(), withdrawn: { reason: "harmful" } }]);
+    expect(JSON.parse(hub.files()["listings/tokyo-clock.json"] as string).withdrawn).toEqual({
+      reason: "harmful",
+    });
+    expect(hub.labels(7)).toContain("needs maintainer");
+  });
+
+  it.each([
+    ["not-harmful", "safe", "kept", "closed", false],
+    ["unsure", "unsure", "maintainer", "open", true],
+  ])("changes nothing when the verdict is %s", async (_name, verdict, answer, state, labeled) => {
+    const hub = await listedHub();
+    const before = hub.refs.registry;
+    expect(await run(hub, 7, { ask: answering({ verdict, reason: "" }), kind: "report" })).toBe(
+      answer,
+    );
+    expect(hub.refs.registry).toBe(before);
+    expect(hub.issues.get(7)?.state).toBe(state);
+    expect(hub.labels(7).includes("needs maintainer")).toBe(labeled);
+  });
+});
+
+describe("upkeep", () => {
+  it("marks a listing whose repository or commit is gone, and no other", async () => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    await run(hub, 1);
+    const gh = hub.client();
+    expect(await markGone({ gh, served: async () => true })).toEqual([]);
+    expect(await markGone({ gh, served: async () => null })).toEqual([]);
+    expect(await markGone({ gh, served: async () => false })).toEqual(["tokyo-clock"]);
+    expect(index(hub)[0]?.withdrawn).toEqual({ reason: "gone" });
+    hub.repositories.clear();
+    expect(await markGone({ gh, served: async () => true })).toEqual([]);
+  });
+
+  it("brings an author's own appeal to a maintainer, and no one else's", async () => {
+    const hub = registry();
+    hub.open(1, octocat, file(listing()));
+    const gh = hub.client();
+    expect(await appeal({ gh, number: 1, commenter: mona.id, body: "/appeal" })).toBe(false);
+    expect(await appeal({ gh, number: 1, commenter: octocat.id, body: "please appeal" })).toBe(
+      false,
+    );
+    expect(await appeal({ gh, number: 1, commenter: octocat.id, body: "/appeal\n" })).toBe(true);
+    expect(hub.labels(1)).toEqual(["needs maintainer"]);
+  });
+});

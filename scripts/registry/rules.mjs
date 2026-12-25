@@ -1,0 +1,176 @@
+/**
+ * The registry's rules, with no network and no model (docs/public-ci.md, "The registry"): what a
+ * listing pull request may change, how many reviews a day holds, when a listing merges, and what the
+ * index and the bot's one comment on an item hold. The scripts that call GitHub decide nothing these
+ * do not.
+ */
+
+import { REGISTRY_BRANCH } from "../intake-labels.mjs";
+
+export { REGISTRY_BRANCH };
+export const INDEX_PATH = "index.json";
+export const AGREEMENT_STATUS = "Contributor License Agreement";
+export const NEEDS_MAINTAINER = "needs maintainer";
+/** "At most 3 an author and 60 in all a day": each review spends the intake plan's allowance. */
+export const REVIEWS_PER_AUTHOR = 3;
+export const REVIEWS_PER_DAY = 60;
+/** A listing file is a few hundred bytes a version; this is generous and keeps the index small. */
+export const LISTING_BYTES_CAP = 20_000;
+/** What one reading can hold whole; a bigger submission is refused, never read in part. */
+export const REVIEW_CHARS_CAP = 300_000;
+
+/** A submission's or a model's words as one line of code: no mention, link or markup of their own. */
+export const quoted = (words) =>
+  `\`${String(words ?? "")
+    .replace(/[\s\p{Cc}\p{Cf}]+/gu, " ")
+    .replaceAll("`", "'")
+    .replaceAll("<", "‹")
+    .slice(0, 600)}\``;
+
+const LISTING_PATH = /^listings\/([a-z0-9]+(?:-[a-z0-9]+)*)\.json$/;
+
+export const listingPath = (id) => `listings/${id}.json`;
+
+/** The one listing file a pull request changes, or why it may not merge. */
+export function changedListing(files) {
+  if (files.length !== 1)
+    return { refusal: `It changes ${files.length} files. A listing pull request changes one file, listings/<id>.json.` };
+  const [file] = files;
+  const id = file.filename.match(LISTING_PATH)?.[1];
+  if (!id) return { refusal: `It changes ${quoted(file.filename)}, which is not a listing file, listings/<id>.json.` };
+  if (file.status !== "added" && file.status !== "modified")
+    return { refusal: "A listing file is added or changed, never removed or renamed." };
+  return { id, path: file.filename };
+}
+
+const same = (a, b) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+const sorted = (value) => {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (value === null || typeof value !== "object") return value;
+  return Object.fromEntries(Object.keys(value).sort().map((key) => [key, sorted(value[key])]));
+};
+
+/**
+ * Why `listing` may not replace `before` (null for a new one) in a pull request by `author`, a login;
+ * empty when it may. Both already fit the listing schema (src/shared/listings.ts). Which GitHub
+ * account owns the repository is read from GitHub by the caller, not from either file.
+ */
+export function changeRefusals({ id, listing, before, author }) {
+  const refusals = [];
+  if (listing.id !== id) refusals.push(`Its id is ${quoted(listing.id)}; the file is named for ${quoted(id)}.`);
+  if (listing.author.toLowerCase() !== author.toLowerCase())
+    refusals.push("Its author is not the account that opened this pull request.");
+  if (!before) {
+    if (listing.withdrawn) refusals.push("A new listing cannot start withdrawn.");
+    if (listing.versions.length !== 1) refusals.push("A new listing lists one version.");
+    return refusals;
+  }
+  if (before.repositoryId !== listing.repositoryId)
+    refusals.push(`${quoted(id)} is another listing: it points at a different repository. Choose another id.`);
+  if (before.kind !== listing.kind) refusals.push("A listing keeps its kind.");
+  if (before.withdrawn?.reason === "harmful")
+    return [...refusals, "This listing was withdrawn as harmful. Only a maintainer changes it."];
+  const kept = before.versions.every((version, i) => listing.versions[i] && same(version, listing.versions[i]));
+  if (!kept) refusals.push("A listed version never changes and is never removed. Add a new version after the listed ones.");
+  const added = listing.versions.length - before.versions.length;
+  if (listing.withdrawn && listing.withdrawn.reason !== "author")
+    refusals.push('An author withdraws a listing with the reason "author" alone.');
+  if (added === 1) return refusals;
+  // Taking a listing back adds no version and changes nothing else.
+  const { withdrawn, ...rest } = listing;
+  const { withdrawn: _was, ...listed } = before;
+  if (added === 0 && withdrawn?.reason === "author" && !before.withdrawn && same(rest, listed)) return refusals;
+  refusals.push("A change to a listing adds exactly one new version, or only takes the listing back.");
+  return refusals;
+}
+
+/** Why the files cannot be read whole as text, or null. `files` are `{path, bytes}`. */
+export function unreadableRefusal(files) {
+  let total = 0;
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  for (const { path, bytes } of files) {
+    let text;
+    try {
+      if (bytes.includes(0)) throw new Error("binary");
+      text = decoder.decode(bytes);
+    } catch {
+      return `${quoted(path)} is not text. The review reads every file, so a listing holds text files only.`;
+    }
+    total += text.length + path.length;
+  }
+  return total > REVIEW_CHARS_CAP
+    ? `Its files hold more than ${REVIEW_CHARS_CAP.toLocaleString("en-US")} characters, more than one review reads whole.`
+    : null;
+}
+
+/** Whether another review may start for `author`, a numeric account id, on `day`. */
+export function reviewRoom(reviews, { author, day }) {
+  const today = reviews.filter((review) => review.day === day);
+  if (today.length >= REVIEWS_PER_DAY) return { ok: false, why: `${REVIEWS_PER_DAY} reviews started today, the most a day holds.` };
+  if (today.filter((review) => review.author === author).length >= REVIEWS_PER_AUTHOR)
+    return { ok: false, why: `${REVIEWS_PER_AUTHOR} reviews started for this account today, the most a day holds.` };
+  return { ok: true };
+}
+
+/**
+ * Whether a listing pull request merges now. `pull` is GitHub's reading taken just before the merge,
+ * `check` and `review` each name the commit they judged, and `agreement` is that commit's status.
+ */
+export function mergeDecision({ pull, check, review, agreement }) {
+  if (pull.state !== "open" || pull.base.ref !== REGISTRY_BRANCH) return "leave";
+  const head = pull.head.sha;
+  if (check?.head !== head || check.result !== "pass") return "refuse";
+  if (review?.head !== head || review.result !== "pass") return "refuse";
+  return agreement === "success" ? "merge" : "wait";
+}
+
+/** The index the app reads: every listing, withdrawn ones included, by id. */
+export function indexText(listings) {
+  const ordered = listings.toSorted((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return `${JSON.stringify({ version: 1, listings: ordered }, null, 2)}\n`;
+}
+
+export const listingText = (listing) => `${JSON.stringify(listing, null, 2)}\n`;
+
+/** `listings` with `listing` in place of the one with its id. */
+export const replaceListing = (listings, listing) => [...listings.filter((each) => each.id !== listing.id), listing];
+
+/** The first line of the one comment the registry keeps on a listing pull request or a report. */
+export const MARK = "<!-- registry-listing -->";
+const BOT = "github-actions[bot]";
+const REVIEW_LINE = /^<!-- registry-review day=(\d{4}-\d{2}-\d{2}) author=(\d+) head=([0-9a-f]{40}) -->$/;
+const VERDICT_LINE = /^<!-- registry-verdict head=([0-9a-f]{40}) result=(pass|refused|harmful|not-harmful|unsure) -->$/;
+
+/** Only the workflow's own account writes as the bot with this first line, so no one else's words count. */
+export const isRegistryComment = (comment) => comment.user?.login === BOT && comment.body?.split("\n")[0] === MARK;
+
+/** The reviews and verdicts a registry comment records: whole lines only, so quoted words never count. */
+export function readRecord(body) {
+  const reviews = [];
+  const verdicts = [];
+  for (const line of String(body ?? "").split("\n")) {
+    const review = line.match(REVIEW_LINE);
+    if (review) reviews.push({ day: review[1], author: Number(review[2]), head: review[3] });
+    const verdict = line.match(VERDICT_LINE);
+    if (verdict) verdicts.push({ head: verdict[1], result: verdict[2] });
+  }
+  return { reviews, verdicts };
+}
+
+export const verdictFor = (record, head) => record.verdicts.findLast((verdict) => verdict.head === head)?.result;
+
+/** The comment's body: its record, then what to tell the person now. */
+export function commentBody({ reviews, verdicts }, words) {
+  return [
+    MARK,
+    ...reviews.map((r) => `<!-- registry-review day=${r.day} author=${r.author} head=${r.head} -->`),
+    ...verdicts.map((v) => `<!-- registry-verdict head=${v.head} result=${v.result} -->`),
+    words,
+  ].join("\n");
+}
+
+/** The id a report names: the issue form's "Listing" answer. */
+export function reportedId(body) {
+  const answer = String(body ?? "").replaceAll("\r", "").match(/^### Listing\n+([^\n]+)/m)?.[1]?.trim();
+  return answer && LISTING_PATH.test(listingPath(answer)) ? answer : null;
+}

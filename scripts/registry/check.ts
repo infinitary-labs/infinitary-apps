@@ -1,0 +1,225 @@
+/**
+ * The registry's check job (docs/public-ci.md, "The registry"): whether a listing pull request may
+ * go to review, judged from GitHub's facts, ./rules.mjs and the app's own listing check
+ * (src/core/plugins/listingCheck.ts). It holds no secret and runs nothing the files hold. What it
+ * passes on for review is the listing and its files as text.
+ */
+
+import { appendFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import type * as ListingCheck from "../../src/core/plugins/listingCheck.ts";
+import type * as PluginSource from "../../src/core/plugins/pluginSource.ts";
+import type * as Listings from "../../src/shared/listings.ts";
+import { LISTING_REPORT } from "../intake-labels.mjs";
+import { openModuleRunner, REPO_ROOT } from "../moduleRunner.ts";
+import { fileAt, gitHub } from "./github.mjs";
+import {
+  changedListing,
+  changeRefusals,
+  LISTING_BYTES_CAP,
+  listingPath,
+  quoted,
+  REGISTRY_BRANCH,
+  reportedId,
+  unreadableRefusal,
+} from "./rules.mjs";
+
+type GitHub = ReturnType<typeof gitHub>;
+export type ReviewFile = { path: string; bytes: Buffer };
+
+/** The app's own code, loaded by `main` and handed in by tests. */
+export type AppTools = {
+  checkListing: (source: ListingCheck.ListingSource) => Promise<ListingCheck.ListingVerdict>;
+  fetchFiles: (source: { repository: string; commit: string; folder?: string }) => Promise<ReviewFile[]>;
+  parseListing: (value: unknown) => { listing: Listings.Listing } | { why: string };
+};
+
+export type Checked =
+  | { action: "done"; why: string }
+  | { action: "refused"; head: string; author: number; why: string[] }
+  | {
+      action: "review";
+      head: string;
+      author: number;
+      input: { listing: Listings.Listing; files: { path: string; text: string }[]; report?: string };
+    };
+
+const textFiles = (files: ReviewFile[]) =>
+  files.map(({ path, bytes }) => ({ path, text: bytes.toString("utf8") }));
+
+const sourceOf = (listing: Listings.Listing) => {
+  const version = listing.versions[listing.versions.length - 1] as Listings.Listing["versions"][number];
+  const { repository, folder } = listing;
+  return { repository, commit: version.commit, ...(folder === undefined ? {} : { folder }), version: version.version };
+};
+
+function read(tools: AppTools, text: string) {
+  try {
+    return tools.parseListing(JSON.parse(text));
+  } catch {
+    return { why: "it is not JSON." };
+  }
+}
+
+/** A listing pull request. */
+export async function checkPull({ gh, number, tools }: { gh: GitHub; number: number; tools: AppTools }): Promise<Checked> {
+  const pull = await gh.get(`/{repo}/pulls/${number}`);
+  if (pull.state !== "open" || pull.base.ref !== REGISTRY_BRANCH)
+    return { action: "done", why: "not an open pull request into the registry branch" };
+  const head: string = pull.head.sha;
+  const author: number = pull.user.id;
+  const refused = (...why: string[]): Checked => ({ action: "refused", head, author, why });
+
+  const changed = changedListing(await gh.all(`/{repo}/pulls/${number}/files?per_page=100`));
+  if ("refusal" in changed) return refused(changed.refusal as string);
+  const { id, path } = changed as { id: string; path: string };
+
+  // One commit on the registry branch, so merging it brings in no other file's history.
+  const commit = await gh.get(`/{repo}/git/commits/${head}`);
+  const onRegistry =
+    pull.commits === 1 &&
+    commit.parents.length === 1 &&
+    ["ahead", "identical"].includes(
+      (await gh.get(`/{repo}/compare/${commit.parents[0].sha}...${REGISTRY_BRANCH}`)).status,
+    );
+  if (!onRegistry) return refused("Send one commit, made on the registry branch.");
+
+  const tree = await gh.get(`/{repo}/git/trees/${commit.tree.sha}?recursive=1`);
+  const entry = tree.tree.find((each: { path: string }) => each.path === path);
+  if (entry?.mode !== "100644" || entry.size > LISTING_BYTES_CAP)
+    return refused(`A listing is a plain file of at most ${LISTING_BYTES_CAP.toLocaleString("en-US")} bytes.`);
+
+  const file = await fileAt(gh, path, head);
+  const parsed = read(tools, file?.text ?? "");
+  if ("why" in parsed) return refused(`${path}: ${quoted(parsed.why)}`);
+  const { listing } = parsed;
+
+  const beforeFile = await fileAt(gh, path, REGISTRY_BRANCH);
+  const beforeRead = beforeFile ? read(tools, beforeFile.text) : null;
+  if (beforeRead && "why" in beforeRead) throw new Error(`${path} on the registry branch is not a listing`);
+  const why = changeRefusals({ id, listing, before: beforeRead?.listing ?? null, author: pull.user.login });
+  if (why.length > 0) return refused(...why);
+
+  const [owner, name] = new URL(listing.repository).pathname.slice(1).split("/");
+  const repository = await gh.find(`/repos/${owner}/${name}`);
+  if (!repository || repository.private) return refused("Its repository is not a public GitHub repository.");
+  if (repository.id !== listing.repositoryId) return refused("repositoryId is not that repository's number.");
+  if (repository.owner.id !== author)
+    return refused("A listing is sent from the account that owns its repository.");
+
+  const { version, ...source } = sourceOf(listing);
+  const verdict = await tools.checkListing(source);
+  if (!verdict.pass)
+    return refused(
+      ...verdict.refusals.map((each) =>
+        quoted([each.file && each.file !== "." ? `${each.file}: ` : "", each.why, each.fix ? ` Fix: ${each.fix}` : ""].join("")),
+      ),
+    );
+  if (verdict.id !== listing.id) return refused(`Its files add as ${quoted(verdict.id)}, not ${quoted(listing.id)}.`);
+  if (verdict.kind !== listing.kind) return refused(`Its files are a ${verdict.kind}, not a ${listing.kind}.`);
+  if (verdict.version !== version) return refused(`Its files say version ${quoted(verdict.version)}, not ${quoted(version)}.`);
+
+  const files = await tools.fetchFiles(source);
+  const unreadable = unreadableRefusal(files);
+  if (unreadable) return refused(unreadable);
+  return { action: "review", head, author, input: { listing, files: textFiles(files) } };
+}
+
+/** A report form's issue: the listed files again, with the report's words as data. */
+export async function checkReport({ gh, number, tools }: { gh: GitHub; number: number; tools: AppTools }): Promise<Checked> {
+  const issue = await gh.get(`/{repo}/issues/${number}`);
+  const labels = issue.labels.map((label: { name: string }) => label.name);
+  if (issue.state !== "open" || issue.pull_request || !labels.includes(LISTING_REPORT))
+    return { action: "done", why: "not an open listing report" };
+  const id = reportedId(issue.body);
+  const file = id && (await fileAt(gh, listingPath(id), REGISTRY_BRANCH));
+  if (!file) return { action: "done", why: "it names no listing" };
+  const parsed = read(tools, file.text);
+  if ("why" in parsed) throw new Error(`${listingPath(id)} on the registry branch is not a listing`);
+  const { listing } = parsed;
+  if (listing.withdrawn?.reason === "harmful") return { action: "done", why: "the listing is already withdrawn as harmful" };
+  const { version: _version, ...source } = sourceOf(listing);
+  const files = await tools.fetchFiles(source);
+  const unreadable = unreadableRefusal(files);
+  // A report is judged on every file or by a person, never on part of them.
+  if (unreadable) return { action: "refused", head: source.commit, author: issue.user.id, why: [unreadable] };
+  return {
+    action: "review",
+    head: source.commit,
+    author: issue.user.id,
+    input: { listing, files: textFiles(files), report: String(issue.body ?? "").slice(0, 10_000) },
+  };
+}
+
+async function treeFiles(dir: string): Promise<ReviewFile[]> {
+  return readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .sort()
+    .map((path) => ({ path: relative(dir, path).split(sep).join("/"), bytes: readFileSync(path) }));
+}
+
+/** The app's own fetch, check and schema, loaded from this checkout. */
+export async function appTools(runner: Awaited<ReturnType<typeof openModuleRunner>>): Promise<AppTools> {
+  const core = join(REPO_ROOT, "src", "core", "plugins");
+  const { checkListing } = await runner.import<typeof ListingCheck>(join(core, "listingCheck.ts"));
+  const { fetchPluginSource } = await runner.import<typeof PluginSource>(join(core, "pluginSource.ts"));
+  const { listingSchema } = await runner.import<typeof Listings>(join(REPO_ROOT, "src", "shared", "listings.ts"));
+  return {
+    checkListing: (source) => checkListing(source, join(REPO_ROOT, "resources", "runbooks")),
+    fetchFiles: async ({ repository, commit, folder }) => {
+      const workDir = mkdtempSync(join(tmpdir(), "infinitary-registry-"));
+      try {
+        const fetched = await fetchPluginSource({
+          source: "git",
+          spec: `${repository}#${commit}`,
+          ...(folder === undefined ? {} : { folder }),
+          workDir,
+        });
+        return await treeFiles(fetched.dir);
+      } finally {
+        rmSync(workDir, { recursive: true, force: true });
+      }
+    },
+    parseListing: (value) => {
+      const read = listingSchema.safeParse(value);
+      return read.success
+        ? { listing: read.data }
+        : { why: read.error.issues.map((issue) => `${issue.path.join(".")} ${issue.message}`).join("; ") };
+    },
+  };
+}
+
+async function main() {
+  const { values } = parseArgs({ options: { pull: { type: "string" }, report: { type: "string" }, out: { type: "string" } } });
+  const number = Number(values.pull || values.report);
+  if (!Number.isInteger(number) || number <= 0 || !values.out) {
+    console.error("Usage: check.ts --pull N|--report N --out DIR");
+    process.exit(2);
+  }
+  const gh = gitHub({ repository: process.env.GITHUB_REPOSITORY, token: process.env.GITHUB_TOKEN });
+  const runner = await openModuleRunner();
+  let checked: Checked;
+  try {
+    const tools = await appTools(runner);
+    checked = await (values.pull ? checkPull : checkReport)({ gh, number, tools });
+  } finally {
+    await runner.close();
+  }
+  mkdirSync(values.out, { recursive: true });
+  const { input, ...facts } = checked as Extract<Checked, { action: "review" }>;
+  writeFileSync(join(values.out, "check.json"), `${JSON.stringify(facts, null, 2)}\n`);
+  if (input) writeFileSync(join(values.out, "input.json"), JSON.stringify(input));
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `action=${checked.action}\n`);
+  console.log(JSON.stringify(facts));
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  main().catch((error) => {
+    console.error(error.message);
+    process.exit(1);
+  });
+}

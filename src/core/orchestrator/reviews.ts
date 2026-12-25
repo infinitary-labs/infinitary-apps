@@ -12,7 +12,7 @@ import {
   proofReadHold,
   runWithCarried,
   validationEffectActsAt,
-  validationRevision,
+  validationRunForReview,
   validationStateRevision,
 } from "@shared/liveValidation";
 import type { Slot } from "@shared/modelSlots";
@@ -284,8 +284,9 @@ export class Reviews {
           ? offer.actions
           : undefined;
     const standing = standingOverride(builder.delivery, headSha);
-    const proof = builder.delivery?.liveValidation?.runs.at(-1);
-    const proofRuns = runWithCarried(builder.delivery?.liveValidation, proof);
+    const validation = builder.delivery?.liveValidation;
+    const proof = validationRunForReview(validation, headSha);
+    const proofRuns = runWithCarried(validation, proof);
     verifyKeptValidationRunsSync(
       proofRuns,
       crewmateCardPicturesDir(this.options.paths, builder.id),
@@ -308,7 +309,6 @@ export class Reviews {
         })),
       ),
     );
-    const validation = builder.delivery?.liveValidation;
     const repair = await this.repairForReview(builder, headSha);
     return {
       ...(repair ? { repair } : {}),
@@ -1384,7 +1384,8 @@ export class Reviews {
     )
       return "none";
     const validation = builder.delivery?.liveValidation;
-    const revision = validationRevision(validation);
+    const run = validationRunForReview(validation, facts.headSha);
+    const revision = run?.revision ?? 0;
     const state = validationStateRevision(validation);
     // The captain's answer on the reviewer's own card since its verdict is
     // new to the reviewer too, even when the builder changed nothing (an
@@ -1416,7 +1417,8 @@ export class Reviews {
       !effectToClear &&
       facts.headSha === read.head &&
       revision !== read.revision &&
-      proofReadHold(validation)
+      run &&
+      proofReadHold(validation, run)
     )
       return "none";
     let once = `review-return:${review.id}:${facts.headSha}:${revision}:${state}${answered ? `:${answered.id}` : ""}`;

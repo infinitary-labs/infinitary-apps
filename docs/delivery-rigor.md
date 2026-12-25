@@ -1189,6 +1189,10 @@ A change keeps its validation records and validation questions at every care and
 The careful-change skill (`resources/runbooks/care/skills/careful-change/SKILL.md`) carries the contract to both model families, on this computer or a work computer, staged as a runbook skill.
 Beside it, `validation-shape.json` is the JSON Schema of a `report.validation` record, generated from `liveValidationInputSchema` by `node scripts/generate-validation-shape.ts`, which `pnpm check` runs with `--check`; the report tool serves the field open, with a sentence naming that file, and the host parses every record with the same schema.
 A reviewer runs neither the product nor the tests: it reads the captain's words, the whole changed-file checklist, the scenario record and the kept proof.
+If the newest run failed at a different commit, it stays in the task history and the new commit's review is assigned evidence revision `0`, not an older pass.
+At revision `0` the reviewer can record the code verdict, but the validation verdict is `inconclusive` until proof is assigned.
+A code pass hands the current commit back to the builder for proof; the next run gets its own evidence revision and the reviewer judges that run.
+An earlier run without failures can still count when it meets the existing rules for carrying proof.
 
 Before editing, the builder records `report.validation` with `kind: plan`.
 Each scenario has a stable identity, the captain's words it serves, required or supplementary importance, an action, expected result, adverse case, environment, completion signal and the actual product, service or device boundary the claim requires.

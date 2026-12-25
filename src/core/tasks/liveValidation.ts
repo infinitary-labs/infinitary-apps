@@ -27,6 +27,7 @@ import {
   type ValidationScenario,
   validationEffectActsAt,
   validationRevision,
+  validationRunForReview,
   validationScenarioSchema,
   validationStateRevision,
   verdictContradiction,
@@ -48,7 +49,9 @@ function reviewVerdictProblem(
   verdict: ValidationRun["verdict"],
 ): string | undefined {
   const scenarios = scenariosOfRun(state, run);
-  const problem = verdictContradiction(verdict, run, scenarios);
+  const problem =
+    verdictContradiction(verdict, run, scenarios) ??
+    (run.verdict === "no-go" && verdict !== "no-go" ? "A no-go run remains no-go." : undefined);
   if (!problem) return undefined;
   const ruled = `${problem} Run ${run.revision}'s own record rules out ${verdict}, so a review of it cannot record it either; record the verdict that run can carry.`;
   if (verdict !== "go" || run.observations.some((item) => item.result === "fail")) return ruled;
@@ -311,7 +314,11 @@ export function recordValidation(
         fail(
           "Code findings needs a finding that blocks (error, warning or ask-user); report code clear and keep the notes as findings.",
         );
-      const judged = state.runs.find((run) => run.revision === input.revision);
+      const judged = validationRunForReview(state, input.head, input.revision);
+      if (!judged && input.revision !== 0)
+        fail("The assigned evidence cannot be judged at this commit. Request a fresh review turn.");
+      if (!judged && input.verdict !== "inconclusive")
+        fail("With no assigned evidence (revision 0), record verdict inconclusive.");
       if (judged) {
         const problem = reviewVerdictProblem(state, judged, input.verdict);
         if (problem) fail(problem);
@@ -1000,11 +1007,15 @@ function currentReview(
   state: LiveValidation | undefined,
   head: string,
 ): ValidationReview | undefined {
+  const latest = latestValidationRun(state);
+  const revision = validationRunForReview(state, head)?.revision ?? 0;
   return state?.reviews.findLast(
     (review) =>
       review.head === head &&
-      review.revision === validationRevision(state) &&
-      review.scenarioRevision === state.scenarioRevision,
+      review.revision === revision &&
+      review.scenarioRevision === state.scenarioRevision &&
+      // A new run excluded from assignment must not revive earlier code-only clearance.
+      (revision !== 0 || !latest || review.at > latest.at),
   );
 }
 

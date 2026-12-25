@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { validationRevision, validationStateRevision } from "@shared/liveValidation";
+import { validationRunForReview, validationStateRevision } from "@shared/liveValidation";
 import { roundLinesWords } from "@shared/vocabulary";
 import type { SinceRead } from "@shared/work";
 import { appTool } from "../axi/appToolWords";
@@ -125,7 +125,7 @@ export function renderReviewHandoff(input: {
     lines.push(
       "",
       // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
-      `Your verdict is the typed review record on ${appTool("report")}.validation with kind review, head ${facts.headSha} and revision ${validationRevision(facts.validation)}, as your assignment's verdict rules say.`,
+      `Your verdict is the typed review record on ${appTool("report")}.validation with kind review, head ${facts.headSha} and revision ${validationRunForReview(facts.validation, facts.headSha)?.revision ?? 0}, as your assignment's verdict rules say.`,
     );
   for (const key of ["honor", "allowed", "validationRules", "pushCondition"] as const)
     if (changed(key)) lines.push("", ...part(key));

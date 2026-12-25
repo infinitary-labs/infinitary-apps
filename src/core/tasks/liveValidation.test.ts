@@ -6,6 +6,7 @@ import {
   proofAwaitingReader,
   proofReadHold,
   runWithCarried,
+  validationAssignment,
 } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { presentationValidation } from "@shared/presentationValidation";
@@ -47,6 +48,63 @@ describe("Careful's accepted live-validation contract", () => {
       ctx,
     );
     expect(validationCodeClearance(changed, head)).toBeUndefined();
+  });
+
+  it("judges only the assigned run across two commits without substituting older success", () => {
+    const planned = plan();
+    const passed = run(planned, later, false, "earlier-success");
+    const observation = passed.runs[0]?.observations[0];
+    const proof = passed.runs[0];
+    if (!proof || !observation) throw new Error("The fixture must demonstrate one scenario.");
+    const failed = recordValidation(
+      passed,
+      {
+        ...proof,
+        id: "latest-failure",
+        head,
+        verdict: "no-go",
+        observations: [{ ...observation, result: "fail", actual: "Focus stayed in the card." }],
+      },
+      { ...ctx, at: 2 },
+    );
+    const states = [
+      { state: planned, at: head, revision: 0 },
+      { state: planned, at: later, revision: 0 },
+      { state: passed, at: later, revision: 1 },
+      { state: passed, at: head, revision: 1 },
+      { state: failed, at: head, revision: 2 },
+      { state: failed, at: later, revision: 0 },
+    ];
+    for (const { state, at, revision } of states) {
+      expect(validationAssignment(state, at)).toMatchObject({
+        head: at,
+        revision,
+        scenarioRevision: 1,
+        stateRevision: state.stateRevision,
+      });
+    }
+    expect(acceptedValidation(passed, head).ready).toBe(false);
+    expect(acceptedValidation(review(passed, head), head).ready).toBe(true);
+    expect(acceptedValidation(review(passed, head, { verdict: "inconclusive" }), head).ready).toBe(
+      false,
+    );
+    expect(() => review(failed, later)).toThrow("Request a fresh review turn");
+    expect(acceptedValidation(failed, later).ready).toBe(false);
+
+    const codeOnly = review(planned, later).reviews[0];
+    if (!codeOnly) throw new Error("The fixture must record code clearance.");
+    const stale = { ...failed, reviews: [codeOnly] };
+    expect(validationCodeClearance(stale, later)).toBeUndefined();
+    const current = recordValidation(stale, codeOnly, {
+      ...ctx,
+      head: later,
+      at: 3,
+      reviewer: codeOnly.reviewer,
+      assignment: validationAssignment(stale, later),
+    });
+    expect(validationCodeClearance(current, later)?.code).toBe("clear");
+    expect(acceptedValidation(current, later).ready).toBe(false);
+    expect(validationCodeClearance(run(current, later, false, "new-proof"), later)).toBeUndefined();
   });
 
   it("holds missing proof, omitted coverage, a new version and new evidence until the exact pair is reviewed", () => {

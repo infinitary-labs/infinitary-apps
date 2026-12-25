@@ -449,10 +449,29 @@ export const validationRevision = (state: LiveValidation | undefined) =>
   latestValidationRun(state)?.revision ?? 0;
 export const validationStateRevision = (state: LiveValidation | undefined) =>
   state?.stateRevision ?? 0;
+/** A failure belongs to the commit that ran it. Never fall back to an older success. */
+export function validationRunForReview(
+  state: LiveValidation | undefined,
+  head: string,
+  revision?: number,
+): ValidationRun | undefined {
+  const run =
+    revision === undefined
+      ? latestValidationRun(state)
+      : state?.runs.find((item) => item.revision === revision);
+  if (
+    run &&
+    run.head !== head &&
+    (run.verdict === "no-go" || run.observations.some((item) => item.result === "fail"))
+  )
+    return undefined;
+  return run;
+}
+
 export function validationAssignment(state: LiveValidation | undefined, head: string) {
   return {
     head,
-    revision: validationRevision(state),
+    revision: validationRunForReview(state, head)?.revision ?? 0,
     scenarioRevision: state?.scenarioRevision ?? 0,
     stateRevision: validationStateRevision(state),
     effects:

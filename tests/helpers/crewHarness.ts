@@ -966,8 +966,8 @@ export async function endTurn(
 /**
  * The reviewer's typed review record for the head and evidence revision
  * assigned to its review (INF-1875): the verdict is this record, never a
- * line of the report. Its live-proof judgment defaults to the no-surface
- * one this lifecycle fixture's empty branch gets (`noSurfaceProof`).
+ * line of the report. Lifecycle fixtures without a run judge only the
+ * code; ones with a run default to the empty branch's `noSurfaceProof`.
  */
 export function typedReview(
   tasks: TaskService,
@@ -980,16 +980,21 @@ export function typedReview(
   const head = review?.delivery?.headSha;
   const assignment = review?.delivery?.validationAssignment;
   if (!head || !assignment) throw new Error("the review has no assigned head");
+  const codeOnly = assignment.revision === 0;
   return {
     kind: "review",
     head,
     revision: assignment.revision,
     coverage: "complete",
-    coverageReason: "No running surface exists in this lifecycle fixture.",
+    coverageReason: codeOnly
+      ? "The code round reads the scenario set."
+      : "No running surface exists in this lifecycle fixture.",
     effects: [],
     omitted: [],
-    verdict: "no-surface",
-    reason: "The reviewer accepts the empty branch's no-surface reason, not a live pass.",
+    verdict: codeOnly ? "inconclusive" : "no-surface",
+    reason: codeOnly
+      ? "No validation run has been assigned."
+      : "The reviewer accepts the empty branch's no-surface reason, not a live pass.",
     ...input,
   };
 }

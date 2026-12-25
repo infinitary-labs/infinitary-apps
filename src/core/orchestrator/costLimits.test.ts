@@ -715,6 +715,7 @@ describe("CostLimits", () => {
           ...planner,
           delivery: {
             ...planner.delivery,
+            mode: planner.delivery?.mode ?? "local-only",
             planCritique: {
               run: {
                 cardId: planCard.id,

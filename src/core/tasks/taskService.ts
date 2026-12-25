@@ -5,7 +5,7 @@ import { type Said, said, saidLine } from "@shared/i18n/said";
 import type { ReasoningPick } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
 import type { RepoView } from "@shared/repos";
-import { isFolderRepair, type WorkShape } from "@shared/routingPolicy";
+import type { WorkShape } from "@shared/routingPolicy";
 import type {
   ProjectTagChange,
   ProjectTagChangeResult,
@@ -23,6 +23,7 @@ import type { DropEffects } from "@shared/tasks";
 import type { TaskTime } from "@shared/taskTime";
 import { savedShortTitle, savedTaskTitle, shortTitleRefusal } from "@shared/taskTitle";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
+import { recordsCopy } from "../computers/copyClose";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
@@ -1025,28 +1026,17 @@ export class TaskService {
   /**
    * A resumable task with no saved conversation whose start finished: its
    * next open is a new conversation. One still starting has its own open under
-   * way, one that never started waits for its start, and one with no folder
-   * here has nowhere to open.
+   * way, one that never started waits for its start, and one whose record names
+   * no folder has nowhere to open.
    */
   static opensUnsaved(record: TaskRecord): boolean {
     return (
       record.kind === "work" &&
       record.status === "active" &&
       !record.sessionFile &&
-      (record.activity === "idle" || record.activity === "interrupted") &&
-      (Boolean(record.deviceId) || TaskService.homeFolderOf(record) !== "")
+      (recordsCopy(record) || record.repoDir !== "") &&
+      (record.activity === "idle" || record.activity === "interrupted")
     );
-  }
-
-  /**
-   * The folder a task's conversation opens in when it runs at the home, empty
-   * when the record names none. A folder repair that started above its missing
-   * folder reopens there (INF-572).
-   */
-  static homeFolderOf(record: TaskRecord): string {
-    const inPlace = record.shape?.in_place;
-    const startedIn = isFolderRepair(inPlace) ? inPlace.started_in : undefined;
-    return startedIn || record.worktreeDir || record.repoDir;
   }
 
   /** Whether a task with no crewmate here can open a conversation: its saved one, or a new one. */

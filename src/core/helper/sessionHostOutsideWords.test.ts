@@ -1,0 +1,181 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { GOOGLE_DATA_KEPT } from "@shared/integrations";
+import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
+import { outsideDataDeletedNote } from "@shared/savedOutsideData";
+import { type PlacedSpec, placedTaskFolders } from "@shared/work";
+import { describe, expect, it } from "vitest";
+import { scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
+import { model, placed, sessionHostHooks, TASK } from "../../../tests/helpers/sessionHostWorld";
+import { appendOverflow, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
+import { serveAnswerFiles } from "../session/answerFiles";
+import type { BoundTool } from "../session/tools";
+import { PlacedTasks } from "./placedTasks";
+
+/**
+ * Words from outside a computer that runs work saved apart from a
+ * conversation (`tests/helpers/sessionHostWorld.ts`), and the home's order
+ * that replaces the due ones (`inf:session:delete-outside`).
+ */
+
+sessionHostHooks();
+
+type World = Awaited<ReturnType<typeof placed>>;
+
+const NOTE = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
+const DAY = 24 * 60 * 60 * 1000;
+const READ = Date.UTC(2026, 9, 28, 17, 30);
+const BEFORE = "Building the October invoices.";
+const AFTER = "42 invoices built.";
+/** One read of a message the crewmate made, as the integrations command prints it. */
+const LENA = fencedAnswer(
+  JSON.stringify({
+    from: "Lena Ortiz <lena@ortiz-studio.com>",
+    subject: "Invoice 2214 for the October shoot",
+    body: "Hi Ada,\n\nThe invoice for the October shoot is attached. Payment is due by Nov 4.",
+  }),
+  { label: GOOGLE_DATA_FENCE, value: "8c70499a67b71008", at: READ },
+);
+const PRINTED = `${BEFORE}\n${LENA}\n${AFTER}\n`;
+
+const rootOf = (at: World) => placedTaskFolders(join(at.dataDir, "tasks"), TASK).root;
+
+/** The home's order at `now`, with what the crewmate read by `now` less the kept days due. */
+const deleteOutside = (at: World, now: number, n = 1) =>
+  at.order("inf:session:delete-outside", [
+    {
+      orderId: `outside:${n}`,
+      task: TASK,
+      kinds: [
+        { label: GOOGLE_DATA_FENCE, until: now - GOOGLE_DATA_KEPT.days * DAY, note: NOTE },
+      ],
+      legacy: [],
+      holdReopen: true,
+    },
+  ]);
+
+/** A conversation that ran one turn there and rests. */
+async function rested(): Promise<World> {
+  const at = await placed();
+  await at.open();
+  model([{ text: "Answered Lena." }]);
+  await at.order("inf:session:prompt", [{ orderId: "rows:1", task: TASK, text: "Answer Lena." }]);
+  await at.ended(1);
+  return at;
+}
+
+function written(file: string, text: string): string {
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, text);
+  return file;
+}
+
+/** What each place holds, saved by the app's own writer of it where the app is the writer. */
+const PLACES: Record<string, (at: World) => Promise<string>> = {
+  "a long command's output in command-output/": async (at) => {
+    const dir = new PlacedTasks(at.dataDir).jobRowStore.outputDir?.(TASK);
+    const file = overflowFilePath(JOB_OUTPUT_TAG, "3f9a1c07", dir);
+    appendOverflow(file, PRINTED);
+    return file;
+  },
+  "a long tool answer in temp/answers/": async (at) => {
+    const temp = join(rootOf(at), "temp");
+    const tool = {
+      name: "tasks",
+      run: async () => ({ text: `${PRINTED}${"The invoice table goes on. ".repeat(2_000)}` }),
+    } as Partial<BoundTool> as BoundTool;
+    await serveAnswerFiles([tool], temp)[0]?.run({});
+    const dir = join(temp, "answers");
+    return join(dir, readdirSync(dir)[0] ?? "missing");
+  },
+  "a Claude client's background command output": async (at) =>
+    written(
+      join(rootOf(at), "temp", "claude-502", "-work", "b0cd136b", "tasks", "b7k2x9qpd.output"),
+      PRINTED,
+    ),
+  "that output in working files kept longer than a week": async (at) => {
+    const temp = join(rootOf(at), "temp");
+    const output = join("claude-502", "-work", "b0cd136b", "tasks", "b7k2x9qpd.output");
+    written(join(temp, output), PRINTED);
+    await new PlacedTasks(at.dataDir).kept.keepTemp(TASK, temp, {
+      key: "INV-2",
+      title: "File the invoice",
+      closedAt: READ,
+      at: READ,
+      until: READ + 365 * DAY,
+    });
+    return join(at.dataDir, "kept-files", "INV-2", "temp", output);
+  },
+};
+
+describe("words from outside saved apart from a conversation on a computer that runs work", () => {
+  // INF-17915: "Google or X content past its days, or deleted by the person,
+  // also goes from the long command output and long answers saved in live
+  // places", and "Delete only expired or deleted passages, never the text
+  // around them".
+  it.each(Object.keys(PLACES))("go once due from %s, and nothing around them", async (place) => {
+    const at = await rested();
+    const file = (await PLACES[place]?.(at)) ?? "missing";
+    const saved = readFileSync(file, "utf8");
+    expect(saved).toContain("Payment is due by Nov 4");
+
+    await deleteOutside(at, READ + 29 * DAY, 1);
+    expect(readFileSync(file, "utf8")).toBe(saved);
+
+    await deleteOutside(at, READ + 31 * DAY, 2);
+    expect(readFileSync(file, "utf8")).toContain(`${BEFORE}\n${NOTE}\n${AFTER}`);
+    expect(readFileSync(file, "utf8")).not.toContain("Lena");
+  });
+
+  it("go once due from a steer no turn read, whose event stays the newest in outbox.jsonl", async () => {
+    const claude = await scriptedClaudeWorld();
+    const at = await placed({ claude });
+    const spec: PlacedSpec = { ...at.spec, binding: { backend: "claude" }, model: claude.model };
+    claude.answer("hang");
+    await at.order("inf:session:open", [{ orderId: "open:1", task: TASK, spec }]);
+    await at.order("inf:session:prompt", [{ orderId: "rows:1", task: TASK, text: "Look." }]);
+    await claude.reached();
+    // A rule that hears new mail steers the crewmate at work, and the captain stops it before it read that.
+    await at.order("inf:session:steer", [{ orderId: "steer:1", task: TASK, text: PRINTED }]);
+    await at.order("inf:session:abort", [{ orderId: "stop:1", task: TASK }]);
+    await at.ended(1);
+    const outbox = join(rootOf(at), "outbox.jsonl");
+    await expect.poll(() => readFileSync(outbox, "utf8").trimEnd().split("\n").length).toBe(1);
+    const saved = readFileSync(outbox, "utf8");
+    expect(saved).toContain("Payment is due by Nov 4");
+
+    await deleteOutside(at, READ + 29 * DAY, 1);
+    expect(readFileSync(outbox, "utf8")).toContain("Payment is due by Nov 4");
+
+    await deleteOutside(at, READ + 31 * DAY, 2);
+    const event = JSON.parse(saved);
+    expect(JSON.parse(readFileSync(outbox, "utf8"))).toEqual({
+      ...event,
+      event: { ...event.event, undelivered: [`${BEFORE}\n${NOTE}\n${AFTER}\n`] },
+    });
+  });
+
+  it("go once due from an ended command's row in jobs.json, which its home has not answered", async () => {
+    const at = await rested();
+    at.home.hold("inf:work:job-exit");
+    at.host().jobExit({
+      jobId: "3f9a1c07",
+      ownerId: TASK,
+      command: "node build-invoices.js",
+      exitCode: 0,
+      durationMs: 74_000,
+      tail: PRINTED,
+    });
+    const jobs = join(rootOf(at), "jobs.json");
+    await expect.poll(() => existsSync(jobs)).toBe(true);
+    expect(JSON.parse(readFileSync(jobs, "utf8"))[0].exit.tail).toBe(PRINTED);
+
+    await deleteOutside(at, READ + 29 * DAY, 1);
+    expect(JSON.parse(readFileSync(jobs, "utf8"))[0].exit.tail).toBe(PRINTED);
+
+    await deleteOutside(at, READ + 31 * DAY, 2);
+    expect(JSON.parse(readFileSync(jobs, "utf8"))[0].exit.tail).toBe(
+      `${BEFORE}\n${NOTE}\n${AFTER}\n`,
+    );
+  });
+});

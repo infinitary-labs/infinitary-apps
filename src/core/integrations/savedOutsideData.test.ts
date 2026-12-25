@@ -5,6 +5,7 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -29,13 +30,16 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { encodeClaudeProjectDir } from "../claude/claudeTranscript";
 import { Scheduler } from "../orchestrator/scheduler";
 import { renderWake } from "../orchestrator/wakes";
+import { appendOverflow, initOverflowDir, JOB_OUTPUT_TAG, overflowFilePath } from "../overflow";
 import { appPathsFor, crewmateSessionsDir, crewmateTempDir } from "../paths";
 import { createScheduleTools } from "../pi/scheduleTools";
+import { serveAnswerFiles } from "../session/answerFiles";
 import { openInMemoryDatabase } from "../storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { ScheduleStore } from "../storage/scheduleStore";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
 import { HANDOVER_IN_DIR_NAME, handoverFileName } from "../tasks/handoverFiles";
+import { KeptFilesStore } from "../tasks/keptFilesStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import {
@@ -1186,5 +1190,82 @@ describe("words from outside in saved conversations", () => {
 
     expect(w.listings.count).toBe(0);
     expect(w.reads.due(w.clock.now)).toContain(FIRSTMATE_READER);
+  });
+
+  // INF-17915: "Google or X content past its days, or deleted by the person,
+  // also goes from the long command output and long answers saved in live
+  // places", and "Delete only expired or deleted passages, never the text
+  // around them". Each file here is written by the app's own writer of it, but
+  // the Claude client's, which stands as the client leaves one.
+  describe("in the outputs saved apart from a conversation", () => {
+    const PLACES = [
+      "a long command's output in overflow/",
+      "a long tool answer in temp/answers/",
+      "a Claude client's background command output",
+      "that output in working files kept longer than a week",
+    ] as const;
+    const BEFORE = "Building the October invoices.";
+    const AFTER = "42 invoices built.";
+
+    /** One such output, holding what `task-2` just read between a build's own lines. */
+    async function saveOutput(w: Awaited<ReturnType<typeof world>>, place: (typeof PLACES)[number]) {
+      const printed = `${BEFORE}\n${await w.crewReads("task-2")}\n${AFTER}\n`;
+      const temp = crewmateTempDir(w.paths, "task-2");
+      if (place === PLACES[0]) {
+        initOverflowDir(w.paths.overflowDir);
+        const file = overflowFilePath(JOB_OUTPUT_TAG, "3f9a1c07");
+        appendOverflow(file, printed);
+        return file;
+      }
+      if (place === PLACES[1]) {
+        // Longer than a tool answer goes whole, as a saved report's page can be.
+        const long = `${printed}${"The invoice table goes on. ".repeat(2_000)}`;
+        const [tool] = serveAnswerFiles(
+          [{ name: "tasks", description: "", parameters: {}, run: async () => ({ text: long }) }],
+          temp,
+        );
+        await tool?.run({});
+        const dir = join(temp, "answers");
+        return join(dir, readdirSync(dir)[0] ?? "missing");
+      }
+      const output = join("claude-501", "-worktrees-task-2", SESSION, "tasks", "b7k2x9qpd.output");
+      w.append(join(temp, output), printed.trimEnd());
+      if (place === PLACES[2]) return join(temp, output);
+      const kept = new KeptFilesStore(w.paths.keptFilesDir, w.paths.worktreeTrashDir, () => {});
+      const closedAt = w.clock.now;
+      await kept.keepTemp("task-2", temp, {
+        key: "INV-2",
+        title: "File the invoice",
+        closedAt,
+        at: closedAt,
+        until: closedAt + 365 * DAY,
+      });
+      return join(w.paths.keptFilesDir, "INV-2", "temp", output);
+    }
+
+    it.each(PLACES)("go 30 days after they were read from %s, and nothing around them", async (place) => {
+      const w = await world();
+      const file = await saveOutput(w, place);
+      const saved = readFileSync(file, "utf8");
+      expect(saved).toContain("Payment is due by Nov 4");
+
+      w.clock.now += 29 * DAY;
+      await w.saved.sweep();
+      expect(readFileSync(file, "utf8")).toBe(saved);
+
+      w.clock.now += 1 * DAY + 2 * 60 * 60 * 1000;
+      await w.saved.sweep();
+      expect(readFileSync(file, "utf8")).toContain(`${BEFORE}\n${NOTE}\n${AFTER}`);
+      expect(readFileSync(file, "utf8")).not.toContain("Lena");
+    });
+
+    it.each(PLACES)("go at once on the captain's delete from %s", async (place) => {
+      const w = await world();
+      const file = await saveOutput(w, place);
+      expect(readFileSync(file, "utf8")).toContain("Payment is due by Nov 4");
+      await w.saved.deleteNow();
+      expect(readFileSync(file, "utf8")).toContain(`${BEFORE}\n${NOTE}\n${AFTER}`);
+      expect(readFileSync(file, "utf8")).not.toContain("Lena");
+    });
   });
 });

@@ -89,7 +89,7 @@ function project(changes: number) {
       Array.from({ length: changes }, (_, n) => [`src/part${n}.ts`, source(n, "start")]),
     ),
     ...Array.from({ length: changes }, (_, i) =>
-      commit(`refs/heads/${branch(i)}`, "refs/heads/main^0", `fix: change ${i}`, [
+      commit(`refs/heads/${branch(i)}`, ":1", `fix: change ${i}`, [
         [`src/part${fileOf(i)}.ts`, source(fileOf(i), `change ${i}`)],
       ]),
     ),

@@ -136,7 +136,7 @@ It keeps no ended run, since its task never waited for it or ran it, so the task
 A hold saved by a version before `owned` counts as shown once its own wrapper's launch receipt was verified ("Launch receipts").
 A launch the line read from the process table, as every Windows one is, shows nothing about whose program it is.
 A hold with neither keeps its reservation until its group ends, since it may be a real run that outlived the update.
-Until then the line refuses to cancel it, sends no quiet-run notice about it and counts no program's use as its task's.
+Until then the line refuses to cancel it, sends no quiet-run or over-ask notice about it and counts no program's use as its task's.
 So on Windows a run that outlived the update to this version cannot be cancelled by its id until it ends.
 
 ## A listed command

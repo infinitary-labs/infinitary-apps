@@ -41,8 +41,8 @@ export type Held = z.infer<typeof heldSchema>;
  * `owned` saved, by a launch its own wrapper sent. A Windows launch is no such proof: the line
  * takes it from the process table (`tableLaunch`), whoever's program the hold names. Without
  * `owners` nothing is judged. A hold not shown so keeps its reservation, but the app never
- * signals its group, not even to ask whether it exists, sends a quiet-run notice about it, or
- * counts its programs as the task's.
+ * signals its group, not even to ask whether it exists, sends a quiet-run or over-ask notice
+ * about it, or counts its programs as the task's.
  */
 export function shownTheTasks(held: Held, owners: GroupOwners | undefined): boolean {
   if (!owners || held.owned) return true;

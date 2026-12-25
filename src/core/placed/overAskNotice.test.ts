@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { ComputerResourcesView, ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it } from "vitest";
@@ -197,6 +197,36 @@ describe("a heavy run that outgrows its ask", () => {
     expect(f.wakes).toEqual([]);
   });
 
+  // The heavy-run line counts no program as the task's in a run it cannot show to be that task's
+  // (docs/heavy-runs.md, "sends no quiet-run or over-ask notice about it").
+  it("measures no run against its ask that is not shown to be its task's", async () => {
+    const f = await fixture();
+    f.line.dispose();
+    const saved = JSON.parse(readFileSync(f.stateFile, "utf8")) as object[];
+    const told = [{}, { owned: true }].map((shown) => {
+      writeFileSync(f.stateFile, JSON.stringify(saved.map((held) => ({ ...held, ...shown }))));
+      const clock = { now: 0 };
+      const rows = voiceRun(36 * GIB);
+      const line = new LoadLine({
+        stateFile: f.stateFile,
+        now: () => clock.now,
+        wallClock: () => clock.now,
+        processes: async () => rows,
+        groupExists: () => true,
+        owners: { shells: () => undefined },
+      });
+      lines.push(line);
+      for (; clock.now <= 120_000; clock.now += 2_000) line.observe(reading, rows);
+      const [run] = line.snapshot().runs;
+      line.dispose();
+      return { id: run?.id, times: run?.overAsk?.memory?.times };
+    });
+    expect(told).toEqual([
+      { id: f.id, times: undefined },
+      { id: f.id, times: 2 },
+    ]);
+  });
+
   // The captain's answer: "Memory, graphics and processors, like asking for 2 and using 8".
   it("wakes its crewmate once for processors after five minutes at twice its ask", async () => {
     const f = await fixture();
@@ -239,6 +269,7 @@ describe("a heavy run that outgrows its ask", () => {
           .forTask("other")
           .claim({ pid: 6203, demand: { cpu: 1, memoryBytes: 40 * GIB } });
         expect(waiting.state).toBe("waiting");
+        await f.line.journalLog.written();
         const journal = readFileSync(join(dirname(f.stateFile), "journal.jsonl"), "utf8")
           .trim()
           .split("\n")

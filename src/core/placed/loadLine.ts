@@ -61,8 +61,8 @@ import {
   type LoadReceipt,
   LoadRunCalls,
   PEAK_WAIT_MS,
-  shownTheTasks,
   type RunPeak,
+  shownTheTasks,
 } from "./loadRunCalls";
 import { LoadStoreFailure, messageOf, refusalOf, STOP_WORDS, stopCauseOf } from "./loadStopped";
 import { awaitsLinux, memoryUsedBytes } from "./memoryUsed";

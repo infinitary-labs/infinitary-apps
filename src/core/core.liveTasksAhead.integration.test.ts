@@ -1,5 +1,5 @@
-import { expect, it, vi } from "vitest";
 import { BOARD_RECENT_MS } from "@shared/tasks";
+import { expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { watchStatements } from "../../tests/helpers/statementRuns";
@@ -10,8 +10,8 @@ import { openDatabase } from "./storage/db";
 import { RECORDS_AHEAD } from "./storage/liveTasksAhead";
 import { sqliteThread } from "./storage/sqliteThread";
 import { recordsOfTasks } from "./storage/taskRecords";
-import { TaskProtocol } from "./tasks/taskProtocol";
 import { seedTask } from "./tasks/seedTask";
+import { TaskProtocol } from "./tasks/taskProtocol";
 import { TaskService } from "./tasks/taskService";
 
 vi.mock("./utilityQos", async (importOriginal) =>

@@ -64,15 +64,29 @@ The app stops such a program as soon as macOS's log names it (`CaptureWatch`, `s
 Another device is one more entry there and its two catalog messages.
 
 1. A request's context line names its service and whether it is a state check.
-   `preflight=yes` only asks whether the permission is held, as browsers and `say` do when they start, and is passed over; `preflight=no` asks for the device.
+   `preflight=yes` only asks whether the permission is held,
+   as browsers and `say` do when they start,
+   and is passed over;
+   `preflight=no` asks for the device. macOS logs a program's own question for access (`AVCaptureDevice.requestAccess`) the same way as an opening,
+   so a program that only asks is stopped too.
 2. Its attribution line names the responsible process and the program.
    The watch acts only when the responsible process is this app's own background process and the program is another one.
+   Once the background process that started a program has ended,
+   as at an update,
+   macOS names the program itself as responsible,
+   beside the app's file (`responsible_path`);
+   the watch acts on that too,
+   except for a program from the app's own bundle.
 3. The program is paused (`SIGSTOP`) before anything else is read.
    A program whose file is in the app's own bundle is looked up first instead, so dictation never pauses.
 4. It is let go when it is the app's own:
    a helper the app started directly for no task,
    or anything under the task browser's Chrome,
    where a site gets a device only on a person's yes (`ProcessRoots.addOwnBrowser`).
+   A program started with Chromium's switch for a made-up microphone, `--use-fake-device-for-media-stream`, is let go too, as the captain chose:
+   macOS logs a real request for it, but it takes in no sound, and a crewmate's test of a voice feature would fail without it.
+   A program that carries the switch on purpose is therefore not stopped.
+   Where the process table cannot be read, the program's parents are read one at a time.
 5. It is let go when macOS refused the request.
 6. Otherwise its task is found by what the app started, else by its working folder, and the program is ended (`SIGKILL`), named or not.
 
@@ -89,10 +103,11 @@ What it does not do:
   On a standard account nothing is watched.
 - One reader serves both watches and is begun again when it ends, after 5 seconds, doubling to 5 minutes (`sharedPrivacyLog`).
   A program that opens the device in between is not seen.
-- A program macOS holds responsible for itself is not seen: it needs its own permission, which macOS asks a person for.
+- A program that made itself its own responsible app is not seen: it needs its own permission, which macOS asks a person for.
 - Only macOS has such a log; Windows and Linux are not watched.
 
 ## Stand-ins
 
 A development run takes a stand-in for the log reader, `INFINITARY_PRIVACY_LOG`; every journey runs one that prints nothing unless the spec names its own (`tests/helpers/privacyLogStandIn.ts`), so no test reads this Mac's own privacy log.
+The home and a computer that runs work choose their reader in one place (`privacyLogHere`), and the unit tests name a reader that prints nothing (`tests/helpers/vitestGlobalSetup.ts`).
 `tests/e2e/macos-privacy.spec.ts` prints a real request's lines from inside a seeded task's working copy and reads the task's Now.

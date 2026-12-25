@@ -100,7 +100,7 @@ test("a crewmate's program that opens the microphone is stopped and named on its
         );
         return detail.events.map((event: { text: string }) => event.text);
       })
-      .toContain("Infinitary stopped recorder: it opened the microphone");
+      .toContain("Infinitary stopped recorder: it tried to use the microphone");
   } finally {
     await app.close();
   }

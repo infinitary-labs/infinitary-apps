@@ -9,6 +9,8 @@ export type CaptureRequest = {
   service?: string;
   preflight?: boolean;
   responsible: number;
+  /** The app that started the program has ended: macOS holds the program responsible for itself, beside that app's file. */
+  startedBy?: string;
   accessing: number;
   program: string;
 };
@@ -16,8 +18,8 @@ export type CaptureRequest = {
 const logged = (eventMessage: string) =>
   JSON.stringify({ subsystem: "com.apple.TCC", category: "access", eventMessage });
 
-const process = (pid: number, path: string) =>
-  `TCCDProcess: identifier=${path.split("/").at(-1)}, pid=${pid}, auid=501, euid=501, binary_path=${path}`;
+const process = (pid: number, path: string, startedBy?: string) =>
+  `TCCDProcess: identifier=${(startedBy ?? path).split("/").at(-1)}, pid=${pid}, auid=501, euid=501, ${startedBy ? `responsible_path=${startedBy}, ` : ""}binary_path=${path}`;
 
 export function captureContext(request: CaptureRequest): string {
   const { service = "kTCCServiceMicrophone", preflight = false } = request;
@@ -27,8 +29,10 @@ export function captureContext(request: CaptureRequest): string {
 }
 
 export function captureAttribution(request: CaptureRequest): string {
+  const app = request.startedBy ?? "/Applications/Example.app/Contents/MacOS/Example";
+  const held = request.startedBy ? request.program : app;
   return logged(
-    `AUTHREQ_ATTRIBUTION: msgID=${request.request}, attribution={responsible={${process(request.responsible, "/Applications/Example.app/Contents/MacOS/Example")}}, accessing={${process(request.accessing, request.program)}}, requesting={${process(210, "/usr/sbin/exampled")}}, },`,
+    `AUTHREQ_ATTRIBUTION: msgID=${request.request}, attribution={responsible={${process(request.responsible, held, app)}}, accessing={${process(request.accessing, request.program)}}, requesting={${process(210, "/usr/sbin/exampled")}}, },`,
   );
 }
 

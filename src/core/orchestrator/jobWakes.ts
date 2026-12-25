@@ -453,13 +453,13 @@ function renderCrewMemory(facts: CrewMemoryFacts): string {
   return `The system stopped ${which} on ${facts.label} when memory ran out: it last used ${gigabytes(facts.memoryBytes)}, under the ${ceiling}. Your other programs and the app keep running, and whatever started it sees it killed by a signal (status 137 in a shell). Decide whether to run it again with less running beside it or with a smaller job, and say what you did in your next report. The app stopped nothing itself.`;
 }
 
-/** A program the app stopped for opening a device, as its crewmate hears it. */
+/** A program the app stopped for opening a device or asking macOS for it, as its crewmate hears it. */
 function renderCaptureStop(facts: CaptureStopFacts): string {
   const { words } = CAPTURE_DEVICES[facts.device];
   // i18n-exempt: a wake served to the crewmate, never shown to a person
   const which = facts.program ? `your program \`${facts.program}\`` : "one of your programs";
   // i18n-exempt: a wake served to the crewmate, never shown to a person
-  return `The app stopped ${which} on ${facts.label} because it opened the ${words}. A person allowed the app itself to use the ${words}, never a task's program, and macOS cannot tell the two apart. Whatever started it sees it killed by a signal (status 137 in a shell). Do not run it again as it is: the app stops it each time. Use a recorded file or a stand-in that opens no ${words} instead, and if the work truly needs the ${words}, say so in your report. Say what was stopped in your next report.`;
+  return `The app stopped ${which} on ${facts.label} because it opened the ${words} or asked macOS for it. A person allowed the app itself to use the ${words}, never a task's program, and macOS cannot tell the two apart. Whatever started it sees it killed by a signal (status 137 in a shell). Do not run it again as it is: the app stops it each time. Use a recorded file instead, or in Chromium its made-up ${words} (\`--use-fake-device-for-media-stream\`), which the app lets go on, and if the work truly needs the ${words}, say so in your report. Say what was stopped in your next report.`;
 }
 
 /** A quiet heavy run as its crewmate hears it: what it holds, how long, and how many wait. */

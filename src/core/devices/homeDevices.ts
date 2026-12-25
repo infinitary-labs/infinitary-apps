@@ -75,9 +75,7 @@ import { hostPlatform, thisDeviceSystem } from "../platform";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import {
   AppDataWatch,
-  runPrivacyLog,
-  SYSTEM_LOG,
-  sharedPrivacyLog,
+  privacyLogHere,
   systemProcessReader,
   type TaskPlace,
   taskOfProcess,
@@ -306,10 +304,7 @@ export async function startHomeDevices(options: {
     isolated: standIns.isolatedResources === true,
     crewFile: join(paths.userData, "load", "crew-jobs.json"),
   });
-  // macOS's own log reader, or a development run's stand-in for it, so a test
-  // never reads this Mac's own privacy log (docs/macos-privacy.md).
-  const logProgram = standIns.privacyLog || (hostPlatform() === "darwin" ? SYSTEM_LOG : undefined);
-  const privacyLog = logProgram ? sharedPrivacyLog(runPrivacyLog(logProgram)) : undefined;
+  const privacyLog = privacyLogHere(standIns.privacyLog);
   /** The live tasks this Mac runs, by working copy. */
   const taskPlaces = (): TaskPlace[] =>
     tasks

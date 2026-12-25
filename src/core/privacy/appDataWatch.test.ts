@@ -89,6 +89,7 @@ describe("reading macOS's privacy log", () => {
         kind: "attribution",
         request: "4855.321",
         responsible: APP,
+        startedBy: "/Applications/Infinitary.app/Contents/MacOS/Infinitary",
         accessing: CREWMATE,
         program: "/Users/captain/.local/share/claude/versions/2.1.309",
       },

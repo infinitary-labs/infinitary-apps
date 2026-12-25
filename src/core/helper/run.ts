@@ -99,7 +99,7 @@ import { createManagedPolicy } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyChangeRecordPath } from "../policy/policyChangeRecord";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
-import { runPrivacyLog, SYSTEM_LOG, sharedPrivacyLog } from "../privacy/appDataWatch";
+import { privacyLogHere } from "../privacy/appDataWatch";
 import { startCaptureWatch } from "../privacy/captureWatch";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
@@ -266,6 +266,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     comingSoonRuns,
     antigravityMultiAccount,
     terminalOpener,
+    privacyLog: privacyLogStandIn,
   } = readStandIns(packaged, process.env);
   if (comingSoonRuns) runComingSoonProviders(true);
   if (antigravityMultiAccount) runAntigravityMultiAccount(true);
@@ -336,19 +337,19 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     crewFile: join(dataDir, "load", "crew-jobs.json"),
   });
   // A task's program that opens the microphone is stopped here too (docs/macos-privacy.md).
-  const captureWatch =
-    hostPlatform() === "darwin" && !isolatedResources
-      ? startCaptureWatch({
-          log: sharedPrivacyLog(runPrivacyLog(SYSTEM_LOG)),
-          shellGroups,
-          // Read once a program is judged, long after `placedTasks` below is made.
-          places: () =>
-            placedTasks.open().flatMap((taskId) => {
-              const { work } = placedTasks.sampledFolders(taskId);
-              return work ? [{ taskId, dir: work }] : [];
-            }),
-        })
-      : undefined;
+  const privacyLog = privacyLogHere(privacyLogStandIn);
+  const captureWatch = privacyLog
+    ? startCaptureWatch({
+        log: privacyLog,
+        shellGroups,
+        // Read once a program is judged, long after `placedTasks` below is made.
+        places: () =>
+          placedTasks.open().flatMap((taskId) => {
+            const { work } = placedTasks.sampledFolders(taskId);
+            return work ? [{ taskId, dir: work }] : [];
+          }),
+      })
+    : undefined;
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
     crewCeiling: crewWatch.ceiling,

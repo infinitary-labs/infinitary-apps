@@ -5,7 +5,7 @@ The captain chose "Infinitary itself, with a watch on the crew's programs" for t
 
 What a crewmate is now told:
 
-- A new crewmate wake, `capture-stopped`: when the app stops a task's program for opening the microphone, the crewmate hears once per stop which computer, which program and why, that running it again ends the same way, and to use a recorded file or a stand-in instead.
+- A new crewmate wake, `capture-stopped`: when the app stops a task's program for opening the microphone, or for asking macOS for it, the crewmate hears once per stop which computer, which program and why, that running it again ends the same way, and to use a recorded file, or in Chromium its made-up microphone, instead.
 
 Home: the wake's words, `JOB_WORDS` in `src/core/orchestrator/jobWakes.ts`.
 The first mate's prompt, tools and wakes are unchanged, so its fixed context does not grow.

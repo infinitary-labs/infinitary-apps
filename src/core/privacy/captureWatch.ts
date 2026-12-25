@@ -1,6 +1,7 @@
 import { basename } from "node:path";
 import { type CaptureDevice, captureDeviceOf } from "@shared/captureDevices";
 import type { CaptureStop } from "@shared/load";
+import { inCrewShell } from "../placed/loopbackCaller";
 import { ProcessAttribution, type ProcessReading, readProcesses } from "../placed/processResources";
 import { type ProcessGroupOwner, processRoots } from "../placed/processRoots";
 import type { ShellGroups } from "../placed/shellGroups";
@@ -15,16 +16,18 @@ import {
 } from "./appDataWatch";
 
 /**
- * Stops a crewmate's program that opens the microphone on a Mac
+ * Stops a crewmate's program that opens the microphone on a Mac, or asks macOS for it
  * (docs/macos-privacy.md, "A crewmate's program and the microphone"). macOS
  * gives a permission to a whole app and holds Infinitary responsible for
  * every program it starts, so the yes a person gave for dictation and calls
  * would let any of them record without a question.
  *
  * The watch hears of an opening from macOS's log, so it acts after the
- * device has opened, never before. A request that only asks whether the
+ * device has opened, never before. macOS logs a program's own question for
+ * access the same way as an opening, so a program that asks is stopped too,
+ * though it has opened nothing. A request that only asks whether the
  * permission is held (`preflight=yes`, which every browser makes as it
- * starts) opens nothing and is passed over.
+ * starts) is passed over.
  */
 
 /** How long a stop stays in the readings, so a home that missed a few still reads it. */
@@ -38,6 +41,14 @@ export const CAPTURE_STOPS_MAX = 50;
 export const ANSWER_WAIT_MS = 500;
 /** How long naming a held program's task may take before it is stopped unnamed. */
 export const NAMING_LIMIT_MS = 3_000;
+
+/**
+ * Chromium's switch for a made-up microphone and camera, which its audio
+ * helper carries too. macOS logs a real request for it all the same, though no
+ * sound is taken in, so a crewmate's test of a voice feature would fail. A
+ * program that carries the switch on purpose goes on as well.
+ */
+const MADE_UP_DEVICE_SWITCH = "--use-fake-device-for-media-stream";
 
 const PROGRAM_NAME_MAX = 200;
 
@@ -57,8 +68,12 @@ export type CaptureWatchOptions = {
   /** The app's own bundle, ending in `/`; its helpers there open the microphone for dictation and calls. */
   ownBundle: string | undefined;
   processes: () => Promise<ProcessReading[] | null>;
+  /** One program's parent, read alone when `processes` could not be. */
+  parentOf: (pid: number) => Promise<number | undefined>;
   /** Browsers the app runs itself, where a site opens a device only on a person's yes (`addOwnBrowser`). */
   ownBrowsers?: () => ReadonlySet<number>;
+  /** One program's command line, or undefined when it cannot be read. */
+  commandOf: (pid: number) => Promise<string | undefined>;
   taskOf: (pid: number, rows: readonly ProcessReading[]) => Promise<string | undefined>;
   signal?: (pid: number, signal: "SIGSTOP" | "SIGCONT" | "SIGKILL") => void;
   now?: () => number;
@@ -119,7 +134,7 @@ export class CaptureWatch {
       this.openings.delete(line.request);
       return;
     }
-    if (line.responsible !== this.options.self || line.accessing === this.options.self) {
+    if (!this.startedHere(line)) {
       this.openings.delete(line.request);
       return;
     }
@@ -144,15 +159,22 @@ export class CaptureWatch {
     if (!bundled && !this.send(pid, "SIGSTOP")) return;
     const rows = await this.options.processes().catch(() => null);
     const row = rows?.find((each) => each.pid === pid);
+    const above = await this.above(pid, rows);
     const naming = this.options.taskOf(pid, rows ?? []).catch(() => undefined);
     // The app's own helper is its direct child and no task's; a crewmate may run the same file.
-    if (bundled && (!row || (row.parent === this.options.self && !(await naming)))) return;
+    if (bundled && (!above.length || (above[0] === this.options.self && !(await naming)))) return;
     if (bundled && !this.send(pid, "SIGSTOP")) return;
     if (rows && (!row || row.exited)) {
       this.held.delete(pid);
       return;
     }
-    if (this.inOwnBrowser(pid, rows ?? [])) {
+    const browsers = this.options.ownBrowsers?.();
+    if (browsers && [pid, ...above].some((each) => browsers.has(each))) {
+      this.send(pid, "SIGCONT");
+      return;
+    }
+    const command = await this.options.commandOf(pid).catch(() => undefined);
+    if (command?.split(/\s+/).includes(MADE_UP_DEVICE_SWITCH)) {
       this.send(pid, "SIGCONT");
       return;
     }
@@ -165,19 +187,36 @@ export class CaptureWatch {
     this.keep(opening.device, basename(path ?? "").slice(0, PROGRAM_NAME_MAX), taskId);
   }
 
-  private inOwnBrowser(pid: number, rows: readonly ProcessReading[]): boolean {
-    const browsers = this.options.ownBrowsers?.() ?? new Set<number>();
-    const parents = new Map(rows.map((row) => [row.pid, row.parent]));
-    const seen = new Set<number>();
-    for (
-      let at: number | undefined = pid;
-      at !== undefined && !seen.has(at);
-      at = parents.get(at)
-    ) {
-      if (browsers.has(at)) return true;
-      seen.add(at);
+  /**
+   * Whether the app started the program. Once the background app that did has
+   * ended, as at an update, macOS holds the program responsible for itself and
+   * still names the app's file as what started it.
+   */
+  private startedHere(line: Extract<PrivacyLogLine, { kind: "attribution" }>): boolean {
+    const { self, ownBundle } = this.options;
+    if (line.accessing === self) return false;
+    if (line.responsible === self) return true;
+    return Boolean(
+      ownBundle &&
+        line.responsible === line.accessing &&
+        line.startedBy?.startsWith(ownBundle) &&
+        !line.program?.startsWith(ownBundle),
+    );
+  }
+
+  /** The programs above one, nearest first, up to the app: from the table, or read one at a time without it. */
+  private async above(pid: number, rows: readonly ProcessReading[] | null): Promise<number[]> {
+    const parents = rows && new Map(rows.map((row) => [row.pid, row.parent]));
+    const above: number[] = [];
+    for (let at = pid; at > 1 && at !== this.options.self; ) {
+      const parent = parents
+        ? parents.get(at)
+        : await this.options.parentOf(at).catch(() => undefined);
+      if (parent === undefined || above.includes(parent)) break;
+      above.push(parent);
+      at = parent;
     }
-    return false;
+    return above;
   }
 
   /** False when the program is already gone. */
@@ -250,6 +289,8 @@ export function startCaptureWatch(options: {
     self: process.pid,
     ownBundle: bundleOf(options.execPath ?? process.execPath),
     processes: readProcesses,
+    parentOf: systemProcessReader.parent,
+    commandOf: systemProcessReader.command,
     ownBrowsers: () => processRoots.readOwnBrowsers(),
     taskOf: async (pid, rows) =>
       ownerIn(pid, rows, processRoots.read(), processRoots.readGroups(), options.shellGroups) ??
@@ -284,6 +325,8 @@ export function ownerIn(
 ): string | undefined {
   const owner = new ProcessAttribution().owners([...rows], roots, groups).get(pid);
   if (owner) return owner;
-  const group = rows.find((row) => row.pid === pid)?.group;
-  return group === undefined ? undefined : shells.of(group)?.owner;
+  const byPid = new Map(rows.map((row) => [row.pid, row]));
+  const row = byPid.get(pid);
+  const inShell = row && inCrewShell(row, byPid, (group) => shells.of(group));
+  return inShell ? shells.of(row.group)?.owner : undefined;
 }

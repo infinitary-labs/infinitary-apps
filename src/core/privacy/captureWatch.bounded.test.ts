@@ -5,8 +5,9 @@ import {
   captureContext,
   captureResult,
 } from "../../../tests/helpers/captureLogLines";
-import type { ProcessReading } from "../placed/processResources";
-import { ANSWER_WAIT_MS, CaptureWatch, NAMING_LIMIT_MS } from "./captureWatch";
+import { type ProcessReading, processesFromPs } from "../placed/processResources";
+import { ShellGroups } from "../placed/shellGroups";
+import { ANSWER_WAIT_MS, CaptureWatch, NAMING_LIMIT_MS, ownerIn } from "./captureWatch";
 
 // INF-17679: "a program a crewmate runs cannot open the microphone on the
 // strength of the permission a person gave Infinitary for dictation and calls,
@@ -35,9 +36,12 @@ const TABLE = [
   row(4300, APP), // the app's own helper
   row(4400, APP), // the task browser's Chrome
   row(4401, 4400), // the helper Chrome opens a device in
+  row(4500, 4201), // a crewmate's test browser
+  row(4501, 4500), // the helper it opens a made-up microphone in
+  row(4502, 4500), // the helper it opens a real one in
 ];
 
-/** `crew` programs are stopped; `own` programs are the app's or the person's and go on. */
+/** `crew` programs are stopped; `own` programs are the app's, the person's or take in no sound, and go on. */
 const PROGRAMS = [
   { name: "recorder", pid: 4202, path: "/opt/example/bin/recorder", side: "crew" },
   { name: "left behind", pid: 4203, path: "/opt/example/recorder", side: "crew" },
@@ -45,17 +49,40 @@ const PROGRAMS = [
   { name: "app's file as a shell", pid: 4205, path: HELPER, side: "crew" },
   { name: "app's helper", pid: 4300, path: HELPER, side: "own" },
   { name: "app itself", pid: APP, path: `${BUNDLE}Contents/MacOS/Infinitary`, side: "own" },
+  { name: "test browser", pid: 4502, path: "/opt/example/Chromium Helper", side: "crew" },
+  { name: "made-up microphone", pid: 4501, path: "/opt/example/Chromium Helper", side: "own" },
   { name: "allowed site", pid: 4401, path: "/opt/example/Chrome Helper", side: "own" },
 ] as const;
-const OWNERS: Record<number, string> = { 4202: "task-a", 4203: "task-b", 4205: "task-c" };
+const OWNERS: Record<number, string> = {
+  4202: "task-a",
+  4203: "task-b",
+  4205: "task-c",
+  4502: "task-a",
+};
+/** Command lines the disposable virtual Mac showed for a browser's audio helper, shortened. */
+const AUDIO_HELPER = "Chromium Helper --type=utility --utility-sub-type=audio.mojom.AudioService";
+const COMMANDS: Record<number, string> = {
+  4501: `${AUDIO_HELPER} --use-fake-device-for-media-stream --message-loop-type-ui`,
+  4502: `${AUDIO_HELPER} --message-loop-type-ui`,
+};
 
-function lab(options: { naming?: "found" | "none" | "throws" | "never"; tableMs?: number } = {}) {
+type Table = "read" | "unread" | "failed";
+
+function lab(options: { naming?: "found" | "none" | "throws" | "never"; table?: Table } = {}) {
   const sent: { pid: number; signal: string; at: number }[] = [];
   const watch = new CaptureWatch({
     self: APP,
     ownBundle: BUNDLE,
     ownBrowsers: () => new Set([4400]),
-    processes: () => new Promise((done) => setTimeout(() => done(TABLE), options.tableMs ?? 40)),
+    processes: () =>
+      new Promise((done, fail) =>
+        setTimeout(() => {
+          if (options.table === "failed") fail(new Error("ps failed"));
+          else done(options.table === "unread" ? null : TABLE);
+        }, 40),
+      ),
+    commandOf: async (pid) => COMMANDS[pid],
+    parentOf: async (pid) => TABLE.find((row) => row.pid === pid)?.parent,
     taskOf: (pid) => {
       const naming = options.naming ?? "found";
       if (naming === "throws") return Promise.reject(new Error("ps failed"));
@@ -69,6 +96,10 @@ function lab(options: { naming?: "found" | "none" | "throws" | "never"; tableMs?
   return { watch, sent, signalsTo };
 }
 
+/** Every way a program's task and the list of programs can be read, or fail to be. */
+const READINGS = (["found", "none", "throws", "never"] as const).flatMap((naming) =>
+  (["read", "unread", "failed"] as const).map((table) => ({ naming, table })),
+);
 const LONGEST_MS = ANSWER_WAIT_MS + NAMING_LIMIT_MS + 1_000;
 
 beforeEach(() => {
@@ -86,12 +117,12 @@ it("stops every crewmate's program macOS did not refuse, and nothing else, in ev
         for (const responsible of [APP, OTHER_APP])
           for (const answer of [2, 1, 0, undefined] as const)
             for (const answerMs of answer === undefined ? [0] : [0, 12, 200])
-              for (const naming of ["found", "none", "throws", "never"] as const) {
+              for (const { naming, table } of READINGS) {
                 // A crewmate's shell is known to the app by what it started, so
                 // the one case that needs its name to tell it from a helper has it.
                 if (program.pid === 4205 && naming !== "found") continue;
                 cases += 1;
-                const { watch, signalsTo } = lab({ naming });
+                const { watch, signalsTo } = lab({ naming, table });
                 const request: CaptureRequest = {
                   request: "210.7",
                   service,
@@ -109,7 +140,7 @@ it("stops every crewmate's program macOS did not refuse, and nothing else, in ev
                 const told = watch.reading();
                 const label = JSON.stringify({
                   ...{ program: program.name, service, preflight, responsible },
-                  ...{ answer, answerMs, naming },
+                  ...{ answer, answerMs, naming, table },
                 });
                 const opened =
                   service === "kTCCServiceMicrophone" && !preflight && responsible === APP;
@@ -132,8 +163,8 @@ it("stops every crewmate's program macOS did not refuse, and nothing else, in ev
                   expect(told, label).toEqual([]);
                 }
               }
-  // 6 programs of 320 cases, and the one that needs its name of 80.
-  expect(cases).toBe(6 * 320 + 80);
+  // 8 programs of 960 cases, and the one that needs its name of 240.
+  expect(cases).toBe(8 * 960 + 240);
 });
 
 it("leaves the app's own helper alone in every order of its lines beside a recorder's", async () => {
@@ -192,4 +223,46 @@ it("names a program started again in a loop once, and stops it each time", async
   }
   expect(signalsTo(4202).filter((signal) => signal === "SIGKILL")).toHaveLength(3);
   expect(watch.reading()).toHaveLength(1);
+});
+
+// The disposable virtual Mac of INF-17679: once the app that started a program
+// had ended, macOS named the program itself as responsible, beside the app's file.
+it("stops a program that outlived the background app that started it, and no other app's", async () => {
+  const background = `${BUNDLE}Contents/MacOS/Infinitary`;
+  const recorder = "/opt/example/bin/recorder";
+  const cases = [
+    { startedBy: background, program: recorder, responsible: 4203, stopped: true },
+    { startedBy: background, program: HELPER, responsible: 4203, stopped: false },
+    { startedBy: background, program: recorder, responsible: OTHER_APP, stopped: false },
+    {
+      startedBy: "/Applications/Example.app/Contents/MacOS/Example",
+      ...{ program: recorder, responsible: 4203, stopped: false },
+    },
+    { startedBy: recorder, program: recorder, responsible: 4203, stopped: false },
+  ];
+  for (const { stopped, ...named } of cases) {
+    const { watch, signalsTo } = lab();
+    const asked = { request: "210.3", accessing: 4203, ...named };
+    watch.heard(captureContext(asked));
+    watch.heard(captureAttribution(asked));
+    watch.heard(captureResult("210.3", 2));
+    await vi.advanceTimersByTimeAsync(LONGEST_MS);
+    expect(signalsTo(4203), JSON.stringify(named)).toEqual(stopped ? ["SIGSTOP", "SIGKILL"] : []);
+    expect(watch.reading()).toHaveLength(stopped ? 1 : 0);
+  }
+});
+
+// The process table in macOS's own format, shaped like shellGroups.test.ts's:
+// crewmate shell 59297 ended, and its number now leads another program's group.
+it("names a program its shell left behind, never one in a group that took the shell's number", () => {
+  const shells = new ShellGroups();
+  shells.add(59297, "task-a")();
+  const ownerOf = (pid: number, table: string) =>
+    ownerIn(pid, processesFromPs(table) ?? [], new Map(), new Map(), shells);
+  const init = "    1     0     1 460:48.22  25040 Tue Oct 27 20:05:43 2026     Ss";
+  const left = "59302     1 59297   0:00.01   1216 Thu Nov 12 09:25:58 2026     S";
+  const leader = "59297     1 59297   0:00.02   2304 Thu Nov 12 10:41:07 2026     Ss";
+  const other = "59310 59297 59297   0:00.00   1180 Thu Nov 12 10:41:08 2026     S";
+  expect(ownerOf(59302, [init, left].join("\n"))).toBe("task-a");
+  expect(ownerOf(59310, [init, leader, other].join("\n"))).toBeUndefined();
 });

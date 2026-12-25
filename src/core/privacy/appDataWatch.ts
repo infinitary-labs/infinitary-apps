@@ -5,6 +5,7 @@ import { resolve, sep } from "node:path";
 import { said, saidLine } from "@shared/i18n/said";
 import { hostEnv } from "../hostEnv";
 import type { readReceiptProcess } from "../placed/processResources";
+import { hostPlatform } from "../platform";
 
 /**
  * The privacy watch (docs/macos-privacy.md, INF-1217 direction A): macOS
@@ -44,6 +45,8 @@ export type PrivacyLogLine =
       kind: "attribution";
       request: string;
       responsible: number;
+      /** The file of the app that started the program, still named once that app has ended. */
+      startedBy?: string;
       accessing: number;
       program?: string;
     }
@@ -73,7 +76,9 @@ export function readPrivacyLogLine(line: string): PrivacyLogLine | undefined {
     return { kind: "context", request, service, preflight: /\bpreflight=yes\b/.test(message) };
   }
   if (message.startsWith("AUTHREQ_ATTRIBUTION:")) {
-    const responsible = /responsible=\{TCCDProcess: [^}]*?\bpid=(\d+)/.exec(message)?.[1];
+    const held = /responsible=\{TCCDProcess: ([^}]*)\}/.exec(message)?.[1];
+    const responsible = held && /\bpid=(\d+)/.exec(held)?.[1];
+    const startedBy = held && /\bresponsible_path=(.+?)(?:, binary_path=|$)/.exec(held)?.[1];
     // A process that asks for itself is named as `requesting` alone.
     const reached =
       /accessing=\{TCCDProcess: ([^}]*)\}/.exec(message)?.[1] ??
@@ -85,6 +90,7 @@ export function readPrivacyLogLine(line: string): PrivacyLogLine | undefined {
       kind: "attribution",
       request,
       responsible: Number(responsible),
+      ...(startedBy ? { startedBy } : {}),
       accessing: Number(accessing),
       ...(program ? { program } : {}),
     };
@@ -127,12 +133,16 @@ function run(file: string, args: readonly string[]): Promise<string | undefined>
 }
 
 /** macOS's own `ps` and `lsof`, which read a process of this user without a password. */
-export const systemProcessReader: ProcessReader = {
+export const systemProcessReader: ProcessReader & {
+  command(pid: number): Promise<string | undefined>;
+} = {
   parent: async (pid) => {
     const out = await run("/bin/ps", ["-o", "ppid=", "-p", String(pid)]);
     const parent = Number(out?.trim());
     return Number.isInteger(parent) && parent > 0 ? parent : undefined;
   },
+  // `-ww` keeps ps from cutting a long command line short.
+  command: (pid) => run("/bin/ps", ["-ww", "-o", "args=", "-p", String(pid)]),
   cwd: async (pid) => {
     const out = await run("/usr/sbin/lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"]);
     return out
@@ -265,6 +275,16 @@ export function sharedPrivacyLog(run: PrivacyLogRun): PrivacyLogRun {
       },
     };
   };
+}
+
+/**
+ * This computer's privacy log, or undefined where the system keeps none: a
+ * test's or a development run's stand-in for the reader where it names one, so
+ * no test reads the Mac it runs on (docs/macos-privacy.md, "Stand-ins").
+ */
+export function privacyLogHere(standIn: string | undefined): PrivacyLogRun | undefined {
+  const program = standIn || (hostPlatform() === "darwin" ? SYSTEM_LOG : undefined);
+  return program ? sharedPrivacyLog(runPrivacyLog(program)) : undefined;
 }
 
 type Request = {

@@ -91,7 +91,7 @@ it("names a stopped program once on its task and once to its crewmate, also afte
     const home = attach(tasks, inbox);
     home.observe([stop]);
     home.observe([stop]);
-    expect(lines()).toEqual(["Infinitary stopped recorder: it opened the microphone"]);
+    expect(lines()).toEqual(["Infinitary stopped recorder: it tried to use the microphone"]);
     expect(home.steered).toEqual([
       {
         taskId: "795ec4ec",
@@ -129,8 +129,8 @@ it("names a stop no open task owns in the general Activity, and passes over a de
       { ...stop, id: "mfz3k1-4", device: "a-later-device" },
     ]);
     expect(home.general).toEqual([
-      "Infinitary stopped recorder: it opened the microphone",
-      "Infinitary stopped a program: it opened the microphone",
+      "Infinitary stopped recorder: it tried to use the microphone",
+      "Infinitary stopped a program: it tried to use the microphone",
     ]);
     expect(home.steered).toEqual([]);
   } finally {

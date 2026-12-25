@@ -197,7 +197,9 @@ describe("a memory warning in the feed", () => {
     expect(activity).toEqual([
       "Kun's Mac mini · Memory pressure warning · SCR-3109 uses the most of 2 tasks: 1.50 processors · 36.00 GB memory · 3 processes",
     ]);
-    expect(wakes[0]?.facts).toHaveProperty("tasks.0.taskId", "SCR-3109");
+    expect(wakes[0]?.facts).toMatchObject({
+      tasks: [{ taskId: "INF-2025" }, { taskId: "SCR-3109", heldBytes: 36 * 1024 * MB }],
+    });
   });
 
   // INF-3060 finding 6: a warning named HEAD-11, holding 268 MB and almost

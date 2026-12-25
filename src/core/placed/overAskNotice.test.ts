@@ -2,8 +2,10 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { ComputerResourcesView, ResourceObservation } from "@shared/resources";
 import { afterEach, describe, expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { TypedWake } from "../orchestrator/wakes";
+import { InboxStore } from "../storage/inboxStore";
 import { type LoadJournalEntry, LoadLine } from "./loadLine";
 import { OverAskNotice } from "./overAskNotice";
 import { type ProcessReading, processesFromPs } from "./processResources";
@@ -62,14 +64,15 @@ async function fixture(open: (taskId: string) => boolean = () => true) {
   lines.push(line);
   line.observe(reading, rows);
   const { id } = await line.forTask("voice").claim({ pid: GROUP, demand: ask });
-  const lane = new Set<string>();
+  const db = freshDatabase();
+  let inbox = new InboxStore(db);
   const wakes: TypedWake[] = [];
   const start = () =>
     new OverAskNotice({
       open,
-      woken: (_taskId, once) => lane.has(once),
+      woken: (_taskId, once) => inbox.woken("voice", once),
       steer: (_taskId, wake) => {
-        lane.add(wake.once ?? "");
+        inbox.enqueueWake("voice", wake, "scheduled", "voice");
         wakes.push(wake);
       },
     });
@@ -92,7 +95,9 @@ async function fixture(open: (taskId: string) => boolean = () => true) {
     wakes,
     line,
     stateFile,
+    /** The home as a new start finds it: only what its saved inbox kept. */
     restartHome: () => {
+      inbox = new InboxStore(db);
       notice = start();
     },
     /** The two-second readings of `seconds`, each holding `next`. */
@@ -104,6 +109,18 @@ async function fixture(open: (taskId: string) => boolean = () => true) {
         hear();
       }
     },
+  };
+}
+
+/** Two-second readings in which the run's program spends that many processors. */
+function spending(f: Awaited<ReturnType<typeof fixture>>) {
+  let spent = 0;
+  return (minutes: number, processors: number) => {
+    for (let at = 0; at < minutes * 30; at++) {
+      spent += processors * 2;
+      const time = `${Math.floor(spent / 60)}:${String(spent % 60).padStart(2, "0")}.00`;
+      f.read(2, voiceRun(8 * GIB, time));
+    }
   };
 }
 
@@ -178,14 +195,7 @@ describe("a heavy run that outgrows its ask", () => {
   // The captain's answer: "Memory, graphics and processors, like asking for 2 and using 8".
   it("wakes its crewmate once for processors after five minutes at twice its ask", async () => {
     const f = await fixture();
-    let spent = 0;
-    const busy = (minutes: number, processors: number) => {
-      for (let at = 0; at < minutes * 30; at++) {
-        spent += processors * 2;
-        const time = `${Math.floor(spent / 60)}:${String(spent % 60).padStart(2, "0")}.00`;
-        f.read(2, voiceRun(8 * GIB, time));
-      }
-    };
+    const busy = spending(f);
     busy(1, 0);
     busy(4, 12);
     busy(1, 2);
@@ -195,6 +205,16 @@ describe("a heavy run that outgrows its ask", () => {
     ]);
     busy(10, 12);
     expect(f.wakes).toHaveLength(1);
+  });
+
+  it("wakes nobody for four minutes at twice its processors, or ten at one and a half times", async () => {
+    const f = await fixture();
+    const busy = spending(f);
+    busy(5, 0);
+    busy(4, 8);
+    busy(5, 0);
+    busy(10, 6);
+    expect(f.wakes).toEqual([]);
   });
 
   // The plan: "who starts when does not change through it".

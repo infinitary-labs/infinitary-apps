@@ -9,7 +9,7 @@
       "picture": {
         "dark": "antigravity-sign-in-own-reason-dark.png",
         "light": "antigravity-sign-in-own-reason-light.png",
-        "alt": "Settings' Add account after a failed Antigravity sign-in, saying Antigravity CLI could not reach Google to finish signing in, with Try again and Close."
+        "alt": "Settings' Add account after a failed Antigravity sign-in, saying Antigravity CLI could not reach Google to finish signing in, with Try again and Done."
       },
       "noDocsSite": "The docs site does not describe Antigravity sign-in failures; the words now explain themselves.",
       "provenance": { "origin": "change" }

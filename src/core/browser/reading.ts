@@ -136,10 +136,17 @@ const UNTYPED_INPUTS = new Set([
 ]);
 
 /**
+ * Inputs whose value stays empty until what was typed makes a whole number or
+ * date, such as `123-45-6789` in a number field, though the browser names
+ * things by what is there so far. Only their type tells that they may hold some.
+ */
+const PARTLY_TYPED_INPUTS = new Set(["date", "datetime-local", "month", "number", "time", "week"]);
+
+/**
  * The elements that hold text someone typed, from a page snapshot: a field
- * with a value, and every element of an editable part. The snapshot holds the
- * parts of a page it does not draw, whose fields the accessibility tree
- * names no value for.
+ * with a value, or one that may be partly filled, and every element of an
+ * editable part. The snapshot holds the parts of a page it does not draw,
+ * whose fields the accessibility tree names no value for.
  */
 export function typedFromSnapshot(snapshot: PageSnapshot): Set<number> {
   const typed = new Set<number>();
@@ -160,8 +167,9 @@ export function typedFromSnapshot(snapshot: PageSnapshot): Set<number> {
     for (const held of [nodes.inputValue, nodes.textValue]) {
       held?.index.forEach((at, place) => {
         const id = ids[at];
-        if (id === undefined || !textAt(strings, held.value[place])) return;
-        if (!UNTYPED_INPUTS.has(attribute(at, "type") ?? "")) typed.add(id);
+        const type = attribute(at, "type") ?? "";
+        if (id === undefined || UNTYPED_INPUTS.has(type)) return;
+        if (textAt(strings, held.value[place]) || PARTLY_TYPED_INPUTS.has(type)) typed.add(id);
       });
     }
     const editable: boolean[] = [];

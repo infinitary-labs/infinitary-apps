@@ -459,6 +459,7 @@ The host reads that from typed facts - the captain returned control, the browser
   a password's included,
   or one inside a part switched off with `inert`.
   So the host reads from the page snapshot what holds typed text (`BrowserNode.typedInside`),
+  counting every number and date field, since one filled in part gives an empty value,
   and what is in a naming part the tree has no node for, such as a `role="none"` one (`applyTyped`, `src/core/browser/reading.ts`).
   A hidden label's own words are in neither, so the name is `(value hidden)` alone.
 - A key in a format a service issues reads as `[key hidden]` in place, so the rest of its line still reads (`OutlineOptions.hideKeys`, `hideKeys` in `src/core/keyFormats.ts`).

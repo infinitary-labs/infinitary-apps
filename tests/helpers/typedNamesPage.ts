@@ -29,6 +29,9 @@ export const TYPED = {
   floor: "mezzanine",
   day: "17 March",
   gate: "north stairs",
+  /** No number and no whole date, in fields the page hid once they were typed into: each has an empty value. */
+  backup: "4-21-7",
+  from: "11 / 0 / 0",
   /** A password field on a part of the page that is not shown, whose value the browser gives whole. */
   old: "Harbor-Lantern-41",
 } as const;

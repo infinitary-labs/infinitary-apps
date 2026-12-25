@@ -86,6 +86,9 @@ describe('typed text in the name of what holds it (docs/task-browser.md, "A sign
       'text "Meet at"',
       'textbox "Gate" (value hidden)',
       'checkbox "Meet at (value hidden)" (not checked)',
+      // Named by a number and by a date typed in part, on parts the page hid since.
+      'checkbox "(value hidden)" (not checked)',
+      'checkbox "(value hidden)" (not checked)',
       'button "Continue"',
     ]);
     expect(typedIn(read.text)).toEqual([]);
@@ -97,7 +100,7 @@ describe('typed text in the name of what holds it (docs/task-browser.md, "A sign
       return outlineOf((await browser.inspect({ full: true })).text);
     };
     const inFrame = await lines(framed);
-    expect(inFrame).toHaveLength(27);
+    expect(inFrame).toHaveLength(29);
     expect(inFrame).toEqual(await lines(nodes));
     // Only the snapshot says what is in a part the tree has no node for.
     const unread = 'checkbox "(value hidden)" (not checked)';
@@ -115,7 +118,7 @@ describe('typed text in the name of what holds it (docs/task-browser.md, "A sign
     }
     const read = await said(browser.inspect({ full: true }));
     const refs = [...read.matchAll(/^ *(?:radio|button|checkbox|combobox) .*\[(g\d+:e\d+)\]/gm)];
-    expect(refs).toHaveLength(10);
+    expect(refs).toHaveLength(12);
     // What the captain's view says the crewmate did last names the control too.
     const did: string[] = [];
     for (const ref of refs.map((match) => match[1] as string)) {

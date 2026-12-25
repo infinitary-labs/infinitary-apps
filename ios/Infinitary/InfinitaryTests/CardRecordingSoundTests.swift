@@ -34,10 +34,12 @@ import XCTest
             for calls in 0..<16 {
                 let onCall = (0..<4).map { calls & (1 << $0) != 0 }
                 let phone = Phone()
-                let recording = MemoryCardRecording(bytes: bytes, onCall: { phone.onCall },
-                                                    ready: { phone.asked.append($0 ? "ready" : "ready mixing") },
-                                                    end: { phone.asked.append("let go") })
-                let player = recording.player
+                var recording: MemoryCardRecording? = MemoryCardRecording(
+                    bytes: bytes, onCall: { phone.onCall },
+                    ready: { phone.asked.append($0 ? "ready" : "ready mixing") }, end: { phone.asked.append("let go") })
+                let player = try XCTUnwrap(recording).player
+                // The recording is a tone, which a simulator would play on its Mac.
+                player.isMuted = true
                 let started = "sounding: \(sounding), a call on at each moment: \(onCall)"
                 func asked(_ moment: Int, _ expected: String?) {
                     XCTAssertEqual(phone.asked, onCall[moment] ? [] : expected.map { [$0] } ?? [], "moment \(moment), \(started)")
@@ -46,10 +48,13 @@ import XCTest
                 let stop = sounding ? "let go" : nil
 
                 phone.onCall = onCall[0]
-                await recording.readySound()
+                await recording?.readySound()
                 asked(0, sounding ? "ready" : "ready mixing")
 
-                window.rootViewController = UIHostingController(rootView: CardRecordingPlayer(recording: recording, play: true))
+                window.rootViewController = UIHostingController(
+                    rootView: CardRecordingPlayer(recording: try XCTUnwrap(recording), play: true))
+                // From here only the viewer keeps the recording, as in the app.
+                recording = nil
                 try await wait("The recording never started, \(started)") { player.timeControlStatus == .playing }
                 phone.onCall = onCall[1]
                 player.pause()

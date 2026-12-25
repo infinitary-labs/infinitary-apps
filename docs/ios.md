@@ -1024,8 +1024,11 @@ so it draws its last reading for a moment before the computer's;
 a page that shows while the computer is out of reach does so within 15 seconds of the computer's return.
 A panel whose page acts out of sight,
 by putting cards on Home or saying whether it shows (`PhonePanel.actsOutOfSight`),
-is handed what it missed every 15 seconds in one call,
-so such a card or tab comes up to 15 seconds late;
+keeps what it missed and is handed it in one call,
+as it shows and once a minute until then,
+so such a card comes up to a minute late;
+one whose own code keeps it off the column is handed it every 15 seconds,
+since a person waits for its tab;
 until a panel that decides for itself first says whether it shows,
 it hears each push as it lands.
 A page asks for the cards before it runs its reads again, since a board is drawn against them and no read of the board's brings them (`phoneReads`).

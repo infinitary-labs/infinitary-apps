@@ -45,10 +45,16 @@ class PhonePanelHold {
 
     companion object {
         /**
-         * How often a page that acts out of sight ([PhonePanel.actsOutOfSight]) is handed what it missed, in
-         * milliseconds: the iPhone's `handOverSeconds`.
+         * The milliseconds between the turns in which pages that act out of sight ([PhonePanel.actsOutOfSight]) are handed
+         * what they missed: the iPhone's `turnSeconds`.
          */
-        const val HAND_OVER_MS = 15_000L
+        const val TURN_MS = 15_000L
+
+        /**
+         * Whether such a page is handed what it missed in this turn: one a minute, and every turn only while its own code
+         * keeps it off the column, where a person waits for it.
+         */
+        fun handsOver(turn: Int, keepsItselfOff: Boolean): Boolean = keepsItselfOff || turn % 4 == 0
 
         /** Whether a page hears each push as it lands: in view, or until its own code first says whether it shows. */
         fun hears(sight: PhonePanelStops.Sight, said: Boolean): Boolean =

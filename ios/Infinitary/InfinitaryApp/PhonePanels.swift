@@ -78,9 +78,10 @@ import SwiftUI
             for host in pages { host.regrant() }
         }
         await read()
-        while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(PhonePanelHold.handOverSeconds))
-            for host in pages { host.catchUp() }
+        var turn = 0
+        while (try? await Task.sleep(for: .seconds(PhonePanelHold.turnSeconds))) != nil {
+            turn += 1
+            for host in pages { host.take(turn: turn) }
         }
     }
 

@@ -365,8 +365,13 @@ class PanelPage(
 
     private val hearsNow: Boolean get() = PhonePanelHold.hears(stops.sight, said != null)
 
-    /** Hands the page what it missed: as it shows, and in turn ([PhonePanelHold.HAND_OVER_MS]) where it acts out of sight. */
-    fun catchUp() {
+    /** One of the panels' turns ([PhonePanelHold.TURN_MS]): a page in view takes any reread that waited for reach. */
+    fun take(turn: Int) {
+        if (hearsNow || PhonePanelHold.handsOver(turn, keepsItselfOff = panel.ownPresence && said == false)) catchUp()
+    }
+
+    /** Hands the page what it missed. */
+    private fun catchUp() {
         if (stand != Stand.Drawn) return
         when (val due = hold.take(hearsNow, acts = card == null && panel.actsOutOfSight, inReach = session.inReach)) {
             PhonePanelHold.Due.Nothing -> Unit

@@ -163,9 +163,11 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         session.onPanelGrant = { for (page in all()) page.regrant() }
         scope.launch { delay(SETTLE_MS); patient = false }
         read()
+        var turn = 0
         while (true) {
-            delay(PhonePanelHold.HAND_OVER_MS)
-            for (page in all()) page.catchUp()
+            delay(PhonePanelHold.TURN_MS)
+            turn += 1
+            for (page in all()) page.take(turn)
         }
     }
 

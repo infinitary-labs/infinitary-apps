@@ -326,8 +326,14 @@ import SwiftUI
         return false
     }
 
-    /// Hands the page what it missed: as it shows, and in turn (`PhonePanelHold.handOverSeconds`) where it acts out of sight.
-    func catchUp() {
+    /// One of the panels' turns (`PhonePanelHold.turnSeconds`): a page in view takes any reread that waited for reach.
+    func take(turn: Int) {
+        let keepsItselfOff = panel.ownPresence && said && !decidedShown
+        if hearsNow || PhonePanelHold.handsOver(turn: turn, keepsItselfOff: keepsItselfOff) { catchUp() }
+    }
+
+    /// Hands the page what it missed.
+    private func catchUp() {
         guard stand == .drawn else { return }
         switch hold.take(hears: hearsNow, acts: card == nil && panel.actsOutOfSight, inReach: session.contact == "in-reach") {
         case .nothing: break

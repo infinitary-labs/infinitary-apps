@@ -10,9 +10,13 @@ public struct PhonePanelHold: Sendable, Equatable {
         case reread
     }
 
-    /// How often a page that acts out of sight (`PhonePanel.actsOutOfSight`) is handed what it missed, in seconds: under
-    /// the time a person waits for the tab or card such a page brings, over the few seconds iOS keeps a page's code.
-    public static let handOverSeconds = 15.0
+    /// The seconds between the turns in which pages that act out of sight (`PhonePanel.actsOutOfSight`) are handed what
+    /// they missed.
+    public static let turnSeconds = 15.0
+
+    /// Whether such a page is handed what it missed in this turn: each hand-over compiles its script again, so a page
+    /// takes one a minute, and every turn only while its own code keeps it off the column, where a person waits for it.
+    public static func handsOver(turn: Int, keepsItselfOff: Bool) -> Bool { keepsItselfOff || turn % 4 == 0 }
 
     private var held: [PhonePanelPush] = []
     private var missed = false

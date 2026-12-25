@@ -229,11 +229,26 @@ import Testing
         let approve = action("approve", label: "Approve and build", default: true)
         let card = try makeCard(actions: [abandon, critique, approve])
 
-        #expect(PhoneSwipeDecision.isCritique(critique))
-        #expect(!PhoneSwipeDecision.isCritique(approve))
+        #expect(PhoneSwipeDecision.asksSecondRead(critique))
+        #expect(!PhoneSwipeDecision.asksSecondRead(approve))
         #expect(PhoneSwipeDecision.tapDirection(for: critique, on: card) == .downward)
         #expect(PhoneSwipeDecision.tapDirection(for: approve, on: card) == .towardMain)
         #expect(PhoneSwipeDecision.tapDirection(for: abandon, on: card) == .towardOther)
+    }
+
+    /// The ask, an "advise" button on review finding cards "somewhat similar to critique": Advise sits just before the
+    /// finding's default, a tap flies the card down, and no throw presses or lists it.
+    @Test func adviseIsNeverThrownAndItsTapFliesTheCardDown() throws {
+        let leave = action("leave", label: "Leave it")
+        let advise: PhoneJSON = .object(["id": .string("advise"), "label": .string("Advise"), "advise": .bool(true)])
+        let fix = action("fix", label: "Fix it", default: true)
+        let card = try makeCard(actions: [leave, advise, fix])
+
+        #expect(PhoneSwipeDecision.footerOrder(of: card).map { $0["id"].text } == ["leave", "advise", "fix"])
+        #expect(PhoneSwipeDecision.tapDirection(for: advise, on: card) == .downward)
+        #expect(PhoneSwipeDecision.resolve(card, side: .towardMain, state: PhoneSwipeCardState()) == .pressAction(fix))
+        #expect(PhoneSwipeDecision.resolve(card, side: .towardOther, state: PhoneSwipeCardState(showsBack: true))
+            == .pressAction(leave))
     }
 
     @Test func noteCardPressesNoteOnMainAndPutsAsideOnOther() throws {

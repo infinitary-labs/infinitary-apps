@@ -1167,6 +1167,26 @@ cardRequiredActionTerminalVersion	version
 cardRequiredActionTerminalWhere	computers	
 cardRequiredActionWaits	task	
 cardRequiredActionsLead		
+cardReviewAdvice		
+cardReviewAdviceAgain		
+cardReviewAdviceBlock	model	
+cardReviewAdviceBlocked	reason	
+cardReviewAdviceDone	correct,findings,model,options,picks	
+cardReviewAdviceEarlier	model	
+cardReviewAdviceFailed		
+cardReviewAdviceFindingNo		
+cardReviewAdviceFindingPartly		
+cardReviewAdviceFindingYes		
+cardReviewAdviceNewOption	option	
+cardReviewAdviceNoModel		
+cardReviewAdvicePick	option	
+cardReviewAdvicePickedMiss	model,reason	
+cardReviewAdviceRunning	model	
+cardReviewAdviceStarted		
+cardReviewAdviceStartedWords	words	
+cardReviewAdviceStarting		
+cardReviewAdviceStopped		
+cardReviewAdviceWriteIn		
 cardReviewFinding		
 cardReviewModelAt	button,level	
 cardReviewModelAutoDetail		
@@ -1179,6 +1199,7 @@ cardReviewModelNoMenu
 cardReviewModelNoRouting		
 cardReviewModelNone		
 cardReviewModelPlanned		
+cardReviewModelReviewed		
 cardReviewModelStarted	model,review	
 cardReviewModelWith	button,model	
 cardRevisedPartsNew	count	count
@@ -4993,6 +5014,10 @@ recordClosedProgramDropped
 recordClosedProgramEnded		
 recordClosedProgramRead		
 recordClosedReleased		
+recordClosedReviewAdvice	verdict	
+recordClosedReviewAdviceAdvised		
+recordClosedReviewAdviceAnswered		
+recordClosedReviewAdviceBlocked		
 recordClosedReviewPassed	title	
 recordClosedReviewPlanBlocked		
 recordClosedReviewPlanClear		
@@ -5406,6 +5431,11 @@ recordNoteMergeWriteAnswered	call,place,status
 recordNoteMergeWriteRan	call,place	
 recordNoteMergeWriteRefused	call,why	
 recordNoteMergeWriteUnknown	call,place,why	
+recordNoteReviewAdviceCloseFailed	error	
+recordNoteReviewAdviceDidNotStart		
+recordNoteReviewAdviceFinished	correct,findings,options,picks	
+recordNoteReviewAdviceNotRun	why	
+recordNoteReviewAdviceStarted	title	
 recordNoteReviewAssessmentCloseFailed	error	
 recordNoteReviewBuildersComputer		
 recordNoteReviewCloseFailed	error	
@@ -9318,6 +9348,7 @@ shellCardNotesFirst
 shellCardResize		
 shellCardSearchAside		
 shellCardSearchAway		
+shellCardSearchAwayAdvice		
 shellCardSearchGroup		
 shellCardSearchHeld		
 shellCardSearchLabel		
@@ -9608,6 +9639,8 @@ taskOverrideDirectionTask	direction,holds,words
 taskOverrideDirectionVersion	direction,holds,words	
 taskPinPin		
 taskPinUnpin		
+taskPostureAdvice	model	
+taskPostureAdviceStarting		
 taskPostureChangesRequested	who	
 taskPostureChangesRequestedUnnamed		
 taskPostureCrashHeld		

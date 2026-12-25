@@ -110,6 +110,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         /// A plan's critique runs while its card waits off the stack for it (the Mac's `critique`), with its model once known.
         public let critique: Critique?
         public struct Critique: Decodable, Sendable { public let model: String? }
+        /// Advice on its review's findings runs while the finding card waits off the stack for it (the Mac's `advice`).
+        public let advice: Critique?
     }
     /// Only the record's read carries it from a Mac with `board-rows-slim`; its Tasks rows send null.
     public let goal: String?
@@ -117,7 +119,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public internal(set) var moves: [String: PhoneMove]?
     public let outcomeSummary: String?
     public let waitingCardId: String?
-    /// Its plan card away for its critique (the Mac's `awayCardId`): off the stack, though opening the task brings it
+    /// Its plan card away for its critique, or its review's finding card away for its advice (the Mac's `awayCardId`): off the stack, though opening the task brings it
     /// forward now. Absent from a Mac from before.
     public let awayCardId: String?
     public let answerNoteId: String?
@@ -379,7 +381,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
 public enum PhoneRowOpening: Equatable, Sendable {
     /// This card, on Home.
     case card(String)
-    /// The card of a required step put off, or a plan card away for its critique, which the Mac's `show-card` move puts
+    /// The card of a required step put off, or a card away for its critique or advice, which the Mac's `show-card` move puts
     /// up again.
     case showCard
     case record
@@ -544,7 +546,7 @@ public struct PhoneBoard: Decodable, Sendable {
            let state = task.requiredAction?.state, state == "ready" || state == "deferred" {
             return .showCard
         }
-        // A plan card away for its critique comes forward through the same move, as the Mac's row brings it.
+        // A card away for its critique or advice comes forward through the same move, as the Mac's row brings it.
         if waiting == nil, canChange, task.awayCardId != nil { return .showCard }
         func created(_ card: PhoneCard) -> Double { card.value["createdAt"].numeric ?? 0 }
         let newest = stack.reduce(nil as PhoneCard?) { newest, card in

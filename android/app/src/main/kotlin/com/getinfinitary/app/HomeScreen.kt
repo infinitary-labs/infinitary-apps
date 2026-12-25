@@ -1008,7 +1008,7 @@ internal fun CardPage(
         val kind = PhoneIntent.Kind.Choose(card.id, card.lifecycleId, card.offerId)
         return {
             CharacterReactions.pressed(card.id)
-            // A plan's Critique leaves the stage at once too: the computer sends the card away until its critique is in.
+            // Critique and Advise leave the stage at once too: the computer sends the card away until that read is in.
             session.change(kind, PhoneCardRequest.`act`, args, restore = { drafts.type(card.id, words) }, taps = true)
             drafts.type(card.id, "")
             letGo(held)

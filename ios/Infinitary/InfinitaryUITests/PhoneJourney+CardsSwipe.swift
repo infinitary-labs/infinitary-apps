@@ -9,7 +9,8 @@ import XCTest
 /// card that comes up after a throw is the card drawn under it, going round past the last, and a diagram opened during the
 /// hold stays open past its end; a card arriving while a throw's menu is parked waits, and a held card changed on the
 /// computer comes back with a not-sent line and sends nothing (INF-11143). A plan card's Critique tap reaches the
-/// computer as a critique and takes the card off the deck unanswered until the critique ends (#426, INF-16580). A note whose body has not drawn takes neither
+/// computer as a critique and takes the card off the deck unanswered until the critique ends (#426, INF-16580), and a Review finding
+/// card's Advise tap does the same as advice. A note whose body has not drawn takes neither
 /// a tap nor a throw toward its button until the body draws, and one whose body stopped keeps both (INF-14163).
 extension PhoneJourney {
     func testCardsSwipeToDecide() async throws {
@@ -187,6 +188,7 @@ extension PhoneJourney {
         try await verifySwipeHeldDeck()
         try await verifyDiscardQuestion()
         try await verifyPlanCritiqueTap()
+        try await verifyFindingAdviseTap()
         try await verifyNoteWaitsForItsBody()
     }
 
@@ -378,6 +380,39 @@ extension PhoneJourney {
         try await waitForCritiqueEnded(plan)
         throwCard(right: true, from: cardHeading(plan))
         try await waitForHomeAction("swipe-plan", expectedActionID: "approve")
+    }
+
+    /// The ask, an "advise" button on review finding cards "somewhat similar to critique": a tap sends the advice to the
+    /// computer, answers nothing and takes the card off the deck; once the advice ends the finding is back with its line.
+    private func verifyFindingAdviseTap() async throws {
+        let fixture = try await home("swipe-finding-fixture")
+        let finding = try XCTUnwrap(fixture["finding"] as? String)
+        let behind = try XCTUnwrap(fixture["behind"] as? String)
+        showCard(finding)
+        waitForShownBodyRevealed()
+        let advise = app.buttons["card-action-advise"].firstMatch
+        XCTAssertTrue(advise.waitForPresence(timeout: 10), "A Review finding card must offer Advise: \(app.debugDescription)")
+        picture("swipe-finding-advise")
+        reveal(advise); tapOnPhone(advise)
+        let pressed = try await readPhoneUntil(10, read: { try await home("swipe-finding-advice", method: "GET") }) { $0["advice"] as? String != nil }
+        XCTAssertNotNil(pressed["advice"] as? String, "The computer must receive the Advise tap as advice on the finding")
+        XCTAssertTrue(cardHeading(behind).waitForPresence(timeout: 10), "An Advise tap must bring up the card behind the finding: \(app.debugDescription)")
+        XCTAssertFalse(app.buttons["swipe-undo"].exists, "An Advise tap answers nothing, so it has no Undo")
+        let afterTap = try await swipeHomeState()
+        XCTAssertNil(afterTap.pastActions["swipe-finding"], "An Advise tap must not answer the card")
+        XCTAssertTrue(afterTap.openIds.contains("swipe-finding"), "An Advise tap must leave the card open on the computer")
+        picture("swipe-finding-advise-sent")
+
+        let ended = try await readPhoneUntil(20, read: { try await home("swipe-finding-advice", method: "GET") }) { ($0["advice"] as? String).map { $0 != "running" } == true }
+        guard let state = ended["advice"] as? String, state != "running", let line = ended["line"] as? String else {
+            XCTFail("The finding's advice must end on the computer: \(ended)")
+            return
+        }
+        showCard(finding)
+        waitForShownBodyRevealed()
+        XCTAssertTrue(app.webViews.matching(identifier: "card-body").firstMatch.staticTexts[line].waitForPresence(timeout: 10),
+                      "The finding must be back with its Advice line \"\(line)\": \(app.debugDescription)")
+        picture("swipe-finding-advise-back")
     }
 
     /// Waits until the plan's critique has ended on the computer, which then draws the card no more and puts it back on

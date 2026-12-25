@@ -446,8 +446,8 @@ class PhoneSessionTest {
         h.welcome(computer, 0, "reload")
         h.answer(computer)
         val critique = PhoneJson.obj("id" to JsonPrimitive("critique"), "label" to JsonPrimitive("Critique"), "critique" to JsonPrimitive(true))
-        assertTrue(PhoneCard.isCritique(critique))
-        assertFalse(PhoneCard.isCritique(PhoneJson.obj("id" to JsonPrimitive("approve"), "default" to JsonPrimitive(true))))
+        assertTrue(PhoneCard.asksSecondRead(critique))
+        assertFalse(PhoneCard.asksSecondRead(PhoneJson.obj("id" to JsonPrimitive("approve"), "default" to JsonPrimitive(true))))
 
         fun press() = backgroundScope.async {
             runCatching {

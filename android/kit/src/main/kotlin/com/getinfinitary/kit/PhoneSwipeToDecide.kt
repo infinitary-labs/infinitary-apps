@@ -206,8 +206,8 @@ object PhoneSwipeDecision {
             ?: others.indexOfFirst { it["id"].text == APP_DECLINE_ID }.takeIf { it >= 0 }
             ?: if (isMergeCard(card)) others.indexOfFirst { it["id"].text == MERGE_NOT_NOW_ID }.takeIf { it >= 0 } else null
 
-    /** A ready plan's Critique (#426) answers nothing, so no throw presses it; its tap sends the card away like any other. */
-    fun isCritique(action: JsonElement): Boolean = PhoneCard.isCritique(action)
+    /** A plan's Critique (#426) or a finding card's Advise answers nothing, so no throw presses it; its tap sends the card away like any other. */
+    fun asksSecondRead(action: JsonElement): Boolean = PhoneCard.asksSecondRead(action)
 
     /** Which way a tapped button flies the card off the deck. */
     fun tapDirection(action: JsonElement, card: PhoneCard): PhoneSwipeTapDirection {
@@ -252,7 +252,7 @@ object PhoneSwipeDecision {
         if (!state.revealed || state.carryHolds) return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.Unavailable)
         // The thread's foot leaves out Save secret and Bring into Secrets, so a throw from it never sends either.
         val hidden = if (state.showsBack) setOfNotNull(PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass) else emptySet()
-        val ordered = footerOrder(card).filter { it["id"].text !in hidden && !isCritique(it) }
+        val ordered = footerOrder(card).filter { it["id"].text !in hidden && !asksSecondRead(it) }
         return when (side) {
             PhoneSwipeSide.TowardMain -> {
                 val main = ordered.firstOrNull { it["default"].flag } ?: return PhoneSwipeOutcome.Resist(PhoneSwipeBlockReason.TakesATap)

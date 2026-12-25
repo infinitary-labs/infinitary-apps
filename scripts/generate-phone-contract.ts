@@ -115,7 +115,7 @@ const cardRequests = {
   drafts: "inf:cards:drafts", draft: "inf:cards:draft",
   // INF-7850 part 2: a card's file for the captain, a piece of 1 MB at a time, which the phone opens in its viewer.
   file: "inf:cards:file",
-  // A crewmate's card held for its close-out, a plan card away for its critique among them, brought forward on a tap.
+  // A crewmate's card held for its close-out, a card away for its critique or advice among them, brought forward on a tap.
   show: "inf:cards:show",
 };
 for (const channel of Object.values(cardRequests)) {

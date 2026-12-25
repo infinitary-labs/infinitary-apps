@@ -1,8 +1,13 @@
 import type { Core } from "@core/index";
 import { keepPlanShown, planCritiqueOf, withPlanCritique } from "@core/orchestrator/planCritiques";
+import {
+  keepFindingShown,
+  reviewAdviceOf,
+  withReviewAdvice,
+} from "@core/orchestrator/reviewAdvices";
 import { seedTask } from "@core/tasks/seedTask";
 import { textOf } from "@shared/cardHeadings";
-import { CRITIQUE_LINE } from "@shared/quietRevision";
+import { ADVICE_LINE, CRITIQUE_LINE } from "@shared/quietRevision";
 import { parseDocument } from "htmlparser2";
 import { clearPhoneCards } from "./phoneCrewCards";
 
@@ -334,6 +339,73 @@ export async function seedSwipePlanFixture(core: Core): Promise<Record<string, s
   return { plan: planner.title, behind: planner.behind.title };
 }
 
+const reviewer = {
+  builderId: "phone-tide-builder",
+  id: "phone-tide-reviewer",
+  cardId: "swipe-finding",
+  title: "The tide board skips the evening tide",
+  body: "<p>The board posts only the morning tide when a day has three tides.</p>",
+  behind: {
+    id: "swipe-finding-behind",
+    title: "Lend the harbor launch",
+    body: "<p>The sailing school asks for the launch on Friday.</p>",
+  },
+};
+
+/**
+ * A reviewer's Review finding card, which the computer gives Advise just before its default, raised through the same
+ * steps a reviewer's emit takes, with a card behind it, which comes up when an Advise tap takes the finding off the
+ * deck until its advice ends.
+ */
+async function seedSwipeFindingFixture(core: Core): Promise<Record<string, string>> {
+  await clearPhoneCards(core);
+  const tasks = core.services.tasks;
+  seedTask(tasks, { id: reviewer.builderId, title: "Post the tide board", status: "idle" });
+  seedTask(tasks, {
+    id: reviewer.id,
+    title: "Review: Post the tide board",
+    status: "idle",
+    parentId: reviewer.builderId,
+    shape: { kind: "review", kind_source: "host:review", basis: reviewer.builderId },
+  });
+  const declared = {
+    id: reviewer.cardId,
+    title: reviewer.title,
+    body: reviewer.body,
+    actions: [
+      { id: "leave", label: "Leave it", declines: true as const },
+      { id: "fix", label: "Fix it now", default: true },
+    ],
+  };
+  const cards = core.services.supervisor.cards;
+  const id = cards.emitCrewmateCard(
+    reviewer.id,
+    withReviewAdvice(tasks, reviewer.id, undefined, declared, declared),
+    "Review: Post the tide board",
+    "GPT-6.2 Sol",
+    "on Mac mini",
+  );
+  keepFindingShown(tasks, cards, reviewer.id, id, declared);
+  const behind = core.services.supervisor.addFirstmateCard({
+    ...reviewer.behind,
+    actions: [
+      { id: "not-now", label: "Not now", declines: true },
+      { id: "lend", label: "Lend her", default: true },
+    ],
+  });
+  seededCardIds.set(
+    core,
+    new Map([
+      [reviewer.cardId, id],
+      [reviewer.behind.id, behind],
+    ]),
+  );
+  cards.closeOut({ kind: "crewmate", taskId: reviewer.id }, "idle");
+  cards.closeOut({ kind: "firstmate" }, "turn-end");
+  cards.flushBroadcast();
+  return { finding: reviewer.title, behind: reviewer.behind.title };
+}
+
 /** A note whose script loops as it loads, so its body never draws and the phone offers Retry in its place. */
 async function seedSwipeStoppedNoteFixture(core: Core): Promise<Record<string, string>> {
   await clearPhoneCards(core);
@@ -352,30 +424,50 @@ async function seedSwipeStoppedNoteFixture(core: Core): Promise<Record<string, s
 }
 
 /**
+ * The words of the app's own line a seeded card's body holds now, such as its Critique line, which the phone shows in
+ * the body once it draws that version.
+ */
+function hostLine(core: Core, cardId: string, pattern: RegExp): string | null {
+  const id = seededCardIds.get(core)?.get(cardId);
+  const element = id
+    ? pattern.exec(core.services.supervisor.cards.get(id)?.body ?? "")?.[0]
+    : undefined;
+  // textOf joins a node's children with a space, so the empty dot before the words leaves blanks the phone never shows.
+  return element
+    ? parseDocument(element, { decodeEntities: true })
+        .children.map(textOf)
+        .join("")
+        .replace(/\s+/g, " ")
+        .trim()
+    : null;
+}
+
+/** The finding card's advice as the computer recorded it: its state once an Advise press arrived, else none, and its line. */
+function swipeFindingAdvice(core: Core): { advice: string | null; line: string | null } {
+  const id = seededCardIds.get(core)?.get(reviewer.cardId) ?? "";
+  const builder = core.services.tasks.get(reviewer.builderId);
+  return {
+    advice: reviewAdviceOf(builder, id)?.run?.state ?? null,
+    line: hostLine(core, reviewer.cardId, ADVICE_LINE),
+  };
+}
+
+/**
  * The planner's critique as the computer recorded it: its state once a Critique press arrived, else none, and the
  * words of the Critique line the plan card's body holds now, which the phone shows in the body once it draws that
  * version.
  */
 function swipePlanCritique(core: Core): { critique: string | null; line: string | null } {
-  const id = seededCardIds.get(core)?.get(planner.cardId);
-  const body = id ? core.services.supervisor.cards.get(id)?.body : undefined;
-  const element = body ? CRITIQUE_LINE.exec(body)?.[0] : undefined;
   return {
     critique: planCritiqueOf(core.services.tasks.get(planner.id))?.run?.state ?? null,
-    // textOf joins a node's children with a space, so the empty dot before the words leaves blanks the phone never shows.
-    line: element
-      ? parseDocument(element, { decodeEntities: true })
-          .children.map(textOf)
-          .join("")
-          .replace(/\s+/g, " ")
-          .trim()
-      : null,
+    line: hostLine(core, planner.cardId, CRITIQUE_LINE),
   };
 }
 
 /**
  * Handles `POST swipe-decide-fixture`, `POST swipe-deck-order-fixture`, `POST swipe-held-deck-fixture`,
  * `POST swipe-held-arrival`, `POST swipe-held-change`, `POST swipe-plan-fixture`, `GET swipe-plan-critique`,
+ * `POST swipe-finding-fixture`, `GET swipe-finding-advice`,
  * `POST swipe-stopped-note-fixture` and `GET swipe-decide-state` for the `cards-swipe` journey part.
  */
 export async function phoneSwipeCommand(core: Core, route: string): Promise<unknown> {
@@ -431,6 +523,8 @@ export async function phoneSwipeCommand(core: Core, route: string): Promise<unkn
   if (route === "POST swipe-plan-fixture") return await seedSwipePlanFixture(core);
   if (route === "POST swipe-stopped-note-fixture") return await seedSwipeStoppedNoteFixture(core);
   if (route === "GET swipe-plan-critique") return swipePlanCritique(core);
+  if (route === "POST swipe-finding-fixture") return await seedSwipeFindingFixture(core);
+  if (route === "GET swipe-finding-advice") return swipeFindingAdvice(core);
   if (route === "GET swipe-decide-state") {
     const cards = core.services.supervisor.cards;
     const ids = seededCardIds.get(core) ?? new Map<string, string>();

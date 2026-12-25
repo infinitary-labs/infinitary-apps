@@ -10,6 +10,7 @@ import com.getinfinitary.kit.StandInComputer
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.text
+import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -43,7 +44,8 @@ class PhoneArrivalDrawsTest : PhoneScreenFixture() {
         val computer = StandInComputer(served)
         val saved = PreferencesSaved(context)
         PhoneSwipeToDecide.save(swipe, saved)
-        val session = inReach(computer, appearance = PhoneAppearance(saved), drawn = { drawn += it })
+        // `settle` moves only the main looper, so a message decoded on another thread could land after it and be counted.
+        val session = inReach(computer, appearance = PhoneAppearance(saved), decoding = Dispatchers.Main, drawn = { drawn += it })
         until { session.taskBoard.value != null }
         // The shown card reads its thread once it shows, and that answer draws it, so it lands before anything is counted.
         settle()

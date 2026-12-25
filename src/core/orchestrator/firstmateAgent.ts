@@ -22,7 +22,6 @@ import { withSeatWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { CoreDispatch } from "../dispatcher";
 import type { MessageFile } from "../overflow";
-import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import type { ModelSession, SessionEvent } from "../session/session";
 import { type AskRecord, askReceipt, FEEDBACK_FROM_APP_VIA } from "../storage/askStore";
 import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
@@ -1445,18 +1444,7 @@ export class FirstmateAgent {
     // served and closes once its asks, inbox rows and effects are settled.
     this.decisions.begin({
       tag: "fm",
-      producer: {
-        actor: "firstmate",
-        role: "firstmate",
-        model: session.modelRef() ?? null,
-        accountId: this.seat.boundAccountId ?? null,
-        thinkingLevel,
-      },
-      contract: {
-        version: FIRSTMATE_CONTRACT_VERSION,
-        promptSha: this.seat.promptSha ?? firstmatePromptSha(),
-        toolsSha: this.seat.toolsSha,
-      },
+      ...this.seat.decisionStamp(session, thinkingLevel),
       input,
     });
     this.options.broadcastEvent({ type: "firstmate_state", busy: true });

@@ -12,6 +12,7 @@ import { backendForProvider, catalogEntry } from "@shared/providers";
 import { clockTime, type QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
 import type { ServedSequences } from "../personal/sequencesSkill";
+import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import type {
   ModelSession,
@@ -24,6 +25,7 @@ import type {
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmatePaused } from "../storage/settingsStore";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
+import type { BeginDecision } from "./decisionCapture";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
 import {
   crewOnlyFirstmate,
@@ -50,6 +52,7 @@ import type { SeatMoveReason, SeatMover, WakeSeat } from "./noticeWakes";
 import {
   ALLOWANCE_CHECKING_WORDS,
   allowanceCheckedWords,
+  type FirstmateThinkingLevel,
   firstmateContractStamp,
   type SeatBackend,
   type SeatBinding,
@@ -322,6 +325,27 @@ export class FirstmateSeat {
   /** Peek for Observe: the model this rolling session is on. */
   modelRef(): { provider: string; id: string } | null {
     return this.session?.modelRef() ?? this.options.settings.getFirstmateModel();
+  }
+
+  /** Who decides in a turn this seat serves, and the contract it is served under. */
+  decisionStamp(
+    session: ModelSession,
+    thinkingLevel: FirstmateThinkingLevel,
+  ): Pick<BeginDecision, "producer" | "contract"> {
+    return {
+      producer: {
+        actor: "firstmate",
+        role: "firstmate",
+        model: session.modelRef() ?? null,
+        accountId: this.boundAccountId ?? null,
+        thinkingLevel,
+      },
+      contract: {
+        version: FIRSTMATE_CONTRACT_VERSION,
+        promptSha: this.promptSha ?? firstmatePromptSha(),
+        toolsSha: this.toolsSha,
+      },
+    };
   }
 
   sessionFile(): string | null {

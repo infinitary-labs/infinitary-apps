@@ -43,7 +43,7 @@ const QUESTION = {
   continues: true,
   actions: [
     { id: "run", label: "Run it", default: true },
-    { id: "not-now", label: "Not now", declines: true },
+    { id: "not-now", label: "Not now", declines: true as const },
   ],
 };
 /** The captain's words, as #1318 put them. */

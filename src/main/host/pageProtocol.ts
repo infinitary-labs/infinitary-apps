@@ -987,19 +987,25 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
     }
   };
 
+  /** The captain's mouse buttons held now. */
+  const buttonsHeld = new Set<string>();
+
+  const movePointer = ({ x, y }: { x: number; y: number }) =>
+    send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+
   /**
-   * Moves the pointer to a point, and answers once what is there has it. The
-   * browser sends the pointer to a frame from another site by the layout it
-   * last put together, so for a moment after such a frame appears the pointer
-   * goes to the document around it, and a press there is lost though the
-   * browser answers it. The frame under the point says whether the pointer
-   * is over it, and the move goes again until it is. Answers that frame's
-   * session, or none when the page's own document is there.
+   * Answers once what is at a point has the pointer, which was just moved
+   * there. The browser sends the pointer to a frame from another site by the
+   * layout it last put together, so for a moment after such a frame appears
+   * the pointer goes to the document around it, and a press there is lost
+   * though the browser answers it. The frame under the point says whether the
+   * pointer is over it, and the move goes again until it is, for at most
+   * `AIM_WAIT_MS`. Answers that frame's session, or none when the page's own
+   * document is there.
    */
-  const aim = async (point: { x: number; y: number }): Promise<string | undefined> => {
-    const move = () => send("Input.dispatchMouseEvent", { type: "mouseMoved", ...point });
-    await move();
+  const reached = async (point: { x: number; y: number }): Promise<string | undefined> => {
     if (frames.sessions().length === 0) return undefined;
+    const end = Date.now() + AIM_WAIT_MS;
     // A frame that went away meanwhile has nothing to aim at.
     const under = await frames.under(point).catch(() => undefined);
     if (!under) return undefined;
@@ -1015,12 +1021,38 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         (answer) => answer.result?.value === true,
         () => true,
       );
-    const end = Date.now() + AIM_WAIT_MS;
     while (!(await over()) && Date.now() < end) {
       await new Promise((resolve) => setTimeout(resolve, 20));
-      await move();
+      if (Date.now() < end) await movePointer(point);
     }
     return under;
+  };
+
+  /** Moves the pointer to a point, and answers as `reached` does. */
+  const aim = async (point: { x: number; y: number }): Promise<string | undefined> => {
+    await movePointer(point);
+    return reached(point);
+  };
+
+  /**
+   * Waits until the captain's press would land, before it is sent. A page
+   * stopped on a dialog answers nothing, so the wait has its own end. A press
+   * while another button is held, or the later ones of a double click, go
+   * where the pointer already is: a move sent then would say no button is held.
+   */
+  const aimPress = async (input: HostBrowserInput): Promise<void> => {
+    if (input.kind !== "pointer" || input.type === "move") return;
+    if (input.type === "up") {
+      buttonsHeld.delete(input.button);
+      return;
+    }
+    const alone = buttonsHeld.size === 0;
+    buttonsHeld.add(input.button);
+    if (!alone || input.clickCount !== 1) return;
+    await Promise.race([
+      reached(input).catch(() => undefined),
+      new Promise((resolve) => setTimeout(resolve, AIM_WAIT_MS)),
+    ]);
   };
 
   /**
@@ -1267,6 +1299,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         // the captain holds the browser, once its documents hear so.
         if (pressed) await state.holding.queue;
         if (pressed) await page.grants.allowWrites(originOf(page.url())).catch(() => undefined);
+        await aimPress(input);
         if (watched) since = { wrote: copying.wrote, began: copying.began, copied: copying.copied };
         if (input.kind === "pointer" && input.button === "right" && input.type === "down") {
           copying.menu = false;

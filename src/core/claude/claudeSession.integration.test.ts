@@ -306,15 +306,23 @@ describe("the client's own turns, measured on the real client", () => {
           return session.steer(steer);
         });
     });
-    await session.prompt("Run the checks.");
-    await vi.waitUntil(() => heard.length > 0, { timeout: 10_000 });
-    expect(moved).toBe(true);
-    expect(heard).toEqual([{ finished: false }]);
-    writeFileSync(release, "");
-    await announced;
-    expect(readFileSync(finished, "utf8")).toBe("ok\n");
-    session.dispose();
-    await session.closed();
+    try {
+      const turn = session.prompt("Run the checks.");
+      // Closing the session after a failed wait rejects this too; a good case awaits it below.
+      turn.catch(() => {});
+      await vi.waitUntil(() => heard.length > 0, { timeout: 10_000 });
+      expect(moved).toBe(true);
+      expect(heard).toEqual([{ finished: false }]);
+      writeFileSync(release, "");
+      await announced;
+      await turn;
+      expect(readFileSync(finished, "utf8")).toBe("ok\n");
+    } finally {
+      // Its shell loops until this file is there, so a failed case ends it too.
+      writeFileSync(release, "");
+      session.dispose();
+      await session.closed();
+    }
   });
 
   it("reports that turn as a continuation, which a steer joins", async () => {

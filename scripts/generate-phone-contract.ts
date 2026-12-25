@@ -20,7 +20,7 @@ const requests = {
   converse: "inf:converse", lastTurn: "inf:conversation:last-turn", board: "inf:tasks:board",
   // INF-6366: the strip's rounds and the Conversation, a page at a time (docs/ios.md, "Talk and tasks").
   conversation: "inf:conversation:thread",
-  detail: "inf:tasks:detail", search: "inf:tasks:search", crew: "inf:tasks:crewmate",
+  detail: "inf:tasks:detail", search: "inf:tasks:search", asks: "inf:tasks:asks", crew: "inf:tasks:crewmate",
   live: "inf:tasks:crewmate:live", result: "inf:tasks:crewmate:result",
   run: "inf:task:run", pin: "inf:task:pin", steer: "inf:task:steer", interrupt: "inf:task:interrupt",
   notifications: "inf:settings:notifications:get",
@@ -254,6 +254,9 @@ try {
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${androidSystemChange}.md`))) throw new Error(`No contract change ${androidSystemChange}`);
   const phoneSceneLevelChange = "phone-scene-level";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${phoneSceneLevelChange}.md`))) throw new Error(`No contract change ${phoneSceneLevelChange}`);
+  // The Tasks tab offers Your asks only from a home that lists this change (docs/ios.md, "Your asks").
+  const taskAsksReadChange = "task-asks-read";
+  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${taskAsksReadChange}.md`))) throw new Error(`No contract change ${taskAsksReadChange}`);
   // The phone's Report sheet reads and sends a report only through a home that lists this change.
   const outputReportChange = "output-report";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${outputReportChange}.md`))) throw new Error(`No contract change ${outputReportChange}`);
@@ -437,6 +440,7 @@ public enum PhoneContract {
     public static let connectionPort = ${CONNECTION_PORT}
     public static let homeAddedAddresses = ${JSON.stringify(homeAddedAddressesChange)}
     public static let planStepsInBody = ${JSON.stringify(planStepsInBodyChange)}
+    public static let taskAsksRead = ${JSON.stringify(taskAsksReadChange)}
     public static let outputReport = ${JSON.stringify(outputReportChange)}
     public static let cardLinks = ${JSON.stringify(cardLinksChange)}
     public static let cardLinkInput = ${JSON.stringify(cardLinkInputChange)}
@@ -700,7 +704,7 @@ public enum PhoneContract {
       cardLabelFacts: cardLabelFactsChange,
       pastCardFiles: pastCardFilesChange,
       planStepsInBody: planStepsInBodyChange,
-      androidSystem: androidSystemChange, phoneSceneLevel: phoneSceneLevelChange, outputReport: outputReportChange,
+      androidSystem: androidSystemChange, phoneSceneLevel: phoneSceneLevelChange, taskAsksRead: taskAsksReadChange, outputReport: outputReportChange,
       cardLinks: cardLinksChange, cardLinkInput: cardLinkInputChange,
     }).map(([name, value]) => ktConst(name, value)),
     `    const val shareLinks = ${CARD_LINK_ALLOWANCE.links}`,

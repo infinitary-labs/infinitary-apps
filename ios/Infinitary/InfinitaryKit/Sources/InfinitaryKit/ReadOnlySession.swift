@@ -107,6 +107,12 @@ import Observation
     public private(set) var sceneGeneration = 0
     @ObservationIgnored private var sceneObservations = false
     public private(set) var workRevision = 0
+    /// Your asks (docs/ios.md, "Your asks"): whether the computer has the read, which gives the Tasks tab its switch, and
+    /// its last answer, kept while Your asks is away so it draws at once on return.
+    public private(set) var homeListsAsks = false
+    public private(set) var taskAsks: PhoneTaskAsks?
+    /// Moves when the computer says the answer changed with no board push saying so.
+    @ObservationIgnored private var asksMoved = 0
     /// Runs once for each Secrets change the home announces and each time contact comes back, so this phone reads its
     /// approvals again (`PhoneSecrets.changed`). It is called here, never through a view: SwiftUI drops a `.task(id:)`
     /// restart when its id moves twice in one frame, and the last of several changes that arrived together went unread.
@@ -428,6 +434,19 @@ import Observation
         await followers.follow(poll: poll, read: read)
     }
 
+    /// Reads Your asks while its caller shows it: at each reach, then at most every two seconds while the board or the
+    /// computer's own word says it moved, which is as often as the computer builds a new answer.
+    public func followAsks() async {
+        var answered: [Int]?
+        await follow(poll: .seconds(2)) { [weak self] in
+            guard let self, self.homeListsAsks else { return }
+            let current = [self.reaches, self.syncedBoard?.seq ?? -1, self.asksMoved]
+            guard current != answered, let answer = try? await self.request(.asks, as: PhoneTaskAsks.self) else { return }
+            answered = current
+            if self.taskAsks?.seq != answer.seq { self.taskAsks = answer }
+        }
+    }
+
     @ObservationIgnored private var reaches = 0
     /// When the computer was last heard, on the clock the deadlines use.
     @ObservationIgnored private var heard: ContinuousClock.Instant?
@@ -731,6 +750,7 @@ import Observation
     private func clearContent() {
         computers = []
         held = nil; boardAwaitsRead = false
+        taskAsks = nil
         syncedCards = []; activity = []; syncedBoard = nil; syncedTurn = nil; notice = nil; firstmateBusy = false; firstmateObserved = false; firstmateFolding = false
         syncedThreads = [:]; pastCards = []; showCardID = nil; threadRevisions = [:]; seenCards = []
         stripPage = nil; stripReadAt = nil; stripFocus = nil; conversationReadable = true
@@ -1344,6 +1364,7 @@ import Observation
             homeTakesUsage = homeMajor >= PhoneContract.phoneDiagnosticsSince
                 || homeChanges.contains(PhoneDiagnosticEvent.change)
             homeTakesSignInReturn = folded || homeChanges.contains(PhoneGoogleWords.signInReturn)
+            homeListsAsks = homeChanges.contains(PhoneContract.taskAsksRead)
             homeLeavesClosed = folded || homeChanges.contains(PhoneContract.boardWithoutClosed)
             homeReadsSkips = homeChanges.contains(PhoneContract.cardAnswerSkipped)
             homeKeepsDrafts = homeChanges.contains(PhoneContract.cardDrafts)
@@ -1490,6 +1511,7 @@ import Observation
                 if type == "user_turn" || type == "firstmate_reply" {
                     try await refresh(PhoneRequest.lastTurn.rawValue, on: socket)
                 }
+                if type == "task_asks" { asksMoved += 1 }
                 if ["task_changed", "task_event", "turn_end", "tool_execution_end"].contains(type) {
                     if holding { held?.work = true } else { workRevision += 1 }
                 }

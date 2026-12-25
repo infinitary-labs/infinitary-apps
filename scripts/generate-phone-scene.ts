@@ -7,7 +7,7 @@ import type { TaskPlanItem } from "../src/shared/taskPlan.ts";
 import type { TaskDetail, TaskView } from "../src/shared/tasks.ts";
 import { BATCH_GATE } from "../src/shared/batchGate.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
-import type { PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
+import type { PanelTaskAsks, PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
 import { ANDROID_APP_FIXTURES, ANDROID_ASSETS, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
 
@@ -45,6 +45,14 @@ type BoardMoves = {
   boardMenuOf(task: PanelTaskRow, lane: string, context: unknown): unknown[];
   boardMoveOf(task: PanelTaskRow, from: string, target: string, context: unknown): unknown;
   dropAskOf(key: string, effects: unknown): unknown;
+};
+/** The parts of the Mac board's Your asks (src/panels/now/boardAsks.ts) this reads. */
+type BoardAsks = {
+  boardAsksOf(read: PanelTaskAsks, board: PanelTaskBoard, filter: { query: string; projectId: string | null; tag: string | null },
+    open: ReadonlySet<string>): Array<{
+      ask: { id: string }; words: string; done: number; tasks: readonly unknown[];
+      lines: Array<{ kind: "task"; task: PanelTaskRow; release: string; folded: boolean } | { kind: "done"; count: number; open: boolean; keys: string }>;
+    }>;
 };
 type BoardTiles = { boardLaneOf(task: PanelTaskRow): string | null };
 
@@ -93,6 +101,7 @@ try {
   const { recordStartOf } = await runner.import<typeof import("../src/shared/recordStart.ts")>(join(REPO_ROOT, "src/shared/recordStart.ts"));
   const { taskWaitStatus } = await runner.import<typeof import("../src/shared/taskWaits.ts")>(join(REPO_ROOT, "src/shared/taskWaits.ts"));
   const { boardMenuOf, boardMoveOf, dropAskOf, moveContextOf } = await runner.import<BoardMoves>(join(REPO_ROOT, "src/panels/now/boardMoves.ts"));
+  const { boardAsksOf } = await runner.import<BoardAsks>(join(REPO_ROOT, "src/panels/now/boardAsks.ts"));
   const { boardLaneOf } = await runner.import<BoardTiles>(join(REPO_ROOT, "src/panels/now/boardTiles.ts"));
   const { taskMovesOf } = await runner.import<typeof import("../src/shared/taskMoves.ts")>(join(REPO_ROOT, "src/shared/taskMoves.ts"));
   const { rowControlsOf, rowStartOf } = await runner.import<{
@@ -160,6 +169,7 @@ try {
     "ios/Infinitary/InfinitaryTests/PhoneCrewWeb.generated.json": crewWebReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskFacts.generated.json": taskFactReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskList.generated.json": taskListReadings(),
+    "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneAskList.generated.json": taskAskReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneTaskRecord.generated.json": taskRecordReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneRowMoves.generated.json": taskMoveReadings(),
     "ios/Infinitary/InfinitaryKit/Tests/InfinitaryKitTests/Fixtures/PhoneCardDeparture.generated.json": departureReadings(),
@@ -723,6 +733,71 @@ try {
         held: cards.filter((card) => holdsBack(card, focus, taskProjects)).map((card) => card.id),
         beforeBoard: cards.filter((card) => holdsBack(card, focus, null)).map((card) => card.id) })),
     };
+  }
+  /**
+   * The Mac board's Your asks over one answer of the read (`boardAsksOf`, docs/task-board.md, "Your asks"), for the
+   * phones' Tasks tab to replay: which asks the project, the tag and the words keep, their order, each line and its
+   * note, and the done fold closed and open.
+   */
+  function taskAskReadings() {
+    const { now, min, project, row, started, idle, running, flags, done } = boardRows();
+    const tag = (name: string) => ({ id: `tag-${name}`, name, by: "captain" as const });
+    const waitsOn = (key: string, waitChain: Record<string, unknown>) => ({ blockedBy: [key], waitChain });
+    const tasks = [
+      row(3101, "Give each computer its hours", { ...started(60), ...idle("dependency"), ...waitsOn("INF-3107", { on: "INF-3107", end: "INF-3108" }) }),
+      row(3102, "Read the clock once", { ...waitsOn("INF-3101", { on: "INF-3101" }), ...flags(true, false) }),
+      row(3103, "Plan the working hours", { ...done(50), tags: [tag("hours")] }),
+      row(3104, "Show disk space on each row", { startPolicy: "on-request", projectId: "p-har" }),
+      row(3105, "Pick the row's height", { ...started(20), ...idle("captain"), waitingCardId: "card-3105" }),
+      row(3106, "Draw the compact row", { ...started(90), ...running }),
+      row(3107, "Move the clock to one owner", { ...started(30), ...idle("inactive"), waitChain: { on: "INF-3108", update: true } }),
+      row(3108, "Ship the clock", { ...done(5), closedReason: "merged" }),
+      row(3109, "Keep secrets across restarts", { ...done(40), closedReason: "merged" }),
+      row(3110, "Name the approving computer", { ...done(30), closedReason: "merged" }),
+      row(3111, "Paint the harbour map", { ...done(25), closedReason: "merged", projectId: "p-har" }),
+      row(3112, "Print the harbour map", { ...done(24), closedReason: "merged", projectId: "p-har" }),
+      row(3113, "Try the old layout", { status: "dropped", closedReason: "dropped", closedAt: now - 9 * min }),
+    ];
+    // Merged work the board no longer lists rides the read itself.
+    const kept = [row(3001, "Prompts reach the controlling window", { ...done(12000), closedReason: "merged" })];
+    const build = (holds: boolean, lacking: string[] = []) => ({ kind: "build" as const, holds, version: "0.8.21-alpha.247", lacking });
+    const asks = {
+      seq: 7, at: now, tasks: kept,
+      asks: [
+        { id: "ask-hours", at: now - 300 * min, words: "tell me which hours a computer takes work", taskIds: ["t-3103", "t-3101", "t-3102"] },
+        { id: "ask-rows", at: now - 200 * min, words: "I want the computers panel’s rows redrawn, with disk space", cut: true as const,
+          taskIds: ["t-3104", "t-3105", "t-3106", "t-3107", "t-3113"] },
+        { id: "ask-secrets", at: now - 100 * min, words: "make secrets work from any computer", taskIds: ["t-3001", "t-3109", "t-3110", "t-3108"] },
+        { id: "ask-map", at: now - 400 * min, words: "a map of the harbour", taskIds: ["t-3111", "t-3112", "t-3103"] },
+        { id: "ask-gone", at: now - 50 * min, words: "an ask whose work the board does not hold", taskIds: ["t-9999", "t-3113"] },
+      ],
+      releases: { "t-3001": build(false), "t-3109": build(true), "t-3110": build(true, ["MacBook Pro", "Studio"]),
+        "t-3111": { kind: "tag" as const, tag: "v1.4.0" }, "t-3112": { kind: "tag" as const, tag: null } },
+    };
+    const board = { at: now, tasks, projects: [project("p-inf", "INF", "Infinitary", "infinitary"), project("p-har", "HAR", "Harbour", "harbour")] };
+    const read = (name: string, query = "", projectId: string | null = null, tagId: string | null = null, open: string[] = []) => ({
+      name, query, project: projectId, tag: tagId, open,
+      rows: boardAsksOf(asks as unknown as PanelTaskAsks, board as unknown as PanelTaskBoard, { query, projectId, tag: tagId }, new Set(open))
+        .map((shown) => ({ id: shown.ask.id, words: shown.words, done: shown.done, total: shown.tasks.length,
+          lines: shown.lines.map((line) => {
+            if (line.kind === "done") return { fold: line.count, open: line.open, keys: line.keys };
+            const status = taskStatusOf(line.task as never, now);
+            return { key: line.task.key, mark: status.mark, folded: line.folded,
+              note: [taskStatusLabel(status), line.release].filter(Boolean).join(" · ") };
+          }) })),
+    });
+    return { now, board: { seq: 1, ...board }, asks, readings: [
+      read("every ask, folds closed"),
+      read("every fold open", "", null, null, ["ask-hours", "ask-rows", "ask-secrets", "ask-map"]),
+      read("an ask's own words", "PANEL'S ROWS"),
+      read("a task's title", "clock"),
+      read("a task's key", "inf-3112"),
+      read("a focused project", "", "p-har"),
+      read("a focused project and words only another project's task holds", "height", "p-har"),
+      read("a pressed tag", "", null, "tag-hours"),
+      read("no tag", "", null, "none"),
+      read("words nothing holds", "submarine"),
+    ] };
   }
   function taskListReadings() {
     const { now, min, project, row, started, idle, running, flags, done } = boardRows();

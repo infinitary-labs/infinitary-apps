@@ -72,6 +72,7 @@ object PhoneContract {
     const val planStepsInBody = "plan-steps-in-body"
     const val androidSystem = "android-system"
     const val phoneSceneLevel = "phone-scene-level"
+    const val taskAsksRead = "task-asks-read"
     const val outputReport = "output-report"
     const val cardLinks = "card-links"
     const val cardLinkInput = "card-link-input"
@@ -134,6 +135,7 @@ enum class PhoneRequest(val raw: String) {
     `conversation`("inf:conversation:thread"),
     `detail`("inf:tasks:detail"),
     `search`("inf:tasks:search"),
+    `asks`("inf:tasks:asks"),
     `crew`("inf:tasks:crewmate"),
     `live`("inf:tasks:crewmate:live"),
     `result`("inf:tasks:crewmate:result"),

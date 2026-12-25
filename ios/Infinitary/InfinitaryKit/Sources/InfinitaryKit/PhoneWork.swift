@@ -148,6 +148,14 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public struct StartNotice: Decodable, Sendable { public let reason: String; public let retries: Bool? }
     public let waitingCardMerges: Bool?
     public let blockedSince: [String: Double]?
+    /// Where its lone wait on other work stops (`taskViewSchema.waitChain`), which Your asks names (`PhoneTaskFacts.waitChainWords`).
+    public let waitChain: WaitChain?
+    public struct WaitChain: Decodable, Sendable {
+        public let on: String
+        public let end: String?
+        public let until: Double?
+        public let update: Bool?
+    }
     public let model: String?
     public let delivery: Delivery?
     public let activityLog: [ActivityRow]?

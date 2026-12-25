@@ -64,6 +64,7 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
   Responde una tarjeta en el teléfono como lo harías en tu computadora.
 - **Tareas** enumera tus tareas en los mismos grupos que tu computadora, como **Esperándote**, **Trabajando** y **En cola**.
   Toca una tarea para abrir su tarjeta o su registro, donde puedes iniciarla o continuarla.
+  Arriba, **Tus peticiones** enumera cada mensaje tuyo que inició trabajo, el más reciente primero, con sus tareas debajo; toca una tarea para abrir su registro, o la línea de terminadas para verlas.
 - **Actividad** muestra lo que pasó, lo más reciente abajo.
 
 Cuando tus paneles están activados, una cuarta pestaña, **Paneles**, los muestra uno debajo de otro.

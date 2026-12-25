@@ -67,6 +67,7 @@ public enum PhoneContract {
     public static let connectionPort = 47623
     public static let homeAddedAddresses = "home-added-addresses"
     public static let planStepsInBody = "plan-steps-in-body"
+    public static let taskAsksRead = "task-asks-read"
     public static let outputReport = "output-report"
     public static let cardLinks = "card-links"
     public static let cardLinkInput = "card-link-input"
@@ -121,6 +122,7 @@ public enum PhoneRequest: String, Sendable {
     case conversation = "inf:conversation:thread"
     case detail = "inf:tasks:detail"
     case search = "inf:tasks:search"
+    case asks = "inf:tasks:asks"
     case crew = "inf:tasks:crewmate"
     case live = "inf:tasks:crewmate:live"
     case result = "inf:tasks:crewmate:result"

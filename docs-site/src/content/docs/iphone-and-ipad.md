@@ -64,6 +64,7 @@ With two projects or more, **Filter** at the right of the top bar focuses the ph
   Answer a card on the phone as you would on your computer.
 - **Tasks** lists your tasks in the same groups as your computer, such as **Waiting on you**, **Working** and **Queued**.
   Tap a task to open its card or its record, where you can start or continue it.
+  At its top, **Your asks** lists each of your messages that started work, newest first, with its tasks under it; tap a task to open its record, or the done line to see finished ones.
 - **Activity** shows what happened, newest at the bottom.
 
 When your panels are on, a fourth tab, **Panels**, shows them one under another.

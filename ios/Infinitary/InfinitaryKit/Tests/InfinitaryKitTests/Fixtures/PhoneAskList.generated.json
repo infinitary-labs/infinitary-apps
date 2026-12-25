@@ -1,0 +1,1303 @@
+{
+  "now": 1793984400000,
+  "board": {
+    "seq": 1,
+    "at": 1793984400000,
+    "tasks": [
+      {
+        "id": "t-3101",
+        "key": "INF-3101",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Give each computer its hours",
+        "goal": null,
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [
+          "INF-3107"
+        ],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793990460000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793980800000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "inactive",
+          "reason": "dependency"
+        },
+        "waitChain": {
+          "on": "INF-3107",
+          "end": "INF-3108"
+        }
+      },
+      {
+        "id": "t-3102",
+        "key": "INF-3102",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Read the clock once",
+        "goal": null,
+        "priority": 2,
+        "status": "open",
+        "activity": null,
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": true,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [
+          "INF-3101"
+        ],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793990520000,
+        "updatedAt": 1793984340000,
+        "startedAt": null,
+        "closedAt": null,
+        "waitChain": {
+          "on": "INF-3101"
+        }
+      },
+      {
+        "id": "t-3103",
+        "key": "INF-3103",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Plan the working hours",
+        "goal": null,
+        "priority": 2,
+        "status": "done",
+        "activity": null,
+        "closedReason": "landed",
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793990580000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793978400000,
+        "closedAt": 1793981400000,
+        "tags": [
+          {
+            "id": "tag-hours",
+            "name": "hours",
+            "by": "captain"
+          }
+        ]
+      },
+      {
+        "id": "t-3104",
+        "key": "INF-3104",
+        "projectId": "p-har",
+        "parentId": null,
+        "kind": "work",
+        "title": "Show disk space on each row",
+        "goal": null,
+        "priority": 2,
+        "status": "open",
+        "activity": null,
+        "closedReason": null,
+        "startPolicy": "on-request",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793990640000,
+        "updatedAt": 1793984340000,
+        "startedAt": null,
+        "closedAt": null
+      },
+      {
+        "id": "t-3105",
+        "key": "INF-3105",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Pick the row's height",
+        "goal": null,
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": "card-3105",
+        "createdAt": 1793990700000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793983200000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "inactive",
+          "reason": "captain"
+        }
+      },
+      {
+        "id": "t-3106",
+        "key": "INF-3106",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Draw the compact row",
+        "goal": null,
+        "priority": 2,
+        "status": "active",
+        "activity": "running",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793990760000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793979000000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "active",
+          "reason": "turn"
+        }
+      },
+      {
+        "id": "t-3107",
+        "key": "INF-3107",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Move the clock to one owner",
+        "goal": null,
+        "priority": 2,
+        "status": "active",
+        "activity": "idle",
+        "closedReason": null,
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": "crewmate",
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793990820000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793982600000,
+        "closedAt": null,
+        "workPosture": {
+          "state": "inactive",
+          "reason": "inactive"
+        },
+        "waitChain": {
+          "on": "INF-3108",
+          "update": true
+        }
+      },
+      {
+        "id": "t-3108",
+        "key": "INF-3108",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Ship the clock",
+        "goal": null,
+        "priority": 2,
+        "status": "done",
+        "activity": null,
+        "closedReason": "merged",
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793990880000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793983800000,
+        "closedAt": 1793984100000
+      },
+      {
+        "id": "t-3109",
+        "key": "INF-3109",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Keep secrets across restarts",
+        "goal": null,
+        "priority": 2,
+        "status": "done",
+        "activity": null,
+        "closedReason": "merged",
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793990940000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793979600000,
+        "closedAt": 1793982000000
+      },
+      {
+        "id": "t-3110",
+        "key": "INF-3110",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Name the approving computer",
+        "goal": null,
+        "priority": 2,
+        "status": "done",
+        "activity": null,
+        "closedReason": "merged",
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793991000000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793980800000,
+        "closedAt": 1793982600000
+      },
+      {
+        "id": "t-3111",
+        "key": "INF-3111",
+        "projectId": "p-har",
+        "parentId": null,
+        "kind": "work",
+        "title": "Paint the harbour map",
+        "goal": null,
+        "priority": 2,
+        "status": "done",
+        "activity": null,
+        "closedReason": "merged",
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793991060000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793981400000,
+        "closedAt": 1793982900000
+      },
+      {
+        "id": "t-3112",
+        "key": "INF-3112",
+        "projectId": "p-har",
+        "parentId": null,
+        "kind": "work",
+        "title": "Print the harbour map",
+        "goal": null,
+        "priority": 2,
+        "status": "done",
+        "activity": null,
+        "closedReason": "merged",
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793991120000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1793981520000,
+        "closedAt": 1793982960000
+      },
+      {
+        "id": "t-3113",
+        "key": "INF-3113",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Try the old layout",
+        "goal": null,
+        "priority": 2,
+        "status": "dropped",
+        "activity": null,
+        "closedReason": "dropped",
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793991180000,
+        "updatedAt": 1793984340000,
+        "startedAt": null,
+        "closedAt": 1793983860000
+      }
+    ],
+    "projects": [
+      {
+        "id": "p-inf",
+        "key": "INF",
+        "name": "Infinitary",
+        "archived": false,
+        "repo": {
+          "name": "infinitary",
+          "delivery": "direct-pr",
+          "autonomy": false
+        },
+        "counts": {
+          "needsYou": 0,
+          "waitingOnYou": 0,
+          "open": 0,
+          "active": 0,
+          "doneRecent": 0
+        }
+      },
+      {
+        "id": "p-har",
+        "key": "HAR",
+        "name": "Harbour",
+        "archived": false,
+        "repo": {
+          "name": "harbour",
+          "delivery": "direct-pr",
+          "autonomy": false
+        },
+        "counts": {
+          "needsYou": 0,
+          "waitingOnYou": 0,
+          "open": 0,
+          "active": 0,
+          "doneRecent": 0
+        }
+      }
+    ]
+  },
+  "asks": {
+    "seq": 7,
+    "at": 1793984400000,
+    "tasks": [
+      {
+        "id": "t-3001",
+        "key": "INF-3001",
+        "projectId": "p-inf",
+        "parentId": null,
+        "kind": "work",
+        "title": "Prompts reach the controlling window",
+        "goal": null,
+        "priority": 2,
+        "status": "done",
+        "activity": null,
+        "closedReason": "merged",
+        "startPolicy": "when-ready",
+        "flags": {
+          "blocked": false,
+          "held": false,
+          "needsYou": false,
+          "ready": false
+        },
+        "blockedBy": [],
+        "blocks": [],
+        "children": {
+          "total": 0,
+          "closed": 0
+        },
+        "assignee": null,
+        "model": null,
+        "tier": null,
+        "repo": null,
+        "delivery": null,
+        "outcomeSummary": null,
+        "waitingCardId": null,
+        "createdAt": 1793984460000,
+        "updatedAt": 1793984340000,
+        "startedAt": 1792544400000,
+        "closedAt": 1793264400000
+      }
+    ],
+    "asks": [
+      {
+        "id": "ask-hours",
+        "at": 1793966400000,
+        "words": "tell me which hours a computer takes work",
+        "taskIds": [
+          "t-3103",
+          "t-3101",
+          "t-3102"
+        ]
+      },
+      {
+        "id": "ask-rows",
+        "at": 1793972400000,
+        "words": "I want the computers panel’s rows redrawn, with disk space",
+        "cut": true,
+        "taskIds": [
+          "t-3104",
+          "t-3105",
+          "t-3106",
+          "t-3107",
+          "t-3113"
+        ]
+      },
+      {
+        "id": "ask-secrets",
+        "at": 1793978400000,
+        "words": "make secrets work from any computer",
+        "taskIds": [
+          "t-3001",
+          "t-3109",
+          "t-3110",
+          "t-3108"
+        ]
+      },
+      {
+        "id": "ask-map",
+        "at": 1793960400000,
+        "words": "a map of the harbour",
+        "taskIds": [
+          "t-3111",
+          "t-3112",
+          "t-3103"
+        ]
+      },
+      {
+        "id": "ask-gone",
+        "at": 1793981400000,
+        "words": "an ask whose work the board does not hold",
+        "taskIds": [
+          "t-9999",
+          "t-3113"
+        ]
+      }
+    ],
+    "releases": {
+      "t-3001": {
+        "kind": "build",
+        "holds": false,
+        "version": "0.8.21-alpha.247",
+        "lacking": []
+      },
+      "t-3109": {
+        "kind": "build",
+        "holds": true,
+        "version": "0.8.21-alpha.247",
+        "lacking": []
+      },
+      "t-3110": {
+        "kind": "build",
+        "holds": true,
+        "version": "0.8.21-alpha.247",
+        "lacking": [
+          "MacBook Pro",
+          "Studio"
+        ]
+      },
+      "t-3111": {
+        "kind": "tag",
+        "tag": "v1.4.0"
+      },
+      "t-3112": {
+        "kind": "tag",
+        "tag": null
+      }
+    }
+  },
+  "readings": [
+    {
+      "name": "every ask, folds closed",
+      "query": "",
+      "project": null,
+      "tag": null,
+      "open": [],
+      "rows": [
+        {
+          "id": "ask-secrets",
+          "words": "make secrets work from any computer",
+          "done": 4,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3001",
+              "mark": "done",
+              "folded": false,
+              "note": "Done · Not in your app yet · you run 0.8.21-alpha.247"
+            },
+            {
+              "fold": 3,
+              "open": false,
+              "keys": "INF-3108, INF-3110, INF-3109"
+            }
+          ]
+        },
+        {
+          "id": "ask-rows",
+          "words": "I want the computers panel’s rows redrawn, with disk space…",
+          "done": 0,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3105",
+              "mark": "waiting",
+              "folded": false,
+              "note": "Waiting on you · A decision card is ready"
+            },
+            {
+              "key": "INF-3106",
+              "mark": "working",
+              "folded": false,
+              "note": "Working"
+            },
+            {
+              "key": "INF-3107",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3108 · it waits for an app update"
+            },
+            {
+              "key": "INF-3104",
+              "mark": "backlog",
+              "folded": false,
+              "note": "Backlog · Starts when you press Start"
+            }
+          ]
+        },
+        {
+          "id": "ask-hours",
+          "words": "tell me which hours a computer takes work",
+          "done": 1,
+          "total": 3,
+          "lines": [
+            {
+              "key": "INF-3101",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3107 · which waits on INF-3108"
+            },
+            {
+              "key": "INF-3102",
+              "mark": "queued",
+              "folded": false,
+              "note": "Queued · Blocked by another task"
+            },
+            {
+              "fold": 1,
+              "open": false,
+              "keys": "INF-3103 Plan the working hours"
+            }
+          ]
+        },
+        {
+          "id": "ask-map",
+          "words": "a map of the harbour",
+          "done": 3,
+          "total": 3,
+          "lines": [
+            {
+              "fold": 3,
+              "open": false,
+              "keys": "INF-3112, INF-3111, INF-3103"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "every fold open",
+      "query": "",
+      "project": null,
+      "tag": null,
+      "open": [
+        "ask-hours",
+        "ask-rows",
+        "ask-secrets",
+        "ask-map"
+      ],
+      "rows": [
+        {
+          "id": "ask-secrets",
+          "words": "make secrets work from any computer",
+          "done": 4,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3001",
+              "mark": "done",
+              "folded": false,
+              "note": "Done · Not in your app yet · you run 0.8.21-alpha.247"
+            },
+            {
+              "fold": 3,
+              "open": true,
+              "keys": "INF-3108, INF-3110, INF-3109"
+            },
+            {
+              "key": "INF-3108",
+              "mark": "done",
+              "folded": true,
+              "note": "Done"
+            },
+            {
+              "key": "INF-3110",
+              "mark": "done",
+              "folded": true,
+              "note": "Done · In your app · not yet on MacBook Pro, Studio"
+            },
+            {
+              "key": "INF-3109",
+              "mark": "done",
+              "folded": true,
+              "note": "Done · In your app"
+            }
+          ]
+        },
+        {
+          "id": "ask-rows",
+          "words": "I want the computers panel’s rows redrawn, with disk space…",
+          "done": 0,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3105",
+              "mark": "waiting",
+              "folded": false,
+              "note": "Waiting on you · A decision card is ready"
+            },
+            {
+              "key": "INF-3106",
+              "mark": "working",
+              "folded": false,
+              "note": "Working"
+            },
+            {
+              "key": "INF-3107",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3108 · it waits for an app update"
+            },
+            {
+              "key": "INF-3104",
+              "mark": "backlog",
+              "folded": false,
+              "note": "Backlog · Starts when you press Start"
+            }
+          ]
+        },
+        {
+          "id": "ask-hours",
+          "words": "tell me which hours a computer takes work",
+          "done": 1,
+          "total": 3,
+          "lines": [
+            {
+              "key": "INF-3101",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3107 · which waits on INF-3108"
+            },
+            {
+              "key": "INF-3102",
+              "mark": "queued",
+              "folded": false,
+              "note": "Queued · Blocked by another task"
+            },
+            {
+              "fold": 1,
+              "open": true,
+              "keys": "INF-3103 Plan the working hours"
+            },
+            {
+              "key": "INF-3103",
+              "mark": "done",
+              "folded": true,
+              "note": "Done"
+            }
+          ]
+        },
+        {
+          "id": "ask-map",
+          "words": "a map of the harbour",
+          "done": 3,
+          "total": 3,
+          "lines": [
+            {
+              "fold": 3,
+              "open": true,
+              "keys": "INF-3112, INF-3111, INF-3103"
+            },
+            {
+              "key": "INF-3112",
+              "mark": "done",
+              "folded": true,
+              "note": "Done · Not in a release yet"
+            },
+            {
+              "key": "INF-3111",
+              "mark": "done",
+              "folded": true,
+              "note": "Done · In v1.4.0"
+            },
+            {
+              "key": "INF-3103",
+              "mark": "done",
+              "folded": true,
+              "note": "Done"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an ask's own words",
+      "query": "PANEL'S ROWS",
+      "project": null,
+      "tag": null,
+      "open": [],
+      "rows": [
+        {
+          "id": "ask-rows",
+          "words": "I want the computers panel’s rows redrawn, with disk space…",
+          "done": 0,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3105",
+              "mark": "waiting",
+              "folded": false,
+              "note": "Waiting on you · A decision card is ready"
+            },
+            {
+              "key": "INF-3106",
+              "mark": "working",
+              "folded": false,
+              "note": "Working"
+            },
+            {
+              "key": "INF-3107",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3108 · it waits for an app update"
+            },
+            {
+              "key": "INF-3104",
+              "mark": "backlog",
+              "folded": false,
+              "note": "Backlog · Starts when you press Start"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a task's title",
+      "query": "clock",
+      "project": null,
+      "tag": null,
+      "open": [],
+      "rows": [
+        {
+          "id": "ask-secrets",
+          "words": "make secrets work from any computer",
+          "done": 4,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3001",
+              "mark": "done",
+              "folded": false,
+              "note": "Done · Not in your app yet · you run 0.8.21-alpha.247"
+            },
+            {
+              "fold": 3,
+              "open": false,
+              "keys": "INF-3108, INF-3110, INF-3109"
+            }
+          ]
+        },
+        {
+          "id": "ask-rows",
+          "words": "I want the computers panel’s rows redrawn, with disk space…",
+          "done": 0,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3105",
+              "mark": "waiting",
+              "folded": false,
+              "note": "Waiting on you · A decision card is ready"
+            },
+            {
+              "key": "INF-3106",
+              "mark": "working",
+              "folded": false,
+              "note": "Working"
+            },
+            {
+              "key": "INF-3107",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3108 · it waits for an app update"
+            },
+            {
+              "key": "INF-3104",
+              "mark": "backlog",
+              "folded": false,
+              "note": "Backlog · Starts when you press Start"
+            }
+          ]
+        },
+        {
+          "id": "ask-hours",
+          "words": "tell me which hours a computer takes work",
+          "done": 1,
+          "total": 3,
+          "lines": [
+            {
+              "key": "INF-3101",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3107 · which waits on INF-3108"
+            },
+            {
+              "key": "INF-3102",
+              "mark": "queued",
+              "folded": false,
+              "note": "Queued · Blocked by another task"
+            },
+            {
+              "fold": 1,
+              "open": false,
+              "keys": "INF-3103 Plan the working hours"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a task's key",
+      "query": "inf-3112",
+      "project": null,
+      "tag": null,
+      "open": [],
+      "rows": [
+        {
+          "id": "ask-map",
+          "words": "a map of the harbour",
+          "done": 3,
+          "total": 3,
+          "lines": [
+            {
+              "fold": 3,
+              "open": false,
+              "keys": "INF-3112, INF-3111, INF-3103"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a focused project",
+      "query": "",
+      "project": "p-har",
+      "tag": null,
+      "open": [],
+      "rows": [
+        {
+          "id": "ask-rows",
+          "words": "I want the computers panel’s rows redrawn, with disk space…",
+          "done": 0,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3105",
+              "mark": "waiting",
+              "folded": false,
+              "note": "Waiting on you · A decision card is ready"
+            },
+            {
+              "key": "INF-3106",
+              "mark": "working",
+              "folded": false,
+              "note": "Working"
+            },
+            {
+              "key": "INF-3107",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3108 · it waits for an app update"
+            },
+            {
+              "key": "INF-3104",
+              "mark": "backlog",
+              "folded": false,
+              "note": "Backlog · Starts when you press Start"
+            }
+          ]
+        },
+        {
+          "id": "ask-map",
+          "words": "a map of the harbour",
+          "done": 3,
+          "total": 3,
+          "lines": [
+            {
+              "fold": 3,
+              "open": false,
+              "keys": "INF-3112, INF-3111, INF-3103"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a focused project and words only another project's task holds",
+      "query": "height",
+      "project": "p-har",
+      "tag": null,
+      "open": [],
+      "rows": []
+    },
+    {
+      "name": "a pressed tag",
+      "query": "",
+      "project": null,
+      "tag": "tag-hours",
+      "open": [],
+      "rows": [
+        {
+          "id": "ask-hours",
+          "words": "tell me which hours a computer takes work",
+          "done": 1,
+          "total": 3,
+          "lines": [
+            {
+              "key": "INF-3101",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3107 · which waits on INF-3108"
+            },
+            {
+              "key": "INF-3102",
+              "mark": "queued",
+              "folded": false,
+              "note": "Queued · Blocked by another task"
+            },
+            {
+              "fold": 1,
+              "open": false,
+              "keys": "INF-3103 Plan the working hours"
+            }
+          ]
+        },
+        {
+          "id": "ask-map",
+          "words": "a map of the harbour",
+          "done": 3,
+          "total": 3,
+          "lines": [
+            {
+              "fold": 3,
+              "open": false,
+              "keys": "INF-3112, INF-3111, INF-3103"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "no tag",
+      "query": "",
+      "project": null,
+      "tag": "none",
+      "open": [],
+      "rows": [
+        {
+          "id": "ask-secrets",
+          "words": "make secrets work from any computer",
+          "done": 4,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3001",
+              "mark": "done",
+              "folded": false,
+              "note": "Done · Not in your app yet · you run 0.8.21-alpha.247"
+            },
+            {
+              "fold": 3,
+              "open": false,
+              "keys": "INF-3108, INF-3110, INF-3109"
+            }
+          ]
+        },
+        {
+          "id": "ask-rows",
+          "words": "I want the computers panel’s rows redrawn, with disk space…",
+          "done": 0,
+          "total": 4,
+          "lines": [
+            {
+              "key": "INF-3105",
+              "mark": "waiting",
+              "folded": false,
+              "note": "Waiting on you · A decision card is ready"
+            },
+            {
+              "key": "INF-3106",
+              "mark": "working",
+              "folded": false,
+              "note": "Working"
+            },
+            {
+              "key": "INF-3107",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3108 · it waits for an app update"
+            },
+            {
+              "key": "INF-3104",
+              "mark": "backlog",
+              "folded": false,
+              "note": "Backlog · Starts when you press Start"
+            }
+          ]
+        },
+        {
+          "id": "ask-hours",
+          "words": "tell me which hours a computer takes work",
+          "done": 1,
+          "total": 3,
+          "lines": [
+            {
+              "key": "INF-3101",
+              "mark": "idle",
+              "folded": false,
+              "note": "Idle · Waiting on INF-3107 · which waits on INF-3108"
+            },
+            {
+              "key": "INF-3102",
+              "mark": "queued",
+              "folded": false,
+              "note": "Queued · Blocked by another task"
+            },
+            {
+              "fold": 1,
+              "open": false,
+              "keys": "INF-3103 Plan the working hours"
+            }
+          ]
+        },
+        {
+          "id": "ask-map",
+          "words": "a map of the harbour",
+          "done": 3,
+          "total": 3,
+          "lines": [
+            {
+              "fold": 3,
+              "open": false,
+              "keys": "INF-3112, INF-3111, INF-3103"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "words nothing holds",
+      "query": "submarine",
+      "project": null,
+      "tag": null,
+      "open": [],
+      "rows": []
+    }
+  ]
+}

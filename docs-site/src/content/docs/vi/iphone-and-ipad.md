@@ -64,6 +64,7 @@ Khi có từ hai dự án trở lên, **Lọc** ở bên phải thanh trên cùn
   Trả lời thẻ trên điện thoại như bạn làm trên máy tính.
 - **Tác vụ** liệt kê tác vụ của bạn theo cùng các nhóm như trên máy tính, chẳng hạn **Đang chờ bạn**, **Đang làm** và **Đang xếp hàng**.
   Chạm vào một tác vụ để mở thẻ hoặc hồ sơ của nó, nơi bạn có thể bắt đầu hoặc tiếp tục tác vụ.
+  Ở trên cùng, **Yêu cầu của bạn** liệt kê từng tin nhắn của bạn đã bắt đầu công việc, mới nhất trước, kèm các tác vụ của nó bên dưới; chạm vào một tác vụ để mở hồ sơ, hoặc vào dòng đã xong để xem các tác vụ đã xong.
 - **Hoạt động** hiển thị những gì đã xảy ra, mới nhất ở dưới cùng.
 
 Khi các bảng của bạn đang bật, thẻ mục thứ tư, **Bảng**, hiển thị chúng lần lượt từ trên xuống.

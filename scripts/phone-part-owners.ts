@@ -222,7 +222,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // INF-7282's plan: the cards-secret-bring part's brings on the test home, and the rest part's Secrets approvals
   // journey's bring that gives a kept key to its program (part 2).
   { parts: ["cards-secret-bring", "rest"], files: ["tests/helpers/phoneSecretBrings.ts"] },
-  // INF-7344: the tasks-rest part's resting tasks on the test home.
+  // INF-7344 and INF-16976's part 2: the tasks-rest part's resting tasks and the message that started them on the test home.
   { parts: ["tasks-rest"], files: ["tests/helpers/phoneTasksRest.ts"] },
   // INF-4541 and INF-7399: the new cards "N new" walks on the test home, in the pager ring and the new cards walk.
   { parts: ["cards-merge", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
@@ -423,8 +423,10 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "tests/helpers/phoneTaskFiles.ts",
   ] },
   { parts: [...family("talk"), "tasks-rest", ...family("task")], files: [
+    "ios/Infinitary/InfinitaryApp/PhoneAsks.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTasks.swift",
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneAskList.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRowMoves.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskFacts.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskList.swift",

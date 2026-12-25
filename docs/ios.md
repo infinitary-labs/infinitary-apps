@@ -995,7 +995,7 @@ The scroll view corrects a viewport beyond the remaining content after a size re
 Pull-to-search independently observes threshold crossings, so unrelated geometry changes do not reopen a search the person closed.
 Pinned comes first, never folds, and holds every task the captain pinned, whatever its state or age, by priority, then in the order it was pinned, newest last, as on the Mac (INF-3127, INF-11097); a pinned task's parts list under it there and nowhere else, each still unpinned (INF-3512), except a finished part not pinned itself, which stays in Done.
 Waiting on you, Working and Queued always show their rows, under a micro uppercase label with no count; Backlog and Done fold, start folded and show their count, and Backlog adds "· N could not start" and "· N new".
-On a home on major 16 or later, or one that lists `board-without-closed`, the phone's first board read leaves out the week's closed rows (`docs/task-retention.md`, "A view's first board read"); Done counts the rows left out, and opening Done, a search or a task the light board lacks reads the whole board once (`ReadOnlySession.readClosedRows`).
+On a home on major 16 or later, or one that lists `board-without-closed`, the phone's first board read leaves out the week's closed rows (`docs/task-retention.md`, "A view's first board read"); Done counts the rows left out, and opening Done or Your asks, a search or a task the light board lacks reads the whole board once (`ReadOnlySession.readClosedRows`).
 Rows follow the Mac's order: priority, then oldest first, with Done newest closed first and a part indented under its parent in the same group, up to three levels.
 Each row shows the Mac's status mark (`PhoneTaskMark`), the key, the title and the Mac's one dim word: starting, could not start, checks, waiting, blocked, held, first mate or found on another task.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`PhoneTaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.
@@ -1065,6 +1065,38 @@ Stop ends a running turn and keeps its task steerable; Continue is offered only 
 Unlike the Mac's, the record stays open after Start, Start again, Drop task and Stop, since it already shows their result.
 Tool results open on demand through their published read.
 Tags shows the tags the task carries, or No tags, once its project has tags or it carries one, as the Mac's record does; the phone offers no Edit tags.
+### Your asks
+
+On a computer whose welcome lists `task-asks-read`,
+a switch pinned above the list picks Tasks or Your asks (`PhoneTasksSwitch`,
+`PhoneAsks.swift`);
+any other computer,
+and the sample,
+shows no switch and lists Tasks.
+Your asks is the Mac task board's own view (`docs/task-board.md`,
+"Your asks"):
+each of the captain's messages that started work,
+newest first,
+with You asked and the time,
+how many of its tasks are done,
+its words on up to three lines,
+then its tasks.
+Each task's line has its status mark, key and title, and under them its state, what it waits for and where that stops, then its release.
+Done work folds into one "N done" line naming its keys, which a tap opens and closes; a merged task whose change is not in the captain's app yet keeps a line of its own.
+A tap on a task opens its record, never its card, and a line has no long press.
+The project filter,
+a pressed tag and the search narrow both sides together:
+a message stays while one of its tasks passes the project and the tag,
+and the words are in the message,
+or in the key or title of a task that passes.
+`PhoneAskList` holds these rules, and `PhoneAskListTests` replays the Mac board's own reading of one answer (`boardAsksOf`), recorded by `scripts/generate-phone-scene.ts`.
+
+The phone reads `inf:tasks:asks` only while Your asks shows (`ReadOnlySession.followAsks`):
+on reach,
+then at most every two seconds when the board moved or the computer said its answer did (`task_asks`).
+It needs the closed rows the first board read leaves out, so it asks for them and lists nothing until they are in; after a reconnect it keeps its last whole reading until then.
+The `tasks-rest` part drives it.
+
 ### The computer by its name
 
 Once the phone has joined a computer, the phone's own words name that computer by the name its welcome gave (`ReadOnlySession.mac.name`) instead of "your computer" or "this computer": out of reach, refused, a change that failed, the update line, Settings' capability and conversation lines, Forget and Leave, a panel file's wait, swiping, a recording that failed and an approval still waiting.

@@ -64,6 +64,7 @@ Com dois projetos ou mais, **Filtro** à direita da barra superior foca o celula
   Responda a um cartão no celular como faria no computador.
 - **Tarefas** lista suas tarefas nos mesmos grupos do seu computador, como **Aguardando você**, **Trabalhando** e **Na fila**.
   Toque em uma tarefa para abrir o cartão ou o registro dela, onde você pode iniciá-la ou continuá-la.
+  No topo, **Seus pedidos** lista cada mensagem sua que iniciou trabalho, a mais recente primeiro, com as tarefas dela embaixo; toque em uma tarefa para abrir o registro, ou na linha de concluídas para vê-las.
 - **Atividade** mostra o que aconteceu, com o mais recente embaixo.
 
 Quando seus painéis estão ativados, uma quarta aba, **Painéis**, mostra todos eles, um embaixo do outro.

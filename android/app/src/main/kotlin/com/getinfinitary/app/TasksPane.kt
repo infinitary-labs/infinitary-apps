@@ -72,6 +72,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneAnswer
+import com.getinfinitary.kit.PhoneAskList
 import com.getinfinitary.kit.PhoneBoard
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneMessages
@@ -114,6 +115,13 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
     var tag by rememberSaveable { mutableStateOf<String?>(null) }
     var searchOpen by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(setOf<String>()) }
+    // Your asks: whether the switch is on it, and the asks whose done work is open. A computer without the read shows
+    // Tasks, whatever the switch was on.
+    val asksOffered by session.homeListsAsks.collectAsState()
+    val asksRead by session.taskAsks.collectAsState()
+    var asksPicked by rememberSaveable { mutableStateOf(false) }
+    var asksOpen by rememberSaveable { mutableStateOf(setOf<String>()) }
+    val asksShown = asksOffered && asksPicked
     var earlier by remember { mutableStateOf(emptyList<PhoneTask>()) }
     var problem by remember { mutableStateOf<String?>(null) }
     val searchFocus = remember { FocusRequester() }
@@ -145,9 +153,22 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
     val list = remember(board, cards, query, tag, earlier, focus.focus) {
         PhoneTaskList(board, cards, query, tag, earlier, focus.focus)
     }
-    // Done opened, a search or a tag reads the closed rows the first board read left out.
+    LaunchedEffect(session, asksShown) { if (asksShown) session.followAsks() }
+    // A board read again after a reconnect leaves its closed rows out at first, so the last whole reading stays until they
+    // are in, rather than asks short of their done work.
+    val lastAsks = remember(session) { arrayOfNulls<PhoneAskList>(1) }
+    val asks = remember(asksShown, asksRead, board, query, tag, focus.focus, asksOpen) {
+        val read = asksRead
+        val whole = board
+        when {
+            !asksShown || read == null || whole == null -> null
+            whole.closedLeftOut != null -> lastAsks[0]
+            else -> PhoneAskList(read, whole, query, list.tag, focus.focus, asksOpen)
+        }.also { lastAsks[0] = it }
+    }
+    // Done opened, a search, a tag or Your asks reads the closed rows the first board read left out.
     val wantsClosed = board?.closedLeftOut != null &&
-        (searchOpen || tag != null || PhoneTaskList.Section.group(PhoneTaskGroup.landed).id in expanded)
+        (searchOpen || tag != null || asksShown || PhoneTaskList.Section.group(PhoneTaskGroup.landed).id in expanded)
     LaunchedEffect(wantsClosed) { if (wantsClosed) session.readClosedRows() }
     LaunchedEffect(list.board != null && tag != null && list.tag == null) { if (list.board != null && tag != null && list.tag == null) tag = null }
 
@@ -246,6 +267,9 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
     }
 
     Column(modifier.testTag("tasks-pane")) {
+        if (asksOffered && searchOpen) {
+            TasksSwitch(asksPicked, { asksPicked = it }, Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4))
+        }
         if (searchOpen) {
             SearchField(query, { query = it }, searchFocus, ::closeSearch)
             if (list.tagChips.isNotEmpty()) {
@@ -270,7 +294,11 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
                 }
             }
         } else {
-            Row(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space2), horizontalArrangement = Arrangement.End) {
+            Row(
+                Modifier.fillMaxWidth().padding(start = PhoneTheme.space4, end = PhoneTheme.space2),
+                horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (asksOffered) TasksSwitch(asksPicked, { asksPicked = it }, Modifier.weight(1f))
                 IconButton(
                     onClick = { searchOpen = true; focusAsked += 1 },
                     modifier = Modifier.size(44.dp).testTag("tasks-search-open").semantics { contentDescription = PhoneMessages.`phoneTasksFind`() },
@@ -279,6 +307,10 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
         }
         problem?.let { Text(it, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.warning, modifier = Modifier.padding(horizontal = PhoneTheme.space4)) }
 
+        if (asksShown) {
+            AsksList(asks, query.isNotBlank() || tag != null, { asksOpen = if (it in asksOpen) asksOpen - it else asksOpen + it }, { openTask(it.id) }, Modifier.weight(1f))
+            return@Column
+        }
         if (list.isEmpty) {
             Box(Modifier.fillMaxWidth().padding(PhoneTheme.space5), contentAlignment = Alignment.Center) {
                 Text(

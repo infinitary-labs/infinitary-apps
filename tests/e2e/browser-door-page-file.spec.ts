@@ -4,9 +4,9 @@ import { type Browser, chromium, expect, test } from "@playwright/test";
 import type { TaskDetail } from "@shared/tasks";
 import { TAKE_CONTROL_LABEL } from "../../src/shared/taskBrowser";
 import { claimedPort } from "../helpers/claimedPort";
-import { openDevices } from "./deviceFixtures";
 import { launchApp } from "./launch";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
+import { dropDoorConnections, pairTab } from "./pairedBrowser";
 import { promptInput } from "./prompt";
 import {
   expandDock,
@@ -18,8 +18,7 @@ import {
   taskFact,
 } from "./rails";
 import { RETURN_KEPT_MARKER, returnAfterKept } from "./scenarios/returnAfterKept";
-import { browserView, clickOnPage, closeSite, pageSays } from "./taskBrowser";
-import { pressKey } from "./windowKeys";
+import { browserView, canvasReading, clickOnPage, closeSite, pageSays } from "./taskBrowser";
 
 /**
  * A file button on a task's page the captain holds from a paired browser
@@ -27,6 +26,8 @@ import { pressKey } from "./windowKeys";
  * review's held-page-file-scenario-missing finding on the approved plan for
  * opening the first mate in a browser: the press opens that browser's own
  * picker, and the page on the first mate's computer gets the picked file.
+ * The page's picture is drawn there first, and again after the connection
+ * drops and comes back (the review's browser-task-page-blank finding).
  * On the way it reads a row in Tasks and in Activity, which a browser draws
  * from the door's frames (docs/browser-door.md, "Frames").
  */
@@ -34,6 +35,7 @@ import { pressKey } from "./windowKeys";
 const SITE = `<!doctype html><title>Sign in</title><h1>Sign in</h1>
 <input type="file" id="file" style="display:none">
 <button id="pick" style="font-size:20px" onclick="file.click()">Attach the receipt</button>
+<button id="send" style="font-size:20px" onclick="chosen.textContent = 'Sent'">Send</button>
 <p id="chosen">No file</p>
 <script>file.onchange = async () => { chosen.textContent = file.files[0].name + ": " + await file.files[0].text(); };</script>`;
 
@@ -46,27 +48,19 @@ test("a page held from a paired browser gets the file picked in that browser", a
   await new Promise<void>((resolve) => site.listen(0, "127.0.0.1", resolve));
   const url = `http://127.0.0.1:${(site.address() as AddressInfo).port}/`;
   const title = `${RETURN_KEPT_MARKER}${url}`;
+  const port = await claimedPort();
   const launched = await launchApp({
     withMockProvider: true,
     scenarios: [returnAfterKept],
-    env: { INFINITARY_BROWSER_DOOR_PORT: String(await claimedPort()) },
+    env: { INFINITARY_BROWSER_DOOR_PORT: String(port) },
   });
   const mock = launched.mockProvider;
   let browser: Browser | undefined;
   try {
     if (!mock) throw new Error("no stand-in model");
-    const { page } = launched;
-    await openDevices(page);
-    const add = page.locator('[data-device-add="browser"]');
-    await add.scrollIntoViewIfNeeded();
-    await pressKey(add, "Enter");
-    const link = page.locator("[data-browser-panel] [data-browser-link]").first();
-    await expect(link).toHaveText(/\/pair#/);
-
     browser = await chromium.launch();
     const tab = await browser.newPage();
-    await tab.goto((await link.textContent()) ?? "");
-    await expect(promptInput(tab)).toBeEnabled({ timeout: 30_000 });
+    await pairTab(launched.page, tab);
 
     // The crewmate opens the page and hands it over; its next command waits for the spec.
     await promptInput(tab).fill(`${SPAWN_PROMPT_MARKER} ${title}`);
@@ -98,6 +92,10 @@ test("a page held from a paired browser gets the file picked in that browser", a
       .click();
     await expect(view).toHaveAttribute("data-browser-state", "captain", { timeout: 60_000 });
 
+    // The page the captain holds is drawn in the tab before anything on it is pressed.
+    const drawn = async () => (await canvasReading(tab)).frames;
+    await expect.poll(drawn, { timeout: 30_000 }).toBeGreaterThan(0);
+
     const opened = tab.waitForEvent("filechooser", { timeout: 30_000 });
     await clickOnPage(launched.app, tab, task.id, url, "pick");
     const chooser = await opened;
@@ -110,6 +108,14 @@ test("a page held from a paired browser gets the file picked in that browser", a
     await expect
       .poll(() => pageSays(launched.app, url, "chosen"))
       .toBe("harbour-receipt.txt: Berth 12, paid");
+
+    // The first mate forgets a watch with its connection: the tab asks again on the next one,
+    // so a change to the page after the return is still drawn.
+    await dropDoorConnections(launched.app, port, tab);
+    const back = await drawn();
+    await clickOnPage(launched.app, tab, task.id, url, "send");
+    await expect.poll(() => pageSays(launched.app, url, "chosen")).toBe("Sent");
+    await expect.poll(drawn).toBeGreaterThan(back);
   } finally {
     mock?.releaseThreadAnswer();
     await browser?.close();

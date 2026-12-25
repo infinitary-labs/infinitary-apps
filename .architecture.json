@@ -421,6 +421,11 @@
     },
     {
       "from": "browser page",
+      "to": "main",
+      "why": "keeps a window's watched pages and calls over its connection by the same code"
+    },
+    {
+      "from": "browser page",
       "to": "preload",
       "why": "builds the window's API from the same createApi"
     },

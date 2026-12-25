@@ -144,6 +144,24 @@ A request the desktop app's own program answers is answered in the page (`answer
 - no Minimize, Maximize or Close window buttons, and no Open Screen Sharing beside a Mac's permission question (`inBrowser`, `src/renderer/src/design/core/desktop.ts`);
 - the keys the window takes anywhere, matched in the page.
 
+## Watched pages and calls
+
+The page keeps two rules of a window over a connection with the desktop program's own code:
+
+- **A task's browser.**
+  Its pictures come to the window that watches it,
+  and the page asks for each watch again on a new connection,
+  since the first mate forgot it with the last one (`BrowserWatches`,
+  `src/main/view/browserWatches.ts`;
+  `tests/e2e/browser-door-page-file.spec.ts`).
+- **A call with the first mate.**
+  The tab plays the voice and opens this browser's microphone under the browser's own permission.
+  When the connection drops,
+  the page ends the call in the window,
+  which gives the microphone back and says The call dropped (`CallsOverLink`,
+  `src/main/callsHere.ts`;
+  `tests/e2e/browser-door-call.spec.ts`).
+
 ## Frames
 
 A browser cannot load the desktop's `app-frame:` scheme,

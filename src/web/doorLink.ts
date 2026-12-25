@@ -39,6 +39,8 @@ export type DoorLinkOptions = {
   /** Each push and live frame the window reads, by its own spelling. */
   onPush: (channel: string, payload: unknown) => void;
   onContact: (contact: DoorContact, welcome: DoorWelcome | null) => void;
+  /** A welcomed connection closed, before anything dials again or the link ends. */
+  onDropped: () => void;
   onEnding: (ending: DoorEnding) => void;
   /** This computer refused it control for now: it stays paired and dials again later. */
   onControlOff: () => void;
@@ -61,6 +63,8 @@ const LIVE_SHOWN = new Set([
   "inf:event",
   "inf:computers:resources",
   "inf:cards:draft",
+  "inf:browser:frame",
+  "inf:call:live",
   WINDOW_ASK_LIVE,
 ]);
 
@@ -203,6 +207,7 @@ export class DoorLink {
       for (const waiting of this.waiting.values())
         waiting.reject(new Error("The connection to the first mate's computer went mid-request."));
       this.waiting.clear();
+      if (was) this.options.onDropped();
       if (closed.code === CONNECTION_CLOSE.unpaired) return this.end("removed");
       if (closed.code === CONNECTION_CLOSE.controlOff) {
         // Still paired, with its key: this computer has not let it control the

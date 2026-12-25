@@ -86,6 +86,9 @@
     "src/preload/api.ts",
     "src/preload/pushHub.ts",
     "src/preload/readableRequest.ts",
+    // The rules a window over a connection keeps, which the browser door's page keeps too.
+    "src/main/callsHere.ts",
+    "src/main/view/browserWatches.ts",
     "src/main/keyboard.ts",
     // The panel picture document, which the browser layer draws to read the
     // colors each picture takes (tests/browser/panel-capture-colors.test.ts).

@@ -13,6 +13,8 @@ import { computerLanguage, defaultLanguage, startLanguage } from "@shared/i18n/s
 import { boundCommand, isShellCommand, type KeyPress } from "@shared/keyboard";
 import { desktopConventions, IN_BROWSER_ATTRIBUTE, PLATFORM_ATTRIBUTE } from "@shared/platform";
 import { WINDOW_ASK_LIVE } from "@shared/windowAsks";
+import { CallsOverLink } from "../main/callsHere";
+import { BrowserWatches, isBrowserWatchChannel } from "../main/view/browserWatches";
 import { createApi } from "../preload/api";
 import { forgetKey, keepKey, keptKey, newKeys, publicKeyText } from "./browserKey";
 import { type DoorContact, DoorLink, type DoorWelcome } from "./doorLink";
@@ -181,10 +183,22 @@ async function start(): Promise<void> {
     ...(linkBack > 0 ? { linkBack } : {}),
   });
   const picks = new FilePicks();
+  // One page is one window: it goes only with its connection, whose end the first mate hears itself.
+  const thisWindow = {
+    show: (frame: unknown) => push("inf:browser:frame", frame),
+    onGone: () => {},
+  };
+  const watches = new BrowserWatches((channel, args) => link.invoke(channel, args));
+  const calls = new CallsOverLink(
+    (live) => push("inf:call:live", live),
+    (callId) => link.invoke("inf:call:end", [callId]),
+  );
   const link: DoorLink = new DoorLink({
     facts: page,
     key,
     onPush: (channel, payload) => {
+      if (channel === "inf:browser:frame") return watches.show(payload);
+      if (channel === "inf:call:live") return calls.heard(payload);
       if (channel !== WINDOW_ASK_LIVE) return push(channel, payload);
       void answerDoorAsk(payload, key.browserId, picks, (id, answer) =>
         link.invoke("inf:view:answer", [id, answer]),
@@ -205,7 +219,10 @@ async function start(): Promise<void> {
         if (welcomes > 1) linkBack++;
       }
       push("inf:devices:this-mac", thisMac());
+      // A new connection: the first mate forgot every watch with the last one.
+      if (said) watches.again();
     },
+    onDropped: () => calls.dropped(),
     onEnding: (ending) => {
       void forgetKey().finally(() =>
         say(ending === "removed" ? m.devicesBrowserPageRemoved() : m.devicesBrowserPageNotPaired()),
@@ -245,7 +262,11 @@ async function start(): Promise<void> {
           return { ok: true };
         }
         const here = answerHere(channel, args, context);
-        return here ? here.value : link.invoke(channel, args);
+        if (here) return here.value;
+        if (isBrowserWatchChannel(channel)) return watches.view(channel, args, thisWindow);
+        if (channel === "inf:call:start")
+          return calls.start(() => link.invoke(channel, args), thisWindow);
+        return link.invoke(channel, args);
       },
       on: (channel, handler) => {
         const set = handlers.get(channel) ?? new Set();

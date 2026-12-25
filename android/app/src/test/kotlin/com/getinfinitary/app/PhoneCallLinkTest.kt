@@ -57,7 +57,7 @@ class PhoneCallLinkTest {
         @Volatile private var speakerAsked = false
         private val there = mutableMapOf<Int, AudioDeviceInfo>()
 
-        /** How often the opening call has looked for the link it asked for; it opens off the main thread, where `route` looks too. */
+        /** How often the app has looked whether the link is up: `route` once each time, a call that waits for it again and again. */
         @Volatile var looks = 0; private set
 
         val linkAsked get() = link == Link.Asked
@@ -72,7 +72,7 @@ class PhoneCallLinkTest {
         }
 
         @Implementation override fun isBluetoothScoOn(): Boolean {
-            if (link == Link.Asked && Looper.myLooper() != Looper.getMainLooper()) looks++
+            looks++
             return force == Force.Headset
         }
         @Implementation override fun isSpeakerphoneOn() = force == Force.Speaker
@@ -150,6 +150,8 @@ class PhoneCallLinkTest {
         opened = false; said = null
         scope.launch { sound.start({}, {}, { said = it }); opened = true }
     }
+    /** Not once the link is asked for: the 5 seconds start with the wait, so a clock moved before it would leave it waiting. */
+    private fun untilItWaits() = until("The call neither waited for its headset nor came on") { opened || phone.looks > 20 }
     private fun hangUp() {
         sound.stop()
         until("The phone was not given its sound back") { application.getSystemService(AudioManager::class.java).mode == AudioManager.MODE_NORMAL }
@@ -158,7 +160,7 @@ class PhoneCallLinkTest {
     @Test fun aCallWaitsForTheHeadsetsVoiceLinkAndPlaysThere() {
         phone.turn(HEADSET)
         call()
-        until("The call neither waited for its headset nor came on") { opened || phone.looks > 20 }
+        untilItWaits()
         assertFalse("The call came on before its headset joined", opened)
         phone.linkComes()
         until("The call never came on") { opened }
@@ -172,8 +174,7 @@ class PhoneCallLinkTest {
     @Test fun aCallWhoseHeadsetNeverJoinsPlaysOnTheLoudspeakerAndSaysSo() {
         phone.turn(HEADSET)
         call()
-        // The 5 seconds start with the wait, after the link is asked for: time that passed before it would not count.
-        until("The call never waited for its headset") { opened || phone.looks > 0 }
+        untilItWaits()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
         until("The call never came on") { opened }
         settle()

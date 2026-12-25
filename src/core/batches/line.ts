@@ -1414,14 +1414,11 @@ export function readingBatchBases(record: BatchRecord, taskId: string): string[]
 
 /**
  * The batch version a repair declared as its new base, as the line carries
- * it (`BatchChange.onBatch`): the version its crewmate was told to rebuild
- * on, or one the open batch's branch carried, with every change that version
- * carried when it was first saved, in commit order. The change's own earlier
- * version is among them where the version carried one: its files are under
- * the change there, so the combine puts them back into what the change
- * carries (`ownWork`, `./ownEarlier`). Undefined for a version that carried
- * no other change, and for any other version, such as a commit of the
- * default branch.
+ * it (`BatchChange.onBatch`): one its crewmate was told to rebuild on or the
+ * open batch's branch carried, with every change it carried, in commit order.
+ * The change's own earlier version stays among them, since the combine reads
+ * that version's files from there (`ownWork`, `./ownEarlier`). Undefined for
+ * any other version, and for one that carried no other change.
  */
 export function builtOnBatch(
   record: BatchRecord,

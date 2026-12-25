@@ -18,4 +18,6 @@ is refused,
 keeping the one that worked;
 it is tried at every change,
 with the switch on or off.
+On Windows a press of a key another program holds goes to that program,
+so the row hears nothing and waits for another key.
 When the system refuses it as a call comes on, the row says it does nothing now.

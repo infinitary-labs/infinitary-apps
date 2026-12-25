@@ -233,29 +233,42 @@ test("on Windows the card overlay's key opens the waiting card over a borderless
         scratchDir("mute-key-holder-"),
       );
       try {
-        const window = mainWindow(appPid);
-        if (!window) throw new Error("The app shows no window");
+        const settings = mainWindow(appPid);
+        if (!settings) throw new Error("The app shows no window");
         const change = muteRow.getByRole("button", {
           name: m.settingsKeyboardCallMuteChangeLabel(),
           exact: true,
         });
-        const at = await onScreen(window, change);
+        const at = await onScreen(settings, change);
         clickAt(at.x, at.y);
         await expect(change).toHaveAttribute("aria-pressed", "true");
+        // Windows gives this press to the program holding the key, so the row hears nothing and the
+        // next press answers: had the row heard and saved it, it would keep Ctrl+Shift+K below.
         pressKeys(VK.ctrl, VK.shift, VK.k);
+        pressKeys(VK.ctrl, VK.c);
         await expect(muteRow.getByRole("alert")).toHaveText(
-          m.settingsKeyboardCallMuteKept({
+          m.settingsKeyboardCallMuteSystem({
             system: WINDOWS,
-            key: chordLabel({ key: "k", ctrl: true, shift: true }, "ctrl"),
+            key: chordLabel({ key: "c", ctrl: true }, "ctrl"),
             kept: MUTE_KEY,
           }),
         );
+        // The row's own ask to the main process, since no press can carry a held key to it.
+        const asked = await page.evaluate(async () => {
+          const { on, key } = await window.infinitary.cardOverlay.settings();
+          return window.infinitary.cardOverlay.set({
+            on,
+            key,
+            muteKey: { key: "k", ctrl: true, shift: true },
+          });
+        });
+        expect(asked.refused).toBe("taken");
         await expect(muteRow.locator("[data-keyboard-call-mute-key]")).toHaveAttribute(
           "data-keyboard-call-mute-key",
           MUTE_KEY,
         );
         await expect(toggle).toHaveAttribute("aria-checked", "true");
-        const file = picture("keyboard-mute-row-taken.png");
+        const file = picture("keyboard-mute-row-system.png");
         if (file) await muteRow.screenshot({ path: file });
         if ((await change.getAttribute("aria-pressed")) === "true") pressKeys(VK.escape);
         await expect(change).toHaveAttribute("aria-pressed", "false");

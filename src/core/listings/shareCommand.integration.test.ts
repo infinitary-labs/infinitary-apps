@@ -187,7 +187,15 @@ describe("the share card and its click", () => {
     const strip = await shareStrip(ask.share);
     expect(strip).toContain("made by monalisa\n&lt;script&gt;alert(1)&lt;/script&gt;\n");
     expect(strip).toContain("MIT License\n\nCopyright octocat\n");
-    expect(strip).toContain(m.listingStripFork({ project: REGISTRY }));
+    // The page's order: the listing and the project's copy, then the files.
+    const order = [
+      m.listingStripListing(),
+      m.listingStripFork({ project: REGISTRY }),
+      m.listingStripFiles(),
+      m.listingStripMeantPublic(),
+    ].map((words) => strip.indexOf(words));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual(order.toSorted((a, b) => a - b));
     for (const path of ["LICENSE", "NOTES.md", "manifest.json", "panel.tsx"])
       expect(strip).toContain(`data-inf-share-file="${path}"`);
     expect(strip).toContain("octocat/tokyo-clock");

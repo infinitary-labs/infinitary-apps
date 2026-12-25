@@ -1,4 +1,4 @@
-import { cpSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SHARE_AGREEMENT_SENTENCE, type ShareAskFacts } from "@shared/listingShare";
 import type { Listing } from "@shared/listings";
@@ -285,5 +285,55 @@ describe("a share", () => {
     hub.accept(100);
     hub.rename("octocat/tokyo-clock", "octocat/clocks");
     expect(await stopped(panel("1.1.0"))).toContain('add as "clocks", not "tokyo-clock"');
+  });
+
+  it("keeps another project of the same name whole, though its top holds a manifest.json", async () => {
+    // A browser extension's manifest, which is no panel's.
+    const extension = {
+      "manifest.json": '{ "manifest_version": 3, "name": "octocat", "version": "1.0.0" }\n',
+      "background.js": "chrome.runtime.onInstalled.addListener(() => {});\n",
+    };
+    hub.make("octocat/tokyo-clock", AUTHOR);
+    hub.commit("octocat/tokyo-clock", "main", extension);
+    const share = await drafted(panel());
+    expect(share.removed).toBeUndefined();
+    await publish(share);
+    expect((await judged()).folder).toBe("tokyo-clock");
+    expect(hub.files("octocat/tokyo-clock", "main")).toMatchObject(extension);
+  });
+
+  it("puts a runbook's corrected files in place of the refused ones, and beside another's", async () => {
+    const book = (id: string, version: string) =>
+      `${JSON.stringify({ id, name: "Reading desk", description: "Keeps a list.", author: "octocat", version })}\n`;
+    const folder = join(root, "made", "reading-desk");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "runbook.json"), book("reading-desk", "1.0.1"));
+    writeFileSync(join(folder, "guide.md"), "Keep the list short.\n");
+    writeFileSync(join(folder, "LICENSE.txt"), "MIT License\n");
+    hub.make("octocat/reading-desk", AUTHOR);
+    hub.commit("octocat/reading-desk", "main", { "runbook.json": book("reading-desk", "1.0.0") });
+    hub.make("octocat/books", AUTHOR);
+    hub.commit("octocat/books", "main", { "runbook.json": book("other-desk", "1.0.0") });
+    expect((await drafted(folder)).listing.folder).toBeUndefined();
+    expect((await drafted(folder, { repository: "books" })).listing.folder).toBe("reading-desk");
+  });
+
+  it("posts no acceptance when the agreement changes while the share is published", async () => {
+    const share = await drafted(panel());
+    const github = new ShareGitHub({
+      call: async (method, path, body) => {
+        const said = await hub.call(method, path, body);
+        if (method === "POST" && path.endsWith("/pulls"))
+          hub.commit(REGISTRY, "main", {
+            "CLA.md": "# Contributor License Agreement\n\nVersion 2\n",
+          });
+        return said;
+      },
+    });
+    await expect(
+      publishShare(share, { github, at: CLICKED_AT, sleep: async () => {} }),
+    ).rejects.toThrow("agreement changed");
+    expect(hub.pulls).toHaveLength(1);
+    expect(hub.comments).toEqual([]);
   });
 });

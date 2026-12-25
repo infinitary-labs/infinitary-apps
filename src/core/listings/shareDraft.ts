@@ -3,7 +3,10 @@ import { readFile, rm } from "node:fs/promises";
 import { basename, isAbsolute, join, resolve } from "node:path";
 import { type DraftListing, parseListing, type ShareAskFacts } from "@shared/listingShare";
 import { type Listing, listingSchema } from "@shared/listings";
+import { personalManifestSchema } from "@shared/personal/manifest";
+import { runbookManifestSchema } from "@shared/runbooks";
 import { changeRefusals, listingPath, REGISTRY_BRANCH } from "../../../scripts/registry/rules.mjs";
+import { appTool } from "../axi/appToolWords";
 import type { HeldIdentifier } from "../feedback/guard";
 import { type ListingRefusal, treeFiles } from "../plugins/listingCheck";
 import { copyPlainTree } from "../plugins/pluginSource";
@@ -156,7 +159,7 @@ async function draft(dir: string, input: DraftInput, host: DraftHost): Promise<D
     // i18n-exempt: served to the crewmate as the share command's refusal
     return refused(
       `In ${account.login}/${repository.name} the files add as "${verdict.id}", not "${id}".`,
-      `Its repository was renamed: the captain can name it "${id}" again on GitHub.`,
+      `Its repository was renamed. Name it back with ${appTool("github_write")}, PATCH /repos/${account.login}/${repository.name} with {"name":"${id}"}: it waits for the captain's yes. Then draft again.`,
     );
 
   const listing: DraftListing = {
@@ -284,9 +287,10 @@ async function placeOf(
   if (!parent && branches.size > 0)
     // i18n-exempt: served to the crewmate as the share command's refusal
     return bad(`${held.fullName} has no ${held.defaultBranch} branch to add the files to.`);
-  const own = kind === "runbook" || held.name.toLowerCase() === id;
-  const top = own && (!parent || (await holdsAtTop(registryDir, held, kind, id)));
-  const folder = before ? before.folder : top ? undefined : id;
+  const top = async () =>
+    (kind === "runbook" || held.name.toLowerCase() === id) &&
+    (!parent || (await holdsAtTop(registryDir, held, kind, id)));
+  const folder = before ? before.folder : (await top()) ? undefined : id;
   return {
     repository: { name: held.name, id: held.id, branch: held.defaultBranch },
     ...(folder ? { folder } : {}),
@@ -297,17 +301,22 @@ async function placeOf(
 /**
  * Whether the repository's top already is this item, as after a first share
  * its review refused: the corrected files replace those, never sit beside them.
+ * Everything else at that top goes, and a browser extension's or web app's own
+ * manifest.json is no panel, so only the app's own manifest under this account counts.
  */
 async function holdsAtTop(
   dir: string,
-  { fullName, defaultBranch }: Repository,
+  { fullName, defaultBranch, owner }: Repository,
   kind: "panel" | "runbook",
   id: string,
 ): Promise<boolean> {
   const tip = await fetchBranch(dir, fullName, defaultBranch);
-  if (kind === "panel") return (await filesAt(dir, tip)).has("manifest.json");
+  const text = await textAt(dir, tip, kind === "panel" ? "manifest.json" : "runbook.json");
   try {
-    return JSON.parse((await textAt(dir, tip, "runbook.json")) ?? "null")?.id === id;
+    const manifest: unknown = JSON.parse(text ?? "null");
+    if (kind === "runbook") return runbookManifestSchema.safeParse(manifest).data?.id === id;
+    const maker = personalManifestSchema.safeParse(manifest).data?.name;
+    return maker?.toLowerCase() === owner.login.toLowerCase();
   } catch {
     return false;
   }

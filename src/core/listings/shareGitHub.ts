@@ -31,8 +31,6 @@ export type Repository = {
   owner: Account;
   private: boolean;
   defaultBranch: string;
-  /** The repository it is a fork of, by its first ancestor's name. */
-  forkOf?: string;
 };
 
 export type ListingPull = {
@@ -242,7 +240,6 @@ function accountOf(value: unknown): Account {
 }
 
 function repositoryOf(row: Json): Repository {
-  const source = ((row.source ?? row.parent) as Json | undefined)?.full_name;
   return {
     id: Number(row.id),
     fullName: String(row.full_name),
@@ -250,7 +247,6 @@ function repositoryOf(row: Json): Repository {
     owner: accountOf(row.owner),
     private: row.private === true,
     defaultBranch: String(row.default_branch ?? "main"),
-    ...(row.fork === true && typeof source === "string" ? { forkOf: source } : {}),
   };
 }
 

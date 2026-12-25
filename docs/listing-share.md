@@ -64,8 +64,9 @@ A new item goes to a new public repository named after its id, at its top.
 In a repository the author already has, its files go to a folder named after its id, and nothing else there changes.
 A private repository is refused, never made public.
 A repository whose top already is the item, as after a first share the review refused, keeps it there: the corrected files replace those.
+Its manifest must be the app's own, under the author's login or with the runbook's id; another project's `manifest.json` never counts.
 A new version keeps the listing's repository and folder, and takes a version number not yet listed.
-Files that would add under another id there, as after the repository of a panel at its top was renamed, are refused.
+Files that would add under another id there, as after the repository of a panel at its top was renamed, are refused, and the crewmate names the repository back on the person's yes.
 
 ## The card
 

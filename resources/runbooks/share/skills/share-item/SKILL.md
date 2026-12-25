@@ -47,6 +47,7 @@ Then run:
 
 It uses a new public repository named after the item. Add `--repository <name>` when the captain names one of theirs; files go in a folder of their own there and nothing else in it changes.
 A new version goes to the repository its listing already names.
+When the draft says that repository was renamed, rename it back yourself with `{{tool:github_write}}` as the draft says, giving the reason; it goes only on the captain's yes, and you draft again after it.
 
 Without a GitHub sign-in it says so and gives the card action that opens the sign-in. Show that card, set a check-back of a few minutes, and draft again once they signed in.
 

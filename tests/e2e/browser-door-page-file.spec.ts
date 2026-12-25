@@ -96,12 +96,9 @@ test("a page held from a paired browser gets the file picked in that browser", a
     // page it replaces, closed by the move, is never answered.
     await expect
       .poll(() =>
-        tab.evaluate(
-          async (id) => (await window.infinitary.tasks.detail(id))?.browser?.kept,
-          task.id,
-        ),
+        tab.evaluate(async (id) => (await window.infinitary.tasks.detail(id)).browser, task.id),
       )
-      .toBe(true);
+      .toMatchObject({ kept: true });
     // The page the captain holds is drawn in the tab before anything on it is pressed.
     const drawn = async () => (await canvasReading(tab)).frames;
     await expect.poll(drawn, { timeout: 30_000 }).toBeGreaterThan(0);

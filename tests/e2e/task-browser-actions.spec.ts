@@ -75,7 +75,7 @@ for(const o of document.querySelectorAll('[data-pick]'))o.onmousedown=e=>{if(e.i
  * stand-in, over a local site. The small bundle is test-only and gives the test
  * no new production IPC or model tool.
  */
-async function driveBrowser(page: string, evidence: string, framed = "") {
+async function driveBrowser(site: (path: string, port: number) => string, evidence: string) {
   const dir = scratchDir("infinitary-browser-actions-");
   const require = createRequire(import.meta.url);
   const fromVite = createRequire(require.resolve("vite"));
@@ -94,11 +94,13 @@ async function driveBrowser(page: string, evidence: string, framed = "") {
     tsconfig: "tsconfig.node.json",
     outfile: bundle,
   });
-  const server = createServer((req, res) => res.end(req.url?.endsWith("cabin") ? framed : page));
+  let port = 0;
+  const server = createServer((req, res) => res.end(site(req.url ?? "/", port)));
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("no site address");
-  const url = `http://127.0.0.1:${address.port}/`;
+  port = address.port;
+  const url = `http://127.0.0.1:${port}/`;
   const launched = await launchApp();
   const transcript: string[] = [];
   try {
@@ -138,6 +140,7 @@ async function driveBrowser(page: string, evidence: string, framed = "") {
   return {
     app: launched.app,
     url,
+    port,
     call,
     transcript,
     /** Read the page again for the refs the next call takes. */
@@ -173,72 +176,18 @@ test("guarded browser actions use real input and photograph one element", async 
 }, info) => {
   void browserName;
   test.setTimeout(120_000);
-  const dir = scratchDir("infinitary-browser-actions-");
-  const require = createRequire(import.meta.url);
-  const fromVite = createRequire(require.resolve("vite"));
-  const { build } = fromVite("esbuild") as { build: (options: unknown) => Promise<unknown> };
-  const bundle = join(dir, "probe.cjs");
-  await build({
-    stdin: {
-      contents: `export { TaskBrowsers } from './src/core/browser/taskBrowsers'; export { createTaskBrowserHost } from './src/main/host/taskBrowser';`,
-      resolveDir: process.cwd(),
-      loader: "ts",
-    },
-    bundle: true,
-    platform: "node",
-    format: "cjs",
-    external: ["electron"],
-    tsconfig: "tsconfig.node.json",
-    outfile: bundle,
-  });
-  let port = 0;
-  const server = createServer((req, res) => {
-    if (req.url === "/frame-list") return res.end(slowList("Frame"));
-    if (req.url !== "/list") return res.end(SITE);
-    res.end(
-      slowList(
-        "Page",
-        // biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
-        `<iframe title="Another site" width="500" height="300" src="http://localhost:${port}/frame-list"></iframe>`,
-      ),
-    );
-  });
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  const address = server.address();
-  if (!address || typeof address === "string") throw new Error("no site address");
-  port = address.port;
-  const url = `http://127.0.0.1:${port}/`;
-  const launched = await launchApp();
-  const transcript: string[] = [];
   const evidence = process.env.FM_ACTION_EVIDENCE ?? info.outputPath("pictures");
-  try {
-    await launched.app.evaluate(
-      async ({ app }, input) => {
-        const { createRequire } = process.getBuiltinModule("node:module");
-        const require = createRequire(`${app.getAppPath()}/package.json`);
-        const { TaskBrowsers, createTaskBrowserHost } = require(input.bundle);
-        (globalThis as typeof globalThis & { __actionProbe: TaskBrowsers }).__actionProbe =
-          new TaskBrowsers({
-            host: createTaskBrowserHost(),
-            evidenceDir: () => input.evidence,
-          });
-      },
-      { bundle, evidence: resolve(evidence) },
+  const browser = await driveBrowser((path, port) => {
+    if (path === "/frame-list") return slowList("Frame");
+    if (path !== "/list") return SITE;
+    return slowList(
+      "Page",
+      // biome-ignore lint/plugin/e2e-frame-door: the site's own frame is this journey's subject, read by the crewmate's browser, never by the spec.
+      `<iframe title="Another site" width="500" height="300" src="http://localhost:${port}/frame-list"></iframe>`,
     );
-    const call = async (method: keyof CrewmateBrowser, input: unknown = {}) => {
-      const result = await launched.app.evaluate(
-        async (_electron, args) => {
-          const probe = (globalThis as typeof globalThis & { __actionProbe: TaskBrowsers })
-            .__actionProbe;
-          const driver = probe.forTask("actions");
-          const invoke = driver[args.method] as (input: unknown) => Promise<{ text: string }>;
-          return invoke(args.input);
-        },
-        { method, input },
-      );
-      transcript.push(`${method} ${JSON.stringify(input)}\n${result.text}`);
-      return result as { text: string };
-    };
+  }, evidence);
+  const { app, url, port, call, transcript } = browser;
+  try {
     let outline = (await call("navigate", { url })).text;
     const ref = (name: string) => {
       const found = outline
@@ -250,7 +199,7 @@ test("guarded browser actions use real input and photograph one element", async 
     };
     await call("capture", { name: "actions-initial" });
     await call("act", { action: "hover", ref: ref("Show menu") });
-    expect(await pageSays(launched.app, url, "menu")).toBe("Menu opened");
+    expect(await pageSays(app, url, "menu")).toBe("Menu opened");
     outline = (await call("inspect")).text;
     expect(outline).toContain("Menu opened");
     await call("capture", { name: "hover-after" });
@@ -261,10 +210,10 @@ test("guarded browser actions use real input and photograph one element", async 
         { ref: ref("City"), text: "Paris" },
       ],
     });
-    expect(await pageSays(launched.app, url, "name", "value")).toBe("Ada");
-    expect(await pageSays(launched.app, url, "city", "value")).toBe("Paris");
+    expect(await pageSays(app, url, "name", "value")).toBe("Ada");
+    expect(await pageSays(app, url, "city", "value")).toBe("Paris");
     await call("act", { action: "drag", ref: ref("Drag item"), to: ref("Drop here") });
-    expect(await pageSays(launched.app, url, "result")).toBe("Dropped with real input");
+    expect(await pageSays(app, url, "result")).toBe("Dropped with real input");
     await call("capture", { name: "actions-after" });
     const picture = await call("capture", { name: "element-after", ref: ref("Drop here") });
     expect(picture.text).toContain("Saved");
@@ -282,7 +231,7 @@ test("guarded browser actions use real input and photograph one element", async 
     await call("capture", { name: "top-after" });
     outline = (await call("navigate", { url: `${url}?native` })).text;
     await call("act", { action: "drag", ref: ref("Drag item"), to: ref("Drop here") });
-    expect(await pageSays(launched.app, url, "result")).toBe("Dropped with native drag");
+    expect(await pageSays(app, url, "result")).toBe("Dropped with native drag");
     const stale = ref("Name");
     outline = (await call("navigate", { url: `${url}?new-page` })).text;
     expect(
@@ -296,7 +245,7 @@ test("guarded browser actions use real input and photograph one element", async 
         })
       ).text,
     ).toContain("ref");
-    expect(await pageSays(launched.app, url, "city", "value")).toBe("");
+    expect(await pageSays(app, url, "city", "value")).toBe("");
 
     // Intent, INF-17519: a drag never waits for a frame at each of its moves,
     // on the page and in a frame from another site, and the page still draws
@@ -332,11 +281,7 @@ test("guarded browser actions use real input and photograph one element", async 
     writeFileSync(info.outputPath("actions-transcript.txt"), transcript.join("\n\n"));
     if (process.env.FM_ACTION_EVIDENCE)
       writeFileSync(join(evidence, "after-transcript.txt"), transcript.join("\n\n"));
-    await launched.app.evaluate(() =>
-      (globalThis as typeof globalThis & { __actionProbe: TaskBrowsers }).__actionProbe.closeAll(),
-    );
-    await launched.close();
-    await closeSite(server);
+    await browser.close();
   }
 });
 
@@ -346,7 +291,10 @@ test("one option of an ARIA list is picked by its label with a real click", asyn
   void browserName;
   test.setTimeout(120_000);
   const evidence = process.env.FM_ACTION_EVIDENCE ?? info.outputPath("pictures");
-  const browser = await driveBrowser(PICKERS, evidence, CABIN);
+  const browser = await driveBrowser(
+    (path) => (path.endsWith("cabin") ? CABIN : PICKERS),
+    evidence,
+  );
   const { app, url, call, read, ref, transcript } = browser;
   try {
     // A page reaches another server on this computer only once its task has opened it.

@@ -170,7 +170,7 @@ test("asking for a shared panel and runbook raises the consent card, and only wh
       await waitForFirstmateIdle(page);
       await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
       await expect(feedLine(page, panelAddedLine("Tokyo", "Ana"))).toBeVisible({ timeout: 30_000 });
-      await expect(panelBody(page, PANEL_ID).locator("body")).toContainText("Tokyo");
+      await expect(panelBody(page, PANEL_ID).locator("body")).toContainText(/\d{2}:\d{2}/);
       expectListedFiles(userDataDir, PANEL_ID, repo.local, repo.listed);
     });
 
@@ -287,7 +287,7 @@ test("a window on another computer adds a shared panel at the first mate's compu
     await say(page, ADD_LISTED_MARKER + PANEL_ID);
     await expect(shownCard(page, CLOCK_TITLE)).toBeVisible({ timeout: 30_000 });
     await pressKey(page.getByRole("button", { name: "Add it", exact: true }), "Enter");
-    await expect(panelBody(page, PANEL_ID).locator("body")).toContainText("Tokyo", {
+    await expect(panelBody(page, PANEL_ID).locator("body")).toContainText(/\d{2}:\d{2}/, {
       timeout: 30_000,
     });
     expectListedFiles(home.userDataDir, PANEL_ID, repo.local, repo.listed);

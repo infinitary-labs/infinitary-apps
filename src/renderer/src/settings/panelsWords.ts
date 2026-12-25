@@ -52,6 +52,9 @@ export const PANELS_WORDS = {
     get projects() {
       return m.settingsPanelsKeysProjects();
     },
+    get share() {
+      return m.settingsPanelsKeysShare();
+    },
   },
 } as const;
 export const RAIL_WORDS: Record<RailSide, string> = {

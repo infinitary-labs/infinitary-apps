@@ -201,6 +201,16 @@ Android 手機還會傳送船員場景穩定下來的畫質等級：完整、輕
 
 請參閱[取得協助](/zh-hant/get-help/#send-feedback-from-the-app)。
 
+## 你分享的面板或作業手冊 {#a-panel-or-runbook-you-share}
+
+分享由你發起：在你製作的面板或作業手冊上按 **分享**，或告訴大副。
+一張卡片會顯示每個檔案、條目和 GitHub 帳號，你按下 **公開分享** 後，它們就會發布，任何人都能閱讀。
+
+- 檔案會進入你的一個公開 GitHub 存放庫，再由一個 pull request 收錄到 Infinitary 的公開專案。
+- 你的 GitHub 帳號還會多出該專案的一份副本，GitHub 的 pull request 需要它。
+- 如果內容含有金鑰、指向你主資料夾的路徑或 Infinitary 已知的個人資訊，分享會被攔下，除非你說明該資訊可以公開。
+- 在你按下之前，Infinitary 只從 GitHub 讀取：你的帳號、你的同名存放庫和那裡已有的條目。
+
 ## 你從手機傳送的檢舉 {#a-report-you-send-from-your-phone}
 
 在 iPhone、iPad 或 Android 手機上，**檢舉** 會告訴 Infinitary Labs：某個模型寫了冒犯性或有害的內容。

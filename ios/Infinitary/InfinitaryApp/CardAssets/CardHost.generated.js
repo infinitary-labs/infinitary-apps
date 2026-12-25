@@ -115011,6 +115011,1098 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `now heard from you`;
   }
+  function listingPublishButton() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة علنية`;
+      case "cs":
+        return `Zveřejnit pro ostatní`;
+      case "de":
+        return `Öffentlich teilen`;
+      case "es":
+        return `Compartir públicamente`;
+      case "fr":
+        return `Partager publiquement`;
+      case "ja":
+        return `公開して共有`;
+      case "ko":
+        return `공개로 공유`;
+      case "pl":
+        return `Udostępnij publicznie`;
+      case "pt-BR":
+        return `Compartilhar publicamente`;
+      case "ru":
+        return `Поделиться публично`;
+      case "vi":
+        return `Chia sẻ công khai`;
+      case "zh-Hans":
+        return `公开分享`;
+      case "zh-Hant":
+        return `公開分享`;
+      case "en-XA":
+        return `[Šĥáŕé îţ þûƀļîçļý ~~~~~~]`;
+      case "ar-XB":
+        return `‮Share it publicly‬`;
+    }
+    return `Share it publicly`;
+  }
+  function listingShareAlready() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثمة مهمة تجهّز هذا بالفعل.`;
+      case "cs":
+        return `Na přípravě už pracuje jiný úkol.`;
+      case "de":
+        return `Eine Aufgabe bereitet das schon vor.`;
+      case "es":
+        return `Una tarea ya lo está preparando.`;
+      case "fr":
+        return `Une tâche prépare déjà ce partage.`;
+      case "ja":
+        return `すでにタスクが準備しています。`;
+      case "ko":
+        return `이미 다른 작업이 준비하고 있어요.`;
+      case "pl":
+        return `Inne zadanie już to przygotowuje.`;
+      case "pt-BR":
+        return `Uma tarefa já está preparando isto.`;
+      case "ru":
+        return `Одна из задач уже это готовит.`;
+      case "vi":
+        return `Đã có một công việc đang chuẩn bị việc này.`;
+      case "zh-Hans":
+        return `已有任务在准备分享。`;
+      case "zh-Hant":
+        return `已有任務在準備分享。`;
+      case "en-XA":
+        return `[Å ţášķ îš áļŕéáðý ĝéţţîñĝ ţĥîš ŕéáðý. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A task is already getting this ready.‬`;
+    }
+    return `A task is already getting this ready.`;
+  }
+  function listingShareButton() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة`;
+      case "cs":
+        return `Sdílet`;
+      case "de":
+        return `Teilen`;
+      case "es":
+        return `Compartir`;
+      case "fr":
+        return `Partager`;
+      case "ja":
+        return `共有`;
+      case "ko":
+        return `공유`;
+      case "pl":
+        return `Udostępnij`;
+      case "pt-BR":
+        return `Compartilhar`;
+      case "ru":
+        return `Поделиться`;
+      case "vi":
+        return `Chia sẻ`;
+      case "zh-Hans":
+        return `分享`;
+      case "zh-Hant":
+        return `分享`;
+      case "en-XA":
+        return `[Šĥáŕé ~~]`;
+      case "ar-XB":
+        return `‮Share‬`;
+    }
+    return `Share`;
+  }
+  function listingShareFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر بدء المشاركة. أعد المحاولة.`;
+      case "cs":
+        return `Sdílení se nepodařilo zahájit. Zkuste to znovu.`;
+      case "de":
+        return `Das Teilen konnte nicht starten. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo empezar a compartir. Inténtalo de nuevo.`;
+      case "fr":
+        return `Le partage n’a pas pu commencer. Réessayez.`;
+      case "ja":
+        return `共有を始められませんでした。もう一度お試しください。`;
+      case "ko":
+        return `공유를 시작하지 못했어요. 다시 시도해 주세요.`;
+      case "pl":
+        return `Nie udało się rozpocząć udostępniania. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `Não foi possível começar a compartilhar. Tente de novo.`;
+      case "ru":
+        return `Не удалось начать публикацию. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thể bắt đầu chia sẻ. Hãy thử lại.`;
+      case "zh-Hans":
+        return `无法开始分享。请重试。`;
+      case "zh-Hant":
+        return `無法開始分享。請再試一次。`;
+      case "en-XA":
+        return `[Šĥáŕîñĝ çöûļð ñöţ šţáŕţ. Ţŕý áĝáîñ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sharing could not start. Try again.‬`;
+    }
+    return `Sharing could not start. Try again.`;
+  }
+  function listingShareNamed(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة ${name}`;
+      case "cs":
+        return `Sdílet ${name}`;
+      case "de":
+        return `${name} teilen`;
+      case "es":
+        return `Compartir ${name}`;
+      case "fr":
+        return `Partager ${name}`;
+      case "ja":
+        return `${name} を共有`;
+      case "ko":
+        return `${name} 공유`;
+      case "pl":
+        return `Udostępnij ${name}`;
+      case "pt-BR":
+        return `Compartilhar ${name}`;
+      case "ru":
+        return `Поделиться: ${name}`;
+      case "vi":
+        return `Chia sẻ ${name}`;
+      case "zh-Hans":
+        return `分享 ${name}`;
+      case "zh-Hant":
+        return `分享 ${name}`;
+      case "en-XA":
+        return `[Šĥáŕé ${name} ~~]`;
+      case "ar-XB":
+        return `‮Share ‬${name}`;
+    }
+    return `Share ${name}`;
+  }
+  function listingShareNotYours() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن مشاركة إلا اللوحات وأدلة التشغيل التي أنشأتها.`;
+      case "cs":
+        return `Sdílet lze jen panely a postupy, které jste vytvořili.`;
+      case "de":
+        return `Nur Panels und Leitfäden, die du gemacht hast, lassen sich teilen.`;
+      case "es":
+        return `Solo se pueden compartir los paneles y manuales que hiciste.`;
+      case "fr":
+        return `Seuls les panneaux et procédures que vous avez créés peuvent être partagés.`;
+      case "ja":
+        return `共有できるのは自分で作ったパネルとランブックだけです。`;
+      case "ko":
+        return `직접 만든 패널과 런북만 공유할 수 있어요.`;
+      case "pl":
+        return `Udostępnić można tylko panele i procedury, które powstały u ciebie.`;
+      case "pt-BR":
+        return `Só é possível compartilhar painéis e manuais que você fez.`;
+      case "ru":
+        return `Поделиться можно только созданными вами панелями и руководствами.`;
+      case "vi":
+        return `Chỉ có thể chia sẻ các bảng và quy trình do bạn tạo.`;
+      case "zh-Hans":
+        return `只能分享你自己制作的面板和操作手册。`;
+      case "zh-Hant":
+        return `只能分享你自己製作的面板和作業手冊。`;
+      case "en-XA":
+        return `[Öñļý þáñéļš áñð ŕûñƀööķš ýöû ɱáðé çáñ ƀé šĥáŕéð. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Only panels and runbooks you made can be shared.‬`;
+    }
+    return `Only panels and runbooks you made can be shared.`;
+  }
+  function listingShareRunbookOff(input2) {
+    const runbook = input2.runbook;
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّل دليل التشغيل ${runbook} في الإعدادات، ثم أعد المحاولة.`;
+      case "cs":
+        return `Zapněte v Nastavení postup ${runbook} a zkuste to znovu.`;
+      case "de":
+        return `Schalte in den Einstellungen den Leitfaden ${runbook} ein und versuch es dann noch einmal.`;
+      case "es":
+        return `Activa el manual ${runbook} en Ajustes y vuelve a intentarlo.`;
+      case "fr":
+        return `Activez la procédure ${runbook} dans les réglages, puis réessayez.`;
+      case "ja":
+        return `設定で「${runbook}」ランブックをオンにして、もう一度お試しください。`;
+      case "ko":
+        return `설정에서 ${runbook} 런북을 켠 다음 다시 시도해 주세요.`;
+      case "pl":
+        return `Włącz procedurę ${runbook} w Ustawieniach i spróbuj ponownie.`;
+      case "pt-BR":
+        return `Ative o manual ${runbook} nos Ajustes e tente de novo.`;
+      case "ru":
+        return `Включите руководство «${runbook}» в настройках и попробуйте ещё раз.`;
+      case "vi":
+        return `Hãy bật quy trình ${runbook} trong Cài đặt rồi thử lại.`;
+      case "zh-Hans":
+        return `请在设置中打开“${runbook}”操作手册，然后重试。`;
+      case "zh-Hant":
+        return `請在設定中開啟「${runbook}」作業手冊，然後再試一次。`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ţĥé ${runbook} ŕûñƀööķ îñ Šéţţîñĝš, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on the ‬${runbook}‮ runbook in Settings, then try again.‬`;
+    }
+    return `Turn on the ${runbook} runbook in Settings, then try again.`;
+  }
+  function listingShareStarted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التجهيز. ستسألك بطاقة قبل نشر أي شيء.`;
+      case "cs":
+        return `Připravuje se. Než se cokoli zveřejní, zeptá se vás karta.`;
+      case "de":
+        return `Wird vorbereitet. Eine Karte fragt dich, bevor etwas öffentlich wird.`;
+      case "es":
+        return `Preparándolo. Una tarjeta te pregunta antes de que algo sea público.`;
+      case "fr":
+        return `Préparation en cours. Une carte vous demande avant toute publication.`;
+      case "ja":
+        return `準備中です。公開する前にカードで確認します。`;
+      case "ko":
+        return `준비하고 있어요. 공개하기 전에 카드로 먼저 물어봐요.`;
+      case "pl":
+        return `Trwa przygotowanie. Zanim cokolwiek będzie publiczne, zapyta cię karta.`;
+      case "pt-BR":
+        return `Preparando. Um cartão pergunta antes de qualquer coisa ficar pública.`;
+      case "ru":
+        return `Готовится. Прежде чем что-либо станет публичным, вас спросит карточка.`;
+      case "vi":
+        return `Đang chuẩn bị. Một thẻ sẽ hỏi bạn trước khi có gì được công khai.`;
+      case "zh-Hans":
+        return `正在准备。公开任何内容之前，会有卡片先问你。`;
+      case "zh-Hant":
+        return `正在準備。公開任何內容之前，會有卡片先問你。`;
+      case "en-XA":
+        return `[Ĝéţţîñĝ îţ ŕéáðý. Å çáŕð ášķš ýöû ƀéƒöŕé áñýţĥîñĝ îš þûƀļîç. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Getting it ready. A card asks you before anything is public.‬`;
+    }
+    return `Getting it ready. A card asks you before anything is public.`;
+  }
+  function listingStripAccount() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حساب GitHub`;
+      case "cs":
+        return `Účet GitHub`;
+      case "de":
+        return `GitHub-Konto`;
+      case "es":
+        return `Cuenta de GitHub`;
+      case "fr":
+        return `Compte GitHub`;
+      case "ja":
+        return `GitHub アカウント`;
+      case "ko":
+        return `GitHub 계정`;
+      case "pl":
+        return `Konto GitHub`;
+      case "pt-BR":
+        return `Conta do GitHub`;
+      case "ru":
+        return `Аккаунт GitHub`;
+      case "vi":
+        return `Tài khoản GitHub`;
+      case "zh-Hans":
+        return `GitHub 账户`;
+      case "zh-Hant":
+        return `GitHub 帳號`;
+      case "en-XA":
+        return `[ĜîţĤûƀ áççöûñţ ~~~~~]`;
+      case "ar-XB":
+        return `‮GitHub account‬`;
+    }
+    return `GitHub account`;
+  }
+  function listingStripAgreement() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موافقة واحدة، تُطلب مرة واحدة`;
+      case "cs":
+        return `Jeden souhlas, jen jednou`;
+      case "de":
+        return `Eine Zustimmung, nur einmal`;
+      case "es":
+        return `Un acuerdo, una sola vez`;
+      case "fr":
+        return `Un accord, demandé une seule fois`;
+      case "ja":
+        return `同意が必要なのは一度だけです`;
+      case "ko":
+        return `동의는 한 번만 필요해요`;
+      case "pl":
+        return `Jedna zgoda, tylko raz`;
+      case "pt-BR":
+        return `Um acordo, pedido uma vez`;
+      case "ru":
+        return `Одно согласие, спрашивается один раз`;
+      case "vi":
+        return `Một thỏa thuận, chỉ hỏi một lần`;
+      case "zh-Hans":
+        return `只需同意一次的协议`;
+      case "zh-Hant":
+        return `只需同意一次的協議`;
+      case "en-XA":
+        return `[Öñé áĝŕééɱéñţ, ášķéð öñçé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮One agreement, asked once‬`;
+    }
+    return `One agreement, asked once`;
+  }
+  function listingStripAgreementRead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قراءة الاتفاقية`;
+      case "cs":
+        return `Přečíst smlouvu`;
+      case "de":
+        return `Vereinbarung lesen`;
+      case "es":
+        return `Leer el acuerdo`;
+      case "fr":
+        return `Lire l’accord`;
+      case "ja":
+        return `契約を読む`;
+      case "ko":
+        return `계약 읽기`;
+      case "pl":
+        return `Przeczytaj umowę`;
+      case "pt-BR":
+        return `Ler o acordo`;
+      case "ru":
+        return `Прочитать соглашение`;
+      case "vi":
+        return `Đọc thỏa thuận`;
+      case "zh-Hans":
+        return `阅读协议`;
+      case "zh-Hant":
+        return `閱讀協議`;
+      case "en-XA":
+        return `[Ŕéáð ţĥé áĝŕééɱéñţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Read the agreement‬`;
+    }
+    return `Read the agreement`;
+  }
+  function listingStripAgreementTick(input2) {
+    const version2 = input2.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوافق على Contributor License Agreement، الإصدار ${version2}. تُنشر موافقتي علنًا مع طلب السحب.`;
+      case "cs":
+        return `Souhlasím s Contributor License Agreement, verze ${version2}. Můj souhlas se veřejně zapíše k pull requestu.`;
+      case "de":
+        return `Ich stimme dem Contributor License Agreement, Version ${version2}, zu. Meine Zustimmung wird öffentlich beim Pull Request veröffentlicht.`;
+      case "es":
+        return `Acepto el Contributor License Agreement, versión ${version2}. Mi aceptación se publica con el pull request.`;
+      case "fr":
+        return `J’accepte le Contributor License Agreement, version ${version2}. Mon accord est publié avec la pull request.`;
+      case "ja":
+        return `Contributor License Agreement バージョン ${version2} に同意します。同意はプルリクエストとともに公開されます。`;
+      case "ko":
+        return `Contributor License Agreement 버전 ${version2}에 동의합니다. 동의한 사실은 풀 리퀘스트에 공개로 게시됩니다.`;
+      case "pl":
+        return `Zgadzam się na Contributor License Agreement, wersja ${version2}. Moja zgoda zostanie opublikowana przy pull requeście.`;
+      case "pt-BR":
+        return `Concordo com o Contributor License Agreement, versão ${version2}. Meu aceite é publicado com o pull request.`;
+      case "ru":
+        return `Я принимаю Contributor License Agreement, версия ${version2}. Моё согласие публикуется вместе с pull request.`;
+      case "vi":
+        return `Tôi đồng ý với Contributor License Agreement, phiên bản ${version2}. Sự đồng ý của tôi được đăng công khai cùng pull request.`;
+      case "zh-Hans":
+        return `我同意 Contributor License Agreement 版本 ${version2}。我的同意会随拉取请求公开发布。`;
+      case "zh-Hant":
+        return `我同意 Contributor License Agreement 版本 ${version2}。我的同意會隨 pull request 公開發布。`;
+      case "en-XA":
+        return `[Î áĝŕéé ţö ţĥé Çöñţŕîƀûţöŕ Ļîçéñšé Åĝŕééɱéñţ, ṽéŕšîöñ ${version2}. Ṁý áççéþţáñçé îš þöšţéð þûƀļîçļý ŵîţĥ ţĥé þûļļ ŕéǫûéšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮I agree to the Contributor License Agreement, version ‬${version2}‮. My acceptance is posted publicly with the pull request.‬`;
+    }
+    return `I agree to the Contributor License Agreement, version ${version2}. My acceptance is posted publicly with the pull request.`;
+  }
+  function listingStripBackHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقرتك تسحب هذا علنًا على GitHub`;
+      case "cs":
+        return `Kliknutím to veřejně na GitHubu stáhnete`;
+      case "de":
+        return `Dein Klick nimmt dies öffentlich auf GitHub zurück`;
+      case "es":
+        return `Tu clic lo retira, públicamente en GitHub`;
+      case "fr":
+        return `Votre clic retire ceci, publiquement sur GitHub`;
+      case "ja":
+        return `クリックすると GitHub 上で公開を取り下げます`;
+      case "ko":
+        return `클릭하면 GitHub에서 공개적으로 내려요`;
+      case "pl":
+        return `Twoje kliknięcie wycofuje to publicznie na GitHubie`;
+      case "pt-BR":
+        return `Seu clique retira isto, publicamente no GitHub`;
+      case "ru":
+        return `Ваше нажатие отзовёт это публично на GitHub`;
+      case "vi":
+        return `Khi bạn nhấn, mục này được rút lại công khai trên GitHub`;
+      case "zh-Hans":
+        return `点击后会在 GitHub 上公开撤回`;
+      case "zh-Hant":
+        return `按下後會在 GitHub 上公開撤回`;
+      case "en-XA":
+        return `[Ýöûŕ çļîçķ ţáķéš ţĥîš ƀáçķ, þûƀļîçļý öñ ĜîţĤûƀ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your click takes this back, publicly on GitHub‬`;
+    }
+    return `Your click takes this back, publicly on GitHub`;
+  }
+  function listingStripBackNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يُرسل شيء قبل نقرتك. من أضافه من قبل يحتفظ بنسخته، ويبقى مستودعك كما هو.`;
+      case "cs":
+        return `Před vaším kliknutím se nic neodešle. Kdo si to už přidal, tomu kopie zůstane, a váš repozitář se nezmění.`;
+      case "de":
+        return `Vor deinem Klick wird nichts gesendet. Wer es schon hinzugefügt hat, behält seine Kopie, und dein Repository bleibt, wie es ist.`;
+      case "es":
+        return `No se envía nada antes de tu clic. Quien ya lo agregó conserva su copia, y tu repositorio queda como está.`;
+      case "fr":
+        return `Rien n’est envoyé avant votre clic. Ceux qui l’ont déjà ajouté gardent leur copie, et votre dépôt reste tel quel.`;
+      case "ja":
+        return `クリックするまで何も送信されません。すでに追加した人のコピーは残り、リポジトリもそのままです。`;
+      case "ko":
+        return `클릭하기 전에는 아무것도 보내지 않습니다. 이미 추가한 사람의 사본과 내 저장소는 그대로 남아요.`;
+      case "pl":
+        return `Nic nie zostanie wysłane przed twoim kliknięciem. Kto już to dodał, zachowa swoją kopię, a twoje repozytorium się nie zmieni.`;
+      case "pt-BR":
+        return `Nada é enviado antes do seu clique. Quem já adicionou mantém a cópia, e seu repositório fica como está.`;
+      case "ru":
+        return `До вашего нажатия ничего не отправляется. У тех, кто уже добавил, копия останется, а ваш репозиторий не изменится.`;
+      case "vi":
+        return `Không có gì được gửi trước khi bạn nhấn. Ai đã thêm vẫn giữ bản của họ, và kho của bạn giữ nguyên.`;
+      case "zh-Hans":
+        return `点击之前不会发送任何内容。已经添加的人会保留他们的副本，你的仓库也保持不变。`;
+      case "zh-Hant":
+        return `按下之前不會傳送任何內容。已經加入的人會保留他們的副本，你的存放庫也保持不變。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ îš šéñţ ƀéƒöŕé ýöûŕ çļîçķ. Þéöþļé ŵĥö áļŕéáðý áððéð îţ ķééþ ţĥéîŕ çöþý, áñð ýöûŕ ŕéþöšîţöŕý šţáýš áš îţ îš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing is sent before your click. People who already added it keep their copy, and your repository stays as it is.‬`;
+    }
+    return `Nothing is sent before your click. People who already added it keep their copy, and your repository stays as it is.`;
+  }
+  function listingStripFileChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر`;
+      case "cs":
+        return `změněno`;
+      case "de":
+        return `geändert`;
+      case "es":
+        return `cambiado`;
+      case "fr":
+        return `modifié`;
+      case "ja":
+        return `変更`;
+      case "ko":
+        return `변경됨`;
+      case "pl":
+        return `zmieniony`;
+      case "pt-BR":
+        return `alterado`;
+      case "ru":
+        return `изменён`;
+      case "vi":
+        return `đã đổi`;
+      case "zh-Hans":
+        return `已更改`;
+      case "zh-Hant":
+        return `已變更`;
+      case "en-XA":
+        return `[çĥáñĝéð ~~~]`;
+      case "ar-XB":
+        return `‮changed‬`;
+    }
+    return `changed`;
+  }
+  function listingStripFileNew() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جديد`;
+      case "cs":
+        return `nové`;
+      case "de":
+        return `neu`;
+      case "es":
+        return `nuevo`;
+      case "fr":
+        return `nouveau`;
+      case "ja":
+        return `新規`;
+      case "ko":
+        return `새 파일`;
+      case "pl":
+        return `nowy`;
+      case "pt-BR":
+        return `novo`;
+      case "ru":
+        return `новый`;
+      case "vi":
+        return `mới`;
+      case "zh-Hans":
+        return `新增`;
+      case "zh-Hant":
+        return `新增`;
+      case "en-XA":
+        return `[ñéŵ ~]`;
+      case "ar-XB":
+        return `‮new‬`;
+    }
+    return `new`;
+  }
+  function listingStripFileSame() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بلا تغيير`;
+      case "cs":
+        return `beze změny`;
+      case "de":
+        return `unverändert`;
+      case "es":
+        return `sin cambios`;
+      case "fr":
+        return `inchangé`;
+      case "ja":
+        return `変更なし`;
+      case "ko":
+        return `그대로`;
+      case "pl":
+        return `bez zmian`;
+      case "pt-BR":
+        return `sem alterações`;
+      case "ru":
+        return `без изменений`;
+      case "vi":
+        return `không đổi`;
+      case "zh-Hans":
+        return `未更改`;
+      case "zh-Hant":
+        return `未變更`;
+      case "en-XA":
+        return `[ûñçĥáñĝéð ~~~]`;
+      case "ar-XB":
+        return `‮unchanged‬`;
+    }
+    return `unchanged`;
+  }
+  function listingStripFiles() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل ملف سيصبح علنيًا. افتح أي ملف لقراءته كاملًا.`;
+      case "cs":
+        return `Všechny soubory, které budou veřejné. Otevřením si soubor přečtete celý.`;
+      case "de":
+        return `Jede Datei, die öffentlich wird. Öffne eine, um sie ganz zu lesen.`;
+      case "es":
+        return `Todos los archivos que serán públicos. Abre uno para leerlo entero.`;
+      case "fr":
+        return `Tous les fichiers qui deviennent publics. Ouvrez-en un pour le lire en entier.`;
+      case "ja":
+        return `公開されるすべてのファイルです。開くと全文を読めます。`;
+      case "ko":
+        return `공개되는 모든 파일이에요. 열면 전체를 읽을 수 있어요.`;
+      case "pl":
+        return `Wszystkie pliki, które staną się publiczne. Otwórz plik, aby przeczytać go w całości.`;
+      case "pt-BR":
+        return `Todos os arquivos que ficam públicos. Abra um para ler por inteiro.`;
+      case "ru":
+        return `Все файлы, которые станут публичными. Откройте файл, чтобы прочитать его целиком.`;
+      case "vi":
+        return `Mọi tệp sẽ được công khai. Mở một tệp để đọc toàn bộ.`;
+      case "zh-Hans":
+        return `将会公开的每个文件。打开即可阅读全文。`;
+      case "zh-Hant":
+        return `將會公開的每個檔案。開啟即可閱讀全文。`;
+      case "en-XA":
+        return `[Éṽéŕý ƒîļé ţĥáţ ƀéçöɱéš þûƀļîç. Öþéñ öñé ţö ŕéáð îţ ŵĥöļé. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every file that becomes public. Open one to read it whole.‬`;
+    }
+    return `Every file that becomes public. Open one to read it whole.`;
+  }
+  function listingStripHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نقرتك تنشر هذا على GitHub ليقرأه أي شخص`;
+      case "cs":
+        return `Kliknutím to zveřejníte na GitHubu, kde si to může přečíst kdokoli`;
+      case "de":
+        return `Dein Klick veröffentlicht dies auf GitHub, für alle lesbar`;
+      case "es":
+        return `Tu clic publica esto en GitHub, para que cualquiera lo lea`;
+      case "fr":
+        return `Votre clic publie ceci sur GitHub, lisible par tous`;
+      case "ja":
+        return `クリックすると GitHub に公開され、誰でも読めます`;
+      case "ko":
+        return `클릭하면 GitHub에 게시되어 누구나 읽을 수 있어요`;
+      case "pl":
+        return `Twoje kliknięcie publikuje to na GitHubie, gdzie każdy może to przeczytać`;
+      case "pt-BR":
+        return `Seu clique publica isto no GitHub, para qualquer pessoa ler`;
+      case "ru":
+        return `Ваше нажатие опубликует это на GitHub, где прочитать сможет любой`;
+      case "vi":
+        return `Khi bạn nhấn, nội dung này được đăng lên GitHub để ai cũng đọc được`;
+      case "zh-Hans":
+        return `点击后会发布到 GitHub，任何人都能阅读`;
+      case "zh-Hant":
+        return `按下後會發布到 GitHub，任何人都能閱讀`;
+      case "en-XA":
+        return `[Ýöûŕ çļîçķ þûƀļîšĥéš ţĥîš öñ ĜîţĤûƀ, ƒöŕ áñýöñé ţö ŕéáð ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your click publishes this on GitHub, for anyone to read‬`;
+    }
+    return `Your click publishes this on GitHub, for anyone to read`;
+  }
+  function listingStripListing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإدراج كما سيظهر علنًا`;
+      case "cs":
+        return `Záznam, jak bude veřejný`;
+      case "de":
+        return `Der Eintrag, wie er öffentlich wird`;
+      case "es":
+        return `La ficha, tal como será pública`;
+      case "fr":
+        return `La fiche, telle qu’elle sera publique`;
+      case "ja":
+        return `公開される掲載内容`;
+      case "ko":
+        return `공개될 등록 내용`;
+      case "pl":
+        return `Wpis w takiej postaci, w jakiej będzie publiczny`;
+      case "pt-BR":
+        return `A ficha, como ficará pública`;
+      case "ru":
+        return `Запись в том виде, в каком она станет публичной`;
+      case "vi":
+        return `Mục đăng, đúng như khi được công khai`;
+      case "zh-Hans":
+        return `将会公开的条目内容`;
+      case "zh-Hant":
+        return `將會公開的條目內容`;
+      case "en-XA":
+        return `[Ţĥé ļîšţîñĝ, áš îţ ŵîļļ ƀé þûƀļîç ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The listing, as it will be public‬`;
+    }
+    return `The listing, as it will be public`;
+  }
+  function listingStripMeantPublic() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمات عنك ستصبح علنية معه`;
+      case "cs":
+        return `Slova o vás, která se tím zveřejní`;
+      case "de":
+        return `Worte über dich, die damit öffentlich werden`;
+      case "es":
+        return `Palabras sobre ti que se harán públicas`;
+      case "fr":
+        return `Mots à votre sujet qui deviennent publics`;
+      case "ja":
+        return `一緒に公開されるあなたに関する言葉`;
+      case "ko":
+        return `함께 공개되는 나에 관한 단어`;
+      case "pl":
+        return `Słowa o tobie, które staną się publiczne`;
+      case "pt-BR":
+        return `Palavras sobre você que ficam públicas`;
+      case "ru":
+        return `Слова о вас, которые станут публичными`;
+      case "vi":
+        return `Những từ về bạn sẽ được công khai cùng`;
+      case "zh-Hans":
+        return `会随之公开的与你有关的词语`;
+      case "zh-Hant":
+        return `會隨之公開的與你有關的詞語`;
+      case "en-XA":
+        return `[Ŵöŕðš áƀöûţ ýöû ţĥáţ ƀéçöɱé þûƀļîç ŵîţĥ îţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Words about you that become public with it‬`;
+    }
+    return `Words about you that become public with it`;
+  }
+  function listingStripNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يُرسل شيء قبل نقرتك.`;
+      case "cs":
+        return `Před vaším kliknutím se nic neodešle.`;
+      case "de":
+        return `Vor deinem Klick wird nichts gesendet.`;
+      case "es":
+        return `No se envía nada antes de tu clic.`;
+      case "fr":
+        return `Rien n’est envoyé avant votre clic.`;
+      case "ja":
+        return `クリックするまで何も送信されません。`;
+      case "ko":
+        return `클릭하기 전에는 아무것도 보내지 않습니다.`;
+      case "pl":
+        return `Nic nie zostanie wysłane przed twoim kliknięciem.`;
+      case "pt-BR":
+        return `Nada é enviado antes do seu clique.`;
+      case "ru":
+        return `До вашего нажатия ничего не отправляется.`;
+      case "vi":
+        return `Không có gì được gửi trước khi bạn nhấn.`;
+      case "zh-Hans":
+        return `点击之前不会发送任何内容。`;
+      case "zh-Hant":
+        return `按下之前不會傳送任何內容。`;
+      case "en-XA":
+        return `[Ñöţĥîñĝ îš šéñţ ƀéƒöŕé ýöûŕ çļîçķ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Nothing is sent before your click.‬`;
+    }
+    return `Nothing is sent before your click.`;
+  }
+  function listingStripNumber() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمنح GitHub المستودع رقمًا عند إنشائه، ثم يذكر الإدراج هذا الرقم أيضًا.`;
+      case "cs":
+        return `GitHub repozitáři při vytvoření přidělí číslo a záznam pak uvede i to.`;
+      case "de":
+        return `GitHub gibt dem Repository beim Anlegen eine Nummer, und der Eintrag nennt dann auch diese.`;
+      case "es":
+        return `GitHub numera el repositorio al crearlo, y la ficha indica también ese número.`;
+      case "fr":
+        return `GitHub numérote le dépôt à sa création, et la fiche indique alors aussi ce numéro.`;
+      case "ja":
+        return `GitHub はリポジトリの作成時に番号を付け、掲載内容にもその番号が入ります。`;
+      case "ko":
+        return `GitHub는 저장소를 만들 때 번호를 매기고, 등록 내용에도 그 번호가 들어가요.`;
+      case "pl":
+        return `GitHub nadaje repozytorium numer przy tworzeniu, a wpis podaje potem także ten numer.`;
+      case "pt-BR":
+        return `O GitHub numera o repositório ao criá-lo, e a ficha passa a citar esse número também.`;
+      case "ru":
+        return `GitHub присваивает репозиторию номер при создании, и запись затем указывает и его.`;
+      case "vi":
+        return `GitHub cấp số cho kho khi tạo, và mục đăng sau đó cũng ghi số ấy.`;
+      case "zh-Hans":
+        return `GitHub 会在创建仓库时为它编号，条目随后也会写上这个编号。`;
+      case "zh-Hant":
+        return `GitHub 會在建立存放庫時為它編號，條目隨後也會寫上這個編號。`;
+      case "en-XA":
+        return `[ĜîţĤûƀ ñûɱƀéŕš ţĥé ŕéþöšîţöŕý ŵĥéñ îţ îš ɱáðé, áñð ţĥé ļîšţîñĝ ţĥéñ ñáɱéš ţĥáţ ñûɱƀéŕ ţöö. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮GitHub numbers the repository when it is made, and the listing then names that number too.‬`;
+    }
+    return `GitHub numbers the repository when it is made, and the listing then names that number too.`;
+  }
+  function listingStripPull(input2) {
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${project}، عبر طلب سحب`;
+      case "cs":
+        return `${project}, přes pull request`;
+      case "de":
+        return `${project}, per Pull Request`;
+      case "es":
+        return `${project}, mediante un pull request`;
+      case "fr":
+        return `${project}, par une pull request`;
+      case "ja":
+        return `${project}（プルリクエスト経由）`;
+      case "ko":
+        return `${project}, 풀 리퀘스트로`;
+      case "pl":
+        return `${project}, przez pull request`;
+      case "pt-BR":
+        return `${project}, por um pull request`;
+      case "ru":
+        return `${project}, через pull request`;
+      case "vi":
+        return `${project}, qua một pull request`;
+      case "zh-Hans":
+        return `${project}，通过拉取请求`;
+      case "zh-Hant":
+        return `${project}，透過 pull request`;
+      case "en-XA":
+        return `[${project}, ƀý á þûļļ ŕéǫûéšţ ~~~~~~~]`;
+      case "ar-XB":
+        return `${project}‮, by a pull request‬`;
+    }
+    return `${project}, by a pull request`;
+  }
+  function listingStripRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملفات يحذفها هذا الإصدار`;
+      case "cs":
+        return `Soubory, které tato verze vynechává`;
+      case "de":
+        return `Dateien, die diese Version weglässt`;
+      case "es":
+        return `Archivos que esta versión deja fuera`;
+      case "fr":
+        return `Fichiers que cette version retire`;
+      case "ja":
+        return `このバージョンで外れるファイル`;
+      case "ko":
+        return `이 버전에서 빠지는 파일`;
+      case "pl":
+        return `Pliki, które ta wersja pomija`;
+      case "pt-BR":
+        return `Arquivos que esta versão deixa de fora`;
+      case "ru":
+        return `Файлы, которых нет в этой версии`;
+      case "vi":
+        return `Các tệp phiên bản này bỏ ra`;
+      case "zh-Hans":
+        return `此版本去掉的文件`;
+      case "zh-Hant":
+        return `此版本去掉的檔案`;
+      case "en-XA":
+        return `[Ƒîļéš ţĥîš ṽéŕšîöñ ļéáṽéš öûţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Files this version leaves out‬`;
+    }
+    return `Files this version leaves out`;
+  }
+  function listingStripRepository() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المستودع`;
+      case "cs":
+        return `Repozitář`;
+      case "de":
+        return `Repository`;
+      case "es":
+        return `Repositorio`;
+      case "fr":
+        return `Dépôt`;
+      case "ja":
+        return `リポジトリ`;
+      case "ko":
+        return `저장소`;
+      case "pl":
+        return `Repozytorium`;
+      case "pt-BR":
+        return `Repositório`;
+      case "ru":
+        return `Репозиторий`;
+      case "vi":
+        return `Kho`;
+      case "zh-Hans":
+        return `仓库`;
+      case "zh-Hant":
+        return `存放庫`;
+      case "en-XA":
+        return `[Ŕéþöšîţöŕý ~~~~]`;
+      case "ar-XB":
+        return `‮Repository‬`;
+    }
+    return `Repository`;
+  }
+  function listingStripRepositoryHeld(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}، وهو لك من قبل`;
+      case "cs":
+        return `${name}, už je váš`;
+      case "de":
+        return `${name}, gehört dir schon`;
+      case "es":
+        return `${name}, ya es tuyo`;
+      case "fr":
+        return `${name}, déjà à vous`;
+      case "ja":
+        return `${name}（すでにあなたのものです）`;
+      case "ko":
+        return `${name}, 이미 내 저장소`;
+      case "pl":
+        return `${name}, już należy do ciebie`;
+      case "pt-BR":
+        return `${name}, já é seu`;
+      case "ru":
+        return `${name}, уже ваш`;
+      case "vi":
+        return `${name}, đã là của bạn`;
+      case "zh-Hans":
+        return `${name}，已经是你的`;
+      case "zh-Hant":
+        return `${name}，已經是你的`;
+      case "en-XA":
+        return `[${name}, áļŕéáðý ýöûŕš ~~~~~]`;
+      case "ar-XB":
+        return `${name}‮, already yours‬`;
+    }
+    return `${name}, already yours`;
+  }
+  function listingStripRepositoryNew(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}، جديد وعلني، تنشئه نقرتك`;
+      case "cs":
+        return `${name}, nový a veřejný, vytvoří ho vaše kliknutí`;
+      case "de":
+        return `${name}, neu und öffentlich, durch deinen Klick angelegt`;
+      case "es":
+        return `${name}, nuevo y público, lo crea tu clic`;
+      case "fr":
+        return `${name}, nouveau et public, créé par votre clic`;
+      case "ja":
+        return `${name}（クリックで新しく公開で作成されます）`;
+      case "ko":
+        return `${name}, 클릭하면 새 공개 저장소로 만들어져요`;
+      case "pl":
+        return `${name}, nowe i publiczne, utworzy je twoje kliknięcie`;
+      case "pt-BR":
+        return `${name}, novo e público, criado pelo seu clique`;
+      case "ru":
+        return `${name}, новый и публичный, создаётся вашим нажатием`;
+      case "vi":
+        return `${name}, mới và công khai, được tạo khi bạn nhấn`;
+      case "zh-Hans":
+        return `${name}，全新且公开，由你的点击创建`;
+      case "zh-Hant":
+        return `${name}，全新且公開，由你按下時建立`;
+      case "en-XA":
+        return `[${name}, ñéŵ áñð þûƀļîç, ɱáðé ƀý ýöûŕ çļîçķ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮, new and public, made by your click‬`;
+    }
+    return `${name}, new and public, made by your click`;
+  }
+  function listingStripWhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُدرج في`;
+      case "cs":
+        return `Zapsáno v`;
+      case "de":
+        return `Eingetragen in`;
+      case "es":
+        return `Se incluye en`;
+      case "fr":
+        return `Inscrit dans`;
+      case "ja":
+        return `掲載先`;
+      case "ko":
+        return `등록 위치`;
+      case "pl":
+        return `Wpis w`;
+      case "pt-BR":
+        return `Listado em`;
+      case "ru":
+        return `Указывается в`;
+      case "vi":
+        return `Được đăng tại`;
+      case "zh-Hans":
+        return `收录于`;
+      case "zh-Hant":
+        return `收錄於`;
+      case "en-XA":
+        return `[Ļîšţéð îñ ~~~]`;
+      case "ar-XB":
+        return `‮Listed in‬`;
+    }
+    return `Listed in`;
+  }
+  function listingTakeBackButton() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سحبه`;
+      case "cs":
+        return `Stáhnout`;
+      case "de":
+        return `Zurücknehmen`;
+      case "es":
+        return `Retirarlo`;
+      case "fr":
+        return `Le retirer`;
+      case "ja":
+        return `取り下げる`;
+      case "ko":
+        return `내리기`;
+      case "pl":
+        return `Wycofaj`;
+      case "pt-BR":
+        return `Retirar`;
+      case "ru":
+        return `Отозвать`;
+      case "vi":
+        return `Rút lại`;
+      case "zh-Hans":
+        return `撤回`;
+      case "zh-Hant":
+        return `撤回`;
+      case "en-XA":
+        return `[Ţáķé îţ ƀáçķ ~~~~]`;
+      case "ar-XB":
+        return `‮Take it back‬`;
+    }
+    return `Take it back`;
+  }
+  function listingTaskTitle(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة ${name}`;
+      case "cs":
+        return `Sdílet ${name}`;
+      case "de":
+        return `${name} teilen`;
+      case "es":
+        return `Compartir ${name}`;
+      case "fr":
+        return `Partager ${name}`;
+      case "ja":
+        return `${name} を共有`;
+      case "ko":
+        return `${name} 공유`;
+      case "pl":
+        return `Udostępnij ${name}`;
+      case "pt-BR":
+        return `Compartilhar ${name}`;
+      case "ru":
+        return `Поделиться: ${name}`;
+      case "vi":
+        return `Chia sẻ ${name}`;
+      case "zh-Hans":
+        return `分享 ${name}`;
+      case "zh-Hant":
+        return `分享 ${name}`;
+      case "en-XA":
+        return `[Šĥáŕé ${name} ~~]`;
+      case "ar-XB":
+        return `‮Share ‬${name}`;
+    }
+    return `Share ${name}`;
+  }
   function localYesAllow() {
     switch (currentLanguage()) {
       case "ar":
@@ -254303,6 +255395,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `remove`;
   }
+  function settingsPanelsKeysShare() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة ·`;
+      case "cs":
+        return `sdílet ·`;
+      case "de":
+        return `teilen ·`;
+      case "es":
+        return `compartir ·`;
+      case "fr":
+        return `partager ·`;
+      case "ja":
+        return `共有 ·`;
+      case "ko":
+        return `공유 ·`;
+      case "pl":
+        return `udostępnij ·`;
+      case "pt-BR":
+        return `compartilhar ·`;
+      case "ru":
+        return `поделиться ·`;
+      case "vi":
+        return `chia sẻ ·`;
+      case "zh-Hans":
+        return `分享 ·`;
+      case "zh-Hant":
+        return `分享 ·`;
+      case "en-XA":
+        return `[šĥáŕé · ~~~]`;
+      case "ar-XB":
+        return `‮share ·‬`;
+    }
+    return `share ·`;
+  }
   function settingsPanelsKeysShowOrHide() {
     switch (currentLanguage()) {
       case "ar":
@@ -273192,6 +274319,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Common workflows‬`;
     }
     return `Common workflows`;
+  }
+  function settingsRunbookShareDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشارك لوحة أو دليل تشغيل أنشأته ليضيفه الآخرون، بعد أن تراجع كل ملف.`;
+      case "cs":
+        return `Zpřístupní ostatním panel nebo postup, který jste vytvořili, až zkontrolujete každý soubor.`;
+      case "de":
+        return `Teilt ein Panel oder einen Leitfaden von dir, damit andere es hinzufügen können, nachdem du jede Datei geprüft hast.`;
+      case "es":
+        return `Comparte un panel o manual que hiciste para que otros lo agreguen, después de que revises cada archivo.`;
+      case "fr":
+        return `Partage un panneau ou une procédure que vous avez créé pour que d’autres l’ajoutent, une fois chaque fichier relu.`;
+      case "ja":
+        return `自分で作ったパネルやランブックを、すべてのファイルを確認したうえで、ほかの人が追加できるように共有します。`;
+      case "ko":
+        return `직접 만든 패널이나 런북을 모든 파일을 검토한 뒤 다른 사람이 추가할 수 있게 공유해요.`;
+      case "pl":
+        return `Udostępnia twój panel lub procedurę, aby inni mogli je dodać, gdy przejrzysz każdy plik.`;
+      case "pt-BR":
+        return `Compartilha um painel ou manual que você fez para outras pessoas adicionarem, depois que você revisa cada arquivo.`;
+      case "ru":
+        return `Публикует созданную вами панель или руководство, чтобы их могли добавить другие, после того как вы просмотрите каждый файл.`;
+      case "vi":
+        return `Chia sẻ một bảng hoặc quy trình bạn đã tạo để người khác thêm vào, sau khi bạn rà soát từng tệp.`;
+      case "zh-Hans":
+        return `把你制作的面板或操作手册分享给其他人添加，之前由你审阅每个文件。`;
+      case "zh-Hant":
+        return `把你製作的面板或作業手冊分享給其他人加入，之前由你審閱每個檔案。`;
+      case "en-XA":
+        return `[Šĥáŕéš á þáñéļ öŕ ŕûñƀööķ ýöû ɱáðé šö öţĥéŕš çáñ áðð îţ, áƒţéŕ ýöû ŕéṽîéŵ éṽéŕý ƒîļé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Shares a panel or runbook you made so others can add it, after you review every file.‬`;
+    }
+    return `Shares a panel or runbook you made so others can add it, after you review every file.`;
+  }
+  function settingsRunbookShareName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاركة`;
+      case "cs":
+        return `Sdílení`;
+      case "de":
+        return `Teilen`;
+      case "es":
+        return `Compartir`;
+      case "fr":
+        return `Partage`;
+      case "ja":
+        return `共有`;
+      case "ko":
+        return `공유`;
+      case "pl":
+        return `Udostępnianie`;
+      case "pt-BR":
+        return `Compartilhar`;
+      case "ru":
+        return `Публикация`;
+      case "vi":
+        return `Chia sẻ`;
+      case "zh-Hans":
+        return `分享`;
+      case "zh-Hant":
+        return `分享`;
+      case "en-XA":
+        return `[Šĥáŕé ~~]`;
+      case "ar-XB":
+        return `‮Share‬`;
+    }
+    return `Share`;
   }
   function settingsRunbookTestingDescription() {
     switch (currentLanguage()) {
@@ -349648,6 +350845,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     knowledgeDirectionActivityNoLongerHeard,
     knowledgeDirectionActivityNotHeard,
     knowledgeDirectionActivityNowHeard,
+    listingPublishButton,
+    listingShareAlready,
+    listingShareButton,
+    listingShareFailed,
+    listingShareNamed,
+    listingShareNotYours,
+    listingShareRunbookOff,
+    listingShareStarted,
+    listingStripAccount,
+    listingStripAgreement,
+    listingStripAgreementRead,
+    listingStripAgreementTick,
+    listingStripBackHeading,
+    listingStripBackNote,
+    listingStripFileChanged,
+    listingStripFileNew,
+    listingStripFileSame,
+    listingStripFiles,
+    listingStripHeading,
+    listingStripListing,
+    listingStripMeantPublic,
+    listingStripNote,
+    listingStripNumber,
+    listingStripPull,
+    listingStripRemoved,
+    listingStripRepository,
+    listingStripRepositoryHeld,
+    listingStripRepositoryNew,
+    listingStripWhere,
+    listingTakeBackButton,
+    listingTaskTitle,
     localYesAllow,
     localYesAllowHelp,
     localYesAsksTo,
@@ -353260,6 +354488,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPanelsKeysOtherRail,
     settingsPanelsKeysProjects,
     settingsPanelsKeysRemove,
+    settingsPanelsKeysShare,
     settingsPanelsKeysShowOrHide,
     settingsPanelsLeftBottom,
     settingsPanelsLeftRail,
@@ -353746,6 +354975,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsRunbookSelfImprovementName,
     settingsRunbookSequencesDescription,
     settingsRunbookSequencesName,
+    settingsRunbookShareDescription,
+    settingsRunbookShareName,
     settingsRunbookTestingDescription,
     settingsRunbookTestingName,
     settingsRunbooksAsk,
@@ -358479,6 +359710,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "knowledgeDirectionActivityNoLongerHeard": [],
     "knowledgeDirectionActivityNotHeard": [],
     "knowledgeDirectionActivityNowHeard": [],
+    "listingPublishButton": [],
+    "listingShareAlready": [],
+    "listingShareButton": [],
+    "listingShareFailed": [],
+    "listingShareNamed": ["name"],
+    "listingShareNotYours": [],
+    "listingShareRunbookOff": ["runbook"],
+    "listingShareStarted": [],
+    "listingStripAccount": [],
+    "listingStripAgreement": [],
+    "listingStripAgreementRead": [],
+    "listingStripAgreementTick": ["version"],
+    "listingStripBackHeading": [],
+    "listingStripBackNote": [],
+    "listingStripFileChanged": [],
+    "listingStripFileNew": [],
+    "listingStripFileSame": [],
+    "listingStripFiles": [],
+    "listingStripHeading": [],
+    "listingStripListing": [],
+    "listingStripMeantPublic": [],
+    "listingStripNote": [],
+    "listingStripNumber": [],
+    "listingStripPull": ["project"],
+    "listingStripRemoved": [],
+    "listingStripRepository": [],
+    "listingStripRepositoryHeld": ["name"],
+    "listingStripRepositoryNew": ["name"],
+    "listingStripWhere": [],
+    "listingTakeBackButton": [],
+    "listingTaskTitle": ["name"],
     "localYesAllow": [],
     "localYesAllowHelp": [],
     "localYesAsksTo": [],
@@ -362091,6 +363353,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPanelsKeysOtherRail": [],
     "settingsPanelsKeysProjects": [],
     "settingsPanelsKeysRemove": [],
+    "settingsPanelsKeysShare": [],
     "settingsPanelsKeysShowOrHide": [],
     "settingsPanelsLeftBottom": [],
     "settingsPanelsLeftRail": [],
@@ -362577,6 +363840,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsRunbookSelfImprovementName": [],
     "settingsRunbookSequencesDescription": [],
     "settingsRunbookSequencesName": [],
+    "settingsRunbookShareDescription": [],
+    "settingsRunbookShareName": [],
     "settingsRunbookTestingDescription": [],
     "settingsRunbookTestingName": [],
     "settingsRunbooksAsk": [],
@@ -380921,6 +382186,8 @@ ${startersHtml()}`;
       homeResets: literal(true).optional(),
       /** Login, panel recovery and runbook files on the first mate's computer. */
       homeSettings: literal(true).optional(),
+      /** The first mate there starts sharing a panel or runbook (`inf:settings:share`, docs/listing-share.md). */
+      sharesListings: literal(true).optional(),
       /** The home checks the steps this computer can run over its own SSH. */
       adminSteps: literal(true).optional(),
       /**

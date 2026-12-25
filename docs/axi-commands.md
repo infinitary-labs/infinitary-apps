@@ -10,7 +10,7 @@ A crewmate gets a command where the tool it replaces would bind: `infinitary-bro
 That computer runs its own channel and command process, the same way, for the tasks it holds: its keys live in its work folder's `task-channel/` (`docs/helper.md`), and its commands reach only the browsers there.
 `infinitary-integrations-axi` goes to every task on this Mac when the host has a command process, and to a task on a computer that runs work whose channel there carries it, where each call is asked of this Mac (`docs/integrations.md`, "On a computer that runs work").
 `infinitary-files-axi` goes the same way, to a task on a computer that runs work (`docs/files.md`, "The command").
-`infinitary-feedback-axi` goes to every task on this Mac when the host has a command process (`docs/feedback.md`, "The command").
+`infinitary-feedback-axi` and `infinitary-share-axi` go to every task on this Mac when the host has a command process (`docs/feedback.md` and `docs/listing-share.md`, "The command").
 The crewmate's instructions carry one line for it, `CREWMATE_BROWSER_LINE` (`src/core/pi/piResources.ts`), the captain's approved words: "This task has its own browser: run `infinitary-browser-axi` to see or use a web page.
 Never press the last step of a purchase or booking; ask the captain on a card."
 Its `emit_card` keeps `browser_button` and `browser_handoff`, which carry the sign-in and payment rules (`docs/task-browser.md`, "Asking for help").
@@ -21,9 +21,19 @@ Its record leaves the command's calls out, as it leaves out the app's own tools,
 `resources/axi-bin/infinitary-axi` is the one launcher, a POSIX shell script, and every `infinitary-<tool>-axi` in that folder is an identical copy of it; the name it ran as says which command it is.
 They are copies, not links, because a Windows checkout writes a link as a text file and the build's copy of the source cannot make one there.
 The folder also holds `infinitary-crew-shell`, no command of a crewmate's but the program Claude's client and the Windows `.cmd` task command launchers run through ("Never the crew's" below).
-On Windows, each crew task command (`infinitary-browser-axi`, `infinitary-card-axi`, `infinitary-change-axi`, `infinitary-feedback-axi`, `infinitary-files-axi`, `infinitary-forge-axi`, `infinitary-integrations-axi`, `infinitary-knowledge-axi`, `infinitary-load-axi`, `infinitary-panel-axi`, `infinitary-secrets-axi`, `infinitary-stops-axi` and `infinitary-task-axi`) also has an identical `.cmd` launcher beside it, found by name through `PATHEXT` from PowerShell and Command Prompt.
+On Windows, each of these but `infinitary-axi` and `infinitary-inbox-axi` also has an identical `.cmd` launcher beside it, found by name through `PATHEXT`.
 The `.cmd` launcher reads `!cmdcmdline!` with delayed expansion so the batch file passes that raw line through `infinitary-crew-shell --exec` into `infinitary-win-launch` in the app's chosen Git Bash (`INFINITARY_AXI_BASH`, set from `windowsBash()`) without a second `cmd.exe` parse (`cmd.exe` itself still parses the `/c` line before the batch runs), and ends the `/c` path with `exit %ERRORLEVEL%` rather than `exit /b` so `cmd.exe` stops before any chained command.
-Starting Git Bash directly on `infinitary-crew-shell` keeps its Windows parent chain unbroken from `cmd.exe` so it claims its shell's Windows job before `infinitary-win-launch` runs; `infinitary-win-launch` accepts only those thirteen crew command names (never `infinitary-axi` or `infinitary-inbox-axi`), refuses an outer `cmd.exe` `/c` line whose first token does not name the invoked tool (exit 2, `VALIDATION_ERROR`), refuses a `/c` line whose `cmd.exe` quote pairing leaves `&`, `|`, `<` or `>` outside quotes (exit 2, `VALIDATION_ERROR`; a redirection or pipe still acts before the batch runs), reconstructs arguments from the `/c` line, and runs the target script inside that claimed job.
+Starting Git Bash directly on `infinitary-crew-shell` keeps its Windows parent chain unbroken from `cmd.exe` so it claims its shell's Windows job before `infinitary-win-launch` runs;
+`infinitary-win-launch` accepts only those crew command names (never `infinitary-axi` or `infinitary-inbox-axi`),
+refuses an outer `cmd.exe` `/c` line whose first token does not name the invoked tool (exit 2,
+`VALIDATION_ERROR`),
+refuses a `/c` line whose `cmd.exe` quote pairing leaves `&`,
+`|`,
+`<` or `>` outside quotes (exit 2,
+`VALIDATION_ERROR`;
+a redirection or pipe still acts before the batch runs),
+reconstructs arguments from the `/c` line,
+and runs the target script inside that claimed job.
 `infinitary-axi` and `infinitary-inbox-axi` get no `.cmd` launcher.
 The packaged app ships the folder outside its archive (`electron-builder.yml`), and an unpackaged run uses the checkout's.
 The packaged app's run-as-node fuse is off, so a shell has no Node to run: the launcher uses only shell builtins and the system's curl (`/usr/bin/curl`, read with `-q` so no `~/.curlrc` adds options, and with no proxy).
@@ -561,7 +571,7 @@ When the shell itself becomes a background job, the helper ends the turn until t
 `channel.test.ts` also runs `infinitary-integrations-axi`: list, show and call reach only the integrations the task was granted, a refusal exits 1, a malformed input exits 2 before reaching them, and a task without the command is answered `NO_TOOL`.
 `placedOutside.test.ts` runs it from a Pi crewmate's shell on a computer that runs work, across the connection to this Mac's integrations (`docs/integrations.md`, "Tests").
 `channel.test.ts` also runs `infinitary-files-axi`: the computers, a listing and a copy reach only the task's own files, and a copy past the shell's limit answers `running` and is read with the next look; `placedOutside.test.ts` runs it across the connection in both directions (`docs/files.md`, "Tests").
-`tests/release-contract.test.ts` holds the launcher, its identical POSIX copies, `infinitary-win-launch`, the thirteen crew `.cmd` launchers and the absence of `.cmd` launchers for `infinitary-axi` and `infinitary-inbox-axi` shipped outside the archive.
+`tests/release-contract.test.ts` holds the launcher, its identical POSIX copies, `infinitary-win-launch`, the crew `.cmd` launchers and the absence of `.cmd` launchers for `infinitary-axi` and `infinitary-inbox-axi` shipped outside the archive.
 `windowsLauncher.integration.test.ts` checks the `.cmd` launchers' allowlist,
 argument round-tripping across PowerShell 5.1 and PowerShell 7 command-line shapes,
 and `infinitary-crew-shell --exec` without shell interpolation,

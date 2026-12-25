@@ -10,7 +10,7 @@ import { prepared } from "./statements";
  * keeps them in step.
  */
 
-export type MarkerSetter = "firstmate" | "crewmate";
+export type MarkerSetter = "firstmate" | "crewmate" | "host";
 
 /** A find by one whole marker, or by every marker that starts with a prefix. */
 export type MarkerMatch = { marker: string } | { prefix: string };

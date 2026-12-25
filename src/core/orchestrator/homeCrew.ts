@@ -27,6 +27,7 @@ import type { HomeIntegrations } from "../integrations/homeIntegrations";
 import type { IntegrationsService } from "../integrations/service";
 import { type JobManager, withJobStop } from "../jobs/jobManager";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
+import { type ShareHost, taskShare } from "../listings/shareCommand";
 import { takeOwnTurn } from "../ownTurns";
 import type { AppPaths } from "../paths";
 import type { HomePersonal } from "../personal/homePersonal";
@@ -159,6 +160,7 @@ export function startHomeCrew({
   actionGate,
   taskCommands,
   feedback,
+  share,
   leftBehind,
   loadLine,
   loadScheduler,
@@ -245,6 +247,8 @@ export function startHomeCrew({
   taskCommands: Awaited<ReturnType<typeof openTaskChannel>>;
   /** What a /feedback report's command reaches (docs/feedback.md); absent, no crewmate has it. */
   feedback?: FeedbackHost;
+  /** What the share command reaches (docs/listing-share.md); absent, no crewmate has it. */
+  share?: ShareHost;
   leftBehind: ReturnType<LeftoverPrograms["leftBehind"]>;
   loadLine: HomeDevices["loadLine"];
   loadScheduler: HomeDevices["scheduler"];
@@ -606,6 +610,7 @@ export function startHomeCrew({
           ...(feedback
             ? { feedback: { forTask: (taskId: string) => taskFeedback(feedback, taskId) } }
             : {}),
+          ...(share ? { share: { forTask: (taskId: string) => taskShare(share, taskId) } } : {}),
           load: {
             // A crewmate here stops its own background job with its run cancel.
             forTask: (taskId: string) => withJobStop(loadLine.forTask(taskId), jobs, taskId),

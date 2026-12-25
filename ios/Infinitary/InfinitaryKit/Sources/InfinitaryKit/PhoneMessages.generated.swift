@@ -3236,6 +3236,37 @@ public enum PhoneMessages {
     public static func `knowledgePanelZoomIn`() -> String { PhoneWords.format("knowledgePanelZoomIn", []) }
     public static func `knowledgePanelZoomOut`() -> String { PhoneWords.format("knowledgePanelZoomOut", []) }
     public static func `knowledgePanelZoomSaid`(`percent`: String) -> String { PhoneWords.format("knowledgePanelZoomSaid", [`percent`]) }
+    public static func `listingPublishButton`() -> String { PhoneWords.format("listingPublishButton", []) }
+    public static func `listingShareAlready`() -> String { PhoneWords.format("listingShareAlready", []) }
+    public static func `listingShareButton`() -> String { PhoneWords.format("listingShareButton", []) }
+    public static func `listingShareFailed`() -> String { PhoneWords.format("listingShareFailed", []) }
+    public static func `listingShareNamed`(`name`: String) -> String { PhoneWords.format("listingShareNamed", [`name`]) }
+    public static func `listingShareNotYours`() -> String { PhoneWords.format("listingShareNotYours", []) }
+    public static func `listingShareRunbookOff`(`runbook`: String) -> String { PhoneWords.format("listingShareRunbookOff", [`runbook`]) }
+    public static func `listingShareStarted`() -> String { PhoneWords.format("listingShareStarted", []) }
+    public static func `listingStripAccount`() -> String { PhoneWords.format("listingStripAccount", []) }
+    public static func `listingStripAgreement`() -> String { PhoneWords.format("listingStripAgreement", []) }
+    public static func `listingStripAgreementRead`() -> String { PhoneWords.format("listingStripAgreementRead", []) }
+    public static func `listingStripAgreementTick`(`version`: String) -> String { PhoneWords.format("listingStripAgreementTick", [`version`]) }
+    public static func `listingStripBackHeading`() -> String { PhoneWords.format("listingStripBackHeading", []) }
+    public static func `listingStripBackNote`() -> String { PhoneWords.format("listingStripBackNote", []) }
+    public static func `listingStripFileChanged`() -> String { PhoneWords.format("listingStripFileChanged", []) }
+    public static func `listingStripFileNew`() -> String { PhoneWords.format("listingStripFileNew", []) }
+    public static func `listingStripFileSame`() -> String { PhoneWords.format("listingStripFileSame", []) }
+    public static func `listingStripFiles`() -> String { PhoneWords.format("listingStripFiles", []) }
+    public static func `listingStripHeading`() -> String { PhoneWords.format("listingStripHeading", []) }
+    public static func `listingStripListing`() -> String { PhoneWords.format("listingStripListing", []) }
+    public static func `listingStripMeantPublic`() -> String { PhoneWords.format("listingStripMeantPublic", []) }
+    public static func `listingStripNote`() -> String { PhoneWords.format("listingStripNote", []) }
+    public static func `listingStripNumber`() -> String { PhoneWords.format("listingStripNumber", []) }
+    public static func `listingStripPull`(`project`: String) -> String { PhoneWords.format("listingStripPull", [`project`]) }
+    public static func `listingStripRemoved`() -> String { PhoneWords.format("listingStripRemoved", []) }
+    public static func `listingStripRepository`() -> String { PhoneWords.format("listingStripRepository", []) }
+    public static func `listingStripRepositoryHeld`(`name`: String) -> String { PhoneWords.format("listingStripRepositoryHeld", [`name`]) }
+    public static func `listingStripRepositoryNew`(`name`: String) -> String { PhoneWords.format("listingStripRepositoryNew", [`name`]) }
+    public static func `listingStripWhere`() -> String { PhoneWords.format("listingStripWhere", []) }
+    public static func `listingTakeBackButton`() -> String { PhoneWords.format("listingTakeBackButton", []) }
+    public static func `listingTaskTitle`(`name`: String) -> String { PhoneWords.format("listingTaskTitle", [`name`]) }
     public static func `localYesAllow`() -> String { PhoneWords.format("localYesAllow", []) }
     public static func `localYesAllowHelp`() -> String { PhoneWords.format("localYesAllowHelp", []) }
     public static func `localYesAsksTo`() -> String { PhoneWords.format("localYesAsksTo", []) }
@@ -7847,6 +7878,7 @@ public enum PhoneMessages {
     public static func `settingsPanelsKeysOtherRail`() -> String { PhoneWords.format("settingsPanelsKeysOtherRail", []) }
     public static func `settingsPanelsKeysProjects`() -> String { PhoneWords.format("settingsPanelsKeysProjects", []) }
     public static func `settingsPanelsKeysRemove`() -> String { PhoneWords.format("settingsPanelsKeysRemove", []) }
+    public static func `settingsPanelsKeysShare`() -> String { PhoneWords.format("settingsPanelsKeysShare", []) }
     public static func `settingsPanelsKeysShowOrHide`() -> String { PhoneWords.format("settingsPanelsKeysShowOrHide", []) }
     public static func `settingsPanelsLeftBottom`() -> String { PhoneWords.format("settingsPanelsLeftBottom", []) }
     public static func `settingsPanelsLeftRail`() -> String { PhoneWords.format("settingsPanelsLeftRail", []) }
@@ -8333,6 +8365,8 @@ public enum PhoneMessages {
     public static func `settingsRunbookSelfImprovementName`() -> String { PhoneWords.format("settingsRunbookSelfImprovementName", []) }
     public static func `settingsRunbookSequencesDescription`() -> String { PhoneWords.format("settingsRunbookSequencesDescription", []) }
     public static func `settingsRunbookSequencesName`() -> String { PhoneWords.format("settingsRunbookSequencesName", []) }
+    public static func `settingsRunbookShareDescription`() -> String { PhoneWords.format("settingsRunbookShareDescription", []) }
+    public static func `settingsRunbookShareName`() -> String { PhoneWords.format("settingsRunbookShareName", []) }
     public static func `settingsRunbookTestingDescription`() -> String { PhoneWords.format("settingsRunbookTestingDescription", []) }
     public static func `settingsRunbookTestingName`() -> String { PhoneWords.format("settingsRunbookTestingName", []) }
     public static func `settingsRunbooksAsk`() -> String { PhoneWords.format("settingsRunbooksAsk", []) }
@@ -13483,6 +13517,37 @@ extension PhoneWords {
         "knowledgePanelZoomIn": [],
         "knowledgePanelZoomOut": [],
         "knowledgePanelZoomSaid": ["percent"],
+        "listingPublishButton": [],
+        "listingShareAlready": [],
+        "listingShareButton": [],
+        "listingShareFailed": [],
+        "listingShareNamed": ["name"],
+        "listingShareNotYours": [],
+        "listingShareRunbookOff": ["runbook"],
+        "listingShareStarted": [],
+        "listingStripAccount": [],
+        "listingStripAgreement": [],
+        "listingStripAgreementRead": [],
+        "listingStripAgreementTick": ["version"],
+        "listingStripBackHeading": [],
+        "listingStripBackNote": [],
+        "listingStripFileChanged": [],
+        "listingStripFileNew": [],
+        "listingStripFileSame": [],
+        "listingStripFiles": [],
+        "listingStripHeading": [],
+        "listingStripListing": [],
+        "listingStripMeantPublic": [],
+        "listingStripNote": [],
+        "listingStripNumber": [],
+        "listingStripPull": ["project"],
+        "listingStripRemoved": [],
+        "listingStripRepository": [],
+        "listingStripRepositoryHeld": ["name"],
+        "listingStripRepositoryNew": ["name"],
+        "listingStripWhere": [],
+        "listingTakeBackButton": [],
+        "listingTaskTitle": ["name"],
         "localYesAllow": [],
         "localYesAllowHelp": [],
         "localYesAsksTo": [],
@@ -18094,6 +18159,7 @@ extension PhoneWords {
         "settingsPanelsKeysOtherRail": [],
         "settingsPanelsKeysProjects": [],
         "settingsPanelsKeysRemove": [],
+        "settingsPanelsKeysShare": [],
         "settingsPanelsKeysShowOrHide": [],
         "settingsPanelsLeftBottom": [],
         "settingsPanelsLeftRail": [],
@@ -18580,6 +18646,8 @@ extension PhoneWords {
         "settingsRunbookSelfImprovementName": [],
         "settingsRunbookSequencesDescription": [],
         "settingsRunbookSequencesName": [],
+        "settingsRunbookShareDescription": [],
+        "settingsRunbookShareName": [],
         "settingsRunbookTestingDescription": [],
         "settingsRunbookTestingName": [],
         "settingsRunbooksAsk": [],

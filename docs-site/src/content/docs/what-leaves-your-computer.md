@@ -200,6 +200,16 @@ Your click on **Submit feedback** publishes it, publicly, under your own GitHub 
 
 See [Get help](/get-help/#send-feedback-from-the-app).
 
+## A panel or runbook you share
+
+You start a share yourself: press **Share** on a panel or runbook you made, or ask your first mate.
+One card shows every file, the listing and the GitHub account, and your click on **Share it publicly** publishes them for anyone to read.
+
+- The files go to a public GitHub repository of yours, and a pull request lists them in Infinitary's public project.
+- Your GitHub account also gets a copy of that project, which GitHub needs for the pull request.
+- Infinitary stops a share that holds a key, a path to your home folder or a personal detail it knows, unless you say that detail is meant to be public.
+- Before your click, Infinitary only reads from GitHub: your account, your repository of that name and the listings already there.
+
 ## A report you send from your phone
 
 On an iPhone, iPad or Android phone, **Report** tells Infinitary Labs that a model wrote something offensive or harmful.

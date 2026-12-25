@@ -42,6 +42,7 @@ import {
   rowStep,
   stateWords,
 } from "./panelsWords";
+import { ShareButton, ShareSaid, useShare } from "./ShareItem";
 import { ROW_GAP, SECTION_GAP } from "./settingRows";
 
 /**
@@ -161,6 +162,9 @@ export function PanelsTab() {
   // The row whose projects picker is open under it.
   const [picking, setPicking] = useState<string | null>(null);
   const pickerProjects = usePickerProjects();
+  const sharing = useShare();
+  /** A panel built in the captain's own workspace: one added from elsewhere names its maker. */
+  const mine = (id: string) => sharing.offered && byId.get(id)?.removal?.maker === null;
   const { focus, projectNames } = useProjectFocus();
 
   const byId = new Map(registered.map((panel) => [panel.id, panel]));
@@ -178,6 +182,7 @@ export function PanelsTab() {
   const current = focused !== null && order.includes(focused) ? focused : (order[0] ?? null);
 
   const atDefaults = !resetChangesLayout(layout, known);
+  const anyMine = registered.some((panel) => mine(panel.id));
   const anyRemovable = registered.some((panel) => panel.removal !== undefined);
 
   const previousQuestion = useRef(question);
@@ -268,6 +273,11 @@ export function PanelsTab() {
     if (event.key.toLowerCase() === "p" && !event.shiftKey) {
       event.preventDefault();
       setPicking((open) => (open === id ? null : id));
+      return;
+    }
+    if (event.key.toLowerCase() === "s" && !event.shiftKey && mine(id)) {
+      event.preventDefault();
+      if (!sharing.busy) void sharing.share({ kind: "panel", id });
       return;
     }
     const next = rowStep(event.key, order, id);
@@ -370,6 +380,8 @@ export function PanelsTab() {
                       const panel = byId.get(id);
                       const removable = panel ? removablePanel(panel) : null;
                       const keptLine = kept?.id === id ? kept.kind : null;
+                      const item = { kind: "panel" as const, id };
+                      const shared = sharing.line(item);
                       const row = (
                         <li
                           key={id}
@@ -377,7 +389,7 @@ export function PanelsTab() {
                           data-panels-state={state}
                           tabIndex={id === current ? 0 : -1}
                           aria-label={`${title}, ${words}`}
-                          aria-keyshortcuts={`${PANEL_MOVE_KEYS} Space Enter P${removable ? ` ${PANEL_REMOVE_KEYS}` : ""}`}
+                          aria-keyshortcuts={`${PANEL_MOVE_KEYS} Space Enter P${mine(id) ? " S" : ""}${removable ? ` ${PANEL_REMOVE_KEYS}` : ""}`}
                           data-panels-asking={asked === id ? "" : undefined}
                           onFocus={() => setFocused(id)}
                           onBlur={(event) => {
@@ -448,6 +460,18 @@ export function PanelsTab() {
                               )}
                               {keptLine ? (
                                 <RowKeptLine kind={keptLine} />
+                              ) : shared ? (
+                                <ShareSaid
+                                  line={shared}
+                                  style={{
+                                    marginInlineStart: "auto",
+                                    whiteSpace: "nowrap",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    minWidth: 0,
+                                    textAlign: "end",
+                                  }}
+                                />
                               ) : (
                                 <span
                                   data-panels-state-words=""
@@ -466,6 +490,15 @@ export function PanelsTab() {
                                 </span>
                               )}
                               <ProjectsTag saved={projects} names={pickerProjects.names} />
+                              {mine(id) && (
+                                <ShareButton
+                                  item={item}
+                                  name={title}
+                                  sharing={sharing}
+                                  variant="ghost"
+                                  tabIndex={-1}
+                                />
+                              )}
                               <Button
                                 variant="ghost"
                                 size="sm"
@@ -560,6 +593,12 @@ export function PanelsTab() {
         <span>{PANELS_WORDS.keys.openOrCollapse}</span>
         <KeyCap>{chordLabel({ key: "p" }, keys)}</KeyCap>
         <span>{PANELS_WORDS.keys.projects}</span>
+        {anyMine && (
+          <>
+            <KeyCap>{chordLabel({ key: "s" }, keys)}</KeyCap>
+            <span>{PANELS_WORDS.keys.share}</span>
+          </>
+        )}
         <KeyCap>{chordLabel({ key: "Backspace" }, keys)}</KeyCap>
         <span>{PANELS_WORDS.keys.remove}</span>
       </p>

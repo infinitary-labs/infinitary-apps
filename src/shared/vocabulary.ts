@@ -145,6 +145,11 @@ export function submitFeedbackWords(): string {
   return m.feedbackSubmitButton();
 }
 
+/** The host's button on a share's card (docs/listing-share.md, "The card"). */
+export function shareWords(change: "list" | "withdraw"): string {
+  return change === "withdraw" ? m.listingTakeBackButton() : m.listingPublishButton();
+}
+
 export const RIGOR_WORDS: Words<Rigor> = {
   quick: "Quick",
   standard: "Default",

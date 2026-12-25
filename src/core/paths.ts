@@ -346,6 +346,15 @@ export function crewmateCardPicturesDir(paths: AppPaths, taskId: string): string
 }
 
 /**
+ * The app's copies of what a crewmate drafted to share (docs/listing-share.md,
+ * "What is kept"): `crewmates/<taskId>/share/`, a folder a draft, outside the
+ * working copy, so the click publishes the files its card showed.
+ */
+export function crewmateShareDir(paths: Pick<AppPaths, "crewmatesDir">, taskId: string): string {
+  return join(paths.crewmatesDir, taskId, "share");
+}
+
+/**
  * A crewmate's evidence folder: `crewmates/<taskId>/evidence/`, on this
  * machine and outside every project. Pictures, transcripts and logs the
  * crewmate gathers live here, never in its working copy, so none of it can

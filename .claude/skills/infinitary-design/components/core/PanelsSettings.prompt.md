@@ -20,15 +20,23 @@ The row's height is 40 px, `--space-2` by `--space-3` of padding.
 
 **Moving a row.**
 Rows drag by the whole row as the rail's headers do (`components/panel/Panel.prompt.md`, "Moving a panel"), between rows, to the end of a group, or into an empty group of either rail; the landing line is the same 2 px `--accent`.
-From the keyboard the rows are one roving Tab stop: ↑ and ↓ move focus between rows, crossing groups and rails in reading order, and Home and End go to the first and last; ⌥↑ and ⌥↓ move the focused panel one place, crossing between its rail's top and bottom; ⌥← and ⌥→ move it to the other rail's same group, at the end nearest the middle; Space shows or hides it, Enter opens or collapses it, and P opens or closes its projects picker.
+From the keyboard the rows are one roving Tab stop: ↑ and ↓ move focus between rows, crossing groups and rails in reading order, and Home and End go to the first and last; ⌥↑ and ⌥↓ move the focused panel one place, crossing between its rail's top and bottom; ⌥← and ⌥→ move it to the other rail's same group, at the end nearest the middle; Space shows or hides it, Enter opens or collapses it, P opens or closes its projects picker, and S shares a panel of the captain's own.
 Focus follows the panel it moved.
-Under the rails, one line at `--text-xs` / `--fg-3` in `KeyCap`s: "⌥↑ ⌥↓ move · ⌥← ⌥→ other rail · Space show or hide · Enter open or collapse · P projects · ⌫ remove".
+Under the rails, one line at `--text-xs` / `--fg-3` in `KeyCap`s: "⌥↑ ⌥↓ move · ⌥← ⌥→ other rail · Space show or hide · Enter open or collapse · P projects · S share · ⌫ remove"; S is there only while a row of the captain's own is.
 
 **A row's projects.**
 The Projects button or P opens the projects picker (`ProjectsPicker.prompt.md`) in a block right under the row, inside the same list box: `--bg-2`, a 2 px `--accent` edge on its inline start that stops a corner's radius short of each end (`readme.md`, "Accent edges"), and its content indented 40 px to line up with the title, its legend "Show {title} in".
 The Projects button says the picker is open (`aria-expanded`).
 Save writes the panel's projects and closes the block; Esc or Cancel closes it unsaved; either puts focus back on the row.
 Reset to defaults keeps every panel's projects.
+
+**Sharing a row.**
+A row of a panel the captain's crew built has a ghost `sm` Button "Share", named "Share {title}", before its Projects button; like the switch it takes the pointer and is no Tab stop of its own.
+A panel added from elsewhere, a runbook's panel and the app's own have none, nor has any row in a window whose first mate's computer runs a version that cannot share.
+The button or S starts the task that prepares the share; every Share button waits while one starts.
+The answer takes the row's state place at `--text-sm`, ellipsized with the whole sentence on rest, until the tab closes: "Getting it ready.
+A card asks you before anything is public." or "A task is already getting this ready." in `--fg-3`, and why it could not start in `--danger`.
+Settings → Runbooks gives each runbook under Yours the same button as `secondary`, after View, with its answer on the row's detail line.
 
 **Removing a row.**
 A row of a panel the captain's crew built, or one added from elsewhere, ends with a Remove button after its switch: a 24 px `IconButton`, a 14 px Lucide trash-2 at `--fg-3`, named "Remove {title}" and saying it on rest; like the switch it takes the pointer and is no Tab stop of its own.

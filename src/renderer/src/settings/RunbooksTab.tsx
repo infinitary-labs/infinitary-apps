@@ -24,6 +24,7 @@ import {
   useManagedPolicy,
 } from "./policyLock";
 import { RunbookFiles } from "./RunbookFiles";
+import { ShareButton, ShareSaid, useShare } from "./ShareItem";
 import {
   ROW_GAP,
   SECTION_GAP,
@@ -38,6 +39,7 @@ export function RunbooksTab() {
   const saved = useSettingSave(() => window.infinitary.settings.getRunbooks());
   const thisMac = useShellStore((s) => s.thisMac);
   const policy = useManagedPolicy();
+  const sharing = useShare();
   const remote = isView(thisMac);
   const canOpen = !remote || thisMac.homeSettings;
   const [folder, setFolder] = useState<{ id: string | undefined } | null>(null);
@@ -100,6 +102,8 @@ export function RunbooksTab() {
     // An added runbook from a place the organization no longer allows is not
     // served; its row offers only Remove (docs/managed-policy.md, "Install sources").
     const blocked = book.policyBlocked === true;
+    const mine = { kind: "runbook" as const, id: book.id };
+    const shared = sharing.line(mine);
     return (
       <SettingRow
         key={book.id}
@@ -108,7 +112,12 @@ export function RunbooksTab() {
         description={runbookDescription(book)}
         below={browser(book.id)}
         detail={
-          blocked || book.policyOff || replacedBy || book.panels?.length || (policy && locked) ? (
+          blocked ||
+          book.policyOff ||
+          replacedBy ||
+          book.panels?.length ||
+          shared ||
+          (policy && locked) ? (
             <>
               {book.panels?.length ? (
                 <span data-runbook-panels="">
@@ -149,6 +158,7 @@ export function RunbooksTab() {
                   sources={lockSetBy(policy, "runbooks", book.id)}
                 />
               ) : null}
+              {shared ? <ShareSaid line={shared} style={{ display: "block" }} /> : null}
             </>
           ) : undefined
         }
@@ -247,6 +257,9 @@ export function RunbooksTab() {
                 >
                   {expanded(book.id) ? m.settingsRunbooksFilesClose() : m.settingsRunbooksView()}
                 </Button>
+              )}
+              {book.source === "personal" && sharing.offered && (
+                <ShareButton item={mine} name={name} sharing={sharing} variant="secondary" />
               )}
               {locked || replacedBy ? (
                 <PolicyLockedValue>

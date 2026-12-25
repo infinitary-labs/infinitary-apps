@@ -14,6 +14,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { FEEDBACK_COMMAND, GITHUB_ISSUE_BODY_MAX } from "@shared/feedback";
 import { FILES_COMMAND, type FilesAnswer } from "@shared/files";
 import { STOPS_COMMAND } from "@shared/leftoverPrograms";
+import { SHARE_COMMAND } from "@shared/listingShare";
 import { LOAD_COMMAND } from "@shared/load";
 import { RESOURCE_REFRESH_MS } from "@shared/resources";
 import { HERE } from "../../shared/deviceNames";
@@ -32,6 +33,7 @@ import {
   type TaskIntegrations,
 } from "../integrations";
 import { JOB_ID } from "../jobs/jobManager";
+import type { ShareAnswer, TaskShare } from "../listings/shareCommand";
 import { windowsBash } from "../pi/windowsBash";
 import type { LoadClaim, LoadReceipt, TaskLoad } from "../placed/loadLine";
 import { loadDiskWords, loadLargeWords, loadWaitWords } from "../placed/loadWords";
@@ -92,6 +94,7 @@ import {
   type IntegrationOpInput,
 } from "./protocol";
 import type { SecretsAnswer } from "./secretsCommands";
+import type { ShareOpInput } from "./shareCommands";
 import type { StopsOpInput } from "./stopCommands";
 
 const NO_LEFT_BEHIND: TaskStopsAnswer = {
@@ -167,6 +170,8 @@ export type TaskTools = {
    * docs/feedback.md), for a task on this Mac.
    */
   feedback?: TaskFeedback;
+  /** Sharing a panel or runbook (`infinitary-share-axi`, docs/listing-share.md), for a task on this Mac. */
+  share?: TaskShare;
   /**
    * The Secrets catalog alone, for a task on another computer: its command
    * lists and shows, and every use answers unavailable (docs/secrets.md).
@@ -207,6 +212,7 @@ type OpAnswer =
   | FilesAnswer
   | TaskStopsAnswer
   | FeedbackAnswer
+  | ShareAnswer
   | AppToolAnswer;
 
 export type AxiChannelOptions = {
@@ -687,6 +693,7 @@ export class AxiChannel {
       (tool === FILES_COMMAND && grant.tools.files !== undefined) ||
       (tool === STOPS_COMMAND && grant.tools.stops !== undefined) ||
       (tool === FEEDBACK_COMMAND && grant.tools.feedback !== undefined) ||
+      (tool === SHARE_COMMAND && grant.tools.share !== undefined) ||
       (appSpecs !== undefined && appSpecs.length > 0);
     if (!has) {
       answer(
@@ -886,9 +893,11 @@ export class AxiChannel {
                   ? this.stops(grant, message, command.cwd)
                   : tool === FEEDBACK_COMMAND
                     ? this.feedback(grant, message, command.cwd)
-                    : isAppToolCommand(tool)
-                      ? this.appTool(grant, tool, message)
-                      : this.operate(grant, message, command.cwd),
+                    : tool === SHARE_COMMAND
+                      ? this.share(grant, message)
+                      : isAppToolCommand(tool)
+                        ? this.appTool(grant, tool, message)
+                        : this.operate(grant, message, command.cwd),
     );
     // A copy or bridged app-tool verb may outlast the command's process: park it
     // before the 60-second process bound even on shells with no cap (such as
@@ -1134,6 +1143,47 @@ export class AxiChannel {
         default:
           // i18n-exempt: the feedback command's answers are read by a crewmate, in English
           return { text: "The feedback command does not do that.", refused: "invalid" };
+      }
+    } catch (caught) {
+      return {
+        text: caught instanceof Error ? caught.message : String(caught),
+        refused: "refused",
+      };
+    }
+  }
+
+  /** One of the share command's operations, for this task alone. */
+  private async share(grant: Grant, message: AxiCallMessage): Promise<ShareAnswer> {
+    const { share } = grant.tools;
+    // i18n-exempt: the share command's answers are read by a crewmate, in English
+    if (!share) return { text: "This task has no share command.", refused: "refused" };
+    const input = (message.input ?? {}) as Partial<ShareOpInput["share.draft"]> & { id?: unknown };
+    const words = (value: unknown) => (typeof value === "string" ? value : "");
+    const meantPublic = Array.isArray(input.meantPublic) ? input.meantPublic.map(String) : [];
+    try {
+      switch (message.op) {
+        case "share.list":
+          return await share.items();
+        case "share.check":
+          return await share.check({ folder: words(input.folder), meantPublic });
+        case "share.draft":
+          return await share.draft({
+            folder: words(input.folder),
+            name: words(input.name),
+            description: words(input.description),
+            license: words(input.license),
+            ...(typeof input.repository === "string" ? { repository: input.repository } : {}),
+            meantPublic,
+          });
+        case "share.withdraw":
+          return await share.withdraw({ id: words(input.id) });
+        case "share.status":
+          return await share.status(typeof input.id === "string" ? { id: input.id } : {});
+        case "share.finish":
+          return await share.finish();
+        default:
+          // i18n-exempt: the share command's answers are read by a crewmate, in English
+          return { text: "The share command does not do that.", refused: "invalid" };
       }
     } catch (caught) {
       return {

@@ -282,6 +282,10 @@ The first mate's context block lists "your surfaces" in the saved layout's order
 The captain removes a panel by hand too: its Remove button or ⌫ on its row in Settings → Panels, a drop on the remove zone above the message box while it is held, or ⌫ on its chevron on the rails, each after a question whose Cancel has focus (design skill `components/panel/Panel.prompt.md`, "Removing a panel", and `components/core/PanelsSettings.prompt.md`, "Removing a row").
 Every door runs the one removal, `removePanel` (`src/core/personal/panelRemoval.ts`), over `inf:plugins:remove` for the window: a panel of the captain's own leaves the workspace in one commit, an added one goes through its installer with its data, its place in the arrangement and the captain's press in it are forgotten (so a new panel under its name starts no sound before a press of its own, `docs/live-prototype-security.md` "Sound"), and the feed says which.
 The app's own panels are only hidden and a runbook's panel goes with its runbook, so neither offers a Remove.
+
+**Share.**
+A panel of the captain's own also offers Share on its row in Settings → Panels, or S on the focused row, which starts the task that gets it ready for anyone to add (`docs/listing-share.md`).
+
 A panel is not removed while a live turn is building it (`PersonalExtensions.buildingTask`): it has changes no turn committed yet and a live task's turn is underway, whose commit would take them; the answer names that task, and the window names it by its key.
 A task idle between turns, waiting on the captain, or done holds nothing, since every turn ends in a commit, so its panel removes at once; an edit no turn committed goes with the panel.
 `personalExtensions.test.ts` checks that rule over the building task's states, a second live task and uncommitted changes; `panelRemoveFlow.test.ts` checks every input sequence of up to six that a panel goes only after Remove in its question; `tests/e2e/panels-remove.spec.ts` walks the zone, the chevron and the row.

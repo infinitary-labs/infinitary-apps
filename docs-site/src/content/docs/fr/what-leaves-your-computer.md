@@ -200,6 +200,16 @@ Votre clic sur **Envoyer l’avis** le publie, publiquement, sous votre propre c
 
 Voir [Obtenir de l’aide](/fr/get-help/#send-feedback-from-the-app).
 
+## Un panneau ou une procédure que vous partagez {#a-panel-or-runbook-you-share}
+
+C’est vous qui lancez un partage : appuyez sur **Partager** sur un panneau ou une procédure que vous avez créés, ou demandez à votre second.
+Une carte montre chaque fichier, la fiche et le compte GitHub, et votre clic sur **Partager publiquement** les publie, lisibles par tous.
+
+- Les fichiers vont dans un dépôt GitHub public à vous, et une pull request les inscrit dans le projet public d’Infinitary.
+- Votre compte GitHub reçoit aussi une copie de ce projet, dont GitHub a besoin pour la pull request.
+- Infinitary arrête un partage qui contient une clé, un chemin vers votre dossier personnel ou un détail personnel qu’il connaît, sauf si vous dites que ce détail doit être public.
+- Avant votre clic, Infinitary ne fait que lire sur GitHub : votre compte, votre dépôt de ce nom et les fiches déjà présentes.
+
 ## Un signalement que vous envoyez depuis votre téléphone {#a-report-you-send-from-your-phone}
 
 Sur un iPhone, un iPad ou un téléphone Android, **Signaler** indique à Infinitary Labs qu’un modèle a écrit quelque chose d’offensant ou de nuisible.

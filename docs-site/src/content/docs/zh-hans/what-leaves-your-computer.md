@@ -201,6 +201,16 @@ Android 手机还会发送船员场景稳定下来的画质级别：完整、轻
 
 请参阅[获取帮助](/zh-hans/get-help/#send-feedback-from-the-app)。
 
+## 你分享的面板或操作手册 {#a-panel-or-runbook-you-share}
+
+分享由你发起：在你制作的面板或操作手册上按 **分享**，或告诉大副。
+一张卡片会显示每个文件、条目和 GitHub 账户，你点击 **公开分享** 后，它们就会发布，任何人都能阅读。
+
+- 文件会进入你的一个公开 GitHub 仓库，再由一个拉取请求收录到 Infinitary 的公开项目。
+- 你的 GitHub 账户还会多出该项目的一份副本，GitHub 的拉取请求需要它。
+- 如果内容含有密钥、指向你主文件夹的路径或 Infinitary 已知的个人信息，分享会被拦下，除非你说明该信息可以公开。
+- 在你点击之前，Infinitary 只从 GitHub 读取：你的账户、你的同名仓库和那里已有的条目。
+
 ## 你从手机发送的举报 {#a-report-you-send-from-your-phone}
 
 在 iPhone、iPad 或 Android 手机上，“**举报**”会告诉 Infinitary Labs：某个模型写了冒犯性或有害的内容。

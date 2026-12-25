@@ -12,6 +12,7 @@ import type { FeedbackOp, FeedbackReply } from "./feedbackCommands";
 import type { FilesOp, FilesReply } from "./fileCommands";
 import type { LoadOp } from "./loadCommands";
 import type { SecretsOp, SecretsReply } from "./secretsCommands";
+import type { ShareOp, ShareReply } from "./shareCommands";
 import type { StopsOp, StopsReply } from "./stopCommands";
 
 /**
@@ -149,6 +150,7 @@ export type AxiCallMessage = {
     | FilesOp
     | StopsOp
     | FeedbackOp
+    | ShareOp
     | AppToolOp;
   input: unknown;
 };
@@ -163,6 +165,7 @@ export type AxiResultMessage = {
     | FilesReply
     | StopsReply
     | FeedbackReply
+    | ShareReply
     | AppToolReply;
 };
 

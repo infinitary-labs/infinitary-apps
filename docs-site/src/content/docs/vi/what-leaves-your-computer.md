@@ -200,6 +200,16 @@ Cú nhấn **Gửi phản hồi** của bạn sẽ đăng nó, công khai, dư�
 
 Xem [Nhận trợ giúp](/vi/get-help/#send-feedback-from-the-app).
 
+## Bảng hoặc quy trình bạn chia sẻ {#a-panel-or-runbook-you-share}
+
+Chính bạn bắt đầu việc chia sẻ: nhấn **Chia sẻ** ở một bảng hoặc quy trình do bạn tạo, hoặc nhờ thuyền phó.
+Một thẻ cho thấy mọi tệp, mục đăng và tài khoản GitHub, và khi bạn nhấn **Chia sẻ công khai**, chúng được đăng để ai cũng đọc được.
+
+- Các tệp được đưa vào một kho GitHub công khai của bạn, và một pull request đăng chúng trong dự án công khai của Infinitary.
+- Tài khoản GitHub của bạn cũng có thêm một bản sao của dự án đó, thứ GitHub cần cho pull request.
+- Infinitary dừng việc chia sẻ nếu có khóa, đường dẫn tới thư mục cá nhân của bạn hoặc thông tin cá nhân mà nó biết, trừ khi bạn nói thông tin đó được phép công khai.
+- Trước khi bạn nhấn, Infinitary chỉ đọc từ GitHub: tài khoản của bạn, kho của bạn có tên đó và các mục đã đăng ở đó.
+
 ## Báo cáo bạn gửi từ điện thoại {#a-report-you-send-from-your-phone}
 
 Trên iPhone, iPad hoặc điện thoại Android, **Báo cáo** cho Infinitary Labs biết rằng một mô hình đã viết nội dung xúc phạm hoặc có hại.

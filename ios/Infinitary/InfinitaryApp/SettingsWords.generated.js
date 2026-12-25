@@ -17809,6 +17809,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Common workflows`;
   }
+  function settingsRunbookShareDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشارك لوحة أو دليل تشغيل أنشأته ليضيفه الآخرون، بعد أن تراجع كل ملف.`;
+      case "cs":
+        return `Zpřístupní ostatním panel nebo postup, který jste vytvořili, až zkontrolujete každý soubor.`;
+      case "de":
+        return `Teilt ein Panel oder einen Leitfaden von dir, damit andere es hinzufügen können, nachdem du jede Datei geprüft hast.`;
+      case "es":
+        return `Comparte un panel o manual que hiciste para que otros lo agreguen, después de que revises cada archivo.`;
+      case "fr":
+        return `Partage un panneau ou une procédure que vous avez créé pour que d’autres l’ajoutent, une fois chaque fichier relu.`;
+      case "ja":
+        return `自分で作ったパネルやランブックを、すべてのファイルを確認したうえで、ほかの人が追加できるように共有します。`;
+      case "ko":
+        return `직접 만든 패널이나 런북을 모든 파일을 검토한 뒤 다른 사람이 추가할 수 있게 공유해요.`;
+      case "pl":
+        return `Udostępnia twój panel lub procedurę, aby inni mogli je dodać, gdy przejrzysz każdy plik.`;
+      case "pt-BR":
+        return `Compartilha um painel ou manual que você fez para outras pessoas adicionarem, depois que você revisa cada arquivo.`;
+      case "ru":
+        return `Публикует созданную вами панель или руководство, чтобы их могли добавить другие, после того как вы просмотрите каждый файл.`;
+      case "vi":
+        return `Chia sẻ một bảng hoặc quy trình bạn đã tạo để người khác thêm vào, sau khi bạn rà soát từng tệp.`;
+      case "zh-Hans":
+        return `把你制作的面板或操作手册分享给其他人添加，之前由你审阅每个文件。`;
+      case "zh-Hant":
+        return `把你製作的面板或作業手冊分享給其他人加入，之前由你審閱每個檔案。`;
+      case "en-XA":
+        return `[Šĥáŕéš á þáñéļ öŕ ŕûñƀööķ ýöû ɱáðé šö öţĥéŕš çáñ áðð îţ, áƒţéŕ ýöû ŕéṽîéŵ éṽéŕý ƒîļé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Shares a panel or runbook you made so others can add it, after you review every file.‬`;
+    }
+    return `Shares a panel or runbook you made so others can add it, after you review every file.`;
+  }
+  function settingsRunbookShareName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشاركة`;
+      case "cs":
+        return `Sdílení`;
+      case "de":
+        return `Teilen`;
+      case "es":
+        return `Compartir`;
+      case "fr":
+        return `Partage`;
+      case "ja":
+        return `共有`;
+      case "ko":
+        return `공유`;
+      case "pl":
+        return `Udostępnianie`;
+      case "pt-BR":
+        return `Compartilhar`;
+      case "ru":
+        return `Публикация`;
+      case "vi":
+        return `Chia sẻ`;
+      case "zh-Hans":
+        return `分享`;
+      case "zh-Hant":
+        return `分享`;
+      case "en-XA":
+        return `[Šĥáŕé ~~]`;
+      case "ar-XB":
+        return `‮Share‬`;
+    }
+    return `Share`;
+  }
   function settingsRunbookTestingDescription() {
     switch (currentLanguage()) {
       case "ar":
@@ -27645,6 +27715,8 @@ ${events}` : prompt;
       homeResets: literal(true).optional(),
       /** Login, panel recovery and runbook files on the first mate's computer. */
       homeSettings: literal(true).optional(),
+      /** The first mate there starts sharing a panel or runbook (`inf:settings:share`, docs/listing-share.md). */
+      sharesListings: literal(true).optional(),
       /** The home checks the steps this computer can run over its own SSH. */
       adminSteps: literal(true).optional(),
       /**
@@ -30705,6 +30777,10 @@ ${events}` : prompt;
     sequences: {
       name: settingsRunbookSequencesName,
       description: settingsRunbookSequencesDescription
+    },
+    share: {
+      name: settingsRunbookShareName,
+      description: settingsRunbookShareDescription
     },
     testing: {
       name: settingsRunbookTestingName,

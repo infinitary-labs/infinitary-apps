@@ -1305,6 +1305,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "GitHub's issue body limit; the earliest steps go first, then refused in words: shorten it",
     ),
   },
+  "src/core/listings/shareGitHub.ts": {
+    PAGES_MAX: physical(
+      "GitHub holds at most 2,500 comments on a pull request, and the only other list read is one listing branch's own pull requests; a list past 5,000 entries is read no further",
+    ),
+  },
   "src/shared/crewTranscript.ts": {
     CREW_RESULT_TEXT_MAX: physical("clipped; the fold names how many characters were cut"),
     CREW_TEXT_MAX: physical("clipped with an ellipsis; the session file keeps the whole text"),

@@ -55,6 +55,7 @@ Computer cleanup,
 Moving secrets in,
 Moving from kunchenguid/firstmate,
 Feedback,
+Share,
 Advanced architecture,
 Formal verification),
 then added and personal ones - and a guide names the runbook that holds a rule it relies on,
@@ -393,6 +394,8 @@ Disabling it removes both guides through the existing instruction-refresh and ne
 Moving secrets in holds only the `bring-secrets` skill, with no first-mate or crew section, so no session is served its guidance: a crewmate opens it when its task moves secrets from another tool into Secrets, and reads only the recipe file for that tool (`docs/secrets.md`, "How a move starts").
 Moving from kunchenguid/firstmate supplies the first mate's six-sentence guide and the `from-firstmate` skill (with its layout, mapping, live-work and survey schema files) for moving projects, queued work, standing preferences and secrets files from a `kunchenguid/firstmate` folder without changing that folder (`docs/from-firstmate.md`).
 Feedback supplies the first mate's guide for a `/feedback` request, which starts one feedback task at once with no card, and the `feedback-report` skill, the crewmate's drafting procedure (`docs/feedback.md`).
+Share supplies the first mate's guide for a request to share a panel or runbook, which starts one task at once with no card.
+It also holds the `share-item` skill, the crewmate's procedure from the check to the live listing (`docs/listing-share.md`).
 Advanced architecture is an experiment and starts off (`startsOff`).
 It maps a project as flat diagrams of its parts, the links between them and the state machines inside them, and shows what a change moves on that map.
 A project's map lives in its own `.architecture.json` files, one per mapped folder, holding names, groups, links and machines but never files, lines or counts, which come from git each time the map is drawn.

@@ -519,6 +519,8 @@ describe("electron-builder configuration", () => {
       "infinitary-files-axi",
       // INF-6172's feedback command, which drafts a /feedback report for the captain's click.
       "infinitary-feedback-axi",
+      // The share command, which keeps a panel or runbook drafted for others for the captain's click.
+      "infinitary-share-axi",
       // INF-1214's inbox command, now infinitary-axi's old name for one release (INF-1894).
       "infinitary-inbox-axi",
       "infinitary-secrets-axi",
@@ -557,6 +559,7 @@ describe("electron-builder configuration", () => {
       "infinitary-load-axi",
       "infinitary-panel-axi",
       "infinitary-secrets-axi",
+      "infinitary-share-axi",
       "infinitary-stops-axi",
       "infinitary-task-axi",
     ]) {

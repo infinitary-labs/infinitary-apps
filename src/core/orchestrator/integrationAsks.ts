@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
+import { SHARE_COMMAND } from "@shared/listingShare";
 import {
   type BuildRowAsk,
   type ForgeWriteAsk,
@@ -722,6 +723,10 @@ export function writeAnsweredFacts(askId: string, sent: WriteAskSent): WriteAnsw
         }
       : {}),
     ...(sent.answer !== undefined ? { answer: sent.answer } : {}),
+    ...(sent.ask && "share" in sent.ask && sent.ask.share
+      ? // i18n-exempt: a command line for the crewmate
+        { finish: `${SHARE_COMMAND} finish` }
+      : {}),
     ...(sent.allowance ? { allowed: sent.allowance.words } : {}),
     ...(sent.ask?.kind === "web" ? { web: true as const } : {}),
   };

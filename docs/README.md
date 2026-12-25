@@ -188,6 +188,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 ## Sharing and data
 
 - `sharing.md`: Diagnostics and contribution, and what leaves the computer.
+- `listing-share.md`: sharing a panel or runbook of one's own for others to add, from Share to the live listing.
 - `feedback.md`: `/feedback`, the issue a person reviews and publishes on Infinitary's own project.
 - `dev-observe.md`: Observe, development observability in development and alpha builds.
 - `provenance-capture.md`: prospective provenance capture on the task record.

@@ -81,6 +81,8 @@ Seven start off until you turn them on: **Batched pull requests**, **Pull reques
   See [Moving from kunchenguid/firstmate](/from-firstmate/).
 - **Feedback**: type `/feedback` and a few words in any message box, and a crewmate drafts an issue for Infinitary's maker that you read and publish yourself.
   It carries facts about the app and your system, never your names, paths or projects.
+- **Share**: press **Share** on a panel or runbook you made, or ask your first mate, and a crewmate gets it ready for anyone to add.
+  One card shows every file and the listing as they will be public, and nothing is sent before you press **Share it publicly**.
 - **Advanced architecture**: maps a project's parts and how they connect, and shows what a change moves on that map.
   It is an experiment.
 - **Formal verification**: when a change makes or changes a rule that must hold in every case, such as who may do what or which order things may happen in, a crewmate checks that rule against your project's real code, with the strongest method that fits: a proof, a check of every order of events or every case up to a bound, or otherwise many generated cases, and its merge card names the rule, how it was checked and what was left unchecked.

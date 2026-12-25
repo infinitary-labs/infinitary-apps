@@ -7,6 +7,7 @@ import {
 import type { HooksChange } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
 import type { ImageGenerationRow } from "@shared/imageGeneration";
+import type { ShareItem } from "@shared/listingShare";
 import { PolicyLocked } from "@shared/managedPolicy";
 import { projectPanelItemOf } from "@shared/projectPanels";
 import { projectRunbookOf } from "@shared/runbooks";
@@ -40,6 +41,7 @@ export function plainSettingsChannels(
     CoreServices,
     | "runbooks"
     | "removeRunbook"
+    | "startShare"
     | "projectFiles"
     | "projectPanels"
     | "costLimit"
@@ -84,6 +86,7 @@ export function plainSettingsChannels(
       await services.projectFiles.applyPanel(named.repoId, id, commit);
       return services.projectPanels.views(services.runbooks.projectsAllowed());
     },
+    "inf:settings:share": (item: ShareItem) => services.startShare(item),
     // The same removal as the first mate's, by the installer's queue (docs/runbooks.md, "Adding and removing").
     "inf:settings:runbooks:remove": async (id: string) => {
       await services.removeRunbook(id);

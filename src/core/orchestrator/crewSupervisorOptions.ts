@@ -993,6 +993,7 @@ export type CrewSupervisorOptions = {
         files?: TaskFiles;
         stops?: import("../tasks/taskStops").TaskStopsCommand;
         feedback?: import("../feedback/feedbackCommand").TaskFeedback;
+        share?: import("../listings/shareCommand").TaskShare;
       },
     ) => TaskShell;
     grantAppTools?: (
@@ -1007,6 +1008,8 @@ export type CrewSupervisorOptions = {
    * Feedback runbook's skill tells it how to use. Absent, none does.
    */
   feedback?: { forTask: (taskId: string) => import("../feedback/feedbackCommand").TaskFeedback };
+  /** Sharing a panel or runbook (docs/listing-share.md): every crewmate on this Mac with a task channel gets `infinitary-share-axi`. */
+  share?: { forTask: (taskId: string) => import("../listings/shareCommand").TaskShare };
   /**
    * Each task's registered stops (docs/leftover-programs.md): every crewmate
    * on this Mac with a task channel gets `infinitary-stops-axi`. Absent, none does.

@@ -17,6 +17,7 @@ import { choiceWords } from "@shared/holds";
 import * as m from "@shared/i18n/messages.generated";
 import { notAllowedAsks, unreadableRowAnswers } from "@shared/integrations";
 import type { InvokeRequest } from "@shared/ipc";
+import { SHARE_AGREEMENT_FIELD, SHARE_AGREEMENT_VALUE } from "@shared/listingShare";
 import { VALIDATION_GAPS_FIELD } from "@shared/liveValidation";
 import { heldMerges } from "@shared/mergeHeld";
 import { isTurnReferencedFile } from "@shared/pictureSets";
@@ -152,7 +153,7 @@ export class CardActions {
   private readonly decisions: CardDecisionActions;
   private readonly browsers: CardBrowserClicks;
   private readonly forgeSignIns: CardForgeSignIns;
-  private readonly writeAsks: CardWriteAsks;
+  readonly writeAsks: CardWriteAsks;
   private readonly replies: CardReplies;
 
   constructor(private readonly core: CrewCore) {
@@ -745,6 +746,27 @@ export class CardActions {
         this.core.cards.showOpenCard(card.id);
         throw new CardChoiceUnavailableError("not-ready");
       }
+    }
+    // A share publishes under an agreement its card asks one tick for
+    // (docs/listing-share.md, "The card"): a click without that tick is
+    // refused before it resolves the card, so nothing is taken or sent.
+    const shared =
+      card.taskId && effect?.kind === "request_write" && !effect.integration
+        ? this.core.options.tasks
+            .get(card.taskId)
+            ?.delivery?.writeAsks?.find((ask) => ask.id === effect.ask)
+        : undefined;
+    if (
+      shared &&
+      "share" in shared &&
+      shared.share?.agreement &&
+      !answers?.some(
+        (answer) =>
+          answer.name === SHARE_AGREEMENT_FIELD && answer.values.includes(SHARE_AGREEMENT_VALUE),
+      )
+    ) {
+      this.core.cards.showOpenCard(card.id);
+      throw new CardChoiceUnavailableError("not-ready");
     }
     // INF-1108: the first mate's held call waits on its card's own row, which
     // this resolution closes, so the click takes it in the same transaction.

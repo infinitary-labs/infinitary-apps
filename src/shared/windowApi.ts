@@ -1148,6 +1148,8 @@ export type FirstmateApi = {
     /** Applies a project panel's waiting change at the commit shown, or puts its add card up when it asks for more. */
     applyProjectPanel: (id: string, commit: string) => Promise<ProjectPanelView[]>;
     removeRunbook: (id: string) => Promise<RunbookView[]>;
+    /** Starts the task that prepares one of the captain's own panels or runbooks for others (docs/listing-share.md). */
+    share: (item: ShareItem) => Promise<ShareStart>;
     getPersonalResources: () => Promise<boolean>;
     setPersonalResources: (enabled: boolean) => Promise<boolean>;
     /** The app's own cost limit for each task (docs/usage.md, "The cost limit"). */

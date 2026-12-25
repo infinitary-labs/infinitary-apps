@@ -200,6 +200,16 @@ Seu clique em **Enviar feedback** a publica, publicamente, na sua própria conta
 
 Veja [Obter ajuda](/pt-br/get-help/#send-feedback-from-the-app).
 
+## Um painel ou manual que você compartilha {#a-panel-or-runbook-you-share}
+
+É você quem começa: pressione **Compartilhar** em um painel ou manual que você fez, ou peça ao seu imediato.
+Um cartão mostra cada arquivo, a ficha e a conta do GitHub, e seu clique em **Compartilhar publicamente** os publica para qualquer pessoa ler.
+
+- Os arquivos vão para um repositório público seu no GitHub, e um pull request os lista no projeto público do Infinitary.
+- Sua conta do GitHub também recebe uma cópia desse projeto, de que o GitHub precisa para o pull request.
+- O Infinitary interrompe o que contiver uma chave, um caminho para sua pasta pessoal ou um dado pessoal que ele conhece, a menos que você diga que esse dado deve ser público.
+- Antes do seu clique, o Infinitary só lê do GitHub: sua conta, seu repositório com esse nome e as fichas que já estão lá.
+
 ## Uma denúncia que você envia do seu celular {#a-report-you-send-from-your-phone}
 
 Em um iPhone, iPad ou celular Android, **Denunciar** avisa à Infinitary Labs que um modelo escreveu algo ofensivo ou prejudicial.

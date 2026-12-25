@@ -269,6 +269,10 @@ export type CoreServices = {
   removeRunbook: (id: string) => Promise<string>;
   /** The public list of shared panels and runbooks (docs/personal-panels.md, "Adding a listed one"). */
   listings: Pick<ListingIndex, "view">;
+  /** Starts, or finds, the task that prepares one of the captain's own panels or runbooks for others (`inf:settings:share`). */
+  startShare: (
+    item: import("@shared/listingShare").ShareItem,
+  ) => Promise<import("@shared/listingShare").ShareStart>;
   /** What the window did with each panel, as it last said (`inf:plugins:personal:mounts`). */
   panelMounts: PanelMountsHolder;
   /**

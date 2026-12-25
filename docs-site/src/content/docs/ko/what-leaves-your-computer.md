@@ -208,6 +208,16 @@ Android 휴대폰은 선원들 장면이 자리 잡은 품질 수준(최고, 가
 
 [도움 받기](/ko/get-help/#send-feedback-from-the-app)를 보세요.
 
+## 공유하는 패널이나 런북 {#a-panel-or-runbook-you-share}
+
+공유는 직접 시작해요. 직접 만든 패널이나 런북에서 **공유**를 누르거나 일등항해사에게 부탁하세요.
+카드 한 장에 모든 파일, 등록 내용, GitHub 계정이 나오고, **공개로 공유**를 클릭하면 누구나 읽을 수 있게 게시돼요.
+
+- 파일은 내 공개 GitHub 저장소로 가고, 풀 리퀘스트가 Infinitary의 공개 프로젝트에 등록해요.
+- 내 GitHub 계정에는 그 프로젝트의 사본도 생겨요. GitHub가 풀 리퀘스트에 필요로 하기 때문이에요.
+- 키, 홈 폴더 경로, Infinitary가 아는 개인 정보가 들어 있으면 공유를 멈춰요. 그 정보를 공개해도 된다고 말한 경우는 예외예요.
+- 클릭하기 전에 Infinitary는 GitHub에서 읽기만 해요. 내 계정, 그 이름의 내 저장소, 이미 있는 등록 내용이에요.
+
 ## 휴대폰에서 보내는 신고 {#a-report-you-send-from-your-phone}
 
 iPhone, iPad 또는 Android 휴대폰의 **신고**는 모델이 불쾌하거나 해로운 내용을 썼다고 Infinitary Labs에 알려요.

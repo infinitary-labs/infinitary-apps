@@ -475,6 +475,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "destructive",
     "Deletes an added runbook's files and its panels' saved data on the captain's Remove in Settings → Runbooks; the first mate removes one through the runbook installer's remove action",
   ],
+  "inf:settings:share": [
+    "not-a-setting",
+    "The captain's Share on a panel's or runbook's row starts the task the first mate starts itself when asked to share one (the Share runbook)",
+  ],
   "inf:plugins:remove": [
     "destructive",
     "The captain's own Remove of a panel after its question deletes its files and saved data; the first mate removes one through personalize",

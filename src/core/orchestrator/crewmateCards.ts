@@ -34,6 +34,7 @@ import {
   mergeWordsFor,
   REVIEW_CAREFULLY_WORDS,
   sendWriteWords,
+  shareWords,
   skipRulesMergeWords,
   submitFeedbackWords,
 } from "@shared/vocabulary";
@@ -42,6 +43,7 @@ import { appTool } from "../axi/appToolWords";
 import { withoutBrowserActions } from "../browser/browserPolicy";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import type { CaptainPlace } from "../devices/captainPlaces";
+import { shareStrip } from "../listings/shareStrip";
 import { crewmateCardPicturesDir } from "../paths";
 import { lintCrewmateCard } from "../pi/cardLint";
 import {
@@ -591,7 +593,14 @@ export class CrewmateCards {
     input: DeclaredCardInput & { selectedRequest?: number },
     checkedHead?: string,
     presentationChecked?: { revision: number; head: string },
+    drawnShare?: string,
   ): string | Promise<string> {
+    const share = drawnShare === undefined ? this.shareAsked(task.id, input.actions) : undefined;
+    if (share)
+      // Its files are read off the card's own turn, then the card comes back here with them drawn.
+      return shareStrip(share).then((drawn) =>
+        this.addCrewmateCard(task, input, checkedHead, presentationChecked, drawn),
+      );
     const stopped = allowsStop(input, () => this.options.tasks.timeline(task.id));
     const asked = mergeOf(input.actions);
     // The version a card shows: its saved story's, once the story is read
@@ -783,7 +792,7 @@ export class CrewmateCards {
           );
         }
         this.options.tasks.delivery.recordChangeEvidence(task.id, { validationHead: head });
-        return this.addCrewmateCard(task, input, head, presentationChecked);
+        return this.addCrewmateCard(task, input, head, presentationChecked, drawnShare);
       });
     }
     // The task's holds speak before the card's shape: a card the task
@@ -953,7 +962,7 @@ export class CrewmateCards {
     // What the click sends, drawn by the host from its own record after the
     // lint (FI3-1571): the author words why, never the call itself.
     const strip =
-      (this.requestStrip(task.id, shown.actions) ?? "") +
+      (drawnShare ?? this.requestStrip(task.id, shown.actions) ?? "") +
       (input.validationDecision
         ? validationRequestStrip(
             validationPermissionsOf(
@@ -1520,6 +1529,16 @@ export class CrewmateCards {
     return this.options.tasks.get(taskId)?.delivery?.writeAsks?.find((ask) => ask.id === askId);
   }
 
+  /** The share a card's button would publish (docs/listing-share.md, "The card"). */
+  private shareAsked(taskId: string, actions: readonly DeclaredCardInput["actions"][number][]) {
+    for (const action of actions) {
+      const write = requestWriteEffectOf(action);
+      const ask = write ? this.writeAskOf(taskId, write.ask) : undefined;
+      if (ask && "share" in ask && ask.share) return ask.share;
+    }
+    return undefined;
+  }
+
   /**
    * The host's strip for a card whose button sends something where the
    * project lives (`./requestStrips.ts`): a kept write, or a merge past the
@@ -1578,8 +1597,10 @@ export class CrewmateCards {
             ask?.kind !== "integration" &&
             ask?.kind !== "web" &&
             ask?.kind !== "build" &&
-            ask?.feedback
-              ? submitFeedbackWords()
+            (ask?.feedback || ask?.share)
+              ? ask.share
+                ? shareWords(ask.share.change)
+                : submitFeedbackWords()
               : sendWriteWords(ask?.place ?? "GitHub"),
           default: true,
           effect,

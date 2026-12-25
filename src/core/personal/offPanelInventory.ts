@@ -106,6 +106,14 @@ export async function listProjectOffPanels(installed?: InstalledRoot): Promise<O
   return found.filter((panel) => panel !== null);
 }
 
+/** The person's own panels with their folders, for a share to name (docs/listing-share.md). */
+export async function personalPanelFolders(
+  workspace: string,
+): Promise<{ id: string; title: string; folder: string }[]> {
+  const panels = await listOffPanels(workspace);
+  return panels.map(({ id, title }) => ({ id, title, folder: join(workspace, id) }));
+}
+
 export async function listOffPanels(
   workspace: string,
   installed?: InstalledRoot,

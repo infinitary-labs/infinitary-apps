@@ -25,6 +25,7 @@ Before that press, a card's menu asks the share service only whether it takes li
 Those two are the services of ours a person's work passes through, and neither can open what it keeps or forwards.
 When built-in Tailscale is turned on in Settings → Devices (off by default), Tailscale's log upload stays off (`ts_omit_logtail`), while Tailscale's coordination server learns the device's name, addresses and online times.
 A `/feedback` report is not a switch: the person reads it whole and publishes it themselves, as a public issue on Infinitary's own project (`docs/feedback.md`).
+Sharing a panel or runbook is not a switch either: the person reads every file and the listing on a card and publishes them with their click, under their own GitHub account (`docs/listing-share.md`).
 A phone's Report is not a switch either: the person sends one report of a model's words, as typed facts and never the words ("A report of a model's words" below).
 
 ### The policy: no personal data, no user content

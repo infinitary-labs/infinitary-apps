@@ -200,6 +200,16 @@ Dein Klick auf **Feedback absenden** veröffentlicht es, öffentlich, unter dein
 
 Siehe [Hilfe bekommen](/de/get-help/#send-feedback-from-the-app).
 
+## Ein Panel oder Leitfaden, den du teilst {#a-panel-or-runbook-you-share}
+
+Das Teilen startest du selbst: Drück **Teilen** bei einem Panel oder Leitfaden, den du gemacht hast, oder bitte deinen ersten Offizier darum.
+Eine Karte zeigt jede Datei, den Eintrag und das GitHub-Konto, und dein Klick auf **Öffentlich teilen** veröffentlicht sie, für alle lesbar.
+
+- Die Dateien gehen in ein öffentliches GitHub-Repository von dir, und ein Pull Request trägt sie im öffentlichen Projekt von Infinitary ein.
+- Dein GitHub-Konto bekommt außerdem eine Kopie dieses Projekts, die GitHub für den Pull Request braucht.
+- Infinitary stoppt das Teilen, wenn ein Schlüssel, ein Pfad zu deinem Benutzerordner oder eine persönliche Angabe darin steht, die es kennt, außer du sagst, dass diese Angabe öffentlich sein soll.
+- Vor deinem Klick liest Infinitary nur von GitHub: dein Konto, dein Repository mit diesem Namen und die Einträge, die es dort schon gibt.
+
 ## Eine Meldung, die du von deinem Telefon sendest {#a-report-you-send-from-your-phone}
 
 Auf einem iPhone, iPad oder Android-Telefon teilt **Melden** Infinitary Labs mit, dass ein Modell etwas Anstößiges oder Schädliches geschrieben hat.

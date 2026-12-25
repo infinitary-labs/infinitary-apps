@@ -147,6 +147,7 @@ export const BUILTIN_RUNBOOK_ORDER = [
   "bring-secrets",
   "from-firstmate",
   "feedback",
+  "share",
   "architecture",
   "formal-verification",
 ] as const;

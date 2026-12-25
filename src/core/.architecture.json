@@ -295,6 +295,12 @@
       "group": "Panels and plugins"
     },
     {
+      "name": "listings",
+      "path": "src/core/listings",
+      "about": "Shares a person's own panel or runbook with everyone: checks it, keeps it for the click and publishes it",
+      "group": "Panels and plugins"
+    },
+    {
       "name": "update",
       "path": "src/core/update",
       "about": "Checks for and installs new versions",
@@ -3183,6 +3189,51 @@
       "from": "main",
       "to": "silence",
       "why": "starts the guard beside the first mate's run"
+    },
+    {
+      "from": "listings",
+      "to": "plugins",
+      "why": "judges a folder as the installer does and copies its files"
+    },
+    {
+      "from": "listings",
+      "to": "personal",
+      "why": "lists the person's own panels"
+    },
+    {
+      "from": "listings",
+      "to": "workspace",
+      "why": "keeps the shared files in a commit and pushes it with git"
+    },
+    {
+      "from": "listings",
+      "to": "update",
+      "why": "reads which project lists shared items"
+    },
+    {
+      "from": "listings",
+      "to": "orchestrator",
+      "why": "words the share's strip on a card"
+    },
+    {
+      "from": "listings",
+      "to": "tasks",
+      "why": "finds an item's open share task by its marker"
+    },
+    {
+      "from": "listings",
+      "to": "pi",
+      "why": "keeps the pictures a share's card shows"
+    },
+    {
+      "from": "listings",
+      "to": "GitHub, GitLab and Bitbucket",
+      "why": "makes the author's repository, the fork and the listing pull request"
+    },
+    {
+      "from": "orchestrator",
+      "to": "listings",
+      "why": "serves the share command, draws the share on its card and publishes it on the click"
     }
   ],
   "machines": [

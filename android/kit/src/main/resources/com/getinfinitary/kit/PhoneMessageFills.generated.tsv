@@ -3230,6 +3230,37 @@ knowledgePanelWhyConnect
 knowledgePanelZoomIn		
 knowledgePanelZoomOut		
 knowledgePanelZoomSaid	percent	
+listingPublishButton		
+listingShareAlready		
+listingShareButton		
+listingShareFailed		
+listingShareNamed	name	
+listingShareNotYours		
+listingShareRunbookOff	runbook	
+listingShareStarted		
+listingStripAccount		
+listingStripAgreement		
+listingStripAgreementRead		
+listingStripAgreementTick	version	
+listingStripBackHeading		
+listingStripBackNote		
+listingStripFileChanged		
+listingStripFileNew		
+listingStripFileSame		
+listingStripFiles		
+listingStripHeading		
+listingStripListing		
+listingStripMeantPublic		
+listingStripNote		
+listingStripNumber		
+listingStripPull	project	
+listingStripRemoved		
+listingStripRepository		
+listingStripRepositoryHeld	name	
+listingStripRepositoryNew	name	
+listingStripWhere		
+listingTakeBackButton		
+listingTaskTitle	name	
 localYesAllow		
 localYesAllowHelp		
 localYesAsksTo		
@@ -7841,6 +7872,7 @@ settingsPanelsKeysOpenOrCollapse
 settingsPanelsKeysOtherRail		
 settingsPanelsKeysProjects		
 settingsPanelsKeysRemove		
+settingsPanelsKeysShare		
 settingsPanelsKeysShowOrHide		
 settingsPanelsLeftBottom		
 settingsPanelsLeftRail		
@@ -8327,6 +8359,8 @@ settingsRunbookSelfImprovementDescription
 settingsRunbookSelfImprovementName		
 settingsRunbookSequencesDescription		
 settingsRunbookSequencesName		
+settingsRunbookShareDescription		
+settingsRunbookShareName		
 settingsRunbookTestingDescription		
 settingsRunbookTestingName		
 settingsRunbooksAsk		

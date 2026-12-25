@@ -1108,6 +1108,9 @@ A computer that runs work sends `replaces` home only to a home that lists the `g
 An integration's action that changes or sends is kept in the same list as an ask of kind `integration`, carried by the same `request_write` card and taken once by the same click, which runs it through its integration rather than this gateway (`docs/integrations.md`, "The rules").
 A release file's bytes are read when the click sends it, not when the ask is kept.
 A `/feedback` draft is kept the same way by its own command, never by `github_write`: `GithubGatewayService.keepFeedback` keeps it through the github.com sign-in even for a task in the destination project, and its strip draws the title and body as readable text (`docs/feedback.md`, "The review card").
+A panel or runbook the captain shares is kept that way too (`keepShare`), and every rule here that names a `/feedback` draft holds for it.
+Its button reads "Share it publicly" or "Take it back" (`shareWords`), and its click runs several reads and writes in order.
+One that stopped partway goes on without a second click (`docs/listing-share.md`, "What the click does").
 For such an ask the answer names its id and tells the crewmate to put it on a card.
 `emit_card` takes an action whose effect is `{ kind: "request_write", ask }`, beside the crewmate's own Not now and its words on why.
 The emit refuses an ask that is not the task's or was already taken, two asks on one card, and an ask beside a merge or discard; only a crewmate's card on its own task may carry one.

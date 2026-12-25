@@ -542,7 +542,7 @@ export const LEDGER: Ledger = {
         "src/core/orchestrator/doneClose.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/githubGateway.ts": [stands("one record", FOLDER_RECORD, 3)],
         "src/core/orchestrator/homeChangeDelivery.ts": [stands("one record", FOLDER_RECORD, 1)],
-        "src/core/dispatcher/projectFolder.ts": [stands("one record", FOLDER_RECORD, 3)],
+        "src/core/dispatcher/projectFolder.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/homeMove/handOver.ts": [stands("link", HAND_OVER, 1)],
         "src/core/orchestrator/hostOps.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/intake.ts": [stands("one record", FOLDER_RECORD, 2)],

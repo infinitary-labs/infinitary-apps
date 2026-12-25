@@ -185,13 +185,17 @@ Settings, the first mate's proposal and its card all save through it.
   Its git keeps the entry the copy's `.git` file names, and that entry is no other copy's.
   The task's branch is there, and git reads the copy's commit and index through the entry (`heldLink`, `src/core/workspace/folderFollow.ts`).
   When one copy fails, the change is refused naming each such task, and nothing on disk or in the record changes.
+- **What else comes along.**
+  A copy a closed task still keeps, because its work could not be saved at the close, is linked again too, so the next start can save it.
+  So is one left by a start cut short before the record named it.
+  One the folder does not hold stays as it is and holds nothing up.
 - **What changes on disk.**
   Only links: `git worktree repair` in the new folder, then both ends of each copy's submodules, which git leaves alone.
   A copy keeps its place, commit, branch, index, files and any rebase or merge under way.
   Git also repairs copies the repository lists that have become another project's, so those links are put back.
   Every copy is then read from its own folder, and one that does not read puts every link file back byte for byte.
 - **What changes in the record.**
-  The project's folder and the folder on every task that names the old one, open and closed, in one write (`TaskService.followFolder`).
+  The project's folder and the folder on every task that names the old one, open and closed, in one write and in the project's own spelling (`TaskService.followFolder`).
   When that write fails, the links are put back too.
   A stop between the links and the write leaves links that already work, and naming the folder again does both.
 - **Crewmates at work.**

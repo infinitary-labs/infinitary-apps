@@ -230,6 +230,23 @@ describe("a moved folder's working copies follow it", () => {
         }
       });
 
+  it("brings along a copy no open task needs, and is never held by one the folder does not hold", async () => {
+    for (const links of LINKS) {
+      const { holder, folder, copies } = await project(links);
+      const kept = await copyOf(folder, copies, "kept");
+      const lost = await copyOf(folder, copies, "lost");
+      for (const { cwd } of [kept, lost]) writeFileSync(join(cwd, "new.txt"), "only here\n");
+      const before = await reading(kept.cwd);
+      const moved = move(holder, folder, "renamed");
+      rmSync(join(moved, ".git", "worktrees", "lost"), { recursive: true });
+      const untouched = bytesUnder(lost.cwd);
+      const follow = await followFolder(moved, [], [kept.cwd, lost.cwd]);
+      expect(follow.missing, links).toBeUndefined();
+      expect(await reading(kept.cwd), links).toEqual(before);
+      expect(bytesUnder(lost.cwd), links).toEqual(untouched);
+    }
+  });
+
   it("puts every link back as it was when the follow is taken back", async () => {
     for (const links of LINKS) {
       const { holder, folder, copies } = await project(links);

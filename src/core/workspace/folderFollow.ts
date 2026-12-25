@@ -28,29 +28,32 @@ const LANES = 8;
  * Links the working copies of the repository that is now at `folder` to it
  * again. Every one of `copies` must be one the folder's git still keeps, its
  * link and its branch, or none of them is touched.
+ * `others` are copies that come along when they can and never stand in the
+ * way, such as one kept at a close because its work could not be saved then.
  */
 export async function followFolder(
   folder: string,
   copies: readonly FollowingCopy[],
+  others: readonly string[] = [],
 ): Promise<FolderFollow> {
   const common = await git(folder, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
   const found = await inLanes(copies, (copy) => heldLink(common, copy.cwd, copy.branch));
   const missing = copies.filter((_, at) => found[at] === null).map((copy) => copy.cwd);
   if (missing.length > 0) return { missing };
-  const links = found.filter((link): link is HeldLink => !!link);
+  const spare = await inLanes(others, (cwd) => heldLink(common, cwd));
+  const links = [...found, ...spare].filter((link): link is HeldLink => !!link);
 
   const files = new LinkFiles();
   const theirs = await theirOwnLinks(common, files);
   try {
     for (const link of links) await files.remember(join(link.cwd, ".git"));
     const moved = links.filter((link) => link.from !== link.to);
-    if (moved.length > 0) {
-      // The copies are named because links written as relative paths name nothing
-      // from the folder's new place. Git's exit also counts worktrees that are no
-      // task's, so each copy is read below instead.
-      await git(folder, ["worktree", "repair", ...moved.map((link) => link.cwd)]).catch(() => {});
-      for (const link of moved) await relinkSubmodules(link, files);
-    }
+    // The copies are named because links written as relative paths name nothing
+    // from the folder's new place. Git also repairs every absolute link it lists,
+    // a copy no task names included. Its exit counts worktrees that are no
+    // task's, so each copy is read below instead.
+    await git(folder, ["worktree", "repair", ...moved.map((link) => link.cwd)]).catch(() => {});
+    for (const link of moved) await relinkSubmodules(link, files);
     await files.restore(theirs);
     const read = await inLanes(copies, (copy) => readsFrom(common, copy.cwd));
     const unread = copies.filter((_, at) => !read[at]).map((copy) => copy.cwd);
@@ -71,9 +74,10 @@ type HeldLink = { cwd: string; from: string; to: string };
 /**
  * The link the git at `common` keeps for the copy at `cwd`, or null when it
  * keeps none: the copy is another repository's, its entry or its branch is
- * not there, or the commit and index kept for it cannot be read.
+ * not there, or the commit and index kept for it cannot be read. `branch` is
+ * asked for only for a started task's copy.
  */
-async function heldLink(common: string, cwd: string, branch: string): Promise<HeldLink | null> {
+async function heldLink(common: string, cwd: string, branch?: string): Promise<HeldLink | null> {
   const from = await worktreeAdmin(cwd);
   if (!from) return null;
   const own = await pathExists(from);
@@ -82,7 +86,8 @@ async function heldLink(common: string, cwd: string, branch: string): Promise<He
   const to = own ? from : join(common, "worktrees", basename(from));
   if (!(await pathExists(join(to, "HEAD"))) || (await linkedElsewhere(to, cwd))) return null;
   try {
-    await git(common, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}^{commit}`]);
+    if (branch !== undefined)
+      await git(common, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}^{commit}`]);
     // Submodules are linked by path too, so they read only once they are made again.
     await readCopy(cwd, ["--ignore-submodules=all"], [`--git-dir=${to}`, `--work-tree=${cwd}`]);
   } catch {

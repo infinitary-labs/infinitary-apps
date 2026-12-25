@@ -1,4 +1,4 @@
-import { mkdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { FmEvent } from "@shared/events";
 import { feedLineFrom } from "@shared/feed";
@@ -12,6 +12,7 @@ import { type Core, startCore } from "../index";
 import { catalogRefreshesSettled } from "../pi/modelRuntime";
 import { seedTask, type TaskSeed } from "../tasks/seedTask";
 import { git } from "../workspace/git";
+import { saveFollowingFolder } from "./projectFolder";
 
 /**
  * Intent (#1808): changing a project's folder in Settings was refused until
@@ -26,7 +27,7 @@ import { git } from "../workspace/git";
  * case is `workspace/folderFollow.bounded.test.ts`'s.
  */
 
-// Integration budget (docs/test-cohorts.md): a core boot, then real git for five small projects.
+// Integration budget (docs/test-cohorts.md): a core boot, then real git for about ten small projects.
 vi.setConfig({ testTimeout: 60_000 });
 
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -229,4 +230,64 @@ describe("a project whose folder moved, told where it is", () => {
       { timeout: 20_000, interval: 100 },
     );
   });
+
+  // The approved plan: "Closed tasks' records follow too, so a working copy kept at close can still be saved."
+  it("lets the copy a closed task still keeps be saved, with only a task that waits open", async () => {
+    const p = await project("iota");
+    const copy = await p.start("iota0001");
+    p.add("iota0002", {});
+    const moved = p.move();
+    const { closing } = core.services.supervisor.settling;
+    await closing.closeTask("iota0001", {
+      status: "dropped",
+      reason: "discarded",
+      actor: "captain",
+    });
+    // Nothing could be saved while the folder was gone, so the close kept the copy.
+    expect(await closing.retireWorkspace("iota0001", { noteKept: false })).toBe("kept");
+    expect(readFileSync(join(copy.cwd, "reading.txt"), "utf8")).toBe("two\n");
+
+    await p.follow(moved);
+
+    expect(await closing.retireWorkspace("iota0001", { noteKept: false })).toBe("removed");
+    const saved = (await git(moved, ["for-each-ref", "--format=%(refname)"]))
+      .split("\n")
+      .filter((ref) => ref.startsWith("refs/infinitary") && ref.includes("iota0001"));
+    expect(saved).toHaveLength(1);
+    expect(await git(moved, ["show", `${saved[0]}:reading.txt`])).toBe("two");
+  });
+
+  it("lets a start that was cut short before its record named its copy go on in it", async () => {
+    const p = await project("kappa");
+    p.add("kappa001", {});
+    const copy = await core.services.workspace.createTaskWorktree("kappa001", p.repo.path);
+    writeFileSync(join(copy.cwd, "reading.txt"), "two\n");
+    const at = (await p.follow(p.move())).path;
+    const again = await core.services.workspace.createTaskWorktree("kappa001", at);
+    expect(again.cwd).toBe(copy.cwd);
+    expect(readFileSync(join(copy.cwd, "reading.txt"), "utf8")).toBe("two\n");
+  });
+
+  // The registry and Node's other reading of a real path can spell one folder two ways, as in another
+  // letter case. The check of a project's details refuses that spelling on a Mac before this is reached,
+  // so the save is asked directly. A disk that tells case apart has one spelling, and nothing to check.
+  it.runIf(existsSync(join(process.cwd(), "PACKAGE.JSON")))(
+    "gives the tasks the project's own spelling of the folder, so the next move finds them",
+    async () => {
+      const p = await project("lambda");
+      await p.start("lambda01");
+      p.add("lambda02", { status: "cancelled", repoDir: p.repo.path });
+      p.move();
+      const path = join(p.holder, "MOVED", "lambda");
+      await saveFollowingFolder(core.services, p.repo.id, { path }, () =>
+        core.services.repos.configure(p.repo.id, { path }),
+      );
+      const first = core.services.repos.get(p.repo.id)?.path as string;
+      expect(["lambda01", "lambda02"].map(folderOf)).toEqual([first, first]);
+      const next = join(p.holder, "lambda");
+      renameSync(first, next);
+      const second = (await p.follow(next)).path;
+      expect(["lambda01", "lambda02"].map(folderOf)).toEqual([second, second]);
+    },
+  );
 });

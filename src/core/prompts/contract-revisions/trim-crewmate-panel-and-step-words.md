@@ -2,8 +2,8 @@
 
 The crewmate's fixed context was 19 tokens over its budget on the largest case (Claude, direct-pr, Careful) after the mechanical-step sentences joined it.
 
-Later words, for task markers among them, put both seats over: the crewmate's largest case read 34,006 of 33,792 tokens and the first mate 21,937 of 21,820.
-They now read 33,739 and 21,760, which leaves room for a change still in review that adds 53 tokens to each.
+Later words, for task markers among them, put both seats over: the crewmate's largest case read 34,006 of 33,792 tokens and the first mate 21,986 of 21,820.
+They now read 33,737 and 21,760, which leaves room for a change waiting to merge that adds up to 54 tokens to each.
 
 Served sentences removed or altered:
 
@@ -54,5 +54,12 @@ Served sentences removed or altered:
     Mark: dropped: they described what the app does; `spec` still says "full folder path".
 22. `app_state`, "a runbook's crew part among them, which your runbook text leaves out"; the emote note, "so the captain never reads it".
     Mark: shortened.
+
+23. `move_task`, `stay_from`, "the move card already leaves out a computer outside its device-hours."
+    Mark: shortened: "the move card already skips it"; "Never keep for a computer's hours" stays.
+24. `update_task`, `correct_required_action`, "reopen its durable operation, keeping history."
+    Mark: shortened: "reopen its operation."
+25. `spawn_crewmate`, `from_card`, "the app writes a line there naming the task"; `repairs_batch`, "as its wake says"; `supervision_log`, ": task, verdict and summary, newest first"; `install_plugin`, "A declared replacement turns the named built-in off."
+    Mark: dropped: they describe what the app does or answers.
 
 `src/core/prompts/contract-revisions/trim-first-mate-unusable-fields.md` is the same rule in the other direction: a seat is not served words it can never use.

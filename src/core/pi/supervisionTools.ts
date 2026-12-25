@@ -21,8 +21,7 @@ export function createSupervisionLogTool(recent: (limit: number) => SupervisionO
   return boundTool({
     name: "supervision_log",
     label: "Fleet outcome log",
-    description:
-      "Read triaged routine fleet events: task, verdict and summary, newest first. Use when asked what happened in the fleet.",
+    description: "Read triaged routine fleet events. Use when asked what happened in the fleet.",
     parameters: Type.Object({
       recent: Type.Optional(Type.Number({ description: "Default 20" })),
     }),

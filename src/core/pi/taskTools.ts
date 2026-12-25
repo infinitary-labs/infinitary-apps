@@ -647,7 +647,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       correct_required_action: Type.Optional(
         Type.Boolean({
           description:
-            "Captain reports a mistaken confirmation: reopen its durable operation, keeping history. Cancel unneeded actions with drop and reason; never confirm them.",
+            "Captain reports a mistaken confirmation: reopen its operation. Cancel unneeded actions with drop and reason; never confirm them.",
         }),
       ),
       // The prompt's GUIDES line has the start-plan guide read before any start_plan, and the guide

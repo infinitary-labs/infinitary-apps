@@ -20,7 +20,6 @@ import { UNMANAGED } from "@shared/managedPolicy";
 import { PANEL_CHANGE_NAMES, panelChangeLabel } from "@shared/panelChanges";
 import { retiredGrantWords } from "@shared/plugins/manifest";
 import { runbookPanelSlice } from "@shared/runbooks";
-import { READ_WORDS, viewWords } from "@shared/vocabulary";
 import { describe, expect, it, vi } from "vitest";
 import { runbookGuidesRead } from "../../../tests/helpers/firstmateGuides";
 import {
@@ -67,9 +66,7 @@ describe("PluginInstaller", () => {
         ],
       });
       // What it reads in the captain's words in the open, the exact names under Full details.
-      expect(card?.body).toContain(
-        `${m.cardConsentReads()}</dt><dd>Your tasks and ${viewWords("v_usage_v1")}</dd>`,
-      );
+      expect(card?.body).toContain(`>Your tasks and ${m.panelViewUsage()}</dd>`);
       expect(card?.body).toContain("<code>tasks.board</code>, <code>v_usage_v1</code>");
       expect(card?.body).toContain(m.cardConsentPanelNote({ here: m.placeThisComputer() }));
 
@@ -1253,7 +1250,7 @@ describe("adding runbooks through the panel installer's consent", () => {
         );
         expect(card?.body).toContain(
           m.cardConsentReadsList({
-            list: `${READ_WORDS["tasks.board"]} and ${viewWords("v_usage_v1")}`,
+            list: `${m.panelReadsTasks()} and ${m.panelViewUsage()}`,
           }),
         );
         // The line is saved as its catalog fact, so each reader words it in

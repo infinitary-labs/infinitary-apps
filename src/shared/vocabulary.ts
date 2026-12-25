@@ -1,6 +1,16 @@
 import { formatNumber } from "./i18n/format.ts";
+import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
 import * as m from "./i18n/messages.generated.ts";
-import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
+import {
+  type BareMessage,
+  englishOf,
+  type Said,
+  type SaidPart,
+  said,
+  saidList,
+  saidPart,
+  saidWords,
+} from "./i18n/said.ts";
 import type { RepoDelivery } from "./repos";
 import type { Rigor } from "./rigor";
 import type { RunChecks, TaskDeliveryView } from "./tasks";
@@ -425,112 +435,65 @@ export function reviewSameFilesWords(head?: string): string {
 /**
  * What a plugin can read, in the person's words (the consent card, one
  * plugin vehicle Phase A; the design skill's vocabulary table): the app's
- * own reads a panel may declare, by catalog name. Each is worded when it is
- * asked for, so a saved card holds the language the app spoke as it was written.
+ * own reads a panel may declare, by catalog name. Each names its message, so
+ * a saved card's line is worded in the language of whoever shows it.
  */
-export const READ_WORDS: Record<string, string> = {
-  get "quota.snapshot"() {
-    return m.panelReadsAllowance();
-  },
-  get "tasks.board"() {
-    return m.panelReadsTasks();
-  },
-  get "tasks.detail"() {
-    return m.panelReadsTaskDetail();
-  },
-  get "tasks.search"() {
-    return m.panelReadsClosedTasks();
-  },
-  get "tasks.asks"() {
-    return m.panelReadsTaskAsks();
-  },
-  get "feed.recent"() {
-    return m.panelReadsActivity();
-  },
-  get "forge.changes"() {
-    return m.panelReadsPullRequests();
-  },
-  get "automation.list"() {
-    return m.panelReadsAutomations();
-  },
-  get "automation.kept"() {
-    return m.panelReadsKeptJobs();
-  },
-  get "batches.list"() {
-    return m.batchesReadWords();
-  },
-  get "knowledge.collections"() {
-    return m.panelReadsKnowledgeCollections();
-  },
-  get "knowledge.graph"() {
-    return m.panelReadsKnowledgeGraph();
-  },
-  get "knowledge.concepts"() {
-    return m.panelReadsKnowledgeIdeas();
-  },
-  get "knowledge.findings"() {
-    return m.panelReadsKnowledgeFindings();
-  },
-  get "knowledge.entry"() {
-    return m.panelReadsKnowledgeEntries();
-  },
-  get "knowledge.directions"() {
-    return m.panelReadsDirections();
-  },
-  get "knowledge.direction"() {
-    return m.panelReadsDirectionHistory();
-  },
-  get "settings.current"() {
-    return m.panelReadsSettings();
-  },
+const READ_MESSAGES: Readonly<Record<string, BareMessage>> = {
+  "quota.snapshot": "panelReadsAllowance",
+  "tasks.board": "panelReadsTasks",
+  "tasks.detail": "panelReadsTaskDetail",
+  "tasks.search": "panelReadsClosedTasks",
+  "tasks.asks": "panelReadsTaskAsks",
+  "feed.recent": "panelReadsActivity",
+  "forge.changes": "panelReadsPullRequests",
+  "automation.list": "panelReadsAutomations",
+  "automation.kept": "panelReadsKeptJobs",
+  "batches.list": "batchesReadWords",
+  "knowledge.collections": "panelReadsKnowledgeCollections",
+  "knowledge.graph": "panelReadsKnowledgeGraph",
+  "knowledge.concepts": "panelReadsKnowledgeIdeas",
+  "knowledge.findings": "panelReadsKnowledgeFindings",
+  "knowledge.entry": "panelReadsKnowledgeEntries",
+  "knowledge.directions": "panelReadsDirections",
+  "knowledge.direction": "panelReadsDirectionHistory",
+  "settings.current": "panelReadsSettings",
 };
 
 /**
  * The views of the app's record a plugin may query, by the name before the
  * version (`v_usage` for `v_usage_v1`), so a later `_v2` still reads.
  */
-export const VIEW_WORDS: Record<string, string> = {
-  get v_version() {
-    return m.panelViewDataVersion();
-  },
-  get v_tasks() {
-    return m.panelReadsTasks();
-  },
-  get v_task_events() {
-    return m.panelViewTaskEvents();
-  },
-  get v_usage() {
-    return m.panelViewUsage();
-  },
-  get v_feed() {
-    return m.panelReadsActivity();
-  },
-  get v_quota_windows() {
-    return m.panelReadsAllowance();
-  },
-  get v_routing() {
-    return m.panelViewRouting();
-  },
-  get v_projects() {
-    return m.panelViewProjects();
-  },
-  get v_repos() {
-    return m.panelViewProjectSetups();
-  },
-  get v_cards() {
-    return m.panelViewCards();
-  },
-  get v_card_answers() {
-    return m.panelViewCardAnswers();
-  },
-  get v_card_threads() {
-    return m.panelViewCardThreads();
-  },
-  get v_captain_messages() {
-    return m.panelViewCaptainMessages();
-  },
+const VIEW_MESSAGES: Readonly<Record<string, BareMessage>> = {
+  v_version: "panelViewDataVersion",
+  v_tasks: "panelReadsTasks",
+  v_task_events: "panelViewTaskEvents",
+  v_usage: "panelViewUsage",
+  v_feed: "panelReadsActivity",
+  v_quota_windows: "panelReadsAllowance",
+  v_routing: "panelViewRouting",
+  v_projects: "panelViewProjects",
+  v_repos: "panelViewProjectSetups",
+  v_cards: "panelViewCards",
+  v_card_answers: "panelViewCardAnswers",
+  v_card_threads: "panelViewCardThreads",
+  v_captain_messages: "panelViewCaptainMessages",
 };
 
-export function viewWords(view: string): string {
-  return VIEW_WORDS[view.replace(/_v[0-9]+$/, "")] ?? view;
+/**
+ * What a panel reads as one list, worded where it is shown (`saidList`); undefined
+ * when it reads nothing. A name with no words of its own here is said as it is.
+ */
+export function readsSaid(
+  reads: readonly string[],
+  views: readonly string[],
+): SaidPart | undefined {
+  const messages = new Set([
+    ...reads.map((name) => READ_MESSAGES[name] ?? saidWords({ [SOURCE_LANGUAGE]: name })),
+    ...views.map(
+      (view) =>
+        VIEW_MESSAGES[view.replace(/_v[0-9]+$/, "")] ?? saidWords({ [SOURCE_LANGUAGE]: view }),
+    ),
+  ]);
+  const [first, ...rest] = messages;
+  return first && saidList([first, ...rest]);
 }

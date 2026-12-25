@@ -55,7 +55,8 @@ const ready = (listings: Listing[]): ListingsView => ({
   state: "ready",
   readAt: Date.now(),
   listings,
-  added: ["added-clock"],
+  // The blocked one was added before its organization blocked it.
+  added: ["added-clock", "blocked-clock"],
   blocked: ["blocked-clock"],
 });
 
@@ -149,7 +150,7 @@ test("Community lists what people share, in every state the list can be in", asy
     "Nothing shared matches “receipts”.",
   );
   await userEvent.type(find, "{Escape}");
-  await expect.poll(ids).toHaveLength(7);
+  await expect.poll(ids).toHaveLength(12);
   await shown('[data-settings-section="community"]');
 
   // A panel's details, by keys: what its files reach, its licence, its repository and the report form.
@@ -195,6 +196,15 @@ test("Community lists what people share, in every state the list can be in", asy
       `https://github.com/ana-r/desk/tree/${"b".repeat(40)}/tokyo-clock`,
       "https://github.com/infinitary-labs/infinitary-apps/issues/new?template=listing-report.yml&listing=tokyo-clock&version=1.2.0",
     ]);
+  // A search that still finds the row leaves its details as they are, and reads its files no second time.
+  const looked = bridge.requests("inf:settings:listings:look").length;
+  await userEvent.fill(find, "tokyo clock");
+  await expect.poll(ids).toEqual(["tokyo-clock"]);
+  expect(details.isConnected).toBe(true);
+  expect(bridge.requests("inf:settings:listings:look")).toHaveLength(looked);
+  await userEvent.fill(find, "");
+  await expect.poll(ids).toHaveLength(12);
+
   // Escape closes the details alone, back on the row.
   button(details, "Report Tokyo clock").focus();
   await userEvent.keyboard("{Escape}");
@@ -267,6 +277,19 @@ test("Community lists what people share, in every state the list can be in", asy
     await expect.poll(active).toBe(add);
   }
   expect(bridge.requests("inf:settings:listings:add").at(-1)).toEqual(["tokyo-clock"]);
+
+  // An Add still under way keeps its row, and so its answer, through a search that finds it.
+  const slow = held<ListedAddAnswer>();
+  bridge.answer("inf:settings:listings:add", () => slow.promise);
+  button(await row("tokyo-clock"), "Add Tokyo clock").click();
+  await userEvent.fill(find, "tokyo");
+  await expect.poll(ids).toEqual(["tokyo-clock"]);
+  slow.resolve({ state: "refused", why: "moved" });
+  await expect
+    .poll(async () => (await row("tokyo-clock")).querySelector('[role="alert"]')?.textContent)
+    .toBe("The list now names other files for this version, so it cannot be added.");
+  await userEvent.fill(find, "");
+  await expect.poll(ids).toHaveLength(12);
 
   // A person who went on while the files were fetched is not pulled to the card.
   const asking = held<ListedAddAnswer>();

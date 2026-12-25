@@ -167,8 +167,6 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     homeResets: z.literal(true).optional(),
     /** Login, panel recovery and runbook files on the first mate's computer. */
     homeSettings: z.literal(true).optional(),
-    /** The home answers Settings, Community's lists (the `community-lists` contract change). */
-    communityLists: z.literal(true).optional(),
     /** The home checks the steps this computer can run over its own SSH. */
     adminSteps: z.literal(true).optional(),
     /**
@@ -263,6 +261,12 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      * Infinitary there (docs/view.md, "A task's browser on a view").
      */
     browserNeedsUpdateThere: z.literal(true).optional(),
+    /**
+     * The first mate there is too old to answer Settings, Community's lists
+     * (the `community-lists` contract change), so they say to update
+     * Infinitary there (docs/personal-panels.md, "In Community").
+     */
+    communityNeedsUpdateThere: z.literal(true).optional(),
     /**
      * The first mate there cannot take a sign-in's return from this computer
      * (the `sign-in-return` contract change), so a sign-in whose page comes

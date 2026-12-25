@@ -621,7 +621,8 @@ what a person added stays on those two tabs.
 
 A place the organization blocks is never fetched, to look or to add: its row reads Blocked by your organization, with no Add.
 Out of reach, the rows of the last answer stay, with how long ago it was read.
-A window whose first mate's computer runs a version without these answers says to update it there, and draws no list.
+A window whose first mate's computer is known, from its welcome, to run a version without these answers says to update it there, and draws no list;
+one that has not heard that computer yet says the list is out of reach.
 A listing's licence and repository are the index's,
 the repository link opens the listed commit's folder,
 and Report opens the issue form with the item and version filled in (`listingReportPage`,

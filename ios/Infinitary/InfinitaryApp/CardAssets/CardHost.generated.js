@@ -367417,6 +367417,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       const words2 = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
       return typeof words2 === "string" ? words2 : void 0;
     }
+    if (fact.m === SAID_LIST) {
+      const words2 = wordList(fact.a);
+      return words2 && words2.charAt(0).toUpperCase() + words2.slice(1);
+    }
     if (!isMessage(fact.m)) return void 0;
     const given = fact.a ?? {};
     const input2 = {};
@@ -383075,8 +383079,6 @@ ${startersHtml()}`;
       homeResets: literal(true).optional(),
       /** Login, panel recovery and runbook files on the first mate's computer. */
       homeSettings: literal(true).optional(),
-      /** The home answers Settings, Community's lists (the `community-lists` contract change). */
-      communityLists: literal(true).optional(),
       /** The home checks the steps this computer can run over its own SSH. */
       adminSteps: literal(true).optional(),
       /**
@@ -383171,6 +383173,12 @@ ${startersHtml()}`;
        * Infinitary there (docs/view.md, "A task's browser on a view").
        */
       browserNeedsUpdateThere: literal(true).optional(),
+      /**
+       * The first mate there is too old to answer Settings, Community's lists
+       * (the `community-lists` contract change), so they say to update
+       * Infinitary there (docs/personal-panels.md, "In Community").
+       */
+      communityNeedsUpdateThere: literal(true).optional(),
       /**
        * The first mate there cannot take a sign-in's return from this computer
        * (the `sign-in-return` contract change), so a sign-in whose page comes

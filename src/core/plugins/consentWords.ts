@@ -1,13 +1,12 @@
 import { PLACE_SAID } from "@shared/deviceNames";
-import { formatList } from "@shared/i18n/format";
-import { said, saidMark } from "@shared/i18n/said";
+import { type SaidPart, said, saidMark } from "@shared/i18n/said";
 import { isPanelChange, type PanelChangeName, panelChangeLabel } from "@shared/panelChanges";
 import {
   type ConsentSummary,
   consentSummary,
   type PluginCapabilities,
 } from "@shared/plugins/manifest";
-import { READ_WORDS, viewWords } from "@shared/vocabulary";
+import { readsSaid } from "@shared/vocabulary";
 
 /**
  * The consent cards' bodies (`pluginInstaller.ts`, A2a): a runbook's add
@@ -133,10 +132,7 @@ export function panelConsentBody(input: {
   const rows = [
     fromRow(input.source),
     reads
-      ? row(
-          said("cardConsentReads"),
-          `<dd>${escapeHtml(reads[0]?.toUpperCase() + reads.slice(1))}</dd>`,
-        )
+      ? row(said("cardConsentReads"), saidMark(reads, "dd"))
       : row(said("cardConsentReads"), saidMark(said("cardConsentNothingOfYours"), "dd")),
     ...(through
       ? [
@@ -221,13 +217,9 @@ function permissionLines(summary: ConsentSummary): string[] {
   ];
 }
 
-/** What a panel reads, in the captain's words, as one list in the language the app speaks as the card is written. */
-function readList(summary: ConsentSummary): string | null {
-  const words = [
-    ...summary.reads.map((name) => READ_WORDS[name] ?? name),
-    ...summary.views.map((view) => viewWords(view)),
-  ];
-  return words.length > 0 ? formatList(words) : null;
+/** What a panel reads, in the captain's words, as one list. */
+function readList(summary: ConsentSummary): SaidPart | undefined {
+  return readsSaid(summary.reads, summary.views);
 }
 
 function namesOf(use: ConsentSummary["integrations"][number]): string {

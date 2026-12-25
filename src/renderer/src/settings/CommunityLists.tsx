@@ -14,7 +14,7 @@ import {
 import { isPanelChange, panelChangeLabel } from "@shared/panelChanges";
 import { agoShown } from "@shared/recordBar";
 import { listingReportPage } from "@shared/releaseTracking";
-import { READ_WORDS, viewWords } from "@shared/vocabulary";
+import { readsSaid } from "@shared/vocabulary";
 import type React from "react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { readCardsAgain } from "../app/cardsReadAgain";
@@ -56,7 +56,7 @@ const openPage = (url: string) => void window.infinitary.app.openExternal(url).c
 
 export function CommunityLists() {
   const thisMac = useShellStore((s) => s.thisMac);
-  const older = isView(thisMac) && thisMac.communityLists !== true;
+  const older = isView(thisMac) && thisMac.communityNeedsUpdateThere === true;
   const [view, setView] = useState(lastView);
   const [asking, setAsking] = useState(!older);
   const [failed, setFailed] = useState(false);
@@ -103,8 +103,6 @@ export function CommunityLists() {
   const list = (kind: Kind, found: Listing[]) => (
     <SharedList
       kind={kind}
-      // A new search starts its list at the first rows again.
-      key={`${kind}:${asked.join(" ")}`}
       rows={found}
       view={view}
       open={open}
@@ -396,10 +394,10 @@ function SharedRow({
         </span>{" "}
         <bdi className="fm-shared-line">{listing.description}</bdi>
       </button>
-      {added ? (
-        <PolicyLockedValue>{m.communityAdded()}</PolicyLockedValue>
-      ) : blocked ? (
+      {blocked ? (
         <PolicyLockedValue>{m.settingsPolicyBlocked()}</PolicyLockedValue>
+      ) : added ? (
+        <PolicyLockedValue>{m.communityAdded()}</PolicyLockedValue>
       ) : (
         <Button
           size="sm"
@@ -581,14 +579,17 @@ function Files({
   const others = files.filter((file) => file.text === undefined);
   return (
     <>
-      <FileButtons
-        title={name}
-        names={files.filter((file) => file.text !== undefined).map((file) => file.name)}
-        read={async (file) => {
-          const found = files.find((one) => one.name === file);
-          return { text: found?.text ?? "", size: found?.size ?? 0 };
-        }}
-      />
+      {/* The buttons keep room for their focus ring, which would set them in from the other values. */}
+      <div style={{ margin: "calc(-1 * var(--space-1))" }}>
+        <FileButtons
+          title={name}
+          names={files.filter((file) => file.text !== undefined).map((file) => file.name)}
+          read={async (file) => {
+            const found = files.find((one) => one.name === file);
+            return { text: found?.text ?? "", size: found?.size ?? 0 };
+          }}
+        />
+      </div>
       {others.length > 0 && (
         <p style={{ ...LINE, marginTop: "var(--space-2)" }}>
           {m.communityOtherFiles({
@@ -602,19 +603,12 @@ function Files({
 
 /** What a panel reaches, in the rows and words its consent card uses. */
 function Reach({ reach }: { reach: Extract<ListedLook, { state: "panel" }>["reach"] }) {
-  const reads = formatList([
-    ...new Set([
-      ...reach.reads.map((name) => READ_WORDS[name] ?? name),
-      ...reach.views.map((name) => viewWords(name)),
-    ]),
-  ]);
+  const reads = readsSaid(reach.reads, reach.views);
   const changes = reach.actions.filter(isPanelChange);
   return (
     <>
       <dt>{m.cardConsentReads()}</dt>
-      <dd data-shared-reads="">
-        {reads ? reads.charAt(0).toUpperCase() + reads.slice(1) : m.cardConsentNothingOfYours()}
-      </dd>
+      <dd data-shared-reads="">{(reads && wordSaid(reads)) ?? m.cardConsentNothingOfYours()}</dd>
       {reach.integrations.length > 0 && (
         <>
           <dt>{m.cardConsentUses()}</dt>

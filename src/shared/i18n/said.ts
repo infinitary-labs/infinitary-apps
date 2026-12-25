@@ -61,7 +61,10 @@ export function said<N extends MessageName>(m: N, ...args: Args<N, SaidPart>): S
  */
 export const SAID_LIST = "[list]";
 
-type BareMessage = { [N in MessageName]: InputOf<N> extends undefined ? N : never }[MessageName];
+/** A message with no blanks. */
+export type BareMessage = {
+  [N in MessageName]: InputOf<N> extends undefined ? N : never;
+}[MessageName];
 
 /**
  * The app's own names worded as one list where the fact is shown: "the
@@ -71,7 +74,8 @@ type BareMessage = { [N in MessageName]: InputOf<N> extends undefined ? N : neve
  * message fills under its place and its blank's name ("1.name"), as a tally
  * keeps them, so it keeps the shape every reader already checks: a reader
  * from before has no message by that name and shows the English saved beside
- * the fact.
+ * the fact. A list that is a fact of its own, filling no blank, opens with a
+ * capital, as the line it stands as.
  */
 export function saidList(
   items: readonly [BareMessage | SaidPart, ...(BareMessage | SaidPart)[]],
@@ -155,7 +159,7 @@ function wordTally(fills: Said["a"]): string | undefined {
 export const SAID_WORDS = "[words]";
 
 /** Words given in each language, worded where the fact is shown in that language, or in English. */
-export function saidWords(byLanguage: Readonly<Record<string, string>>): Said {
+export function saidWords(byLanguage: Readonly<Record<string, string>>): SaidPart {
   return { m: SAID_WORDS, a: { ...byLanguage } };
 }
 
@@ -191,6 +195,10 @@ export function wordSaid(fact: Said | SaidPart): string | undefined {
   if (fact.m === SAID_WORDS) {
     const words = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
     return typeof words === "string" ? words : undefined;
+  }
+  if (fact.m === SAID_LIST) {
+    const words = wordList((fact as SaidPart).a);
+    return words && words.charAt(0).toUpperCase() + words.slice(1);
   }
   if (!isMessage(fact.m)) return undefined;
   const given = fact.a ?? {};

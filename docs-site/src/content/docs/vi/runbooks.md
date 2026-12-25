@@ -49,7 +49,7 @@ Bảy quy trình bắt đầu ở trạng thái tắt cho đến khi bạn bật
   Thủy thủ đoàn ưu tiên hướng dẫn của dự án và các chỉ dẫn thường trực có liên quan. Quy trình cung cấp quy tắc mặc định; mẫu trong quy trình cũ không khiến tên bị từ chối.
 - **Giao diện gọn gàng**: những điều giữ cho màn hình gọn gàng, chẳng hạn chỉ nói mỗi thông tin một lần và cho mỗi màn hình một nút chính.
   Thủy thủ đọc quy trình này khi công việc của mình thay đổi những gì mọi người nhìn thấy, và lượt rà soát một thay đổi như vậy tìm chính các lỗi đó rồi trả lại lỗi nhỏ để sửa.
-  Quy trình này chỉ đến các dự án có tệp dùng để tạo màn hình và các dự án mới có từ mười tệp trở xuống, nên công việc khác không tốn gì cho nó.
+  Quy trình này chỉ đến các dự án có tệp dùng để tạo màn hình và các dự án mới có từ mười tệp trở xuống, nên các dự án khác không tốn gì cho nó.
 - **Chương trình**: với công việc có thể chia nhỏ bằng một đoạn script, một thủy thủ viết một script ngắn để đưa từng phần thành một tác vụ riêng.
 - **Dự án cá nhân nhỏ**: cách thuyền phó thiết lập các dự án nhỏ để giải trí hoặc dùng riêng.
   Xem [Những gì bạn có thể yêu cầu](/vi/what-you-can-ask-for/#a-small-project-for-fun).

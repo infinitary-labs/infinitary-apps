@@ -28,6 +28,7 @@ fakeCrewTimersEachTest();
 
 const ROOT = join(process.cwd(), "resources/runbooks");
 const SECTION = readFileSync(join(ROOT, "clean-ui/review.md"), "utf8").trim();
+const DROPPED = 'What an earlier "Also check this" part asked for no longer applies.';
 const REPORT = "Intent: orders load. What changed: one file. Verified: go test. Risk: low.";
 
 function commit(dir: string, files: string[], text = "one\n") {
@@ -54,11 +55,12 @@ async function started(on: boolean, files: string[], crewmates = [fakeCrewmate()
   const repo = gitRepo();
   commit(repo.dir, files);
   const builder = fakeCrewmate();
+  const states = { "clean-ui": on };
   const h = setup(builder, {
     realWorkspace: true,
     crewmates,
     runbooks: new Runbooks(ROOT, {
-      getRunbookStates: () => ({ "clean-ui": on }),
+      getRunbookStates: () => states,
       setRunbookStates: () => {},
     }),
   });
@@ -73,7 +75,7 @@ async function started(on: boolean, files: string[], crewmates = [fakeCrewmate()
   await tick();
   const spec = h.sessionSpecs[0];
   if (!spec) throw new Error("The crewmate never opened.");
-  return { ...h, repo, view, builder, taskId, spec };
+  return { ...h, repo, view, builder, taskId, spec, states };
 }
 
 // Intent: INF-17678's approved plan, "Projects without a match are served nothing", and
@@ -146,6 +148,12 @@ describe("a runbook that names files, through the host's own start and review", 
       const third = await round("api/users.go", 3);
       expect(third).not.toContain(SECTION);
       expect(third).toContain("what to also check for the files the change touches");
+      expect(third).not.toContain(DROPPED);
+      h.states["clean-ui"] = false;
+      const fourth = await round("web/App.tsx", 4);
+      expect(fourth).toContain(DROPPED);
+      expect(fourth).not.toContain(SECTION);
+      expect(await round("web/App.tsx", 5)).not.toContain(DROPPED);
     } finally {
       h.repo.dispose();
     }

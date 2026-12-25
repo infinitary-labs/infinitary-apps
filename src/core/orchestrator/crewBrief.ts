@@ -976,8 +976,9 @@ export class CrewBrief {
 
   /**
    * The closed facts the runbook selectors read for a task (docs/runbooks.md,
-   * "Typed crew reach"): its kind, place, delivery, care, backend, project
-   * and whether it is a side-effect task or an unsafe data reader.
+   * "Typed crew reach"): its kind, place, delivery, care, backend, project,
+   * that project's file names once read (`readProjectFiles`), and whether it
+   * is a side-effect task or an unsafe data reader.
    */
   runbookFacts(taskId: string, procedure: CrewmateProcedureFacts, backend: string): RunbookFacts {
     const record = this.options.tasks.get(taskId);

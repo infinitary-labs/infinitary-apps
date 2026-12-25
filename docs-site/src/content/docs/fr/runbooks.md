@@ -49,7 +49,7 @@ Sept restent désactivées jusqu’à ce que vous les activiez : **Demandes de 
   L’équipage suit en priorité les instructions du projet et les consignes permanentes applicables. La procédure fournit des valeurs par défaut ; les motifs des anciennes procédures ne bloquent aucun nom.
 - **Interface épurée** : ce qui garde un écran épuré, comme dire chaque information une seule fois et donner à chaque vue un seul bouton principal.
   Un équipier la lit quand son travail change ce que l’on voit, et la revue d’une telle modification cherche les mêmes défauts et renvoie les petits pour correction.
-  Elle n’atteint que les projets qui contiennent des fichiers dont sont faits les écrans, et les nouveaux projets de dix fichiers ou moins : le reste du travail ne paie rien pour elle.
+  Elle n’atteint que les projets qui contiennent des fichiers dont sont faits les écrans, et les nouveaux projets de dix fichiers ou moins : les autres projets ne paient rien pour elle.
 - **Programmes** : pour un travail qu’un script peut découper, un équipier écrit un court script qui crée chaque partie comme une tâche à part entière.
 - **Projets de loisir** : la façon dont votre second configure de petits projets pour le plaisir ou un usage personnel.
   Voir [Ce que vous pouvez demander](/fr/what-you-can-ask-for/#a-small-project-for-fun).

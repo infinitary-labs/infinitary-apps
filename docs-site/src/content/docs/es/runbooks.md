@@ -49,7 +49,7 @@ Siete empiezan desactivados hasta que los activas: **Batched pull requests**, **
   La tripulación sigue primero las instrucciones del proyecto y las indicaciones permanentes aplicables. El manual aporta valores predeterminados; los patrones de manuales anteriores no rechazan nombres.
 - **Interfaz limpia**: lo que mantiene limpia una pantalla, como decir cada dato una sola vez y dar a cada vista un único botón principal.
   Un tripulante lo lee cuando su trabajo cambia lo que ve la gente, y la revisión de ese cambio busca los mismos fallos y devuelve los pequeños para que se corrijan.
-  Solo llega a los proyectos con archivos de los que se hacen las pantallas y a los proyectos nuevos de diez archivos o menos, así que el resto del trabajo no paga nada por él.
+  Solo llega a los proyectos con archivos de los que se hacen las pantallas y a los proyectos nuevos de diez archivos o menos, así que los demás proyectos no pagan nada por él.
 - **Programs**: para el trabajo que un script puede dividir, un tripulante escribe un script corto que anota cada parte como una tarea propia.
 - **Casual projects**: cómo configura tu primer oficial proyectos pequeños por diversión o para uso personal.
   Consulta [Lo que puedes pedir](/es/what-you-can-ask-for/#a-small-project-for-fun).

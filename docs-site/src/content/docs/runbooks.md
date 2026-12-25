@@ -49,7 +49,7 @@ Seven start off until you turn them on: **Batched pull requests**, **Pull reques
   Agents use the project’s instructions and applicable standing directions first. The guide supplies defaults; older runbook patterns do not reject names.
 - **Clean UI**: what keeps a screen clean, such as saying each fact once and giving a view one main button.
   A crewmate reads it when its work changes what people see, and a review of such a change looks for the same faults and sends small ones back to be fixed.
-  It reaches only projects that hold files a screen is made of, and new projects of ten files or fewer, so other work pays nothing for it.
+  It reaches only projects that hold files a screen is made of, and new projects of ten files or fewer, so other projects pay nothing for it.
 - **Programs**: for work a script can split up, a crewmate writes a short script that files each part as a task of its own.
 - **Casual projects**: how your first mate sets up small projects for fun or personal use.
   See [What you can ask for](/what-you-can-ask-for/#a-small-project-for-fun).

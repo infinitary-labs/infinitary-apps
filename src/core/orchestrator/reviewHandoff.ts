@@ -34,11 +34,23 @@ const digest = (value: unknown) =>
     .update(typeof value === "string" ? value : JSON.stringify(value))
     .digest("hex");
 
-/** The read a conversation holds once it read this assignment. */
-export function reviewRead(built: BuiltBrief, facts: ReviewBriefFacts): ReviewRead {
+/**
+ * The read a conversation holds once it read this assignment, after `held`.
+ * A proof read is served no `changeSections`, so what the conversation read
+ * of them before still stands for the next code round to compare with.
+ */
+export function reviewRead(
+  built: BuiltBrief,
+  facts: ReviewBriefFacts,
+  held?: ReviewRead,
+): ReviewRead {
+  const sections = built.proofRead ? held?.parts.changeSections : undefined;
   return {
     head: facts.headSha,
-    parts: Object.fromEntries(built.parts.map((part) => [part.key, digest(part.lines.join("\n"))])),
+    parts: {
+      ...Object.fromEntries(built.parts.map((part) => [part.key, digest(part.lines.join("\n"))])),
+      ...(sections ? { changeSections: sections } : {}),
+    },
     checklist: facts.changedFiles,
     ...(facts.validation
       ? {
@@ -108,7 +120,9 @@ export function renderReviewHandoff(input: {
   const { built, facts, read } = input;
   const part = (key: ReviewBriefPartKey) =>
     built.parts.find((entry) => entry.key === key)?.lines ?? [];
-  const changed = (key: ReviewBriefPartKey) => read.parts[key] !== digest(part(key).join("\n"));
+  const changed = (key: ReviewBriefPartKey) =>
+    !(built.proofRead && key === "changeSections") &&
+    read.parts[key] !== digest(part(key).join("\n"));
   const moved = facts.headSha !== read.head;
   const changedKeys = built.parts.map((entry) => entry.key).filter(changed);
   if (!moved && changedKeys.length === 0) return undefined;
@@ -122,8 +136,16 @@ export function renderReviewHandoff(input: {
   for (const key of ["scope", "outgrown", "coverage"] as const)
     if (changed(key)) lines.push(...part(key));
   if (moved || changed("checklist")) lines.push("", ...checklistLines(input));
-  if (changed("changeSections") && part("changeSections").length > 0)
-    lines.push("", ...part("changeSections"));
+  if (changed("changeSections"))
+    lines.push(
+      "",
+      // Unsaid, a section a switched-off runbook served would stand by the handoff's first line.
+      // i18n-exempt: served to the reviewer crewmate in its handoff, stays English
+      ...(read.parts.changeSections === digest("")
+        ? []
+        : ['What an earlier "Also check this" part asked for no longer applies.']),
+      ...part("changeSections"),
+    );
   if (changed("verdict"))
     lines.push(
       "",

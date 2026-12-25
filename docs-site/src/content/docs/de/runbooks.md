@@ -49,7 +49,7 @@ Sieben sind anfangs aus, bis du sie einschaltest: **Gebündelte Pull Requests**,
   Die Crew folgt zuerst den Projektanweisungen und den geltenden dauerhaften Vorgaben. Der Leitfaden liefert Standardwerte; Muster in älteren Leitfäden führen nicht zur Ablehnung eines Namens.
 - **Aufgeräumte Oberfläche**: was eine Ansicht aufgeräumt hält, etwa jede Angabe nur einmal zu zeigen und jeder Ansicht einen Hauptknopf zu geben.
   Ein Crewmitglied liest ihn, wenn seine Arbeit ändert, was man sieht, und ein Review einer solchen Änderung sucht nach denselben Fehlern und gibt kleine zur Behebung zurück.
-  Er erreicht nur Projekte mit Dateien, aus denen Oberflächen gemacht sind, und neue Projekte mit höchstens zehn Dateien, sodass andere Arbeit nichts dafür zahlt.
+  Er erreicht nur Projekte mit Dateien, aus denen Oberflächen gemacht sind, und neue Projekte mit höchstens zehn Dateien, sodass andere Projekte nichts dafür zahlen.
 - **Programme**: Bei Arbeit, die sich per Skript aufteilen lässt, schreibt ein Crewmitglied ein kurzes Skript, das jeden Teil als eigene Aufgabe anlegt.
 - **Kleine Projekte**: wie dein erster Offizier kleine Projekte zum Spaß oder für den privaten Gebrauch einrichtet.
   Siehe [Worum du bitten kannst](/de/what-you-can-ask-for/#a-small-project-for-fun).

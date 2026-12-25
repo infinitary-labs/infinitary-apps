@@ -227,7 +227,23 @@ The host keeps the rest of the row: its title, goal and why as the reader wrote 
 
 ## Typed crew reach
 
-A crew section's manifest selectors match only the kind, project or personal place, delivery, care, backend, project id, whether the task is a side-effect task (`sideEffect`, `shape.side_effect`, `docs/task-graph.md`) and whether it is an unsafe data reader (`reader`, `shape.unsafe_data_reader`, `docs/agents-reach.md`) already known at dispatch.
+A crew section's manifest selectors match only the kind,
+project or personal place,
+delivery,
+care,
+backend,
+project id,
+whether the task is a side-effect task (`sideEffect`,
+`shape.side_effect`,
+`docs/task-graph.md`) and whether it is an unsafe data reader (`reader`,
+`shape.unsafe_data_reader`,
+`docs/agents-reach.md`),
+all known at dispatch,
+and,
+for a review,
+the files its change touches (`changes`,
+"Reach by file names" below),
+read each round.
 Each supplied selector must match; an omitted selector is unrestricted, and an empty selector matches nothing.
 The kinds selected by the testing runbook are data: plan, reproduce, implement, fix and chore on a project.
 Research, retrieval, review and the personal workspace receive none of that section.
@@ -257,12 +273,14 @@ they are read as a crewmate opens and as a review's brief is built,
 and only while a runbook that is on for the project names `files`.
 A task with no project, and one whose names cannot be read, is served nothing from such a runbook.
 In a project of several repositories, the task's own repository decides.
-`files` does not narrow a first-mate guide, card sections, wakes or offers.
+A wake the runbook asks for (`wakes`) is told only to a crewmate the runbook reaches.
+`files` does not narrow a first-mate guide, card sections or offers.
 
 A crew section's `when` may name `changes`, and the section then reaches only a review, while the change it reads touches a matching file in any folder.
 It never joins a prompt: it is a part of the review's brief (`changeSections`, `docs/review-handoffs.md`), read again each round, so a later round that first touches such a file carries it.
 Its other selectors see what every review has: kind `review`, its place and project, no delivery, no care, and no backend.
 The runbook's `files` still applies, by the project's committed files and not by the change's, so a change that adds the first screen to a larger project is reviewed without it.
+A round that no longer serves a section an earlier one did says that it no longer applies.
 A review reads the switches at each round, while its skills are the ones its conversation opened with.
 
 A pattern matches at any depth: `*.css` finds `web/site.css`, and `res/**/*.xml` finds `app/res/values/a.xml`.

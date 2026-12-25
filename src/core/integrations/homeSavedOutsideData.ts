@@ -41,7 +41,6 @@ export function startHomeSavedOutsideData({
     TaskService,
     | "get"
     | "list"
-    | "listLive"
     | "listClosedRetentionFields"
     | "retentionFields"
     | "heldByLiveWork"
@@ -110,14 +109,14 @@ export function startHomeSavedOutsideData({
     outputs: {
       computers: () => ["", ...placed.cleaningOutputs()],
       tasks: () => {
-        const kept = [
-          ...readKeptIndex(paths.keptFilesDir).values(),
-          ...Object.values(settings.getKeptFilesThere()).flat(),
-        ].map(({ taskId }) => taskId);
+        const here = [...readKeptIndex(paths.keptFilesDir).values()].map(({ taskId }) => taskId);
+        const there = Object.values(settings.getKeptFilesThere()).flatMap((kept) =>
+          kept.map(({ task }) => task),
+        );
+        // Every live task is held by itself.
         return [
-          ...tasks.listLive(),
           ...tasks.listClosedRetentionFields(ticker.now() - FILES_GONE_MS, null),
-          ...tasks.retentionFields([...new Set([...kept, ...tasks.heldByLiveWork()])]),
+          ...tasks.retentionFields([...new Set([...here, ...there, ...tasks.heldByLiveWork()])]),
         ];
       },
     },

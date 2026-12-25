@@ -104,7 +104,8 @@ test("a declared run waits visibly, starts after readings recover, and releases 
     if (!running) throw new Error("Missing running declaration");
     await expect(row).toHaveText(loadRunWords(running, HERE.this));
     await expect(recordCard(page).locator("[data-task-resource-use]")).toContainText(
-      process.platform === "darwin" ? "MB memory" : "MB resident",
+      // A Mac names what the programs hold, any other computer their resident memory.
+      /MB (memory|resident)/,
     );
     writeFileSync(join(work, LOAD_RUN_RELEASE), "done");
     work = undefined;

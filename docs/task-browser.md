@@ -1055,7 +1055,20 @@ Return control hands the browser back with one press.
 While the captain has control, the view shows `Returning control lets the crewmate read and use this browser, including signed-in pages.` before that press.
 Command search's `Take or return browser control` runs the same control on the shown browser.
 A browser in the kept profile asks the site's rule for later tasks beside it, and a listed site adds Manage, which opens Signed-in sites in Settings → Secrets, their one place on every window (`openSavedSignIns`, `src/renderer/src/app/shellCommands.ts`; "Signed-in sites").
-`BrowserControl.returnControl` waits, at most ten seconds, for a load the captain started to finish, so a return during a reload hands back the loaded page; then every page starts a new book, so every older ref is refused, nothing from the captain's time is kept, the crewmate's next answer leads with a line saying control came back, followed by why when the page rests on a refused address ("A page on a refused address"), and its fact carries `returned`, which the view's caption reads as `temporary keeps what you signed in to until it stops`, or, in the kept profile, `what you signed in to here stays on this computer` until a listed site names it (`signInCaption`).
+`BrowserControl.returnControl` waits,
+at most ten seconds,
+for a load the captain started to finish,
+so a return during a reload hands back the loaded page;
+then every page starts a new book,
+so every older ref is refused,
+nothing from the captain's time is kept,
+the crewmate's next answer leads with a line saying control came back,
+followed by why when the page rests on a refused address ("A page on a refused address"),
+and its fact carries `returned`,
+which the view's caption reads as `temporary keeps what you signed in to until it stops`,
+or,
+in the kept profile,
+`what you signed in to here stays on this computer` until a listed site names it (`signInCaption`).
 While the captain holds a browser in the kept profile, the caption reads `what you sign in to here stays on this computer`.
 The crewmate is woken once through its task's durable lane: `CardActions.browserReturned` steers the typed `browser-returned` wake (`docs/inbox.md`), named by the run, the browser and its count of returns, so the inbox queues each return once.
 The wake names the site, says the old refs are gone and to take a fresh look with `infinitary-browser-axi`, the command's home view, repeats what the crewmate said it would do next, says returning gives the task the signed-in site, never permission to buy, pay or submit anything that matters, and says a browser outside the kept profile keeps nothing past its stop, so the crewmate tells the captain a sign-in stays only when its browser said it opened the site in the kept profile.
@@ -1095,7 +1108,12 @@ The card names the site and why in its body, and carries exactly one action whos
 The supervisor refuses in words a request whose site is not the one its browser shows, one with no open browser, one while the captain already holds it, one on a merge card, and an open-browser action with no request; the first mate's card lint refuses that action outright.
 
 Before the card goes up, `BrowserControl.requestHelp` marks the browser `waiting`, so the crewmate's next commands refuse, lets the running one finish, and writes one timeline line, `asked you to take over its browser at <site>`.
-The card's live attachment carries `handoff`, and its strip is drawn as attention, `<site> paused for your help`, while the request stands (the design skill's ResponseCard); a request card always has its strip, with no button.
+The card's live attachment carries `handoff`,
+and its strip is drawn as attention,
+`<site> paused for your help`,
+while the request stands (the design skill's ResponseCard);
+a request card always has its strip,
+with no button.
 Its open-browser action is the card's one way into the browser, since a door beside it would show the page without answering the card.
 The record's Browser line reads `paused for your help`, and the view's row tints ember with the crewmate's reason and Take control.
 Waiting on the captain, the browser never stops for being unused.

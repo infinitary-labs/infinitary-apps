@@ -137,7 +137,15 @@ The first screen says the app works with Infinitary on a computer, links the dow
 `PhoneSampleHome` in the kit answers the same connection a joined computer answers, in this process, through a `PhoneSocket` that stands in for the pinned WebSocket; the app's own views draw its cards, tasks and Activity.
 Its words are the catalog's `phoneSample*` messages in the phone's language, its data is the iPhone's three cards and four tasks, and it dials nothing and keeps nothing: no key in Android Keystore, no saved computer, no notification ask and nothing in the home screen widget, which keeps saying no computer is joined.
 Answering a card takes it off the stack and moves its task to Done; a reply under a card joins its thread; a message to the first mate gets one fixed reply saying it stayed on the phone; a started task's Crewmate tab reads an empty session; any other ask is refused with a line saying the sample cannot do it.
-A line under the bar says it is a sample with **Leave the sample**, Settings' Your computer row reads Sample computer Sample, and Your computer shows only the sample with the same control, which has focus as the page opens from a keyboard, while Enter or Space on the sheet itself leaves after a tap has put the phone in touch mode; leaving, or joining a computer, returns to the first screen, and opening it again starts over.
+A line under the bar says it is a sample with **Leave the sample**,
+Settings' Your computer row reads Sample computer Sample,
+and Your computer shows only the sample with the same control,
+which has focus as the page opens from a keyboard,
+while Enter or Space on the sheet itself leaves after a tap has put the phone in touch mode;
+leaving,
+or joining a computer,
+returns to the first screen,
+and opening it again starts over.
 The first screen itself holds focus as it opens, so a hardware keyboard's first Tab rings the downloads link, then the three ways in (scan, paste and join by its address) and the sample row.
 Each way in and the sample row, here and under Add another computer, ends in a Settings row's arrow (`RowChevron`), which points the way a line reads: right, and left in a right-to-left language such as Arabic, as the iPhone's row chevron does; `PhoneScreensTest` reads each arrow's way from the drawn pixels in English and Arabic.
 Play's reviewers open the sample from the first screen, since the app needs no sign-in.

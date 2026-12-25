@@ -50,13 +50,25 @@ Each ordinary task appears once, under its own shared group (`nowGroupOf`, `src/
 - Dropped, last 7 days: work dropped in the board's seven days, read-only.
 
 Work closed before the seven days is still on the board as the parent of open or recently closed work, such as a plan whose parts are still open, for a put-aside card, or for the Tasks panel's Pinned.
-It is never in Done, last 7 days or Dropped, last 7 days here, nor in the Tasks panel's done, last 7 days group (`closedPastWeek`, `src/shared/tasks.ts`); a put-aside card still lists it under Waiting on you, and its parts' tiles still read part of its key.
+It is never in Done,
+last 7 days or Dropped,
+last 7 days here,
+nor in the Tasks panel's done,
+last 7 days group (`closedPastWeek`,
+`src/shared/tasks.ts`);
+a put-aside card still lists it under Waiting on you,
+and its parts' tiles still read part of its key.
 The iPhone and iPad task list (`PhoneBoard.groups`, from the board's `at`) and the command line's lanes (`laneOf` in `src/core/axi/captainCommands.ts`) read the same rule.
 Pinned work closed before the seven days is in no lane, list or count here, and it brings no old closed parent with it (`pinnedPastWeek`, `src/shared/taskPin.ts`).
 Find still reaches it: done work of this kind lists under Earlier matches like any older done work (`boardEarlierOf`).
 
 Answered questions, decisions and operations stay off the board, as they stay off the panel.
-Unlike the panel, which keeps a working parent's live tree together in Working (its finished parts stay under Done, last 7 days), the board shows each task under its own state: a child nests under its parent only when both are in the same lane, and otherwise stands alone with "part of KEY" as its word.
+Unlike the panel,
+which keeps a working parent's live tree together in Working (its finished parts stay under Done,
+last 7 days),
+the board shows each task under its own state:
+a child nests under its parent only when both are in the same lane,
+and otherwise stands alone with "part of KEY" as its word.
 A program occupies one tile in its own lane, with its total parts and finished count; its direct children do not occupy separate tiles unless Find has words.
 Find reaches a part by its key or title, and each part keeps its full record.
 Ordinary parent/child tasks keep the lane and nesting rules above.
@@ -76,7 +88,15 @@ The row is one Tab stop: ← and → move along it, Home and End go to its ends,
 
 ### The views
 
-Under that row are the views, a row of buttons: Board, Backlog with its count (and `N new`, then `N could not start`), Done, last 7 days with its count, By tag while one project's tags apply, and Earlier matches with its count only while Find has words.
+Under that row are the views,
+a row of buttons:
+Board,
+Backlog with its count (and `N new`,
+then `N could not start`),
+Done,
+last 7 days with its count,
+By tag while one project's tags apply,
+and Earlier matches with its count only while Find has words.
 The pressed one is the view shown; Board opens first.
 Every view but By tag and Your asks draws Waiting on you above it, at most three of its tasks as one-line rows, and Show all N when there are more, which opens Waiting on you as a list of its own.
 
@@ -84,7 +104,16 @@ Every view but By tag and Your asks draws Waiting on you above it, at most three
   Each column shows its range ("6–10 of 12") and Previous and Next in its foot once it has a second page; the Backlog view opens the whole backlog as a list.
   Done, last 7 days is not a column: its view button, with its count, opens it.
   Five is a page, never a limit on how much work runs.
-- **Backlog**, **Done, last 7 days**, Waiting on you's own list, **Dropped, last 7 days** (the foot's Dropped N) and **Earlier matches**: one lane as a list, twenty one-line rows a page - the key, the title and the status - with Previous and Next above the rows and the range with Previous and Next below them, the rows scrolling between while the list has the room.
+- **Backlog**,
+  **Done,
+  last 7 days**,
+  Waiting on you's own list,
+  **Dropped,
+  last 7 days** (the foot's Dropped N) and **Earlier matches**:
+  one lane as a list,
+  twenty one-line rows a page - the key,
+  the title and the status - with Previous and Next above the rows and the range with Previous and Next below them,
+  the rows scrolling between while the list has the room.
   A child whose parent is on another page stands alone there as part of it, so paging never hides or repeats a task.
   At either end of a lane, Previous or Next stays, dim, so focus stays on it.
 - **By tag**: a table, "Tasks by tag", of each of the project's tags, then No tag, against Waiting on you, Backlog, Queued, Working and Done, last 7 days (`boardTagRowsOf`).
@@ -176,7 +205,11 @@ The mark has its own place, so a blocked, held or first mate task still shows it
 The same mark leads a Tasks row's title, sits before the key in a card list row, a card's head and a past card's strip, and the crew summary names it as the record does, a Priority cell.
 Nothing in the window sets priority, and the mark reorders nothing.
 Its existing two-line status area holds the lifecycle word, grouped wait names and the earliest recorded event; full recorded-since dates stay on the task card.
-When its one wait is another task whose line goes further, or ends in a hold, the second line names where it stops instead of the event, as `Waiting on INF-12 INF-9 waits until 12:00 PM`, and wraps rather than widening the column (INF-5578).
+When its one wait is another task whose line goes further,
+or ends in a hold,
+the second line names where it stops instead of the event,
+as `Waiting on INF-12 INF-9 waits until 12:00 PM`,
+and wraps rather than widening the column (INF-5578).
 Without the optional structured waits it keeps the previous reason and recorded-since presentation.
 A crew filing's wait words wrap onto the status area's second line instead of ending in an ellipsis, so the reason reads whole on the tile.
 A crew filing the first mate has judged adds one dim line under its status, `First mate: <verdict>`, cut with an ellipsis (`crewFiling`, `docs/task-record.md`, "A task waiting to start"); the tile's description carries it, its summary and record show it whole, and a list row never shows it, so the row stays one line.
@@ -301,14 +334,46 @@ When a live change takes the focused tile away - another surface moved its task,
 - Enter opens the tile's task; Space opens its ⋯ menu, where ↑ ↓ move, Enter picks and Esc closes; ↓ in Find goes to the tiles.
 - Move the selected task, chosen by name in command search, opens the board with the selected tile's menu open.
 - Esc closes the menu or the summary, then lets go of a move that asks, then clears Find, then hides the board: the board's page hears it first, and an Escape it did not use hides the card.
-- The board shows each of these commands' current key on its own control that does the same, read from its page's `keys` (`docs/keyboard.md`, "Key hints"): Find on task board's at the empty Find's far end, gone once Find has focus or words; Show the backlog's and Show done tasks' inside Backlog and Done, last 7 days after their counts; Show dropped tasks' inside Dropped after its count; and Move the selected task's in every tile's ⋯ label, since the command opens the selected tile's menu.
+- The board shows each of these commands' current key on its own control that does the same,
+  read from its page's `keys` (`docs/keyboard.md`,
+  "Key hints"):
+  Find on task board's at the empty Find's far end,
+  gone once Find has focus or words;
+  Show the backlog's and Show done tasks' inside Backlog and Done,
+  last 7 days after their counts;
+  Show dropped tasks' inside Dropped after its count;
+  and Move the selected task's in every tile's ⋯ label,
+  since the command opens the selected tile's menu.
   The Board view has no command of its own, so it names no key; a command with no key shows nothing.
-  A mouse click on Backlog, Done, last 7 days, Dropped or a tile's ⋯ while its command has a key shows that key at the bottom of the window, as a control of the window's own does (`docs/keyboard.md`, "The key reminder"); Find shows none, since a click into it is a click to type.
+  A mouse click on Backlog,
+  Done,
+  last 7 days,
+  Dropped or a tile's ⋯ while its command has a key shows that key at the bottom of the window,
+  as a control of the window's own does (`docs/keyboard.md`,
+  "The key reminder");
+  Find shows none,
+  since a click into it is a click to type.
 
 ## Tests
 
 - Unit: `src/panels/now/boardTiles.test.ts` (lanes, words, chips, tags, counts, pages, earlier matches and the arrows), `boardMoves.test.ts` (every drop and the menu, on the moves the app's own rule gives each row), `src/core/personal/appPanels.test.ts` (the folder compiles for the frame realm on the panel library alone, its card view as the app lists it, and the lint passes), `src/renderer/src/app/stackActions.test.ts` (a panel card's aim as the turn's hint), `src/renderer/src/plugins/panelCards.test.ts` (a card put up again is one more revision), `src/shared/keymap.test.ts` (keys saved under `tasks.board*` carried over); `src/core/tasks/taskService.graph.test.ts` and `src/core/orchestrator/hostOps.start.test.ts` (queue and unqueue, and a refused Start's text); `src/core/tasks/taskProtocol.detail.test.ts` (the search's limit of 50).
-- E2E: `tests/e2e/task-board.spec.ts`, the journey by keys with a decision waiting behind the board, the window coming forward included, `tests/e2e/task-board-moves.spec.ts`, the moves by drag and by menu, `tests/e2e/task-board-pages.spec.ts`, 60 in the backlog and 300 done this week paged and reached by keys, `tests/e2e/key-hints.spec.ts`, the board's controls naming the keys its commands are given, changed and removed in Keyboard settings, `tests/e2e/key-reminder.spec.ts`, a mouse click on Backlog and Done, last 7 days naming their keys at the bottom of the window, and `tests/e2e/tasks-from-elsewhere.spec.ts`, the same folder added from elsewhere under another id running the board's journey by keys, drag and menu.
+- E2E:
+  `tests/e2e/task-board.spec.ts`,
+  the journey by keys with a decision waiting behind the board,
+  the window coming forward included,
+  `tests/e2e/task-board-moves.spec.ts`,
+  the moves by drag and by menu,
+  `tests/e2e/task-board-pages.spec.ts`,
+  60 in the backlog and 300 done this week paged and reached by keys,
+  `tests/e2e/key-hints.spec.ts`,
+  the board's controls naming the keys its commands are given,
+  changed and removed in Keyboard settings,
+  `tests/e2e/key-reminder.spec.ts`,
+  a mouse click on Backlog and Done,
+  last 7 days naming their keys at the bottom of the window,
+  and `tests/e2e/tasks-from-elsewhere.spec.ts`,
+  the same folder added from elsewhere under another id running the board's journey by keys,
+  drag and menu.
   Their helpers are `tests/e2e/taskBoard.ts`: they read inside the board's page - a tile, a lane, a view and its count, a lane's pages - take the panel whose card it is, press and drag with events dispatched in that page, and read where focus is from the page's own active element and the window's.
   The keyboard journey prepares the waiting card behind the board (`stagePrepared`) and completes the window's focus handoff (`windowComesForward`) before driving its keys, asserting that its tile keeps focus.
   The moves and pages journeys bring focus into the board from the window's own page once the card is prepared (`focusFrameAfterStage`), which tells the card's page where focus is whichever of the two came first, and put it back on the tile the board chose.

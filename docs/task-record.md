@@ -612,7 +612,12 @@ Drop task and Discard ("One drop"), stronger-model retries, provider retries and
 The one exception to "Recorded waits" ("a wait with no recorded event shows no time") is a "Background work" wait (`id: "job"`): it has no scheduled end, so it never carries a `next` event and nothing estimates when it finishes, but the host knows when it began.
 `WorkPostures.workWaitFacts` reads `jobSince`, the earlier of the host job's start (`oldestRunningJob`) and the client's first reported work (`clientJobsSince`), only while a job runs, so a start left over after the work ended is dropped; `taskWaitsOf` puts it in the wait's `since`.
 A crewmate's check-back that owns the wait keeps its own `since` and its `check-back` event instead.
-Only the task record and the phone's record say it, as `Background work running since <time>` where the start is known and no check-back owns the wait (in the header's status line, or in the attention section where that owns the wait; without a known start the wait reads as the bare label), one catalog message (`taskWaitBackgroundRunningSince`) so every language words the whole line; tiles and rows still show no time for it.
+Only the task record and the phone's record say it,
+as `Background work running since <time>` where the start is known and no check-back owns the wait (in the header's status line,
+or in the attention section where that owns the wait;
+without a known start the wait reads as the bare label),
+one catalog message (`taskWaitBackgroundRunningSince`) so every language words the whole line;
+tiles and rows still show no time for it.
 
 ## Ready waiting is a presentation projection
 
@@ -935,7 +940,11 @@ The window draws its overview from the shared task facts (`TaskFactRows`, `TaskF
 4. The goal, whole, with the captain's words folded under it, closed, the fold's name counting them ("Your 2 messages"); the fold also holds why a crew filing was filed and why the first mate built without a plan (`RecordGoal`, `recordWordsFoldName`).
    The title stays the task's one line in the chrome.
 5. Project, Now, Progress and the Browser line, as the summary draws them.
-   Project names the task's project, and in a project of several repositories the repository it works in beside it ("Harbor Ledger ledger-api"; `projectFact`, `src/renderer/src/character/crew/projectFact.ts`, and `PhoneRecord.projectFact` on the phone).
+   Project names the task's project,
+   and in a project of several repositories the repository it works in beside it ("Harbor Ledger ledger-api";
+   `projectFact`,
+   `src/renderer/src/character/crew/projectFact.ts`,
+   and `PhoneRecord.projectFact` on the phone).
    Tags follows Project once the project has tags or the task carries one: the tags it carries, then Edit tags (`RecordTags`, `docs/task-tags.md`).
 6. One row of facts under a hairline, as the summary's footer row: the model, the task's Difficulty badge (the level its routing asked for), the reasoning, the change with its checks as one cell, the review, Delivery, Priority when the task is not normal (Urgent, High or Low; `taskPriorityWords`), Runs on, a dim mono Use cell and a Run cell beside it ("Live resource use"), then Why this model.
    A backlog parent that runs no program never runs itself, so its record leaves out Now, Delivery, Runs on and Use, and keeps Spend (`partsDoTheWork`); a queued parent and a program keep every fact.

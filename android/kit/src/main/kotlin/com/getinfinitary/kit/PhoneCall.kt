@@ -288,6 +288,8 @@ internal class PhoneSpeechOnItsWay {
         const val PATIENCE = 60
     }
 }
+
+/**
  * The phone's side of a call with the first mate (docs/live-voice.md, "From a phone"), the iPhone's `PhoneCall`: it
  * starts and ends the call, sends the microphone, plays the voice and names the card in front. The home holds the call
  * itself, with the live voice model picked there, so no sound goes anywhere but the home. Every call into it is on the

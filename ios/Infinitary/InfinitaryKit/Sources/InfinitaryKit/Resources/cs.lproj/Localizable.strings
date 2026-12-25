@@ -1759,6 +1759,7 @@
 "crewmatePlan" = "Plán";
 "crewmateProgress" = "Průběh";
 "crewmateQueued" = "ve frontě";
+"crewmateRanOutMoved" = "Účet %2$@ vyčerpal limit, takže se tento úkol sám přesunul na účet %3$@ %1$@; jeho konverzace zůstává zachována";
 "crewmateReport" = "Hlášení";
 "crewmateRoutedAgain" = "Model %1$@ už v Nastavení není na žádné úrovni, takže tento úkol teď používá model %2$@";
 "crewmateRunning" = "běží…";

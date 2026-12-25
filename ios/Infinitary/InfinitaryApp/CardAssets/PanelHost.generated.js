@@ -72206,6 +72206,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `نفد رصيد ${from}، لذا انتقلت هذه المهمة تلقائيًا إلى حساب ${provider} ${account}؛ وتحتفظ بمحادثتها`;
+      case "cs":
+        return `Účet ${from} vyčerpal limit, takže se tento úkol sám přesunul na účet ${provider} ${account}; jeho konverzace zůstává zachována`;
       case "de":
         return `${from} hat kein Kontingent mehr, daher wurde diese Aufgabe von selbst auf das ${provider}-Konto ${account} verschoben; die Unterhaltung bleibt erhalten`;
       case "es":

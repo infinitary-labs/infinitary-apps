@@ -429,7 +429,7 @@ test("grouped waits reconcile into kanban and task card, the hover stays short, 
     await expect(list).toHaveText(`${owner.key} ${owner.title}`);
     await expect(list).toHaveAttribute(
       "aria-label",
-      `${owner.key}\u2003${owner.title}\u2003${SCRATCH_PROJECT_NAME}\u2003${taskStatusLabel(taskStatusOf(owner))}`,
+      `${owner.key}, ${owner.title}, ${SCRATCH_PROJECT_NAME}, ${taskStatusLabel(taskStatusOf(owner))}`,
     );
     await expect(list.locator("[data-board-wait]")).toHaveCount(0);
     await expect(nowRow(page, waiter.key)).toHaveText(`${waiter.key} ${waiter.title}`);

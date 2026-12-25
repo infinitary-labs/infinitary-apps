@@ -39,8 +39,8 @@ export const CUT_LEAST_TOKENS = 25_000;
 /** Characters a token holds in tool answers and app state, measured over the first mate's own requests (INF-18587). */
 const CHARS_PER_TOKEN = 2.4;
 
-// i18n-exempt: read by the first mate in its own conversation, never by a person
 export const STATE_NOTE =
+  // i18n-exempt: read by the first mate in its own conversation, never by a person
   "[fm-op] The app left out this earlier copy of its state after a quiet spell; you read it then. The newest complete state later in this conversation stands in its place.";
 
 /** The tool call an answer belongs to, as either backend keeps it. */
@@ -71,6 +71,7 @@ export function isLongAnswer(text: string): boolean {
  * since a model that finds only "left out" concludes it never saw it.
  */
 export function answerNote(call: AnsweredCall | undefined, chars: number, at: number): string {
+  // i18n-exempt: read by the first mate in its own conversation, never by a person
   const ran = call ? `\`${commandName(call)}\`` : "this call";
   // i18n-exempt: read by the first mate in its own conversation, never by a person
   return `[You ran ${ran}${whenRan(at)} and read its whole answer, ${servedNumber(chars)} characters, in that turn. The app has since put this note in the answer's place, after a quiet spell. What you said and did from it stands: never say you did not read it. For a detail you no longer hold, make the same call again.]`;

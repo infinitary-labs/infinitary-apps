@@ -533,10 +533,17 @@ The client offers no way to shorten a conversation it holds, so the app writes t
 
 - The client lets go first, since it writes the last of its transcript as it exits.
 - The copy starts at the last `compact_boundary` line, with the earlier lines that line's `preservedMessages` names, which the client reads from where they stand.
-- Each line keeps its bytes but for the session id, so uuids and the chain between them are the original's; a cut line changes only the text that goes, in the message, in the client's own copy of the answer (`toolUseResult`) and in the words it keeps beside a steer (`rendered`).
+- Each line keeps its bytes but for the session id,
+  so uuids and the chain between them are the original's;
+  a cut line changes only the text that goes,
+  in the message,
+  in the client's own copy of the answer (`toolUseResult`) and in the words it keeps beside a steer (`rendered`).
 - The client's records of its own requests and queue (`api-request*`, `queue-operation`, `last-prompt`) are left out: they repeat the long words, and match no request the copy makes.
 - The app writes its own copy and sidecar before the client's file, so the pass over words from outside finds every client file by one of the app's (`docs/task-retention.md`, "Words from outside").
-- The sidecar carries the contract the original started under, whose prompt the carried lines hold, and a `cut` record naming the original and how many lines came from it, which a reader of every session passes over (`readSession`).
+- The sidecar carries the contract the original started under,
+  whose prompt the carried lines hold,
+  and a `cut` record naming the original and how many lines came from it,
+  which a reader of every session passes over (`readSession`).
 
 Until the model's first answer in the copy, the session keeps what it sent there.
 A result the provider refused, a client that ends before it takes the prompt, or a missing file sends the same prompt and its steers to the original instead, inside the same turn.

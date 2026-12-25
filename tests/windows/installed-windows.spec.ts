@@ -238,6 +238,8 @@ test.afterEach(() => {
         [RUN_MARKER]: read(RUN_MARKER),
         [RUN_LAST_STOP]: read(RUN_LAST_STOP),
         "work/work.log": read(join("work", "work.log")),
+        // What a removal could not delete yet, when one has not finished.
+        "work/left.json": read(join("work", "left.json")),
       },
       null,
       2,

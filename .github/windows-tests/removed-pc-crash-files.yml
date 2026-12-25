@@ -1,0 +1,7 @@
+# A removed Windows PC's work run deleting its own folder while it keeps
+# its crash files (docs/helper.md, "Removed"; docs/crash-file.md): Windows
+# refused while the run watched the crash folder, so its Task Scheduler
+# entry stayed. schtasks is a stand-in; it writes only throwaway folders
+# and its Electron ends with it.
+name: Finish a removed Windows PC's removal at the first try
+test: src/main/crashFile.windows.integration.test.ts

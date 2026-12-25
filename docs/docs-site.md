@@ -121,7 +121,7 @@ folders included,
 or holds one English lacks,
 a translated page whose recorded fingerprints do not match every part of the English page,
 naming each part that moved,
-a translated page whose links (its language's segment aside),
+a translated page whose links (its language's segment aside on the docs site; on getinfinitary.com, only the Russian downloads page's link at its own segment),
 pictures and videos (a video's file and poster),
 code,
 keys,
@@ -191,7 +191,9 @@ The built site's `favicon.svg` is the skill's `assets/app-icon.svg`, copied at b
 
 - Write for someone who has never opened a terminal, in the project's vocabulary (`docs/vocabulary.md` and the design skill's `copy/Vocabulary.prompt.md`), one sentence per line.
 - Check every claim against the app and the project page that owns the subject.
-- Link to the [public downloads page](https://getinfinitary.com/downloads/) for stable desktop releases, not directly to versioned files or to the private alpha page.
+- Link to the [public downloads page](https://getinfinitary.com/downloads/) for stable desktop releases,
+  not directly to versioned files or to the private alpha page;
+  a translated page links to the same page in its language's segment (`/ru/downloads/`) where the landing page serves it.
 - Link to the App Store listing for Infinitary on iPhone and iPad (`APP_STORE_PAGE` in `src/shared/sitePages.ts`), offer TestFlight's early versions only by email to `help@getinfinitary.com`, and keep Discord for support, not installation.
 - Link to [infinitary-apps](https://github.com/infinitary-labs/infinitary-apps) when referring to the source; it is the development and release repository.
 - Make no promise the privacy policy and terms do not make.

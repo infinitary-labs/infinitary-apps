@@ -168,6 +168,89 @@ describe("the docs site's languages check", () => {
     expect(problemsOf(drafted, name).join("\n")).toContain('"draft: true"');
   });
 
+  // Each Russian downloads link on the two installation pages is changed alone, so a
+  // refusal names the one link it changed; the other three stay as the Russian page writes them.
+  const RUSSIAN_DOWNLOAD_PAGES = ["install.md", "a-computer-with-no-screen.md"];
+  const RUSSIAN_DOWNLOADS_LINK = /getinfinitary\.com\/ru\/downloads\/[^)\s"]*/g;
+
+  function replaceNth(
+    text: string,
+    pattern: RegExp,
+    n: number,
+    change: (match: string) => string,
+  ): string {
+    let seen = -1;
+    return text.replace(pattern, (match) => (++seen === n ? change(match) : match));
+  }
+
+  it("passes the Russian downloads links as the Russian pages write them", () => {
+    for (const name of RUSSIAN_DOWNLOAD_PAGES) {
+      expect(site.languages.get("ru")?.pages.get(name)).toMatch(RUSSIAN_DOWNLOADS_LINK);
+      expect(languageProblems(site).filter((problem) => problem.includes(`ru/${name}`))).toEqual(
+        [],
+      );
+    }
+  });
+
+  it("refuses each Russian downloads link that returns to English's downloads address, alone", () => {
+    const russian = site.languages.get("ru");
+    for (const name of RUSSIAN_DOWNLOAD_PAGES) {
+      const text = russian?.pages.get(name) ?? "";
+      const links = [...text.matchAll(RUSSIAN_DOWNLOADS_LINK)].length;
+      expect(links).toBeGreaterThan(0);
+      for (let n = 0; n < links; n++) {
+        const returned = replaceNth(text, RUSSIAN_DOWNLOADS_LINK, n, (match) =>
+          match.replace("/ru/downloads/", "/downloads/"),
+        );
+        const other: SiteLanguages = {
+          ...site,
+          languages: new Map(site.languages).set("ru", {
+            ...russian!,
+            pages: new Map(russian?.pages).set(name, returned),
+          }),
+        };
+        const problems = languageProblems(other).filter((problem) =>
+          problem.includes(`ru/${name}`),
+        );
+        expect(problems.join("\n"), `${name} link ${n + 1}`).toContain("its links differ");
+      }
+    }
+  });
+
+  // No page links the privacy policy, so English gets the same link at the same place, to /privacy/;
+  // the refusal then names only the Russian link that differs, /ru/privacy/.
+  it("refuses a Russian downloads link that points at an untranslated page, alone", () => {
+    const russian = site.languages.get("ru");
+    for (const name of RUSSIAN_DOWNLOAD_PAGES) {
+      const text = russian?.pages.get(name) ?? "";
+      const english = site.english.get(name) ?? "";
+      const links = [...text.matchAll(RUSSIAN_DOWNLOADS_LINK)].length;
+      for (let n = 0; n < links; n++) {
+        const changed = replaceNth(text, RUSSIAN_DOWNLOADS_LINK, n, (match) =>
+          match.replace("/ru/downloads/", "/ru/privacy/"),
+        );
+        const englishPrivacy = replaceNth(
+          english,
+          /getinfinitary\.com\/downloads\/[^)\s"]*/g,
+          n,
+          (match) => match.replace("/downloads/", "/privacy/"),
+        );
+        const other: SiteLanguages = {
+          ...site,
+          english: new Map(site.english).set(name, englishPrivacy),
+          languages: new Map(site.languages).set("ru", {
+            ...russian!,
+            pages: new Map(russian?.pages).set(name, changed),
+          }),
+        };
+        const problems = languageProblems(other).filter((problem) =>
+          problem.includes(`ru/${name}`),
+        );
+        expect(problems.join("\n"), `${name} link ${n + 1}`).toContain("/ru/privacy/");
+      }
+    }
+  });
+
   // A file the site serves, such as an administrator's sample policy, is the same file in every language.
   it("keeps a link to a file the site serves at its one address", () => {
     const name = pageWith(/\]\(\/policy\/[^)]+\.[a-z]+\)/);

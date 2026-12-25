@@ -41,7 +41,7 @@ import { CardStore } from "../storage/cardStore";
 import { queryTasks } from "../tasks/taskQuery";
 import { TaskTimeline } from "../tasks/taskTimeline";
 import { renderBasisSection } from "./intentBrief";
-import { askLines, openWorkHost } from "./openWork";
+import { askLine, openWorkHost } from "./openWork";
 import { withoutReaderMarks } from "./readerData";
 import { rowAlias } from "./runRowForm";
 import { sourceFacts } from "./workShape";
@@ -314,10 +314,12 @@ async function everyReadMarked({ rule, kinds, own }: Home & { rule: string }) {
       }
       const overview = (await openWork(f, {})).asks as { ask_id: string; words?: string }[];
       // The context after a fold says each open message as a line (INF-16820).
-      const lineOf = askLines(openWorkHost(f.tasks, f.supervisor));
+      const host = openWorkHost(f.tasks, f.supervisor);
       for (const each of sent) {
-        const saidAsk = f.tasks.capture.getAsk(each.askId)?.text ?? "";
-        const line = String(lineOf.get(each.askId)?.words ?? "");
+        const ask = f.tasks.capture.getAsk(each.askId);
+        if (!ask) throw new Error(`No message ${each.askId}.`);
+        const saidAsk = ask.text;
+        const line = String(askLine(host, ask, "").words);
         const starts = saidAsk.replace(/\s+/g, " ").trim().slice(0, 12);
         expect(line, said(each)).toContain(starts);
         // Cut too short to hold one of the reader's phrases whole, so a reply with any is all marked.

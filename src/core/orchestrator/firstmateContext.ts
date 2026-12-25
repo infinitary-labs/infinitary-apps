@@ -72,9 +72,9 @@ import {
   DELIVERY_COMPLETE,
   oneTable,
 } from "./contextDelivery";
-import { ContextReadAhead } from "./contextReadAhead";
+import { ContextReadAhead, type OpenAskRows } from "./contextReadAhead";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
-import { askLines, asksInTurn, cardLine, IN_TURN, lineText, openWorkHost } from "./openWork";
+import { askLine, asksInTurn, cardLine, IN_TURN, lineText, openWorkHost } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {
   answersWithAuthorWordsMarked,
@@ -306,7 +306,7 @@ export class FirstmateContext {
    * open cards held 970 KB of markup to strip at each read (INF-16816).
    */
   private readonly openCardDigests = new Map<string, { body: string; digest: string }>();
-  /** The next context's crew rows, read before the turn that builds it. */
+  /** The next context's long reads, made before the turn that builds it. */
   readonly ahead: ContextReadAhead;
 
   constructor(
@@ -318,15 +318,18 @@ export class FirstmateContext {
     const { tasks, supervisor } = options;
     this.ahead = new ContextReadAhead({
       mainThreadTurn: options.mainThreadTurn,
-      // A context after a fold says quiet rows as lines, so rows read for one kind never serve the other.
-      stamp: () => `${tasks.writeStamp()}${this.linesNext ? " lines" : ""}`,
+      // Each form of context says the same facts in rows of its own, so rows read for one never serve another.
+      stamp: () =>
+        `${tasks.writeStamp()} ${this.linesNext ? "lines" : this.delivery.compact ? "compact" : "whole"}`,
       together: (read) => tasks.readProjection(read),
       roster: () => this.roster(),
       rows: (records) =>
         this.rosterRows(records, this.linesNext ? supervisor.cards.taskSnapshot() : undefined),
+      asks: () =>
+        this.delivery.compact ? this.openAskRows(supervisor.cards.taskSnapshot()) : undefined,
       others: [
         () => this.openCardRows(supervisor.cards.taskSnapshot(), false),
-        () => this.openAskRows(supervisor.cards.taskSnapshot(), false, false),
+        () => this.openAskRows(supervisor.cards.taskSnapshot()),
         ...Array.from({ length: RESOLVED_FIRST_READ_STEPS }, (_, step) => () => {
           const back = ((step + 1) * RESOLVED_CONTEXT_WINDOW_MS) / RESOLVED_FIRST_READ_STEPS;
           return supervisor.cards.captainResolutionHeadsSince(Date.now() - back);
@@ -789,7 +792,7 @@ export class FirstmateContext {
     told: TurnOrigin[];
   } {
     // Taken before anything below reads: a home's first reading of a setting can save its default, which voids them.
-    const crewAhead = this.ahead.take();
+    const ahead = this.ahead.take();
     const repos = this.options.repos.list();
     const projects = this.options.tasks.projects.forRepos(repos.map((repo) => repo.id));
     const schedules = this.options.scheduler?.list() ?? [];
@@ -955,7 +958,7 @@ export class FirstmateContext {
       : standing && [renderDirections(standing), ...readsNote].join("\n");
     // Lines are read only for the one context that carries them.
     const lines = this.linesNext;
-    const openAsks = this.openAskRows(stage, compact, lines);
+    const openAsks = ahead?.asks ?? this.openAskRows(stage);
     const whole = (value: unknown): ContextSection => ({ kind: "whole", value });
     const rows = (
       entries: readonly ContextRow[],
@@ -998,7 +1001,7 @@ export class FirstmateContext {
         })),
         { lines: "project_scopes" },
       ),
-      crew: rows(crewAhead ?? this.rosterRows(undefined, lines ? stage : undefined), {
+      crew: rows(ahead?.rows ?? this.rosterRows(undefined, lines ? stage : undefined), {
         lines: "crew_lines",
         lineId: "key",
       }),
@@ -1243,14 +1246,12 @@ export class FirstmateContext {
    * bounded (`OPEN_ASKS_LISTED`): so "what is still open?" needs no
    * crewmate, one row per message by its id. A message the notice answered stays listed while its notice
    * is up. Answered ones are read through the tasks tool. After a fold every
-   * one is listed (`all`), as its line where `lines` says so: the summary may
-   * have lost the older ones' words too.
+   * one is listed, as its line in the context that carries lines: the summary
+   * may have lost the older ones' words too.
    */
-  private openAskRows(
-    stage: readonly Card[],
-    all: boolean,
-    lines: boolean,
-  ): { note?: string; unlisted?: string; rows: ContextRow[] } {
+  private openAskRows(stage: readonly Card[]): OpenAskRows {
+    const all = this.delivery.compact;
+    const openWork = this.linesNext ? this.openWork() : undefined;
     const ending = this.options.supervisor.askEnding;
     const capture = this.options.tasks.capture;
     const shown = new Set(stage.map((card) => card.id));
@@ -1261,8 +1262,7 @@ export class FirstmateContext {
       ...(running.length > 0 ? { running } : {}),
     });
     let open = 0;
-    let said: ReturnType<typeof askLines> | undefined;
-    const rows: { id: string; value: Record<string, unknown> }[] = [];
+    const rows: ContextRow[] = [];
     try {
       const unended = capture.openThreadAsks();
       const found: { ask: AskRecord; state?: string }[] = [
@@ -1286,8 +1286,9 @@ export class FirstmateContext {
       open = unique.size;
       const listed = all ? [...unique.values()] : [...unique.values()].slice(0, OPEN_ASKS_LISTED);
       // A thread is every task its message caused, so only the listed ones are
-      // walked: walking all 126 open messages on a record the captain's size
-      // took a third of a context's time to show 12 (INF-17270).
+      // walked, once: walking all 126 open messages on a record the captain's
+      // size took a third of a context's time (INF-17270). A context that
+      // lists them all has them read ahead of its turn (`ContextReadAhead`).
       const threads = new Map(
         ending
           .threadsFor(listed.flatMap(({ ask, state }) => (state === undefined ? [ask] : [])))
@@ -1298,9 +1299,9 @@ export class FirstmateContext {
         rows.push({
           id: ask.id,
           value: thread ? row(ask, ...this.threadWords(thread)) : row(ask, state ?? IN_TURN),
+          ...(openWork ? { line: askLine(openWork, ask, thread ?? state ?? IN_TURN) } : {}),
         });
       }
-      if (lines) said = askLines(this.openWork());
     } catch (caught) {
       console.warn("[firstmate] the open messages could not be read:", caught);
       return { rows: [] };
@@ -1315,10 +1316,7 @@ export class FirstmateContext {
           : `at most the newest ${OPEN_ASKS_LISTED}, by when each was sent; their words are in your conversation. A row leaves when its message ends or newer ones push it past the listed few.`
       } Each ends on its own accepted answering card; two messages about one task can end on the same card. ${seatTool("open_work")} reads every one, with its words.`,
       ...(more > 0 ? { unlisted: `${more} more, older, are not listed.` } : {}),
-      rows: rows.map(({ id, value }) => {
-        const line = said?.get(id);
-        return { id, value, ...(line ? { line } : {}) };
-      }),
+      rows,
     };
   }
 

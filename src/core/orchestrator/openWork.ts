@@ -25,7 +25,7 @@ import { servedReplyStart } from "./readerReplies";
  * the captain's that has not ended and every open card, as the app holds
  * them now, a short index of the same rows, or one message or one card
  * whole. The context after a fold carries the index's rows as lines
- * (`askLines`, `cardLine`), so a fold needs none of these reads; any turn
+ * (`askLine`, `cardLine`), so a fold needs none of these reads; any turn
  * may read any of them. It reads the owners' saved records - asks through
  * `AskEnding`, cards through the card service - and changes nothing.
  */
@@ -323,27 +323,21 @@ function overview(host: OpenWorkHost): string {
   );
 }
 
-/** Every message not yet ended with its state in words, and how many tasks an open thread lists. */
-function openAskStates(host: OpenWorkHost): { ask: AskRecord; state: string; tasks?: number }[] {
-  const { threads, inTurn, notices } = openMessages(host);
-  return [
-    ...threads.map((thread) => ({
-      ask: thread.ask,
-      state: stateWords(host.ending.state(thread)),
-      tasks: host.ending.listedWork(thread).length,
-    })),
-    ...inTurn.map((ask) => ({ ask, state: IN_TURN })),
-    ...notices,
-  ];
-}
-
 /** Every message not yet ended, as the index says it. */
 function indexAsks(host: OpenWorkHost) {
-  return openAskStates(host).map(({ ask, state, tasks }) => ({
-    ...messageOf(host, ask, INDEX_WORDS),
-    state,
-    ...(tasks ? { tasks } : {}),
-  }));
+  const { threads, inTurn, notices } = openMessages(host);
+  return [
+    ...threads.map((thread) => {
+      const work = host.ending.listedWork(thread).length;
+      return {
+        ...messageOf(host, thread.ask, INDEX_WORDS),
+        state: stateWords(host.ending.state(thread)),
+        ...(work > 0 ? { tasks: work } : {}),
+      };
+    }),
+    ...inTurn.map((ask) => ({ ...messageOf(host, ask, INDEX_WORDS), state: IN_TURN })),
+    ...notices.map(({ ask, state }) => ({ ...messageOf(host, ask, INDEX_WORDS), state })),
+  ];
 }
 
 /** An open card as the index says it. */
@@ -375,24 +369,27 @@ export function lineText(text: string, max: number): string {
 }
 
 /**
- * The open messages as the lines a fold's context carries, by ask id. Every
- * line has every field, so the encoder writes them as one table and names
- * the fields once. They stand newest first and carry no time: a captain with
- * a hundred open messages gets a hundred of these after every fold.
+ * An open message as its line in a fold's context, from its thread or, where it has none open,
+ * its state in words. Every line has every field, so the encoder writes them as one table and
+ * names the fields once. It carries no time: a captain with a hundred open messages gets a
+ * hundred of these after every fold, newest first.
  */
-export function askLines(host: OpenWorkHost): Map<string, Record<string, unknown>> {
-  return new Map(
-    openAskStates(host).map(({ ask, state }) => {
-      const words = lineText(ask.text.replace(/\s+/g, " ").trim(), LINE_ASK_WORDS);
-      // A reader card's words in the message stay marked as not the captain's.
-      const said = servedReplyStart(ask, host.served.servedAsk(ask), words);
-      return [ask.id, { ask_id: ask.id, words: said, state }];
-    }),
-  );
+export function askLine(
+  host: OpenWorkHost,
+  ask: AskRecord,
+  at: AskThread | string,
+): Record<string, unknown> {
+  const words = lineText(ask.text.replace(/\s+/g, " ").trim(), LINE_ASK_WORDS);
+  return {
+    ask_id: ask.id,
+    // A reader card's words in the message stay marked as not the captain's.
+    words: servedReplyStart(ask, host.served.servedAsk(ask), words),
+    state: typeof at === "string" ? at : stateWords(host.ending.state(at)),
+  };
 }
 
 /**
- * An open card as its line in a fold's context, with every field as `askLines` has. Its `state`
+ * An open card as its line in a fold's context, with every field as `askLine` has. Its `state`
  * is its place while it waits on the captain, as nearly every open card does, else who owes it.
  */
 export function cardLine(host: OpenWorkHost, card: Card): Record<string, unknown> {

@@ -358,6 +358,13 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
+    // The Google journey waits on and cancels a sign-in through the running app;
+    // an edit to the service requests it by import, one step short of this file (INF-18626).
+    paths: ["src/core/integrations/signInWait.ts"],
+    specs: ["integrations-google.spec.ts"],
+    request: true,
+  },
+  {
     // Tool declarations occupy the first mate's context even when the
     // compaction journey does not call those tools (INF-10419).
     paths: ["src/core/orchestrator/firstmateTools.ts", "src/core/orchestrator/firstmateTaskTools.ts"],

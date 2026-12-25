@@ -141,6 +141,16 @@ const SHAPES: { name: string; secret: () => string; file: (secret: string) => st
     ],
   },
   {
+    name: "an OpenVPN client key's last short line",
+    secret: () => `${draw(9, BASE64)}=`,
+    file: (secret) => [
+      `${DASHES}BEGIN OpenVPN tls-crypt-v2 client key${DASHES}`,
+      draw(64, BASE64),
+      secret,
+      `${DASHES}END OpenVPN tls-crypt-v2 client key${DASHES}`,
+    ],
+  },
+  {
     name: "recovery codes of 8 digits, numbered in two columns",
     secret: () => `${draw(4, DIGITS)} ${draw(4, DIGITS)}`,
     file: (secret) => [
@@ -185,6 +195,13 @@ describe("a key in a downloaded file", () => {
       );
       expect(read(codes, "example-recovery-codes.txt")).toEqual(codes.map(() => KEY_HIDDEN));
     }
+  });
+
+  it("reads on after a commented private key", () => {
+    const frame = (word: string) => `# ${DASHES}${word} EC PRIVATE KEY${DASHES}`;
+    expect(
+      read([frame("BEGIN"), `# ${draw(64, BASE64)}`, frame("END"), "region = us-west-2"]),
+    ).toEqual([frame("BEGIN"), KEY_HIDDEN, frame("END"), "region = us-west-2"]);
   });
 
   it("leaves the words, dates and other numbers in a file of recovery codes", () => {

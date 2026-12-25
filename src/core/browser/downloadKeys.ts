@@ -125,10 +125,10 @@ const PUBLIC_RUN =
 /** Stands for a public run while its line is judged: a private-use character no key is written in. */
 const PLACE = "\uE000";
 
-/** A key block's frame, commented or not; OpenVPN writes its own in small letters. */
-const BLOCK_BEGINS = /-----BEGIN ([A-Za-z0-9 ]+)-----\s*$/;
-const BLOCK_ENDS = /-----END [A-Za-z0-9 ]+-----/;
-const PRIVATE_BLOCK = /PRIVATE|STATIC KEY/i;
+/** A key block's frame, commented or not; OpenVPN writes its own in small letters, and none of its keys is public. */
+const BLOCK_BEGINS = /-----BEGIN ([A-Za-z0-9 -]+)-----\s*$/;
+const BLOCK_ENDS = /-----END [A-Za-z0-9 -]+-----/;
+const PRIVATE_BLOCK = /PRIVATE|OPENVPN/i;
 /** A line inside a public block: one base64 run, commented or not, or a header such as `Version: 2`. */
 const PUBLIC_LINE = /^[\s#>|*+/;-]*(?:[A-Za-z0-9+/=]+\s*)?$/;
 const BLOCK_HEADER = /^\s*[A-Za-z][A-Za-z-]*: /;
@@ -213,7 +213,8 @@ export class FileKeys {
       return hideCodes(text);
     }
     const alone = whole && cells.filter((cell) => cell.trim()).length <= 1;
-    const heads = !alone && this.header?.length === cells.length ? this.header : [];
+    const heads =
+      !alone && cells.length > 1 && this.header?.length === cells.length ? this.header : [];
     const lines = strongest(...this.recent);
     let before = this.part?.before ?? NONE;
     let named = this.part?.named ?? NONE;

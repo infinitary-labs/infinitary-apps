@@ -56,6 +56,8 @@ let anchor: HTMLElement | null = null;
 let pointing: Hidden | null = null;
 let pointerQueued = false;
 let lastPointer = { x: 0, y: 0 };
+/** The detail the pointer was last released on, which that release's click shows. */
+let releasedOn: Hidden | null = null;
 /** Who hears each change to what is hidden: a stand-in redraws as its words show or hide (`PrivateText`). */
 const listeners = new Set<() => void>();
 /** Moves with each change to what is hidden, for `useSyncExternalStore`. */
@@ -344,8 +346,17 @@ function onPointerMove(event: PointerEvent): void {
   });
 }
 
+/**
+ * Read at the release, before a card held still under the press settles (`cardPresentation.ts`): by its click the card
+ * may have moved a detail under the pointer, and the control that was pressed would lose its click.
+ */
+function onPointerUp(event: PointerEvent): void {
+  releasedOn = hiddenAt(event.clientX, event.clientY);
+}
+
 function onClick(event: MouseEvent): void {
-  const detail = hiddenAt(event.clientX, event.clientY);
+  // A click no pointer made, such as Space on a button, counts no presses and had no release.
+  const detail = event.detail > 0 ? releasedOn : hiddenAt(event.clientX, event.clientY);
   if (!detail) return;
   // The press shows the words and does nothing else, as a fact's label takes its Esc.
   event.preventDefault();
@@ -444,6 +455,7 @@ export function startPrivateOnScreen(
   if (hiding) readTree(document.documentElement);
   paint();
   document.addEventListener("pointermove", onPointerMove, { passive: true });
+  window.addEventListener("pointerup", onPointerUp, true);
   window.addEventListener("click", onClick, true);
   window.addEventListener("keydown", onKeyDown, true);
   document.addEventListener("focusin", onFocusIn, true);

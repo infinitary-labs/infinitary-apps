@@ -114,7 +114,7 @@ type FirstmateSeatHost = {
     commands: boolean,
   ): ReturnType<typeof buildFirstmateTools>;
   sequences(): ServedSequences;
-  /** The conversation behind the session changed: the next input is complete. */
+  /** What the conversation read is no longer vouched for: the next input is complete. */
   contextChanged(): void;
   /**
    * A session opened on this conversation (`seatIdentity`): the same
@@ -225,6 +225,18 @@ export class FirstmateSeat {
     this.unsubscribe = undefined;
     this.session?.dispose();
     this.session = undefined;
+  }
+
+  /**
+   * Let go of the session and wait for its last write, so a pass can rewrite
+   * the files this conversation reopens from. What it read is no longer
+   * vouched for then, so the next input is complete.
+   */
+  async releaseForRewrite(): Promise<void> {
+    const session = this.session;
+    this.detach();
+    this.host.contextChanged();
+    await session?.closed().catch(() => {});
   }
 
   /**

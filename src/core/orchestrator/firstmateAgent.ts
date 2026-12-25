@@ -1085,12 +1085,7 @@ export class FirstmateAgent {
    */
   async releaseConversation(): Promise<boolean> {
     if (this.conversationBusy()) return false;
-    const session = this.seat.session;
-    this.seat.detach();
-    // The pass rewrites the files this conversation reopens from: what it
-    // read is no longer vouched for, so the next input is complete.
-    this.context.delivery.reset();
-    await session?.closed().catch(() => {});
+    await this.seat.releaseForRewrite();
     return true;
   }
 

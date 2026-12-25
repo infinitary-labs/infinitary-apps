@@ -246,7 +246,7 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
   Finding a card's saved words searches its whole body,
   so a card's title,
   labels and endings are worked out where the card is decoded and kept with it for each language (`PhoneCardWorded`);
-  no view searches a body.
+  no view that draws a pushed card searches its body.
 - **Keep what did not change.**
   Each push carries every open card; one equal to the card the session holds stays the one held, with its words (`PhoneFrame.decode`'s `held`).
   The session keeps the open list and Home's row as values of their own (`openStack`,

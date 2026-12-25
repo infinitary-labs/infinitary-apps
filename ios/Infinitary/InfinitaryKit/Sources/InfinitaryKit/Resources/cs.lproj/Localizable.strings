@@ -5769,6 +5769,7 @@
 "secretsGiveAdded" = "přidá se tímto stisknutím";
 "secretsGiveAllow" = "Povolit";
 "secretsGiveArrivesAs" = "Předá se jako";
+"secretsGiveAsksHere" = "Povolení vyžaduje váš otisk prstu nebo heslo.";
 "secretsGiveConfirm" = "Povolit připojení, které zobrazuje aplikace Infinitary, ponechat si tento tajný údaj a používat ho při každém spuštění.";
 "secretsGiveConnection" = "Připojení";
 "secretsGiveFailed" = "Připojení %1$@ se s údajem %2$@ nespustilo a neodpovědělo, nebo se mezitím změnilo. Nic se nepředalo a funguje jako dřív.";

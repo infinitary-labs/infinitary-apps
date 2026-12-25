@@ -6947,6 +6947,7 @@
     <string name="secretsGiveAdded">adicionada com este clique</string>
     <string name="secretsGiveAllow">Permitir</string>
     <string name="secretsGiveArrivesAs">Chega como</string>
+    <string name="secretsGiveAsksHere">Permitir pede sua impressão digital ou senha.</string>
     <string name="secretsGiveConfirm">Permitir que a conexão mostrada no Infinitary guarde este segredo e o use em cada início.</string>
     <string name="secretsGiveConnection">Conexão</string>
     <string name="secretsGiveFailed">%1$s não iniciou nem respondeu com %2$s, ou mudou antes disso. Nada foi dado, e tudo funciona como antes.</string>

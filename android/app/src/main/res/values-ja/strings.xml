@@ -6477,6 +6477,7 @@
     <string name="secretsGiveAdded">この操作で追加</string>
     <string name="secretsGiveAllow">許可</string>
     <string name="secretsGiveArrivesAs">渡す名前</string>
+    <string name="secretsGiveAsksHere">許可すると、指紋かパスワードを求めます。</string>
     <string name="secretsGiveConfirm">Infinitary に表示された接続に、このシークレットを保持し、起動のたびに使うことを許可します。</string>
     <string name="secretsGiveConnection">接続</string>
     <string name="secretsGiveFailed">%1$s が %2$s で起動して応答しなかったか、その前に変更されました。何も渡しておらず、これまでどおり動作します。</string>

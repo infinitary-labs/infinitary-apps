@@ -5769,6 +5769,7 @@
 "secretsGiveAdded" = "zostanie dodane tym naciśnięciem";
 "secretsGiveAllow" = "Zezwól";
 "secretsGiveArrivesAs" = "Trafia jako";
+"secretsGiveAsksHere" = "Zezwolenie wymaga twojego odcisku palca lub hasła.";
 "secretsGiveConfirm" = "Zezwól połączeniu pokazanemu w Infinitary na zachowanie tego sekretu i używanie go przy każdym uruchomieniu.";
 "secretsGiveConnection" = "Połączenie";
 "secretsGiveFailed" = "Połączenie %1$@ nie uruchomiło się i nie odpowiedziało z sekretem %2$@ albo wcześniej się zmieniło. Nic nie przekazano i działa jak dotąd.";

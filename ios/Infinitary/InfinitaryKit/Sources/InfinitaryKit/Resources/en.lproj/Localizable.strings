@@ -5769,6 +5769,7 @@
 "secretsGiveAdded" = "added with this press";
 "secretsGiveAllow" = "Allow";
 "secretsGiveArrivesAs" = "Arrives as";
+"secretsGiveAsksHere" = "Allow asks for your fingerprint or password.";
 "secretsGiveConfirm" = "Allow the connection shown in Infinitary to keep this secret and use it at every start.";
 "secretsGiveConnection" = "Connection";
 "secretsGiveFailed" = "%1$@ did not start and answer with the %2$@, or it changed first. Nothing was given, and it works as before.";

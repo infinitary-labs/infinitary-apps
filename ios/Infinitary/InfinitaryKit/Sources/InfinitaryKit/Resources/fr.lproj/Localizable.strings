@@ -5769,6 +5769,7 @@
 "secretsGiveAdded" = "ajoutée par ce clic";
 "secretsGiveAllow" = "Autoriser";
 "secretsGiveArrivesAs" = "Arrive sous le nom";
+"secretsGiveAsksHere" = "Autoriser demande votre empreinte digitale ou votre mot de passe.";
 "secretsGiveConfirm" = "Autoriser la connexion affichée dans Infinitary à conserver ce secret et à l’utiliser à chaque démarrage.";
 "secretsGiveConnection" = "Connexion";
 "secretsGiveFailed" = "%1$@ n’a pas démarré ni répondu avec %2$@, ou a changé entre-temps. Rien n’a été donné, et tout fonctionne comme avant.";

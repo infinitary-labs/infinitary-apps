@@ -6712,6 +6712,7 @@
     <string name="secretsGiveAdded">wird mit diesem Klick hinzugefügt</string>
     <string name="secretsGiveAllow">Erlauben</string>
     <string name="secretsGiveArrivesAs">Kommt an als</string>
+    <string name="secretsGiveAsksHere">Erlauben fragt nach deinem Fingerabdruck oder Passwort.</string>
     <string name="secretsGiveConfirm">Erlaube der in Infinitary gezeigten Verbindung, dieses Geheimnis zu behalten und bei jedem Start zu nutzen.</string>
     <string name="secretsGiveConnection">Verbindung</string>
     <string name="secretsGiveFailed">%1$s ist mit %2$s nicht gestartet und hat nicht geantwortet oder wurde vorher geändert. Es wurde nichts übergeben, und alles funktioniert wie zuvor.</string>

@@ -6003,6 +6003,7 @@ secretsEnrollUse	device
 secretsGiveAdded		
 secretsGiveAllow		
 secretsGiveArrivesAs		
+secretsGiveAsksHere		
 secretsGiveConfirm		
 secretsGiveConnection		
 secretsGiveFailed	connection,name	

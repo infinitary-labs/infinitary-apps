@@ -5769,6 +5769,7 @@
 "secretsGiveAdded" = "يُضاف بهذه الضغطة";
 "secretsGiveAllow" = "سماح";
 "secretsGiveArrivesAs" = "يصل باسم";
+"secretsGiveAsksHere" = "يطلب «سماح» بصمتك أو كلمة السر.";
 "secretsGiveConfirm" = "السماح للاتصال المعروض في Infinitary بالاحتفاظ بهذا السر واستخدامه عند كل بدء.";
 "secretsGiveConnection" = "الاتصال";
 "secretsGiveFailed" = "لم يبدأ %1$@ ويستجب باستخدام %2$@، أو أنه تغيّر قبل ذلك. لم يُعطَ أي شيء، وهو يعمل كما كان.";

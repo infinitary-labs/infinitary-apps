@@ -185022,6 +185022,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Arrives as`;
   }
+  function secretsGiveAsksHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب «سماح» بصمتك أو كلمة السر.`;
+      case "cs":
+        return `Povolení vyžaduje váš otisk prstu nebo heslo.`;
+      case "de":
+        return `Erlauben fragt nach deinem Fingerabdruck oder Passwort.`;
+      case "es":
+        return `Permitir pide tu huella digital o tu contraseña.`;
+      case "fr":
+        return `Autoriser demande votre empreinte digitale ou votre mot de passe.`;
+      case "ja":
+        return `許可すると、指紋かパスワードを求めます。`;
+      case "ko":
+        return `허용하면 지문이나 암호를 요청해요.`;
+      case "pl":
+        return `Zezwolenie wymaga twojego odcisku palca lub hasła.`;
+      case "pt-BR":
+        return `Permitir pede sua impressão digital ou senha.`;
+      case "ru":
+        return `Разрешение требует отпечатка пальца или пароля.`;
+      case "vi":
+        return `Cho phép sẽ yêu cầu dấu vân tay hoặc mật khẩu của bạn.`;
+      case "zh-Hans":
+        return `允许时会要求你的指纹或密码。`;
+      case "zh-Hant":
+        return `允許時會要求你的指紋或密碼。`;
+      case "en-XA":
+        return `[Åļļöŵ ášķš ƒöŕ ýöûŕ ƒîñĝéŕþŕîñţ öŕ þáššŵöŕð. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow asks for your fingerprint or password.‬`;
+    }
+    return `Allow asks for your fingerprint or password.`;
+  }
   function secretsGiveConfirm() {
     switch (currentLanguage()) {
       case "ar":
@@ -349101,6 +349136,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsGiveAdded,
     secretsGiveAllow,
     secretsGiveArrivesAs,
+    secretsGiveAsksHere,
     secretsGiveConfirm,
     secretsGiveConnection,
     secretsGiveFailed,
@@ -357867,6 +357903,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGiveAdded": [],
     "secretsGiveAllow": [],
     "secretsGiveArrivesAs": [],
+    "secretsGiveAsksHere": [],
     "secretsGiveConfirm": [],
     "secretsGiveConnection": [],
     "secretsGiveFailed": ["connection", "name"],

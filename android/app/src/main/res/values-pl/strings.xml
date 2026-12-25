@@ -7182,6 +7182,7 @@
     <string name="secretsGiveAdded">zostanie dodane tym naciśnięciem</string>
     <string name="secretsGiveAllow">Zezwól</string>
     <string name="secretsGiveArrivesAs">Trafia jako</string>
+    <string name="secretsGiveAsksHere">Zezwolenie wymaga twojego odcisku palca lub hasła.</string>
     <string name="secretsGiveConfirm">Zezwól połączeniu pokazanemu w Infinitary na zachowanie tego sekretu i używanie go przy każdym uruchomieniu.</string>
     <string name="secretsGiveConnection">Połączenie</string>
     <string name="secretsGiveFailed">Połączenie %1$s nie uruchomiło się i nie odpowiedziało z sekretem %2$s albo wcześniej się zmieniło. Nic nie przekazano i działa jak dotąd.</string>

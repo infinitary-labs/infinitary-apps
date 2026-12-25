@@ -6712,6 +6712,7 @@
     <string name="secretsGiveAdded">added with this press</string>
     <string name="secretsGiveAllow">Allow</string>
     <string name="secretsGiveArrivesAs">Arrives as</string>
+    <string name="secretsGiveAsksHere">Allow asks for your fingerprint or password.</string>
     <string name="secretsGiveConfirm">Allow the connection shown in Infinitary to keep this secret and use it at every start.</string>
     <string name="secretsGiveConnection">Connection</string>
     <string name="secretsGiveFailed">%1$s did not start and answer with the %2$s, or it changed first. Nothing was given, and it works as before.</string>

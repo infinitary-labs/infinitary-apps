@@ -5053,6 +5053,7 @@
   {"said":{"m":"secretsGiveAdded"},"words":"added with this press"},
   {"said":{"m":"secretsGiveAllow"},"words":"Allow"},
   {"said":{"m":"secretsGiveArrivesAs"},"words":"Arrives as"},
+  {"said":{"m":"secretsGiveAsksHere"},"words":"Allow asks for your fingerprint or password."},
   {"said":{"m":"secretsGiveConfirm"},"words":"Allow the connection shown in Infinitary to keep this secret and use it at every start."},
   {"said":{"m":"secretsGiveConnection"},"words":"Connection"},
   {"said":{"m":"secretsGiveFailed","a":{"connection":"‹connection›","name":"‹name›"}},"words":"‹connection› did not start and answer with the ‹name›, or it changed first. Nothing was given, and it works as before."},

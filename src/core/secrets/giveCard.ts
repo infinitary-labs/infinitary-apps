@@ -85,7 +85,7 @@ export function secretGiveBody(
     ${
       confirms === "nowhere"
         ? `<p class="secret-request-none">${text(card.cannotConfirm(noPassword))}</p>`
-        : `<p class="inf-muted">${text(`${words.keep} ${card.keep(false)} ${confirms === "here" ? card.confirm : card.confirmElsewhere(approvers)}`)}</p>`
+        : `<p class="inf-muted">${text(`${words.keep} ${card.keep(false)} ${confirms === "here" ? words.asksHere : card.confirmElsewhere(approvers)}`)}</p>`
     }
   </div>`;
 }

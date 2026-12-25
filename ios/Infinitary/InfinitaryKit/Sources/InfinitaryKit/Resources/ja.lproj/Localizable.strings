@@ -5769,6 +5769,7 @@
 "secretsGiveAdded" = "この操作で追加";
 "secretsGiveAllow" = "許可";
 "secretsGiveArrivesAs" = "渡す名前";
+"secretsGiveAsksHere" = "許可すると、指紋かパスワードを求めます。";
 "secretsGiveConfirm" = "Infinitary に表示された接続に、このシークレットを保持し、起動のたびに使うことを許可します。";
 "secretsGiveConnection" = "接続";
 "secretsGiveFailed" = "%1$@ が %2$@ で起動して応答しなかったか、その前に変更されました。何も渡しておらず、これまでどおり動作します。";

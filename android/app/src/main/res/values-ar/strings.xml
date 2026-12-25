@@ -7652,6 +7652,7 @@
     <string name="secretsGiveAdded">يُضاف بهذه الضغطة</string>
     <string name="secretsGiveAllow">سماح</string>
     <string name="secretsGiveArrivesAs">يصل باسم</string>
+    <string name="secretsGiveAsksHere">يطلب «سماح» بصمتك أو كلمة السر.</string>
     <string name="secretsGiveConfirm">السماح للاتصال المعروض في Infinitary بالاحتفاظ بهذا السر واستخدامه عند كل بدء.</string>
     <string name="secretsGiveConnection">الاتصال</string>
     <string name="secretsGiveFailed">لم يبدأ %1$s ويستجب باستخدام %2$s، أو أنه تغيّر قبل ذلك. لم يُعطَ أي شيء، وهو يعمل كما كان.</string>

@@ -6009,6 +6009,7 @@ public enum PhoneMessages {
     public static func `secretsGiveAdded`() -> String { PhoneWords.format("secretsGiveAdded", []) }
     public static func `secretsGiveAllow`() -> String { PhoneWords.format("secretsGiveAllow", []) }
     public static func `secretsGiveArrivesAs`() -> String { PhoneWords.format("secretsGiveArrivesAs", []) }
+    public static func `secretsGiveAsksHere`() -> String { PhoneWords.format("secretsGiveAsksHere", []) }
     public static func `secretsGiveConfirm`() -> String { PhoneWords.format("secretsGiveConfirm", []) }
     public static func `secretsGiveConnection`() -> String { PhoneWords.format("secretsGiveConnection", []) }
     public static func `secretsGiveFailed`(`connection`: String, `name`: String) -> String { PhoneWords.format("secretsGiveFailed", [`connection`, `name`]) }
@@ -16191,6 +16192,7 @@ extension PhoneWords {
         "secretsGiveAdded": [],
         "secretsGiveAllow": [],
         "secretsGiveArrivesAs": [],
+        "secretsGiveAsksHere": [],
         "secretsGiveConfirm": [],
         "secretsGiveConnection": [],
         "secretsGiveFailed": ["connection", "name"],

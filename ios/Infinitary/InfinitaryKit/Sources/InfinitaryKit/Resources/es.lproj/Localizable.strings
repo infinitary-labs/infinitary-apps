@@ -5769,6 +5769,7 @@
 "secretsGiveAdded" = "se añade con esta pulsación";
 "secretsGiveAllow" = "Permitir";
 "secretsGiveArrivesAs" = "Llega como";
+"secretsGiveAsksHere" = "Permitir pide tu huella digital o tu contraseña.";
 "secretsGiveConfirm" = "Permite que la conexión que muestra Infinitary conserve este secreto y lo use en cada inicio.";
 "secretsGiveConnection" = "Conexión";
 "secretsGiveFailed" = "%1$@ no se inició ni respondió con %2$@, o cambió antes. No se dio nada y funciona como antes.";

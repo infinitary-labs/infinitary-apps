@@ -6009,6 +6009,7 @@ object PhoneMessages {
     fun `secretsGiveAdded`(): String = PhoneWords.format("secretsGiveAdded", listOf())
     fun `secretsGiveAllow`(): String = PhoneWords.format("secretsGiveAllow", listOf())
     fun `secretsGiveArrivesAs`(): String = PhoneWords.format("secretsGiveArrivesAs", listOf())
+    fun `secretsGiveAsksHere`(): String = PhoneWords.format("secretsGiveAsksHere", listOf())
     fun `secretsGiveConfirm`(): String = PhoneWords.format("secretsGiveConfirm", listOf())
     fun `secretsGiveConnection`(): String = PhoneWords.format("secretsGiveConnection", listOf())
     fun `secretsGiveFailed`(`connection`: String, `name`: String): String = PhoneWords.format("secretsGiveFailed", listOf(`connection`, `name`))

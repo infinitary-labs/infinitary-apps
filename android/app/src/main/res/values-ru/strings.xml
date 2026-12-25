@@ -7182,6 +7182,7 @@
     <string name="secretsGiveAdded">добавится этим нажатием</string>
     <string name="secretsGiveAllow">Разрешить</string>
     <string name="secretsGiveArrivesAs">Передаётся как</string>
+    <string name="secretsGiveAsksHere">Разрешение требует отпечатка пальца или пароля.</string>
     <string name="secretsGiveConfirm">Разрешить показанному в Infinitary подключению хранить этот секрет и использовать его при каждом запуске.</string>
     <string name="secretsGiveConnection">Подключение</string>
     <string name="secretsGiveFailed">Подключение %1$s не запустилось и не ответило с секретом %2$s или до этого изменилось. Ничего не передано, и оно работает как раньше.</string>

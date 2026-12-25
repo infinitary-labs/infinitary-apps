@@ -7182,6 +7182,7 @@
     <string name="secretsGiveAdded">přidá se tímto stisknutím</string>
     <string name="secretsGiveAllow">Povolit</string>
     <string name="secretsGiveArrivesAs">Předá se jako</string>
+    <string name="secretsGiveAsksHere">Povolení vyžaduje váš otisk prstu nebo heslo.</string>
     <string name="secretsGiveConfirm">Povolit připojení, které zobrazuje aplikace Infinitary, ponechat si tento tajný údaj a používat ho při každém spuštění.</string>
     <string name="secretsGiveConnection">Připojení</string>
     <string name="secretsGiveFailed">Připojení %1$s se s údajem %2$s nespustilo a neodpovědělo, nebo se mezitím změnilo. Nic se nepředalo a funguje jako dřív.</string>

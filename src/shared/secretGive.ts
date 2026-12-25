@@ -46,6 +46,10 @@ export const SECRET_GIVE_WORDS = {
   get keep() {
     return m.secretsGiveKeep();
   },
+  /** What the press asks for where the computer confirms: once, since later starts ask nothing. */
+  get asksHere() {
+    return m.secretsGiveAsksHere();
+  },
   /** The system's own confirmation, which names what the one Allow covers. */
   get confirm() {
     return m.secretsGiveConfirm();

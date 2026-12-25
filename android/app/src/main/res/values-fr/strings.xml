@@ -6947,6 +6947,7 @@
     <string name="secretsGiveAdded">ajoutée par ce clic</string>
     <string name="secretsGiveAllow">Autoriser</string>
     <string name="secretsGiveArrivesAs">Arrive sous le nom</string>
+    <string name="secretsGiveAsksHere">Autoriser demande votre empreinte digitale ou votre mot de passe.</string>
     <string name="secretsGiveConfirm">Autoriser la connexion affichée dans Infinitary à conserver ce secret et à l’utiliser à chaque démarrage.</string>
     <string name="secretsGiveConnection">Connexion</string>
     <string name="secretsGiveFailed">%1$s n’a pas démarré ni répondu avec %2$s, ou a changé entre-temps. Rien n’a été donné, et tout fonctionne comme avant.</string>

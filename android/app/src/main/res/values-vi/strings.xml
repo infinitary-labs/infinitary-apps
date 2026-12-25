@@ -6477,6 +6477,7 @@
     <string name="secretsGiveAdded">được thêm bằng lần nhấn này</string>
     <string name="secretsGiveAllow">Cho phép</string>
     <string name="secretsGiveArrivesAs">Được truyền dưới tên</string>
+    <string name="secretsGiveAsksHere">Cho phép sẽ yêu cầu dấu vân tay hoặc mật khẩu của bạn.</string>
     <string name="secretsGiveConfirm">Cho phép kết nối hiển thị trong Infinitary giữ bí mật này và dùng nó mỗi lần khởi chạy.</string>
     <string name="secretsGiveConnection">Kết nối</string>
     <string name="secretsGiveFailed">%1$s không khởi chạy và phản hồi được với %2$s, hoặc đã thay đổi trước đó. Chưa cấp gì cả, và nó vẫn hoạt động như trước.</string>

@@ -5769,6 +5769,7 @@
 "secretsGiveAdded" = "按下后添加";
 "secretsGiveAllow" = "允许";
 "secretsGiveArrivesAs" = "传入名称";
+"secretsGiveAsksHere" = "允许时会要求你的指纹或密码。";
 "secretsGiveConfirm" = "允许 Infinitary 中显示的连接保留此机密，并在每次启动时使用。";
 "secretsGiveConnection" = "连接";
 "secretsGiveFailed" = "%1$@ 未能使用 %2$@ 启动并响应，或在此之前已发生变化。没有交出任何内容，它仍照常工作。";

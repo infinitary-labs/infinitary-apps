@@ -155,6 +155,7 @@ export async function measureLogins(
     reads,
     task: (id) => tasks.get(id),
     tasks: () => tasks.listLive(),
+    openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
     kept: () => [{ label: "google-data", what: "Google content", days: 30 }],
     legacy: () => [],
     claudeConfigDirs: () => logins,

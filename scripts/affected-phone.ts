@@ -1513,15 +1513,14 @@ function main(): void {
       }
     }
     // INF-17036: a Swift or Kotlin file whose whole change since the merge point touches only comments builds the same
-    // app and tests, so it is no phone input; an unreadable side keeps it.
+    // app and tests, so it is no phone input; an unreadable side keeps it. Both sides are read from the compared trees,
+    // which alone hold the generated files.
     let quiet: string[] = [];
-    if (paths) {
-      try {
-        const point = git(["merge-base", base.base, values.head]).trim();
-        const show = (commit: string, path: string) => { try { return git(["show", `${commit}:${path}`]); } catch { return undefined; } };
-        quiet = paths.filter((path) => commentOnly(path, show(point, path), show(values.head, path)));
-        paths = paths.filter((path) => !quiet.includes(path));
-      } catch { /* With no merge point read, every changed file counts. */ }
+    if (paths && now) {
+      const { point, head } = now;
+      const show = (tree: string, path: string) => { try { return git(["show", `${tree}:${path}`]); } catch { return undefined; } };
+      quiet = paths.filter((path) => commentOnly(path, show(point, path), show(head, path)));
+      paths = paths.filter((path) => !quiet.includes(path));
     }
     // The test files the comparison counts, so a narrowed comparison reads no other test file's edits.
     const macTests = PHONE_PARTS.flatMap((part) => "mac" in part && part.mac ? [suiteFile(part)!] : []);

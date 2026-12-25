@@ -69,7 +69,7 @@ globalThis.fetch = async (url) => Response.json(answer(new URL(url)));
 Date.now = () => Date.parse(process.env.STAND_IN_NOW);
 `;
 
-/** Claude Code: a reader whose items open with \`bad\` answers in words; every other role in JSON. */
+/** Claude Code: a reader whose items open with `bad` answers in words; every other role in JSON. */
 const claude = (bad: string | null) => `#!${process.execPath}
 const { readFileSync } = require("node:fs");
 const input = readFileSync(0, "utf8");
@@ -87,7 +87,7 @@ const NOT_HERE = /npm install|install-claude\.sh|start-check\.mjs/;
 /** The jobs a run finished, what its list started, and why each failed job failed. */
 type Ran = { results: Record<string, string>; batches: string[]; said: string };
 
-/** Runs the workflow whole at `now`; \`kept\` holds the artifacts earlier runs left, by name. */
+/** Runs the workflow whole at `now`; `kept` holds the artifacts earlier runs left, by name. */
 function runWorkflow(kept: Map<string, string>, { now, bad }: { now: string; bad: string | null }) {
   const run = scratchDir("intake-run-");
   const artifacts = new Map<string, string>();

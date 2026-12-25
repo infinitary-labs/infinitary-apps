@@ -49,6 +49,57 @@ struct PhoneAskListTests {
         }
     }
 
+    /// Formal verification, bounded check. The rule, from the plan's words: "each task of an ask's own work shows once
+    /// under it - on a line of its own while it is open or merged but not yet in your app, else counted in the one done
+    /// fold, which lists it once when opened". Every ask of one to three tasks, each in one of eight states, with its fold
+    /// closed and open; the Mac's rows pass the same check (`boardAsks.test.ts`).
+    @Test func eachTaskOfAnAskShowsOnceForEveryAskOfUpToThreeTasks() throws {
+        // A state's row on the recorded board, its release fact, and whether it keeps a line of its own.
+        let states: [(name: String, key: String, fact: [String: Any]?, own: Bool)] = [
+            ("backlog", "INF-3104", nil, true), ("queued", "INF-3102", nil, true), ("working", "INF-3106", nil, true),
+            ("finished", "INF-3103", nil, false),
+            ("merged-in-app", "INF-3108", ["kind": "build", "holds": true, "version": "1", "lacking": []], false),
+            ("merged-not-in-app", "INF-3108", ["kind": "build", "holds": false, "version": "1", "lacking": []], true),
+            ("merged-tag", "INF-3108", ["kind": "tag", "tag": "v1"], false),
+            ("merged-unread", "INF-3108", nil, false),
+        ]
+        let url = try #require(Bundle.module.url(forResource: "PhoneAskList.generated", withExtension: "json", subdirectory: "Fixtures"))
+        let fixture = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        var board = try #require(fixture["board"] as? [String: Any])
+        let recorded = try #require(board["tasks"] as? [[String: Any]])
+        var tasks: [[String: Any]] = [], releases: [String: Any] = [:], owns: [String: Bool] = [:]
+        for place in 0..<3 {
+            for state in states {
+                var task = try #require(recorded.first { $0["key"] as? String == state.key })
+                let id = "\(state.name)-\(place)"
+                task["id"] = id; tasks.append(task); releases[id] = state.fact; owns[id] = state.own
+            }
+        }
+        board["tasks"] = tasks
+        var combos: [[String]] = [], last: [[String]] = [[]]
+        for place in 0..<3 {
+            last = last.flatMap { combo in states.map { combo + ["\($0.name)-\(place)"] } }
+            combos += last
+        }
+        #expect(combos.count == 8 + 64 + 512)
+        let asks = combos.map { ["id": $0.joined(separator: ","), "at": 1, "words": "words", "taskIds": $0] as [String: Any] }
+        func decoded<Value: Decodable>(_ value: Any) throws -> Value {
+            try JSONDecoder().decode(Value.self, from: JSONSerialization.data(withJSONObject: value))
+        }
+        let read: PhoneTaskAsks = try decoded(["seq": 1, "asks": asks, "tasks": [], "releases": releases] as [String: Any])
+        let whole: PhoneBoard = try decoded(board)
+        for open in [false, true] {
+            let list = PhoneAskList(read: read, board: whole, open: open ? Set(read.asks.map(\.id)) : [])
+            #expect(list.rows.map(\.id) == read.asks.map(\.id))
+            for (row, combo) in zip(list.rows, combos) {
+                let own = combo.filter { owns[$0] == true }.sorted(), folded = combo.filter { owns[$0] == false }.sorted()
+                #expect(row.own.map(\.task.id).sorted() == own, "\(combo): lines of their own")
+                #expect(row.fold?.count == (folded.isEmpty ? nil : folded.count), "\(combo): the done line's count")
+                #expect(row.folded.map(\.task.id).sorted() == (open ? folded : []), "\(combo): under the done line")
+            }
+        }
+    }
+
     /// A first mate's computer that numbers each answer of Your asks; the sample home answers every other read.
     private final class Computer: PhoneSocket, @unchecked Sendable {
         private let home = PhoneSampleHome(), socket: PhoneSampleSocket, changes: [String]

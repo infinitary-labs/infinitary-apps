@@ -6,6 +6,9 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -44,6 +47,54 @@ class PhoneAskListTest {
                     else listOf(line["key"].text, line["mark"].text, line["note"].text, line["folded"].bool)
                 }
                 assertEquals("$ask: its lines", expected, row.own.map(::line) + fold + row.folded.map(::line))
+            }
+        }
+    }
+
+    /**
+     * Formal verification, bounded check. The rule, from the plan's words: "each task of an ask's own work shows once under
+     * it - on a line of its own while it is open or merged but not yet in your app, else counted in the one done fold,
+     * which lists it once when opened". Every ask of one to three tasks, each in one of eight states, with its fold closed
+     * and open; the Mac's rows pass the same check (`boardAsks.test.ts`).
+     */
+    @Test fun eachTaskOfAnAskShowsOnceForEveryAskOfUpToThreeTasks() {
+        /** A state's row on the recorded board, its release fact, and whether it keeps a line of its own. */
+        data class State(val name: String, val key: String, val fact: Map<String, Any?>?, val own: Boolean)
+        val states = listOf(
+            State("backlog", "INF-3104", null, true), State("queued", "INF-3102", null, true), State("working", "INF-3106", null, true),
+            State("finished", "INF-3103", null, false),
+            State("merged-in-app", "INF-3108", mapOf("kind" to "build", "holds" to true, "version" to "1", "lacking" to emptyList<String>()), false),
+            State("merged-not-in-app", "INF-3108", mapOf("kind" to "build", "holds" to false, "version" to "1", "lacking" to emptyList<String>()), true),
+            State("merged-tag", "INF-3108", mapOf("kind" to "tag", "tag" to "v1"), false),
+            State("merged-unread", "INF-3108", null, false),
+        )
+        val recorded = iosFixture("PhoneAskList.generated.json")["board"] as JsonObject
+        val placed = (0 until 3).flatMap { place -> states.map { "${it.name}-$place" to it } }
+        val tasks = placed.map { (id, state) ->
+            JsonObject((recorded["tasks"].list.single { it["key"].text == state.key } as JsonObject) + ("id" to JsonPrimitive(id)))
+        }
+        val combos = mutableListOf<List<String>>()
+        var last = listOf(emptyList<String>())
+        for (place in 0 until 3) {
+            last = last.flatMap { combo -> states.map { combo + "${it.name}-$place" } }
+            combos += last
+        }
+        assertEquals(8 + 64 + 512, combos.size)
+        val read = PhoneTaskAsks.read(StandInComputer.json(mapOf(
+            "seq" to 1, "tasks" to emptyList<Any>(),
+            "asks" to combos.map { mapOf("id" to it.joinToString(","), "at" to 1, "words" to "words", "taskIds" to it) },
+            "releases" to placed.filter { it.second.fact != null }.associate { it.first to it.second.fact },
+        )))
+        val board = PhoneBoard.read(JsonObject(recorded + ("tasks" to JsonArray(tasks))))
+        val owns = placed.associate { it.first to it.second.own }
+        for (open in listOf(false, true)) {
+            val rows = PhoneAskList(read, board, open = if (open) read.asks.map { it.id }.toSet() else emptySet()).rows
+            assertEquals(read.asks.map { it.id }, rows.map { it.id })
+            for ((row, combo) in rows.zip(combos)) {
+                val (own, folded) = combo.sorted().partition { owns.getValue(it) }
+                assertEquals("$combo: lines of their own", own, row.own.map { it.task.id }.sorted())
+                assertEquals("$combo: the done line's count", folded.size.takeIf { it > 0 }, row.fold?.count)
+                assertEquals("$combo: under the done line", if (open) folded else emptyList<String>(), row.folded.map { it.task.id }.sorted())
             }
         }
     }

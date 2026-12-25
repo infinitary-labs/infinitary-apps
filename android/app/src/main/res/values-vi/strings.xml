@@ -7954,7 +7954,7 @@
     <string name="settingsLiveVoiceReplaceKey">Thay khóa Gemini</string>
     <string name="settingsLiveVoiceShared">Trong lúc gọi, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến %1$s của %2$s. Âm thanh không bao giờ được giữ trên máy tính này.</string>
     <string name="settingsLiveVoiceSharedOpenrouter">Trong lúc gọi, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến OpenRouter, rồi OpenRouter chuyển tiếp đến %1$s của xAI. Âm thanh không bao giờ được giữ trên máy tính này.</string>
-    <string name="settingsLiveVoiceSpeakerAbout">%2$s %1$s</string>
+    <string name="settingsLiveVoiceSpeakerAbout">%2$s\u2003%1$s</string>
     <string name="settingsLiveVoiceSpeakerBreathy">nhiều hơi</string>
     <string name="settingsLiveVoiceSpeakerBreezy">thanh thoát</string>
     <string name="settingsLiveVoiceSpeakerBright">tươi sáng</string>

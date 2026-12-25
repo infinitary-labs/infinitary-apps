@@ -29,6 +29,36 @@ export function automaticCompaction(unservedTokens: number): SessionCompaction {
   return { ...SESSION_COMPACTION, maxContextTokens: SESSION_COMPACTION_TOKENS - unservedTokens };
 }
 
+/** The room the first mate keeps above its reload under Automatic (INF-17701's plan, the captain's pick). */
+export const FIRSTMATE_SUMMARY_ROOM_TOKENS = 250_000;
+
+/** The highest point Automatic gives the first mate, however large its reload (the same plan). */
+export const FIRSTMATE_SUMMARY_CEILING_TOKENS = 500_000;
+
+/**
+ * How far the first mate's point moves before a Claude conversation opens
+ * again to take it (the same plan): a reopen makes the next turn wait for the
+ * client to start.
+ */
+export const FIRSTMATE_SUMMARY_REOPEN_TOKENS = 25_000;
+
+/**
+ * Automatic's rule for the first mate, whose conversation starts each stretch
+ * with its whole context sent again: the `reload` measured after its last
+ * summary or fresh start plus a fixed room, so a large crew leaves as much
+ * room for work as a small one. `floor` is Automatic's rule for what the seat
+ * is served, which stands until a reload is measured and is never gone under.
+ */
+export function firstmateCompaction(
+  reload: number | undefined,
+  floor: SessionCompaction,
+): SessionCompaction {
+  const least = floor.maxContextTokens;
+  if (reload === undefined || least === undefined) return floor;
+  const point = Math.min(reload + FIRSTMATE_SUMMARY_ROOM_TOKENS, FIRSTMATE_SUMMARY_CEILING_TOKENS);
+  return { ...floor, maxContextTokens: Math.max(least, point) };
+}
+
 /**
  * The rule for the person's Settings choice: Automatic is the app's own rule
  * for what the session was served (`automatic`); a number is a ceiling that
@@ -54,4 +84,26 @@ export function compactionNow(
   compaction: SessionSpec["compaction"],
 ): SessionCompaction | undefined {
   return typeof compaction === "function" ? compaction() : compaction;
+}
+
+/**
+ * The tokens a rule lets a conversation reach on a model whose input price
+ * rises at `steps`: its ceiling, or the lowest step less `reserve` when that
+ * comes sooner. A step counts only when that trigger sits a reserve above
+ * `kept`, what a summary keeps; below it every request would summarize again.
+ */
+export function compactionTrigger(
+  compaction: SessionCompaction | undefined,
+  steps: readonly number[],
+  kept: number,
+  reserve: number,
+): number | undefined {
+  const below = compaction?.belowPriceStep
+    ? steps.filter((step) => step - reserve > kept + reserve)
+    : [];
+  const limits = [
+    ...(compaction?.maxContextTokens === undefined ? [] : [compaction.maxContextTokens]),
+    ...(below.length > 0 ? [Math.min(...below) - reserve] : []),
+  ];
+  return limits.length > 0 ? Math.min(...limits) : undefined;
 }

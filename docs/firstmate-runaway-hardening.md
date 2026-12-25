@@ -100,7 +100,7 @@ The first mate served commands (`docs/axi-commands.md`, "The first mate's comman
 Each then summarizes after the same work as a session served tools, and its smaller start holds on every call; a price step stays where it is, since it prices the tokens actually sent, and a session served tools, the first mate included, keeps 300,000.
 Four characters a token counts a schema's dense JSON as fewer tokens than a provider does, so the point never falls below where a session served tools would summarize.
 A number (150,000, 200,000, 300,000 or 500,000) is a ceiling that wins over price steps (the captain's answer on INF-6693's plan), the same for every session, and the row names the models on the person's accounts that charge more past it (`priceSteps`, Copilot's left out); "Each model's limit" states no rule, so Pi's own trigger applies (`summaryCompaction`).
-The first mate's seat and a crewmate at home read the setting at every prompt, so a changed point reaches a conversation already open at its next message; a Claude session takes it when it next attaches.
+The first mate's seat and a crewmate at home read the setting at every prompt, so a changed point reaches a conversation already open at its next message; a Claude session takes it when it next attaches, which for the first mate is its next turn ("The first mate's own point" below).
 A crewmate's open and each of its messages on a computer that runs work carry the rule as it stands (`compaction`, `summary-point.md`), so a changed point reaches it at its next message too; a message carrying none keeps the last rule, and a computer or home without that change keeps the app's own rule.
 The row is a native select, one Tab stop whose arrows and first letters pick a point; it is chosen now and then, so it adds no command (`docs/keyboard.md`, "A new feature"), and the phone shows no such row.
 The first mate changes it when asked through the `summary-point` action line (`src/shared/summaryPointActions.ts`), whose current value is the point and the price steps the row names.
@@ -141,3 +141,18 @@ That conversation is marked full (`TaskRuntime.contextSpent`): whatever next wak
 The wake says the conversation has to be replaced and names `update_task unstick restart`, which replaces it at once (`CrewRenewals.unstick`), and the crewmate's failure line on the feed, the task record and the stall card says it goes on in a new conversation (`crewProblem`), whatever words the provider used, since the failed turn's record keeps `contextOverflow` beside them; the first mate's own failure line keeps "try again", since its full conversation stays.
 Each fresh conversation waits for something to wake it, so a brief that alone overflows fails once per wake, never in a loop.
 The mark lives in memory: after an app restart the full conversation reopens unmarked, and its next overflow is recovered as a first one.
+
+### The first mate's own point
+
+Each stretch of the first mate's conversation starts with its whole context sent again, which grows with the crew, so under Automatic its point follows that size, the reload: the reload plus 250,000 tokens of room, never over 500,000 and never under the point its seat would have without it, 300,000 less what serving commands saves (`firstmateCompaction`).
+Crewmates have no crew to reload and keep the app's own rule; a number the person picked, a price step and a model's own window decide as they do for every session.
+`SeatSummaryPoint` (`src/core/orchestrator/seatSummaryPoint.ts`) owns the measure.
+The reload is what the first request after the whole context was read held, as the provider counted it (`SessionSpec.onRequestTokens`), and it is taken once after each summary and each fresh start.
+A restart, or a rewrite of the conversation's files, also sends the whole context again, on top of all the conversation already holds, so neither is measured.
+The reload is saved beside the conversation it was read in (`firstmate-reload`), so a restart keeps the point; a conversation that no reload was measured in, or a provider that reports no counts, keeps the floor.
+A larger reload raises the point at once.
+A smaller one lowers it only while the conversation is still under the lower point; past it, the earlier point holds until the next summary, so a smaller crew never makes an open conversation summarize sooner.
+Pi reads the point at each prompt.
+A running Claude client keeps the window it started with, so once the point is 25,000 tokens or more from the one the client runs under, a changed setting included, the seat lets go of the client between turns and the next turn starts it on the same conversation, which keeps what it read (`FirstmateSeat.admitTurn`).
+A reload near 500,000 leaves little room under the ceiling, and one past it would summarize at every turn, as one past 300,000 does for a session with no point of its own.
+`compaction.bounded.test.ts` holds the point's limits at every reload, `seatSummaryPoint.bounded.test.ts` its order of events, and `tests/e2e/firstmate-summary-point.spec.ts` the first mate on Claude and on Pi.

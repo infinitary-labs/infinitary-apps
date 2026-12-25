@@ -214,10 +214,13 @@ export class ContextDelivery {
     }
   }
 
-  /** The backend read the input with this digest: the model now holds what it carried. */
-  read(textSha256: string): void {
+  /**
+   * The backend read the input with this digest: the model now holds what it
+   * carried. True when that was the whole context.
+   */
+  read(textSha256: string): boolean {
     const offers = this.expected.get(textSha256);
-    if (!offers) return;
+    if (!offers) return false;
     this.expected.delete(textSha256);
     for (const offer of offers) {
       if (offer.complete) this.view = cloneView(offer.view);
@@ -225,6 +228,7 @@ export class ContextDelivery {
       // A change read after a reset is not a view: the next input stays complete.
       offer.onRead?.();
     }
+    return offers.some((offer) => offer.complete);
   }
 }
 

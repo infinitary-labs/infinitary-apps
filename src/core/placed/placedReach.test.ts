@@ -1608,9 +1608,14 @@ describe("a task that runs on a computer that runs work", () => {
     await expect.poll(() => home.devices.version(at.deviceId)).toBeUndefined();
     const requests = api.requests.length;
     expect(
-      await home.supervisor.steer.steerCrewmate("t-away", "Does it count long presses?", "firstmate", {
-        response: { mode: "expected" },
-      }),
+      await home.supervisor.steer.steerCrewmate(
+        "t-away",
+        "Does it count long presses?",
+        "firstmate",
+        {
+          response: { mode: "expected" },
+        },
+      ),
     ).toBe("recorded-held");
     const [request] = home.inbox.pendingResponses("t-away");
     expect(request?.body).toBe("Does it count long presses?");

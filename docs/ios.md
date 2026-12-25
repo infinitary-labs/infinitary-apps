@@ -957,6 +957,12 @@ and so does a pill that would leave the box's capsule under 104 points,
 or 200 during a call,
 as at a large text size on a narrow phone,
 where the pager stays under the card above a whole-width box (`PhoneLayout.besideRowFits`).
+While Swipe to decide holds a choice for Undo,
+the pill shows Undo with its ring between the chevrons and keeps its width,
+without the choice's name and "N new",
+which would not fit beside the box and would move the pager under the card as each choice lands;
+VoiceOver still says the choice,
+and why a choice was not sent takes the chevrons' room as well.
 At rest that box shows no photo glyph,
 no last turn and one line,
 its placeholder the short "Ask first mate",

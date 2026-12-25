@@ -160,6 +160,24 @@ class PhoneSwipeDrawsTest : PhoneScreenFixture() {
         assertEquals("the next card still takes a swipe", listOf("c-2" to "publish-2"), sent())
     }
 
+    /**
+     * The captain's "Short Undo with arrows: the card stays still". The bug: Undo with the choice's name was too wide to
+     * share the bottom row, so the pager went under the card, which shrank as a choice landed and grew back as it was sent.
+     */
+    @Test fun theCardAndTheBottomRowKeepTheirPlaceWhileUndoShows() {
+        joined(cards = 5)
+        fun places() = listOf(compose.onNodeWithTag("card-$shown").getBoundsInRoot()) +
+            listOf("card-pager-pill", "message-box").map { compose.onNodeWithTag(it, useUnmergedTree = true).getBoundsInRoot() }
+        val before = places()
+        swipe("c-1")
+        assertEquals("c-2", shown)
+        assertTrue(showing("swipe-undo"))
+        assertEquals("while Undo shows", before, places())
+        frames(HOLD_FRAMES) { false }
+        assertFalse(showing("swipe-undo"))
+        assertEquals("once the choice went", before, places())
+    }
+
     private enum class Step { Swipe, SwipeAsACardArrives, Undo }
 
     /**

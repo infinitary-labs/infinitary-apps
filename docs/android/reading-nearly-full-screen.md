@@ -66,6 +66,11 @@ while the reach line shows only the bottom row steps aside,
 and while the pill is away the card's bar shows the count.
 TalkBack and the other tools still get the rest row, the pill beside the short box.
 Where the pill would leave the box under 104 dp, as on a 320 dp phone with "N new", the pager stays under the card above a whole-width box (`BOX_LEAST`).
+While Swipe to decide holds a choice for Undo,
+the pill shows Undo with its ring between the chevrons and keeps its width (`HomeChrome.restingPager`),
+without the choice's name and "N new",
+so the card and the box stay where they are as a choice lands;
+TalkBack still says the choice.
 At rest with nothing typed the box draws no Send and the field no gap after its words,
 so the short hint reads whole beside a pill with "N new" on a 412 dp phone;
 on narrower phones,

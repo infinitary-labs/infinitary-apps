@@ -132,7 +132,7 @@ import XCTest
         try await until("the landing") { hand.held() == first && hand.rests() }
         XCTAssertNil(drawn["made"], "The landing made a pane")
         XCTAssertNil(drawn["web"], "The landing made a web view")
-        XCTAssertNil(drawn["workspace"], "The landing drew the whole workspace again")
+        XCTAssertNil(drawn["workspace"], "The landing drew the whole workspace again, as it does when Undo takes the pager off the bottom row")
         try await ready()
         XCTAssertEqual([drawn["made"], drawn["web"]], [1, 1], "A swipe makes one pane and one web view")
 

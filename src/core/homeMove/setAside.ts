@@ -13,7 +13,7 @@ import { hostEnv } from "../hostEnv";
 import { lstat, mkdir, pathExists, readdir, rename, rm } from "../plainFs";
 import { hostPlatform } from "../platform";
 import { sizeOf } from "../tasks/taskLeftovers";
-import { KEPT_JOBS_DIR } from "../tasks/taskStops";
+import { keptRoot } from "../tasks/taskStops";
 import { atUtilityQos } from "../utilityQos";
 import { arriveNeeds } from "./arriving";
 import { repairNeeds } from "./handOverRepair";
@@ -37,7 +37,7 @@ const WORK_DIR = "work";
  * hand-over has set both aside with the work, so a copy here can be the only
  * one.
  */
-const ASKED_TO_KEEP = ["kept-files", KEPT_JOBS_DIR];
+const ASKED_TO_KEEP = ["kept-files", keptRoot("tasks")];
 
 /** Whose computer the folder is on, as the process that lists it knows. */
 export type SetAsideHost = {

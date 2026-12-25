@@ -34,9 +34,6 @@ import type { LeftBehindHere } from "./leftBehind";
 
 export const STOPS_FILE_NAME = "stops.json";
 
-/** `keptRoot`'s own name, which it keeps in a work folder a move set aside. */
-export const KEPT_JOBS_DIR = "kept";
-
 /**
  * The folder beside a computer's task folders that holds the kept folders
  * of the jobs the captain asked to keep (docs/leftover-programs.md, "A job
@@ -44,7 +41,7 @@ export const KEPT_JOBS_DIR = "kept";
  * folder of a computer that runs work. No close and no retention removes it.
  */
 export function keptRoot(tasksDir: string): string {
-  return join(dirname(tasksDir), KEPT_JOBS_DIR);
+  return join(dirname(tasksDir), "kept");
 }
 
 /**

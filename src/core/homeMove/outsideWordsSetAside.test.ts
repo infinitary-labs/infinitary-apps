@@ -444,35 +444,66 @@ describe("Google content in the task folders set aside on a computer the first m
   });
 });
 
-describe("the Antigravity sign-in in a set-aside task folder", () => {
-  function signIns(homeData: string) {
+/**
+ * INF-17920: Google or X content "no longer stays in the Antigravity
+ * program's own conversation store: in a task's folder, open, closed or set
+ * aside, on every computer that runs work, or in the first mate's old
+ * firstmate/antigravity folder". Nothing opens these copies where they are,
+ * so each goes whole, its sign-in with it (INF-17476).
+ */
+describe("the Antigravity program's folder where nothing opens it", () => {
+  function stores(homeData: string) {
     const programs = PLACES.map((place) =>
       join(homeData, "moved-away/joined-1", place, TASK, "sessions/antigravity/antigravity-cli"),
     );
     for (const program of programs) {
       put(join(program, ANTIGRAVITY_TOKEN_FILE_NAME), "made-up token");
-      put(join(program, "conversations/c1.pb"), "conversation");
+      put(join(program, "conversations/c1.db"), "conversation");
+      put(join(program, "../../session-1.jsonl"), REPLY);
     }
-    return () => programs.map((program) => readdirSync(program));
+    return () => programs.map((program) => readdirSync(join(program, "../..")));
+  }
+  const RECORD_ONLY = PLACES.map(() => ["session-1.jsonl"]);
+
+  /** The first mate's old folder where it stood, and where a move set one aside. */
+  function firstmateStores(homeData: string) {
+    const conversation = "firstmate/antigravity/antigravity-cli/conversations/c1.db";
+    const files = [conversation, `moved-away/joined-1/${conversation}`].map((at) =>
+      put(join(homeData, at), "conversation"),
+    );
+    const beside = put(join(homeData, "firstmate/claude/s1.jsonl"), REPLY);
+    return () => ({ stores: files.map((file) => existsSync(file)), beside: existsSync(beside) });
   }
 
-  it("goes as the first mate's app starts, and the rest of the record stays", async () => {
+  it("goes as the first mate's app starts, and the app's own record stays", async () => {
     const at = home();
-    const left = signIns(at.homeData);
+    const left = stores(at.homeData);
     at.restart();
-    await expect.poll(left).toEqual(PLACES.map(() => ["conversations"]));
+    await expect.poll(left).toEqual(RECORD_ONLY);
+  });
+
+  it("goes from the first mate's old folder on both kinds of computer, and its other conversations stay", async () => {
+    const at = home();
+    const here = firstmateStores(at.homeData);
+    at.restart();
+    await expect.poll(here).toEqual({ stores: [false, false], beside: true });
+
+    const away = join(scratchDir("infinitary-set-aside-computer-"), "userData");
+    const there = firstmateStores(away);
+    setAsideWordsOnWork(join(away, "work"), () => {});
+    await expect.poll(there).toEqual({ stores: [false, false], beside: true });
   });
 
   it("goes as the work run starts on a computer the first mate left, unless a first mate lives there", async () => {
     const away = join(scratchDir("infinitary-set-aside-computer-"), "userData");
-    const left = signIns(away);
+    const left = stores(away);
     const lived = join(scratchDir("infinitary-set-aside-computer-"), "userData");
-    const stays = signIns(lived);
+    const stays = stores(lived);
     put(join(lived, "firstmate.db"), "");
     setAsideWordsOnWork(join(lived, "work"), () => {}, NO_CLIENT);
     setAsideWordsOnWork(join(away, "work"), () => {}, NO_CLIENT);
-    await expect.poll(left).toEqual(PLACES.map(() => ["conversations"]));
-    expect(stays()).toEqual(PLACES.map(() => [ANTIGRAVITY_TOKEN_FILE_NAME, "conversations"]));
+    await expect.poll(left).toEqual(RECORD_ONLY);
+    expect(stays()).toEqual(PLACES.map(() => ["antigravity", "session-1.jsonl"]));
   });
 
   it("is never reached through a linked folder", async () => {
@@ -482,10 +513,10 @@ describe("the Antigravity sign-in in a set-aside task folder", () => {
       join(account, "sessions/antigravity/antigravity-cli", ANTIGRAVITY_TOKEN_FILE_NAME),
       "made-up token",
     );
-    const left = signIns(at.homeData);
+    const left = stores(at.homeData);
     symlinkSync(account, join(at.homeData, "moved-away/joined-1/crewmates/linked"), "dir");
     at.restart();
-    await expect.poll(left).toEqual(PLACES.map(() => ["conversations"]));
+    await expect.poll(left).toEqual(RECORD_ONLY);
     expect(existsSync(token)).toBe(true);
   });
 });

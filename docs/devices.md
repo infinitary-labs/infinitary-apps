@@ -1452,8 +1452,8 @@ The files command refuses the entire set-aside folder (`docs/files.md`, "What is
 In what is set aside there,
 and in the Claude client's files the first mate and its crew left on that computer,
 words from outside still go once they are past their days or the captain deletes them,
-and the task folders' Antigravity sign-ins go at the next start (`docs/task-retention.md`,
-"Words from outside" and "A closed task's leftover files").
+and the Antigravity program's own folder goes at the next start (`docs/task-retention.md`,
+"Words from outside" and "The Antigravity program's own conversations").
 
 ### The computer it leaves
 

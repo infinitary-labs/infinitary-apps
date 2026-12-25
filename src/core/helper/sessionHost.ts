@@ -20,6 +20,7 @@ import {
   dueAmong,
   dueRule,
   removeSavedFiles,
+  storeDue,
 } from "../integrations";
 import type { JobExit } from "../jobs/jobManager";
 import { crewmateResumeToken } from "../orchestrator/crewSession";
@@ -624,7 +625,9 @@ export class SessionHost {
    * stays in memory, and opened again from them as the home opened it.
    * The files from outside it names go from the hand-over folder first,
    * whatever the conversation is doing, and one that stays holds up none of
-   * its words (`outside-files-stay.md`).
+   * its words (`outside-files-stay.md`). The Antigravity program's own store
+   * goes whole when the home or the text here says it holds some; that
+   * conversation is left for its home to open anew.
    */
   private async deleteOutside(
     held: Held,
@@ -659,10 +662,15 @@ export class SessionHost {
       { dir: folders.sessions, ...(token ? { token } : {}) },
       claude ? await ClaudeFiles.list(claude) : undefined,
     );
-    const { due, unread } = await dueAmong(files, rule, asked.legacy);
+    const { due: found, unread } = await dueAmong(files, rule, asked.legacy);
+    const { store, due } =
+      asked.store === undefined
+        ? { due: found }
+        : await storeDue(folders.sessions, found, asked.store && !held.storeWent);
     // i18n-exempt: a line in this computer's own log, read in English like its others
     if (unread.length > 0) this.log(`${held.task}'s words from outside: ${unread.join("; ")}`);
-    if (due.length === 0) return { status: unread.length > 0 ? "waiting" : "unchanged", files: [] };
+    if (!store && due.length === 0)
+      return { status: unread.length > 0 ? "waiting" : "unchanged", files: [] };
     // A turn may have started while the files were read.
     if (conversationWorking(this.facts(held))) return { status: "waiting", files: [] };
     const session = held.session;
@@ -671,6 +679,8 @@ export class SessionHost {
         ? { spec: held.spec, resume: crewmateResumeToken(session.resume()), renewal: held.renewal }
         : undefined;
     if (session) await this.releaseConversation(held);
+    // Before the text that says it is due: what cannot go now is found due again.
+    if (store) await this.options.tasks.removeProgramStore(held.task);
     const { changed, replaced, finished } = await rewriteSessionRecords(
       folders.sessions,
       due,
@@ -679,7 +689,10 @@ export class SessionHost {
     );
     // A file it could not read, or that was written again each time its replacement was, keeps its words until the home asks again.
     const status =
-      !finished || unread.length > 0 ? "waiting" : replaced > 0 ? "changed" : "unchanged";
+      !finished || unread.length > 0 ? "waiting" : store || replaced > 0 ? "changed" : "unchanged";
+    held.storeWent = status === "waiting" && (store !== undefined || held.storeWent === true);
+    // Its home opens it anew itself.
+    if (store) return { status, files: changed, storeWent: true };
     let state: PlacedState | undefined;
     // The home opens it again itself, after routing it (`reattach-only-open.md`).
     if (reopen && asked.holdReopen) {

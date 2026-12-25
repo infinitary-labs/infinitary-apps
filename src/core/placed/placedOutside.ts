@@ -1,5 +1,6 @@
 import { OUTSIDE_FILES_STAY_CHANGE } from "@shared/savedOutsideData";
 import { type WorkOrderResponse, workOrders } from "@shared/work";
+import { crewStore, removeStore, standsStore } from "../antigravity/antigravityHomes";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import {
@@ -13,6 +14,9 @@ import { type PlacedHost, REATTACH_ONLY_OPEN } from "./crewMachines";
 import type { PlacedSession } from "./placedSession";
 import { heldSession, type Placed } from "./placedState";
 import type { WorkDevices } from "./workDevices";
+
+/** Computers that remove the Antigravity program's own store with its due words (`antigravity-store-goes.md`). */
+const ANTIGRAVITY_STORE_GOES = contractChange("antigravity-store-goes");
 
 /**
  * The words from outside a crewmate's conversation on a computer that runs
@@ -55,7 +59,11 @@ export type OutsideReach = {
  * are files from outside due in its hand-over folder there. A computer out
  * of reach or without the change, or an open there unanswered, waits for
  * a later pass, as one does while the list cannot be read; one no longer
- * on the list leaves this Mac's copy to the caller (`gone`). This Mac opens the conversation again, routed, or, on
+ * on the list leaves this Mac's copy to the caller (`gone`). The Antigravity
+ * program's own store there goes whole when `store` or the text says it holds
+ * some; a computer without that change sends its store home, so one that
+ * stands here says it has one to wait for. This Mac opens the conversation
+ * again, routed, or, on
  * an older computer that opens it by itself, lets its own go first. A file
  * that computer could not remove, or was not asked to, is in the answer's
  * `stays`. With `filesOnly` it is asked for the files alone, whatever the
@@ -67,7 +75,7 @@ export type OutsideReach = {
 export async function deleteOutside(
   reach: OutsideReach,
   record: TaskRecord,
-  due: OutsideDue,
+  due: OutsideDue & { store?: boolean },
   files: readonly string[] = [],
   filesOnly = false,
 ): Promise<PlacedOutsideVisit> {
@@ -87,7 +95,7 @@ export async function deleteOutside(
   if (!reach.devices.inReach(deviceId)) return { computer, until: "reach" };
   if (!reach.devices.takesCurrentWork(deviceId)) return { computer, until: "update" };
   if (files.length > 0 && !reach.takesOutsideFiles(deviceId)) return { computer, until: "update" };
-  const ask = async (how: { holdReopen?: true; filesOnly?: true }) =>
+  const ask = async (how: { holdReopen?: true; filesOnly?: true; store?: boolean }) =>
     workOrders["inf:session:delete-outside"].response.parse(
       await reach.devices.ask(deviceId, "inf:session:delete-outside", [
         {
@@ -113,6 +121,9 @@ export async function deleteOutside(
       throw caught;
     }
   }
+  const storeGoes = reach.listsChange(deviceId, ANTIGRAVITY_STORE_GOES);
+  const storeHere = crewStore(placed.record.dir);
+  if (!storeGoes && (await standsStore(storeHere))) return { computer, until: "update" };
   // An open there unanswered, or one here not yet accepted (still refused), is not to let go.
   const [live, refused] = [heldSession(placed), reach.refusedHeld(placed.task)];
   if (placed.asking > 0 || placed.adopting || placed.cleaning || (live && refused))
@@ -134,7 +145,10 @@ export async function deleteOutside(
   let lost: unknown;
   try {
     // The home opens it again after routing it (`reattach-only-open.md`).
-    answer = await ask(older ? {} : { holdReopen: true });
+    answer = await ask({
+      ...(storeGoes ? { store: due.store === true } : {}),
+      ...(older ? {} : { holdReopen: true }),
+    });
   } catch (caught) {
     lost = caught;
   }
@@ -142,11 +156,17 @@ export async function deleteOutside(
   answered();
   // A reopen asked meanwhile, which waited for this answer, is the one that opens it again.
   const session = older || placed.adopting ? undefined : heldSession(placed);
+  // Its store went, so it starts over: only an ordinary open, at its next words, sees that and
+  // tells the crewmate what it was doing (`carryRestart`).
+  if (session && answer?.storeWent) {
+    placed.reopening = Promise.resolve(false);
+    reach.host()?.letGo?.(placed.task);
+  }
   // Let go of there or not known: this Mac opens it again, routed; words given back then go.
-  if (session && (!answer || answer.reopen || answer.status === "changed"))
+  else if (session && (!answer || answer.reopen || answer.status === "changed"))
     void reach.reopen(placed, session, deviceId).then(() => reach.host()?.caughtUp([placed.task]));
   if (placed.reopening === held) placed.reopening = before;
-  cleaned(placed.reopening ?? true);
+  cleaned(session && answer?.storeWent ? false : (placed.reopening ?? true));
   // A wait for that computer's update ends: what it holds is refused now.
   if (older) reach.host()?.caughtUp([placed.task]);
   if (!answer) {
@@ -154,9 +174,11 @@ export async function deleteOutside(
     throw lost;
   }
   if (answer.status === "waiting") return staying("waiting", answer.stays);
+  // This Mac's copy of the store, from before that computer left it out of what it sends.
+  const stood = await removeStore(storeHere);
   const copied = await placed.record.replaceDue(answer.files, rule, due.legacy);
   if (copied.short) return staying("waiting", answer.stays);
-  const changed = answer.status === "changed" || answers > 0 || copied.any;
+  const changed = answer.status === "changed" || stood || answers > 0 || copied.any;
   return staying(changed ? "changed" : "unchanged", answer.stays);
 }
 

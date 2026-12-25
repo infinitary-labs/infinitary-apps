@@ -1,0 +1,288 @@
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join } from "node:path";
+import { GOOGLE_DATA_KEPT } from "@shared/integrations";
+import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
+import { EARLIER_DELETED_NOTES, outsideDataDeletedNote } from "@shared/savedOutsideData";
+import { X_CONTENT, X_DATA_FENCE, X_DATA_KEPT_DAYS } from "@shared/x";
+import Database from "better-sqlite3";
+import { describe, expect, it } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { appPathsFor, crewmateSessionsDir } from "../paths";
+import { openInMemoryDatabase } from "../storage/db";
+import { seedTask } from "../tasks/seedTask";
+import { TaskService } from "../tasks/taskService";
+import { OutsideReads } from "./outsideReads";
+import { type PlacedOutsideVisit, SavedOutsideData } from "./savedOutsideData";
+
+/**
+ * INF-17920: "Google or X content past its days, or deleted by the person,
+ * no longer stays in the Antigravity program's own conversation store". Its
+ * databases are never read or edited, so a store holding due words goes
+ * whole, and that task's next turn starts a new conversation.
+ *
+ * Each store is made up in the shape a real one has: a SQLite file with the
+ * program's own tables and page settings, and its text files beside it.
+ */
+
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+const READ_AT = Date.UTC(2026, 10, 1, 12, 20);
+const ID = "11111111-2222-4333-8444-555555555555";
+const GOOGLE = "The invoice 2214 for the October shoot is due by Nov 4";
+const X = "Shipping the new studio lamp on Tuesday, preorders open";
+const REPLY = "I answered Lena.";
+const NOTE = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
+
+function filesUnder(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    return entry.isDirectory() ? filesUnder(path) : [path];
+  });
+}
+
+/** Every file under a folder whose bytes hold these words, databases included. */
+const holding = (dir: string, words: string) =>
+  filesUnder(dir).filter((file) => readFileSync(file).includes(words));
+
+const google = (at = READ_AT) =>
+  fencedAnswer(GOOGLE, { label: GOOGLE_DATA_FENCE, value: "00aa11bb22cc33dd", at });
+const fromX = (at = READ_AT) =>
+  fencedAnswer(X, { label: X_DATA_FENCE, value: "44ee55ff66aa77bb", at });
+
+function world() {
+  const paths = appPathsFor(join(scratchDir("infinitary-program-store-"), "userData"));
+  const clock = { now: READ_AT + DAY };
+  const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
+  seedTask(tasks, { id: "t-lena", title: "Answer Lena", status: "idle" });
+  const busy = new Set<string>();
+  const released: string[] = [];
+  const placed: { asked: { task: string; store: boolean }[]; answers: PlacedOutsideVisit[] } = {
+    asked: [],
+    answers: [],
+  };
+  const start = () => {
+    const reads = new OutsideReads(paths.integrationsDir);
+    const saved = new SavedOutsideData({
+      paths,
+      reads,
+      task: (id) => tasks.get(id),
+      tasks: () => tasks.list(),
+      kept: () => [
+        { label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT },
+        { label: X_DATA_FENCE, days: X_DATA_KEPT_DAYS, what: X_CONTENT },
+      ],
+      legacy: () => [],
+      claudeConfigDirs: () => [],
+      firstmateClaudeSessions: () => [],
+      conversations: {
+        busy: (reader) => busy.has(reader),
+        release: async (reader) => {
+          released.push(reader);
+          return true;
+        },
+        held: () => false,
+      },
+      placed: async ({ id }, { store }) => {
+        placed.asked.push({ task: id, store });
+        return placed.answers.shift() ?? "unchanged";
+      },
+      runs: { rewrite: () => 0 },
+      inbox: { rewrite: () => 0 },
+      now: () => clock.now,
+      log: () => {},
+    });
+    return { reads, saved };
+  };
+  /** What a crewmate on Antigravity saved once it was handed `text`: the app's record and the program's store. */
+  const conversation = (text: string, task = "t-lena") => {
+    const sessions = crewmateSessionsDir(paths, task);
+    const program = join(sessions, "antigravity", "antigravity-cli");
+    const output = join(program, "brain", ID, ".system_generated/steps/3/output.txt");
+    const store = join(program, "conversations", `${ID}.db`);
+    mkdirSync(dirname(output), { recursive: true });
+    mkdirSync(dirname(store), { recursive: true });
+    const message = (role: string, words: string) =>
+      `${JSON.stringify({ type: "message", timestamp: new Date(READ_AT).toISOString(), message: { role, content: [{ type: "text", text: words }] } })}\n`;
+    const record = join(sessions, `${ID}.jsonl`);
+    writeFileSync(record, message("toolResult", text) + message("assistant", REPLY));
+    writeFileSync(output, text);
+    const db = new Database(store);
+    db.pragma("page_size = 32768");
+    db.pragma("journal_mode = WAL");
+    db.exec(
+      "CREATE TABLE steps (idx integer PRIMARY KEY, step_type integer NOT NULL, step_payload blob)",
+    );
+    db.prepare("INSERT INTO steps VALUES (3, 132, ?)").run(Buffer.from(text));
+    db.close();
+    for (const file of filesUnder(sessions)) utimesSync(file, READ_AT / 1000, READ_AT / 1000);
+    return { sessions, record, store, program: join(sessions, "antigravity") };
+  };
+  return { ...start(), paths, clock, tasks, busy, released, placed, conversation, restart: start };
+}
+
+describe("the Antigravity program's store of an open task", () => {
+  it("goes whole once Google's and X's words in it are 30 days old, and the app's own record stays", async () => {
+    const w = world();
+    const at = w.conversation(`${google()}\n${fromX()}`);
+    w.reads.note("t-lena", READ_AT);
+
+    w.clock.now = READ_AT + 30 * DAY - HOUR;
+    await w.saved.sweep();
+    expect(existsSync(at.store)).toBe(true);
+    expect(w.released).toEqual([]);
+
+    w.clock.now = READ_AT + 30 * DAY + HOUR;
+    await w.saved.sweep();
+    expect(existsSync(at.program)).toBe(false);
+    expect(holding(w.paths.userData, GOOGLE)).toEqual([]);
+    expect(holding(w.paths.userData, X)).toEqual([]);
+    expect(readFileSync(at.record, "utf8")).toContain(NOTE);
+    expect(readFileSync(at.record, "utf8")).toContain(REPLY);
+    expect(w.released).toEqual(["t-lena"]);
+  });
+
+  it("goes at once when the person deletes the words, of one kind or of all, and is counted", async () => {
+    for (const label of [undefined, X_DATA_FENCE]) {
+      const w = world();
+      const at = w.conversation(fromX());
+      w.reads.note("t-lena", READ_AT);
+      expect(await w.saved.deleteNow(label)).toEqual({ conversations: 1, waiting: 0 });
+      expect(existsSync(at.program)).toBe(false);
+      expect(holding(w.paths.userData, X)).toEqual([]);
+    }
+  });
+
+  // The program can cut or drop a text file its database still holds whole.
+  it("goes on the ledger's word alone when no text file holds the words", async () => {
+    const w = world();
+    const at = w.conversation(google());
+    writeFileSync(at.record, "");
+    for (const file of holding(join(at.program, "antigravity-cli/brain"), GOOGLE))
+      writeFileSync(file, "");
+    w.reads.note("t-lena", READ_AT);
+    w.clock.now = READ_AT + 31 * DAY;
+    await w.saved.sweep();
+    expect(holding(w.paths.userData, GOOGLE)).toEqual([]);
+  });
+
+  it("stays through every delete and sweep when it holds none of the words", async () => {
+    const w = world();
+    const at = w.conversation("The print proof is aligned.");
+    w.busy.add("t-lena");
+    expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    w.busy.clear();
+    w.clock.now += 31 * DAY;
+    await w.saved.sweep();
+    expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 0 });
+    expect(existsSync(at.store)).toBe(true);
+    expect(w.released).toEqual([]);
+  });
+
+  it("stays when only another kind's words are deleted", async () => {
+    const w = world();
+    const at = w.conversation(google());
+    w.reads.note("t-lena", READ_AT);
+    await w.saved.deleteNow(X_DATA_FENCE);
+    expect(existsSync(at.store)).toBe(true);
+  });
+
+  it("waits for a turn under way, then goes", async () => {
+    const w = world();
+    const at = w.conversation(google());
+    w.reads.note("t-lena", READ_AT);
+    w.busy.add("t-lena");
+    expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
+    expect(existsSync(at.store)).toBe(true);
+    w.busy.clear();
+    w.clock.now += 60_000;
+    await w.saved.sweep();
+    expect(existsSync(at.program)).toBe(false);
+  });
+
+  // One working day's reads come due an hour at a time.
+  it("goes once for reads of several hours, and the conversation begun since stays, after a restart too", async () => {
+    const w = world();
+    w.conversation(google());
+    for (const hours of [0, 1, 2]) w.reads.note("t-lena", READ_AT + hours * HOUR);
+    w.clock.now = READ_AT + 30 * DAY + HOUR;
+    await w.saved.sweep();
+    const next = w.conversation("The print proof is aligned.");
+    w.clock.now += HOUR;
+    await w.saved.sweep();
+    w.clock.now += HOUR;
+    await w.restart().saved.sweep();
+    expect(existsSync(next.store)).toBe(true);
+    expect(w.released).toEqual(["t-lena"]);
+  });
+});
+
+describe("a store whose text an earlier version had already cleaned", () => {
+  it("goes at the first pass, once, and one with no note in its text stays", async () => {
+    for (const note of [NOTE, ...EARLIER_DELETED_NOTES]) {
+      const w = world();
+      seedTask(w.tasks, { id: "t-other", title: "Align the proof", status: "idle" });
+      const cleaned = w.conversation(note);
+      const other = w.conversation("The print proof is aligned.", "t-other");
+      await w.saved.sweep();
+      expect(existsSync(cleaned.program)).toBe(false);
+      expect(existsSync(other.store)).toBe(true);
+
+      // The new conversation reads the note in the record the app points it to.
+      const next = w.conversation(note);
+      w.clock.now += 40 * DAY;
+      await w.restart().saved.sweep();
+      expect(existsSync(next.store)).toBe(true);
+    }
+  });
+});
+
+describe("the store of a task on a computer that runs work", () => {
+  it("is that computer's to remove, asked until it answers and then no more", async () => {
+    const w = world();
+    seedTask(w.tasks, {
+      id: "t-there",
+      title: "Answer Lena there",
+      status: "running",
+      deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
+    });
+    for (const hours of [0, 1]) w.reads.note("t-there", READ_AT + hours * HOUR);
+    w.clock.now = READ_AT + 30 * DAY + HOUR;
+    w.placed.answers.push({ computer: "Mac mini", until: "update" }, "waiting", "changed");
+    for (let pass = 0; pass < 3; pass += 1) {
+      await w.saved.sweep();
+      w.clock.now += 60_000;
+    }
+    // The next hour's words are due too, and the store that held them is gone.
+    w.clock.now += HOUR;
+    await w.saved.sweep();
+    expect(w.placed.asked).toEqual([
+      { task: "t-there", store: true },
+      { task: "t-there", store: true },
+      { task: "t-there", store: true },
+      { task: "t-there", store: false },
+    ]);
+  });
+
+  it("goes from this computer's copy once that computer is no longer on the list", async () => {
+    const w = world();
+    seedTask(w.tasks, {
+      id: "t-gone",
+      title: "Answer Lena there",
+      status: "running",
+      deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
+    });
+    const at = w.conversation(google(), "t-gone");
+    w.reads.note("t-gone", READ_AT);
+    w.placed.answers.push("gone");
+    w.clock.now = READ_AT + 31 * DAY;
+    await w.saved.sweep();
+    expect(existsSync(at.program)).toBe(false);
+  });
+});

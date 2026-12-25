@@ -1,5 +1,5 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fenced } from "@shared/outsideData";
 import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it, vi } from "vitest";
@@ -42,6 +42,11 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 placedWorldHooks({ now: Date.now, reset: () => {} });
+
+/** What a computer from before it removed the Antigravity program's store lists. */
+const BEFORE_STORE_GOES = CONTRACT_CHANGES.names.filter(
+  (name) => name !== "antigravity-store-goes",
+);
 
 /** That computer signed in to two Codex accounts, one serving the starter and one GPT-6 Sol. */
 const SOL = { provider: "openai-codex", id: "gpt-6-sol" };
@@ -1161,6 +1166,54 @@ describe("reopening after a work computer restarts, when the task's model left e
     expect(said(api.requests.at(-1))).toContain(DUE_NOTE);
     expect(said(api.requests.at(-1))).not.toContain(SECRET);
   });
+
+  // INF-17920: the Antigravity program's store there goes with its due words, on this
+  // Mac's word alone too, and the conversation is opened anew by the next words, never
+  // reopened under this Mac, which could not tell that it started over. A computer that
+  // cannot do that yet follows once it is updated.
+  it.each([
+    { computer: "current", changes: undefined, words: true },
+    { computer: "current, on this Mac's word alone", changes: undefined, words: false },
+    { computer: "older", changes: BEFORE_STORE_GOES, words: true },
+  ])(
+    "removes the program's store on a $computer computer, or waits for its update",
+    async ({ changes, words }) => {
+      const at = await world(undefined, changes ? { changes } : {});
+      const taskId = "t-store";
+      model([
+        { text: words ? `Read: ${fenced(SECRET, OLD_READ)}` : "Read it." },
+        { text: "It was answered." },
+      ]);
+      await at.start(taskId);
+      const home = at.home();
+      await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
+      const stores = [at.folders(taskId).sessions, crewmateSessionsDir(home.paths, taskId)].map(
+        (sessions) => join(sessions, "antigravity/antigravity-cli/conversations/c1.db"),
+      );
+      for (const store of stores) {
+        mkdirSync(dirname(store), { recursive: true });
+        writeFileSync(store, SECRET);
+      }
+      const record = home.tasks.get(taskId);
+      if (!record) throw new Error("no task record");
+      const asked = recordAsks(home);
+      const due = { ...DUE, store: true };
+
+      if (changes) {
+        expect(await home.placed.deleteOutside(record, due)).toMatchObject({ until: "update" });
+        expect(stores.map((store) => existsSync(store))).toEqual([true, true]);
+        expect(asked).toEqual([]);
+        return;
+      }
+      expect(await home.placed.deleteOutside(record, due)).toBe("changed");
+      expect(filesHolding(at.folders(taskId).root, SECRET)).toEqual([]);
+      expect(filesHolding(crewmateSessionsDir(home.paths, taskId), SECRET)).toEqual([]);
+      expect(asked.map((ask) => ask.channel)).not.toContain("inf:session:open");
+
+      await home.supervisor.steer.steerCrewmate(taskId, "What did it say?", "captain");
+      await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("It was answered.");
+    },
+  );
 
   // INF-5438 round 14 findings 2 and 4: an open there still unanswered when a
   // cleanup comes due could give this Mac a conversation the cleanup lets go,

@@ -9,7 +9,11 @@ Every Antigravity touchpoint stays behind `src/core/antigravity/`.
 Antigravity's catalog roles are crewmates only (`roles: ["crewmate"]`, `src/shared/providers.ts`), and its backend has no first mate seat (`SEAT_BINDINGS`, `flagship.ts`): its chip sits under crew only, and routing never offers its models to the first mate.
 A first mate saved on an Antigravity model moves at the next start to the automatic pick among the other subscriptions, which is saved; one card names the new model and offers Settings (`firstmateCrewOnlyCard`), and the first turn gets the seat-moved wake with the digest of the recent turns (`FirstmateSeat.leaveCrewOnly`).
 With no other subscription that can run the first mate, the first-launch screen asks for one.
-The saved conversation id (`firstmate-antigravity-session`) and folder (`firstmate/antigravity`) stay until Forget removes them with the first mate's other transcripts.
+The saved conversation id (`firstmate-antigravity-session`) stays until Forget removes it with the first mate's other transcripts.
+The folder it kept (`firstmate/antigravity`) goes at the next start,
+since nothing opens it and it may hold words from outside past their days (`removeLeftStores`,
+`docs/task-retention.md`,
+"The Antigravity program's own conversations").
 
 An earlier version turned Antigravity off for every person and asked each saved sign-in to move on a card; that card comes down once Antigravity is on again (`syncComingSoonCards`, docs/architecture.md, "Provider set").
 
@@ -115,7 +119,7 @@ So under an administrator's `disableRepositorySkills` key the factory starts no 
 ## The record
 
 The app keeps its own record of each conversation in the Pi session dialect (`antigravityRecord.ts`), so every reader of a rolling session reads it through `src/core/storage/sessionReader.ts` with nothing of its own.
-It never reads the program's own conversation store.
+It never reads the program's own conversation store, nor edits it: words from outside in it go only with the whole folder (`docs/task-retention.md`, "The Antigravity program's own conversations").
 The task keeps the conversation's id as its resume token, `antigravity:<id>`, so a Claude conversation's id never reopens as an Antigravity one.
 The record file is named by the id without its prefix, `<id>.jsonl` in the task's sessions folder, and the task names that file (`recordNameOf`, `src/core/session/session.ts`).
 

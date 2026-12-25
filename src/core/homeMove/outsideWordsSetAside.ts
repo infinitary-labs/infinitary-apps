@@ -33,12 +33,7 @@ import {
   type SetAsideRecord,
   setAsideRecords,
 } from "./setAsideRecords";
-import {
-  foldersIn,
-  removeSetAsideSignIns,
-  type SetAsideTask,
-  setAsideTasks,
-} from "./setAsideTasks";
+import { foldersIn, removeLeftStores, type SetAsideTask, setAsideTasks } from "./setAsideTasks";
 
 /**
  * What the last pass read, under `moved-away/` beside the moves' folders and
@@ -346,8 +341,8 @@ function cleansSetAside(workDir: string): boolean {
 
 /**
  * What is set aside on a computer that runs work, such as the one a first
- * mate left: the task folders' sign-ins go as its run starts, and their words from
- * outside when the home sends `inf:computer:set-aside-words`.
+ * mate left: the Antigravity program's folders go as its run starts, and the
+ * words from outside when the home sends `inf:computer:set-aside-words`.
  */
 export function setAsideWordsOnWork(
   workDir: string,
@@ -359,7 +354,7 @@ export function setAsideWordsOnWork(
     ...client,
     firstMateHere: () => !cleansSetAside(workDir),
   });
-  if (cleansSetAside(workDir)) void removeSetAsideSignIns(homeData);
+  if (cleansSetAside(workDir)) void removeLeftStores(homeData, log);
   return async (args) => {
     const [due] = setAsideWordsOrders[SET_ASIDE_WORDS_ORDER].request.parse(args);
     return { tasks: cleansSetAside(workDir) ? await words.delete(due) : [] };

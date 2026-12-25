@@ -1385,7 +1385,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   /** The words from outside a task's conversation there holds, once due (`placedOutside.ts`). */
   deleteOutside(
     record: TaskRecord,
-    due: OutsideDue,
+    due: OutsideDue & { store?: boolean },
     files: readonly string[] = [],
     filesOnly = false,
   ): Promise<PlacedOutsideVisit> {

@@ -87,15 +87,7 @@ A task on another computer loses them on both sides: the home's copy at the pass
 The first pass after start-up reads every close a week old, so it also clears what earlier versions left.
 A task held by live work keeps them until the pass that clears its other leftovers.
 
-The Antigravity sign-in goes sooner: at the close, once the task's programs have ended, the temporary folder's pass below removes any file at `antigravity/antigravity-cli/antigravity-oauth-token` or `antigravity-oauth-token-unified` in `sessions/` (`removeCrewSignIns` in `src/core/antigravity/antigravityHomes.ts`), and its first pass after start-up does so for every closed task, which clears what earlier versions left.
-That is a run's link to the account's token, or the token a work computer's copy brought home before that computer's copy left it out (`docs/helper.md`, "The record's copy"); nothing reads either once no program runs, a run makes its link anew when it starts, and a link goes as a link.
-A program folder that is itself a link, as earlier versions made `antigravity-cli`, leads to the account's own folder and is left alone, and an open task's sign-in stays for the run that may still use it.
-In a task folder a move or a join set aside,
-an open task's sign-in goes too,
-since no run opens that folder where it is,
-and one an undone move puts back gets its link anew when its task runs (`removeSetAsideSignIns`,
-`src/core/homeMove/setAsideTasks.ts`).
-The first mate's app removes those on its own computer as it starts, and a work run does on a computer where no first mate lives, such as the one a first mate left.
+The Antigravity program's own folder in `sessions/` goes sooner, at the close ("The Antigravity program's own conversations" below).
 
 `ClosedTaskFiles` runs one pass at start-up, once an hour on the shared ticker, each time a task closes, and when a work computer comes back into reach.
 A close can free the tasks it held, and the hourly pass lets a continuously running app cross the week without another close.
@@ -395,6 +387,86 @@ so each start of the work there removes what they left (`removeEarlierCommandOut
 and `src/core/jobs/jobManager.test.ts` every kind of command that can outlive its task.
 `src/core/placed/placedJobs.test.ts` runs a purge over a task on another computer, with a command still running there.
 
+## The Antigravity program's own conversations
+
+An Antigravity crewmate's program keeps its conversations in a folder of its own in the task's record,
+`sessions/antigravity/` (`crewStore`,
+`src/core/antigravity/antigravityHomes.ts`):
+a SQLite database for each,
+with text files and pictures beside it.
+The databases hold every word the crewmate read,
+in a format Google does not publish,
+and an edited row leaves its old words in the file.
+So nothing edits or reads them,
+and words from outside leave them only with the whole folder (`removeStore`).
+The app's own record of the conversation, `sessions/<id>.jsonl`, always stays.
+
+- A closed task's goes at the close,
+  once the task's programs have ended,
+  with the sign-in it holds or links to:
+  a closed task resumes no conversation.
+  The temporary folder's pass below removes it,
+  and its first pass after start-up does so for every closed task,
+  which clears what earlier versions left.
+  A computer that runs work removes its own at `inf:session:clean-temp`,
+  and that of every task closed there as its work starts.
+  It goes whatever the person keeps of a closed task's working files.
+- An open task's goes when words from outside in it are due,
+  by their days or by a delete ("Words from outside" below).
+  The conversation is let go of between turns first,
+  and the folder moves into `worktree-trash/` in one rename,
+  so a quit leaves it as it was or gone.
+  The task's next turn starts a new conversation,
+  which hears that the earlier one could not be reopened,
+  its brief, and where the app's own record of it is (`crewmateRestartText`).
+- Those that nothing opens go at the next start (`removeLeftStores`,
+  `src/core/homeMove/setAsideTasks.ts`):
+  every task folder a move or a join set aside,
+  an open task's too,
+  and `firstmate/antigravity`,
+  from when the first mate could run on Antigravity,
+  where it stands and where a move set it aside.
+  The first mate's app removes those on its own computer,
+  and a work run does on a computer where no first mate lives, such as the one a first mate left.
+  A task that an undone move puts back starts a new conversation.
+
+A folder that is itself a link is left alone,
+and a link inside one goes as a link,
+so an account's own folder and sign-in are never reached.
+A folder that cannot go yet,
+such as one a program still holds open on Windows,
+is tried again at the next pass or start.
+
+Whether an open task's folder holds due words is read from around it (`storeDue`):
+it does when the ledger says due words reached the conversation since it last had none (`OutsideReads.mayBeInStore`),
+or when some were found due in the conversation's text.
+The ledger keeps when the earliest words the folder may hold were read,
+and forgets it once the folder went,
+so reads that come due one after another take only the first folder,
+never the conversation begun since.
+Earlier versions replaced the text around a folder and settled its hours,
+so the first pass names each open task whose text holds a deleted note once more (`oweStores`).
+
+The record's copy from a computer that runs work leaves the folder out,
+since its databases change in place and a copy from where each file ends is no conversation (`PlacedTasks.copy`).
+The home's `inf:session:delete-outside` says in `store` whether its ledger names due words there,
+and the answer's `storeWent` has the home let go of its session,
+so the next words open the new conversation through an ordinary open that tells the crewmate what it was doing.
+A computer without that (`antigravity-store-goes.md`) still sends its folder home:
+while the home's copy of a task holds one,
+that task waits for the computer's update.
+
+`src/core/integrations/programStore.test.ts` holds this for an open task,
+`src/core/tasks/taskTemp.test.ts` and `src/core/helper/conversations.bindHere.test.ts` for a closed one,
+`src/core/homeMove/outsideWordsSetAside.test.ts` for what nothing opens,
+and `src/core/placed/placedRestartRecovery.test.ts` across the connection.
+`src/core/integrations/programStore.bounded.test.ts` holds,
+over every order of up to three steps of reading,
+working,
+waiting,
+deleting and restarting,
+that no store keeps a due word and none goes without one.
+
 ## Words from outside
 
 What an integration hands an agent from a kind that fences its words, Google's Gmail, Calendar, Drive, Docs and Sheets today (`google-data`, [Integrations](integrations.md#data-from-outside)), stays in saved conversations only for the days that kind declares (`IntegrationBinding.kept`).
@@ -464,6 +536,8 @@ It reaches, on this computer:
 - a crewmate's saved conversation: `crewmates/<taskId>/sessions/`, and the Claude client's transcript with the outputs it saved beside it, under `~/.claude/projects/` and under `projects/` in each Claude account's own folder, every copy a move between accounts left included;
 - the first mate's: `firstmate/sessions/`, `firstmate/claude/`, a retired `supervision/sessions/`, and the Claude client's own files for its sessions;
 - a rule's runs, their prompts and event summaries (`ScheduleStore.rewriteRuns`), and the first mate's messages that no turn was handed yet (`InboxStore.rewritePending`).
+
+The Antigravity program's own folder beside a crewmate's record goes whole instead (above).
 
 The app's copy of a Claude transcript is rewritten the same way as the client's, so it stays a byte prefix of the original and keeps being copied.
 A reader that follows a file by its offset starts over when the file was replaced (`SessionFollower`, `SessionRecordStore`).
@@ -604,7 +678,7 @@ or one with something due.
 A file that could not be read is never among those, nor one whose cut last line a visit left to a writer it no longer has.
 A computer that runs work reads every file of a conversation at each visit, since its clock is its own, and a task that no longer exists is dropped from the ledger.
 `src/core/storage/outsideDataScrub.test.ts` holds the replacement over lines as Pi and the Claude client save them, `src/core/integrations/savedOutsideData.test.ts` holds the pass over a scratch userData with the Google stand-in, and `src/core/placed/placedOutside.test.ts` holds it over a crewmate on a computer that runs work, across the real connection.
-`src/core/homeMove/outsideWordsSetAside.test.ts` holds it, with the sign-ins, over the task folders set aside at the home and on a computer a first mate left.
+`src/core/homeMove/outsideWordsSetAside.test.ts` holds it, with the Antigravity program's folders, over the task folders set aside at the home and on a computer a first mate left.
 `src/core/homeMove/setAsideRecords.bounded.test.ts` holds it over a first mate's record set aside and the Claude client's files left beside it,
 on both kinds of computer,
 in every place such words are kept,

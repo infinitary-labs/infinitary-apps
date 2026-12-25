@@ -30,7 +30,7 @@ import {
 import { placedSecretReceiptSchema } from "@shared/workSecrets";
 import { staySchema } from "@shared/workStay";
 import { z } from "zod";
-import { isCrewSignIn } from "../antigravity/antigravityHomes";
+import { crewStore, isCrewStore, removeStore } from "../antigravity/antigravityHomes";
 import { openFound, plainFiles } from "../files/noFollow";
 import { writePiece } from "../files/pieces";
 import { KeyedTurns } from "../keyedTurns";
@@ -341,12 +341,14 @@ export class PlacedTasks {
 
   /**
    * The home closed the task; only a provisioned temporary folder goes now,
-   * or with `keep` moves into this computer's kept-files folder instead.
+   * or with `keep` moves into this computer's kept-files folder instead,
+   * and the Antigravity program's own folder with it, kept by neither.
    */
   async removeOwnedTemp(
     task: string,
     keep?: KeptFilesKeep,
   ): Promise<WorkOrderResponse<"inf:session:clean-temp">> {
+    await this.removeProgramStore(task);
     const deletes: Promise<void>[] = [];
     const result = await removeOwnedTempFolder(
       this.folders(task).root,
@@ -358,6 +360,30 @@ export class PlacedTasks {
     await Promise.all(deletes);
     if (result.status === "kept") return { status: "removed", bytes: result.bytes, kept: true };
     return result;
+  }
+
+  /**
+   * Removes the Antigravity program's own folder from the task's record, and
+   * answers whether one stood there (`removeStore`). Nothing of the task may
+   * run in it now.
+   */
+  removeProgramStore(task: string): Promise<boolean> {
+    return removeStore(crewStore(this.folders(task).sessions), this.trashDir);
+  }
+
+  /**
+   * Removes that folder of every task closed here, which clears what earlier
+   * versions left: the home's own order at a close is answered once.
+   */
+  async removeClosedProgramStores(log: (line: string) => void): Promise<void> {
+    for (const task of this.list())
+      if (this.state(task).closed)
+        await this.removeProgramStore(task).catch((error: unknown) =>
+          // i18n-exempt: a line in this computer's own log, read in English like its others
+          log(
+            `${task}'s Antigravity folder stays until the next start: ${error instanceof Error ? error.message : String(error)}`,
+          ),
+        );
   }
 
   /**
@@ -613,9 +639,10 @@ export class PlacedTasks {
    * swapped for a link after the walk is left out (`openFound`).
    * `withoutStaged` leaves the staged skills here, never listed: nothing at
    * the home reads them (#1997, `record-copy-leaves-staged.md`). The
-   * Antigravity folder's sign-in is never listed, whichever way it is there
-   * (`isCrewSignIn`): a hard link on Windows reads as a plain file, and the
-   * program may write its own token there.
+   * Antigravity program's own folder is never listed (`isCrewStore`): its
+   * databases change in place, so a copy from where each file ends is no
+   * conversation, words from outside in it would outlast this one, and it
+   * may hold the account's sign-in.
    */
   async copy(
     task: string,
@@ -625,10 +652,11 @@ export class PlacedTasks {
     const dir = this.folders(task).sessions;
     const offsets = new Map(from.map((entry) => [entry.name, entry.offset]));
     const names = (
-      await plainFiles(dir, (name) => withoutStaged && !name.includes("/") && isStaging(name))
-    )
-      .filter((name) => !isCrewSignIn(name))
-      .sort();
+      await plainFiles(
+        dir,
+        (name) => isCrewStore(name) || (withoutStaged && !name.includes("/") && isStaging(name)),
+      )
+    ).sort();
     let budget = PLACED_COPY_CHUNK_BYTES;
     let more = false;
     const files: WorkOrderResponse<"inf:session:copy">["files"] = [];

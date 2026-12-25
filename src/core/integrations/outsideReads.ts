@@ -43,6 +43,16 @@ const fileSchema = z.object({
       z.array(z.object({ file: z.string().min(1).max(255), label: z.string(), at: z.number() })),
     )
     .default({}),
+  /**
+   * When the earliest words the Antigravity program's store of a
+   * conversation may hold were read, to the moment, so words read just after
+   * a delete are told from those before it; null once it went or there was
+   * none (`storeWent`). Absent in a ledger an earlier version wrote, whose
+   * first hour says it.
+   */
+  storeReads: z.record(z.string().min(1).max(64), z.number().nullable()).default({}),
+  /** Whether the conversations cleaned before their stores went too were looked for, once. */
+  storesOwed: z.boolean().default(false),
 });
 
 /** One file from outside a task's hand-over folder holds (`OutsideReads.saved`). */
@@ -60,8 +70,11 @@ export class OutsideReads {
   note(reader: string, at: number): void {
     const hour = Math.floor(at / READ_HOUR_MS);
     const hours = this.state.hours[reader] ?? [];
-    if (hours.includes(hour)) return;
-    this.state.hours[reader] = [...hours, hour].sort((a, b) => a - b);
+    // A `retry` is no reading.
+    const first = hour > 0 && this.earliestInStore(reader) === null;
+    if (hours.includes(hour) && !first) return;
+    if (first) this.state.storeReads[reader] = at;
+    this.state.hours[reader] = [...new Set([...hours, hour])].sort((a, b) => a - b);
     this.write();
   }
 
@@ -72,6 +85,50 @@ export class OutsideReads {
    */
   retry(reader: string): void {
     this.note(reader, 0);
+  }
+
+  /**
+   * Whether words read by `cutoff` may be in the store a conversation has
+   * now, by what reached the conversation alone: the store is another
+   * program's, and is never read.
+   */
+  mayBeInStore(reader: string, cutoff: number): boolean {
+    const first = this.earliestInStore(reader);
+    return first !== null && first <= cutoff;
+  }
+
+  private earliestInStore(reader: string): number | null {
+    const first = this.state.storeReads[reader];
+    if (first !== undefined) return first;
+    const hour = this.state.hours[reader]?.find((entry) => entry > 0);
+    return hour === undefined ? null : hour * READ_HOUR_MS;
+  }
+
+  /** A conversation has no store that holds what it read until now, so a later pass leaves its next one be. */
+  storeWent(reader: string): void {
+    if (this.earliestInStore(reader) === null) return;
+    this.state.storeReads[reader] = null;
+    this.write();
+  }
+
+  /** Whether `oweStores` ran. */
+  storesWereOwed(): boolean {
+    return this.state.storesOwed;
+  }
+
+  /**
+   * These conversations lost their due words before their stores went too,
+   * so no hour names those: each has one from now on, long due.
+   */
+  oweStores(readers: readonly string[]): void {
+    for (const reader of readers) {
+      this.state.hours[reader] = [...new Set([...(this.state.hours[reader] ?? []), 1])].sort(
+        (a, b) => a - b,
+      );
+      this.state.storeReads[reader] = READ_HOUR_MS;
+    }
+    this.state.storesOwed = true;
+    this.write();
   }
 
   /** A file from outside was saved into a task's hand-over folder at `at`. */
@@ -135,7 +192,10 @@ export class OutsideReads {
     const left = hours.filter((hour) => (hour + 1) * READ_HOUR_MS > cutoff);
     if (left.length === hours.length) return;
     if (left.length) this.state.hours[reader] = left;
-    else delete this.state.hours[reader];
+    else {
+      delete this.state.hours[reader];
+      delete this.state.storeReads[reader];
+    }
     this.write();
   }
 
@@ -175,6 +235,7 @@ export class OutsideReads {
     if (!(reader in this.state.hours) && !(reader in this.state.files)) return;
     delete this.state.hours[reader];
     delete this.state.files[reader];
+    delete this.state.storeReads[reader];
     this.write();
   }
 

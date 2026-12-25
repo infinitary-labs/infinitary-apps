@@ -41,6 +41,7 @@ export {
   removeSavedFiles,
   rewrite as rewriteOutsideData,
   sessionIdsIn,
+  storeDue,
   textFilesUnder,
   writeDue as writeDueOutsideData,
 } from "./outsideDataFiles";

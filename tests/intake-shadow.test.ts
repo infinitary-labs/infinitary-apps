@@ -679,7 +679,7 @@ describe("the act a digest answers", () => {
     });
     const read = await fetchItems(gh, [412]);
     const answer = { items: [digestItem({ actAt: "2026-12-24T00:00:00Z" })] };
-    expect(dateDigest(checkDigest(answer, [412]), read).items[0].actAt).toBe(
+    expect(dateDigest(checkDigest(answer, [412]), read).items[0]!.actAt).toBe(
       "2026-12-19T09:10:00Z",
     );
   });

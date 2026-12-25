@@ -38,8 +38,8 @@ const NOTES_ID = "standup-notes";
 const CLOCK = "Tokyo";
 const NOTES = "Standup notes";
 const NEW_GUIDANCE = "Name each blocker first.";
-/** From the runbook's own guide: a card may name the runbook while its guidance reaches nobody. */
-const GUIDANCE = "gather what each task did yesterday into one note";
+/** How the first mate is told of a runbook it may read: a card may name one while its guidance reaches nobody. */
+const GUIDANCE = `${NOTES_ID} (${NOTES})`;
 const EXTRA = "Ask before a note leaves this computer.";
 
 const version = (name: string, commit: string) => ({

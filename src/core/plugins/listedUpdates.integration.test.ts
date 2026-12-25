@@ -170,6 +170,7 @@ describe("a withdrawn listing", () => {
     const clock = await addClock(h, desk);
     const book = await addNotes(h, desk);
     expect(h.installed().map((panel) => panel.id)).toEqual([CLOCK]);
+    expect(h.books.firstmateGuide(NOTES).text).toContain("Gather yesterday.");
     const harmful = [clock, book].map((one) => ({
       ...one,
       withdrawn: { reason: "harmful" as const },
@@ -185,6 +186,7 @@ describe("a withdrawn listing", () => {
         .map((card) => card.id)
         .sort(),
     ).toEqual([withdrawnCardId(CLOCK), withdrawnCardId(NOTES)].sort());
+    expect(() => h.books.firstmateGuide(NOTES)).toThrow();
     // Neither its switch nor another add serves it: only its owner's Turn back on.
     expect(() => h.books.set(NOTES, true)).toThrow(m.settingsAddedStopped());
     expect(await h.installer.install({ source: "listed", spec: CLOCK })).toContain("Not added");

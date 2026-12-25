@@ -120,6 +120,7 @@ export class CrewWatch {
       woken: (ref, once) => options.inbox.woken(ref, once),
       wake: (to, wake, ref) => this.core.steer.cardAuthorWake(to, wake, ref),
     });
+    const round = options.watchRound;
     const readRunWatch = options.readRunWatch;
     this.runWatch = readRunWatch
       ? new RunWatcher({
@@ -127,6 +128,12 @@ export class CrewWatch {
           inbox: options.inbox,
           read: readRunWatch,
           ...(options.readNewerRun ? { newerRun: options.readNewerRun } : {}),
+          ...(round
+            ? {
+                ask: round.askRuns.bind(round),
+                held: round.runsHeld.bind(round),
+              }
+            : {}),
           ...(options.othersRunning ? { othersRunning: options.othersRunning } : {}),
           ...(options.readingTurns ? { turns: options.readingTurns } : {}),
           steer: (taskId, wake) => this.core.steer.steerInternal(taskId, wake, SUPERVISOR_STEER),
@@ -139,6 +146,12 @@ export class CrewWatch {
           tasks: options.tasks,
           inbox: options.inbox,
           read: readCheckWatch,
+          ...(round
+            ? {
+                ask: round.askVersions.bind(round),
+                held: round.changeHeld.bind(round),
+              }
+            : {}),
           ...(options.othersRunning ? { othersRunning: options.othersRunning } : {}),
           ...(options.readingTurns ? { turns: options.readingTurns } : {}),
           ...(options.readComments ? { readComments: options.readComments } : {}),

@@ -71,6 +71,7 @@ import type { PurgedFolderHolds } from "./purgedFolders";
 import type { IdleRule, ReportSortRule } from "./reportSort";
 import type { RunReading } from "./runWatch";
 import type { TypedWake, WakeFacts } from "./wakes";
+import type { WatchRound } from "./watchRound";
 
 /** The account a resume binds (`reselectForResume`), with its writes kept apart. */
 export type ResumeAccount = {
@@ -919,6 +920,11 @@ export type CrewSupervisorOptions = {
    * Absent means a run watch tells every cancelled run.
    */
   readNewerRun?: (taskId: string, runId: number) => Promise<WorkflowRun | undefined>;
+  /**
+   * The minute's batched reads both watches share (docs/forge.md, "Batched
+   * watch reads"). Absent means each watch reads its own run or version.
+   */
+  watchRound?: WatchRound;
   /**
    * The batch of the captain's approved changes a watched run checks, read
    * from the project's batch record (`runBatchFacts`, INF-4574). Absent

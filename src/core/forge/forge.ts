@@ -170,6 +170,12 @@ export function checkTimes(
   };
 }
 
+/** One run of a batched watch read. */
+export type WatchedRun = { run: WorkflowRun; list: WorkflowJobList };
+
+/** One version of a batched watch read: a change's checks there, or nothing when `checks` must read them. */
+export type WatchedChecks = (change: ForgeChange) => Promise<ForgeChecks | undefined>;
+
 export type ForgeOverall = "green" | "red" | "pending";
 
 export type ForgeChecks = {
@@ -768,6 +774,16 @@ export interface Forge {
    * watch"). Absent on a host whose runs the app cannot list.
    */
   runsRunning?(): Promise<{ id: number; head: string }[]>;
+  /**
+   * The runs of the project by their numbers, read together for the minute's
+   * watches (docs/forge.md, "Batched watch reads"): each with its latest
+   * attempt's jobs, a failed one naming no step. A run the host leaves out
+   * is not in the answer and is read by `workflows`; a rate limit throws.
+   * Absent on a host that answers one run at a time.
+   */
+  watchedRuns?(ids: readonly number[]): Promise<Map<number, WatchedRun>>;
+  /** The same for pushed versions: each one's checks, as `checks` reads them. */
+  watchedChecks?(versions: readonly string[]): Promise<Map<string, WatchedChecks>>;
   /** Close a change with a note saying where its work went. */
   closeWithNote?(change: ForgeChange, note: string): Promise<void>;
   /**

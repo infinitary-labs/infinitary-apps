@@ -307,6 +307,38 @@ describe("CheckWatcher", () => {
     expect(watch()).toBeUndefined();
   });
 
+  // INF-18500: 8 check watches ended on Dec 25, 2026 in a burst refusal. Each
+  // had waited out a spent allowance past its two hours, and the read at the
+  // reset, sent beside every other watch's, was refused for the burst.
+  it("waits through a burst refusal past its two hours, and lets the next answered read decide", async () => {
+    const { answer, at, steers, reads, watch, start } = setup();
+    const refusedUntil = (ms: number): WatchedReading => ({
+      kind: "failed",
+      transient: true,
+      problem: "GitHub answered 403: You have exceeded a secondary rate limit.",
+      retryAt: start + ms,
+    });
+    answer(refusedUntil(minutes(125)));
+    await at(minutes(70));
+    answer(refusedUntil(minutes(127)));
+    await at(minutes(125));
+    expect(steers).toEqual([]);
+    expect(watch()).toMatchObject({ head: HEAD, nextAt: start + minutes(127) });
+    await at(minutes(126));
+    expect(reads).toEqual([minutes(70), minutes(125)]);
+    answer({
+      kind: "finished",
+      head: HEAD,
+      change: "PR #7",
+      checks: [{ name: "linux-checks", state: "success" }],
+    });
+    await at(minutes(127));
+    expect(steers.map((wake) => wake.facts)).toMatchObject([
+      { kind: "checks-settled", outcome: "finished" },
+    ]);
+    expect(watch()).toBeUndefined();
+  });
+
   it("wakes once when the change is gone", async () => {
     const { steers, answer, at, watch } = setup();
     answer({ kind: "gone" });

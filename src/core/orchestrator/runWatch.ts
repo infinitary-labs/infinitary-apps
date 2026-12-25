@@ -17,7 +17,8 @@ import { observeRunFailures } from "./checkRepair";
 import type { RunBatchFacts } from "./deliveryWakes";
 import type { ReadingTurns } from "./readingTurns";
 import type { TypedWake } from "./wakes";
-import { queueAfter, watchTimedOut } from "./watchQueue";
+import { queueAfter, waitsOutRefusal, watchTimedOut } from "./watchQueue";
+import type { RunRound } from "./watchRound";
 
 /**
  * How long a run watch reads one run before it wakes the crewmate that the
@@ -193,6 +194,14 @@ export class RunWatcher {
       tasks: TaskService;
       inbox: Pick<InboxStore, "woken">;
       read(taskId: string, runId: number): Promise<RunReading>;
+      /**
+       * The tick's reads asked together (`WatchRound.askRuns`): a batched
+       * reading that needs no wake is taken as it is, and any other is read
+       * again by the round's `read`. Absent = each watch reads its own run.
+       */
+      ask?(due: { taskId: string; runId: number }[], now: number): RunRound;
+      /** Whether a rate limit refusal holds the task's run reads now (`WatchRound.runsHeld`). */
+      held?(taskId: string, now: number): boolean;
       steer(taskId: string, wake: TypedWake): Promise<unknown>;
       /**
        * The newer run of the same workflow and branch that took a cancelled
@@ -232,20 +241,58 @@ export class RunWatcher {
       ),
     );
     for (const key of this.waits.keys()) if (!standing.has(key)) this.waits.delete(key);
+    const due = live.flatMap((task) => {
+      const watches = (task.delivery?.runWatches ?? []).filter(
+        (watch) => watch.nextAt <= now && !this.reading.has(`${task.id}:${watch.runId}`),
+      );
+      return watches.length > 0 && this.host.held?.(task.id, now) !== true
+        ? watches.map((watch) => ({ taskId: task.id, watch }))
+        : [];
+    });
+    if (due.length === 0) return;
+    const round = this.host.ask?.(
+      due.map(({ taskId, watch }) => ({ taskId, runId: watch.runId })),
+      now,
+    );
     await Promise.all(
-      live.flatMap((task) =>
-        (task.delivery?.runWatches ?? [])
-          .filter((watch) => watch.nextAt <= now)
-          .map((watch) =>
-            this.pollRun(task.id, watch, now).catch((caught: unknown) => {
-              console.warn("[crew] run watch could not read a task:", caught);
-            }),
-          ),
+      due.map(({ taskId, watch }) =>
+        this.pollRun(taskId, watch, now, round).catch((caught: unknown) => {
+          console.warn("[crew] run watch could not read a task:", caught);
+        }),
       ),
     );
   }
 
-  private async pollRun(taskId: string, watch: RunWatch, now: number): Promise<void> {
+  /** The round's batched reading while it needs no wake; every wake's words come from the full read. */
+  private async readRun(
+    taskId: string,
+    watch: RunWatch,
+    now: number,
+    round: RunRound | undefined,
+  ): Promise<RunReading> {
+    if (!round) return this.host.read(taskId, watch.runId);
+    const batched = await round.batched(taskId, watch.runId);
+    const quiet =
+      batched !== undefined &&
+      !runFinished(batched.run) &&
+      (watch.failureSeen || failedRunJobs(batched.list).length === 0) &&
+      !watchTimedOut({
+        since: watch.since,
+        now,
+        boundMs: RUN_WATCH_BOUND_MS,
+        queue: watch.queue,
+        waiting: false,
+        held: false,
+      });
+    return quiet ? batched : round.read(taskId, watch.runId);
+  }
+
+  private async pollRun(
+    taskId: string,
+    watch: RunWatch,
+    now: number,
+    round: RunRound | undefined,
+  ): Promise<void> {
     const key = `${taskId}:${watch.runId}`;
     if (this.reading.has(key)) return;
     this.reading.add(key);
@@ -260,17 +307,14 @@ export class RunWatcher {
       }
       let read: RunReading;
       try {
-        read = await inTurn(this.host.read(taskId, watch.runId));
+        read = await inTurn(this.readRun(taskId, watch, now, round));
       } catch (caught) {
         if (!this.current(taskId, watch)) return;
         // The host's rate limit is a wait, not a verdict (INF-2149): no read
         // before the time it named, and a minute or more, doubling while it
         // keeps refusing, as GitHub's rate-limit page asks.
         const resetAt = allowanceResetOf(caught);
-        const transient =
-          !(caught instanceof ForgeError) ||
-          caught.failure === "transient" ||
-          resetAt !== undefined;
+        const transient = !(caught instanceof ForgeError) || caught.failure === "transient";
         const inBound = !watchTimedOut({
           since: watch.since,
           now,
@@ -279,7 +323,7 @@ export class RunWatcher {
           waiting: false,
           held: false,
         });
-        if (transient && inBound) {
+        if (resetAt !== undefined ? waitsOutRefusal(watch.since, now) : transient && inBound) {
           const wait =
             resetAt === undefined
               ? RUN_WATCH_TICK_MS

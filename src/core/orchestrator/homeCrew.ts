@@ -86,6 +86,7 @@ import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
 import type { Ticker } from "./ticker";
+import { WatchRound } from "./watchRound";
 import type { WorkflowEvidenceService } from "./workflowEvidence";
 
 /**
@@ -301,6 +302,11 @@ export function startHomeCrew({
     there: (deviceId) => homeDevices.signIns.lastSaid(deviceId)?.accounts,
   });
   const purgedFolders = new PurgedFolderHolds(settings);
+  const watchRound = new WatchRound({
+    runPlace: (taskId) => workflowEvidence.runPlace(taskId),
+    changePlace: (taskId) => changeDelivery.checks.changePlace(taskId),
+    readRun: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
+  });
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     captainTimeZone: (at) => timeZoneFact(at),
@@ -573,7 +579,9 @@ export function startHomeCrew({
     githubWrite: (taskId, input) => githubGateway.write(taskId, input),
     webRead: (taskId, input, signal) => readerWeb.read(taskId, input, signal),
     readerOpenIssue: (taskId, issue) => githubGateway.readerOpenIssue(taskId, issue),
-    readCheckWatch: (taskId, afterTurn) => changeDelivery.checks.readWatched(taskId, afterTurn),
+    watchRound,
+    readCheckWatch: (taskId, afterTurn) =>
+      changeDelivery.checks.readWatched(taskId, afterTurn, watchRound),
     othersRunning: (taskId, own, now) => changeDelivery.checks.othersRunning(taskId, own, now),
     readingTurns: changeDelivery.checks.turns,
     readComments: (taskId) => changeDelivery.comments.readTask(taskId),

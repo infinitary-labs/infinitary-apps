@@ -15,7 +15,7 @@ import {
 } from "./mergeAuthorization";
 import type { ReadingTurns } from "./readingTurns";
 import type { TypedWake, WakeFacts } from "./wakes";
-import { queueAfter, WATCH_LIMIT_MS, watchTimedOut } from "./watchQueue";
+import { queueAfter, WATCH_LIMIT_MS, waitsOutRefusal, watchTimedOut } from "./watchQueue";
 
 /**
  * The check watch (docs/forge.md, "The check watch"): the host reads a
@@ -184,7 +184,8 @@ export type WatchedReading =
       signIn?: boolean;
       /**
        * The host's allowance is spent and comes back at this time (epoch
-       * ms): the watch keeps standing and reads again then (INF-2149).
+       * ms): the watch keeps standing, past its own bound too, and reads
+       * again then (INF-2149).
        */
       retryAt?: number;
       observationId?: string;
@@ -197,6 +198,14 @@ export type CheckWatcherHost = {
   inbox: Pick<InboxStore, "woken">;
   /** Read the watched change's checks where the project lives. */
   read(taskId: string, afterTurn?: boolean): Promise<WatchedReading>;
+  /**
+   * The standing watches this pass reads, asked together before their reads
+   * go out, which take their own version's answer (`WatchRound.askVersions`).
+   * Absent = each reads its own.
+   */
+  ask?(due: { taskId: string; version: string }[], now: number): void;
+  /** Whether a rate limit refusal holds the task's change reads now (`WatchRound.changeHeld`). */
+  held?(taskId: string, now: number): boolean;
   /**
    * The task stands idle behind another task, nothing else moving it or
    * before the captain (`WorkPostures.workPosture`'s `dependency`): its
@@ -311,7 +320,21 @@ export class CheckWatcher {
           ciToldRunning: { ...told, over: true },
         });
     }
-    const due = live.filter((record) => this.due(record, now));
+    // The read after a turn goes even while the round is held: a merge card
+    // waits on it, and a refusal of it counts as done.
+    const due = live.filter(
+      (record) =>
+        this.due(record, now) &&
+        (this.turnSince(record) || this.host.held?.(record.id, now) !== true),
+    );
+    this.host.ask?.(
+      due.flatMap((record) =>
+        record.delivery?.ciWatch && !this.turnSince(record)
+          ? [{ taskId: record.id, version: record.delivery.ciWatch.head }]
+          : [],
+      ),
+      now,
+    );
     await Promise.all(due.map((record) => this.pollGuarded(record, now)));
   }
 
@@ -829,8 +852,13 @@ export class CheckWatcher {
       case "gone":
         return this.end(taskId, current, { outcome: "gone", ...branchOnlyOf(read) });
       case "failed":
-        // A host hiccup is not a verdict: read again, inside the bound.
-        if (read.transient && inBound)
+        // A host hiccup is not a verdict: read again, inside the bound. A
+        // rate limit says nothing of the checks, so it is waited out past it.
+        if (
+          read.retryAt !== undefined
+            ? waitsOutRefusal(current.since, now)
+            : read.transient && inBound
+        )
           return this.readAgain(taskId, watch, current, now, read.retryAt);
         return this.end(
           taskId,

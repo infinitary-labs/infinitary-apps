@@ -26,8 +26,18 @@ async function openPanels(): Promise<void> {
   await expect.poll(row).not.toBeNull();
 }
 
-test("a press on a panel row's ⋯ that slides before it lets go opens the menu and never lifts the row", async () => {
+/** Escape until nothing the menu opened is left, so the next input starts from the bare row. */
+async function closeAll(): Promise<void> {
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(() => document.querySelector('[role="menu"]') ?? picker()).toBeNull();
+  await expect.poll(() => document.activeElement).toBe(row());
+}
+
+test("a panel row leaves its ⋯ menu the press that slides, Enter, and every key while the menu is open", async () => {
   await openPanels();
+  const before = state();
+
+  // A press that slides before it lets go opens the menu and never lifts the row.
   const box = more().getBoundingClientRect();
   const at = { clientX: box.left + 4, clientY: box.top + 12 };
   const slid = { clientX: at.clientX + 14, clientY: at.clientY };
@@ -49,24 +59,20 @@ test("a press on a panel row's ⋯ that slides before it lets go opens the menu 
   more().click();
   expect(lifted).toBe(false);
   await expect.element(menu()).toBeVisible();
-});
+  await closeAll();
 
-test("Enter on a panel row's ⋯ opens the menu, and the arrows and Enter inside it pick an option without collapsing the panel", async () => {
-  await openPanels();
-  const before = state();
+  // Enter opens it, and the arrows and Enter inside pick an option without collapsing the panel.
   more().focus();
   await userEvent.keyboard("{Enter}");
   await expect.element(menu()).toBeVisible();
   await userEvent.keyboard("{ArrowDown}{ArrowUp}{Enter}");
   await expect.poll(picker).not.toBeNull();
   expect(state()).toBe(before);
-});
+  await closeAll();
 
-test("an arrow pressed before a panel row's menu has taken focus stays the menu's and never moves to the next row", async () => {
-  await openPanels();
+  // The share journey's failure on a fast Mac: the arrow found focus still on the ⋯.
   more().click();
   await expect.element(menu()).toBeVisible();
-  // The journey's failure on a fast Mac: the arrow found focus still on the ⋯.
   more().focus();
   await userEvent.keyboard("{ArrowDown}");
   // The row moves focus a frame after its key, so the frame after that one has seen it.

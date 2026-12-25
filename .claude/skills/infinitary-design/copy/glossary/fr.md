@@ -54,6 +54,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Calendar, Drive, Docs, Sheets (Google's products) | Agenda, Drive, Docs, Sheets | Google's own French names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | appel | Masculine; "raccrocher" to end it; the same word as an integration's call, told apart by context. |
 | call (one request an integration action sends) | appel | Masculine; "{place} a arrêté l’appel". |
+| camera (a computer's own, which a card may ask for) | caméra | Feminine; macOS and Windows French say "caméra" for the computer's too. |
 | Can run your first mate, Runs your first mate (a computer's switches) | Peut faire tourner votre second ; Fait tourner votre second | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | Annuler le déplacement | The record's button while the move waits. |
 | captain | capitaine | The word a ship's crew uses; masculine default form, lowercase mid-sentence ("Bienvenue à bord d’Infinitary, capitaine"). |
@@ -176,6 +177,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | merge queue (the host's own) | file de fusion | |
 | Merges on its own | Fusionne seul | "fusionne seul" in the feed. |
 | message box | zone de message | |
+| microphone | micro | Masculine; the short form, as people say it. |
 | middle half (Usage, Cost per task) | moitié centrale | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | modèle | |
 | mount (a FUSE file system's, on Linux) | montage | "limite de montages" for FUSE's limit. |

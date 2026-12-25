@@ -181,8 +181,8 @@ export function useFrameController(
       reportFrame = null;
     };
     const port = {
-      post: (message: HostMessage) => {
-        frameRef.current?.contentWindow?.postMessage(message, "*");
+      post: (message: HostMessage, transfer: Transferable[] = []) => {
+        frameRef.current?.contentWindow?.postMessage(message, "*", transfer);
       },
     };
     const controller = new FrameController(
@@ -256,6 +256,19 @@ export function useFrameController(
         ...(specRef.current.onSound
           ? { onSound: (sound) => specRef.current.onSound?.(sound) }
           : {}),
+        // Only a card on the stage offers its code the camera and microphone.
+        ...(specRef.current.capture
+          ? {
+              capture: {
+                ask: (ask) =>
+                  specRef.current.capture?.ask(ask) ??
+                  // i18n-exempt: not shown (an error for the card's code)
+                  Promise.reject(new Error("this card offers no camera or microphone now")),
+                documentGone: () => specRef.current.capture?.documentGone(),
+              },
+            }
+          : {}),
+        holdSends: (needs, href) => specRef.current.holdSends?.(needs, href) ?? null,
         onTask: (point) => specRef.current.onTask?.(point, frameRef.current),
         onEntry: (id) => specRef.current.onEntry?.(id),
         ...(specRef.current.onEscape ? { onEscape: () => specRef.current.onEscape?.() } : {}),

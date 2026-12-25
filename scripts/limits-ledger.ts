@@ -76,6 +76,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a matching line shows its first 200 characters; the first mate reads the file for the whole line",
     ),
   },
+  // Each picture and sound block crosses into a card's own process as it is
+  // taken (docs/live-prototype-security.md, "Camera and microphone").
+  "src/shared/plugins/capture.ts": {
+    CAPTURE_MAX: physical(
+      "a card asking for a larger or faster picture as its ideal gets 1280 by 720 at 30 a second, and one that says exact or min gets the web's OverconstrainedError; the card asks for less",
+    ),
+    ID_MAX: physical(
+      "a longer id, name or value in a card's ask is refused as the web's TypeError; every id the app gives a card is shorter",
+    ),
+  },
   "src/core/hooks/hookRunner.ts": {
     OUTPUT_MAX: physical(
       "a hook's output past 64 KiB per stream is not read; its exit code still decides, and the hook writes its answer first",

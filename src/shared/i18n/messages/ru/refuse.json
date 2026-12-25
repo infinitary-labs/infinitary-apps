@@ -14,6 +14,8 @@
   "refuseFirstMateShownNow": "Он показан сейчас",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary не удалось определить, как была установлена эта копия",
   "refuseNoCallIsOn": "Сейчас нет звонка",
+  "refuseNoCaptureIsOn": "Ни у одной карточки не включены камера или микрофон",
+  "refuseNoCardAsksForCapture": "Ни одна карточка не просит камеру или микрофон",
   "refuseNoCardInThisProjectIsPutAside": {
     "plural": "count",
     "one": "В этом проекте нет убранных в сторону карточек; {count} карточка убрана в сторону в другом проекте",

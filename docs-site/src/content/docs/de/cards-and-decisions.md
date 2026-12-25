@@ -244,6 +244,24 @@ Die Schaltfläche zeigt kurz **Kopiert**.
 Nichts wird gesendet: Du fügst den Text dort ein, wo du ihn brauchst.
 **Kopieren** funktioniert genauso auf deinem Computer, in einem Fenster auf einem anderen Computer, auf deinem iPhone, iPad und Android-Telefon und auf einer früheren Karte.
 
+## Eine Karte, die deine Kamera oder dein Mikrofon verwendet {#a-card-that-uses-your-camera-or-microphone}
+
+Manche Karten verwenden deine Kamera oder dein Mikrofon, etwa ein kleines Spiel, das deinen Bewegungen folgt, oder ein Klangspielzeug, das dich hört.
+Die Karte fragt zuerst: Eine Zeile über ihr sagt, was sie möchte, mit **Erlauben** und **Nicht jetzt**.
+Nichts geht an, bis du **Erlauben** wählst, und nach **Nicht jetzt** kann die Karte erst wieder fragen, wenn du sie erneut öffnest.
+Solange es läuft, zeigt die Zeile, was an ist und wie lange schon, mit **Stoppen** und, wenn du mehr als ein Gerät hast, einer Auswahl von Kamera oder Mikrofon.
+Ist die Zeile nicht zu sehen, zeigt es die obere Leiste, mit einer Taste zum Stoppen.
+
+Es geht aus, wenn du **Stoppen** wählst, wenn du die Karte schließt, beiseitelegst oder zu einer anderen wechselst, wenn du die Einstellungen öffnest, wenn das Fenster ausgeblendet ist und wenn dein Computer gesperrt wird oder in den Ruhezustand geht.
+Es geht nie von selbst wieder an: Beim nächsten Mal fragt die Karte erneut.
+Ein Anruf mit deinem ersten Offizier oder das Diktat nimmt der Karte das Mikrofon, und danach bietet die Zeile an, es wieder einzuschalten.
+
+Infinitary behält keine Bilder und keinen Ton aus einer Karte.
+Sobald du es erlaubt hast, sendet die Karte nur etwas, wenn du etwas in ihr drückst.
+
+Unter Windows und Linux kann eine Karte beides verwenden, auf einem Mac nur das Mikrofon.
+Eine Karte auf deinem Telefon, eine frühere Karte und eine als Link geteilte Karte können keines von beiden verwenden.
+
 ## Eine Karte teilen {#sharing-a-card}
 
 Wähle **Teilen …** im Menü **⋯** der Karte oder drück ⇧⌘S (Ctrl+Shift+S unter Linux und Windows), um die Karte als Webseite zu senden, die jeder mit dem Link lesen, auf der er abstimmen und Notizen hinterlassen kann.

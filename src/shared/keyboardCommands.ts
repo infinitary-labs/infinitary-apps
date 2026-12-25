@@ -839,6 +839,46 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandCardsSoundWords());
     },
   },
+  // The shown card's camera and microphone (docs/live-prototype-security.md, "Camera and microphone"), chosen by name.
+  "cards.capture-allow": {
+    get label() {
+      return m.commandCardsCaptureAllow();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCardsCaptureAllowWords());
+    },
+  },
+  "cards.capture-not-now": {
+    get label() {
+      return m.commandCardsCaptureNotNow();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCardsCaptureNotNowWords());
+    },
+  },
+  "cards.capture-stop": {
+    get label() {
+      return m.commandCardsCaptureStop();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "view",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandCardsCaptureStopWords());
+    },
+  },
   // The shown task card's tabs (docs/task-card-tabs.md): Info, Cards,
   // Activity (INF-2261), the crewmate's session and the browser's pages,
   // and on a card about a task its way to them (INF-358). No key of their

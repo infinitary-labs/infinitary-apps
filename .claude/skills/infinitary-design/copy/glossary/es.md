@@ -52,6 +52,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | Calendar, Drive, Docs, Sheets (Google's products) | Calendar, Drive, Documentos, Hojas de cálculo | Google's own Spanish names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | llamada | Feminine; the same word as an integration's call, told apart by context ("llamada de prueba", "colgar"). |
 | call (one request an integration action sends) | llamada | "{place} detuvo la llamada". |
+| camera (a computer's own, which a card may ask for) | cámara | Feminine. |
 | Can run your first mate, Runs your first mate (a computer's switches) | Puede ejecutar a tu primer oficial; Ejecuta a tu primer oficial | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | Cancelar la mudanza | The record's button while the move waits. |
 | captain | capitán | The usual word a crew uses for a ship's captain; masculine default form, see the register lines above; lowercase in the middle of a sentence, also as a form of address. |
@@ -175,6 +176,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | merge queue (the host's own) | cola de fusión | |
 | Merges on its own / Asks first | Fusiona por su cuenta / Pregunta antes | |
 | message box | cuadro de mensaje | |
+| microphone | micrófono | Masculine. |
 | middle half (Usage, Cost per task) | mitad central | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | modelo | |
 | mount (a FUSE file system's, on Linux) | montaje | "límite de montajes" for FUSE's limit. |

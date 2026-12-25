@@ -51,6 +51,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | Calendar, Drive, Docs, Sheets (Google's products) | 캘린더, 드라이브, 문서, 스프레드시트 | Google's own Korean names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | 통화 | Kept apart from 호출, one request an integration sends. |
 | call (one request an integration action sends) | 호출 | "호출을 중지". |
+| camera (a computer's own, which a card may ask for) | 카메라 | |
 | Can run your first mate, Runs your first mate (a computer's switches) | 일등항해사를 실행할 수 있음; 일등항해사를 실행 중 | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | 옮기기 취소 | The record's button while the move waits. |
 | captain | 선장, 선장님 | 선장님 when addressed in a sentence, 선장 in a label or the feed |
@@ -169,6 +170,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | merge queue (the host's own) | 병합 대기열 | |
 | Merges on its own / Asks first | 알아서 병합 / 먼저 물어봄 | |
 | message box / main message | 메시지 상자 / 메인 메시지 칸 | |
+| microphone | 마이크 | |
 | middle half (Usage, Cost per task) | 가운데 절반 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 모델 | |
 | Models board | 모델 보드 | The board of models under Intelligence in Settings |

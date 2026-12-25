@@ -379,7 +379,12 @@ Each script carries the guard, not only the first: a script can make a `srcdoc` 
 A frame a script makes with no `srcdoc` gets an opaque origin of its own, so the script cannot reach into it for that frame's constructor.
 The frame realm's lib files (`app-frame://lib/`) carry no guard: they are the app's own code, which makes no WebRTC connection.
 `RTCIceTransport` and WebRTC's other interfaces open no connection without an `RTCPeerConnection`.
-Calls use no WebRTC: the window captures the microphone with `getUserMedia` and the core carries the audio over its own sockets (`docs/live-voice.md`, "Audio"), and frames get no camera or microphone (`src/main/security/permissions.ts`), so the guard takes nothing a card or panel could do.
+Calls use no WebRTC:
+the window captures the microphone with `getUserMedia` and the core carries the audio over its own sockets (`docs/live-voice.md`,
+"Audio"),
+and a frame opens no camera or microphone of its own ("Camera and microphone",
+below),
+so the guard takes nothing a card or panel could do.
 
 A card body asks a local stand-in STUN and TURN server (`tests/e2e/stunStandIn.ts`, `tests/e2e/scenarios/cardWebRtc.ts`) from a classic and a module script, directly, from a frame it makes, and by running each script again in a `srcdoc` frame: every way reads refused and the stand-in hears nothing, on the desktop (`tests/e2e/card-containment.spec.ts`), the iPhone (`PhoneJourney+CardsForm.swift`) and Android (`CardsFormJourney.kt`); the iPad shows cards in the iPhone's card view.
 `tests/e2e/installed-panel-containment.spec.ts` asks the same of an added panel's module and of that module run again in a `srcdoc` frame.
@@ -420,6 +425,77 @@ The card journey also reads the app's own page after a reload, with no press fro
 The panel journey then has the panel's script claim a press while the window's focus rests on the main message, which the core does not keep; the test's key in the panel is kept, and after a reload, and again after the app restarts on the same home, each of the panel's own sound attempts runs.
 On the phones, the panels part reads the fixture panel's own play as its page mounts (`tests/fixtures/phone-panels/phone-tally/sound.ts`): before any tap the panel's page is refused, the tap on its button reaches the computer as the panel's press, and after a relaunch the panel's new page is let through with no tap while its note on Home is still refused (`PhoneJourney+Panels.swift`, `PanelsTabJourney.kt`).
 `src/core/personal/personalExtensions.presses.test.ts` starts the panels' service again over the same record, which still serves the press, and removes the panel, after which a new panel under its name is not pressed; `src/core/plugins/pluginInstaller.test.ts` removes an added runbook whose panel was pressed and adds it again, and its panel is not pressed.
+
+## Camera and microphone
+
+A card's code uses the web's own calls,
+`navigator.mediaDevices.getUserMedia`,
+`enumerateDevices` and `navigator.permissions.query`,
+and gets a real `MediaStream` with the standard's errors and track events (INF-17658,
+the captain's ask and approved plan).
+The app adds no call of its own, so one file of standard code behaves the same as a website and in a card.
+
+**The frame holds no device.**
+`FRAME_SANDBOX`, `FRAME_ALLOW` and the WebRTC guard stand as they were, and the main process still refuses every frame's own ask for a device.
+The bridge (`src/shared/plugins/frameCaptureScript.ts`) answers those calls on the web's prototypes before the card's first script runs,
+and passes the ask to the window (`capture`,
+`src/shared/plugins/capture.ts`).
+The window draws the ask in the card's own chrome, above the body and outside the frame, where the card can neither press nor cover it (`src/renderer/src/cards/CardCapture.tsx`).
+Allow, by a press or its key, opens the devices in the window's page, whose one owner is `CaptureDesk` (`src/renderer/src/capture/captureDesk.ts`).
+It passes the card each picture as a transferred `ImageBitmap` and the sound as samples, over a port only the asking document is handed, and the bridge builds the tracks from them.
+The window reads nothing from the pictures or the sound but how loud the microphone is, for the row, and writes neither to disk.
+
+**What may be opened.**
+- `src/main/security/permissions.ts` allows video only to the window's own page,
+  only while `Captures` (`src/main/capture.ts`) runs a capture with the camera;
+  an ask that names no device,
+  as screen capture's does,
+  is refused.
+- One capture runs at a time on a computer.
+- A card gets 640 by 480 pictures at 30 a second unless it asks for more, up to 1280 by 720.
+  The next picture is taken only once the card took the last, so a slow card misses pictures and never falls behind.
+- A card reads names of its own for the devices, and their labels only once the captain allowed them, as on the web.
+- A Mac offers a card the microphone alone; Windows and Linux offer both.
+  A card that asks a Mac for both gets `NotFoundError`, the standard's answer for a device that is not there.
+
+**Who may ask.**
+An open card in front in the main window, from the first mate or a crewmate.
+A past or ended card, a card shared as a link, the card panel over other apps, a part of a card opened full screen, a panel, and a card on a phone are offered none.
+Allow counts only from the captain's own press or key in the window, spent as it is used, and not in the row's first half second, so a press already under way as the row arrives allows nothing.
+Not now refuses the card until it is opened again.
+
+**What ends it.**
+Stop,
+the card's own `track.stop()`,
+the card closing,
+being put aside,
+revised or replaced in front,
+a viewer,
+a full-screen part or Settings opening over it,
+the window being hidden or loading again,
+and the computer locking or sleeping.
+Each closes the devices and fires `ended` on the tracks, and nothing but another press on Allow opens them again: no yes is kept.
+Linux sends no word of a lock, so there `Captures` asks once a second while a capture runs.
+A call or dictation takes the microphone alone, at once, which mutes the card's track; when it ends the row offers the microphone and waits for a press (`docs/live-voice/who-has-the-microphone.md`).
+
+**What may leave.**
+A card that has been allowed a device sends nothing without a press from then on,
+in that window (`src/renderer/src/capture/captureGate.ts`):
+each action,
+read,
+store request,
+draft and copy uses up one press,
+its unsent answers follow the captain to other devices only while a press holds,
+and a link opens only when the card held its address as it was sent.
+A press admits what the card sends with it, so a card can put what it captured into the action the captain presses.
+A press counts for up to five seconds, the browser's own time for one.
+Like any frame, a card can post a message to another frame in the window; no other frame's page hears it but one written to, and those cards' own sends keep their own rules.
+
+A development or test run on Chromium's stand-in devices (`--use-fake-device-for-media-stream`) offers a Mac's stand-in camera with `INFINITARY_CAPTURE_CAMERA=stand-in`; a packaged app ignores it.
+`src/renderer/src/capture/captureDesk.bounded.test.ts` checks the first three rules - a device open only for the card in front after its Allow,
+every ending closing it,
+and one user of the microphone - in every order of up to 8 events,
+and `tests/e2e/card-capture.spec.ts` compares one file as a website and as a card and tries what may leave.
 
 ## Cards shared as links
 

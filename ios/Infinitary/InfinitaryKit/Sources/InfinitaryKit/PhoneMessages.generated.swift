@@ -680,6 +680,31 @@ public enum PhoneMessages {
     public static func `bootOffRunAgain`() -> String { PhoneWords.format("bootOffRunAgain", []) }
     public static func `bootOffStopRefusedLinux`(`reason`: String, `user`: String) -> String { PhoneWords.format("bootOffStopRefusedLinux", [`reason`, `user`]) }
     public static func `bootOffStopRefusedMac`(`reason`: String, `user`: String) -> String { PhoneWords.format("bootOffStopRefusedMac", [`reason`, `user`]) }
+    public static func `captureAllow`() -> String { PhoneWords.format("captureAllow", []) }
+    public static func `captureAsksBoth`() -> String { PhoneWords.format("captureAsksBoth", []) }
+    public static func `captureAsksCamera`() -> String { PhoneWords.format("captureAsksCamera", []) }
+    public static func `captureAsksMicrophone`() -> String { PhoneWords.format("captureAsksMicrophone", []) }
+    public static func `captureCallBoth`() -> String { PhoneWords.format("captureCallBoth", []) }
+    public static func `captureCallMicrophone`() -> String { PhoneWords.format("captureCallMicrophone", []) }
+    public static func `captureClose`() -> String { PhoneWords.format("captureClose", []) }
+    public static func `captureControls`() -> String { PhoneWords.format("captureControls", []) }
+    public static func `captureDictationBoth`() -> String { PhoneWords.format("captureDictationBoth", []) }
+    public static func `captureDictationMicrophone`() -> String { PhoneWords.format("captureDictationMicrophone", []) }
+    public static func `captureFreeBoth`() -> String { PhoneWords.format("captureFreeBoth", []) }
+    public static func `captureFreeMicrophone`() -> String { PhoneWords.format("captureFreeMicrophone", []) }
+    public static func `captureNotNow`() -> String { PhoneWords.format("captureNotNow", []) }
+    public static func `captureOnBoth`() -> String { PhoneWords.format("captureOnBoth", []) }
+    public static func `captureOnCamera`() -> String { PhoneWords.format("captureOnCamera", []) }
+    public static func `captureOnMicrophone`() -> String { PhoneWords.format("captureOnMicrophone", []) }
+    public static func `captureOpening`() -> String { PhoneWords.format("captureOpening", []) }
+    public static func `capturePickCamera`() -> String { PhoneWords.format("capturePickCamera", []) }
+    public static func `capturePickMicrophone`() -> String { PhoneWords.format("capturePickMicrophone", []) }
+    public static func `captureShutManaged`() -> String { PhoneWords.format("captureShutManaged", []) }
+    public static func `captureShutOff`() -> String { PhoneWords.format("captureShutOff", []) }
+    public static func `captureStop`() -> String { PhoneWords.format("captureStop", []) }
+    public static func `captureStopCard`() -> String { PhoneWords.format("captureStopCard", []) }
+    public static func `captureTurnOnMicrophone`() -> String { PhoneWords.format("captureTurnOnMicrophone", []) }
+    public static func `captureUnnamedDevice`(`number`: String) -> String { PhoneWords.format("captureUnnamedDevice", [`number`]) }
     public static func `cardAccountSwitchActiveMake`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveMake", [`to`]) }
     public static func `cardAccountSwitchActiveResumeRoom`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveResumeRoom", [`to`]) }
     public static func `cardAccountSwitchActiveRoom`(`to`: String) -> String { PhoneWords.format("cardAccountSwitchActiveRoom", [`to`]) }
@@ -1425,6 +1450,12 @@ public enum PhoneMessages {
     public static func `commandCallToggleWords`() -> String { PhoneWords.format("commandCallToggleWords", []) }
     public static func `commandCancel`() -> String { PhoneWords.format("commandCancel", []) }
     public static func `commandCancelWords`() -> String { PhoneWords.format("commandCancelWords", []) }
+    public static func `commandCardsCaptureAllow`() -> String { PhoneWords.format("commandCardsCaptureAllow", []) }
+    public static func `commandCardsCaptureAllowWords`() -> String { PhoneWords.format("commandCardsCaptureAllowWords", []) }
+    public static func `commandCardsCaptureNotNow`() -> String { PhoneWords.format("commandCardsCaptureNotNow", []) }
+    public static func `commandCardsCaptureNotNowWords`() -> String { PhoneWords.format("commandCardsCaptureNotNowWords", []) }
+    public static func `commandCardsCaptureStop`() -> String { PhoneWords.format("commandCardsCaptureStop", []) }
+    public static func `commandCardsCaptureStopWords`() -> String { PhoneWords.format("commandCardsCaptureStopWords", []) }
     public static func `commandCardsChoice1`() -> String { PhoneWords.format("commandCardsChoice1", []) }
     public static func `commandCardsChoice1Words`() -> String { PhoneWords.format("commandCardsChoice1Words", []) }
     public static func `commandCardsChoice2`() -> String { PhoneWords.format("commandCardsChoice2", []) }
@@ -5636,6 +5667,8 @@ public enum PhoneMessages {
     public static func `refuseFirstMateShownNow`() -> String { PhoneWords.format("refuseFirstMateShownNow", []) }
     public static func `refuseInfinitaryCouldNotConfirmHowThisCopy`() -> String { PhoneWords.format("refuseInfinitaryCouldNotConfirmHowThisCopy", []) }
     public static func `refuseNoCallIsOn`() -> String { PhoneWords.format("refuseNoCallIsOn", []) }
+    public static func `refuseNoCaptureIsOn`() -> String { PhoneWords.format("refuseNoCaptureIsOn", []) }
+    public static func `refuseNoCardAsksForCapture`() -> String { PhoneWords.format("refuseNoCardAsksForCapture", []) }
     public static func `refuseNoCardInThisProjectIsPutAside`(`count`: Int) -> String { PhoneWords.format("refuseNoCardInThisProjectIsPutAside", [`count`]) }
     public static func `refuseNoCardIsShown`() -> String { PhoneWords.format("refuseNoCardIsShown", []) }
     public static func `refuseNoCardIsShownOrPutAside`() -> String { PhoneWords.format("refuseNoCardIsShownOrPutAside", []) }
@@ -10928,6 +10961,31 @@ extension PhoneWords {
         "bootOffRunAgain": [],
         "bootOffStopRefusedLinux": ["reason", "user"],
         "bootOffStopRefusedMac": ["reason", "user"],
+        "captureAllow": [],
+        "captureAsksBoth": [],
+        "captureAsksCamera": [],
+        "captureAsksMicrophone": [],
+        "captureCallBoth": [],
+        "captureCallMicrophone": [],
+        "captureClose": [],
+        "captureControls": [],
+        "captureDictationBoth": [],
+        "captureDictationMicrophone": [],
+        "captureFreeBoth": [],
+        "captureFreeMicrophone": [],
+        "captureNotNow": [],
+        "captureOnBoth": [],
+        "captureOnCamera": [],
+        "captureOnMicrophone": [],
+        "captureOpening": [],
+        "capturePickCamera": [],
+        "capturePickMicrophone": [],
+        "captureShutManaged": [],
+        "captureShutOff": [],
+        "captureStop": [],
+        "captureStopCard": [],
+        "captureTurnOnMicrophone": [],
+        "captureUnnamedDevice": ["number"],
         "cardAccountSwitchActiveMake": ["to"],
         "cardAccountSwitchActiveResumeRoom": ["to"],
         "cardAccountSwitchActiveRoom": ["to"],
@@ -11673,6 +11731,12 @@ extension PhoneWords {
         "commandCallToggleWords": [],
         "commandCancel": [],
         "commandCancelWords": [],
+        "commandCardsCaptureAllow": [],
+        "commandCardsCaptureAllowWords": [],
+        "commandCardsCaptureNotNow": [],
+        "commandCardsCaptureNotNowWords": [],
+        "commandCardsCaptureStop": [],
+        "commandCardsCaptureStopWords": [],
         "commandCardsChoice1": [],
         "commandCardsChoice1Words": [],
         "commandCardsChoice2": [],
@@ -15884,6 +15948,8 @@ extension PhoneWords {
         "refuseFirstMateShownNow": [],
         "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
         "refuseNoCallIsOn": [],
+        "refuseNoCaptureIsOn": [],
+        "refuseNoCardAsksForCapture": [],
         "refuseNoCardInThisProjectIsPutAside": ["count"],
         "refuseNoCardIsShown": [],
         "refuseNoCardIsShownOrPutAside": [],

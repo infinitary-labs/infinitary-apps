@@ -42,6 +42,7 @@ import {
 import { themeFrameStyle } from "../app/colorTheme";
 import { available } from "../app/focusRecovery";
 import { fontFrameStyle, useFontsDrawn } from "../app/fonts";
+import { type BodyCapture, holdCardSends, useBodyCapture } from "../capture/windowCapture";
 import { Button } from "../design";
 import type { ViewerLog } from "../design/cards/LogReader";
 import type { ViewerDemo } from "../design/cards/PictureViewer";
@@ -153,6 +154,12 @@ type BodyProps = {
    */
   reads?: readonly string[];
   sql?: readonly string[];
+  /**
+   * The open card's camera and microphone (docs/live-prototype-security.md,
+   * "Camera and microphone"). Absent - a past card, an ended one, the card
+   * panel over other apps - its code is offered none.
+   */
+  capture?: BodyCapture;
   /** The size the card is shown at: the document's `data-width`. */
   width?: CardWidth;
   /** The card is maximized: the document's `data-inf-maximized` (docs/renderer.md, "Maximized cards"). */
@@ -623,6 +630,12 @@ function cardFrameSpec(
     // The same catalog, executor and grant a panel's frame reads through.
     ...frameReads(props.reads ?? [], props.sql ?? []),
     actions: props.declaredActionIds,
+    holdSends: holdCardSends(
+      props.capture,
+      props.body,
+      () => frameRef.current,
+      props.onRefusedLink,
+    ),
     // Only the data files this body names, as the host kept them.
     data: new Set(cardDataNames(props.body)),
     binary: new Set(cardLibraryNames(props.body).binary),
@@ -1242,33 +1255,37 @@ function ScriptedCardBody(props: SrcdocProps) {
 
   const documentKey = state.phase === "mounted" ? state.mount.url : undefined;
   const drawing = useDrawnAtWidth(frameRef, documentKey);
+  const capture = useBodyCapture(props.capture, active, () => controllerRef.current);
   const controllerRef = useFrameController(
     frameRef,
-    cardFrameSpec(
-      props,
-      frameRef,
-      setHeight,
-      drawing,
-      () => {
-        // Removing the iframe detaches the wedged document; the browser reaps
-        // its dedicated process. The served document goes with it.
-        const mountId = mountIdRef.current;
-        mountIdRef.current = null;
-        if (mountId) void window.infinitary.plugins.unmountFrame(mountId).catch(() => {});
-        failed("stopped");
-      },
-      (held) => {
-        if (held) {
-          setHeldDrawn(true);
-          props.onHeld?.(false);
-          return;
-        }
-        if (revealDocument.current === null) revealDocument.current = mountIdRef.current;
-        setDrawn(true);
-        props.onDrawn?.();
-      },
-      () => controllerRef.current,
-    ),
+    {
+      ...cardFrameSpec(
+        props,
+        frameRef,
+        setHeight,
+        drawing,
+        () => {
+          // Removing the iframe detaches the wedged document; the browser reaps
+          // its dedicated process. The served document goes with it.
+          const mountId = mountIdRef.current;
+          mountIdRef.current = null;
+          if (mountId) void window.infinitary.plugins.unmountFrame(mountId).catch(() => {});
+          failed("stopped");
+        },
+        (held) => {
+          if (held) {
+            setHeldDrawn(true);
+            props.onHeld?.(false);
+            return;
+          }
+          if (revealDocument.current === null) revealDocument.current = mountIdRef.current;
+          setDrawn(true);
+          props.onDrawn?.();
+        },
+        () => controllerRef.current,
+      ),
+      ...(capture ? { capture } : {}),
+    },
     theme,
     documentKey,
   );

@@ -53,6 +53,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Calendar, Drive, Docs, Sheets (Google's products) | 日曆、雲端硬碟、文件、試算表 | Google's own Taiwan names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | 通話 | Kept apart from 呼叫, one request an integration sends. |
 | call (one request an integration action sends) | 呼叫 | 「停止了這次呼叫」. |
+| camera (a computer's own, which a card may ask for) | 攝影機 | |
 | Can run your first mate, Runs your first mate (a computer's switches) | 可以執行你的大副; 執行你的大副 | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | 取消移動 | The record's button while the move waits. |
 | captain | 船長 | The usual title a crew uses for a ship's captain; also the welcome's form of address. |
@@ -175,6 +176,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Merges on its own | 自行合併 | Short label. |
 | message box / main message | 訊息框 / 主要訊息 | Taiwan writes 訊息, not 信息 or 消息. |
 | metric (a reported measure) | 指標 | A log record is 日誌紀錄, counted with 筆. |
+| microphone | 麥克風 | |
 | middle half (Usage, Cost per task) | 中間一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 模型 | Standard. |
 | mount (a FUSE file system's, on Linux) | 掛載 | |

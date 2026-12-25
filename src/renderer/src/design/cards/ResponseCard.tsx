@@ -163,6 +163,11 @@ export type ResponseCardProps = {
    */
   unsafeData?: boolean;
   /**
+   * Host chrome right above the body: the row for the card's camera and
+   * microphone (../voice/CaptureControls).
+   */
+  capture?: React.ReactNode;
+  /**
    * Host chrome below the action row - a task record's own bar, or the
    * words a past card's field sent with its choice. It is never a card
    * action and never wraps into that row.
@@ -256,6 +261,12 @@ export const cardFloor = (px: number) => `var(--card-floor, min(${px}px, ${CARD_
  * draws) while the field is what a short card cuts.
  */
 const COMMENT_BODY_FLOOR = "var(--space-4)";
+/**
+ * The same floor while the camera and microphone row shows: its words and
+ * buttons whole. Any taller, the smallest window at the largest size pushes
+ * the card's last choice off its end.
+ */
+const CAPTURE_FLOOR = "36px";
 
 /** The room between the head's parts: its chips, its meta line, its corner. */
 const HEAD_GAP = 10;
@@ -298,6 +309,7 @@ export function ResponseCard({
   revised,
   asked,
   unsafeData,
+  capture,
   footer,
   bare = false,
   style,
@@ -515,7 +527,7 @@ export function ResponseCard({
           flex: 1,
           // Beside the card's field the middle keeps a floor, so in a short
           // card the field gives way before the body (see the comment row).
-          minHeight: comment && !bare ? COMMENT_BODY_FLOOR : 0,
+          minHeight: bare ? 0 : capture ? CAPTURE_FLOOR : comment ? COMMENT_BODY_FLOOR : 0,
           display: "flex",
           flexDirection: "column-reverse",
           overflowY: "auto",
@@ -528,7 +540,7 @@ export function ResponseCard({
           <div
             data-card-title=""
             style={{
-              order: 4,
+              order: 5,
               position: aside ? "relative" : undefined,
               padding: `10px ${asideRoom} 0 20px`,
               flexShrink: 0,
@@ -556,7 +568,7 @@ export function ResponseCard({
           <div
             data-card-revised=""
             style={{
-              order: 3,
+              order: 4,
               padding: `var(--space-1) ${asideRoom} 0 20px`,
               flexShrink: 0,
               fontFamily: "var(--font-mono)",
@@ -574,7 +586,7 @@ export function ResponseCard({
           <div
             data-card-asked-row=""
             style={{
-              order: 2,
+              order: 3,
               padding: `var(--space-2) ${asideRoom} 0 20px`,
               flexShrink: 0,
             }}
@@ -586,7 +598,7 @@ export function ResponseCard({
           <div
             data-card-unsafe-data=""
             style={{
-              order: 1,
+              order: 2,
               padding: `var(--space-2) ${asideRoom} 0 20px`,
               flexShrink: 0,
               fontSize: "var(--text-xs)",
@@ -594,6 +606,11 @@ export function ResponseCard({
             }}
           >
             {m.cardReaderUnsafeData()}
+          </div>
+        )}
+        {!bare && capture && (
+          <div style={{ order: 1, padding: `var(--space-3) ${asideRoom} 0 20px`, flexShrink: 0 }}>
+            {capture}
           </div>
         )}
         <div

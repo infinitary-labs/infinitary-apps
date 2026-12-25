@@ -121,6 +121,12 @@ export type WindowFacts = {
   threadJump?: boolean;
   /** The shown card draws its sound strip: the captain pressed one of its clips' Listen. */
   soundStrip?: boolean;
+  /** The shown card's row offers Allow, or Turn on microphone. */
+  captureAllow?: boolean;
+  /** The shown card asks for the camera or microphone. */
+  captureNotNow?: boolean;
+  /** A card has the camera or microphone on, wherever its row is. */
+  captureOn?: boolean;
   /** The shown task record offers Move to a computer. */
   taskMove?: boolean;
   /** The shown task record's Model value opens its model menu. */
@@ -538,6 +544,12 @@ const REFUSALS: Readonly<
   },
   "cards.sound": (s, facts) =>
     cardRefusal(s) ?? (facts.soundStrip ? null : m.refuseThisCardIsPlayingNoSound()),
+  "cards.capture-allow": (s, facts) =>
+    cardRefusal(s) ?? (facts.captureAllow ? null : m.refuseNoCardAsksForCapture()),
+  "cards.capture-not-now": (s, facts) =>
+    cardRefusal(s) ?? (facts.captureNotNow ? null : m.refuseNoCardAsksForCapture()),
+  // From anywhere, Settings included: a camera or microphone that is on can always be stopped.
+  "cards.capture-stop": (_s, facts) => (facts.captureOn ? null : m.refuseNoCaptureIsOn()),
   "settings.open": (s) => (s.view === "settings" ? m.refuseSettingsIsAlreadyOpen() : null),
   // From anywhere, Settings included: it goes to the Keyboard tab.
   "settings.keyboard": () => null,

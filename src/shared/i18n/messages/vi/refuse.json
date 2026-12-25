@@ -14,6 +14,8 @@
   "refuseFirstMateShownNow": "Thuyền phó này đang được hiện",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary không thể xác nhận bản sao này đã được cài đặt theo cách nào",
   "refuseNoCallIsOn": "Không có cuộc gọi nào",
+  "refuseNoCaptureIsOn": "Không có thẻ nào đang bật camera hoặc micro",
+  "refuseNoCardAsksForCapture": "Không có thẻ nào xin dùng camera hoặc micro",
   "refuseNoCardInThisProjectIsPutAside": {
     "plural": "count",
     "other": "Không có thẻ nào trong dự án này được gác lại; {count} thẻ đang được gác lại ở các dự án khác"

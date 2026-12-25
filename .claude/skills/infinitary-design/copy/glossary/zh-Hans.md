@@ -53,6 +53,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Calendar, Drive, Docs, Sheets (Google's products) | 日历、云端硬盘、文档、表格 | Google's own Simplified Chinese names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | 通话 | Kept apart from 调用, one request an integration sends. |
 | call (one request an integration action sends) | 调用 | “停止了这次调用”. |
+| camera (a computer's own, which a card may ask for) | 摄像头 | As macOS and Windows Chinese name a computer's own. |
 | Can run your first mate, Runs your first mate (a computer's switches) | 可以运行你的大副; 运行你的大副 | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | 取消移动 | The record's button while the move waits. |
 | captain | 船长 | The ship's captain, the word a crew uses. |
@@ -175,6 +176,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | Merges on its own / Asks first | 自动合并 / 先询问 | Used instead of autonomy. |
 | message box / main message | 消息框 / 主消息框 | |
 | metric (a reported measure) | 指标 | A log record is 日志记录. |
+| microphone | 麦克风 | |
 | middle half (Usage, Cost per task) | 中间一半 | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | 模型 | |
 | mount (a FUSE file system's, on Linux) | 挂载 | |

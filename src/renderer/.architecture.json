@@ -43,6 +43,11 @@
       "about": "The spoken call with the first mate: its microphone, its sound and its words"
     },
     {
+      "name": "capture",
+      "path": "src/renderer/src/capture",
+      "about": "A card's camera and microphone: the ask, the open devices and what may leave the card"
+    },
+    {
       "name": "personal",
       "path": "src/renderer/src/personal",
       "about": "The personal workspace's panels as the window draws them"
@@ -530,6 +535,41 @@
       "from": "shared",
       "to": "panels",
       "why": "lists their manifests"
+    },
+    {
+      "from": "app",
+      "to": "capture",
+      "why": "ends a capture as a card leaves the front, and shows it in the top bar"
+    },
+    {
+      "from": "cards",
+      "to": "capture",
+      "why": "draws the ask above the card and offers it to the card's frame"
+    },
+    {
+      "from": "plugins",
+      "to": "capture",
+      "why": "asks which of a frame's messages wait for a press"
+    },
+    {
+      "from": "capture",
+      "to": "voice",
+      "why": "shares the one microphone and its levels"
+    },
+    {
+      "from": "capture",
+      "to": "plugins",
+      "why": "reads the person's presses and hands the frame its port"
+    },
+    {
+      "from": "capture",
+      "to": "shared",
+      "why": "reads what a card may ask and get"
+    },
+    {
+      "from": "capture",
+      "to": "preload",
+      "why": "tells the app a capture begins or ends"
     }
   ],
   "machines": [
@@ -537,7 +577,12 @@
       "name": "the first mate's character",
       "in": "character",
       "about": "Which pose the first mate's character holds, each move one clip",
-      "states": ["idle", "listening", "working", "an emote"],
+      "states": [
+        "idle",
+        "listening",
+        "working",
+        "an emote"
+      ],
       "moves": [
         {
           "from": "idle",
@@ -630,6 +675,61 @@
           "to": "idle",
           "why": "the person hangs up, the call drops, or the overlay holding it hides",
           "by": "call"
+        }
+      ]
+    },
+    {
+      "name": "a card's capture",
+      "in": "capture",
+      "about": "One card's use of the camera and microphone, in this window",
+      "states": [
+        "off",
+        "asking",
+        "on",
+        "microphone taken"
+      ],
+      "moves": [
+        {
+          "from": "off",
+          "to": "asking",
+          "why": "the card's code asks",
+          "by": "cards"
+        },
+        {
+          "from": "asking",
+          "to": "on",
+          "why": "the person presses Allow",
+          "by": "cards"
+        },
+        {
+          "from": "asking",
+          "to": "off",
+          "why": "the person presses Not now, or leaves the card",
+          "by": "capture"
+        },
+        {
+          "from": "on",
+          "to": "off",
+          "why": "Stop, leaving the card, a hidden window, or the computer locks or sleeps",
+          "by": "capture"
+        },
+        {
+          "from": "on",
+          "to": "microphone taken",
+          "why": "a call or dictation starts",
+          "by": "voice"
+        },
+        {
+          "from": "microphone taken",
+          "to": "on",
+          "why": "the person turns the microphone back on afterwards",
+          "by": "cards"
+        },
+        {
+          "from": "microphone taken",
+          "to": "off",
+          "why": "Stop, leaving the card, a hidden window, or the computer locks or sleeps",
+          "by": "capture"
         }
       ]
     }

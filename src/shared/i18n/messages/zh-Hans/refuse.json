@@ -14,6 +14,8 @@
   "refuseFirstMateShownNow": "已在显示",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary 无法确认这份副本的安装方式",
   "refuseNoCallIsOn": "当前没有通话",
+  "refuseNoCaptureIsOn": "没有卡片打开了摄像头或麦克风",
+  "refuseNoCardAsksForCapture": "没有卡片在请求摄像头或麦克风",
   "refuseNoCardInThisProjectIsPutAside": {
     "plural": "count",
     "other": "此项目中没有放到一边的卡片；其他项目中有 {count} 张卡片放到了一边"

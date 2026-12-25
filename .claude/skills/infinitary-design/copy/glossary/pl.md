@@ -61,6 +61,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | Calendar, Drive, Docs, Sheets (Google's products) | Kalendarz, Dysk, Dokumenty, Arkusze | Google's own Polish names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | połączenie | Neuter; kept apart from "wywołanie", one request an integration sends, and from "rozmowa", a conversation. |
 | call (one request an integration action sends) | wywołanie | Neuter; "{place} zatrzymało wywołanie" is avoided by putting the noun first: "wywołanie zatrzymane przez {place}". |
+| camera (a computer's own, which a card may ask for) | kamera | Feminine. |
 | Can control your first mate (a computer's switch in Settings → Devices) | Może sterować twoim pierwszym oficerem | Quoted „Może sterować twoim pierwszym oficerem” mid-sentence; a computer it is off for "nie może sterować". |
 | Can run your first mate, Runs your first mate (a computer's switches) | Może uruchamiać twojego pierwszego oficera; Uruchamia twojego pierwszego oficera | "Uruchamiać" for the capability and the switch; "działa na nim twój pierwszy oficer" in a sentence. |
 | Can take work (a computer's switch in Settings → Devices) | Może przyjmować pracę | Quoted „Może przyjmować pracę” mid-sentence; "przyjmuje pracę" for a computer that takes work. |
@@ -190,6 +191,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | merged locally | scalono lokalnie | The "local merge" pill is "Scalono lokalnie". |
 | Merges on its own | Scala samodzielnie | |
 | message box | pole wiadomości | |
+| microphone | mikrofon | Masculine. |
 | middle half (Usage, Cost per task) | środkowa połowa | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | model | |
 | Models (Settings section) | Modele | |

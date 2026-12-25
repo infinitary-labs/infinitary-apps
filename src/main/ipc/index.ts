@@ -42,6 +42,7 @@ import {
 import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import { callsHere } from "../callsHere";
 import { callShare, followCallPage } from "../callsShared";
+import { captorOf, captures } from "../capture";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
@@ -744,6 +745,18 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:frames:alive", rendererSource, () => ({ ok: true as const }));
 
   handleInvoke("inf:frames:focused", rendererSource, (event) => focusedFrameName(event.sender));
+
+  // A card's camera and microphone, opened by the window whose Allow was pressed (../capture.ts).
+  handleInvoke("inf:capture:camera", rendererSource, () => ({
+    offered: captures.offersCamera(),
+  }));
+  handleInvoke("inf:capture:begin", rendererSource, (event, kinds) =>
+    captures.begin(event.sender, captorOf(event.sender), kinds),
+  );
+  handleInvoke("inf:capture:end", rendererSource, (event, id) => {
+    captures.end(event.sender, id);
+    return { ok: true as const };
+  });
 
   // Whether macOS lets this app use the microphone, for the line under the
   // input (docs/composer.md, "Voice"); reading it never asks. Only the

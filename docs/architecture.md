@@ -236,7 +236,11 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   Card chrome (chip, title, close, pager, and footer actions) is app-owned React; only the body is freeform.
 - **Navigation lockdown**: `will-navigate` prevented; `setWindowOpenHandler` denies, routing vetted `https:` URLs through `shell.openExternal` behind a github-only allowlist.
   Plain-text card links call `inf:app:open-external` (any `https:` plus `http` loopback) so they do not depend on that host list.
-- **Permissions**: deny all except `media` (microphone) and `clipboard-sanitized-write` (Projects' copy-code button) for our own renderer document.
+- **Permissions**:
+  deny all except `media` (the microphone,
+  and the camera only while a card's allowed capture runs;
+  `docs/live-prototype-security.md`,
+  "Camera and microphone") and `clipboard-sanitized-write` (Projects' copy-code button) for our own renderer document.
   Clipboard reads and foreign documents remain denied.
 - **The task browser** (captain-approved 2026-10-04 with the task browser design, rev-10; `docs/task-browser.md`): each task may have one browser of its own, on the computer it runs on, which its crewmate drives; a task on a computer that runs work has its browser there, owned by that computer's own `TaskBrowsers`, while the captain reads and drives it from the home (`docs/task-browser.md`, "On another computer").
   The page is a hidden window of its own, never a view in the app's window, with an in-memory site-data store unique to that browser and cleared when it closes.

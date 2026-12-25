@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { callAskSchema, sharedCallSchema } from "./callShare";
+import { captureEndedSchema } from "./capture";
 import { cardDraftSchema } from "./cardDrafts";
 import { cardLinkInputCountsSchema } from "./cardLinkInput";
 import { cardLinksViewSchema } from "./cardLinks";
@@ -471,6 +472,8 @@ export const pushContract = {
   "inf:window:state": { payload: windowStateSchema, surface: "host" },
   // Someone came back to this computer or left it (src/main/presence.ts).
   "inf:window:presence": { payload: presenceSchema, surface: "host" },
+  // A card's capture in this window ended here: the computer locked or slept, or another window started one.
+  "inf:capture:ended": { payload: captureEndedSchema, surface: "host" },
   // The fence the window asked for, behind every push it was sent before it.
   "inf:window:fence": { payload: windowFenceSchema, surface: "host" },
   // One picture of a watched task's page, to whoever watches it alone: a

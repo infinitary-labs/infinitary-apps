@@ -16,6 +16,7 @@ import type {
 import type { BatchAnswer } from "./batches";
 import type { AccountBudget } from "./budget";
 import type { CallAsk, SharedCall } from "./callShare";
+import type { CaptureKinds, CaptureStarted } from "./capture";
 import type { CardDraft, CardDraftChange, CardDraftChanged } from "./cardDrafts";
 import type {
   CardFileSaved,
@@ -1391,6 +1392,13 @@ export type FirstmateApi = {
      * whether there is any to show (docs/knowledge.md, "The browser").
      */
     enabled: () => Promise<{ enabled: boolean; held: boolean }>;
+  };
+  /** A card's camera and microphone, in this window (docs/live-prototype-security.md). */
+  capture: {
+    camera: () => Promise<{ offered: boolean }>;
+    begin: (kinds: CaptureKinds) => Promise<CaptureStarted>;
+    end: (id: number) => Promise<{ ok: true }>;
+    onEnded: (listener: (ended: { id: number }) => void) => () => void;
   };
   voice: {
     status: () => Promise<VoiceStatus>;

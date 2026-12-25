@@ -146,6 +146,12 @@ Inside the frame it exposes `window.inf` and nothing more:
 | `inf.expand(element, state)` / `inf.expanded(element)` | a `data-inf-expand` part of the body full screen in a live copy of the body, at its state, which comes back as an `inf-expanded` event on close; `expanded` reads the state in the copy and fixes the part to the window, a pinch reaching it as Ctrl-scroll | a mount that offers it (`keys.expand`); 4,096 bytes of state; the captain's own press |
 | `inf.picture(svg)` | one of the body's own drawings in the picture viewer, as a press on a diagram sends it, marked as asked; one-way, nothing comes back | a mount that opens pictures; the host's own gesture and focus rules, as for a press |
 
+A card's camera and microphone are no verb of `inf`:
+the bridge answers the web's own `navigator.mediaDevices` and `navigator.permissions` calls with its `capture` request,
+on a mount whose host offers it (`FrameMountSpec.capture`),
+which only an open card's is;
+a panel's own calls are refused as before (`docs/live-prototype-security.md`,
+"Camera and microphone").
 Every verb is request/response with a correlation id (`FrameRequest` / `HostMessage`), so a later verb is an addition to the same envelope.
 `resize` and `link` stay as one-way notifications, and `data-inf-action` clicks plus `window.infAction` stay for agent-authored card bodies.
 `draft` is the link's sibling for the message box (FI3-1164): a click on a `data-inf-draft` control posts its words, one line, which a card's host puts at the start of the message box only from the card on screen whose frame holds the window's focus (`FrameMountSpec.onDraft`, `docs/card-authoring.md` "Style"); a mount that takes none ignores it, and adding it moved `FRAME_BRIDGE_SHA256`.

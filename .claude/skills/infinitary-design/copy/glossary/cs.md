@@ -70,6 +70,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | Calendar, Drive, Docs, Sheets (Google's products) | Kalendář, Disk, Dokumenty, Tabulky | Google's own Czech names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | hovor | Masculine; kept apart from "volání", one request an integration sends. |
 | call (one request an integration action sends) | volání | Neuter; "{place} volání zastavil". |
+| camera (a computer's own, which a card may ask for) | kamera | Feminine. |
 | Can run your first mate, Runs your first mate (a computer's switches) | Může spouštět vašeho prvního důstojníka; Spouští vašeho prvního důstojníka | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | Zrušit přesun | The record's button while the move waits. |
 | captain | kapitán | Vocative "kapitáne"; masculine default, see the register. |
@@ -206,6 +207,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | merged locally | sloučeno lokálně | The "local merge" pill is "Lokálně sloučeno". |
 | Merges on its own | Slučuje sám | |
 | message box | pole pro zprávu | |
+| microphone | mikrofon | Masculine. |
 | middle half (Usage, Cost per task) | prostřední polovina | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | model | |
 | Models board | Tabule modelů | The board of models under Inteligence in the settings. |

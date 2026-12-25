@@ -14,6 +14,8 @@
   "refuseFirstMateShownNow": "Už je zobrazený",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Nepodařilo se ověřit, jak byla tato kopie aplikace Infinitary nainstalována",
   "refuseNoCallIsOn": "Neprobíhá žádný hovor",
+  "refuseNoCaptureIsOn": "Žádná karta nemá zapnutou kameru ani mikrofon",
+  "refuseNoCardAsksForCapture": "Žádná karta nežádá o kameru ani mikrofon",
   "refuseNoCardInThisProjectIsPutAside": {
     "plural": "count",
     "one": "V tomto projektu není žádná karta dána stranou; {count} karta je dána stranou v jiném projektu",

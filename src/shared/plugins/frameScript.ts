@@ -14,6 +14,7 @@ import {
 import { TASK_KEY_IN_TEXT } from "../taskKeys";
 import { FRAME_BRIDGE_VERSION, FRAME_LOG_NAME_MAX } from "./bridge";
 import { FRAME_ANNOTATION_SCRIPT } from "./frameAnnotationScript";
+import { FRAME_CAPTURE_SCRIPT } from "./frameCaptureScript";
 import { FRAME_COMPARE_SCRIPT } from "./frameCompareScript";
 import { FRAME_COPY_SCRIPT } from "./frameCopyScript";
 import { FRAME_EXPAND_SCRIPT } from "./frameExpandScript";
@@ -168,6 +169,11 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  * person's press alone, and asks the host with the one-way `copy` only where
  * the browser refused.
  *
+ * A card's CAMERA AND MICROPHONE are the web's own calls, which the bridge
+ * answers once the host says it offers them (`capture` on `keys`):
+ * `FRAME_CAPTURE_SCRIPT` (./frameCaptureScript.ts) asks with the `capture`
+ * verb, and hears a change of permission or devices as `capture`.
+ *
  * A card body's KEYBOARD is the bridge's to complete once the host says
  * which of its keys it hears (`keys`): `FRAME_KEYBOARD_SCRIPT`
  * (./frameKeyboardScript.ts) gives focus back and posts the one-way `escape`.
@@ -255,7 +261,7 @@ export const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
-  var caps = { pictures: false, escape: false, expand: false, sound: false };
+  var caps = { pictures: false, escape: false, expand: false, sound: false, capture: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
   // A hook in another spelling of the app's code names - Firstmate 3000's
@@ -450,7 +456,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       post(message);
     });
   }
-  window.addEventListener("message", function (event) {
+${FRAME_CAPTURE_SCRIPT}  window.addEventListener("message", function (event) {
     if (event.source !== parent) return;
     var data = event.data;
     if (!data || data.fm !== VERSION || typeof data.type !== "string") return;
@@ -498,6 +504,10 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         subscription.value = receiveReadValue(subscription.value, data);
         subscription.onValue(subscription.value);
       }
+    } else if (data.type === "capture") {
+      if (data.document !== documentId) return;
+      if (data.permissions) setPermissions(data.permissions);
+      if (data.devicesChanged === true) devicesChanged();
     } else if (data.type === "ping") {
       post({ type: "pong", seq: data.seq });
     } else if (data.type === "state") {
@@ -546,6 +556,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       caps.escape = data.escape === true;
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
+      caps.capture = data.capture === true;
       addresses.on = data.addresses === true;
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
       else tagPictures();

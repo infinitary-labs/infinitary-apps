@@ -929,6 +929,22 @@ and every other network path fail under the frame policy.
   A button that starts the captain's message needs no script: `data-inf-draft` (above) is the bridge's own.
   Height follows the document on its own; there is nothing to call to resize.
   There is no drawing helper: a script that wants a figure writes the SVG itself.
+- A script may use the camera and microphone with a website's own calls,
+  `navigator.mediaDevices.getUserMedia`,
+  `enumerateDevices` and `navigator.permissions.query`,
+  while its card is open in a desktop window (`docs/live-prototype-security.md`,
+  "Camera and microphone").
+  The stream works with a `<video>`, `MediaRecorder`, Web Audio or a script's own tracker.
+  Ask from a press on the card's own button, with words saying what it is for: the app then draws a row above the card with Allow and Not now, and Stop while it runs.
+  Handle a refusal as a website does:
+  `NotAllowedError` after Not now,
+  on a phone,
+  a web link or a closed card,
+  and `NotFoundError` for a camera on a Mac,
+  which offers a card the microphone alone,
+  so ask for each device apart where the card can do with one.
+  Listen for `ended`, `mute` and `unmute`: the card leaving the front ends the capture, and a call or dictation mutes the microphone.
+  Once a device was allowed, each `inf.action`, copy and draft needs a press of its own, and only links the card came with open, so send what was captured from a button.
 - The card must still read without its script: the frame renders the markup first, and a script that fails leaves only the markup.
 - A script that moves a figure sits inside that `<figure>`, one per figure in its own scope (`document.currentScript.closest("figure")` finds it), and the card stays prose; a script anywhere else makes the card a playable preview (The preview is the decision, above).
   It may start on arrival, a press or a drag, and may play once or loop; it reads `--dur-med` or `--dur-slow`, which the frame zeroes under reduced motion, so every move is then a cut and a loop or arrival motion rests on its resting markup; a duration written into the script is not zeroed (Figures, below).

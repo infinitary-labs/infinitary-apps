@@ -62,6 +62,23 @@ function spend(): void {
 }
 
 /**
+ * Whether the page holds a click or key nothing has spent yet, and spends it:
+ * one press answers this once. Unlike `windowGesture`, a press the shell
+ * already spent does not count (docs/live-prototype-security.md, "Camera and
+ * microphone").
+ */
+export function takePress(): boolean {
+  if (!pageActive()) return false;
+  void navigator.share({}).catch(() => {
+    // Expected: empty data cannot open a share sheet.
+  });
+  return true;
+}
+
+/** Whether the page holds a click or key nothing has spent yet. */
+export const holdsPress = pageActive;
+
+/**
  * Whether the captain's own click or key holds the window now: its page's
  * user activation, or one the shell spent less than its lifespan ago. The
  * window's own gates read this, never `navigator.userActivation` alone.

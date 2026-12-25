@@ -244,6 +244,24 @@ Le bouton affiche **Copié** un instant.
 Rien n'est envoyé : vous collez le texte où vous voulez.
 **Copier** fonctionne de la même façon sur votre ordinateur, dans une fenêtre d'un autre ordinateur, sur votre iPhone, iPad et téléphone Android, et sur une carte passée.
 
+## Une carte qui utilise votre caméra ou votre micro {#a-card-that-uses-your-camera-or-microphone}
+
+Certaines cartes utilisent votre caméra ou votre micro, comme un petit jeu qui suit vos mouvements ou un jouet sonore qui vous entend.
+La carte demande d'abord : une ligne au-dessus d'elle dit ce qu'elle veut, avec **Autoriser** et **Pas maintenant**.
+Rien ne s'active tant que vous n'avez pas choisi **Autoriser**, et après **Pas maintenant** la carte ne peut plus demander tant que vous ne l'avez pas rouverte.
+Pendant l'utilisation, la ligne montre ce qui est activé et depuis combien de temps, avec **Arrêter** et, si vous avez plusieurs appareils, un choix de caméra ou de micro.
+Quand la ligne n'est pas visible, la barre du haut l'indique, avec un bouton qui arrête tout.
+
+Tout se coupe quand vous choisissez **Arrêter**, quand vous fermez la carte, la mettez de côté ou passez à une autre, quand vous ouvrez les Réglages, quand la fenêtre est masquée, et quand votre ordinateur se verrouille ou se met en veille.
+Rien ne se réactive tout seul : la fois suivante, la carte demande à nouveau.
+Un appel avec votre second, ou la dictée, prend le micro à la carte, et ensuite la ligne propose de le réactiver.
+
+Infinitary ne garde ni images ni son d'une carte.
+Une fois que vous avez autorisé l'accès, la carte n'envoie quelque chose que lorsque vous appuyez sur un de ses éléments.
+
+Sous Windows et Linux, une carte peut utiliser les deux, et sur un Mac le micro seulement.
+Une carte sur votre téléphone, une carte passée et une carte partagée sous forme de lien ne peuvent utiliser ni l'un ni l'autre.
+
 ## Partager une carte {#sharing-a-card}
 
 Choisissez **Partager…** dans le menu **⋯** de la carte, ou appuyez sur ⇧⌘S (Ctrl+Shift+S sous Linux et Windows), pour envoyer la carte sous forme de page web que toute personne qui a le lien peut lire, où elle peut voter et laisser des notes.

@@ -244,6 +244,24 @@ El botón muestra **Copiado** un momento.
 No se envía nada: pegas el texto donde lo quieras.
 **Copiar** funciona igual en tu computadora, en una ventana de otra computadora, en tu iPhone, iPad y teléfono Android, y en una tarjeta pasada.
 
+## Una tarjeta que usa tu cámara o tu micrófono {#a-card-that-uses-your-camera-or-microphone}
+
+Algunas tarjetas usan tu cámara o tu micrófono, como un pequeño juego que sigue tus movimientos o un juguete sonoro que te oye.
+La tarjeta pide permiso primero: una fila encima de ella dice qué quiere, con **Permitir** y **Ahora no**.
+No se activa nada hasta que eliges **Permitir**, y después de **Ahora no** la tarjeta no puede volver a pedirlo hasta que la abras de nuevo.
+Mientras está en uso, la fila muestra qué está activado y desde hace cuánto, con **Detener** y, si tienes más de uno, una lista para elegir la cámara o el micrófono.
+Cuando la fila no está a la vista, lo muestra la barra superior, con un botón que lo detiene.
+
+Se desactiva cuando eliges **Detener**, cuando cierras la tarjeta, la apartas o pasas a otra, cuando abres Configuración, cuando la ventana se oculta y cuando tu computadora se bloquea o entra en reposo.
+Nunca se vuelve a activar por sí solo: la próxima vez, la tarjeta vuelve a pedirlo.
+Una llamada con tu primer oficial, o el dictado, le quita el micrófono a la tarjeta, y después la fila ofrece activarlo de nuevo.
+
+Infinitary no guarda imágenes ni sonido de una tarjeta.
+Una vez que lo permites, la tarjeta solo envía algo cuando presionas algo en ella.
+
+En Windows y Linux una tarjeta puede usar ambos, y en una Mac solo el micrófono.
+Una tarjeta en tu teléfono, una tarjeta anterior y una tarjeta compartida como enlace no pueden usar ninguno de los dos.
+
 ## Compartir una tarjeta {#sharing-a-card}
 
 Elige **Compartir…** en el menú **⋯** de la tarjeta, o presiona ⇧⌘S (Ctrl+Shift+S en Linux y Windows), para enviar la tarjeta como una página web que cualquiera con el enlace puede leer, en la que puede votar y dejar notas.

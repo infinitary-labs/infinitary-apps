@@ -57,6 +57,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | Calendar, Drive, Docs, Sheets (Google's products) | Kalender, Drive, Docs, Tabellen | Google's own German names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | Anruf | Masculine; the same word as an integration's "Aufruf" would blur the two, so a voice call is always "Anruf". |
 | call (one request an integration action sends) | Aufruf | Masculine; "{place} hat den Aufruf gestoppt". |
+| camera (a computer's own, which a card may ask for) | Kamera | Feminine. |
 | Can run your first mate, Runs your first mate (a computer's switches) | Kann deinen ersten Offizier ausführen; Führt deinen ersten Offizier aus | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | Umzug abbrechen | The record's button while the move waits. |
 | captain | Kapitän | The usual word a ship's crew uses; masculine default form, see Register. |
@@ -180,6 +181,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | merged locally | lokal zusammengeführt | The "local merge" pill is "Lokal zusammengeführt". |
 | Merges on its own | Führt selbst zusammen | |
 | message box | Nachrichtenfeld | |
+| microphone | Mikrofon | Neuter. |
 | middle half (Usage, Cost per task) | mittlere Hälfte | The band between the quarter and three-quarter marks of a week's tasks. |
 | model | Modell | |
 | Models board | Modelltafel | The board of models under Intelligenz in the settings. |

@@ -15,6 +15,7 @@ import { KNOWLEDGE_ID_EXACT } from "../knowledge";
 import { FRAME_LINK_HREF_MAX } from "../linkify";
 import type { OnScreenKind } from "../privateDetails";
 import { TASK_KEY_EXACT } from "../taskKeys";
+import { type CapturePermissions, captureAskSchema } from "./capture";
 import { mediatedFetchRequestSchema } from "./fetch";
 import type { ReadTransfer } from "./readTransfer";
 
@@ -274,6 +275,8 @@ export const frameRequestSchema = z.discriminatedUnion("verb", [
   // (docs/card-authoring.md, "Code and binary files by reference"): the host
   // answers its bytes as an ArrayBuffer.
   z.object({ verb: z.literal("bytes"), src: z.string().min(1).max(FRAME_DATA_SRC_MAX) }),
+  // The card's own code called the web's camera or microphone (./frameCaptureScript.ts).
+  z.object({ verb: z.literal("capture"), ask: captureAskSchema }),
 ]);
 export type FrameRequest = z.infer<typeof frameRequestSchema>;
 
@@ -899,6 +902,7 @@ export type HostMessage =
    * `expand`: the host opens a part full screen when the part asks (`inf.expand`).
    * `sound`: the host plays a sound clip in the card's strip, so the bridge draws its Listen button.
    * `addresses`: the document is a card's body, whose addresses written as words the bridge links (INF-7045).
+   * `capture`: the host answers the web's camera and microphone calls (docs/live-prototype-security.md, "Camera and microphone").
    */
   | {
       fm: typeof FRAME_BRIDGE_VERSION;
@@ -908,6 +912,18 @@ export type HostMessage =
       expand?: true;
       sound?: true;
       addresses?: true;
+      capture?: true;
+    }
+  /**
+   * What the document may use of the camera and microphone changed, or the
+   * computer's devices did (./frameCaptureScript.ts).
+   */
+  | {
+      fm: typeof FRAME_BRIDGE_VERSION;
+      type: "capture";
+      document: string;
+      permissions?: CapturePermissions;
+      devicesChanged?: true;
     }
   /** A part that opened full screen is back: its state as the full-screen copy left it, as JSON. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "expanded"; index: number; state: string }

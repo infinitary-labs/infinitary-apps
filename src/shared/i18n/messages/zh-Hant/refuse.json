@@ -14,6 +14,8 @@
   "refuseFirstMateShownNow": "已在顯示",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary 無法確認這份程式的安裝方式",
   "refuseNoCallIsOn": "目前沒有通話",
+  "refuseNoCaptureIsOn": "沒有卡片開啟攝影機或麥克風",
+  "refuseNoCardAsksForCapture": "沒有卡片在要求攝影機或麥克風",
   "refuseNoCardInThisProjectIsPutAside": {
     "plural": "count",
     "other": "此專案中沒有放到一旁的卡片；其他專案中有 {count} 張卡片放到一旁"

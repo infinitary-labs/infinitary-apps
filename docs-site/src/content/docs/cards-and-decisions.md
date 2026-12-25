@@ -244,6 +244,24 @@ The button reads **Copied** for a moment.
 Nothing is sent: you paste the text where you want it.
 **Copy** works the same on your computer, in a window on another computer, on your iPhone, iPad and Android phone, and on a past card.
 
+## A card that uses your camera or microphone
+
+Some cards use your camera or microphone, such as a small game that follows your movements or a sound toy that hears you.
+The card asks first: a row above it says what it wants, with **Allow** and **Not now**.
+Nothing turns on until you pick **Allow**, and after **Not now** the card cannot ask again until you open it again.
+While it runs, the row shows what is on and for how long, with **Stop** and, when you have more than one, a choice of camera or microphone.
+When the row is out of sight, the top bar shows it, with a button that stops it.
+
+It turns off when you pick **Stop**, when you close the card, put it aside or move to another one, when you open Settings, when the window is hidden, and when your computer locks or sleeps.
+It never turns back on by itself: the next time, the card asks again.
+A call with your first mate, or dictation, takes the microphone from the card, and afterwards the row offers to turn it on again.
+
+Infinitary keeps no pictures or sound from a card.
+Once you have allowed it, the card sends something only when you press something in it.
+
+On Windows and Linux a card can use both, and on a Mac the microphone only.
+A card on your phone, a past card and a card shared as a link can use neither.
+
 ## Sharing a card
 
 Pick **Share…** in the card's **⋯** menu, or press ⇧⌘S (Ctrl+Shift+S on Linux and Windows), to send the card as a web page that anyone with the link can read, vote on and leave notes on.

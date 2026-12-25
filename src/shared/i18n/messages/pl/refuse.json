@@ -14,6 +14,8 @@
   "refuseFirstMateShownNow": "Jest teraz pokazany",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "Infinitary nie może potwierdzić, jak zainstalowano tę kopię",
   "refuseNoCallIsOn": "Nie trwa żadne połączenie",
+  "refuseNoCaptureIsOn": "Żadna karta nie ma włączonej kamery ani mikrofonu",
+  "refuseNoCardAsksForCapture": "Żadna karta nie prosi o kamerę ani mikrofon",
   "refuseNoCardInThisProjectIsPutAside": {
     "plural": "count",
     "one": "W tym projekcie żadna karta nie jest odłożona na bok; {count} jest odłożona na bok w innym projekcie",

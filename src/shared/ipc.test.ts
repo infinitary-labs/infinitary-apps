@@ -352,6 +352,11 @@ describe("ipc contract", () => {
       "inf:call:ask",
       "inf:call:share",
       "inf:call:shared",
+      // INF-17658's approved plan: a card's camera and microphone, opened by the window
+      // whose Allow was pressed (docs/live-prototype-security.md, "Camera and microphone").
+      "inf:capture:begin",
+      "inf:capture:camera",
+      "inf:capture:end",
       "inf:cards:open-saved-file",
       "inf:cards:open-task-folder",
       // A card's file saved into the Downloads of the computer whose window
@@ -507,6 +512,8 @@ describe("ipc contract", () => {
       "inf:composer:kept",
       "inf:window:state",
       "inf:window:presence",
+      // INF-17658's approved plan: a card's capture ended by the computer locking, sleeping or another window.
+      "inf:capture:ended",
       "inf:window:fence",
       // INF-10846's approved plan: the yes a work computer's own helper keeps, told to its window.
       "inf:local-yes:work",

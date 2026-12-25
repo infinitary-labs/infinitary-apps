@@ -323,6 +323,7 @@ Replacement width and rail folding resolve immediately before the body is born; 
 A drag follows the pointer, and a resized window or dock is followed at once.
 Only the presentation shell height interpolates on replacement after initialized first draw; its intrinsic iframe height stays immediate and independent.
 Height: a card is at most the stage's room for it, and only its reading space gives way to a short window.
+While the camera and microphone row shows, that space keeps 36 px, the row's words and buttons whole, and the field gives way for it.
 Before the body scrolls, the chrome takes its compact form: two or more files fold to one named row, and the count and Decline sit beside the field when the buttons would need two rows (#627).
 The body shrinks and scrolls first; when even the title and the body's box no longer fit together, the title scrolls up out of the body's way, so the head with close, the attachment, the action row and the reply row are never cut.
 The body's 12 px of air above its words sits outside its scroller, so a scrolled line stops 12 px under the line above it (the title, the revised line, the You asked line) and is never cut flush against it; while the body is scrolled from its top, its top 12 px fade from transparent, and while the title has scrolled up under the head, the card's reading area fades its top 12 px the same way.
@@ -386,6 +387,11 @@ A change of size is a cut: no width tween, no scaled text, no blur.
 The shared surface is opaque `--bg-2`, no backdrop blur, a `--line-1` border and the unchanged card shadow, in both themes.
 Legacy `--acrylic-*` tokens alias these values.
 A task record supplies its host header and lifecycle footer to the same surface and scroller, with no thread/reply row.
+
+## A card's camera and microphone
+
+A card whose own code asks for the camera or microphone gets one row between its title and its body (`capture`), with Allow and Not now, then Stop while it runs: `../voice/VoiceInput.prompt.md`, "A card's camera and microphone".
+No other card has the row, and it takes no room before the card asks.
 
 ## Task keys in a body (FI3-594)
 

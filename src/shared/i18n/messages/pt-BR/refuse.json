@@ -14,6 +14,8 @@
   "refuseFirstMateShownNow": "Ele já está sendo exibido",
   "refuseInfinitaryCouldNotConfirmHowThisCopy": "O Infinitary não conseguiu confirmar como esta cópia foi instalada",
   "refuseNoCallIsOn": "Nenhuma ligação em andamento",
+  "refuseNoCaptureIsOn": "Nenhum cartão está com a câmera ou o microfone ligado",
+  "refuseNoCardAsksForCapture": "Nenhum cartão pede a câmera ou o microfone",
   "refuseNoCardInThisProjectIsPutAside": {
     "plural": "count",
     "one": "Nenhum cartão deste projeto foi deixado de lado; {count} foi deixado de lado em outro projeto",

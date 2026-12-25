@@ -445,7 +445,9 @@ ends the speech model wherever it runs (the voice helper or the window's worker)
 hides voice notices,
 and denies microphone access in the main process,
 except to a window while it holds a call with the first mate (`docs/live-voice.md`,
-"Audio").
+"Audio")
+or a card's allowed capture (`docs/live-prototype-security.md`,
+"Camera and microphone").
 While a call is on, the dictation key dictates nothing: it mutes and unmutes the call (`docs/live-voice.md`, "Mute").
 The downloaded model stays; an already-running download finishes quietly. macOS retains any permission previously given.
 A computer with no graphics card its speech library can run on has no dictation: the hint reads "message your first mate" and the key does nothing, as on a Mac without WebGPU (`docs/architecture.md` section 8, "Where speech runs").
@@ -468,7 +470,13 @@ On Linux the lines name the desktop instead of macOS, and access off says to tur
 Any other failure to open the microphone keeps the line that says it is unavailable and you can still type.
 A line about access stays through later holds until one works, and the window reads macOS again when it comes back, so access turned on in System Settings takes the line down without a restart.
 The macOS prompt carries the app's own sentence (`NSMicrophoneUsageDescription` in `electron-builder.yml`, which the local app's config inherits).
-Since macOS asks once for dictation and calls alike, the sentence says that dictation turns speech into text on this computer, that a call sends it to the live voice model the person picked (`docs/live-voice.md`), and that Infinitary never keeps the sound.
+Since macOS asks once for dictation,
+calls and cards alike,
+the sentence says that dictation turns speech into text on this computer,
+that a call sends it to the live voice model the person picked (`docs/live-voice.md`),
+that a card sends what it hears only when the person presses something in it (`docs/live-prototype-security.md`,
+"Camera and microphone"),
+and that Infinitary never keeps the sound.
 A "Microphone access" card an earlier version raised comes down at the next launch.
 Development and e2e runs stand in for macOS's answer with `INFINITARY_MIC_ACCESS`; the e2e launcher sets `granted` unless a spec names another.
 

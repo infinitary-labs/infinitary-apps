@@ -168,6 +168,10 @@
     // Numbers the e2e specs read from their owner: the frame watchdog's pace
     // and misses, and the knowledge graph's camera steps.
     "src/renderer/src/plugins/frames/frameController.ts",
+    "src/renderer/src/capture/captureGate.ts",
+    "src/renderer/src/plugins/frames/frameCapture.ts",
+    "src/renderer/src/plugins/frames/frameQuestions.ts",
+    "src/renderer/src/plugins/frames/frameValues.ts",
     "src/renderer/src/app/draftSync.ts",
     "src/renderer/src/plugins/frames/frameLink.ts",
     "src/renderer/src/plugins/frames/frameSubscriptions.ts",

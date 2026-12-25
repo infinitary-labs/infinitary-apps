@@ -896,6 +896,12 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     knowledge: {
       enabled: () => invoke("inf:knowledge:enabled"),
     },
+    capture: {
+      camera: () => invoke("inf:capture:camera"),
+      begin: (kinds) => invoke("inf:capture:begin", kinds),
+      end: (id) => invoke("inf:capture:end", id),
+      onEnded: (listener) => subscribe("inf:capture:ended", listener),
+    },
     voice: {
       status: () => invoke("inf:voice:status"),
       ensureModel: () => invoke("inf:voice:ensure-model"),

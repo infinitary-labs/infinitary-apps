@@ -6,7 +6,6 @@ import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import {
-  clientIsBehind,
   clientSetup,
   closeInterruptedSetups,
   installClient,
@@ -156,27 +155,59 @@ it("records one operation and refreshes the target group without forwarding a co
   }
 });
 
-// Update Claude Code reuses the install order. A present Claude Code that is
-// behind runs the vendor's installer, once, as an update; one that is not
-// behind installs nothing; Codex is never behind.
-it("runs the installer for a present Claude Code only while it is behind the shipped models", async () => {
-  for (const [behind, ran] of [
-    [true, 1],
-    [false, 0],
+// Update Claude Code reuses the install order. A present Claude Code older
+// than the first one that lists a shipped model is updated to the vendor's
+// latest release, once; a new enough one, and Codex at any version, install
+// nothing.
+it("updates a present Claude Code to the latest release only while it is older than the shipped models need", async () => {
+  for (const [client, version, runs] of [
+    ["claude", "2.1.352", [["claude", "latest"]]],
+    ["claude", "2.1.354", []],
+    ["claude", "2.1.358", []],
+    ["codex", "0.1.0", []],
   ] as const) {
-    let installs = 0;
-    const ready = async () => ({ state: "ready", version: "2.1.352" });
+    const installs: unknown[] = [];
     const done = await installClient(
-      "claude",
-      async () => void installs++,
-      ready,
-      async () => behind,
+      client,
+      async (which, target) => void installs.push([which, target]),
+      async () => ({ state: "ready", version }),
     );
     expect(done).toBe(true);
-    expect(installs).toBe(ran);
+    expect(installs).toEqual(runs);
   }
 });
 
-it("never counts Codex as behind", async () => {
-  expect(await clientIsBehind("codex")).toBe(false);
+it("installs a missing Claude Code with no release named, and an update names the latest to both vendor installers", async () => {
+  let missing = true;
+  const installs: unknown[] = [];
+  await installClient(
+    "claude",
+    async (which, target) => {
+      installs.push([which, target]);
+      missing = false;
+    },
+    async () => (missing ? { state: "missing" } : { state: "ready", version: "2.1.358" }),
+  );
+  expect(installs).toEqual([["claude", undefined]]);
+
+  for (const [platform, shell] of [
+    ["darwin", "bash"],
+    ["win32", "powershell.exe"],
+  ] as const) {
+    const calls: { command: string; args: string[] }[] = [];
+    await runClientInstaller(
+      "claude",
+      async (command, args) => void calls.push({ command, args }),
+      platform,
+      "latest",
+    );
+    const started = calls.find((call) => call.command === shell);
+    expect(started?.args.at(-1)).toBe("latest");
+    await runClientInstaller(
+      "claude",
+      async (command, args) => void calls.push({ command, args }),
+      platform,
+    );
+    expect(calls.at(-1)?.args.at(-1)).not.toBe("latest");
+  }
 });

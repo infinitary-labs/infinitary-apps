@@ -494,10 +494,14 @@ test("Check for new models says an older Claude Code lacks Opus 5.6 and Sonnet 5
     await expect(update).toHaveText(m.accountsUpdateClaude());
     await focusOn(update);
     await expect(update).toBeFocused();
-    await regionShot(
-      app.page.locator(`[data-account-block="${CLAUDE_ACCOUNT}"]`),
-      test.info().outputPath("evidence", "old-claude-code-says-why.png"),
-    );
+    // A focus ring on the button would show in the picture.
+    await update.evaluate((button) => button.blur());
+    const block = app.page.locator(`[data-account-block="${CLAUDE_ACCOUNT}"]`);
+    await heroShot(app.app, app.page, {
+      region: block,
+      name: "older-claude-code-says-why",
+      dir: test.info().outputPath("evidence"),
+    });
   } finally {
     await app.close();
   }

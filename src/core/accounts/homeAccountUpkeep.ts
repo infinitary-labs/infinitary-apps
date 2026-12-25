@@ -80,10 +80,7 @@ export function startHomeAccountUpkeep({
       slots,
       providerName: (providerId) => flagship.providerNameOf(providerId),
       note: (text) => broadcastEvent({ type: "firstmate_note", text }),
-      olderClient: {
-        tellOnce: (keys) => slots.tellOnce(keys),
-        say: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line) }),
-      },
+      olderClient: { say: (line) => broadcastEvent({ type: "firstmate_note", ...saidLine(line) }) },
     });
   homeDevices.attachSignIns(
     computerReported({

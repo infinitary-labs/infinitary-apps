@@ -152,7 +152,7 @@ describe("model news for an older Claude Code", () => {
         slots,
         providerName: () => "Claude",
         note: () => {},
-        olderClient: { tellOnce: (keys) => slots.tellOnce(keys), say: (line) => said.push(line) },
+        olderClient: { say: (line) => said.push(line) },
       });
     return { pass, said };
   };

@@ -438,7 +438,13 @@ Under `moved-away/<move>/` those are the folders in `crewmates/`,
 `handed-over/crewmates/` and `work/tasks/`,
 and in each the conversations in `sessions/`,
 the answers kept in `placed/`,
+the outputs saved apart from a conversation,
 and the files from outside in its hand-over folder.
+Those outputs are a command's in `command-output/`,
+a long tool answer's in `temp/answers/`,
+and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`).
+A steer no turn read stays in the `outbox.jsonl` of a task that ran on another computer,
+so that file is read too.
 The ledger names none of what was read in them,
 and some belong to tasks the record does not hold,
 so the first pass reads each folder whole and keeps,

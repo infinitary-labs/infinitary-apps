@@ -2805,6 +2805,11 @@
     },
     {
       "from": "homeMove",
+      "to": "session",
+      "why": "finds the long tool answers saved in set-aside task folders"
+    },
+    {
+      "from": "homeMove",
       "to": "secrets",
       "why": "confirms the transfer locally or by a signed window reply and carries the approving devices"
     },

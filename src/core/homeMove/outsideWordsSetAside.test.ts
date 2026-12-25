@@ -48,9 +48,13 @@ function put(path: string, text: string): string {
   return path;
 }
 
+/** Google's words between their marks, as an agent is handed them. */
+const fenced = (words: string, at: number) =>
+  fencedAnswer(words, { label: GOOGLE_DATA_FENCE, value: "0123456789abcdef", at });
+
 /** A saved tool result holding Google's words, as Pi writes one. */
 function answer(words: string, at: number): string {
-  const text = fencedAnswer(words, { label: GOOGLE_DATA_FENCE, value: "0123456789abcdef", at });
+  const text = fenced(words, at);
   const message = { role: "toolResult", toolCallId: "call-1", content: [{ type: "text", text }] };
   return `${JSON.stringify({ type: "message", timestamp: new Date(at).toISOString(), message })}\n`;
 }
@@ -210,6 +214,37 @@ describe("Google content in the task folders a move set aside on the first mate'
     await at.saved.deleteNow();
     expect(holding([calls], WORDS)).toEqual([false]);
     expect(holding([calls], NOTE)).toEqual([true]);
+  });
+
+  it("goes from the outputs and unread steers kept beside the conversation, and leaves a file the crewmate made", async () => {
+    const at = home();
+    const text = `Reading the mail.\n${fenced(WORDS, READ_AT)}`;
+    const unread = { type: "turn_ended", turn: 1, outcome: "interrupted", undelivered: [text] };
+    const saved = {
+      // A command's file takes only what its live output dropped, so its end, the closing mark too, is not there.
+      "command-output/job-output-0a1b2c3d.txt": text.slice(0, text.indexOf(WORDS) + WORDS.length),
+      "temp/answers/use_integration-0a1b2c3d.txt": text,
+      "temp/claude-501/-work-shoot/5f0c1f0e/tasks/b1xcagmzo.output": text,
+      "outbox.jsonl": `${JSON.stringify({ seq: 1, at: READ_AT, event: unread })}\n`,
+    };
+    const folders = PLACES.map((place) => join(at.homeData, "moved-away/joined-1", place, TASK));
+    const files = folders.flatMap((folder) =>
+      Object.entries(saved).map(([name, held]) => put(join(folder, name), held)),
+    );
+    const made = folders.map((folder) => put(join(folder, "temp/draft.txt"), text));
+
+    at.clock.now = READ_AT + 30 * DAY - HOUR;
+    await at.tick();
+    expect(files.filter((file) => !readFileSync(file, "utf8").includes(WORDS))).toEqual([]);
+
+    at.clock.now = READ_AT + 30 * DAY;
+    await at.tick();
+    expect(files.filter((file) => readFileSync(file, "utf8").includes(WORDS))).toEqual([]);
+    expect(files.filter((file) => !readFileSync(file, "utf8").includes(NOTE))).toEqual([]);
+    expect(
+      files.filter((file) => !readFileSync(file, "utf8").includes("Reading the mail.")),
+    ).toEqual([]);
+    expect(holding(made, WORDS)).toEqual(ALL);
   });
 
   it("takes the files saved from Google with it and leaves the files a person handed over", async () => {

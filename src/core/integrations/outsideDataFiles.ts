@@ -29,8 +29,12 @@ import {
  * same way.
  */
 
-/** The text files a saved conversation is kept in; anything else (a picture) has no words to find. */
-const TEXT_FILES = new Set([".jsonl", ".json", ".txt", ".md", ".log"]);
+/**
+ * The text files a saved conversation is kept in, `.output` the Claude
+ * client's from a background command; anything else (a picture) has no words
+ * to find.
+ */
+const TEXT_FILES = new Set([".jsonl", ".json", ".txt", ".md", ".log", ".output"]);
 
 /** The Claude client's session id, as the app's copies are named (`SessionRecordStore`). */
 const SESSION_ID = /^[A-Za-z0-9][A-Za-z0-9-]*$/;

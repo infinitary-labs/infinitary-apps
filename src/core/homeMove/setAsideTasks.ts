@@ -27,7 +27,7 @@ const TASK_PARENTS = [
 ] as const;
 
 /** The real folders in `dir`; a link is none, since what it leads to was never set aside. */
-async function foldersIn(dir: string): Promise<string[]> {
+export async function foldersIn(dir: string): Promise<string[]> {
   const entries: Dirent[] = await readdir(dir, { withFileTypes: true }).catch(() => []);
   return entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 }

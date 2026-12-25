@@ -5,6 +5,7 @@ import { SET_ASIDE_WORDS_ORDER, setAsideWordsOrders } from "@shared/outsideWords
 import { HANDOVER_FILE_NAME } from "@shared/work";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
+import { kindAt } from "../files/noFollow";
 import {
   dueAmong,
   dueRule,
@@ -12,11 +13,18 @@ import {
   textFilesUnder,
   writeDueOutsideData,
 } from "../integrations";
+import { answersDir } from "../session/answerFiles";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
+import { COMMAND_OUTPUT_DIR_NAME } from "../tasks/keptFilesStore";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { arriveUnderWay } from "./arriving";
 import { MOVED_AWAY_DIR } from "./record";
-import { removeSetAsideSignIns, type SetAsideTask, setAsideTasks } from "./setAsideTasks";
+import {
+  foldersIn,
+  removeSetAsideSignIns,
+  type SetAsideTask,
+  setAsideTasks,
+} from "./setAsideTasks";
 
 /**
  * What the last pass read, under `moved-away/` beside the moves' folders and
@@ -139,9 +147,40 @@ async function removeHandedOver(taskDir: string, files: Iterable<string>): Promi
     await rm(join(taskDir, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME, file), { force: true });
 }
 
-/** The text files a set-aside task's words are in: its conversations, and its callbacks' answers when it ran on another computer. */
-function wordFiles(dir: string): string[] {
-  return [...textFilesUnder(join(dir, "sessions")), ...textFilesUnder(join(dir, "placed"))];
+/**
+ * The text files a set-aside task's words are in: its conversations, the
+ * callbacks' answers and unread steers of one that ran on another computer,
+ * and the outputs saved apart from a conversation. A file its crewmate made
+ * is none of them.
+ */
+async function wordFiles(dir: string): Promise<string[]> {
+  const temp = join(dir, TEMP_DIR_NAME);
+  const folders = [
+    join(dir, "sessions"),
+    join(dir, "placed"),
+    join(dir, COMMAND_OUTPUT_DIR_NAME),
+    answersDir(temp),
+    ...(await clientOutputs(temp)),
+  ];
+  const outbox = join(dir, "outbox.jsonl");
+  return [
+    ...folders.flatMap((folder) => textFilesUnder(folder)),
+    ...((await kindAt(outbox)) === "file" ? [outbox] : []),
+  ];
+}
+
+/**
+ * Where the Claude client keeps its background commands' output, in the
+ * scratch a crewmate's session gives it (docs/claude-client.md):
+ * `claude-<uid>/<project>/<session>/tasks`.
+ */
+async function clientOutputs(temp: string): Promise<string[]> {
+  const found: string[] = [];
+  for (const scratch of await foldersIn(temp))
+    for (const project of scratch.startsWith("claude-") ? await foldersIn(join(temp, scratch)) : [])
+      for (const session of await foldersIn(join(temp, scratch, project)))
+        found.push(join(temp, scratch, project, session, "tasks"));
+  return found;
 }
 
 async function factsOf(files: readonly string[]): Promise<Omit<FolderRead, "left">> {
@@ -163,7 +202,7 @@ async function readFolder(
   due: OutsideDue,
   last: FolderRead | undefined,
 ): Promise<{ read: FolderRead; changed: boolean; unread: string[] }> {
-  const files = wordFiles(dir);
+  const files = await wordFiles(dir);
   const facts = await factsOf(files);
   const until = new Map(due.kinds.map((kind) => [kind.label, kind.until]));
   if (

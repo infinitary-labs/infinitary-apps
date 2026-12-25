@@ -33,12 +33,14 @@ const SMALL_RELOAD = 35_000;
 const SUMMARY_WORDS = ["create a detailed summary", "context summarization assistant"];
 
 /**
- * A pasted crew log, about 12,000 tokens by Pi's own estimate. Pi keeps the
- * newest 20,000 estimated tokens whole and summarizes only what is older, so
- * short messages would leave it nothing to fold at any counted size.
+ * A pasted crew log, about 4,200 tokens by Pi's own estimate and under the
+ * 20,000 characters one message may hold. Pi keeps the newest 20,000
+ * estimated tokens whole and summarizes only what is older, so a step on Pi
+ * sends three of these: short messages leave it nothing to fold at any
+ * counted size.
  */
 const CREW_LOG = Array.from(
-  { length: 600 },
+  { length: 216 },
   (_, line) =>
     `${line + 1}. Crewmate ${(line % 24) + 1} finished a step and started its next check, waiting on none.`,
 ).join("\n");
@@ -46,7 +48,7 @@ const CREW_LOG = Array.from(
 type Seat = {
   app: LaunchedApp;
   provider: MockProviderServer;
-  /** Sends one message whose request the service counts as `size`; after a summary it counts `reload`. */
+  /** Sends one step's messages, whose requests the service counts as `size`; after a summary it counts `reload`. */
   turn: (size: number, reload?: number) => Promise<void>;
   summaries: () => number;
   reload: () => number | undefined;
@@ -112,11 +114,11 @@ async function seat(backend: "claude" | "pi"): Promise<Seat> {
       afterSummary = reloaded;
       summariesBefore = summaries;
       const question = `How is the crew at step ${steps.length + 1}?`;
-      await askFirstmate(
-        app.page,
-        backend === "pi" ? `${question}\n${CREW_LOG}` : question,
-        60_000,
-      );
+      const messages =
+        backend === "pi"
+          ? ["morning", "noon", "evening"].map((log) => `${question} The ${log} log:\n${CREW_LOG}`)
+          : [question];
+      for (const message of messages) await askFirstmate(app.page, message, 60_000);
       steps.push({ turn: steps.length + 1, size, summaries, reload: reload() });
       writeFileSync(
         test.info().outputPath(`${backend}-steps.json`),
@@ -144,6 +146,11 @@ function setPoint(page: Page, point: SummaryPoint) {
   return page.evaluate((value) => window.infinitary.settings.setSummaryPoint(value), point);
 }
 
+// Pi takes up to 27 whole turns. Claude's client takes about 20 s at each
+// start here, retrying the outside addresses it is kept from, and starts
+// again each time the point moves.
+test.describe.configure({ timeout: 240_000 });
+
 for (const backend of ["claude", "pi"] as const) {
   test(`on ${backend}, the first mate's summary follows a large reload past 300,000 and a grown one after it, and a picked number still wins`, async () => {
     const mate = await seat(backend);
@@ -160,8 +167,8 @@ for (const backend of ["claude", "pi"] as const) {
       expect(mate.summaries()).toBe(1);
       expect(mate.reload()).toBe(GROWN_RELOAD);
       // Past the first point and under the grown one: still that one summary.
-      await mate.turn(420_000);
       await mate.turn(430_000);
+      await mate.turn(435_000);
       expect(mate.summaries()).toBe(1);
       await mate.pick(200_000);
       await mate.turn(210_000, LARGE_RELOAD);
@@ -176,7 +183,7 @@ for (const backend of ["claude", "pi"] as const) {
     const mate = await seat(backend);
     try {
       await mate.turn(SMALL_RELOAD);
-      await mate.turn(270_000);
+      await mate.turn(280_000);
       expect(mate.summaries()).toBe(0);
       await mate.turn(310_000, SMALL_RELOAD);
       await mate.turn(SMALL_RELOAD);

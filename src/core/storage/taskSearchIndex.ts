@@ -167,7 +167,7 @@ export const TASK_SEARCH_DRAIN_ROWS = 200;
  * so a long task never makes one step long: each step's write holds the
  * record's write lock, which the main process's writes wait on.
  */
-export const TASK_SEARCH_STEP_MAX_CHARS = 50_000;
+export const TASK_SEARCH_STEP_MAX_CHARS = 25_000;
 /**
  * How far the rows written since the index was emptied may pass the rows it
  * holds, as a share of those, before it fills again from nothing. FTS5 keeps
@@ -687,6 +687,11 @@ type TaskSearchStepper = {
  * leaving it out. Each turn first asks `hasWork` here, so an index with
  * nothing to do never starts the record process, and an idle index looks
  * again every `idleMs`. Answers its cancel.
+ *
+ * While more is left, the index rests after each step for as long as the step
+ * took, at most `idleMs`. A write of the main process that finds the record's
+ * lock held sleeps before it tries again, longer each time, so steps with no
+ * rest between them had it wake inside a later one and wait for that too.
  */
 export function scheduleTaskSearchIndex(
   index: TaskSearchIndex,
@@ -715,6 +720,7 @@ export function scheduleTaskSearchIndex(
     timer = undefined;
     if (cancelled || options.open?.() === false) return;
     let more = false;
+    const began = performance.now();
     try {
       if (index.hasWork()) more = await step();
       index.passed();
@@ -728,7 +734,7 @@ export function scheduleTaskSearchIndex(
         `[tasks] the word index took in every task in ${Math.round(performance.now() - fillStart)} ms`,
       );
     }
-    later(more ? 0 : idleMs);
+    later(more ? Math.min(performance.now() - began, idleMs) : idleMs);
   };
   later(0);
   return () => {

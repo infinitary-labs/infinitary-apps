@@ -1169,12 +1169,18 @@ Once a second the main process looks at the queue,
 the fill's cursor and the drift (`TaskSearchIndex.hasWork`),
 and only when one has work does it ask the record process for a step (`RecordReader.indexStep`),
 so an index with nothing to do never starts that process.
-Each step bounds the words it writes to about 50,000 characters (`TASK_SEARCH_STEP_MAX_CHARS`):
+Each step bounds the words it writes to about 25,000 characters (`TASK_SEARCH_STEP_MAX_CHARS`):
 a fill step stops after the part that passes the bound and queues the rest of that task's parts,
 and a catch-up,
 a search's among them,
 stops after the change that passes it;
 the next steps take in the rest.
+While more is left,
+the index rests after each step for as long as the step took,
+at most a second (`scheduleTaskSearchIndex`):
+a main process write that finds the lock held sleeps before it tries again,
+longer each time,
+so with no rest between steps it could wake inside a later one and wait for that too.
 A failed catch-up or word search is logged once, and the search answers the key and the title and goal finds alone.
 FTS5 never lowers the row and word totals bm25 ranks by when a row is deleted,
 so the ranking drifts from a fresh build's as parts are rewritten;

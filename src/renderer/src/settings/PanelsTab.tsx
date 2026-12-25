@@ -1,4 +1,5 @@
 import { appPanelTitleWords } from "@shared/appPanelWords";
+import * as m from "@shared/i18n/messages.generated";
 import { chordLabel } from "@shared/keyboard";
 import { arrangePanels, RAIL_SLOTS, resetChangesLayout } from "@shared/panelArrangement";
 import { offForFocus } from "@shared/panelProjects";

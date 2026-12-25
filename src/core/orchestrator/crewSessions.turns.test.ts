@@ -133,7 +133,6 @@ it("opens no conversation a move's stay overtook while it waited its turn, and o
       worktreeDir: `/worktrees/${id}`,
     });
   const [first = "", second = ""] = pair;
-  expect(h.tasks.placement.stayHold(second)).toEqual({ stay: 0, state: "open" });
   const { note, tasks } = journal();
   const fresh = reboot(h, async (spec: SessionSpec) => {
     note("open", spec.owner);

@@ -230,8 +230,8 @@ class PhoneRecordRulesTest {
         assertNull(PhoneRecord.filingVerdict(task(mapOf("crewFiling" to mapOf("state" to "yours")))))
         val pending = PhoneMessages.phoneRecordFirstMatePending()
         assertEquals(pending, PhoneRecord.filingVerdict(task(mapOf("crewFiling" to mapOf("state" to "unread")))))
-        // An older computer sends no state, so its filings keep the line they had.
-        assertEquals(pending, PhoneRecord.filingVerdict(task(emptyMap())))
+        // A filing carries no state once it starts, is stopped or is queued, and nobody owes it a reading then.
+        assertNull(PhoneRecord.filingVerdict(task(mapOf("status" to "active"))))
         val judged = task(mapOf(
             "crewFiling" to mapOf("state" to "yours", "verdict" to "Worth a look"),
             "filing" to mapOf("why" to "The reef moved.", "originKey" to "INF-2990", "verdict" to "Worth a look"),

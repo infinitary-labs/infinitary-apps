@@ -2,8 +2,9 @@
 
 The captain found that judging every filing put too much on the first mate, and chose that crewmates file at normal unless the problem stops a person, is a security, privacy or compliance problem, or holds up a release or approved work.
 
-- `file_followup` takes `priority`, `high` or `normal`, and that field's description holds the test (`FOLLOWUP_PRIORITY_RULE`), its one home. `blocks_me` files at high, or urgent when its task is urgent.
+- `file_followup` takes `priority`, `high` or `normal`, and that field's description holds the test (`FOLLOWUP_PRIORITY_RULE`), its one home. A crewmate served commands reads `[--priority <high|normal>]` in followup's call template and the whole test on the line under it. `blocks_me` files at high, or urgent when its task is urgent.
 - A report's wake says each filing's priority: `SCR-2 "Flaky meter test" (normal priority, not blocking)`. A normal filing alone sends no wake; a high one, or one from an unsafe data reader, wakes past the captain's open card and an unanswered reply.
+- A report the app takes itself - a review's, a plan critique's or a repair assessment's - wakes for a high filing too, ending "The app already acted on the report itself; only what it filed needs you."; a review's report that already wakes the first mate lists its filings there.
 - The next-move wake for a filing nobody judged reads only those same filings.
 - The follow-ups guide now says to start or queue each high one or drop it as a repeat, and to leave normal ones alone. It replaces the words that asked for a decision on every filing.
 

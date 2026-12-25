@@ -13,7 +13,6 @@ import {
   type TypedFailure,
   turnRefusalWords,
 } from "@shared/plainProblem";
-import { isPlanCritique } from "@shared/planCritique";
 import type { HandoverFile } from "@shared/work";
 import { seatTool } from "../axi/appToolWords";
 import { computerBehind } from "../connection/contractChanges";
@@ -30,6 +29,7 @@ import type { ReportDeclaration } from "../tasks/taskTurns";
 import { installSaid } from "../workspace/installText";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
+import { takeAppReport } from "./appTakenReports";
 import { computerOfTask, openTasksOn, tellConnectionBack } from "./crewConnection";
 import type { CrewCore } from "./crewCore";
 import { servesDirections } from "./crewDirections";
@@ -48,7 +48,6 @@ import { type BriefPart, briefText } from "./intentBrief";
 import { checkBackAsk, checkBackAskOnce, crewJob } from "./jobWakes";
 import { outageFailedWake, type SameComputer } from "./outageWakes";
 import { commitLiveTurn } from "./personalCommit";
-import { PlanCritiques } from "./planCritiques";
 import { dropOlderNotices, isPriorityNotice } from "./priorityNotice";
 import {
   composePrompt,
@@ -59,7 +58,7 @@ import {
 } from "./promptContext";
 import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
-import { ReportSorting } from "./reportSorting";
+import { filedFacts, ReportSorting } from "./reportSorting";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
   batchWakeKind,
@@ -1239,7 +1238,8 @@ export class CrewTurns {
     // Firstmate instead (`commitFailed`), so it never reads as finished.
     const personal = this.core.options.personal;
     // Ongoing work commits every personal turn without waking the first mate
-    // for routine progress. Coordination and completion route normally.
+    // for routine progress. Coordination, completion and a filing they read
+    // route normally.
     if (
       !turnError &&
       !options.interrupted &&
@@ -1248,7 +1248,8 @@ export class CrewTurns {
       this.core.facts.isPersonalTask(task.id) &&
       this.core.options.tasks.get(task.id)?.shape?.ongoing === true &&
       !declared?.needsFirstmate &&
-      declared?.finished !== true
+      declared?.finished !== true &&
+      !(report && filedFacts(filed).filedToRead)
     ) {
       void commitLiveTurn(this.core, task, report || "ongoing work turn", personal);
       return;
@@ -1362,18 +1363,15 @@ export class CrewTurns {
         type: "firstmate_note",
         text: updatePauseLine(task.title, paused.computer, paused.behind, paused.restart),
       });
-    } else if (report && isPlanCritique(this.core.options.tasks.get(task.id)?.shape)) {
-      // A plan critique's one typed verdict goes to its planner once (#426).
-      void new PlanCritiques(this.core).settle(task, declared?.result);
-    } else if (report && isRepairAssessment(this.core.options.tasks.get(task.id)?.shape)) {
-      // An independent repair assessment's one report decides the kept
-      // merge's undecided repair (FI3-663).
-      void this.core.reviews.settleRepairAssessment(task, report);
-    } else if (report && this.core.options.tasks.get(task.id)?.shape?.kind === "review") {
-      // A reviewer's report settles its review (INF-1875): the typed review
-      // record the turn reported is the verdict, recorded on the builder,
-      // and a pass closes the review.
-      void this.core.reviews.settleReview(task, report, turnReview);
+    } else if (
+      report &&
+      takeAppReport(this.core, this.sorting, task, report, {
+        result: declared?.result,
+        review: turnReview,
+        filed,
+      })
+    ) {
+      // Its own owner acts on it, with no sort.
     } else if (report && saved) {
       void saved.then((committed) => {
         const record = this.core.options.tasks.get(task.id);

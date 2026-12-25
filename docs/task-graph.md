@@ -574,7 +574,7 @@ What counts is a judgment, so it lives in the crewmate's and the first mate's in
 
 A crewmate sets `priority` to `high` or `normal` as it files, and leaving it out files at normal; urgent and low stay with the captain and the first mate.
 `FOLLOWUP_PRIORITY_RULE` (`src/core/pi/crewmateTaskTools.ts`) is the one place that says how to choose,
-served on the tool's `priority` field and in the followup command's help:
+served on the tool's `priority` field, under the followup command's call template and in its help:
 high when the person is stopped with no reasonable way around it,
 when it is a security,
 privacy or compliance problem,

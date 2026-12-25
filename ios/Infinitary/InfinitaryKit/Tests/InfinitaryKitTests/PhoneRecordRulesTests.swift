@@ -262,8 +262,8 @@ struct PhoneRecordRulesTests {
         }
         #expect(PhoneRecord.filingVerdict(try task(["crewFiling": ["state": "yours"]])) == nil)
         #expect(PhoneRecord.filingVerdict(try task(["crewFiling": ["state": "unread"]])) == PhoneMessages.phoneRecordFirstMatePending())
-        // An older computer sends no state, so its filings keep the line they had.
-        #expect(PhoneRecord.filingVerdict(try task([:])) == PhoneMessages.phoneRecordFirstMatePending())
+        // A filing carries no state once it starts, is stopped or is queued, and nobody owes it a reading then.
+        #expect(PhoneRecord.filingVerdict(try task(["status": "active"])) == nil)
         let judged = try task(["crewFiling": ["state": "yours", "verdict": "Worth a look"], "filing": ["why": "The reef moved.", "originKey": "INF-2990", "verdict": "Worth a look"]])
         #expect(PhoneRecord.filingVerdict(judged) == PhoneMessages.phoneRecordFirstMateVerdict(verdict: "Worth a look"))
     }

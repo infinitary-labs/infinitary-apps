@@ -70,7 +70,7 @@ import {
   standingAuthorization,
 } from "./mergeAuthorization";
 import { fixFindings, fixOnce } from "./repeatedFixes";
-import type { ReviewReturn, ReviewVerdictFacts } from "./reportWakes";
+import type { ReportFacts, ReviewReturn, ReviewVerdictFacts, WakeFiled } from "./reportWakes";
 import { readingBasesOf, reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import { earlierHistory, isCaptainAnswer, reviewHistory } from "./reviewHistory";
 import { type ReviewPick, reviewPick, reviewPickSaid } from "./reviewPick";
@@ -98,6 +98,12 @@ function roundLinesOf(count: RoundLines): RoundLines {
 
 /** The once name prefix of a builder's answer returned to its reviewer at an unchanged version. */
 const ANSWER_ONCE = "review-answer:";
+
+/** What a reviewer's report tells the first mate when it wakes them. */
+type ReviewerReportFacts = Extract<
+  ReportFacts,
+  { kind: "report" | "review-orphan" | "review-unstated" | "review-verdict" }
+>;
 
 /** What reviews and repair assessments reach of the supervisor beyond its options. */
 export type ReviewsHost = {
@@ -875,39 +881,53 @@ export class Reviews {
    * a wake naming a closed task would be purged with it. Findings and
    * blocked leave the reviewer idle and steerable for a re-review, and
    * the wake refs the review task.
+   *
+   * Each wake it sends the first mate lists what the turn filed (`filed`);
+   * it answers whether it sent one, so its caller wakes them for a filing
+   * they read when it did not.
    */
   async settleReview(
     task: TaskRuntime,
     report: string,
     typed: Extract<KeptValidationInput, { kind: "review" }> | undefined,
+    filed: WakeFiled[],
+  ): Promise<boolean> {
+    let told = false;
+    await this.settleVerdict(task, report, typed, (facts, ref) => {
+      told = true;
+      this.host.notifyOp(
+        { facts: filed.length > 0 ? { ...facts, filed } : facts },
+        "crewmate-report",
+        ref,
+      );
+    });
+    return told;
+  }
+
+  private async settleVerdict(
+    task: TaskRuntime,
+    report: string,
+    typed: Extract<KeptValidationInput, { kind: "review" }> | undefined,
+    tell: (facts: ReviewerReportFacts, ref: string) => void,
   ): Promise<void> {
     const review = this.options.tasks.get(task.id);
     const builder = this.host.reviewBuilderOf(review);
     const excerpt = capWithOverflow(report, "task-report");
     const reviewTask = { id: task.id, title: task.title };
     if (!review || !builder) {
-      this.host.notifyOp(
-        {
-          facts: { kind: "review-orphan", task: reviewTask, crewmate: task.crewmate, excerpt },
-        },
-        "crewmate-report",
-        task.id,
-      );
+      tell({ kind: "review-orphan", task: reviewTask, crewmate: task.crewmate, excerpt }, task.id);
       return;
     }
     const builderTask = { id: builder.id, title: builder.title };
     const unstated = (words = excerpt) =>
-      this.host.notifyOp(
+      tell(
         {
-          facts: {
-            kind: "review-unstated",
-            task: reviewTask,
-            builder: builderTask,
-            crewmate: task.crewmate,
-            excerpt: words,
-          },
+          kind: "review-unstated",
+          task: reviewTask,
+          builder: builderTask,
+          crewmate: task.crewmate,
+          excerpt: words,
         },
-        "crewmate-report",
         task.id,
       );
     // The typed review record on the turn's report is the verdict
@@ -924,19 +944,16 @@ export class Reviews {
       const needsFirstmate = this.options.tasks.lastReportEntries(task.id).at(-1)
         ?.declared.needsFirstmate;
       if (needsFirstmate)
-        this.host.notifyOp(
+        tell(
           {
-            facts: {
-              kind: "report",
-              task: builderTask,
-              crewmate: task.crewmate,
-              excerpt,
-              filed: [],
-              cards: this.host.cards.shownCards(task.id),
-              needsFirstmate,
-            },
+            kind: "report",
+            task: builderTask,
+            crewmate: task.crewmate,
+            excerpt,
+            filed: [],
+            cards: this.host.cards.shownCards(task.id),
+            needsFirstmate,
           },
-          "crewmate-report",
           builder.id,
         );
       else if (!this.reviewCardOpen(task.id) || !this.assignedAsRead(review, builder)) unstated();
@@ -993,19 +1010,16 @@ export class Reviews {
         feed: false,
         data: { reviewTaskId: task.id },
       });
-      this.host.notifyOp(
+      tell(
         {
-          facts: {
-            kind: "report",
-            task: builderTask,
-            crewmate: task.crewmate,
-            excerpt,
-            filed: [],
-            cards: this.host.cards.shownCards(task.id),
-            needsFirstmate,
-          },
+          kind: "report",
+          task: builderTask,
+          crewmate: task.crewmate,
+          excerpt,
+          filed: [],
+          cards: this.host.cards.shownCards(task.id),
+          needsFirstmate,
         },
-        "crewmate-report",
         builder.id,
       );
       return;
@@ -1158,7 +1172,7 @@ export class Reviews {
       verdict === "blocked" ||
       typed.findings?.some((finding) => finding.action === "no-op" && finding.severity !== "info")
     )
-      this.host.notifyOp({ facts: verdictFacts }, "crewmate-report", task.id);
+      tell(verdictFacts, task.id);
   }
 
   /**

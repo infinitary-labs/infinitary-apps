@@ -1,9 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { REPAIR_ASSESSMENT_SOURCE } from "@shared/checkRepair";
+import { describe, expect, it, vi } from "vitest";
 import {
   type FakeCrewmate,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
+  reportTurn,
+  reviewTurn,
   type SetupExtras,
   setup,
   tick,
@@ -22,9 +25,10 @@ fakeCrewTimersEachTest();
 /**
  * INF-17646's plan, part followup-priority, checked over every case up to a
  * bound: a high filing always wakes the first mate, a normal one alone never
- * does, and an unsafe data reader never files high. A turn here is each task
- * priority, a reader or not, with every list of up to two filings, reported
- * with every set of up to three of the facts the report's sort reads.
+ * does, and an unsafe data reader never files high. The turns are every list of
+ * up to two filings from each task priority, a reader or not. The sort sees a
+ * turn's filings only as `filedFacts`' two flags, so those are typed per turn
+ * and the sort runs once for each set of up to three of its other facts.
  */
 
 const READER = { kind: "research", deliverable: "answer", unsafe_data_reader: true } as const;
@@ -152,40 +156,27 @@ describe("which filings wake the first mate", () => {
       }
   });
 
-  it("wakes for every turn that filed a high one or came from a reader, whatever else is true", () => {
-    const quiet: string[] = [];
-    let tried = 0;
+  it("tells the sort a turn filed something to read only for a high one or a reader's", () => {
     for (const origin of ORIGINS)
       for (const turn of TURNS) {
-        if (!origin.reader && !turn.some(serious)) continue;
-        const filed = filedFacts(saved(origin, turn));
-        for (const { name, facts } of SITUATIONS) {
-          tried += 1;
-          if (!sortReport({ ...facts, ...filed }).wake)
-            quiet.push(`${JSON.stringify({ origin, turn })}: ${name}`);
-        }
+        const reads = origin.reader || turn.some(serious);
+        expect(filedFacts(saved(origin, turn)), JSON.stringify({ origin, turn })).toEqual({
+          filedFollowups: reads,
+          filedToRead: reads,
+        });
       }
-    expect(quiet.slice(0, 5)).toEqual([]);
-    expect(tried).toBeGreaterThan(1_000_000);
   });
 
-  it("sorts a report whose filings are all normal exactly as one that filed nothing", () => {
-    const changed: string[] = [];
-    let tried = 0;
-    for (const origin of ORIGINS.filter((each) => !each.reader))
-      for (const turn of TURNS.filter((each) => !each.some(serious))) {
-        const filed = filedFacts(saved(origin, turn));
-        for (const { name, facts } of SITUATIONS) {
-          tried += 1;
-          const without = sortReport({ ...facts, filedFollowups: false });
-          const sorted = sortReport({ ...facts, ...filed });
-          if (sorted.rule !== without.rule || sorted.wake !== without.wake) changed.push(name);
-        }
-      }
-    expect(changed.slice(0, 5)).toEqual([]);
-    expect(tried).toBeGreaterThan(100_000);
+  it("wakes for a filing to read, whatever else is true of the report", () => {
+    expect(SITUATIONS).toHaveLength(9_920);
+    const quiet = SITUATIONS.filter(
+      ({ facts }) => !sortReport({ ...facts, filedFollowups: true, filedToRead: true }).wake,
+    );
+    expect(quiet.slice(0, 5).map(({ name }) => name)).toEqual([]);
   });
 });
+
+const reportWakes = (ops: string[]) => ops.filter((line) => line.includes("reported on task"));
 
 /** A crewmate's own question to the captain, which holds the task's turn for them. */
 const PICK_A_COURSE = {
@@ -214,8 +205,6 @@ describe("a crewmate's filings at its report", () => {
     crewmate.finishPrompt();
     await tick();
   }
-
-  const reportWakes = (ops: string[]) => ops.filter((line) => line.includes("reported on task"));
 
   // INF-17646's plan, part followup-priority: the captain found that judging
   // every filing put too much on the first mate, so only a serious one wakes.
@@ -299,5 +288,126 @@ describe("a crewmate's filings at its report", () => {
     crewmate.finishPrompt();
     await tick();
     expect(reportWakes(ops)).toHaveLength(1);
+  });
+});
+
+// The code review of INF-17659: a report the app takes itself never reaches the
+// sort, so a high follow-up filed with one woke nobody. The plan's words: a
+// report wakes the first mate for a high filing.
+describe("a filing beside a report the app takes itself", () => {
+  const HIGH = {
+    title: "Exports lose the last page",
+    goal: "Export keeps every page.",
+    why: "The person loses the last page of each export.",
+    priority: "high" as const,
+  };
+  const NORMAL = { title: "Tidy the export names", goal: "One date.", why: "Two dates." };
+  const FINDING = {
+    id: "F1",
+    severity: "warning" as const,
+    file: "src/export.ts",
+    line: 3,
+    text: "The export drops a blank page.",
+    action: "auto-fix" as const,
+  };
+
+  async function reviewing() {
+    const builder = fakeCrewmate();
+    const reviewer = fakeCrewmate();
+    const harness = setup(builder, {
+      routedModel: { provider: "openai-codex", id: "gpt-5.5" },
+      crewmates: [reviewer],
+    });
+    const { supervisor, workspace } = harness;
+    const { taskId } = await supervisor.intake.commission({
+      title: "Keep every exported page",
+      intent: intentOf("Keep every page"),
+      shape: { rigor_ask: "reviewed" },
+    });
+    await tick();
+    await reportTurn(builder, taskId, "The export is committed.");
+    vi.mocked(workspace.branchHead).mockResolvedValue("b".repeat(40));
+    const { taskId: reviewId } = await supervisor.intake.commission({
+      title: "Review the export",
+      intent: intentOf("Keep every page"),
+      shape: { review_of: taskId },
+    });
+    await tick();
+    const before = harness.ops.length;
+    return {
+      ...harness,
+      reviewer,
+      taskId,
+      reviewId,
+      file: (filing: typeof HIGH | typeof NORMAL) => harness.specs[1]?.onFollowup?.(filing),
+      heard: () => harness.ops.slice(before),
+    };
+  }
+
+  it.each([
+    ["passes", { code: "clear" as const }],
+    ["finds a fix the app hands on", { code: "findings" as const, findings: [FINDING] }],
+  ])(
+    "wakes once for a reviewer's high one when the review %s, and never for a normal one alone",
+    async (_, input) => {
+      const loud = await reviewing();
+      loud.file(NORMAL);
+      loud.file(HIGH);
+      await reviewTurn(loud, loud.reviewer, 1, loud.reviewId, "Read the export.", input);
+      await vi.waitFor(() => expect(loud.heard()).toHaveLength(1));
+      expect(loud.heard()[0]).toContain('"Exports lose the last page" (high priority,');
+      expect(loud.heard()[0]).toContain('"Tidy the export names" (normal priority,');
+      expect(loud.heard()[0]).toContain("only what it filed needs you");
+
+      const quiet = await reviewing();
+      quiet.file(NORMAL);
+      await reviewTurn(quiet, quiet.reviewer, 1, quiet.reviewId, "Read the export.", input);
+      // The verdict is on the builder's record, so the app is done with the report.
+      await vi.waitFor(() =>
+        expect(quiet.tasks.timeline(quiet.taskId).some((event) => event.kind === "review")).toBe(
+          true,
+        ),
+      );
+      await tick();
+      expect(quiet.heard()).toEqual([]);
+    },
+  );
+
+  it("lists a reviewer's filings in the wake its verdict already sends, with no second wake", async () => {
+    const env = await reviewing();
+    env.file(NORMAL);
+    env.file(HIGH);
+    await reportTurn(env.reviewer, env.reviewId, "Read the export; no record typed.");
+    await vi.waitFor(() => expect(env.heard().length).toBeGreaterThan(0));
+    await tick();
+    expect(env.heard()).toHaveLength(1);
+    expect(env.heard()[0]).toContain("no typed review record");
+    expect(env.heard()[0]).toContain('"Exports lose the last page" (high priority,');
+    expect(env.heard()[0]).toContain('"Tidy the export names" (normal priority,');
+  });
+
+  it("wakes for a repair assessor's high one once its assessment is taken", async () => {
+    const builder = fakeCrewmate();
+    const assessor = fakeCrewmate();
+    const { supervisor, tasks, specs, ops } = setup(builder, { crewmates: [assessor] });
+    await supervisor.intake.commission({ title: "Keep every page", intent: intentOf("Start") });
+    const { taskId } = await supervisor.intake.commission({
+      title: "Assess repair: Keep every page",
+      intent: intentOf("Assess the repair"),
+    });
+    await tick();
+    // The host files an assessment itself, with this shape (`Reviews`).
+    tasks.placement.recordShape(
+      taskId,
+      { kind: "review", kind_source: REPAIR_ASSESSMENT_SOURCE },
+      null,
+    );
+    specs[1]?.onFollowup?.(NORMAL);
+    specs[1]?.onFollowup?.(HIGH);
+    await reportTurn(assessor, taskId, "impact: none\nOnly the base moved.");
+    await vi.waitFor(() => expect(reportWakes(ops)).toHaveLength(1));
+    expect(reportWakes(ops)[0]).toContain('"Exports lose the last page" (high priority,');
+    expect(reportWakes(ops)[0]).toContain('"Tidy the export names" (normal priority,');
+    expect(tasks.get(taskId)?.status).toBe("done");
   });
 });

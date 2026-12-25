@@ -187,7 +187,7 @@ export class ReportIntake {
     });
     if (filed.duplicate) {
       // i18n-exempt: the tool's answer to the crewmate, never shown to a person
-      return `Already filed as ${filed.record.key} "${filed.record.title}" for ${input.testPath?.trim()}. Name that key in your report; do not file another.${input.priority === "high" && !firstmateReadsFiling(filed.record.priority, origin) ? " It is not at high priority: if yours meets the test for high, ask with needs_firstmate to raise it." : ""}`;
+      return `Already filed as ${filed.record.key} "${filed.record.title}" for ${input.testPath?.trim()}. Name that key in your report; do not file another.${(input.priority === "high" || input.blocksMe) && !firstmateReadsFiling(filed.record.priority, origin) ? " It is not at high priority: if yours meets the test for high, ask with needs_firstmate to raise it." : ""}`;
     }
     const record = filed.record;
     const read = firstmateReadsFiling(record.priority, origin);

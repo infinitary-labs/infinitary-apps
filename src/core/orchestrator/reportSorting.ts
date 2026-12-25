@@ -16,7 +16,7 @@ import {
   sortReport,
   workStillRuns,
 } from "./reportSort";
-import { type ReviewReturn, wakeBuiltOn } from "./reportWakes";
+import { type ReviewReturn, type WakeFiled, wakeBuiltOn } from "./reportWakes";
 import { earlierPassOf } from "./reviewCarry";
 import { renderWake, type TypedWake } from "./wakes";
 
@@ -72,6 +72,17 @@ export function filedFacts(
     filedFollowups: wakingFilings(filed).length > 0,
     filedToRead: filed.some((entry) => entry.read),
   };
+}
+
+/** A turn's filings as its report's wake names them. */
+export function filedOnWake(filed: TurnActs["filed"]): WakeFiled[] {
+  return filed.map(({ key, title, blocks, priority, program }) => ({
+    key,
+    title,
+    blocks,
+    priority,
+    ...(program ? { program } : {}),
+  }));
 }
 
 /** The idle ladder's rule ids: its wakes are the host's own, never a report's. */
@@ -172,6 +183,39 @@ export class ReportSorting {
     }
     this.core.options.tasks.readProjection(() =>
       this.sortReportInProjection(task, report, turn, declared, returned),
+    );
+  }
+
+  /**
+   * Wakes the first mate for the filings they read from a report the app
+   * takes itself, which never reaches the sort. The wake names the task the
+   * report was for: its own closes with the report, and a wake naming a
+   * closed task goes with it.
+   */
+  wakeForFilings(
+    task: Pick<TaskRuntime, "id" | "title" | "crewmate">,
+    report: string,
+    filed: TurnActs["filed"],
+  ): void {
+    if (!filedFacts(filed).filedToRead) return;
+    const { tasks } = this.core.options;
+    const own = tasks.get(task.id);
+    const about = own?.parentId ? tasks.get(own.parentId) : undefined;
+    const { id, title } = about ?? task;
+    this.core.hooks().notifyOp(
+      {
+        facts: {
+          kind: "report",
+          task: { id, title },
+          crewmate: task.crewmate,
+          excerpt: capWithOverflow(report, "task-report"),
+          filed: filedOnWake(filed),
+          filedOnly: true,
+          cards: [],
+        },
+      },
+      "crewmate-report",
+      id,
     );
   }
 
@@ -321,13 +365,7 @@ export class ReportSorting {
         crewmate: task.crewmate,
         excerpt: capWithOverflow(kept?.text ?? report, "task-report"),
         ...(rule ? { rule } : {}),
-        filed: filed.map(({ key, title, blocks, priority, program }) => ({
-          key,
-          title,
-          blocks,
-          priority,
-          ...(program ? { program } : {}),
-        })),
+        filed: filedOnWake(filed),
         ...(waits.length > 0 ? { waits } : {}),
         ...(waiting.length > 0 ? { waiting } : {}),
         ...cardFacts,

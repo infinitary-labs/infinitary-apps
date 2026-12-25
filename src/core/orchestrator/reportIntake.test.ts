@@ -88,9 +88,11 @@ describe("what a crewmate reports", () => {
       `Already filed as ${filed.key} "${flake.title}" for tests/meter.test.ts. Name that key in your report; do not file another.`,
     );
     // Asked high for one already kept at normal, the crewmate hears how to raise it.
-    expect(h.followup({ ...flake, priority: "high" })).toContain(
-      "It is not at high priority: if yours meets the test for high, ask with needs_firstmate to raise it.",
-    );
+    const raise =
+      "It is not at high priority: if yours meets the test for high, ask with needs_firstmate to raise it.";
+    expect(h.followup({ ...flake, priority: "high" })).toContain(raise);
+    // One that holds its task up would have filed at high, so it hears the same.
+    expect(h.followup({ ...flake, blocksMe: true })).toContain(raise);
     expect(h.tasks.list()).toHaveLength(2);
   });
 

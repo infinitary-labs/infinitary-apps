@@ -359,7 +359,7 @@ export type Witnesses = {
    * `TaskRecord.backlogSince`): it waits for a Start, so it is nobody's
    * turn to move it. The idle ladder never nudges, wakes or raises a card
    * for it, and its report wakes the first mate only to act on it, to close
-   * it or to triage what it filed.
+   * it or for a filing they read (`firstmateReadsFiling`).
    */
   inBacklog?: boolean;
   /**
@@ -484,8 +484,8 @@ function sortRows(facts: ReportSortFacts): ReportSortResult {
         "the crewmate declared that the first mate must act on its report; the first mate's turn.",
     };
   }
-  // A started task in the backlog waits for a Start: only finished work and
-  // filed follow-ups still reach the first mate (INF-2062).
+  // A started task in the backlog waits for a Start: only finished work, a
+  // filing the first mate reads and a started program still reach them (INF-2062).
   if (facts.inBacklog && !facts.finished && !facts.filedFollowups) {
     return {
       rule: "in-backlog",

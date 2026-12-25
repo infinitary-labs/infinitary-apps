@@ -655,8 +655,7 @@ private fun WordsFold(task: PhoneTask, now: Double) {
     task.filing?.takeIf { task.status != "open" }?.let { filing ->
         Fact(PhoneMessages.`phoneRecordWhyFiled`(), "task-record-why-filed") {
             Text(filing.why.ifEmpty { PhoneMessages.`phoneRecordNoReason`() }, style = PhoneFonts.callout.ownDirectionFromLeading(), color = palette.secondary)
-            if (!closed) Text(filing.verdict?.let { PhoneMessages.`phoneRecordFirstMateVerdict`(`verdict` = it) } ?: PhoneMessages.`phoneRecordFirstMatePending`(),
-                style = PhoneFonts.callout, color = palette.muted)
+            if (!closed) PhoneRecord.filingVerdict(task)?.let { Text(it, style = PhoneFonts.callout, color = palette.muted) }
         }
     }
     task.skippedPlanBecause?.takeIf { it.isNotEmpty() }?.let { skipped ->

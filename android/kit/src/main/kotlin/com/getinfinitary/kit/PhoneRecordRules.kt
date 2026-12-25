@@ -445,13 +445,13 @@ object PhoneRecord {
     }
 
     /**
-     * The line under why a waiting filing was filed (`RecordAttention` in src/renderer/src/cards/RecordHead.tsx): the
-     * first mate's verdict, or that they have not said yet; null when they owe none, as for a normal filing.
+     * The line under why a filing was filed, waiting or started (`filingVerdictOf` in src/renderer/src/cards/RecordHead.tsx):
+     * the first mate's verdict, or that they have not said yet while they owe it a reading; null when they owe none.
      */
     fun filingVerdict(task: PhoneTask): String? {
         val filing = task.filing ?: return null
         filing.verdict?.let { return PhoneMessages.phoneRecordFirstMateVerdict(verdict = it) }
-        return if (task.crewFiling?.state == "yours") null else PhoneMessages.phoneRecordFirstMatePending()
+        return if (task.crewFiling?.state == "unread") PhoneMessages.phoneRecordFirstMatePending() else null
     }
 
     fun closedLine(task: PhoneTask): ClosedLine? {

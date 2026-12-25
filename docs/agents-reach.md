@@ -99,7 +99,12 @@ It runs five steps.
    The report says how many refusals came through the app's commands.
 5. **The answer.**
    Its card leads with the verdicts it found in code, each with its file, its line and the move it suggests, then the holds the captain's words passed most with the level each suggests, then the ten costliest refusals with their retry and read-before-retry counts, then the counts beside last week's, and what it could not read.
-   It files each verdict in code and each of the ten costliest refusals that leaves out what passes as a follow-up, after searching the tasks for one already filed, so the first mate decides on it with the report.
+   It files each verdict in code and each of the ten costliest refusals that leaves out what passes as a follow-up,
+   after searching the tasks for one already filed,
+   at the priority `docs/task-graph.md`,
+   "A filing's priority",
+   gives it,
+   so the report wakes the first mate for a high one and a normal one waits in the backlog.
 
 ## The story end to end
 

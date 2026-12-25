@@ -713,8 +713,9 @@ const taskViewShape = {
   filingNew: z.boolean().optional(),
   /**
    * A crew filing waiting in the backlog (docs/task-graph.md, "The quiet
-   * ledger"), derived at read: `unread` before the first mate's verdict,
-   * `yours` after it, with that verdict. Absent on any other row, and from
+   * ledger"), derived at read: `unread` while the first mate owes it a
+   * reading, `yours` once it waits for the captain's Start, with the first
+   * mate's verdict when they gave one. Absent on any other row, and from
    * an older home.
    */
   crewFiling: z

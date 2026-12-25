@@ -316,6 +316,21 @@ describe("appCommandLines", () => {
     expect(template("tasks")).toContain('[--text "<Substring over title and goal>"]');
   });
 
+  // INF-17646's plan, part followup-priority: "The guidance is served in the tool and in the
+  // followup command", and a crewmate files from the template with no help read. The opening
+  // sentence alone says only that one of these must be true, so the whole test sits there.
+  it("shows followup's priority and puts the whole test for high under its template", () => {
+    const [, template, rule, ...more] = (appCommandLines(holding("file_followup"))[0] ?? "").split(
+      "\n",
+    );
+    expect(template).toMatch(/ \[--priority <high\|normal>\]`$/);
+    expect(rule).toMatch(/^ {4}A follow-up is normal unless/);
+    expect(rule).toContain("have no reasonable way around it");
+    expect(rule).toContain("security, privacy or compliance problem");
+    expect(rule).toContain("holding up a release or approved work now");
+    expect(more).toEqual([]);
+  });
+
   // INF-13683's baseline: 58 of Claude's 81 failed commands lines were `tasks --key <key> --full`,
   // under a line saying to "add `--full`" with no verb beside it; it now names --full with --help.
   it("orders no help read and says when to read a verb's help", () => {

@@ -44,7 +44,7 @@ function forgeOn({ kind, host }: Host, fetcher: typeof fetch): Forge {
   if (kind === "gitlab") return new GitLabForge(location, options);
   return host === "bitbucket.org"
     ? new BitbucketForge(location, options)
-    : new DataCenterForge(location, options);
+    : new DataCenterForge(location, { ...options, serverUrl: `https://${host}` });
 }
 
 /** The first mate's own `use_integration`, whose answers page past 200,000 characters. */
@@ -87,7 +87,9 @@ function firstmateOn(at: Host, body: () => unknown) {
     store,
   });
   allowIntegrationReads(integrations);
-  const [, use] = pageToolAnswers(createIntegrationTools(integrations), 200_000);
+  const tools = pageToolAnswers(createIntegrationTools(integrations), 200_000);
+  const use = tools.find((tool) => tool.name === "use_integration");
+  if (!use) throw new Error("The first mate holds no use_integration");
   const read = async (input: { path: string; fields?: string[] }) =>
     (await use.run({ name: "github", action: "read", input })).text;
   return { read, store };

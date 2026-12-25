@@ -63,6 +63,11 @@ export class ClaudeSessionRecord {
     return this.transcripts.read(sessionId);
   }
 
+  /** Whether the client has a transcript of the session, looked for wherever it can be. */
+  async clientHolds(sessionId: string): Promise<boolean> {
+    return (await this.transcripts.find(sessionId)) !== null;
+  }
+
   /**
    * Bring the app's copy up to the client's transcript: an idle boundary's
    * durable record. A client a renewal left behind finishes its own id's copy.

@@ -922,7 +922,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       await current.done;
     }
     // A copy whose file is gone would open as an empty conversation.
-    if (this.copy && this.record.clientTranscript(this.id) === null) this.leaveCopy();
+    if (this.copy && !(await this.record.clientHolds(this.id))) this.leaveCopy();
     // Whatever the client wrote since the last boundary, before it runs again.
     await this.record.refreshMirror(this.id);
     this.stillServing(mine);

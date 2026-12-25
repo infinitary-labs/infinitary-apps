@@ -674,7 +674,7 @@ internal fun CardDeck(
                 if (!undoAlone) IconButton(onClick = { turn(-1) }) {
                     Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(18.dp))
                 }
-                if (holding != null) UndoCapsule(holding.label, heldAt, motion, level.rate(view.display?.refreshRate ?: 60f)) { undo() }
+                if (holding != null) UndoCapsule(holding.label, heldAt, motion, level.rate(view.display?.refreshRate ?: 60f), inPill = undoAlone) { undo() }
                 else {
                     var pagerMenu by remember { mutableStateOf(false) }
                     Box {
@@ -752,7 +752,7 @@ private fun Bookmark(
  * over the 4 seconds, drawn again no faster than the crew scene's level allows, and whole and still with animations off.
  */
 @Composable
-private fun UndoCapsule(label: String, since: Long, motion: Boolean, rate: Float, onUndo: () -> Unit) {
+private fun UndoCapsule(label: String, since: Long, motion: Boolean, rate: Float, inPill: Boolean, onUndo: () -> Unit) {
     val palette = LocalPalette.current
     val words = PhoneMessages.`phoneCardsSwipeUndoChoice`(`choice` = label)
     var left by remember(since) { mutableFloatStateOf(1f) }
@@ -770,8 +770,10 @@ private fun UndoCapsule(label: String, since: Long, motion: Boolean, rate: Float
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.widthIn(max = 220.dp).height(30.dp).clip(RoundedCornerShape(50)).background(palette.raised)
-                .border(1.dp, palette.lineStrong, RoundedCornerShape(50)).padding(start = 10.dp, end = 8.dp),
+            // In the pager's pill, which is the button's surface, it draws none of its own.
+            Modifier.widthIn(max = 220.dp).height(30.dp)
+                .then(if (inPill) Modifier else Modifier.clip(RoundedCornerShape(50)).background(palette.raised).border(1.dp, palette.lineStrong, RoundedCornerShape(50)))
+                .padding(start = 10.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(PhoneIcons.undo, contentDescription = null, tint = palette.text, modifier = Modifier.size(14.dp))

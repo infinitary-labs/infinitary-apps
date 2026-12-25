@@ -294,7 +294,7 @@ struct PhoneCards<Content: View>: View {
                 onHide: { past = nil },
                 onSent: { sent += 1 },
                 placed: inDeck ? .init(shown: false, visible: false) : .init(shown: shown, visible: visible),
-                stands: inDeck ? stands : nil,
+                inDeck: inDeck,
                 replyLeaves: replyLeaves,
                 row: row,
                 onTask: { messageContext.openTask = $0 },
@@ -544,7 +544,7 @@ struct PhoneCards<Content: View>: View {
                 if let held = deck.heldEntry {
                     PhoneSwipeUndoCapsule(label: held.label, startedAt: deck.holdStartedAt ?? Date(),
                                           duration: PhoneSwipeDecideMotion.undoHoldSeconds,
-                                          reduceMotion: reduceMotion, undo: undoHeld)
+                                          reduceMotion: reduceMotion, inPill: undoAlone, undo: undoHeld)
                         .frame(maxWidth: undoAlone ? messageContext.pillRoom(call: session.call.on) : nil)
                 } else if let words = deck.notSent {
                     // INF-11143: a held choice that was not sent says why, in the count's place, for the length of a hold.

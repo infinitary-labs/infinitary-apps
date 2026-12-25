@@ -576,6 +576,8 @@ struct PhoneSwipeUndoCapsule: View {
     let startedAt: Date
     let duration: Double
     let reduceMotion: Bool
+    /// The pager's pill is the button's surface, so it draws none of its own inside it.
+    var inPill = false
     let undo: () -> Void
 
     var body: some View {
@@ -595,8 +597,8 @@ struct PhoneSwipeUndoCapsule: View {
             .padding(.trailing, 8)
             .frame(height: 30)
             .frame(maxWidth: 220)
-            .background(PhoneTheme.surface, in: Capsule())
-            .overlay { Capsule().strokeBorder(PhoneTheme.lineStrong, lineWidth: 1) }
+            .background { if !inPill { Capsule().fill(PhoneTheme.surface) } }
+            .overlay { if !inPill { Capsule().strokeBorder(PhoneTheme.lineStrong, lineWidth: 1) } }
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
@@ -756,7 +758,8 @@ extension PhoneCards {
     /// Says which card is on top and whether it is read there, in the same update that puts it there.
     func standDeck() {
         if let id = card?.id, desks.desk(id, session).built != .whole { desks.desk(id, session).built = .whole }
-        stands.stand(swipeToDecide ? card?.id : nil, visible: !moving && messageContext.cardsVisible)
+        let top = swipeToDecide ? card.map { desks.desk($0.id, session) } : nil
+        stands.stand(top, visible: !moving && messageContext.cardsVisible) { id in !deckSlots.contains { $0.card.id == id } }
     }
 
     /// A card moves from here until the deck rests: what arrives for the cards waits (`PhonePushHold`).

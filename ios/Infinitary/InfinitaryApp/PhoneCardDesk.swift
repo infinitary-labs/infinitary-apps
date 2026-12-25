@@ -30,6 +30,13 @@ struct PhoneCardSide: Equatable {
     /// Whether the choices stand at the frame's foot (`PhoneCardPane.shapeFrame`). A pane learns it only once its foot is
     /// measured, and moving the foot builds it again, so a card's first pane starts in the shape Home's last card took.
     var pinsFrame: Bool
+    /// The card is on top of the deck, and is read there (`PhoneCardStands`).
+    private(set) var onTop = false
+    private(set) var read = false
+    fileprivate func stands(onTop: Bool, read: Bool) {
+        if self.onTop != onTop { self.onTop = onTop }
+        if self.read != read { self.read = read }
+    }
     /// INF-5445 piece 2: the words in the field and the queued notes are the card's draft, which the session shares with
     /// every other screen (docs/ios.md, "Unsent picks on the phone").
     var reply: String {
@@ -53,15 +60,24 @@ enum PhoneCardPart: Int, CaseIterable, Comparable {
     static func < (a: Self, b: Self) -> Bool { a.rawValue < b.rawValue }
 }
 
-/// The card on top of the deck and whether it is read there. Every pane of the deck holds the same one, so the card that
-/// comes up is handed nothing new: only what it draws from `shown` and `visible` draws again.
-@MainActor @Observable final class PhoneCardStands {
-    private(set) var shown: String?
-    private(set) var visible = false
+/// Which card is on top of the deck. Each card's own desk says whether it is on top and read there, so a landing draws the
+/// card that came up and no other.
+@MainActor final class PhoneCardStands {
+    private weak var top: PhoneCardDesk?
 
-    func stand(_ card: String?, visible: Bool) {
-        if shown != card { shown = card }
-        if self.visible != visible { self.visible = visible }
+    /// `leaves` says the card that was on top is off the deck: its pane goes in this same update, and is told only after,
+    /// since one told now would draw once more on its way out.
+    func stand(_ desk: PhoneCardDesk?, visible: Bool, leaves: (String) -> Bool) {
+        if let old = top, old !== desk {
+            if leaves(old.id) {
+                Task { @MainActor [weak self] in
+                    try? await Task.sleep(for: .milliseconds(50))
+                    if self?.top !== old { old.stands(onTop: false, read: false) }
+                }
+            } else { old.stands(onTop: false, read: false) }
+        }
+        top = desk
+        desk?.stands(onTop: true, read: visible)
     }
 }
 
@@ -120,7 +136,7 @@ struct PhoneCardPlaced: View, @MainActor Equatable {
     /// and what stays the same for as long as Home shows. What else the pane draws, it observes itself.
     static func == (placed: Self, other: Self) -> Bool {
         let a = placed.pane, b = other.pane
-        return a.placed == b.placed && a.stands === b.stands && a.replyLeaves == b.replyLeaves && a.session === b.session
+        return a.placed == b.placed && a.inDeck == b.inDeck && a.replyLeaves == b.replyLeaves && a.session === b.session
             && a.desk === b.desk && a.bodies === b.bodies && a.deckBridge === b.deckBridge && a.voice === b.voice && a.card == b.card
     }
 }

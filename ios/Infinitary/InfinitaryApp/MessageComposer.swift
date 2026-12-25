@@ -243,10 +243,12 @@ struct MessageComposer: View {
                 PhoneConversationSheet(session: session, model: conversation, landing: opening.landing, openCard: openCard)
             }
             // A card a tile opened: once Home showed it and it left, the Conversation comes back as it was.
-            .onChange(of: messageContext.card) { _, card in
-                guard let opened = conversation.opened else { return }
-                if card == .current(opened.id) || card == .past(opened.id) { conversation.opened?.shown = true }
-                else if opened.shown { conversation.opened = nil; conversationOpen = ConversationOpening(landing: nil) }
+            .background {
+                HearsShownCard(context: messageContext) { card in
+                    guard let opened = conversation.opened else { return }
+                    if card == .current(opened.id) || card == .past(opened.id) { conversation.opened?.shown = true }
+                    else if opened.shown { conversation.opened = nil; conversationOpen = ConversationOpening(landing: nil) }
+                }
             }
             .onChange(of: messageContext.cardsVisible) { _, visible in if !visible { conversation.opened = nil } }
     }
@@ -798,5 +800,15 @@ struct PhonePhoto: Identifiable {
         let size = CGSize(width: image.size.width * min(1, scale), height: image.size.height * min(1, scale))
         self.data = data
         self.image = UIGraphicsImageRenderer(size: size).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
+    }
+}
+
+/// Hears each card that comes up. A view of its own, so the message box is not drawn again for every one.
+private struct HearsShownCard: View {
+    let context: PhoneMessageContext
+    let heard: (PhoneMessageContext.Card?) -> Void
+
+    var body: some View {
+        Color.clear.allowsHitTesting(false).accessibilityHidden(true).onChange(of: context.card) { _, card in heard(card) }
     }
 }

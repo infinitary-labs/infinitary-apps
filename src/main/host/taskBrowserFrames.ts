@@ -1,4 +1,4 @@
-import type { BrowserNode } from "@core/browser/outline";
+import { type BrowserNode, isFrame } from "@core/browser/outline";
 import type { HostBrowserBox } from "@core/host";
 
 /**
@@ -118,11 +118,20 @@ function rootOf(nodes: readonly BrowserNode[]): BrowserNode | undefined {
   return nodes.find((node) => !children.has(node.id));
 }
 
+/** Keep what a document a frame shows draws, when the tree holds no node to read it under. */
+function keepDrawn(nodes: BrowserNode[], document: readonly BrowserNode[]): void {
+  const root = rootOf(nodes);
+  if (!root) return;
+  const all = [root, ...document].flatMap((node) => node.drawnTyped ?? []);
+  if (all.length > 0) root.drawnTyped = all;
+}
+
+function frameNode(nodes: readonly BrowserNode[], owner: number): BrowserNode | undefined {
+  return nodes.find((node) => node.target === owner && isFrame(node));
+}
+
 function graft(nodes: BrowserNode[], owner: number, url: string, document: BrowserNode[]): boolean {
-  const frame = nodes.find(
-    (node) =>
-      node.target === owner && (node.role === "Iframe" || node.role === "IframePresentational"),
-  );
+  const frame = frameNode(nodes, owner);
   const root = rootOf(document);
   if (!frame || !root) return false;
   frame.childIds = [...frame.childIds, root.id];
@@ -130,6 +139,17 @@ function graft(nodes: BrowserNode[], owner: number, url: string, document: Brows
   nodes.push(...document);
   return true;
 }
+
+/**
+ * Adds to a session's nodes what a snapshot of it reads. `placed` is whether
+ * the page's tree holds a node for the frame they came from: one hidden from
+ * screen readers has none, so nothing in the frame reaches the outline.
+ */
+type MarkNodes = (
+  nodes: BrowserNode[],
+  sessionId: string | undefined,
+  placed: boolean,
+) => Promise<BrowserNode[]>;
 
 export class PageFrames {
   private readonly bySession = new Map<string, FrameTarget>();
@@ -271,16 +291,15 @@ export class PageFrames {
    * frame's under its frame's node. `marked` adds what a snapshot of a
    * session reads (`reading.ts`), with the browser's own numbers.
    */
-  async nodes(
-    marked: (nodes: BrowserNode[], sessionId: string | undefined) => Promise<BrowserNode[]>,
-  ): Promise<BrowserNode[]> {
-    return this.session(undefined, marked);
+  async nodes(marked: MarkNodes): Promise<BrowserNode[]> {
+    return this.session(undefined, marked, true);
   }
 
   /** One session's documents, and the frame targets attached through it, beneath them. */
   private async session(
     sessionId: string | undefined,
-    marked: (nodes: BrowserNode[], sessionId: string | undefined) => Promise<BrowserNode[]>,
+    marked: MarkNodes,
+    placed: boolean,
   ): Promise<BrowserNode[]> {
     const tree = await this.send<{ nodes?: RawAxNode[] }>(
       "Accessibility.getFullAXTree",
@@ -326,13 +345,22 @@ export class PageFrames {
         // A frame that went away mid-read is not read.
       }
     }
-    nodes = await marked(nodes, sessionId);
+    nodes = await marked(nodes, sessionId, placed);
     // Each element's number names its frame too, so a ref never reaches another frame's.
     nodes = nodes.map((node) => ({
       ...node,
       ...(node.target === undefined ? {} : { target: this.targetOf(node.target, sessionId) }),
       ...(node.namedBy
         ? { namedBy: node.namedBy.map((from) => this.targetOf(from, sessionId)) }
+        : {}),
+      ...(node.drawnTyped
+        ? {
+            drawnTyped: node.drawnTyped.map((each) =>
+              each === "unknown"
+                ? each
+                : { ...each, target: this.targetOf(each.target, sessionId) },
+            ),
+          }
         : {}),
     }));
     // The frames from other sites attached through this session.
@@ -349,8 +377,10 @@ export class PageFrames {
           {},
           frame.sessionId,
         ).then((answer) => answer.frameTree?.frame.url ?? "");
-        const document = await this.session(frame.sessionId, marked);
-        graft(nodes, this.targetOf(owner.backendNodeId, sessionId), url, document);
+        const target = this.targetOf(owner.backendNodeId, sessionId);
+        const inPlace = placed && frameNode(nodes, target) !== undefined;
+        const document = await this.session(frame.sessionId, marked, inPlace);
+        if (!graft(nodes, target, url, document)) keepDrawn(nodes, document);
       } catch {
         // A frame that went away mid-read is not read.
       }

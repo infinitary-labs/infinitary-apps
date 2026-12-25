@@ -42,10 +42,19 @@ const SHOP = { frameId: "shop", owner: 7, session: "frame-session" };
  * The host's own reading of the page, or of a page that shows it in a frame
  * from another site; without `snapshot` the engine refuses the page snapshot.
  */
-export async function typedNamesNodes({
-  framed = false,
-  snapshot = true,
-} = {}): Promise<BrowserNode[]> {
+export function typedNamesNodes(options: ReadingOptions = {}): Promise<BrowserNode[]> {
+  return hostNodes(reading, options);
+}
+
+/** What an engine answered for one page: its accessibility tree and page snapshot. */
+type Reading = { tree: unknown[]; snapshot: unknown };
+type ReadingOptions = { framed?: boolean; snapshot?: boolean };
+
+/** The host's own reading of a page an engine's answers were recorded from. */
+export async function hostNodes(
+  recorded: Reading,
+  { framed = false, snapshot = true }: ReadingOptions = {},
+): Promise<BrowserNode[]> {
   const outer = {
     tree: [
       {
@@ -68,7 +77,7 @@ export async function typedNamesNodes({
   const page: ProtocolPage = {
     sendTo: async <T>(method: string, _params?: Record<string, unknown>, session?: string) => {
       if (method === "DOMSnapshot.captureSnapshot" && !snapshot) throw new Error("no snapshot");
-      const shown = framed && !session ? outer : reading;
+      const shown = framed && !session ? outer : recorded;
       const answers: Record<string, unknown> = {
         "Accessibility.getFullAXTree": { nodes: shown.tree },
         "DOMSnapshot.captureSnapshot": shown.snapshot,

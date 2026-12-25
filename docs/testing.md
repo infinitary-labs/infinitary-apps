@@ -1196,7 +1196,7 @@ The Tailscale notice stays committed, since writing it needs Go and the helper's
 
 `node scripts/phone-files.ts` writes them all, first removing the ones already there, and `pnpm install` runs it last; `INFINITARY_PHONE_FILES=skip` leaves them alone in an install that needs none or whose files arrive another way.
 A generator that fails leaves none written: an install warns and goes on, since the desktop needs none of them, and the command itself fails, which is what a phone build runs.
-The code checks run it with `--if-none` after their install (`ci.yml`, `verify.yml`'s Linux checks), so a generator that refuses its sources fails them.
+`pnpm check` runs it with `--if-none`, so after an install a generator that refuses its sources fails the check, on a batch's version too.
 After changing a source they are written from, run it again before building a phone app.
 A catalog problem does not stop the write: `node scripts/generate-messages.ts --check` names it.
 

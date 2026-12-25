@@ -1,8 +1,9 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { editsSince } from "../scripts/affected-phone";
+import { checkCommands } from "../scripts/check";
 import {
   isPhoneFile,
   PHONE_FILE_RUNS,
@@ -136,20 +137,23 @@ describe("the phone's generated files", () => {
   });
 
   // An install only warns, so the code checks are what refuse a generator that fails.
-  // A batch's version runs pnpm check alone, and its batch's run writes them (the
-  // captain's ask on a held batch's repair, INF-16542).
+  // An install only warns, so pnpm check is what refuses a generator that fails. It
+  // is all a held batch's fix runs on a batch's version (INF-16542).
   it.each([
-    [".github/workflows/ci.yml", "code-checks", "${{ steps.base.outputs.batch == '' }}"],
-    [".github/workflows/verify.yml", "lane", undefined],
-  ])("are written after the install wherever %s runs the checks", (file, job, only) => {
-    const { jobs } = loadYamlFile(file) as {
-      jobs: Record<string, { steps: { run?: string; if?: string }[] }>;
+    [".github/workflows/ci.yml", "code-checks"],
+    [".github/workflows/verify.yml", "lane"],
+  ])("are written by pnpm check, which %s runs after its install", (file, job) => {
+    const { scripts } = JSON.parse(readFileSync("package.json", "utf8")) as {
+      scripts: { check: string };
     };
-    const steps = jobs[job]?.steps ?? [];
-    const runs = steps.map((step) => step.run ?? "");
-    const write = runs.indexOf("node scripts/phone-files.ts --if-none");
-    expect(write).toBeGreaterThan(runs.indexOf("pnpm install --frozen-lockfile"));
-    expect(steps[write]?.if).toBe(only ?? steps[runs.indexOf("pnpm check")]?.if);
+    expect(checkCommands(scripts.check).map((words) => words.join(" "))).toContain(
+      "node scripts/phone-files.ts --if-none",
+    );
+    const { jobs } = loadYamlFile(file) as { jobs: Record<string, { steps: { run?: string }[] }> };
+    const runs = (jobs[job]?.steps ?? []).map((step) => step.run ?? "");
+    expect(runs.indexOf("pnpm check")).toBeGreaterThan(
+      runs.indexOf("pnpm install --frozen-lockfile"),
+    );
   });
 
   it("are compared between two versions by what each version's generators write", {

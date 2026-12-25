@@ -594,10 +594,6 @@ jobs:
         run: pnpm typecheck
       - if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
         run: pnpm check
-      # An install only warns when a phone generator refuses its sources; this
-      # fails with the generator's words, and writes nothing when it succeeded.
-      - if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
-        run: node scripts/phone-files.ts --if-none
       - if: ${{ !cancelled() && matrix.lane == 'linux-checks' && steps.install.outcome == 'success' }}
         run: pnpm lint:adherence
       - name: Set up Go for Tailscale helper tests

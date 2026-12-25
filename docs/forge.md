@@ -2103,8 +2103,8 @@ It writes that commit again with the same files, author and words on the version
 Its checks then decide the batch as any version's do, and a failed one holds it.
 A commit that changes any other file, builds on another version, or comes while the batch is held is combined over as any other push, and a batch takes one generated commit per combine.
 After a rebase merge the receipts skip it by its subject, and a squash of a batch of one, where nothing else is allowed, carries it in that change's commit (`landedCommits`).
-This repository's batch runs the phone's generators,
-the app parts list's,
+This repository's batch runs the app parts list's generator,
+the record of the phone card bundles' modules',
 the published contract's,
 the seats' call templates',
 the migration order's and the review fingerprints' this way (`docs/testing.md`,

@@ -383633,21 +383633,24 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
     }
     let cards = [];
     let cardsAsked = false;
+    let stacks = 0;
     const presentations = /* @__PURE__ */ new Set();
+    function holdCards(value) {
+      if (!Array.isArray(value)) return;
+      stacks += 1;
+      cards = value;
+      for (const tell of presentations) tell();
+    }
+    async function askCards() {
+      const before = stacks;
+      const value = await ask2("inf:cards:list", []).catch(() => void 0);
+      if (stacks === before) holdCards(value);
+    }
     function needCards() {
       if (cardsAsked) return;
       cardsAsked = true;
-      listen("inf:cards", (payload) => {
-        cards = Array.isArray(payload) ? payload : cards;
-        for (const tell of presentations) tell();
-      });
-      void ask2("inf:cards:list", []).then((value) => {
-        if (Array.isArray(value)) {
-          cards = value;
-          for (const tell of presentations) tell();
-        }
-      }).catch(() => {
-      });
+      listen("inf:cards", holdCards);
+      void askCards();
     }
     let board;
     function rememberBoard(next) {
@@ -383704,7 +383707,11 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
         for (const listener of [...listeners2.get(channel) ?? []]) listener(payload);
       },
       resync() {
-        for (const listener of [...resyncs]) listener();
+        const rerun = () => {
+          for (const listener of [...resyncs]) listener();
+        };
+        if (cardsAsked) void askCards().then(rerun);
+        else rerun();
       },
       onResync
     };

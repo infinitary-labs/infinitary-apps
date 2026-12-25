@@ -40,6 +40,9 @@ export default function Panel({ reads, settings, tasks }: PanelProps) {
         </Button>
       )}
       <p style={{ margin: 0 }}>{`Queued: ${queued}`}</p>
+      {board?.tasks.some((task) => task.id === "phone-desk-later") && (
+        <p style={{ margin: 0 }}>Later work is on the board</p>
+      )}
     </div>
   );
 }

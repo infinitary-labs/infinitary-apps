@@ -18,6 +18,7 @@ import com.getinfinitary.kit.PhonePanelCards
 import com.getinfinitary.kit.PhonePanelFailure
 import com.getinfinitary.kit.PhonePanelFiles
 import com.getinfinitary.kit.PhonePanelHeaderButton
+import com.getinfinitary.kit.PhonePanelHold
 import com.getinfinitary.kit.PhonePanelLayout
 import com.getinfinitary.kit.PhonePanelLibrary
 import com.getinfinitary.kit.PhonePanelList
@@ -162,6 +163,10 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
         session.onPanelGrant = { for (page in all()) page.regrant() }
         scope.launch { delay(SETTLE_MS); patient = false }
         read()
+        while (true) {
+            delay(PhonePanelHold.HAND_OVER_MS)
+            for (page in all()) page.catchUp()
+        }
     }
 
     /** The model's pages go: the workspace left. */

@@ -207,7 +207,10 @@ extension PhoneJourney {
         waitForSteadyTarget(scroll)
         if !tabs.waitForAbsence(timeout: 5) { say("the top bar stayed while the words were read") }
         if box.isHittable { say("the message box stayed while the words were read") }
-        if !app.staticTexts["card-head-count"].waitForPresence(timeout: 5) { say("the card's head shows no count") }
+        let headCount = app.staticTexts["card-head-count"]
+        if !headCount.waitForPresence(timeout: 5) { say("the card's head shows no count") }
+        // It once read "2 of…" beside the task's key. JetBrains Mono at 12 points is 7.2 points a letter, six letters here.
+        else if headCount.frame.width < 43 { say("the head's count is cut short, \(headCount.frame.width) points wide") }
         picture("full-screen 2 reading")
         // The thread's line, read down to stand across the 8 points between the card's edge and the screen's, is out of
         // sight there, where a tap presses nothing.

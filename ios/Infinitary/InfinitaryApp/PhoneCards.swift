@@ -1484,7 +1484,10 @@ struct PhoneCardPane: View {
     /// INF-6136, the captain: the one row that stays in place, on one centre line: the kind of card, its marks, its task's
     /// key and computer, which shortens first, then the size control and the minus.
     var bar: some View {
-        HStack(alignment: .center, spacing: PhoneTheme.space2) {
+        // The captain's full-screen cards: while the pager's pill has stepped aside, the head says the count, always whole.
+        // The place gives it the room, and so does a key that would not fit whole beside it; both come back with the pill.
+        let count = tucked && messageContext.chromeHidden ? messageContext.pagerCount : nil
+        return HStack(alignment: .center, spacing: PhoneTheme.space2) {
             kind
             if card.reviewTaskId != nil {
                 Text(PhoneCardWords.reviewFinding).font(PhoneFont.caption).foregroundStyle(PhoneTheme.warning).lineLimit(1)
@@ -1497,19 +1500,21 @@ struct PhoneCardPane: View {
                     .accessibilityIdentifier("card-quick")
             }
             if let task {
-                Button(task.key) { onTask(task.key) }
+                let key = Button(task.key) { onTask(task.key) }
                     .font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).buttonStyle(.plain).lineLimit(1)
                     .frame(minHeight: 28).contentShape(Rectangle())
                     .accessibilityHint(PhoneMessages.phoneCardsTaskKeyHint()).accessibilityIdentifier("card-task-key")
+                if count == nil { key } else {
+                    ViewThatFits(in: .horizontal) { key; Color.clear.frame(width: 0, height: 0) }.layoutPriority(1)
+                }
             }
-            if let place = card.value["place"].text {
+            if count == nil, let place = card.value["place"].text {
                 Text(place).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.tail)
                     .layoutPriority(-1).accessibilityIdentifier("card-place")
             }
             Spacer(minLength: 0)
-            // The captain's full-screen cards: while the pager's pill has stepped aside, the head says the count.
-            if tucked && messageContext.chromeHidden, let count = messageContext.pagerCount {
-                Text(count).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1)
+            if let count {
+                Text(count).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary).lineLimit(1).fixedSize()
                     .transition(.opacity).accessibilityIdentifier("card-head-count")
             }
             PhoneCardShareControls(card: card, session: session)

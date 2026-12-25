@@ -1,6 +1,5 @@
 import type { Core } from "@core/index";
 import { seedTask } from "@core/tasks/seedTask";
-import { clearPhoneCards } from "./phoneCrewCards";
 import { revisedCardBody } from "./phoneRevisedCard";
 
 /**
@@ -20,6 +19,8 @@ const LINE = `<p>${"The harbour log and the tide table agree on this reading. ".
 export function phoneFullList(core: Core) {
   const cards = core.services.supervisor.cards;
   let raised: { task: string; card: string }[] = [];
+  // The home's own cards, put aside while the list is up: other checks share the home and read them after this one.
+  let own: string[] = [];
   let count = 0;
   const raise = (body: string) => {
     const n = ++count;
@@ -49,13 +50,17 @@ export function phoneFullList(core: Core) {
     raised.push({ task: task.id, card });
     return card;
   };
-  const clear = async () => {
-    await clearPhoneCards(core);
+  /** Leaves the home as the list found it: its cards back, and no task of the list's in its crew. */
+  const clear = () => {
     // Closing a crewmate's decision only puts it aside, so its author withdraws each one, which takes it off the list.
-    for (const { task, card } of raised)
+    for (const { task, card } of raised) {
       if (cards.chosenAction(card) === undefined)
         core.services.supervisor.closeCard(card, { kind: "crewmate", taskId: task }, "Full list");
+      core.services.tasks.close(task, { status: "dropped", reason: "cancelled", actor: "host" });
+    }
     raised = [];
+    for (const card of own) cards.setMinimized(card, false);
+    own = [];
   };
   /** The first card behind the ones a run decides. */
   const behind = () => {
@@ -75,7 +80,9 @@ export function phoneFullList(core: Core) {
       }
       switch (command) {
         case "POST full-list": {
-          await clear();
+          clear();
+          own = cards.snapshot().flatMap((card) => (card.minimized ? [] : [card.id]));
+          for (const card of own) cards.setMinimized(card, true);
           // The oldest card leads Home's stack, so the ones a run decides come first.
           const shown = Array.from({ length: FRONT }, () => raise(front()));
           for (const [n, kb] of BEHIND_KB.entries()) {
@@ -86,7 +93,7 @@ export function phoneFullList(core: Core) {
           return { shown, cards: list.length, bytes: Buffer.byteLength(JSON.stringify(list)) };
         }
         case "POST full-list-clear":
-          await clear();
+          clear();
           return { ok: true };
         case "POST full-list-sort": {
           // The oldest card's task is sorted as a quick answer, which its card shows with no new offer.

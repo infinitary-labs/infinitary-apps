@@ -71,16 +71,17 @@ import XCTest
         #endif
         let session = try await joined()
         defer { session.stop() }
-        _ = try await home("full-list")
+        let list = try await home("full-list")
+        let count = try XCTUnwrap(list["cards"] as? Int)
         var failure: Error?
-        do { try await arrivals(session) } catch { failure = error }
+        do { try await arrivals(session, over: count) } catch { failure = error }
         _ = try await home("full-list-clear")
         _ = try await home("remove")
         if let failure { throw failure }
     }
 
-    private func arrivals(_ session: ReadOnlySession) async throws {
-        try await until("the long card list") { session.cards.count == 46 }
+    private func arrivals(_ session: ReadOnlySession, over count: Int) async throws {
+        try await until("the long card list") { session.cards.count == count }
         let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
         defer { window.isHidden = true; window.rootViewController = nil; PhoneDraws.heard = nil }

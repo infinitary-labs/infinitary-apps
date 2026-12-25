@@ -55,7 +55,7 @@ import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFor
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { ProjectFilesHeads } from "./projectFilesHeads";
 import { readBranchHead, readSince } from "./reviewRevision";
-import { heldIn, stackedBase } from "./stackedBase";
+import { type ApprovedVersion, stackedBase } from "./stackedBase";
 import {
   branchForWorktree,
   leftoverBranchReading,
@@ -499,11 +499,6 @@ export class WorkspaceService {
     }
   }
 
-  /** Which of `commits` are part of `at`; none when `at` is not in this repository. */
-  heldIn(repoDir: string, commits: readonly string[], at: string): Promise<Set<string>> {
-    return heldIn(repoDir, commits, at);
-  }
-
   /**
    * The offered change's net text edits, from the default branch as it took
    * it. The batch it was rebuilt on and the approved versions under it are
@@ -517,7 +512,7 @@ export class WorkspaceService {
      * replayed by a rebase: those under it are left out of the count
      * (`stackedBase`), and any other changes nothing.
      */
-    builtOn?: string | readonly string[],
+    builtOn: string | readonly ApprovedVersion[] = [],
     /** As `reviewChangedFiles`'s. */
     defaultBranch?: string,
     batchBases: readonly string[] = [],
@@ -534,7 +529,7 @@ export class WorkspaceService {
         main,
         fork: await git(repoDir, ["merge-base", main, headSha]),
         batch: await nearestAncestor(repoDir, headSha, batchBases),
-        versions: [builtOn ?? []].flat(),
+        versions: typeof builtOn === "string" ? [{ head: builtOn }] : builtOn,
       });
       const lines = await countChangeLines(repoDir, base, headSha);
       return { base, ...lines, ...(await projectFolderChanges(repoDir, base, headSha)) };

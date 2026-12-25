@@ -10,6 +10,7 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { git } from "../workspace/git";
 import { seedProject } from "../workspace/seedProject";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import { WorkspaceService } from "../workspace/workspaceService";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { ownChangeLines } from "./ownChangeLines";
@@ -71,7 +72,11 @@ async function stackedChange() {
   seedDelivery(tasks, "totals", { mode: "queue-pr", headSha: offered });
   const facts = new SettleFacts(
     { tasks, workspace, repos: { get: () => undefined } } as unknown as CrewSupervisorOptions,
-    { now: () => 3_000, taskDelivery: () => "queue-pr", reviewOpen: () => false },
+    {
+      now: () => 3_000,
+      taskDelivery: () => "queue-pr",
+      reviewOpen: () => false,
+    },
   );
   return { workspace, repoDir, tasks, facts, approval, repaired, offered };
 }
@@ -121,12 +126,11 @@ it("a computer that finds no replayed work is asked only about versions it named
   const record = tasks.get("totals");
   if (!record) throw new Error("The change has no record.");
   const first = { base: "1".repeat(40), added: 467, deleted: 0 };
-  const asked: (readonly string[] | undefined)[] = [];
+  const asked: (readonly ApprovedVersion[] | undefined)[] = [];
   const count = (commitsUnder: string[]) =>
     ownChangeLines(
       {
         tasks,
-        repos: { get: () => undefined },
         workspace,
         machines: {
           revision: async (
@@ -157,5 +161,5 @@ it("a computer that finds no replayed work is asked only about versions it named
   expect(await count(["9".repeat(40)])).toEqual(first);
   expect(asked).toEqual([]);
   await count([repaired]);
-  expect(asked).toEqual([[repaired]]);
+  expect(asked).toEqual([[{ head: repaired }]]);
 });

@@ -189,6 +189,8 @@ The strip is at most two parts, each the card's full width: the status line, and
   `stackedBase`, `src/core/workspace/stackedBase.ts`, INF-17160).
   So neither newer commits taken from that branch nor a rebase moves a line of theirs into the count,
   and lines written to settle a clash with them stay in it.
+  Where that branch deleted a file the work underneath edited, or the other way round, and the change settled it by the deletion,
+  the deleted lines are not the change's.
   An approved version is one a merge approval covers in the same project,
   standing or spent by its merge,
   found among the commits under the offered version (`TaskGraph.approvedAmong`),
@@ -200,6 +202,7 @@ The strip is at most two parts, each the card's full width: the status line, and
   It takes one as replayed when a commit under the change keeps its last commit's author, date and subject,
   and merging the version there would change nothing beyond a clash the rebase settled.
   An approved version whose merge the change already took in is left to the default branch,
+  also under another approved version built on it,
   so work that branch later changed or removed never counts as the change's.
   A version pushed without an approval, or whose approval was withdrawn, stays in the count, since merging the change would carry it.
   Git uses histogram alignment for repetitive text, detects renames, and counts no text lines for binary files.
@@ -207,7 +210,7 @@ The strip is at most two parts, each the card's full width: the status line, and
   The task keeps the count with both versions.
   For work on another computer,
   the computer holding the Git history measures the count with its revision read,
-  and measures it again when the home names approved versions for it to leave out.
+  and measures it again when the home names approved versions for it to leave out, each with the commit its merge made.
   The home names versions a rebase may have replayed only to a computer whose build can look for them (`replayed-line-count`);
   an older build still counts that work.
   The lines show only while that reading is of the version on offer and are read again when that version or its base moves; an unread change shows nothing, never a zero.

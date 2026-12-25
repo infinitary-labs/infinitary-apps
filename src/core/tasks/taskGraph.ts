@@ -10,6 +10,7 @@ import type { TaskEventActor } from "../storage/taskEventStore";
 import type { ClosedBlocker, TaskLink, TaskLinkType } from "../storage/taskLinkStore";
 import type { MergeAuthorization, TaskRecord, TaskStatus } from "../storage/taskRecords";
 import type { TaskReference, TaskReferenceKind } from "../storage/taskReferenceStore";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import { holdingWaits } from "./holdingWaits";
 import { type FirstmateGo, gateAfterEventWait } from "./queueWait";
 import { projectShares, type UntaggedWaits } from "./tagProjects";
@@ -34,9 +35,6 @@ type AnswerMove = { waiter: TaskRecord; from: TaskRecord; to: TaskRecord[] };
  */
 const APPROVED_TO_MERGE: ReadonlySet<string> = new Set(["standing", "consumed"]);
 const APPROVED_CANDIDATES = Symbol("approved candidates");
-
-/** A version a merge approval covers, and the commit its merge put on the branch it went into, once it merged. */
-export type ApprovedVersion = { head: string; landed?: string };
 
 /** The versions a task's approvals to merge cover in a project, the newest of each approval first. */
 function approvedVersions(top: MergeAuthorization | undefined, repoId: string): ApprovedVersion[] {

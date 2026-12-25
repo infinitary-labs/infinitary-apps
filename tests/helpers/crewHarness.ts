@@ -587,7 +587,6 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     filesTree: vi.fn(async () => null as string | null),
     // No commit past the default branch, so none is another task's approved version.
     commitsUnder: vi.fn(async () => [] as string[]),
-    heldIn: vi.fn(async () => new Set<string>()),
     changeLines: vi.fn(
       async () => null as import("@core/workspace/workspaceService").ChangeLineCount | null,
     ),

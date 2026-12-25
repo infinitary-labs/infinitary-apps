@@ -12,6 +12,7 @@ import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
 import type { ModelSession, SessionFactories } from "../session/session";
 import type { LandingCheck } from "../workspace/landingRehearsal";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import type { PlacedCopy } from "./placedCopies";
 import type { MoveCheckInput } from "./placedRehearsal";
@@ -391,7 +392,7 @@ export type CrewMachines = {
     /** The version a reviewer conversation last read: the answer names the commits and paths since. */
     since?: string,
     /** Approved versions the change may be built on, for the line count alone (`findsReplays`). */
-    countFrom?: readonly string[],
+    countFrom?: readonly ApprovedVersion[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
   /**
    * Whether the computer finds approved versions a rebase replayed under a

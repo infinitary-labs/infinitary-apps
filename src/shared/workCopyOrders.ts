@@ -232,6 +232,16 @@ export const workingCopyOrders = {
          * `commitsUnder` receives it.
          */
         countFrom: z.array(commitSchema).max(COMMITS_UNDER_READ).optional(),
+        /**
+         * For each version of `countFrom` that merged, the commit its merge
+         * put on the branch it went into: work the head took in that way is
+         * counted as that branch has it (`replayed-line-count.md`). An older
+         * computer never receives it.
+         */
+        landed: z
+          .array(z.object({ version: commitSchema, merge: commitSchema }))
+          .max(COMMITS_UNDER_READ)
+          .optional(),
         fileStats: z.literal(true).optional(),
       }),
     ]),

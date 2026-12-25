@@ -2,7 +2,7 @@ import { COMMITS_UNDER_READ, type WorkOrderResponse } from "@shared/work";
 import type { CrewMachines } from "../placed/crewMachines";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
-import type { RepoRegistry } from "../workspace/repoRegistry";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import type { ChangeLineCount, WorkspaceService } from "../workspace/workspaceService";
 
 type Reading = WorkOrderResponse<"inf:working-copy:revision">;
@@ -19,17 +19,16 @@ type Reading = WorkOrderResponse<"inf:working-copy:revision">;
  * replays the work under the change, moves no line into the count.
  *
  * Only the home knows which versions are approved, so for a change on
- * another computer (`there`, with its reading at `head`) it names them and
- * that computer counts again. A count it could not take again is
- * undefined, never the first one, which would show the work under the
- * change as its own. An older computer names no commits and its first count
- * stands.
+ * another computer (`there`, with its reading at `head`) it names them, with
+ * the commits their merges made, and that computer, which holds the change,
+ * counts again. A count it could not take again is undefined, never the
+ * first one, which would show the work under the change as its own. An older
+ * computer names no commits and its first count stands.
  */
 export async function ownChangeLines(
   options: {
     tasks: TaskService;
-    repos: Pick<RepoRegistry, "get">;
-    workspace: Pick<WorkspaceService, "commitsUnder" | "changeLines" | "heldIn">;
+    workspace: Pick<WorkspaceService, "commitsUnder" | "changeLines">;
     machines?: Pick<CrewMachines, "revision" | "findsReplays">;
   },
   record: TaskRecord,
@@ -41,7 +40,7 @@ export async function ownChangeLines(
     there?: { machine: string; reading: Reading };
   },
 ): Promise<ChangeLineCount | Reading["changeLines"] | null> {
-  const { tasks, repos, workspace, machines } = options;
+  const { tasks, workspace, machines } = options;
   const { head, batchBases, defaultBranch, there } = read;
   const startedOn = tasks.graph.startedOn(record)?.head;
   const commits = there
@@ -50,37 +49,22 @@ export async function ownChangeLines(
   // A replay is a commit under the change, so a change with none there has nothing to look for.
   const seeksReplays =
     commits.length > 0 && (!there || Boolean(machines?.findsReplays?.(there.machine)));
-  const approved = [
+  const versions = new Map<string, ApprovedVersion>();
+  for (const version of [
+    // An older computer is asked again only about a version it listed itself.
+    ...(startedOn && (!there || seeksReplays || commits.includes(startedOn))
+      ? [{ head: startedOn }]
+      : []),
     ...tasks.graph.approvedAmong(record, commits),
     ...(seeksReplays ? tasks.graph.approvedBeside(record, COMMITS_UNDER_READ) : []),
-  ];
-  // Work whose merge the change took in is on the default branch as the change has it, where later
-  // commits may have moved or removed it: left out as a version too, it would count as the change's.
-  const landings = new Map(
-    approved.flatMap((each) => (each.landed ? [[each.head, each.landed]] : [])),
-  );
-  const took = landings.size
-    ? await workspace.heldIn(
-        there ? (repos.get(record.repoId ?? "")?.path ?? record.repoDir) : record.repoDir,
-        [...new Set(landings.values())],
-        there ? (there.reading.changeLines?.base ?? head) : head,
-      )
-    : new Set<string>();
-  const versions = [
-    ...new Set([
-      // An older computer is asked again only about a version it listed itself.
-      ...(startedOn && (!there || seeksReplays || commits.includes(startedOn)) ? [startedOn] : []),
-      ...approved.map((each) => each.head),
-    ]),
-  ]
-    .filter((version) => !took.has(landings.get(version) ?? ""))
-    .slice(0, COMMITS_UNDER_READ);
-  if (!there)
-    return workspace.changeLines(record.repoDir, head, versions, defaultBranch, batchBases);
+  ])
+    if (version.landed || !versions.has(version.head)) versions.set(version.head, version);
+  const named = [...versions.values()].slice(0, COMMITS_UNDER_READ);
+  if (!there) return workspace.changeLines(record.repoDir, head, named, defaultBranch, batchBases);
   const { machine, reading } = there;
-  if (versions.every((version) => version === reading.builtOn)) return reading.changeLines;
+  if (named.every((version) => version.head === reading.builtOn)) return reading.changeLines;
   const again = await machines
-    ?.revision(machine, record.id, head, startedOn, batchBases, undefined, undefined, versions)
+    ?.revision(machine, record.id, head, startedOn, batchBases, undefined, undefined, named)
     .catch(() => undefined);
   return again?.changeLines;
 }

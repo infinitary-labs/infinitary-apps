@@ -17,3 +17,10 @@ export function addProgram(size: MemorySize, row: ProcessReading): void {
       (size.heldBytes ?? size.residentBytes) + (row.footprintBytes ?? row.residentBytes);
   size.residentBytes += row.residentBytes;
 }
+
+/** What the programs of one group hold together. */
+export function groupSize(rows: readonly ProcessReading[]): MemorySize {
+  const size: MemorySize = { residentBytes: 0 };
+  for (const row of rows) addProgram(size, row);
+  return size;
+}

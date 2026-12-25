@@ -54,6 +54,7 @@ import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
+import { moveWaitingCommands } from "./waitingCommands";
 import {
   CAPTAIN_FILES_MISSING,
   type Crossing,
@@ -90,8 +91,13 @@ type CheckedSteerSource = Omit<
   "response"
 > & { response?: ResponsePolicy | undefined };
 
-/** How long a client may take to move its commands before the wake goes without it. */
-const MOVE_COMMANDS_MS = 5_000;
+/** A steer the app sends by itself, about no card. */
+const SUPERVISION = {
+  actor: "supervisor",
+  via: "supervision",
+  decision: null,
+  cardId: null,
+} as const;
 
 export class CrewSteer {
   /**
@@ -204,12 +210,7 @@ export class CrewSteer {
     }
     if (this.core.options.inbox.woken(taskId, once)) return;
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
+    void this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
       console.warn("[crew] Secrets ask's steer not delivered.");
     });
   }
@@ -221,60 +222,24 @@ export class CrewSteer {
    */
   heavyRunQuiet(taskId: string, wake: TypedWake): void {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
-    this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
-      console.warn("[crew] A quiet heavy run's steer not delivered.");
-    });
+    void this.steerRun(taskId, wake);
   }
 
   /**
    * A task's running heavy run is far over its ask (docs/heavy-runs.md, "A run
-   * past its ask"): its crewmate hears once for each level. A Claude crewmate
-   * waiting on a command in its shell reads nothing until it ends, so the
-   * command moves to the background first; one that cannot move is steered as
-   * any other.
+   * past its ask"): its crewmate hears once for each level.
    */
   async heavyRunOverAsk(taskId: string, wake: TypedWake & { facts: OverAskFacts }): Promise<void> {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
-    const moved = await this.moveWaitingCommands(taskId);
-    this.core.options.tasks.turns.endIdle(taskId);
-    await this.steerInternal(taskId, moved ? { ...wake, facts: { ...wake.facts, moved } } : wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
-      console.warn("[crew] An over-ask heavy run's steer not delivered.");
-    });
+    const moved = await moveWaitingCommands(this.core, taskId);
+    await this.steerRun(taskId, moved ? { ...wake, facts: { ...wake.facts, moved } } : wake);
   }
 
-  /** Moves the shell commands a running turn waits on to the background, when a steer would enter that turn now. */
-  private async moveWaitingCommands(taskId: string): Promise<true | undefined> {
-    const task = this.core.tasks.get(taskId);
-    if (!task?.session?.backgroundCommands || !task.turn.running || task.turn.closing) return;
-    if (
-      task.session.controlProfile.steer === "followup-queue" ||
-      this.core.reviewBuilderOf(this.core.options.tasks.get(taskId)) !== undefined ||
-      this.core.facts.outOfReach(taskId) ||
-      this.core.updates.heldForUpdate(taskId) ||
-      this.core.facts.inBacklog(taskId)
-    )
-      return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<false>((resolve) => {
-      timer = setTimeout(() => resolve(false), MOVE_COMMANDS_MS);
+  private async steerRun(taskId: string, wake: TypedWake): Promise<void> {
+    this.core.options.tasks.turns.endIdle(taskId);
+    await this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
+      console.warn("[crew] A heavy run's steer not delivered.");
     });
-    try {
-      const moved = task.session.backgroundCommands().catch(() => false);
-      return (await Promise.race([moved, late])) || undefined;
-    } finally {
-      clearTimeout(timer);
-    }
   }
 
   /**
@@ -312,12 +277,7 @@ export class CrewSteer {
    */
   programEvent(taskId: string, wake: TypedWake): void {
     this.core.options.tasks.turns.endIdle(taskId);
-    void this.steerInternal(taskId, wake, {
-      actor: "supervisor",
-      via: "supervision",
-      decision: null,
-      cardId: null,
-    }).catch(() => {
+    void this.steerInternal(taskId, wake, SUPERVISION).catch(() => {
       console.warn("[crew] A program event's steer not delivered.");
     });
   }

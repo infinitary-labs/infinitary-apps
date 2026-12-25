@@ -6116,6 +6116,7 @@
 "settingsDevicesAbilityControl" = "一等航海士を操作できる";
 "settingsDevicesAbilityControlLine" = "そこで開いた Infinitary に一等航海士とカードが表示されます。";
 "settingsDevicesAbilityControlNamed" = "%1$@ は一等航海士を操作できる";
+"settingsDevicesAbilityControlNamedHere" = "このコンピューターは一等航海士を操作できる";
 "settingsDevicesAbilityFixedAnotherUser" = "%1$@ として開いた Infinitary は %1$@ 自身のものです。";
 "settingsDevicesAbilityFixedJoinedBefore" = "コンピューターが両方を行えるようになる前に参加しました。変更するには追加し直してください。";
 "settingsDevicesAbilityFixedNoOtherComputer" = "一等航海士を実行できるほかのコンピューターはまだありません。";
@@ -6133,16 +6134,19 @@
 "settingsDevicesAbilityRunHereLine" = "一等航海士の記録を持っています。";
 "settingsDevicesAbilityRunLine" = "一等航海士の最新のコピーを常に置いているため、一等航海士を実行するコンピューターと連絡がつかないときに引き継げます。";
 "settingsDevicesAbilityRunNamed" = "%1$@ は一等航海士を実行できる";
+"settingsDevicesAbilityRunNamedHere" = "このコンピューターは一等航海士を実行できる";
 "settingsDevicesAbilityRuns" = "一等航海士を実行している";
 "settingsDevicesAbilityRunsHereLine" = "一等航海士はここで動いています。一等航海士を実行するコンピューターは1台だけです。";
 "settingsDevicesAbilityRunsLine" = "オンにすると一等航海士をここへ移します。一等航海士を実行するコンピューターは1台だけです。";
 "settingsDevicesAbilityRunsNamed" = "%1$@ は一等航海士を実行している";
+"settingsDevicesAbilityRunsNamedHere" = "このコンピューターは一等航海士を実行している";
 "settingsDevicesAbilityRunsOn" = "一等航海士は %1$@ で動いています。一等航海士を実行するコンピューターは1台だけです。";
 "settingsDevicesAbilityTurnOff" = "オフにする";
 "settingsDevicesAbilityUnreadable" = "各コンピューターにできることを今は読み取れないため、何も変更されていません。";
 "settingsDevicesAbilityWork" = "作業を引き受けられる";
 "settingsDevicesAbilityWorkLine" = "新しいタスクをそこで開始できます。";
 "settingsDevicesAbilityWorkNamed" = "%1$@ は作業を引き受けられる";
+"settingsDevicesAbilityWorkNamedHere" = "このコンピューターは作業を引き受けられる";
 "settingsDevicesAdd" = "追加";
 "settingsDevicesAddByAddress" = "アドレスで追加";
 "settingsDevicesAddByAddressNamed" = "%1$@ をアドレスで追加";
@@ -6163,6 +6167,7 @@
 "settingsDevicesAddedRemoveFailed" = "そのアドレスを削除できませんでした。もう一度お試しください。";
 "settingsDevicesAddedRemoveNamed" = "%1$@ を削除";
 "settingsDevicesAddedSay" = "デバイスは %1$@ のアドレスの後にこれらを試します。%1$@ はこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。";
+"settingsDevicesAddedSayHere" = "デバイスはこのコンピューターのアドレスの後にこれらを試します。このコンピューターはこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。";
 "settingsDevicesAddingDetail" = "コンピューター · %1$@";
 "settingsDevicesAddressAddSay" = "SSH で接続するときのアドレスです。%1$@";
 "settingsDevicesAddressAddSayAs" = "%2$@ として SSH で接続するときのアドレスです。%1$@";
@@ -6194,9 +6199,11 @@
 "settingsDevicesCarryLeft" = "%1$@だけが持っているものはそこに残ります：それ以降のコミット、コミットしていない編集、gitが追跡していないファイル、そしてそこのタスクフォルダーのファイルです。";
 "settingsDevicesCarryPick" = "%1$@のタスクをどこで続けますか？";
 "settingsDevicesCarryThen" = "そのあと、連絡がつかない%1$@はリストから外れ、そのプロジェクトは%2$@で動きます。";
+"settingsDevicesCarryThenOnThis" = "そのあと、連絡がつかない%1$@はリストから外れ、そのプロジェクトはこのコンピューターで動きます。";
 "settingsDevicesCarryTo" = "タスクの移動先…";
 "settingsDevicesCarryToNamed" = "%1$@のタスクを別のコンピューターに移す";
 "settingsDevicesCarrying" = "タスクを%1$@に移しています…";
+"settingsDevicesCarryingToThis" = "タスクをこのコンピューターに移しています…";
 "settingsDevicesChangeAddress" = "アドレスを変更";
 "settingsDevicesChangeAddressFailed" = "このコンピューターへの接続先を変更できませんでした。";
 "settingsDevicesChangeAddressNamed" = "%1$@ のアドレスを変更";
@@ -6366,6 +6373,7 @@
 "settingsDevicesRenameSave" = "保存";
 "settingsDevicesRenameSay" = "Infinitary のすべての場所にこの名前が表示されます。";
 "settingsDevicesRowActions" = "%1$@ の操作";
+"settingsDevicesRowActionsHere" = "このコンピューターの操作";
 "settingsDevicesRunOffAsk" = "%1$@ にコピーを置くのをやめますか？%2$@ と連絡がつかない間、引き継げなくなります。";
 "settingsDevicesRunningAs" = "%1$@ として実行中";
 "settingsDevicesRuns" = "%1$@ を実行";

@@ -6116,6 +6116,7 @@
 "settingsDevicesAbilityControl" = "يمكنه التحكم في نائب القبطان";
 "settingsDevicesAbilityControlLine" = "يعرض Infinitary المفتوح هناك نائب القبطان وبطاقاته.";
 "settingsDevicesAbilityControlNamed" = "يمكن لـ %1$@ التحكم في نائب القبطان";
+"settingsDevicesAbilityControlNamedHere" = "يمكن لهذا الحاسوب التحكم في نائب القبطان";
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary المفتوح باسم %1$@ خاص بـ %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "انضم قبل أن تتمكن الحواسيب من فعل الأمرين. أضفه مجددًا لتغيير ذلك.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "لا يوجد بعد حاسوب آخر يمكنه تشغيل نائب القبطان.";
@@ -6133,16 +6134,19 @@
 "settingsDevicesAbilityRunHereLine" = "يحمل سجل نائب القبطان.";
 "settingsDevicesAbilityRunLine" = "يحتفظ بنسخة حية من نائب القبطان، لذا يمكنه التولي إذا كان الحاسوب الذي يشغّله خارج المتناول.";
 "settingsDevicesAbilityRunNamed" = "يمكن لـ %1$@ تشغيل نائب القبطان";
+"settingsDevicesAbilityRunNamedHere" = "يمكن لهذا الحاسوب تشغيل نائب القبطان";
 "settingsDevicesAbilityRuns" = "يشغّل نائب القبطان";
 "settingsDevicesAbilityRunsHereLine" = "يعمل نائب القبطان هنا. حاسوب واحد فقط يشغّله.";
 "settingsDevicesAbilityRunsLine" = "فعّله لنقل نائب القبطان إلى هنا. حاسوب واحد فقط يشغّله.";
 "settingsDevicesAbilityRunsNamed" = "يشغّل %1$@ نائب القبطان";
+"settingsDevicesAbilityRunsNamedHere" = "يشغّل هذا الحاسوب نائب القبطان";
 "settingsDevicesAbilityRunsOn" = "يعمل نائب القبطان على %1$@. حاسوب واحد فقط يشغّله.";
 "settingsDevicesAbilityTurnOff" = "إيقاف";
 "settingsDevicesAbilityUnreadable" = "لا يمكن قراءة ما يُسمح لكل حاسوب بفعله الآن، لذا لم يتغير شيء.";
 "settingsDevicesAbilityWork" = "يمكنه أخذ العمل";
 "settingsDevicesAbilityWorkLine" = "يمكن أن تبدأ مهام جديدة هناك.";
 "settingsDevicesAbilityWorkNamed" = "يمكن لـ %1$@ أخذ العمل";
+"settingsDevicesAbilityWorkNamedHere" = "يمكن لهذا الحاسوب أخذ العمل";
 "settingsDevicesAdd" = "إضافة";
 "settingsDevicesAddByAddress" = "إضافته بعنوانه";
 "settingsDevicesAddByAddressNamed" = "إضافة %1$@ بعنوانه";
@@ -6163,6 +6167,7 @@
 "settingsDevicesAddedRemoveFailed" = "تعذّرت إزالة هذا العنوان. يُرجى المحاولة مرة أخرى.";
 "settingsDevicesAddedRemoveNamed" = "إزالة %1$@";
 "settingsDevicesAddedSay" = "تجرّب أجهزتك هذه بعد عناوين %1$@، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.";
+"settingsDevicesAddedSayHere" = "تجرّب أجهزتك هذه بعد عناوين هذا الحاسوب، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.";
 "settingsDevicesAddingDetail" = "حاسوب · %1$@";
 "settingsDevicesAddressAddSay" = "العنوان الذي تستخدمه معه عبر SSH. %1$@";
 "settingsDevicesAddressAddSayAs" = "العنوان الذي تستخدمه معه عبر SSH، باسم %2$@. %1$@";
@@ -6194,9 +6199,11 @@
 "settingsDevicesCarryLeft" = "ما يحتفظ به %1$@ وحده يبقى هناك: الإيداعات اللاحقة، والتعديلات غير المودعة، والملفات التي لا يتتبعها git، وملفات مجلدات مهامه هناك.";
 "settingsDevicesCarryPick" = "أين تكمل مهام %1$@؟";
 "settingsDevicesCarryThen" = "ثم يخرج %1$@، الذي هو خارج المتناول، من قائمتك، وتعمل مشاريعه على %2$@.";
+"settingsDevicesCarryThenOnThis" = "ثم يخرج %1$@، الذي هو خارج المتناول، من قائمتك، وتعمل مشاريعه على هذا الحاسوب.";
 "settingsDevicesCarryTo" = "نقل مهامه إلى…";
 "settingsDevicesCarryToNamed" = "نقل مهام %1$@ إلى حاسوب آخر";
 "settingsDevicesCarrying" = "جارٍ نقل مهامه إلى %1$@…";
+"settingsDevicesCarryingToThis" = "جارٍ نقل مهامه إلى هذا الحاسوب…";
 "settingsDevicesChangeAddress" = "تغيير العنوان";
 "settingsDevicesChangeAddressFailed" = "تعذّر تغيير العنوان الذي يُوصل منه إلى هذا الحاسوب.";
 "settingsDevicesChangeAddressNamed" = "تغيير عنوان %1$@";
@@ -6366,6 +6373,7 @@
 "settingsDevicesRenameSave" = "حفظ";
 "settingsDevicesRenameSay" = "تعرض كل الأماكن في Infinitary هذا الاسم.";
 "settingsDevicesRowActions" = "إجراءات %1$@";
+"settingsDevicesRowActionsHere" = "إجراءات هذا الحاسوب";
 "settingsDevicesRunOffAsk" = "هل تريد إيقاف الاحتفاظ بنسخة على %1$@؟ لن يتمكن بعد ذلك من التولي ما دام %2$@ خارج المتناول.";
 "settingsDevicesRunningAs" = "يعمل باسم %1$@";
 "settingsDevicesRuns" = "يشغّل %1$@";

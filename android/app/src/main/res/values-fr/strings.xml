@@ -7339,6 +7339,7 @@
     <string name="settingsDevicesAbilityControl">Peut contrôler votre second</string>
     <string name="settingsDevicesAbilityControlLine">Infinitary ouvert là-bas montre votre second et ses cartes.</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s peut contrôler votre second</string>
+    <string name="settingsDevicesAbilityControlNamedHere">Cet ordinateur peut contrôler votre second</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary ouvert en tant que %1$s appartient à %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Ajouté avant que les ordinateurs puissent faire les deux. Ajoutez-le de nouveau pour changer cela.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Aucun autre ordinateur ne pourrait encore faire tourner votre second.</string>
@@ -7356,16 +7357,19 @@
     <string name="settingsDevicesAbilityRunHereLine">Il détient la fiche de votre second.</string>
     <string name="settingsDevicesAbilityRunLine">Il garde une copie en direct de votre second, il peut donc prendre le relais si l’ordinateur qui le fait tourner est hors de portée.</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s peut faire tourner votre second</string>
+    <string name="settingsDevicesAbilityRunNamedHere">Cet ordinateur peut faire tourner votre second</string>
     <string name="settingsDevicesAbilityRuns">Fait tourner votre second</string>
     <string name="settingsDevicesAbilityRunsHereLine">Votre second tourne ici. Un seul ordinateur le fait tourner.</string>
     <string name="settingsDevicesAbilityRunsLine">Activez pour déplacer votre second ici. Un seul ordinateur le fait tourner.</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s fait tourner votre second</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">Cet ordinateur fait tourner votre second</string>
     <string name="settingsDevicesAbilityRunsOn">Votre second tourne sur %1$s. Un seul ordinateur le fait tourner.</string>
     <string name="settingsDevicesAbilityTurnOff">Désactiver</string>
     <string name="settingsDevicesAbilityUnreadable">Ce que chaque ordinateur peut faire ne peut pas être lu pour l’instant, donc rien n’a changé.</string>
     <string name="settingsDevicesAbilityWork">Peut prendre du travail</string>
     <string name="settingsDevicesAbilityWorkLine">De nouvelles tâches peuvent y démarrer.</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s peut prendre du travail</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">Cet ordinateur peut prendre du travail</string>
     <string name="settingsDevicesAdd">Ajouter</string>
     <string name="settingsDevicesAddByAddress">L’ajouter par son adresse</string>
     <string name="settingsDevicesAddByAddressNamed">Ajouter %1$s par son adresse</string>
@@ -7386,6 +7390,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Impossible de retirer cette adresse. Veuillez réessayer.</string>
     <string name="settingsDevicesAddedRemoveNamed">Retirer %1$s</string>
     <string name="settingsDevicesAddedSay">Vos appareils les essaient après les adresses de %1$s, qui n’écoute pas sur elles : chacune le joint par un intermédiaire, comme un port redirigé.</string>
+    <string name="settingsDevicesAddedSayHere">Vos appareils les essaient après les adresses de cet ordinateur, qui n’écoute pas sur elles : chacune le joint par un intermédiaire, comme un port redirigé.</string>
     <string name="settingsDevicesAddingDetail">un ordinateur · %1$s</string>
     <string name="settingsDevicesAddressAddSay">L’adresse que vous utilisez avec SSH pour lui. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">L’adresse que vous utilisez avec SSH pour lui, sous %2$s. %1$s</string>
@@ -7414,6 +7419,11 @@
         <item quantity="other">Ses %1$s tâches continuent sur %2$s, chacune à partir du dernier commit que cet ordinateur a rapporté.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">Aucune tâche n\'y tourne pour l\'instant.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">Sa tâche continue sur cet ordinateur, à partir du dernier commit que cet ordinateur a rapporté.</item>
+        <item quantity="many">Ses %1$s tâches continuent sur cet ordinateur, chacune à partir du dernier commit que cet ordinateur a rapporté.</item>
+        <item quantity="other">Ses %1$s tâches continuent sur cet ordinateur, chacune à partir du dernier commit que cet ordinateur a rapporté.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Les poursuivre</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">Une entrée plus ancienne avec ce nom et cet utilisateur est hors de portée, avec %1$s tâche en attente.</item>
@@ -7427,9 +7437,11 @@
     <string name="settingsDevicesCarryLeft">Ce que seul %1$s détient y reste : les commits suivants, les modifications non commitées, les fichiers que git ne suit pas et les fichiers de ses dossiers de tâche là-bas.</string>
     <string name="settingsDevicesCarryPick">Où les tâches de %1$s doivent-elles continuer ?</string>
     <string name="settingsDevicesCarryThen">Ensuite, %1$s, hors de portée, quitte votre liste, et ses projets tournent sur %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Ensuite, %1$s, hors de portée, quitte votre liste, et ses projets tournent sur cet ordinateur.</string>
     <string name="settingsDevicesCarryTo">Déplacer ses tâches vers…</string>
     <string name="settingsDevicesCarryToNamed">Déplacer les tâches de %1$s vers un autre ordinateur</string>
     <string name="settingsDevicesCarrying">Déplacement de ses tâches vers %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Déplacement de ses tâches vers cet ordinateur…</string>
     <string name="settingsDevicesChangeAddress">Changer l’adresse</string>
     <string name="settingsDevicesChangeAddressFailed">Impossible de changer l’adresse où cet ordinateur est joint.</string>
     <string name="settingsDevicesChangeAddressNamed">Changer l’adresse de %1$s</string>
@@ -7614,6 +7626,7 @@
     <string name="settingsDevicesRenameSave">Enregistrer</string>
     <string name="settingsDevicesRenameSay">Partout dans Infinitary, ce nom s’affiche.</string>
     <string name="settingsDevicesRowActions">Actions de %1$s</string>
+    <string name="settingsDevicesRowActionsHere">Actions de cet ordinateur</string>
     <string name="settingsDevicesRunOffAsk">Ne plus garder de copie sur %1$s ? Il ne pourra plus prendre le relais tant que %2$s est hors de portée.</string>
     <string name="settingsDevicesRunningAs">sous l’utilisateur %1$s</string>
     <string name="settingsDevicesRuns">Exécute %1$s</string>

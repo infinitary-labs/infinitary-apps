@@ -7339,6 +7339,7 @@
     <string name="settingsDevicesAbilityControl">Pode controlar seu imediato</string>
     <string name="settingsDevicesAbilityControlLine">O Infinitary aberto lá mostra seu imediato e os cartões dele.</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s pode controlar seu imediato</string>
+    <string name="settingsDevicesAbilityControlNamedHere">Este computador pode controlar seu imediato</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">O Infinitary aberto como %1$s é de %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Entrou antes de os computadores poderem fazer as duas coisas. Adicione-o de novo para mudar isso.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Nenhum outro computador poderia executar seu imediato ainda.</string>
@@ -7356,16 +7357,19 @@
     <string name="settingsDevicesAbilityRunHereLine">Ele guarda o registro do seu imediato.</string>
     <string name="settingsDevicesAbilityRunLine">Ele mantém uma cópia ao vivo do seu imediato, então pode assumir se o computador que o executa estiver fora de alcance.</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s pode executar seu imediato</string>
+    <string name="settingsDevicesAbilityRunNamedHere">Este computador pode executar seu imediato</string>
     <string name="settingsDevicesAbilityRuns">Executa seu imediato</string>
     <string name="settingsDevicesAbilityRunsHereLine">Seu imediato roda aqui. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityRunsLine">Ative para mudar seu imediato para cá. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s executa seu imediato</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">Este computador executa seu imediato</string>
     <string name="settingsDevicesAbilityRunsOn">Seu imediato roda em %1$s. Só um computador o executa.</string>
     <string name="settingsDevicesAbilityTurnOff">Desativar</string>
     <string name="settingsDevicesAbilityUnreadable">Não é possível ler agora o que cada computador pode fazer, então nada mudou.</string>
     <string name="settingsDevicesAbilityWork">Pode aceitar trabalho</string>
     <string name="settingsDevicesAbilityWorkLine">Novas tarefas podem começar lá.</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s pode aceitar trabalho</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">Este computador pode aceitar trabalho</string>
     <string name="settingsDevicesAdd">Adicionar</string>
     <string name="settingsDevicesAddByAddress">Adicionar pelo endereço</string>
     <string name="settingsDevicesAddByAddressNamed">Adicionar %1$s pelo endereço</string>
@@ -7386,6 +7390,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Não foi possível remover esse endereço. Tente de novo.</string>
     <string name="settingsDevicesAddedRemoveNamed">Remover %1$s</string>
     <string name="settingsDevicesAddedSay">Seus dispositivos tentam estes depois dos endereços de %1$s, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.</string>
+    <string name="settingsDevicesAddedSayHere">Seus dispositivos tentam estes depois dos endereços deste computador, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.</string>
     <string name="settingsDevicesAddingDetail">um computador · %1$s</string>
     <string name="settingsDevicesAddressAddSay">O endereço que você usa com SSH para ele. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">O endereço que você usa com SSH para ele, como %2$s. %1$s</string>
@@ -7414,6 +7419,11 @@
         <item quantity="other">As %1$s tarefas dele continuam em %2$s, cada uma a partir do último commit que este computador trouxe.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">Nenhuma tarefa roda nele agora.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">A tarefa dele continua neste computador, a partir do último commit que este computador trouxe.</item>
+        <item quantity="many">As %1$s tarefas dele continuam neste computador, cada uma a partir do último commit que este computador trouxe.</item>
+        <item quantity="other">As %1$s tarefas dele continuam neste computador, cada uma a partir do último commit que este computador trouxe.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Continuar</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">Uma entrada anterior com este nome e usuário está fora de alcance, com %1$s tarefa esperando.</item>
@@ -7427,9 +7437,11 @@
     <string name="settingsDevicesCarryLeft">O que só %1$s tem fica lá: commits posteriores, edições sem commit, arquivos que o git não acompanha e os arquivos das pastas de tarefa dele lá.</string>
     <string name="settingsDevicesCarryPick">Onde as tarefas de %1$s devem continuar?</string>
     <string name="settingsDevicesCarryThen">Depois, %1$s, fora de alcance, sai da sua lista, e os projetos dele rodam em %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Depois, %1$s, fora de alcance, sai da sua lista, e os projetos dele rodam neste computador.</string>
     <string name="settingsDevicesCarryTo">Mover as tarefas dele para…</string>
     <string name="settingsDevicesCarryToNamed">Mover as tarefas de %1$s para outro computador</string>
     <string name="settingsDevicesCarrying">Movendo as tarefas dele para %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Movendo as tarefas dele para este computador…</string>
     <string name="settingsDevicesChangeAddress">Mudar endereço</string>
     <string name="settingsDevicesChangeAddressFailed">Não foi possível mudar onde este computador é alcançado.</string>
     <string name="settingsDevicesChangeAddressNamed">Mudar o endereço de %1$s</string>
@@ -7614,6 +7626,7 @@
     <string name="settingsDevicesRenameSave">Salvar</string>
     <string name="settingsDevicesRenameSay">Todos os lugares do Infinitary mostram este nome.</string>
     <string name="settingsDevicesRowActions">Ações de %1$s</string>
+    <string name="settingsDevicesRowActionsHere">Ações deste computador</string>
     <string name="settingsDevicesRunOffAsk">Parar de manter uma cópia em %1$s? Ele não poderá mais assumir enquanto %2$s estiver fora de alcance.</string>
     <string name="settingsDevicesRunningAs">rodando como %1$s</string>
     <string name="settingsDevicesRuns">Roda %1$s</string>

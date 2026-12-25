@@ -6116,6 +6116,7 @@
 "settingsDevicesAbilityControl" = "Kann deinen ersten Offizier steuern";
 "settingsDevicesAbilityControlLine" = "Infinitary zeigt dort deinen ersten Offizier und seine Karten.";
 "settingsDevicesAbilityControlNamed" = "%1$@ kann deinen ersten Offizier steuern";
+"settingsDevicesAbilityControlNamedHere" = "Dieser Computer kann deinen ersten Offizier steuern";
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary, als %1$@ geöffnet, gehört %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Beigetreten, bevor Computer beides konnten. Füge ihn erneut hinzu, um das zu ändern.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "Noch kein anderer Computer könnte deinen ersten Offizier ausführen.";
@@ -6133,16 +6134,19 @@
 "settingsDevicesAbilityRunHereLine" = "Er hält das Protokoll deines ersten Offiziers.";
 "settingsDevicesAbilityRunLine" = "Er hält eine stets aktuelle Kopie deines ersten Offiziers und kann so übernehmen, wenn der Computer, der ihn ausführt, außer Reichweite ist.";
 "settingsDevicesAbilityRunNamed" = "%1$@ kann deinen ersten Offizier ausführen";
+"settingsDevicesAbilityRunNamedHere" = "Dieser Computer kann deinen ersten Offizier ausführen";
 "settingsDevicesAbilityRuns" = "Führt deinen ersten Offizier aus";
 "settingsDevicesAbilityRunsHereLine" = "Dein erster Offizier läuft hier. Nur ein Computer führt ihn aus.";
 "settingsDevicesAbilityRunsLine" = "Schalte ein, um deinen ersten Offizier hierher umzuziehen. Nur ein Computer führt ihn aus.";
 "settingsDevicesAbilityRunsNamed" = "%1$@ führt deinen ersten Offizier aus";
+"settingsDevicesAbilityRunsNamedHere" = "Dieser Computer führt deinen ersten Offizier aus";
 "settingsDevicesAbilityRunsOn" = "Dein erster Offizier läuft auf %1$@. Nur ein Computer führt ihn aus.";
 "settingsDevicesAbilityTurnOff" = "Ausschalten";
 "settingsDevicesAbilityUnreadable" = "Was jeder Computer darf, kann gerade nicht gelesen werden, daher hat sich nichts geändert.";
 "settingsDevicesAbilityWork" = "Kann Arbeit übernehmen";
 "settingsDevicesAbilityWorkLine" = "Neue Aufgaben können dort starten.";
 "settingsDevicesAbilityWorkNamed" = "%1$@ kann Arbeit übernehmen";
+"settingsDevicesAbilityWorkNamedHere" = "Dieser Computer kann Arbeit übernehmen";
 "settingsDevicesAdd" = "Hinzufügen";
 "settingsDevicesAddByAddress" = "Über seine Adresse hinzufügen";
 "settingsDevicesAddByAddressNamed" = "%1$@ über seine Adresse hinzufügen";
@@ -6163,6 +6167,7 @@
 "settingsDevicesAddedRemoveFailed" = "Diese Adresse konnte nicht entfernt werden. Bitte versuche es erneut.";
 "settingsDevicesAddedRemoveNamed" = "%1$@ entfernen";
 "settingsDevicesAddedSay" = "Deine Geräte versuchen diese nach den Adressen von %1$@, der nicht auf ihnen lauscht: Jede erreicht ihn über etwas dazwischen, etwa einen weitergeleiteten Port.";
+"settingsDevicesAddedSayHere" = "Deine Geräte versuchen diese nach den Adressen dieses Computers, der nicht auf ihnen lauscht: Jede erreicht ihn über etwas dazwischen, etwa einen weitergeleiteten Port.";
 "settingsDevicesAddingDetail" = "ein Computer · %1$@";
 "settingsDevicesAddressAddSay" = "Die Adresse, die du mit SSH für ihn nutzt. %1$@";
 "settingsDevicesAddressAddSayAs" = "Die Adresse, die du mit SSH für ihn nutzt, als %2$@. %1$@";
@@ -6194,9 +6199,11 @@
 "settingsDevicesCarryLeft" = "Was nur %1$@ hat, bleibt dort: spätere Commits, nicht committete Änderungen, Dateien, die git nicht verfolgt, und die Dateien in seinen Aufgabenordnern dort.";
 "settingsDevicesCarryPick" = "Wo sollen die Aufgaben von %1$@ weiterlaufen?";
 "settingsDevicesCarryThen" = "Danach verschwindet %1$@, außer Reichweite, von deiner Liste, und seine Projekte laufen auf %2$@.";
+"settingsDevicesCarryThenOnThis" = "Danach verschwindet %1$@, außer Reichweite, von deiner Liste, und seine Projekte laufen auf diesem Computer.";
 "settingsDevicesCarryTo" = "Seine Aufgaben verschieben nach…";
 "settingsDevicesCarryToNamed" = "Die Aufgaben von %1$@ auf einen anderen Computer verschieben";
 "settingsDevicesCarrying" = "Seine Aufgaben werden nach %1$@ verschoben…";
+"settingsDevicesCarryingToThis" = "Seine Aufgaben werden auf diesen Computer verschoben…";
 "settingsDevicesChangeAddress" = "Adresse ändern";
 "settingsDevicesChangeAddressFailed" = "Konnte nicht ändern, wo dieser Computer erreicht wird.";
 "settingsDevicesChangeAddressNamed" = "Adresse von %1$@ ändern";
@@ -6366,6 +6373,7 @@
 "settingsDevicesRenameSave" = "Speichern";
 "settingsDevicesRenameSay" = "Überall in Infinitary steht dieser Name.";
 "settingsDevicesRowActions" = "Aktionen für %1$@";
+"settingsDevicesRowActionsHere" = "Aktionen für diesen Computer";
 "settingsDevicesRunOffAsk" = "Keine Kopie mehr auf %1$@ behalten? Es kann dann nicht mehr übernehmen, solange %2$@ außer Reichweite ist.";
 "settingsDevicesRunningAs" = "läuft als %1$@";
 "settingsDevicesRuns" = "Führt %1$@ aus";

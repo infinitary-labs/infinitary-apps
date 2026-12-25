@@ -6116,6 +6116,7 @@
 "settingsDevicesAbilityControl" = "Może sterować twoim pierwszym oficerem";
 "settingsDevicesAbilityControlLine" = "Infinitary otwarte na tym urządzeniu pokazuje twojego pierwszego oficera i jego karty.";
 "settingsDevicesAbilityControlNamed" = "Urządzenie %1$@ może sterować twoim pierwszym oficerem";
+"settingsDevicesAbilityControlNamedHere" = "Ten komputer może sterować twoim pierwszym oficerem";
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary otwarte jako %1$@ należy do użytkownika %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Połączono, zanim komputery mogły robić jedno i drugie. Dodaj go ponownie, aby to zmienić.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "Żaden inny komputer nie mógł jeszcze uruchamiać twojego pierwszego oficera.";
@@ -6133,16 +6134,19 @@
 "settingsDevicesAbilityRunHereLine" = "Przechowuje dziennik twojego pierwszego oficera.";
 "settingsDevicesAbilityRunLine" = "Przechowuje aktualną kopię twojego pierwszego oficera, więc może przejąć pracę, gdy komputer, na którym on działa, jest poza zasięgiem.";
 "settingsDevicesAbilityRunNamed" = "Urządzenie %1$@ może uruchamiać twojego pierwszego oficera";
+"settingsDevicesAbilityRunNamedHere" = "Ten komputer może uruchamiać twojego pierwszego oficera";
 "settingsDevicesAbilityRuns" = "Uruchamia twojego pierwszego oficera";
 "settingsDevicesAbilityRunsHereLine" = "Twój pierwszy oficer działa tutaj. Działa tylko na jednym komputerze.";
 "settingsDevicesAbilityRunsLine" = "Włącz, aby przenieść tu twojego pierwszego oficera. Działa tylko na jednym komputerze.";
 "settingsDevicesAbilityRunsNamed" = "Urządzenie %1$@ uruchamia twojego pierwszego oficera";
+"settingsDevicesAbilityRunsNamedHere" = "Ten komputer uruchamia twojego pierwszego oficera";
 "settingsDevicesAbilityRunsOn" = "Twój pierwszy oficer działa na komputerze %1$@. Działa tylko na jednym komputerze.";
 "settingsDevicesAbilityTurnOff" = "Wyłącz";
 "settingsDevicesAbilityUnreadable" = "Nie można teraz odczytać, co wolno każdemu komputerowi, więc nic się nie zmieniło.";
 "settingsDevicesAbilityWork" = "Może przyjmować pracę";
 "settingsDevicesAbilityWorkLine" = "Nowe zadania mogą się tam uruchamiać.";
 "settingsDevicesAbilityWorkNamed" = "Urządzenie %1$@ może przyjmować pracę";
+"settingsDevicesAbilityWorkNamedHere" = "Ten komputer może przyjmować pracę";
 "settingsDevicesAdd" = "Dodaj";
 "settingsDevicesAddByAddress" = "Dodaj go po adresie";
 "settingsDevicesAddByAddressNamed" = "Dodaj urządzenie %1$@ po adresie";
@@ -6163,6 +6167,7 @@
 "settingsDevicesAddedRemoveFailed" = "Nie udało się usunąć tego adresu. Spróbuj ponownie.";
 "settingsDevicesAddedRemoveNamed" = "Usuń adres %1$@";
 "settingsDevicesAddedSay" = "Twoje urządzenia próbują ich po adresach komputera %1$@, który sam na nich nie nasłuchuje: każdy prowadzi do niego przez coś pośredniego, na przykład przekierowany port.";
+"settingsDevicesAddedSayHere" = "Twoje urządzenia próbują ich po adresach tego komputera, który sam na nich nie nasłuchuje: każdy prowadzi do niego przez coś pośredniego, na przykład przekierowany port.";
 "settingsDevicesAddingDetail" = "komputer · %1$@";
 "settingsDevicesAddressAddSay" = "Adres, którego używasz do łączenia się z nim przez SSH. %1$@";
 "settingsDevicesAddressAddSayAs" = "Adres, którego używasz do łączenia się z nim przez SSH, jako %2$@. %1$@";
@@ -6194,9 +6199,11 @@
 "settingsDevicesCarryLeft" = "To, co ma tylko komputer %1$@, zostaje na nim: commity późniejsze niż ten, zmiany bez commita, pliki, których git nie śledzi, oraz pliki w tamtejszych folderach zadań.";
 "settingsDevicesCarryPick" = "Gdzie mają być kontynuowane zadania urządzenia %1$@?";
 "settingsDevicesCarryThen" = "Potem komputer %1$@, który jest poza zasięgiem, zniknie z twojej listy, a jego projekty będą działać na komputerze %2$@.";
+"settingsDevicesCarryThenOnThis" = "Potem komputer %1$@, który jest poza zasięgiem, zniknie z twojej listy, a jego projekty będą działać na tym komputerze.";
 "settingsDevicesCarryTo" = "Przenieś jego zadania na…";
 "settingsDevicesCarryToNamed" = "Przenieś zadania urządzenia %1$@ na inny komputer";
 "settingsDevicesCarrying" = "Przenoszenie jego zadań na komputer %1$@…";
+"settingsDevicesCarryingToThis" = "Przenoszenie jego zadań na ten komputer…";
 "settingsDevicesChangeAddress" = "Zmień adres";
 "settingsDevicesChangeAddressFailed" = "Nie udało się zmienić adresu, pod którym ten komputer jest osiągalny.";
 "settingsDevicesChangeAddressNamed" = "Zmień adres urządzenia %1$@";
@@ -6366,6 +6373,7 @@
 "settingsDevicesRenameSave" = "Zapisz";
 "settingsDevicesRenameSay" = "Ta nazwa jest widoczna w całym Infinitary.";
 "settingsDevicesRowActions" = "Działania: %1$@";
+"settingsDevicesRowActionsHere" = "Działania: ten komputer";
 "settingsDevicesRunOffAsk" = "Przestać przechowywać kopię na komputerze %1$@? Nie będzie on już mógł przejąć pracy, gdy komputer %2$@ jest poza zasięgiem.";
 "settingsDevicesRunningAs" = "działa jako %1$@";
 "settingsDevicesRuns" = "Obsługuje: %1$@";

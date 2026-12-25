@@ -7095,6 +7095,7 @@
     <string name="settingsDevicesAbilityControl">Can control your first mate</string>
     <string name="settingsDevicesAbilityControlLine">Infinitary open there shows your first mate and its cards.</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s can control your first mate</string>
+    <string name="settingsDevicesAbilityControlNamedHere">This computer can control your first mate</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary opened as %1$s is %1$s\'s own.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Joined before computers could do both. Add it again to change this.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">No other computer could run your first mate yet.</string>
@@ -7112,16 +7113,19 @@
     <string name="settingsDevicesAbilityRunHereLine">It holds your first mate\'s record.</string>
     <string name="settingsDevicesAbilityRunLine">It keeps a live copy of your first mate, so it can take over if the computer that runs it is out of reach.</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s can run your first mate</string>
+    <string name="settingsDevicesAbilityRunNamedHere">This computer can run your first mate</string>
     <string name="settingsDevicesAbilityRuns">Runs your first mate</string>
     <string name="settingsDevicesAbilityRunsHereLine">Your first mate runs here. Only one computer runs it.</string>
     <string name="settingsDevicesAbilityRunsLine">Turn on to move your first mate here. Only one computer runs it.</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s runs your first mate</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">This computer runs your first mate</string>
     <string name="settingsDevicesAbilityRunsOn">Your first mate runs on %1$s. Only one computer runs it.</string>
     <string name="settingsDevicesAbilityTurnOff">Turn off</string>
     <string name="settingsDevicesAbilityUnreadable">What each computer may do cannot be read right now, so nothing changed.</string>
     <string name="settingsDevicesAbilityWork">Can take work</string>
     <string name="settingsDevicesAbilityWorkLine">New tasks can start there.</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s can take work</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">This computer can take work</string>
     <string name="settingsDevicesAdd">Add</string>
     <string name="settingsDevicesAddByAddress">Add it by its address</string>
     <string name="settingsDevicesAddByAddressNamed">Add %1$s by its address</string>
@@ -7142,6 +7146,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Could not remove that address. Please try again.</string>
     <string name="settingsDevicesAddedRemoveNamed">Remove %1$s</string>
     <string name="settingsDevicesAddedSay">Your devices try these after the addresses of %1$s, which does not listen on them: each reaches it through something in between, such as a forwarded port.</string>
+    <string name="settingsDevicesAddedSayHere">Your devices try these after the addresses of this computer, which does not listen on them: each reaches it through something in between, such as a forwarded port.</string>
     <string name="settingsDevicesAddingDetail">a computer · %1$s</string>
     <string name="settingsDevicesAddressAddSay">The address you use with SSH for it. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">The address you use with SSH for it, as %2$s. %1$s</string>
@@ -7169,6 +7174,10 @@
         <item quantity="other">Its %1$s tasks continue on %2$s, each from the last commit this computer brought home.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">No task runs on it now.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">Its task continues on this computer, from the last commit this computer brought home.</item>
+        <item quantity="other">Its %1$s tasks continue on this computer, each from the last commit this computer brought home.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Carry them on</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">An earlier entry with this name and user is out of reach, with %1$s task waiting.</item>
@@ -7181,9 +7190,11 @@
     <string name="settingsDevicesCarryLeft">What only %1$s holds stays there: commits after that one, edits not committed, files git does not track, and the files in its task folders there.</string>
     <string name="settingsDevicesCarryPick">Where should the tasks of %1$s continue?</string>
     <string name="settingsDevicesCarryThen">Then %1$s, out of reach, comes off your list, and its projects run on %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Then %1$s, out of reach, comes off your list, and its projects run on this computer.</string>
     <string name="settingsDevicesCarryTo">Move its tasks to…</string>
     <string name="settingsDevicesCarryToNamed">Move the tasks of %1$s to another computer</string>
     <string name="settingsDevicesCarrying">Moving its tasks to %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Moving its tasks to this computer…</string>
     <string name="settingsDevicesChangeAddress">Change address</string>
     <string name="settingsDevicesChangeAddressFailed">Could not change where this computer is reached.</string>
     <string name="settingsDevicesChangeAddressNamed">Change the address of %1$s</string>
@@ -7365,6 +7376,7 @@
     <string name="settingsDevicesRenameSave">Save</string>
     <string name="settingsDevicesRenameSay">Every place in Infinitary shows this name.</string>
     <string name="settingsDevicesRowActions">%1$s actions</string>
+    <string name="settingsDevicesRowActionsHere">This computer actions</string>
     <string name="settingsDevicesRunOffAsk">Stop keeping a copy on %1$s? It can no longer take over while %2$s is out of reach.</string>
     <string name="settingsDevicesRunningAs">running as %1$s</string>
     <string name="settingsDevicesRuns">Runs %1$s</string>

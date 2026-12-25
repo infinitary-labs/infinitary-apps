@@ -198896,6 +198896,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${device} can control your first mate`;
   }
+  function settingsDevicesAbilityControlNamedHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لهذا الحاسوب التحكم في نائب القبطان`;
+      case "cs":
+        return `Tento počítač může ovládat vašeho prvního důstojníka`;
+      case "de":
+        return `Dieser Computer kann deinen ersten Offizier steuern`;
+      case "es":
+        return `Esta computadora puede controlar a tu primer oficial`;
+      case "fr":
+        return `Cet ordinateur peut contrôler votre second`;
+      case "ja":
+        return `このコンピューターは一等航海士を操作できる`;
+      case "ko":
+        return `이 컴퓨터가 일등항해사를 조작할 수 있음`;
+      case "pl":
+        return `Ten komputer może sterować twoim pierwszym oficerem`;
+      case "pt-BR":
+        return `Este computador pode controlar seu imediato`;
+      case "ru":
+        return `Этот компьютер может управлять вашим старпомом`;
+      case "vi":
+        return `Máy tính này có thể điều khiển thuyền phó của bạn`;
+      case "zh-Hans":
+        return `这台电脑可以控制你的大副`;
+      case "zh-Hant":
+        return `這台電腦可以控制你的大副`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer can control your first mate‬`;
+    }
+    return `This computer can control your first mate`;
+  }
   function settingsDevicesAbilityFixedAnotherUser(input2) {
     const device = input2.device;
     switch (currentLanguage()) {
@@ -199494,6 +199529,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${device} can run your first mate`;
   }
+  function settingsDevicesAbilityRunNamedHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لهذا الحاسوب تشغيل نائب القبطان`;
+      case "cs":
+        return `Tento počítač může spouštět vašeho prvního důstojníka`;
+      case "de":
+        return `Dieser Computer kann deinen ersten Offizier ausführen`;
+      case "es":
+        return `Esta computadora puede ejecutar a tu primer oficial`;
+      case "fr":
+        return `Cet ordinateur peut faire tourner votre second`;
+      case "ja":
+        return `このコンピューターは一等航海士を実行できる`;
+      case "ko":
+        return `이 컴퓨터가 일등항해사를 실행할 수 있음`;
+      case "pl":
+        return `Ten komputer może uruchamiać twojego pierwszego oficera`;
+      case "pt-BR":
+        return `Este computador pode executar seu imediato`;
+      case "ru":
+        return `Этот компьютер может запускать вашего старпома`;
+      case "vi":
+        return `Máy tính này có thể chạy thuyền phó của bạn`;
+      case "zh-Hans":
+        return `这台电脑可以运行你的大副`;
+      case "zh-Hant":
+        return `這台電腦可以執行你的大副`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáñ ŕûñ ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer can run your first mate‬`;
+    }
+    return `This computer can run your first mate`;
+  }
   function settingsDevicesAbilityRuns() {
     switch (currentLanguage()) {
       case "ar":
@@ -199634,6 +199704,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device}‮ runs your first mate‬`;
     }
     return `${device} runs your first mate`;
+  }
+  function settingsDevicesAbilityRunsNamedHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغّل هذا الحاسوب نائب القبطان`;
+      case "cs":
+        return `Tento počítač spouští vašeho prvního důstojníka`;
+      case "de":
+        return `Dieser Computer führt deinen ersten Offizier aus`;
+      case "es":
+        return `Esta computadora ejecuta a tu primer oficial`;
+      case "fr":
+        return `Cet ordinateur fait tourner votre second`;
+      case "ja":
+        return `このコンピューターは一等航海士を実行している`;
+      case "ko":
+        return `이 컴퓨터가 일등항해사를 실행 중`;
+      case "pl":
+        return `Ten komputer uruchamia twojego pierwszego oficera`;
+      case "pt-BR":
+        return `Este computador executa seu imediato`;
+      case "ru":
+        return `Этот компьютер запускает вашего старпома`;
+      case "vi":
+        return `Máy tính này chạy thuyền phó của bạn`;
+      case "zh-Hans":
+        return `这台电脑运行你的大副`;
+      case "zh-Hant":
+        return `這台電腦執行你的大副`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ŕûñš ýöûŕ ƒîŕšţ ɱáţé ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer runs your first mate‬`;
+    }
+    return `This computer runs your first mate`;
   }
   function settingsDevicesAbilityRunsOn(input2) {
     const device = input2.device;
@@ -199846,6 +199951,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device}‮ can take work‬`;
     }
     return `${device} can take work`;
+  }
+  function settingsDevicesAbilityWorkNamedHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لهذا الحاسوب أخذ العمل`;
+      case "cs":
+        return `Tento počítač může přijímat práci`;
+      case "de":
+        return `Dieser Computer kann Arbeit übernehmen`;
+      case "es":
+        return `Esta computadora puede aceptar trabajo`;
+      case "fr":
+        return `Cet ordinateur peut prendre du travail`;
+      case "ja":
+        return `このコンピューターは作業を引き受けられる`;
+      case "ko":
+        return `이 컴퓨터가 작업을 맡을 수 있음`;
+      case "pl":
+        return `Ten komputer może przyjmować pracę`;
+      case "pt-BR":
+        return `Este computador pode aceitar trabalho`;
+      case "ru":
+        return `Этот компьютер может брать задачи`;
+      case "vi":
+        return `Máy tính này có thể nhận công việc`;
+      case "zh-Hans":
+        return `这台电脑可以接工作`;
+      case "zh-Hant":
+        return `這台電腦可以接工作`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáñ ţáķé ŵöŕķ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer can take work‬`;
+    }
+    return `This computer can take work`;
   }
   function settingsDevicesAdd() {
     switch (currentLanguage()) {
@@ -200551,6 +200691,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your devices try these after the addresses of ‬${home}‮, which does not listen on them: each reaches it through something in between, such as a forwarded port.‬`;
     }
     return `Your devices try these after the addresses of ${home}, which does not listen on them: each reaches it through something in between, such as a forwarded port.`;
+  }
+  function settingsDevicesAddedSayHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجرّب أجهزتك هذه بعد عناوين هذا الحاسوب، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.`;
+      case "cs":
+        return `Vaše zařízení je zkoušejí po adresách tohoto počítače, který na nich nenaslouchá: každá k němu vede přes nějakého prostředníka, například přesměrovaný port.`;
+      case "de":
+        return `Deine Geräte versuchen diese nach den Adressen dieses Computers, der nicht auf ihnen lauscht: Jede erreicht ihn über etwas dazwischen, etwa einen weitergeleiteten Port.`;
+      case "es":
+        return `Tus dispositivos las prueban después de las direcciones de esta computadora, que no escucha en ellas: cada una llega a ella a través de algo intermedio, como un puerto reenviado.`;
+      case "fr":
+        return `Vos appareils les essaient après les adresses de cet ordinateur, qui n’écoute pas sur elles : chacune le joint par un intermédiaire, comme un port redirigé.`;
+      case "ja":
+        return `デバイスはこのコンピューターのアドレスの後にこれらを試します。このコンピューターはこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。`;
+      case "ko":
+        return `기기는 이 컴퓨터의 주소 다음에 이 주소들을 시도해요. 이 컴퓨터는 이 주소들에서 수신하지 않아요. 각 주소는 전달된 포트처럼 중간에 있는 무언가를 거쳐 닿아요.`;
+      case "pl":
+        return `Twoje urządzenia próbują ich po adresach tego komputera, który sam na nich nie nasłuchuje: każdy prowadzi do niego przez coś pośredniego, na przykład przekierowany port.`;
+      case "pt-BR":
+        return `Seus dispositivos tentam estes depois dos endereços deste computador, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.`;
+      case "ru":
+        return `Ваши устройства пробуют эти адреса после адресов этого компьютера, который их не прослушивает: каждый ведёт к нему через что-то посередине, например через перенаправленный порт.`;
+      case "vi":
+        return `Thiết bị của bạn thử các địa chỉ này sau các địa chỉ của máy tính này, máy không lắng nghe trên chúng: mỗi địa chỉ đến máy qua một thứ ở giữa, chẳng hạn một cổng được chuyển tiếp.`;
+      case "zh-Hans":
+        return `你的设备会在这台电脑自己的地址之后尝试这些地址。这台电脑不在这些地址上监听：每个地址都经过中间的某个东西到达它，例如转发的端口。`;
+      case "zh-Hant":
+        return `你的裝置會在這台電腦自己的位址之後嘗試這些位址。這台電腦不在這些位址上監聽：每個位址都經過中間的某個東西到達它，例如轉送的連接埠。`;
+      case "en-XA":
+        return `[Ýöûŕ ðéṽîçéš ţŕý ţĥéšé áƒţéŕ ţĥé áððŕéššéš öƒ ţĥîš çöɱþûţéŕ, ŵĥîçĥ ðöéš ñöţ ļîšţéñ öñ ţĥéɱ: éáçĥ ŕéáçĥéš îţ ţĥŕöûĝĥ šöɱéţĥîñĝ îñ ƀéţŵééñ, šûçĥ áš á ƒöŕŵáŕðéð þöŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your devices try these after the addresses of this computer, which does not listen on them: each reaches it through something in between, such as a forwarded port.‬`;
+    }
+    return `Your devices try these after the addresses of this computer, which does not listen on them: each reaches it through something in between, such as a forwarded port.`;
   }
   function settingsDevicesAddingDetail(input2) {
     const address = input2.address;
@@ -201500,6 +201675,138 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No task runs on it now.`;
   }
+  function settingsDevicesCarryAskOnThis(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `لا تكمل أي مهمة على هذا الحاسوب.`;
+          case "one":
+            return `تكمل مهمته على هذا الحاسوب، من آخر إيداع أحضره هذا الحاسوب.`;
+          case "two":
+            return `تكمل مهمتاه على هذا الحاسوب، كل منهما من آخر إيداع أحضره هذا الحاسوب.`;
+          case "few":
+            return `تكمل مهامه الـ${count} على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.`;
+          case "many":
+            return `تكمل مهامه الـ${count} على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.`;
+          default:
+            return `تكمل مهامه الـ${count} على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Jeho úkol bude pokračovat na tomto počítači od posledního commitu, který tento počítač stáhl.`;
+          case "few":
+            return `Jeho ${count} úkoly budou pokračovat na tomto počítači, každý od posledního commitu, který tento počítač stáhl.`;
+          case "many":
+            return `Jeho ${count} úkolu bude pokračovat na tomto počítači, každý od posledního commitu, který tento počítač stáhl.`;
+          default:
+            return `Jeho ${count} úkolů bude pokračovat na tomto počítači, každý od posledního commitu, který tento počítač stáhl.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Seine Aufgabe läuft auf diesem Computer weiter, ab dem letzten Commit, den dieser Computer geholt hat.`;
+          default:
+            return `Seine ${count} Aufgaben laufen auf diesem Computer weiter, jede ab dem letzten Commit, den dieser Computer geholt hat.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Su tarea continúa en esta computadora, desde la última confirmación que esta computadora trajo.`;
+          case "many":
+            return `Sus ${count} de tareas continúan en esta computadora, cada una desde la última confirmación que esta computadora trajo.`;
+          default:
+            return `Sus ${count} tareas continúan en esta computadora, cada una desde la última confirmación que esta computadora trajo.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Sa tâche continue sur cet ordinateur, à partir du dernier commit que cet ordinateur a rapporté.`;
+          case "many":
+            return `Ses ${count} tâches continuent sur cet ordinateur, chacune à partir du dernier commit que cet ordinateur a rapporté.`;
+          default:
+            return `Ses ${count} tâches continuent sur cet ordinateur, chacune à partir du dernier commit que cet ordinateur a rapporté.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}件のタスクがこのコンピューターで続きます。それぞれ、このコンピューターが持ち帰った最後のコミットから続きます。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `작업 ${count}개가 이 컴퓨터에서 이어집니다. 각각 이 컴퓨터가 가져온 마지막 커밋부터 이어집니다.`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Jego zadanie będzie kontynuowane na tym komputerze, od ostatniego commita, który ten komputer pobrał do siebie.`;
+          case "few":
+            return `Jego ${count} zadania będą kontynuowane na tym komputerze, każde od ostatniego commita, który ten komputer pobrał do siebie.`;
+          case "many":
+            return `Jego ${count} zadań będzie kontynuowanych na tym komputerze, każde od ostatniego commita, który ten komputer pobrał do siebie.`;
+          default:
+            return `Jego ${count} zadania będzie kontynuowane na tym komputerze, każde od ostatniego commita, który ten komputer pobrał do siebie.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `A tarefa dele continua neste computador, a partir do último commit que este computador trouxe.`;
+          case "many":
+            return `As ${count} tarefas dele continuam neste computador, cada uma a partir do último commit que este computador trouxe.`;
+          default:
+            return `As ${count} tarefas dele continuam neste computador, cada uma a partir do último commit que este computador trouxe.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Его ${count} задача продолжится на этом компьютере с последнего коммита, который этот компьютер забрал к себе.`;
+          case "few":
+            return `Его ${count} задачи продолжатся на этом компьютере, каждая с последнего коммита, который этот компьютер забрал к себе.`;
+          case "many":
+            return `Его ${count} задач продолжатся на этом компьютере, каждая с последнего коммита, который этот компьютер забрал к себе.`;
+          default:
+            return `Его ${count} задачи продолжатся на этом компьютере, каждая с последнего коммита, который этот компьютер забрал к себе.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} tác vụ của máy này sẽ tiếp tục trên máy tính này, mỗi tác vụ từ commit gần nhất mà máy tính này đã đưa về.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `它的 ${count} 个任务在这台电脑上继续，每个都从这台电脑带回的最后一次提交开始。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `它的 ${count} 項任務在這台電腦上繼續，每項都從這台電腦帶回的最後一次提交開始。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Îţš ţášķ çöñţîñûéš öñ ţĥîš çöɱþûţéŕ, ƒŕöɱ ţĥé ļášţ çöɱɱîţ ţĥîš çöɱþûţéŕ ƀŕöûĝĥţ ĥöɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Îţš ${count} ţášķš çöñţîñûé öñ ţĥîš çöɱþûţéŕ, éáçĥ ƒŕöɱ ţĥé ļášţ çöɱɱîţ ţĥîš çöɱþûţéŕ ƀŕöûĝĥţ ĥöɱé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Its task continues on this computer, from the last commit this computer brought home.‬`;
+          default:
+            return `‮Its ‬${count}‮ tasks continue on this computer, each from the last commit this computer brought home.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Its task continues on this computer, from the last commit this computer brought home.`;
+      default:
+        return `Its ${count} tasks continue on this computer, each from the last commit this computer brought home.`;
+    }
+  }
   function settingsDevicesCarryConfirm() {
     switch (currentLanguage()) {
       case "ar":
@@ -201917,6 +202224,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Then ${from}, out of reach, comes off your list, and its projects run on ${to}.`;
   }
+  function settingsDevicesCarryThenOnThis(input2) {
+    const from = input2.from;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثم يخرج ${from}، الذي هو خارج المتناول، من قائمتك، وتعمل مشاريعه على هذا الحاسوب.`;
+      case "cs":
+        return `Potom počítač ${from}, který je mimo dosah, zmizí z vašeho seznamu a jeho projekty poběží na tomto počítači.`;
+      case "de":
+        return `Danach verschwindet ${from}, außer Reichweite, von deiner Liste, und seine Projekte laufen auf diesem Computer.`;
+      case "es":
+        return `Después, ${from}, fuera de alcance, sale de tu lista, y sus proyectos se ejecutan en esta computadora.`;
+      case "fr":
+        return `Ensuite, ${from}, hors de portée, quitte votre liste, et ses projets tournent sur cet ordinateur.`;
+      case "ja":
+        return `そのあと、連絡がつかない${from}はリストから外れ、そのプロジェクトはこのコンピューターで動きます。`;
+      case "ko":
+        return `그다음 연락 닿지 않는 ${from}은 목록에서 빠지고, 그 프로젝트는 이 컴퓨터에서 실행됩니다.`;
+      case "pl":
+        return `Potem komputer ${from}, który jest poza zasięgiem, zniknie z twojej listy, a jego projekty będą działać na tym komputerze.`;
+      case "pt-BR":
+        return `Depois, ${from}, fora de alcance, sai da sua lista, e os projetos dele rodam neste computador.`;
+      case "ru":
+        return `Затем компьютер ${from}, который вне досягаемости, уйдёт из вашего списка, а его проекты будут работать на этом компьютере.`;
+      case "vi":
+        return `Sau đó ${from}, vốn đang ngoài tầm với, sẽ được gỡ khỏi danh sách và các dự án của máy đó sẽ chạy trên máy tính này.`;
+      case "zh-Hans":
+        return `然后无法联系的${from}会从你的列表中移除，它的项目在这台电脑上运行。`;
+      case "zh-Hant":
+        return `然後連絡不上的${from}會從你的清單中移除，它的專案在這台電腦上執行。`;
+      case "en-XA":
+        return `[Ţĥéñ ${from}, öûţ öƒ ŕéáçĥ, çöɱéš öƒƒ ýöûŕ ļîšţ, áñð îţš þŕöĵéçţš ŕûñ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Then ‬${from}‮, out of reach, comes off your list, and its projects run on this computer.‬`;
+    }
+    return `Then ${from}, out of reach, comes off your list, and its projects run on this computer.`;
+  }
   function settingsDevicesCarryTo() {
     switch (currentLanguage()) {
       case "ar":
@@ -202023,6 +202366,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Moving its tasks to ‬${to}‮…‬`;
     }
     return `Moving its tasks to ${to}…`;
+  }
+  function settingsDevicesCarryingToThis() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ نقل مهامه إلى هذا الحاسوب…`;
+      case "cs":
+        return `Úkoly se přesouvají na tento počítač…`;
+      case "de":
+        return `Seine Aufgaben werden auf diesen Computer verschoben…`;
+      case "es":
+        return `Moviendo sus tareas a esta computadora…`;
+      case "fr":
+        return `Déplacement de ses tâches vers cet ordinateur…`;
+      case "ja":
+        return `タスクをこのコンピューターに移しています…`;
+      case "ko":
+        return `작업을 이 컴퓨터로 옮기는 중…`;
+      case "pl":
+        return `Przenoszenie jego zadań na ten komputer…`;
+      case "pt-BR":
+        return `Movendo as tarefas dele para este computador…`;
+      case "ru":
+        return `Перенос его задач на этот компьютер…`;
+      case "vi":
+        return `Đang chuyển các tác vụ sang máy tính này…`;
+      case "zh-Hans":
+        return `正在把它的任务移到这台电脑…`;
+      case "zh-Hant":
+        return `正在把它的任務移到這台電腦…`;
+      case "en-XA":
+        return `[Ṁöṽîñĝ îţš ţášķš ţö ţĥîš çöɱþûţéŕ… ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Moving its tasks to this computer…‬`;
+    }
+    return `Moving its tasks to this computer…`;
   }
   function settingsDevicesChangeAddress() {
     switch (currentLanguage()) {
@@ -208404,6 +208782,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${device}‮ actions‬`;
     }
     return `${device} actions`;
+  }
+  function settingsDevicesRowActionsHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إجراءات هذا الحاسوب`;
+      case "cs":
+        return `Akce tohoto počítače`;
+      case "de":
+        return `Aktionen für diesen Computer`;
+      case "es":
+        return `Acciones de esta computadora`;
+      case "fr":
+        return `Actions de cet ordinateur`;
+      case "ja":
+        return `このコンピューターの操作`;
+      case "ko":
+        return `이 컴퓨터 동작`;
+      case "pl":
+        return `Działania: ten komputer`;
+      case "pt-BR":
+        return `Ações deste computador`;
+      case "ru":
+        return `Действия: этот компьютер`;
+      case "vi":
+        return `Thao tác với máy tính này`;
+      case "zh-Hans":
+        return `这台电脑的操作`;
+      case "zh-Hant":
+        return `這台電腦的動作`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ áçţîöñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer actions‬`;
+    }
+    return `This computer actions`;
   }
   function settingsDevicesRunOffAsk(input2) {
     const device = input2.device;
@@ -331767,6 +332180,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAbilityControl,
     settingsDevicesAbilityControlLine,
     settingsDevicesAbilityControlNamed,
+    settingsDevicesAbilityControlNamedHere,
     settingsDevicesAbilityFixedAnotherUser,
     settingsDevicesAbilityFixedJoinedBefore,
     settingsDevicesAbilityFixedNoOtherComputer,
@@ -331784,16 +332198,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAbilityRunHereLine,
     settingsDevicesAbilityRunLine,
     settingsDevicesAbilityRunNamed,
+    settingsDevicesAbilityRunNamedHere,
     settingsDevicesAbilityRuns,
     settingsDevicesAbilityRunsHereLine,
     settingsDevicesAbilityRunsLine,
     settingsDevicesAbilityRunsNamed,
+    settingsDevicesAbilityRunsNamedHere,
     settingsDevicesAbilityRunsOn,
     settingsDevicesAbilityTurnOff,
     settingsDevicesAbilityUnreadable,
     settingsDevicesAbilityWork,
     settingsDevicesAbilityWorkLine,
     settingsDevicesAbilityWorkNamed,
+    settingsDevicesAbilityWorkNamedHere,
     settingsDevicesAdd,
     settingsDevicesAddByAddress,
     settingsDevicesAddByAddressNamed,
@@ -331814,6 +332231,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAddedRemoveFailed,
     settingsDevicesAddedRemoveNamed,
     settingsDevicesAddedSay,
+    settingsDevicesAddedSayHere,
     settingsDevicesAddingDetail,
     settingsDevicesAddressAddSay,
     settingsDevicesAddressAddSayAs,
@@ -331838,6 +332256,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesCancel,
     settingsDevicesCarryAsk,
     settingsDevicesCarryAskNone,
+    settingsDevicesCarryAskOnThis,
     settingsDevicesCarryConfirm,
     settingsDevicesCarryEarlier,
     settingsDevicesCarryEarlierProjects,
@@ -331847,9 +332266,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesCarryLeft,
     settingsDevicesCarryPick,
     settingsDevicesCarryThen,
+    settingsDevicesCarryThenOnThis,
     settingsDevicesCarryTo,
     settingsDevicesCarryToNamed,
     settingsDevicesCarrying,
+    settingsDevicesCarryingToThis,
     settingsDevicesChangeAddress,
     settingsDevicesChangeAddressFailed,
     settingsDevicesChangeAddressNamed,
@@ -332022,6 +332443,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesRenameSave,
     settingsDevicesRenameSay,
     settingsDevicesRowActions,
+    settingsDevicesRowActionsHere,
     settingsDevicesRunOffAsk,
     settingsDevicesRunningAs,
     settingsDevicesRuns,
@@ -340096,6 +340518,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAbilityControl": [],
     "settingsDevicesAbilityControlLine": [],
     "settingsDevicesAbilityControlNamed": ["device"],
+    "settingsDevicesAbilityControlNamedHere": [],
     "settingsDevicesAbilityFixedAnotherUser": ["device"],
     "settingsDevicesAbilityFixedJoinedBefore": [],
     "settingsDevicesAbilityFixedNoOtherComputer": [],
@@ -340113,16 +340536,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAbilityRunHereLine": [],
     "settingsDevicesAbilityRunLine": [],
     "settingsDevicesAbilityRunNamed": ["device"],
+    "settingsDevicesAbilityRunNamedHere": [],
     "settingsDevicesAbilityRuns": [],
     "settingsDevicesAbilityRunsHereLine": [],
     "settingsDevicesAbilityRunsLine": [],
     "settingsDevicesAbilityRunsNamed": ["device"],
+    "settingsDevicesAbilityRunsNamedHere": [],
     "settingsDevicesAbilityRunsOn": ["device"],
     "settingsDevicesAbilityTurnOff": [],
     "settingsDevicesAbilityUnreadable": [],
     "settingsDevicesAbilityWork": [],
     "settingsDevicesAbilityWorkLine": [],
     "settingsDevicesAbilityWorkNamed": ["device"],
+    "settingsDevicesAbilityWorkNamedHere": [],
     "settingsDevicesAdd": [],
     "settingsDevicesAddByAddress": [],
     "settingsDevicesAddByAddressNamed": ["device"],
@@ -340143,6 +340569,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAddedRemoveFailed": [],
     "settingsDevicesAddedRemoveNamed": ["address"],
     "settingsDevicesAddedSay": ["home"],
+    "settingsDevicesAddedSayHere": [],
     "settingsDevicesAddingDetail": ["address"],
     "settingsDevicesAddressAddSay": ["sshOn"],
     "settingsDevicesAddressAddSayAs": ["sshOn", "user"],
@@ -340167,6 +340594,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesCancel": [],
     "settingsDevicesCarryAsk": ["count", "to"],
     "settingsDevicesCarryAskNone": [],
+    "settingsDevicesCarryAskOnThis": ["count"],
     "settingsDevicesCarryConfirm": [],
     "settingsDevicesCarryEarlier": ["count"],
     "settingsDevicesCarryEarlierProjects": [],
@@ -340176,9 +340604,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesCarryLeft": ["from"],
     "settingsDevicesCarryPick": ["device"],
     "settingsDevicesCarryThen": ["from", "to"],
+    "settingsDevicesCarryThenOnThis": ["from"],
     "settingsDevicesCarryTo": [],
     "settingsDevicesCarryToNamed": ["device"],
     "settingsDevicesCarrying": ["to"],
+    "settingsDevicesCarryingToThis": [],
     "settingsDevicesChangeAddress": [],
     "settingsDevicesChangeAddressFailed": [],
     "settingsDevicesChangeAddressNamed": ["device"],
@@ -340351,6 +340781,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesRenameSave": [],
     "settingsDevicesRenameSay": [],
     "settingsDevicesRowActions": ["device"],
+    "settingsDevicesRowActionsHere": [],
     "settingsDevicesRunOffAsk": ["device", "home"],
     "settingsDevicesRunningAs": ["user"],
     "settingsDevicesRuns": ["projects"],

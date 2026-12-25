@@ -6851,6 +6851,7 @@
     <string name="settingsDevicesAbilityControl">一等航海士を操作できる</string>
     <string name="settingsDevicesAbilityControlLine">そこで開いた Infinitary に一等航海士とカードが表示されます。</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s は一等航海士を操作できる</string>
+    <string name="settingsDevicesAbilityControlNamedHere">このコンピューターは一等航海士を操作できる</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">%1$s として開いた Infinitary は %1$s 自身のものです。</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">コンピューターが両方を行えるようになる前に参加しました。変更するには追加し直してください。</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">一等航海士を実行できるほかのコンピューターはまだありません。</string>
@@ -6868,16 +6869,19 @@
     <string name="settingsDevicesAbilityRunHereLine">一等航海士の記録を持っています。</string>
     <string name="settingsDevicesAbilityRunLine">一等航海士の最新のコピーを常に置いているため、一等航海士を実行するコンピューターと連絡がつかないときに引き継げます。</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s は一等航海士を実行できる</string>
+    <string name="settingsDevicesAbilityRunNamedHere">このコンピューターは一等航海士を実行できる</string>
     <string name="settingsDevicesAbilityRuns">一等航海士を実行している</string>
     <string name="settingsDevicesAbilityRunsHereLine">一等航海士はここで動いています。一等航海士を実行するコンピューターは1台だけです。</string>
     <string name="settingsDevicesAbilityRunsLine">オンにすると一等航海士をここへ移します。一等航海士を実行するコンピューターは1台だけです。</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s は一等航海士を実行している</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">このコンピューターは一等航海士を実行している</string>
     <string name="settingsDevicesAbilityRunsOn">一等航海士は %1$s で動いています。一等航海士を実行するコンピューターは1台だけです。</string>
     <string name="settingsDevicesAbilityTurnOff">オフにする</string>
     <string name="settingsDevicesAbilityUnreadable">各コンピューターにできることを今は読み取れないため、何も変更されていません。</string>
     <string name="settingsDevicesAbilityWork">作業を引き受けられる</string>
     <string name="settingsDevicesAbilityWorkLine">新しいタスクをそこで開始できます。</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s は作業を引き受けられる</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">このコンピューターは作業を引き受けられる</string>
     <string name="settingsDevicesAdd">追加</string>
     <string name="settingsDevicesAddByAddress">アドレスで追加</string>
     <string name="settingsDevicesAddByAddressNamed">%1$s をアドレスで追加</string>
@@ -6898,6 +6902,7 @@
     <string name="settingsDevicesAddedRemoveFailed">そのアドレスを削除できませんでした。もう一度お試しください。</string>
     <string name="settingsDevicesAddedRemoveNamed">%1$s を削除</string>
     <string name="settingsDevicesAddedSay">デバイスは %1$s のアドレスの後にこれらを試します。%1$s はこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。</string>
+    <string name="settingsDevicesAddedSayHere">デバイスはこのコンピューターのアドレスの後にこれらを試します。このコンピューターはこれらで待ち受けません。それぞれ、転送したポートなどの中継を通じて届きます。</string>
     <string name="settingsDevicesAddingDetail">コンピューター · %1$s</string>
     <string name="settingsDevicesAddressAddSay">SSH で接続するときのアドレスです。%1$s</string>
     <string name="settingsDevicesAddressAddSayAs">%2$s として SSH で接続するときのアドレスです。%1$s</string>
@@ -6924,6 +6929,9 @@
         <item quantity="other">%1$s件のタスクが%2$sで続きます。それぞれ、このコンピューターが持ち帰った最後のコミットから続きます。</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">いまこのコンピューターで動いているタスクはありません。</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="other">%1$s件のタスクがこのコンピューターで続きます。それぞれ、このコンピューターが持ち帰った最後のコミットから続きます。</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">続ける</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="other">同じ名前とユーザーの以前の項目が連絡がつきません。%1$s件のタスクが待っています。</item>
@@ -6935,9 +6943,11 @@
     <string name="settingsDevicesCarryLeft">%1$sだけが持っているものはそこに残ります：それ以降のコミット、コミットしていない編集、gitが追跡していないファイル、そしてそこのタスクフォルダーのファイルです。</string>
     <string name="settingsDevicesCarryPick">%1$sのタスクをどこで続けますか？</string>
     <string name="settingsDevicesCarryThen">そのあと、連絡がつかない%1$sはリストから外れ、そのプロジェクトは%2$sで動きます。</string>
+    <string name="settingsDevicesCarryThenOnThis">そのあと、連絡がつかない%1$sはリストから外れ、そのプロジェクトはこのコンピューターで動きます。</string>
     <string name="settingsDevicesCarryTo">タスクの移動先…</string>
     <string name="settingsDevicesCarryToNamed">%1$sのタスクを別のコンピューターに移す</string>
     <string name="settingsDevicesCarrying">タスクを%1$sに移しています…</string>
+    <string name="settingsDevicesCarryingToThis">タスクをこのコンピューターに移しています…</string>
     <string name="settingsDevicesChangeAddress">アドレスを変更</string>
     <string name="settingsDevicesChangeAddressFailed">このコンピューターへの接続先を変更できませんでした。</string>
     <string name="settingsDevicesChangeAddressNamed">%1$s のアドレスを変更</string>
@@ -7116,6 +7126,7 @@
     <string name="settingsDevicesRenameSave">保存</string>
     <string name="settingsDevicesRenameSay">Infinitary のすべての場所にこの名前が表示されます。</string>
     <string name="settingsDevicesRowActions">%1$s の操作</string>
+    <string name="settingsDevicesRowActionsHere">このコンピューターの操作</string>
     <string name="settingsDevicesRunOffAsk">%1$s にコピーを置くのをやめますか？%2$s と連絡がつかない間、引き継げなくなります。</string>
     <string name="settingsDevicesRunningAs">%1$s として実行中</string>
     <string name="settingsDevicesRuns">%1$s を実行</string>

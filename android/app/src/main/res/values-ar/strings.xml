@@ -8071,6 +8071,7 @@
     <string name="settingsDevicesAbilityControl">يمكنه التحكم في نائب القبطان</string>
     <string name="settingsDevicesAbilityControlLine">يعرض Infinitary المفتوح هناك نائب القبطان وبطاقاته.</string>
     <string name="settingsDevicesAbilityControlNamed">يمكن لـ %1$s التحكم في نائب القبطان</string>
+    <string name="settingsDevicesAbilityControlNamedHere">يمكن لهذا الحاسوب التحكم في نائب القبطان</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary المفتوح باسم %1$s خاص بـ %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">انضم قبل أن تتمكن الحواسيب من فعل الأمرين. أضفه مجددًا لتغيير ذلك.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">لا يوجد بعد حاسوب آخر يمكنه تشغيل نائب القبطان.</string>
@@ -8088,16 +8089,19 @@
     <string name="settingsDevicesAbilityRunHereLine">يحمل سجل نائب القبطان.</string>
     <string name="settingsDevicesAbilityRunLine">يحتفظ بنسخة حية من نائب القبطان، لذا يمكنه التولي إذا كان الحاسوب الذي يشغّله خارج المتناول.</string>
     <string name="settingsDevicesAbilityRunNamed">يمكن لـ %1$s تشغيل نائب القبطان</string>
+    <string name="settingsDevicesAbilityRunNamedHere">يمكن لهذا الحاسوب تشغيل نائب القبطان</string>
     <string name="settingsDevicesAbilityRuns">يشغّل نائب القبطان</string>
     <string name="settingsDevicesAbilityRunsHereLine">يعمل نائب القبطان هنا. حاسوب واحد فقط يشغّله.</string>
     <string name="settingsDevicesAbilityRunsLine">فعّله لنقل نائب القبطان إلى هنا. حاسوب واحد فقط يشغّله.</string>
     <string name="settingsDevicesAbilityRunsNamed">يشغّل %1$s نائب القبطان</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">يشغّل هذا الحاسوب نائب القبطان</string>
     <string name="settingsDevicesAbilityRunsOn">يعمل نائب القبطان على %1$s. حاسوب واحد فقط يشغّله.</string>
     <string name="settingsDevicesAbilityTurnOff">إيقاف</string>
     <string name="settingsDevicesAbilityUnreadable">لا يمكن قراءة ما يُسمح لكل حاسوب بفعله الآن، لذا لم يتغير شيء.</string>
     <string name="settingsDevicesAbilityWork">يمكنه أخذ العمل</string>
     <string name="settingsDevicesAbilityWorkLine">يمكن أن تبدأ مهام جديدة هناك.</string>
     <string name="settingsDevicesAbilityWorkNamed">يمكن لـ %1$s أخذ العمل</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">يمكن لهذا الحاسوب أخذ العمل</string>
     <string name="settingsDevicesAdd">إضافة</string>
     <string name="settingsDevicesAddByAddress">إضافته بعنوانه</string>
     <string name="settingsDevicesAddByAddressNamed">إضافة %1$s بعنوانه</string>
@@ -8118,6 +8122,7 @@
     <string name="settingsDevicesAddedRemoveFailed">تعذّرت إزالة هذا العنوان. يُرجى المحاولة مرة أخرى.</string>
     <string name="settingsDevicesAddedRemoveNamed">إزالة %1$s</string>
     <string name="settingsDevicesAddedSay">تجرّب أجهزتك هذه بعد عناوين %1$s، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.</string>
+    <string name="settingsDevicesAddedSayHere">تجرّب أجهزتك هذه بعد عناوين هذا الحاسوب، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.</string>
     <string name="settingsDevicesAddingDetail">حاسوب · %1$s</string>
     <string name="settingsDevicesAddressAddSay">العنوان الذي تستخدمه معه عبر SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">العنوان الذي تستخدمه معه عبر SSH، باسم %2$s. %1$s</string>
@@ -8149,6 +8154,14 @@
         <item quantity="other">تكمل مهامه الـ%1$s على %2$s، كل منها من آخر إيداع أحضره هذا الحاسوب.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">لا تعمل عليه أي مهمة الآن.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="zero">لا تكمل أي مهمة على هذا الحاسوب.</item>
+        <item quantity="one">تكمل مهمته على هذا الحاسوب، من آخر إيداع أحضره هذا الحاسوب.</item>
+        <item quantity="two">تكمل مهمتاه على هذا الحاسوب، كل منهما من آخر إيداع أحضره هذا الحاسوب.</item>
+        <item quantity="few">تكمل مهامه الـ%1$s على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.</item>
+        <item quantity="many">تكمل مهامه الـ%1$s على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.</item>
+        <item quantity="other">تكمل مهامه الـ%1$s على هذا الحاسوب، كل منها من آخر إيداع أحضره هذا الحاسوب.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">إكمالها</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="zero">إدخال سابق بهذا الاسم والمستخدم خارج المتناول، ولا مهام تنتظر.</item>
@@ -8165,9 +8178,11 @@
     <string name="settingsDevicesCarryLeft">ما يحتفظ به %1$s وحده يبقى هناك: الإيداعات اللاحقة، والتعديلات غير المودعة، والملفات التي لا يتتبعها git، وملفات مجلدات مهامه هناك.</string>
     <string name="settingsDevicesCarryPick">أين تكمل مهام %1$s؟</string>
     <string name="settingsDevicesCarryThen">ثم يخرج %1$s، الذي هو خارج المتناول، من قائمتك، وتعمل مشاريعه على %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">ثم يخرج %1$s، الذي هو خارج المتناول، من قائمتك، وتعمل مشاريعه على هذا الحاسوب.</string>
     <string name="settingsDevicesCarryTo">نقل مهامه إلى…</string>
     <string name="settingsDevicesCarryToNamed">نقل مهام %1$s إلى حاسوب آخر</string>
     <string name="settingsDevicesCarrying">جارٍ نقل مهامه إلى %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">جارٍ نقل مهامه إلى هذا الحاسوب…</string>
     <string name="settingsDevicesChangeAddress">تغيير العنوان</string>
     <string name="settingsDevicesChangeAddressFailed">تعذّر تغيير العنوان الذي يُوصل منه إلى هذا الحاسوب.</string>
     <string name="settingsDevicesChangeAddressNamed">تغيير عنوان %1$s</string>
@@ -8361,6 +8376,7 @@
     <string name="settingsDevicesRenameSave">حفظ</string>
     <string name="settingsDevicesRenameSay">تعرض كل الأماكن في Infinitary هذا الاسم.</string>
     <string name="settingsDevicesRowActions">إجراءات %1$s</string>
+    <string name="settingsDevicesRowActionsHere">إجراءات هذا الحاسوب</string>
     <string name="settingsDevicesRunOffAsk">هل تريد إيقاف الاحتفاظ بنسخة على %1$s؟ لن يتمكن بعد ذلك من التولي ما دام %2$s خارج المتناول.</string>
     <string name="settingsDevicesRunningAs">يعمل باسم %1$s</string>
     <string name="settingsDevicesRuns">يشغّل %1$s</string>

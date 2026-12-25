@@ -6116,6 +6116,7 @@
 "settingsDevicesAbilityControl" = "일등항해사를 조작할 수 있음";
 "settingsDevicesAbilityControlLine" = "그곳에서 연 Infinitary에 일등항해사와 카드가 보여요.";
 "settingsDevicesAbilityControlNamed" = "%1$@ 컴퓨터가 일등항해사를 조작할 수 있음";
+"settingsDevicesAbilityControlNamedHere" = "이 컴퓨터가 일등항해사를 조작할 수 있음";
 "settingsDevicesAbilityFixedAnotherUser" = "%1$@(으)로 연 Infinitary는 %1$@의 것이에요.";
 "settingsDevicesAbilityFixedJoinedBefore" = "컴퓨터가 두 가지를 모두 할 수 있기 전에 참여했어요. 바꾸려면 다시 추가하세요.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "아직 일등항해사를 실행할 수 있는 다른 컴퓨터가 없어요.";
@@ -6133,16 +6134,19 @@
 "settingsDevicesAbilityRunHereLine" = "일등항해사의 기록을 갖고 있어요.";
 "settingsDevicesAbilityRunLine" = "일등항해사의 실시간 사본을 두므로, 일등항해사를 실행하는 컴퓨터에 연락이 닿지 않으면 이어받을 수 있어요.";
 "settingsDevicesAbilityRunNamed" = "%1$@ 컴퓨터가 일등항해사를 실행할 수 있음";
+"settingsDevicesAbilityRunNamedHere" = "이 컴퓨터가 일등항해사를 실행할 수 있음";
 "settingsDevicesAbilityRuns" = "일등항해사를 실행 중";
 "settingsDevicesAbilityRunsHereLine" = "일등항해사가 여기에서 실행돼요. 일등항해사는 한 컴퓨터에서만 실행돼요.";
 "settingsDevicesAbilityRunsLine" = "켜면 일등항해사를 여기로 옮겨요. 일등항해사는 한 컴퓨터에서만 실행돼요.";
 "settingsDevicesAbilityRunsNamed" = "%1$@ 컴퓨터가 일등항해사를 실행 중";
+"settingsDevicesAbilityRunsNamedHere" = "이 컴퓨터가 일등항해사를 실행 중";
 "settingsDevicesAbilityRunsOn" = "일등항해사가 %1$@에서 실행돼요. 일등항해사는 한 컴퓨터에서만 실행돼요.";
 "settingsDevicesAbilityTurnOff" = "끄기";
 "settingsDevicesAbilityUnreadable" = "지금은 각 컴퓨터가 할 수 있는 일을 읽을 수 없어 아무것도 바뀌지 않았어요.";
 "settingsDevicesAbilityWork" = "작업을 맡을 수 있음";
 "settingsDevicesAbilityWorkLine" = "새 작업을 그곳에서 시작할 수 있어요.";
 "settingsDevicesAbilityWorkNamed" = "%1$@ 컴퓨터가 작업을 맡을 수 있음";
+"settingsDevicesAbilityWorkNamedHere" = "이 컴퓨터가 작업을 맡을 수 있음";
 "settingsDevicesAdd" = "추가";
 "settingsDevicesAddByAddress" = "주소로 추가";
 "settingsDevicesAddByAddressNamed" = "주소로 %1$@ 추가";
@@ -6163,6 +6167,7 @@
 "settingsDevicesAddedRemoveFailed" = "그 주소를 제거하지 못했어요. 다시 시도해 주세요.";
 "settingsDevicesAddedRemoveNamed" = "%1$@ 제거";
 "settingsDevicesAddedSay" = "기기는 %1$@의 주소 다음에 이 주소들을 시도해요. %1$@은 이 주소들에서 수신하지 않아요. 각 주소는 전달된 포트처럼 중간에 있는 무언가를 거쳐 닿아요.";
+"settingsDevicesAddedSayHere" = "기기는 이 컴퓨터의 주소 다음에 이 주소들을 시도해요. 이 컴퓨터는 이 주소들에서 수신하지 않아요. 각 주소는 전달된 포트처럼 중간에 있는 무언가를 거쳐 닿아요.";
 "settingsDevicesAddingDetail" = "컴퓨터 · %1$@";
 "settingsDevicesAddressAddSay" = "SSH로 접속할 때 쓰는 주소예요. %1$@";
 "settingsDevicesAddressAddSayAs" = "%2$@(으)로 SSH 접속할 때 쓰는 주소예요. %1$@";
@@ -6194,9 +6199,11 @@
 "settingsDevicesCarryLeft" = "%1$@에만 있는 것은 그곳에 남습니다: 그 이후의 커밋, 커밋하지 않은 편집, git이 추적하지 않는 파일, 그리고 그곳의 작업 폴더에 있는 파일입니다.";
 "settingsDevicesCarryPick" = "%1$@의 작업을 어디서 이어갈까요?";
 "settingsDevicesCarryThen" = "그다음 연락 닿지 않는 %1$@은 목록에서 빠지고, 그 프로젝트는 %2$@에서 실행됩니다.";
+"settingsDevicesCarryThenOnThis" = "그다음 연락 닿지 않는 %1$@은 목록에서 빠지고, 그 프로젝트는 이 컴퓨터에서 실행됩니다.";
 "settingsDevicesCarryTo" = "작업 옮길 곳…";
 "settingsDevicesCarryToNamed" = "%1$@의 작업을 다른 컴퓨터로 옮기기";
 "settingsDevicesCarrying" = "작업을 %1$@(으)로 옮기는 중…";
+"settingsDevicesCarryingToThis" = "작업을 이 컴퓨터로 옮기는 중…";
 "settingsDevicesChangeAddress" = "주소 변경";
 "settingsDevicesChangeAddressFailed" = "이 컴퓨터에 연결하는 주소를 바꿀 수 없어요.";
 "settingsDevicesChangeAddressNamed" = "%1$@의 주소 변경";
@@ -6366,6 +6373,7 @@
 "settingsDevicesRenameSave" = "저장";
 "settingsDevicesRenameSay" = "Infinitary의 모든 곳에 이 이름이 보여요.";
 "settingsDevicesRowActions" = "%1$@ 동작";
+"settingsDevicesRowActionsHere" = "이 컴퓨터 동작";
 "settingsDevicesRunOffAsk" = "%1$@에 사본 두기를 중지할까요? %2$@에 연락이 닿지 않는 동안 더 이상 이어받을 수 없어요.";
 "settingsDevicesRunningAs" = "%1$@(으)로 실행 중";
 "settingsDevicesRuns" = "%1$@ 실행";

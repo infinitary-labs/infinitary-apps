@@ -7339,6 +7339,7 @@
     <string name="settingsDevicesAbilityControl">Puede controlar a tu primer oficial</string>
     <string name="settingsDevicesAbilityControlLine">Infinitary abierto allí muestra a tu primer oficial y sus tarjetas.</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s puede controlar a tu primer oficial</string>
+    <string name="settingsDevicesAbilityControlNamedHere">Esta computadora puede controlar a tu primer oficial</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary abierto como %1$s es de %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Se unió antes de que las computadoras pudieran hacer ambas cosas. Agrégala de nuevo para cambiarlo.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Todavía ninguna otra computadora podría ejecutar a tu primer oficial.</string>
@@ -7356,16 +7357,19 @@
     <string name="settingsDevicesAbilityRunHereLine">Tiene el registro de tu primer oficial.</string>
     <string name="settingsDevicesAbilityRunLine">Guarda una copia en vivo de tu primer oficial, así que puede tomar el relevo si la computadora que lo ejecuta está fuera de alcance.</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s puede ejecutar a tu primer oficial</string>
+    <string name="settingsDevicesAbilityRunNamedHere">Esta computadora puede ejecutar a tu primer oficial</string>
     <string name="settingsDevicesAbilityRuns">Ejecuta a tu primer oficial</string>
     <string name="settingsDevicesAbilityRunsHereLine">Tu primer oficial se ejecuta aquí. Solo una computadora lo ejecuta.</string>
     <string name="settingsDevicesAbilityRunsLine">Actívalo para mudar tu primer oficial aquí. Solo una computadora lo ejecuta.</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s ejecuta a tu primer oficial</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">Esta computadora ejecuta a tu primer oficial</string>
     <string name="settingsDevicesAbilityRunsOn">Tu primer oficial se ejecuta en %1$s. Solo una computadora lo ejecuta.</string>
     <string name="settingsDevicesAbilityTurnOff">Desactivar</string>
     <string name="settingsDevicesAbilityUnreadable">Ahora no se puede leer qué puede hacer cada computadora, así que no cambió nada.</string>
     <string name="settingsDevicesAbilityWork">Puede aceptar trabajo</string>
     <string name="settingsDevicesAbilityWorkLine">Allí pueden empezar tareas nuevas.</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s puede aceptar trabajo</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">Esta computadora puede aceptar trabajo</string>
     <string name="settingsDevicesAdd">Agregar</string>
     <string name="settingsDevicesAddByAddress">Agregar por su dirección</string>
     <string name="settingsDevicesAddByAddressNamed">Agregar %1$s por su dirección</string>
@@ -7386,6 +7390,7 @@
     <string name="settingsDevicesAddedRemoveFailed">No se pudo quitar esa dirección. Inténtalo de nuevo.</string>
     <string name="settingsDevicesAddedRemoveNamed">Quitar %1$s</string>
     <string name="settingsDevicesAddedSay">Tus dispositivos las prueban después de las direcciones de %1$s, que no escucha en ellas: cada una llega a ella a través de algo intermedio, como un puerto reenviado.</string>
+    <string name="settingsDevicesAddedSayHere">Tus dispositivos las prueban después de las direcciones de esta computadora, que no escucha en ellas: cada una llega a ella a través de algo intermedio, como un puerto reenviado.</string>
     <string name="settingsDevicesAddingDetail">una computadora · %1$s</string>
     <string name="settingsDevicesAddressAddSay">La dirección que usas con SSH para conectarte a ella. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">La dirección que usas con SSH para conectarte a ella, como %2$s. %1$s</string>
@@ -7414,6 +7419,11 @@
         <item quantity="other">Sus %1$s tareas continúan en %2$s, cada una desde la última confirmación que esta computadora trajo.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">Ahora no se ejecuta ninguna tarea en ella.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">Su tarea continúa en esta computadora, desde la última confirmación que esta computadora trajo.</item>
+        <item quantity="many">Sus %1$s de tareas continúan en esta computadora, cada una desde la última confirmación que esta computadora trajo.</item>
+        <item quantity="other">Sus %1$s tareas continúan en esta computadora, cada una desde la última confirmación que esta computadora trajo.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Continuarlas</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">Una entrada anterior con este nombre y usuario está fuera de alcance, con %1$s tarea esperando.</item>
@@ -7427,9 +7437,11 @@
     <string name="settingsDevicesCarryLeft">Lo que solo tiene %1$s se queda allí: las confirmaciones posteriores, los cambios sin confirmar, los archivos que git no sigue y los archivos de sus carpetas de tarea allí.</string>
     <string name="settingsDevicesCarryPick">¿Dónde deben continuar las tareas de %1$s?</string>
     <string name="settingsDevicesCarryThen">Después, %1$s, fuera de alcance, sale de tu lista, y sus proyectos se ejecutan en %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Después, %1$s, fuera de alcance, sale de tu lista, y sus proyectos se ejecutan en esta computadora.</string>
     <string name="settingsDevicesCarryTo">Mover sus tareas a…</string>
     <string name="settingsDevicesCarryToNamed">Mover las tareas de %1$s a otra computadora</string>
     <string name="settingsDevicesCarrying">Moviendo sus tareas a %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Moviendo sus tareas a esta computadora…</string>
     <string name="settingsDevicesChangeAddress">Cambiar dirección</string>
     <string name="settingsDevicesChangeAddressFailed">No se pudo cambiar la dirección con la que se llega a esta computadora.</string>
     <string name="settingsDevicesChangeAddressNamed">Cambiar la dirección de %1$s</string>
@@ -7614,6 +7626,7 @@
     <string name="settingsDevicesRenameSave">Guardar</string>
     <string name="settingsDevicesRenameSay">Todos los lugares de Infinitary muestran este nombre.</string>
     <string name="settingsDevicesRowActions">Acciones de %1$s</string>
+    <string name="settingsDevicesRowActionsHere">Acciones de esta computadora</string>
     <string name="settingsDevicesRunOffAsk">¿Dejar de guardar una copia en %1$s? Ya no podrá tomar el relevo mientras %2$s esté fuera de alcance.</string>
     <string name="settingsDevicesRunningAs">se ejecuta como %1$s</string>
     <string name="settingsDevicesRuns">Ejecuta %1$s</string>

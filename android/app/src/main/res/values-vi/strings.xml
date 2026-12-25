@@ -6851,6 +6851,7 @@
     <string name="settingsDevicesAbilityControl">Có thể điều khiển thuyền phó của bạn</string>
     <string name="settingsDevicesAbilityControlLine">Infinitary mở ở đó hiển thị thuyền phó của bạn và các thẻ.</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s có thể điều khiển thuyền phó của bạn</string>
+    <string name="settingsDevicesAbilityControlNamedHere">Máy tính này có thể điều khiển thuyền phó của bạn</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary mở dưới tên %1$s là của riêng %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Đã tham gia trước khi máy tính làm được cả hai. Thêm lại để thay đổi.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Chưa có máy tính nào khác có thể chạy thuyền phó của bạn.</string>
@@ -6868,16 +6869,19 @@
     <string name="settingsDevicesAbilityRunHereLine">Máy này giữ hồ sơ của thuyền phó.</string>
     <string name="settingsDevicesAbilityRunLine">Máy này giữ một bản sao cập nhật liên tục của thuyền phó, nên có thể tiếp quản nếu máy tính đang chạy thuyền phó ở ngoài tầm với.</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s có thể chạy thuyền phó của bạn</string>
+    <string name="settingsDevicesAbilityRunNamedHere">Máy tính này có thể chạy thuyền phó của bạn</string>
     <string name="settingsDevicesAbilityRuns">Chạy thuyền phó của bạn</string>
     <string name="settingsDevicesAbilityRunsHereLine">Thuyền phó của bạn chạy ở đây. Chỉ một máy tính chạy thuyền phó.</string>
     <string name="settingsDevicesAbilityRunsLine">Bật để chuyển thuyền phó của bạn sang đây. Chỉ một máy tính chạy thuyền phó.</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s chạy thuyền phó của bạn</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">Máy tính này chạy thuyền phó của bạn</string>
     <string name="settingsDevicesAbilityRunsOn">Thuyền phó của bạn chạy trên %1$s. Chỉ một máy tính chạy thuyền phó.</string>
     <string name="settingsDevicesAbilityTurnOff">Tắt</string>
     <string name="settingsDevicesAbilityUnreadable">Hiện không đọc được mỗi máy tính được làm gì, nên không có gì thay đổi.</string>
     <string name="settingsDevicesAbilityWork">Có thể nhận công việc</string>
     <string name="settingsDevicesAbilityWorkLine">Tác vụ mới có thể bắt đầu ở đó.</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s có thể nhận công việc</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">Máy tính này có thể nhận công việc</string>
     <string name="settingsDevicesAdd">Thêm</string>
     <string name="settingsDevicesAddByAddress">Thêm bằng địa chỉ</string>
     <string name="settingsDevicesAddByAddressNamed">Thêm %1$s bằng địa chỉ</string>
@@ -6898,6 +6902,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Không thể gỡ bỏ địa chỉ đó. Vui lòng thử lại.</string>
     <string name="settingsDevicesAddedRemoveNamed">Gỡ bỏ %1$s</string>
     <string name="settingsDevicesAddedSay">Thiết bị của bạn thử các địa chỉ này sau các địa chỉ của %1$s, máy không lắng nghe trên chúng: mỗi địa chỉ đến máy qua một thứ ở giữa, chẳng hạn một cổng được chuyển tiếp.</string>
+    <string name="settingsDevicesAddedSayHere">Thiết bị của bạn thử các địa chỉ này sau các địa chỉ của máy tính này, máy không lắng nghe trên chúng: mỗi địa chỉ đến máy qua một thứ ở giữa, chẳng hạn một cổng được chuyển tiếp.</string>
     <string name="settingsDevicesAddingDetail">một máy tính · %1$s</string>
     <string name="settingsDevicesAddressAddSay">Địa chỉ bạn dùng với SSH cho máy đó. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Địa chỉ bạn dùng với SSH cho máy đó, dưới tên người dùng %2$s. %1$s</string>
@@ -6924,6 +6929,9 @@
         <item quantity="other">%1$s tác vụ của máy này sẽ tiếp tục trên %2$s, mỗi tác vụ từ commit gần nhất mà máy tính này đã đưa về.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">Hiện không có tác vụ nào đang chạy trên máy đó.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="other">%1$s tác vụ của máy này sẽ tiếp tục trên máy tính này, mỗi tác vụ từ commit gần nhất mà máy tính này đã đưa về.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Chuyển tiếp các tác vụ</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="other">Một mục cũ cùng tên và người dùng này đang ngoài tầm với, với %1$s tác vụ đang chờ.</item>
@@ -6935,9 +6943,11 @@
     <string name="settingsDevicesCarryLeft">Những gì chỉ có trên %1$s sẽ ở lại đó: các commit sau mốc đó, các chỉnh sửa chưa commit, các tệp git không theo dõi và các tệp trong thư mục tác vụ ở đó.</string>
     <string name="settingsDevicesCarryPick">Các tác vụ của %1$s nên tiếp tục ở đâu?</string>
     <string name="settingsDevicesCarryThen">Sau đó %1$s, vốn đang ngoài tầm với, sẽ được gỡ khỏi danh sách và các dự án của máy đó sẽ chạy trên %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Sau đó %1$s, vốn đang ngoài tầm với, sẽ được gỡ khỏi danh sách và các dự án của máy đó sẽ chạy trên máy tính này.</string>
     <string name="settingsDevicesCarryTo">Chuyển tác vụ sang…</string>
     <string name="settingsDevicesCarryToNamed">Chuyển các tác vụ của %1$s sang máy tính khác</string>
     <string name="settingsDevicesCarrying">Đang chuyển các tác vụ sang %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Đang chuyển các tác vụ sang máy tính này…</string>
     <string name="settingsDevicesChangeAddress">Đổi địa chỉ</string>
     <string name="settingsDevicesChangeAddressFailed">Không thể đổi địa chỉ liên lạc của máy tính này.</string>
     <string name="settingsDevicesChangeAddressNamed">Đổi địa chỉ của %1$s</string>
@@ -7116,6 +7126,7 @@
     <string name="settingsDevicesRenameSave">Lưu</string>
     <string name="settingsDevicesRenameSay">Mọi nơi trong Infinitary sẽ hiển thị tên này.</string>
     <string name="settingsDevicesRowActions">Thao tác với %1$s</string>
+    <string name="settingsDevicesRowActionsHere">Thao tác với máy tính này</string>
     <string name="settingsDevicesRunOffAsk">Ngừng giữ bản sao trên %1$s? Máy sẽ không thể tiếp quản nữa trong khi %2$s đang ngoài tầm với.</string>
     <string name="settingsDevicesRunningAs">đang chạy dưới tên người dùng %1$s</string>
     <string name="settingsDevicesRuns">Chạy %1$s</string>

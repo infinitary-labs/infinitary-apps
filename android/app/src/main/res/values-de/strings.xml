@@ -7095,6 +7095,7 @@
     <string name="settingsDevicesAbilityControl">Kann deinen ersten Offizier steuern</string>
     <string name="settingsDevicesAbilityControlLine">Infinitary zeigt dort deinen ersten Offizier und seine Karten.</string>
     <string name="settingsDevicesAbilityControlNamed">%1$s kann deinen ersten Offizier steuern</string>
+    <string name="settingsDevicesAbilityControlNamedHere">Dieser Computer kann deinen ersten Offizier steuern</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary, als %1$s geöffnet, gehört %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Beigetreten, bevor Computer beides konnten. Füge ihn erneut hinzu, um das zu ändern.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Noch kein anderer Computer könnte deinen ersten Offizier ausführen.</string>
@@ -7112,16 +7113,19 @@
     <string name="settingsDevicesAbilityRunHereLine">Er hält das Protokoll deines ersten Offiziers.</string>
     <string name="settingsDevicesAbilityRunLine">Er hält eine stets aktuelle Kopie deines ersten Offiziers und kann so übernehmen, wenn der Computer, der ihn ausführt, außer Reichweite ist.</string>
     <string name="settingsDevicesAbilityRunNamed">%1$s kann deinen ersten Offizier ausführen</string>
+    <string name="settingsDevicesAbilityRunNamedHere">Dieser Computer kann deinen ersten Offizier ausführen</string>
     <string name="settingsDevicesAbilityRuns">Führt deinen ersten Offizier aus</string>
     <string name="settingsDevicesAbilityRunsHereLine">Dein erster Offizier läuft hier. Nur ein Computer führt ihn aus.</string>
     <string name="settingsDevicesAbilityRunsLine">Schalte ein, um deinen ersten Offizier hierher umzuziehen. Nur ein Computer führt ihn aus.</string>
     <string name="settingsDevicesAbilityRunsNamed">%1$s führt deinen ersten Offizier aus</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">Dieser Computer führt deinen ersten Offizier aus</string>
     <string name="settingsDevicesAbilityRunsOn">Dein erster Offizier läuft auf %1$s. Nur ein Computer führt ihn aus.</string>
     <string name="settingsDevicesAbilityTurnOff">Ausschalten</string>
     <string name="settingsDevicesAbilityUnreadable">Was jeder Computer darf, kann gerade nicht gelesen werden, daher hat sich nichts geändert.</string>
     <string name="settingsDevicesAbilityWork">Kann Arbeit übernehmen</string>
     <string name="settingsDevicesAbilityWorkLine">Neue Aufgaben können dort starten.</string>
     <string name="settingsDevicesAbilityWorkNamed">%1$s kann Arbeit übernehmen</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">Dieser Computer kann Arbeit übernehmen</string>
     <string name="settingsDevicesAdd">Hinzufügen</string>
     <string name="settingsDevicesAddByAddress">Über seine Adresse hinzufügen</string>
     <string name="settingsDevicesAddByAddressNamed">%1$s über seine Adresse hinzufügen</string>
@@ -7142,6 +7146,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Diese Adresse konnte nicht entfernt werden. Bitte versuche es erneut.</string>
     <string name="settingsDevicesAddedRemoveNamed">%1$s entfernen</string>
     <string name="settingsDevicesAddedSay">Deine Geräte versuchen diese nach den Adressen von %1$s, der nicht auf ihnen lauscht: Jede erreicht ihn über etwas dazwischen, etwa einen weitergeleiteten Port.</string>
+    <string name="settingsDevicesAddedSayHere">Deine Geräte versuchen diese nach den Adressen dieses Computers, der nicht auf ihnen lauscht: Jede erreicht ihn über etwas dazwischen, etwa einen weitergeleiteten Port.</string>
     <string name="settingsDevicesAddingDetail">ein Computer · %1$s</string>
     <string name="settingsDevicesAddressAddSay">Die Adresse, die du mit SSH für ihn nutzt. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Die Adresse, die du mit SSH für ihn nutzt, als %2$s. %1$s</string>
@@ -7169,6 +7174,10 @@
         <item quantity="other">Seine %1$s Aufgaben laufen auf %2$s weiter, jede ab dem letzten Commit, den dieser Computer geholt hat.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">Gerade läuft keine Aufgabe darauf.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">Seine Aufgabe läuft auf diesem Computer weiter, ab dem letzten Commit, den dieser Computer geholt hat.</item>
+        <item quantity="other">Seine %1$s Aufgaben laufen auf diesem Computer weiter, jede ab dem letzten Commit, den dieser Computer geholt hat.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Weiterführen</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">Ein früherer Eintrag mit diesem Namen und Benutzer ist außer Reichweite, mit %1$s wartenden Aufgabe.</item>
@@ -7181,9 +7190,11 @@
     <string name="settingsDevicesCarryLeft">Was nur %1$s hat, bleibt dort: spätere Commits, nicht committete Änderungen, Dateien, die git nicht verfolgt, und die Dateien in seinen Aufgabenordnern dort.</string>
     <string name="settingsDevicesCarryPick">Wo sollen die Aufgaben von %1$s weiterlaufen?</string>
     <string name="settingsDevicesCarryThen">Danach verschwindet %1$s, außer Reichweite, von deiner Liste, und seine Projekte laufen auf %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Danach verschwindet %1$s, außer Reichweite, von deiner Liste, und seine Projekte laufen auf diesem Computer.</string>
     <string name="settingsDevicesCarryTo">Seine Aufgaben verschieben nach…</string>
     <string name="settingsDevicesCarryToNamed">Die Aufgaben von %1$s auf einen anderen Computer verschieben</string>
     <string name="settingsDevicesCarrying">Seine Aufgaben werden nach %1$s verschoben…</string>
+    <string name="settingsDevicesCarryingToThis">Seine Aufgaben werden auf diesen Computer verschoben…</string>
     <string name="settingsDevicesChangeAddress">Adresse ändern</string>
     <string name="settingsDevicesChangeAddressFailed">Konnte nicht ändern, wo dieser Computer erreicht wird.</string>
     <string name="settingsDevicesChangeAddressNamed">Adresse von %1$s ändern</string>
@@ -7365,6 +7376,7 @@
     <string name="settingsDevicesRenameSave">Speichern</string>
     <string name="settingsDevicesRenameSay">Überall in Infinitary steht dieser Name.</string>
     <string name="settingsDevicesRowActions">Aktionen für %1$s</string>
+    <string name="settingsDevicesRowActionsHere">Aktionen für diesen Computer</string>
     <string name="settingsDevicesRunOffAsk">Keine Kopie mehr auf %1$s behalten? Es kann dann nicht mehr übernehmen, solange %2$s außer Reichweite ist.</string>
     <string name="settingsDevicesRunningAs">läuft als %1$s</string>
     <string name="settingsDevicesRuns">Führt %1$s aus</string>

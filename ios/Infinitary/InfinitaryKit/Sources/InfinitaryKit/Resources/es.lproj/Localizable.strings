@@ -6116,6 +6116,7 @@
 "settingsDevicesAbilityControl" = "Puede controlar a tu primer oficial";
 "settingsDevicesAbilityControlLine" = "Infinitary abierto allí muestra a tu primer oficial y sus tarjetas.";
 "settingsDevicesAbilityControlNamed" = "%1$@ puede controlar a tu primer oficial";
+"settingsDevicesAbilityControlNamedHere" = "Esta computadora puede controlar a tu primer oficial";
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary abierto como %1$@ es de %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Se unió antes de que las computadoras pudieran hacer ambas cosas. Agrégala de nuevo para cambiarlo.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "Todavía ninguna otra computadora podría ejecutar a tu primer oficial.";
@@ -6133,16 +6134,19 @@
 "settingsDevicesAbilityRunHereLine" = "Tiene el registro de tu primer oficial.";
 "settingsDevicesAbilityRunLine" = "Guarda una copia en vivo de tu primer oficial, así que puede tomar el relevo si la computadora que lo ejecuta está fuera de alcance.";
 "settingsDevicesAbilityRunNamed" = "%1$@ puede ejecutar a tu primer oficial";
+"settingsDevicesAbilityRunNamedHere" = "Esta computadora puede ejecutar a tu primer oficial";
 "settingsDevicesAbilityRuns" = "Ejecuta a tu primer oficial";
 "settingsDevicesAbilityRunsHereLine" = "Tu primer oficial se ejecuta aquí. Solo una computadora lo ejecuta.";
 "settingsDevicesAbilityRunsLine" = "Actívalo para mudar tu primer oficial aquí. Solo una computadora lo ejecuta.";
 "settingsDevicesAbilityRunsNamed" = "%1$@ ejecuta a tu primer oficial";
+"settingsDevicesAbilityRunsNamedHere" = "Esta computadora ejecuta a tu primer oficial";
 "settingsDevicesAbilityRunsOn" = "Tu primer oficial se ejecuta en %1$@. Solo una computadora lo ejecuta.";
 "settingsDevicesAbilityTurnOff" = "Desactivar";
 "settingsDevicesAbilityUnreadable" = "Ahora no se puede leer qué puede hacer cada computadora, así que no cambió nada.";
 "settingsDevicesAbilityWork" = "Puede aceptar trabajo";
 "settingsDevicesAbilityWorkLine" = "Allí pueden empezar tareas nuevas.";
 "settingsDevicesAbilityWorkNamed" = "%1$@ puede aceptar trabajo";
+"settingsDevicesAbilityWorkNamedHere" = "Esta computadora puede aceptar trabajo";
 "settingsDevicesAdd" = "Agregar";
 "settingsDevicesAddByAddress" = "Agregar por su dirección";
 "settingsDevicesAddByAddressNamed" = "Agregar %1$@ por su dirección";
@@ -6163,6 +6167,7 @@
 "settingsDevicesAddedRemoveFailed" = "No se pudo quitar esa dirección. Inténtalo de nuevo.";
 "settingsDevicesAddedRemoveNamed" = "Quitar %1$@";
 "settingsDevicesAddedSay" = "Tus dispositivos las prueban después de las direcciones de %1$@, que no escucha en ellas: cada una llega a ella a través de algo intermedio, como un puerto reenviado.";
+"settingsDevicesAddedSayHere" = "Tus dispositivos las prueban después de las direcciones de esta computadora, que no escucha en ellas: cada una llega a ella a través de algo intermedio, como un puerto reenviado.";
 "settingsDevicesAddingDetail" = "una computadora · %1$@";
 "settingsDevicesAddressAddSay" = "La dirección que usas con SSH para conectarte a ella. %1$@";
 "settingsDevicesAddressAddSayAs" = "La dirección que usas con SSH para conectarte a ella, como %2$@. %1$@";
@@ -6194,9 +6199,11 @@
 "settingsDevicesCarryLeft" = "Lo que solo tiene %1$@ se queda allí: las confirmaciones posteriores, los cambios sin confirmar, los archivos que git no sigue y los archivos de sus carpetas de tarea allí.";
 "settingsDevicesCarryPick" = "¿Dónde deben continuar las tareas de %1$@?";
 "settingsDevicesCarryThen" = "Después, %1$@, fuera de alcance, sale de tu lista, y sus proyectos se ejecutan en %2$@.";
+"settingsDevicesCarryThenOnThis" = "Después, %1$@, fuera de alcance, sale de tu lista, y sus proyectos se ejecutan en esta computadora.";
 "settingsDevicesCarryTo" = "Mover sus tareas a…";
 "settingsDevicesCarryToNamed" = "Mover las tareas de %1$@ a otra computadora";
 "settingsDevicesCarrying" = "Moviendo sus tareas a %1$@…";
+"settingsDevicesCarryingToThis" = "Moviendo sus tareas a esta computadora…";
 "settingsDevicesChangeAddress" = "Cambiar dirección";
 "settingsDevicesChangeAddressFailed" = "No se pudo cambiar la dirección con la que se llega a esta computadora.";
 "settingsDevicesChangeAddressNamed" = "Cambiar la dirección de %1$@";
@@ -6366,6 +6373,7 @@
 "settingsDevicesRenameSave" = "Guardar";
 "settingsDevicesRenameSay" = "Todos los lugares de Infinitary muestran este nombre.";
 "settingsDevicesRowActions" = "Acciones de %1$@";
+"settingsDevicesRowActionsHere" = "Acciones de esta computadora";
 "settingsDevicesRunOffAsk" = "¿Dejar de guardar una copia en %1$@? Ya no podrá tomar el relevo mientras %2$@ esté fuera de alcance.";
 "settingsDevicesRunningAs" = "se ejecuta como %1$@";
 "settingsDevicesRuns" = "Ejecuta %1$@";

@@ -7583,6 +7583,7 @@
     <string name="settingsDevicesAbilityControl">Může ovládat vašeho prvního důstojníka</string>
     <string name="settingsDevicesAbilityControlLine">Když je tam otevřená aplikace Infinitary, zobrazuje vašeho prvního důstojníka a jeho karty.</string>
     <string name="settingsDevicesAbilityControlNamed">Zařízení %1$s může ovládat vašeho prvního důstojníka</string>
+    <string name="settingsDevicesAbilityControlNamedHere">Tento počítač může ovládat vašeho prvního důstojníka</string>
     <string name="settingsDevicesAbilityFixedAnotherUser">Aplikace Infinitary otevřená jako %1$s patří účtu %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Připojen dřív, než počítače uměly obojí. Chcete-li to změnit, přidejte ho znovu.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Vašeho prvního důstojníka zatím nemůže spouštět žádný jiný počítač.</string>
@@ -7600,16 +7601,19 @@
     <string name="settingsDevicesAbilityRunHereLine">Uchovává záznam vašeho prvního důstojníka.</string>
     <string name="settingsDevicesAbilityRunLine">Uchovává průběžně aktualizovanou kopii vašeho prvního důstojníka, takže ho může převzít, pokud je počítač, který ho spouští, mimo dosah.</string>
     <string name="settingsDevicesAbilityRunNamed">Počítač %1$s může spouštět vašeho prvního důstojníka</string>
+    <string name="settingsDevicesAbilityRunNamedHere">Tento počítač může spouštět vašeho prvního důstojníka</string>
     <string name="settingsDevicesAbilityRuns">Spouští vašeho prvního důstojníka</string>
     <string name="settingsDevicesAbilityRunsHereLine">Váš první důstojník běží tady. Spouští ho jen jeden počítač.</string>
     <string name="settingsDevicesAbilityRunsLine">Zapnutím sem vašeho prvního důstojníka přesunete. Spouští ho jen jeden počítač.</string>
     <string name="settingsDevicesAbilityRunsNamed">Počítač %1$s spouští vašeho prvního důstojníka</string>
+    <string name="settingsDevicesAbilityRunsNamedHere">Tento počítač spouští vašeho prvního důstojníka</string>
     <string name="settingsDevicesAbilityRunsOn">Váš první důstojník běží na počítači %1$s. Spouští ho jen jeden počítač.</string>
     <string name="settingsDevicesAbilityTurnOff">Vypnout</string>
     <string name="settingsDevicesAbilityUnreadable">Co smějí jednotlivé počítače dělat, teď nelze načíst, takže se nic nezměnilo.</string>
     <string name="settingsDevicesAbilityWork">Může přijímat práci</string>
     <string name="settingsDevicesAbilityWorkLine">Mohou se na něm spouštět nové úkoly.</string>
     <string name="settingsDevicesAbilityWorkNamed">Počítač %1$s může přijímat práci</string>
+    <string name="settingsDevicesAbilityWorkNamedHere">Tento počítač může přijímat práci</string>
     <string name="settingsDevicesAdd">Přidat</string>
     <string name="settingsDevicesAddByAddress">Přidat podle adresy</string>
     <string name="settingsDevicesAddByAddressNamed">Přidat %1$s podle adresy</string>
@@ -7630,6 +7634,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Tuto adresu se nepodařilo odebrat. Zkuste to prosím znovu.</string>
     <string name="settingsDevicesAddedRemoveNamed">Odebrat adresu %1$s</string>
     <string name="settingsDevicesAddedSay">Vaše zařízení je zkoušejí po adresách počítače %1$s, který na nich nenaslouchá: každá k němu vede přes nějakého prostředníka, například přesměrovaný port.</string>
+    <string name="settingsDevicesAddedSayHere">Vaše zařízení je zkoušejí po adresách tohoto počítače, který na nich nenaslouchá: každá k němu vede přes nějakého prostředníka, například přesměrovaný port.</string>
     <string name="settingsDevicesAddingDetail">počítač · %1$s</string>
     <string name="settingsDevicesAddressAddSay">Adresa, kterou pro něj používáte v SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Adresa, kterou pro něj používáte v SSH, jako %2$s. %1$s</string>
@@ -7659,6 +7664,12 @@
         <item quantity="other">Jeho %1$s úkolů bude pokračovat na počítači %2$s, každý od posledního commitu, který tento počítač stáhl.</item>
     </plurals>
     <string name="settingsDevicesCarryAskNone">Teď na něm neběží žádný úkol.</string>
+    <plurals name="settingsDevicesCarryAskOnThis">
+        <item quantity="one">Jeho úkol bude pokračovat na tomto počítači od posledního commitu, který tento počítač stáhl.</item>
+        <item quantity="few">Jeho %1$s úkoly budou pokračovat na tomto počítači, každý od posledního commitu, který tento počítač stáhl.</item>
+        <item quantity="many">Jeho %1$s úkolu bude pokračovat na tomto počítači, každý od posledního commitu, který tento počítač stáhl.</item>
+        <item quantity="other">Jeho %1$s úkolů bude pokračovat na tomto počítači, každý od posledního commitu, který tento počítač stáhl.</item>
+    </plurals>
     <string name="settingsDevicesCarryConfirm">Pokračovat v nich</string>
     <plurals name="settingsDevicesCarryEarlier">
         <item quantity="one">Dřívější položka s tímto názvem a uživatelem je mimo dosah a čeká na ní %1$s úkol.</item>
@@ -7673,9 +7684,11 @@
     <string name="settingsDevicesCarryLeft">Co má jen počítač %1$s, zůstává tam: novější commity, úpravy bez commitu, soubory, které git nesleduje, a soubory v tamních složkách jeho úkolů.</string>
     <string name="settingsDevicesCarryPick">Kde mají pokračovat úkoly počítače %1$s?</string>
     <string name="settingsDevicesCarryThen">Potom počítač %1$s, který je mimo dosah, zmizí z vašeho seznamu a jeho projekty poběží na počítači %2$s.</string>
+    <string name="settingsDevicesCarryThenOnThis">Potom počítač %1$s, který je mimo dosah, zmizí z vašeho seznamu a jeho projekty poběží na tomto počítači.</string>
     <string name="settingsDevicesCarryTo">Přesunout jeho úkoly na…</string>
     <string name="settingsDevicesCarryToNamed">Přesunout úkoly počítače %1$s na jiný počítač</string>
     <string name="settingsDevicesCarrying">Úkoly se přesouvají na počítač %1$s…</string>
+    <string name="settingsDevicesCarryingToThis">Úkoly se přesouvají na tento počítač…</string>
     <string name="settingsDevicesChangeAddress">Změnit adresu</string>
     <string name="settingsDevicesChangeAddressFailed">Nepodařilo se změnit adresu, na které je tento počítač dostupný.</string>
     <string name="settingsDevicesChangeAddressNamed">Změnit adresu počítače %1$s</string>
@@ -7863,6 +7876,7 @@
     <string name="settingsDevicesRenameSave">Uložit</string>
     <string name="settingsDevicesRenameSay">Tento název se zobrazí všude v aplikaci Infinitary.</string>
     <string name="settingsDevicesRowActions">Akce zařízení %1$s</string>
+    <string name="settingsDevicesRowActionsHere">Akce tohoto počítače</string>
     <string name="settingsDevicesRunOffAsk">Přestat uchovávat kopii na počítači %1$s? Pak už nebude moci převzít vašeho prvního důstojníka, když bude počítač %2$s mimo dosah.</string>
     <string name="settingsDevicesRunningAs">běží jako %1$s</string>
     <string name="settingsDevicesRuns">Spouští: %1$s</string>

@@ -6116,6 +6116,7 @@
 "settingsDevicesAbilityControl" = "Pode controlar seu imediato";
 "settingsDevicesAbilityControlLine" = "O Infinitary aberto lá mostra seu imediato e os cartões dele.";
 "settingsDevicesAbilityControlNamed" = "%1$@ pode controlar seu imediato";
+"settingsDevicesAbilityControlNamedHere" = "Este computador pode controlar seu imediato";
 "settingsDevicesAbilityFixedAnotherUser" = "O Infinitary aberto como %1$@ é de %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Entrou antes de os computadores poderem fazer as duas coisas. Adicione-o de novo para mudar isso.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "Nenhum outro computador poderia executar seu imediato ainda.";
@@ -6133,16 +6134,19 @@
 "settingsDevicesAbilityRunHereLine" = "Ele guarda o registro do seu imediato.";
 "settingsDevicesAbilityRunLine" = "Ele mantém uma cópia ao vivo do seu imediato, então pode assumir se o computador que o executa estiver fora de alcance.";
 "settingsDevicesAbilityRunNamed" = "%1$@ pode executar seu imediato";
+"settingsDevicesAbilityRunNamedHere" = "Este computador pode executar seu imediato";
 "settingsDevicesAbilityRuns" = "Executa seu imediato";
 "settingsDevicesAbilityRunsHereLine" = "Seu imediato roda aqui. Só um computador o executa.";
 "settingsDevicesAbilityRunsLine" = "Ative para mudar seu imediato para cá. Só um computador o executa.";
 "settingsDevicesAbilityRunsNamed" = "%1$@ executa seu imediato";
+"settingsDevicesAbilityRunsNamedHere" = "Este computador executa seu imediato";
 "settingsDevicesAbilityRunsOn" = "Seu imediato roda em %1$@. Só um computador o executa.";
 "settingsDevicesAbilityTurnOff" = "Desativar";
 "settingsDevicesAbilityUnreadable" = "Não é possível ler agora o que cada computador pode fazer, então nada mudou.";
 "settingsDevicesAbilityWork" = "Pode aceitar trabalho";
 "settingsDevicesAbilityWorkLine" = "Novas tarefas podem começar lá.";
 "settingsDevicesAbilityWorkNamed" = "%1$@ pode aceitar trabalho";
+"settingsDevicesAbilityWorkNamedHere" = "Este computador pode aceitar trabalho";
 "settingsDevicesAdd" = "Adicionar";
 "settingsDevicesAddByAddress" = "Adicionar pelo endereço";
 "settingsDevicesAddByAddressNamed" = "Adicionar %1$@ pelo endereço";
@@ -6163,6 +6167,7 @@
 "settingsDevicesAddedRemoveFailed" = "Não foi possível remover esse endereço. Tente de novo.";
 "settingsDevicesAddedRemoveNamed" = "Remover %1$@";
 "settingsDevicesAddedSay" = "Seus dispositivos tentam estes depois dos endereços de %1$@, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.";
+"settingsDevicesAddedSayHere" = "Seus dispositivos tentam estes depois dos endereços deste computador, que não escuta neles: cada um o alcança por algo no meio, como uma porta encaminhada.";
 "settingsDevicesAddingDetail" = "um computador · %1$@";
 "settingsDevicesAddressAddSay" = "O endereço que você usa com SSH para ele. %1$@";
 "settingsDevicesAddressAddSayAs" = "O endereço que você usa com SSH para ele, como %2$@. %1$@";
@@ -6194,9 +6199,11 @@
 "settingsDevicesCarryLeft" = "O que só %1$@ tem fica lá: commits posteriores, edições sem commit, arquivos que o git não acompanha e os arquivos das pastas de tarefa dele lá.";
 "settingsDevicesCarryPick" = "Onde as tarefas de %1$@ devem continuar?";
 "settingsDevicesCarryThen" = "Depois, %1$@, fora de alcance, sai da sua lista, e os projetos dele rodam em %2$@.";
+"settingsDevicesCarryThenOnThis" = "Depois, %1$@, fora de alcance, sai da sua lista, e os projetos dele rodam neste computador.";
 "settingsDevicesCarryTo" = "Mover as tarefas dele para…";
 "settingsDevicesCarryToNamed" = "Mover as tarefas de %1$@ para outro computador";
 "settingsDevicesCarrying" = "Movendo as tarefas dele para %1$@…";
+"settingsDevicesCarryingToThis" = "Movendo as tarefas dele para este computador…";
 "settingsDevicesChangeAddress" = "Mudar endereço";
 "settingsDevicesChangeAddressFailed" = "Não foi possível mudar onde este computador é alcançado.";
 "settingsDevicesChangeAddressNamed" = "Mudar o endereço de %1$@";
@@ -6366,6 +6373,7 @@
 "settingsDevicesRenameSave" = "Salvar";
 "settingsDevicesRenameSay" = "Todos os lugares do Infinitary mostram este nome.";
 "settingsDevicesRowActions" = "Ações de %1$@";
+"settingsDevicesRowActionsHere" = "Ações deste computador";
 "settingsDevicesRunOffAsk" = "Parar de manter uma cópia em %1$@? Ele não poderá mais assumir enquanto %2$@ estiver fora de alcance.";
 "settingsDevicesRunningAs" = "rodando como %1$@";
 "settingsDevicesRuns" = "Roda %1$@";

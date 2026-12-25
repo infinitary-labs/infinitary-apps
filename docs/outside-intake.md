@@ -1021,7 +1021,15 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
 5. **Judge**: a judge names every answer that fits each picked issue, from its digest, the project's files and its releases, 5 issues at a time (`judge.mjs`).
    A second judge then reads each issue the first found one answer for.
    Their job holds no draft, so none leads them.
-6. **Gate**, with no model: `gate.mjs` decides each draft as the send task would, from `draft-check.mjs` with the item's kind as GitHub gives it, the one-reply rule, "What is odd", the answers the drafter and the judges name and the checker's verdicts, and stores the decision; no agent certifies its own reply.
+6. **Gate**,
+   with no model:
+   `gate.mjs` decides each draft as the send task would,
+   from `draft-check.mjs` with the item's kind as GitHub gives it,
+   the one-reply rule,
+   "What is odd",
+   the answers the drafter and the judges name and the checker's verdicts,
+   and stores the decision;
+   no agent certifies its own reply.
    An issue's reply passes only when the drafter and both judges each name its answer and no other, and each judge names a file or release it looked in.
    Each claim the draft lists needs the checker's passing verdict: a claim resting on a file or a release holds only when reread, and one resting on the item passes as the reader's reading.
    Every odd sign an agent writes holds the draft; one account on several items is a field of the digest, which holds only beside another sign ("Standing answers").
@@ -1045,8 +1053,19 @@ It starts on a new issue, a new comment, every 30 minutes and on a manual start 
    The hand-off label goes on before the comment, so a job that stops between the two leaves the issue with the local rounds; a reply GitHub refused or whose mark failed is handed over too.
    When GitHub limits a write or refuses it as forbidden, the job tries at most that issue's hand-over label, writes nothing on any later issue and fails.
 
-The four agents run Claude Code signed in by a Claude plan bought only for this, through its token from `claude setup-token`; the reader and drafter use Claude Sonnet 5.5 and the checker Claude Opus 5.5, as the local reader, proposer and send task do, the judge uses Claude Opus 5.5 too, and a request the model's checks flag ends its turn rather than going on with another model.
-The token is a secret of the `intake-agents` environment, which admits only `main`, and only the agent step of the read, draft, check and judge jobs names it; `scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
+The four agents run Claude Code signed in by a Claude plan bought only for this,
+through its token from `claude setup-token`;
+the reader and drafter use Claude Sonnet 5.5 and the checker Claude Opus 5.5,
+as the local reader,
+proposer and send task do,
+the judge uses Claude Opus 5.5 too,
+and a request the model's checks flag ends its turn rather than going on with another model.
+The token is a secret of the `intake-agents` environment,
+which admits only `main`,
+and only the agent step of the read,
+draft,
+check and judge jobs names it;
+`scripts/intake/shadow/agent.mjs` hands Claude Code that token and a scratch home and nothing of the job's own variables.
 Its setting that keeps the sign-in out of child processes (`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`) makes Claude Code on Linux refuse to start without bubblewrap, so `install-claude.sh` installs both.
 When Claude Code gives no result, the job prints one of a few fixed reasons, never Claude Code's own words, which can echo what it read.
 The reader has no tool; the drafter, the judge and the checker have Read, Glob and Grep, allowed only inside the checkout, and no role has a shell, a web tool or a write tool.
@@ -1166,8 +1185,15 @@ Start from what the issue says, whatever its author or its labels call it:
 - **It asks for a change**: `accepted`.
   A page that only says how the app works today is what the reply tells the author, not a second answer.
   `declined` fits beside it when a line of `STRATEGY.md` or `docs/principles.md` speaks against the ask or a part of it.
-  It fits too when a page rules the ask out, whatever those two files say: the page names the maintainer's choice, says the app never does it, or keeps what the author asks for to one person, part or place alone.
-  `answered` fits beside it when a release or `main` already meets the need the author gives for the ask, even in another form or behind a setting that is off; what meets only a part of that need the reply tells the author.
+  It fits too when a page rules the ask out,
+  whatever those two files say:
+  the page names the maintainer's choice,
+  says the app never does it,
+  or keeps what the author asks for to one person,
+  part or place alone.
+  `answered` fits beside it when a release or `main` already meets the need the author gives for the ask,
+  even in another form or behind a setting that is off;
+  what meets only a part of that need the reply tells the author.
 - **Its case is a number** ("Measure first"): `measure-first` alone once its author measured the gap, whatever they only estimate beside it.
   With estimates alone, `needs-info`, and `accepted` beside it when a part of the ask stands without the number.
 - **It asks a question**: `answered`, and `accepted` beside it when it also asks for a change.

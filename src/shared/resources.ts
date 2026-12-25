@@ -419,7 +419,7 @@ export function taskResourceWords(share: {
     memoryWords(share),
     ...(share.graphicsFraction === undefined
       ? []
-      : [m.uiTaskResourceGraphics({ percent: Math.round(share.graphicsFraction * 100) })]),
+      : [m.uiTaskResourceGraphics({ percent: fixed(share.graphicsFraction * 100, 0) })]),
     m.uiTaskResourceUseProcesses({ processes: share.processCount }),
   ].join(" · ");
 }

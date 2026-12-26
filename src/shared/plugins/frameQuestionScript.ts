@@ -150,7 +150,7 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
   ["focusin", "change"].forEach(function (type) {
     document.addEventListener(type, function (event) {
       var name = questionAt(event.target);
-      if (name && !form.filling) form.current = name;
+      if (name) form.current = name;
     }, true);
   });
   // After the body's own handlers, on a question's control: Enter takes the

@@ -43,14 +43,17 @@ The phones' bars take no room, so their card and panel pages carry the sheet and
 
 The bar is its thumb's background, painted inside a clear inline-start border, so the whole 12 px strip takes the press while 3 px show, at the outer side in either direction.
 The rules stand in a cascade layer, so a bar a person's own panel or card styles for itself wins whatever its selector, and its thumb's `background` replaces the shared one whole.
-One limit stays:
+Two limits stay:
 a thumb given only a `background-color` keeps the shared bar's painting over that color where the thumb is wider than that border,
 9 px at rest and 4 px under the pointer;
 `background` avoids it.
+The clear border stays on that thumb too, so a `background` that is a gradient or a picture, or an inset shadow, is placed inside it and draws nothing at rest on a bar 9 px wide or less;
+`border: 0` on the thumb avoids it.
 `scrollbar-width` or `scrollbar-color` other than `auto` turns the sheet off where it is set; `scripts/scroll-bars.ts` refuses both, and any second `::-webkit-scrollbar` rule, in the app's own code.
 
 `--bar-room` is the strip's width, 12px, or 0px while the system draws its own bars.
 A card's body and a side panel take the strip out of padding they already have, so their content keeps its place and width either way.
+A lone card's resize edge on the bar's side stands wholly outside the card while bars take room, so it covers none of the strip (`CardEdges.tsx`).
 A panel clips past its own edge,
 so the rail hands its outer `--space-3` to the panel (`design/styles.css`),
 and the panel's body runs toward its rail's edge,

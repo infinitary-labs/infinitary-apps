@@ -313,6 +313,7 @@ Regular cards fold panels when the stage cannot keep their requested width, incl
 The prompt remains 560 px.
 The captain drags either edge, 480 to full, and the card grows from its centre by twice the pointer's travel; the drag holds while the card is up and through its revisions, and a double click returns the decided width.
 Each edge is a 12 px `role="separator"` strip ("Resize card", arrow keys move 16 px, Home and End to the ends, Enter returns the decided width) whose grip - a 4 x 32 `--accent` pill, `--radius-pill` - shows only while the edge is hovered, held or focused.
+The strip stands half inside the card and half outside; where scroll bars take room, the one on the bar's side stands wholly outside, so the bar keeps its press.
 A lone card stays centred on the window, reserving equal clearance on both sides from the larger expanded rail.
 Collapsed panel headers reserve no card width, except a panel folded only because its rail ends above the input, which reserves it as an expanded one does; one the input would stand on steps aside while a card is up (`../voice/VoiceInput.prompt.md`, "Short windows").
 A header-only rail's held panels reserve it the same way (`docs/renderer.md`, "The header-only fallback").

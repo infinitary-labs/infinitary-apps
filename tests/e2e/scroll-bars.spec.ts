@@ -203,22 +203,34 @@ async function strip(page: Page, scroller: Locator, edge: Edge, at: number) {
   return { drawn, clear: inward.slice(drawn).every((pixel) => pixel === ground) };
 }
 
-/** Drags the bar from `GRAB` px inside its outer edge and answers whether the place scrolled. */
+/** Drags the bar from `grab` px inside its outer edge, drifting inward, and answers whether the place scrolled. */
 async function dragScrolls(
   page: Page,
   scroller: Locator,
   edge: Edge,
   from: "top" | "bottom" = "top",
+  grab = GRAB,
 ): Promise<boolean> {
   const { outer, right, y, height } = await stripAt(page, scroller, edge);
-  const x = right ? outer - GRAB : outer + GRAB;
+  const x = right ? outer - grab : outer + grab;
   const start = from === "top" ? y + 12 : y + height - 12;
   const before = await scroller.evaluate((el) => el.scrollTop);
   await page.mouse.move(x, start);
   await page.mouse.down();
-  await page.mouse.move(x, start + (from === "top" ? 60 : -60), { steps: 6 });
+  await page.mouse.move(x + (right ? -20 : 20), start + (from === "top" ? 60 : -60), { steps: 6 });
   await page.mouse.up();
   return (await scroller.evaluate((el) => el.scrollTop)) !== before;
+}
+
+/**
+ * On the bar a person sees at rest, which a lone card's resize edge must
+ * leave to the bar: "12 px to grab", in the plan's words.
+ */
+async function cardBarScrollsFromItsEdge(page: Page, edge: "left" | "right"): Promise<void> {
+  const width = async () => (await cardScroller(page).boundingBox())?.width;
+  const before = await width();
+  expect(await dragScrolls(page, cardScroller(page), edge, "top", 2)).toBe(true);
+  expect(await width()).toBe(before);
 }
 
 /** Changes the window's look as Settings does, leaving the rest of it as it was. */
@@ -274,7 +286,7 @@ test("every scrolling place draws the one bar, and each is dragged from inside i
 
     expect(await dragScrolls(page, news, "window right")).toBe(true);
     expect(await dragScrolls(page, notes, "window left")).toBe(true);
-    expect(await dragScrolls(page, cardScroller(page), "right")).toBe(true);
+    await cardBarScrollsFromItsEdge(page, "right");
     const songs = panelBody(page, "songs").locator("[data-songs]");
     expect(await dragScrolls(page, songs, "right")).toBe(true);
     // Activity rests on its newest line, its bar on the rail at the lines' start.
@@ -396,6 +408,11 @@ test("a right-to-left language mirrors a card's bar and keeps each rail's on its
       expect(await dragScrolls(page, scroller, side)).toBe(true);
       await page.mouse.move(720, 20);
     }
+    await cardScroller(page).evaluate((el) => {
+      el.scrollTop = 0;
+    });
+    await cardBarScrollsFromItsEdge(page, "left");
+    await page.mouse.move(720, 20);
     // What a left panel holds keeps the language's direction, though its bar is at the left.
     await expect(railBody(page, "notes").locator("> *").first()).toHaveCSS("direction", "rtl");
     await windowShot(page, test.info().outputPath("evidence", "right-to-left.png"));

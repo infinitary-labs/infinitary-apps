@@ -192,6 +192,10 @@ export function CardEdges({
           top: "var(--space-4)",
           bottom: "var(--space-4)",
           [side]: -6,
+          // Where bars take room, the edge beside the card's bar stands wholly
+          // outside the card, so the bar's whole strip takes the press. The
+          // other edge does not move: it is not placed from its inline end.
+          marginInlineEnd: "calc(var(--bar-room) / -2)",
           width: 12,
           cursor: "ew-resize",
           outline: "none",

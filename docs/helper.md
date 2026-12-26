@@ -1126,7 +1126,7 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   It presents `backgroundWork: "client"`, since that computer's jobs are out of this Mac's sight: its background-work count stands in for the job list, as for Claude here.
   For Pi, the computer's `JobManager.onChange` publishes each open conversation's own running job count through `background_work_changed`, on each count change and whenever the home opens that conversation, including zero when no job runs.
   That count can reach the home before the computer answers the open; the home then asks for the conversation (`adoptPlaced`), and that ask joins the open already under way rather than opening a second conversation over it (`CrewSessions.resumeTask`).
-  While the count is above zero it names the conversation's longest-running job, its id and command (`job`), and a change of that job is sent too.
+  While the count is above zero it names the conversation's longest-running job, its id and command (`job`), and whether it ends by itself (`wait_for`), and a change of that job is sent too.
   The home reads that count for the hover, Tasks dot and idle ladder's bounded job witness; Claude keeps reporting its client's own count, never the computer's Pi shell count.
   Its words about the job - the check-back ask, the job bound's wake, a timed wait's end and the crew line - name the command; work no one named, from a computer built before it sends one or a Claude client there, is named by that computer's name, never as a Claude client's.
   A crewmate tool runs there; the session spec's `callbacks` are what the home answers each callback with.

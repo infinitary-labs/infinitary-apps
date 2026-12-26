@@ -427,9 +427,12 @@ export const placedEventSchema = z.union([
       count: z.number().int().nonnegative().optional(),
       /**
        * A Pi conversation's longest-running shell job there, by its id and
-       * command, while the count is above zero.
+       * command, while the count is above zero, and whether it ends by itself
+       * (`wait_for`) rather than after a check-back.
        */
-      job: z.object({ id: z.string().min(1), command: z.string() }).optional(),
+      job: z
+        .object({ id: z.string().min(1), command: z.string(), selfWaking: z.boolean().optional() })
+        .optional(),
     }),
     z.object({ type: z.literal("turn_closed"), text: z.string().optional() }),
     /**

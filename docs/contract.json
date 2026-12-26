@@ -187628,6 +187628,9 @@
                                     },
                                     "command": {
                                       "type": "string"
+                                    },
+                                    "selfWaking": {
+                                      "type": "boolean"
                                     }
                                   },
                                   "required": [

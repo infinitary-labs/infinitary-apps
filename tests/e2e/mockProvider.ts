@@ -32,7 +32,7 @@ import {
   writeAnthropicTextStart,
   writeAnthropicToolUse,
 } from "../helpers/anthropicDialect";
-import type { ScriptedArgs, ScriptedCall } from "../helpers/scriptedCalls";
+import { appCommandLine, type ScriptedArgs, type ScriptedCall } from "../helpers/scriptedCalls";
 import {
   UNSAFE_DATA_READER_ALONE_MARKER,
   UNSAFE_DATA_READER_CHANGE_MARKER,

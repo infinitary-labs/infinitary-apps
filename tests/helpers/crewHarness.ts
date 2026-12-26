@@ -436,8 +436,6 @@ export type SetupExtras = {
   bind?: CrewSupervisorOptions["bind"];
   /** The backends besides Pi the fake crewmate opens for (`crewSessions`). */
   alsoServes?: readonly ("claude" | "antigravity")[];
-  /** Each runtime's commands switch on this build (`appToolCommandsOn`). */
-  appToolCommands?: CrewSupervisorOptions["appToolCommands"];
   /** Opens each crewmate session in place of the fake, as a live probe opens a real client. */
   open?: (spec: SessionSpec) => Promise<ModelSession>;
   /** Open cards a previous build saved, there before the supervisor starts. */
@@ -730,7 +728,6 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     jobEnds: crewJobEnds(db, extras.now, () => supervisor),
     ...crewSessions(paths, open, specs, extras.alsoServes),
     ...(extras.bind ? { bind: extras.bind } : {}),
-    ...(extras.appToolCommands ? { appToolCommands: extras.appToolCommands } : {}),
     workspace: realWorkspace ?? workspace,
     repos,
     tasks,

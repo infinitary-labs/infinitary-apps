@@ -2,6 +2,7 @@ import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import type { Card } from "@shared/cards";
 import { parseServedInput } from "@shared/servedFrame";
 import { describe, expect, it, vi } from "vitest";
+import { heldTools } from "../../../tests/helpers/fakeSession";
 import {
   admissionClock,
   bindDirections,
@@ -40,7 +41,7 @@ describe("FirstmateAgent", () => {
     const { agent, specs, selfSourceDir } = setup();
     await agent.converse("hello");
     expect(decodeContext(agent.buildContextBlock()).self_source).toBe(selfSourceDir);
-    const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as Array<{
+    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
       name: string;
       execute: (
         id: string,
@@ -1151,7 +1152,7 @@ describe("FirstmateAgent", () => {
     expect(session.prompts).toHaveLength(1);
     // A change made in the click's turn carries the click's own wake, never
     // the pending schedule's.
-    const change = specs[0]?.tools.find((tool) => tool.name === "app_change");
+    const change = heldTools(specs[0]).find((tool) => tool.name === "app_change");
     if (!change) throw new Error("Missing app_change");
     await change.run({
       action: "notifications",
@@ -1292,7 +1293,7 @@ describe("FirstmateAgent", () => {
     });
     supervisor.cardActions.act(id, "premium");
     await tick();
-    const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as Array<{
+    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
       name: string;
       execute: (
         id: string,
@@ -1345,7 +1346,7 @@ describe("FirstmateAgent", () => {
     });
     supervisor.cardActions.act(id, "stronger");
     await tick();
-    const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as Array<{
+    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
       name: string;
       execute: (
         id: string,
@@ -1395,7 +1396,7 @@ describe("FirstmateAgent", () => {
     expect(session.thinkingLevels.at(-1)).toBe("low");
     expect(session.prompts[0]).toContain('[fm-op] a script chose "Try an on demand model"');
     expect(agent.buildContextBlock()).not.toContain('chose "Try an on demand model"');
-    const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as Array<{
+    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
       name: string;
       execute: (
         id: string,
@@ -1491,7 +1492,7 @@ describe("FirstmateAgent", () => {
     expect(session.prompts).toHaveLength(1);
     await agent.converse("switch to the light theme");
     expect(session.steers).toHaveLength(1);
-    const change = specs[0]?.tools.find((tool) => tool.name === "app_change");
+    const change = heldTools(specs[0]).find((tool) => tool.name === "app_change");
     if (!change) throw new Error("Missing app_change");
     const asked = tasks.capture.listAsks().find((ask) => ask.text === "switch to the light theme");
     const outcome = await change.run({
@@ -1570,7 +1571,7 @@ describe("FirstmateAgent", () => {
       "t77",
     );
     await tick();
-    const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as Array<{
+    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
       name: string;
       execute: (
         id: string,

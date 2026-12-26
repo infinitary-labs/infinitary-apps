@@ -1,7 +1,7 @@
 import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { withAppToolWords } from "../axi/appToolWords";
+import { APP_TOOL_COMMANDS } from "../axi/appToolRegistry";
 import { type CrewmateSpec, crewmateSessionSpec } from "../orchestrator/crewSession";
 import { renderAnswerShapeSection } from "../orchestrator/intentBrief";
 import { appPathsFor } from "../paths";
@@ -10,7 +10,6 @@ import {
   CREWMATE_EMIT_CARD_DESCRIPTION,
 } from "../prompts/cardContract";
 import { PUBLIC_WRITING } from "../prompts/publicWriting";
-import { CLAUDE_SEAT_TOOL_PREFIX, CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { CREWMATE_TOOLS } from "./crewmateTaskTools";
 import { createCrewTools } from "./crewTools";
 import { CHECK_CHANGE_TOOL_DESCRIPTION } from "./forgeTools";
@@ -729,52 +728,57 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
   // matching each other while the background build they waited on had already
   // ended; 142 such loops ran in 78 tasks over 14 days. Pi's note already says
   // a background job's result arrives as the next message.
-  it("tells a Claude crewmate, in either tool form, that its background command wakes it", () => {
+  it("tells a Claude crewmate that its background command wakes it", () => {
     const wakeRule =
       "A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.";
-    for (const mode of ["tools", "commands"] as const) {
-      expect(withAppToolWords(mode, () => crewmateBackendNote("claude"))).toContain(wakeRule);
-    }
+    for (const commandTool of [undefined, "app_command"])
+      expect(crewmateBackendNote("claude", commandTool)).toContain(wakeRule);
   });
 
   // INF-13677's approved plan, part `commands-words-less-output`: Claude's client takes an
   // optional description on every Bash call, and real Claude sessions wrote one on each task
-  // command line at about 150 output tokens a trial; only a Claude seat served commands is told
-  // it needs none, since a tools seat runs no task command and Pi's bash takes no description.
+  // command line at about 150 output tokens a trial; only a Claude crewmate that runs them in its
+  // bash is told it needs none, since a command tool and Pi's bash take no description.
   // The line names only the app's tool commands, so a load run or browser line keeps the
   // description the Crewmate tab shows as its reading.
-  it("tells only a Claude crewmate served commands that an app tool command needs no description", () => {
+  it("tells only a Claude crewmate with commands in its bash that an app tool command needs no description", () => {
     const line =
       "A bash call running only commands listed as the app's tools needs no description: its command line says what it does.";
-    expect(withAppToolWords("commands", () => crewmateBackendNote("claude"))).toContain(line);
-    expect(withAppToolWords("tools", () => crewmateBackendNote("claude"))).not.toContain(line);
+    expect(crewmateBackendNote("claude")).toContain(line);
+    expect(crewmateBackendNote("claude", "app_command")).not.toContain(line);
     for (const backend of ["pi", "antigravity"] as const)
-      expect(withAppToolWords("commands", () => crewmateBackendNote(backend))).not.toContain(line);
+      expect(crewmateBackendNote(backend)).not.toContain(line);
   });
 
   // INF-3060: ten Claude crewmates in a day called report, emit_card,
   // note_progress or tasks by the short name the note listed, and the client
-  // answered "No such tool available".
-  it("names the app's tools to a Claude crewmate as its client serves them", () => {
-    const served = new Set(CREWMATE_TOOLS.map((tool) => `${CLAUDE_SEAT_TOOL_PREFIX}${tool.name}`));
-    const note = crewmateBackendNote("claude");
-    const listed = note.match(/Your outputs are the app's tools - (.*?) - /)?.[1]?.split(", ");
-    expect(listed?.length).toBeGreaterThan(0);
-    for (const name of listed ?? []) expect(served).toContain(name);
-    expect(note).toContain(`call it as ${CLAUDE_SEAT_TOOL_PREFIX}<name>`);
-    expect(crewmateBackendNote("pi")).not.toContain(CLAUDE_SEAT_TOOL_PREFIX);
-  });
+  // answered "No such tool available". Every crewmate now runs those tools as
+  // commands (d:d-ujycf8), so the note lists the commands it can run.
+  it.each([
+    ["claude", undefined, "run in your bash"],
+    ["claude", "app_command", "run with your `app_command` tool"],
+    ["antigravity", undefined, "run in your shell"],
+    ["antigravity", "app_command", "run with your `app_command` tool"],
+  ] as const)(
+    "names a %s crewmate's outputs by commands it can run (command tool: %s)",
+    (backend, commandTool, run) => {
+      const commands = new Set(
+        APP_TOOL_COMMANDS.flatMap((def) => def.verbs.map(({ verb }) => `${def.command} ${verb}`)),
+      );
+      const note = crewmateBackendNote(backend, commandTool);
+      const listed = note
+        .match(/Your outputs are the app's commands, (.*?) - (.*?)(?: - |\. )/)
+        ?.slice(1);
+      expect(listed?.[0]).toBe(run);
+      const names = listed?.[1]?.split(", ") ?? [];
+      expect(names).toContain("infinitary-task-axi report");
+      for (const name of names) expect(commands).toContain(name);
+    },
+  );
 
-  // INF-3776's approved plan: an Antigravity crewmate reaches the app's tools
-  // through the app's tool server, and its program prefixes their names its
-  // own way, so the note names each tool by its served name and the server.
-  it("names the app's tools to an Antigravity crewmate by their served names, and asks it to wait for no approval", () => {
-    const served = new Set(CREWMATE_TOOLS.map((tool) => tool.name));
+  // INF-3776's approved plan: an Antigravity crewmate waits for no approval.
+  it("asks an Antigravity crewmate to wait for no approval", () => {
     const note = crewmateBackendNote("antigravity");
-    const listed = note.match(/Your outputs are the app's tools - (.*?) - /)?.[1]?.split(", ");
-    expect(listed?.length).toBeGreaterThan(0);
-    for (const name of listed ?? []) expect(served).toContain(name);
-    expect(note).toContain(`the app's tool server named ${CLAUDE_SEAT_TOOL_SERVER}`);
     expect(note).toContain("never sleep waiting on pull request checks");
     expect(note).toContain("wait for no approval");
   });

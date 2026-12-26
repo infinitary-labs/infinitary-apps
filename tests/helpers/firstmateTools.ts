@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import type { Card } from "@shared/cards";
+import { SEAT_COMMAND_TOOL_NAME } from "../../src/core/axi/seatCommands";
 import { IntegrationSettingsStore, IntegrationsService } from "../../src/core/integrations";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
@@ -17,14 +18,14 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import type { WorkspaceService } from "../../src/core/workspace/workspaceService";
 import { freshDatabase } from "./database";
-import { fakeBinding, fakeSessionFactory } from "./fakeSession";
+import { fakeBinding, fakeSessionFactory, heldTools } from "./fakeSession";
 import { scratchDir } from "./scratchDirs";
 
 /**
  * The Firstmate's whole tool set, read off the live agent: a
  * `FirstmateAgent` with every optional host side present attaches once, and
- * these are the bound tools its session factory received - the one list
- * both seats serve. The self-source pin, the Claude-side check and the
+ * these are the bound tools its session factory received, behind the command
+ * tool that runs them - the one list both seats serve. The self-source pin, the Claude-side check and the
  * Claude census read it, so none of them keeps a second copy of the set.
  * A census reads what the tools say; nothing here runs one.
  */
@@ -124,7 +125,7 @@ export async function firstmateSeat(crew = toolsCrew()): Promise<{
     seats: { pi: seat },
   });
   await agent.rebind("census");
-  const served = seat.specs[0]?.tools;
-  if (!served) throw new Error("the Firstmate never attached a session");
-  return { tools: [...served], supervisor, tasks, cardStore, knowledge };
+  const served = heldTools(seat.specs[0]).filter((tool) => tool.name !== SEAT_COMMAND_TOOL_NAME);
+  if (served.length === 0) throw new Error("the Firstmate never attached a session");
+  return { tools: served, supervisor, tasks, cardStore, knowledge };
 }

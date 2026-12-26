@@ -340,7 +340,7 @@ export async function withHelpReads(fork: NextCallFork): Promise<NextCallFork> {
     if (!starts.has(id)) starts.set(id, index);
     for (const block of contentOf(entry)) {
       if (block.type !== "tool_use" || block.name !== CLAUDE_SHELL) continue;
-      for (const reading of readCalls("commands", { name: block.name, input: block.input })) {
+      for (const reading of readCalls({ name: block.name, input: block.input })) {
         const command =
           reading.kind === "app"
             ? appCommandForTool(reading.tool)?.command
@@ -407,7 +407,7 @@ export function helpInView(fork: Pick<NextCallFork, "entries" | "target">): bool
         (block) =>
           block.type === "tool_use" &&
           block.name === CLAUDE_SHELL &&
-          readCalls("commands", { name: block.name, input: block.input }).some(
+          readCalls({ name: block.name, input: block.input }).some(
             (reading) => reading.kind === "help" && reading.command === command,
           ),
       ),

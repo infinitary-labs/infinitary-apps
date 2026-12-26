@@ -5,13 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { isBridgedAppTool } from "../src/core/axi/appToolRegistry";
-import {
-  DISTINCTIVE_BRIDGED_APP_TOOLS,
-  keepAppToolMentions,
-  renderKeptAppToolMentions,
-  withAppToolWords,
-  withSeatWords,
-} from "../src/core/axi/appToolWords";
+import { DISTINCTIVE_BRIDGED_APP_TOOLS } from "../src/core/axi/appToolWords";
 import { BROWSER_RULES, browserCommands } from "../src/core/axi/browserCommands";
 import { claudeCrewmateTools } from "../src/core/claude/claudeTaskTools";
 import { MERGE_WRITE_REFUSAL } from "../src/core/forge/apiWriteGuard";
@@ -58,12 +52,11 @@ import { foldStandingWords, restartStandingWords } from "../src/core/orchestrato
 import { renderSideEffectSection } from "../src/core/orchestrator/sideEffectBrief";
 import { GUIDANCE_MARK_WORDS, renderWake, type WakeFacts } from "../src/core/orchestrator/wakes";
 import { seedWorkspaceSkills } from "../src/core/personal/workspaceSkills";
-import { crewmateToolsFor } from "../src/core/pi/crewmateTaskTools";
+import { CREWMATE_TOOLS } from "../src/core/pi/crewmateTaskTools";
 import { createCrewmateTools } from "../src/core/pi/crewmateTools";
 import { renderCaptureText, renderPlaceText } from "../src/core/pi/panelTools";
 import {
   buildCrewmateSystemPrompt,
-  buildFirstmateSystemPrompt,
   type CrewmateBackend,
   type CrewmateComputers,
   type CrewmateProcedureFacts,
@@ -83,10 +76,9 @@ import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate";
  * INF-9584 part 3 (`served-words`): every served mention of a bridged crewmate
  * app tool goes through one words helper (`src/core/axi/appToolWords.ts`).
  *
- * When rendered in `"commands"` mode, no bare bridged snake_case tool name may
- * appear in any crewmate served surface (prompts, tool descriptions/parameters,
- * runbooks, skills, briefs, wakes, or refusals). When rendered in `"tools"`
- * mode, the helper names the tools as today, and first mate text stays on tools.
+ * No bare bridged snake_case tool name may appear in any crewmate served
+ * surface (prompts, tool descriptions/parameters, runbooks, skills, briefs,
+ * wakes, or refusals): a crewmate reaches every one only as a command.
  */
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -346,21 +338,17 @@ function notYoursCloseWords(): string {
   throw new Error("the first mate's close of a crewmate's card was not refused");
 }
 
-/** A plan critique's brief as its critic reads it: filed kept, rendered in the critic's words. */
+/** A plan critique's brief as its critic reads it. */
 function planCritiqueBriefWords(): string {
-  return renderKeptAppToolMentions(
-    keepAppToolMentions(() =>
-      renderPlanCritiqueBrief({
-        planTitle: "Move the pin",
-        goal: "Move the pin.",
-        userWords: "move the pin",
-        thread: [],
-        card: { file: "plan.html" },
-        plannerReport: "The plan is up.",
-        plannerKey: "INF-7",
-      }),
-    ),
-  );
+  return renderPlanCritiqueBrief({
+    planTitle: "Move the pin",
+    goal: "Move the pin.",
+    userWords: "move the pin",
+    thread: [],
+    card: { file: "plan.html" },
+    plannerReport: "The plan is up.",
+    plannerKey: "INF-7",
+  });
 }
 
 /** The mark a report's needs_firstmate carries when it arrives cut. */
@@ -453,7 +441,7 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
     }
   }
 
-  for (const tool of crewmateToolsFor()) {
+  for (const tool of CREWMATE_TOOLS) {
     if (!isBridgedAppTool(tool.name)) continue;
     surfaces.push({ name: `crewmate tool ${tool.name} description`, text: tool.description });
     surfaces.push({
@@ -640,12 +628,6 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
     name: "renderFollowupBrief",
     text: renderFollowupBrief(followup, "queue-pr"),
   });
-  surfaces.push({
-    name: "renderFollowupBrief (filed kept, read by its crewmate)",
-    text: renderKeptAppToolMentions(
-      keepAppToolMentions(() => renderFollowupBrief(followup, "queue-pr")),
-    ),
-  });
 
   for (const facts of CREWMATE_WAKES) {
     surfaces.push({ name: `wake ${facts.kind}`, text: renderWake({ facts }) });
@@ -721,7 +703,7 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
   surfaces.push({ name: "threadAppCardPreamble", text: THREAD_APP_CARD_PREAMBLE });
   for (const [at, text] of contributionRefusalWords().entries())
     surfaces.push({ name: `contribution refusal ${at}`, text });
-  surfaces.push({ name: "renderPlanCritiqueBrief (filed kept)", text: planCritiqueBriefWords() });
+  surfaces.push({ name: "renderPlanCritiqueBrief", text: planCritiqueBriefWords() });
   surfaces.push({ name: "deliveredAsk cut mark", text: CUT_ASK_MARK() });
   surfaces.push({ name: "BATCH_SENT_BACK_WORDS.reproof", text: BATCH_SENT_BACK_WORDS.reproof });
   surfaces.push({ name: "BATCH_SENT_BACK_WORDS.outside", text: BATCH_SENT_BACK_WORDS.outside });
@@ -809,8 +791,8 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
 }
 
 describe("served crewmate text names app tools through one helper (INF-9584 part 3)", () => {
-  it("refuses any bare bridged tool name in crewmate served text when commands mode is active", async () => {
-    const surfaces = await withAppToolWords("commands", () => collectCrewmateSurfaces());
+  it("refuses any bare bridged tool name in crewmate served text", async () => {
+    const surfaces = await collectCrewmateSurfaces();
     const leaks: string[] = [];
     for (const { name, text } of surfaces) {
       expect(typeof text, `${name} should produce a string`).toBe("string");
@@ -826,13 +808,14 @@ describe("served crewmate text names app tools through one helper (INF-9584 part
     }
     expect(
       leaks,
-      "crewmate served text contains bare bridged tool names in commands mode instead of using appTool()",
+      "crewmate served text contains bare bridged tool names instead of using appTool()",
     ).toEqual([]);
   });
 
-  it("names the write in its reader's words in the Already allowed list, standing override and kept write's hold", () => {
-    const read = (surfaces: Surface[]) => surfaces.map((surface) => surface.text).join("\n");
-    const commands = read(withAppToolWords("commands", allowedSurfaces));
+  it("names the write as its command in the Already allowed list, standing override and kept write's hold", () => {
+    const commands = allowedSurfaces()
+      .map((surface) => surface.text)
+      .join("\n");
     expect(commands).toContain(
       "for a write infinitary-forge-axi write would keep, name the entry's card as its allowance",
     );
@@ -841,29 +824,16 @@ describe("served crewmate text names app tools through one helper (INF-9584 part
     );
     expect(commands).toContain("or infinitary-forge-axi write names as its allowance a yes");
     expect(commands).not.toContain("github_write");
-
-    const tools = read(withAppToolWords("tools", allowedSurfaces));
-    expect(tools).toContain("for a write github_write would keep, name the entry's card");
-    expect(tools).toContain(
-      "a validation effect or a write github_write would keep that these words cover",
-    );
-    expect(tools).toContain("or github_write names as its allowance a yes");
-
-    // A brief written now for a reader whose words are not known yet reads in that reader's words.
-    const kept = read(keepAppToolMentions(allowedSurfaces));
-    expect(renderKeptAppToolMentions(kept, "commands")).toBe(commands);
-    expect(renderKeptAppToolMentions(kept, "tools")).toBe(tools);
   });
 
   it("names reply and tasks as the crewmate's commands in the thread-answer texts, the plan critique brief and the cut mark", () => {
-    const read = () => ({
+    const commands = {
       emit: waitingReplyEmitWords(),
       note: waitingReplyNote(THREAD_ANSWER_HOST, "t1"),
       preamble: THREAD_APP_CARD_PREAMBLE,
       critique: planCritiqueBriefWords(),
       mark: CUT_ASK_MARK(),
-    });
-    const commands = withAppToolWords("commands", read);
+    };
     expect(commands.emit).toContain(
       "or answer it with infinitary-card-axi reply on its card_id and emit this card without reply.",
     );
@@ -875,18 +845,10 @@ describe("served crewmate text names app tools through one helper (INF-9584 part
     expect(commands.mark).toContain(
       "the whole is on this report: infinitary-task-axi tasks key INF-1 field reports]",
     );
-
-    const tools = withAppToolWords("tools", read);
-    expect(tools.emit).toContain("or answer it with reply on its card_id and emit this card");
-    expect(tools.note).toContain("answer it now with reply, in one line");
-    expect(tools.preamble).toContain("with reply(card_id, text) - prose only");
-    expect(tools.critique).toContain("read with tasks by that key");
-    expect(tools.mark).toContain("the whole is on this report: tasks key INF-1 field reports]");
   });
 
   it("names the first mate's own commands in the texts it reads too: the close and contribution refusals and the cut mark", () => {
-    const read = () => [notYoursCloseWords(), ...contributionRefusalWords(), CUT_ASK_MARK()];
-    const seat = withSeatWords(() => true, read);
+    const seat = [notYoursCloseWords(), ...contributionRefusalWords(), CUT_ASK_MARK()];
     const [close, , , mark] = seat;
     expect(close).toContain(
       "write on its thread with infinitary-card-axi emit under its full id carrying a reply alone",
@@ -896,24 +858,5 @@ describe("served crewmate text names app tools through one helper (INF-9584 part
       expect([...text.matchAll(BARE_TOOL_RE)].map((match) => match[1])).toEqual([]);
       expect([...text.matchAll(PLAIN_TOOL_MENTION_RE)].map((match) => match[0])).toEqual([]);
     }
-
-    const [toolsClose] = withSeatWords(() => false, read);
-    expect(toolsClose).toContain("write on its thread with emit_card under its full id");
-  });
-
-  it("preserves tool names in tools mode and leaves first mate prompts on tools", async () => {
-    const toolSurfaces = await withAppToolWords("tools", () => collectCrewmateSurfaces());
-    const joined = toolSurfaces.map((surface) => surface.text).join("\n");
-    expect(joined).toContain("emit_card");
-    expect(joined).toContain("check_change");
-    expect(joined).toContain("show_merge_card");
-    expect(joined).toContain("note_progress");
-    expect(joined).toContain("lint_panel");
-
-    // First mate keeps its tools whole even if commands mode is active.
-    const fmTools = buildFirstmateSystemPrompt("pi");
-    const fmUnderCommands = withAppToolWords("commands", () => buildFirstmateSystemPrompt("pi"));
-    expect(fmUnderCommands).toBe(fmTools);
-    expect(fmUnderCommands).toContain("emit_card");
   });
 });

@@ -48,7 +48,7 @@ import type { WorkspaceService } from "../../src/core/workspace/workspaceService
 import { AdmissionClock } from "./admissionClock";
 import { readContexts } from "./contextReader";
 import { freshDatabase as openInMemoryDatabase } from "./database";
-import { FAKE_CONTROL_PROFILE, fakeBinding, fakeSessionFactory } from "./fakeSession";
+import { FAKE_CONTROL_PROFILE, fakeBinding, fakeSessionFactory, heldTools } from "./fakeSession";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -361,8 +361,6 @@ export function setup(
     /** A Claude seat factory's open beside the Pi one (the seat seam); absent = none. */
     claudeSeat?: (spec: SessionSpec) => Promise<ModelSession>;
     piSeat?: (spec: SessionSpec) => Promise<ModelSession>;
-    /** Which backends serve commands in place of tools; absent, none does. */
-    appToolCommands?: ConstructorParameters<typeof FirstmateAgent>[0]["appToolCommands"];
     /** The home's captain-turn level, as its settings file names it; absent = medium. */
     captainThinking?: ConstructorParameters<typeof FirstmateAgent>[0]["captainThinking"];
     /** Where the seat records a typed cut-off on its account. */
@@ -485,7 +483,6 @@ export function setup(
       ...(options.computerVersions ? { computerVersions: options.computerVersions } : {}),
       inbox: new InboxStore(db),
       settings,
-      ...(options.appToolCommands ? { appToolCommands: options.appToolCommands } : {}),
       ...(options.captainThinking ? { captainThinking: options.captainThinking } : {}),
       onTurnSettled: (outcome) => {
         turns.push(outcome);
@@ -850,7 +847,7 @@ type ToolHandle = {
 };
 
 export function toolsOf(specs: SessionSpec[]): Map<string, ToolHandle> {
-  const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as ToolHandle[];
+  const tools = piToolsOf(heldTools(specs[0])) as unknown as ToolHandle[];
   return new Map(tools.map((tool) => [tool.name, tool]));
 }
 

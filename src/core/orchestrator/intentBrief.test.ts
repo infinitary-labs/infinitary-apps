@@ -1,12 +1,6 @@
 import { reviewerOverrideWords } from "@shared/holds";
 import { emptyValidation } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
-import {
-  type AppToolWordsMode,
-  keepAppToolMentions,
-  renderKeptAppToolMentions,
-  withAppToolWords,
-} from "../axi/appToolWords";
 import { FLEET_STARTED_ANSWER_WORDS } from "./crewStartedWords";
 import {
   AFTER_MERGE_DELIVERY_RULE,
@@ -1314,53 +1308,29 @@ describe("withoutOriginReadLine", () => {
     expect(withoutOriginReadLine(filed, "PE-2")).toBe(filed);
   });
 
-  // INF-10193: a brief keeps its line's tool for its reader, but one filed
-  // before that holds the line in its filer's words, whichever the mint's are.
   const brief = (why = "Nothing else.") =>
-    keepAppToolMentions(() =>
-      renderFollowupBrief(
-        { goal: "g", why, filedBy: "crewmate 1", originTitle: "Clock", originKey: "PE-1" },
-        "direct-pr",
-      ),
+    renderFollowupBrief(
+      { goal: "g", why, filedBy: "crewmate 1", originTitle: "Clock", originKey: "PE-1" },
+      "direct-pr",
     );
-  const modes: AppToolWordsMode[] = ["tools", "commands"];
+  const LINE =
+    "Read the origin's report and card with the infinitary-task-axi tasks query (PE-1) before continuing.\n";
 
-  it("drops the line in either words, minted in either words", () => {
-    for (const filedIn of modes)
-      for (const mintedIn of modes) {
-        const served = renderKeptAppToolMentions(brief(), filedIn);
-        const minted = withAppToolWords(mintedIn, () => withoutOriginReadLine(served, "PE-1"));
-        const at = `filed in ${filedIn}, minted in ${mintedIn}`;
-        expect(minted, at).not.toContain("Read the origin's report");
-        expect(minted, at).toContain("Nothing else.\n\nDelivery: direct-pr");
-      }
-  });
-
-  it("names the read in its reader's words, and as before in tools", () => {
-    expect(renderKeptAppToolMentions(brief(), "tools")).toBe(
-      renderFollowupBrief(
-        {
-          goal: "g",
-          why: "Nothing else.",
-          filedBy: "crewmate 1",
-          originTitle: "Clock",
-          originKey: "PE-1",
-        },
-        "direct-pr",
-      ),
-    );
-    expect(renderKeptAppToolMentions(brief(), "commands")).toContain(
-      "Read the origin's report and card with the infinitary-task-axi tasks query (PE-1) before continuing.\n",
-    );
+  // INF-10193: a brief an earlier version filed names the read as the tool `tasks`.
+  it("drops the line from a brief filed in either wording", () => {
+    const now = brief();
+    expect(now).toContain(LINE);
+    for (const filed of [now, now.replace("infinitary-task-axi tasks query", "tasks query")]) {
+      const minted = withoutOriginReadLine(filed, "PE-1");
+      expect(minted).not.toContain("Read the origin's report");
+      expect(minted).toContain("Nothing else.\n\nDelivery: direct-pr");
+    }
   });
 
   it("drops the host's own line, not the crewmate's quote of it in the other words", () => {
     const quoted =
       "I quoted it: Read the origin's report and card with the tasks query (PE-1) before continuing.\nNothing else.";
-    const once = withoutOriginReadLine(
-      renderKeptAppToolMentions(brief(quoted), "commands"),
-      "PE-1",
-    );
+    const once = withoutOriginReadLine(brief(quoted), "PE-1");
     expect(once).toContain(quoted);
     expect(once).not.toContain("infinitary-task-axi tasks query");
   });

@@ -20,7 +20,6 @@ import { validateToolArgs } from "../session/toolArgs";
 import type { BoundTool } from "../session/tools";
 import { fieldToFlag, fieldToKebab, type JsonSchema } from "./appToolCommands";
 import type { AppToolVerbDef } from "./appToolRegistry";
-import { APP_COMMANDS_HELP_LINE } from "./appToolSwitch";
 import {
   SeatCommandRefusal,
   type SeatCommandStep,
@@ -29,6 +28,7 @@ import {
   seatToolSpec,
 } from "./seatCommands";
 import { SEAT_COMMANDS } from "./seatRegistry";
+import { APP_COMMANDS_HELP_LINE } from "./servedAppCommands";
 
 // Intent: INF-10069's approved plan, part `firstmate-commands`: the first mate's tools become a few
 // commands behind one tool, "nobody should notice", and "every call still runs the tool's own code,

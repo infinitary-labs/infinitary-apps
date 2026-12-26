@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import type { Card } from "@shared/cards";
 import { parseServedInput } from "@shared/servedFrame";
 import { describe, expect, it, vi } from "vitest";
+import { heldTools } from "../../../tests/helpers/fakeSession";
 import {
   finish,
   note,
@@ -202,7 +203,7 @@ describe("FirstmateAgent answer delivery", () => {
       ],
     });
     // Its report puts the card on the stage.
-    await f.crewSpecs[0]?.tools
+    await heldTools(f.crewSpecs[0])
       ?.find((tool) => tool.name === "report")
       ?.run({ text: "The indexer holds the memory.", summary: "Found the indexer." });
     const answer = f.supervisor.cards.openCardsFor(work?.id ?? "")[0]?.id ?? "";
@@ -257,7 +258,7 @@ describe("FirstmateAgent answer delivery", () => {
         .find((card) => card.taskId === work?.id && card.title === "PR 58 merged");
     expect(crewCard()?.awaiting).toBe("close-out");
     expect(noticeOf(f)?.id).toBe(notice);
-    await f.crewSpecs[0]?.tools
+    await heldTools(f.crewSpecs[0])
       ?.find((tool) => tool.name === "report")
       ?.run({ text: "PR 58 merged.", summary: "PR 58 merged." });
     expect(crewCard()?.awaiting).toBeUndefined();
@@ -490,7 +491,7 @@ describe("FirstmateAgent answer delivery", () => {
         { id: "recheck", label: "Check again tomorrow" },
       ],
     });
-    await f.crewSpecs[0]?.tools
+    await heldTools(f.crewSpecs[0])
       ?.find((tool) => tool.name === "report")
       ?.run({ text: "PR 58 merged.", summary: "PR 58 merged." });
     expect(noticeOf(f)).toBeUndefined();
@@ -890,7 +891,7 @@ it("recovers the complete accepted plan through the answer-close wake's task rea
     const handoff = JSON.parse(wake.body.replace("[fm-op] ", ""));
     // The receipt alone was insufficient: follow the read it actually supplies.
     expect(handoff.read).toEqual({ tool: "tasks", arguments: { key: tasks.get(taskId)!.key } });
-    const query = specs[0]!.tools.find((tool) => tool.name === handoff.read.tool)!;
+    const query = heldTools(specs[0]).find((tool) => tool.name === handoff.read.tool)!;
     const result = await query.run(handoff.read.arguments);
     const reads = [result.text!];
     for (const omitted of parseTasksQueryText(result.text!).omitted) {

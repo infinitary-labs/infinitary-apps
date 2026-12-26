@@ -1,4 +1,5 @@
 import { appCommandForTool } from "@core/axi/appToolRegistry";
+import { APP_COMMAND_TOOL_NAME } from "@core/axi/names";
 import { SEAT_COMMAND_TOOL_NAME } from "@core/axi/seatCommands";
 import { seatCommandWords } from "@core/axi/seatRegistry";
 import type { ClaudeCodingBuiltinCall } from "@core/claude/claudeTaskTools";
@@ -70,6 +71,15 @@ export function appCommandLine(
     ? seatCommandWords(call.name)
     : entry && `${entry.command} ${entry.verb}`;
   return words && `${words} --input '${JSON.stringify(call.args).replaceAll("'", "'\\''")}'`;
+}
+
+/** A scripted call as a crewmate whose commands run through its command tool makes it. */
+export function throughCommandTool(call: { name: string; args: Record<string, unknown> }): {
+  name: string;
+  args: Record<string, unknown>;
+} {
+  const command = appCommandLine(call, false);
+  return command ? { name: APP_COMMAND_TOOL_NAME, args: { command } } : call;
 }
 
 /** A Firstmate call in Ollama's native wire shape, for a local-model stand-in. */

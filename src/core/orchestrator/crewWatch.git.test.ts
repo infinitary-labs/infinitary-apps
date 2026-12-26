@@ -26,6 +26,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { heldTools } from "../../../tests/helpers/fakeSession";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import {
   type Forge,
@@ -76,7 +77,7 @@ describe("CrewSupervisor", () => {
       repoId: repo.id,
     });
     await tick();
-    const read = sessionSpecs[0]?.tools.find((tool) => tool.name === "github_read");
+    const read = heldTools(sessionSpecs[0]).find((tool) => tool.name === "github_read");
     if (!read) throw new Error("the crewmate holds no github_read");
     const start = Date.now();
     crewmate.emit({ type: "tool_start", taskId, callId: "call-1", toolName: "github_read" });

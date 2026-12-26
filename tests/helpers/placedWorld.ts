@@ -51,6 +51,7 @@ import { piStubRuntime } from "./piStubRuntime";
 import { type PlacedHome, startPlacedHome } from "./placedHome";
 import { stopPlacedWorld, stops } from "./placedWorldStops";
 import { scratchDir } from "./scratchDirs";
+import { throughCommandTool } from "./scriptedCalls";
 import type { ContractWorld } from "./sessionContract";
 import { untilHolds } from "./traceWait";
 import { moveWorkFolder, olderWorkFolder } from "./workFolderMove";
@@ -138,7 +139,7 @@ function until(holds: () => boolean, what: string): Promise<void> {
   });
 }
 
-/** What the model does on one request: call tools, answer, or answer once a test lets it. */
+/** What the model does on one request: call tools, an app tool through the command tool, answer, or answer once a test lets it. */
 export type Step = (
   | { tools: { name: string; args: Record<string, unknown> }[] }
   | { text: string }
@@ -176,7 +177,7 @@ export function model(steps: Step[] | ((request: StubRequest, index: number) => 
         finishAnthropicStream(res, "end_turn", 3);
         return;
       }
-      for (const [index, tool] of step.tools.entries())
+      for (const [index, tool] of step.tools.map(throughCommandTool).entries())
         writeAnthropicToolUse(res, index, {
           id: `toolu_${request.n}_${index}`,
           name: tool.name,

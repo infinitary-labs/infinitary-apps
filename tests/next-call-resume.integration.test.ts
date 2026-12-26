@@ -6,7 +6,6 @@ import { bridgeFor, forkBefore, withHelpReads } from "../scripts/evals/nextCall.
 import { nextCallOnce } from "../scripts/evals/nextCallLive.ts";
 import type { Entry } from "../scripts/evals/refusalReplay.ts";
 import { projectFolder } from "../scripts/evals/refusalReplayLive.ts";
-import { withAppToolWords } from "../src/core/axi/appToolWords.ts";
 import { resolveClaudeExecutable } from "../src/core/claude/claudeCli.ts";
 import { CLAUDE_MODEL_PROVIDER } from "../src/core/claude/claudeQueryCore.ts";
 import { resetStoreLeasesForTest } from "../src/core/claude/claudeStoreLease.ts";
@@ -183,7 +182,7 @@ const served = (n: number) => {
   };
 };
 
-it("resumes each fork on its own arm's words", async () => {
+it("resumes a fork on the app's commands", async () => {
   const home = scratchDir("next-call-resume-");
   const client = resolveClaudeExecutable() ?? sdkBundledClaudeClient();
   const executable = writeMockClaudeClient(home, {
@@ -197,7 +196,7 @@ it("resumes each fork on its own arm's words", async () => {
 
   api.answer((request, res) => answerText(request, res, "I will read the run's log next."));
   const commandsAt = api.requests.length;
-  const commandsFork = await withHelpReads(forkBefore(entries, "toolu_read", "commands"));
+  const commandsFork = await withHelpReads(forkBefore(entries, "toolu_read"));
   const commands = await nextCallOnce(commandsFork, {
     configDir,
     model: MODEL,
@@ -223,9 +222,7 @@ it("resumes each fork on its own arm's words", async () => {
   expect(resultWords(answered)).toBe(help.trim());
   expect(asCommands.system).not.toContain("mcp__infinitary__");
   expect(asCommands.system).toContain("infinitary-forge-axi");
-  expect(asCommands.system).toContain(
-    withAppToolWords("commands", () => crewmateBackendNote("claude")),
-  );
+  expect(asCommands.system).toContain(crewmateBackendNote("claude"));
   expect(asCommands.tools).not.toContain("mcp__infinitary__note_progress");
   expect(asCommands.tools).not.toContain("mcp__infinitary__github_read");
   expect(asCommands.tools).toContain("Bash");
@@ -235,19 +232,4 @@ it("resumes each fork on its own arm's words", async () => {
   expect(asCommands.told).not.toContain("Environment update");
   expect(asCommands.told).not.toContain(cwd);
   expect(asCommands.told).toContain(`Primary working directory: ${forkCopy}`);
-
-  const toolsAt = api.requests.length;
-  const tools = await nextCallOnce(forkBefore(entries, "toolu_read", "tools"), {
-    configDir,
-    model: MODEL,
-    scratch: join(home, "fork-tools"),
-    client: box,
-  });
-  expect(tools.ended).toBe("answered");
-  const asTools = served(toolsAt);
-  expect(asTools.system).toContain("mcp__infinitary__");
-  expect(asTools.tools).toContain("mcp__infinitary__github_read");
-  expect(asTools.tools).toContain("mcp__infinitary__note_progress");
-  expect(asTools.told).not.toContain("Environment update");
-  expect(asTools.told).not.toContain(cwd);
 });

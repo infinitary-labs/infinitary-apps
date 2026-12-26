@@ -28,6 +28,7 @@ import {
 import { computerSelectors } from "./accountSelectors";
 import { claimedPort } from "./claimedPort";
 import { freshDatabase } from "./database";
+import { heldTools } from "./fakeSession";
 import { scratchDir } from "./scratchDirs";
 import {
   CONTRACT_TOOL,
@@ -87,7 +88,7 @@ const lookUpThere = crewmateTool({
  * crew carries among a crewmate's callbacks (`crewToolHooks.ts`).
  */
 function callbacksOf(spec: SessionSpec): CrewmateToolDelegate {
-  const tool = spec.tools.find((each) => each.name === CONTRACT_TOOL);
+  const tool = heldTools(spec).find((each) => each.name === CONTRACT_TOOL);
   return {
     ...spec.callbacks,
     ...(spec.actionGate ? { actionGate: spec.actionGate } : {}),

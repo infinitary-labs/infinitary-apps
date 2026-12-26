@@ -466,6 +466,14 @@ export type HostDownloadOutcome = {
 };
 
 /**
+ * How a code editor's replacement ended: `replaced` once the editor read back
+ * as exactly the text, `unverified` when it did not or could not be read, so
+ * it may hold the old text, the new or both, and the host's own stand-in of
+ * two lines holding `0` when the text was empty or a single line.
+ */
+export type HostEditorReplace = "not-an-editor" | "replaced" | "unverified";
+
+/**
  * One task browser page, made by the host (docs/task-browser.md). Effects
  * only: it loads what it is told, reads its accessibility tree, sends real
  * input at a point, and photographs itself. It has its own empty site data,
@@ -500,6 +508,12 @@ export type HostBrowserPage = {
   focus: (target: number, options?: { selectAll?: boolean }) => Promise<void>;
   /** Text typed into whatever has focus, as a person's typing would arrive. */
   insertText: (text: string) => Promise<void>;
+  /**
+   * Replace everything a code editor holds, named by the element it takes
+   * input through, and read it back (docs/task-browser.md, "A code editor").
+   * Nothing is done to an element that is not one.
+   */
+  replaceEditor: (target: number, text: string) => Promise<HostEditorReplace>;
   press: (key: BrowserKey) => Promise<void>;
   scroll: (direction: "up" | "down" | "top" | "bottom") => Promise<void>;
   /**

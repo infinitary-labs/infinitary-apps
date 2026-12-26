@@ -26,6 +26,19 @@ function optionsOf(browser: Browser, options: readonly string[]): string {
 }
 
 /**
+ * Refuse an action whose code editor did not read back as the text entered
+ * (docs/task-browser.md, "A code editor"). `stopped` says what was not done after it.
+ */
+function unconfirmed(browser: Browser, entry: RefEntry, stopped = ""): BrowserAnswer {
+  // i18n-exempt: the last action's line, which every action words in English for the crewmate's answers
+  browser.did = `could not confirm the text in ${nameOf(entry)}`;
+  // i18n-exempt: a command answer served to the crewmate, not shown to a person
+  return refused(
+    `${stopped}Could not confirm the text in ${labelOf(entry)}: this code editor did not read back as exactly what was asked, so it may hold the old text, the new text or a mix. Clearing it or entering a single line first enters 0 on two lines as a test, and those may be left in it too. Check what the page shows, and save or send nothing from it until it is right.`,
+  );
+}
+
+/**
  * A crewmate's actions on its task's page (docs/task-browser.md, "What a
  * crewmate does on a page"): click, type, choose, press, scroll, hover,
  * fill, drag and attach a file, each with real input at a control's place,
@@ -179,9 +192,11 @@ export class PageActions {
                 browser,
                 `Stopped after filling ${filled} fields: ${labelOf(field.entry)} is no longer visible.`,
               );
-            await page.focus(field.entry.target, { selectAll: true });
-            if (field.text) await page.insertText(field.text);
-            else await page.press("Backspace");
+            if (!(await this.enter(page, field.entry.target, field.text))) {
+              // i18n-exempt: a command answer served to the crewmate, not shown to a person
+              const stopped = `Stopped after filling ${filled} of ${fields.length} fields. `;
+              return unconfirmed(browser, field.entry, stopped);
+            }
             refs.noteTyped(field.entry.target, field.text);
             filled++;
           }
@@ -234,9 +249,9 @@ export class PageActions {
             refs.noteTyped(target.target, text);
           });
           if (!clicked) return gone();
-          await page.focus(target.target, { selectAll: true });
-          if (text) await page.insertText(text);
-          else await page.press("Backspace");
+          if (!(await this.enter(page, target.target, text)))
+            // i18n-exempt: a command answer served to the crewmate, not shown to a person
+            return unconfirmed(browser, target, input.submit ? "Enter was not pressed. " : "");
           if (input.submit) await page.press("Enter");
           lead = text
             ? `Typed into ${labelOf(target)}${input.submit ? " and pressed Enter" : ""}.`
@@ -355,6 +370,20 @@ export class PageActions {
       await page.click({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
       return true;
     });
+  }
+
+  /**
+   * Replace what a field holds with `text`, or clear it with none. False when
+   * a code editor did not read back as exactly that; an ordinary field shows
+   * what it holds in the outline the answer reads next.
+   */
+  private async enter(page: HostBrowserPage, target: number, text: string): Promise<boolean> {
+    const editor = await page.replaceEditor(target, text);
+    if (editor !== "not-an-editor") return editor === "replaced";
+    await page.focus(target, { selectAll: true });
+    if (text) await page.insertText(text);
+    else await page.press("Backspace");
+    return true;
   }
 
   /**

@@ -931,9 +931,8 @@ A failed batch still needs a repair.
   It counts only while that work goes in by itself:
   that task's change,
   its own or another's pull request at the version its approval covered,
-  had a merge approval at one of its versions and goes into the branch this change goes into (either one stacked on another task's branch goes where that task's change goes,
-  merged or not:
-  `workEndsIn`),
+  had a merge approval at one of its versions and goes into the branch this change goes into,
+  where a request stacked on another task's branch goes where that task's change goes, merged or not (`workEndsIn`),
   the task did not close without its work merging,
   and the version carries no earlier version of this change.
   Any other work under the approved head goes in with it, so its paths count as the approved change's own.

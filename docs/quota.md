@@ -105,10 +105,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ### Claude's wait
 
-A 429 waits the longer of ten minutes and its Retry-After, read as whole seconds or as an HTTP date and capped at 24 hours (`claudeRateLimitWaitMs`); a missing, past or unreadable Retry-After waits ten minutes.
+A 429 or a 403 waits the longer of ten minutes and its Retry-After, read as whole seconds or as an HTTP date and capped at 24 hours (`claudeRateLimitWaitMs`); a missing, past or unreadable Retry-After waits ten minutes.
 The deadline is saved on the account's own registry row on that computer (`AccountRecord.quotaWait`, with the login it was given under), so an app start reads it and asks nothing before it.
-Until then the row keeps its last windows with their age and the reason `rate_limited`.
-A changed login ends the wait (`AccountVault`'s login change), a reading Claude answers clears it, the first tick after it ends removes it from the row, and a 429 never starts a renewal.
+Until then the row keeps its last windows with their age and the reason `rate_limited`, or `http_403` after a 403, which the saved wait names (`QuotaWait.reason`) so a restart does not call it a rate limit.
+A 403 never shortens a longer wait already standing, such as when a person rechecks inside a 429's hour.
+A changed login ends the wait (`AccountVault`'s login change), a reading Claude answers clears it, the first tick after it ends removes it from the row, and neither a 429 nor a 403 starts a renewal.
 
 ### A rejected sign-in is held
 
@@ -135,7 +136,7 @@ Only a held row counts this way (a stale Claude row with a `renewal_*` reason ot
 The routing record names such a reading as held with when it was measured (`heldReadingAt` on the candidate, and an account pick's reason line with its age), the first mate's allowance line says the same (`quotaContextLine`), and a served turn releases the hold as above.
 `src/core/routing/heldClaudeReading.test.ts` replays INF-8795's readings, and `heldClaudeReading.property.test.ts` checks the rule and that the home and a computer that runs work pick alike.
 The hold is not saved, since saving it would mean saving a fingerprint of the access token: after an app start the first tick sends the sign-in once more.
-Each account keeps its own hold and wait, the home and every computer that runs work alike, and a 403 stays an ordinary failure asked again after five minutes.
+Each account keeps its own hold and wait, the home and every computer that runs work alike, and a 403 neither holds the sign-in nor renews it; it waits as "Claude's wait" above says.
 `src/core/quota/claudeHold.test.ts` replays a recorded morning of rejected and limited asks, and a recorded evening of a held account its timer renews, and `claudeHold.property.test.ts` checks these rules, the timer's included, over seeded sequences.
 
 ## Allowances read while work runs and on a press

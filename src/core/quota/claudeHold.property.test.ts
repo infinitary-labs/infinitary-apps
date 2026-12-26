@@ -11,6 +11,7 @@ import type { QuotaResponse } from "./http";
 //    person rechecked) or an app start.
 // 3. No request goes out for an account before its saved deadline, across restarts, except a
 //    person's Recheck, which the captain chose to let ask once per press.
+//    A 403 saves a deadline too, by the later ask to wait after a 403 as after a 429.
 // 4. Only a 401 starts a renewal or a hold: after any other answer the account is asked again
 //    once its interval or Claude's wait is over; and a missing reading never shows as zero.
 // INF-8807 part 1, approved by the captain at a 30-minute interval, adds the renewal timer:
@@ -49,8 +50,12 @@ function random(seed: number) {
 /** How Claude answers an account's requests from now on. */
 type Mode =
   | { kind: "ok"; usedPercent: number }
-  | { kind: "status"; status: 401 | 403 | 500 }
-  | { kind: "limited"; retryAfter: { seconds: number } | { dateIn: number } | "none" };
+  | { kind: "status"; status: 401 | 500 }
+  | {
+      kind: "limited";
+      status: 403 | 429;
+      retryAfter: { seconds: number } | { dateIn: number } | "none";
+    };
 
 type Step =
   | { kind: "tick"; advance: number }
@@ -69,9 +74,10 @@ function modeOf(next: () => number): Mode {
   const roll = next();
   if (roll < 0.3) return { kind: "ok", usedPercent: pick(next, [0, 20, 55, 99]) };
   if (roll < 0.6) return { kind: "status", status: 401 };
-  if (roll < 0.7) return { kind: "status", status: pick(next, [403, 500] as const) };
+  if (roll < 0.65) return { kind: "status", status: 500 };
   return {
     kind: "limited",
+    status: pick(next, [403, 429, 429] as const),
     retryAfter: pick(next, [
       { seconds: 0 },
       { seconds: 120 },
@@ -122,10 +128,10 @@ function respond(mode: Mode, at: number): QuotaResponse {
       json: { five_hour: { utilization: mode.usedPercent, resets_at: "2099-01-01T00:00:00Z" } },
     };
   if (mode.kind === "status") return { status: mode.status };
-  if (mode.retryAfter === "none") return { status: 429 };
-  if ("seconds" in mode.retryAfter)
-    return { status: 429, retryAfter: String(mode.retryAfter.seconds) };
-  return { status: 429, retryAfter: new Date(at + mode.retryAfter.dateIn * 1000).toUTCString() };
+  const { status } = mode;
+  if (mode.retryAfter === "none") return { status };
+  if ("seconds" in mode.retryAfter) return { status, retryAfter: String(mode.retryAfter.seconds) };
+  return { status, retryAfter: new Date(at + mode.retryAfter.dateIn * 1000).toUTCString() };
 }
 
 /** Claude's wait as the rule states it: the longer of ten minutes and Retry-After, at most a day. */
@@ -243,9 +249,11 @@ async function run(
         if (!forced && wait && wait.login === login)
           expect(now, `${id} asked inside Claude's wait`).toBeGreaterThanOrEqual(wait.until);
         if (request.status === 401) rejected.set(id, { token: request.token, released: false });
-        if (request.status === 429) {
-          const mode = modes.get(id) as Mode;
-          deadline.set(id, { until: now + waitOf(mode), login });
+        if (request.status === 429 || request.status === 403) {
+          const until = now + waitOf(modes.get(id) as Mode);
+          // A 403 never shortens a longer wait already standing.
+          const longer = request.status === 403 && wait?.login === login && wait.until > until;
+          if (!longer) deadline.set(id, { until, login });
         } else if (request.status === 200) deadline.delete(id);
       }
       // Rule 4: only a 401 renews.

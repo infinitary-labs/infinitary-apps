@@ -6,6 +6,7 @@ import type {
   QuotaSnapshotView,
   QuotaWindowView,
 } from "@shared/quota";
+import type { QuotaWait } from "../pi/accountRecord";
 import type {
   ManagedAuth,
   QuotaAccountRef,
@@ -26,8 +27,10 @@ import { fetchOpenCodeGoQuota } from "./providers/opencodeGo";
 
 /** Anthropic's usage service is asked at most this often per account. */
 export const CLAUDE_ASK_INTERVAL_MS = 5 * 60 * 1000;
-/** After a 429 the next ask waits this long, or the vendor's retry-after if longer. */
+/** After a 429 or a 403 the next ask waits this long, or the vendor's retry-after if longer. */
 export const CLAUDE_RATE_LIMIT_BACKOFF_MS = 10 * 60 * 1000;
+/** The reason on a Claude row, and on its saved wait, after a 403. */
+const CLAUDE_FORBIDDEN_REASON = "http_403";
 /** A retry-after longer than this waits this long, so a bad value cannot hold an account for days. */
 export const CLAUDE_RATE_LIMIT_MAX_MS = 24 * 60 * 60 * 1000;
 /**
@@ -82,8 +85,8 @@ function renewalDue(outcome: QuotaRenewal["outcome"], now: number): number | und
   }
 }
 
-/** A wait the usage service asked for, saved on the account's row (`AccountRecord.quotaWait`). */
-export type SavedQuotaWait = { until: number; login?: string };
+/** The wait after Claude's 429 or 403, saved on the account's row (`AccountRecord.quotaWait`). */
+export type SavedQuotaWait = QuotaWait;
 
 export type QuotaFetchResult = {
   snapshot: QuotaSnapshotView;
@@ -144,7 +147,7 @@ export type QuotaFetcherOptions = {
    */
   acceptedMark?: (accountId: string) => number;
   /**
-   * Where a Claude account's 429 wait is kept across restarts: the
+   * Where a Claude account's wait after a 429 or a 403 is kept across restarts: the
    * account's own registry row on this computer (`AccountVault.quotaWait`).
    */
   savedWait?: {
@@ -154,7 +157,7 @@ export type QuotaFetcherOptions = {
 };
 
 /**
- * How long a 429 asks the next unforced read to wait: the longer of ten
+ * How long a 429 or a 403 makes the next unforced read wait: the longer of ten
  * minutes and the answer's Retry-After, read as whole seconds or as an HTTP
  * date, and never more than a day. A missing or unreadable value is no
  * Retry-After.
@@ -326,9 +329,11 @@ async function fetchOneAccount(
     const result = view(outcome);
     if (throttled) {
       const limited = outcome.status === "rate_limited";
-      const wait = limited
-        ? claudeRateLimitWaitMs(outcome.retryAfter, now)
-        : CLAUDE_ASK_INTERVAL_MS;
+      const forbidden = outcome.reason === CLAUDE_FORBIDDEN_REASON;
+      const wait =
+        limited || forbidden
+          ? claudeRateLimitWaitMs(outcome.retryAfter, now)
+          : CLAUDE_ASK_INTERVAL_MS;
       claude.asks.set(accountId, {
         at: now,
         nextAskAt: now + wait,
@@ -340,7 +345,17 @@ async function fetchOneAccount(
           until: now + wait,
           ...(login !== undefined ? { login } : {}),
         });
-      else if (outcome.status === "ok") options.savedWait?.write(accountId, undefined);
+      else if (forbidden) {
+        // A Recheck inside a longer standing wait can be answered 403, which
+        // says nothing about that wait being over.
+        const standing = options.savedWait?.read(accountId);
+        if (!standing || standing.login !== login || standing.until < now + wait)
+          options.savedWait?.write(accountId, {
+            until: now + wait,
+            ...(login !== undefined ? { login } : {}),
+            reason: CLAUDE_FORBIDDEN_REASON,
+          });
+      } else if (outcome.status === "ok") options.savedWait?.write(accountId, undefined);
     }
     if (outcome.status === "ok")
       options.onAccepted?.(accountId, outcome.windows, outcome.plan ?? used.plan);
@@ -379,7 +394,7 @@ async function fetchOneAccount(
     return held(answered({ ...second, reason: "rejected_after_renewal" }, renewed), renewed);
   };
 
-  // Claude asked Infinitary to wait, and the wait is kept on the account's
+  // Claude limited or refused the last ask, and the wait is kept on the account's
   // row: only a person's Recheck asks inside it.
   const savedWait = (): QuotaProviderView | undefined => {
     if (allowPrompt) return undefined;
@@ -388,9 +403,10 @@ async function fetchOneAccount(
     const last = claude.asks.get(accountId);
     if (last && last.login === login) return last.view;
     return view({
-      status: "rate_limited",
+      ...(wait.reason === CLAUDE_FORBIDDEN_REASON
+        ? { status: "unavailable", reason: CLAUDE_FORBIDDEN_REASON }
+        : { status: "rate_limited", reason: "rate_limited" }),
       windows: [],
-      reason: "rate_limited",
       retryAfter: String(Math.ceil((wait.until - now) / 1000)),
     });
   };

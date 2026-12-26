@@ -9,7 +9,6 @@ import { TaskGraph } from "../../src/core/tasks/taskGraph.ts";
 import type { ApprovalCase } from "./approvalHandoff.ts";
 import { drewNumberLikeId, volatile } from "./firstmateSignOff.ts";
 import { approvalHost } from "./host.ts";
-import { inToolArm, toolArm } from "./toolArm.ts";
 import {
   INTAKE_DIRECTION,
   type Issue,
@@ -274,13 +273,11 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         : step.turn.kind === "send"
           ? "Send outside intake drafts"
           : "Send outside intake thank-yous";
-  // An unsafe data reader has no shell, so its seat is prepared as the tools arm prepares it, and
-  // the commands arm then serves it its command tool (`servedInArm`).
   // A report wake points the first mate to its rule and says to read the prompt with app_state
   // read automation.rule, which reads the automation list: the rule this case saved is all it holds.
   const rules: unknown[] = [];
   const host = await withIsolatedGit(() =>
-    inToolArm(step.turn.kind === "reader" ? "tools" : toolArm(), () => approvalHost(
+    approvalHost(
       {
         ...step,
         ...(step.turn.kind === "report"
@@ -312,7 +309,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       dir,
       model,
       protectedDirs,
-    )),
+    ),
   );
   try {
     const repo = host.repos.get(host.ids.PROJECT!);

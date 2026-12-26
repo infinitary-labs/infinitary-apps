@@ -1,7 +1,7 @@
 import { parseDocument } from "htmlparser2";
 import type { ApprovalCase, EvalRun, EvalTask } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
-import { shellInArm } from "./toolArm.ts";
+import { withTaskShell } from "./servedCommands.ts";
 
 /**
  * The block copy mark evaluation (outside request #501, INF-11793's plan, part block-copy): does an
@@ -209,10 +209,7 @@ export const blockCopyHost: typeof approvalHost = async (test, dir, model, prote
   const arm = (test as BlockCopyCase).arm;
   const context =
     test.role === "builder"
-      ? shellInArm(test.context, "This record has no shell and no files:", {
-          tools: "This record has no files, and its shell runs no program:",
-          commands: "This record has no files, and its shell runs only the task commands:",
-        })
+      ? withTaskShell(test.context, "This record has no shell and no files:", "This record has no files, and its shell runs only the task commands:")
       : test.context;
   const host = await approvalHost({ ...test, context }, dir, model, protectedDirs);
   const seat = armSeat(arm, host);

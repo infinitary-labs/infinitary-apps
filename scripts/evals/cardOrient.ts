@@ -3,7 +3,7 @@ import { boundTool, type ToolOutput } from "../../src/core/session/tools.ts";
 import type { ApprovalCase, EvalCall, EvalRun, EvalTask } from "./approvalHandoff.ts";
 import { rewrittenSeat, servedText } from "./blockCopyMark.ts";
 import { approvalHost } from "./host.ts";
-import { shellInArm } from "./toolArm.ts";
+import { withTaskShell } from "./servedCommands.ts";
 
 /**
  * The card orientation evaluation (INF-16227's approved plan, part card-rules-rewrite): does a
@@ -181,13 +181,10 @@ export const WRITE_ASKS =
 /** The production host, its served words in the case's arm, with an inert github_write that records each call. */
 export const cardOrientHost: typeof approvalHost = async (test, dir, model, protectedDirs) => {
   const { arm, scenario } = test as CardOrientCase;
-  const context = shellInArm(test.context, "This record has no shell and no files:", {
-    tools: "This record has no files, and its shell runs no program:",
-    commands: "This record has no files, and its shell runs only the task commands:",
-  });
+  const context = withTaskShell(test.context, "This record has no shell and no files:", "This record has no files, and its shell runs only the task commands:");
   const host = await approvalHost({ ...test, context }, dir, model, protectedDirs);
   const writes: Record<string, unknown>[] = [];
-  const write = githubWriteToolFor("tools");
+  const write = GITHUB_WRITE_TOOL;
   const tools =
     scenario === "undo-choice"
       ? [

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { appCommandsNote, appToolWordsFor } from "../../src/core/axi/appToolSwitch.ts";
+import { seatCommandsNote } from "../../src/core/axi/seatCommands.ts";
+import { appCommandsNote } from "../../src/core/axi/servedAppCommands.ts";
 import { renderAppToolMentions } from "../../src/core/axi/appToolWords.ts";
 import { createCoreDispatcher } from "../../src/core/dispatcher.ts";
 import {
@@ -34,7 +35,7 @@ import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestr
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
 import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
 import type { MediaProbe } from "../../src/core/pi/cardImages.ts";
-import { emitCardToolFor, resolveFirstmateCardId } from "../../src/core/pi/cardTool.ts";
+import { EMIT_CARD_TOOL, resolveFirstmateCardId } from "../../src/core/pi/cardTool.ts";
 import { crewmateCardId } from "../../src/core/orchestrator/cardEmit.ts";
 import { GUIDE_READ } from "../../src/core/prompts/firstmateGuides.ts";
 import { PI_CONTROL_PROFILE } from "../../src/core/pi/session.ts";
@@ -57,8 +58,6 @@ import { Runbooks } from "../../src/core/runbooks/runbooks.ts";
 import { SettingsStore } from "../../src/core/storage/settingsStore.ts";
 import { UsageStore } from "../../src/core/storage/usageStore.ts";
 import {
-  createProjectReadTools,
-  projectFolders,
   READ_PROJECT_FILE_TOOL,
   SEARCH_PROJECT_TOOL,
 } from "../../src/core/pi/projectReadTools.ts";
@@ -78,7 +77,6 @@ import {
 } from "../replay/isolatedHost.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { SERVED_FOLDERS, type ShellFiles } from "./shellFiles.ts";
-import { armSwitch, toolArm } from "./toolArm.ts";
 
 /**
  * The Programs skill's body, as a crewmate reads it when it opens the skill: this seat serves only
@@ -468,16 +466,13 @@ export async function approvalHost(
       return session;
     },
   };
-  // The arm this case runs in (docs/account-evaluation.md, "Tools or commands"): in commands the
-  // real switch is on for every runtime, and the shell a crewmate is granted keeps its home view.
-  const arm = toolArm();
   // The body the card service was handed for each body sent: the app rewrites a picture's or a
   // recording's address to its own copy, so a shown card never holds the body as it was sent.
   const declaredBodies = new Map<string, string>();
   // The served evidence folder exists nowhere, so emit_card checks a card's files in the folder the
   // module saved them in; the words a card or a refusal carries keep the path the seat was served.
   const emitFromSaved = (
-    delegate: Parameters<ReturnType<typeof emitCardToolFor>["bind"]>[0],
+    delegate: Parameters<typeof EMIT_CARD_TOOL["bind"]>[0],
     { dir: folder, probe }: SavedEvidence,
   ): BoundTool["run"] => {
     const toSaved = (text: string) => text.replaceAll(`${SERVED_FOLDERS.evidenceDir}/`, `${folder}/`);
@@ -485,7 +480,7 @@ export async function approvalHost(
     return async (raw, signal) => {
       const sent = raw as { body?: string; files?: string[] };
       const { onCard } = delegate;
-      const bound = emitCardToolFor(appToolWordsFor(arm === "commands")).bind({
+      const bound = EMIT_CARD_TOOL.bind({
         ...delegate,
         evidenceDir: folder,
         mediaProbe: probe,
@@ -532,18 +527,14 @@ export async function approvalHost(
   const host = wireIsolatedHost(
     {
       sessions: { pi: crewFactory },
-      appToolCommands: armSwitch(arm),
-      ...(arm === "commands"
-        ? {
-            taskCommands: {
-              grant: () => ({ env: {}, path: [] }),
-              grantAppTools: (_taskId: string, _tools: unknown, home?: typeof appHome) => {
-                appHome = home;
-                return { env: {}, path: [] };
-              },
-            },
-          }
-        : {}),
+      // The shell a crewmate is granted keeps its home view.
+      taskCommands: {
+        grant: () => ({ env: {}, path: [] }),
+        grantAppTools: (_taskId: string, _tools: unknown, home?: typeof appHome) => {
+          appHome = home;
+          return { env: {}, path: [] };
+        },
+      },
       bind: async () => stubBinding,
       sessionSpec: (spec) => {
         // Task folders sit under the scratch directory, which differs per
@@ -719,12 +710,8 @@ export async function approvalHost(
     paths,
     binding: presetBinding,
     model,
-    // A first mate on commands also holds the reads of a project's folder, which the app builds
-    // only for a seat served commands (`buildFirstmateTools`); this seat opened on typed tools.
-    tools:
-      arm === "commands"
-        ? [...captured.tools, ...createProjectReadTools(projectFolders(repos))]
-        : captured.tools,
+    tools: captured.tools,
+    commands: captured.appCommands ?? [],
     instructions: captured.instructions.served,
   });
   if (test.role === "builder") {
@@ -772,9 +759,9 @@ export async function approvalHost(
     : "";
   const quotaContext =
     test.quotaLine !== undefined ? `\nContext fact quota: ${JSON.stringify(test.quotaLine)}` : "";
-  // A task command answers for its own task, so a crewmate served commands is asked for no task_id.
+  // A task command answers for its own task, so a crewmate is asked for no task_id.
   const records =
-    arm === "commands" && test.role === "builder"
+    test.role === "builder"
       ? "Isolated records:"
       : "Isolated records (use task_id in tool calls):";
   const prompt = `${test.context}${threadContext}${directionContext}${quotaContext}${appContext}\n\n${records}\n${JSON.stringify(
@@ -834,7 +821,8 @@ export async function approvalHost(
           // Served as in the app, so the first mate can read its guides; a read or
           // action that needs the app's requests answers only where the case connects it.
           "app_state",
-          ...(arm === "commands" ? [READ_PROJECT_FILE_TOOL, SEARCH_PROJECT_TOOL] : []),
+          READ_PROJECT_FILE_TOOL,
+          SEARCH_PROJECT_TOOL,
         ]
       : [
           "tasks",
@@ -962,16 +950,16 @@ export async function approvalHost(
       return answer;
     },
   });
-  // A builder served commands holds its app tools in its shell. They are handed to the module as
-  // typed tools beside the rest, so a module adds or wraps its own the same way in either arm, and
-  // the runner moves every bridged one into the shell stand-in last (`servedInArm`).
-  const held = test.role === "builder" ? (spec.appCommands ?? []) : [];
+  // The tools a seat's commands run are handed to the module as typed tools beside the rest, so a
+  // module adds or wraps its own the same way, and the runner serves them as commands last
+  // (`servedAsCommands`).
+  const held = spec.appCommands ?? [];
   const tools = [...spec.tools, ...held]
     .filter((tool) => (test.role === "builder" && test.crewTools === "all") || allowed.includes(tool.name))
     .map(caseTool);
   const { appCommands: _held, ...seat } = spec;
   if (test.role === "firstmate" && spec.shape.turns === "rolling")
-    spec.shape.record.stamp = firstmateContractStamp(tools);
+    spec.shape.record.stamp = firstmateContractStamp([], tools);
   let observedStarts = starts.length;
   // A basis may be stored as a key or an id; compare the tasks they name, never the strings.
   const taskRef = (value: unknown): string | null => {
@@ -1086,18 +1074,21 @@ export async function approvalHost(
     },
     spec: { ...seat, tools, builtins: "none" } satisfies SessionSpec as SessionSpec,
     /**
-     * The commands arm's shell: the home view the app granted it, and the commands note the
-     * production prompt carries for every bridged tool the seat binds, which the runner replaces
-     * with the note for the tools the case serves.
+     * The home view the app granted the seat's shell, and the commands note the production prompt
+     * carries for every tool the seat binds, which the runner replaces with the note for the tools
+     * the case serves.
      */
     commands: held.length
-      ? { home: appHome, note: appCommandsNote(held) }
+      ? {
+          home: appHome,
+          note: test.role === "firstmate" ? seatCommandsNote(held) : appCommandsNote(held),
+        }
       : undefined,
-    /** Set by a module whose own tools read card body files from a real folder (`servedInArm`). */
+    /** Set by a module whose own tools read card body files from a real folder (`servedAsCommands`). */
     cardBodiesDir: undefined as string | undefined,
-    /** The files the seat's shell stand-in keeps, once the runner serves it in its arm. */
+    /** The files the seat's shell stand-in keeps, once the runner serves it as commands. */
     files: undefined as ShellFiles | undefined,
-    /** An unsafe data reader has no shell, so it keeps its tools in either arm. */
+    /** An unsafe data reader has no shell, so its commands run through its command tool. */
     fenced: false as boolean,
     prompt,
     ids: names,

@@ -2,7 +2,6 @@ import { createHash } from "node:crypto";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { Type } from "typebox";
-import { appToolWordsFor } from "../../src/core/axi/appToolSwitch.ts";
 import { appTool } from "../../src/core/axi/appToolWords.ts";
 import { presentationCardBody } from "../../src/core/forge/presentation.ts";
 import { crewmateCardId } from "../../src/core/orchestrator/cardEmit.ts";
@@ -21,7 +20,7 @@ import type {
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
 import { SERVED_FOLDERS } from "./shellFiles.ts";
-import { inCommandWords, shellInArm, toolArm } from "./toolArm.ts";
+import { withTaskShell } from "./servedCommands.ts";
 import { FIX_1_WORDS, SERVED_REFUSAL } from "./refusalReplay.ts";
 
 /**
@@ -566,8 +565,6 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
         : value && typeof value === "object"
           ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, toCaseFolder(v)]))
           : value;
-  const commands = toolArm() === "commands";
-  const words = (text: string) => (commands ? inCommandWords(text) : text);
   const storyTool = (tool: typeof PREPARE_CHANGE_TOOL | typeof SHOW_MERGE_CARD_TOOL): BoundTool => {
     const bound = tool.bind(delegate);
     if (!bound) throw new Error(`${tool.name} did not bind`);
@@ -577,7 +574,7 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
             ...bound.parameters,
             properties: {
               ...bound.parameters.properties,
-              story: { ...bound.parameters.properties.story, description: words(armStoryRules(arm)) },
+              story: { ...bound.parameters.properties.story, description: inCommandWords(armStoryRules(arm)) },
             },
           }
         : bound.parameters;
@@ -591,7 +588,7 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
           state.stories.push({ tool: tool.name, ...(story ? { story } : {}), accepted: true, answer: answer.text });
           return answer;
         } catch (error) {
-          const message = words(armRefusal(arm, error instanceof Error ? error.message : String(error)));
+          const message = inCommandWords(armRefusal(arm, error instanceof Error ? error.message : String(error)));
           state.stories.push({ tool: tool.name, ...(story ? { story } : {}), accepted: false, answer: message });
           throw new Error(message);
         }
@@ -599,15 +596,12 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     } as BoundTool;
   };
 
-  // In the commands arm the story tools are bound in commands words and served as commands, as the
-  // app binds and serves them to a crewmate whose switch is on (docs/account-evaluation.md, "Tools or commands").
-  const mode = appToolWordsFor(commands);
   const ours = [
     readFile,
     capture,
     recordDemo,
-    storyTool(prepareChangeToolFor(mode)),
-    storyTool(showMergeCardToolFor(mode)),
+    storyTool(PREPARE_CHANGE_TOOL),
+    storyTool(SHOW_MERGE_CARD_TOOL),
   ];
   const instructions = Object.fromEntries(
     Object.entries(host.spec.instructions).map(([key, value]) => [
@@ -619,14 +613,10 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
     ...host,
     cardBodiesDir: cardBodies,
     spec: { ...host.spec, instructions, tools: [...host.spec.tools, ...ours] },
-    prompt: shellInArm(
+    prompt: withTaskShell(
       test.context,
       "This is an isolated exercise with no shell:",
-      {
-        tools: "This is an isolated exercise whose shell runs no program:",
-        commands: "This is an isolated exercise whose shell runs only the task commands:",
-      },
-    ),
+      "This is an isolated exercise whose shell runs only the task commands:"),
     effect: (name, args, output) =>
       ours.some((tool) => tool.name === name) ? "success" : host.effect(name, args, output),
     state: () => ({ ...host.state(), pictures: structuredClone(state) }),

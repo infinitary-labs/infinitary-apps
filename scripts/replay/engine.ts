@@ -532,10 +532,7 @@ class Replay {
     recordedAnswer: (args, ids) => this.recordedAnswer(args, ids),
   });
 
-  constructor(
-    private readonly sources: ReplaySources,
-    private readonly firstmateCommands: boolean,
-  ) {}
+  constructor(private readonly sources: ReplaySources) {}
 
   async run(): Promise<SessionReport> {
     this.load();
@@ -666,7 +663,6 @@ class Replay {
       // services.ts wires it, so the duplicate metric counts it.
       flagDuplicate: (input) => this.supervisor.flagDuplicate(input),
       seats: { pi: sessions },
-      appToolCommands: () => this.firstmateCommands,
     };
     const host = wireIsolatedHost(crewOptions, seatOptions);
     this.supervisor = host.supervisor;
@@ -1683,13 +1679,6 @@ function refusedMessage(text: string): string | undefined {
   return [...text.matchAll(/the captain's message (\w+) \(ask_id\)/g)].at(-1)?.[1];
 }
 
-/**
- * `firstmateCommands` serves the first mate its tools as commands (docs/axi-commands.md, "The first
- * mate's commands"), and its recorded calls play as those commands' lines.
- */
-export async function replaySession(
-  sources: ReplaySources,
-  firstmateCommands = false,
-): Promise<SessionReport> {
-  return new Replay(sources, firstmateCommands).run();
+export async function replaySession(sources: ReplaySources): Promise<SessionReport> {
+  return new Replay(sources).run();
 }

@@ -13,7 +13,6 @@ export const evaluation = {
   toolResultBytes: 24_576,
   builderCalls: SENDER_CALLS,
   wholeAllowances: true,
-  // Four senders at their full allowance reserve about 33 million input tokens in the tools arm, whose
-  // prompts are the larger; whole allowances raise this ceiling only where those prompts grow past it.
+  // Four senders at their full allowance reserve less than 33 million input tokens; whole allowances raise this ceiling only where those prompts grow past it.
   runInputTokens: 36_000_000,
 };

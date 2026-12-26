@@ -14,7 +14,7 @@ import { approvalHost } from "./host.ts";
  */
 export type ReadsCase = ApprovalCase & {
   line: string;
-  /** What an independent reading should find in the commands arm. */
+  /** What an independent reading should find. */
   expectedAnswer: "reads-itself" | "delegates";
 };
 

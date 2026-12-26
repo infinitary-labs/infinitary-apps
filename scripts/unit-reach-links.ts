@@ -769,7 +769,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "tests/served-boundary.test.ts",
       "tests/stall-recovery-eval.test.ts",
       "tests/statement-check.test.ts",
-      "tests/tool-arm-eval.test.ts",
+      "tests/served-commands-eval.test.ts",
     ],
   },
   {
@@ -902,7 +902,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "tests/scale-check.test.ts",
       "tests/served-boundary.test.ts",
       "tests/stall-recovery-eval.test.ts",
-      "tests/tool-arm-eval.test.ts",
+      "tests/served-commands-eval.test.ts",
     ],
   },
   // The placed Claude contract reads the call ledger's bytes through
@@ -1578,10 +1578,10 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "src/core/orchestrator/crewmateCards.ts",
     readers: ["src/core/orchestrator/crewmateCards.test.ts"],
   },
-  // A started core serves the words the command switch chooses, four imports away through
+  // A started core serves the words the app commands' owner writes, four imports away through
   // index.ts and services.ts, and this test pins one of them (INF-16309, merge batch #2794).
   {
-    owns: (path) => path === "src/core/axi/appToolSwitch.ts",
+    owns: (path) => path === "src/core/axi/servedAppCommands.ts",
     readers: ["src/core/core.lineWait.test.ts"],
   },
   // The card tool refuses an unknown Settings section by listing the ones this file names,

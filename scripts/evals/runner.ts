@@ -48,13 +48,11 @@ import { type ReachedTool, RecordedRefusal, reachedToolsOf, shellCallOf } from "
 import { approvalHost, refuseOverlap } from "./host.ts";
 import { readOnlyVault } from "./readOnlyVault.ts";
 import {
-  armMismatch,
   commandHelpBytes,
+  commandsMismatch,
   firstUseReads,
-  inToolArm,
-  servedInArm,
-  type ToolArm,
-} from "./toolArm.ts";
+  servedAsCommands,
+} from "./servedCommands.ts";
 import type { ComparisonReceipt } from "./claudeCodeCompareRecords.ts";
 import { type CompareCase, type MeteredPhase, checkCompareRoles, comparedSignIn, comparisonMeter } from "./claudeCodeCompareRuntime.ts";
 import { COMPARE_CLIENT_CHANGED, COMPARE_LIMITS } from "./claudeCodeCompareScore.ts";
@@ -125,8 +123,6 @@ export type Sheet = {
   version: string;
   sourceHash: string;
   module: string;
-  /** How the evaluated crewmates reach the app's tools (docs/account-evaluation.md, "Tools or commands"). */
-  arm: ToolArm;
   roles: Record<Role, AccountModel>;
   limits: Limits;
   /**
@@ -242,8 +238,6 @@ export type Options = {
   approvedHash?: string;
   live?: boolean;
   claudeCrewTurn?: boolean;
-  /** Tools unless named: the arm every case's host is prepared in. */
-  arm?: ToolArm;
 };
 /**
  * Where a seat's sessions open, and what stops a Claude seat's client (`stoppableClient`) when a
@@ -717,8 +711,8 @@ export function evaluationLimits(evaluation: EvaluationModule): Limits {
 }
 
 /**
- * One case's isolated host, prepared in the run's arm. A seat that does not serve its arm (a module
- * whose host ignores it) is refused before any model is called.
+ * One case's isolated host. A seat that does not serve the app's tools as commands (a module whose
+ * host leaves one typed) is refused before any model is called.
  */
 export async function prepareHost(
   evaluation: EvaluationModule,
@@ -728,28 +722,27 @@ export async function prepareHost(
   protectedDirs: readonly string[],
   comparison?: CompareCase,
 ): Promise<EvalHost & { firstUseReads: number; helpBytes: number; ownShell?: BoundTool | undefined }> {
-  const arm = comparison?.seat === "plain" ? "tools" : (options.arm ?? "tools");
-  const host = await inToolArm(arm, () =>
-    evaluation.host(
-      test,
-      dir,
-      { provider: options.roles[test.role].provider, id: options.roles[test.role].model },
-      protectedDirs,
-    ),
+  const host = await evaluation.host(
+    test,
+    dir,
+    { provider: options.roles[test.role].provider, id: options.roles[test.role].model },
+    protectedDirs,
   );
+  // The comparison's plain Claude has none of the app's tools or words.
+  if (comparison?.seat === "plain") return Object.assign(host, { firstUseReads: 0, helpBytes: 0 });
   if (test.role === "firstmate") host.spec = { ...host.spec, tools: host.spec.tools.map(withoutEffects) };
   const original = host.prompt;
-  const served = servedInArm(arm, test.role, host);
+  const served = servedAsCommands(test.role, host);
   if (comparison?.seat === "firstmate") served.prompt = original;
   const own = served.ownShell !== undefined;
-  const mismatch = armMismatch(arm, test.role, served.spec.tools, served.fenced, own);
+  const mismatch = commandsMismatch(test.role, served.spec.tools, served.fenced, own);
   if (mismatch) {
     await host.close();
     throw new Error(mismatch);
   }
   return Object.assign(served, {
-    firstUseReads: firstUseReads(arm, test.role, host),
-    helpBytes: await commandHelpBytes(arm, test.role, host, served),
+    firstUseReads: firstUseReads(test.role, host),
+    helpBytes: await commandHelpBytes(test.role, host, served),
   });
 }
 
@@ -762,9 +755,9 @@ export async function runEvaluation(
   let limits = evaluationLimits(evaluation);
   if (comparison) {
     checkCompareRoles(options.roles);
-    if (options.arm !== "commands" || comparison.cases.length !== evaluation.cases.length ||
+    if (comparison.cases.length !== evaluation.cases.length ||
       limits.providerReruns !== 0 || hash(limits.workspace) !== hash(COMPARE_LIMITS))
-      throw new Error("The Claude comparison needs the commands arm and matched workspace limits without retries");
+      throw new Error("The Claude comparison needs matched workspace limits without retries");
     if (!(await comparisonClientHolds(comparison.client, deps.clientBase?.())))
       throw new Error("The comparison needs its manifest's Claude client, reporting the manifest's version");
   }
@@ -897,7 +890,6 @@ export async function runEvaluation(
     version: options.version,
     sourceHash: options.sourceHash,
     module: evaluation.name,
-    arm: options.arm ?? "tools",
     roles: options.roles,
     limits,
     rerunRoom: {

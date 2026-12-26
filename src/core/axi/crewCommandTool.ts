@@ -373,7 +373,7 @@ export function crewCommandTool(shell: TaskShell, cwd: string): BoundTool {
 
 /** The commands a seat with no task channel holds, and whether it may name files. */
 export type HeldCommands = {
-  /** The typed tools its commands run, as the session would otherwise be served them. */
+  /** The tools its commands run. */
   tools: readonly BoundTool[];
   /**
    * Its command may read a file a flag names, from `cwd`, as the channel's does; an unsafe data

@@ -472,7 +472,14 @@ The first mate answers through the same `CARD_REPLY` shape: `emit_card` under th
 Its `body` and `title` are optional: with the body left out, the call writes `reply` alone through `CardService.replyAs` and the card stays as it is, title included (`onReplyAlone`, `firstmateTools.ts`).
 A required body made the first mate resend a card only to answer under it, and a placeholder body sent beside the answer replaced the card's own (INF-6128).
 A required title made the first mate open every sign-off with a reply alone the command refused before it ran, for want of `--title` (INF-15553).
-Each field's own description says a reply alone leaves it out, and each is short enough to be its placeholder in emit's call template, since that template is all a first mate on commands is served of either rule: body's, once worded past the placeholder's 64 characters, showed as `--body "<body>"`, and a Claude first mate on commands sent the card's body with every sign-off and settle reply, which the host refused (INF-16635).
+Each field's own description says a reply alone leaves it out,
+and each is short enough to be its placeholder in emit's call template,
+since that template is all a first mate is served of either rule:
+body's,
+once worded past the placeholder's 64 characters,
+showed as `--body "<body>"`,
+and a Claude first mate sent the card's body with every sign-off and settle reply,
+which the host refused (INF-16635).
 A call with no body and no `reply` or no `id` is refused naming the fix, and nothing is shown; so is a call with a body and no title.
 A call with no body that names `reads`,
 `sql`,

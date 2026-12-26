@@ -120,10 +120,9 @@ function wholeRules(
 type DescribedTool = Pick<BoundTool, "name" | "description" | "parameters">;
 
 /**
- * Words a tool's description carries only as a command. A first mate on
- * commands reads the close command's help at the moment it would close, and
- * without this sentence it closes a finished answer's task while its note is
- * still up, which one on typed tools, served the same wake, does not.
+ * Words a command's help adds to its tool's description. The first mate reads
+ * the close command's help at the moment it would close, and without this
+ * sentence it closes a finished answer's task while its note is still up.
  */
 // i18n-exempt: served to the first mate in English
 const COMMAND_ONLY_WORDS: Readonly<Record<string, string>> = {

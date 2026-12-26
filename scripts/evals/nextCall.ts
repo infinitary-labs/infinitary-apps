@@ -556,7 +556,7 @@ const TOOL_NAMES_RULE = new RegExp(
 const OUTPUTS_END = "a turn's final text is read as a report only when you made none.";
 
 /**
- * The Claude note as the switch serves it: its outputs named as commands, followed by the line that
+ * A recorded Claude note as the app serves it now: its outputs named as commands, followed by the line that
  * a bash call running only the app's tool commands needs no description, and its rule for full
  * tool names gone.
  */
@@ -571,9 +571,9 @@ function commandsNote(text: string): string {
 }
 
 /**
- * The recorded prompt as the switch serves it: the Claude note in its commands form
- * ({@link commandsNote}), the tools named in {@link inForkCommandWords}, and the command lines the
- * switch serves.
+ * The recorded prompt as the app serves it now: the Claude note in its commands form
+ * ({@link commandsNote}), the tools named in {@link inForkCommandWords}, and the command lines a
+ * crewmate is served.
  */
 export function commandsSystem(system: string, held: readonly HeldAppTool[]): string {
   const text = inForkCommandWords(commandsNote(system));
@@ -582,7 +582,7 @@ export function commandsSystem(system: string, held: readonly HeldAppTool[]): st
 }
 
 /**
- * A `prompt_snapshot` row as the switch would have recorded it. The client resumes a session on
+ * A recorded `prompt_snapshot` row as the app would record it now. The client resumes a session on
  * the system prompt and tool list its snapshot recorded, not on the ones it is handed
  * (docs/claude-client.md), so a commands fork that kept the recorded snapshot would still serve
  * the tools prompt and offer every bridged tool. Each prompt part takes {@link commandsSystem}'s

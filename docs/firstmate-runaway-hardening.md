@@ -163,10 +163,8 @@ about 9,000 tokens at four characters a token.
 Each then summarizes after about the same work as before commands,
 and its smaller start holds on every call;
 a price step stays where it is,
-since it prices the tokens actually sent,
-and a session served tools keeps 300,000,
-the first mate as the floor its own point rises from.
-Four characters a token counts a schema's dense JSON as fewer tokens than a provider does, so the point never falls below where a session served tools would summarize.
+since it prices the tokens actually sent.
+Four characters a token counts a schema's dense JSON as fewer tokens than a provider does, so the point never comes sooner than those tools' own size accounts for.
 A number (150,000, 200,000, 300,000 or 500,000) is a ceiling that wins over price steps (the captain's answer on INF-6693's plan), the same for every session, and the row names the models on the person's accounts that charge more past it (`priceSteps`, Copilot's left out); "Each model's limit" states no rule, so Pi's own trigger applies (`summaryCompaction`).
 The first mate's seat and a crewmate at home read the setting at every prompt,
 so a changed point reaches a conversation already open at its next message;

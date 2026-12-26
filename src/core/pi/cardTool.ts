@@ -511,7 +511,7 @@ function replyAloneReachRefusal(params: EmitCardParams): string | undefined {
 
 /**
  * The refusal of a card with no title. Only the first mate's schema leaves title optional, for
- * its reply alone (INF-15553: a first mate on commands opened every sign-off with a reply alone
+ * its reply alone (INF-15553: a first mate opened every sign-off with a reply alone
  * and no --title, which the command refused before it ran); every crewmate's requires it.
  */
 // i18n-exempt: a refusal served only to the first mate's model

@@ -730,7 +730,7 @@ the prompt's `;` line,
 and a small object's fields given a flag each,
 refused beside its JSON or with a value of the wrong kind and named in the refusal's flag list and help,
 and a `--<flag>-json` value written `@<file>` read from that file;
-`appToolHelp.test.ts` reads every flag's help back for all 27 tools as a crewmate on commands is served them,
+`appToolHelp.test.ts` reads every flag's help back for all 27 tools as a crewmate is served them,
 at every depth,
 concise and `--full`,
 and holds that it gives each field,
@@ -744,7 +744,7 @@ that concise help cuts each description at its first sentence,
 never at the stop of `e.g.` or `i.e.`,
 and names `--full` only when it cut one,
 that each verb's examples are calls its tool's schema check accepts,
-and that the 27 verbs' concise help stays within 0.6 times the typed tools' text;
+and that the 27 verbs' concise help stays within 0.6 times their tools' own text;
 `appToolAnswers.test.ts` holds AXI output shaping for `tasks`,
 `read_workflow`,
 `check_change`,

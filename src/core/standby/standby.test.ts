@@ -238,7 +238,8 @@ function stream(
             channel !== STANDBY_LACKS_ORDER
           ) {
             there.holdFirst = false;
-            while (there.inFlight < 2) await new Promise((resolve) => setTimeout(resolve, 5));
+            // Never `inFlight`: the copy writes a pack in one turn, so another order can come and go between two looks.
+            while (there.mostInFlight < 2) await new Promise((resolve) => setTimeout(resolve, 5));
           }
           there.landed.push(channel);
           answer = await there.keeper.answer(channel as StandbyOrderChannel, order);
@@ -293,12 +294,8 @@ function stream(
 }
 
 /** With no window of its own, it lasts the test's budget on the load clock. */
-function until(check: () => boolean, what: string): Promise<void> {
-  const holds = () => {
-    if (!check()) throw new Error(`timed out waiting for ${what}`);
-  };
-  return vi.waitFor(holds, { interval: 10 });
-}
+const until = (check: () => boolean, what: string): Promise<void> =>
+  vi.waitFor(() => expect(check(), `timed out waiting for ${what}`).toBe(true), { interval: 10 });
 
 const copyOf = (there: Computer) => join(there.workDir, STANDBY_DIR, STANDBY_COPY);
 

@@ -3509,6 +3509,7 @@
 "panelChangeLiveVoiceStyle" = "통화가 들리는 방식";
 "panelChangeModelPins" = "작업 종류별 모델";
 "panelChangeModelsCheck" = "새 모델 확인";
+"panelChangeNewCardSound" = "새 카드 알림음";
 "panelChangeNoDelete" = "패널은 내 것을 절대 삭제하지 않아요. 아무것도 바뀌지 않았어요.";
 "panelChangeNotAsked" = "이 패널 안에서 직접 클릭하거나 키를 누를 때만 설정이 바뀝니다. 아무것도 바뀌지 않았습니다.";
 "panelChangeNotGranted" = "이 패널은 %1$@을(를) 바꿀 수 없습니다. 아무것도 바뀌지 않았습니다.";
@@ -7620,6 +7621,7 @@
 "settingsPlaceWordsDictation" = "음성, 말하기, 마이크, 받아쓰기";
 "settingsPlaceWordsInbox" = "받은편지함, 메모, 명령줄, 터미널";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, 단축키, 키";
+"settingsPlaceWordsNewCardSound" = "차임, 알림, 새 카드";
 "settingsPlaceWordsNotifications" = "알림, 경고, 배너";
 "settingsPlaceWordsPrivateDetails" = "개인정보, 이메일, IP 주소, 키, 화면 공유, 스트리밍, 녹화, 숨기기";
 "settingsPlaceWordsPurge" = "삭제, 지우기, 정리, 디스크 공간";
@@ -8270,7 +8272,20 @@
 "settingsSharingWhatWouldLeave" = "%1$@에서 나가게 될 내용";
 "settingsSoundAmbientMusic" = "앰비언트 음악";
 "settingsSoundAmbientMusicDescription" = "이 컴퓨터에서 재생하는 동안 절차적으로 생성하는 잔잔한 음악이라 반복되지 않아요. 선원들의 작업을 따라 바뀌고, 선장님을 기다리는 일이 있으면 차임이 울려요.";
+"settingsSoundChime" = "차임";
+"settingsSoundChimeBell" = "작은 종";
+"settingsSoundChimeBellDescription" = "작은 종을 한 번 울려요.";
+"settingsSoundChimeDingdong" = "딩동";
+"settingsSoundChimeDingdongDescription" = "유리 음 두 개가 내려가는, 조용한 초인종 같은 소리예요.";
+"settingsSoundChimeDrop" = "부드러운 물방울";
+"settingsSoundChimeDropDescription" = "낮고 둥근 음 하나가 살짝 내려가요.";
+"settingsSoundChimeGlass" = "유리 5도";
+"settingsSoundChimeGlassDescription" = "부드러운 유리 음 두 개가 올라가요.";
+"settingsSoundChimeMarimba" = "마림바";
+"settingsSoundChimeMarimbaDescription" = "빠른 나무 음 세 개가 올라가요.";
 "settingsSoundHeading" = "사운드";
+"settingsSoundNewCard" = "새 카드 알림음";
+"settingsSoundNewCardDescription" = "앱 창이 열려 있는 동안 새 카드가 도착할 때마다 짧은 차임을 울려요. 창을 최소화했거나 다른 창 뒤에 있어도 울려요.";
 "settingsSoundOwn" = "나만의 음악";
 "settingsSoundOwnDescribe" = "직접 설명하기";
 "settingsSoundOwnDescription" = "원하는 음악을 설명하면 일등항해사가 앱의 악기로 연주할 스타일로 만들어 내 스타일 아래에 둡니다.";

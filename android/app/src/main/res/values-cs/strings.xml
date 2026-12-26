@@ -4352,6 +4352,7 @@
     <string name="panelChangeLiveVoiceStyle">Jak zní hovory</string>
     <string name="panelChangeModelPins">Který model používá každý druh úkolu</string>
     <string name="panelChangeModelsCheck">Vyhledat nové modely</string>
+    <string name="panelChangeNewCardSound">Zvuk pro nové karty</string>
     <string name="panelChangeNoDelete">Panel nikdy nic vašeho nemaže. Nic se nezměnilo.</string>
     <string name="panelChangeNotAsked">Nastavení mění jen vaše vlastní kliknutí nebo stisk klávesy v tomto panelu. Nic se nezměnilo.</string>
     <string name="panelChangeNotGranted">Tento panel nesmí měnit nastavení %1$s. Nic se nezměnilo.</string>
@@ -9339,6 +9340,7 @@
     <string name="settingsPlaceWordsDictation">hlas, řeč, mikrofon, mluvit</string>
     <string name="settingsPlaceWordsInbox">doručená pošta, inbox, poznámky, příkazový řádek, terminál</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, zkratky, klávesy</string>
+    <string name="settingsPlaceWordsNewCardSound">zvonění, upozornění, oznámit, nová karta</string>
     <string name="settingsPlaceWordsNotifications">upozornění, oznámení, výstrahy, bannery</string>
     <string name="settingsPlaceWordsPrivateDetails">soukromí, e-mail, IP adresa, klíč, sdílení obrazovky, streamování, nahrávání, skrýt</string>
     <string name="settingsPlaceWordsPurge">smazat, vymazat, uklidit, místo na disku</string>
@@ -10071,7 +10073,20 @@
     <string name="settingsSharingWhatWouldLeave">Co by opustilo %1$s</string>
     <string name="settingsSoundAmbientMusic">Ambientní hudba</string>
     <string name="settingsSoundAmbientMusicDescription">Klidná hudba, kterou váš počítač procedurálně generuje přímo při přehrávání, takže se nikdy neopakuje. Sleduje dění v posádce a zazvoní, když na vás něco čeká.</string>
+    <string name="settingsSoundChime">Zvonění</string>
+    <string name="settingsSoundChimeBell">Malý zvonek</string>
+    <string name="settingsSoundChimeBellDescription">Jeden krátce udeřený zvonek.</string>
+    <string name="settingsSoundChimeDingdong">Ding-dong</string>
+    <string name="settingsSoundChimeDingdongDescription">Dva skleněné tóny klesající jako tichý zvonek u dveří.</string>
+    <string name="settingsSoundChimeDrop">Měkká kapka</string>
+    <string name="settingsSoundChimeDropDescription">Jeden nízký, kulatý tón klouzající dolů.</string>
+    <string name="settingsSoundChimeGlass">Skleněná kvinta</string>
+    <string name="settingsSoundChimeGlassDescription">Dva měkké skleněné tóny stoupající.</string>
+    <string name="settingsSoundChimeMarimba">Marimba</string>
+    <string name="settingsSoundChimeMarimbaDescription">Tři rychlé dřevěné tóny stoupající.</string>
     <string name="settingsSoundHeading">Zvuk</string>
+    <string name="settingsSoundNewCard">Zvuk pro nové karty</string>
+    <string name="settingsSoundNewCardDescription">Pokaždé, když dorazí nová karta, přehraje krátké zvonění, pokud je okno aplikace otevřené, i když je minimalizované nebo za jinými okny.</string>
     <string name="settingsSoundOwn">Vlastní hudba</string>
     <string name="settingsSoundOwnDescribe">Popsat vlastní</string>
     <string name="settingsSoundOwnDescription">Popište hudbu, jakou chcete, a váš první důstojník ji zapíše jako styl pro vlastní nástroje aplikace, uvedený ve skupině „Vaše“.</string>

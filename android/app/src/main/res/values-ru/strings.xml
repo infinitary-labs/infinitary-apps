@@ -4352,6 +4352,7 @@
     <string name="panelChangeLiveVoiceStyle">Как звучат звонки</string>
     <string name="panelChangeModelPins">Какую модель использует каждый вид задач</string>
     <string name="panelChangeModelsCheck">Проверить наличие новых моделей</string>
+    <string name="panelChangeNewCardSound">Звук новых карточек</string>
     <string name="panelChangeNoDelete">Панель никогда не удаляет ваши данные. Ничего не изменено.</string>
     <string name="panelChangeNotAsked">Настройку меняет только ваш собственный клик или нажатие клавиши в этой панели. Ничего не изменено.</string>
     <string name="panelChangeNotGranted">Эта панель не может менять настройку %1$s. Ничего не изменено.</string>
@@ -9339,6 +9340,7 @@
     <string name="settingsPlaceWordsDictation">голос, речь, микрофон, говорить</string>
     <string name="settingsPlaceWordsInbox">входящие, заметки, командная строка, терминал</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, сочетания, клавиши</string>
+    <string name="settingsPlaceWordsNewCardSound">сигнал, оповещение, уведомление, новая карточка</string>
     <string name="settingsPlaceWordsNotifications">уведомления, оповещения, баннеры</string>
     <string name="settingsPlaceWordsPrivateDetails">конфиденциальность, почта, IP-адрес, ключ, демонстрация экрана, трансляция, запись, скрыть</string>
     <string name="settingsPlaceWordsPurge">удалить, стереть, очистить, место на диске</string>
@@ -10071,7 +10073,20 @@
     <string name="settingsSharingWhatWouldLeave">Что покинет %1$s</string>
     <string name="settingsSoundAmbientMusic">Фоновая музыка</string>
     <string name="settingsSoundAmbientMusicDescription">Спокойная музыка, которую ваш компьютер создаёт прямо во время звучания, поэтому она никогда не повторяется по кругу. Она следует за работой экипажа и подаёт сигнал, когда что-то ждёт вас.</string>
+    <string name="settingsSoundChime">Сигнал</string>
+    <string name="settingsSoundChimeBell">Колокольчик</string>
+    <string name="settingsSoundChimeBellDescription">Один удар маленького колокольчика.</string>
+    <string name="settingsSoundChimeDingdong">Дин-дон</string>
+    <string name="settingsSoundChimeDingdongDescription">Два стеклянных тона вниз, как тихий дверной звонок.</string>
+    <string name="settingsSoundChimeDrop">Мягкая капля</string>
+    <string name="settingsSoundChimeDropDescription">Один низкий округлый тон, скользящий вниз.</string>
+    <string name="settingsSoundChimeGlass">Стеклянная квинта</string>
+    <string name="settingsSoundChimeGlassDescription">Два мягких стеклянных тона, вверх.</string>
+    <string name="settingsSoundChimeMarimba">Маримба</string>
+    <string name="settingsSoundChimeMarimbaDescription">Три быстрые деревянные ноты, вверх.</string>
     <string name="settingsSoundHeading">Звук</string>
+    <string name="settingsSoundNewCard">Звук новых карточек</string>
+    <string name="settingsSoundNewCardDescription">Играет короткий сигнал при каждой новой карточке, пока окно приложения открыто, даже если оно свёрнуто или находится за другими окнами.</string>
     <string name="settingsSoundOwn">Своя музыка</string>
     <string name="settingsSoundOwnDescribe">Описать свою</string>
     <string name="settingsSoundOwnDescription">Опишите музыку, которую хотите, и ваш старпом напишет её как стиль для собственных инструментов приложения — он появится в группе «Ваши».</string>

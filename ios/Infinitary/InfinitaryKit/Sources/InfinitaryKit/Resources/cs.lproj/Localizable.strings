@@ -3509,6 +3509,7 @@
 "panelChangeLiveVoiceStyle" = "Jak zní hovory";
 "panelChangeModelPins" = "Který model používá každý druh úkolu";
 "panelChangeModelsCheck" = "Vyhledat nové modely";
+"panelChangeNewCardSound" = "Zvuk pro nové karty";
 "panelChangeNoDelete" = "Panel nikdy nic vašeho nemaže. Nic se nezměnilo.";
 "panelChangeNotAsked" = "Nastavení mění jen vaše vlastní kliknutí nebo stisk klávesy v tomto panelu. Nic se nezměnilo.";
 "panelChangeNotGranted" = "Tento panel nesmí měnit nastavení %1$@. Nic se nezměnilo.";
@@ -7620,6 +7621,7 @@
 "settingsPlaceWordsDictation" = "hlas, řeč, mikrofon, mluvit";
 "settingsPlaceWordsInbox" = "doručená pošta, inbox, poznámky, příkazový řádek, terminál";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, zkratky, klávesy";
+"settingsPlaceWordsNewCardSound" = "zvonění, upozornění, oznámit, nová karta";
 "settingsPlaceWordsNotifications" = "upozornění, oznámení, výstrahy, bannery";
 "settingsPlaceWordsPrivateDetails" = "soukromí, e-mail, IP adresa, klíč, sdílení obrazovky, streamování, nahrávání, skrýt";
 "settingsPlaceWordsPurge" = "smazat, vymazat, uklidit, místo na disku";
@@ -8268,7 +8270,20 @@
 "settingsSharingWhatWouldLeave" = "Co by opustilo %1$@";
 "settingsSoundAmbientMusic" = "Ambientní hudba";
 "settingsSoundAmbientMusicDescription" = "Klidná hudba, kterou váš počítač procedurálně generuje přímo při přehrávání, takže se nikdy neopakuje. Sleduje dění v posádce a zazvoní, když na vás něco čeká.";
+"settingsSoundChime" = "Zvonění";
+"settingsSoundChimeBell" = "Malý zvonek";
+"settingsSoundChimeBellDescription" = "Jeden krátce udeřený zvonek.";
+"settingsSoundChimeDingdong" = "Ding-dong";
+"settingsSoundChimeDingdongDescription" = "Dva skleněné tóny klesající jako tichý zvonek u dveří.";
+"settingsSoundChimeDrop" = "Měkká kapka";
+"settingsSoundChimeDropDescription" = "Jeden nízký, kulatý tón klouzající dolů.";
+"settingsSoundChimeGlass" = "Skleněná kvinta";
+"settingsSoundChimeGlassDescription" = "Dva měkké skleněné tóny stoupající.";
+"settingsSoundChimeMarimba" = "Marimba";
+"settingsSoundChimeMarimbaDescription" = "Tři rychlé dřevěné tóny stoupající.";
 "settingsSoundHeading" = "Zvuk";
+"settingsSoundNewCard" = "Zvuk pro nové karty";
+"settingsSoundNewCardDescription" = "Pokaždé, když dorazí nová karta, přehraje krátké zvonění, pokud je okno aplikace otevřené, i když je minimalizované nebo za jinými okny.";
 "settingsSoundOwn" = "Vlastní hudba";
 "settingsSoundOwnDescribe" = "Popsat vlastní";
 "settingsSoundOwnDescription" = "Popište hudbu, jakou chcete, a váš první důstojník ji zapíše jako styl pro vlastní nástroje aplikace, uvedený ve skupině „Vaše“.";

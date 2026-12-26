@@ -308,7 +308,12 @@ Electron's default autoplay policy lets every frame start all three as it loads.
   A context made before the press stays suspended until the script asks again, and a press's effect lasts for the rest of the document's life, as on any web page.
 - Every card and panel frame carries `autoplay 'none'` in `FRAME_ALLOW` (`src/shared/plugins/containment.ts`), so only a press inside the frame counts, and a frame its script makes inherits the `'none'`, so it counts only presses inside itself.
   Frames at another origin than the page get no `autoplay` by default; the `'none'` keeps the rule from resting on the frames' origins.
-- The window's own page is given a press before its first script runs (`webFrame.executeJavaScript` with a user gesture, `src/preload/index.ts`), so its own sound starts with no press: the ambient music, a call's audio and a demo the captain asked for.
+- The window's own page is given a press before its first script runs (`webFrame.executeJavaScript` with a user gesture,
+  `src/preload/index.ts`),
+  so its own sound starts with no press:
+  the ambient music,
+  a call's audio,
+  a demo the captain asked for and the new-card chime.
   The press is spent at once with empty share data, as `guardFrameActivation` spends the captain's own, so `windowGesture` and a demo's start at once never take it for the captain's; both app windows, the main window and the card overlay, turn on `WebShare` for it.
   A reload gives the page its press again.
 - The file viewer's frame, which runs only the app's own code, carries `FRAME_ALLOW_WITH_SOUND`: `FRAME_ALLOW`'s focus rule, with `autoplay` handed down, since the captain presses Play in the window's chrome and the viewer plays only on the window's word ("The file viewer's frame", below).

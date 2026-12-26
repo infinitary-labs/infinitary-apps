@@ -237,6 +237,43 @@ it("leaves keep playing while away out of the look a view without ambient-away i
   await current.close();
 });
 
+// Sound for new cards (issue #396, `new-card-sound`): a view whose hello
+// does not list the change is never pushed or answered the switch or the
+// chime, which its stricter reading of the look would refuse.
+it("leaves the new-card chime out of the look a view without new-card-sound is pushed or answered", async () => {
+  const look = {
+    ...DEFAULT_SHELL_PREFERENCES,
+    appearance: {
+      ...DEFAULT_SHELL_PREFERENCES.appearance,
+      newCardSound: true,
+      newCardChime: "marimba",
+    },
+  };
+  const at = await home({
+    dispatch: (async (channel) => {
+      if (channel === "inf:shell:preferences") return look;
+      if (channel === "inf:settings:appearance:get") return look.appearance;
+      throw new Error("Unexpected request");
+    }) as CoreDispatch,
+  });
+  const grant = await at.join();
+  const older = await connectClient(grant, { changes: ["ambient-music"] });
+  const current = await connectClient(grant, { changes: ["ambient-music", "new-card-sound"] });
+  const { newCardSound: _on, newCardChime: _chime, ...withoutChime } = look.appearance;
+  expect(await older.invoke("inf:settings:appearance:get", [])).toEqual(withoutChime);
+  expect(await current.invoke("inf:settings:appearance:get", [])).toEqual(look.appearance);
+  at.events.emit("inf:shell:preferences", look);
+  expect((await older.push((push) => push.channel === "inf:shell:preferences")).payload).toEqual({
+    ...look,
+    appearance: withoutChime,
+  });
+  expect((await current.push((push) => push.channel === "inf:shell:preferences")).payload).toEqual(
+    look,
+  );
+  await older.close();
+  await current.close();
+});
+
 // Own styles past 12 (INF-6289, `ambient-own-styles-uncapped`): a view that
 // reads own styles but not this change refuses a look holding more than 12,
 // so it is never pushed or answered them; one naming both reads the whole look.

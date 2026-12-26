@@ -4352,6 +4352,7 @@
     <string name="panelChangeLiveVoiceStyle">Jak brzmią połączenia</string>
     <string name="panelChangeModelPins">Którego modelu używa każdy rodzaj zadania</string>
     <string name="panelChangeModelsCheck">Sprawdzenie nowych modeli</string>
+    <string name="panelChangeNewCardSound">Dźwięk dla nowych kart</string>
     <string name="panelChangeNoDelete">Panel nigdy nie usuwa niczego, co należy do ciebie. Niczego nie zmieniono.</string>
     <string name="panelChangeNotAsked">Ustawienie zmienia tylko twoje własne kliknięcie lub naciśnięcie klawisza w tym panelu. Niczego nie zmieniono.</string>
     <string name="panelChangeNotGranted">Ten panel nie może zmieniać ustawienia „%1$s”. Niczego nie zmieniono.</string>
@@ -9339,6 +9340,7 @@
     <string name="settingsPlaceWordsDictation">głos, mowa, mikrofon, dyktowanie, mówienie</string>
     <string name="settingsPlaceWordsInbox">skrzynka odbiorcza, notatki, wiersz poleceń, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, skróty, klawisze</string>
+    <string name="settingsPlaceWordsNewCardSound">dzwonek, sygnał, alert, powiadomienie, nowa karta</string>
     <string name="settingsPlaceWordsNotifications">powiadomienia, alerty, banery</string>
     <string name="settingsPlaceWordsPrivateDetails">prywatność, e-mail, adres IP, klucz, udostępnianie ekranu, transmisja, nagrywanie, ukryj</string>
     <string name="settingsPlaceWordsPurge">usuń, wymaż, wyczyść, miejsce na dysku</string>
@@ -10071,7 +10073,20 @@
     <string name="settingsSharingWhatWouldLeave">Co opuściłoby %1$s</string>
     <string name="settingsSoundAmbientMusic">Muzyka w tle</string>
     <string name="settingsSoundAmbientMusicDescription">Spokojna muzyka, generowana proceduralnie na twoim komputerze w trakcie odtwarzania, więc nigdy się nie zapętla. Podąża za załogą i odzywa się dzwonkiem, gdy coś na ciebie czeka.</string>
+    <string name="settingsSoundChime">Dzwonek</string>
+    <string name="settingsSoundChimeBell">Mały dzwonek</string>
+    <string name="settingsSoundChimeBellDescription">Jedno uderzenie małego dzwonka.</string>
+    <string name="settingsSoundChimeDingdong">Ding-dong</string>
+    <string name="settingsSoundChimeDingdongDescription">Dwa opadające szklane tony, jak cichy dzwonek do drzwi.</string>
+    <string name="settingsSoundChimeDrop">Łagodna kropla</string>
+    <string name="settingsSoundChimeDropDescription">Jeden niski, okrągły ton płynnie opadający w dół.</string>
+    <string name="settingsSoundChimeGlass">Szklana kwinta</string>
+    <string name="settingsSoundChimeGlassDescription">Dwa łagodne, wznoszące się szklane tony.</string>
+    <string name="settingsSoundChimeMarimba">Marimba</string>
+    <string name="settingsSoundChimeMarimbaDescription">Trzy szybkie, wznoszące się drewniane dźwięki.</string>
     <string name="settingsSoundHeading">Dźwięk</string>
+    <string name="settingsSoundNewCard">Dźwięk dla nowych kart</string>
+    <string name="settingsSoundNewCardDescription">Odtwarza krótki dzwonek za każdym razem, gdy pojawia się nowa karta, o ile okno aplikacji jest otwarte – nawet gdy jest zminimalizowane lub schowane za innymi oknami.</string>
     <string name="settingsSoundOwn">Twoja własna muzyka</string>
     <string name="settingsSoundOwnDescribe">Opisz własną</string>
     <string name="settingsSoundOwnDescription">Opisz muzykę, jakiej chcesz, a twój pierwszy oficer zapisze ją jako styl na własne instrumenty aplikacji, widoczny na liście w grupie „Twoje”.</string>

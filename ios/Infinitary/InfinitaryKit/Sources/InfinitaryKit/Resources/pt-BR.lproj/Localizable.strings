@@ -3509,6 +3509,7 @@
 "panelChangeLiveVoiceStyle" = "Como as ligações soam";
 "panelChangeModelPins" = "Qual modelo cada tipo de tarefa usa";
 "panelChangeModelsCheck" = "Verificar novos modelos";
+"panelChangeNewCardSound" = "Som para cartões novos";
 "panelChangeNoDelete" = "Um painel nunca apaga nada seu. Nada foi alterado.";
 "panelChangeNotAsked" = "Só o seu próprio clique ou tecla neste painel altera uma configuração. Nada foi alterado.";
 "panelChangeNotGranted" = "Este painel não pode alterar %1$@. Nada foi alterado.";
@@ -7620,6 +7621,7 @@
 "settingsPlaceWordsDictation" = "voz, fala, microfone, falar";
 "settingsPlaceWordsInbox" = "caixa de entrada, notas, linha de comando, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, atalhos, teclas";
+"settingsPlaceWordsNewCardSound" = "sino, alerta, notificação, cartão novo";
 "settingsPlaceWordsNotifications" = "notificações, alertas, avisos";
 "settingsPlaceWordsPrivateDetails" = "privacidade, e-mail, endereço IP, chave, compartilhar tela, transmissão, gravação, ocultar";
 "settingsPlaceWordsPurge" = "apagar, excluir, limpar, espaço em disco";
@@ -8268,7 +8270,20 @@
 "settingsSharingWhatWouldLeave" = "O que sairia de %1$@";
 "settingsSoundAmbientMusic" = "Música ambiente";
 "settingsSoundAmbientMusicDescription" = "Música tranquila, gerada proceduralmente no seu computador enquanto toca, então nunca se repete. A música acompanha a tripulação e toca um sino quando algo espera por você.";
+"settingsSoundChime" = "Sino";
+"settingsSoundChimeBell" = "Sininho";
+"settingsSoundChimeBellDescription" = "Um sininho tocado uma vez.";
+"settingsSoundChimeDingdong" = "Dim-dom";
+"settingsSoundChimeDingdongDescription" = "Dois tons de vidro descendo, como uma campainha discreta.";
+"settingsSoundChimeDrop" = "Gota suave";
+"settingsSoundChimeDropDescription" = "Um tom grave e redondo que desliza para baixo.";
+"settingsSoundChimeGlass" = "Quinta de vidro";
+"settingsSoundChimeGlassDescription" = "Dois tons suaves de vidro, subindo.";
+"settingsSoundChimeMarimba" = "Marimba";
+"settingsSoundChimeMarimbaDescription" = "Três notas rápidas de madeira, subindo.";
 "settingsSoundHeading" = "Som";
+"settingsSoundNewCard" = "Som para cartões novos";
+"settingsSoundNewCardDescription" = "Toca um sino curto sempre que chega um cartão novo enquanto a janela do app está aberta, mesmo minimizada ou atrás de outras janelas.";
 "settingsSoundOwn" = "Sua própria música";
 "settingsSoundOwnDescribe" = "Descrever a sua";
 "settingsSoundOwnDescription" = "Descreva a música que você quer, e seu imediato a escreve como um estilo para os instrumentos do próprio app, listado em Seus.";

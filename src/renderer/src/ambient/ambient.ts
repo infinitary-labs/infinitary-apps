@@ -73,7 +73,12 @@ function chosenSound(state: ReturnType<typeof useShellStore.getState>): string {
   return own ? JSON.stringify(own) : id;
 }
 
-function shouldHush(): boolean {
+/**
+ * Whether the window's own sounds hush now: voice input listens, which would
+ * hear them, a call with the first mate is open, or a card's clip or a demo recording with sound plays. The
+ * ambient music and the new-card chime (docs/new-card-sound.md) share it.
+ */
+export function shouldHush(): boolean {
   const sound = useCardSound.getState();
   return useShellStore.getState().recording || sound.playing || sound.demo || anyCallOn();
 }

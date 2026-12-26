@@ -4072,6 +4072,7 @@
     <string name="panelChangeLiveVoiceStyle">Wie Anrufe klingen</string>
     <string name="panelChangeModelPins">Welches Modell jede Art von Aufgabe nutzt</string>
     <string name="panelChangeModelsCheck">Nach neuen Modellen suchen</string>
+    <string name="panelChangeNewCardSound">Ton für neue Karten</string>
     <string name="panelChangeNoDelete">Ein Panel löscht nie etwas von dir. Nichts wurde geändert.</string>
     <string name="panelChangeNotAsked">Nur dein eigener Klick oder Tastendruck in diesem Panel ändert eine Einstellung. Nichts wurde geändert.</string>
     <string name="panelChangeNotGranted">Dieses Panel darf %1$s nicht ändern. Nichts wurde geändert.</string>
@@ -8767,6 +8768,7 @@
     <string name="settingsPlaceWordsDictation">Stimme, Sprache, Mikrofon, sprechen</string>
     <string name="settingsPlaceWordsInbox">Posteingang, Notizen, Befehlszeile, Terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, Tastenkürzel, Tasten</string>
+    <string name="settingsPlaceWordsNewCardSound">Klang, Hinweis, Benachrichtigung, neue Karte</string>
     <string name="settingsPlaceWordsNotifications">Mitteilungen, Benachrichtigungen, Hinweise</string>
     <string name="settingsPlaceWordsPrivateDetails">Datenschutz, E-Mail, IP-Adresse, Schlüssel, Bildschirm teilen, Streaming, Aufnahme, verbergen</string>
     <string name="settingsPlaceWordsPurge">löschen, entfernen, aufräumen, Speicherplatz</string>
@@ -9471,7 +9473,20 @@
     <string name="settingsSharingWhatWouldLeave">Was %1$s verlassen würde</string>
     <string name="settingsSoundAmbientMusic">Ambient-Musik</string>
     <string name="settingsSoundAmbientMusicDescription">Ruhige Musik, prozedural auf deinem Computer erzeugt, während sie läuft, darum wiederholt sie sich nie. Die Musik folgt der Crew und lässt ein Glockenspiel erklingen, wenn etwas auf dich wartet.</string>
+    <string name="settingsSoundChime">Klang</string>
+    <string name="settingsSoundChimeBell">Kleine Glocke</string>
+    <string name="settingsSoundChimeBellDescription">Eine kleine, angeschlagene Glocke.</string>
+    <string name="settingsSoundChimeDingdong">Ding-Dong</string>
+    <string name="settingsSoundChimeDingdongDescription">Zwei Glastöne, absteigend, wie eine leise Türklingel.</string>
+    <string name="settingsSoundChimeDrop">Sanfter Tropfen</string>
+    <string name="settingsSoundChimeDropDescription">Ein tiefer, runder Ton, der abwärts gleitet.</string>
+    <string name="settingsSoundChimeGlass">Glasquinte</string>
+    <string name="settingsSoundChimeGlassDescription">Zwei sanfte Glastöne, aufsteigend.</string>
+    <string name="settingsSoundChimeMarimba">Marimba</string>
+    <string name="settingsSoundChimeMarimbaDescription">Drei schnelle Holztöne, aufsteigend.</string>
     <string name="settingsSoundHeading">Ton</string>
+    <string name="settingsSoundNewCard">Ton für neue Karten</string>
+    <string name="settingsSoundNewCardDescription">Spielt bei jeder neuen Karte einen kurzen Klang, solange das Fenster der App geöffnet ist, auch wenn es minimiert ist oder hinter anderen Fenstern liegt.</string>
     <string name="settingsSoundOwn">Deine eigene Musik</string>
     <string name="settingsSoundOwnDescribe">Eigene beschreiben</string>
     <string name="settingsSoundOwnDescription">Beschreib die Musik, die du möchtest, und dein erster Offizier schreibt sie als Stil für die eigenen Instrumente der App, aufgeführt unter Deine.</string>

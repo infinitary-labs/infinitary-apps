@@ -4212,6 +4212,7 @@
     <string name="panelChangeLiveVoiceStyle">Le son de la voix pendant les appels</string>
     <string name="panelChangeModelPins">Le modèle de chaque type de tâche</string>
     <string name="panelChangeModelsCheck">Rechercher de nouveaux modèles</string>
+    <string name="panelChangeNewCardSound">Son des nouvelles cartes</string>
     <string name="panelChangeNoDelete">Un panneau ne supprime jamais rien qui vous appartient. Rien n’a été modifié.</string>
     <string name="panelChangeNotAsked">Seul votre propre clic ou appui sur une touche dans ce panneau modifie un réglage. Rien n’a été modifié.</string>
     <string name="panelChangeNotGranted">Ce panneau ne peut pas modifier %1$s. Rien n’a été modifié.</string>
@@ -9053,6 +9054,7 @@
     <string name="settingsPlaceWordsDictation">voix, parole, micro, parler</string>
     <string name="settingsPlaceWordsInbox">boîte de réception, notes, ligne de commande, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, raccourcis, touches</string>
+    <string name="settingsPlaceWordsNewCardSound">carillon, alerte, notification, nouvelle carte</string>
     <string name="settingsPlaceWordsNotifications">notifications, alertes, bannières</string>
     <string name="settingsPlaceWordsPrivateDetails">confidentialité, e-mail, adresse IP, clé, partage d’écran, streaming, enregistrement, masquer</string>
     <string name="settingsPlaceWordsPurge">supprimer, effacer, nettoyer, espace disque</string>
@@ -9771,7 +9773,20 @@
     <string name="settingsSharingWhatWouldLeave">Ce qui quitterait %1$s</string>
     <string name="settingsSoundAmbientMusic">Musique d’ambiance</string>
     <string name="settingsSoundAmbientMusicDescription">Une musique apaisante, générée de façon procédurale sur votre ordinateur au fil de l’écoute, si bien qu’elle ne tourne jamais en boucle. La musique suit l’équipage et sonne un carillon quand quelque chose vous attend.</string>
+    <string name="settingsSoundChime">Carillon</string>
+    <string name="settingsSoundChimeBell">Petite cloche</string>
+    <string name="settingsSoundChimeBellDescription">Une petite cloche frappée.</string>
+    <string name="settingsSoundChimeDingdong">Ding-dong</string>
+    <string name="settingsSoundChimeDingdongDescription">Deux notes de verre descendantes, comme une sonnette discrète.</string>
+    <string name="settingsSoundChimeDrop">Goutte douce</string>
+    <string name="settingsSoundChimeDropDescription">Une note grave et ronde qui glisse vers le bas.</string>
+    <string name="settingsSoundChimeGlass">Quinte de verre</string>
+    <string name="settingsSoundChimeGlassDescription">Deux notes de verre douces, ascendantes.</string>
+    <string name="settingsSoundChimeMarimba">Marimba</string>
+    <string name="settingsSoundChimeMarimbaDescription">Trois notes de bois rapides, ascendantes.</string>
     <string name="settingsSoundHeading">Son</string>
+    <string name="settingsSoundNewCard">Son des nouvelles cartes</string>
+    <string name="settingsSoundNewCardDescription">Joue un court carillon à chaque nouvelle carte tant que la fenêtre de l’app est ouverte, même réduite ou derrière d’autres fenêtres.</string>
     <string name="settingsSoundOwn">Votre propre musique</string>
     <string name="settingsSoundOwnDescribe">Décrire la vôtre</string>
     <string name="settingsSoundOwnDescription">Décrivez la musique que vous voulez, et votre second l’écrit comme un style pour les instruments de l’app, listé sous Les vôtres.</string>

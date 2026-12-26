@@ -1149,6 +1149,7 @@ export type PanelChangeSetting =
   | "live-voice-style"
   | "model-pins"
   | "models-check"
+  | "new-card-sound"
   | "notifications"
   | "panel"
   | "panel-collapse"

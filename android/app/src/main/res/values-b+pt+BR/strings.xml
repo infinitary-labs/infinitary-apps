@@ -4212,6 +4212,7 @@
     <string name="panelChangeLiveVoiceStyle">Como as ligações soam</string>
     <string name="panelChangeModelPins">Qual modelo cada tipo de tarefa usa</string>
     <string name="panelChangeModelsCheck">Verificar novos modelos</string>
+    <string name="panelChangeNewCardSound">Som para cartões novos</string>
     <string name="panelChangeNoDelete">Um painel nunca apaga nada seu. Nada foi alterado.</string>
     <string name="panelChangeNotAsked">Só o seu próprio clique ou tecla neste painel altera uma configuração. Nada foi alterado.</string>
     <string name="panelChangeNotGranted">Este painel não pode alterar %1$s. Nada foi alterado.</string>
@@ -9053,6 +9054,7 @@
     <string name="settingsPlaceWordsDictation">voz, fala, microfone, falar</string>
     <string name="settingsPlaceWordsInbox">caixa de entrada, notas, linha de comando, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, atalhos, teclas</string>
+    <string name="settingsPlaceWordsNewCardSound">sino, alerta, notificação, cartão novo</string>
     <string name="settingsPlaceWordsNotifications">notificações, alertas, avisos</string>
     <string name="settingsPlaceWordsPrivateDetails">privacidade, e-mail, endereço IP, chave, compartilhar tela, transmissão, gravação, ocultar</string>
     <string name="settingsPlaceWordsPurge">apagar, excluir, limpar, espaço em disco</string>
@@ -9771,7 +9773,20 @@
     <string name="settingsSharingWhatWouldLeave">O que sairia de %1$s</string>
     <string name="settingsSoundAmbientMusic">Música ambiente</string>
     <string name="settingsSoundAmbientMusicDescription">Música tranquila, gerada proceduralmente no seu computador enquanto toca, então nunca se repete. A música acompanha a tripulação e toca um sino quando algo espera por você.</string>
+    <string name="settingsSoundChime">Sino</string>
+    <string name="settingsSoundChimeBell">Sininho</string>
+    <string name="settingsSoundChimeBellDescription">Um sininho tocado uma vez.</string>
+    <string name="settingsSoundChimeDingdong">Dim-dom</string>
+    <string name="settingsSoundChimeDingdongDescription">Dois tons de vidro descendo, como uma campainha discreta.</string>
+    <string name="settingsSoundChimeDrop">Gota suave</string>
+    <string name="settingsSoundChimeDropDescription">Um tom grave e redondo que desliza para baixo.</string>
+    <string name="settingsSoundChimeGlass">Quinta de vidro</string>
+    <string name="settingsSoundChimeGlassDescription">Dois tons suaves de vidro, subindo.</string>
+    <string name="settingsSoundChimeMarimba">Marimba</string>
+    <string name="settingsSoundChimeMarimbaDescription">Três notas rápidas de madeira, subindo.</string>
     <string name="settingsSoundHeading">Som</string>
+    <string name="settingsSoundNewCard">Som para cartões novos</string>
+    <string name="settingsSoundNewCardDescription">Toca um sino curto sempre que chega um cartão novo enquanto a janela do app está aberta, mesmo minimizada ou atrás de outras janelas.</string>
     <string name="settingsSoundOwn">Sua própria música</string>
     <string name="settingsSoundOwnDescribe">Descrever a sua</string>
     <string name="settingsSoundOwnDescription">Descreva a música que você quer, e seu imediato a escreve como um estilo para os instrumentos do próprio app, listado em Seus.</string>

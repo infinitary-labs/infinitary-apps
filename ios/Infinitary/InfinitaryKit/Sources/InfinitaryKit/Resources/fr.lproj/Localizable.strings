@@ -3509,6 +3509,7 @@
 "panelChangeLiveVoiceStyle" = "Le son de la voix pendant les appels";
 "panelChangeModelPins" = "Le modèle de chaque type de tâche";
 "panelChangeModelsCheck" = "Rechercher de nouveaux modèles";
+"panelChangeNewCardSound" = "Son des nouvelles cartes";
 "panelChangeNoDelete" = "Un panneau ne supprime jamais rien qui vous appartient. Rien n’a été modifié.";
 "panelChangeNotAsked" = "Seul votre propre clic ou appui sur une touche dans ce panneau modifie un réglage. Rien n’a été modifié.";
 "panelChangeNotGranted" = "Ce panneau ne peut pas modifier %1$@. Rien n’a été modifié.";
@@ -7620,6 +7621,7 @@
 "settingsPlaceWordsDictation" = "voix, parole, micro, parler";
 "settingsPlaceWordsInbox" = "boîte de réception, notes, ligne de commande, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, raccourcis, touches";
+"settingsPlaceWordsNewCardSound" = "carillon, alerte, notification, nouvelle carte";
 "settingsPlaceWordsNotifications" = "notifications, alertes, bannières";
 "settingsPlaceWordsPrivateDetails" = "confidentialité, e-mail, adresse IP, clé, partage d’écran, streaming, enregistrement, masquer";
 "settingsPlaceWordsPurge" = "supprimer, effacer, nettoyer, espace disque";
@@ -8268,7 +8270,20 @@
 "settingsSharingWhatWouldLeave" = "Ce qui quitterait %1$@";
 "settingsSoundAmbientMusic" = "Musique d’ambiance";
 "settingsSoundAmbientMusicDescription" = "Une musique apaisante, générée de façon procédurale sur votre ordinateur au fil de l’écoute, si bien qu’elle ne tourne jamais en boucle. La musique suit l’équipage et sonne un carillon quand quelque chose vous attend.";
+"settingsSoundChime" = "Carillon";
+"settingsSoundChimeBell" = "Petite cloche";
+"settingsSoundChimeBellDescription" = "Une petite cloche frappée.";
+"settingsSoundChimeDingdong" = "Ding-dong";
+"settingsSoundChimeDingdongDescription" = "Deux notes de verre descendantes, comme une sonnette discrète.";
+"settingsSoundChimeDrop" = "Goutte douce";
+"settingsSoundChimeDropDescription" = "Une note grave et ronde qui glisse vers le bas.";
+"settingsSoundChimeGlass" = "Quinte de verre";
+"settingsSoundChimeGlassDescription" = "Deux notes de verre douces, ascendantes.";
+"settingsSoundChimeMarimba" = "Marimba";
+"settingsSoundChimeMarimbaDescription" = "Trois notes de bois rapides, ascendantes.";
 "settingsSoundHeading" = "Son";
+"settingsSoundNewCard" = "Son des nouvelles cartes";
+"settingsSoundNewCardDescription" = "Joue un court carillon à chaque nouvelle carte tant que la fenêtre de l’app est ouverte, même réduite ou derrière d’autres fenêtres.";
 "settingsSoundOwn" = "Votre propre musique";
 "settingsSoundOwnDescribe" = "Décrire la vôtre";
 "settingsSoundOwnDescription" = "Décrivez la musique que vous voulez, et votre second l’écrit comme un style pour les instruments de l’app, listé sous Les vôtres.";

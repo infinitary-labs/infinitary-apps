@@ -4632,6 +4632,7 @@
     <string name="panelChangeLiveVoiceStyle">كيف يبدو الصوت في المكالمات</string>
     <string name="panelChangeModelPins">النموذج لكل نوع من المهام</string>
     <string name="panelChangeModelsCheck">التحقق من نماذج جديدة</string>
+    <string name="panelChangeNewCardSound">صوت للبطاقات الجديدة</string>
     <string name="panelChangeNoDelete">لا تحذف اللوحة أي شيء يخصك أبدًا. لم يتغير شيء.</string>
     <string name="panelChangeNotAsked">لا يغيّر إعدادًا إلا نقرك أو ضغطك مفتاحًا بنفسك في هذه اللوحة. لم يتغير شيء.</string>
     <string name="panelChangeNotGranted">لا يمكن لهذه اللوحة تغيير %1$s. لم يتغير شيء.</string>
@@ -9911,6 +9912,7 @@
     <string name="settingsPlaceWordsDictation">صوت, كلام, ميكروفون, تحدث</string>
     <string name="settingsPlaceWordsInbox">صندوق الوارد, ملاحظات, سطر الأوامر, الطرفية</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, اختصارات, مفاتيح</string>
+    <string name="settingsPlaceWordsNewCardSound">نغمة, تنبيه, إشعار, بطاقة جديدة</string>
     <string name="settingsPlaceWordsNotifications">إشعارات, تنبيهات, لافتات</string>
     <string name="settingsPlaceWordsPrivateDetails">الخصوصية, بريد إلكتروني, عنوان IP, مفتاح, مشاركة الشاشة, بث, تسجيل, إخفاء</string>
     <string name="settingsPlaceWordsPurge">حذف, مسح, تنظيف, مساحة القرص</string>
@@ -10671,7 +10673,20 @@
     <string name="settingsSharingWhatWouldLeave">ما الذي سيخرج من %1$s</string>
     <string name="settingsSoundAmbientMusic">موسيقى هادئة</string>
     <string name="settingsSoundAmbientMusicDescription">موسيقى هادئة تُولَّد إجرائيًا على حاسوبك أثناء تشغيلها، فلا تتكرر أبدًا. تتبع الطاقم وترن نغمة عندما ينتظرك شيء.</string>
+    <string name="settingsSoundChime">النغمة</string>
+    <string name="settingsSoundChimeBell">جرس صغير</string>
+    <string name="settingsSoundChimeBellDescription">جرس صغير يُقرع مرة واحدة.</string>
+    <string name="settingsSoundChimeDingdong">دينغ دونغ</string>
+    <string name="settingsSoundChimeDingdongDescription">نغمتان زجاجيتان هابطتان، مثل جرس باب هادئ.</string>
+    <string name="settingsSoundChimeDrop">قطرة ناعمة</string>
+    <string name="settingsSoundChimeDropDescription">نغمة منخفضة مستديرة تنزلق إلى الأسفل.</string>
+    <string name="settingsSoundChimeGlass">خامسة زجاجية</string>
+    <string name="settingsSoundChimeGlassDescription">نغمتان زجاجيتان ناعمتان صاعدتان.</string>
+    <string name="settingsSoundChimeMarimba">ماريمبا</string>
+    <string name="settingsSoundChimeMarimbaDescription">ثلاث نغمات خشبية سريعة صاعدة.</string>
     <string name="settingsSoundHeading">الصوت</string>
+    <string name="settingsSoundNewCard">صوت للبطاقات الجديدة</string>
+    <string name="settingsSoundNewCardDescription">يُشغّل نغمة قصيرة كلما وصلت بطاقة جديدة ما دامت نافذة التطبيق مفتوحة، حتى لو كانت مصغّرة أو خلف نوافذ أخرى.</string>
     <string name="settingsSoundOwn">موسيقاك الخاصة</string>
     <string name="settingsSoundOwnDescribe">صف موسيقاك</string>
     <string name="settingsSoundOwnDescription">صف الموسيقى التي تريدها، فيكتبها نائب القبطان نمطًا لآلات التطبيق نفسه، ويضعه تحت أنماطك.</string>

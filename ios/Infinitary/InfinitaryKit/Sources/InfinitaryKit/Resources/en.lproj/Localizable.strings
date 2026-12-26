@@ -3509,6 +3509,7 @@
 "panelChangeLiveVoiceStyle" = "How calls sound";
 "panelChangeModelPins" = "Which model each kind of task uses";
 "panelChangeModelsCheck" = "Check for new models";
+"panelChangeNewCardSound" = "Sound for new cards";
 "panelChangeNoDelete" = "A panel never deletes anything of yours. Nothing was changed.";
 "panelChangeNotAsked" = "Only your own click or key press in this panel changes a setting. Nothing was changed.";
 "panelChangeNotGranted" = "This panel may not change %1$@. Nothing was changed.";
@@ -7620,6 +7621,7 @@
 "settingsPlaceWordsDictation" = "voice, speech, microphone, talk";
 "settingsPlaceWordsInbox" = "inbox, notes, command line, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, shortcuts, keys";
+"settingsPlaceWordsNewCardSound" = "chime, alert, notify, new card";
 "settingsPlaceWordsNotifications" = "notifications, alerts, banners";
 "settingsPlaceWordsPrivateDetails" = "privacy, email, IP address, key, screen sharing, streaming, recording, hide";
 "settingsPlaceWordsPurge" = "delete, erase, clean up, disk space";
@@ -8268,7 +8270,20 @@
 "settingsSharingWhatWouldLeave" = "What would leave %1$@";
 "settingsSoundAmbientMusic" = "Ambient music";
 "settingsSoundAmbientMusicDescription" = "Calm music, procedurally generated on your computer as it plays, so it never loops. It follows the crew and chimes when something waits for you.";
+"settingsSoundChime" = "Chime";
+"settingsSoundChimeBell" = "Small bell";
+"settingsSoundChimeBellDescription" = "One small struck bell.";
+"settingsSoundChimeDingdong" = "Ding-dong";
+"settingsSoundChimeDingdongDescription" = "Two glass tones falling, like a quiet doorbell.";
+"settingsSoundChimeDrop" = "Soft drop";
+"settingsSoundChimeDropDescription" = "One low, round tone sliding down.";
+"settingsSoundChimeGlass" = "Glass fifth";
+"settingsSoundChimeGlassDescription" = "Two soft glass tones rising.";
+"settingsSoundChimeMarimba" = "Marimba";
+"settingsSoundChimeMarimbaDescription" = "Three quick wooden notes rising.";
 "settingsSoundHeading" = "Sound";
+"settingsSoundNewCard" = "Sound for new cards";
+"settingsSoundNewCardDescription" = "Plays a short chime each time a new card arrives while the app window is open, even when it is minimized or behind other windows.";
 "settingsSoundOwn" = "Your own music";
 "settingsSoundOwnDescribe" = "Describe your own";
 "settingsSoundOwnDescription" = "Describe the music you want, and your first mate writes it as a style for the app’s own instruments, listed under Yours.";

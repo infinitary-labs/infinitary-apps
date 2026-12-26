@@ -3932,6 +3932,7 @@
     <string name="panelChangeLiveVoiceStyle">通话的声音效果</string>
     <string name="panelChangeModelPins">每类任务使用的模型</string>
     <string name="panelChangeModelsCheck">检查新模型</string>
+    <string name="panelChangeNewCardSound">新卡片提示音</string>
     <string name="panelChangeNoDelete">面板从不删除你的任何内容。没有任何更改。</string>
     <string name="panelChangeNotAsked">只有你在此面板中亲自点按或按键才会更改设置。没有任何更改。</string>
     <string name="panelChangeNotGranted">此面板不能更改 %1$s。没有任何更改。</string>
@@ -8481,6 +8482,7 @@
     <string name="settingsPlaceWordsDictation">语音, 说话, 麦克风, 听写</string>
     <string name="settingsPlaceWordsInbox">收件箱, 笔记, 命令行, 终端</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, 快捷键, 按键</string>
+    <string name="settingsPlaceWordsNewCardSound">提示音, 提醒, 通知, 新卡片</string>
     <string name="settingsPlaceWordsNotifications">通知, 提醒, 横幅</string>
     <string name="settingsPlaceWordsPrivateDetails">隐私, 邮箱, 电子邮件, IP 地址, 密钥, 屏幕共享, 直播, 录屏, 隐藏</string>
     <string name="settingsPlaceWordsPurge">删除, 清除, 清理, 磁盘空间</string>
@@ -9171,7 +9173,20 @@
     <string name="settingsSharingWhatWouldLeave">会离开 %1$s 的内容</string>
     <string name="settingsSoundAmbientMusic">环境音乐</string>
     <string name="settingsSoundAmbientMusicDescription">在你的电脑上边播放边程序化生成的舒缓音乐，因此从不循环。它随船员的工作变化，有事等你时会轻声提示。</string>
+    <string name="settingsSoundChime">提示音</string>
+    <string name="settingsSoundChimeBell">小铃</string>
+    <string name="settingsSoundChimeBellDescription">敲响一次小铃。</string>
+    <string name="settingsSoundChimeDingdong">叮咚</string>
+    <string name="settingsSoundChimeDingdongDescription">两声下行的玻璃音，像一声轻轻的门铃。</string>
+    <string name="settingsSoundChimeDrop">轻柔水滴</string>
+    <string name="settingsSoundChimeDropDescription">一个低沉圆润的音，向下滑落。</string>
+    <string name="settingsSoundChimeGlass">玻璃五度</string>
+    <string name="settingsSoundChimeGlassDescription">两声柔和的玻璃音，逐级上升。</string>
+    <string name="settingsSoundChimeMarimba">马林巴</string>
+    <string name="settingsSoundChimeMarimbaDescription">三个轻快的木质音，逐级上升。</string>
     <string name="settingsSoundHeading">声音</string>
+    <string name="settingsSoundNewCard">新卡片提示音</string>
+    <string name="settingsSoundNewCardDescription">应用窗口打开时，每有新卡片到达就播放一声短促的提示音；窗口最小化或被其他窗口遮挡时也会播放。</string>
     <string name="settingsSoundOwn">你自己的音乐</string>
     <string name="settingsSoundOwnDescribe">描述你自己的</string>
     <string name="settingsSoundOwnDescription">描述你想听的音乐，你的大副会把它写成一种用应用自带乐器演奏的风格，列在“你的”下面。</string>

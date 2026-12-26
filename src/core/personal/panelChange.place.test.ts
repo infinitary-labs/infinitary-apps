@@ -51,6 +51,7 @@ const VALUES: Partial<Record<(typeof PANEL_CHANGE_NAMES)[number], Record<string,
   dictation: { enabled: false },
   "ambient-music": { on: true },
   "card-size": { keepMaximized: true },
+  "new-card-sound": { on: true },
 };
 
 type Call = { channel: string; actor: ActionActor | undefined };

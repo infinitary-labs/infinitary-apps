@@ -3932,6 +3932,7 @@
     <string name="panelChangeLiveVoiceStyle">Âm sắc giọng nói trong cuộc gọi</string>
     <string name="panelChangeModelPins">Mô hình mà từng loại tác vụ sử dụng</string>
     <string name="panelChangeModelsCheck">Kiểm tra mô hình mới</string>
+    <string name="panelChangeNewCardSound">Âm báo thẻ mới</string>
     <string name="panelChangeNoDelete">Bảng không bao giờ xóa bất kỳ dữ liệu nào của bạn. Không có gì thay đổi.</string>
     <string name="panelChangeNotAsked">Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới đổi được cài đặt. Không có gì thay đổi.</string>
     <string name="panelChangeNotGranted">Bảng này không được phép thay đổi %1$s. Không có gì thay đổi.</string>
@@ -8481,6 +8482,7 @@
     <string name="settingsPlaceWordsDictation">giọng nói, lời nói, micrô, nói</string>
     <string name="settingsPlaceWordsInbox">hộp thư đến, ghi chú, dòng lệnh, terminal</string>
     <string name="settingsPlaceWordsKeyboardPreset">vim, emacs, tmux, phím tắt, phím</string>
+    <string name="settingsPlaceWordsNewCardSound">chuông, báo, thông báo, thẻ mới</string>
     <string name="settingsPlaceWordsNotifications">thông báo, cảnh báo, biểu ngữ</string>
     <string name="settingsPlaceWordsPrivateDetails">quyền riêng tư, email, địa chỉ IP, khóa, chia sẻ màn hình, phát trực tiếp, ghi màn hình, ẩn</string>
     <string name="settingsPlaceWordsPurge">xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa</string>
@@ -9171,7 +9173,20 @@
     <string name="settingsSharingWhatWouldLeave">Những gì sẽ rời khỏi %1$s</string>
     <string name="settingsSoundAmbientMusic">Nhạc nền</string>
     <string name="settingsSoundAmbientMusicDescription">Nhạc dịu nhẹ, được tạo trực tiếp theo thuật toán trên máy tính của bạn khi phát nên không bao giờ lặp lại. Nhạc đi theo nhịp thủy thủ đoàn và ngân chuông khi có việc chờ bạn.</string>
+    <string name="settingsSoundChime">Tiếng chuông</string>
+    <string name="settingsSoundChimeBell">Chuông nhỏ</string>
+    <string name="settingsSoundChimeBellDescription">Một tiếng chuông nhỏ được gõ.</string>
+    <string name="settingsSoundChimeDingdong">Kính coong</string>
+    <string name="settingsSoundChimeDingdongDescription">Hai âm thủy tinh đi xuống, như chuông cửa khẽ.</string>
+    <string name="settingsSoundChimeDrop">Giọt nhẹ</string>
+    <string name="settingsSoundChimeDropDescription">Một âm trầm, tròn, trượt xuống.</string>
+    <string name="settingsSoundChimeGlass">Quãng năm thủy tinh</string>
+    <string name="settingsSoundChimeGlassDescription">Hai âm thủy tinh nhẹ nhàng đi lên.</string>
+    <string name="settingsSoundChimeMarimba">Marimba</string>
+    <string name="settingsSoundChimeMarimbaDescription">Ba nốt gỗ nhanh đi lên.</string>
     <string name="settingsSoundHeading">Âm thanh</string>
+    <string name="settingsSoundNewCard">Âm báo thẻ mới</string>
+    <string name="settingsSoundNewCardDescription">Phát một tiếng chuông ngắn mỗi khi có thẻ mới trong lúc cửa sổ ứng dụng đang mở, kể cả khi nó được thu nhỏ hoặc nằm sau các cửa sổ khác.</string>
     <string name="settingsSoundOwn">Nhạc của riêng bạn</string>
     <string name="settingsSoundOwnDescribe">Mô tả phong cách riêng</string>
     <string name="settingsSoundOwnDescription">Mô tả bản nhạc bạn muốn, thuyền phó của bạn sẽ viết thành một phong cách cho nhạc cụ của ứng dụng và liệt kê trong mục Của bạn.</string>

@@ -3509,6 +3509,7 @@
 "panelChangeLiveVoiceStyle" = "Jak brzmią połączenia";
 "panelChangeModelPins" = "Którego modelu używa każdy rodzaj zadania";
 "panelChangeModelsCheck" = "Sprawdzenie nowych modeli";
+"panelChangeNewCardSound" = "Dźwięk dla nowych kart";
 "panelChangeNoDelete" = "Panel nigdy nie usuwa niczego, co należy do ciebie. Niczego nie zmieniono.";
 "panelChangeNotAsked" = "Ustawienie zmienia tylko twoje własne kliknięcie lub naciśnięcie klawisza w tym panelu. Niczego nie zmieniono.";
 "panelChangeNotGranted" = "Ten panel nie może zmieniać ustawienia „%1$@”. Niczego nie zmieniono.";
@@ -7620,6 +7621,7 @@
 "settingsPlaceWordsDictation" = "głos, mowa, mikrofon, dyktowanie, mówienie";
 "settingsPlaceWordsInbox" = "skrzynka odbiorcza, notatki, wiersz poleceń, terminal";
 "settingsPlaceWordsKeyboardPreset" = "vim, emacs, tmux, skróty, klawisze";
+"settingsPlaceWordsNewCardSound" = "dzwonek, sygnał, alert, powiadomienie, nowa karta";
 "settingsPlaceWordsNotifications" = "powiadomienia, alerty, banery";
 "settingsPlaceWordsPrivateDetails" = "prywatność, e-mail, adres IP, klucz, udostępnianie ekranu, transmisja, nagrywanie, ukryj";
 "settingsPlaceWordsPurge" = "usuń, wymaż, wyczyść, miejsce na dysku";
@@ -8268,7 +8270,20 @@
 "settingsSharingWhatWouldLeave" = "Co opuściłoby %1$@";
 "settingsSoundAmbientMusic" = "Muzyka w tle";
 "settingsSoundAmbientMusicDescription" = "Spokojna muzyka, generowana proceduralnie na twoim komputerze w trakcie odtwarzania, więc nigdy się nie zapętla. Podąża za załogą i odzywa się dzwonkiem, gdy coś na ciebie czeka.";
+"settingsSoundChime" = "Dzwonek";
+"settingsSoundChimeBell" = "Mały dzwonek";
+"settingsSoundChimeBellDescription" = "Jedno uderzenie małego dzwonka.";
+"settingsSoundChimeDingdong" = "Ding-dong";
+"settingsSoundChimeDingdongDescription" = "Dwa opadające szklane tony, jak cichy dzwonek do drzwi.";
+"settingsSoundChimeDrop" = "Łagodna kropla";
+"settingsSoundChimeDropDescription" = "Jeden niski, okrągły ton płynnie opadający w dół.";
+"settingsSoundChimeGlass" = "Szklana kwinta";
+"settingsSoundChimeGlassDescription" = "Dwa łagodne, wznoszące się szklane tony.";
+"settingsSoundChimeMarimba" = "Marimba";
+"settingsSoundChimeMarimbaDescription" = "Trzy szybkie, wznoszące się drewniane dźwięki.";
 "settingsSoundHeading" = "Dźwięk";
+"settingsSoundNewCard" = "Dźwięk dla nowych kart";
+"settingsSoundNewCardDescription" = "Odtwarza krótki dzwonek za każdym razem, gdy pojawia się nowa karta, o ile okno aplikacji jest otwarte – nawet gdy jest zminimalizowane lub schowane za innymi oknami.";
 "settingsSoundOwn" = "Twoja własna muzyka";
 "settingsSoundOwnDescribe" = "Opisz własną";
 "settingsSoundOwnDescription" = "Opisz muzykę, jakiej chcesz, a twój pierwszy oficer zapisze ją jako styl na własne instrumenty aplikacji, widoczny na liście w grupie „Twoje”.";

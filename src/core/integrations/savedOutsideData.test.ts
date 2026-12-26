@@ -23,6 +23,7 @@ import {
   STAND_IN_CLIENT_SECRET,
   startGoogleStandIn,
 } from "../../../tests/helpers/googleStandIn";
+import { promisesRun } from "../../../tests/helpers/heldLogThread";
 import { allowIntegrationReads } from "../../../tests/helpers/integrationApprovals";
 import { integrationKeys } from "../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -31,10 +32,13 @@ import { Scheduler } from "../orchestrator/scheduler";
 import { renderWake } from "../orchestrator/wakes";
 import { appPathsFor, crewmateSessionsDir, crewmateTempDir } from "../paths";
 import { createScheduleTools } from "../pi/scheduleTools";
-import { openInMemoryDatabase } from "../storage/db";
+import { openDatabase, openInMemoryDatabase } from "../storage/db";
+import { FreedWords } from "../storage/freedWords";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
+import { foldLogOffThread } from "../storage/logFold";
 import { ScheduleStore } from "../storage/scheduleStore";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
+import { SettingsStore } from "../storage/settingsStore";
 import { HANDOVER_IN_DIR_NAME, handoverFileName } from "../tasks/handoverFiles";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -86,7 +90,7 @@ afterEach(async () => {
   for (const run of cleanup.splice(0).reverse()) await run();
 });
 
-async function world(options: { logins?: number } = {}) {
+async function world(options: { logins?: number; onDisk?: boolean } = {}) {
   const google: GoogleStandIn = await startGoogleStandIn();
   cleanup.push(() => google.close());
   const root = scratchDir("fm-outside-");
@@ -105,7 +109,7 @@ async function world(options: { logins?: number } = {}) {
   const logged: string[] = [];
   /** How many times a pass asked where the Claude client's files are, to list them. */
   const listings = { count: 0 };
-  const db = openInMemoryDatabase();
+  const db = options.onDisk ? openDatabase(join(root, "record")) : openInMemoryDatabase();
   cleanup.push(() => {
     db.close();
   });
@@ -211,9 +215,21 @@ async function world(options: { logins?: number } = {}) {
   const released: string[] = [];
   /** What a conversation writes as it lets go, such as its last turn's closing lines. */
   const lettingGo: (() => void | Promise<void>)[] = [];
+  const settings = new SettingsStore(db);
+  const freed = new FreedWords({
+    db,
+    state: {
+      get: () => settings.getFreedWords(),
+      set: (state) => settings.setFreedWords(state),
+    },
+    holds: () => reads.holds(FIRSTMATE_READER),
+    now: () => clock.now,
+    log: (line) => logged.push(line),
+  });
   const saved = new SavedOutsideData({
     paths,
     reads,
+    ...(options.onDisk ? { freed } : {}),
     task: (id) => tasks.get(id),
     tasks: () => tasks.list(),
     // X's kind beside Google's, as the MCP binding declares it, so one kind's delete can be told from another's.
@@ -321,6 +337,8 @@ async function world(options: { logins?: number } = {}) {
   };
 
   return {
+    db,
+    settings,
     google,
     paths,
     claudeConfigDir,
@@ -712,6 +730,71 @@ describe("words from outside in saved conversations", () => {
     expect(renderWake(waiting)).toContain(NOTE);
     expect(renderWake(waiting)).not.toContain(told);
     expect(w.reads.due(w.clock.now)).toEqual([]);
+  });
+
+  // INF-18776: Google content "past its days" can "no longer be read from the raw bytes of" the record's file and log.
+  it("go from the record's own file and log within the hour after their days are over", async () => {
+    const w = await world({ onDisk: true });
+    let lookAtLog = () => {};
+    const stop = foldLogOffThread(w.db, {
+      repeat: (_every, run) => {
+        lookAtLog = run;
+        return () => {};
+      },
+    });
+    /** A minute's sweep that clears the files, to that clearing's end. */
+    const sweepAndClear = async () => {
+      await w.saved.sweep();
+      while (w.settings.getFreedWords()?.clearedAt !== w.clock.now) {
+        lookAtLog();
+        await promisesRun();
+      }
+    };
+    const inFiles = () =>
+      ["firstmate.db", "firstmate.db-wal"].filter((file) =>
+        readFileSync(join(dirname(w.db.name), file), "latin1").includes(LENA.subject),
+      );
+    await sweepAndClear();
+
+    // A rule tells the first mate of Lena's message, and the first mate handles it.
+    const id = w.google.deliver(LENA);
+    const { text } = await w.service.call(
+      { kind: "firstmate" },
+      "Google",
+      "read_message",
+      { id },
+      CALL_REASON,
+    );
+    const run = {
+      scheduleId: "mail-rule",
+      revision: 1,
+      plannedAt: w.clock.now,
+      firedAt: w.clock.now,
+      catchUp: false,
+      missed: 0,
+      prompt: `Tell me what this mail asks.\n${text}`,
+      events: [{ id, summary: text }],
+    };
+    w.store.recordFire(
+      run,
+      { nextFire: w.clock.now + DAY, state: "enabled" },
+      w.clock.now,
+      () => null,
+    );
+    expect(inFiles()).not.toEqual([]);
+
+    // The day's own clearing comes half an hour before the words go.
+    const HALF_HOUR = DAY / 48;
+    w.clock.now += 30 * DAY + HALF_HOUR;
+    await sweepAndClear();
+    w.clock.now += HALF_HOUR;
+    await w.saved.sweep();
+    expect(w.scheduler.history("mail-rule")[0]?.prompt).toContain(NOTE);
+    w.clock.now += HALF_HOUR;
+    await sweepAndClear();
+    expect(inFiles()).toEqual([]);
+    expect(w.logged).toEqual([]);
+    await stop();
   });
 
   // INF-7012's approved plan, piece 1: "Removing the row deletes the kept

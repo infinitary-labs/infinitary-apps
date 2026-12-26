@@ -1,6 +1,6 @@
 import type Database from "better-sqlite3";
 import type { AppDatabase } from "../storage/db";
-import { FOLDS_IN_A_ROW, LOG_FOLD_FRAMES } from "../storage/logFold";
+import { cutFoldedLog, FOLDS_IN_A_ROW, LOG_FOLD_FRAMES, logCutDue } from "../storage/logFold";
 import { type LogFolding, sqliteThread } from "../storage/sqliteThread";
 import { pinRead } from "./pinnedCopy";
 import { readWal, type WalPlace } from "./wal";
@@ -45,7 +45,8 @@ type Log = {
  * (`foldLogOffThread`), would fold a log at any moment and it would begin
  * again at the next write, and frames not yet read would be lost; so the
  * folding is taken over here, and a log is folded only as far as it was
- * read, once `LOG_FOLD_FRAMES` pages gathered.
+ * read, once `LOG_FOLD_FRAMES` pages gathered or its writer asked for the
+ * log to be cut (`cutLogSoon`).
  *
  * The database thread folds it, so the home's main thread waits for no disk.
  * A read of the database, begun in the turn that read the log to its end and
@@ -141,7 +142,7 @@ export class StandbyLogs {
     const { foldsLeft } = log;
     log.foldsLeft = 0;
     if (!log.connection || log.end) return;
-    if (log.since >= LOG_FOLD_FRAMES) {
+    if (log.since >= LOG_FOLD_FRAMES || logCutDue(log.connection)) {
       if (log.foldHere) this.foldHere(path, log, log.connection);
       else this.foldOnThread(path, log, log.connection, FOLDS_IN_A_ROW - 1);
     } else if (log.since > 0 && foldsLeft > 0)
@@ -163,6 +164,7 @@ export class StandbyLogs {
     log.since = 0;
     if (log.mayRestart) {
       end.close();
+      cutFoldedLog(connection);
       return;
     }
     log.end = end;
@@ -198,6 +200,7 @@ export class StandbyLogs {
       log.mayRestart = isWhole(connection, "PASSIVE");
       log.since = 0;
       log.foldHere = false;
+      if (log.mayRestart) cutFoldedLog(connection);
     } catch (error) {
       this.failed(path, error);
     }

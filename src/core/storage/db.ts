@@ -36,6 +36,7 @@ import {
   recordPersistedFormat,
   UnsupportedSavedDataError,
 } from "./savedDataCompatibility";
+import { openRecord } from "./statements";
 import { addTaskPin } from "./taskPinMigration";
 import {
   migrateTaskDeliveryRecords,
@@ -218,7 +219,7 @@ export function openCheckedDatabase(
   options?: OpenDatabaseOptions,
 ): AppDatabase {
   mkdirSync(userDataDir, { recursive: true });
-  const db = new Database(join(userDataDir, "firstmate.db"));
+  const db = openRecord(join(userDataDir, "firstmate.db"));
   db.pragma("journal_mode = WAL");
   limitLogFile(db);
   db.pragma("foreign_keys = ON");
@@ -259,7 +260,7 @@ export async function openDatabaseForStart(userDataDir: string): Promise<AppData
 }
 
 export function openInMemoryDatabase(throughVersion?: number): AppDatabase {
-  const db = new Database(":memory:");
+  const db = openRecord(":memory:");
   registerViewFunctions(db);
   registerTaskSearch(db);
   migrate(db, throughVersion);

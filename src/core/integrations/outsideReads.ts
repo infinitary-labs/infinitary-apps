@@ -71,6 +71,11 @@ export class OutsideReads {
     this.note(reader, 0);
   }
 
+  /** Whether a conversation received words no pass has replaced yet. */
+  holds(reader: string): boolean {
+    return this.state.hours[reader] !== undefined;
+  }
+
   /** A file from outside was saved into a task's hand-over folder at `at`. */
   saved(reader: string, file: string, label: string, at: number): void {
     const files = (this.state.files[reader] ?? []).filter((entry) => entry.file !== file);

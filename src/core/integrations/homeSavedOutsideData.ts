@@ -3,15 +3,18 @@ import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type { PanelOutsideData } from "../personal/panelOutsideData";
 import type { PlacedSessions } from "../placed/placedSessions";
+import type { AppDatabase } from "../storage/db";
+import { FreedWords } from "../storage/freedWords";
 import type { InboxStore } from "../storage/inboxStore";
 import type { ScheduleStore } from "../storage/scheduleStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { TaskService } from "../tasks/taskService";
-import { FIRSTMATE_READER } from "./outsideReads";
+import { FIRSTMATE_READER, type OutsideReads } from "./outsideReads";
 import { SavedOutsideData, type SavedOutsideDataOptions } from "./savedOutsideData";
 import type { IntegrationsService } from "./service";
 
 export function startHomeSavedOutsideData({
+  db,
   paths,
   outsideReads,
   panelOutside,
@@ -27,13 +30,17 @@ export function startHomeSavedOutsideData({
   inbox,
   ticker,
 }: {
+  db: AppDatabase;
   paths: SavedOutsideDataOptions["paths"];
-  outsideReads: SavedOutsideDataOptions["reads"];
+  outsideReads: OutsideReads;
   panelOutside: PanelOutsideData;
   tasks: Pick<TaskService, "get" | "list">;
   integrations: Pick<IntegrationsService, "kept" | "legacyCalls">;
   claudeLoginFolders: SavedOutsideDataOptions["claudeConfigDirs"];
-  settings: Pick<SettingsStore, "getFirstmateClaudeSession" | "getFirstmateSessionFile">;
+  settings: Pick<
+    SettingsStore,
+    "getFirstmateClaudeSession" | "getFirstmateSessionFile" | "getFreedWords" | "setFreedWords"
+  >;
   firstmate: Pick<FirstmateAgent, "conversationBusy" | "releaseConversation" | "conversationHeld">;
   supervisor: Pick<CrewSupervisor, "sessions">;
   placed: Pick<PlacedSessions, "deleteOutside">;
@@ -42,6 +49,7 @@ export function startHomeSavedOutsideData({
   inbox: Pick<InboxStore, "rewritePending">;
   ticker: Pick<Ticker, "now" | "register">;
 }): SavedOutsideData {
+  const log = (line: string) => console.warn(`[infinitary] ${line}`);
   // Words from outside go once past their days, or now on the captain's delete or Google's removal
   // (docs/task-retention.md, "Words from outside"); a conversation is rewritten only between turns.
   const savedOutsideData = new SavedOutsideData({
@@ -77,8 +85,18 @@ export function startHomeSavedOutsideData({
     runs: { rewrite: (scrub) => scheduleStore.rewriteRuns(scrub) },
     inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
     setAside,
+    freed: new FreedWords({
+      db,
+      state: {
+        get: () => settings.getFreedWords(),
+        set: (state) => settings.setFreedWords(state),
+      },
+      holds: () => outsideReads.holds(FIRSTMATE_READER) || panelOutside.panels().length > 0,
+      now: ticker.now,
+      log,
+    }),
     now: ticker.now,
-    log: (line) => console.warn(`[infinitary] ${line}`),
+    log,
   });
   ticker.register("outside-data", TICK_PERIOD_MS, () => savedOutsideData.sweep());
   return savedOutsideData;

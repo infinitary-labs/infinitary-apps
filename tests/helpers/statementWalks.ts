@@ -147,6 +147,11 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
     walks: ["SCAN plugin_kv USING COVERING INDEX sqlite_autoindex_plugin_kv_1"],
     reason: "one row per key a personal panel saves, read when the panels' data is listed",
   },
+  "SELECT * FROM plugin_kv": {
+    walks: ["SCAN plugin_kv"],
+    reason:
+      "FreedWords writes the table again from its own rows once a day at most, and only while it holds up to 4 MB, about 20 ms; a longer one is cleared a few pages a turn",
+  },
   "SELECT * FROM plugins WHERE installed_at IS NOT NULL ORDER BY id": {
     walks: ["SCAN plugins USING INDEX sqlite_autoindex_plugins_1"],
     reason: "one row per personal panel the captain installs",

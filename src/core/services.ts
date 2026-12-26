@@ -1338,6 +1338,7 @@ async function buildServices(
     broadcast: broadcastEvent,
   });
   const savedOutsideData = startHomeSavedOutsideData({
+    db,
     paths,
     outsideReads,
     panelOutside,

@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "deleted-google-words-leave-the-files",
+      "kind": "fix",
+      "area": "settings",
+      "title": "Deleted Google and X content also leaves the app's own files",
+      "body": "When you delete Google or X content, or its 30 days pass, the app now also clears the space it took in the app's own database. Before, the words were gone from every view, but a program reading that file directly could still find some of them until new data was written over them. Clearing runs in the background: soon after you delete, and within about an hour once the days have passed.",
+      "noPicture": "Nothing on screen changes; the words are cleared from a file the app keeps.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -576,6 +576,48 @@ A computer that runs work reads every file of a conversation at each visit, sinc
 on both kinds of computer,
 in every place such words are kept.
 
+## The space deleted words leave
+
+SQLite frees the space of a deleted or rewritten row without clearing it,
+and its write-ahead log keeps each page as it was before the writes since.
+So words from outside that left the record's rows would stay readable in the bytes of `firstmate.db` and `firstmate.db-wal` until something is written over them.
+Three things clear them:
+
+- Every statement that writes `inbox`,
+  `schedule_runs` or `plugin_kv`,
+  the tables that hold words from outside,
+  has SQLite write zeroes over the space it frees (`openRecord`,
+  `src/core/storage/statements.ts`),
+  about 5 µs a write.
+  The other tables are left out: zeroing all the record frees would write each freed page once more, by the gigabyte for a purge.
+- A pass (`FreedWords`, `src/core/storage/freedWords.ts`) clears what zeroing misses.
+  When SQLite shares a full page's rows out among its neighbors, it leaves the first copies in the page's unused middle, where deleting the row no longer finds them.
+  A table of up to 4 MB is written again in one step;
+  in a longer one each page's unused middle is filled and zeroed, 100 pages a turn, so no turn holds the main thread for more than a few milliseconds.
+  A record's first pass also writes zeroes over every page that was free before.
+- The pass then has the log folded whole and cut ([Architecture](architecture.md), "The record's log").
+
+A pass runs at once on the captain's delete,
+at most an hour after words went past their days,
+and once a day while the record holds words from outside,
+for a value a panel wrote over or a message a turn finished with.
+One the app's end cut short runs again (`docs/saved-data/freed-words.md`).
+The answer to a delete does not wait for it: a long read of the record holds the log's cut up until that read ends.
+
+Some bytes stay out of its reach:
+
+- a page freed before the record's first pass that another table took since keeps, in its own unused part, what was there.
+  Only writing the whole record again would clear it, which would stop all other work for as long as that takes, so nothing does;
+- in a long table, up to about 20 bytes of a page's unused middle, and the unused end of a page that holds the rest of a long row since before the app zeroed what it frees, until that row goes;
+- a panel's own keys, in the index over them.
+
+`src/core/storage/freedWords.property.test.ts` reads the two files' bytes after a pass,
+over seeded random orders of what messages,
+rule runs and panel values go through,
+before the pass and while it runs,
+and compares every row with a record no pass touched.
+`tests/e2e/integrations-google.spec.ts` reads them in the running app after Delete Google content.
+
 ## Notes moved from AGENTS.md
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.

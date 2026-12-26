@@ -116,6 +116,7 @@ import { type LeftCommand, leftCommandSchema } from "../orchestrator/commandWake
 import { type SeatDigestEntry, seatDigestEntrySchema } from "../orchestrator/seatDigest";
 import { ComputerDictation } from "./computerDictation";
 import type { AppDatabase } from "./db";
+import type { FreedWordsState } from "./freedWords";
 import { prepared } from "./statements";
 
 const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
@@ -123,6 +124,11 @@ const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
 const dockSchema = z.object({ showInDock: z.boolean() });
 
 const projectsFolderSchema = z.object({ path: z.string().min(1) });
+
+const freedWordsSchema: z.ZodType<FreedWordsState> = z.object({
+  clearedAt: z.number(),
+  owed: z.boolean(),
+});
 
 const firstmateMovedFromSchema = z.object({
   providerId: z.string(),
@@ -1528,6 +1534,15 @@ export class SettingsStore {
 
   setFirstmateAccount(accountId: string | null): void {
     this.set("firstmate-account", accountId);
+  }
+
+  /** When the space deleted words leave in the record was last cleared (`FreedWords`). */
+  getFreedWords(): FreedWordsState | undefined {
+    return freedWordsSchema.safeParse(this.get("freed-words")).data;
+  }
+
+  setFreedWords(state: FreedWordsState): void {
+    this.set("freed-words", state);
   }
 
   /** The Firstmate agent's rolling session file (captain decision Q4). */

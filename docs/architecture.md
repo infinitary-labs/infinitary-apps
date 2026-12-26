@@ -1181,6 +1181,11 @@ SQLite's own fold stays as the limit, at 16,000 pages, and at its own 1,000 agai
 The first commit after a whole fold cuts a longer log's file back to 1,000 pages, 4 MB (`limitLogFile`, SQLite's `journal_size_limit`, set on the record's and knowledge's writers).
 Without it the file stays at the longest the log ever was, through a crash and a restart too.
 A truncating checkpoint is not used: it holds saves off while it waits for every reader, and a standby copy's reading takes the emptied log for changes lost.
+When deleted words are to leave the log too (`docs/task-retention.md`,
+"The space deleted words leave"),
+it is folded however short it is and cut to the one commit that starts it over (`cutLogSoon`,
+`cutFoldedLog`),
+again and again until no read holds it.
 While copies are kept on other computers, their stream decides when each log is folded, on the same thread (`docs/devices.md`, "One numbered stream").
 
 **The rest clock** (`src/core/restClock.ts`): the background repeats a few looks every few seconds whatever else runs, and each wake of the process costs about the same however little runs on it, so those looks share one interval of five seconds instead of a timer each.

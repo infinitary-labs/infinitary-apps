@@ -1,3 +1,4 @@
+import { closeSync, openSync, readSync } from "node:fs";
 import { ownInterval, REST_STEP_MS, type Repeat } from "../restClock";
 import type { AppDatabase } from "./db";
 import { type FoldedLog, type LogFolding, sqliteThread } from "./sqliteThread";
@@ -33,6 +34,82 @@ export function limitLogFile(db: AppDatabase): void {
   db.pragma(`journal_size_limit = ${LOG_FOLD_FRAMES * pageSize}`);
 }
 
+/** A log to be folded whole and cut: whom to tell, and when it may next be tried. */
+type LogCut = { asked: Promise<void>; done: () => void; from: number };
+
+const cuts = new WeakMap<AppDatabase, LogCut>();
+
+/**
+ * Asks whoever folds this writer's log, `foldLogOffThread` or the
+ * `StandbyLogs` that took it over, to fold all of it soon and leave nothing
+ * of it in the file, and resolves once that is done. Until then the log
+ * still holds each page as it was before the writes since, a deleted word's
+ * among them.
+ */
+export function cutLogSoon(db: AppDatabase): Promise<void> {
+  const waiting = cuts.get(db);
+  if (waiting) return waiting.asked;
+  let done = () => {};
+  const asked = new Promise<void>((resolve) => {
+    done = resolve;
+  });
+  cuts.set(db, { asked, done, from: 0 });
+  return asked;
+}
+
+/** Whether a log is to be folded however short it is, so that `cutFoldedLog` can cut it. */
+export function logCutDue(db: AppDatabase): boolean {
+  const cut = cuts.get(db);
+  return cut !== undefined && performance.now() >= cut.from;
+}
+
+/**
+ * Cuts a log asked for by `cutLogSoon`, for the owner of its folding to call
+ * once every frame is in the database's file, and read by whoever reads the
+ * log. Answers false when a write came in between, so it is folded again.
+ *
+ * SQLite starts a log over at the next commit after a whole fold and cuts
+ * the file at that commit, so with the limit at none the file then holds that
+ * commit alone. The commit made here writes `user_version` as it is, which
+ * changes nothing. A read begun before the fold ended keeps the log from
+ * starting over: the cut is tried again a step of the rest clock later.
+ */
+export function cutFoldedLog(db: AppDatabase): boolean {
+  const cut = cuts.get(db);
+  if (!cut) return true;
+  const [log] = db.pragma("wal_checkpoint(NOOP)") as { log: number; checkpointed: number }[];
+  if (log?.log !== log?.checkpointed) return false;
+  const began = logStart(db);
+  db.pragma("journal_size_limit = 0");
+  try {
+    db.pragma(`user_version = ${db.pragma("user_version", { simple: true })}`);
+  } finally {
+    limitLogFile(db);
+  }
+  if (logStart(db) === began) {
+    cut.from = performance.now() + REST_STEP_MS;
+    return true;
+  }
+  cuts.delete(db);
+  cut.done();
+  return true;
+}
+
+/**
+ * What a log's header names it by, new each time SQLite starts it over.
+ * SQLite holds no lock on the log's file, so closing it here drops none.
+ */
+function logStart(db: AppDatabase): string {
+  const header = Buffer.alloc(24);
+  const fd = openSync(`${db.name}-wal`, "r");
+  try {
+    readSync(fd, header, 0, header.length, 0);
+  } finally {
+    closeSync(fd);
+  }
+  return header.toString("hex", 12);
+}
+
 export type LogFoldOptions = {
   /** The clock the looks run on; the app passes the rest clock's. */
   repeat?: Repeat;
@@ -58,6 +135,8 @@ export type LogFoldOptions = {
  * - While copies are kept on other computers, their stream sets SQLite's
  *   threshold to 0 and has the log folded once it has read every frame
  *   (`StandbyLogs`), so the looks leave such a log alone.
+ * - A log asked to be cut (`cutLogSoon`) is folded however short it is, and
+ *   cut once it is folded whole.
  *
  * One connection folding while another writes needs SQLite 3.51.3 or later:
  * an earlier one can lose the write (https://www.sqlite.org/wal.html, "The
@@ -87,7 +166,7 @@ export function foldLogOffThread(
       seen = written;
       let left: FoldedLog;
       try {
-        left = await thread.foldLog(db.name, LOG_FOLD_FRAMES);
+        left = await thread.foldLog(db.name, logCutDue(db) ? 0 : LOG_FOLD_FRAMES);
       } catch (error) {
         if (!ours()) return;
         setThreshold(LOG_FOLD_FRAMES);
@@ -100,11 +179,15 @@ export function foldLogOffThread(
       setThreshold(LOG_LIMIT_FRAMES);
       failing = false;
       const readerHolds = left.folded < left.frames;
+      if (!readerHolds && logCutDue(db)) {
+        if (cutFoldedLog(db)) return;
+        continue;
+      }
       if (left.frames < LOG_FOLD_FRAMES || readerHolds || changes.get() === written) return;
     }
   };
   const look = () => {
-    if (folding || !ours() || changes.get() === seen) return;
+    if (folding || !ours() || (changes.get() === seen && !logCutDue(db))) return;
     folding = fold().finally(() => {
       folding = undefined;
     });

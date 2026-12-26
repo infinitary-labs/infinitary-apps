@@ -1,6 +1,6 @@
-import { statSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import Database from "better-sqlite3";
-import { afterAll, expect, it } from "vitest";
+import { afterAll, expect, it, vi } from "vitest";
 import {
   HeldLogThread,
   isWhole,
@@ -10,12 +10,18 @@ import {
   promisesRun,
 } from "../../../tests/helpers/heldLogThread";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { Repeat } from "../restClock";
+import { REST_STEP_MS, type Repeat } from "../restClock";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { type AppDatabase, openDatabase } from "./db";
 import { KnowledgeStore } from "./knowledgeStore";
-import { FOLDS_IN_A_ROW, foldLogOffThread, LOG_FOLD_FRAMES, LOG_LIMIT_FRAMES } from "./logFold";
+import {
+  cutLogSoon,
+  FOLDS_IN_A_ROW,
+  foldLogOffThread,
+  LOG_FOLD_FRAMES,
+  LOG_LIMIT_FRAMES,
+} from "./logFold";
 import { type FoldedLog, type LogFolding, sqliteThread } from "./sqliteThread";
 
 // INF-17195: "no single task-record write holds the main thread 50 ms or more
@@ -62,6 +68,27 @@ function heldClock() {
     };
   };
   return { repeat, look: () => look() };
+}
+
+/** The real thread, how often it was asked, and a wait until it ended every fold asked of it, those that follow a crossed one too. */
+function countedThread() {
+  let asks = 0;
+  let folding: Promise<FoldedLog> | undefined;
+  const thread: LogFolding = {
+    foldLog: (path, from) => {
+      asks += 1;
+      folding = sqliteThread().foldLog(path, from);
+      return folding;
+    },
+  };
+  const rested = async () => {
+    for (let last: typeof folding | null = null; last !== folding; ) {
+      last = folding;
+      await last;
+      await promisesRun();
+    }
+  };
+  return { thread, asks: () => asks, rested };
 }
 
 /** Plays one order on `db`, then a pause in the writes and the stop; answers the steps that could have come next. */
@@ -267,6 +294,59 @@ it.each([
   },
 );
 
+// INF-18776: deleted words "can no longer be read from the raw bytes of ... firstmate.db and its log".
+it.each(["before", "after"])(
+  "a log asked to be cut loses the words of earlier writes once a read begun %s the last of them ends",
+  async (began) => {
+    const { db, commit } = logged();
+    // Pages before the words', since the write a cut makes covers the log's first one anyway.
+    commit("note");
+    const reader = new Database(db.name, { readonly: true });
+    open.push(reader);
+    const read = () => {
+      reader.exec("BEGIN");
+      reader.prepare("SELECT count(*) FROM notes").get();
+    };
+    const write = db.prepare("UPDATE notes SET text = ? WHERE id = 1");
+    const words = "The lease for 14 Harbour Street ends in May.";
+    write.run(words);
+    if (began === "before") read();
+    write.run("Google content deleted");
+    if (began === "after") read();
+
+    const { thread, asks, rested } = countedThread();
+    let now = performance.now();
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    const clock = heldClock();
+    const stop = foldLogOffThread(db, { repeat: clock.repeat, thread });
+    let cut = false;
+    void cutLogSoon(db).then(() => {
+      cut = true;
+    });
+    const look = async () => {
+      now += REST_STEP_MS;
+      clock.look();
+      await rested();
+    };
+    const inLog = () => readFileSync(`${db.name}-wal`, "latin1").includes(words);
+    await rested();
+    for (let n = 0; n < 3; n++) await look();
+    expect(cut, "while the read is open").toBe(false);
+    expect(inLog(), "while the read is open").toBe(true);
+    reader.exec("COMMIT");
+    await look();
+    expect(cut, "at the look after").toBe(true);
+    expect(inLog(), "at the look after").toBe(false);
+    // Nothing is left to do, so a quiet record costs no more folds.
+    const done = asks();
+    await look();
+    await look();
+    expect(asks()).toBe(done);
+    await stop();
+    vi.restoreAllMocks();
+  },
+);
+
 it("keeps every note of a record written while its real thread folds", async () => {
   const db = openDatabase(scratchDir("infinitary-log-fold-record-"));
   open.push(db);
@@ -276,19 +356,8 @@ it("keeps every note of a record written while its real thread folds", async () 
     seedTask(tasks, { id: `release-${i}`, title: `Ship part ${i}`, status: "running" }),
   );
   const clock = heldClock();
-  let folding: Promise<FoldedLog> | undefined;
-  const thread: LogFolding = {
-    foldLog: (path, from) => (folding = sqliteThread().foldLog(path, from)),
-  };
+  const { thread, rested } = countedThread();
   const stop = foldLogOffThread(db, { repeat: clock.repeat, thread });
-  /** Waits until the thread has ended every fold asked of it, those that follow a crossed one too. */
-  const rested = async () => {
-    for (let last: typeof folding | null = null; last !== folding; ) {
-      last = folding;
-      await last;
-      await promisesRun();
-    }
-  };
   // Bursts of 40 notes, each written on right behind a look, so the thread folds as they land.
   // Every 200 notes, two logs' worth, the writes pause for a look of their own: a log that did not
   // start over during them is then folded whole, however fast the thread is, and the next note

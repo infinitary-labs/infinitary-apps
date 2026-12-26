@@ -1,5 +1,4 @@
-import { mkdirSync } from "node:fs";
-import { lstat, readFile, utimes } from "node:fs/promises";
+import { lstat, mkdir, readFile, utimes } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import {
@@ -133,7 +132,7 @@ export class SetAsideWords {
           this.fault(reader, error);
         }
       }
-      this.keep({ kinds, folders: read });
+      await this.keep({ kinds, folders: read });
       return [...changed];
     };
     const next = this.pass.then(run, run);
@@ -177,10 +176,10 @@ export class SetAsideWords {
     }
   }
 
-  private keep(read: z.infer<typeof readFileSchema>): void {
+  private async keep(read: z.infer<typeof readFileSchema>): Promise<void> {
     try {
       // A computer no move set anything aside on has no such folder yet.
-      mkdirSync(dirname(this.file), { recursive: true, mode: 0o700 });
+      await mkdir(dirname(this.file), { recursive: true, mode: 0o700 });
       writePrivate(this.file, `${JSON.stringify(read)}\n`);
     } catch (error) {
       this.log(`[outside-data] ${READ_FILE} was not kept: ${String(error)}`);

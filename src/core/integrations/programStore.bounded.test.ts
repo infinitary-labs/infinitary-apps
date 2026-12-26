@@ -1,8 +1,8 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, utimesSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
-import { GOOGLE_DATA_FENCE, X_DATA_FENCE } from "@shared/outsideData";
-import { X_CONTENT, X_DATA_KEPT_DAYS } from "@shared/x";
+import { GOOGLE_DATA_FENCE } from "@shared/outsideData";
+import { X_CONTENT, X_DATA_FENCE, X_DATA_KEPT_DAYS } from "@shared/x";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmateSessionsDir } from "../paths";

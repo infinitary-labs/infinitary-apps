@@ -44,6 +44,9 @@ One request's lines share a `msgID`:
 A program that reaches a folder whose question already stands is held too, with no line that names the folder.
 All it leaves is the check macOS makes first, whether the program has Full Disk Access.
 
+The same check with nothing after it also comes from a program macOS refused silently, which goes on.
+Only the program's own stack tells the two apart.
+
 `tests/fixtures/privacy-log/folder-questions.ndjson` is such a log, from a disposable virtual Mac.
 
 ## The questions it knows
@@ -65,11 +68,13 @@ Another question is one more entry there and its catalog message.
 `QuestionWatch` (`src/core/privacy/questionWatch.ts`) is the same on the home and in a work computer's helper:
 
 1. It keeps a request whose program this app started, or the app itself, by the rule the microphone's watch uses (`startedHere`).
-2. It finds the program's task by what the app started, else by its working folder (`taskOfProgram`).
-3. A request with no answer by then is a wait.
-   A request macOS answers at once from an earlier choice shows no question and is never told.
-4. A program with a Full Disk Access check and no line of its own a second later (`HELD_AFTER_MS`) is held behind another's question, and is a wait too.
-   It takes that question's name when only one stands, else the general one.
+2. A request with no answer after half a second (`ANSWER_WAIT_MS`) is a wait, the app's own read included; one whose prompting line comes first is a wait then.
+   A request macOS answers from an earlier choice shows no question and is never told.
+3. It finds the program's task by what the app started, else by its working folder (`taskOfProgram`).
+4. A program with a Full Disk Access check and no line of its own a second later (`HELD_AFTER_MS`) may be held behind another's question.
+   macOS also refuses that check silently and the program goes on, so the watch reads the program's stack with macOS's `sample` (`heldInOpen`): it is a wait only when one thread stayed inside `open` for the whole second.
+   It takes the standing question's name when only one stands, else the general one.
+   Its stack is read again every 10 seconds, and its wait closes once it goes on.
 5. A wait ends once:
    with macOS's answer,
    when its program ends,
@@ -118,6 +123,7 @@ What it does not cover:
 
 - `log stream` needs an administrator account.
   On a standard account nothing is watched.
+- A program held behind another's question in a call other than `open` is not told, nor is one whose stack cannot be read; the question itself still is.
 - A question macOS showed before the app started: its lines are gone.
   A program held behind it is still told, with the general name.
 - Nothing ends a held program by itself; a person stops it or answers.

@@ -127,3 +127,22 @@ it("names no permission for a question this build does not know", () => {
   expect(line).toContain("Studio Mac");
   expect(line).not.toContain("a-later-question");
 });
+
+it("closes the line of a wait that ended in a way this build does not know", () => {
+  const { observe } = home();
+  observe([wait]);
+  observe([{ ...wait, state: "a-later-end" }]);
+  observe([{ ...wait, state: "a-later-end" }]);
+  expect(written()).toHaveLength(2);
+  expect(written().join()).not.toContain("a-later-end");
+});
+
+it("gives a task's next question its own pair of lines", () => {
+  const { observe } = home();
+  const next = { ...wait, id: "b1c7a0de-95f2-4c36-8f3b-2a7d90e41c55" };
+  observe([wait]);
+  observe([next, { ...wait, state: "allowed" }]);
+  observe([{ ...next, state: "refused" }, { ...wait, state: "allowed" }]);
+  expect(written().filter((text) => text === ASKS)).toHaveLength(2);
+  expect(written()).toHaveLength(4);
+});

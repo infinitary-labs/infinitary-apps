@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { ANSWER_WAIT_MS } from "./captureWatch";
 import { QuestionWatch } from "./questionWatch";
 
 /**
@@ -18,7 +19,13 @@ const lines = readFileSync(
   .filter((line) => line.includes("msgID=4855.321,"));
 const CREWMATE = 35236;
 const ENDS = ["open", "answered", "unheard", "program ended"] as const;
-const settled = () => new Promise<void>((done) => setImmediate(done));
+const settled = () => vi.advanceTimersByTimeAsync(ANSWER_WAIT_MS);
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 it("stops only a live, unanswered request belonging to this task and process", async () => {
   let reached = 0;
@@ -38,6 +45,7 @@ it("stops only a live, unanswered request belonging to this task and process", a
                 taskOf: async () => task,
                 startedAt: async () => (running ? started : undefined),
                 running: () => running,
+                held: async () => undefined,
                 end: (pid) => stopped.push(pid),
               });
               for (const line of lines) if (!line.includes("AUTHREQ_RESULT")) watch.heard(line);
@@ -83,6 +91,7 @@ it("never ends Infinitary itself, whose own read macOS may hold", async () => {
     taskOf: async () => "search",
     startedAt: async () => "Sat Oct 24 12:53:00 2026",
     running: () => true,
+    held: async () => undefined,
     end: (pid) => stopped.push(pid),
   });
   // macOS names nobody as responsible for a program that reached the data for itself.

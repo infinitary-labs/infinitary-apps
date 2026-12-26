@@ -4,7 +4,7 @@ import { computerLoadReadingSchema } from "@shared/load";
 import type { ComputerResourcesView } from "@shared/resources";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PrivacyWaitNotices } from "../placed/privacyWaitNotices";
-import { ENDED_CHECK_MS, HELD_AFTER_MS, QuestionWatch } from "./questionWatch";
+import { ENDED_CHECK_MS, HELD_AFTER_MS, QuestionWatch, STILL_HELD_CHECK_MS } from "./questionWatch";
 
 /**
  * The rule (INF-18541's approved plan): every waiting line gets exactly one
@@ -41,6 +41,7 @@ const EVENTS = [
   "desktop asked",
   "desktop answered",
   "held behind",
+  "program goes on",
   "programs end",
   "reader ends",
   "connection lost",
@@ -63,6 +64,7 @@ function world() {
   const said: { state: string; text: string }[] = [];
   const readings: string[] = [];
   let ended = new Set<number>();
+  let held = true;
   let inReach = true;
   const newWatch = () =>
     new QuestionWatch({
@@ -71,6 +73,7 @@ function world() {
       taskOf: async () => TASK,
       startedAt: async (pid) => `birth of ${pid}`,
       running: (pid) => !ended.has(pid),
+      held: async () => held,
     });
   const newNotices = () =>
     new PrivacyWaitNotices({
@@ -114,6 +117,11 @@ function world() {
     if (event === "desktop asked") hear([...request("154.54", false), ...request("154.56", false)]);
     if (event === "desktop answered") hear(request("154.56", true));
     if (event === "held behind") hear(requestsOf("154.53"));
+    if (event === "program goes on") {
+      held = false;
+      await vi.advanceTimersByTimeAsync(STILL_HELD_CHECK_MS + ENDED_CHECK_MS);
+      held = true;
+    }
     if (event === "programs end") {
       ended = new Set([930, 966, 969]);
       await vi.advanceTimersByTimeAsync(2 * ENDED_CHECK_MS);
@@ -178,5 +186,11 @@ it("closes every waiting line exactly once, in every order", { timeout: 120_000 
   }
   // Every kind of end was reached, so none of the orders above passed by telling nothing.
   expect(waited).toBeGreaterThan(1_000);
-  expect([...closings].sort()).toEqual(["allowed", "refused", "stopped", "unheard"]);
+  expect([...closings].sort()).toEqual([
+    "allowed",
+    "other",
+    "refused",
+    "stopped",
+    "unheard",
+  ]);
 });

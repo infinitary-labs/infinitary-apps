@@ -101,10 +101,18 @@ export type ProcessReader = {
   cwd(pid: number): Promise<string | undefined>;
 };
 
-function run(file: string, args: readonly string[]): Promise<string | undefined> {
+/** What one of macOS's own tools prints, or undefined when it fails or takes too long. */
+export function runTool(
+  file: string,
+  args: readonly string[],
+  timeout = 5_000,
+): Promise<string | undefined> {
   return new Promise((done) => {
-    execFile(file, [...args], { env: hostEnv(), timeout: 5_000 }, (error, stdout) =>
-      done(error ? undefined : stdout),
+    execFile(
+      file,
+      [...args],
+      { env: hostEnv(), timeout, maxBuffer: 16 * 1024 * 1024 },
+      (error, stdout) => done(error ? undefined : stdout),
     );
   });
 }
@@ -114,14 +122,14 @@ export const systemProcessReader: ProcessReader & {
   command(pid: number): Promise<string | undefined>;
 } = {
   parent: async (pid) => {
-    const out = await run("/bin/ps", ["-o", "ppid=", "-p", String(pid)]);
+    const out = await runTool("/bin/ps", ["-o", "ppid=", "-p", String(pid)]);
     const parent = Number(out?.trim());
     return Number.isInteger(parent) && parent > 0 ? parent : undefined;
   },
   // `-ww` keeps ps from cutting a long command line short.
-  command: (pid) => run("/bin/ps", ["-ww", "-o", "args=", "-p", String(pid)]),
+  command: (pid) => runTool("/bin/ps", ["-ww", "-o", "args=", "-p", String(pid)]),
   cwd: async (pid) => {
-    const out = await run("/usr/sbin/lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"]);
+    const out = await runTool("/usr/sbin/lsof", ["-a", "-p", String(pid), "-d", "cwd", "-Fn"]);
     return out
       ?.split("\n")
       .find((line) => line.startsWith("n"))

@@ -119,6 +119,7 @@ export class CaptureWatch {
   }
 
   private async read(line: PrivacyLogLine): Promise<void> {
+    if (line.kind === "prompting") return;
     if (line.kind === "context") {
       const device = line.preflight ? undefined : captureDeviceOf(line.service);
       if (!device) return;

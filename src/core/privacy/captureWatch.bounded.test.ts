@@ -3,6 +3,7 @@ import {
   type CaptureRequest,
   captureAttribution,
   captureContext,
+  capturePrompting,
   captureResult,
 } from "../../../tests/helpers/captureLogLines";
 import { type ProcessReading, processesFromPs } from "../placed/processResources";
@@ -272,4 +273,24 @@ it("names a program its shell left behind, never one in a group that took the sh
   const other = "59310 59297 59297   0:00.00   1180 Thu Nov 12 10:41:08 2026     S";
   expect(ownerOf(59302, [init, left].join("\n"))).toBe("task-a");
   expect(ownerOf(59310, [init, leader, other].join("\n"))).toBeUndefined();
+});
+
+// macOS's log says when it shows its question, between the program's line and the answer (#922).
+it("lets a program go that macOS refuses just after it showed its question", async () => {
+  const { watch, signalsTo } = lab();
+  const program = PROGRAMS.find((each) => each.side === "crew")!;
+  const request: CaptureRequest = {
+    request: "210.7",
+    responsible: APP,
+    accessing: program.pid,
+    program: program.path,
+  };
+  watch.heard(captureContext(request));
+  watch.heard(captureAttribution(request));
+  watch.heard(capturePrompting(request));
+  await vi.advanceTimersByTimeAsync(ANSWER_WAIT_MS / 2);
+  watch.heard(captureResult("210.7", 0));
+  await vi.advanceTimersByTimeAsync(LONGEST_MS);
+  expect(signalsTo(program.pid)).toEqual(["SIGSTOP", "SIGCONT"]);
+  expect(watch.reading()).toEqual([]);
 });

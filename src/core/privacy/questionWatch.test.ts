@@ -2,11 +2,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { computerLoadReadingSchema } from "@shared/load";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { ANSWER_WAIT_MS } from "./captureWatch";
 import {
   ENDED_CHECK_MS,
   HELD_AFTER_MS,
   PRIVACY_WAIT_KEEP_MS,
   QuestionWatch,
+  STILL_HELD_CHECK_MS,
 } from "./questionWatch";
 
 /**
@@ -20,7 +22,9 @@ import {
  * (966), two held at Desktop (969 asked, 970 behind it), `find ~` held (972),
  * then macOS's answers long after every one of them had ended.
  * `whole-disk-search.ndjson` is a Mac's log of 2026-10-24, when `find /`
- * reached other apps' data and macOS answered from an earlier choice.
+ * reached other apps' data and macOS answered from an earlier choice. Its
+ * first check, for Full Disk Access, is refused without a question, and the
+ * search logs its next line 14 seconds later.
  */
 const lines = (name: string) =>
   readFileSync(join(__dirname, "../../../tests/fixtures/privacy-log", name), "utf8")
@@ -47,20 +51,32 @@ afterEach(() => {
 function watching(options: { self?: number; tasks?: Record<number, string> } = {}) {
   const { self = LAB, tasks = {} } = options;
   const ended = new Set<number>();
+  const goingOn = new Set<number>();
+  let changes = 0;
+  let lookups = 0;
   const watch = new QuestionWatch({
     self,
     ownBundle: undefined,
-    taskOf: async (pid) => tasks[pid],
+    taskOf: async (pid) => {
+      lookups += 1;
+      return tasks[pid];
+    },
     startedAt: async (pid) => `birth of ${pid}`,
     running: (pid) => !ended.has(pid),
+    held: async (pid) => !goingOn.has(pid),
     end: (pid) => ended.add(pid),
+    changed: () => {
+      changes += 1;
+    },
   });
   return {
     watch,
     ended,
+    goingOn,
+    work: () => ({ changes, lookups }),
     hear: async (heard: string[]) => {
       for (const line of heard) watch.heard(line);
-      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(ANSWER_WAIT_MS);
     },
     told: () =>
       watch.reading().map(({ taskId, question, program, state, standing }) => ({
@@ -149,14 +165,58 @@ it("follows the whole evening: five programs held, two questions, both answered 
   watch.stop();
 });
 
-it("says nothing of a request macOS answered from an earlier choice, as it did on 2026-10-24", async () => {
-  const { watch, hear, told } = watching({
+const loggedAt = (line: string) => Date.parse((JSON.parse(line) as { timestamp: string }).timestamp);
+
+it("says nothing of a search macOS refuses Full Disk Access and answers at once, at the log's own times", async () => {
+  const { watch, goingOn, told, work } = watching({
     self: SEARCHING_APP,
     tasks: { [CREWMATE]: "search" },
   });
-  await hear(SEARCH);
+  goingOn.add(CREWMATE);
+  let at = loggedAt(SEARCH[0]!);
+  for (const line of SEARCH) {
+    await vi.advanceTimersByTimeAsync(Math.max(0, loggedAt(line) - at));
+    at = Math.max(at, loggedAt(line));
+    watch.heard(line);
+    expect(told()).toEqual([]);
+  }
   await vi.advanceTimersByTimeAsync(HELD_AFTER_MS);
   expect(told()).toEqual([]);
+  // Nor does it have the home read its computers, or look for the program.
+  expect(work()).toEqual({ changes: 0, lookups: 0 });
+  watch.stop();
+});
+
+it("says nothing of Infinitary's own read when macOS's answer comes a moment later", async () => {
+  const { watch, told, work } = watching({ self: SEARCHING_APP });
+  // macOS names nobody as responsible for a program that reached the data for itself.
+  const own = APP_DATA.map((line) =>
+    line
+      .replace(/responsible=\{TCCDProcess: [^}]*\}, /, "")
+      .replaceAll(`pid=${CREWMATE}`, `pid=${SEARCHING_APP}`),
+  );
+  for (const line of own.filter((each) => !isResult(each))) watch.heard(line);
+  await vi.advanceTimersByTimeAsync(10);
+  expect(told()).toEqual([]);
+  for (const line of own.filter(isResult)) watch.heard(line);
+  await vi.advanceTimersByTimeAsync(HELD_AFTER_MS);
+  expect(told()).toEqual([]);
+  expect(work().changes).toBe(0);
+  watch.stop();
+});
+
+it("ends the wait of a program held behind a question it cannot name, once its stack shows it going on", async () => {
+  const { watch, hear, told, goingOn } = watching({ tasks: { 966: "count-words" } });
+  // The app started after macOS put its question up, so only the second program's check is heard.
+  await hear(requests(FOLDERS, "154.53"));
+  await vi.advanceTimersByTimeAsync(HELD_AFTER_MS);
+  const held = { taskId: "count-words", question: "any", program: "ls" };
+  expect(told()).toEqual([{ ...held, state: "waiting" }]);
+  await vi.advanceTimersByTimeAsync(2 * STILL_HELD_CHECK_MS);
+  expect(told()).toEqual([{ ...held, state: "waiting" }]);
+  goingOn.add(966);
+  await vi.advanceTimersByTimeAsync(STILL_HELD_CHECK_MS + ENDED_CHECK_MS);
+  expect(told()).toEqual([{ ...held, state: "other" }]);
   watch.stop();
 });
 

@@ -42,3 +42,8 @@ export function captureResult(request: string, authValue: 0 | 1 | 2): string {
     `AUTHREQ_RESULT: msgID=${request}, authValue=${authValue}, authReason=2, authVersion=1, desired_auth=0, error=(null),`,
   );
 }
+
+/** macOS puts its question on the screen: the shape is `folder-questions.ndjson`'s. */
+export function capturePrompting({ request, service = "kTCCServiceMicrophone" }: CaptureRequest) {
+  return logged(`AUTHREQ_PROMPTING: msgID=${request}, service=${service}, subject=Sub:{example}, `);
+}

@@ -65,7 +65,8 @@ const linesOf = async (page: Page, id: string): Promise<string[]> =>
   );
 const count = (lines: string[], line: string) => lines.filter((each) => each === line).length;
 
-const APP_DATA = { question: "app-data", program: "find" };
+// The program file that search's own log names.
+const APP_DATA = { question: "app-data", program: "2.1.309" };
 const DOCUMENTS = { question: "documents", program: "ls" };
 
 const closing = (computer: string, state: "refused" | "stopped", asked: typeof DOCUMENTS) =>

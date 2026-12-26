@@ -13,7 +13,7 @@ import {
   themeValue,
   washValue,
 } from "./settingValues";
-import type { SummaryPointView } from "./summaryPoint";
+import type { FirstmateSummaryPointView, SummaryPointView } from "./summaryPoint";
 
 /**
  * Why an action catalog line has no panel value, so `settings.current`
@@ -56,6 +56,9 @@ const readable = {
   notifications: { value: enabledValue },
   "cost-limit": { value: costLimitValue },
   "summary-point": { value: (c) => ({ point: (c as SummaryPointView).point }) },
+  "firstmate-summary-point": {
+    value: (c) => ({ point: (c as FirstmateSummaryPointView).point }),
+  },
   "personal-resources": { value: enabledValue },
   "panels-switch": { value: panelsSwitchValue },
 } satisfies Record<PanelSettingName, PanelSetting>;

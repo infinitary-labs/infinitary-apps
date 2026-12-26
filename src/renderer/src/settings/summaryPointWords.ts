@@ -2,6 +2,8 @@ import { formatList, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
   AUTOMATIC_SUMMARY_TOKENS,
+  type FirstmateSummaryPoint,
+  type FirstmateSummaryPointView,
   type PriceStep,
   SUMMARY_POINT_TOKENS,
   type SummaryPoint,
@@ -9,10 +11,13 @@ import {
   stepsPassed,
 } from "@shared/summaryPoint";
 
-/** Settings → Intelligence's summary point row (`SummaryPointRow.tsx`; INF-6693). */
+/** Settings → Intelligence's summary point rows (`SummaryPointRow.tsx`; INF-6693). */
 export const SUMMARY_POINT_WORDS = {
   get title() {
     return m.settingsSummaryPointTitle();
+  },
+  get firstmateTitle() {
+    return m.settingsFirstmateSummaryPointTitle();
   },
 } as const;
 
@@ -28,16 +33,50 @@ export function summaryPointChoices(): { point: SummaryPoint; label: string }[] 
   ];
 }
 
-/** What the row says under its title: where conversations summarize. */
-export function summaryPointDescription(view: SummaryPointView | null): string {
+/**
+ * What the shared row says under its title: where conversations summarize.
+ * `crewOnly` once the first mate has its own point, which this one no longer reaches.
+ */
+export function summaryPointDescription(view: SummaryPointView | null, crewOnly = false): string {
   if (!view) return m.settingsSummaryPointDescriptionUnread();
   const { point } = view;
+  if (point === "automatic") {
+    const tokens = formatNumber(AUTOMATIC_SUMMARY_TOKENS);
+    return crewOnly
+      ? m.settingsSummaryPointDescriptionCrewAutomatic({ tokens })
+      : m.settingsSummaryPointDescriptionAutomatic({ tokens });
+  }
+  if (point === "model")
+    return crewOnly
+      ? m.settingsSummaryPointDescriptionCrewModelLimit()
+      : m.settingsSummaryPointDescriptionModelLimit();
+  const tokens = formatNumber(point);
+  return crewOnly
+    ? m.settingsSummaryPointDescriptionCrewTokens({ tokens })
+    : m.settingsSummaryPointDescriptionTokens({ tokens });
+}
+
+/** The first mate row's choices: the shared point first, then the shared row's own. */
+export function firstmateSummaryPointChoices(): {
+  point: FirstmateSummaryPoint;
+  label: string;
+}[] {
+  return [
+    { point: "shared", label: m.settingsFirstmateSummaryPointShared() },
+    ...summaryPointChoices(),
+  ];
+}
+
+export function firstmateSummaryPointDescription(view: FirstmateSummaryPointView | null): string {
+  if (!view) return m.settingsFirstmateSummaryPointDescriptionUnread();
+  const { point } = view;
+  if (point === "shared") return m.settingsFirstmateSummaryPointDescriptionShared();
   if (point === "automatic")
-    return m.settingsSummaryPointDescriptionAutomatic({
+    return m.settingsFirstmateSummaryPointDescriptionAutomatic({
       tokens: formatNumber(AUTOMATIC_SUMMARY_TOKENS),
     });
-  if (point === "model") return m.settingsSummaryPointDescriptionModelLimit();
-  return m.settingsSummaryPointDescriptionTokens({ tokens: formatNumber(point) });
+  if (point === "model") return m.settingsFirstmateSummaryPointDescriptionModelLimit();
+  return m.settingsFirstmateSummaryPointDescriptionTokens({ tokens: formatNumber(point) });
 }
 
 /**
@@ -45,8 +84,12 @@ export function summaryPointDescription(view: SummaryPointView | null): string {
  * point, since a chosen number wins over a price step (the captain's answer
  * on INF-6693's plan); nothing when none does.
  */
-export function summaryPointSteps(view: SummaryPointView | null): string | null {
-  const passed: PriceStep[] = view ? stepsPassed(view.point, view.steps) : [];
+export function summaryPointSteps(
+  view: SummaryPointView | FirstmateSummaryPointView | null,
+): string | null {
+  // The first mate following the shared point passes what that row already names.
+  const passed: PriceStep[] =
+    view && view.point !== "shared" ? stepsPassed(view.point, view.steps) : [];
   if (passed.length === 0) return null;
   return m.settingsSummaryPointSteps({
     models: formatList(

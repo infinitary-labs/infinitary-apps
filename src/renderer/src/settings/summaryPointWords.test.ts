@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { summaryPointDescription, summaryPointSteps } from "./summaryPointWords";
+import {
+  firstmateSummaryPointDescription,
+  summaryPointDescription,
+  summaryPointSteps,
+} from "./summaryPointWords";
 
 /** Two models on the person's accounts with listed price steps (Pi's catalog). */
 const STEPS = [
@@ -46,6 +50,31 @@ describe("the summary point row's words", () => {
     );
     expect(summaryPointDescription({ point: 500_000, steps: [] })).toBe(
       "Your first mate and crew summarize a conversation at 500,000 tokens, or at a model's own limit when it is smaller.",
+    );
+  });
+});
+
+// Issue 2469: each row's words say whose conversation its point reaches.
+describe("the first mate's own summary point words", () => {
+  it("leaves the first mate out of the shared row once it has its own point", () => {
+    expect(summaryPointDescription({ point: 500_000, steps: [] }, true)).toBe(
+      "Your crew summarize a conversation at 500,000 tokens, or at a model's own limit when it is smaller.",
+    );
+  });
+
+  it("says the first mate follows the row above, and names no steps for it then", () => {
+    expect(firstmateSummaryPointDescription({ point: "shared", steps: STEPS })).toBe(
+      "Your first mate follows the point above.",
+    );
+    expect(summaryPointSteps({ point: "shared", steps: STEPS })).toBeNull();
+  });
+
+  it("names the steps the first mate's own number passes", () => {
+    expect(summaryPointSteps({ point: 200_000, steps: STEPS })).toBe(
+      "Requests cost more on Claude Haiku 5.5 past 100,000.",
+    );
+    expect(firstmateSummaryPointDescription({ point: 200_000, steps: STEPS })).toBe(
+      "Your first mate summarizes its conversation at 200,000 tokens, or at its model's own limit when it is smaller.",
     );
   });
 });

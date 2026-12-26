@@ -866,6 +866,24 @@ describe("the seat's other ways: Settings, the way back, holds and moves (INF-26
     expect(rule()).toEqual({ maxContextTokens: 300_000, belowPriceStep: true });
   });
 
+  // Issue 2469 and issue 2178 item 4: the first mate may have a summary point of
+  // its own, which follows the shared one until the person picks.
+  it("the first mate's session takes its own summary point over the shared one, until it follows again", async () => {
+    const f = setup();
+    await f.agent.converse("first");
+    const rule = () => compactionNow(f.specs[0]?.compaction);
+    f.settings.setSummaryPoint(500_000);
+    expect(rule()).toEqual({ maxContextTokens: 500_000 });
+    f.settings.setFirstmateSummaryPoint(200_000);
+    expect(rule()).toEqual({ maxContextTokens: 200_000 });
+    f.settings.setFirstmateSummaryPoint("automatic");
+    expect(rule()).toEqual({ maxContextTokens: 300_000, belowPriceStep: true });
+    f.settings.setFirstmateSummaryPoint("model");
+    expect(rule()).toEqual({});
+    f.settings.setFirstmateSummaryPoint("shared");
+    expect(rule()).toEqual({ maxContextTokens: 500_000 });
+  });
+
   it("Observe's peek names the setting's model before a seat attaches, and nothing as its file", async () => {
     const f = setup();
     expect(f.agent.modelRef()).toBeNull();

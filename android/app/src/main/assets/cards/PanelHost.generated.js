@@ -6599,6 +6599,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "project-batch-control": true,
     "cost-limit": true,
     "summary-point": true,
+    "firstmate-summary-point": true,
     "crew-actions": [
       "consent",
       "Crew actions is the captain's choice of how much the crew does without a yes"
@@ -123635,6 +123636,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The first mate's model`;
   }
+  function panelChangeFirstmateSummaryPoint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متى يلخّص نائب القبطان`;
+      case "cs":
+        return `Kdy shrnuje první důstojník`;
+      case "de":
+        return `Wann dein erster Offizier zusammenfasst`;
+      case "es":
+        return `Cuándo resume tu primer oficial`;
+      case "fr":
+        return `Quand votre second résume`;
+      case "ja":
+        return `一等航海士が要約するタイミング`;
+      case "ko":
+        return `일등항해사를 요약하는 시점`;
+      case "pl":
+        return `Kiedy pierwszy oficer streszcza rozmowę`;
+      case "pt-BR":
+        return `Quando seu imediato resume`;
+      case "ru":
+        return `Когда старпом делает сводку`;
+      case "vi":
+        return `Thời điểm thuyền phó tóm tắt`;
+      case "zh-Hans":
+        return `大副何时总结`;
+      case "zh-Hant":
+        return `大副何時摘要`;
+      case "en-XA":
+        return `[Ŵĥéñ ýöûŕ ƒîŕšţ ɱáţé šûɱɱáŕîžéš ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮When your first mate summarizes‬`;
+    }
+    return `When your first mate summarizes`;
+  }
   function panelChangeFont() {
     switch (currentLanguage()) {
       case "ar":
@@ -226952,6 +226988,288 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Take over from ${name}`;
   }
+  function settingsFirstmateSummaryPointDescriptionAutomatic(input2) {
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يلخّص نائب القبطان محادثته عند ${tokens} من الرموز، وبعد ذلك حين يكون طاقمه كبيرًا، وقبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
+      case "cs":
+        return `Váš první důstojník shrnuje svou konverzaci po dosažení ${tokens} tokenů, později, když je posádka velká, a dřív tam, kde model účtuje víc už od nižší hranice.`;
+      case "de":
+        return `Dein erster Offizier fasst seine Unterhaltung bei ${tokens} Tokens zusammen, bei einer großen Crew später und früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
+      case "es":
+        return `Tu primer oficial resume su conversación a los ${tokens} tokens, más tarde cuando su tripulación es grande y antes si un modelo cobra más a partir de un punto más bajo.`;
+      case "fr":
+        return `Votre second résume sa conversation à ${tokens} jetons, plus tard quand son équipage est nombreux, et plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
+      case "ja":
+        return `一等航海士は会話が ${tokens} トークンに達すると要約します。乗組員が多いときはそれより後に、それより手前で料金が上がるモデルではその前に要約します。`;
+      case "ko":
+        return `일등항해사는 대화가 ${tokens}토큰에 이르면 요약해요. 선원이 많으면 더 나중에, 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.`;
+      case "pl":
+        return `Twój pierwszy oficer streszcza swoją rozmowę przy ${tokens} tokenów, później, gdy załoga jest duża, i wcześniej, jeśli model powyżej niższego progu liczy drożej.`;
+      case "pt-BR":
+        return `Seu imediato resume a própria conversa em ${tokens} tokens, mais tarde quando a tripulação é grande e antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
+      case "ru":
+        return `Ваш старпом делает сводку своего разговора, когда в нём набирается ${tokens} токенов: позже, если экипаж большой, и раньше у моделей, которые после меньшего порога берут дороже.`;
+      case "vi":
+        return `Thuyền phó tóm tắt cuộc trò chuyện của mình ở mốc ${tokens} token, muộn hơn khi thủy thủ đoàn đông và sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
+      case "zh-Hans":
+        return `你的大副在对话达到 ${tokens} 个 token 时总结；船员多时会晚一些，若模型在更低的位置开始加价则会提前。`;
+      case "zh-Hant":
+        return `你的大副會在對話達到 ${tokens} 個 token 時摘要；船員多時會晚一點，若模型在更低的位置開始加價則會提早。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šûɱɱáŕîžéš îţš çöñṽéŕšáţîöñ áţ ${tokens} ţöķéñš, ļáţéŕ ŵĥéñ îţš çŕéŵ îš ļáŕĝé, áñð šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate summarizes its conversation at ‬${tokens}‮ tokens, later when its crew is large, and sooner where a model charges more past a lower point.‬`;
+    }
+    return `Your first mate summarizes its conversation at ${tokens} tokens, later when its crew is large, and sooner where a model charges more past a lower point.`;
+  }
+  function settingsFirstmateSummaryPointDescriptionModelLimit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يلخّص نائب القبطان محادثته فقط قرب حدّ نموذجه، وقد يبلغ مليون رمز.`;
+      case "cs":
+        return `Váš první důstojník shrnuje svou konverzaci až blízko vlastního limitu svého modelu, který může být až milion tokenů.`;
+      case "de":
+        return `Dein erster Offizier fasst seine Unterhaltung erst nahe der eigenen Grenze seines Modells zusammen, die bei einer Million Tokens liegen kann.`;
+      case "es":
+        return `Tu primer oficial resume su conversación solo cerca del límite propio de su modelo, que puede ser un millón de tokens.`;
+      case "fr":
+        return `Votre second ne résume sa conversation que près de la limite propre de son modèle, qui peut atteindre un million de jetons.`;
+      case "ja":
+        return `一等航海士はモデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。`;
+      case "ko":
+        return `일등항해사는 모델 자체 한도 가까이에서만 대화를 요약해요. 한도는 100만 토큰에 이를 수 있어요.`;
+      case "pl":
+        return `Twój pierwszy oficer streszcza swoją rozmowę dopiero blisko własnego limitu swojego modelu, który może wynosić milion tokenów.`;
+      case "pt-BR":
+        return `Seu imediato só resume a própria conversa perto do limite do modelo que usa, que pode chegar a um milhão de tokens.`;
+      case "ru":
+        return `Ваш старпом делает сводку своего разговора, только когда он подходит к пределу своей модели, а это может быть миллион токенов.`;
+      case "vi":
+        return `Thuyền phó chỉ tóm tắt cuộc trò chuyện của mình khi gần chạm giới hạn của mô hình đang dùng, có thể lên tới một triệu token.`;
+      case "zh-Hans":
+        return `你的大副只在接近其模型自身的上限时才总结对话，这可能多达一百万个 token。`;
+      case "zh-Hant":
+        return `你的大副只在接近其模型本身的上限時才摘要對話，可能多達一百萬個 token。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šûɱɱáŕîžéš îţš çöñṽéŕšáţîöñ öñļý ñéáŕ îţš ɱöðéļ'š öŵñ ļîɱîţ, ŵĥîçĥ çáñ ƀé á ɱîļļîöñ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate summarizes its conversation only near its model's own limit, which can be a million tokens.‬`;
+    }
+    return `Your first mate summarizes its conversation only near its model's own limit, which can be a million tokens.`;
+  }
+  function settingsFirstmateSummaryPointDescriptionShared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتبع نائب القبطان النقطة المحددة في الأعلى.`;
+      case "cs":
+        return `Váš první důstojník se řídí hranicí výše.`;
+      case "de":
+        return `Dein erster Offizier folgt dem Punkt oben.`;
+      case "es":
+        return `Tu primer oficial sigue el punto de arriba.`;
+      case "fr":
+        return `Votre second suit le seuil ci-dessus.`;
+      case "ja":
+        return `一等航海士は上の位置に従います。`;
+      case "ko":
+        return `일등항해사는 위의 지점을 따라요.`;
+      case "pl":
+        return `Twój pierwszy oficer stosuje próg powyżej.`;
+      case "pt-BR":
+        return `Seu imediato segue o ponto acima.`;
+      case "ru":
+        return `Ваш старпом следует порогу выше.`;
+      case "vi":
+        return `Thuyền phó theo mốc ở trên.`;
+      case "zh-Hans":
+        return `你的大副按上面的位置总结。`;
+      case "zh-Hant":
+        return `你的大副按照上面的位置摘要。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ƒöļļöŵš ţĥé þöîñţ áƀöṽé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate follows the point above.‬`;
+    }
+    return `Your first mate follows the point above.`;
+  }
+  function settingsFirstmateSummaryPointDescriptionTokens(input2) {
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يلخّص نائب القبطان محادثته عند ${tokens} من الرموز، أو عند حدّ نموذجه إن كان أصغر.`;
+      case "cs":
+        return `Váš první důstojník shrnuje svou konverzaci po dosažení ${tokens} tokenů, nebo u vlastního limitu svého modelu, pokud je menší.`;
+      case "de":
+        return `Dein erster Offizier fasst seine Unterhaltung bei ${tokens} Tokens zusammen, oder an der eigenen Grenze seines Modells, wenn sie kleiner ist.`;
+      case "es":
+        return `Tu primer oficial resume su conversación a los ${tokens} tokens, o en el límite propio de su modelo si es menor.`;
+      case "fr":
+        return `Votre second résume sa conversation à ${tokens} jetons, ou à la limite propre de son modèle si elle est plus petite.`;
+      case "ja":
+        return `一等航海士は会話が ${tokens} トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。`;
+      case "ko":
+        return `일등항해사는 대화가 ${tokens}토큰에 이르면 요약해요. 모델 자체 한도가 더 작으면 그 한도에서 요약해요.`;
+      case "pl":
+        return `Twój pierwszy oficer streszcza swoją rozmowę przy ${tokens} tokenów albo przy własnym limicie swojego modelu, jeśli jest on mniejszy.`;
+      case "pt-BR":
+        return `Seu imediato resume a própria conversa em ${tokens} tokens, ou no limite do modelo que usa quando ele é menor.`;
+      case "ru":
+        return `Ваш старпом делает сводку своего разговора, когда в нём набирается ${tokens} токенов, или на пределе своей модели, если он меньше.`;
+      case "vi":
+        return `Thuyền phó tóm tắt cuộc trò chuyện của mình ở mốc ${tokens} token, hoặc ở giới hạn của mô hình đang dùng nếu nhỏ hơn.`;
+      case "zh-Hans":
+        return `你的大副在对话达到 ${tokens} 个 token 时总结；若其模型自身的上限更小，则在其上限处总结。`;
+      case "zh-Hant":
+        return `你的大副會在對話達到 ${tokens} 個 token 時摘要；若其模型本身的上限更小，就在其上限處摘要。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé šûɱɱáŕîžéš îţš çöñṽéŕšáţîöñ áţ ${tokens} ţöķéñš, öŕ áţ îţš ɱöðéļ'š öŵñ ļîɱîţ ŵĥéñ îţ îš šɱáļļéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate summarizes its conversation at ‬${tokens}‮ tokens, or at its model's own limit when it is smaller.‬`;
+    }
+    return `Your first mate summarizes its conversation at ${tokens} tokens, or at its model's own limit when it is smaller.`;
+  }
+  function settingsFirstmateSummaryPointDescriptionUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن أن تكون لنائب القبطان نقطة تلخيص خاصة به.`;
+      case "cs":
+        return `Váš první důstojník může mít vlastní hranici pro shrnutí.`;
+      case "de":
+        return `Dein erster Offizier kann an einem eigenen Punkt zusammenfassen.`;
+      case "es":
+        return `Tu primer oficial puede resumir en un punto propio.`;
+      case "fr":
+        return `Votre second peut résumer à un seuil qui lui est propre.`;
+      case "ja":
+        return `一等航海士には専用の要約位置を設定できます。`;
+      case "ko":
+        return `일등항해사는 따로 정한 지점에서 요약할 수 있어요.`;
+      case "pl":
+        return `Twój pierwszy oficer może mieć własny próg streszczania.`;
+      case "pt-BR":
+        return `Seu imediato pode resumir em um ponto próprio.`;
+      case "ru":
+        return `Для старпома можно задать отдельный порог сводки.`;
+      case "vi":
+        return `Thuyền phó có thể tóm tắt ở một mốc riêng.`;
+      case "zh-Hans":
+        return `可以为你的大副单独设置总结位置。`;
+      case "zh-Hant":
+        return `可以為你的大副單獨設定摘要位置。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé çáñ šûɱɱáŕîžé áţ á þöîñţ öƒ îţš öŵñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate can summarize at a point of its own.‬`;
+    }
+    return `Your first mate can summarize at a point of its own.`;
+  }
+  function settingsFirstmateSummaryPointSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ موضع تلخيص محادثة نائب القبطان. أعِد المحاولة.`;
+      case "cs":
+        return `Nastavení shrnování prvního důstojníka se nepodařilo uložit. Zkuste to znovu.`;
+      case "de":
+        return `Wo dein erster Offizier zusammenfasst, konnte nicht gespeichert werden. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo guardar dónde resume tu primer oficial. Inténtalo de nuevo.`;
+      case "fr":
+        return `Le seuil de résumé de votre second n’a pas pu être enregistré. Réessayez.`;
+      case "ja":
+        return `一等航海士が要約する位置を保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `일등항해사를 요약하는 지점을 저장할 수 없었어요. 다시 시도하세요.`;
+      case "pl":
+        return `Nie udało się zapisać progu streszczania pierwszego oficera. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `Não foi possível salvar onde seu imediato resume. Tente de novo.`;
+      case "ru":
+        return `Не удалось сохранить порог сводки для старпома. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thể lưu mốc tóm tắt của thuyền phó. Hãy thử lại.`;
+      case "zh-Hans":
+        return `无法保存大副的总结位置。请重试。`;
+      case "zh-Hant":
+        return `無法儲存大副的摘要位置。請再試一次。`;
+      case "en-XA":
+        return `[Ŵĥéŕé ýöûŕ ƒîŕšţ ɱáţé šûɱɱáŕîžéš çöûļð ñöţ ƀé šáṽéð. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Where your first mate summarizes could not be saved. Try again.‬`;
+    }
+    return `Where your first mate summarizes could not be saved. Try again.`;
+  }
+  function settingsFirstmateSummaryPointShared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كما في الأعلى`;
+      case "cs":
+        return `Stejně jako výše`;
+      case "de":
+        return `Wie oben`;
+      case "es":
+        return `Igual que arriba`;
+      case "fr":
+        return `Comme ci-dessus`;
+      case "ja":
+        return `上と同じ`;
+      case "ko":
+        return `위와 같음`;
+      case "pl":
+        return `Jak wyżej`;
+      case "pt-BR":
+        return `Igual ao de cima`;
+      case "ru":
+        return `Как выше`;
+      case "vi":
+        return `Giống mục trên`;
+      case "zh-Hans":
+        return `与上面相同`;
+      case "zh-Hant":
+        return `與上面相同`;
+      case "en-XA":
+        return `[Šáɱé áš áƀöṽé ~~~~~]`;
+      case "ar-XB":
+        return `‮Same as above‬`;
+    }
+    return `Same as above`;
+  }
+  function settingsFirstmateSummaryPointTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تلخيص محادثة نائب القبطان عند`;
+      case "cs":
+        return `Kdy shrnovat konverzaci prvního důstojníka`;
+      case "de":
+        return `Ersten Offizier zusammenfassen bei`;
+      case "es":
+        return `Resumir a tu primer oficial a los`;
+      case "fr":
+        return `Résumer pour votre second à`;
+      case "ja":
+        return `一等航海士が要約する位置`;
+      case "ko":
+        return `일등항해사를 요약하는 지점`;
+      case "pl":
+        return `Streszczaj rozmowę pierwszego oficera przy`;
+      case "pt-BR":
+        return `Resumir o imediato em`;
+      case "ru":
+        return `Порог сводки для старпома`;
+      case "vi":
+        return `Tóm tắt cho thuyền phó ở mốc`;
+      case "zh-Hans":
+        return `大副的对话在此处总结`;
+      case "zh-Hant":
+        return `大副的對話在此處摘要`;
+      case "en-XA":
+        return `[Šûɱɱáŕîžé ýöûŕ ƒîŕšţ ɱáţé áţ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Summarize your first mate at‬`;
+    }
+    return `Summarize your first mate at`;
+  }
   function settingsFontApp() {
     switch (currentLanguage()) {
       case "ar":
@@ -288572,6 +288890,113 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your crew summarize a conversation at ${tokens} tokens, and your first mate later when its crew is large. Both do so sooner where a model charges more past a lower point.`;
   }
+  function settingsSummaryPointDescriptionCrewAutomatic(input2) {
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يلخّص الطاقم المحادثة عند ${tokens} من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.`;
+      case "cs":
+        return `Posádka shrnuje konverzaci po dosažení ${tokens} tokenů, nebo dřív tam, kde model účtuje víc už od nižší hranice.`;
+      case "de":
+        return `Deine Crew fasst eine Unterhaltung bei ${tokens} Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.`;
+      case "es":
+        return `La tripulación resume una conversación a los ${tokens} tokens, o antes si un modelo cobra más a partir de un punto más bajo.`;
+      case "fr":
+        return `L’équipage résume une conversation à ${tokens} jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.`;
+      case "ja":
+        return `乗組員は会話が ${tokens} トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。`;
+      case "ko":
+        return `선원들은 대화가 ${tokens}토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.`;
+      case "pl":
+        return `Załoga streszcza rozmowę przy ${tokens} tokenów albo wcześniej, jeśli model powyżej niższego progu liczy drożej.`;
+      case "pt-BR":
+        return `A tripulação resume uma conversa em ${tokens} tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.`;
+      case "ru":
+        return `Экипаж делает сводку разговора, когда в нём набирается ${tokens} токенов, или раньше у моделей, которые после меньшего порога берут дороже.`;
+      case "vi":
+        return `Thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc ${tokens} token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.`;
+      case "zh-Hans":
+        return `船员在对话达到 ${tokens} 个 token 时总结；若模型在更低的位置开始加价，则会提前总结。`;
+      case "zh-Hant":
+        return `船員會在對話達到 ${tokens} 個 token 時摘要；若模型在更低的位置開始加價，就會提早摘要。`;
+      case "en-XA":
+        return `[Ýöûŕ çŕéŵ šûɱɱáŕîžé á çöñṽéŕšáţîöñ áţ ${tokens} ţöķéñš, öŕ šööñéŕ ŵĥéŕé á ɱöðéļ çĥáŕĝéš ɱöŕé þášţ á ļöŵéŕ þöîñţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your crew summarize a conversation at ‬${tokens}‮ tokens, or sooner where a model charges more past a lower point.‬`;
+    }
+    return `Your crew summarize a conversation at ${tokens} tokens, or sooner where a model charges more past a lower point.`;
+  }
+  function settingsSummaryPointDescriptionCrewModelLimit() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يلخّص الطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.`;
+      case "cs":
+        return `Posádka shrnuje konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.`;
+      case "de":
+        return `Deine Crew fasst eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.`;
+      case "es":
+        return `La tripulación resume una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.`;
+      case "fr":
+        return `L’équipage ne résume une conversation que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.`;
+      case "ja":
+        return `乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。`;
+      case "ko":
+        return `선원들은 각 모델 자체 한도 가까이에서만 대화를 요약해요. 한도는 100만 토큰에 이를 수 있어요.`;
+      case "pl":
+        return `Załoga streszcza rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.`;
+      case "pt-BR":
+        return `A tripulação só resume uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.`;
+      case "ru":
+        return `Экипаж делает сводку разговора, только когда он подходит к пределу самой модели, а это может быть миллион токенов.`;
+      case "vi":
+        return `Thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.`;
+      case "zh-Hans":
+        return `船员只在接近各模型自身的上限时才总结对话，这可能多达一百万个 token。`;
+      case "zh-Hant":
+        return `船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。`;
+      case "en-XA":
+        return `[Ýöûŕ çŕéŵ šûɱɱáŕîžé á çöñṽéŕšáţîöñ öñļý ñéáŕ éáçĥ ɱöðéļ'š öŵñ ļîɱîţ, ŵĥîçĥ çáñ ƀé á ɱîļļîöñ ţöķéñš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your crew summarize a conversation only near each model's own limit, which can be a million tokens.‬`;
+    }
+    return `Your crew summarize a conversation only near each model's own limit, which can be a million tokens.`;
+  }
+  function settingsSummaryPointDescriptionCrewTokens(input2) {
+    const tokens = input2.tokens;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يلخّص الطاقم المحادثة عند ${tokens} من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.`;
+      case "cs":
+        return `Posádka shrnuje konverzaci po dosažení ${tokens} tokenů, nebo u vlastního limitu modelu, pokud je menší.`;
+      case "de":
+        return `Deine Crew fasst eine Unterhaltung bei ${tokens} Tokens zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.`;
+      case "es":
+        return `La tripulación resume una conversación a los ${tokens} tokens, o en el límite propio del modelo si es menor.`;
+      case "fr":
+        return `L’équipage résume une conversation à ${tokens} jetons, ou à la limite propre du modèle si elle est plus petite.`;
+      case "ja":
+        return `乗組員は会話が ${tokens} トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。`;
+      case "ko":
+        return `선원들은 대화가 ${tokens}토큰에 이르면 요약해요. 모델 자체 한도가 더 작으면 그 한도에서 요약해요.`;
+      case "pl":
+        return `Załoga streszcza rozmowę przy ${tokens} tokenów albo przy własnym limicie modelu, jeśli jest on mniejszy.`;
+      case "pt-BR":
+        return `A tripulação resume uma conversa em ${tokens} tokens, ou no limite do próprio modelo quando ele é menor.`;
+      case "ru":
+        return `Экипаж делает сводку разговора, когда в нём набирается ${tokens} токенов, или на пределе модели, если он меньше.`;
+      case "vi":
+        return `Thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc ${tokens} token, hoặc ở giới hạn của mô hình nếu nhỏ hơn.`;
+      case "zh-Hans":
+        return `船员在对话达到 ${tokens} 个 token 时总结；若模型自身的上限更小，则在其上限处总结。`;
+      case "zh-Hant":
+        return `船員會在對話達到 ${tokens} 個 token 時摘要；若模型本身的上限更小，就在其上限處摘要。`;
+      case "en-XA":
+        return `[Ýöûŕ çŕéŵ šûɱɱáŕîžé á çöñṽéŕšáţîöñ áţ ${tokens} ţöķéñš, öŕ áţ á ɱöðéļ'š öŵñ ļîɱîţ ŵĥéñ îţ îš šɱáļļéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your crew summarize a conversation at ‬${tokens}‮ tokens, or at a model's own limit when it is smaller.‬`;
+    }
+    return `Your crew summarize a conversation at ${tokens} tokens, or at a model's own limit when it is smaller.`;
+  }
   function settingsSummaryPointDescriptionModelLimit() {
     switch (currentLanguage()) {
       case "ar":
@@ -346853,6 +347278,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeDictation,
     panelChangeFirstmateAccount,
     panelChangeFirstmateModel,
+    panelChangeFirstmateSummaryPoint,
     panelChangeFont,
     panelChangeHomeMoveCancel,
     panelChangeHomeOnly,
@@ -349499,6 +349925,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsFirstMatesSwitch,
     settingsFirstMatesSwitchNamed,
     settingsFirstMatesTakeOverNamed,
+    settingsFirstmateSummaryPointDescriptionAutomatic,
+    settingsFirstmateSummaryPointDescriptionModelLimit,
+    settingsFirstmateSummaryPointDescriptionShared,
+    settingsFirstmateSummaryPointDescriptionTokens,
+    settingsFirstmateSummaryPointDescriptionUnread,
+    settingsFirstmateSummaryPointSaveFailed,
+    settingsFirstmateSummaryPointShared,
+    settingsFirstmateSummaryPointTitle,
     settingsFontApp,
     settingsFontAppDescription,
     settingsFontCode,
@@ -351132,6 +351566,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsUseOnTagTitle,
     settingsSummaryPointAutomatic,
     settingsSummaryPointDescriptionAutomatic,
+    settingsSummaryPointDescriptionCrewAutomatic,
+    settingsSummaryPointDescriptionCrewModelLimit,
+    settingsSummaryPointDescriptionCrewTokens,
     settingsSummaryPointDescriptionModelLimit,
     settingsSummaryPointDescriptionTokens,
     settingsSummaryPointDescriptionUnread,
@@ -355599,6 +356036,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeDictation": [],
     "panelChangeFirstmateAccount": [],
     "panelChangeFirstmateModel": [],
+    "panelChangeFirstmateSummaryPoint": [],
     "panelChangeFont": [],
     "panelChangeHomeMoveCancel": [],
     "panelChangeHomeOnly": ["setting"],
@@ -358245,6 +358683,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsFirstMatesSwitch": [],
     "settingsFirstMatesSwitchNamed": ["name"],
     "settingsFirstMatesTakeOverNamed": ["name"],
+    "settingsFirstmateSummaryPointDescriptionAutomatic": ["tokens"],
+    "settingsFirstmateSummaryPointDescriptionModelLimit": [],
+    "settingsFirstmateSummaryPointDescriptionShared": [],
+    "settingsFirstmateSummaryPointDescriptionTokens": ["tokens"],
+    "settingsFirstmateSummaryPointDescriptionUnread": [],
+    "settingsFirstmateSummaryPointSaveFailed": [],
+    "settingsFirstmateSummaryPointShared": [],
+    "settingsFirstmateSummaryPointTitle": [],
     "settingsFontApp": [],
     "settingsFontAppDescription": [],
     "settingsFontCode": [],
@@ -359878,6 +360324,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
     "settingsSummaryPointAutomatic": [],
     "settingsSummaryPointDescriptionAutomatic": ["tokens"],
+    "settingsSummaryPointDescriptionCrewAutomatic": ["tokens"],
+    "settingsSummaryPointDescriptionCrewModelLimit": [],
+    "settingsSummaryPointDescriptionCrewTokens": ["tokens"],
     "settingsSummaryPointDescriptionModelLimit": [],
     "settingsSummaryPointDescriptionTokens": ["tokens"],
     "settingsSummaryPointDescriptionUnread": [],
@@ -382669,6 +383118,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "notifications",
     "cost-limit",
     "summary-point",
+    "firstmate-summary-point",
     "personal-resources",
     "panels-switch"
   ];

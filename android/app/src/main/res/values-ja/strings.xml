@@ -3910,6 +3910,7 @@
     <string name="panelChangeDictation">音声入力</string>
     <string name="panelChangeFirstmateAccount">一等航海士のアカウント</string>
     <string name="panelChangeFirstmateModel">一等航海士のモデル</string>
+    <string name="panelChangeFirstmateSummaryPoint">一等航海士が要約するタイミング</string>
     <string name="panelChangeFont">フォント</string>
     <string name="panelChangeHomeMoveCancel">記録の移動を取り消す</string>
     <string name="panelChangeHomeOnly">%1$sは一等航海士が動いているコンピュータのものです。そのコンピュータのInfinitaryのウインドウで変更してください。何も変更されていません。</string>
@@ -7641,6 +7642,14 @@
     <string name="settingsFirstMatesSwitch">切り替え</string>
     <string name="settingsFirstMatesSwitchNamed">%1$s に切り替え</string>
     <string name="settingsFirstMatesTakeOverNamed">%1$s から引き継ぐ</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">一等航海士は会話が %1$s トークンに達すると要約します。乗組員が多いときはそれより後に、それより手前で料金が上がるモデルではその前に要約します。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">一等航海士はモデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">一等航海士は上の位置に従います。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">一等航海士は会話が %1$s トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">一等航海士には専用の要約位置を設定できます。</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">一等航海士が要約する位置を保存できませんでした。もう一度お試しください。</string>
+    <string name="settingsFirstmateSummaryPointShared">上と同じ</string>
+    <string name="settingsFirstmateSummaryPointTitle">一等航海士が要約する位置</string>
     <string name="settingsFontApp">アプリのフォント</string>
     <string name="settingsFontAppDescription">ウインドウの言葉です。パネル、ボタン、設定に使われます。</string>
     <string name="settingsFontCode">コードのフォント</string>
@@ -9354,6 +9363,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">%1$s でのみ使用</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
     <string name="settingsSummaryPointDescriptionAutomatic">乗組員は会話が %1$s トークンに達すると要約し、一等航海士は乗組員が多いときはそれより後に要約します。それより手前で料金が上がるモデルでは、どちらもその前に要約します。</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">乗組員は会話が %1$s トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">乗組員は会話が %1$s トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">一等航海士と乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。</string>
     <string name="settingsSummaryPointDescriptionTokens">一等航海士と乗組員は会話が %1$s トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。</string>
     <string name="settingsSummaryPointDescriptionUnread">一等航海士と乗組員は長い会話を要約し、費用を抑えてモデルに収めます。</string>

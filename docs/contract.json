@@ -144061,7 +144061,7 @@
         "prefixItems": [
           {
             "minItems": 1,
-            "maxItems": 12,
+            "maxItems": 13,
             "type": "array",
             "items": {
               "type": "string",
@@ -144076,6 +144076,7 @@
                 "notifications",
                 "cost-limit",
                 "summary-point",
+                "firstmate-summary-point",
                 "personal-resources",
                 "panels-switch"
               ]
@@ -151321,6 +151322,199 @@
               {
                 "type": "number",
                 "const": 500000
+              }
+            ]
+          },
+          "steps": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "tokens": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "name",
+                "tokens"
+              ]
+            }
+          }
+        },
+        "required": [
+          "point",
+          "steps"
+        ]
+      }
+    },
+    "inf:settings:firstmate-summary-point:get": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "shared"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "automatic"
+                  },
+                  {
+                    "type": "string",
+                    "const": "model"
+                  },
+                  {
+                    "type": "number",
+                    "const": 150000
+                  },
+                  {
+                    "type": "number",
+                    "const": 200000
+                  },
+                  {
+                    "type": "number",
+                    "const": 300000
+                  },
+                  {
+                    "type": "number",
+                    "const": 500000
+                  }
+                ]
+              }
+            ]
+          },
+          "steps": {
+            "maxItems": 256,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                "tokens": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": [
+                "name",
+                "tokens"
+              ]
+            }
+          }
+        },
+        "required": [
+          "point",
+          "steps"
+        ]
+      }
+    },
+    "inf:settings:firstmate-summary-point:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "shared"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "automatic"
+                  },
+                  {
+                    "type": "string",
+                    "const": "model"
+                  },
+                  {
+                    "type": "number",
+                    "const": 150000
+                  },
+                  {
+                    "type": "number",
+                    "const": 200000
+                  },
+                  {
+                    "type": "number",
+                    "const": 300000
+                  },
+                  {
+                    "type": "number",
+                    "const": 500000
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "point": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "shared"
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "const": "automatic"
+                  },
+                  {
+                    "type": "string",
+                    "const": "model"
+                  },
+                  {
+                    "type": "number",
+                    "const": 150000
+                  },
+                  {
+                    "type": "number",
+                    "const": 200000
+                  },
+                  {
+                    "type": "number",
+                    "const": 300000
+                  },
+                  {
+                    "type": "number",
+                    "const": 500000
+                  }
+                ]
               }
             ]
           },
@@ -168334,6 +168528,7 @@
                       "project-batch-control",
                       "cost-limit",
                       "summary-point",
+                      "firstmate-summary-point",
                       "notifications",
                       "runbook",
                       "runbook-copy",
@@ -169051,6 +169246,7 @@
                       "project-batch-control",
                       "cost-limit",
                       "summary-point",
+                      "firstmate-summary-point",
                       "notifications",
                       "runbook",
                       "runbook-copy",
@@ -169984,6 +170180,7 @@
                       "project-batch-control",
                       "cost-limit",
                       "summary-point",
+                      "firstmate-summary-point",
                       "notifications",
                       "runbook",
                       "runbook-copy",
@@ -205823,6 +206020,7 @@
                       "project-batch-control",
                       "cost-limit",
                       "summary-point",
+                      "firstmate-summary-point",
                       "notifications",
                       "runbook",
                       "runbook-copy",
@@ -206540,6 +206738,7 @@
                       "project-batch-control",
                       "cost-limit",
                       "summary-point",
+                      "firstmate-summary-point",
                       "notifications",
                       "runbook",
                       "runbook-copy",
@@ -207333,6 +207532,7 @@
                       "project-batch-control",
                       "cost-limit",
                       "summary-point",
+                      "firstmate-summary-point",
                       "notifications",
                       "runbook",
                       "runbook-copy",

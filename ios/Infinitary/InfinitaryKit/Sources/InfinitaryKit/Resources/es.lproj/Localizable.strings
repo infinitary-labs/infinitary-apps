@@ -3493,6 +3493,7 @@
 "panelChangeDictation" = "Dictado";
 "panelChangeFirstmateAccount" = "La cuenta del primer oficial";
 "panelChangeFirstmateModel" = "El modelo del primer oficial";
+"panelChangeFirstmateSummaryPoint" = "Cuándo resume tu primer oficial";
 "panelChangeFont" = "Fuentes";
 "panelChangeHomeMoveCancel" = "Cancelar un traslado del registro";
 "panelChangeHomeOnly" = "%1$@ pertenece al ordenador donde se ejecuta tu primer oficial. Cámbialo en la ventana de Infinitary de ese ordenador. No se cambió nada.";
@@ -6849,6 +6850,14 @@
 "settingsFirstMatesSwitch" = "Cambiar";
 "settingsFirstMatesSwitchNamed" = "Cambiar a %1$@";
 "settingsFirstMatesTakeOverNamed" = "Tomar el relevo de %1$@";
+"settingsFirstmateSummaryPointDescriptionAutomatic" = "Tu primer oficial resume su conversación a los %1$@ tokens, más tarde cuando su tripulación es grande y antes si un modelo cobra más a partir de un punto más bajo.";
+"settingsFirstmateSummaryPointDescriptionModelLimit" = "Tu primer oficial resume su conversación solo cerca del límite propio de su modelo, que puede ser un millón de tokens.";
+"settingsFirstmateSummaryPointDescriptionShared" = "Tu primer oficial sigue el punto de arriba.";
+"settingsFirstmateSummaryPointDescriptionTokens" = "Tu primer oficial resume su conversación a los %1$@ tokens, o en el límite propio de su modelo si es menor.";
+"settingsFirstmateSummaryPointDescriptionUnread" = "Tu primer oficial puede resumir en un punto propio.";
+"settingsFirstmateSummaryPointSaveFailed" = "No se pudo guardar dónde resume tu primer oficial. Inténtalo de nuevo.";
+"settingsFirstmateSummaryPointShared" = "Igual que arriba";
+"settingsFirstmateSummaryPointTitle" = "Resumir a tu primer oficial a los";
 "settingsFontApp" = "Fuente de la app";
 "settingsFontAppDescription" = "Las palabras de la ventana: sus paneles, botones y Configuración.";
 "settingsFontCode" = "Fuente de código";
@@ -8442,6 +8451,9 @@
 "settingsSubscriptionsUseOnTagTitle" = "Solo se usa en %1$@";
 "settingsSummaryPointAutomatic" = "Automático";
 "settingsSummaryPointDescriptionAutomatic" = "La tripulación resume una conversación a los %1$@ tokens, y tu primer oficial más tarde cuando su tripulación es grande. Ambos lo hacen antes si un modelo cobra más a partir de un punto más bajo.";
+"settingsSummaryPointDescriptionCrewAutomatic" = "La tripulación resume una conversación a los %1$@ tokens, o antes si un modelo cobra más a partir de un punto más bajo.";
+"settingsSummaryPointDescriptionCrewModelLimit" = "La tripulación resume una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.";
+"settingsSummaryPointDescriptionCrewTokens" = "La tripulación resume una conversación a los %1$@ tokens, o en el límite propio del modelo si es menor.";
 "settingsSummaryPointDescriptionModelLimit" = "Tu primer oficial y la tripulación resumen una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.";
 "settingsSummaryPointDescriptionTokens" = "Tu primer oficial y la tripulación resumen una conversación a los %1$@ tokens, o en el límite propio del modelo si es menor.";
 "settingsSummaryPointDescriptionUnread" = "Tu primer oficial y la tripulación resumen las conversaciones largas para que cuesten menos y quepan en el modelo.";

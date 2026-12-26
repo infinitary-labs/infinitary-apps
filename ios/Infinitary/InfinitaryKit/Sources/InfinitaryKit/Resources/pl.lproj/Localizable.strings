@@ -3493,6 +3493,7 @@
 "panelChangeDictation" = "Dyktowanie";
 "panelChangeFirstmateAccount" = "Konto pierwszego oficera";
 "panelChangeFirstmateModel" = "Model pierwszego oficera";
+"panelChangeFirstmateSummaryPoint" = "Kiedy pierwszy oficer streszcza rozmowę";
 "panelChangeFont" = "Czcionki";
 "panelChangeHomeMoveCancel" = "Anulowanie przeniesienia dziennika";
 "panelChangeHomeOnly" = "Ustawienie „%1$@” pozostaje przy komputerze, na którym działa twój pierwszy oficer. Zmień je tam, w oknie Infinitary. Niczego nie zmieniono.";
@@ -6849,6 +6850,14 @@
 "settingsFirstMatesSwitch" = "Przełącz";
 "settingsFirstMatesSwitchNamed" = "Przełącz na komputer %1$@";
 "settingsFirstMatesTakeOverNamed" = "Przejmij rolę od komputera %1$@";
+"settingsFirstmateSummaryPointDescriptionAutomatic" = "Twój pierwszy oficer streszcza swoją rozmowę przy %1$@ tokenów, później, gdy załoga jest duża, i wcześniej, jeśli model powyżej niższego progu liczy drożej.";
+"settingsFirstmateSummaryPointDescriptionModelLimit" = "Twój pierwszy oficer streszcza swoją rozmowę dopiero blisko własnego limitu swojego modelu, który może wynosić milion tokenów.";
+"settingsFirstmateSummaryPointDescriptionShared" = "Twój pierwszy oficer stosuje próg powyżej.";
+"settingsFirstmateSummaryPointDescriptionTokens" = "Twój pierwszy oficer streszcza swoją rozmowę przy %1$@ tokenów albo przy własnym limicie swojego modelu, jeśli jest on mniejszy.";
+"settingsFirstmateSummaryPointDescriptionUnread" = "Twój pierwszy oficer może mieć własny próg streszczania.";
+"settingsFirstmateSummaryPointSaveFailed" = "Nie udało się zapisać progu streszczania pierwszego oficera. Spróbuj ponownie.";
+"settingsFirstmateSummaryPointShared" = "Jak wyżej";
+"settingsFirstmateSummaryPointTitle" = "Streszczaj rozmowę pierwszego oficera przy";
 "settingsFontApp" = "Czcionka aplikacji";
 "settingsFontAppDescription" = "Tekst w oknie: w panelach, na przyciskach i w Ustawieniach.";
 "settingsFontCode" = "Czcionka kodu";
@@ -8442,6 +8451,9 @@
 "settingsSubscriptionsUseOnTagTitle" = "Używane tylko w: %1$@";
 "settingsSummaryPointAutomatic" = "Automatycznie";
 "settingsSummaryPointDescriptionAutomatic" = "Załoga streszcza rozmowę przy %1$@ tokenów, a Twój pierwszy oficer później, gdy załoga jest duża. Jedno i drugie następuje wcześniej, jeśli model powyżej niższego progu liczy drożej.";
+"settingsSummaryPointDescriptionCrewAutomatic" = "Załoga streszcza rozmowę przy %1$@ tokenów albo wcześniej, jeśli model powyżej niższego progu liczy drożej.";
+"settingsSummaryPointDescriptionCrewModelLimit" = "Załoga streszcza rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.";
+"settingsSummaryPointDescriptionCrewTokens" = "Załoga streszcza rozmowę przy %1$@ tokenów albo przy własnym limicie modelu, jeśli jest on mniejszy.";
 "settingsSummaryPointDescriptionModelLimit" = "Twój pierwszy oficer i załoga streszczają rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.";
 "settingsSummaryPointDescriptionTokens" = "Twój pierwszy oficer i załoga streszczają rozmowę przy %1$@ tokenów albo przy własnym limicie modelu, jeśli jest on mniejszy.";
 "settingsSummaryPointDescriptionUnread" = "Twój pierwszy oficer i załoga streszczają długie rozmowy, żeby kosztowały mniej i mieściły się w modelu.";

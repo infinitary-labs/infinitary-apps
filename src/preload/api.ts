@@ -692,6 +692,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       readHookFile: (id, sha256) => invoke("inf:settings:hooks:file", id, sha256),
       getSummaryPoint: () => invoke("inf:settings:summary-point:get"),
       setSummaryPoint: (point) => invoke("inf:settings:summary-point:set", point),
+      getFirstmateSummaryPoint: () => invoke("inf:settings:firstmate-summary-point:get"),
+      setFirstmateSummaryPoint: (point) =>
+        invoke("inf:settings:firstmate-summary-point:set", point),
       getImageGeneration: () => invoke("inf:settings:image-generation:get"),
       setImageGeneration: (row, allowed) =>
         invoke("inf:settings:image-generation:set", row, allowed),

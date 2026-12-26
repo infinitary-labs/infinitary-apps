@@ -35,7 +35,7 @@ export class SeatSummaryPoint {
   constructor(
     private readonly settings: Pick<
       SettingsStore,
-      "getSummaryPoint" | "getFirstmateReload" | "setFirstmateReload"
+      "getSummaryPoint" | "getFirstmateSummaryPoint" | "getFirstmateReload" | "setFirstmateReload"
     >,
   ) {}
 
@@ -111,7 +111,9 @@ export class SeatSummaryPoint {
   private now(floor: SessionCompaction): SessionCompaction {
     this.settle(floor);
     const reload = this.settings.getFirstmateReload()?.tokens;
-    return summaryCompaction(this.settings.getSummaryPoint(), firstmateCompaction(reload, floor));
+    const own = this.settings.getFirstmateSummaryPoint();
+    const point = own === "shared" ? this.settings.getSummaryPoint() : own;
+    return summaryCompaction(point, firstmateCompaction(reload, floor));
   }
 
   private settle(floor: SessionCompaction): void {

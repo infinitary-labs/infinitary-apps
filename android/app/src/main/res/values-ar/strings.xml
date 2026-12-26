@@ -4600,6 +4600,7 @@
     <string name="panelChangeDictation">الإملاء</string>
     <string name="panelChangeFirstmateAccount">حساب نائب القبطان</string>
     <string name="panelChangeFirstmateModel">نموذج نائب القبطان</string>
+    <string name="panelChangeFirstmateSummaryPoint">متى يلخّص نائب القبطان</string>
     <string name="panelChangeFont">الخطوط</string>
     <string name="panelChangeHomeMoveCancel">إلغاء نقل السجل</string>
     <string name="panelChangeHomeOnly">%1$s يبقى على الحاسوب الذي يعمل عليه نائب القبطان. غيّره في نافذة Infinitary هناك. لم يتغير شيء.</string>
@@ -8956,6 +8957,14 @@
     <string name="settingsFirstMatesSwitch">تبديل</string>
     <string name="settingsFirstMatesSwitchNamed">التبديل إلى %1$s</string>
     <string name="settingsFirstMatesTakeOverNamed">التولي بدلًا من %1$s</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">يلخّص نائب القبطان محادثته عند %1$s من الرموز، وبعد ذلك حين يكون طاقمه كبيرًا، وقبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">يلخّص نائب القبطان محادثته فقط قرب حدّ نموذجه، وقد يبلغ مليون رمز.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">يتبع نائب القبطان النقطة المحددة في الأعلى.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">يلخّص نائب القبطان محادثته عند %1$s من الرموز، أو عند حدّ نموذجه إن كان أصغر.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">يمكن أن تكون لنائب القبطان نقطة تلخيص خاصة به.</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">تعذّر حفظ موضع تلخيص محادثة نائب القبطان. أعِد المحاولة.</string>
+    <string name="settingsFirstmateSummaryPointShared">كما في الأعلى</string>
+    <string name="settingsFirstmateSummaryPointTitle">تلخيص محادثة نائب القبطان عند</string>
     <string name="settingsFontApp">خط التطبيق</string>
     <string name="settingsFontAppDescription">كلمات النافذة: لوحاتها وأزرارها والإعدادات.</string>
     <string name="settingsFontCode">خط الشيفرة</string>
@@ -10869,6 +10878,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">يُستخدم فقط في %1$s</string>
     <string name="settingsSummaryPointAutomatic">تلقائي</string>
     <string name="settingsSummaryPointDescriptionAutomatic">يلخّص الطاقم المحادثة عند %1$s من الرموز، ويلخّصها نائب القبطان بعد ذلك حين يكون طاقمه كبيرًا. ويلخّص كلاهما قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">يلخّص الطاقم المحادثة عند %1$s من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">يلخّص الطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">يلخّص الطاقم المحادثة عند %1$s من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.</string>
     <string name="settingsSummaryPointDescriptionTokens">يلخّص نائب القبطان والطاقم المحادثة عند %1$s من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.</string>
     <string name="settingsSummaryPointDescriptionUnread">يلخّص نائب القبطان والطاقم المحادثات الطويلة لتقلّ كلفتها وتتسع في النموذج.</string>

@@ -435,6 +435,8 @@ Unter **Intelligenz** legt **Lange Unterhaltungen zusammenfassen bei** fest, wan
 - **150.000 Tokens**, **200.000 Tokens**, **300.000 Tokens** oder **500.000 Tokens** fasst bei dieser Zahl zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.
 - **Grenze des jeweiligen Modells** fasst erst nahe der eigenen Grenze jedes Modells zusammen, die bei einer Million Tokens liegen kann.
 
+**Ersten Offizier zusammenfassen bei**, die Zeile darunter, gibt deinem ersten Offizier einen eigenen Punkt mit denselben Möglichkeiten. Sie steht anfangs auf **Wie oben** und folgt damit dem Punkt deiner Crew; eine andere Wahl lässt deine Crewmitglieder, wo sie sind.
+
 Nahe der eigenen Grenze eines Modells fasst eine Unterhaltung etwas vor ihrem Punkt zusammen, solange die Zusammenfassung noch Platz hat, geschrieben zu werden.
 Eine niedrigere Zahl kostet weniger; eine höhere behält mehr von der Unterhaltung vollständig.
 Wenn die gewählte Zahl ein Modell über einen Punkt hinauslaufen lässt, ab dem seine Anfragen mehr kosten, nennt die Zeile dieses Modell und den Punkt.

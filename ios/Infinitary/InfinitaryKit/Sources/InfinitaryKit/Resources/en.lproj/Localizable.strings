@@ -3493,6 +3493,7 @@
 "panelChangeDictation" = "Dictation";
 "panelChangeFirstmateAccount" = "The first mate's account";
 "panelChangeFirstmateModel" = "The first mate's model";
+"panelChangeFirstmateSummaryPoint" = "When your first mate summarizes";
 "panelChangeFont" = "Fonts";
 "panelChangeHomeMoveCancel" = "Cancel a move of the record";
 "panelChangeHomeOnly" = "%1$@ stays with the computer your first mate runs on. Change it in Infinitary's window there. Nothing was changed.";
@@ -6849,6 +6850,14 @@
 "settingsFirstMatesSwitch" = "Switch";
 "settingsFirstMatesSwitchNamed" = "Switch to %1$@";
 "settingsFirstMatesTakeOverNamed" = "Take over from %1$@";
+"settingsFirstmateSummaryPointDescriptionAutomatic" = "Your first mate summarizes its conversation at %1$@ tokens, later when its crew is large, and sooner where a model charges more past a lower point.";
+"settingsFirstmateSummaryPointDescriptionModelLimit" = "Your first mate summarizes its conversation only near its model's own limit, which can be a million tokens.";
+"settingsFirstmateSummaryPointDescriptionShared" = "Your first mate follows the point above.";
+"settingsFirstmateSummaryPointDescriptionTokens" = "Your first mate summarizes its conversation at %1$@ tokens, or at its model's own limit when it is smaller.";
+"settingsFirstmateSummaryPointDescriptionUnread" = "Your first mate can summarize at a point of its own.";
+"settingsFirstmateSummaryPointSaveFailed" = "Where your first mate summarizes could not be saved. Try again.";
+"settingsFirstmateSummaryPointShared" = "Same as above";
+"settingsFirstmateSummaryPointTitle" = "Summarize your first mate at";
 "settingsFontApp" = "App font";
 "settingsFontAppDescription" = "The words of the window: its panels, buttons and Settings.";
 "settingsFontCode" = "Code font";
@@ -8442,6 +8451,9 @@
 "settingsSubscriptionsUseOnTagTitle" = "Used only on %1$@";
 "settingsSummaryPointAutomatic" = "Automatic";
 "settingsSummaryPointDescriptionAutomatic" = "Your crew summarize a conversation at %1$@ tokens, and your first mate later when its crew is large. Both do so sooner where a model charges more past a lower point.";
+"settingsSummaryPointDescriptionCrewAutomatic" = "Your crew summarize a conversation at %1$@ tokens, or sooner where a model charges more past a lower point.";
+"settingsSummaryPointDescriptionCrewModelLimit" = "Your crew summarize a conversation only near each model's own limit, which can be a million tokens.";
+"settingsSummaryPointDescriptionCrewTokens" = "Your crew summarize a conversation at %1$@ tokens, or at a model's own limit when it is smaller.";
 "settingsSummaryPointDescriptionModelLimit" = "Your first mate and crew summarize a conversation only near each model's own limit, which can be a million tokens.";
 "settingsSummaryPointDescriptionTokens" = "Your first mate and crew summarize a conversation at %1$@ tokens, or at a model's own limit when it is smaller.";
 "settingsSummaryPointDescriptionUnread" = "Your first mate and crew summarize long conversations so they cost less and fit the model.";

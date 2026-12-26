@@ -3910,6 +3910,7 @@
     <string name="panelChangeDictation">받아쓰기</string>
     <string name="panelChangeFirstmateAccount">일등항해사의 계정</string>
     <string name="panelChangeFirstmateModel">일등항해사의 모델</string>
+    <string name="panelChangeFirstmateSummaryPoint">일등항해사를 요약하는 시점</string>
     <string name="panelChangeFont">글꼴</string>
     <string name="panelChangeHomeMoveCancel">기록 이동 취소</string>
     <string name="panelChangeHomeOnly">%1$s은(는) 일등항해사가 실행되는 컴퓨터에 속해요. 그 컴퓨터의 Infinitary 창에서 바꿔 주세요. 아무것도 바뀌지 않았어요.</string>
@@ -7641,6 +7642,14 @@
     <string name="settingsFirstMatesSwitch">전환</string>
     <string name="settingsFirstMatesSwitchNamed">%1$s(으)로 전환</string>
     <string name="settingsFirstMatesTakeOverNamed">%1$s에서 이어받기</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">일등항해사는 대화가 %1$s토큰에 이르면 요약해요. 선원이 많으면 더 나중에, 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">일등항해사는 모델 자체 한도 가까이에서만 대화를 요약해요. 한도는 100만 토큰에 이를 수 있어요.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">일등항해사는 위의 지점을 따라요.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">일등항해사는 대화가 %1$s토큰에 이르면 요약해요. 모델 자체 한도가 더 작으면 그 한도에서 요약해요.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">일등항해사는 따로 정한 지점에서 요약할 수 있어요.</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">일등항해사를 요약하는 지점을 저장할 수 없었어요. 다시 시도하세요.</string>
+    <string name="settingsFirstmateSummaryPointShared">위와 같음</string>
+    <string name="settingsFirstmateSummaryPointTitle">일등항해사를 요약하는 지점</string>
     <string name="settingsFontApp">앱 글꼴</string>
     <string name="settingsFontAppDescription">창의 말이에요. 패널, 버튼, 설정에 쓰여요.</string>
     <string name="settingsFontCode">코드 글꼴</string>
@@ -9354,6 +9363,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">%1$s에만 사용</string>
     <string name="settingsSummaryPointAutomatic">자동</string>
     <string name="settingsSummaryPointDescriptionAutomatic">선원들은 대화가 %1$s토큰에 이르면 요약하고, 일등항해사는 선원이 많으면 더 나중에 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 둘 다 그 전에 요약해요.</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">선원들은 대화가 %1$s토큰에 이르면 요약해요. 더 낮은 지점부터 요금이 오르는 모델에서는 그 전에 요약해요.</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">선원들은 각 모델 자체 한도 가까이에서만 대화를 요약해요. 한도는 100만 토큰에 이를 수 있어요.</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">선원들은 대화가 %1$s토큰에 이르면 요약해요. 모델 자체 한도가 더 작으면 그 한도에서 요약해요.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">일등항해사와 선원들은 각 모델 자체 한도 가까이에서만 대화를 요약해요. 한도는 100만 토큰에 이를 수 있어요.</string>
     <string name="settingsSummaryPointDescriptionTokens">일등항해사와 선원들은 대화가 %1$s토큰에 이르면 요약해요. 모델 자체 한도가 더 작으면 그 한도에서 요약해요.</string>
     <string name="settingsSummaryPointDescriptionUnread">일등항해사와 선원들은 긴 대화를 요약해 비용을 줄이고 모델에 맞춰요.</string>

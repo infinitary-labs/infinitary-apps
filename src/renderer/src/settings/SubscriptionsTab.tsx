@@ -41,7 +41,7 @@ import { LIVE_VOICE_ITEM } from "./liveVoiceLanding";
 import { ModelsSection } from "./ModelsSection";
 import { checkModels, offersModelCheck, useModelChecks } from "./modelChecks";
 import { PolicyLockedLine, PolicyLockedValue, useManagedPolicy } from "./policyLock";
-import { SummaryPointRow } from "./SummaryPointRow";
+import { SummaryPointRows } from "./SummaryPointRow";
 import { ROW_GAP, SECTION_GAP, SettingError } from "./settingRows";
 import { PERSONAL_RESOURCES_WORDS } from "./subscriptionsWords";
 import { UsageConnectionRow } from "./UsageConnectionRow";
@@ -923,7 +923,7 @@ export function SubscriptionsTab() {
             <>
               <CostLimitRow />
               <UsageConnectionRow />
-              <SummaryPointRow />
+              <SummaryPointRows />
               <SettingRow
                 id="personal-resources"
                 error={personalSave.error}

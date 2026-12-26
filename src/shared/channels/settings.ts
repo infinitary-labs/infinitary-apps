@@ -39,7 +39,12 @@ import {
   sharingViewSchema,
 } from "../sharing";
 import { settingsShowSchema } from "../showActions";
-import { summaryPointSchema, summaryPointViewSchema } from "../summaryPoint";
+import {
+  firstmateSummaryPointSchema,
+  firstmateSummaryPointViewSchema,
+  summaryPointSchema,
+  summaryPointViewSchema,
+} from "../summaryPoint";
 import { tagCheckChangeSchema, tagCheckReadSchema, tagCheckViewSchema } from "../tagCheck";
 import { tagSuggestionRequestSchema, tagSuggestionResultSchema } from "../tagSuggestion";
 import { projectTagChangeResultSchema, projectTagChangeSchema } from "../tags";
@@ -503,6 +508,20 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([summaryPointSchema]),
     response: summaryPointViewSchema,
+  },
+  "inf:settings:firstmate-summary-point:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: firstmateSummaryPointViewSchema,
+  },
+  "inf:settings:firstmate-summary-point:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([firstmateSummaryPointSchema]),
+    response: firstmateSummaryPointViewSchema,
   },
   /** The Web search list (docs/web-search.md): its rows and their switches. */
   "inf:settings:web-search:get": {

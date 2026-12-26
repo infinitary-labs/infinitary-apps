@@ -3493,6 +3493,7 @@
 "panelChangeDictation" = "Ditado";
 "panelChangeFirstmateAccount" = "A conta do imediato";
 "panelChangeFirstmateModel" = "O modelo do imediato";
+"panelChangeFirstmateSummaryPoint" = "Quando seu imediato resume";
 "panelChangeFont" = "Fontes";
 "panelChangeHomeMoveCancel" = "Cancelar uma mudança do registro";
 "panelChangeHomeOnly" = "%1$@ fica no computador onde seu imediato roda. Altere na janela do Infinitary nesse computador. Nada foi alterado.";
@@ -6849,6 +6850,14 @@
 "settingsFirstMatesSwitch" = "Trocar";
 "settingsFirstMatesSwitchNamed" = "Trocar para %1$@";
 "settingsFirstMatesTakeOverNamed" = "Assumir no lugar de %1$@";
+"settingsFirstmateSummaryPointDescriptionAutomatic" = "Seu imediato resume a própria conversa em %1$@ tokens, mais tarde quando a tripulação é grande e antes quando um modelo cobra mais a partir de um ponto mais baixo.";
+"settingsFirstmateSummaryPointDescriptionModelLimit" = "Seu imediato só resume a própria conversa perto do limite do modelo que usa, que pode chegar a um milhão de tokens.";
+"settingsFirstmateSummaryPointDescriptionShared" = "Seu imediato segue o ponto acima.";
+"settingsFirstmateSummaryPointDescriptionTokens" = "Seu imediato resume a própria conversa em %1$@ tokens, ou no limite do modelo que usa quando ele é menor.";
+"settingsFirstmateSummaryPointDescriptionUnread" = "Seu imediato pode resumir em um ponto próprio.";
+"settingsFirstmateSummaryPointSaveFailed" = "Não foi possível salvar onde seu imediato resume. Tente de novo.";
+"settingsFirstmateSummaryPointShared" = "Igual ao de cima";
+"settingsFirstmateSummaryPointTitle" = "Resumir o imediato em";
 "settingsFontApp" = "Fonte do app";
 "settingsFontAppDescription" = "As palavras da janela: seus painéis, botões e Ajustes.";
 "settingsFontCode" = "Fonte de código";
@@ -8442,6 +8451,9 @@
 "settingsSubscriptionsUseOnTagTitle" = "Usada só em %1$@";
 "settingsSummaryPointAutomatic" = "Automático";
 "settingsSummaryPointDescriptionAutomatic" = "A tripulação resume uma conversa em %1$@ tokens, e seu imediato mais tarde quando a tripulação é grande. Os dois resumem antes quando um modelo cobra mais a partir de um ponto mais baixo.";
+"settingsSummaryPointDescriptionCrewAutomatic" = "A tripulação resume uma conversa em %1$@ tokens, ou antes quando um modelo cobra mais a partir de um ponto mais baixo.";
+"settingsSummaryPointDescriptionCrewModelLimit" = "A tripulação só resume uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.";
+"settingsSummaryPointDescriptionCrewTokens" = "A tripulação resume uma conversa em %1$@ tokens, ou no limite do próprio modelo quando ele é menor.";
 "settingsSummaryPointDescriptionModelLimit" = "Seu imediato e a tripulação só resumem uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.";
 "settingsSummaryPointDescriptionTokens" = "Seu imediato e a tripulação resumem uma conversa em %1$@ tokens, ou no limite do próprio modelo quando ele é menor.";
 "settingsSummaryPointDescriptionUnread" = "Seu imediato e a tripulação resumem conversas longas para que custem menos e caibam no modelo.";

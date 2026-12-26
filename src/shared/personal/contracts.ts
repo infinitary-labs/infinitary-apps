@@ -622,6 +622,10 @@ export type PanelSettingValues = {
   /** The app's per-task cost limit, in estimated US dollars, or none. */
   "cost-limit": { limit: { usd: number } | { none: true } };
   "summary-point": { point: "automatic" | "model" | 150000 | 200000 | 300000 | 500000 };
+  /** The first mate's own point; "shared" follows "summary-point". */
+  "firstmate-summary-point": {
+    point: "shared" | "automatic" | "model" | 150000 | 200000 | 300000 | 500000;
+  };
   "personal-resources": { enabled: boolean };
   /** Whether the captain's own panels are on. */
   "panels-switch": { enabled: boolean };
@@ -1170,6 +1174,7 @@ export type PanelChangeSetting =
   | "side-by-side-views"
   | "start-at-login"
   | "summary-point"
+  | "firstmate-summary-point"
   | "theme"
   | "update-channel"
   | "update-check"

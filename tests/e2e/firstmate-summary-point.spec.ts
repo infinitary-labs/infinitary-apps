@@ -2,7 +2,7 @@ import { writeFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
-import type { SummaryPoint } from "../../src/shared/summaryPoint";
+import type { FirstmateSummaryPoint, SummaryPoint } from "../../src/shared/summaryPoint";
 import { claudeOrganizationClient } from "../helpers/claudeSeatHarness";
 import { launchClaudeSeat } from "./claudeSeat";
 import { askFirstmate } from "./lastTurn";
@@ -53,6 +53,7 @@ type Seat = {
   summaries: () => number;
   reload: () => number | undefined;
   pick: (point: SummaryPoint) => Promise<void>;
+  pickOwn: (point: FirstmateSummaryPoint) => Promise<void>;
   relaunch: () => Promise<void>;
   close: () => Promise<void>;
 };
@@ -130,6 +131,12 @@ async function seat(backend: "claude" | "pi"): Promise<Seat> {
     pick: async (point) => {
       await setPoint(app.page, point);
     },
+    pickOwn: async (point) => {
+      await app.page.evaluate(
+        (value) => window.infinitary.settings.setFirstmateSummaryPoint(value),
+        point,
+      );
+    },
     relaunch: async () => {
       const { userDataDir, homeDir } = app;
       await app.close();
@@ -186,6 +193,26 @@ for (const backend of ["claude", "pi"] as const) {
       await mate.turn(280_000);
       expect(mate.summaries()).toBe(0);
       await mate.turn(310_000, SMALL_RELOAD);
+      await mate.turn(SMALL_RELOAD);
+      expect(mate.summaries()).toBe(1);
+    } finally {
+      await mate.close();
+    }
+  });
+}
+
+// Issue 2469 and issue 2178 item 4: the first mate's own point summarizes it
+// while the shared point, which the crew takes, stays where it is.
+for (const backend of ["claude", "pi"] as const) {
+  test(`on ${backend}, the first mate's own summary point wins over the shared one`, async () => {
+    const mate = await seat(backend);
+    try {
+      await mate.pick(500_000);
+      await mate.turn(SMALL_RELOAD);
+      await mate.turn(210_000);
+      expect(mate.summaries()).toBe(0);
+      await mate.pickOwn(200_000);
+      await mate.turn(220_000, SMALL_RELOAD);
       await mate.turn(SMALL_RELOAD);
       expect(mate.summaries()).toBe(1);
     } finally {

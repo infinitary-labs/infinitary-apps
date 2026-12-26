@@ -4186,6 +4186,7 @@
     <string name="panelChangeDictation">Dictée</string>
     <string name="panelChangeFirstmateAccount">Le compte du second</string>
     <string name="panelChangeFirstmateModel">Le modèle du second</string>
+    <string name="panelChangeFirstmateSummaryPoint">Quand votre second résume</string>
     <string name="panelChangeFont">Polices</string>
     <string name="panelChangeHomeMoveCancel">Annuler un déplacement du registre</string>
     <string name="panelChangeHomeOnly">%1$s reste sur l’ordinateur où tourne votre second. Modifiez-le dans la fenêtre d’Infinitary sur cet ordinateur. Rien n’a été modifié.</string>
@@ -8167,6 +8168,14 @@
     <string name="settingsFirstMatesSwitch">Changer</string>
     <string name="settingsFirstMatesSwitchNamed">Passer à %1$s</string>
     <string name="settingsFirstMatesTakeOverNamed">Prendre le relais de %1$s</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">Votre second résume sa conversation à %1$s jetons, plus tard quand son équipage est nombreux, et plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">Votre second ne résume sa conversation que près de la limite propre de son modèle, qui peut atteindre un million de jetons.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">Votre second suit le seuil ci-dessus.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">Votre second résume sa conversation à %1$s jetons, ou à la limite propre de son modèle si elle est plus petite.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">Votre second peut résumer à un seuil qui lui est propre.</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">Le seuil de résumé de votre second n’a pas pu être enregistré. Réessayez.</string>
+    <string name="settingsFirstmateSummaryPointShared">Comme ci-dessus</string>
+    <string name="settingsFirstmateSummaryPointTitle">Résumer pour votre second à</string>
     <string name="settingsFontApp">Police de l’app</string>
     <string name="settingsFontAppDescription">Les mots de la fenêtre : ses panneaux, ses boutons et les Réglages.</string>
     <string name="settingsFontCode">Police du code</string>
@@ -9960,6 +9969,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">Utilisé seulement pour %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automatique</string>
     <string name="settingsSummaryPointDescriptionAutomatic">L’équipage résume une conversation à %1$s jetons, et votre second plus tard quand son équipage est nombreux. Les deux le font plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">L’équipage résume une conversation à %1$s jetons, ou plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">L’équipage ne résume une conversation que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">L’équipage résume une conversation à %1$s jetons, ou à la limite propre du modèle si elle est plus petite.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Votre second et l’équipage ne résument une conversation que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.</string>
     <string name="settingsSummaryPointDescriptionTokens">Votre second et l’équipage résument une conversation à %1$s jetons, ou à la limite propre du modèle si elle est plus petite.</string>
     <string name="settingsSummaryPointDescriptionUnread">Votre second et l’équipage résument les longues conversations pour qu’elles coûtent moins et tiennent dans le modèle.</string>

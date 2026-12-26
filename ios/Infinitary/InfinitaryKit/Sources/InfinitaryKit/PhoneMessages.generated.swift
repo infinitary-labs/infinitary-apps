@@ -3636,6 +3636,7 @@ public enum PhoneMessages {
     public static func `panelChangeDictation`() -> String { PhoneWords.format("panelChangeDictation", []) }
     public static func `panelChangeFirstmateAccount`() -> String { PhoneWords.format("panelChangeFirstmateAccount", []) }
     public static func `panelChangeFirstmateModel`() -> String { PhoneWords.format("panelChangeFirstmateModel", []) }
+    public static func `panelChangeFirstmateSummaryPoint`() -> String { PhoneWords.format("panelChangeFirstmateSummaryPoint", []) }
     public static func `panelChangeFont`() -> String { PhoneWords.format("panelChangeFont", []) }
     public static func `panelChangeHomeMoveCancel`() -> String { PhoneWords.format("panelChangeHomeMoveCancel", []) }
     public static func `panelChangeHomeOnly`(`setting`: String) -> String { PhoneWords.format("panelChangeHomeOnly", [`setting`]) }
@@ -7117,6 +7118,14 @@ public enum PhoneMessages {
     public static func `settingsFirstMatesSwitch`() -> String { PhoneWords.format("settingsFirstMatesSwitch", []) }
     public static func `settingsFirstMatesSwitchNamed`(`name`: String) -> String { PhoneWords.format("settingsFirstMatesSwitchNamed", [`name`]) }
     public static func `settingsFirstMatesTakeOverNamed`(`name`: String) -> String { PhoneWords.format("settingsFirstMatesTakeOverNamed", [`name`]) }
+    public static func `settingsFirstmateSummaryPointDescriptionAutomatic`(`tokens`: String) -> String { PhoneWords.format("settingsFirstmateSummaryPointDescriptionAutomatic", [`tokens`]) }
+    public static func `settingsFirstmateSummaryPointDescriptionModelLimit`() -> String { PhoneWords.format("settingsFirstmateSummaryPointDescriptionModelLimit", []) }
+    public static func `settingsFirstmateSummaryPointDescriptionShared`() -> String { PhoneWords.format("settingsFirstmateSummaryPointDescriptionShared", []) }
+    public static func `settingsFirstmateSummaryPointDescriptionTokens`(`tokens`: String) -> String { PhoneWords.format("settingsFirstmateSummaryPointDescriptionTokens", [`tokens`]) }
+    public static func `settingsFirstmateSummaryPointDescriptionUnread`() -> String { PhoneWords.format("settingsFirstmateSummaryPointDescriptionUnread", []) }
+    public static func `settingsFirstmateSummaryPointSaveFailed`() -> String { PhoneWords.format("settingsFirstmateSummaryPointSaveFailed", []) }
+    public static func `settingsFirstmateSummaryPointShared`() -> String { PhoneWords.format("settingsFirstmateSummaryPointShared", []) }
+    public static func `settingsFirstmateSummaryPointTitle`() -> String { PhoneWords.format("settingsFirstmateSummaryPointTitle", []) }
     public static func `settingsFontApp`() -> String { PhoneWords.format("settingsFontApp", []) }
     public static func `settingsFontAppDescription`() -> String { PhoneWords.format("settingsFontAppDescription", []) }
     public static func `settingsFontCode`() -> String { PhoneWords.format("settingsFontCode", []) }
@@ -8750,6 +8759,9 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsUseOnTagTitle`(`projects`: String) -> String { PhoneWords.format("settingsSubscriptionsUseOnTagTitle", [`projects`]) }
     public static func `settingsSummaryPointAutomatic`() -> String { PhoneWords.format("settingsSummaryPointAutomatic", []) }
     public static func `settingsSummaryPointDescriptionAutomatic`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionAutomatic", [`tokens`]) }
+    public static func `settingsSummaryPointDescriptionCrewAutomatic`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionCrewAutomatic", [`tokens`]) }
+    public static func `settingsSummaryPointDescriptionCrewModelLimit`() -> String { PhoneWords.format("settingsSummaryPointDescriptionCrewModelLimit", []) }
+    public static func `settingsSummaryPointDescriptionCrewTokens`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionCrewTokens", [`tokens`]) }
     public static func `settingsSummaryPointDescriptionModelLimit`() -> String { PhoneWords.format("settingsSummaryPointDescriptionModelLimit", []) }
     public static func `settingsSummaryPointDescriptionTokens`(`tokens`: String) -> String { PhoneWords.format("settingsSummaryPointDescriptionTokens", [`tokens`]) }
     public static func `settingsSummaryPointDescriptionUnread`() -> String { PhoneWords.format("settingsSummaryPointDescriptionUnread", []) }
@@ -13798,6 +13810,7 @@ extension PhoneWords {
         "panelChangeDictation": [],
         "panelChangeFirstmateAccount": [],
         "panelChangeFirstmateModel": [],
+        "panelChangeFirstmateSummaryPoint": [],
         "panelChangeFont": [],
         "panelChangeHomeMoveCancel": [],
         "panelChangeHomeOnly": ["setting"],
@@ -17279,6 +17292,14 @@ extension PhoneWords {
         "settingsFirstMatesSwitch": [],
         "settingsFirstMatesSwitchNamed": ["name"],
         "settingsFirstMatesTakeOverNamed": ["name"],
+        "settingsFirstmateSummaryPointDescriptionAutomatic": ["tokens"],
+        "settingsFirstmateSummaryPointDescriptionModelLimit": [],
+        "settingsFirstmateSummaryPointDescriptionShared": [],
+        "settingsFirstmateSummaryPointDescriptionTokens": ["tokens"],
+        "settingsFirstmateSummaryPointDescriptionUnread": [],
+        "settingsFirstmateSummaryPointSaveFailed": [],
+        "settingsFirstmateSummaryPointShared": [],
+        "settingsFirstmateSummaryPointTitle": [],
         "settingsFontApp": [],
         "settingsFontAppDescription": [],
         "settingsFontCode": [],
@@ -18912,6 +18933,9 @@ extension PhoneWords {
         "settingsSubscriptionsUseOnTagTitle": ["projects"],
         "settingsSummaryPointAutomatic": [],
         "settingsSummaryPointDescriptionAutomatic": ["tokens"],
+        "settingsSummaryPointDescriptionCrewAutomatic": ["tokens"],
+        "settingsSummaryPointDescriptionCrewModelLimit": [],
+        "settingsSummaryPointDescriptionCrewTokens": ["tokens"],
         "settingsSummaryPointDescriptionModelLimit": [],
         "settingsSummaryPointDescriptionTokens": ["tokens"],
         "settingsSummaryPointDescriptionUnread": [],

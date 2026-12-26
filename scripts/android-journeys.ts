@@ -372,6 +372,8 @@ async function runOnDevice(
   } catch (error) {
     stopped = error instanceof Error ? error.message : String(error);
   }
+  const shots = await adbAsync(["pull", `/sdcard/Android/data/${PACKAGE}/files/journey-pictures`, kept]);
+  console.log("pictures", shots.status, shots.stdout, shots.stderr);
   writeFileSync(join(kept, "instrument.txt"), output);
   const read = readInstrumentOutput(output);
   if (stopped !== undefined) read.runFailure = stopped;

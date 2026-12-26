@@ -5,7 +5,7 @@
  *   node scripts/phone-daily.ts choose   Whether this version needs the day's run (phone-daily.yml's first job).
  *   node scripts/phone-daily.ts result   What one attempt of that run found, and what follows (phone-daily-result.yml).
  *
- * Both read GITHUB_REPOSITORY and RUNS_TOKEN, and a full clone of main. `choose` reads GITHUB_SHA; `result` reads RUN and
+ * Both read GITHUB_REPOSITORY and RUNS_TOKEN, and a clone with main's whole history. `choose` reads GITHUB_SHA; `result` reads RUN and
  * ATTEMPT. Plain Node type stripping, no install.
  */
 import { execFileSync } from "node:child_process";
@@ -108,7 +108,9 @@ const git = (args: string[]) => execFileSync("git", args, { encoding: "utf8", ma
 /** The phone inputs that differ between two versions. An edit to comments alone counts here, unlike on a branch. */
 export function phoneInputs(from: string, to: string): string[] {
   const paths = git(["diff", "--name-only", "--no-renames", "-z", from, to]).split("\0").filter(Boolean);
-  const contract = paths.includes(GENERATED_CONTRACT) ? git(["diff", "-U0", "--no-renames", from, to, "--", GENERATED_CONTRACT]) : undefined;
+  let contract: string | undefined;
+  // The workflows' clone holds no old file contents, so this fetches two. Unread, the contract counts as changed.
+  if (paths.includes(GENERATED_CONTRACT)) try { contract = git(["diff", "-U0", "--no-renames", from, to, "--", GENERATED_CONTRACT]); } catch { /* Counted. */ }
   return phoneDecision(paths, contract).reasons;
 }
 

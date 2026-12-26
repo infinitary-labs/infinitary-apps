@@ -50,10 +50,6 @@ import XCTest
                 await recording?.readySound()
                 asked(0, sounding ? "ready" : "ready mixing")
 
-                // The check's simulators have no sound output, where a sound track starts and never plays on, so once the
-                // recording is read as one with sound only its pictures play.
-                try await wait("The recording never loaded, \(started)") { player.currentItem?.tracks.isEmpty == false }
-                for track in player.currentItem?.tracks ?? [] where track.assetTrack?.mediaType == .audio { track.isEnabled = false }
                 window.rootViewController = UIHostingController(
                     rootView: CardRecordingPlayer(recording: try XCTUnwrap(recording), play: true))
                 // From here only the viewer keeps the recording, as in the app.
@@ -84,9 +80,18 @@ import XCTest
     /// What the recording asked of the phone's sound, and whether a call is on.
     private final class Phone { var onCall = false; var asked: [String] = [] }
 
+    /// The check's simulators run on machines with no sound output, where a player waits minutes for one as soon as it
+    /// has loaded a sound track that is on. So the recording's own header marks its sound track off: the app still finds
+    /// the track, and the player opens no sound output for it.
     private func bytes(sounding: Bool) throws -> Data {
         let name = sounding ? "moving-box-sound" : "moving-box"
-        return try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: name, withExtension: "mp4")))
+        var bytes = try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: name, withExtension: "mp4")))
+        if sounding {
+            // The last track header is the sound's; a version byte and three bytes of flags follow its name, "on" the lowest.
+            let header = try XCTUnwrap(bytes.range(of: Data("tkhd".utf8), options: .backwards))
+            bytes[header.upperBound + 3] &= ~1
+        }
+        return bytes
     }
 
     private func shownWindow() async throws -> UIWindow {

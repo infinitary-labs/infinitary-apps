@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "Se fusionó con el lote %1$@ donde se aloja el proyecto";
 "mergesNext" = "la app lo fusiona cuando se superen sus comprobaciones.";
 "mergesOnItsOwn" = "Fusiona por su cuenta";
+"modelChoiceAdviceAway" = "El consejo dejó de lado %1$@, que tenía más asignación de sobra, porque su proveedor hizo la revisión o el cambio.";
+"modelChoiceAdviceKept" = "A %2$@, el modelo del otro proveedor en este nivel, le quedaba un %1$@%% o menos, así que el consejo se quedó en el proveedor del revisor.";
+"modelChoiceAdviceKeptCredits" = "%1$@, el modelo del otro proveedor en este nivel, había agotado su asignación y habría gastado créditos, así que el consejo se quedó en el proveedor del revisor.";
 "modelChoiceReviewAway" = "La revisión fue a un proveedor distinto del de quien construyó el cambio, dejando de lado %1$@, que tenía más asignación de sobra.";
 "modelChoiceReviewKept" = "A %2$@, el modelo del otro proveedor en este nivel, le quedaba un %1$@%% o menos, así que la revisión se quedó en el proveedor de quien construyó el cambio.";
 "modelChoiceReviewKeptCredits" = "%1$@, el modelo del otro proveedor en este nivel, había agotado su asignación y habría gastado créditos, así que la revisión se quedó en el proveedor de quien construyó el cambio.";
+"modelReasonAdviceAway" = "Aconsejando sobre los hallazgos de %1$@, fuera del proveedor del revisor";
+"modelReasonAdviceKept" = "Aconsejando sobre los hallazgos de %1$@ en el proveedor del revisor";
 "modelReasonReviewKept" = "Revisando %1$@ en el proveedor de quien construyó el cambio";
 "modelReasonReviewKeptUnnamed" = "Revisando en el proveedor de quien construyó el cambio";
+"modelWhyKindAdviceOf" = "Aconseja sobre los hallazgos de %1$@";
 "modelWhyKindBuild" = "Implementación";
 "modelWhyKindFix" = "Corrección";
 "modelWhyKindFromPlan" = "A partir de un plan verificado";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "Elegiste el modelo";
 "modelWhyNoReading" = "Sin lectura";
 "modelWhyNotUsed" = "No usado";
+"modelWhyOutcomeAdvice" = "Dejado de lado: su proveedor hizo la revisión o el cambio";
 "modelWhyOutcomeAllowance" = "Queda un %1$@ %% o menos";
 "modelWhyOutcomeCannotServe" = "No puede atender este turno";
 "modelWhyOutcomeReviewer" = "Dejado de lado: proveedor de quien construyó";

@@ -3637,11 +3637,17 @@
     <string name="mergedWithBatchWhereItLives">프로젝트가 있는 곳에서 일괄 끌어오기 요청 %1$s와 함께 병합됨</string>
     <string name="mergesNext">검사를 통과하면 앱이 병합해요.</string>
     <string name="mergesOnItsOwn">알아서 병합</string>
+    <string name="modelChoiceAdviceAway">사용 한도가 더 남은 %1$s은(는) 그 제공자가 검토나 변경을 맡았기 때문에 조언에 고르지 않았어요.</string>
+    <string name="modelChoiceAdviceKept">이 수준에 있는 다른 제공자의 모델 %2$s은(는) 남은 한도가 %1$s%% 이하라서, 조언은 검토자의 제공자에 남았어요.</string>
+    <string name="modelChoiceAdviceKeptCredits">이 수준에 있는 다른 제공자의 모델 %1$s은(는) 한도를 다 써서 크레딧을 쓰게 되므로, 조언은 검토자의 제공자에 남았어요.</string>
     <string name="modelChoiceReviewAway">검토는 빌더와 다른 제공자에게 맡겼어요. 사용 한도가 더 남은 %1$s은(는) 고르지 않았어요.</string>
     <string name="modelChoiceReviewKept">이 수준에 있는 다른 제공자의 모델 %2$s은(는) 남은 한도가 %1$s%% 이하라서, 검토는 빌더의 제공자에 남았어요.</string>
     <string name="modelChoiceReviewKeptCredits">이 수준에 있는 다른 제공자의 모델 %1$s은(는) 한도를 다 써서 크레딧을 쓰게 되므로, 검토는 빌더의 제공자에 남았어요.</string>
+    <string name="modelReasonAdviceAway">검토자와 다른 제공자에서 %1$s에서 발견한 점에 조언</string>
+    <string name="modelReasonAdviceKept">검토자의 제공자에서 %1$s에서 발견한 점에 조언</string>
     <string name="modelReasonReviewKept">빌더의 제공자에서 %1$s 검토</string>
     <string name="modelReasonReviewKeptUnnamed">빌더의 제공자에서 검토</string>
+    <string name="modelWhyKindAdviceOf">%1$s에서 발견한 점에 조언</string>
     <string name="modelWhyKindBuild">구현</string>
     <string name="modelWhyKindFix">수정</string>
     <string name="modelWhyKindFromPlan">검증된 계획에서</string>
@@ -3682,6 +3688,7 @@
     <string name="modelWhyNamedSkips">모델이 지정됨</string>
     <string name="modelWhyNoReading">한도 정보 없음</string>
     <string name="modelWhyNotUsed">사용 안 함</string>
+    <string name="modelWhyOutcomeAdvice">제외: 검토나 변경을 맡은 제공자</string>
     <string name="modelWhyOutcomeAllowance">남은 한도 %1$s%% 이하</string>
     <string name="modelWhyOutcomeCannotServe">이번 차례를 맡을 수 없음</string>
     <string name="modelWhyOutcomeReviewer">제외: 빌더와 같은 제공자</string>

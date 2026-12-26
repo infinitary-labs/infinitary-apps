@@ -3761,11 +3761,17 @@
     <string name="mergedWithBatchWhereItLives">Merged with batch %1$s where the project lives</string>
     <string name="mergesNext">the app merges it once its checks pass.</string>
     <string name="mergesOnItsOwn">Merges on its own</string>
+    <string name="modelChoiceAdviceAway">The advice passed over %1$s, which had more allowance to spare, because its provider ran the review or the change.</string>
+    <string name="modelChoiceAdviceKept">%2$s, the other provider\'s model at this level, had %1$s%% or less left, so the advice stayed on the reviewer\'s provider.</string>
+    <string name="modelChoiceAdviceKeptCredits">%1$s, the other provider\'s model at this level, had used up its allowance and would have spent credits, so the advice stayed on the reviewer\'s provider.</string>
     <string name="modelChoiceReviewAway">The review went to a provider other than the builder\'s, passing over %1$s, which had more allowance to spare.</string>
     <string name="modelChoiceReviewKept">%2$s, the other provider\'s model at this level, had %1$s%% or less left, so the review stayed on the builder\'s provider.</string>
     <string name="modelChoiceReviewKeptCredits">%1$s, the other provider\'s model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder\'s provider.</string>
+    <string name="modelReasonAdviceAway">Advising on %1$s\'s findings, away from the reviewer\'s provider</string>
+    <string name="modelReasonAdviceKept">Advising on %1$s\'s findings on the reviewer\'s provider</string>
     <string name="modelReasonReviewKept">Reviewing %1$s on the builder\'s provider</string>
     <string name="modelReasonReviewKeptUnnamed">Reviewing on the builder\'s provider</string>
+    <string name="modelWhyKindAdviceOf">Advises on %1$s\'s findings</string>
     <string name="modelWhyKindBuild">Build</string>
     <string name="modelWhyKindFix">Fix</string>
     <string name="modelWhyKindFromPlan">From a verified plan</string>
@@ -3806,6 +3812,7 @@
     <string name="modelWhyNamedSkips">You named the model</string>
     <string name="modelWhyNoReading">No reading</string>
     <string name="modelWhyNotUsed">Not used</string>
+    <string name="modelWhyOutcomeAdvice">Left out: its provider ran the review or the change</string>
     <string name="modelWhyOutcomeAllowance">%1$s%% or less left</string>
     <string name="modelWhyOutcomeCannotServe">Cannot serve this turn</string>
     <string name="modelWhyOutcomeReviewer">Left out: the builder\'s provider</string>

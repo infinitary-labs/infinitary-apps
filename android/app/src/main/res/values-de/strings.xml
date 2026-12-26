@@ -3761,11 +3761,17 @@
     <string name="mergedWithBatchWhereItLives">Mit Bündel %1$s dort zusammengeführt, wo das Projekt liegt</string>
     <string name="mergesNext">die App führt es zusammen, sobald die Überprüfungen erfolgreich sind.</string>
     <string name="mergesOnItsOwn">Führt selbst zusammen</string>
+    <string name="modelChoiceAdviceAway">Der Rat überging %1$s, obwohl es mehr Kontingent übrig hatte, weil das Review oder die Änderung bei seinem Anbieter lief.</string>
+    <string name="modelChoiceAdviceKept">%2$s, das Modell des anderen Anbieters auf dieser Stufe, hatte noch %1$s %% oder weniger, deshalb blieb der Rat beim Anbieter des Reviewers.</string>
+    <string name="modelChoiceAdviceKeptCredits">%1$s, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb der Rat beim Anbieter des Reviewers.</string>
     <string name="modelChoiceReviewAway">Das Review ging an einen anderen Anbieter als den des Erstellers; %1$s wurde übergangen, obwohl es mehr Kontingent übrig hatte.</string>
     <string name="modelChoiceReviewKept">%2$s, das Modell des anderen Anbieters auf dieser Stufe, hatte noch %1$s %% oder weniger, deshalb blieb das Review beim Anbieter des Erstellers.</string>
     <string name="modelChoiceReviewKeptCredits">%1$s, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb das Review beim Anbieter des Erstellers.</string>
+    <string name="modelReasonAdviceAway">Rat zu den Befunden von %1$s, nicht beim Anbieter des Reviewers</string>
+    <string name="modelReasonAdviceKept">Rat zu den Befunden von %1$s beim Anbieter des Reviewers</string>
     <string name="modelReasonReviewKept">Review von %1$s beim Anbieter des Erstellers</string>
     <string name="modelReasonReviewKeptUnnamed">Review beim Anbieter des Erstellers</string>
+    <string name="modelWhyKindAdviceOf">Rat zu den Befunden von %1$s</string>
     <string name="modelWhyKindBuild">Umsetzung</string>
     <string name="modelWhyKindFix">Korrektur</string>
     <string name="modelWhyKindFromPlan">Aus einem geprüften Plan</string>
@@ -3806,6 +3812,7 @@
     <string name="modelWhyNamedSkips">Du hast das Modell genannt</string>
     <string name="modelWhyNoReading">Kein Kontingent gelesen</string>
     <string name="modelWhyNotUsed">Nicht verwendet</string>
+    <string name="modelWhyOutcomeAdvice">Ausgelassen: Review oder Änderung lief bei seinem Anbieter</string>
     <string name="modelWhyOutcomeAllowance">Noch %1$s %% oder weniger</string>
     <string name="modelWhyOutcomeCannotServe">Kann diesen Durchgang nicht übernehmen</string>
     <string name="modelWhyOutcomeReviewer">Ausgelassen: Anbieter des Erstellers</string>

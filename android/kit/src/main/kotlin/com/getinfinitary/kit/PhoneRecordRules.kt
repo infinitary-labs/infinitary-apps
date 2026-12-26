@@ -96,7 +96,7 @@ object PhoneRecord {
         val next = when {
             mark == "waiting" ->
                 if (task.waitingCardId != null || (task.requiredAction != null && task.requiredAction.state != "blocked")) Next.showCard else null
-            // A plan card away for its critique comes forward early from its record, as the Mac's `recordBarOf` says.
+            // A card away for its critique or advice comes forward early from its record, as the Mac's `recordBarOf` says.
             task.awayCardId != null -> Next.showCard
             mark == "starting" -> Next.starting
             !work -> null

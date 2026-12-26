@@ -4009,11 +4009,17 @@
     <string name="mergedWithBatchWhereItLives">Scalono z pakietem %1$s tam, gdzie znajduje się projekt</string>
     <string name="mergesNext">aplikacja scali tę zmianę, gdy tylko jej kontrole zostaną zaliczone.</string>
     <string name="mergesOnItsOwn">Scala samodzielnie</string>
+    <string name="modelChoiceAdviceAway">Porada pominęła model %1$s, który miał większy zapas limitu, bo recenzja lub zmiana powstała u jego dostawcy.</string>
+    <string name="modelChoiceAdviceKept">Modelowi %2$s, czyli modelowi drugiego dostawcy na tym poziomie, zostało %1$s%% lub mniej, więc porada została u dostawcy recenzenta.</string>
+    <string name="modelChoiceAdviceKeptCredits">Model %1$s, czyli model drugiego dostawcy na tym poziomie, wyczerpał swój limit i zużywałby kredyty, więc porada została u dostawcy recenzenta.</string>
     <string name="modelChoiceReviewAway">Recenzja trafiła do innego dostawcy niż dostawca autora zmiany, z pominięciem modelu %1$s, który miał większy zapas limitu.</string>
     <string name="modelChoiceReviewKept">Modelowi %2$s, czyli modelowi drugiego dostawcy na tym poziomie, zostało %1$s%% lub mniej, więc recenzja została u dostawcy autora zmiany.</string>
     <string name="modelChoiceReviewKeptCredits">Model %1$s, czyli model drugiego dostawcy na tym poziomie, wyczerpał swój limit i zużywałby kredyty, więc recenzja została u dostawcy autora zmiany.</string>
+    <string name="modelReasonAdviceAway">Porada do ustaleń zadania %1$s poza dostawcą recenzenta</string>
+    <string name="modelReasonAdviceKept">Porada do ustaleń zadania %1$s u dostawcy recenzenta</string>
     <string name="modelReasonReviewKept">Recenzja zadania %1$s u dostawcy autora zmiany</string>
     <string name="modelReasonReviewKeptUnnamed">Recenzja u dostawcy autora zmiany</string>
+    <string name="modelWhyKindAdviceOf">Porada do ustaleń zadania %1$s</string>
     <string name="modelWhyKindBuild">Budowa</string>
     <string name="modelWhyKindFix">Poprawka</string>
     <string name="modelWhyKindFromPlan">Ze sprawdzonego planu</string>
@@ -4054,6 +4060,7 @@
     <string name="modelWhyNamedSkips">Model wskazany przez ciebie</string>
     <string name="modelWhyNoReading">Brak odczytu</string>
     <string name="modelWhyNotUsed">Nieużywane</string>
+    <string name="modelWhyOutcomeAdvice">Pominięto: recenzja lub zmiana powstała u jego dostawcy</string>
     <string name="modelWhyOutcomeAllowance">Zostało %1$s%% lub mniej</string>
     <string name="modelWhyOutcomeCannotServe">Nie może obsłużyć tej tury</string>
     <string name="modelWhyOutcomeReviewer">Pominięto: dostawca autora zmiany</string>

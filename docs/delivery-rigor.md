@@ -333,6 +333,8 @@ The press writes one app line in the card's thread and one on the feed: Critique
 The card comes back once, unread, as an arrival with the phones' notice, never one Decide automatically takes: at the planner's close-out after a clear or findings verdict, the turn that answers the critique; at once when the critique did not run, with the Critique button back; at once when the findings cannot reach the planner; and at the background-job bound (`JOB_BOUND_MS`, two hours) after the press at the latest (`critiqueHolds` in `critiqueHold.ts`).
 Any return to the stage ends the send-away for good (`endCritiqueAway`), so a later close-out never takes the card off again.
 The hold is read from the planner's record, so after a restart a running critique still holds the card; a restart ends every turn, so it is the close-out a finished critique waits for.
+A quit between the press and the critique's own task leaves nothing to settle it, so the next launch records it as not run and the card is back at once (`endReadsCutOff`).
+The press, a start that ends without a critique, the redraw, the send-away's end and the close are one owner's, `src/core/orchestrator/secondReads.ts`, which Advise shares; each keeps its own record, line and verdict.
 Opening the card early, from its task's row or record, command search, a phone, the call's voice or the first mate's `show-card` (`docs/card-threads.md`, "A plan card away for its critique"), brings it back for good with its running line, and its choices answer it as usual.
 The app critiques no plan on its own: a critique starts only from the press, or from `review_of` naming the planning task (below).
 The critique is a review child of the planner, `kind_source: host:plan-critique` (`IntakeReviews.commissionCritique`, `src/core/orchestrator/intakeReviews.ts`), working in a fresh copy of the default branch, never the planner's.
@@ -435,8 +437,8 @@ as it keeps its card;
 with no reviewer left to answer,
 the card shows the advice unchanged in a block at the body's end,
 where a new option is chosen by writing it in.
-It does so for advice on an earlier version too when the reviewer closed without hearing it (no `toldAt`);
-a revision after the reviewer heard it is their answer, so the card shows only the line.
+It does so for advice on an earlier version too when no reviewer heard it (no `toldAt`), as when the reviewer closed first or its notice never reached them;
+a revision after the reviewer heard it is their answer, so the card shows only the line, which still counts what the advice said.
 The builder's close ends the advice with the card.
 
 The card carries one Advice line once the captain pressed Advise,
@@ -446,9 +448,9 @@ done with the model and its counts (findings,
 correct ones,
 picks that differ from the recommended option,
 new options),
-done on an earlier version,
+done on an earlier version that no reviewer heard it for,
 or not run and why.
-The host redraws the line, the button and the unanswered advice through `refreshFindingCard`.
+The host redraws the line, the button and the unanswered advice through `redrawSecondRead`.
 The code-review machinery leaves the advice out, as it does a critique (`isHostAssessment`).
 The advisor's words and its answer shape are scored by the evaluation kept in `tests/review-advice-eval/`.
 

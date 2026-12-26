@@ -142,6 +142,8 @@ export type RoutingInput = {
    * not set.
    */
   avoidAlso?: string;
+  /** Whose provider `avoidProvider` is, as the saved reasons name it: a review's builder unless said. */
+  avoids?: "builder" | "reviewer";
   /**
    * Taking turns (INF-3782): set only when `slotted` is the person's own
    * placement, never the slot record's fallback. Each model with no
@@ -678,6 +680,8 @@ export function route(input: RoutingInput): RoutingDecision {
     // below the near-floor or on credits while one of the builder's is
     // above it, so the review stays on the builder's provider.
     const avoid = input.avoidProvider;
+    // i18n-exempt: part of a routing record's reason, read by the first mate's model, never shown as is.
+    const whose = `${avoid} (the ${input.avoids ?? "builder"}'s)`;
     const others = avoid ? inSlot.filter((entry) => entry.ref.provider !== avoid) : inSlot;
     const third =
       avoid && input.avoidAlso
@@ -695,9 +699,9 @@ export function route(input: RoutingInput): RoutingDecision {
       reasons.push(
         // i18n-exempt: a routing record's reason, read by the first mate's model, never shown as is.
         kept
-          ? `rule R9: every other provider's model at ${candidateSlot} is at or below the near-floor or on credits; kept the review on ${avoid} (the builder's), which is above it`
+          ? `rule R9: every other provider's model at ${candidateSlot} is at or below the near-floor or on credits; kept the review on ${whose}, which is above it`
           : roomy.length > 0
-            ? `rule R9: preferred a provider other than ${avoid} (the builder's) at ${candidateSlot}`
+            ? `rule R9: preferred a provider other than ${whose} at ${candidateSlot}`
             : `rule R9: no other signed-in provider could serve ${candidateSlot}; falling back to ${avoid}`,
       );
       if (third.length > 0 && third.length < others.length)

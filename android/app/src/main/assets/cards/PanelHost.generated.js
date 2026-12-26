@@ -120693,6 +120693,115 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Merges on its own`;
   }
+  function modelChoiceAdviceAway(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجاوزت المشورة ${model} مع أن رصيده المتبقي كان أكبر، لأن مزوّده أجرى المراجعة أو بنى التغيير.`;
+      case "cs":
+        return `Rada přeskočila model ${model}, kterému zbývalo víc limitu, protože posouzení nebo změna běžely u jeho poskytovatele.`;
+      case "de":
+        return `Der Rat überging ${model}, obwohl es mehr Kontingent übrig hatte, weil das Review oder die Änderung bei seinem Anbieter lief.`;
+      case "es":
+        return `El consejo dejó de lado ${model}, que tenía más asignación de sobra, porque su proveedor hizo la revisión o el cambio.`;
+      case "fr":
+        return `Le conseil a écarté ${model}, qui avait plus d’allocation disponible, car son fournisseur a servi à la revue ou au changement.`;
+      case "ja":
+        return `利用枠に余裕のある ${model} は、そのプロバイダーがレビューか変更を担当したため、助言には選んでいません。`;
+      case "ko":
+        return `사용 한도가 더 남은 ${model}은(는) 그 제공자가 검토나 변경을 맡았기 때문에 조언에 고르지 않았어요.`;
+      case "pl":
+        return `Porada pominęła model ${model}, który miał większy zapas limitu, bo recenzja lub zmiana powstała u jego dostawcy.`;
+      case "pt-BR":
+        return `O conselho deixou de lado ${model}, que tinha mais franquia sobrando, porque o provedor dele fez a revisão ou a mudança.`;
+      case "ru":
+        return `Для совета не выбрана модель ${model}, у которой оставалось больше лимита: её провайдер выполнял ревью или изменение.`;
+      case "vi":
+        return `Lượt tư vấn bỏ qua ${model} dù mô hình đó còn nhiều hạn mức hơn, vì nhà cung cấp của nó đã chạy lượt rà soát hoặc thay đổi.`;
+      case "zh-Hans":
+        return `征求意见时没有选 ${model}，尽管它的剩余额度更多，因为审查或更改用的就是它的服务商。`;
+      case "zh-Hant":
+        return `徵求意見時沒有選 ${model}，儘管它剩餘的額度更多，因為審查或變更用的就是它的供應商。`;
+      case "en-XA":
+        return `[Ţĥé áðṽîçé þáššéð öṽéŕ ${model}, ŵĥîçĥ ĥáð ɱöŕé áļļöŵáñçé ţö šþáŕé, ƀéçáûšé îţš þŕöṽîðéŕ ŕáñ ţĥé ŕéṽîéŵ öŕ ţĥé çĥáñĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The advice passed over ‬${model}‮, which had more allowance to spare, because its provider ran the review or the change.‬`;
+    }
+    return `The advice passed over ${model}, which had more allowance to spare, because its provider ran the review or the change.`;
+  }
+  function modelChoiceAdviceKept(input2) {
+    const floor = input2.floor;
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبقَ لـ ${model}، نموذج المزوّد الآخر في هذا المستوى، إلا ${floor}% أو أقل، لذا بقيت المشورة لدى مزوّد المراجِع.`;
+      case "cs":
+        return `Model ${model}, model druhého poskytovatele na této úrovni, měl už jen ${floor} % limitu nebo méně, takže rada zůstala u poskytovatele posuzovatele.`;
+      case "de":
+        return `${model}, das Modell des anderen Anbieters auf dieser Stufe, hatte noch ${floor} % oder weniger, deshalb blieb der Rat beim Anbieter des Reviewers.`;
+      case "es":
+        return `A ${model}, el modelo del otro proveedor en este nivel, le quedaba un ${floor}% o menos, así que el consejo se quedó en el proveedor del revisor.`;
+      case "fr":
+        return `Il restait ${floor} % ou moins à ${model}, le modèle de l’autre fournisseur à ce niveau, donc le conseil est resté chez le fournisseur du relecteur.`;
+      case "ja":
+        return `このレベルにあるもう一方のプロバイダーのモデル ${model} は残りが ${floor}% 以下だったため、助言はレビュー担当のプロバイダーのままにしました。`;
+      case "ko":
+        return `이 수준에 있는 다른 제공자의 모델 ${model}은(는) 남은 한도가 ${floor}% 이하라서, 조언은 검토자의 제공자에 남았어요.`;
+      case "pl":
+        return `Modelowi ${model}, czyli modelowi drugiego dostawcy na tym poziomie, zostało ${floor}% lub mniej, więc porada została u dostawcy recenzenta.`;
+      case "pt-BR":
+        return `${model}, o modelo do outro provedor neste nível, tinha ${floor}% ou menos restante, então o conselho ficou no provedor do revisor.`;
+      case "ru":
+        return `У модели ${model} — модели другого провайдера на этом уровне — оставалось ${floor} % лимита или меньше, поэтому совет остался у провайдера ревьюера.`;
+      case "vi":
+        return `${model}, mô hình ở mức này của nhà cung cấp kia, chỉ còn ${floor}% hoặc ít hơn, nên lượt tư vấn vẫn ở lại nhà cung cấp của người rà soát.`;
+      case "zh-Hans":
+        return `${model} 是这个级别上另一家服务商的模型，剩余额度只有 ${floor}% 或更少，所以意见留在了审查者的服务商。`;
+      case "zh-Hant":
+        return `${model} 是這個等級上另一家供應商的模型，剩餘額度只有 ${floor}% 或更少，所以意見留在審查者的供應商。`;
+      case "en-XA":
+        return `[${model}, ţĥé öţĥéŕ þŕöṽîðéŕ'š ɱöðéļ áţ ţĥîš ļéṽéļ, ĥáð ${floor}% öŕ ļéšš ļéƒţ, šö ţĥé áðṽîçé šţáýéð öñ ţĥé ŕéṽîéŵéŕ'š þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮, the other provider's model at this level, had ‬${floor}‮% or less left, so the advice stayed on the reviewer's provider.‬`;
+    }
+    return `${model}, the other provider's model at this level, had ${floor}% or less left, so the advice stayed on the reviewer's provider.`;
+  }
+  function modelChoiceAdviceKeptCredits(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استنفد ${model}، نموذج المزوّد الآخر في هذا المستوى، رصيده وكان سيستهلك الاعتمادات، لذا بقيت المشورة لدى مزوّد المراجِع.`;
+      case "cs":
+        return `Model ${model}, model druhého poskytovatele na této úrovni, už vyčerpal svůj limit a čerpal by kredity, takže rada zůstala u poskytovatele posuzovatele.`;
+      case "de":
+        return `${model}, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb der Rat beim Anbieter des Reviewers.`;
+      case "es":
+        return `${model}, el modelo del otro proveedor en este nivel, había agotado su asignación y habría gastado créditos, así que el consejo se quedó en el proveedor del revisor.`;
+      case "fr":
+        return `${model}, le modèle de l’autre fournisseur à ce niveau, avait épuisé son allocation et aurait consommé des crédits, donc le conseil est resté chez le fournisseur du relecteur.`;
+      case "ja":
+        return `このレベルにあるもう一方のプロバイダーのモデル ${model} は利用枠を使い切っていてクレジットを消費するため、助言はレビュー担当のプロバイダーのままにしました。`;
+      case "ko":
+        return `이 수준에 있는 다른 제공자의 모델 ${model}은(는) 한도를 다 써서 크레딧을 쓰게 되므로, 조언은 검토자의 제공자에 남았어요.`;
+      case "pl":
+        return `Model ${model}, czyli model drugiego dostawcy na tym poziomie, wyczerpał swój limit i zużywałby kredyty, więc porada została u dostawcy recenzenta.`;
+      case "pt-BR":
+        return `${model}, o modelo do outro provedor neste nível, tinha esgotado a franquia e gastaria créditos, então o conselho ficou no provedor do revisor.`;
+      case "ru":
+        return `Модель ${model} — модель другого провайдера на этом уровне — исчерпала лимит и потратила бы кредиты, поэтому совет остался у провайдера ревьюера.`;
+      case "vi":
+        return `${model}, mô hình ở mức này của nhà cung cấp kia, đã dùng hết hạn mức và sẽ phải dùng đến tín dụng, nên lượt tư vấn vẫn ở lại nhà cung cấp của người rà soát.`;
+      case "zh-Hans":
+        return `${model} 是这个级别上另一家服务商的模型，额度已用完，会消耗点数，所以意见留在了审查者的服务商。`;
+      case "zh-Hant":
+        return `${model} 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以意見留在審查者的供應商。`;
+      case "en-XA":
+        return `[${model}, ţĥé öţĥéŕ þŕöṽîðéŕ'š ɱöðéļ áţ ţĥîš ļéṽéļ, ĥáð ûšéð ûþ îţš áļļöŵáñçé áñð ŵöûļð ĥáṽé šþéñţ çŕéðîţš, šö ţĥé áðṽîçé šţáýéð öñ ţĥé ŕéṽîéŵéŕ'š þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮, the other provider's model at this level, had used up its allowance and would have spent credits, so the advice stayed on the reviewer's provider.‬`;
+    }
+    return `${model}, the other provider's model at this level, had used up its allowance and would have spent credits, so the advice stayed on the reviewer's provider.`;
+  }
   function modelChoiceReviewAway(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
@@ -120802,6 +120911,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${model}, the other provider's model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder's provider.`;
   }
+  function modelReasonAdviceAway(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشورة في نتائج ${task}، بعيدًا عن مزوّد المراجِع`;
+      case "cs":
+        return `Rada k nálezům úkolu ${task} mimo poskytovatele posuzovatele`;
+      case "de":
+        return `Rat zu den Befunden von ${task}, nicht beim Anbieter des Reviewers`;
+      case "es":
+        return `Aconsejando sobre los hallazgos de ${task}, fuera del proveedor del revisor`;
+      case "fr":
+        return `Conseil sur les constats de ${task}, hors du fournisseur du relecteur`;
+      case "ja":
+        return `レビュー担当とは別のプロバイダーで ${task} の指摘に助言`;
+      case "ko":
+        return `검토자와 다른 제공자에서 ${task}에서 발견한 점에 조언`;
+      case "pl":
+        return `Porada do ustaleń zadania ${task} poza dostawcą recenzenta`;
+      case "pt-BR":
+        return `Aconselhando sobre as constatações de ${task}, fora do provedor do revisor`;
+      case "ru":
+        return `Совет по замечаниям ${task} не у провайдера ревьюера`;
+      case "vi":
+        return `Đang tư vấn về các phát hiện của ${task}, ngoài nhà cung cấp của người rà soát`;
+      case "zh-Hans":
+        return `在审查者以外的服务商上就 ${task} 的发现提供意见`;
+      case "zh-Hant":
+        return `在審查者以外的供應商上就 ${task} 的發現提供意見`;
+      case "en-XA":
+        return `[Åðṽîšîñĝ öñ ${task}'š ƒîñðîñĝš, áŵáý ƒŕöɱ ţĥé ŕéṽîéŵéŕ'š þŕöṽîðéŕ ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advising on ‬${task}‮'s findings, away from the reviewer's provider‬`;
+    }
+    return `Advising on ${task}'s findings, away from the reviewer's provider`;
+  }
+  function modelReasonAdviceKept(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشورة في نتائج ${task} لدى مزوّد المراجِع`;
+      case "cs":
+        return `Rada k nálezům úkolu ${task} u poskytovatele posuzovatele`;
+      case "de":
+        return `Rat zu den Befunden von ${task} beim Anbieter des Reviewers`;
+      case "es":
+        return `Aconsejando sobre los hallazgos de ${task} en el proveedor del revisor`;
+      case "fr":
+        return `Conseil sur les constats de ${task} chez le fournisseur du relecteur`;
+      case "ja":
+        return `レビュー担当のプロバイダーで ${task} の指摘に助言`;
+      case "ko":
+        return `검토자의 제공자에서 ${task}에서 발견한 점에 조언`;
+      case "pl":
+        return `Porada do ustaleń zadania ${task} u dostawcy recenzenta`;
+      case "pt-BR":
+        return `Aconselhando sobre as constatações de ${task} no provedor do revisor`;
+      case "ru":
+        return `Совет по замечаниям ${task} у провайдера ревьюера`;
+      case "vi":
+        return `Đang tư vấn về các phát hiện của ${task} trên nhà cung cấp của người rà soát`;
+      case "zh-Hans":
+        return `在审查者的服务商上就 ${task} 的发现提供意见`;
+      case "zh-Hant":
+        return `在審查者的供應商上就 ${task} 的發現提供意見`;
+      case "en-XA":
+        return `[Åðṽîšîñĝ öñ ${task}'š ƒîñðîñĝš öñ ţĥé ŕéṽîéŵéŕ'š þŕöṽîðéŕ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advising on ‬${task}‮'s findings on the reviewer's provider‬`;
+    }
+    return `Advising on ${task}'s findings on the reviewer's provider`;
+  }
   function modelReasonReviewKept(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -120872,6 +121053,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Reviewing on the builder's provider‬`;
     }
     return `Reviewing on the builder's provider`;
+  }
+  function modelWhyKindAdviceOf(input2) {
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشورة في نتائج ${task}`;
+      case "cs":
+        return `Radí k nálezům úkolu ${task}`;
+      case "de":
+        return `Rat zu den Befunden von ${task}`;
+      case "es":
+        return `Aconseja sobre los hallazgos de ${task}`;
+      case "fr":
+        return `Conseil sur les constats de ${task}`;
+      case "ja":
+        return `${task} の指摘に助言`;
+      case "ko":
+        return `${task}에서 발견한 점에 조언`;
+      case "pl":
+        return `Porada do ustaleń zadania ${task}`;
+      case "pt-BR":
+        return `Aconselha sobre as constatações de ${task}`;
+      case "ru":
+        return `Совет по замечаниям ${task}`;
+      case "vi":
+        return `Tư vấn về các phát hiện của ${task}`;
+      case "zh-Hans":
+        return `就 ${task} 的发现提供意见`;
+      case "zh-Hant":
+        return `就 ${task} 的發現提供意見`;
+      case "en-XA":
+        return `[Åðṽîšéš öñ ${task}'š ƒîñðîñĝš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advises on ‬${task}‮'s findings‬`;
+    }
+    return `Advises on ${task}'s findings`;
   }
   function modelWhyKindBuild() {
     switch (currentLanguage()) {
@@ -122283,6 +122500,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Not used‬`;
     }
     return `Not used`;
+  }
+  function modelWhyOutcomeAdvice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مستبعد: مزوّده أجرى المراجعة أو بنى التغيير`;
+      case "cs":
+        return `Vynechán: u jeho poskytovatele běželo posouzení nebo změna`;
+      case "de":
+        return `Ausgelassen: Review oder Änderung lief bei seinem Anbieter`;
+      case "es":
+        return `Dejado de lado: su proveedor hizo la revisión o el cambio`;
+      case "fr":
+        return `Écarté : son fournisseur a servi à la revue ou au changement`;
+      case "ja":
+        return `除外：レビューか変更を担当したプロバイダー`;
+      case "ko":
+        return `제외: 검토나 변경을 맡은 제공자`;
+      case "pl":
+        return `Pominięto: recenzja lub zmiana powstała u jego dostawcy`;
+      case "pt-BR":
+        return `Deixado de lado: o provedor dele fez a revisão ou a mudança`;
+      case "ru":
+        return `Исключена: её провайдер выполнял ревью или изменение`;
+      case "vi":
+        return `Bỏ qua: nhà cung cấp của nó đã chạy lượt rà soát hoặc thay đổi`;
+      case "zh-Hans":
+        return `未选：审查或更改用的是它的服务商`;
+      case "zh-Hant":
+        return `未選：審查或變更用的是它的供應商`;
+      case "en-XA":
+        return `[Ļéƒţ öûţ: îţš þŕöṽîðéŕ ŕáñ ţĥé ŕéṽîéŵ öŕ ţĥé çĥáñĝé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Left out: its provider ran the review or the change‬`;
+    }
+    return `Left out: its provider ran the review or the change`;
   }
   function modelWhyOutcomeAllowance(input2) {
     const floor = input2.floor;
@@ -346121,11 +346373,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergedWithBatchWhereItLives,
     mergesNext,
     mergesOnItsOwn,
+    modelChoiceAdviceAway,
+    modelChoiceAdviceKept,
+    modelChoiceAdviceKeptCredits,
     modelChoiceReviewAway,
     modelChoiceReviewKept,
     modelChoiceReviewKeptCredits,
+    modelReasonAdviceAway,
+    modelReasonAdviceKept,
     modelReasonReviewKept,
     modelReasonReviewKeptUnnamed,
+    modelWhyKindAdviceOf,
     modelWhyKindBuild,
     modelWhyKindFix,
     modelWhyKindFromPlan,
@@ -346166,6 +346424,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     modelWhyNamedSkips,
     modelWhyNoReading,
     modelWhyNotUsed,
+    modelWhyOutcomeAdvice,
     modelWhyOutcomeAllowance,
     modelWhyOutcomeCannotServe,
     modelWhyOutcomeReviewer,
@@ -354851,11 +355110,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergedWithBatchWhereItLives": ["change"],
     "mergesNext": [],
     "mergesOnItsOwn": [],
+    "modelChoiceAdviceAway": ["model"],
+    "modelChoiceAdviceKept": ["floor", "model"],
+    "modelChoiceAdviceKeptCredits": ["model"],
     "modelChoiceReviewAway": ["model"],
     "modelChoiceReviewKept": ["floor", "model"],
     "modelChoiceReviewKeptCredits": ["model"],
+    "modelReasonAdviceAway": ["task"],
+    "modelReasonAdviceKept": ["task"],
     "modelReasonReviewKept": ["task"],
     "modelReasonReviewKeptUnnamed": [],
+    "modelWhyKindAdviceOf": ["task"],
     "modelWhyKindBuild": [],
     "modelWhyKindFix": [],
     "modelWhyKindFromPlan": [],
@@ -354896,6 +355161,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "modelWhyNamedSkips": [],
     "modelWhyNoReading": [],
     "modelWhyNotUsed": [],
+    "modelWhyOutcomeAdvice": [],
     "modelWhyOutcomeAllowance": ["floor"],
     "modelWhyOutcomeCannotServe": [],
     "modelWhyOutcomeReviewer": [],
@@ -378905,6 +379171,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * (INF-9161); the candidate it passed over carries `passedOver`.
      */
     reviewer: reviewerOutcomeSchema.optional(),
+    /** The work is advice on a review's findings, which avoids the reviewer's provider first and the builder's after it. */
+    advice: literal(true).optional(),
     /**
      * The models weighed at a level the ladder tried that could not take the
      * work - used up, or unable to serve this turn - each with its outcome
@@ -379575,6 +379843,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     escalatedFrom: string().optional(),
     /** A review: the key of the builder whose change it reads. */
     reviewOf: string().optional(),
+    /**
+     * The work is advice on a review's findings: `reviewOf` is that review, and
+     * `elsewhere` and `kept` speak of its reviewer's provider, not a builder's.
+     */
+    advice: literal(true).optional(),
     /** R9: another provider than the builder's serves the review. */
     elsewhere: boolean().optional(),
     /**

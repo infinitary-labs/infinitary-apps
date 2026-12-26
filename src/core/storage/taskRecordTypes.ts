@@ -497,7 +497,7 @@ export type PlanCritiqueRun = {
   cardId: string;
   version: string;
   state: "running" | "done" | "not-run";
-  /** The critique task, a review child of the planner; absent when none started. */
+  /** The task that reads, a review child of the card's author; absent when none started. */
   reviewId?: string;
   /** The model the critique runs on, by its label. */
   model?: string;
@@ -526,6 +526,9 @@ export type PlanCritiqueRun = {
   toldAt?: number;
 };
 
+/** What a second read's run keeps, a critique's or an advice's (`secondReads.ts`). */
+export type SecondReadRun = Omit<PlanCritiqueRun, "cardId" | "counts">;
+
 /**
  * One Review finding card's advice (docs/delivery-rigor.md, "Advising on
  * review findings"), kept on the builder its question is about, since the
@@ -534,11 +537,10 @@ export type PlanCritiqueRun = {
  */
 export type ReviewAdvice = { cardId: string; version: string; run?: ReviewAdviceRun };
 
-export type ReviewAdviceRun = Omit<PlanCritiqueRun, "cardId" | "reviewId" | "counts"> & {
+/** `reviewId` is the advice task, a review child of the reviewer. */
+export type ReviewAdviceRun = SecondReadRun & {
   /** The reviewer whose card this is, which answers the advice. */
   reviewerId: string;
-  /** The advice task, a review child of the reviewer; absent when none started. */
-  adviceId?: string;
   counts?: import("@shared/reviewAdvice").ReviewAdviceCounts;
   /** The option each question recommended when the advice was asked for, by control name. */
   recommended: Record<string, string>;

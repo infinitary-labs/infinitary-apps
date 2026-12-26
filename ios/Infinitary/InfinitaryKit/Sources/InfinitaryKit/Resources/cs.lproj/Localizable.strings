@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "Sloučeno s dávkou %1$@ tam, kde projekt sídlí";
 "mergesNext" = "aplikace ho sloučí, jakmile kontroly projdou.";
 "mergesOnItsOwn" = "Slučuje sám";
+"modelChoiceAdviceAway" = "Rada přeskočila model %1$@, kterému zbývalo víc limitu, protože posouzení nebo změna běžely u jeho poskytovatele.";
+"modelChoiceAdviceKept" = "Model %2$@, model druhého poskytovatele na této úrovni, měl už jen %1$@ %% limitu nebo méně, takže rada zůstala u poskytovatele posuzovatele.";
+"modelChoiceAdviceKeptCredits" = "Model %1$@, model druhého poskytovatele na této úrovni, už vyčerpal svůj limit a čerpal by kredity, takže rada zůstala u poskytovatele posuzovatele.";
 "modelChoiceReviewAway" = "Posouzení připadlo jinému poskytovateli než poskytovateli autora změny; přeskočen byl model %1$@, kterému zbývalo víc limitu.";
 "modelChoiceReviewKept" = "Model %2$@, model druhého poskytovatele na této úrovni, měl už jen %1$@ %% limitu nebo méně, takže posouzení zůstalo u poskytovatele autora změny.";
 "modelChoiceReviewKeptCredits" = "Model %1$@, model druhého poskytovatele na této úrovni, už vyčerpal svůj limit a čerpal by kredity, takže posouzení zůstalo u poskytovatele autora změny.";
+"modelReasonAdviceAway" = "Rada k nálezům úkolu %1$@ mimo poskytovatele posuzovatele";
+"modelReasonAdviceKept" = "Rada k nálezům úkolu %1$@ u poskytovatele posuzovatele";
 "modelReasonReviewKept" = "Posouzení úkolu %1$@ u poskytovatele autora změny";
 "modelReasonReviewKeptUnnamed" = "Posouzení u poskytovatele autora změny";
+"modelWhyKindAdviceOf" = "Radí k nálezům úkolu %1$@";
 "modelWhyKindBuild" = "Implementace";
 "modelWhyKindFix" = "Oprava";
 "modelWhyKindFromPlan" = "Podle ověřeného plánu";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "Model je určený vámi";
 "modelWhyNoReading" = "Limit nenačten";
 "modelWhyNotUsed" = "Nepoužito";
+"modelWhyOutcomeAdvice" = "Vynechán: u jeho poskytovatele běželo posouzení nebo změna";
 "modelWhyOutcomeAllowance" = "Zbývá %1$@ %% nebo méně";
 "modelWhyOutcomeCannotServe" = "Nemůže obsloužit toto kolo";
 "modelWhyOutcomeReviewer" = "Vynechán: poskytovatel autora změny";

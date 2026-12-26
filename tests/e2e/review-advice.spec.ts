@@ -7,8 +7,10 @@ import { workPostureLabel } from "../../src/shared/workPosture";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { type GitHubStub, seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
+import { GROK, GROK_NAME, HEAVY, HEAVY_NAME, placeModels, xaiWorld } from "./grokWorld";
 import { type LaunchedApp, launchApp } from "./launch";
 import { atRest, resizeWindow } from "./layout";
+import { MOCK_MODEL_ID } from "./mockModels";
 import { REVIEWED_TIER_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot, windowShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
@@ -58,9 +60,12 @@ const PRESS_WORDS = "Is there a smaller way?";
 
 let launched: LaunchedApp;
 let github: GitHubStub;
-test.beforeEach(async () => {
+let repoDir: string;
+
+/** The app over one project; `grok` serves the stand-in xAI models in the mock model's place. */
+async function open(grok: boolean): Promise<void> {
   const userDataDir = scratchDir("infinitary-review-advice-");
-  const { repoDir } = seedRepo(userDataDir);
+  ({ repoDir } = seedRepo(userDataDir));
   github = await startGitHubStub();
   github.servePull({ number: 58, ...MOCK_REVIEWED_CHANGE });
   github.headOf((branch) =>
@@ -81,13 +86,15 @@ test.beforeEach(async () => {
   });
   seedHostedOrigins(db, userDataDir);
   db.close();
+  const world = grok ? xaiWorld(userDataDir) : undefined;
   launched = await launchApp({
     withMockProvider: true,
     scenarios: [reviewAdvice, reviewedTier],
     userDataDir,
-    env: github.env,
+    ...(world ? { modelsJson: world.modelsJson } : {}),
+    env: { ...github.env, ...(world ? { INFINITARY_QUOTA_FIXTURE_DIR: world.quotaDir } : {}) },
   });
-});
+}
 test.afterEach(async () => {
   await launched?.close();
   await github?.close();
@@ -102,13 +109,27 @@ const detail = (page: Page, id: string) =>
   page.evaluate((taskId) => window.infinitary.tasks.detail(taskId), id);
 
 /** The reviewer's finding card on the stack, with the builder and the review it belongs to. */
-async function findingCardUp(): Promise<{ builderId: string; reviewId: string }> {
+async function findingCardUp({ grok = false } = {}): Promise<{
+  builderId: string;
+  reviewId: string;
+}> {
+  await open(grok);
   const { page, app } = launched;
   await resizeWindow(app, page, { width: 1200, height: 900 });
   const input = promptInput(page);
   await input.click();
   await input.fill(`${SPAWN_PROMPT_MARKER} ${BUILDER_TITLE}`);
   await input.press("Enter");
+  if (grok) {
+    // Placed once the builder runs on Grok 5, so its review goes to Heavy at Hard.
+    await expect
+      .poll(async () => {
+        const task = (await board(page)).find((each) => each.title === BUILDER_TITLE);
+        return task && (await detail(page, task.id)).modelLabel;
+      })
+      .toBe(GROK_NAME);
+    await placeModels(page);
+  }
   await expect(shownCard(page, MOCK_REVIEW_ASK_CARD_TITLE)).toBeVisible({ timeout: 90_000 });
   const tasks = await board(page);
   const builder = tasks.find((task) => task.title === BUILDER_TITLE);
@@ -158,7 +179,17 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
   await expect(body.getByText(REVIEW_ADVICE_FOLD)).toBeVisible();
   // The reviewer moved its recommendation to the option the advice added.
   await expect(body.locator('input[value="dash"]')).toHaveAttribute("data-inf-recommended", "");
-  await expect(adviceLine(page)).toHaveAttribute("data-state", "idle");
+  // The line still counts what the advice said on the card it changed.
+  await expect(adviceLine(page)).toContainText(
+    m.cardReviewAdviceDone({
+      model: MOCK_MODEL_ID,
+      findings: "1",
+      correct: "0",
+      picks: "1",
+      options: "1",
+    }),
+  );
+  await expect(adviceLine(page)).toHaveAttribute("data-state", "warn");
   await expect(
     shownEntry(page).getByRole("button", { name: m.cardReviewAdviceAgain(), exact: true }),
   ).toBeVisible();
@@ -171,6 +202,9 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
     name: "review-advice",
     dir: evidence("hero"),
   });
+  await body.getByText(REVIEW_ADVICE_FOLD).click();
+  await adviceLine(page).scrollIntoViewIfNeeded();
+  await regionShot(shownEntry(page), evidence("after-finding-card-advice-fold.png"));
 
   for (const id of [builderId, reviewId]) {
     const { status, events } = await detail(page, id);
@@ -198,6 +232,19 @@ test("A finding card away for its advice names it on the builder's row and opens
       return row?.workPosture && workPostureLabel(row.workPosture);
     })
     .toMatch(running);
+  // The advisor's working copy stands at the version the review read, which main does not hold.
+  const heads = new Map(
+    execFileSync("git", ["-C", repoDir, "worktree", "list", "--porcelain"], { encoding: "utf8" })
+      .split("\n\n")
+      .map((tree) => [
+        /^worktree .*\/(.+)$/m.exec(tree)?.[1] ?? "",
+        /^HEAD (.+)$/m.exec(tree)?.[1] ?? "",
+      ]),
+  );
+  const advice = (await board(page)).find((task) => task.title.startsWith("Advice:"));
+  const main = execFileSync("git", ["-C", repoDir, "rev-parse", "main"], { encoding: "utf8" });
+  expect(heads.get(advice?.id ?? "")).toBe(heads.get(builderId));
+  expect(heads.get(advice?.id ?? "")).not.toBe(main.trim());
   await expandDock(page, "now");
   await atRest(dockRegion(page, "now"));
   await windowShot(page, evidence("after-advice-running-row.png"));
@@ -215,6 +262,35 @@ test("A finding card away for its advice names it on the builder's row and opens
   await expect(adviceLine(page)).toHaveAttribute("data-state", "running");
   await adviceLine(page).scrollIntoViewIfNeeded();
   await regionShot(shownEntry(page), evidence("after-finding-card-early.png"));
+});
+
+test("Advise runs on the model picked on its menu, which tags the builder's model and the reviewer's", async () => {
+  test.setTimeout(240_000);
+  const { reviewId } = await findingCardUp({ grok: true });
+  const { page } = launched;
+  expect((await detail(page, reviewId)).modelLabel).toBe(HEAVY_NAME);
+  await page.evaluate(
+    (id) => window.infinitary.models.setSlotMembership(id, "high", true),
+    `xai/${GROK}`,
+  );
+  const card = shownCard(page, MOCK_REVIEW_ASK_CARD_TITLE);
+  const item = (id: string) => page.locator(`[data-menu-item="${id}"]`);
+  await card.locator("[data-review-model-menu]").click();
+  await item("level:high").hover();
+  await expect(item(`model:high:xai/${GROK}`)).toContainText(m.cardReviewModelBuilt());
+  await expect(item(`model:high:xai/${HEAVY}`)).toContainText(m.cardReviewModelReviewed());
+  await atRest(page.getByRole("menu").last());
+  await windowShot(page, evidence("after-advise-menu-models.png"));
+  await item(`model:high:xai/${GROK}`).click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  const picked = m.cardReviewModelWith({ button: m.cardReviewAdvice(), model: GROK_NAME });
+  await expect(card.getByRole("button", { name: picked, exact: true })).toBeVisible();
+  await regionShot(shownEntry(page), evidence("after-finding-card-picked.png"));
+  await advise(PRESS_WORDS);
+  await expect(card).toBeVisible({ timeout: 90_000 });
+  const advice = (await board(page)).find((task) => task.title.startsWith("Advice:"));
+  expect(advice && (await detail(page, advice.id)).modelLabel).toBe(GROK_NAME);
+  await expect(adviceLine(page)).toContainText(GROK_NAME);
 });
 
 test("A finding card whose advice did not run comes back at once with Advise and the reason", async () => {
@@ -255,7 +331,7 @@ test("Advice pressed after the review closed comes back on the card as it was gi
   await expect(block).toContainText(m.cardReviewAdviceFindingPartly());
   await expect(block).toContainText(REVIEW_ADVICE_WHY);
   await expect(block).toContainText(
-    m.cardReviewAdviceNewOption({ option: REVIEW_ADVICE_NEW_OPTION }),
+    m.cardReviewAdviceNewOption({ option: `${REVIEW_ADVICE_NEW_OPTION} (one line)` }),
   );
   await block.scrollIntoViewIfNeeded();
   await regionShot(shownEntry(page), evidence("after-finding-card-closed-review.png"));

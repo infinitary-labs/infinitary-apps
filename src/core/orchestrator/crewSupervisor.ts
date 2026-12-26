@@ -67,7 +67,7 @@ import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
 import { momentsUnsaid } from "./momentsUnsaid";
-import { endCritiqueAway } from "./planCritiques";
+import { endCritiqueAway, PLAN_CRITIQUE } from "./planCritiques";
 import {
   checkPlanDeclaration,
   type PlanStartHost,
@@ -80,11 +80,12 @@ import { removePurgedFolders } from "./purgedFolders";
 import { ReportIntake } from "./reportIntake";
 import { RepositoryMoves } from "./repositoryMoves";
 import { RestartWatch } from "./restartWatch";
-import { endAdviceAway } from "./reviewAdvices";
+import { endAdviceAway, REVIEW_ADVICE } from "./reviewAdvices";
 import { ReviewReads } from "./reviewReads";
 import { Reviews } from "./reviews";
 import { ownMergeThread, reworkHold } from "./reworkHold";
 import { RuleNotes, type RuleNotesRules } from "./ruleNotes";
+import { endReadsCutOff } from "./secondReads";
 import { SettleFacts } from "./settleCardFacts";
 import { createSettleOwners, type SettleOwners } from "./settleOwners";
 import { CrewStarts } from "./starts";
@@ -956,6 +957,7 @@ export class CrewSupervisor {
     });
     this.holdReadable = true;
     this.starts.spent.withdrawLeftovers();
+    endReadsCutOff(options.tasks, this.cards, [PLAN_CRITIQUE, REVIEW_ADVICE]);
     this.cards.recheckHeld("restart");
   }
 

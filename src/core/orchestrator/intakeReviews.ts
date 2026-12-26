@@ -21,12 +21,7 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { TaskIntakeHost } from "./intake";
 import { renderReviewBrief, type SpawnConstraint, type SpawnIntent } from "./intentBrief";
 import { critiqueFacts } from "./planCritiqueFacts";
-import {
-  nameRunningModel,
-  planCritiqueOf,
-  recordCritiqueRun,
-  refreshPlanCard,
-} from "./planCritiques";
+import { PLAN_CRITIQUE, planCritiqueOf, recordCritiqueRun, refreshPlanCard } from "./planCritiques";
 import { renderPlanCritiqueBrief } from "./planCritiqueWords";
 import { reviewAvoids } from "./reviewAvoids";
 import {
@@ -513,9 +508,9 @@ export class IntakeReviews {
         messageFiles: files,
       });
     const opened = () => {
-      const served = this.host.runtime(taskId)?.session?.modelRef();
-      const label = served && (this.options.router?.modelLabel(served) ?? served.id);
-      nameRunningModel(this.options.tasks, this.host.cards, planner.id, taskId, label);
+      const label = servedLabel(this.options.router, this.host.runtime(taskId));
+      const at = { ownerId: planner.id, cardId: shown.cardId };
+      nameOpenedModel(this.options.tasks, this.host.cards, PLAN_CRITIQUE, at, taskId, label);
     };
     if (input.behind) {
       const started = this.host.startTaskBehind(taskId, title, start, input.named).then(opened);

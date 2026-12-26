@@ -3885,11 +3885,17 @@
     <string name="mergedWithBatchWhereItLives">Mesclada com o lote %1$s onde o projeto fica</string>
     <string name="mergesNext">o app mescla assim que as verificações passarem.</string>
     <string name="mergesOnItsOwn">Mescla por conta própria</string>
+    <string name="modelChoiceAdviceAway">O conselho deixou de lado %1$s, que tinha mais franquia sobrando, porque o provedor dele fez a revisão ou a mudança.</string>
+    <string name="modelChoiceAdviceKept">%2$s, o modelo do outro provedor neste nível, tinha %1$s%% ou menos restante, então o conselho ficou no provedor do revisor.</string>
+    <string name="modelChoiceAdviceKeptCredits">%1$s, o modelo do outro provedor neste nível, tinha esgotado a franquia e gastaria créditos, então o conselho ficou no provedor do revisor.</string>
     <string name="modelChoiceReviewAway">A revisão foi para um provedor diferente do de quem construiu a mudança, deixando de lado %1$s, que tinha mais franquia sobrando.</string>
     <string name="modelChoiceReviewKept">%2$s, o modelo do outro provedor neste nível, tinha %1$s%% ou menos restante, então a revisão ficou no provedor de quem construiu a mudança.</string>
     <string name="modelChoiceReviewKeptCredits">%1$s, o modelo do outro provedor neste nível, tinha esgotado a franquia e gastaria créditos, então a revisão ficou no provedor de quem construiu a mudança.</string>
+    <string name="modelReasonAdviceAway">Aconselhando sobre as constatações de %1$s, fora do provedor do revisor</string>
+    <string name="modelReasonAdviceKept">Aconselhando sobre as constatações de %1$s no provedor do revisor</string>
     <string name="modelReasonReviewKept">Revisando %1$s no provedor de quem construiu a mudança</string>
     <string name="modelReasonReviewKeptUnnamed">Revisando no provedor de quem construiu a mudança</string>
+    <string name="modelWhyKindAdviceOf">Aconselha sobre as constatações de %1$s</string>
     <string name="modelWhyKindBuild">Implementação</string>
     <string name="modelWhyKindFix">Correção</string>
     <string name="modelWhyKindFromPlan">De um plano verificado</string>
@@ -3930,6 +3936,7 @@
     <string name="modelWhyNamedSkips">Você indicou o modelo</string>
     <string name="modelWhyNoReading">Sem leitura</string>
     <string name="modelWhyNotUsed">Não usado</string>
+    <string name="modelWhyOutcomeAdvice">Deixado de lado: o provedor dele fez a revisão ou a mudança</string>
     <string name="modelWhyOutcomeAllowance">%1$s%% ou menos restante</string>
     <string name="modelWhyOutcomeCannotServe">Não pode atender este turno</string>
     <string name="modelWhyOutcomeReviewer">Deixado de lado: provedor de quem construiu</string>

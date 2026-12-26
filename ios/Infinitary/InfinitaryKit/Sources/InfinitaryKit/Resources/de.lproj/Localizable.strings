@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "Mit Bündel %1$@ dort zusammengeführt, wo das Projekt liegt";
 "mergesNext" = "die App führt es zusammen, sobald die Überprüfungen erfolgreich sind.";
 "mergesOnItsOwn" = "Führt selbst zusammen";
+"modelChoiceAdviceAway" = "Der Rat überging %1$@, obwohl es mehr Kontingent übrig hatte, weil das Review oder die Änderung bei seinem Anbieter lief.";
+"modelChoiceAdviceKept" = "%2$@, das Modell des anderen Anbieters auf dieser Stufe, hatte noch %1$@ %% oder weniger, deshalb blieb der Rat beim Anbieter des Reviewers.";
+"modelChoiceAdviceKeptCredits" = "%1$@, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb der Rat beim Anbieter des Reviewers.";
 "modelChoiceReviewAway" = "Das Review ging an einen anderen Anbieter als den des Erstellers; %1$@ wurde übergangen, obwohl es mehr Kontingent übrig hatte.";
 "modelChoiceReviewKept" = "%2$@, das Modell des anderen Anbieters auf dieser Stufe, hatte noch %1$@ %% oder weniger, deshalb blieb das Review beim Anbieter des Erstellers.";
 "modelChoiceReviewKeptCredits" = "%1$@, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb das Review beim Anbieter des Erstellers.";
+"modelReasonAdviceAway" = "Rat zu den Befunden von %1$@, nicht beim Anbieter des Reviewers";
+"modelReasonAdviceKept" = "Rat zu den Befunden von %1$@ beim Anbieter des Reviewers";
 "modelReasonReviewKept" = "Review von %1$@ beim Anbieter des Erstellers";
 "modelReasonReviewKeptUnnamed" = "Review beim Anbieter des Erstellers";
+"modelWhyKindAdviceOf" = "Rat zu den Befunden von %1$@";
 "modelWhyKindBuild" = "Umsetzung";
 "modelWhyKindFix" = "Korrektur";
 "modelWhyKindFromPlan" = "Aus einem geprüften Plan";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "Du hast das Modell genannt";
 "modelWhyNoReading" = "Kein Kontingent gelesen";
 "modelWhyNotUsed" = "Nicht verwendet";
+"modelWhyOutcomeAdvice" = "Ausgelassen: Review oder Änderung lief bei seinem Anbieter";
 "modelWhyOutcomeAllowance" = "Noch %1$@ %% oder weniger";
 "modelWhyOutcomeCannotServe" = "Kann diesen Durchgang nicht übernehmen";
 "modelWhyOutcomeReviewer" = "Ausgelassen: Anbieter des Erstellers";

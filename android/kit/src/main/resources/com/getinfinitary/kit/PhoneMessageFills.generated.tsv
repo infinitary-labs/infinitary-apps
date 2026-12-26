@@ -3385,11 +3385,17 @@ mergedWithBatchOn	change,place
 mergedWithBatchWhereItLives	change	
 mergesNext		
 mergesOnItsOwn		
+modelChoiceAdviceAway	model	
+modelChoiceAdviceKept	floor,model	
+modelChoiceAdviceKeptCredits	model	
 modelChoiceReviewAway	model	
 modelChoiceReviewKept	floor,model	
 modelChoiceReviewKeptCredits	model	
+modelReasonAdviceAway	task	
+modelReasonAdviceKept	task	
 modelReasonReviewKept	task	
 modelReasonReviewKeptUnnamed		
+modelWhyKindAdviceOf	task	
 modelWhyKindBuild		
 modelWhyKindFix		
 modelWhyKindFromPlan		
@@ -3430,6 +3436,7 @@ modelWhyModelUsual
 modelWhyNamedSkips		
 modelWhyNoReading		
 modelWhyNotUsed		
+modelWhyOutcomeAdvice		
 modelWhyOutcomeAllowance	floor	
 modelWhyOutcomeCannotServe		
 modelWhyOutcomeReviewer		

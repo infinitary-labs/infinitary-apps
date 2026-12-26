@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "Scalono z pakietem %1$@ tam, gdzie znajduje się projekt";
 "mergesNext" = "aplikacja scali tę zmianę, gdy tylko jej kontrole zostaną zaliczone.";
 "mergesOnItsOwn" = "Scala samodzielnie";
+"modelChoiceAdviceAway" = "Porada pominęła model %1$@, który miał większy zapas limitu, bo recenzja lub zmiana powstała u jego dostawcy.";
+"modelChoiceAdviceKept" = "Modelowi %2$@, czyli modelowi drugiego dostawcy na tym poziomie, zostało %1$@%% lub mniej, więc porada została u dostawcy recenzenta.";
+"modelChoiceAdviceKeptCredits" = "Model %1$@, czyli model drugiego dostawcy na tym poziomie, wyczerpał swój limit i zużywałby kredyty, więc porada została u dostawcy recenzenta.";
 "modelChoiceReviewAway" = "Recenzja trafiła do innego dostawcy niż dostawca autora zmiany, z pominięciem modelu %1$@, który miał większy zapas limitu.";
 "modelChoiceReviewKept" = "Modelowi %2$@, czyli modelowi drugiego dostawcy na tym poziomie, zostało %1$@%% lub mniej, więc recenzja została u dostawcy autora zmiany.";
 "modelChoiceReviewKeptCredits" = "Model %1$@, czyli model drugiego dostawcy na tym poziomie, wyczerpał swój limit i zużywałby kredyty, więc recenzja została u dostawcy autora zmiany.";
+"modelReasonAdviceAway" = "Porada do ustaleń zadania %1$@ poza dostawcą recenzenta";
+"modelReasonAdviceKept" = "Porada do ustaleń zadania %1$@ u dostawcy recenzenta";
 "modelReasonReviewKept" = "Recenzja zadania %1$@ u dostawcy autora zmiany";
 "modelReasonReviewKeptUnnamed" = "Recenzja u dostawcy autora zmiany";
+"modelWhyKindAdviceOf" = "Porada do ustaleń zadania %1$@";
 "modelWhyKindBuild" = "Budowa";
 "modelWhyKindFix" = "Poprawka";
 "modelWhyKindFromPlan" = "Ze sprawdzonego planu";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "Model wskazany przez ciebie";
 "modelWhyNoReading" = "Brak odczytu";
 "modelWhyNotUsed" = "Nieużywane";
+"modelWhyOutcomeAdvice" = "Pominięto: recenzja lub zmiana powstała u jego dostawcy";
 "modelWhyOutcomeAllowance" = "Zostało %1$@%% lub mniej";
 "modelWhyOutcomeCannotServe" = "Nie może obsłużyć tej tury";
 "modelWhyOutcomeReviewer" = "Pominięto: dostawca autora zmiany";

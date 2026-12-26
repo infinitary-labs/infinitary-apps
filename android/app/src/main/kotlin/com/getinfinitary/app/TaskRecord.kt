@@ -247,7 +247,7 @@ fun TaskRecord(session: PhoneSession, id: String, focus: ProjectFocus, onClose: 
             return
         }
         val live = liveCards.firstOrNull { it.id == id }
-        // A plan card away for its critique is open but off the stack: the computer brings it forward first.
+        // A card away for its critique or advice is open but off the stack: the computer brings it forward first.
         if (live?.comesForward(session.taskBoard.value) == true) {
             if (session.canChange) scope.launch { if (attempt { session.bringForward(id) }.isSuccess) session.show(id) }
             return

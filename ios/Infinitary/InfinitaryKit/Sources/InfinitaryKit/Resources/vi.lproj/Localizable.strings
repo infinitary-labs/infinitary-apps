@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "Đã gộp cùng lô %1$@ tại nơi lưu trữ dự án";
 "mergesNext" = "ứng dụng sẽ gộp ngay khi các kiểm tra đạt.";
 "mergesOnItsOwn" = "Tự động gộp";
+"modelChoiceAdviceAway" = "Lượt tư vấn bỏ qua %1$@ dù mô hình đó còn nhiều hạn mức hơn, vì nhà cung cấp của nó đã chạy lượt rà soát hoặc thay đổi.";
+"modelChoiceAdviceKept" = "%2$@, mô hình ở mức này của nhà cung cấp kia, chỉ còn %1$@%% hoặc ít hơn, nên lượt tư vấn vẫn ở lại nhà cung cấp của người rà soát.";
+"modelChoiceAdviceKeptCredits" = "%1$@, mô hình ở mức này của nhà cung cấp kia, đã dùng hết hạn mức và sẽ phải dùng đến tín dụng, nên lượt tư vấn vẫn ở lại nhà cung cấp của người rà soát.";
 "modelChoiceReviewAway" = "Lượt rà soát được chuyển sang một nhà cung cấp khác với nhà cung cấp của người xây dựng, bỏ qua %1$@ dù mô hình đó còn nhiều hạn mức hơn.";
 "modelChoiceReviewKept" = "%2$@, mô hình ở mức này của nhà cung cấp kia, chỉ còn %1$@%% hoặc ít hơn, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.";
 "modelChoiceReviewKeptCredits" = "%1$@, mô hình ở mức này của nhà cung cấp kia, đã dùng hết hạn mức và sẽ phải dùng đến tín dụng, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.";
+"modelReasonAdviceAway" = "Đang tư vấn về các phát hiện của %1$@, ngoài nhà cung cấp của người rà soát";
+"modelReasonAdviceKept" = "Đang tư vấn về các phát hiện của %1$@ trên nhà cung cấp của người rà soát";
 "modelReasonReviewKept" = "Đang rà soát %1$@ trên nhà cung cấp của người xây dựng";
 "modelReasonReviewKeptUnnamed" = "Đang rà soát trên nhà cung cấp của người xây dựng";
+"modelWhyKindAdviceOf" = "Tư vấn về các phát hiện của %1$@";
 "modelWhyKindBuild" = "Triển khai";
 "modelWhyKindFix" = "Sửa chữa";
 "modelWhyKindFromPlan" = "Từ một kế hoạch đã kiểm chứng";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "Bạn đã chỉ định mô hình";
 "modelWhyNoReading" = "Chưa đọc hạn mức";
 "modelWhyNotUsed" = "Không dùng";
+"modelWhyOutcomeAdvice" = "Bỏ qua: nhà cung cấp của nó đã chạy lượt rà soát hoặc thay đổi";
 "modelWhyOutcomeAllowance" = "Còn %1$@%% hoặc ít hơn";
 "modelWhyOutcomeCannotServe" = "Không phục vụ được lượt này";
 "modelWhyOutcomeReviewer" = "Bỏ qua: nhà cung cấp của người xây dựng";

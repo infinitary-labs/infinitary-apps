@@ -4009,11 +4009,17 @@
     <string name="mergedWithBatchWhereItLives">Sloučeno s dávkou %1$s tam, kde projekt sídlí</string>
     <string name="mergesNext">aplikace ho sloučí, jakmile kontroly projdou.</string>
     <string name="mergesOnItsOwn">Slučuje sám</string>
+    <string name="modelChoiceAdviceAway">Rada přeskočila model %1$s, kterému zbývalo víc limitu, protože posouzení nebo změna běžely u jeho poskytovatele.</string>
+    <string name="modelChoiceAdviceKept">Model %2$s, model druhého poskytovatele na této úrovni, měl už jen %1$s %% limitu nebo méně, takže rada zůstala u poskytovatele posuzovatele.</string>
+    <string name="modelChoiceAdviceKeptCredits">Model %1$s, model druhého poskytovatele na této úrovni, už vyčerpal svůj limit a čerpal by kredity, takže rada zůstala u poskytovatele posuzovatele.</string>
     <string name="modelChoiceReviewAway">Posouzení připadlo jinému poskytovateli než poskytovateli autora změny; přeskočen byl model %1$s, kterému zbývalo víc limitu.</string>
     <string name="modelChoiceReviewKept">Model %2$s, model druhého poskytovatele na této úrovni, měl už jen %1$s %% limitu nebo méně, takže posouzení zůstalo u poskytovatele autora změny.</string>
     <string name="modelChoiceReviewKeptCredits">Model %1$s, model druhého poskytovatele na této úrovni, už vyčerpal svůj limit a čerpal by kredity, takže posouzení zůstalo u poskytovatele autora změny.</string>
+    <string name="modelReasonAdviceAway">Rada k nálezům úkolu %1$s mimo poskytovatele posuzovatele</string>
+    <string name="modelReasonAdviceKept">Rada k nálezům úkolu %1$s u poskytovatele posuzovatele</string>
     <string name="modelReasonReviewKept">Posouzení úkolu %1$s u poskytovatele autora změny</string>
     <string name="modelReasonReviewKeptUnnamed">Posouzení u poskytovatele autora změny</string>
+    <string name="modelWhyKindAdviceOf">Radí k nálezům úkolu %1$s</string>
     <string name="modelWhyKindBuild">Implementace</string>
     <string name="modelWhyKindFix">Oprava</string>
     <string name="modelWhyKindFromPlan">Podle ověřeného plánu</string>
@@ -4054,6 +4060,7 @@
     <string name="modelWhyNamedSkips">Model je určený vámi</string>
     <string name="modelWhyNoReading">Limit nenačten</string>
     <string name="modelWhyNotUsed">Nepoužito</string>
+    <string name="modelWhyOutcomeAdvice">Vynechán: u jeho poskytovatele běželo posouzení nebo změna</string>
     <string name="modelWhyOutcomeAllowance">Zbývá %1$s %% nebo méně</string>
     <string name="modelWhyOutcomeCannotServe">Nemůže obsloužit toto kolo</string>
     <string name="modelWhyOutcomeReviewer">Vynechán: poskytovatel autora změny</string>

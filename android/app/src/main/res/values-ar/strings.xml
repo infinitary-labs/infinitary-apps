@@ -4257,11 +4257,17 @@
     <string name="mergedWithBatchWhereItLives">دُمج مع الدفعة %1$s حيث يُستضاف المشروع</string>
     <string name="mergesNext">يدمجه التطبيق بعد نجاح فحوصاته.</string>
     <string name="mergesOnItsOwn">يدمج تلقائيًا</string>
+    <string name="modelChoiceAdviceAway">تجاوزت المشورة %1$s مع أن رصيده المتبقي كان أكبر، لأن مزوّده أجرى المراجعة أو بنى التغيير.</string>
+    <string name="modelChoiceAdviceKept">لم يبقَ لـ %2$s، نموذج المزوّد الآخر في هذا المستوى، إلا %1$s%% أو أقل، لذا بقيت المشورة لدى مزوّد المراجِع.</string>
+    <string name="modelChoiceAdviceKeptCredits">استنفد %1$s، نموذج المزوّد الآخر في هذا المستوى، رصيده وكان سيستهلك الاعتمادات، لذا بقيت المشورة لدى مزوّد المراجِع.</string>
     <string name="modelChoiceReviewAway">ذهبت المراجعة إلى مزوّد غير مزوّد من بنى التغيير، وتُرك %1$s مع أن رصيده المتبقي كان أكبر.</string>
     <string name="modelChoiceReviewKept">لم يبقَ لـ %2$s، نموذج المزوّد الآخر في هذا المستوى، إلا %1$s%% أو أقل، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.</string>
     <string name="modelChoiceReviewKeptCredits">استنفد %1$s، نموذج المزوّد الآخر في هذا المستوى، رصيده وكان سيستهلك الاعتمادات، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.</string>
+    <string name="modelReasonAdviceAway">مشورة في نتائج %1$s، بعيدًا عن مزوّد المراجِع</string>
+    <string name="modelReasonAdviceKept">مشورة في نتائج %1$s لدى مزوّد المراجِع</string>
     <string name="modelReasonReviewKept">مراجعة %1$s لدى مزوّد من بنى التغيير</string>
     <string name="modelReasonReviewKeptUnnamed">المراجعة لدى مزوّد من بنى التغيير</string>
+    <string name="modelWhyKindAdviceOf">مشورة في نتائج %1$s</string>
     <string name="modelWhyKindBuild">تنفيذ</string>
     <string name="modelWhyKindFix">إصلاح</string>
     <string name="modelWhyKindFromPlan">من خطة تم التحقق منها</string>
@@ -4302,6 +4308,7 @@
     <string name="modelWhyNamedSkips">أنت حددت النموذج</string>
     <string name="modelWhyNoReading">لا قراءة</string>
     <string name="modelWhyNotUsed">غير مستخدم</string>
+    <string name="modelWhyOutcomeAdvice">مستبعد: مزوّده أجرى المراجعة أو بنى التغيير</string>
     <string name="modelWhyOutcomeAllowance">بقي %1$s%% أو أقل</string>
     <string name="modelWhyOutcomeCannotServe">لا يمكنه خدمة هذه الجولة</string>
     <string name="modelWhyOutcomeReviewer">مستبعد: مزوّد من بنى التغيير</string>

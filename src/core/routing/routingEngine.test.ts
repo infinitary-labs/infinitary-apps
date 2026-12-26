@@ -607,10 +607,12 @@ describe("route - advice placement away from the reviewer's provider and the bui
     const two = slotted.filter(
       (model) => model.slot !== "high" || ["xai", "openai-codex"].includes(model.provider),
     );
-    expect(route({ ...advice, slotted: two }).choice).toEqual({
-      provider: "openai-codex",
-      id: "gpt-5.5",
-    });
+    const fallen = route({ ...advice, slotted: two, avoids: "reviewer" });
+    expect(fallen.choice).toEqual({ provider: "openai-codex", id: "gpt-5.5" });
+    // The saved reason names whose provider it left: here it runs on the builder's.
+    expect(fallen.reasons).toContain(
+      "rule R9: preferred a provider other than xai (the reviewer's) at high",
+    );
   });
 });
 

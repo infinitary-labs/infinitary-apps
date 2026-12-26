@@ -3637,11 +3637,17 @@
     <string name="mergedWithBatchWhereItLives">Đã gộp cùng lô %1$s tại nơi lưu trữ dự án</string>
     <string name="mergesNext">ứng dụng sẽ gộp ngay khi các kiểm tra đạt.</string>
     <string name="mergesOnItsOwn">Tự động gộp</string>
+    <string name="modelChoiceAdviceAway">Lượt tư vấn bỏ qua %1$s dù mô hình đó còn nhiều hạn mức hơn, vì nhà cung cấp của nó đã chạy lượt rà soát hoặc thay đổi.</string>
+    <string name="modelChoiceAdviceKept">%2$s, mô hình ở mức này của nhà cung cấp kia, chỉ còn %1$s%% hoặc ít hơn, nên lượt tư vấn vẫn ở lại nhà cung cấp của người rà soát.</string>
+    <string name="modelChoiceAdviceKeptCredits">%1$s, mô hình ở mức này của nhà cung cấp kia, đã dùng hết hạn mức và sẽ phải dùng đến tín dụng, nên lượt tư vấn vẫn ở lại nhà cung cấp của người rà soát.</string>
     <string name="modelChoiceReviewAway">Lượt rà soát được chuyển sang một nhà cung cấp khác với nhà cung cấp của người xây dựng, bỏ qua %1$s dù mô hình đó còn nhiều hạn mức hơn.</string>
     <string name="modelChoiceReviewKept">%2$s, mô hình ở mức này của nhà cung cấp kia, chỉ còn %1$s%% hoặc ít hơn, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.</string>
     <string name="modelChoiceReviewKeptCredits">%1$s, mô hình ở mức này của nhà cung cấp kia, đã dùng hết hạn mức và sẽ phải dùng đến tín dụng, nên lượt rà soát vẫn ở lại nhà cung cấp của người xây dựng.</string>
+    <string name="modelReasonAdviceAway">Đang tư vấn về các phát hiện của %1$s, ngoài nhà cung cấp của người rà soát</string>
+    <string name="modelReasonAdviceKept">Đang tư vấn về các phát hiện của %1$s trên nhà cung cấp của người rà soát</string>
     <string name="modelReasonReviewKept">Đang rà soát %1$s trên nhà cung cấp của người xây dựng</string>
     <string name="modelReasonReviewKeptUnnamed">Đang rà soát trên nhà cung cấp của người xây dựng</string>
+    <string name="modelWhyKindAdviceOf">Tư vấn về các phát hiện của %1$s</string>
     <string name="modelWhyKindBuild">Triển khai</string>
     <string name="modelWhyKindFix">Sửa chữa</string>
     <string name="modelWhyKindFromPlan">Từ một kế hoạch đã kiểm chứng</string>
@@ -3682,6 +3688,7 @@
     <string name="modelWhyNamedSkips">Bạn đã chỉ định mô hình</string>
     <string name="modelWhyNoReading">Chưa đọc hạn mức</string>
     <string name="modelWhyNotUsed">Không dùng</string>
+    <string name="modelWhyOutcomeAdvice">Bỏ qua: nhà cung cấp của nó đã chạy lượt rà soát hoặc thay đổi</string>
     <string name="modelWhyOutcomeAllowance">Còn %1$s%% hoặc ít hơn</string>
     <string name="modelWhyOutcomeCannotServe">Không phục vụ được lượt này</string>
     <string name="modelWhyOutcomeReviewer">Bỏ qua: nhà cung cấp của người xây dựng</string>

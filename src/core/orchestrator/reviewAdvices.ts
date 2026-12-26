@@ -1,6 +1,5 @@
 import type { Card } from "@shared/cards";
-import { englishOf, type SaidPart, said, saidLine, saidPart, wordedLine } from "@shared/i18n/said";
-import { SWITCH_MISS_MESSAGES } from "@shared/modelSwitch";
+import { type SaidPart, said, saidPart } from "@shared/i18n/said";
 import {
   adviceCounts,
   isReviewAdvice,
@@ -14,11 +13,22 @@ import type { ReviewAdvice, ReviewAdviceRun } from "../storage/taskRecordTypes";
 import { TaskService } from "../tasks/taskService";
 import type { CardService } from "./cardService";
 import type { CrewCore } from "./crewCore";
-import { SUPERVISOR_STEER, type TaskRuntime } from "./crewRuntime";
-import { carryOffer, planCardVersion } from "./planCritiques";
+import type { TaskRuntime } from "./crewRuntime";
+import { planCardVersion } from "./planCritiques";
 import { askedQuestions, drawnWithAdvice, recommendedPicksOf } from "./reviewAdviceDraw";
 import { reviewedTaskOf } from "./reviewCard";
 import type { PickTarget } from "./reviewModelMenu";
+import {
+  closeSecondRead,
+  endAway,
+  endNotRun,
+  pressSecondRead,
+  redrawSecondRead,
+  type SecondRead,
+  type SecondReadAt,
+  servedLabel,
+  tellAuthor,
+} from "./secondReads";
 
 type Tasks = Pick<TaskService, "get" | "delivery" | "graph">;
 type Cards = Pick<CardService, "get" | "put">;
@@ -71,20 +81,38 @@ function writeAdvice(tasks: Tasks, builderId: string, entries: ReviewAdvice[]): 
   });
 }
 
-/** Write a card's newest advice run. */
-export function recordAdviceRun(
-  tasks: Tasks,
-  builderId: string,
-  cardId: string,
-  run: ReviewAdviceRun,
-): void {
-  const entries = tasks.get(builderId)?.delivery?.reviewAdvice ?? [];
-  writeAdvice(
-    tasks,
-    builderId,
-    entries.map((entry) => (entry.cardId === cardId ? { ...entry, run } : entry)),
-  );
-}
+/** A finding card's advice as `secondReads.ts` keeps it: one run for each card, on the builder it asks about. */
+export const REVIEW_ADVICE: SecondRead<ReviewAdviceRun> = {
+  run: (tasks, { ownerId, cardId }) => reviewAdviceOf(tasks.get(ownerId), cardId)?.run,
+  write: (tasks, { ownerId, cardId }, run) => {
+    const entries = tasks.get(ownerId)?.delivery?.reviewAdvice ?? [];
+    writeAdvice(
+      tasks,
+      ownerId,
+      entries.map((entry) => (entry.cardId === cardId ? { ...entry, run } : entry)),
+    );
+  },
+  kept: (record) =>
+    (record.delivery?.reviewAdvice ?? []).map(({ cardId }) => ({ ownerId: record.id, cardId })),
+  cardOf: (tasks, { ownerId, cardId }) => reviewAdviceOf(tasks.get(ownerId), cardId)?.cardId,
+  drawn: (tasks, ownerId, card, run) => {
+    const kept = reviewAdviceOf(tasks.get(ownerId), card.id);
+    if (!kept || reviewedTaskOf(card, tasks) !== ownerId) return undefined;
+    const reviewer = card.taskId ? tasks.get(card.taskId) : undefined;
+    return drawnWithAdvice(
+      card as Card & { actions: (Card["actions"][number] & { advise?: true })[] },
+      { ...kept, run },
+      !reviewer || TaskService.isClosed(reviewer),
+    );
+  },
+  words: {
+    started: (words) =>
+      words ? said("cardReviewAdviceStartedWords", { words }) : said("cardReviewAdviceStarted"),
+    didNotStart: saidPart("recordNoteReviewAdviceDidNotStart"),
+    notRun: (why) => said("recordNoteReviewAdviceNotRun", { why }),
+    closeFailed: (error) => said("recordNoteReviewAdviceCloseFailed", { error }),
+  },
+};
 
 /**
  * A reviewer's card as it goes up, with Advise, its Advice line and what the
@@ -134,69 +162,13 @@ export function keepFindingShown(
   ]);
 }
 
-/**
- * End the Advise press's send-away for good: the card reached the stage, or
- * the advice never reached the reviewer, so no turn of theirs answers it.
- */
+/** End the Advise press's send-away of this card (`endAway`). */
 export function endAdviceAway(
   tasks: Tasks,
   card: Pick<Card, "id" | "taskId" | "author" | "reviewTaskId">,
 ): void {
-  const builderId = reviewedTaskOf(card, tasks);
-  const run = builderId ? reviewAdviceOf(tasks.get(builderId), card.id)?.run : undefined;
-  if (!builderId || run?.awayAt === undefined) return;
-  const { awayAt: _away, ...rest } = run;
-  recordAdviceRun(tasks, builderId, card.id, rest);
-}
-
-/** Advice routed to no model names the one its session opened on, while it still runs. */
-export function nameAdvisingModel(
-  tasks: Tasks,
-  cards: Cards,
-  builderId: string,
-  cardId: string,
-  adviceId: string,
-  model: string | undefined,
-): void {
-  const run = reviewAdviceOf(tasks.get(builderId), cardId)?.run;
-  if (!model || run?.state !== "running" || run.adviceId !== adviceId || run.model) return;
-  recordAdviceRun(tasks, builderId, cardId, { ...run, model });
-  refreshFindingCard(tasks, cards, builderId, cardId);
-}
-
-/**
- * Draw a finding card's Advise button, line and unanswered advice again from
- * the record: the one host refresh after a press, a start, a verdict and a
- * close of the advice or its reviewer. Advice whose task closed with no
- * verdict did not run.
- */
-export function refreshFindingCard(
-  tasks: Tasks,
-  cards: Cards,
-  builderId: string,
-  cardId: string,
-): void {
-  const builder = tasks.get(builderId);
-  const kept = reviewAdviceOf(builder, cardId);
-  if (!builder || !kept || TaskService.isClosed(builder)) return;
-  const task = kept.run?.adviceId ? tasks.get(kept.run.adviceId) : undefined;
-  const stopped =
-    kept.run?.state === "running" && kept.run.adviceId && (!task || TaskService.isClosed(task));
-  const run: ReviewAdviceRun | undefined =
-    stopped && kept.run ? { ...kept.run, state: "not-run", notRun: "stopped" } : kept.run;
-  if (stopped && run) recordAdviceRun(tasks, builderId, cardId, run);
-  const card = cards.get(cardId);
-  if (!card || reviewedTaskOf(card, tasks) !== builderId) return;
-  const reviewer = card.taskId ? tasks.get(card.taskId) : undefined;
-  const drawn = drawnWithAdvice(
-    card as Card & { actions: (Card["actions"][number] & { advise?: true })[] },
-    { ...kept, run },
-    !reviewer || TaskService.isClosed(reviewer),
-  );
-  if (drawn.body === card.body && JSON.stringify(drawn.actions) === JSON.stringify(card.actions))
-    return;
-  cards.put(drawn, { revise: true });
-  if (card.taskId) carryOffer(tasks, card.taskId, cardId, cards.get(cardId)?.offerId);
+  const ownerId = reviewedTaskOf(card, tasks);
+  if (ownerId) endAway(tasks, REVIEW_ADVICE, { ownerId, cardId: card.id });
 }
 
 /**
@@ -208,9 +180,9 @@ export function adviceAfterClose(tasks: Tasks, cards: Cards, closed: TaskRecord)
     ? closed.parentId && tasks.get(closed.parentId)?.parentId
     : closed.shape?.kind === "review" && closed.parentId;
   const entries = builderId ? tasks.get(builderId)?.delivery?.reviewAdvice : undefined;
-  for (const entry of entries ?? [])
-    if (entry.run?.adviceId === closed.id || entry.run?.reviewerId === closed.id)
-      refreshFindingCard(tasks, cards, builderId as string, entry.cardId);
+  for (const { cardId, run } of entries ?? [])
+    if (run?.reviewId === closed.id || run?.reviewerId === closed.id)
+      redrawSecondRead(tasks, cards, REVIEW_ADVICE, { ownerId: builderId as string, cardId });
 }
 
 /**
@@ -227,12 +199,7 @@ export class ReviewAdvices {
     return this.core.options.tasks;
   }
 
-  /**
-   * The press: records the advice as starting, sends the card off the stack,
-   * writes its started line in the card's thread and on the feed, and starts
-   * the advice behind it. The card comes back once (`secondReadHolds`), and
-   * advice that cannot start says why on the line and brings it back at once.
-   */
+  /** The press (`pressSecondRead`) on a finding card its builder's record names. */
   press(
     card: Card,
     words: string | undefined,
@@ -253,65 +220,14 @@ export class ReviewAdvices {
       awayAt: now,
       at: now,
     };
-    recordAdviceRun(this.tasks, builderId, card.id, run);
-    refreshFindingCard(this.tasks, this.core.cards, builderId, card.id);
-    this.core.cards.sendAwayForCritique(card.id);
-    const line = saidLine(
-      trimmed
-        ? said("cardReviewAdviceStartedWords", { words: trimmed })
-        : said("cardReviewAdviceStarted"),
-    );
-    this.core.cards.addMessage(card.id, "host", wordedLine(line));
-    this.tasks.note(builderId, line.text, {
-      news: false,
-      feed: true,
-      data: { said: line.said, feedLine: true },
-    });
-    // Only a started advice records its task on the run, which its close
-    // settles; a start that ends any other way leaves a run nothing settles.
-    const unstarted = (why: string | SaidPart) => {
-      const open = reviewAdviceOf(this.tasks.get(builderId), card.id)?.run;
-      if (open?.state === "running" && !open.adviceId && open.at === now)
-        this.notRun(builderId, card.id, { ...open, notRun: "failed" }, why);
-    };
-    const start = async (target: PickTarget | undefined) => {
-      if (target && "miss" in target) {
-        const { name: model, miss } = target;
-        const why = saidPart(SWITCH_MISS_MESSAGES[miss]);
-        this.notRun(builderId, card.id, { ...run, notRun: "picked", model, miss }, why);
-        return;
-      }
-      await this.core.intake.commissionAdvice(card.id, {
+    const at = { ownerId: builderId, cardId: card.id };
+    pressSecondRead(this.core, REVIEW_ADVICE, at, run, picked, (model) =>
+      this.core.intake.commissionAdvice(card.id, {
         ...(trimmed ? { words: trimmed } : {}),
-        ...(target && "named" in target ? { named: target.named } : {}),
-        ...(target && "level" in target ? { level: target.level } : {}),
-      });
-      unstarted(saidPart("recordNoteReviewAdviceDidNotStart"));
-    };
-    void Promise.resolve(picked)
-      .then(start)
-      .catch((caught: unknown) =>
-        unstarted(caught instanceof Error ? caught.message : String(caught)),
-      );
+        ...model,
+      }),
+    );
     return {};
-  }
-
-  private notRun(
-    builderId: string,
-    cardId: string,
-    run: ReviewAdviceRun,
-    why: string | SaidPart,
-  ): void {
-    const builder = this.tasks.get(builderId);
-    if (!builder || TaskService.isClosed(builder)) return;
-    recordAdviceRun(this.tasks, builderId, cardId, {
-      ...run,
-      state: "not-run",
-      why: typeof why === "string" ? why : englishOf(why),
-      at: this.core.now(),
-    });
-    this.tasks.note(builderId, said("recordNoteReviewAdviceNotRun", { why }), { news: true });
-    refreshFindingCard(this.tasks, this.core.cards, builderId, cardId);
   }
 
   /**
@@ -321,7 +237,7 @@ export class ReviewAdvices {
   async answered(card: Card): Promise<void> {
     const builderId = reviewedTaskOf(card, this.tasks);
     const run = builderId ? reviewAdviceOf(this.tasks.get(builderId), card.id)?.run : undefined;
-    const advice = run?.adviceId ? this.tasks.get(run.adviceId) : undefined;
+    const advice = run?.reviewId ? this.tasks.get(run.reviewId) : undefined;
     if (run?.state !== "running" || !advice || TaskService.isClosed(advice)) return;
     await this.core.settling.closing.closeTask(advice.id, {
       status: "dropped",
@@ -345,30 +261,19 @@ export class ReviewAdvices {
     const verdict = reviewAdviceVerdictOf(result);
     const reviewer = advice.parentId ? this.tasks.get(advice.parentId) : undefined;
     const builder = reviewer?.parentId ? this.tasks.get(reviewer.parentId) : undefined;
-    const kept = builder?.delivery?.reviewAdvice?.find((entry) => entry.run?.adviceId === task.id);
+    const kept = builder?.delivery?.reviewAdvice?.find((entry) => entry.run?.reviewId === task.id);
     if (reviewer && builder && kept?.run && !TaskService.isClosed(builder))
       this.record(task, builder, reviewer, { ...kept, run: kept.run }, verdict);
-    await this.core.settling.closing
-      .closeTask(advice.id, {
-        status: "done",
-        reason: "finished",
-        actor: "host",
-        said: said("recordClosedReviewAdvice", {
-          verdict: verdict
-            ? ADVICE_VERDICT_WORDS[verdict.verdict]
-            : saidPart("recordClosedReviewPlanNoVerdict"),
-        }),
-        feed: false,
-      })
-      .catch((caught: unknown) => {
-        const message = caught instanceof Error ? caught.message : String(caught);
-        if (this.tasks.get(advice.id))
-          this.tasks.note(
-            advice.id,
-            said("recordNoteReviewAdviceCloseFailed", { error: message }),
-            { news: true, data: { closeFailed: message } },
-          );
-      });
+    await closeSecondRead(
+      this.core,
+      REVIEW_ADVICE,
+      advice.id,
+      said("recordClosedReviewAdvice", {
+        verdict: verdict
+          ? ADVICE_VERDICT_WORDS[verdict.verdict]
+          : saidPart("recordClosedReviewPlanNoVerdict"),
+      }),
+    );
   }
 
   private record(
@@ -379,23 +284,24 @@ export class ReviewAdvices {
     verdict: ReviewAdviceVerdict | undefined,
   ): void {
     const { cardId, run } = kept;
+    const at = { ownerId: builder.id, cardId };
     if (!verdict || verdict.verdict === "blocked" || verdict.questions.length === 0) {
       const blocked = verdict?.verdict === "blocked";
       // i18n-exempt: an English record note
       const why = blocked
         ? verdict.blocked_reason.trim() || "it gave no reason"
         : "it reported no typed verdict";
-      this.notRun(builder.id, cardId, { ...run, notRun: blocked ? "blocked" : "failed" }, why);
+      const host = { tasks: this.tasks, cards: this.core.cards, now: () => this.core.now() };
+      endNotRun(host, REVIEW_ADVICE, at, run, { notRun: blocked ? "blocked" : "failed", why });
       return;
     }
     const counts = adviceCounts(verdict.questions, run.recommended);
     // Advice started with no model routed names the one its session ran on.
-    const served = run.model ? undefined : task.session?.modelRef();
-    const model = served ? (this.core.options.router?.modelLabel(served) ?? served.id) : run.model;
+    const model = run.model ?? servedLabel(this.core.options.router, task);
     const card = this.core.cards.get(cardId);
     const told = card && run.toldAt === undefined && !TaskService.isClosed(reviewer);
     const now = this.core.now();
-    recordAdviceRun(this.tasks, builder.id, cardId, {
+    REVIEW_ADVICE.write(this.tasks, at, {
       ...run,
       ...(model ? { model } : {}),
       state: "done",
@@ -414,13 +320,13 @@ export class ReviewAdvices {
       }),
       { news: true },
     );
-    refreshFindingCard(this.tasks, this.core.cards, builder.id, cardId);
-    if (card && told) this.tellReviewer(reviewer, card, kept, model, verdict);
+    redrawSecondRead(this.tasks, this.core.cards, REVIEW_ADVICE, at);
+    if (card && told) this.tellReviewer(at, reviewer, kept, model, verdict);
   }
 
   private tellReviewer(
+    at: SecondReadAt,
     reviewer: TaskRecord,
-    card: Card,
     kept: ReviewAdvice & { run: ReviewAdviceRun },
     model: string | undefined,
     verdict: ReviewAdviceVerdict,
@@ -430,19 +336,14 @@ export class ReviewAdvices {
       facts: {
         kind: "review-advice" as const,
         task: { id: reviewer.id, key: reviewer.key, title: reviewer.title },
-        cardId: card.id,
+        cardId: at.cardId,
         earlier: kept.version !== run.version,
         questions: verdict.questions,
         ...(model ? { model } : {}),
         ...(run.words ? { words: run.words } : {}),
       },
-      once: `review-advice:${run.adviceId ?? run.at}`,
+      once: `review-advice:${run.reviewId ?? run.at}`,
     };
-    void this.core.steer
-      .steerInternal(reviewer.id, wake, SUPERVISOR_STEER)
-      .catch((caught: unknown) => {
-        console.warn("[crew] the review advice was not delivered:", caught);
-        endAdviceAway(this.tasks, card);
-      });
+    tellAuthor(this.core, REVIEW_ADVICE, at, reviewer.id, wake);
   }
 }

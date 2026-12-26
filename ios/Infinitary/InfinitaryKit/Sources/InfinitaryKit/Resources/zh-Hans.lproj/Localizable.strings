@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "已随批量拉取请求 %1$@ 在项目托管处合并";
 "mergesNext" = "检查通过后，应用会合并它。";
 "mergesOnItsOwn" = "自动合并";
+"modelChoiceAdviceAway" = "征求意见时没有选 %1$@，尽管它的剩余额度更多，因为审查或更改用的就是它的服务商。";
+"modelChoiceAdviceKept" = "%2$@ 是这个级别上另一家服务商的模型，剩余额度只有 %1$@%% 或更少，所以意见留在了审查者的服务商。";
+"modelChoiceAdviceKeptCredits" = "%1$@ 是这个级别上另一家服务商的模型，额度已用完，会消耗点数，所以意见留在了审查者的服务商。";
 "modelChoiceReviewAway" = "审查交给了构建者以外的服务商，没有选 %1$@，尽管它的剩余额度更多。";
 "modelChoiceReviewKept" = "%2$@ 是这个级别上另一家服务商的模型，剩余额度只有 %1$@%% 或更少，所以审查留在了构建者的服务商。";
 "modelChoiceReviewKeptCredits" = "%1$@ 是这个级别上另一家服务商的模型，额度已用完，会消耗点数，所以审查留在了构建者的服务商。";
+"modelReasonAdviceAway" = "在审查者以外的服务商上就 %1$@ 的发现提供意见";
+"modelReasonAdviceKept" = "在审查者的服务商上就 %1$@ 的发现提供意见";
 "modelReasonReviewKept" = "在构建者的服务商上审查 %1$@";
 "modelReasonReviewKeptUnnamed" = "在构建者的服务商上审查";
+"modelWhyKindAdviceOf" = "就 %1$@ 的发现提供意见";
 "modelWhyKindBuild" = "实现";
 "modelWhyKindFix" = "修复";
 "modelWhyKindFromPlan" = "来自已验证的计划";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "你指定了模型";
 "modelWhyNoReading" = "没有读数";
 "modelWhyNotUsed" = "未使用";
+"modelWhyOutcomeAdvice" = "未选：审查或更改用的是它的服务商";
 "modelWhyOutcomeAllowance" = "剩余 %1$@%% 或更少";
 "modelWhyOutcomeCannotServe" = "无法处理这一轮";
 "modelWhyOutcomeReviewer" = "未选：与构建者同一服务商";

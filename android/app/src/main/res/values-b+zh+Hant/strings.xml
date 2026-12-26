@@ -3637,11 +3637,17 @@
     <string name="mergedWithBatchWhereItLives">已隨批次 %1$s 在專案所在處合併</string>
     <string name="mergesNext">檢查通過後，Infinitary 就會合併它。</string>
     <string name="mergesOnItsOwn">自行合併</string>
+    <string name="modelChoiceAdviceAway">徵求意見時沒有選 %1$s，儘管它剩餘的額度更多，因為審查或變更用的就是它的供應商。</string>
+    <string name="modelChoiceAdviceKept">%2$s 是這個等級上另一家供應商的模型，剩餘額度只有 %1$s%% 或更少，所以意見留在審查者的供應商。</string>
+    <string name="modelChoiceAdviceKeptCredits">%1$s 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以意見留在審查者的供應商。</string>
     <string name="modelChoiceReviewAway">審查交給了建置者以外的供應商，沒有選 %1$s，儘管它剩餘的額度更多。</string>
     <string name="modelChoiceReviewKept">%2$s 是這個等級上另一家供應商的模型，剩餘額度只有 %1$s%% 或更少，所以審查留在建置者的供應商。</string>
     <string name="modelChoiceReviewKeptCredits">%1$s 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以審查留在建置者的供應商。</string>
+    <string name="modelReasonAdviceAway">在審查者以外的供應商上就 %1$s 的發現提供意見</string>
+    <string name="modelReasonAdviceKept">在審查者的供應商上就 %1$s 的發現提供意見</string>
     <string name="modelReasonReviewKept">在建置者的供應商上審查 %1$s</string>
     <string name="modelReasonReviewKeptUnnamed">在建置者的供應商上審查</string>
+    <string name="modelWhyKindAdviceOf">就 %1$s 的發現提供意見</string>
     <string name="modelWhyKindBuild">實作</string>
     <string name="modelWhyKindFix">修正</string>
     <string name="modelWhyKindFromPlan">來自已驗證的計畫</string>
@@ -3682,6 +3688,7 @@
     <string name="modelWhyNamedSkips">你指定了模型</string>
     <string name="modelWhyNoReading">沒有讀數</string>
     <string name="modelWhyNotUsed">未使用</string>
+    <string name="modelWhyOutcomeAdvice">未選：審查或變更用的是它的供應商</string>
     <string name="modelWhyOutcomeAllowance">剩餘 %1$s%% 或更少</string>
     <string name="modelWhyOutcomeCannotServe">無法處理這一輪</string>
     <string name="modelWhyOutcomeReviewer">未選：與建置者同一供應商</string>

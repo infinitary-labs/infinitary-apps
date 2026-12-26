@@ -11,6 +11,7 @@
 
 import { readFileSync } from "node:fs";
 import { DECLINE_ACTION_ID } from "@shared/cardLeave";
+import { onStage } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
 import { REVIEW_ADVICE_ACTION, REVIEW_ADVICE_SOURCE } from "@shared/reviewAdvice";
 import { workPostureLabel } from "@shared/workPosture";
@@ -18,6 +19,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,
   fakeCrewTimersEachTest,
+  reboot,
   SETTLE_DISCARD,
   SETTLE_MERGE,
   tick,
@@ -144,7 +146,8 @@ describe("Advise on a Review finding card", () => {
       basis: h.builderId,
     });
     expect(advice?.intent?.constraints).toContainEqual({ kind: "read-only" });
-    expect(advice?.delivery?.headSha).toBe(FINDING_HEAD);
+    const copy = h.workspace.createTaskWorktree.mock.calls.find(([id]) => id === advice?.id);
+    expect((copy as unknown[] | undefined)?.[2]).toEqual({ headSha: FINDING_HEAD });
     expect(brief).toContain("post every tide on the harbor board each morning");
     expect(brief).toContain("Is winter the only case?");
     expect(brief).toContain("the board drops a day's third tide");
@@ -184,7 +187,7 @@ describe("Advise on a Review finding card", () => {
     expect(offersAdvise(h.shown())).toBe(false);
   });
 
-  it("reads Advise again, and says the advice read an earlier version, once the reviewer revised", async () => {
+  it("reads Advise again, and still counts what the advice said, once the reviewer revised", async () => {
     const h = await reviewedFinding();
     h.press();
     await h.briefed();
@@ -192,7 +195,15 @@ describe("Advise on a Review finding card", () => {
     await h.emit({ ...FINDING_CARD, body: FINDING_CARD.body.replace("first two.", "morning's.") });
     await endTurn(h.reviewer, h.reviewId, "Revised the card.");
     expect(h.shown()?.id).toBe(h.cardId);
-    expect(h.shown()?.body).toContain(m.cardReviewAdviceEarlier({ model: BENCH_MODEL }));
+    expect(h.shown()?.body).toContain(
+      m.cardReviewAdviceDone({
+        model: BENCH_MODEL,
+        findings: "1",
+        correct: "0",
+        picks: "1",
+        options: "1",
+      }),
+    );
     expect(h.shown()?.actions.find((action) => action.advise)?.label).toBe(
       m.cardReviewAdviceAgain(),
     );
@@ -227,7 +238,7 @@ describe("Advise on a Review finding card", () => {
     expect(body).toContain(m.cardReviewAdviceFindingPartly());
     expect(body).toContain("It fixes the days the board is wrong and changes nothing else.");
     expect(body).toContain(
-      m.cardReviewAdviceNewOption({ option: "Post the third tide in winter" }),
+      m.cardReviewAdviceNewOption({ option: "Post the third tide in winter (small)" }),
     );
   });
 
@@ -244,6 +255,37 @@ describe("Advise on a Review finding card", () => {
     expect(body).toContain(m.cardReviewAdviceEarlier({ model: BENCH_MODEL }));
     expect(body).toContain(m.cardReviewAdviceBlock({ model: BENCH_MODEL }));
     expect(body).toContain("It fixes the days the board is wrong and changes nothing else.");
+  });
+
+  it("shows the advice that never reached its reviewer once the review closed", async () => {
+    const h = await reviewedFinding();
+    h.press();
+    await h.briefed();
+    vi.spyOn(h.supervisor.steer, "steerInternal").mockRejectedValue(new Error("no conversation"));
+    await h.verdict();
+    expect(h.stacked()).toBe(true);
+    await h.emit({ ...FINDING_CARD, body: FINDING_CARD.body.replace("first two.", "morning's.") });
+    await endTurn(h.reviewer, h.reviewId, "Revised the card.");
+    await h.closeReview();
+    expect(h.shown()?.body).toContain(m.cardReviewAdviceBlock({ model: BENCH_MODEL }));
+  });
+
+  it("comes back at launch with Advise when the app quit before its advice started", async () => {
+    const h = await reviewedFinding();
+    vi.spyOn(h.supervisor.intake, "commissionAdvice").mockReturnValue(new Promise(() => {}));
+    h.press();
+    await tick();
+    expect(h.stacked()).toBe(false);
+    h.supervisor.disposeAll();
+    const again = reboot(
+      h,
+      vi.fn(async () => h.reviewer),
+    );
+    const card = again.cards.snapshot().find((entry) => entry.id === h.cardId);
+    expect(card && onStage(card)).toBe(true);
+    expect(card?.body).toContain(m.cardReviewAdviceStopped());
+    expect(offersAdvise(card)).toBe(true);
+    expect(again.postures.workPosture(h.tasks.get(h.builderId) as never).advice).toBeUndefined();
   });
 
   it("comes back at the two-hour bound when nothing else brings it", async () => {

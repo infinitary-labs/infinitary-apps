@@ -3,7 +3,6 @@ import { questionForms } from "@shared/cardQuestions";
 import { type FactDotState, factDotSvg } from "@shared/factDot";
 import * as m from "@shared/i18n/messages.generated";
 import { type Said, said, saidMark } from "@shared/i18n/said";
-import { SWITCH_MISS_MESSAGES } from "@shared/modelSwitch";
 import { ADVICE_BLOCK, ADVICE_LINE } from "@shared/quietRevision";
 import {
   type AdvisedQuestion,
@@ -11,6 +10,7 @@ import {
   REVIEW_ADVICE_ACTION,
 } from "@shared/reviewAdvice";
 import type { ReviewAdvice, ReviewAdviceRun } from "../storage/taskRecordTypes";
+import { secondReadOffer, unfinishedFact } from "./secondReads";
 
 /** One question a finding card asks, with the options its answer can name. */
 export type AskedQuestion = {
@@ -66,57 +66,56 @@ export function adviseActionFor(
   run: ReviewAdviceRun | undefined,
   version: string,
 ): { id: string; label: string; advise: true } | undefined {
-  if (run?.state === "running") return undefined;
-  if (run?.state === "done" && run.version === version) return undefined;
-  const again = run?.state === "done";
+  const offer = secondReadOffer(run, version);
+  if (!offer) return undefined;
   return {
     id: REVIEW_ADVICE_ACTION,
-    label: again ? m.cardReviewAdviceAgain() : m.cardReviewAdvice(),
+    label: offer === "again" ? m.cardReviewAdviceAgain() : m.cardReviewAdvice(),
     advise: true,
   };
 }
+
+/**
+ * Whether done advice read an earlier version than the card shows with no
+ * reviewer having heard it: a revision after they did is their answer to it,
+ * so the card still counts what the advice said.
+ */
+function unheardEarlier(run: ReviewAdviceRun | undefined, version: string): boolean {
+  return run?.version !== version && run?.toldAt === undefined;
+}
+
+const ADVICE_UNFINISHED: Parameters<typeof unfinishedFact>[1] = {
+  running: (facts) => said("cardReviewAdviceRunning", facts),
+  starting: said("cardReviewAdviceStarting"),
+  noModel: said("cardReviewAdviceNoModel"),
+  picked: (facts) => said("cardReviewAdvicePickedMiss", facts),
+  stopped: said("cardReviewAdviceStopped"),
+  blocked: (facts) => said("cardReviewAdviceBlocked", facts),
+  failed: said("cardReviewAdviceFailed"),
+};
 
 /** The line's state dot: running, done and in agreement, done with something else to weigh, read an earlier version, or not run. */
 function adviceDot(run: ReviewAdviceRun, version: string): FactDotState {
   if (run.state === "running") return "running";
   if (run.state === "not-run") return "warn";
-  if (run.version !== version) return "idle";
+  if (unheardEarlier(run, version)) return "idle";
   const { findings = 0, correct = 0, picks = 0, options = 0 } = run.counts ?? {};
   return correct === findings && picks === 0 && options === 0 ? "ok" : "warn";
 }
 
 function adviceFact(run: ReviewAdviceRun, version: string): Said {
+  const unfinished = unfinishedFact(run, ADVICE_UNFINISHED);
+  if (unfinished) return unfinished;
   const model = run.model ?? "";
-  if (run.state === "running")
-    return run.model
-      ? said("cardReviewAdviceRunning", { model })
-      : said("cardReviewAdviceStarting");
-  if (run.state === "done") {
-    if (run.version !== version) return said("cardReviewAdviceEarlier", { model });
-    const { findings = 0, correct = 0, picks = 0, options = 0 } = run.counts ?? {};
-    return said("cardReviewAdviceDone", {
-      model,
-      findings: String(findings),
-      correct: String(correct),
-      picks: String(picks),
-      options: String(options),
-    });
-  }
-  switch (run.notRun) {
-    case "no-model":
-      return said("cardReviewAdviceNoModel");
-    case "picked":
-      return said("cardReviewAdvicePickedMiss", {
-        model,
-        reason: { m: SWITCH_MISS_MESSAGES[run.miss ?? "unserved"] },
-      });
-    case "stopped":
-      return said("cardReviewAdviceStopped");
-    case "blocked":
-      return said("cardReviewAdviceBlocked", { reason: run.why ?? "" });
-    default:
-      return said("cardReviewAdviceFailed");
-  }
+  if (unheardEarlier(run, version)) return said("cardReviewAdviceEarlier", { model });
+  const { findings = 0, correct = 0, picks = 0, options = 0 } = run.counts ?? {};
+  return said("cardReviewAdviceDone", {
+    model,
+    findings: String(findings),
+    correct: String(correct),
+    picks: String(picks),
+    options: String(options),
+  });
 }
 
 /** The card's one Advice line, in the app's words, with its state dot; empty while none was asked for. */
@@ -155,8 +154,10 @@ export function adviceBlock(
       "<ul>",
       line(said(CORRECT_WORDS[entry.correct]), entry.evidence),
       line(said("cardReviewAdvicePick", { option: picked }), entry.why),
-      ...entry.new_options.map((option) =>
-        line(said("cardReviewAdviceNewOption", { option: option.label }), option.size),
+      ...entry.new_options.map(({ label, size }) =>
+        line(
+          said("cardReviewAdviceNewOption", { option: size.trim() ? `${label} (${size})` : label }),
+        ),
       ),
       "</ul>",
     ].join("");
@@ -181,8 +182,7 @@ export function drawnWithAdvice<
 >(card: C, advice: ReviewAdvice, reviewerClosed: boolean): C {
   const { run, version } = advice;
   const authored = card.body.replace(ADVICE_BLOCK, "").replace(ADVICE_LINE, "");
-  // A revision after the reviewer heard the advice is their answer to it; one before it is not.
-  const unanswered = reviewerClosed && (run?.version === version || run?.toldAt === undefined);
+  const unanswered = reviewerClosed && (run?.version === version || unheardEarlier(run, version));
   const drawn = [
     ...(unanswered ? [adviceBlock(run, askedQuestions({ ...card, body: authored }))] : []),
     adviceLine(run, version),

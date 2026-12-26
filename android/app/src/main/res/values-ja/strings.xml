@@ -3637,11 +3637,17 @@
     <string name="mergedWithBatchWhereItLives">プロジェクトの保管先で一括プルリクエスト %1$s と一緒にマージしました</string>
     <string name="mergesNext">チェックに合格すると、アプリがマージします。</string>
     <string name="mergesOnItsOwn">自動でマージ</string>
+    <string name="modelChoiceAdviceAway">利用枠に余裕のある %1$s は、そのプロバイダーがレビューか変更を担当したため、助言には選んでいません。</string>
+    <string name="modelChoiceAdviceKept">このレベルにあるもう一方のプロバイダーのモデル %2$s は残りが %1$s%% 以下だったため、助言はレビュー担当のプロバイダーのままにしました。</string>
+    <string name="modelChoiceAdviceKeptCredits">このレベルにあるもう一方のプロバイダーのモデル %1$s は利用枠を使い切っていてクレジットを消費するため、助言はレビュー担当のプロバイダーのままにしました。</string>
     <string name="modelChoiceReviewAway">レビューはビルダーとは別のプロバイダーに回しました。利用枠に余裕のある %1$s は選んでいません。</string>
     <string name="modelChoiceReviewKept">このレベルにあるもう一方のプロバイダーのモデル %2$s は残りが %1$s%% 以下だったため、レビューはビルダーのプロバイダーのままにしました。</string>
     <string name="modelChoiceReviewKeptCredits">このレベルにあるもう一方のプロバイダーのモデル %1$s は利用枠を使い切っていてクレジットを消費するため、レビューはビルダーのプロバイダーのままにしました。</string>
+    <string name="modelReasonAdviceAway">レビュー担当とは別のプロバイダーで %1$s の指摘に助言</string>
+    <string name="modelReasonAdviceKept">レビュー担当のプロバイダーで %1$s の指摘に助言</string>
     <string name="modelReasonReviewKept">ビルダーのプロバイダーで %1$s をレビュー</string>
     <string name="modelReasonReviewKeptUnnamed">ビルダーのプロバイダーでレビュー</string>
+    <string name="modelWhyKindAdviceOf">%1$s の指摘に助言</string>
     <string name="modelWhyKindBuild">実装</string>
     <string name="modelWhyKindFix">修正</string>
     <string name="modelWhyKindFromPlan">検証済みの計画から</string>
@@ -3682,6 +3688,7 @@
     <string name="modelWhyNamedSkips">モデルが指定されています</string>
     <string name="modelWhyNoReading">読み取りなし</string>
     <string name="modelWhyNotUsed">未使用</string>
+    <string name="modelWhyOutcomeAdvice">除外：レビューか変更を担当したプロバイダー</string>
     <string name="modelWhyOutcomeAllowance">残り%1$s%%以下</string>
     <string name="modelWhyOutcomeCannotServe">このターンを担当できません</string>
     <string name="modelWhyOutcomeReviewer">除外：ビルダーと同じプロバイダー</string>

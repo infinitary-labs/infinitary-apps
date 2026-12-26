@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "プロジェクトの保管先で一括プルリクエスト %1$@ と一緒にマージしました";
 "mergesNext" = "チェックに合格すると、アプリがマージします。";
 "mergesOnItsOwn" = "自動でマージ";
+"modelChoiceAdviceAway" = "利用枠に余裕のある %1$@ は、そのプロバイダーがレビューか変更を担当したため、助言には選んでいません。";
+"modelChoiceAdviceKept" = "このレベルにあるもう一方のプロバイダーのモデル %2$@ は残りが %1$@%% 以下だったため、助言はレビュー担当のプロバイダーのままにしました。";
+"modelChoiceAdviceKeptCredits" = "このレベルにあるもう一方のプロバイダーのモデル %1$@ は利用枠を使い切っていてクレジットを消費するため、助言はレビュー担当のプロバイダーのままにしました。";
 "modelChoiceReviewAway" = "レビューはビルダーとは別のプロバイダーに回しました。利用枠に余裕のある %1$@ は選んでいません。";
 "modelChoiceReviewKept" = "このレベルにあるもう一方のプロバイダーのモデル %2$@ は残りが %1$@%% 以下だったため、レビューはビルダーのプロバイダーのままにしました。";
 "modelChoiceReviewKeptCredits" = "このレベルにあるもう一方のプロバイダーのモデル %1$@ は利用枠を使い切っていてクレジットを消費するため、レビューはビルダーのプロバイダーのままにしました。";
+"modelReasonAdviceAway" = "レビュー担当とは別のプロバイダーで %1$@ の指摘に助言";
+"modelReasonAdviceKept" = "レビュー担当のプロバイダーで %1$@ の指摘に助言";
 "modelReasonReviewKept" = "ビルダーのプロバイダーで %1$@ をレビュー";
 "modelReasonReviewKeptUnnamed" = "ビルダーのプロバイダーでレビュー";
+"modelWhyKindAdviceOf" = "%1$@ の指摘に助言";
 "modelWhyKindBuild" = "実装";
 "modelWhyKindFix" = "修正";
 "modelWhyKindFromPlan" = "検証済みの計画から";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "モデルが指定されています";
 "modelWhyNoReading" = "読み取りなし";
 "modelWhyNotUsed" = "未使用";
+"modelWhyOutcomeAdvice" = "除外：レビューか変更を担当したプロバイダー";
 "modelWhyOutcomeAllowance" = "残り%1$@%%以下";
 "modelWhyOutcomeCannotServe" = "このターンを担当できません";
 "modelWhyOutcomeReviewer" = "除外：ビルダーと同じプロバイダー";

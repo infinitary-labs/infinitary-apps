@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "دُمج مع الدفعة %1$@ حيث يُستضاف المشروع";
 "mergesNext" = "يدمجه التطبيق بعد نجاح فحوصاته.";
 "mergesOnItsOwn" = "يدمج تلقائيًا";
+"modelChoiceAdviceAway" = "تجاوزت المشورة %1$@ مع أن رصيده المتبقي كان أكبر، لأن مزوّده أجرى المراجعة أو بنى التغيير.";
+"modelChoiceAdviceKept" = "لم يبقَ لـ %2$@، نموذج المزوّد الآخر في هذا المستوى، إلا %1$@%% أو أقل، لذا بقيت المشورة لدى مزوّد المراجِع.";
+"modelChoiceAdviceKeptCredits" = "استنفد %1$@، نموذج المزوّد الآخر في هذا المستوى، رصيده وكان سيستهلك الاعتمادات، لذا بقيت المشورة لدى مزوّد المراجِع.";
 "modelChoiceReviewAway" = "ذهبت المراجعة إلى مزوّد غير مزوّد من بنى التغيير، وتُرك %1$@ مع أن رصيده المتبقي كان أكبر.";
 "modelChoiceReviewKept" = "لم يبقَ لـ %2$@، نموذج المزوّد الآخر في هذا المستوى، إلا %1$@%% أو أقل، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.";
 "modelChoiceReviewKeptCredits" = "استنفد %1$@، نموذج المزوّد الآخر في هذا المستوى، رصيده وكان سيستهلك الاعتمادات، لذا بقيت المراجعة لدى مزوّد من بنى التغيير.";
+"modelReasonAdviceAway" = "مشورة في نتائج %1$@، بعيدًا عن مزوّد المراجِع";
+"modelReasonAdviceKept" = "مشورة في نتائج %1$@ لدى مزوّد المراجِع";
 "modelReasonReviewKept" = "مراجعة %1$@ لدى مزوّد من بنى التغيير";
 "modelReasonReviewKeptUnnamed" = "المراجعة لدى مزوّد من بنى التغيير";
+"modelWhyKindAdviceOf" = "مشورة في نتائج %1$@";
 "modelWhyKindBuild" = "تنفيذ";
 "modelWhyKindFix" = "إصلاح";
 "modelWhyKindFromPlan" = "من خطة تم التحقق منها";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "أنت حددت النموذج";
 "modelWhyNoReading" = "لا قراءة";
 "modelWhyNotUsed" = "غير مستخدم";
+"modelWhyOutcomeAdvice" = "مستبعد: مزوّده أجرى المراجعة أو بنى التغيير";
 "modelWhyOutcomeAllowance" = "بقي %1$@%% أو أقل";
 "modelWhyOutcomeCannotServe" = "لا يمكنه خدمة هذه الجولة";
 "modelWhyOutcomeReviewer" = "مستبعد: مزوّد من بنى التغيير";

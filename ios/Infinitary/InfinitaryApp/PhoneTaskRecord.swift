@@ -458,7 +458,7 @@ struct PhoneTaskRecord: View {
     }
 
     private func show(_ card: PhoneTask.CardRow) {
-        // A plan card away for its critique is open but off the stack: the computer brings it forward first.
+        // A card away for its critique or advice is open but off the stack: the computer brings it forward first.
         if card.state == "open", session.cards.first(where: { $0.id == card.id })?.comesForward(on: session.board) == true {
             guard session.canChange else { return }
             Task {

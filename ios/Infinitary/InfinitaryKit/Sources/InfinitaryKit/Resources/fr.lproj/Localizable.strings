@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "Fusionnée avec le lot %1$@ là où le projet est hébergé";
 "mergesNext" = "l’app la fusionne dès que ses vérifications réussissent.";
 "mergesOnItsOwn" = "Fusionne seul";
+"modelChoiceAdviceAway" = "Le conseil a écarté %1$@, qui avait plus d’allocation disponible, car son fournisseur a servi à la revue ou au changement.";
+"modelChoiceAdviceKept" = "Il restait %1$@ %% ou moins à %2$@, le modèle de l’autre fournisseur à ce niveau, donc le conseil est resté chez le fournisseur du relecteur.";
+"modelChoiceAdviceKeptCredits" = "%1$@, le modèle de l’autre fournisseur à ce niveau, avait épuisé son allocation et aurait consommé des crédits, donc le conseil est resté chez le fournisseur du relecteur.";
 "modelChoiceReviewAway" = "La revue est allée à un autre fournisseur que celui du constructeur, en écartant %1$@, qui avait plus d’allocation disponible.";
 "modelChoiceReviewKept" = "Il restait %1$@ %% ou moins à %2$@, le modèle de l’autre fournisseur à ce niveau, donc la revue est restée chez le fournisseur du constructeur.";
 "modelChoiceReviewKeptCredits" = "%1$@, le modèle de l’autre fournisseur à ce niveau, avait épuisé son allocation et aurait consommé des crédits, donc la revue est restée chez le fournisseur du constructeur.";
+"modelReasonAdviceAway" = "Conseil sur les constats de %1$@, hors du fournisseur du relecteur";
+"modelReasonAdviceKept" = "Conseil sur les constats de %1$@ chez le fournisseur du relecteur";
 "modelReasonReviewKept" = "Revue de %1$@ chez le fournisseur du constructeur";
 "modelReasonReviewKeptUnnamed" = "Revue chez le fournisseur du constructeur";
+"modelWhyKindAdviceOf" = "Conseil sur les constats de %1$@";
 "modelWhyKindBuild" = "Réalisation";
 "modelWhyKindFix" = "Correction";
 "modelWhyKindFromPlan" = "D’après un plan vérifié";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "Vous avez choisi le modèle";
 "modelWhyNoReading" = "Aucune mesure";
 "modelWhyNotUsed" = "Non utilisé";
+"modelWhyOutcomeAdvice" = "Écarté : son fournisseur a servi à la revue ou au changement";
 "modelWhyOutcomeAllowance" = "%1$@ %% ou moins restant";
 "modelWhyOutcomeCannotServe" = "Ne peut pas servir ce tour";
 "modelWhyOutcomeReviewer" = "Écarté : fournisseur du constructeur";

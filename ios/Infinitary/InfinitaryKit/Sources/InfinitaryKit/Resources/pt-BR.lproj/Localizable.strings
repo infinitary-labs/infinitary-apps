@@ -3262,11 +3262,17 @@
 "mergedWithBatchWhereItLives" = "Mesclada com o lote %1$@ onde o projeto fica";
 "mergesNext" = "o app mescla assim que as verificações passarem.";
 "mergesOnItsOwn" = "Mescla por conta própria";
+"modelChoiceAdviceAway" = "O conselho deixou de lado %1$@, que tinha mais franquia sobrando, porque o provedor dele fez a revisão ou a mudança.";
+"modelChoiceAdviceKept" = "%2$@, o modelo do outro provedor neste nível, tinha %1$@%% ou menos restante, então o conselho ficou no provedor do revisor.";
+"modelChoiceAdviceKeptCredits" = "%1$@, o modelo do outro provedor neste nível, tinha esgotado a franquia e gastaria créditos, então o conselho ficou no provedor do revisor.";
 "modelChoiceReviewAway" = "A revisão foi para um provedor diferente do de quem construiu a mudança, deixando de lado %1$@, que tinha mais franquia sobrando.";
 "modelChoiceReviewKept" = "%2$@, o modelo do outro provedor neste nível, tinha %1$@%% ou menos restante, então a revisão ficou no provedor de quem construiu a mudança.";
 "modelChoiceReviewKeptCredits" = "%1$@, o modelo do outro provedor neste nível, tinha esgotado a franquia e gastaria créditos, então a revisão ficou no provedor de quem construiu a mudança.";
+"modelReasonAdviceAway" = "Aconselhando sobre as constatações de %1$@, fora do provedor do revisor";
+"modelReasonAdviceKept" = "Aconselhando sobre as constatações de %1$@ no provedor do revisor";
 "modelReasonReviewKept" = "Revisando %1$@ no provedor de quem construiu a mudança";
 "modelReasonReviewKeptUnnamed" = "Revisando no provedor de quem construiu a mudança";
+"modelWhyKindAdviceOf" = "Aconselha sobre as constatações de %1$@";
 "modelWhyKindBuild" = "Implementação";
 "modelWhyKindFix" = "Correção";
 "modelWhyKindFromPlan" = "De um plano verificado";
@@ -3307,6 +3313,7 @@
 "modelWhyNamedSkips" = "Você indicou o modelo";
 "modelWhyNoReading" = "Sem leitura";
 "modelWhyNotUsed" = "Não usado";
+"modelWhyOutcomeAdvice" = "Deixado de lado: o provedor dele fez a revisão ou a mudança";
 "modelWhyOutcomeAllowance" = "%1$@%% ou menos restante";
 "modelWhyOutcomeCannotServe" = "Não pode atender este turno";
 "modelWhyOutcomeReviewer" = "Deixado de lado: provedor de quem construiu";

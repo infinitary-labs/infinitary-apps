@@ -4009,11 +4009,17 @@
     <string name="mergedWithBatchWhereItLives">Слито в составе пакета %1$s там, где размещён проект</string>
     <string name="mergesNext">приложение сольёт его, как только проверки будут пройдены.</string>
     <string name="mergesOnItsOwn">Сливает сам</string>
+    <string name="modelChoiceAdviceAway">Для совета не выбрана модель %1$s, у которой оставалось больше лимита: её провайдер выполнял ревью или изменение.</string>
+    <string name="modelChoiceAdviceKept">У модели %2$s — модели другого провайдера на этом уровне — оставалось %1$s %% лимита или меньше, поэтому совет остался у провайдера ревьюера.</string>
+    <string name="modelChoiceAdviceKeptCredits">Модель %1$s — модель другого провайдера на этом уровне — исчерпала лимит и потратила бы кредиты, поэтому совет остался у провайдера ревьюера.</string>
     <string name="modelChoiceReviewAway">Ревью ушло к другому провайдеру, не к провайдеру автора изменения, в обход модели %1$s, у которой оставалось больше лимита.</string>
     <string name="modelChoiceReviewKept">У модели %2$s — модели другого провайдера на этом уровне — оставалось %1$s %% лимита или меньше, поэтому ревью осталось у провайдера автора изменения.</string>
     <string name="modelChoiceReviewKeptCredits">Модель %1$s — модель другого провайдера на этом уровне — исчерпала лимит и потратила бы кредиты, поэтому ревью осталось у провайдера автора изменения.</string>
+    <string name="modelReasonAdviceAway">Совет по замечаниям %1$s не у провайдера ревьюера</string>
+    <string name="modelReasonAdviceKept">Совет по замечаниям %1$s у провайдера ревьюера</string>
     <string name="modelReasonReviewKept">Ревью задачи %1$s у провайдера автора изменения</string>
     <string name="modelReasonReviewKeptUnnamed">Ревью у провайдера автора изменения</string>
+    <string name="modelWhyKindAdviceOf">Совет по замечаниям %1$s</string>
     <string name="modelWhyKindBuild">Реализация</string>
     <string name="modelWhyKindFix">Исправление</string>
     <string name="modelWhyKindFromPlan">По проверенному плану</string>
@@ -4054,6 +4060,7 @@
     <string name="modelWhyNamedSkips">Вы указали модель</string>
     <string name="modelWhyNoReading">Лимит не прочитан</string>
     <string name="modelWhyNotUsed">Не использована</string>
+    <string name="modelWhyOutcomeAdvice">Исключена: её провайдер выполнял ревью или изменение</string>
     <string name="modelWhyOutcomeAllowance">Осталось %1$s %% или меньше</string>
     <string name="modelWhyOutcomeCannotServe">Не может выполнить этот ход</string>
     <string name="modelWhyOutcomeReviewer">Исключена: провайдер автора изменения</string>

@@ -22,16 +22,12 @@ import type { TaskIntakeHost } from "./intake";
 import { refuseUnservedName } from "./intakeReviews";
 import { handedCard, threadLines } from "./planCritiqueFacts";
 import { askedQuestions } from "./reviewAdviceDraw";
-import {
-  nameAdvisingModel,
-  recordAdviceRun,
-  refreshFindingCard,
-  reviewAdviceOf,
-} from "./reviewAdvices";
+import { REVIEW_ADVICE, reviewAdviceOf } from "./reviewAdvices";
 import { type ReviewAdviceFacts, renderReviewAdviceBrief } from "./reviewAdviceWords";
 import { reviewAvoids } from "./reviewAvoids";
 import { reviewedTaskOf } from "./reviewCard";
 import { reviewPick, reviewPickSaid } from "./reviewPick";
+import { endNotRun, nameOpenedModel, redrawSecondRead, servedLabel } from "./secondReads";
 import { switchedShape } from "./switchLines";
 import { withBasisVerdict } from "./workShape";
 
@@ -113,6 +109,7 @@ export class IntakeAdvice {
     if (!card || !builder || !reviewer || !kept?.run || TaskService.isClosed(builder))
       throw new Error(`${NOTHING_SPAWNED} No Review finding card is up to advise on.`);
     const run = kept.run;
+    const at = { ownerId: builder.id, cardId };
     const taskId = randomUUID().slice(0, 8);
     const { facts, files } = await this.facts(builder, reviewer, card, input.words);
     const brief = keepAppToolMentions(() => renderReviewAdviceBrief(facts));
@@ -179,31 +176,24 @@ export class IntakeAdvice {
       .finally(() => forgetTaskProject(tasks, taskId));
     if (!stillAsked()) return;
     if (!tasks.get(taskId)) {
+      const host = { tasks, cards: this.host.cards, now: () => this.host.now() };
       // i18n-exempt: an English why the record keeps; the card's line words it from notRun
       const why = "no model can take it now";
-      recordAdviceRun(tasks, builder.id, cardId, {
-        ...run,
-        state: "not-run",
-        notRun: "no-model",
-        why,
-        at: this.host.now(),
-      });
-      tasks.note(builder.id, said("recordNoteReviewAdviceNotRun", { why }), { news: true });
-      refreshFindingCard(tasks, this.host.cards, builder.id, cardId);
+      endNotRun(host, REVIEW_ADVICE, at, run, { notRun: "no-model", why });
       return;
     }
     const model =
       routed?.choice && (this.options.router?.modelLabel(routed.choice) ?? routed.choice.id);
     // Read again: the captain may have opened the card early, which ended its send-away.
-    const now = reviewAdviceOf(tasks.get(builder.id), cardId)?.run ?? run;
-    recordAdviceRun(tasks, builder.id, cardId, {
+    const now = REVIEW_ADVICE.run(tasks, at) ?? run;
+    REVIEW_ADVICE.write(tasks, at, {
       ...now,
-      adviceId: taskId,
+      reviewId: taskId,
       ...(model ? { model } : {}),
     });
     if (pick) tasks.note(taskId, reviewPickSaid(pick, routed, this.options.router), { news: true });
     tasks.note(builder.id, said("recordNoteReviewAdviceStarted", { title }), { news: true });
-    refreshFindingCard(tasks, this.host.cards, builder.id, cardId);
+    redrawSecondRead(tasks, this.host.cards, REVIEW_ADVICE, at);
     await this.host.startTask({
       taskId,
       title,
@@ -213,9 +203,8 @@ export class IntakeAdvice {
       fresh: true,
       messageFiles: files,
     });
-    const served = this.host.runtime(taskId)?.session?.modelRef();
-    const label = served && (this.options.router?.modelLabel(served) ?? served.id);
-    nameAdvisingModel(tasks, this.host.cards, builder.id, cardId, taskId, label);
+    const label = servedLabel(this.options.router, this.host.runtime(taskId));
+    nameOpenedModel(tasks, this.host.cards, REVIEW_ADVICE, at, taskId, label);
   }
 }
 

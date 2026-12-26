@@ -3,7 +3,7 @@
 From the approved plan for an Advise button on Review finding cards: a person answering a review's questions had no second opinion on whether a finding is right, whether a better option is missing or whether another option should be recommended.
 They chose that the reviewer turns the advice into its card, as a planner does after a critique.
 
-What the first mate is told: nothing new in its fixed contract; its crew facts name such a task as advising on the findings of the builder.
+What the first mate is told: nothing new in its fixed contract; its crew facts name such a task as advising on the findings of the review it runs under.
 
 What a crewmate is told, outside the first mate's contract but served the same way:
 

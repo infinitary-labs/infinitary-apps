@@ -3391,11 +3391,17 @@ public enum PhoneMessages {
     public static func `mergedWithBatchWhereItLives`(`change`: String) -> String { PhoneWords.format("mergedWithBatchWhereItLives", [`change`]) }
     public static func `mergesNext`() -> String { PhoneWords.format("mergesNext", []) }
     public static func `mergesOnItsOwn`() -> String { PhoneWords.format("mergesOnItsOwn", []) }
+    public static func `modelChoiceAdviceAway`(`model`: String) -> String { PhoneWords.format("modelChoiceAdviceAway", [`model`]) }
+    public static func `modelChoiceAdviceKept`(`floor`: String, `model`: String) -> String { PhoneWords.format("modelChoiceAdviceKept", [`floor`, `model`]) }
+    public static func `modelChoiceAdviceKeptCredits`(`model`: String) -> String { PhoneWords.format("modelChoiceAdviceKeptCredits", [`model`]) }
     public static func `modelChoiceReviewAway`(`model`: String) -> String { PhoneWords.format("modelChoiceReviewAway", [`model`]) }
     public static func `modelChoiceReviewKept`(`floor`: String, `model`: String) -> String { PhoneWords.format("modelChoiceReviewKept", [`floor`, `model`]) }
     public static func `modelChoiceReviewKeptCredits`(`model`: String) -> String { PhoneWords.format("modelChoiceReviewKeptCredits", [`model`]) }
+    public static func `modelReasonAdviceAway`(`task`: String) -> String { PhoneWords.format("modelReasonAdviceAway", [`task`]) }
+    public static func `modelReasonAdviceKept`(`task`: String) -> String { PhoneWords.format("modelReasonAdviceKept", [`task`]) }
     public static func `modelReasonReviewKept`(`task`: String) -> String { PhoneWords.format("modelReasonReviewKept", [`task`]) }
     public static func `modelReasonReviewKeptUnnamed`() -> String { PhoneWords.format("modelReasonReviewKeptUnnamed", []) }
+    public static func `modelWhyKindAdviceOf`(`task`: String) -> String { PhoneWords.format("modelWhyKindAdviceOf", [`task`]) }
     public static func `modelWhyKindBuild`() -> String { PhoneWords.format("modelWhyKindBuild", []) }
     public static func `modelWhyKindFix`() -> String { PhoneWords.format("modelWhyKindFix", []) }
     public static func `modelWhyKindFromPlan`() -> String { PhoneWords.format("modelWhyKindFromPlan", []) }
@@ -3436,6 +3442,7 @@ public enum PhoneMessages {
     public static func `modelWhyNamedSkips`() -> String { PhoneWords.format("modelWhyNamedSkips", []) }
     public static func `modelWhyNoReading`() -> String { PhoneWords.format("modelWhyNoReading", []) }
     public static func `modelWhyNotUsed`() -> String { PhoneWords.format("modelWhyNotUsed", []) }
+    public static func `modelWhyOutcomeAdvice`() -> String { PhoneWords.format("modelWhyOutcomeAdvice", []) }
     public static func `modelWhyOutcomeAllowance`(`floor`: String) -> String { PhoneWords.format("modelWhyOutcomeAllowance", [`floor`]) }
     public static func `modelWhyOutcomeCannotServe`() -> String { PhoneWords.format("modelWhyOutcomeCannotServe", []) }
     public static func `modelWhyOutcomeReviewer`() -> String { PhoneWords.format("modelWhyOutcomeReviewer", []) }
@@ -13537,11 +13544,17 @@ extension PhoneWords {
         "mergedWithBatchWhereItLives": ["change"],
         "mergesNext": [],
         "mergesOnItsOwn": [],
+        "modelChoiceAdviceAway": ["model"],
+        "modelChoiceAdviceKept": ["floor", "model"],
+        "modelChoiceAdviceKeptCredits": ["model"],
         "modelChoiceReviewAway": ["model"],
         "modelChoiceReviewKept": ["floor", "model"],
         "modelChoiceReviewKeptCredits": ["model"],
+        "modelReasonAdviceAway": ["task"],
+        "modelReasonAdviceKept": ["task"],
         "modelReasonReviewKept": ["task"],
         "modelReasonReviewKeptUnnamed": [],
+        "modelWhyKindAdviceOf": ["task"],
         "modelWhyKindBuild": [],
         "modelWhyKindFix": [],
         "modelWhyKindFromPlan": [],
@@ -13582,6 +13595,7 @@ extension PhoneWords {
         "modelWhyNamedSkips": [],
         "modelWhyNoReading": [],
         "modelWhyNotUsed": [],
+        "modelWhyOutcomeAdvice": [],
         "modelWhyOutcomeAllowance": ["floor"],
         "modelWhyOutcomeCannotServe": [],
         "modelWhyOutcomeReviewer": [],

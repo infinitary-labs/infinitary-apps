@@ -3885,11 +3885,17 @@
     <string name="mergedWithBatchWhereItLives">Fusionnée avec le lot %1$s là où le projet est hébergé</string>
     <string name="mergesNext">l’app la fusionne dès que ses vérifications réussissent.</string>
     <string name="mergesOnItsOwn">Fusionne seul</string>
+    <string name="modelChoiceAdviceAway">Le conseil a écarté %1$s, qui avait plus d’allocation disponible, car son fournisseur a servi à la revue ou au changement.</string>
+    <string name="modelChoiceAdviceKept">Il restait %1$s %% ou moins à %2$s, le modèle de l’autre fournisseur à ce niveau, donc le conseil est resté chez le fournisseur du relecteur.</string>
+    <string name="modelChoiceAdviceKeptCredits">%1$s, le modèle de l’autre fournisseur à ce niveau, avait épuisé son allocation et aurait consommé des crédits, donc le conseil est resté chez le fournisseur du relecteur.</string>
     <string name="modelChoiceReviewAway">La revue est allée à un autre fournisseur que celui du constructeur, en écartant %1$s, qui avait plus d’allocation disponible.</string>
     <string name="modelChoiceReviewKept">Il restait %1$s %% ou moins à %2$s, le modèle de l’autre fournisseur à ce niveau, donc la revue est restée chez le fournisseur du constructeur.</string>
     <string name="modelChoiceReviewKeptCredits">%1$s, le modèle de l’autre fournisseur à ce niveau, avait épuisé son allocation et aurait consommé des crédits, donc la revue est restée chez le fournisseur du constructeur.</string>
+    <string name="modelReasonAdviceAway">Conseil sur les constats de %1$s, hors du fournisseur du relecteur</string>
+    <string name="modelReasonAdviceKept">Conseil sur les constats de %1$s chez le fournisseur du relecteur</string>
     <string name="modelReasonReviewKept">Revue de %1$s chez le fournisseur du constructeur</string>
     <string name="modelReasonReviewKeptUnnamed">Revue chez le fournisseur du constructeur</string>
+    <string name="modelWhyKindAdviceOf">Conseil sur les constats de %1$s</string>
     <string name="modelWhyKindBuild">Réalisation</string>
     <string name="modelWhyKindFix">Correction</string>
     <string name="modelWhyKindFromPlan">D’après un plan vérifié</string>
@@ -3930,6 +3936,7 @@
     <string name="modelWhyNamedSkips">Vous avez choisi le modèle</string>
     <string name="modelWhyNoReading">Aucune mesure</string>
     <string name="modelWhyNotUsed">Non utilisé</string>
+    <string name="modelWhyOutcomeAdvice">Écarté : son fournisseur a servi à la revue ou au changement</string>
     <string name="modelWhyOutcomeAllowance">%1$s %% ou moins restant</string>
     <string name="modelWhyOutcomeCannotServe">Ne peut pas servir ce tour</string>
     <string name="modelWhyOutcomeReviewer">Écarté : fournisseur du constructeur</string>

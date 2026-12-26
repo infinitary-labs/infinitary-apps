@@ -16,7 +16,8 @@ A place that is lost here after that leaves a gap neither side can fill, so the 
   Without that, the home would wait for events nobody holds any more, and every message to the task would wait with it.
 - **What was let go of unheard.**
   A turn the home still followed whose end was among those events ends here as one whose end did not arrive.
-  A report given before the lost place goes to the running turn again when a turn runs there, since it may be that turn's, and to none when nothing does.
+  A report given before the lost place is given again while a turn runs there or that computer still has events to send, since it may be that turn's, so an ended turn's report can be heard once more.
+  With neither, every such report was an ended turn's and is given to none: given again, it would open a turn whose end never comes, and the next message would wait behind it.
 - **The count of tool completions.**
   A power cut can lose the newest of that count too, so the first completion taken after a start is its stream's next whatever the home had counted (`Placed.resumeObservations`).
 - **An older computer.**

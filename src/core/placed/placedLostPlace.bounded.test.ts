@@ -42,8 +42,8 @@ import { WorkDevices } from "./workDevices";
  * enough to run every one. An older computer names no event it let go of, so with
  * it a save may fail but no power cut comes. Not reached: a stop between an event's
  * arrival and its answer, a power cut on the other computer, a cut that takes the
- * newest of the home's database (`placedLostPlace.test.ts` has one), and more
- * than one task or stay.
+ * newest of the home's database and a report given again (`placedLostPlace.test.ts`
+ * has both), and more than one task or stay.
  */
 const BOUND = 5;
 const TASK = "t-placed";

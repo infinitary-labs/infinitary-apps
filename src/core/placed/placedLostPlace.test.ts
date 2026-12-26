@@ -10,6 +10,7 @@ import {
   savedPlaceAtHome,
   world,
 } from "../../../tests/helpers/placedWorld";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PlacedTasks } from "../helper/placedTasks";
 import { crewmatePlacedDir } from "../paths";
 import { PlacedLedger } from "./placedLedger";
@@ -130,6 +131,9 @@ describe("a home that lost its place in a task's events (INF-18772)", () => {
     const { kept } = await savedPlaceAtHome(at.home(), at.deviceId, TASK);
     await expect.poll(() => there(at).kept).toBe(kept);
     await at.restartHome(() => lose(placeFile(at), before));
+    // Caught up first: a report given again then would be a turn that never ends, and the
+    // message after it would wait with it.
+    await at.inReach(TASK);
     await turn(at, "Make the border blue.", "Made the border blue.");
     // Its report was that ended turn's, so the next one is not given it.
     expect(heard(at, "Made the header blue.")).toBe(1);
@@ -139,6 +143,34 @@ describe("a home that lost its place in a task's events (INF-18772)", () => {
         new RegExp(`^${TASK}'s place here, \\d+, is behind .* takes its events after ${kept}$`),
       ),
     );
+  });
+
+  it("hears a job that ended there after its turn, and the next message, once a power cut lost the place", async () => {
+    const at = await world(undefined, { jobs: true });
+    const over = join(scratchDir("infinitary-lost-place-"), "over");
+    const suite = `until [ -e '${over}' ]; do sleep 0.05; done`;
+    model([
+      { text: "Made the footer blue." },
+      { tools: [{ name: "bash", args: { command: suite, background: true } }] },
+      reports("Made the header blue."),
+      { text: "Reported." },
+      { text: "I pick the suite up when it ends." },
+      { text: "The suite passed." },
+      { text: "Made the border blue." },
+    ]);
+    await firstTurn(at);
+    const before = readFileSync(placeFile(at), "utf8");
+    await turn(at, "Make the header blue.", "I pick the suite up when it ends.");
+    const { kept } = await savedPlaceAtHome(at.home(), at.deviceId, TASK);
+    await expect.poll(() => there(at).kept).toBe(kept);
+    await at.restartHome(async () => {
+      writeFileSync(placeFile(at), before);
+      writeFileSync(over, "");
+      // That computer numbers the job's end, an event no turn's end follows.
+      await expect.poll(() => at.runningJobs()).toBe(0);
+    });
+    await expect.poll(() => outcome(at)).toBe("The suite passed.");
+    await turn(at, "Make the border blue.", "Made the border blue.");
   });
 
   // Neither the place nor the database is synced at each save, so a cut can take the newest
@@ -174,28 +206,39 @@ describe("a home that lost its place in a task's events (INF-18772)", () => {
     expect(heard(at, "Reading the border.")).toBe(1);
   });
 
-  it("hears the rest of a turn that ran there while a power cut lost the place, and keeps the report it gave", async () => {
-    const at = await world();
-    const slow = gate();
-    model([
-      { text: "Made the footer blue." },
-      { text: "Made the header blue." },
-      reports("Made the border blue."),
-      { held: slow.held, text: "Reported." },
-      { text: "Made the title blue." },
-    ]);
-    await firstTurn(at);
-    const before = readFileSync(placeFile(at), "utf8");
-    await turn(at, "Make the header blue.", "Made the header blue.");
-    const { kept } = await savedPlaceAtHome(at.home(), at.deviceId, TASK);
-    await expect.poll(() => there(at).kept).toBe(kept);
-    await at.home().supervisor.steer.steerCrewmate(TASK, "Make the border blue.");
-    await expect.poll(() => api.openRequests()).toBe(1);
-    await at.restartHome(() => writeFileSync(placeFile(at), before));
-    await at.inReach(TASK);
-    slow.open();
-    await expect.poll(() => outcome(at)).toBe("Made the border blue.");
-    await turn(at, "Make the title blue.", "Made the title blue.");
-    expect(heard(at, "Made the border blue.")).toBe(1);
-  });
+  it.each([
+    { ended: "once the home was back", away: false },
+    { ended: "while the home was away", away: true },
+  ])(
+    "keeps the report of a turn that ended $ended, after a power cut lost the place",
+    async ({ away }) => {
+      const at = await world();
+      const slow = gate();
+      model([
+        { text: "Made the footer blue." },
+        { text: "Made the header blue." },
+        reports("Made the border blue."),
+        { held: slow.held, text: "Reported." },
+        { text: "Made the title blue." },
+      ]);
+      await firstTurn(at);
+      const before = readFileSync(placeFile(at), "utf8");
+      await turn(at, "Make the header blue.", "Made the header blue.");
+      const { kept } = await savedPlaceAtHome(at.home(), at.deviceId, TASK);
+      await expect.poll(() => there(at).kept).toBe(kept);
+      await at.home().supervisor.steer.steerCrewmate(TASK, "Make the border blue.");
+      await expect.poll(() => api.openRequests()).toBe(1);
+      await at.restartHome(async () => {
+        writeFileSync(placeFile(at), before);
+        if (!away) return;
+        slow.open();
+        await expect.poll(() => there(at).running).toBeUndefined();
+      });
+      await at.inReach(TASK);
+      if (!away) slow.open();
+      await expect.poll(() => outcome(at)).toBe("Made the border blue.");
+      await turn(at, "Make the title blue.", "Made the title blue.");
+      expect(heard(at, "Made the border blue.")).toBe(1);
+    },
+  );
 });

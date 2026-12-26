@@ -1287,7 +1287,8 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     placed.through = kept;
     placed.kept = kept;
     // Nothing runs there with nothing left to send, so each report given before was an ended
-    // turn's. Otherwise one may be the running turn's: given to it again, never lost.
+    // turn's: given again it would open a turn whose end never comes, and the next message
+    // would wait behind it. Otherwise one may be the running turn's: given again, never lost.
     if (!working(entry) && entry.seq === kept) {
       placed.ended = kept;
       placed.replays = [];

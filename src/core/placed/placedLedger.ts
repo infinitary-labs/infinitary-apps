@@ -76,10 +76,13 @@ const COUNTED_FILES = ["state.json", "calls.jsonl", "begun.jsonl"] as const;
 
 export class PlacedLedger {
   /**
-   * Where each answer in `calls.jsonl` sits, by call id, read once at first
-   * use; an answer whose sync is not done yet holds its place as `undefined`.
+   * Where each answer kept sits, by call id, those of a conversation set
+   * aside first; an answer whose sync is not done yet holds its place as
+   * `undefined`. Read through `read`.
    */
-  private calls: Map<string, KeptCall | undefined> | undefined;
+  private readonly calls = new Map<string, KeptCall | undefined>();
+  /** The files whose answers `read` reads next: the task's own at first use, and each whose lines moved since. */
+  private readonly unread = new Set<AppendLog>();
   /** The calls whose answers are being kept, in keep order: not synced yet, or not even in the file. */
   private readonly keeping = new Set<string>();
   /** `begun.jsonl`, read once at the first change. */
@@ -94,6 +97,7 @@ export class PlacedLedger {
   constructor(private readonly dir: string) {
     this.callLog = logIn(dir, "calls.jsonl");
     this.begunLog = logIn(dir, "begun.jsonl");
+    this.unread.add(this.callLog);
   }
 
   /**
@@ -106,8 +110,7 @@ export class PlacedLedger {
     const log = this.callLog;
     return log.inTurn(async () => {
       const replaced = await rewrite(log.file);
-      // Its lines moved: they are read again at the next use.
-      if (replaced > 0) this.calls = undefined;
+      if (replaced > 0) this.unread.add(log);
       return replaced;
     });
   }
@@ -344,7 +347,7 @@ export class PlacedLedger {
     if (line?.callId === callId) return line;
     // Written again whole meanwhile, or set aside while it was read: where
     // its line sits now is read again once.
-    if (kept.in === this.callLog) this.calls = undefined;
+    this.unread.add(kept.in);
     const again = this.read().get(callId);
     const reread = again && (await callLineAt(again));
     if (reread?.callId === callId) return reread;
@@ -371,8 +374,7 @@ export class PlacedLedger {
       .appendAway([line])
       .finally(() => this.keeping.delete(line.callId))
       .then(([spot]) => {
-        // Into the answers as read now: a rewrite may have had them read again meanwhile.
-        if (spot) this.calls?.set(line.callId, keptCall(log, spot, line));
+        if (spot) this.calls.set(line.callId, keptCall(log, spot, line));
       });
   }
 
@@ -429,15 +431,16 @@ export class PlacedLedger {
   }
 
   private read(): Map<string, KeptCall | undefined> {
-    if (this.calls) return this.calls;
-    const calls = new Map<string, KeptCall | undefined>();
-    const log = this.callLog;
-    log.scan(callLineOf, (call, spot) => {
-      calls.set(call.callId, keptCall(log, spot, call));
-    });
-    for (const callId of this.keeping) calls.set(callId, undefined);
-    this.calls = calls;
-    return calls;
+    for (const log of this.unread) {
+      log.scan(callLineOf, (call, spot) => {
+        this.calls.set(call.callId, keptCall(log, spot, call));
+      });
+      // Not before: a file that could not be read is tried again at the next use.
+      this.unread.delete(log);
+      // A line in the file whose sync is not done is not answered yet.
+      for (const callId of this.keeping) this.calls.set(callId, undefined);
+    }
+    return this.calls;
   }
 }
 

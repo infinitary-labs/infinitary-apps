@@ -1,5 +1,5 @@
 import { chmodSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { open } from "node:fs/promises";
+import { type FileHandle, open } from "node:fs/promises";
 import { join } from "node:path";
 import { setFlagsFromString } from "node:v8";
 import { runInNewContext } from "node:vm";
@@ -17,7 +17,7 @@ const collect = runInNewContext("gc") as () => void;
  * until the check runs it, so the check chooses the order the syncs finish in
  * rather than the thread pool; the sync itself is the real one. `asked` hears
  * each one held, and what runs one resolves once its file is closed. `none`
- * leaves the sync out, for a check no sync decides.
+ * leaves the disk's part out, for a check of many orders.
  */
 const syncs = vi.hoisted(() => ({
   held: false,
@@ -31,15 +31,17 @@ vi.mock("node:fs/promises", async (importOriginal) => {
     const handle = await real.open(...args);
     const sync = handle.sync.bind(handle);
     const close = handle.close.bind(handle);
+    const run = async () => {
+      if (!syncs.none) await sync();
+    };
     handle.sync = () => {
-      if (syncs.none) return Promise.resolve();
-      if (!syncs.held) return sync();
+      if (!syncs.held) return run();
       return new Promise<void>((done, fail) => {
         syncs.waiting.push(() => {
           const closed = new Promise<void>((resolve) => {
             handle.close = () => close().then(resolve);
           });
-          void sync().then(done, fail);
+          void run().then(done, fail);
           return closed;
         });
         syncs.asked();
@@ -137,6 +139,16 @@ function mailRead(callId: string): CallLine {
     at: READ_AT,
   });
   return { callId, channel: "inf:work:use-integration", after: 1, answer: { text: words } };
+}
+
+/** Every write to an open file from here on, spied on, beside the real one. */
+async function openedFiles(dir: string) {
+  // Node exports the class of an open file as a type alone.
+  const handle = await open(join(dir, "calls.jsonl"), "r");
+  const opened = Object.getPrototypeOf(handle) as Pick<FileHandle, "appendFile">;
+  await handle.close();
+  const { appendFile } = opened;
+  return { writes: vi.spyOn(opened, "appendFile"), appendFile };
 }
 
 /** The code of the error `read` throws in the same step, before any promise it answers settles. */
@@ -300,20 +312,45 @@ describe("a placed task's kept answers", () => {
     }
   }, 60_000);
 
+  // INF-18706: a write can wait seconds for the disk with its file already
+  // open, and a rewrite's rename meanwhile left it writing to the file the
+  // rename replaced.
+  it("loses no answer whose write waits for the disk while words from outside are cleared", async () => {
+    const dir = join(scratchDir("placed-ledger-"), "placed");
+    const ledger = new PlacedLedger(dir);
+    await ledger.keep(mailRead("files-before"));
+    const { writes, appendFile } = await openedFiles(dir);
+    let disk = () => {};
+    const waiting = new Promise<void>((resolve) => {
+      writes.mockImplementationOnce(async function (this: FileHandle, data) {
+        resolve();
+        await new Promise<void>((free) => {
+          disk = free;
+        });
+        await appendFile.call(this, data);
+      });
+    });
+    const keeping = ledger.keep(mailRead("files-waiting"));
+    await waiting;
+    const clearing = ledger.rewriteCalls((file) => rewrite(file, GOOGLE_DUE, []));
+    // Time for the rewrite to end, were it not waiting for its turn.
+    for (let turn = 0; turn < 500; turn++) await new Promise((resolve) => setImmediate(resolve));
+    disk();
+    await Promise.all([keeping, clearing]);
+
+    const lines = await new PlacedLedger(dir).lines();
+    expect(lines.map((line) => line.callId)).toEqual(["files-before", "files-waiting"]);
+    expect(lines.map((line) => line.answer)).toEqual([{ text: GONE }, { text: GONE }]);
+  });
+
   // INF-18706: a write that failed partway, as on a full disk, left part of a
   // line, and the next answer glued onto it was lost with it at the next read.
   it("keeps an answer after one whose write was cut short", async () => {
     const dir = join(scratchDir("placed-ledger-"), "placed");
     const ledger = new PlacedLedger(dir);
     await ledger.keep(answered);
-    const handle = await open(join(dir, "calls.jsonl"), "r");
-    const opened = Object.getPrototypeOf(handle) as Pick<typeof handle, "appendFile">;
-    await handle.close();
-    const { appendFile } = opened;
-    vi.spyOn(opened, "appendFile").mockImplementationOnce(async function (
-      this: typeof handle,
-      data,
-    ) {
+    const { writes, appendFile } = await openedFiles(dir);
+    writes.mockImplementationOnce(async function (this: FileHandle, data) {
       await appendFile.call(this, (data as Buffer).subarray(0, 20));
       throw Object.assign(new Error("no space left on device"), { code: "ENOSPC" });
     });
@@ -465,6 +502,7 @@ describe("a placed task's begun changes", () => {
   // begun, or finishing any one sync still held.
   it("starts each request once its mark is synced and those asked before it started, in every order up to five steps", async () => {
     const report = (callId: string) => ({ task: "t-1", callId, text: "The footer is blue." });
+    syncs.none = true;
     for (const order of orders(5, ["change", "read", "begun"], (ask) => ask === "change")) {
       const ledger = new PlacedLedger(join(scratchDir("placed-ledger-"), "placed"));
       await ledger.begin("inf:work:report", report("report-begun"));
@@ -514,5 +552,6 @@ describe("a placed task's begun changes", () => {
         syncs.waiting.length = 0;
       }
     }
+    syncs.none = false;
   }, 30_000);
 });

@@ -2,14 +2,13 @@ import { TYPING_CONTROL_SELECTOR } from "@shared/keyboardOffer";
 import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
 import { giveBackFrom } from "./frameFocus";
 import {
-  admitFrame,
   admittedFrame,
   askPresses,
   controlTookFocus,
   DOUBTED_LIMIT_MS,
   doubtFrame,
+  explainFocus,
   frameInFocus,
-  moveExplained,
   notePageAct,
   noteTaker,
   pageLostFocus,
@@ -74,11 +73,7 @@ export function guardFrameEntry(): () => void {
   const decide = () => {
     const frame = focused();
     if (!frame || frame === admittedFrame()) return;
-    const at = moveExplained(frame);
-    if (at !== null) {
-      admitFrame(frame, at);
-      return;
-    }
+    if (explainFocus(frame)) return;
     if (asked === frame) return;
     asked = frame;
     const from = admittedFrame() ?? takenFrom;
@@ -98,11 +93,7 @@ export function guardFrameEntry(): () => void {
         return;
       }
       if (frame === admittedFrame()) return;
-      const moved = moveExplained(frame);
-      if (moved !== null) {
-        admitFrame(frame, moved);
-        return;
-      }
+      if (explainFocus(frame)) return;
       giveBackFrom(frame, admittedFrame() ?? takenFrom);
       // A slow frame may still have a press of the captain's to say: only its answer tells that from a take.
       void said.then((pressed) => {

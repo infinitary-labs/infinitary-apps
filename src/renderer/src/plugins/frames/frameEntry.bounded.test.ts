@@ -114,8 +114,11 @@ class FakePort {
   close() {}
 }
 
+/** The card, the panel, and another card, which only the longer orders use. */
+type Frames = [FakeFrame, FakeFrame, FakeFrame];
+
 class Page {
-  readonly frames: [FakeFrame, FakeFrame] = [new FakeFrame(), new FakeFrame()];
+  readonly frames: Frames = [new FakeFrame(), new FakeFrame(), new FakeFrame()];
   constructor(readonly browser: (typeof BROWSERS)[number]) {}
   readonly window = Object.assign(new Listeners(), {
     setTimeout: (run: () => void, ms: number) => setTimeout(run, ms),
@@ -236,7 +239,7 @@ class Page {
   }
 }
 
-type World = { box: FakeElement; button: FakeElement; frames: [FakeFrame, FakeFrame] };
+type World = { box: FakeElement; button: FakeElement; frames: Frames };
 type Held = { by: FakeElement | null; takers: Set<FakeFrame>; typedAt: number };
 
 type Act = {
@@ -627,6 +630,60 @@ const PRESS_BESIDE: Act[] = [
   pressIt,
 ];
 
+/** The next `frame` takes focus as a Tab moves it elsewhere, and hears the key typed after it. */
+const takeNext = (frame: FakeFrame) => {
+  page.move(frame, "inside");
+  frame.port.say("key", 1);
+};
+/** `late`: whose words come last, the card's with its Tab or the panel's. */
+const thirdTakes = (late: "card" | "panel"): Act[] => [
+  pressIt,
+  {
+    name: `Tab from the card to the panel, and another card takes focus; the ${late}'s words come last`,
+    run: ({ frames: [card, panel, other] }) => {
+      (late === "card" ? card : panel).port.say("kept", 4);
+      card.port.say("tab", 1);
+      page.move(panel, "inside");
+      takeNext(other);
+    },
+    means: (held, { frames }) => {
+      held.by = frames[1];
+      held.takers.add(frames[2]);
+    },
+  },
+];
+const PANEL_TAKES_PAGE_TAB: Act[] = [
+  {
+    name: "Tab from the message box to the card, and the panel takes focus before the page looks",
+    run: ({ frames: [card, panel] }) => {
+      pageKey("Tab");
+      page.move(card, "inside");
+      takeNext(panel);
+    },
+    means: (held, { frames }) => {
+      held.by = frames[0];
+      held.takers.add(frames[1]);
+    },
+  },
+];
+const TWO_TABS: Act[] = [
+  pressIt,
+  {
+    name: "Tab from the card to the panel and at once on to another card, the panel's words last",
+    run: ({ frames: [card, panel, other] }) => {
+      panel.port.say("kept", 4);
+      card.port.say("tab", 1);
+      page.move(panel, "inside");
+      vi.advanceTimersByTime(3);
+      panel.port.say("tab", 1);
+      page.move(other, "inside");
+    },
+    means: (held, { frames }) => {
+      held.by = frames[2];
+    },
+  },
+];
+
 let entry: typeof import("./frameEntry");
 let focus: typeof import("./frameFocus");
 let activation: typeof import("./frameActivation");
@@ -690,7 +747,9 @@ async function play(browser: Page["browser"], acts: Act[]): Promise<string | nul
           ? "card"
           : each === world.frames[1]
             ? "panel"
-            : "nothing";
+            : each === world.frames[2]
+              ? "other card"
+              : "nothing";
   // App's order.
   const stops = [
     focus.guardFrameFocus(),
@@ -758,6 +817,10 @@ it.each(BROWSERS)(
       leftWhileStalled("Tab"),
       tabbedWhileStalled(true),
       tabbedWhileStalled(false),
+      thirdTakes("card"),
+      thirdTakes("panel"),
+      PANEL_TAKES_PAGE_TAB,
+      TWO_TABS,
       ROUND_BY_TAB,
       PRESS_BESIDE,
     ]) {

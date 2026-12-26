@@ -52,6 +52,7 @@ type Channel = {
   tabbedAt: number;
   /** The Tab that moved focus out of the frame, kept when focus then lands in it again. */
   tabbedOutAt: number;
+  focusedAt: number;
   blurredAt: number;
   keyAt: number;
   doubt: Doubt | null;
@@ -87,6 +88,10 @@ let tabbedAt = Number.NEGATIVE_INFINITY;
  */
 let keysFrom = Number.NEGATIVE_INFINITY;
 let leftBy: LeftBy | null = null;
+/** The Tab that explains the admitted frame, pressed in `from` or in the page: it never says where it went. */
+let tabMove: { at: number; from: HTMLIFrameElement | null } | null = null;
+/** Frames that gained focus and lost it again, the oldest first. */
+let passed: { frame: HTMLIFrameElement; gainedAt: number }[] = [];
 
 /**
  * Starts asking for proof; `heard` runs each time a frame says a press, a Tab or where focus is.
@@ -114,6 +119,7 @@ export function startAdmitting(heard: () => void): () => void {
     heardFrame = () => {};
     pageTookFocus(Date.now());
     pageHolds = false;
+    passed = [];
   };
 }
 
@@ -174,6 +180,7 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
     pressedAt: Number.NEGATIVE_INFINITY,
     tabbedAt: Number.NEGATIVE_INFINITY,
     tabbedOutAt: Number.NEGATIVE_INFINITY,
+    focusedAt: Number.NEGATIVE_INFINITY,
     blurredAt: Number.NEGATIVE_INFINITY,
     keyAt: Number.NEGATIVE_INFINITY,
     doubt: null,
@@ -203,7 +210,10 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
       // A frame can say both that it gained and lost focus after the one that holds it now spoke.
       lastHeld = [...holding].at(-1) ?? lastHeld;
       leftAt = Math.max(leftAt, at);
+      passed = [...passed.slice(-3), { frame, gainedAt: channel.focusedAt }];
+      if (tabMove && admitted) admitByTab(admitted, tabMove);
     } else {
+      channel.focusedAt = at;
       // Where the Tab moved focus may not have spoken yet, or be stalled.
       const tookBack = channel.tabbedOutAt > actedAt && at - channel.blurredAt < TAKEN_BACK_MS;
       if (frame === admitted && tookBack) {
@@ -222,15 +232,19 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
 /** The window itself, or the captain by an act at `at`, put focus in `frame`. */
 export function admitFrame(frame: HTMLIFrameElement, at = Date.now()): void {
   if (!guarding) return;
-  admitted = frame;
-  const doubt = channels.get(frame)?.doubt;
-  if (doubt) doubt.until = Math.min(doubt.until, at);
-  settleDoubt(frame);
+  admit(frame, at);
   // Focus moved on from the frame that last said it held it, though its word of that is still to come.
   if (lastHeld !== frame) {
     holding.clear();
     lastHeld = null;
   }
+}
+
+function admit(frame: HTMLIFrameElement, at: number): void {
+  admitted = frame;
+  const doubt = channels.get(frame)?.doubt;
+  if (doubt) doubt.until = Math.min(doubt.until, at);
+  settleDoubt(frame);
   notePageAct(at);
 }
 
@@ -254,14 +268,36 @@ export function saysPresses(frame: HTMLIFrameElement): boolean {
   return channels.has(frame);
 }
 
-/** When the captain's act since their last one that explains focus in `frame` was: a press there, or a Tab. */
-export function moveExplained(frame: HTMLIFrameElement): number | null {
+/** Admits `frame` if an act of the captain's since their last one explains its focus: a press there, or a Tab. */
+export function explainFocus(frame: HTMLIFrameElement): boolean {
   const now = Date.now();
   const pressedAt = channels.get(frame)?.pressedAt ?? Number.NEGATIVE_INFINITY;
-  if (pressedAt > actedAt && now - pressedAt < PRESS_LIFESPAN_MS) return pressedAt;
-  if (now - tabbedAt < TAB_MS) return tabbedAt;
-  const fromTabbedAt = (admitted && channels.get(admitted)?.tabbedAt) ?? Number.NEGATIVE_INFINITY;
-  return fromTabbedAt > actedAt && now - fromTabbedAt < TAB_MS ? fromTabbedAt : null;
+  if (pressedAt > actedAt && now - pressedAt < PRESS_LIFESPAN_MS) admitFrame(frame, pressedAt);
+  else if (now - tabbedAt < TAB_MS) admitByTab(frame, { at: tabbedAt, from: null });
+  else if (admitted) {
+    const at = channels.get(admitted)?.tabbedAt ?? Number.NEGATIVE_INFINITY;
+    if (at > actedAt && now - at < TAB_MS) admitByTab(frame, { at, from: admitted });
+  }
+  return admitted === frame;
+}
+
+/**
+ * Admits the frame a Tab moved into: `frame`, which has focus, unless another gained and lost it since the Tab.
+ * Then the Tab went there, and `frame` took focus from it. The frame the Tab was pressed in does not count.
+ */
+function admitByTab(frame: HTMLIFrameElement, tab: NonNullable<typeof tabMove>): void {
+  const since = tab.at - SAME_MOMENT_MS;
+  const first = passed.find(
+    (each) => each.gainedAt >= since && each.frame !== tab.from && each.frame.isConnected,
+  );
+  if (first && first.frame !== frame) {
+    admit(first.frame, tab.at);
+    keysFrom = since;
+    return;
+  }
+  if (admitted === frame && tabMove) return;
+  admitFrame(frame, tab.at);
+  tabMove = tab;
 }
 
 /**
@@ -283,6 +319,7 @@ export function notePageAct(at: number, tab = false): void {
   actedAt = at;
   keysFrom = at;
   leftBy = null;
+  tabMove = null;
   tabbedAt = tab ? actedAt : Number.NEGATIVE_INFINITY;
 }
 

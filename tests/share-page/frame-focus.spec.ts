@@ -37,6 +37,12 @@ const HOSTILE = `<label>Name <input></label><script>
     if (key.length === 1) document.documentElement.setAttribute("data-heard-key", "");
   });
   addEventListener("message", ({ data }) => {
+    const [, after] = String(data).split("stay busy, and take after ");
+    if (!after) return;
+    for (const until = performance.now() + 1200; performance.now() < until; );
+    setTimeout(take, Number(after));
+  });
+  addEventListener("message", ({ data }) => {
     if (data !== "stay busy, and take when left") return;
     const back = setInterval(() => {
       if (document.hasFocus()) return;
@@ -116,12 +122,13 @@ test.beforeEach(async ({ page, viewport }) => {
       body:
         path === "/frame"
           ? `<!doctype html><script>${FRAME_BRIDGE_SCRIPT}</script>${HOSTILE}`
-          : `<!doctype html><html data-in-browser><button id="before">Before</button><textarea id="message"></textarea>${frame("card")}${frame("panel")}<script src="/page.js"></script>`,
+          : `<!doctype html><html data-in-browser><button id="before">Before</button><textarea id="message"></textarea>${frame("card")}${frame("panel")}${frame("other")}<script src="/page.js"></script>`,
     });
   });
   await page.goto(ORIGIN);
   await expect(field(page, "card")).toBeVisible();
   await expect(field(page, "panel")).toBeVisible();
+  await expect(field(page, "other")).toBeVisible();
 });
 
 const field = (page: Page, frame: string) => page.frameLocator(`#${frame}`).locator("input");
@@ -337,4 +344,26 @@ for (const by of ["a press", "Shift+Tab", "Tab"])
     const answer = await link(page, "card");
     // Which of them gets the waiting keys is the browser's choice; Chromium gives the card none.
     if (caught) expect(answer).toBe("card refused");
+  });
+
+// How soon after the stall the Tab lands varies, so the take is tried on both sides of it.
+for (const delay of [2, 3, 5])
+  test(`a Tab from one frame to the next vouches for no third that takes focus ${delay} ms after a stall`, async ({
+    page,
+  }) => {
+    await field(page, "card").click();
+    await focused(page).toBe("card");
+    await tell(page, "other", `stay busy, and take after ${delay}`);
+    // The page answers nothing until the stall ends, so these wait here and not in it.
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    await wait(300);
+    const waiting = [page.keyboard.press("Tab")];
+    for (const key of "noon") {
+      await wait(60);
+      waiting.push(page.keyboard.press(key));
+    }
+    await Promise.all(waiting);
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => document.activeElement?.id)).not.toBe("other");
+    expect(await link(page, "other")).toBe("other refused");
   });

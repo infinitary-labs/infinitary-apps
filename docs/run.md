@@ -507,7 +507,7 @@ While the first mate is out of reach the window reads the command's own records 
 
 ## Never paused by macOS
 
-When a Mac runs out of memory and swap, macOS may pause or end programs that allow it, and nothing resumes a paused one but the person.
+When a Mac runs out of memory and swap, macOS may pause or end programs that allow it, and macOS itself never resumes a paused one.
 An Electron app allows a pause from its start, before any of Infinitary's code runs, so a first mate short of memory and disk could stop answering every window, phone and crewmate at once.
 Once Electron is ready,
 `<app> run` and `<app> work run` withdraw that permission on a Mac (`keepServerUnpaused`,
@@ -527,6 +527,7 @@ and the server runs on as before.
 ## When the system pauses it
 
 macOS can pause a whole program by itself, as it did to a first mate while the disk was full: its state still reads running, it uses no processor time, and nothing inside it can notice.
+A server on a Mac withdraws its permission for that ("Never paused by macOS"); where the withdrawal fails, or something else pauses the server, only a program outside it can help.
 A guard outside the server (`src/core/silence/`) wakes it, and restarts it only when nothing in it runs (the captain on INF-17278: "this should only happen when we're 100% sure the app is indeed bricked").
 Every installed app starts one beside `<app> run` and beside `<app> work run`, on Mac, Linux and Windows; a window that runs its own first mate has none, since the person sits before it.
 

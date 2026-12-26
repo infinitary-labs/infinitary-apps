@@ -107,7 +107,9 @@ describe("the signed channel workflow", () => {
       "Merge batch · Browser tests (Linux; group 1/2)",
       "Merge batch · Browser tests (Linux; group 2/2)",
     ]);
-    const confirms = jobOf(verify, "linux-tests-confirm").strategy?.matrix?.group as string[];
+    const confirms: unknown = jobOf(verify, "linux-tests-confirm").strategy?.matrix?.group;
+    if (!Array.isArray(confirms))
+      throw new Error("Expected a literal list of Linux confirm groups");
     const vitest = await createVitest("test", {
       root,
       project: ["browser"],

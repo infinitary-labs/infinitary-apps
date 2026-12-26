@@ -231,8 +231,8 @@ export const placementSnapshotSchema = z.object({
     .optional(),
   /**
    * The chosen Mac was short on memory and took this start as its one task
-   * at a time (docs/routing.md, "Requirements and defaults"); absent when it
-   * had room.
+   * at a time (docs/routing.md, "One task at a time on a Mac short on
+   * memory"); absent when it had room.
    */
   oneTask: z.literal(true).optional(),
   demand: demandSchema,
@@ -600,7 +600,8 @@ function spareWait(cpu: boolean, memory: boolean, held: boolean): PlacementWait 
  * for its model and none waits only for room. Otherwise the check that
  * refused the computers that could take it but for room: its own spare
  * processing capacity or memory, a Mac short on memory that takes one task at
- * a time, or only the room set aside for other tasks that are starting. With no such computer, each computer's own reasons.
+ * a time, or only the room set aside for other tasks that are starting.
+ * With no such computer, each computer's own reasons.
  */
 export function placementWait(
   rows: readonly PlacementWaitRow[],

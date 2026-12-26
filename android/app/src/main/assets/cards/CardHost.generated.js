@@ -385687,8 +385687,8 @@ ${startersHtml()}`;
     }).optional(),
     /**
      * The chosen Mac was short on memory and took this start as its one task
-     * at a time (docs/routing.md, "Requirements and defaults"); absent when it
-     * had room.
+     * at a time (docs/routing.md, "One task at a time on a Mac short on
+     * memory"); absent when it had room.
      */
     oneTask: literal(true).optional(),
     demand: demandSchema,

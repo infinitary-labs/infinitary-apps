@@ -756,7 +756,11 @@ puts focus in a frame (`docs/ui-plugins.md`,
 so a card's or a panel's script also leaves the main message its focus,
 its caret and the keys typed next.
 A paired browser that lets a script take it gives it back (`docs/browser-door.md`, "Focus in a browser").
-That holds right after the captain's own click or key in the frame too: as focus comes back to the window's own page, as the pointer leaves the frame for the page's own content, and as focus moves on to another frame, the shell spends the user activation the click or key gave the frame (`guardFrameActivation`).
+That holds right after the captain's own click or key in the frame too:
+as focus comes back to the window's own page,
+as the pointer leaves the frame for the page's own content,
+and as focus moves on to another frame,
+the app's shell spends the user activation the click or key gave the frame (`guardFrameActivation`).
 A click focuses its frame and posts its message at once, and the two reach the shell separately, so the shell waits a few frames for the focus before it counts the gesture as not the captain's.
 A message from a document the card has replaced, or from a card the stage prepares or keeps drawn while it leaves, is refused as before.
 The window's own keys (F6, ⌘L, ⌘K) are the main process's, so a script that keeps every key it hears cannot keep the captain in its card.

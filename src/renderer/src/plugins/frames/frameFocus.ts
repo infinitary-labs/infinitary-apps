@@ -2,7 +2,13 @@ import type { MoveKey } from "@shared/keyboard";
 import { available } from "../../app/focusRecovery";
 import { hearOut } from "../../app/presses";
 import type { FrameController } from "./frameController";
-import { admitFrame, frameAdmitted, holdsAdmittedFocus } from "./framePress";
+import {
+  admitFrame,
+  admittedFrame,
+  frameAdmitted,
+  holdsAdmittedFocus,
+  provesFocus,
+} from "./framePress";
 import { GESTURE_FOCUS_FRAMES } from "./gestureFocusFrames";
 
 export { GESTURE_FOCUS_FRAMES } from "./gestureFocusFrames";
@@ -117,6 +123,9 @@ export function giveFocusBack(target: Element | null): boolean {
  */
 function giveClickedFocusBack(frame: HTMLIFrameElement): boolean {
   if (!available(frame)) return false;
+  // A page that names another frame would go on naming it, so it lets go of that one first.
+  const named = document.activeElement;
+  if (named instanceof HTMLIFrameElement && named !== frame) named.blur();
   admitFrame(frame);
   frame.contentWindow?.focus();
   if (document.activeElement !== frame) return false;
@@ -146,7 +155,9 @@ export function focusFrame(frame: HTMLIFrameElement | null): void {
 export function giveBackFrom(frame: HTMLIFrameElement, holder: HTMLElement | null): void {
   if (holder instanceof HTMLIFrameElement ? giveClickedFocusBack(holder) : giveFocusBack(holder))
     return;
-  frame.blur();
+  // The page may still name the frame it last put focus on itself, and only that one lets go.
+  const named = document.activeElement;
+  (named instanceof HTMLIFrameElement ? named : frame).blur();
 }
 
 function restsOnNothing(): boolean {
@@ -172,8 +183,7 @@ let handedFrom: HTMLIFrameElement | null = null;
 export function giveHandedFocusBack(): boolean {
   const frame = handedFrom;
   handedFrom = null;
-  // A frame whose script took focus is not given it back.
-  return frame !== null && frameAdmitted(frame) && restsOnNothing() && giveClickedFocusBack(frame);
+  return frame !== null && restsOnNothing() && giveClickedFocusBack(frame);
 }
 
 /**
@@ -197,6 +207,11 @@ export function giveHandedFocusBack(): boolean {
  * A click in the page itself is the captain's: it clears the focus off the
  * frame first, or it is a press in the page, so focus stays where the
  * click put it.
+ *
+ * A frame whose own script took focus is not given it back: in a paired
+ * browser only the frame the captain's or the window's act put focus in is.
+ * `guardFrameEntry` lets go of that frame as the page takes focus, so this
+ * guard starts before it and hears that first.
  */
 export function guardFrameFocus(): () => void {
   let pageHolds = false;
@@ -231,11 +246,14 @@ export function guardFrameFocus(): () => void {
   const focus = () => {
     pageHolds = true;
     const frame = document.activeElement;
-    const from = heldBy;
+    const from = provesFocus() ? admittedFrame() : heldBy;
     heldBy = null;
-    if (!(frame instanceof HTMLIFrameElement)) {
-      if (pressing || from === null || !restsOnNothing()) return;
-      handedFrom = from;
+    // A frame the page names though no act of the captain's or the window's holds focus in it.
+    const misnamed = frame instanceof HTMLIFrameElement && !frameAdmitted(frame) ? frame : null;
+    if (misnamed || !(frame instanceof HTMLIFrameElement)) {
+      const owed = from !== null && frameAdmitted(from);
+      if (pressing || (!misnamed && !(owed && restsOnNothing()))) return;
+      handedFrom = owed ? from : null;
     }
     if (pending !== null) return;
     // A shell's move, or the next control Tab reaches, takes focus a moment
@@ -243,8 +261,9 @@ export function guardFrameFocus(): () => void {
     // the next animation frame.
     pending = requestAnimationFrame(() => {
       pending = null;
-      if (!pageHolds || giveHandedFocusBack()) return;
-      if (!(frame instanceof HTMLIFrameElement)) return;
+      if (!pageHolds) return;
+      if (document.activeElement === misnamed) misnamed?.blur();
+      if (giveHandedFocusBack() || misnamed || !(frame instanceof HTMLIFrameElement)) return;
       if (document.activeElement !== frame || !available(frame)) return;
       // The frame element already holds the page's focus, so focusing it
       // again moves nothing: it lets go first.

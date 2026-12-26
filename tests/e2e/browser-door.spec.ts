@@ -154,7 +154,7 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
     await expect(tab.getByText(queuedNotesWords(1), { exact: true })).toBeVisible();
     await pastePictures(cardReply(tab).field, [{ name: "harbour.png" }]);
     await expect(cardReply(tab).pictures).toHaveCount(1);
-    // Focus coming back from a card's page must raise no error, with or without Web Share.
+    // Focus coming back from a card's page must raise no error.
     expect(pageErrors).toEqual([]);
     // With a note waiting, the choices are drawn beside the reply, outside the card's own region.
     await shownEntry(tab)

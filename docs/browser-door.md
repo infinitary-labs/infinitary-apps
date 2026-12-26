@@ -249,8 +249,12 @@ A frame counts as holding focus only when the captain pressed in it, when Tab mo
 Each press or Tab explains one move.
 A frame's bridge says its presses on a channel it hands the window with its first message, before any other script of the document runs,
 so a script cannot speak on it.
+It says there too when its window gains and loses focus, because Chromium goes on naming a frame the window put focus on after focus moved into another (`docs/keyboard.md`, "Cards and frames").
 
+- The window's own move is a `focus()` on the frame element, from wherever in the window it comes, and says itself that it was one: Firefox tells the page nothing of it.
+- A Tab that stays in the page, or in the frame it was pressed in, has made its move.
 - Focus a script takes goes back to what had it, once the frame has said which presses it began or a second has passed.
+  A frame that already took focus, or still owes an answer, gets a tenth of that.
 - A frame that takes focus while the captain types, or from another frame, may have read a key.
   Nothing it asks for counts until its next document, even after a press in it.
 
@@ -260,9 +264,13 @@ What remains:
   While the captain types, nothing that frame then asks for opens.
   A single first key after two seconds without typing can land there uncounted.
 - A screen reader that moves focus into a frame with no press and no Tab is sent back; F6 and Tab reach every frame.
-- Where the browser has no Web Share, such as Chromium on Linux and Firefox, the window cannot spend a press made in a frame, and this guard alone keeps the rule.
+- A script that takes focus again and again, and keeps its page busy each time, can still catch keys, up to a tenth of a second at a time.
+- In Chromium before version 158, after the window's own move into a frame, focus another frame takes is seen only once that frame speaks.
 
-`frameEntry.bounded.test.ts` checks the rule over every order of five acts,
+The app's other guard, `guardFrameActivation`, does not run in a browser.
+It spends the captain's click so no frame can use it, but there the page opens links itself, which the browser's popup blocker allows only while that click is unspent.
+
+`frameEntry.bounded.test.ts` checks the rule over every order of four acts, in a page that hears what Chromium tells it and one that hears what Firefox does,
 `tests/share-page/frame-focus.spec.ts` in Chromium, Firefox and WebKit,
 and `tests/e2e/browser-door-focus.spec.ts` with a card in a paired tab.
 

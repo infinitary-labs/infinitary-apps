@@ -34,6 +34,7 @@
  * window's own gates.
  */
 
+import { IN_BROWSER_ATTRIBUTE } from "@shared/platform";
 import { giveFocusBack } from "./frameFocus";
 
 /** How long Chromium counts a click or key as the captain's (its transient activation's lifespan). */
@@ -51,11 +52,10 @@ let spentAt: number | null = null;
  * data always fails that validation with TypeError, before any browser or
  * OS share request. The app enables WebShare before its renderers start.
  * Unlike the refused window.open this replaces, it never waits for main.
- * Does nothing while the page holds none, or in a paired browser without
- * Web Share, such as Chromium on Linux (docs/browser-door.md, "Frames").
+ * Does nothing while the page holds none.
  */
 function spend(): void {
-  if (!pageActive() || typeof navigator.share !== "function") return;
+  if (!pageActive()) return;
   spentAt = performance.now();
   void navigator.share({}).catch(() => {
     // Expected: empty data cannot open a share sheet.
@@ -89,8 +89,13 @@ function focusNotice(event: MessageEvent): boolean | null {
  * window's own page, while a frame holds focus each time the pointer moves
  * over the page's own content, and each time focus moves from one frame to
  * another.
+ *
+ * Never in a paired browser: there the page opens a link itself, which the
+ * browser's popup blocker allows only while the captain's click is unspent,
+ * and `guardFrameEntry` gives back focus a script takes.
  */
 export function guardFrameActivation(): () => void {
+  if (document.documentElement.hasAttribute(IN_BROWSER_ATTRIBUTE)) return () => {};
   // The frame the page last saw holding focus, or null while the page held it.
   let holder: HTMLIFrameElement | null = null;
   // Frames focus left for another frame, and when.

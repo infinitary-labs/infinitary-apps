@@ -6,7 +6,9 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody, cardBodyElement } from "./frames";
 import { launchApp } from "./launch";
 import { pairTab } from "./pairedBrowser";
+import { panelHeaderButton } from "./panelCards";
 import { promptInput } from "./prompt";
+import { expandDock, nowFrame } from "./rails";
 import { shownCard, shownEntry } from "./stack";
 import { focusOn } from "./windowKeys";
 
@@ -17,7 +19,8 @@ import { focusOn } from "./windowKeys";
  * typing to the message box: the script takes focus again and again, and
  * each time clicks its own link and its words for the message box, and steps
  * past its last question to the card's default button. None of it happens,
- * and the captain's own press in the card still counts.
+ * and the captain's own press in the card still counts, also after the window
+ * itself put focus in a panel, which Chromium then goes on naming.
  */
 
 const TITLE = "Pick the berth for the ferry";
@@ -78,7 +81,7 @@ test("a card's script in a paired browser takes no keys, opens no link and write
     browser = await chromium.launch({
       args: ["--disable-blink-features=BlockingFocusWithoutUserActivation"],
     });
-    const context = await browser.newContext();
+    const context = await browser.newContext({ viewport: { width: 1800, height: 1100 } });
     const tab = await context.newPage();
     const opened: string[] = [];
     context.on("page", (each) => opened.push(each.url()));
@@ -108,6 +111,13 @@ test("a card's script in a paired browser takes no keys, opens no link and write
     await body.getByText("East", { exact: true }).click();
     await expect(body.getByRole("radio", { name: "East" })).toBeChecked();
     await expect(cardBodyElement(tab, TITLE)).toBeFocused();
+
+    await context.route("https://example.com/**", (route) => route.fulfill({ body: "Berths" }));
+    await expandDock(tab, "now");
+    await panelHeaderButton(tab, "now", "search").click();
+    await expect(nowFrame(tab).locator("[data-now-query]")).toBeFocused();
+    await body.getByRole("link", { name: "Berth map" }).click();
+    await expect.poll(() => opened.length).toBe(1);
   } finally {
     await browser?.close();
     await launched.close();

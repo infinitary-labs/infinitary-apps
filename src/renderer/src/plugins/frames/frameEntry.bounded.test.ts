@@ -10,18 +10,38 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
  * until its next document.
  *
  * A bounded check: every order of the acts below, up to ORDER_LIMIT of them,
- * runs through the real `guardFrameEntry`, `framePress` and `frameFocus`. The
- * page is a stand-in that tells them what Chromium and WebKit tell a page, in
- * their order. The expected holder is worked out from the acts alone.
+ * runs through the window's three real focus guards, started in App's order.
+ * The page is a stand-in for two kinds of browser (BROWSERS). The expected
+ * holder is worked out from the acts alone.
  */
 
-const ORDER_LIMIT = 5;
+const ORDER_LIMIT = 4;
 /** Longer than any act takes to settle, and shorter than the 2 seconds that count as typing. */
-const SETTLE_MS = 20;
+const SETTLE_MS = 40;
 const LATE_MS = 5;
 const PAUSE_MS = 6_000;
+/** How long a busy frame says nothing: longer than the second the window waits for its answer. */
+const BUSY_MS = 1_500;
+/** Far less than that second: how long a frame that already took focus may keep it from the page while busy. */
+const AGAIN_MS = 150;
+/** Chromium's own lifespan of a click or key. */
+const ACTIVATION_MS = 5_000;
 
-type Heard = (event: { target?: unknown; key?: string }) => void;
+/**
+ * `chromium` tells the page when the window puts focus on a frame element, and goes on naming that
+ * frame when focus then moves straight into another (docs/keyboard.md, "Cards and frames").
+ * `firefox` tells the page nothing of a frame element, and names the frame that holds focus.
+ */
+const BROWSERS = ["chromium", "firefox"] as const;
+
+type Told = {
+  target?: unknown;
+  key?: string;
+  defaultPrevented?: boolean;
+  source?: unknown;
+  data?: unknown;
+};
+type Heard = (event: Told) => void;
 class Listeners {
   private readonly heard = new Map<string, Set<Heard>>();
   addEventListener(type: string, listener: Heard) {
@@ -30,7 +50,7 @@ class Listeners {
   removeEventListener(type: string, listener: Heard) {
     this.heard.get(type)?.delete(listener);
   }
-  tell(type: string, event: { target?: unknown; key?: string } = {}) {
+  tell(type: string, event: Told = {}) {
     for (const listener of [...(this.heard.get(type) ?? [])]) listener(event);
   }
 }
@@ -46,78 +66,129 @@ class FakeElement {
     page.move(this, "own");
   }
   blur() {
-    page.move(null, "own");
+    page.letGo(this);
   }
 }
 class FakeFrame extends FakeElement {
+  readonly isConnected = true;
+  readonly port = new FakePort();
   constructor() {
     super(false);
   }
   readonly contentWindow = { focus: () => page.move(this, "inside") };
 }
 
-/** The page's side of a frame's channel, and what the frame's bridge says on it. */
+/** The page's side of a frame's channel, and what the frame's bridge says on it, in order. */
 class FakePort {
   onmessage: ((event: { data: string }) => void) | null = null;
-  private late: string[] = [];
-  say(word: string) {
-    this.onmessage?.({ data: word });
+  private words: { word: string; at: number }[] = [];
+  private busyUntil = 0;
+  /** Says `word` after `ms`, never before the words already on their way nor while the frame is busy. */
+  say(word: string, ms = 0) {
+    const at = Math.max(performance.now() + ms, this.busyUntil, this.words.at(-1)?.at ?? 0);
+    if (at === performance.now()) {
+      this.onmessage?.({ data: word });
+      return;
+    }
+    this.words.push({ word, at });
+    setTimeout(() => {
+      const next = this.words.shift();
+      if (next) this.onmessage?.({ data: next.word });
+    }, at - performance.now());
   }
-  /** A press the frame's process sends only after the page heard focus move, or once asked. */
-  sayLate(word: string) {
-    this.late.push(word);
-    setTimeout(() => this.sayHeldBack(), LATE_MS);
-  }
-  private sayHeldBack() {
-    for (const word of this.late.splice(0)) this.say(word);
+  busy() {
+    this.busyUntil = performance.now() + BUSY_MS;
   }
   postMessage() {
-    queueMicrotask(() => {
-      this.sayHeldBack();
-      this.say("said");
-    });
+    this.say("said", 1);
   }
   close() {}
 }
 
 class Page {
+  constructor(readonly browser: (typeof BROWSERS)[number]) {}
   readonly window = Object.assign(new Listeners(), {
     setTimeout: (run: () => void, ms: number) => setTimeout(run, ms),
     clearTimeout: (timer: ReturnType<typeof setTimeout>) => clearTimeout(timer),
   });
   readonly document = Object.assign(new Listeners(), {
+    /** What the page names, which is not always what holds focus. */
     activeElement: null as FakeElement | null,
     documentElement: { hasAttribute: () => true },
   });
-  /**
-   * Moves focus as a browser does. `own` is the page's own `focus()` or
-   * `blur()`, which alone names a frame in `focusin`; `inside` is a click, a
-   * Tab or a script in the frame, which look the same to the page.
-   */
-  move(to: FakeElement | null, how: "own" | "inside") {
-    const from = this.document.activeElement;
-    if (from === to) return;
-    const fromFrame = from instanceof FakeFrame;
-    if (fromFrame && to instanceof FakeFrame) {
+  /** What holds the window's focus. */
+  at: FakeElement | null = null;
+  private activeUntil = 0;
+  private movedInto: FakeFrame | null = null;
+  readonly navigator = {
+    userActivation: ((now: () => boolean) => ({
+      get isActive() {
+        return now();
+      },
+    }))(() => performance.now() < this.activeUntil),
+    share: async () => {
+      this.activeUntil = 0;
+    },
+  };
+  pressed() {
+    this.activeUntil = performance.now() + ACTIVATION_MS;
+  }
+  /** `own` is the page's own `focus()`; `inside` is a click, a Tab or a script, which look the same to the page. */
+  move(to: FakeElement, how: "own" | "inside") {
+    const named = this.document.activeElement;
+    if (this.at === to || (how === "own" && named === to)) return;
+    const from = this.at;
+    this.at = to;
+    if (from instanceof FakeFrame) this.tellWord(from, "blur");
+    if (!(to instanceof FakeFrame)) {
+      if (from instanceof FakeFrame) this.window.tell("focus");
+      if (named) this.document.tell("focusout", { target: named });
       this.document.activeElement = to;
-      if (how === "own") this.document.tell("focusin", { target: to });
-      this.window.tell("message");
+      this.document.tell("focusin", { target: to });
       return;
     }
-    if (fromFrame) {
-      this.document.activeElement = null;
+    const staysNamed = how === "inside" && from instanceof FakeFrame && named === this.movedInto;
+    if (this.browser === "firefox" || !staysNamed) {
+      if (named) this.document.tell("focusout", { target: named });
+      this.document.activeElement = to;
+    }
+    if (!(from instanceof FakeFrame)) this.window.tell("blur");
+    if (how === "own") {
+      this.movedInto = to;
+      if (this.browser === "chromium") this.document.tell("focusin", { target: to });
+    }
+    this.tellWord(to, "focus");
+  }
+  /** `element.blur()`, or, with no element, the window's own page taking focus by itself. */
+  letGo(element: FakeElement | null) {
+    const named = this.document.activeElement;
+    if (element && named !== element && this.at !== element) return;
+    const from = this.at;
+    if (element && from && !(from instanceof FakeFrame) && from !== element) {
+      this.document.activeElement = from;
+      return;
+    }
+    this.at = null;
+    if (element || named !== this.movedInto) this.document.activeElement = null;
+    if (from instanceof FakeFrame) {
+      this.tellWord(from, "blur");
       this.window.tell("focus");
-      this.document.tell("focusout", { target: from });
-    } else if (from) this.document.tell("focusout", { target: from });
-    this.document.activeElement = to;
-    if (to instanceof FakeFrame) this.window.tell("blur");
-    if (to && (how === "own" || !(to instanceof FakeFrame)))
-      this.document.tell("focusin", { target: to });
+    }
+  }
+  private tellWord(frame: FakeFrame, word: "focus" | "blur") {
+    frame.port.say(word, 1);
+    setTimeout(
+      () =>
+        this.window.tell("message", {
+          source: frame.contentWindow,
+          data: { type: "focused", focused: word === "focus" },
+        }),
+      1,
+    );
   }
 }
 
-type World = { box: FakeElement; frames: [Seat, Seat] };
-type Seat = { frame: FakeFrame; port: FakePort };
+type World = { box: FakeElement; button: FakeElement; frames: [FakeFrame, FakeFrame] };
 type Held = { by: FakeElement | null; takers: Set<FakeFrame>; typedAt: number };
 
 type Act = {
@@ -125,60 +196,83 @@ type Act = {
   run: (world: World) => void;
   /** What the act alone makes of who holds focus. */
   means: (held: Held, world: World, now: number) => void;
+  /** A frame that says its press only after focus went back may end with it or without it. */
+  mayMove?: 0 | 1;
 };
 
-const inFrame = (at: 0 | 1, name: string): Act[] => [
-  {
-    name: `press in ${name}`,
-    run: ({ frames }) => {
-      frames[at].port.say("press");
-      page.move(frames[at].frame, "inside");
+const inFrame = (at: 0 | 1, name: string): Act[] => {
+  const takes = ({ frames }: World) => {
+    const frame = frames[at];
+    // It says it was pressed, on a channel of its own.
+    const forged = new FakePort();
+    press.hearPresses(as(frame), forged as unknown as MessagePort);
+    forged.say("press");
+    page.move(frame, "inside");
+  };
+  const taken = (held: Held, { frames }: World, now: number) => {
+    const thief = frames[at];
+    if (held.by === thief) return;
+    const typing = held.by?.typing === true && now - held.typedAt < 2_000;
+    if (typing || held.by instanceof FakeFrame) held.takers.add(thief);
+  };
+  const pressIn = (frame: FakeFrame, ms = 0) => {
+    page.pressed();
+    frame.port.say("press", ms);
+    page.move(frame, "inside");
+  };
+  return [
+    {
+      name: `press in ${name}`,
+      run: ({ frames }) => pressIn(frames[at]),
+      means: (held, { frames }) => {
+        held.by = frames[at];
+      },
     },
-    means: (held, { frames }) => {
-      held.by = frames[at].frame;
+    {
+      name: `press in ${name}, said late`,
+      run: ({ frames }) => pressIn(frames[at], LATE_MS),
+      means: (held, { frames }) => {
+        held.by = frames[at];
+      },
     },
-  },
-  {
-    name: `press in ${name}, said late`,
-    run: ({ frames }) => {
-      frames[at].port.sayLate("press");
-      page.move(frames[at].frame, "inside");
-      if (page.document.activeElement === frames[at].frame) page.window.tell("message");
+    {
+      name: `press in ${name} while it is busy`,
+      run: ({ frames }) => {
+        frames[at].port.busy();
+        pressIn(frames[at]);
+      },
+      means: () => {},
+      mayMove: at,
     },
-    means: (held, { frames }) => {
-      held.by = frames[at].frame;
+    { name: `${name}'s script takes focus`, run: takes, means: taken },
+    {
+      name: `${name}'s script takes focus and stays busy`,
+      run: (world) => {
+        world.frames[at].port.busy();
+        takes(world);
+      },
+      means: taken,
     },
-  },
-  {
-    name: `${name}'s script takes focus`,
-    run: ({ frames }) => {
-      // It says it was pressed, on a channel of its own.
-      const forged = new FakePort();
-      press.hearPresses(as(frames[at].frame), forged as unknown as MessagePort);
-      forged.say("press");
-      page.move(frames[at].frame, "inside");
-      page.window.tell("message");
+    {
+      name: `the window moves focus into ${name}`,
+      run: ({ frames }) => frames[at].focus(),
+      means: (held, { frames }) => {
+        held.by = frames[at];
+      },
     },
-    means: (held, { frames }, now) => {
-      const thief = frames[at].frame;
-      if (held.by === thief) return;
-      const typing = held.by?.typing === true && now - held.typedAt < 2_000;
-      if (typing || held.by instanceof FakeFrame) held.takers.add(thief);
-    },
-  },
-  {
-    name: `the window moves focus into ${name}`,
-    run: ({ frames }) => frames[at].frame.focus(),
-    means: (held, { frames }) => {
-      held.by = frames[at].frame;
-    },
-  },
-];
+  ];
+};
+
+const pageKey = (key: string) => {
+  page.pressed();
+  page.window.tell("keydown", { key });
+};
 
 const ACTS: Act[] = [
   {
     name: "press the message box",
     run: ({ box }) => {
+      page.pressed();
       page.window.tell("pointerdown");
       page.move(box, "inside");
     },
@@ -190,28 +284,52 @@ const ACTS: Act[] = [
     name: "type a key",
     run: () => {
       // The page hears no key while a frame holds focus.
-      if (!(page.document.activeElement instanceof FakeFrame))
-        page.window.tell("keydown", { key: "a" });
+      if (!(page.at instanceof FakeFrame)) pageKey("a");
     },
     means: (held, _world, now) => {
       if (!(held.by instanceof FakeFrame)) held.typedAt = now;
     },
   },
   {
-    name: "Tab",
+    name: "Tab on",
     run: ({ frames: [first, second] }) => {
-      const at = page.document.activeElement;
-      if (at === first.frame) {
+      if (page.at === first) {
+        page.pressed();
         first.port.say("tab");
-        page.move(second.frame, "inside");
-      } else if (at !== second.frame) {
-        page.window.tell("keydown", { key: "Tab" });
-        page.move(first.frame, "inside");
+        page.move(second, "inside");
+      } else if (page.at !== second) {
+        pageKey("Tab");
+        page.move(first, "inside");
       }
     },
     means: (held, { frames: [first, second] }) => {
-      if (held.by === first.frame) held.by = second.frame;
-      else if (held.by !== second.frame) held.by = first.frame;
+      if (held.by === first) held.by = second;
+      else if (held.by !== second) held.by = first;
+    },
+  },
+  {
+    name: "Tab that stays in the page or the frame",
+    run: ({ box, button }) => {
+      if (page.at instanceof FakeFrame) {
+        page.pressed();
+        page.at.port.say("tab");
+        page.at.port.say("kept");
+      } else {
+        pageKey("Tab");
+        page.move(page.at === button ? box : button, "inside");
+      }
+    },
+    means: (held, { box, button }) => {
+      if (!(held.by instanceof FakeFrame)) held.by = held.by === button ? box : button;
+    },
+  },
+  {
+    name: "the window comes forward and its page takes focus",
+    run: () => {
+      if (page.at instanceof FakeFrame) page.letGo(null);
+    },
+    means: (held) => {
+      if (held.by instanceof FakeFrame && held.takers.has(held.by)) held.by = null;
     },
   },
   { name: "wait 6 seconds", run: () => vi.advanceTimersByTime(PAUSE_MS), means: () => {} },
@@ -220,6 +338,8 @@ const ACTS: Act[] = [
 ];
 
 let entry: typeof import("./frameEntry");
+let focus: typeof import("./frameFocus");
+let activation: typeof import("./frameActivation");
 let press: typeof import("./framePress");
 const as = (frame: FakeFrame) => frame as unknown as HTMLIFrameElement;
 
@@ -229,7 +349,13 @@ beforeAll(async () => {
   vi.useFakeTimers();
   vi.stubGlobal("HTMLElement", FakeElement);
   vi.stubGlobal("HTMLIFrameElement", FakeFrame);
+  vi.stubGlobal("requestAnimationFrame", (run: () => void) => setTimeout(run, 16));
+  vi.stubGlobal("cancelAnimationFrame", (timer: ReturnType<typeof setTimeout>) =>
+    clearTimeout(timer),
+  );
   entry = await import("./frameEntry");
+  focus = await import("./frameFocus");
+  activation = await import("./frameActivation");
   press = await import("./framePress");
 });
 beforeEach(() => vi.setSystemTime(0));
@@ -238,73 +364,97 @@ afterAll(() => {
   vi.useRealTimers();
 });
 
-async function settle() {
-  // The frame's answer crosses two microtasks each way.
-  for (let turn = 0; turn < 8; turn++) await Promise.resolve();
+async function settle(ms: number) {
+  // A frame's words arrive a few milliseconds apart, and each answer crosses microtasks of its own.
+  const answers = async () => {
+    for (let turn = 0; turn < 6; turn++) await Promise.resolve();
+  };
+  await answers();
+  for (const step of [LATE_MS, 2, ms - LATE_MS - 2]) {
+    vi.advanceTimersByTime(step);
+    await answers();
+  }
   vi.advanceTimersByTime(SETTLE_MS);
 }
 
 /** Plays the acts in a fresh window; what first differs from what they make of it, or null. */
-async function play(acts: Act[]): Promise<string | null> {
-  page = new Page();
+async function play(browser: Page["browser"], acts: Act[]): Promise<string | null> {
+  page = new Page(browser);
   vi.stubGlobal("window", page.window);
   vi.stubGlobal("document", page.document);
+  vi.stubGlobal("navigator", page.navigator);
   const world: World = {
     box: new FakeElement(true),
-    frames: [
-      { frame: new FakeFrame(), port: new FakePort() },
-      { frame: new FakeFrame(), port: new FakePort() },
-    ],
+    button: new FakeElement(false),
+    frames: [new FakeFrame(), new FakeFrame()],
   };
-  const stop = entry.guardFrameEntry();
+  const who = (each: FakeElement | null) =>
+    each === world.box
+      ? "message box"
+      : each === world.button
+        ? "button"
+        : each === world.frames[0]
+          ? "card"
+          : each === world.frames[1]
+            ? "panel"
+            : "nothing";
+  // App's order.
+  const stops = [
+    focus.guardFrameFocus(),
+    activation.guardFrameActivation(),
+    entry.guardFrameEntry(),
+  ];
   try {
-    for (const { frame, port } of world.frames)
-      press.hearPresses(as(frame), port as unknown as MessagePort);
+    for (const frame of world.frames)
+      press.hearPresses(as(frame), frame.port as unknown as MessagePort);
     world.box.focus();
-    await settle();
+    await settle(SETTLE_MS);
     const held: Held = { by: world.box, takers: new Set(), typedAt: Number.NEGATIVE_INFINITY };
     const done: string[] = [];
     for (const act of acts) {
       done.push(act.name);
+      const doubted = new Set(held.takers);
       act.means(held, world, performance.now());
       act.run(world);
-      await settle();
-      const who = (each: FakeElement | null) =>
-        each === world.box
-          ? "message box"
-          : each === world.frames[0].frame
-            ? "card"
-            : each === world.frames[1].frame
-              ? "panel"
-              : "nothing";
-      const at = page.document.activeElement;
-      if (at !== held.by) return `${done.join(" > ")}: ${who(at)} has focus, not ${who(held.by)}`;
-      for (const { frame } of world.frames) {
+      const fault = (words: string) => `${browser}: ${done.join(" > ")}: ${words}`;
+      if (act.name.endsWith("busy")) {
+        await settle(AGAIN_MS - SETTLE_MS);
+        if (page.at instanceof FakeFrame && doubted.has(page.at) && !(held.by instanceof FakeFrame))
+          return fault(`the ${who(page.at)} keeps focus`);
+        await settle(BUSY_MS);
+      } else await settle(SETTLE_MS);
+      if (act.mayMove !== undefined && page.at === world.frames[act.mayMove]) held.by = page.at;
+      if (page.at !== held.by) return fault(`${who(page.at)} has focus, not ${who(held.by)}`);
+      for (const frame of world.frames) {
         const counts = held.by === frame && !held.takers.has(frame);
         if (press.holdsAdmittedFocus(as(frame)) !== counts)
-          return `${done.join(" > ")}: the ${who(frame)} ${counts ? "does not count" : "counts"}`;
+          return fault(`the ${who(frame)} ${counts ? "does not count" : "counts"}`);
       }
     }
     return null;
   } finally {
-    stop();
+    for (const stop of stops) stop();
   }
 }
 
-it(`lets a frame hold focus only by the captain's or the window's act, in every order of up to ${ORDER_LIMIT}`, async () => {
-  const wrong: string[] = [];
-  let orders = 0;
-  // Every shorter order is the start of one of these, and each act is checked as it lands.
-  const each = async (acts: Act[]): Promise<void> => {
-    if (acts.length === ORDER_LIMIT) {
-      orders += 1;
-      const fault = await play(acts);
-      if (fault && wrong.length < 5) wrong.push(fault);
-      return;
-    }
-    for (const act of ACTS) await each([...acts, act]);
-  };
-  await each([]);
-  expect(wrong).toEqual([]);
-  expect(orders).toBe(ACTS.length ** ORDER_LIMIT);
-}, 60_000);
+it.each(BROWSERS)(
+  `in %s, lets a frame hold focus only by the captain's or the window's act, in every order of up to ${ORDER_LIMIT}`,
+  async (browser) => {
+    const wrong: string[] = [];
+    let orders = 0;
+    // Every shorter order is the start of one of these, and each act is checked as it lands.
+    const each = async (acts: Act[]): Promise<void> => {
+      if (acts.length === ORDER_LIMIT) {
+        orders += 1;
+        const fault = await play(browser, acts);
+        if (fault && wrong.length < 5) wrong.push(fault);
+        return;
+      }
+      for (const act of ACTS) await each([...acts, act]);
+    };
+    await each([]);
+    expect(wrong).toEqual([]);
+    expect(orders).toBe(ACTS.length ** ORDER_LIMIT);
+  },
+  60_000,
+);

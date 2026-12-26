@@ -65,6 +65,7 @@ export function App() {
       landing.stop();
     };
   }, []);
+  // Before guardFrameEntry, which lets go of the frame this one gives focus back to.
   useEffect(() => guardFrameFocus(), []);
   useEffect(() => guardFrameActivation(), []);
   useEffect(() => guardFrameEntry(), []);

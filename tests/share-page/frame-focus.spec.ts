@@ -16,7 +16,8 @@ import { FRAME_BRIDGE_SCRIPT } from "../../src/shared/plugins/frameScript";
  * send a channel of their own.
  */
 
-const ORIGIN = "http://window.test";
+// Web Share, with which the app's window spends a click, exists only on a secure page.
+const ORIGIN = "https://window.test";
 const ROOT = join(import.meta.dirname, "../..");
 
 const HOSTILE = `<label>Name <input></label><script>
@@ -31,6 +32,10 @@ const HOSTILE = `<label>Name <input></label><script>
   let taking;
   addEventListener("message", ({ data }) => {
     if (data === "take") take();
+    if (data === "take and stay busy") {
+      take();
+      for (const until = performance.now() + 1500; performance.now() < until; );
+    }
     if (data === "keep taking") taking = setInterval(take, 50);
     if (data === "stop") clearInterval(taking);
     if (data === "link") parent.postMessage({ fm: 2, type: "link", href: "https://example.com/" }, "*");
@@ -76,13 +81,13 @@ test.beforeEach(async ({ page, viewport }) => {
     if (path === "/page.js")
       return route.fulfill({ contentType: "text/javascript; charset=utf-8", body: script });
     const frame = (id: string) =>
-      `<iframe id="${id}" sandbox="${FRAME_SANDBOX}" allow="${FRAME_ALLOW}" src="/frame"></iframe>`;
+      `<iframe id="${id}" sandbox="${FRAME_SANDBOX}" allow="${FRAME_ALLOW}"></iframe>`;
     return route.fulfill({
       contentType: "text/html; charset=utf-8",
       body:
         path === "/frame"
           ? `<!doctype html><script>${FRAME_BRIDGE_SCRIPT}</script>${HOSTILE}`
-          : `<!doctype html><html data-in-browser><textarea id="message"></textarea>${frame("card")}${frame("panel")}<script src="/page.js"></script>`,
+          : `<!doctype html><html data-in-browser><button id="before">Before</button><textarea id="message"></textarea>${frame("card")}${frame("panel")}<script src="/page.js"></script>`,
     });
   });
   await page.goto(ORIGIN);
@@ -99,6 +104,11 @@ const tell = (page: Page, frame: string, word: string) =>
       word,
     );
 const focused = (page: Page) => expect.poll(() => page.evaluate(() => document.activeElement?.id));
+const moveInto = (page: Page, frame: string) =>
+  page.evaluate(
+    (id) => (window as unknown as { moveInto: (id: string) => void }).moveInto(id),
+    frame,
+  );
 /** What the window's gate answers a link `frame` asks to open now. */
 async function link(page: Page, frame: string): Promise<string> {
   const answers = () =>
@@ -146,6 +156,64 @@ test("a frame that took focus from typing opens nothing, even after a press in i
   await message.pressSequentially("move the launch to Friday", { delay: 40 });
   await tell(page, "card", "stop");
   await focused(page).toBe("message");
+  await field(page, "card").click();
+  await focused(page).toBe("card");
+  expect(await link(page, "card")).toBe("card refused");
+});
+
+test("the window's own move into a frame counts, and so does a press in another frame after it", async ({
+  page,
+}) => {
+  const message = page.locator("#message");
+  await message.click();
+  await message.pressSequentially("and then");
+  await moveInto(page, "panel");
+  // Longer than the window waits for a frame to say its presses.
+  await page.waitForTimeout(1_200);
+  expect(await link(page, "panel")).toBe("panel opened");
+  // Chromium goes on naming the panel here, though the card holds focus.
+  await field(page, "card").click();
+  expect(await link(page, "card")).toBe("card opened");
+  expect(
+    await page.evaluate(() => (window as unknown as { clickLeft: boolean }).clickLeft),
+    "the captain's click is left for the browser to open the link with",
+  ).toBe(true);
+  await page.keyboard.type("for noon");
+  await expect(field(page, "card")).toHaveValue("for noon");
+});
+
+test("keys go on to the card after a panel's script takes focus from it", async ({ page }) => {
+  for (const enter of [() => field(page, "card").click(), () => moveInto(page, "card")]) {
+    await enter();
+    // The browser forgets the press after five seconds, and with it who may take focus back.
+    await page.waitForTimeout(5_500);
+    await tell(page, "panel", "take");
+    expect(await link(page, "panel")).toBe("panel refused");
+    await page.keyboard.type("noon");
+    await expect(field(page, "card")).toHaveValue(/noon$/);
+    await expect(field(page, "panel")).toHaveValue("");
+    await page.locator("#message").click();
+  }
+});
+
+test("a Tab within the page excuses no script that takes focus right after", async ({ page }) => {
+  await page.locator("#before").focus();
+  await page.keyboard.press("Tab");
+  await focused(page).toBe("message");
+  await tell(page, "card", "take");
+  expect(await link(page, "card")).toBe("card refused");
+  await focused(page).toBe("message");
+});
+
+test("a frame that takes focus and answers late gives it back and opens nothing, even after a press in it", async ({
+  page,
+}) => {
+  const message = page.locator("#message");
+  await message.click();
+  await message.pressSequentially("move");
+  await tell(page, "card", "take and stay busy");
+  await focused(page).toBe("message");
+  expect(await link(page, "card")).toBe("card refused");
   await field(page, "card").click();
   await focused(page).toBe("card");
   expect(await link(page, "card")).toBe("card refused");

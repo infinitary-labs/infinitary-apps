@@ -10,8 +10,8 @@ import SwiftUI
     private var bodies: [String: CardWebHost] = [:]
     private var strips: [String: CardWebHost] = [:]
 
-    /// Who a card's body is: a revision draws a new body, so its offer is part of it.
-    static func key(_ card: PhoneCard) -> String { "\(card.id):\(card.offerID ?? card.body)" }
+    /// Who a card's body is: a revision draws a new body, so what its face draws is part of it.
+    static func key(_ card: PhoneCard) -> String { "\(card.id):\(card.faceID)" }
 
     /// The card's body, made with `make` the first time. One whose page stopped while it waited beside the shown card,
     /// such as one the phone reclaimed, is made again, so it loads again without showing an error.

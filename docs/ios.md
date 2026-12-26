@@ -487,7 +487,12 @@ A bring's card likewise leaves Bring into Secrets off its back, beside its tick 
 The body's web view stays on the hidden face through the turn, never rebuilt, and the hidden face takes no touches and is out of the accessibility tree.
 A reply that lands while the face shows lights the line and never turns the card; a send from either side turns it to show the new line.
 A revision never turns the card either (INF-2565, the captain: "i don't think we should auto flip").
-A new offer builds the card's pane again to draw its new body, so the stage keeps each card's side, read count and the offer its face last showed (`PhoneCardSide`), and a pane built while its back shows starts on its back.
+A new offer,
+or an author's own story joining or changing on someone else's merge card (`theirs.story`),
+builds the card's pane again to draw its new body (`PhoneCard.faceID`),
+so the stage keeps each card's side,
+read count and the offer its face last showed (`PhoneCardSide`),
+and a pane built while its back shows starts on its back.
 A revision that came while the back showed puts a dot on Card's chevron, with the value `updated`, until Card turns the card to its face.
 The thread shows each message as the Mac's does: who wrote it (you, crew, mate or app) in its color, its time, its words, and a captain's settings folded on one line, then a working line while its author is at work.
 The thread's words (the count, `1 new`, Card, `updated`) are the Mac's own, from `src/renderer/src/cards/threadWords.ts`.

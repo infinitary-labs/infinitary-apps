@@ -26,13 +26,13 @@ enum PhoneSwipeThrowTarget {
     case putAside(label: String)
 }
 
-/// Slot in Home's deck: carries the same `id:offer:isPast` identity as `PhoneCardRowSlot` so a card revision
+/// Slot in Home's deck: carries the same `id:faceID:isPast` identity as `PhoneCardRowSlot` so a card revision
 /// rebuilds its pane with a fresh body host (INF-2565). INF-11143: the depth is not part of it, so the card drawn
 /// underneath as a real pane is the same view once it comes up.
 struct PhoneCardDeckSlot: Identifiable {
     let card: PhoneCard
     let depth: Int
-    var id: String { "\(card.id):\(card.offerID ?? card.body):\(card.isPast)" }
+    var id: String { "\(card.id):\(card.faceID):\(card.isPast)" }
 }
 
 /// Bridges the shown `PhoneCardPane` with `PhoneCards`'s deck controller so the deck reads live form state,

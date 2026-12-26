@@ -129,6 +129,35 @@ describe("someone else's own story on a card", () => {
     expect(stories.draw(long, theirs, redraw).body).toBe(long.body);
   });
 
+  // Intent: the same plan: "Desktop, iPhone, iPad and Android draw it alike". The iPhone app keeps
+  // a drawn body under one offer, so a story joining or changing there is seen only by its name.
+  it("names the story the body draws, another name for each one it can draw", async () => {
+    const { stories, keep } = arrange();
+    const mark = { handle: "octo-crew", host: "github.com", request: "pull" } as const;
+    const marked = { ...card(), theirs: mark } as Card;
+    const first = (await keep(stories))?.ref.file as string;
+    const edited = authorDescription("github", { unfinished: ["Nothing is left."] });
+    const second = (await keep(stories, { description: edited }))?.ref.file as string;
+    const named = (file: string, patch: { earlier?: boolean; handle?: string } = {}) =>
+      stories.draw(marked, { handle: "octo-crew", file, earlier: false, ...patch }, redraw).theirs
+        ?.story;
+    const names = [
+      named(first),
+      named(second),
+      named(first, { earlier: true }),
+      named(first, { handle: "octo-renamed" }),
+    ];
+    expect(names).toEqual(Array(4).fill(expect.stringMatching(/^[0-9a-f]{32}$/)));
+    expect(new Set(names).size).toBe(4);
+    expect(named(first)).toBe(names[0]);
+    const undrawn = stories.draw(
+      marked,
+      { handle: "octo-crew", file: "ab12cd34-gone.json", earlier: false },
+      redraw,
+    );
+    expect(undrawn.theirs).toEqual(mark);
+  });
+
   it("reads a kept story back after a restart and asks for the card again", async () => {
     const { dir, stories, keep } = arrange();
     const file = (await keep(stories))?.ref.file as string;

@@ -42272,6 +42272,10 @@
                 "careful": {
                   "type": "boolean",
                   "const": true
+                },
+                "story": {
+                  "type": "string",
+                  "maxLength": 64
                 }
               },
               "required": [
@@ -44401,6 +44405,10 @@
                   "careful": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "story": {
+                    "type": "string",
+                    "maxLength": 64
                   }
                 },
                 "required": [
@@ -51652,6 +51660,10 @@
                     "careful": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "story": {
+                      "type": "string",
+                      "maxLength": 64
                     }
                   },
                   "required": [
@@ -198679,6 +198691,10 @@
                 "careful": {
                   "type": "boolean",
                   "const": true
+                },
+                "story": {
+                  "type": "string",
+                  "maxLength": 64
                 }
               },
               "required": [

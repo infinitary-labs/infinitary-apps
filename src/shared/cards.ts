@@ -873,7 +873,10 @@ export const cardSchema = z.strictObject({
    * chrome draws as one quiet chip after the Quick mark's place. `careful`
    * says the author's Infinitary Careful record covers the version on offer,
    * so the chrome asks the captain to confirm a press of Review carefully
-   * before it runs (the button's `care`). Host-computed
+   * before it runs (the button's `care`). `story` names the author's own
+   * story as the body draws it now, in its fold (`TheirStories.draw`): it can
+   * join, change or leave the body under one offer, so a view that keeps a
+   * drawn body by its offer draws it again when this changes. Host-computed
    * on the stage's snapshot from the task's merge review and the app's
    * sign-ins (`pullIsTheirs`), never stored on the row and never an author's.
    */
@@ -883,6 +886,7 @@ export const cardSchema = z.strictObject({
       host: z.string().max(256),
       request: z.enum(["pull", "merge"]),
       careful: z.literal(true).optional(),
+      story: z.string().max(64).optional(),
     })
     .optional(),
   /**

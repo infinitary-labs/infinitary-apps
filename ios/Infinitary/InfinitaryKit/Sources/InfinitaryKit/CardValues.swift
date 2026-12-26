@@ -181,6 +181,13 @@ public struct PhoneCard: Decodable, Identifiable, Sendable, Equatable {
     }
     public var body: String { value["body"].text! }
     public var offerID: String? { value["offerId"].text }
+    /// What the card's face draws: its offer, and the author's own story the computer folds into someone else's merge
+    /// card, which can join or change under the same offer, as after the computer restarts. A drawn body is kept, with
+    /// the answers picked in it, until this changes; the fact strip's own changes are not one.
+    public var faceID: String {
+        let offer = offerID ?? body
+        return value["theirs"]["story"].text.map { "\(offer):\($0)" } ?? offer
+    }
     public var lifecycleID: String? { value["lifecycleId"].text }
     public var currentUpdateID: String? { value["currentUpdateId"].text }
     public var currentUpdateSeen: Bool { value["currentUpdateSeen"].flag }

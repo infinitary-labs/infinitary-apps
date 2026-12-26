@@ -225,8 +225,8 @@ struct PhoneCardPane: View {
             + Array(thread[split...])
     }
     var messages: [PhoneJSON] { Self.messages(card, session) }
-    /// What the face draws; a revision that changes it gives the card a new offer.
-    var offer: String { card.offerID ?? card.body }
+    /// What the face draws; a revision that changes it gives the card another one.
+    var offer: String { card.faceID }
     /// INF-2565, the captain: "at most we should show an indicator near the "< card" button to show there's an update".
     var updatedBehind: Bool { showsBack && side.faceOffer != nil && side.faceOffer != offer }
     var reachable: Bool { session.contact == "in-reach" }

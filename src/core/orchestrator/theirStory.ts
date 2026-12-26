@@ -81,7 +81,10 @@ const digest = (value: string | Buffer) => createHash("sha256").update(value).di
 export class TheirStories {
   private readonly kept = new Map<string, KeptAuthorStory | undefined>();
   private readonly loading = new Set<string>();
-  private readonly drawn = new Map<string, { body: string; key: string; with: string }>();
+  private readonly drawn = new Map<
+    string,
+    { body: string; key: string; with: string | undefined }
+  >();
 
   constructor(
     private readonly options: {
@@ -158,17 +161,23 @@ export class TheirStories {
       }
       return card;
     }
-    const key = `${theirs.file} ${theirs.earlier} ${theirs.handle}`;
+    const key = digest(`${theirs.file} ${theirs.earlier} ${theirs.handle}`).slice(0, 32);
     const before = this.drawn.get(card.id);
-    if (before?.body === card.body && before.key === key) return { ...card, body: before.with };
+    const told = (body: string): Card => ({
+      ...card,
+      body,
+      ...(card.theirs ? { theirs: { ...card.theirs, story: key } } : {}),
+    });
+    if (before?.body === card.body && before.key === key)
+      return before.with === undefined ? card : told(before.with);
     const facts = splitSettleFacts(card.body)?.at ?? card.body.length;
     const fold = theirStoryFold(kept, theirs);
     const body = `${card.body.slice(0, facts)}${fold}${card.body.slice(facts)}`;
     const opens = cardWindowLength(body) <= FRAME_TEMPLATE_MAX_BYTES;
     this.drawn.delete(card.id);
-    this.drawn.set(card.id, { body: card.body, key, with: opens ? body : card.body });
+    this.drawn.set(card.id, { body: card.body, key, with: opens ? body : undefined });
     trim(this.drawn);
-    return opens ? { ...card, body } : card;
+    return opens ? told(body) : card;
   }
 
   private async read(taskId: string, file: string): Promise<KeptAuthorStory | undefined> {

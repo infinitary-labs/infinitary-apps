@@ -368895,7 +368895,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * chrome draws as one quiet chip after the Quick mark's place. `careful`
      * says the author's Infinitary Careful record covers the version on offer,
      * so the chrome asks the captain to confirm a press of Review carefully
-     * before it runs (the button's `care`). Host-computed
+     * before it runs (the button's `care`). `story` names the author's own
+     * story as the body draws it now, in its fold (`TheirStories.draw`): it can
+     * join, change or leave the body under one offer, so a view that keeps a
+     * drawn body by its offer draws it again when this changes. Host-computed
      * on the stage's snapshot from the task's merge review and the app's
      * sign-ins (`pullIsTheirs`), never stored on the row and never an author's.
      */
@@ -368903,7 +368906,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       handle: string().max(256),
       host: string().max(256),
       request: _enum(["pull", "merge"]),
-      careful: literal(true).optional()
+      careful: literal(true).optional(),
+      story: string().max(64).optional()
     }).optional(),
     /**
      * A crewmate's card from an unsafe data reader (docs/agents-reach.md, "An

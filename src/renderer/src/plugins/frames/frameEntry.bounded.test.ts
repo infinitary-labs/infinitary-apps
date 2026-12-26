@@ -666,6 +666,58 @@ const PANEL_TAKES_PAGE_TAB: Act[] = [
     },
   },
 ];
+const BACK_THEN_THIRD: Act[] = [
+  pressIt,
+  {
+    name: "Tab from the card to the panel, the card takes focus back, and another card takes it from there",
+    run: ({ frames: [card, panel, other] }) => {
+      panel.port.say("kept", 4);
+      card.port.say("tab", 1);
+      page.move(panel, "inside");
+      page.move(card, "inside");
+      card.port.say("kept", 1);
+      takeNext(other);
+    },
+    means: (held, { frames }) => {
+      held.by = frames[1];
+      held.takers.add(frames[2]);
+    },
+  },
+];
+const THIRD_THEN_PRESS: Act[] = [
+  pressIt,
+  {
+    name: "Tab from the card to the panel, another card takes focus with the next key, and the captain presses there",
+    run: ({ frames: [card, panel, other] }) => {
+      card.port.say("tab", 1);
+      page.move(panel, "inside");
+      takeNext(other);
+      vi.advanceTimersByTime(1);
+      page.pressed();
+      other.port.say("press");
+    },
+    means: (held, { frames }) => {
+      held.by = frames[2];
+      held.takers.add(frames[2]);
+    },
+  },
+];
+/** Chromium goes on naming the panel here. */
+const TAB_WHILE_MISNAMED: Act[] = [
+  act("the window moves focus into the panel"),
+  pressIt,
+  {
+    name: "Tab from the card to another card",
+    run: ({ frames: [card, , other] }) => {
+      other.port.say("kept", 4);
+      card.port.say("tab", 1);
+      page.move(other, "inside");
+    },
+    means: (held, { frames }) => {
+      held.by = frames[2];
+    },
+  },
+];
 const TWO_TABS: Act[] = [
   pressIt,
   {
@@ -820,6 +872,9 @@ it.each(BROWSERS)(
       thirdTakes("card"),
       thirdTakes("panel"),
       PANEL_TAKES_PAGE_TAB,
+      BACK_THEN_THIRD,
+      THIRD_THEN_PRESS,
+      TAB_WHILE_MISNAMED,
       TWO_TABS,
       ROUND_BY_TAB,
       PRESS_BESIDE,

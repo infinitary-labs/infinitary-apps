@@ -295,7 +295,6 @@ function admitByTab(frame: HTMLIFrameElement, tab: NonNullable<typeof tabMove>):
     keysFrom = since;
     return;
   }
-  if (admitted === frame && tabMove) return;
   admitFrame(frame, tab.at);
   tabMove = tab;
 }

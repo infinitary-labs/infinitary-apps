@@ -150,7 +150,7 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
   "SELECT * FROM plugin_kv": {
     walks: ["SCAN plugin_kv"],
     reason:
-      "FreedWords writes the table again from its own rows once a day at most, and only while it holds up to 4 MB, about 20 ms; a longer one is cleared a few pages a turn",
+      "FreedWords writes the table again from its own rows, daily or within the hour after words from outside went, and only while it holds up to 4 MB, about 20 ms; a longer one is cleared a few pages a turn",
   },
   "SELECT * FROM plugins WHERE installed_at IS NOT NULL ORDER BY id": {
     walks: ["SCAN plugins USING INDEX sqlite_autoindex_plugins_1"],

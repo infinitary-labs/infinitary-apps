@@ -83,6 +83,8 @@ export function cutFoldedLog(db: AppDatabase): boolean {
   db.pragma("journal_size_limit = 0");
   try {
     db.pragma(`user_version = ${db.pragma("user_version", { simple: true })}`);
+  } catch {
+    // A disk too full for the commit, or another writer in the way, leaves the log as it was: tried again as below.
   } finally {
     limitLogFile(db);
   }

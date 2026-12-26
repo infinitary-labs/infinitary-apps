@@ -1117,6 +1117,7 @@ it checks the version before out into a disposable worktree,
 writes a run sheet for each version and repeat,
 and prints the most input they may read together and one hash for them all.
 The second runs exactly those sheets from a Claude crewmate's own shell, removes the worktree and writes `score.json`.
+`--out` and the manifest's `root` sit outside the repository and the app's data folder, a crewmate's own task folder included, so use a scratch folder and copy the records you keep.
 Both versions must be committed and hold these filters; the version before is where the branch left `origin/main`, unless `--before` names another.
 Which version goes first alternates with each repeat, so a slow hour weighs on both alike.
 `--seats` keeps one seat: `firstmate` for a change to filing, `infinitary` for one to the builder.

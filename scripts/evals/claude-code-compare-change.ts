@@ -16,7 +16,7 @@ const { values } = parseArgs({
 });
 const USAGE = `Run this version beside the version before it, on one computer, and score the change.
   --manifest FILE     the comparison's manifest (docs/account-evaluation.md); its root, ceiling and filters are replaced
-  --out DIR           a new folder outside the repository for both versions' records
+  --out DIR           a new folder outside the repository and the app's data, for both versions' records
   --account ID        the Claude account of the crewmate that runs this
   --user-data DIR     the app's data folder that keeps the account; found by the account unless named
   --before COMMIT     the version before; where this branch left origin/main unless named

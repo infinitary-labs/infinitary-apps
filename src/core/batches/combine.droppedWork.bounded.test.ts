@@ -117,6 +117,21 @@ const KINDS = {
     axis: AXIS,
     back: [UNITS],
   },
+  // The versions alone do not say whether the change rewrote the dropped line or the one before it.
+  "an edit the change wrote over": {
+    first: { [UNITS]: 'export const unit = "ft";\n' },
+    now: {},
+    axis: AXIS,
+    own: { first: { [UNITS]: 'export const unit = "yd";\n' }, now: {} },
+    back: [UNITS],
+  },
+  "an edit in a file the change deletes": {
+    first: { [UNITS]: 'export const unit = "ft";\n' },
+    now: {},
+    axis: AXIS,
+    own: { first: {}, now: { [UNITS]: null } },
+    back: [UNITS],
+  },
   "one more of a line the file has": {
     first: { [STEPS]: steps("save();\ndone();") },
     now: {},
@@ -171,6 +186,19 @@ const KINDS = {
     own: {
       first: { [STEPS]: null, [MOVED_STEPS]: steps("scale();\ndone();") },
       now: { [STEPS]: null, [MOVED_STEPS]: steps('scale("m");\ndone();') },
+    },
+    back: [MOVED_STEPS],
+  },
+  "an edit beside one it made another way, in a file the change moved": {
+    first: { [STEPS]: steps("scale();\ndone();").replace("save();", 'save("m");') },
+    now: { [STEPS]: steps('scale("m");\ndone();') },
+    axis: AXIS,
+    own: {
+      first: {
+        [STEPS]: null,
+        [MOVED_STEPS]: steps("scale();\ndone();").replace("save();", 'save("m");'),
+      },
+      now: { [STEPS]: null, [MOVED_STEPS]: steps('scale("m");\nkey();\ndone();') },
     },
     back: [MOVED_STEPS],
   },

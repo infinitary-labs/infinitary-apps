@@ -89,13 +89,17 @@ async function broughtBack(
  * Whether a file whose merge clashed brings back a line the earlier version
  * added or takes away again one it removed, the file itself counted as one,
  * read by how often each line is there: with both sides' edits on the same
- * lines, git cannot say whose is whose.
+ * lines, git cannot say whose is whose. A file that version still had and the
+ * change no longer has here is the change's own to take away or move, and one
+ * it moved is read where it moved it.
  */
 async function linesBroughtBack(
   repoDir: string,
   /** The file before that version's work and with it, then in the batch before the change and after it. */
   sides: readonly [Side, Side, Side, Side],
 ): Promise<boolean> {
+  const [, version, , after] = sides;
+  if (version && !after) return false;
   const counts = await Promise.all(sides.map((file) => linesOf(repoDir, file)));
   return [...new Set(counts.flatMap((lines) => [...lines.keys()]))].some((line) => {
     const [was = 0, then = 0, now = 0, next = 0] = counts.map((lines) => lines.get(line));
@@ -104,7 +108,7 @@ async function linesBroughtBack(
 }
 
 type Lines = Map<string, number>;
-/** Undefined where the version has no such file. */
+/** Undefined where the version has no such file, or a folder in its place. */
 type Side = VersionFile | undefined;
 
 async function fileAt(repoDir: string, tree: string, path: string): Promise<Side> {
@@ -112,28 +116,30 @@ async function fileAt(repoDir: string, tree: string, path: string): Promise<Side
     env: { GIT_LITERAL_PATHSPECS: "1" },
     trim: false,
   });
-  const [, mode, object] = /^(\d+) \w+ ([0-9a-f]+)\t/.exec(listed) ?? [];
+  // Only a folder's mode starts with 0.
+  const [, mode, object] = /^(1\d+) \w+ ([0-9a-f]+)\t/.exec(listed) ?? [];
   return mode && object ? { mode, object } : undefined;
 }
 
-/** The modes of a file and a link; git prints no folder, nor a submodule's commit, which is another repository's. */
-const PRINTED = /^1[02]/;
+/** The mode git gives a submodule, whose object is a commit of another repository. */
+const SUBMODULE = "160000";
 
 /**
  * Each line of a file with a letter or digit in it, by how often it is
  * there, and an empty one for the file being there at all. What git cannot
- * print, such as a folder, is the one line that names it.
+ * print, such as a submodule, is the one line that names it.
  */
 async function linesOf(repoDir: string, file: Side): Promise<Lines> {
   if (!file) return new Map();
   const { mode, object } = file;
-  const text = PRINTED.test(mode)
-    ? await git(repoDir, ["cat-file", "blob", object], { trim: false }).catch((caught) => {
-        // One file must not fail the combine every other change waits on.
-        if (tooLarge(caught)) return object;
-        throw caught;
-      })
-    : object;
+  const text =
+    mode === SUBMODULE
+      ? object
+      : await git(repoDir, ["cat-file", "blob", object], { trim: false }).catch((caught) => {
+          // One file must not fail the combine every other change waits on.
+          if (tooLarge(caught)) return object;
+          throw caught;
+        });
   const counts: Lines = new Map([["", 1]]);
   for (const line of text.split("\n"))
     if (/[\p{L}\p{N}]/u.test(line)) counts.set(line, (counts.get(line) ?? 0) + 1);

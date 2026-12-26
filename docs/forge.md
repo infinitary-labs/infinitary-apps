@@ -2215,7 +2215,11 @@ since the change may hold it on purpose,
 as when work moved from one task to the other:
 rebuilt without that version,
 the change goes with whatever of it the crewmate brings in as its own.
-A change that holds such a version and none of its dropped work goes as any other.
+A change that holds such a version and none of its dropped work goes as any other,
+also where it deletes or moves a file that version edited.
+Where that version put a line in place of another and the change has neither,
+the change is left out too:
+its files do not say which of the two it started from.
 Commits of an earlier version that a crewmate copied onto the newer one,
 as a plain rebase does,
 read as the change's own.

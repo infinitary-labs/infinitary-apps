@@ -351,7 +351,7 @@ as long as each row moves nothing by being read:
 a standing notice,
 a priority notice,
 or the reason its conversation is new after an app update,
-a move or a lost session file.
+a move or a change of provider.
 `leavesTaskAsItWas` (`src/core/orchestrator/crewFacts.ts`) is the one owner of which rows those are;
 a turn's start and end,
 the idle ladder and a put-off's witness (`PutOffs.noteRowsOut`) all read it.

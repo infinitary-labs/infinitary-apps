@@ -80,8 +80,8 @@ const issueOf = (comment) => Number(String(comment.issue_url ?? comment.issue ??
  * is given by a local round alone, which shares the open issues with GitHub's side: `now`; `sends`,
  * whether GitHub's side hands over; `news`, items a finished step has something to say on, with when;
  * and `waiting`, items a live waiting task carries. Then an issue GitHub handed over is listed
- * until a waiting task carries it and again on news, and, while GitHub hands over, an unlabeled one only
- * once GitHub left it for `LOCAL_AFTER`; one labeled `pr-welcome`, which GitHub never takes, at once.
+ * until a waiting task carries it and again on news, on `unanswered` news whatever the crew replied
+ * since, and, while GitHub hands over, an unlabeled one only once GitHub left it for `LOCAL_AFTER`; one labeled `pr-welcome`, which GitHub never takes, at once.
  */
 export function owedItems({
   since = null,
@@ -119,6 +119,7 @@ export function owedItems({
   const listingPulls = new Set(pulls.filter((pull) => (pull.base?.ref ?? pull.base_ref) === REGISTRY_BRANCH).map((pull) => pull.number));
   const news = new Map();
   for (const { number, at: time } of local?.news ?? []) news.set(number, Math.max(news.get(number) ?? -Infinity, at(time)));
+  const unanswered = new Set((local?.news ?? []).filter((item) => item.unanswered).map((item) => item.number));
   const waiting = new Set(local?.waiting ?? []);
   const skipped = { registry: 0, waitingOnAuthor: 0, canWrite: 0, automation: 0, inFlight: 0, unchanged: 0, ...(local ? { onGitHub: 0 } : {}) };
 
@@ -158,7 +159,7 @@ export function owedItems({
       const entry = { number: item.number, key: newestOutside ?? created, act: Math.max(created, newestOutside ?? -Infinity) };
       const hasNews = news.has(item.number) && (newestCrew === null || news.get(item.number) > newestCrew);
       if (handedOver) {
-        if (waiting.has(item.number) && !newAct && !hasNews) return skipped.unchanged++;
+        if (waiting.has(item.number) && !newAct && !hasNews && !unanswered.has(item.number)) return skipped.unchanged++;
         return newestCrew === null && wholeHistory ? fresh.push({ ...entry, key: created }) : follow.push(entry);
       }
       if (hasNews) return follow.push(entry);
@@ -310,10 +311,11 @@ export function readSaved(dir, refused) {
 }
 
 /**
- * A reproduction on GitHub is news on its issue as a finished local step is, so a waiting task does
- * not keep the issue off the list until the crew's next reply answers it.
+ * A reproduction on GitHub is news on its issue as a finished local step is. A first reply drafted
+ * before the lab finished can go out after it and says nothing of it, so the news is `unanswered`
+ * by any crew reply while the hand-off label, which only a marked reply takes off, is still on.
  */
-export const labNews = (index) => (index ?? []).filter((item) => item.reproducedAt).map((item) => ({ number: item.number, at: item.reproducedAt }));
+export const labNews = (index) => (index ?? []).filter((item) => item.reproducedAt).map((item) => ({ number: item.number, at: item.reproducedAt, unanswered: true }));
 
 const LAB_OFF = {
   paused: "Reproduction on GitHub is paused.",

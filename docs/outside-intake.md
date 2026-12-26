@@ -491,7 +491,7 @@ From the digest, the task record and the project's files, the proposer:
   never one shared text to fill in:
   the send task posts a body as its entry holds it;
 - applies the bug `reproduce` standing answer ("Standing answers"),
-  judging each bug by "Which bugs the crew takes" and filing a plain follow-up for every high priority one it drafts a first reply for and every bug labeled `needs reproduce` that no waiting task carries;
+  judging each bug by "Which bugs the crew takes" and filing a plain follow-up for every high priority one it drafts a first reply for and every bug labeled `needs reproduce` that no waiting task carries, except one GitHub's machines reproduced ("After the reproduce step");
 - puts every remaining offer and every non-plain reply ("What is odd") in at most one follow-up titled "Outside intake asks", in the lanes' order ("What a round lists"), and drafts no run approval ("Check starts");
 - scores each idea and gives its `plan` offer one recommendation,
   `start`,
@@ -597,7 +597,8 @@ An item is listed when the metadata shows one of these:
   GitHub's side handed it over ("The hand-off");
   while one carries it,
   only the other lines here list it;
-- it is an open issue the task record has news on: a step on it finished with no merge after the crew's last reply ("The list").
+- it is an open issue the task record has news on: a step on it finished with no merge after the crew's last reply ("The list");
+- it is an open issue with a hand-off label whose bug GitHub's machines reproduced, whenever the crew last replied ("The hand-off").
 
 While GitHub's side hands over,
 an issue with neither label belongs to it at first:
@@ -912,7 +913,9 @@ An issue labeled `needs reproduce` has that first reply from GitHub's side only 
 by a time in `crewRepliedAt` in the hand-off's file,
 or by what changed since the crew's last reply in a reader's digest.
 The proposer then drafts no first reply and, while no waiting task carries the issue, files the reproduce follow-up from either kind of digest, under the same standing answer.
-One with no crew reply yet gets that reply too:
+One whose digest carries `reproduced` gets neither a first reply nor that follow-up, unless a local step already started or finished:
+its next reply, the first one included, tells what GitHub's machines found ("After the reproduce step").
+Any other with no crew reply yet gets the first reply too:
 GitHub's replies were off when it handed the issue over ("On GitHub"),
 its run stopped before the reply went out,
 or GitHub's readers differed on whether the bug is high priority,
@@ -2021,8 +2024,9 @@ The reproduce lab's results join it here as well:
 a digest gets `reproduced`,
 its entry in `index.json` gets the time as `reproducedAt`,
 and `lab` in `index.json` says whether the lab is off and what its last 7 days gave.
-That time counts as news on the issue,
-so a waiting task does not keep it off the list until the crew's next reply.
+That time counts as news on the issue until the reply whose mark takes the hand-off label off,
+even when the crew's first reply came after it,
+so a waiting task does not keep the issue off the list before its author hears the result.
 Digests stay in artifacts and never go on an issue.
 The hand-off takes digests only from this repository's own intake runs on `main` and from its own newest list,
 picked as the day's count is,

@@ -51,6 +51,7 @@ import {
 } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { SeatMoveReason, SeatMover, WakeSeat } from "./noticeWakes";
+import type { RefusedModels } from "./refusedModels";
 import {
   ALLOWANCE_CHECKING_WORDS,
   allowanceCheckedWords,
@@ -64,7 +65,6 @@ import {
   seatSessionSpec,
 } from "./seat";
 import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
-import type { RefusedModels } from "./refusedModels";
 import { SeatSummaryPoint } from "./seatSummaryPoint";
 
 /**

@@ -24,7 +24,7 @@ export async function droppedWork(input: {
   head: string;
   /** Every version of the task the change was built on. */
   versions: readonly string[];
-  /** Versions whose history the change's own difference never brings in, such as the one it starts from. */
+  /** Versions the batch holds with their history, whose earlier versions took their work out themselves. */
   without: readonly (string | undefined)[];
   /** The batch so far, which holds that task's approved version. */
   before: string;
@@ -112,8 +112,8 @@ type Lines = Map<string, number>;
 
 /**
  * Each line of a file with a letter or digit in it, by how often it is
- * there, and an empty one for the file being there at all; a file that is
- * not text, or too large to read, is one line more.
+ * there, and an empty one for the file being there at all. What git cannot
+ * print, such as a submodule, is the one line that names it.
  */
 async function linesOf(repoDir: string, tree: string, path: string): Promise<Lines> {
   const listed = await git(repoDir, ["ls-tree", "-z", "--full-tree", tree, "--", path], {
@@ -124,16 +124,18 @@ async function linesOf(repoDir: string, tree: string, path: string): Promise<Lin
   if (!object) return new Map();
   const text =
     type === "blob"
-      ? await git(repoDir, ["cat-file", "blob", object], { trim: false }).catch(tooLarge)
-      : "\0";
+      ? await git(repoDir, ["cat-file", "blob", object], { trim: false }).catch((caught) => {
+          // One file must not fail the combine every other change waits on.
+          if (tooLarge(caught)) return object;
+          throw caught;
+        })
+      : object;
   const counts: Lines = new Map([["", 1]]);
-  for (const line of text.includes("\0") ? [object] : text.split("\n"))
+  for (const line of text.split("\n"))
     if (/[\p{L}\p{N}]/u.test(line)) counts.set(line, (counts.get(line) ?? 0) + 1);
   return counts;
 }
 
-/** A file past what one git call may print must not fail the combine every other change waits on. */
-function tooLarge(caught: unknown): string {
-  if ((caught as { code?: unknown }).code !== "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") throw caught;
-  return "\0";
-}
+/** Whether a git call printed more than the app takes from one. */
+const tooLarge = (caught: unknown) =>
+  (caught as { code?: unknown }).code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER";

@@ -449,13 +449,13 @@ export async function combine(input: CombineInput): Promise<Combined> {
       stands: standsAhead,
     };
     // Read on the batch itself, before and after the change, whatever its difference started from.
-    const droppedIn = async (after: string, start?: string) => {
+    const droppedIn = async (after: string) => {
       if (!builtOn) return undefined;
       const dropped = await droppedWork({
         repoDir: input.repoDir,
         head: change.head,
         versions: input.parentVersions?.(change) ?? [],
-        without: [...reading.without, start, based === "own" ? builtOn : undefined],
+        without: [...reading.without, based === "own" ? builtOn : undefined],
         before: head,
         after,
       });
@@ -596,7 +596,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
         leftOut.push({ change, reason: LEFT_OUT_WORDS.nothing });
         continue;
       }
-      const dropped = await droppedIn(own.tree, start);
+      const dropped = await droppedIn(own.tree);
       if (dropped) {
         leftOut.push({ change, ...landed, reason: dropped, clash: true, holdsVersion: true });
         continue;
@@ -732,7 +732,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       leftOut.push({ change, reason: LEFT_OUT_WORDS.nothing });
       continue;
     }
-    const dropped = await droppedIn(settled.tree, start);
+    const dropped = await droppedIn(settled.tree);
     if (dropped) {
       leftOut.push({
         change,

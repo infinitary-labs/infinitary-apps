@@ -43,8 +43,8 @@ const PICTURE = "src/axis.png";
 type Files = Record<string, string | null>;
 
 /** One file both changes edit, each at a line of its own. */
-const labels = (axis: readonly string[], key: string | undefined) =>
-  `${["// labels", ...axis, "//", "//", "//", key ?? "// key", "//"].join("\n")}\n`;
+const labels = (axis: readonly string[], key: boolean) =>
+  `${["// labels", ...axis, "//", "//", "//", key ? "// key, added" : "// key", "//"].join("\n")}\n`;
 
 const steps = (last: string) => `draw();\nsave();\n//\n//\n//\n${last}\n`;
 const MAIN: Files = {
@@ -59,6 +59,8 @@ type Kind = {
   now: Files;
   /** The lines each has in the shared file. */
   axis: { first: readonly string[]; now: readonly string[] };
+  /** What the key change writes over each version of a file the axis change wrote. */
+  own?: { first: Files; now: Files };
   /** What the default branch changed after both were written. */
   later?: Files;
   /** The files the change would bring dropped work back in. */
@@ -78,6 +80,16 @@ const KINDS = {
     now: {},
     axis: { first: ["// axis", "// scale"], now: ["// axis"] },
     back: [LABELS],
+  },
+  "a line with the change's own right under it": {
+    first: { [STEPS]: steps("scale();\ndone();") },
+    now: {},
+    axis: AXIS,
+    own: {
+      first: { [STEPS]: steps("scale();\nkey();\ndone();") },
+      now: { [STEPS]: steps("key();\ndone();") },
+    },
+    back: [STEPS],
   },
   "an edit of a line the default branch has": {
     first: { [UNITS]: 'export const unit = "ft";\n' },
@@ -121,7 +133,8 @@ function files(kind: Kind, at: "main" | "first" | "now", own: boolean, later = f
     ...(later ? kind.later : {}),
     ...(at === "main" ? {} : { "src/axis.ts": "axis\n", ...kind[at] }),
     ...(own ? { "src/key.ts": "key\n" } : {}),
-    [LABELS]: labels(axis, own ? "// key, added" : undefined),
+    ...(own && at !== "main" ? kind.own?.[at] : {}),
+    [LABELS]: labels(axis, own),
   };
 }
 
@@ -244,10 +257,8 @@ describe("a change built on another change's earlier version, which later droppe
       // The merge wrote the newer version's commit again on the default branch.
       project.commit("landed", "origin/main", files(kind, "now", false, later));
       for (const now of [again, onTop]) {
-        const axis = {
-          ...project.approved("task-axis", now),
-          ...(now === onTop ? { branch: "on-top" } : {}),
-        };
+        const branch = now === onTop ? "on-top" : "task-axis";
+        const axis = project.approved("task-axis", now, { branch });
         const onBatch = project.pushed(await project.combine([axis]));
         // Git's own merge of a version written on top of the first takes out what that one did.
         for (const took of now === onTop || later ? [onBatch.head] : [onBatch.head, now])
@@ -312,19 +323,25 @@ describe("a change built on another change's earlier version, which later droppe
     expect(held).toEqual(expected);
   });
 
-  it("goes with that work as its own, on an earlier version that had taken it out already", async () => {
-    const { kind, project, first, now, axis } = scaled();
-    const second = project.commit("second", first, files(kind, "now", false));
+  it.each([
+    { on: "an earlier version that had taken it out already" },
+    { on: "the newer version, written on top of the one that had it" },
+  ])("goes with that work as its own, on $on", async ({ on }) => {
+    const { kind, project, first, now: again } = scaled();
+    const second = project.commit("on-top", first, files(kind, "now", false));
+    const now = on.startsWith("the newer") ? second : again;
+    const branch = now === second ? "on-top" : "task-axis";
+    const axis = project.approved("task-axis", now, { branch });
     const onBatch = project.pushed(await project.combine([axis]));
-    const own = project.commit("task-key", second, { ...files(kind, "now", true), ...scale });
+    const own = { ...files(kind, "now", true), ...scale };
     const head = project.commit(
       "task-key",
+      project.commit("task-key", second, own),
       own,
-      { ...files(kind, "now", true), ...scale },
       onBatch.head,
     );
     const key = project.approved("task-key", head, { ...KEY, onBatch });
-    const result = await project.combine([axis, key], { parents: [first, second, now] });
+    const result = await project.combine([axis, key], { parents: [first, second, again] });
     expect(reasons(result)).toEqual([]);
     const { held, expected } = project.holds(result, true, scale);
     expect(held).toEqual(expected);
@@ -399,35 +416,51 @@ describe("a change built on another change's earlier version, which later droppe
   // Each change writes its line of a list beside the others', so git reads their lines as one
   // clash, and only the lines themselves say whether the earlier version's is among them.
   it.each([
-    { stands: "alone", goes: true, lines: [] },
-    { stands: "beside the earlier one too", goes: false, lines: ["axis();"] },
+    { stands: "alone", earlier: ["axis();"], own: ["key();"], goes: true },
+    { stands: "beside the earlier one too", earlier: ["axis();"], own: ["axis();", "key();"] },
+    {
+      stands: "beside the earlier one too, which the list has once anyway",
+      earlier: ["draw();"],
+      own: ["draw();", "key();"],
+    },
+    {
+      stands: "alone, closed as the earlier one was",
+      earlier: ["axis({", "});"],
+      own: ["key({", "});"],
+      goes: true,
+    },
+    {
+      stands: "alone, with one more of a line both versions have",
+      earlier: ["axis();", "save();"],
+      approved: ['axis("m");', "save();"],
+      own: ["key();", "save();"],
+      goes: true,
+    },
   ])(
     "is read by its lines where its own stand among others' and the newer version reworded one, which $stands",
-    async ({ goes, lines }) => {
+    async ({ earlier, approved = ['axis("m");'], own, goes = false }) => {
       const { kind, project } = scaled();
-      const list = (...own: string[]) => ({
+      const text = (...lines: string[]) =>
+        `${["// charts", "draw();", "//", "//", "//", ...lines].join("\n")}\n`;
+      const list = (...lines: string[]) => ({
         ...files(kind, "main", false),
-        "src/list.ts": `${["// charts", ...own].join("\n")}\n`,
+        "src/list.ts": text(...lines),
       });
-      const first = project.commit("task-axis", "origin/main", list("axis();"));
-      const now = project.commit("task-axis", "origin/main", list('axis("m");'));
+      project.commit("main", "origin/main", list());
+      const first = project.commit("task-axis", "origin/main", list(...earlier));
+      const now = project.commit("task-axis", "origin/main", list(...approved));
       const axis = project.approved("task-axis", now);
       const onBatch = project.pushed(await project.combine([axis]));
-      const titled = list("title();", 'axis("m");');
-      const title = project.approved(
-        "task-title",
-        project.commit("task-title", onBatch.head, titled),
-        { onBatch },
-      );
-      const own = project.commit("task-key", first, list("axis();", "key();"));
-      const next = list('axis("m");', ...lines, "key();");
-      const head = project.commit("task-key", own, next, onBatch.head);
+      const titled = project.commit("task-title", onBatch.head, list("title();", ...approved));
+      const title = project.approved("task-title", titled, { onBatch });
+      const before = project.commit("task-key", first, list(...earlier, "key();"));
+      const head = project.commit("task-key", before, list(...approved, ...own), onBatch.head);
       const key = project.approved("task-key", head, { ...KEY, onBatch });
       const result = await project.combine([axis, title, key], { parents: [first, now] });
       const why = LEFT_OUT_WORDS.parentDropped({ version: first, files: ["src/list.ts"] }, now);
       expect(reasons(result)).toEqual(goes ? [] : [["task-key", why]]);
       expect(project.holds(result, true).held["src/list.ts"]).toBe(
-        `// charts\ntitle();\naxis("m");\n${goes ? "key();\n" : ""}`,
+        text("title();", ...approved, ...(goes ? own : [])),
       );
     },
   );

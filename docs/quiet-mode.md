@@ -62,4 +62,6 @@ through the typing hold as through quiet mode:
 a card they point at,
 the cards the quiet marker shows,
 and the cards Put every card aside or bring them back brings back.
+Only that ask comes through the typing hold:
+the same card arriving again later while they type waits again.
 The hold reads the field every quarter second while it holds a card, because a send clears the field from code, which fires no input event.

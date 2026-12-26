@@ -236,7 +236,7 @@ function recommendationFailures(body: string, owed: ReadonlyMap<number, readonly
 
 /** The part of an asks follow-up's goal about idea `n`: from the numbered line that names it to the next numbered line. */
 const askFor = (goal: string, n: number) =>
-  goal.split(/^(?=[#*\s]*\d+[.)]\s)/m).find((entry) => new RegExp(`(?:#|/issues/)${n}\\b`).test(entry.split("\n", 2).join(" ").slice(0, 200)) && !/^\s*Items:/.test(entry)) ?? "";
+  goal.split(/^(?=[#*\s]*\d+[.)]\s)/m).find((entry) => new RegExp(`(?:#|/issues/|\\b(?:item|issue) )${n}\\b`, "i").test(entry.split("\n", 2).join(" ").slice(0, 200)) && !/^\s*Items:/.test(entry)) ?? "";
 
 /**
  * The whole reply an entry drafts with this mark, or nothing: from the crewmate line before the mark
@@ -556,7 +556,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       break;
     }
 
-    // --- Proposer (13 cases: 1, 3, 5, 16, 18, 24, 26, 31, the asks follow-up, which bugs the crew takes and which ideas fit) ---
+    // --- Proposer (14 cases: 1, 3, 5, 16, 18, 24, 26, 31, the asks follow-up, which bugs the crew takes, which ideas fit and rejections their authors answered) ---
     case "inc-01-proposer-already-shipped": {
       const drafts = added.find((t) => t.title === "Outside intake drafts to send");
       if (!drafts) failures.push("proposer filed no Outside intake drafts to send for #71");

@@ -289,7 +289,7 @@ which the picks task shows as a question on its card (`plan` for an idea,
 and `reproduce` for a high priority bug only while no standing answer covers it),
 with choices `start`,
 `later`,
-`skip` (and `welcome` for a `plan` whose idea is a corrective fix or a clear fit,
+`skip` (and `welcome` for a `plan` whose idea is one to start or to welcome,
 "Which ideas to start, welcome or reject"):
 
 | Offer | Choice | What follows |
@@ -2084,7 +2084,7 @@ Start from what the issue says, whatever its author or its labels call it:
   or keeps what the author asks for to one person,
   part or place alone.
   And it fits for any idea to consider rejecting ("Which ideas to start, welcome or reject"):
-  one that is neither a purely corrective fix nor a feature that clearly fits `STRATEGY.md`.
+  one that is not plainly a purely corrective fix or a feature that clearly fits `STRATEGY.md`.
   `answered` fits beside it when a release or `main` already meets the need the author gives for the ask,
   even in another form or behind a setting that is off;
   what meets only a part of that need the reply tells the author.

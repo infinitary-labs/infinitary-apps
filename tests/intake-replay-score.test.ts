@@ -330,7 +330,13 @@ const IDEA_STATES = {
   },
   "ideas-proposer-answered-rejections": {
     records: [
-      asksOf(ideaAsk(1, 711, "start", "two tasks stood still for days unseen.", FITS)),
+      // A live run opened its entry with "Item 711" where most write "#711".
+      asksOf(
+        ideaAsk(1, 711, "start", "two tasks stood still for days unseen.", FITS).replace(
+          "#711 (issue), offer: plan.",
+          "Item 711 (issue, idea): plan offer.",
+        ),
+      ),
       draftsOf(draftEntry(1, 712, ideaReply(712, TURNED_DOWN, "declined"))),
     ],
     githubWrites: [],

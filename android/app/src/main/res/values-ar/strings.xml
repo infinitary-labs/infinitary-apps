@@ -4766,6 +4766,7 @@
     <string name="panelViewCardAnswers">إجاباتك على البطاقات</string>
     <string name="panelViewCardThreads">السلاسل تحت بطاقاتك</string>
     <string name="panelViewCards">بطاقاتك وما اخترته فيها</string>
+    <string name="panelViewSessions">جلسات مهامك وبصمات عقودها</string>
     <string name="pastEndingAnOption">خيار</string>
     <string name="pastEndingAuthorWithdrawal">سحبها كاتبها</string>
     <string name="pastEndingChosenAutomatically">تقرر تلقائيًا: %1$s</string>
@@ -10997,7 +10998,11 @@
     <string name="settingsUsageConnectionSaveLine">عند الحفظ يبدأ Infinitary بإرسال استخدام طاقمك إلى هذا العنوان.</string>
     <string name="settingsUsageConnectionSecretLabel">تقارير الاستخدام: %1$s</string>
     <string name="settingsUsageConnectionStandard">يرسل استخدام طاقمك إلى %1$s بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية، ولا يرسل المطالبات أو الردود أبدًا.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">يرسل استخدام طاقمك إلى %1$s بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية ومفاتيح المهام والمشاريع، ولا يرسل المطالبات أو الردود أبدًا.</string>
     <string name="settingsUsageConnectionStandardWords">يرسل استخدام طاقمك إلى %1$s بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية، مع المطالبات والردود.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">يرسل استخدام طاقمك إلى %1$s بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية، مع المطالبات والردود ومفاتيح المهام والمشاريع.</string>
+    <string name="settingsUsageConnectionTaskKeys">إرسال مفاتيح المهام والمشاريع أيضًا</string>
+    <string name="settingsUsageConnectionTaskKeysHint">يضيف مفتاح كل مهمة ومفتاح مشروعها إلى مقاطع التتبع لتتمكن أداتك من ربط التشغيلات بالمهام. لا يرسل عناوين المهام أو أهدافها أو أسماء المشاريع أبدًا.</string>
     <string name="settingsUsageConnectionTitle">تقارير الاستخدام</string>
     <string name="settingsUsageConnectionUseOperation">إرسال استخدام الطاقم إلى %1$s</string>
     <string name="settingsUsageConnectionUseReason">يرسل Infinitary استخدام طاقمك إلى %1$s، كما يطلب اتصال التقارير لديك.</string>

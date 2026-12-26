@@ -4198,6 +4198,7 @@
     <string name="panelViewCardAnswers">your answers on cards</string>
     <string name="panelViewCardThreads">the threads under your cards</string>
     <string name="panelViewCards">your cards and what you chose on them</string>
+    <string name="panelViewSessions">your tasks’ sessions and their contract fingerprints</string>
     <string name="pastEndingAnOption">an option</string>
     <string name="pastEndingAuthorWithdrawal">Withdrawn by its author</string>
     <string name="pastEndingChosenAutomatically">Decided automatically: %1$s</string>
@@ -9777,7 +9778,11 @@
     <string name="settingsUsageConnectionSaveLine">Save starts sending your crew’s usage to this address.</string>
     <string name="settingsUsageConnectionSecretLabel">Usage reporting: %1$s</string>
     <string name="settingsUsageConnectionStandard">Sends your crew’s usage to %1$s in the standard OpenTelemetry format: timing, models, tokens and estimated cost, never prompts or replies.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">Sends your crew’s usage to %1$s in the standard OpenTelemetry format: timing, models, tokens, estimated cost and task and project keys, never prompts or replies.</string>
     <string name="settingsUsageConnectionStandardWords">Sends your crew’s usage to %1$s in the standard OpenTelemetry format: timing, models, tokens and estimated cost, with prompts and replies.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">Sends your crew’s usage to %1$s in the standard OpenTelemetry format: timing, models, tokens and estimated cost, with prompts, replies and task and project keys.</string>
+    <string name="settingsUsageConnectionTaskKeys">Send task and project keys too</string>
+    <string name="settingsUsageConnectionTaskKeysHint">Adds each task’s key and its project’s key to trace spans so your tool can join runs to tasks. Never sends task titles, goals or project names.</string>
     <string name="settingsUsageConnectionTitle">Usage reporting</string>
     <string name="settingsUsageConnectionUseOperation">Send the crew’s usage to %1$s</string>
     <string name="settingsUsageConnectionUseReason">Infinitary sends your crew’s usage to %1$s, as your reporting connection asks.</string>

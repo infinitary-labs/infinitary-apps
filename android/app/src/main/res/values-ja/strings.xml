@@ -4056,6 +4056,7 @@
     <string name="panelViewCardAnswers">カードでの回答</string>
     <string name="panelViewCardThreads">カードのスレッド</string>
     <string name="panelViewCards">カードと、そこで選んだ内容</string>
+    <string name="panelViewSessions">タスクのセッションとその契約のフィンガープリント</string>
     <string name="pastEndingAnOption">選択肢</string>
     <string name="pastEndingAuthorWithdrawal">作成者が取り下げました</string>
     <string name="pastEndingChosenAutomatically">自動で「%1$s」に決定</string>
@@ -9472,7 +9473,11 @@
     <string name="settingsUsageConnectionSaveLine">保存すると、乗組員の使用量をこのアドレスに送り始めます。</string>
     <string name="settingsUsageConnectionSecretLabel">使用状況のレポート: %1$s</string>
     <string name="settingsUsageConnectionStandard">乗組員の使用量を OpenTelemetry の標準形式で %1$s に送ります。時間、モデル、トークン、推定コストだけで、プロンプトや返答は送りません。</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">乗組員の使用量を OpenTelemetry の標準形式で %1$s に送ります。時間、モデル、トークン、推定コストに加え、タスクキーとプロジェクトキーも送りますが、プロンプトや返答は送りません。</string>
     <string name="settingsUsageConnectionStandardWords">乗組員の使用量を OpenTelemetry の標準形式で %1$s に送ります。時間、モデル、トークン、推定コストに加え、プロンプトと返答も送ります。</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">乗組員の使用量を OpenTelemetry の標準形式で %1$s に送ります。時間、モデル、トークン、推定コストに加え、プロンプト、返答、タスクキーとプロジェクトキーも送ります。</string>
+    <string name="settingsUsageConnectionTaskKeys">タスクキーとプロジェクトキーも送る</string>
+    <string name="settingsUsageConnectionTaskKeysHint">ツールが実行履歴とタスクを結び付けられるよう、各タスクのキーとプロジェクトのキーをトレーススパンに付けます。タスクのタイトル、目標、プロジェクト名は送りません。</string>
     <string name="settingsUsageConnectionTitle">使用量の報告</string>
     <string name="settingsUsageConnectionUseOperation">クルーの使用状況を %1$s に送信</string>
     <string name="settingsUsageConnectionUseReason">レポート接続の設定に従い、Infinitary はクルーの使用状況を %1$s に送信します。</string>

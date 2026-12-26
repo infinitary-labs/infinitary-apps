@@ -3768,6 +3768,7 @@ panelViewCaptainMessages
 panelViewCardAnswers		
 panelViewCardThreads		
 panelViewCards		
+panelViewSessions		
 pastEndingAnOption		
 pastEndingAuthorWithdrawal		
 pastEndingChosenAutomatically	label	
@@ -8858,7 +8859,11 @@ settingsUsageConnectionSave
 settingsUsageConnectionSaveLine		
 settingsUsageConnectionSecretLabel	name	
 settingsUsageConnectionStandard	host	
+settingsUsageConnectionStandardTaskKeys	host	
 settingsUsageConnectionStandardWords	host	
+settingsUsageConnectionStandardWordsTaskKeys	host	
+settingsUsageConnectionTaskKeys		
+settingsUsageConnectionTaskKeysHint		
 settingsUsageConnectionTitle		
 settingsUsageConnectionUseOperation	host	
 settingsUsageConnectionUseReason	host	

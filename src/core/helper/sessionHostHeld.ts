@@ -1,6 +1,6 @@
 import type { CrewApproval } from "@shared/approvalMode";
 import type { HookRun } from "@shared/hooks";
-import type { PlacedSpec } from "@shared/work";
+import type { PlacedSpec, PlacedState } from "@shared/work";
 import type { Following } from "../session/followCompletions";
 import { OpenReads } from "../session/openReads";
 import type { PersonalVersion } from "../session/personalSet";
@@ -31,6 +31,8 @@ export type Held = OutboxTask & {
   backend: SessionBackend | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
+  /** The contract digest stamp this computer opened the conversation under (`PlacedState.stamp`). */
+  stamp?: PlacedState["stamp"] | undefined;
   /** Lets the version folder the open conversation reads go once it ends (`PersonalCopy.forHome`). */
   releasePersonal?: (() => void) | undefined;
   /** The last Pi shell count sent, so another task's job does not repeat it. */

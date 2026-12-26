@@ -4198,6 +4198,7 @@
     <string name="panelViewCardAnswers">deine Antworten auf Karten</string>
     <string name="panelViewCardThreads">den Verlauf unter deinen Karten</string>
     <string name="panelViewCards">deine Karten und was du darauf gewählt hast</string>
+    <string name="panelViewSessions">die Sitzungen deiner Aufgaben und ihre Vertragsfingerabdrücke</string>
     <string name="pastEndingAnOption">eine Option</string>
     <string name="pastEndingAuthorWithdrawal">Vom Verfasser zurückgezogen</string>
     <string name="pastEndingChosenAutomatically">Automatisch entschieden: %1$s</string>
@@ -9777,7 +9778,11 @@
     <string name="settingsUsageConnectionSaveLine">Mit Speichern beginnt Infinitary, die Nutzung deiner Crew an diese Adresse zu senden.</string>
     <string name="settingsUsageConnectionSecretLabel">Nutzungsberichte: %1$s</string>
     <string name="settingsUsageConnectionStandard">Sendet die Nutzung deiner Crew an %1$s im Standardformat von OpenTelemetry: Zeiten, Modelle, Tokens und geschätzte Kosten, nie Prompts oder Antworten.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">Sendet die Nutzung deiner Crew an %1$s im Standardformat von OpenTelemetry: Zeiten, Modelle, Tokens, geschätzte Kosten sowie Aufgaben- und Projektschlüssel, nie Prompts oder Antworten.</string>
     <string name="settingsUsageConnectionStandardWords">Sendet die Nutzung deiner Crew an %1$s im Standardformat von OpenTelemetry: Zeiten, Modelle, Tokens und geschätzte Kosten, mit Prompts und Antworten.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">Sendet die Nutzung deiner Crew an %1$s im Standardformat von OpenTelemetry: Zeiten, Modelle, Tokens und geschätzte Kosten, mit Prompts, Antworten sowie Aufgaben- und Projektschlüsseln.</string>
+    <string name="settingsUsageConnectionTaskKeys">Auch Aufgaben- und Projektschlüssel senden</string>
+    <string name="settingsUsageConnectionTaskKeysHint">Fügt den Schlüssel jeder Aufgabe und ihres Projekts zu Trace-Spans hinzu, damit dein Tool Läufe mit Aufgaben verknüpfen kann. Sendet nie Aufgabentitel, Ziele oder Projektnamen.</string>
     <string name="settingsUsageConnectionTitle">Nutzungsberichte</string>
     <string name="settingsUsageConnectionUseOperation">Die Nutzung der Crew an %1$s senden</string>
     <string name="settingsUsageConnectionUseReason">Infinitary sendet die Nutzung deiner Crew an %1$s, wie es deine Berichtsverbindung vorsieht.</string>

@@ -24,6 +24,7 @@ import type {
 } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmatePaused } from "../storage/settingsStore";
+import { FIRSTMATE_USAGE_TASK_ID } from "../storage/usageStore";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
 import type { BeginDecision } from "./decisionCapture";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
@@ -531,6 +532,15 @@ export class FirstmateSeat {
     // renewal below resets it too.
     const conversation = seatIdentity(binding.backend, session.sessionId);
     this.host.sessionOpened(conversation);
+    this.options.tasks.turns.recordContractStamp(FIRSTMATE_USAGE_TASK_ID, {
+      session_id: session.sessionId,
+      provider: model.provider,
+      model: model.id,
+      version: stamp.version,
+      prompt_sha: stamp.promptSha,
+      instructions_sha: sequences.sha ?? null,
+      tools_sha: stamp.toolsSha,
+    });
     this.summaryPoint.opened(
       conversation,
       resume !== undefined && isDeepStrictEqual(session.resume(), resume),

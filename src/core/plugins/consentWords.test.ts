@@ -16,6 +16,7 @@ const CARD_VIEWS = {
   v_card_answers_v1: m.panelViewCardAnswers,
   v_card_threads_v1: m.panelViewCardThreads,
   v_captain_messages_v1: m.panelViewCaptainMessages,
+  v_sessions_v1: m.panelViewSessions,
 } as const;
 
 function consentFor(language: string): string {
@@ -28,10 +29,10 @@ function consentFor(language: string): string {
 }
 
 describe("a panel's consent card for the card views", () => {
-  it("names your cards, answers, threads and messages to the first mate in English", () => {
+  it("names your cards, answers, threads, messages and sessions in English", () => {
     const body = consentFor("en");
     expect(body).toContain(
-      "Your cards and what you chose on them, your answers on cards, the threads under your cards and your messages to the first mate",
+      "Your cards and what you chose on them, your answers on cards, the threads under your cards, your messages to the first mate and your tasks’ sessions and their contract fingerprints",
     );
   });
 

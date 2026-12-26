@@ -231,6 +231,18 @@ export const placedStateSchema = z.object({
   accountId: z.string().min(1).max(256).optional(),
   /** The home's personal set it read as it opened (`inf:session:personal`); absent when none. */
   personal: personalVersionSchema.optional(),
+  /**
+   * Contract digests this computer opened the conversation under
+   * (`session-contract-stamp.md`), published by the home in `v_sessions_v1`.
+   */
+  stamp: z
+    .object({
+      version: z.string().min(1).max(128),
+      promptSha: z.string().min(1).max(128),
+      instructionsSha: z.string().min(1).max(128).nullable().optional(),
+      toolsSha: z.string().min(1).max(128),
+    })
+    .optional(),
 });
 export type PlacedState = z.infer<typeof placedStateSchema>;
 

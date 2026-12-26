@@ -483,6 +483,9 @@ export const VIEW_WORDS: Record<string, string> = {
   get v_captain_messages() {
     return m.panelViewCaptainMessages();
   },
+  get v_sessions() {
+    return m.panelViewSessions();
+  },
 };
 
 export function viewWords(view: string): string {

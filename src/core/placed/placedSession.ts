@@ -228,6 +228,11 @@ export class PlacedSession implements ModelSession {
     return this.state.personal;
   }
 
+  /** The contract digest stamp the computer opened the conversation under, when reported. */
+  contractStamp(): PlacedState["stamp"] {
+    return this.state.stamp;
+  }
+
   /**
    * Working there, as far as the events taken here and the computer's
    * answers say: a prompt asked here, a turn it runs, or a turn its crewmate

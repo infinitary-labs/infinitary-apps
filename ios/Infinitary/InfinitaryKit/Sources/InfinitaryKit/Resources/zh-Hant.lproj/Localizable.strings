@@ -3627,6 +3627,7 @@
 "panelViewCardAnswers" = "你在卡片上的回答";
 "panelViewCardThreads" = "你卡片下的討論串";
 "panelViewCards" = "你的卡片和你在上面的選擇";
+"panelViewSessions" = "你任務的工作階段及其合約指紋";
 "pastEndingAnOption" = "一個選項";
 "pastEndingAuthorWithdrawal" = "已由作者撤回";
 "pastEndingChosenAutomatically" = "已自動決定「%1$@」";
@@ -8554,7 +8555,11 @@
 "settingsUsageConnectionSaveLine" = "儲存後，船員的用量會開始傳送到這個位址。";
 "settingsUsageConnectionSecretLabel" = "用量報告：%1$@";
 "settingsUsageConnectionStandard" = "以 OpenTelemetry 標準格式把船員的用量傳送到 %1$@：時間、模型、token 和預估費用，絕不包含提示或回覆。";
+"settingsUsageConnectionStandardTaskKeys" = "以 OpenTelemetry 標準格式把船員的用量傳送到 %1$@：時間、模型、token、預估費用以及任務鍵與專案鍵，絕不包含提示或回覆。";
 "settingsUsageConnectionStandardWords" = "以 OpenTelemetry 標準格式把船員的用量傳送到 %1$@：時間、模型、token 和預估費用，並包含提示和回覆。";
+"settingsUsageConnectionStandardWordsTaskKeys" = "以 OpenTelemetry 標準格式把船員的用量傳送到 %1$@：時間、模型、token 和預估費用，並包含提示、回覆以及任務鍵與專案鍵。";
+"settingsUsageConnectionTaskKeys" = "同時傳送任務鍵與專案鍵";
+"settingsUsageConnectionTaskKeysHint" = "將每個任務的鍵與所屬專案的鍵加入追蹤 span 中，方便你的工具把執行紀錄關聯到任務。絕不傳送任務標題、目標或專案名稱。";
 "settingsUsageConnectionTitle" = "用量回報";
 "settingsUsageConnectionUseOperation" = "將船員的用量傳送到 %1$@";
 "settingsUsageConnectionUseReason" = "Infinitary 依你的報告連線，將船員的用量傳送到 %1$@。";

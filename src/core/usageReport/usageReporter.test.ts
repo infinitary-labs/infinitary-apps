@@ -1219,4 +1219,92 @@ describe("the company's Claude Code setup as a destination", () => {
       });
     });
   });
+
+  // Formal verification (bounded check): across all combinations of destination
+  // taskKeys (on/off) and task identity (with project key, without project key, firstmate),
+  // infinitary.task.key and non-null infinitary.project.key appear on invoke_agent and
+  // chat spans iff destination.taskKeys === true and taskIdentity is non-null, and never
+  // carry task title, goal, or project name.
+  it("attaches infinitary.task.key and non-null infinitary.project.key iff destination.taskKeys is true", async () => {
+    const { url, received } = await collector();
+    const identities = new Map<string, { taskKey: string; projectKey: string | null }>([
+      ["task-with-proj", { taskKey: "INF-2375", projectKey: "INF" }],
+      ["task-no-proj", { taskKey: "SCR-99", projectKey: null }],
+    ]);
+    const destinations: UsageReportDestination[] = [
+      { ...destination(url, "standard", "with-keys"), taskKeys: true },
+      destination(url, "standard", "without-keys"),
+      destination(url, "claude-code", "company"),
+    ];
+    const db = openInMemoryDatabase();
+    let hear: (event: FmEvent) => void = () => {};
+    const usage = homeUsage(db, {
+      appLimit: () => ({ none: true }),
+      projectLimit: () => null,
+      isTask: (id) => identities.has(id),
+      taskIdentity: (id) => identities.get(id) ?? null,
+      hearEvents: (fn) => {
+        hear = fn;
+      },
+      reportDestinations: () => destinations,
+    });
+    for (const taskId of ["task-with-proj", "task-no-proj", "firstmate"]) {
+      hear({ type: "assistant_delta", taskId, text: "Secret task title never sent" });
+      usage.recordUsage({ ...CODEX_CALL, taskId });
+      if (taskId === "firstmate") {
+        hear({ type: "firstmate_state", busy: false });
+      } else {
+        hear({
+          type: "task_changed",
+          taskId,
+          key: identities.get(taskId)?.taskKey ?? "INF-0",
+          kind: "work",
+          status: "active",
+          from: "active",
+          activity: "idle",
+          closedReason: null,
+          seq: 1,
+        });
+      }
+    }
+    await usage.usageReporter.flush(true);
+
+    const spansAt = (prefix: string) =>
+      received
+        .filter((entry) => entry.path === `${prefix}/v1/traces`)
+        .flatMap((entry) => entry.body.resourceSpans[0].scopeSpans[0].spans);
+
+    const withKeysSpans = spansAt("/with-keys");
+    const withoutKeysSpans = spansAt("/without-keys");
+    expect(withKeysSpans.length).toBeGreaterThanOrEqual(6);
+    expect(withoutKeysSpans.length).toBe(withKeysSpans.length);
+
+    // Without taskKeys: zero spans carry infinitary.task.key or infinitary.project.key.
+    for (const span of withoutKeysSpans) {
+      const a = attrs(span);
+      expect(a["infinitary.task.key"]).toBeUndefined();
+      expect(a["infinitary.project.key"]).toBeUndefined();
+    }
+    // With taskKeys: task-with-proj gets both keys, task-no-proj gets task.key only, firstmate gets neither.
+    const withKeysAttrs = withKeysSpans.map((span: any) => ({
+      name: span.name,
+      taskKey: attrs(span)["infinitary.task.key"],
+      projectKey: attrs(span)["infinitary.project.key"],
+    }));
+    expect(
+      withKeysAttrs.filter((s) => s.taskKey === "INF-2375" && s.projectKey === "INF"),
+    ).toHaveLength(2);
+    expect(
+      withKeysAttrs.filter((s) => s.taskKey === "SCR-99" && s.projectKey === undefined),
+    ).toHaveLength(2);
+    expect(
+      withKeysAttrs.filter((s) => s.taskKey === undefined && s.projectKey === undefined),
+    ).toHaveLength(2);
+    // Company destination never gets task keys or task titles.
+    const companyJson = JSON.stringify(received.filter((e) => e.path.startsWith("/company/")));
+    expect(companyJson).not.toContain("INF-2375");
+    expect(companyJson).not.toContain("SCR-99");
+    expect(JSON.stringify(received)).not.toContain("Secret task title never sent");
+    db.close();
+  });
 });

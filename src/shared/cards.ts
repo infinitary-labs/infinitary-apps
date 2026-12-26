@@ -85,6 +85,7 @@ export function mergeHeldOn(card: { body?: string }): boolean {
  */
 
 export * from "./cardAnswers.ts";
+export * from "./cardConsent.ts";
 export * from "./cardEffects.ts";
 
 /** Who put the card on the stack: the fact the badge derives from. */

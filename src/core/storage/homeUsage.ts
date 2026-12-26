@@ -15,7 +15,7 @@ import type { CoreServices } from "../coreServices";
 import type { RecordReader } from "../recordReads/recordReader";
 import type { TurnWords } from "../usageReport/sessionWords";
 import { type UsageReportDestination, UsageReporter } from "../usageReport/usageReporter";
-import type { OtlpSignal } from "../usageReport/usageReportFormats";
+import type { OtlpSignal, UsageTaskIdentity } from "../usageReport/usageReportFormats";
 import { CostLimitStore } from "./costLimitStore";
 import type { AppDatabase } from "./db";
 import type { TaskRecord } from "./taskRecords";
@@ -34,6 +34,8 @@ export type HomeUsageFacts = {
   /** A project's own limit, or null when it follows the app's. */
   projectLimit(repoId: string): CostLimit | null | undefined;
   isTask(taskId: string): boolean;
+  /** A task's stable key and its project's key, for opt-in `taskKeys` on trace spans. */
+  taskIdentity?(taskId: string): UsageTaskIdentity | null;
   /** Hands the usage report every broadcast event (`EventSeam.attachUsageReport`). */
   hearEvents(hear: (event: FmEvent) => void): void;
   /**
@@ -89,6 +91,7 @@ export function homeUsage(db: AppDatabase, facts: HomeUsageFacts): HomeUsage {
     destinations: facts.reportDestinations ?? (() => []),
     workKind: (taskId) => usageStore.workKind(taskId),
     isTask: facts.isTask,
+    ...(facts.taskIdentity ? { taskIdentity: facts.taskIdentity } : {}),
     firstmateTaskId: FIRSTMATE_USAGE_TASK_ID,
     ...(facts.turnWords ? { words: facts.turnWords } : {}),
     ...(facts.keepReport ? { keep: facts.keepReport } : {}),

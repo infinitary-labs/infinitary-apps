@@ -172,5 +172,6 @@
   "panelViewCaptainMessages": "你傳給大副的訊息",
   "panelViewCardAnswers": "你在卡片上的回答",
   "panelViewCardThreads": "你卡片下的討論串",
-  "panelViewCards": "你的卡片和你在上面的選擇"
+  "panelViewCards": "你的卡片和你在上面的選擇",
+  "panelViewSessions": "你任務的工作階段及其合約指紋"
 }

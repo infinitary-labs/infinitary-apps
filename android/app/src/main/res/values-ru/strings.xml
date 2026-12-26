@@ -4482,6 +4482,7 @@
     <string name="panelViewCardAnswers">ваши ответы на карточках</string>
     <string name="panelViewCardThreads">переписку под вашими карточками</string>
     <string name="panelViewCards">ваши карточки и то, что вы на них выбрали</string>
+    <string name="panelViewSessions">сессии ваших задач и отпечатки их контрактов</string>
     <string name="pastEndingAnOption">один из вариантов</string>
     <string name="pastEndingAuthorWithdrawal">Отозвана автором</string>
     <string name="pastEndingChosenAutomatically">Выбрано автоматически: %1$s</string>
@@ -10387,7 +10388,11 @@
     <string name="settingsUsageConnectionSaveLine">После сохранения данные об использовании вашего экипажа начнут отправляться на этот адрес.</string>
     <string name="settingsUsageConnectionSecretLabel">Отчёты об использовании: %1$s</string>
     <string name="settingsUsageConnectionStandard">Отправляет данные об использовании вашего экипажа на сервер %1$s в стандартном формате OpenTelemetry: время, модели, токены и оценку стоимости, но никогда не сообщения и ответы.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">Отправляет данные об использовании вашего экипажа на сервер %1$s в стандартном формате OpenTelemetry: время, модели, токены, оценку стоимости и ключи задач и проектов, но никогда не сообщения и ответы.</string>
     <string name="settingsUsageConnectionStandardWords">Отправляет данные об использовании вашего экипажа на сервер %1$s в стандартном формате OpenTelemetry: время, модели, токены и оценку стоимости, вместе с сообщениями и ответами.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">Отправляет данные об использовании вашего экипажа на сервер %1$s в стандартном формате OpenTelemetry: время, модели, токены и оценку стоимости, вместе с сообщениями, ответами и ключами задач и проектов.</string>
+    <string name="settingsUsageConnectionTaskKeys">Отправлять также ключи задач и проектов</string>
+    <string name="settingsUsageConnectionTaskKeysHint">Добавляет ключ каждой задачи и ключ её проекта в спаны трассировки, чтобы ваш инструмент мог связывать запуски с задачами. Никогда не отправляет названия задач, цели или имена проектов.</string>
     <string name="settingsUsageConnectionTitle">Отчёты об использовании</string>
     <string name="settingsUsageConnectionUseOperation">Отправить данные об использовании экипажа на сервер %1$s</string>
     <string name="settingsUsageConnectionUseReason">Infinitary отправляет данные об использовании вашего экипажа на сервер %1$s, как задано в вашем подключении для отчётов.</string>

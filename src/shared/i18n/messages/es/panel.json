@@ -176,5 +176,6 @@
   "panelViewCaptainMessages": "tus mensajes a tu primer oficial",
   "panelViewCardAnswers": "tus respuestas en las tarjetas",
   "panelViewCardThreads": "los hilos de tus tarjetas",
-  "panelViewCards": "tus tarjetas y lo que elegiste en ellas"
+  "panelViewCards": "tus tarjetas y lo que elegiste en ellas",
+  "panelViewSessions": "las sesiones de tus tareas y las huellas de sus contratos"
 }

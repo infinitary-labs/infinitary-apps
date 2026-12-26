@@ -4482,6 +4482,7 @@
     <string name="panelViewCardAnswers">twoje odpowiedzi na kartach</string>
     <string name="panelViewCardThreads">wątki pod twoimi kartami</string>
     <string name="panelViewCards">twoje karty i wybory na nich</string>
+    <string name="panelViewSessions">sesje twoich zadań i odciski ich kontraktów</string>
     <string name="pastEndingAnOption">opcja</string>
     <string name="pastEndingAuthorWithdrawal">Wycofana przez autora</string>
     <string name="pastEndingChosenAutomatically">Rozstrzygnięto automatycznie: %1$s</string>
@@ -10387,7 +10388,11 @@
     <string name="settingsUsageConnectionSaveLine">„Zapisz” rozpoczyna wysyłanie użycia twojej załogi pod ten adres.</string>
     <string name="settingsUsageConnectionSecretLabel">Raportowanie użycia: %1$s</string>
     <string name="settingsUsageConnectionStandard">Wysyła użycie twojej załogi do %1$s w standardowym formacie OpenTelemetry: czasy, modele, tokeny i szacunkowy koszt, nigdy wiadomości ani odpowiedzi.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">Wysyła użycie twojej załogi do %1$s w standardowym formacie OpenTelemetry: czasy, modele, tokeny, szacunkowy koszt oraz klucze zadań i projektów, nigdy wiadomości ani odpowiedzi.</string>
     <string name="settingsUsageConnectionStandardWords">Wysyła użycie twojej załogi do %1$s w standardowym formacie OpenTelemetry: czasy, modele, tokeny i szacunkowy koszt, razem z wiadomościami i odpowiedziami.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">Wysyła użycie twojej załogi do %1$s w standardowym formacie OpenTelemetry: czasy, modele, tokeny i szacunkowy koszt, razem z wiadomościami, odpowiedziami oraz kluczami zadań i projektów.</string>
+    <string name="settingsUsageConnectionTaskKeys">Wysyłaj też klucze zadań i projektów</string>
+    <string name="settingsUsageConnectionTaskKeysHint">Dodaje klucz każdego zadania i jego projektu do spanów śladu, aby twoje narzędzie mogło łączyć przebiegi z zadaniami. Nigdy nie wysyła tytułów zadań, celów ani nazw projektów.</string>
     <string name="settingsUsageConnectionTitle">Raportowanie użycia</string>
     <string name="settingsUsageConnectionUseOperation">Wysłanie użycia załogi do %1$s</string>
     <string name="settingsUsageConnectionUseReason">Infinitary wysyła użycie twojej załogi do %1$s, zgodnie z twoim połączeniem raportowania.</string>

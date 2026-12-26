@@ -1420,8 +1420,23 @@ export class CardService {
       });
     });
     this.cards.set(card.id, card);
+    if (!open && !options.revise && card.taskId && card.author === "host") {
+      if (!this.host.tasks.capture.cardRaisedAt(card.taskId, card.id)) {
+        this.host.tasks.capture.recordCardRaised(card.taskId, {
+          cardId: card.id,
+          kind: cardPresentation(card),
+          title: card.title,
+          actor: "host",
+        });
+      }
+    }
     this.placed(card);
     this.scheduleBroadcast();
+  }
+
+  /** Marks the typed consent flag on a saved card row (for `allows` or `validationDecision`). */
+  setCardConsent(cardId: string, consent: boolean): void {
+    this.host.cardStore.setConsent(cardId, consent);
   }
 
   /**

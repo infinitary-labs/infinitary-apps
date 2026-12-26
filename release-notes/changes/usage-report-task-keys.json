@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "usage-report-task-keys",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Optional task and project keys on your usage reporting traces",
+      "body": "Turn on Send task and project keys too in Settings → Intelligence → Usage reporting to attach each task's key and project key to trace spans so your tracing tool can link runs to tasks. It stays off by default, never sends task titles, goals or project names, and never applies to company or managed reporting setups.",
+      "picture": {
+        "dark": "usage-report-task-keys-dark.webp",
+        "light": "usage-report-task-keys-light.webp",
+        "alt": "The Usage reporting form in Settings showing the Send task and project keys too switch turned on beneath Send prompts and replies too"
+      },
+      "docsSite": ["what-leaves-your-computer"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

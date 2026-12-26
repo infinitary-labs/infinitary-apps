@@ -107,7 +107,8 @@ Elle envoie les mêmes enregistrements : durées, modèles, jetons et coût esti
 Quand **Quel outil la lit** vaut **Un outil qui lit les rapports de Claude Code lui-même**, chaque requête porte aussi son niveau de raisonnement ainsi que le `session.id` et le `prompt.id` qui regroupent les requêtes d’un tour.
 Chaque enregistrement porte aussi l’adresse e-mail de votre connexion à Claude Code, si l’ordinateur où vit votre second en a une, pour que l’outil compte votre travail par personne.
 Vos mots ne partent que si vous activez **Envoyer aussi les prompts et les réponses** : les prompts que reçoit votre équipage, ses réponses et ce qu’il donne à ses outils, les clés et mots de passe qu’Infinitary reconnaît étant d’abord masqués.
-La configuration de rapports d’une entreprise ne reçoit jamais vos mots.
+Les clés de tâches et de projets ne sont ajoutées aux spans de trace que si vous activez **Envoyer aussi les clés de tâches et de projets** (jamais les titres de tâches, les objectifs ni les noms de projets).
+La configuration de rapports d’une entreprise ne reçoit jamais vos mots ni ces clés de spans.
 Elle envoie toutes les dix minutes, et une dernière fois quand vous quittez.
 Elle envoie en OTLP/HTTP, ou en OTLP/gRPC si vous le choisissez sous **Protocole**.
 Les en-têtes que l’outil demande, comme un jeton, sont gardés dans Secrets et envoyés seulement à cette adresse.

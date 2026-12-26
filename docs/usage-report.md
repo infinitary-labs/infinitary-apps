@@ -41,10 +41,24 @@ Save is the consent to send there, so reporting starts once saved and nothing as
 The address is reached the way an MCP server's is (`docs/integrations.md`): its network class is read from every DNS answer on Save (`classifyCustomApiAddresses`) and held on every send (`guardedMcpFetch`), plain http only reaches a tool on this computer, an https address is checked against the computer's trusted list as a company setup's collector is (`computerRoots`; `docs/usage.md`, "Certificates"), so a collector on a company's own certificate authority that this computer trusts takes the connection too, and a signal's own address, such as `…/v1/traces`, saves as the base it sits under, or over gRPC as the collector's origin, since a gRPC call names its own path.
 Over gRPC each send resolves the name again, holds every answer to the saved class and makes a channel for that send alone that connects only to those addresses, follows no proxy, and still checks the certificate against the address's name and sends it as `:authority`.
 Header names and values follow a custom API's rules (`assertCustomHeaders`).
-Each header value is a hidden Secrets entry marked as the connection's (`consumer` `usage-report`; `docs/secrets.md`, "App sign-ins"), and `userData/usage-connection.json` keeps only the address, its network class, the format, `protocol` `grpc` over gRPC, each header's name and reference, and `words` while prompts and replies are on.
+Each header value is a hidden Secrets entry marked as the connection's (`consumer` `usage-report`;
+`docs/secrets.md`,
+"App sign-ins"),
+and `userData/usage-connection.json` keeps only the address,
+its network class,
+the format,
+`protocol` `grpc` over gRPC,
+each header's name and reference,
+`words` while prompts and replies are on,
+and `taskKeys` while task and project keys are on.
 An edit at the same address keeps a header whose value is left blank; a new address takes every value again.
 A save that names no protocol, as a window built before the choice sends, keeps the protocol saved at the same address and takes OTLP/HTTP at a new one.
-A save that changes the address or the format drops what waits, which was built for the old one, and so does one that turns prompts and replies off, so words already gathered are never sent; an edit of the headers alone keeps it, and it leaves with the new headers.
+A save that changes the address or the format drops what waits,
+which was built for the old one,
+and so does one that turns prompts and replies or task and project keys off,
+so words or keys already gathered are never sent;
+an edit of the headers alone keeps it,
+and it leaves with the new headers.
 A computer without Secrets saves a connection only without headers.
 
 The connection batches for ten minutes rather than five seconds, merging the reporter's batches into one request per signal, because every send with headers is one brokered use, and each use writes a line to Secrets' history, which is kept until the person deletes it; at quit the app waits for the last sends, the reporter's and then the connection's, for at most five seconds in all (`QUIT_SEND_MS`), so a collector that answers gets what waited and one that never answers holds quit no longer.
@@ -60,6 +74,11 @@ and carry as `effort` the level the app runs Claude's client at for a call on th
 as Claude's own records name it.
 Each record carries the person's Claude Code sign-in email as `user.email`, in either format, when this computer has one, so a tool's per-person view counts their work; the email is read again every minute.
 Prompts and replies go only when the person turns on the connection's switch ("Prompts and replies").
+Task and project keys (`infinitary.task.key` and non-null `infinitary.project.key`) go on `invoke_agent` and `chat {model}` spans only when the person turns on the connection's **Send task and project keys too** switch (`taskKeys` on the destination),
+off by default;
+a company or managed setup never gets them,
+and task titles,
+goals and project names are never sent.
 
 When the company setup (`companyDestination`) already sends to the same host, over whichever protocol it names, the connection sends nothing there, so a tool never counts the same work twice.
 Hosts are compared by name without the port, since one collector often listens on two.

@@ -426,7 +426,25 @@ A card's `maxHeight` keeps its top clear of the 52px top bar at the shortest win
 
 
 **The views** (`src/core/storage/views.ts`, their one writer) are the contract; the tables keep migrating underneath.
-Seventeen in v1: `v_version_v1`, `v_tasks_v1`, `v_task_events_v1`, `v_usage_v1`, `v_feed_v1`, `v_quota_windows_v1`, `v_routing_v1`, `v_placements_v1`, `v_projects_v1`, `v_repos_v1`, `v_task_time_v1`, `v_task_links_v1`, `v_task_tags_v1`, `v_cards_v1`, `v_card_answers_v1`, `v_card_threads_v1`, `v_captain_messages_v1`.
+Eighteen in v1:
+`v_version_v1`,
+`v_tasks_v1`,
+`v_task_events_v1`,
+`v_usage_v1`,
+`v_feed_v1`,
+`v_quota_windows_v1`,
+`v_routing_v1`,
+`v_placements_v1`,
+`v_projects_v1`,
+`v_repos_v1`,
+`v_task_time_v1`,
+`v_task_links_v1`,
+`v_task_tags_v1`,
+`v_cards_v1`,
+`v_card_answers_v1`,
+`v_card_threads_v1`,
+`v_captain_messages_v1`,
+`v_sessions_v1`.
 Not published: card bodies, memories, settings, the inbox, the first mate's own side of the conversation, jobs, schedules - and no view carries an account id or a path.
 Settings reach a panel through the typed read `settings.current` instead, never a view: each action catalog line with a panel value, cut to that value (`PANEL_SETTINGS`, `src/shared/panelSettings.ts`; primitives/live-reads.md).
 The honesty the typed reads carried lives in the columns (B4 b): a count nobody recorded stays null, `v_quota_windows_v1` carries `status`, `stale`, `measured_at` and a nullable `percent_remaining`, the first mate's own usage is keyed `FIRSTMATE`, and an account is named as `quota.snapshot` names it to a panel, from the latest quota reading's `panelAccountLabel`: its label, or for a Claude account its place among the Claude accounts, never a sign-in email (`docs/personal-panels.md`, "The app's own data: the reads a panel declares").
@@ -444,7 +462,21 @@ A manifest naming a view this version does not publish mounts nothing, with the 
 1.3 added `v_task_time_v1`, each finished task's time as its close kept it, one row per task and lane (`docs/task-record.md`, "A finished task's time, kept").
 1.4 added `v_task_links_v1`, the task graph's links with each end's id and key, and `v_task_tags_v1`, each task's tags on or off while the tag belongs to its project.
 1.5 added the captain's cards and words: `v_cards_v1`, one row per card without its body, with what closed it as stored (an action's id, `close`, `host:<id>`, `script:<id>`, or the words some app and agent closes record) and the label of the action it names; `v_card_answers_v1`, one row per value a closing press answered, with its label, whether the captain changed it and any words written in; `v_card_threads_v1`, each thread line and who wrote it; and `v_captain_messages_v1`, each message to the first mate with each task it attached to (`docs/task-capture.md`).
-A panel's consent card names them as the captain's cards, answers, threads and messages to the first mate (`VIEW_WORDS`, `src/shared/vocabulary.ts`).
+1.6 appended the seven request facts (`request_kind`,
+`pause_ms`,
+`reread`,
+`assumed_lifetime`,
+`woken_by`,
+`model_source`,
+`cost_source`) to `v_usage_v1`,
+added `v_sessions_v1` (append-only session contract digests from `session_contract_stamps` unioned with unstamped `task_sessions` rows,
+never exposing file paths or account ids),
+and appended typed card lifecycle columns (`card_class`,
+`choice_id`,
+`resolution`,
+`consent`) to `v_task_events_v1` (strictly null on non-card events,
+with `choice_id` held back in agents' views on unsafe-data-reader and run cards).
+A panel's consent card names them in the captain's words (`VIEW_WORDS`, `src/shared/vocabulary.ts`).
 
 **The read**: catalog entry `sql` (`src/shared/reads.ts`), args `{ sql, params? }` strict (4 KB of SQL, 32 params) over `inf:sql:query` (`PROTOCOL_VERSION` 1.29.0).
 The views a query may reach are the plugin's GRANT, added by the host - `ReadGrant`, passed by the read executor to `toRequest` - never by the subscriber.

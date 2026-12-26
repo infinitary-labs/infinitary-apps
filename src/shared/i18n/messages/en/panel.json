@@ -174,5 +174,6 @@
   "panelViewCaptainMessages": "your messages to the first mate",
   "panelViewCardAnswers": "your answers on cards",
   "panelViewCardThreads": "the threads under your cards",
-  "panelViewCards": "your cards and what you chose on them"
+  "panelViewCards": "your cards and what you chose on them",
+  "panelViewSessions": "your tasks’ sessions and their contract fingerprints"
 }

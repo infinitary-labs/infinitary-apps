@@ -3627,6 +3627,7 @@
 "panelViewCardAnswers" = "你在卡片上的回答";
 "panelViewCardThreads" = "你卡片下的讨论";
 "panelViewCards" = "你的卡片和你在上面的选择";
+"panelViewSessions" = "你任务的会话及其合约指纹";
 "pastEndingAnOption" = "一个选项";
 "pastEndingAuthorWithdrawal" = "已由发起者撤回";
 "pastEndingChosenAutomatically" = "已自动决定“%1$@”";
@@ -8554,7 +8555,11 @@
 "settingsUsageConnectionSaveLine" = "保存后，船员的用量会开始发送到这个地址。";
 "settingsUsageConnectionSecretLabel" = "用量报告：%1$@";
 "settingsUsageConnectionStandard" = "以 OpenTelemetry 标准格式把船员的用量发送到 %1$@：时间、模型、token 和预估费用，从不包含提示或回复。";
+"settingsUsageConnectionStandardTaskKeys" = "以 OpenTelemetry 标准格式把船员的用量发送到 %1$@：时间、模型、token、预估费用以及任务键和项目键，从不包含提示或回复。";
 "settingsUsageConnectionStandardWords" = "以 OpenTelemetry 标准格式把船员的用量发送到 %1$@：时间、模型、token 和预估费用，并包含提示和回复。";
+"settingsUsageConnectionStandardWordsTaskKeys" = "以 OpenTelemetry 标准格式把船员的用量发送到 %1$@：时间、模型、token 和预估费用，并包含提示、回复以及任务键和项目键。";
+"settingsUsageConnectionTaskKeys" = "同时发送任务键和项目键";
+"settingsUsageConnectionTaskKeysHint" = "把每个任务的键和所属项目的键添加到追踪 span 中，方便你的工具把运行记录关联到任务。绝不发送任务标题、目标或项目名称。";
 "settingsUsageConnectionTitle" = "用量报告";
 "settingsUsageConnectionUseOperation" = "将船员的用量发送到 %1$@";
 "settingsUsageConnectionUseReason" = "Infinitary 按你的报告连接，将船员的用量发送到 %1$@。";

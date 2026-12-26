@@ -6688,7 +6688,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "v_cards_v1",
     "v_card_answers_v1",
     "v_card_threads_v1",
-    "v_captain_messages_v1"
+    "v_captain_messages_v1",
+    "v_sessions_v1"
   ];
   const SQL_VIEW_NAME_PATTERN = /^v_[a-z][a-z0-9_]*_v[1-9][0-9]*$/;
   const sqlViewNameSchema = string().regex(SQL_VIEW_NAME_PATTERN, {
@@ -128896,6 +128897,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮your cards and what you chose on them‬`;
     }
     return `your cards and what you chose on them`;
+  }
+  function panelViewSessions() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جلسات مهامك وبصمات عقودها`;
+      case "cs":
+        return `relace vašich úkolů a otisky jejich smluv`;
+      case "de":
+        return `die Sitzungen deiner Aufgaben und ihre Vertragsfingerabdrücke`;
+      case "es":
+        return `las sesiones de tus tareas y las huellas de sus contratos`;
+      case "fr":
+        return `les sessions de vos tâches et les empreintes de leurs contrats`;
+      case "ja":
+        return `タスクのセッションとその契約のフィンガープリント`;
+      case "ko":
+        return `작업의 세션과 그 계약 지문`;
+      case "pl":
+        return `sesje twoich zadań i odciski ich kontraktów`;
+      case "pt-BR":
+        return `as sessões das suas tarefas e as impressões digitais dos contratos`;
+      case "ru":
+        return `сессии ваших задач и отпечатки их контрактов`;
+      case "vi":
+        return `các phiên của tác vụ và dấu vân tay hợp đồng của chúng`;
+      case "zh-Hans":
+        return `你任务的会话及其合约指纹`;
+      case "zh-Hant":
+        return `你任務的工作階段及其合約指紋`;
+      case "en-XA":
+        return `[ýöûŕ ţášķš’ šéššîöñš áñð ţĥéîŕ çöñţŕáçţ ƒîñĝéŕþŕîñţš ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your tasks’ sessions and their contract fingerprints‬`;
+    }
+    return `your tasks’ sessions and their contract fingerprints`;
   }
   function pastEndingAnOption() {
     switch (currentLanguage()) {
@@ -292839,6 +292875,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sends your crew’s usage to ${host} in the standard OpenTelemetry format: timing, models, tokens and estimated cost, never prompts or replies.`;
   }
+  function settingsUsageConnectionStandardTaskKeys(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرسل استخدام طاقمك إلى ${host} بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية ومفاتيح المهام والمشاريع، ولا يرسل المطالبات أو الردود أبدًا.`;
+      case "cs":
+        return `Odesílá využití vaší posádky na server ${host} ve standardním formátu OpenTelemetry: časy, modely, tokeny, odhadované náklady a klíče úkolů a projektů, nikdy prompty ani odpovědi.`;
+      case "de":
+        return `Sendet die Nutzung deiner Crew an ${host} im Standardformat von OpenTelemetry: Zeiten, Modelle, Tokens, geschätzte Kosten sowie Aufgaben- und Projektschlüssel, nie Prompts oder Antworten.`;
+      case "es":
+        return `Envía el uso de tu tripulación a ${host} en el formato estándar de OpenTelemetry: tiempos, modelos, tokens, costo estimado y claves de tareas y proyectos, nunca prompts ni respuestas.`;
+      case "fr":
+        return `Envoie l’utilisation de votre équipage à ${host} au format standard d’OpenTelemetry : durées, modèles, tokens, coût estimé et clés de tâches et de projets, jamais de prompts ni de réponses.`;
+      case "ja":
+        return `乗組員の使用量を OpenTelemetry の標準形式で ${host} に送ります。時間、モデル、トークン、推定コストに加え、タスクキーとプロジェクトキーも送りますが、プロンプトや返答は送りません。`;
+      case "ko":
+        return `선원들의 사용량을 OpenTelemetry 표준 형식으로 ${host}에 보냅니다. 시간, 모델, 토큰, 예상 비용과 작업·프로젝트 키를 보내며 프롬프트나 답변은 보내지 않습니다.`;
+      case "pl":
+        return `Wysyła użycie twojej załogi do ${host} w standardowym formacie OpenTelemetry: czasy, modele, tokeny, szacunkowy koszt oraz klucze zadań i projektów, nigdy wiadomości ani odpowiedzi.`;
+      case "pt-BR":
+        return `Envia o uso da sua tripulação para ${host} no formato padrão do OpenTelemetry: tempos, modelos, tokens, custo estimado e chaves de tarefas e projetos, nunca prompts ou respostas.`;
+      case "ru":
+        return `Отправляет данные об использовании вашего экипажа на сервер ${host} в стандартном формате OpenTelemetry: время, модели, токены, оценку стоимости и ключи задач и проектов, но никогда не сообщения и ответы.`;
+      case "vi":
+        return `Gửi mức sử dụng của thủy thủ đoàn đến ${host} theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token, chi phí ước tính và khóa tác vụ, dự án, không bao giờ gửi yêu cầu hay câu trả lời.`;
+      case "zh-Hans":
+        return `以 OpenTelemetry 标准格式把船员的用量发送到 ${host}：时间、模型、token、预估费用以及任务键和项目键，从不包含提示或回复。`;
+      case "zh-Hant":
+        return `以 OpenTelemetry 標準格式把船員的用量傳送到 ${host}：時間、模型、token、預估費用以及任務鍵與專案鍵，絕不包含提示或回覆。`;
+      case "en-XA":
+        return `[Šéñðš ýöûŕ çŕéŵ’š ûšáĝé ţö ${host} îñ ţĥé šţáñðáŕð ÖþéñŢéļéɱéţŕý ƒöŕɱáţ: ţîɱîñĝ, ɱöðéļš, ţöķéñš, éšţîɱáţéð çöšţ áñð ţášķ áñð þŕöĵéçţ ķéýš, ñéṽéŕ þŕöɱþţš öŕ ŕéþļîéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sends your crew’s usage to ‬${host}‮ in the standard OpenTelemetry format: timing, models, tokens, estimated cost and task and project keys, never prompts or replies.‬`;
+    }
+    return `Sends your crew’s usage to ${host} in the standard OpenTelemetry format: timing, models, tokens, estimated cost and task and project keys, never prompts or replies.`;
+  }
   function settingsUsageConnectionStandardWords(input2) {
     const host = input2.host;
     switch (currentLanguage()) {
@@ -292874,6 +292946,112 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sends your crew’s usage to ‬${host}‮ in the standard OpenTelemetry format: timing, models, tokens and estimated cost, with prompts and replies.‬`;
     }
     return `Sends your crew’s usage to ${host} in the standard OpenTelemetry format: timing, models, tokens and estimated cost, with prompts and replies.`;
+  }
+  function settingsUsageConnectionStandardWordsTaskKeys(input2) {
+    const host = input2.host;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرسل استخدام طاقمك إلى ${host} بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية، مع المطالبات والردود ومفاتيح المهام والمشاريع.`;
+      case "cs":
+        return `Odesílá využití vaší posádky na server ${host} ve standardním formátu OpenTelemetry: časy, modely, tokeny a odhadované náklady, včetně promptů, odpovědí a klíčů úkolů a projektů.`;
+      case "de":
+        return `Sendet die Nutzung deiner Crew an ${host} im Standardformat von OpenTelemetry: Zeiten, Modelle, Tokens und geschätzte Kosten, mit Prompts, Antworten sowie Aufgaben- und Projektschlüsseln.`;
+      case "es":
+        return `Envía el uso de tu tripulación a ${host} en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, con prompts, respuestas y claves de tareas y proyectos.`;
+      case "fr":
+        return `Envoie l’utilisation de votre équipage à ${host} au format standard d’OpenTelemetry : durées, modèles, tokens et coût estimé, avec les prompts, les réponses et les clés de tâches et de projets.`;
+      case "ja":
+        return `乗組員の使用量を OpenTelemetry の標準形式で ${host} に送ります。時間、モデル、トークン、推定コストに加え、プロンプト、返答、タスクキーとプロジェクトキーも送ります。`;
+      case "ko":
+        return `선원들의 사용량을 OpenTelemetry 표준 형식으로 ${host}에 보냅니다. 시간, 모델, 토큰, 예상 비용과 함께 프롬프트, 답변, 작업·프로젝트 키도 보냅니다.`;
+      case "pl":
+        return `Wysyła użycie twojej załogi do ${host} w standardowym formacie OpenTelemetry: czasy, modele, tokeny i szacunkowy koszt, razem z wiadomościami, odpowiedziami oraz kluczami zadań i projektów.`;
+      case "pt-BR":
+        return `Envia o uso da sua tripulação para ${host} no formato padrão do OpenTelemetry: tempos, modelos, tokens e custo estimado, com prompts, respostas e chaves de tarefas e projetos.`;
+      case "ru":
+        return `Отправляет данные об использовании вашего экипажа на сервер ${host} в стандартном формате OpenTelemetry: время, модели, токены и оценку стоимости, вместе с сообщениями, ответами и ключами задач и проектов.`;
+      case "vi":
+        return `Gửi mức sử dụng của thủy thủ đoàn đến ${host} theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token và chi phí ước tính, kèm theo yêu cầu, câu trả lời và khóa tác vụ, dự án.`;
+      case "zh-Hans":
+        return `以 OpenTelemetry 标准格式把船员的用量发送到 ${host}：时间、模型、token 和预估费用，并包含提示、回复以及任务键和项目键。`;
+      case "zh-Hant":
+        return `以 OpenTelemetry 標準格式把船員的用量傳送到 ${host}：時間、模型、token 和預估費用，並包含提示、回覆以及任務鍵與專案鍵。`;
+      case "en-XA":
+        return `[Šéñðš ýöûŕ çŕéŵ’š ûšáĝé ţö ${host} îñ ţĥé šţáñðáŕð ÖþéñŢéļéɱéţŕý ƒöŕɱáţ: ţîɱîñĝ, ɱöðéļš, ţöķéñš áñð éšţîɱáţéð çöšţ, ŵîţĥ þŕöɱþţš, ŕéþļîéš áñð ţášķ áñð þŕöĵéçţ ķéýš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sends your crew’s usage to ‬${host}‮ in the standard OpenTelemetry format: timing, models, tokens and estimated cost, with prompts, replies and task and project keys.‬`;
+    }
+    return `Sends your crew’s usage to ${host} in the standard OpenTelemetry format: timing, models, tokens and estimated cost, with prompts, replies and task and project keys.`;
+  }
+  function settingsUsageConnectionTaskKeys() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرسال مفاتيح المهام والمشاريع أيضًا`;
+      case "cs":
+        return `Odesílat i klíče úkolů a projektů`;
+      case "de":
+        return `Auch Aufgaben- und Projektschlüssel senden`;
+      case "es":
+        return `Enviar también claves de tareas y proyectos`;
+      case "fr":
+        return `Envoyer aussi les clés de tâches et de projets`;
+      case "ja":
+        return `タスクキーとプロジェクトキーも送る`;
+      case "ko":
+        return `작업 키와 프로젝트 키도 보내기`;
+      case "pl":
+        return `Wysyłaj też klucze zadań i projektów`;
+      case "pt-BR":
+        return `Enviar também chaves de tarefas e projetos`;
+      case "ru":
+        return `Отправлять также ключи задач и проектов`;
+      case "vi":
+        return `Gửi cả khóa tác vụ và dự án`;
+      case "zh-Hans":
+        return `同时发送任务键和项目键`;
+      case "zh-Hant":
+        return `同時傳送任務鍵與專案鍵`;
+      case "en-XA":
+        return `[Šéñð ţášķ áñð þŕöĵéçţ ķéýš ţöö ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Send task and project keys too‬`;
+    }
+    return `Send task and project keys too`;
+  }
+  function settingsUsageConnectionTaskKeysHint() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يضيف مفتاح كل مهمة ومفتاح مشروعها إلى مقاطع التتبع لتتمكن أداتك من ربط التشغيلات بالمهام. لا يرسل عناوين المهام أو أهدافها أو أسماء المشاريع أبدًا.`;
+      case "cs":
+        return `Přidá klíč každého úkolu a klíč jeho projektu do úseků trasování, aby váš nástroj mohl spárovat běhy s úkoly. Nikdy neodesílá názvy úkolů, cíle ani názvy projektů.`;
+      case "de":
+        return `Fügt den Schlüssel jeder Aufgabe und ihres Projekts zu Trace-Spans hinzu, damit dein Tool Läufe mit Aufgaben verknüpfen kann. Sendet nie Aufgabentitel, Ziele oder Projektnamen.`;
+      case "es":
+        return `Añade la clave de cada tarea y la de su proyecto a los tramos de traza para que tu herramienta pueda vincular ejecuciones con tareas. Nunca envía títulos de tareas, objetivos ni nombres de proyectos.`;
+      case "fr":
+        return `Ajoute la clé de chaque tâche et celle de son projet aux spans de trace afin que votre outil puisse relier les exécutions aux tâches. N’envoie jamais les titres de tâches, les objectifs ni les noms de projets.`;
+      case "ja":
+        return `ツールが実行履歴とタスクを結び付けられるよう、各タスクのキーとプロジェクトのキーをトレーススパンに付けます。タスクのタイトル、目標、プロジェクト名は送りません。`;
+      case "ko":
+        return `도구가 실행 기록과 작업을 연결할 수 있도록 각 작업의 키와 프로젝트 키를 트레이스 스팬에 더합니다. 작업 제목, 목표, 프로젝트 이름은 보내지 않습니다.`;
+      case "pl":
+        return `Dodaje klucz każdego zadania i jego projektu do spanów śladu, aby twoje narzędzie mogło łączyć przebiegi z zadaniami. Nigdy nie wysyła tytułów zadań, celów ani nazw projektów.`;
+      case "pt-BR":
+        return `Acrescenta a chave de cada tarefa e a do seu projeto aos spans de rastreamento para que sua ferramenta associe execuções às tarefas. Nunca envia títulos de tarefas, objetivos ou nomes de projetos.`;
+      case "ru":
+        return `Добавляет ключ каждой задачи и ключ её проекта в спаны трассировки, чтобы ваш инструмент мог связывать запуски с задачами. Никогда не отправляет названия задач, цели или имена проектов.`;
+      case "vi":
+        return `Thêm khóa của từng tác vụ và khóa dự án của nó vào các đoạn truy vết để công cụ của bạn có thể gắn lượt chạy với tác vụ. Không bao giờ gửi tiêu đề tác vụ, mục tiêu hay tên dự án.`;
+      case "zh-Hans":
+        return `把每个任务的键和所属项目的键添加到追踪 span 中，方便你的工具把运行记录关联到任务。绝不发送任务标题、目标或项目名称。`;
+      case "zh-Hant":
+        return `將每個任務的鍵與所屬專案的鍵加入追蹤 span 中，方便你的工具把執行紀錄關聯到任務。絕不傳送任務標題、目標或專案名稱。`;
+      case "en-XA":
+        return `[Åððš éáçĥ ţášķ’š ķéý áñð îţš þŕöĵéçţ’š ķéý ţö ţŕáçé šþáñš šö ýöûŕ ţööļ çáñ ĵöîñ ŕûñš ţö ţášķš. Ñéṽéŕ šéñðš ţášķ ţîţļéš, ĝöáļš öŕ þŕöĵéçţ ñáɱéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Adds each task’s key and its project’s key to trace spans so your tool can join runs to tasks. Never sends task titles, goals or project names.‬`;
+    }
+    return `Adds each task’s key and its project’s key to trace spans so your tool can join runs to tasks. Never sends task titles, goals or project names.`;
   }
   function settingsUsageConnectionTitle() {
     switch (currentLanguage()) {
@@ -350362,6 +350540,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelViewCardAnswers,
     panelViewCardThreads,
     panelViewCards,
+    panelViewSessions,
     pastEndingAnOption,
     pastEndingAuthorWithdrawal,
     pastEndingChosenAutomatically,
@@ -354618,7 +354797,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageConnectionSaveLine,
     settingsUsageConnectionSecretLabel,
     settingsUsageConnectionStandard,
+    settingsUsageConnectionStandardTaskKeys,
     settingsUsageConnectionStandardWords,
+    settingsUsageConnectionStandardWordsTaskKeys,
+    settingsUsageConnectionTaskKeys,
+    settingsUsageConnectionTaskKeysHint,
     settingsUsageConnectionTitle,
     settingsUsageConnectionUseOperation,
     settingsUsageConnectionUseReason,
@@ -359195,6 +359378,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelViewCardAnswers": [],
     "panelViewCardThreads": [],
     "panelViewCards": [],
+    "panelViewSessions": [],
     "pastEndingAnOption": [],
     "pastEndingAuthorWithdrawal": [],
     "pastEndingChosenAutomatically": ["label"],
@@ -363451,7 +363635,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageConnectionSaveLine": [],
     "settingsUsageConnectionSecretLabel": ["name"],
     "settingsUsageConnectionStandard": ["host"],
+    "settingsUsageConnectionStandardTaskKeys": ["host"],
     "settingsUsageConnectionStandardWords": ["host"],
+    "settingsUsageConnectionStandardWordsTaskKeys": ["host"],
+    "settingsUsageConnectionTaskKeys": [],
+    "settingsUsageConnectionTaskKeysHint": [],
     "settingsUsageConnectionTitle": [],
     "settingsUsageConnectionUseOperation": ["host"],
     "settingsUsageConnectionUseReason": ["host"],
@@ -368402,6 +368590,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const throughSchema = literal(THROUGH_THE_COMMAND);
   const THROUGH_THE_VOICE = "voice";
   const markedThroughSchema = _enum([THROUGH_THE_COMMAND, THROUGH_THE_VOICE]);
+  const CONSENT_HOST_OPS = [
+    "secrets-decision",
+    "secrets-keep",
+    "secrets-bring",
+    "add-plugin",
+    "decline-plugin",
+    "add-project",
+    "decline-project",
+    "apply-project-change",
+    "decline-project-change",
+    "turn-on-event-screen"
+  ];
+  new Set(CONSENT_HOST_OPS);
   function isReadyDecision(card) {
     return !card.awaiting && card.actions.length > 0 && !mergeHeldOn(card);
   }

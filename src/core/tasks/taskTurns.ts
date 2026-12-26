@@ -362,6 +362,25 @@ export class TaskTurns {
   }
 
   /**
+   * Append a session's contract digest stamp to `session_contract_stamps` for
+   * `v_sessions_v1`. Accepts `firstmate` as `taskId` as well as task ids.
+   */
+  recordContractStamp(
+    taskId: string,
+    stamp: Omit<import("../storage/taskSessionStore").SessionContractStamp, "opened_at"> & {
+      opened_at?: number;
+    },
+  ): boolean {
+    const run = this.writer.write(() =>
+      this.writer.conversations.recordContractStamp(taskId, {
+        ...stamp,
+        opened_at: stamp.opened_at ?? this.writer.now(),
+      }),
+    );
+    return run();
+  }
+
+  /**
    * A turn ended with a report: the outcome columns and a `report` event.
    * The headline is the report's own one-line summary when the crewmate gave
    * one, else its first sentence past any Intent section (`reportSummary`).

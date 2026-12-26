@@ -4340,6 +4340,7 @@
     <string name="panelViewCardAnswers">tus respuestas en las tarjetas</string>
     <string name="panelViewCardThreads">los hilos de tus tarjetas</string>
     <string name="panelViewCards">tus tarjetas y lo que elegiste en ellas</string>
+    <string name="panelViewSessions">las sesiones de tus tareas y las huellas de sus contratos</string>
     <string name="pastEndingAnOption">una opción</string>
     <string name="pastEndingAuthorWithdrawal">Retirada por su autor</string>
     <string name="pastEndingChosenAutomatically">Decidido automáticamente: %1$s</string>
@@ -10082,7 +10083,11 @@
     <string name="settingsUsageConnectionSaveLine">Al guardar, Infinitary empieza a enviar el uso de tu tripulación a esta dirección.</string>
     <string name="settingsUsageConnectionSecretLabel">Informes de uso: %1$s</string>
     <string name="settingsUsageConnectionStandard">Envía el uso de tu tripulación a %1$s en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, nunca prompts ni respuestas.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">Envía el uso de tu tripulación a %1$s en el formato estándar de OpenTelemetry: tiempos, modelos, tokens, costo estimado y claves de tareas y proyectos, nunca prompts ni respuestas.</string>
     <string name="settingsUsageConnectionStandardWords">Envía el uso de tu tripulación a %1$s en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, con prompts y respuestas.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">Envía el uso de tu tripulación a %1$s en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, con prompts, respuestas y claves de tareas y proyectos.</string>
+    <string name="settingsUsageConnectionTaskKeys">Enviar también claves de tareas y proyectos</string>
+    <string name="settingsUsageConnectionTaskKeysHint">Añade la clave de cada tarea y la de su proyecto a los tramos de traza para que tu herramienta pueda vincular ejecuciones con tareas. Nunca envía títulos de tareas, objetivos ni nombres de proyectos.</string>
     <string name="settingsUsageConnectionTitle">Informes de uso</string>
     <string name="settingsUsageConnectionUseOperation">Enviar el uso de la tripulación a %1$s</string>
     <string name="settingsUsageConnectionUseReason">Infinitary envía el uso de tu tripulación a %1$s, como pide tu conexión de informes.</string>

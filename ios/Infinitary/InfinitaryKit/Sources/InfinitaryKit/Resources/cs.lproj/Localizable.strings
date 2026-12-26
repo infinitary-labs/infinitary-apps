@@ -3627,6 +3627,7 @@
 "panelViewCardAnswers" = "vaše odpovědi na kartách";
 "panelViewCardThreads" = "vlákna pod vašimi kartami";
 "panelViewCards" = "vaše karty a co jste na nich zvolili";
+"panelViewSessions" = "relace vašich úkolů a otisky jejich smluv";
 "pastEndingAnOption" = "jedna z možností";
 "pastEndingAuthorWithdrawal" = "Staženo autorem";
 "pastEndingChosenAutomatically" = "Rozhodnuto automaticky: %1$@";
@@ -8554,7 +8555,11 @@
 "settingsUsageConnectionSaveLine" = "Uložením začne odesílání využití vaší posádky na tuto adresu.";
 "settingsUsageConnectionSecretLabel" = "Hlášení využití: %1$@";
 "settingsUsageConnectionStandard" = "Odesílá využití vaší posádky na server %1$@ ve standardním formátu OpenTelemetry: časy, modely, tokeny a odhadované náklady, nikdy prompty ani odpovědi.";
+"settingsUsageConnectionStandardTaskKeys" = "Odesílá využití vaší posádky na server %1$@ ve standardním formátu OpenTelemetry: časy, modely, tokeny, odhadované náklady a klíče úkolů a projektů, nikdy prompty ani odpovědi.";
 "settingsUsageConnectionStandardWords" = "Odesílá využití vaší posádky na server %1$@ ve standardním formátu OpenTelemetry: časy, modely, tokeny a odhadované náklady, včetně promptů a odpovědí.";
+"settingsUsageConnectionStandardWordsTaskKeys" = "Odesílá využití vaší posádky na server %1$@ ve standardním formátu OpenTelemetry: časy, modely, tokeny a odhadované náklady, včetně promptů, odpovědí a klíčů úkolů a projektů.";
+"settingsUsageConnectionTaskKeys" = "Odesílat i klíče úkolů a projektů";
+"settingsUsageConnectionTaskKeysHint" = "Přidá klíč každého úkolu a klíč jeho projektu do úseků trasování, aby váš nástroj mohl spárovat běhy s úkoly. Nikdy neodesílá názvy úkolů, cíle ani názvy projektů.";
 "settingsUsageConnectionTitle" = "Hlášení využití";
 "settingsUsageConnectionUseOperation" = "Odeslat využití posádky na server %1$@";
 "settingsUsageConnectionUseReason" = "Aplikace Infinitary odesílá využití vaší posádky na server %1$@, jak žádá vaše připojení pro hlášení.";

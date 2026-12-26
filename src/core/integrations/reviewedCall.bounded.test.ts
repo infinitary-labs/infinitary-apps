@@ -38,6 +38,8 @@ const NOTE: IntegrationActionSpec = {
     };
   },
 };
+/** The change the board offered when the captain pressed its group's rule. */
+const PIN: IntegrationActionSpec = { ...NOTE, name: "pin_note", label: "Pin a note" };
 const INPUT = { board: "release", body: "The release moves to Thursday." };
 
 type Place = { account: string; actions: IntegrationActionSpec[]; connected: boolean };
@@ -90,7 +92,7 @@ async function reviewed(
 ) {
   const place: Place = {
     account: "sam@work.example",
-    actions: yes === "group" ? [] : [{ ...NOTE, effect }],
+    actions: [yes === "group" ? PIN : { ...NOTE, effect }],
     connected: true,
   };
   const ran: unknown[] = [];
@@ -142,7 +144,7 @@ async function reviewed(
     service.forTask("task-1").call("Notes", NOTE.name, INPUT, undefined, "Sam asked for it.");
   if (yes === "always") service.setRule("notes", NOTE.name, true);
   if (yes === "group") {
-    // The standing group rule takes a tool the place adds after the press.
+    // The standing rule lets go only a tool the place adds after the press.
     service.setGroupRule("notes", "changes", true);
     place.actions = [{ ...NOTE, effect }];
   }

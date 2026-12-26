@@ -1,5 +1,5 @@
 import { cardDataName } from "@shared/cardPictures";
-import { type CardSection, sectionKey } from "@shared/cardSectionName";
+import type { CardSection } from "@shared/cardSectionName";
 import {
   CARD_QUESTIONS_MAX_BYTES,
   type CardAnswer,
@@ -41,6 +41,7 @@ import type { MediatedFetchCall, MediatedFetchResult } from "@shared/plugins/fet
 import { type FrameTheme, PANEL_SERVER_ACTION } from "@shared/plugins/frameDocument";
 import type { ReadGrant } from "@shared/reads";
 import type { ReadExecutor } from "../reads/executor";
+import { FrameFind, type FrameSection } from "./frameFind";
 import { noteDroppedLinkMessage, noteFrameLink } from "./frameLink";
 import { type FrameReadRefusal, FrameSubscriptions, type LiveRead } from "./frameSubscriptions";
 import { StoreSeen } from "./storeSeen";
@@ -438,13 +439,6 @@ function widthMessage(width: CardWidth, maximized: Maximized | undefined): HostM
 
 const hostUpdates = new Set<(controller: FrameController) => void>();
 
-/** Where a section of a frame's page sits, and its words as offsets into the last `findRead`. */
-export type FrameSection = {
-  top: number;
-  height: number;
-  words?: { start: number; end: number };
-};
-
 /**
  * Hears each time the host updates a document's words in place - its markup,
  * its view state or data it reads - so what reads those words (Find in this
@@ -541,16 +535,7 @@ export class FrameController {
     offerId: string;
     resolve: (box: FrameRevealed | undefined) => void;
   };
-  private findSeq = 0;
-  private findMarks = 0;
-  private finding?: {
-    seq: number;
-    read?: (text: string | undefined) => void;
-    mark?: (box: { top: number; height: number } | undefined) => void;
-    markId?: number;
-  };
-  private sectionSeq = 0;
-  private sectioning?: { seq: number; resolve: (where: FrameSection | undefined) => void };
+  private readonly find: FrameFind;
   private collectSeq = 0;
   private questionSeq = 0;
   private questioning?: { seq: number; resolve: (where: FrameQuestioned | undefined) => void };
@@ -569,6 +554,11 @@ export class FrameController {
       (message) => this.port.post(message),
       () => this.reuseReads,
       () => this.hostUpdated(),
+    );
+    this.find = new FrameFind(
+      port,
+      () => (this.disposed || !this.ready ? undefined : this.documentId),
+      FRAME_COLLECT_TIMEOUT_MS,
     );
   }
 
@@ -859,34 +849,15 @@ export class FrameController {
         );
         return;
       }
-      case "find-text": {
-        if (this.finding?.seq === message.seq) this.finding.read?.(message.text);
+      case "find-text":
+        this.find.heardText(message);
         return;
-      }
-      case "found": {
-        if (this.finding?.seq === message.seq && this.finding.markId === message.mark)
-          this.finding.mark?.(
-            message.top !== undefined && message.height !== undefined
-              ? { top: message.top, height: message.height }
-              : undefined,
-          );
+      case "found":
+        this.find.heardMark(message);
         return;
-      }
-      case "section-found": {
-        if (message.document !== this.documentId || this.sectioning?.seq !== message.seq) return;
-        this.sectioning.resolve(
-          message.top !== undefined && message.height !== undefined
-            ? {
-                top: message.top,
-                height: message.height,
-                ...(message.start !== undefined && message.end !== undefined
-                  ? { words: { start: message.start, end: message.end } }
-                  : {}),
-              }
-            : undefined,
-        );
+      case "section-found":
+        this.find.heardSection(message);
         return;
-      }
       case "questioned": {
         if (message.document !== this.documentId) return;
         const where: FrameQuestioned =
@@ -1125,98 +1096,19 @@ export class FrameController {
     });
   }
 
-  /**
-   * The words the document shows, in reading order, for finding in the
-   * shown card (docs/keyboard.md, "Finding in the shown card"); undefined
-   * when the document is not born or does not answer. Each read starts a new
-   * finding: the marks that follow name the words of this read.
-   */
-  findRead(): Promise<{ seq: number; text: string } | undefined> {
-    if (this.disposed || !this.ready || !this.documentId) return Promise.resolve(undefined);
-    this.finding?.read?.(undefined);
-    this.finding?.mark?.(undefined);
-    const seq = ++this.findSeq;
-    return new Promise((resolve) => {
-      const timer = globalThis.setTimeout(() => finish(undefined), FRAME_COLLECT_TIMEOUT_MS);
-      const finish = (text: string | undefined) => {
-        globalThis.clearTimeout(timer);
-        if (this.finding?.seq === seq) this.finding = { seq };
-        resolve(text === undefined ? undefined : { seq, text });
-      };
-      this.finding = { seq, read: finish };
-      this.port.post({ fm: V, type: "find-read", document: this.documentId!, seq });
-    });
+  /** The words the page shows ({@link FrameFind.read}). */
+  findRead() {
+    return this.find.read();
   }
 
-  /**
-   * Opens a section of the page with every fold holding it, and says where it
-   * sits (docs/live-voice/sections.md); undefined when the page draws no such
-   * section or does not answer. `read` is the `findRead` its words are
-   * counted in, 0 for none.
-   */
+  /** Opens a section of the page and says where it sits ({@link FrameFind.section}). */
   findSection(section: CardSection, read: number): Promise<FrameSection | undefined> {
-    if (this.disposed || !this.ready || !this.documentId) return Promise.resolve(undefined);
-    this.sectioning?.resolve(undefined);
-    const seq = ++this.sectionSeq;
-    return new Promise((resolve) => {
-      const finish = (where: FrameSection | undefined) => {
-        globalThis.clearTimeout(timer);
-        if (this.sectioning?.seq === seq) this.sectioning = undefined;
-        resolve(where);
-      };
-      const timer = globalThis.setTimeout(() => finish(undefined), FRAME_COLLECT_TIMEOUT_MS);
-      this.sectioning = { seq, resolve: finish };
-      this.port.post({
-        fm: V,
-        type: "find-section",
-        document: this.documentId!,
-        seq,
-        read,
-        kind: section.kind,
-        key: sectionKey(section.name),
-        nth: section.nth,
-        of: section.of,
-      });
-    });
+    return this.find.section(section, read);
   }
 
-  /**
-   * Draws the matches of the read numbered `seq` - offsets into its words -
-   * with `current` lit and its folded section open, and answers with the
-   * current match's box in the document. No spans clears every match, and
-   * `once` has the next key pressed in the page clear them.
-   */
-  findMark(
-    seq: number,
-    spans: [number, number][],
-    current: number,
-    once = false,
-  ): Promise<{ top: number; height: number } | undefined> {
-    if (this.disposed || !this.ready || !this.documentId) return Promise.resolve(undefined);
-    if (spans.length > 0 && this.finding?.seq !== seq) return Promise.resolve(undefined);
-    this.finding?.mark?.(undefined);
-    const mark = spans.length > 0 ? seq : ++this.findSeq;
-    return new Promise((resolve) => {
-      const timer = globalThis.setTimeout(() => finish(undefined), FRAME_COLLECT_TIMEOUT_MS);
-      const finish = (box: { top: number; height: number } | undefined) => {
-        globalThis.clearTimeout(timer);
-        if (this.finding?.seq === mark && this.finding.mark === finish)
-          this.finding = { seq: mark };
-        resolve(box);
-      };
-      const markId = ++this.findMarks;
-      this.finding = { seq: mark, mark: finish, markId };
-      this.port.post({
-        fm: V,
-        type: "find-mark",
-        document: this.documentId!,
-        seq: mark,
-        mark: markId,
-        spans,
-        current,
-        ...(once ? { once } : {}),
-      });
-    });
+  /** Lights matches of a read, or clears them ({@link FrameFind.mark}). */
+  findMark(seq: number, spans: [number, number][], current: number, once = false) {
+    return this.find.mark(seq, spans, current, once);
   }
 
   /**
@@ -1396,7 +1288,7 @@ export class FrameController {
     }
     this.revealing?.resolve(undefined);
     this.questioning?.resolve(undefined);
-    this.sectioning?.resolve(undefined);
+    this.find.stop();
     for (const resolve of this.collecting.values()) resolve(undefined);
     this.collecting.clear();
     for (const heard of this.hearing.values()) heard();

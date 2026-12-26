@@ -81,7 +81,7 @@ test("Go to a section says why it cannot run with no card shown", async () => {
     await expect(search.field).toBeFocused();
     await search.field.fill(m.commandCardsShowSection());
     await expect(search.row(GO).locator("[data-command-refusal]")).toHaveText(
-      m.refuseNoCardsAreOpen(),
+      m.refuseNoCardIsShown(),
     );
     await page.keyboard.press("Enter");
     await expect(search.dialog).toBeVisible();

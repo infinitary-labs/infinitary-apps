@@ -30,6 +30,7 @@ import type { PlacedCopies } from "./placedCopies";
 import { PlacedSession } from "./placedSession";
 import type { PlacedSessionsOptions } from "./placedSessions";
 import {
+  appCommandsRefusal,
   approvalNow,
   approvalRefusal,
   askedSpec,
@@ -127,6 +128,12 @@ export class PlacedOpens {
         deviceId,
         FENCED_READER,
       );
+    const behind = appCommandsRefusal(
+      spec,
+      { deviceId, name: this.reach.nameOf(deviceId) },
+      (change) => this.reach.listsChange(deviceId, change),
+    );
+    if (behind) throw behind;
     if (spec.runbookSkills?.length && !this.options.devices.takesCurrentWork(deviceId))
       throw new Error(
         `Update Infinitary on ${this.reach.nameOf(deviceId)} before it can receive this task's runbook skills.`,

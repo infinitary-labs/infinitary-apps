@@ -30,7 +30,7 @@ import { isFeedbackRequest } from "@shared/feedback";
 import { ridingAndMore } from "@shared/pictureSets";
 import { SERVED_WORDS_MARK, type ServedOrigin, typedWords } from "@shared/servedFrame";
 import type { Through } from "@shared/through";
-import { type AppToolWordsMode, appTool, seatTool } from "../axi/appToolWords";
+import { appTool, seatTool } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
 import type { MessageFile } from "../overflow";
@@ -78,11 +78,7 @@ import { TURN_WORDS, type TurnFacts } from "./turnWakes";
  * merge approval stands (FI3-662), followed by the mark; a scripted stand-in
  * reads the mark after them.
  */
-export function guidanceMarkWords(mode?: AppToolWordsMode): string {
-  return `${appTool("check_change", mode)} captainGuidance with mark`;
-}
-
-export const GUIDANCE_MARK_WORDS = guidanceMarkWords("tools");
+export const GUIDANCE_MARK_WORDS = `${appTool("check_change")} captainGuidance with mark`;
 
 /** The line under the captain's words his own command sent (INF-3898 piece 2). */
 export const CAPTAIN_WORDS_FROM_THE_COMMAND = `Sent ${FROM_THE_COMMAND}.`;
@@ -107,7 +103,7 @@ export const FEEDBACK_REQUEST_NOTE =
 
 function guidanceMarkNote(mark: number, issuer: MergeIssuer | undefined): string {
   // i18n-exempt: guidance attached to a crewmate’s wake
-  return `[kept merge] ${approvalOwner(issuer, true)} merge approval on this task stands, so ${issuer === "captain" ? "these words of theirs" : "the captain's words"} hold its merge until you declare their impact: ${guidanceMarkWords()} ${mark} - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).`;
+  return `[kept merge] ${approvalOwner(issuer, true)} merge approval on this task stands, so ${issuer === "captain" ? "these words of theirs" : "the captain's words"} hold its merge until you declare their impact: ${GUIDANCE_MARK_WORDS} ${mark} - none if they leave the approved work as it was, changed-work if they change it (then put up a new merge card when the work is ready).`;
 }
 
 /** The task a hold-shaped wake is about, as its ways block names it. */

@@ -306,8 +306,10 @@ export const placedSpecSchema = z.object({
   /**
    * The bridged app tools among `tools` reach the crewmate as task commands
    * in its shell there, and the model is served only the rest
-   * (docs/axi-commands.md, "The switch"). The home sends it only to a
-   * computer that lists `app-tool-commands` and supports a task channel.
+   * (docs/axi-commands.md). The home sends it only to a computer that lists
+   * `app-tool-commands` and supports a task channel, and every open names
+   * this or `appCommandTool`: a computer refuses one that names neither, as
+   * a home on an older version may send.
    */
   appCommands: z.boolean().optional(),
   /**

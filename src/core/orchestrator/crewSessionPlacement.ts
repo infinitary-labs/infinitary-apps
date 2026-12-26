@@ -1,5 +1,4 @@
-import type { AppToolWordsMode } from "../axi/appToolWords";
-import { crewmateToolsFor } from "../pi/crewmateTaskTools";
+import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import type { PlacedHost } from "../placed/crewMachines";
 import { onConversationTurn } from "../session/conversationTurns";
 import { bindTools } from "../session/tools";
@@ -154,15 +153,6 @@ export class CrewSessionPlacement {
   }
 
   /**
-   * How the task's open conversation's served text names the app's tools
-   * (`TaskRuntime.appToolWords`), which its computer's answers to its tool
-   * calls speak in too; tools while none is open.
-   */
-  appToolWordsOf(taskId: string): AppToolWordsMode {
-    return this.core.tasks.get(taskId)?.appToolWords ?? "tools";
-  }
-
-  /**
    * The tool names this task's crewmate binds now. Read at a reopen, so a
    * computer that restarted on a newer contract is given a version-gated
    * tool the conversation opened without.
@@ -173,7 +163,7 @@ export class CrewSessionPlacement {
     const personal = this.core.facts.isPersonalTask(taskId)
       ? this.core.options.personal
       : undefined;
-    return bindTools(crewmateToolsFor(), this.core.toolHooks.crewmateHooks(task, personal)).map(
+    return bindTools(CREWMATE_TOOLS, this.core.toolHooks.crewmateHooks(task, personal)).map(
       (tool) => tool.name,
     );
   }

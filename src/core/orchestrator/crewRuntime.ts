@@ -4,7 +4,6 @@ import type { KeptValidationInput } from "@shared/liveValidation";
 import type { Slot } from "@shared/modelSlots";
 import type { SpentHold } from "@shared/modelSwitch";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
-import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
@@ -214,19 +213,6 @@ export function isQuietTurn(task: Pick<TaskRuntime, "quietLook" | "priorityTurn"
   return task.quietLook !== undefined || task.priorityTurn === true;
 }
 
-/**
- * Runs `work` in the words the task's open conversation names the app's
- * tools in (`TaskRuntime.appToolWords`): tools when it has none. Every path
- * that serves a crewmate text sets them, so a call that began in another
- * conversation's words never carries them over.
- */
-export function inTaskWords<T>(
-  task: Pick<TaskRuntime, "appToolWords"> | undefined,
-  work: () => T,
-): T {
-  return withAppToolWords(task?.appToolWords ?? "tools", work);
-}
-
 export type TaskRuntime = {
   id: string;
   title: string;
@@ -235,12 +221,6 @@ export type TaskRuntime = {
   crewmate: string;
   /** The backend serving the open conversation, a fact the runbook selectors read. */
   backend?: string;
-  /**
-   * How the open conversation's served text names the app's tools: as task
-   * commands where its runtime's switch served them, otherwise as tools
-   * (docs/axi-commands.md, "The switch"). Its wakes render in the same words.
-   */
-  appToolWords?: AppToolWordsMode;
   workspace?: TaskWorkspace;
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */

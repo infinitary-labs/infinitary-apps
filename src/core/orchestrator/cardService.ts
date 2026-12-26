@@ -37,7 +37,7 @@ import { type SaidPart, said } from "@shared/i18n/said";
 import { unknownCloseCardRefusal } from "@shared/refusalList";
 import { SPENT_START_CARD_PREFIX } from "@shared/spentStartAnswer";
 import { shortTaskTitle } from "@shared/taskTitle";
-import { appTool, seatTool, seatWords } from "../axi/appToolWords";
+import { appTool, inSeatCommands, seatTool } from "../axi/appToolWords";
 import { unstepped } from "../freeze/passSteps";
 import { decidedCardWidth } from "../pi/cardWidth";
 import type { WritingModel } from "../session/session";
@@ -1023,7 +1023,7 @@ export class CardService {
       if (this.alreadyClosed(id)) return alreadyClosedAnswer(id);
       const open = this.cards.values();
       throw new Error(
-        seatWords(
+        inSeatCommands(
           unknownCloseCardRefusal(id, actor, open, FIRSTMATE_CARD_PREFIX, appTool("tasks")),
         ),
       );
@@ -1059,7 +1059,7 @@ export class CardService {
     }
     const stepRefusal =
       actor.kind === "firstmate" ? this.requiredActions.firstmateCloseRefusal(card) : undefined;
-    if (stepRefusal) throw new Error(seatWords(stepRefusal));
+    if (stepRefusal) throw new Error(inSeatCommands(stepRefusal));
     const why = reason?.trim() || "closed";
     const shown = this.snapshot().find((entry) => entry.id === id);
     let observation: string | undefined;

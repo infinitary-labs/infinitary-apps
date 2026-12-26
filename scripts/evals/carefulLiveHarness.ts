@@ -9,7 +9,7 @@ import { appToolWordsFor } from "../../src/core/axi/appToolSwitch";
 import { appTool, renderAppToolMentions, withAppToolWords } from "../../src/core/axi/appToolWords";
 import { hostEnv } from "../../src/core/hostEnv";
 import { alreadyAllowedWords, type CaptainAllowance } from "../../src/shared/captainAllowances";
-import { rigorSafety } from "../../src/core/prompts/validationResources";
+import { RIGOR_SAFETY } from "../../src/core/prompts/validationResources";
 import { keepValidationEvidence } from "../../src/core/pi/validationEvidence";
 import { renderReviewBrief } from "../../src/core/orchestrator/intentBrief";
 import { recordValidation } from "../../src/core/tasks/liveValidation";
@@ -182,7 +182,7 @@ async function preparePacket(output: string, family: "claude" | "codex", arm: To
       "utf8",
     ),
   );
-  const instructions = `${rigorSafety()}\n\n${careful}`;
+  const instructions = `${RIGOR_SAFETY}\n\n${careful}`;
   const sheet = {
     head,
     family,

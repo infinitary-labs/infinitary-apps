@@ -25,7 +25,7 @@ import { type ReadName, readCatalog } from "@shared/reads";
 import { DEFAULT_USAGE_QUERY, USAGE_TASK_PAGE } from "@shared/usage";
 import { DEFAULT_USAGE_WRAPPED_QUERY } from "@shared/usageWrapped";
 import { z } from "zod";
-import { seatWords } from "../axi/appToolWords";
+import { inSeatCommands } from "../axi/appToolWords";
 import type { CoreDispatch } from "../dispatcher";
 import { AUTOMATION_RULE_READ } from "../orchestrator/rulePointer";
 import { FIRSTMATE_GUIDES, type FirstmateGuideName, GUIDE_READ } from "../prompts/firstmateGuides";
@@ -303,14 +303,14 @@ export const APP_READS = {
       const { name } = guideArgs.parse(args);
       const own = name.trim().toLowerCase();
       if (Object.hasOwn(FIRSTMATE_GUIDES, own))
-        return { guide: own, text: seatWords(FIRSTMATE_GUIDES[own as FirstmateGuideName]) };
+        return { guide: own, text: inSeatCommands(FIRSTMATE_GUIDES[own as FirstmateGuideName]) };
       if (!host.runbooks)
         throw new Error(
           `No guide "${name}". Guides: ${Object.keys(FIRSTMATE_GUIDES).join(", ")}; runbooks are not connected.`,
         );
       try {
         const guide = host.runbooks.firstmateGuide(name);
-        return { guide: guide.runbook, runbook: guide.name, text: seatWords(guide.text) };
+        return { guide: guide.runbook, runbook: guide.name, text: inSeatCommands(guide.text) };
       } catch (error) {
         throw new Error(
           `${error instanceof Error ? error.message : String(error)} Your own guides: ${Object.keys(FIRSTMATE_GUIDES).join(", ")}.`,

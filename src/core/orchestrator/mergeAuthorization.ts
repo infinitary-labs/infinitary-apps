@@ -16,7 +16,7 @@ import { isHostAssessment } from "@shared/planCritique";
 import { type KeptPullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import { opensPullRequest, ownsBatches, type RepoDelivery } from "@shared/repos";
 import { mergeQuestionDecides } from "@shared/taskPolicies";
-import { type AppToolWordsMode, appTool, seatTool } from "../axi/appToolWords";
+import { appTool, seatTool } from "../axi/appToolWords";
 import { standing } from "../batches/line";
 import { type ForgeRepo, forgeLocationOf } from "../forge";
 import { approvalCovers, currentChange } from "../storage/changeProjection";
@@ -558,17 +558,9 @@ export type CoveredFailure = "none" | "checks" | "batch";
  * (docs/forge.md, "An outside pull request in a batch"): nothing in their
  * code failed, so no changes are asked of them.
  */
-export function coveredOutsideLeftOutStep(mode?: AppToolWordsMode): string {
-  return `Put up no merge card and ask the contributor for no changes: their pull request was left out of its batch, as the batch check's words say, and nothing in their code failed. Where it no longer combines, bring it up to date on the author's branch where they allow edits and declare that update with ${appTool("check_change", mode)} conflictRepair, impact none; where their branch moved past the approved version, that newer version needs a new review with ${appTool("check_change", mode)} pull and a new merge card.`;
-}
+export const COVERED_OUTSIDE_LEFT_OUT_STEP = `Put up no merge card and ask the contributor for no changes: their pull request was left out of its batch, as the batch check's words say, and nothing in their code failed. Where it no longer combines, bring it up to date on the author's branch where they allow edits and declare that update with ${appTool("check_change")} conflictRepair, impact none; where their branch moved past the approved version, that newer version needs a new review with ${appTool("check_change")} pull and a new merge card.`;
 
-export const COVERED_OUTSIDE_LEFT_OUT_STEP = coveredOutsideLeftOutStep("tools");
-
-export function coveredBatchStep(mode?: AppToolWordsMode): string {
-  return `Put up no merge card: this version's batch failed with it alone, sent it back or left it out, as the batch check's words say, and no checks override passes a batch, so there is no Merge anyway. Fix the cause in a new version and declare it with ${appTool("check_change", mode)} conflictRepair: with impact none the approval goes ahead without a new card and the new version joins the project's next batch once its checks pass; with changed-work the approval ends and you put up a new merge card.`;
-}
-
-export const COVERED_BATCH_STEP = coveredBatchStep("tools");
+export const COVERED_BATCH_STEP = `Put up no merge card: this version's batch failed with it alone, sent it back or left it out, as the batch check's words say, and no checks override passes a batch, so there is no Merge anyway. Fix the cause in a new version and declare it with ${appTool("check_change")} conflictRepair: with impact none the approval goes ahead without a new card and the new version joins the project's next batch once its checks pass; with changed-work the approval ends and you put up a new merge card.`;
 
 /**
  * What a crewmate does instead of a merge card at a version an approval
@@ -593,9 +585,9 @@ export function coveredNextStep(
   // i18n-exempt: repair guidance served to the model
   if (failure === "batch" && offerHead(kept))
     return "No approval passes a failing batch. A repair at a new commit needs a new merge offer and decision.";
-  if (failure === "batch" && outside === "left-out") return coveredOutsideLeftOutStep();
+  if (failure === "batch" && outside === "left-out") return COVERED_OUTSIDE_LEFT_OUT_STEP;
   if (failure === "batch" && outside) return BATCH_SENT_BACK_WORDS.outside;
-  if (failure === "batch") return coveredBatchStep();
+  if (failure === "batch") return COVERED_BATCH_STEP;
   // i18n-exempt: repair guidance served to the model
   if (failure === "checks" && offerHead(kept))
     return `The merge decision does not pass failed checks. Diagnose them; a new commit needs a new merge offer and a new decision. If only the captain can pass a hold, offer that exact version for their click with asks_first.`;

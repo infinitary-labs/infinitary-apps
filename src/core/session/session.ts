@@ -352,10 +352,9 @@ export type SessionSpec = {
   runbooks?: ServedRunbook[];
   tools: readonly BoundTool[];
   /**
-   * Bound app tools the session holds as task commands in its shell instead
-   * of in `tools`, when its runtime's switch serves commands
-   * (docs/axi-commands.md, "The switch"); absent, its shell is granted the
-   * bridged ones among `tools`, which it is also served.
+   * Bound app tools the session runs as commands, in its shell or through its
+   * command tool, and never among `tools` (docs/axi-commands.md); absent on a
+   * session that holds none, such as a one-shot question.
    */
   appCommands?: readonly BoundTool[];
   /**
@@ -364,11 +363,6 @@ export type SessionSpec = {
    * channel"): its shell, if any, is granted none of them.
    */
   appCommandTool?: true;
-  /**
-   * Command-only app tools (`COMMAND_ONLY_TOOLS`) a session on tools holds in
-   * its shell alone: its shell is granted them beside the bridged ones among `tools`.
-   */
-  shellCommands?: readonly BoundTool[];
   shape: SessionShape;
   bounds?: SessionBounds;
   /**

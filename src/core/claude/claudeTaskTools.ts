@@ -16,7 +16,7 @@ import {
   ListToolsRequestSchema,
   McpError,
 } from "@modelcontextprotocol/sdk/types.js";
-import { crewmateToolsFor } from "../pi/crewmateTaskTools";
+import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { type JsonSchema, validateToolArgs, zodShapeOf } from "../session/toolArgs";
 import {
   type BoundTool,
@@ -245,7 +245,7 @@ export function claudeToolNameHint(tools: readonly BoundTool[]): HookCallback {
 
 export function claudeCrewmateTools(
   delegate: CrewmateToolDelegate,
-  tools: readonly CrewmateTool[] = crewmateToolsFor(),
+  tools: readonly CrewmateTool[] = CREWMATE_TOOLS,
 ) {
   return claudeToolsOf(bindTools(tools, delegate));
 }

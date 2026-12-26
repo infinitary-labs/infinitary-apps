@@ -14,7 +14,7 @@ import {
 import { tagExpressionRefusal } from "@shared/tagExpression";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { shortTaskTitle, shortTitleRefusal, taskTitleRefusal } from "@shared/taskTitle";
-import { keepAppToolMentions, seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { MessageFile } from "../overflow";
 import { NOTHING_SPAWNED, type ReviewAssigned } from "../pi/crewTools";
 import { programShape } from "../program/programRunner";
@@ -423,17 +423,13 @@ export class TaskIntake {
         placement.personal || folder || shaped.deliverable !== "change"
           ? undefined
           : placement.delivery;
-      // An escalation's brief is kept whole for its reader, whose words are
-      // known only once its conversation opens.
       return escalation
-        ? keepAppToolMentions(() =>
-            renderEscalationBrief(
-              intent,
-              delivery,
-              escalation.facts,
-              personal ? { ...personal, ongoing: shaped.ongoing } : undefined,
-              folder,
-            ),
+        ? renderEscalationBrief(
+            intent,
+            delivery,
+            escalation.facts,
+            personal ? { ...personal, ongoing: shaped.ongoing } : undefined,
+            folder,
           )
         : renderIntentBrief(
             intent,
@@ -1019,7 +1015,7 @@ export class TaskIntake {
     if (!record) {
       throw new Error(
         // i18n-exempt: served to the first mate in English
-        `Unknown task "${ref}" in ${param}. Use a task id or key from the context's crew, ${seatTool("crew_status")}, or ${seatWords("the tasks tool")}.`,
+        `Unknown task "${ref}" in ${param}. Use a task id or key from the context's crew, ${seatTool("crew_status")}, or ${inSeatCommands("the tasks tool")}.`,
       );
     }
     return record;

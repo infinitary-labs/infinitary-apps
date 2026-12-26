@@ -9,9 +9,7 @@ import { crewmateCardId } from "../../src/core/orchestrator/cardEmit.ts";
 import {
   PREPARE_CHANGE_STORY_DESCRIPTION,
   PREPARE_CHANGE_TOOL,
-  prepareChangeToolFor,
   SHOW_MERGE_CARD_TOOL,
-  showMergeCardToolFor,
 } from "../../src/core/pi/forgeTools.ts";
 import type { BoundTool, CrewmateToolDelegate, ToolOutput } from "../../src/core/session/tools.ts";
 import { boundTool, stringEnum } from "../../src/core/session/tools.ts";

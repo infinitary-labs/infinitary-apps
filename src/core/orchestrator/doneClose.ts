@@ -9,7 +9,7 @@ import { overridePasses, softHoldWords } from "@shared/holds";
 import { type Said, said, saidLine, saidPartSchema } from "@shared/i18n/said";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import { assignedToFirstmate } from "@shared/routingPolicy";
-import { seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import { repairUnanswered } from "../batches/line";
 import type { ForgePull } from "../forge/forge";
 import { mergeResult } from "../storage/mergeReceipt";
@@ -276,7 +276,7 @@ export class DoneClose {
         const proof = overridePasses(current.delivery, "proof", current.delivery?.headSha)
           ? undefined
           : this.proofHeld(current, why, carrier, read);
-        if (proof) return refuse(`${proof} ${seatWords(softHoldWords("proof", "firstmate"))}`);
+        if (proof) return refuse(`${proof} ${inSeatCommands(softHoldWords("proof", "firstmate"))}`);
       }
       const stillBusy = busy(this.host.tasks.get(record.id) ?? record);
       if (stillBusy) return stillBusy;
@@ -327,7 +327,7 @@ export class DoneClose {
     if (decision)
       return {
         ok: false,
-        text: `${decision} ${seatWords(softHoldWords("decisions", "firstmate"))}`,
+        text: `${decision} ${inSeatCommands(softHoldWords("decisions", "firstmate"))}`,
       };
     // A part of its own that carries the work on, at any depth, holds
     // nothing; its open siblings still hold the first mate's own close.
@@ -337,7 +337,7 @@ export class DoneClose {
           carrierId: why === "carried_on" ? carrier?.id : undefined,
         });
     if (parts) {
-      const text = `${parts.text} ${seatWords(softHoldWords("parts", "firstmate"))}`;
+      const text = `${parts.text} ${inSeatCommands(softHoldWords("parts", "firstmate"))}`;
       return { ok: false, text, refusal: { ...parts, text } };
     }
     const waits = reading.waitsPassed
@@ -346,18 +346,24 @@ export class DoneClose {
           carrierId: why === "carried_on" ? carrier?.id : undefined,
         });
     if (waits) {
-      const text = `${waits.text} ${seatWords(softHoldWords("waits", "firstmate"))}`;
+      const text = `${waits.text} ${inSeatCommands(softHoldWords("waits", "firstmate"))}`;
       return { ok: false, text, refusal: { ...waits, text } };
     }
     // A gate the captain does not own is a wait with an owner of its own
     // (`gateOwnerWords`), never a decision of theirs.
     if (gate?.owner === "other")
-      return { ok: false, text: `${gate.text} ${seatWords(softHoldWords("waits", "firstmate"))}` };
+      return {
+        ok: false,
+        text: `${gate.text} ${inSeatCommands(softHoldWords("waits", "firstmate"))}`,
+      };
     const unreported = overridePasses(record.delivery, "proof", record.delivery?.headSha)
       ? undefined
       : this.unreported(record, why, dropping);
     if (unreported)
-      return { ok: false, text: `${unreported} ${seatWords(softHoldWords("proof", "firstmate"))}` };
+      return {
+        ok: false,
+        text: `${unreported} ${inSeatCommands(softHoldWords("proof", "firstmate"))}`,
+      };
     return undefined;
   }
 
@@ -676,7 +682,7 @@ export class DoneClose {
       if (input.why !== "finished")
         // i18n-exempt: served to the first mate's settle_task, never shown to a person
         return refuse(
-          `it is assigned to you, so it closes as finished. ${seatWords(FIRSTMATE_TASK_CLOSE_WORDS)}`,
+          `it is assigned to you, so it closes as finished. ${inSeatCommands(FIRSTMATE_TASK_CLOSE_WORDS)}`,
         );
       if (!evidence)
         // i18n-exempt: served to the first mate's settle_task, never shown to a person

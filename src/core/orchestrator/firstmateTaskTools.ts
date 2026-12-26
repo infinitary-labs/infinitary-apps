@@ -6,7 +6,7 @@ import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import type { BacklogStart } from "@shared/taskQueue";
 import type { CaptainGives } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
-import { seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { TaskToolsDelegate } from "../pi/taskTools";
 import { START_DIRECTION_REFUSED, START_DIRECTION_STARTED } from "../prompts/startDirection";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -113,7 +113,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
     if (!record) {
       throw new Error(
         // i18n-exempt: served to the first mate in English
-        `Unknown task "${ref}". Use a task id or key from the context's crew, ${seatTool("crew_status")}, or ${seatWords("the tasks tool")}.`,
+        `Unknown task "${ref}". Use a task id or key from the context's crew, ${seatTool("crew_status")}, or ${inSeatCommands("the tasks tool")}.`,
       );
     }
     return record;

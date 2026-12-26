@@ -109,12 +109,8 @@ export function seatSiblingLine(to: string, why: string): string {
 type FirstmateSeatHost = {
   /** A turn is running: a change waits for its idle boundary. */
   running(): boolean;
-  /** The tools, paging each answer inside what the seat's client takes whole. */
-  tools(
-    answerWhole: number | undefined,
-    writingModel: () => WritingModel | undefined,
-    commands: boolean,
-  ): ReturnType<typeof buildFirstmateTools>;
+  /** The typed tools its commands run, their answers unpaged (`seatServing`). */
+  tools(writingModel: () => WritingModel | undefined): ReturnType<typeof buildFirstmateTools>;
   sequences(): ServedSequences;
   /** The app command the running turn waits on, for the line its time limit cuts it with. */
   waitingOn(): string | undefined;
@@ -143,8 +139,6 @@ export class FirstmateSeat {
   private disposed = false;
   boundAccountId: string | undefined;
   boundLocal = false;
-  /** The attached session is served commands in place of its tools (docs/axi-commands.md). */
-  commands = false;
   /** Consecutive thinking-runaway failures; Reset on a clean turn or Retry. */
   runawayStreak = 0;
   /** After RUNAWAY_REFUSE_AFTER, idle turns wait for Retry rather than hang. */
@@ -471,22 +465,14 @@ export class FirstmateSeat {
         : this.recordedResume(binding.backend);
     // Bind each tool set to its own attachment, not the seat a later pick will open.
     let writer: ModelSession | undefined;
-    const answerWhole = factory.controlProfile.toolAnswerWhole;
-    const commands = this.options.appToolCommands?.(binding.backend) ?? false;
-    // Set before the tools and instructions are built, whose words follow it.
-    this.commands = commands;
-    const typed = this.host.tools(
-      commands ? undefined : answerWhole,
-      () => writer?.writingModel?.(),
-      commands,
+    const { tools, commands } = seatServing(
+      this.host.tools(() => writer?.writingModel?.()),
+      factory.controlProfile.toolAnswerWhole,
+      (event) => {
+        if (writer !== undefined && writer === this.session) this.toolHeard(event);
+      },
     );
-    const serving = commands
-      ? seatServing(typed, answerWhole, (event) => {
-          if (writer !== undefined && writer === this.session) this.toolHeard(event);
-        })
-      : undefined;
-    const tools = serving?.tools ?? typed;
-    const stamp = firstmateContractStamp(tools, binding.backend, serving?.commands);
+    const stamp = firstmateContractStamp(tools, commands, binding.backend);
     this.toolsSha = stamp.toolsSha;
     this.promptSha = stamp.promptSha;
     const sequences = this.host.sequences();
@@ -496,12 +482,7 @@ export class FirstmateSeat {
         binding,
         model,
         tools,
-        ...(serving
-          ? {
-              commands: serving.commands,
-              typed: this.host.tools(answerWhole, () => writer?.writingModel?.(), false),
-            }
-          : {}),
+        commands,
         instructions: { text: sequences.text, sha: sequences.sha },
         ...(resume ? { resume } : {}),
         summaryRule: (automatic) => this.summaryPoint.rule(automatic),
@@ -693,7 +674,7 @@ export class FirstmateSeat {
     );
   }
 
-  /** A typed tool a command ran, told as the call a first mate served tools makes of it. */
+  /** A typed tool a command ran, told as a call of that tool. */
   private toolHeard(event: Parameters<SeatToolHeard>[0]): void {
     const call = { taskId: FIRSTMATE_SESSION_ID, callId: event.id, toolName: event.tool };
     this.host.onSessionEvent(

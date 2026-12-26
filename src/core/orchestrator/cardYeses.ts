@@ -4,7 +4,7 @@ import { requestWriteEffectOf } from "@shared/cards";
 import { servedNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { WriteAsk } from "@shared/writeAsk";
-import { type AppToolWordsMode, appTool } from "../axi/appToolWords";
+import { appTool } from "../axi/appToolWords";
 import { clean, KnowledgeRefusal, MAX } from "../knowledge/access";
 import { stoppedCall } from "../policy/actionGateService";
 import { CardRefusedError, type DeclaredCardInput, type EmittedAction } from "../session/tools";
@@ -111,12 +111,8 @@ export const STANDING_YES_ACTION_ID = "inf-standing-yes";
 
 /** Why `standing` is refused on a card that sends no kept write. */
 // i18n-exempt: a refusal served to the crewmate, never shown to a person
-export function standingWithoutWrite(mode?: AppToolWordsMode): string {
-  // i18n-exempt: served to the crewmate, never shown to a person
-  return `standing rides only a card that asks to send a write ${appTool("github_write", mode)} kept.`;
-}
-
-export const STANDING_WITHOUT_WRITE = standingWithoutWrite("tools");
+// i18n-exempt: served to the crewmate, never shown to a person
+export const STANDING_WITHOUT_WRITE = `standing rides only a card that asks to send a write ${appTool("github_write")} kept.`;
 
 /**
  * Refuses `standing` unless the card sends one kept write where the task's own
@@ -130,7 +126,7 @@ export function standingRefusal(
 ): void {
   // i18n-exempt: refusals served to the crewmate, never shown to a person
   const why = !ask
-    ? standingWithoutWrite()
+    ? STANDING_WITHOUT_WRITE
     : ask.kind === "integration" || ask.kind === "web" || ask.kind === "build" || ask.feedback
       ? `standing rides only a write ${appTool("github_write")} kept on your project, never an integration's, a page read, a Build row or a feedback report.`
       : ask.via !== "project" || ask.own !== true || !record?.repoId

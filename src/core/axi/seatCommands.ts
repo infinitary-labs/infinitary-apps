@@ -17,8 +17,7 @@ import {
   verbCallTemplate,
 } from "./appToolCommands";
 import { type AppToolVerbDef, appToolCommandSpec } from "./appToolRegistry";
-import { APP_COMMANDS_HELP_LINE, ruleSentence } from "./appToolSwitch";
-import { inSeatCommands, withSeatWords } from "./appToolWords";
+import { inSeatCommands } from "./appToolWords";
 import {
   commandHelpAnswer,
   parseAxiArguments,
@@ -29,6 +28,7 @@ import {
 import { NotPlainCommand, type PlainCommand, shellCommands } from "./commandLine";
 import { APP_COMMAND_TOOL_NAME } from "./names";
 import { SEAT_COMMAND_TABLE, SEAT_COMMANDS, seatCommandWords } from "./seatRegistry";
+import { APP_COMMANDS_HELP_LINE, ruleSentence } from "./servedAppCommands";
 
 /**
  * The first mate's one command tool (docs/axi-commands.md, "The first mate's
@@ -400,15 +400,11 @@ export function seatCommandTool(tools: readonly BoundTool[], heard?: SeatToolHea
     description:
       "Run the app commands your instructions list: one, or several joined by ; or &&. It is no shell: it runs no other program and has no files, pipes or variables. Put text in single quotes, and text that holds them in \"$(cat <<'EOF' ... EOF)\".",
     parameters: Type.Object({ command: Type.String() }),
-    run: ({ command }, signal) =>
-      withSeatWords(
-        () => true,
-        () => runLine(held, command, signal, heard),
-      ),
+    run: ({ command }, signal) => runLine(held, command, signal, heard),
   }) as unknown as BoundTool;
 }
 
-/** What the first mate is served while its tools are commands. */
+/** What the first mate is served. */
 export type SeatServing = {
   /** The command tool, its answers paged as the client needs, and `read_more`. */
   tools: readonly BoundTool[];
@@ -417,8 +413,7 @@ export type SeatServing = {
 };
 
 /**
- * Serves `tools`, which the first mate would otherwise be served whole and
- * unpaged, as the command tool.
+ * Serves the first mate's `tools`, unpaged, as the command tool.
  */
 export function seatServing(
   tools: readonly BoundTool[],

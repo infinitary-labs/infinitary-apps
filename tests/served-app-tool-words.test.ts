@@ -12,14 +12,17 @@ import {
   withAppToolWords,
   withSeatWords,
 } from "../src/core/axi/appToolWords";
-import { browserCommands, browserRules } from "../src/core/axi/browserCommands";
+import { BROWSER_RULES, browserCommands } from "../src/core/axi/browserCommands";
 import { claudeCrewmateTools } from "../src/core/claude/claudeTaskTools";
-import { mergeWriteRefusal } from "../src/core/forge/apiWriteGuard";
+import { MERGE_WRITE_REFUSAL } from "../src/core/forge/apiWriteGuard";
 import { renderBriefKnowledge } from "../src/core/knowledge/context";
-import { crewmateAnswerAsk } from "../src/core/orchestrator/answerDelivery";
+import { CREWMATE_ANSWER_ASK } from "../src/core/orchestrator/answerDelivery";
 import { captainWordsCards } from "../src/core/orchestrator/captainOverrides";
-import { threadAppCardPreamble, threadSteerPreamble } from "../src/core/orchestrator/captainWakes";
-import { standingWithoutWrite } from "../src/core/orchestrator/cardYeses";
+import {
+  THREAD_APP_CARD_PREAMBLE,
+  THREAD_STEER_PREAMBLE,
+} from "../src/core/orchestrator/captainWakes";
+import { STANDING_WITHOUT_WRITE } from "../src/core/orchestrator/cardYeses";
 import { REBUILD_WORDS } from "../src/core/orchestrator/changeRebuild";
 import { foldRecoveryText } from "../src/core/orchestrator/crewFolds";
 import { waitingReplyNote } from "../src/core/orchestrator/crewmateCardChecks";
@@ -44,16 +47,16 @@ import {
 } from "../src/core/orchestrator/intentBrief";
 import { notStandingWords } from "../src/core/orchestrator/keptWriteYes";
 import {
-  coveredBatchStep,
-  coveredOutsideLeftOutStep,
+  COVERED_BATCH_STEP,
+  COVERED_OUTSIDE_LEFT_OUT_STEP,
 } from "../src/core/orchestrator/mergeAuthorization";
 import { mergeCardAnswer } from "../src/core/orchestrator/mergeCardSteps";
 import { renderPlanCritiqueBrief } from "../src/core/orchestrator/planCritiqueWords";
 import { unknownWaitRefusal, wholeAsksReceipt } from "../src/core/orchestrator/reportIntake";
-import { reviewCardRules } from "../src/core/orchestrator/reportWakes";
+import { REVIEW_CARD_RULES } from "../src/core/orchestrator/reportWakes";
 import { foldStandingWords, restartStandingWords } from "../src/core/orchestrator/restartStanding";
 import { renderSideEffectSection } from "../src/core/orchestrator/sideEffectBrief";
-import { guidanceMarkWords, renderWake, type WakeFacts } from "../src/core/orchestrator/wakes";
+import { GUIDANCE_MARK_WORDS, renderWake, type WakeFacts } from "../src/core/orchestrator/wakes";
 import { seedWorkspaceSkills } from "../src/core/personal/workspaceSkills";
 import { crewmateToolsFor } from "../src/core/pi/crewmateTaskTools";
 import { createCrewmateTools } from "../src/core/pi/crewmateTools";
@@ -65,7 +68,7 @@ import {
   type CrewmateComputers,
   type CrewmateProcedureFacts,
 } from "../src/core/pi/piResources";
-import { rigorSafety } from "../src/core/prompts/validationResources";
+import { RIGOR_SAFETY } from "../src/core/prompts/validationResources";
 import { BUILTIN_RUNBOOK_ORDER, Runbooks } from "../src/core/runbooks/runbooks";
 import { CHANGE_RECOVERY, changeRecoveryCheck } from "../src/core/session/workRecovery";
 import { deliveredAsk } from "../src/core/tasks/reportEntry";
@@ -650,7 +653,7 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
   for (const facts of BATCH_REPAIR_REFUSED) {
     surfaces.push({ name: `wake ${JSON.stringify(facts)}`, text: renderWake({ facts }) });
   }
-  surfaces.push({ name: "threadSteerPreamble", text: threadSteerPreamble() });
+  surfaces.push({ name: "threadSteerPreamble", text: THREAD_STEER_PREAMBLE });
   surfaces.push({ name: "idleThreadNudgeText", text: idleThreadNudgeText(undefined, true) });
   surfaces.push({
     name: "idleNoteNudgeText",
@@ -684,9 +687,9 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
     name: "crewmateRestartText",
     text: crewmateRestartText({ restart: { from: "pi", changed: "context" }, taskKey: "INF-1" }),
   });
-  surfaces.push({ name: "rigorSafety", text: rigorSafety() });
-  surfaces.push({ name: "reviewCardRules", text: reviewCardRules() });
-  surfaces.push({ name: "guidanceMarkWords", text: guidanceMarkWords() });
+  surfaces.push({ name: "rigorSafety", text: RIGOR_SAFETY });
+  surfaces.push({ name: "reviewCardRules", text: REVIEW_CARD_RULES });
+  surfaces.push({ name: "guidanceMarkWords", text: GUIDANCE_MARK_WORDS });
   surfaces.push({
     name: "foldRecoveryText",
     text: foldRecoveryText({
@@ -715,7 +718,7 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
   surfaces.push({ name: "unknownCloseCardRefusal (crewmate)", text: unknownCloseCardWords() });
   surfaces.push({ name: "emit_card waiting-reply refusal", text: waitingReplyEmitWords() });
   surfaces.push({ name: "waitingReplyNote", text: waitingReplyNote(THREAD_ANSWER_HOST, "t1") });
-  surfaces.push({ name: "threadAppCardPreamble", text: threadAppCardPreamble() });
+  surfaces.push({ name: "threadAppCardPreamble", text: THREAD_APP_CARD_PREAMBLE });
   for (const [at, text] of contributionRefusalWords().entries())
     surfaces.push({ name: `contribution refusal ${at}`, text });
   surfaces.push({ name: "renderPlanCritiqueBrief (filed kept)", text: planCritiqueBriefWords() });
@@ -752,16 +755,16 @@ async function collectCrewmateSurfaces(): Promise<Surface[]> {
     counts: { personal: 2, findings: 3, sources: 1 },
   });
   if (briefKnowledge) surfaces.push({ name: "renderBriefKnowledge", text: briefKnowledge });
-  surfaces.push({ name: "browserRules", text: Object.values(browserRules()).join("\n") });
+  surfaces.push({ name: "browserRules", text: Object.values(BROWSER_RULES).join("\n") });
   for (const [cmdName, cmd] of Object.entries(browserCommands())) {
     surfaces.push({ name: `browserCommands.${cmdName}`, text: cmd.description });
   }
-  surfaces.push({ name: "mergeWriteRefusal", text: mergeWriteRefusal() });
-  surfaces.push({ name: "crewmateAnswerAsk", text: crewmateAnswerAsk() });
-  surfaces.push({ name: "standingWithoutWrite", text: standingWithoutWrite() });
+  surfaces.push({ name: "mergeWriteRefusal", text: MERGE_WRITE_REFUSAL });
+  surfaces.push({ name: "crewmateAnswerAsk", text: CREWMATE_ANSWER_ASK });
+  surfaces.push({ name: "standingWithoutWrite", text: STANDING_WITHOUT_WRITE });
   surfaces.push(...allowedSurfaces());
-  surfaces.push({ name: "coveredBatchStep", text: coveredBatchStep() });
-  surfaces.push({ name: "coveredOutsideLeftOutStep", text: coveredOutsideLeftOutStep() });
+  surfaces.push({ name: "coveredBatchStep", text: COVERED_BATCH_STEP });
+  surfaces.push({ name: "coveredOutsideLeftOutStep", text: COVERED_OUTSIDE_LEFT_OUT_STEP });
   surfaces.push({
     name: "mergeCardAnswer",
     text: mergeCardAnswer({
@@ -856,7 +859,7 @@ describe("served crewmate text names app tools through one helper (INF-9584 part
     const read = () => ({
       emit: waitingReplyEmitWords(),
       note: waitingReplyNote(THREAD_ANSWER_HOST, "t1"),
-      preamble: threadAppCardPreamble(),
+      preamble: THREAD_APP_CARD_PREAMBLE,
       critique: planCritiqueBriefWords(),
       mark: CUT_ASK_MARK(),
     });

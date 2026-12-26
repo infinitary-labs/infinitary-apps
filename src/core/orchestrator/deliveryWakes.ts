@@ -15,7 +15,7 @@ import type {
 } from "@shared/afterMerge";
 import { INTEGRATION_APPROVAL_WORDS } from "@shared/integrations";
 import { formatDurationShort } from "@shared/quotaSignals";
-import { appTool, seatTool, seatWords } from "../axi/appToolWords";
+import { appTool, inSeatCommands, seatTool } from "../axi/appToolWords";
 import { behindNotePlain, type LineBehind } from "../batches/lineBehind";
 import { INTEGRATIONS_COMMAND } from "../integrations/commandWords";
 import type { SecretAskEnded } from "../secrets/asks";
@@ -1413,7 +1413,7 @@ export function afterMergeWords(
             (step) =>
               `${step.key ? `${step.key} ` : ""}"${step.title}": ${step.goal}${step.why ? ` (why: ${step.why})` : ""}`,
           )
-          .join("; ")}. For each: ${seatWords(FIRSTMATE_TASK_CLOSE_WORDS)}`
+          .join("; ")}. For each: ${inSeatCommands(FIRSTMATE_TASK_CLOSE_WORDS)}`
       : "",
     // i18n-exempt: served to the first mate's model, stays English
     raised.length

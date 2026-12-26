@@ -45,12 +45,6 @@ export type FirstmateAgentOptions = {
   ownTurn?: (run: () => void) => () => void;
   /** Live running app versions; null means not known, never the available update. */
   computerVersions?: () => RunningComputerVersion[];
-  /**
-   * Whether a runtime's first mate is served its tools as commands, the
-   * switch its crewmates follow (docs/axi-commands.md, "The switch"), read
-   * at each attachment; absent serves tools.
-   */
-  appToolCommands?: (backend: string) => boolean;
   /** The home's system (`host.app.platform`), whose settings an offered card names; a Mac's unless named. */
   platform?: string;
   /** The window's installed keys (`HostCapabilities.installedKeys`), for the `keyboard.keys` read. */
@@ -163,7 +157,7 @@ export type FirstmateAgentOptions = {
    * says how much is saved, never a saved word; absent, its tools and context are exactly as before.
    */
   knowledge?: KnowledgeService;
-  /** The agents' read-only query over the record's views, served as `infinitary-task-axi sql` where the seat serves commands. */
+  /** The agents' read-only query over the record's views, served as `infinitary-task-axi sql`. */
   agentSql?: import("../sql/agentSql").AgentSql;
   /** The cron-prompt scheduler (R3); absent = no scheduling tools. */
   scheduler?: import("./scheduler").Scheduler;

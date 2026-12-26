@@ -325,15 +325,21 @@ export class WorkDevices {
   }
 
   /**
-   * Whether the connected computer's hello did not list the change a
-   * crewmate turn there may need (`FOLLOWS_PROJECT_ADDRESS`,
-   * `ComputerBehindError`), so a task started there would only wait for its
-   * update; false while none of its connections is up, which says nothing of
+   * Whether the connected computer's hello did not list a change every
+   * crewmate there needs: confirming the project's address before a turn
+   * (`FOLLOWS_PROJECT_ADDRESS`), or serving the app's tools as commands
+   * (`APP_TOOL_COMMANDS`, `appCommandsRefusal`). A task started there would
+   * only be refused as behind (`ComputerBehindError`) and wait for its update; false while none of its connections is up, which says nothing of
    * its version.
    */
   lacksTurnChange(deviceId: string): boolean {
     const version = this.versions.get(deviceId);
-    return !!version && !listsChange(version.changes, FOLLOWS_PROJECT_ADDRESS);
+    return (
+      !!version &&
+      [FOLLOWS_PROJECT_ADDRESS, APP_TOOL_COMMANDS].some(
+        (change) => !listsChange(version.changes, change),
+      )
+    );
   }
 
   /**

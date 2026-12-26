@@ -20,7 +20,7 @@ import {
   CREW_COMMAND_TABLE,
   TASK_AXI_COMMAND,
 } from "./appToolRegistry";
-import { type AppToolWordsMode, appTool, withAppToolWords } from "./appToolWords";
+import { appTool } from "./appToolWords";
 import { answerTaskAxiLine, parseAxiArguments, quoteArgument } from "./cli";
 import { NotPlainCommand, type PlainCommand, shellCommands } from "./commandLine";
 import {
@@ -80,9 +80,9 @@ const START_PROGRAM: BridgedAppToolName = "start_program";
  * program process, whose realm is no security boundary (docs/programs.md,
  * "The runner"), so it could start any program outside the sandbox.
  */
-function programOutsideSandbox(words: AppToolWordsMode): string {
+function programOutsideSandbox(): string {
   // i18n-exempt: served to a crewmate's model in English
-  return `${SANDBOXED}, and Infinitary runs a program's script outside it, so ${appTool(START_PROGRAM, words)} takes nothing here: do its parts in turn yourself.`;
+  return `${SANDBOXED}, and Infinitary runs a program's script outside it, so ${appTool(START_PROGRAM)} takes nothing here: do its parts in turn yourself.`;
 }
 
 /** The load command's run and the requests only its wrapper makes about the run's process group. */
@@ -131,7 +131,7 @@ function outsideSandbox(words: readonly string[]): string | undefined {
   // i18n-exempt: served to a crewmate's model in English
   if (command === STOPS_COMMAND)
     return `${SANDBOXED}, and a stop is a command Infinitary would run outside it, so ${STOPS_COMMAND} takes nothing here.`;
-  if (startsProgram(words)) return programOutsideSandbox("commands");
+  if (startsProgram(words)) return programOutsideSandbox();
   // i18n-exempt: served to a crewmate's model in English
   if (command === LOAD_COMMAND && verb !== undefined && LOAD_WRAPPER_VERBS.has(verb))
     return `${SANDBOXED}, which keeps the ${LOAD_COMMAND} run wrapper from reaching Infinitary, and ${LOAD_COMMAND} ${verb} ${verb === "run" ? "is that wrapper, while this tool starts no program" : "is its own request about its program's process group"}, so nothing was sent: run the program in your shell without the wrapper.`;
@@ -426,43 +426,42 @@ function heldAnswer(held: HeldCommands, cwd: string): Answerer {
   };
   const names = new Set(held.tools.map((tool) => tool.name));
   const commands = table.commands.filter((def) => def.verbs.some(({ tool }) => names.has(tool)));
-  return (words) =>
-    withAppToolWords("commands", async () => {
-      const [typed = "", ...argv] = words;
-      const def = appToolCommandSpec(typed, table);
-      const verb = def?.verbs.find((entry) => entry.verb === argv[0]);
-      const refusal = verb ? held.refused?.[verb.tool] : undefined;
-      if (refusal)
+  return async (words) => {
+    const [typed = "", ...argv] = words;
+    const def = appToolCommandSpec(typed, table);
+    const verb = def?.verbs.find((entry) => entry.verb === argv[0]);
+    const refusal = verb ? held.refused?.[verb.tool] : undefined;
+    if (refusal)
+      // i18n-exempt: served to a crewmate's model in English
+      return { exitCode: 1, stdout: `error: ${refusal}\ncode: REFUSED\n` };
+    if (!def || !commands.includes(def))
+      return {
+        exitCode: 1,
         // i18n-exempt: served to a crewmate's model in English
-        return { exitCode: 1, stdout: `error: ${refusal}\ncode: REFUSED\n` };
-      if (!def || !commands.includes(def))
-        return {
-          exitCode: 1,
-          // i18n-exempt: served to a crewmate's model in English
-          stdout: `error: ${typed} is not one of this task's commands: ${commands.map(({ command }) => command).join(", ")}\ncode: UNKNOWN_TOOL\n`,
-        };
-      const specs = held.tools
-        .filter((tool) => def.verbs.some((verb) => verb.tool === tool.name))
-        .map((tool) => ({
-          name: tool.name,
-          description: tool.description,
-          parameters: tool.parameters as unknown as Record<string, unknown>,
-        }));
-      const cli = appToolAxi(
-        def.command,
-        specs,
-        "",
-        async () => ({
-          call: async (_verb, op, input) => ({
-            kind: "answer" as const,
-            answer: await answerAppToolOp(grant, def.command, op, input, table),
-          }),
+        stdout: `error: ${typed} is not one of this task's commands: ${commands.map(({ command }) => command).join(", ")}\ncode: UNKNOWN_TOOL\n`,
+      };
+    const specs = held.tools
+      .filter((tool) => def.verbs.some((verb) => verb.tool === tool.name))
+      .map((tool) => ({
+        name: tool.name,
+        description: tool.description,
+        parameters: tool.parameters as unknown as Record<string, unknown>,
+      }));
+    const cli = appToolAxi(
+      def.command,
+      specs,
+      "",
+      async () => ({
+        call: async (_verb, op, input) => ({
+          kind: "answer" as const,
+          answer: await answerAppToolOp(grant, def.command, op, input, table),
         }),
-        cwd,
-        table,
-      );
-      return answerTaskAxiLine(cli, argv);
-    });
+      }),
+      cwd,
+      table,
+    );
+    return answerTaskAxiLine(cli, argv);
+  };
 }
 
 /**
@@ -505,19 +504,12 @@ function servedUnderSandbox(tool: BoundTool): BoundTool {
         return tool.run(params, signal);
       },
     };
-  if (tool.name === START_PROGRAM)
-    return {
-      ...tool,
-      run: async () => {
-        throw new Error(programOutsideSandbox("tools"));
-      },
-    };
   return tool;
 }
 
 /**
  * A crewmate's spec as a client whose policy requires its sandbox for every
- * command serves it: its tools, none starting a program (`servedUnderSandbox`),
+ * command serves it: its tools, its command tool starting no program (`servedUnderSandbox`),
  * and the command tool, with its instructions saying to run its commands
  * there. A spec whose shell has no task channel has no commands to carry, so
  * it gets no command tool and no line. The command tool's long answers go to

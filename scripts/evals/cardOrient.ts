@@ -1,4 +1,4 @@
-import { githubWriteToolFor } from "../../src/core/pi/forgeTools.ts";
+import { GITHUB_WRITE_TOOL } from "../../src/core/pi/forgeTools.ts";
 import { boundTool, type ToolOutput } from "../../src/core/session/tools.ts";
 import type { ApprovalCase, EvalCall, EvalRun, EvalTask } from "./approvalHandoff.ts";
 import { rewrittenSeat, servedText } from "./blockCopyMark.ts";

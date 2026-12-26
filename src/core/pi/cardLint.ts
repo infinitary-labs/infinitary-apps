@@ -26,7 +26,7 @@ import { hasHook } from "@shared/codeNames";
 import type { Rigor } from "@shared/rigor";
 import { tradeoffProblem } from "@shared/tradeoffChart";
 import { ElementType, parseDocument } from "htmlparser2";
-import { seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import { languageCompletionHeadings } from "../prompts/captainLanguage";
 import type { EmittedCard } from "./cardTool";
 
@@ -196,7 +196,7 @@ function passwordFieldRefusal(body: string): string | undefined {
       return walk(node.children ?? []);
     });
   return walk(parseDocument(body).children as DomNode[])
-    ? seatWords(PASSWORD_FIELD_REFUSAL)
+    ? inSeatCommands(PASSWORD_FIELD_REFUSAL)
     : undefined;
 }
 
@@ -892,7 +892,7 @@ export const NOTE_NAMES_TASK_REFUSAL =
 /** A typed fact: a related task must name a record. */
 export function unknownRelatedRefusal(ref: string): string {
   // i18n-exempt: served to the first mate in English
-  return `unknown related task "${ref}"; use a task id or key from the about line, the context's crew or open cards, ${seatTool("crew_status")}, or ${seatWords("the tasks tool")}.`;
+  return `unknown related task "${ref}"; use a task id or key from the about line, the context's crew or open cards, ${seatTool("crew_status")}, or ${inSeatCommands("the tasks tool")}.`;
 }
 
 /**
@@ -977,7 +977,7 @@ export function lintFirstmateCard(card: EmittedCard, context: CardLintContext): 
   // (INF-2714); its tasks ride `related`, each of which must name a record.
   if (card.taskId && context.taskExists && !context.taskExists(card.taskId)) {
     // i18n-exempt: served to the first mate in English
-    return `unknown task_id "${card.taskId}"; use a task id from the about line, the context's crew or open cards, ${seatTool("crew_status")}, or ${seatWords("the tasks tool")}.`;
+    return `unknown task_id "${card.taskId}"; use a task id from the about line, the context's crew or open cards, ${seatTool("crew_status")}, or ${inSeatCommands("the tasks tool")}.`;
   }
   if (
     card.actions.length === 0 &&

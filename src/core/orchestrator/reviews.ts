@@ -23,7 +23,6 @@ import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { shortTaskTitle } from "@shared/taskTitle";
 import type { SinceRead } from "@shared/work";
 import { branchWorkGoesInto } from "@shared/workingBranch";
-import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { capWithOverflow } from "../overflow";
 import { crewmateCardPicturesDir, crewmateEvidenceDir, crewmateSourceCardsDir } from "../paths";
@@ -465,8 +464,7 @@ export class Reviews {
           ? { head: authorization.approvedHead, number: authorization.target.prNumber }
           : { head: detached!.approval.head, number: detached!.approval.target.prNumber };
         const facts = await this.repairFacts(builder, approved, undecided);
-        // Kept for its reader, whose words are known only once it opens.
-        brief = keepAppToolMentions(() => renderRepairAssessmentBrief(facts));
+        brief = renderRepairAssessmentBrief(facts);
         // The host establishes the kind, the way it does a review's: never
         // classified, its basis the builder, delivery machinery under it.
         const asked = withBasisVerdict(this.options.tasks, {
@@ -492,7 +490,7 @@ export class Reviews {
           {
             builder,
             reviewId: assessorId,
-            brief: renderKeptAppToolMentions(brief, "tools"),
+            brief: brief,
             shape: asked,
             route: { ...(avoidProvider ? { avoidProvider } : {}), images },
             started: "repair",
@@ -518,13 +516,8 @@ export class Reviews {
             return;
           routed =
             router && prepared
-              ? decideHeld(
-                  router,
-                  assessorId,
-                  renderKeptAppToolMentions(brief, "tools"),
-                  shape,
-                  prepared,
-                  (bucket) => this.host.heldModel(LOCAL_MACHINE_ID, bucket),
+              ? decideHeld(router, assessorId, brief, shape, prepared, (bucket) =>
+                  this.host.heldModel(LOCAL_MACHINE_ID, bucket),
                 )
               : undefined;
           this.options.tasks.create({

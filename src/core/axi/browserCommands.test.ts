@@ -8,7 +8,6 @@ import {
   BROWSER_RULES,
   type BrowserConnection,
   browserAxi,
-  browserRules,
 } from "./browserCommands";
 import { runTaskAxiCli } from "./cli";
 import type { BrowserReply } from "./protocol";

@@ -1,5 +1,4 @@
 import { frameServedInput, type ServedSegmentInput } from "@shared/servedFrame";
-import { withSeatWords } from "../axi/appToolWords";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { classifyInboxBatch } from "../knowledge/origin";
 import type { SelfSourceFacts } from "../selfSource/resolve";
@@ -123,18 +122,9 @@ export class FirstmateLane {
    * of crew reports or escalations is one interruption, not one each. The
    * window is anchored to the oldest pending row's `createdAt` and read from
    * the clock, so a stranded row from a past session (long aged) drains at
-   * once and a replay's frozen clock coalesces identically. The first mate's
-   * text names the app's tools in its own seat's words, whatever call chain
-   * drains it.
+   * once and a replay's frozen clock coalesces identically.
    */
-  drainInbox(): Promise<void> {
-    return withSeatWords(
-      () => this.host.seat.commands,
-      () => this.drainInWords(),
-    );
-  }
-
-  private async drainInWords(): Promise<void> {
+  async drainInbox(): Promise<void> {
     if (this.host.disposed() || this.host.running()) return;
     const now = this.host.now();
     const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20 });
@@ -172,7 +162,7 @@ export class FirstmateLane {
     // A quit that lands while the drain waits ends it before it reads the
     // lane again: the rows stay undelivered for the next boot.
     let session = await this.host.seat.ensureSession();
-    // After the attach and before another, as a captain's message reads them (`converseInWords`).
+    // After the attach and before another, as a captain's message reads them (`converse`).
     if (session && this.host.options.mainThreadTurn) {
       await this.host.context.ahead.read(() => this.host.disposed() || this.host.running());
       if (this.host.disposed() || this.host.running()) return;

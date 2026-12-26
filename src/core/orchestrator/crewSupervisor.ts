@@ -17,7 +17,6 @@ import {
   taskPolicyEditsSchema,
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
-import type { AppToolWordsMode } from "../axi/appToolWords";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import type { PlacedHost } from "../placed/crewMachines";
 import type { HoursEnd } from "../placed/hoursEnd";
@@ -749,7 +748,6 @@ export class CrewSupervisor {
         this.sessions.deliverHandover(taskId, path, name, sha256),
       knowledgeFor: (taskId) => this.toolHooks.knowledgeFor(taskId),
       backendOf: (taskId) => this.tasks.get(taskId)?.backend,
-      wordsOf: (taskId) => this.appToolWordsOf(taskId),
       ruleNotesSection: (taskId) =>
         this.ruleNotes?.briefSection(taskId) ?? Promise.resolve(undefined),
     });
@@ -1518,10 +1516,6 @@ export class CrewSupervisor {
 
   followFolder(taskIds: readonly string[], from: string, to: string): void {
     this.placedSessions.followFolder(taskIds, from, to);
-  }
-
-  appToolWordsOf(taskId: string): AppToolWordsMode {
-    return this.placedSessions.appToolWordsOf(taskId);
   }
 
   toolsNow(taskId: string): readonly string[] | undefined {

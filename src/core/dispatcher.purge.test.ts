@@ -73,7 +73,8 @@ it("purges every other task, every row and the first mate's transcripts past a f
  *
  * Rule: whichever of these folders refuse removal, the purge deletes everything
  * else, then answers with what refused; once they can be removed, the next
- * purge deletes them too and answers no refusal.
+ * purge deletes them too and answers no refusal, except a task's folder, which
+ * the next start removes (`purgedFolders.ts`).
  *
  * A bounded check on a started core: every set of the six places the purge
  * removes a conversation's files from - a task's folder, each of the first
@@ -199,7 +200,7 @@ describe("a purge past every set of folders that refuse removal", () => {
         refusing.length > 0 ? 1 : 0,
       );
       expect(again).toBeUndefined();
-      expect(left()).toEqual([]);
+      expect(left()).toEqual(refusing.filter((place) => place === "a task's folder"));
     },
   );
 });

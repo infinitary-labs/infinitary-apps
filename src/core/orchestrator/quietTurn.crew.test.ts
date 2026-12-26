@@ -74,7 +74,7 @@ describe("a quiet turn in a new conversation", () => {
     });
     expect(held.ok).toBe(true);
     // The idle clock a waiting task already has when its look comes due.
-    h.supervisor.watch.reconcileIdle(clock.now);
+    h.tasks.turns.markIdle(taskId, { at: clock.now });
     expect(h.tasks.get(taskId)?.idleSince).toBe(clock.now);
     const kept = () => {
       const record = h.tasks.get(taskId);

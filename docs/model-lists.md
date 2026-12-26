@@ -218,7 +218,13 @@ from command search and by the first mate.
 
 ## Crew speed
 
-Each provider's catalog entry may carry a typed speed offer (`speedOffer` in `src/shared/providers.ts`): the faster speeds it offers, the tier each speed sends, where availability comes from, whether a reply's `default` tier names the speed served, how a refusal of the tier looks, whether Pi's cost estimate stays and the cost line the Models panel and the first mate read.
+Each provider's catalog entry may carry a typed speed offer (`speedOffer` in `src/shared/providers.ts`):
+the faster speeds it offers,
+the tier each speed sends,
+where availability comes from,
+whether a reply's `default` tier names the speed served,
+how a refusal of the tier looks,
+whether Pi's cost estimate stays and the cost line the Models panel and the first mate read.
 A model whose provider has no offer shows no speed control, and saving a speed for it is refused.
 
 - **Codex** offers Fast and Ultrafast.
@@ -243,8 +249,14 @@ Execution checks only the actual account and model on the computer running the w
 A request that cannot use the saved speed uses Standard on that same account and model and explains why in the feed and the task’s Activity.
 Requested, sent and provider-confirmed speeds are separate facts; an absent provider confirmation is not success evidence.
 A `default` tier confirms Standard only under an offer whose `defaultNamesSpeed` is true (Grok).
-OpenAI ends every Codex reply with `default`: in 66 timed requests on a ChatGPT Pro sign-in on December 25, 2026 it did so at every speed, while Fast ran a median 1.5 times quicker than Standard on GPT-6.3 Astra and GPT-6.2 Sol, in every one of 24 pairs.
-So a Codex `default` is never kept as a confirmation (`tierConfirmsSpeed` in `src/shared/crewSpeed.ts`), and the task's record says the speed was requested and sent and that Codex does not say which speed it used; a reply naming `priority` or `ultrafast` still confirms.
+OpenAI ends every Codex reply with `default`:
+in 66 timed requests on a ChatGPT Pro sign-in on December 25,
+2026 it did so at every speed,
+while Fast ran a median 1.5 times quicker than Standard on GPT-6.3 Astra and GPT-6.2 Sol,
+in every one of 24 pairs.
+So a Codex `default` is never kept as a confirmation (`tierConfirmsSpeed` in `src/shared/crewSpeed.ts`),
+and the task's record says the speed was requested and sent and that Codex does not say which speed it used;
+a reply naming `priority` or `ultrafast` still confirms.
 The home drops the same confirmation from a work computer on an older version.
 Lines written before keep their words.
 

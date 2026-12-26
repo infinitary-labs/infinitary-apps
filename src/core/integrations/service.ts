@@ -260,11 +260,7 @@ export class IntegrationsService {
     ];
   }
 
-  private rosterEntry(
-    row: Row,
-    reads: RuleReads = this.options.store.ruleReads(),
-    policy: McpPolicy = this.mcpPolicy(),
-  ): Record<string, unknown> {
+  private rosterEntry(row: Row, reads: RuleReads, policy: McpPolicy): Record<string, unknown> {
     const useOn = this.useOn.view(row);
     return {
       name: this.names.rowName(row),
@@ -1039,7 +1035,7 @@ Do not repeat this call; read ${name} to check what happened first.`
     return panelReach(panel, {
       rows: () => this.rows(),
       grants: this.grants,
-      rosterEntry: (row) => this.rosterEntry(row),
+      rosterEntry: (row) => this.rosterEntry(row, this.options.store.ruleReads(), this.mcpPolicy()),
       show: (name) => this.show(name),
       call: (caller, name, action, input) => this.call(caller, name, action, input),
       look: (row, event, cursor, caller) =>

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { KnownForgeHost } from "@shared/forge";
+import type { ForgeKind, KnownForgeHost } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -1608,7 +1608,7 @@ describe("signed-in server hosts", () => {
       mkdirSync(join(root, broken), { recursive: true });
       writeFileSync(join(root, broken, "sign-in.json"), "{broken");
     }
-    const server = (kind: string, name: string, hosts?: string[]): ForgeServer => ({
+    const server = (kind: ForgeKind, name: string, hosts?: string[]): ForgeServer => ({
       kind,
       name,
       gitUser: "git",

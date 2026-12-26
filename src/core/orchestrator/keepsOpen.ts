@@ -58,7 +58,7 @@ export function cardKeepingOpen(
   for (const card of cards) {
     if (card.id === except || !asksAbout(card, taskId, tasks)) continue;
     if (keepsTaskOpen(card)) return card;
-    if (card.author !== "host" || card.taskId !== taskId) continue;
+    if (card.id !== "") continue;
     if (approvalActs(tasks.get(taskId)?.delivery?.writeAsks, card.id)) return card;
   }
   return undefined;
@@ -79,7 +79,7 @@ export function cardHoldingAnswer(
     return reviewed === undefined || reviewed === taskId;
   });
   const card = cardKeepingOpen(own, taskId, tasks, answered);
-  return card && { id: card.id, title: card.title };
+  return card && card.id === "" ? { id: card.id, title: card.title } : undefined;
 }
 
 /**
@@ -117,7 +117,7 @@ export function dropHeldByCard(
     cards.filter((card) => !card.actions.some((action) => mergeEffectOf(action))),
     record,
   );
-  if (!asking) return undefined;
+  if (!asking || asking.id !== "") return undefined;
   // i18n-exempt: served to the first mate, never shown to a person
   return `Cannot drop task ${record.key || record.id} "${record.title}": its card "${asking.title}" (${asking.id}) still asks the captain, and a drop takes it away unanswered. Pass confirm true after the captain chose to drop it. ${seatWords(softHoldWords("decisions", "firstmate"))}`;
 }

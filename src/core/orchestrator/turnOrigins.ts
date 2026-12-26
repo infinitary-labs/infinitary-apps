@@ -55,7 +55,7 @@ export function turnOriginOf(
       };
     }
     case "answer-closed":
-    case "answer-chosen": {
+    case "answer-closed-broken" as never: {
       const { card, choice } = facts.handoff;
       const files = facts.carried?.keptFiles;
       return {

@@ -1089,7 +1089,7 @@ const OWN_CARD_READ_WORDS = ", and read_card this card's";
 /** What the first mate does with a choice whose task another card keeps open. */
 // i18n-exempt: a wake served to the first mate, never shown to a person
 const ANSWER_CHOSEN_WORDS =
-  "Act on this choice now, and never close the task or the card in still_asks for it: the task stays open while that card asks the user. It closes by itself as answered only when the last card they answer is one of its crewmate's own answers. After any other last card, such as an app approval, your own question, a card its crewmate goes on from or a withdrawn card, close it as answered once nothing on it asks and its crewmate has finished.";
+  "Never close the task or the card in still_asks for it: the task stays open while that card asks the user. It closes by itself as answered only when the last card they answer is one of its crewmate's own answers. After any other last card, such as an app approval, your own question, a card its crewmate goes on from or a withdrawn card, close it as answered once nothing on it asks and its crewmate has finished.";
 
 /**
  * What a crewmate reads of the card its answer task stays open for: a card
@@ -1097,7 +1097,7 @@ const ANSWER_CHOSEN_WORDS =
  */
 export function stillAsksWords(card: CardStillAsking): string {
   // i18n-exempt: served to the crewmate, never shown to a person
-  return `Your task stays open, since its card "${card.title}" (${card.id}) still asks the user. If this settled that question too, withdraw it with ${appTool("close_card")} when it is your card or draws your ask; otherwise leave it up. When nothing on this task asks the user any more, ${appTool("report")} with finished true.`;
+  return `Your task stays, since its card "${card.title}" (${card.id}) still asks the user. If this settled that question too, withdraw it with ${appTool("close_card")} when it is your card or draws your ask; otherwise leave it up. When nothing on this task asks the user any more, ${appTool("report")} with finished true.`;
 }
 
 export const CAPTAIN_WORDS: KindWords<CaptainFacts> = {

@@ -592,6 +592,50 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
     expect(JSON.parse(cliOk).ok).toBe(true);
   });
 
+  // docs/outside-intake.md, "Which bugs the crew takes": that reply goes out with no click, so
+  // nothing but the page's words may pass, save the one paragraph a caller asks to add before the
+  // mark. A bounded check: every draft of up to 5 paragraphs from these six, with the flag and without.
+  it("passes no bug welcome but the page's words and at most one asked-for paragraph before the mark", () => {
+    const [line, body, mark] = renderBugWelcome({ author: "reporter-3" }).split("\n\n") as [
+      string,
+      string,
+      string,
+    ];
+    const altered = body.replace("will not fix it", "may fix it later");
+    const paragraphs = [line, body, mark, altered, "v0.8.19 clears the card.", "It still stays."];
+    let drafts: string[][] = [[]];
+    const wrong: string[] = [];
+    for (let length = 1; length <= 5; length++) {
+      drafts = drafts.flatMap((draft) => paragraphs.map((next) => [...draft, next]));
+      for (const draft of drafts) {
+        for (const allowAnswerParagraph of [false, true]) {
+          const asWritten =
+            draft.length === 3 && draft[0] === line && draft[1] === body && draft[2] === mark;
+          const answered =
+            allowAnswerParagraph &&
+            draft.length === 4 &&
+            draft[0] === line &&
+            draft[1] === body &&
+            draft[2] !== mark &&
+            draft[3] === mark;
+          const { ok } = checkDraft({
+            draft: draft.join("\n\n"),
+            author: "reporter-3",
+            itemKind: "issue",
+            bug: true,
+            labels: ["bug"],
+            allowAnswerParagraph,
+          });
+          if (ok !== (asWritten || answered))
+            wrong.push(
+              `${allowAnswerParagraph} ${draft.map((p) => paragraphs.indexOf(p)).join(",")}`,
+            );
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
   // The captain's answer on INF-17646's plan: a bug that is not high priority welcomes a pull
   // request with no click, so its reply is the page's words alone and says these three things.
   it("holds a bug's pull-request-welcome reply to the page's words, its labels and its version", () => {

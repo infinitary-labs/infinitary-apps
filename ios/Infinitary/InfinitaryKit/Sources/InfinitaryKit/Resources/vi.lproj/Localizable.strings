@@ -3625,6 +3625,7 @@
 "panelViewCardAnswers" = "câu trả lời của bạn trên thẻ";
 "panelViewCardThreads" = "chuỗi trao đổi dưới các thẻ của bạn";
 "panelViewCards" = "các thẻ của bạn và lựa chọn của bạn trên đó";
+"panelViewSessions" = "các phiên của tác vụ và dấu vân tay hợp đồng của chúng";
 "pastEndingAnOption" = "một lựa chọn";
 "pastEndingAuthorWithdrawal" = "Người tạo đã rút lại";
 "pastEndingChosenAutomatically" = "Đã tự động quyết định: %1$@";
@@ -8517,7 +8518,9 @@
 "settingsUsageConnectionAddressHintGrpc" = "Địa chỉ gRPC OpenTelemetry của công cụ, chẳng hạn https://collector.example.com:4317. Mọi loại mục ghi đều đi đến địa chỉ này.";
 "settingsUsageConnectionCancel" = "Hủy";
 "settingsUsageConnectionClaudeCode" = "Gửi mức sử dụng của thủy thủ đoàn đến %1$@ theo định dạng của Claude Code: mô hình, token và chi phí ước tính, không bao giờ gửi yêu cầu hay câu trả lời.";
+"settingsUsageConnectionClaudeCodeTaskKeys" = "Gửi mức sử dụng của thủy thủ đoàn đến %1$@ theo định dạng của Claude Code: mô hình, token, chi phí ước tính và khóa tác vụ, dự án, không bao giờ gửi yêu cầu hay câu trả lời.";
 "settingsUsageConnectionClaudeCodeWords" = "Gửi mức sử dụng của thủy thủ đoàn đến %1$@ theo định dạng của Claude Code: mô hình, token và chi phí ước tính, kèm theo yêu cầu và câu trả lời.";
+"settingsUsageConnectionClaudeCodeWordsTaskKeys" = "Gửi mức sử dụng của thủy thủ đoàn đến %1$@ theo định dạng của Claude Code: mô hình, token và chi phí ước tính, kèm theo yêu cầu, câu trả lời và khóa tác vụ, dự án.";
 "settingsUsageConnectionEdit" = "Sửa";
 "settingsUsageConnectionEmailLine" = "Mỗi mục ghi kèm email đăng nhập Claude Code của bạn nếu máy tính này có, để chế độ xem theo từng người tính đúng phần việc của bạn.";
 "settingsUsageConnectionFailed" = "Không thể lưu kết nối. Vui lòng thử lại.";
@@ -8553,7 +8556,11 @@
 "settingsUsageConnectionSaveLine" = "Nhấn Lưu để bắt đầu gửi mức sử dụng của thủy thủ đoàn đến địa chỉ này.";
 "settingsUsageConnectionSecretLabel" = "Báo cáo sử dụng: %1$@";
 "settingsUsageConnectionStandard" = "Gửi mức sử dụng của thủy thủ đoàn đến %1$@ theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token và chi phí ước tính, không bao giờ gửi yêu cầu hay câu trả lời.";
+"settingsUsageConnectionStandardTaskKeys" = "Gửi mức sử dụng của thủy thủ đoàn đến %1$@ theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token, chi phí ước tính và khóa tác vụ, dự án, không bao giờ gửi yêu cầu hay câu trả lời.";
 "settingsUsageConnectionStandardWords" = "Gửi mức sử dụng của thủy thủ đoàn đến %1$@ theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token và chi phí ước tính, kèm theo yêu cầu và câu trả lời.";
+"settingsUsageConnectionStandardWordsTaskKeys" = "Gửi mức sử dụng của thủy thủ đoàn đến %1$@ theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token và chi phí ước tính, kèm theo yêu cầu, câu trả lời và khóa tác vụ, dự án.";
+"settingsUsageConnectionTaskKeys" = "Gửi cả khóa tác vụ và dự án";
+"settingsUsageConnectionTaskKeysHint" = "Thêm khóa của từng tác vụ và khóa dự án của nó vào các đoạn truy vết để công cụ của bạn có thể gắn lượt chạy với tác vụ. Không bao giờ gửi tiêu đề tác vụ, mục tiêu hay tên dự án.";
 "settingsUsageConnectionTitle" = "Báo cáo sử dụng";
 "settingsUsageConnectionUseOperation" = "Gửi mức sử dụng của thủy thủ đoàn đến %1$@";
 "settingsUsageConnectionUseReason" = "Infinitary gửi mức sử dụng của thủy thủ đoàn đến %1$@, theo cài đặt kết nối báo cáo của bạn.";

@@ -1,0 +1,11 @@
+reviewed ar/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed de/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed es/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed fr/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed ja/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed ko/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed pt-br/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed ru/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed vi/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed zh-hans/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566
+reviewed zh-hant/what-leaves-your-computer.md #your-own-usage-reporting read=6b15a9d1c97d2269 lines=aac01d2d,09fc6407,8c030566

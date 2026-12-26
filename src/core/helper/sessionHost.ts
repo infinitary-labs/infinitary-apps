@@ -969,6 +969,7 @@ export class SessionHost {
       ...(held.renewal ? { renewal: { ...held.renewal, changed: [...held.renewal.changed] } } : {}),
       ...(held.account ? { accountId: held.account } : {}),
       ...(held.personal ? { personal: held.personal } : {}),
+      ...(held.stamp ? { stamp: held.stamp } : {}),
     };
   }
 

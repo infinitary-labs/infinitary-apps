@@ -46,6 +46,7 @@ const AGENT_VIEWS = [
   "v_card_answers_v1",
   "v_card_threads_v1",
   "v_captain_messages_v1",
+  "v_sessions_v1",
 ];
 
 let dir: string;
@@ -592,5 +593,141 @@ describe("the agents' reader fence", () => {
         text: `(reader words: read ${plainKey} by key)`,
       },
     ]);
+  });
+
+  // Formal verification (bounded check): for every combination of task/card kind
+  // (reader task, plain task, run card) and event kind (card_raised, card_resolved chose,
+  // card_resolved dismissed, note), FOR_AGENTS holds back choice_id on reader and run cards
+  // while keeping card_class, resolution and consent readable and non-card events strictly NULL.
+  it("holds back v_task_events_v1.choice_id on reader and run cards while keeping typed metadata readable", async () => {
+    const readerTask = seedTask(tasks, {
+      id: "reader-evt",
+      title: "Read external feed",
+      shape: { kind: "research", unsafe_data_reader: true },
+      status: "running",
+    });
+    const plainTask = seedTask(tasks, {
+      id: "plain-evt",
+      title: "Normal task",
+      status: "running",
+    });
+    const cases = [
+      {
+        label: "reader-card",
+        task: readerTask,
+        cardId: "card-reader-evt",
+        runCard: false,
+        held: true,
+        consent: true,
+        actionId: "secret-reader-action",
+      },
+      {
+        label: "run-card-on-plain",
+        task: plainTask,
+        cardId: runCardIdOf("rule-evt"),
+        runCard: true,
+        held: true,
+        consent: false,
+        actionId: "secret-run-action",
+      },
+      {
+        label: "plain-card",
+        task: plainTask,
+        cardId: "card-plain-evt",
+        runCard: false,
+        held: false,
+        consent: false,
+        actionId: "plain-action",
+      },
+    ] as const;
+
+    for (const item of cases) {
+      cards.upsert({
+        id: item.cardId,
+        ...(item.runCard ? {} : { taskId: item.task.id }),
+        author: item.consent ? "host" : "crewmate",
+        priority: 30,
+        title: `Card ${item.label}`,
+        meta: item.consent ? "host" : "crewmate",
+        body: "<p>Body</p>",
+        actions: [
+          {
+            id: item.actionId,
+            label: "Choose",
+            ...(item.consent ? { effect: { kind: "request_write", ask: "ask-1" } } : {}),
+          },
+        ],
+        status: "ready",
+        createdAt: 2_000,
+      });
+      tasks.note(item.task.id, `Note ${item.label}`, { news: false });
+      tasks.capture.recordCardRaised(item.task.id, {
+        cardId: item.cardId,
+        kind: "decision",
+        title: `Card ${item.label}`,
+        actor: item.consent ? "host" : "crewmate",
+      });
+      tasks.capture.recordCardResolved(item.task.id, {
+        cardId: item.cardId,
+        title: `Card ${item.label}`,
+        action: `host:${item.actionId}`,
+        how: "chose",
+      });
+      tasks.capture.recordCardResolved(item.task.id, {
+        cardId: item.cardId,
+        title: `Card ${item.label}`,
+        action: "close",
+        how: "author-withdrawal",
+      });
+    }
+
+    const query = `SELECT task_id, kind, card_class, choice_id, resolution, consent
+      FROM v_task_events_v1
+      WHERE task_id IN ('reader-evt', 'plain-evt') AND kind IN ('note', 'card_raised', 'card_resolved')
+      ORDER BY at, kind`;
+    const rows = rowsOf(await agentSql().query({ query }), query).rows;
+    const readerKey = tasks.get(readerTask.id)?.key;
+    const serialized = JSON.stringify(rows);
+    expect(serialized).not.toContain("secret-reader-action");
+    expect(serialized).not.toContain("secret-run-action");
+    expect(serialized).toContain("plain-action");
+    // Every note row has all four columns strictly NULL.
+    for (const row of rows.filter((r) => r.kind === "note")) {
+      expect([row.card_class, row.choice_id, row.resolution, row.consent]).toEqual([
+        null,
+        null,
+        null,
+        null,
+      ]);
+    }
+    // Reader task's resolved chose event holds back choice_id while preserving card_class, resolution and consent.
+    const readerChose = rows.find(
+      (r) => r.task_id === "reader-evt" && r.kind === "card_resolved" && r.resolution === "chose",
+    );
+    expect(readerChose).toEqual({
+      task_id: "reader-evt",
+      kind: "card_resolved",
+      card_class: "decision",
+      choice_id: `(reader words: read ${readerKey} by key)`,
+      resolution: "chose",
+      consent: 1,
+    });
+    // Run card's resolved chose event holds back choice_id by card id while preserving metadata.
+    const runChose = rows.find(
+      (r) =>
+        r.task_id === "plain-evt" &&
+        r.kind === "card_resolved" &&
+        r.resolution === "chose" &&
+        typeof r.choice_id === "string" &&
+        r.choice_id.includes(runCardIdOf("rule-evt")),
+    );
+    expect(runChose).toEqual({
+      task_id: "plain-evt",
+      kind: "card_resolved",
+      card_class: "decision",
+      choice_id: `(reader words: read card ${runCardIdOf("rule-evt")} by id)`,
+      resolution: "chose",
+      consent: 0,
+    });
   });
 });

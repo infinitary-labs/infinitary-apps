@@ -4338,6 +4338,7 @@
     <string name="panelViewCardAnswers">vos réponses sur les cartes</string>
     <string name="panelViewCardThreads">les fils de vos cartes</string>
     <string name="panelViewCards">vos cartes et ce que vous y avez choisi</string>
+    <string name="panelViewSessions">les sessions de vos tâches et les empreintes de leurs contrats</string>
     <string name="pastEndingAnOption">une option</string>
     <string name="pastEndingAuthorWithdrawal">Retirée par son auteur</string>
     <string name="pastEndingChosenAutomatically">Décidé automatiquement : %1$s</string>
@@ -10045,7 +10046,9 @@
     <string name="settingsUsageConnectionAddressHintGrpc">L’adresse gRPC OpenTelemetry de l’outil, comme https://collector.example.com:4317. Chaque type d’entrée y est envoyé.</string>
     <string name="settingsUsageConnectionCancel">Annuler</string>
     <string name="settingsUsageConnectionClaudeCode">Envoie l’utilisation de votre équipage à %1$s au format de Claude Code : modèles, tokens et coût estimé, jamais de prompts ni de réponses.</string>
+    <string name="settingsUsageConnectionClaudeCodeTaskKeys">Envoie l’utilisation de votre équipage à %1$s au format de Claude Code : modèles, tokens, coût estimé et clés de tâches et de projets, jamais de prompts ni de réponses.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Envoie l’utilisation de votre équipage à %1$s au format de Claude Code : modèles, tokens et coût estimé, avec les prompts et les réponses.</string>
+    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">Envoie l’utilisation de votre équipage à %1$s au format de Claude Code : modèles, tokens et coût estimé, avec les prompts, les réponses et les clés de tâches et de projets.</string>
     <string name="settingsUsageConnectionEdit">Modifier</string>
     <string name="settingsUsageConnectionEmailLine">Chaque enregistrement porte l’adresse e-mail de votre connexion à Claude Code, si cet ordinateur en a une, pour qu’une vue par personne compte votre travail.</string>
     <string name="settingsUsageConnectionFailed">Impossible d’enregistrer la connexion. Veuillez réessayer.</string>
@@ -10081,7 +10084,11 @@
     <string name="settingsUsageConnectionSaveLine">Enregistrer lance l’envoi de l’utilisation de votre équipage à cette adresse.</string>
     <string name="settingsUsageConnectionSecretLabel">Rapports d’utilisation : %1$s</string>
     <string name="settingsUsageConnectionStandard">Envoie l’utilisation de votre équipage à %1$s au format standard d’OpenTelemetry : durées, modèles, tokens et coût estimé, jamais de prompts ni de réponses.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">Envoie l’utilisation de votre équipage à %1$s au format standard d’OpenTelemetry : durées, modèles, tokens, coût estimé et clés de tâches et de projets, jamais de prompts ni de réponses.</string>
     <string name="settingsUsageConnectionStandardWords">Envoie l’utilisation de votre équipage à %1$s au format standard d’OpenTelemetry : durées, modèles, tokens et coût estimé, avec les prompts et les réponses.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">Envoie l’utilisation de votre équipage à %1$s au format standard d’OpenTelemetry : durées, modèles, tokens et coût estimé, avec les prompts, les réponses et les clés de tâches et de projets.</string>
+    <string name="settingsUsageConnectionTaskKeys">Envoyer aussi les clés de tâches et de projets</string>
+    <string name="settingsUsageConnectionTaskKeysHint">Ajoute la clé de chaque tâche et celle de son projet aux spans de trace afin que votre outil puisse relier les exécutions aux tâches. N’envoie jamais les titres de tâches, les objectifs ni les noms de projets.</string>
     <string name="settingsUsageConnectionTitle">Rapports d’utilisation</string>
     <string name="settingsUsageConnectionUseOperation">Envoyer l’utilisation de l’équipage à %1$s</string>
     <string name="settingsUsageConnectionUseReason">Infinitary envoie l’utilisation de votre équipage à %1$s, comme le demande votre connexion de rapports.</string>

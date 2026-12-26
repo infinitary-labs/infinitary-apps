@@ -4338,6 +4338,7 @@
     <string name="panelViewCardAnswers">tus respuestas en las tarjetas</string>
     <string name="panelViewCardThreads">los hilos de tus tarjetas</string>
     <string name="panelViewCards">tus tarjetas y lo que elegiste en ellas</string>
+    <string name="panelViewSessions">las sesiones de tus tareas y las huellas de sus contratos</string>
     <string name="pastEndingAnOption">una opción</string>
     <string name="pastEndingAuthorWithdrawal">Retirada por su autor</string>
     <string name="pastEndingChosenAutomatically">Decidido automáticamente: %1$s</string>
@@ -10045,7 +10046,9 @@
     <string name="settingsUsageConnectionAddressHintGrpc">La dirección gRPC de OpenTelemetry de la herramienta, como https://collector.example.com:4317. Todos los tipos de registro van a ella.</string>
     <string name="settingsUsageConnectionCancel">Cancelar</string>
     <string name="settingsUsageConnectionClaudeCode">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens y costo estimado, nunca prompts ni respuestas.</string>
+    <string name="settingsUsageConnectionClaudeCodeTaskKeys">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens, costo estimado y claves de tareas y proyectos, nunca prompts ni respuestas.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens y costo estimado, con prompts y respuestas.</string>
+    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">Envía el uso de tu tripulación a %1$s en el formato de Claude Code: modelos, tokens y costo estimado, con prompts, respuestas y claves de tareas y proyectos.</string>
     <string name="settingsUsageConnectionEdit">Editar</string>
     <string name="settingsUsageConnectionEmailLine">Cada registro lleva el correo de tu inicio de sesión en Claude Code, si este computador tiene uno, para que una vista por persona cuente tu trabajo.</string>
     <string name="settingsUsageConnectionFailed">No se pudo guardar la conexión. Inténtalo de nuevo.</string>
@@ -10081,7 +10084,11 @@
     <string name="settingsUsageConnectionSaveLine">Al guardar, Infinitary empieza a enviar el uso de tu tripulación a esta dirección.</string>
     <string name="settingsUsageConnectionSecretLabel">Informes de uso: %1$s</string>
     <string name="settingsUsageConnectionStandard">Envía el uso de tu tripulación a %1$s en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, nunca prompts ni respuestas.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">Envía el uso de tu tripulación a %1$s en el formato estándar de OpenTelemetry: tiempos, modelos, tokens, costo estimado y claves de tareas y proyectos, nunca prompts ni respuestas.</string>
     <string name="settingsUsageConnectionStandardWords">Envía el uso de tu tripulación a %1$s en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, con prompts y respuestas.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">Envía el uso de tu tripulación a %1$s en el formato estándar de OpenTelemetry: tiempos, modelos, tokens y costo estimado, con prompts, respuestas y claves de tareas y proyectos.</string>
+    <string name="settingsUsageConnectionTaskKeys">Enviar también claves de tareas y proyectos</string>
+    <string name="settingsUsageConnectionTaskKeysHint">Añade la clave de cada tarea y la de su proyecto a los tramos de traza para que tu herramienta pueda vincular ejecuciones con tareas. Nunca envía títulos de tareas, objetivos ni nombres de proyectos.</string>
     <string name="settingsUsageConnectionTitle">Informes de uso</string>
     <string name="settingsUsageConnectionUseOperation">Enviar el uso de la tripulación a %1$s</string>
     <string name="settingsUsageConnectionUseReason">Infinitary envía el uso de tu tripulación a %1$s, como pide tu conexión de informes.</string>

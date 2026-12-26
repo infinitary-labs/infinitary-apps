@@ -112,12 +112,20 @@ export function UsageConnectionRow() {
             )
           : view && host
             ? view.format === "claude-code"
-              ? view.words
-                ? m.settingsUsageConnectionClaudeCodeWords({ host })
-                : m.settingsUsageConnectionClaudeCode({ host })
-              : view.words
-                ? m.settingsUsageConnectionStandardWords({ host })
-                : m.settingsUsageConnectionStandard({ host })
+              ? view.words && view.taskKeys
+                ? m.settingsUsageConnectionClaudeCodeWordsTaskKeys({ host })
+                : view.words
+                  ? m.settingsUsageConnectionClaudeCodeWords({ host })
+                  : view.taskKeys
+                    ? m.settingsUsageConnectionClaudeCodeTaskKeys({ host })
+                    : m.settingsUsageConnectionClaudeCode({ host })
+              : view.words && view.taskKeys
+                ? m.settingsUsageConnectionStandardWordsTaskKeys({ host })
+                : view.words
+                  ? m.settingsUsageConnectionStandardWords({ host })
+                  : view.taskKeys
+                    ? m.settingsUsageConnectionStandardTaskKeys({ host })
+                    : m.settingsUsageConnectionStandard({ host })
             : m.settingsUsageConnectionNone()
       }
       detail={
@@ -219,6 +227,7 @@ function UsageConnectionForm({
   const [format, setFormat] = useState<UsageConnectionFormat>(original?.format ?? "standard");
   const [protocol, setProtocol] = useState<UsageConnectionProtocol>(original?.protocol ?? "http");
   const [words, setWords] = useState(original?.words === true);
+  const [taskKeys, setTaskKeys] = useState(original?.taskKeys === true);
   const [headers, setHeaders] = useState<HeaderDraft[]>(
     (original?.headers ?? []).map((header, key) => ({
       key,
@@ -244,6 +253,7 @@ function UsageConnectionForm({
         format,
         protocol,
         words,
+        taskKeys,
         headers: headers.map((header) => ({
           name: header.name.trim(),
           ...(header.value ? { value: header.value } : {}),
@@ -310,6 +320,14 @@ function UsageConnectionForm({
       <div className="fm-usage-conn-field fm-usage-conn-words" data-usage-connection-words="">
         <Switch checked={words} onChange={setWords} label={m.settingsUsageConnectionWords()} />
         <span className="fm-usage-conn-hint">{m.settingsUsageConnectionWordsHint()}</span>
+      </div>
+      <div className="fm-usage-conn-field fm-usage-conn-words" data-usage-connection-task-keys="">
+        <Switch
+          checked={taskKeys}
+          onChange={setTaskKeys}
+          label={m.settingsUsageConnectionTaskKeys()}
+        />
+        <span className="fm-usage-conn-hint">{m.settingsUsageConnectionTaskKeysHint()}</span>
       </div>
       <fieldset className="fm-usage-conn-headers">
         <legend>{m.settingsUsageConnectionHeaders()}</legend>

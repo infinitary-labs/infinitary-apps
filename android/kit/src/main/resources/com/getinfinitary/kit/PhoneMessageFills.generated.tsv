@@ -3766,6 +3766,7 @@ panelViewCaptainMessages
 panelViewCardAnswers		
 panelViewCardThreads		
 panelViewCards		
+panelViewSessions		
 pastEndingAnOption		
 pastEndingAuthorWithdrawal		
 pastEndingChosenAutomatically	label	
@@ -8821,7 +8822,9 @@ settingsUsageConnectionAddressHint
 settingsUsageConnectionAddressHintGrpc		
 settingsUsageConnectionCancel		
 settingsUsageConnectionClaudeCode	host	
+settingsUsageConnectionClaudeCodeTaskKeys	host	
 settingsUsageConnectionClaudeCodeWords	host	
+settingsUsageConnectionClaudeCodeWordsTaskKeys	host	
 settingsUsageConnectionEdit		
 settingsUsageConnectionEmailLine		
 settingsUsageConnectionFailed		
@@ -8857,7 +8860,11 @@ settingsUsageConnectionSave
 settingsUsageConnectionSaveLine		
 settingsUsageConnectionSecretLabel	name	
 settingsUsageConnectionStandard	host	
+settingsUsageConnectionStandardTaskKeys	host	
 settingsUsageConnectionStandardWords	host	
+settingsUsageConnectionStandardWordsTaskKeys	host	
+settingsUsageConnectionTaskKeys		
+settingsUsageConnectionTaskKeysHint		
 settingsUsageConnectionTitle		
 settingsUsageConnectionUseOperation	host	
 settingsUsageConnectionUseReason	host	

@@ -4054,6 +4054,7 @@
     <string name="panelViewCardAnswers">카드에서 한 답</string>
     <string name="panelViewCardThreads">카드의 스레드</string>
     <string name="panelViewCards">카드와 카드에서 고른 내용</string>
+    <string name="panelViewSessions">작업의 세션과 그 계약 지문</string>
     <string name="pastEndingAnOption">선택지 하나</string>
     <string name="pastEndingAuthorWithdrawal">작성자가 거둬들임</string>
     <string name="pastEndingChosenAutomatically">자동으로 “%1$s”(으)로 결정함</string>
@@ -9435,7 +9436,9 @@
     <string name="settingsUsageConnectionAddressHintGrpc">도구의 OpenTelemetry gRPC 주소입니다(예: https://collector.example.com:4317). 모든 종류의 기록을 이 주소로 보냅니다.</string>
     <string name="settingsUsageConnectionCancel">취소</string>
     <string name="settingsUsageConnectionClaudeCode">선원들의 사용량을 Claude Code 형식으로 %1$s에 보냅니다. 모델, 토큰, 예상 비용만 보내며 프롬프트나 답변은 보내지 않습니다.</string>
+    <string name="settingsUsageConnectionClaudeCodeTaskKeys">선원들의 사용량을 Claude Code 형식으로 %1$s에 보냅니다. 모델, 토큰, 예상 비용과 작업·프로젝트 키를 보내며 프롬프트나 답변은 보내지 않습니다.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">선원들의 사용량을 Claude Code 형식으로 %1$s에 보냅니다. 모델, 토큰, 예상 비용과 함께 프롬프트와 답변도 보냅니다.</string>
+    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">선원들의 사용량을 Claude Code 형식으로 %1$s에 보냅니다. 모델, 토큰, 예상 비용과 함께 프롬프트, 답변, 작업·프로젝트 키도 보냅니다.</string>
     <string name="settingsUsageConnectionEdit">편집</string>
     <string name="settingsUsageConnectionEmailLine">이 컴퓨터에 Claude Code 로그인이 있으면 각 기록에 그 이메일이 담겨, 사람별 보기에서 내 작업이 집계됩니다.</string>
     <string name="settingsUsageConnectionFailed">연결을 저장하지 못했습니다. 다시 시도하세요.</string>
@@ -9471,7 +9474,11 @@
     <string name="settingsUsageConnectionSaveLine">저장하면 선원들의 사용량을 이 주소로 보내기 시작합니다.</string>
     <string name="settingsUsageConnectionSecretLabel">사용량 보고: %1$s</string>
     <string name="settingsUsageConnectionStandard">선원들의 사용량을 OpenTelemetry 표준 형식으로 %1$s에 보냅니다. 시간, 모델, 토큰, 예상 비용만 보내며 프롬프트나 답변은 보내지 않습니다.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">선원들의 사용량을 OpenTelemetry 표준 형식으로 %1$s에 보냅니다. 시간, 모델, 토큰, 예상 비용과 작업·프로젝트 키를 보내며 프롬프트나 답변은 보내지 않습니다.</string>
     <string name="settingsUsageConnectionStandardWords">선원들의 사용량을 OpenTelemetry 표준 형식으로 %1$s에 보냅니다. 시간, 모델, 토큰, 예상 비용과 함께 프롬프트와 답변도 보냅니다.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">선원들의 사용량을 OpenTelemetry 표준 형식으로 %1$s에 보냅니다. 시간, 모델, 토큰, 예상 비용과 함께 프롬프트, 답변, 작업·프로젝트 키도 보냅니다.</string>
+    <string name="settingsUsageConnectionTaskKeys">작업 키와 프로젝트 키도 보내기</string>
+    <string name="settingsUsageConnectionTaskKeysHint">도구가 실행 기록과 작업을 연결할 수 있도록 각 작업의 키와 프로젝트 키를 트레이스 스팬에 더합니다. 작업 제목, 목표, 프로젝트 이름은 보내지 않습니다.</string>
     <string name="settingsUsageConnectionTitle">사용량 보고</string>
     <string name="settingsUsageConnectionUseOperation">크루의 사용량을 %1$s(으)로 보내기</string>
     <string name="settingsUsageConnectionUseReason">보고 연결에 따라 Infinitary가 크루의 사용량을 %1$s(으)로 보냅니다.</string>

@@ -3772,6 +3772,7 @@ public enum PhoneMessages {
     public static func `panelViewCardAnswers`() -> String { PhoneWords.format("panelViewCardAnswers", []) }
     public static func `panelViewCardThreads`() -> String { PhoneWords.format("panelViewCardThreads", []) }
     public static func `panelViewCards`() -> String { PhoneWords.format("panelViewCards", []) }
+    public static func `panelViewSessions`() -> String { PhoneWords.format("panelViewSessions", []) }
     public static func `pastEndingAnOption`() -> String { PhoneWords.format("pastEndingAnOption", []) }
     public static func `pastEndingAuthorWithdrawal`() -> String { PhoneWords.format("pastEndingAuthorWithdrawal", []) }
     public static func `pastEndingChosenAutomatically`(`label`: String) -> String { PhoneWords.format("pastEndingChosenAutomatically", [`label`]) }
@@ -8827,7 +8828,9 @@ public enum PhoneMessages {
     public static func `settingsUsageConnectionAddressHintGrpc`() -> String { PhoneWords.format("settingsUsageConnectionAddressHintGrpc", []) }
     public static func `settingsUsageConnectionCancel`() -> String { PhoneWords.format("settingsUsageConnectionCancel", []) }
     public static func `settingsUsageConnectionClaudeCode`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCode", [`host`]) }
+    public static func `settingsUsageConnectionClaudeCodeTaskKeys`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCodeTaskKeys", [`host`]) }
     public static func `settingsUsageConnectionClaudeCodeWords`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCodeWords", [`host`]) }
+    public static func `settingsUsageConnectionClaudeCodeWordsTaskKeys`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCodeWordsTaskKeys", [`host`]) }
     public static func `settingsUsageConnectionEdit`() -> String { PhoneWords.format("settingsUsageConnectionEdit", []) }
     public static func `settingsUsageConnectionEmailLine`() -> String { PhoneWords.format("settingsUsageConnectionEmailLine", []) }
     public static func `settingsUsageConnectionFailed`() -> String { PhoneWords.format("settingsUsageConnectionFailed", []) }
@@ -8863,7 +8866,11 @@ public enum PhoneMessages {
     public static func `settingsUsageConnectionSaveLine`() -> String { PhoneWords.format("settingsUsageConnectionSaveLine", []) }
     public static func `settingsUsageConnectionSecretLabel`(`name`: String) -> String { PhoneWords.format("settingsUsageConnectionSecretLabel", [`name`]) }
     public static func `settingsUsageConnectionStandard`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionStandard", [`host`]) }
+    public static func `settingsUsageConnectionStandardTaskKeys`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionStandardTaskKeys", [`host`]) }
     public static func `settingsUsageConnectionStandardWords`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionStandardWords", [`host`]) }
+    public static func `settingsUsageConnectionStandardWordsTaskKeys`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionStandardWordsTaskKeys", [`host`]) }
+    public static func `settingsUsageConnectionTaskKeys`() -> String { PhoneWords.format("settingsUsageConnectionTaskKeys", []) }
+    public static func `settingsUsageConnectionTaskKeysHint`() -> String { PhoneWords.format("settingsUsageConnectionTaskKeysHint", []) }
     public static func `settingsUsageConnectionTitle`() -> String { PhoneWords.format("settingsUsageConnectionTitle", []) }
     public static func `settingsUsageConnectionUseOperation`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionUseOperation", [`host`]) }
     public static func `settingsUsageConnectionUseReason`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionUseReason", [`host`]) }
@@ -14019,6 +14026,7 @@ extension PhoneWords {
         "panelViewCardAnswers": [],
         "panelViewCardThreads": [],
         "panelViewCards": [],
+        "panelViewSessions": [],
         "pastEndingAnOption": [],
         "pastEndingAuthorWithdrawal": [],
         "pastEndingChosenAutomatically": ["label"],
@@ -19074,7 +19082,9 @@ extension PhoneWords {
         "settingsUsageConnectionAddressHintGrpc": [],
         "settingsUsageConnectionCancel": [],
         "settingsUsageConnectionClaudeCode": ["host"],
+        "settingsUsageConnectionClaudeCodeTaskKeys": ["host"],
         "settingsUsageConnectionClaudeCodeWords": ["host"],
+        "settingsUsageConnectionClaudeCodeWordsTaskKeys": ["host"],
         "settingsUsageConnectionEdit": [],
         "settingsUsageConnectionEmailLine": [],
         "settingsUsageConnectionFailed": [],
@@ -19110,7 +19120,11 @@ extension PhoneWords {
         "settingsUsageConnectionSaveLine": [],
         "settingsUsageConnectionSecretLabel": ["name"],
         "settingsUsageConnectionStandard": ["host"],
+        "settingsUsageConnectionStandardTaskKeys": ["host"],
         "settingsUsageConnectionStandardWords": ["host"],
+        "settingsUsageConnectionStandardWordsTaskKeys": ["host"],
+        "settingsUsageConnectionTaskKeys": [],
+        "settingsUsageConnectionTaskKeysHint": [],
         "settingsUsageConnectionTitle": [],
         "settingsUsageConnectionUseOperation": ["host"],
         "settingsUsageConnectionUseReason": ["host"],

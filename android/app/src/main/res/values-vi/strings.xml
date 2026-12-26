@@ -4054,6 +4054,7 @@
     <string name="panelViewCardAnswers">câu trả lời của bạn trên thẻ</string>
     <string name="panelViewCardThreads">chuỗi trao đổi dưới các thẻ của bạn</string>
     <string name="panelViewCards">các thẻ của bạn và lựa chọn của bạn trên đó</string>
+    <string name="panelViewSessions">các phiên của tác vụ và dấu vân tay hợp đồng của chúng</string>
     <string name="pastEndingAnOption">một lựa chọn</string>
     <string name="pastEndingAuthorWithdrawal">Người tạo đã rút lại</string>
     <string name="pastEndingChosenAutomatically">Đã tự động quyết định: %1$s</string>
@@ -9435,7 +9436,9 @@
     <string name="settingsUsageConnectionAddressHintGrpc">Địa chỉ gRPC OpenTelemetry của công cụ, chẳng hạn https://collector.example.com:4317. Mọi loại mục ghi đều đi đến địa chỉ này.</string>
     <string name="settingsUsageConnectionCancel">Hủy</string>
     <string name="settingsUsageConnectionClaudeCode">Gửi mức sử dụng của thủy thủ đoàn đến %1$s theo định dạng của Claude Code: mô hình, token và chi phí ước tính, không bao giờ gửi yêu cầu hay câu trả lời.</string>
+    <string name="settingsUsageConnectionClaudeCodeTaskKeys">Gửi mức sử dụng của thủy thủ đoàn đến %1$s theo định dạng của Claude Code: mô hình, token, chi phí ước tính và khóa tác vụ, dự án, không bao giờ gửi yêu cầu hay câu trả lời.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Gửi mức sử dụng của thủy thủ đoàn đến %1$s theo định dạng của Claude Code: mô hình, token và chi phí ước tính, kèm theo yêu cầu và câu trả lời.</string>
+    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">Gửi mức sử dụng của thủy thủ đoàn đến %1$s theo định dạng của Claude Code: mô hình, token và chi phí ước tính, kèm theo yêu cầu, câu trả lời và khóa tác vụ, dự án.</string>
     <string name="settingsUsageConnectionEdit">Sửa</string>
     <string name="settingsUsageConnectionEmailLine">Mỗi mục ghi kèm email đăng nhập Claude Code của bạn nếu máy tính này có, để chế độ xem theo từng người tính đúng phần việc của bạn.</string>
     <string name="settingsUsageConnectionFailed">Không thể lưu kết nối. Vui lòng thử lại.</string>
@@ -9471,7 +9474,11 @@
     <string name="settingsUsageConnectionSaveLine">Nhấn Lưu để bắt đầu gửi mức sử dụng của thủy thủ đoàn đến địa chỉ này.</string>
     <string name="settingsUsageConnectionSecretLabel">Báo cáo sử dụng: %1$s</string>
     <string name="settingsUsageConnectionStandard">Gửi mức sử dụng của thủy thủ đoàn đến %1$s theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token và chi phí ước tính, không bao giờ gửi yêu cầu hay câu trả lời.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">Gửi mức sử dụng của thủy thủ đoàn đến %1$s theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token, chi phí ước tính và khóa tác vụ, dự án, không bao giờ gửi yêu cầu hay câu trả lời.</string>
     <string name="settingsUsageConnectionStandardWords">Gửi mức sử dụng của thủy thủ đoàn đến %1$s theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token và chi phí ước tính, kèm theo yêu cầu và câu trả lời.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">Gửi mức sử dụng của thủy thủ đoàn đến %1$s theo định dạng OpenTelemetry chuẩn: thời gian, mô hình, token và chi phí ước tính, kèm theo yêu cầu, câu trả lời và khóa tác vụ, dự án.</string>
+    <string name="settingsUsageConnectionTaskKeys">Gửi cả khóa tác vụ và dự án</string>
+    <string name="settingsUsageConnectionTaskKeysHint">Thêm khóa của từng tác vụ và khóa dự án của nó vào các đoạn truy vết để công cụ của bạn có thể gắn lượt chạy với tác vụ. Không bao giờ gửi tiêu đề tác vụ, mục tiêu hay tên dự án.</string>
     <string name="settingsUsageConnectionTitle">Báo cáo sử dụng</string>
     <string name="settingsUsageConnectionUseOperation">Gửi mức sử dụng của thủy thủ đoàn đến %1$s</string>
     <string name="settingsUsageConnectionUseReason">Infinitary gửi mức sử dụng của thủy thủ đoàn đến %1$s, theo cài đặt kết nối báo cáo của bạn.</string>

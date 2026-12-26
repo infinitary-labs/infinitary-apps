@@ -59,7 +59,18 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "closed_at",
     "basis",
   ],
-  v_task_events_v1: ["task_id", "key", "at", "kind", "text", "feed"],
+  v_task_events_v1: [
+    "task_id",
+    "key",
+    "at",
+    "kind",
+    "text",
+    "feed",
+    "card_class",
+    "choice_id",
+    "resolution",
+    "consent",
+  ],
   v_task_links_v1: [
     "from_task_id",
     "from_key",
@@ -96,6 +107,18 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
   ],
   v_card_threads_v1: ["card_id", "key", "at", "who", "text"],
   v_captain_messages_v1: ["message_id", "at", "task_id", "key", "text"],
+  v_sessions_v1: [
+    "task_id",
+    "key",
+    "session_id",
+    "provider",
+    "model",
+    "opened_at",
+    "version",
+    "prompt_sha",
+    "instructions_sha",
+    "tools_sha",
+  ],
   v_usage_v1: [
     "id",
     "at",
@@ -112,6 +135,13 @@ const PINNED: Record<(typeof SQL_VIEWS)[number], string[]> = {
     "cache_read",
     "cache_write",
     "cost",
+    "request_kind",
+    "pause_ms",
+    "reread",
+    "assumed_lifetime",
+    "woken_by",
+    "model_source",
+    "cost_source",
   ],
   v_feed_v1: ["at", "kind", "text", "task_key"],
   v_quota_windows_v1: [
@@ -617,6 +647,248 @@ describe("the published views", () => {
     const reopened = openDatabase(dir);
     expect(columnsOf(reopened, "v_usage_v1")).toEqual(PINNED.v_usage_v1);
     reopened.close();
+  });
+
+  it("publishes v_usage_v1 request facts, v_sessions_v1 contract stamps, and v_task_events_v1 card fields (issue #2375)", () => {
+    const db = openInMemoryDatabase();
+    let now = T0;
+    const tasks = new TaskService({ db, now: () => (now += 1_000), strict: true });
+    const cards = new CardStore(db);
+    const task = seedTask(tasks, { id: "t-2375", title: "Audit views", status: "running" });
+
+    // Part 1: v_usage_v1 request facts preserve nulls and do not reprice.
+    db.prepare(
+      `INSERT INTO usage_events
+        (at, task_id, provider, model, input, output, cache_read, cache_write, cost,
+         request_kind, pause_ms, reread, assumed_lifetime, woken_by, model_source, cost_source)
+       VALUES (?, ?, 'anthropic-claude', 'claude-opus-4-6', 100, 50, 10, 5, 0.02,
+               'turn', 12000, 1, 0, 'captain', 'served', 'claude'),
+              (?, ?, 'openai-codex', 'gpt-5', 200, 80, NULL, NULL, NULL,
+               NULL, NULL, NULL, NULL, NULL, 'requested', NULL)`,
+    ).run(T0 + 1, task.id, T0 + 2, task.id);
+    const usageRows = all(
+      db,
+      `SELECT provider, cost, request_kind, pause_ms, reread, assumed_lifetime, woken_by, model_source, cost_source
+       FROM v_usage_v1 ORDER BY id`,
+    );
+    expect(usageRows).toEqual([
+      {
+        provider: "anthropic-claude",
+        cost: 0.02,
+        request_kind: "turn",
+        pause_ms: 12000,
+        reread: 1,
+        assumed_lifetime: 0,
+        woken_by: "captain",
+        model_source: "served",
+        cost_source: "claude",
+      },
+      {
+        provider: "openai-codex",
+        cost: null,
+        request_kind: null,
+        pause_ms: null,
+        reread: null,
+        assumed_lifetime: null,
+        woken_by: null,
+        model_source: "requested",
+        cost_source: null,
+      },
+    ]);
+
+    // Part 2: v_sessions_v1 unions stamped crewmate/firstmate sessions with unstamped task_sessions.
+    tasks.turns.setSessionFile(task.id, "/fleet/crewmates/t-2375/sessions/pi-unstamped.jsonl", {
+      file: "/fleet/crewmates/t-2375/sessions/pi-unstamped.jsonl",
+      computer: "home",
+      device_id: "local",
+      provider: "openai-codex",
+      model: "gpt-5",
+      account_id: "acct-secret",
+      began: "start",
+    });
+    tasks.turns.setSessionFile(task.id, "/fleet/crewmates/t-2375/sessions/pi-stamped.jsonl", {
+      file: "/fleet/crewmates/t-2375/sessions/pi-stamped.jsonl",
+      computer: "home",
+      device_id: "local",
+      provider: "openai-codex",
+      model: "gpt-5",
+      account_id: "acct-secret",
+      began: "start",
+    });
+    expect(
+      tasks.turns.recordContractStamp(task.id, {
+        session_id: "/fleet/crewmates/t-2375/sessions/pi-stamped.jsonl",
+        provider: "openai-codex",
+        model: "gpt-5",
+        version: "crew-v1",
+        prompt_sha: "sha-p1",
+        instructions_sha: null,
+        tools_sha: "sha-t1",
+      }),
+    ).toBe(true);
+    // Identical stamp deduplicates.
+    expect(
+      tasks.turns.recordContractStamp(task.id, {
+        session_id: "/fleet/crewmates/t-2375/sessions/pi-stamped.jsonl",
+        provider: "openai-codex",
+        model: "gpt-5",
+        version: "crew-v1",
+        prompt_sha: "sha-p1",
+        instructions_sha: null,
+        tools_sha: "sha-t1",
+      }),
+    ).toBe(false);
+    // Firstmate seat stamp under task_id = 'firstmate' with instructions_sha.
+    expect(
+      tasks.turns.recordContractStamp("firstmate", {
+        session_id: "seat-conv-1",
+        provider: "anthropic-claude",
+        model: "claude-opus-4-6",
+        version: "fm-v1",
+        prompt_sha: "sha-fm-p1",
+        instructions_sha: "sha-seq-1",
+        tools_sha: "sha-fm-t1",
+      }),
+    ).toBe(true);
+    const sessions = all(
+      db,
+      `SELECT task_id, key, session_id, provider, model, version, prompt_sha, instructions_sha, tools_sha
+       FROM v_sessions_v1 ORDER BY task_id, session_id`,
+    );
+    expect(sessions).toEqual([
+      {
+        task_id: "firstmate",
+        key: "FIRSTMATE",
+        session_id: "seat-conv-1",
+        provider: "anthropic-claude",
+        model: "claude-opus-4-6",
+        version: "fm-v1",
+        prompt_sha: "sha-fm-p1",
+        instructions_sha: "sha-seq-1",
+        tools_sha: "sha-fm-t1",
+      },
+      {
+        task_id: task.id,
+        key: task.key,
+        session_id: "pi-stamped",
+        provider: "openai-codex",
+        model: "gpt-5",
+        version: "crew-v1",
+        prompt_sha: "sha-p1",
+        instructions_sha: null,
+        tools_sha: "sha-t1",
+      },
+      {
+        task_id: task.id,
+        key: task.key,
+        session_id: "pi-unstamped",
+        provider: "openai-codex",
+        model: "gpt-5",
+        version: null,
+        prompt_sha: null,
+        instructions_sha: null,
+        tools_sha: null,
+      },
+    ]);
+    expect(JSON.stringify(sessions)).not.toContain("/fleet/");
+    expect(JSON.stringify(sessions)).not.toContain("acct-secret");
+
+    // Part 3: v_task_events_v1 typed card_class, choice_id, resolution, consent.
+    cards.upsert({
+      id: "card-consent-1",
+      taskId: task.id,
+      author: "host",
+      priority: 40,
+      title: "Secret use",
+      meta: "host",
+      body: "<p>Allow?</p>",
+      actions: [
+        {
+          id: "allow-once",
+          label: "Allow once",
+          effect: { kind: "host", op: "secrets-decision", arg: "p1" },
+        },
+        { id: "deny", label: "Not now", declines: true },
+      ],
+      status: "ready",
+      createdAt: T0 + 10,
+    });
+    cards.upsert({
+      id: "card-plain-1",
+      taskId: task.id,
+      author: "crewmate",
+      priority: 30,
+      title: "Pick style",
+      meta: "crewmate",
+      body: "<p>Choose.</p>",
+      actions: [{ id: "clean", label: "Clean" }],
+      status: "ready",
+      createdAt: T0 + 20,
+    });
+    tasks.note(task.id, "Ordinary note", { news: false });
+    tasks.capture.recordCardRaised(task.id, {
+      cardId: "card-consent-1",
+      kind: "decision",
+      title: "Secret use",
+      actor: "host",
+    });
+    tasks.capture.recordCardResolved(task.id, {
+      cardId: "card-consent-1",
+      title: "Secret use",
+      action: "host:allow-once",
+      how: "chose",
+    });
+    tasks.capture.recordCardRaised(task.id, {
+      cardId: "card-plain-1",
+      kind: "decision",
+      title: "Pick style",
+      actor: "crewmate",
+    });
+    tasks.capture.recordCardResolved(task.id, {
+      cardId: "card-plain-1",
+      title: "Pick style",
+      action: "close",
+      how: "author-withdrawal",
+    });
+    const events = all(
+      db,
+      `SELECT kind, card_class, choice_id, resolution, consent
+       FROM v_task_events_v1 WHERE task_id = ? AND kind IN ('note', 'card_raised', 'card_resolved')
+       ORDER BY at`,
+      task.id,
+    );
+    expect(events).toEqual([
+      { kind: "note", card_class: null, choice_id: null, resolution: null, consent: null },
+      {
+        kind: "card_raised",
+        card_class: "decision",
+        choice_id: null,
+        resolution: null,
+        consent: 1,
+      },
+      {
+        kind: "card_resolved",
+        card_class: "decision",
+        choice_id: "allow-once",
+        resolution: "chose",
+        consent: 1,
+      },
+      {
+        kind: "card_raised",
+        card_class: "decision",
+        choice_id: null,
+        resolution: null,
+        consent: 0,
+      },
+      {
+        kind: "card_resolved",
+        card_class: "decision",
+        choice_id: null,
+        resolution: "author-withdrawal",
+        consent: 0,
+      },
+    ]);
+    db.close();
   });
 });
 

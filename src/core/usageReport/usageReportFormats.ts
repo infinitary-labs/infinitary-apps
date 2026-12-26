@@ -16,6 +16,9 @@ export type OtlpSignal = "metrics" | "logs" | "traces";
 /** Who a row's work was for, as the report groups it. */
 export type UsageRole = "firstmate" | "crewmate" | "other";
 
+/** A task's stable key and its project's key (never title, goal or project name). */
+export type UsageTaskIdentity = { taskKey: string; projectKey: string | null };
+
 /** A ledger row with the grouping the report adds; never a title, project or words. */
 export type ReportedRow = UsageRow & {
   role: UsageRole;
@@ -28,6 +31,8 @@ export type ReportedRow = UsageRow & {
   providerName?: string;
   /** The turn span this call belongs to, when a session's turn was heard. */
   parent?: { traceId: string; spanId: string; since: number };
+  /** Opt-in task/project keys, projected only for destinations with `taskKeys: true`. */
+  taskIdentity?: UsageTaskIdentity | null;
 };
 
 export type ReportedSpan = {
@@ -40,6 +45,8 @@ export type ReportedSpan = {
   end: number;
   failed: boolean;
   attributes: Record<string, string | number>;
+  /** Opt-in task/project keys, projected only for destinations with `taskKeys: true`. */
+  taskIdentity?: UsageTaskIdentity | null;
 };
 
 /** One batch, already projected for one destination: each signal's OTLP/HTTP JSON body. */
@@ -493,6 +500,7 @@ export function callSpan(row: ReportedRow): ReportedSpan {
     start: Math.min(parent?.since ?? row.at, row.at),
     end: row.at,
     failed: false,
+    ...(row.taskIdentity ? { taskIdentity: row.taskIdentity } : {}),
     attributes: Object.fromEntries(
       Object.entries({
         "gen_ai.operation.name": "chat",

@@ -1109,6 +1109,9 @@ export class CrewmateCards {
             },
           );
       }
+      if (input.allows || input.validationDecision) {
+        this.host.cards.setCardConsent(id, true);
+      }
       if (this.contributing(task.id) && presentationChecked && input.actions.length === 0)
         this.recordCompletionOffer(task.id, id, checked, presentationChecked, false, true);
       if (declaredMerge) {

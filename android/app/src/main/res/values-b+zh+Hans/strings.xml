@@ -4054,6 +4054,7 @@
     <string name="panelViewCardAnswers">你在卡片上的回答</string>
     <string name="panelViewCardThreads">你卡片下的讨论</string>
     <string name="panelViewCards">你的卡片和你在上面的选择</string>
+    <string name="panelViewSessions">你任务的会话及其合约指纹</string>
     <string name="pastEndingAnOption">一个选项</string>
     <string name="pastEndingAuthorWithdrawal">已由发起者撤回</string>
     <string name="pastEndingChosenAutomatically">已自动决定“%1$s”</string>
@@ -9435,7 +9436,9 @@
     <string name="settingsUsageConnectionAddressHintGrpc">该工具接收 OpenTelemetry gRPC 的地址，例如 https://collector.example.com:4317。每类记录都发往这里。</string>
     <string name="settingsUsageConnectionCancel">取消</string>
     <string name="settingsUsageConnectionClaudeCode">以 Claude Code 的格式把船员的用量发送到 %1$s：模型、token 和预估费用，从不包含提示或回复。</string>
+    <string name="settingsUsageConnectionClaudeCodeTaskKeys">以 Claude Code 的格式把船员的用量发送到 %1$s：模型、token、预估费用以及任务键和项目键，从不包含提示或回复。</string>
     <string name="settingsUsageConnectionClaudeCodeWords">以 Claude Code 的格式把船员的用量发送到 %1$s：模型、token 和预估费用，并包含提示和回复。</string>
+    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">以 Claude Code 的格式把船员的用量发送到 %1$s：模型、token 和预估费用，并包含提示、回复以及任务键和项目键。</string>
     <string name="settingsUsageConnectionEdit">编辑</string>
     <string name="settingsUsageConnectionEmailLine">如果这台电脑登录了 Claude Code，每条记录都会带上该登录的邮箱，让按人查看的视图计入你的工作。</string>
     <string name="settingsUsageConnectionFailed">无法保存连接。请再试一次。</string>
@@ -9471,7 +9474,11 @@
     <string name="settingsUsageConnectionSaveLine">保存后，船员的用量会开始发送到这个地址。</string>
     <string name="settingsUsageConnectionSecretLabel">用量报告：%1$s</string>
     <string name="settingsUsageConnectionStandard">以 OpenTelemetry 标准格式把船员的用量发送到 %1$s：时间、模型、token 和预估费用，从不包含提示或回复。</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">以 OpenTelemetry 标准格式把船员的用量发送到 %1$s：时间、模型、token、预估费用以及任务键和项目键，从不包含提示或回复。</string>
     <string name="settingsUsageConnectionStandardWords">以 OpenTelemetry 标准格式把船员的用量发送到 %1$s：时间、模型、token 和预估费用，并包含提示和回复。</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">以 OpenTelemetry 标准格式把船员的用量发送到 %1$s：时间、模型、token 和预估费用，并包含提示、回复以及任务键和项目键。</string>
+    <string name="settingsUsageConnectionTaskKeys">同时发送任务键和项目键</string>
+    <string name="settingsUsageConnectionTaskKeysHint">把每个任务的键和所属项目的键添加到追踪 span 中，方便你的工具把运行记录关联到任务。绝不发送任务标题、目标或项目名称。</string>
     <string name="settingsUsageConnectionTitle">用量报告</string>
     <string name="settingsUsageConnectionUseOperation">将船员的用量发送到 %1$s</string>
     <string name="settingsUsageConnectionUseReason">Infinitary 按你的报告连接，将船员的用量发送到 %1$s。</string>

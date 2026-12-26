@@ -30,6 +30,8 @@ export const usageConnectionViewSchema = z
     headers: z.array(z.object({ name: z.string() })),
     /** Each turn's prompts, replies and tool calls go too; left out while off, as an older home leaves it. */
     words: z.boolean().optional(),
+    /** Task and project keys (`infinitary.task.key`, `infinitary.project.key`) ride trace spans; left out while off. */
+    taskKeys: z.boolean().optional(),
   })
   .nullable();
 export type UsageConnectionView = z.infer<typeof usageConnectionViewSchema>;
@@ -51,6 +53,8 @@ export const usageConnectionSaveSchema = z.object({
     .max(20),
   /** Prompts and replies go too; an older window leaves it out, which saves the switch off. */
   words: z.boolean().optional(),
+  /** Task and project keys ride trace spans; an older window leaves it out, which saves the switch off. */
+  taskKeys: z.boolean().optional(),
 });
 export type UsageConnectionSave = z.infer<typeof usageConnectionSaveSchema>;
 

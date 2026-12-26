@@ -3625,6 +3625,7 @@
 "panelViewCardAnswers" = "twoje odpowiedzi na kartach";
 "panelViewCardThreads" = "wątki pod twoimi kartami";
 "panelViewCards" = "twoje karty i wybory na nich";
+"panelViewSessions" = "sesje twoich zadań i odciski ich kontraktów";
 "pastEndingAnOption" = "opcja";
 "pastEndingAuthorWithdrawal" = "Wycofana przez autora";
 "pastEndingChosenAutomatically" = "Rozstrzygnięto automatycznie: %1$@";
@@ -8517,7 +8518,9 @@
 "settingsUsageConnectionAddressHintGrpc" = "Adres OpenTelemetry gRPC narzędzia, na przykład https://collector.example.com:4317. Trafia do niego każdy rodzaj wpisu.";
 "settingsUsageConnectionCancel" = "Anuluj";
 "settingsUsageConnectionClaudeCode" = "Wysyła użycie twojej załogi do %1$@ w formacie Claude Code: modele, tokeny i szacunkowy koszt, nigdy wiadomości ani odpowiedzi.";
+"settingsUsageConnectionClaudeCodeTaskKeys" = "Wysyła użycie twojej załogi do %1$@ w formacie Claude Code: modele, tokeny, szacunkowy koszt oraz klucze zadań i projektów, nigdy wiadomości ani odpowiedzi.";
 "settingsUsageConnectionClaudeCodeWords" = "Wysyła użycie twojej załogi do %1$@ w formacie Claude Code: modele, tokeny i szacunkowy koszt, razem z wiadomościami i odpowiedziami.";
+"settingsUsageConnectionClaudeCodeWordsTaskKeys" = "Wysyła użycie twojej załogi do %1$@ w formacie Claude Code: modele, tokeny i szacunkowy koszt, razem z wiadomościami, odpowiedziami oraz kluczami zadań i projektów.";
 "settingsUsageConnectionEdit" = "Edytuj";
 "settingsUsageConnectionEmailLine" = "Każdy wpis zawiera twój adres e-mail logowania do Claude Code, jeśli ten komputer go ma, żeby widok z podziałem na osoby liczył twoją pracę.";
 "settingsUsageConnectionFailed" = "Nie udało się zapisać połączenia. Spróbuj ponownie.";
@@ -8553,7 +8556,11 @@
 "settingsUsageConnectionSaveLine" = "„Zapisz” rozpoczyna wysyłanie użycia twojej załogi pod ten adres.";
 "settingsUsageConnectionSecretLabel" = "Raportowanie użycia: %1$@";
 "settingsUsageConnectionStandard" = "Wysyła użycie twojej załogi do %1$@ w standardowym formacie OpenTelemetry: czasy, modele, tokeny i szacunkowy koszt, nigdy wiadomości ani odpowiedzi.";
+"settingsUsageConnectionStandardTaskKeys" = "Wysyła użycie twojej załogi do %1$@ w standardowym formacie OpenTelemetry: czasy, modele, tokeny, szacunkowy koszt oraz klucze zadań i projektów, nigdy wiadomości ani odpowiedzi.";
 "settingsUsageConnectionStandardWords" = "Wysyła użycie twojej załogi do %1$@ w standardowym formacie OpenTelemetry: czasy, modele, tokeny i szacunkowy koszt, razem z wiadomościami i odpowiedziami.";
+"settingsUsageConnectionStandardWordsTaskKeys" = "Wysyła użycie twojej załogi do %1$@ w standardowym formacie OpenTelemetry: czasy, modele, tokeny i szacunkowy koszt, razem z wiadomościami, odpowiedziami oraz kluczami zadań i projektów.";
+"settingsUsageConnectionTaskKeys" = "Wysyłaj też klucze zadań i projektów";
+"settingsUsageConnectionTaskKeysHint" = "Dodaje klucz każdego zadania i jego projektu do spanów śladu, aby twoje narzędzie mogło łączyć przebiegi z zadaniami. Nigdy nie wysyła tytułów zadań, celów ani nazw projektów.";
 "settingsUsageConnectionTitle" = "Raportowanie użycia";
 "settingsUsageConnectionUseOperation" = "Wysłanie użycia załogi do %1$@";
 "settingsUsageConnectionUseReason" = "Infinitary wysyła użycie twojej załogi do %1$@, zgodnie z twoim połączeniem raportowania.";

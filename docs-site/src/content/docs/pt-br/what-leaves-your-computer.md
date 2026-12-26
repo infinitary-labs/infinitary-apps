@@ -107,6 +107,7 @@ Ela envia os mesmos registros: tempos, modelos, tokens e custo estimado, se o tr
 Quando **Qual ferramenta o lê** é **Uma ferramenta que lê os relatórios do próprio Claude Code**, cada solicitação leva também o nível de raciocínio e o `session.id` e o `prompt.id` que agrupam as solicitações de um turno.
 Cada registro leva também o e-mail do seu login no Claude Code, quando o computador onde seu imediato mora tem um, para que a ferramenta conte o seu trabalho por pessoa.
 Suas palavras só vão junto se você ligar **Enviar também prompts e respostas**: os prompts que sua tripulação recebe, as respostas dela e o que ela passa às ferramentas, com as chaves e senhas que o Infinitary reconhece ocultadas antes.
+Chaves de tarefas e projetos só vão nos spans de rastreamento se você ativar **Enviar também chaves de tarefas e projetos** (nunca títulos de tarefas, objetivos ou nomes de projetos).
 A configuração de relatórios de uma empresa nunca recebe suas palavras.
 Ela envia a cada dez minutos, e mais uma vez ao sair.
 Ela envia por OTLP/HTTP, ou por OTLP/gRPC quando você o escolhe em **Protocolo**.

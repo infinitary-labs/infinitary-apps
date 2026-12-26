@@ -178,5 +178,6 @@
   "panelViewCaptainMessages": "ваши сообщения старпому",
   "panelViewCardAnswers": "ваши ответы на карточках",
   "panelViewCardThreads": "переписку под вашими карточками",
-  "panelViewCards": "ваши карточки и то, что вы на них выбрали"
+  "panelViewCards": "ваши карточки и то, что вы на них выбрали",
+  "panelViewSessions": "сессии ваших задач и отпечатки их контрактов"
 }

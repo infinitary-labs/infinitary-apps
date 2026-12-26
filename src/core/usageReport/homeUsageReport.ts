@@ -16,7 +16,9 @@ import { usageReportRoutes } from "./usageConnection";
  * is made before the session factories it watches; the ledger, which also
  * names each task's kind of work, after them, through `usage`.
  */
-export function homeOrgTelemetry<Task extends { key: string; accountId: string | null }>(home: {
+export function homeOrgTelemetry<
+  Task extends { key: string; accountId: string | null; projectId?: string | null },
+>(home: {
   paths: AppPaths;
   host: {
     app: { version: string };
@@ -24,7 +26,10 @@ export function homeOrgTelemetry<Task extends { key: string; accountId: string |
   };
   policy: { current(): ManagedPolicy; subscribe(heard: () => void): () => void };
   runNote: { endedUnexpectedly: boolean };
-  tasks: { get(taskId: string): Task | undefined };
+  tasks: {
+    get(taskId: string): Task | undefined;
+    projects?: { get(id: string): { key: string } | undefined };
+  };
   standIns: { managedClaudeSettings?: string };
   /** The harness an account is served through (`AccountVault.backendIdOf`). */
   backendOf?: (accountId: string) => BackendId | undefined;
@@ -77,6 +82,14 @@ export function homeOrgTelemetry<Task extends { key: string; accountId: string |
       const usage = homeUsage(db, {
         ...facts,
         isTask: (taskId) => tasks.get(taskId) !== undefined,
+        taskIdentity: (taskId) => {
+          const task = tasks.get(taskId);
+          if (!task) return null;
+          const projectKey = task.projectId
+            ? (tasks.projects?.get(task.projectId)?.key ?? null)
+            : null;
+          return { taskKey: task.key, projectKey };
+        },
         hearEvents: (hear) =>
           events.attachUsageReport((event) => {
             hear(event);

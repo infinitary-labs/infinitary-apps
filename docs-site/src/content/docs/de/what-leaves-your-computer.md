@@ -107,6 +107,7 @@ Sie schickt dieselben Einträge: Zeiten, Modelle, Tokens und geschätzte Kosten,
 Steht **Welches Werkzeug sie liest** auf **Ein Werkzeug, das die eigenen Berichte von Claude Code liest**, trägt jede Anfrage auch ihren Denkaufwand sowie `session.id` und `prompt.id`, die die Anfragen eines Durchgangs zusammenfassen.
 Jeder Eintrag trägt außerdem die E-Mail-Adresse deiner Claude-Code-Anmeldung, wenn der Computer, auf dem dein erster Offizier lebt, eine hat, damit das Werkzeug deine Arbeit pro Person zählen kann.
 Deine Worte gehen nur mit, wenn du **Auch Prompts und Antworten senden** einschaltest: die Prompts deiner Crew, ihre Antworten und das, was sie ihren Werkzeugen gibt, wobei Schlüssel und Passwörter, die Infinitary erkennt, vorher verborgen werden.
+Aufgaben- und Projektschlüssel gehen nur auf Trace-Spans mit, wenn du **Auch Aufgaben- und Projektschlüssel senden** einschaltest (nie Aufgabentitel, Ziele oder Projektnamen).
 Die Berichtseinrichtung einer Firma bekommt deine Worte nie.
 Sie schickt alle zehn Minuten und noch einmal, wenn du die App beendest.
 Sie schickt über OTLP/HTTP oder, wenn du es unter **Protokoll** wählst, über OTLP/gRPC.

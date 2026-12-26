@@ -176,5 +176,6 @@
   "panelViewCaptainMessages": "vos messages à votre second",
   "panelViewCardAnswers": "vos réponses sur les cartes",
   "panelViewCardThreads": "les fils de vos cartes",
-  "panelViewCards": "vos cartes et ce que vous y avez choisi"
+  "panelViewCards": "vos cartes et ce que vous y avez choisi",
+  "panelViewSessions": "les sessions de vos tâches et les empreintes de leurs contrats"
 }

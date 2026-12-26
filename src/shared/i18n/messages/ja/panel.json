@@ -172,5 +172,6 @@
   "panelViewCaptainMessages": "一等航海士へのメッセージ",
   "panelViewCardAnswers": "カードでの回答",
   "panelViewCardThreads": "カードのスレッド",
-  "panelViewCards": "カードと、そこで選んだ内容"
+  "panelViewCards": "カードと、そこで選んだ内容",
+  "panelViewSessions": "タスクのセッションとその契約のフィンガープリント"
 }

@@ -3625,6 +3625,7 @@
 "panelViewCardAnswers" = "vos réponses sur les cartes";
 "panelViewCardThreads" = "les fils de vos cartes";
 "panelViewCards" = "vos cartes et ce que vous y avez choisi";
+"panelViewSessions" = "les sessions de vos tâches et les empreintes de leurs contrats";
 "pastEndingAnOption" = "une option";
 "pastEndingAuthorWithdrawal" = "Retirée par son auteur";
 "pastEndingChosenAutomatically" = "Décidé automatiquement : %1$@";
@@ -8517,7 +8518,9 @@
 "settingsUsageConnectionAddressHintGrpc" = "L’adresse gRPC OpenTelemetry de l’outil, comme https://collector.example.com:4317. Chaque type d’entrée y est envoyé.";
 "settingsUsageConnectionCancel" = "Annuler";
 "settingsUsageConnectionClaudeCode" = "Envoie l’utilisation de votre équipage à %1$@ au format de Claude Code : modèles, tokens et coût estimé, jamais de prompts ni de réponses.";
+"settingsUsageConnectionClaudeCodeTaskKeys" = "Envoie l’utilisation de votre équipage à %1$@ au format de Claude Code : modèles, tokens, coût estimé et clés de tâches et de projets, jamais de prompts ni de réponses.";
 "settingsUsageConnectionClaudeCodeWords" = "Envoie l’utilisation de votre équipage à %1$@ au format de Claude Code : modèles, tokens et coût estimé, avec les prompts et les réponses.";
+"settingsUsageConnectionClaudeCodeWordsTaskKeys" = "Envoie l’utilisation de votre équipage à %1$@ au format de Claude Code : modèles, tokens et coût estimé, avec les prompts, les réponses et les clés de tâches et de projets.";
 "settingsUsageConnectionEdit" = "Modifier";
 "settingsUsageConnectionEmailLine" = "Chaque enregistrement porte l’adresse e-mail de votre connexion à Claude Code, si cet ordinateur en a une, pour qu’une vue par personne compte votre travail.";
 "settingsUsageConnectionFailed" = "Impossible d’enregistrer la connexion. Veuillez réessayer.";
@@ -8553,7 +8556,11 @@
 "settingsUsageConnectionSaveLine" = "Enregistrer lance l’envoi de l’utilisation de votre équipage à cette adresse.";
 "settingsUsageConnectionSecretLabel" = "Rapports d’utilisation : %1$@";
 "settingsUsageConnectionStandard" = "Envoie l’utilisation de votre équipage à %1$@ au format standard d’OpenTelemetry : durées, modèles, tokens et coût estimé, jamais de prompts ni de réponses.";
+"settingsUsageConnectionStandardTaskKeys" = "Envoie l’utilisation de votre équipage à %1$@ au format standard d’OpenTelemetry : durées, modèles, tokens, coût estimé et clés de tâches et de projets, jamais de prompts ni de réponses.";
 "settingsUsageConnectionStandardWords" = "Envoie l’utilisation de votre équipage à %1$@ au format standard d’OpenTelemetry : durées, modèles, tokens et coût estimé, avec les prompts et les réponses.";
+"settingsUsageConnectionStandardWordsTaskKeys" = "Envoie l’utilisation de votre équipage à %1$@ au format standard d’OpenTelemetry : durées, modèles, tokens et coût estimé, avec les prompts, les réponses et les clés de tâches et de projets.";
+"settingsUsageConnectionTaskKeys" = "Envoyer aussi les clés de tâches et de projets";
+"settingsUsageConnectionTaskKeysHint" = "Ajoute la clé de chaque tâche et celle de son projet aux spans de trace afin que votre outil puisse relier les exécutions aux tâches. N’envoie jamais les titres de tâches, les objectifs ni les noms de projets.";
 "settingsUsageConnectionTitle" = "Rapports d’utilisation";
 "settingsUsageConnectionUseOperation" = "Envoyer l’utilisation de l’équipage à %1$@";
 "settingsUsageConnectionUseReason" = "Infinitary envoie l’utilisation de votre équipage à %1$@, comme le demande votre connexion de rapports.";

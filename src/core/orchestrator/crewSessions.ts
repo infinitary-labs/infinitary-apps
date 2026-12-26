@@ -129,6 +129,11 @@ export class CrewSessions {
    * its record, a renewal and a restart wake, never written for one let go.
    */
   private readonly carries = new WeakMap<ModelSession, () => void>();
+  /** Contract digest stamp built when a local session opened, for `v_sessions_v1`. */
+  private readonly stamps = new WeakMap<
+    ModelSession,
+    { version: string; promptSha: string; instructionsSha?: string | null; toolsSha: string }
+  >();
   /** Tasks let go for Use on (`releaseLeftOut`): the wait is said once, if their reopen finds none. */
   readonly leftOutUnsaid = new Set<string>();
 
@@ -319,6 +324,9 @@ export class CrewSessions {
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);
+    if (spec.shape.turns === "rolling" && spec.shape.record.stamp) {
+      this.stamps.set(session, spec.shape.record.stamp);
+    }
     if (spec.personalResources)
       await notePersonalRead(this.core, task.id, crewmate.machineId, !spec.noClaudePluginSkills);
     // Unopenable: the backend could not take the recorded conversation, or
@@ -382,6 +390,30 @@ export class CrewSessions {
       account_id: task.accountId ?? null,
       began,
     });
+    const stamp =
+      (
+        session as {
+          contractStamp?: () =>
+            | {
+                version: string;
+                promptSha: string;
+                instructionsSha?: string | null;
+                toolsSha: string;
+              }
+            | undefined;
+        }
+      ).contractStamp?.() ?? this.stamps.get(session);
+    if (stamp) {
+      this.core.options.tasks.turns.recordContractStamp(task.id, {
+        session_id: token,
+        provider: model?.provider ?? null,
+        model: model?.id ?? null,
+        version: stamp.version,
+        prompt_sha: stamp.promptSha,
+        instructions_sha: stamp.instructionsSha ?? null,
+        tools_sha: stamp.toolsSha,
+      });
+    }
   }
 
   /**

@@ -4480,6 +4480,7 @@
     <string name="panelViewCardAnswers">vaše odpovědi na kartách</string>
     <string name="panelViewCardThreads">vlákna pod vašimi kartami</string>
     <string name="panelViewCards">vaše karty a co jste na nich zvolili</string>
+    <string name="panelViewSessions">relace vašich úkolů a otisky jejich smluv</string>
     <string name="pastEndingAnOption">jedna z možností</string>
     <string name="pastEndingAuthorWithdrawal">Staženo autorem</string>
     <string name="pastEndingChosenAutomatically">Rozhodnuto automaticky: %1$s</string>
@@ -10350,7 +10351,9 @@
     <string name="settingsUsageConnectionAddressHintGrpc">Adresa OpenTelemetry daného nástroje přes gRPC, například https://collector.example.com:4317. Všechny druhy položek jdou na ni.</string>
     <string name="settingsUsageConnectionCancel">Zrušit</string>
     <string name="settingsUsageConnectionClaudeCode">Odesílá využití vaší posádky na server %1$s ve formátu Claude Code: modely, tokeny a odhadované náklady, nikdy prompty ani odpovědi.</string>
+    <string name="settingsUsageConnectionClaudeCodeTaskKeys">Odesílá využití vaší posádky na server %1$s ve formátu Claude Code: modely, tokeny, odhadované náklady a klíče úkolů a projektů, nikdy prompty ani odpovědi.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Odesílá využití vaší posádky na server %1$s ve formátu Claude Code: modely, tokeny a odhadované náklady, včetně promptů a odpovědí.</string>
+    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">Odesílá využití vaší posádky na server %1$s ve formátu Claude Code: modely, tokeny a odhadované náklady, včetně promptů, odpovědí a klíčů úkolů a projektů.</string>
     <string name="settingsUsageConnectionEdit">Upravit</string>
     <string name="settingsUsageConnectionEmailLine">Každá položka nese e-mail vašeho přihlášení do Claude Code, pokud ho tento počítač má, aby přehled po jednotlivých lidech započítal vaši práci.</string>
     <string name="settingsUsageConnectionFailed">Připojení se nepodařilo uložit. Zkuste to prosím znovu.</string>
@@ -10386,7 +10389,11 @@
     <string name="settingsUsageConnectionSaveLine">Uložením začne odesílání využití vaší posádky na tuto adresu.</string>
     <string name="settingsUsageConnectionSecretLabel">Hlášení využití: %1$s</string>
     <string name="settingsUsageConnectionStandard">Odesílá využití vaší posádky na server %1$s ve standardním formátu OpenTelemetry: časy, modely, tokeny a odhadované náklady, nikdy prompty ani odpovědi.</string>
+    <string name="settingsUsageConnectionStandardTaskKeys">Odesílá využití vaší posádky na server %1$s ve standardním formátu OpenTelemetry: časy, modely, tokeny, odhadované náklady a klíče úkolů a projektů, nikdy prompty ani odpovědi.</string>
     <string name="settingsUsageConnectionStandardWords">Odesílá využití vaší posádky na server %1$s ve standardním formátu OpenTelemetry: časy, modely, tokeny a odhadované náklady, včetně promptů a odpovědí.</string>
+    <string name="settingsUsageConnectionStandardWordsTaskKeys">Odesílá využití vaší posádky na server %1$s ve standardním formátu OpenTelemetry: časy, modely, tokeny a odhadované náklady, včetně promptů, odpovědí a klíčů úkolů a projektů.</string>
+    <string name="settingsUsageConnectionTaskKeys">Odesílat i klíče úkolů a projektů</string>
+    <string name="settingsUsageConnectionTaskKeysHint">Přidá klíč každého úkolu a klíč jeho projektu do úseků trasování, aby váš nástroj mohl spárovat běhy s úkoly. Nikdy neodesílá názvy úkolů, cíle ani názvy projektů.</string>
     <string name="settingsUsageConnectionTitle">Hlášení využití</string>
     <string name="settingsUsageConnectionUseOperation">Odeslat využití posádky na server %1$s</string>
     <string name="settingsUsageConnectionUseReason">Aplikace Infinitary odesílá využití vaší posádky na server %1$s, jak žádá vaše připojení pro hlášení.</string>

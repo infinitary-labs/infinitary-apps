@@ -19,6 +19,7 @@ import {
   standardBodies,
   type UsageReportFormat,
   type UsageRole,
+  type UsageTaskIdentity,
   wordsAttributes,
 } from "./usageReportFormats";
 
@@ -74,6 +75,13 @@ export type UsageReportDestination = {
    */
   words?: true;
   /**
+   * The person turned on task and project keys for this destination (a
+   * connection the person adds; never a company or managed setup): each
+   * `invoke_agent` and `chat {model}` span carries `infinitary.task.key` and
+   * non-null `infinitary.project.key`, never a title, goal or project name.
+   */
+  taskKeys?: true;
+  /**
    * The administrator's managed setup (docs/usage-report.md, "Kept until
    * the collector takes it"): each batch goes to the reporter's `keep`,
    * which keeps it on disk until the collector accepts it, rather than
@@ -97,6 +105,8 @@ export type UsageReporterOptions = {
   workKind(taskId: string): UsageWorkKind | null;
   /** Whether a task id is a task on the record (otherwise its work is `other`). */
   isTask(taskId: string): boolean;
+  /** A task's stable key and its project's key (never title or project name), for opt-in `taskKeys`. */
+  taskIdentity?(taskId: string): UsageTaskIdentity | null;
   firstmateTaskId: string;
   /**
    * What a task's session records wrote after `since` and at or before
@@ -232,6 +242,7 @@ export class UsageReporter {
         ...row,
         role: this.roleOf(row.taskId),
         workKind: this.options.workKind(row.taskId),
+        taskIdentity: this.options.taskIdentity?.(row.taskId) ?? null,
         sessionId: this.sessionOf(row.taskId),
         // A request no heard turn holds is a prompt of its own.
         promptId: turn?.promptId ?? randomUUID(),
@@ -365,6 +376,7 @@ export class UsageReporter {
     turn.open = false;
     const role = this.roleOf(taskId);
     const workKind = this.options.workKind(taskId);
+    const taskIdentity = this.options.taskIdentity?.(taskId) ?? null;
     const span: ReportedSpan = {
       traceId: turn.traceId,
       spanId: turn.spanId,
@@ -373,6 +385,7 @@ export class UsageReporter {
       start: turn.start,
       end: at,
       failed,
+      ...(taskIdentity ? { taskIdentity } : {}),
       attributes: {
         "gen_ai.operation.name": "invoke_agent",
         "gen_ai.agent.name": role,
@@ -453,7 +466,11 @@ export class UsageReporter {
     const wordsSpans = [...spans.filter((span) => !held.has(span.spanId)), ...turnSpans];
     await Promise.all(
       destinations.map(async (destination) => {
-        const sentSpans = destination.words ? wordsSpans : spans;
+        const baseSpans = destination.words ? wordsSpans : spans;
+        const sentSpans =
+          destination.taskKeys === true
+            ? baseSpans.map((span) => projectTaskKeys(span))
+            : baseSpans;
         const bodies: OtlpBodies =
           destination.format === "claude-code"
             ? claudeCodeBodies(
@@ -526,4 +543,23 @@ function refusalOf(status: number): { status: string; protocol: "http/json"; fai
   return status >= 200 && status < 300
     ? { status: `HTTP ${status}`, protocol: "http/json" }
     : { status: `HTTP ${status}`, protocol: "http/json", failure: "refused" };
+}
+
+/**
+ * Attaches `infinitary.task.key` and non-null `infinitary.project.key` onto
+ * `invoke_agent` and `chat` spans for a destination whose `taskKeys` switch is on.
+ */
+function projectTaskKeys(span: ReportedSpan): ReportedSpan {
+  const identity = span.taskIdentity;
+  if (!identity) return span;
+  const op = span.attributes["gen_ai.operation.name"];
+  if (op !== "invoke_agent" && op !== "chat") return span;
+  return {
+    ...span,
+    attributes: {
+      ...span.attributes,
+      "infinitary.task.key": identity.taskKey,
+      ...(identity.projectKey !== null ? { "infinitary.project.key": identity.projectKey } : {}),
+    },
+  };
 }

@@ -1,3 +1,4 @@
+import { CONSENT_HOST_OPS } from "@shared/cards";
 import { taskFeedKind } from "@shared/feed";
 import { type PanelSignInName, panelNamer, panelSignInNameSchema } from "@shared/panelSignIns";
 import {
@@ -153,17 +154,109 @@ const USAGE_TITLE = "/* usage title */";
  */
 const CARD_MODEL = "/* card model */";
 const CARD_ANSWERS = "/* card answers */";
+const CARD_RESOLVED_HOW = "/* card resolved_how */";
+const CARD_CONSENT = "/* card consent */";
+const CARD_ATTACHMENT = "/* card attachment_json */";
 /** The card a captain message was typed under (migration 89). */
 const TYPED_CARD = "/* typed card */";
 /** A card's words an agent's form holds back on a reader's card, as `TASK_TITLE` and its kind. */
 const CARD_TITLE = "/* card title */";
 const CARD_ACTION = "/* card action */";
 const CARD_ACTION_LABEL = "/* card action label */";
+const EVENT_CHOICE_ID = "/* event choice id */";
 const ANSWER_QUESTION = "/* answer question */";
 const ANSWER_VALUE = "/* answer value */";
 const ANSWER_LABEL = "/* answer label */";
 const THREAD_TEXT = "/* thread text */";
 const MESSAGE_TEXT = "/* message text */";
+
+// i18n-exempt: SQL, never shown
+const USAGE_REQUEST_COLS = [
+  "request_kind",
+  "pause_ms",
+  "reread",
+  "assumed_lifetime",
+  "woken_by",
+  "model_source",
+  "cost_source",
+] as const;
+const usageColMarker = (col: (typeof USAGE_REQUEST_COLS)[number]) => `/* usage ${col} */`;
+
+// i18n-exempt: SQL, never shown
+const SESSION_ROWS = "/* session rows */";
+// i18n-exempt: SQL, never shown
+const SESSION_ROWS_WITH_STAMPS = `SELECT
+  s.task_id AS task_id,
+  CASE WHEN s.task_id = '${FIRSTMATE_TASK_ID}' THEN 'FIRSTMATE' ELSE t.key END AS key,
+  s.session_id AS session_id,
+  s.provider AS provider,
+  s.model AS model,
+  s.opened_at AS opened_at,
+  s.version AS version,
+  s.prompt_sha AS prompt_sha,
+  s.instructions_sha AS instructions_sha,
+  s.tools_sha AS tools_sha
+FROM session_contract_stamps s
+LEFT JOIN tasks t ON t.id = s.task_id
+UNION ALL
+SELECT
+  ts.task_id AS task_id,
+  CASE WHEN ts.task_id = '${FIRSTMATE_TASK_ID}' THEN 'FIRSTMATE' ELSE t.key END AS key,
+  ts.conversation AS session_id,
+  ts.provider AS provider,
+  ts.model AS model,
+  ts.opened_at AS opened_at,
+  NULL AS version,
+  NULL AS prompt_sha,
+  NULL AS instructions_sha,
+  NULL AS tools_sha
+FROM task_sessions ts
+LEFT JOIN tasks t ON t.id = ts.task_id
+WHERE NOT EXISTS (
+  SELECT 1 FROM session_contract_stamps s
+  WHERE s.task_id = ts.task_id AND s.session_id = ts.conversation
+)`;
+// i18n-exempt: SQL, never shown
+const SESSION_ROWS_UNSTAMPED = `SELECT
+  ts.task_id AS task_id,
+  CASE WHEN ts.task_id = '${FIRSTMATE_TASK_ID}' THEN 'FIRSTMATE' ELSE t.key END AS key,
+  ts.conversation AS session_id,
+  ts.provider AS provider,
+  ts.model AS model,
+  ts.opened_at AS opened_at,
+  NULL AS version,
+  NULL AS prompt_sha,
+  NULL AS instructions_sha,
+  NULL AS tools_sha
+FROM task_sessions ts
+LEFT JOIN tasks t ON t.id = ts.task_id`;
+// i18n-exempt: SQL, never shown
+const NO_SESSION_ROWS =
+  "SELECT NULL AS task_id, NULL AS key, NULL AS session_id, NULL AS provider, NULL AS model, NULL AS opened_at, NULL AS version, NULL AS prompt_sha, NULL AS instructions_sha, NULL AS tools_sha WHERE 0";
+
+// i18n-exempt: SQL, never shown
+const CONSENT_HOST_OPS_SQL = CONSENT_HOST_OPS.map((op) => `'${op}'`).join(", ");
+// i18n-exempt: SQL, never shown
+const EVENT_RESOLUTION_EXPR = `CASE WHEN e.kind = 'card_resolved' THEN COALESCE(CASE WHEN json_valid(e.data_json) THEN json_extract(e.data_json, '$.how') END, ${CARD_RESOLVED_HOW}) END`;
+// i18n-exempt: SQL, never shown
+const RAW_EVENT_ACTION_EXPR =
+  "COALESCE(CASE WHEN json_valid(e.data_json) THEN json_extract(e.data_json, '$.action') END, c.chosen_action)";
+// i18n-exempt: SQL, never shown
+const STRIPPED_EVENT_ACTION_EXPR = `CASE WHEN substr(${RAW_EVENT_ACTION_EXPR}, 1, 5) = 'host:' THEN substr(${RAW_EVENT_ACTION_EXPR}, 6) WHEN substr(${RAW_EVENT_ACTION_EXPR}, 1, 7) = 'script:' THEN substr(${RAW_EVENT_ACTION_EXPR}, 8) ELSE ${RAW_EVENT_ACTION_EXPR} END`;
+// i18n-exempt: SQL, never shown
+const EVENT_CONSENT_FALLBACK_EXPR = `CASE
+  WHEN c.id IS NULL THEN 0
+  WHEN json_valid(${CARD_ATTACHMENT})
+       AND json_extract(${CARD_ATTACHMENT}, '$.kind') = 'browser'
+       AND json_extract(${CARD_ATTACHMENT}, '$.handoff') = 1 THEN 1
+  WHEN json_valid(c.actions_json) AND EXISTS (
+    SELECT 1 FROM json_each(c.actions_json) x
+    WHERE json_extract(x.value, '$.effect.kind') = 'request_write'
+       OR (json_extract(x.value, '$.effect.kind') = 'open' AND json_extract(x.value, '$.effect.target') = 'browser')
+       OR (json_extract(x.value, '$.effect.kind') = 'host' AND json_extract(x.value, '$.effect.op') IN (${CONSENT_HOST_OPS_SQL}))
+  ) THEN 1
+  ELSE 0
+END`;
 
 const NO_TIME_TOTALS =
   // i18n-exempt: SQL, never shown
@@ -266,18 +359,52 @@ LEFT JOIN routing_decisions d ON d.id = (
     // A task's timeline as the record pane shows it: the capture machinery
     // (`decided`, R2) is not the captain's history, and no row's data
     // payload is published. A Claude sign-in email is written as its
-    // account's name, as in `v_feed_v1`.
+    // account's name, as in `v_feed_v1`. Card lifecycle events also expose
+    // typed card_class, choice_id, resolution and consent (strictly null on
+    // non-card events).
     name: "v_task_events_v1",
-    columns: ["task_id", "key", "at", "kind", "text", "feed"],
+    columns: [
+      "task_id",
+      "key",
+      "at",
+      "kind",
+      "text",
+      "feed",
+      "card_class",
+      "choice_id",
+      "resolution",
+      "consent",
+    ],
+    // i18n-exempt: SQL, never shown
     select: `SELECT
   e.task_id AS task_id,
   t.key AS key,
   e.at AS at,
   e.kind AS kind,
   ${EVENT_TEXT} AS text,
-  e.feed AS feed
+  e.feed AS feed,
+  CASE WHEN e.kind IN ('card_raised', 'card_resolved') THEN
+    COALESCE(
+      CASE WHEN json_valid(e.data_json) AND json_extract(e.data_json, '$.kind') IN ('decision', 'note', 'attention')
+           THEN json_extract(e.data_json, '$.kind') END,
+      CASE WHEN c.id IS NOT NULL THEN
+        CASE
+          WHEN json_valid(c.actions_json) AND json_array_length(c.actions_json) > 0 THEN 'decision'
+          WHEN c.author = 'host' THEN 'attention'
+          ELSE 'note'
+        END
+      END
+    )
+  END AS card_class,
+  ${EVENT_CHOICE_ID} AS choice_id,
+  ${EVENT_RESOLUTION_EXPR} AS resolution,
+  CASE WHEN e.kind IN ('card_raised', 'card_resolved') THEN
+    COALESCE(${CARD_CONSENT}, ${EVENT_CONSENT_FALLBACK_EXPR}, 0)
+  END AS consent
 FROM task_events e
 JOIN tasks t ON t.id = e.task_id
+LEFT JOIN cards c ON e.kind IN ('card_raised', 'card_resolved')
+  AND c.id = COALESCE(CASE WHEN json_valid(e.data_json) THEN json_extract(e.data_json, '$.cardId') END, e.ref)
 WHERE e.kind <> 'decided'`,
   },
   {
@@ -306,6 +433,13 @@ WHERE e.kind <> 'decided'`,
       "cache_read",
       "cache_write",
       "cost",
+      "request_kind",
+      "pause_ms",
+      "reread",
+      "assumed_lifetime",
+      "woken_by",
+      "model_source",
+      "cost_source",
     ],
     select: `WITH labels AS MATERIALIZED (
   SELECT json_extract(p.value, '$.accountId') AS account_id,
@@ -329,7 +463,14 @@ SELECT
   u.output AS output,
   u.cache_read AS cache_read,
   u.cache_write AS cache_write,
-  u.cost AS cost
+  u.cost AS cost,
+  ${usageColMarker("request_kind")} AS request_kind,
+  ${usageColMarker("pause_ms")} AS pause_ms,
+  ${usageColMarker("reread")} AS reread,
+  ${usageColMarker("assumed_lifetime")} AS assumed_lifetime,
+  ${usageColMarker("woken_by")} AS woken_by,
+  ${usageColMarker("model_source")} AS model_source,
+  ${usageColMarker("cost_source")} AS cost_source
 FROM usage_events u
 LEFT JOIN tasks t ON t.id = u.task_id
 LEFT JOIN labels l ON l.account_id = u.account_id`,
@@ -581,6 +722,25 @@ JOIN captain_asks a ON a.id = x.ask_id
 JOIN tasks t ON t.id = x.task_id
 LEFT JOIN cards k ON k.id = ${TYPED_CARD}`,
   },
+  {
+    // Session contract digest stamps (crewmates and first mate) unioned with
+    // unstamped task_sessions rows (null digests). Never exposes file paths or
+    // account ids.
+    name: "v_sessions_v1",
+    columns: [
+      "task_id",
+      "key",
+      "session_id",
+      "provider",
+      "model",
+      "opened_at",
+      "version",
+      "prompt_sha",
+      "instructions_sha",
+      "tools_sha",
+    ],
+    select: SESSION_ROWS,
+  },
 ];
 
 /**
@@ -767,7 +927,10 @@ function hasTable(db: SchemaReader, name: string): boolean {
 }
 
 function publishedViews(db: SchemaReader): PublishedView[] {
-  return storedViews(db).map((view) => ({ ...view, select: heldAs(view.select, STORED) }));
+  return storedViews(db).map((view) => ({
+    ...view,
+    select: resolveCardEventCols(db, heldAs(view.select, STORED)),
+  }));
 }
 
 type Held = Record<
@@ -779,6 +942,7 @@ type Held = Record<
   | typeof CARD_TITLE
   | typeof CARD_ACTION
   | typeof CARD_ACTION_LABEL
+  | typeof EVENT_CHOICE_ID
   | typeof ANSWER_QUESTION
   | typeof ANSWER_VALUE
   | typeof ANSWER_LABEL
@@ -799,6 +963,8 @@ const STORED: Held = {
   [CARD_ACTION]: "c.chosen_action",
   // i18n-exempt: SQL, never words a person reads
   [CARD_ACTION_LABEL]: `CASE WHEN json_valid(c.actions_json) THEN (SELECT json_extract(x.value, '$.label') FROM json_each(c.actions_json) x WHERE json_extract(x.value, '$.id') = CASE WHEN substr(c.chosen_action, 1, 5) = 'host:' THEN substr(c.chosen_action, 6) WHEN substr(c.chosen_action, 1, 7) = 'script:' THEN substr(c.chosen_action, 8) ELSE c.chosen_action END LIMIT 1) END`,
+  // i18n-exempt: SQL, never words a person reads
+  [EVENT_CHOICE_ID]: `CASE WHEN e.kind = 'card_resolved' AND (${EVENT_RESOLUTION_EXPR}) = 'chose' THEN ${STRIPPED_EVENT_ACTION_EXPR} END`,
   [ANSWER_QUESTION]: "json_extract(a.value, '$.name')",
   [ANSWER_VALUE]: "v.value",
   // i18n-exempt: SQL, never words a person reads
@@ -898,6 +1064,10 @@ const FOR_AGENTS: Held = {
   // i18n-exempt: SQL, never words a person reads
   [CARD_ACTION]: `CASE WHEN c.chosen_action = 'close' THEN c.chosen_action ELSE ${heldOnCard(STORED[CARD_ACTION])} END`,
   [CARD_ACTION_LABEL]: heldOnCard(STORED[CARD_ACTION_LABEL]),
+  // Hold back choice_id on unsafe-data-reader and run cards just as v_cards_v1.chosen_action does,
+  // while keeping card_class, resolution and consent readable and preserving NULL when no choice was made.
+  // i18n-exempt: SQL, never words a person reads
+  [EVENT_CHOICE_ID]: `CASE WHEN (${STORED[EVENT_CHOICE_ID]}) IS NULL THEN NULL WHEN ${WORDS_HELD("e.task_id")} OR (c.id IS NOT NULL AND ${CARD_HELD(STORED[EVENT_CHOICE_ID])}) OR (${TITLE_HELD("e.task_id")} AND length(t.title) > 0 AND instr(${STORED[EVENT_CHOICE_ID]}, t.title) > 0) THEN CASE WHEN c.id IS NOT NULL AND c.task_id IS NULL THEN ${readerCardWords("c.id")} ELSE ${readerWords("t.key")} END ELSE ${STORED[EVENT_CHOICE_ID]} END`,
   [ANSWER_QUESTION]: heldOnCard(STORED[ANSWER_QUESTION]),
   [ANSWER_VALUE]: heldOnCard(STORED[ANSWER_VALUE]),
   [ANSWER_LABEL]: heldOnCard(STORED[ANSWER_LABEL]),
@@ -929,8 +1099,21 @@ export function agentViewSql(db: SchemaReader): { name: SqlAgentViewName; sql: s
   const stored = new Map(storedViews(db).map((view) => [view.name, view.select]));
   return SQL_AGENT_VIEWS.map((name) => ({
     name,
-    sql: `CREATE TEMP VIEW ${quoted(name)} AS\n${heldAs(stored.get(name) ?? "", FOR_AGENTS)}`,
+    sql: `CREATE TEMP VIEW ${quoted(name)} AS\n${resolveCardEventCols(db, heldAs(stored.get(name) ?? "", FOR_AGENTS))}`,
   }));
+}
+
+function resolveCardEventCols(db: SchemaReader, select: string): string {
+  return select
+    .replaceAll(
+      CARD_RESOLVED_HOW,
+      hasColumn(db, "cards", "resolved_how") ? "c.resolved_how" : "NULL",
+    )
+    .replaceAll(CARD_CONSENT, hasColumn(db, "cards", "consent") ? "c.consent" : "NULL")
+    .replaceAll(
+      CARD_ATTACHMENT,
+      hasColumn(db, "cards", "attachment_json") ? "c.attachment_json" : "NULL",
+    );
 }
 
 /** The task ids whose words an agent's query holds back, with their `READER_HOLD` bits. */
@@ -976,9 +1159,17 @@ function storedViews(db: SchemaReader): PublishedView[] {
   const mode = hasTable(db, "task_delivery_evidence") ? MODE_FROM_EVIDENCE : MODE_FROM_COLUMN;
   const specified = hasTable(db, "task_specifications");
   const tagged = hasTable(db, "task_tags") && hasTable(db, "project_tags");
-  return PUBLISHED_VIEWS.map((view) => ({
-    ...view,
-    select: view.select
+  const hasStamps = hasTable(db, "session_contract_stamps");
+  const hasSessions = hasTable(db, "task_sessions");
+  const sessionRows =
+    hasStamps && hasSessions
+      ? SESSION_ROWS_WITH_STAMPS
+      : hasSessions
+        ? SESSION_ROWS_UNSTAMPED
+        : NO_SESSION_ROWS;
+  return PUBLISHED_VIEWS.map((view) => {
+    let select = view.select
+      .replace(SESSION_ROWS, sessionRows)
       .replace(TAG_ROWS, tagged ? TAG_ROWS_FROM_TABLES : NO_TAG_ROWS)
       .replace(
         TYPED_CARD,
@@ -1005,8 +1196,15 @@ function storedViews(db: SchemaReader): PublishedView[] {
       .replace(PLACEMENT_TABLE, executing ? "task_execution" : "tasks")
       .replace(PLACEMENT_TASK, executing ? "task_id" : "id")
       .replace(REPO_RIGOR, hasColumn(db, "repos", "file_settings_json") ? RIGOR_WITH_FILE : "rigor")
-      .replaceAll(DELIVERY_MODE, mode),
-  }));
+      .replaceAll(DELIVERY_MODE, mode);
+    for (const col of USAGE_REQUEST_COLS) {
+      select = select.replace(
+        usageColMarker(col),
+        hasColumn(db, "usage_events", col) ? `u.${col}` : "NULL",
+      );
+    }
+    return { ...view, select };
+  });
 }
 
 /**

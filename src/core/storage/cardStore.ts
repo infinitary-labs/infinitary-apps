@@ -3,6 +3,7 @@ import { withPictureSizes } from "@shared/cardPictureSizes";
 import {
   type Card,
   type CardAnswer,
+  type CardConsentFlags,
   type CardMessage,
   type CardMessageWho,
   type CardObservation,
@@ -15,6 +16,7 @@ import {
   cardOfferPayloadSchema,
   cardSchema,
   cardWord,
+  isConsentCard,
   isMergeDecision,
   mergeEffectOf,
   oneMergeEffect,
@@ -261,11 +263,12 @@ export class CardStore {
     return this.evidence.onCaptainInteraction(listener);
   }
 
-  upsert(card: Card): void {
+  upsert(card: Card, consentFlags?: CardConsentFlags): void {
+    const consent = isConsentCard(card, consentFlags) ? 1 : 0;
     this.db
       .prepare(
-        `INSERT INTO cards (id, task_id, kind, author, priority, title, meta, model, model_effort, place, body, actions_json, status, created_at, pictures_json, awaiting, sent_back_at, width, lifecycle_id, offer_id, attachment_json, risk_json, replies, holds_place, required_actions_json, review_task_id, minimized, continues, answering, answered_by, after_merge_json, files_json, live_reads_json, app_note)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO cards (id, task_id, kind, author, priority, title, meta, model, model_effort, place, body, actions_json, status, created_at, pictures_json, awaiting, sent_back_at, width, lifecycle_id, offer_id, attachment_json, risk_json, replies, holds_place, required_actions_json, review_task_id, minimized, continues, answering, answered_by, after_merge_json, files_json, live_reads_json, app_note, consent)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(id) DO UPDATE SET
            kind = excluded.kind,
            author = excluded.author,
@@ -298,7 +301,8 @@ export class CardStore {
            after_merge_json = excluded.after_merge_json,
            files_json = excluded.files_json,
            live_reads_json = excluded.live_reads_json,
-           app_note = excluded.app_note`,
+           app_note = excluded.app_note,
+           consent = CASE WHEN excluded.consent = 1 THEN 1 ELSE COALESCE(cards.consent, excluded.consent) END`,
       )
       .run(
         card.id,
@@ -340,7 +344,14 @@ export class CardStore {
             })
           : null,
         card.appNote ? 1 : null,
+        consent,
       );
+  }
+
+  /** Updates the typed consent flag on an already-saved card row (for `allows` or `validationDecision`). */
+  setConsent(cardId: string, consent: boolean): void {
+    // i18n-exempt: SQL, never shown
+    this.db.prepare("UPDATE cards SET consent = ? WHERE id = ?").run(consent ? 1 : 0, cardId);
   }
 
   /**

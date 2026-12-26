@@ -78,6 +78,8 @@ const savedSchema = z.object({
   headers: z.array(z.object({ name: z.string(), ref: z.string() })),
   /** Written only while on, so a file saved before the switch existed, or by a build without it, reads as off. */
   words: z.literal(true).optional(),
+  /** Written only while on, so a file saved before the switch existed, or by a build without it, reads as off. */
+  taskKeys: z.literal(true).optional(),
 });
 type SavedConnection = z.infer<typeof savedSchema>;
 
@@ -262,6 +264,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
     resource: {},
     ...personOf(deps.email?.()),
     ...(connection.words ? { words: true as const } : {}),
+    ...(connection.taskKeys ? { taskKeys: true as const } : {}),
     ...(connection.format === "claude-code" ? { claudeFromLedger: true as const } : {}),
     post: (signal, body) => {
       if (locked()) return Promise.resolve(202);
@@ -329,6 +332,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
           ...(protocol === "grpc" ? { protocol: "grpc" as const } : {}),
           headers: [],
           ...(input.words ? { words: true as const } : {}),
+          ...(input.taskKeys ? { taskKeys: true as const } : {}),
         };
         for (const header of headers) {
           if (!header.value && header.old) {
@@ -355,7 +359,8 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
         if (
           before?.endpoint !== next.endpoint ||
           before?.format !== next.format ||
-          (before?.words && !next.words)
+          (before?.words && !next.words) ||
+          (before?.taskKeys && !next.taskKeys)
         )
           dropWaiting();
         await forgetUnnamed(before, next);
@@ -414,6 +419,7 @@ function viewOf(saved: SavedConnection | null): UsageConnectionView {
         ...(saved.protocol ? { protocol: saved.protocol } : {}),
         headers: saved.headers.map(({ name }) => ({ name })),
         ...(saved.words ? { words: true } : {}),
+        ...(saved.taskKeys ? { taskKeys: true } : {}),
       }
     : null;
 }

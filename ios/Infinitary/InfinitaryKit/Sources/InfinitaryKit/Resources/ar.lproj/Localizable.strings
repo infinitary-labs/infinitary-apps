@@ -3625,6 +3625,7 @@
 "panelViewCardAnswers" = "إجاباتك على البطاقات";
 "panelViewCardThreads" = "السلاسل تحت بطاقاتك";
 "panelViewCards" = "بطاقاتك وما اخترته فيها";
+"panelViewSessions" = "جلسات مهامك وبصمات عقودها";
 "pastEndingAnOption" = "خيار";
 "pastEndingAuthorWithdrawal" = "سحبها كاتبها";
 "pastEndingChosenAutomatically" = "تقرر تلقائيًا: %1$@";
@@ -8517,7 +8518,9 @@
 "settingsUsageConnectionAddressHintGrpc" = "عنوان gRPC الخاص بـ OpenTelemetry للأداة، مثل https://collector.example.com:4317. يذهب إليه كل نوع من السجلات.";
 "settingsUsageConnectionCancel" = "إلغاء";
 "settingsUsageConnectionClaudeCode" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، ولا يرسل المطالبات أو الردود أبدًا.";
+"settingsUsageConnectionClaudeCodeTaskKeys" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية ومفاتيح المهام والمشاريع، ولا يرسل المطالبات أو الردود أبدًا.";
 "settingsUsageConnectionClaudeCodeWords" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، مع المطالبات والردود.";
+"settingsUsageConnectionClaudeCodeWordsTaskKeys" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، مع المطالبات والردود ومفاتيح المهام والمشاريع.";
 "settingsUsageConnectionEdit" = "تعديل";
 "settingsUsageConnectionEmailLine" = "يحمل كل سجل بريد تسجيل دخولك إلى Claude Code، إن كان على هذا الحاسوب تسجيل دخول، كي يحسب عرضٌ لكل شخص عملك.";
 "settingsUsageConnectionFailed" = "تعذّر حفظ الاتصال. حاول مرة أخرى.";
@@ -8553,7 +8556,11 @@
 "settingsUsageConnectionSaveLine" = "عند الحفظ يبدأ Infinitary بإرسال استخدام طاقمك إلى هذا العنوان.";
 "settingsUsageConnectionSecretLabel" = "تقارير الاستخدام: %1$@";
 "settingsUsageConnectionStandard" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية، ولا يرسل المطالبات أو الردود أبدًا.";
+"settingsUsageConnectionStandardTaskKeys" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية ومفاتيح المهام والمشاريع، ولا يرسل المطالبات أو الردود أبدًا.";
 "settingsUsageConnectionStandardWords" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية، مع المطالبات والردود.";
+"settingsUsageConnectionStandardWordsTaskKeys" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق OpenTelemetry القياسي: الأوقات والنماذج والرموز والتكلفة التقديرية، مع المطالبات والردود ومفاتيح المهام والمشاريع.";
+"settingsUsageConnectionTaskKeys" = "إرسال مفاتيح المهام والمشاريع أيضًا";
+"settingsUsageConnectionTaskKeysHint" = "يضيف مفتاح كل مهمة ومفتاح مشروعها إلى مقاطع التتبع لتتمكن أداتك من ربط التشغيلات بالمهام. لا يرسل عناوين المهام أو أهدافها أو أسماء المشاريع أبدًا.";
 "settingsUsageConnectionTitle" = "تقارير الاستخدام";
 "settingsUsageConnectionUseOperation" = "إرسال استخدام الطاقم إلى %1$@";
 "settingsUsageConnectionUseReason" = "يرسل Infinitary استخدام طاقمك إلى %1$@، كما يطلب اتصال التقارير لديك.";

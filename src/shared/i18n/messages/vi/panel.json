@@ -172,5 +172,6 @@
   "panelViewCaptainMessages": "tin nhắn của bạn gửi thuyền phó",
   "panelViewCardAnswers": "câu trả lời của bạn trên thẻ",
   "panelViewCardThreads": "chuỗi trao đổi dưới các thẻ của bạn",
-  "panelViewCards": "các thẻ của bạn và lựa chọn của bạn trên đó"
+  "panelViewCards": "các thẻ của bạn và lựa chọn của bạn trên đó",
+  "panelViewSessions": "các phiên của tác vụ và dấu vân tay hợp đồng của chúng"
 }

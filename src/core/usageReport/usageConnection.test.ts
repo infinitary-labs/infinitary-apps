@@ -665,6 +665,42 @@ describe("usageConnection", () => {
     expect(costs.flatMap(modelsOf)).toEqual(["gpt-5.5-mini"]);
   });
 
+  it("persists taskKeys only while on, exposes it on the destination, and drops buffered spans when turned off", async () => {
+    const { url, received } = await collector();
+    const { file, connection, usage } = setup();
+    const saved = await connection.save({
+      endpoint: url,
+      format: "standard",
+      headers: [],
+      taskKeys: true,
+    });
+    expect(saved).toEqual({
+      saved: true,
+      view: { endpoint: url, format: "standard", headers: [], taskKeys: true },
+    });
+    expect(JSON.parse(readFileSync(file, "utf8")).taskKeys).toBe(true);
+    expect(connection.destinations()[0]?.taskKeys).toBe(true);
+
+    // Queue a batch with taskKeys on, then toggle taskKeys off before flushing:
+    // buffered spans carrying keys must be discarded, never sent after toggle-off.
+    usage.recordUsage(CODEX_CALL);
+    await usage.usageReporter.flush();
+    const turnedOff = await connection.save({
+      endpoint: url,
+      format: "standard",
+      headers: [],
+      taskKeys: false,
+    });
+    expect(turnedOff).toEqual({
+      saved: true,
+      view: { endpoint: url, format: "standard", headers: [] },
+    });
+    expect(JSON.parse(readFileSync(file, "utf8")).taskKeys).toBeUndefined();
+    expect(connection.destinations()[0]?.taskKeys).toBeUndefined();
+    await connection.stop();
+    expect(received).toEqual([]);
+  });
+
   it("lets quit go once the deadline passes while a send never answers", async () => {
     vi.useFakeTimers();
     try {

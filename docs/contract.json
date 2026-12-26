@@ -152137,6 +152137,9 @@
               },
               "words": {
                 "type": "boolean"
+              },
+              "taskKeys": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -152200,6 +152203,9 @@
               },
               "words": {
                 "type": "boolean"
+              },
+              "taskKeys": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -152259,6 +152265,9 @@
                         }
                       },
                       "words": {
+                        "type": "boolean"
+                      },
+                      "taskKeys": {
                         "type": "boolean"
                       }
                     },
@@ -152353,6 +152362,9 @@
                 }
               },
               "words": {
+                "type": "boolean"
+              },
+              "taskKeys": {
                 "type": "boolean"
               }
             },
@@ -189894,6 +189906,43 @@
                                         "since",
                                         "files"
                                       ]
+                                    },
+                                    "stamp": {
+                                      "type": "object",
+                                      "properties": {
+                                        "version": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 128
+                                        },
+                                        "promptSha": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 128
+                                        },
+                                        "instructionsSha": {
+                                          "anyOf": [
+                                            {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 128
+                                            },
+                                            {
+                                              "type": "null"
+                                            }
+                                          ]
+                                        },
+                                        "toolsSha": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 128
+                                        }
+                                      },
+                                      "required": [
+                                        "version",
+                                        "promptSha",
+                                        "toolsSha"
+                                      ]
                                     }
                                   },
                                   "required": [
@@ -220316,6 +220365,43 @@
                           "since",
                           "files"
                         ]
+                      },
+                      "stamp": {
+                        "type": "object",
+                        "properties": {
+                          "version": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "promptSha": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "instructionsSha": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 128
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "toolsSha": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          }
+                        },
+                        "required": [
+                          "version",
+                          "promptSha",
+                          "toolsSha"
+                        ]
                       }
                     },
                     "required": [
@@ -221192,6 +221278,43 @@
                     "version",
                     "since",
                     "files"
+                  ]
+                },
+                "stamp": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "promptSha": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "instructionsSha": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "toolsSha": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "promptSha",
+                    "toolsSha"
                   ]
                 }
               },
@@ -222529,6 +222652,43 @@
                     "version",
                     "since",
                     "files"
+                  ]
+                },
+                "stamp": {
+                  "type": "object",
+                  "properties": {
+                    "version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "promptSha": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "instructionsSha": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "toolsSha": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "version",
+                    "promptSha",
+                    "toolsSha"
                   ]
                 }
               },

@@ -107,7 +107,8 @@ It sends the same records: timing, models, tokens and estimated cost, whether yo
 When **Which tool reads it** is **A tool that reads Claude Code’s own reports**, each request also carries its reasoning level and the `session.id` and `prompt.id` that group a turn's requests.
 Each record also carries your Claude Code sign-in email, when the computer where your first mate lives has one, so the tool can count your work per person.
 Your words go too only if you turn on **Send prompts and replies too**: the prompts your crew gets, its replies and what it gives its tools, with keys and passwords Infinitary recognizes hidden first.
-A company's reporting setup never gets your words.
+Task and project keys go on trace spans only if you turn on **Send task and project keys too** (never task titles, goals or project names).
+A company's reporting setup never gets your words or those span keys.
 It sends every ten minutes, and once more when you quit.
 It sends over OTLP/HTTP, or over OTLP/gRPC when you choose it under **Protocol**.
 Headers the tool asks for, such as a token, are kept in Secrets and sent only to that address.

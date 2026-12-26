@@ -322,6 +322,7 @@ export class SessionHostOpen {
       const baseShell = spec.fenced
         ? (appShell ?? granted?.shell)
         : withTaskGitKey(appShell ?? granted?.shell, held.task);
+      const contractStamp = crewmateContractStamp(instructions, tools, build);
       const sessionSpec: SessionSpec = {
         machine: LOCAL_MACHINE_ID,
         owner: held.task,
@@ -387,7 +388,7 @@ export class SessionHostOpen {
             dir: folders.sessions,
             ...(resume ? { resume } : {}),
             // Stamped here, on the tools this computer serves.
-            stamp: crewmateContractStamp(instructions, tools, build),
+            stamp: contractStamp,
           },
         },
         bounds: { request: { retries: spec.retries ?? CREWMATE_RETRIES } },
@@ -429,6 +430,12 @@ export class SessionHostOpen {
         };
         held.spec = spec;
         held.personal = personal?.held;
+        held.stamp = {
+          version: contractStamp.version,
+          promptSha: contractStamp.promptSha,
+          instructionsSha: null,
+          toolsSha: contractStamp.toolsSha,
+        };
         held.backend = binding.backend;
         held.account = this.options.accounts?.of(binding);
         held.state = { ...held.state, account: held.account };

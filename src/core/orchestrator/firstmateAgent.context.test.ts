@@ -1240,6 +1240,59 @@ describe("INF-1712: a context carries what changed, and a fold's context brings 
     expect((await turn(fixture, "A different question.")).recovery).toBeUndefined();
   });
 
+  it("keeps the runbook reminder until a replacement conversation reads it, and clears it on reset (#1737)", async () => {
+    const fixture = setup({
+      runbooks: (settings) =>
+        new Runbooks(join(__dirname, "../../../resources/runbooks"), settings),
+    });
+    const { agent, session, specs } = fixture;
+    expect((await turn(fixture, "Start.")).recovery).toBeUndefined();
+    const appState = toolsOf(specs).get("app_state");
+    if (!appState) throw new Error("The first mate has no app_state tool.");
+    expect(
+      (
+        await appState.execute("guide-sequences", {
+          read: "firstmate.guide",
+          args: { name: "sequences" },
+        })
+      ).content[0]?.text ?? "",
+    ).toContain('"guide":"sequences"');
+
+    session.emit({ type: "context_compacted" });
+    expect((await turn(fixture, "Where were we?")).recovery).toContain("sequences");
+
+    // Replaced before reading: the first new session never consumed the reminder.
+    session.sessionId = "fm-session-replaced";
+    await agent.rebind("second-account");
+    session.sessionId = "fm-session-actual";
+    await agent.rebind("third-account");
+    expect((await turn(fixture, "Now this session takes over.")).recovery).toBe(
+      "Runbook guides read before the summary: sequences. Read any that still apply.",
+    );
+    expect((await turn(fixture, "Next step.")).recovery).toBeUndefined();
+    session.sessionId = "fm-session-later";
+    await agent.rebind("fourth-account");
+    expect((await turn(fixture, "Later session.")).recovery).toBeUndefined();
+
+    // Purging the conversation drops any unconsumed reminder.
+    const latestAppState = toolsOf(specs.slice(-1)).get("app_state");
+    if (!latestAppState) throw new Error("The rebound session has no app_state tool.");
+    expect(
+      (
+        await latestAppState.execute("guide-sequences-again", {
+          read: "firstmate.guide",
+          args: { name: "sequences" },
+        })
+      ).content[0]?.text ?? "",
+    ).toContain('"guide":"sequences"');
+    session.emit({ type: "context_compacted" });
+    expect((await turn(fixture, "After second fold.")).recovery).toContain("sequences");
+    await agent.reset();
+    session.sessionId = "fm-session-after-reset";
+    await agent.rebind("fifth-account");
+    expect((await turn(fixture, "Fresh start after purge.")).recovery).toBeUndefined();
+  });
+
   it("names the original runbook without rewriting command-like names after a summary (#1737)", async () => {
     const personal = scratchDir("infinitary-import-runbooks-");
     const checklist = "Import release checklist";

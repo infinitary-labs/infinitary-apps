@@ -259,6 +259,29 @@ describe("an asker's waiting calls share one card (INF-18817)", () => {
     expect(h.ran).toEqual(["ia-mail-2"]);
   });
 
+  // docs/integrations.md, "The rules": a card that would read the same keeps its offer.
+  it("keeps the offer of a card with a changed row over a start, so the captain's open reading still answers", async () => {
+    const h = askers();
+    for (const n of [1, 2]) h.ask("firstmate", email(n));
+    h.supervisor.integrationAsks.askIntegrationForFirstmate(
+      email(1, { id: "ia-new", by: "firstmate", input: JSON.stringify({ subject: "Corrected" }) }),
+      "ia-mail-1",
+    );
+    const offer = h.cards()[0]?.offerId;
+    const again = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      async () => fakeCrewmate(),
+      h.extras,
+    );
+    again.setFirstmateHooks({ notifyOp: vi.fn(), retryConverse: vi.fn() });
+    await tick();
+    const card = again.cards.snapshot().find((one) => one.id.startsWith("integration-ask-"));
+    expect(card?.body).toContain("Corrected");
+    expect(offer).toBeDefined();
+    expect(card?.offerId).toBe(offer);
+    await again.disposeAll();
+  });
+
   it("tells the first mate a reply's untick and never which text the captain opened to read", () => {
     const h = askers();
     for (const n of [1, 2]) h.ask("firstmate", email(n));

@@ -248,7 +248,7 @@ and the old version never runs.
 A `replaces` that names any other call, one already taken included, is refused and nothing is kept.
 A card holds at most `APPROVAL_ROW_LIMIT` rows, 250, since a click carries at most 256 answers.
 A first mate's or a panel's ask that finds its card full raises another beside it, and later asks join that one.
-A crewmate's ask that that finds the newest card of its connection full names a card of its own (`integration-ask-<id>`),
+A crewmate's ask that finds the newest card of its connection full names a card of its own (`integration-ask-<id>`),
 which waits behind the card that is up,
 and later asks join that one (`IntegrationAsks.joinPage`).
 Only one card of a crewmate's connection is up at a time;

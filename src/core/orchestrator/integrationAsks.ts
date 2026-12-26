@@ -245,7 +245,7 @@ export class IntegrationAsks {
           ? integrationAheadCard(integration, owner, options)
           : integrationApprovalCard(integration, host ? undefined : owner, options);
     const open = restart ? this.host.cards.get(cardId) : undefined;
-    if (open && withoutJoined(open.body) === next.body) return;
+    if (open && withoutJoined(open.body) === withoutJoined(next.body)) return;
     this.host.cards.put(
       open?.minimized ? { ...next, minimized: true } : next,
       revise ? { revise: true } : {},

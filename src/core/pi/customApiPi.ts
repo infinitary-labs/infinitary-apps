@@ -2,7 +2,6 @@ import {
   type AssistantMessage,
   type AssistantMessageEvent,
   calculateCost,
-  getCurrentTools,
   getSupportedThinkingLevels,
   isContextOverflow,
   isRecoverableLength,
@@ -249,13 +248,16 @@ function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string
 function validateReply(message: AssistantMessage, input: CustomGeneration): void {
   if (!["stop", "toolUse", "length"].includes(message.stopReason))
     throw new CustomApiError("incompatible");
-  const tools = getCurrentTools(input.context.messages);
   const calls = message.content.filter((block) => block.type === "toolCall");
+  // A call naming a tool this turn does not offer is not a protocol refusal:
+  // the id and arguments are well formed, so Pi's agent answers it with a
+  // recoverable "Tool <name> not found" result the model reads next round and
+  // can correct itself on. Failing the turn here made the model repeat the
+  // same call on every wake (62 refusals in one day on a gateway connection).
   for (const call of calls) {
     if (
       !customCallId.test(call.id) ||
       !customToolName.test(call.name) ||
-      !tools.some((tool) => tool.name === call.name) ||
       !call.arguments ||
       typeof call.arguments !== "object" ||
       Array.isArray(call.arguments)

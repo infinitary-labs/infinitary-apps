@@ -1,6 +1,6 @@
 import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
@@ -9,6 +9,7 @@ import {
   scriptedRecordsFlushed,
 } from "../../../tests/helpers/scriptedClaudeQuery";
 import { seatSpec } from "../../../tests/helpers/seatSession";
+import { lockedOnWindows } from "../../../tests/helpers/windowsLockedFile";
 import { TICK_PERIOD_MS } from "../orchestrator/ticker";
 import type { SessionEvent } from "../session/session";
 import type { ClaudeCallCost } from "./claudeCallUsage";
@@ -113,32 +114,41 @@ it("releases its lease when a resumed session's transcript copy cannot be read",
   const cwd = "/worktree";
   const recorded = "0b7e3a52-5f1c-4c7e-9d3a-2f6b8e1c4a90";
   // The client's transcript, so the session resumes, and the app's copy of
-  // it, which this account cannot open.
+  // it, which cannot be read: its mode refuses this account on a Mac or
+  // Linux, and on Windows, which keeps no modes, another holder locks its bytes.
   const line = `${JSON.stringify({ type: "assistant", uuid: "a1", message: { model: "claude-opus-5-5", content: [] } })}\n`;
   const project = join(configDir, "projects", encodeClaudeProjectDir(cwd));
   mkdirSync(project, { recursive: true });
   writeFileSync(join(project, `${recorded}.jsonl`), line);
   const copy = join(recordDir, `${recorded}.jsonl`);
   writeFileSync(copy, line);
-  chmodSync(copy, 0o000);
-  try {
-    const { factory, attachments } = scriptedClaudeQuery({ onInput: () => {} });
-    const session = await scriptedClaudeFactory({ configDir, query: factory }).open(
-      codingSpec({
-        binding: { backend: "claude", accountId: "claude" },
-        cwd,
-        recordDir,
-        resume: { backend: "claude", sessionId: recorded },
-      }),
-    );
-    await expect(session.prompt("Carry on.")).rejects.toThrow(/EACCES/);
-    expect(attachments).toEqual([]);
-    expect(hasActiveSession(configDir)).toBe(false);
+  const onWindows = process.platform === "win32";
+  // Registered with Vitest, so a timed-out run hands the lock back too.
+  if (onWindows) onTestFinished(lockedOnWindows(copy));
+  else {
+    chmodSync(copy, 0o000);
+    onTestFinished(() => chmodSync(copy, 0o600));
+  }
+  // A client that starts fails the prompt at once, so a session that reads
+  // past the copy fails this case rather than waiting out its timeout.
+  const query = vi.fn(() => {
+    throw new Error("The client started.");
+  });
+  const session = await scriptedClaudeFactory({ configDir, query }).open(
+    codingSpec({
+      binding: { backend: "claude", accountId: "claude" },
+      cwd,
+      recordDir,
+      resume: { backend: "claude", sessionId: recorded },
+    }),
+  );
+  onTestFinished(async () => {
     session.dispose();
     await session.closed();
-  } finally {
-    chmodSync(copy, 0o600);
-  }
+  });
+  await expect(session.prompt("Carry on.")).rejects.toThrow(onWindows ? /EBUSY/ : /EACCES/);
+  expect(query).not.toHaveBeenCalled();
+  expect(hasActiveSession(configDir)).toBe(false);
 });
 
 it("safe-stops before sending a starting prompt and returns its early steer", async () => {

@@ -3332,7 +3332,12 @@ GraphQL has an hourly limit of its own, so a minute with nothing to say spends a
   and one with a `RATE_LIMITED` error always does (`graphqlDataOf`).
   The hold is in memory; each refused watch also saves its own next read.
   The read after a crewmate's turn still goes, by REST, since a merge card may wait on it.
-- **Not in the round**: finding a branch's newest version and its open pull request, the quiet refresh, comments, whether another run of the project runs, and which newer run replaced a cancelled one stay conditional REST reads.
+- **Not in the round**:
+  finding a branch's newest version and its open pull request,
+  the quiet refresh,
+  comments,
+  whether another run of the project runs,
+  and which newer run replaced a cancelled one stay conditional REST reads.
 
 ## Time limits
 

@@ -17,6 +17,7 @@ on:
       - resources/runbooks/**
       - scripts/prompt-budget.ts
       - tests/helpers/promptBudget.ts
+      - tests/helpers/realTokens.ts
       - tests/crewmate-fixed-context.test.ts
       - tests/firstmate-fixed-context.test.ts
       - .github/workflows/prompt-budget.yml

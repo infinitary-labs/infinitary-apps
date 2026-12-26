@@ -44,6 +44,7 @@
     "replay:gate": "node scripts/checks-mode.ts replay-gate && node scripts/replay-captain-session.ts --fixtures tests/fixtures/replay --baseline tests/fixtures/replay/baseline.json --commands --out replay-report.json",
     "export:tasks": "node scripts/export-tasks.ts",
     "eval:accounts": "node scripts/evals/account-eval.ts",
+    "eval:compare-change": "node scripts/evals/claude-code-compare-change.ts",
     "eval:approval": "node scripts/evals/approval-handoff.ts",
     "check:account-models": "node scripts/check-account-models.ts",
     "measure:sessions": "node scripts/measure-session-footprint.ts",

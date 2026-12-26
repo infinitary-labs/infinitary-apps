@@ -92,10 +92,12 @@ Review responses.json independently, then use approval-handoff.ts --responses.`)
         cwd: REPO_ROOT, env: shellScriptEnv(), encoding: "utf8", timeout: 30_000,
       }).trim().split(/\s+/)[0];
       const continuation = evaluation.comparison.continuation;
-      const ancestor = continuation && !!main && spawnSync("git", ["merge-base", "--is-ancestor", version, main], {
+      const ancestor = (continuation || !!evaluation.comparison.only) && !!main && spawnSync("git", ["merge-base", "--is-ancestor", version, main], {
         cwd: REPO_ROOT, env: hostEnv(), stdio: "ignore", timeout: 30_000,
       }).status === 0;
-      if (main !== version && !ancestor) throw new Error(continuation
+      evaluation.comparison.mergedVersion = main === version || ancestor;
+      // A filtered sheet measures a change before it merges, so it runs from any committed version.
+      if (!evaluation.comparison.mergedVersion && !evaluation.comparison.only) throw new Error(continuation
         ? "Fetch origin/main and check out the round's first version; it must still be in main history"
         : "Compare from current origin/main, then regenerate the run sheet");
     }

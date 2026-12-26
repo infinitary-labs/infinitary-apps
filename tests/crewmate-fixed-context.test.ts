@@ -52,17 +52,18 @@ import {
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate";
 import {
   CREWMATE_BUDGET,
+  CREWMATE_WINDOW_BUDGET,
   fixedTokens as countFixed,
   overLine,
   roomAtHardLine,
+  windowTokens,
 } from "./helpers/promptBudget";
 import { intentsWithoutSentence, type ProtectedIntent } from "./helpers/protectedSentences";
 
 /**
  * The fixed part of every crewmate request: the served prompt (including the
  * per-task notes built with realistic facts, INF-9559 piece F) and the tool
- * list, counted the way the first mate's gauge counts (`fixedTokens` in
- * tests/firstmate-fixed-context.test.ts, characters / 4). Nothing measured
+ * list, counted in real tokens (`fixedTokens` in tests/helpers/promptBudget.ts). Nothing measured
  * this side (INF-411 P3, INF-416 piece J). The client's own coding tools are
  * not the app's text.
  *
@@ -558,7 +559,7 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
     const rows = RUNTIMES.flatMap((runtime) =>
       KINDS.map((kind) => {
         const systemPrompt = `${promptFor(runtime, kind)}\n${block}`;
-        const tokens = Math.ceil((systemPrompt.length + JSON.stringify(readerTools).length) / 4);
+        const tokens = countFixed({ systemPrompt, tools: readerTools });
         return { label: label(runtime, kind), tokens };
       }),
     );
@@ -737,8 +738,11 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
         // INF-2930: a prompt up to the hard line still leaves the
         // conversation the room that line leaves, less than the promised one
         // while an overrun waits for its trim.
-        expect(fits(roomAtHardLine(CREWMATE_BUDGET)), label(runtime, kind)).toBe(true);
-        const room = OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - fixedTokens(systemPrompt);
+        expect(fits(roomAtHardLine(CREWMATE_WINDOW_BUDGET)), label(runtime, kind)).toBe(true);
+        const room =
+          OLLAMA_MIN_CONTEXT -
+          LOCAL_CONTEXT_RESERVE -
+          windowTokens({ systemPrompt: servedPrompt(systemPrompt), tools });
         expect(fits(room), label(runtime, kind)).toBe(true);
         expect(fits(room + 1), label(runtime, kind)).toBe(false);
       }

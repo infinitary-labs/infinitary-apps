@@ -55,6 +55,8 @@ import {
   servedInArm,
   type ToolArm,
 } from "./toolArm.ts";
+import { ceilingReading } from "./claudeCodeCompareCeiling.ts";
+import { type Computer, computerWords, type Selection, thisComputer } from "./claudeCodeCompareChange.ts";
 import type { ComparisonReceipt } from "./claudeCodeCompareRecords.ts";
 import { type CompareCase, type MeteredPhase, checkCompareRoles, comparedSignIn, comparisonMeter } from "./claudeCodeCompareRuntime.ts";
 import { COMPARE_CLIENT_CHANGED, COMPARE_LIMITS } from "./claudeCodeCompareScore.ts";
@@ -163,6 +165,14 @@ export type Sheet = {
     cases: CompareCase[];
     design: string;
     expectedPairs: number;
+    /** The seats, tasks and repeats a filtered sheet keeps; such a sheet alone gives no verdict. */
+    only?: Selection;
+    /** Whether the version was in main's history; a change under test is not yet. */
+    mergedVersion: boolean;
+    /** What every run on this sheet is timed on. */
+    computer: Computer;
+    timing: string;
+    ceiling: ReturnType<typeof ceilingReading>;
   };
 };
 export type EvalHost = Awaited<ReturnType<typeof approvalHost>>;
@@ -228,6 +238,9 @@ export type EvaluationModule = {
     roundInput: number;
     design: string;
     expectedPairs: number;
+    only?: Selection;
+    /** Read by the launcher from the repository; the full round is refused without it. */
+    mergedVersion?: boolean;
     continuation: boolean;
   };
 };
@@ -922,6 +935,11 @@ export async function runEvaluation(
             cases: comparison.cases,
             design: comparison.design,
             expectedPairs: comparison.expectedPairs,
+            ...(comparison.only ? { only: comparison.only } : {}),
+            mergedVersion: comparison.mergedVersion ?? true,
+            computer: thisComputer(),
+            timing: `Times on this sheet compare only with runs on ${computerWords(thisComputer())}. Tokens compare across computers, since the provider counts them.`,
+            ceiling: ceilingReading(comparison.roundInput, comparison.cases.map(({ group, seat }) => ({ task: group.split("-")[0]!, seat }))),
           },
         }
       : {}),
@@ -937,7 +955,7 @@ export async function runEvaluation(
     options.live && claude
       ? claudeRoleFolders(userData, options.roles, deps.crewFolder ?? claudeCrewFolder())
       : {};
-  if (comparison && folders.builder) refusePlainAccount(folders.builder);
+  if (comparison?.cases.some(({ seat }) => seat === "plain") && folders.builder) refusePlainAccount(folders.builder);
   mkdirSync(out, { recursive: true });
   if (existsSync(join(out, "run-started.json")))
     throw new Error(

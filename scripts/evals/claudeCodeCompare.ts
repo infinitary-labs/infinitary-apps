@@ -4,6 +4,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { z } from "zod";
 import type { ApprovalCase } from "./approvalHandoff.ts";
 import { plainWords } from "./claudeCodeCompareClient.ts";
+import { selected } from "./claudeCodeCompareChange.ts";
 import type { CompareCase } from "./claudeCodeCompareRuntime.ts";
 import { COMPARE_LIMITS } from "./claudeCodeCompareScore.ts";
 import { atServedTime, drewNumberLikeId, volatile } from "./firstmateSignOff.ts";
@@ -38,10 +39,19 @@ const planSchema = z.object({
   // must still report, so no shard or seat runs another one (`comparisonClientHolds`).
   client: z.object({ executable: absolute, version: z.string().regex(/^\d+\.\d+\.\d+$/, "Name the version as x.y.z") }),
   cases: z.array(caseSchema),
+  only: z.strictObject({
+    seats: z.array(z.enum(["firstmate", "infinitary", "plain"])).min(1).optional(),
+    tasks: z.array(z.string()).min(1).optional(),
+    repeats: z.array(z.number().int().min(1)).min(1).optional(),
+  }).optional(),
   pairs: z.object({ skip: z.number().int().min(0), take: z.number().int().min(1) }).optional(),
 });
 type Task = z.infer<typeof caseSchema>;
 type Plan = z.infer<typeof planSchema>;
+/** What a task asks and how it is judged. Its folders and install caches differ between computers and are left out. */
+export function taskIdentity({ base, project, words, goal, delivery, acceptance }: Omit<Task, "acceptance"> & { acceptance: { command: string[] } }, patchSha: string): string {
+  return hash({ base, project, words, goal, delivery, command: acceptance.command, patchSha });
+}
 type Trial = { task: Task; repeat: number; seat: CompareCase["seat"]; group: string; id: string; patchSha: string };
 const repository = new URL("../../", import.meta.url);
 
@@ -59,7 +69,8 @@ export function comparisonSchedule(plan: Plan): Trial[] {
     refuseOverlap(task.acceptance.patch, [plan.root, ...list.map(({ mirror }) => mirror)]);
     return hash(readFileSync(task.acceptance.patch).toString("utf8"));
   });
-  const pairs = Array.from({ length: full ? 3 : 2 }, (_, i) => list.map((task, j) => {
+  const rounds = full ? 3 : 2;
+  const scheduled = Array.from({ length: rounds }, (_, i) => list.map((task, j) => {
     const stem = `${task.id}-${i + 1}`;
     const seats = (i + j) % 2 === 0
       ? (["firstmate", "infinitary", "plain"] as const) : (["plain", "firstmate", "infinitary"] as const);
@@ -68,6 +79,12 @@ export function comparisonSchedule(plan: Plan): Trial[] {
       id: `${stem}-${seat}`, patchSha: patches[j]!,
     }));
   })).flat();
+  const { only } = plan;
+  const unknown = [...(only?.tasks ?? []).filter((id) => !list.some((task) => task.id === id)),
+    ...(only?.repeats ?? []).filter((repeat) => repeat > rounds)];
+  if (unknown.length) throw new Error(`The round has no task or repeat ${unknown.join(", ")}`);
+  const pairs = scheduled.map((pair) => pair.filter(({ task, repeat, seat }) => selected(only, { task: task.id, repeat, seat })))
+    .filter((pair) => pair.length);
   if (plan.pairs && plan.pairs.skip + plan.pairs.take > pairs.length) throw new Error("Pair range exceeds the scheduled round");
   return (plan.pairs ? pairs.slice(plan.pairs.skip, plan.pairs.skip + plan.pairs.take) : pairs).flat();
 }
@@ -245,8 +262,9 @@ export function comparisonEvaluation(plan: Plan, manifest: string): EvaluationMo
       roundInput: plan.inputCeiling,
       design: hash({ scale: plan.scale, tasks: plan.cases.map((task) => ({ task, patch: hash(readFileSync(task.acceptance.patch).toString("utf8")) })) }),
       expectedPairs: plan.scale === "full" ? 36 : 6,
+      ...(plan.only ? { only: plan.only } : {}),
       continuation: (plan.pairs?.skip ?? 0) > 0,
-      cases: rows.map(({ group, seat, task, patchSha }) => ({ group, seat, digest: hash({ task, patchSha }) })),
+      cases: rows.map(({ group, seat, task, patchSha }) => ({ group, seat, digest: hash({ task, patchSha }), identity: taskIdentity(task, patchSha) })),
     },
     host: async (test, dir, model, protectedDirs): Promise<WorkspaceHost> => {
       const row = byId.get(test.id);

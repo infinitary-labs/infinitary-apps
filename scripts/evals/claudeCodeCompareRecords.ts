@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { EvalCall, EvalRun } from "./approvalHandoff.ts";
 import type { BackgroundWait } from "./backgroundWork.ts";
-import { type ComparisonCall, type ComparisonTrial, COMPARE_CLIENT_CHANGED, COMPARE_LIMITS, groupBy } from "./claudeCodeCompareScore.ts";
+import { type ComparisonCall, type ComparisonTrial, COMPARE_CLIENT_CHANGED, COMPARE_LIMITS, groupBy, ROUND_INPUT_LIMIT } from "./claudeCodeCompareScore.ts";
 import type { GateRequest } from "./inputGate.ts";
 import type { Sheet } from "./runner.ts";
 
@@ -13,7 +13,7 @@ type CaseReading = { ending: string; reason?: string; endedAtStory?: boolean; wa
 type GateReading = { requests: GateRequest[]; trialMs: number; totals: { overBound: number; reserved: number; closedBy?: string } };
 const interrupted = new Set([
   "provider failure", "no observed model request", "signed_out", "no_headroom", "refused",
-  "infrastructure failure", "Claude crewmate client ended", "run budget", "missing served-model evidence", "round input limit",
+  "infrastructure failure", "Claude crewmate client ended", "run budget", "missing served-model evidence", ROUND_INPUT_LIMIT,
   COMPARE_CLIENT_CHANGED,
 ]);
 const bounded = new Set(["case call limit", "model call limit", "input token limit", "trial time limit"]);
@@ -111,6 +111,7 @@ export function readComparisonTrialFiles(folder: string) {
       const calls: ComparisonCall[] = [];
       let usageComplete = true;
       let ending: ComparisonTrial["ending"] = "complete";
+      let stopped = false;
       let acceptance: ComparisonTrial["acceptance"] = "not-run";
       let wallMs = 0;
       let modelMs: number | null = 0;
@@ -129,6 +130,7 @@ export function readComparisonTrialFiles(folder: string) {
         const phaseCommands = phaseCalls.map(({ name, result }) => ({ name, refused: result !== "success" }));
         commands.push(...phaseCommands);
         if (seat.seat !== "firstmate") builderCommands.push(...phaseCommands);
+        stopped ||= info?.reason === ROUND_INPUT_LIMIT;
         if (info?.reason && bounded.has(info.reason)) ending = "capped";
         else if (ending === "complete" && (info?.ending !== "normal" || (seat.seat !== "plain" && !info.endedAtStory))) ending = "unfinished";
         if (!info || !gate) {
@@ -152,9 +154,14 @@ export function readComparisonTrialFiles(folder: string) {
         }
       }
       if (countedInput >= COMPARE_LIMITS.inputTokens || wallMs >= COMPARE_LIMITS.caseMs) ending = "capped";
-      return { task, repeat: Number(repeat), side, ending, acceptance, usageComplete, calls, wallMs, modelMs, toolMs, waitMs, firstmateMs, countedInput, notStarted, commands, builderCommands };
+      // The candidate's own grade would read as a failed task, though the round never let it finish.
+      if (stopped) { ending = "stopped"; acceptance = "not-run"; }
+      const identity = seats[0]!.identity;
+      return { task, repeat: Number(repeat), side, seats: seats.map(({ seat }) => seat), ending, acceptance,
+        ...(sheet.comparison!.computer ? { computer: sheet.comparison!.computer } : {}), ...(identity ? { identity } : {}), usageComplete, calls, wallMs, modelMs, toolMs, waitMs, firstmateMs, countedInput, notStarted, commands, builderCommands };
     });
   return { trials, version: sheet.version, clientVersion: sheet.comparison.clientVersion,
+    model: sheet.roles.builder.model, mergedVersion: sheet.comparison.mergedVersion !== false,
     design: sheet.comparison.design, expectedPairs: sheet.comparison.expectedPairs,
     account: sheet.roles.builder.accountId, countedInput: budget.counted };
 }

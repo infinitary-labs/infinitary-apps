@@ -47,7 +47,9 @@ export class BrowserFrames implements BrowserFrameServer {
     const mount =
       request.kind === "panel"
         ? await this.hosts.mounts.mountPanel(request)
-        : this.hosts.mounts.mount(request);
+        : request.kind === "card"
+          ? await this.hosts.mounts.mountCard(request)
+          : this.hosts.mounts.mount(request);
     if ("mountId" in mount) {
       const held = this.mounts.get(browserId) ?? new Set<string>();
       held.add(mount.mountId);

@@ -204,6 +204,8 @@ Removing the browser forgets its key and ends its mounts; the app's next start m
   held by that browser,
   which alone reaches them,
   and ended when its connection drops.
+  A card's code library is read, checked and put in its document first, as in the app;
+  a binary file it names is asked for on the browser's own connection (`inf:cards:library`).
 - A served document keeps the desktop's policy with each scheme address at the browser's base,
   its inline scripts' hashes made again for the addresses they now name,
   and `sandbox allow-scripts` in its policy,

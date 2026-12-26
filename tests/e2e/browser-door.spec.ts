@@ -9,6 +9,8 @@ import * as m from "@shared/i18n/messages.generated";
 import WebSocket from "ws";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { cardLibraryUrl } from "../../src/shared/cardPictures";
+import { ADDING_ENGINE, HARBOUR_LIBRARY, keptLibraryName } from "../helpers/cardLibraryFixture";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedCardMediaDirectory } from "./cardFixtures";
@@ -28,7 +30,7 @@ import { focusOn, pressKey } from "./windowKeys";
  * makes a one-use link; a Chromium that opens it on this computer pairs,
  * shows the first mate's window, answers a card with a note pointed at in it
  * and a picture, as the app does, and runs a card's own
- * script and loads its picture from a frame the door serves it, and it
+ * script, with the library and engine it names, and loads its picture from a frame the door serves it, and it
  * offers no dictation and its Settings leaves out what only the desktop
  * program does; Remove cuts it off at
  * once; another origin, an unpaired key and a removed key are each refused
@@ -40,6 +42,8 @@ const TITLE = "Choose the harbour for Friday";
 const SCRIPTED = "Read the tide table";
 const NOTE = "Only if the crane is free";
 const PICTURE_TASK = "tide-task";
+const LIBRARY = keptLibraryName(PICTURE_TASK, HARBOUR_LIBRARY, "js");
+const ENGINE = keptLibraryName(PICTURE_TASK, ADDING_ENGINE, "bin");
 const PICTURE = `${PICTURE_TASK}-${"d".repeat(32)}.png`;
 
 /** What the door answers an upgrade, before any frame: the status, or "open" when it let the socket in. */
@@ -95,15 +99,18 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
     author: "firstmate",
     meta: "firstmate",
     priority: 40,
-    body: `<p role="status">waiting</p><img src="app-frame://images/${PICTURE}" alt="The tide table"><script>document.querySelector('[role=status]').textContent = 'ran';</script>`,
+    body: `<p role="status">waiting</p><img src="app-frame://images/${PICTURE}" alt="The tide table"><script src="${cardLibraryUrl(LIBRARY.slice(0, -3), "js")}"></script><script type="application/octet-stream" id="engine" src="${cardLibraryUrl(ENGINE.slice(0, -4), "bin")}"></script><script>inf.bytes(document.getElementById("engine").getAttribute("src")).then(Harbour.start).then(function (engine) { document.querySelector("[role=status]").textContent = "ran, 2 + 3 = " + engine.add(2, 3); });</script>`,
     status: "ready",
     createdAt: Date.now(),
     actions: [{ id: "done", label: "Done", default: true }],
   });
   db.close();
-  // The home's own copy of the card's picture, where the card picture host keeps it.
+  // The home's own copies of the card's picture, library and engine, where the card picture host keeps them.
+  const kept = seedCardMediaDirectory(userDataDir, PICTURE_TASK);
+  writeFileSync(join(kept, LIBRARY), HARBOUR_LIBRARY);
+  writeFileSync(join(kept, ENGINE), ADDING_ENGINE);
   writeFileSync(
-    join(seedCardMediaDirectory(userDataDir, PICTURE_TASK), PICTURE),
+    join(kept, PICTURE),
     encodePng(48, 24, (x) => (x < 24 ? [40, 120, 200] : [230, 200, 60])),
   );
   const port = await claimedPort();
@@ -173,13 +180,13 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
     expect(carried?.notes?.map((note) => note.comment)).toEqual([NOTE]);
     expect(carried?.pictures).toHaveLength(1);
 
-    // The next card carries its own script: mounted at the door under this browser's key, it runs.
+    // The next card carries its own script, a library and an engine: mounted at the door under this browser's key, they run.
     await expect(shownCard(tab, SCRIPTED)).toBeVisible();
     await expect(cardBodyElement(tab, SCRIPTED)).toHaveAttribute(
       "src",
       new RegExp(`^${origin}/frame/[A-Za-z0-9_-]{32}/card-[0-9a-f-]{36}/$`),
     );
-    await expect(cardBody(tab, SCRIPTED).getByRole("status")).toHaveText("ran", {
+    await expect(cardBody(tab, SCRIPTED).getByRole("status")).toHaveText("ran, 2 + 3 = 5", {
       timeout: 20_000,
     });
     // Its picture loads from the door under the same key (the review's frame-pictures-journey).

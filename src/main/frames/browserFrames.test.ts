@@ -2,8 +2,10 @@ import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { HARBOUR_LIBRARY, keptLibraryName } from "../../../tests/helpers/cardLibraryFixture";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { BrowserFrames } from "./browserFrames";
+import { readCardLibrary } from "./cardLibraries";
 import { FrameMountRegistry } from "./frameMounts";
 
 // The captain's choice on the browser door's review (2026-12-22): show pictures, scripted
@@ -11,13 +13,15 @@ import { FrameMountRegistry } from "./frameMounts";
 
 const ORIGIN = "http://localhost:47624";
 const PICTURE = "t1-0123456789abcdef0123456789abcdef";
+const LIBRARY = keptLibraryName("t1", HARBOUR_LIBRARY, "js");
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 
 function frames() {
   const root = scratchDir("browser-frames");
   mkdirSync(join(root, "t1", "cards"), { recursive: true });
   writeFileSync(join(root, "t1", "cards", `${PICTURE}.png`), PNG);
-  const mounts = new FrameMountRegistry();
+  writeFileSync(join(root, "t1", "cards", LIBRARY), HARBOUR_LIBRARY);
+  const mounts = new FrameMountRegistry({ library: (name) => readCardLibrary({ root }, name) });
   const served = new BrowserFrames(() => ({ mounts, fonts: {}, pictures: () => ({ root }) }));
   return { served, mounts };
 }
@@ -100,6 +104,23 @@ describe("BrowserFrames", () => {
         [`${at}builtin/now/panel.mjs`]: lib["builtin/now/panel.mjs"],
       },
     });
+  });
+
+  // INF-17658 lets a card bring its own library; the approved plan gives a browser the same window.
+  it("serves a card the library it names, whole and pinned", async () => {
+    const { served } = frames();
+    const key = served.keyOf("browser-a");
+    const mount = await served.mount("browser-a", {
+      ...card,
+      template: { html: `<script src="app-frame://code/${LIBRARY}"></script>` },
+    });
+    if (!("mountId" in mount)) throw new Error(`refused: ${mount.refused}`);
+    const answer = await served.answer(`/frame/${key}/card-${mount.mountId}/`, ORIGIN);
+    const html = (await answer?.text()) ?? "";
+    const block = /<script type="application\/json">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    const library = JSON.parse(block ?? '""') as string;
+    expect(library).toContain(HARBOUR_LIBRARY.slice('"use strict";'.length));
+    expect(answer?.headers.get("content-security-policy")).toContain(`'${hash(library)}'`);
   });
 
   it("serves a card's picture unchanged under the key", async () => {

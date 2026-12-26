@@ -1,9 +1,6 @@
-import { EventEmitter } from "node:events";
 import { FRAME_REFUSAL } from "@shared/connection";
 import { PROTOCOL_VERSION } from "@shared/protocolVersion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { WebSocket } from "ws";
-import { Outbox } from "../core/connection/outbox";
 import { readStaged, StagedTexts } from "../core/connection/stagedText";
 import { DoorLink } from "./doorLink";
 import { HomePages } from "./homePages";
@@ -243,33 +240,16 @@ describe("a call's voice while a long list is on its way to a paired browser", (
   it("is heard at once, and the list comes whole", async () => {
     const heard: [string, unknown][] = [];
     const { socket } = await connected([], (channel, payload) => heard.push([channel, payload]));
-    // The first mate's own outbox cuts the frames, and waits for each answer as on a slow link.
-    const pings: string[] = [];
-    const wire = Object.assign(new EventEmitter(), {
-      readyState: 1,
-      send: (data: Buffer) => socket.onmessage?.({ data: data.toString("utf8") }),
-      ping: (name: string) => pings.push(name),
-    });
-    const out = new Outbox(wire as unknown as WebSocket, {
-      pieceBytes: 64,
-      aheadTrips: 2,
-      aheadBytes: 64,
-    });
-    out.parts = true;
-    out.callsBetween = true;
     const voice = { kind: "audio", callId: "call-1", pcm: "AAAA" };
-    const cards = [{ title: "Move the launch to Friday? é", body: "tide\n".repeat(80) }];
-    out.send(
-      JSON.stringify({ t: "push", seq: 8, channel: "inf:cards", payload: cards }),
-      undefined,
-      { seq: 8, channel: "inf:cards", spelling: "inf" },
-    );
-    out.send(
-      JSON.stringify({ t: "live", channel: "inf:call:live", payload: voice }),
-      undefined,
-      "call",
-    );
-    for (let name = pings.shift(); name; name = pings.shift()) wire.emit("pong", Buffer.from(name));
+    const cards = [{ title: "Move the launch to Friday?", body: "The café opens at 9.\n" }];
+    const list = JSON.stringify({ t: "push", seq: 8, channel: "inf:cards", payload: cards });
+    const call = JSON.stringify({ t: "live", channel: "inf:call:live", payload: voice });
+    const say = (data: string) => socket.onmessage?.({ data });
+    say(JSON.stringify({ t: "parts", bytes: new TextEncoder().encode(list).length }));
+    say(list.slice(0, 40));
+    say(`\n${call}`);
+    expect(heard).toEqual([["inf:call:live", voice]]);
+    say(list.slice(40));
     expect(socket.closed).toBe(false);
     expect(heard).toEqual([
       ["inf:call:live", voice],

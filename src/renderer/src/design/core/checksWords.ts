@@ -1,9 +1,4 @@
-import {
-  type ChecksSpan,
-  checksLength,
-  checksRestSaid,
-  checksRestWords,
-} from "@shared/checksSpan";
+import { type ChecksSpan, checksLength, checksRestSaid, checksRestWords } from "@shared/checksSpan";
 import { formatNumber, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { wordSentence } from "@shared/i18n/said";

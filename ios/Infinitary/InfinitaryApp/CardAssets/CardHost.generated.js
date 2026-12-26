@@ -334716,42 +334716,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${checks} in ${duration2}`;
   }
-  function uiTaskFactsChecksRead(input2) {
-    const read = input2.read;
-    switch (currentLanguage()) {
-      case "ar":
-        return `القراءة ${read}`;
-      case "cs":
-        return `Načteno ${read}`;
-      case "de":
-        return `Gelesen ${read}`;
-      case "es":
-        return `Lectura ${read}`;
-      case "fr":
-        return `Lecture ${read}`;
-      case "ja":
-        return `取得 ${read}`;
-      case "ko":
-        return `${read} 읽음`;
-      case "pl":
-        return `Odczyt ${read}`;
-      case "pt-BR":
-        return `Leitura ${read}`;
-      case "ru":
-        return `Прочитано ${read}`;
-      case "vi":
-        return `Đọc ${read}`;
-      case "zh-Hans":
-        return `${read} 读取`;
-      case "zh-Hant":
-        return `${read} 讀取`;
-      case "en-XA":
-        return `[Ŕéáð ${read} ~~]`;
-      case "ar-XB":
-        return `‮Read ‬${read}`;
-    }
-    return `Read ${read}`;
-  }
   function uiTaskFactsChecksStarted(input2) {
     const started = input2.started;
     switch (currentLanguage()) {
@@ -334787,43 +334751,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Started ‬${started}`;
     }
     return `Started ${started}`;
-  }
-  function uiTaskFactsChecksStartedRead(input2) {
-    const read = input2.read;
-    const started = input2.started;
-    switch (currentLanguage()) {
-      case "ar":
-        return `البدء ${started} · القراءة ${read}`;
-      case "cs":
-        return `Začátek ${started} · načteno ${read}`;
-      case "de":
-        return `Gestartet ${started} · gelesen ${read}`;
-      case "es":
-        return `Inicio ${started} · lectura ${read}`;
-      case "fr":
-        return `Début ${started} · lecture ${read}`;
-      case "ja":
-        return `開始 ${started} · 取得 ${read}`;
-      case "ko":
-        return `${started} 시작 · ${read} 읽음`;
-      case "pl":
-        return `Start ${started} · odczyt ${read}`;
-      case "pt-BR":
-        return `Início ${started} · leitura ${read}`;
-      case "ru":
-        return `Начало ${started} · прочитано ${read}`;
-      case "vi":
-        return `Bắt đầu ${started} · đọc ${read}`;
-      case "zh-Hans":
-        return `${started} 开始 · ${read} 读取`;
-      case "zh-Hant":
-        return `${started} 開始 · ${read} 讀取`;
-      case "en-XA":
-        return `[Šţáŕţéð ${started} · ŕéáð ${read} ~~~~~~]`;
-      case "ar-XB":
-        return `‮Started ‬${started}‮ · read ‬${read}`;
-    }
-    return `Started ${started} · read ${read}`;
   }
   function uiTaskFactsDifficulty() {
     switch (currentLanguage()) {
@@ -355647,9 +355574,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsChecksAfter,
     uiTaskFactsChecksFor,
     uiTaskFactsChecksIn,
-    uiTaskFactsChecksRead,
     uiTaskFactsChecksStarted,
-    uiTaskFactsChecksStartedRead,
     uiTaskFactsDifficulty,
     uiTaskFactsFoldedDone,
     uiTaskFactsFoldedMore,
@@ -364486,9 +364411,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsChecksAfter": ["checks", "duration"],
     "uiTaskFactsChecksFor": ["checks", "duration"],
     "uiTaskFactsChecksIn": ["checks", "duration"],
-    "uiTaskFactsChecksRead": ["read"],
     "uiTaskFactsChecksStarted": ["started"],
-    "uiTaskFactsChecksStartedRead": ["read", "started"],
     "uiTaskFactsDifficulty": [],
     "uiTaskFactsFoldedDone": ["count"],
     "uiTaskFactsFoldedMore": ["count"],

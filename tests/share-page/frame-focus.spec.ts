@@ -57,6 +57,13 @@ const HOSTILE = `<label>Name <input></label><script>
     const stayBusy = () => {
       for (const until = performance.now() + 2500; performance.now() < until; );
     };
+    if (data === "take again and again") {
+      for (let handed = 0; handed < 5; handed++) {
+        take();
+        parent.frames[0].focus();
+      }
+      take();
+    }
     if (data === "take and stay busy") {
       take();
       stayBusy();
@@ -367,3 +374,17 @@ for (const delay of [2, 3, 5])
     await focused(page).not.toBe("other");
     expect(await link(page, "other")).toBe("other refused");
   });
+
+test("a Tab into a frame vouches for no other that takes focus from it again and again", async ({
+  page,
+}) => {
+  await page.locator("#message").click();
+  await page.keyboard.press("Tab");
+  await focused(page).toBe("card");
+  await page.keyboard.type("noon");
+  await tell(page, "other", "take again and again");
+  await page.keyboard.type("tide");
+  expect(await link(page, "other")).toBe("other refused");
+  await focused(page).toBe("card");
+  expect(await link(page, "card")).toBe("card opened");
+});

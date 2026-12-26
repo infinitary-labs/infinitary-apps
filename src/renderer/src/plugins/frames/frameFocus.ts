@@ -9,6 +9,7 @@ import {
   askPresses,
   frameAdmitted,
   holdsAdmittedFocus,
+  keepTabMove,
   provesFocus,
 } from "./framePress";
 import { GESTURE_FOCUS_FRAMES } from "./gestureFocusFrames";
@@ -156,7 +157,11 @@ export function focusFrame(frame: HTMLIFrameElement | null): void {
  * nothing.
  */
 export function giveBackFrom(frame: HTMLIFrameElement, holder: HTMLElement | null): void {
-  if (holder instanceof HTMLIFrameElement ? giveClickedFocusBack(holder) : giveFocusBack(holder))
+  if (
+    holder instanceof HTMLIFrameElement
+      ? keepTabMove(() => giveClickedFocusBack(holder))
+      : giveFocusBack(holder)
+  )
     return;
   // The page may still name the frame it last put focus on itself, and only that one lets go.
   const named = document.activeElement;

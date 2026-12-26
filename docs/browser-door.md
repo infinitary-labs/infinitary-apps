@@ -253,7 +253,7 @@ It says there too when its window gains and loses focus, because Chromium goes o
 
 - The window's own move is a `focus()` on the frame element, from wherever in the window it comes, and says itself that it was one: Firefox tells the page nothing of it.
 - A Tab never says where it went.
-  When a frame gained focus and lost it again since the Tab, the Tab went there, and the frame that has focus now took it.
+  The first frame that gained focus since the Tab is the one it went to, and a frame that has focus after it took it.
 - A Tab that stays in the page, or in the frame it was pressed in, has made its move.
 - Each word carries the time of the press, Tab or focus it tells of, because a busy frame says it late: a press from before focus moved on explains nothing.
 - Firefox names the frame only a moment after the page heard its window lose focus, so the window looks again then.

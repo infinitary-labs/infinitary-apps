@@ -736,6 +736,123 @@ const TWO_TABS: Act[] = [
   },
 ];
 
+/** Long after a Tab into a frame: another card takes focus, hands it back and takes it again, in one task. */
+const takesAgain = (at: 0 | 1): Act[] => [
+  act(at === 0 ? "press the message box" : "press in the card"),
+  act("Tab on"),
+  act("wait 6 seconds"),
+  act("type a key"),
+  {
+    name: "another card takes focus three times, handing it back between",
+    run: ({ frames }) => {
+      const other = frames[2];
+      for (const to of [other, frames[at], other, frames[at]]) page.move(to, "inside");
+      takeNext(other);
+    },
+    means: (held, { frames }) => {
+      held.takers.add(frames[2]);
+    },
+  },
+];
+/** The same at once, and the card says its Tab only after all that. */
+const TAKEN_BEFORE_THE_TAB_IS_SAID: Act[] = [
+  pressIt,
+  {
+    name: "Tab from the card to the panel, and another card takes focus six times, all before the card says the Tab",
+    run: ({ frames: [card, panel, other] }) => {
+      card.port.say("kept", 4);
+      card.port.say("tab", 1);
+      page.move(panel, "inside");
+      vi.advanceTimersByTime(1);
+      for (let handed = 0; handed < 5; handed++) {
+        page.move(other, "inside");
+        page.move(panel, "inside");
+      }
+      takeNext(other);
+    },
+    means: (held, { frames }) => {
+      held.by = frames[1];
+      held.takers.add(frames[2]);
+    },
+  },
+];
+/** Each word that comes names an earlier frame than the last did. */
+const LATEST_SAYS_FIRST: Act[] = [
+  {
+    name: "Tab from the message box to the card, the panel takes focus, then another card; they say so in the opposite order",
+    run: ({ frames: [card, panel, other] }) => {
+      pageKey("Tab");
+      card.port.say("kept", 6);
+      panel.port.say("kept", 3);
+      // The page is stalled: time passes and it hears nothing.
+      const later = () => vi.setSystemTime(Date.now() + 1);
+      page.move(card, "inside");
+      later();
+      page.move(panel, "inside");
+      later();
+      takeNext(other);
+    },
+    means: (held, { frames }) => {
+      held.by = frames[0];
+      held.takers.add(frames[2]);
+    },
+  },
+];
+const PASSED_ON: Act[] = [
+  {
+    name: "Tab from the message box to the card, another card takes focus and passes it to the panel, the card's words last",
+    run: ({ frames: [card, panel, other] }) => {
+      card.port.say("kept", 4);
+      pageKey("Tab");
+      page.move(card, "inside");
+      vi.advanceTimersByTime(1);
+      takeNext(other);
+      page.move(panel, "inside");
+    },
+    means: (held, { frames }) => {
+      held.by = frames[0];
+      held.takers.add(frames[2]);
+    },
+  },
+];
+const PASSED_BACK: Act[] = [
+  pressIt,
+  {
+    name: "Tab from the card to the panel, another card takes focus and passes it to the card, the panel's words last",
+    run: ({ frames: [card, panel, other] }) => {
+      panel.port.say("kept", 9);
+      card.port.say("tab", 1);
+      page.move(panel, "inside");
+      vi.setSystemTime(Date.now() + 1);
+      takeNext(other);
+      vi.advanceTimersByTime(1);
+      page.move(card, "inside");
+    },
+    means: (held, { frames }) => {
+      held.by = frames[1];
+      held.takers.add(frames[2]);
+    },
+  },
+];
+/** Chromium goes on naming the card here. */
+const LEFT_CARD_COUNTS: Act[] = [
+  act("the window moves focus into the card"),
+  {
+    name: "Tab from the card to the panel, and another card takes focus and says so before the panel says it lost it",
+    run: ({ frames: [card, panel, other] }) => {
+      card.port.say("tab", 1);
+      page.move(panel, "inside");
+      panel.port.say("kept", 3);
+      takeNext(other);
+    },
+    means: (held, { frames }) => {
+      held.by = frames[1];
+      held.takers.add(frames[2]);
+    },
+  },
+  pressIt,
+];
+
 let entry: typeof import("./frameEntry");
 let focus: typeof import("./frameFocus");
 let activation: typeof import("./frameActivation");
@@ -876,6 +993,13 @@ it.each(BROWSERS)(
       THIRD_THEN_PRESS,
       TAB_WHILE_MISNAMED,
       TWO_TABS,
+      takesAgain(0),
+      takesAgain(1),
+      TAKEN_BEFORE_THE_TAB_IS_SAID,
+      LATEST_SAYS_FIRST,
+      PASSED_ON,
+      PASSED_BACK,
+      LEFT_CARD_COUNTS,
       ROUND_BY_TAB,
       PRESS_BESIDE,
     ]) {

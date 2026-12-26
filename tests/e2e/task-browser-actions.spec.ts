@@ -2,12 +2,13 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type TestInfo, test } from "@playwright/test";
 import type { CrewmateBrowser, TaskBrowsers } from "../../src/core/browser/taskBrowsers";
-import { TASK_BROWSER_PAGE } from "../../src/shared/taskBrowser";
+import { TASK_BROWSER_PAGE, taskBrowserPlaceSchema } from "../../src/shared/taskBrowser";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { closeSite, pageSays } from "./taskBrowser";
+import { type Rect, within } from "./layout";
+import { closeSite, onPage, pageSays } from "./taskBrowser";
 
 const SITE = `<!doctype html><title>Browser actions</title>
 <style>body{font:20px sans-serif;padding:24px}button,input{font:inherit}#menu{display:none}#hover:hover+#menu{display:block}#source,#target{display:inline-block;padding:30px;border:2px solid;margin:20px}#pad{height:1800px}</style>
@@ -38,10 +39,7 @@ onmouseup=()=>{if(from<0)return;cancelAnimationFrame(next);put.textContent='${na
 // This journey exercises the real core delegate and Electron host inside the
 // hermetic launcher, not a stand-in. The small bundle is test-only and gives
 // the test no new production IPC or model tool.
-test("guarded browser actions use real input and photograph one element", async ({
-  browserName,
-}, info) => {
-  void browserName;
+async function actionsJourney(deviceScaleFactor: number, info: TestInfo): Promise<void> {
   test.setTimeout(120_000);
   const dir = scratchDir("infinitary-browser-actions-");
   const require = createRequire(import.meta.url);
@@ -78,7 +76,7 @@ test("guarded browser actions use real input and photograph one element", async 
   if (!address || typeof address === "string") throw new Error("no site address");
   port = address.port;
   const url = `http://127.0.0.1:${port}/`;
-  const launched = await launchApp();
+  const launched = await launchApp({ deviceScaleFactor });
   const transcript: string[] = [];
   const evidence = process.env.FM_ACTION_EVIDENCE ?? info.outputPath("pictures");
   try {
@@ -145,6 +143,31 @@ test("guarded browser actions use real input and photograph one element", async 
     const bottom = (await call("act", { action: "scroll", direction: "bottom" })).text;
     expect(bottom).toContain("End of page");
     expect(bottom).not.toContain('button "Show menu"');
+    // The lines agree with the page itself: it is at its end, and Point at's box
+    // for the button is where the page draws it.
+    const end = (await onPage(
+      launched.app,
+      url,
+      `(() => {
+        const { x, y, width, height } = document.getElementById("bottom").getBoundingClientRect();
+        const root = document.documentElement;
+        return { atEnd: scrollY + innerHeight >= root.scrollHeight - 1, box: { x, y, width, height } };
+      })()`,
+    )) as { atEnd: boolean; box: Rect };
+    expect(end.atEnd).toBe(true);
+    const named = await launched.app.evaluate(() =>
+      (globalThis as typeof globalThis & { __actionProbe: TaskBrowsers }).__actionProbe.places(
+        "actions",
+      ),
+    );
+    // `within` passes a side it cannot compare, so a place missing a coordinate is refused here.
+    const button = taskBrowserPlaceSchema.parse(
+      named.ok ? named.places.find((place) => place.name === "End of page") : undefined,
+    );
+    // Point at rounds each edge to a whole pixel, which is the half pixel
+    // `within` allows, so each box lies inside the other.
+    expect(within(button, end.box)).toEqual([]);
+    expect(within(end.box, button)).toEqual([]);
     await call("capture", { name: "bottom-after" });
     const top = (await call("act", { action: "scroll", direction: "top" })).text;
     expect(top).toContain('button "Show menu"');
@@ -208,4 +231,15 @@ test("guarded browser actions use real input and photograph one element", async 
     await launched.close();
     await closeSite(server);
   }
-});
+}
+
+// Edge scrolls and what a snapshot measures are in the display's own pixels,
+// so the journey runs at 1x and with 2x forced, whatever this computer draws at.
+for (const scale of [1, 2]) {
+  test(`guarded browser actions use real input and photograph one element at ${scale}x`, async ({
+    browserName,
+  }, info) => {
+    void browserName;
+    await actionsJourney(scale, info);
+  });
+}

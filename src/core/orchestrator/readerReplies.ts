@@ -62,8 +62,7 @@ export function replyMark(cardId: string): (words: string) => string {
  * one reminder (`withReaderDataReminder`). Any other card's reply is as typed.
  */
 export function servedReplyLine(tasks: ReplyOrigins, card: ReplyCard, reply: CardReply): string {
-  if (!readerWroteCard(tasks, card))
-    return cardReplyText(reply.text, reply.notes, reply.answers);
+  if (!readerWroteCard(tasks, card)) return cardReplyText(reply.text, reply.notes, reply.answers);
   return markedReply(reply, replyMark(card.id));
 }
 

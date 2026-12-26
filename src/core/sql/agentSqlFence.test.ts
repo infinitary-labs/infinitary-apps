@@ -312,8 +312,7 @@ function buildRecord(seed: number): Built {
       priority: 30,
       title,
       meta: author,
-      body:
-        author === "host" ? `<ul><li>${words()}</li></ul>` : `<p>${words()}</p>`,
+      body: author === "host" ? `<ul><li>${words()}</li></ul>` : `<p>${words()}</p>`,
       actions: [
         { id: actionIds[0] ?? "go", label: first, variant: "primary" },
         { id: "later", label: second, variant: "ghost" },

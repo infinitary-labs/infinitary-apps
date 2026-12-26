@@ -81,6 +81,17 @@ test("someone else's own story opens in a fold on their merge card, pictures and
     await expect(card).toBeVisible({ timeout: 45_000 });
     const frame = cardBody(page, CONTRIBUTOR_REVIEW_TITLE);
     await expect(factsStrip(frame).cell("review")).toBeVisible();
+    // The facts strip shows before the card has finished growing to its body: until then the body
+    // scrolls, and the height read below is short of the closed card's own.
+    await expect
+      .poll(
+        () =>
+          card
+            .locator("[data-card-body]")
+            .evaluate((body) => body.scrollHeight - body.clientHeight),
+        { message: "the closed card has room for its whole body" },
+      )
+      .toBe(0);
     await regionShot(card, test.info().outputPath("evidence/their-story-closed.png"));
     const height = async () => Math.round((await card.boundingBox())?.height ?? 0);
     const closed = await height();

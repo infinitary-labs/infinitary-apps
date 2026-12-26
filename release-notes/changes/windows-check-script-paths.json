@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "windows-check-script-paths",
+      "reason": "Internal: the release-notes and phone-conversation project checks now read file names with the platform's separator and give the phone fixture's kept folder one spelling on every computer, so they pass on a Windows checkout; nothing a person sees in the app changes."
+    }
+  ]
+}

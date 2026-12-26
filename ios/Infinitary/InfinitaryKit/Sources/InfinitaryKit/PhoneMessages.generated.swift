@@ -2266,7 +2266,11 @@ public enum PhoneMessages {
     public static func `devicesTerminalControlOnly`(`here`: String) -> String { PhoneWords.format("devicesTerminalControlOnly", [`here`]) }
     public static func `devicesTerminalJoinNotSaved`(`here`: String, `home`: String) -> String { PhoneWords.format("devicesTerminalJoinNotSaved", [`here`, `home`]) }
     public static func `devicesTerminalJoinedControlOnly`(`here`: String, `home`: String) -> String { PhoneWords.format("devicesTerminalJoinedControlOnly", [`here`, `home`]) }
+    public static func `devicesTerminalStartHeld`() -> String { PhoneWords.format("devicesTerminalStartHeld", []) }
+    public static func `devicesTerminalWorkHeld`(`home`: String) -> String { PhoneWords.format("devicesTerminalWorkHeld", [`home`]) }
+    public static func `devicesTerminalWorkHeldNext`() -> String { PhoneWords.format("devicesTerminalWorkHeldNext", []) }
     public static func `devicesTerminalWorkOnly`() -> String { PhoneWords.format("devicesTerminalWorkOnly", []) }
+    public static func `devicesTerminalWorkStarting`(`home`: String) -> String { PhoneWords.format("devicesTerminalWorkStarting", [`home`]) }
     public static func `devicesUpdateApp`() -> String { PhoneWords.format("devicesUpdateApp", []) }
     public static func `devicesUpdateAppNamed`(`device`: String) -> String { PhoneWords.format("devicesUpdateAppNamed", [`device`]) }
     public static func `devicesUpdateLater`() -> String { PhoneWords.format("devicesUpdateLater", []) }
@@ -7094,6 +7098,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesWorkNewerWork`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNewerWork", [`device`]) }
     public static func `settingsDevicesWorkNoBackground`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNoBackground", [`device`]) }
     public static func `settingsDevicesWorkNotReached`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNotReached", [`device`]) }
+    public static func `settingsDevicesWorkNotStarted`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNotStarted", [`device`]) }
     public static func `settingsDevicesWorkOffAsk`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkOffAsk", [`device`]) }
     public static func `settingsDevicesWorkOffProjects`(`home`: String, `projects`: String) -> String { PhoneWords.format("settingsDevicesWorkOffProjects", [`home`, `projects`]) }
     public static func `settingsDevicesWorkOtherEntry`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkOtherEntry", [`device`]) }
@@ -10034,6 +10039,7 @@ public enum PhoneMessages {
     public static func `viewWorkNoBackground`(`home`: String) -> String { PhoneWords.format("viewWorkNoBackground", [`home`]) }
     public static func `viewWorkNotNow`() -> String { PhoneWords.format("viewWorkNotNow", []) }
     public static func `viewWorkNotReached`(`home`: String) -> String { PhoneWords.format("viewWorkNotReached", [`home`]) }
+    public static func `viewWorkNotStarted`(`home`: String) -> String { PhoneWords.format("viewWorkNotStarted", [`home`]) }
     public static func `viewWorkOtherEntry`(`home`: String) -> String { PhoneWords.format("viewWorkOtherEntry", [`home`]) }
     public static func `viewWorkOtherHome`(`home`: String) -> String { PhoneWords.format("viewWorkOtherHome", [`home`]) }
     public static func `viewWorkRemovalUnfinished`(`home`: String) -> String { PhoneWords.format("viewWorkRemovalUnfinished", [`home`]) }
@@ -12379,7 +12385,11 @@ extension PhoneWords {
         "devicesTerminalControlOnly": ["here"],
         "devicesTerminalJoinNotSaved": ["here", "home"],
         "devicesTerminalJoinedControlOnly": ["here", "home"],
+        "devicesTerminalStartHeld": [],
+        "devicesTerminalWorkHeld": ["home"],
+        "devicesTerminalWorkHeldNext": [],
         "devicesTerminalWorkOnly": [],
+        "devicesTerminalWorkStarting": ["home"],
         "devicesUpdateApp": [],
         "devicesUpdateAppNamed": ["device"],
         "devicesUpdateLater": [],
@@ -17207,6 +17217,7 @@ extension PhoneWords {
         "settingsDevicesWorkNewerWork": ["device"],
         "settingsDevicesWorkNoBackground": ["device"],
         "settingsDevicesWorkNotReached": ["device"],
+        "settingsDevicesWorkNotStarted": ["device"],
         "settingsDevicesWorkOffAsk": ["device"],
         "settingsDevicesWorkOffProjects": ["home", "projects"],
         "settingsDevicesWorkOtherEntry": ["device"],
@@ -20147,6 +20158,7 @@ extension PhoneWords {
         "viewWorkNoBackground": ["home"],
         "viewWorkNotNow": [],
         "viewWorkNotReached": ["home"],
+        "viewWorkNotStarted": ["home"],
         "viewWorkOtherEntry": ["home"],
         "viewWorkOtherHome": ["home"],
         "viewWorkRemovalUnfinished": ["home"],

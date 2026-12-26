@@ -57,6 +57,15 @@ describe("the work notice", () => {
     );
   });
 
+  // Outside request #2404: the notice said the work ran in the background, or blamed macOS.
+  it("says Windows has not started the work, with a way on", () => {
+    expect(
+      workSetupNoticeText({ ...VIEW, workSetup: { state: "blocked", reason: "not-started" } }),
+    ).toBe(
+      "This computer does not run work for MacBook Pro yet: Windows has not started it. Try again, or restart this computer and sign in.",
+    );
+  });
+
   it("shows nothing while the work starts or runs, or on this computer's own first mate", () => {
     expect(workSetupNoticeText(VIEW)).toBeNull();
     expect(workSetupNoticeText({ ...VIEW, workSetup: { state: "starting" } })).toBeNull();

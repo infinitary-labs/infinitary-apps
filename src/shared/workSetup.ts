@@ -22,6 +22,8 @@ import { z } from "zod";
  * - `newer-work`: a newer Infinitary saved this user's work here, which the
  *   app there cannot read and leaves as it is (docs/helper.md, "Saved by a
  *   newer Infinitary");
+ * - `not-started`: Windows has not started the work, and the app could not
+ *   start it itself (docs/helper/a-start-windows-holds-back.md);
  * - `local-network`: the work runs, and its home finds it dials on the local
  *   network, where macOS holds a background program's dial until someone at
  *   that Mac allows it (docs/devices.md, "Held on the local network");
@@ -40,6 +42,7 @@ export const workSetupReasonSchema = z.enum([
   "background-off",
   "no-background",
   "newer-work",
+  "not-started",
   "local-network",
   "not-reached",
 ]);

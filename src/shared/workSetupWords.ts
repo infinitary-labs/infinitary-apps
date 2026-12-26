@@ -28,6 +28,8 @@ export function workSetupWords(
       return m.settingsDevicesWorkNoBackground(words);
     case "newer-work":
       return m.settingsDevicesWorkNewerWork(words);
+    case "not-started":
+      return m.settingsDevicesWorkNotStarted(words);
     default:
       return m.settingsDevicesWorkNotReached(words);
   }

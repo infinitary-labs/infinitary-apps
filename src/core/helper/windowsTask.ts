@@ -15,6 +15,7 @@ import { hostEnv } from "../hostEnv";
 import { ownInterval, type Repeat } from "../restClock";
 import { encodedCommand, windowsPowerShell, windowsPowerShellEnv } from "../storage/ownerOnly";
 import type { Launchctl, Launcher } from "./serviceLifecycle";
+import type { HeldStarts } from "./windowsHeldTask";
 
 /**
  * The command's start entry on Windows (docs/run.md, "On Windows"; INF-4243's
@@ -43,9 +44,11 @@ import type { Launchctl, Launcher } from "./serviceLifecycle";
  * `schtasks.exe`, asked as `launchctl` is: its arguments, then what it
  * answered; with `lookup`, Task Scheduler's own answer for one task, which
  * `schtasks.exe` cannot give, since it fails alike for a task it does not
- * hold and one it will not show, in words that follow the system's language.
+ * hold and one it will not show, in words that follow the system's language;
+ * with `held`, what tells a start Windows holds back and gets the work going
+ * then (./windowsHeldTask.ts).
  */
-export type Schtasks = Launchctl & { lookup?: TaskLookup };
+export type Schtasks = Launchctl & { lookup?: TaskLookup; held?: HeldStarts };
 
 /**
  * One task in Task Scheduler's root folder, as Task Scheduler itself answers
@@ -366,7 +369,10 @@ export async function markLegacyWorkTask(
   }
 }
 
-/** Asks Task Scheduler to start the task now: true once it took the request. */
+/**
+ * Asks Task Scheduler to start the task now: true once it took the request,
+ * which it also does for a start it then holds back (./windowsHeldTask.ts).
+ */
 export async function startRunTask(schtasks: Schtasks, label: string): Promise<boolean> {
   return (await schtasks(["/Run", "/TN", label])).ok;
 }

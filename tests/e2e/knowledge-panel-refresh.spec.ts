@@ -116,6 +116,10 @@ test("a collapsed panel paused past the watchdog still shows new knowledge, and 
     const activityBefore = await activityWords.innerText();
     await waitForFirstmateIdle(page);
 
+    // A collapsed panel's page is let go once the window rests for
+    // `PANEL_LET_GO_MS`; this touch starts that rest over, so a slow start
+    // before it cannot end the pages during the pause.
+    await page.mouse.move(10, 10);
     const knowledgePid = await pagePid(app, page, "knowledge");
     const activityPid = await pagePid(app, page, "activity");
     await Promise.all([pauseProcess(knowledgePid), pauseProcess(activityPid)]);

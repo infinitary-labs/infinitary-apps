@@ -42,8 +42,12 @@ export type CallLine = {
   after: number;
   answer?: unknown;
   error?: string;
-  /** A report's words, which a restart here gives its turn again. */
-  report?: { text: string; summary?: string; declared?: unknown };
+  /**
+   * A report's words, which a restart here gives its turn again, and the review verdict its
+   * crewmate knew when it made it (`TaskRuntime.explicitHeard`): null for none. A line kept
+   * before `heard` was kept has none, and is replayed as knowing none.
+   */
+  report?: { text: string; summary?: string; declared?: unknown; heard?: number | null };
 };
 
 const keptStateSchema = z.object({
@@ -83,7 +87,12 @@ const callLineSchema = z.object({
   answer: z.unknown().optional(),
   error: z.string().optional(),
   report: z
-    .object({ text: z.string(), summary: z.string().optional(), declared: z.unknown().optional() })
+    .object({
+      text: z.string(),
+      summary: z.string().optional(),
+      declared: z.unknown().optional(),
+      heard: z.number().nullable().optional(),
+    })
     .optional(),
 });
 
@@ -507,10 +516,14 @@ async function callLineAt(kept: KeptCall): Promise<CallLine | undefined> {
   return callLineOf(await lineAt(kept.in.file, kept));
 }
 
-/** The words of a report, kept with its answer so a restart here gives its turn them again. */
+/**
+ * The words of a report, kept with its answer so a restart here gives its turn them again, with
+ * the verdict its crewmate knew as it made them (`heard`, read once the report was taken).
+ */
 export function reportOf(
   channel: WorkInvokeChannel,
   request: unknown,
+  heard: () => number | undefined,
 ): Pick<CallLine, "report"> | Record<string, never> {
   if (channel !== "inf:work:report") return {};
   const { text, summary, declared } = request as InvokeRequest<"inf:work:report">[0];
@@ -519,6 +532,7 @@ export function reportOf(
       text,
       ...(summary !== undefined ? { summary } : {}),
       ...(declared !== undefined ? { declared } : {}),
+      heard: heard() ?? null,
     },
   };
 }

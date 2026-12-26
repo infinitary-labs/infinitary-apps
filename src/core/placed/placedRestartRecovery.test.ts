@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fenced } from "@shared/outsideData";
 import type { QuotaSnapshotView } from "@shared/quota";
@@ -7,10 +7,13 @@ import { piStubRuntime } from "../../../tests/helpers/piStubRuntime";
 import type { PlacedHome } from "../../../tests/helpers/placedHome";
 import { row, snapshot } from "../../../tests/helpers/placedWorkRecord";
 import {
+  adoptHere,
   api,
   CODEX_MEDIUM_STARTER,
+  commit,
   computerAccount,
   gate,
+  gitProject,
   MODEL,
   model,
   OTHER_MODEL,
@@ -24,6 +27,7 @@ import {
 import { DeviceOutOfReachError } from "../connection/connection";
 import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { backlogLeftLine } from "../orchestrator/hostOps";
+import { REVIEW_NEW_HEAD_NEXT } from "../orchestrator/reportWakes";
 import { restartStanding, rowsWithStanding } from "../orchestrator/restartStanding";
 import { renderWake } from "../orchestrator/wakes";
 import { crewmatePlacedDir, crewmateSessionsDir } from "../paths";
@@ -1577,6 +1581,116 @@ describe("reopening after a work computer restarts, when the task's model left e
     await expect.poll(() => home.tasks.get(taskId)?.outcome).toBe("Still here.");
     expect(said(api.requests[next])).toContain("And now?");
     expect(said(api.requests[next])).not.toContain(SECRET);
+  });
+});
+
+// INF-18697: on Dec 25 a builder on a computer that runs work reported mid-turn, its reviewer
+// recorded findings, and the builder began fixing them. The home then updated and restarted,
+// replayed the report and returned it to the reviewer as the builder's answer to those findings,
+// because the replay took the verdict the builder knew at the replay, not at the report.
+describe("a report replayed after this Mac restarts", () => {
+  it("keeps the verdict its builder knew when it reported, so the reviewer never reads it as an answer to later findings", async () => {
+    const project = await gitProject();
+    const at = await world(() => project.forge(Buffer.alloc(0)));
+    let home = at.home();
+    const { repo } = await adoptHere(home.repos, project.home);
+    home.repos.configure(repo.id, { delivery: "direct-pr" });
+    model([{ text: "Started on the footer." }]);
+    await at.start("t-built", "Make the footer blue.", repo.id);
+    await expect.poll(() => home.tasks.get("t-built")?.activity).toBe("idle");
+    const work = at.folders("t-built").work;
+    writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
+    await commit(work, "feat: a blue footer");
+    model([{ text: "Reading the footer change." }]);
+    const review = await home.supervisor.intake.commission({
+      title: "Review",
+      intent: { goal: "Review the footer.", userWords: "make the footer blue" },
+      shape: { review_of: "t-built" },
+    });
+    await review.started;
+    const reviewId = review.taskId;
+    await expect.poll(() => home.tasks.get(reviewId)?.activity).toBe("idle");
+
+    // The builder reports mid-turn, before any verdict, and its turn goes on.
+    const beforeVerdict = gate();
+    const afterRestart = gate();
+    const early = "The footer is blue; checking the dark theme next.";
+    model([
+      { tools: [{ name: "report", args: { text: early } }] },
+      {
+        held: beforeVerdict.held,
+        tools: [{ name: "note_progress", args: { text: "Dark theme." } }],
+      },
+    ]);
+    await home.supervisor.steer.steerCrewmate("t-built", "Say where the footer stands.");
+    const calls = join(crewmatePlacedDir(home.paths, "t-built"), "calls.jsonl");
+    await expect
+      .poll(() => existsSync(calls) && readFileSync(calls, "utf8").includes(early))
+      .toBe(true);
+
+    // The reviewer records findings meanwhile, and the builder reads them before this Mac restarts.
+    const assigned = home.tasks.get(reviewId)?.delivery;
+    const finding = {
+      id: "F1",
+      severity: "warning",
+      file: "footer.html",
+      line: 1,
+      text: "The footer has no dark theme colour.",
+      action: "auto-fix",
+    };
+    model([
+      {
+        tools: [
+          {
+            name: "report",
+            args: {
+              text: "F1 needs a fix.",
+              validation: {
+                kind: "review",
+                head: assigned?.headSha,
+                revision: assigned?.validationAssignment?.revision,
+                coverage: "complete",
+                coverageReason: "A footer colour has no running surface here.",
+                effects: [],
+                omitted: [],
+                verdict: "no-surface",
+                reason: "Nothing runs a footer colour here.",
+                code: "findings",
+                findings: [finding],
+              },
+            },
+          },
+        ],
+      },
+      { text: "F1 needs a fix." },
+      { held: afterRestart.held, text: "Fixing F1." },
+    ]);
+    await home.supervisor.steer.steerCrewmate(reviewId, "Record your verdict.");
+    await expect.poll(() => home.tasks.get("t-built")?.delivery?.reviewedAt).toBeDefined();
+    await expect.poll(() => home.tasks.get(reviewId)?.activity).toBe("idle");
+    const reviewerRequests = () =>
+      api.requests.filter((request) => said(request).includes("Record your verdict.")).length;
+    const readByReviewer = reviewerRequests();
+    beforeVerdict.open();
+    await expect.poll(() => api.openRequests()).toBe(1);
+    expect(said(api.requests.at(-1))).toContain(finding.text);
+
+    await at.restartHome();
+    home = at.home();
+    await expect.poll(() => home.placed.ready(at.deviceId, "t-built")).toBe(true);
+    afterRestart.open();
+    await expect.poll(() => home.tasks.get("t-built")?.activity).toBe("idle");
+
+    // The replayed report answers no findings: the reviewer is handed nothing and reads nothing.
+    await expect
+      .poll(() => home.wakes.some((wake) => renderWake(wake).includes(REVIEW_NEW_HEAD_NEXT.early)))
+      .toBe(true);
+    expect(
+      home.inbox
+        .allFor(reviewId)
+        .filter((row) => row.facts?.kind === "review-handoff" && row.facts.stage === "reread"),
+    ).toEqual([]);
+    expect(reviewerRequests()).toBe(readByReviewer);
   });
 });
 

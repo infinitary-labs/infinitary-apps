@@ -142,6 +142,13 @@ export type PlacedHost = {
    * read from the record as for a crewmate of this Mac (`CrewToolHooks.appCommandHome`).
    */
   taskCommandFacts?(taskId: string, command: string): Record<string, unknown>;
+  /** The review verdict the task's crewmate knew at its newest report (`TaskRuntime.explicitHeard`). */
+  reportHeard?(taskId: string): number | undefined;
+  /**
+   * A report kept before this Mac restarted was taken again: it keeps the verdict its crewmate
+   * knew when it made it, never the one it knows at the replay (docs/report-sort.md).
+   */
+  reportReplayed?(taskId: string, heard: number | undefined): void;
   /**
    * The model a conversation that opens on `machine` again - after that
    * computer restarted, or a turn ended that an open found running there -

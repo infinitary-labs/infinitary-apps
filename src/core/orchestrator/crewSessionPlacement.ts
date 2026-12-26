@@ -162,6 +162,17 @@ export class CrewSessionPlacement {
     return this.core.tasks.get(taskId)?.appToolWords ?? "tools";
   }
 
+  /** The review verdict the task's crewmate knew at its newest report (`PlacedHost.reportHeard`). */
+  reportHeard(taskId: string): number | undefined {
+    return this.core.tasks.get(taskId)?.explicitHeard;
+  }
+
+  /** A report kept before this Mac restarted keeps the verdict known as it was made (`PlacedHost.reportReplayed`). */
+  reportReplayed(taskId: string, heard: number | undefined): void {
+    const task = this.core.tasks.get(taskId);
+    if (task) task.explicitHeard = heard;
+  }
+
   /**
    * The tool names this task's crewmate binds now. Read at a reopen, so a
    * computer that restarted on a newer contract is given a version-gated

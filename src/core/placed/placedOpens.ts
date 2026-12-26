@@ -315,7 +315,8 @@ export class PlacedOpens {
     if (replays.length > 0)
       session.onceHeard(() => {
         placed.replaying = (async () => {
-          for (const line of replays) await replayReport(session, line);
+          for (const line of replays)
+            await replayReport(session, line, placed.task, this.reach.host());
         })();
       });
     return session;

@@ -637,7 +637,8 @@ The host never infers a stop from a wait on the captain and keeps no round count
    one made earlier,
    such as mid-turn before the verdict or before the running turn read the fix handoff,
    returns at that version to no one,
-   and the builder's next report does (`Reviews.verdictHeard`);
+   and the builder's next report does (`Reviews.verdictHeard`),
+   also when a home restart replays a report its builder on another computer made earlier (`docs/helper.md`, "This Mac restarts");
    a fix handoff the lane gave up on is the first mate's to pass on and holds no later answer back.
    A report handing over a version while the reviewer's turn still runs waits for that turn's end,
    and a findings verdict that read that very version takes it back,

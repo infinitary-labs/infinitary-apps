@@ -268,10 +268,15 @@ async function answerInWords(
 }
 
 /** A report a turn gave before this Mac restarted, given to the turn this Mac follows now. */
-export async function replayReport(session: PlacedSession, line: CallLine): Promise<void> {
+export async function replayReport(
+  session: PlacedSession,
+  line: CallLine,
+  task: string,
+  host: Pick<PlacedHost, "reportReplayed"> | undefined,
+): Promise<void> {
   if (!line.report) return;
   session.followReport();
-  const { text, summary, declared } = line.report;
+  const { text, summary, declared, heard } = line.report;
   try {
     await session.callbacks?.onReport?.(
       text,
@@ -280,7 +285,10 @@ export async function replayReport(session: PlacedSession, line: CallLine): Prom
     );
   } catch {
     // Refused again now: it was refused or answered then, and the crewmate read that.
+    return;
   }
+  // Taken again, the report read the verdict known now, which may be one written after it.
+  host?.reportReplayed?.(task, heard ?? undefined);
 }
 
 /**

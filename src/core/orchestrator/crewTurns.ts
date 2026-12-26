@@ -1253,7 +1253,6 @@ export class CrewTurns {
       this.core.facts.isPersonalTask(task.id) &&
       this.core.options.tasks.get(task.id)?.shape?.ongoing === true &&
       !declared?.needsFirstmate &&
-      !declared?.wait &&
       declared?.finished !== true
     ) {
       void commitLiveTurn(this.core, task, report || "ongoing work turn", personal);

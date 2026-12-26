@@ -58,7 +58,7 @@ export function afterReportHeard(
 ): Pick<TaskDelivery, "reportCalls" | "endedHold"> | undefined {
   const calls = delivery?.reportCalls;
   const hold = delivery?.endedHold;
-  const heard = calls ? Math.max(calls.heard, Math.min(told.call, calls.made)) : 0;
+  const heard = calls ? calls.heard : 0;
   const clearsHold = hold !== undefined && hold.at === told.holdEndedAt;
   if ((!calls || heard === calls.heard) && !clearsHold) return undefined;
   return {

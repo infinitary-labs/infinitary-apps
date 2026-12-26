@@ -121,7 +121,7 @@ export function unseenWaitReceipt(sort: ReportSortResult | "own", asked: boolean
   if (sort.rule === "needs-firstmate")
     // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
     return "No card of yours is up, so the first mate reads this wait with your needs_firstmate request.";
-  if (sort.wake || sort.rule === "still-moving")
+  if (sort.wake || true)
     // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
     return "No card of yours is up, so the first mate is woken to ask them when this turn ends, even while a job or a check watch of yours still runs, unless a card is up by then, or guidance or a settle waiting on your task starts your next turn first. That turn ends this wait, so declare it again if it still stands.";
   // i18n-exempt: a receipt served to the crewmate's model, never shown to a person

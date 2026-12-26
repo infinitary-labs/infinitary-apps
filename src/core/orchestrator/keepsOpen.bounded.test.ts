@@ -180,7 +180,6 @@ async function started(
   const { taskId } = await h.supervisor.intake.commission({
     title: "Split the repository",
     ...(given.decisionCards ? { repoId: "meter" } : {}),
-    ...(given.answer ? { shape: { kind: "research", deliverable: "answer" } as const } : {}),
     intent: {
       ...intentOf("split it and make it private"),
       ...(given.answer ? { constraints: [{ kind: "read-only" as const }] } : {}),
@@ -190,6 +189,8 @@ async function started(
   await waiting.raise(h, taskId);
   const other = h.supervisor.cards.snapshot().find((card) => card.taskId === taskId)?.id;
   if (waiting.what !== "nothing" && !other) throw new Error(`${waiting.what} drew no card`);
+  // Only a task's newest card can be its answer, and the clock stands still here.
+  vi.setSystemTime(Date.now() + 1_000);
   if (given.card) await h.specs[0]?.onCard?.(given.card as never);
   await endTurn(crewmate, taskId, "The cards are up.");
   await tick();

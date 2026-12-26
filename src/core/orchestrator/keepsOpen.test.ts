@@ -65,14 +65,17 @@ async function answerTask(...cards: { title: string }[]) {
   });
   const { taskId } = await h.supervisor.intake.commission({
     title: "Split the repository",
-    shape: { kind: "research", deliverable: "answer" },
     intent: {
       ...intentOf("split it and make it private"),
       constraints: [{ kind: "read-only" }],
     },
   });
   await tick();
-  for (const card of cards) await h.specs[0]?.onCard?.(card as never);
+  for (const card of cards) {
+    // Only a task's newest card can be its answer, and the clock stands still here.
+    vi.setSystemTime(Date.now() + 1_000);
+    await h.specs[0]?.onCard?.(card as never);
+  }
   await endTurn(crewmate, taskId, "The cards are up.");
   await tick();
   const idOf = (title: string) =>

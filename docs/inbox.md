@@ -237,8 +237,20 @@ Otherwise Pi reads its queue once more after a running tool returns and writes t
 ## A quiet look's row
 
 A waiting Claude crewmate's quiet look (`docs/report-sort.md`, "The quiet look") rides its lane as the supervisor's steer, once per request it keeps.
-Its row is worth sending only inside the cache's hour, so it is never retried: a look its provider failed, or that an update or a stop of its computer cut, acknowledges its own row, returns any row that rode beside it to the lane unspent, withdraws the `turn-resumed` row an update's pause left to carry it on, and wakes nobody, and the next timed wake meets any failure that still stands.
-A new conversation's reason (`conversation-restart`) rides the look's turn as it rides any other and leaves the task as it was, so the look stays quiet; when that look fails, the reason waits for the next turn, which still needs the brief it carries.
+Its row is worth sending only inside the cache's hour,
+so it is never retried:
+a look its provider failed,
+or that an update or a stop of its computer cut,
+acknowledges its own row,
+returns any row that rode beside it to the lane unspent,
+withdraws the `turn-resumed` row an update's pause left to carry it on,
+and wakes nobody,
+and the next timed wake meets any failure that still stands.
+A new conversation's reason (`conversation-restart`) rides the look's turn as it rides any other and leaves the task as it was,
+so the look stays quiet;
+when that look fails,
+the reason waits for the next turn,
+which still needs the brief it carries.
 
 ## Preparing a crewmate's first turn
 

@@ -339,14 +339,47 @@ While a Claude crewmate waits for a wake the app times, the host sends it one qu
   The look's one-line answer is no Now line either: the kept session tells a look's prompt by the host's own opening words (`QUIET_LOOK_OPENING`), and `CrewActions.said` reads past its answer.
   Its words name what the crewmate still waits for and when the app wakes it, and ask it to end the turn with no tool call.
 
-A look leaves the task as it was (`CrewTurns.beginTurn`, `endTurn`): the turn that reads only the look's row keeps the idle episode, its clock and rungs, the check-back or the first mate's hold with the gate that times it, its event rule and its wait for an update, and whatever the last report declared.
-That holds whatever rides beside the look, as long as each row moves nothing by being read: a standing notice, a priority notice, or the reason its conversation is new after an app update, a move or a lost session file.
-`leavesTaskAsItWas` (`src/core/orchestrator/crewFacts.ts`) is the one owner of which rows those are; a turn's start and end, the idle ladder and a put-off's witness (`PutOffs.noteRowsOut`) all read it.
-A turn that may carry on work a new conversation interrupted is an ordinary one, whatever it reads, so its closing words are heard: an ordinary turn ends every wait as it begins, so `CrewLane.carryOn` takes a task with no wait standing as one still at work.
+A look leaves the task as it was (`CrewTurns.beginTurn`,
+`endTurn`):
+the turn that reads only the look's row keeps the idle episode,
+its clock and rungs,
+the check-back or the first mate's hold with the gate that times it,
+its event rule and its wait for an update,
+and whatever the last report declared.
+That holds whatever rides beside the look,
+as long as each row moves nothing by being read:
+a standing notice,
+a priority notice,
+or the reason its conversation is new after an app update,
+a move or a lost session file.
+`leavesTaskAsItWas` (`src/core/orchestrator/crewFacts.ts`) is the one owner of which rows those are;
+a turn's start and end,
+the idle ladder and a put-off's witness (`PutOffs.noteRowsOut`) all read it.
+A turn that may carry on work a new conversation interrupted is an ordinary one,
+whatever it reads,
+so its closing words are heard:
+an ordinary turn ends every wait as it begins,
+so `CrewLane.carryOn` takes a task with no wait standing as one still at work.
 Its closing words are no report: nothing reaches the record, the sort, the first mate or the feed, and no check-back is asked.
-A look its provider failed, or that an update or a stop cut, is dropped rather than sent again past the hour, and wakes nobody, while what rode beside it, such as the reason its conversation is new, stays on the lane for the next turn: an update's pause of a look keeps no lane row to carry it on and writes no note or restart watch (`CrewUpdates`).
+A look its provider failed,
+or that an update or a stop cut,
+is dropped rather than sent again past the hour,
+and wakes nobody,
+while what rode beside it,
+such as the reason its conversation is new,
+stays on the lane for the next turn:
+an update's pause of a look keeps no lane row to carry it on and writes no note or restart watch (`CrewUpdates`).
 A report in a look, or a row its turn read that moves the task, makes it an ordinary turn, which moves the task as any turn does.
-`quietLook.test.ts` holds the due rule over every combination of its facts; `quietLook.crew.test.ts` holds the turn under a real supervisor, a work computer's included; `quietTurn.crew.test.ts` holds it in a new conversation; `quietTurn.bounded.test.ts` checks that no wait ends over every order of up to four rows, every wait and every way a turn ends; `crewActions.test.ts` holds the Now line; `claudeTimedWait.live.test.ts` holds, on this machine's own login, that the wake after a look reads its conversation from the cache.
+`quietLook.test.ts` holds the due rule over every combination of its facts;
+`quietLook.crew.test.ts` holds the turn under a real supervisor,
+a work computer's included;
+`quietTurn.crew.test.ts` holds it in a new conversation;
+`quietTurn.bounded.test.ts` checks that no wait ends over every order of up to four rows,
+every wait and every way a turn ends;
+`crewActions.test.ts` holds the Now line;
+`claudeTimedWait.live.test.ts` holds,
+on this machine's own login,
+that the wake after a look reads its conversation from the cache.
 
 ## The priority notice
 
@@ -362,7 +395,15 @@ A change of a started task's priority reaches its crewmate once, as a `task-prio
   A running turn is never steered with it, since a steer cannot be taken back or rewritten: a crewmate at work reads it as its turn ends, and an idle one at once.
   A started task in the backlog reads it with its Start.
 - **The wait stays.**
-  A turn that reads only this notice, or this one beside rows that move nothing either (`leavesTaskAsItWas`, "The quiet look" above), such as the reason its conversation is new, leaves the task as it was, as a quiet look does: its idle episode and rungs, its check-back or hold and the gate that times it, and what its last report declared.
+  A turn that reads only this notice,
+  or this one beside rows that move nothing either (`leavesTaskAsItWas`,
+  "The quiet look" above),
+  such as the reason its conversation is new,
+  leaves the task as it was,
+  as a quiet look does:
+  its idle episode and rungs,
+  its check-back or hold and the gate that times it,
+  and what its last report declared.
   Its closing words are no report.
   A report in it, or any other row its turn read, makes it an ordinary turn.
 - **Never dropped.**
@@ -381,7 +422,13 @@ The only trigger anywhere is the absence of a witness.
 `TaskService` (the one writer) keeps `idle_since` on the record: set at every idle boundary (a turn ending clean or failed, a resume that went idle), cleared when a turn other than a quiet look or a priority notice's starts.
 Beside it `recovery_rung` (0 none, 1 nudged, 2 woken, 3 card raised), `recovery_count` (wakes sent) and `recovery_at` (when the ladder last acted).
 A new turn starts a new episode and resets all of it - except the turn the ladder's own nudge started, which is the ladder acting (the steer is recorded as the supervisor's, and `onlyLadderSteers` reads that off the timeline), and a quiet look or a turn that reads only a priority notice, which leave the task as it was ("The quiet look" and "The priority notice" above).
-That turn stays the ladder's when it also carries a row that moves nothing by being read, such as a priority notice, a policy, override, allowance or kept-copy notice, or the reason its conversation is new (`leavesTaskAsItWas`), so the steps go on climbing behind it.
+That turn stays the ladder's when it also carries a row that moves nothing by being read,
+such as a priority notice,
+a policy,
+override,
+allowance or kept-copy notice,
+or the reason its conversation is new (`leavesTaskAsItWas`),
+so the steps go on climbing behind it.
 A report, a chat message, a restart or a wall-clock jump does not reset it.
 
 **One reconciler, one order.**

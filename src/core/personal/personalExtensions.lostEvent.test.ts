@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { disposeRuntimes, harness, PANEL } from "../../../tests/helpers/personalExtensionsHarness";
 import { PersonalExtensions } from "./personalExtensions";
 
-// The workspace's folder watch, with every event macOS would deliver lost: a
-// new watch hears nothing for its first moment, and a busy disk drops changes
-// without naming them. `report` delivers one event by hand.
+// The workspace's folder watch, with every event macOS would deliver lost:
+// libuv restarts the process's one FSEvents stream whenever a folder watch
+// opens or closes, and a save in that moment is never reported. `report`
+// delivers one event by hand.
 const folderWatch = vi.hoisted(() => ({
   report: null as ((event: string, name: string) => void) | null,
 }));

@@ -170,6 +170,46 @@ describe("approved fork contribution route on GitLab", () => {
     );
     expect(await forge.changeFor(branch)).toMatchObject({ number: request.iid });
   });
+
+  // The ask: a contribution opens as a draft and leaves it once the person authorizes that.
+  it("opens the fork's merge request as a draft and marks it ready", async () => {
+    const { forge, response, calls } = fixture(true);
+    const branch = "contribute/fix";
+    const draft = {
+      iid: 4,
+      project_id: upstream.id,
+      source_project_id: fork.id,
+      target_project_id: upstream.id,
+      source_branch: branch,
+      target_branch: upstream.default_branch,
+      title: "Draft: fix: correct the example",
+      draft: true,
+      description: "Contribution story",
+      web_url: "https://gitlab.com/examples/hello/-/merge_requests/4",
+      state: "opened",
+      sha: head,
+    };
+    const request = "/projects/examples%2Fhello/merge_requests/4";
+    response.set(`POST /projects/${fork.id}/merge_requests`, draft);
+    response.set(request, draft);
+    response.set(`PUT ${request}`, { ...draft, title: "fix: correct the example", draft: false });
+    const opened = await forge.openChange({
+      branch,
+      title: "fix: correct the example",
+      body: draft.description,
+      draft: true,
+    });
+    expect(opened.draft).toBe(true);
+    expect((await forge.markReady(opened, () => {})).draft).toBeUndefined();
+    expect(calls.filter(({ method }) => method !== "GET")).toMatchObject([
+      {
+        path: `/projects/${fork.id}/merge_requests`,
+        body: { title: "Draft: fix: correct the example", target_project_id: upstream.id },
+      },
+      { path: request, body: { title: "fix: correct the example" } },
+    ]);
+  });
+
   it("reads a contribution pipeline's jobs in the fork that actually ran it", async () => {
     const { forge, response } = fixture(true);
     const pipeline = {

@@ -1236,6 +1236,44 @@ describe("a Bitbucket Cloud contribution from a fork", () => {
       failure: "permission",
     });
   });
+
+  // The ask: a contribution opens as a draft and leaves it once the person authorizes that.
+  it("opens the fork's pull request as a draft and marks it ready", async () => {
+    const fromFork = (draft: boolean) => {
+      const request = pullRequest({ draft });
+      return {
+        ...request,
+        source: { ...request.source, repository: { full_name: "jo-field/field-notes" } },
+      };
+    };
+    const { forge, sent } = standIn(
+      {
+        [`GET ${REPO}?fields=mainbranch.name`]: () =>
+          Response.json({ mainbranch: { name: "main" } }),
+        [`POST ${REPO}/pullrequests`]: () => Response.json(fromFork(true), { status: 201 }),
+        [`GET ${REPO}/pullrequests/7`]: () => Response.json(fromFork(true)),
+        [`PUT ${REPO}/pullrequests/7`]: () => Response.json(fromFork(false)),
+        [`GET ${FORK}/commit/${HEAD.slice(0, 12)}?fields=hash`]: () =>
+          Response.json({ hash: HEAD }),
+      },
+      { id: forkNumber, fullName: "jo-field/field-notes" },
+    );
+    const opened = await forge.openChange({
+      branch: BRANCH,
+      title: "feat: keep field notes",
+      body: "Notes.",
+      draft: true,
+    });
+    expect(opened.draft).toBe(true);
+    expect((await forge.markReady(opened, () => {})).draft).toBeUndefined();
+    expect(sent.filter(({ method }) => method !== "GET").map(({ body }) => body)).toEqual([
+      expect.objectContaining({
+        draft: true,
+        source: { branch: { name: BRANCH }, repository: { full_name: "jo-field/field-notes" } },
+      }),
+      { draft: false },
+    ]);
+  });
 });
 
 // Intent: the approved plan for batch controls, part 2: Stop stops the Bitbucket Pipelines still

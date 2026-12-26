@@ -432,6 +432,46 @@ describe("Bitbucket Data Center pull requests", () => {
     expect(calls.filter(({ method }) => method === "PUT")).toEqual([]);
   });
 
+  // The ask: a contribution opens as a draft and leaves it once the person authorizes that.
+  it("opens a fork's pull request as a draft and marks it ready", async () => {
+    const forkRepository = { id: 43, slug: "app", project: { key: "~jo", type: "PERSONAL" } };
+    const fromFork = (draft: boolean) => {
+      const request = pullRequest({ draft });
+      return { ...request, fromRef: { ...request.fromRef, repository: forkRepository } };
+    };
+    const { fetcher, calls } = server({
+      [`GET ${REPO}/default-branch`]: () =>
+        Response.json({ id: "refs/heads/main", displayId: "main" }),
+      [`POST ${REPO}/pull-requests`]: () => Response.json(fromFork(true), { status: 201 }),
+      [`GET ${REPO}/pull-requests/7`]: () => Response.json(fromFork(true)),
+      [`PUT ${REPO}/pull-requests/7`]: () => Response.json(fromFork(false)),
+    });
+    const forge = new DataCenterForge(
+      {
+        kind: "bitbucket",
+        host: HOST,
+        owner: "scm/prj",
+        name: "app",
+        dir: "",
+        source: { id: forkRepository.id, fullName: "scm/~jo/app" },
+      },
+      { token: async () => KEY, serverUrl: SERVER, fetch: fetcher },
+    );
+    const opened = await forge.openChange({ ...change, body: "Exports the report.", draft: true });
+    expect(opened.draft).toBe(true);
+    expect((await forge.markReady(opened, () => {})).draft).toBeUndefined();
+    expect(calls.filter(({ method }) => method !== "GET").map(({ body }) => body)).toEqual([
+      expect.objectContaining({
+        draft: true,
+        fromRef: {
+          id: "refs/heads/inf/export",
+          repository: { slug: "app", project: { key: "~jo" } },
+        },
+      }),
+      expect.objectContaining({ draft: false }),
+    ]);
+  });
+
   it("reads a veto as blocked, a conflict as a conflict and a draft as a draft", async () => {
     for (const [merge, draft, expected] of [
       [

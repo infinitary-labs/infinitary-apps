@@ -794,6 +794,9 @@ export const deviceSignInsSchema = z.object({
   /** It was asked and did not answer: its version may not sign in from here. */
   unanswered: z.boolean().optional(),
   /**
+   * What it takes, here and below, is read from the version it last came into
+   * reach with, so a computer away keeps it (`DeviceSignIns.view`).
+   *
    * It speaks the custom API orders (`CUSTOM_API_SIGN_INS_SINCE`). Absent
    * means it does not, so the chip stays disabled.
    */

@@ -89,10 +89,18 @@ test("someone else's own story opens in a fold on their merge card, pictures and
     const fold = summary.locator("xpath=..");
     await expect(summary).toBeVisible();
     await expect(fold).not.toHaveAttribute("open");
-    // Going from dark to light builds a card's document again, which closes its folds.
+    // Going from dark to light builds a card's document again, which closes its folds. The one
+    // before it still stands open for a moment, so each is marked with the theme it was opened in.
     const open = async () => {
+      const theme = await page.evaluate(() => document.body.dataset.theme ?? "");
+      await expect
+        .poll(async () => [null, theme].includes(await fold.getAttribute("data-opened-in")), {
+          message: "the card's document is the one built for this theme",
+        })
+        .toBe(true);
       if ((await fold.getAttribute("open")) === null) await pressKey(summary, "Enter");
       await expect(fold).toHaveAttribute("open");
+      await fold.evaluate((node, value) => node.setAttribute("data-opened-in", value), theme);
     };
     await open();
     await expect(fold).toContainText(m.authorStoryUnchecked({ handle: author.login }));

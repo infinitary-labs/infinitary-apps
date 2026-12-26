@@ -158,7 +158,7 @@ it.each(KINDS)(
     await run.push();
     run.forge.items.push(check("unit", "pending"));
     await run.pass(MINUTE);
-    await run.toBound(new ForgeError("GitHub answered 502.", "unavailable"));
+    await run.toBound(new ForgeError("transient", "GitHub answered 502."));
     await run.pass(2 * CHECK_REFRESH_MS);
     expect(run.heard).toEqual(["unreadable"]);
     expect(run.watched()).toBe(false);

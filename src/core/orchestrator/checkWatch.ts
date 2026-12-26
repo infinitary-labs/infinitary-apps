@@ -974,7 +974,7 @@ function ownPending(read: Extract<WatchedReading, { kind: "pending" }>): Watched
  * a watch, so its early failure wake would only repeat them.
  */
 function failuresHeard(
-  before: TaskRecord["delivery"],
+  before: TaskRecord["delivery"] | undefined,
   read: Extract<WatchedReading, { kind: "pending" }>,
 ): boolean {
   const failing = read.failing ?? [];

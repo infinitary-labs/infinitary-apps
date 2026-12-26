@@ -117,6 +117,7 @@ describe.skipIf(process.platform !== "darwin")("a stuck run's reading of force s
     const dir = join(dataDir, RUN_FORCE_DIR);
     mkdirSync(dir);
     const startedAt = "2026-12-25T18:45:29.019Z";
+    const own = ownProgram();
     const run = spawn(
       process.execPath,
       [
@@ -136,7 +137,7 @@ describe.skipIf(process.platform !== "darwin")("a stuck run's reading of force s
             startedAt,
             every: 60 * 60_000,
             backup: 60 * 60_000,
-            program: ownProgram(),
+            program: own,
             env: {},
           }),
         },
@@ -146,6 +147,7 @@ describe.skipIf(process.platform !== "darwin")("a stuck run's reading of force s
     runs.push(run);
     const ended = new Promise<string | null>((done) => run.once("exit", (_code, by) => done(by)));
     await new Promise<void>((done) => run.stdout?.once("data", () => done()));
+    await expect.poll(() => running(own).length).toBe(1);
     writeFileSync(
       join(dir, "one.json"),
       JSON.stringify({ pid: run.pid, startedAt, until: Date.now() + 10_000 }),

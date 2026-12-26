@@ -694,13 +694,14 @@ export class CardActions {
     // An approval card, whoever asked, lists the asks that joined it while it
     // waited (INF-2993 piece 2): a click answers exactly the asks of the
     // offer it showed, so a click on an older offer, or a yes that names no
-    // offer, is refused and the card shows its current list. A Not now that
-    // names no offer stands: it refuses only the card's own asks.
+    // offer, is refused and the card shows its current list. A Not now, or a
+    // place's own Don't allow, that names no offer stands: it runs nothing
+    // and turns down only the card's own asks.
     if (card.author === "host" && effect?.kind === "request_write" && effect.integration) {
       const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
       if (
         gesture === undefined
-          ? effect.integration !== "deny"
+          ? effect.integration !== "deny" && chosen.declines !== true
           : !gesture.success || gesture.data.remounted || gesture.data.offerId !== card.offerId
       ) {
         this.core.cards.showOpenCard(card.id);

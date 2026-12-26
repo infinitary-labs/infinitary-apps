@@ -1330,8 +1330,15 @@ describe("a place's own question on its confirmation card", () => {
     h.supervisor.cardActions.act(denied, deny?.id ?? "", "chrome", { answers: [] });
     await tick();
     const allowed = raise("ia-panel-allow", 5);
-    const once = h.supervisor.cards.get(allowed)?.actions.find((action) => action.default);
-    h.supervisor.cardActions.act(allowed, once?.id ?? "", "chrome", { answers: [] });
+    const asked = h.supervisor.cards.get(allowed);
+    const once = asked?.actions.find((action) => action.default);
+    h.supervisor.cardActions.act(
+      allowed,
+      once?.id ?? "",
+      "chrome",
+      { answers: [] },
+      { id: "gesture-0001", lifecycleId: asked?.lifecycleId, offerId: asked?.offerId },
+    );
     await tick();
 
     // An ordinary approval card, with no question of the place's own.

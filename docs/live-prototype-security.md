@@ -87,7 +87,10 @@ What changed is where a script-bearing body is served, not what the frame may do
   The same as the bridge: `inf.action(id, value)` for the card's declared ids (undeclared ids refused, values bounded), `inf.onTheme`, `inf.subscribe` against the reads its author, the crewmate or the first mate, declared while the card is open, and an empty declaration otherwise (always `read_not_declared`; Live reads on a card, below), `inf.fetch` (refused, no grant), resize, link, picture, task-key and draft notifications - minus the card's effect-bearing actions, which are never declared to the frame.
 - Words for the message box (FI3-1164).
   A `data-inf-draft` button's press posts the `draft` message: one line of at most 500 characters, from the document the frame shows.
-  The window takes it only from the card on screen whose frame holds its focus - the captain's own click or key, which a script cannot give - and only while the message box is not held, then puts the words at the start of the box with the caret after them.
+  The window takes it only from the card on screen whose frame holds its focus - the captain's own click or key,
+  which a script cannot give where the focus rule holds ("Containment model",
+  below) - and only while the message box is not held,
+  then puts the words at the start of the box with the caret after them.
   It sends nothing: the worst a body can do is put words in front of the captain, who reads them in the box before anything leaves, as with text the captain pastes.
   No `window.infinitary`, no parent DOM, no storage, no network, no top-level navigation, no popups, no forms.
 
@@ -404,7 +407,13 @@ Electron's default autoplay policy lets every frame start all three as it loads.
 - The file viewer's frame, which runs only the app's own code, carries `FRAME_ALLOW_WITH_SOUND`: `FRAME_ALLOW`'s focus rule, with `autoplay` handed down, since the captain presses Play in the window's chrome and the viewer plays only on the window's word ("The file viewer's frame", below).
 - A panel the captain has pressed in carries `FRAME_ALLOW_WITH_SOUND` too, from its next page on, so its pages count the window's own press.
   A frame the panel's script makes still counts only presses inside itself: it has an origin of its own, which the policy's default allowlist does not name.
-  The window counts a press in a panel's page as it counts every gesture of a frame's: the frame's bridge says a press began, by pointer or key, and the window believes it only while that frame holds the window's focus, which the panel's own script cannot take (`usePressed`, `src/renderer/src/personal/FramedPanelBody.tsx`).
+  The window counts a press in a panel's page as it counts every gesture of a frame's:
+  the frame's bridge says a press began,
+  by pointer or key,
+  and the window believes it only while that frame holds the window's focus,
+  which the panel's own script cannot take where the rule below holds ("Containment model";
+  `usePressed`,
+  `src/renderer/src/personal/FramedPanelBody.tsx`).
   It sends the panel's first such press to the core (`inf:plugins:pressed`), which keeps it in the home's record by the panel's key (`PanelPresses`, the `pressed-panels` settings row) and serves it as `pressed` on the panel's snapshot entry, so every window draws that panel's later pages with sound handed down.
   Removing the panel (`removePanel`), removing the project or the added runbook that brings it (`PluginInstaller`), or the panels' purge forgets the press, so a new panel under the same name waits for a press of its own.
   The app's own panels, a panel's cards and a draft a crewmate is building keep the press rule on every load.

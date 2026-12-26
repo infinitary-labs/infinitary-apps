@@ -21,7 +21,7 @@ export { GESTURE_FOCUS_FRAMES } from "./gestureFocusFrames";
  *   the window or in the browser, or move the captain's focus (a picture, a
  *   task, a link, leaving the body), counts only while that frame holds the
  *   window's focus, which the captain's own click or key gives it and its
- *   own script cannot take (FRAME_ALLOW). A message a script sends while
+ *   own script cannot take where FRAME_ALLOW holds. A message a script sends while
  *   focus is elsewhere opens nothing.
  */
 
@@ -283,7 +283,7 @@ function whenFrameHoldsFocus(
  * page goes on naming that frame when the captain's click moves focus
  * straight into another one (`focusFrame`, `giveFocusBack`), so a page that never names
  * this frame asks where Chromium itself has focus (`inf:frames:focused`),
- * which only his click or key moves into a frame (FRAME_ALLOW).
+ * which only his click or key moves into a frame where FRAME_ALLOW holds.
  */
 export function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<boolean> {
   return new Promise((resolve) =>

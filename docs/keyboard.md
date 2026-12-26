@@ -733,7 +733,9 @@ The request for focus belongs to the visit it was made for: when another card or
 A panel's card put up by a panel's command, a reference in an answer or a task's Knowledge used row takes focus into its page (`focusPanelCard` in `src/renderer/src/app/shellCommands.ts`).
 It does so once the stage shows the card drawn, however late its page draws.
 The stage shows a card whose page is still loading once its hold ends, but focus waits for the page itself, since focus given to a frame still loading reaches no control in it.
-The page's own script cannot take focus (`docs/ui-plugins.md`, "Focus and the frames"), so a card the shell stopped waiting for would show with the keyboard still elsewhere (INF-17759).
+The page's own script cannot be relied on to take focus (`docs/ui-plugins.md`,
+"Focus and the frames"),
+so a card the shell stopped waiting for would show with the keyboard still elsewhere (INF-17759).
 For the first 120 frames, about two seconds, it takes focus whatever was pressed since, because a key pressed right after the one that opened the board is meant for the board.
 After that a press the captain began since decides where focus goes, as for a card they pointed at.
 Paging away or opening command search lets the request go at any time.
@@ -746,7 +748,14 @@ Once the bridge has linked the new keys, the control in that place takes focus a
 A frame's own script can say anything, so these focus requests move focus only inside itself or out to its card; a separate witnessed key offer is described below.
 A frame's gesture that opens something over the window or in the browser, or moves the captain's focus, counts only while that frame holds the window's focus, which the captain's own click or key gives it (`whenFrameHeld`): opening a picture, opening a task, opening a link, leaving the body.
 The gate reads the window's page first and, when the page never names the frame, asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`), for a card's frame as for a panel's: after the shell put focus on a panel's frame itself, such as a press on a panel's header button or command search closing back into the panel, the page goes on naming that panel when the captain's click moves focus straight into a card.
-A frame's own script cannot take that focus itself: only the captain's click or key, or the shell's own move, puts focus in a frame (`docs/ui-plugins.md`, "Focus and the frames"), so a card's or a panel's script also leaves the main message its focus, its caret and the keys typed next.
+In the app a frame's own script cannot take that focus itself:
+only the captain's click or key,
+or the shell's own move,
+puts focus in a frame (`docs/ui-plugins.md`,
+"Focus and the frames"),
+so a card's or a panel's script also leaves the main message its focus,
+its caret and the keys typed next.
+Some paired browsers let a script take it (`docs/browser-door.md`, "Frames").
 That holds right after the captain's own click or key in the frame too: as focus comes back to the window's own page, as the pointer leaves the frame for the page's own content, and as focus moves on to another frame, the shell spends the user activation the click or key gave the frame (`guardFrameActivation`).
 A click focuses its frame and posts its message at once, and the two reach the shell separately, so the shell waits a few frames for the focus before it counts the gesture as not the captain's.
 A message from a document the card has replaced, or from a card the stage prepares or keeps drawn while it leaves, is refused as before.
@@ -778,7 +787,7 @@ A preview's unnamed controls, hidden fields and staged settings are not steps; a
 - The commands are refused, with the reason command search shows, while no card is shown, while the frame reports no reachable questions or has not reported a count, and while a key is being recorded (`commandRefusals.ts`).
 
 The shell asks the shown body through `askQuestionStep` (`questionEvent.ts`), and the card takes the step through its frame's `question` message, which the bridge answers with `questioned`: the box of the question it landed on, or the end (`bridge.ts`).
-A frame's own script cannot take focus, so a step by a key gives the frame focus first and its bridge then moves focus to the question (`useQuestions` in `PrototypeBody.tsx`).
+A frame's own script cannot be relied on to take focus, so a step by a key gives the frame focus first and its bridge then moves focus to the question (`useQuestions` in `PrototypeBody.tsx`).
 The body's own Enter or Shift+Enter on a question answers no request, so its `questioned` carries no number; past the last question it puts focus on the default button only while its frame holds the window's focus (`whenFrameHeld`), since a card's script can post the same message and the person's next Enter would then press that button.
 Only the person's own press sends.
 The bridge hears the send key at capture, before the body's script, and offers it back after every handler (`send` in `bridge.ts`, `frameQuestionScript.ts`), saying whether it asks to send: from a named question still open, a key nothing used, not composed and not repeated.

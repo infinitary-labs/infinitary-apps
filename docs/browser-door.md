@@ -234,7 +234,10 @@ Whether a card's or a panel's script can take focus here depends on the browser.
 Chrome and Edge from version 158 honour the rule every frame carries (`FRAME_ALLOW`; `docs/ui-plugins.md`, "Focus and the frames") and refuse it, as the app does.
 Safari, Firefox and older Chromium do not:
 keys typed next go to that frame until the person presses elsewhere,
-and what the window takes only from the frame that holds its focus, such as a card's link, it then also takes from that script.
+and what the window takes only from the frame that holds its focus,
+it then also takes from that script.
+A card's can open a link, put words in the message box and put focus on the card's default button, which the person's next Enter presses;
+a panel's can make the task moves and settings changes the panel was granted.
 Where the browser has no Web Share, such as Chromium on Linux, the window also cannot spend a press made in a frame.
 
 Every frame answer says `nosniff` and `cross-origin` for its resources,

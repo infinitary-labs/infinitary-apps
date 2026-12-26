@@ -144,11 +144,13 @@ export const FRAME_QUESTION_SCRIPT = `  // Moving between the body's questions (
   document.addEventListener("focusin", sayAsking, true);
   document.addEventListener("focusout", function () { queueMicrotask(sayAsking); }, true);
   window.addEventListener("blur", sayAsking, true);
-  // The question last focused or touched is the one a step starts from.
+  // The question last focused or touched is the one a step starts from. The
+  // draft that fills a redrawn body touches its controls too, and is no touch
+  // of the captain's.
   ["focusin", "change"].forEach(function (type) {
     document.addEventListener(type, function (event) {
       var name = questionAt(event.target);
-      if (name) form.current = name;
+      if (name && !form.filling) form.current = name;
     }, true);
   });
   // After the body's own handlers, on a question's control: Enter takes the

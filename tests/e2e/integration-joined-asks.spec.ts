@@ -163,7 +163,10 @@ test("the first mate's nine calls wait on one card that keeps its reader's place
   });
   await stageAtRest(page);
   const scroller = cardScroller(page);
+  // The scroll that brought ⌘J's row into view writes its place every frame
+  // until it ends or a wheel turn stops it (`RevisionNavigation.tsx`).
   await scroller.evaluate((body) => {
+    body.dispatchEvent(new WheelEvent("wheel"));
     body.scrollTop = 420;
   });
   const place = await scroller.evaluate((body) => body.scrollTop);
@@ -222,6 +225,11 @@ test("the first mate's nine calls wait on one card that keeps its reader's place
     if (EVIDENCE) writeFileSync(join(EVIDENCE, "older-press.txt"), `${answered}\n`);
     expect((await approvals(page)).map((card) => card.title)).toEqual([title]);
     expect(desk.asked()).toEqual([]);
+  });
+
+  await test.step("⌘J starts at the first row of the card a call joined, not after the rows its draft filled", async () => {
+    await pressWindowKey(app, "J", ["meta"]);
+    await untilFocused(rowsOf(page, 9).first().getByRole("checkbox"));
   });
 
   await test.step("⌘1 runs the eight ticked calls once each, oldest first, past the one the desk refuses", async () => {

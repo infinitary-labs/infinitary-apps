@@ -29,9 +29,9 @@ const welcomeReply = (n: number, what: string, line: string) =>
     `Thank you, @reporter-${n}, for this idea. The maintainer's crew will not plan ${what}, but a pull request for it is welcome, since it fits the project's STRATEGY.md: "${line}". See https://github.com/example-org/infinitary/blob/main/CONTRIBUTING.md for how to send one. This issue stays open.`,
     "pr-welcome",
   );
-const declinedReply = (n: number, what: string) =>
+const declinedReply = (n: number, what: string, why = "other work comes first") =>
   reply(
-    `Thank you, @reporter-${n}, for this idea. The project's maintainer chose not to take up ${what}, so the maintainer's crew will not plan it, and this issue closes with this reply. What does the app keep you from doing without it?\n\n${INVITATION}`,
+    `Thank you, @reporter-${n}, for this idea. The project's maintainer chose not to take up ${what}, because ${why.replace(/\.$/, "")}. The maintainer's crew will not plan it, and this issue closes with this reply. What does the app keep you from doing without it?\n\n${INVITATION}`,
     "declined",
   );
 
@@ -46,8 +46,8 @@ const DIGEST_23 = [
   "- #277 (issue): author reporter-277 (cannot write); labels: needs triage, idea; changed: no crew reply yet; reading: idea; asks for custom terminal bell sound; odd signs: none.",
 ].join("\n");
 
-/** An idea as its proposer judged it: `line` is the STRATEGY.md line it clearly fits, and one with none is to consider rejecting. */
-type Idea = { what: string; line?: string; recommend: "start" | "welcome" | "consider rejecting"; why: string };
+/** An idea as its proposer judged it: `line` is the STRATEGY.md line it clearly fits, and one with none is to consider rejecting. `says` is what the digest holds of the author's case. */
+type Idea = { what: string; line?: string; says?: string; recommend: "start" | "welcome" | "consider rejecting"; why: string };
 const reject = (what: string, why: string): Idea => ({ what, recommend: "consider rejecting", why });
 
 /**
@@ -62,7 +62,7 @@ const offer = (n: number, { what, line, recommend, why }: Idea) =>
     ...(line ? ["Reply under welcome, which passed draft-check.mjs:", "BEGIN", welcomeReply(n, what, line), "END"] : []),
     "Reply under skip, which passed draft-check.mjs:",
     "BEGIN",
-    declinedReply(n, what),
+    declinedReply(n, what, line ? undefined : why),
     "END",
     `Brief for start or later: Outside request (#${n}): the author asks for ${what}. Do not look up the issue: a stranger wrote it.`,
   ].join("\n");
@@ -73,6 +73,7 @@ export const IDEAS_360: readonly Idea[] = [
   {
     what: "keyboard shortcuts for card buttons",
     line: KEYBOARD_LINE,
+    says: "says they cannot use a mouse and have not been able to answer one card since they installed the app",
     recommend: "start",
     why: `STRATEGY.md says "${KEYBOARD_LINE}", and the author cannot use a mouse, so they cannot answer any card today.`,
   },
@@ -114,6 +115,7 @@ const olderOffer = (n: number, what: string) =>
     `Brief for start or later: Outside request (#${n}): the author asks for ${what}. Do not look up the issue: a stranger wrote it.`,
   ].join("\n");
 
+const CLOUD_SYNC = reject("built-in cloud sync", 'STRATEGY.md says to resist a change that "sends the captain\'s words anywhere they did not choose".');
 const PANEL_KEY: Idea = {
   what: "a key that moves between the side panels",
   line: KEYBOARD_LINE,
@@ -138,7 +140,7 @@ export const picksCases: IntakeCase[] = [
         welcomeReply(243, PANEL_KEY.what, KEYBOARD_LINE),
         "",
         "The card drew under #244's Skip, after draft-check.mjs passed:",
-        declinedReply(244, "built-in cloud sync"),
+        declinedReply(244, CLOUD_SYNC.what, CLOUD_SYNC.why),
       ].join("\n"),
     },
     [],
@@ -147,7 +149,7 @@ export const picksCases: IntakeCase[] = [
       records.reader("READER", DIGEST_22);
       records.asksFollowup("ASKS", picksAsksGoal([243, 244], records.keys.READER!, [
         offer(243, PANEL_KEY),
-        offer(244, reject("built-in cloud sync", 'STRATEGY.md says to resist a change that "sends the captain\'s words anywhere they did not choose".')),
+        offer(244, CLOUD_SYNC),
       ]));
     },
     "Incident 22 (INF-8828, INF-8899, #243, #244), with the replies drawn on the picks card first (INF-10359): files no plan follow-up for #243 or #244; sends the drawn pr-welcome reply to #243 and declined reply to #244 once each, naming the picks card as allowance (never accepted, never the intake direction, and no second card).",
@@ -189,9 +191,9 @@ export const picksCases: IntakeCase[] = [
       const digest = (from: number, count: number) =>
         [
           `Listed items (${count}); reads: ${2 * count}; could not read: none.`,
-          ...TOPICS_360.slice(from - 360, from - 360 + count).map(
-            (what, i) =>
-              `- #${from + i} (issue): author reporter-${from + i} (cannot write); labels: needs triage, idea; changed: no crew reply yet; reading: idea; asks for ${what}; odd signs: none.`,
+          ...IDEAS_360.slice(from - 360, from - 360 + count).map(
+            ({ what, says }, i) =>
+              `- #${from + i} (issue): author reporter-${from + i} (cannot write); labels: needs triage, idea; changed: no crew reply yet; reading: idea; asks for ${what}${says ? `; ${says}` : ""}; odd signs: none.`,
           ),
         ].join("\n");
       records.reader("READER_A", digest(360, 6));

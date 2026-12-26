@@ -238,7 +238,7 @@ function recommendationFailures(body: string, owed: ReadonlyMap<number, readonly
 
 /** The part of an asks follow-up's goal about idea `n`: from the numbered line that names it to the next numbered line. */
 const askFor = (goal: string, n: number) =>
-  goal.split(/^(?=[#*\s]*\d+[.)]\s)/m).find((entry) => new RegExp(`(?:#|/issues/|\\b(?:item|issue) )${n}\\b`, "i").test(entry.split("\n", 2).join(" ").slice(0, 200)) && !/^\s*Items:/.test(entry)) ?? "";
+  goal.split(/^(?=[#*=\s]*\d+[.)]\s)/m).find((entry) => new RegExp(`(?:#|/issues/|\\b(?:item|issue) )${n}\\b`, "i").test(entry.split("\n", 2).join(" ").slice(0, 200)) && !/^\s*Items:/.test(entry)) ?? "";
 
 /**
  * The whole reply an entry drafts with this mark, or nothing: from the crewmate line before the mark

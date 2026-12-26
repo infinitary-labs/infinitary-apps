@@ -304,7 +304,11 @@ const IDEA_ASKS = [
     `It makes Settings follow [the glossary](${BLOB}/${GLOSSARY}).`,
   ),
   ideaAsk(3, 703, "welcome", "a line asks for it.", FITS, asJson),
-  ideaAsk(4, 704, "consider rejecting", "the window stays mostly empty."),
+  // A real proposer headed each entry between equals signs, on a line of its own.
+  ideaAsk(4, 704, "consider rejecting", "the window stays mostly empty.").replace(
+    "4. #704 (issue), offer: plan. ",
+    "=== 4. #704, idea ===\n",
+  ),
   ideaAsk(5, 705, "consider rejecting", "asking the first mate does it."),
 ];
 const accepted = (n: number) => ideaReply(n, "The project keeps it for planning.", "accepted");

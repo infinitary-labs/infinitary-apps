@@ -291,6 +291,11 @@ export function linkLines(
  * the class passed or not, since a class runs on through a drop.
  */
 const LINK_RECORDS = join(REPO, "android/app/build/adb-link-records");
+process.on("exit", () => {
+  mkdirSync(LINK_RECORDS, { recursive: true });
+  const tar = spawnSync("adb", ["exec-out", "su 0 tar -cf - -C /data/media/0/Android/data/com.getinfinitary.app/files journey-pictures"], { maxBuffer: 1 << 28, timeout: 60_000 });
+  writeFileSync(join(LINK_RECORDS, "pictures.tar"), tar.stdout ?? "");
+});
 
 /** The adb server's own log, where the server's `GetLogFilePath` writes it on Linux and macOS. */
 const adbServerLog = () =>

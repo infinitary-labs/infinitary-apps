@@ -145,9 +145,8 @@ Está desactivada hasta que la activas.
   Empieza en **Infinitary**.
 - **Tu propia música** tiene **Describe la tuya**, que empieza un mensaje para tu primer oficial.
   Describe la música que quieres, y tu primer oficial la escribe como un estilo, en la lista **Tuyos** de **Estilo**.
-  **Quitar** aparece mientras está elegido uno de tus propios estilos, y lo saca de la lista.
+  **Quitar** aparece mientras está elegido uno de tus propios estilos. Primero pregunta en la misma fila: solo el **Quitar** que está junto a **Cancelar** saca el estilo de la lista.
   Tus estilos también están en todas tus computadoras, así que **Quitar** lo saca de todas, y una computadora que lo reproducía pasa a **Infinitary**.
-  **Quitar** pregunta primero en la misma fila, y **Cancelar** conserva el estilo.
 - **Volumen** define qué tan fuerte suena la música.
 - **Pausar cuando no estés**, en una Mac o una PC con Windows, pausa la música mientras tu pantalla está apagada o bloqueada, para que no mantenga despierta tu computadora.
   Vuelve a sonar cuando regresas, y está activado hasta que lo desactivas.

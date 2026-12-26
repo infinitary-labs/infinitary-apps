@@ -78,7 +78,6 @@ test("Remove asks in its row before an own style goes from every computer", asyn
   );
   expect(removals).toEqual([]);
 
-  // A second Enter is Cancel's.
   await userEvent.keyboard("{Enter}");
   await expect.poll(cancel).toBeUndefined();
   expect(document.activeElement).toBe(remove());
@@ -96,9 +95,23 @@ test("Remove asks in its row before an own style goes from every computer", asyn
   await expect.poll(cancel).toBeUndefined();
   expect(document.activeElement).toBe(remove());
 
+  const escapeClosesTheQuestionAlone = async () => {
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(cancel).toBeUndefined();
+    settingsStays();
+    expect(document.activeElement).toBe(remove());
+  };
   await userEvent.dblClick(remove());
-  if (cancel()) await userEvent.click(cancel()!);
-  await expect.poll(cancel).toBeUndefined();
+  await expect.poll(cancel).toBeTruthy();
+  await escapeClosesTheQuestionAlone();
+
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(cancel).toBeTruthy();
+  await userEvent.keyboard("{Tab}{Tab}");
+  expect(document.querySelector("[data-ambient-own-question]")).not.toContain(
+    document.activeElement,
+  );
+  await escapeClosesTheQuestionAlone();
 
   await userEvent.click(remove());
   await expect.poll(cancel).toBeTruthy();
@@ -107,6 +120,16 @@ test("Remove asks in its row before an own style goes from every computer", asyn
   await userEvent.selectOptions(picker(), LATE_SHIFT);
   await expect.poll(() => picker().value).toBe(LATE_SHIFT);
   expect(cancel()).toBeUndefined();
+
+  // Another window's pick arrives as a preferences push.
+  await userEvent.click(remove());
+  await expect.poll(cancel).toBeTruthy();
+  for (const ambientStyle of [RAINY_DESK, LATE_SHIFT]) {
+    look = { ...look, ambientStyle };
+    bridge.push("inf:shell:preferences", { ...prefs, appearance: look });
+    await expect.poll(() => picker().value).toBe(ambientStyle);
+    expect(cancel()).toBeUndefined();
+  }
   expect(removals).toEqual([]);
 
   refuse = true;

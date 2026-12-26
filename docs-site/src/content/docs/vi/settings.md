@@ -143,9 +143,8 @@ Nhạc tắt cho đến khi bạn bật lên.
   Ban đầu là **Infinitary**.
 - **Nhạc của riêng bạn** có **Mô tả phong cách riêng**, để bắt đầu một tin nhắn gửi thuyền phó.
   Hãy mô tả loại nhạc bạn muốn, và thuyền phó viết nó thành một phong cách, được liệt kê dưới **Của bạn** trong **Phong cách**.
-  **Gỡ bỏ** hiện khi một trong các phong cách của riêng bạn đang được chọn, và gỡ nó khỏi danh sách.
+  **Gỡ bỏ** hiện khi một trong các phong cách của riêng bạn đang được chọn. Nút này hỏi lại ngay trên cùng hàng trước: chỉ **Gỡ bỏ** bên cạnh **Hủy** mới gỡ phong cách khỏi danh sách.
   Các phong cách của bạn cũng có trên mọi máy tính, nên **Gỡ bỏ** gỡ một phong cách khỏi tất cả máy tính, và một máy tính đang phát nó sẽ phát **Infinitary**.
-  **Gỡ bỏ** hỏi lại ngay trên cùng hàng trước, và **Hủy** giữ lại phong cách.
 - **Âm lượng** đặt độ lớn của nhạc.
 - **Tạm dừng khi bạn vắng mặt**, trên máy Mac hoặc máy tính Windows, tạm dừng nhạc khi màn hình tắt hoặc khóa, để nhạc không giữ máy tính của bạn thức.
   Nhạc phát lại khi bạn quay lại, và công tắc này bật cho đến khi bạn tắt nó.

@@ -376,8 +376,8 @@ function SoundRows() {
   const removeOwnStyle = useShellStore((s) => s.removeAmbientOwnStyle);
   const playsWhenAway = useShellStore((s) => s.ambientPlaysWhenAway);
   const setPlaysWhenAway = useShellStore((s) => s.setAmbientPlaysWhenAway);
-  // The own style whose Remove is asking; another pick meanwhile closes the question.
   const [asking, setAsking] = useState<string | null>(null);
+  // Forgotten, not hidden: picking the style again must not reopen an old question.
   if (asking !== null && asking !== ownChosen?.id) setAsking(null);
   const styleRef = useRef<HTMLSelectElement>(null);
   const removeRef = useRef<HTMLButtonElement>(null);
@@ -385,9 +385,26 @@ function SoundRows() {
   useLayoutEffect(() => {
     if (asking !== null || !answered.current) return;
     answered.current = false;
-    // A confirm took Remove away with its style, so the focus falls to the Style picker.
+    // Confirm takes Remove away with its style; the Style picker is the nearest control left.
     const back = removeRef.current ?? styleRef.current;
     if (back) focusWithRing(back);
+  }, [asking]);
+  useEffect(() => {
+    if (asking === null) return;
+    // On the document, not the question: the keyboard can leave it while it is open, and
+    // the app's Escape on the window would then close Settings.
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      // A menu or dialog above the question listens on this node too and owns its Escape.
+      const from = event.target instanceof Element ? event.target : null;
+      if (from?.closest('[role="menu"], [role="dialog"]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      answered.current = true;
+      setAsking(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
   }, [asking]);
   const asked = asking === null ? undefined : ownChosen;
   const close = () => {
@@ -467,18 +484,7 @@ function SoundRows() {
           }
           control={
             asked ? (
-              // biome-ignore lint/a11y/noStaticElementInteractions: Escape bubbles from the question's buttons.
-              <div
-                data-ambient-own-question=""
-                style={{ display: "flex", gap: "var(--space-2)" }}
-                onKeyDown={(event) => {
-                  // Escape here answers the question, never closes Settings.
-                  if (event.key !== "Escape") return;
-                  event.preventDefault();
-                  event.stopPropagation();
-                  close();
-                }}
-              >
+              <div data-ambient-own-question="" style={{ display: "flex", gap: "var(--space-2)" }}>
                 <Button
                   variant="secondary"
                   autoFocus

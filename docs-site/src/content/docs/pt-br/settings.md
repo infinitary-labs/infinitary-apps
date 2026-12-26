@@ -145,9 +145,8 @@ Ela fica desligada até você ligá-la.
   Ele começa em **Infinitary**.
 - **Sua própria música** tem **Descrever a sua**, que começa uma mensagem para o seu imediato.
   Descreva a música que você quer, e seu imediato a escreve como um estilo, listado em **Seus**, em **Estilo**.
-  **Remover** aparece enquanto um dos seus próprios estilos está escolhido, e o tira da lista.
+  **Remover** aparece enquanto um dos seus próprios estilos está escolhido. Antes, ele pergunta na mesma linha: só o **Remover** ao lado de **Cancelar** tira o estilo da lista.
   Seus estilos também estão em todos os seus computadores, então **Remover** tira um de todos, e um computador que o tocava passa a tocar **Infinitary**.
-  **Remover** pergunta antes, na mesma linha, e **Cancelar** mantém o estilo.
 - **Volume** define o quanto a música toca alto.
 - **Pausar quando você sair**, em um Mac ou um PC com Windows, pausa a música enquanto sua tela está desligada ou bloqueada, para que ela não mantenha seu computador acordado.
   Ela volta a tocar quando você retorna, e essa chave fica ligada até você desligá-la.

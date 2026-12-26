@@ -19,7 +19,7 @@ export function readLog(path) {
   }
 }
 
-/** Turns `workflow` off and cancels what else of it runs, so an agent already at work stops too. */
+/** Turns `workflow` off and cancels each of its runs, so every agent already at work stops too. */
 export async function pause({ repository, token, workflow, run, fetchImpl = fetch }) {
   const send = async (method, path) => {
     for (let attempt = 1; ; attempt++) {
@@ -30,9 +30,13 @@ export async function pause({ repository, token, workflow, run, fetchImpl = fetc
   };
   const off = await send("PUT", `/{repo}/actions/workflows/${workflow}/disable`);
   if (!off.ok) throw new Error(`GitHub answered ${off.status} to turning ${workflow} off: turn it off by hand`);
-  // One run works on bugs at a time, so its own run is every agent still at work on one. The cancellation reaches
-  // this job as well, which is why it comes last.
-  await send("POST", `/{repo}/actions/runs/${run}/cancel`);
+  // Runs started by hand work beside the timer's, and every agent holds the same sign-in. A list GitHub does not
+  // give leaves the others to end by themselves, but never this run, whose own agent went for the sign-in.
+  const list = await send("GET", `/{repo}/actions/workflows/${workflow}/runs?per_page=100`);
+  const others = list.ok ? (await list.json()).workflow_runs.filter((other) => other.status !== "completed" && String(other.id) !== String(run)) : [];
+  if (!list.ok) console.log(`::error::GitHub answered ${list.status} to listing the runs still at work: cancel them by hand.`);
+  // This run's cancellation reaches this job as well, which is why it comes last.
+  for (const id of [...others.map((other) => other.id), run]) await send("POST", `/{repo}/actions/runs/${id}/cancel`);
 }
 
 async function main() {

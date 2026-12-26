@@ -4,5 +4,5 @@ export function pause(input: {
   token: string;
   workflow: string;
   run: string;
-  fetchImpl?: (url: string, init: { method: string; headers: Record<string, string> }) => Promise<{ ok: boolean; status: number }>;
+  fetchImpl?: (url: string, init: { method: string; headers: Record<string, string> }) => Promise<{ ok: boolean; status: number; json?: () => Promise<unknown> }>;
 }): Promise<void>;

@@ -337,25 +337,53 @@ describe("the watcher", () => {
     expect(JSON.stringify(stream.log)).not.toContain(PLANTED_TOKEN);
   });
 
-  it("turns the workflow off before it cancels the run, and fails when it could not", async () => {
-    const sent: string[] = [];
-    const given = {
-      repository: "infinitary-labs/reproduce-lab",
-      token: "t",
-      workflow: "reproduce.yml",
-      run: "9",
+  it("turns the workflow off, then cancels every run at work and its own last", async () => {
+    const runs = [
+      { id: 12, status: "queued" },
+      { id: 11, status: "in_progress" },
+      { id: 9, status: "in_progress" },
+      { id: 8, status: "completed" },
+    ];
+    const pausedWith = async (listing: { ok: boolean; status: number }) => {
+      const sent: string[] = [];
+      await pause({
+        repository: "infinitary-labs/reproduce-lab",
+        token: "t",
+        workflow: "reproduce.yml",
+        run: "9",
+        fetchImpl: async (url, { method }) => {
+          sent.push(
+            `${method} ${new URL(url).pathname.replace("/repos/infinitary-labs/reproduce-lab/actions", "")}`,
+          );
+          return method === "GET"
+            ? { ...listing, json: async () => ({ workflow_runs: runs }) }
+            : { ok: true, status: 202 };
+        },
+      });
+      return sent.filter((call) => !call.startsWith("GET"));
     };
-    await pause({
-      ...given,
-      fetchImpl: async (url, { method }) => {
-        sent.push(`${method} ${new URL(url).pathname}`);
-        return { ok: true, status: 204 };
-      },
-    });
-    expect(sent).toEqual([
-      "PUT /repos/infinitary-labs/reproduce-lab/actions/workflows/reproduce.yml/disable",
-      "POST /repos/infinitary-labs/reproduce-lab/actions/runs/9/cancel",
+    expect(await pausedWith({ ok: true, status: 200 })).toEqual([
+      "PUT /workflows/reproduce.yml/disable",
+      "POST /runs/12/cancel",
+      "POST /runs/11/cancel",
+      "POST /runs/9/cancel",
     ]);
+    expect(await pausedWith({ ok: false, status: 404 })).toEqual([
+      "PUT /workflows/reproduce.yml/disable",
+      "POST /runs/9/cancel",
+    ]);
+  });
+
+  it("fails when GitHub does not turn the workflow off", async () => {
+    await expect(
+      pause({
+        repository: "infinitary-labs/reproduce-lab",
+        token: "t",
+        workflow: "reproduce.yml",
+        run: "9",
+        fetchImpl: async () => ({ ok: false, status: 403 }),
+      }),
+    ).rejects.toThrow("turn it off by hand");
   });
 });
 

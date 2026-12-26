@@ -1752,7 +1752,7 @@ It starts every 30 minutes while its repository variable `TIMER` is `on`, and by
    A command that went for the sign-in,
    even a refused one,
    or a log that is missing or cut short,
-   turns the workflow off and cancels the run.
+   turns the workflow off and cancels every run of it still at work.
 4. **Run it again**, with no model and no sign-in (`rerun.mjs`):
    a fresh machine builds the same version and runs the script,
    which must exit 10 and print the failure line the agent named.

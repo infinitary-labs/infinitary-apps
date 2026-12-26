@@ -115,6 +115,8 @@ export type DeviceSignInsOptions = {
    * cut-off it names, and goes on once it no longer does.
    */
   changed?: (deviceId: string) => void;
+  /** Runs after each `inf:devices:sign-ins` push: a report heard, or where a computer stands. */
+  pushed?: () => void;
   /** The setup card follows a refusal without waking routing as if a report came in. */
   unanswered?: (deviceId: string) => void;
   /**
@@ -1546,6 +1548,7 @@ export class DeviceSignIns {
     this.projection?.own.clear();
     this.projection?.narrowed.clear();
     this.options.emit("inf:devices:sign-ins", this.view());
+    this.options.pushed?.();
   }
 
   private computers(): DeviceView[] {

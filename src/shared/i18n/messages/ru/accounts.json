@@ -424,6 +424,7 @@
   "accountsLocalNetworkOn": "Для {computer} нужен доступ к локальной сети. Разрешите его для Infinitary в разделе «Системные настройки» › «Конфиденциальность и безопасность» › «Локальная сеть».",
   "accountsMacPromptFailed": "Проверьте запрос на {computer} и повторите попытку.",
   "accountsOpenScreenSharing": "Открыть «Общий экран»",
+  "accountsPanelComputerPlace": "Компьютер {number}",
   "accountsPanelPlace": "Аккаунт {number}",
   "accountsPrivacyOn": "macOS ждёт вашего ответа на {computer}. Разрешите там доступ к данным других приложений или остановите команду.",
   "accountsPrivacyStopped": "Вы остановили команду, не разрешив доступ к данным других приложений.",

@@ -280,6 +280,8 @@ export async function startHomeDevices(options: {
   shellGroups: Pick<ShellGroups, "of">;
   emit: CoreEventSink;
   broadcastEvent: (event: FmEvent) => void;
+  /** The computers' sign-ins, or a computer's reach, were pushed (`DeviceSignInsOptions.pushed`). */
+  signInsPushed?: () => void;
   /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
   protectedIds: DeviceSignInsOptions["protectedIds"];
   /** What this Mac lays over what a computer said (`DeviceSignInsOptions.laid`). */
@@ -913,6 +915,7 @@ export async function startHomeDevices(options: {
     emit,
     broadcastEvent,
     changed: (deviceId) => onDeviceSignIns(deviceId),
+    ...(options.signInsPushed ? { pushed: options.signInsPushed } : {}),
     accountSignInEnded: (deviceId, accountId) => onAccountSignInEnded(deviceId, accountId),
     unanswered: (deviceId) => deviceSetup?.refresh(deviceId),
     protectedIds: options.protectedIds,

@@ -96,6 +96,7 @@ import type { ManagedPolicyOwner } from "./policy/managedPolicy";
 import type { ShellPreferencesService } from "./preferences/shellPreferences";
 import type { AppDataWatch } from "./privacy/appDataWatch";
 import type { ProjectFileRules } from "./projectFiles/projectFileRules";
+import type { ComputerQuotas } from "./quota/computerQuotas";
 import type { QuotaService } from "./quota/quotaService";
 import type { ModelSlots } from "./routing/modelSlots";
 import type { Runbooks } from "./runbooks/runbooks";
@@ -435,6 +436,8 @@ export type CoreServices = {
    * Settings -> Intelligence draws it (docs/helper.md, "Its own sign-ins").
    */
   deviceSignIns: DeviceSignIns;
+  /** The home's allowance and each work computer's, as a panel reads them. */
+  computerQuotas: ComputerQuotas;
   /** The search services the person added to the Web search list, their keys in Secrets (docs/web-search.md). */
   webSearchKeys: SearchKeys;
   /** Live voice models in Settings, and the one call with the first mate (docs/live-voice.md). */

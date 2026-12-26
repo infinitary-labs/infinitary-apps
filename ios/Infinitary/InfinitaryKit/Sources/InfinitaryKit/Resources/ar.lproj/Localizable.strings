@@ -382,6 +382,7 @@
 "accountsLocalNetworkOn" = "يحتاج %1$@ إلى الوصول إلى الشبكة المحلية. اسمح لتطبيق Infinitary بذلك في إعدادات النظام › الخصوصية والأمن › الشبكة المحلية.";
 "accountsMacPromptFailed" = "راجع الطلب على %1$@ وحاول مجددًا.";
 "accountsOpenScreenSharing" = "فتح مشاركة الشاشة";
+"accountsPanelComputerPlace" = "الحاسوب %1$@";
 "accountsPanelPlace" = "الحساب %1$@";
 "accountsPrivacyOn" = "ينتظر macOS ردك على %1$@. اسمح هناك بالوصول إلى بيانات التطبيقات الأخرى أو أوقف هذا الأمر.";
 "accountsPrivacyStopped" = "أوقفت الأمر من دون السماح بالوصول إلى بيانات التطبيقات الأخرى.";
@@ -3577,6 +3578,7 @@
 "panelMoveNotAsked" = "لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.";
 "panelRailFolded" = "طُويت اللوحات لتوفير المساحة";
 "panelRailMore" = "%1$@ أخرى";
+"panelReadsComputerQuotas" = "رصيد باقاتك على كل حاسوب من حواسيبك";
 "panelReadsSettings" = "مظهرك وموسيقاك وبعض الإعدادات الأخرى";
 "panelReadsTaskAsks" = "رسائلك التي بدأت عملًا، وأين وصل ذلك العمل";
 "panelRemoveBuilding" = "تبني %1$@ اللوحة %2$@ الآن. أزِلها بعد انتهاء دور هذه المهمة.";

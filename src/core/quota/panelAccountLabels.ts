@@ -42,6 +42,39 @@ function placeName(place: number): string {
 type ClaudeSignIn = { label: string; identity?: string | undefined };
 
 /**
+ * What a panel calls each Claude account of several computers, the home's list
+ * first, so the home's keep the places their quota rows take. An account on two
+ * computers shares one name only when both say the same email and organization
+ * and neither lists that pair twice: one email can hold two seats, each its own
+ * allowance (`ClaudeAuth`). Any other account takes the next place.
+ */
+export function claudeAccountPlaces(
+  computers: readonly (readonly (ClaudeSignIn & { organization?: string | undefined })[])[],
+): string[][] {
+  const seats = computers.map((accounts) =>
+    accounts.map((account) => {
+      const signIn = signInsOf(account).at(-1);
+      return signIn && account.organization
+        ? JSON.stringify([signIn.toLowerCase(), account.organization])
+        : undefined;
+    }),
+  );
+  const repeated = new Set(
+    seats.flatMap((listed) => listed.filter((seat, index) => listed.indexOf(seat) !== index)),
+  );
+  const names = new Map<string, string>();
+  let next = 0;
+  return seats.map((listed) =>
+    listed.map((seat) => {
+      if (seat === undefined || repeated.has(seat)) return placeName(next++);
+      const name = names.get(seat) ?? placeName(next++);
+      names.set(seat, name);
+      return name;
+    }),
+  );
+}
+
+/**
  * The name each Claude sign-in email goes by in the published views' lines
  * (`QuotaSnapshotView.panelSignInNames`): the vault's label and the email its
  * client reports both name an account, and a line says either. This computer's

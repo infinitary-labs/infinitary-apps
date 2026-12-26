@@ -403,6 +403,7 @@
     <string name="accountsLocalNetworkOn">%1$s cần quyền truy cập mạng cục bộ. Hãy cho phép Infinitary trong Cài đặt hệ thống › Quyền riêng tư &amp; Bảo mật › Mạng cục bộ.</string>
     <string name="accountsMacPromptFailed">Kiểm tra yêu cầu trên %1$s rồi thử lại.</string>
     <string name="accountsOpenScreenSharing">Mở Chia sẻ màn hình</string>
+    <string name="accountsPanelComputerPlace">Máy tính %1$s</string>
     <string name="accountsPanelPlace">Tài khoản %1$s</string>
     <string name="accountsPrivacyOn">macOS đang chờ bạn trả lời trên %1$s. Hãy cho phép truy cập dữ liệu của ứng dụng khác ở đó hoặc dừng lệnh này.</string>
     <string name="accountsPrivacyStopped">Bạn đã dừng lệnh mà không cho phép truy cập dữ liệu của ứng dụng khác.</string>
@@ -4000,6 +4001,7 @@
     <string name="panelMoveNotAsked">Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới di chuyển được tác vụ. Không có gì được ghi.</string>
     <string name="panelRailFolded">Các bảng thu gọn để chừa chỗ</string>
     <string name="panelRailMore">Thêm %1$s</string>
+    <string name="panelReadsComputerQuotas">hạn mức các gói của bạn trên từng máy tính</string>
     <string name="panelReadsSettings">giao diện, nhạc nền và một vài cài đặt khác của bạn</string>
     <string name="panelReadsTaskAsks">các tin nhắn của bạn đã bắt đầu công việc, và công việc đó đang ở đâu</string>
     <string name="panelRemoveBuilding">%2$s đang được %1$s xây dựng. Hãy gỡ bỏ sau khi lượt của tác vụ đó kết thúc.</string>

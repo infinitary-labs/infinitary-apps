@@ -424,6 +424,7 @@
   "accountsLocalNetworkOn": "Počítač {computer} potřebuje přístup k místní síti. Povolte ho aplikaci Infinitary v Nastavení systému › Soukromí a zabezpečení › Místní síť.",
   "accountsMacPromptFailed": "Zkontrolujte dotaz na počítači {computer} a zkuste to znovu.",
   "accountsOpenScreenSharing": "Otevřít Sdílení obrazovky",
+  "accountsPanelComputerPlace": "Počítač {number}",
   "accountsPanelPlace": "Účet {number}",
   "accountsPrivacyOn": "Na počítači {computer} čeká macOS na vaši odpověď. Povolte tam přístup k datům ostatních aplikací, nebo tento příkaz zastavte.",
   "accountsPrivacyStopped": "Příkaz se zastavil bez udělení přístupu k datům ostatních aplikací.",

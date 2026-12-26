@@ -382,6 +382,7 @@
 "accountsLocalNetworkOn" = "%1$@ braucht Zugriff auf das lokale Netzwerk. Erlaube Infinitary den Zugriff unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk.";
 "accountsMacPromptFailed" = "Prüfe die Anfrage auf %1$@ und versuche es erneut.";
 "accountsOpenScreenSharing" = "Bildschirmfreigabe öffnen";
+"accountsPanelComputerPlace" = "Computer %1$@";
 "accountsPanelPlace" = "Konto %1$@";
 "accountsPrivacyOn" = "macOS wartet auf %1$@ auf deine Antwort. Erlaube dort den Zugriff auf Daten anderer Apps oder stoppe diesen Befehl.";
 "accountsPrivacyStopped" = "Du hast den Befehl gestoppt, ohne den Zugriff auf Daten anderer Apps zu erlauben.";
@@ -3577,6 +3578,7 @@
 "panelMoveNotAsked" = "Nur dein eigener Klick oder Tastendruck in diesem Panel verschiebt eine Aufgabe. Es wurde nichts geschrieben.";
 "panelRailFolded" = "Panels aus Platzgründen eingeklappt";
 "panelRailMore" = "%1$@ weitere";
+"panelReadsComputerQuotas" = "das Kontingent deiner Tarife auf jedem deiner Computer";
 "panelReadsSettings" = "dein Erscheinungsbild, deine Musik und einige weitere Einstellungen";
 "panelReadsTaskAsks" = "deine Nachrichten, die Arbeit gestartet haben, und wie weit diese Arbeit ist";
 "panelRemoveBuilding" = "%2$@ wird gerade von %1$@ gebaut. Entferne es, sobald der Durchgang dieser Aufgabe endet.";

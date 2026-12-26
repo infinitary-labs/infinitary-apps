@@ -145,6 +145,39 @@ Each model group's weekly limit is kept as its own `model:<families>:7d` pushed 
 They are drawn like Claude's pushed windows (`pushedProviderViews`), one meter a group, marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
 The first mate's allowance line lists each group's room for such an account, since it has no account-wide number (`modelGroupRooms`).
 
+## Every computer's allowance
+
+A panel or a card reads the allowance of the home and of each computer that runs work through `quota.computers`,
+served by `inf:quota:computers` and its same-named value push (`src/core/quota/computerQuotas.ts`).
+Its `computers` array lists the home first, with `computerId` null, then each computer by the id and label `computers.resources` gives it.
+A `reading` is `known`,
+with `fetchedAt` and rows shaped as `quota.snapshot`'s,
+or `unknown` with a typed reason,
+and never a zero:
+`missing` (nothing heard or read yet),
+`connecting`,
+`out-of-reach`,
+or `unavailable` (it was asked and could not say).
+A computer out of reach gives no last reading, since a percentage hours old would pass for a current one.
+
+The home composes the value, already narrowed for a panel, so no sign-in email, organization, account id or credits crosses to a window or a phone with it.
+Claude accounts are named by place in one list,
+the home's first and then each computer's (`claudeAccountPlaces`,
+`src/core/quota/panelAccountLabels.ts`),
+since a computer sends its own by sign-in email.
+An account on two computers shares one name only when both say the same email and organization and neither lists that pair twice, so two seats that share an email keep two names.
+These names can differ from the ones the activity feed's lines give a paired computer's accounts.
+Free text,
+such as a computer's or an account's name or an allowance reader's sentence or window label,
+is left out whole when it holds an address,
+or an organization or account id any of the computers lists.
+A computer's label then falls back to "Computer" and its number in the list, a window's label to its id, and its id to its position.
+Names the app itself numbers, such as "Account 2", are never left out, even when an organization's short name sits inside them.
+A panel that also reads `computers.resources` matches the two by `computerId`, since a label can differ.
+Windows paid past the plan (`boundsNothing`) are left out too.
+The home composes again when its own reading, a computer's sign-ins, its reach or its name moves, and pushes only when the value did (`ComputerQuotas`).
+`quota.snapshot` stays the home's own reading alone.
+
 ## One active account per provider
 
 Each provider's catalog entry in `src/shared/providers.ts` declares `accountMode`: `"spread"` (default) or `"one_active"` (enabled for `google-antigravity`).

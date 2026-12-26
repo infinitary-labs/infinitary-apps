@@ -136,6 +136,7 @@
   "panelMoveNotAsked": "Úkol přesouvá jen vaše vlastní kliknutí nebo klávesa v tomto panelu. Nic se nezapsalo.",
   "panelRailFolded": "Panely sbalené kvůli místu",
   "panelRailMore": "další: {count}",
+  "panelReadsComputerQuotas": "limity tvých plánů na každém z tvých počítačů",
   "panelReadsSettings": "váš vzhled, hudbu a několik dalších nastavení",
   "panelReadsTaskAsks": "tvoje zprávy, které spustily práci, a jak daleko ta práce je",
   "panelRemoveBuilding": "Panel {title} právě vytváří úkol {task}. Odeberte ho, až skončí aktuální kolo tohoto úkolu.",

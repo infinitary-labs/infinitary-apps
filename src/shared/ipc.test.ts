@@ -812,6 +812,7 @@ describe("ipc contract", () => {
       "inf:projects:tag-check",
       "inf:projects:tag-checks",
       "inf:projects:tags",
+      "inf:quota:computers",
       "inf:quota:models",
       "inf:quota:opened",
       "inf:quota:refresh",

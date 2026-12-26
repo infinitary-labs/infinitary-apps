@@ -2,6 +2,7 @@ import { z } from "zod";
 import { quotaBudgetSchema } from "./budget";
 import { panelSignInNameSchema } from "./panelSignIns";
 import type {
+  PanelComputerQuotas,
   PanelQuotaProvider,
   PanelQuotaSnapshot,
   PanelQuotaWindow,
@@ -405,6 +406,45 @@ export function panelQuotaSnapshot(view: QuotaSnapshotView | null): PanelQuotaSn
   if (!view) return null;
   return { fetchedAt: view.fetchedAt, providers: view.providers.map(panelQuotaProvider) };
 }
+
+const panelQuotaProviderSchema = z.object({
+  ...quotaProviderViewSchema.pick({
+    provider: true,
+    label: true,
+    accountLabel: true,
+    plan: true,
+    status: true,
+    stale: true,
+    measuredAt: true,
+    detail: true,
+  }).shape,
+  windows: z.array(quotaWindowViewSchema.omit({ startsAtMs: true })),
+});
+
+/**
+ * `quota.computers`' value, which the home composes already named for a panel
+ * (`computerQuotas`, src/core/quota/computerQuotas.ts), so no computer's
+ * sign-in emails cross to a window or a phone with it.
+ */
+export const computerQuotasSchema = z.object({
+  computers: z.array(
+    z.object({
+      computerId: z.string().min(1).max(128).nullable(),
+      label: z.string().min(1).max(256),
+      reading: z.discriminatedUnion("status", [
+        z.object({
+          status: z.literal("known"),
+          fetchedAt: z.number(),
+          providers: z.array(panelQuotaProviderSchema),
+        }),
+        z.object({
+          status: z.literal("unknown"),
+          reason: z.enum(["missing", "connecting", "out-of-reach", "unavailable"]),
+        }),
+      ]),
+    }),
+  ),
+}) satisfies z.ZodType<PanelComputerQuotas>;
 
 function panelQuotaProvider(row: QuotaProviderView): PanelQuotaProvider {
   return {

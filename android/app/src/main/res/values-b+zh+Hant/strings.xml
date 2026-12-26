@@ -403,6 +403,7 @@
     <string name="accountsLocalNetworkOn">%1$s 需要取用區域網路。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許 Infinitary 取用。</string>
     <string name="accountsMacPromptFailed">請查看 %1$s 上的提示後再試一次。</string>
     <string name="accountsOpenScreenSharing">打開螢幕共享</string>
+    <string name="accountsPanelComputerPlace">電腦 %1$s</string>
     <string name="accountsPanelPlace">帳號 %1$s</string>
     <string name="accountsPrivacyOn">macOS 正在 %1$s 上等你回覆。你可以在那裡允許取用其他 App 的資料，或停止此指令。</string>
     <string name="accountsPrivacyStopped">你已停止指令，未允許取用其他 App 的資料。</string>
@@ -4000,6 +4001,7 @@
     <string name="panelMoveNotAsked">只有你自己在這個面板裡的點按或按鍵才會移動任務。沒有寫入任何內容。</string>
     <string name="panelRailFolded">面板已收合以騰出空間</string>
     <string name="panelRailMore">還有 %1$s 個</string>
+    <string name="panelReadsComputerQuotas">你每台電腦上的方案額度</string>
     <string name="panelReadsSettings">你的外觀、音樂和其他幾項設定</string>
     <string name="panelReadsTaskAsks">開始了工作的你的訊息，以及這些工作進展到哪裡</string>
     <string name="panelRemoveBuilding">%1$s 正在建置 %2$s。等這項任務的這一輪結束後再移除。</string>

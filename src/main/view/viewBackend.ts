@@ -184,6 +184,7 @@ export const VIEW_PUSHES: ReadonlySet<PushChannel> = new Set<PushChannel>([
   "inf:cards",
   "inf:cards:thread",
   "inf:quota",
+  "inf:quota:computers",
   "inf:models:changed",
   "inf:tasks",
   "inf:tasks:delta",

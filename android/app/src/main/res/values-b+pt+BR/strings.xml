@@ -415,6 +415,7 @@
     <string name="accountsLocalNetworkOn">%1$s precisa acessar a rede local. Permita o acesso do Infinitary em Ajustes do Sistema › Privacidade e Segurança › Rede Local.</string>
     <string name="accountsMacPromptFailed">Confira a solicitação em %1$s e tente de novo.</string>
     <string name="accountsOpenScreenSharing">Abrir Compartilhamento de Tela</string>
+    <string name="accountsPanelComputerPlace">Computador %1$s</string>
     <string name="accountsPanelPlace">Conta %1$s</string>
     <string name="accountsPrivacyOn">O macOS espera sua resposta em %1$s. Permita lá o acesso aos dados de outros apps ou pare este comando.</string>
     <string name="accountsPrivacyStopped">Você parou o comando sem permitir o acesso aos dados de outros apps.</string>
@@ -4280,6 +4281,7 @@
     <string name="panelMoveNotAsked">Só o seu próprio clique ou tecla neste painel move uma tarefa. Nada foi gravado.</string>
     <string name="panelRailFolded">Painéis recolhidos por falta de espaço</string>
     <string name="panelRailMore">mais %1$s</string>
+    <string name="panelReadsComputerQuotas">a franquia dos seus planos em cada um dos seus computadores</string>
     <string name="panelReadsSettings">sua aparência, sua música e algumas outras configurações</string>
     <string name="panelReadsTaskAsks">suas mensagens que iniciaram trabalho e como esse trabalho está</string>
     <string name="panelRemoveBuilding">%1$s está construindo %2$s. Remova-o quando o turno dessa tarefa terminar.</string>

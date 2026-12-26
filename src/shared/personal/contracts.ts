@@ -64,15 +64,16 @@ export type PanelTheme = "dark" | "light";
 
 /**
  * The reads a panel may declare in `manifest.json` (`reads`) and subscribe
- * to through `PanelProps.reads`: the app's own quota reading, its live task
- * board, one task in full, closed work found by a key or title, its
- * activity feed, the captain's open pull requests where their projects
- * live, and - in alpha and development builds only - what the crew learned
+ * to through `PanelProps.reads`: the app's own quota reading, that of every
+ * computer, its live task board, one task in full, closed work found by a
+ * key or title, its activity feed, the captain's open pull requests where
+ * their projects live, and - in alpha and development builds only - what the crew learned
  * (`knowledge.*`). Declared and least-privilege: a panel is served exactly
  * the reads its manifest names, and nothing it did not.
  */
 export type PanelReadName =
   | "computers.resources"
+  | "quota.computers"
   | "quota.snapshot"
   | "tasks.board"
   | "tasks.detail"
@@ -197,6 +198,33 @@ export type PanelQuotaSnapshot = {
   fetchedAt: number;
   providers: PanelQuotaProvider[];
 } | null;
+
+/**
+ * One computer's allowance reading. Unknown is never zero: an entry with no
+ * reading carries why instead of rows. `missing` has read nothing yet,
+ * `connecting` and `out-of-reach` are where its connection stands, and
+ * `unavailable` was asked and could not say.
+ */
+export type PanelComputerQuotaReading =
+  | { status: "known"; fetchedAt: number; providers: PanelQuotaProvider[] }
+  | { status: "unknown"; reason: "missing" | "connecting" | "out-of-reach" | "unavailable" };
+
+/**
+ * `quota.computers`: the home (null) and each paired work computer, with the
+ * allowance of the accounts signed in there. An account signed in on two
+ * computers is listed under both and has one allowance: never add them up.
+ * Claude accounts are numbered for this read alone. Two computers share a
+ * number only when the app is certain it is one account, so two numbers can
+ * still be one account. A computer whose name says whose it is goes by a
+ * number too, so match `computers.resources` by `computerId`, never `label`.
+ */
+export type PanelComputerQuotas = {
+  computers: {
+    computerId: string | null;
+    label: string;
+    reading: PanelComputerQuotaReading;
+  }[];
+};
 
 /**
  * One of the moves on a task: the task record's own buttons and the
@@ -635,41 +663,43 @@ export type PanelSettings<N extends PanelSettingName = PanelSettingName> = {
 /** The value each read delivers. */
 export type PanelReadValue<N extends PanelReadName> = N extends "computers.resources"
   ? PanelComputerResources
-  : N extends "quota.snapshot"
-    ? PanelQuotaSnapshot
-    : N extends "tasks.board"
-      ? PanelTaskBoard
-      : N extends "tasks.detail"
-        ? PanelTaskDetail
-        : N extends "tasks.search"
-          ? PanelTaskSearch
-          : N extends "tasks.asks"
-            ? PanelTaskAsks
-            : N extends "forge.changes"
-              ? PanelForgeChanges
-              : N extends "automation.list"
-                ? PanelAutomationRules
-                : N extends "automation.kept"
-                  ? PanelKeptJobs
-                  : N extends "batches.list"
-                    ? PanelBatches
-                    : N extends "knowledge.collections"
-                      ? PanelKnowledgeCollections
-                      : N extends "knowledge.graph"
-                        ? PanelKnowledgeGraph
-                        : N extends "knowledge.concepts"
-                          ? PanelKnowledgeConcepts
-                          : N extends "knowledge.findings"
-                            ? PanelKnowledgeFindings
-                            : N extends "knowledge.entry"
-                              ? PanelKnowledgeEntryRead
-                              : N extends "knowledge.directions"
-                                ? PanelKnowledgeDirections
-                                : N extends "knowledge.direction"
-                                  ? PanelKnowledgeDirectionRead
-                                  : N extends "settings.current"
-                                    ? PanelSettings
-                                    : PanelFeedLine[];
+  : N extends "quota.computers"
+    ? PanelComputerQuotas
+    : N extends "quota.snapshot"
+      ? PanelQuotaSnapshot
+      : N extends "tasks.board"
+        ? PanelTaskBoard
+        : N extends "tasks.detail"
+          ? PanelTaskDetail
+          : N extends "tasks.search"
+            ? PanelTaskSearch
+            : N extends "tasks.asks"
+              ? PanelTaskAsks
+              : N extends "forge.changes"
+                ? PanelForgeChanges
+                : N extends "automation.list"
+                  ? PanelAutomationRules
+                  : N extends "automation.kept"
+                    ? PanelKeptJobs
+                    : N extends "batches.list"
+                      ? PanelBatches
+                      : N extends "knowledge.collections"
+                        ? PanelKnowledgeCollections
+                        : N extends "knowledge.graph"
+                          ? PanelKnowledgeGraph
+                          : N extends "knowledge.concepts"
+                            ? PanelKnowledgeConcepts
+                            : N extends "knowledge.findings"
+                              ? PanelKnowledgeFindings
+                              : N extends "knowledge.entry"
+                                ? PanelKnowledgeEntryRead
+                                : N extends "knowledge.directions"
+                                  ? PanelKnowledgeDirections
+                                  : N extends "knowledge.direction"
+                                    ? PanelKnowledgeDirectionRead
+                                    : N extends "settings.current"
+                                      ? PanelSettings
+                                      : PanelFeedLine[];
 
 // --- the app's own record, through SQL -------------------------------------
 
@@ -1609,7 +1639,7 @@ export type PersonalManifest = {
   commands?: PanelCommandDeclaration[];
   /**
    * The app's own reads this panel is served through `PanelProps.reads`
-   * (`quota.snapshot`, `tasks.board`, `tasks.detail`, `feed.recent`,
+   * (`quota.snapshot`, `quota.computers`, `tasks.board`, `tasks.detail`, `feed.recent`,
    * `forge.changes`). Undeclared is unserved.
    */
   reads?: PanelReadName[];

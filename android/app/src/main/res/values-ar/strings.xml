@@ -433,6 +433,7 @@
     <string name="accountsLocalNetworkOn">يحتاج %1$s إلى الوصول إلى الشبكة المحلية. اسمح لتطبيق Infinitary بذلك في إعدادات النظام › الخصوصية والأمن › الشبكة المحلية.</string>
     <string name="accountsMacPromptFailed">راجع الطلب على %1$s وحاول مجددًا.</string>
     <string name="accountsOpenScreenSharing">فتح مشاركة الشاشة</string>
+    <string name="accountsPanelComputerPlace">الحاسوب %1$s</string>
     <string name="accountsPanelPlace">الحساب %1$s</string>
     <string name="accountsPrivacyOn">ينتظر macOS ردك على %1$s. اسمح هناك بالوصول إلى بيانات التطبيقات الأخرى أو أوقف هذا الأمر.</string>
     <string name="accountsPrivacyStopped">أوقفت الأمر من دون السماح بالوصول إلى بيانات التطبيقات الأخرى.</string>
@@ -4700,6 +4701,7 @@
     <string name="panelMoveNotAsked">لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.</string>
     <string name="panelRailFolded">طُويت اللوحات لتوفير المساحة</string>
     <string name="panelRailMore">%1$s أخرى</string>
+    <string name="panelReadsComputerQuotas">رصيد باقاتك على كل حاسوب من حواسيبك</string>
     <string name="panelReadsSettings">مظهرك وموسيقاك وبعض الإعدادات الأخرى</string>
     <string name="panelReadsTaskAsks">رسائلك التي بدأت عملًا، وأين وصل ذلك العمل</string>
     <string name="panelRemoveBuilding">تبني %1$s اللوحة %2$s الآن. أزِلها بعد انتهاء دور هذه المهمة.</string>

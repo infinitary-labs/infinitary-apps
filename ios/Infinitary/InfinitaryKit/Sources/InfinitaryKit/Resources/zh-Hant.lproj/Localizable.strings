@@ -382,6 +382,7 @@
 "accountsLocalNetworkOn" = "%1$@ 需要取用區域網路。請在「系統設定」›「隱私權與安全性」›「區域網路」中允許 Infinitary 取用。";
 "accountsMacPromptFailed" = "請查看 %1$@ 上的提示後再試一次。";
 "accountsOpenScreenSharing" = "打開螢幕共享";
+"accountsPanelComputerPlace" = "電腦 %1$@";
 "accountsPanelPlace" = "帳號 %1$@";
 "accountsPrivacyOn" = "macOS 正在 %1$@ 上等你回覆。你可以在那裡允許取用其他 App 的資料，或停止此指令。";
 "accountsPrivacyStopped" = "你已停止指令，未允許取用其他 App 的資料。";
@@ -3577,6 +3578,7 @@
 "panelMoveNotAsked" = "只有你自己在這個面板裡的點按或按鍵才會移動任務。沒有寫入任何內容。";
 "panelRailFolded" = "面板已收合以騰出空間";
 "panelRailMore" = "還有 %1$@ 個";
+"panelReadsComputerQuotas" = "你每台電腦上的方案額度";
 "panelReadsSettings" = "你的外觀、音樂和其他幾項設定";
 "panelReadsTaskAsks" = "開始了工作的你的訊息，以及這些工作進展到哪裡";
 "panelRemoveBuilding" = "%1$@ 正在建置 %2$@。等這項任務的這一輪結束後再移除。";

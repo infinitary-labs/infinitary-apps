@@ -409,6 +409,7 @@
     <string name="accountsLocalNetworkOn">%1$s braucht Zugriff auf das lokale Netzwerk. Erlaube Infinitary den Zugriff unter Systemeinstellungen › Datenschutz &amp; Sicherheit › Lokales Netzwerk.</string>
     <string name="accountsMacPromptFailed">Prüfe die Anfrage auf %1$s und versuche es erneut.</string>
     <string name="accountsOpenScreenSharing">Bildschirmfreigabe öffnen</string>
+    <string name="accountsPanelComputerPlace">Computer %1$s</string>
     <string name="accountsPanelPlace">Konto %1$s</string>
     <string name="accountsPrivacyOn">macOS wartet auf %1$s auf deine Antwort. Erlaube dort den Zugriff auf Daten anderer Apps oder stoppe diesen Befehl.</string>
     <string name="accountsPrivacyStopped">Du hast den Befehl gestoppt, ohne den Zugriff auf Daten anderer Apps zu erlauben.</string>
@@ -4140,6 +4141,7 @@
     <string name="panelMoveNotAsked">Nur dein eigener Klick oder Tastendruck in diesem Panel verschiebt eine Aufgabe. Es wurde nichts geschrieben.</string>
     <string name="panelRailFolded">Panels aus Platzgründen eingeklappt</string>
     <string name="panelRailMore">%1$s weitere</string>
+    <string name="panelReadsComputerQuotas">das Kontingent deiner Tarife auf jedem deiner Computer</string>
     <string name="panelReadsSettings">dein Erscheinungsbild, deine Musik und einige weitere Einstellungen</string>
     <string name="panelReadsTaskAsks">deine Nachrichten, die Arbeit gestartet haben, und wie weit diese Arbeit ist</string>
     <string name="panelRemoveBuilding">%2$s wird gerade von %1$s gebaut. Entferne es, sobald der Durchgang dieser Aufgabe endet.</string>

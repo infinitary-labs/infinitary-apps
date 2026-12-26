@@ -382,6 +382,7 @@
 "accountsLocalNetworkOn" = "%1$@ necesita acceso a la red local. Permite el acceso de Infinitary en Configuración del Sistema › Privacidad y seguridad › Red local.";
 "accountsMacPromptFailed" = "Revisa la pregunta en %1$@ e inténtalo de nuevo.";
 "accountsOpenScreenSharing" = "Abrir Compartir Pantalla";
+"accountsPanelComputerPlace" = "Computadora %1$@";
 "accountsPanelPlace" = "Cuenta %1$@";
 "accountsPrivacyOn" = "macOS espera tu respuesta en %1$@. Permite allí el acceso a los datos de otras apps o detén este comando.";
 "accountsPrivacyStopped" = "Detuviste el comando sin permitir el acceso a los datos de otras apps.";
@@ -3577,6 +3578,7 @@
 "panelMoveNotAsked" = "Solo tu propio clic o tecla en este panel mueve una tarea. No se escribió nada.";
 "panelRailFolded" = "Paneles plegados por falta de espacio";
 "panelRailMore" = "%1$@ más";
+"panelReadsComputerQuotas" = "la asignación de tus planes en cada una de tus computadoras";
 "panelReadsSettings" = "tu apariencia, tu música y algunos ajustes más";
 "panelReadsTaskAsks" = "tus mensajes que iniciaron trabajo y cómo va ese trabajo";
 "panelRemoveBuilding" = "%1$@ está construyendo %2$@. Quítalo cuando termine el turno de esa tarea.";

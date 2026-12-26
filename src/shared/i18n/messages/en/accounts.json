@@ -412,6 +412,7 @@
   "accountsLocalNetworkOn": "{computer} needs Local Network access. Allow Infinitary in System Settings › Privacy & Security › Local Network.",
   "accountsMacPromptFailed": "Check the question on {computer} and try again.",
   "accountsOpenScreenSharing": "Open Screen Sharing",
+  "accountsPanelComputerPlace": "Computer {number}",
   "accountsPanelPlace": "Account {number}",
   "accountsPrivacyOn": "macOS is waiting for you on {computer}. Allow access to other apps’ data there or stop this command.",
   "accountsPrivacyStopped": "You stopped the command without granting access to other apps’ data.",

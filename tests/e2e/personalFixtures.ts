@@ -87,6 +87,70 @@ export function seedPlanUsagePanel(userDataDir: string): void {
   );
 }
 
+/**
+ * Issue #461's panel: every computer's subscription limits, one line per
+ * window, or the reason a computer has none. It draws only what
+ * `quota.computers` handed it.
+ */
+export function seedComputerQuotasPanel(userDataDir: string): void {
+  const dir = join(appPathsFor(userDataDir).personalWorkspaceDir, "limits");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(
+    join(dir, "manifest.json"),
+    JSON.stringify({
+      title: "Limits",
+      api: 2,
+      placement: { x: "left", y: "top" },
+      size: "content",
+      reads: ["quota.computers"],
+    }),
+  );
+  writeFileSync(
+    join(dir, "panel.tsx"),
+    `import type { PanelComputerQuotas, PanelProps } from "@infinitary/contracts";
+import { MicroLabel, QuotaMicroMeter } from "@infinitary/ui";
+import { useEffect, useState } from "react";
+
+export default function Panel({ reads }: PanelProps) {
+  const [quotas, setQuotas] = useState<PanelComputerQuotas>({ computers: [] });
+  useEffect(() => reads.subscribe("quota.computers", setQuotas), [reads]);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+      {quotas.computers.map(({ computerId, label, reading }) => (
+        <div
+          key={computerId ?? "home"}
+          data-computer={computerId ?? "home"}
+          style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}
+        >
+          <MicroLabel>{label}</MicroLabel>
+          {reading.status === "unknown" ? (
+            <span data-reason>{reading.reason}</span>
+          ) : (
+            reading.providers.map((row) => (
+              <div key={row.provider + (row.accountLabel ?? "")} style={{ display: "grid" }}>
+                <span>{[row.label, row.accountLabel].filter(Boolean).join(" · ")}</span>
+                {row.windows.map((window) => (
+                  <QuotaMicroMeter
+                    key={window.id}
+                    label={window.label}
+                    percentRemaining={window.percentRemaining}
+                    pace={window.pace}
+                    resetText={window.resetText}
+                    stale={row.stale}
+                  />
+                ))}
+              </div>
+            ))
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+`,
+  );
+}
+
 /** INF-2205: a real panel process wedges during spin, rather than faking the stopped signal. */
 export function seedUnresponsivePanel(workspace: string): void {
   const spinner = join(workspace, "spinner");

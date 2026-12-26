@@ -382,6 +382,7 @@
 "accountsLocalNetworkOn" = "%1$@ cần quyền truy cập mạng cục bộ. Hãy cho phép Infinitary trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ.";
 "accountsMacPromptFailed" = "Kiểm tra yêu cầu trên %1$@ rồi thử lại.";
 "accountsOpenScreenSharing" = "Mở Chia sẻ màn hình";
+"accountsPanelComputerPlace" = "Máy tính %1$@";
 "accountsPanelPlace" = "Tài khoản %1$@";
 "accountsPrivacyOn" = "macOS đang chờ bạn trả lời trên %1$@. Hãy cho phép truy cập dữ liệu của ứng dụng khác ở đó hoặc dừng lệnh này.";
 "accountsPrivacyStopped" = "Bạn đã dừng lệnh mà không cho phép truy cập dữ liệu của ứng dụng khác.";
@@ -3577,6 +3578,7 @@
 "panelMoveNotAsked" = "Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới di chuyển được tác vụ. Không có gì được ghi.";
 "panelRailFolded" = "Các bảng thu gọn để chừa chỗ";
 "panelRailMore" = "Thêm %1$@";
+"panelReadsComputerQuotas" = "hạn mức các gói của bạn trên từng máy tính";
 "panelReadsSettings" = "giao diện, nhạc nền và một vài cài đặt khác của bạn";
 "panelReadsTaskAsks" = "các tin nhắn của bạn đã bắt đầu công việc, và công việc đó đang ở đâu";
 "panelRemoveBuilding" = "%2$@ đang được %1$@ xây dựng. Hãy gỡ bỏ sau khi lượt của tác vụ đó kết thúc.";

@@ -140,6 +140,7 @@
   "panelMoveNotAsked": "لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.",
   "panelRailFolded": "طُويت اللوحات لتوفير المساحة",
   "panelRailMore": "{count} أخرى",
+  "panelReadsComputerQuotas": "رصيد باقاتك على كل حاسوب من حواسيبك",
   "panelReadsSettings": "مظهرك وموسيقاك وبعض الإعدادات الأخرى",
   "panelReadsTaskAsks": "رسائلك التي بدأت عملًا، وأين وصل ذلك العمل",
   "panelRemoveBuilding": "تبني {task} اللوحة {title} الآن. أزِلها بعد انتهاء دور هذه المهمة.",

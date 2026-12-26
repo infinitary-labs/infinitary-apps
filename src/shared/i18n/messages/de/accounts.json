@@ -412,6 +412,7 @@
   "accountsLocalNetworkOn": "{computer} braucht Zugriff auf das lokale Netzwerk. Erlaube Infinitary den Zugriff unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk.",
   "accountsMacPromptFailed": "Prüfe die Anfrage auf {computer} und versuche es erneut.",
   "accountsOpenScreenSharing": "Bildschirmfreigabe öffnen",
+  "accountsPanelComputerPlace": "Computer {number}",
   "accountsPanelPlace": "Konto {number}",
   "accountsPrivacyOn": "macOS wartet auf {computer} auf deine Antwort. Erlaube dort den Zugriff auf Daten anderer Apps oder stoppe diesen Befehl.",
   "accountsPrivacyStopped": "Du hast den Befehl gestoppt, ohne den Zugriff auf Daten anderer Apps zu erlauben.",

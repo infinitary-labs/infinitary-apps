@@ -393,6 +393,7 @@ public enum PhoneMessages {
     public static func `accountsLocalNetworkOn`(`computer`: String) -> String { PhoneWords.format("accountsLocalNetworkOn", [`computer`]) }
     public static func `accountsMacPromptFailed`(`computer`: String) -> String { PhoneWords.format("accountsMacPromptFailed", [`computer`]) }
     public static func `accountsOpenScreenSharing`() -> String { PhoneWords.format("accountsOpenScreenSharing", []) }
+    public static func `accountsPanelComputerPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelComputerPlace", [`number`]) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
     public static func `accountsPrivacyOn`(`computer`: String) -> String { PhoneWords.format("accountsPrivacyOn", [`computer`]) }
     public static func `accountsPrivacyStopped`() -> String { PhoneWords.format("accountsPrivacyStopped", []) }
@@ -3722,6 +3723,7 @@ public enum PhoneMessages {
     public static func `panelMoveNotAsked`() -> String { PhoneWords.format("panelMoveNotAsked", []) }
     public static func `panelRailFolded`() -> String { PhoneWords.format("panelRailFolded", []) }
     public static func `panelRailMore`(`count`: String) -> String { PhoneWords.format("panelRailMore", [`count`]) }
+    public static func `panelReadsComputerQuotas`() -> String { PhoneWords.format("panelReadsComputerQuotas", []) }
     public static func `panelReadsSettings`() -> String { PhoneWords.format("panelReadsSettings", []) }
     public static func `panelReadsTaskAsks`() -> String { PhoneWords.format("panelReadsTaskAsks", []) }
     public static func `panelRemoveBuilding`(`task`: String, `title`: String) -> String { PhoneWords.format("panelRemoveBuilding", [`task`, `title`]) }
@@ -10555,6 +10557,7 @@ extension PhoneWords {
         "accountsLocalNetworkOn": ["computer"],
         "accountsMacPromptFailed": ["computer"],
         "accountsOpenScreenSharing": [],
+        "accountsPanelComputerPlace": ["number"],
         "accountsPanelPlace": ["number"],
         "accountsPrivacyOn": ["computer"],
         "accountsPrivacyStopped": [],
@@ -13884,6 +13887,7 @@ extension PhoneWords {
         "panelMoveNotAsked": [],
         "panelRailFolded": [],
         "panelRailMore": ["count"],
+        "panelReadsComputerQuotas": [],
         "panelReadsSettings": [],
         "panelReadsTaskAsks": [],
         "panelRemoveBuilding": ["task", "title"],

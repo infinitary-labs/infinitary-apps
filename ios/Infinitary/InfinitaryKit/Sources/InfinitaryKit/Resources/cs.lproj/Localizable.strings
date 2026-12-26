@@ -382,6 +382,7 @@
 "accountsLocalNetworkOn" = "Počítač %1$@ potřebuje přístup k místní síti. Povolte ho aplikaci Infinitary v Nastavení systému › Soukromí a zabezpečení › Místní síť.";
 "accountsMacPromptFailed" = "Zkontrolujte dotaz na počítači %1$@ a zkuste to znovu.";
 "accountsOpenScreenSharing" = "Otevřít Sdílení obrazovky";
+"accountsPanelComputerPlace" = "Počítač %1$@";
 "accountsPanelPlace" = "Účet %1$@";
 "accountsPrivacyOn" = "Na počítači %1$@ čeká macOS na vaši odpověď. Povolte tam přístup k datům ostatních aplikací, nebo tento příkaz zastavte.";
 "accountsPrivacyStopped" = "Příkaz se zastavil bez udělení přístupu k datům ostatních aplikací.";
@@ -3577,6 +3578,7 @@
 "panelMoveNotAsked" = "Úkol přesouvá jen vaše vlastní kliknutí nebo klávesa v tomto panelu. Nic se nezapsalo.";
 "panelRailFolded" = "Panely sbalené kvůli místu";
 "panelRailMore" = "další: %1$@";
+"panelReadsComputerQuotas" = "limity tvých plánů na každém z tvých počítačů";
 "panelReadsSettings" = "váš vzhled, hudbu a několik dalších nastavení";
 "panelReadsTaskAsks" = "tvoje zprávy, které spustily práci, a jak daleko ta práce je";
 "panelRemoveBuilding" = "Panel %2$@ právě vytváří úkol %1$@. Odeberte ho, až skončí aktuální kolo tohoto úkolu.";

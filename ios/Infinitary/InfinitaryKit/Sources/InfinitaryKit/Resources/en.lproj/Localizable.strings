@@ -382,6 +382,7 @@
 "accountsLocalNetworkOn" = "%1$@ needs Local Network access. Allow Infinitary in System Settings › Privacy & Security › Local Network.";
 "accountsMacPromptFailed" = "Check the question on %1$@ and try again.";
 "accountsOpenScreenSharing" = "Open Screen Sharing";
+"accountsPanelComputerPlace" = "Computer %1$@";
 "accountsPanelPlace" = "Account %1$@";
 "accountsPrivacyOn" = "macOS is waiting for you on %1$@. Allow access to other apps’ data there or stop this command.";
 "accountsPrivacyStopped" = "You stopped the command without granting access to other apps’ data.";
@@ -3577,6 +3578,7 @@
 "panelMoveNotAsked" = "Only your own click or key in this panel moves a task. Nothing was written.";
 "panelRailFolded" = "Panels folded for room";
 "panelRailMore" = "%1$@ more";
+"panelReadsComputerQuotas" = "your plans' allowance on each of your computers";
 "panelReadsSettings" = "your look, music and a few other settings";
 "panelReadsTaskAsks" = "your messages that started work, and where that work stands";
 "panelRemoveBuilding" = "%2$@ is being built by %1$@. Remove it once that task's turn ends.";

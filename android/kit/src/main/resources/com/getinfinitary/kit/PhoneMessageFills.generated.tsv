@@ -387,6 +387,7 @@ accountsInstalling
 accountsLocalNetworkOn	computer	
 accountsMacPromptFailed	computer	
 accountsOpenScreenSharing		
+accountsPanelComputerPlace	number	
 accountsPanelPlace	number	
 accountsPrivacyOn	computer	
 accountsPrivacyStopped		
@@ -3716,6 +3717,7 @@ panelMountTooMany
 panelMoveNotAsked		
 panelRailFolded		
 panelRailMore	count	
+panelReadsComputerQuotas		
 panelReadsSettings		
 panelReadsTaskAsks		
 panelRemoveBuilding	task,title	

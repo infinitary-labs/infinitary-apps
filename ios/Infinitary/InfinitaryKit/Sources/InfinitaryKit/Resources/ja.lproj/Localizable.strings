@@ -382,6 +382,7 @@
 "accountsLocalNetworkOn" = "%1$@ でローカルネットワークへのアクセスが必要です。「システム設定」›「プライバシーとセキュリティ」›「ローカルネットワーク」で Infinitary を許可してください。";
 "accountsMacPromptFailed" = "%1$@ の確認画面を見て、もう一度お試しください。";
 "accountsOpenScreenSharing" = "画面共有を開く";
+"accountsPanelComputerPlace" = "コンピューター %1$@";
 "accountsPanelPlace" = "アカウント %1$@";
 "accountsPrivacyOn" = "%1$@ で macOS が回答を待っています。そこでほかのアプリのデータへのアクセスを許可するか、このコマンドを停止してください。";
 "accountsPrivacyStopped" = "ほかのアプリのデータへのアクセスを許可せずにコマンドを停止しました。";
@@ -3577,6 +3578,7 @@
 "panelMoveNotAsked" = "タスクを動かせるのは、このパネルでのあなた自身のクリックかキー操作だけです。何も書き込まれていません。";
 "panelRailFolded" = "スペースが足りないためパネルを折りたたみました";
 "panelRailMore" = "ほか%1$@件";
+"panelReadsComputerQuotas" = "それぞれのコンピューターでのプランの利用枠";
 "panelReadsSettings" = "外観、音楽、その他いくつかの設定";
 "panelReadsTaskAsks" = "作業を始めたあなたのメッセージと、その作業の進み具合";
 "panelRemoveBuilding" = "%2$@ は %1$@ で作成中です。そのタスクのターンが終わってから削除してください。";

@@ -21110,6 +21110,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open Screen Sharing`;
   }
+  function accountsPanelComputerPlace(input2) {
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحاسوب ${number2}`;
+      case "cs":
+        return `Počítač ${number2}`;
+      case "de":
+        return `Computer ${number2}`;
+      case "es":
+        return `Computadora ${number2}`;
+      case "fr":
+        return `Ordinateur ${number2}`;
+      case "ja":
+        return `コンピューター ${number2}`;
+      case "ko":
+        return `컴퓨터 ${number2}`;
+      case "pl":
+        return `Komputer ${number2}`;
+      case "pt-BR":
+        return `Computador ${number2}`;
+      case "ru":
+        return `Компьютер ${number2}`;
+      case "vi":
+        return `Máy tính ${number2}`;
+      case "zh-Hans":
+        return `电脑 ${number2}`;
+      case "zh-Hant":
+        return `電腦 ${number2}`;
+      case "en-XA":
+        return `[Çöɱþûţéŕ ${number2} ~~~]`;
+      case "ar-XB":
+        return `‮Computer ‬${number2}`;
+    }
+    return `Computer ${number2}`;
+  }
   function accountsPanelPlace(input2) {
     const number2 = input2.number;
     switch (currentLanguage()) {
@@ -126863,6 +126899,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count}‮ more‬`;
     }
     return `${count} more`;
+  }
+  function panelReadsComputerQuotas() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد باقاتك على كل حاسوب من حواسيبك`;
+      case "cs":
+        return `limity tvých plánů na každém z tvých počítačů`;
+      case "de":
+        return `das Kontingent deiner Tarife auf jedem deiner Computer`;
+      case "es":
+        return `la asignación de tus planes en cada una de tus computadoras`;
+      case "fr":
+        return `l’allocation de vos forfaits sur chacun de vos ordinateurs`;
+      case "ja":
+        return `それぞれのコンピューターでのプランの利用枠`;
+      case "ko":
+        return `각 컴퓨터에 있는 요금제의 사용 한도`;
+      case "pl":
+        return `limity twoich planów na każdym z twoich komputerów`;
+      case "pt-BR":
+        return `a franquia dos seus planos em cada um dos seus computadores`;
+      case "ru":
+        return `лимиты ваших тарифов на каждом из ваших компьютеров`;
+      case "vi":
+        return `hạn mức các gói của bạn trên từng máy tính`;
+      case "zh-Hans":
+        return `你每台电脑上的套餐额度`;
+      case "zh-Hant":
+        return `你每台電腦上的方案額度`;
+      case "en-XA":
+        return `[ýöûŕ þļáñš' áļļöŵáñçé öñ éáçĥ öƒ ýöûŕ çöɱþûţéŕš ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮your plans' allowance on each of your computers‬`;
+    }
+    return `your plans' allowance on each of your computers`;
   }
   function panelReadsSettings() {
     switch (currentLanguage()) {
@@ -344188,6 +344259,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsLocalNetworkOn,
     accountsMacPromptFailed,
     accountsOpenScreenSharing,
+    accountsPanelComputerPlace,
     accountsPanelPlace,
     accountsPrivacyOn,
     accountsPrivacyStopped,
@@ -346939,6 +347011,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelMoveNotAsked,
     panelRailFolded,
     panelRailMore,
+    panelReadsComputerQuotas,
     panelReadsSettings,
     panelReadsTaskAsks,
     panelRemoveBuilding,
@@ -352934,6 +353007,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsLocalNetworkOn": ["computer"],
     "accountsMacPromptFailed": ["computer"],
     "accountsOpenScreenSharing": [],
+    "accountsPanelComputerPlace": ["number"],
     "accountsPanelPlace": ["number"],
     "accountsPrivacyOn": ["computer"],
     "accountsPrivacyStopped": [],
@@ -355685,6 +355759,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelMoveNotAsked": [],
     "panelRailFolded": [],
     "panelRailMore": ["count"],
+    "panelReadsComputerQuotas": [],
     "panelReadsSettings": [],
     "panelReadsTaskAsks": [],
     "panelRemoveBuilding": ["task", "title"],
@@ -363408,6 +363483,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const PERSONAL_STORE_KEY_MAX_LENGTH = 128;
   const PANEL_READ_NAMES = [
     "computers.resources",
+    "quota.computers",
     "quota.snapshot",
     "tasks.board",
     "tasks.detail",
@@ -375472,6 +375548,38 @@ ${FRAME_KEYBOARD_SCRIPT}
     if (!view) return null;
     return { fetchedAt: view.fetchedAt, providers: view.providers.map(panelQuotaProvider) };
   }
+  const panelQuotaProviderSchema = object({
+    ...quotaProviderViewSchema.pick({
+      provider: true,
+      label: true,
+      accountLabel: true,
+      plan: true,
+      status: true,
+      stale: true,
+      measuredAt: true,
+      detail: true
+    }).shape,
+    windows: array(quotaWindowViewSchema.omit({ startsAtMs: true }))
+  });
+  object({
+    computers: array(
+      object({
+        computerId: string().min(1).max(128).nullable(),
+        label: string().min(1).max(256),
+        reading: discriminatedUnion("status", [
+          object({
+            status: literal("known"),
+            fetchedAt: number(),
+            providers: array(panelQuotaProviderSchema)
+          }),
+          object({
+            status: literal("unknown"),
+            reason: _enum(["missing", "connecting", "out-of-reach", "unavailable"])
+          })
+        ])
+      })
+    )
+  });
   function panelQuotaProvider(row) {
     return {
       provider: row.provider,
@@ -383118,6 +383226,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       toRequest: () => [],
       invalidate: { valueFromPush: "inf:plugins:personal" },
       description: "The personal panels the core has mounted, with their state (dev-only)."
+    }),
+    "quota.computers": entry({
+      channel: "inf:quota:computers",
+      args: noArgs,
+      toRequest: () => [],
+      invalidate: { valueFromPush: "inf:quota:computers" },
+      // i18n-exempt: the read catalog's own description, never shown
+      description: "The latest quota reading of the home and each computer that runs work, or why one has none."
     }),
     "quota.snapshot": entry({
       channel: "inf:quota:snapshot",

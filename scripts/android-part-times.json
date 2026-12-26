@@ -71,7 +71,8 @@
     "move-reach": 60000,
     "push-doze": 60000,
     "settings-pages": 116832,
-    "call": 94553
+    "call": 94553,
+    "big-home": 193320
   },
   "phone-low": {
     "scene-tier": 99000
@@ -111,6 +112,7 @@
     "keys": 110000,
     "stylus": 64000,
     "settings-pages": 118510,
-    "call": 86561
+    "call": 86561,
+    "big-home": 193353
   }
 }

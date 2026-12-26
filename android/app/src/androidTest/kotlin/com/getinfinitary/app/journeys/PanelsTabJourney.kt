@@ -243,19 +243,21 @@ class PanelsTabJourney : TalkJourney() {
     }
 
     /**
-     * Ends the page's process and waits until it has ended, as the iPhone's `endPage` does. `terminate` only asks, so a
-     * page can still answer the app as it comes back and then end in view, which the panel rightly counts. It answers
-     * true until the app's WebView has heard that the process ended.
+     * Ends the page's process and waits until Android no longer lists it. `terminate` only asks, so a page could still
+     * answer the app as it comes back and then end in view, which the panel rightly counts. It asks once: the app's pages
+     * share one process, so a second ask would end the one Home's card had just started for its fresh page.
      */
     private fun endProcess(page: WebView) {
-        fun running(): Boolean {
-            var running = false
-            instrumentation.runOnMainSync { running = page.webViewRenderProcess?.terminate() == true }
-            return running
-        }
-        requireThat(running(), "The page's process could not be ended")
-        requireSoon("The page's process never ended") { !running() }
+        val before = pageProcesses()
+        var ending = false
+        instrumentation.runOnMainSync { ending = page.webViewRenderProcess?.terminate() == true }
+        requireThat(ending, "The page's process could not be ended")
+        requireSoon("The page's process never ended: $before") { !pageProcesses().containsAll(before) }
     }
+
+    /** The number and name of each process that draws web pages, any other app's among them. */
+    private fun pageProcesses(): Set<String> =
+        device.executeShellCommand("ps -A -o PID,NAME").lines().map { it.trim() }.filter { "sandboxed_process" in it }.toSet()
 
     /** The panel's drawing is back on a new page, with no Retry in its place. */
     private fun requireDrawnAgain(old: WebView, why: String) {

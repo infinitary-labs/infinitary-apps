@@ -28,10 +28,11 @@ const RUN_TEXTS = ["prompt", "events", "found"] as const;
  * its first turn was still running. Every message still there is read, one
  * a turn was handed too: that turn ended with the first mate, and nothing
  * marks it waiting again here. A panel's saved entry that `entryDue` answers
- * for goes whole and is not counted, as the live app counts none. The caller
- * has seen the database there: opening one that is gone would make an empty
- * one. `entryDue` is absent where no panel read such words, as in a database
- * from before panels had a store.
+ * for goes whole and is not counted, as the live app counts none. A person can
+ * remove the folder at any moment (`SetAsideFolders.remove`), so a database
+ * that is gone is an error and is never made again: an empty one would list
+ * the removed copy once more. `entryDue` is absent where no panel read such
+ * words, as in a database from before panels had a store.
  */
 export async function rewriteSetAsideRecord(
   path: string,
@@ -39,7 +40,7 @@ export async function rewriteSetAsideRecord(
   entryDue?: (slice: string, updatedAt: number) => boolean,
 ): Promise<{ replaced: number; claudeSession?: string }> {
   const thread = sqliteThread();
-  const db = await thread.open(path, SETUP);
+  const db = await thread.open(path, SETUP, { mustExist: true });
   try {
     const statements: SqliteStatement[] = [];
     let replaced = 0;

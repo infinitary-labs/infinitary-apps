@@ -12,6 +12,7 @@ import { SET_ASIDE_ORDER, setAsideOrders } from "@shared/setAside";
 import { describe, expect, it, vi } from "vitest";
 import { listing } from "../../../tests/helpers/leftComputer";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { rewriteSetAsideRecord } from "../storage/setAsideRecordWords";
 import { MOVED_AWAY_DIR } from "./record";
 import { SetAsideFolders, setAsideOnWork } from "./setAside";
 
@@ -88,6 +89,23 @@ describe("the folders moves set aside on a computer", () => {
 
     expect(listing(homeData).filter((line) => !line.startsWith("worktree-trash"))).toEqual(rest);
     expect(readdirSync(join(homeData, "worktree-trash"))).toEqual([]);
+  });
+
+  // The pass over words from outside finds a record's database and then opens it, and a removal
+  // can come between the two (`SetAsideWords`). Files a person kept leave the folder standing.
+  it("stays removed when a clean-up had just found its record", async () => {
+    const { homeData, away } = computer();
+    const database = join(away, TOOK_OVER, "firstmate.db");
+    put(database, "SQLite format 3\0");
+    put(join(away, TOOK_OVER, "work", "kept-files", "t1", "report.csv"), "kept");
+    const folders = foldersOf(homeData);
+
+    await folders.remove(TOOK_OVER);
+    await expect(
+      rewriteSetAsideRecord(database, { due: () => false, note: () => "" }),
+    ).rejects.toThrow("unable to open database file");
+
+    expect(await folders.list()).toEqual([]);
   });
 
   it("refuses a name that is not a move's folder", async () => {

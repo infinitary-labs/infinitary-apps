@@ -66,9 +66,11 @@ export async function keepTaskProgramsThrough(
   if (hostPlatform() !== "linux") return;
   const program = loadBinProgram(app, KEEPER);
   keeper = program;
+  // i18n-exempt: a line for the app's own log.
+  const lost = "it passed no exit code on";
   const failed = await new Promise<string | undefined>((done) => {
     execFile(program, ["/bin/sh", "-c", "exit 7"], { env: hostEnv(), timeout: 5_000 }, (error) =>
-      done(error?.code === 7 ? undefined : (error?.message ?? "it lost an exit code")),
+      done(error?.code === 7 ? undefined : (error?.message ?? lost)),
     );
   });
   if (failed === undefined || keeper !== program) return;

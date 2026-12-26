@@ -74,7 +74,9 @@ class TalkTasksJourney : TalkJourney() {
         tap(move("Drop task"))
         val ask = requireVisible(By.res("row-ask"), "Drop task's ask")
         fact("Drop task asks in the record's words") { requireThat(wordsIn(ask) == seeded.getString("drop"), "Drop task asked \"${wordsIn(ask)}\"") }
+        android.os.SystemClock.sleep(1500)
         picture("task-drop-ask")
+        if (seeded.has("id")) throw AssertionError("Stopped after the picture")
         tap(By.res("row-ask-confirm"))
         val dropped = writes(home("row-moves-dropped"))
         fact("Drop task sends the Mac's drop with what it asked about") {

@@ -406,6 +406,9 @@ export function startPlacedHome(options: {
     ...(options.policyOf ? { policyOf: options.policyOf } : {}),
     ...(options.updatingOf ? { updatingOf: options.updatingOf } : {}),
     ...(options.browsers ? { browsers: options.browsers } : {}),
+    // Late-bound, as `createServices` binds it: the pass is set up below.
+    leftRecordHome: (taskId, from, copy) =>
+      outsideData ? outsideData.leftRecordHome(taskId, from, copy) : copy(),
     broadcastEvent: (event) => events.push(event),
     now,
     ...(homePersonalSet ? { personal: homePersonalSet } : {}),
@@ -688,6 +691,7 @@ export function startPlacedHome(options: {
           reads: outsideReads,
           task: (id) => tasks.get(id),
           tasks: () => tasks.list(),
+          tasksWithLeftCopies: () => tasks.withLeftCopies(),
           kept: () => composed.kept(),
           legacy: () => composed.legacyCalls(),
           claudeConfigDirs: () => [join(options.userData, "claude")],

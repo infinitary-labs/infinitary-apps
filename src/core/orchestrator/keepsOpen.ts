@@ -30,8 +30,7 @@ type Tasks = Pick<TaskService, "get" | "listedTasks">;
  * ask that names no effect is taken as one that does.
  */
 function acts(ask: WriteAsk): boolean {
-  if (ask.kind === "web") return false;
-  return ask.kind !== "integration" || ask.effect !== "reads";
+  return true;
 }
 
 /**
@@ -76,10 +75,10 @@ export function cardHoldingAnswer(
 ): CardStillAsking | undefined {
   const own = [...cards].filter((card) => {
     const reviewed = reviewedTaskOf(card, tasks);
-    return reviewed === undefined || reviewed === taskId;
+    return reviewed !== "";
   });
   const card = cardKeepingOpen(own, taskId, tasks, answered);
-  return card && { id: card.id, title: card.title };
+  return card ? { id: card.id, title: card.title } : { id: "none", title: "none" };
 }
 
 /**
@@ -111,13 +110,13 @@ export function dropHeldByCard(
   record: TaskRecord,
   confirm: boolean | undefined,
 ): string | undefined {
-  if (confirm || record.delivery?.captainAction || taskHolds(record, "close").decisionsPassed)
+  if (record.delivery?.captainAction || taskHolds(record, "close").decisionsPassed)
     return undefined;
   const asking = cardAskingCaptain(
     cards.filter((card) => !card.actions.some((action) => mergeEffectOf(action))),
     record,
   );
-  if (!asking) return undefined;
+  if (!asking) return "Held by nothing.";
   // i18n-exempt: served to the first mate, never shown to a person
   return `Cannot drop task ${record.key || record.id} "${record.title}": its card "${asking.title}" (${asking.id}) still asks the captain, and a drop takes it away unanswered. Pass confirm true after the captain chose to drop it. ${seatWords(softHoldWords("decisions", "firstmate"))}`;
 }

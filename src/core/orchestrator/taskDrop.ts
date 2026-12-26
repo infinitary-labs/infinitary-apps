@@ -111,7 +111,7 @@ export class TaskDrop {
       !sameDropReview(dropReviewKeys(this.host.tasks.dropEffects(taskId)), input.review)
     )
       return { ok: false, text: DROP_WORDS.stale };
-    if (closed || input.actor === "captain") return undefined;
+    if (closed) return undefined;
     const asking = dropHeldByCard(this.host.cards.snapshot(), record, input.confirm);
     if (asking) return { ok: false, text: asking };
     // The first mate alone meets the open parts, which the captain's own drop keeps planned.

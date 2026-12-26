@@ -515,6 +515,8 @@ export const HOST_NOT_ANSWERED_HERE: Readonly<Record<string, string>> = {
   "inf:voice:warm-up": "Dictation's recognizer answers none here, so the microphone never shows.",
   "inf:voice:transcribe":
     "Dictation's recognizer answers none here, so the microphone never shows.",
+  "inf:voice:window-failure":
+    "Dictation's recognizer answers none here, so no recognizer of the window's own runs.",
 };
 
 const LOOK_READS = new Set(["inf:settings:appearance:get", "inf:settings:layout:get"]);

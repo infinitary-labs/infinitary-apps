@@ -388,7 +388,7 @@ The processor check stays, and so does every other refusal.
 At critical pressure, with no pressure level read, and on Linux and Windows, a computer short on memory takes nothing.
 
 - **Room wins.**
-  Such a Mac is compared only when no computer has room, so wherever one has room the choice is the ordinary one.
+  Such a Mac is compared only when no computer has room, so wherever one has room the ordinary rules choose as they would without it; a decision model's wait pick is the exception (below).
   Among several such Macs, the most room wins, then the most spare processors, then the computer id; a continued task's computer is preferred as it is among computers with room.
 - **At work.**
   The caller passes `atWork`, the physical computer of each turn starting or running now, whether the app placed the task or a person named the computer; absent, no Mac short on memory takes a start.
@@ -397,14 +397,14 @@ At critical pressure, with no pressure level read, and on Linux and Windows, a c
 - **Unchanged.**
   The memory figure still reads all installed memory as used from warning up, the profiles keep their sizes, and the heavy-run line (`docs/heavy-runs.md`) admits nothing from warning up.
   The computer question still offers such a Mac to the decision model as short of memory;
-  a pick that waits for it starts once it takes its one task,
+  a pick that waits for it starts once it takes its one task, even while another computer has room, since the pick already kept the task off that one,
   and a pick that starts at once passes room as before.
 
 The decision carries `oneTask` when the chosen Mac takes its one task,
 which the saved snapshot keeps,
 and a refused row carries `oneTaskTaken` when only the task at work or starting there holds it back,
 which the wait's words read (`docs/helper/one-task-short-on-memory.md`).
-`src/core/routing/placementEngine.oneTask.test.ts` checks the rule on real readings over every pair of computer states it lists.
+`src/core/routing/placementEngine.oneTask.test.ts` checks the rule on recorded readings over every pair of computer states it lists, with every pick and a continued task's computer.
 
 ## Placed work in the ranking
 

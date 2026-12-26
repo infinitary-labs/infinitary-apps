@@ -207,7 +207,8 @@ export function evaluatePlacement(input: {
    * The decision model's pick among the computers that can run the task
    * (`src/core/placed/computerChoice.ts`). `start` starts there on its own
    * best model even when it is busy, as naming it does; `wait` starts
-   * there once it has room, and waits while it is busy or out of reach;
+   * there once it has room, or takes its one task on a Mac short on
+   * memory, and waits while it is busy or out of reach;
    * `hold` waits whatever its room, since the person's directions keep the
    * task off every computer now. A start or wait pick any other check
    * refuses is no longer possible: the ordinary rules choose.

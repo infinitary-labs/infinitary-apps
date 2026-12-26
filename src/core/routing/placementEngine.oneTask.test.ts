@@ -22,16 +22,25 @@ import {
  * read, and on Windows and Linux, nothing starts without room. Wherever a
  * computer has room, the choice is the one made before the rule.
  *
+ * The decision model's picks are the exception to both halves. A pick to
+ * start passes room, as it did before the rule. A pick to wait for a Mac
+ * short on memory starts there once that Mac takes its one task, even while
+ * another computer has room: the pick already kept the task off that one.
+ *
  * A bounded check: every pair of the computer states below, with every
  * combination of crewmates at work, a start set aside, the better model's
- * computer, one shared physical computer or two, and two sizes of task. The
+ * computer, one shared physical computer or two, two sizes of task, the
+ * decision model's pick and the computer a continued task's work is on. The
  * expected choice is worked out here from each state's room, typed by hand.
  */
 
 const HOME = "a".repeat(64);
 const MINI = "b".repeat(64);
 
-/** Real readings: a 48 GiB MacBook Pro and a 64 GiB Mac mini (twice) at warning, a 24 GiB Mac at normal. */
+/**
+ * Readings the app saved in its own resource record: a 48 GiB MacBook Pro
+ * and a 64 GiB Mac mini (twice) at warning, and a 24 GiB Mac at normal.
+ */
 const WARNING_IDLE = {
   totalBytes: 51_539_607_552,
   swapUsedBytes: 10_867_507_200,
@@ -207,6 +216,23 @@ const AT_WORK: Record<string, (string | null)[] | undefined> = {
 };
 const HELD = { "no start set aside": null, "a start set aside at home": HOME, elsewhere: MINI };
 const BETTER = ["same", "home", "other"] as const;
+const PICKS = {
+  "no pick": undefined,
+  "start at home": { computerId: null, mode: "start" },
+  "start on the other computer": { computerId: "mac-mini", mode: "start" },
+  "wait for home": { computerId: null, mode: "wait" },
+  "wait for the other computer": { computerId: "mac-mini", mode: "wait" },
+  hold: { computerId: null, mode: "hold" },
+} satisfies Record<
+  string,
+  { computerId: string | null; mode: "start" | "wait" | "hold" } | undefined
+>;
+/** The computer a continued task's earlier work is on. */
+const BASES = {
+  "a new task": undefined,
+  "continues at home": { computerId: null },
+  "continues on the other computer": { computerId: "mac-mini" },
+} satisfies Record<string, { computerId: string | null } | undefined>;
 
 type Case = {
   home: StateName;
@@ -216,6 +242,8 @@ type Case = {
   better: (typeof BETTER)[number];
   shared: boolean;
   profile: "standard" | "heavy";
+  pick: keyof typeof PICKS;
+  basis: keyof typeof BASES;
 };
 const CASES: Case[] = NAMES.flatMap((home) =>
   NAMES.flatMap((other) =>
@@ -226,15 +254,21 @@ const CASES: Case[] = NAMES.flatMap((home) =>
             // Two users of one physical computer run the same system.
             .filter((shared) => !shared || STATES[home].system === STATES[other].system)
             .flatMap((shared) =>
-              (["standard", "heavy"] as const).map((profile) => ({
-                home,
-                other,
-                atWork,
-                held,
-                better,
-                shared,
-                profile,
-              })),
+              (["standard", "heavy"] as const).flatMap((profile) =>
+                (Object.keys(PICKS) as (keyof typeof PICKS)[]).flatMap((pick) =>
+                  (Object.keys(BASES) as (keyof typeof BASES)[]).map((basis) => ({
+                    home,
+                    other,
+                    atWork,
+                    held,
+                    better,
+                    shared,
+                    profile,
+                    pick,
+                    basis,
+                  })),
+                ),
+              ),
             ),
         ),
       ),
@@ -242,18 +276,18 @@ const CASES: Case[] = NAMES.flatMap((home) =>
   ),
 );
 
-function decide(at: Case, atWork: (string | null)[] | undefined): PlacementDecision {
+function decide(at: Case): PlacementDecision {
   const held = HELD[at.held];
+  const atWork = AT_WORK[at.atWork];
+  const pick = PICKS[at.pick];
+  const basisComputer = BASES[at.basis];
   return evaluatePlacement({
-    requirements: {
-      ...resolvePlacementRequirements({
-        home: { system: "macos", chip: "arm64" },
-        project: { profile: at.profile },
-        workingCopy: true,
-      }),
-      // A project cannot declare Windows, so its case is let past the platform check here.
-      systems: ["macos", "windows"],
-    },
+    // A task whose project names no system runs on the home's own, Windows included.
+    requirements: resolvePlacementRequirements({
+      home: { system: STATES[at.home].system, chip: "arm64" },
+      project: { profile: at.profile },
+      workingCopy: true,
+    }),
     candidates: [
       candidate(null, HOME, at.home, at.better === "other" ? 1 : 0),
       candidate("mac-mini", at.shared ? HOME : MINI, at.other, at.better === "home" ? 1 : 0),
@@ -262,28 +296,40 @@ function decide(at: Case, atWork: (string | null)[] | undefined): PlacementDecis
       ? [{ orderId: "starting", physicalComputerId: held, demand: PLACEMENT_DEMANDS.standard }]
       : [],
     ...(atWork ? { atWork } : {}),
+    ...(pick ? { pick } : {}),
+    ...(basisComputer ? { basisComputer } : {}),
   });
 }
 
-/** The rule's own answer: the computer that takes the task, and whether it has room for it. */
-function expected(at: Case): { computerId: string | null; short: boolean } | "waits" {
+type Answer = { computerId: string | null; short: boolean } | "waits";
+
+/** The rule's own answer: the computer that takes the task, and whether it takes it as its one task. */
+function expected(at: Case): Answer {
   const need = at.profile === "heavy" ? { cpu: 2, gib: 4 } : { cpu: 0.5, gib: 2 };
   const states = [STATES[at.home], STATES[at.other]] as const;
+  const otherRuns = states[0].system === states[1].system;
+  const working = AT_WORK[at.atWork];
   const rows = ([null, "mac-mini"] as const).map((computerId, index) => {
     const id = index === 0 || at.shared ? HOME : MINI;
     const own: readonly State[] = at.shared ? states : [states[index] as State];
     const aside = HELD[at.held] === id ? { cpu: 0.5, gib: 2 } : { cpu: 0, gib: 0 };
     const cpu = Math.min(...own.map((state) => state.room.cpu)) - aside.cpu;
     const gib = Math.max(0, Math.min(...own.map((state) => state.room.gib)) - aside.gib);
-    const working = AT_WORK[at.atWork];
+    const runs = index === 0 || otherRuns;
+    const cpuFits = cpu >= need.cpu;
+    const memoryFits = gib >= need.gib;
     return {
       computerId,
-      served: at.better === "same" || (at.better === "home") === (index === 0),
+      runs,
+      // The better model wins only among the computers that can run the task.
+      served: runs && (at.better === "same" || !otherRuns || (at.better === "home") === !index),
       cpu,
-      cpuFits: cpu >= need.cpu,
-      memoryFits: gib >= need.gib,
+      cpuFits,
+      memoryFits,
       room: Math.min(cpu / need.cpu, gib / need.gib),
-      takesOne:
+      asOneTask:
+        cpuFits &&
+        !memoryFits &&
         own.every((state) => state.belowCritical) &&
         working !== undefined &&
         !working.includes(id) &&
@@ -291,50 +337,56 @@ function expected(at: Case): { computerId: string | null; short: boolean } | "wa
         HELD[at.held] !== id,
     };
   });
-  const able = rows.filter((row) => row.served && row.cpuFits);
-  const roomy = able.filter((row) => row.memoryFits).sort((a, b) => b.room - a.room)[0];
-  if (roomy) return { computerId: roomy.computerId, short: false };
-  const one = able
-    .filter((row) => row.takesOne)
-    .sort((a, b) => b.room - a.room || b.cpu - a.cpu)[0];
-  return one ? { computerId: one.computerId, short: true } : "waits";
+
+  const pick = PICKS[at.pick];
+  if (pick?.mode === "hold") return "waits";
+  const picked = rows.find((row) => row.runs && row.computerId === pick?.computerId);
+  if (pick && picked) {
+    const fits = (picked.cpuFits && picked.memoryFits) || picked.asOneTask;
+    if (pick.mode === "wait" && !fits) return "waits";
+    return { computerId: picked.computerId, short: picked.asOneTask };
+  }
+
+  const roomy = rows
+    .filter((row) => row.served && row.cpuFits && row.memoryFits)
+    .sort((a, b) => b.room - a.room);
+  const one = rows
+    .filter((row) => row.served && row.asOneTask)
+    .sort((a, b) => b.room - a.room || b.cpu - a.cpu);
+  const able = roomy.length ? roomy : one;
+  const basis = BASES[at.basis];
+  const row = able.find((each) => basis && each.computerId === basis.computerId) ?? able[0];
+  return row ? { computerId: row.computerId, short: row.asOneTask } : "waits";
 }
 
-const outcome = (decision: PlacementDecision) =>
+const outcome = (decision: PlacementDecision): Answer =>
   decision.chosen
     ? { computerId: decision.chosen.computerId, short: decision.oneTask === true }
     : "waits";
 
 describe("one task at a time on a Mac short on memory", () => {
-  it("chooses as the rule says in every case", () => {
+  // 167,184 cases: a busy runner can need longer than vitest's own 5 seconds.
+  it("chooses as the rule says in every case", { timeout: 60_000 }, () => {
     const wrong: unknown[] = [];
     const seen = { room: 0, short: 0, waits: 0 };
+    const differs = (one: Answer, two: Answer) =>
+      one === "waits" || two === "waits"
+        ? one !== two
+        : one.computerId !== two.computerId || one.short !== two.short;
     for (const at of CASES) {
-      const now = outcome(decide(at, AT_WORK[at.atWork]));
+      const now = outcome(decide(at));
       const said = expected(at);
       seen[said === "waits" ? "waits" : said.short ? "short" : "room"] += 1;
-      if (JSON.stringify(now) !== JSON.stringify(said)) wrong.push({ at, now, said });
+      if (differs(now, said)) wrong.push({ at, now, said });
     }
     expect(wrong.slice(0, 3)).toEqual([]);
-    expect(CASES).toHaveLength(9_288);
+    expect(CASES).toHaveLength(167_184);
     // Each kind of answer is reached, so no case list passes by emptiness.
-    expect(Math.min(...Object.values(seen))).toBeGreaterThan(100);
-  });
-
-  it("changes no choice where a computer has room", () => {
-    const changed = CASES.filter((at) => {
-      const before = outcome(decide(at, undefined));
-      return (
-        before !== "waits" &&
-        JSON.stringify(outcome(decide(at, AT_WORK[at.atWork]))) !== JSON.stringify(before)
-      );
-    });
-    expect(changed.slice(0, 3)).toEqual([]);
+    expect(Math.min(...Object.values(seen))).toBeGreaterThan(1_000);
   });
 
   it("marks a Mac whose one task is taken, and no computer at critical", () => {
-    const marked = (at: Case) =>
-      decide(at, AT_WORK[at.atWork]).candidates.filter((row) => row.oneTaskTaken);
+    const marked = (at: Case) => decide(at).candidates.filter((row) => row.oneTaskTaken);
     const alone: Case = {
       home: "warning, idle",
       other: "warning, no spare processor",
@@ -343,6 +395,8 @@ describe("one task at a time on a Mac short on memory", () => {
       better: "same",
       shared: false,
       profile: "standard",
+      pick: "no pick",
+      basis: "a new task",
     };
     expect(marked(alone).map((row) => row.computerId)).toEqual([null]);
     expect(marked({ ...alone, home: "critical" })).toEqual([]);

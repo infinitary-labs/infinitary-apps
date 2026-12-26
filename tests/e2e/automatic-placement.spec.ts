@@ -478,12 +478,13 @@ test("a Mac short on memory counts a task its project names it for", {
       computer,
     ] as const);
   try {
-    await runsOn(null);
+    // The project's saved computer is this Mac, so the first task goes there by name.
+    expect((await runsOn(null)).runsOn).toBeNull();
     const named = await askForHeldTask(app, "Named");
     await expect
       .poll(async () => (await named.detail()).startedAt, { timeout: 90_000 })
       .not.toBeNull();
-    await runsOn(AUTOMATIC_COMPUTER);
+    expect((await runsOn(AUTOMATIC_COMPUTER)).runsOn).toBe(AUTOMATIC_COMPUTER);
     const automatic = await askForHeldTask(app, "Automatic");
     await expectState(automatic, ONE_TASK_WAIT);
     const released = Date.now();

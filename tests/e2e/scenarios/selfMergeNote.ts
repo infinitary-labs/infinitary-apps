@@ -1,4 +1,4 @@
-import type { Scenario } from "../mockProvider";
+import type { Scenario, ScenarioAnswer } from "../mockProvider";
 import { type ChatRequest, calledTool, messageText, toolResults } from "../providerRequest";
 import { preparedRevision, prepareMockStory } from "./changeStory";
 
@@ -22,7 +22,13 @@ export const MOCK_SELF_MERGE_CHANGE_TITLE = "fix: the meter reads on time on its
 
 export const selfMergeNote: Scenario =
   () =>
-  ({ body, isFirstmate, wantsStream, latestUserTail, hasToolResults }) => {
+  ({
+    body,
+    isFirstmate,
+    wantsStream,
+    latestUserTail,
+    hasToolResults,
+  }): ScenarioAnswer | undefined => {
     // The wake a merge that did not go in sends: this first mate tells the person on a card.
     if (
       isFirstmate &&

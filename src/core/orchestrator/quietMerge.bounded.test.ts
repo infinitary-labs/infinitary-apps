@@ -322,7 +322,7 @@ it("tells a drop after a quiet merge, though the merge's note was never shown", 
   expect(supervisor.askEnding.quietAnswer(thread)?.cardId).toBe(noteId);
   await supervisor.settling.closing.withClosingSentence(taskId, "I dropped the rest.", () =>
     supervisor.settling.closing.closeTask(taskId, {
-      status: "cancelled",
+      status: "dropped",
       reason: "discarded",
       actor: "firstmate",
       text: "I dropped the rest.",
@@ -393,7 +393,7 @@ describe("the first mate's closing note under the switch (bounded check)", () =>
     }
     await supervisor.settling.closing.withClosingSentence(taskId, SENTENCE, () =>
       supervisor.settling.closing.closeTask(taskId, {
-        status: outcome === "discarded" ? "cancelled" : "done",
+        status: outcome === "discarded" ? "dropped" : "done",
         reason: outcome,
         actor,
         text: SENTENCE,

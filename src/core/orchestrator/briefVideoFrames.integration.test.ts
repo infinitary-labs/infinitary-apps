@@ -8,13 +8,13 @@ import { attachmentPath, initAttachmentsDir, keepFiles, keepImages } from "../at
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 import { LOCAL_MACHINE_ID } from "../session/session";
-import { programOnSearchPath } from "../userBin";
+import { programOnSearchPathLater } from "../userBin";
 import { briefCarriesPictures, CrewBrief } from "./crewBrief";
 
 // The goal this covers: a video the captain attaches reaches a crewmate's
 // model, which on Codex cannot take video (the backend refuses video_read),
 // as frames it can see.
-const ffmpeg = programOnSearchPath("ffmpeg", hostEnv(), hostPlatform());
+const ffmpeg = await programOnSearchPathLater("ffmpeg", hostEnv(), hostPlatform());
 
 /**
  * A QuickTime movie, the container a Mac's screen recording comes in: red

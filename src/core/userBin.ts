@@ -59,34 +59,24 @@ function searchPathFiles(name: string, env: NodeJS.ProcessEnv, platform: string)
     .flatMap((dir) => programFiles(dir, name, env, platform));
 }
 
-/** Where program `name` is on the search path, as `programFiles` names its files. */
-export function programOnSearchPath(
-  name: string,
-  env: NodeJS.ProcessEnv,
-  platform: string,
-): string | undefined {
-  return searchPathFiles(name, env, platform).find(isExecutable);
+/** Whether program `name` is on the search path, as `programFiles` names its files. */
+export function onSearchPath(name: string, env: NodeJS.ProcessEnv, platform: string): boolean {
+  return searchPathFiles(name, env, platform).some(isExecutable);
 }
 
-/** `programOnSearchPath` without holding the thread while each folder is checked. */
+/**
+ * Where program `name` is on the search path, as `programFiles` names its
+ * files, without holding the thread while each file is checked.
+ */
 export async function programOnSearchPathLater(
   name: string,
   env: NodeJS.ProcessEnv,
   platform: string,
 ): Promise<string | undefined> {
-  for (const dir of (env.PATH ?? "")
-    .split(platform === "win32" ? win32.delimiter : posix.delimiter)
-    .filter(Boolean)) {
-    for (const file of programFiles(dir, name, env, platform)) {
-      if (await isExecutableLater(file)) return file;
-    }
+  for (const file of searchPathFiles(name, env, platform)) {
+    if (await isExecutableLater(file)) return file;
   }
   return undefined;
-}
-
-/** Whether program `name` is on the search path, as `programFiles` names its files. */
-export function onSearchPath(name: string, env: NodeJS.ProcessEnv, platform: string): boolean {
-  return programOnSearchPath(name, env, platform) !== undefined;
 }
 
 /** `onSearchPath` without holding the thread while each file is checked. */
@@ -95,10 +85,7 @@ export async function onSearchPathLater(
   env: NodeJS.ProcessEnv,
   platform: string,
 ): Promise<boolean> {
-  for (const file of searchPathFiles(name, env, platform)) {
-    if (await isExecutableLater(file)) return true;
-  }
-  return false;
+  return (await programOnSearchPathLater(name, env, platform)) !== undefined;
 }
 
 export function findOnPath(name: string, env: NodeJS.ProcessEnv): string | undefined {

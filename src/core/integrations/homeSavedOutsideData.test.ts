@@ -43,7 +43,10 @@ it("reads once the outputs of each task that can still hold some, those in kept 
       id: "t-moved",
       title: "Answer Priya",
       status: "idle",
-      shape: { away_copies: [{ from: COMPUTER, head: "0".repeat(40), at: readAt }] },
+      shape: {
+        kind: "chore",
+        away_copies: [{ from: COMPUTER, head: "0".repeat(40), at: readAt }],
+      },
     }),
   );
   outsideReads.followLeft(left);

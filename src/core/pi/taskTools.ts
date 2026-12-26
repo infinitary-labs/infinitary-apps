@@ -18,7 +18,6 @@ import { seatTool } from "../axi/appToolWords";
 import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { CAPTAIN_WAIT_WORDS } from "../prompts/captainWait";
 import { START_DIRECTION_HOLDS } from "../prompts/startDirection";
-import { ANSWER_WHOLE_MAX_CHARACTERS } from "../session/answerFiles";
 import {
   bindTool,
   boundTool,
@@ -41,6 +40,7 @@ import {
   taskListRow,
 } from "../tasks/taskQuery";
 import type { TaskWindowSummary } from "../tasks/taskWindow";
+import { inTurns } from "../turnParts";
 import {
   CONSTRAINTS_PARAM,
   checkInto,
@@ -57,8 +57,22 @@ import {
   parseTaskEntries,
   taskEntryReads,
 } from "./taskEntryPages";
+import {
+  type FieldAs,
+  fitsPage,
+  parseTasksFieldPage,
+  type TasksFieldPage,
+  taskFieldBody,
+  tasksFieldPageParts,
+} from "./taskFieldPages";
 import { MARKER_QUERY_PARAMETERS, MARKERS_PARAM, markerQueryRefusal } from "./taskMarkerTools";
 import { packWindowPage, renderWindowTasks, windowRowThatFits } from "./windowPages";
+
+export {
+  parseTasksFieldPage,
+  renderTasksFieldPage,
+  TASK_QUERY_PAGE_CHARACTERS,
+} from "./taskFieldPages";
 
 /**
  * The Firstmate agent's graph tools (task-system P2, design section 7):
@@ -1106,16 +1120,6 @@ export const TASKS_QUERY_TOOL_DESCRIPTION = [
 ].join(" ");
 
 /**
- * A page fits the client's unconditional text band (docs/claude-client.md),
- * in characters and in UTF-8 bytes. INF-416 piece K: a longer by-key read
- * pages by field and offset instead of compressing. INF-133's 100,000-token
- * cap stays the outer limit and is not this band. It is the longest answer
- * a crewmate's tool hands its model whole, so a full page reaches the model
- * itself and never goes to a file (`serveAnswerFiles`).
- */
-export const TASK_QUERY_PAGE_CHARACTERS = ANSWER_WHOLE_MAX_CHARACTERS;
-
-/**
  * INF-8684 fix 3: a by-key read keeps each field up to this many characters
  * and names a longer one. The first mate's whole-record reads were a third
  * of what filled its context between folds, and the long parts - brief,
@@ -1136,27 +1140,12 @@ const MORE_PAGES = /\nMore: read with next "[^"]*" for the next page\.$/;
 const LIST_NOTE =
   "This list does not fit one read. Narrow it with status, text, parent or a smaller limit.";
 
-type FieldAs = "text" | "json";
-
 type OmittedField = { field: string; as: FieldAs; length: number };
 /** What a named field holds, said beside its length when its name alone does not. */
 type FieldRoles = Readonly<Record<string, string>>;
 
 function resultHeading(count: number, total: number): string {
   return `${count} of ${total} matching task${total === 1 ? "" : "s"}:\n`;
-}
-
-function fitsPage(text: string): boolean {
-  return (
-    text.length <= TASK_QUERY_PAGE_CHARACTERS &&
-    Buffer.byteLength(text) <= TASK_QUERY_PAGE_CHARACTERS
-  );
-}
-
-/** A string field is its own text. Any other field is JSON, so an offset is stable. */
-export function taskFieldBody(value: unknown): { as: FieldAs; text: string } {
-  if (typeof value === "string") return { as: "text", text: value };
-  return { as: "json", text: JSON.stringify(value) };
 }
 
 /**
@@ -1270,77 +1259,7 @@ const OFFER_IN_CARD: FieldRoles = {
   card_words: "the closing offer's body as words",
 };
 
-/** One field of a by-key row, from a 1-based character offset. nextOffset continues. */
-export function renderTasksFieldPage(row: TaskQueryRow, field: string, offset: number): string {
-  if (!Object.hasOwn(row, field)) {
-    return `No field "${field}". Fields: ${Object.keys(row).join(", ")}.`;
-  }
-  const body = taskFieldBody(row[field as keyof TaskQueryRow]);
-  const past = body.text.length === 0 ? offset > 1 : offset > body.text.length;
-  if (past) return `offset ${offset} is past field ${field} (length ${body.text.length}).`;
-  let low = offset - 1;
-  let high = body.text.length;
-  while (low < high) {
-    const mid = Math.ceil((low + high) / 2);
-    const next = mid < body.text.length ? offset + (mid - (offset - 1)) : null;
-    const text =
-      fieldPageHeader(field, body.as, offset, next, body.text.length) +
-      body.text.slice(offset - 1, mid);
-    if (fitsPage(text)) low = mid;
-    else high = mid - 1;
-  }
-  if (low < offset && body.text.length >= offset) {
-    throw new Error("A task field page header does not fit");
-  }
-  const next = low < body.text.length ? offset + (low - (offset - 1)) : null;
-  return (
-    fieldPageHeader(field, body.as, offset, next, body.text.length) +
-    body.text.slice(offset - 1, low)
-  );
-}
-
-function fieldPageHeader(
-  field: string,
-  as: FieldAs,
-  offset: number,
-  nextOffset: number | null,
-  length: number,
-): string {
-  return `field ${field} as ${as}, offset ${offset}, nextOffset ${nextOffset ?? "none"}, length ${length}\n`;
-}
-
-const FIELD_PAGE =
-  /^field ([A-Za-z0-9_]+) as (text|json), offset (\d+), nextOffset (\d+|none), length (\d+)\n/;
 const OMITTED_FIELD = /^([A-Za-z0-9_]+) as (text|json), (\d+) characters(?:, .+)?$/;
-
-export type TasksFieldPage = {
-  field: string;
-  as: FieldAs;
-  offset: number;
-  nextOffset: number | null;
-  length: number;
-  text: string;
-};
-
-/** One field page, or undefined when the text is a row read or a refusal. */
-export function parseTasksFieldPage(text: string): TasksFieldPage | undefined {
-  const match = FIELD_PAGE.exec(text);
-  if (!match) return undefined;
-  const offset = Number(match[3]);
-  const nextOffset = match[4] === "none" ? null : Number(match[4]);
-  const length = Number(match[5]);
-  const body = text.slice(match[0].length);
-  const expected = nextOffset === null ? length - offset + 1 : nextOffset - offset;
-  if (body.length !== expected) throw new Error("A task field page must stay complete");
-  return {
-    field: match[1]!,
-    as: match[2] as FieldAs,
-    offset,
-    nextOffset,
-    length,
-    text: body,
-  };
-}
 
 export type ParsedTasksQuery = {
   rows: TaskQueryRow[];
@@ -1575,7 +1494,8 @@ function tasksQueryRun(
       if (!onReadCard) return { text: "Card reads are not available here." };
       return { text: await callWithSignal(onReadCard, [card], signal) };
     }
-    const older = params.next !== undefined ? entryReads.next(params.next, params) : undefined;
+    const older =
+      params.next !== undefined ? await inTurns(entryReads.next(params.next, params)) : undefined;
     if (older) return entryPage(older);
     if ((params.field !== undefined || params.offset !== undefined) && !params.key) {
       return { text: "field and offset apply only with a key." };
@@ -1727,10 +1647,14 @@ function tasksQueryRun(
     if (params.field) {
       const row = result.rows[0];
       if (!row) return { text: "No tasks match." };
+      // The query's last part ran on this turn.
+      await nextTurn();
       const newest =
-        params.offset === undefined ? entryReads.first(row, params.field, params.limit) : undefined;
+        params.offset === undefined
+          ? await inTurns(entryReads.first(row, params.field, params.limit))
+          : undefined;
       if (newest) return entryPage(newest);
-      const text = renderTasksFieldPage(row, params.field, params.offset ?? 1);
+      const text = await inTurns(tasksFieldPageParts(row, params.field, params.offset ?? 1));
       if (params.field === "timeline" && params.key) {
         const page = parseTasksFieldPage(text);
         timelines.clear();

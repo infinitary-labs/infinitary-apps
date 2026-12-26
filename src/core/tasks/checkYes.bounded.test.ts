@@ -135,10 +135,14 @@ const cases = subsets(PLANNED)
     }),
   );
 
-/** Whether the app lets a check, planned by work that carries this on, take its approval from the yes. */
-function takesApproval(probe: ValidationScenario, yes: CaptainAllowance): boolean {
+/** What the app does with a request, from work that carries this on, naming the yes for a check. */
+function namingYes(
+  probe: ValidationScenario,
+  yes: CaptainAllowance,
+): "approved" | "refused" | "kept without approval" {
+  let state: LiveValidation;
   try {
-    const state = recordValidation(
+    state = recordValidation(
       planned([probe]),
       {
         kind: "request",
@@ -146,11 +150,11 @@ function takesApproval(probe: ValidationScenario, yes: CaptainAllowance): boolea
       },
       { ...ctx, allowances: [yes] },
     );
-    return checkApproval(state, probe, [yes]) !== undefined;
   } catch (error) {
     expect(String(error)).toContain("lists these checks and covers no other");
-    return false;
+    return "refused";
   }
+  return checkApproval(state, probe, [yes]) ? "approved" : "kept without approval";
 }
 
 const NAMES = Object.keys(FACTS) as Name[];
@@ -209,16 +213,16 @@ describe("a yes to listed checks", () => {
           (name) =>
             (mix.id === name || mix.action === name) && mix.resources === name && mix.cost === name,
         );
-        expect({ listed, mix, covered: takesApproval(check(mix), yes) }).toEqual({
+        expect({ listed, mix, answer: namingYes(check(mix), yes) }).toEqual({
           listed,
           mix,
-          covered,
+          answer: covered ? "approved" : "refused",
         });
       }
   });
 
   it("leaves a yes in words to the crewmate that names it", () => {
     const words = { card: CARD, words: "Use my plans", covers: "Checks on my own plans", at: 1 };
-    for (const mix of MIXES) expect(takesApproval(check(mix), words)).toBe(true);
+    for (const mix of MIXES) expect(namingYes(check(mix), words)).toBe("approved");
   });
 });

@@ -1,5 +1,5 @@
 import type { SessionEvent } from "../session/session";
-import { handedDirections, heardDirections } from "./crewDirections";
+import { handedDirections, handedRules, heardDirections, type RulesTurn } from "./crewDirections";
 import type { TaskRuntime } from "./crewRuntime";
 import type { ReviewRead } from "./reviewHandoff";
 
@@ -26,7 +26,9 @@ export const SERVED_FACTS = {
 export type ServedFact = keyof typeof SERVED_FACTS;
 
 /** The blocks a turn serves, by fact; every row is named, `undefined` for one this turn does not serve. */
-export type ServedBlocks = Record<ServedFact, string | undefined>;
+export type ServedBlocks = Record<Exclude<ServedFact, "directions">, string | undefined> & {
+  directions: RulesTurn | undefined;
+};
 
 const SERVED_NAMES = Object.keys(SERVED_FACTS) as ServedFact[];
 
@@ -43,9 +45,12 @@ export function handServedFacts(
   review?: { read: ReviewRead; serves: boolean },
 ): void {
   for (const name of SERVED_NAMES) {
+    if (name === "directions") continue;
     const block = blocks[name];
     if (block) task[SERVED_FACTS[name].held] = handedDirections(conversation, block, served);
   }
+  if (blocks.directions)
+    task.directions = handedRules(task.directions, conversation, blocks.directions, served);
   if (review?.serves)
     task.heldReview = {
       ...handedDirections(conversation, blocks.assignment ?? "", served),

@@ -310,7 +310,7 @@ export class CrewTurns {
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
-      let { served, lane, pending } = compose(directions, computers, timeZone, assignment);
+      let { served, lane, pending } = compose(directions?.block, computers, timeZone, assignment);
       // The rows it delivers name the turn, so a conversation on another
       // computer starts it once however often it is asked.
       let order = laneOrder(ids);
@@ -328,7 +328,7 @@ export class CrewTurns {
         laneIds = laneIds.filter((id) => id !== left.id);
         ids = ids.filter((id) => id !== left.id);
         ({ text: laneText, images: laneImages } = laneOf(rows));
-        ({ served, lane, pending } = compose(directions, computers, timeZone, assignment));
+        ({ served, lane, pending } = compose(directions?.block, computers, timeZone, assignment));
         order = laneOrder(ids);
       }
       // This computer is being updated: the turn never reaches its model,

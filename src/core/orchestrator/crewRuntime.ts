@@ -12,7 +12,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskWorkspace } from "../workspace/workspaceService";
 import type { CommittedVersion } from "./carefulReview";
-import type { HeldDirections } from "./crewDirections";
+import type { HeldDirections, HeldRules } from "./crewDirections";
 import type { FoldToTell } from "./crewFolds";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewTurn } from "./crewTurn";
@@ -418,10 +418,10 @@ export type TaskRuntime = {
   quietStops?: number;
   /**
    * The standing directions this conversation holds (`crewDirections.ts`,
-   * INF-2599): a turn sends them again only when it does not hold the
-   * current set. Kept in memory, so a restart of this app sends them once.
+   * INF-2599): a turn sends only what changed, and the whole set when it
+   * holds none. Kept in memory, so a restart of this app sends it whole once.
    */
-  directions?: HeldDirections;
+  directions?: HeldRules;
   /**
    * The review assignment and the pending-requests snapshot this conversation holds, held the same
    * way: a turn sends each again only when it changed, or the conversation never read it, started

@@ -48,12 +48,13 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - A revise, a retire and the `knowledge` tool's read name a direction by its whole identifier or by a start of it at least 8 characters long that only one direction the reader may see has (`StandingDirections.resolveId`, INF-9366): a start two share is refused naming both whole identifiers, and a miss says to read the directions first, never to add one again.
 - Every change is a new revision with the reason the first mate gave; the history stays readable, and retirement is not secure erasure.
 - A write naming an older revision than the current one is refused, so a stale edit never overwrites a newer one.
-- Delivery is whole, once per conversation and again on change (INF-1712 for the first mate, INF-2599 for a crewmate):
+- Delivery is whole once per conversation; on change the first mate gets the set again and a crewmate only the difference (INF-1712 for the first mate, INF-2599 and issue 2178 for a crewmate):
   - the first context of every first mate conversation carries all current directions, whatever the words searched and whether or not the turn is a background wake, and after any change the next context carries the whole set again;
   - a crewmate's first turn in a conversation (fresh, resumed, or placed on another computer) carries the complete current directions of its own project and every everywhere one, superseding earlier copies;
-  - a later crewmate turn carries them again only when the set changed, the conversation folded its context, its session is a new conversation, the computer holding it reopened it, or the conversation never read the turn that carried them;
+  - a later crewmate turn carries the whole set again only when the conversation folded its context, its session is a new conversation, the computer holding it reopened it, or the conversation never read any copy;
+  - after a change it otherwise carries only each new or altered direction and the id of each withdrawn one, says that every other direction still stands, and measures the change from what the conversation read, so an unread change goes again;
   - the conversation holds a set once its backend reports the input read (`request_started`, or an `input_read` of that exact input), so an unread copy goes again;
-  - what a crewmate's conversation holds is kept in memory, so a restart of the app sends the set once more;
+  - what a crewmate's conversation holds is kept in memory, so a restart of the app sends the whole set once more;
   - a crewmate's conversation on a computer that does not report its folds, one not on the home's major, carries them on every turn;
   - a brief holds no copy of its own, so a brief served again carries no stale direction;
   - rendering never truncates directions.
@@ -122,7 +123,7 @@ Directions are instructions to weigh with the work, not data to search: they nev
 ## Uses
 
 - The first mate's served context: the complete directions in `directions` in each conversation's first context and again after any change, including background wakes.
-- Crewmate turns: a crewmate working in a project receives that project's and the everywhere directions once per conversation and again after a change or a fold, including a task held on another computer.
+- Crewmate turns: a crewmate working in a project receives that project's and the everywhere directions whole once per conversation and again after a fold, and only what changed after a change, including a task held on another computer.
 - Task overrides: a direction-cited override passes the task's soft holds while its revision stands, and ends when it does not.
 - The Knowledge panel and the browser's Directions tab list active directions, captain instructions before advice, with project tags, and Ask about this drafts a question naming `d:<id>`.
 - A direction the captain chooses on a crewmate's card is saved by the first mate on that crewmate's report, without the captain typing it (`../tests/e2e/knowledge-directions.spec.ts`).
@@ -133,8 +134,8 @@ Directions are instructions to weigh with the work, not data to search: they nev
 - [`../src/core/knowledge/directions.test.ts`](../src/core/knowledge/directions.test.ts): the active directions carried once, a retried and a conflicting carry, and the browser's pages and one-direction reads.
 - [`../src/core/core.settings.test.ts`](../src/core/core.settings.test.ts) ("shares catalog changes"): the `direction` line on a turn a crewmate's report began, with one feed line and its reason in the history.
 - [`../src/core/orchestrator/firstmateAgent.actions.test.ts`](../src/core/orchestrator/firstmateAgent.actions.test.ts) ("renders authoritative directions and keeps them from a scheduled turn too"): whole delivery to the first mate, background wakes included.
-- [`../src/core/orchestrator/crewBrief.context.test.ts`](../src/core/orchestrator/crewBrief.context.test.ts) ("serves active project directions with their authority once on the first turn") and [`../src/core/orchestrator/crewTurns.workspace.test.ts`](../src/core/orchestrator/crewTurns.workspace.test.ts) ("serves the personal workspace's directions, then again only without a retired one"): project directions on a crewmate turn.
-- [`../src/core/orchestrator/crewTurns.test.ts`](../src/core/orchestrator/crewTurns.test.ts) ("a crewmate's standing directions, as its turns carry them"): once, again on a change, a fold, an unread turn and a new conversation, and nothing on an unchanged turn.
+- [`../src/core/orchestrator/crewBrief.context.test.ts`](../src/core/orchestrator/crewBrief.context.test.ts) ("serves active project directions with their authority once on the first turn") and [`../src/core/orchestrator/crewTurns.workspace.test.ts`](../src/core/orchestrator/crewTurns.workspace.test.ts) ("serves the personal workspace's directions, then only the withdrawal of a retired one"): project directions on a crewmate turn.
+- [`../src/core/orchestrator/crewTurns.test.ts`](../src/core/orchestrator/crewTurns.test.ts) ("a crewmate's standing directions, as its turns carry them"): once, only the edit or withdrawal on a change, again unread, whole after a fold, a restart and in a new conversation, and nothing on an unchanged turn.
 - [`../src/core/helper/sessionHost.test.ts`](../src/core/helper/sessionHost.test.ts) ("tells its home when its Claude conversation folds"): a fold reaches the home.
 - [`../src/core/personal/panelInstructions.test.ts`](../src/core/personal/panelInstructions.test.ts): the panel instructions carry, its repeat and its unreadable-Knowledge case.
 - [`../tests/e2e/personalize.spec.ts`](../tests/e2e/personalize.spec.ts) ("a panel instruction is a standing direction for the personal workspace"): the captain's words become a direction listed in the Knowledge browser.

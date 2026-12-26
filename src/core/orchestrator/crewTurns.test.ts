@@ -23,6 +23,7 @@ import {
   fakeCrewTimersEachTest,
   fakeQueuedSteerCrewmate,
   intentOf,
+  reboot,
   reportTurn,
   setup,
   tick,
@@ -156,8 +157,10 @@ describe("a crewmate's turn, as CrewTurns runs it", () => {
 
 /**
  * INF-2599, the captain: "Send a crewmate its directions once, and again only
- * when they change". The audit behind it found the whole block on every
- * notice a crewmate was served. A project crewmate with two of the captain's
+ * when they change", and issue 2178 item 1: a change sends only what changed
+ * or was withdrawn, while a new or summarized conversation gets the whole set.
+ * The audit behind INF-2599 found the whole block on every notice a crewmate
+ * was served. A project crewmate with two of the captain's
  * directions, on a stand-in model that reads each input the way a backend
  * says it did.
  */
@@ -199,6 +202,9 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
     return {
       crewmate,
       knowledge,
+      h,
+      taskId,
+      repoId: repo.id,
       /** The set a turn carries now, from its owner. */
       current: () =>
         renderDirections(
@@ -221,7 +227,10 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
     };
   }
 
-  it("serves them once, again when they change and after a fold, and not on an unchanged turn", async () => {
+  const KEPT = "When a flaky test remains, fix its root cause instead of relying on re-runs.";
+  const RETIRED = "Do not re-review a task only because main moved.";
+
+  it("sends an edit or a withdrawal alone, the whole set after a fold, and nothing on an unchanged turn", async () => {
     const { crewmate, knowledge, current, read, steer } = await directedTask();
     const opening = current();
     expect(crewmate.promptCalls).toHaveLength(1);
@@ -233,13 +242,26 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
     expect(unchanged).not.toContain(opening);
     await read();
 
-    knowledge.directions.change({ op: "retire", id: "review-once", reason: "captain retired it" });
-    const changed = await steer("Carry on with the meter.");
-    expect(current()).not.toBe(opening);
-    expect(changed).toContain(current());
-    expect(changed).not.toContain("Do not re-review a task only because main moved.");
+    knowledge.directions.change({
+      op: "revise",
+      id: "review-once",
+      text: "Re-review a task only when its own lines changed.",
+      reason: "captain reworded it",
+    });
+    const edited = await steer("Carry on with the meter.");
+    expect(edited).toContain('"id":"d:review-once"');
+    expect(edited).toContain("Re-review a task only when its own lines changed.");
+    expect(edited).toContain("Every other direction you hold still stands.");
+    expect(edited).not.toContain(KEPT);
+    expect(edited).not.toContain("Withdrawn:");
     await read();
-    expect(await steer("Say what blocks you, or finish.")).not.toContain(current());
+
+    knowledge.directions.change({ op: "retire", id: "review-once", reason: "captain retired it" });
+    const withdrawn = await steer("Say what blocks you, or finish.");
+    expect(withdrawn).toContain("Withdrawn: d:review-once");
+    expect(withdrawn).not.toContain(KEPT);
+    await read();
+    expect(await steer("Keep the old totals.")).not.toContain("Standing directions");
     await read();
 
     // A fold replaces the conversation's older context, the set with it.
@@ -247,6 +269,56 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
     expect(await steer("Report when the meter passes.")).toContain(current());
     await read();
     expect(await steer("Open the pull request.")).not.toContain(current());
+  });
+
+  it("sends a change again until it is read, and withdraws one only the unread copy named", async () => {
+    const { crewmate, knowledge, repoId, read, steer } = await directedTask();
+    await read();
+    knowledge.directions.change({
+      op: "add",
+      id: "short-lived",
+      scope: repoId,
+      text: "Hold every merge until Friday.",
+      reason: "captain said so",
+    });
+    expect(await steer("Count the long presses too.")).toContain("Hold every merge until Friday.");
+    // The turn ended before the model read its input, so it may or may not hold the new one.
+    crewmate.finishPrompt();
+    await tick();
+
+    knowledge.directions.change({ op: "retire", id: "short-lived", reason: "captain retired it" });
+    const next = await steer("Carry on with the meter.");
+    expect(next).toContain("Withdrawn: d:short-lived");
+    expect(next).not.toContain(KEPT);
+    expect(next).not.toContain(RETIRED);
+  });
+
+  it("sends the whole set to a conversation reloaded from its saved task, then only changes", async () => {
+    const { knowledge, h, taskId, current, read } = await directedTask();
+    await read();
+
+    // What a conversation holds is not saved, so a record from this or any
+    // earlier build reloads with nothing held.
+    const next = fakeCrewmate();
+    const restarted = reboot(
+      { paths: h.paths, db: h.db, workspace: h.workspace },
+      vi.fn(async () => next),
+      { knowledge, tasks: h.tasks, inbox: h.inbox, repos: h.repos },
+    );
+    const steer = async (text: string) => {
+      await restarted.steer.steerCrewmate(taskId, text);
+      await tick();
+      return next.promptCalls.at(-1) ?? "";
+    };
+    expect(await steer("Count the long presses too.")).toContain(current());
+    next.emit({ type: "request_started" });
+    next.finishPrompt();
+    await tick();
+
+    knowledge.directions.change({ op: "retire", id: "review-once", reason: "captain retired it" });
+    const changed = await steer("Carry on with the meter.");
+    expect(changed).toContain("Withdrawn: d:review-once");
+    expect(changed).not.toContain(KEPT);
   });
 
   it("serves them again when the conversation never read the turn that carried them, or is a new one", async () => {

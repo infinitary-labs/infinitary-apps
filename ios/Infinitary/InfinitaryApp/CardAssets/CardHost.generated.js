@@ -10813,6 +10813,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This profile does not offer Short.`;
   }
+  function accountsCustomApiCacheRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض الخادم علامات الذاكرة المؤقتة التي يرسلها «قصير»، وردّ من دونها.`;
+      case "cs":
+        return `Server odmítl značky mezipaměti, které posílá volba „Krátké“, a odpověděl bez nich.`;
+      case "de":
+        return `Der Server hat die Cache-Markierungen abgelehnt, die „Kurz“ sendet, und ohne sie geantwortet.`;
+      case "es":
+        return `El servidor rechazó las marcas de caché que envía «Corta» y respondió sin ellas.`;
+      case "fr":
+        return `Le serveur a refusé les repères de cache qu’envoie « Courte », et a répondu sans eux.`;
+      case "ja":
+        return `サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。`;
+      case "ko":
+        return `서버가 ‘짧게’가 보내는 캐시 표시를 거부했고, 그 표시 없이는 응답했어요.`;
+      case "pl":
+        return `Serwer odrzucił oznaczenia pamięci podręcznej, które wysyła „Krótkie”, i odpowiedział bez nich.`;
+      case "pt-BR":
+        return `O servidor recusou as marcas de cache que “Curta” envia e respondeu sem elas.`;
+      case "ru":
+        return `Сервер отклонил отметки кеша, которые отправляет вариант «Короткое», и ответил без них.`;
+      case "vi":
+        return `Máy chủ đã từ chối các dấu bộ nhớ đệm mà Ngắn gửi, và đã phản hồi khi không có chúng.`;
+      case "zh-Hans":
+        return `服务器拒绝了“短”发送的缓存标记，去掉这些标记后则有回复。`;
+      case "zh-Hant":
+        return `伺服器拒絕了「短」傳送的快取標記，去掉這些標記後則有回覆。`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð ţĥé çáçĥé ɱáŕķš Šĥöŕţ šéñðš, áñð áñšŵéŕéð ŵîţĥöûţ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The server refused the cache marks Short sends, and answered without them.‬`;
+    }
+    return `The server refused the cache marks Short sends, and answered without them.`;
+  }
+  function accountsCustomApiCacheRefusedSaid(input2) {
+    const reason = input2.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض الخادم علامات الذاكرة المؤقتة التي يرسلها «قصير»، وردّ من دونها. قال: «${reason}»`;
+      case "cs":
+        return `Server odmítl značky mezipaměti, které posílá volba „Krátké“, a odpověděl bez nich. Uvedl: „${reason}“`;
+      case "de":
+        return `Der Server hat die Cache-Markierungen abgelehnt, die „Kurz“ sendet, und ohne sie geantwortet. Er sagt: „${reason}“`;
+      case "es":
+        return `El servidor rechazó las marcas de caché que envía «Corta» y respondió sin ellas. Dijo: «${reason}»`;
+      case "fr":
+        return `Le serveur a refusé les repères de cache qu’envoie « Courte », et a répondu sans eux. Il a répondu : « ${reason} »`;
+      case "ja":
+        return `サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。理由:「${reason}」`;
+      case "ko":
+        return `서버가 ‘짧게’가 보내는 캐시 표시를 거부했고, 그 표시 없이는 응답했어요. 서버의 답: "${reason}"`;
+      case "pl":
+        return `Serwer odrzucił oznaczenia pamięci podręcznej, które wysyła „Krótkie”, i odpowiedział bez nich. Jego odpowiedź: „${reason}”`;
+      case "pt-BR":
+        return `O servidor recusou as marcas de cache que “Curta” envia e respondeu sem elas. Ele disse: “${reason}”`;
+      case "ru":
+        return `Сервер отклонил отметки кеша, которые отправляет вариант «Короткое», и ответил без них. Ответ сервера: «${reason}»`;
+      case "vi":
+        return `Máy chủ đã từ chối các dấu bộ nhớ đệm mà Ngắn gửi, và đã phản hồi khi không có chúng. Phản hồi: “${reason}”`;
+      case "zh-Hans":
+        return `服务器拒绝了“短”发送的缓存标记，去掉这些标记后则有回复。它的回复：“${reason}”`;
+      case "zh-Hant":
+        return `伺服器拒絕了「短」傳送的快取標記，去掉這些標記後則有回覆。它的回覆：「${reason}」`;
+      case "en-XA":
+        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð ţĥé çáçĥé ɱáŕķš Šĥöŕţ šéñðš, áñð áñšŵéŕéð ŵîţĥöûţ ţĥéɱ. Îţ šáîð: “${reason}” ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The server refused the cache marks Short sends, and answered without them. It said: “‬${reason}‮”‬`;
+    }
+    return `The server refused the cache marks Short sends, and answered without them. It said: “${reason}”`;
+  }
   function accountsCustomApiCacheShort() {
     switch (currentLanguage()) {
       case "ar":
@@ -10847,6 +10918,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Short‬`;
     }
     return `Short`;
+  }
+  function accountsCustomApiCacheShortMarks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يضع «قصير» علامات على الطلبات لحفظها في الذاكرة المؤقتة، وهو ما يحتاجه Claude خلف بوابة. ويفحص الحفظ قبول الخادم لهذه العلامات. ويحتاج «طويل» إلى ملف يدعم ذاكرة مؤقتة لمدة ساعة.`;
+      case "cs":
+        return `Volba „Krátké“ označí požadavky k uložení do mezipaměti, což Claude za bránou potřebuje. Uložení ověří, že server značky přijímá. Volba „Dlouhé“ vyžaduje profil s hodinovou mezipamětí.`;
+      case "de":
+        return `„Kurz“ markiert Anfragen zum Zwischenspeichern, was Claude hinter einem Gateway braucht. Speichern prüft, ob der Server die Markierungen annimmt. „Lang“ braucht ein Profil mit einem Cache von einer Stunde.`;
+      case "es":
+        return `«Corta» marca las solicitudes para guardarlas en caché, algo que Claude necesita detrás de una puerta de enlace. Guardar comprueba que el servidor acepta las marcas. «Larga» necesita un perfil con caché de una hora.`;
+      case "fr":
+        return `« Courte » pose des repères de cache sur les requêtes, ce dont Claude a besoin derrière une passerelle. Enregistrer vérifie que le serveur accepte ces repères. « Longue » demande un profil avec un cache d’une heure.`;
+      case "ja":
+        return `「短」はプロンプトにキャッシュ用の印を付けます。ゲートウェイの先にある Claude のキャッシュにはこの印が必要です。「保存」で、サーバーがこの印を受け付けるかどうかをチェックします。「長」には、1時間キャッシュするプロファイルが必要です。`;
+      case "ko":
+        return `‘짧게’는 프롬프트에 캐시 표시를 붙여요. 게이트웨이 뒤에 있는 Claude가 캐시하려면 이 표시가 필요해요. 저장하면 서버가 표시를 받아들이는지 확인해요. ‘길게’를 쓰려면 1시간 캐시를 지원하는 프로필이 필요해요.`;
+      case "pl":
+        return `„Krótkie” oznacza zapytania do zapisania w pamięci podręcznej, czego potrzebuje Claude za bramą. „Zapisz” sprawdza, czy serwer przyjmuje te oznaczenia. „Długie” wymaga profilu z godzinną pamięcią podręczną.`;
+      case "pt-BR":
+        return `“Curta” marca as solicitações para o cache, o que o Claude precisa atrás de um gateway. Salvar verifica se o servidor aceita as marcas. “Longa” precisa de um perfil com cache de uma hora.`;
+      case "ru":
+        return `Вариант «Короткое» помечает запросы для кеширования: это нужно Claude за шлюзом. «Сохранить» проверяет, что сервер принимает эти отметки. Для варианта «Долгое» нужен профиль с кешем на один час.`;
+      case "vi":
+        return `Ngắn đánh dấu lời nhắc để lưu vào bộ nhớ đệm, điều mà Claude phía sau một cổng cần. Nhấn Lưu sẽ kiểm tra xem máy chủ có chấp nhận các dấu này không. Dài cần một cấu hình có bộ nhớ đệm một giờ.`;
+      case "zh-Hans":
+        return `“短”会给提示词加上缓存标记，网关后面的 Claude 需要这些标记才会缓存。“保存”会检查服务器是否接受这些标记。“长”需要一个支持一小时缓存的推理配置。`;
+      case "zh-Hant":
+        return `「短」會為提示詞加上快取標記，閘道後方的 Claude 需要這些標記才會快取。「儲存」會檢查伺服器是否接受這些標記。「長」需要支援一小時快取的設定檔。`;
+      case "en-XA":
+        return `[Šĥöŕţ ɱáŕķš þŕöɱþţš ƒöŕ çáçĥîñĝ, ŵĥîçĥ Çļáûðé ƀéĥîñð á ĝáţéŵáý ñééðš. Šáṽé çĥéçķš ţĥáţ ţĥé šéŕṽéŕ áççéþţš ţĥé ɱáŕķš. Ļöñĝ ñééðš á þŕöƒîļé ŵîţĥ á öñé-ĥöûŕ çáçĥé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Short marks prompts for caching, which Claude behind a gateway needs. Save checks that the server accepts the marks. Long needs a profile with a one-hour cache.‬`;
+    }
+    return `Short marks prompts for caching, which Claude behind a gateway needs. Save checks that the server accepts the marks. Long needs a profile with a one-hour cache.`;
+  }
+  function accountsCustomApiCacheUseNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التبديل إلى «لا شيء»`;
+      case "cs":
+        return `Nastavit na „Žádné“`;
+      case "de":
+        return `Auf „Keine“ stellen`;
+      case "es":
+        return `Cambiar a «Ninguna»`;
+      case "fr":
+        return `Passer à « Aucune »`;
+      case "ja":
+        return `「なし」にする`;
+      case "ko":
+        return `‘없음’으로 바꾸기`;
+      case "pl":
+        return `Ustaw „Brak”`;
+      case "pt-BR":
+        return `Mudar para “Nenhuma”`;
+      case "ru":
+        return `Выбрать «Нет»`;
+      case "vi":
+        return `Đặt thành Không`;
+      case "zh-Hans":
+        return `改为“无”`;
+      case "zh-Hant":
+        return `改為「無」`;
+      case "en-XA":
+        return `[Šéţ ţö Ñöñé ~~~~]`;
+      case "ar-XB":
+        return `‮Set to None‬`;
+    }
+    return `Set to None`;
   }
   function accountsCustomApiCancel() {
     switch (currentLanguage()) {
@@ -124808,6 +124949,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Language`;
   }
+  function panelChangeLiveVoiceStyle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيف يبدو الصوت في المكالمات`;
+      case "cs":
+        return `Jak zní hovory`;
+      case "de":
+        return `Wie Anrufe klingen`;
+      case "es":
+        return `Cómo suenan las llamadas`;
+      case "fr":
+        return `Le son de la voix pendant les appels`;
+      case "ja":
+        return `通話の声と話し方`;
+      case "ko":
+        return `통화가 들리는 방식`;
+      case "pl":
+        return `Jak brzmią połączenia`;
+      case "pt-BR":
+        return `Como as ligações soam`;
+      case "ru":
+        return `Как звучат звонки`;
+      case "vi":
+        return `Âm sắc giọng nói trong cuộc gọi`;
+      case "zh-Hans":
+        return `通话的声音效果`;
+      case "zh-Hant":
+        return `通話的聲音效果`;
+      case "en-XA":
+        return `[Ĥöŵ çáļļš šöûñð ~~~~~]`;
+      case "ar-XB":
+        return `‮How calls sound‬`;
+    }
+    return `How calls sound`;
+  }
   function panelChangeModelPins() {
     switch (currentLanguage()) {
       case "ar":
@@ -137498,6 +137674,176 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} tasks in ${project} now build locally, without a pull request.`;
     }
   }
+  function projectsFolderCopyStranded(input2) {
+    const copy = input2.copy;
+    const folder = input2.folder;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخة العمل في ${copy} تابعة لمجلد مشروع لم يعد في ${folder}، لذلك تُركت كما هي. إذا نُقل المجلد، فأدخل موقعه الجديد في الإعدادات ← المشاريع.`;
+      case "cs":
+        return `Pracovní kopie ${copy} patří ke složce projektu, která už není na místě ${folder}, takže zůstala beze změny. Pokud se složka přesunula, zadejte její nové umístění v Nastavení → Projekty.`;
+      case "de":
+        return `Die Arbeitskopie unter ${copy} gehört zu einem Projektordner, der nicht mehr unter ${folder} liegt, daher blieb sie, wie sie ist. Wenn der Ordner verschoben wurde, gib seinen neuen Ort unter Einstellungen → Projekte ein.`;
+      case "es":
+        return `La copia de trabajo en ${copy} pertenece a una carpeta de proyecto que ya no está en ${folder}, así que se dejó como está. Si la carpeta se movió, escribe su nueva ubicación en Configuración → Proyectos.`;
+      case "fr":
+        return `La copie de travail dans ${copy} appartient à un dossier de projet qui n’est plus dans ${folder}, elle a donc été laissée telle quelle. Si le dossier a été déplacé, saisissez son nouvel emplacement dans Réglages → Projets.`;
+      case "ja":
+        return `${copy} の作業コピーが属するプロジェクトのフォルダが ${folder} にないため、そのまま残しました。フォルダを移動した場合は、「設定 → プロジェクト」で新しい場所を入力してください。`;
+      case "ko":
+        return `${copy}에 있는 작업 사본의 프로젝트 폴더가 더 이상 ${folder}에 없어서 그대로 두었어요. 폴더를 옮겼다면 설정 → 프로젝트에서 새 위치를 입력하세요.`;
+      case "pl":
+        return `Kopia robocza ${copy} należy do folderu projektu, którego nie ma już pod ścieżką ${folder}, więc pozostała bez zmian. Jeśli folder został przeniesiony, podaj jego nowe położenie w Ustawienia → Projekty.`;
+      case "pt-BR":
+        return `A cópia de trabalho em ${copy} pertence a uma pasta de projeto que não está mais em ${folder}, então ficou como está. Se a pasta foi movida, informe o novo local em Configurações → Projetos.`;
+      case "ru":
+        return `Рабочая копия ${copy} принадлежит папке проекта, которой больше нет по пути ${folder}, поэтому она оставлена как есть. Если папку переместили, укажите её новое расположение в разделе «Настройки → Проекты».`;
+      case "vi":
+        return `Bản sao làm việc tại ${copy} thuộc về một thư mục dự án không còn ở ${folder}, nên được giữ nguyên. Nếu thư mục đã được di chuyển, hãy nhập vị trí mới trong Cài đặt → Dự án.`;
+      case "zh-Hans":
+        return `${copy} 处的工作副本属于一个已不在 ${folder} 的项目文件夹，因此保持原样。如果文件夹已移动，请在“设置 → 项目”中输入它的新位置。`;
+      case "zh-Hant":
+        return `${copy} 的工作副本屬於一個已不在 ${folder} 的專案資料夾，因此保持原樣。如果資料夾已移動，請在「設定 → 專案」輸入它的新位置。`;
+      case "en-XA":
+        return `[Ţĥé ŵöŕķîñĝ çöþý áţ ${copy} ƀéļöñĝš ţö á þŕöĵéçţ ƒöļðéŕ ţĥáţ îš ñö ļöñĝéŕ áţ ${folder}, šö îţ ŵáš ļéƒţ áš îţ îš. Îƒ ţĥé ƒöļðéŕ ɱöṽéð, éñţéŕ îţš ñéŵ ļöçáţîöñ îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The working copy at ‬${copy}‮ belongs to a project folder that is no longer at ‬${folder}‮, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.‬`;
+    }
+    return `The working copy at ${copy} belongs to a project folder that is no longer at ${folder}, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.`;
+  }
+  function projectsFolderFollowed(input2) {
+    const count = formatNumber(input2.count);
+    const project = input2.project;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+          case "one":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+          case "two":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+          case "few":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهام مفتوحة.`;
+          case "many":
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+          default:
+            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Projekt ${project} teď používá přesunutou složku. Přešel s ní ${count} otevřený úkol.`;
+          case "few":
+            return `Projekt ${project} teď používá přesunutou složku. Přešly s ní ${count} otevřené úkoly.`;
+          case "many":
+            return `Projekt ${project} teď používá přesunutou složku. Přešlo s ní ${count} otevřeného úkolu.`;
+          default:
+            return `Projekt ${project} teď používá přesunutou složku. Přešlo s ní ${count} otevřených úkolů.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${project} nutzt jetzt den verschobenen Ordner. ${count} offene Aufgabe ist mitgekommen.`;
+          default:
+            return `${project} nutzt jetzt den verschobenen Ordner. ${count} offene Aufgaben sind mitgekommen.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${project} ya usa su carpeta movida. ${count} tarea abierta vino con ella.`;
+          case "many":
+            return `${project} ya usa su carpeta movida. ${count} de tareas abiertas vinieron con ella.`;
+          default:
+            return `${project} ya usa su carpeta movida. ${count} tareas abiertas vinieron con ella.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${project} utilise désormais son dossier déplacé. ${count} tâche ouverte l’a suivi.`;
+          case "many":
+            return `${project} utilise désormais son dossier déplacé. ${count} de tâches ouvertes l’ont suivi.`;
+          default:
+            return `${project} utilise désormais son dossier déplacé. ${count} tâches ouvertes l’ont suivi.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project} は移動先のフォルダを使うようになりました。未完了のタスク${count}件も一緒に移りました。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project}은(는) 이제 옮긴 폴더를 사용해요. 열린 작업 ${count}개도 함께 옮겨졌어요.`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszło ${count} otwarte zadanie.`;
+          case "few":
+            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszły ${count} otwarte zadania.`;
+          case "many":
+            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszło ${count} otwartych zadań.`;
+          default:
+            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszło ${count} otwartego zadania.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${project} agora usa a pasta movida. ${count} tarefa aberta foi junto.`;
+          case "many":
+            return `${project} agora usa a pasta movida. ${count} tarefas abertas foram junto.`;
+          default:
+            return `${project} agora usa a pasta movida. ${count} tarefas abertas foram junto.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешла ${count} открытая задача.`;
+          case "few":
+            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешли ${count} открытые задачи.`;
+          case "many":
+            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешли ${count} открытых задач.`;
+          default:
+            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешло ${count} открытой задачи.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project} hiện dùng thư mục đã di chuyển. ${count} tác vụ đang mở đi cùng.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project} 现在使用移动后的文件夹。${count} 项未完成的任务随之转移。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${project} 現在使用移動後的資料夾。${count} 項未完成的任務隨之轉移。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${project} ñöŵ ûšéš îţš ɱöṽéð ƒöļðéŕ. ${count} öþéñ ţášķ çáɱé ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${project} ñöŵ ûšéš îţš ɱöṽéð ƒöļðéŕ. ${count} öþéñ ţášķš çáɱé ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${project}‮ now uses its moved folder. ‬${count}‮ open task came with it.‬`;
+          default:
+            return `${project}‮ now uses its moved folder. ‬${count}‮ open tasks came with it.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${project} now uses its moved folder. ${count} open task came with it.`;
+      default:
+        return `${project} now uses its moved folder. ${count} open tasks came with it.`;
+    }
+  }
   function projectsFolderHoldsSignIns(input2) {
     const path = input2.path;
     switch (currentLanguage()) {
@@ -137569,6 +137915,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${path}‮ is a file, not a folder: name the project's folder.‬`;
     }
     return `${path} is a file, not a folder: name the project's folder.`;
+  }
+  function projectsFolderLacksWork(input2) {
+    const tasks = input2.tasks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يحتوي هذا المجلد على عمل ${tasks}، لذلك لم يتغير شيء. اختر المجلد الذي نُقل، لا نسخة أخرى من المشروع.`;
+      case "cs":
+        return `Tato složka neobsahuje práci z úkolů: ${tasks}, takže se nic nezměnilo. Vyberte složku, která se přesunula, ne jinou kopii projektu.`;
+      case "de":
+        return `Dieser Ordner enthält die Arbeit von ${tasks} nicht, daher wurde nichts geändert. Wähle den verschobenen Ordner, nicht eine andere Kopie des Projekts.`;
+      case "es":
+        return `Esta carpeta no contiene el trabajo de ${tasks}, así que nada cambió. Elige la carpeta que se movió, no otra copia del proyecto.`;
+      case "fr":
+        return `Ce dossier ne contient pas le travail de ${tasks}, donc rien n’a changé. Choisissez le dossier qui a été déplacé, pas une autre copie du projet.`;
+      case "ja":
+        return `このフォルダには ${tasks} の作業が入っていないため、何も変更していません。プロジェクトの別のコピーではなく、移動したフォルダを選んでください。`;
+      case "ko":
+        return `이 폴더에는 ${tasks}의 작업 내용이 없어서 아무것도 바꾸지 않았어요. 프로젝트의 다른 사본이 아니라 옮긴 폴더를 선택하세요.`;
+      case "pl":
+        return `Ten folder nie zawiera pracy z zadań: ${tasks}, więc nic się nie zmieniło. Wybierz folder, który został przeniesiony, a nie inną kopię projektu.`;
+      case "pt-BR":
+        return `Esta pasta não contém o trabalho de ${tasks}, então nada mudou. Escolha a pasta que foi movida, não outra cópia do projeto.`;
+      case "ru":
+        return `В этой папке нет работы по задачам: ${tasks}, поэтому ничего не изменилось. Выберите папку, которую переместили, а не другую копию проекта.`;
+      case "vi":
+        return `Thư mục này không chứa công việc của ${tasks}, nên không có gì thay đổi. Hãy chọn thư mục đã được di chuyển, không phải một bản sao khác của dự án.`;
+      case "zh-Hans":
+        return `此文件夹不包含 ${tasks} 的工作，因此没有任何更改。请选择移动后的那个文件夹，而不是项目的另一份副本。`;
+      case "zh-Hant":
+        return `這個資料夾不含 ${tasks} 的工作，因此沒有任何變更。請選擇移動後的那個資料夾，而不是專案的另一份副本。`;
+      case "en-XA":
+        return `[Ţĥîš ƒöļðéŕ ðöéš ñöţ ĥöļð ţĥé ŵöŕķ öƒ ${tasks}, šö ñöţĥîñĝ çĥáñĝéð. Çĥööšé ţĥé ƒöļðéŕ ţĥáţ ɱöṽéð, ñöţ áñöţĥéŕ çöþý öƒ ţĥé þŕöĵéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This folder does not hold the work of ‬${tasks}‮, so nothing changed. Choose the folder that moved, not another copy of the project.‬`;
+    }
+    return `This folder does not hold the work of ${tasks}, so nothing changed. Choose the folder that moved, not another copy of the project.`;
+  }
+  function projectsFolderMoveFirst() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انقل مجلد المشروع أولًا؛ تغيير مجلده هنا لا ينقل الملفات أبدًا.`;
+      case "cs":
+        return `Nejdřív přesuňte složku projektu; změna složky tady nikdy nepřesouvá soubory.`;
+      case "de":
+        return `Verschieb zuerst den Ordner des Projekts; hier den Ordner zu ändern verschiebt nie Dateien.`;
+      case "es":
+        return `Primero mueve la carpeta del proyecto; cambiar su carpeta aquí nunca mueve archivos.`;
+      case "fr":
+        return `Déplacez d’abord le dossier du projet ; changer son dossier ici ne déplace jamais de fichiers.`;
+      case "ja":
+        return `先にプロジェクトのフォルダを移動してください。フォルダの設定を変えてもファイルは移動しません。`;
+      case "ko":
+        return `먼저 프로젝트 폴더를 옮기세요. 폴더 설정을 바꿔도 파일은 옮겨지지 않아요.`;
+      case "pl":
+        return `Najpierw przenieś folder projektu; zmiana folderu tutaj nigdy nie przenosi plików.`;
+      case "pt-BR":
+        return `Mova a pasta do projeto primeiro; mudar a pasta aqui nunca move arquivos.`;
+      case "ru":
+        return `Сначала переместите папку проекта: изменение папки здесь никогда не перемещает файлы.`;
+      case "vi":
+        return `Hãy di chuyển thư mục của dự án trước; đổi thư mục ở đây không bao giờ di chuyển tệp.`;
+      case "zh-Hans":
+        return `请先移动项目的文件夹；更改它的文件夹从不移动文件。`;
+      case "zh-Hant":
+        return `請先移動專案的資料夾；變更它的資料夾從不移動檔案。`;
+      case "en-XA":
+        return `[Ṁöṽé ţĥé þŕöĵéçţ'š ƒöļðéŕ ƒîŕšţ; çĥáñĝîñĝ îţš ƒöļðéŕ ñéṽéŕ ɱöṽéš ƒîļéš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move the project's folder first; changing its folder never moves files.‬`;
+    }
+    return `Move the project's folder first; changing its folder never moves files.`;
   }
   function projectsFolderNotBundled(input2) {
     const path = input2.path;
@@ -249728,6 +250145,147 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Needs an OpenRouter sign-in`;
   }
+  function settingsLiveVoicePaceFaster() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أسرع`;
+      case "cs":
+        return `Rychleji`;
+      case "de":
+        return `Schneller`;
+      case "es":
+        return `Más rápido`;
+      case "fr":
+        return `Plus rapide`;
+      case "ja":
+        return `速め`;
+      case "ko":
+        return `빠르게`;
+      case "pl":
+        return `Szybciej`;
+      case "pt-BR":
+        return `Mais rápido`;
+      case "ru":
+        return `Быстрее`;
+      case "vi":
+        return `Nhanh hơn`;
+      case "zh-Hans":
+        return `较快`;
+      case "zh-Hant":
+        return `較快`;
+      case "en-XA":
+        return `[Ƒášţéŕ ~~]`;
+      case "ar-XB":
+        return `‮Faster‬`;
+    }
+    return `Faster`;
+  }
+  function settingsLiveVoicePaceSlower() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أبطأ`;
+      case "cs":
+        return `Pomaleji`;
+      case "de":
+        return `Langsamer`;
+      case "es":
+        return `Más lento`;
+      case "fr":
+        return `Plus lent`;
+      case "ja":
+        return `遅め`;
+      case "ko":
+        return `느리게`;
+      case "pl":
+        return `Wolniej`;
+      case "pt-BR":
+        return `Mais lento`;
+      case "ru":
+        return `Медленнее`;
+      case "vi":
+        return `Chậm hơn`;
+      case "zh-Hans":
+        return `较慢`;
+      case "zh-Hant":
+        return `較慢`;
+      case "en-XA":
+        return `[Šļöŵéŕ ~~]`;
+      case "ar-XB":
+        return `‮Slower‬`;
+    }
+    return `Slower`;
+  }
+  function settingsLiveVoicePaceStandard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قياسي`;
+      case "cs":
+        return `Standardně`;
+      case "de":
+        return `Standard`;
+      case "es":
+        return `Estándar`;
+      case "fr":
+        return `Standard`;
+      case "ja":
+        return `標準`;
+      case "ko":
+        return `기본`;
+      case "pl":
+        return `Standardowo`;
+      case "pt-BR":
+        return `Padrão`;
+      case "ru":
+        return `Стандартно`;
+      case "vi":
+        return `Chuẩn`;
+      case "zh-Hans":
+        return `标准`;
+      case "zh-Hant":
+        return `標準`;
+      case "en-XA":
+        return `[Šţáñðáŕð ~~~]`;
+      case "ar-XB":
+        return `‮Standard‬`;
+    }
+    return `Standard`;
+  }
+  function settingsLiveVoicePaceWords(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يقبل ${model} إعدادًا للسرعة، لذا تُطلب سرعة الكلام في تعليماته وقد تتغير.`;
+      case "cs":
+        return `Model ${model} nepřijímá nastavení rychlosti, takže se o tempo žádá v jeho pokynech a může kolísat.`;
+      case "de":
+        return `${model} nimmt keine Einstellung für die Geschwindigkeit an, daher wird das Tempo in seinen Anweisungen erbeten und kann abweichen.`;
+      case "es":
+        return `${model} no admite un ajuste de velocidad, así que el ritmo se pide en sus instrucciones y puede variar.`;
+      case "fr":
+        return `${model} n’accepte aucun réglage de vitesse : le débit est donc demandé dans ses instructions et peut varier.`;
+      case "ja":
+        return `${model} には速さの設定がないため、話す速さは指示の中で頼んでいます。速さがずれることがあります。`;
+      case "ko":
+        return `${model}에는 속도 설정이 없어서 말하는 속도를 지시로 요청해요. 그래서 속도가 달라질 수 있어요.`;
+      case "pl":
+        return `Model ${model} nie przyjmuje ustawienia szybkości, więc o tempo prosi się w jego instrukcjach i może się ono zmieniać.`;
+      case "pt-BR":
+        return `${model} não aceita ajuste de velocidade, então o ritmo é pedido nas instruções dele e pode variar.`;
+      case "ru":
+        return `Модель ${model} не принимает настройку скорости, поэтому темп задаётся в её инструкциях и может сбиваться.`;
+      case "vi":
+        return `${model} không có cài đặt tốc độ, nên tốc độ nói được yêu cầu trong hướng dẫn của nó và có thể bị lệch.`;
+      case "zh-Hans":
+        return `${model} 不支持语速设置，因此语速通过指令来要求，可能会有偏差。`;
+      case "zh-Hant":
+        return `${model} 不支援語速設定，因此語速是透過指示來要求，可能會有偏差。`;
+      case "en-XA":
+        return `[${model} ţáķéš ñö šþééð šéţţîñĝ, šö ţĥé þáçé îš ášķéð ƒöŕ îñ îţš îñšţŕûçţîöñš áñð ɱáý ðŕîƒţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ takes no speed setting, so the pace is asked for in its instructions and may drift.‬`;
+    }
+    return `${model} takes no speed setting, so the pace is asked for in its instructions and may drift.`;
+  }
   function settingsLiveVoicePickFailed(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
@@ -250153,6 +250711,885 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to OpenRouter, which passes them on to xAI's ${model}. Audio is never kept on this computer.`;
   }
+  function settingsLiveVoiceSpeakerAbout(input2) {
+    const about = input2.about;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} ${about}`;
+      case "cs":
+        return `${name} ${about}`;
+      case "de":
+        return `${name} ${about}`;
+      case "es":
+        return `${name} ${about}`;
+      case "fr":
+        return `${name} ${about}`;
+      case "ja":
+        return `${name} ${about}`;
+      case "ko":
+        return `${name} ${about}`;
+      case "pl":
+        return `${name} ${about}`;
+      case "pt-BR":
+        return `${name} ${about}`;
+      case "ru":
+        return `${name} ${about}`;
+      case "vi":
+        return `${name} ${about}`;
+      case "zh-Hans":
+        return `${name} ${about}`;
+      case "zh-Hant":
+        return `${name} ${about}`;
+      case "en-XA":
+        return `[${name} ${about} ~]`;
+      case "ar-XB":
+        return `${name}‮ ‬${about}`;
+    }
+    return `${name} ${about}`;
+  }
+  function settingsLiveVoiceSpeakerBreathy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هامس`;
+      case "cs":
+        return `vzdušný`;
+      case "de":
+        return `hauchig`;
+      case "es":
+        return `aireada`;
+      case "fr":
+        return `soufflée`;
+      case "ja":
+        return `息まじり`;
+      case "ko":
+        return `숨소리 섞인`;
+      case "pl":
+        return `przydechowy`;
+      case "pt-BR":
+        return `soprosa`;
+      case "ru":
+        return `воздушный`;
+      case "vi":
+        return `nhiều hơi`;
+      case "zh-Hans":
+        return `气声`;
+      case "zh-Hant":
+        return `氣音`;
+      case "en-XA":
+        return `[ƀŕéáţĥý ~~~]`;
+      case "ar-XB":
+        return `‮breathy‬`;
+    }
+    return `breathy`;
+  }
+  function settingsLiveVoiceSpeakerBreezy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خفيف`;
+      case "cs":
+        return `svěží`;
+      case "de":
+        return `luftig`;
+      case "es":
+        return `desenfadada`;
+      case "fr":
+        return `légère`;
+      case "ja":
+        return `軽やか`;
+      case "ko":
+        return `산뜻한`;
+      case "pl":
+        return `lekki`;
+      case "pt-BR":
+        return `descontraída`;
+      case "ru":
+        return `лёгкий`;
+      case "vi":
+        return `thanh thoát`;
+      case "zh-Hans":
+        return `轻快`;
+      case "zh-Hant":
+        return `輕快`;
+      case "en-XA":
+        return `[ƀŕééžý ~~]`;
+      case "ar-XB":
+        return `‮breezy‬`;
+    }
+    return `breezy`;
+  }
+  function settingsLiveVoiceSpeakerBright() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشرق`;
+      case "cs":
+        return `jasný`;
+      case "de":
+        return `hell`;
+      case "es":
+        return `brillante`;
+      case "fr":
+        return `lumineuse`;
+      case "ja":
+        return `明るい`;
+      case "ko":
+        return `밝은`;
+      case "pl":
+        return `jasny`;
+      case "pt-BR":
+        return `brilhante`;
+      case "ru":
+        return `яркий`;
+      case "vi":
+        return `tươi sáng`;
+      case "zh-Hans":
+        return `明亮`;
+      case "zh-Hant":
+        return `明亮`;
+      case "en-XA":
+        return `[ƀŕîĝĥţ ~~]`;
+      case "ar-XB":
+        return `‮bright‬`;
+    }
+    return `bright`;
+  }
+  function settingsLiveVoiceSpeakerCasual() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عفوي`;
+      case "cs":
+        return `nenucený`;
+      case "de":
+        return `lässig`;
+      case "es":
+        return `informal`;
+      case "fr":
+        return `décontractée`;
+      case "ja":
+        return `気さく`;
+      case "ko":
+        return `캐주얼한`;
+      case "pl":
+        return `luźny`;
+      case "pt-BR":
+        return `casual`;
+      case "ru":
+        return `разговорный`;
+      case "vi":
+        return `tự nhiên`;
+      case "zh-Hans":
+        return `随意`;
+      case "zh-Hant":
+        return `隨興`;
+      case "en-XA":
+        return `[çášûáļ ~~]`;
+      case "ar-XB":
+        return `‮casual‬`;
+    }
+    return `casual`;
+  }
+  function settingsLiveVoiceSpeakerClear() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `واضح`;
+      case "cs":
+        return `zřetelný`;
+      case "de":
+        return `klar`;
+      case "es":
+        return `clara`;
+      case "fr":
+        return `claire`;
+      case "ja":
+        return `はっきり`;
+      case "ko":
+        return `또렷한`;
+      case "pl":
+        return `wyraźny`;
+      case "pt-BR":
+        return `clara`;
+      case "ru":
+        return `чёткий`;
+      case "vi":
+        return `rõ ràng`;
+      case "zh-Hans":
+        return `清晰`;
+      case "zh-Hant":
+        return `清晰`;
+      case "en-XA":
+        return `[çļéáŕ ~~]`;
+      case "ar-XB":
+        return `‮clear‬`;
+    }
+    return `clear`;
+  }
+  function settingsLiveVoiceSpeakerDefault(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصوت الافتراضي لدى ${provider}`;
+      case "cs":
+        return `Výchozí hlas poskytovatele ${provider}`;
+      case "de":
+        return `Standardstimme von ${provider}`;
+      case "es":
+        return `Voz predeterminada de ${provider}`;
+      case "fr":
+        return `Voix par défaut de ${provider}`;
+      case "ja":
+        return `${provider} の標準の声`;
+      case "ko":
+        return `${provider} 기본 목소리`;
+      case "pl":
+        return `Domyślny głos dostawcy ${provider}`;
+      case "pt-BR":
+        return `Voz padrão de ${provider}`;
+      case "ru":
+        return `Голос по умолчанию провайдера ${provider}`;
+      case "vi":
+        return `Giọng mặc định của ${provider}`;
+      case "zh-Hans":
+        return `${provider} 的默认声音`;
+      case "zh-Hant":
+        return `${provider} 的預設聲音`;
+      case "en-XA":
+        return `[${provider}'š ðéƒáûļţ ṽöîçé ~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮'s default voice‬`;
+    }
+    return `${provider}'s default voice`;
+  }
+  function settingsLiveVoiceSpeakerEasyGoing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هادئ`;
+      case "cs":
+        return `pohodový`;
+      case "de":
+        return `locker`;
+      case "es":
+        return `tranquila`;
+      case "fr":
+        return `nonchalante`;
+      case "ja":
+        return `おおらか`;
+      case "ko":
+        return `느긋한`;
+      case "pl":
+        return `swobodny`;
+      case "pt-BR":
+        return `tranquila`;
+      case "ru":
+        return `непринуждённый`;
+      case "vi":
+        return `thoải mái`;
+      case "zh-Hans":
+        return `随和`;
+      case "zh-Hant":
+        return `隨和`;
+      case "en-XA":
+        return `[éášý-ĝöîñĝ ~~~~]`;
+      case "ar-XB":
+        return `‮easy-going‬`;
+    }
+    return `easy-going`;
+  }
+  function settingsLiveVoiceSpeakerEven() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متزن`;
+      case "cs":
+        return `vyrovnaný`;
+      case "de":
+        return `gleichmäßig`;
+      case "es":
+        return `uniforme`;
+      case "fr":
+        return `égale`;
+      case "ja":
+        return `落ち着いた`;
+      case "ko":
+        return `차분한`;
+      case "pl":
+        return `równy`;
+      case "pt-BR":
+        return `uniforme`;
+      case "ru":
+        return `ровный`;
+      case "vi":
+        return `đều đặn`;
+      case "zh-Hans":
+        return `平稳`;
+      case "zh-Hant":
+        return `平穩`;
+      case "en-XA":
+        return `[éṽéñ ~~]`;
+      case "ar-XB":
+        return `‮even‬`;
+    }
+    return `even`;
+  }
+  function settingsLiveVoiceSpeakerExcitable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متحمس`;
+      case "cs":
+        return `temperamentní`;
+      case "de":
+        return `temperamentvoll`;
+      case "es":
+        return `efusiva`;
+      case "fr":
+        return `fougueuse`;
+      case "ja":
+        return `感情豊か`;
+      case "ko":
+        return `들뜬`;
+      case "pl":
+        return `żywiołowy`;
+      case "pt-BR":
+        return `empolgada`;
+      case "ru":
+        return `пылкий`;
+      case "vi":
+        return `hăng hái`;
+      case "zh-Hans":
+        return `激昂`;
+      case "zh-Hant":
+        return `激昂`;
+      case "en-XA":
+        return `[éẋçîţáƀļé ~~~]`;
+      case "ar-XB":
+        return `‮excitable‬`;
+    }
+    return `excitable`;
+  }
+  function settingsLiveVoiceSpeakerFirm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حازم`;
+      case "cs":
+        return `pevný`;
+      case "de":
+        return `bestimmt`;
+      case "es":
+        return `firme`;
+      case "fr":
+        return `ferme`;
+      case "ja":
+        return `きっぱり`;
+      case "ko":
+        return `단호한`;
+      case "pl":
+        return `stanowczy`;
+      case "pt-BR":
+        return `firme`;
+      case "ru":
+        return `твёрдый`;
+      case "vi":
+        return `dứt khoát`;
+      case "zh-Hans":
+        return `坚定`;
+      case "zh-Hant":
+        return `堅定`;
+      case "en-XA":
+        return `[ƒîŕɱ ~~]`;
+      case "ar-XB":
+        return `‮firm‬`;
+    }
+    return `firm`;
+  }
+  function settingsLiveVoiceSpeakerForward() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مباشر`;
+      case "cs":
+        return `přímý`;
+      case "de":
+        return `direkt`;
+      case "es":
+        return `directa`;
+      case "fr":
+        return `directe`;
+      case "ja":
+        return `積極的`;
+      case "ko":
+        return `적극적인`;
+      case "pl":
+        return `bezpośredni`;
+      case "pt-BR":
+        return `direta`;
+      case "ru":
+        return `напористый`;
+      case "vi":
+        return `thẳng thắn`;
+      case "zh-Hans":
+        return `直率`;
+      case "zh-Hant":
+        return `直率`;
+      case "en-XA":
+        return `[ƒöŕŵáŕð ~~~]`;
+      case "ar-XB":
+        return `‮forward‬`;
+    }
+    return `forward`;
+  }
+  function settingsLiveVoiceSpeakerFriendly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ودود`;
+      case "cs":
+        return `přátelský`;
+      case "de":
+        return `freundlich`;
+      case "es":
+        return `amable`;
+      case "fr":
+        return `amicale`;
+      case "ja":
+        return `親しみやすい`;
+      case "ko":
+        return `친근한`;
+      case "pl":
+        return `przyjazny`;
+      case "pt-BR":
+        return `amigável`;
+      case "ru":
+        return `дружелюбный`;
+      case "vi":
+        return `thân thiện`;
+      case "zh-Hans":
+        return `友好`;
+      case "zh-Hant":
+        return `友善`;
+      case "en-XA":
+        return `[ƒŕîéñðļý ~~~]`;
+      case "ar-XB":
+        return `‮friendly‬`;
+    }
+    return `friendly`;
+  }
+  function settingsLiveVoiceSpeakerGentle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رقيق`;
+      case "cs":
+        return `jemný`;
+      case "de":
+        return `sanft`;
+      case "es":
+        return `delicada`;
+      case "fr":
+        return `délicate`;
+      case "ja":
+        return `穏やか`;
+      case "ko":
+        return `온화한`;
+      case "pl":
+        return `łagodny`;
+      case "pt-BR":
+        return `delicada`;
+      case "ru":
+        return `нежный`;
+      case "vi":
+        return `dịu dàng`;
+      case "zh-Hans":
+        return `温柔`;
+      case "zh-Hant":
+        return `溫柔`;
+      case "en-XA":
+        return `[ĝéñţļé ~~]`;
+      case "ar-XB":
+        return `‮gentle‬`;
+    }
+    return `gentle`;
+  }
+  function settingsLiveVoiceSpeakerGravelly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أجش`;
+      case "cs":
+        return `chraplavý`;
+      case "de":
+        return `rau`;
+      case "es":
+        return `rasposa`;
+      case "fr":
+        return `rocailleuse`;
+      case "ja":
+        return `しゃがれた`;
+      case "ko":
+        return `거친`;
+      case "pl":
+        return `chropowaty`;
+      case "pt-BR":
+        return `áspera`;
+      case "ru":
+        return `хрипловатый`;
+      case "vi":
+        return `khàn`;
+      case "zh-Hans":
+        return `沙哑`;
+      case "zh-Hant":
+        return `沙啞`;
+      case "en-XA":
+        return `[ĝŕáṽéļļý ~~~]`;
+      case "ar-XB":
+        return `‮gravelly‬`;
+    }
+    return `gravelly`;
+  }
+  function settingsLiveVoiceSpeakerInformative() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توضيحي`;
+      case "cs":
+        return `informativní`;
+      case "de":
+        return `informativ`;
+      case "es":
+        return `informativa`;
+      case "fr":
+        return `informative`;
+      case "ja":
+        return `説明的`;
+      case "ko":
+        return `설명적인`;
+      case "pl":
+        return `rzeczowy`;
+      case "pt-BR":
+        return `informativa`;
+      case "ru":
+        return `информативный`;
+      case "vi":
+        return `giàu thông tin`;
+      case "zh-Hans":
+        return `知性`;
+      case "zh-Hant":
+        return `知性`;
+      case "en-XA":
+        return `[îñƒöŕɱáţîṽé ~~~~]`;
+      case "ar-XB":
+        return `‮informative‬`;
+    }
+    return `informative`;
+  }
+  function settingsLiveVoiceSpeakerKnowledgeable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مطّلع`;
+      case "cs":
+        return `znalý`;
+      case "de":
+        return `sachkundig`;
+      case "es":
+        return `erudita`;
+      case "fr":
+        return `érudite`;
+      case "ja":
+        return `物知り`;
+      case "ko":
+        return `박식한`;
+      case "pl":
+        return `kompetentny`;
+      case "pt-BR":
+        return `conhecedora`;
+      case "ru":
+        return `знающий`;
+      case "vi":
+        return `hiểu biết`;
+      case "zh-Hans":
+        return `博学`;
+      case "zh-Hant":
+        return `博學`;
+      case "en-XA":
+        return `[ķñöŵļéðĝéáƀļé ~~~~~]`;
+      case "ar-XB":
+        return `‮knowledgeable‬`;
+    }
+    return `knowledgeable`;
+  }
+  function settingsLiveVoiceSpeakerLively() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حيوي`;
+      case "cs":
+        return `živý`;
+      case "de":
+        return `lebhaft`;
+      case "es":
+        return `vivaz`;
+      case "fr":
+        return `vive`;
+      case "ja":
+        return `生き生き`;
+      case "ko":
+        return `활기찬`;
+      case "pl":
+        return `żywy`;
+      case "pt-BR":
+        return `vivaz`;
+      case "ru":
+        return `живой`;
+      case "vi":
+        return `sôi nổi`;
+      case "zh-Hans":
+        return `活泼`;
+      case "zh-Hant":
+        return `活潑`;
+      case "en-XA":
+        return `[ļîṽéļý ~~]`;
+      case "ar-XB":
+        return `‮lively‬`;
+    }
+    return `lively`;
+  }
+  function settingsLiveVoiceSpeakerMature() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ناضج`;
+      case "cs":
+        return `zralý`;
+      case "de":
+        return `reif`;
+      case "es":
+        return `madura`;
+      case "fr":
+        return `mature`;
+      case "ja":
+        return `大人っぽい`;
+      case "ko":
+        return `성숙한`;
+      case "pl":
+        return `dojrzały`;
+      case "pt-BR":
+        return `madura`;
+      case "ru":
+        return `зрелый`;
+      case "vi":
+        return `chín chắn`;
+      case "zh-Hans":
+        return `成熟`;
+      case "zh-Hant":
+        return `成熟`;
+      case "en-XA":
+        return `[ɱáţûŕé ~~]`;
+      case "ar-XB":
+        return `‮mature‬`;
+    }
+    return `mature`;
+  }
+  function settingsLiveVoiceSpeakerSmooth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انسيابي`;
+      case "cs":
+        return `hladký`;
+      case "de":
+        return `geschmeidig`;
+      case "es":
+        return `fluida`;
+      case "fr":
+        return `fluide`;
+      case "ja":
+        return `なめらか`;
+      case "ko":
+        return `매끄러운`;
+      case "pl":
+        return `gładki`;
+      case "pt-BR":
+        return `fluida`;
+      case "ru":
+        return `плавный`;
+      case "vi":
+        return `mượt mà`;
+      case "zh-Hans":
+        return `顺滑`;
+      case "zh-Hant":
+        return `滑順`;
+      case "en-XA":
+        return `[šɱööţĥ ~~]`;
+      case "ar-XB":
+        return `‮smooth‬`;
+    }
+    return `smooth`;
+  }
+  function settingsLiveVoiceSpeakerSoft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ناعم`;
+      case "cs":
+        return `měkký`;
+      case "de":
+        return `weich`;
+      case "es":
+        return `suave`;
+      case "fr":
+        return `douce`;
+      case "ja":
+        return `やわらか`;
+      case "ko":
+        return `부드러운`;
+      case "pl":
+        return `miękki`;
+      case "pt-BR":
+        return `suave`;
+      case "ru":
+        return `мягкий`;
+      case "vi":
+        return `mềm mại`;
+      case "zh-Hans":
+        return `柔和`;
+      case "zh-Hant":
+        return `柔和`;
+      case "en-XA":
+        return `[šöƒţ ~~]`;
+      case "ar-XB":
+        return `‮soft‬`;
+    }
+    return `soft`;
+  }
+  function settingsLiveVoiceSpeakerStandard(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} (قياسي)`;
+      case "cs":
+        return `${name} (výchozí)`;
+      case "de":
+        return `${name} (Standard)`;
+      case "es":
+        return `${name} (predeterminada)`;
+      case "fr":
+        return `${name} (par défaut)`;
+      case "ja":
+        return `${name}（標準）`;
+      case "ko":
+        return `${name} (기본)`;
+      case "pl":
+        return `${name} (domyślny)`;
+      case "pt-BR":
+        return `${name} (padrão)`;
+      case "ru":
+        return `${name} (по умолчанию)`;
+      case "vi":
+        return `${name} (chuẩn)`;
+      case "zh-Hans":
+        return `${name}（标准）`;
+      case "zh-Hant":
+        return `${name}（標準）`;
+      case "en-XA":
+        return `[${name} (šţáñðáŕð) ~~~~]`;
+      case "ar-XB":
+        return `${name}‮ (standard)‬`;
+    }
+    return `${name} (standard)`;
+  }
+  function settingsLiveVoiceSpeakerUpbeat() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مبهج`;
+      case "cs":
+        return `veselý`;
+      case "de":
+        return `fröhlich`;
+      case "es":
+        return `animada`;
+      case "fr":
+        return `enjouée`;
+      case "ja":
+        return `陽気`;
+      case "ko":
+        return `경쾌한`;
+      case "pl":
+        return `pogodny`;
+      case "pt-BR":
+        return `animada`;
+      case "ru":
+        return `бодрый`;
+      case "vi":
+        return `vui tươi`;
+      case "zh-Hans":
+        return `欢快`;
+      case "zh-Hant":
+        return `歡快`;
+      case "en-XA":
+        return `[ûþƀéáţ ~~]`;
+      case "ar-XB":
+        return `‮upbeat‬`;
+    }
+    return `upbeat`;
+  }
+  function settingsLiveVoiceSpeakerWarm() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `دافئ`;
+      case "cs":
+        return `vřelý`;
+      case "de":
+        return `warm`;
+      case "es":
+        return `cálida`;
+      case "fr":
+        return `chaleureuse`;
+      case "ja":
+        return `温かい`;
+      case "ko":
+        return `따뜻한`;
+      case "pl":
+        return `ciepły`;
+      case "pt-BR":
+        return `calorosa`;
+      case "ru":
+        return `тёплый`;
+      case "vi":
+        return `ấm áp`;
+      case "zh-Hans":
+        return `温暖`;
+      case "zh-Hant":
+        return `溫暖`;
+      case "en-XA":
+        return `[ŵáŕɱ ~~]`;
+      case "ar-XB":
+        return `‮warm‬`;
+    }
+    return `warm`;
+  }
+  function settingsLiveVoiceSpeakerYouthful() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شبابي`;
+      case "cs":
+        return `mladistvý`;
+      case "de":
+        return `jugendlich`;
+      case "es":
+        return `juvenil`;
+      case "fr":
+        return `juvénile`;
+      case "ja":
+        return `若々しい`;
+      case "ko":
+        return `젊은`;
+      case "pl":
+        return `młodzieńczy`;
+      case "pt-BR":
+        return `jovial`;
+      case "ru":
+        return `молодой`;
+      case "vi":
+        return `trẻ trung`;
+      case "zh-Hans":
+        return `年轻`;
+      case "zh-Hant":
+        return `年輕`;
+      case "en-XA":
+        return `[ýöûţĥƒûļ ~~~]`;
+      case "ar-XB":
+        return `‮youthful‬`;
+    }
+    return `youthful`;
+  }
   function settingsLiveVoiceStateLocked() {
     switch (currentLanguage()) {
       case "ar":
@@ -250222,6 +251659,219 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮ready‬`;
     }
     return `ready`;
+  }
+  function settingsLiveVoiceStyleHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيف يبدو الصوت`;
+      case "cs":
+        return `Jak zní`;
+      case "de":
+        return `So klingt es`;
+      case "es":
+        return `Cómo suena`;
+      case "fr":
+        return `Le son de la voix`;
+      case "ja":
+        return `声と話し方`;
+      case "ko":
+        return `들리는 방식`;
+      case "pl":
+        return `Jak brzmi`;
+      case "pt-BR":
+        return `Como soa`;
+      case "ru":
+        return `Как звучит`;
+      case "vi":
+        return `Âm sắc giọng nói`;
+      case "zh-Hans":
+        return `声音效果`;
+      case "zh-Hant":
+        return `聲音效果`;
+      case "en-XA":
+        return `[Ĥöŵ îţ šöûñðš ~~~~~]`;
+      case "ar-XB":
+        return `‮How it sounds‬`;
+    }
+    return `How it sounds`;
+  }
+  function settingsLiveVoiceStyleNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسري التغيير على المكالمة عند وقفتها التالية.`;
+      case "cs":
+        return `Změna se do hovoru promítne při jeho nejbližší pauze.`;
+      case "de":
+        return `Eine Änderung erreicht einen Anruf bei seiner nächsten Pause.`;
+      case "es":
+        return `Un cambio llega a una llamada en su próxima pausa.`;
+      case "fr":
+        return `Un changement s’applique à un appel à sa prochaine pause.`;
+      case "ja":
+        return `変更は、通話の次の間合いで反映されます。`;
+      case "ko":
+        return `바꾼 내용은 통화의 다음 쉬는 틈에 적용돼요.`;
+      case "pl":
+        return `Zmiana trafia do połączenia przy jego najbliższej pauzie.`;
+      case "pt-BR":
+        return `Uma mudança chega à ligação na próxima pausa.`;
+      case "ru":
+        return `Изменение доходит до звонка на его следующей паузе.`;
+      case "vi":
+        return `Thay đổi áp dụng cho cuộc gọi ở lần ngắt nghỉ tiếp theo.`;
+      case "zh-Hans":
+        return `更改会在通话的下一次停顿时生效。`;
+      case "zh-Hant":
+        return `變更會在通話的下一次停頓時生效。`;
+      case "en-XA":
+        return `[Å çĥáñĝé ŕéáçĥéš á çáļļ áţ îţš ñéẋţ þáûšé. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A change reaches a call at its next pause.‬`;
+    }
+    return `A change reaches a call at its next pause.`;
+  }
+  function settingsLiveVoiceStylePace() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سرعة الكلام`;
+      case "cs":
+        return `Tempo`;
+      case "de":
+        return `Tempo`;
+      case "es":
+        return `Ritmo`;
+      case "fr":
+        return `Débit`;
+      case "ja":
+        return `話す速さ`;
+      case "ko":
+        return `말하는 속도`;
+      case "pl":
+        return `Tempo`;
+      case "pt-BR":
+        return `Ritmo`;
+      case "ru":
+        return `Темп`;
+      case "vi":
+        return `Tốc độ nói`;
+      case "zh-Hans":
+        return `语速`;
+      case "zh-Hant":
+        return `語速`;
+      case "en-XA":
+        return `[Þáçé ~~]`;
+      case "ar-XB":
+        return `‮Pace‬`;
+    }
+    return `Pace`;
+  }
+  function settingsLiveVoiceStyleRefused(input2) {
+    const model = input2.model;
+    const provider = input2.provider;
+    const settings = input2.settings;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض ${provider} إعدادات ${settings} للنموذج ${model}، لذا تستخدم مكالماته «قياسي». غيّر أي إعداد هنا للمحاولة من جديد.`;
+      case "cs":
+        return `Poskytovatel ${provider} pro model ${model} odmítl nastavení: ${settings}, takže jeho hovory používají „Standardně“. Změňte tu libovolné nastavení a zkusí se to znovu.`;
+      case "de":
+        return `${provider} hat ${settings} für ${model} abgelehnt, daher nutzen Anrufe damit „Standard“. Ändere hier eine beliebige Einstellung, um es noch einmal zu versuchen.`;
+      case "es":
+        return `${provider} rechazó ${settings} para ${model}, así que sus llamadas usan «Estándar». Cambia cualquier ajuste de aquí para intentarlo otra vez.`;
+      case "fr":
+        return `${provider} a refusé ${settings} pour ${model} : ses appels utilisent donc « Standard ». Modifiez n’importe quel réglage ici pour réessayer.`;
+      case "ja":
+        return `${provider} が ${model} の ${settings} を受け付けなかったため、通話は「標準」を使います。ここでいずれかの設定を変えると再度試します。`;
+      case "ko":
+        return `${provider}에서 ${model}의 ${settings} 설정을 거부해서 통화에 ‘기본’을 써요. 여기서 아무 설정이나 바꾸면 다시 시도해요.`;
+      case "pl":
+        return `Dostawca ${provider} odrzucił dla modelu ${model} ustawienia: ${settings}, więc jego połączenia używają opcji „Standardowo”. Zmień tu dowolne ustawienie, aby spróbować jeszcze raz.`;
+      case "pt-BR":
+        return `${provider} recusou ${settings} para ${model}, então as ligações com ele usam “Padrão”. Mude qualquer ajuste aqui para tentar de novo.`;
+      case "ru":
+        return `Провайдер ${provider} отклонил для модели ${model} настройки: ${settings}, поэтому её звонки идут с вариантом «Стандартно». Измените здесь любую настройку, чтобы попробовать ещё раз.`;
+      case "vi":
+        return `${provider} đã từ chối ${settings} cho ${model}, nên các cuộc gọi với nó dùng “Chuẩn”. Đổi bất kỳ thiết lập nào ở đây để thử lại.`;
+      case "zh-Hans":
+        return `${provider} 拒绝了 ${model} 的 ${settings} 设置，因此其通话使用“标准”。在这里更改任一设置即可再试一次。`;
+      case "zh-Hant":
+        return `${provider} 拒絕了 ${model} 的 ${settings} 設定，因此其通話使用「標準」。在這裡變更任一設定即可再試一次。`;
+      case "en-XA":
+        return `[${provider} ŕéƒûšéð ${settings} ƒöŕ ${model}, šö îţš çáļļš ûšé Šţáñðáŕð. Çĥáñĝé áñý šéţţîñĝ ĥéŕé ţö ţŕý îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ refused ‬${settings}‮ for ‬${model}‮, so its calls use Standard. Change any setting here to try it again.‬`;
+    }
+    return `${provider} refused ${settings} for ${model}, so its calls use Standard. Change any setting here to try it again.`;
+  }
+  function settingsLiveVoiceStyleVoice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصوت`;
+      case "cs":
+        return `Hlas`;
+      case "de":
+        return `Stimme`;
+      case "es":
+        return `Voz`;
+      case "fr":
+        return `Voix`;
+      case "ja":
+        return `声`;
+      case "ko":
+        return `목소리`;
+      case "pl":
+        return `Głos`;
+      case "pt-BR":
+        return `Voz`;
+      case "ru":
+        return `Голос`;
+      case "vi":
+        return `Giọng`;
+      case "zh-Hans":
+        return `声音`;
+      case "zh-Hant":
+        return `聲音`;
+      case "en-XA":
+        return `[Ṽöîçé ~~]`;
+      case "ar-XB":
+        return `‮Voice‬`;
+    }
+    return `Voice`;
+  }
+  function settingsLiveVoiceStyleWait() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتظار قبل الرد`;
+      case "cs":
+        return `Čekání před odpovědí`;
+      case "de":
+        return `Warten vor der Antwort`;
+      case "es":
+        return `Espera antes de responder`;
+      case "fr":
+        return `Attente avant de répondre`;
+      case "ja":
+        return `応答までの間`;
+      case "ko":
+        return `응답 전 대기`;
+      case "pl":
+        return `Czekanie przed odpowiedzią`;
+      case "pt-BR":
+        return `Espera antes de responder`;
+      case "ru":
+        return `Пауза перед ответом`;
+      case "vi":
+        return `Chờ trước khi trả lời`;
+      case "zh-Hans":
+        return `回答前等待`;
+      case "zh-Hant":
+        return `回答前等待`;
+      case "en-XA":
+        return `[Ŵáîţ ƀéƒöŕé áñšŵéŕîñĝ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Wait before answering‬`;
+    }
+    return `Wait before answering`;
   }
   function settingsLiveVoiceSubtitle() {
     switch (currentLanguage()) {
@@ -250718,6 +252368,112 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model}`;
     }
     return `${model}`;
+  }
+  function settingsLiveVoiceWaitLonger() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أطول`;
+      case "cs":
+        return `Déle`;
+      case "de":
+        return `Länger`;
+      case "es":
+        return `Más larga`;
+      case "fr":
+        return `Plus longue`;
+      case "ja":
+        return `長め`;
+      case "ko":
+        return `길게`;
+      case "pl":
+        return `Dłużej`;
+      case "pt-BR":
+        return `Mais longa`;
+      case "ru":
+        return `Дольше`;
+      case "vi":
+        return `Lâu hơn`;
+      case "zh-Hans":
+        return `较长`;
+      case "zh-Hant":
+        return `較長`;
+      case "en-XA":
+        return `[Ļöñĝéŕ ~~]`;
+      case "ar-XB":
+        return `‮Longer‬`;
+    }
+    return `Longer`;
+  }
+  function settingsLiveVoiceWaitNone(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يملك ${model} إعدادًا لمدة انتظاره، لذا لا يغيّرها «الانتظار قبل الرد».`;
+      case "cs":
+        return `Model ${model} nemá nastavení, jak dlouho čeká, takže „Čekání před odpovědí“ na něm nic nemění.`;
+      case "de":
+        return `Für ${model} gibt es keine Einstellung, wie lange es wartet, daher ändert „Warten vor der Antwort“ daran nichts.`;
+      case "es":
+        return `${model} no tiene un ajuste de cuánto espera, así que «Espera antes de responder» no lo cambia.`;
+      case "fr":
+        return `${model} n’a pas de réglage du temps d’attente : « Attente avant de répondre » ne le change donc pas.`;
+      case "ja":
+        return `${model} には待つ時間の設定がないため、「応答までの間」を変えても変わりません。`;
+      case "ko":
+        return `${model}에는 기다리는 시간 설정이 없어서 ‘응답 전 대기’를 바꿔도 달라지지 않아요.`;
+      case "pl":
+        return `Model ${model} nie ma ustawienia, jak długo czeka, więc „Czekanie przed odpowiedzią” go nie zmienia.`;
+      case "pt-BR":
+        return `${model} não tem ajuste de quanto tempo espera, então “Espera antes de responder” não muda isso.`;
+      case "ru":
+        return `У модели ${model} нет настройки того, сколько она ждёт, поэтому «Пауза перед ответом» на неё не влияет.`;
+      case "vi":
+        return `${model} không có cài đặt thời gian chờ, nên “Chờ trước khi trả lời” không thay đổi được nó.`;
+      case "zh-Hans":
+        return `${model} 没有等待时长的设置，因此“回答前等待”不会改变它。`;
+      case "zh-Hant":
+        return `${model} 沒有等待時間的設定，因此「回答前等待」不會改變它。`;
+      case "en-XA":
+        return `[${model} ĥáš ñö šéţţîñĝ ƒöŕ ĥöŵ ļöñĝ îţ ŵáîţš, šö Ŵáîţ ƀéƒöŕé áñšŵéŕîñĝ ðöéš ñöţ çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ has no setting for how long it waits, so Wait before answering does not change it.‬`;
+    }
+    return `${model} has no setting for how long it waits, so Wait before answering does not change it.`;
+  }
+  function settingsLiveVoiceWaitStandard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قياسي`;
+      case "cs":
+        return `Standardně`;
+      case "de":
+        return `Standard`;
+      case "es":
+        return `Estándar`;
+      case "fr":
+        return `Standard`;
+      case "ja":
+        return `標準`;
+      case "ko":
+        return `기본`;
+      case "pl":
+        return `Standardowo`;
+      case "pt-BR":
+        return `Padrão`;
+      case "ru":
+        return `Стандартно`;
+      case "vi":
+        return `Chuẩn`;
+      case "zh-Hans":
+        return `标准`;
+      case "zh-Hant":
+        return `標準`;
+      case "en-XA":
+        return `[Šţáñðáŕð ~~~]`;
+      case "ar-XB":
+        return `‮Standard‬`;
+    }
+    return `Standard`;
   }
   function settingsLiveVoiceWhyBedrockAddress() {
     switch (currentLanguage()) {
@@ -264456,37 +266212,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsFolderDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `انقل المجلد أولًا، ثم أدخل موقعه الجديد. يجب أن تكون مهامه منتهية أو مُسقطة.`;
+        return `انقل المجلد أولًا، ثم أدخل موقعه الجديد. تنتقل مهامه المفتوحة معه.`;
       case "cs":
-        return `Nejdřív složku přesuňte, potom zadejte její nové umístění. Úkoly projektu musí být dokončené nebo vzdané.`;
+        return `Nejdřív složku přesuňte, potom zadejte její nové umístění. Otevřené úkoly přejdou s ní.`;
       case "de":
-        return `Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine Aufgaben müssen fertig oder aufgegeben sein.`;
+        return `Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine offenen Aufgaben kommen mit.`;
       case "es":
-        return `Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas deben estar terminadas o abandonadas.`;
+        return `Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas abiertas vienen con ella.`;
       case "fr":
-        return `Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches doivent être terminées ou écartées.`;
+        return `Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches ouvertes le suivent.`;
       case "ja":
-        return `先にフォルダを移動してから、新しい場所を入力してください。タスクはすべて完了または取りやめ済みである必要があります。`;
+        return `先にフォルダを移動してから、新しい場所を入力してください。未完了のタスクも一緒に移ります。`;
       case "ko":
-        return `먼저 폴더를 옮긴 다음 새 위치를 입력하세요. 이 프로젝트의 작업은 모두 끝났거나 중단된 상태여야 해요.`;
+        return `먼저 폴더를 옮긴 다음 새 위치를 입력하세요. 열린 작업도 함께 옮겨져요.`;
       case "pl":
-        return `Najpierw przenieś folder, a potem podaj jego nowe położenie. Zadania projektu muszą być ukończone lub porzucone.`;
+        return `Najpierw przenieś folder, a potem podaj jego nowe położenie. Otwarte zadania przejdą razem z nim.`;
       case "pt-BR":
-        return `Mova a pasta primeiro e depois informe o novo local. As tarefas dele precisam estar concluídas ou descartadas.`;
+        return `Mova a pasta primeiro e depois informe o novo local. As tarefas abertas vão junto.`;
       case "ru":
-        return `Сначала переместите папку, затем укажите её новое расположение. Задачи проекта должны быть завершены или сняты.`;
+        return `Сначала переместите папку, затем укажите её новое расположение. Открытые задачи перейдут вместе с ней.`;
       case "vi":
-        return `Di chuyển thư mục trước, rồi nhập vị trí mới. Các tác vụ của dự án phải đã hoàn tất hoặc bị bỏ qua.`;
+        return `Di chuyển thư mục trước, rồi nhập vị trí mới. Các tác vụ đang mở sẽ đi cùng.`;
       case "zh-Hans":
-        return `先移动文件夹，再输入它的新位置。它的任务必须已完成或已放弃。`;
+        return `先移动文件夹，再输入它的新位置。未完成的任务会随之转移。`;
       case "zh-Hant":
-        return `先移動資料夾，再輸入它的新位置。它的任務必須已完成或已放棄。`;
+        return `先移動資料夾，再輸入它的新位置。未完成的任務會隨之轉移。`;
       case "en-XA":
-        return `[Ṁöṽé ţĥé ƒöļðéŕ ƒîŕšţ, ţĥéñ éñţéŕ îţš ñéŵ ļöçáţîöñ. Îţš ţášķš ɱûšţ ƀé ƒîñîšĥéð öŕ ðŕöþþéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁöṽé ţĥé ƒöļðéŕ ƒîŕšţ, ţĥéñ éñţéŕ îţš ñéŵ ļöçáţîöñ. Îţš öþéñ ţášķš çöɱé ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Move the folder first, then enter its new location. Its tasks must be finished or dropped.‬`;
+        return `‮Move the folder first, then enter its new location. Its open tasks come with it.‬`;
     }
-    return `Move the folder first, then enter its new location. Its tasks must be finished or dropped.`;
+    return `Move the folder first, then enter its new location. Its open tasks come with it.`;
   }
   function settingsProjectsFolderLabel() {
     switch (currentLanguage()) {
@@ -343195,7 +344951,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiCacheProfileNoCaching,
     accountsCustomApiCacheProfileNoLong,
     accountsCustomApiCacheProfileNoShort,
+    accountsCustomApiCacheRefused,
+    accountsCustomApiCacheRefusedSaid,
     accountsCustomApiCacheShort,
+    accountsCustomApiCacheShortMarks,
+    accountsCustomApiCacheUseNone,
     accountsCustomApiCancel,
     accountsCustomApiCancelled,
     accountsCustomApiCapabilityHint,
@@ -346171,6 +347931,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeIntegrationSettings,
     panelChangeKeptJobCheck,
     panelChangeLanguage,
+    panelChangeLiveVoiceStyle,
     panelChangeModelPins,
     panelChangeModelsCheck,
     panelChangeNoDelete,
@@ -346508,8 +348269,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsAddressDiffers,
     projectsAddressKept,
     projectsContributionBuildLocally,
+    projectsFolderCopyStranded,
+    projectsFolderFollowed,
     projectsFolderHoldsSignIns,
     projectsFolderIsFile,
+    projectsFolderLacksWork,
+    projectsFolderMoveFirst,
     projectsFolderNotBundled,
     projectsForgeAccountUpdate,
     projectsHost,
@@ -349385,6 +351150,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLiveVoiceNeedGrok,
     settingsLiveVoiceNeedOpenai,
     settingsLiveVoiceNeedOpenrouter,
+    settingsLiveVoicePaceFaster,
+    settingsLiveVoicePaceSlower,
+    settingsLiveVoicePaceStandard,
+    settingsLiveVoicePaceWords,
     settingsLiveVoicePickFailed,
     settingsLiveVoicePickGone,
     settingsLiveVoicePriceBedrock,
@@ -349397,8 +351166,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLiveVoiceReplaceKey,
     settingsLiveVoiceShared,
     settingsLiveVoiceSharedOpenrouter,
+    settingsLiveVoiceSpeakerAbout,
+    settingsLiveVoiceSpeakerBreathy,
+    settingsLiveVoiceSpeakerBreezy,
+    settingsLiveVoiceSpeakerBright,
+    settingsLiveVoiceSpeakerCasual,
+    settingsLiveVoiceSpeakerClear,
+    settingsLiveVoiceSpeakerDefault,
+    settingsLiveVoiceSpeakerEasyGoing,
+    settingsLiveVoiceSpeakerEven,
+    settingsLiveVoiceSpeakerExcitable,
+    settingsLiveVoiceSpeakerFirm,
+    settingsLiveVoiceSpeakerForward,
+    settingsLiveVoiceSpeakerFriendly,
+    settingsLiveVoiceSpeakerGentle,
+    settingsLiveVoiceSpeakerGravelly,
+    settingsLiveVoiceSpeakerInformative,
+    settingsLiveVoiceSpeakerKnowledgeable,
+    settingsLiveVoiceSpeakerLively,
+    settingsLiveVoiceSpeakerMature,
+    settingsLiveVoiceSpeakerSmooth,
+    settingsLiveVoiceSpeakerSoft,
+    settingsLiveVoiceSpeakerStandard,
+    settingsLiveVoiceSpeakerUpbeat,
+    settingsLiveVoiceSpeakerWarm,
+    settingsLiveVoiceSpeakerYouthful,
     settingsLiveVoiceStateLocked,
     settingsLiveVoiceStateReady,
+    settingsLiveVoiceStyleHeading,
+    settingsLiveVoiceStyleNote,
+    settingsLiveVoiceStylePace,
+    settingsLiveVoiceStyleRefused,
+    settingsLiveVoiceStyleVoice,
+    settingsLiveVoiceStyleWait,
     settingsLiveVoiceSubtitle,
     settingsLiveVoiceThrough,
     settingsLiveVoiceTurnOn,
@@ -349413,6 +351213,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLiveVoiceUseToken,
     settingsLiveVoiceVoiceList,
     settingsLiveVoiceVoiceName,
+    settingsLiveVoiceWaitLonger,
+    settingsLiveVoiceWaitNone,
+    settingsLiveVoiceWaitStandard,
     settingsLiveVoiceWhyBedrockAddress,
     settingsLiveVoiceWhyKeyOnly,
     settingsLiveVoiceWhyNoProfile,
@@ -351931,7 +353734,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiCacheProfileNoCaching": [],
     "accountsCustomApiCacheProfileNoLong": [],
     "accountsCustomApiCacheProfileNoShort": [],
+    "accountsCustomApiCacheRefused": [],
+    "accountsCustomApiCacheRefusedSaid": ["reason"],
     "accountsCustomApiCacheShort": [],
+    "accountsCustomApiCacheShortMarks": [],
+    "accountsCustomApiCacheUseNone": [],
     "accountsCustomApiCancel": [],
     "accountsCustomApiCancelled": [],
     "accountsCustomApiCapabilityHint": [],
@@ -354907,6 +356714,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeIntegrationSettings": [],
     "panelChangeKeptJobCheck": [],
     "panelChangeLanguage": [],
+    "panelChangeLiveVoiceStyle": [],
     "panelChangeModelPins": [],
     "panelChangeModelsCheck": [],
     "panelChangeNoDelete": [],
@@ -355244,8 +357052,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsAddressDiffers": [],
     "projectsAddressKept": [],
     "projectsContributionBuildLocally": ["count", "project"],
+    "projectsFolderCopyStranded": ["copy", "folder"],
+    "projectsFolderFollowed": ["count", "project"],
     "projectsFolderHoldsSignIns": ["path"],
     "projectsFolderIsFile": ["path"],
+    "projectsFolderLacksWork": ["tasks"],
+    "projectsFolderMoveFirst": [],
     "projectsFolderNotBundled": ["path", "reason"],
     "projectsForgeAccountUpdate": ["name"],
     "projectsHost": [],
@@ -358121,6 +359933,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLiveVoiceNeedGrok": [],
     "settingsLiveVoiceNeedOpenai": ["address"],
     "settingsLiveVoiceNeedOpenrouter": [],
+    "settingsLiveVoicePaceFaster": [],
+    "settingsLiveVoicePaceSlower": [],
+    "settingsLiveVoicePaceStandard": [],
+    "settingsLiveVoicePaceWords": ["model"],
     "settingsLiveVoicePickFailed": ["model"],
     "settingsLiveVoicePickGone": [],
     "settingsLiveVoicePriceBedrock": [],
@@ -358133,8 +359949,39 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLiveVoiceReplaceKey": [],
     "settingsLiveVoiceShared": ["model", "provider"],
     "settingsLiveVoiceSharedOpenrouter": ["model"],
+    "settingsLiveVoiceSpeakerAbout": ["about", "name"],
+    "settingsLiveVoiceSpeakerBreathy": [],
+    "settingsLiveVoiceSpeakerBreezy": [],
+    "settingsLiveVoiceSpeakerBright": [],
+    "settingsLiveVoiceSpeakerCasual": [],
+    "settingsLiveVoiceSpeakerClear": [],
+    "settingsLiveVoiceSpeakerDefault": ["provider"],
+    "settingsLiveVoiceSpeakerEasyGoing": [],
+    "settingsLiveVoiceSpeakerEven": [],
+    "settingsLiveVoiceSpeakerExcitable": [],
+    "settingsLiveVoiceSpeakerFirm": [],
+    "settingsLiveVoiceSpeakerForward": [],
+    "settingsLiveVoiceSpeakerFriendly": [],
+    "settingsLiveVoiceSpeakerGentle": [],
+    "settingsLiveVoiceSpeakerGravelly": [],
+    "settingsLiveVoiceSpeakerInformative": [],
+    "settingsLiveVoiceSpeakerKnowledgeable": [],
+    "settingsLiveVoiceSpeakerLively": [],
+    "settingsLiveVoiceSpeakerMature": [],
+    "settingsLiveVoiceSpeakerSmooth": [],
+    "settingsLiveVoiceSpeakerSoft": [],
+    "settingsLiveVoiceSpeakerStandard": ["name"],
+    "settingsLiveVoiceSpeakerUpbeat": [],
+    "settingsLiveVoiceSpeakerWarm": [],
+    "settingsLiveVoiceSpeakerYouthful": [],
     "settingsLiveVoiceStateLocked": [],
     "settingsLiveVoiceStateReady": [],
+    "settingsLiveVoiceStyleHeading": [],
+    "settingsLiveVoiceStyleNote": [],
+    "settingsLiveVoiceStylePace": [],
+    "settingsLiveVoiceStyleRefused": ["model", "provider", "settings"],
+    "settingsLiveVoiceStyleVoice": [],
+    "settingsLiveVoiceStyleWait": [],
     "settingsLiveVoiceSubtitle": [],
     "settingsLiveVoiceThrough": ["model", "provider"],
     "settingsLiveVoiceTurnOn": [],
@@ -358149,6 +359996,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLiveVoiceUseToken": [],
     "settingsLiveVoiceVoiceList": ["names"],
     "settingsLiveVoiceVoiceName": ["model"],
+    "settingsLiveVoiceWaitLonger": [],
+    "settingsLiveVoiceWaitNone": ["model"],
+    "settingsLiveVoiceWaitStandard": [],
     "settingsLiveVoiceWhyBedrockAddress": [],
     "settingsLiveVoiceWhyKeyOnly": [],
     "settingsLiveVoiceWhyNoProfile": [],
@@ -367744,12 +369594,13 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (element.getAttribute(attribute.name) !== attribute.value) element.setAttribute(attribute.name, attribute.value);
     }
   }
-  // Android's WebView (Chromium) at times keeps a stale list of an element's
-  // children in the accessibility tree once the parser and this bridge have
-  // built the body, so words on screen never reach TalkBack. Any change to
-  // aria-hidden makes Chromium drop the element's whole accessibility subtree
-  // and build it again from the document; "false" hides nothing, and the
-  // attribute is back as it was before anything draws.
+  // Android's WebView (Chromium 133) keeps a copy of each accessibility node
+  // it has handed out, and an element that held nothing and is given its first
+  // content does not clear its parent's copy: TalkBack keeps reading the parent
+  // as empty while the content is on screen. Any change to aria-hidden makes
+  // Chromium drop the element's whole accessibility subtree and build it again
+  // from the document; "false" hides nothing, and the attribute is back as it
+  // was before anything draws.
   function rebuildAccessibility(element) {
     var was = element.getAttribute("aria-hidden");
     element.setAttribute("aria-hidden", "false");
@@ -367795,6 +369646,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         requestAnimationFrame(function () { requestAnimationFrame(function () {
           initialized = true;
           if (rebuild) {
+            rebuildsFills = true;
             rebuildAccessibility(document.documentElement);
             // The flip changes nothing drawn, so it is neither a live change nor a reason to measure again.
             sizeWatch.takeRecords();
@@ -368283,7 +370135,17 @@ ${FRAME_FORM_SCRIPT}
     liveChange = false;
     post({ type: "resize", height: height, width: width, initialized: true, live: false });
   }
-  var sizeWatch = new MutationObserver(function () {
+  // From the first drawing on, for a host that asked for the rebuild.
+  var rebuildsFills = false;
+  // Words replaced in one step, such as a ticking clock's, are no first content.
+  function firstContent(record) {
+    return record.addedNodes.length > 0 && !record.removedNodes.length && !record.previousSibling && !record.nextSibling;
+  }
+  var sizeWatch = new MutationObserver(function (records) {
+    if (rebuildsFills && records.some(firstContent)) {
+      rebuildAccessibility(document.documentElement);
+      sizeWatch.takeRecords();
+    }
     if (initialized && !settling) liveChange = true;
     resize();
   });
@@ -368373,7 +370235,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-cOpHhQtfhlj3+3AWFTSdPfN4gjrhudEPL6pEO0PTUjE=";
+  const FRAME_BRIDGE_SHA256 = "sha256-ycLrSf1VWGuQ7qJwTOqU+NSf7DCLMT8slZIINwLmUTc=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -370843,6 +372705,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "crew-slots-reset": true,
     "model-pins": true,
     "decision-model": true,
+    "live-voice-style": true,
     "refresh-usage": true,
     "account-rename": true,
     "account-pause": true,
@@ -380429,6 +382292,12 @@ ${startersHtml()}`;
          * request was refused with a 4xx, and answered without reasoning or cache.
          */
         settingsRefused: literal(true).optional(),
+        /**
+         * The server refused the cache marks a Chat line with no catalog profile
+         * sends: a check request was refused with a 4xx, and the same request
+         * without them was answered.
+         */
+        cacheRefused: literal(true).optional(),
         /** The check ran out of time at this reasoning level, after the ones before it passed. */
         timedOutAt: customCheckTimeoutSchema.optional()
       })
@@ -380692,6 +382561,35 @@ ${startersHtml()}`;
     const further = FURTHER_KEY.exec(key);
     return further !== null && isForgeHostName(further[1]);
   }
+  const MODEL_CHECK_OUTCOMES = [
+    "checked",
+    "busy",
+    "signed-out",
+    "timed-out",
+    "missing",
+    "failed",
+    "none"
+  ];
+  const MODEL_CHECK_CLIENTS = ["codex", "claude-code"];
+  const modelCheckListSchema = object({
+    client: _enum(MODEL_CHECK_CLIENTS).optional(),
+    clientVersion: string().max(40).optional(),
+    newModels: array(
+      object({
+        id: string().max(200),
+        name: string().max(200).optional(),
+        slots: array(slotSchema).max(4)
+      })
+    ).max(200).optional(),
+    catalogAt: number().optional(),
+    cannotRun: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional(),
+    failsWithChatGpt: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional()
+  });
+  object({
+    outcome: _enum(MODEL_CHECK_OUTCOMES),
+    /** Only on a `checked` answer. */
+    list: modelCheckListSchema.optional()
+  });
   const savedResetResultSchema = object({
     outcome: _enum(["used", "nothing-to-reset", "none-left"]),
     left: number().int().nonnegative().optional()
@@ -381085,6 +382983,17 @@ ${startersHtml()}`;
     "inf:sign-ins:allowance-reader-check": {
       request: tuple([object({ command: allowanceReaderCommandSchema })])
     },
+    /**
+     * Check for new models on one of that computer's own accounts
+     * (docs/model-lists.md, "Checking one account now"): it reads that
+     * account's model list there now, with no model turn, and answers how the
+     * read ended and what it found, from the contract change
+     * `model-check-on-computers`. That computer keeps no Models board, so the
+     * home adds the models its board marks new.
+     */
+    "inf:sign-ins:model-check": {
+      request: tuple([object({ accountId: string().min(1).max(256) })])
+    },
     /** Extends a limited account’s list on its own computer (`project-setup-account-choices`). */
     "inf:sign-ins:allow-new-project": {
       request: tuple([
@@ -381253,6 +383162,12 @@ ${startersHtml()}`;
      * item stays dim.
      */
     autoSavedResets: boolean().optional(),
+    /**
+     * It checks its own accounts for new models on the home's order (the
+     * contract change `model-check-on-computers`). Absent means it does not,
+     * so the item stays dim.
+     */
+    modelCheck: boolean().optional(),
     /**
      * It takes Use on for its own accounts (the contract change
      * `account-use-on`). Absent means it does not, so the item stays dim.

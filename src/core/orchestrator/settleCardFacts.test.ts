@@ -1807,6 +1807,24 @@ describe("someone else's pull request on a merge card", () => {
     expect(care(html)?.[1]?.replace(/<[^>]*>/g, "")).toBe("Careful rigor");
   });
 
+  // docs/i18n/merge-card-strip.md: every window words the strip in its own language, on rest too.
+  it("says the author's record in the reader's language, in the open and on rest", () => {
+    const { facts } = setup({
+      checkTarget: target({
+        authorRecord: { head: HEAD, liveValidation: { verdict: "go", live: 6, total: 7 } },
+      }),
+    });
+    const html = facts.strip("t1") ?? "";
+    const german = drawn("de", html);
+    expect(german).toContain("Review bestanden");
+    expect(german).toContain(
+      `Der Infinitary-Nachweis von @octo-crew bei ${HEAD.slice(0, 7)} sagt: Review bestanden, Live-Prüfung go, 6 von 7 live.`,
+    );
+    expect(inLanguage("de", () => wordSaidBody(html).body)).toContain(
+      'title="Aus dem Infinitary-Nachweis von @octo-crew; deine Crew hat diese Sorgfalt nicht gesetzt."',
+    );
+  });
+
   it("reads a record at an earlier version as one, and sets no care", () => {
     const { facts } = setup({ checkTarget: target({ authorRecord: { head: EARLIER } }) });
     const html = facts.strip("t1") ?? "";

@@ -42,3 +42,14 @@ reviewed zh-hans/what-leaves-your-computer.md #calls-with-your-first-mate read=9
 reviewed zh-hans/what-leaves-your-computer.md #a-card-that-uses-your-camera-or-microphone read=61ae4af9f020e9f0 lines=38e39887,58ce39b3,3eca6a56,52f61c19,066019b1
 reviewed zh-hant/what-leaves-your-computer.md #calls-with-your-first-mate read=9ba3ff363e80316c lines=8d494c7a,e5748cec
 reviewed zh-hant/what-leaves-your-computer.md #a-card-that-uses-your-camera-or-microphone read=61ae4af9f020e9f0 lines=38e39887,58ce39b3,3eca6a56,52f61c19,066019b1
+reviewed ar/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed de/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed es/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed fr/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed ja/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed ko/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed pt-br/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed ru/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed vi/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed zh-hans/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec
+reviewed zh-hant/what-leaves-your-computer.md #calls-with-your-first-mate read=46af990ae42c0124 lines=8d494c7a,e5748cec

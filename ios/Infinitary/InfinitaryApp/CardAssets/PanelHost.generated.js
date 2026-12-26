@@ -1067,7 +1067,7 @@
   }
   const anyString = /^[\s\S]{0,}$/;
   const integer = /^-?\d+$/;
-  const number$1 = /^-?\d+(?:\.\d+)?$/;
+  const number$2 = /^-?\d+(?:\.\d+)?$/;
   const boolean$1 = /^(?:true|false)$/i;
   const _null$2 = /^null$/i;
   const _undefined$2 = /^undefined$/i;
@@ -1958,7 +1958,7 @@ ${content.join("\n")}
   });
   const $ZodNumber = /* @__PURE__ */ $constructor("$ZodNumber", (inst, def) => {
     $ZodType.init(inst, def);
-    inst._zod.pattern = number$1;
+    inst._zod.pattern = number$2;
     inst._zod.parse = (payload, _ctx) => {
       if (def.coerce)
         try {
@@ -2907,7 +2907,7 @@ ${content.join("\n")}
           if (keyResult instanceof Promise) {
             throw new Error("Async schemas not supported in object keys currently");
           }
-          const checkNumericKey = typeof key === "string" && number$1.test(key) && keyResult.issues.length;
+          const checkNumericKey = typeof key === "string" && number$2.test(key) && keyResult.issues.length;
           if (checkNumericKey) {
             const retryResult = def.keyType._zod.run({ value: Number(key), issues: [] }, ctx);
             if (retryResult instanceof Promise) {
@@ -5226,7 +5226,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       return rest;
     rest.type = "string";
     if (!values)
-      rest.pattern = (types.includes("number") ? number$1 : integer).source;
+      rest.pattern = (types.includes("number") ? number$2 : integer).source;
     return rest;
   }
   const pendingRecords = /* @__PURE__ */ new WeakMap();
@@ -5943,7 +5943,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       }
     })
   );
-  function number(params) {
+  function number$1(params) {
     return /* @__PURE__ */ _number(ZodNumber, params);
   }
   const ZodNumberFormat = /* @__PURE__ */ $constructor("ZodNumberFormat", (inst, def) => {
@@ -6470,7 +6470,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function json(params) {
     const jsonSchema = lazy(() => {
-      return union([string(params), number(), boolean(), _null(), array(jsonSchema), record(string(), jsonSchema)]);
+      return union([string(params), number$1(), boolean(), _null(), array(jsonSchema), record(string(), jsonSchema)]);
     });
     return jsonSchema;
   }
@@ -6701,12 +6701,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** UTF-8 bytes of one string param. */
     paramBytes: 4096
   };
-  function utf8Bytes(text) {
-    return new TextEncoder().encode(text).byteLength;
+  function utf8Bytes(text2) {
+    return new TextEncoder().encode(text2).byteLength;
   }
   const sqlParamSchema = union([
     string().refine((value) => utf8Bytes(value) <= SQL_LIMITS.paramBytes, "a param is at most 4 KB"),
-    number().finite(),
+    number$1().finite(),
     _null()
   ]);
   const sqlTextSchema = string().min(1).refine((value) => utf8Bytes(value) <= SQL_LIMITS.textBytes, "a query is at most 4 KB");
@@ -6726,12 +6726,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "sql_timeout",
     "sql_too_large"
   ];
-  const sqlValueSchema = union([string(), number(), _null()]);
+  const sqlValueSchema = union([string(), number$1(), _null()]);
   const sqlRowsSchema = object({
     columns: array(string()),
     rows: array(record(string(), sqlValueSchema)),
     truncated: boolean(),
-    elapsedMs: number()
+    elapsedMs: number$1()
   });
   const sqlRefusalSchema = object({
     refused: _enum(SQL_REFUSAL_CODES),
@@ -25405,6 +25405,882 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮launchd did not stop Infinitary's run, so it still starts at boot as ‬${user}‮: ‬${reason}`;
     }
     return `launchd did not stop Infinitary's run, so it still starts at boot as ${user}: ${reason}`;
+  }
+  function captureAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سماح`;
+      case "cs":
+        return `Povolit`;
+      case "de":
+        return `Erlauben`;
+      case "es":
+        return `Permitir`;
+      case "fr":
+        return `Autoriser`;
+      case "ja":
+        return `許可`;
+      case "ko":
+        return `허용`;
+      case "pl":
+        return `Zezwól`;
+      case "pt-BR":
+        return `Permitir`;
+      case "ru":
+        return `Разрешить`;
+      case "vi":
+        return `Cho phép`;
+      case "zh-Hans":
+        return `允许`;
+      case "zh-Hant":
+        return `允許`;
+      case "en-XA":
+        return `[Åļļöŵ ~~]`;
+      case "ar-XB":
+        return `‮Allow‬`;
+    }
+    return `Allow`;
+  }
+  function captureAsksBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطلب هذه البطاقة استخدام الكاميرا والميكروفون لديك`;
+      case "cs":
+        return `Tato karta žádá o použití vaší kamery a mikrofonu`;
+      case "de":
+        return `Diese Karte möchte deine Kamera und dein Mikrofon verwenden`;
+      case "es":
+        return `Esta tarjeta pide usar tu cámara y tu micrófono`;
+      case "fr":
+        return `Cette carte demande à utiliser votre caméra et votre micro`;
+      case "ja":
+        return `このカードがカメラとマイクの使用を求めています`;
+      case "ko":
+        return `이 카드가 카메라와 마이크 사용을 요청해요`;
+      case "pl":
+        return `Ta karta prosi o użycie twojej kamery i mikrofonu`;
+      case "pt-BR":
+        return `Este cartão pede para usar sua câmera e seu microfone`;
+      case "ru":
+        return `Эта карточка просит доступ к вашей камере и микрофону`;
+      case "vi":
+        return `Thẻ này xin dùng camera và micro của bạn`;
+      case "zh-Hans":
+        return `这张卡片请求使用你的摄像头和麦克风`;
+      case "zh-Hant":
+        return `這張卡片要求使用你的攝影機和麥克風`;
+      case "en-XA":
+        return `[Ţĥîš çáŕð ášķš ţö ûšé ýöûŕ çáɱéŕá áñð ɱîçŕöþĥöñé ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This card asks to use your camera and microphone‬`;
+    }
+    return `This card asks to use your camera and microphone`;
+  }
+  function captureAsksCamera() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطلب هذه البطاقة استخدام الكاميرا لديك`;
+      case "cs":
+        return `Tato karta žádá o použití vaší kamery`;
+      case "de":
+        return `Diese Karte möchte deine Kamera verwenden`;
+      case "es":
+        return `Esta tarjeta pide usar tu cámara`;
+      case "fr":
+        return `Cette carte demande à utiliser votre caméra`;
+      case "ja":
+        return `このカードがカメラの使用を求めています`;
+      case "ko":
+        return `이 카드가 카메라 사용을 요청해요`;
+      case "pl":
+        return `Ta karta prosi o użycie twojej kamery`;
+      case "pt-BR":
+        return `Este cartão pede para usar sua câmera`;
+      case "ru":
+        return `Эта карточка просит доступ к вашей камере`;
+      case "vi":
+        return `Thẻ này xin dùng camera của bạn`;
+      case "zh-Hans":
+        return `这张卡片请求使用你的摄像头`;
+      case "zh-Hant":
+        return `這張卡片要求使用你的攝影機`;
+      case "en-XA":
+        return `[Ţĥîš çáŕð ášķš ţö ûšé ýöûŕ çáɱéŕá ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This card asks to use your camera‬`;
+    }
+    return `This card asks to use your camera`;
+  }
+  function captureAsksMicrophone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطلب هذه البطاقة استخدام الميكروفون لديك`;
+      case "cs":
+        return `Tato karta žádá o použití vašeho mikrofonu`;
+      case "de":
+        return `Diese Karte möchte dein Mikrofon verwenden`;
+      case "es":
+        return `Esta tarjeta pide usar tu micrófono`;
+      case "fr":
+        return `Cette carte demande à utiliser votre micro`;
+      case "ja":
+        return `このカードがマイクの使用を求めています`;
+      case "ko":
+        return `이 카드가 마이크 사용을 요청해요`;
+      case "pl":
+        return `Ta karta prosi o użycie twojego mikrofonu`;
+      case "pt-BR":
+        return `Este cartão pede para usar seu microfone`;
+      case "ru":
+        return `Эта карточка просит доступ к вашему микрофону`;
+      case "vi":
+        return `Thẻ này xin dùng micro của bạn`;
+      case "zh-Hans":
+        return `这张卡片请求使用你的麦克风`;
+      case "zh-Hant":
+        return `這張卡片要求使用你的麥克風`;
+      case "en-XA":
+        return `[Ţĥîš çáŕð ášķš ţö ûšé ýöûŕ ɱîçŕöþĥöñé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This card asks to use your microphone‬`;
+    }
+    return `This card asks to use your microphone`;
+  }
+  function captureCallBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكاميرا قيد التشغيل. الميكروفون متوقف: تستخدمه مكالمتك`;
+      case "cs":
+        return `Kamera zapnutá. Mikrofon vypnutý: používá ho váš hovor`;
+      case "de":
+        return `Kamera an. Mikrofon aus: Dein Anruf nutzt es`;
+      case "es":
+        return `Cámara activada. Micrófono desactivado: lo usa tu llamada`;
+      case "fr":
+        return `Caméra activée. Micro coupé : votre appel l’utilise`;
+      case "ja":
+        return `カメラはオン。マイクはオフ：通話が使用中です`;
+      case "ko":
+        return `카메라 켜짐. 마이크 꺼짐: 통화에서 사용 중`;
+      case "pl":
+        return `Kamera włączona. Mikrofon wyłączony: używa go twoje połączenie`;
+      case "pt-BR":
+        return `Câmera ligada. Microfone desligado: sua ligação está usando`;
+      case "ru":
+        return `Камера включена. Микрофон выключен: он занят вашим звонком`;
+      case "vi":
+        return `Camera đang bật. Micro đang tắt: cuộc gọi của bạn đang dùng`;
+      case "zh-Hans":
+        return `摄像头已打开。麦克风已关闭：通话正在使用`;
+      case "zh-Hant":
+        return `攝影機已開啟。麥克風已關閉：通話正在使用`;
+      case "en-XA":
+        return `[Çáɱéŕá öñ. Ṁîçŕöþĥöñé öƒƒ: ýöûŕ çáļļ ĥáš îţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Camera on. Microphone off: your call has it‬`;
+    }
+    return `Camera on. Microphone off: your call has it`;
+  }
+  function captureCallMicrophone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميكروفون متوقف: تستخدمه مكالمتك`;
+      case "cs":
+        return `Mikrofon vypnutý: používá ho váš hovor`;
+      case "de":
+        return `Mikrofon aus: Dein Anruf nutzt es`;
+      case "es":
+        return `Micrófono desactivado: lo usa tu llamada`;
+      case "fr":
+        return `Micro coupé : votre appel l’utilise`;
+      case "ja":
+        return `マイクはオフ：通話が使用中です`;
+      case "ko":
+        return `마이크 꺼짐: 통화에서 사용 중`;
+      case "pl":
+        return `Mikrofon wyłączony: używa go twoje połączenie`;
+      case "pt-BR":
+        return `Microfone desligado: sua ligação está usando`;
+      case "ru":
+        return `Микрофон выключен: он занят вашим звонком`;
+      case "vi":
+        return `Micro đang tắt: cuộc gọi của bạn đang dùng`;
+      case "zh-Hans":
+        return `麦克风已关闭：通话正在使用`;
+      case "zh-Hant":
+        return `麥克風已關閉：通話正在使用`;
+      case "en-XA":
+        return `[Ṁîçŕöþĥöñé öƒƒ: ýöûŕ çáļļ ĥáš îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Microphone off: your call has it‬`;
+    }
+    return `Microphone off: your call has it`;
+  }
+  function captureClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إغلاق`;
+      case "cs":
+        return `Zavřít`;
+      case "de":
+        return `Schließen`;
+      case "es":
+        return `Cerrar`;
+      case "fr":
+        return `Fermer`;
+      case "ja":
+        return `閉じる`;
+      case "ko":
+        return `닫기`;
+      case "pl":
+        return `Zamknij`;
+      case "pt-BR":
+        return `Fechar`;
+      case "ru":
+        return `Закрыть`;
+      case "vi":
+        return `Đóng`;
+      case "zh-Hans":
+        return `关闭`;
+      case "zh-Hant":
+        return `關閉`;
+      case "en-XA":
+        return `[Çļöšé ~~]`;
+      case "ar-XB":
+        return `‮Close‬`;
+    }
+    return `Close`;
+  }
+  function captureControls() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كاميرا هذه البطاقة وميكروفونها`;
+      case "cs":
+        return `Kamera a mikrofon této karty`;
+      case "de":
+        return `Kamera und Mikrofon dieser Karte`;
+      case "es":
+        return `Cámara y micrófono de esta tarjeta`;
+      case "fr":
+        return `Caméra et micro de cette carte`;
+      case "ja":
+        return `このカードのカメラとマイク`;
+      case "ko":
+        return `이 카드의 카메라와 마이크`;
+      case "pl":
+        return `Kamera i mikrofon tej karty`;
+      case "pt-BR":
+        return `Câmera e microfone deste cartão`;
+      case "ru":
+        return `Камера и микрофон этой карточки`;
+      case "vi":
+        return `Camera và micro của thẻ này`;
+      case "zh-Hans":
+        return `这张卡片的摄像头和麦克风`;
+      case "zh-Hant":
+        return `這張卡片的攝影機和麥克風`;
+      case "en-XA":
+        return `[Ţĥîš çáŕð’š çáɱéŕá áñð ɱîçŕöþĥöñé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This card’s camera and microphone‬`;
+    }
+    return `This card’s camera and microphone`;
+  }
+  function captureDictationBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكاميرا قيد التشغيل. الميكروفون متوقف: يستخدمه الإملاء`;
+      case "cs":
+        return `Kamera zapnutá. Mikrofon vypnutý: používá ho diktování`;
+      case "de":
+        return `Kamera an. Mikrofon aus: Das Diktat nutzt es`;
+      case "es":
+        return `Cámara activada. Micrófono desactivado: lo usa el dictado`;
+      case "fr":
+        return `Caméra activée. Micro coupé : la dictée l’utilise`;
+      case "ja":
+        return `カメラはオン。マイクはオフ：音声入力が使用中です`;
+      case "ko":
+        return `카메라 켜짐. 마이크 꺼짐: 받아쓰기에서 사용 중`;
+      case "pl":
+        return `Kamera włączona. Mikrofon wyłączony: używa go dyktowanie`;
+      case "pt-BR":
+        return `Câmera ligada. Microfone desligado: o ditado está usando`;
+      case "ru":
+        return `Камера включена. Микрофон выключен: он занят диктовкой`;
+      case "vi":
+        return `Camera đang bật. Micro đang tắt: đọc chính tả đang dùng`;
+      case "zh-Hans":
+        return `摄像头已打开。麦克风已关闭：听写正在使用`;
+      case "zh-Hant":
+        return `攝影機已開啟。麥克風已關閉：聽寫正在使用`;
+      case "en-XA":
+        return `[Çáɱéŕá öñ. Ṁîçŕöþĥöñé öƒƒ: ðîçţáţîöñ ĥáš îţ ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Camera on. Microphone off: dictation has it‬`;
+    }
+    return `Camera on. Microphone off: dictation has it`;
+  }
+  function captureDictationMicrophone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميكروفون متوقف: يستخدمه الإملاء`;
+      case "cs":
+        return `Mikrofon vypnutý: používá ho diktování`;
+      case "de":
+        return `Mikrofon aus: Das Diktat nutzt es`;
+      case "es":
+        return `Micrófono desactivado: lo usa el dictado`;
+      case "fr":
+        return `Micro coupé : la dictée l’utilise`;
+      case "ja":
+        return `マイクはオフ：音声入力が使用中です`;
+      case "ko":
+        return `마이크 꺼짐: 받아쓰기에서 사용 중`;
+      case "pl":
+        return `Mikrofon wyłączony: używa go dyktowanie`;
+      case "pt-BR":
+        return `Microfone desligado: o ditado está usando`;
+      case "ru":
+        return `Микрофон выключен: он занят диктовкой`;
+      case "vi":
+        return `Micro đang tắt: đọc chính tả đang dùng`;
+      case "zh-Hans":
+        return `麦克风已关闭：听写正在使用`;
+      case "zh-Hant":
+        return `麥克風已關閉：聽寫正在使用`;
+      case "en-XA":
+        return `[Ṁîçŕöþĥöñé öƒƒ: ðîçţáţîöñ ĥáš îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Microphone off: dictation has it‬`;
+    }
+    return `Microphone off: dictation has it`;
+  }
+  function captureFreeBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكاميرا قيد التشغيل. الميكروفون متوقف`;
+      case "cs":
+        return `Kamera zapnutá. Mikrofon vypnutý`;
+      case "de":
+        return `Kamera an. Mikrofon aus`;
+      case "es":
+        return `Cámara activada. Micrófono desactivado`;
+      case "fr":
+        return `Caméra activée. Micro coupé`;
+      case "ja":
+        return `カメラはオン。マイクはオフ`;
+      case "ko":
+        return `카메라 켜짐. 마이크 꺼짐`;
+      case "pl":
+        return `Kamera włączona. Mikrofon wyłączony`;
+      case "pt-BR":
+        return `Câmera ligada. Microfone desligado`;
+      case "ru":
+        return `Камера включена. Микрофон выключен`;
+      case "vi":
+        return `Camera đang bật. Micro đang tắt`;
+      case "zh-Hans":
+        return `摄像头已打开。麦克风已关闭`;
+      case "zh-Hant":
+        return `攝影機已開啟。麥克風已關閉`;
+      case "en-XA":
+        return `[Çáɱéŕá öñ. Ṁîçŕöþĥöñé öƒƒ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Camera on. Microphone off‬`;
+    }
+    return `Camera on. Microphone off`;
+  }
+  function captureFreeMicrophone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميكروفون متوقف`;
+      case "cs":
+        return `Mikrofon vypnutý`;
+      case "de":
+        return `Mikrofon aus`;
+      case "es":
+        return `Micrófono desactivado`;
+      case "fr":
+        return `Micro coupé`;
+      case "ja":
+        return `マイクはオフ`;
+      case "ko":
+        return `마이크 꺼짐`;
+      case "pl":
+        return `Mikrofon wyłączony`;
+      case "pt-BR":
+        return `Microfone desligado`;
+      case "ru":
+        return `Микрофон выключен`;
+      case "vi":
+        return `Micro đang tắt`;
+      case "zh-Hans":
+        return `麦克风已关闭`;
+      case "zh-Hant":
+        return `麥克風已關閉`;
+      case "en-XA":
+        return `[Ṁîçŕöþĥöñé öƒƒ ~~~~~]`;
+      case "ar-XB":
+        return `‮Microphone off‬`;
+    }
+    return `Microphone off`;
+  }
+  function captureNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ليس الآن`;
+      case "cs":
+        return `Teď ne`;
+      case "de":
+        return `Nicht jetzt`;
+      case "es":
+        return `Ahora no`;
+      case "fr":
+        return `Pas maintenant`;
+      case "ja":
+        return `今はしない`;
+      case "ko":
+        return `나중에`;
+      case "pl":
+        return `Nie teraz`;
+      case "pt-BR":
+        return `Agora não`;
+      case "ru":
+        return `Не сейчас`;
+      case "vi":
+        return `Để sau`;
+      case "zh-Hans":
+        return `暂不`;
+      case "zh-Hant":
+        return `暫時不要`;
+      case "en-XA":
+        return `[Ñöţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Not now‬`;
+    }
+    return `Not now`;
+  }
+  function captureOnBoth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكاميرا والميكروفون قيد التشغيل`;
+      case "cs":
+        return `Kamera a mikrofon zapnuté`;
+      case "de":
+        return `Kamera und Mikrofon an`;
+      case "es":
+        return `Cámara y micrófono activados`;
+      case "fr":
+        return `Caméra et micro activés`;
+      case "ja":
+        return `カメラとマイクはオン`;
+      case "ko":
+        return `카메라와 마이크 켜짐`;
+      case "pl":
+        return `Kamera i mikrofon włączone`;
+      case "pt-BR":
+        return `Câmera e microfone ligados`;
+      case "ru":
+        return `Камера и микрофон включены`;
+      case "vi":
+        return `Camera và micro đang bật`;
+      case "zh-Hans":
+        return `摄像头和麦克风已打开`;
+      case "zh-Hant":
+        return `攝影機和麥克風已開啟`;
+      case "en-XA":
+        return `[Çáɱéŕá áñð ɱîçŕöþĥöñé öñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Camera and microphone on‬`;
+    }
+    return `Camera and microphone on`;
+  }
+  function captureOnCamera() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكاميرا قيد التشغيل`;
+      case "cs":
+        return `Kamera zapnutá`;
+      case "de":
+        return `Kamera an`;
+      case "es":
+        return `Cámara activada`;
+      case "fr":
+        return `Caméra activée`;
+      case "ja":
+        return `カメラはオン`;
+      case "ko":
+        return `카메라 켜짐`;
+      case "pl":
+        return `Kamera włączona`;
+      case "pt-BR":
+        return `Câmera ligada`;
+      case "ru":
+        return `Камера включена`;
+      case "vi":
+        return `Camera đang bật`;
+      case "zh-Hans":
+        return `摄像头已打开`;
+      case "zh-Hant":
+        return `攝影機已開啟`;
+      case "en-XA":
+        return `[Çáɱéŕá öñ ~~~]`;
+      case "ar-XB":
+        return `‮Camera on‬`;
+    }
+    return `Camera on`;
+  }
+  function captureOnMicrophone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميكروفون قيد التشغيل`;
+      case "cs":
+        return `Mikrofon zapnutý`;
+      case "de":
+        return `Mikrofon an`;
+      case "es":
+        return `Micrófono activado`;
+      case "fr":
+        return `Micro activé`;
+      case "ja":
+        return `マイクはオン`;
+      case "ko":
+        return `마이크 켜짐`;
+      case "pl":
+        return `Mikrofon włączony`;
+      case "pt-BR":
+        return `Microfone ligado`;
+      case "ru":
+        return `Микрофон включён`;
+      case "vi":
+        return `Micro đang bật`;
+      case "zh-Hans":
+        return `麦克风已打开`;
+      case "zh-Hant":
+        return `麥克風已開啟`;
+      case "en-XA":
+        return `[Ṁîçŕöþĥöñé öñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Microphone on‬`;
+    }
+    return `Microphone on`;
+  }
+  function captureOpening() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التشغيل`;
+      case "cs":
+        return `Zapínání`;
+      case "de":
+        return `Wird eingeschaltet`;
+      case "es":
+        return `Activando`;
+      case "fr":
+        return `Activation`;
+      case "ja":
+        return `オンにしています`;
+      case "ko":
+        return `켜는 중`;
+      case "pl":
+        return `Włączanie`;
+      case "pt-BR":
+        return `Ligando`;
+      case "ru":
+        return `Включение`;
+      case "vi":
+        return `Đang bật`;
+      case "zh-Hans":
+        return `正在打开`;
+      case "zh-Hant":
+        return `正在開啟`;
+      case "en-XA":
+        return `[Ţûŕñîñĝ öñ ~~~~]`;
+      case "ar-XB":
+        return `‮Turning on‬`;
+    }
+    return `Turning on`;
+  }
+  function capturePickCamera() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكاميرا`;
+      case "cs":
+        return `Kamera`;
+      case "de":
+        return `Kamera`;
+      case "es":
+        return `Cámara`;
+      case "fr":
+        return `Caméra`;
+      case "ja":
+        return `カメラ`;
+      case "ko":
+        return `카메라`;
+      case "pl":
+        return `Kamera`;
+      case "pt-BR":
+        return `Câmera`;
+      case "ru":
+        return `Камера`;
+      case "vi":
+        return `Camera`;
+      case "zh-Hans":
+        return `摄像头`;
+      case "zh-Hant":
+        return `攝影機`;
+      case "en-XA":
+        return `[Çáɱéŕá ~~]`;
+      case "ar-XB":
+        return `‮Camera‬`;
+    }
+    return `Camera`;
+  }
+  function capturePickMicrophone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الميكروفون`;
+      case "cs":
+        return `Mikrofon`;
+      case "de":
+        return `Mikrofon`;
+      case "es":
+        return `Micrófono`;
+      case "fr":
+        return `Micro`;
+      case "ja":
+        return `マイク`;
+      case "ko":
+        return `마이크`;
+      case "pl":
+        return `Mikrofon`;
+      case "pt-BR":
+        return `Microfone`;
+      case "ru":
+        return `Микрофон`;
+      case "vi":
+        return `Micro`;
+      case "zh-Hans":
+        return `麦克风`;
+      case "zh-Hant":
+        return `麥克風`;
+      case "en-XA":
+        return `[Ṁîçŕöþĥöñé ~~~~]`;
+      case "ar-XB":
+        return `‮Microphone‬`;
+    }
+    return `Microphone`;
+  }
+  function captureShutManaged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تُبقي مؤسستك الكاميرا أو الميكروفون متوقفًا لـ Infinitary على هذا الحاسوب.`;
+      case "cs":
+        return `Vaše organizace nechává kameru nebo mikrofon na tomto počítači pro aplikaci Infinitary vypnuté.`;
+      case "de":
+        return `Deine Organisation lässt Kamera oder Mikrofon für Infinitary auf diesem Computer aus.`;
+      case "es":
+        return `Tu organización mantiene desactivados la cámara o el micrófono para Infinitary en esta computadora.`;
+      case "fr":
+        return `Votre organisation garde la caméra ou le micro désactivé pour Infinitary sur cet ordinateur.`;
+      case "ja":
+        return `このコンピューターでは、組織の設定により Infinitary のカメラまたはマイクがオフになっています。`;
+      case "ko":
+        return `이 컴퓨터에서는 조직이 Infinitary의 카메라나 마이크를 꺼 두었어요.`;
+      case "pl":
+        return `Twoja organizacja wyłączyła kamerę lub mikrofon dla Infinitary na tym komputerze.`;
+      case "pt-BR":
+        return `Sua organização mantém a câmera ou o microfone desativado para o Infinitary neste computador.`;
+      case "ru":
+        return `Ваша организация отключила камеру или микрофон для Infinitary на этом компьютере.`;
+      case "vi":
+        return `Tổ chức của bạn tắt camera hoặc micro cho Infinitary trên máy tính này.`;
+      case "zh-Hans":
+        return `你所在的组织在这台电脑上关闭了 Infinitary 的摄像头或麦克风权限。`;
+      case "zh-Hant":
+        return `你的組織在這台電腦上關閉了 Infinitary 的攝影機或麥克風取用權限。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ ķééþš ţĥé çáɱéŕá öŕ ɱîçŕöþĥöñé öƒƒ ƒöŕ Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization keeps the camera or microphone off for Infinitary on this computer.‬`;
+    }
+    return `Your organization keeps the camera or microphone off for Infinitary on this computer.`;
+  }
+  function captureShutOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الكاميرا أو الميكروفون متوقف لـ Infinitary. شغّله في إعدادات الخصوصية على حاسوبك، ثم اطلبه من البطاقة مرة أخرى.`;
+      case "cs":
+        return `Kamera nebo mikrofon jsou pro aplikaci Infinitary vypnuté. Zapněte je v nastavení soukromí počítače a potom o ně na kartě požádejte znovu.`;
+      case "de":
+        return `Kamera oder Mikrofon ist für Infinitary aus. Schalte sie in den Datenschutzeinstellungen deines Computers ein und starte dann erneut in der Karte.`;
+      case "es":
+        return `La cámara o el micrófono están desactivados para Infinitary. Actívalos en los ajustes de privacidad de tu computadora y vuelve a pedirlos desde la tarjeta.`;
+      case "fr":
+        return `La caméra ou le micro est désactivé pour Infinitary. Activez l’accès dans les réglages de confidentialité de votre ordinateur, puis relancez la demande depuis la carte.`;
+      case "ja":
+        return `Infinitary のカメラまたはマイクがオフになっています。コンピューターのプライバシー設定でオンにしてから、カードでもう一度お試しください。`;
+      case "ko":
+        return `Infinitary의 카메라나 마이크가 꺼져 있어요. 컴퓨터의 개인 정보 보호 설정에서 켠 다음 카드에서 다시 요청하세요.`;
+      case "pl":
+        return `Kamera lub mikrofon są wyłączone dla Infinitary. Włącz je w ustawieniach prywatności komputera, a potem poproś o nie ponownie na karcie.`;
+      case "pt-BR":
+        return `A câmera ou o microfone está desativado para o Infinitary. Ative nas configurações de privacidade do seu computador e peça de novo pelo cartão.`;
+      case "ru":
+        return `Камера или микрофон выключены для Infinitary. Включите доступ в настройках конфиденциальности компьютера, затем повторите запрос на карточке.`;
+      case "vi":
+        return `Camera hoặc micro đang tắt cho Infinitary. Hãy bật trong phần cài đặt quyền riêng tư của máy tính, rồi yêu cầu lại từ thẻ.`;
+      case "zh-Hans":
+        return `Infinitary 的摄像头或麦克风权限已关闭。请在电脑的隐私设置中开启，然后在卡片上重新请求。`;
+      case "zh-Hant":
+        return `Infinitary 的攝影機或麥克風取用權限已關閉。請在電腦的隱私權設定中開啟，再從卡片重新要求。`;
+      case "en-XA":
+        return `[Ţĥé çáɱéŕá öŕ ɱîçŕöþĥöñé îš öƒƒ ƒöŕ Îñƒîñîţáŕý. Ţûŕñ îţ öñ îñ ýöûŕ çöɱþûţéŕ’š þŕîṽáçý šéţţîñĝš, ţĥéñ ášķ áĝáîñ ƒŕöɱ ţĥé çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The camera or microphone is off for Infinitary. Turn it on in your computer’s privacy settings, then ask again from the card.‬`;
+    }
+    return `The camera or microphone is off for Infinitary. Turn it on in your computer’s privacy settings, then ask again from the card.`;
+  }
+  function captureStop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف`;
+      case "cs":
+        return `Zastavit`;
+      case "de":
+        return `Stoppen`;
+      case "es":
+        return `Detener`;
+      case "fr":
+        return `Arrêter`;
+      case "ja":
+        return `停止`;
+      case "ko":
+        return `중지`;
+      case "pl":
+        return `Zatrzymaj`;
+      case "pt-BR":
+        return `Parar`;
+      case "ru":
+        return `Остановить`;
+      case "vi":
+        return `Dừng`;
+      case "zh-Hans":
+        return `停止`;
+      case "zh-Hant":
+        return `停止`;
+      case "en-XA":
+        return `[Šţöþ ~~]`;
+      case "ar-XB":
+        return `‮Stop‬`;
+    }
+    return `Stop`;
+  }
+  function captureStopCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف كاميرا البطاقة وميكروفونها`;
+      case "cs":
+        return `Zastavit kameru a mikrofon karty`;
+      case "de":
+        return `Kamera und Mikrofon der Karte stoppen`;
+      case "es":
+        return `Detener la cámara y el micrófono de la tarjeta`;
+      case "fr":
+        return `Arrêter la caméra et le micro de la carte`;
+      case "ja":
+        return `カードのカメラとマイクを停止`;
+      case "ko":
+        return `카드의 카메라와 마이크 중지`;
+      case "pl":
+        return `Zatrzymaj kamerę i mikrofon karty`;
+      case "pt-BR":
+        return `Parar a câmera e o microfone do cartão`;
+      case "ru":
+        return `Остановить камеру и микрофон карточки`;
+      case "vi":
+        return `Dừng camera và micro của thẻ`;
+      case "zh-Hans":
+        return `停止卡片的摄像头和麦克风`;
+      case "zh-Hant":
+        return `停止卡片的攝影機和麥克風`;
+      case "en-XA":
+        return `[Šţöþ ţĥé çáŕð’š çáɱéŕá áñð ɱîçŕöþĥöñé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop the card’s camera and microphone‬`;
+    }
+    return `Stop the card’s camera and microphone`;
+  }
+  function captureTurnOnMicrophone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل الميكروفون`;
+      case "cs":
+        return `Zapnout mikrofon`;
+      case "de":
+        return `Mikrofon einschalten`;
+      case "es":
+        return `Activar el micrófono`;
+      case "fr":
+        return `Activer le micro`;
+      case "ja":
+        return `マイクをオンにする`;
+      case "ko":
+        return `마이크 켜기`;
+      case "pl":
+        return `Włącz mikrofon`;
+      case "pt-BR":
+        return `Ligar o microfone`;
+      case "ru":
+        return `Включить микрофон`;
+      case "vi":
+        return `Bật micro`;
+      case "zh-Hans":
+        return `打开麦克风`;
+      case "zh-Hant":
+        return `開啟麥克風`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ɱîçŕöþĥöñé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on microphone‬`;
+    }
+    return `Turn on microphone`;
+  }
+  function captureUnnamedDevice(input2) {
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الجهاز ${number2}`;
+      case "cs":
+        return `Zařízení ${number2}`;
+      case "de":
+        return `Gerät ${number2}`;
+      case "es":
+        return `Dispositivo ${number2}`;
+      case "fr":
+        return `Appareil ${number2}`;
+      case "ja":
+        return `デバイス ${number2}`;
+      case "ko":
+        return `기기 ${number2}`;
+      case "pl":
+        return `Urządzenie ${number2}`;
+      case "pt-BR":
+        return `Dispositivo ${number2}`;
+      case "ru":
+        return `Устройство ${number2}`;
+      case "vi":
+        return `Thiết bị ${number2}`;
+      case "zh-Hans":
+        return `设备 ${number2}`;
+      case "zh-Hant":
+        return `裝置 ${number2}`;
+      case "en-XA":
+        return `[Ðéṽîçé ${number2} ~~~]`;
+      case "ar-XB":
+        return `‮Device ‬${number2}`;
+    }
+    return `Device ${number2}`;
   }
   function cardAccountSwitchActiveMake(input2) {
     const to = input2.to;
@@ -50252,40 +51128,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
   }
   function cardShareDetailShow(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `إظهار ${text} في الصفحة`;
+        return `إظهار ${text2} في الصفحة`;
       case "cs":
-        return `Zobrazit ${text} na stránce`;
+        return `Zobrazit ${text2} na stránce`;
       case "de":
-        return `${text} auf der Seite zeigen`;
+        return `${text2} auf der Seite zeigen`;
       case "es":
-        return `Mostrar ${text} en la página`;
+        return `Mostrar ${text2} en la página`;
       case "fr":
-        return `Afficher ${text} sur la page`;
+        return `Afficher ${text2} sur la page`;
       case "ja":
-        return `${text} をページに表示`;
+        return `${text2} をページに表示`;
       case "ko":
-        return `페이지에 ${text} 보이기`;
+        return `페이지에 ${text2} 보이기`;
       case "pl":
-        return `Pokaż ${text} na stronie`;
+        return `Pokaż ${text2} na stronie`;
       case "pt-BR":
-        return `Mostrar ${text} na página`;
+        return `Mostrar ${text2} na página`;
       case "ru":
-        return `Показать ${text} на странице`;
+        return `Показать ${text2} на странице`;
       case "vi":
-        return `Hiện ${text} trên trang`;
+        return `Hiện ${text2} trên trang`;
       case "zh-Hans":
-        return `在页面上显示 ${text}`;
+        return `在页面上显示 ${text2}`;
       case "zh-Hant":
-        return `在頁面上顯示 ${text}`;
+        return `在頁面上顯示 ${text2}`;
       case "en-XA":
-        return `[Šĥöŵ ${text} öñ ţĥé þáĝé ~~~~~~]`;
+        return `[Šĥöŵ ${text2} öñ ţĥé þáĝé ~~~~~~]`;
       case "ar-XB":
-        return `‮Show ‬${text}‮ on the page‬`;
+        return `‮Show ‬${text2}‮ on the page‬`;
     }
-    return `Show ${text} on the page`;
+    return `Show ${text2} on the page`;
   }
   function cardShareDetailsHeading() {
     switch (currentLanguage()) {
@@ -56659,6 +57535,216 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮cancel, escape, esc‬`;
     }
     return `cancel, escape, esc`;
+  }
+  function commandCardsCaptureAllow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح للبطاقة بالكاميرا والميكروفون`;
+      case "cs":
+        return `Povolit kameru a mikrofon karty`;
+      case "de":
+        return `Kamera und Mikrofon der Karte erlauben`;
+      case "es":
+        return `Permitir la cámara y el micrófono de la tarjeta`;
+      case "fr":
+        return `Autoriser la caméra et le micro de la carte`;
+      case "ja":
+        return `カードのカメラとマイクを許可`;
+      case "ko":
+        return `카드의 카메라와 마이크 허용`;
+      case "pl":
+        return `Zezwól na kamerę i mikrofon karty`;
+      case "pt-BR":
+        return `Permitir a câmera e o microfone do cartão`;
+      case "ru":
+        return `Разрешить карточке камеру и микрофон`;
+      case "vi":
+        return `Cho phép thẻ dùng camera và micro`;
+      case "zh-Hans":
+        return `允许卡片使用摄像头和麦克风`;
+      case "zh-Hant":
+        return `允許卡片使用攝影機和麥克風`;
+      case "en-XA":
+        return `[Åļļöŵ ţĥé çáŕð'š çáɱéŕá áñð ɱîçŕöþĥöñé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow the card's camera and microphone‬`;
+    }
+    return `Allow the card's camera and microphone`;
+  }
+  function commandCardsCaptureAllowWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة، كاميرا، ميكروفون، فيديو، تسجيل، التقاط، سماح، تشغيل`;
+      case "cs":
+        return `karta, kamera, mikrofon, video, nahrávat, snímání, povolit, zapnout`;
+      case "de":
+        return `Karte, Kamera, Mikrofon, Video, Aufnahme, erlauben, einschalten`;
+      case "es":
+        return `tarjeta, cámara, micrófono, video, grabar, captura, permitir, activar`;
+      case "fr":
+        return `carte, caméra, micro, vidéo, enregistrer, capture, autoriser, activer`;
+      case "ja":
+        return `カード, カメラ, マイク, ビデオ, 録画, 録音, 許可, オン`;
+      case "ko":
+        return `카드, 카메라, 마이크, 비디오, 녹화, 녹음, 허용, 켜기`;
+      case "pl":
+        return `karta, kamera, mikrofon, wideo, nagrywaj, przechwytywanie, zezwól, włącz`;
+      case "pt-BR":
+        return `cartão, câmera, microfone, vídeo, gravar, captura, permitir, ligar`;
+      case "ru":
+        return `карточка, камера, микрофон, видео, запись, захват, разрешить, включить`;
+      case "vi":
+        return `thẻ, camera, micro, video, ghi, thu, cho phép, bật`;
+      case "zh-Hans":
+        return `卡片, 摄像头, 相机, 麦克风, 视频, 录制, 允许, 打开`;
+      case "zh-Hant":
+        return `卡片, 攝影機, 相機, 麥克風, 影片, 錄製, 允許, 開啟`;
+      case "en-XA":
+        return `[çáŕð, çáɱéŕá, ɱîçŕöþĥöñé, ɱîç, ṽîðéö, ŕéçöŕð, çáþţûŕé, áļļöŵ, ţûŕñ öñ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮card, camera, microphone, mic, video, record, capture, allow, turn on‬`;
+    }
+    return `card, camera, microphone, mic, video, record, capture, allow, turn on`;
+  }
+  function commandCardsCaptureNotNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رفض الكاميرا والميكروفون للبطاقة`;
+      case "cs":
+        return `Odmítnout kameru a mikrofon karty`;
+      case "de":
+        return `Kamera und Mikrofon der Karte ablehnen`;
+      case "es":
+        return `Rechazar la cámara y el micrófono de la tarjeta`;
+      case "fr":
+        return `Refuser la caméra et le micro de la carte`;
+      case "ja":
+        return `カードのカメラとマイクを許可しない`;
+      case "ko":
+        return `카드의 카메라와 마이크 거절`;
+      case "pl":
+        return `Odmów karcie kamery i mikrofonu`;
+      case "pt-BR":
+        return `Recusar a câmera e o microfone do cartão`;
+      case "ru":
+        return `Отказать карточке в камере и микрофоне`;
+      case "vi":
+        return `Từ chối cho thẻ dùng camera và micro`;
+      case "zh-Hans":
+        return `拒绝卡片使用摄像头和麦克风`;
+      case "zh-Hant":
+        return `拒絕卡片使用攝影機和麥克風`;
+      case "en-XA":
+        return `[Ŕéƒûšé ţĥé çáŕð'š çáɱéŕá áñð ɱîçŕöþĥöñé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Refuse the card's camera and microphone‬`;
+    }
+    return `Refuse the card's camera and microphone`;
+  }
+  function commandCardsCaptureNotNowWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة، كاميرا، ميكروفون، فيديو، تسجيل، التقاط، ليس الآن، رفض`;
+      case "cs":
+        return `karta, kamera, mikrofon, video, nahrávat, snímání, teď ne, odmítnout`;
+      case "de":
+        return `Karte, Kamera, Mikrofon, Video, Aufnahme, nicht jetzt, ablehnen`;
+      case "es":
+        return `tarjeta, cámara, micrófono, video, grabar, captura, ahora no, rechazar`;
+      case "fr":
+        return `carte, caméra, micro, vidéo, enregistrer, capture, pas maintenant, refuser`;
+      case "ja":
+        return `カード, カメラ, マイク, ビデオ, 録画, 録音, 今はしない, 拒否`;
+      case "ko":
+        return `카드, 카메라, 마이크, 비디오, 녹화, 녹음, 나중에, 거절`;
+      case "pl":
+        return `karta, kamera, mikrofon, wideo, nagrywaj, przechwytywanie, nie teraz, odmów`;
+      case "pt-BR":
+        return `cartão, câmera, microfone, vídeo, gravar, captura, agora não, recusar`;
+      case "ru":
+        return `карточка, камера, микрофон, видео, запись, захват, не сейчас, отказать`;
+      case "vi":
+        return `thẻ, camera, micro, video, ghi, thu, để sau, từ chối`;
+      case "zh-Hans":
+        return `卡片, 摄像头, 相机, 麦克风, 视频, 录制, 暂不, 拒绝`;
+      case "zh-Hant":
+        return `卡片, 攝影機, 相機, 麥克風, 影片, 錄製, 暫時不要, 拒絕`;
+      case "en-XA":
+        return `[çáŕð, çáɱéŕá, ɱîçŕöþĥöñé, ɱîç, ṽîðéö, ŕéçöŕð, çáþţûŕé, ñöţ ñöŵ, ŕéƒûšé, ðéñý ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮card, camera, microphone, mic, video, record, capture, not now, refuse, deny‬`;
+    }
+    return `card, camera, microphone, mic, video, record, capture, not now, refuse, deny`;
+  }
+  function commandCardsCaptureStop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيقاف كاميرا البطاقة وميكروفونها`;
+      case "cs":
+        return `Zastavit kameru a mikrofon karty`;
+      case "de":
+        return `Kamera und Mikrofon der Karte stoppen`;
+      case "es":
+        return `Detener la cámara y el micrófono de la tarjeta`;
+      case "fr":
+        return `Arrêter la caméra et le micro de la carte`;
+      case "ja":
+        return `カードのカメラとマイクを停止`;
+      case "ko":
+        return `카드의 카메라와 마이크 중지`;
+      case "pl":
+        return `Zatrzymaj kamerę i mikrofon karty`;
+      case "pt-BR":
+        return `Parar a câmera e o microfone do cartão`;
+      case "ru":
+        return `Остановить камеру и микрофон карточки`;
+      case "vi":
+        return `Dừng camera và micro của thẻ`;
+      case "zh-Hans":
+        return `停止卡片的摄像头和麦克风`;
+      case "zh-Hant":
+        return `停止卡片的攝影機和麥克風`;
+      case "en-XA":
+        return `[Šţöþ ţĥé çáŕð'š çáɱéŕá áñð ɱîçŕöþĥöñé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop the card's camera and microphone‬`;
+    }
+    return `Stop the card's camera and microphone`;
+  }
+  function commandCardsCaptureStopWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بطاقة، كاميرا، ميكروفون، فيديو، تسجيل، التقاط، إيقاف`;
+      case "cs":
+        return `karta, kamera, mikrofon, video, nahrávat, snímání, zastavit, vypnout`;
+      case "de":
+        return `Karte, Kamera, Mikrofon, Video, Aufnahme, stoppen, ausschalten`;
+      case "es":
+        return `tarjeta, cámara, micrófono, video, grabar, captura, detener, desactivar`;
+      case "fr":
+        return `carte, caméra, micro, vidéo, enregistrer, capture, arrêter, désactiver`;
+      case "ja":
+        return `カード, カメラ, マイク, ビデオ, 録画, 録音, 停止, オフ`;
+      case "ko":
+        return `카드, 카메라, 마이크, 비디오, 녹화, 녹음, 중지, 끄기`;
+      case "pl":
+        return `karta, kamera, mikrofon, wideo, nagrywaj, przechwytywanie, zatrzymaj, wyłącz`;
+      case "pt-BR":
+        return `cartão, câmera, microfone, vídeo, gravar, captura, parar, desligar`;
+      case "ru":
+        return `карточка, камера, микрофон, видео, запись, захват, остановить, выключить`;
+      case "vi":
+        return `thẻ, camera, micro, video, ghi, thu, dừng, tắt`;
+      case "zh-Hans":
+        return `卡片, 摄像头, 相机, 麦克风, 视频, 录制, 停止, 关闭`;
+      case "zh-Hant":
+        return `卡片, 攝影機, 相機, 麥克風, 影片, 錄製, 停止, 關閉`;
+      case "en-XA":
+        return `[çáŕð, çáɱéŕá, ɱîçŕöþĥöñé, ɱîç, ṽîðéö, ŕéçöŕð, çáþţûŕé, šţöþ, ţûŕñ öƒƒ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮card, camera, microphone, mic, video, record, capture, stop, turn off‬`;
+    }
+    return `card, camera, microphone, mic, video, record, capture, stop, turn off`;
   }
   function commandCardsChoice1() {
     switch (currentLanguage()) {
@@ -67237,148 +68323,148 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   function correctionKept(input2) {
     const project = input2.project;
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `حُفظ لـ ${project}: ${text}`;
+        return `حُفظ لـ ${project}: ${text2}`;
       case "cs":
-        return `Uloženo pro projekt ${project}: ${text}`;
+        return `Uloženo pro projekt ${project}: ${text2}`;
       case "de":
-        return `Für ${project} behalten: ${text}`;
+        return `Für ${project} behalten: ${text2}`;
       case "es":
-        return `Guardada para ${project}: ${text}`;
+        return `Guardada para ${project}: ${text2}`;
       case "fr":
-        return `Gardée pour ${project} : ${text}`;
+        return `Gardée pour ${project} : ${text2}`;
       case "ja":
-        return `${project} 用に保存しました: ${text}`;
+        return `${project} 用に保存しました: ${text2}`;
       case "ko":
-        return `${project}에 보관했어요: ${text}`;
+        return `${project}에 보관했어요: ${text2}`;
       case "pl":
-        return `Zachowano dla projektu ${project}: ${text}`;
+        return `Zachowano dla projektu ${project}: ${text2}`;
       case "pt-BR":
-        return `Guardada para ${project}: ${text}`;
+        return `Guardada para ${project}: ${text2}`;
       case "ru":
-        return `Сохранено для ${project}: ${text}`;
+        return `Сохранено для ${project}: ${text2}`;
       case "vi":
-        return `Đã giữ cho ${project}: ${text}`;
+        return `Đã giữ cho ${project}: ${text2}`;
       case "zh-Hans":
-        return `已为 ${project} 保存：${text}`;
+        return `已为 ${project} 保存：${text2}`;
       case "zh-Hant":
-        return `已為 ${project} 保存：${text}`;
+        return `已為 ${project} 保存：${text2}`;
       case "en-XA":
-        return `[Ķéþţ ƒöŕ ${project}: ${text} ~~~~]`;
+        return `[Ķéþţ ƒöŕ ${project}: ${text2} ~~~~]`;
       case "ar-XB":
-        return `‮Kept for ‬${project}‮: ‬${text}`;
+        return `‮Kept for ‬${project}‮: ‬${text2}`;
     }
-    return `Kept for ${project}: ${text}`;
+    return `Kept for ${project}: ${text2}`;
   }
   function correctionKeptEverywhere(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `حُفظ في كل مكان: ${text}`;
+        return `حُفظ في كل مكان: ${text2}`;
       case "cs":
-        return `Uloženo všude: ${text}`;
+        return `Uloženo všude: ${text2}`;
       case "de":
-        return `Überall behalten: ${text}`;
+        return `Überall behalten: ${text2}`;
       case "es":
-        return `Guardada en todas partes: ${text}`;
+        return `Guardada en todas partes: ${text2}`;
       case "fr":
-        return `Gardée partout : ${text}`;
+        return `Gardée partout : ${text2}`;
       case "ja":
-        return `すべての場所で保存しました: ${text}`;
+        return `すべての場所で保存しました: ${text2}`;
       case "ko":
-        return `모든 곳에 보관했어요: ${text}`;
+        return `모든 곳에 보관했어요: ${text2}`;
       case "pl":
-        return `Zachowano wszędzie: ${text}`;
+        return `Zachowano wszędzie: ${text2}`;
       case "pt-BR":
-        return `Guardada em todo lugar: ${text}`;
+        return `Guardada em todo lugar: ${text2}`;
       case "ru":
-        return `Сохранено везде: ${text}`;
+        return `Сохранено везде: ${text2}`;
       case "vi":
-        return `Đã giữ ở mọi nơi: ${text}`;
+        return `Đã giữ ở mọi nơi: ${text2}`;
       case "zh-Hans":
-        return `已在所有地方保存：${text}`;
+        return `已在所有地方保存：${text2}`;
       case "zh-Hant":
-        return `已在所有地方保存：${text}`;
+        return `已在所有地方保存：${text2}`;
       case "en-XA":
-        return `[Ķéþţ éṽéŕýŵĥéŕé: ${text} ~~~~~~]`;
+        return `[Ķéþţ éṽéŕýŵĥéŕé: ${text2} ~~~~~~]`;
       case "ar-XB":
-        return `‮Kept everywhere: ‬${text}`;
+        return `‮Kept everywhere: ‬${text2}`;
     }
-    return `Kept everywhere: ${text}`;
+    return `Kept everywhere: ${text2}`;
   }
   function correctionKeptFirstMate(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `حُفظ لنائب القبطان فقط: ${text}`;
+        return `حُفظ لنائب القبطان فقط: ${text2}`;
       case "cs":
-        return `Uloženo jen pro vašeho prvního důstojníka: ${text}`;
+        return `Uloženo jen pro vašeho prvního důstojníka: ${text2}`;
       case "de":
-        return `Nur für deinen ersten Offizier behalten: ${text}`;
+        return `Nur für deinen ersten Offizier behalten: ${text2}`;
       case "es":
-        return `Guardada solo para tu primer oficial: ${text}`;
+        return `Guardada solo para tu primer oficial: ${text2}`;
       case "fr":
-        return `Gardée pour ton second uniquement : ${text}`;
+        return `Gardée pour ton second uniquement : ${text2}`;
       case "ja":
-        return `一等航海士のみに保存しました: ${text}`;
+        return `一等航海士のみに保存しました: ${text2}`;
       case "ko":
-        return `일등항해사만 보도록 보관했어요: ${text}`;
+        return `일등항해사만 보도록 보관했어요: ${text2}`;
       case "pl":
-        return `Zachowano tylko dla twojego pierwszego oficera: ${text}`;
+        return `Zachowano tylko dla twojego pierwszego oficera: ${text2}`;
       case "pt-BR":
-        return `Guardada só para o seu imediato: ${text}`;
+        return `Guardada só para o seu imediato: ${text2}`;
       case "ru":
-        return `Сохранено только для старпома: ${text}`;
+        return `Сохранено только для старпома: ${text2}`;
       case "vi":
-        return `Đã giữ chỉ cho thuyền phó: ${text}`;
+        return `Đã giữ chỉ cho thuyền phó: ${text2}`;
       case "zh-Hans":
-        return `已仅为大副保存：${text}`;
+        return `已仅为大副保存：${text2}`;
       case "zh-Hant":
-        return `已僅為大副保存：${text}`;
+        return `已僅為大副保存：${text2}`;
       case "en-XA":
-        return `[Ķéþţ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñļý: ${text} ~~~~~~~~~~~]`;
+        return `[Ķéþţ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñļý: ${text2} ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Kept for your first mate only: ‬${text}`;
+        return `‮Kept for your first mate only: ‬${text2}`;
     }
-    return `Kept for your first mate only: ${text}`;
+    return `Kept for your first mate only: ${text2}`;
   }
   function correctionKeptHere(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `حُفظ لهذا المشروع: ${text}`;
+        return `حُفظ لهذا المشروع: ${text2}`;
       case "cs":
-        return `Uloženo pro tento projekt: ${text}`;
+        return `Uloženo pro tento projekt: ${text2}`;
       case "de":
-        return `Für dieses Projekt behalten: ${text}`;
+        return `Für dieses Projekt behalten: ${text2}`;
       case "es":
-        return `Guardada para este proyecto: ${text}`;
+        return `Guardada para este proyecto: ${text2}`;
       case "fr":
-        return `Gardée pour ce projet : ${text}`;
+        return `Gardée pour ce projet : ${text2}`;
       case "ja":
-        return `このプロジェクト用に保存しました: ${text}`;
+        return `このプロジェクト用に保存しました: ${text2}`;
       case "ko":
-        return `이 프로젝트에 보관했어요: ${text}`;
+        return `이 프로젝트에 보관했어요: ${text2}`;
       case "pl":
-        return `Zachowano dla tego projektu: ${text}`;
+        return `Zachowano dla tego projektu: ${text2}`;
       case "pt-BR":
-        return `Guardada para este projeto: ${text}`;
+        return `Guardada para este projeto: ${text2}`;
       case "ru":
-        return `Сохранено для этого проекта: ${text}`;
+        return `Сохранено для этого проекта: ${text2}`;
       case "vi":
-        return `Đã giữ cho dự án này: ${text}`;
+        return `Đã giữ cho dự án này: ${text2}`;
       case "zh-Hans":
-        return `已为此项目保存：${text}`;
+        return `已为此项目保存：${text2}`;
       case "zh-Hant":
-        return `已為此專案保存：${text}`;
+        return `已為此專案保存：${text2}`;
       case "en-XA":
-        return `[Ķéþţ ƒöŕ ţĥîš þŕöĵéçţ: ${text} ~~~~~~~~]`;
+        return `[Ķéþţ ƒöŕ ţĥîš þŕöĵéçţ: ${text2} ~~~~~~~~]`;
       case "ar-XB":
-        return `‮Kept for this project: ‬${text}`;
+        return `‮Kept for this project: ‬${text2}`;
     }
-    return `Kept for this project: ${text}`;
+    return `Kept for this project: ${text2}`;
   }
   function correctionOfferDecline() {
     switch (currentLanguage()) {
@@ -92293,77 +93379,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Captain: ${preview}`;
   }
   function feedCaptainSet(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `القبطان · ${text}`;
+        return `القبطان · ${text2}`;
       case "cs":
-        return `Kapitán · ${text}`;
+        return `Kapitán · ${text2}`;
       case "de":
-        return `Kapitän · ${text}`;
+        return `Kapitän · ${text2}`;
       case "es":
-        return `Capitán · ${text}`;
+        return `Capitán · ${text2}`;
       case "fr":
-        return `Capitaine · ${text}`;
+        return `Capitaine · ${text2}`;
       case "ja":
-        return `船長 · ${text}`;
+        return `船長 · ${text2}`;
       case "ko":
-        return `선장 · ${text}`;
+        return `선장 · ${text2}`;
       case "pl":
-        return `Kapitan · ${text}`;
+        return `Kapitan · ${text2}`;
       case "pt-BR":
-        return `Capitão · ${text}`;
+        return `Capitão · ${text2}`;
       case "ru":
-        return `Капитан · ${text}`;
+        return `Капитан · ${text2}`;
       case "vi":
-        return `Thuyền trưởng · ${text}`;
+        return `Thuyền trưởng · ${text2}`;
       case "zh-Hans":
-        return `船长 · ${text}`;
+        return `船长 · ${text2}`;
       case "zh-Hant":
-        return `船長 · ${text}`;
+        return `船長 · ${text2}`;
       case "en-XA":
-        return `[Çáþţáîñ · ${text} ~~~~]`;
+        return `[Çáþţáîñ · ${text2} ~~~~]`;
       case "ar-XB":
-        return `‮Captain · ‬${text}`;
+        return `‮Captain · ‬${text2}`;
     }
-    return `Captain · ${text}`;
+    return `Captain · ${text2}`;
   }
   function feedCaptainSetInPanel(input2) {
     const panel = input2.panel;
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `القبطان، في لوحة ${panel} · ${text}`;
+        return `القبطان، في لوحة ${panel} · ${text2}`;
       case "cs":
-        return `Kapitán, v panelu ${panel} · ${text}`;
+        return `Kapitán, v panelu ${panel} · ${text2}`;
       case "de":
-        return `Kapitän, im Panel ${panel} · ${text}`;
+        return `Kapitän, im Panel ${panel} · ${text2}`;
       case "es":
-        return `Capitán, en el panel ${panel} · ${text}`;
+        return `Capitán, en el panel ${panel} · ${text2}`;
       case "fr":
-        return `Capitaine, dans le panneau ${panel} · ${text}`;
+        return `Capitaine, dans le panneau ${panel} · ${text2}`;
       case "ja":
-        return `船長（${panel} パネル）· ${text}`;
+        return `船長（${panel} パネル）· ${text2}`;
       case "ko":
-        return `선장, ${panel} 패널에서 · ${text}`;
+        return `선장, ${panel} 패널에서 · ${text2}`;
       case "pl":
-        return `Kapitan, w panelu ${panel} · ${text}`;
+        return `Kapitan, w panelu ${panel} · ${text2}`;
       case "pt-BR":
-        return `Capitão, no painel ${panel} · ${text}`;
+        return `Capitão, no painel ${panel} · ${text2}`;
       case "ru":
-        return `Капитан, в панели ${panel} · ${text}`;
+        return `Капитан, в панели ${panel} · ${text2}`;
       case "vi":
-        return `Thuyền trưởng, trong bảng ${panel} · ${text}`;
+        return `Thuyền trưởng, trong bảng ${panel} · ${text2}`;
       case "zh-Hans":
-        return `船长，在 ${panel} 面板中 · ${text}`;
+        return `船长，在 ${panel} 面板中 · ${text2}`;
       case "zh-Hant":
-        return `船長，在 ${panel} 面板中 · ${text}`;
+        return `船長，在 ${panel} 面板中 · ${text2}`;
       case "en-XA":
-        return `[Çáþţáîñ, îñ ţĥé ${panel} þáñéļ · ${text} ~~~~~~~~~]`;
+        return `[Çáþţáîñ, îñ ţĥé ${panel} þáñéļ · ${text2} ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Captain, in the ‬${panel}‮ panel · ‬${text}`;
+        return `‮Captain, in the ‬${panel}‮ panel · ‬${text2}`;
     }
-    return `Captain, in the ${panel} panel · ${text}`;
+    return `Captain, in the ${panel} panel · ${text2}`;
   }
   function feedCardView(input2) {
     const computer = input2.computer;
@@ -95005,40 +96091,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `pull request`;
   }
   function feedDirectionRetiredAtClose(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: ${text}`;
+        return `أُوقف التوجيه الذي بقي حتى اكتمال هذه المهمة: ${text2}`;
       case "cs":
-        return `Zásada platná do dokončení tohoto úkolu je vyřazena: ${text}`;
+        return `Zásada platná do dokončení tohoto úkolu je vyřazena: ${text2}`;
       case "de":
-        return `Die Vorgabe, die galt, bis diese Aufgabe erledigt war, ist beendet: ${text}`;
+        return `Die Vorgabe, die galt, bis diese Aufgabe erledigt war, ist beendet: ${text2}`;
       case "es":
-        return `La directriz que regía hasta terminar esta tarea queda retirada: ${text}`;
+        return `La directriz que regía hasta terminar esta tarea queda retirada: ${text2}`;
       case "fr":
-        return `La consigne qui valait jusqu’à la fin de cette tâche est retirée : ${text}`;
+        return `La consigne qui valait jusqu’à la fin de cette tâche est retirée : ${text2}`;
       case "ja":
-        return `このタスクの完了まで保っていた方針を終了しました：${text}`;
+        return `このタスクの完了まで保っていた方針を終了しました：${text2}`;
       case "ko":
-        return `이 작업이 끝날 때까지 유지한 지침을 종료했어요: ${text}`;
+        return `이 작업이 끝날 때까지 유지한 지침을 종료했어요: ${text2}`;
       case "pl":
-        return `Wytyczna obowiązująca do ukończenia tego zadania została wycofana: ${text}`;
+        return `Wytyczna obowiązująca do ukończenia tego zadania została wycofana: ${text2}`;
       case "pt-BR":
-        return `A diretriz mantida até esta tarefa terminar foi retirada: ${text}`;
+        return `A diretriz mantida até esta tarefa terminar foi retirada: ${text2}`;
       case "ru":
-        return `Указание, действовавшее до завершения этой задачи, отозвано: ${text}`;
+        return `Указание, действовавшее до завершения этой задачи, отозвано: ${text2}`;
       case "vi":
-        return `Đã ngừng dùng chỉ dẫn được giữ đến khi việc này xong: ${text}`;
+        return `Đã ngừng dùng chỉ dẫn được giữ đến khi việc này xong: ${text2}`;
       case "zh-Hans":
-        return `保留到本任务完成的指引已停用：${text}`;
+        return `保留到本任务完成的指引已停用：${text2}`;
       case "zh-Hant":
-        return `保留到本任務完成的指引已停用：${text}`;
+        return `保留到本任務完成的指引已停用：${text2}`;
       case "en-XA":
-        return `[Ţĥé ðîŕéçţîöñ ķéþţ ûñţîļ ţĥîš ţášķ ŵáš ðöñé îš ŕéţîŕéð: ${text} ~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé ðîŕéçţîöñ ķéþţ ûñţîļ ţĥîš ţášķ ŵáš ðöñé îš ŕéţîŕéð: ${text2} ~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The direction kept until this task was done is retired: ‬${text}`;
+        return `‮The direction kept until this task was done is retired: ‬${text2}`;
     }
-    return `The direction kept until this task was done is retired: ${text}`;
+    return `The direction kept until this task was done is retired: ${text2}`;
   }
   function feedDiscarded() {
     switch (currentLanguage()) {
@@ -95584,76 +96670,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Your first mate's instructions changed, so it carries on in a new conversation on ${provider} (${model}).`;
   }
   function feedFirstMateSaid(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان: ${text}`;
+        return `نائب القبطان: ${text2}`;
       case "cs":
-        return `První důstojník: ${text}`;
+        return `První důstojník: ${text2}`;
       case "de":
-        return `Erster Offizier: ${text}`;
+        return `Erster Offizier: ${text2}`;
       case "es":
-        return `Primer oficial: ${text}`;
+        return `Primer oficial: ${text2}`;
       case "fr":
-        return `Second : ${text}`;
+        return `Second : ${text2}`;
       case "ja":
-        return `一等航海士：${text}`;
+        return `一等航海士：${text2}`;
       case "ko":
-        return `일등항해사: ${text}`;
+        return `일등항해사: ${text2}`;
       case "pl":
-        return `Pierwszy oficer: ${text}`;
+        return `Pierwszy oficer: ${text2}`;
       case "pt-BR":
-        return `Imediato: ${text}`;
+        return `Imediato: ${text2}`;
       case "ru":
-        return `Старпом: ${text}`;
+        return `Старпом: ${text2}`;
       case "vi":
-        return `Thuyền phó: ${text}`;
+        return `Thuyền phó: ${text2}`;
       case "zh-Hans":
-        return `大副：${text}`;
+        return `大副：${text2}`;
       case "zh-Hant":
-        return `大副：${text}`;
+        return `大副：${text2}`;
       case "en-XA":
-        return `[Ƒîŕšţ ɱáţé: ${text} ~~~~]`;
+        return `[Ƒîŕšţ ɱáţé: ${text2} ~~~~]`;
       case "ar-XB":
-        return `‮First mate: ‬${text}`;
+        return `‮First mate: ‬${text2}`;
     }
-    return `First mate: ${text}`;
+    return `First mate: ${text2}`;
   }
   function feedFirstMateSet(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان · ${text}`;
+        return `نائب القبطان · ${text2}`;
       case "cs":
-        return `První důstojník · ${text}`;
+        return `První důstojník · ${text2}`;
       case "de":
-        return `Erster Offizier · ${text}`;
+        return `Erster Offizier · ${text2}`;
       case "es":
-        return `Primer oficial · ${text}`;
+        return `Primer oficial · ${text2}`;
       case "fr":
-        return `Second · ${text}`;
+        return `Second · ${text2}`;
       case "ja":
-        return `一等航海士 · ${text}`;
+        return `一等航海士 · ${text2}`;
       case "ko":
-        return `일등항해사 · ${text}`;
+        return `일등항해사 · ${text2}`;
       case "pl":
-        return `Pierwszy oficer · ${text}`;
+        return `Pierwszy oficer · ${text2}`;
       case "pt-BR":
-        return `Imediato · ${text}`;
+        return `Imediato · ${text2}`;
       case "ru":
-        return `Старпом · ${text}`;
+        return `Старпом · ${text2}`;
       case "vi":
-        return `Thuyền phó · ${text}`;
+        return `Thuyền phó · ${text2}`;
       case "zh-Hans":
-        return `大副 · ${text}`;
+        return `大副 · ${text2}`;
       case "zh-Hant":
-        return `大副 · ${text}`;
+        return `大副 · ${text2}`;
       case "en-XA":
-        return `[Ƒîŕšţ ɱáţé · ${text} ~~~~~]`;
+        return `[Ƒîŕšţ ɱáţé · ${text2} ~~~~~]`;
       case "ar-XB":
-        return `‮First mate · ‬${text}`;
+        return `‮First mate · ‬${text2}`;
     }
-    return `First mate · ${text}`;
+    return `First mate · ${text2}`;
   }
   function feedFirstmateStepFiled(input2) {
     const change = input2.change;
@@ -96410,40 +97496,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Project ${name} · runs no pull request checks, as the crewmate of ${task} found. Its changes merge without waiting for checks.`;
   }
   function feedNoted(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `ملاحظة: ${text}`;
+        return `ملاحظة: ${text2}`;
       case "cs":
-        return `Poznamenáno: ${text}`;
+        return `Poznamenáno: ${text2}`;
       case "de":
-        return `Notiert: ${text}`;
+        return `Notiert: ${text2}`;
       case "es":
-        return `Anotado: ${text}`;
+        return `Anotado: ${text2}`;
       case "fr":
-        return `Noté : ${text}`;
+        return `Noté : ${text2}`;
       case "ja":
-        return `メモ：${text}`;
+        return `メモ：${text2}`;
       case "ko":
-        return `기록함: ${text}`;
+        return `기록함: ${text2}`;
       case "pl":
-        return `Odnotowano: ${text}`;
+        return `Odnotowano: ${text2}`;
       case "pt-BR":
-        return `Anotado: ${text}`;
+        return `Anotado: ${text2}`;
       case "ru":
-        return `Заметка: ${text}`;
+        return `Заметка: ${text2}`;
       case "vi":
-        return `Đã ghi nhận: ${text}`;
+        return `Đã ghi nhận: ${text2}`;
       case "zh-Hans":
-        return `已记下：${text}`;
+        return `已记下：${text2}`;
       case "zh-Hant":
-        return `已記下：${text}`;
+        return `已記下：${text2}`;
       case "en-XA":
-        return `[Ñöţéð: ${text} ~~~]`;
+        return `[Ñöţéð: ${text2} ~~~]`;
       case "ar-XB":
-        return `‮Noted: ‬${text}`;
+        return `‮Noted: ‬${text2}`;
     }
-    return `Noted: ${text}`;
+    return `Noted: ${text2}`;
   }
   function feedNotedMergeEndedChanged(input2) {
     const approval = input2.approval;
@@ -96702,40 +97788,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Noted: The kept merge approvals of ${names} ended too: ${why}.`;
   }
   function feedPersonalized(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان · خصّص: ${text}`;
+        return `نائب القبطان · خصّص: ${text2}`;
       case "cs":
-        return `První důstojník · přizpůsobeno: ${text}`;
+        return `První důstojník · přizpůsobeno: ${text2}`;
       case "de":
-        return `Erster Offizier · personalisiert: ${text}`;
+        return `Erster Offizier · personalisiert: ${text2}`;
       case "es":
-        return `Primer oficial · personalizó: ${text}`;
+        return `Primer oficial · personalizó: ${text2}`;
       case "fr":
-        return `Second · personnalisé : ${text}`;
+        return `Second · personnalisé : ${text2}`;
       case "ja":
-        return `一等航海士 · パーソナライズ：${text}`;
+        return `一等航海士 · パーソナライズ：${text2}`;
       case "ko":
-        return `일등항해사 · 맞춤 설정: ${text}`;
+        return `일등항해사 · 맞춤 설정: ${text2}`;
       case "pl":
-        return `Pierwszy oficer · spersonalizowano: ${text}`;
+        return `Pierwszy oficer · spersonalizowano: ${text2}`;
       case "pt-BR":
-        return `Imediato · personalizou: ${text}`;
+        return `Imediato · personalizou: ${text2}`;
       case "ru":
-        return `Старпом · персонализация: ${text}`;
+        return `Старпом · персонализация: ${text2}`;
       case "vi":
-        return `Thuyền phó · đã cá nhân hóa: ${text}`;
+        return `Thuyền phó · đã cá nhân hóa: ${text2}`;
       case "zh-Hans":
-        return `大副 · 已个性化：${text}`;
+        return `大副 · 已个性化：${text2}`;
       case "zh-Hant":
-        return `大副 · 已個人化：${text}`;
+        return `大副 · 已個人化：${text2}`;
       case "en-XA":
-        return `[Ƒîŕšţ ɱáţé · þéŕšöñáļîžéð: ${text} ~~~~~~~~~]`;
+        return `[Ƒîŕšţ ɱáţé · þéŕšöñáļîžéð: ${text2} ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮First mate · personalized: ‬${text}`;
+        return `‮First mate · personalized: ‬${text2}`;
     }
-    return `First mate · personalized: ${text}`;
+    return `First mate · personalized: ${text2}`;
   }
   function feedProblem(input2) {
     const problem = input2.problem;
@@ -97436,40 +98522,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `Released outside this task`;
   }
   function feedRemembered(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `نائب القبطان · تذكّر: ${text}`;
+        return `نائب القبطان · تذكّر: ${text2}`;
       case "cs":
-        return `První důstojník · zapamatováno: ${text}`;
+        return `První důstojník · zapamatováno: ${text2}`;
       case "de":
-        return `Erster Offizier · gemerkt: ${text}`;
+        return `Erster Offizier · gemerkt: ${text2}`;
       case "es":
-        return `Primer oficial · recordó: ${text}`;
+        return `Primer oficial · recordó: ${text2}`;
       case "fr":
-        return `Second · retenu : ${text}`;
+        return `Second · retenu : ${text2}`;
       case "ja":
-        return `一等航海士 · 記憶：${text}`;
+        return `一等航海士 · 記憶：${text2}`;
       case "ko":
-        return `일등항해사 · 기억함: ${text}`;
+        return `일등항해사 · 기억함: ${text2}`;
       case "pl":
-        return `Pierwszy oficer · zapamiętano: ${text}`;
+        return `Pierwszy oficer · zapamiętano: ${text2}`;
       case "pt-BR":
-        return `Imediato · lembrou: ${text}`;
+        return `Imediato · lembrou: ${text2}`;
       case "ru":
-        return `Старпом · запомнил: ${text}`;
+        return `Старпом · запомнил: ${text2}`;
       case "vi":
-        return `Thuyền phó · đã ghi nhớ: ${text}`;
+        return `Thuyền phó · đã ghi nhớ: ${text2}`;
       case "zh-Hans":
-        return `大副 · 已记住：${text}`;
+        return `大副 · 已记住：${text2}`;
       case "zh-Hant":
-        return `大副 · 已記住：${text}`;
+        return `大副 · 已記住：${text2}`;
       case "en-XA":
-        return `[Ƒîŕšţ ɱáţé · ŕéɱéɱƀéŕéð: ${text} ~~~~~~~~~]`;
+        return `[Ƒîŕšţ ɱáţé · ŕéɱéɱƀéŕéð: ${text2} ~~~~~~~~~]`;
       case "ar-XB":
-        return `‮First mate · remembered: ‬${text}`;
+        return `‮First mate · remembered: ‬${text2}`;
     }
-    return `First mate · remembered: ${text}`;
+    return `First mate · remembered: ${text2}`;
   }
   function feedRepairsCapped(input2) {
     const rounds = formatNumber(input2.rounds);
@@ -99107,40 +100193,40 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     return `The unsafe data reader reported; its words are on its record.`;
   }
   function feedUpdated(input2) {
-    const text = input2.text;
+    const text2 = input2.text;
     switch (currentLanguage()) {
       case "ar":
-        return `تحديث: ${text}`;
+        return `تحديث: ${text2}`;
       case "cs":
-        return `Aktualizováno: ${text}`;
+        return `Aktualizováno: ${text2}`;
       case "de":
-        return `Aktualisiert: ${text}`;
+        return `Aktualisiert: ${text2}`;
       case "es":
-        return `Actualización: ${text}`;
+        return `Actualización: ${text2}`;
       case "fr":
-        return `Mise à jour : ${text}`;
+        return `Mise à jour : ${text2}`;
       case "ja":
-        return `更新：${text}`;
+        return `更新：${text2}`;
       case "ko":
-        return `업데이트: ${text}`;
+        return `업데이트: ${text2}`;
       case "pl":
-        return `Zaktualizowano: ${text}`;
+        return `Zaktualizowano: ${text2}`;
       case "pt-BR":
-        return `Atualizada: ${text}`;
+        return `Atualizada: ${text2}`;
       case "ru":
-        return `Обновлено: ${text}`;
+        return `Обновлено: ${text2}`;
       case "vi":
-        return `Đã cập nhật: ${text}`;
+        return `Đã cập nhật: ${text2}`;
       case "zh-Hans":
-        return `已更新：${text}`;
+        return `已更新：${text2}`;
       case "zh-Hant":
-        return `已更新：${text}`;
+        return `已更新：${text2}`;
       case "en-XA":
-        return `[Ûþðáţéð: ${text} ~~~]`;
+        return `[Ûþðáţéð: ${text2} ~~~]`;
       case "ar-XB":
-        return `‮Updated: ‬${text}`;
+        return `‮Updated: ‬${text2}`;
     }
-    return `Updated: ${text}`;
+    return `Updated: ${text2}`;
   }
   function feedWorkHoursCleared(input2) {
     const computer = input2.computer;
@@ -171063,6 +172149,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No call is on‬`;
     }
     return `No call is on`;
+  }
+  function refuseNoCaptureIsOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد بطاقة تشغّل الكاميرا أو الميكروفون`;
+      case "cs":
+        return `Žádná karta nemá zapnutou kameru ani mikrofon`;
+      case "de":
+        return `Bei keiner Karte ist die Kamera oder das Mikrofon an`;
+      case "es":
+        return `Ninguna tarjeta tiene activados la cámara ni el micrófono`;
+      case "fr":
+        return `Aucune carte n’utilise la caméra ou le micro`;
+      case "ja":
+        return `カメラやマイクがオンのカードはありません`;
+      case "ko":
+        return `카메라나 마이크가 켜진 카드가 없어요`;
+      case "pl":
+        return `Żadna karta nie ma włączonej kamery ani mikrofonu`;
+      case "pt-BR":
+        return `Nenhum cartão está com a câmera ou o microfone ligado`;
+      case "ru":
+        return `Ни у одной карточки не включены камера или микрофон`;
+      case "vi":
+        return `Không có thẻ nào đang bật camera hoặc micro`;
+      case "zh-Hans":
+        return `没有卡片打开了摄像头或麦克风`;
+      case "zh-Hant":
+        return `沒有卡片開啟攝影機或麥克風`;
+      case "en-XA":
+        return `[Ñö çáŕð ĥáš ţĥé çáɱéŕá öŕ ɱîçŕöþĥöñé öñ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No card has the camera or microphone on‬`;
+    }
+    return `No card has the camera or microphone on`;
+  }
+  function refuseNoCardAsksForCapture() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد بطاقة تطلب الكاميرا أو الميكروفون`;
+      case "cs":
+        return `Žádná karta nežádá o kameru ani mikrofon`;
+      case "de":
+        return `Keine Karte fragt nach der Kamera oder dem Mikrofon`;
+      case "es":
+        return `Ninguna tarjeta pide la cámara ni el micrófono`;
+      case "fr":
+        return `Aucune carte ne demande la caméra ou le micro`;
+      case "ja":
+        return `カメラやマイクを求めているカードはありません`;
+      case "ko":
+        return `카메라나 마이크를 요청하는 카드가 없어요`;
+      case "pl":
+        return `Żadna karta nie prosi o kamerę ani mikrofon`;
+      case "pt-BR":
+        return `Nenhum cartão pede a câmera ou o microfone`;
+      case "ru":
+        return `Ни одна карточка не просит камеру или микрофон`;
+      case "vi":
+        return `Không có thẻ nào xin dùng camera hoặc micro`;
+      case "zh-Hans":
+        return `没有卡片在请求摄像头或麦克风`;
+      case "zh-Hant":
+        return `沒有卡片在要求攝影機或麥克風`;
+      case "en-XA":
+        return `[Ñö çáŕð ášķš ƒöŕ ţĥé çáɱéŕá öŕ ɱîçŕöþĥöñé ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No card asks for the camera or microphone‬`;
+    }
+    return `No card asks for the camera or microphone`;
   }
   function refuseNoCardInThisProjectIsPutAside(input2) {
     const count = formatNumber(input2.count);
@@ -347666,6 +348822,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     bootOffRunAgain,
     bootOffStopRefusedLinux,
     bootOffStopRefusedMac,
+    captureAllow,
+    captureAsksBoth,
+    captureAsksCamera,
+    captureAsksMicrophone,
+    captureCallBoth,
+    captureCallMicrophone,
+    captureClose,
+    captureControls,
+    captureDictationBoth,
+    captureDictationMicrophone,
+    captureFreeBoth,
+    captureFreeMicrophone,
+    captureNotNow,
+    captureOnBoth,
+    captureOnCamera,
+    captureOnMicrophone,
+    captureOpening,
+    capturePickCamera,
+    capturePickMicrophone,
+    captureShutManaged,
+    captureShutOff,
+    captureStop,
+    captureStopCard,
+    captureTurnOnMicrophone,
+    captureUnnamedDevice,
     cardAccountSwitchActiveMake,
     cardAccountSwitchActiveResumeRoom,
     cardAccountSwitchActiveRoom,
@@ -348411,6 +349592,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCallToggleWords,
     commandCancel,
     commandCancelWords,
+    commandCardsCaptureAllow,
+    commandCardsCaptureAllowWords,
+    commandCardsCaptureNotNow,
+    commandCardsCaptureNotNowWords,
+    commandCardsCaptureStop,
+    commandCardsCaptureStopWords,
     commandCardsChoice1,
     commandCardsChoice1Words,
     commandCardsChoice2,
@@ -351390,6 +352577,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseFirstMateShownNow,
     refuseInfinitaryCouldNotConfirmHowThisCopy,
     refuseNoCallIsOn,
+    refuseNoCaptureIsOn,
+    refuseNoCardAsksForCapture,
     refuseNoCardInThisProjectIsPutAside,
     refuseNoCardIsShown,
     refuseNoCardIsShownOrPutAside,
@@ -356499,6 +357688,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "bootOffRunAgain": [],
     "bootOffStopRefusedLinux": ["reason", "user"],
     "bootOffStopRefusedMac": ["reason", "user"],
+    "captureAllow": [],
+    "captureAsksBoth": [],
+    "captureAsksCamera": [],
+    "captureAsksMicrophone": [],
+    "captureCallBoth": [],
+    "captureCallMicrophone": [],
+    "captureClose": [],
+    "captureControls": [],
+    "captureDictationBoth": [],
+    "captureDictationMicrophone": [],
+    "captureFreeBoth": [],
+    "captureFreeMicrophone": [],
+    "captureNotNow": [],
+    "captureOnBoth": [],
+    "captureOnCamera": [],
+    "captureOnMicrophone": [],
+    "captureOpening": [],
+    "capturePickCamera": [],
+    "capturePickMicrophone": [],
+    "captureShutManaged": [],
+    "captureShutOff": [],
+    "captureStop": [],
+    "captureStopCard": [],
+    "captureTurnOnMicrophone": [],
+    "captureUnnamedDevice": ["number"],
     "cardAccountSwitchActiveMake": ["to"],
     "cardAccountSwitchActiveResumeRoom": ["to"],
     "cardAccountSwitchActiveRoom": ["to"],
@@ -357244,6 +358458,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCallToggleWords": [],
     "commandCancel": [],
     "commandCancelWords": [],
+    "commandCardsCaptureAllow": [],
+    "commandCardsCaptureAllowWords": [],
+    "commandCardsCaptureNotNow": [],
+    "commandCardsCaptureNotNowWords": [],
+    "commandCardsCaptureStop": [],
+    "commandCardsCaptureStopWords": [],
     "commandCardsChoice1": [],
     "commandCardsChoice1Words": [],
     "commandCardsChoice2": [],
@@ -360223,6 +361443,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseFirstMateShownNow": [],
     "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
     "refuseNoCallIsOn": [],
+    "refuseNoCaptureIsOn": [],
+    "refuseNoCardAsksForCapture": [],
     "refuseNoCardInThisProjectIsPutAside": ["count"],
     "refuseNoCardIsShown": [],
     "refuseNoCardIsShownOrPutAside": [],
@@ -364835,8 +366057,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "wrappedTitleAll": [],
     "wrappedTitleYear": ["year"]
   };
-  const saidTimeSchema = strictObject({ time: number() });
-  const leafFillSchema = union([string(), number(), saidTimeSchema]);
+  const saidTimeSchema = strictObject({ time: number$1() });
+  const leafFillSchema = union([string(), number$1(), saidTimeSchema]);
   const saidPartSchema = strictObject({
     m: string(),
     a: record(string(), leafFillSchema).optional()
@@ -365724,6 +366946,46 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandCardsSoundWords());
+      }
+    },
+    // The shown card's camera and microphone (docs/live-prototype-security.md, "Camera and microphone"), chosen by name.
+    "cards.capture-allow": {
+      get label() {
+        return commandCardsCaptureAllow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsCaptureAllowWords());
+      }
+    },
+    "cards.capture-not-now": {
+      get label() {
+        return commandCardsCaptureNotNow();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsCaptureNotNowWords());
+      }
+    },
+    "cards.capture-stop": {
+      get label() {
+        return commandCardsCaptureStop();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandCardsCaptureStopWords());
       }
     },
     // The shown task card's tabs (docs/task-card-tabs.md): Info, Cards,
@@ -366721,7 +367983,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     () => union([
       _null(),
       boolean(),
-      number().finite(),
+      number$1().finite(),
       string(),
       array(storeValueSchema$1),
       record(string(), storeValueSchema$1)
@@ -366784,9 +368046,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "⇧": "shift",
     "⌘": "meta"
   };
-  function parseSuggestedKey(text) {
+  function parseSuggestedKey(text2) {
     const chord = { key: "" };
-    let rest = text;
+    let rest = text2;
     while (rest.length > 0) {
       const modifier = MODIFIER_GLYPHS[rest[0]];
       if (!modifier) break;
@@ -366820,7 +368082,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Tab label, sentence case. */
     label: string().min(1).max(24),
     /** Lower sorts first; ties break on id. */
-    order: number().int().min(0).max(1e3),
+    order: number$1().int().min(0).max(1e3),
     /** Settings is one centred column. Default is the Intelligence wide shell. */
     width: _enum(["standard", "wide"]).default("wide")
   });
@@ -366837,7 +368099,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     title: string().min(1).max(40),
     /** A preference; the host decides final placement (D5). */
     preferredPlacement: sidePanelPlacementSchema,
-    order: number().int().min(0).max(1e3),
+    order: number$1().int().min(0).max(1e3),
     size: sidePanelSizeSchema.default("content"),
     /**
      * The panel reads newest last. When the window gives it less room than its
@@ -366910,7 +368172,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     integrations: panelIntegrationsSchema.optional(),
     storage: strictObject({
       kv: strictObject({
-        maxBytes: number().int().positive().max(STORAGE_KV_MAX_BYTES)
+        maxBytes: number$1().int().positive().max(STORAGE_KV_MAX_BYTES)
       })
     }).optional(),
     /** Read-catalog entry names (phase 1 names the catalog; the host validates). */
@@ -366980,7 +368242,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     () => union([
       _null(),
       boolean(),
-      number().finite(),
+      number$1().finite(),
       string(),
       array(storeValueSchema),
       record(string(), storeValueSchema)
@@ -366989,7 +368251,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const storeEntrySchema = object({
     key: string(),
     value: storeValueSchema,
-    updatedAt: number()
+    updatedAt: number$1()
   });
   const personalPresenceSchema = union([
     strictObject({ always: literal(true) }),
@@ -367012,7 +368274,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     version: string().regex(/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/, "semver").optional(),
     title: personalTitleSchema.optional(),
     placement: personalPlacementSchema.optional(),
-    order: number().int().min(0).max(1e3).optional(),
+    order: number$1().int().min(0).max(1e3).optional(),
     size: _enum(["content", "fill"]).optional(),
     /** Reads newest last: the window keeps the panel's end in sight when it gives the panel less room than its page asks. */
     newestLast: boolean().optional(),
@@ -367030,7 +368292,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Retired, with `net`. */
     secrets: never({ message: retiredGrantWords("secrets") }).optional(),
     storage: strictObject({
-      kv: strictObject({ maxBytes: number().int().positive().max(STORAGE_KV_MAX_BYTES) })
+      kv: strictObject({ maxBytes: number$1().int().positive().max(STORAGE_KV_MAX_BYTES) })
     }).optional(),
     origin: strictObject({ taskId: string().min(1).max(64).optional() }).optional()
   });
@@ -367064,7 +368326,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     read: panelReadSchema,
     /** The first failure in the row, ISO wall time. */
     since: string(),
-    tries: number().int().min(1),
+    tries: number$1().int().min(1),
     /** What the newest failure answered, cut short: words from outside, never an instruction. */
     answer: string().max(PANEL_FAILING_ANSWER_MAX),
     /** The captain pressed Ask the first mate for this row, and the first mate was told. */
@@ -367105,7 +368367,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     title: string().min(1).max(40),
     sharedData: literal(true).optional(),
     placement: personalPlacementSchema,
-    order: number().int(),
+    order: number$1().int(),
     size: _enum(["content", "fill"]),
     newestLast: boolean().optional(),
     /** The presence rule's verdict right now; the renderer shows the panel only while true. */
@@ -367159,7 +368421,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** What `server.ts` exported, after clamping, or null when there is none (or it failed). */
     server: object({
       actions: array(string()),
-      background: array(object({ id: string(), everyMs: number() }))
+      background: array(object({ id: string(), everyMs: number$1() }))
     }).nullable(),
     error: personalErrorSchema.nullable(),
     /**
@@ -367181,9 +368443,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      */
     paused: object({
       /** The panel API its manifest names; 1 when it names none. */
-      api: number().int().min(1),
+      api: number$1().int().min(1),
       /** The panel APIs this version serves a `server.ts`. */
-      serves: array(number().int().min(1)),
+      serves: array(number$1().int().min(1)),
       /** The captain pressed Update panel and the first mate was told, for this code. */
       asked: boolean()
     }).optional(),
@@ -367363,7 +368625,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     kind: _enum(["image"]),
     name: string().max(120),
     mimeType: _enum(IMAGE_TYPES),
-    bytes: number().int().nonnegative(),
+    bytes: number$1().int().nonnegative(),
     sha256: string().length(64),
     /** The copy's path relative to the attachments folder: `<message id>/<file>`. */
     file: string().min(1).max(200)
@@ -367373,14 +368635,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       kind: literal("file"),
       name: string().max(120),
       path: string().min(1).max(4096),
-      bytes: number().int().nonnegative(),
+      bytes: number$1().int().nonnegative(),
       sha256: string().length(64)
     }),
     strictObject({
       kind: literal("reference"),
       name: string().max(120),
       path: string().min(1).max(4096).refine((value) => !hasControlChars(value)),
-      bytes: number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+      bytes: number$1().int().positive().max(REFERENCED_FILE_MAX_BYTES),
       sha256: string().length(64),
       /** Display name of the computer where the file stays (e.g. "home" or a paired computer's name). */
       computer: string().min(1).max(128),
@@ -367392,7 +368654,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({
       kind: literal("regular"),
       path: string().min(1).max(4096),
-      bytes: number().int().nonnegative().optional(),
+      bytes: number$1().int().nonnegative().optional(),
       sha256: string().length(64).optional()
     }),
     object({ kind: literal("no-path") }),
@@ -367425,7 +368687,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       kind: literal("reference"),
       name: string().max(120),
       path: string().min(1).max(4096),
-      bytes: number().int().positive().max(REFERENCED_FILE_MAX_BYTES),
+      bytes: number$1().int().positive().max(REFERENCED_FILE_MAX_BYTES),
       sha256: string().length(64)
     }),
     /** A non-picture file over 1 GB: too large for a crewmate to copy. */
@@ -367443,15 +368705,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ]);
   const sentPictureOwnerSchema = discriminatedUnion("kind", [
     strictObject({ kind: literal("ask"), id: string().min(1).max(64) }),
-    strictObject({ kind: literal("card-message"), id: number().int().positive() }),
-    strictObject({ kind: literal("choice"), id: number().int().positive() }),
-    strictObject({ kind: literal("steer"), id: number().int().positive() })
+    strictObject({ kind: literal("card-message"), id: number$1().int().positive() }),
+    strictObject({ kind: literal("choice"), id: number$1().int().positive() }),
+    strictObject({ kind: literal("steer"), id: number$1().int().positive() })
   ]);
   const sentPictureSchema = object({
     id: string(),
     name: string(),
     mimeType: _enum(IMAGE_TYPES),
-    bytes: number().int().nonnegative()
+    bytes: number$1().int().nonnegative()
   });
   const sentPicturesSchema = object({
     owner: sentPictureOwnerSchema,
@@ -367469,7 +368731,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ]);
   const sentFileSchema = object({
     name: string().max(120),
-    bytes: number().int().nonnegative(),
+    bytes: number$1().int().nonnegative(),
     /** Text pasted into the message box with no file name, which a view calls pasted text. */
     pasted: literal(true).optional()
   });
@@ -367637,7 +368899,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The digest of the facts the card says; a press whose facts differ changes nothing. */
     stands: string().min(1).max(64)
   });
-  const staySchema = number().int().positive();
+  const staySchema = number$1().int().positive();
   const placedTaskIdSchema = string().regex(/^[A-Za-z0-9_-]{1,64}$/);
   string().min(1).max(128);
   const commitSchema = string().regex(/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/);
@@ -367660,10 +368922,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     if (INVISIBLE.test(String.fromCodePoint(code))) return "an invisible character";
     return void 0;
   }
-  function firstRefusedCharacter(text, allowLines) {
+  function firstRefusedCharacter(text2, allowLines) {
     let position = 0;
-    for (let index = 0; index < text.length; ) {
-      const code = text.codePointAt(index);
+    for (let index = 0; index < text2.length; ) {
+      const code = text2.codePointAt(index);
       position += 1;
       const paired = code > 65535;
       const why = refusedCharacter(code, allowLines);
@@ -367675,8 +368937,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function hex(code) {
     return `U+${code.toString(16).toUpperCase().padStart(4, "0")}`;
   }
-  function refuseCharacters(text, allowLines, path, ctx) {
-    const found = firstRefusedCharacter(text, allowLines);
+  function refuseCharacters(text2, allowLines, path, ctx) {
+    const found = firstRefusedCharacter(text2, allowLines);
     if (!found) return;
     ctx.addIssue({
       code: "custom",
@@ -367729,7 +368991,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const TERMINAL_STEP_OP = "run-terminal-step";
   object({
     task: string().min(1),
-    generation: number().int().positive(),
+    generation: number$1().int().positive(),
     /** The computers the button may show on, so each window can drop it elsewhere. */
     on: array(computerId).min(1)
   });
@@ -367737,7 +368999,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const terminalStepRunSchema = object({
     runId: string().min(1).max(64),
     task: string().min(1).max(128),
-    generation: number().int().positive(),
+    generation: number$1().int().positive(),
     title: string().min(1).max(200),
     command: string().min(1),
     folder: string().min(1).max(1024).optional(),
@@ -367746,7 +369008,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   discriminatedUnion("status", [
     object({
       status: literal("ran"),
-      exit: number().int(),
+      exit: number$1().int(),
       output: string().max(TERMINAL_OUTPUT_CHARS)
     }),
     object({
@@ -367966,7 +369228,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     id: string().regex(CARD_FILE_ID),
     /** The file's own name, as the captain's Downloads gets it. */
     name: string().min(1).max(255),
-    bytes: number().int().positive(),
+    bytes: number$1().int().positive(),
     sha256: string().regex(/^[0-9a-f]{64}$/),
     path: string().min(1).max(4096),
     computer: string().min(1).max(128).optional(),
@@ -367988,9 +369250,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   object({
     name: string(),
     /** The whole file's size and sha256, which the saving window checks. */
-    bytes: number().int().positive(),
+    bytes: number$1().int().positive(),
     sha256: string().regex(/^[0-9a-f]{64}$/),
-    offset: number().int().nonnegative(),
+    offset: number$1().int().nonnegative(),
     /** The piece, base64; at most `CARD_FILE_PIECE_BYTES`. */
     data: string()
   });
@@ -368008,7 +369270,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const cardFilesSavedSchema = object({
     savedAs: string(),
     path: string(),
-    saved: number().int().nonnegative(),
+    saved: number$1().int().nonnegative(),
     failed: array(object({ id: string(), why: string() }))
   });
   object({
@@ -368048,18 +369310,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   }
   const NOTE_LINE_POINTS_MAX = 256;
   const NOTE_PLACE_LINES_MAX = 8;
-  const pixel = number().int().nonnegative();
+  const pixel = number$1().int().nonnegative();
   const placeBoxSchema = object({ x: pixel, y: pixel, width: pixel, height: pixel });
   const placePointSchema = object({
     x: pixel,
     y: pixel,
     /** The line's width here, in the picture's pixels, where the pointer reported its pressure. */
-    w: number().int().positive().optional()
+    w: number$1().int().positive().optional()
   });
   const notePlaceSchema = object({
-    width: number().int().positive(),
-    height: number().int().positive(),
-    picture: number().int().positive().optional(),
+    width: number$1().int().positive(),
+    height: number$1().int().positive(),
+    picture: number$1().int().positive().optional(),
     box: placeBoxSchema.optional(),
     lines: array(array(placePointSchema).min(1).max(NOTE_LINE_POINTS_MAX)).min(1).max(NOTE_PLACE_LINES_MAX).optional()
   }).refine((place) => place.box !== void 0 || place.lines !== void 0);
@@ -368080,19 +369342,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({ found: literal(false), why: _enum(["gone", "moved"]) })
   ]);
   const cardNoteSchema = object({
-    start: number().int().nonnegative(),
+    start: number$1().int().nonnegative(),
     key: string().max(65536),
     endKey: string().max(65536).optional(),
     kind: string().min(1).max(32),
     excerpt: string().max(240),
     span: object({
-      start: number().int().nonnegative(),
-      end: number().int().nonnegative(),
-      endPart: number().int().nonnegative().optional()
+      start: number$1().int().nonnegative(),
+      end: number$1().int().nonnegative(),
+      endPart: number$1().int().nonnegative().optional()
     }).refine((span) => span.endPart !== void 0 || span.end > span.start).optional(),
     // Same physical field size as the card reply (CARD_REPLY_MAX_CHARS).
     comment: string().max(4e3),
-    line: number().int().positive(),
+    line: number$1().int().positive(),
     /** Where in the part's picture the note points (`card-note-places.md`). */
     place: notePlaceSchema.optional(),
     /** The running page the note marks, in place of a part of a card. */
@@ -368129,7 +369391,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     by: _enum(["crewmate", "firstmate"]),
     /** The author's reason, written for the captain; absent when it gave none. */
     reason: string().optional(),
-    at: number(),
+    at: number$1(),
     /** The thread's app line, whole, in English for a view that words nothing itself. */
     line: string(),
     /**
@@ -368161,7 +369423,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   });
   const putOffUntilSchema = discriminatedUnion("kind", [
     object({ kind: literal("close"), task: string().min(1).max(64) }),
-    object({ kind: literal("date"), at: number().int().nonnegative() }),
+    object({ kind: literal("date"), at: number$1().int().nonnegative() }),
     object({
       kind: literal("event"),
       integration: string().min(1).max(48),
@@ -368179,7 +369441,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   object({
     action: string().min(1),
     until: putOffUntilSchema,
-    at: number().int().nonnegative(),
+    at: number$1().int().nonnegative(),
     rule: string().min(1).optional(),
     /**
      * The task it belongs to, kept when the captain clicked: the card's own
@@ -368194,7 +369456,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * (`PutOffs.noteRowsOut`, outside report #346). A put-off with it no
      * longer holds the task.
      */
-    moved: number().int().nonnegative().optional(),
+    moved: number$1().int().nonnegative().optional(),
     /** What the captain left on the card, absent when it held nothing (`keptCardDraftSchema`). */
     draft: keptCardDraftSchema.optional()
   });
@@ -368211,11 +369473,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   object({
     sent: _enum(["persistent", "max"]),
     /** The time budget's end (epoch ms). */
-    until: number().int().nonnegative().optional(),
+    until: number$1().int().nonnegative().optional(),
     /** Why the request went at Max. */
     reason: string().max(500).optional()
   });
-  object({ until: number().int().nonnegative() }).nullable();
+  object({ until: number$1().int().nonnegative() }).nullable();
   const planEventSchema = object({
     integration: string().trim().min(1).max(100),
     event: string().trim().min(1).max(100),
@@ -368294,16 +369556,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskId: string().optional(),
     /** The host's words for who made it, as every view shows them. */
     label: string().min(1).max(160),
-    at: number(),
+    at: number$1(),
     reason: string().min(1).max(500),
-    generation: number().int().positive(),
+    generation: number$1().int().positive(),
     previous: requiredActionTextSchema
   });
   object({
     action: string().min(1).max(128),
     source: string().min(1).max(64),
     actionId: string().min(1).max(64),
-    expectedGeneration: number().int().positive(),
+    expectedGeneration: number$1().int().positive(),
     patch: requiredActionTextSchema,
     reason: string().min(1).max(500),
     operationId: string().min(1).max(128),
@@ -368325,12 +369587,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         corrections: array(requiredActionCorrectionSchema).optional()
       })
     ),
-    generation: number().int().positive(),
+    generation: number$1().int().positive(),
     state: _enum(["blocked", "ready", "deferred", "confirmed", "checked", "cancelled"]),
     cardId: string(),
-    presentedGeneration: number().int().nonnegative(),
-    activatedAt: number(),
-    completedAt: number().optional(),
+    presentedGeneration: number$1().int().nonnegative(),
+    activatedAt: number$1(),
+    completedAt: number$1().optional(),
     cancelledReason: string().optional(),
     /**
      * The key of the task that carries on a cancelled step's work: a drop that named it with
@@ -368392,7 +369654,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     id: string().trim().min(1).max(64),
     severity: findingSeveritySchema,
     file: string().trim().min(1).optional(),
-    line: number().int().min(1).optional(),
+    line: number$1().int().min(1).optional(),
     text: string().trim().min(1).max(4e3),
     action: findingActionSchema
   });
@@ -368469,10 +369731,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * imports reach this one; `cardPictures.test.ts` holds the two equal.
      */
     kind: _enum(["mp4", "gif"]),
-    width: number().int().positive(),
-    height: number().int().positive(),
-    durationMs: number().int().positive(),
-    bytes: number().int().positive(),
+    width: number$1().int().positive(),
+    height: number$1().int().positive(),
+    durationMs: number$1().int().positive(),
+    bytes: number$1().int().positive(),
     sha256: string().regex(/^[0-9a-f]{64}$/)
   });
   const cardPictureSchema = strictObject({
@@ -368480,10 +369742,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     sha256: string().regex(/^[0-9a-f]{64}$/).optional(),
     id: string(),
     alt: string(),
-    width: number().int().positive(),
-    height: number().int().positive(),
+    width: number$1().int().positive(),
+    height: number$1().int().positive(),
     /** 0-based, in body order; each lone picture is a group of its own. */
-    group: number().int().nonnegative(),
+    group: number$1().int().nonnegative(),
     /**
      * The demo recording this picture is the poster of, when it sits in a
      * `figure[data-inf-demo]`: the poster's own id is the recording's poster id.
@@ -368498,7 +369760,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       label: string().min(1).max(LIVE_ATTACHMENT_LABEL_MAX),
       taskId: string().min(1).max(64),
       session: string().min(1).max(64),
-      generation: number().int().positive(),
+      generation: number$1().int().positive(),
       handoff: literal(true).optional()
     }),
     strictObject({
@@ -368531,18 +369793,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const CARD_CHANGE_MARKS_MAX = 512;
   const cardChangesSchema = strictObject({
     /** When the version on the stage was written. */
-    at: number(),
+    at: number$1(),
     /** Its parts the captain has not seen. */
-    added: number().int().nonnegative(),
+    added: number$1().int().nonnegative(),
     /** Parts of the version last seen that it no longer has: counted, never drawn. */
-    removed: number().int().nonnegative(),
+    removed: number$1().int().nonnegative(),
     /** More than half its parts are new: the line says Rewritten and nothing is marked. */
     rewritten: boolean(),
     /**
      * Where each new part's opening tag starts in `body`, for its change bar.
      * Empty when rewritten, and on a playable preview, whose own code draws it.
      */
-    marks: array(number().int().nonnegative()).max(CARD_CHANGE_MARKS_MAX)
+    marks: array(number$1().int().nonnegative()).max(CARD_CHANGE_MARKS_MAX)
   });
   _enum(["chrome", "frame"]);
   const CARD_ASKED_KINDS = [
@@ -368554,14 +369816,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "from"
   ];
   const cardAskedSchema = strictObject({
-    at: number(),
+    at: number$1(),
     text: string(),
     kind: _enum(CARD_ASKED_KINDS).optional(),
     choice: string().optional(),
     card: string().optional(),
     cardId: string().optional(),
     key: string().optional(),
-    through: number().int().positive().optional()
+    through: number$1().int().positive().optional()
   });
   strictObject({
     id: string(),
@@ -368570,7 +369832,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     reviewTaskId: string().optional(),
     author: cardAuthorSchema,
     /** Higher shows first in the stack; the task rank orders one priority (`compareStack`). */
-    priority: number(),
+    priority: number$1(),
     title: string(),
     meta: string(),
     /**
@@ -368600,7 +369862,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     afterMerge: afterMergeShownListSchema.optional(),
     actions: array(cardActionSchema),
     status: _enum(["streaming", "ready"]),
-    createdAt: number(),
+    createdAt: number$1(),
     /**
      * The pictures the host verified in the body (card pictures, phase 2;
      * `cards.pictures`): id, alt, size and group, never the bytes. Absent on a
@@ -368704,7 +369966,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * close-out clears it, returning the card to its original place. Host stamp,
      * never an author's; `CardService` is its one writer.
      */
-    sentBackAt: number().int().nonnegative().optional(),
+    sentBackAt: number$1().int().nonnegative().optional(),
     /**
      * The card's current occurrence on the stack and the exact version it
      * carries (the human-supervision capture, docs/card-evidence.md): host
@@ -368790,11 +370052,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const cardMessageWhoSchema = _enum(["captain", "crewmate", "firstmate", "host"]);
   const REVISION_TARGETS_MAX = 512;
   const revisionTargetSchema = strictObject({
-    id: number().int().nonnegative().max(REVISION_TARGETS_MAX + 1),
+    id: number$1().int().nonnegative().max(REVISION_TARGETS_MAX + 1),
     /** The link's words in English, for a reader that words nothing itself. */
     label: string().max(160),
     region: _enum(["body", "title", "buttons", "whole", "preview"]),
-    start: number().int().nonnegative().optional(),
+    start: number$1().int().nonnegative().optional(),
     /**
      * The fact a body link's English was worded from when the app named the
      * place itself - an unheaded change's number, a repeated heading's number,
@@ -368810,7 +370072,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     previousOfferId: string().min(1).max(64),
     released: boolean(),
     targets: array(revisionTargetSchema).max(REVISION_TARGETS_MAX + 2),
-    removed: number().int().nonnegative()
+    removed: number$1().int().nonnegative()
   });
   const revisionShownSchema = strictObject({
     offerId: string().min(1).max(64),
@@ -368836,13 +370098,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     lifecycleId: string().optional(),
     revision: string().optional(),
     /** A required action's generation after the write. */
-    generation: number().int().optional(),
+    generation: number$1().int().optional(),
     contributor: cardContributorSchema,
     /** The thread line it wrote, and the captain message that line ended. */
-    replyId: number().int().optional(),
-    answered: number().int().optional(),
+    replyId: number$1().int().optional(),
+    answered: number$1().int().optional(),
     /** A captain message someone had already answered: the line is a comment. */
-    alreadyAnswered: object({ messageId: number().int(), by: string(), text: string() }).optional(),
+    alreadyAnswered: object({ messageId: number$1().int(), by: string(), text: string() }).optional(),
     /** A closed card's dated note. */
     clarification: literal(true).optional(),
     unchanged: array(string()).optional(),
@@ -368859,11 +370121,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** Who wrote a line on a card that is not theirs (major 15). */
     contributor: cardContributorSchema.optional(),
     /** The captain's message this line answers and ends, by its row id. */
-    answersMessage: number().int().positive().optional(),
+    answersMessage: number$1().int().positive().optional(),
     /** A dated note added after the card closed; it reopens and changes nothing. */
     clarification: literal(true).optional(),
     /** Row id, ascending with `at`; the renderer's key. */
-    id: number(),
+    id: number$1(),
     cardId: string(),
     who: cardMessageWhoSchema,
     /** Prose only - no actions, no script, no figure (captain's Q4 B). */
@@ -368874,7 +370136,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * it words the line in its own language (`thread-line-said.md`).
      */
     said: saidSchema.optional(),
-    at: number(),
+    at: number$1(),
     /**
      * On a captain's reply: the settings and answers the card sent with his
      * words, kept beside them rather than in `text`, so the thread shows what
@@ -368928,7 +370190,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     files: array(cardFileSchema).min(1).optional(),
     ending: strictObject({
       how: _enum(PAST_ENDINGS),
-      at: number(),
+      at: number$1(),
       /** The action the captain (or a script) chose; set when `how` is `chose`. */
       actionId: string().optional(),
       label: string().optional(),
@@ -368949,7 +370211,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const shellBrowserSchema = object({
     taskId: string(),
     session: string(),
-    generation: number().int().positive(),
+    generation: number$1().int().positive(),
     cardId: string(),
     /**
      * The card stays up unanswered, docked beside the page, so what the
@@ -369015,7 +370277,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     reportedLifecycleId: string().max(64).optional()
   });
   const cardDecisionContextSchema = strictObject({
-    at: number(),
+    at: number$1(),
     taskId: string(),
     key: string(),
     kind: string(),
@@ -369028,10 +370290,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       changeLabel: string().optional(),
       headSha: string().optional(),
       checks: string().optional(),
-      checksAt: number().optional(),
+      checksAt: number$1().optional(),
       review: string().optional(),
       reviewSha: string().optional(),
-      reviewedAt: number().optional(),
+      reviewedAt: number$1().optional(),
       settlePending: boolean()
     }).nullable(),
     /** The tasks this one waits on, with their status then. */
@@ -369080,7 +370342,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const cardActionPayloadSchema = strictObject({
     actionId: string(),
     /** Last thread message already present at this interaction, not a later reply. */
-    precedingMessageId: number().int().nonnegative().optional(),
+    precedingMessageId: number$1().int().nonnegative().optional(),
     recognized: boolean(),
     label: string().nullable(),
     labelSaid: saidPartSchema.optional(),
@@ -369107,7 +370369,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     automatic: automaticChoiceRecordSchema.optional()
   });
   strictObject({
-    messageId: number().int(),
+    messageId: number$1().int(),
     who: cardMessageWhoSchema,
     /** Typed control provenance for written answers; words themselves stay with their owner. */
     questions: cardQuestionsSchema.optional(),
@@ -369178,10 +370440,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The project's name; empty for the private collection, which the browser names itself. */
     name: string(),
     private: boolean(),
-    concepts: number().int().nonnegative(),
-    findings: number().int().nonnegative(),
+    concepts: number$1().int().nonnegative(),
+    findings: number$1().int().nonnegative(),
     /** Optional for clients of an older minor. */
-    directions: number().int().nonnegative().optional()
+    directions: number$1().int().nonnegative().optional()
   });
   discriminatedUnion("state", [
     object({ state: literal("ready"), collections: array(knowledgeCollectionSchema) }),
@@ -369200,9 +370462,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     title: string(),
     aliases: array(string()),
     /** Active findings about it. */
-    findings: number().int().nonnegative(),
+    findings: number$1().int().nonnegative(),
     /** Connections it has in the whole collection, drawn or not. */
-    degree: number().int().nonnegative()
+    degree: number$1().int().nonnegative()
   });
   const knowledgeConnectionSchema = discriminatedUnion("kind", [
     object({
@@ -369225,8 +370487,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     })
   ]);
   const graphCountsSchema = object({
-    concepts: number().int().nonnegative(),
-    connections: number().int().nonnegative()
+    concepts: number$1().int().nonnegative(),
+    connections: number$1().int().nonnegative()
   });
   discriminatedUnion("state", [
     object({
@@ -369244,22 +370506,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const knowledgeConceptsArgsSchema = strictObject({
     scope: scopeSchema,
     query: string().max(QUERY_MAX).optional(),
-    page: number().int().min(0).max(1e4).optional()
+    page: number$1().int().min(0).max(1e4).optional()
   });
   const knowledgeConceptRowSchema = object({
     id: string(),
     title: string(),
     aliases: array(string()),
     explanation: string(),
-    findings: number().int().nonnegative()
+    findings: number$1().int().nonnegative()
   });
   discriminatedUnion("state", [
     object({
       state: literal("ready"),
       scope: scopeSchema,
       rows: array(knowledgeConceptRowSchema),
-      total: number().int().nonnegative(),
-      page: number().int().nonnegative()
+      total: number$1().int().nonnegative(),
+      page: number$1().int().nonnegative()
     }),
     unavailableSchema$1
   ]);
@@ -369268,7 +370530,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     scope: scopeSchema,
     query: string().max(QUERY_MAX).optional(),
     filter: knowledgeFindingFilterSchema.optional(),
-    page: number().int().min(0).max(1e4).optional()
+    page: number$1().int().min(0).max(1e4).optional()
   });
   const knowledgeRelationshipSchema = object({
     from: knowledgeNamedSchema,
@@ -369286,16 +370548,16 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     standing: knowledgeStandingSchema,
     attention: knowledgeAttentionSchema,
     /** Sources its current revision cites, and checks that support it with evidence. */
-    sources: number().int().nonnegative(),
-    checks: number().int().nonnegative()
+    sources: number$1().int().nonnegative(),
+    checks: number$1().int().nonnegative()
   });
   discriminatedUnion("state", [
     object({
       state: literal("ready"),
       scope: scopeSchema,
       rows: array(knowledgeFindingRowSchema),
-      total: number().int().nonnegative(),
-      page: number().int().nonnegative()
+      total: number$1().int().nonnegative(),
+      page: number$1().int().nonnegative()
     }),
     unavailableSchema$1
   ]);
@@ -369319,8 +370581,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     scopeName: string(),
     origin: string(),
     authority: _enum(["instruction", "advice"]),
-    revision: number().int().positive(),
-    updatedAt: number(),
+    revision: number$1().int().positive(),
+    updatedAt: number$1(),
     /** Where the captain's words for the current revision were heard; absent when they were not. */
     heard: knowledgeDirectionHeardSchema.optional(),
     /** The task whose finish retires the direction; absent when nothing but a change retires it. */
@@ -369332,33 +370594,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       state: literal("ready"),
       scope: scopeSchema,
       rows: array(knowledgeDirectionRowSchema),
-      total: number().int().nonnegative(),
-      page: number().int().nonnegative()
+      total: number$1().int().nonnegative(),
+      page: number$1().int().nonnegative()
     }),
     unavailableSchema$1
   ]);
   const knowledgeDirectionArgsSchema = strictObject({
     id: string().min(1).max(64),
-    page: number().int().min(0).max(1e4).optional()
+    page: number$1().int().min(0).max(1e4).optional()
   });
   const knowledgeDirectionSchema = knowledgeDirectionRowSchema.extend({
     retired: boolean(),
-    createdAt: number(),
+    createdAt: number$1(),
     history: array(
       object({
-        revision: number().int().positive(),
+        revision: number$1().int().positive(),
         op: _enum(["publish", "revise", "retire"]),
         text: string(),
         origin: string(),
         scope: scopeSchema,
         evidence: string(),
-        at: number(),
+        at: number$1(),
         heard: knowledgeDirectionHeardSchema.optional(),
         until: knowledgeDirectionUntilSchema.optional()
       })
     ),
-    page: number().int().nonnegative(),
-    total: number().int().nonnegative()
+    page: number$1().int().nonnegative(),
+    total: number$1().int().nonnegative()
   });
   discriminatedUnion("state", [
     object({ state: literal("ready"), direction: knowledgeDirectionSchema }),
@@ -369367,7 +370629,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   ]);
   const directionChangeIdSchema = string().regex(/^(d:)?[a-z0-9][a-z0-9-]{0,63}$/);
   const directionChangeReasonSchema = string().min(1).max(400);
-  const directionChangeRevisionSchema = number().int().positive().optional();
+  const directionChangeRevisionSchema = number$1().int().positive().optional();
   const directionChangeUntilSchema = strictObject({ task: string().trim().min(1).max(64), key: string().min(1).optional() }).nullable().optional();
   discriminatedUnion("op", [
     strictObject({
@@ -369413,20 +370675,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const knowledgeEntryArgsSchema = strictObject({
     id: entryIdSchema,
     /** An earlier revision to read instead of the current one. */
-    revision: number().int().positive().optional()
+    revision: number$1().int().positive().optional()
   });
   const knowledgeOriginSchema = discriminatedUnion("kind", [
     object({
       kind: literal("file"),
       path: string(),
-      startLine: number().int(),
-      endLine: number().int(),
+      startLine: number$1().int(),
+      endLine: number$1().int(),
       /** The working copy's commit when it was kept; null when it had none. */
       commit: string().nullable(),
       /** The file differed from that commit when it was kept. */
       dirty: boolean()
     }),
-    object({ kind: literal("report"), key: string(), event: number().int() }),
+    object({ kind: literal("report"), key: string(), event: number$1().int() }),
     object({ kind: literal("quote"), citation: string() }),
     object({
       kind: literal("article"),
@@ -369434,7 +370696,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       title: string(),
       author: string().nullable(),
       published: string().nullable(),
-      retrieved: number()
+      retrieved: number$1()
     })
   ]);
   const knowledgeSourceSchema = object({
@@ -369442,7 +370704,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     origin: knowledgeOriginSchema,
     /** The text kept when it was cited, at most 32 KB. */
     text: string(),
-    capturedAt: number(),
+    capturedAt: number$1(),
     check: object({
       state: _enum(["unchanged", "changed", "missing", "unknown", "kept"]),
       detail: string()
@@ -369451,21 +370713,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const knowledgeCheckSchema = object({
     id: string(),
     /** The finding's revision it checked. */
-    revision: number().int().positive(),
+    revision: number$1().int().positive(),
     verdict: _enum(["supports", "contradicts", "inconclusive"]),
     method: string(),
     conditions: string(),
     /** Who checked it: Firstmate, or a crewmate by its task. */
     by: string(),
-    at: number(),
+    at: number$1(),
     sources: array(knowledgeSourceSchema)
   });
   const knowledgeRevisionSchema = object({
-    revision: number().int().positive(),
+    revision: number$1().int().positive(),
     op: _enum(["publish", "revise", "link", "retire", "restore"]),
     by: string(),
     reason: string(),
-    at: number(),
+    at: number$1(),
     /** A concept's title or a finding's statement, as that revision said it. */
     title: string()
   });
@@ -369476,15 +370738,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** This entry declares it (it contradicts, supersedes or duplicates the other). */
     outgoing: boolean(),
     by: string(),
-    at: number()
+    at: number$1()
   });
   const knowledgeUseSchema = object({
-    revision: number().int().positive(),
+    revision: number$1().int().positive(),
     by: string(),
     /** The task's key, when the use was a task's. */
     task: string().nullable(),
     purpose: string(),
-    at: number()
+    at: number$1()
   });
   const knowledgeEntryConnectionSchema = discriminatedUnion("kind", [
     object({
@@ -369509,8 +370771,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     scope: scopeSchema,
     kind: _enum(["concept", "finding"]),
     /** The revision shown, and the entry's current one. */
-    revision: number().int().positive(),
-    current: number().int().positive(),
+    revision: number$1().int().positive(),
+    current: number$1().int().positive(),
     retired: boolean(),
     /** A concept's title or a finding's statement. */
     title: string(),
@@ -369525,24 +370787,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     standing: knowledgeStandingSchema.nullable(),
     attention: knowledgeAttentionSchema.nullable(),
     author: string(),
-    createdAt: number(),
+    createdAt: number$1(),
     /** When the shown revision was made. */
-    at: number(),
+    at: number$1(),
     /** A concept's connections, claimed and read-together. */
     connections: array(knowledgeEntryConnectionSchema),
     /** A concept's active findings, newest first, at most `KNOWLEDGE_ENTRY_FINDINGS`. */
     findings: array(
       object({ id: string(), statement: string(), standing: knowledgeStandingSchema })
     ),
-    findingsTotal: number().int().nonnegative(),
+    findingsTotal: number$1().int().nonnegative(),
     sources: array(knowledgeSourceSchema),
     checks: array(knowledgeCheckSchema),
     /** Earlier revisions, newest first, at most twenty, and how many older ones are not listed. */
     revisions: array(knowledgeRevisionSchema),
-    olderRevisions: number().int().nonnegative(),
+    olderRevisions: number$1().int().nonnegative(),
     relations: array(knowledgeRelationSchema),
     uses: object({
-      count: number().int().nonnegative(),
+      count: number$1().int().nonnegative(),
       recent: array(knowledgeUseSchema)
     })
   });
@@ -369563,7 +370825,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     scope: scopeSchema,
     /** A concept's title or a finding's statement, as its current revision says it. */
     title: string(),
-    revision: number().int().positive(),
+    revision: number$1().int().positive(),
     retired: boolean(),
     /** A finding's standing now; null for a concept. */
     standing: knowledgeStandingSchema.nullable()
@@ -369578,22 +370840,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     kind: _enum(["concept", "finding"]),
     scope: scopeSchema,
     /** The revision the work used, and what it said then. */
-    revision: number().int().positive(),
+    revision: number$1().int().positive(),
     title: string(),
-    current: number().int().positive(),
+    current: number$1().int().positive(),
     currentTitle: string(),
     retired: boolean(),
     /** A finding's standing now; null for a concept. */
     standing: knowledgeStandingSchema.nullable(),
     /** Why the work relied on it, in its own words. */
     purpose: string(),
-    at: number()
+    at: number$1()
   });
   discriminatedUnion("state", [
     object({
       state: literal("ready"),
       uses: array(knowledgeTaskUseSchema),
-      total: number().int().nonnegative()
+      total: number$1().int().nonnegative()
     }),
     unavailableSchema$1
   ]);
@@ -369606,6 +370868,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const LOCALHOST_SUFFIX = ".localhost";
   const TASK_KEY_IN_TEXT = "(?<![A-Za-z0-9_-])[A-Z0-9]{2,4}-[0-9]{1,9}(?![A-Za-z0-9_-])";
   const TASK_KEY_EXACT = /^[A-Z0-9]{2,4}-[0-9]{1,9}$/;
+  const ID_MAX = 256;
+  const text = string().max(ID_MAX);
+  const number = number$1().finite();
+  const constrainNumber = union([
+    number,
+    object({
+      exact: number.optional(),
+      ideal: number.optional(),
+      min: number.optional(),
+      max: number.optional()
+    })
+  ]);
+  const texts = union([text, array(text).max(16)]);
+  const constrainText = union([
+    texts,
+    object({ exact: texts.optional(), ideal: texts.optional() })
+  ]);
+  const constrainBoolean = union([
+    boolean(),
+    object({ exact: boolean().optional(), ideal: boolean().optional() })
+  ]);
+  const constraintSet = {
+    width: constrainNumber.optional(),
+    height: constrainNumber.optional(),
+    aspectRatio: constrainNumber.optional(),
+    frameRate: constrainNumber.optional(),
+    facingMode: constrainText.optional(),
+    resizeMode: constrainText.optional(),
+    deviceId: constrainText.optional(),
+    groupId: constrainText.optional(),
+    sampleRate: constrainNumber.optional(),
+    sampleSize: constrainNumber.optional(),
+    channelCount: constrainNumber.optional(),
+    latency: constrainNumber.optional(),
+    echoCancellation: constrainBoolean.optional(),
+    noiseSuppression: constrainBoolean.optional(),
+    autoGainControl: constrainBoolean.optional()
+  };
+  const CAPTURE_CONSTRAINT_NAMES = Object.keys(
+    constraintSet
+  );
+  const captureConstraintSetSchema = object(constraintSet);
+  const captureConstraintsSchema = object({
+    ...constraintSet,
+    advanced: array(captureConstraintSetSchema).max(16).optional()
+  });
+  const trackId = number$1().int().positive();
+  const captureAskSchema = discriminatedUnion("op", [
+    object({
+      op: literal("open"),
+      camera: captureConstraintsSchema.optional(),
+      microphone: captureConstraintsSchema.optional()
+    }),
+    object({ op: literal("devices") }),
+    object({
+      op: literal("constrain"),
+      track: trackId,
+      constraints: captureConstraintsSchema
+    })
+  ]);
+  discriminatedUnion("type", [
+    object({ type: literal("taken"), track: trackId }),
+    object({ type: literal("stop"), track: trackId })
+  ]);
   const NET_METHODS = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"];
   const NET_BOUNDS = { responseMaxBytes: 1048576 };
   const HEADER_NAME = /^[A-Za-z0-9-]{1,64}$/;
@@ -369644,7 +370970,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   discriminatedUnion("ok", [
     object({
       ok: literal(true),
-      status: number().int().min(100).max(599),
+      status: number$1().int().min(100).max(599),
       headers: record(string(), string()),
       /** Text, bounded by NET_BOUNDS.responseMaxBytes at the executor. */
       body: string().max(NET_BOUNDS.responseMaxBytes)
@@ -369759,7 +371085,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const PICTURE_STRIP_SHOWN = 6;
   const AS_BUILT_WORDS = "As built";
   const DEFAULT_WORDS = "Default";
-  const correlationId = number().int().positive().max(Number.MAX_SAFE_INTEGER);
+  const correlationId = number$1().int().positive().max(Number.MAX_SAFE_INTEGER);
   const fmMarker = literal(FRAME_BRIDGE_VERSION);
   const FRAME_STORE_OPS = ["get", "set", "delete", "list"];
   const FRAME_STORE_KEY_MAX = 128;
@@ -369795,27 +371121,29 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     // A card's own binary file by the address its body names
     // (docs/card-authoring.md, "Code and binary files by reference"): the host
     // answers its bytes as an ArrayBuffer.
-    object({ verb: literal("bytes"), src: string().min(1).max(FRAME_DATA_SRC_MAX) })
+    object({ verb: literal("bytes"), src: string().min(1).max(FRAME_DATA_SRC_MAX) }),
+    // The card's own code called the web's camera or microphone (./frameCaptureScript.ts).
+    object({ verb: literal("capture"), ask: captureAskSchema })
   ]);
   const framePictureSchema = object({
     src: string().min(1).max(FRAME_PICTURE_SRC_MAX),
     alt: string().max(FRAME_PICTURE_ALT_MAX),
-    width: number().int().nonnegative(),
-    height: number().int().nonnegative(),
+    width: number$1().int().nonnegative(),
+    height: number$1().int().nonnegative(),
     /**
      * Where the part the picture is in starts in the body (`data-inf-target`), when the host marked
      * the body's parts: what a place marked in the viewer is a note on.
      */
-    part: number().int().nonnegative().optional(),
+    part: number$1().int().nonnegative().optional(),
     /** Which of that part's pictures this is, counted from 1; absent when the picture is the part. */
-    of: number().int().positive().optional(),
+    of: number$1().int().positive().optional(),
     /**
      * What the card calls the picture's place: the header cell above its table column, else the
      * nearest heading before it (INF-7148). Absent when the card names neither.
      */
     where: string().min(1).max(FRAME_PICTURE_WHERE_MAX).optional()
   });
-  const answerCount = number().int().nonnegative().max(CARD_MAX_ANSWERS);
+  const answerCount = number$1().int().nonnegative().max(CARD_MAX_ANSWERS);
   const frameAnswerSchema = cardAnswerSchema.extend({
     written: string().min(1).max(CARD_WRITTEN_MAX).optional()
   });
@@ -369833,19 +371161,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const FRAME_TASK_GESTURES = ["rest", "leave", "open"];
   const FRAME_TASK_KEY_PARTS = ["project", "number"];
   const frameBoxSchema = object({
-    top: number().finite(),
-    right: number().finite(),
-    bottom: number().finite(),
-    left: number().finite()
+    top: number$1().finite(),
+    right: number$1().finite(),
+    bottom: number$1().finite(),
+    left: number$1().finite()
   });
   const frameAnnotationTargetSchema = object({
-    start: number().int().nonnegative(),
+    start: number$1().int().nonnegative(),
     kind: string().min(1).max(32),
     excerpt: string().max(240),
     span: object({
-      start: number().int().nonnegative(),
-      end: number().int().nonnegative(),
-      endPart: number().int().nonnegative().optional()
+      start: number$1().int().nonnegative(),
+      end: number$1().int().nonnegative(),
+      endPart: number$1().int().nonnegative().optional()
     }).refine((s) => s.endPart !== void 0 || s.end > s.start).optional()
   });
   const frameMessageSchema = discriminatedUnion("type", [
@@ -369867,10 +371195,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       fm: fmMarker,
       type: literal("visual-moved"),
       document: string(),
-      top: number().finite().nonnegative().max(1e6),
-      height: number().finite().nonnegative().max(1e6),
+      top: number$1().finite().nonnegative().max(1e6),
+      height: number$1().finite().nonnegative().max(1e6),
       mode: _enum(["cursor", "visual"]).optional(),
-      options: number().int().nonnegative().max(9).optional(),
+      options: number$1().int().nonnegative().max(9).optional(),
       field: boolean().optional(),
       focus: _enum(["frame", "buttons", "card"]).optional(),
       carry: boolean().optional()
@@ -369883,10 +371211,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       document: string(),
       seq: correlationId,
       offerId: string().min(1).max(64),
-      top: number().finite().nonnegative().max(1e6).optional(),
-      height: number().finite().nonnegative().max(1e6).optional(),
+      top: number$1().finite().nonnegative().max(1e6).optional(),
+      height: number$1().finite().nonnegative().max(1e6).optional(),
       /** The pictures the revealed part's picture opens with, when the host asked for them (`picture`). */
-      index: number().int().nonnegative().optional(),
+      index: number$1().int().nonnegative().optional(),
       pictures: array(framePictureSchema).min(1).max(FRAME_MAX_PICTURES).optional()
     }),
     /**
@@ -369901,8 +371229,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       type: literal("questioned"),
       document: string(),
       seq: correlationId.optional(),
-      top: number().finite().nonnegative().max(1e6).optional(),
-      height: number().finite().nonnegative().max(1e6).optional(),
+      top: number$1().finite().nonnegative().max(1e6).optional(),
+      height: number$1().finite().nonnegative().max(1e6).optional(),
       end: boolean().optional()
     }),
     /**
@@ -369927,8 +371255,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       seq: correlationId,
       /** The `find-mark` this answers, so a late answer never stands for a newer one. */
       mark: correlationId,
-      top: number().finite().nonnegative().max(1e6).optional(),
-      height: number().finite().nonnegative().max(1e6).optional()
+      top: number$1().finite().nonnegative().max(1e6).optional(),
+      height: number$1().finite().nonnegative().max(1e6).optional()
     }),
     object({
       fm: fmMarker,
@@ -369940,15 +371268,15 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({
       fm: fmMarker,
       type: literal("resize"),
-      height: number().finite().nonnegative(),
+      height: number$1().finite().nonnegative(),
       document: string().optional(),
-      width: number().finite().nonnegative().optional(),
+      width: number$1().finite().nonnegative().optional(),
       initialized: boolean().optional(),
       live: boolean().optional(),
       /** A held page's drawing: its scripts and animations wait for `activate`. */
       held: boolean().optional(),
       /** The width a card's facts take on one line; absent for facts that need lines of their own. */
-      line: number().finite().nonnegative().optional()
+      line: number$1().finite().nonnegative().optional()
     }),
     object({
       fm: fmMarker,
@@ -369976,7 +371304,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({
       fm: fmMarker,
       type: literal("image"),
-      index: number().int().nonnegative(),
+      index: number$1().int().nonnegative(),
       pictures: array(framePictureSchema).min(1).max(FRAME_MAX_PICTURES),
       /**
        * The body's own script asked for this drawing (`inf.picture`), rather
@@ -369992,8 +371320,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({
       fm: fmMarker,
       type: literal("expand"),
-      index: number().int().nonnegative(),
-      state: string().refine((text) => new TextEncoder().encode(text).length <= FRAME_EXPAND_STATE_MAX)
+      index: number$1().int().nonnegative(),
+      state: string().refine((text2) => new TextEncoder().encode(text2).length <= FRAME_EXPAND_STATE_MAX)
     }),
     object({
       fm: fmMarker,
@@ -370003,7 +371331,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       poster: framePictureSchema,
       caption: string().max(FRAME_DEMO_CAPTION_MAX),
       /** The length the host wrote on the figure; the player reads the real one. */
-      durationMs: number().int().nonnegative(),
+      durationMs: number$1().int().nonnegative(),
       /** The Play button (true) or the poster (false), which opens it paused. */
       play: boolean(),
       /** The host's mark that the recording keeps a sound track; absent from an older frame, silent. */
@@ -370017,7 +371345,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       src: string().min(1).max(FRAME_DEMO_SRC_MAX),
       caption: string().max(FRAME_DEMO_CAPTION_MAX),
       /** The length the host wrote on the figure; the strip reads the real one. */
-      durationMs: number().int().nonnegative()
+      durationMs: number$1().int().nonnegative()
     }),
     /** A press on a `data-inf-log` line: a kept proof log, for the log reader (docs/card-authoring.md "Proof logs"). */
     object({
@@ -370027,7 +371355,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       src: string().min(1).max(FRAME_LOG_SRC_MAX),
       name: string().max(FRAME_LOG_NAME_MAX),
       /** The size the host wrote on the line; the reader shows what it reads. */
-      bytes: number().int().nonnegative()
+      bytes: number$1().int().nonnegative()
     }),
     object({ fm: fmMarker, type: literal("interaction"), document: string() }),
     /** The frame's own window gained or lost the window's focus. */
@@ -370241,6 +371569,253 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   var annotationStyle = document.createElement('style');
   annotationStyle.textContent = 'body:has([data-inf-target]){padding-block:var(--space-1)}[data-inf-point-lit]{background:var(--accent-dim)!important;border-radius:var(--radius-xs);box-shadow:0 0 0 3px var(--accent-dim),0 0 0 4px var(--line-2)}[data-inf-point-queued]:not(tr),tr[data-inf-point-queued]>:first-child{position:relative}[data-inf-point-queued]:not(tr)::before,tr[data-inf-point-queued]>:first-child::before{content:"";position:absolute;inset-inline-start:calc(-1 * var(--space-1));top:2px;bottom:2px;width:2px;background:var(--accent);pointer-events:none}img[data-inf-point-queued]{box-shadow:calc(-2px - var(--radius-s)) 0 0 calc(-1 * var(--radius-s)) var(--accent)}img[data-inf-point-queued]:dir(rtl){box-shadow:calc(2px + var(--radius-s)) 0 0 calc(-1 * var(--radius-s)) var(--accent)}::highlight(inf-point),::highlight(inf-point-reveal){background:var(--accent-dim);text-decoration:underline;text-decoration-color:var(--accent)}::highlight(inf-point-queued){text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px}';
   document.head.appendChild(annotationStyle);
+`;
+  const FRAME_CAPTURE_SCRIPT = `  var capture = { tracks: new WeakMap(), asked: [], permissions: { camera: "prompt", microphone: "prompt" } };
+  var CONSTRAINT_NAMES = ${JSON.stringify(CAPTURE_CONSTRAINT_NAMES)};
+  function plainConstraint(value) {
+    if (value === null || typeof value !== "object") return value;
+    if (Array.isArray(value)) return value.map(String);
+    var plain = {};
+    ["exact", "ideal", "min", "max"].forEach(function (name) {
+      if (value[name] !== undefined) plain[name] = Array.isArray(value[name]) ? value[name].map(String) : value[name];
+    });
+    return plain;
+  }
+  function plainConstraints(value) {
+    var plain = {};
+    if (value === null || typeof value !== "object") return plain;
+    CONSTRAINT_NAMES.forEach(function (name) {
+      if (value[name] !== undefined && value[name] !== null) plain[name] = plainConstraint(value[name]);
+    });
+    if (Array.isArray(value.advanced)) {
+      plain.advanced = value.advanced.map(function (set) {
+        var one = plainConstraints(set);
+        delete one.advanced;
+        return one;
+      });
+    }
+    return plain;
+  }
+  function copied(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+  function captureRefused(answer) {
+    if (answer.name === "OverconstrainedError" && typeof OverconstrainedError === "function")
+      return new OverconstrainedError(answer.constraint || "", answer.message);
+    return new DOMException(answer.message, answer.name);
+  }
+  // An ask the host cannot read is the card's own mistake; any other refusal of the bridge's, such as too many asks at once, reads as the standard's.
+  function askCapture(payload) {
+    return request("capture", { ask: payload }).then(function (answer) {
+      if (answer.ok) return answer;
+      throw captureRefused(answer);
+    }, function (error) {
+      throw error.code === "bad_request" ? new TypeError(error.message) : new DOMException(error.message, "NotAllowedError");
+    });
+  }
+  function sayTrack(source, type) {
+    source.copies.slice().forEach(function (track) { track.dispatchEvent(new Event(type)); });
+  }
+  // Silence stands in for a microphone something else has, so a recorder and an audio graph keep their time.
+  function writeSilence(source) {
+    var now = performance.now();
+    var frames = Math.floor((now - source.silentSince) * source.rate / 1000);
+    if (frames <= 0) return;
+    source.silentSince += frames * 1000 / source.rate;
+    writeSound(source, new Float32Array(frames), 1, source.rate, source.next);
+  }
+  function writeSound(source, samples, channels, rate, at) {
+    var frames = samples.length / channels;
+    var from = Math.max(at, source.next);
+    source.next = from + Math.round(frames * 1000000 / rate);
+    source.rate = rate;
+    return source.writer.write(new AudioData({
+      format: "f32-planar", sampleRate: rate, numberOfFrames: frames, numberOfChannels: channels, timestamp: from, data: samples
+    }));
+  }
+  function setMuted(source, muted) {
+    if (source.muted === muted) return;
+    source.muted = muted;
+    clearInterval(source.silence);
+    if (muted && source.kind === "microphone") {
+      source.silentSince = performance.now();
+      source.silence = setInterval(function () { writeSilence(source); }, 50);
+    }
+  }
+  function endSource(source) {
+    clearInterval(source.silence);
+    delete source.stream.sources[source.id];
+    if (!Object.keys(source.stream.sources).length) source.stream.port.close();
+  }
+  function heardCapture(stream, data) {
+    var source = stream.sources[data.track];
+    if (!source) {
+      if (data.picture) data.picture.close();
+      return;
+    }
+    var taken = function () { stream.port.postMessage({ type: "taken", track: source.id }); };
+    if (data.type === "picture") {
+      // Chromium drops a picture stamped no later than the one before it, as after a change of camera.
+      source.next = Math.max(data.at, source.next + 1);
+      var frame = new VideoFrame(data.picture, { timestamp: source.next });
+      data.picture.close();
+      source.writer.write(frame).then(taken, taken);
+    } else if (data.type === "sound") {
+      writeSound(source, data.samples, data.channels, data.rate, data.at).then(taken, taken);
+    } else if (data.type === "mute") {
+      setMuted(source, true);
+      sayTrack(source, "mute");
+    } else if (data.type === "unmute" || data.type === "facts") {
+      source.facts = { label: data.label, settings: data.settings, capabilities: data.capabilities };
+      if (data.type === "unmute" && source.muted) {
+        setMuted(source, false);
+        sayTrack(source, "unmute");
+      }
+    } else if (data.type === "end") {
+      endSource(source);
+      // Closing the writer ends the track and fires its own ended event.
+      source.writer.close().catch(function () {});
+    }
+  }
+  function openedStream(answer, asked) {
+    var stream = { port: answer.port, sources: {} };
+    var tracks = answer.tracks.map(function (track) {
+      var generator = new MediaStreamTrackGenerator({ kind: track.kind === "camera" ? "video" : "audio" });
+      var source = {
+        id: track.id, kind: track.kind, stream: stream, writer: generator.writable.getWriter(),
+        facts: { label: track.label, settings: track.settings, capabilities: track.capabilities },
+        constraints: asked[track.kind], copies: [generator], muted: false, silence: 0, silentSince: 0, next: 0, rate: 48000
+      };
+      Object.setPrototypeOf(generator, MediaStreamTrack.prototype);
+      capture.tracks.set(generator, source);
+      stream.sources[track.id] = source;
+      setMuted(source, track.muted);
+      return generator;
+    });
+    answer.port.onmessage = function (event) { heardCapture(stream, event.data); };
+    return new MediaStream(tracks);
+  }
+  function setPermissions(next) {
+    var before = capture.permissions;
+    capture.permissions = next;
+    capture.asked.slice().forEach(function (entry) {
+      if (before[entry.name] !== next[entry.name]) entry.status.dispatchEvent(new Event("change"));
+    });
+  }
+  function devicesChanged() {
+    if (caps.capture && navigator.mediaDevices) navigator.mediaDevices.dispatchEvent(new Event("devicechange"));
+  }
+  (function () {
+    if (typeof MediaDevices !== "function" || typeof MediaStreamTrackGenerator !== "function") return;
+    var call = Reflect.apply;
+    function method(owner, name, make) {
+      var own = Object.getOwnPropertyDescriptor(owner, name);
+      if (!own || typeof own.value !== "function") return;
+      var made = make(own.value);
+      Object.defineProperty(made, "name", { value: name, configurable: true });
+      Object.defineProperty(owner, name, { value: made, writable: true, enumerable: own.enumerable, configurable: true });
+    }
+    function getter(owner, name, read) {
+      var own = Object.getOwnPropertyDescriptor(owner, name);
+      if (!own || !own.get) return;
+      Object.defineProperty(owner, name, {
+        get: function () {
+          var source = capture.tracks.get(this);
+          return source ? read(source) : call(own.get, this, []);
+        },
+        set: own.set, enumerable: own.enumerable, configurable: true
+      });
+    }
+    function trackMethod(name, answer) {
+      method(MediaStreamTrack.prototype, name, function (own) {
+        return function () {
+          var source = capture.tracks.get(this);
+          return source ? answer(source, this, arguments, own) : call(own, this, arguments);
+        };
+      });
+    }
+    method(MediaDevices.prototype, "getUserMedia", function () {
+      return function getUserMedia(constraints) {
+        var payload = { op: "open" };
+        var asked = {};
+        try {
+          if (constraints && constraints.video) asked.camera = plainConstraints(constraints.video);
+          if (constraints && constraints.audio) asked.microphone = plainConstraints(constraints.audio);
+          if (!asked.camera && !asked.microphone)
+            throw new TypeError("Failed to execute 'getUserMedia' on 'MediaDevices': At least one of audio and video must be requested");
+        } catch (error) {
+          return Promise.reject(error);
+        }
+        // The browser's own call answers a frame like this one with a SecurityError, which no website is given.
+        if (!caps.capture) return Promise.reject(new DOMException("Permission denied", "NotAllowedError"));
+        if (asked.camera) payload.camera = asked.camera;
+        if (asked.microphone) payload.microphone = asked.microphone;
+        return askCapture(payload).then(function (answer) { return openedStream(answer, asked); });
+      };
+    });
+    method(MediaDevices.prototype, "enumerateDevices", function (own) {
+      return function enumerateDevices() {
+        if (!caps.capture) return call(own, this, arguments);
+        return askCapture({ op: "devices" }).then(function (answer) {
+          return answer.devices.map(function (device) {
+            var info = Object.create(InputDeviceInfo.prototype);
+            Object.keys(device).forEach(function (name) {
+              Object.defineProperty(info, name, { value: device[name], enumerable: true });
+            });
+            Object.defineProperty(info, "toJSON", { value: function () { return copied(device); } });
+            return info;
+          });
+        });
+      };
+    });
+    method(Permissions.prototype, "query", function (own) {
+      return function query(descriptor) {
+        var name = descriptor && descriptor.name;
+        var asked = call(own, this, arguments);
+        if (!caps.capture || (name !== "camera" && name !== "microphone")) return asked;
+        return asked.then(function (status) {
+          Object.defineProperty(status, "state", { get: function () { return capture.permissions[name]; }, enumerable: true });
+          capture.asked.push({ name: name, status: status });
+          return status;
+        });
+      };
+    });
+    getter(MediaStreamTrack.prototype, "label", function (source) { return source.facts.label; });
+    getter(MediaStreamTrack.prototype, "muted", function (source) { return source.muted; });
+    trackMethod("getSettings", function (source) { return copied(source.facts.settings); });
+    trackMethod("getCapabilities", function (source) { return copied(source.facts.capabilities); });
+    trackMethod("getConstraints", function (source) { return copied(source.constraints); });
+    trackMethod("applyConstraints", function (source, track, args) {
+      if (track.readyState === "ended") return Promise.resolve();
+      var constraints = plainConstraints(args[0]);
+      return askCapture({ op: "constrain", track: source.id, constraints: constraints }).then(function (answer) {
+        source.constraints = constraints;
+        source.facts = answer.facts;
+      });
+    });
+    trackMethod("stop", function (source, track, args, own) {
+      call(own, track, []);
+      source.copies = source.copies.filter(function (copy) { return copy !== track; });
+      if (source.copies.length || !source.stream.sources[source.id]) return;
+      source.stream.port.postMessage({ type: "stop", track: source.id });
+      endSource(source);
+    });
+    trackMethod("clone", function (source, track, args, own) {
+      var copy = call(own, track, []);
+      Object.setPrototypeOf(copy, MediaStreamTrack.prototype);
+      capture.tracks.set(copy, source);
+      if (copy.readyState === "live") source.copies.push(copy);
+      return copy;
+    });
+    // The browser's own clone copies each track without calling the track's clone above.
+    method(MediaStream.prototype, "clone", function (own) {
+      return function clone() {
+        var tracks = this.getTracks();
+        if (!tracks.some(function (track) { return capture.tracks.has(track); })) return call(own, this, arguments);
+        return new MediaStream(tracks.map(function (track) { return track.clone(); }));
+      };
+    });
+  })();
 `;
   const FRAME_COMPARE_SCALE = `function compareScale(before, after, room, maxHeight) {
     var shape = after.w / after.h;
@@ -374070,7 +375645,7 @@ ${FRAME_PRIVATE_FINDER}
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
   var addresses = { on: false };
-  var caps = { pictures: false, escape: false, expand: false, sound: false };
+  var caps = { pictures: false, escape: false, expand: false, sound: false, capture: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
   // A hook in another spelling of the app's code names - Firstmate 3000's
@@ -374265,7 +375840,17 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       post(message);
     });
   }
+${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sender gone since has no source, and counts as another's.
+  function ownWindow(source) {
+    for (var at = source; at; at = at.parent) {
+      if (at === window) return true;
+      if (at === at.parent) return false;
+    }
+    return false;
+  }
   window.addEventListener("message", function (event) {
+    // Another card or a panel wrote to this document: nothing in it may hear that, so this listens in the capture phase, ahead of the document's own (docs/live-prototype-security.md, "Camera and microphone").
+    if (event.isTrusted && event.source !== parent && !ownWindow(event.source)) event.stopImmediatePropagation();
     if (event.source !== parent) return;
     var data = event.data;
     if (!data || data.fm !== VERSION || typeof data.type !== "string") return;
@@ -374313,6 +375898,10 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         subscription.value = receiveReadValue(subscription.value, data);
         subscription.onValue(subscription.value);
       }
+    } else if (data.type === "capture") {
+      if (data.document !== documentId) return;
+      if (data.permissions) setPermissions(data.permissions);
+      if (data.devicesChanged === true) devicesChanged();
     } else if (data.type === "ping") {
       post({ type: "pong", seq: data.seq });
     } else if (data.type === "state") {
@@ -374361,6 +375950,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       caps.escape = data.escape === true;
       caps.expand = data.expand === true;
       caps.sound = data.sound === true;
+      caps.capture = data.capture === true;
       addresses.on = data.addresses === true;
       if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", tagPictures, { once: true });
       else tagPictures();
@@ -374497,7 +376087,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       // The window's choice on personal details rides with its look (FRAME_PRIVATE_SCRIPT).
       privateSet(data.private);
     }
-  });
+  }, true);
   var fm = {
     version: VERSION,
     get theme() { return theme; },
@@ -374887,7 +376477,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-IBeE8e+xoUQ2wwVB/cXMPYKA7OpPbx2qLTfCBXoK1m0=";
+  const FRAME_BRIDGE_SHA256 = "sha256-7fP+oFxj4UmtsTQ4IMHz5wgVIn3juI9GA9FbpXTTsXY=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -374916,7 +376506,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       act: _enum(["unvote", "why", "name"]),
       name: voteWordSchema.min(1),
       part: strictObject({
-        start: number().int().nonnegative(),
+        start: number$1().int().nonnegative(),
         kind: literal("question"),
         excerpt: voteWordSchema
       }).optional()
@@ -374947,20 +376537,20 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The type the bytes say, which the frame is served the file as. */
     type: string().min(1).max(64),
     name: string().min(1).max(255),
-    bytes: number().int().positive()
+    bytes: number$1().int().positive()
   });
   const FILE_VIEW_REFUSALS = ["not-viewable", "too-large", "unreadable"];
   union([
     fileViewSchema,
     strictObject({ refused: _enum(FILE_VIEW_REFUSALS) })
   ]);
-  const finite = number().finite();
+  const finite = number$1().finite();
   discriminatedUnion("type", [
     strictObject({ type: literal("ready") }),
     strictObject({
       type: literal("pages"),
-      page: number().int().positive(),
-      pages: number().int().positive(),
+      page: number$1().int().positive(),
+      pages: number$1().int().positive(),
       /** The drawn size against the page's own, 1 for its size in points. */
       zoom: finite.positive(),
       fitted: boolean()
@@ -374976,8 +376566,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     strictObject({
       type: literal("picture"),
-      width: number().int().positive(),
-      height: number().int().positive()
+      width: number$1().int().positive(),
+      height: number$1().int().positive()
     }),
     strictObject({ type: literal("failed") }),
     strictObject({
@@ -375027,7 +376617,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const FRAME_TITLE_MAX = 120;
   function withoutClosingTag(tag) {
     const closing = new RegExp(`</${tag}`, "i");
-    return (text) => !closing.test(text);
+    return (text2) => !closing.test(text2);
   }
   const frameTemplateSchema = strictObject({
     /** Body markup. Scripts inside it never run: only `script` is hash-pinned. */
@@ -375167,8 +376757,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   function frameFontUrl(file) {
     return `${APP_FRAME_SCHEME}://fonts/${file}`;
   }
-  function escapeAttribute(text) {
-    return text.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
+  function escapeAttribute(text2) {
+    return text2.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
   }
   const FRAME_LOCALE_ATTRIBUTE = "data-locale";
   function languageAttributes(language2 = currentLanguage()) {
@@ -375218,7 +376808,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   ];
   const PANEL_DRAFT_ACTION = "point.draft";
   const PANEL_OPEN_SETTINGS_ACTION = "point.openSettings";
-  const panelDraftSchema = string().max(PANEL_DRAFT_MAX).refine((text) => text.trim().length > 0 && !/[\r\n]/.test(text));
+  const panelDraftSchema = string().max(PANEL_DRAFT_MAX).refine((text2) => text2.trim().length > 0 && !/[\r\n]/.test(text2));
   const PANEL_LINE_PEEK_ACTION = "point.peekLine";
   const PANEL_KEPT_FILE_ID = /^[0-9a-f]{32}$/;
   const SETTINGS_SECTION_NAMES = {
@@ -375252,6 +376842,92 @@ ${FRAME_KEYBOARD_SCRIPT}
       line: `Open Settings in the captain's window on a section when they ask to see it: section is one of ${Object.keys(SETTINGS_SECTION_NAMES).join(", ")} (subscriptions is Intelligence; observe only on a build that has it). A window that does not offer that section opens nothing. item opens one thing there: a project's or repository's id in projects, a computer's id in devices, a page in secrets (decisions, phone, history, copy), an automation's id, or kept:<id> for a kept job, in automation, or reader:<account id> in subscriptions for that account's allowance reader sheet, or a row an open effect's item names, such as inbox in integrations, with its control ringed. It changes nothing; every control there stays the captain's.`
     }
   });
+  const REQUEST_NEEDS = {
+    action: "press",
+    // A read's words and the store's keys go to the first mate's computer.
+    subscribe: "press",
+    store: "press",
+    fetch: "press",
+    unsubscribe: "none",
+    // Each answers only a file the body names.
+    data: "none",
+    bytes: "none",
+    capture: "none"
+  };
+  const MESSAGE_NEEDS = {
+    // The card's unsent answers are kept on the first mate's computer and shown on the person's others.
+    answers: "held",
+    draft: "press",
+    copy: "press",
+    link: "address",
+    // Pictures, words and state another part of this window draws; what leaves from there is the person's own press.
+    annotate: "none",
+    image: "none",
+    expand: "none",
+    // Each names one of the body's own kept files, task keys or knowledge entries, checked against the body.
+    demo: "none",
+    sound: "none",
+    log: "none",
+    task: "none",
+    entry: "none",
+    // A key the main process saw the person press.
+    key: "none",
+    send: "none",
+    // Where the document stands: sizes, places and yes or no.
+    ready: "none",
+    resize: "none",
+    pong: "none",
+    interaction: "none",
+    focused: "none",
+    pressed: "none",
+    typing: "none",
+    asking: "none",
+    escape: "none",
+    "private-shown": "none",
+    "private-hide": "none",
+    "point-exit": "none",
+    "visual-exit": "none",
+    "visual-moved": "none",
+    "selection-cleared": "none",
+    "pointer-down": "none",
+    revealed: "none",
+    questioned: "none",
+    found: "none",
+    // Words the window searches for the person's own find.
+    "find-text": "none"
+  };
+  const requestNeeds = (verb) => REQUEST_NEEDS[verb];
+  const messageNeeds = (type) => MESSAGE_NEEDS[type];
+  const NO_CAPTURE = "this frame has no camera or microphone";
+  const HELD_REQUEST = (
+    // i18n-exempt: not shown (an error for the card's code)
+    "this card has used the camera or microphone, so it sends only on the person's own press in it, once a press"
+  );
+  async function captureAnswer(capture, ask2, stillThere) {
+    if (!capture) return { refused: NO_CAPTURE };
+    try {
+      const answer = await capture.ask(ask2);
+      const port = "port" in answer ? answer.port : void 0;
+      if (!stillThere()) port?.close();
+      return { answer, transfer: port ? [port] : [] };
+    } catch (caught) {
+      return { refused: caught instanceof Error ? caught.message : String(caught) };
+    }
+  }
+  function heldMessage(spec, message, asked) {
+    if (message.type === "request") return null;
+    const needs = messageNeeds(message.type);
+    if (needs === "none" || asked) return null;
+    return spec.holdSends?.(needs, message.type === "link" ? message.href : void 0) ?? null;
+  }
+  function heldRequest(spec, verb) {
+    const needs = requestNeeds(verb);
+    return needs === "none" ? null : spec.holdSends?.(needs) ?? null;
+  }
+  function onceAllowed(held, run) {
+    if (held) void held.then(run);
+    else run(true);
+  }
   function noteFrameLink(href, what) {
     console.info(`[infinitary] link ${href}: ${what}`);
   }
@@ -375261,6 +376937,17 @@ ${FRAME_KEYBOARD_SCRIPT}
     const href = "href" in data ? data.href : void 0;
     const shown = typeof href === "string" ? href.slice(0, 2048) : JSON.stringify(href ?? null);
     noteFrameLink(shown, `not opened, ${why}`);
+  }
+  function questionsOf(message) {
+    if (message.questions === void 0) {
+      return message.questionsGap ? { questionsGap: message.questionsGap } : {};
+    }
+    const questions = cardQuestionsSchema.safeParse(message.questions);
+    if (!questions.success) return { questionsGap: "invalid" };
+    if (cardQuestionsBytes(questions.data) > CARD_QUESTIONS_MAX_BYTES) {
+      return { questionsGap: "too-large" };
+    }
+    return { questions: questions.data };
   }
   en().localeError;
   const planItemStateSchema = _enum(["done", "current", "next", "skipped"]);
@@ -375272,10 +376959,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     state: planItemStateSchema
   });
   array(planItemSchema).min(1);
-  const taskPlanItemSchema = planItemSchema.extend({ since: number() });
+  const taskPlanItemSchema = planItemSchema.extend({ since: number$1() });
   const taskPlanSchema = object({
     items: array(taskPlanItemSchema),
-    at: number()
+    at: number$1()
   });
   const crewPictureRefSchema = object({
     ref: string(),
@@ -375284,7 +376971,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({
     text: string(),
     /** How many characters past the cut were left out. */
-    cut: number().int().nonnegative()
+    cut: number$1().int().nonnegative()
   });
   object({
     mimeType: string(),
@@ -375294,7 +376981,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Where the result sits in the crewmate's sessions, to read its whole text. */
     ref: string(),
     /** How many lines the whole result held. */
-    lines: number().int().nonnegative(),
+    lines: number$1().int().nonnegative(),
     /** Its first line, cut at `CREW_CALL_TEXT_MAX`. */
     preview: string(),
     error: boolean(),
@@ -375305,14 +376992,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     text: string()
   });
   const crewDiffSchema = object({
-    added: number().int().nonnegative(),
-    removed: number().int().nonnegative(),
+    added: number$1().int().nonnegative(),
+    removed: number$1().int().nonnegative(),
     lines: array(crewDiffLineSchema),
     /** Lines past `CREW_DIFF_LINES_MAX`, left out. */
-    more: number().int().nonnegative()
+    more: number$1().int().nonnegative()
   });
   const crewSenderSchema = _enum(["captain", "firstmate", "app"]);
-  const line = { id: string(), at: number() };
+  const line = { id: string(), at: number$1() };
   const crewLineSchema = discriminatedUnion("kind", [
     /** The brief the crewmate ran from, folded to one line. */
     object({ kind: literal("brief"), ...line, text: string() }),
@@ -375379,7 +377066,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const crewTranscriptSchema = object({
     taskId: string(),
     /** Lines before the first one carried, left out past `CREW_TRANSCRIPT_LINES_MAX`. */
-    earlier: number().int().nonnegative(),
+    earlier: number$1().int().nonnegative(),
     lines: array(crewLineSchema),
     /** Moves whenever the lines do, so a re-read that says the same thing is not delivered again. */
     revision: string()
@@ -375392,8 +377079,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   const crewTranscriptTailSchema = object({
     taskId: string(),
     base: string(),
-    earlier: number().int().nonnegative(),
-    from: number().int().nonnegative(),
+    earlier: number$1().int().nonnegative(),
+    from: number$1().int().nonnegative(),
     lines: array(crewLineSchema),
     revision: string()
   });
@@ -375425,7 +377112,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** What it is writing now. */
     text: string(),
     /** When its running turn began; null while none runs. */
-    since: number().nullable()
+    since: number$1().nullable()
   });
   union([
     object({ ok: literal(true) }),
@@ -375475,7 +377162,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       ["tímto počítačem", "počítačem {name}"]
     ]
   };
-  const capitalized = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const capitalized = (text2) => text2.charAt(0).toUpperCase() + text2.slice(1);
   const HERE_FORMS = new Map(
     Object.values(HERE_IN).flat().flatMap((form) => {
       const [said, around] = typeof form === "string" ? [form, "{name}"] : form;
@@ -375501,7 +377188,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const appFollowReportSchema = strictObject({
     version: string().min(1).max(64),
     step: appFollowStepSchema,
-    percent: number().min(0).max(100).optional(),
+    percent: number$1().min(0).max(100).optional(),
     reason: appFollowReasonSchema.optional(),
     /** The app's own words for what stopped it, said after the home's. */
     problem: string().min(1).max(400).optional(),
@@ -375547,12 +377234,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   const hostLabel = "[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?";
   const HOST_NAME = new RegExp(`^(?=.{1,253}$)${hostLabel}(?:\\.${hostLabel})*$`, "i");
   const IPV6 = /^[0-9a-f:.]{2,45}$/i;
-  const dialAddressSchema = string().refine((text) => splitDialAddress(text) !== null, {
+  const dialAddressSchema = string().refine((text2) => splitDialAddress(text2) !== null, {
     // i18n-exempt: this is a schema diagnostic, not the localized recovery message.
     message: "Expected host:port"
   });
-  function splitDialAddress(text) {
-    const match = /^(?:\[([^\]]+)\]|([^:[\]]+)):(\d{1,5})$/.exec(text);
+  function splitDialAddress(text2) {
+    const match = /^(?:\[([^\]]+)\]|([^:[\]]+)):(\d{1,5})$/.exec(text2);
     if (!match) return null;
     const [, v6, name, portText] = match;
     const port = Number(portText);
@@ -375657,7 +377344,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * milliseconds since the epoch, after which the update is let go.
      * Absent from an older core, and from a save with no limit.
      */
-    until: number().optional()
+    until: number$1().optional()
   });
   const updateLetGoSchema = object({ tasks: array(string()) });
   strictObject({
@@ -375706,7 +377393,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The local app owns a persistent choice, independently of the installed version. */
     channelChoice: boolean().optional(),
     phase: _enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),
-    percent: number().min(0).max(100).optional(),
+    percent: number$1().min(0).max(100).optional(),
     /** What went wrong; the sentences code compares travel in English (`updateWorded` words them). */
     problem: string().optional(),
     /** What a check that offered nothing newer found, in English; a window words it with `nothingNewerWords`. */
@@ -375716,7 +377403,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * epoch: the up-to-date line says how long ago (docs/alpha.md "Update
      * channels"). Absent before a first answer, and from an older core.
      */
-    checkedAt: number().optional(),
+    checkedAt: number$1().optional(),
     /** The crew's work around this update, while there is any to save or resume. */
     work: updateWorkSchema.optional(),
     /** Sent only by an older core (`updateLetGoSchema`). */
@@ -375730,7 +377417,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     source: object({
       branch: string(),
-      behind: number().int().min(0),
+      behind: number$1().int().min(0),
       held: _enum(["edited", "ahead"]).optional()
     }).optional(),
     /**
@@ -375769,10 +377456,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     startAtLogin: boolean(),
     showInDock: boolean()
   });
-  const minuteOfDaySchema = number().int().min(0).max(1439);
+  const minuteOfDaySchema = number$1().int().min(0).max(1439);
   const workHoursWindowSchema = strictObject({
     /** The weekdays it starts on, 0 for Sunday through 6 for Saturday, each once. */
-    days: array(number().int().min(0).max(6)).min(1).max(7).refine((days) => new Set(days).size === days.length, "Each weekday once."),
+    days: array(number$1().int().min(0).max(6)).min(1).max(7).refine((days) => new Set(days).size === days.length, "Each weekday once."),
     from: minuteOfDaySchema,
     to: minuteOfDaySchema
   });
@@ -375806,11 +377493,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   const deviceAddressNetworkSchema = _enum(["local", "private"]);
   const deviceFirewallSchema = strictObject({
     name: _enum(["ufw", "firewalld", "nixos"]),
-    port: number().int().min(1).max(65535)
+    port: number$1().int().min(1).max(65535)
   });
   const windowsFirewallSchema = strictObject({
     name: literal("windows"),
-    port: number().int().min(1).max(65535),
+    port: number$1().int().min(1).max(65535),
     program: string().min(1).max(1024),
     profiles: array(_enum(["domain", "private", "public"])).min(1).max(3),
     blockRule: boolean(),
@@ -375845,7 +377532,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         address: dialAddressSchema,
         by: string().min(1).max(64),
         byName: string().min(1).max(128).optional(),
-        at: number().int().nonnegative()
+        at: number$1().int().nonnegative()
       })
     ).max(ADDED_ADDRESSES_MAX).optional()
   });
@@ -375892,10 +377579,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     ending: commandEndingSchema,
     start: strictObject({
       step: _enum(START_STEPS),
-      elapsed: number().int().nonnegative(),
-      onStep: number().int().nonnegative(),
+      elapsed: number$1().int().nonnegative(),
+      onStep: number$1().int().nonnegative(),
       phase: _enum(["moving", "connecting", "stalled", "long", "unreachable"]),
-      restarts: number().int().nonnegative(),
+      restarts: number$1().int().nonnegative(),
       repeat: literal(true).optional()
     }).optional(),
     /**
@@ -375925,12 +377612,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   const leftReasonSchema = _enum(["left", "removed"]);
   const viewContactSchema = _enum(["reaching", "in-reach", "lost", "closed"]);
   const takeOverOfferSchema = strictObject({
-    copyAt: number().int().nonnegative(),
+    copyAt: number$1().int().nonnegative(),
     goodbye: _enum(["sleep", "quit"]).nullable(),
     copies: array(
       strictObject({
         name: string().min(1).max(64),
-        copyAt: number().int().nonnegative().nullable(),
+        copyAt: number$1().int().nonnegative().nullable(),
         newer: boolean()
       })
     ).max(64),
@@ -375943,12 +377630,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   const STEPPED_DOWN_LINES = 20;
   const steppedDownSchema = strictObject({
     from: string().min(1).max(160),
-    at: number().int().nonnegative(),
-    since: number().int().nonnegative().nullable(),
+    at: number$1().int().nonnegative(),
+    since: number$1().int().nonnegative().nullable(),
     lines: array(
       strictObject({
         task: string().max(160),
-        at: number().int().nonnegative(),
+        at: number$1().int().nonnegative(),
         text: string().max(300)
       })
     ).max(STEPPED_DOWN_LINES)
@@ -375959,19 +377646,19 @@ ${FRAME_KEYBOARD_SCRIPT}
       left: strictObject({
         name: string().min(1).max(128),
         reason: leftReasonSchema,
-        at: number().int().nonnegative()
+        at: number$1().int().nonnegative()
       }).nullable(),
       /**
        * The times the window here read everything again after a gap in what
        * its first mate told it over the local door; absent until the first.
        */
-      caughtUp: number().int().positive().optional(),
+      caughtUp: number$1().int().positive().optional(),
       /**
        * The times the window's link to its first mate over the local door came
        * back after a drop, replayed or not; absent until the first. The window
        * asks its one-time reads again on each.
        */
-      linkBack: number().int().positive().optional(),
+      linkBack: number$1().int().positive().optional(),
       /**
        * The window was opened beside Infinitary started by a command, which no
        * longer runs (`./commandNotice.ts`): absent while it runs, and in a
@@ -375998,7 +377685,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       deviceId: string().min(1).max(128).optional(),
       name: string().min(1).max(128),
       address: string().min(1).max(256),
-      joinedAt: number().int().nonnegative(),
+      joinedAt: number$1().int().nonnegative(),
       contact: viewContactSchema,
       readOnly: _enum(["newer-there", "older-there"]).nullable(),
       /**
@@ -376102,14 +377789,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       seenUpdates: literal(true).optional(),
       cardDrafts: literal(true).optional(),
       reviewModelMenu: literal(true).optional(),
-      heardAt: number().int().nonnegative().nullable(),
-      caughtUp: number().int().nonnegative(),
+      heardAt: number$1().int().nonnegative().nullable(),
+      caughtUp: number$1().int().nonnegative(),
       /**
        * The times this Mac's link to the first mate there came back after a
        * drop, replayed or not; absent until the first. The window asks its
        * one-time reads again on each.
        */
-      linkBack: number().int().positive().optional(),
+      linkBack: number$1().int().positive().optional(),
       /**
        * The pushes this Mac missed are still arriving from a welcome that
        * replays them, so the window says it is catching up until they are in
@@ -376196,7 +377883,7 @@ ${FRAME_KEYBOARD_SCRIPT}
        * that one (docs/view.md, "A Mac that runs work"): when it did. Absent
        * otherwise.
        */
-      carriedOn: strictObject({ at: number().int().nonnegative() }).optional()
+      carriedOn: strictObject({ at: number$1().int().nonnegative() }).optional()
     })
   ]);
   discriminatedUnion("ok", [
@@ -376330,7 +378017,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     ownName: deviceNameSchema.optional(),
     /** When it joined, in milliseconds since the epoch. */
-    pairedAt: number().int().nonnegative(),
+    pairedAt: number$1().int().nonnegative(),
     /**
      * What the captain allows it (docs/devices.md, "What a computer can do"):
      * Can control your first mate and Can take work. A view that does not
@@ -376407,13 +378094,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     appVersion: deviceAppVersionSchema.optional(),
     /** When it was last in reach, in milliseconds since the epoch. */
-    seenAt: number().int().nonnegative().optional(),
+    seenAt: number$1().int().nonnegative().optional(),
     /**
      * When the connection the row calls connected began, in milliseconds
      * since the epoch. Absent while it is not connected. A "could not reach"
      * line goes when this is newer than the line (protocol 8.17).
      */
-    connectedAt: number().int().nonnegative().optional(),
+    connectedAt: number$1().int().nonnegative().optional(),
     /** Firstmate is open on it, controlling this Firstmate now. */
     controlling: boolean().optional(),
     /** Another user on this Mac, out of reach since this Mac restarted: nobody has logged in as it since. */
@@ -376513,7 +378200,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     phoneTailscale: phoneTailscaleSchema.optional(),
     /** How many tasks run there now. */
-    tasks: number().int().nonnegative().optional(),
+    tasks: number$1().int().nonnegative().optional(),
     /** The projects whose Runs on names it. */
     runs: array(string()).optional(),
     /**
@@ -376541,7 +378228,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * review follows its builder, so it is not counted; Remove now stops it.
      * Absent from a home without that change.
      */
-    carriesOn: number().int().positive().optional(),
+    carriesOn: number$1().int().positive().optional(),
     /**
      * Its tasks are being carried on to this computer, by id
      * (`RUNS_ON_THIS_MAC` for the home), until it is removed.
@@ -376569,7 +378256,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     scheduler: boolean().optional()
   });
   strictObject({
-    moving: number().int().nonnegative(),
+    moving: number$1().int().nonnegative(),
     stayed: array(string().min(1).max(2e3)).max(500)
   });
   deviceViewSchema.pick({
@@ -376604,7 +378291,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     id: string().min(1).max(64),
     link: string().startsWith(PAIRING_LINK_PREFIX),
     kind: deviceKindSchema,
-    expiresAt: number().int().nonnegative(),
+    expiresAt: number$1().int().nonnegative(),
     /**
      * The command that carries the link, when one was asked for: as secret as
      * the link. Its length is bounded by the longest word Linux lets a program
@@ -376737,7 +378424,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * provider's own answer (`expires_in`): the code step says the code
      * expired once a sign-in ends past it.
      */
-    expiresAt: number().optional(),
+    expiresAt: number$1().optional(),
     /** Set when the system opener could not launch a browser for this address. */
     openFailed: boolean().optional(),
     /** Set when this sign-in flow offered Pi's headless device_code method. */
@@ -376766,11 +378453,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
   const SPEND_PERIODS = ["day", "week", "month"];
   const accountBudgetSchema = object({
-    usd: number().finite().positive(),
+    usd: number$1().finite().positive(),
     period: _enum(SPEND_PERIODS)
   });
   const quotaBudgetSchema = accountBudgetSchema.extend({
-    spent: number().nonnegative(),
+    spent: number$1().nonnegative(),
     partial: boolean()
   });
   const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
@@ -376820,8 +378507,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * serve, by id. Absent is All projects.
      */
     useOn: useOnSchema.optional(),
-    createdAt: number(),
-    lastConnectedAt: number().optional(),
+    createdAt: number$1(),
+    lastConnectedAt: number$1().optional(),
     /**
      * Who the provider says signed in - an email or org - where the provider
      * reports one at all: Claude's email, or the GitHub username a Copilot
@@ -376891,8 +378578,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     cutOff: object({
       class: _enum(CUT_OFF_CLASSES),
-      since: number(),
-      resetsAt: number().optional(),
+      since: number$1(),
+      resetsAt: number$1().optional(),
       credits: literal(true).optional()
     }).optional(),
     /**
@@ -376908,8 +378595,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     modelHolds: array(
       object({
         model: string(),
-        since: number(),
-        resetsAt: number(),
+        since: number$1(),
+        resetsAt: number$1(),
         limit: string().optional()
       })
     ).optional()
@@ -376926,10 +378613,10 @@ ${FRAME_KEYBOARD_SCRIPT}
   ];
   const EMOTE_WORDS_MAX = 40;
   function emoteWords(raw) {
-    const text = (raw ?? "").replace(/\s+/gu, " ").replace(new RegExp("\\p{Cc}", "gu"), "").replace(/ {2,}/g, " ").trim();
-    if (!text) return { kind: "none" };
-    const length = [...text].length;
-    return length > EMOTE_WORDS_MAX ? { kind: "too-long", length } : { kind: "words", text };
+    const text2 = (raw ?? "").replace(/\s+/gu, " ").replace(new RegExp("\\p{Cc}", "gu"), "").replace(/ {2,}/g, " ").trim();
+    if (!text2) return { kind: "none" };
+    const length = [...text2].length;
+    return length > EMOTE_WORDS_MAX ? { kind: "too-long", length } : { kind: "words", text: text2 };
   }
   const lastTurnEligibilitySchema = _enum(["completed", "queued"]);
   const lastTurnReplySchema = object({
@@ -376980,7 +378667,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * When the core accepted the message, in ms since the epoch: the take-back
      * window runs from it (`TAKE_BACK_WINDOW_MS`). Absent from an older core.
      */
-    sentAt: number().optional(),
+    sentAt: number$1().optional(),
     /** The captain took the message back (docs/task-capture.md, "Taking back a message"). */
     takenBack: literal(true).optional()
   });
@@ -377026,7 +378713,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * "new" mark. Saved, so a later catalog read or a restart keeps the mark
      * until the person changes the model's levels or it has had a week.
      */
-    arrived: record(string(), number()).optional()
+    arrived: record(string(), number$1()).optional()
   });
   record(string(), array(string()));
   const CODEX_CLIENT_VERSION_PATTERN = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
@@ -377037,7 +378724,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   object({
     starters: servedStartersSchema.shape.starters.nullable(),
-    checkedAt: number(),
+    checkedAt: number$1(),
     codexClientVersion: string().regex(CODEX_CLIENT_VERSION_PATTERN).optional()
   });
   const slotModelViewSchema = object({
@@ -377105,11 +378792,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   ]);
   const remoteLoginCopySchema = object({
     state: _enum(["preparing", "sending", "starting"]),
-    sent: number().int().nonnegative().optional(),
+    sent: number$1().int().nonnegative().optional(),
     /** A separately downloaded file, whose total is only present when the release states it. */
     download: object({
-      received: number().int().nonnegative(),
-      total: number().int().positive().optional()
+      received: number$1().int().nonnegative(),
+      total: number$1().int().positive().optional()
     }).optional()
   });
   const remoteLoginRefusalSchema = _enum([
@@ -377162,8 +378849,8 @@ ${FRAME_KEYBOARD_SCRIPT}
        * things it could not remove.
        */
       left: strictObject({
-        kept: number().int().nonnegative().max(64),
-        unremoved: number().int().nonnegative().max(64)
+        kept: number$1().int().nonnegative().max(64),
+        unremoved: number$1().int().nonnegative().max(64)
       }).optional()
     }),
     strictObject({ firstmate: literal("updated"), background: backgroundStateSchema }),
@@ -377297,13 +378984,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The commit body, distinct from the pull request description. */
     body: string(),
     /** When it was approved (epoch ms): the line's order. */
-    at: number(),
+    at: number$1(),
     /**
      * When this version last joined the line (epoch ms), which can be long after `at`: a version
      * repaired under a kept approval joins only once its checks pass. Absent on entries saved
      * before it was kept, whose time is unknown.
      */
-    admitted: number().optional(),
+    admitted: number$1().optional(),
     /**
      * This version came back after the task's crewmate was told to rebuild an earlier one, so it
      * goes behind the changes already waiting (docs/forge.md, "A change rebuilt while it waits").
@@ -377311,7 +378998,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     rebuilt: literal(true).optional(),
     /** Its own pull request, where it has one; closed with a link once the batch merges. */
-    number: number().int().positive().optional(),
+    number: number$1().int().positive().optional(),
     /**
      * The repository an outside pull request comes from (`owner/name`), whose
      * approved head the batch carries unchanged as a merge commit's second
@@ -377393,7 +379080,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     generatedKept: array(string()).optional()
   });
   const batchHoldSchema = object({
-    at: number(),
+    at: number$1(),
     /** The batch's version the hold is about. */
     head: string(),
     reason: _enum(["checks", "merge-way", "rules"]),
@@ -377426,13 +379113,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     base: string(),
     /** The held members, then the fix, each with its commit at `head`. */
     members: array(batchMemberSchema),
-    at: number(),
+    at: number$1(),
     /**
      * When the app last pushed `head` to the batch's branch, so a reading where no check
      * ran counts as no checks only a minute later (`batchRunsNoChecks`). Absent on a run
      * saved before it was kept: `at` stands in.
      */
-    pushed: number().optional(),
+    pushed: number$1().optional(),
     /** The checks that failed at `head` as last read; gone once they read otherwise. */
     failed: array(string()).optional(),
     /** Whether checks at `head` last read green (including a declared pass); gone when red, pending or replaced. */
@@ -377446,7 +379133,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const batchRepairRefusalSchema = object({
     head: string(),
     reason: string(),
-    at: number(),
+    at: number$1(),
     /** Whether the refusal came from an ended approval or from a combine failure. */
     cause: _enum(["approval", "combine"]).optional()
   });
@@ -377487,18 +379174,18 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The default branch's commit it was combined onto. */
     base: string(),
     /** Absent until the host confirmed the pull request. */
-    number: number().int().positive().optional(),
+    number: number$1().int().positive().optional(),
     url: string().nullable().optional(),
     /** Empty once every member was withdrawn: the pull request is then closed. */
     members: array(batchMemberSchema),
-    since: number(),
+    since: number$1(),
     /**
      * When the app last pushed `head` or the host confirmed the batch's pull request, whichever
      * is later, so a reading where no check ran counts as no checks only a minute later
      * (`batchRunsNoChecks`). Absent on a batch saved before it was kept: the first pass that
      * reads no check started there keeps its own time, so that batch too waits its minute.
      */
-    pushed: number().optional(),
+    pushed: number$1().optional(),
     hold: batchHoldSchema.optional(),
     /**
      * The version the host's own merge queue took (docs/forge.md, "The host's
@@ -377517,7 +379204,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     unconfirmed: object({
       head: string(),
       mergeTask: string().optional(),
-      pending: number().optional(),
+      pending: number$1().optional(),
       /** Sent facts survive confirmation and receipt-read failures without a second request. */
       result: object({
         sha: string().optional(),
@@ -377536,7 +379223,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Legacy read-only field mapped into `BatchRecord.repairSet.passed` on load. */
     passed: object({ head: string(), checks: array(string()) }).optional(),
     /** How many times it was held, counted at each fresh hold; absent before its first. */
-    holds: number().int().positive().optional(),
+    holds: number$1().int().positive().optional(),
     /**
      * The task repairing its hold, by id (docs/forge.md, "A held batch"): the
      * one task the first mate started with the `repairs_batch` mark, or the
@@ -377560,7 +379247,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * "Words to a change's crewmate"): nothing is sent while one stands, and one still standing
      * `WORDS_WAIT_MS` later leaves the batch. A combine starts without it.
      */
-    waits: array(object({ taskId: string(), since: number() })).optional(),
+    waits: array(object({ taskId: string(), since: number$1() })).optional(),
     /**
      * Its checks passed at `head` with nothing holding it, since `since` (docs/forge.md, "A batch
      * whose checks passed"): the panel says merging, not checking. `tries` counts the merges the
@@ -377570,8 +379257,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     merging: object({
       head: string(),
-      since: number(),
-      tries: number().int().positive().optional(),
+      since: number$1(),
+      tries: number$1().int().positive().optional(),
       said: string().optional()
     }).optional(),
     /**
@@ -377596,9 +379283,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     head: string(),
     sha: string().optional(),
     /** The batch's pull request. */
-    number: number().int().positive(),
+    number: number$1().int().positive(),
     url: string().nullable().optional(),
-    at: number(),
+    at: number$1(),
     /**
      * The credited people the commit that landed no longer names, as its
      * author or in a `Co-authored-by` line, such as after a host's squash wrote
@@ -377615,8 +379302,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     title: string().optional(),
     reason: string(),
-    at: number(),
-    number: number().int().positive().optional(),
+    at: number$1(),
+    number: number$1().int().positive().optional(),
     url: string().nullable().optional(),
     failed: array(string()),
     /**
@@ -377629,7 +379316,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     taskId: string(),
     head: string(),
     reason: string(),
-    at: number(),
+    at: number$1(),
     /**
      * The task of the approved change ahead of it in the batch that it clashes
      * with, where it still combines with the default branch alone: nothing can
@@ -377658,7 +379345,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * source repository (`BatchChange.number`, `BatchChange.fork`): an ended
      * approval takes the record away only when it names the same pull request.
      */
-    number: number().int().positive().optional(),
+    number: number$1().int().positive().optional(),
     fork: string().optional()
   });
   const mergeWaysSchema = object({
@@ -377667,11 +379354,11 @@ ${FRAME_KEYBOARD_SCRIPT}
     merge: boolean()
   });
   const finishedBatchSchema = object({
-    number: number().int().positive(),
+    number: number$1().int().positive(),
     url: string().nullable().optional(),
     /** When it was first opened (epoch ms). */
-    formed: number(),
-    ended: number(),
+    formed: number$1(),
+    ended: number$1(),
     outcome: _enum(["merged", "closed"]),
     /**
      * Closed by the captain's Stop (docs/forge.md, "Batch controls"). Optional, so an
@@ -377680,7 +379367,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     stopped: literal(true).optional(),
     members: array(object({ taskId: string(), title: string() })),
     /** How many times it was held while it was open. */
-    holds: number().int().nonnegative()
+    holds: number$1().int().nonnegative()
   });
   const batchRebuildSchema = object({
     taskId: string(),
@@ -377693,7 +379380,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     on: string(),
     branch: string(),
     members: array(object({ taskId: string(), head: string() })),
-    at: number(),
+    at: number$1(),
     /**
      * Told while the change waited in line, on a practice version of the next
      * batch (docs/forge.md, "A change rebuilt while it waits"): `on` is the
@@ -377737,7 +379424,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const batchCheckedSchema = object({
     /** When the check finished (epoch ms). */
-    at: number(),
+    at: number$1(),
     /** The open batch's or early run's version it was made on; null on the branch work goes into. */
     onto: string().nullable(),
     /** `onto` was held then. */
@@ -377767,7 +379454,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The version the branch had where the project lives, or null for a new branch. */
     expected: string().nullable(),
     /** When it was combined (epoch ms), which the project's batch gap counts from. */
-    at: number(),
+    at: number$1(),
     /** The open batch combined again, rather than a new batch from the line. */
     again: literal(true).optional(),
     members: array(batchMemberSchema),
@@ -377831,13 +379518,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * project's batch gap counts from it (`batchGap` on the project). A held
      * batch combined again by its repair forms no new batch, so it moves nothing.
      */
-    formed: number().optional(),
+    formed: number$1().optional(),
     /**
      * New batches are paused by the captain since `at` (epoch ms; docs/forge.md, "Batch
      * controls"): no batch forms from the line, whatever the gap, until Resume or Start now.
      * A held batch's repair never reads it. An older app ignores it and forms as before.
      */
-    paused: object({ at: number() }).optional(),
+    paused: object({ at: number$1() }).optional(),
     /** The batches that ended within `FINISHED_BATCH_KEPT_MS`, oldest first. */
     finished: array(finishedBatchSchema).optional(),
     /**
@@ -377850,7 +379537,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * after that end (docs/delivery-rigor.md, "Repairs"). An older app drops the list on its next
      * save.
      */
-    endedVersions: array(object({ head: string(), at: number(), tasks: array(string()) })).optional(),
+    endedVersions: array(object({ head: string(), at: number$1(), tasks: array(string()) })).optional(),
     /**
      * The last open batch version each task's crewmate was told to rebuild
      * its change on (docs/forge.md, "A change rebuilt on an open batch"), at
@@ -377865,14 +379552,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      * generated commit"): from then on its batches settle a clash only in files both sides mark
      * generated ("A clash only in generated files"). An older app ignores it.
      */
-    regenerated: number().optional(),
+    regenerated: number$1().optional(),
     /**
      * The workflows the project's last finished batch reading ran, each by the host's id for
      * it and the event that started it (docs/forge.md, "A batch's own workflows"): a later
      * batch version stays pending until each has a run there, or `BATCH_WORKFLOWS_WAIT_MS`
      * after its push. An older app ignores it.
      */
-    workflows: array(object({ workflow: number(), event: string(), name: string() })).optional(),
+    workflows: array(object({ workflow: number$1(), event: string(), name: string() })).optional(),
     /**
      * The refs, outside the project's branches, where the app published a
      * practice version for a crewmate to rebuild on, until it deletes each
@@ -377906,7 +379593,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const batchAskSchema = object({
     control: _enum(["start-now", "pause", "resume"]),
     /** When it was asked (epoch ms): a pause counts from it. */
-    at: number(),
+    at: number$1(),
     /** The first mate asked, so it hears of a start that fails. */
     wake: literal(true).optional()
   });
@@ -377915,7 +379602,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     waiting: array(batchAskSchema),
     /** The last Start now that started no batch, until a batch opens or a control is asked again. */
     failed: object({
-      at: number(),
+      at: number$1(),
       /** Why, in English, or as the host or git said it. */
       reason: string(),
       /** The app's own words for why, which a view says in the captain's language. */
@@ -377937,18 +379624,18 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The batch's version the reading is of. */
     head: string(),
     /** When the pass read it (epoch ms). */
-    at: number(),
-    passed: number().int().nonnegative(),
-    failed: number().int().nonnegative(),
+    at: number$1(),
+    passed: number$1().int().nonnegative(),
+    failed: number$1().int().nonnegative(),
     /** Checks that are queued or running. */
-    running: number().int().nonnegative(),
+    running: number$1().int().nonnegative(),
     /**
      * Of `running`, the checks its CI has not started, waiting in its own
      * queue (`@shared/checkSnapshot`'s `queued`), and since when the first of
      * them waited. Absent with none, and from an older home.
      */
-    queued: number().int().nonnegative().optional(),
-    queuedSince: number().optional(),
+    queued: number$1().int().nonnegative().optional(),
+    queuedSince: number$1().optional(),
     /** The failed checks' names, as the host reads them. */
     failedNames: array(string())
   });
@@ -377967,18 +379654,18 @@ ${FRAME_KEYBOARD_SCRIPT}
         /** Where the project lives, in the host's own name (GitHub), or null when unknown. */
         place: string().nullable(),
         /** The project's batch gap in minutes, or null for none. */
-        gap: number().nullable(),
+        gap: number$1().nullable(),
         /** When the next batch may form under the gap (epoch ms), or null for at once. */
-        nextBatchAt: number().nullable(),
+        nextBatchAt: number$1().nullable(),
         /**
          * When the captain paused new batches (epoch ms), or null while they form. Optional,
          * as `head` and `stopped` below: a home from before batch controls sends none.
          */
-        paused: number().nullable().optional(),
+        paused: number$1().nullable().optional(),
         /** Since when a Start now waits for its batch to open; absent with none, and from an older home. */
-        starting: number().optional(),
+        starting: number$1().optional(),
         /** The last Start now, when it started no batch, and why. */
-        startFailed: object({ at: number(), reason: string() }).optional(),
+        startFailed: object({ at: number$1(), reason: string() }).optional(),
         /** Waiting-line practice ran against a verified snapshot of the currently held batch. */
         practiceOnHeld: boolean().optional(),
         /**
@@ -377990,10 +379677,10 @@ ${FRAME_KEYBOARD_SCRIPT}
          * When the check `line` reads from finished (epoch ms), while that is a saved result: no
          * check of this app run has finished on the batch as it is now.
          */
-        practiceAt: number().optional(),
+        practiceAt: number$1().optional(),
         line: array(
           batchTaskSchema.extend({
-            at: number(),
+            at: number$1(),
             /** The task whose approved change it waits on, by key. */
             afterKey: string().nullable(),
             /** Declared the held batch's fix. */
@@ -378021,15 +379708,15 @@ ${FRAME_KEYBOARD_SCRIPT}
           })
         ),
         open: object({
-          number: number().int().positive().nullable(),
+          number: number$1().int().positive().nullable(),
           url: string().nullable(),
           /** Its version, which Stop names. */
           head: string().optional(),
-          since: number(),
+          since: number$1(),
           members: array(batchTaskSchema),
           hold: object({
             reason: _enum(["checks", "merge-way", "rules"]),
-            at: number(),
+            at: number$1(),
             checks: array(string()),
             detail: string().nullable(),
             /** The host did not confirm its merge (`BatchHold.unconfirmed`); absent otherwise, and from an older home. */
@@ -378045,15 +379732,15 @@ ${FRAME_KEYBOARD_SCRIPT}
            * The members it waits for, ready to merge, whose crewmates have not yet answered the
            * captain's newer words (`OpenBatch.waits`); absent with none, and from an older home.
            */
-          waits: array(batchTaskSchema.extend({ since: number() })).optional(),
+          waits: array(batchTaskSchema.extend({ since: number$1() })).optional(),
           /**
            * Its checks passed at its version with nothing holding it (`mergingAt`): since when,
            * how many merges the host failed since, and the host's words for the last. Absent
            * while its checks run or it is held, and from an older home.
            */
           merging: object({
-            since: number(),
-            tries: number().int().nonnegative(),
+            since: number$1(),
+            tries: number$1().int().nonnegative(),
             said: string().nullable()
           }).optional(),
           /** Its checks as last read at its version; null before the first reading. */
@@ -378093,7 +379780,7 @@ ${FRAME_KEYBOARD_SCRIPT}
            * still running; absent from an older home, which says only `checkingFix`.
            */
           fixRun: batchTaskSchema.extend({
-            since: number(),
+            since: number$1(),
             outcome: _enum(["running", "failed", "passed"])
           }).nullable().optional()
         }).nullable(),
@@ -378126,7 +379813,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     )
   });
   const contributionProjectSchema = strictObject({
-    id: number().int().positive(),
+    id: number$1().int().positive(),
     fullName: string().min(1),
     origin: string().url()
   });
@@ -378140,39 +379827,39 @@ ${FRAME_KEYBOARD_SCRIPT}
     creationAttempted: boolean().optional()
   });
   strictObject({
-    number: number().int().positive(),
+    number: number$1().int().positive(),
     state: _enum(["open", "merged", "closed"]),
     updatedAt: string().optional()
   });
   const contributorDisclosureSchema = string().trim().max(300);
   const costLimitSchema = union([
-    strictObject({ usd: number().positive().finite() }),
+    strictObject({ usd: number$1().positive().finite() }),
     strictObject({ none: literal(true) })
   ]);
   object({
     limit: costLimitSchema,
     recent: object({
-      asked: number().int().nonnegative(),
-      tasks: number().int().nonnegative(),
-      days: number().int().positive()
+      asked: number$1().int().nonnegative(),
+      tasks: number$1().int().nonnegative(),
+      days: number$1().int().positive()
     })
   });
   const taskCostViewSchema = object({
-    usd: number().nonnegative(),
-    unpriced: number().int().nonnegative(),
+    usd: number$1().nonnegative(),
+    unpriced: number$1().int().nonnegative(),
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
   });
   const loadDemandSchema = object({
-    cpu: number().finite().positive(),
-    memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
+    cpu: number$1().finite().positive(),
+    memoryBytes: number$1().int().positive().max(Number.MAX_SAFE_INTEGER)
   });
-  const loadPrioritySchema = number().int().min(0).max(3);
-  const wholeSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const loadPrioritySchema = number$1().int().min(0).max(3);
+  const wholeSchema = number$1().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const loadOverAskSchema = object({
     /** Its programs held that level's memory for a whole minute or longer. */
     memory: object({
-      times: number().int().positive(),
+      times: number$1().int().positive(),
       heldBytes: wholeSchema,
       /** The reading counts graphics and compressed memory, as a Mac's does. */
       footprint: literal(true).optional(),
@@ -378180,8 +379867,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     }).optional(),
     /** Its programs averaged that level's processors over the last `overMs`, five minutes or a little more. */
     processors: object({
-      times: number().int().positive(),
-      used: number().finite().nonnegative(),
+      times: number$1().int().positive(),
+      used: number$1().finite().nonnegative(),
       overMs: wholeSchema
     }).optional()
   });
@@ -378190,46 +379877,46 @@ ${FRAME_KEYBOARD_SCRIPT}
     taskId: string().min(1),
     demand: loadDemandSchema,
     state: _enum(["waiting", "running"]),
-    ahead: number().int().nonnegative(),
+    ahead: number$1().int().nonnegative(),
     /** Its task's priority when it is not normal (2); absent from an older computer. */
     priority: loadPrioritySchema.optional(),
     reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
     /** First in line and waiting for room: what the line had to give when it last compared. */
     free: object({
-      cpu: number().finite().nonnegative(),
-      memoryBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
+      cpu: number$1().finite().nonnegative(),
+      memoryBytes: number$1().int().nonnegative().max(Number.MAX_SAFE_INTEGER)
     }).optional(),
     /**
      * A waiting run its line holds because the disk holding its task's work reads
      * under the disk floor: that disk's free bytes. It starts once the disk reads
      * above the floor. Absent otherwise, and from an older computer (`load-disk-hold.md`).
      */
-    diskFreeBytes: number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
+    diskFreeBytes: number$1().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
     /**
      * Milliseconds since the run joined the line, read on the computer that owns
      * the line from its own saved join time, so no two computers' clocks are compared.
      */
-    ageMs: number().int().nonnegative().optional(),
+    ageMs: number$1().int().nonnegative().optional(),
     /** Time since admission, absent when a running hold has no recorded admission time. */
-    runningMs: number().int().nonnegative().optional(),
+    runningMs: number$1().int().nonnegative().optional(),
     /**
      * A running run's quiet stretch: milliseconds over which its processes used
      * almost no processor (`QUIET_CPU`), read on the computer that owns the line;
      * absent until its processes have been seen working, when their processor time
      * could not be read, and from an older computer.
      */
-    quietMs: number().int().nonnegative().optional(),
+    quietMs: number$1().int().nonnegative().optional(),
     /**
      * A running run whose program has ended while processes it left live on in its
      * group, keeping it in the line: how many the newest process table listed. Its
      * reservation is then only what they use, and its task's cancel stops them.
      * Absent while its program runs, and from an older computer (`load-processes-left.md`).
      */
-    processesLeft: number().int().positive().optional(),
+    processesLeft: number$1().int().positive().optional(),
     /** Absent while the run is inside its ask, and from an older computer (`heavy-run-over-ask.md`). */
     overAsk: loadOverAskSchema.optional()
   });
-  const crewBytesSchema = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const crewBytesSchema = number$1().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const crewMemoryEventSchema = object({
     /** Unique to this event on the computer that saw it, across its restarts. */
     id: string().min(1).max(64),
@@ -378282,7 +379969,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * and since when on that computer's wall clock (`load-line-stopped.md`). Absent
      * while it keeps them, and from an older computer, whose stopped line answers nothing.
      */
-    stopped: object({ cause: _enum(LOAD_STOP_CAUSES), since: number().int().nonnegative() }).optional()
+    stopped: object({ cause: _enum(LOAD_STOP_CAUSES), since: number$1().int().nonnegative() }).optional()
   });
   const computerLoadReadingSchema = loadSnapshotSchema.extend({
     status: _enum(["fresh", "unknown"])
@@ -378298,7 +379985,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     peakBytes: wholeSchema.optional(),
     peakFootprint: peakFootprintSchema,
     /** How many readings measured it running; 0 when none did. */
-    readings: number().int().nonnegative(),
+    readings: number$1().int().nonnegative(),
     /**
      * The app on that computer restarted while it ran, so its peak and readings
      * count only the readings since the restart (`load-ended-restart.md`).
@@ -378381,8 +380068,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       })
     }
   });
-  const bytes$1 = number().int().nonnegative();
-  const growth = number().int().positive();
+  const bytes$1 = number$1().int().nonnegative();
+  const growth = number$1().int().positive();
   const taskId = string().min(1).max(128);
   const program = string().min(1).max(256);
   const root = _enum(["working-copy", "temp", "evidence", "task"]);
@@ -378411,7 +380098,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     id: uuid(),
     taskId,
     program,
-    at: number().int().nonnegative(),
+    at: number$1().int().nonnegative(),
     file: diskGrowthSchema.options[0].pick({ path: true, root: true }).optional()
   });
   const location = discriminatedUnion("kind", [
@@ -378420,13 +380107,13 @@ ${FRAME_KEYBOARD_SCRIPT}
   ]);
   const diskReceiptSchema = object({
     epoch: uuid(),
-    through: number().int().positive(),
-    volumes: array(number().int().positive()),
+    through: number$1().int().positive(),
+    volumes: array(number$1().int().positive()),
     pauses: array(uuid()).max(32).optional()
   });
   const diskNameSchema = string().min(1).max(255).regex(/^(?![A-Za-z]:|\.{1,2}$)[^\\/\0]+$/);
   const volume = object({
-    id: number().int().positive(),
+    id: number$1().int().positive(),
     location: location.optional(),
     /** Only for a current startup or working-copy volume, never retained warning evidence. */
     panelDisk: discriminatedUnion("kind", [
@@ -378449,45 +380136,45 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const diskObservationSchema = object({
     epoch: uuid(),
-    sequence: number().int().positive(),
+    sequence: number$1().int().positive(),
     disk: diskResourcesSchema
   });
   const KEPT_FILES_LENGTHS = ["week", "30-days", "90-days", "year", "forever"];
   const keptFilesLengthSchema = _enum(KEPT_FILES_LENGTHS);
   strictObject({
     length: keptFilesLengthSchema,
-    bytes: number().int().nonnegative(),
-    tasks: number().int().nonnegative(),
+    bytes: number$1().int().nonnegative(),
+    tasks: number$1().int().nonnegative(),
     goes: strictObject({
-      week: number().int().nonnegative(),
-      "30-days": number().int().nonnegative(),
-      "90-days": number().int().nonnegative(),
-      year: number().int().nonnegative(),
-      forever: number().int().nonnegative()
+      week: number$1().int().nonnegative(),
+      "30-days": number$1().int().nonnegative(),
+      "90-days": number$1().int().nonnegative(),
+      year: number$1().int().nonnegative(),
+      forever: number$1().int().nonnegative()
     })
   });
   object({
     key: string().min(1).max(200),
     title: string().max(1e3),
-    closedAt: number(),
-    until: number().nullable(),
-    at: number(),
-    keptBy: number().optional(),
+    closedAt: number$1(),
+    until: number$1().nullable(),
+    at: number$1(),
+    keptBy: number$1().optional(),
     outside: array(string().min(1).max(1024)).max(1e4).optional()
   });
   const keptFilesThereSchema = object({
     task: string().min(1).max(128),
     key: string().min(1).max(200),
-    closedAt: number(),
-    bytes: number().nonnegative()
+    closedAt: number$1(),
+    bytes: number$1().nonnegative()
   });
   const KEPT_FILES_ORDER = "inf:computer:kept-files";
   ({
     [KEPT_FILES_ORDER]: {
       request: tuple([
         object({
-          closedBy: number().nullable(),
-          keptBy: number().optional()
+          closedBy: number$1().nullable(),
+          keptBy: number$1().optional()
         })
       ]),
       response: object({
@@ -378500,8 +380187,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     strictObject({
       computer: string().min(1).max(256),
       here: boolean(),
-      bytes: number().int().nonnegative(),
-      tasks: number().int().nonnegative()
+      bytes: number$1().int().nonnegative(),
+      tasks: number$1().int().nonnegative()
     })
   );
   const stopLabelSchema = string().trim().min(1).max(120);
@@ -378513,7 +380200,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The folder the crewmate's shell was in when it registered the stop. */
     cwd: string().max(4096).optional(),
     /** When it was registered, in ms since the epoch. */
-    at: number().int().nonnegative()
+    at: number$1().int().nonnegative()
   });
   const taskKeepSchema = object({
     id: string().regex(/^s[1-9][0-9]*$/),
@@ -378524,20 +380211,20 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The system account the job runs as: the one the crewmate's shell runs as there. */
     account: string().max(256),
     cwd: string().max(4096).optional(),
-    at: number().int().nonnegative()
+    at: number$1().int().nonnegative()
   });
   object({
-    next: number().int().positive(),
+    next: number$1().int().positive(),
     stops: array(taskStopSchema),
     keeps: array(taskKeepSchema).optional()
   });
   const stopOutcomeSchema = object({
     label: stopLabelSchema,
     outcome: _enum(["ran", "failed", "timed-out"]),
-    exitCode: number().int().optional()
+    exitCode: number$1().int().optional()
   });
   const programOutcomeSchema = object({
-    pid: number().int().positive(),
+    pid: number$1().int().positive(),
     /** The program's own short name, as the system lists it. */
     name: string().max(64),
     outcome: _enum(["ended", "killed", "gone", "survived"]),
@@ -378551,7 +380238,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     stops: array(stopOutcomeSchema),
     programs: array(programOutcomeSchema),
     handedTo: string().min(1).max(64).optional(),
-    handed: number().int().nonnegative().optional(),
+    handed: number$1().int().nonnegative().optional(),
     holders: _enum(["checked", "unsupported", "unreadable"]),
     /**
      * The close kept what it could not finish in the task's folder there
@@ -378567,13 +380254,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** How each keep's remove went at a discard, cancel or failure close, after the stops. */
     removed: array(stopOutcomeSchema).optional(),
     /** How many keeps went to `handedTo` with the stops. */
-    handedKeeps: number().int().nonnegative().optional()
+    handedKeeps: number$1().int().nonnegative().optional()
   });
   ({
     request: {
       carriedTo: object({ task: string().regex(/^[A-Za-z0-9_-]{1,64}$/), key: string().min(1).max(64) }).optional(),
       /** When the task started, in ms since the epoch: a program running before it is not its leftover. */
-      startedAt: number().int().nonnegative().optional(),
+      startedAt: number$1().int().nonnegative().optional(),
       /**
        * What the close does with the task's keeps (`kept-jobs.md`): a merged or
        * answered close, or one of a task still open, as after a move off that
@@ -378588,12 +380275,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     stops: array(
       taskStopSchema.extend({
         outcome: _enum(["failed", "timed-out"]),
-        exitCode: number().int().optional()
+        exitCode: number$1().int().optional()
       })
     ),
     programs: array(
       object({
-        pid: number().int().positive(),
+        pid: number$1().int().positive(),
         name: string().max(64),
         started: string().min(1).max(64)
       })
@@ -378607,7 +380294,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         id: string().regex(/^s[1-9][0-9]*$/),
         label: stopLabelSchema,
         outcome: _enum(["failed", "timed-out"]),
-        exitCode: number().int().optional(),
+        exitCode: number$1().int().optional(),
         /** Only in the stops command's own answer to a look on that computer, never in the order. */
         command: stopCommandSchema.optional(),
         cwd: string().max(4096).optional()
@@ -378616,7 +380303,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     programs: array(
       object({
         task: taskIdSchema,
-        pid: number().int().positive(),
+        pid: number$1().int().positive(),
         name: string().max(64),
         started: string().min(1).max(64)
       })
@@ -378645,13 +380332,13 @@ ${FRAME_KEYBOARD_SCRIPT}
   ]);
   const keptRemoveFailureSchema = _enum(["failed", "timed-out", "unreachable"]);
   const keptCheckSchema = object({
-    at: number().int().nonnegative(),
+    at: number$1().int().nonnegative(),
     outcome: keptCheckOutcomeSchema
   });
   const keptRemoveFailedSchema = object({
-    at: number().int().nonnegative(),
+    at: number$1().int().nonnegative(),
     outcome: keptRemoveFailureSchema,
-    exitCode: number().int().optional()
+    exitCode: number$1().int().optional()
   });
   const keptJobViewSchema = object({
     /** Its kept folder's own name (`<task>-<keep id>`), with `@` and the computer's id for a job on a computer that runs work. */
@@ -378665,7 +380352,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     task: string().min(1).max(64),
     key: string().max(64),
     /** When its task's close kept it, in ms since the epoch. */
-    at: number().int().nonnegative(),
+    at: number$1().int().nonnegative(),
     checked: keptCheckSchema.optional(),
     removeFailed: keptRemoveFailedSchema.optional()
   });
@@ -378690,7 +380377,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       ]),
       response: object({
         outcome: _enum(["ran", "failed", "timed-out"]),
-        exitCode: number().int().optional()
+        exitCode: number$1().int().optional()
       })
     }
   });
@@ -378699,7 +380386,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const RESOURCE_MAX_AGE_MS = 1e4;
   const DISK_ORDER = "inf:computer:disk";
   const RESOURCE_ORDER = "inf:computer:resources";
-  const bytes = number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+  const bytes = number$1().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
   const macMemoryPressureSchema = _enum(["normal", "warning", "critical"]);
   const resourceMemorySchema = object({
     totalBytes: bytes.positive(),
@@ -378730,11 +380417,11 @@ ${FRAME_KEYBOARD_SCRIPT}
       availableBytes: bytes.optional()
     }).optional()
   });
-  const pidSchema = number().int().min(2).max(2 ** 31 - 1);
+  const pidSchema = number$1().int().min(2).max(2 ** 31 - 1);
   const fseventsdAutomaticSchema = object({
     on: boolean(),
     last: object({
-      at: number().int().positive().max(864e13),
+      at: number$1().int().positive().max(864e13),
       result: _enum(["restarted", "failed"]),
       pid: pidSchema,
       footprintBytes: bytes
@@ -378742,10 +380429,10 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const fseventsdReadingSchema = object({
     pid: pidSchema,
-    started: number().int().positive().max(864e13),
+    started: number$1().int().positive().max(864e13),
     footprintBytes: bytes,
     compressedBytes: bytes,
-    cpuPercent: number().nonnegative(),
+    cpuPercent: number$1().nonnegative(),
     automatic: fseventsdAutomaticSchema.optional()
   });
   const FSEVENTSD_RESTART_ORDER = "inf:computer:fseventsd-restart";
@@ -378757,11 +380444,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   _enum(["off", "cancelled", "failed"]);
   const heldBytesSchema = bytes.optional();
   const processShareSchema = object({
-    processCount: number().int().nonnegative(),
+    processCount: number$1().int().nonnegative(),
     residentBytes: bytes,
     heldBytes: heldBytesSchema,
     /** Processor equivalents from cumulative process-time deltas; omitted for new/unreadable processes. */
-    cpuCores: number().nonnegative().optional()
+    cpuCores: number$1().nonnegative().optional()
   });
   const machineShareSchema = object({
     /** Its runtime, such as `ios-simulator`, `android-avd` or `lima`; `machine` when no runtime's folder names it. */
@@ -378769,14 +380456,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Its name in its runtime's folder, such as a simulator's device identifier or an emulator's AVD name. */
     name: string().min(1).max(256).optional(),
     taskIds: array(string().min(1)).min(1).max(64),
-    processCount: number().int().nonnegative(),
+    processCount: number$1().int().nonnegative(),
     residentBytes: bytes,
     heldBytes: heldBytesSchema
   });
   const processResourcesSchema = discriminatedUnion("status", [
     object({
       status: literal("sampled"),
-      processCount: number().int().nonnegative(),
+      processCount: number$1().int().nonnegative(),
       tasks: array(processShareSchema.extend({ taskId: string().min(1) })),
       other: processShareSchema,
       /** Absent from a computer that predates `memory-warning-machines`, or with no tied machine. */
@@ -378787,16 +380474,16 @@ ${FRAME_KEYBOARD_SCRIPT}
   const stamp = {
     /** One sampler lifetime; no host clock or permanent hardware identifier crosses. */
     epoch: string().uuid(),
-    sequence: number().int().positive().max(Number.MAX_SAFE_INTEGER)
+    sequence: number$1().int().positive().max(Number.MAX_SAFE_INTEGER)
   };
   const sampledResourceObservationSchema = object({
     ...stamp,
     status: literal("sampled"),
-    sampleMs: number().min(RESOURCE_SAMPLE_MS).max(RESOURCE_MAX_SAMPLE_MS),
+    sampleMs: number$1().min(RESOURCE_SAMPLE_MS).max(RESOURCE_MAX_SAMPLE_MS),
     cpu: object({
-      logicalCpus: number().int().positive().max(65536),
+      logicalCpus: number$1().int().positive().max(65536),
       /** Mean idle share over a CPU-time delta, not a load average. */
-      idleFraction: number().min(0).max(1)
+      idleFraction: number$1().min(0).max(1)
     }),
     memory: resourceMemorySchema,
     /** Absent on older computers. Task process identifiers do not cross the connection. */
@@ -378824,7 +380511,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({
       status: literal("fresh"),
       observation: sampledResourceObservationSchema,
-      ageMs: number().nonnegative().max(RESOURCE_MAX_AGE_MS),
+      ageMs: number$1().nonnegative().max(RESOURCE_MAX_AGE_MS),
       /**
        * Installed memory the home counts as used, once, by Automatic's rule.
        * Absent when the reading has no figure. At most `totalBytes`
@@ -378938,7 +380625,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const quotaWindowViewSchema = object({
     id: string(),
     label: string(),
-    percentRemaining: number().optional(),
+    percentRemaining: number$1().optional(),
     /**
      * Pace vocabulary: "ahead" is usage ahead of the reset
      * clock (burning faster than linear - conserve), "behind" is usage behind
@@ -378953,15 +380640,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      * read time rather than persisted, so a stored snapshot never carries a
      * stale projection.
      */
-    resetsAtMs: number().optional(),
-    startsAtMs: number().optional(),
-    windowSeconds: number().optional()
+    resetsAtMs: number$1().optional(),
+    startsAtMs: number$1().optional(),
+    windowSeconds: number$1().optional()
   });
   const QUOTA_CREDIT_STATES = ["available", "spent", "off", "unknown"];
   const quotaCreditsViewSchema = object({
     state: _enum(QUOTA_CREDIT_STATES),
     /** The share of a monthly spend limit used, 0–100, where the provider gives one (Claude). */
-    usedPercent: number().optional(),
+    usedPercent: number$1().optional(),
     /** The balance left, in the provider's own words (ChatGPT's "15.00"). */
     balance: string().optional(),
     /** The provider says the credits have no limit. */
@@ -378970,8 +380657,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     inUse: boolean().optional()
   });
   const quotaSavedResetsViewSchema = object({
-    available: number().int().nonnegative(),
-    applicable: number().int().nonnegative().optional()
+    available: number$1().int().nonnegative(),
+    applicable: number$1().int().nonnegative().optional()
   });
   const quotaProviderViewSchema = object({
     /** Quota provider id: codex, grok, claude, copilot. */
@@ -379031,7 +380718,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * carried forward, so a stale card can state its age instead of borrowing
      * the new snapshot's fetch time.
      */
-    measuredAt: number().optional(),
+    measuredAt: number$1().optional(),
     /**
      * A sanitized machine reason for a non-ok status: a code from our own
      * vocabulary, never provider text, never a header, never a URL.
@@ -379065,14 +380752,14 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const accountSpendSchema = object({
     accountId: string(),
-    cost: number().nullable(),
-    records: number().int().nonnegative(),
-    unpriced: number().int().nonnegative(),
-    uncounted: number().int().nonnegative()
+    cost: number$1().nullable(),
+    records: number$1().int().nonnegative(),
+    unpriced: number$1().int().nonnegative(),
+    uncounted: number$1().int().nonnegative()
   });
   const quotaSnapshotViewSchema = object({
     generatedAt: string(),
-    fetchedAt: number(),
+    fetchedAt: number$1(),
     providers: array(quotaProviderViewSchema),
     /**
      * Each account's spend this month, read by the home that books every
@@ -379122,7 +380809,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     provider: string(),
     id: string(),
     label: string(),
-    effectivePercentRemaining: number().optional(),
+    effectivePercentRemaining: number$1().optional(),
     paceStatus: _enum(["ahead", "on_pace", "behind", "unknown"]).optional(),
     /**
      * The per-scope selection signal: positive means paid
@@ -379130,7 +380817,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * exact utilization, negative is overdrawn against the reset clock.
      * Absent means unmeasurable - never rendered or ranked as zero.
      */
-    spendPriority: number().optional(),
+    spendPriority: number$1().optional(),
     /**
      * Whether every window bounding this scope is projected, at its observed
      * burn, to last until its reset (INF-898): true lasts, false runs out
@@ -379175,7 +380862,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const allowanceReaderOfferStateSchema = _enum(ALLOWANCE_READER_OFFER_STATES);
   const allowanceReaderOfferSchema = object({
     state: allowanceReaderOfferStateSchema,
-    at: number()
+    at: number$1()
   });
   record(string(), allowanceReaderOfferSchema);
   const setupClient = _enum(["claude", "codex"]);
@@ -379226,9 +380913,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      * both and the output leaves room for input. An offer the person may take for
      * a line no server sized, never a size applied on its own.
      */
-    sizes: object({ context: number().int().positive(), output: number().int().positive() }).optional()
+    sizes: object({ context: number$1().int().positive(), output: number$1().int().positive() }).optional()
   });
-  const customPriceSchema = number().finite().nonnegative().max(1e6);
+  const customPriceSchema = number$1().finite().nonnegative().max(1e6);
   const customModelCostSchema = object({
     input: customPriceSchema.optional(),
     output: customPriceSchema.optional(),
@@ -379236,8 +380923,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     cacheWrite: customPriceSchema.optional()
   });
   const customCompactionSchema = object({
-    keepRecentTokens: number().int().positive().max(1e8).optional(),
-    reserveTokens: number().int().positive().max(1e8).optional()
+    keepRecentTokens: number$1().int().positive().max(1e8).optional(),
+    reserveTokens: number$1().int().positive().max(1e8).optional()
   });
   const CUSTOM_THINKING_LEVELS = [
     "off",
@@ -379260,8 +380947,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   const customListedLevelSchema = _enum(CUSTOM_LISTED_LEVELS);
   const customCheckTimeoutSchema = object({
     level: customListedLevelSchema,
-    reached: number().int().min(1).max(CUSTOM_LISTED_LEVELS.length),
-    levels: number().int().min(1).max(CUSTOM_LISTED_LEVELS.length)
+    reached: number$1().int().min(1).max(CUSTOM_LISTED_LEVELS.length),
+    levels: number$1().int().min(1).max(CUSTOM_LISTED_LEVELS.length)
   });
   const customStatedReasoningSchema = object({
     discovered: customReasoningWaySchema.optional(),
@@ -379313,8 +381000,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const customModelInputSchema = object({
     id: string().min(1).max(256),
-    context: number().int().nonnegative(),
-    output: number().int().nonnegative(),
+    context: number$1().int().nonnegative(),
+    output: number$1().int().nonnegative(),
     /** Absent on older connections and for Model's own: no reasoning setting is sent. */
     reasoningProfile: string().max(512).optional(),
     reasoningChoice: _enum(["find", "own"]).optional(),
@@ -379358,7 +381045,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     key: string().max(8192),
     noKey: boolean(),
     /** Settings-approved shell command; only its stdout token stays in memory. */
-    tokenCommand: object({ command: string().min(1), refreshSeconds: number().int().positive() }).optional(),
+    tokenCommand: object({ command: string().min(1), refreshSeconds: number$1().int().positive() }).optional(),
     /**
      * An allowance reader (docs/custom-api.md, "An allowance reader"): a command
      * that asks the hub how much allowance is left, approved by the same Save
@@ -379416,8 +381103,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const customListedModelSchema = object({
     id: string().min(1).max(256),
-    context: number().int().positive().optional(),
-    output: number().int().positive().optional(),
+    context: number$1().int().positive().optional(),
+    output: number$1().int().positive().optional(),
     /** The server says this model takes no chat turn; the form shows it unpickable. */
     notChat: literal(true).optional(),
     /**
@@ -379465,7 +381152,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     mode: customNetworkModeSchema,
     protocol: customProtocolSchema,
     keyPresent: boolean(),
-    tokenCommand: object({ command: string(), refreshSeconds: number().int().positive() }).optional(),
+    tokenCommand: object({ command: string(), refreshSeconds: number$1().int().positive() }).optional(),
     tokenCommandFailed: boolean().optional(),
     allowanceReader: string().optional(),
     noKey: boolean(),
@@ -379514,11 +381201,11 @@ ${FRAME_KEYBOARD_SCRIPT}
         /** Why the last check failed, for the form to place at the row or field at fault. */
         category: customApiFailureCategorySchema.optional(),
         /** The HTTP status the server answered the check with, when it answered with one. */
-        status: number().int().optional(),
+        status: number$1().int().optional(),
         /** A refusal's own reason: a short excerpt the transport cut and checked for echoed secrets. */
         reason: string().max(CUSTOM_API_REASON_MAX + 1).optional(),
         /** How long the server's Retry-After asked to wait after a rate-limit refusal. */
-        retryAfterMs: number().int().nonnegative().optional(),
+        retryAfterMs: number$1().int().nonnegative().optional(),
         /**
          * The server refused the settings the line's profile sends: its first
          * request was refused with a 4xx, and answered without reasoning or cache.
@@ -379664,9 +381351,9 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     accountAddress: commitIdentitySchema.optional(),
     /** How many of the person's projects live on this host. */
-    projects: number().int().nonnegative(),
+    projects: number$1().int().nonnegative(),
     /** When the sign-in was made. */
-    since: number().int().nonnegative(),
+    since: number$1().int().nonnegative(),
     /** Public application identifier, never an application secret. */
     applicationId: string().max(256).optional(),
     server: forgeServerViewSchema.optional(),
@@ -379682,7 +381369,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     host: string().min(1).max(253),
     userCode: string().min(1).max(32),
     verificationUri: string().url(),
-    expiresAt: number().int().nonnegative()
+    expiresAt: number$1().int().nonnegative()
   }).strict();
   const forgeStartProblemSchema = _enum([
     "not-allowed",
@@ -379771,7 +381458,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     host: string().min(1).max(253),
     /** `owner/name`; a GitLab project's whole path, `group/subgroup/name`. */
     project: string().min(1).max(200),
-    number: number().int().nonnegative(),
+    number: number$1().int().nonnegative(),
     /** The host's own name for it: `#12` on GitHub, `!4` on GitLab. */
     label: string().min(1).max(32).optional(),
     title: string().max(1e3),
@@ -379813,7 +381500,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         slots: array(slotSchema).max(4)
       })
     ).max(200).optional(),
-    catalogAt: number().optional(),
+    catalogAt: number$1().optional(),
     cannotRun: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional(),
     failsWithChatGpt: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional()
   });
@@ -379824,7 +381511,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const savedResetResultSchema = object({
     outcome: _enum(["used", "nothing-to-reset", "none-left"]),
-    left: number().int().nonnegative().optional()
+    left: number$1().int().nonnegative().optional()
   });
   strictObject({
     deviceId: string().min(1).max(64).optional(),
@@ -379856,7 +381543,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         /** The account's private commit address there (`forge-account-address`). */
         accountAddress: commitIdentitySchema.optional(),
         /** When the sign-in was made there. */
-        since: number().int().nonnegative(),
+        since: number$1().int().nonnegative(),
         /** Made through that computer's own GitHub CLI, which it asks for each sign-in. */
         way: literal("cli").optional(),
         /** A host on the person's own server, or GitLab: its kind (`computer-forge-servers`). */
@@ -379894,20 +381581,20 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const computerServedModelSchema = object({
     speeds: array(crewSpeedSchema).optional(),
-    speedsUntil: number().int().nonnegative().optional(),
+    speedsUntil: number$1().int().nonnegative().optional(),
     /**
      * The speed a reply to a faster crew request last served on this account
      * and model, and when, for a provider whose replies are its speed
      * availability (Grok, `grok-crew-speed.md`). An older computer sends none.
      */
     servedSpeed: crewSpeedSchema.optional(),
-    servedSpeedAt: number().int().nonnegative().optional(),
+    servedSpeedAt: number$1().int().nonnegative().optional(),
     /**
      * Until when the account's own list, as that computer read it, names
      * OpenAI's Persistent reasoning level for the model (docs/model-lists.md,
      * "Persistent"). An older computer sends none, so none is offered there.
      */
-    persistentUntil: number().int().nonnegative().optional(),
+    persistentUntil: number$1().int().nonnegative().optional(),
     reasoningCapabilities: reasoningCapabilitiesSchema.optional(),
     provider: string().min(1).max(256),
     id: string().min(1).max(256),
@@ -379938,12 +381625,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   const LIMIT_REFUSALS_MAX = 64;
   const limitRefusalSchema = object({
     accountId: string().min(1).max(256),
-    at: number().int().nonnegative()
+    at: number$1().int().nonnegative()
   });
   const antigravityMovedSchema = object({
     label: string().min(1).max(256),
     removed: array(string().min(1).max(256)).max(64),
-    at: number().int().nonnegative()
+    at: number$1().int().nonnegative()
   });
   const computerSignInsSchema$1 = object({
     /** Every provider it offers, with why one cannot sign in there (Claude Code not installed). */
@@ -380353,7 +382040,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** What it last said, or null before it said anything since this home started. */
     signIns: computerSignInsSchema$1.nullable(),
     /** When it last said it, in ms since the epoch. */
-    asOf: number().optional(),
+    asOf: number$1().optional(),
     /** It was asked and did not answer: its version may not sign in from here. */
     unanswered: boolean().optional(),
     /**
@@ -380491,8 +382178,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     signIns: computerSignInsSchema$1.nullable()
   });
   const demandSchema = object({
-    cpu: number().nonnegative(),
-    memoryBytes: number().int().nonnegative()
+    cpu: number$1().nonnegative(),
+    memoryBytes: number$1().int().nonnegative()
   });
   const modelSchema = object({ provider: string().max(256), id: string().max(256) });
   strictObject({
@@ -380502,7 +382189,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const placementSnapshotSchema = object({
     version: literal(1),
-    at: number(),
+    at: number$1(),
     computerId: string().nullable(),
     computerName: string().max(256),
     physicalComputerId: string().regex(/^[a-f0-9]{64}$/),
@@ -380532,7 +382219,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** The platform fields filled from the home's own; absent on a historical snapshot. */
       inherited: array(placementInheritedSchema).max(2).optional()
     }),
-    candidateCount: number().int().positive(),
+    candidateCount: number$1().int().positive(),
     candidates: array(
       object({
         computerId: string().nullable(),
@@ -380556,12 +382243,12 @@ ${FRAME_KEYBOARD_SCRIPT}
         system: deviceSystemSchema.optional(),
         chip: deviceChipSchema.optional(),
         reading: computerResourceReadingSchema,
-        factsAgeMs: number().nonnegative().nullable(),
+        factsAgeMs: number$1().nonnegative().nullable(),
         capacity: demandSchema.nullable(),
         reserved: demandSchema,
         remaining: demandSchema.nullable(),
         model: modelSchema.nullable(),
-        preferenceRank: number().nonnegative().nullable()
+        preferenceRank: number$1().nonnegative().nullable()
       })
     ).max(64)
   });
@@ -380584,19 +382271,19 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     said: saidPartSchema.optional(),
     /** When this kind of placement wait began; unchanged by fresh resource readings. */
-    since: number().optional()
+    since: number$1().optional()
   });
   const computerMoveSchema = object({
     from: string().min(1),
     to: string().min(1),
     by: _enum(["captain", "firstmate"]),
-    at: number(),
+    at: number$1(),
     phase: _enum(["waiting", "moving", "retiring", "undoing"]),
     fromDir: string().optional(),
     restartFrom: string().optional(),
     preparing: literal(true).optional(),
     keep: array(string().min(1).max(4096)).max(256).optional(),
-    away: object({ head: string().min(1), at: number().optional() }).optional(),
+    away: object({ head: string().min(1), at: number$1().optional() }).optional(),
     problem: string().optional(),
     unconfirmed: literal(true).optional(),
     listed: literal(true).optional(),
@@ -380606,56 +382293,56 @@ ${FRAME_KEYBOARD_SCRIPT}
       direction: directionChangeTextSchema.optional(),
       workHours: literal(true).optional()
     }).optional(),
-    waited: number().int().nonnegative().optional()
+    waited: number$1().int().nonnegative().optional()
   });
   const hoursWatchSchema = object({
     watched: literal(true).optional(),
     /** The captain's Start now placed it, or a move for the hours was cancelled: its computer's own hours never keep it off until it closes or the app moves it. */
     startNow: literal(true).optional(),
-    moved: number().optional(),
+    moved: number$1().optional(),
     paused: object({
       on: string().min(1).nullable(),
       direction: directionChangeTextSchema.optional(),
       workHours: literal(true).optional(),
-      at: number()
+      at: number$1()
     }).optional()
   });
   const lineKeepSchema = object({
     on: string().min(1).nullable(),
     from: string().min(1),
-    at: number()
+    at: number$1()
   });
   const waitMoveSchema = object({
-    asked: number().optional(),
+    asked: number$1().optional(),
     demand: loadDemandSchema.optional(),
-    landed: number().optional(),
+    landed: number$1().optional(),
     stays: string().min(1).nullable().optional()
   });
   const moveCancelSchema = object({
     from: string().min(1),
     to: string().min(1),
-    at: number()
+    at: number$1()
   });
   const linePlaceSchema = object({
     id: string().uuid(),
     demand: loadDemandSchema,
-    joined: number().optional(),
-    windowUsedMs: number().int().nonnegative().optional(),
+    joined: number$1().optional(),
+    windowUsedMs: number$1().int().nonnegative().optional(),
     /** When the home heard it left, on the home's clock: a move's end names the runs that left since it was asked. */
-    left: number(),
+    left: number$1(),
     due: string().min(1).optional()
   });
-  const homeCopySchema = object({ sha: string().min(1), at: number() });
+  const homeCopySchema = object({ sha: string().min(1), at: number$1() });
   const awayCopySchema = object({
     from: string().min(1),
     head: string().min(1),
-    at: number(),
+    at: number$1(),
     kept: object({
       sha: string().min(1).optional(),
       ref: string().min(1).optional(),
       folder: string().min(1).optional(),
-      at: number(),
-      removed: number().optional()
+      at: number$1(),
+      removed: number$1().optional()
     }).optional(),
     told: literal(true).optional()
   });
@@ -380673,7 +382360,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   const sectionId = string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(64);
   const sectionTitle = string().trim().min(1).max(100);
-  const order = number().int().min(0).max(1e3);
+  const order = number$1().int().min(0).max(1e3);
   const SECTION_DATA_MAX = 2e4;
   const sectionData = json().refine((data) => JSON.stringify(data).length <= SECTION_DATA_MAX, {
     // i18n-exempt: served to the crewmate as a tool answer
@@ -381041,7 +382728,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "saturday"
   ];
   const projectRuleWhenSchema = discriminatedUnion("kind", [
-    strictObject({ kind: literal("every"), minutes: number().int().min(1) }),
+    strictObject({ kind: literal("every"), minutes: number$1().int().min(1) }),
     strictObject({
       kind: literal("daily"),
       times: array(clock).min(1),
@@ -381085,7 +382772,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   strictObject({
     commit: commitSchema,
-    at: number(),
+    at: number$1(),
     settings: projectFileSettingsSchema
   });
   discriminatedUnion("change", [
@@ -381110,14 +382797,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     pending: object({ commit: string(), settings: projectFileSettingsSchema }).optional()
   });
   discriminatedUnion("kind", [
-    strictObject({ kind: literal("too-large"), path: string(), limit: number().int() }),
+    strictObject({ kind: literal("too-large"), path: string(), limit: number$1().int() }),
     strictObject({ kind: literal("not-text"), path: string() }),
     strictObject({ kind: literal("not-json"), path: string() }),
     strictObject({ kind: literal("grant"), path: string(), key: string() }),
     strictObject({ kind: literal("unknown-key"), path: string(), key: string() }),
     strictObject({ kind: literal("invalid"), path: string(), field: string() }),
-    strictObject({ kind: literal("too-often"), path: string(), minutes: number().int() }),
-    strictObject({ kind: literal("times-apart"), path: string(), minutes: number().int() }),
+    strictObject({ kind: literal("too-often"), path: string(), minutes: number$1().int() }),
+    strictObject({ kind: literal("times-apart"), path: string(), minutes: number$1().int() }),
     strictObject({ kind: literal("time-zone"), path: string(), zone: string() }),
     strictObject({ kind: literal("passed"), path: string() }),
     strictObject({ kind: literal("empty-prompt"), path: string() }),
@@ -381178,7 +382865,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     kind: _enum(["github", "gitlab", "bitbucket", "git"]),
     name: string().nullable()
   }).nullable();
-  const batchGapSchema = number().int().positive();
+  const batchGapSchema = number$1().int().positive();
   object({
     contributionDestination: contributionDestinationSchema.optional(),
     placementRequirements: placementRequirementsSchema.nullable().optional(),
@@ -381243,17 +382930,17 @@ ${FRAME_KEYBOARD_SCRIPT}
     message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several"
   });
   const noChecksRecordSchema = object({
-    at: number(),
+    at: number$1(),
     task: string().optional(),
     head: string().optional(),
     evidence: string().optional()
   });
   const reviewGateRecordSchema = object({
     state: _enum(["on", "off"]),
-    at: number(),
+    at: number$1(),
     from: _enum(["rules", "pull", "person"]),
     task: string().optional(),
-    number: number().int().positive().optional()
+    number: number$1().int().positive().optional()
   });
   const repoViewSchema = object({
     id: string(),
@@ -381391,7 +383078,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({
     project: object({ id: string(), key: string(), name: string() }),
     repos: array(object({ id: string(), name: string() })),
-    tasks: number().int().nonnegative()
+    tasks: number$1().int().nonnegative()
   });
   object({
     tasks: array(
@@ -381409,7 +383096,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const accountHoldSchema = object({
     class: _enum(CUT_OFF_CLASSES),
     provider: string(),
-    resetsAt: number().optional(),
+    resetsAt: number$1().optional(),
     /** The model held for usage credits while the plan has room (`docs/quota.md`, "A hold on one model"). */
     model: string().min(1).optional(),
     /**
@@ -381521,19 +383208,19 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   const usageCostSourceSchema = _enum(["listed-prices", "claude", "reported"]);
   const usageCountsSchema = object({
-    input: number().optional(),
-    output: number().optional(),
-    cacheRead: number().optional(),
-    cacheWrite: number().optional(),
+    input: number$1().optional(),
+    output: number$1().optional(),
+    cacheRead: number$1().optional(),
+    cacheWrite: number$1().optional(),
     /** Reported thinking tokens, already included in output; never add to totals. */
-    reasoning: number().optional(),
-    cost: number().optional(),
+    reasoning: number$1().optional(),
+    cost: number$1().optional(),
     /** The estimate by token category, where the session priced each one apart. */
     costParts: object({
-      input: number().optional(),
-      output: number().optional(),
-      cacheRead: number().optional(),
-      cacheWrite: number().optional()
+      input: number$1().optional(),
+      output: number$1().optional(),
+      cacheRead: number$1().optional(),
+      cacheWrite: number$1().optional()
     }).optional(),
     costSource: usageCostSourceSchema.optional()
   });
@@ -381545,7 +383232,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       kind: literal("turn"),
       measured: usageMeasuredSchema,
       /** Milliseconds from the end of the conversation's previous request to this one's start. */
-      pauseMs: number().optional(),
+      pauseMs: number$1().optional(),
       /**
        * A turn that read its conversation again after a pause: the pause was
        * longer than the cache lifetime and the cache served under half its
@@ -381611,7 +383298,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const observedSchema = usageSchema.optional();
   const cutOffSchema = object({
     class: _enum(CUT_OFF_CLASSES),
-    resetsAt: number().optional(),
+    resetsAt: number$1().optional(),
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
     model: string().min(1).optional(),
     /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
@@ -381806,7 +383493,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     object({
       type: literal("task_asks"),
-      seq: number()
+      seq: number$1()
     }),
     /**
      * Which runbooks are on may have changed: a switch, a copy, an added or
@@ -381978,7 +383665,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({
       type: literal("server_silent"),
       outcome: _enum(["woken", "restarted"]),
-      silentMs: number().int().nonnegative(),
+      silentMs: number$1().int().nonnegative(),
       deviceId: string().optional(),
       name: string().optional()
     }),
@@ -382048,9 +383735,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({
       type: literal("firstmate_emote"),
       emote: _enum(FIRSTMATE_EMOTES),
-      text: string().refine((text) => {
-        const words2 = emoteWords(text);
-        return words2.kind === "words" && words2.text === text;
+      text: string().refine((text2) => {
+        const words2 = emoteWords(text2);
+        return words2.kind === "words" && words2.text === text2;
       }, "emote words must be clean and at most EMOTE_WORDS_MAX characters").optional(),
       automatic: literal(true).optional()
     }),
@@ -382143,7 +383830,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
       askId: string().optional(),
       /** When the core accepted the message, in ms since the epoch. Absent from an older core. */
-      sentAt: number().optional(),
+      sentAt: number$1().optional(),
       /**
        * The text files it sent and the captain's own words, as the last turn
        * reads them back (`LastTurn`'s `files` and `words`); `text` names the
@@ -382237,7 +383924,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         "failed",
         "superseded"
       ]).nullable(),
-      seq: number()
+      seq: number$1()
     }),
     /**
      * A timeline event landed on a task (task-system P3): the feed's source.
@@ -382251,7 +383938,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       key: string(),
       kind: string(),
       text: string(),
-      at: number(),
+      at: number$1(),
       feed: boolean(),
       /**
        * Something sent reached the crewmate: words entered its turn, its turn
@@ -382277,15 +383964,15 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Live crew strip counts: runtimes plus queued work. */
     object({
       type: literal("crew_counts"),
-      working: number(),
-      idle: number(),
-      queued: number()
+      working: number$1(),
+      idle: number$1(),
+      queued: number$1()
     })
   ]);
   object({
-    working: number(),
-    idle: number(),
-    queued: number()
+    working: number$1(),
+    idle: number$1(),
+    queued: number$1()
   });
   const FIRSTMATE_SESSION_ID = "firstmate";
   const observeSessionKindSchema = _enum(["orchestrator", "crewmate"]);
@@ -382299,19 +383986,19 @@ ${FRAME_KEYBOARD_SCRIPT}
     "none"
   ]);
   const observeRecordedUsageSchema = object({
-    input: number(),
-    output: number(),
-    cacheRead: number(),
-    cacheWrite: number(),
-    cost: number().optional(),
-    records: number(),
+    input: number$1(),
+    output: number$1(),
+    cacheRead: number$1(),
+    cacheWrite: number$1(),
+    cost: number$1().optional(),
+    records: number$1(),
     reported: object({
-      input: number(),
-      output: number(),
-      cacheRead: number(),
-      cacheWrite: number()
+      input: number$1(),
+      output: number$1(),
+      cacheRead: number$1(),
+      cacheWrite: number$1()
     }),
-    priced: number()
+    priced: number$1()
   });
   const observeUsageModelSchema = observeRecordedUsageSchema.extend({
     provider: string().nullable(),
@@ -382319,17 +384006,17 @@ ${FRAME_KEYBOARD_SCRIPT}
     attribution: _enum(["served", "requested", "historical"])
   });
   const observeUsageTotalsSchema = object({
-    input: number(),
-    output: number(),
-    cacheRead: number(),
-    cacheWrite: number(),
-    cost: number().optional(),
+    input: number$1(),
+    output: number$1(),
+    cacheRead: number$1(),
+    cacheWrite: number$1(),
+    cost: number$1().optional(),
     /** Legacy record count, NOT a count of conversation turns. Kept for older clients. */
-    turns: number(),
+    turns: number$1(),
     /** Additive coverage facts; old clients keep their existing shape. */
-    records: number().optional(),
+    records: number$1().optional(),
     reported: observeRecordedUsageSchema.shape.reported.optional(),
-    priced: number().optional(),
+    priced: number$1().optional(),
     models: array(observeUsageModelSchema).optional()
   });
   const observeRoutingSchema = object({
@@ -382367,8 +384054,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     repo: string().nullable(),
     model: string().nullable(),
     status: observeSessionStatusSchema,
-    startedAt: number().nullable(),
-    endedAt: number().nullable(),
+    startedAt: number$1().nullable(),
+    endedAt: number$1().nullable(),
     usage: observeUsageTotalsSchema.nullable(),
     error: string().nullable(),
     authFailure: boolean(),
@@ -382405,7 +384092,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   ]);
   const observeTurnSchema = object({
     id: string(),
-    at: number(),
+    at: number$1(),
     kind: observeTurnKindSchema,
     text: string(),
     toolName: string().optional(),
@@ -382433,8 +384120,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The newest re-reads, newest first, at most `OBSERVE_REREADS_SHOWN`. */
     rereads: array(
       observeRecordedUsageSchema.extend({
-        at: number(),
-        pauseMs: number(),
+        at: number$1(),
+        pauseMs: number$1(),
         wokenBy: string().nullable(),
         possible: boolean()
       })
@@ -382623,8 +384310,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     (kind) => HOLDS[kind].level === "soft" && !("way" in HOLDS[kind])
   );
   const HOLD_NAMED = /(?:Soft hold|This is the fixed limit) ([a-z-]+):/g;
-  function holdNamedIn(text) {
-    const kind = [...text.matchAll(HOLD_NAMED)].at(-1)?.[1];
+  function holdNamedIn(text2) {
+    const kind = [...text2.matchAll(HOLD_NAMED)].at(-1)?.[1];
     return kind && Object.hasOwn(HOLDS, kind) ? kind : void 0;
   }
   const HOST_UNREACHED_LINE = /* @__PURE__ */ saidPart("settleProblemHostUnreached");
@@ -382897,7 +384584,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     expected: boolean().optional(),
     failureAllowed: boolean().optional(),
     queued: literal(true).optional(),
-    queuedAt: number().optional()
+    queuedAt: number$1().optional()
   });
   const checkSnapshotSchema = object({
     headSha: string(),
@@ -382906,7 +384593,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * the task's own, or one it selected to read. The change record binds the
      * reading to that pull request by this number, never by its head alone.
      */
-    prNumber: number().int().positive().optional(),
+    prNumber: number$1().int().positive().optional(),
     items: array(checkItemSchema),
     complete: boolean().optional(),
     /** Why part of this reading could not be obtained, not a sign-out inference. */
@@ -382922,7 +384609,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   object({
     sha: string(),
-    at: number(),
+    at: number$1(),
     items: array(object({ name: string(), state: checkStateSchema }))
   });
   const CREW_STOP_OWNERS = ["task", "firstmate", "outside", "captain"];
@@ -382935,7 +384622,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const ID_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/;
   const id = string().regex(ID_RE);
   const head = string().regex(/^[a-f0-9]{40,64}$/);
-  const revision = number().int().nonnegative();
+  const revision = number$1().int().nonnegative();
   const validationVerdictSchema = _enum(["go", "no-go", "inconclusive", "no-surface"]);
   const validationScenarioSchema = object({
     id,
@@ -382989,13 +384676,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     id,
     description: words$1,
     digest: string().regex(/^[a-f0-9]{64}$/),
-    bytes: number().int().positive().max(16 * 1024 * 1024),
+    bytes: number$1().int().positive().max(16 * 1024 * 1024),
     file: string().regex(/^[a-zA-Z0-9_-]+\.(png|jpg|webp|mp4|gif|txt|json|log)$/),
     /** An immutable text excerpt or rendered attachment, not the original mutable path. */
     text: string().max(1024 * 1024).optional(),
     picture: string().optional(),
     media: string().optional(),
-    durationMs: number().int().positive().optional(),
+    durationMs: number$1().int().positive().optional(),
     posterFile: string().optional(),
     posterDigest: string().regex(/^[a-f0-9]{64}$/).optional()
   });
@@ -383019,7 +384706,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     evidence: array(validationEvidenceSchema).max(32),
     revision,
     deviceId: string().nullable(),
-    at: number(),
+    at: number$1(),
     /**
      * The check approvals, or the approved effect whose one run it observed
      * (INF-15072), that authorized this run's live observations, kept for the
@@ -383162,14 +384849,14 @@ ${FRAME_KEYBOARD_SCRIPT}
       "failed",
       "unknown"
     ]),
-    at: number(),
+    at: number$1(),
     decision: object({
       card: string(),
       offer: string(),
       action: string(),
       lifecycle: string().optional()
     }).optional(),
-    answer: object({ at: number(), action: string(), label: string() }).optional(),
+    answer: object({ at: number$1(), action: string(), label: string() }).optional(),
     outcome: words$1.optional(),
     /**
      * INF-16179: the version a validation write started at when it is not the
@@ -383180,7 +384867,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Source of the approval, once granted: a kept card, standing override, or a direction the task's crew is served. */
     yes: string().min(1).max(200).optional(),
     /** The named source as of the request, never rebound to later words under the same id. */
-    allowanceSnapshot: object({ at: number(), revision: number().int().positive().optional() }).optional()
+    allowanceSnapshot: object({ at: number$1(), revision: number$1().int().positive().optional() }).optional()
   });
   object({
     /** Changes to facts a reviewer reads, excluding judgments themselves. Older records start at zero. */
@@ -383192,7 +384879,7 @@ ${FRAME_KEYBOARD_SCRIPT}
         revision,
         reason: words$1,
         scenarios: array(validationScenarioSchema),
-        at: number()
+        at: number$1()
       })
     ),
     runs: array(validationRunSchema),
@@ -383200,7 +384887,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       validationReviewSchema.extend({
         reviewer: string(),
         stateRevision: revision.optional(),
-        at: number(),
+        at: number$1(),
         scenarioRevision: revision
       })
     ),
@@ -383211,13 +384898,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     line: string().optional(),
     reason: string(),
     head: string().optional(),
-    revision: number(),
+    revision: number$1(),
     /** Optional for readers of records served by an older home. */
-    live: number().int().nonnegative().optional(),
-    total: number().int().nonnegative().optional(),
+    live: number$1().int().nonnegative().optional(),
+    total: number$1().int().nonnegative().optional(),
     verdict: string().optional(),
     /** Private audit only; never published in forge Markdown. */
-    approvals: array(object({ scenario: string(), source: string(), runs: number() })).optional(),
+    approvals: array(object({ scenario: string(), source: string(), runs: number$1() })).optional(),
     rows: array(
       object({
         id: string(),
@@ -383260,15 +384947,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      * (routing's `credits` band); its `band` then reads `near_floor`.
      */
     onCredits: literal(true).optional(),
-    percentRemaining: number().optional(),
+    percentRemaining: number$1().optional(),
     /** The score it was ranked by, after placed work where placed work applied. */
-    spendPriority: number().optional(),
+    spendPriority: number$1().optional(),
     /** The score before placed work, when placed work changed it. */
-    rawSpendPriority: number().optional(),
+    rawSpendPriority: number$1().optional(),
     /** The most allowance, in percentage points, unfinished work was estimated to use. */
-    placedWorkPoints: number().optional(),
-    measuredAt: number().optional(),
-    resetsAtMs: number().optional(),
+    placedWorkPoints: number$1().optional(),
+    measuredAt: number$1().optional(),
+    resetsAtMs: number$1().optional(),
     /**
      * Its reading was its account's spending budget then (docs/quota.md, "A
      * spending budget"): the amount, period and what it had spent.
@@ -383286,7 +384973,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const modelChoiceSchema = object({
     decidedBy: crewDecidedBySchema,
-    floorPercent: number(),
+    floorPercent: number$1(),
     /** Ranked as the router ranked them: the picked one and those eligible beside it. */
     candidates: array(modelChoiceCandidateSchema),
     /**
@@ -383307,7 +384994,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     dropped: array(modelChoiceCandidateSchema).optional(),
     /** How many offered models sat at no level; absent on a decision saved before INF-11730. */
-    unplaced: number().int().nonnegative().optional()
+    unplaced: number$1().int().nonnegative().optional()
   });
   const folderRefreshCauseSchema = _enum([
     "missing",
@@ -383335,12 +385022,12 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const spentHoldSchema = object({
     provider: string().min(1),
-    resetsAt: number().optional(),
+    resetsAt: number$1().optional(),
     model: string().min(1).optional(),
     limit: string().min(1).optional()
   });
   const modelSwitchSchema = object({
-    at: number(),
+    at: number$1(),
     by: _enum(["captain", "firstmate"]),
     model: string().min(1).optional(),
     level: slotSchema.optional(),
@@ -383366,12 +385053,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     state: _enum(["waiting", "switching"])
   });
   const effortSwitchSchema = object({
-    at: number(),
+    at: number$1(),
     by: _enum(["captain", "firstmate"]),
     running: reasoningSchema.shape.level.optional(),
     before: reasoningChoiceSchema.optional(),
     /** `before` was Persistent (Max with its mark), with its time budget's start when one began. */
-    beforePersistent: object({ since: number().int().nonnegative().optional() }).optional(),
+    beforePersistent: object({ since: number$1().int().nonnegative().optional() }).optional(),
     /** Asked while a reopen opened the conversation, after that open read the record. */
     opening: literal(true).optional()
   });
@@ -383417,7 +385104,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   ]);
   const startDirectionSchema = object({
     id: string(),
-    revision: number().int().nonnegative(),
+    revision: number$1().int().nonnegative(),
     item: string().optional()
   });
   const taskPolicyEditsSchema = object({
@@ -383434,7 +385121,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     decisionCards: decisionCardsSchema.nullable().optional()
   });
   const taskPolicyStateSchema = taskPolicyEditsSchema.extend({
-    revision: number().int().nonnegative()
+    revision: number$1().int().nonnegative()
   });
   const sourceSchema = _enum(["task", "project"]);
   const effectiveTaskPoliciesSchema = object({
@@ -383445,7 +385132,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       direction: startDirectionSchema.optional()
     }),
     rigor: object({ value: rigorSchema, source: sourceSchema, requested: rigorSchema }),
-    revision: number().int().nonnegative()
+    revision: number$1().int().nonnegative()
   });
   const taskRunsOnSchema = object({
     label: string(),
@@ -383469,7 +385156,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The task key whose result the captain rejected. */
     from: string(),
     /** 1-based position in the lineage; bounded by `maxEscalations`. */
-    attempt: number().int().positive(),
+    attempt: number$1().int().positive(),
     /** The tier this attempt runs at; an escalation never routes downward. */
     floor: intelligenceBucketSchema
   });
@@ -383529,7 +385216,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * runs from here (docs/model-lists.md, "Persistent"). Naming Persistent
      * again clears it, so a new budget starts.
      */
-    persistent_since: number().int().nonnegative().optional(),
+    persistent_since: number$1().int().nonnegative().optional(),
     /** The task the captain rejected; the Firstmate's escalation ask (S4). */
     escalate_from: string().optional(),
     /** The host's stamp for that ask (S4). */
@@ -383586,9 +385273,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     placement_wait: placementWaitSchema.optional(),
     /** Start-wait source timestamps, never a cached readiness decision. */
     start_wait_since: object({
-      policy: number().optional(),
-      gate: number().optional(),
-      dependencies: number().optional()
+      policy: number$1().optional(),
+      gate: number$1().optional(),
+      dependencies: number$1().optional()
     }).optional(),
     /** A started task's move to another computer, written only by the host (`computerMoveSchema`). */
     computer_move: computerMoveSchema.optional(),
@@ -383739,7 +385426,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     program: object({
       script: string(),
       args: unknown().optional(),
-      bound: number().int().positive()
+      bound: number$1().int().positive()
     }).optional(),
     /**
      * Which call of its parent's program filed this part (INF-799 piece 2):
@@ -383750,7 +385437,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * it files the part.
      */
     program_part: object({
-      call: number().int().nonnegative(),
+      call: number$1().int().nonnegative(),
       hash: string(),
       label: string(),
       /** The script's choice, not a model pin or permission to use premium. */
@@ -383839,7 +385526,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       }),
       object({
         pull: object({
-          number: number(),
+          number: number$1(),
           /** The host's own label for it, such as #12 or !12. */
           label: string(),
           url: string().optional(),
@@ -383945,7 +385632,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** R1b's ladder, weakest first. The only automatic path into premium. */
     escalationLadder: array(intelligenceBucketSchema),
     /** How many escalations one lineage may spend. */
-    maxEscalations: number().int().nonnegative(),
+    maxEscalations: number$1().int().nonnegative(),
     /**
      * The live thinking level requested for each served tier. Backends clamp
      * it to the chosen model; a Quick change steps down one offered rung.
@@ -384000,8 +385687,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const personalVersionSchema = object({
     version: string().regex(/^[0-9a-f]{64}$/),
-    since: number(),
-    files: number().int().nonnegative()
+    since: number$1(),
+    files: number$1().int().nonnegative()
   });
   const personalReadSchema = union([
     personalVersionSchema.extend({ home: literal(true) }),
@@ -384014,9 +385701,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     name: string(),
     description: string(),
     /** Rises each time the description changes. */
-    revision: number(),
+    revision: number$1(),
     /** Tasks carrying it now, at any state. */
-    tasks: number()
+    tasks: number$1()
   });
   const tagSetterSchema = _enum(["decision", "captain", "firstmate"]);
   const taskTagViewSchema = object({
@@ -384050,7 +385737,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** Whether an edit changed the description. */
       described: boolean().optional(),
       /** Tasks a removal took it off. */
-      tasks: number().optional()
+      tasks: number$1().optional()
     })
   });
   const localYesKindSchema = _enum(["session", "files", "update", "control"]);
@@ -384069,13 +385756,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** An update's two versions; absent for every other kind. */
     versions: localYesVersionsSchema.optional(),
     /** When it was first asked, in ms since the epoch. */
-    at: number()
+    at: number$1()
   });
   const localYesGrantSchema = object({
     deviceId: string().min(1).max(256),
     device: nameSchema,
-    at: number(),
-    until: number()
+    at: number$1(),
+    until: number$1()
   });
   const localYesStateSchema = object({
     version: literal(1),
@@ -384110,16 +385797,16 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({
       ok: literal(true),
       state: localYesStateSchema,
-      answered: number().int(),
+      answered: number$1().int(),
       /** An update's wait or refusal (`update`); absent when it may run. */
       refusal: localYesRefusalSchema.optional()
     }),
     object({ ok: literal(false), refused: string() })
   ]);
   object({
-    port: number().int().min(1).max(65535),
+    port: number$1().int().min(1).max(65535),
     key: string().regex(/^[a-f0-9]{64}$/),
-    pid: number().int().positive()
+    pid: number$1().int().positive()
   });
   object({
     state: localYesStateSchema.nullable(),
@@ -384140,20 +385827,20 @@ ${FRAME_KEYBOARD_SCRIPT}
   const STANDBY_PHONE_TAKE_OVER = "inf:standby:take-over";
   object({
     /** When its copy is from; null while it holds no whole copy. */
-    copyAt: number().int().nonnegative().nullable(),
+    copyAt: number$1().int().nonnegative().nullable(),
     home: object({
       name: string().max(160).nullable(),
       contact: _enum(["reaching", "in-reach", "lost", "closed"]),
       /** When this computer last heard the home. */
-      heardAt: number().int().nonnegative().nullable(),
+      heardAt: number$1().int().nonnegative().nullable(),
       /** The home said it went to sleep before this computer lost it. */
       slept: boolean()
     }),
-    homeNumber: number().int().positive(),
+    homeNumber: number$1().int().positive(),
     copies: array(
       object({
         name: string().min(1).max(160),
-        copyAt: number().int().nonnegative().nullable(),
+        copyAt: number$1().int().nonnegative().nullable(),
         newer: boolean()
       })
     ).max(64),
@@ -384177,14 +385864,14 @@ ${FRAME_KEYBOARD_SCRIPT}
   discriminatedUnion("t", [
     object({
       t: literal("ask"),
-      id: number().int().nonnegative(),
+      id: number$1().int().nonnegative(),
       channel: string().min(1).max(64),
       args: array(unknown()).max(4)
     }),
-    object({ t: literal("answer"), id: number().int().nonnegative(), value: unknown() }),
+    object({ t: literal("answer"), id: number$1().int().nonnegative(), value: unknown() }),
     object({
       t: literal("refused"),
-      id: number().int().nonnegative(),
+      id: number$1().int().nonnegative(),
       error: string().max(600)
     })
   ]);
@@ -384221,7 +385908,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     check: literal(true).optional()
   });
   const deviceUserSchema = union([
-    strictObject({ name: deviceUserNameSchema, uid: number().int().nonnegative() }),
+    strictObject({ name: deviceUserNameSchema, uid: number$1().int().nonnegative() }),
     strictObject({
       name: deviceUserNameSchema,
       sid: string().regex(/^S-1-\d+(?:-\d+)+$/).max(184)
@@ -384282,13 +385969,13 @@ ${FRAME_KEYBOARD_SCRIPT}
   const ownAbilitiesSchema = strictObject({ control: boolean(), work: boolean() });
   const connectionCursorSchema = strictObject({
     epoch: string().min(1).max(64),
-    seq: number().int().nonnegative()
+    seq: number$1().int().nonnegative()
   });
   const spellingsSchema = array(string().min(1).max(32)).max(16).optional();
   const CHANGES_LIMIT = 256;
   const changesSchema = array(string().min(1).max(64)).max(CHANGES_LIMIT).optional();
   const laterChangesSchema = array(string().min(1).max(64)).optional();
-  const requestIdSchema = union([number().int().nonnegative(), string().min(1).max(64)]);
+  const requestIdSchema = union([number$1().int().nonnegative(), string().min(1).max(64)]);
   const invokeFrameSchema = object({
     t: literal("invoke"),
     id: requestIdSchema,
@@ -384389,7 +386076,7 @@ ${FRAME_KEYBOARD_SCRIPT}
          * view too old to say it, which changes things on its own major and
          * newer only; a computer that runs work never says it.
          */
-        viewFloor: number().int().nonnegative().optional(),
+        viewFloor: number$1().int().nonnegative().optional(),
         /**
          * The system the device runs and its chip (docs/devices.md, "What a
          * device is"), which the home keeps beside its kind. Absent from a
@@ -384408,7 +386095,7 @@ ${FRAME_KEYBOARD_SCRIPT}
        * a re-read's first reads were answered, `ms` after it sent its hello by
        * its own clock. Sent once per connection.
        */
-      object({ t: literal("shown"), ms: number().int().nonnegative() }),
+      object({ t: literal("shown"), ms: number$1().int().nonnegative() }),
       /**
        * A view's long string sent ahead of request `id`, which is marked `staged` and names it
        * by `key` (docs/connection.md, "A request longer than a frame").
@@ -384428,7 +386115,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       protocolVersion: versionSchema,
       /** The journal's run and its newest push; the cursor a device starts from. */
       epoch: string().min(1).max(64),
-      seq: number().int().nonnegative(),
+      seq: number$1().int().nonnegative(),
       catchUp: _enum(["replay", "reload"]),
       /**
        * What the version rule lets this device ask, from the version its hello
@@ -384449,7 +386136,7 @@ ${FRAME_KEYBOARD_SCRIPT}
        * docs/devices.md "Moving the first mate"). A device that heard a higher
        * number refuses this home. Absent on a home from before, read as 1.
        */
-      homeNumber: number().int().positive().optional(),
+      homeNumber: number$1().int().positive().optional(),
       /**
        * The takeover that made this home from a copy (`standby-take-over`,
        * docs/devices.md "Taking over"): a device keeps it beside the home
@@ -384503,7 +386190,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     object({
       t: literal("push"),
-      seq: number().int().positive(),
+      seq: number$1().int().positive(),
       channel: string(),
       payload: unknown(),
       /**
@@ -384531,7 +386218,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     object({
       t: literal("parts"),
-      bytes: number().int().positive().max(CONNECTION_MAX_FRAME_BYTES)
+      bytes: number$1().int().positive().max(CONNECTION_MAX_FRAME_BYTES)
     }),
     /**
      * To a device whose hello listed `removal-notice`, once its pairing went:
@@ -384553,14 +386240,14 @@ ${FRAME_KEYBOARD_SCRIPT}
   const TASK_BROWSER_PAGE_MIN = { width: 320, height: 240 };
   const TASK_BROWSER_PAGE_MAX = { width: 3840, height: 2400 };
   object({
-    width: number().int().min(TASK_BROWSER_PAGE_MIN.width).max(TASK_BROWSER_PAGE_MAX.width),
-    height: number().int().min(TASK_BROWSER_PAGE_MIN.height).max(TASK_BROWSER_PAGE_MAX.height)
+    width: number$1().int().min(TASK_BROWSER_PAGE_MIN.width).max(TASK_BROWSER_PAGE_MAX.width),
+    height: number$1().int().min(TASK_BROWSER_PAGE_MIN.height).max(TASK_BROWSER_PAGE_MAX.height)
   });
   const TASK_BROWSER_PAGES_MAX = 2;
   const TASK_BROWSER_STOPS = ["captain", "crewmate", "idle", "gone", "task-closed"];
   const browserIdentity = {
     session: string().optional(),
-    generation: number().int().positive().optional()
+    generation: number$1().int().positive().optional()
   };
   const TASK_BROWSER_CONTROLS = ["waiting", "taking", "captain"];
   const TASK_BROWSER_PASTE_MAX = Math.floor(CONNECTION_MAX_FRAME_BYTES / 8);
@@ -384578,8 +386265,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   const SAVED_SIGN_INS_PER_TASK = 8;
   const offeredSignInSchema = object({
     site: string(),
-    savedAt: number(),
-    failedAt: number().optional()
+    savedAt: number$1(),
+    failedAt: number$1().optional()
   });
   const taskBrowserPageSchema = object({ site: string(), title: string() });
   const TASK_BROWSER_ASK_KINDS = [
@@ -384591,7 +386278,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "passkey"
   ];
   const taskBrowserAskSchema = object({
-    id: number().int().positive(),
+    id: number$1().int().positive(),
     kind: _enum(TASK_BROWSER_ASK_KINDS),
     site: string(),
     /** A passkey the captain let run with Use passkey: Chrome's own prompt answers it now. */
@@ -384600,7 +386287,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const TASK_BROWSER_DIALOG_KINDS = ["alert", "confirm", "prompt"];
   const TASK_BROWSER_DIALOG_TEXT_MAX = 4e3;
   const taskBrowserDialogSchema = object({
-    id: number().int().positive(),
+    id: number$1().int().positive(),
     kind: _enum(TASK_BROWSER_DIALOG_KINDS),
     site: string(),
     message: string().max(TASK_BROWSER_DIALOG_TEXT_MAX),
@@ -384613,7 +386300,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const taskBrowserToldAppSchema = object({ site: string() });
   const taskBrowserReachSchema = object({
-    id: number().int().positive(),
+    id: number$1().int().positive(),
     site: string(),
     port: string().max(300).optional(),
     app: string().max(300).optional(),
@@ -384633,7 +386320,7 @@ ${FRAME_KEYBOARD_SCRIPT}
        * one's place, from 1, whose site, address and title the fact names.
        */
       pages: array(taskBrowserPageSchema).max(TASK_BROWSER_PAGES_MAX).optional(),
-      page: number().int().min(1).max(TASK_BROWSER_PAGES_MAX).optional(),
+      page: number$1().int().min(1).max(TASK_BROWSER_PAGES_MAX).optional(),
       /** What the crewmate did last, in a few words; never what it typed. */
       did: string().optional(),
       /** Who holds it besides the crewmate; absent while it is the crewmate's. */
@@ -384752,7 +386439,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       /** The page it was on: Open again starts there. */
       url: string(),
       stopped: _enum(TASK_BROWSER_STOPS),
-      at: number(),
+      at: number$1(),
       /**
        * It was open when Infinitary quit, read again after the restart from
        * the page kept with its task (docs/task-browser.md, "After a
@@ -384766,28 +386453,28 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({
     taskId: string().min(1).max(64),
     data: string().max(8e6),
-    width: number().int().positive(),
-    height: number().int().positive()
+    width: number$1().int().positive(),
+    height: number$1().int().positive()
   });
   const pagePoint = {
-    x: number().min(0).max(TASK_BROWSER_PAGE_MAX.width),
-    y: number().min(0).max(TASK_BROWSER_PAGE_MAX.height)
+    x: number$1().min(0).max(TASK_BROWSER_PAGE_MAX.width),
+    y: number$1().min(0).max(TASK_BROWSER_PAGE_MAX.height)
   };
-  const modifiers = number().int().min(0).max(15);
+  const modifiers = number$1().int().min(0).max(15);
   discriminatedUnion("kind", [
     object({
       kind: literal("pointer"),
       type: _enum(["move", "down", "up"]),
       ...pagePoint,
       button: _enum(["none", "left", "middle", "right"]),
-      clickCount: number().int().min(0).max(3),
+      clickCount: number$1().int().min(0).max(3),
       modifiers
     }),
     object({
       kind: literal("wheel"),
       ...pagePoint,
-      deltaX: number().min(-1e4).max(1e4),
-      deltaY: number().min(-1e4).max(1e4),
+      deltaX: number$1().min(-1e4).max(1e4),
+      deltaY: number$1().min(-1e4).max(1e4),
       modifiers
     }),
     object({
@@ -384795,7 +386482,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       type: _enum(["down", "up"]),
       key: string().min(1).max(32),
       code: string().max(32),
-      keyCode: number().int().min(0).max(255),
+      keyCode: number$1().int().min(0).max(255),
       text: string().max(4).optional(),
       modifiers,
       /** An editing command the key stands for in the window's own key system: select all, undo, paste. */
@@ -384809,7 +386496,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     }),
     object({ kind: literal("go"), go: _enum(["back", "forward", "reload"]) }),
     /** The captain's pick in the page selector: the page his input and the crewmate's next look go to. */
-    object({ kind: literal("page"), page: number().int().min(1).max(TASK_BROWSER_PAGES_MAX) }),
+    object({ kind: literal("page"), page: number$1().int().min(1).max(TASK_BROWSER_PAGES_MAX) }),
     /**
      * What the captain typed or pasted in the address field, as typed: the
      * page's computer reads it. Like a paste, it fits one connection frame.
@@ -384830,14 +386517,14 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     object({
       kind: literal("dialog"),
-      id: number().int().positive(),
+      id: number$1().int().positive(),
       accept: boolean(),
       text: string().max(TASK_BROWSER_DIALOG_TEXT_MAX).optional()
     })
   ]);
   object({
     session: string().min(1).max(64),
-    generation: number().int().positive()
+    generation: number$1().int().positive()
   });
   union([
     object({ ok: literal(true), warning: string().optional() }),
@@ -384860,16 +386547,16 @@ ${FRAME_KEYBOARD_SCRIPT}
   const taskBrowserPlaceSchema = object({
     role: string().max(64),
     name: string().max(240),
-    x: number().int().nonnegative(),
-    y: number().int().nonnegative(),
-    width: number().int().positive(),
-    height: number().int().positive()
+    x: number$1().int().nonnegative(),
+    y: number$1().int().nonnegative(),
+    width: number$1().int().positive(),
+    height: number$1().int().positive()
   });
   union([
     object({
       ok: literal(true),
-      width: number().int().positive(),
-      height: number().int().positive(),
+      width: number$1().int().positive(),
+      height: number$1().int().positive(),
       url: string().max(2048),
       title: string().max(240),
       places: array(taskBrowserPlaceSchema).max(TASK_BROWSER_PLACES_MAX)
@@ -384886,7 +386573,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const savedSignInSchema = object({
     site: string(),
-    savedAt: number(),
+    savedAt: number$1(),
     id: string().optional(),
     automatic: boolean().optional()
   });
@@ -384910,7 +386597,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     path: string(),
     secure: boolean(),
     httpOnly: boolean(),
-    expirationDate: number().optional(),
+    expirationDate: number$1().optional(),
     sameSite: _enum(["unspecified", "no_restriction", "lax", "strict"])
   });
   const originStorageSchema = object({
@@ -384927,7 +386614,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const taskCardDemoSchema = strictObject({
     src: served,
     kind: _enum(["mp4", "gif"]),
-    durationMs: number().int().positive(),
+    durationMs: number$1().int().positive(),
     sha256,
     /** The demo's figcaption; empty for none. */
     caption: string().max(2e3),
@@ -384937,8 +386624,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   const taskCardPictureSchema = strictObject({
     src: served,
     alt: string().max(2e3),
-    width: number().int().positive(),
-    height: number().int().positive(),
+    width: number$1().int().positive(),
+    height: number$1().int().positive(),
     /** Verified content identity; absent on a picture kept before pictures carried one. */
     sha256: sha256.optional(),
     /** The recording this picture is the poster of. */
@@ -384947,7 +386634,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const taskCardSoundSchema = strictObject({
     src: served,
     caption: string().max(2e3),
-    durationMs: number().int().positive()
+    durationMs: number$1().int().positive()
   });
   const taskCardHoldsShape = {
     /** Its latest version's files for the captain, a merge card's from its saved story included. */
@@ -384967,21 +386654,21 @@ ${FRAME_KEYBOARD_SCRIPT}
     "nothing-recorded"
   ];
   const taskTimeSpanSchema = strictObject({
-    from: number(),
-    to: number()
+    from: number$1(),
+    to: number$1()
   });
   const taskTimeLaneSchema = strictObject({
     lane: _enum(TASK_TIME_LANES),
     /** Its spans, oldest first, each overlap within the lane joined into one. */
     spans: array(taskTimeSpanSchema),
     /** The sum of its spans, in milliseconds. */
-    totalMs: number().nonnegative()
+    totalMs: number$1().nonnegative()
   });
   const taskTimeSchema = strictObject({
     /** When the task was created. */
-    from: number(),
+    from: number$1(),
     /** When it closed, or when the read was taken while it is open. */
-    to: number(),
+    to: number$1(),
     /** Whether `to` is now: the task is still open. */
     open: boolean(),
     /** Every lane, in `TASK_TIME_LANES` order, empty ones included. */
@@ -385119,10 +386806,10 @@ ${FRAME_KEYBOARD_SCRIPT}
     kind: _enum(["dependency", "checks", "run", "job", "allowance", "start", "decision", "backlog"]),
     label: string(),
     taskKeys: array(string()).optional(),
-    since: number().optional(),
+    since: number$1().optional(),
     next: object({
       kind: _enum(["next-read", "check-back", "reset", "start"]),
-      at: number()
+      at: number$1()
     }).optional()
   });
   const TIMELINE_SCHEMA_VERSION = 1;
@@ -385139,7 +386826,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({
       source: literal("task-event"),
       taskId: string(),
-      eventId: number().int()
+      eventId: number$1().int()
     }),
     object({
       source: literal("card-observation"),
@@ -385148,12 +386835,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       observationId: string(),
       offerId: string().nullable(),
       interactionId: string().nullable(),
-      messageId: number().int().nullable()
+      messageId: number$1().int().nullable()
     }),
     object({
       source: literal("card-message"),
       cardId: string(),
-      messageId: number().int()
+      messageId: number$1().int()
     }),
     object({
       source: literal("session-observation"),
@@ -385163,7 +386850,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     object({
       source: literal("session-action"),
       file: string(),
-      index: number().int()
+      index: number$1().int()
     })
   ]);
   const TIMELINE_CONTENT_KINDS = [
@@ -385221,7 +386908,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The task whose timeline it is on. */
     taskId: string(),
     /** When it happened, as recorded; null when the source holds no time. */
-    at: number().nullable(),
+    at: number$1().nullable(),
     actor: timelineActorSchema.nullable(),
     /** The same short line wherever the entry appears; the content opens whole from its source. */
     summary: string(),
@@ -385255,7 +386942,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Who recorded it, in English; a window words it again from `entry.actor`. */
     actorLabel: string(),
     /** A folded Activity parent, for presentation only, never a claimed cause. */
-    activityRowId: number().int().optional(),
+    activityRowId: number$1().int().optional(),
     text: string().nullable(),
     /**
      * The fact the plain reading opens with (docs/i18n.md, "Saved facts"): its
@@ -385332,16 +387019,16 @@ ${FRAME_KEYBOARD_SCRIPT}
   ]);
   const taskDeliveryModeSchema = _enum([...repoDeliverySchema.options, "in-place"]);
   const runChecksSchema = object({
-    runId: number(),
+    runId: number$1(),
     name: string(),
     state: _enum(["running", "passed", "failed", "cancelled"]),
-    startedAt: number().optional(),
-    finishedAt: number().optional(),
+    startedAt: number$1().optional(),
+    finishedAt: number$1().optional(),
     /** When the app read it. */
-    at: number()
+    at: number$1()
   });
   const taskPullRequestSchema = object({
-    number: number(),
+    number: number$1(),
     url: string().optional(),
     ci: _enum(["green", "red", "pending", "no-pr", "merged"]).optional(),
     merged: literal(true).optional(),
@@ -385358,7 +387045,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     mode: taskDeliveryModeSchema,
     /** `prUrl`, `prNumber` and `changeLabel` name the task's current pull request. */
     prUrl: string().optional(),
-    prNumber: number().optional(),
+    prNumber: number$1().optional(),
     /**
      * Every pull request on the task, in number order (INF-2490). Only the
      * record's read carries it, from the changes the record keeps; absent on
@@ -385370,19 +387057,19 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The PR head the last CI read saw. */
     headSha: string().optional(),
     ci: _enum(["green", "red", "pending", "no-pr", "merged"]).optional(),
-    ciAt: number().optional(),
+    ciAt: number$1().optional(),
     /** Reported checks; a merge offer itself expresses the crew's judgment. */
     checks: checkSnapshotSchema.optional(),
     /**
      * When the host says the first check on that head started (INF-587):
      * the checks cell counts from it. Absent until a check has started.
      */
-    ciStartedAt: number().optional(),
+    ciStartedAt: number$1().optional(),
     /**
      * When finished checks finished: the last check's finish when they
      * passed, the first failure's when they failed. Absent while running.
      */
-    ciFinishedAt: number().optional(),
+    ciFinishedAt: number$1().optional(),
     /** A hand-started run's checks; the checks cell shows them while the task has no change. */
     runChecks: runChecksSchema.optional(),
     landedMode: _enum(["fast-forward", "merge", "pr"]).optional(),
@@ -385411,22 +387098,22 @@ ${FRAME_KEYBOARD_SCRIPT}
     reviewSameFiles: boolean().optional(),
     reviewRisk: reviewRiskSchema.optional(),
     reviewRiskNote: string().optional(),
-    reviewedAt: number().optional(),
+    reviewedAt: number$1().optional(),
     /** The earlier task that earned the pass above, when this task carries it. */
     reviewFrom: reviewFromSchema.optional(),
     /**
      * Legacy count history remains readable; it no longer places holds or changes readiness.
      */
-    ciRounds: number().optional(),
+    ciRounds: number$1().optional(),
     ciRedHead: string().optional(),
-    ciCapAt: number().optional(),
-    reviewRounds: number().optional(),
+    ciCapAt: number$1().optional(),
+    reviewRounds: number$1().optional(),
     /** The head the last COUNTED findings round read: a round is one per head. */
     reviewRoundSha: string().optional(),
-    reviewCapAt: number().optional(),
+    reviewCapAt: number$1().optional(),
     reviewCapOwner: _enum(["firstmate", "captain"]).optional(),
     /** The captain answered a Firstmate decision card on the task since the cap. */
-    capAnsweredAt: number().optional(),
+    capAnsweredAt: number$1().optional(),
     /**
      * The risk assessment on the task's newest completion card: the levels and
      * lines its crewmate declared
@@ -385447,7 +387134,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   const startAttemptSchema = object({
     phase: _enum(["preparing", "checking"]),
     /** When the attempt was accepted, for the record's slow-start line. */
-    since: number()
+    since: number$1()
   });
   const startNoticeSchema = object({
     reason: string(),
@@ -385486,7 +387173,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * ms): its computer came back, or its conversation is opening on this Mac.
      * Absent once caught up, and while the computer is out of reach.
      */
-    catchingUpSince: number().optional()
+    catchingUpSince: number$1().optional()
   });
   const computerMoveViewSchema = object({
     from: string(),
@@ -385624,7 +387311,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     goal: string().nullable(),
     /** 0 urgent .. 3 low. */
-    priority: number(),
+    priority: number$1(),
     status: taskStatusSchema,
     activity: taskActivitySchema.nullable(),
     workPosture: workPostureSchema.optional(),
@@ -385640,7 +387327,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * key with no known time is absent, and so is the whole field on an older
      * home. A recorded wait's time, never when the crewmate stopped working.
      */
-    blockedSince: record(string(), number()).optional(),
+    blockedSince: record(string(), number$1()).optional(),
     /**
      * Where a started task's wait on other work stops (INF-5578 finding 4):
      * the one task it waits on (`on`) - a lone wait in `blockedBy`, or the
@@ -385652,7 +387339,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     waitChain: object({
       on: string(),
       end: string().optional(),
-      until: number().optional(),
+      until: number$1().optional(),
       update: literal(true).optional()
     }).optional(),
     /** Keys of the tasks waiting on this one. */
@@ -385666,10 +387353,10 @@ ${FRAME_KEYBOARD_SCRIPT}
      * whole tree"); absent on every other row, and from an older home.
      */
     children: object({
-      total: number(),
-      closed: number(),
+      total: number$1(),
+      closed: number$1(),
       closedIds: array(string()).optional(),
-      tree: object({ total: number(), closed: number(), closedIds: array(string()) }).optional()
+      tree: object({ total: number$1(), closed: number$1(), closedIds: array(string()) }).optional()
     }),
     /**
      * The most pressing status among its open parts, on a backlog parent that
@@ -385719,7 +387406,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     awayCardId: string().optional(),
     /** A saved answer note ready for the captain’s explicit Done, even after reading it. */
     answerNoteId: string().optional(),
-    answerSince: number().optional(),
+    answerSince: number$1().optional(),
     /** Desktop presentation only; not a decision, gate or task status. */
     minimizedCardId: string().optional(),
     /** Its waiting card settles with a merge: only that card's own button merges. Absent otherwise. */
@@ -385767,7 +387454,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** One dated start wait, shared with the first mate. Absent after starting. */
     queueWait: object({
       line: string(),
-      since: number().optional(),
+      since: number$1().optional(),
       /** The wait's saved fact, which a display in another language words with `since`. Absent on older waits. */
       said: saidPartSchema.optional()
     }).optional(),
@@ -385775,7 +387462,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * Started work that went back to the backlog (INF-2062): when it went.
      * It waits there for Start with its work kept. Absent otherwise, and on an older home.
      */
-    backlogSince: number().optional(),
+    backlogSince: number$1().optional(),
     /**
      * Who stopped it, when the crew did (INF-10347's plan, part crew-stop):
      * its crewmate, or the review of its change, with why and what it waits
@@ -385787,16 +387474,16 @@ ${FRAME_KEYBOARD_SCRIPT}
      * When the captain pinned it to the top of Tasks (INF-3127): it lists in
      * Pinned whatever its state. Absent while it is not pinned, and on an older home.
      */
-    pinnedAt: number().optional(),
+    pinnedAt: number$1().optional(),
     /**
      * The tags it carries, alphabetical, each with who set it
      * (docs/task-tags.md). Absent while it carries none, and on an older home.
      */
     tags: array(taskTagViewSchema).optional(),
-    createdAt: number(),
-    updatedAt: number(),
-    startedAt: number().nullable(),
-    closedAt: number().nullable()
+    createdAt: number$1(),
+    updatedAt: number$1(),
+    startedAt: number$1().nullable(),
+    closedAt: number$1().nullable()
   };
   const TASK_KEYS_PER_READ = 500;
   const taskViewSchema = object(taskViewShape);
@@ -385848,19 +387535,19 @@ ${FRAME_KEYBOARD_SCRIPT}
     tags: array(projectTagViewSchema).optional(),
     counts: object({
       /** Broader durable attention, including holds and dead dependencies. */
-      needsYou: number(),
+      needsYou: number$1(),
       /** Live tasks with a reachable shown ready decision, each counted once. */
-      waitingOnYou: number(),
-      open: number(),
-      active: number(),
+      waitingOnYou: number$1(),
+      open: number$1(),
+      active: number$1(),
       /** Done within the board's recent window. */
-      doneRecent: number()
+      doneRecent: number$1()
     })
   });
   object({
     /** Monotonic per mutation; a later push with a lower seq is stale. */
-    seq: number(),
-    at: number(),
+    seq: number$1(),
+    at: number$1(),
     projects: array(projectViewSchema),
     tasks: array(taskViewSchema),
     /** Edges whose both ends are on the board. */
@@ -385880,8 +387567,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({ closed: boolean() });
   strictObject({ board: literal(true).optional() });
   const taskEventViewSchema = object({
-    id: number(),
-    at: number(),
+    id: number$1(),
+    at: number$1(),
     actor: taskEventActorSchema,
     kind: taskEventKindSchema,
     /** The captain-facing event line; the saved event remains the exact source record. */
@@ -385892,8 +387579,8 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const taskActivityLineSchema = object({
     /** The event it reads, so a client can key it. */
-    id: number(),
-    at: number(),
+    id: number$1(),
+    at: number$1(),
     kind: taskEventKindSchema,
     text: string(),
     /**
@@ -385908,7 +387595,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * (the design skill's TaskRecord, "Pull request links"). Absent when the
      * line names none, or the host has no page for it.
      */
-    change: object({ url: string(), from: number(), to: number() }).optional(),
+    change: object({ url: string(), from: number$1(), to: number$1() }).optional(),
     /**
      * The line is in the first mate's computer's own words (what the host, its
      * own steering or the first mate wrote), so a computer that controls the
@@ -385926,7 +387613,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     said: saidSchema.optional()
   });
   const taskActionLineSchema = object({
-    at: number(),
+    at: number$1(),
     text: string()
   });
   const taskActivityRowSchema = taskActivityLineSchema.extend({
@@ -385935,10 +387622,10 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const taskAskViewSchema = object({
     id: string(),
-    at: number(),
+    at: number$1(),
     text: string(),
     /** How many images rode the ask; never the bytes. */
-    images: number(),
+    images: number$1(),
     attachedVia: string().nullable(),
     turnState: _enum(["open", "closed", "failed"])
   });
@@ -385979,7 +387666,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      */
     endingSaid: saidSchema.optional(),
     /** When it ended, or when an open card was raised. */
-    at: number(),
+    at: number$1(),
     /**
      * What its latest version holds for the task's Files tab (`./taskFiles`,
      * `task-card-files`): absent from an older home, and on a card holding none.
@@ -386097,7 +387784,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * 3); both are absent on any other close, and from an older home.
      */
     closing: object({
-      at: number(),
+      at: number$1(),
       note: string().nullable(),
       facts: array(recordDeliveryFactSchema).optional(),
       onWord: literal(true).optional()
@@ -386126,7 +387813,7 @@ ${FRAME_KEYBOARD_SCRIPT}
      * sends it, and a view draws nothing from it. It stays in the schema
      * because removing a field breaks the contract until the next major.
      */
-    issue: object({ number: number().int().positive(), url: string() }).optional(),
+    issue: object({ number: number$1().int().positive(), url: string() }).optional(),
     /** Present only while Drop task applies. The footer confirms these lists. */
     dropEffects: dropEffectsSchema.optional(),
     /**
@@ -386139,10 +387826,10 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   object({
     /** The seq the client's board must carry for this delta to apply. */
-    baseSeq: number(),
+    baseSeq: number$1(),
     /** The seq the board carries after applying it. */
-    seq: number(),
-    at: number(),
+    seq: number$1(),
+    at: number$1(),
     /** Rows new or changed since the base, whole. */
     upserts: array(taskViewSchema),
     removed: array(string()),
@@ -386224,7 +387911,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     // The kind supplies the activity line's semantic dot color and accessible label.
     kind: _enum(["info", "ok", "warn", "danger", "you"]),
     text: string(),
-    at: number(),
+    at: number$1(),
     /** The task the line is about, by key; a task-less line has none. */
     taskKey: string().optional(),
     /**
@@ -386320,19 +388007,19 @@ ${FRAME_KEYBOARD_SCRIPT}
   _enum(["tokens", "usd"]);
   const categoriesSchema = (value) => object({ input: value, output: value, cacheRead: value, cacheWrite: value });
   const usageAmountSchema = object({
-    tokens: categoriesSchema(number()),
-    records: number(),
+    tokens: categoriesSchema(number$1()),
+    records: number$1(),
     /** Records that reported any token count. */
-    counted: number(),
+    counted: number$1(),
     /** Records reporting each token category; absent on older homes, never inferred from counted. */
-    tokenReported: categoriesSchema(number()).optional(),
-    cost: number().nullable(),
+    tokenReported: categoriesSchema(number$1()).optional(),
+    cost: number$1().nullable(),
     /** Records with a price. */
-    priced: number(),
+    priced: number$1(),
     /** The estimate by category over the priced records that split it, null where none did. */
-    costParts: categoriesSchema(number().nullable()),
+    costParts: categoriesSchema(number$1().nullable()),
     /** Priced records whose estimate is split by category. */
-    split: number()
+    split: number$1()
   });
   const usagePlaceSchema = object({
     kind: _enum(["task", "firstmate", "other"]),
@@ -386390,9 +388077,9 @@ ${FRAME_KEYBOARD_SCRIPT}
   object({
     query: usageQuerySchema,
     /** The first local day the period covers; null for all time with nothing recorded. */
-    since: number().nullable(),
+    since: number$1().nullable(),
     /** When the summary was read: today is partial until it ends. */
-    at: number(),
+    at: number$1(),
     total: usageAmountSchema,
     /** Every local day of the period, oldest first, today last. */
     days: array(usageDaySchema),
@@ -386404,9 +388091,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     places: array(usagePlaceSchema),
     where: usageWhereSchema,
     /** Tasks finished in the period and kind of work. */
-    finished: number(),
+    finished: number$1(),
     /** Tasks finished across all retained history, for the milestones. */
-    finishedEver: number()
+    finishedEver: number$1()
   });
   const usageReportingRefusalReasonSchema = _enum([
     "unreachable",
@@ -386428,43 +388115,43 @@ ${FRAME_KEYBOARD_SCRIPT}
   const usageTasksQuerySchema = strictObject({
     period: usagePeriodSchema,
     scope: usageScopeSchema,
-    limit: number().int().min(1).max(USAGE_TASKS_MAX),
+    limit: number$1().int().min(1).max(USAGE_TASKS_MAX),
     sort: usageTaskSortSchema.optional()
   });
   const usageTaskSchema = object({
     task: object({ key: string(), title: string(), project: string().nullable() }),
     /** When the task was created: the list's order, newest first. */
-    createdAt: number(),
+    createdAt: number$1(),
     amount: usageAmountSchema,
-    reported: categoriesSchema(number()),
-    costReported: categoriesSchema(number())
+    reported: categoriesSchema(number$1()),
+    costReported: categoriesSchema(number$1())
   });
   object({
     query: usageTasksQuerySchema,
     /** The ordered tasks with recorded usage in the period and work, at most `limit`. */
     tasks: array(usageTaskSchema),
     /** How many tasks have recorded usage in the period and work. */
-    matching: number()
+    matching: number$1()
   });
   const usageTaskCostsQuerySchema = strictObject({ period: usagePeriodSchema });
   const usageTaskCostSchema = object({
     /** When it closed done: where it falls on the chart. */
-    closedAt: number(),
+    closedAt: number$1(),
     /** Null when the record no longer has the task's project. */
     project: object({ id: string(), name: string() }).nullable(),
     /** Its saved kind; null for none, `unclear` or one the list does not know. Never `review`. */
     kind: usageWorkKindSchema.nullable(),
     /** Tokens it and its reviews recorded; null when no record reported any. */
-    tokens: number().nullable(),
+    tokens: number$1().nullable(),
     /** Its and its reviews' known estimate in USD; null when nothing was priced. */
-    cost: number().nullable()
+    cost: number$1().nullable()
   });
   object({
     query: usageTaskCostsQuerySchema,
     /** The period's first moment; null for all time with nothing finished. */
-    since: number().nullable(),
+    since: number$1().nullable(),
     /** When it was read: the chart's last point. */
-    at: number(),
+    at: number$1(),
     /** Finished tasks from one window before `since`, oldest closed first. */
     tasks: array(usageTaskCostSchema)
   });
@@ -386480,14 +388167,14 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The model by the name every surface gives it, or its id. */
     name: string(),
     /** Its whole percent of crew time; the models' shares add up to 100. */
-    share: number().int().min(0).max(100)
+    share: number$1().int().min(0).max(100)
   });
   object({
     query: usageWrappedQuerySchema,
     /** The first local day the period covers; null for all time with nothing recorded. */
-    since: number().nullable(),
+    since: number$1().nullable(),
     /** When it was read: today is partial until it ends. */
-    at: number(),
+    at: number$1(),
     /**
      * The first and last local day (YYYY-MM-DD) in the period with a ledger
      * record or a finished task, so a short record can draw its own days;
@@ -386496,35 +388183,35 @@ ${FRAME_KEYBOARD_SCRIPT}
     firstDay: string().optional(),
     lastDay: string().optional(),
     /** Tasks finished in the period, by Usage's own rule (`UsageSummary.finished`). */
-    finished: number().int().positive().optional(),
+    finished: number$1().int().positive().optional(),
     /** Changes whose receipt says they merged in the period. */
-    merged: number().int().positive().optional(),
+    merged: number$1().int().positive().optional(),
     /**
      * Cards the captain answered with one of the choices they offered, where
      * one choice was recommended: `kept` took the recommendation as offered,
      * `changed` chose another or changed an answer to one of its questions.
      */
     decisions: object({
-      made: number().int().positive(),
-      kept: number().int().nonnegative(),
-      changed: number().int().nonnegative()
+      made: number$1().int().positive(),
+      kept: number$1().int().nonnegative(),
+      changed: number$1().int().nonnegative()
     }).optional(),
     /** The weekday with the most finished tasks, 0 for Sunday through 6 for Saturday. */
-    bestDay: number().int().min(0).max(6).optional(),
+    bestDay: number$1().int().min(0).max(6).optional(),
     /** Every model with recorded crew time, most first. */
     models: array(usageWrappedModelSchema),
     /** Tokens across every category any record reported. */
-    tokens: number().nonnegative().optional(),
+    tokens: number$1().nonnegative().optional(),
     /** Usage's own known estimate in US dollars over the priced records; never repriced. */
-    cost: number().nonnegative().optional(),
+    cost: number$1().nonnegative().optional(),
     /** Estimated crew time in milliseconds (`CREW_GAP_MS`). */
-    crewMs: number().positive().optional(),
+    crewMs: number$1().positive().optional(),
     /** The most tasks with a model response in one `PEAK_CREW_WINDOW_MS` window. */
-    peakCrew: number().int().positive().optional(),
+    peakCrew: number$1().int().positive().optional(),
     /** The most days in a row with a finished task. */
-    longestRunDays: number().int().positive().optional(),
+    longestRunDays: number$1().int().positive().optional(),
     /** Every local day of the period, oldest first, with how many tasks finished on it. */
-    days: array(object({ date: string(), finished: number().int().nonnegative() }))
+    days: array(object({ date: string(), finished: number$1().int().nonnegative() }))
   });
   function entry(definition) {
     return definition;
@@ -387478,6 +389165,22 @@ ${FRAME_KEYBOARD_SCRIPT}
   function viewsOf(grant) {
     return (grant?.sql ?? []).join(",");
   }
+  function byteLength(value) {
+    const text2 = JSON.stringify(value) ?? "";
+    return new TextEncoder().encode(text2).byteLength;
+  }
+  function plainAnswer(answer) {
+    if (answer === void 0) return void 0;
+    try {
+      const text2 = JSON.stringify(answer);
+      return text2 === void 0 ? void 0 : JSON.parse(text2);
+    } catch {
+      return void 0;
+    }
+  }
+  function widthMessage(width, maximized) {
+    return { fm: FRAME_BRIDGE_VERSION, type: "width", width, ...maximized ? { maximized } : {} };
+  }
   const CARD_DATA_HOST = "data";
   const CARD_CODE_HOST = "code";
   const CARD_BINARY_HOST = "binary";
@@ -387518,11 +389221,11 @@ ${FRAME_KEYBOARD_SCRIPT}
   }
   const ABSENT = "absent";
   function fingerprint(value) {
-    const text = JSON.stringify(value) ?? "";
+    const text2 = JSON.stringify(value) ?? "";
     let h1 = 3735928559;
     let h2 = 1103547991;
-    for (let i = 0; i < text.length; i++) {
-      const code = text.charCodeAt(i);
+    for (let i = 0; i < text2.length; i++) {
+      const code = text2.charCodeAt(i);
       h1 = Math.imul(h1 ^ code, 2654435761);
       h2 = Math.imul(h2 ^ code, 1597334677);
     }
@@ -387595,25 +389298,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     clearInterval: (handle) => globalThis.clearInterval(handle)
   };
   const V = FRAME_BRIDGE_VERSION;
-  function widthMessage(width, maximized) {
-    return { fm: V, type: "width", width, ...maximized ? { maximized } : {} };
-  }
   const hostUpdates = /* @__PURE__ */ new Set();
-  function byteLength(value) {
-    const text = JSON.stringify(value) ?? "";
-    return new TextEncoder().encode(text).byteLength;
-  }
-  function questionsOf(message) {
-    if (message.questions === void 0) {
-      return message.questionsGap ? { questionsGap: message.questionsGap } : {};
-    }
-    const questions = cardQuestionsSchema.safeParse(message.questions);
-    if (!questions.success) return { questionsGap: "invalid" };
-    if (cardQuestionsBytes(questions.data) > CARD_QUESTIONS_MAX_BYTES) {
-      return { questionsGap: "too-large" };
-    }
-    return { questions: questions.data };
-  }
   class FrameController {
     constructor(spec, theme, deps, port) {
       this.deps = deps;
@@ -387814,6 +389499,13 @@ ${FRAME_KEYBOARD_SCRIPT}
           );
         return;
       }
+      const asked = message.type === "answers" && message.seq !== void 0 && this.collecting.has(message.seq);
+      const birth = this.births;
+      onceAllowed(heldMessage(this.spec, message, asked), (allowed) => {
+        if (allowed && !this.disposed && birth === this.births) this.take(message);
+      });
+    }
+    take(message) {
       switch (message.type) {
         case "ready":
           if (message.document && this.retiredDocuments.has(message.document)) return;
@@ -387822,6 +389514,7 @@ ${FRAME_KEYBOARD_SCRIPT}
             this.retireDocument();
             this.spec.form?.onDocumentChange?.();
           }
+          this.spec.capture?.documentGone();
           this.dropSubscriptions();
           this.storeSeen.forget();
           this.births += 1;
@@ -387844,7 +389537,7 @@ ${FRAME_KEYBOARD_SCRIPT}
           if (this.spec.inset) this.port.post({ fm: V, type: "inset", ...this.spec.inset });
           if (this.spec.markup !== void 0)
             this.port.post({ fm: V, type: "markup", html: this.spec.markup });
-          if (this.spec.onImage || this.spec.onEscape || this.spec.onExpand || this.spec.onSound || this.spec.addresses) {
+          if (this.spec.onImage || this.spec.onEscape || this.spec.onExpand || this.spec.onSound || this.spec.addresses || this.spec.capture) {
             this.port.post({
               fm: V,
               type: "keys",
@@ -387852,7 +389545,8 @@ ${FRAME_KEYBOARD_SCRIPT}
               escape: this.spec.onEscape !== void 0,
               ...this.spec.onExpand ? { expand: true } : {},
               ...this.spec.onSound ? { sound: true } : {},
-              ...this.spec.addresses ? { addresses: true } : {}
+              ...this.spec.addresses ? { addresses: true } : {},
+              ...this.spec.capture ? { capture: true } : {}
             });
           }
           if (this.spec.taskKeys) {
@@ -388134,10 +389828,10 @@ ${FRAME_KEYBOARD_SCRIPT}
       const seq = ++this.findSeq;
       return new Promise((resolve) => {
         const timer = globalThis.setTimeout(() => finish(void 0), FRAME_COLLECT_TIMEOUT_MS);
-        const finish = (text) => {
+        const finish = (text2) => {
           globalThis.clearTimeout(timer);
           if (this.finding?.seq === seq) this.finding = { seq };
-          resolve(text === void 0 ? void 0 : { seq, text });
+          resolve(text2 === void 0 ? void 0 : { seq, text: text2 });
         };
         this.finding = { seq, read: finish };
         this.port.post({ fm: V, type: "find-read", document: this.documentId, seq });
@@ -388313,6 +390007,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     dispose() {
       if (this.disposed) return;
       this.disposed = true;
+      this.spec.capture?.documentGone();
       if (this.documentId !== void 0) {
         this.spec.onTyping?.(void 0);
         this.spec.onAsking?.(void 0);
@@ -388397,6 +390092,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       this.spec.form?.onDocumentChange?.();
       this.births += 1;
       this.ready = false;
+      this.spec.capture?.documentGone();
       this.dropSubscriptions();
       this.armWatchdog();
     }
@@ -388526,6 +390222,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     unresponsive() {
       this.disarmWatchdog();
       this.ready = false;
+      this.spec.capture?.documentGone();
       for (const heard of this.hearing.values()) heard();
       this.dropSubscriptions();
       this.spec.onUnresponsive?.();
@@ -388556,6 +390253,13 @@ ${FRAME_KEYBOARD_SCRIPT}
       });
     }
     handle(asker, request) {
+      onceAllowed(heldRequest(this.spec, request.verb), (allowed) => {
+        if (this.disposed || asker.birth !== this.births) return;
+        if (allowed) this.answer(asker, request);
+        else this.refuse(asker, "capability_not_granted", HELD_REQUEST);
+      });
+    }
+    answer(asker, request) {
       switch (request.verb) {
         case "subscribe":
           this.answerRead(asker, this.subscriptions.subscribe(this.spec, request));
@@ -388576,7 +390280,23 @@ ${FRAME_KEYBOARD_SCRIPT}
         case "bytes":
           void this.fileRequest(asker, request);
           return;
+        case "capture":
+          void this.capture(asker, request.ask);
+          return;
       }
+    }
+    async capture(asker, ask2) {
+      if (!this.admit(asker)) return;
+      const stillThere = () => this.addressed(asker) !== void 0;
+      const given = await captureAnswer(this.spec.capture, ask2, stillThere);
+      this.inFlight -= 1;
+      if ("refused" in given) this.refuse(asker, "capability_not_granted", given.refused);
+      else this.respond(asker, given.answer, given.transfer);
+    }
+    /** Tells the document what it may use now, or that the computer's cameras or microphones changed. */
+    tellCapture(change) {
+      if (this.disposed || !this.ready || !this.documentId || !this.spec.capture) return;
+      this.port.post({ fm: V, type: "capture", document: this.documentId, ...change });
     }
     async fileRequest(asker, request) {
       const read = namedCardFile(request, this.spec, this.deps);
@@ -388685,11 +390405,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       if (this.disposed || asker.birth !== this.births) return void 0;
       return asker.document === void 0 ? { id: asker.id } : { id: asker.id, document: asker.document };
     }
-    respond(asker, result) {
+    respond(asker, result, transfer = []) {
       const to = this.addressed(asker);
       if (!to) return;
       this.port.post(
-        result === void 0 ? { fm: V, type: "response", ...to, ok: true } : { fm: V, type: "response", ...to, ok: true, result }
+        result === void 0 ? { fm: V, type: "response", ...to, ok: true } : { fm: V, type: "response", ...to, ok: true, result },
+        transfer
       );
     }
     refuse(asker, code, message) {
@@ -388699,15 +390420,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     }
     dropSubscriptions() {
       this.subscriptions.drop();
-    }
-  }
-  function plainAnswer(answer) {
-    if (answer === void 0) return void 0;
-    try {
-      const text = JSON.stringify(answer);
-      return text === void 0 ? void 0 : JSON.parse(text);
-    } catch {
-      return void 0;
     }
   }
   const revealsCss = `/* Shared by the shell and frame documents; no geometry or close choreography. */
@@ -389164,7 +390876,7 @@ ${autoHeight ? PANEL_AUTO_HEIGHT_STYLE : PANEL_FILL_STYLE}`;
     };
   }
   const OK = Object.freeze({ ok: true });
-  const no = (text) => ({ ok: false, text });
+  const no = (text2) => ({ ok: false, text: text2 });
   function keyList(keys) {
     if (keys.length === 0) return "What it waits on";
     if (keys.length === 1) return keys[0];
@@ -389762,8 +391474,8 @@ svg { ${pinned} }
       })
     );
     const worst = dark ? bg3 : bg0;
-    const text = toLch(seed.text);
-    const textHue = text.C < 4e-3 ? hue : text.H;
+    const text2 = toLch(seed.text);
+    const textHue = text2.C < 4e-3 ? hue : text2.H;
     const hold = (name, color, floor, ground = worst) => {
       const r = lift(color, ground, floor, dark);
       if (r.moved > 4e-3) moved.push(`${name} ${color} → ${r.color} to reach ${floor}:1`);
@@ -389774,8 +391486,8 @@ svg { ${pinned} }
       // i18n-exempt: a theme author's report, never in the window
       "quiet text",
       fromLch({
-        L: dark ? text.L - 0.23 : text.L + 0.243,
-        C: Math.max(text.C, 0.035),
+        L: dark ? text2.L - 0.23 : text2.L + 0.243,
+        C: Math.max(text2.C, 0.035),
         H: textHue
       }),
       FLOORS.quietText
@@ -389784,8 +391496,8 @@ svg { ${pinned} }
       // i18n-exempt: a theme author's report, never in the window
       "faint text",
       fromLch({
-        L: dark ? text.L - 0.328 : text.L + 0.348,
-        C: Math.max(text.C, 0.035),
+        L: dark ? text2.L - 0.328 : text2.L + 0.348,
+        C: Math.max(text2.C, 0.035),
         H: textHue
       }),
       FLOORS.faintText
@@ -389904,8 +391616,8 @@ svg { ${pinned} }
   function phoneThemeRule(base, theme) {
     return theme && typeof theme === "object" ? themeRule(theme) : frameThemeRule(base, theme);
   }
-  function onSite(text, site) {
-    return site ? text.replace(/app-frame:\/\/([a-z0-9-]+)\//g, (_match, host) => `https://${host}.${site}/`) : text;
+  function onSite(text2, site) {
+    return site ? text2.replace(/app-frame:\/\/([a-z0-9-]+)\//g, (_match, host) => `https://${host}.${site}/`) : text2;
   }
   function cspOnSite(csp, site) {
     return site ? onSite(csp, site).replace(/app-frame:(?=[\s;]|$)/g, `https://*.${site}`) : csp;

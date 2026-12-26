@@ -24,8 +24,9 @@ const REQUEST_NEEDS: Record<FrameRequest["verb"], SendNeeds> = {
   store: "press",
   fetch: "press",
   unsubscribe: "none",
-  // Answers only a file the body names.
+  // Each answers only a file the body names.
   data: "none",
+  bytes: "none",
   capture: "none",
 };
 

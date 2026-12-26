@@ -19,7 +19,7 @@ export type FrameCaptureSpec = {
 };
 
 // i18n-exempt: not shown (an error for the frame's code)
-export const NO_CAPTURE = "this frame has no camera or microphone";
+const NO_CAPTURE = "this frame has no camera or microphone";
 export const HELD_REQUEST =
   // i18n-exempt: not shown (an error for the card's code)
   "this card has used the camera or microphone, so it sends only on the person's own press in it, once a press";
@@ -30,10 +30,11 @@ export const HELD_REQUEST =
  * tracks go with it.
  */
 export async function captureAnswer(
-  capture: NonNullable<FrameCaptureSpec["capture"]>,
+  capture: FrameCaptureSpec["capture"],
   ask: CaptureAsk,
   stillThere: () => boolean,
 ): Promise<{ answer: CaptureAnswer; transfer: Transferable[] } | { refused: string }> {
+  if (!capture) return { refused: NO_CAPTURE };
   try {
     const answer = await capture.ask(ask);
     const port = "port" in answer ? answer.port : undefined;
@@ -47,9 +48,11 @@ export async function captureAnswer(
 /** Whether a message waits for a press; null when nothing holds it. `asked`: the host itself just asked for it. */
 export function heldMessage(
   spec: FrameCaptureSpec,
-  message: Exclude<FrameMessage, { type: "request" }>,
+  message: FrameMessage,
   asked: boolean,
 ): Promise<boolean> | null {
+  // A request is held by its verb, as it is answered (`heldRequest`).
+  if (message.type === "request") return null;
   const needs = messageNeeds(message.type);
   if (needs === "none" || asked) return null;
   return spec.holdSends?.(needs, message.type === "link" ? message.href : undefined) ?? null;
@@ -61,4 +64,10 @@ export function heldRequest(
 ): Promise<boolean> | null {
   const needs = requestNeeds(verb);
   return needs === "none" ? null : (spec.holdSends?.(needs) ?? null);
+}
+
+/** Runs at once when nothing holds the message, else once its press is known. */
+export function onceAllowed(held: Promise<boolean> | null, run: (allowed: boolean) => void): void {
+  if (held) void held.then(run);
+  else run(true);
 }

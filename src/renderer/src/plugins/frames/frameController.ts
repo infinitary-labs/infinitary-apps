@@ -40,7 +40,7 @@ import {
   HELD_REQUEST,
   heldMessage,
   heldRequest,
-  NO_CAPTURE,
+  onceAllowed,
 } from "./frameCapture";
 import { noteDroppedLinkMessage, noteFrameLink } from "./frameLink";
 import { questionsOf } from "./frameQuestions";
@@ -707,20 +707,13 @@ export class FrameController {
         );
       return;
     }
-    if (message.type !== "request") {
-      // The answers the host just asked for go with the person's press on a button.
-      const asked =
-        message.type === "answers" && message.seq !== undefined && this.collecting.has(message.seq);
-      const birth = this.births;
-      const held = heldMessage(this.spec, message, asked);
-      if (held) {
-        void held.then((allowed) => {
-          if (allowed && !this.disposed && birth === this.births) this.take(message);
-        });
-        return;
-      }
-    }
-    this.take(message);
+    // The answers the host just asked for go with the person's press on a button.
+    const asked =
+      message.type === "answers" && message.seq !== undefined && this.collecting.has(message.seq);
+    const birth = this.births;
+    onceAllowed(heldMessage(this.spec, message, asked), (allowed) => {
+      if (allowed && !this.disposed && birth === this.births) this.take(message);
+    });
   }
 
   private take(message: FrameMessage): void {
@@ -1606,12 +1599,7 @@ export class FrameController {
   }
 
   private handle(asker: Asker, request: FrameRequest): void {
-    const held = heldRequest(this.spec, request.verb);
-    if (!held) {
-      this.answer(asker, request);
-      return;
-    }
-    void held.then((allowed) => {
+    onceAllowed(heldRequest(this.spec, request.verb), (allowed) => {
       if (this.disposed || asker.birth !== this.births) return;
       if (allowed) this.answer(asker, request);
       else this.refuse(asker, "capability_not_granted", HELD_REQUEST);
@@ -1646,13 +1634,9 @@ export class FrameController {
   }
 
   private async capture(asker: Asker, ask: CaptureAsk): Promise<void> {
-    const { capture } = this.spec;
-    if (!capture) {
-      this.refuse(asker, "capability_not_granted", NO_CAPTURE);
-      return;
-    }
     if (!this.admit(asker)) return;
-    const given = await captureAnswer(capture, ask, () => this.addressed(asker) !== undefined);
+    const stillThere = () => this.addressed(asker) !== undefined;
+    const given = await captureAnswer(this.spec.capture, ask, stillThere);
     this.inFlight -= 1;
     if ("refused" in given) this.refuse(asker, "capability_not_granted", given.refused);
     else this.respond(asker, given.answer, given.transfer);

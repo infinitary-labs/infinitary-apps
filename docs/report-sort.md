@@ -155,7 +155,10 @@ since the crewmate already did its part,
 and the owed wakes and the host's card if the first mate takes no act.
 A job, a check watch, a timer or any other row 3 witness never keeps that wake back (#2004): it can run for hours, and none of them puts the card up.
 Only guidance a turn would serve and a captured settle do, since either starts the crewmate's next turn, which ends the wait it declared.
-A report that declares no wait of its own adds no wake here: while a row 3 witness moves it sorts row 3, whatever else holds the gate, and row 4 wakes only once nothing moves.
+A report that declares no wait of its own adds no wake here:
+while a row 3 witness moves it sorts row 3,
+and row 4 wakes only once none does,
+before an account cut-off or a computer out of reach (row 4a).
 With no card up as it reports,
 the report's receipt tells the crewmate what this sort will do:
 `ReportSorting.waitSorted` runs the sort over the facts as they stand,

@@ -774,7 +774,7 @@ describe("Critique on a ready plan card", () => {
     await tick();
     expect(receipt).toContain("your report goes to the work it checks");
     expect(h.sorts.filter((sort) => sort.taskId === critique.id)).toEqual([]);
-    expect(h.tasks.get(h.taskId)?.delivery?.planCritique?.run.state).toBe("done");
+    expect(h.tasks.get(h.taskId)?.delivery?.planCritique?.run?.state).toBe("done");
   });
 
   it("says no model can take the critique when routing chose none and no runtime serves one", async () => {

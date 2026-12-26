@@ -99,6 +99,7 @@ describe("what the first mate and panels read of Settings, driven through the co
     await core.dispatch("inf:settings:personal-resources:set", [true]);
     await core.dispatch("inf:settings:cost-limit:set", [{ usd: 75 }]);
     await core.dispatch("inf:settings:summary-point:set", [200_000]);
+    await core.dispatch("inf:settings:firstmate-summary-point:set", [150_000]);
     const all = await core.dispatch("inf:settings:current", [[...PANEL_SETTING_NAMES]]);
     expect(all).toEqual({
       theme: { theme: "light" },
@@ -112,6 +113,7 @@ describe("what the first mate and panels read of Settings, driven through the co
       "cost-limit": { limit: { usd: 75 } },
       // INF-6693: a panel reads the point alone, never the models it names.
       "summary-point": { point: 200_000 },
+      "firstmate-summary-point": { point: 150_000 },
       "personal-resources": { enabled: true },
       "panels-switch": {
         enabled: (await core.dispatch("inf:shell:preferences", [])).panels.enabled,
@@ -121,6 +123,7 @@ describe("what the first mate and panels read of Settings, driven through the co
     await core.dispatch("inf:settings:personal-resources:set", [resources]);
     await core.dispatch("inf:settings:cost-limit:set", [limit.limit]);
     await core.dispatch("inf:settings:summary-point:set", [summary.point]);
+    await core.dispatch("inf:settings:firstmate-summary-point:set", ["shared"]);
     // A line with no panel value is refused, and so is one the catalog lacks.
     for (const name of ["project-settings", "firstmate-account", "dictation", "nothing-at-all"])
       await expect(core.dispatch("inf:settings:current", [[name]])).rejects.toThrow(

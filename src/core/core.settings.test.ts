@@ -126,6 +126,22 @@ describe("the core, driven with no Electron in the process", () => {
     await core.dispatch("inf:settings:summary-point:set", ["automatic"]);
   });
 
+  // Issue 2469: a first mate point of its own, following the shared one until picked.
+  it("saves the first mate's own summary point beside the shared one", async () => {
+    expect((await core.dispatch("inf:settings:firstmate-summary-point:get", [])).point).toBe(
+      "shared",
+    );
+    await core.dispatch("inf:settings:firstmate-summary-point:set", [200_000]);
+    expect((await core.dispatch("inf:settings:firstmate-summary-point:get", [])).point).toBe(
+      200_000,
+    );
+    expect((await core.dispatch("inf:settings:summary-point:get", [])).point).toBe("automatic");
+    await expect(
+      core.dispatch("inf:settings:firstmate-summary-point:set", [250_000]),
+    ).rejects.toThrow("malformed request");
+    await core.dispatch("inf:settings:firstmate-summary-point:set", ["shared"]);
+  });
+
   // INF-3112's approved second piece: the captain can change the app and
   // project limits by talking, and each task record reads the winning limit.
   it("changes cost limits through the first mate action and reads them in task records", async () => {

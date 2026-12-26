@@ -190,7 +190,12 @@ import type { SharingAskAnswer, SharingChannel, SharingPreview, SharingView } fr
 import type { DeviceSignInEvent, DeviceSignIns } from "./signIns";
 import type { SignInsApi } from "./signInsWindowApi";
 import type { StandbyReady, StandbyViews } from "./standby";
-import type { SummaryPoint, SummaryPointView } from "./summaryPoint";
+import type {
+  FirstmateSummaryPoint,
+  FirstmateSummaryPointView,
+  SummaryPoint,
+  SummaryPointView,
+} from "./summaryPoint";
 import type { TagCheckChange, TagCheckRead, TagCheckView } from "./tagCheck";
 import type { TagSuggestionRequest, TagSuggestionResult } from "./tagSuggestion";
 import type { ProjectTagChange, ProjectTagChangeResult } from "./tags";
@@ -1175,6 +1180,9 @@ export type FirstmateApi = SignInsApi & {
     /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
     getSummaryPoint: () => Promise<SummaryPointView>;
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
+    /** The first mate's own summary point; a home without it refuses both. */
+    getFirstmateSummaryPoint: () => Promise<FirstmateSummaryPointView>;
+    setFirstmateSummaryPoint: (point: FirstmateSummaryPoint) => Promise<FirstmateSummaryPointView>;
     getWebSearch: () => Promise<WebSearchView>;
     setWebSearch: (row: WebSearchRow, allowed: boolean) => Promise<WebSearchView>;
     /** Keeps the key in Secrets and adds the service to the Web search list. */

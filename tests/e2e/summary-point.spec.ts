@@ -35,11 +35,14 @@ function steppedModelsJson(port: number): string {
 // INF-6693's plan, piece 2: a person picks where long conversations summarize
 // from Settings → Intelligence by keyboard, each of the six choices saving; a
 // number at or past a model's price step names that model, and the choice
-// survives a restart.
+// survives a restart. Issue 2469: the row below it gives the first mate a point
+// of its own, following the shared one until picked.
 test("a person picks where long conversations summarize by keyboard, and the choice survives restart", async () => {
   let launched = await launchApp({ withMockProvider: true, modelsJson: steppedModelsJson });
   const { userDataDir, homeDir } = launched;
   const saved = () => readSavedData(userDataDir, (db) => new SettingsStore(db).getSummaryPoint());
+  const savedOwn = () =>
+    readSavedData(userDataDir, (db) => new SettingsStore(db).getFirstmateSummaryPoint());
   const openIntelligence = async () => {
     await pressWindowKey(launched.app, ",", ["meta"]);
     const tab = launched.page.locator('[role="tab"][id$="-tab-subscriptions"]');
@@ -82,6 +85,18 @@ test("a person picks where long conversations summarize by keyboard, and the cho
     await pick("200000");
     await expect.poll(saved).toBe(200_000);
     await expect(shown).toHaveCount(0);
+    const ownRow = settingRow(launched.page, "firstmate-summary-point");
+    const own = ownRow.getByRole("combobox", {
+      name: m.settingsFirstmateSummaryPointTitle(),
+    });
+    await expect(own).toHaveValue("shared");
+    await typeToOption(own, "300000");
+    await expect.poll(savedOwn).toBe(300_000);
+    await expect(ownRow.locator("[data-summary-point-steps]")).toHaveText(steps);
+    await expect(row).toContainText(
+      m.settingsSummaryPointDescriptionCrewTokens({ tokens: "200,000" }),
+    );
+    await expect(select).toHaveValue("200000");
     await launched.close();
     launched = await launchApp({
       userDataDir,
@@ -93,6 +108,9 @@ test("a person picks where long conversations summarize by keyboard, and the cho
       name: m.settingsSummaryPointTitle(),
     });
     await expect(reopened).toHaveValue("200000");
+    await expect(
+      settingRow(launched.page, "firstmate-summary-point").getByRole("combobox"),
+    ).toHaveValue("300000");
   } finally {
     await launched.close();
   }

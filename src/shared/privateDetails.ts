@@ -95,13 +95,13 @@ const SHELL_ESCAPE = `\\\\(?:[^${LETTER}\\s\\\\/"'\`]| |'(?=[${LETTER}]))`;
 const NAMES = /* @__PURE__ */ pathNames({ one: "/", characters: "/", closes: "/" }, SHELL_ESCAPE);
 /**
  * A Windows path's names. Code doubles each backslash, and a path may mix both slashes; a name with spaces ends only at
- * the slash the path began with, so of `C:\\shop and docs/plan.md` the words after `shop` stay readable.
+ * the slash the path began with, so of `C:\shop and docs/plan.md` the words after `shop` stay readable.
  */
 const BACKSLASH_NAMES = /* @__PURE__ */ pathNames(
   { one: "[\\\\/]+", characters: "\\\\/", closes: "\\\\" },
   "(?!)",
 );
-// A backslash before anything but a letter or a number is the shell's here, and never both.
+// Here a backslash before a letter or a number parts two names, and any other is the shell's escape.
 const FORWARD_NAMES = /* @__PURE__ */ pathNames(
   { one: `(?:/+|\\\\+(?=[${LETTER}]))`, characters: "\\\\/", closes: "/" },
   SHELL_ESCAPE,

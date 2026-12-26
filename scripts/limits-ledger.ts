@@ -1590,4 +1590,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "messages past it wait on the crew job's port for the next look, five seconds later",
     ),
   },
+  // A wait on an outside event may never answer, so its timeout stays inside the
+  // background-job bound (docs/agents-reach.md, "The limits ledger").
+  "src/core/waits/conditionWait.ts": {
+    WAIT_FOR_MAX_TIMEOUT_SECONDS: physical(
+      "a longer wait is refused before any job starts; the crewmate waits for an hour or less and ends its turn, then waits again when it wakes or checks back later",
+    ),
+  },
 };

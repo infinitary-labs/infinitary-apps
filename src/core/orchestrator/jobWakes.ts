@@ -109,7 +109,13 @@ export type JobFacts =
       stopped?: "owner";
     };
 
-export type RunningJob = { jobId: string; command: string; startedAt: number };
+export type RunningJob = {
+  jobId: string;
+  command: string;
+  startedAt: number;
+  /** It ends by itself when its event happens (`wait_for`), not after a check-back. */
+  selfWaking?: boolean;
+};
 /** Where and why a task's heavy run waits in its computer's line (`LoadRun`). */
 export type RunWait = {
   /** The computer whose line it is, as the first mate names it. */

@@ -1,4 +1,4 @@
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
@@ -49,6 +49,15 @@ async function listenAnswering(status: number): Promise<string> {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const { port } = server.address() as AddressInfo;
   return `http://127.0.0.1:${port}/ready`;
+}
+
+function alive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === "EPERM";
+  }
 }
 
 describe("wait_for watcher", () => {
@@ -147,17 +156,22 @@ describe("wait_for watcher", () => {
   // timeout, and the command is stopped rather than left running.
   it("wakes the task on timeout and stops a command that keeps running", async () => {
     const dir = scratchDir("infinitary-wait-command-timeout-");
+    const pidPath = join(dir, "watched.pid");
     const waiter = realWaiter();
     await waiter.start({
       ownerId: "task-wait",
       cwd: dir,
       kind: "command",
-      command: "sleep 30",
+      command: `printf '%s\\n' "$$" > '${pidPath}'; exec sleep 30`,
       timeoutSeconds: 1,
     });
     const exit = await waiter.wake;
     expect(exit.exitCode).toBe(124);
     expect(exit.tail).toContain("wait_for timed out after 1s: command still running, stopped");
+    expect(existsSync(pidPath)).toBe(true);
+    const pid = Number(readFileSync(pidPath, "utf8").trim());
+    expect(pid).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(alive(pid)).toBe(false), { timeout: 2_000 });
   });
 
   // Intent: issue #2721 - a wait needs one valid condition and a bounded timeout;

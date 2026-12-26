@@ -2,7 +2,7 @@ import type { WorkInvokeChannel } from "@shared/ipc";
 import { ROUTED_SEARCH } from "@shared/webSearch";
 import type { PlacedSpec } from "@shared/work";
 import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
-import type { SessionBinding } from "../session/session";
+import type { SessionBinding, TaskShell } from "../session/session";
 import { startWaitFor, WAIT_FOR_TOOL_NAME, type WaitForRequest } from "../waits/conditionWait";
 import { conversationImages } from "./besideImages";
 import { conversationWebSearch } from "./besideWebSearch";
@@ -26,6 +26,7 @@ export function conversationHostedTools(
     binding: SessionBinding;
     cwd: string;
     taskFolder: string;
+    shell?: () => TaskShell | undefined;
   },
 ) {
   const search = conversationWebSearch({
@@ -44,12 +45,15 @@ export function conversationHostedTools(
   const runWait = host.runWait;
   const wait =
     runWait && !spec.fenced
-      ? (request: WaitForRequest) =>
-          startWaitFor(runWait, {
+      ? (request: WaitForRequest) => {
+          const shell = input.shell?.();
+          return startWaitFor(runWait, {
             ownerId: input.taskId,
             cwd: input.cwd,
+            ...(shell ? { shell } : {}),
             ...request,
-          })
+          });
+        }
       : undefined;
   return {
     /** Whether a crewmate tool by this name is run here rather than forwarded. */

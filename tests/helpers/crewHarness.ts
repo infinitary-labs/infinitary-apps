@@ -347,7 +347,7 @@ export type SetupExtras = {
   oldestLineJob?: CrewSupervisorOptions["oldestLineJob"];
   oldestRunningJob?: (
     taskId: string,
-  ) => { jobId: string; command: string; startedAt: number } | undefined;
+  ) => { jobId: string; command: string; startedAt: number; selfWaking?: boolean } | undefined;
   killJobs?: (taskId: string, also?: { inLimit: true }) => void;
   /** The purge's holds on folders kept across a quit, over the harness's own database. */
   purgedFolders?: (
@@ -380,6 +380,8 @@ export type SetupExtras = {
   checkChange?: (taskId: string, input?: CheckChangeInput) => Promise<string>;
   readWorkflow?: CrewSupervisorOptions["readWorkflow"];
   downloadArtifact?: CrewSupervisorOptions["downloadArtifact"];
+  /** The runner a crewmate's `wait_for` watcher starts its background job through. */
+  runWait?: CrewSupervisorOptions["runWait"];
   closePullRequest?: (taskId: string) => Promise<{ ok: boolean; text: string }>;
   githubRead?: CrewSupervisorOptions["githubRead"];
   webRead?: CrewSupervisorOptions["webRead"];
@@ -821,6 +823,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.checkChange ? { checkChange: extras.checkChange } : {}),
     ...(extras.readWorkflow ? { readWorkflow: extras.readWorkflow } : {}),
     ...(extras.downloadArtifact ? { downloadArtifact: extras.downloadArtifact } : {}),
+    ...(extras.runWait ? { runWait: extras.runWait } : {}),
     ...(extras.readCheckWatch ? { readCheckWatch: extras.readCheckWatch } : {}),
     ...(extras.readRunWatch ? { readRunWatch: extras.readRunWatch } : {}),
     ...(extras.readMainChecks ? { readMainChecks: extras.readMainChecks } : {}),

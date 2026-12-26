@@ -20,7 +20,11 @@ import {
 } from "../session/tools";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
 import { DELIVERED_ASK_LIMIT } from "../tasks/reportEntry";
-import { WAIT_FOR_TOOL_NAME, type WaitForRequest } from "../waits/conditionWait";
+import {
+  WAIT_FOR_MAX_TIMEOUT_SECONDS,
+  WAIT_FOR_TOOL_NAME,
+  type WaitForRequest,
+} from "../waits/conditionWait";
 import { cardPictureRoot } from "./cardImages";
 import {
   closeCardToolFor,
@@ -332,8 +336,8 @@ export const WAIT_FOR_TOOL = crewmateTool({
     ),
     timeout_seconds: Type.Integer({
       minimum: 1,
-      maximum: 3600,
-      description: "Seconds to wait before the wake reports a timeout: 1 to 3600.",
+      maximum: WAIT_FOR_MAX_TIMEOUT_SECONDS,
+      description: `Seconds to wait before the wake reports a timeout: 1 to ${WAIT_FOR_MAX_TIMEOUT_SECONDS}.`,
     }),
   }),
   bind: ({ onWaitFor }) =>

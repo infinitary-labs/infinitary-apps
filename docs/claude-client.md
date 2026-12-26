@@ -189,7 +189,26 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     So that turn fails as an ordinary failure, and the account's store is read again (`checkMissingLogin`, `src/core/accounts/loginMissing.ts`): only an absent store records the sign-out (`docs/quota.md`, "Typed cut-offs").
     With no live session, an Anthropic rejection asks the idle client its own usage read once, then rereads; no changed credential means stale, not a claimed recovery.
 - **A crewmate's tools come from one spec (primitives P7, contract v4.12).**
-  Every app-owned crewmate tool - `emit_card`, `close_card`, `file_followup`, `note_progress`, `report`, `reply`, `tasks`, `lint_panel`, `place_panel`, `capture_panel`, `open_change`, `check_change`, `read_workflow`, `download_artifact`, `github_read` and `github_write` - is ONE entry (name, description, typebox parameters, run) in `CREWMATE_TOOLS` (`src/core/pi/crewmateTaskTools.ts`; the entry type and the rest of the runtime-neutral spec are `src/core/session/tools.ts`).
+  Every app-owned crewmate tool - `emit_card`,
+  `close_card`,
+  `file_followup`,
+  `note_progress`,
+  `report`,
+  `reply`,
+  `tasks`,
+  `wait_for`,
+  `lint_panel`,
+  `place_panel`,
+  `capture_panel`,
+  `open_change`,
+  `check_change`,
+  `read_workflow`,
+  `download_artifact`,
+  `github_read` and `github_write` - is ONE entry (name,
+  description,
+  typebox parameters,
+  run) in `CREWMATE_TOOLS` (`src/core/pi/crewmateTaskTools.ts`;
+  the entry type and the rest of the runtime-neutral spec are `src/core/session/tools.ts`).
   The crewmate preset (`crewmateSessionSpec`) binds the entries to the crewmate's callbacks, and each session generates its own tools from the bound list: Pi's with `piToolsOf` (`src/core/pi/toolSpec.ts`), Claude's tool server with `claudeToolServer` (`src/core/claude/claudeTaskTools.ts`), which turns the same JSON Schema into zod and REFUSES a parameter kind it cannot carry rather than serving a looser schema.
   Claude passes an optional give-up signal to `ToolRun` only when the SDK handler's `extra.signal` aborts with the typed MCP `RequestTimeout` code.
   An ordinary Claude turn cancellation does not carry the give-up signal; on a work computer the home's stop order ends the waiting request instead (`docs/helper.md`, "Lost contact").

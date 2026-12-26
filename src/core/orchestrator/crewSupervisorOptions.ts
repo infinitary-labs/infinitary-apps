@@ -714,7 +714,7 @@ export type CrewSupervisorOptions = {
    */
   oldestRunningJob?: (
     taskId: string,
-  ) => { jobId: string; command: string; startedAt: number } | undefined;
+  ) => { jobId: string; command: string; startedAt: number; selfWaking?: boolean } | undefined;
   oldestLineJob?: (taskId: string, now: number) => BoundJob | undefined;
   /**
    * Kills a task's background jobs when the task ends (R2), and with

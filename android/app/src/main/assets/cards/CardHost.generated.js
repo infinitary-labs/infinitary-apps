@@ -369421,18 +369421,18 @@ ${FRAME_QUESTION_SCRIPT}
       var name = OPENED + text.getAttribute("data-inf-fold");
       if (name.length > NAME_MAX || (!text.open && !form.opened[name])) return;
       form.opened[name] = true;
-      entries.push({ name: name, values: text.open ? ["open"] : [], changed: text.open });
+      entries.push({ name: name, values: [], changed: text.open });
     });
     return entries;
   }
   function fillOpened(answers) {
-    var values = {};
+    var open = {};
     answers.forEach(function (answer) {
-      if (answer && typeof answer.name === "string" && answer.name.indexOf(OPENED) === 0 && Array.isArray(answer.values)) values[answer.name] = answer.values;
+      if (answer && typeof answer.name === "string" && answer.name.indexOf(OPENED) === 0) open[answer.name] = answer.changed === true;
     });
     document.querySelectorAll("details[data-inf-fold]").forEach(function (text) {
-      var opened = values[OPENED + text.getAttribute("data-inf-fold")];
-      if (opened) text.open = opened.length > 0;
+      var opened = open[OPENED + text.getAttribute("data-inf-fold")];
+      if (opened !== undefined) text.open = opened;
     });
   }
   function readForm(seq, steps) {
@@ -372868,7 +372868,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-EoR3A4N9w9NULDXFya+CkBH2fQYaBqzdp1nq9/h1XKM=";
+  const FRAME_BRIDGE_SHA256 = "sha256-89yTv2vnBIt64MfMj2dpf5rBoslrmwouLboFeMl0IRw=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -380119,7 +380119,8 @@ a:hover {
   .inf-ask-long > summary { display: block; }
   .inf-ask-long > summary::before { content: none; }
   .inf-ask-start { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--fg-1); }
-  :is(.inf-ask-all, .inf-ask-less) { font-family: var(--font-ui); color: var(--accent); }
+  /* An inline block takes no line through from an unticked row: its opener still works. */
+  :is(.inf-ask-all, .inf-ask-less) { display: inline-block; font-family: var(--font-ui); color: var(--accent); }
   .inf-ask-long:not([open]) .inf-ask-less, .inf-ask-long[open] :is(.inf-ask-start, .inf-ask-all) { display: none; }
   /* A consent card's rows (ConsentDialog.prompt.md, "On a card"): what is added, a label beside
      each value; a panel's permission lines under its name; one quiet line under the rows and

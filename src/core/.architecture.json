@@ -750,6 +750,16 @@
       "why": "checks hand-over files"
     },
     {
+      "from": "files",
+      "to": "folderMove",
+      "why": "reads another computer's path by that computer's own rules"
+    },
+    {
+      "from": "tasks",
+      "to": "folderMove",
+      "why": "reads a kept job's folder name by its own computer's path rules"
+    },
+    {
       "from": "folderMove",
       "to": "claude",
       "why": "moves Claude's session folders"

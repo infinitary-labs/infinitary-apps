@@ -10,6 +10,7 @@ import {
 } from "@shared/keptJobs";
 import type { StopOutcome } from "@shared/leftoverPrograms";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { pathRulesOf } from "../folderMove/pathRules";
 import type { WorkDevices } from "../placed/workDevices";
 import { removeAll } from "../removeWhole";
 import type { KeptJob, KeptJobs } from "./keptJobs";
@@ -47,7 +48,7 @@ export type KeptRunningOptions = {
  * computers counts its keeps again from 1 there.
  */
 export function keptJobId(job: Pick<KeptJob, "folder" | "computer">): string {
-  const name = basename(job.folder);
+  const name = pathRulesOf(job.folder).basename(job.folder);
   return job.computer === null ? name : `${name}@${job.computer}`;
 }
 

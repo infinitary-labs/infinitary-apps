@@ -74,6 +74,7 @@ import {
 } from "./contextDelivery";
 import { ContextReadAhead, type OpenAskRows } from "./contextReadAhead";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
+import { FirstmateRunbookReads } from "./firstmateRunbookReads";
 import { askLine, asksInTurn, cardLine, IN_TURN, lineText, openWorkHost } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {
@@ -290,6 +291,7 @@ export class FirstmateContext {
   /** Set by a fold until an input carrying the recovery instruction is read. */
   private foldRecovery: number | undefined;
   private folds = 0;
+  readonly runbookReads = new FirstmateRunbookReads();
   /** Prepared source facts for fold recovery; ordinary turns pass their own fresh reading. */
   private source: SelfSourceFacts | undefined;
   /**
@@ -333,6 +335,10 @@ export class FirstmateContext {
     });
   }
 
+  attach(conversation: string): void {
+    if (this.delivery.attach(conversation)) this.runbookReads.opened();
+  }
+
   /**
    * The backend folded the conversation into a summary: the next input is
    * complete, its rows with nothing under way as lines, and carries the recovery instruction until one is read.
@@ -341,6 +347,7 @@ export class FirstmateContext {
     this.delivery.reset("compact");
     this.folds += 1;
     this.foldRecovery = this.folds;
+    this.runbookReads.folded();
   }
 
   /** Whether the next context is the one after a fold, the only one that says rows as lines. */
@@ -378,11 +385,12 @@ export class FirstmateContext {
     );
     const rendered = this.delivery.render(parts.saved);
     const recovery = this.foldRecovery;
+    const guideRecovery = this.runbookReads.recovery(recovery ? seatWords(FOLD_RECOVERY) : "");
     const body = contextText({
       delivery: !rendered.complete
         ? DELIVERY_CHANGES
         : seatWords(this.delivery.compact ? DELIVERY_COMPACT : DELIVERY_COMPLETE),
-      ...(recovery ? { recovery: seatWords(FOLD_RECOVERY) } : {}),
+      ...(guideRecovery.words ? { recovery: guideRecovery.words } : {}),
       ...rendered.payload,
       ...parts.turn,
     });
@@ -391,6 +399,7 @@ export class FirstmateContext {
       this.resolutionsSeenThrough = Math.max(this.resolutionsSeenThrough, builtAt);
       this.threadsSeenThrough = Math.max(this.threadsSeenThrough, builtAt);
       if (recovery && this.foldRecovery === recovery) this.foldRecovery = undefined;
+      guideRecovery.read();
     });
     return body;
   }

@@ -117,6 +117,7 @@ export type FirstmateToolHost = FirstmateTaskToolsHost & {
   heldSources(): HeldSources;
   /** The app's catalog dispatch, once the window has bound it. */
   appDispatch(): CoreDispatch | undefined;
+  noteRunbookGuideRead(id: string, name: string): void;
   replyEmote(emote: HostReplyEmote): void;
   sessionFile(): string | null;
   /** Holds each tool to the time one command may keep its turn (`commandWaits.ts`). */
@@ -135,7 +136,7 @@ export function buildFirstmateTools(
   writingModel: () => WritingModel | undefined,
   commands = false,
 ) {
-  const supervisor = host.options.supervisor;
+  const { supervisor, runbooks } = host.options;
   // Knowledge (docs/knowledge.md) runs in every build.
   // A write that changed the collection is the turn's action; a read,
   // a refusal or a repeated request is not.
@@ -1052,7 +1053,18 @@ export function buildFirstmateTools(
     ...createAppTools({
       ...(host.options.platform ? { platform: host.options.platform } : {}),
       ...(host.options.installedKeys ? { installedKeys: host.options.installedKeys } : {}),
-      ...(host.options.runbooks ? { runbooks: host.options.runbooks } : {}),
+      ...(runbooks
+        ? {
+            runbooks: {
+              crewPart: (name) => runbooks.crewPart(name),
+              firstmateGuide: (name) => {
+                const guide = runbooks.firstmateGuide(name);
+                host.noteRunbookGuideRead(guide.runbook, name);
+                return guide;
+              },
+            },
+          }
+        : {}),
       dispatch: (channel, args, actor) => {
         const appDispatch = host.appDispatch();
         if (!appDispatch) throw new Error("App actions are not connected.");

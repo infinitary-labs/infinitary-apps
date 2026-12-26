@@ -32,6 +32,7 @@ import {
   SEQUENCES_SKILL_RELATIVE_PATH,
   sequencesSha,
 } from "../personal/sequencesSkill";
+import { Runbooks } from "../runbooks/runbooks";
 import { RESTART_RESUMED_WORDS } from "../tasks/recordActivity";
 import type { TaskSeed } from "../tasks/seedTask";
 import { DELIVERY_CHANGES, DELIVERY_COMPACT, DELIVERY_COMPLETE } from "./contextDelivery";
@@ -1201,6 +1202,152 @@ describe("INF-1712: a context carries what changed, and a fold's context brings 
     const rewritten = await turn(fixture, "after the sweep");
     expect(rewritten.delivery).toBe(DELIVERY_COMPLETE);
     expect(rewritten).toHaveProperty("repos");
+  });
+
+  it("reminds the first mate which runbook guides it read when it recovers from a summary (#1737)", async () => {
+    const fixture = setup({
+      runbooks: (settings) =>
+        new Runbooks(join(__dirname, "../../../resources/runbooks"), settings),
+    });
+    const { agent, session, specs } = fixture;
+    expect((await turn(fixture, "How should we plan this change?")).recovery).toBeUndefined();
+    const appState = toolsOf(specs).get("app_state");
+    if (!appState) throw new Error("The first mate has no app_state tool.");
+    const readGuide = async (name: string) =>
+      (await appState.execute(`guide-${name}`, { read: "firstmate.guide", args: { name } }))
+        .content[0]?.text ?? "";
+    expect(await readGuide("Common workflows")).toContain('"guide":"sequences"');
+    expect(await readGuide("sequences")).toContain('"guide":"sequences"');
+    expect(await readGuide("plans")).toContain('"guide":"plans"');
+    expect(await readGuide("architecture")).toContain("No runbook guide");
+    expect((await turn(fixture, "Continue with the plan.")).recovery).toBeUndefined();
+
+    session.emit({ type: "context_compacted" });
+    const folded = await turn(fixture, "Where were we?");
+    expect(folded.recovery).toBe(
+      `${FOLD_RECOVERY} Runbook guides read before the summary: sequences. Read any that still apply.`,
+    );
+    expect((await turn(fixture, "Continue.")).recovery).toBeUndefined();
+
+    session.sessionId = "fm-session-renewed";
+    await agent.rebind("second-account");
+    expect((await turn(fixture, "Back to the plan.")).recovery).toBe(
+      "Runbook guides read before the summary: sequences. Read any that still apply.",
+    );
+    expect((await turn(fixture, "What's next?")).recovery).toBeUndefined();
+    session.sessionId = "fm-session-unrelated";
+    await agent.rebind("third-account");
+    expect((await turn(fixture, "A different question.")).recovery).toBeUndefined();
+  });
+
+  it("keeps the runbook reminder until a replacement conversation reads it, and clears it on reset (#1737)", async () => {
+    const fixture = setup({
+      runbooks: (settings) =>
+        new Runbooks(join(__dirname, "../../../resources/runbooks"), settings),
+    });
+    const { agent, session, specs } = fixture;
+    expect((await turn(fixture, "Start.")).recovery).toBeUndefined();
+    const appState = toolsOf(specs).get("app_state");
+    if (!appState) throw new Error("The first mate has no app_state tool.");
+    expect(
+      (
+        await appState.execute("guide-sequences", {
+          read: "firstmate.guide",
+          args: { name: "sequences" },
+        })
+      ).content[0]?.text ?? "",
+    ).toContain('"guide":"sequences"');
+
+    session.emit({ type: "context_compacted" });
+    expect((await turn(fixture, "Where were we?")).recovery).toContain("sequences");
+
+    // Replaced before reading: the first new session never consumed the reminder.
+    session.sessionId = "fm-session-replaced";
+    await agent.rebind("second-account");
+    session.sessionId = "fm-session-actual";
+    await agent.rebind("third-account");
+    expect((await turn(fixture, "Now this session takes over.")).recovery).toBe(
+      "Runbook guides read before the summary: sequences. Read any that still apply.",
+    );
+    expect((await turn(fixture, "Next step.")).recovery).toBeUndefined();
+    session.sessionId = "fm-session-later";
+    await agent.rebind("fourth-account");
+    expect((await turn(fixture, "Later session.")).recovery).toBeUndefined();
+
+    // Purging the conversation drops any unconsumed reminder.
+    const latestAppState = toolsOf(specs.slice(-1)).get("app_state");
+    if (!latestAppState) throw new Error("The rebound session has no app_state tool.");
+    expect(
+      (
+        await latestAppState.execute("guide-sequences-again", {
+          read: "firstmate.guide",
+          args: { name: "sequences" },
+        })
+      ).content[0]?.text ?? "",
+    ).toContain('"guide":"sequences"');
+    session.emit({ type: "context_compacted" });
+    expect((await turn(fixture, "After second fold.")).recovery).toContain("sequences");
+    await agent.reset();
+    session.sessionId = "fm-session-after-reset";
+    await agent.rebind("fifth-account");
+    expect((await turn(fixture, "Fresh start after purge.")).recovery).toBeUndefined();
+  });
+
+  it("names the original runbook without rewriting command-like names after a summary (#1737)", async () => {
+    const personal = scratchDir("infinitary-import-runbooks-");
+    const checklist = "Import release checklist";
+    const contents = "Review the column mapping before approving the import.";
+    for (const [id, name, body] of [
+      ["plans", checklist, contents],
+      [
+        "personalize",
+        "Saved workspace preferences",
+        "Read the recorded layout before changing it.",
+      ],
+    ] as const) {
+      const folder = join(personal, id);
+      mkdirSync(folder);
+      writeFileSync(
+        join(folder, "runbook.json"),
+        JSON.stringify({
+          id,
+          name,
+          description: body,
+          author: "Import team",
+          version: "1.0.0",
+          firstmate: "guide.md",
+        }),
+      );
+      writeFileSync(join(folder, "guide.md"), body);
+    }
+    const fixture = setup({
+      appToolCommands: () => true,
+      runbooks: (settings) =>
+        new Runbooks(join(__dirname, "../../../resources/runbooks"), settings, () => [
+          join(personal, "plans"),
+          join(personal, "personalize"),
+        ]),
+    });
+    await turn(fixture, "What do I need to check before the import?");
+    const appCommand = fixture.specs[0]?.tools.find((tool) => tool.name === "app_command");
+    if (!appCommand) throw new Error("The first mate has no app_command tool.");
+    const readGuide = async (name: string) =>
+      (
+        await appCommand.run({
+          command: `infinitary-app-axi state --read firstmate.guide --args '${JSON.stringify({ name })}'`,
+        })
+      ).text;
+    expect(await readGuide(checklist)).toContain(contents);
+    expect(await readGuide("personalize")).toContain("Read the recorded layout");
+    fixture.session.emit({ type: "context_compacted" });
+
+    const { recovery } = await turn(fixture, "Which checks still apply?");
+    expect(recovery).toBe(
+      `${FOLD_RECOVERY} Runbook guides read before the summary: "Import release checklist", personalize. Read any that still apply.`,
+    );
+    const alias = typeof recovery === "string" ? recovery.match(/"([^"]+)"/)?.[1] : undefined;
+    if (!alias) throw new Error("The reminder has no name to reread.");
+    expect(await readGuide(alias)).toContain(contents);
   });
 
   it("steers the recovery into a turn a fold interrupts, and never redelivers it as the captain's words", async () => {

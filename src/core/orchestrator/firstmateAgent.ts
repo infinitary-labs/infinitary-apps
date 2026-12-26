@@ -341,7 +341,7 @@ export class FirstmateAgent {
       waitingOn: () => this.commandWaits.waitingOn(),
       sequences: () => this.inWords(() => this.context.servedSequences()),
       contextChanged: () => this.context.delivery.reset(),
-      sessionOpened: (conversation) => this.context.delivery.attach(conversation),
+      sessionOpened: (conversation) => this.context.attach(conversation),
       onSessionEvent: (event) => this.inWords(() => this.sessionEvent(event)),
       sessionReleased: () => this.inWords(() => this.ownTurns.released()),
       drain: () => this.drainInbox(),
@@ -972,6 +972,7 @@ export class FirstmateAgent {
       this.commandWaits.forgetAll();
       this.events.limitCut = undefined;
       this.delivery.lanePurged();
+      this.context.runbookReads.forget();
     });
   }
 
@@ -1287,6 +1288,7 @@ export class FirstmateAgent {
       decisions: this.decisions.unless(() => this.commandWaits.lateTurn() !== undefined),
       delivery: this.delivery,
       appDispatch: () => this.appDispatch,
+      noteRunbookGuideRead: (id, name) => this.context.runbookReads.read(id, name),
       noteDelivery: (entry, under, answers, scope) =>
         this.noteDelivery(entry, under, answers, scope),
       holdsWords: (askId) => this.holdsWords(askId),

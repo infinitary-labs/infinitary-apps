@@ -6,7 +6,11 @@
       "area": "settings",
       "title": "Give your first mate its own summary point",
       "body": "Settings → Intelligence has a new row, Summarize your first mate at, so your first mate can summarize its long conversation sooner or later than your crew. It starts at Same as above, so nothing changes until you pick another point.",
-      "noPicture": "One new settings row, a select like the one above it.",
+      "picture": {
+        "dark": "firstmate-own-summary-point-dark.webp",
+        "light": "firstmate-own-summary-point-light.webp",
+        "alt": "Settings, Intelligence: Summarize long conversations at set to Automatic, and below it the new row Summarize your first mate at set to 150,000 tokens."
+      },
       "docsSite": ["subscriptions-and-quota"],
       "provenance": { "origin": "change" }
     }

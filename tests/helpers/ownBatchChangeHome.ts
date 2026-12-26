@@ -116,7 +116,8 @@ export function home(
     ...(where.worktreeDir ? { worktreeDir: where.worktreeDir } : {}),
   });
   at.readHead.mockImplementation(async () => forge.pushed ?? "");
-  const git = standInGit(forge, conflicting);
+  // No change here is moved onto another task's version, so no pass waits to read one.
+  const { unnamedBase: _none, ...git } = standInGit(forge, conflicting);
   const batches: Batches = new Batches({
     repos: at.repos,
     forgeFor: () => forge,

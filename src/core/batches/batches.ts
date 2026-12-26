@@ -1053,7 +1053,7 @@ export class Batches {
       )
     )
       record = await this.rebuilds.markRebuilt(repo, record);
-    record = await this.unnamedBases.mark(repo, record);
+    if (this.unnamedBases.asks(repo, record)) record = await this.unnamedBases.mark(repo, record);
     lap("rebuilt");
     if (record.open) record = await this.follow(repo, record);
     lap("follow");
@@ -1471,7 +1471,7 @@ export class Batches {
     if (record.open && !this.atBatchAddress(repo, record.open)) return record;
     const current = this.withCurrentApprovals(repo, record);
     if (current !== record) record = this.save(repo.id, current);
-    record = await this.unnamedBases.mark(repo, record);
+    if (this.unnamedBases.asks(repo, record)) record = await this.unnamedBases.mark(repo, record);
     const wasHeld = Boolean(record.open?.hold);
     const everHeld = Boolean(
       record.open && (record.open.hold !== undefined || record.open.holds !== undefined),

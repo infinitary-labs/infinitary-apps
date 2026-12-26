@@ -784,8 +784,6 @@ otherwise it is `consider rejecting`,
 and the reason names the case.
 Before you settle on `start`,
 do the same for `welcome`.
-An idea is never one to start when `consider rejecting` was nearly as good:
-it is one to consider rejecting.
 When another recommendation was nearly as good,
 the reason says it is a close call and names that one.
 Votes,

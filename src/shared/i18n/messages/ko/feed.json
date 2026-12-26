@@ -140,6 +140,7 @@
   "feedCrewMemoryRefusedAny": "프로그램의 메모리 추가 요청 거부: 메모리 한도 도달",
   "feedCrewMemoryStopped": "컴퓨터가 {program} 중지: 메모리 부족",
   "feedCrewMemoryStoppedAny": "컴퓨터가 프로그램 중지: 메모리 부족",
+  "feedCustomModelSizes": "{who}이(가) {connection}의 {model}을(를) 변경했습니다: 컨텍스트 {context}, 출력 {output}",
   "feedDeliveryBatched": "일괄 끌어오기 요청",
   "feedDeliveryInPlace": "그 자리에서 만듦",
   "feedDeliveryLocal": "로컬에서 병합",

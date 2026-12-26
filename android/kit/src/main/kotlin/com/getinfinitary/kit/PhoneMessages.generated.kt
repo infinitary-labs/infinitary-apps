@@ -2447,6 +2447,7 @@ object PhoneMessages {
     fun `feedCrewMemoryRefusedAny`(): String = PhoneWords.format("feedCrewMemoryRefusedAny", listOf())
     fun `feedCrewMemoryStopped`(`program`: String): String = PhoneWords.format("feedCrewMemoryStopped", listOf(`program`))
     fun `feedCrewMemoryStoppedAny`(): String = PhoneWords.format("feedCrewMemoryStoppedAny", listOf())
+    fun `feedCustomModelSizes`(`connection`: String, `context`: String, `model`: String, `output`: String, `who`: String): String = PhoneWords.format("feedCustomModelSizes", listOf(`connection`, `context`, `model`, `output`, `who`))
     fun `feedDeliveryBatched`(): String = PhoneWords.format("feedDeliveryBatched", listOf())
     fun `feedDeliveryInPlace`(): String = PhoneWords.format("feedDeliveryInPlace", listOf())
     fun `feedDeliveryLocal`(): String = PhoneWords.format("feedDeliveryLocal", listOf())

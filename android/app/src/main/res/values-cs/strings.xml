@@ -2935,6 +2935,7 @@
     <string name="feedCrewMemoryRefusedAny">Program nedostal další paměť: dosažen limit paměti</string>
     <string name="feedCrewMemoryStopped">Počítač zastavil program %1$s: došla paměť</string>
     <string name="feedCrewMemoryStoppedAny">Počítač zastavil program: došla paměť</string>
+    <string name="feedCustomModelSizes">%5$s změnil model %3$s na připojení %1$s: kontext %2$s, výstup %4$s</string>
     <string name="feedDeliveryBatched">hromadný pull request</string>
     <string name="feedDeliveryInPlace">sestaveno přímo ve složce</string>
     <string name="feedDeliveryLocal">sloučeno lokálně</string>

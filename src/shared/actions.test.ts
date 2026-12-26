@@ -824,3 +824,47 @@ it("reads a SHA-256 project's 64-digit commit in both Apply lines", () => {
     commit,
   });
 });
+
+describe("issue 2535 custom model sizes", () => {
+  it("allows only a size request with the captain's ask and exposes no connection credentials", () => {
+    const action = ACTIONS["custom-model-sizes"];
+    expect(actionRefusal(action, { kind: "firstmate", wake: "captain" })).toBeTruthy();
+    expect(
+      actionRefusal(action, {
+        kind: "firstmate",
+        wake: "captain",
+        evidence: "Change the model sizes",
+      }),
+    ).toBeNull();
+    expect(
+      action.value.safeParse({
+        accountId: "acct_example",
+        model: "operator-model",
+        context: 131072,
+        output: 4096,
+        key: "not allowed",
+      }).success,
+    ).toBe(false);
+    const visible = action.readValue([
+      {
+        accountId: "acct_example",
+        label: "Gateway",
+        enabled: true,
+        baseUrl: "https://gateway.example/v1",
+        headers: [{ name: "Authorization", value: "private" }],
+        models: [{ id: "operator-model", context: 65536, output: 1024 }],
+      },
+    ]);
+    expect(visible).toEqual({
+      connections: [
+        {
+          accountId: "acct_example",
+          label: "Gateway",
+          enabled: true,
+          followed: false,
+          models: [{ id: "operator-model", context: 65536, output: 1024 }],
+        },
+      ],
+    });
+  });
+});

@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "已拒絕為一個程式配置更多記憶體：達到記憶體上限";
 "feedCrewMemoryStopped" = "電腦已停止 %1$@：記憶體不足";
 "feedCrewMemoryStoppedAny" = "電腦已停止一個程式：記憶體不足";
+"feedCustomModelSizes" = "%5$@變更了%1$@上的%3$@：上下文 %2$@，輸出 %4$@";
 "feedDeliveryBatched" = "批次 pull request";
 "feedDeliveryInPlace" = "就地建置";
 "feedDeliveryLocal" = "本機合併";

@@ -240,3 +240,14 @@ it("compacts a long session at the reserve the file states, instead of Pi's", as
   // A session capped below the window, as the first mate's is, keeps turns below that cap.
   expect(await run({ reserveTokens: 4096, keepRecentTokens: 1e8 }, 30000)).toBeGreaterThan(0);
 });
+
+it("issue 2535 refuses changing a file-followed model directly", async () => {
+  const { api, world, account, view } = await approved([operator]);
+  const before = view();
+  const sent = api.requests.length;
+  await expect(
+    world.vault.customSetModelSizes(account.id, operator.id, 131072, 4096),
+  ).rejects.toThrow("follows a file or another computer");
+  expect(view()).toEqual(before);
+  expect(api.requests.length).toBe(sent);
+});

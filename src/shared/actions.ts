@@ -14,6 +14,7 @@ import { cardMoveLines } from "./cardMoveActions";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewActionsLines } from "./crewActionsActions";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
+import type { CustomApiView } from "./customApi";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import { abilityFormOffer, addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
@@ -1284,6 +1285,43 @@ const actionLines = {
     toRequest: () => [],
     readValue: (c) => ({ usage: c }),
     done: () => "usage refreshed",
+  },
+  "custom-model-sizes": {
+    area: "intelligence",
+    tier: "asked",
+    change: "inf:accounts:custom:model-sizes:set",
+    current: "inf:accounts:custom:list",
+    value: z.strictObject({
+      accountId: z.string().min(1),
+      model: z.string().min(1).max(256),
+      context: z.number().int().positive(),
+      output: z.number().int().positive(),
+    }),
+    line: "Change the context and output sizes of one model on an approved custom connection on the first mate's computer. The model is checked against its approved address before the change is saved; the key, address and headers cannot be changed. File-followed and paused connections cannot be changed.",
+    toRequest: (v) => [v.accountId, v.model, v.context, v.output],
+    readValue: (c) => ({
+      connections: (c as CustomApiView[]).map((connection) => ({
+        accountId: connection.accountId,
+        label: connection.label,
+        enabled: connection.enabled,
+        followed: Boolean(connection.file || connection.home),
+        models: connection.models.map(({ id, context, output }) => ({ id, context, output })),
+      })),
+    }),
+    trailOf: ([accountId, model, context, output], result, before) => {
+      if (!(result as { changed: boolean }).changed) return null;
+      const connection = (before as CustomApiView[]).find((entry) => entry.accountId === accountId);
+      return { connection: connection?.label ?? accountId, model, context, output };
+    },
+    done: (v) => `changed ${v.model} on ${v.connection}: context ${v.context}, output ${v.output}`,
+    doneSaid: (v, lead) =>
+      said("feedCustomModelSizes", {
+        who: lead.who,
+        connection: String(v.connection),
+        model: String(v.model),
+        context: String(v.context),
+        output: String(v.output),
+      }),
   },
   "account-rename": {
     area: "intelligence",

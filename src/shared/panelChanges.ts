@@ -69,6 +69,7 @@ export const PANEL_CHANGES = {
   "voice-model": true,
   "account-sign-in": ["credential", "A provider's sign-in"],
   "custom-connection": ["credential", "A custom connection's key"],
+  "custom-model-sizes": ["credential", "Checking the model uses the connection's credential"],
   "decision-key": ["credential", "A decision model's key"],
   "panel-remove": ["destructive", "Removes a panel and its folder from the rail"],
   "task-actions": ["crew-only", "A panel moves tasks through its own moves grant"],

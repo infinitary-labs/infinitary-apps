@@ -2490,6 +2490,7 @@
   {"said":{"m":"feedCrewMemoryRefusedAny"},"words":"Refused a program more memory: memory limit reached"},
   {"said":{"m":"feedCrewMemoryStopped","a":{"program":"‹program›"}},"words":"Computer stopped ‹program›: out of memory"},
   {"said":{"m":"feedCrewMemoryStoppedAny"},"words":"Computer stopped a program: out of memory"},
+  {"said":{"m":"feedCustomModelSizes","a":{"connection":"‹connection›","context":"‹context›","model":"‹model›","output":"‹output›","who":"‹who›"}},"words":"‹who› changed ‹model› on ‹connection›: context ‹context›, output ‹output›"},
   {"said":{"m":"feedDeliveryBatched"},"words":"batched pull request"},
   {"said":{"m":"feedDeliveryInPlace"},"words":"built in place"},
   {"said":{"m":"feedDeliveryLocal"},"words":"merged locally"},

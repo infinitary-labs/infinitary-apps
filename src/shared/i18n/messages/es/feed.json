@@ -148,6 +148,7 @@
   "feedCrewMemoryRefusedAny": "Se negó más memoria a un programa: límite de memoria alcanzado",
   "feedCrewMemoryStopped": "El equipo detuvo {program}: sin memoria",
   "feedCrewMemoryStoppedAny": "El equipo detuvo un programa: sin memoria",
+  "feedCustomModelSizes": "{who} cambió {model} en {connection}: contexto {context}, salida {output}",
   "feedDeliveryBatched": "solicitud de incorporación de cambios por lotes",
   "feedDeliveryInPlace": "construido en el lugar",
   "feedDeliveryLocal": "fusionado localmente",

@@ -109,7 +109,7 @@ Before piece 3, other changing channels remained named in the shrinking parity i
 Piece 2 removes ten channels, bringing the ceiling to 18; its initial ceiling was 28 after the new dictation setter joined main before piece 1 shipped; dictation migration remains in piece 3.
 Theme/panel changes in `personalize` began refusing report wakes in piece 1; piece 4 replaces those write paths with the catalog.
 
-Piece 2 adds Intelligence: first mate model and account, crew slot membership/reset, model pins, decision answerer, account rename/prefer/pause/disconnect and usage refresh.
+Piece 2 adds Intelligence: first mate model and account, crew slot membership/reset, model pins, decision answerer, account rename/prefer/pause/disconnect and usage refresh. The asked `custom-model-sizes` action changes only one model’s context and output sizes on an enabled, independently approved custom connection on the first mate’s computer, checking that model before saving and leaving a trail; a file-followed or home-followed connection cannot be changed through it.
 Disconnect requires typed captain words and refuses the currently attached first mate account, even if a different account is saved for the next turn.
 Own model changes reuse the existing idle-boundary rebind.
 The model-pins action replaces only the active, ordered pins.

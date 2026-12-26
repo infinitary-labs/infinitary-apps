@@ -1610,3 +1610,56 @@ it.each(["openai-completions", "openai-responses"] as const)(
     expect(api.requests).toHaveLength(before);
   },
 );
+
+it("issue 2535 changes only one approved model's sizes after its check", async () => {
+  const api = await fixture();
+  const world = vault();
+  const draft = world.vault.customPrepare({
+    ...input(api.baseUrl),
+    headers: [{ name: "X-Org-Id", value: "engineering", secret: false }],
+    models: [
+      { id: "operator-model", context: 65536, output: 1024 },
+      { id: "second-model", context: 32768, output: 2048 },
+    ],
+  });
+  await world.vault.customCheck(draft.draftId ?? "", "operator-model");
+  await world.vault.customCheck(draft.draftId ?? "", "second-model");
+  const account = await world.vault.customSave(draft.draftId ?? "", false);
+  const path = join(world.paths.accountsDir, account.providerId, account.id, "custom-auth.json");
+  const before = JSON.parse(readFileSync(path, "utf8"));
+  const start = api.requests.length;
+  expect(await world.vault.customSetModelSizes(account.id, "operator-model", 131072, 4096)).toBe(
+    true,
+  );
+  const checks = api.requests.slice(start);
+  expect(checks.length).toBeGreaterThan(0);
+  expect(checks.every((request) => request.body.model === "operator-model")).toBe(true);
+  expect(
+    checks.every((request) => request.authorization === "Bearer opaque-synthetic-secret"),
+  ).toBe(true);
+  const after = JSON.parse(readFileSync(path, "utf8"));
+  expect(after.input.baseUrl).toBe(before.input.baseUrl);
+  expect(after.input.key).toBe(before.input.key);
+  expect(after.input.headers).toEqual(before.input.headers);
+  expect(after.input.models).toEqual([
+    { id: "operator-model", context: 131072, output: 4096 },
+    { id: "second-model", context: 32768, output: 2048 },
+  ]);
+  expect(after.proofs["second-model"]).toEqual(before.proofs["second-model"]);
+  await expect(
+    world.vault.customSetModelSizes(account.id, "missing", 131072, 4096),
+  ).rejects.toThrow();
+  await expect(
+    world.vault.customSetModelSizes(account.id, "operator-model", 4096, 4096),
+  ).rejects.toThrow();
+  api.refuse(400);
+  await expect(
+    world.vault.customSetModelSizes(account.id, "operator-model", 262144, 8192),
+  ).rejects.toThrow();
+  expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(after);
+  world.vault.setEnabled(account.id, false);
+  await expect(
+    world.vault.customSetModelSizes(account.id, "operator-model", 262144, 8192),
+  ).rejects.toThrow();
+  expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(after);
+});

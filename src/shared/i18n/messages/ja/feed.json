@@ -140,6 +140,7 @@
   "feedCrewMemoryRefusedAny": "プログラムのメモリ追加を拒否：メモリの上限に達しました",
   "feedCrewMemoryStopped": "コンピュータが {program} を停止：メモリ不足",
   "feedCrewMemoryStoppedAny": "コンピュータがプログラムを停止：メモリ不足",
+  "feedCustomModelSizes": "{who}が{connection}の{model}を変更しました：コンテキスト {context}、出力 {output}",
   "feedDeliveryBatched": "一括プルリクエスト",
   "feedDeliveryInPlace": "その場で作成",
   "feedDeliveryLocal": "ローカルでマージ",

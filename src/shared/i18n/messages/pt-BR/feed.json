@@ -148,6 +148,7 @@
   "feedCrewMemoryRefusedAny": "Mais memória negada a um programa: limite de memória atingido",
   "feedCrewMemoryStopped": "O computador parou {program}: memória esgotada",
   "feedCrewMemoryStoppedAny": "O computador parou um programa: memória esgotada",
+  "feedCustomModelSizes": "{who} alterou {model} em {connection}: contexto {context}, saída {output}",
   "feedDeliveryBatched": "solicitação de pull em lote",
   "feedDeliveryInPlace": "feito no local",
   "feedDeliveryLocal": "mesclado localmente",

@@ -152,6 +152,7 @@
   "feedCrewMemoryRefusedAny": "Odmówiono programowi więcej pamięci: osiągnięto limit pamięci",
   "feedCrewMemoryStopped": "Komputer zatrzymał {program}: brak pamięci",
   "feedCrewMemoryStoppedAny": "Komputer zatrzymał program: brak pamięci",
+  "feedCustomModelSizes": "{who} zmienił model {model} w połączeniu {connection}: kontekst {context}, wyjście {output}",
   "feedDeliveryBatched": "zbiorczy pull request",
   "feedDeliveryInPlace": "zbudowane bezpośrednio w folderze",
   "feedDeliveryLocal": "scalono lokalnie",

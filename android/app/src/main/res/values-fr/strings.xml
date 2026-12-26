@@ -2837,6 +2837,7 @@
     <string name="feedCrewMemoryRefusedAny">Plus de mémoire refusée à un programme : limite de mémoire atteinte</string>
     <string name="feedCrewMemoryStopped">L’ordinateur a arrêté %1$s : mémoire épuisée</string>
     <string name="feedCrewMemoryStoppedAny">L’ordinateur a arrêté un programme : mémoire épuisée</string>
+    <string name="feedCustomModelSizes">%5$s a modifié %3$s sur %1$s : contexte %2$s, sortie %4$s</string>
     <string name="feedDeliveryBatched">demande de tirage groupée</string>
     <string name="feedDeliveryInPlace">construit sur place</string>
     <string name="feedDeliveryLocal">fusion locale</string>

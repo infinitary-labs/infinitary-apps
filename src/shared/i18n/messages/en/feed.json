@@ -144,6 +144,7 @@
   "feedCrewMemoryRefusedAny": "Refused a program more memory: memory limit reached",
   "feedCrewMemoryStopped": "Computer stopped {program}: out of memory",
   "feedCrewMemoryStoppedAny": "Computer stopped a program: out of memory",
+  "feedCustomModelSizes": "{who} changed {model} on {connection}: context {context}, output {output}",
   "feedDeliveryBatched": "batched pull request",
   "feedDeliveryInPlace": "built in place",
   "feedDeliveryLocal": "merged locally",

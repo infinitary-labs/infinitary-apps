@@ -750,6 +750,54 @@ export class CustomApiAccountOwner {
     }
     return this.viewStored(stored, live.enabled, accountId, undefined, failures);
   }
+  async setModelSizes(
+    accountId: string,
+    modelId: string,
+    context: number,
+    output: number,
+  ): Promise<boolean> {
+    const live = this.requireLive(accountId);
+    if (!live.enabled || held(live)) throw new Error("This connection is paused or held.");
+    if (this.source(accountId))
+      throw new Error("This connection follows a file or another computer.");
+    if (live.rechecking) throw new Error("A connection check is already running.");
+    if (
+      !Number.isSafeInteger(context) ||
+      !Number.isSafeInteger(output) ||
+      output < 1 ||
+      output >= context
+    )
+      throw new Error("Output must be positive and below context.");
+    const stored = live.stored;
+    const model = stored.input.models.find((entry) => entry.id === modelId);
+    if (!model) throw new Error("This connection has no such model.");
+    if (model.context === context && model.output === output) return false;
+    const next: Stored = {
+      ...stored,
+      input: {
+        ...stored.input,
+        models: stored.input.models.map((entry) =>
+          entry.id === modelId ? { ...entry, context, output } : entry,
+        ),
+      },
+      proofs: { ...stored.proofs },
+    };
+    const abort = new AbortController();
+    live.rechecking = abort;
+    try {
+      const proof = await checkCustomApiModel(this.candidate(next, modelId), abort.signal);
+      if (live.closed || !live.enabled || live.stored !== stored)
+        throw new Error("The connection changed while its model was checked.");
+      next.proofs[modelId] = proof;
+      this.write(live.ref, next);
+      live.stored = next;
+      if (live.ready) this.registerRuntime(live, live.ready);
+      return true;
+    } finally {
+      if (live.rechecking === abort) live.rechecking = undefined;
+    }
+  }
+
   enabled(accountId: string): boolean {
     return this.live.get(accountId)?.enabled === true;
   }

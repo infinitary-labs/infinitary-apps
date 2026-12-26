@@ -8,6 +8,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { englishOf, said, wordedLine } from "@shared/i18n/said";
 import { signInPlace } from "@shared/signIns";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { startCustomApiFixture } from "../../tests/e2e/customApiFixture";
 import { fakeHost, quotaFixture } from "../../tests/helpers/bootedCore";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { ForgeSignInStore } from "./forge/signIns";
@@ -56,6 +57,93 @@ describe("the core, driven with no Electron in the process", () => {
     await catalogRefreshesSettled();
     rmSync(userDataDir, { recursive: true, force: true });
     delete process.env.INFINITARY_QUOTA_FIXTURE_DIR;
+  });
+
+  it("issue 2535 lets an asked first mate change one checked model and records it", async () => {
+    const api = await startCustomApiFixture(0);
+    let accountId: string | undefined;
+    try {
+      const draft = core.services.vault.customPrepare({
+        label: "Local gateway",
+        baseUrl: api.baseUrl,
+        approvedDestination: api.baseUrl,
+        mode: "local",
+        protocol: "openai-completions",
+        key: "disposable-gateway-key",
+        noKey: false,
+        headers: [],
+        unencryptedLocalApproved: true,
+        allowStorageDefault: false,
+        storageApproved: false,
+        models: [{ id: "operator-model", context: 65536, output: 1024 }],
+      });
+      await core.services.vault.customCheck(draft.draftId ?? "", "operator-model");
+      const account = await core.services.vault.customSave(draft.draftId ?? "", false);
+      accountId = account.id;
+      const tools = createAppTools({
+        dispatch: core.dispatch,
+        actor: () => ({ kind: "firstmate", wake: "captain" }),
+      });
+      const change = tools.find((tool) => tool.name === "app_change");
+      if (!change) throw new Error("Missing app_change");
+      const value = {
+        accountId: account.id,
+        model: "operator-model",
+        context: 131072,
+        output: 4096,
+      };
+      expect((await change.run({ action: "custom-model-sizes", value })).text).toContain(
+        "Give the captain",
+      );
+      const start = api.requests.length;
+      const result = await change.run({
+        action: "custom-model-sizes",
+        value,
+        evidence: "Change the model sizes",
+      });
+      expect(JSON.parse(result.text).current.connections).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            accountId: account.id,
+            models: [{ id: value.model, context: value.context, output: value.output }],
+          }),
+        ]),
+      );
+      expect(api.requests.slice(start).length).toBeGreaterThan(0);
+      expect(
+        api.requests.slice(start).every((request) => request.body.model === "operator-model"),
+      ).toBe(true);
+      expect(
+        core.services.vault.customViews().find((entry) => entry.accountId === account.id)
+          ?.models[0],
+      ).toMatchObject({ context: 131072, output: 4096, checked: true });
+      const trail = (await core.dispatch("inf:feed:recent", [])).filter(
+        (entry) =>
+          entry.text.includes("operator-model") &&
+          entry.text.includes("131072") &&
+          entry.text.includes("4096"),
+      );
+      expect(trail).toHaveLength(1);
+      api.refuse(400);
+      const failed = await change.run({
+        action: "custom-model-sizes",
+        value: { ...value, context: 262144, output: 8192 },
+        evidence: "Change the model sizes",
+      });
+      expect(failed.text.toLowerCase()).toContain("server");
+      expect(
+        core.services.vault.customViews().find((entry) => entry.accountId === account.id)
+          ?.models[0],
+      ).toMatchObject({ context: 131072, output: 4096, checked: true });
+      expect(
+        (await core.dispatch("inf:feed:recent", [])).filter((entry) =>
+          entry.text.includes("262144"),
+        ),
+      ).toHaveLength(0);
+    } finally {
+      if (accountId) await core.services.vault.remove(accountId);
+      await api.close();
+    }
   });
 
   it("answers the handshake from the host's own build identity", async () => {

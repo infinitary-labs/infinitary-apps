@@ -190,6 +190,18 @@ export const signInChannels = {
     request: z.tuple([z.string(), DEVICE]),
     response: customApiViewSchema,
   },
+  "inf:accounts:custom:model-sizes:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1),
+      z.string().min(1).max(256),
+      z.number().int().positive(),
+      z.number().int().positive(),
+    ]),
+    response: z.object({ ok: z.literal(true), changed: z.boolean() }),
+  },
   // The connection file this computer reads custom connections from, as last read.
   "inf:accounts:custom:file": {
     effect: "read",

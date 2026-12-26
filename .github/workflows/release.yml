@@ -1902,7 +1902,11 @@ jobs:
       version: ${{ needs.resolve.outputs.version }}
       handoff_id: ${{ needs.zip.outputs.id }}
       zip_name: ${{ needs.resolve.outputs.zip_name }}
-      runner: ${{ needs.resolve.outputs.dry_run == 'false' && fromJSON(vars.MAC_QUEUES || '{}').release_light || '' }}
+      # Asks for release_publish first, as the final copy check does: a Mac that
+      # stops its running job when its disk runs low serves release_light too,
+      # and a stopped update check fails the whole release
+      # (docs/testing/release-publish-queue.md).
+      runner: ${{ needs.resolve.outputs.dry_run == 'false' && (fromJSON(vars.MAC_QUEUES || '{}').release_publish || fromJSON(vars.MAC_QUEUES || '{}').release_light) || '' }}
 
   signed-installer:
     name: ${{ format('{0} · Signed installer publication gate', needs.resolve.outputs.trigger) }}
@@ -2820,7 +2824,7 @@ jobs:
     if: ${{ always() && !cancelled() && needs.upload.result == 'success' && needs.resolve.result == 'success' && (needs.resolve.outputs.installer_source == '' || needs.signed-installer.result == 'success') && needs.notes.result == 'success' && needs.linux.result == 'success' && needs.windows.result == 'success' && needs.phone.result == 'success' && needs.release.result == 'success' && ((needs.resolve.outputs.verify_required == 'true' && (needs.verify.result == 'success' || needs.mac-retry.result == 'success' || (needs.resolve.outputs.main_journeys == 'true' && needs.verify.result == 'skipped')) && needs.update.result == 'success') || (needs.resolve.outputs.verify_required == 'false' && needs.verify.result == 'skipped' && needs.update.result == 'skipped')) }}
     # A publishing run asks for release_publish, the one queue that starts this
     # job only where the disk its copies fill is free, then release_light; a dry
-    # run asks for light (docs/testing.md, "Each Mac job's kind and size").
+    # run asks for light (docs/testing/release-publish-queue.md).
     runs-on: ${{ needs.resolve.outputs.dry_run == 'false' && (fromJSON(vars.MAC_QUEUES || '{}').release_publish || fromJSON(vars.MAC_QUEUES || '{}').release_light) || fromJSON(vars.MAC_QUEUES || '{}').light || 'mini-mac-virtual' }}
     timeout-minutes: 90
     # Its token only reads: it fetches the record back and writes nothing.

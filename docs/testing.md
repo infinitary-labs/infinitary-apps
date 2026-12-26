@@ -2875,14 +2875,14 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | `build` | `mac-installer.yml`'s `build`, which also checks the copies it signed | in a virtual Mac only |
 | `sign` | `release.yml`'s signing job | on the real Mac |
 | `light` | `mac-installer.yml`'s check of reused copies, `mac-update.yml`'s update checks, `release.yml`'s `publish`, `republish-casks.yml` and `phone.yml`'s `scene-evidence` | in a virtual Mac only |
-| `release_build`, `release_sign`, `release_light` | the same jobs as `build`, `sign` and `light`, in a publishing release; its `publish` asks for `release_publish` first (`docs/testing/release-publish-queue.md`) | as their ordinary kind |
+| `release_build`, `release_sign`, `release_light` | the same jobs as `build`, `sign` and `light`, in a publishing release; its update check and its `publish` ask for `release_publish` first (`docs/testing/release-publish-queue.md`) | as their ordinary kind |
 | `release_phone` | `phone.yml`'s `native-phone` in the phone release's call, which `ios-release.yml` makes with `release: true` | as `phone`, ahead of every other phone job |
 
 A publishing release asks first for its own kinds, whose queues the placement service starts before every other waiting Mac job (DOP-178); each falls back to its ordinary kind and then to the old label.
 Those queues share the same places and add no capacity; they keep a release from waiting behind phone checks, main repairs and borrowed virtual Macs.
 The TestFlight job runs only for a release, so its `testflight` kind has no release twin, and the placement service ranks its queue the same way.
 A dry run asks for the ordinary kinds, so a rehearsal never takes a release's place in line.
-`release.yml` hands `release_build` to `mac-installer.yml` and `release_light` to `mac-update.yml` as their `runner` input.
+`release.yml` hands `release_build` to `mac-installer.yml` and `release_publish`, else `release_light`, to `mac-update.yml` as their `runner` input.
 It hands `verify.yml` GitHub's `macos-15` as both its `mac_runner` and `native_runner` inputs,
 a dry run's too,
 and so does the batch checks' sweep,

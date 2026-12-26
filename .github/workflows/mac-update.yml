@@ -32,7 +32,7 @@ on:
         required: true
         type: string
       runner:
-        description: A publishing release's light queue; empty takes the light kind's queue
+        description: The queue a publishing release asks for; empty takes the light kind's queue
         required: false
         type: string
         default: ''
@@ -48,7 +48,7 @@ permissions:
 jobs:
   update:
     name: ${{ format('{0} · Apply published-alpha update (Mac; Apple silicon)', inputs.trigger) }}
-    # A publishing release's light queue, else the light kind's
+    # The queue a publishing release hands over, else the light kind's
     # (docs/testing.md, "Each Mac job's kind and size").
     runs-on: ${{ inputs.runner || fromJSON(vars.MAC_QUEUES || '{}').light || 'mini-mac-virtual' }}
     timeout-minutes: 45

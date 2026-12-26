@@ -19,6 +19,7 @@ import {
   storyFixture,
 } from "../../../tests/helpers/savedStory";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { inSeatCommands } from "../axi/appToolWords";
 import {
   type Forge,
   type ForgeApi,
@@ -125,7 +126,7 @@ describe("shared story delivery boundaries", () => {
         expect(outcome.text).toContain(
           "The current story and all evidence must be published and read back before the merge card or merge.",
         );
-        expect(outcome.text).toContain(softHoldWords("story", "firstmate"));
+        expect(outcome.text).toContain(inSeatCommands(softHoldWords("story", "firstmate")));
         expect(at.putIn).not.toHaveBeenCalled();
       },
     );
@@ -239,7 +240,7 @@ describe("shared story delivery boundaries", () => {
         }
         expect(outcome.ok).toBe(false);
         expect(outcome.text).toContain("must be published and read back");
-        expect(outcome.text).toContain(softHoldWords("story", "firstmate"));
+        expect(outcome.text).toContain(inSeatCommands(softHoldWords("story", "firstmate")));
         expect(skipping).not.toHaveBeenCalled();
       },
     );
@@ -492,7 +493,7 @@ describe("shared story delivery boundaries", () => {
     }));
     at.forge.change = { ...(at.forge.change as ForgeChange), headSha: unpushed };
     await expect(at.service.publication.completionPresentation("ab12cd34", 4)).rejects.toThrow(
-      `Story revision 4 was prepared at ${repaired} and never published, and the pushed branch is now at ${unpushed}. Prepare a new story revision at the pushed version with infinitary-change-axi prepare, keeping its base and title, publish it with open_change, then show the merge card with the revision prepare_change returns as presentation.`,
+      `Story revision 4 was prepared at ${repaired} and never published, and the pushed branch is now at ${unpushed}. Prepare a new story revision at the pushed version with infinitary-change-axi prepare, keeping its base and title, publish it with infinitary-change-axi open, then show the merge card with the revision infinitary-change-axi prepare returns as presentation.`,
     );
   });
 
@@ -1731,7 +1732,7 @@ describe("shared story delivery boundaries", () => {
       const walk = await at.service.mergeCard.walk(task.id);
       expect(walk).toMatchObject({ did: [], stop: { step: "story", by: "crewmate" } });
       expect(walk.stop?.missing).toMatch(
-        /prepare_change.*open_change.*presentation.*emit_card.*asks_first/,
+        /infinitary-change-axi prepare.*infinitary-change-axi open.*presentation.*infinitary-card-axi emit.*asks_first/,
       );
       expect(prepareContribution).not.toHaveBeenCalled();
       expect(headRead).not.toHaveBeenCalled();

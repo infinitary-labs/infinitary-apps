@@ -16,7 +16,9 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { readTaskQueryText } from "../../../tests/helpers/taskQueryText";
 import { crewmateHandoverDir } from "../paths";
 import { toolsFingerprint } from "../pi/piResources";
+import { READ_PROJECT_FILE_TOOL, SEARCH_PROJECT_TOOL } from "../pi/projectReadTools";
 import { piToolsOf } from "../pi/toolSpec";
+import { READ_MORE_TOOL_NAME } from "../session/answerPages";
 import { FIRSTMATE_TOOLS } from "../session/tools";
 import { CardStore } from "../storage/cardStore";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
@@ -48,7 +50,12 @@ async function startedBehind(
 describe("the Firstmate's served tool surface", () => {
   it("serves the Pi seat the whole tool set", async () => {
     const served = piToolsOf(await firstmateTools());
-    expect(served.map((tool) => tool.name)).toEqual(FIRSTMATE_TOOLS.map((tool) => tool.name));
+    expect(served.map((tool) => tool.name)).toEqual([
+      // `firstmateTools` leaves out read_more, which is served beside the command tool.
+      ...FIRSTMATE_TOOLS.map((tool) => tool.name).filter((name) => name !== READ_MORE_TOOL_NAME),
+      READ_PROJECT_FILE_TOOL,
+      SEARCH_PROJECT_TOOL,
+    ]);
   });
 
   it("stamps a fingerprint that moves with any tool's name, description or schema", async () => {

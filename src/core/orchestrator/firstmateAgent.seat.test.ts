@@ -860,8 +860,8 @@ describe("the seat's other ways: Settings, the way back, holds and moves (INF-26
     // Automatic's 300,000, sooner by the tool text a first mate on commands is spared.
     const automatic = rule();
     expect(automatic).toEqual({ maxContextTokens: expect.any(Number), belowPriceStep: true });
-    expect(automatic.maxContextTokens).toBeLessThan(300_000);
-    expect(automatic.maxContextTokens).toBeGreaterThan(250_000);
+    expect(automatic?.maxContextTokens).toBeLessThan(300_000);
+    expect(automatic?.maxContextTokens).toBeGreaterThan(250_000);
     f.settings.setSummaryPoint(150_000);
     expect(rule()).toEqual({ maxContextTokens: 150_000 });
     f.settings.setSummaryPoint("model");

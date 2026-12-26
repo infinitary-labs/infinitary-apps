@@ -3,6 +3,7 @@ import { UNMANAGED } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
 import { heldTools } from "../../../tests/helpers/fakeSession";
 import { fakeClockEachTest, setup, tick } from "../../../tests/helpers/firstmateHarness";
+import { inSeatCommands } from "../axi/appToolWords";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -53,7 +54,7 @@ describe("FirstmateAgent: the way to add a computer", () => {
         line: string;
       }[];
       const line = catalog.find((entry) => entry.action === "device-invite")?.line ?? "";
-      expect(line).toBe(deviceInviteLine(platform === "win32"));
+      expect(line).toBe(inSeatCommands(deviceInviteLine(platform === "win32")));
       served[platform] = line;
       const app = heldTools(specs[0]).find((entry) => entry.name === "app_change");
       if (!app) throw new Error("Missing app_change");

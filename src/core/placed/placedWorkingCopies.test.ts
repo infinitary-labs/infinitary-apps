@@ -361,7 +361,7 @@ describe("a task that runs on a computer that runs work", () => {
     const artifact = readFileSync("tests/fixtures/forge/phone-logs-sample.zip");
     // Protected Secrets keeps selected artifact transport after its minor name retires.
     const at = await world(() => project.forge(artifact), {
-      changes: ["placed-project-address"],
+      changes: ["placed-project-address", "app-command-tool"],
     });
     const home = at.home();
     const { repo } = await adoptHere(home.repos, project.home);
@@ -474,7 +474,7 @@ describe("a task that runs on a computer that runs work", () => {
     const main = await git(elsewhere, ["rev-parse", "HEAD"]);
 
     const at = await world(() => project.forge(Buffer.alloc(0)), {
-      changes: ["placed-project-address"],
+      changes: ["placed-project-address", "app-command-tool"],
     });
     const home = at.home();
     const { repo } = await adoptHere(home.repos, project.home);
@@ -538,7 +538,7 @@ describe("a task that runs on a computer that runs work", () => {
     await git(project.home, ["checkout", "--quiet", "main"]);
 
     const at = await world(() => project.forge(Buffer.alloc(0)), {
-      changes: ["placed-project-address"],
+      changes: ["placed-project-address", "app-command-tool"],
     });
     const home = at.home();
     const { repo } = await adoptHere(home.repos, project.home);
@@ -565,7 +565,7 @@ describe("a task that runs on a computer that runs work", () => {
   it("refuses starting work whose kept ref the home lacks, naming the ref and whose work it is", async () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.alloc(0)), {
-      changes: ["placed-project-address"],
+      changes: ["placed-project-address", "app-command-tool"],
     });
     const home = at.home();
     const { repo } = await adoptHere(home.repos, project.home);

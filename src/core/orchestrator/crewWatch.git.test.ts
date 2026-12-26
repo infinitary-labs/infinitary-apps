@@ -867,7 +867,9 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
     };
     await at(minutes(120));
     expect(crewmate.promptCalls).toHaveLength(prompts + 1);
-    expect(crewmate.promptCalls.at(-1)).toContain("say so with report needs_firstmate");
+    expect(crewmate.promptCalls.at(-1)).toContain(
+      "say so with infinitary-task-axi report needs_firstmate",
+    );
     expect(await specs[0]?.onCheckChange?.()).toContain("past the app's two-hour watch");
     await endTurn();
     expect(sorts.at(-1)).toEqual({ taskId, verdict: "routine", rule: "still-moving" });

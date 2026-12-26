@@ -83,6 +83,7 @@ const {
   FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
   FIRSTMATE_REQUEST_TIMEOUT_MS,
 } = await import("../orchestrator/seat");
+const { seatCommandsNote } = await import("../axi/seatCommands");
 const { TICK_PERIOD_MS } = await import("../orchestrator/ticker");
 const {
   BoundsWatcher,
@@ -172,7 +173,7 @@ describe("the served sequences at the session boundary (contract v4.6)", () => {
       FIRSTMATE_CONTRACT_ENTRY,
       {
         version: FIRSTMATE_CONTRACT_VERSION,
-        prompt_sha: firstmatePromptSha(),
+        prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])),
         instructions_sha: "sha-two",
         tools_sha: toolsFingerprint([fakeTool]),
       },
@@ -299,7 +300,7 @@ describe("the Pi seat's production contract", () => {
     >;
     expect(created.appendCustomEntry).toHaveBeenCalledWith(FIRSTMATE_CONTRACT_ENTRY, {
       version: FIRSTMATE_CONTRACT_VERSION,
-      prompt_sha: firstmatePromptSha(),
+      prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])),
       tools_sha: toolsFingerprint([fakeTool]),
     });
     // A resumed session whose newest stamp names this prompt is not re-stamped.
@@ -314,7 +315,7 @@ describe("the Pi seat's production contract", () => {
         customType: FIRSTMATE_CONTRACT_ENTRY,
         data: {
           version: FIRSTMATE_CONTRACT_VERSION,
-          prompt_sha: firstmatePromptSha(),
+          prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])),
           tools_sha: toolsFingerprint([fakeTool]),
         },
       },
@@ -330,7 +331,7 @@ describe("the Pi seat's production contract", () => {
       {
         type: "custom",
         customType: FIRSTMATE_CONTRACT_ENTRY,
-        data: { version: "2.5", prompt_sha: firstmatePromptSha() },
+        data: { version: "2.5", prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])) },
       },
     ]);
     piMocks.sessionManagerOpen.mockReturnValueOnce({ kind: "opened", ...oldRevision });
@@ -340,7 +341,7 @@ describe("the Pi seat's production contract", () => {
     });
     expect(oldRevision.appendCustomEntry).toHaveBeenCalledWith(FIRSTMATE_CONTRACT_ENTRY, {
       version: FIRSTMATE_CONTRACT_VERSION,
-      prompt_sha: firstmatePromptSha(),
+      prompt_sha: firstmatePromptSha("pi", seatCommandsNote([])),
       tools_sha: toolsFingerprint([fakeTool]),
     });
     // One that last ran an older prompt is.

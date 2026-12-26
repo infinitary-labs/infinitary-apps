@@ -114,7 +114,7 @@ let api: StubApi;
 
 beforeAll(async () => {
   tools = await firstmateTools();
-  const prompt = buildFirstmateSystemPrompt("claude");
+  const prompt = buildFirstmateSystemPrompt();
   api = await startStubApi((body) =>
     (body.system ?? []).some(
       (block) =>
@@ -251,7 +251,7 @@ describe("a Claude Code policy that turns permission bypass off and leaves auto 
 
   it("keeps the policy's deny rule on the first mate's own tool in ask-first mode", async () => {
     const b = claudeSeatBox(api, undefined, {
-      permissions: { ...BYPASS_OFF.permissions, deny: ["mcp__infinitary__crew_status"] },
+      permissions: { ...BYPASS_OFF.permissions, deny: ["mcp__infinitary__app_command"] },
     });
     const result = await seatCallsCrewStatus(b);
     expect(result).not.toContain("No crew right now.");

@@ -59,7 +59,7 @@ describe("FirstmateAgent answer delivery", () => {
     };
     // Without the declaration the refusal names the value that passes.
     await expect(tools.get("emit_card")?.execute("c1", answer)).rejects.toThrow(
-      /send it again with answering true: .*emit_card with id card-t58-1/,
+      /send it again with answering true: .*infinitary-card-axi emit with id card-t58-1/,
     );
     const shown = await tools.get("emit_card")?.execute("c2", { ...answer, answering: true });
     expect(shown?.content[0]?.text).toContain("Card shown");
@@ -95,7 +95,7 @@ describe("FirstmateAgent answer delivery", () => {
         related: ["t58"],
         answering: true,
       });
-    await expect(refused).rejects.toThrow(/emit_card with id card-t58-1/);
+    await expect(refused).rejects.toThrow(/infinitary-card-axi emit with id card-t58-1/);
     await expect(refused).rejects.not.toThrow(/answering true/);
     expect(f.supervisor.cards.snapshot()).toHaveLength(1);
   });
@@ -119,7 +119,7 @@ describe("FirstmateAgent answer delivery", () => {
         answering: true,
         ask_id: "",
       });
-    await expect(refused).rejects.toThrow(/emit_card with id card-t58-1/);
+    await expect(refused).rejects.toThrow(/infinitary-card-axi emit with id card-t58-1/);
     await expect(refused).rejects.not.toThrow(/answering true/);
     expect(f.supervisor.cards.snapshot()).toHaveLength(1);
   });

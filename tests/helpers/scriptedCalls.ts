@@ -73,6 +73,23 @@ export function appCommandLine(
   return words && `${words} --input '${JSON.stringify(call.args).replaceAll("'", "'\\''")}'`;
 }
 
+/**
+ * A scripted call as a seat offered `offered` makes it: whole while the seat
+ * still holds the tool, else as the tool's command, through the shell a
+ * builder holds or the first mate's command tool.
+ */
+export function servedCall(
+  call: { name: string; args: Record<string, unknown> },
+  offered: readonly string[],
+): { name: string; args: Record<string, unknown> } {
+  if (offered.some((name) => name.endsWith(call.name))) return call;
+  const shell = offered.find((name) => /(?:^|__)bash$/i.test(name));
+  const tool = shell ?? offered.find((name) => name.endsWith(APP_COMMAND_TOOL_NAME));
+  const command = appCommandLine(call, shell === undefined);
+  if (!tool || !command) throw new Error(`No command of this seat runs ${call.name}`);
+  return { name: tool, args: { command } };
+}
+
 /** A scripted call as a crewmate whose commands run through its command tool makes it. */
 export function throughCommandTool(call: { name: string; args: Record<string, unknown> }): {
   name: string;

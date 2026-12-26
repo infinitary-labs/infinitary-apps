@@ -21,6 +21,7 @@ import {
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { asTheCommand } from "../askedFromTheCommand";
+import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import { STOP_ENDED_APPROVAL } from "../pi/crewTools";
 import { piToolsOf } from "../pi/toolSpec";
 import { CardStore } from "../storage/cardStore";
@@ -37,11 +38,13 @@ fakeClockEachTest();
 
 describe("FirstmateAgent", () => {
   // Intent: the approved sole-detector design adds typed case handling, never direct file or shell reading.
-  it("exposes only orchestration and typed lookup tools, with no direct reading tool", async () => {
+  it("exposes only orchestration, typed lookups and reads of a registered project, with no shell", async () => {
     const { agent, specs, selfSourceDir } = setup();
     await agent.converse("hello");
     expect(decodeContext(agent.buildContextBlock()).self_source).toBe(selfSourceDir);
-    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
+    const tools = piToolsOf(
+      heldTools(specs[0]).filter((tool) => tool.name !== SEAT_COMMAND_TOOL_NAME),
+    ) as unknown as Array<{
       name: string;
       execute: (
         id: string,
@@ -70,9 +73,12 @@ describe("FirstmateAgent", () => {
       // Every client is served it, since it reads only an answer a tool
       // already gave (src/core/session/answerPages.ts), never a file.
       "read_more",
+      // INF-15280: bounded reads of a registered project's folder, as commands.
+      "read_project_file",
       "record_knowledge",
       // INF-14711: it says an answer on a live call and reads nothing.
       "say_on_call",
+      "search_project",
       "settle_task",
       "spawn_crewmate",
       "steer_crewmate",
@@ -398,7 +404,7 @@ describe("FirstmateAgent", () => {
       }),
     ).rejects.toThrow(
       // Shared cards (INF-2214): the first mate writes on the crewmate's card itself.
-      /write on that card instead of a second one beside it\. Read it with tasks card, then emit_card with id card-t58-1: with its expected_revision to revise it/,
+      /write on that card instead of a second one beside it\. Read it with infinitary-task-axi tasks card, then infinitary-card-axi emit with id card-t58-1: with its expected_revision to revise it/,
     );
     // A second control beside the crewmate's card is refused the same way.
     await expect(
@@ -411,7 +417,7 @@ describe("FirstmateAgent", () => {
         ],
         task_id: "t58",
       }),
-    ).rejects.toThrow(/emit_card with id card-t58-1/);
+    ).rejects.toThrow(/infinitary-card-axi emit with id card-t58-1/);
     expect(supervisor.cards.snapshot()).toHaveLength(1);
   });
 
@@ -1296,7 +1302,9 @@ describe("FirstmateAgent", () => {
     });
     supervisor.cardActions.act(id, "premium");
     await tick();
-    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
+    const tools = piToolsOf(
+      heldTools(specs[0]).filter((tool) => tool.name !== SEAT_COMMAND_TOOL_NAME),
+    ) as unknown as Array<{
       name: string;
       execute: (
         id: string,
@@ -1349,7 +1357,9 @@ describe("FirstmateAgent", () => {
     });
     supervisor.cardActions.act(id, "stronger");
     await tick();
-    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
+    const tools = piToolsOf(
+      heldTools(specs[0]).filter((tool) => tool.name !== SEAT_COMMAND_TOOL_NAME),
+    ) as unknown as Array<{
       name: string;
       execute: (
         id: string,
@@ -1399,7 +1409,9 @@ describe("FirstmateAgent", () => {
     expect(session.thinkingLevels.at(-1)).toBe("low");
     expect(session.prompts[0]).toContain('[fm-op] a script chose "Try an on demand model"');
     expect(agent.buildContextBlock()).not.toContain('chose "Try an on demand model"');
-    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
+    const tools = piToolsOf(
+      heldTools(specs[0]).filter((tool) => tool.name !== SEAT_COMMAND_TOOL_NAME),
+    ) as unknown as Array<{
       name: string;
       execute: (
         id: string,
@@ -1574,7 +1586,9 @@ describe("FirstmateAgent", () => {
       "t77",
     );
     await tick();
-    const tools = piToolsOf(heldTools(specs[0])) as unknown as Array<{
+    const tools = piToolsOf(
+      heldTools(specs[0]).filter((tool) => tool.name !== SEAT_COMMAND_TOOL_NAME),
+    ) as unknown as Array<{
       name: string;
       execute: (
         id: string,

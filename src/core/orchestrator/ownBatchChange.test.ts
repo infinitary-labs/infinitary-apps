@@ -27,6 +27,7 @@ import {
 import { insertTask } from "../../../tests/helpers/prCiHarness";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { inSeatCommands } from "../axi/appToolWords";
 import { BATCH_WORDS } from "../batches/batches";
 import { LEFT_OUT_WORDS } from "../batches/combine";
 import {
@@ -482,7 +483,7 @@ describe("the merge of a change that joins a batch", () => {
       const held = await kept.settle.settleTaskDetailed(TASK, "merge-pr");
       expect(held.ok).toBe(false);
       expect(held.text).toContain('the open question "Which zone reads first?" needs an answer');
-      expect(held.text).toContain(softHoldWords("decisions", "firstmate"));
+      expect(held.text).toContain(inSeatCommands(softHoldWords("decisions", "firstmate")));
       expect(at.tasks.get(TASK)?.delivery?.mergeAuthorization).toBeUndefined();
       expect(kept.cards().map((card) => card.id)).toContain(CARD);
       expect(at.line()).toEqual([]);
@@ -715,7 +716,7 @@ describe("the merge of a change that joins a batch", () => {
       const held = await kept.settle.settleTaskDetailed(TASK, "merge-pr");
       expect(held.ok).toBe(false);
       expect(held.text).toContain('the open question "Which zone reads first?" needs an answer');
-      expect(held.text).toContain(softHoldWords("decisions", "firstmate"));
+      expect(held.text).toContain(inSeatCommands(softHoldWords("decisions", "firstmate")));
       expect(await carried(at)).toEqual([]);
     });
 
@@ -1132,7 +1133,7 @@ describe("the merge of a change that joins a batch", () => {
     });
     expect(await at.service.merges.merge(TASK, guard)).toEqual({
       ok: false,
-      text: `Cannot merge yet: the change was left out of its batch because ${reason}. Its crewmate was told to rebuild it on its batch's version ${on} (branch ${branch}) and declare that push with check_change conflictRepair, giving ${on} as newBase; the rebuilt version then goes in line behind that batch's changes and those already waiting, for the next batch.`,
+      text: `Cannot merge yet: the change was left out of its batch because ${reason}. Its crewmate was told to rebuild it on its batch's version ${on} (branch ${branch}) and declare that push with infinitary-change-axi check conflictRepair, giving ${on} as newBase; the rebuilt version then goes in line behind that batch's changes and those already waiting, for the next batch.`,
       plain: reason,
       plainSaid: { m: "settleHoldBatchLeftOut" },
       stop: "queue",
@@ -1572,7 +1573,7 @@ describe("the merge of a change that joins a batch", () => {
       expect(outcome.ok).toBe(false);
       expect(outcome.stop).not.toBe("queue");
       // The story hold: the newer story is its author's to confirm.
-      expect(outcome.text).toContain(softHoldWords("story", "firstmate"));
+      expect(outcome.text).toContain(inSeatCommands(softHoldWords("story", "firstmate")));
       expect(at.line()).toEqual([]);
       expect(at.tasks.delivery.changePresentation(TASK, BRANCH)?.revisions.at(-1)).toEqual(newer);
     });

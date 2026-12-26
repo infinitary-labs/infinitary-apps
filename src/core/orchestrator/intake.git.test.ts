@@ -531,7 +531,7 @@ describe("typed results and branch_from (INF-799 piece 1)", () => {
   it("prints the result shape in the brief and refuses a report that misses or misfits it, naming the first failing field", async () => {
     const { crewmate, report } = await finder();
     expect(crewmate.promptCalls[0]).toContain(
-      "Result shape: your report carries a typed result, the result field of the report tool",
+      "Result shape: your report carries a typed result, the result field of infinitary-task-axi report",
     );
     expect(crewmate.promptCalls[0]).toContain(JSON.stringify(FINDINGS));
     expect(await report()).toContain("Report refused: result is missing.");

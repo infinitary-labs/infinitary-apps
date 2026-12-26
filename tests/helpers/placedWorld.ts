@@ -739,6 +739,8 @@ export async function world(
             ? {
                 commands: {
                   grant: (task, granted) => channel.grant(task, granted),
+                  grantAppTools: (task, appTools, appHome) =>
+                    channel.grantAppTools(task, appTools, appHome),
                   close: (task) => channel.close(task),
                 },
               }

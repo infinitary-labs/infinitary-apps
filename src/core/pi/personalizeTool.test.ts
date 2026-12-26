@@ -116,7 +116,7 @@ describe("retired personalization actions", () => {
     const before = preferences.get();
     for (const action of ["theme", "panel"])
       expect(await run({ action, theme: "light", surface: "now", visible: false })).toContain(
-        "Use app_change",
+        "Use infinitary-app-axi change",
       );
     expect(preferences.get()).toEqual(before);
     expect(events).toEqual([]);

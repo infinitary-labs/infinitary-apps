@@ -403,7 +403,7 @@ describe("a crewmate's start_program (INF-3022)", () => {
     expect(h.spec?.onStartProgram).toBeUndefined();
     // INF-8592 finding 3 part 2: a brief that asks for a program is told it has none.
     expect(String(h.sessions[0]?.promptCalls[0])).toContain(
-      "start_program is not served to this task, because the captain switched the Programs runbook off",
+      "infinitary-task-axi program is not served to this task, because the captain switched the Programs runbook off",
     );
   });
 
@@ -423,7 +423,9 @@ describe("a crewmate's start_program (INF-3022)", () => {
   it("starts a program from a task with no project, its parts in working copies of the default workspace", async () => {
     const h = await started({ noProject: true });
     expect(h.tasks.get(h.taskId)?.repoId).toBeNull();
-    expect(String(h.sessions[0]?.promptCalls[0])).not.toContain("start_program is not served");
+    expect(String(h.sessions[0]?.promptCalls[0])).not.toContain(
+      "infinitary-task-axi program is not served",
+    );
     const answer = await h.spec?.onStartProgram?.({
       title: "Cap each renderer",
       goal: "Cap the result each renderer draws at 4 KiB.",

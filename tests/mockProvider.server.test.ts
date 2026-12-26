@@ -1744,10 +1744,11 @@ describe.each(["chat", "responses"] as const)(
             : [];
         });
         answer.calls.forEach((call, index) => {
-          const [made, result] = loop(dialect, [call], `exit 0\n${shell(call.args.command)}`) as [
-            Record<string, any>,
-            Record<string, any>,
-          ];
+          const [made, result] = loop(
+            dialect,
+            [call],
+            `exit 0\n${shell(call.args.command)}`,
+          ) as unknown as [Record<string, any>, Record<string, any>];
           const id = ids[index];
           if (dialect === "chat") made.tool_calls[0].id = id;
           else made.call_id = id;

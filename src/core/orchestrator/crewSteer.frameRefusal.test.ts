@@ -355,7 +355,7 @@ describe("a line its computer's link refused as longer than one frame", () => {
         undefined,
         fresh.settling.approvals.guidanceHoldOf(h.taskId, authorization()),
       ),
-    ).toContain("move_task it to this computer");
+    ).toContain("infinitary-task-axi move it to this computer");
 
     // Unchanged, the next message leaves it set aside, its attempts unspent.
     await fresh.steer.steerCrewmate(h.taskId, "Any news?", "firstmate");

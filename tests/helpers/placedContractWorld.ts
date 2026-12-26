@@ -263,7 +263,8 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
   const factory: SessionFactory = {
     backend: there.backend,
     controlProfile: there.controlProfile,
-    open: (spec) => there.open({ ...spec, callbacks: callbacksOf(spec) }),
+    // The home asks each open for its app commands; the contract's own tool runs beside them.
+    open: (spec) => there.open({ ...spec, appCommandTool: true, callbacks: callbacksOf(spec) }),
   };
   return {
     ...inner,

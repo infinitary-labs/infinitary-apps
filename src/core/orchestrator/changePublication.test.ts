@@ -1152,7 +1152,7 @@ describe("the change delivery and the sign-in where the project lives", () => {
       expect(replaced).toContain(
         `Replaced its description: GitHub now shows the ${CORRECTED.length}-character body you passed, at version feedbee.`,
       );
-      expect(replaced).toContain("Read its checks with check_change.");
+      expect(replaced).toContain("Read its checks with infinitary-change-axi check.");
       expect(forge.change?.body).toBe(CORRECTED);
       // One write, made only after reading the change, and read back before answering.
       expect(forge.calls).toEqual([

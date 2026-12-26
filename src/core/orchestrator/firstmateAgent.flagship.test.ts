@@ -32,6 +32,7 @@ import {
 } from "../../../tests/helpers/firstmateHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { SDKUserMessage } from "../../../tests/helpers/scriptedClaudeQuery";
+import { inSeatCommands } from "../axi/appToolWords";
 import { parseCodexUsage } from "../quota/providers/codex";
 import type { SessionSpec } from "../session/session";
 import { DELIVERY_COMPLETE } from "./contextDelivery";
@@ -1101,8 +1102,8 @@ describe("the Claude seat starts over when its instructions change (docs/claude-
     );
     expect(seat.prompts[1]).toContain("which word?");
     // INF-1746 R1: the new conversation read no context, so this one is complete.
-    expect(seat.prompts[0]).toContain(DELIVERY_COMPLETE);
-    expect(seat.prompts[1]).toContain(DELIVERY_COMPLETE);
+    expect(seat.prompts[0]).toContain(inSeatCommands(DELIVERY_COMPLETE));
+    expect(seat.prompts[1]).toContain(inSeatCommands(DELIVERY_COMPLETE));
     seat.emitTurnEnd("Cobalt.");
     seat.resolveNextPrompt();
     await tick();

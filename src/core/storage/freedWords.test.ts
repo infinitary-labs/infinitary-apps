@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { promisesRun } from "../../../tests/helpers/heldLogThread";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { PersonalStore } from "../personal/personalStore";
 import { openDatabase } from "./db";
 import { FreedWords } from "./freedWords";
 import { foldLogOffThread } from "./logFold";
@@ -70,6 +71,13 @@ it("clears an hour after words went, daily while words from outside are kept, an
   expect(await clearsAfter(MINUTE), "words kept, last cleared a month ago").toBe(true);
   expect(await clearsAfter(DAY - MINUTE), "within the day").toBe(false);
   expect(await clearsAfter(MINUTE), "a day later").toBe(true);
+
+  const panels = new PersonalStore(db, () => clock);
+  freed.freeing(() => panels.list("inbox-glance"));
+  expect(await clearsAfter(HOUR), "a look at a panel's values that deleted none").toBe(false);
+  panels.set("inbox-glance", "thread-1", "The lease for 14 Harbour Street ends in May.");
+  freed.freeing(() => panels.delete("inbox-glance", "thread-1"));
+  expect(await clearsAfter(MINUTE), "more than an hour after the last pass").toBe(true);
 
   freed.freed();
   expect(await clearsAfter(HOUR - MINUTE), "within the hour").toBe(false);

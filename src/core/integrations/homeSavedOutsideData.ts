@@ -50,12 +50,25 @@ export function startHomeSavedOutsideData({
   ticker: Pick<Ticker, "now" | "register">;
 }): SavedOutsideData {
   const log = (line: string) => console.warn(`[infinitary] ${line}`);
+  const freed = new FreedWords({
+    db,
+    state: {
+      get: () => settings.getFreedWords(),
+      set: (state) => settings.setFreedWords(state),
+    },
+    holds: () => outsideReads.holds(FIRSTMATE_READER) || panelOutside.panels().length > 0,
+    now: ticker.now,
+    log,
+  });
   // Words from outside go once past their days, or now on the captain's delete or Google's removal
   // (docs/task-retention.md, "Words from outside"); a conversation is rewritten only between turns.
   const savedOutsideData = new SavedOutsideData({
     paths,
     reads: outsideReads,
-    panels: panelOutside,
+    panels: {
+      sweep: (cutoffs) => freed.freeing(() => panelOutside.sweep(cutoffs)),
+      deleteAll: () => panelOutside.deleteAll(),
+    },
     task: (id) => tasks.get(id),
     tasks: () => tasks.list(),
     kept: () => integrations.kept(),
@@ -85,16 +98,7 @@ export function startHomeSavedOutsideData({
     runs: { rewrite: (scrub) => scheduleStore.rewriteRuns(scrub) },
     inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
     setAside,
-    freed: new FreedWords({
-      db,
-      state: {
-        get: () => settings.getFreedWords(),
-        set: (state) => settings.setFreedWords(state),
-      },
-      holds: () => outsideReads.holds(FIRSTMATE_READER) || panelOutside.panels().length > 0,
-      now: ticker.now,
-      log,
-    }),
+    freed,
     now: ticker.now,
     log,
   });

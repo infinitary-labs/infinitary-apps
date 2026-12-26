@@ -10,7 +10,6 @@ import {
   crewmateTempDir,
   firstmateConversationDirs,
 } from "../paths";
-import type { FreedWords } from "../storage/freedWords";
 import {
   type LegacyCalls,
   type Scrubbed,
@@ -144,8 +143,8 @@ export type SavedOutsideDataOptions = {
   };
   /** Absent, nothing was ever set aside. */
   setAside?: SetAsideOutside;
-  /** The space the record's own deleted words leave in its files (`FreedWords`). */
-  freed?: Pick<FreedWords, "freed" | "look" | "clear">;
+  /** Clears the space deleted words leave in the record's own files (`FreedWords`). */
+  freed?: { freed: () => void; look: () => unknown; clear: () => unknown };
   now: () => number;
   log: (line: string) => void;
 };
@@ -184,20 +183,17 @@ export class SavedOutsideData {
   async deleteNow(label?: string): Promise<OutsideDataDeleted> {
     const { readers, visits, aside } = await this.queue(async () => {
       this.options.reads.setDeleteBefore(this.options.now(), label);
-      this.options.freed?.freed();
       this.panelsDo(() =>
         label === undefined
           ? this.options.panels?.deleteAll()
           : this.options.panels?.sweep(this.cutoffs()),
       );
       const due = this.due();
+      this.options.freed?.freed();
       // Beside the live conversations' queue, which a first read of every set-aside folder would hold up.
       const aside = due && this.options.setAside?.delete(due);
       const readers = [FIRSTMATE_READER, ...this.options.tasks().map((task) => task.id)];
-      const visits = await this.visitAll(readers, { full: true });
-      // The answer does not wait for it: a long read of the record can hold the log's cut up.
-      void this.options.freed?.clear();
-      return { readers, visits, aside };
+      return { readers, visits: await this.visitAll(readers, { full: true }), aside };
     });
     const changed = new Set(await aside);
     const later = new Map<string, Later & { conversations: number }>();
@@ -212,6 +208,8 @@ export class SavedOutsideData {
       counted.conversations += 1;
       later.set(key, counted);
     }
+    // The answer does not wait for it: a long read of the record can hold the log's cut up.
+    void this.options.freed?.clear();
     return {
       conversations: changed.size,
       waiting: visits.filter((visit) => visit === "waiting").length,
@@ -226,9 +224,9 @@ export class SavedOutsideData {
     await this.queue(async () => {
       const cutoff = this.cutoff();
       if (cutoff === undefined) return;
-      const removed = this.panelsDo(() => this.options.panels?.sweep(this.cutoffs())) ?? 0;
+      this.panelsDo(() => this.options.panels?.sweep(this.cutoffs()));
       const readers = this.options.reads.due(cutoff, this.cutoffs());
-      if (removed > 0 || readers.includes(FIRSTMATE_READER)) this.options.freed?.freed();
+      if (readers.includes(FIRSTMATE_READER)) this.options.freed?.freed();
       if (readers.length) await this.visitAll(readers, { full: false });
     });
     void this.options.freed?.look();
@@ -236,14 +234,13 @@ export class SavedOutsideData {
   }
 
   /** A panel's store that could not be cleaned is said, and the conversations still go. */
-  private panelsDo<T>(run: () => T): T | undefined {
+  private panelsDo(run: () => unknown): void {
     try {
-      return run();
+      run();
     } catch (error) {
       this.options.log(
         `[outside] panels' stores not cleaned: ${error instanceof Error ? error.message : String(error)}`,
       );
-      return undefined;
     }
   }
 

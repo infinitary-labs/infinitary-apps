@@ -148,6 +148,17 @@ export class FreedWords {
     if (state && !state.owed) this.options.state.set({ ...state, owed: true });
   }
 
+  /** Runs `work`, whose writes to the tables that hold words from outside, if any, delete some of them. */
+  freeing<T>(work: () => T): T {
+    const { db } = this.options;
+    const written = outsideWordWrites(db);
+    try {
+      return work();
+    } finally {
+      if (outsideWordWrites(db) !== written) this.freed();
+    }
+  }
+
   /** Clears the space when that is due, and answers the pass this began; asked each minute. */
   look(): Promise<void> | undefined {
     if (this.pass) return;

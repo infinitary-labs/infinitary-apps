@@ -225,7 +225,7 @@ export class MergeCardSteps {
           return stop(
             "pull",
             // i18n-exempt: a tool refusal served to the crewmate
-            `The selected ${label} uses ${selected.branch}, not the checked-out ${checkout}. Check out ${selected.branch} to publish its saved story, or use ${appTool("emit_card")} with its explicit merge review if it predates saved stories.${ownChange ? ` To deliver this task's own branch instead, make its change current with ${appTool("check_change")}({ change: "${ownChange.id}" })${checkout === ownBranch ? "" : ` and check out ${ownBranch}`}.` : ""} Nothing was published.`,
+            `The selected ${label} uses ${selected.branch}, not the checked-out ${checkout}. Check out ${selected.branch} to publish its saved story, or use ${appTool("emit_card")} with its explicit merge review if it predates saved stories.${ownChange ? ` To deliver this task's own branch instead, make its change current with ${appTool("check_change")} --change ${ownChange.id}${checkout === ownBranch ? "" : ` and check out ${ownBranch}`}.` : ""} Nothing was published.`,
             "crewmate",
           );
         }

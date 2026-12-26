@@ -815,7 +815,7 @@ function answerShape(internalStep: boolean): string {
  */
 export function renderResultShapeSection(schema: Record<string, unknown>): string {
   return [
-    `Result shape: your report carries a typed result, the result field of the ${appTool("report")} tool, and it must fit this JSON Schema; the host refuses a report whose result is missing or does not fit, naming the first failing field, unless that report declares waiting_on_captain or needs_firstmate.`,
+    `Result shape: your report carries a typed result, the result field of ${appTool("report")}, and it must fit this JSON Schema; the host refuses a report whose result is missing or does not fit, naming the first failing field, unless that report declares waiting_on_captain or needs_firstmate.`,
     "The next task reads the result as data, so it holds the answer itself; the report's text stays the plain account.",
     JSON.stringify(schema),
   ].join("\n");

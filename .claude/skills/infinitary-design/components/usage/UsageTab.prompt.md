@@ -29,7 +29,7 @@ A value nothing supports reads "Not available", never 0.
 **The days.**
 Right under the total, with no heading of their own, one quiet bar per local day, `--fg-3`, 2 px apart, on a `--line-1` baseline 120 px high; today's bar is the one `--accent`.
 A day with nothing recorded has no bar.
-Under it, mono `--text-xs --fg-3` "Sep 6" at the left and "Today so far" at the right, and one `--fg-3` line: "Open a model to see its recorded usage.", in dollars with something unpriced "Bars show only priced activity.
+Under it, `--text-xs --fg-3` "Sep 6" at the left and "Today so far" at the right, and one `--fg-3` line: "Open a model to see its recorded usage.", in dollars with something unpriced "Bars show only priced activity.
 Unpriced activity is left out.", and while the pointer rests on a bar that day's value, "Oct 3: 1.24M".
 A `details` "Daily values" holds the same days as a table, Local date and the unit, a day with nothing recorded reading "No activity", its rows apart by space with no rule between them.
 

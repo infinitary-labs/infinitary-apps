@@ -450,7 +450,7 @@ function DailyUsage({ summary, unit }: { summary: UsageSummary; unit: UsageUnit 
             {summary.days.map((day) => (
               <tr key={day.date}>
                 <td>{day.date}</td>
-                <td>{formatDay(day, unit)}</td>
+                <td className={figureFont(formatDay(day, unit))}>{formatDay(day, unit)}</td>
               </tr>
             ))}
           </tbody>

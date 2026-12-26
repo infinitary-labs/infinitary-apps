@@ -80,6 +80,7 @@ async function added(h: Home): Promise<Joined> {
         output: "1024",
       },
     },
+    saved: { place: "custom-api", name: "Team gateway" },
     shown: { name: "Team gateway", field: "API key" },
     url: api.baseUrl,
     asked: api.requests,

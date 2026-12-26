@@ -226,7 +226,7 @@ export class SecretGives {
         place,
         ...(name === null ? {} : { name }),
         ...(field === null ? {} : { field }),
-        with: settings,
+        ...(Object.keys(settings).length === 0 ? {} : { with: settings }),
       },
       caller,
     );

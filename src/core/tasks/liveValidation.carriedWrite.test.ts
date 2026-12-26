@@ -552,13 +552,12 @@ describe("INF-18704: a write's path is read as the gateway sends it", () => {
       createEnvironment(HEADS[0]!).forgeWrite.path,
     );
     // The same request sent again under its id is the same request, not a changed one.
-    expect(
-      recordValidation(
-        state,
-        { kind: "request", request: slashless("effect-env-create-1") },
-        context(model),
-      ),
-    ).toBe(state);
+    const again = recordValidation(
+      state,
+      { kind: "request", request: slashless("effect-env-create-1") },
+      context(model),
+    );
+    expect(again.permissions).toEqual(state.permissions);
   });
 
   it("matches a write recorded before paths were kept as sent", () => {

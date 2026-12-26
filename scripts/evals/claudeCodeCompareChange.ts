@@ -4,7 +4,9 @@ import {
   type ComparisonTrial,
   groupBy,
   median,
+  percentile,
   perTaskRatio,
+  seededDraws,
   trialMetrics,
 } from "./claudeCodeCompareScore.ts";
 import recorded from "./claudeCodeCompareRecorded.json" with { type: "json" };
@@ -29,7 +31,7 @@ export function selectTrial(trial: ComparisonTrial, only: Selection): Comparison
   return seat === "firstmate"
     // A builder's own requests show the filing before it succeeded, however that builder ended.
     ? { ...trial, seats: ["firstmate"], ending: trial.calls.some((call) => call.seat === "builder") ? "complete" : trial.ending, calls: callsOf(trial, "firstmate"), wallMs: trial.firstmateMs }
-    : { ...trial, seats: ["infinitary"], calls: callsOf(trial, "builder"), wallMs: trial.wallMs - trial.firstmateMs, firstmateMs: 0,
+    : { ...trial, seats: ["infinitary"], usageComplete: trial.builderRead ?? trial.usageComplete, calls: callsOf(trial, "builder"), wallMs: trial.wallMs - trial.firstmateMs, firstmateMs: 0,
       ...(trial.builderCommands ? { commands: trial.builderCommands } : {}) };
 }
 
@@ -140,27 +142,49 @@ export function geometricMean(ratios: (number | null)[]): number | null {
 const partOf = (trials: ComparisonTrial[], part: Part) => trials.flatMap((trial) =>
   PARTS[part].every((seat) => trialSeats(trial).includes(seat)) ? [selectTrial(trial, { seats: PARTS[part] })!] : []);
 
+/** One task's runs of one version on one computer: how they differ is chance, not a change. */
+type Repeats = ComparisonTrial[];
+const SPREAD_RESAMPLES = 4000;
 /**
- * How far one unchanged run lands from the others: run i of every task over the median of that task's
- * other runs, as a geometric mean over the tasks, for each i. A change inside this band shows nothing.
+ * Where the score of an unchanged version lands 95 times in 100, given how many runs of each task stand
+ * on either side. Each draw takes that many run-to-run differences from every repeated task, then scores
+ * them as a change is scored: medians first, their geometric mean after. A task's own few runs can agree
+ * by luck, so all repeated tasks lend their differences. A run that never finished its part is left out,
+ * since how early it ended is no measure of the work.
  */
-export function unchangedSpread(trials: ComparisonTrial[]) {
-  const tasks = [...groupBy(trials, ({ task }) => task).values()].filter((runs) => runs.length > 1);
-  const most = Math.max(0, ...tasks.map((runs) => runs.length));
-  const rounds = Array.from({ length: most }, (_, i) => {
-    const having = tasks.filter((runs) => runs[i]).map((runs) => ({ one: medians([runs[i]!]), rest: medians(runs.filter((_, at) => at !== i)) }));
-    return each((key) => geometricMean(having.map(({ one, rest }) => perTaskRatio(one[key], rest[key]))));
-  });
+export function unchangedSpread(repeated: Repeats[], sizes: { after: number; before: number }[]) {
+  const finished = repeated.map((runs) => runs.filter(({ ending }) => ending === "complete").map((run) => trialMetrics(run)));
   return each((key) => {
-    const read = rounds.flatMap((round) => round[key] === null ? [] : [round[key]]);
-    return read.length > 1 ? { low: Math.min(...read), high: Math.max(...read), runs: read.length } : null;
+    const differences = finished.flatMap((runs) => {
+      const logs = runs.flatMap((run) => run[key] ? [Math.log(run[key])] : []);
+      const mean = logs.reduce((sum, value) => sum + value, 0) / logs.length;
+      // Differences from a mean of n runs are smaller than runs differ, by √((n − 1) / n).
+      return logs.length < 2 ? [] : logs.map((value) => (value - mean) * Math.sqrt(logs.length / (logs.length - 1)));
+    });
+    if (!differences.length || !sizes.length || sizes.some(({ after, before }) => !after || !before)) return null;
+    const draw = seededDraws();
+    const middle = (runs: number) => {
+      const drawn = Array.from({ length: runs }, () => differences[Math.floor(draw() * differences.length)]!).sort((a, b) => a - b);
+      return (drawn[Math.floor((runs - 1) / 2)]! + drawn[Math.floor(runs / 2)]!) / 2;
+    };
+    const scores = Array.from({ length: SPREAD_RESAMPLES }, () =>
+      Math.exp(sizes.reduce((sum, { after, before }) => sum + middle(after) - middle(before), 0) / sizes.length)).sort((a, b) => a - b);
+    return { low: percentile(scores, 0.025), high: percentile(scores, 0.975), runs: differences.length };
   });
+}
+const repeatsOf = (trials: ComparisonTrial[], part: Part): Repeats[] => [...groupBy(partOf(trials, part), ({ task }) => task).values()];
+
+/** How far apart two unchanged versions would score with these runs of each, read from the recorded round. */
+export function plannedSpread(seats: SeatName[], tasks: number, repeats: number) {
+  const part: Part = seats.length > 1 ? "whole" : seats[0] === "firstmate" ? "firstmate" : "builder";
+  return unchangedSpread(repeatsOf(recordedTrials().filter(({ side }) => side === "infinitary"), part),
+    Array.from({ length: tasks }, () => ({ after: repeats, before: repeats })));
 }
 
 /**
  * What a change did, read from a few runs of it: each part it ran again (first mate, builder or the whole
  * trial) against the version before, per-task medians first and their geometric mean after, with the
- * spread of unchanged runs beside it. The version before is `before` when it ran, or else the recorded
+ * spread an unchanged version would score within beside it. The version before is `before` when it ran, or else the recorded
  * round. Tokens come from the provider's own count, so they compare across computers; time compares only
  * between runs of one computer.
  */
@@ -175,12 +199,17 @@ export function scoreChange(after: ComparisonTrial[], run: Round, before: Compar
   const ran = new Set(changed.map(({ task }) => task));
   const plain = history.filter(({ side, task }) => side === "plain" && ran.has(task));
   const reference = before.length ? measured(before) : infinitary(history);
-  const past = infinitary(history).filter(({ task }) => ran.has(task));
+  const everyRecorded = infinitary(history);
+  const past = everyRecorded.filter(({ task }) => ran.has(task));
   const notes: string[] = mismatch ? [`${mismatch}, so neither they nor plain Claude Code are beside this score.`] : [];
 
   if (!changed.length) notes.push("No run of the change finished, so there is nothing to score.");
   const unread = [...changed, ...measured(before)].filter(({ usageComplete }) => !usageComplete).map(({ task, repeat }) => `${task} repeat ${repeat}`);
   if (unread.length) notes.push(`Tokens were not fully read for ${unread.join(", ")}, so the medians take them from the other runs.`);
+
+  const unsolved = changed.filter((trial) => trialSeats(trial).includes("infinitary") && (trial.ending !== "complete" || trial.acceptance !== "pass"))
+    .map(({ task, repeat }) => `${task} repeat ${repeat}`);
+  if (unsolved.length) notes.push(`The change did not solve ${unsolved.join(", ")}, so less effort there is no saving.`);
 
   const parts = Object.fromEntries((Object.keys(PARTS) as Part[]).flatMap((part) => {
     const now = groupBy(partOf(changed, part), ({ task }) => task);
@@ -200,11 +229,8 @@ export function scoreChange(after: ComparisonTrial[], run: Round, before: Compar
       return { task, after: side(a, after), before: side(b, before),
         ratio: each((key) => key === "wallMs" && !timed ? null : perTaskRatio(after[key], before[key])) };
     });
-    // One pair of a task's runs says nothing of the spread, so the recorded round's three stand in for it.
-    const own = unchangedSpread(tasks.flatMap((task) => was.get(task)!));
-    const recordedSpread = unchangedSpread(partOf(past, part).filter(({ task }) => tasks.includes(task)));
-    const spread = each((key) => own[key] ? { ...own[key], from: before.length ? "the version before" : "the recorded runs" }
-      : recordedSpread[key] ? { ...recordedSpread[key], from: "the recorded runs" } : null);
+    const repeated = [...repeatsOf(before.length ? reference : [], part), ...repeatsOf(everyRecorded, part)];
+    const spread = unchangedSpread(repeated, tasks.map((task) => ({ after: now.get(task)!.length, before: was.get(task)!.length })));
     const change = each((key) => geometricMean(perTask.map(({ ratio }) => ratio[key])));
     if (!timed) notes.push(`${part}: these runs and the version before ran on different computers, so their times are not compared.`);
     return [[part, { tasks: tasks.length, change, spread,

@@ -1118,6 +1118,7 @@ writes a run sheet for each version and repeat,
 and prints the most input they may read together and one hash for them all.
 The second runs exactly those sheets from a Claude crewmate's own shell, removes the worktree and writes `score.json`.
 `--out` and the manifest's `root` sit outside the repository and the app's data folder, a crewmate's own task folder included, so use a scratch folder and copy the records you keep.
+The version after runs from the working copy itself, so commit first and leave it alone until the runs end.
 Both versions must be committed and hold these filters; the version before is where the branch left `origin/main`, unless `--before` names another.
 Which version goes first alternates with each repeat, so a slow hour weighs on both alike.
 `--seats` keeps one seat: `firstmate` for a change to filing, `infinitary` for one to the builder.
@@ -1130,8 +1131,11 @@ and their geometric mean (`change`),
 for weighted tokens,
 input tokens,
 requests and time.
-`spread` beside it is how far unchanged runs land from each other: each run over the median of its task's other runs, as a geometric mean over the tasks, lowest to highest.
+`spread` beside it is where an unchanged version would score 95 times in 100 with as many runs of each task on either side.
+It is resampled from how the unchanged runs of each task differ, over every recorded task, since three runs of one task can agree by luck.
 A change inside that band (`beyondSpread` false) shows nothing.
+Time varies more than tokens, so it needs more runs: with one builder run of each of four tasks on both sides, chance alone reaches about 23% fewer weighted tokens and 34% less time.
+The free run prints both figures for the runs it plans, so name enough tasks and repeats for the change you expect.
 `againstPlain` places the whole trial before and after beside the recorded plain runs;
 where the change ran one seat alone,
 the other seat's medians come from the runs before it,

@@ -110,6 +110,7 @@ export function readComparisonTrialFiles(folder: string) {
       const [task, repeat, side] = group.split("-") as [string, string, ComparisonTrial["side"]];
       const calls: ComparisonCall[] = [];
       let usageComplete = true;
+      let builderRead = true;
       let ending: ComparisonTrial["ending"] = "complete";
       let stopped = false;
       let acceptance: ComparisonTrial["acceptance"] = "not-run";
@@ -135,6 +136,7 @@ export function readComparisonTrialFiles(folder: string) {
         else if (ending === "complete" && (info?.ending !== "normal" || (seat.seat !== "plain" && !info.endedAtStory))) ending = "unfinished";
         if (!info || !gate) {
           usageComplete = false;
+          if (seat.seat !== "firstmate") builderRead = false;
           notStarted = true;
           continue;
         }
@@ -143,6 +145,7 @@ export function readComparisonTrialFiles(folder: string) {
         const reading = phase(info, gate, receipts, phaseCalls, firstmate);
         calls.push(...reading.calls);
         usageComplete &&= reading.complete;
+        if (!firstmate) builderRead &&= reading.complete;
         countedInput += reading.counted;
         wallMs += info.wallMs;
         if (firstmate) firstmateMs += info.wallMs;
@@ -158,7 +161,7 @@ export function readComparisonTrialFiles(folder: string) {
       if (stopped) { ending = "stopped"; acceptance = "not-run"; }
       const identity = seats[0]!.identity;
       return { task, repeat: Number(repeat), side, seats: seats.map(({ seat }) => seat), ending, acceptance,
-        ...(sheet.comparison!.computer ? { computer: sheet.comparison!.computer } : {}), ...(identity ? { identity } : {}), usageComplete, calls, wallMs, modelMs, toolMs, waitMs, firstmateMs, countedInput, notStarted, commands, builderCommands };
+        ...(sheet.comparison!.computer ? { computer: sheet.comparison!.computer } : {}), ...(identity ? { identity } : {}), usageComplete, builderRead, calls, wallMs, modelMs, toolMs, waitMs, firstmateMs, countedInput, notStarted, commands, builderCommands };
     });
   return { trials, version: sheet.version, clientVersion: sheet.comparison.clientVersion,
     model: sheet.roles.builder.model, mergedVersion: sheet.comparison.mergedVersion !== false,

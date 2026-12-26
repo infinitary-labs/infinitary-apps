@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { openModuleRunner, REPO_ROOT } from "../moduleRunner.ts";
-import type { Selection, SeatName } from "./claudeCodeCompareChange.ts";
+import { plannedSpread, type Selection, type SeatName } from "./claudeCodeCompareChange.ts";
 
 const { values } = parseArgs({
   options: {
@@ -64,7 +64,7 @@ async function main() {
       const role = (name: string) => [`--${name}-account`, account, `--${name}-provider`, "anthropic-claude", `--${name}-model`, "claude-opus-5-5"];
       return spawnSync(process.execPath, ["scripts/evals/account-eval.ts", "--module", "scripts/evals/claudeCodeCompare.ts", "--arm", "commands",
         "--user-data", userData, "--out", planned.out, ...role("firstmate"), ...role("builder"), ...extra],
-      { cwd: trees[planned.side], env: { ...env, CLAUDE_COMPARE_CASES: planned.manifest }, stdio: ["ignore", extra.length ? "inherit" : "ignore", "inherit"] }).status;
+      { cwd: trees[planned.side], env: { ...env, CLAUDE_COMPARE_CASES: planned.manifest }, stdio: ["ignore", "ignore", "inherit"] }).status;
     };
 
     if (values.live) {
@@ -90,7 +90,7 @@ async function main() {
     }
 
     if (existsSync(planFile)) throw new Error("This folder already holds run sheets; name a new one");
-    const manifest = JSON.parse(readFileSync(resolve(need("manifest")), "utf8")) as { pairs?: unknown; root: string };
+    const manifest = JSON.parse(readFileSync(resolve(need("manifest")), "utf8")) as { pairs?: unknown; root: string; cases: unknown[] };
     const before = git("rev-parse", `${values.before ?? git("merge-base", "HEAD", "origin/main")}^{commit}`);
     const after = git("rev-parse", "HEAD");
     const tasks = list(values.tasks);
@@ -117,6 +117,9 @@ async function main() {
           sheets.push({ ...planned, hash: sheet.sheetHash });
         }
       }
+      const band = plannedSpread(list(values.seats) as SeatName[], tasks?.length ?? manifest.cases.length, list(values.repeats)?.length ?? 1);
+      const percent = (key: "weightedTokens" | "wallMs") => band[key] ? `${Math.round((1 - band[key].low) * 100)}%` : "an unknown share";
+      console.log(`With these runs an unchanged version can score ${percent("weightedTokens")} fewer tokens or ${percent("wallMs")} less time by chance; more tasks and repeats show a smaller change.`);
       const plan: Plan = { before, after, tree: trees.before, ceiling, sheets };
       writeFileSync(planFile, JSON.stringify(plan, null, 2));
       console.log(`${sheets.length} run sheets, up to ${ceiling * sheets.length} input tokens in all.\nApproved hash: ${hashOf(plan)}`);

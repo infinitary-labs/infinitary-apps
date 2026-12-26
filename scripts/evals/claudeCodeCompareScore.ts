@@ -36,6 +36,8 @@ export type ComparisonTrial = {
   ending: "complete" | "capped" | "unfinished" | "stopped";
   acceptance: "pass" | "fail" | "not-run";
   usageComplete: boolean;
+  /** Whether the builder's own usage was, when the first mate's last request ended too soon to be read. */
+  builderRead?: boolean;
   calls: ComparisonCall[];
   wallMs: number;
   modelMs: number | null;
@@ -117,7 +119,16 @@ export function perTaskRatio(a: number | null, b: number | null): number | null 
   return a !== null && b !== null && a > 0 && b > 0 ? a / b : null;
 }
 
-function percentile(sorted: number[], fraction: number): number {
+/** The same draws on every run, each from zero up to one. */
+export function seededDraws(): () => number {
+  let state = BOOTSTRAP_SEED;
+  return () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+}
+
+export function percentile(sorted: number[], fraction: number): number {
   const index = fraction * (sorted.length - 1);
   const lo = Math.floor(index);
   const hi = Math.ceil(index);
@@ -130,12 +141,11 @@ function ratioInterval(ratios: number[]) {
   const count = logs.length;
   const ratio = Math.exp(logs.reduce((sum, value) => sum + value, 0) / count);
   // Sample task pairs, never individual repeats: repeats contribute only through each task's median.
-  let state = BOOTSTRAP_SEED;
+  const draw = seededDraws();
   const samples = Array.from({ length: BOOTSTRAP_RESAMPLES }, () => {
     let logSum = 0;
     for (let i = 0; i < count; i++) {
-      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-      logSum += logs[Math.floor((state / 2 ** 32) * count)]!;
+      logSum += logs[Math.floor(draw() * count)]!;
     }
     return Math.exp(logSum / count);
   }).sort((a, b) => a - b);

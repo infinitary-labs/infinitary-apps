@@ -214,7 +214,7 @@ const PROOF_ONCE: BuilderRun[] = [
 ];
 
 describe("a change's score", () => {
-  it("reads the plan's proof-once arm as the plan did: 24% less builder time, beyond the unchanged runs' spread", () => {
+  it("reads the plan's proof-once arm as the plan did: 24% less builder time, and says one run a task shows its tokens but not its time", () => {
     const unchanged = [
       ...infinitary().filter(({ task }) => PROOF_ONCE.some(([id]) => id === task)),
       ...CONTROL.map((run) => builderRun(4, run)),
@@ -229,11 +229,37 @@ describe("a change's score", () => {
     expect(parts.builder?.change.wallMs).toBeCloseTo(0.755907, 6);
     expect(againstPlain?.after.wallMs).toBeCloseTo(2.543345, 6);
     expect(againstPlain?.measuredApart).toBe(true);
-    expect(parts.builder?.beyondSpread.wallMs).toBe(true);
-    expect(parts.builder?.spread.wallMs?.runs).toBe(4);
+    expect(parts.builder?.beyondSpread).toMatchObject({ weightedTokens: true, wallMs: false });
     expect(parts.builder?.perTask.map(({ after }) => after)).toEqual(
       PROOF_ONCE.map(() => expect.objectContaining({ runs: 1, passed: 1 })),
     );
+  });
+
+  // The live check of this score: one version run beside itself read 13% fewer builder tokens in one
+  // pair, which three agreeing recorded runs of that task alone had called a change.
+  it("never calls one version run beside itself a change", () => {
+    const first: BuilderRun = ["t04", 292_651, 38, 76, 2_297_906, 0, 79_563, 19_923];
+    const second: BuilderRun = ["t04", 264_914, 33, 66, 1_833_797, 0, 71_429, 17_768];
+    const { parts } = scoreChange([builderRun(1, second)], RUN, [builderRun(1, first)]);
+    expect(parts.builder?.change.weightedTokens).toBeCloseTo(0.8655, 3);
+    expect(parts.builder?.beyondSpread).toEqual({
+      weightedTokens: false,
+      inputTokens: false,
+      calls: false,
+      wallMs: false,
+    });
+  });
+
+  // The same check: a first mate's last request ended before its usage was read, and its trial's
+  // builder, read in full, was dropped with it.
+  it("keeps a builder's tokens when only the first mate's went unread", () => {
+    const [trial] = infinitary();
+    if (!trial) throw new Error("Expected a recorded trial");
+    const cut = { ...trial, usageComplete: false, builderRead: true };
+    const { parts } = scoreChange([cut], RUN, [trial]);
+    expect(parts.builder?.change.weightedTokens).toBe(1);
+    expect(parts.firstmate?.change.weightedTokens).toBe(null);
+    expect(parts.whole?.change.weightedTokens).toBe(null);
   });
 
   it("takes each task's median first and the geometric mean of the tasks after", () => {

@@ -51,10 +51,11 @@ let spentAt: number | null = null;
  * data always fails that validation with TypeError, before any browser or
  * OS share request. The app enables WebShare before its renderers start.
  * Unlike the refused window.open this replaces, it never waits for main.
- * Does nothing while the page holds none.
+ * Does nothing while the page holds none, or in a paired browser without
+ * Web Share, such as Chromium on Linux (docs/browser-door.md, "Frames").
  */
 function spend(): void {
-  if (!pageActive()) return;
+  if (!pageActive() || typeof navigator.share !== "function") return;
   spentAt = performance.now();
   void navigator.share({}).catch(() => {
     // Expected: empty data cannot open a share sheet.

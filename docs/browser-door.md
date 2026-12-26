@@ -230,6 +230,11 @@ Removing the browser forgets its key and ends its mounts; the app's next start m
   so a panel loads the pictures its reads name.
   `scripts/frame-addresses.ts`, part of `pnpm check`, refuses a load site or a frame post that skips the mapping.
 
+A card's or a panel's script can take focus here, which the app refuses it (`docs/ui-plugins.md`, "Focus and the frames"):
+the refusal is a Chromium feature the app turns on, and a page cannot turn it on in a browser.
+Keys typed next then go to that frame until the person presses elsewhere.
+Where the browser has no Web Share, such as Chromium on Linux, the window also cannot spend a press made in a frame.
+
 Every frame answer says `nosniff` and `cross-origin` for its resources,
 so the frames' opaque origin reads it,
 and comes only to a request whose `Origin` is the frames' `null`,

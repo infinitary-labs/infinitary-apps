@@ -3302,7 +3302,8 @@ Each minute the watches due on the tick ask GitHub about everything they watch t
 One GraphQL request a repository names every watched run (`Forge.watchedRuns`) and another every watched pushed version (`Forge.watchedChecks`),
 up to 50 runs and 30 versions a request (`src/core/forge/providers/github/watchReads.ts`);
 a run or version several tasks watch is asked about once.
-Tasks of one contribution project can publish to its fork or to the project it came from, and each version is asked where its own task publishes.
+Tasks of one contribution project can publish to its fork or to the project it came from, and each run and version is asked where its own task publishes.
+A run that a contribution's fork hosts is not in that project, so it keeps its REST reads, which try the fork next.
 GraphQL has an hourly limit of its own, so a minute with nothing to say spends almost nothing of the REST limit.
 
 - **A batched reading only says that nothing needs a wake.**

@@ -6,8 +6,11 @@ import {
   type WatchedRun,
 } from "../forge";
 
-/** Where a watched run or version lives: its project, by an id one tick's asks share, and its forge. */
-export type WatchedPlace = { project: string; forge: Forge };
+/**
+ * Where a watched run or version lives: its project, by an id one tick's asks share, and its forge.
+ * `fork` names the contribution fork a run's REST read tries when the project does not hold it.
+ */
+export type WatchedPlace = { project: string; forge: Forge; fork?: string };
 
 /** One watched version's part of a tick's batched read; undefined when the host left it out. */
 export type VersionAsk = { version: string; read: Promise<WatchedChecks | undefined> };
@@ -66,7 +69,8 @@ export class WatchRound {
       read: (taskId, runId) => {
         const place = places.get(taskId);
         if (!place) return this.host.readRun(taskId, runId);
-        const key = `${place.project}:${runId}`;
+        // Without the fork, a task that has none would answer "gone" for one whose fork holds the run.
+        const key = `${place.project} ${place.fork ?? ""}:${runId}`;
         const known = single.get(key);
         if (known) return known;
         const read = this.through(place.forge, now, () => this.host.readRun(taskId, runId));

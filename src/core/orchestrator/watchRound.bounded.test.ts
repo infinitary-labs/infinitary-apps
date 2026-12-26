@@ -399,7 +399,7 @@ describe("the minute's reads asked together (INF-18500)", () => {
     for (const id of w.taskIds) expect(w.tasks.get(id)?.delivery?.ciWatch?.tries).toBe(2);
   });
 
-  it("asks each version in the repository its task publishes to", async () => {
+  it("asks each run and version in the repository its task publishes to", async () => {
     const w = world(2, { upstream: true });
     const [fork, upstream] = w.runs as [WatchedRunFixture, WatchedRunFixture];
     await w.tick(0);
@@ -409,6 +409,41 @@ describe("the minute's reads asked together (INF-18500)", () => {
       );
     expect(versions(w)).toEqual([fork.head]);
     expect(versions(w.upstream)).toEqual([upstream.head]);
+    const runs = (at: { requests: { path: string; body: string }[] }) =>
+      at.requests.flatMap((request) =>
+        [...request.body.matchAll(/runs\/(\d+)/g)].map(([, id]) => Number(id)),
+      );
+    expect(runs(w)).toEqual([fork.id]);
+    expect(runs(w.upstream)).toEqual([upstream.id]);
+  });
+
+  // A contribution's run may live in its fork (docs/forge.md, "Workflow logs and artifacts"); the plan keeps every wake.
+  it("wakes for a run the contribution's fork hosts, apart from a task with no fork to read it in", async () => {
+    const w = world(2, { upstream: true });
+    const [contributor, forkless] = w.taskIds as [string, string];
+    const [run] = w.runs as [WatchedRunFixture];
+    const origin = (owner: string) => `https://github.com/${owner}/${PROJECT}.git`;
+    seedDelivery(w.tasks, contributor, {
+      publicationOrigin: origin(UPSTREAM),
+      contribution: {
+        upstream: { id: 101, fullName: `${UPSTREAM}/${PROJECT}`, origin: origin(UPSTREAM) },
+        fork: { id: 102, fullName: `${OWNER}/${PROJECT}`, origin: origin(OWNER) },
+        destination: "upstream",
+      },
+    });
+    const watches = w.tasks.get(contributor)?.delivery?.runWatches ?? [];
+    seedDelivery(w.tasks, forkless, { runWatches: watches });
+    run.leftOut = true;
+    w.upstream.control.refuse = (_method, path) =>
+      path.includes("/actions/runs/")
+        ? Response.json({ message: "Not Found" }, { status: 404 })
+        : undefined;
+    await w.tick(0);
+    expect(w.woken(contributor, "run-watch")).toEqual([]);
+    expect(w.woken(forkless, "run-watch")).toMatchObject([{ outcome: "gone" }]);
+    move(run, "passed", 1);
+    await w.tick(1);
+    expect(w.woken(contributor, "run-watch")).toMatchObject([{ outcome: "passed" }]);
   });
 
   it("says once that a run is gone, and that a branch is once two reads found none", async () => {

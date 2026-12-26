@@ -38,6 +38,7 @@ import {
   runFinished,
   watchReadingOf,
 } from "./runWatch";
+import type { WatchedPlace } from "./watchRound";
 
 /**
  * Writes an artifact, or a selection of its files (`part`), into the
@@ -238,10 +239,10 @@ export class WorkflowEvidenceService {
   }
 
   /** Where the task's runs are read (`WatchRound`); undefined when `readWatched` would refuse it. */
-  runPlace(taskId: string): { project: string; forge: Forge } | undefined {
+  runPlace(taskId: string): WatchedPlace | undefined {
     try {
-      const { forge, project } = this.context(taskId);
-      return { forge, project };
+      const { forge, project, fork } = this.context(taskId);
+      return { forge, project, ...(fork ? { fork } : {}) };
     } catch {
       return undefined;
     }
@@ -536,7 +537,8 @@ export class WorkflowEvidenceService {
       cwd: task.worktreeDir,
       deviceId,
       forge,
-      project: repo.id,
+      project: `${repo.id} ${destination.origin ?? ""}`,
+      fork: forkWorkflows ? fork?.origin : undefined,
     };
   }
 

@@ -1353,6 +1353,12 @@ The host makes each page (`src/main/host/taskBrowser.ts`, behind `HostTaskBrowse
 - A pointer move is answered as it comes, not on the page's next frame.
   Chromium keeps each move for that frame, and on Linux X11 and Windows it slows a window that is never shown to about one frame a second, so each move of a drag took a second there.
   `Overlay.enable`, sent to each page and each frame from another site as it is prepared (`prepareDocument`), has Chromium hand over every move at once; it draws nothing on the page.
+  Chromium drops a press that reaches a new document before its first frame, though it answers it, and a frame no longer comes between a move and the press after it.
+  So a new document's first click,
+  hover or drag waits up to a second for the page to draw,
+  and later ones go at once (`firstFrame`,
+  `src/main/host/pageProtocol.ts`);
+  a wait on every one would bring back the second-long waits of a page drawn once a second.
 - Its site data lives in a partition unique to that open, in memory only, cleared when it closes, its sign-ins with it, unless the task may use a signed-in site, when its pages open in the kept profile ("Signed-in sites"); its cookies are read and removed for the core alone (`HostBrowserCookies`), and so is its page's own storage (`HostPageStorage`).
 - It is sandboxed with context isolation and web security on, has no preload and so no app bridge, and refuses every permission and device permission but what the captain allowed once ("A site's asks"), and every new window but a second page the core lets in ("A second page"); a download goes only where the core says ("A download").
 - Navigation, redirects and frame navigation are checked against the same policy as requests; loopback is reached directly, and everything else through the browser's connection guard, its session's one proxy ("Where a page may go").

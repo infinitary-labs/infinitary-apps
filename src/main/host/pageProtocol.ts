@@ -760,6 +760,36 @@ export function pageDrawn(send: ProtocolSend): Promise<unknown> {
   ]);
 }
 
+/**
+ * A wait for each new document's first frame, which a page's pointer input
+ * takes before it is sent. Chromium drops a press that reaches a document
+ * before its first frame, though it answers it. Pointer moves are handed over
+ * at once (`Overlay.enable`), so nothing else keeps a click sent just after a
+ * load from arriving that early. Only a new document's first input waits: a
+ * page Chromium slows to a frame a second would otherwise wait on every
+ * click, hover and drag. A wait that ran out counts too, as `pageDrawn` goes
+ * on anyway.
+ */
+export function firstFrame(send: ProtocolSend): {
+  /** A new document replaced the page's last one. */
+  renewed: () => void;
+  wait: () => Promise<void>;
+} {
+  let document = 0;
+  let drawn = -1;
+  return {
+    renewed: () => {
+      document += 1;
+    },
+    wait: async () => {
+      const waited = document;
+      if (drawn === waited) return;
+      await pageDrawn(send);
+      if (waited === document) drawn = waited;
+    },
+  };
+}
+
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 /**

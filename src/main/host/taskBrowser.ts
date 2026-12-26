@@ -54,6 +54,7 @@ import {
   AskGrants,
   cookieUrl,
   endAsks,
+  firstFrame,
   layOut,
   type ProtocolPage,
   pageSend,
@@ -816,8 +817,10 @@ async function drivePage(
   const watchAgain = (): void => {
     if (state.watcher) screencast(send, state);
   };
+  const drawn = firstFrame(send);
   let lastNav = "";
   contents.on("did-navigate", (_event, url, status) => {
+    drawn.renewed();
     lastStatus = status > 0 ? status : undefined;
     // A full load is a new document even at the same address, so refs from
     // before a reload are gone.
@@ -890,6 +893,18 @@ async function drivePage(
       await nextLoad(contents, SETTLE_MS);
     },
     ...commands,
+    click: async (point) => {
+      await drawn.wait();
+      await commands.click(point);
+    },
+    hover: async (point) => {
+      await drawn.wait();
+      await commands.hover(point);
+    },
+    drag: async (source, destination) => {
+      await drawn.wait();
+      return commands.drag(source, destination);
+    },
     capture: (options) =>
       withinCapture((signal) =>
         PICTURES_FROM_STREAM

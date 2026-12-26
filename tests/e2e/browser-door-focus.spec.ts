@@ -1,6 +1,8 @@
 import { type Browser, chromium, expect, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import { claimedPort } from "../helpers/claimedPort";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody, cardBodyElement } from "./frames";
@@ -64,6 +66,13 @@ test("a card's script in a paired browser takes no keys, opens no link and write
     status: "ready",
     createdAt: Date.now(),
     actions: [{ id: "four", label: DEFAULT, default: true }],
+  });
+  // The Tasks panel, which the last part moves focus into, is drawn only once there is a task.
+  seedTask(new TaskService({ db, strict: true }), {
+    id: "tide-table",
+    title: "Tidy the tide table",
+    status: "queued",
+    startPolicy: "on-request",
   });
   db.close();
   const port = await claimedPort();

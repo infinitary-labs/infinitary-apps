@@ -96,6 +96,7 @@ import { pointSenderAtRelay, startPhonePushRelay } from "./phonePushRelay";
 import { CARD_RECORDINGS } from "./phoneRecordings";
 import { removeEveryDevice } from "./phoneRemove";
 import { raiseRevisedCard, reviseRevisedCard } from "./phoneRevisedCard";
+import { dropOpenCardsLine } from "@shared/recordDrop";
 import { seedRowMoves, seedTalkFixture, seedTalkTags } from "./phoneRowMoves";
 import { phoneRunCardControls, phoneRunCardCrew } from "./phoneRunCard";
 import { phoneSceneFixture } from "./phoneScene";
@@ -3055,9 +3056,19 @@ export async function startPhoneHome(
           result = updateTaskList(core.services.tasks, await controlBody(request));
           break;
         case "POST row-moves-fixture":
-          result = await seedRowMoves(core.services.tasks, "phone-work", homeName, () =>
+ {
+          const seeded = await seedRowMoves(core.services.tasks, "phone-work", homeName, () =>
             core.dispatch("inf:tasks:board", []),
           );
+          core.services.supervisor.cards.put({
+            id: "row-moves-ask", taskId: "row-moves", author: "crewmate", priority: 50,
+            title: "Make the charts repository public?", meta: "crewmate 7",
+            body: "<p>The charts are ready to share.</p>",
+            actions: [{ id: "public", label: "Make it public", default: true }, { id: "private", label: "Keep it private" }],
+            status: "ready", createdAt: Date.now(),
+          });
+          result = { ...seeded, drop: `${seeded.drop} ${dropOpenCardsLine([{ title: "Make the charts repository public?" }])}` };
+          }
           break;
         case "POST row-moves-dropped":
           await until(() => core.services.tasks.get("row-moves")?.status === "dropped");

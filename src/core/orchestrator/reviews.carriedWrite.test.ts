@@ -288,9 +288,8 @@ describe("INF-16179: an approved validation write carries across changes that le
   it("sends a write asked without its leading slash once cleared and approved", async () => {
     const repo = gitRepo();
     try {
-      const { supervisor, tasks, specs, taskId, request } = await writeClearedAtFirstCommit(
-        repo,
-        (head) => {
+      const { supervisor, tasks, specs, builder, reviewer, taskId, reviewId, request } =
+        await writeClearedAtFirstCommit(repo, (head) => {
           const asked = createEnvironment(head);
           return {
             ...asked,
@@ -299,8 +298,7 @@ describe("INF-16179: an approved validation write carries across changes that le
               path: "repos/octo/meter/environments/intake-agents",
             },
           };
-        },
-      );
+        });
       const permission = () =>
         tasks
           .get(taskId)
@@ -320,6 +318,8 @@ describe("INF-16179: an approved validation write carries across changes that le
           ],
         }),
       );
+      await reportTurn(builder, taskId, "The environment write waits for your answer.");
+      await reportTurn(reviewer, reviewId, "Nothing changed since my verdict.");
       supervisor.cardActions.act(cardId, "approve");
       expect(permission()?.state).toBe("approved");
 

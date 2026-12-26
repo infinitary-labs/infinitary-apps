@@ -6021,6 +6021,7 @@ secretsGiveGoesTo
 secretsGiveKeep		
 secretsGiveNoAllow		
 secretsGiveNoAllowUpdate		
+secretsGiveOnceAllowed		
 secretsGivePlaceFailed	connection,name	
 secretsGivePlaceKeep		
 secretsGivePlaceReplacesValue	field	
@@ -6631,6 +6632,7 @@ settingsDecisionsConnect	provider
 settingsDecisionsDisclosureChoice		
 settingsDecisionsDisclosureCost		
 settingsDecisionsDisclosureShared		
+settingsDecisionsGivenAnswers	model	
 settingsDecisionsGoogleChoice	model	
 settingsDecisionsGoogleCost	model,price	
 settingsDecisionsGoogleShared	model,vendor	
@@ -8838,6 +8840,7 @@ settingsUsageConnectionClaudeCodeWords	host
 settingsUsageConnectionEdit		
 settingsUsageConnectionEmailLine		
 settingsUsageConnectionFailed		
+settingsUsageConnectionGivenEmail		
 settingsUsageConnectionHeaderKept		
 settingsUsageConnectionHeaderName		
 settingsUsageConnectionHeaderValue		

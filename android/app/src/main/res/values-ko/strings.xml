@@ -6499,6 +6499,7 @@
     <string name="secretsGiveKeep">연결을 제거할 때까지 연결이 자체 사본을 보관해요.</string>
     <string name="secretsGiveNoAllow">여기에 허용이 보이지 않나요? 일등항해사의 컴퓨터에 있는 Infinitary에서 누르거나, 이 컴퓨터의 Infinitary를 업데이트하세요.</string>
     <string name="secretsGiveNoAllowUpdate">여기에 허용이 보이지 않나요? 이 컴퓨터의 Infinitary를 업데이트하세요.</string>
+    <string name="secretsGiveOnceAllowed">허용하면</string>
     <string name="secretsGivePlaceFailed">%1$s이(가) %2$s을(를) 받지 않았어요. 그곳에서 거부되었거나 시험할 수 없었거나 그 전에 무언가 바뀌었어요. 아무것도 주지 않았고, 이전처럼 작동해요.</string>
     <string name="secretsGivePlaceKeep">Infinitary가 먼저 그곳에서 비밀 정보를 시험하고, 작동할 때만 사본을 보관해요. 사본은 설정에서 제거할 때까지 남아요.</string>
     <string name="secretsGivePlaceReplacesValue">지금 쓰는 %1$s</string>
@@ -7141,6 +7142,7 @@
     <string name="settingsDecisionsDisclosureChoice">선장님의 선택</string>
     <string name="settingsDecisionsDisclosureCost">비용</string>
     <string name="settingsDecisionsDisclosureShared">공유되는 것</string>
+    <string name="settingsDecisionsGivenAnswers">이제부터 현재 선택 대신 %1$s이(가) 결정에 답합니다.</string>
     <string name="settingsDecisionsGoogleChoice">결정 목록에서 원하는 용도를 끄거나 %1$s을 제거하세요.</string>
     <string name="settingsDecisionsGoogleCost">무료 등급 키는 비용이 없고 Google이 한도를 둬요. 결제가 설정된 키는 입력 토큰 100만 개당 $%2$s를 내요. %1$s이 답하지 못하면 선장님의 모델이 대신 답해요.</string>
     <string name="settingsDecisionsGoogleShared">%1$s(%2$s)은 다른 모델처럼 Infinitary의 결정 질문에 답해요. 질문에는 작업 세부 사항, 선장님의 답장, 주변 대화와 코드가 들어갈 수 있어요. 무료 등급 키라면 Google이 보낸 내용을 제품 개선에 쓸 수 있고, 사람이 읽을 수도 있어요.</string>
@@ -9452,6 +9454,7 @@
     <string name="settingsUsageConnectionEdit">편집</string>
     <string name="settingsUsageConnectionEmailLine">이 컴퓨터에 Claude Code 로그인이 있으면 각 기록에 그 이메일이 담겨, 사람별 보기에서 내 작업이 집계됩니다.</string>
     <string name="settingsUsageConnectionFailed">연결을 저장하지 못했습니다. 다시 시도하세요.</string>
+    <string name="settingsUsageConnectionGivenEmail">일등항해사의 컴퓨터에 Claude Code 로그인이 있으면 각 기록에 그 이메일이 담깁니다.</string>
     <string name="settingsUsageConnectionHeaderKept">비밀 정보에 보관됨 · 바꾸려면 입력</string>
     <string name="settingsUsageConnectionHeaderName">헤더 이름</string>
     <string name="settingsUsageConnectionHeaderValue">헤더 값</string>

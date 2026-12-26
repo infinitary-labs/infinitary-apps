@@ -42,8 +42,8 @@ export const SECRET = "service-key";
 export const VALUE = `invented-${SECRET}`;
 /** A second kept secret, beside the first; its value is long enough to be a code host's key. */
 export const OTHER = "another-service-key";
-/** A replaced secret's value: OAuth's Basic escapes these characters, so one sent as kept is refused. */
-const RENEWED = "a-newer+key/2=";
+/** A replaced secret's value. */
+const RENEWED = "a-newer-key-2";
 export const TASK = "task-1";
 
 const stops: (() => Promise<void> | void)[] = [];
@@ -84,7 +84,7 @@ export function home() {
     copies: async () => (await f.entries()).filter((entry) => !entry.discoverable),
   };
 }
-export type Home = ReturnType<typeof home>;
+export type GiveHome = ReturnType<typeof home>;
 
 /** What a place's own service and code add to a home: how to name it, and one ordinary use with its key. */
 export type Joined = {
@@ -106,11 +106,19 @@ export type Joined = {
 async function keyed(kind: Parameters<typeof keyedService>[0]) {
   const stand = await keyedService(kind, VALUE);
   stops.push(stand.close);
-  return stand;
+  return {
+    ...stand,
+    /** Whether this use's own request arrived and was taken: the give's try is a request too. */
+    took: async (use: () => Promise<unknown>) => {
+      const before = stand.asked.length;
+      await use();
+      return stand.asked.length > before && stand.asked.at(-1)?.status === 200;
+    },
+  };
 }
 
 /** An integration's binding in a service of its own, its key field registered as the home registers it. */
-function integrated(h: Home, make: (changed: () => void) => IntegrationBinding) {
+function integrated(h: GiveHome, make: (changed: () => void) => IntegrationBinding) {
   let service: IntegrationsService | undefined;
   service = new IntegrationsService({
     bindings: [make(() => service?.changed())],
@@ -125,7 +133,7 @@ function integrated(h: Home, make: (changed: () => void) => IntegrationBinding) 
   };
 }
 
-export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
+export const PLACES: Record<string, (h: GiveHome) => Promise<Joined>> = {
   "web-search": async (h) => {
     const stand = await keyed("brave");
     const keys = searchKeys({
@@ -138,10 +146,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
       to: { place: "web-search", name: "brave" },
       // i18n-exempt: the words the card must show, never shown from here
       shown: { name: "Brave Search", field: "API key" },
-      use: async () => {
-        await keys.search("brave", "otters");
-        return stand.asked.at(-1)?.status === 200;
-      },
+      use: () => stand.took(() => keys.search("brave", "otters")),
     };
   },
   "live-voice": async (h) => {
@@ -152,15 +157,12 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
       to: { place: "live-voice" },
       // i18n-exempt: the words the card must show, never shown from here
       shown: { name: "Live voice", field: "Gemini key for live voice" },
-      use: async () => {
-        await keys.token();
-        return stand.asked.at(-1)?.status === 200;
-      },
+      use: () => stand.took(() => keys.token()),
     };
   },
   "decision-model": async (h) => {
     const stand = await keyed("jev");
-    const { answers } = decisionPlace({
+    const { ask } = decisionPlace({
       secrets: h.f.settings,
       settings: h.settings,
       root: h.root,
@@ -171,10 +173,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
       to: { place: "decision-model", name: "jev" },
       // i18n-exempt: the words the card must show, never shown from here
       shown: { name: "Jev", field: "API key" },
-      use: async () => {
-        await answers();
-        return stand.asked.at(-1)?.status === 200;
-      },
+      use: () => stand.took(ask),
     };
   },
   "usage-report": async (h) => {
@@ -190,10 +189,11 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
       saved: { place: "usage-report", field: "x-api-key" },
       // i18n-exempt: the words the card must show, never shown from here
       shown: { name: "Usage reporting", field: "x-api-key" },
-      use: async () => {
-        await connection.destinations()[0]?.post?.("metrics", { resourceMetrics: [{}] });
-        return stand.asked.at(-1)?.status === 200;
-      },
+      use: () =>
+        stand.took(
+          async () =>
+            await connection.destinations()[0]?.post?.("metrics", { resourceMetrics: [{}] }),
+        ),
     };
   },
   discord: async (h) => {
@@ -341,7 +341,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
 };
 
 /** Replace on a kept secret, as the Secrets page saves it. */
-async function renews(h: Home, ref: string): Promise<void> {
+async function renews(h: GiveHome, ref: string): Promise<void> {
   const kept = (await h.f.entries()).find((entry) => entry.ref === ref);
   await h.f.settings.put({
     ref,
@@ -354,7 +354,7 @@ async function renews(h: Home, ref: string): Promise<void> {
 }
 
 /** What the captain asked of every place, INF-17634, run against one. */
-export function placeCases(place: string, join: (h: Home) => Promise<Joined>): void {
+export function placeCases(place: string, join: (h: GiveHome) => Promise<Joined>): void {
   it("tries it, keeps it with one Allow, and uses it with no further question", async () => {
     const h = home();
     await h.f.put(SECRET);

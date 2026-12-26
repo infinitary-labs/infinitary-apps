@@ -6736,6 +6736,7 @@
     <string name="secretsGiveKeep">The connection keeps its own copy until you remove the connection.</string>
     <string name="secretsGiveNoAllow">No Allow here? Press it in Infinitary on the first mate\'s computer, or update Infinitary on this one.</string>
     <string name="secretsGiveNoAllowUpdate">No Allow here? Update Infinitary on this computer.</string>
+    <string name="secretsGiveOnceAllowed">Once allowed</string>
     <string name="secretsGivePlaceFailed">%1$s did not take the %2$s: it was refused there or could not be tried, or something changed first. Nothing was given, and it works as before.</string>
     <string name="secretsGivePlaceKeep">Infinitary tries the secret there first and keeps a copy only if it works. The copy stays until you remove it in Settings.</string>
     <string name="secretsGivePlaceReplacesValue">The %1$s it uses now</string>
@@ -7394,6 +7395,7 @@
     <string name="settingsDecisionsDisclosureChoice">Your choice</string>
     <string name="settingsDecisionsDisclosureCost">Cost</string>
     <string name="settingsDecisionsDisclosureShared">Shared</string>
+    <string name="settingsDecisionsGivenAnswers">%1$s answers your decisions from now on, in place of your current choice.</string>
     <string name="settingsDecisionsGoogleChoice">Turn off any use in the Decisions list, or remove %1$s.</string>
     <string name="settingsDecisionsGoogleCost">A free-tier key costs nothing and Google caps it. A billed key pays $%2$s per million input tokens. If %1$s cannot answer, your own models answer instead.</string>
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) answers Infinitary\'s decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.</string>
@@ -9757,6 +9759,7 @@
     <string name="settingsUsageConnectionEdit">Edit</string>
     <string name="settingsUsageConnectionEmailLine">Each record carries your Claude Code sign-in email, when this computer has one, so a per-person view counts your work.</string>
     <string name="settingsUsageConnectionFailed">Could not save the connection. Please try again.</string>
+    <string name="settingsUsageConnectionGivenEmail">Each record carries your Claude Code sign-in email, when the first mate\'s computer has one.</string>
     <string name="settingsUsageConnectionHeaderKept">Kept in Secrets · type to replace</string>
     <string name="settingsUsageConnectionHeaderName">Header name</string>
     <string name="settingsUsageConnectionHeaderValue">Header value</string>

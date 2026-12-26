@@ -5785,6 +5785,7 @@
 "secretsGiveKeep" = "該連線會保留自己的副本，直到你移除該連線。";
 "secretsGiveNoAllow" = "這裡沒有「允許」？請在大副所在電腦上的 Infinitary 按下，或在這台電腦上更新 Infinitary。";
 "secretsGiveNoAllowUpdate" = "這裡沒有「允許」？請在這台電腦上更新 Infinitary。";
+"secretsGiveOnceAllowed" = "允許後";
 "secretsGivePlaceFailed" = "%1$@ 未接受 %2$@：它在那裡被拒絕或無法試用，或在此之前有內容變更。沒有交出任何內容，一切仍照常運作。";
 "secretsGivePlaceKeep" = "Infinitary 會先在那裡試用此機密，只有可用時才保留副本。副本會一直保留，直到你在設定中移除它。";
 "secretsGivePlaceReplacesValue" = "目前使用的 %1$@";
@@ -6379,6 +6380,7 @@
 "settingsDecisionsDisclosureChoice" = "你的選擇";
 "settingsDecisionsDisclosureCost" = "費用";
 "settingsDecisionsDisclosureShared" = "分享的內容";
+"settingsDecisionsGivenAnswers" = "從現在起由 %1$@ 回覆你的決定，取代你目前的選擇。";
 "settingsDecisionsGoogleChoice" = "在決定清單中關閉任一用途，或移除 %1$@。";
 "settingsDecisionsGoogleCost" = "免費層級的金鑰不收費，Google 設有上限。計費金鑰按每百萬輸入 token $%2$@ 付費。如果 %1$@ 無法回答，由你自己的模型回答。";
 "settingsDecisionsGoogleShared" = "%1$@（%2$@）像你的其他模型一樣回答 Infinitary 的決定問題。問題可能包含任務詳情、你的回覆、附近的對話和程式碼。使用免費層級的金鑰時，Google 可能會用所傳送的內容改進其產品，也可能有人閱讀。";
@@ -8534,6 +8536,7 @@
 "settingsUsageConnectionEdit" = "編輯";
 "settingsUsageConnectionEmailLine" = "如果這台電腦登入了 Claude Code，每筆記錄都會帶上該登入的電子郵件，讓依人檢視的畫面計入你的工作。";
 "settingsUsageConnectionFailed" = "無法儲存連線。請再試一次。";
+"settingsUsageConnectionGivenEmail" = "如果大副所在電腦登入了 Claude Code，每筆記錄都會帶上該登入的電子郵件。";
 "settingsUsageConnectionHeaderKept" = "已保存在機密中 · 輸入以取代";
 "settingsUsageConnectionHeaderName" = "標頭名稱";
 "settingsUsageConnectionHeaderValue" = "標頭值";

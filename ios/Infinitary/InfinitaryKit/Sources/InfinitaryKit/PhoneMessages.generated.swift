@@ -6027,6 +6027,7 @@ public enum PhoneMessages {
     public static func `secretsGiveKeep`() -> String { PhoneWords.format("secretsGiveKeep", []) }
     public static func `secretsGiveNoAllow`() -> String { PhoneWords.format("secretsGiveNoAllow", []) }
     public static func `secretsGiveNoAllowUpdate`() -> String { PhoneWords.format("secretsGiveNoAllowUpdate", []) }
+    public static func `secretsGiveOnceAllowed`() -> String { PhoneWords.format("secretsGiveOnceAllowed", []) }
     public static func `secretsGivePlaceFailed`(`connection`: String, `name`: String) -> String { PhoneWords.format("secretsGivePlaceFailed", [`connection`, `name`]) }
     public static func `secretsGivePlaceKeep`() -> String { PhoneWords.format("secretsGivePlaceKeep", []) }
     public static func `secretsGivePlaceReplacesValue`(`field`: String) -> String { PhoneWords.format("secretsGivePlaceReplacesValue", [`field`]) }
@@ -6637,6 +6638,7 @@ public enum PhoneMessages {
     public static func `settingsDecisionsDisclosureChoice`() -> String { PhoneWords.format("settingsDecisionsDisclosureChoice", []) }
     public static func `settingsDecisionsDisclosureCost`() -> String { PhoneWords.format("settingsDecisionsDisclosureCost", []) }
     public static func `settingsDecisionsDisclosureShared`() -> String { PhoneWords.format("settingsDecisionsDisclosureShared", []) }
+    public static func `settingsDecisionsGivenAnswers`(`model`: String) -> String { PhoneWords.format("settingsDecisionsGivenAnswers", [`model`]) }
     public static func `settingsDecisionsGoogleChoice`(`model`: String) -> String { PhoneWords.format("settingsDecisionsGoogleChoice", [`model`]) }
     public static func `settingsDecisionsGoogleCost`(`model`: String, `price`: String) -> String { PhoneWords.format("settingsDecisionsGoogleCost", [`model`, `price`]) }
     public static func `settingsDecisionsGoogleShared`(`model`: String, `vendor`: String) -> String { PhoneWords.format("settingsDecisionsGoogleShared", [`model`, `vendor`]) }
@@ -8844,6 +8846,7 @@ public enum PhoneMessages {
     public static func `settingsUsageConnectionEdit`() -> String { PhoneWords.format("settingsUsageConnectionEdit", []) }
     public static func `settingsUsageConnectionEmailLine`() -> String { PhoneWords.format("settingsUsageConnectionEmailLine", []) }
     public static func `settingsUsageConnectionFailed`() -> String { PhoneWords.format("settingsUsageConnectionFailed", []) }
+    public static func `settingsUsageConnectionGivenEmail`() -> String { PhoneWords.format("settingsUsageConnectionGivenEmail", []) }
     public static func `settingsUsageConnectionHeaderKept`() -> String { PhoneWords.format("settingsUsageConnectionHeaderKept", []) }
     public static func `settingsUsageConnectionHeaderName`() -> String { PhoneWords.format("settingsUsageConnectionHeaderName", []) }
     public static func `settingsUsageConnectionHeaderValue`() -> String { PhoneWords.format("settingsUsageConnectionHeaderValue", []) }
@@ -16287,6 +16290,7 @@ extension PhoneWords {
         "secretsGiveKeep": [],
         "secretsGiveNoAllow": [],
         "secretsGiveNoAllowUpdate": [],
+        "secretsGiveOnceAllowed": [],
         "secretsGivePlaceFailed": ["connection", "name"],
         "secretsGivePlaceKeep": [],
         "secretsGivePlaceReplacesValue": ["field"],
@@ -16897,6 +16901,7 @@ extension PhoneWords {
         "settingsDecisionsDisclosureChoice": [],
         "settingsDecisionsDisclosureCost": [],
         "settingsDecisionsDisclosureShared": [],
+        "settingsDecisionsGivenAnswers": ["model"],
         "settingsDecisionsGoogleChoice": ["model"],
         "settingsDecisionsGoogleCost": ["model", "price"],
         "settingsDecisionsGoogleShared": ["model", "vendor"],
@@ -19104,6 +19109,7 @@ extension PhoneWords {
         "settingsUsageConnectionEdit": [],
         "settingsUsageConnectionEmailLine": [],
         "settingsUsageConnectionFailed": [],
+        "settingsUsageConnectionGivenEmail": [],
         "settingsUsageConnectionHeaderKept": [],
         "settingsUsageConnectionHeaderName": [],
         "settingsUsageConnectionHeaderValue": [],

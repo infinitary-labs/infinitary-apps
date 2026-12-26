@@ -6,6 +6,7 @@ import {
   type DecisionModelId,
   type DecisionQuestion,
   type DecisionState,
+  decisionConsentRows,
 } from "@shared/decisions";
 import * as m from "@shared/i18n/messages.generated";
 import type { SecretConsumer } from "@shared/secrets";
@@ -35,7 +36,7 @@ export const DECISION_MODELS_BROKER = "decision-models";
 /** The Secrets owner of the native models' keys, which Settings → Secrets names. */
 const DECISION_MODELS_CONSUMER = "decision-models" satisfies SecretConsumer;
 
-type CreateNative = (row: DecisionModelCatalogRow, key: string) => DecisionModel;
+export type CreateNative = (row: DecisionModelCatalogRow, key: string) => DecisionModel;
 
 /** One decision waiting for its use: what the broker binds and runs. */
 type Pending = {
@@ -71,11 +72,9 @@ export type DecisionKeysDeps = {
     create: CreateNative;
     /** Whether the person turned the model on already. */
     on: (id: DecisionModelId) => boolean;
-    /** What the model reads, as its turn-on form says it. */
-    shares: (row: DecisionModelCatalogRow) => string;
-    /** The key changed: the model is on, and a refusal of the earlier key is over. */
-    given: (id: DecisionModelId) => void;
-    /** The key's value changed under the same reference. */
+    /** Its first key: the model is on, and it answers decisions from now on. */
+    turnedOn: (id: DecisionModelId) => void;
+    /** Another key, or the same reference's new value: a refusal of the earlier key is over. */
     replaced: (id: DecisionModelId) => void;
   };
 };
@@ -238,8 +237,8 @@ const TRY_MS = 30_000;
 /**
  * A kept secret given as a native model's key (docs/secrets.md, "The other
  * places a key goes"): the model answers the fixed test question with it
- * first. Its first key turns the model on, as the form does, so the card
- * shows what the form says the model reads.
+ * first. Its first key turns the model on and makes it the one that answers,
+ * as the form does, so the card shows every row the form shows, and the pick.
  */
 function decisionPlace(
   deps: DecisionKeysDeps,
@@ -269,7 +268,13 @@ function decisionPlace(
         replaces: keyed() !== null,
         ...(turnsOn
           ? {
-              details: [{ name: m.settingsDecisionsDisclosureShared(), value: gives.shares(row) }],
+              details: [
+                {
+                  name: m.secretsGiveOnceAllowed(),
+                  value: m.settingsDecisionsGivenAnswers({ model: row.name }),
+                },
+                ...decisionConsentRows(row),
+              ],
             }
           : {}),
         at: () => ({
@@ -293,7 +298,8 @@ function decisionPlace(
           await inTurn(row.id, async () =>
             saveKey(row.id, await keep(keyLabel(row.id), DECISION_MODELS_CONSUMER)),
           );
-          gives.given(row.id);
+          if (turnsOn) gives.turnedOn(row.id);
+          else gives.replaced(row.id);
         },
       };
     },

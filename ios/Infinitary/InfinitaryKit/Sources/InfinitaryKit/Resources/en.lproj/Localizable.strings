@@ -5785,6 +5785,7 @@
 "secretsGiveKeep" = "The connection keeps its own copy until you remove the connection.";
 "secretsGiveNoAllow" = "No Allow here? Press it in Infinitary on the first mate's computer, or update Infinitary on this one.";
 "secretsGiveNoAllowUpdate" = "No Allow here? Update Infinitary on this computer.";
+"secretsGiveOnceAllowed" = "Once allowed";
 "secretsGivePlaceFailed" = "%1$@ did not take the %2$@: it was refused there or could not be tried, or something changed first. Nothing was given, and it works as before.";
 "secretsGivePlaceKeep" = "Infinitary tries the secret there first and keeps a copy only if it works. The copy stays until you remove it in Settings.";
 "secretsGivePlaceReplacesValue" = "The %1$@ it uses now";
@@ -6379,6 +6380,7 @@
 "settingsDecisionsDisclosureChoice" = "Your choice";
 "settingsDecisionsDisclosureCost" = "Cost";
 "settingsDecisionsDisclosureShared" = "Shared";
+"settingsDecisionsGivenAnswers" = "%1$@ answers your decisions from now on, in place of your current choice.";
 "settingsDecisionsGoogleChoice" = "Turn off any use in the Decisions list, or remove %1$@.";
 "settingsDecisionsGoogleCost" = "A free-tier key costs nothing and Google caps it. A billed key pays $%2$@ per million input tokens. If %1$@ cannot answer, your own models answer instead.";
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) answers Infinitary's decision questions, like your other models. Questions can include task details, your replies, nearby conversation and code. On a free-tier key, Google may use what is sent to improve its products, and people may read it.";
@@ -8534,6 +8536,7 @@
 "settingsUsageConnectionEdit" = "Edit";
 "settingsUsageConnectionEmailLine" = "Each record carries your Claude Code sign-in email, when this computer has one, so a per-person view counts your work.";
 "settingsUsageConnectionFailed" = "Could not save the connection. Please try again.";
+"settingsUsageConnectionGivenEmail" = "Each record carries your Claude Code sign-in email, when the first mate's computer has one.";
 "settingsUsageConnectionHeaderKept" = "Kept in Secrets · type to replace";
 "settingsUsageConnectionHeaderName" = "Header name";
 "settingsUsageConnectionHeaderValue" = "Header value";

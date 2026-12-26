@@ -93,7 +93,7 @@ export type CustomKept = { key?: string; headers?: Record<string, string> };
 /** Secrets, as this owner reads the values it keeps there. */
 export type CustomKeptValues = {
   /** The value, or undefined while Secrets cannot give it. */
-  read(ref: string, of: { label: string; baseUrl: string }): Promise<string | undefined>;
+  read(ref: string, of: { accountId: string; baseUrl: string }): Promise<string | undefined>;
   forget(ref: string): void;
 };
 /** What a give reads of a saved connection, none of it secret. */
@@ -113,6 +113,11 @@ type Draft = Stored & {
   failures: Map<string, CustomApiError>;
   /** The models whose check is in flight; several run at once (`runCustomChecks`). */
   checking: Set<string>;
+  /**
+   * Made for a kept secret the captain allowed (`draftWith`): its save cannot
+   * ask them to stop the crew first, so it lands beside a running request.
+   */
+  given?: true;
   /**
    * The reasoning levels this draft's last reading of the server's list named,
    * by model: what Find tries on a level field. A model the list did not name,
@@ -618,6 +623,8 @@ export class CustomApiAccountOwner {
   /** A draft of a saved connection with one value given: its key, or its secret header of this name. */
   async draftWith(
     accountId: string,
+    /** Its name now: a rename changes the account's alone, and a save writes the draft's over it. */
+    label: string,
     header: string | undefined,
     value: string,
   ): Promise<CustomApiView> {
@@ -626,7 +633,7 @@ export class CustomApiAccountOwner {
       const { input } = live.stored;
       // Blank values carry over the saved ones, where each is kept with them.
       const headers = input.headers.map((one) => (one.secret ? { ...one, value: "" } : one));
-      const replacing = { ...input, headers, replaceAccountId: accountId };
+      const replacing = { ...input, label, headers, replaceAccountId: accountId };
       if (header === undefined) return { ...replacing, key: value, noKey: false };
       const at = headers.findIndex((one) => one.name.toLowerCase() === header.toLowerCase());
       const given = { name: headers[at]?.name ?? header, value, secret: true };
@@ -637,7 +644,9 @@ export class CustomApiAccountOwner {
       };
     };
     await this.unlockCarried(live, drafted());
-    return this.prepare(drafted());
+    const view = this.prepare(drafted());
+    if (view.draftId) this.requireDraft(view.draftId).given = true;
+    return view;
   }
 
   /** Checks every model of a draft, as Save does; throws the first failure. */
@@ -680,7 +689,7 @@ export class CustomApiAccountOwner {
     if (paused && draft.input.replaceAccountId)
       throw new Error("A paused candidate cannot replace a working connection.");
     const old = this.live.get(ref.accountId);
-    if (old?.active)
+    if (old?.active && !draft.given)
       throw new Error(
         "Wait for this connection's requests to finish before applying a replacement.",
       );
@@ -695,9 +704,9 @@ export class CustomApiAccountOwner {
     };
     this.write(ref, stored);
     if (old) {
-      // Apply only at the idle boundary checked by the vault's caller. Keep
-      // existing runtime closures alive; their next request reads this owner.
-      old.transport?.close();
+      // Keep existing runtime closures alive; their next request reads this owner.
+      // A request still running, which only a given value saves beside, ends on the one it began with.
+      if (!old.active) old.transport?.close();
       old.transport = undefined;
       old.tokenCommandFailed = undefined;
       old.stored.input.key = "";
@@ -816,9 +825,13 @@ export class CustomApiAccountOwner {
       const { kept, input } = live.stored;
       const began = live.replacements;
       const read = async (ref: string) => {
-        const value = await this.keptValues?.read(ref, input);
-        if (!value) throw new CustomKeyUnread();
-        return value;
+        const value = await this.keptValues?.read(ref, {
+          accountId: live.ref.accountId,
+          baseUrl: input.baseUrl,
+        });
+        // Saved again while it was read, which can forget this entry: the loop reads the new one.
+        if (!value && live.replacements === began) throw new CustomKeyUnread();
+        return value ?? "";
       };
       const key = kept?.key ? await read(kept.key) : undefined;
       const headers = new Map<string, string>();

@@ -5785,6 +5785,7 @@
 "secretsGiveKeep" = "Kết nối giữ bản sao riêng cho đến khi bạn gỡ kết nối.";
 "secretsGiveNoAllow" = "Không thấy Cho phép ở đây? Hãy nhấn nút đó trong Infinitary trên máy tính của thuyền phó, hoặc cập nhật Infinitary trên máy tính này.";
 "secretsGiveNoAllowUpdate" = "Không thấy Cho phép ở đây? Hãy cập nhật Infinitary trên máy tính này.";
+"secretsGiveOnceAllowed" = "Sau khi cho phép";
 "secretsGivePlaceFailed" = "%1$@ không nhận %2$@: nó bị từ chối ở đó hoặc không thử được, hoặc có gì đó đã thay đổi trước. Chưa cấp gì cả, và mọi thứ vẫn hoạt động như trước.";
 "secretsGivePlaceKeep" = "Infinitary thử bí mật ở đó trước và chỉ giữ bản sao nếu nó hoạt động. Bản sao ở lại cho đến khi bạn gỡ nó trong Cài đặt.";
 "secretsGivePlaceReplacesValue" = "%1$@ đang dùng";
@@ -6379,6 +6380,7 @@
 "settingsDecisionsDisclosureChoice" = "Lựa chọn của bạn";
 "settingsDecisionsDisclosureCost" = "Chi phí";
 "settingsDecisionsDisclosureShared" = "Dữ liệu được chia sẻ";
+"settingsDecisionsGivenAnswers" = "Từ giờ %1$@ trả lời các quyết định của bạn, thay cho lựa chọn hiện tại.";
 "settingsDecisionsGoogleChoice" = "Tắt bất kỳ mục dùng nào trong danh sách Quyết định, hoặc gỡ bỏ %1$@.";
 "settingsDecisionsGoogleCost" = "Khóa gói miễn phí không tốn phí và Google đặt giới hạn cho nó. Khóa có tính phí trả $%2$@ cho mỗi triệu token đầu vào. Nếu %1$@ không thể trả lời, các mô hình của bạn sẽ trả lời thay.";
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) trả lời các câu hỏi quyết định của Infinitary, giống như các mô hình khác của bạn. Câu hỏi có thể bao gồm chi tiết tác vụ, phản hồi của bạn, cuộc trò chuyện gần đó và mã nguồn. Với khóa gói miễn phí, Google có thể dùng nội dung được gửi để cải thiện sản phẩm của họ, và con người có thể đọc nó.";
@@ -8534,6 +8536,7 @@
 "settingsUsageConnectionEdit" = "Sửa";
 "settingsUsageConnectionEmailLine" = "Mỗi mục ghi kèm email đăng nhập Claude Code của bạn nếu máy tính này có, để chế độ xem theo từng người tính đúng phần việc của bạn.";
 "settingsUsageConnectionFailed" = "Không thể lưu kết nối. Vui lòng thử lại.";
+"settingsUsageConnectionGivenEmail" = "Mỗi mục ghi kèm email đăng nhập Claude Code của bạn nếu máy tính của thuyền phó có.";
 "settingsUsageConnectionHeaderKept" = "Lưu trong Bí mật · nhập để thay thế";
 "settingsUsageConnectionHeaderName" = "Tên tiêu đề (header)";
 "settingsUsageConnectionHeaderValue" = "Giá trị tiêu đề (header)";

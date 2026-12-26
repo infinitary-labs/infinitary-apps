@@ -6499,6 +6499,7 @@
     <string name="secretsGiveKeep">接続を削除するまで、接続は自分用のコピーを保持します。</string>
     <string name="secretsGiveNoAllow">ここに「許可」が表示されませんか？一等航海士のコンピュータの Infinitary で押すか、このコンピュータの Infinitary を更新してください。</string>
     <string name="secretsGiveNoAllowUpdate">ここに「許可」が表示されませんか？このコンピュータの Infinitary を更新してください。</string>
+    <string name="secretsGiveOnceAllowed">許可すると</string>
     <string name="secretsGivePlaceFailed">%1$s は %2$s を受け付けませんでした。そこで拒否されたか、試せなかったか、その前に何かが変わりました。何も渡しておらず、これまでどおり動作します。</string>
     <string name="secretsGivePlaceKeep">Infinitary はまずそこでシークレットを試し、使えた場合だけコピーを保持します。コピーは設定で削除するまで残ります。</string>
     <string name="secretsGivePlaceReplacesValue">現在使っている%1$s</string>
@@ -7141,6 +7142,7 @@
     <string name="settingsDecisionsDisclosureChoice">あなたの選択</string>
     <string name="settingsDecisionsDisclosureCost">費用</string>
     <string name="settingsDecisionsDisclosureShared">共有される内容</string>
+    <string name="settingsDecisionsGivenAnswers">今後は、現在の選択に代わって %1$s が判断に応答します。</string>
     <string name="settingsDecisionsGoogleChoice">判断の一覧で用途をオフにするか、%1$s を削除してください。</string>
     <string name="settingsDecisionsGoogleCost">無料枠のキーは無料で、Google が上限を設けています。課金設定のあるキーは入力100万トークンあたり $%2$s です。%1$s が答えられないときは、自分のモデルが代わりに答えます。</string>
     <string name="settingsDecisionsGoogleShared">%1$s（%2$s）は、ほかのモデルと同じように Infinitary の判断の質問に答えます。質問にはタスクの詳細、あなたの返信、周辺の会話、コードが含まれることがあります。無料枠のキーでは、Google が送られた内容を製品の改善に使うことがあり、人が読むこともあります。</string>
@@ -9452,6 +9454,7 @@
     <string name="settingsUsageConnectionEdit">編集</string>
     <string name="settingsUsageConnectionEmailLine">このコンピュータに Claude Code のサインインがあれば、各記録にそのメールアドレスが含まれ、人ごとの表示であなたの作業が数えられます。</string>
     <string name="settingsUsageConnectionFailed">接続を保存できませんでした。もう一度お試しください。</string>
+    <string name="settingsUsageConnectionGivenEmail">一等航海士のコンピュータに Claude Code のサインインがあれば、各記録にそのメールアドレスが含まれます。</string>
     <string name="settingsUsageConnectionHeaderKept">シークレットに保管済み・入力すると置き換え</string>
     <string name="settingsUsageConnectionHeaderName">ヘッダー名</string>
     <string name="settingsUsageConnectionHeaderValue">ヘッダーの値</string>

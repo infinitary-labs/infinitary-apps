@@ -1,6 +1,5 @@
 import { mkdir } from "node:fs/promises";
-import { type DecisionModelCatalogRow, decisionConsent } from "@shared/decisions";
-import { DECISION_FIRST_APPROVAL_VERSION } from "@shared/decisionUses";
+import type { DecisionModelCatalogRow } from "@shared/decisions";
 import { OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
 import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
@@ -110,15 +109,8 @@ export function startHomeDecisions(options: {
     endpoint: (row) => nativeEndpoints[row.id] ?? row.endpoint,
     gives: {
       create: createNative,
-      on: (id) => {
-        const egress = settings.getDecisions().egress[id];
-        return (
-          egress?.enabled === true &&
-          (egress.consentedVersion ?? -1) >= DECISION_FIRST_APPROVAL_VERSION
-        );
-      },
-      shares: (row) => decisionConsent(row)[0],
-      given: (id) => decisions.keyGiven(id),
+      on: (id) => decisions.approved(id),
+      turnedOn: (id) => decisions.turnedOn(id),
       replaced: (id) => decisions.keyReplaced(id),
     },
   });

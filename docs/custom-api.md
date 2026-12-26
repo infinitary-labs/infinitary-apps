@@ -444,6 +444,9 @@ A new connection's models take the token limits its server's list states; the gi
 It runs the check Save runs, with every model of the connection, and saves only when each passes.
 A connection whose key comes from a token command, or that waits to be approved again, takes none, and one that follows another computer's settings takes no new header.
 
+A give keeps the connection's current name and does not wait for the crew.
+A request that is running ends on the key it began with, and the next one sends the new key.
+
 The value is a hidden Secrets entry of the `custom-api` consumer, which `custom-auth.json` names under `kept` and never holds.
 The `custom-api` broker reads it into the account owner's memory when the connection is first used, with no question, and it is sent as a typed one is.
 Replace on the kept secret drops the value in memory, so the next request reads the new one; removing the connection, or typing another value in the form, forgets the entry.

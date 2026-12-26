@@ -46,8 +46,10 @@ export function startCustomApiKeys(deps: CustomApiKeysDeps): void {
   keys.registerBroker(broker(deps, reading));
   keys.registerPlace?.(place(deps));
   custom.keepValuesIn({
-    async read(ref, { label, baseUrl }) {
+    async read(ref, { accountId, baseUrl }) {
       const call = randomUUID();
+      const label =
+        deps.accounts().find((account) => account.id === accountId)?.label ?? new URL(baseUrl).host;
       reading.set(call, { ref, label, baseUrl });
       try {
         const used = await keys.use({
@@ -172,7 +174,7 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
       ],
       at: () => ({ id, name: label(id) ?? null, facts: { ...custom.keyFacts(id) } }),
       async give({ value, keep }) {
-        const draft = await custom.draftWith(id, headerName, value.toString("utf8"));
+        const draft = await custom.draftWith(id, name, headerName, value.toString("utf8"));
         await check(draft.draftId, headerName, () =>
           keep(m.settingsCustomApiKeptLabel({ name }), CUSTOM_API_CONSUMER),
         );

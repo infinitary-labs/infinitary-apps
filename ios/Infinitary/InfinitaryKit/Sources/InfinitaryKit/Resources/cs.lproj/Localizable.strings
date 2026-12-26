@@ -5785,6 +5785,7 @@
 "secretsGiveKeep" = "Připojení si ponechá vlastní kopii, dokud ho neodeberete.";
 "secretsGiveNoAllow" = "Nevidíte tu Povolit? Stiskněte ho v aplikaci Infinitary na počítači prvního důstojníka, nebo aktualizujte aplikaci Infinitary na tomto počítači.";
 "secretsGiveNoAllowUpdate" = "Nevidíte tu Povolit? Aktualizujte aplikaci Infinitary na tomto počítači.";
+"secretsGiveOnceAllowed" = "Po povolení";
 "secretsGivePlaceFailed" = "%1$@ údaj %2$@ nepřijalo: bylo to tam odmítnuto, nešlo to vyzkoušet, nebo se mezitím něco změnilo. Nic se nepředalo a vše funguje jako dřív.";
 "secretsGivePlaceKeep" = "Infinitary tam tajný údaj nejdřív vyzkouší a kopii si nechá, jen když funguje. Kopie zůstane, dokud ji neodeberete v Nastavení.";
 "secretsGivePlaceReplacesValue" = "%1$@, co se používá teď";
@@ -6379,6 +6380,7 @@
 "settingsDecisionsDisclosureChoice" = "Vaše volba";
 "settingsDecisionsDisclosureCost" = "Náklady";
 "settingsDecisionsDisclosureShared" = "Sdíleno";
+"settingsDecisionsGivenAnswers" = "Na rozhodnutí bude odteď odpovídat %1$@ místo vaší současné volby.";
 "settingsDecisionsGoogleChoice" = "Vypněte kterékoli použití v seznamu Rozhodnutí, nebo odeberte model %1$@.";
 "settingsDecisionsGoogleCost" = "Klíč v bezplatné úrovni nic nestojí a Google u něj omezuje využití. Klíč s fakturací platí %2$@ $ za milion vstupních tokenů. Pokud model %1$@ nemůže odpovědět, odpovídají místo něj vaše vlastní modely.";
 "settingsDecisionsGoogleShared" = "Model %1$@ (%2$@) odpovídá na rozhodovací otázky aplikace Infinitary, stejně jako vaše ostatní modely. Otázky mohou obsahovat podrobnosti úkolů, vaše odpovědi, okolní konverzaci a kód. U klíče v bezplatné úrovni může Google odeslaná data používat ke zlepšování svých produktů a mohou je číst lidé.";
@@ -8534,6 +8536,7 @@
 "settingsUsageConnectionEdit" = "Upravit";
 "settingsUsageConnectionEmailLine" = "Každá položka nese e-mail vašeho přihlášení do Claude Code, pokud ho tento počítač má, aby přehled po jednotlivých lidech započítal vaši práci.";
 "settingsUsageConnectionFailed" = "Připojení se nepodařilo uložit. Zkuste to prosím znovu.";
+"settingsUsageConnectionGivenEmail" = "Každá položka nese e-mail vašeho přihlášení do Claude Code, pokud ho počítač prvního důstojníka má.";
 "settingsUsageConnectionHeaderKept" = "Uloženo v Tajných údajích · pro nahrazení pište";
 "settingsUsageConnectionHeaderName" = "Název hlavičky";
 "settingsUsageConnectionHeaderValue" = "Hodnota hlavičky";

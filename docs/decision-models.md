@@ -137,7 +137,9 @@ Six rules, from design section 6.
    A fresh install makes zero requests, which `tests/e2e/decision-models.spec.ts` asserts.
 3. **The user's own key, nowhere else.**
    It is typed in Settings, or given from Secrets with one Allow (`docs/secrets.md`, "The other places a key goes").
-   A given key first answers a test question, then turns the model on as typing it does.
+   A given key first answers a test question.
+   A model's first one then turns it on and makes it the model that answers, as Turn on does, and the card shows the three rows below and the pick.
+   A later one changes only the key.
    Either is kept in Secrets as a hidden entry of the `decision-models` consumer (`decisionKeys.ts`; `docs/secrets.md`, "App sign-ins"), which the `decision-keys` setting names by reference only.
    It is never in a log, argv, a feed line or a card, and never read from `TYPESAFE_API_KEY` or any ambient config - the same rule that keeps the app out of `~/.pi`.
    Each decision spends it through the `decision-models` broker, which applies it inside Secrets to one request to that model's own address and asks nothing: turning the model on with its key was the person's consent, as signing in is to a sign-in's use, and Secrets' Use history lists each of the newest ten decisions and counts older ones by day (`docs/secrets.md`, "History").

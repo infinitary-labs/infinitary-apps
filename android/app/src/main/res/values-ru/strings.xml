@@ -7210,6 +7210,7 @@
     <string name="secretsGiveKeep">Подключение хранит собственную копию, пока вы его не удалите.</string>
     <string name="secretsGiveNoAllow">Здесь нет кнопки «Разрешить»? Нажмите её в Infinitary на компьютере старпома или обновите Infinitary на этом компьютере.</string>
     <string name="secretsGiveNoAllowUpdate">Здесь нет кнопки «Разрешить»? Обновите Infinitary на этом компьютере.</string>
+    <string name="secretsGiveOnceAllowed">После разрешения</string>
     <string name="secretsGivePlaceFailed">%1$s не принимает секрет %2$s: там его отклонили, не удалось проверить или до этого что-то изменилось. Ничего не передано, и всё работает как раньше.</string>
     <string name="secretsGivePlaceKeep">Infinitary сначала пробует секрет там и хранит копию, только если он подошёл. Копия остаётся, пока вы не удалите её в Настройках.</string>
     <string name="secretsGivePlaceReplacesValue">Сейчас используется: %1$s</string>
@@ -7900,6 +7901,7 @@
     <string name="settingsDecisionsDisclosureChoice">Ваш выбор</string>
     <string name="settingsDecisionsDisclosureCost">Стоимость</string>
     <string name="settingsDecisionsDisclosureShared">Что передаётся</string>
+    <string name="settingsDecisionsGivenAnswers">Теперь на ваши решения отвечает %1$s вместо текущего выбора.</string>
     <string name="settingsDecisionsGoogleChoice">Выключите любое применение в списке «Решения» или удалите %1$s.</string>
     <string name="settingsDecisionsGoogleCost">Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается $%2$s за миллион входных токенов. Если %1$s не может ответить, отвечают ваши собственные модели.</string>
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.</string>
@@ -10367,6 +10369,7 @@
     <string name="settingsUsageConnectionEdit">Изменить</string>
     <string name="settingsUsageConnectionEmailLine">Каждая запись содержит адрес электронной почты, с которым вы вошли в Claude Code, если он есть на этом компьютере, чтобы в разбивке по людям учитывалась ваша работа.</string>
     <string name="settingsUsageConnectionFailed">Не удалось сохранить подключение. Попробуйте ещё раз.</string>
+    <string name="settingsUsageConnectionGivenEmail">Каждая запись содержит адрес электронной почты, с которым вы вошли в Claude Code, если он есть на компьютере старпома.</string>
     <string name="settingsUsageConnectionHeaderKept">Хранится в Секретах · введите, чтобы заменить</string>
     <string name="settingsUsageConnectionHeaderName">Имя заголовка</string>
     <string name="settingsUsageConnectionHeaderValue">Значение заголовка</string>

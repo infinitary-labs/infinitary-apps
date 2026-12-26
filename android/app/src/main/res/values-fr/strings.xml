@@ -6973,6 +6973,7 @@
     <string name="secretsGiveKeep">La connexion garde sa propre copie jusqu’à ce que vous supprimiez la connexion.</string>
     <string name="secretsGiveNoAllow">Pas de bouton Autoriser ici ? Appuyez dessus dans Infinitary sur l’ordinateur du second, ou mettez Infinitary à jour sur celui-ci.</string>
     <string name="secretsGiveNoAllowUpdate">Pas de bouton Autoriser ici ? Mettez Infinitary à jour sur cet ordinateur.</string>
+    <string name="secretsGiveOnceAllowed">Une fois autorisé</string>
     <string name="secretsGivePlaceFailed">%1$s n’a pas accepté %2$s : il y a été refusé ou n’a pas pu être essayé, ou quelque chose a changé entre-temps. Rien n’a été donné, et tout fonctionne comme avant.</string>
     <string name="secretsGivePlaceKeep">Infinitary essaie d’abord le secret là-bas et n’en garde une copie que s’il fonctionne. La copie reste jusqu’à ce que vous la retiriez dans Réglages.</string>
     <string name="secretsGivePlaceReplacesValue">Utilisé aujourd’hui : %1$s</string>
@@ -7647,6 +7648,7 @@
     <string name="settingsDecisionsDisclosureChoice">Votre choix</string>
     <string name="settingsDecisionsDisclosureCost">Coût</string>
     <string name="settingsDecisionsDisclosureShared">Partagé</string>
+    <string name="settingsDecisionsGivenAnswers">%1$s répond désormais à vos décisions, à la place de votre choix actuel.</string>
     <string name="settingsDecisionsGoogleChoice">Désactivez n’importe quel usage dans la liste Décisions, ou retirez %1$s.</string>
     <string name="settingsDecisionsGoogleCost">Une clé de l’offre gratuite ne coûte rien et Google la plafonne. Une clé facturée paie $%2$s par million de jetons en entrée. Si %1$s ne peut pas répondre, vos propres modèles répondent à sa place.</string>
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.</string>
@@ -10062,6 +10064,7 @@
     <string name="settingsUsageConnectionEdit">Modifier</string>
     <string name="settingsUsageConnectionEmailLine">Chaque enregistrement porte l’adresse e-mail de votre connexion à Claude Code, si cet ordinateur en a une, pour qu’une vue par personne compte votre travail.</string>
     <string name="settingsUsageConnectionFailed">Impossible d’enregistrer la connexion. Veuillez réessayer.</string>
+    <string name="settingsUsageConnectionGivenEmail">Chaque enregistrement porte l’adresse e-mail de votre connexion à Claude Code, si l’ordinateur du second en a une.</string>
     <string name="settingsUsageConnectionHeaderKept">Gardé dans Secrets · saisissez pour le remplacer</string>
     <string name="settingsUsageConnectionHeaderName">Nom de l’en-tête</string>
     <string name="settingsUsageConnectionHeaderValue">Valeur de l’en-tête</string>

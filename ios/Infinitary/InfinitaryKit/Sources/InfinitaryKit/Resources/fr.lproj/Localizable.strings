@@ -5785,6 +5785,7 @@
 "secretsGiveKeep" = "La connexion garde sa propre copie jusqu’à ce que vous supprimiez la connexion.";
 "secretsGiveNoAllow" = "Pas de bouton Autoriser ici ? Appuyez dessus dans Infinitary sur l’ordinateur du second, ou mettez Infinitary à jour sur celui-ci.";
 "secretsGiveNoAllowUpdate" = "Pas de bouton Autoriser ici ? Mettez Infinitary à jour sur cet ordinateur.";
+"secretsGiveOnceAllowed" = "Une fois autorisé";
 "secretsGivePlaceFailed" = "%1$@ n’a pas accepté %2$@ : il y a été refusé ou n’a pas pu être essayé, ou quelque chose a changé entre-temps. Rien n’a été donné, et tout fonctionne comme avant.";
 "secretsGivePlaceKeep" = "Infinitary essaie d’abord le secret là-bas et n’en garde une copie que s’il fonctionne. La copie reste jusqu’à ce que vous la retiriez dans Réglages.";
 "secretsGivePlaceReplacesValue" = "Utilisé aujourd’hui : %1$@";
@@ -6379,6 +6380,7 @@
 "settingsDecisionsDisclosureChoice" = "Votre choix";
 "settingsDecisionsDisclosureCost" = "Coût";
 "settingsDecisionsDisclosureShared" = "Partagé";
+"settingsDecisionsGivenAnswers" = "%1$@ répond désormais à vos décisions, à la place de votre choix actuel.";
 "settingsDecisionsGoogleChoice" = "Désactivez n’importe quel usage dans la liste Décisions, ou retirez %1$@.";
 "settingsDecisionsGoogleCost" = "Une clé de l’offre gratuite ne coûte rien et Google la plafonne. Une clé facturée paie $%2$@ par million de jetons en entrée. Si %1$@ ne peut pas répondre, vos propres modèles répondent à sa place.";
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) répond aux questions de décision d’Infinitary, comme vos autres modèles. Les questions peuvent inclure les détails des tâches, vos réponses, la conversation autour et du code. Avec une clé de l’offre gratuite, Google peut utiliser ce qui est envoyé pour améliorer ses produits, et des personnes peuvent le lire.";
@@ -8534,6 +8536,7 @@
 "settingsUsageConnectionEdit" = "Modifier";
 "settingsUsageConnectionEmailLine" = "Chaque enregistrement porte l’adresse e-mail de votre connexion à Claude Code, si cet ordinateur en a une, pour qu’une vue par personne compte votre travail.";
 "settingsUsageConnectionFailed" = "Impossible d’enregistrer la connexion. Veuillez réessayer.";
+"settingsUsageConnectionGivenEmail" = "Chaque enregistrement porte l’adresse e-mail de votre connexion à Claude Code, si l’ordinateur du second en a une.";
 "settingsUsageConnectionHeaderKept" = "Gardé dans Secrets · saisissez pour le remplacer";
 "settingsUsageConnectionHeaderName" = "Nom de l’en-tête";
 "settingsUsageConnectionHeaderValue" = "Valeur de l’en-tête";

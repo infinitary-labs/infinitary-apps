@@ -6499,6 +6499,7 @@
     <string name="secretsGiveKeep">该连接会保留自己的副本，直到你移除该连接。</string>
     <string name="secretsGiveNoAllow">这里没有“允许”？请在大副所在电脑上的 Infinitary 中按下，或在这台电脑上更新 Infinitary。</string>
     <string name="secretsGiveNoAllowUpdate">这里没有“允许”？请在这台电脑上更新 Infinitary。</string>
+    <string name="secretsGiveOnceAllowed">允许后</string>
     <string name="secretsGivePlaceFailed">%1$s 未接受 %2$s：它在那里被拒绝或无法试用，或在此之前有内容发生了变化。没有交出任何内容，一切仍照常工作。</string>
     <string name="secretsGivePlaceKeep">Infinitary 会先在那里试用此机密，只有可用时才保留副本。副本会一直保留，直到你在设置中移除它。</string>
     <string name="secretsGivePlaceReplacesValue">目前使用的 %1$s</string>
@@ -7141,6 +7142,7 @@
     <string name="settingsDecisionsDisclosureChoice">你的选择</string>
     <string name="settingsDecisionsDisclosureCost">费用</string>
     <string name="settingsDecisionsDisclosureShared">共享内容</string>
+    <string name="settingsDecisionsGivenAnswers">从现在起由 %1$s 回答你的决定，取代你当前的选择。</string>
     <string name="settingsDecisionsGoogleChoice">在决定列表中关闭任一用途，或移除 %1$s。</string>
     <string name="settingsDecisionsGoogleCost">免费层级的密钥不收费，Google 设有上限。计费密钥按每百万输入 token $%2$s 付费。如果 %1$s 无法回答，由你自己的模型回答。</string>
     <string name="settingsDecisionsGoogleShared">%1$s（%2$s）像你的其他模型一样回答 Infinitary 的决定问题。问题可能包含任务详情、你的回复、附近的对话和代码。使用免费层级的密钥时，Google 可能会用所发送的内容改进其产品，也可能有人阅读。</string>
@@ -9452,6 +9454,7 @@
     <string name="settingsUsageConnectionEdit">编辑</string>
     <string name="settingsUsageConnectionEmailLine">如果这台电脑登录了 Claude Code，每条记录都会带上该登录的邮箱，让按人查看的视图计入你的工作。</string>
     <string name="settingsUsageConnectionFailed">无法保存连接。请再试一次。</string>
+    <string name="settingsUsageConnectionGivenEmail">如果大副所在电脑登录了 Claude Code，每条记录都会带上该登录的邮箱。</string>
     <string name="settingsUsageConnectionHeaderKept">已保存在机密中 · 输入以替换</string>
     <string name="settingsUsageConnectionHeaderName">请求头名称</string>
     <string name="settingsUsageConnectionHeaderValue">请求头值</string>

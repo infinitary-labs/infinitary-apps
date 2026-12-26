@@ -7210,6 +7210,7 @@
     <string name="secretsGiveKeep">Připojení si ponechá vlastní kopii, dokud ho neodeberete.</string>
     <string name="secretsGiveNoAllow">Nevidíte tu Povolit? Stiskněte ho v aplikaci Infinitary na počítači prvního důstojníka, nebo aktualizujte aplikaci Infinitary na tomto počítači.</string>
     <string name="secretsGiveNoAllowUpdate">Nevidíte tu Povolit? Aktualizujte aplikaci Infinitary na tomto počítači.</string>
+    <string name="secretsGiveOnceAllowed">Po povolení</string>
     <string name="secretsGivePlaceFailed">%1$s údaj %2$s nepřijalo: bylo to tam odmítnuto, nešlo to vyzkoušet, nebo se mezitím něco změnilo. Nic se nepředalo a vše funguje jako dřív.</string>
     <string name="secretsGivePlaceKeep">Infinitary tam tajný údaj nejdřív vyzkouší a kopii si nechá, jen když funguje. Kopie zůstane, dokud ji neodeberete v Nastavení.</string>
     <string name="secretsGivePlaceReplacesValue">%1$s, co se používá teď</string>
@@ -7900,6 +7901,7 @@
     <string name="settingsDecisionsDisclosureChoice">Vaše volba</string>
     <string name="settingsDecisionsDisclosureCost">Náklady</string>
     <string name="settingsDecisionsDisclosureShared">Sdíleno</string>
+    <string name="settingsDecisionsGivenAnswers">Na rozhodnutí bude odteď odpovídat %1$s místo vaší současné volby.</string>
     <string name="settingsDecisionsGoogleChoice">Vypněte kterékoli použití v seznamu Rozhodnutí, nebo odeberte model %1$s.</string>
     <string name="settingsDecisionsGoogleCost">Klíč v bezplatné úrovni nic nestojí a Google u něj omezuje využití. Klíč s fakturací platí %2$s $ za milion vstupních tokenů. Pokud model %1$s nemůže odpovědět, odpovídají místo něj vaše vlastní modely.</string>
     <string name="settingsDecisionsGoogleShared">Model %1$s (%2$s) odpovídá na rozhodovací otázky aplikace Infinitary, stejně jako vaše ostatní modely. Otázky mohou obsahovat podrobnosti úkolů, vaše odpovědi, okolní konverzaci a kód. U klíče v bezplatné úrovni může Google odeslaná data používat ke zlepšování svých produktů a mohou je číst lidé.</string>
@@ -10367,6 +10369,7 @@
     <string name="settingsUsageConnectionEdit">Upravit</string>
     <string name="settingsUsageConnectionEmailLine">Každá položka nese e-mail vašeho přihlášení do Claude Code, pokud ho tento počítač má, aby přehled po jednotlivých lidech započítal vaši práci.</string>
     <string name="settingsUsageConnectionFailed">Připojení se nepodařilo uložit. Zkuste to prosím znovu.</string>
+    <string name="settingsUsageConnectionGivenEmail">Každá položka nese e-mail vašeho přihlášení do Claude Code, pokud ho počítač prvního důstojníka má.</string>
     <string name="settingsUsageConnectionHeaderKept">Uloženo v Tajných údajích · pro nahrazení pište</string>
     <string name="settingsUsageConnectionHeaderName">Název hlavičky</string>
     <string name="settingsUsageConnectionHeaderValue">Hodnota hlavičky</string>

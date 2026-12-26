@@ -5785,6 +5785,7 @@
 "secretsGiveKeep" = "Подключение хранит собственную копию, пока вы его не удалите.";
 "secretsGiveNoAllow" = "Здесь нет кнопки «Разрешить»? Нажмите её в Infinitary на компьютере старпома или обновите Infinitary на этом компьютере.";
 "secretsGiveNoAllowUpdate" = "Здесь нет кнопки «Разрешить»? Обновите Infinitary на этом компьютере.";
+"secretsGiveOnceAllowed" = "После разрешения";
 "secretsGivePlaceFailed" = "%1$@ не принимает секрет %2$@: там его отклонили, не удалось проверить или до этого что-то изменилось. Ничего не передано, и всё работает как раньше.";
 "secretsGivePlaceKeep" = "Infinitary сначала пробует секрет там и хранит копию, только если он подошёл. Копия остаётся, пока вы не удалите её в Настройках.";
 "secretsGivePlaceReplacesValue" = "Сейчас используется: %1$@";
@@ -6379,6 +6380,7 @@
 "settingsDecisionsDisclosureChoice" = "Ваш выбор";
 "settingsDecisionsDisclosureCost" = "Стоимость";
 "settingsDecisionsDisclosureShared" = "Что передаётся";
+"settingsDecisionsGivenAnswers" = "Теперь на ваши решения отвечает %1$@ вместо текущего выбора.";
 "settingsDecisionsGoogleChoice" = "Выключите любое применение в списке «Решения» или удалите %1$@.";
 "settingsDecisionsGoogleCost" = "Ключ бесплатного уровня ничего не стоит, и Google ограничивает его. За платный ключ списывается $%2$@ за миллион входных токенов. Если %1$@ не может ответить, отвечают ваши собственные модели.";
 "settingsDecisionsGoogleShared" = "%1$@ (%2$@) отвечает на вопросы Infinitary о решениях, как и ваши другие модели. Вопросы могут включать детали задач, ваши ответы, соседнюю переписку и код. С ключом бесплатного уровня Google может использовать отправленное для улучшения своих продуктов, и люди могут это читать.";
@@ -8534,6 +8536,7 @@
 "settingsUsageConnectionEdit" = "Изменить";
 "settingsUsageConnectionEmailLine" = "Каждая запись содержит адрес электронной почты, с которым вы вошли в Claude Code, если он есть на этом компьютере, чтобы в разбивке по людям учитывалась ваша работа.";
 "settingsUsageConnectionFailed" = "Не удалось сохранить подключение. Попробуйте ещё раз.";
+"settingsUsageConnectionGivenEmail" = "Каждая запись содержит адрес электронной почты, с которым вы вошли в Claude Code, если он есть на компьютере старпома.";
 "settingsUsageConnectionHeaderKept" = "Хранится в Секретах · введите, чтобы заменить";
 "settingsUsageConnectionHeaderName" = "Имя заголовка";
 "settingsUsageConnectionHeaderValue" = "Значение заголовка";

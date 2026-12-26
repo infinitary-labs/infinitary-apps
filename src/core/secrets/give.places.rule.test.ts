@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { searchKeys } from "../search/searchKeys";
 import { USAGE_CONNECTION_FILE, usageConnection } from "../usageReport/usageConnection";
 import type { SecretGiveRequest } from "./give";
-import { type Home, home, TASK } from "./givePlacesTestKit";
+import { type GiveHome, home, TASK } from "./givePlacesTestKit";
 import type { Fixture } from "./settingsTestKit";
 
 /**
@@ -21,9 +21,10 @@ import type { Fixture } from "./settingsTestKit";
  * Allow was pressed, and no card, answer, view or saved setting holds its
  * value.
  *
- * Bound: two gives waiting at once, the first one of each place and the second
- * every other over two secrets and four fields (two headers of one connection and
- * two services of one place), so each way a pair can share them; one of five
+ * Bound: two of the nine places. Two gives wait at once: the first is one
+ * secret for one field of each place, the second each of the seven others over
+ * two secrets and four fields (two headers of one connection and two services
+ * of one place), so 14 of the 56 ordered pairs; one of five
  * events between the cards and the presses (`EVENTS`, on the first give);
  * every answer to them (none, either alone, both in either order, and Not now
  * to one beside Allow to the other); and every press made a second time.
@@ -108,7 +109,7 @@ afterAll(async () => {
 const save = (connection: ReturnType<typeof usageConnection>, id: string, path = "report") =>
   connection.save({ endpoint: `${origin}/${id}/${path}`, format: "standard", headers: [] });
 
-async function joined(h: Home, id: string) {
+async function joined(h: GiveHome, id: string) {
   const connection = usageConnection({
     file: join(h.root, USAGE_CONNECTION_FILE),
     keys: h.f.settings,
@@ -214,7 +215,7 @@ async function check(
 }
 
 describe("a kept secret reaches only the place and field the pressed card names", () => {
-  it("holds for every pair of waiting gives, every event between and every way of answering them", async () => {
+  it("holds for one first give of each of two places against every other, over five events and seven ways of answering", async () => {
     // One of each place, since an event moves each place's fields its own way.
     const firsts = GIVES.filter(
       ({ secret, field }) => secret === "notes-key" && (field === FIELDS[0] || field === FIELDS[2]),

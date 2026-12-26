@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  type Home,
+  type GiveHome,
   home,
   type Joined,
   placeCases,
@@ -59,10 +59,10 @@ const everyFile = (root: string) =>
     .map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8"))
     .join("\n");
 
-const keepIn = (h: Home, accounts: AccountVault) =>
+const keepIn = (h: GiveHome, accounts: AccountVault) =>
   accounts.keepCustomKeysIn(h.f.settings, (draftId) => accounts.customSave(draftId, false));
 
-async function added(h: Home): Promise<Joined> {
+async function added(h: GiveHome): Promise<Joined> {
   const api = await fixture();
   api.takes(VALUE);
   const world = vault();
@@ -229,6 +229,31 @@ describe("giving a kept secret to a saved custom API connection", () => {
     expect(await turn(world, api)).toBe(true);
     expect(closed).toHaveBeenCalled();
     await vi.waitFor(async () => expect(await h.copies()).toEqual([]));
+  });
+
+  // Intent: INF-17634: a give changes the key alone, so the name the captain chose stays.
+  it("keeps the name the connection was given since it was saved", async () => {
+    const { h, world, account, give } = await saved();
+    world.vault.rename(account.id, "Team gateway");
+    await give();
+    expect(h.heard[0]).toMatchObject({ state: "given", connection: "Team gateway" });
+    expect(world.vault.list().map(({ label }) => label)).toEqual(["Team gateway"]);
+  });
+
+  // Intent: INF-17634's one Allow: the captain cannot be asked to stop the crew first.
+  it("takes the secret while a turn runs, which ends on the key it began with", async () => {
+    const { h, api, world, give } = await saved();
+    const reached = api.hold("work");
+    const running = turn(world, api);
+    await reached;
+    const began = api.requests.at(-1);
+    await give();
+    expect(h.heard[0]?.state).toBe("given");
+    api.release();
+    expect(await running).toBe(true);
+    expect(began?.authorization).toBe("Bearer a-typed-key");
+    expect(await turn(world, api)).toBe(true);
+    expect(api.requests.at(-1)?.authorization).toBe(`Bearer ${VALUE}`);
   });
 
   it("forgets its copy when the connection is removed", async () => {

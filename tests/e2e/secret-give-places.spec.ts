@@ -170,42 +170,54 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
   const lastKey = (stand: { asked: { key: string | undefined; status: number }[] }) =>
     stand.asked.at(-1);
 
-  const search = async (key: string) => {
-    await h.app.evaluate(() =>
-      (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.webSearchKeys.search(
-        "brave",
-        "otters",
+  /** One ordinary use, whose own request carries the key: the give's try and earlier uses do not count. */
+  const spends = async (
+    stand: { asked: { key: string | undefined; status: number }[] },
+    key: string,
+    use: () => Promise<unknown>,
+  ) => {
+    const before = stand.asked.length;
+    await use();
+    const asked = stand.asked.slice(before);
+    expect(asked.length).toBeGreaterThan(0);
+    for (const one of asked) expect(one).toMatchObject({ key, status: 200 });
+  };
+  const search = (key: string) =>
+    spends(brave, key, () =>
+      h.app.evaluate(() =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.webSearchKeys.search(
+          "brave",
+          "otters",
+        ),
       ),
     );
-    expect(lastKey(brave)).toMatchObject({ key, status: 200 });
-  };
-  const decides = async (key: string) => {
-    await h.app.evaluate(() =>
-      (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.decisions.decide(
-        { purpose: "journey", use: "kind" },
-        { facts: { place: "hall" } },
-        {
-          door: {
-            type: "choice",
-            instructions: "Which way?",
-            criteria: { left: "to the door", right: "away" },
-            abstain: "unclear",
-            version: "door1",
+  const decides = (key: string) =>
+    spends(jev, key, () =>
+      h.app.evaluate(() =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.decisions.decide(
+          { purpose: "journey", use: "kind" },
+          { facts: { place: "hall" } },
+          {
+            door: {
+              type: "choice",
+              instructions: "Which way?",
+              criteria: { left: "to the door", right: "away" },
+              abstain: "unclear",
+              version: "door1",
+            },
           },
-        },
-        new AbortController().signal,
+          new AbortController().signal,
+        ),
       ),
     );
-    expect(lastKey(jev)).toMatchObject({ key, status: 200 });
-  };
-  const checksHost = async (key: string) => {
-    await h.app.evaluate(
-      (_electron, host) =>
-        (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.forges.checkNow(host),
-      GITLAB_HOST,
+  const checksHost = (key: string) =>
+    spends(gitlab, key, () =>
+      h.app.evaluate(
+        (_electron, host) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.forges.checkNow(host),
+        GITLAB_HOST,
+      ),
     );
-    expect(lastKey(gitlab)).toMatchObject({ key, status: 200 });
-  };
   // Fetch from server on the saved connection: the form sends blank values, so the kept ones go out.
   const asksGateway = async (key: string, org?: string) => {
     const before = gateway.requests.length;

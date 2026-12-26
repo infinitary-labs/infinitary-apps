@@ -6973,6 +6973,7 @@
     <string name="secretsGiveKeep">A conexão guarda a própria cópia até você remover a conexão.</string>
     <string name="secretsGiveNoAllow">Permitir não aparece aqui? Pressione-o no Infinitary no computador do imediato, ou atualize o Infinitary neste.</string>
     <string name="secretsGiveNoAllowUpdate">Permitir não aparece aqui? Atualize o Infinitary neste computador.</string>
+    <string name="secretsGiveOnceAllowed">Depois de permitir</string>
     <string name="secretsGivePlaceFailed">%1$s não aceitou %2$s: foi recusado ali ou não pôde ser testado, ou algo mudou antes disso. Nada foi dado, e tudo funciona como antes.</string>
     <string name="secretsGivePlaceKeep">O Infinitary testa o segredo ali primeiro e só guarda uma cópia se funcionar. A cópia fica até você removê-la em Ajustes.</string>
     <string name="secretsGivePlaceReplacesValue">Em uso agora: %1$s</string>
@@ -7647,6 +7648,7 @@
     <string name="settingsDecisionsDisclosureChoice">Sua escolha</string>
     <string name="settingsDecisionsDisclosureCost">Custo</string>
     <string name="settingsDecisionsDisclosureShared">Compartilhado</string>
+    <string name="settingsDecisionsGivenAnswers">%1$s passa a responder às suas decisões, no lugar da sua escolha atual.</string>
     <string name="settingsDecisionsGoogleChoice">Desative qualquer uso na lista de Decisões ou remova %1$s.</string>
     <string name="settingsDecisionsGoogleCost">Uma chave do nível gratuito não custa nada e o Google a limita. Uma chave com cobrança paga $%2$s por milhão de tokens de entrada. Se %1$s não puder responder, seus próprios modelos respondem no lugar.</string>
     <string name="settingsDecisionsGoogleShared">%1$s (%2$s) responde às perguntas de decisão do Infinitary, como seus outros modelos. As perguntas podem incluir detalhes de tarefas, suas respostas, a conversa ao redor e código. Com uma chave do nível gratuito, o Google pode usar o que é enviado para melhorar seus produtos, e pessoas podem lê-lo.</string>
@@ -10062,6 +10064,7 @@
     <string name="settingsUsageConnectionEdit">Editar</string>
     <string name="settingsUsageConnectionEmailLine">Cada registro leva o e-mail do seu login no Claude Code, quando este computador tem um, para que uma visão por pessoa conte o seu trabalho.</string>
     <string name="settingsUsageConnectionFailed">Não foi possível salvar a conexão. Tente de novo.</string>
+    <string name="settingsUsageConnectionGivenEmail">Cada registro leva o e-mail do seu login no Claude Code, quando o computador do imediato tem um.</string>
     <string name="settingsUsageConnectionHeaderKept">Guardado em Segredos · digite para substituir</string>
     <string name="settingsUsageConnectionHeaderName">Nome do cabeçalho</string>
     <string name="settingsUsageConnectionHeaderValue">Valor do cabeçalho</string>

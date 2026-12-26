@@ -286,7 +286,7 @@ export async function serveSignIn<Server extends SignedInServer>(
         tokenHosts.push(request.headers.host ?? "");
         const basic = /^Basic (.+)$/.exec(request.headers.authorization ?? "")?.[1];
         const [basicId, basicSecret] = basic
-          ? Buffer.from(basic, "base64").toString("utf8").split(":").map(formDecoded)
+          ? Buffer.from(basic, "base64").toString("utf8").split(":")
           : [];
         const client = basicId ?? body.get("client_id") ?? "";
         const registered = clients.get(client);
@@ -429,9 +429,4 @@ export async function serveSignIn<Server extends SignedInServer>(
     },
   };
   return standIn;
-}
-
-/** RFC 6749, section 2.3.1: each half of a client's Basic credentials is form-encoded. */
-function formDecoded(half: string): string {
-  return decodeURIComponent(half.replaceAll("+", " "));
 }

@@ -447,6 +447,16 @@ const FORMAT_WORDS: Record<SavedConnection["format"], () => string> = {
   "claude-code": m.settingsUsageConnectionReadsClaudeCode,
 };
 
+/** What adding the connection starts sending, as its form says above Save. */
+function sends({ endpoint, format }: SavedConnection): string {
+  const { host } = new URL(endpoint);
+  const usage =
+    format === "claude-code"
+      ? m.settingsUsageConnectionClaudeCode({ host })
+      : m.settingsUsageConnectionStandard({ host });
+  return `${usage} ${m.settingsUsageConnectionGivenEmail()}`;
+}
+
 /**
  * A kept secret given as one of the connection's headers (docs/secrets.md,
  * "The other places a key goes"). With an address it adds the connection;
@@ -537,6 +547,7 @@ function headerPlace(at: {
               details: [
                 { name: m.settingsUsageConnectionAddress(), value: connection.endpoint },
                 { name: m.settingsUsageConnectionReads(), value: FORMAT_WORDS[format.data]() },
+                { name: m.secretsGiveOnceAllowed(), value: sends(connection) },
               ],
             }),
         // A policy that locks it, or any change to what is saved, makes it another target.

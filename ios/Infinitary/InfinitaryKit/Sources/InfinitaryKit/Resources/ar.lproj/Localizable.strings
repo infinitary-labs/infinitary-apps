@@ -5785,6 +5785,7 @@
 "secretsGiveKeep" = "يحتفظ الاتصال بنسخته الخاصة حتى تزيل الاتصال.";
 "secretsGiveNoAllow" = "لا يظهر «سماح» هنا؟ اضغطه في Infinitary على حاسوب نائب القبطان، أو حدِّث Infinitary على هذا الحاسوب.";
 "secretsGiveNoAllowUpdate" = "لا يظهر «سماح» هنا؟ حدِّث Infinitary على هذا الحاسوب.";
+"secretsGiveOnceAllowed" = "بعد السماح";
 "secretsGivePlaceFailed" = "لم يقبل %1$@ %2$@: رُفض هناك أو تعذّرت تجربته، أو تغيّر شيء قبل ذلك. لم يُعطَ أي شيء، وهو يعمل كما كان.";
 "secretsGivePlaceKeep" = "يجرّب Infinitary السر هناك أولًا ولا يحتفظ بنسخة إلا إذا نجح. تبقى النسخة حتى تزيلها من الإعدادات.";
 "secretsGivePlaceReplacesValue" = "%1$@ المستخدم الآن";
@@ -6379,6 +6380,7 @@
 "settingsDecisionsDisclosureChoice" = "اختيارك";
 "settingsDecisionsDisclosureCost" = "التكلفة";
 "settingsDecisionsDisclosureShared" = "ما يُشارَك";
+"settingsDecisionsGivenAnswers" = "يجيب %1$@ عن قراراتك من الآن فصاعدًا، بدلًا من اختيارك الحالي.";
 "settingsDecisionsGoogleChoice" = "أوقف أي استخدام في قائمة القرارات، أو أزل %1$@.";
 "settingsDecisionsGoogleCost" = "المفتاح المجاني لا يكلّف شيئًا وتضع Google حدًّا له. أما المفتاح المفوتر فيدفع $%2$@ لكل مليون رمز إدخال. إذا لم يستطع %1$@ الإجابة، تجيب نماذجك بدلًا منه.";
 "settingsDecisionsGoogleShared" = "يجيب %1$@ (%2$@) عن أسئلة القرارات في Infinitary، مثل نماذجك الأخرى. قد تتضمن الأسئلة تفاصيل المهام وردودك والمحادثة المجاورة والشيفرة. مع مفتاح المستوى المجاني قد تستخدم Google ما يُرسل لتحسين منتجاتها، وقد يقرؤه أشخاص.";
@@ -8534,6 +8536,7 @@
 "settingsUsageConnectionEdit" = "تعديل";
 "settingsUsageConnectionEmailLine" = "يحمل كل سجل بريد تسجيل دخولك إلى Claude Code، إن كان على هذا الحاسوب تسجيل دخول، كي يحسب عرضٌ لكل شخص عملك.";
 "settingsUsageConnectionFailed" = "تعذّر حفظ الاتصال. حاول مرة أخرى.";
+"settingsUsageConnectionGivenEmail" = "يحمل كل سجل بريد تسجيل دخولك إلى Claude Code، إن كان على حاسوب نائب القبطان تسجيل دخول.";
 "settingsUsageConnectionHeaderKept" = "محفوظة في الأسرار · اكتب لاستبدالها";
 "settingsUsageConnectionHeaderName" = "اسم الترويسة";
 "settingsUsageConnectionHeaderValue" = "قيمة الترويسة";

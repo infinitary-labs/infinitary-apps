@@ -185893,6 +185893,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No Allow here? Update Infinitary on this computer.`;
   }
+  function secretsGiveOnceAllowed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد السماح`;
+      case "cs":
+        return `Po povolení`;
+      case "de":
+        return `Nach dem Erlauben`;
+      case "es":
+        return `Al permitirlo`;
+      case "fr":
+        return `Une fois autorisé`;
+      case "ja":
+        return `許可すると`;
+      case "ko":
+        return `허용하면`;
+      case "pl":
+        return `Po zezwoleniu`;
+      case "pt-BR":
+        return `Depois de permitir`;
+      case "ru":
+        return `После разрешения`;
+      case "vi":
+        return `Sau khi cho phép`;
+      case "zh-Hans":
+        return `允许后`;
+      case "zh-Hant":
+        return `允許後`;
+      case "en-XA":
+        return `[Öñçé áļļöŵéð ~~~~]`;
+      case "ar-XB":
+        return `‮Once allowed‬`;
+    }
+    return `Once allowed`;
+  }
   function secretsGivePlaceFailed(input2) {
     const connection = input2.connection;
     const name = input2.name;
@@ -208987,6 +209022,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Shared‬`;
     }
     return `Shared`;
+  }
+  function settingsDecisionsGivenAnswers(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجيب ${model} عن قراراتك من الآن فصاعدًا، بدلًا من اختيارك الحالي.`;
+      case "cs":
+        return `Na rozhodnutí bude odteď odpovídat ${model} místo vaší současné volby.`;
+      case "de":
+        return `${model} beantwortet ab jetzt deine Entscheidungen, anstelle deiner aktuellen Wahl.`;
+      case "es":
+        return `${model} responde tus decisiones desde ahora, en lugar de tu elección actual.`;
+      case "fr":
+        return `${model} répond désormais à vos décisions, à la place de votre choix actuel.`;
+      case "ja":
+        return `今後は、現在の選択に代わって ${model} が判断に応答します。`;
+      case "ko":
+        return `이제부터 현재 선택 대신 ${model}이(가) 결정에 답합니다.`;
+      case "pl":
+        return `Od teraz na decyzje odpowiada ${model} zamiast obecnego wyboru.`;
+      case "pt-BR":
+        return `${model} passa a responder às suas decisões, no lugar da sua escolha atual.`;
+      case "ru":
+        return `Теперь на ваши решения отвечает ${model} вместо текущего выбора.`;
+      case "vi":
+        return `Từ giờ ${model} trả lời các quyết định của bạn, thay cho lựa chọn hiện tại.`;
+      case "zh-Hans":
+        return `从现在起由 ${model} 回答你的决定，取代你当前的选择。`;
+      case "zh-Hant":
+        return `從現在起由 ${model} 回覆你的決定，取代你目前的選擇。`;
+      case "en-XA":
+        return `[${model} áñšŵéŕš ýöûŕ ðéçîšîöñš ƒŕöɱ ñöŵ öñ, îñ þļáçé öƒ ýöûŕ çûŕŕéñţ çĥöîçé. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ answers your decisions from now on, in place of your current choice.‬`;
+    }
+    return `${model} answers your decisions from now on, in place of your current choice.`;
   }
   function settingsDecisionsGoogleChoice(input2) {
     const model = input2.model;
@@ -292139,6 +292210,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Could not save the connection. Please try again.`;
   }
+  function settingsUsageConnectionGivenEmail() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحمل كل سجل بريد تسجيل دخولك إلى Claude Code، إن كان على حاسوب نائب القبطان تسجيل دخول.`;
+      case "cs":
+        return `Každá položka nese e-mail vašeho přihlášení do Claude Code, pokud ho počítač prvního důstojníka má.`;
+      case "de":
+        return `Jeder Eintrag trägt die E-Mail-Adresse deiner Claude-Code-Anmeldung, wenn der Computer deines ersten Offiziers eine hat.`;
+      case "es":
+        return `Cada registro lleva el correo de tu inicio de sesión en Claude Code, si la computadora del primer oficial tiene uno.`;
+      case "fr":
+        return `Chaque enregistrement porte l’adresse e-mail de votre connexion à Claude Code, si l’ordinateur du second en a une.`;
+      case "ja":
+        return `一等航海士のコンピュータに Claude Code のサインインがあれば、各記録にそのメールアドレスが含まれます。`;
+      case "ko":
+        return `일등항해사의 컴퓨터에 Claude Code 로그인이 있으면 각 기록에 그 이메일이 담깁니다.`;
+      case "pl":
+        return `Każdy wpis zawiera twój adres e-mail logowania do Claude Code, jeśli komputer pierwszego oficera go ma.`;
+      case "pt-BR":
+        return `Cada registro leva o e-mail do seu login no Claude Code, quando o computador do imediato tem um.`;
+      case "ru":
+        return `Каждая запись содержит адрес электронной почты, с которым вы вошли в Claude Code, если он есть на компьютере старпома.`;
+      case "vi":
+        return `Mỗi mục ghi kèm email đăng nhập Claude Code của bạn nếu máy tính của thuyền phó có.`;
+      case "zh-Hans":
+        return `如果大副所在电脑登录了 Claude Code，每条记录都会带上该登录的邮箱。`;
+      case "zh-Hant":
+        return `如果大副所在電腦登入了 Claude Code，每筆記錄都會帶上該登入的電子郵件。`;
+      case "en-XA":
+        return `[Éáçĥ ŕéçöŕð çáŕŕîéš ýöûŕ Çļáûðé Çöðé šîĝñ-îñ éɱáîļ, ŵĥéñ ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ ĥáš öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each record carries your Claude Code sign-in email, when the first mate's computer has one.‬`;
+    }
+    return `Each record carries your Claude Code sign-in email, when the first mate's computer has one.`;
+  }
   function settingsUsageConnectionHeaderKept() {
     switch (currentLanguage()) {
       case "ar":
@@ -352207,6 +352313,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsGiveKeep,
     secretsGiveNoAllow,
     secretsGiveNoAllowUpdate,
+    secretsGiveOnceAllowed,
     secretsGivePlaceFailed,
     secretsGivePlaceKeep,
     secretsGivePlaceReplacesValue,
@@ -352817,6 +352924,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDecisionsDisclosureChoice,
     settingsDecisionsDisclosureCost,
     settingsDecisionsDisclosureShared,
+    settingsDecisionsGivenAnswers,
     settingsDecisionsGoogleChoice,
     settingsDecisionsGoogleCost,
     settingsDecisionsGoogleShared,
@@ -355024,6 +355132,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageConnectionEdit,
     settingsUsageConnectionEmailLine,
     settingsUsageConnectionFailed,
+    settingsUsageConnectionGivenEmail,
     settingsUsageConnectionHeaderKept,
     settingsUsageConnectionHeaderName,
     settingsUsageConnectionHeaderValue,
@@ -361052,6 +361161,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGiveKeep": [],
     "secretsGiveNoAllow": [],
     "secretsGiveNoAllowUpdate": [],
+    "secretsGiveOnceAllowed": [],
     "secretsGivePlaceFailed": ["connection", "name"],
     "secretsGivePlaceKeep": [],
     "secretsGivePlaceReplacesValue": ["field"],
@@ -361662,6 +361772,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDecisionsDisclosureChoice": [],
     "settingsDecisionsDisclosureCost": [],
     "settingsDecisionsDisclosureShared": [],
+    "settingsDecisionsGivenAnswers": ["model"],
     "settingsDecisionsGoogleChoice": ["model"],
     "settingsDecisionsGoogleCost": ["model", "price"],
     "settingsDecisionsGoogleShared": ["model", "vendor"],
@@ -363869,6 +363980,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageConnectionEdit": [],
     "settingsUsageConnectionEmailLine": [],
     "settingsUsageConnectionFailed": [],
+    "settingsUsageConnectionGivenEmail": [],
     "settingsUsageConnectionHeaderKept": [],
     "settingsUsageConnectionHeaderName": [],
     "settingsUsageConnectionHeaderValue": [],

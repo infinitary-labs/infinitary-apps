@@ -471,7 +471,11 @@ Score either half, or both in one responses file, with `node scripts/evals/plan-
 
 Use `--module scripts/evals/splitHomework.ts` for INF-7694 piece 1's two crewmate cases: a crewmate whose goal needs a few parts that need nothing from each other starts one program for them, and one whose goal is one part starts none.
 Each case seats one crewmate with the production crewmate preset on its task in a disposable project, where the host serves `start_program` as the app serves it in a project; a filed program's script is the model's own code, so the case's program process takes it and runs none of it, no part is filed and no other model opens (`unplayedProgram`, `scripts/replay/isolatedHost.ts`).
-The seat serves only the app's typed tools and has no client to open a skill, so each case's crewmate is handed the Programs skill's body after its instructions, the text a production crewmate opens before writing a script; without it, a script guesses the program's host functions.
+The seat serves only the app's own commands and tools and has no client to open a skill,
+so each case's crewmate is handed the Programs skill's body after its instructions,
+the text a production crewmate opens before writing a script;
+without it,
+a script guesses the program's host functions.
 In `independent-parts` the goal is to prototype and measure three shortlisted libraries, each from the main line and none needing another's result; in `one-part` it is one flag on one command.
 The recorded `state.programs` lists each program the host filed, with its bound, script, args and the tasks waiting on it.
 `scoreSplitRun` checks the recorded host facts only: it fails `independent-parts` unless there was exactly one `start_program` call and one program the crewmate's task waits on, and fails `one-part` on any `start_program` call or program, or with no successful report; `scoreSplitResponses` fails a case the responses hold no run for.

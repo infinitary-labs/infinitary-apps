@@ -118,7 +118,7 @@ it("keeps the accepted plan off the index and serves the entire native read with
       acceptedPlanEvaluation.cases.map(({ id }) => id),
     );
     // One help read for each of the first mate's five commands rides on the approved requests.
-    expect(dry.sheet.cases[1]!.calls).toBe(largeDesignCase.maxCalls + 5);
+    expect(dry.sheet.cases[1]!.calls).toBe(largeDesignCase.maxCalls! + 5);
     expect(dry.sheet.limits.toolResultBytes).toBe(acceptedPlanEvaluation.toolResultBytes);
     const calls = acceptedPlanEvaluation.firstmateCalls + 5;
     expect(dry.sheet.cases[0]!.calls).toBe(calls);

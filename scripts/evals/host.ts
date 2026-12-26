@@ -80,9 +80,9 @@ import { SERVED_FOLDERS, type ShellFiles } from "./shellFiles.ts";
 
 /**
  * The Programs skill's body, as a crewmate reads it when it opens the skill: this seat serves only
- * the app's typed tools, with no client to open a skill, so a programs case is handed the text a
- * production crewmate opens before writing a script. Without it a script guesses host functions
- * the dialect does not have, and would stop at its first part.
+ * the app's own commands and tools, with no client to open a skill, so a programs case is handed
+ * the text a production crewmate opens before writing a script. Without it a script guesses host
+ * functions the dialect does not have, and would stop at its first part.
  */
 const PROGRAMS_SKILL = renderAppToolMentions(
   readFileSync(

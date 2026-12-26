@@ -662,6 +662,7 @@ and no channel is granted any of them (`SessionSpec.appCommandTool`):
 and `SessionHost` grants none on a computer that runs work.
 Its prompt's command block says the commands run with that tool, never a shell, and a Claude or Antigravity crewmate's runtime note says its outputs run with it (`appCommandsNote`, `crewmateBackendNote`).
 A bare command shows the task's state as the channel's would (`appCommandHome` here, `inf:work:task-command-facts` there).
+When the client gives up on a line, the verb still running withdraws what it asked, such as a request waiting on the captain; a line run in a shell is not withdrawn when its shell ends.
 A crewmate's long answers are saved in its temporary folder, as its other tools' are; a reader's reach it whole, since its fence refuses that folder.
 
 A reader's command tool reaches nothing its fence keeps out (docs/agents-reach.md,

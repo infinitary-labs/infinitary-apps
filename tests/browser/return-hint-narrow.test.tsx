@@ -23,27 +23,7 @@ import { openSize, openWindow } from "./window";
 const KEY = "Ctrl+X m";
 
 test("at the narrowest box, every language's return hint names Emacs's Ctrl+X m whole on its one line", async () => {
-  document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "linux");
-  const keymap = new InstalledKeymap(
-    {
-      keymap: () => ({ saved: presetKeymap("emacs"), unreadable: false }),
-      setKeymap: () => {},
-      subscribe: () => () => {},
-    },
-    "ctrl",
-  );
-  const bridge = fakeBridge(subscribed(freshHome()));
-  bridge.answer("inf:keyboard:keymap", () => keymap.current());
-  bridge.answer("inf:keyboard:panels", (panels) => keymap.setPanels(panels));
-  await openSize();
-  await openWindow(bridge);
-  await expect.poll(() => messageBox() !== null).toBe(true);
-  const space = Number.parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue("--space-4"),
-  );
-  await page.viewport(PROMPT_MIN_WIDTH + 2 * space, 800);
-  const dock = document.querySelector<HTMLElement>("[data-prompt-dock]");
-  await expect.poll(() => dock?.getBoundingClientRect().width).toBe(PROMPT_MIN_WIDTH);
+  await narrowestBox();
 
   const shown: { language: string; hint: string; width: number; room: number }[] = [];
   for (const language of CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag))) {
@@ -65,6 +45,57 @@ test("at the narrowest box, every language's return hint names Emacs's Ctrl+X m 
   }
   expect(shown.filter(({ hint, width, room }) => !hint.includes(KEY) || width > room)).toEqual([]);
 });
+
+// #1129: Enter while dictated words come back sends the message once they are in, and the
+// empty box says so (docs/composer.md, "Enter while the words come back").
+test("at the narrowest box, every language says whole that the message sends once transcribed", async () => {
+  await narrowestBox();
+  useShellStore.setState({ transcribing: true, voiceField: null });
+  messageBox()?.focus();
+  await userEvent.keyboard("{Enter}");
+
+  const shown: { language: string; hint: string; width: number; room: number }[] = [];
+  for (const language of CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag))) {
+    const forms = inLanguage(language, () => [
+      m.composerHintQueued({ key: "Esc" }),
+      m.composerHintQueuedShort(),
+    ]);
+    useShellStore.setState({ language });
+    await expect.poll(() => forms.includes(hint())).toBe(true);
+    shown.push({ language, hint: hint(), ...measured() });
+  }
+  expect(shown.filter(({ width, room }) => width > room)).toEqual([]);
+});
+
+let opened: Promise<void> | undefined;
+
+/** The file's one window, on Emacs's keys, at the narrowest width the message box is drawn. */
+function narrowestBox(): Promise<void> {
+  opened ??= (async () => {
+    document.documentElement.setAttribute(PLATFORM_ATTRIBUTE, "linux");
+    const keymap = new InstalledKeymap(
+      {
+        keymap: () => ({ saved: presetKeymap("emacs"), unreadable: false }),
+        setKeymap: () => {},
+        subscribe: () => () => {},
+      },
+      "ctrl",
+    );
+    const bridge = fakeBridge(subscribed(freshHome()));
+    bridge.answer("inf:keyboard:keymap", () => keymap.current());
+    bridge.answer("inf:keyboard:panels", (panels) => keymap.setPanels(panels));
+    await openSize();
+    await openWindow(bridge);
+    await expect.poll(() => messageBox() !== null).toBe(true);
+    const space = Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--space-4"),
+    );
+    await page.viewport(PROMPT_MIN_WIDTH + 2 * space, 800);
+    const dock = document.querySelector<HTMLElement>("[data-prompt-dock]");
+    await expect.poll(() => dock?.getBoundingClientRect().width).toBe(PROMPT_MIN_WIDTH);
+  })();
+  return opened;
+}
 
 function hint(): string {
   return messageBox()?.placeholder ?? "";

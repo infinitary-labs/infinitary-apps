@@ -2,6 +2,14 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { scratchDir } from "../helpers/scratchDirs";
 
+/** The file whose arrival in a `wordsHeldIn` folder lets one recording's words go. */
+const WORDS_LET_GO = "words-let-go";
+
+/** Lets the words of the recording the stand-in holds in `folder` go to the window. */
+export function letWordsGo(folder: string): void {
+  writeFileSync(join(folder, WORDS_LET_GO), "");
+}
+
 /**
  * A stand-in for the voice helper and its 1.6 GB model (src/main/voice/voiceHelperEntry.ts),
  * which every launch forks as its voice helper (INFINITARY_VOICE_HELPER_ENTRY,
@@ -19,15 +27,23 @@ import { scratchDir } from "../helpers/scratchDirs";
  * there as a line of `pids`, and the first recording any of them gets is
  * never answered, as a pass that never ends (#1686); a `stuck` file there
  * marks that it happened, so a later helper answers.
+ *
+ * With `wordsHeldIn`, a folder, each recording's words wait there until the
+ * journey lets them go (`letWordsGo`), as a slow computer keeps a person
+ * waiting: one release answers one recording.
  */
-export function writeVoiceHelperStandIn(text: string, stuckOnce?: string): string {
+export function writeVoiceHelperStandIn(
+  text: string,
+  { stuckOnce, wordsHeldIn }: { stuckOnce?: string; wordsHeldIn?: string } = {},
+): string {
   const entry = join(scratchDir("infinitary-voice-helper-"), "voiceHelperStandIn.mjs");
   writeFileSync(
     entry,
-    `import { appendFileSync, existsSync, writeFileSync } from "node:fs";
+    `import { appendFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const text = ${JSON.stringify(text)};
 const stuckOnce = ${JSON.stringify(stuckOnce ?? null)};
+const release = ${JSON.stringify(wordsHeldIn ? join(wordsHeldIn, WORDS_LET_GO) : null)};
 const port = process.parentPort;
 if (stuckOnce) appendFileSync(join(stuckOnce, "pids"), process.pid + "\\n");
 port.on("message", ({ data }) => {
@@ -42,7 +58,16 @@ port.on("message", ({ data }) => {
   } else if (data.type === "init") {
     port.postMessage({ id: data.id, type: "ready" });
   } else if (data.audio instanceof Float32Array && data.audio.length > 0) {
-    port.postMessage({ id: data.id, type: "result", text });
+    if (!release) {
+      port.postMessage({ id: data.id, type: "result", text });
+      return;
+    }
+    const waiting = setInterval(() => {
+      if (!existsSync(release)) return;
+      clearInterval(waiting);
+      rmSync(release);
+      port.postMessage({ id: data.id, type: "result", text });
+    }, 10);
   } else {
     port.postMessage({ id: data.id, type: "error", message: "No recording arrived." });
   }

@@ -516,6 +516,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   and faked voice-model readiness (opt out with `voiceModelReady: false`).
   The fake flag does not put the Whisper weights on disk, and every launch forks a stand-in voice helper in place of the app's own (`tests/e2e/voiceHelperStandIn.ts`, through `INFINITARY_VOICE_HELPER_ENTRY`).
   It answers no words for a recording that arrives as PCM, as the app's helper does without its weights; a spec that needs words passes `voiceTranscript`.
+  A spec that acts while words are still being transcribed passes `voiceWordsHeldIn`, a scratch folder, and lets each recording's words go with `letWordsGo`.
   `INFINITARY_GRAPHICS_CARD=present` stands in a graphics card for speech,
   which the hosted Linux runner lacks,
   and the stand-in helper lists WebGPU when asked what its speech library can do,

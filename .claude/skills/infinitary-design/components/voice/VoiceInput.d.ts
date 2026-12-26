@@ -51,6 +51,10 @@ export interface VoiceInputProps {
   onScrollCard?: ((dir: 1 | -1) => boolean) | undefined;
   /** The draft replaces the newest message: "Replaces your last message" over the field, and the hint names Enter and Esc. */
   replacing?: boolean;
+  /** Dictated words are on their way into this input: Submit shows, and it and Enter work with nothing typed yet. */
+  transcribing?: boolean;
+  /** Submit was pressed while transcribing: the hint says the message sends once transcribed and names Esc, and Submit is dimmed. */
+  queued?: boolean;
   /** Calls with the first mate ("On a call"): the Call button at the end of the empty pill and, while `face` is on, the row the pill grows by. Absent, the input offers no call. */
   call?: {
     /** Null while no call may start, as during any field's recording: the button is not drawn. */

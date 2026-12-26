@@ -163,10 +163,12 @@ export const COMPOSER_HINTS = {
 
 /**
  * The foot row's hint: one of the key hints, `command` while a slash command
- * is being typed, or `replace` while the draft replaces the newest message
- * (docs/composer.md "Recall and a failed send").
+ * is being typed, `replace` while the draft replaces the newest message
+ * (docs/composer.md "Recall and a failed send"), or `queued` while the
+ * message waits for dictated words to send ("Enter while the words come
+ * back" there).
  */
-export type ComposerHint = keyof typeof COMPOSER_HINTS | "command" | "replace";
+export type ComposerHint = keyof typeof COMPOSER_HINTS | "command" | "replace" | "queued";
 
 /**
  * Whether the field holds the start of a slash command (docs/composer.md,
@@ -185,15 +187,33 @@ const CTRL_HINT_KEYS: Readonly<Record<string, string>> = {
   "⌘⏎": "Ctrl+Enter",
 };
 
+// i18n-exempt: key names stay as the keyboard writes them (docs/i18n.md, "What stays English")
+const ESCAPE_KEY = "Esc";
+
+/** Marks where a sentence names its key, so each language places the keycap where its grammar wants it. */
+const KEY_MARK = "\u0000";
+
+/**
+ * What an empty field says while its message waits for dictated words to
+ * send, fullest first (`fittingHint`): the foot row's `queued` hint as one
+ * line, then the form a narrow field has room for.
+ */
+export function queuedSendHint(): readonly string[] {
+  return [m.composerHintQueued({ key: ESCAPE_KEY }), m.composerHintQueuedShort()];
+}
+
 export function composerHint(hint: ComposerHint, system: KeySystem = "mac"): ComposerHintPart[] {
   if (hint === "command") return [{ words: m.composerHintFeedback({ command: FEEDBACK_WORD }) }];
+  if (hint === "queued") {
+    const [before = "", after = ""] = m.composerHintQueued({ key: KEY_MARK }).split(KEY_MARK);
+    return [{ words: before.trim() }, { key: ESCAPE_KEY }, { words: after.trim() }];
+  }
   const parts: ComposerHintPart[] =
     hint === "replace"
       ? [
           { key: "⏎" },
           { words: m.composerHintReplaces() },
-          // i18n-exempt: key names stay as the keyboard writes them (docs/i18n.md, "What stays English")
-          { key: "Esc" },
+          { key: ESCAPE_KEY },
           { words: m.composerHintSendsAsNew() },
         ]
       : COMPOSER_HINTS[hint];

@@ -32,7 +32,7 @@ The shell stays clear at every height - its hairline alone, never acrylic, never
 At rest beside a card on a phone's page (`oneLine`) it stays that pill whatever the draft holds, with no Add files and no foot row; focus opens it to the whole draft.
 In the card overlay (`docs/card-overlay.md`) the same input hangs 12px under the pager, typed only, no wider than the card or 560px, on the overlay's pill surface (`--bg-1`, `--line-1`, `--shadow-2`) so it reads over any scene; the newest round above it stands on the same surface at `--radius-m`.
 
-Rows, top to bottom: the chip row (only when something is attached), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - or while recording).
+Rows, top to bottom: the chip row (only when something is attached), the text, and the foot row (only when the draft is multi-line - it holds a line break, wraps, or carries a chip - while recording, or while a draft waits to send with its dictated words).
 While the first mate works, Interrupt stands just before Call or Submit: a neutral 32 px icon button, a filled 10 px rounded square, never red, since nothing is lost.
 Over the empty field it stands on the field's end and the centered hint keeps its place; a hint that would touch it takes a shorter form.
 Once pressed it rests at 0.4 opacity until the turn ends.
@@ -138,6 +138,12 @@ Recording keeps the draft: the text stays, read-only and dimmed, and the foot ro
 With an empty draft the text row folds away, so recording from an empty input is the one-row waveform pill.
 The transcript lands at the caret, with a space before it only when the character before is not already a space (or the start), and a space after it only when the next character is not a space or closing punctuation.
 Esc abandons and never clears a draft.
+
+Enter while the words come back: the message sends by itself once they are in, so nobody waits to press it (#1129).
+Submit stands at the end of the pill while the main input transcribes, in the Call button's place when nothing is typed.
+Pressed, it dims to 40% and the input says what happens next, in `--fg-3`: an empty field's hint reads "sends once transcribed · Esc keeps it here" (or the narrow form "sends once transcribed"), and a draft gets the foot row with the same words and Esc as a `KeyCap`.
+Esc or an edit takes the send back: the hint goes, the words still land, and Enter sends as always.
+No color and no motion mark it: it is a wait the person asked for, not news.
 
 Dictating into another field: the key writes where the person is typing.
 With focus in a card's reply, a note's comment or the crewmate's message box, the recording is that field's, and the main input stays as it was: no waveform pill, no "transcribing" hint.

@@ -17,11 +17,10 @@ import {
 } from "@shared/pictureSets";
 import { markedTakenBack, markedTriedAgain } from "@shared/turnIntents";
 import { RecognizerError } from "@shared/voiceRecognizer";
-import { isPreparing, MAIN_FILES_KEY, whenPrepared } from "../attachments/intake";
+import { isPreparing, MAIN_FILES_KEY } from "../attachments/intake";
 import type { ImageAttachment } from "../design";
 import { changesOff, changesOffWords, isView, messagesWhileReading } from "../devices/viewWords";
 import { voiceController } from "../voice/voiceController";
-import { insertVoiceTranscript } from "../voice/voiceInput";
 import { homeTurnOf, sendPress } from "./predictedCards";
 import { messageProjectFilter } from "./projectFocus";
 import { isHeldEntry, shownEntry } from "./stack";
@@ -47,6 +46,14 @@ export function transcribeFailedWords(error: unknown): string {
   if (failure === "graphics-f16") return m.shellTranscribeGraphicsUnsupported();
   return m.shellTranscribeFailed();
 }
+
+/** What a message points at: the entry on screen and the project filter as the person sends it. */
+type MessageAim = {
+  visibleCardId: string | undefined;
+  taskId: string | undefined;
+  pastCardId: string | undefined;
+  filter: ReturnType<typeof messageProjectFilter>;
+};
 
 /** The main message: what the captain is writing to the Firstmate, and its send (docs/composer.md). */
 export type ComposerSlice = {
@@ -106,8 +113,17 @@ export type ComposerSlice = {
    */
   sendWaiting: boolean;
   /**
-   * Incremented when a card closes, voice text arrives, a turn is sent, or
-   * the captain goes to the main message, so HomePrompt can focus the input.
+   * A send pressed before the main message's dictated words were in
+   * (docs/composer.md, "Enter while the words come back"): the message goes
+   * by itself once they land. It keeps what the message pointed at when it
+   * was pressed, since the person may page to another card before then.
+   * Null while no send waits, which is always so once the transcription ends.
+   */
+  queuedSend: MessageAim | null;
+  /**
+   * Incremented when a card closes, a recording into the main message ends,
+   * its words arrive, a turn is sent, or the captain goes to the main
+   * message, so HomePrompt can focus the input.
    */
   focusRequest: number;
   /**
@@ -147,6 +163,8 @@ export type ComposerSlice = {
   recallLastSent: () => void;
   /** Esc on a replacing draft: the mark goes and the words stay. Answers whether there was one. */
   dropReplacing: () => boolean;
+  /** Esc while a send waits for dictated words: they still land in the box, unsent. Answers whether one waited. */
+  dropQueuedSend: () => boolean;
   /**
    * Takes back the newest message while it may be (`revertible`): the core
    * withdraws, stops or undoes it, and the round draws taken back.
@@ -230,6 +248,31 @@ export function recordingIntoMain(s: Pick<ShellState, "recording" | "voiceField"
   return s.recording && s.voiceField === null;
 }
 
+/** The main message's dictated words are still coming back, so a send waits for them. */
+export function transcribingIntoMain(s: Pick<ShellState, "transcribing" | "voiceField">): boolean {
+  return s.transcribing && s.voiceField === null;
+}
+
+function messageAim(s: ShellState): MessageAim {
+  // Only the shown entry rides the turn as a hint.
+  const entry = shownEntry(s);
+  return {
+    visibleCardId: isHeldEntry(entry) ? undefined : entry?.id,
+    // A task's browser view points the turn at its task, as its record
+    // does, and a panel's card - the task board among them - at the task
+    // its view aims at (docs/task-board.md, its selected tile).
+    taskId:
+      entry?.recordTaskId ??
+      entry?.browserTaskId ??
+      entry?.crewmateTaskId ??
+      entry?.panelCard?.aim ??
+      undefined,
+    pastCardId: entry?.pastCardId,
+    // The window's project filter (docs/project-focus.md, "The first mate").
+    filter: messageProjectFilter(),
+  };
+}
+
 /**
  * Whether this window's messages take a whole set of pictures: always where
  * the first mate lives, and from a view once its home lists the change.
@@ -294,7 +337,13 @@ export function transcribeRecording(
 ): void {
   const generation = get().voiceGeneration;
   const current = () => generation === get().voiceGeneration;
-  set({ recording: false, transcribing: true });
+  set((s) => ({
+    recording: false,
+    transcribing: true,
+    // The message box takes focus with the recording's end, not only with its
+    // words, so an Enter pressed meanwhile never presses a card's button.
+    ...(s.voiceField === null ? { focusRequest: s.focusRequest + 1 } : {}),
+  }));
   void voiceController
     .finish(held)
     .then((text) => (get().dictation?.enabled && current() ? use(text, current) : undefined))
@@ -305,7 +354,8 @@ export function transcribeRecording(
       });
     })
     .finally(() => {
-      if (current()) set({ transcribing: false });
+      // A send still waiting here has no words to go with.
+      if (current()) set({ transcribing: false, queuedSend: null });
     });
 }
 
@@ -330,6 +380,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
     submitted: 0,
     sendingMessages: 0,
     sendWaiting: false,
+    queuedSend: null,
     focusRequest: 0,
     focusCaret: null,
     focusYields: null,
@@ -346,6 +397,8 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
     setInputText: (inputText) =>
       set((s) => ({
         inputText,
+        // An edited draft is no longer the message that was sent off.
+        queuedSend: null,
         // An emptied box replaces nothing: the next words are a new message.
         ...(s.replacing &&
         !inputText &&
@@ -410,6 +463,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         const replacing = askId && newest?.askId === askId && !changesOff(s.thisMac) ? askId : null;
         return {
           replacing,
+          queuedSend: null,
           inputText: text,
           pastes,
           attachedFiles: attachedFiles ?? [],
@@ -422,6 +476,11 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
     dropReplacing: () => {
       if (!get().replacing) return false;
       set({ replacing: null });
+      return true;
+    },
+    dropQueuedSend: () => {
+      if (!get().queuedSend) return false;
+      set({ queuedSend: null });
       return true;
     },
     takeBackLast: async () => {
@@ -481,6 +540,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         const inputText = typed.startsWith(text) ? typed : `${text}${typed}`;
         return {
           inputText,
+          queuedSend: null,
           draftLead: text,
           inputCaret: text.length,
           focusRequest: s.focusRequest + 1,
@@ -494,7 +554,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
       // Attachments are read at send time, not submit time: a paste that
       // lands while a recording transcribes still rides the turn.
       // `draft` is what goes back in the composer if the turn cannot leave.
-      const sendTurn = (draft: string): Promise<void> | undefined => {
+      const sendTurn = (draft: string, aim: MessageAim): Promise<void> | undefined => {
         const pastes = get().pastes;
         const attachedFiles = get().attachedFiles;
         const text = composeTurnText(draft, []);
@@ -549,22 +609,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           set({ inputText: draft, composerNotice: "away" });
           return undefined;
         }
-        // Only the shown entry rides the turn as a hint.
-        const entry = shownEntry(get());
-        const held = isHeldEntry(entry);
-        const visibleCardId = held ? undefined : entry?.id;
-        // A task's browser view points the turn at its task, as its record
-        // does, and a panel's card - the task board among them - at the task
-        // its view aims at (docs/task-board.md, its selected tile).
-        const taskId =
-          entry?.recordTaskId ??
-          entry?.browserTaskId ??
-          entry?.crewmateTaskId ??
-          entry?.panelCard?.aim ??
-          undefined;
-        const pastCardId = entry?.pastCardId;
-        // The window's project filter (docs/project-focus.md, "The first mate").
-        const filter = messageProjectFilter();
+        const { visibleCardId, taskId, pastCardId, filter } = aim;
         // A plain-words send to a first mate two versions apart replaces nothing.
         const replaces = wordsOnly ? undefined : (get().replacing ?? undefined);
         const sent = { text: draft, pastes, attachedFiles, attachments };
@@ -661,17 +706,14 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           },
         );
       };
-      if (recordingIntoMain(get())) {
-        transcribeRecording(set, get, false, async (text, current) => {
-          // A voice send still waits for every file to be ready.
-          await whenPrepared(MAIN_FILES_KEY);
-          if (!current()) return;
-          const { inputText, inputCaret } = get();
-          return sendTurn(insertVoiceTranscript(inputText, inputCaret, text || "").text);
-        });
+      const aim = get().queuedSend ?? messageAim(get());
+      if (recordingIntoMain(get()) || transcribingIntoMain(get())) {
+        set({ queuedSend: aim });
+        get().acceptRecording();
         return;
       }
-      void sendTurn(get().inputText);
+      set({ queuedSend: null });
+      void sendTurn(get().inputText, aim);
     },
   };
 }

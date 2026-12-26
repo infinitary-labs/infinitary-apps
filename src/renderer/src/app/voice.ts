@@ -1,5 +1,6 @@
 import type { DictationSettings } from "@shared/dictation";
 import * as m from "@shared/i18n/messages.generated";
+import { MAIN_FILES_KEY, whenPrepared } from "../attachments/intake";
 import { type DictationField, focusedDictationField } from "../voice/dictationFields";
 import { type MicLine, readMicAccess, settledMicLine } from "../voice/micAccess";
 import { RECORDING_LIMIT_SECONDS } from "../voice/recordingPieces";
@@ -85,6 +86,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
           voiceGeneration: s.voiceGeneration + 1,
           recording: false,
           transcribing: false,
+          queuedSend: null,
           voiceNotice: null,
           voiceLimitStop: false,
         }));
@@ -153,6 +155,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         voiceGeneration: s.voiceGeneration + 1,
         recording: true,
         transcribing: false,
+        queuedSend: null,
         voiceLimitStop: false,
         // A line about microphone access stays until a hold works.
         voiceNotice: s.voiceNotice?.kind === "mic" ? s.voiceNotice : null,
@@ -176,9 +179,13 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
             onPiece: (text) => {
               if (current()) insertWords(set, get, text);
             },
+            // The message never leaves by itself without words it lost.
             onPieceFailed: (error) => {
               if (current())
-                set({ voiceNotice: { kind: "error", message: transcribeFailedWords(error) } });
+                set({
+                  queuedSend: null,
+                  voiceNotice: { kind: "error", message: transcribeFailedWords(error) },
+                });
             },
             // The guard finishes the capture like a release, and says so.
             onLimit: () => {
@@ -207,8 +214,15 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
     },
     acceptRecording: (held = false) => {
       if (!get().recording) return;
-      transcribeRecording(set, get, held, (text) => {
+      transcribeRecording(set, get, held, async (text, current) => {
         if (text) insertWords(set, get, text);
+        if (!get().queuedSend) return;
+        // A queued send still waits for every file to be ready.
+        await whenPrepared(MAIN_FILES_KEY);
+        if (!current() || !get().queuedSend) return;
+        // The words are in, so this send leaves instead of waiting again.
+        set({ transcribing: false });
+        get().submit();
       });
     },
     abandonRecording: () => {

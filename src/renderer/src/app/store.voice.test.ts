@@ -5,7 +5,7 @@ import { offerDictationField } from "../voice/dictationFields";
 import { voiceController } from "../voice/voiceController";
 import { TRANSCRIBE_FAILED } from "./composer";
 import { useShellStore } from "./store";
-import { resetShell, settle } from "./storeTestKit";
+import { card, resetShell, settle } from "./storeTestKit";
 import { holdsUnsentWords } from "./unsentWords";
 import { VOICE_MODEL_DOWNLOAD_FAILED } from "./voice";
 
@@ -131,7 +131,8 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
 
     state().acceptRecording(true);
     expect(finish).toHaveBeenCalledWith(true);
-    expect(state()).toMatchObject({ recording: false, transcribing: true });
+    // The box takes focus as the recording ends, so the next key reaches it (#1129).
+    expect(state()).toMatchObject({ recording: false, transcribing: true, focusRequest: 5 });
     transcribed.resolve("reply row");
     await settle();
 
@@ -139,8 +140,8 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
       transcribing: false,
       inputText: "Fix the reply row please",
       inputCaret: 17,
-      focusRequest: 5,
-      focusCaret: { request: 5, at: 17 },
+      focusRequest: 6,
+      focusCaret: { request: 6, at: 17 },
     });
     expect(send).not.toHaveBeenCalled();
   });
@@ -280,6 +281,139 @@ describe('a recording that ends (docs/composer.md, "Voice")', () => {
       inputText: "Look at",
       voiceNotice: { kind: "error", message: TRANSCRIBE_FAILED },
     });
+  });
+});
+
+// #1129, "let me press Enter while dictation is still transcribing. The message
+// would then send by itself as soon as transcription finishes": what the waiting
+// send says, and what drops it (docs/composer.md, "Enter while the words come
+// back"). The keys and the box are the journey voice-send-after-words.spec.ts.
+describe("Enter while the words come back", () => {
+  let recordings: { resolve: (text: string | null) => void; reject: (error: Error) => void }[];
+  let listeners: Parameters<typeof voiceController.start>[0][];
+  let send: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    recordings = [];
+    listeners = [];
+    send = vi.fn(async () => ({ ok: true as const }));
+    vi.stubGlobal("window", {
+      infinitary: {
+        voice: { micAccess: async () => ({ access: "granted" }) },
+        conversation: { send },
+      },
+    });
+    vi.spyOn(voiceController, "start").mockImplementation(async (listener) => {
+      listeners.push(listener);
+    });
+    vi.spyOn(voiceController, "finish").mockImplementation(
+      () =>
+        new Promise<string | null>((resolve, reject) => {
+          recordings.push({ resolve, reject });
+        }),
+    );
+    vi.spyOn(voiceController, "abandon").mockImplementation(() => {});
+    useShellStore.setState({ ...READY, inputText: "Look at", inputCaret: 7 });
+  });
+
+  /** Talks and lets go, as a held key does; the words are still to come. */
+  const dictate = async () => {
+    state().startRecording();
+    await settle();
+    state().acceptRecording(true);
+    expect(state()).toMatchObject({ recording: false, transcribing: true });
+  };
+
+  /** The recording's words come back. */
+  const wordsLand = async (recording: number, text: string) => {
+    recordings[recording]?.resolve(text);
+    await settle();
+  };
+
+  it("points the message at the card shown when Enter was pressed, whatever is shown once it goes", async () => {
+    useShellStore.setState({
+      cards: [
+        card({ id: "card-checks", status: "ready", createdAt: 1 }),
+        card({ id: "card-release", status: "ready", createdAt: 2 }),
+      ],
+    });
+    state().focusCard("card-checks");
+    await dictate();
+    state().submit();
+    state().focusCard("card-release");
+    await wordsLand(0, "the failing check");
+
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ text: "Look at the failing check", visibleCardId: "card-checks" }),
+    );
+  });
+
+  it("sends nothing when the words cannot be transcribed, nor by itself with the next ones", async () => {
+    await dictate();
+    state().submit();
+    recordings[0]?.reject(new Error("whisper failed"));
+    await settle();
+    // A send left waiting would keep the box saying it sends, with Submit dimmed.
+    expect(state()).toMatchObject({
+      inputText: "Look at",
+      queuedSend: null,
+      voiceNotice: { kind: "error", message: TRANSCRIBE_FAILED },
+    });
+
+    await dictate();
+    await wordsLand(1, "the failing check");
+    expect(state().inputText).toBe("Look at the failing check ");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("keeps a message that lost a piece of a long recording", async () => {
+    await dictate();
+    state().submit();
+    listeners[0]?.onPieceFailed(new Error("whisper failed"));
+    await wordsLand(0, "the failing check");
+
+    expect(state()).toMatchObject({
+      inputText: "Look at the failing check ",
+      voiceNotice: { kind: "error", message: TRANSCRIBE_FAILED },
+    });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("keeps a message whose draft was edited after Enter", async () => {
+    await dictate();
+    state().submit();
+    state().setInputText("Look again at");
+    state().setInputCaret(13);
+    await wordsLand(0, "the failing check");
+
+    expect(state().inputText).toBe("Look again at the failing check ");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("keeps a message a newer recording talks on in", async () => {
+    await dictate();
+    state().submit();
+    await dictate();
+    await wordsLand(0, "words the newer recording replaced");
+    await wordsLand(1, "the failing check");
+
+    expect(state().inputText).toBe("Look at the failing check ");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("sends nothing once dictation is turned off", async () => {
+    await dictate();
+    state().submit();
+    state().applyDictation({ enabled: false, key: "AltRight" });
+    await wordsLand(0, "the failing check");
+
+    expect(state()).toMatchObject({
+      transcribing: false,
+      queuedSend: null,
+      inputText: "Look at",
+    });
+    expect(send).not.toHaveBeenCalled();
   });
 });
 

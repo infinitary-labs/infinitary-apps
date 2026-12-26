@@ -5,6 +5,8 @@
   "composerFolderNotProject": "이 폴더를 프로젝트로 추가할 수 없어요.",
   "composerFolderProject": "이 폴더는 이미 내 프로젝트예요.",
   "composerHintFeedback": "{command}: Infinitary 제작자에게 문제나 아이디어를 알립니다",
+  "composerHintQueued": "받아쓰기가 끝나면 보내기 · {key} 키로 여기에 남기기",
+  "composerHintQueuedShort": "받아쓰기 후 보내기",
   "composerHintReplaces": "대신 보내기",
   "composerHintSendsAsNew": "새로 보내기",
   "composerLines": {

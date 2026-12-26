@@ -3539,7 +3539,7 @@ which press Ctrl where a Mac presses ⌘ (`docs/keyboard.md`,
 "Keys on each system"),
 the task browser's journeys,
 the device journeys and the voice journeys (`phase6-voice`,
-`voice-prompt-focus` and `voice-fields`),
+`voice-prompt-focus`, `voice-fields` and `voice-send-after-words`),
 which hold right Ctrl,
 with a stand-in graphics card and a stand-in voice helper (`docs/e2e-contracts.md`);
 the real card check is the captain's on each Linux alpha (`docs/architecture.md` section 8,

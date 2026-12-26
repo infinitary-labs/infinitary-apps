@@ -10,6 +10,7 @@ import {
   normalizeLineEndings,
   PASTED_TEXT_WORDS,
   type PastedText,
+  queuedSendHint,
   typingSlashCommand,
 } from "@shared/composer";
 import { FACT_GAP } from "@shared/factGap";
@@ -249,6 +250,14 @@ export type VoiceInputProps = {
    * names Enter and Esc.
    */
   replacing?: boolean;
+  /**
+   * Dictated words are on their way into this input (docs/composer.md,
+   * "Enter while the words come back"): Submit and Enter work with nothing
+   * typed yet, since the message goes once the words are in.
+   */
+  transcribing?: boolean;
+  /** Submit was pressed while transcribing: the input says the message sends by itself, and that Esc keeps it. */
+  queued?: boolean;
   /** Dropping and choosing files (`docs/composer.md`, "Files"); absent, the input takes none. */
   files?: FileIntake;
   /**
@@ -632,6 +641,8 @@ export function VoiceInput({
   onRecall,
   onScrollCard,
   replacing = false,
+  transcribing = false,
+  queued = false,
   files,
   call,
   interrupt,
@@ -659,26 +670,31 @@ export function VoiceInput({
     (length > 0 || attachments.length > 0 || pastes.length > 0 || attachedFiles.length > 0) &&
     !preparing;
   const over = limitBand(length, CONVERSE_TEXT_MAX_CHARS) === "over";
+  const canSend = (sendable || transcribing) && !over && !disabled;
   const hasChips =
     attachments.length > 0 || pastes.length > 0 || attachedFiles.length > 0 || preparing;
   const drop = useFileDrop(files);
   const multiLine = text.includes("\n") || wrapped || hasChips;
   // A slash command being typed shows the foot row, whose hint names it.
   const slash = typingSlashCommand(text);
-  const foot = recording || (!oneLine && (multiLine || slash || replacing));
+  // An empty field says a waiting send in its placeholder instead.
+  const foot =
+    recording || (!oneLine && (multiLine || slash || replacing || (queued && text !== "")));
   const onCall = call?.face != null;
   const callAnywhere = onCall || call?.other != null;
+  const showSend = !disabled && (sendable || transcribing);
   // The Call button stands where Submit does, while there is nothing to send.
-  const startCall = !callAnywhere && !foot && !disabled && !sendable ? call?.onCall : null;
+  const startCall = !callAnywhere && !foot && !disabled && !showSend ? call?.onCall : null;
   const rightToLeft = currentDirection() === "rtl";
   const column = SEND_SIZE + ROW_GAP;
   // The text keeps the clear width at every height, so no line re-wraps when
   // the controls move down to the foot row. Empty beside Add files (the send
   // control's size), the field clears the same width at its end, so the
-  // placeholder centers on the input; the Call button fills that column itself.
+  // placeholder centers on the input; the Call button, or Submit while
+  // transcribing, fills that column itself.
   const endPad = foot
     ? FIELD_PAD + column * (interrupt ? 2 : 1)
-    : files && !disabled && !oneLine && text === "" && !startCall
+    : files && !disabled && !oneLine && text === "" && !startCall && !showSend
       ? FIELD_PAD + column
       : FIELD_PAD;
   // Over the empty field's end, the button moves nothing as it comes and goes.
@@ -688,13 +704,15 @@ export function VoiceInput({
   const showText = !(recording && text === "");
   const hint: ComposerHint = over
     ? "too-long"
-    : inFence
-      ? "fence"
-      : slash
-        ? "command"
-        : replacing
-          ? "replace"
-          : "keys";
+    : queued
+      ? "queued"
+      : inFence
+        ? "fence"
+        : slash
+          ? "command"
+          : replacing
+            ? "replace"
+            : "keys";
   // A phone's screen has no keys to teach.
   const hintShown = hint === "too-long" || !phoneLayoutNow();
 
@@ -716,19 +734,21 @@ export function VoiceInput({
     [shellRef],
   );
 
+  // Dimmed while nothing more would happen: too long to send, or already waiting to.
+  const sendOff = over || queued;
   const send = (
     <IconButton
       label={m.uiVoiceSubmit()}
       tone="accent"
       {...fixedKeys("Enter")}
-      aria-disabled={over || undefined}
+      aria-disabled={sendOff || undefined}
       onClick={() => {
-        if (!over) onSubmit?.();
+        if (!sendOff) onSubmit?.();
       }}
       style={{
         flexShrink: 0,
         background: "var(--accent-dim)",
-        ...(over ? { opacity: 0.4, cursor: "default" } : {}),
+        ...(sendOff ? { opacity: 0.4, cursor: "default" } : {}),
       }}
     >
       {VIco.up}
@@ -860,7 +880,7 @@ export function VoiceInput({
           frame={shellEl}
           frameMaxHeight={maxHeight}
           recording={recording}
-          canSend={sendable && !over && !disabled}
+          canSend={canSend}
           onSend={onSubmit}
           onKeystroke={onKeystroke}
           onRecall={hasChips ? undefined : onRecall}
@@ -880,7 +900,7 @@ export function VoiceInput({
             setFocus(false);
             onFocusChange?.(false);
           }}
-          placeholder={keybindHint}
+          placeholder={queued && !foot ? queuedSendHint() : keybindHint}
           hintInset={hintInset}
           data-voice-input-field=""
           style={{
@@ -913,7 +933,7 @@ export function VoiceInput({
             {interruptButton}
           </span>
         ) : null}
-        {!foot && !disabled && sendable ? (
+        {!foot && showSend ? (
           // Held to the line's height, so the one-line pill never grows.
           <span style={{ display: "flex", margin: "calc(-1 * var(--space-1)) 0" }}>{send}</span>
         ) : startCall ? (
@@ -966,7 +986,7 @@ export function VoiceInput({
               {hintShown ? <HintLine id={hintId} hint={hint} /> : <span style={{ flex: 1 }} />}
               <ComposerCount length={length} max={CONVERSE_TEXT_MAX_CHARS} />
               {interruptButton}
-              {!disabled && sendable ? send : null}
+              {showSend ? send : null}
             </>
           )}
         </div>

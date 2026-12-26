@@ -54,6 +54,8 @@ export type FirstmateTurn = {
   /** The tools the running turn called, for the digest. */
   tools: string[];
   cutOff?: CutOff;
+  /** The provider refused the request, in the words the stuck count compares (`turnRefusalWords`), and how many in a row that makes. */
+  refusal?: { words: string; inARow: number };
   /** That cut-off paused the seat: the ladder's card speaks for it. */
   pausing: boolean;
   /** The captain's live words the running turn carries on no inbox row. */
@@ -75,6 +77,7 @@ export function beginTurn(turn: FirstmateTurn): void {
     toldChoices: [],
     tools: [],
     cutOff: undefined,
+    refusal: undefined,
     pausing: false,
   } satisfies Partial<FirstmateTurn>);
   turn.read.clear();
@@ -117,6 +120,8 @@ export type TurnEnd =
         reason: TurnFailureReason;
         error: string | undefined;
         cutOff: CutOff | undefined;
+        /** Absent when something else explains the failure, such as a cut-off or a full conversation. */
+        refusal: FirstmateTurn["refusal"];
         pausing: boolean;
         recoverContext: boolean;
       };
@@ -134,6 +139,7 @@ export function endedTurn(
       reason: turn.failureKind ?? turnFailureReason(turn.error, turn.failed),
       error: turn.error,
       cutOff: turn.cutOff,
+      refusal: threw || turn.cutOff || turn.contextOverflow ? undefined : turn.refusal,
       pausing: turn.cutOff !== undefined && turn.pausing,
       recoverContext: turn.contextOverflow && !recoveryAttempted && !threw,
     },

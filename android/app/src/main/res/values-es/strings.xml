@@ -1174,6 +1174,9 @@
     <string name="cardFirstmateCrewOnlyChoose">Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Configuración</string>
     <string name="cardFirstmateCrewOnlyTitle">Tu primer oficial pasó a %1$s</string>
+    <string name="cardFirstmateRefusedMove">Pasar a %1$s pone a tu primer oficial en otro modelo de la misma cuenta, y ahí responde a tus mensajes.</string>
+    <string name="cardFirstmateRefusedNoOther">Ningún otro modelo de esta cuenta puede hacer funcionar a tu primer oficial ahora. Elige otro modelo o cuenta en Configuración, o presiona Reintentar cuando este esté disponible.</string>
+    <string name="cardFirstmateRefusedStopped">%2$s rechaza a tu primer oficial en %1$s siempre de la misma forma, así que dejó de intentarlo. Tus mensajes se guardan.</string>
     <string name="cardGateStripHeading">%1$s deja que esta llamada detenida se ejecute una vez</string>
     <string name="cardGateStripNote">Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.</string>
     <string name="cardGotIt">Entendido</string>

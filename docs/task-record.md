@@ -1133,6 +1133,8 @@ A started task moves to another provider in place (INF-849): it keeps its key, b
 Two things ask for it, and both run `TaskMoves.requestMove`.
 The crewmate sign-in card's default, "Move to" the app's pick, is the captain's: the router evaluates the task's own shape with the failed provider left out (`withoutProvider`, `docs/routing.md`), and the card offers it only when a model serves; otherwise the card keeps only Open settings.
 The button names that model by its Settings name (`ModelSlots.nameOf`), the model the task would run on.
+The move the first mate asks for a task its provider kept refusing (`update_task unstick move`) falls back to another model of the same provider when no other provider can take it (`docs/inbox.md`,
+"Stuck at its provider").
 A task whose brief carries the captain's pictures is offered only a model that reads them (`docs/routing.md`, "Pictures").
 Its `move-task` effect names the task, the provider it moves off and the model offered, so a card left up after another move, or after the app's pick changed, refuses in a feed line rather than move somewhere the card did not name.
 `update_task override_model_id` on started work is the first mate's, on the captain's words: the router pins the named model as R0 does, and a model that cannot serve is refused as text.

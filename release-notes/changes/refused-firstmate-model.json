@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "refused-firstmate-model",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "When an account refuses your first mate's model, one press moves it to another",
+      "body": "Some plans do not include every model their account lists. After the third identical refusal your first mate now stops trying, keeps your messages, and its card offers Move to another model of the same account. Your model changes only when you press it. A crewmate stopped the same way can also move to another model of its account when no other provider can take its task.",
+      "noPicture": "Pictures pending.",
+      "docsSite": ["troubleshooting"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import type { AgentEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
+import { turnRefusalWords } from "@shared/plainProblem";
 import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import type { SessionEvent } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
@@ -196,6 +197,10 @@ export class FirstmateSessionEvents {
       this.host.options.broadcastEvent(labeled);
       this.host.turn.error = labeled.error;
       this.host.turn.failureKind ??= turnFailureReason(event.error, true);
+      // A policy that withholds bypass holds every model of the client alike,
+      // so its card's own words are the way out, never another model.
+      const words = event.bypassWithheld ? undefined : turnRefusalWords(event.error, event);
+      this.host.turn.refusal = words ? this.host.seat.refusals.met(words) : undefined;
       this.host.seat.noteRunaway(event.error);
       if (event.cutOff) this.host.turn.cutOff = event.cutOff;
       if (event.cutOff && this.host.seat.pausesOnCutOff()) {

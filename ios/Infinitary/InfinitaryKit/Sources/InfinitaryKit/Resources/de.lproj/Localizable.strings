@@ -906,6 +906,9 @@
 "cardFirstmateCrewOnlyChoose" = "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.";
 "cardFirstmateCrewOnlyOpen" = "Einstellungen öffnen";
 "cardFirstmateCrewOnlyTitle" = "Dein erster Offizier ist zu %1$@ gewechselt";
+"cardFirstmateRefusedMove" = "Zu %1$@ wechseln setzt deinen ersten Offizier auf ein anderes Modell desselben Kontos, und er beantwortet deine Nachrichten dort.";
+"cardFirstmateRefusedNoOther" = "Kein anderes Modell dieses Kontos kann deinen ersten Offizier gerade ausführen. Wähl in den Einstellungen ein anderes Modell oder Konto, oder drück „Erneut versuchen“, sobald dieses verfügbar ist.";
+"cardFirstmateRefusedStopped" = "%2$@ lehnt deinen ersten Offizier auf %1$@ jedes Mal auf dieselbe Weise ab, deshalb versucht er es nicht weiter. Deine Nachrichten bleiben gespeichert.";
 "cardGateStripHeading" = "%1$@ lässt diesen gestoppten Aufruf einmal laufen";
 "cardGateStripNote" = "Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.";
 "cardGotIt" = "Verstanden";

@@ -1227,6 +1227,9 @@
     <string name="cardFirstmateCrewOnlyChoose">Aby wybrać inny model dla swojego pierwszego oficera, otwórz Ustawienia → Inteligencja.</string>
     <string name="cardFirstmateCrewOnlyOpen">Otwórz ustawienia</string>
     <string name="cardFirstmateCrewOnlyTitle">Twój pierwszy oficer przeszedł na model %1$s</string>
+    <string name="cardFirstmateRefusedMove">„Przenieś na model %1$s” przenosi twojego pierwszego oficera na inny model tego samego konta i tam odpowie on na twoje wiadomości.</string>
+    <string name="cardFirstmateRefusedNoOther">Żaden inny model tego konta nie może teraz obsługiwać twojego pierwszego oficera. Wybierz inny model lub konto w Ustawieniach albo naciśnij „Ponów”, gdy ten będzie dostępny.</string>
+    <string name="cardFirstmateRefusedStopped">%2$s za każdym razem tak samo odrzuca zapytania twojego pierwszego oficera na modelu %1$s, więc przestał on próbować. Twoje wiadomości są zachowane.</string>
     <string name="cardGateStripHeading">„%1$s” pozwala raz uruchomić to zatrzymane wywołanie</string>
     <string name="cardGateStripNote">Nic nie zostanie uruchomione przed twoim kliknięciem. Ponowne takie samo wywołanie wymaga kolejnej zgody.</string>
     <string name="cardGotIt">Rozumiem</string>

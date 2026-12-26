@@ -906,6 +906,9 @@
 "cardFirstmateCrewOnlyChoose" = "Chcete-li pro prvního důstojníka vybrat jiný model, otevřete Nastavení → Inteligence.";
 "cardFirstmateCrewOnlyOpen" = "Otevřít Nastavení";
 "cardFirstmateCrewOnlyTitle" = "Váš první důstojník se přesunul na model %1$@";
+"cardFirstmateRefusedMove" = "„Přepnout na model %1$@“ převede vašeho prvního důstojníka na jiný model stejného účtu a on tam vaše zprávy zodpoví.";
+"cardFirstmateRefusedNoOther" = "Žádný jiný model tohoto účtu teď vašeho prvního důstojníka nemůže obsloužit. Vyberte v Nastavení jiný model nebo účet, nebo stiskněte „Zkusit znovu“, až bude tento model dostupný.";
+"cardFirstmateRefusedStopped" = "%2$@ pokaždé stejně odmítá požadavky vašeho prvního důstojníka na modelu %1$@, takže to přestal zkoušet. Vaše zprávy zůstávají uložené.";
 "cardGateStripHeading" = "„%1$@“ nechá toto zastavené volání jednou proběhnout";
 "cardGateStripNote" = "Před vaším kliknutím se nic nespustí. Stejné volání bude příště potřebovat další souhlas.";
 "cardGotIt" = "Rozumím";

@@ -1121,6 +1121,9 @@
     <string name="cardFirstmateCrewOnlyChoose">Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.</string>
     <string name="cardFirstmateCrewOnlyOpen">Einstellungen öffnen</string>
     <string name="cardFirstmateCrewOnlyTitle">Dein erster Offizier ist zu %1$s gewechselt</string>
+    <string name="cardFirstmateRefusedMove">Zu %1$s wechseln setzt deinen ersten Offizier auf ein anderes Modell desselben Kontos, und er beantwortet deine Nachrichten dort.</string>
+    <string name="cardFirstmateRefusedNoOther">Kein anderes Modell dieses Kontos kann deinen ersten Offizier gerade ausführen. Wähl in den Einstellungen ein anderes Modell oder Konto, oder drück „Erneut versuchen“, sobald dieses verfügbar ist.</string>
+    <string name="cardFirstmateRefusedStopped">%2$s lehnt deinen ersten Offizier auf %1$s jedes Mal auf dieselbe Weise ab, deshalb versucht er es nicht weiter. Deine Nachrichten bleiben gespeichert.</string>
     <string name="cardGateStripHeading">%1$s lässt diesen gestoppten Aufruf einmal laufen</string>
     <string name="cardGateStripNote">Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.</string>
     <string name="cardGotIt">Verstanden</string>

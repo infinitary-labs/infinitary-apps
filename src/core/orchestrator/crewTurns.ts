@@ -1105,6 +1105,14 @@ export class CrewTurns {
     // account, so only a refusal read from its words counts here.
     const account = this.core.ladder.accountOf(task.id);
     if (account && !providerError && !paused && !cut) this.accountRefusals.answered(account);
+    const ran = task.session?.modelRef();
+    if (ran) {
+      const { refusedModels } = this.core;
+      const on = account ?? ran.provider;
+      if (refusal !== undefined && !bypassWithheld && !cutOff && !signInFailure && !overflowed)
+        refusedModels.note(on, ran.id);
+      else if (!providerError && !paused && !cut) refusedModels.answered(on, ran.id);
+    }
     const accountRefusal =
       account &&
       !disconnecting &&

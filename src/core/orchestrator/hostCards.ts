@@ -774,6 +774,65 @@ export function firstmateFailureCard(body: string): HostCard {
 }
 
 /**
+ * The failure card once the first mate's lane is stuck at its provider
+ * (docs/inbox.md, "Stuck at its provider"): under the failure card's id,
+ * since it is the same failure with nothing left to wait for. It offers the
+ * move to `other`, another model of the same account, or Settings when none
+ * is left, beside one more try. A move is a model change, so it always asks.
+ */
+export function firstmateRefusedCard(input: {
+  /** The refused model, by the name a person reads. */
+  model: string;
+  /** Its provider, by the name a person reads. */
+  provider: string;
+  /** The provider's own words, as the failure card shows them. */
+  error: string;
+  other?: { provider: string; id: string; name: string };
+}): HostCard {
+  const { model, provider, error, other } = input;
+  const move = other ? said("cardPicturesUnreadMove", { model: other.name }) : undefined;
+  const settings = said("cardPicturesUnreadSettings");
+  const retry = said("cardBodyRetry");
+  const way = other
+    ? said("cardFirstmateRefusedMove", { model: other.name })
+    : said("cardFirstmateRefusedNoOther");
+  return hostCard({
+    id: FIRSTMATE_FAILURE_CARD_ID,
+    title: FIRSTMATE_FAILURE_TITLE,
+    meta: FIRSTMATE_CARD_META,
+    body: [
+      `<p>${saidMark(said("cardFirstmateRefusedStopped", { provider, model }))}</p>`,
+      `<p>${saidMark(way)}</p>`,
+      `<p class="inf-muted">${escapeHtml(error)}</p>`,
+      cardWordsMark([move ?? settings, retry]),
+    ].join(""),
+    actions: [
+      other && move
+        ? {
+            id: "move-flagship",
+            label: englishOf(move),
+            variant: "primary",
+            default: true,
+            effect: { kind: "host", op: "move-flagship", arg: `${other.provider}/${other.id}` },
+          }
+        : {
+            id: "open-settings",
+            label: englishOf(settings),
+            variant: "primary",
+            default: true,
+            effect: { kind: "open", target: "subscriptions" },
+          },
+      {
+        id: "retry-firstmate",
+        label: englishOf(retry),
+        variant: "secondary",
+        effect: { kind: "host", op: "retry-firstmate" },
+      },
+    ],
+  });
+}
+
+/**
  * The card for a message with pictures the first mate's model reads words
  * only for (docs/inbox.md, "Pictures ride the row by reference"): the
  * message waits on the lane with its pictures, and the card offers the move

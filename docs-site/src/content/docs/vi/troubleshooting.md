@@ -51,6 +51,10 @@ Nếu chính nhà cung cấp không trả lời, một thẻ sẽ cho biết nh�
 Nhấn **Thử lại Claude**, hoặc nút tương tự mang tên nhà cung cấp của bạn, hoặc **Mở cài đặt** để chọn một gói đăng ký khác.
 Khi nhà cung cấp gặp sự cố ngắn, Hoạt động sẽ cho biết, và ứng dụng tự thử lại.
 
+Nếu nhà cung cấp từ chối mô hình của thuyền phó ba lần với cùng một lý do, thuyền phó ngừng thử, và thẻ sẽ cho biết điều đó.
+Nhấn **Chuyển sang** kèm tên một mô hình khác của cùng tài khoản, hoặc **Mở cài đặt** để tự chọn một mô hình.
+Tin nhắn của bạn được giữ lại và được trả lời sau khi chuyển, và mô hình chỉ thay đổi khi bạn nhấn.
+
 ## Một thủy thủ đang chờ {#a-crewmate-is-waiting}
 
 Một tác vụ hiển thị **Đang chờ bạn** có một thẻ dành cho bạn.

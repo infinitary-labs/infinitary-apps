@@ -37428,6 +37428,114 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate moved to ${model}`;
   }
+  function cardFirstmateRefusedMove(input2) {
+    const model = input2.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الانتقال إلى ${model} يضع نائب القبطان على نموذج آخر من الحساب نفسه، فيجيب عن رسائلك هناك.`;
+      case "cs":
+        return `„Přepnout na model ${model}“ převede vašeho prvního důstojníka na jiný model stejného účtu a on tam vaše zprávy zodpoví.`;
+      case "de":
+        return `Zu ${model} wechseln setzt deinen ersten Offizier auf ein anderes Modell desselben Kontos, und er beantwortet deine Nachrichten dort.`;
+      case "es":
+        return `Pasar a ${model} pone a tu primer oficial en otro modelo de la misma cuenta, y ahí responde a tus mensajes.`;
+      case "fr":
+        return `Passer à ${model} place votre second sur un autre modèle du même compte, et il y répond à vos messages.`;
+      case "ja":
+        return `${model} に移動すると、一等航海士は同じアカウントの別のモデルに切り替わり、そこでメッセージに答えます。`;
+      case "ko":
+        return `${model}(으)로 옮기기를 누르면 일등항해사가 같은 계정의 다른 모델로 바뀌고, 거기서 메시지에 답해요.`;
+      case "pl":
+        return `„Przenieś na model ${model}” przenosi twojego pierwszego oficera na inny model tego samego konta i tam odpowie on na twoje wiadomości.`;
+      case "pt-BR":
+        return `Mudar para ${model} coloca seu imediato em outro modelo da mesma conta, e ele responde às suas mensagens lá.`;
+      case "ru":
+        return `«Перейти на ${model}» переводит вашего старпома на другую модель того же аккаунта, и он ответит на ваши сообщения уже там.`;
+      case "vi":
+        return `Chọn Chuyển sang ${model} sẽ chuyển thuyền phó của bạn sang một mô hình khác của cùng tài khoản, và trả lời tin nhắn của bạn tại đó.`;
+      case "zh-Hans":
+        return `改用 ${model} 会让你的大副换到同一账户的另一个模型，并在那里回答你的消息。`;
+      case "zh-Hant":
+        return `改用 ${model} 會讓你的大副換到同一帳號的另一個模型，並在那裡回覆你的訊息。`;
+      case "en-XA":
+        return `[Ṁöṽé ţö ${model} þûţš ýöûŕ ƒîŕšţ ɱáţé öñ áñöţĥéŕ ɱöðéļ öƒ ţĥé šáɱé áççöûñţ, áñð îţ áñšŵéŕš ýöûŕ ɱéššáĝéš ţĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Move to ‬${model}‮ puts your first mate on another model of the same account, and it answers your messages there.‬`;
+    }
+    return `Move to ${model} puts your first mate on another model of the same account, and it answers your messages there.`;
+  }
+  function cardFirstmateRefusedNoOther() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع أي نموذج آخر من هذا الحساب تشغيل نائب القبطان الآن. اختر نموذجًا أو حسابًا آخر في الإعدادات، أو اضغط «إعادة المحاولة» حين يصبح هذا النموذج متاحًا.`;
+      case "cs":
+        return `Žádný jiný model tohoto účtu teď vašeho prvního důstojníka nemůže obsloužit. Vyberte v Nastavení jiný model nebo účet, nebo stiskněte „Zkusit znovu“, až bude tento model dostupný.`;
+      case "de":
+        return `Kein anderes Modell dieses Kontos kann deinen ersten Offizier gerade ausführen. Wähl in den Einstellungen ein anderes Modell oder Konto, oder drück „Erneut versuchen“, sobald dieses verfügbar ist.`;
+      case "es":
+        return `Ningún otro modelo de esta cuenta puede hacer funcionar a tu primer oficial ahora. Elige otro modelo o cuenta en Configuración, o presiona Reintentar cuando este esté disponible.`;
+      case "fr":
+        return `Aucun autre modèle de ce compte ne peut faire fonctionner votre second pour l’instant. Choisissez un autre modèle ou compte dans les Réglages, ou appuyez sur Réessayer quand celui-ci sera disponible.`;
+      case "ja":
+        return `このアカウントには、いま一等航海士として使えるほかのモデルがありません。設定で別のモデルかアカウントを選ぶか、このモデルが使えるようになってから「再試行」を押してください。`;
+      case "ko":
+        return `지금 이 계정에는 일등항해사로 쓸 수 있는 다른 모델이 없어요. 설정에서 다른 모델이나 계정을 고르거나, 이 모델을 쓸 수 있게 되면 다시 시도를 누르세요.`;
+      case "pl":
+        return `Żaden inny model tego konta nie może teraz obsługiwać twojego pierwszego oficera. Wybierz inny model lub konto w Ustawieniach albo naciśnij „Ponów”, gdy ten będzie dostępny.`;
+      case "pt-BR":
+        return `Nenhum outro modelo desta conta pode rodar seu imediato agora. Escolha outro modelo ou conta em Ajustes, ou toque em Tentar de novo quando este estiver disponível.`;
+      case "ru":
+        return `Сейчас ни одна другая модель этого аккаунта не может работать старпомом. Выберите другую модель или аккаунт в Настройках либо нажмите «Повторить», когда эта модель станет доступна.`;
+      case "vi":
+        return `Hiện không có mô hình nào khác của tài khoản này dùng được cho thuyền phó của bạn. Hãy chọn mô hình hoặc tài khoản khác trong Cài đặt, hoặc nhấn Thử lại khi mô hình này dùng được.`;
+      case "zh-Hans":
+        return `这个账户目前没有其他模型可以用作你的大副。请在“设置”中选择其他模型或账户，或等这个模型可用后点按“重试”。`;
+      case "zh-Hant":
+        return `這個帳號目前沒有其他模型可以用作你的大副。請在「設定」中選擇其他模型或帳號，或等這個模型可用後按「重試」。`;
+      case "en-XA":
+        return `[Ñö öţĥéŕ ɱöðéļ öƒ ţĥîš áççöûñţ çáñ ŕûñ ýöûŕ ƒîŕšţ ɱáţé ñöŵ. Çĥööšé áñöţĥéŕ ɱöðéļ öŕ áççöûñţ îñ Šéţţîñĝš, öŕ þŕéšš Ŕéţŕý öñçé ţĥîš öñé îš áṽáîļáƀļé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No other model of this account can run your first mate now. Choose another model or account in Settings, or press Retry once this one is available.‬`;
+    }
+    return `No other model of this account can run your first mate now. Choose another model or account in Settings, or press Retry once this one is available.`;
+  }
+  function cardFirstmateRefusedStopped(input2) {
+    const model = input2.model;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرفض ${provider} طلبات نائب القبطان على ${model} بالطريقة نفسها كل مرة، فتوقف عن المحاولة. رسائلك محفوظة.`;
+      case "cs":
+        return `${provider} pokaždé stejně odmítá požadavky vašeho prvního důstojníka na modelu ${model}, takže to přestal zkoušet. Vaše zprávy zůstávají uložené.`;
+      case "de":
+        return `${provider} lehnt deinen ersten Offizier auf ${model} jedes Mal auf dieselbe Weise ab, deshalb versucht er es nicht weiter. Deine Nachrichten bleiben gespeichert.`;
+      case "es":
+        return `${provider} rechaza a tu primer oficial en ${model} siempre de la misma forma, así que dejó de intentarlo. Tus mensajes se guardan.`;
+      case "fr":
+        return `${provider} refuse à chaque fois votre second sur ${model} de la même façon, il a donc cessé d’essayer. Vos messages sont conservés.`;
+      case "ja":
+        return `${provider} が ${model} での一等航海士のリクエストを毎回同じ理由で拒否したため、一等航海士は再試行を止めました。メッセージは保存されています。`;
+      case "ko":
+        return `${provider}에서 ${model} 모델을 쓰는 일등항해사의 요청을 매번 같은 이유로 거부해서 일등항해사가 재시도를 멈췄어요. 메시지는 저장돼 있어요.`;
+      case "pl":
+        return `${provider} za każdym razem tak samo odrzuca zapytania twojego pierwszego oficera na modelu ${model}, więc przestał on próbować. Twoje wiadomości są zachowane.`;
+      case "pt-BR":
+        return `${provider} recusou seu imediato em ${model} sempre do mesmo jeito, então ele parou de tentar. Suas mensagens ficam guardadas.`;
+      case "ru":
+        return `${provider} каждый раз одинаково отклоняет запросы вашего старпома на модели ${model}, поэтому он прекратил попытки. Ваши сообщения сохранены.`;
+      case "vi":
+        return `${provider} lần nào cũng từ chối thuyền phó của bạn trên ${model} với cùng một lý do, nên thuyền phó đã ngừng thử. Tin nhắn của bạn được giữ lại.`;
+      case "zh-Hans":
+        return `${provider} 每次都以同样的理由拒绝你的大副使用 ${model}，所以大副已停止重试。你的消息已保存。`;
+      case "zh-Hant":
+        return `${provider} 每次都以同樣的理由拒絕你的大副使用 ${model}，所以大副已停止重試。你的訊息已儲存。`;
+      case "en-XA":
+        return `[${provider} ŕéƒûšéð ýöûŕ ƒîŕšţ ɱáţé öñ ${model} ţĥé šáɱé ŵáý éáçĥ ţîɱé, šö ýöûŕ ƒîŕšţ ɱáţé šţöþþéð ţŕýîñĝ. Ýöûŕ ɱéššáĝéš áŕé ķéþţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ refused your first mate on ‬${model}‮ the same way each time, so your first mate stopped trying. Your messages are kept.‬`;
+    }
+    return `${provider} refused your first mate on ${model} the same way each time, so your first mate stopped trying. Your messages are kept.`;
+  }
   function cardGateStripHeading(input2) {
     const label = input2.label;
     switch (currentLanguage()) {
@@ -347880,6 +347988,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardFirstmateCrewOnlyChoose,
     cardFirstmateCrewOnlyOpen,
     cardFirstmateCrewOnlyTitle,
+    cardFirstmateRefusedMove,
+    cardFirstmateRefusedNoOther,
+    cardFirstmateRefusedStopped,
     cardGateStripHeading,
     cardGateStripNote,
     cardGotIt,
@@ -356711,6 +356822,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardFirstmateCrewOnlyChoose": [],
     "cardFirstmateCrewOnlyOpen": [],
     "cardFirstmateCrewOnlyTitle": ["model"],
+    "cardFirstmateRefusedMove": ["model"],
+    "cardFirstmateRefusedNoOther": [],
+    "cardFirstmateRefusedStopped": ["model", "provider"],
     "cardGateStripHeading": ["label"],
     "cardGateStripNote": [],
     "cardGotIt": [],
@@ -383252,6 +383366,8 @@ ${FRAME_KEYBOARD_SCRIPT}
     keepCrashHold: literal(true).optional(),
     /** A carry-on move (`MoveAsk.carryOn`), which runs at its turn's end by the same rule. */
     carryOn: literal(true).optional(),
+    /** A move off a refused model (`MoveAsk.offRefused`), which runs at its turn's end by the same rule. */
+    offRefused: literal(true).optional(),
     /** With `carryOn`: the spent allowance it moves off, for its lines. */
     ranOut: spentHoldSchema.optional()
   });

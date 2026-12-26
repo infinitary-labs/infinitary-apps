@@ -700,7 +700,7 @@ export function modelRefusalWords(refused: { category?: string }): string {
 }
 
 /**
- * The words a crewmate's failed turn counts toward its lane being stuck
+ * The words a failed turn counts toward its lane being stuck
  * (docs/inbox.md, "Stuck at its provider"), or none for a failure that keeps
  * the honest retry: a policy that leaves the client in neither permission
  * bypass nor auto mode, which stops every turn alike until someone changes

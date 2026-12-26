@@ -906,6 +906,9 @@
 "cardFirstmateCrewOnlyChoose" = "Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.";
 "cardFirstmateCrewOnlyOpen" = "Ouvrir les Réglages";
 "cardFirstmateCrewOnlyTitle" = "Votre second est passé à %1$@";
+"cardFirstmateRefusedMove" = "Passer à %1$@ place votre second sur un autre modèle du même compte, et il y répond à vos messages.";
+"cardFirstmateRefusedNoOther" = "Aucun autre modèle de ce compte ne peut faire fonctionner votre second pour l’instant. Choisissez un autre modèle ou compte dans les Réglages, ou appuyez sur Réessayer quand celui-ci sera disponible.";
+"cardFirstmateRefusedStopped" = "%2$@ refuse à chaque fois votre second sur %1$@ de la même façon, il a donc cessé d’essayer. Vos messages sont conservés.";
 "cardGateStripHeading" = "%1$@ laisse cet appel arrêté s’exécuter une fois";
 "cardGateStripNote" = "Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.";
 "cardGotIt" = "Compris";

@@ -1068,6 +1068,9 @@
     <string name="cardFirstmateCrewOnlyChoose">Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.</string>
     <string name="cardFirstmateCrewOnlyOpen">Mở Cài đặt</string>
     <string name="cardFirstmateCrewOnlyTitle">Thuyền phó của bạn đã chuyển sang %1$s</string>
+    <string name="cardFirstmateRefusedMove">Chọn Chuyển sang %1$s sẽ chuyển thuyền phó của bạn sang một mô hình khác của cùng tài khoản, và trả lời tin nhắn của bạn tại đó.</string>
+    <string name="cardFirstmateRefusedNoOther">Hiện không có mô hình nào khác của tài khoản này dùng được cho thuyền phó của bạn. Hãy chọn mô hình hoặc tài khoản khác trong Cài đặt, hoặc nhấn Thử lại khi mô hình này dùng được.</string>
+    <string name="cardFirstmateRefusedStopped">%2$s lần nào cũng từ chối thuyền phó của bạn trên %1$s với cùng một lý do, nên thuyền phó đã ngừng thử. Tin nhắn của bạn được giữ lại.</string>
     <string name="cardGateStripHeading">%1$s cho lệnh gọi bị dừng này chạy một lần</string>
     <string name="cardGateStripNote">Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.</string>
     <string name="cardGotIt">Đã hiểu</string>

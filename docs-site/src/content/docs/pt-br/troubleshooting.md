@@ -51,6 +51,10 @@ Se o próprio provedor não está respondendo, um cartão diz que ele “não es
 Pressione **Tentar o Claude de novo**, ou o mesmo botão com o nome do seu provedor, ou **Abrir Ajustes** para escolher outra assinatura.
 Quando um provedor tem um problema passageiro, a Atividade avisa, e o app tenta de novo sozinho.
 
+Se o seu provedor recusar o modelo do seu imediato três vezes do mesmo jeito, seu imediato para de tentar, e o cartão avisa.
+Pressione **Mudar para** com o nome de outro modelo da mesma conta, ou **Abrir Ajustes** para escolher um por conta própria.
+Suas mensagens ficam guardadas e são respondidas depois da mudança, e o modelo só muda quando você pressiona.
+
 ## Um tripulante está esperando {#a-crewmate-is-waiting}
 
 Uma tarefa que diz **Aguardando você** tem um cartão para você.

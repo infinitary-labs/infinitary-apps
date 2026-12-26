@@ -958,6 +958,9 @@ cardFirstmateCrewOnlyBody	model,provider
 cardFirstmateCrewOnlyChoose		
 cardFirstmateCrewOnlyOpen		
 cardFirstmateCrewOnlyTitle	model	
+cardFirstmateRefusedMove	model	
+cardFirstmateRefusedNoOther		
+cardFirstmateRefusedStopped	model,provider	
 cardGateStripHeading	label	
 cardGateStripNote		
 cardGotIt		

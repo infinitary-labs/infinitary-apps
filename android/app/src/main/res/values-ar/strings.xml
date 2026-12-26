@@ -1333,6 +1333,9 @@
     <string name="cardFirstmateCrewOnlyChoose">لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.</string>
     <string name="cardFirstmateCrewOnlyOpen">افتح الإعدادات</string>
     <string name="cardFirstmateCrewOnlyTitle">انتقل نائب القبطان إلى %1$s</string>
+    <string name="cardFirstmateRefusedMove">الانتقال إلى %1$s يضع نائب القبطان على نموذج آخر من الحساب نفسه، فيجيب عن رسائلك هناك.</string>
+    <string name="cardFirstmateRefusedNoOther">لا يستطيع أي نموذج آخر من هذا الحساب تشغيل نائب القبطان الآن. اختر نموذجًا أو حسابًا آخر في الإعدادات، أو اضغط «إعادة المحاولة» حين يصبح هذا النموذج متاحًا.</string>
+    <string name="cardFirstmateRefusedStopped">يرفض %2$s طلبات نائب القبطان على %1$s بالطريقة نفسها كل مرة، فتوقف عن المحاولة. رسائلك محفوظة.</string>
     <string name="cardGateStripHeading">%1$s يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة</string>
     <string name="cardGateStripNote">لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.</string>
     <string name="cardGotIt">فهمت</string>

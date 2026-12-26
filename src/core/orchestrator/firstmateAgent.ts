@@ -469,7 +469,7 @@ export class FirstmateAgent {
         this.seat.runawayStreak = 0;
         this.seat.reopenForRetry();
         // The failed turn's words wait on the lane: Retry makes them due now.
-        this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+        this.seat.refusals.retry();
         void this.drainInbox();
       },
       converseAboutCard: (
@@ -836,7 +836,7 @@ export class FirstmateAgent {
     // context, not the question), so a coalesced op drain does not fire
     // seconds later for facts this turn already holds. The rows ride the
     // ack-after-handling contract like any drained batch.
-    this.lane.clearCoalesceTimer();
+    this.lane.takeCaptainTurn();
     // The one retry, and an answer a captain's message waits on, are served
     // alone (drainInbox), never carried on a captain turn.
     const served = this.pictures.serve(
@@ -1636,6 +1636,7 @@ export class FirstmateAgent {
         : { trigger, failed: false },
     );
     this.running = false;
+    this.seat.refusals.turnEnded(session, end);
     const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();

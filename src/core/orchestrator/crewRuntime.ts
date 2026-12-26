@@ -194,6 +194,14 @@ export type MoveAsk = {
    * level of its own.
    */
   carryOn?: true;
+  /**
+   * The move off a model its account kept refusing (`CrewRenewals.unstick`):
+   * the app's pick with the current provider left out, as any unnamed move,
+   * and when nothing there can take the task, the pick among that provider's
+   * other models the account has not refused (docs/inbox.md, "Stuck at its
+   * provider"). Names no model or level of its own.
+   */
+  offRefused?: true;
   /** The spent allowance that held the task as a carry-on was asked, which the move's lines name. */
   ranOut?: SpentHold;
 };

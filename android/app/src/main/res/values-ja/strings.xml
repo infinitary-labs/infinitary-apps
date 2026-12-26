@@ -1068,6 +1068,9 @@
     <string name="cardFirstmateCrewOnlyChoose">一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。</string>
     <string name="cardFirstmateCrewOnlyOpen">設定を開く</string>
     <string name="cardFirstmateCrewOnlyTitle">一等航海士が %1$s に移りました</string>
+    <string name="cardFirstmateRefusedMove">%1$s に移動すると、一等航海士は同じアカウントの別のモデルに切り替わり、そこでメッセージに答えます。</string>
+    <string name="cardFirstmateRefusedNoOther">このアカウントには、いま一等航海士として使えるほかのモデルがありません。設定で別のモデルかアカウントを選ぶか、このモデルが使えるようになってから「再試行」を押してください。</string>
+    <string name="cardFirstmateRefusedStopped">%2$s が %1$s での一等航海士のリクエストを毎回同じ理由で拒否したため、一等航海士は再試行を止めました。メッセージは保存されています。</string>
     <string name="cardGateStripHeading">%1$s で、止められたこの呼び出しを一度だけ実行します</string>
     <string name="cardGateStripNote">クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。</string>
     <string name="cardGotIt">了解</string>

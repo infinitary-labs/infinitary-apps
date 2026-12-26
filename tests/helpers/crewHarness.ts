@@ -320,11 +320,15 @@ export type SetupExtras = {
   ) => import("@core/orchestrator/costLimits").CostLimitFacts;
   /**
    * What the router evaluates for a move (INF-849): the model it would pick
-   * for the shape with `withoutProvider` left out. Absent, nothing serves.
+   * for the shape with `withoutProvider` left out, or among the models `only`
+   * admits. Absent, nothing serves.
    */
   movePick?: (
     shape: WorkShape,
-    options: { withoutProvider?: string; pool?: import("@core/routing/router").RoutingPool },
+    options: Pick<
+      import("@core/routing/router").PreparedRouteOptions,
+      "withoutProvider" | "only" | "pool"
+    >,
   ) => { provider: string; id: string } | undefined;
   noteCutOff?: (accountId: string, cutOff: import("@shared/authFailure").CutOff) => void;
   /** A model's Settings name (`ModelSlots.nameOf`). */
@@ -682,10 +686,10 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
           preview: (
             _prompt: string,
             shape: WorkShape,
-            options: {
-              withoutProvider?: string;
-              pool?: import("@core/routing/router").RoutingPool;
-            },
+            options: Pick<
+              import("@core/routing/router").PreparedRouteOptions,
+              "withoutProvider" | "only" | "pool"
+            >,
           ) => {
             const choice = extras.movePick?.(shape, options);
             return {

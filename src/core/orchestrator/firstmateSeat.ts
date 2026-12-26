@@ -35,9 +35,11 @@ import {
   preflightModel,
   resolveModel,
 } from "./firstmateModelPick";
+import { FirstmateRefusals } from "./firstmateRefusals";
 import type { buildFirstmateTools } from "./firstmateTools";
 import {
   creditsOfferSentence,
+  FIRSTMATE_FAILURE_CARD_ID,
   FIRSTMATE_MOVE_BACK_CARD_ID,
   FIRSTMATE_NO_PROVIDER_SIGN_IN_WORDS,
   FIRSTMATE_PICTURES_CARD_ID,
@@ -201,11 +203,14 @@ export class FirstmateSeat {
     | { from: WakeSeat; fromIdentity: string | undefined; by: SeatMover; reason?: SeatMoveReason }
     | undefined;
 
+  readonly refusals: FirstmateRefusals;
+
   constructor(
     private readonly options: FirstmateAgentOptions,
     private readonly host: FirstmateSeatHost,
   ) {
     this.localSeat = options.localOrchestrator;
+    this.refusals = new FirstmateRefusals(options.inbox, options.supervisor.refusedModels, this);
     this.summaryPoint = new SeatSummaryPoint(options.settings);
     this.seats = options.seats ?? {
       pi: createPiSessionFactory({ agentDir: options.paths.piAgentDir }),
@@ -771,6 +776,7 @@ export class FirstmateSeat {
     const persisted = this.options.settings.getFirstmateAccount();
     if (!persisted || persisted === this.boundAccountId) return;
     if (!flagship.isEligible(persisted)) return;
+    this.leaveRefusal();
     // The same ledger row admission writes when the change waits for idle.
     flagship.record("pinned", persisted, [
       `the setting names ${flagship.labelOf(persisted) ?? persisted}`,
@@ -807,6 +813,7 @@ export class FirstmateSeat {
     }
     this.captainChoseWaitingMove();
     this.options.settings.setFirstmateBinding(model, accountId ?? null);
+    this.leaveRefusal();
     // The captain chose the seat outright: a pending way back is moot.
     if (this.options.settings.getFirstmateMovedFrom()) {
       this.options.settings.setFirstmateMovedFrom(null);
@@ -1433,8 +1440,15 @@ export class FirstmateSeat {
       return;
     }
     const flagship = this.options.flagship;
-    const accountId = flagship?.deriveForProvider(providerId);
     const fromAccount = this.boundAccountId;
+    // A named model of the provider it is on is another model of the same
+    // account, so the move never takes a sibling account in its place.
+    const stays =
+      named !== undefined &&
+      fromAccount !== undefined &&
+      flagship?.providerOf(fromAccount) === providerId &&
+      flagship.isEligible(fromAccount);
+    const accountId = stays ? fromAccount : flagship?.deriveForProvider(providerId);
     const fromProvider =
       (fromAccount ? flagship?.providerOf(fromAccount) : undefined) ?? this.boundSeat?.provider;
     const pause = fromAccount ? flagship?.pause(fromAccount) : undefined;
@@ -1581,6 +1595,67 @@ export class FirstmateSeat {
       model: name(model),
       ...(reader ? { reader: { ...reader, name: name(reader) } } : {}),
     });
+  }
+
+  refusalAccount(model: { provider: string }): string {
+    return this.boundAccountId ?? model.provider;
+  }
+
+  choiceWaits(): boolean {
+    if (this.boundLocal) return this.seatChanged;
+    const chosen = this.options.settings.getFirstmateModel();
+    const account = this.options.settings.getFirstmateAccount();
+    return Boolean(
+      this.modelChanged ||
+        this.seatChanged ||
+        (chosen &&
+          this.boundSeat &&
+          (chosen.provider !== this.boundSeat.provider || chosen.id !== this.boundSeat.model)) ||
+        (account &&
+          account !== this.boundAccountId &&
+          this.options.flagship?.isEligible(account) === true),
+    );
+  }
+
+  /**
+   * The failure card once the lane is stuck at its provider
+   * (`FirstmateRefusals`): it offers another model of the seat's
+   * account that the account has neither refused nor holds, which only the
+   * captain's press moves to. The local seat is changed in Settings only.
+   */
+  raiseRefusedCard(error: string): void {
+    const { options } = this;
+    const current = this.session?.modelRef() ?? options.settings.getFirstmateModel();
+    if (!current) return;
+    const account = this.boundAccountId;
+    const refused = this.refusalAccount(current);
+    const other = this.boundLocal
+      ? undefined
+      : otherModelFor(
+          options,
+          current,
+          (model) =>
+            options.supervisor.refusedModels.has(refused, model.id) ||
+            (account !== undefined && options.flagship?.modelHeld(account, model.id) === true),
+        );
+    const name = (ref: { provider: string; id: string }) => options.modelName?.(ref) ?? ref.id;
+    options.supervisor.cards.hostCards.addFirstmateRefusedCard({
+      model: name(current),
+      provider: this.providerNameOf(current.provider),
+      error,
+      ...(other ? { other: { ...other, name: name(other) } } : {}),
+    });
+  }
+
+  /**
+   * The captain chose another model or account, so a lane stuck at its
+   * provider goes on there with a count of its own, and its card's question
+   * is gone.
+   */
+  private leaveRefusal(): void {
+    if (!this.options.inbox.stuck(FIRSTMATE_RECIPIENT)) return;
+    this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    this.options.supervisor.cards.hostCards.withdrawHostCard(FIRSTMATE_FAILURE_CARD_ID, "moved");
   }
 
   withdrawPicturesCard(reason: string): void {

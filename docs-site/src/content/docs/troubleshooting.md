@@ -51,6 +51,10 @@ If the provider itself is not answering, a card reads that it "is not answering 
 Press **Try Claude again**, or the same button with your provider's name, or **Open settings** to pick another subscription.
 When a provider has a short problem, Activity says so, and the app tries again on its own.
 
+If your provider refuses your first mate's model the same way three times, your first mate stops trying, and the card says so.
+Press **Move to** with the name of another model of the same account, or **Open settings** to choose one yourself.
+Your messages are kept and answered after the move, and the model changes only when you press.
+
 ## A crewmate is waiting
 
 A task that reads **Waiting on you** has a card for you.

@@ -51,6 +51,10 @@ Wenn der Anbieter selbst nicht antwortet, steht auf einer Karte, dass er „dein
 Drück **Claude erneut versuchen**, oder dieselbe Schaltfläche mit dem Namen deines Anbieters, oder **Einstellungen öffnen**, um ein anderes Abo zu wählen.
 Wenn ein Anbieter ein kurzes Problem hat, sagt die Aktivität das, und die App versucht es von selbst erneut.
 
+Wenn dein Anbieter das Modell deines ersten Offiziers dreimal auf dieselbe Weise ablehnt, versucht er es nicht weiter, und die Karte sagt das.
+Drück **Zu … wechseln** mit dem Namen eines anderen Modells desselben Kontos, oder **Einstellungen öffnen**, um selbst eines zu wählen.
+Deine Nachrichten bleiben gespeichert und werden nach dem Wechsel beantwortet, und das Modell ändert sich nur, wenn du drückst.
+
 ## Ein Crewmitglied wartet {#a-crewmate-is-waiting}
 
 Eine Aufgabe mit **Wartet auf dich** hat eine Karte für dich.

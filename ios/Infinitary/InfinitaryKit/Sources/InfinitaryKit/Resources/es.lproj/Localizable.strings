@@ -906,6 +906,9 @@
 "cardFirstmateCrewOnlyChoose" = "Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.";
 "cardFirstmateCrewOnlyOpen" = "Abrir Configuración";
 "cardFirstmateCrewOnlyTitle" = "Tu primer oficial pasó a %1$@";
+"cardFirstmateRefusedMove" = "Pasar a %1$@ pone a tu primer oficial en otro modelo de la misma cuenta, y ahí responde a tus mensajes.";
+"cardFirstmateRefusedNoOther" = "Ningún otro modelo de esta cuenta puede hacer funcionar a tu primer oficial ahora. Elige otro modelo o cuenta en Configuración, o presiona Reintentar cuando este esté disponible.";
+"cardFirstmateRefusedStopped" = "%2$@ rechaza a tu primer oficial en %1$@ siempre de la misma forma, así que dejó de intentarlo. Tus mensajes se guardan.";
 "cardGateStripHeading" = "%1$@ deja que esta llamada detenida se ejecute una vez";
 "cardGateStripNote" = "Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.";
 "cardGotIt" = "Entendido";

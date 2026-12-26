@@ -78,6 +78,7 @@ import {
 import { notePriorityChange } from "./priorityNotice";
 import { publicationRepo } from "./publicationRepo";
 import { removePurgedFolders } from "./purgedFolders";
+import { RefusedModels } from "./refusedModels";
 import { ReportIntake } from "./reportIntake";
 import { RepositoryMoves } from "./repositoryMoves";
 import { RestartWatch } from "./restartWatch";
@@ -152,6 +153,8 @@ export class CrewSupervisor {
   readonly placement: TaskPlacement;
   /** A started task's moves: to another provider between turns, and to another computer at a safe pause. */
   readonly moves: TaskMoves;
+  /** The models each account refused, the first mate's turns and the crew's alike. */
+  readonly refusedModels = new RefusedModels();
   /** Work already on a computer once that computer's own work hours end; absent without its option. */
   readonly hoursEnd: HoursEnd | undefined;
   /** A started task with no commits of its own, moved to another repository of its project. */
@@ -328,6 +331,7 @@ export class CrewSupervisor {
       get moves() {
         return supervisor.moves;
       },
+      refusedModels: this.refusedModels,
       get hoursEnd() {
         return supervisor.hoursEnd;
       },
@@ -555,6 +559,8 @@ export class CrewSupervisor {
       laneHeld: (taskId) => this.facts.laneHeld(taskId),
       spentHold: (taskId) => this.facts.spentHold(taskId),
       boundAccount: (taskId) => this.boundAccount(taskId),
+      modelRefused: (taskId, model) =>
+        this.refusedModels.has(this.boundAccount(taskId) ?? model.provider, model.id),
       clearSignInCard: (taskId) =>
         this.cards.hostCards.clearAuthDecisionCard(crewSignInCardId(taskId)),
       disposed: () => this.disposed,

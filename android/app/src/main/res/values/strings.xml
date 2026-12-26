@@ -1121,6 +1121,9 @@
     <string name="cardFirstmateCrewOnlyChoose">To choose another model for your first mate, open Settings → Intelligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Open settings</string>
     <string name="cardFirstmateCrewOnlyTitle">Your first mate moved to %1$s</string>
+    <string name="cardFirstmateRefusedMove">Move to %1$s puts your first mate on another model of the same account, and it answers your messages there.</string>
+    <string name="cardFirstmateRefusedNoOther">No other model of this account can run your first mate now. Choose another model or account in Settings, or press Retry once this one is available.</string>
+    <string name="cardFirstmateRefusedStopped">%2$s refused your first mate on %1$s the same way each time, so your first mate stopped trying. Your messages are kept.</string>
     <string name="cardGateStripHeading">%1$s lets this stopped call run once</string>
     <string name="cardGateStripNote">Nothing runs before your click. The same call again needs another yes.</string>
     <string name="cardGotIt">Got it</string>

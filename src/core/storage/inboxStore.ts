@@ -104,10 +104,11 @@ export function inboxBackoffMs(failures: number): number {
   return INBOX_BACKOFF_MS[Math.max(failures, 1) - 1] ?? INBOX_BACKOFF_CEILING_MS;
 }
 /**
- * How many provider failures in a row with the same words make a task lane
- * stuck at its provider (INF-3714's direction A, the captain's "after the
- * third identical failure"): the lane stops retrying, keeps its rows, and
- * the first mate is told once (docs/inbox.md, "Stuck at its provider").
+ * How many provider failures in a row with the same words make a lane stuck
+ * at its provider (INF-3714's direction A, the captain's "after the third
+ * identical failure"): the lane stops retrying and keeps its rows. For a
+ * task the first mate is told once; for the first mate its own card asks
+ * the captain (docs/inbox.md, "Stuck at its provider").
  */
 export const STUCK_REFUSAL_LIMIT = 3;
 /**
@@ -871,6 +872,37 @@ export class InboxStore {
       }
       return { failures: highest, refusals: same };
     });
+  }
+
+  /**
+   * How many refusals in a row the lane as a whole has met in these words,
+   * whichever rows each turn carried: read while the refused turn's rows are
+   * still in flight, before their release writes over what they hold.
+   */
+  laneRefusals(recipient: string, refusal: string): number {
+    const row = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        "SELECT MAX(refusals) AS refusals FROM inbox WHERE recipient = ? AND escalated_at IS NULL AND refusal = ?",
+      )
+      .get(recipient, inboxContentHash(refusal)) as { refusals: number | null };
+    return row.refusals ?? 0;
+  }
+
+  /**
+   * Sets the lane's count (`laneRefusals`) on its failing rows, or clears it
+   * for a failure in no refusal's words. A row that never failed takes no
+   * count, since `endOutage` clears only failing rows.
+   */
+  setLaneRefusals(recipient: string, counted?: { words: string; inARow: number }): void {
+    this.changed();
+    this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        `UPDATE inbox SET refusal = ?, refusals = ?
+         WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND failures > 0`,
+      )
+      .run(counted ? inboxContentHash(counted.words) : null, counted?.inARow ?? 0, recipient);
   }
 
   /**

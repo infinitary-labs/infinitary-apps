@@ -108,6 +108,7 @@ A task lane has nowhere else to go, exactly as the first mate's lane has none.
   A turn that threw still spends its attempt and is due one grace later.
   A typed cut-off pauses the seat instead of retrying (`docs/architecture.md` §16.8): the captain's live words are parked on the lane as theirs, nothing is attempted while it is paused, and the rows are due at once when it serves again or the captain chooses "Try again".
   Any other failed seat turn puts the captain's live and steered words on the lane through the same backoff, so the row is their one copy: the failure card's Retry makes the lane due now instead of re-sending them.
+  A model its account keeps refusing stops that retry too ("The first mate stuck on a refused model" below).
 
 ## Stuck at its provider
 
@@ -130,11 +131,37 @@ The same provider refusal in a row is no outage that waiting ends: the retry wou
   - a steer, which unsticks the lane so its kept rows go with the new words (`CrewSteer`, `InboxStore.unstick`);
   - `update_task unstick restart`, which lets the conversation go and opens a fresh one on the restart path the context limit uses, told why (`CrewmateRestart` `refused`), serving its brief and the kept rows (`CrewRenewals.unstick`); it also replaces a conversation the context limit filled twice (`changed: "context"`);
   - `update_task unstick move`, named only when the app has another model to move it to, which moves it in place to the app's pick with the refusing provider left out (`TaskMoves.requestMove`, "Moving a started task to another provider" in `docs/task-record.md`).
+    When no other provider can take the task, the pick is another model of the same provider that the task's account has not refused (`offRefused`), and the wake says so.
+    A lane a crash holds, or one a policy stops on every model of its client alike (`bypassWithheld`), is offered another provider only.
     While a spent allowance holds the lane too, it carries the task on at its own level instead ("A lane on a withheld account" below).
     A model the first mate names itself still takes the captain's words.
 - An answer keeps the same-words count, so an answer that meets the same refusal again makes the lane stuck at once and tells the first mate again.
 - While nobody answers, the lane holds nothing deliverable, so the task counts as idle and the idle ladder's reminders and then the stall card follow.
 - A task on a computer that runs work moves among that computer's own sign-ins, so its notice names another model only when one of those serves it.
+- `RefusedModels` (`src/core/orchestrator/refusedModels.ts`) keeps which models each account refused, from the first mate's turns and the crew's alike, until that model answers a turn there.
+  It is in memory only, so after a restart a refused model can be offered once more; a move still waits for its answer.
+
+### The first mate stuck on a refused model
+
+The captain's picks (INF-4648's answer): "Ask first: one press, and the model never changes unseen", and one rule for the first mate and the crew.
+A plan can leave out a model its account lists, so the first mate's own model, the app's automatic pick included, can be one every turn is refused on.
+
+- The first mate's lane counts refusals as a whole rather than by row (`InboxStore.laneRefusals`,
+  `setLaneRefusals`),
+  once for each turn (`FirstmateRefusals.turnEnded`),
+  since every wake that arrives between two tries starts a turn of its own.
+  A failure in other words starts the count again, and a turn that goes through ends it.
+- At the third refusal in a row in the same words the lane is stuck: its rows are kept, a restart included, and no wake or passing time starts another try.
+  A wake that arrives meanwhile joins the kept rows (`FirstmateLane.drainInbox`).
+- Its failure card says so (`firstmateRefusedCard`) and offers "Move to <model>" beside Retry:
+  the app's pick among the other models of the same account that the account has neither refused nor holds (`FirstmateSeat.raiseRefusedCard`).
+  With none left it offers Open settings beside Retry.
+- Only a press changes the model.
+  Move keeps the first mate on the same account (`FirstmateSeat.moveFlagship`),
+  serves the kept messages there and starts a count of its own,
+  as another model or account chosen in Settings does (`leaveRefusal`).
+- Retry and a new message from the captain each give the kept messages one try, and the same refusal then stops the lane again at once.
+- A Claude Code policy that leaves neither permission bypass nor auto mode is not counted here, since another model of that account meets it too.
 
 While a lane holds guidance a turn would serve, due or last tried within the last 15 minutes or waiting out its backoff, the idle ladder reads the task as moving (`docs/report-sort.md`, "The idle ladder").
 A notice alone, or a row the sweep left past that bound, does not count: it would hide idle work for as long as it stayed.

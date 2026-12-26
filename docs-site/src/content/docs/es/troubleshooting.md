@@ -51,6 +51,10 @@ Si el propio proveedor no responde, una tarjeta dice que «no está respondiendo
 Presiona **Volver a intentar con Claude**, o el mismo botón con el nombre de tu proveedor, o **Abrir Configuración** para elegir otra suscripción.
 Cuando un proveedor tiene un problema breve, Actividad lo dice, y la app vuelve a intentarlo por su cuenta.
 
+Si tu proveedor rechaza el modelo de tu primer oficial tres veces de la misma forma, tu primer oficial deja de intentarlo y la tarjeta lo dice.
+Presiona **Pasar a** con el nombre de otro modelo de la misma cuenta, o **Abrir Configuración** para elegir uno por tu cuenta.
+Tus mensajes se guardan y reciben respuesta después del cambio, y el modelo solo cambia cuando presionas.
+
 ## Un tripulante está esperando {#a-crewmate-is-waiting}
 
 Una tarea que dice **Esperándote** tiene una tarjeta para ti.

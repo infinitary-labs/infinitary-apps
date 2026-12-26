@@ -51,6 +51,10 @@ Si c’est le fournisseur lui-même qui ne répond pas, une carte indique qu’i
 Appuyez sur **Réessayer Claude**, ou sur le même bouton avec le nom de votre fournisseur, ou sur **Ouvrir les Réglages** pour choisir un autre abonnement.
 Quand un fournisseur a un bref problème, Activité le signale, et l’app réessaie d’elle-même.
 
+Si votre fournisseur refuse trois fois de la même façon le modèle de votre second, celui-ci cesse d’essayer et la carte l’indique.
+Appuyez sur **Passer à** avec le nom d’un autre modèle du même compte, ou sur **Ouvrir les Réglages** pour en choisir un vous-même.
+Vos messages sont conservés et reçoivent une réponse après le changement, et le modèle ne change que lorsque vous appuyez.
+
 ## Un équipier attend {#a-crewmate-is-waiting}
 
 Une tâche qui indique **En attente de vous** a une carte pour vous.

@@ -1174,6 +1174,9 @@
     <string name="cardFirstmateCrewOnlyChoose">Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Ajustes</string>
     <string name="cardFirstmateCrewOnlyTitle">Seu imediato passou para %1$s</string>
+    <string name="cardFirstmateRefusedMove">Mudar para %1$s coloca seu imediato em outro modelo da mesma conta, e ele responde às suas mensagens lá.</string>
+    <string name="cardFirstmateRefusedNoOther">Nenhum outro modelo desta conta pode rodar seu imediato agora. Escolha outro modelo ou conta em Ajustes, ou toque em Tentar de novo quando este estiver disponível.</string>
+    <string name="cardFirstmateRefusedStopped">%2$s recusou seu imediato em %1$s sempre do mesmo jeito, então ele parou de tentar. Suas mensagens ficam guardadas.</string>
     <string name="cardGateStripHeading">%1$s deixa esta chamada interrompida rodar uma vez</string>
     <string name="cardGateStripNote">Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.</string>
     <string name="cardGotIt">Entendi</string>

@@ -906,6 +906,9 @@
 "cardFirstmateCrewOnlyChoose" = "Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.";
 "cardFirstmateCrewOnlyOpen" = "Abrir Ajustes";
 "cardFirstmateCrewOnlyTitle" = "Seu imediato passou para %1$@";
+"cardFirstmateRefusedMove" = "Mudar para %1$@ coloca seu imediato em outro modelo da mesma conta, e ele responde às suas mensagens lá.";
+"cardFirstmateRefusedNoOther" = "Nenhum outro modelo desta conta pode rodar seu imediato agora. Escolha outro modelo ou conta em Ajustes, ou toque em Tentar de novo quando este estiver disponível.";
+"cardFirstmateRefusedStopped" = "%2$@ recusou seu imediato em %1$@ sempre do mesmo jeito, então ele parou de tentar. Suas mensagens ficam guardadas.";
 "cardGateStripHeading" = "%1$@ deixa esta chamada interrompida rodar uma vez";
 "cardGateStripNote" = "Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.";
 "cardGotIt" = "Entendi";

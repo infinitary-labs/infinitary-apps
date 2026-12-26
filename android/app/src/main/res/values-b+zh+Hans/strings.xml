@@ -1068,6 +1068,9 @@
     <string name="cardFirstmateCrewOnlyChoose">要为大副选择其他模型，请打开 设置 → 智能。</string>
     <string name="cardFirstmateCrewOnlyOpen">打开设置</string>
     <string name="cardFirstmateCrewOnlyTitle">你的大副已换到 %1$s</string>
+    <string name="cardFirstmateRefusedMove">改用 %1$s 会让你的大副换到同一账户的另一个模型，并在那里回答你的消息。</string>
+    <string name="cardFirstmateRefusedNoOther">这个账户目前没有其他模型可以用作你的大副。请在“设置”中选择其他模型或账户，或等这个模型可用后点按“重试”。</string>
+    <string name="cardFirstmateRefusedStopped">%2$s 每次都以同样的理由拒绝你的大副使用 %1$s，所以大副已停止重试。你的消息已保存。</string>
     <string name="cardGateStripHeading">“%1$s”让这个被拦下的调用运行一次</string>
     <string name="cardGateStripNote">点击之前不会运行任何内容。同一调用再次运行需要再次同意。</string>
     <string name="cardGotIt">知道了</string>

@@ -1174,6 +1174,9 @@
     <string name="cardFirstmateCrewOnlyChoose">Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Ouvrir les Réglages</string>
     <string name="cardFirstmateCrewOnlyTitle">Votre second est passé à %1$s</string>
+    <string name="cardFirstmateRefusedMove">Passer à %1$s place votre second sur un autre modèle du même compte, et il y répond à vos messages.</string>
+    <string name="cardFirstmateRefusedNoOther">Aucun autre modèle de ce compte ne peut faire fonctionner votre second pour l’instant. Choisissez un autre modèle ou compte dans les Réglages, ou appuyez sur Réessayer quand celui-ci sera disponible.</string>
+    <string name="cardFirstmateRefusedStopped">%2$s refuse à chaque fois votre second sur %1$s de la même façon, il a donc cessé d’essayer. Vos messages sont conservés.</string>
     <string name="cardGateStripHeading">%1$s laisse cet appel arrêté s’exécuter une fois</string>
     <string name="cardGateStripNote">Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.</string>
     <string name="cardGotIt">Compris</string>

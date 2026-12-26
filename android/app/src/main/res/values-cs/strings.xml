@@ -1227,6 +1227,9 @@
     <string name="cardFirstmateCrewOnlyChoose">Chcete-li pro prvního důstojníka vybrat jiný model, otevřete Nastavení → Inteligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Otevřít Nastavení</string>
     <string name="cardFirstmateCrewOnlyTitle">Váš první důstojník se přesunul na model %1$s</string>
+    <string name="cardFirstmateRefusedMove">„Přepnout na model %1$s“ převede vašeho prvního důstojníka na jiný model stejného účtu a on tam vaše zprávy zodpoví.</string>
+    <string name="cardFirstmateRefusedNoOther">Žádný jiný model tohoto účtu teď vašeho prvního důstojníka nemůže obsloužit. Vyberte v Nastavení jiný model nebo účet, nebo stiskněte „Zkusit znovu“, až bude tento model dostupný.</string>
+    <string name="cardFirstmateRefusedStopped">%2$s pokaždé stejně odmítá požadavky vašeho prvního důstojníka na modelu %1$s, takže to přestal zkoušet. Vaše zprávy zůstávají uložené.</string>
     <string name="cardGateStripHeading">„%1$s“ nechá toto zastavené volání jednou proběhnout</string>
     <string name="cardGateStripNote">Před vaším kliknutím se nic nespustí. Stejné volání bude příště potřebovat další souhlas.</string>
     <string name="cardGotIt">Rozumím</string>

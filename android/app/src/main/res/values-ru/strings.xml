@@ -1227,6 +1227,9 @@
     <string name="cardFirstmateCrewOnlyChoose">Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.</string>
     <string name="cardFirstmateCrewOnlyOpen">Открыть настройки</string>
     <string name="cardFirstmateCrewOnlyTitle">Старпом перешёл на %1$s</string>
+    <string name="cardFirstmateRefusedMove">«Перейти на %1$s» переводит вашего старпома на другую модель того же аккаунта, и он ответит на ваши сообщения уже там.</string>
+    <string name="cardFirstmateRefusedNoOther">Сейчас ни одна другая модель этого аккаунта не может работать старпомом. Выберите другую модель или аккаунт в Настройках либо нажмите «Повторить», когда эта модель станет доступна.</string>
+    <string name="cardFirstmateRefusedStopped">%2$s каждый раз одинаково отклоняет запросы вашего старпома на модели %1$s, поэтому он прекратил попытки. Ваши сообщения сохранены.</string>
     <string name="cardGateStripHeading">«%1$s» разрешает один раз выполнить этот остановленный вызов</string>
     <string name="cardGateStripNote">До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.</string>
     <string name="cardGotIt">Понятно</string>

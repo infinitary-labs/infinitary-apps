@@ -10,7 +10,7 @@ import {
 import { join } from "node:path";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmateSessionsDir, crewmateTempDir } from "../paths";
 import { openInMemoryDatabase } from "../storage/db";
@@ -35,6 +35,9 @@ import {
  * passes, the replacement in each file and the home's own folders are the
  * app's; the two computers are folders beside them.
  */
+
+// Real folders and files on disk, up to 200 walks a case (docs/test-cohorts/folders-a-moved-task-left.md).
+vi.setConfig({ testTimeout: 10_000 });
 
 const DAY = 24 * 60 * 60 * 1000;
 const READ_AT = Date.UTC(2026, 8, 20, 16, 5);

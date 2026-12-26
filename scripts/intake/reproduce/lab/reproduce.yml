@@ -128,8 +128,8 @@ jobs:
     permissions:
       actions: write
     uses: ./.github/workflows/reproduce-one.yml
-    # The sign-in is a secret of the environment the agent's job names, which a caller cannot read and
-    # so cannot pass by name.
+    # This file's own jobs hold no secret; inheriting is what lets the agent's job read the one of the
+    # environment it names.
     secrets: inherit
     with:
       id: ${{ matrix.bug.id }}

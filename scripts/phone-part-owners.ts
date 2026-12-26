@@ -285,6 +285,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // card on Home.
   { parts: [...family("cards"), ...family("panels"), "body-field"], files: ["ios/Infinitary/InfinitaryApp/PhoneTypingWebView.swift"] },
   { parts: ["cards-reads"], files: ["tests/helpers/phoneCardReads.ts"] },
+  // The made-up home of real size and what the big-home part sends to it and reads of the phone.
+  { parts: ["big-home"], files: ["tests/helpers/phoneBigHome.ts"] },
   // INF-14427's share-phones part: the test home's card to share and the person who votes on its link.
   { parts: ["cards-share"], files: [
     "tests/helpers/phoneShareCard.ts", "tests/helpers/shareViewer.ts",
@@ -394,7 +396,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // where a panel's point.openSettings opens Settings; the status mark by a panel's title. INF-2820 piece 2: the
   // project-filter part reads the phone's focus in a panel. The languages part opens the Batches panel and its card in
   // each language and reads their words, which the panel page takes from the language handed it at mount.
-  { parts: [...family("panels"), "project-filter", "languages"], files: [
+  // The big-home part draws six panels at once and rests under a working crew's updates with them opened.
+  { parts: [...family("panels"), "project-filter", "languages", "big-home"], files: [
     "ios/Infinitary/CardRuntime/panelActions.ts",
     "ios/Infinitary/CardRuntime/panelHost.ts",
     "ios/Infinitary/InfinitaryApp/CardAssets/PanelHost.generated.js",
@@ -439,7 +442,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskTime.swift",
     "tests/helpers/phoneTaskFiles.ts",
   ] },
-  { parts: [...family("talk"), "tasks-rest", ...family("task")], files: [
+  // The big-home part times Tasks and a task's record over 1,715 tasks, where the freeze it repeats was.
+  { parts: [...family("talk"), "tasks-rest", ...family("task"), "big-home"], files: [
     "ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift",
     "ios/Infinitary/InfinitaryApp/PhoneTasks.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneRowMoves.swift",
@@ -503,9 +507,9 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["join-read"], files: ["ios/Infinitary/InfinitaryApp/PhoneGoogleSection.swift"] },
   { parts: ["homes"], files: ["ios/Infinitary/InfinitaryApp/PhonePushSection.swift"] },
   { parts: ["join-read", "sample"], files: ["ios/Infinitary/InfinitaryApp/PhoneTailscaleSection.swift"] },
-  { parts: ["join-activity", "cards-merge", "panels", "rest"], files: ["ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift"] },
-  { parts: ["join-read", "join-activity", "cards-merge", "cards-media", "project-filter", "sample", "panels", "fold", "sent-rows", "rest"],
-    files: ["ios/Infinitary/InfinitaryApp/PhoneTasks.swift"] },
+  { parts: ["join-activity", "cards-merge", "panels", "rest", "big-home"], files: ["ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift"] },
+  { parts: ["join-read", "join-activity", "cards-merge", "cards-media", "project-filter", "sample", "panels", "fold", "sent-rows", "rest",
+    "big-home"], files: ["ios/Infinitary/InfinitaryApp/PhoneTasks.swift"] },
 ];
 export const PART_OWNERS: Record<string, readonly string[]> = Object.fromEntries(
   ALL.map((part) => [part, GROUPS.filter((group) => group.parts.includes(part)).flatMap((group) => group.files)]),

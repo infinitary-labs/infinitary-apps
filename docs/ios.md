@@ -292,7 +292,8 @@ and that an unchanged card stays the one held;
 `PhoneBoardTests` checks that Tasks, on a record of 1,715 tasks, searches the body of each card put aside once,
 for its own task;
 `PhoneGlanceSavesTests` checks the widget's queue, a save the Keychain refuses included.
-No check fails on a time: a runner's speed says nothing about a phone's.
+No unit test fails on a time: a runner's speed says nothing about a phone's.
+One phone part does, with limits far above what a healthy screen takes ("The check on a home of real size").
 
 For a change that may touch these rules, take the timed run on request on the build before it and the build after it, back to back on the same quiet simulator:
 
@@ -312,6 +313,33 @@ and how often the shown card drew;
 the bar is 16.7 ms for a new card at rest and for a sent choice.
 The readings come from the app itself, in a simulator build started for the run only (`PhoneHoldProbe`).
 A simulator's times compare two builds, never a real phone's frame budget.
+
+### The check on a home of real size
+
+A freeze or a hot phone that only a long record shows passes every part run on a small home,
+so the `big-home` part (`testBigHome`,
+Android's `BigHomeJourney`) runs both apps on a made-up home of 1,715 tasks,
+25 open cards,
+11 long ones among them put aside (about 449,000 characters),
+and six panels (`tests/helpers/phoneBigHome.ts`).
+
+It opens Home,
+a card,
+Tasks,
+a task,
+Activity,
+Panels and Settings,
+and reads the longest stretch each held the main thread,
+in the thread's own processor time (`PhoneHoldProbe` on the iPhone,
+the looper's messages on Android).
+Then, with Panels opened once, it sends 70 task updates a minute and reads the processor time of the app and its web pages for 20 seconds with a card open and again on Tasks.
+It fails when one screen's opening holds the main thread for more than 1 second, app start not counted, or when the updates take more than 25% of one core.
+
+It runs on the iPhone and the iPad in the daily run on main and before each TestFlight,
+and on a branch only where the nearby-parts rule reaches it (`docs/testing/nearby-phone-parts.md`);
+it is not in the core set.
+The Android journey runs with the other Android journeys, which the daily run does not include.
+Its builds are Debug builds in a simulator or emulator, so its times compare builds with its limits, never a real phone's frame budget.
 
 ### Smooth while the crew works
 

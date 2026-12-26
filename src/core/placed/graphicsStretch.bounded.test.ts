@@ -239,7 +239,12 @@ describe("a run that fills the graphics chip", () => {
       }
       const [now] = line.snapshot().runs;
       line.dispose();
-      const untouched = now?.state === "running" && now.id === id && signals.length === 0;
+      // A lone run put back in line starts again within one reading, so only its start shows it.
+      const untouched =
+        now?.state === "running" &&
+        now.id === id &&
+        now.runningMs === clock.now &&
+        signals.length === 0;
       if ((at.told.join() !== `${ruled(order) ?? ""}` || !untouched) && wrong.length < 3)
         wrong.push({ order, told: at.told, rule: ruled(order), now, signals });
     }

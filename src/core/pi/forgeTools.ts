@@ -254,6 +254,12 @@ export function openChangeToolFor(mode?: AppToolWordsMode) {
             "On GitHub, add the review record to the end of the saved story when a failed check asks for it and the project's own workflow files do not name it. It is written only while a passed review and accepted live validation cover the version.",
         }),
       ),
+      draft: Type.Optional(
+        Type.Literal(true, {
+          description:
+            "Open an upstream contribution's new PR/MR as a draft when the captain asked for one; the app never marks it ready.",
+        }),
+      ),
     }),
     // The served schema leaves the owner's limits out (`zodParameter`); its parse refuses them.
     bind: ({ onOpenChange }) =>

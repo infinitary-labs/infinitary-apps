@@ -351,6 +351,12 @@ export const openChangeInputSchema = z.object({
    * "No-mistakes' attestation"); the records must still cover the version.
    */
   record: z.literal(true).optional(),
+  /**
+   * Open an upstream contribution's new pull request as a draft, as the
+   * person asked (docs/forge.md, "Contributing through an owned fork"); the
+   * app never marks that draft ready.
+   */
+  draft: z.literal(true).optional(),
 });
 export type OpenChangeInput = z.infer<typeof openChangeInputSchema>;
 

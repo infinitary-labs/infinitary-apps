@@ -11,11 +11,33 @@ import { promptInput } from "./prompt";
 import {
   CONTRIBUTION_TASK,
   CONTRIBUTION_TITLE,
+  DRAFT_CONTRIBUTION_TASK,
+  draftForkContribution,
   forkContribution,
   READ_CONTRIBUTION_STATUS,
 } from "./scenarios/forkContribution";
 import { showCard, shownCard } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
+
+type ContributionWorld = Awaited<ReturnType<typeof startContributionWorld>>;
+
+async function makeFork(world: ContributionWorld) {
+  const { page } = world.app;
+  const consent = CONTRIBUTION_WORDS.consentTitle(world.repo.name);
+  await showCard(page, consent);
+  expect(world.forge.createCalls()).toBe(0);
+  await shownCard(page, consent)
+    .getByRole("button", { name: CONTRIBUTION_WORDS.makeFork, exact: true })
+    .click();
+  await expect
+    .poll(
+      async () =>
+        (await page.evaluate(() => window.infinitary.repos.list())).find(
+          (repo) => repo.id === world.repo.id,
+        )?.contribution?.fork?.id,
+    )
+    .toBe(world.forge.fork.id);
+}
 
 /**
  * Approved change D: a person approves one fork, publishes an upstream contribution and waits without merge controls.
@@ -27,20 +49,7 @@ test("a contribution asks once for its fork, publishes text upstream and waits w
   const world = await startContributionWorld(false, [forkContribution]);
   try {
     const { page } = world.app;
-    const consent = CONTRIBUTION_WORDS.consentTitle(world.repo.name);
-    await showCard(page, consent);
-    expect(world.forge.createCalls()).toBe(0);
-    await shownCard(page, consent)
-      .getByRole("button", { name: CONTRIBUTION_WORDS.makeFork, exact: true })
-      .click();
-    await expect
-      .poll(
-        async () =>
-          (await page.evaluate(() => window.infinitary.repos.list())).find(
-            (repo) => repo.id === world.repo.id,
-          )?.contribution?.fork?.id,
-      )
-      .toBe(world.forge.fork.id);
+    await makeFork(world);
     const prompt = promptInput(page);
     await prompt.fill(`${SPAWN_PROMPT_MARKER} ${CONTRIBUTION_TASK}`);
     await prompt.press("Enter");
@@ -62,6 +71,7 @@ test("a contribution asks once for its fork, publishes text upstream and waits w
     expect(world.forge.createCalls()).toBe(1);
     const opened = world.forge.writes.find((call) => call.path === "/repos/examples/project/pulls");
     expect(opened?.body.head).toContain(`${world.forge.fork.full_name.split("/")[0]}:`);
+    expect(opened?.body.draft).toBeUndefined();
     expect(opened?.body.body).toContain(CARD_ONLY_MEDIA_WORDS);
     expect(opened?.body.body).not.toContain("/user-attachments/");
     expect(world.forge.writes.some((call) => call.path.includes("/statuses/"))).toBe(false);
@@ -79,6 +89,42 @@ test("a contribution asks once for its fork, publishes text upstream and waits w
     await expect(
       cardBody(page, CONTRIBUTION_TITLE).getByText(CONTRIBUTION_WORDS.merged, { exact: true }),
     ).toBeVisible({ timeout: 60_000 });
+    expect(world.forge.base.merges()).toEqual([]);
+  } finally {
+    await world.close();
+  }
+});
+
+// The ask: a contribution opens its upstream pull request as a draft when asked, and stays one.
+test("a contribution asked for as a draft opens upstream as a draft and stays one", async () => {
+  const world = await startContributionWorld(false, [draftForkContribution]);
+  try {
+    const { page } = world.app;
+    await makeFork(world);
+    const prompt = promptInput(page);
+    await prompt.fill(`${SPAWN_PROMPT_MARKER} ${DRAFT_CONTRIBUTION_TASK}`);
+    await prompt.press("Enter");
+    await expect(shownCard(page, CONTRIBUTION_TITLE)).toBeVisible({ timeout: 60_000 });
+    await expect(
+      cardBody(page, CONTRIBUTION_TITLE).getByText(CONTRIBUTION_WORDS.waiting, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      shownCard(page, CONTRIBUTION_TITLE).getByRole("button", {
+        name: MERGE_WORDS["merge-pr"],
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    const openings = world.forge.writes.filter(
+      (call) => call.method === "POST" && call.path === "/repos/examples/project/pulls",
+    );
+    expect(openings).toHaveLength(1);
+    expect(openings[0]?.body.draft).toBe(true);
+    expect(openings[0]?.body.head).toBe(
+      `${world.forge.fork.full_name.split("/")[0]}:${world.forge.base.pulls()[0]?.branch}`,
+    );
+    expect(openings[0]?.body.body).toContain(CARD_ONLY_MEDIA_WORDS);
+    expect(world.forge.base.pulls()).toEqual([expect.objectContaining({ draft: true })]);
+    expect(world.forge.base.readied()).toEqual([]);
     expect(world.forge.base.merges()).toEqual([]);
   } finally {
     await world.close();

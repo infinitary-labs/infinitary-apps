@@ -600,6 +600,7 @@
         "!src/core/orchestrator/changePublication.mergedStory.test.ts",
         "!src/core/orchestrator/changePublication.record.test.ts",
         "!src/core/orchestrator/changePublication.publicationApproval.test.ts",
+        "!src/core/orchestrator/changePublication.askedDraft.test.ts",
         "!src/core/orchestrator/changePublication.deliveryMove.test.ts",
         "!src/core/orchestrator/reportIntake.publication.test.ts",
         "!src/core/orchestrator/storyBase.test.ts",

@@ -558,6 +558,12 @@ export type TaskDelivery = {
    * ready again under that approval once a person returns it to a draft.
    */
   reviewDraft?: import("@shared/pullReview").ReviewDraft;
+  /**
+   * The number of the upstream contribution's pull request the crewmate
+   * opened as a draft on request (`open_change` draft): the app never marks
+   * it ready, even where a prerequisite publication's proof would.
+   */
+  askedDraft?: number;
   /** Publication, not a branch lookup, establishes ownership of a review-only handoff. */
   ownPublishedPull?: { origin: string; branch: string; number: number; head: string; url: string };
   draftHandoff?: {

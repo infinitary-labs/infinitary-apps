@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "contribution-draft",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Contributions open as drafts when you ask",
+      "body": "When you ask a crewmate to send a change to a project you contribute to through your fork as a draft, it now opens the pull request or merge request there as a draft, with its story as the description. Infinitary leaves it a draft, so it waits until you or the project's maintainers mark it ready for review.",
+      "noPicture": "Nothing in the app's own views changes; the draft shows on the project's host.",
+      "noDocsSite": "No docs site page describes how a crewmate opens a contribution's pull request.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -23,9 +23,17 @@ export class DraftReadiness {
     this.options = context.options;
   }
 
-  /** Only a task-owned prerequisite draft graduates automatically after final proof and review. */
+  /**
+   * Only a task-owned prerequisite draft graduates automatically after final
+   * proof and review, and never one the crewmate opened as a draft on request.
+   */
   async readyPrerequisite(taskId: string, forge: Forge, change: ForgeChange): Promise<ForgeChange> {
-    if (change.number === undefined || this.readinessInFlight.has(taskId)) return change;
+    if (
+      change.number === undefined ||
+      this.readinessInFlight.has(taskId) ||
+      this.options.tasks.get(taskId)?.delivery?.askedDraft === change.number
+    )
+      return change;
     this.readinessInFlight.add(taskId);
     const allowed = () => {
       const task = this.options.tasks.get(taskId);

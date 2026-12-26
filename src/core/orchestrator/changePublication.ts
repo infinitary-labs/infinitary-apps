@@ -137,6 +137,20 @@ export const LOCAL_BRANCH_WORDS = {
     `No merge card was shown${passed ? ", and the story words you passed were not saved" : ""}. ${LOCAL_BRANCH_WORDS.elsewhere(own, checkedOut)}`,
 } as const;
 
+/** What open_change answers about draft, which opens an upstream contribution's new pull request as a draft. */
+export const DRAFT_OPEN_WORDS = {
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  contributionOnly:
+    "Nothing was sent: draft applies only to a new pull request that this task's upstream contribution opens from its fork. In the task's own project, the app opens a draft when the project's merges need a review.",
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  alreadyReady: (label: string) =>
+    `Nothing was sent: ${label} is already open and ready for review, and draft applies only when a pull request opens. Call again without draft to update it.`,
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  kept: "It is a draft, and the app never marks it ready.",
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  hostReady: "The host reports it ready for review, not a draft.",
+} as const;
+
 function reconciledMessage(forge: Forge, change: ForgeChange): string {
   return `Recorded the squash message for ${changeWords(forge, change)} at the current reading. No public text or merge approval changed.`;
 }
@@ -582,6 +596,7 @@ export class ChangePublication {
       input.repository === undefined &&
       (input.branch === undefined || input.branch === selected.branch)
     ) {
+      if (input.draft) return DRAFT_OPEN_WORDS.contributionOnly;
       const located = this.context.locate(taskId, "open");
       if ("said" in located) return located.said;
       noteStep(OPEN_STEPS.publishing);
@@ -621,10 +636,15 @@ export class ChangePublication {
     const located = this.context.locate(taskId, "open", "own");
     if ("said" in located) return located.said;
     const { record, forge } = located;
+    if (input.draft && !contributesUpstream(record.delivery?.contribution))
+      return DRAFT_OPEN_WORDS.contributionOnly;
     if (input.repository !== undefined) {
       const named = this.projectNamed(record, input.repository);
       if ("said" in named) return named.said;
-      if (!named.own) return this.openElsewhere(record, named.repo, input);
+      if (!named.own)
+        return input.draft
+          ? DRAFT_OPEN_WORDS.contributionOnly
+          : this.openElsewhere(record, named.repo, input);
     }
     // INF-2184: an existing branch the crewmate names opens as it is, at
     // its own head. Named none, it is the branch the working copy has
@@ -674,6 +694,8 @@ export class ChangePublication {
       if (selectedRequest !== undefined && existing?.number !== selectedRequest)
         // i18n-exempt: a tool refusal served to the crewmate
         return `The selected ${numberLabel(forge, selectedRequest)} is not the open request for ${branch}. No replacement will be opened.`;
+      if (input.draft && existing && !existing.draft)
+        return DRAFT_OPEN_WORDS.alreadyReady(forge.label(existing));
       const onto = base ? { base } : await this.openRequestBase(record, forge, branch, existing);
       if ("said" in onto) return onto.said;
 
@@ -947,6 +969,10 @@ export class ChangePublication {
             reviewDraft: { number: opened.number, draft: opened.draft === true },
           });
       };
+      const keepAskedDraft = (opened: ForgeChange) => {
+        if (opened.draft && opened.number !== undefined)
+          this.options.tasks.delivery.recordChangeEvidence(taskId, { askedDraft: opened.number });
+      };
       let change: ForgeChange;
       let described = "";
       noteStep(usesStory ? OPEN_STEPS.publishing : OPEN_STEPS.opening);
@@ -971,6 +997,7 @@ export class ChangePublication {
                 }
               : {}),
             ...(reviewDraft ? { draft: true, opened: keepReviewDraft } : {}),
+            ...(input.draft ? { draft: true, opened: keepAskedDraft } : {}),
             ...(selectedRequest !== undefined ? { selectedRequest } : {}),
             ...(base ? { onto: { base, number: existing?.number } } : {}),
             ...(known ? { known: known.number } : {}),
@@ -1008,7 +1035,7 @@ export class ChangePublication {
             input.base?.trim() ||
             (await this.context.workBranch(located.repo, forge, located.record)),
           ...(read === branch ? {} : { source: read }),
-          ...((prerequisite && hasChangeRequests(forge.kind)) || reviewDraft
+          ...((prerequisite && hasChangeRequests(forge.kind)) || reviewDraft || input.draft
             ? { draft: true }
             : {}),
         });
@@ -1033,6 +1060,7 @@ export class ChangePublication {
           },
           { head: validationHead ?? "" },
         );
+      if (input.draft) keepAskedDraft(change);
       change = await this.readiness.readyPrerequisite(record.id, forge, change);
       if (reviewDraft) keepReviewDraft(change);
       const origin = this.context.approvedOrigin(taskId);
@@ -1070,6 +1098,7 @@ export class ChangePublication {
         this.options.tasks.delivery.recordChangeEvidence(taskId, { contributionCredit: credit });
       const next = [
         credit?.uncredited ? uncreditedCommitWords(credit) : "",
+        input.draft ? (change.draft ? DRAFT_OPEN_WORDS.kept : DRAFT_OPEN_WORDS.hostReady) : "",
         contributesUpstream(current.delivery?.contribution)
           ? CONTRIBUTION_DELIVERY_WORDS
           : `Read its checks with ${appTool("check_change")}. If the rest of your work needs this merged first, list it in the story's afterMerge and end this task with the merge card after the checks pass.`,

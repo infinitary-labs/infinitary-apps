@@ -102,6 +102,9 @@ const AGENT_SQL = contractChange("agent-sql");
 /** A read that keeps only some fields of its answer (`github-read-fields.md`). */
 const GITHUB_READ_FIELDS = contractChange("github-read-fields");
 
+/** An upstream contribution's pull request opened as a draft (`open-change-draft.md`). */
+const OPEN_CHANGE_DRAFT = contractChange("open-change-draft");
+
 /** A story's files for its merge card (`merge-card-files.md`). */
 const MERGE_CARD_FILES = contractChange("merge-card-files");
 const CARD_LIBRARIES = contractChange("card-libraries");
@@ -585,6 +588,9 @@ export function toolCallbacks(
       )
         // i18n-exempt: compatibility refusal served only to the crewmate
         return `Refused: ${HOME.the} must be updated before it can reconcile the squash message. Nothing was sent.`;
+      if (input.draft && !listsChange(options.homeChanges?.() ?? null, OPEN_CHANGE_DRAFT))
+        // i18n-exempt: compatibility refusal served only to the crewmate
+        return `Refused: ${HOME.the} runs an older Infinitary that would open the pull request ready for review, not as a draft. Nothing was sent; report the gap to the first mate until ${HOME.the} is updated.`;
       if (input.around && home !== null && !changesStoryAround(home))
         throw new Error(
           `around refused: ${HOME.the} runs an older Infinitary that cannot change the words around a story; nothing was sent. Report it until ${HOME.the} is updated.`,

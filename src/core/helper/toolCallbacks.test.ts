@@ -276,6 +276,40 @@ describe("toolCallbacks", () => {
     expect(sent).toEqual([staged, input]);
   });
 
+  // open-change-draft.md: an older home would drop draft and open the
+  // contribution's pull request ready for review, which the person did not ask.
+  it("sends a draft opening only to a home that opens drafts, and refuses it to an older one", async () => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const asked: Record<string, unknown>[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (channel, fields) => {
+        if (channel !== "inf:work:open-change") throw new Error(`Unexpected request: ${channel}`);
+        asked.push(fields as Record<string, unknown>);
+        return { text: "Opened pull request #1791." };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const input = {
+      title: "fix(composer): keep the expanded prompt open while selecting text",
+      presentation: 4,
+      draft: true as const,
+    };
+
+    const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["story-squash-text"] });
+    expect(await older.onOpenChange?.(input)).toContain("not as a draft. Nothing was sent");
+    expect(asked).toEqual([]);
+
+    const newer = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["open-change-draft"] });
+    expect(await newer.onOpenChange?.(input)).toBe("Opened pull request #1791.");
+    const [request] = workRequests["inf:work:open-change"].request.parse([
+      { task: TASK, ...asked[0] },
+    ]);
+    expect(request.input).toEqual(input);
+  });
+
   // github-read-fields.md: an older home drops fields it does not know and
   // answers whole, so a read that keeps only some fields goes only to a home
   // that lists the change.

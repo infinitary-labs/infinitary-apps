@@ -474,7 +474,9 @@ From the digest, the task record and the project's files, the proposer:
   when it has no crew reply yet because its first reply never reached GitHub (redrafted from the record's states,
   naming the waiting task and each task it rests on by key,
   with no new offer),
-  or when it is a bug the crew does not take whose reproduce step has not started ("Which bugs the crew takes");
+  or when it is a bug whose reproduce step has not started and the reply is `answered`, `duplicate`, `needs-info` or,
+  for a bug the crew does not take,
+  `pr-welcome` ("Which bugs the crew takes");
 - files at most one follow-up titled "Outside intake drafts to send" for its plain replies and plain reruns, with no cap on how many it holds ("The send task"), and files review follow-ups for pull requests that reach the review ("Check starts", "The review");
 - writes every entry of that follow-up out in full,
   its own write path and its whole body,
@@ -755,16 +757,23 @@ and a report that may be one never gets the reply below.
 - **High priority**: the first reply and the reproduce step ("Reproduce first").
 - **Any other**: the reply below, once, with no reproduce step, waiting task, offer or ask.
 
-For a bug the crew does not take, the reply is word for word this, with one of the two bracketed sentences:
+For a bug the crew does not take, the reply is word for word this, with one of the three bracketed sentences:
 
 > _Written by an Infinitary crewmate, an AI agent working for this project's maintainer._
 >
-> Thank you, @author, for this report. [The maintainer's crew has not reproduced it.] [The maintainer's crew reproduced it on version.] The crew fixes only bugs that stop someone from finishing what they were doing with no reasonable way around it, lose their work, or put security, privacy or compliance at risk. This one does not read that way, so the crew will not fix it. A pull request that fixes it is welcome, and the issue stays open for one: [CONTRIBUTING.md](https://github.com/infinitary-labs/infinitary-apps/blob/main/CONTRIBUTING.md) says how to send it. If it did stop you or cost you work, please say here what happened, and the crew will judge it again.
+> Thank you, @author, for this report. [The maintainer's crew has not reproduced it.] [The maintainer's crew reproduced it on version.] [The maintainer's crew has not tested all of it, but saw **what**, on **version**.] The crew fixes only bugs that stop someone from finishing what they were doing with no reasonable way around it, lose their work, or put security, privacy or compliance at risk. This one does not read that way, so the crew will not fix it. A pull request that fixes it is welcome, and the issue stays open for one: [CONTRIBUTING.md](https://github.com/infinitary-labs/infinitary-apps/blob/main/CONTRIBUTING.md) says how to send it. If it did stop you or cost you work, please say here what happened, and the crew will judge it again.
 >
 > `<!-- infinitary-triage v1 disposition=pr-welcome -->`
 
 The second sentence is for a bug the crew's reproduce step reproduced and did not find high priority ("After the reproduce step"),
 and **version** is that step's.
+The third is for a bug the crew saw only in part:
+a reproduce step that showed part of the report,
+the same fault under another issue,
+or a small run of the round's own.
+**what** says in a few words what that run showed and nothing more,
+**version** is the one it ran on,
+and the drafts entry names the task whose report shows it.
 
 Two readers judge each such bug from the same facts before that reply goes out:
 the proposer and the send task ("The send task"),
@@ -775,7 +784,9 @@ the bug counts as high priority.
 
 - **It already has the crew's first reply.**
   That reply promised only an answer,
-  so this one may follow it once,
+  so this one,
+  or an `answered`, `duplicate` or `needs-info` reply that settles the bug without the test,
+  may follow it once,
   though nobody wrote since.
   While its reproduce step has not started,
   the drafts entry names that step and the issue's waiting task,
@@ -1153,6 +1164,7 @@ It checks each draft:
   One exception answers the crew's own work rather than an outside act.
   A bug's reply after its reproduce step,
   a bug's pull-request-welcome reply ("Which bugs the crew takes"),
+  a bug's `answered`, `duplicate` or `needs-info` reply while its reproduce step has not started,
   or an idea's after its evaluation ("Measure first"),
   passes when the issue still carries `needs triage` or has no disposition label,
   or,

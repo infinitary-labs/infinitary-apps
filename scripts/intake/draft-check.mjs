@@ -129,20 +129,39 @@ export function renderThankYouBody({
 
 const NOT_REPRODUCED = "[The maintainer's crew has not reproduced it.]";
 const REPRODUCED_ON = "[The maintainer's crew reproduced it on version.]";
+const SAW_IN_PART = "[The maintainer's crew has not tested all of it, but saw **what**, on **version**.]";
 /** A version as a reproduce step's result names it, such as "v0.8.14" or "main at 4f43d43f13f": one line with no markup. */
 const STEP_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9.+ -]{0,80}$/;
 
-/** The whole reply to a bug the crew does not take ("Which bugs the crew takes"), from the page's words. */
-export function renderBugWelcome({ author, reproducedOn, repo = DEFAULT_REPO, pagePath = DEFAULT_PAGE_PATH }) {
+/** What a run showed of a bug: a few words inside the page's sentence, never markup, a link or a sentence of their own. */
+const SEEN_RE = /^(?!.*(?:[.!?;:](?:\s|$)|:\/\/))[^\s<>[\]*`@|\\](?:[^\n\r<>[\]*`@|\\]{0,198}[^\s<>[\]*`@|\\])?$/;
+
+/** What a draft's third sentence says the crew saw on `version`, or undefined when it holds no such sentence. */
+function seenInPart(draft, version) {
+  const [before, after] = SAW_IN_PART.slice(1, -1).replace("**version**", () => version).split("**what**");
+  const start = draft.indexOf(before);
+  const end = start < 0 ? -1 : draft.indexOf(after, start + before.length);
+  return end < 0 ? undefined : draft.slice(start + before.length, end);
+}
+
+/**
+ * The whole reply to a bug the crew does not take ("Which bugs the crew takes"), from the page's words.
+ * `seen` is what a run on `reproducedOn` showed of a bug the crew saw only in part.
+ */
+export function renderBugWelcome({ author, reproducedOn, seen, repo = DEFAULT_REPO, pagePath = DEFAULT_PAGE_PATH }) {
   const markdown = readFileSync(pagePath, "utf8");
   const at = markdown.indexOf("### Which bugs the crew takes");
   if (at < 0) throw new Error("docs/outside-intake.md has no '### Which bugs the crew takes' section");
-  const [line, body, mark] = extractBlockquoteAfter(markdown.slice(at), "with one of the two bracketed sentences:");
-  if (!mark || !body.includes(NOT_REPRODUCED) || !body.includes(REPRODUCED_ON)) throw new Error("Unexpected shape of the pull-request-welcome reply in docs/outside-intake.md");
-  const said = body
-    .replace(reproducedOn ? NOT_REPRODUCED : REPRODUCED_ON, "")
-    .replace(NOT_REPRODUCED, NOT_REPRODUCED.slice(1, -1))
-    .replace(REPRODUCED_ON, `The maintainer's crew reproduced it on ${reproducedOn}.`)
+  const [line, body, mark] = extractBlockquoteAfter(markdown.slice(at), "with one of the three bracketed sentences:");
+  if (!mark || !body.includes(NOT_REPRODUCED) || !body.includes(REPRODUCED_ON) || !body.includes(SAW_IN_PART)) throw new Error("Unexpected shape of the pull-request-welcome reply in docs/outside-intake.md");
+  if (seen !== undefined && !reproducedOn) throw new Error("What the crew saw in part names the version it ran on");
+  const kept = seen !== undefined ? SAW_IN_PART : reproducedOn ? REPRODUCED_ON : NOT_REPRODUCED;
+  const sentence = kept
+    .slice(1, -1)
+    .replace("**what**", () => seen)
+    .replace(/\*\*version\*\*|(?<= on )version(?=\.$)/, () => reproducedOn);
+  const said = [NOT_REPRODUCED, REPRODUCED_ON, SAW_IN_PART]
+    .reduce((text, choice) => text.replace(choice, () => (choice === kept ? sentence : "")), body)
     .replace("@author", `@${author}`)
     .replace(`github.com/${DEFAULT_REPO}/`, `github.com/${repo}/`)
     .replace(/ {2,}/g, " ");
@@ -466,7 +485,9 @@ export function checkDraft({
     if (!author) refuse("A bug's pull-request-welcome reply is checked with --author.");
     else if (reproducedOn !== undefined && !STEP_VERSION_RE.test(reproducedOn)) refuse(`"${reproducedOn}" is not a version a reproduce step names.`);
     else {
-      const expected = renderBugWelcome({ author: String(author).replace(/^@/, ""), reproducedOn, repo, pagePath });
+      const seen = reproducedOn && seenInPart(normalized, reproducedOn);
+      if (seen !== undefined && !SEEN_RE.test(seen)) refuse(`What the crew saw is a few plain words in the page's sentence, not "${seen}".`);
+      const expected = renderBugWelcome({ author: String(author).replace(/^@/, ""), reproducedOn, seen, repo, pagePath });
       const [line, body, mark] = expected.split("\n\n");
       const said = normalized.split(/\n{2,}/).map((p) => p.trim());
       // One paragraph before the mark answers a comment that says a shipped fix did not work.

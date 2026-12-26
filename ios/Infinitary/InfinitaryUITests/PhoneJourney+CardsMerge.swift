@@ -29,6 +29,8 @@ extension PhoneJourney {
     /// whose author's own Careful record covers the version, the author's handle GitHub's longest at 39 characters.
     /// Completion: the head's first line, under the bar, shows the chip naming the author, and the minus can still be pressed;
     /// a press of Review carefully shows the question with Cancel instead of sending; Cancel brings the choices back.
+    /// Part 2 of the same plan shows the story the author's own Infinitary wrote in a closed fold: a press on it opens
+    /// the author's words, the line saying they are unchecked, and their picture from the computer's own copy.
     private func verifyTheirPullRequest() async throws {
         let fixture = try await home("their-card")
         let title = try XCTUnwrap(fixture["title"] as? String)
@@ -55,6 +57,23 @@ extension PhoneJourney {
         tapOnPhone(cancel)
         XCTAssertTrue(careful.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertFalse(cancel.exists, "Cancel brings the choices back")
+        let body = app.webViews.matching(identifier: "card-body").firstMatch
+        func inBody(_ words: String) -> XCUIElement {
+            body.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
+        }
+        let story = inBody("@\(handle)'s own story"), theirs = inBody("The footer cut its last word on narrow windows")
+        reveal(story)
+        XCTAssertFalse(theirs.exists && theirs.isHittable, "The author's story starts closed")
+        picture("their-own-story-closed")
+        tapOnPhone(story)
+        XCTAssertTrue(theirs.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(inBody("The app has not checked them.").exists, app.debugDescription)
+        picture("their-own-story-open")
+        // The pair is drawn as one picture only once both of the computer's copies load.
+        let pair = body.descendants(matching: .any).matching(NSPredicate(format: "label ENDSWITH %@", "Before and After")).firstMatch
+        XCTAssertTrue(pair.waitForPresence(timeout: 20), "The author's pictures draw as one\n\(app.debugDescription)")
+        reveal(pair)
+        picture("their-own-story-pictures")
     }
 
     /// INF-16705's approved plan, part 1: Review carefully "should display a confirmation", which on a card longer than

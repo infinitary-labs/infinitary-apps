@@ -61,6 +61,8 @@ class CardsMergeJourney : Journey() {
      * a contributor's pull request names its author, GitHub's longest handle at 39 characters, on its first line under
      * the bar, whose minus can still be pressed, and Review carefully asks first since the author's own Careful record covers the version; Cancel
      * brings the choices back and sends nothing.
+     * Part 2 of the plan: the story the author's own Infinitary wrote opens from its fold with the line saying the
+     * words are unchecked and the author's pictures from the computer's own copies.
      */
     private fun theirPullRequest() {
         val fixture = home("their-card")
@@ -90,7 +92,27 @@ class CardsMergeJourney : Journey() {
         tap(By.res("card-careful-cancel"))
         requireVisible(By.res("card-action-review-carefully"), "the choices back after Cancel")
         requireAbsent(By.res("card-careful-cancel"), "Cancel sends nothing and the question goes")
+        theirOwnStory(handle)
         questionShortOfTheEnd(tall)
+    }
+
+    private fun theirOwnStory(handle: String) {
+        val story = By.textContains("@$handle's own story")
+        val theirs = By.textContains("The footer cut its last word on narrow windows")
+        reveal(story, "the fold holding the author's own story")
+        requireAbsent(theirs, "The author's story starts closed")
+        picture("their-own-story-closed")
+        tap(story)
+        reveal(theirs, "the author's Why")
+        requireVisible(By.textContains("The app has not checked them."), "the line saying the words are unchecked")
+        picture("their-own-story-open")
+        // The pair is drawn as one picture only once both of the computer's copies load.
+        val pair = {
+            CardNodes.read(instrumentation).firstOrNull { it.description.endsWith("Before and After") || it.text.endsWith("Before and After") }?.bounds
+        }
+        assertTrue("The author's pictures draw as one\n${dump()}", CardNodes.waitUntil(20_000) { pair() != null })
+        assertTrue("The author's pictures come into view\n${dump()}", CardNodes.reveal(device, pair) != null)
+        picture("their-own-story-pictures")
     }
 
     /**

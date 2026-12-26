@@ -834,7 +834,7 @@ A digest's `reproduced` is such a result too, made on GitHub's machines, and the
   That run's artifact `agent-N`, for issue N, holds the script in `repro`;
   whoever fixes the bug reads it as data from outside before running it.
 - **The reply's entry** names that run in place of a step's key.
-A step that did not reproduce reports its result's `next`: `ask` under the maintainer's standing answer ("Standing answers"), or `close` or `keep` where the maintainer chose that instead.
+  A step that did not reproduce reports its result's `next`: `ask` under the maintainer's standing answer ("Standing answers"), or `close` or `keep` where the maintainer chose that instead.
 
 | The reproduce step | The reply | Mark |
 | --- | --- | --- |

@@ -479,6 +479,125 @@ describe("follow-up task publishing onto an existing PR opened by a closed task"
     expect(at.forge.change?.body).toContain("Update after closed task branch was pruned");
   });
 
+  it("reads contribution credit from the fallback commit when an upstream contribution carries onto a pruned closed branch", async () => {
+    const at = setup({ realRange: true });
+    const { repo } = await at.repos.setup({ kind: "init", name: "pruned-branch-contribution" });
+    at.repos.configure(repo.id, { delivery: "direct-pr" });
+    const dir = repo.path;
+    const run = (...args: string[]) =>
+      execFileSync("git", ["-C", dir, ...args])
+        .toString()
+        .trim();
+    run("config", "user.email", "test@example.com");
+    run("config", "user.name", "Test");
+    run("config", "commit.gpgsign", "false");
+    const baseHead = run("rev-parse", "HEAD");
+    const defaultBranch = run("rev-parse", "--abbrev-ref", "HEAD");
+    const closedBranch = "inf/closed-pr-branch";
+    const followupBranch = "inf/followup-branch";
+    run("checkout", "-b", followupBranch);
+    writeFileSync(join(dir, "change.txt"), "upstream contribution follow-up fix\n");
+    run("add", "change.txt");
+    run("commit", "-m", "fix: upstream contribution follow-up");
+    const newHead = run("rev-parse", "HEAD");
+    expect(() => run("rev-parse", "--verify", closedBranch)).toThrow();
+
+    const closedId = "c105ed91";
+    const followupId = "f0110092";
+    await insertDirectPrTask(at.tasks, at.repos, {
+      id: closedId,
+      branch: closedBranch,
+      repoId: repo.id,
+      repoDir: dir,
+      worktreeDir: dir,
+    });
+    const baseStory = v2Story(storyFixture(), {
+      taskId: closedId,
+      base: baseHead,
+      head: baseHead,
+      title: "fix: upstream contribution follow-up",
+      validationRows: undefined,
+    });
+    const oldRegion = presentationMarkdown(baseStory, new Map(), "passed");
+    const oldPublished = {
+      ...publishedStory(baseStory, 78),
+      region: oldRegion,
+      title: baseStory.title,
+    };
+    at.tasks.delivery.updateChangePresentation(closedId, () => ({
+      branch: closedBranch,
+      revisions: [baseStory],
+      receipts: [],
+      publication: oldPublished,
+      published: oldPublished,
+    }));
+    at.tasks.close(closedId, { status: "done", reason: "finished", actor: "firstmate" });
+
+    insertTask(at.tasks, {
+      id: followupId,
+      branch: followupBranch,
+      repoId: repo.id,
+      repoDir: dir,
+      worktreeDir: dir,
+    });
+    seedDelivery(at.tasks, followupId, {
+      contribution: {
+        upstream: { id: 1, fullName: "x/y", origin: "https://github.com/x/y.git" },
+        fork: { id: 99, fullName: "contributor/y", origin: "https://github.com/contributor/y.git" },
+        destination: "upstream",
+      },
+    });
+    const update = vi.fn(async (_change: ForgeChange, body: string, title?: string) => {
+      at.forge.change = {
+        ...(at.forge.change as ForgeChange),
+        body,
+        ...(title === undefined ? {} : { title }),
+      };
+    });
+    at.forge.change = {
+      number: 78,
+      url: "https://github.com/x/y/pull/78",
+      branch: closedBranch,
+      base: defaultBranch,
+      title: baseStory.title,
+      headSha: newHead,
+      body: oldRegion,
+    };
+    Object.assign(at.forge, {
+      defaultBranch: async () => defaultBranch,
+      attachments: {
+        destination: async () => baseStory.destination,
+        upload: async () => {
+          throw new Error("No upload expected");
+        },
+      },
+      branchHead: async () => newHead,
+      changeFor: async (branch: string) =>
+        at.forge.change?.branch === branch ? { ...at.forge.change } : null,
+      updateChangeBody: update,
+    });
+
+    const nextStory = v2Story(baseStory, {
+      taskId: followupId,
+      head: newHead,
+      why: ["Upstream contribution update after closed branch was pruned."],
+      validationRows: undefined,
+    });
+    expect(await at.service.publication.preparePresentation(followupId, nextStory)).toContain(
+      "Prepared presentation 1 ",
+    );
+    const opened = await at.service.publication.open(followupId, {
+      branch: closedBranch,
+      title: baseStory.title,
+      presentation: 1,
+    });
+    expect(opened).toContain("pull request #78");
+    expect(update).toHaveBeenCalledOnce();
+    expect(at.forge.change?.body).toContain(
+      "Upstream contribution update after closed branch was pruned",
+    );
+  });
+
   it("protects human edits inside the closed task's story region until exact recovery.replaceRegion is passed", async () => {
     const at = await closedTaskWithOpenPr({ above: "Closes #101" });
     const editedRegion = at.oldRegion.replace(

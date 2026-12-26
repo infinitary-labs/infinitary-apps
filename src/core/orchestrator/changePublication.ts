@@ -953,7 +953,7 @@ export class ChangePublication {
       // check ("warn"); its card and this answer say how many credit nobody.
       const credit =
         contributesUpstream(current.delivery?.contribution) && range.rangeBase
-          ? await contributionCredit(range.dir, range.rangeBase, read)
+          ? await contributionCredit(range.dir, range.rangeBase, rangeHead)
           : undefined;
       if (batchRoute) {
         if (input.around) return BATCH_OPEN_WORDS.around;

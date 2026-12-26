@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { claudeSessionFolders } from "@core/claude/claudeTranscript";
 import { setAsideWordsOnWork } from "@core/homeMove/outsideWordsSetAside";
 import { homeSetAsideWords } from "@core/homeMove/outsideWordsSetAsideHome";
 import { OutsideReads } from "@core/integrations";
@@ -77,7 +78,7 @@ export function homeOf(tasks: TaskService, now: number, computers: readonly Work
         kept: () => [{ label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT }],
         legacyCalls: () => [],
       },
-      claudeLoginFolders: () => [terminal],
+      claudeLoginFolders: () => claudeSessionFolders(terminal),
       settings: { getFirstmateClaudeSession: () => null, getFirstmateSessionFile: () => null },
       firstmate: {
         conversationBusy: () => false,

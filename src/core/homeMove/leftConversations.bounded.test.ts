@@ -4,6 +4,7 @@ import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { describe, expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
 import {
   computer,
   fenced,
@@ -12,7 +13,6 @@ import {
   type WorkComputer,
 } from "../../../tests/helpers/outsideWordsHome";
 import { LOCAL_MACHINE_ID } from "../session/session";
-import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 
@@ -97,7 +97,7 @@ function moveTask(tasks: TaskService, from: string, to: string): void {
 function moved(walk: readonly string[], opened = true) {
   let recordedAt = READ_AT;
   const tasks = new TaskService({
-    db: openInMemoryDatabase(),
+    db: freshDatabase(),
     strict: true,
     now: () => ++recordedAt,
   });

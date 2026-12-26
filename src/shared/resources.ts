@@ -11,7 +11,7 @@ import * as m from "./i18n/messages.generated.ts";
 import { keptFilesOrders } from "./keptFiles";
 import { keptJobOrders } from "./keptJobs";
 import { leftBehindOrders } from "./leftoverPrograms";
-import { computerLoadReadingSchema, loadOrders } from "./load";
+import { computerLoadReadingSchema, loadOrders, stopWaitingOrders } from "./load";
 import type {
   PanelComputerResourceReading,
   PanelComputerResources,
@@ -275,6 +275,7 @@ export const RESOURCE_TASK_USE_DEMAND = "task-use";
 export const resourceOrders = {
   ...loadOrders,
   ...leftBehindOrders,
+  ...stopWaitingOrders,
   ...keptJobOrders,
   ...keptFilesOrders,
   ...awakeOrders,

@@ -133,12 +133,19 @@ En una Mac, escribe `/Applications/Infinitary.app/Contents/MacOS/Infinitary` en 
 Tu computadora confirma que eres tú, y el comando responde «Infinitary se restableció. La próxima vez se abre en la pantalla de bienvenida».
 Mientras Infinitary está abierto en esa computadora, o cuando no lo confirmas, el comando dice que no se restableció nada.
 
-## macOS pregunta por los datos de otras apps {#macos-asks-about-other-apps-data}
+## macOS pregunta por archivos o carpetas {#macos-asks-about-files-or-folders}
 
-macOS puede preguntar «Infinitary quiere acceder a datos de otras apps».
-Esto pasa cuando la búsqueda de un tripulante llega a archivos que guarda otra app.
-El trabajo de Infinitary rara vez los necesita, así que **No permitir** suele estar bien.
-El registro de la tarea dice que está «Esperando a macOS» hasta que respondas, y luego la búsqueda sigue.
+macOS puede preguntar en la pantalla de una Mac si Infinitary puede abrir datos de otras apps o una carpeta como Documentos.
+Esto pasa cuando un programa que ejecuta un tripulante llega a archivos que macOS protege.
+El trabajo de Infinitary rara vez necesita datos de otras apps, así que **No permitir** suele estar bien para esa pregunta.
+
+El programa espera hasta que alguien en esa Mac responda.
+Su tarea dice «Esperando a macOS», con la Mac, el programa y lo que quiere leer.
+En la pestaña **Info** de la tarea, **Detener el comando** termina ese programa y no permite nada.
+En otra Mac, **Abrir Compartir Pantalla** abre la pantalla de esa Mac para que respondas, si esa Mac permite Compartir Pantalla.
+Configuración → **Dispositivos** nombra cada Mac cuya pregunta sigue esperando una respuesta.
+
+Infinitary solo ve estas preguntas en una cuenta de administrador.
 
 ## Falta Claude Code {#claude-code-is-missing}
 

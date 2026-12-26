@@ -12,7 +12,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { KEPT_FILES_ORDER } from "@shared/keptFiles";
 import { KEPT_JOB_ORDER } from "@shared/keptJobs";
 import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
-import { LOAD_ORDER } from "@shared/load";
+import { LOAD_ORDER, STOP_WAITING_ORDER, stopWaitingOrders } from "@shared/load";
 import { UNKNOWN_VERSION } from "@shared/localYes";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { SET_ASIDE_WORDS_ORDER } from "@shared/outsideWordsSetAside";
@@ -102,8 +102,9 @@ import { createManagedPolicy } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyChangeRecordPath } from "../policy/policyChangeRecord";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
-import { privacyLogHere } from "../privacy/appDataWatch";
 import { startCaptureWatch } from "../privacy/captureWatch";
+import { privacyLogHere, type TaskPlace } from "../privacy/privacyLog";
+import { startQuestionWatch } from "../privacy/questionWatch";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
 import { guardLogOf, startServerGuard } from "../silence/serverSide";
@@ -351,23 +352,25 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   });
   // A task's program that opens the microphone is stopped here too (docs/macos-privacy.md).
   const privacyLog = privacyLogHere(privacyLogStandIn);
+  // Read once a program is judged, long after `placedTasks` below is made.
+  const places = (): TaskPlace[] =>
+    placedTasks.open().flatMap((taskId) => {
+      const { work } = placedTasks.sampledFolders(taskId);
+      return work ? [{ taskId, dir: work }] : [];
+    });
   const captureWatch = privacyLog
-    ? startCaptureWatch({
-        log: privacyLog,
-        shellGroups,
-        // Read once a program is judged, long after `placedTasks` below is made.
-        places: () =>
-          placedTasks.open().flatMap((taskId) => {
-            const { work } = placedTasks.sampledFolders(taskId);
-            return work ? [{ taskId, dir: work }] : [];
-          }),
-      })
+    ? startCaptureWatch({ log: privacyLog, shellGroups, places })
+    : undefined;
+  // And one macOS holds behind its question is named to the home, which can end it.
+  const questionWatch = privacyLog
+    ? startQuestionWatch({ log: privacyLog, shellGroups, places })
     : undefined;
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
     crewCeiling: crewWatch.ceiling,
     crew: crewWatch.crew,
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
+    ...(questionWatch ? { privacyWaits: questionWatch.reading } : {}),
     owners: { shells: (group) => shellGroups.of(group) },
   });
   // The one PlacedTasks of this run, which the conversations write through,
@@ -801,6 +804,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     const lineJournal = loadLine.journalLog.written();
     crewWatch.stop();
     captureWatch?.stop();
+    questionWatch?.stop();
     peers.stop();
     void options.tailscale?.close(remoteSignal?.aborted);
     if (!managed) updates.abort();
@@ -1048,6 +1052,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         );
       }
       if (channel === LOAD_ORDER) return answerLoad(args);
+      // Stop the command, pressed on a task here that macOS holds (docs/macos-privacy.md).
+      if (channel === STOP_WAITING_ORDER) {
+        const [taskId, id] = stopWaitingOrders[STOP_WAITING_ORDER].request.parse(args);
+        return (await questionWatch?.stopCommand(taskId, id)) ?? false;
+      }
       if (channel === LEFT_BEHIND_ORDER) {
         leftBehindOrders[LEFT_BEHIND_ORDER].request.parse(args);
         return leftBehind.list();

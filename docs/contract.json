@@ -20603,6 +20603,54 @@
                         ]
                       }
                     },
+                    "privacyWaits": {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "taskId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "question": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "program": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "state": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "standing": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "agoMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "question",
+                          "program",
+                          "state",
+                          "agoMs"
+                        ]
+                      }
+                    },
                     "scheduler": {
                       "type": "string",
                       "const": "off"
@@ -30603,6 +30651,19 @@
               "computer": {
                 "type": "string"
               },
+              "question": {
+                "type": "string"
+              },
+              "program": {
+                "type": "string"
+              },
+              "computerId": {
+                "type": "string"
+              },
+              "screenSharing": {
+                "type": "boolean",
+                "const": true
+              },
               "token": {
                 "type": "string"
               }
@@ -30610,6 +30671,71 @@
             "required": [
               "computer"
             ]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "inf:devices:mac-questions": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "computer": {
+              "type": "string"
+            },
+            "question": {
+              "type": "string"
+            },
+            "program": {
+              "type": "string"
+            },
+            "computerId": {
+              "type": "string"
+            },
+            "screenSharing": {
+              "type": "boolean",
+              "const": true
+            }
+          },
+          "required": [
+            "computer",
+            "question",
+            "program"
+          ]
+        }
+      }
+    },
+    "inf:devices:screen-address": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "string"
           },
           {
             "type": "null"
@@ -214868,6 +214994,54 @@
                         ]
                       }
                     },
+                    "privacyWaits": {
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "taskId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "question": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "program": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "state": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "standing": {
+                            "type": "boolean",
+                            "const": true
+                          },
+                          "agoMs": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "question",
+                          "program",
+                          "state",
+                          "agoMs"
+                        ]
+                      }
+                    },
                     "scheduler": {
                       "type": "string",
                       "const": "off"
@@ -238673,6 +238847,54 @@
                 ]
               }
             },
+            "privacyWaits": {
+              "maxItems": 50,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "taskId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "program": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "state": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "standing": {
+                    "type": "boolean",
+                    "const": true
+                  },
+                  "agoMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "id",
+                  "question",
+                  "program",
+                  "state",
+                  "agoMs"
+                ]
+              }
+            },
             "scheduler": {
               "type": "string",
               "const": "off"
@@ -238966,6 +239188,30 @@
             "runs",
             "kept"
           ]
+        }
+      },
+      "inf:computer:stop-waiting": {
+        "effect": "change",
+        "request": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          ],
+          "items": false,
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "response": {
+          "type": "boolean"
         }
       },
       "inf:computer:kept-job": {

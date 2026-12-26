@@ -204,7 +204,7 @@
     {
       "from": "cards",
       "to": "devices",
-      "why": "shows remote control on a task's browser, shows a Mac privacy question and offers Stop and Screen Sharing"
+      "why": "shows remote control on a task's browser, shows a question macOS asks on any Mac and offers Stop and Screen Sharing"
     },
     {
       "from": "cards",

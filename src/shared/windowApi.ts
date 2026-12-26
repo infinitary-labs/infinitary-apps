@@ -144,6 +144,7 @@ import type { LiveVoiceStyleSet } from "./liveVoiceStyle";
 import type { SchedulerAnswer } from "./loadScheduler";
 import type { LocalOrchestratorSetting, LocalOrchestratorView } from "./localOrchestrator";
 import type { LocalYesAnswer, LocalYesState, LocalYesWorkState } from "./localYes";
+import type { MacPrompt, MacQuestion } from "./macosQuestions";
 import type { ManagedPolicy } from "./managedPolicy";
 import type { ModelCheck } from "./modelCheck";
 import type { ModelSlotsView, ReasoningChoice, Slot } from "./modelSlots";
@@ -635,9 +636,12 @@ export type FirstmateApi = {
   devices: {
     adminStep: (source: AdminSource) => Promise<AdminOffer | null>;
     runAdminStep: (offer: AdminOffer, password: Uint8Array<ArrayBuffer>) => Promise<AdminResult>;
-    macPrompt: (taskId?: string) => Promise<{ computer: string; token?: string } | null>;
+    macPrompt: (taskId?: string) => Promise<MacPrompt | null>;
+    /** Each Mac whose macOS question still stands. */
+    macQuestions: () => Promise<MacQuestion[]>;
     stopCommand: (taskId: string, token: string) => Promise<boolean>;
-    screenSharing: () => Promise<boolean>;
+    /** Opens Screen Sharing to the first mate's Mac, or to a Mac that runs work by its id. */
+    screenSharing: (computerId?: string) => Promise<boolean>;
     /**
      * Whether this computer offers the Devices tab and device cards.
      */

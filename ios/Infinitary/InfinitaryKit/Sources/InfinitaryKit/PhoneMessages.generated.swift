@@ -392,11 +392,11 @@ public enum PhoneMessages {
     public static func `accountsInstallFailed`() -> String { PhoneWords.format("accountsInstallFailed", []) }
     public static func `accountsInstalling`() -> String { PhoneWords.format("accountsInstalling", []) }
     public static func `accountsLocalNetworkOn`(`computer`: String) -> String { PhoneWords.format("accountsLocalNetworkOn", [`computer`]) }
+    public static func `accountsMacAsks`(`computer`: String, `place`: String, `program`: String) -> String { PhoneWords.format("accountsMacAsks", [`computer`, `place`, `program`]) }
+    public static func `accountsMacAsksAny`(`computer`: String, `program`: String) -> String { PhoneWords.format("accountsMacAsksAny", [`computer`, `program`]) }
     public static func `accountsMacPromptFailed`(`computer`: String) -> String { PhoneWords.format("accountsMacPromptFailed", [`computer`]) }
     public static func `accountsOpenScreenSharing`() -> String { PhoneWords.format("accountsOpenScreenSharing", []) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
-    public static func `accountsPrivacyOn`(`computer`: String) -> String { PhoneWords.format("accountsPrivacyOn", [`computer`]) }
-    public static func `accountsPrivacyStopped`() -> String { PhoneWords.format("accountsPrivacyStopped", []) }
     public static func `accountsQuotaOpenCodeGoNoPlan`() -> String { PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", []) }
     public static func `accountsSavedResetBusy`(`account`: String) -> String { PhoneWords.format("accountsSavedResetBusy", [`account`]) }
     public static func `accountsSavedResetCodexStopped`() -> String { PhoneWords.format("accountsSavedResetCodexStopped", []) }
@@ -2543,6 +2543,21 @@ public enum PhoneMessages {
     public static func `feedLoadLineStoppedNotWritable`(`computer`: String) -> String { PhoneWords.format("feedLoadLineStoppedNotWritable", [`computer`]) }
     public static func `feedLoadLineStoppedOther`(`computer`: String) -> String { PhoneWords.format("feedLoadLineStoppedOther", [`computer`]) }
     public static func `feedLoadLineStoppedUnreadable`(`computer`: String) -> String { PhoneWords.format("feedLoadLineStoppedUnreadable", [`computer`]) }
+    public static func `feedMacosAllowed`(`computer`: String, `program`: String) -> String { PhoneWords.format("feedMacosAllowed", [`computer`, `program`]) }
+    public static func `feedMacosAnswered`(`computer`: String, `program`: String) -> String { PhoneWords.format("feedMacosAnswered", [`computer`, `program`]) }
+    public static func `feedMacosAsks`(`computer`: String, `place`: String, `program`: String) -> String { PhoneWords.format("feedMacosAsks", [`computer`, `place`, `program`]) }
+    public static func `feedMacosAsksAny`(`computer`: String, `program`: String) -> String { PhoneWords.format("feedMacosAsksAny", [`computer`, `program`]) }
+    public static func `feedMacosEnded`(`computer`: String, `program`: String) -> String { PhoneWords.format("feedMacosEnded", [`computer`, `program`]) }
+    public static func `feedMacosPlaceAppData`() -> String { PhoneWords.format("feedMacosPlaceAppData", []) }
+    public static func `feedMacosPlaceCloud`() -> String { PhoneWords.format("feedMacosPlaceCloud", []) }
+    public static func `feedMacosPlaceDesktop`() -> String { PhoneWords.format("feedMacosPlaceDesktop", []) }
+    public static func `feedMacosPlaceDocuments`() -> String { PhoneWords.format("feedMacosPlaceDocuments", []) }
+    public static func `feedMacosPlaceDownloads`() -> String { PhoneWords.format("feedMacosPlaceDownloads", []) }
+    public static func `feedMacosPlaceNetwork`() -> String { PhoneWords.format("feedMacosPlaceNetwork", []) }
+    public static func `feedMacosPlaceRemovable`() -> String { PhoneWords.format("feedMacosPlaceRemovable", []) }
+    public static func `feedMacosRefused`(`computer`: String, `program`: String) -> String { PhoneWords.format("feedMacosRefused", [`computer`, `program`]) }
+    public static func `feedMacosSomeProgram`() -> String { PhoneWords.format("feedMacosSomeProgram", []) }
+    public static func `feedMacosUnheard`() -> String { PhoneWords.format("feedMacosUnheard", []) }
     public static func `feedMerged`() -> String { PhoneWords.format("feedMerged", []) }
     public static func `feedMergesOnItsOwn`() -> String { PhoneWords.format("feedMergesOnItsOwn", []) }
     public static func `feedMicrophoneStopped`(`program`: String) -> String { PhoneWords.format("feedMicrophoneStopped", [`program`]) }
@@ -10745,11 +10760,11 @@ extension PhoneWords {
         "accountsInstallFailed": [],
         "accountsInstalling": [],
         "accountsLocalNetworkOn": ["computer"],
+        "accountsMacAsks": ["computer", "place", "program"],
+        "accountsMacAsksAny": ["computer", "program"],
         "accountsMacPromptFailed": ["computer"],
         "accountsOpenScreenSharing": [],
         "accountsPanelPlace": ["number"],
-        "accountsPrivacyOn": ["computer"],
-        "accountsPrivacyStopped": [],
         "accountsQuotaOpenCodeGoNoPlan": [],
         "accountsSavedResetBusy": ["account"],
         "accountsSavedResetCodexStopped": [],
@@ -12896,6 +12911,21 @@ extension PhoneWords {
         "feedLoadLineStoppedNotWritable": ["computer"],
         "feedLoadLineStoppedOther": ["computer"],
         "feedLoadLineStoppedUnreadable": ["computer"],
+        "feedMacosAllowed": ["computer", "program"],
+        "feedMacosAnswered": ["computer", "program"],
+        "feedMacosAsks": ["computer", "place", "program"],
+        "feedMacosAsksAny": ["computer", "program"],
+        "feedMacosEnded": ["computer", "program"],
+        "feedMacosPlaceAppData": [],
+        "feedMacosPlaceCloud": [],
+        "feedMacosPlaceDesktop": [],
+        "feedMacosPlaceDocuments": [],
+        "feedMacosPlaceDownloads": [],
+        "feedMacosPlaceNetwork": [],
+        "feedMacosPlaceRemovable": [],
+        "feedMacosRefused": ["computer", "program"],
+        "feedMacosSomeProgram": [],
+        "feedMacosUnheard": [],
         "feedMerged": [],
         "feedMergesOnItsOwn": [],
         "feedMicrophoneStopped": ["program"],

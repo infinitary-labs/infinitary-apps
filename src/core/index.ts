@@ -449,7 +449,6 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       services.nearbyMacs.dispose();
       services.homeAnnouncement.dispose();
       services.stopPhoneDoor();
-      services.privacyWatch?.dispose();
       // The freeze recorder's threads write in the app folder until they end, so the quit waits for them.
       const freezeStopped = services.freezeRecorder?.stop();
       // A clean quit is not a crash, however early it comes (Step 5).

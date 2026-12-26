@@ -236,7 +236,7 @@
     {
       "from": "core",
       "to": "the system",
-      "why": "reads the Mac file change service, requests its authorized restart and installs its opt-in automatic restart, watches for Mac privacy questions and stops a waiting command on request"
+      "why": "reads the Mac file change service, requests its authorized restart and installs its opt-in automatic restart, watches for the questions macOS asks about a crewmate's program and ends that program on request"
     },
     {
       "from": "core",

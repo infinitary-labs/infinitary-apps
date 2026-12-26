@@ -133,12 +133,19 @@ Sur un Mac, tapez `/Applications/Infinitary.app/Contents/MacOS/Infinitary` à la
 Votre ordinateur confirme que c’est bien vous, et la commande répond : « Infinitary est réinitialisé. Il s’ouvrira sur l’écran d’accueil la prochaine fois. »
 Tant qu’Infinitary est ouvert sur cet ordinateur-là, ou quand vous ne confirmez pas, la commande indique que rien n’a été réinitialisé.
 
-## macOS pose une question sur les données d’autres apps {#macos-asks-about-other-apps-data}
+## macOS pose une question sur des fichiers ou des dossiers {#macos-asks-about-files-or-folders}
 
-macOS peut demander « Infinitary souhaite accéder aux données d’autres apps. »
-Cela arrive quand la recherche d’un équipier atteint des fichiers qu’une autre app garde.
-Le travail d’Infinitary en a rarement besoin, si bien que **Ne pas autoriser** convient en général.
-La fiche de la tâche indique « En attente de macOS » jusqu’à votre réponse, puis la recherche continue.
+macOS peut demander, sur l’écran d’un Mac, si Infinitary peut ouvrir les données d’autres apps ou un dossier comme Documents.
+Cela arrive quand un programme lancé par un équipier atteint des fichiers que macOS protège.
+Le travail d’Infinitary a rarement besoin des données d’autres apps, si bien que **Ne pas autoriser** convient en général pour cette question.
+
+Le programme attend que quelqu’un réponde devant ce Mac.
+Sa tâche indique « En attente de macOS », avec le Mac, le programme et ce qu’il veut lire.
+Dans l’onglet **Infos** de la tâche, **Arrêter la commande** met fin à ce programme et n’autorise rien.
+Sur un autre Mac, **Ouvrir Partage d’écran** ouvre l’écran de ce Mac pour que vous répondiez, s’il autorise le partage d’écran.
+Réglages → **Appareils** nomme chaque Mac dont la question attend encore une réponse.
+
+Infinitary ne voit ces questions que sur un compte administrateur.
 
 ## Claude Code est absent {#claude-code-is-missing}
 

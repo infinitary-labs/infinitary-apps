@@ -78,14 +78,9 @@ import { stayOn } from "../placed/stays";
 import { WorkDevices } from "../placed/workDevices";
 import { hostPlatform, thisDeviceSystem } from "../platform";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
-import {
-  AppDataWatch,
-  privacyLogHere,
-  systemProcessReader,
-  type TaskPlace,
-  taskOfProcess,
-} from "../privacy/appDataWatch";
 import { startCaptureWatch } from "../privacy/captureWatch";
+import { privacyLogHere, type TaskPlace } from "../privacy/privacyLog";
+import { startQuestionWatch } from "../privacy/questionWatch";
 import { restClock } from "../restClock";
 import { namedToKeepCopy } from "../standby/named";
 import type { StandIns } from "../standIns";
@@ -111,6 +106,7 @@ import { type FarBuild, FarBuilds } from "./farBuilds";
 import { farSystemNamed } from "./farSystems";
 import { ownFirewallLook } from "./firewall";
 import { appBundleOf, joinCommand } from "./joinCommand";
+import { MacQuestions } from "./macQuestions";
 import { NearbyMacs } from "./nearby";
 import { DevicePairing } from "./pairing";
 import { PhoneDoor } from "./phoneDoor";
@@ -197,7 +193,7 @@ export type HomeDevices = {
   nearbyMacs: NearbyMacs;
   homeAnnouncement: HomeAnnouncement;
   stopPhoneDoor: () => void;
-  privacyWatch: AppDataWatch | null;
+  macQuestions: MacQuestions;
   /** Each computer that runs work signing in to its own subscriptions. */
   signIns: DeviceSignIns;
   /**
@@ -332,13 +328,21 @@ export async function startHomeDevices(options: {
       )
       .map((record) => ({ taskId: record.id, dir: record.worktreeDir }));
   // Bound once the feed exists: with no crewmate mid-turn and no screen reading, nothing else would tell the task.
-  let tellStop = () => {};
+  let tellWatched = () => {};
   const captureWatch = privacyLog
     ? startCaptureWatch({
         log: privacyLog,
         shellGroups: options.shellGroups,
         places: taskPlaces,
-        onStop: () => tellStop(),
+        onStop: () => tellWatched(),
+      })
+    : undefined;
+  const questionWatch = privacyLog
+    ? startQuestionWatch({
+        log: privacyLog,
+        shellGroups: options.shellGroups,
+        places: taskPlaces,
+        changed: () => tellWatched(),
       })
     : undefined;
   // Made once the list of computers is read, which the update rule reads (`SchedulerSwitches`).
@@ -349,6 +353,7 @@ export async function startHomeDevices(options: {
     crewCeiling: crewWatch.ceiling,
     crew: crewWatch.crew,
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
+    ...(questionWatch ? { privacyWaits: questionWatch.reading } : {}),
     overridden: loadOverridden,
     ...homeLineLeaves(tasks),
     // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
@@ -572,7 +577,7 @@ export async function startHomeDevices(options: {
     },
     ...(options.step ? { step: options.step } : {}),
   });
-  tellStop = () => void computerResourceFeed.read();
+  tellWatched = () => void computerResourceFeed.read();
   if (standIns.networkName) {
     devices.noteNetworkName(standIns.networkName);
   } else {
@@ -890,23 +895,16 @@ export async function startHomeDevices(options: {
     stopDiscoveryPolicy();
     void followDoor();
   };
-  // The privacy watch finds a task by the working copy its process works in
-  // (docs/macos-privacy.md).
-  const privacyWatch = privacyLog
-    ? new AppDataWatch({
-        run: privacyLog,
-        processOf: readReceiptProcess,
-        self: process.pid,
-        findTask: (pid) =>
-          taskOfProcess(pid, {
-            reader: systemProcessReader,
-            self: process.pid,
-            places: taskPlaces(),
-          }),
-        note: (taskId, text, facts) => tasks.noteProgress(taskId, text, "host", undefined, facts),
-      })
-    : null;
-  privacyWatch?.start();
+  const macQuestions = new MacQuestions({
+    here: questionWatch,
+    ownLabel: () => devices.names.own() ?? options.ownName,
+    devices: () => devices.list(),
+    loads: computerLoads,
+    work: workDevices,
+    livePeer: (deviceId) => devices.packageUpdatePeer(deviceId),
+    task: (taskId) => tasks.get(taskId),
+    read: () => tellWatched(),
+  });
   // Each computer that runs work signing in to its own subscriptions: what
   // Settings -> Intelligence draws, and what a task there is routed among.
   const deviceSignIns = new DeviceSignIns({
@@ -958,6 +956,7 @@ export async function startHomeDevices(options: {
     stopCrewWatch: () => {
       crewWatch.stop();
       captureWatch?.stop();
+      questionWatch?.stop();
     },
     computerResources,
     largestPrograms: () => readLargestPrograms(() => localResources.programTasks()),
@@ -975,7 +974,7 @@ export async function startHomeDevices(options: {
     nearbyMacs,
     homeAnnouncement,
     stopPhoneDoor,
-    privacyWatch,
+    macQuestions,
     signIns: deviceSignIns,
     setAsideWords: (now, currentSession) =>
       homeSetAsideWords(
@@ -1268,7 +1267,7 @@ export function homeDeviceServices(
   | "cardAdds"
   | "nearbyMacs"
   | "homeAnnouncement"
-  | "privacyWatch"
+  | "macQuestions"
   | "stopPhoneDoor"
   | "stopCrewWatch"
 > {
@@ -1290,7 +1289,7 @@ export function homeDeviceServices(
     cardAdds: home.cardAdds,
     nearbyMacs: home.nearbyMacs,
     homeAnnouncement: home.homeAnnouncement,
-    privacyWatch: home.privacyWatch,
+    macQuestions: home.macQuestions,
     stopPhoneDoor: home.stopPhoneDoor,
     stopCrewWatch: home.stopCrewWatch,
   };

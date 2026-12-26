@@ -13,7 +13,7 @@ import {
   systemProcessReader,
   type TaskPlace,
   taskOfProcess,
-} from "./appDataWatch";
+} from "./privacyLog";
 
 /**
  * Stops a crewmate's program that opens the microphone on a Mac, or asks macOS for it
@@ -136,7 +136,7 @@ export class CaptureWatch {
       this.openings.delete(line.request);
       return;
     }
-    if (!this.startedHere(line)) {
+    if (!startedHere(line, this.options)) {
       this.openings.delete(line.request);
       return;
     }
@@ -187,23 +187,6 @@ export class CaptureWatch {
     const taskId = await within(naming, NAMING_LIMIT_MS);
     this.send(pid, "SIGKILL");
     this.keep(opening.device, basename(path ?? "").slice(0, PROGRAM_NAME_MAX), taskId);
-  }
-
-  /**
-   * Whether the app started the program. Once the background app that did has
-   * ended, as at an update, macOS holds the program responsible for itself and
-   * still names the app's file as what started it.
-   */
-  private startedHere(line: Extract<PrivacyLogLine, { kind: "attribution" }>): boolean {
-    const { self, ownBundle } = this.options;
-    if (line.accessing === self) return false;
-    if (line.responsible === self) return true;
-    return Boolean(
-      ownBundle &&
-        line.responsible === line.accessing &&
-        line.startedBy?.startsWith(ownBundle) &&
-        !line.program?.startsWith(ownBundle),
-    );
   }
 
   /** The programs above one, nearest first, up to the app: from the table, or read one at a time without it. */
@@ -273,6 +256,25 @@ async function within<T>(answer: Promise<T>, ms: number): Promise<T | undefined>
   }
 }
 
+/**
+ * Whether the app started the program. Once the background app that did has
+ * ended, as at an update, macOS holds the program responsible for itself and
+ * still names the app's file as what started it.
+ */
+export function startedHere(
+  line: Extract<PrivacyLogLine, { kind: "attribution" }>,
+  { self, ownBundle }: { self: number; ownBundle: string | undefined },
+): boolean {
+  if (line.accessing === self) return false;
+  if (line.responsible === self) return true;
+  return Boolean(
+    ownBundle &&
+      line.responsible === line.accessing &&
+      line.startedBy?.startsWith(ownBundle) &&
+      !line.program?.startsWith(ownBundle),
+  );
+}
+
 /** `/Applications/Infinitary.app/` for a program inside that app, or undefined for one in no app. */
 export function bundleOf(program: string): string | undefined {
   return /^.*?\.app\//.exec(program)?.[0];
@@ -297,13 +299,7 @@ export function startCaptureWatch(options: {
     commandOf: systemProcessReader.command,
     ownBrowsers: () => processRoots.readOwnBrowsers(),
     ...(options.onStop ? { onStop: options.onStop } : {}),
-    taskOf: async (pid, rows) =>
-      ownerIn(pid, rows, processRoots.read(), processRoots.readGroups(), options.shellGroups) ??
-      (await taskOfProcess(pid, {
-        reader: systemProcessReader,
-        self: process.pid,
-        places: options.places(),
-      })),
+    taskOf: (pid, rows) => taskOfProgram(pid, rows, options),
   });
   const running = options.log({ line: (text) => watch.heard(text), ended: () => watch.unheard() });
   return {
@@ -313,6 +309,22 @@ export function startCaptureWatch(options: {
       watch.stop();
     },
   };
+}
+
+/** A program's task, by what the app started, else by the folder it or a program above it works in. */
+export async function taskOfProgram(
+  pid: number,
+  rows: readonly ProcessReading[],
+  options: { shellGroups: Pick<ShellGroups, "of">; places: () => readonly TaskPlace[] },
+): Promise<string | undefined> {
+  return (
+    ownerIn(pid, rows, processRoots.read(), processRoots.readGroups(), options.shellGroups) ??
+    (await taskOfProcess(pid, {
+      reader: systemProcessReader,
+      self: process.pid,
+      places: options.places(),
+    }))
+  );
 }
 
 /**

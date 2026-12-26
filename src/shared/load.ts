@@ -164,6 +164,37 @@ export const captureStopSchema = z.object({
 });
 export type CaptureStop = z.infer<typeof captureStopSchema>;
 /**
+ * A program macOS holds until someone at that Mac answers its question
+ * (`docs/macos-privacy.md`, `load-privacy-waits.md`), or the end of one.
+ */
+export const privacyWaitSchema = z.object({
+  /** Unique to this wait, and what a stop of its program names (`STOP_WAITING_ORDER`). */
+  id: z.string().min(1).max(64),
+  /** Absent when that computer could not tell whose program it is, and for the app's own read. */
+  taskId: z.string().min(1).optional(),
+  /** A name in `MACOS_QUESTIONS`, or `any`; any word is read, since a newer computer may know another question. */
+  question: z.string().min(1).max(40),
+  /** The program's file name, without its folder. */
+  program: z.string().max(200),
+  /** A name in `PRIVACY_WAIT_STATES`; any other word is read as an end this build cannot name. */
+  state: z.string().min(1).max(40),
+  /** macOS still shows the program's own question, also after the program ended. */
+  standing: z.literal(true).optional(),
+  /** Milliseconds since the program began to wait, on that computer's own clock. */
+  agoMs: crewBytesSchema,
+});
+export type PrivacyWait = z.infer<typeof privacyWaitSchema>;
+/** The order that ends a program macOS holds on a computer that runs work, by its task and its wait's id. */
+export const STOP_WAITING_ORDER = "inf:computer:stop-waiting";
+export const stopWaitingOrders = {
+  [STOP_WAITING_ORDER]: {
+    effect: "change",
+    request: z.tuple([z.string().min(1).max(64), z.string().uuid()]),
+    /** False when that program no longer waits, belongs to another task, or could not be ended. */
+    response: z.boolean(),
+  },
+} as const;
+/**
  * Why a line could not keep its saved holds: its disk is full, its folder
  * cannot be written, the saved file cannot be read, or another save failure.
  */
@@ -182,6 +213,8 @@ export const loadSnapshotSchema = z.object({
     .optional(),
   /** The programs this Mac's app stopped for opening a device in the last ten minutes; absent when none, and from an older computer. */
   captureStops: z.array(captureStopSchema).max(50).optional(),
+  /** The programs macOS holds on this Mac, and those it held in the last ten minutes; absent when none, and from an older computer. */
+  privacyWaits: z.array(privacyWaitSchema).max(50).optional(),
   /**
    * The computer's System resource scheduler is off, so its line admits every
    * run at its claim (`load-scheduler.md`). Absent while it is on, and from an

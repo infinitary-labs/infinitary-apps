@@ -2,6 +2,7 @@
 
 macOS protects the folders where other apps keep their private data.
 When a process the app started reads one, macOS asks a person "Infinitary would like to access data from other apps."
+Documents, Desktop, Downloads, removable and network volumes and cloud files each have a question of their own.
 It names Infinitary because Infinitary started the crewmate, and the crewmate never sees the dialog: its command waits until a person answers or stops it.
 A crewmate's search of the whole disk or the home folder is what walks into those folders (INF-1217).
 
@@ -22,37 +23,105 @@ The app ships `NSAppDataUsageDescription` in `electron-builder.yml`, which the l
 They say a crewmate's search reached another app's files and that Don't Allow is usually fine.
 The dialog shows the same words for every such question, so they cannot name the task; the task's own record does (below).
 
-## The privacy watch
+## What the log says
 
-On macOS the app reads macOS's own privacy log while it runs (`AppDataWatch`, `src/core/privacy/appDataWatch.ts`), with `/usr/bin/log stream --style ndjson` and a predicate on tccd's `AUTHREQ_` lines.
-A live read needs no password on an administrator account; where it cannot start, the watch ends quietly and records nothing.
+On macOS the app reads macOS's own privacy log while it runs,
+on the home and on every Mac that runs work for it,
+with `/usr/bin/log stream --style ndjson` and a predicate on tccd's `AUTHREQ_` lines (`src/core/privacy/privacyLog.ts`).
+A live read needs no password on an administrator account; where it cannot start, nothing is watched.
+One reader serves the question watch below and the microphone's, and is begun again when it ends, after 5 seconds, doubling to 5 minutes (`sharedPrivacyLog`).
 
-1. A request's context line names its service; the watch keeps `kTCCServiceSystemPolicyAppData` requests only.
-2. Its attribution line names the process macOS holds responsible and the process that reached the data; the watch keeps a request whose responsible process is the app's own.
-3. It finds the task: the process, or the nearest of its parents, works inside a live task's working copy on this computer (`taskOfProcess`, through macOS's `ps` and `lsof`).
-4. If the request still has no answer once the task is found, the task's timeline gets a progress line from the host that it waits on macOS, which stands as its Now.
-5. When macOS writes the result line, the timeline gets a second line naming the answer, Allow or Don't Allow.
-6. If the log reader ends on its own while a task still waits, that task gets a closing line saying the app can no longer tell when macOS has the answer, so the waiting line never stands for good.
+One request's lines share a `msgID`:
 
-A request macOS answers at once from an earlier choice shows no dialog and records nothing.
-One search's several requests make one waiting line and one answered line.
-Every desktop window shows the live question on the task’s Info tab.
-**Stop the command** names the task and the watch’s current request, not a process number.
-The watch checks that the same process still belongs to the task, has the same birth stamp and still has an unanswered question, then ends it without granting access.
+- `AUTHREQ_CTX` names the permission, and `preflight=yes` when the program only asks whether it is held.
+- `AUTHREQ_ATTRIBUTION` names the app macOS holds responsible and the program that reached the data.
+  A program that reached it for itself has no responsible app.
+- `AUTHREQ_PROMPTING` says macOS shows its question.
+  While one question is on the screen the next waits; its context and prompting lines repeat, with no new attribution, when its turn comes.
+- `AUTHREQ_RESULT` names the answer.
+  It is written when a person answers, also long after the program ended.
+
+A program that reaches a folder whose question already stands is held too, with no line that names the folder.
+All it leaves is the check macOS makes first, whether the program has Full Disk Access.
+
+`tests/fixtures/privacy-log/folder-questions.ndjson` is such a log, from a disposable virtual Mac.
+
+## The questions it knows
+
+`MACOS_QUESTIONS` (`src/shared/macosQuestions.ts`) is the one list:
+other apps' data,
+Desktop,
+Documents,
+Downloads,
+removable volumes,
+network volumes and cloud files,
+each with macOS's name for the permission and the catalog's name for the place.
+Any other permission macOS shows a question for gets a general name, `any`.
+The microphone and the camera are never listed: their program is ended instead (below).
+Another question is one more entry there and its catalog message.
+
+## The question watch
+
+`QuestionWatch` (`src/core/privacy/questionWatch.ts`) is the same on the home and in a work computer's helper:
+
+1. It keeps a request whose program this app started, or the app itself, by the rule the microphone's watch uses (`startedHere`).
+2. It finds the program's task by what the app started, else by its working folder (`taskOfProgram`).
+3. A request with no answer by then is a wait.
+   A request macOS answers at once from an earlier choice shows no question and is never told.
+4. A program with a Full Disk Access check and no line of its own a second later (`HELD_AFTER_MS`) is held behind another's question, and is a wait too.
+   It takes that question's name when only one stands, else the general one.
+5. A wait ends once:
+   with macOS's answer,
+   when its program ends,
+   or when the log reader ends,
+   after which no answer can be heard. macOS logs no program's end,
+   so the watch looks every 2 seconds while something waits.
+6. The question outlives its program.
+   It counts as standing until macOS logs its answer.
+
+The waits travel in that computer's load reading (`privacyWaits`), with the program's file name and never a path, and stay there for ten minutes after they end.
+
+## The task's lines
+
+The home writes them for every Mac (`PrivacyWaitNotices`, `src/core/placed/privacyWaitNotices.ts`).
+A waiting line stands as the task's Now, on the desktop and on the phones.
+Each waiting line gets one closing line: macOS's answer, that the program ended, or that Infinitary can no longer tell.
+A task has one waiting line at a time.
+A lost connection closes nothing, since the question may still stand there; the line closes at the first fresh reading that no longer has it.
+A wait no open task owns gets its line in the general Activity.
+
+## In the window
+
+Every desktop window shows a task's live question on its Info tab, read through `MacQuestions` (`src/core/devices/macQuestions.ts`).
+**Stop the command** names the task and the wait, not a process number.
+The Mac that holds the program checks that the same program still belongs to the task, has the same birth stamp and still has an unanswered question, then ends it without granting access.
+For a task on another Mac the home sends it an order (`inf:computer:stop-waiting`); a Mac on an older version gets none and shows no question.
 This stops a command, not the task, and does not save a macOS permission decision.
+The question stays on that Mac's screen.
 An earlier line in the record never lets a window stop a later command.
+
+Settings → Devices names each Mac whose question still stands, also after its program ended.
 
 In Settings → Devices, the first mate’s Mac checks Local Network access with a short Bonjour browse.
 Only a policy denial names that Mac as needing permission in System Settings → Privacy & Security → Local Network.
-For either question, a window on another Mac offers **Open Screen Sharing** for the address it paired with, never an address a page supplies.
-The first mate’s Mac must already allow Screen Sharing.
+For either question on the first mate's Mac, a window on another Mac offers **Open Screen Sharing** for the address it paired with.
+For a Mac that runs work,
+a window on a Mac offers it when the home holds an address Screen Sharing can use:
+the one the Mac was added at over Remote Login,
+else the one its live connection comes from (`screenSharingAddressOf`).
+Where the home holds none there is no button.
+A page names the computer by its id and never supplies an address.
+The Mac it opens must already allow Screen Sharing.
 On its own screen the person can answer macOS directly, so the window offers no button and refuses to open `vnc://` to itself.
 
 What it does not cover:
 
-- A task on another computer that runs work: this watch reads this computer's log, for this computer's crewmates.
+- `log stream` needs an administrator account.
+  On a standard account nothing is watched.
+- A question macOS showed before the app started: its lines are gone.
+  A program held behind it is still told, with the general name.
+- Nothing ends a held program by itself; a person stops it or answers.
 - The log's format is Apple's and undocumented, so a macOS update can change it; the parser reads only the fields above and passes over any line it cannot read.
-- It reads a request that waits on a person by the same three lines, its result written once the person answers.
 
 ## A folder the first mate asks about
 
@@ -66,7 +135,8 @@ A folder still being read at the limit is left out of `locate_project`'s candida
 On a Mac the answer says macOS is most likely asking on that Mac's own screen, and that someone there or on Screen Sharing can answer, or Full Disk Access answers it for every folder.
 A path has one read at a time: a later ask joins the held read instead of holding another of the pool's four threads, and once macOS has its answer the next ask reads the folder again.
 
-The privacy watch above does not see these questions: it keeps App Data requests that a crewmate's process makes.
+The question watch above sees these questions too.
+No task owns the app's own read, so its line is in the general Activity and in Settings → Devices.
 
 ## A crewmate's program and the microphone
 
@@ -118,8 +188,7 @@ What it does not do:
   Only a signed helper of its own for the app's recording, so that macOS never gives the crew's programs the permission, would prevent the opening itself; it is not built.
 - `log stream` needs an administrator account.
   On a standard account nothing is watched.
-- One reader serves both watches and is begun again when it ends, after 5 seconds, doubling to 5 minutes (`sharedPrivacyLog`).
-  A program that opens the device in between is not seen.
+- A program that opens the device while the log reader is being begun again is not seen.
 - A program that made itself its own responsible app is not seen: it needs its own permission, which macOS asks a person for.
 - Only macOS has such a log; Windows and Linux are not watched.
 

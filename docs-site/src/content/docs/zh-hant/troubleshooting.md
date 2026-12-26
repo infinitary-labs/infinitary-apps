@@ -133,12 +133,19 @@ infinitary reset
 你的電腦確認是你本人後，指令會回答：「Infinitary 已重設。下次開啟時會顯示歡迎畫面。」
 如果 Infinitary 正在那台電腦上開著，或你沒有確認，指令會說明沒有重設任何內容。
 
-## macOS 詢問其他 App 的資料 {#macos-asks-about-other-apps-data}
+## macOS 詢問檔案或檔案夾 {#macos-asks-about-files-or-folders}
 
-macOS 可能會詢問「"Infinitary" 想要取用其他 App 的資料。」
-這是因為船員的搜尋碰到了另一個 App 保存的檔案。
-Infinitary 的工作很少需要它們，所以按 **不允許** 通常沒問題。
-在你回答之前，任務的紀錄會顯示它「正在等待 macOS」，之後搜尋就會繼續。
+macOS 可能會在 Mac 自己的螢幕上詢問 Infinitary 能否打開其他 App 的資料，或「文件」之類的檔案夾。
+這是因為船員執行的程式碰到了 macOS 保護的檔案。
+Infinitary 的工作很少需要其他 App 的資料，所以對這個問題按 **不允許** 通常沒問題。
+
+程式會一直等到那台 Mac 前有人回答。
+它的任務會顯示「正在等待」那台 Mac 上的 macOS，並寫明程式和它想讀取的內容。
+在任務的 **資訊** 分頁中，**停止指令** 會結束那個程式，不會允許任何權限。
+在另一台 Mac 上，**打開螢幕共享** 會打開那台 Mac 的螢幕讓你回答，前提是它允許螢幕共享。
+設定 → **裝置** 會列出每台仍在等待回答的 Mac。
+
+Infinitary 只有在管理者帳號上才看得到這些詢問。
 
 ## 找不到 Claude Code {#claude-code-is-missing}
 

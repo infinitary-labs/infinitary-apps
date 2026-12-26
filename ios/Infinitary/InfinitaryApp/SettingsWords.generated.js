@@ -28401,6 +28401,28 @@ ${events}` : prompt;
     /** Milliseconds since that computer stopped it, on its own clock. */
     agoMs: crewBytesSchema
   });
+  const privacyWaitSchema = object({
+    /** Unique to this wait, and what a stop of its program names (`STOP_WAITING_ORDER`). */
+    id: string().min(1).max(64),
+    /** Absent when that computer could not tell whose program it is, and for the app's own read. */
+    taskId: string().min(1).optional(),
+    /** A name in `MACOS_QUESTIONS`, or `any`; any word is read, since a newer computer may know another question. */
+    question: string().min(1).max(40),
+    /** The program's file name, without its folder. */
+    program: string().max(200),
+    /** A name in `PRIVACY_WAIT_STATES`; any other word is read as an end this build cannot name. */
+    state: string().min(1).max(40),
+    /** macOS still shows the program's own question, also after the program ended. */
+    standing: literal(true).optional(),
+    /** Milliseconds since the program began to wait, on that computer's own clock. */
+    agoMs: crewBytesSchema
+  });
+  const STOP_WAITING_ORDER = "inf:computer:stop-waiting";
+  ({
+    [STOP_WAITING_ORDER]: {
+      request: tuple([string().min(1).max(64), string().uuid()])
+    }
+  });
   const LOAD_STOP_CAUSES = ["disk-full", "not-writable", "unreadable", "other"];
   const loadSnapshotSchema = object({
     runs: array(loadRunSchema),
@@ -28412,6 +28434,8 @@ ${events}` : prompt;
     crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional(),
     /** The programs this Mac's app stopped for opening a device in the last ten minutes; absent when none, and from an older computer. */
     captureStops: array(captureStopSchema).max(50).optional(),
+    /** The programs macOS holds on this Mac, and those it held in the last ten minutes; absent when none, and from an older computer. */
+    privacyWaits: array(privacyWaitSchema).max(50).optional(),
     /**
      * The computer's System resource scheduler is off, so its line admits every
      * run at its claim (`load-scheduler.md`). Absent while it is on, and from an

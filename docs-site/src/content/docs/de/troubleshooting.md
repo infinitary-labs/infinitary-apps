@@ -133,12 +133,19 @@ Auf einem Mac tippst du `/Applications/Infinitary.app/Contents/MacOS/Infinitary`
 Dein Computer bestätigt, dass du es bist, und der Befehl antwortet: „Infinitary ist zurückgesetzt. Beim nächsten Mal öffnet es sich mit dem Willkommensbildschirm.“
 Solange Infinitary auf dem Computer geöffnet ist oder wenn du nicht bestätigst, sagt der Befehl, dass nichts zurückgesetzt wurde.
 
-## macOS fragt nach Daten anderer Apps {#macos-asks-about-other-apps-data}
+## macOS fragt nach Dateien oder Ordnern {#macos-asks-about-files-or-folders}
 
-macOS fragt vielleicht: „Infinitary möchte auf Daten anderer Apps zugreifen.“
-Das passiert, wenn die Suche eines Crewmitglieds Dateien erreicht, die eine andere App verwaltet.
-Die Arbeit von Infinitary braucht sie selten, deshalb ist **Nicht erlauben** meist in Ordnung.
-Das Protokoll der Aufgabe sagt „Wartet auf macOS“, bis du antwortest, und die Suche geht dann weiter.
+macOS fragt vielleicht auf dem Bildschirm eines Mac, ob Infinitary Daten anderer Apps oder einen Ordner wie „Dokumente“ öffnen darf.
+Das passiert, wenn ein Programm eines Crewmitglieds Dateien erreicht, die macOS schützt.
+Die Arbeit von Infinitary braucht Daten anderer Apps selten, deshalb ist **Nicht erlauben** bei dieser Frage meist in Ordnung.
+
+Das Programm wartet, bis jemand an diesem Mac antwortet.
+Seine Aufgabe sagt „Wartet auf macOS“ und nennt den Mac, das Programm und was es lesen will.
+Im Tab **Info** der Aufgabe beendet **Befehl stoppen** dieses Programm und erlaubt nichts.
+Auf einem anderen Mac öffnet **Bildschirmfreigabe öffnen** den Bildschirm dieses Mac, damit du antworten kannst, sofern er die Bildschirmfreigabe erlaubt.
+Einstellungen → **Geräte** nennt jeden Mac, dessen Frage noch auf eine Antwort wartet.
+
+Infinitary sieht diese Fragen nur in einem Administratoraccount.
 
 ## Claude Code fehlt {#claude-code-is-missing}
 

@@ -321,7 +321,7 @@
     {
       "name": "privacy",
       "path": "src/core/privacy",
-      "about": "Watches macOS's questions about other apps' data and stops a crewmate's program that opens the microphone",
+      "about": "Watches the questions macOS asks about a crewmate's program and stops one that opens the microphone",
       "group": "The app's upkeep"
     },
     {
@@ -717,7 +717,7 @@
     {
       "from": "devices",
       "to": "privacy",
-      "why": "starts the privacy watch and the microphone watch"
+      "why": "starts the watch for macOS's questions and the microphone watch, and ends a program macOS holds"
     },
     {
       "from": "devices",
@@ -2307,7 +2307,7 @@
     {
       "from": "privacy",
       "to": "the system",
-      "why": "reads the Mac privacy log, stops a verified waiting process on request and stops a crewmate's program that opens the microphone"
+      "why": "reads the Mac privacy log, ends a verified program macOS holds on request and stops a crewmate's program that opens the microphone"
     },
     {
       "from": "homeMove",
@@ -3112,7 +3112,7 @@
     {
       "from": "helper",
       "to": "privacy",
-      "why": "starts the microphone watch on a Mac that runs work"
+      "why": "starts the microphone watch and the watch for macOS's questions on a Mac that runs work, and ends a program macOS holds there"
     },
     {
       "from": "accounts",
@@ -3152,7 +3152,7 @@
     {
       "from": "privacy",
       "to": "shared",
-      "why": "reads the words for a stopped command and the list of watched devices"
+      "why": "reads the lists of watched devices and of macOS's questions"
     },
     {
       "from": "silence",

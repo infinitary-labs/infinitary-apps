@@ -1,9 +1,9 @@
 import { writeFile } from "node:fs/promises";
-import { isIP } from "node:net";
 import { basename, join } from "node:path";
 import { importChosenFile, inspectPath } from "@core/attachments";
 import type { BrowserViewer } from "@core/browser/browserViews";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
+import { screenSharingUrl } from "@core/devices/screenSharing";
 import { setUpHere, setUpStandIns } from "@core/devices/setUpHere";
 import { systemSsh } from "@core/devices/ssh";
 import {
@@ -198,13 +198,14 @@ export function registerIpc(options: IpcOptions): void {
   // leaving it (docs/view.md).
   handleInvoke("inf:devices:this-mac", rendererSource, () => shell.thisMac());
   // Never accept a URL from the page or widen the general external-link gate to VNC.
-  handleInvoke("inf:devices:screen-sharing", rendererSource, async () => {
-    const target = screenSharingHost(shell.thisMac(), hostPlatform() === "darwin");
-    if (!target) return false;
-    const ip = isIP(target);
-    if (!ip && !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+\.?$/i.test(target)) return false;
-    const address = ip === 6 ? `[${target}]` : target;
-    await host.openExternal(`vnc://${address}`);
+  handleInvoke("inf:devices:screen-sharing", rendererSource, async (_event, computerId) => {
+    if (hostPlatform() !== "darwin") return false;
+    const target = computerId
+      ? await shell.dispatch("inf:devices:screen-address", [computerId])
+      : screenSharingHost(shell.thisMac(), true);
+    const url = target && screenSharingUrl(target);
+    if (!url) return false;
+    await host.openExternal(url);
     return true;
   });
   handleInvoke("inf:devices:local-tailscale:get", rendererSource, () => shell.tailscale.status());

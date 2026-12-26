@@ -53,6 +53,7 @@ import {
   setUpReadsSchema,
 } from "../joinByAddress";
 import { schedulerAnswerSchema } from "../loadScheduler";
+import { macPromptSchema, macQuestionSchema } from "../macosQuestions";
 import { managedPolicySchema } from "../managedPolicy";
 import { nearbyMacsViewSchema } from "../nearbyMacs";
 import { phonePushAnswerSchema, phonePushRegistrationSchema } from "../phonePush";
@@ -661,7 +662,24 @@ export const deviceChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([z.string().min(1).max(64).optional()]),
-    response: z.strictObject({ computer: z.string(), token: z.string().optional() }).nullable(),
+    response: macPromptSchema.nullable(),
+  },
+  // Each Mac whose macOS question still stands, for Settings, Devices.
+  "inf:devices:mac-questions": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(macQuestionSchema),
+  },
+  // The address the home holds for a Mac that runs work. The window's own
+  // main process asks it by the computer's id, so no page ever supplies one.
+  "inf:devices:screen-address": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: z.string().nullable(),
   },
   "inf:devices:stop-command": {
     effect: "change",
@@ -670,10 +688,11 @@ export const deviceChannels = {
     request: z.tuple([z.string().min(1).max(64), z.string().uuid()]),
     response: z.boolean(),
   },
+  // The first mate's Mac, or a Mac that runs work by its id.
   "inf:devices:screen-sharing": {
     effect: "change",
     surface: "host",
-    request: z.tuple([]),
+    request: z.tuple([z.string().min(1).max(64).optional()]),
     response: z.boolean(),
   },
   "inf:devices:address:set": {

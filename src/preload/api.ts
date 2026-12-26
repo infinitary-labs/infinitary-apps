@@ -419,7 +419,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       macPrompt: (taskId) =>
         taskId ? invoke("inf:devices:mac-prompt", taskId) : invoke("inf:devices:mac-prompt"),
       stopCommand: (taskId, token) => invoke("inf:devices:stop-command", taskId, token),
-      screenSharing: () => invoke("inf:devices:screen-sharing"),
+      macQuestions: () => invoke("inf:devices:mac-questions"),
+      screenSharing: (computerId) =>
+        computerId
+          ? invoke("inf:devices:screen-sharing", computerId)
+          : invoke("inf:devices:screen-sharing"),
       onAddresses: (listener) => subscribe("inf:devices:addresses", listener),
       tailscale: () => invoke("inf:devices:tailscale:get"),
       tailscaleDevices: () => invoke("inf:devices:tailscale:devices"),

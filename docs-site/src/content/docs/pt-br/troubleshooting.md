@@ -133,12 +133,19 @@ Em um Mac, digite `/Applications/Infinitary.app/Contents/MacOS/Infinitary` no lu
 Seu computador confirma que é você, e o comando responde “O Infinitary foi redefinido. Na próxima vez, ele abre na tela de boas-vindas.”
 Enquanto o Infinitary está aberto nesse computador, ou quando você não confirma, o comando diz que nada foi redefinido.
 
-## O macOS pergunta sobre dados de outros apps {#macos-asks-about-other-apps-data}
+## O macOS pergunta sobre arquivos ou pastas {#macos-asks-about-files-or-folders}
 
-O macOS pode perguntar “O Infinitary gostaria de acessar dados de outros apps.”
-Isso acontece quando a busca de um tripulante alcança arquivos que outro app guarda.
-O trabalho do Infinitary raramente precisa deles, então **Não Permitir** costuma ser suficiente.
-O registro da tarefa diz que ela está “Aguardando o macOS” até você responder, e então a busca continua.
+O macOS pode perguntar, na tela de um Mac, se o Infinitary pode abrir dados de outros apps ou uma pasta como Documentos.
+Isso acontece quando um programa que um tripulante executa alcança arquivos que o macOS protege.
+O trabalho do Infinitary raramente precisa de dados de outros apps, então **Não Permitir** costuma ser suficiente para essa pergunta.
+
+O programa espera até que alguém naquele Mac responda.
+A tarefa dele diz “Aguardando o macOS”, com o Mac, o programa e o que ele quer ler.
+Na aba **Info** da tarefa, **Parar o comando** encerra esse programa e não permite nada.
+Em outro Mac, **Abrir Compartilhamento de Tela** abre a tela daquele Mac para você responder, se ele permitir o Compartilhamento de Tela.
+Ajustes → **Dispositivos** mostra cada Mac cuja pergunta ainda espera uma resposta.
+
+O Infinitary só vê essas perguntas em uma conta de administrador.
 
 ## O Claude Code não está instalado {#claude-code-is-missing}
 

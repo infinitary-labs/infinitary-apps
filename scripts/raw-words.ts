@@ -792,7 +792,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/plugins/pluginLint.ts": 10,
   "src/core/plugins/pluginRecords.ts": 8,
   "src/core/plugins/pluginSource.ts": 1,
-  "src/core/privacy/appDataWatch.ts": 6,
+  "src/core/privacy/privacyLog.ts": 1,
   "src/core/program/programAsk.ts": 5,
   "src/core/program/programRunner.ts": 30,
   "src/core/program/programScript.ts": 5,

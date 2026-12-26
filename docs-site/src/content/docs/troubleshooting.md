@@ -133,12 +133,19 @@ On a Mac, type `/Applications/Infinitary.app/Contents/MacOS/Infinitary` in place
 Your computer confirms it is you, and the command answers "Infinitary is reset. It opens on the welcome screen next time."
 While Infinitary is open on that computer, or when you do not confirm, the command says that nothing was reset.
 
-## macOS asks about other apps' data
+## macOS asks about files or folders
 
-macOS may ask "Infinitary would like to access data from other apps."
-This happens when a crewmate's search reaches files another app keeps.
-Infinitary's work rarely needs them, so **Don't Allow** is usually fine.
-The task's record says it is "Waiting on macOS" until you answer, and the search then goes on.
+macOS may ask on a Mac's own screen whether Infinitary may open data from other apps, or a folder such as Documents.
+This happens when a program a crewmate runs reaches files macOS protects.
+Infinitary's work rarely needs other apps' data, so **Don't Allow** is usually fine for that question.
+
+The program waits until someone at that Mac answers.
+Its task says "Waiting on macOS", with the Mac, the program and what it wants to read.
+On the task's **Info** tab, **Stop the command** ends that program and allows nothing.
+On another Mac, **Open Screen Sharing** opens that Mac's screen so you can answer, if that Mac allows Screen Sharing.
+Settings → **Devices** names each Mac whose question still waits for an answer.
+
+Infinitary sees these questions only on an administrator account.
 
 ## Claude Code is missing
 

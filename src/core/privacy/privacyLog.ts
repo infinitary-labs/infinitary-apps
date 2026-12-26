@@ -1,32 +1,20 @@
 import { execFile, spawn } from "node:child_process";
-import { randomUUID } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { resolve, sep } from "node:path";
-import { said, saidLine } from "@shared/i18n/said";
 import { hostEnv } from "../hostEnv";
-import type { readReceiptProcess } from "../placed/processResources";
 import { hostPlatform } from "../platform";
 
 /**
- * The privacy watch (docs/macos-privacy.md, INF-1217 direction A): macOS
- * asks "Infinitary would like to access data from other apps" when a
- * crewmate's search walks into another app's folder, and the crewmate's
- * command waits until a person answers or stops it. The crewmate never sees the
- * dialog, so the app reads macOS's own privacy log while it runs, finds
- * the task whose process asked, and writes on that task's timeline that it
- * waits on macOS, then the answer or the person’s decision to stop.
+ * macOS's own privacy log (docs/macos-privacy.md, "What the log says"): the
+ * one reader every watch on a computer hears, and what its lines mean.
  *
  * Every line it reads is macOS's (tccd's `AUTHREQ_*` lines): a request's
  * context names its service, its attribution names the app macOS holds
- * responsible and the process that reached the data, and its result names
- * the answer. A request is this app's when its responsible process is
- * this one.
+ * responsible and the process that reached the data, its prompting line says
+ * macOS shows its question, and its result names the answer.
  */
 
 export const SYSTEM_LOG = "/usr/bin/log";
-
-/** The service behind "access data from other apps" (`NSAppDataUsageDescription`). */
-export const APP_DATA_SERVICE = "kTCCServiceSystemPolicyAppData";
 
 /** What the watch asks the log for: every request line tccd writes, as JSON. */
 export const PRIVACY_LOG_ARGS = [
@@ -44,12 +32,15 @@ export type PrivacyLogLine =
   | {
       kind: "attribution";
       request: string;
-      responsible: number;
+      /** Absent where macOS names none, as for a process that reached the data for itself. */
+      responsible?: number;
       /** The file of the app that started the program, still named once that app has ended. */
       startedBy?: string;
       accessing: number;
       program?: string;
     }
+  /** macOS shows its question, now or again once the one before it is answered. */
+  | { kind: "prompting"; request: string }
   | { kind: "result"; request: string; answer: PrivacyAnswer };
 
 /** macOS's answer to a request: its `authValue`, 0 refused and 2 allowed. */
@@ -84,17 +75,18 @@ export function readPrivacyLogLine(line: string): PrivacyLogLine | undefined {
       /accessing=\{TCCDProcess: ([^}]*)\}/.exec(message)?.[1] ??
       /requesting=\{TCCDProcess: ([^}]*)\}/.exec(message)?.[1];
     const accessing = reached && /\bpid=(\d+)/.exec(reached)?.[1];
-    if (!responsible || !accessing) return undefined;
+    if (!accessing) return undefined;
     const program = /\bbinary_path=(.+)$/.exec(reached)?.[1];
     return {
       kind: "attribution",
       request,
-      responsible: Number(responsible),
+      ...(responsible ? { responsible: Number(responsible) } : {}),
       ...(startedBy ? { startedBy } : {}),
       accessing: Number(accessing),
       ...(program ? { program } : {}),
     };
   }
+  if (message.startsWith("AUTHREQ_PROMPTING:")) return { kind: "prompting", request };
   if (message.startsWith("AUTHREQ_RESULT:")) {
     const value = /\bauthValue=(\d+)/.exec(message)?.[1];
     if (value === undefined) return undefined;
@@ -103,21 +95,6 @@ export function readPrivacyLogLine(line: string): PrivacyLogLine | undefined {
   }
   return undefined;
 }
-
-/** The words a task's timeline carries, owned here (docs/macos-privacy.md). */
-export const PRIVACY_WORDS = {
-  waiting:
-    "Waiting on macOS: this task's search reached another app's data, and macOS asks you whether to allow it. The search waits for your answer.",
-  answered: {
-    allowed: "macOS has your answer, Allow, and this task's search goes on.",
-    refused:
-      "macOS has your answer, Don't Allow, and this task's search goes on without that app's data.",
-    other: "macOS has an answer, and this task's search goes on.",
-  },
-  /** The log reader ended while the question was open, so its answer is never heard. */
-  unheard:
-    "The app stopped reading macOS's privacy log, so it cannot tell when macOS has your answer. The search goes on once you answer.",
-} as const;
 
 export type ProcessReader = {
   parent(pid: number): Promise<number | undefined>;
@@ -285,198 +262,4 @@ export function sharedPrivacyLog(run: PrivacyLogRun): PrivacyLogRun {
 export function privacyLogHere(standIn: string | undefined): PrivacyLogRun | undefined {
   const program = standIn || (hostPlatform() === "darwin" ? SYSTEM_LOG : undefined);
   return program ? sharedPrivacyLog(runPrivacyLog(program)) : undefined;
-}
-
-type Request = {
-  token: string;
-  pid: number;
-  started?: string;
-  taskId?: string;
-  looked: boolean;
-  answer?: PrivacyAnswer;
-  waiting: boolean;
-};
-
-/**
- * The watch itself: it reads each request line, keeps the app-data
- * requests this app is responsible for, and writes a task's waiting line
- * when its first request still has no answer once the task is found, and
- * its answered line when its last waiting request has one. A request
- * macOS answers at once, from an earlier choice, showed no dialog and
- * writes nothing.
- */
-export class AppDataWatch {
-  private readonly services = new Map<string, string>();
-  private readonly requests = new Map<string, Request>();
-  private readonly waiting = new Map<string, Set<string>>();
-  private running: { stop: () => void } | undefined;
-
-  constructor(
-    private readonly options: {
-      run: PrivacyLogRun;
-      /** This app's process: macOS names it as responsible for a crewmate's request. */
-      self: number;
-      processOf?: typeof readReceiptProcess;
-      stopProcess?: (pid: number) => void;
-      findTask: (pid: number) => Promise<string | undefined>;
-      note: (taskId: string, text: string, facts: Record<string, unknown>) => void;
-    },
-  ) {}
-
-  waitingOn(taskId: string): string | undefined {
-    const id = this.waiting.get(taskId)?.values().next().value;
-    return id ? this.requests.get(id)?.token : undefined;
-  }
-
-  async stopCommand(taskId: string, token: string): Promise<boolean> {
-    const id = this.waiting.get(taskId)?.values().next().value;
-    const request = id && this.requests.get(id);
-    if (
-      !id ||
-      !request ||
-      request.token !== token ||
-      !request.started ||
-      request.pid <= 1 ||
-      request.pid === this.options.self
-    )
-      return false;
-    const { pid } = request;
-    if ((await this.options.findTask(pid)) !== taskId) return false;
-    const current = await this.options.processOf?.(pid);
-    if (
-      !current ||
-      current.exited ||
-      current.started !== request.started ||
-      this.requests.get(id) !== request
-    )
-      return false;
-    try {
-      if (this.options.stopProcess) this.options.stopProcess(pid);
-      else process.kill(pid, "SIGKILL");
-    } catch {
-      return false;
-    }
-    const open = this.waiting.get(taskId);
-    for (const key of open ?? []) {
-      if (this.requests.get(key)?.pid !== pid) continue;
-      this.requests.delete(key);
-      open?.delete(key);
-    }
-    if (!open?.size) this.waiting.delete(taskId);
-    const stopped = open?.size ? undefined : saidLine(said("accountsPrivacyStopped"));
-    this.options.note(taskId, stopped?.text ?? PRIVACY_WORDS.waiting, {
-      macosPrivacy: stopped ? "stopped" : "waiting",
-      service: APP_DATA_SERVICE,
-      ...(stopped ? { said: stopped.said } : {}),
-    });
-    return true;
-  }
-
-  start(): void {
-    if (this.running) return;
-    this.running = this.options.run({
-      line: (text) => this.heard(text),
-      ended: () => this.unheard(),
-    });
-  }
-
-  dispose(): void {
-    this.services.clear();
-    this.requests.clear();
-    this.waiting.clear();
-    this.running?.stop();
-    this.running = undefined;
-  }
-
-  /** One line of the log, as it arrives. */
-  heard(text: string): void {
-    const line = readPrivacyLogLine(text);
-    if (!line) return;
-    if (line.kind === "context") {
-      if (line.service === APP_DATA_SERVICE) this.services.set(line.request, line.service);
-      return;
-    }
-    if (line.kind === "attribution") {
-      if (!this.services.delete(line.request)) return;
-      if (line.responsible !== this.options.self) return;
-      const request: Request = {
-        token: randomUUID(),
-        pid: line.accessing,
-        looked: false,
-        waiting: false,
-      };
-      this.requests.set(line.request, request);
-      const found = this.options.findTask(line.accessing);
-      const stamped = this.options.processOf
-        ? Promise.all([found, this.options.processOf(line.accessing)]).then(([taskId, process]) => {
-            if (process && !process.exited) request.started = process.started;
-            return taskId;
-          })
-        : found;
-      void stamped.then(
-        (taskId) => this.found(line.request, request, taskId),
-        () => this.found(line.request, request, undefined),
-      );
-      return;
-    }
-    this.services.delete(line.request);
-    const request = this.requests.get(line.request);
-    if (!request) return;
-    request.answer = line.answer;
-    if (request.looked) this.settle(line.request, request);
-  }
-
-  /**
-   * The log reader ended on its own: no open question's answer will be
-   * heard, so each task still waiting gets a line saying so instead of
-   * keeping its waiting line for good, and a lookup still running writes
-   * nothing.
-   */
-  private unheard(): void {
-    this.services.clear();
-    this.requests.clear();
-    const open = [...this.waiting.keys()];
-    this.waiting.clear();
-    for (const taskId of open) {
-      this.options.note(taskId, PRIVACY_WORDS.unheard, {
-        macosPrivacy: "unheard",
-        service: APP_DATA_SERVICE,
-      });
-    }
-  }
-
-  private found(id: string, request: Request, taskId: string | undefined): void {
-    if (this.requests.get(id) !== request) return;
-    request.looked = true;
-    if (taskId) request.taskId = taskId;
-    if (request.answer !== undefined || !taskId) {
-      this.settle(id, request);
-      return;
-    }
-    request.waiting = true;
-    const open = this.waiting.get(taskId) ?? new Set<string>();
-    const first = open.size === 0;
-    open.add(id);
-    this.waiting.set(taskId, open);
-    if (first) {
-      this.options.note(taskId, PRIVACY_WORDS.waiting, {
-        macosPrivacy: "waiting",
-        service: APP_DATA_SERVICE,
-      });
-    }
-  }
-
-  private settle(id: string, request: Request): void {
-    this.requests.delete(id);
-    if (!request.waiting || !request.taskId || request.answer === undefined) return;
-    const open = this.waiting.get(request.taskId);
-    if (!open?.delete(id)) return;
-    if (open.size > 0) return;
-    this.waiting.delete(request.taskId);
-    this.options.note(request.taskId, PRIVACY_WORDS.answered[request.answer], {
-      macosPrivacy: "answered",
-      service: APP_DATA_SERVICE,
-      answer: request.answer,
-    });
-  }
 }

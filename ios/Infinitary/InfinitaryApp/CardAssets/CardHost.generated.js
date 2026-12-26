@@ -20804,6 +20804,81 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${computer} needs Local Network access. Allow Infinitary in System Settings › Privacy & Security › Local Network.`;
   }
+  function accountsMacAsks(input2) {
+    const computer = input2.computer;
+    const place = input2.place;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يسأل macOS على ${computer} هل يمكن لتطبيق Infinitary قراءة ${place} من أجل ${program2}.`;
+      case "cs":
+        return `macOS se na počítači ${computer} ptá, zda smí Infinitary pro program ${program2} číst: ${place}.`;
+      case "de":
+        return `macOS fragt auf ${computer}, ob Infinitary für ${program2} Folgendes lesen darf: ${place}.`;
+      case "es":
+        return `macOS pregunta en ${computer} si Infinitary puede leer, para ${program2}: ${place}.`;
+      case "fr":
+        return `macOS demande sur ${computer} si Infinitary peut lire, pour ${program2} : ${place}.`;
+      case "ja":
+        return `${computer} で macOS が、${program2} のために Infinitary が${place}を読み取ってよいか尋ねています。`;
+      case "ko":
+        return `${computer}에서 macOS가 ${program2} 실행을 위해 Infinitary가 다음을 읽어도 되는지 묻고 있습니다: ${place}.`;
+      case "pl":
+        return `macOS pyta na komputerze ${computer}, czy Infinitary może odczytać dla programu ${program2}: ${place}.`;
+      case "pt-BR":
+        return `O macOS pergunta em ${computer} se o Infinitary pode ler, para ${program2}: ${place}.`;
+      case "ru":
+        return `macOS спрашивает на компьютере ${computer}, можно ли Infinitary прочитать для программы ${program2}: ${place}.`;
+      case "vi":
+        return `macOS trên ${computer} hỏi Infinitary có được đọc ${place} cho ${program2} không.`;
+      case "zh-Hans":
+        return `macOS 正在 ${computer} 上询问 Infinitary 能否为 ${program2} 读取${place}。`;
+      case "zh-Hant":
+        return `macOS 正在 ${computer} 上詢問 Infinitary 能否為 ${program2} 讀取${place}。`;
+      case "en-XA":
+        return `[ɱáçÖŠ ášķš öñ ${computer} ŵĥéţĥéŕ Îñƒîñîţáŕý ɱáý ŕéáð ${place}, ƒöŕ ${program2}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮macOS asks on ‬${computer}‮ whether Infinitary may read ‬${place}‮, for ‬${program2}‮.‬`;
+    }
+    return `macOS asks on ${computer} whether Infinitary may read ${place}, for ${program2}.`;
+  }
+  function accountsMacAsksAny(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب macOS على ${computer} إذنًا من أجل ${program2}.`;
+      case "cs":
+        return `macOS na počítači ${computer} žádá o oprávnění pro program ${program2}.`;
+      case "de":
+        return `macOS fragt auf ${computer} nach einer Berechtigung für ${program2}.`;
+      case "es":
+        return `macOS pide un permiso en ${computer}, para ${program2}.`;
+      case "fr":
+        return `macOS demande une autorisation sur ${computer}, pour ${program2}.`;
+      case "ja":
+        return `${computer} で macOS が、${program2} のための許可を求めています。`;
+      case "ko":
+        return `${computer}에서 macOS가 ${program2} 실행을 위한 권한을 요청하고 있습니다.`;
+      case "pl":
+        return `macOS prosi na komputerze ${computer} o uprawnienie dla programu ${program2}.`;
+      case "pt-BR":
+        return `O macOS pede uma permissão em ${computer}, para ${program2}.`;
+      case "ru":
+        return `macOS запрашивает разрешение на компьютере ${computer} для программы ${program2}.`;
+      case "vi":
+        return `macOS trên ${computer} xin một quyền cho ${program2}.`;
+      case "zh-Hans":
+        return `macOS 正在 ${computer} 上为 ${program2} 请求一项权限。`;
+      case "zh-Hant":
+        return `macOS 正在 ${computer} 上為 ${program2} 要求一項權限。`;
+      case "en-XA":
+        return `[ɱáçÖŠ ášķš öñ ${computer} ƒöŕ á þéŕɱîššîöñ, ƒöŕ ${program2}. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮macOS asks on ‬${computer}‮ for a permission, for ‬${program2}‮.‬`;
+    }
+    return `macOS asks on ${computer} for a permission, for ${program2}.`;
+  }
   function accountsMacPromptFailed(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -20910,77 +20985,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Account ‬${number2}`;
     }
     return `Account ${number2}`;
-  }
-  function accountsPrivacyOn(input2) {
-    const computer = input2.computer;
-    switch (currentLanguage()) {
-      case "ar":
-        return `ينتظر macOS ردك على ${computer}. اسمح هناك بالوصول إلى بيانات التطبيقات الأخرى أو أوقف هذا الأمر.`;
-      case "cs":
-        return `Na počítači ${computer} čeká macOS na vaši odpověď. Povolte tam přístup k datům ostatních aplikací, nebo tento příkaz zastavte.`;
-      case "de":
-        return `macOS wartet auf ${computer} auf deine Antwort. Erlaube dort den Zugriff auf Daten anderer Apps oder stoppe diesen Befehl.`;
-      case "es":
-        return `macOS espera tu respuesta en ${computer}. Permite allí el acceso a los datos de otras apps o detén este comando.`;
-      case "fr":
-        return `macOS attend votre réponse sur ${computer}. Autorisez-y l’accès aux données des autres apps ou arrêtez cette commande.`;
-      case "ja":
-        return `${computer} で macOS が回答を待っています。そこでほかのアプリのデータへのアクセスを許可するか、このコマンドを停止してください。`;
-      case "ko":
-        return `${computer}에서 macOS가 응답을 기다리고 있습니다. 그 컴퓨터에서 다른 앱의 데이터에 접근하도록 허용하거나 이 명령을 중단하세요.`;
-      case "pl":
-        return `macOS czeka na odpowiedź na komputerze ${computer}. Zezwól tam na dostęp do danych innych aplikacji albo zatrzymaj to polecenie.`;
-      case "pt-BR":
-        return `O macOS espera sua resposta em ${computer}. Permita lá o acesso aos dados de outros apps ou pare este comando.`;
-      case "ru":
-        return `macOS ждёт вашего ответа на ${computer}. Разрешите там доступ к данным других приложений или остановите команду.`;
-      case "vi":
-        return `macOS đang chờ bạn trả lời trên ${computer}. Hãy cho phép truy cập dữ liệu của ứng dụng khác ở đó hoặc dừng lệnh này.`;
-      case "zh-Hans":
-        return `macOS 正在 ${computer} 上等你答复。你可以在那里允许访问其他 App 的数据，或停止此命令。`;
-      case "zh-Hant":
-        return `macOS 正在 ${computer} 上等你回覆。你可以在那裡允許取用其他 App 的資料，或停止此指令。`;
-      case "en-XA":
-        return `[ɱáçÖŠ îš ŵáîţîñĝ ƒöŕ ýöû öñ ${computer}. Åļļöŵ áççéšš ţö öţĥéŕ áþþš’ ðáţá ţĥéŕé öŕ šţöþ ţĥîš çöɱɱáñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮macOS is waiting for you on ‬${computer}‮. Allow access to other apps’ data there or stop this command.‬`;
-    }
-    return `macOS is waiting for you on ${computer}. Allow access to other apps’ data there or stop this command.`;
-  }
-  function accountsPrivacyStopped() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أوقفت الأمر من دون السماح بالوصول إلى بيانات التطبيقات الأخرى.`;
-      case "cs":
-        return `Příkaz se zastavil bez udělení přístupu k datům ostatních aplikací.`;
-      case "de":
-        return `Du hast den Befehl gestoppt, ohne den Zugriff auf Daten anderer Apps zu erlauben.`;
-      case "es":
-        return `Detuviste el comando sin permitir el acceso a los datos de otras apps.`;
-      case "fr":
-        return `Vous avez arrêté la commande sans autoriser l’accès aux données des autres apps.`;
-      case "ja":
-        return `ほかのアプリのデータへのアクセスを許可せずにコマンドを停止しました。`;
-      case "ko":
-        return `다른 앱의 데이터에 접근하도록 허용하지 않고 명령을 중단했습니다.`;
-      case "pl":
-        return `Polecenie zatrzymano bez zezwalania na dostęp do danych innych aplikacji.`;
-      case "pt-BR":
-        return `Você parou o comando sem permitir o acesso aos dados de outros apps.`;
-      case "ru":
-        return `Вы остановили команду, не разрешив доступ к данным других приложений.`;
-      case "vi":
-        return `Bạn đã dừng lệnh mà không cho phép truy cập dữ liệu của ứng dụng khác.`;
-      case "zh-Hans":
-        return `你已停止命令，未允许访问其他 App 的数据。`;
-      case "zh-Hant":
-        return `你已停止指令，未允許取用其他 App 的資料。`;
-      case "en-XA":
-        return `[Ýöû šţöþþéð ţĥé çöɱɱáñð ŵîţĥöûţ ĝŕáñţîñĝ áççéšš ţö öţĥéŕ áþþš’ ðáţá. ~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮You stopped the command without granting access to other apps’ data.‬`;
-    }
-    return `You stopped the command without granting access to other apps’ data.`;
   }
   function accountsQuotaOpenCodeGoNoPlan() {
     switch (currentLanguage()) {
@@ -97664,6 +97668,544 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Heavy runs stopped on ‬${computer}‮: the saved heavy-run line cannot be read.‬`;
     }
     return `Heavy runs stopped on ${computer}: the saved heavy-run line cannot be read.`;
+  }
+  function feedMacosAllowed(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تلقّى macOS على ${computer} ردًا بشأن ${program2}: السماح`;
+      case "cs":
+        return `macOS na počítači ${computer} má odpověď pro program ${program2}: Povolit`;
+      case "de":
+        return `macOS auf ${computer} hat eine Antwort für ${program2}: Erlauben`;
+      case "es":
+        return `macOS ya tiene respuesta en ${computer} para ${program2}: Permitir`;
+      case "fr":
+        return `macOS a une réponse sur ${computer} pour ${program2} : Autoriser`;
+      case "ja":
+        return `${computer} の macOS が ${program2} への回答を受け取りました：許可`;
+      case "ko":
+        return `${computer}의 macOS가 ${program2} 요청에 대한 응답을 받음: 허용`;
+      case "pl":
+        return `macOS na komputerze ${computer} ma odpowiedź dla programu ${program2}: Pozwól`;
+      case "pt-BR":
+        return `O macOS já tem uma resposta em ${computer} para ${program2}: Permitir`;
+      case "ru":
+        return `macOS на компьютере ${computer} получила ответ для программы ${program2}: Разрешить`;
+      case "vi":
+        return `macOS trên ${computer} đã có câu trả lời cho ${program2}: Cho phép`;
+      case "zh-Hans":
+        return `${computer} 上的 macOS 已收到对 ${program2} 的答复：允许`;
+      case "zh-Hant":
+        return `${computer} 上的 macOS 已收到對 ${program2} 的回覆：允許`;
+      case "en-XA":
+        return `[ɱáçÖŠ öñ ${computer} ĥáš áñ áñšŵéŕ ƒöŕ ${program2}: Åļļöŵ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮macOS on ‬${computer}‮ has an answer for ‬${program2}‮: Allow‬`;
+    }
+    return `macOS on ${computer} has an answer for ${program2}: Allow`;
+  }
+  function feedMacosAnswered(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تلقّى macOS على ${computer} ردًا بشأن ${program2}`;
+      case "cs":
+        return `macOS na počítači ${computer} má odpověď pro program ${program2}`;
+      case "de":
+        return `macOS auf ${computer} hat eine Antwort für ${program2}`;
+      case "es":
+        return `macOS ya tiene respuesta en ${computer} para ${program2}`;
+      case "fr":
+        return `macOS a une réponse sur ${computer} pour ${program2}`;
+      case "ja":
+        return `${computer} の macOS が ${program2} への回答を受け取りました`;
+      case "ko":
+        return `${computer}의 macOS가 ${program2} 요청에 대한 응답을 받음`;
+      case "pl":
+        return `macOS na komputerze ${computer} ma odpowiedź dla programu ${program2}`;
+      case "pt-BR":
+        return `O macOS já tem uma resposta em ${computer} para ${program2}`;
+      case "ru":
+        return `macOS на компьютере ${computer} получила ответ для программы ${program2}`;
+      case "vi":
+        return `macOS trên ${computer} đã có câu trả lời cho ${program2}`;
+      case "zh-Hans":
+        return `${computer} 上的 macOS 已收到对 ${program2} 的答复`;
+      case "zh-Hant":
+        return `${computer} 上的 macOS 已收到對 ${program2} 的回覆`;
+      case "en-XA":
+        return `[ɱáçÖŠ öñ ${computer} ĥáš áñ áñšŵéŕ ƒöŕ ${program2} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮macOS on ‬${computer}‮ has an answer for ‬${program2}`;
+    }
+    return `macOS on ${computer} has an answer for ${program2}`;
+  }
+  function feedMacosAsks(input2) {
+    const computer = input2.computer;
+    const place = input2.place;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار macOS على ${computer}: هل يمكن لتطبيق Infinitary قراءة ${place} من أجل ${program2}؟`;
+      case "cs":
+        return `Čeká se na macOS na počítači ${computer}: smí Infinitary pro program ${program2} číst: ${place}?`;
+      case "de":
+        return `Wartet auf macOS auf ${computer}: Darf Infinitary für ${program2} lesen: ${place}?`;
+      case "es":
+        return `Esperando a macOS en ${computer}: ¿puede Infinitary leer, para ${program2}: ${place}?`;
+      case "fr":
+        return `En attente de macOS sur ${computer} : Infinitary peut-il lire, pour ${program2} : ${place} ?`;
+      case "ja":
+        return `${computer} の macOS の回答待ち：${program2} のために Infinitary が${place}を読み取ってよいですか？`;
+      case "ko":
+        return `${computer}의 macOS 응답 대기 중: ${program2} 실행을 위해 Infinitary가 읽어도 될까요? ${place}`;
+      case "pl":
+        return `Oczekiwanie na macOS na komputerze ${computer}: czy Infinitary może odczytać dla programu ${program2}: ${place}?`;
+      case "pt-BR":
+        return `Aguardando o macOS em ${computer}: o Infinitary pode ler, para ${program2}: ${place}?`;
+      case "ru":
+        return `Ожидание macOS на компьютере ${computer}: можно ли Infinitary прочитать для программы ${program2}: ${place}?`;
+      case "vi":
+        return `Đang chờ macOS trên ${computer}: Infinitary có được đọc ${place} cho ${program2} không?`;
+      case "zh-Hans":
+        return `正在等待 ${computer} 上的 macOS：Infinitary 能否为 ${program2} 读取${place}？`;
+      case "zh-Hant":
+        return `正在等待 ${computer} 上的 macOS：Infinitary 能否為 ${program2} 讀取${place}？`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ öñ ɱáçÖŠ öñ ${computer}: ɱáý Îñƒîñîţáŕý ŕéáð ${place}, ƒöŕ ${program2}? ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting on macOS on ‬${computer}‮: may Infinitary read ‬${place}‮, for ‬${program2}‮?‬`;
+    }
+    return `Waiting on macOS on ${computer}: may Infinitary read ${place}, for ${program2}?`;
+  }
+  function feedMacosAsksAny(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار macOS على ${computer}: يطلب إذنًا من أجل ${program2}`;
+      case "cs":
+        return `Čeká se na macOS na počítači ${computer}: žádá o oprávnění pro program ${program2}`;
+      case "de":
+        return `Wartet auf macOS auf ${computer}: Es fragt nach einer Berechtigung für ${program2}`;
+      case "es":
+        return `Esperando a macOS en ${computer}: pide un permiso, para ${program2}`;
+      case "fr":
+        return `En attente de macOS sur ${computer} : il demande une autorisation, pour ${program2}`;
+      case "ja":
+        return `${computer} の macOS の回答待ち：${program2} のための許可を求めています`;
+      case "ko":
+        return `${computer}의 macOS 응답 대기 중: ${program2} 실행을 위한 권한을 요청함`;
+      case "pl":
+        return `Oczekiwanie na macOS na komputerze ${computer}: prośba o uprawnienie dla programu ${program2}`;
+      case "pt-BR":
+        return `Aguardando o macOS em ${computer}: ele pede uma permissão, para ${program2}`;
+      case "ru":
+        return `Ожидание macOS на компьютере ${computer}: запрошено разрешение для программы ${program2}`;
+      case "vi":
+        return `Đang chờ macOS trên ${computer}: macOS xin một quyền cho ${program2}`;
+      case "zh-Hans":
+        return `正在等待 ${computer} 上的 macOS：它为 ${program2} 请求一项权限`;
+      case "zh-Hant":
+        return `正在等待 ${computer} 上的 macOS：它為 ${program2} 要求一項權限`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ öñ ɱáçÖŠ öñ ${computer}: îţ ášķš ƒöŕ á þéŕɱîššîöñ, ƒöŕ ${program2} ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting on macOS on ‬${computer}‮: it asks for a permission, for ‬${program2}`;
+    }
+    return `Waiting on macOS on ${computer}: it asks for a permission, for ${program2}`;
+  }
+  function feedMacosEnded(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهى ${program2} بينما لا يزال macOS على ${computer} ينتظر ردًا`;
+      case "cs":
+        return `Program ${program2} skončil a macOS na počítači ${computer} stále čeká na odpověď`;
+      case "de":
+        return `${program2} wurde beendet, während macOS auf ${computer} noch auf eine Antwort wartet`;
+      case "es":
+        return `${program2} terminó mientras macOS sigue esperando una respuesta en ${computer}`;
+      case "fr":
+        return `${program2} s’est arrêté alors que macOS attend toujours une réponse sur ${computer}`;
+      case "ja":
+        return `${program2} は終了しましたが、${computer} の macOS はまだ回答を待っています`;
+      case "ko":
+        return `${program2} 종료됨, ${computer}의 macOS는 아직 응답을 기다리는 중`;
+      case "pl":
+        return `Program ${program2} zakończył działanie, a macOS na komputerze ${computer} nadal czeka na odpowiedź`;
+      case "pt-BR":
+        return `${program2} terminou enquanto o macOS ainda espera uma resposta em ${computer}`;
+      case "ru":
+        return `Программа ${program2} завершилась, а macOS на компьютере ${computer} всё ещё ждёт ответа`;
+      case "vi":
+        return `${program2} đã kết thúc trong khi macOS trên ${computer} vẫn chờ câu trả lời`;
+      case "zh-Hans":
+        return `${program2} 已结束，但 ${computer} 上的 macOS 仍在等待答复`;
+      case "zh-Hant":
+        return `${program2} 已結束，但 ${computer} 上的 macOS 仍在等待回覆`;
+      case "en-XA":
+        return `[${program2} éñðéð ŵĥîļé ɱáçÖŠ öñ ${computer} šţîļļ ŵáîţš ƒöŕ áñ áñšŵéŕ ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${program2}‮ ended while macOS on ‬${computer}‮ still waits for an answer‬`;
+    }
+    return `${program2} ended while macOS on ${computer} still waits for an answer`;
+  }
+  function feedMacosPlaceAppData() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بيانات التطبيقات الأخرى`;
+      case "cs":
+        return `data ostatních aplikací`;
+      case "de":
+        return `Daten anderer Apps`;
+      case "es":
+        return `datos de otras apps`;
+      case "fr":
+        return `données des autres apps`;
+      case "ja":
+        return `ほかのアプリのデータ`;
+      case "ko":
+        return `다른 앱의 데이터`;
+      case "pl":
+        return `dane innych aplikacji`;
+      case "pt-BR":
+        return `dados de outros apps`;
+      case "ru":
+        return `данные других приложений`;
+      case "vi":
+        return `dữ liệu của ứng dụng khác`;
+      case "zh-Hans":
+        return `其他 App 的数据`;
+      case "zh-Hant":
+        return `其他 App 的資料`;
+      case "en-XA":
+        return `[öţĥéŕ áþþš’ ðáţá ~~~~~~]`;
+      case "ar-XB":
+        return `‮other apps’ data‬`;
+    }
+    return `other apps’ data`;
+  }
+  function feedMacosPlaceCloud() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملفات على قرص سحابي`;
+      case "cs":
+        return `soubory na cloudovém disku`;
+      case "de":
+        return `Dateien in einem Cloud-Laufwerk`;
+      case "es":
+        return `archivos de una unidad en la nube`;
+      case "fr":
+        return `fichiers d’un disque dans le cloud`;
+      case "ja":
+        return `クラウドドライブのファイル`;
+      case "ko":
+        return `클라우드 드라이브의 파일`;
+      case "pl":
+        return `pliki na dysku w chmurze`;
+      case "pt-BR":
+        return `arquivos de uma unidade na nuvem`;
+      case "ru":
+        return `файлы на облачном диске`;
+      case "vi":
+        return `tệp trên ổ đĩa đám mây`;
+      case "zh-Hans":
+        return `云端硬盘中的文件`;
+      case "zh-Hant":
+        return `雲端硬碟中的檔案`;
+      case "en-XA":
+        return `[ƒîļéš îñ á çļöûð ðŕîṽé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮files in a cloud drive‬`;
+    }
+    return `files in a cloud drive`;
+  }
+  function feedMacosPlaceDesktop() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `«سطح المكتب»`;
+      case "cs":
+        return `Plocha`;
+      case "de":
+        return `Schreibtisch`;
+      case "es":
+        return `Escritorio`;
+      case "fr":
+        return `Bureau`;
+      case "ja":
+        return `「デスクトップ」`;
+      case "ko":
+        return `데스크탑`;
+      case "pl":
+        return `Biurko`;
+      case "pt-BR":
+        return `Mesa`;
+      case "ru":
+        return `«Рабочий стол»`;
+      case "vi":
+        return `Màn hình nền`;
+      case "zh-Hans":
+        return `“桌面”`;
+      case "zh-Hant":
+        return `「桌面」`;
+      case "en-XA":
+        return `[Ðéšķţöþ ~~~]`;
+      case "ar-XB":
+        return `‮Desktop‬`;
+    }
+    return `Desktop`;
+  }
+  function feedMacosPlaceDocuments() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `«المستندات»`;
+      case "cs":
+        return `Dokumenty`;
+      case "de":
+        return `Dokumente`;
+      case "es":
+        return `Documentos`;
+      case "fr":
+        return `Documents`;
+      case "ja":
+        return `「書類」`;
+      case "ko":
+        return `문서`;
+      case "pl":
+        return `Dokumenty`;
+      case "pt-BR":
+        return `Documentos`;
+      case "ru":
+        return `«Документы»`;
+      case "vi":
+        return `Tài liệu`;
+      case "zh-Hans":
+        return `“文稿”`;
+      case "zh-Hant":
+        return `「文件」`;
+      case "en-XA":
+        return `[Ðöçûɱéñţš ~~~]`;
+      case "ar-XB":
+        return `‮Documents‬`;
+    }
+    return `Documents`;
+  }
+  function feedMacosPlaceDownloads() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `«التنزيلات»`;
+      case "cs":
+        return `Stahování`;
+      case "de":
+        return `Downloads`;
+      case "es":
+        return `Descargas`;
+      case "fr":
+        return `Téléchargements`;
+      case "ja":
+        return `「ダウンロード」`;
+      case "ko":
+        return `다운로드`;
+      case "pl":
+        return `Pobrane rzeczy`;
+      case "pt-BR":
+        return `Downloads`;
+      case "ru":
+        return `«Загрузки»`;
+      case "vi":
+        return `Tải về`;
+      case "zh-Hans":
+        return `“下载”`;
+      case "zh-Hant":
+        return `「下載項目」`;
+      case "en-XA":
+        return `[Ðöŵñļöáðš ~~~]`;
+      case "ar-XB":
+        return `‮Downloads‬`;
+    }
+    return `Downloads`;
+  }
+  function feedMacosPlaceNetwork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملفات على قرص شبكة`;
+      case "cs":
+        return `soubory na síťovém disku`;
+      case "de":
+        return `Dateien auf einem Netzlaufwerk`;
+      case "es":
+        return `archivos de una unidad de red`;
+      case "fr":
+        return `fichiers d’un disque réseau`;
+      case "ja":
+        return `ネットワークドライブのファイル`;
+      case "ko":
+        return `네트워크 드라이브의 파일`;
+      case "pl":
+        return `pliki na dysku sieciowym`;
+      case "pt-BR":
+        return `arquivos de uma unidade de rede`;
+      case "ru":
+        return `файлы на сетевом диске`;
+      case "vi":
+        return `tệp trên ổ đĩa mạng`;
+      case "zh-Hans":
+        return `网络驱动器上的文件`;
+      case "zh-Hant":
+        return `網路磁碟機上的檔案`;
+      case "en-XA":
+        return `[ƒîļéš öñ á ñéţŵöŕķ ðŕîṽé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮files on a network drive‬`;
+    }
+    return `files on a network drive`;
+  }
+  function feedMacosPlaceRemovable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ملفات على قرص خارجي`;
+      case "cs":
+        return `soubory na externím disku`;
+      case "de":
+        return `Dateien auf einem externen Laufwerk`;
+      case "es":
+        return `archivos de una unidad externa`;
+      case "fr":
+        return `fichiers d’un disque externe`;
+      case "ja":
+        return `外部ドライブのファイル`;
+      case "ko":
+        return `외장 드라이브의 파일`;
+      case "pl":
+        return `pliki na dysku zewnętrznym`;
+      case "pt-BR":
+        return `arquivos de uma unidade externa`;
+      case "ru":
+        return `файлы на внешнем диске`;
+      case "vi":
+        return `tệp trên ổ đĩa ngoài`;
+      case "zh-Hans":
+        return `外置驱动器上的文件`;
+      case "zh-Hant":
+        return `外接磁碟機上的檔案`;
+      case "en-XA":
+        return `[ƒîļéš öñ áñ éẋţéŕñáļ ðŕîṽé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮files on an external drive‬`;
+    }
+    return `files on an external drive`;
+  }
+  function feedMacosRefused(input2) {
+    const computer = input2.computer;
+    const program2 = input2.program;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تلقّى macOS على ${computer} ردًا بشأن ${program2}: عدم السماح`;
+      case "cs":
+        return `macOS na počítači ${computer} má odpověď pro program ${program2}: Nepovolovat`;
+      case "de":
+        return `macOS auf ${computer} hat eine Antwort für ${program2}: Nicht erlauben`;
+      case "es":
+        return `macOS ya tiene respuesta en ${computer} para ${program2}: No permitir`;
+      case "fr":
+        return `macOS a une réponse sur ${computer} pour ${program2} : Ne pas autoriser`;
+      case "ja":
+        return `${computer} の macOS が ${program2} への回答を受け取りました：許可しない`;
+      case "ko":
+        return `${computer}의 macOS가 ${program2} 요청에 대한 응답을 받음: 허용 안 함`;
+      case "pl":
+        return `macOS na komputerze ${computer} ma odpowiedź dla programu ${program2}: Nie pozwalaj`;
+      case "pt-BR":
+        return `O macOS já tem uma resposta em ${computer} para ${program2}: Não Permitir`;
+      case "ru":
+        return `macOS на компьютере ${computer} получила ответ для программы ${program2}: Не разрешать`;
+      case "vi":
+        return `macOS trên ${computer} đã có câu trả lời cho ${program2}: Không cho phép`;
+      case "zh-Hans":
+        return `${computer} 上的 macOS 已收到对 ${program2} 的答复：不允许`;
+      case "zh-Hant":
+        return `${computer} 上的 macOS 已收到對 ${program2} 的回覆：不允許`;
+      case "en-XA":
+        return `[ɱáçÖŠ öñ ${computer} ĥáš áñ áñšŵéŕ ƒöŕ ${program2}: Ðöñ’ţ Åļļöŵ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮macOS on ‬${computer}‮ has an answer for ‬${program2}‮: Don’t Allow‬`;
+    }
+    return `macOS on ${computer} has an answer for ${program2}: Don’t Allow`;
+  }
+  function feedMacosSomeProgram() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `برنامج`;
+      case "cs":
+        return `bez názvu`;
+      case "de":
+        return `ein Programm`;
+      case "es":
+        return `un programa`;
+      case "fr":
+        return `un programme`;
+      case "ja":
+        return `プログラム`;
+      case "ko":
+        return `프로그램`;
+      case "pl":
+        return `bez nazwy`;
+      case "pt-BR":
+        return `um programa`;
+      case "ru":
+        return `без названия`;
+      case "vi":
+        return `một chương trình`;
+      case "zh-Hans":
+        return `某个程序`;
+      case "zh-Hant":
+        return `某個程式`;
+      case "en-XA":
+        return `[á þŕöĝŕáɱ ~~~]`;
+      case "ar-XB":
+        return `‮a program‬`;
+    }
+    return `a program`;
+  }
+  function feedMacosUnheard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يعد بإمكان Infinitary معرفة هل تلقّى macOS ردًا`;
+      case "cs":
+        return `Infinitary už nemůže zjistit, zda má macOS odpověď`;
+      case "de":
+        return `Infinitary kann nicht mehr erkennen, ob macOS eine Antwort hat`;
+      case "es":
+        return `Infinitary ya no puede saber si macOS tiene una respuesta`;
+      case "fr":
+        return `Infinitary ne peut plus savoir si macOS a une réponse`;
+      case "ja":
+        return `macOS が回答を受け取ったかどうか、Infinitary では確認できなくなりました`;
+      case "ko":
+        return `macOS가 응답을 받았는지 Infinitary가 더 이상 확인할 수 없음`;
+      case "pl":
+        return `Infinitary nie może już sprawdzić, czy macOS ma odpowiedź`;
+      case "pt-BR":
+        return `O Infinitary não consegue mais saber se o macOS tem uma resposta`;
+      case "ru":
+        return `Infinitary больше не может узнать, получила ли macOS ответ`;
+      case "vi":
+        return `Infinitary không còn biết được macOS đã có câu trả lời hay chưa`;
+      case "zh-Hans":
+        return `Infinitary 已无法得知 macOS 是否收到答复`;
+      case "zh-Hant":
+        return `Infinitary 已無法得知 macOS 是否收到回覆`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çáñ ñö ļöñĝéŕ ţéļļ ŵĥéţĥéŕ ɱáçÖŠ ĥáš áñ áñšŵéŕ ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary can no longer tell whether macOS has an answer‬`;
+    }
+    return `Infinitary can no longer tell whether macOS has an answer`;
   }
   function feedMerged() {
     switch (currentLanguage()) {
@@ -351227,11 +351769,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsInstallFailed,
     accountsInstalling,
     accountsLocalNetworkOn,
+    accountsMacAsks,
+    accountsMacAsksAny,
     accountsMacPromptFailed,
     accountsOpenScreenSharing,
     accountsPanelPlace,
-    accountsPrivacyOn,
-    accountsPrivacyStopped,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,
     accountsSavedResetCodexStopped,
@@ -353198,6 +353740,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedLoadLineStoppedNotWritable,
     feedLoadLineStoppedOther,
     feedLoadLineStoppedUnreadable,
+    feedMacosAllowed,
+    feedMacosAnswered,
+    feedMacosAsks,
+    feedMacosAsksAny,
+    feedMacosEnded,
+    feedMacosPlaceAppData,
+    feedMacosPlaceCloud,
+    feedMacosPlaceDesktop,
+    feedMacosPlaceDocuments,
+    feedMacosPlaceDownloads,
+    feedMacosPlaceNetwork,
+    feedMacosPlaceRemovable,
+    feedMacosRefused,
+    feedMacosSomeProgram,
+    feedMacosUnheard,
     feedMerged,
     feedMergesOnItsOwn,
     feedMicrophoneStopped,
@@ -360165,11 +360722,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsInstallFailed": [],
     "accountsInstalling": [],
     "accountsLocalNetworkOn": ["computer"],
+    "accountsMacAsks": ["computer", "place", "program"],
+    "accountsMacAsksAny": ["computer", "program"],
     "accountsMacPromptFailed": ["computer"],
     "accountsOpenScreenSharing": [],
     "accountsPanelPlace": ["number"],
-    "accountsPrivacyOn": ["computer"],
-    "accountsPrivacyStopped": [],
     "accountsQuotaOpenCodeGoNoPlan": [],
     "accountsSavedResetBusy": ["account"],
     "accountsSavedResetCodexStopped": [],
@@ -362136,6 +362693,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedLoadLineStoppedNotWritable": ["computer"],
     "feedLoadLineStoppedOther": ["computer"],
     "feedLoadLineStoppedUnreadable": ["computer"],
+    "feedMacosAllowed": ["computer", "program"],
+    "feedMacosAnswered": ["computer", "program"],
+    "feedMacosAsks": ["computer", "place", "program"],
+    "feedMacosAsksAny": ["computer", "program"],
+    "feedMacosEnded": ["computer", "program"],
+    "feedMacosPlaceAppData": [],
+    "feedMacosPlaceCloud": [],
+    "feedMacosPlaceDesktop": [],
+    "feedMacosPlaceDocuments": [],
+    "feedMacosPlaceDownloads": [],
+    "feedMacosPlaceNetwork": [],
+    "feedMacosPlaceRemovable": [],
+    "feedMacosRefused": ["computer", "program"],
+    "feedMacosSomeProgram": [],
+    "feedMacosUnheard": [],
     "feedMerged": [],
     "feedMergesOnItsOwn": [],
     "feedMicrophoneStopped": ["program"],
@@ -387539,6 +388111,28 @@ ${startersHtml()}`;
     /** Milliseconds since that computer stopped it, on its own clock. */
     agoMs: crewBytesSchema
   });
+  const privacyWaitSchema = object({
+    /** Unique to this wait, and what a stop of its program names (`STOP_WAITING_ORDER`). */
+    id: string().min(1).max(64),
+    /** Absent when that computer could not tell whose program it is, and for the app's own read. */
+    taskId: string().min(1).optional(),
+    /** A name in `MACOS_QUESTIONS`, or `any`; any word is read, since a newer computer may know another question. */
+    question: string().min(1).max(40),
+    /** The program's file name, without its folder. */
+    program: string().max(200),
+    /** A name in `PRIVACY_WAIT_STATES`; any other word is read as an end this build cannot name. */
+    state: string().min(1).max(40),
+    /** macOS still shows the program's own question, also after the program ended. */
+    standing: literal(true).optional(),
+    /** Milliseconds since the program began to wait, on that computer's own clock. */
+    agoMs: crewBytesSchema
+  });
+  const STOP_WAITING_ORDER = "inf:computer:stop-waiting";
+  ({
+    [STOP_WAITING_ORDER]: {
+      request: tuple([string().min(1).max(64), string().uuid()])
+    }
+  });
   const LOAD_STOP_CAUSES = ["disk-full", "not-writable", "unreadable", "other"];
   const loadSnapshotSchema = object({
     runs: array(loadRunSchema),
@@ -387550,6 +388144,8 @@ ${startersHtml()}`;
     crew: object({ ceilingBytes: crewBytesSchema, events: array(crewMemoryEventSchema).max(200) }).optional(),
     /** The programs this Mac's app stopped for opening a device in the last ten minutes; absent when none, and from an older computer. */
     captureStops: array(captureStopSchema).max(50).optional(),
+    /** The programs macOS holds on this Mac, and those it held in the last ten minutes; absent when none, and from an older computer. */
+    privacyWaits: array(privacyWaitSchema).max(50).optional(),
     /**
      * The computer's System resource scheduler is off, so its line admits every
      * run at its claim (`load-scheduler.md`). Absent while it is on, and from an

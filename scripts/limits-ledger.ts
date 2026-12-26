@@ -931,6 +931,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a program's file name past 200 characters is cut on the task's line; the program is stopped the same way",
     ),
   },
+  "src/core/privacy/questionWatch.ts": {
+    PRIVACY_WAITS_MAX: physical(
+      "one reading carries 50 waits, those macOS still holds first; an ended one left out closes its line as no longer heard",
+    ),
+    PROGRAM_NAME_MAX: physical(
+      "a program's file name past 200 characters is cut on the task's line; the program is held and stopped the same way",
+    ),
+  },
   "src/core/program/programRunner.ts": {
     PROGRAM_PARTS_CAP: physical("a call past it waits until one of the program's open parts closes"),
   },

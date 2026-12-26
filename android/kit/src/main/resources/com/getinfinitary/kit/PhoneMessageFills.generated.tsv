@@ -386,11 +386,11 @@ accountsInstallCodex
 accountsInstallFailed		
 accountsInstalling		
 accountsLocalNetworkOn	computer	
+accountsMacAsks	computer,place,program	
+accountsMacAsksAny	computer,program	
 accountsMacPromptFailed	computer	
 accountsOpenScreenSharing		
 accountsPanelPlace	number	
-accountsPrivacyOn	computer	
-accountsPrivacyStopped		
 accountsQuotaOpenCodeGoNoPlan		
 accountsSavedResetBusy	account	
 accountsSavedResetCodexStopped		
@@ -2537,6 +2537,21 @@ feedLoadLineStoppedDiskFull	computer
 feedLoadLineStoppedNotWritable	computer	
 feedLoadLineStoppedOther	computer	
 feedLoadLineStoppedUnreadable	computer	
+feedMacosAllowed	computer,program	
+feedMacosAnswered	computer,program	
+feedMacosAsks	computer,place,program	
+feedMacosAsksAny	computer,program	
+feedMacosEnded	computer,program	
+feedMacosPlaceAppData		
+feedMacosPlaceCloud		
+feedMacosPlaceDesktop		
+feedMacosPlaceDocuments		
+feedMacosPlaceDownloads		
+feedMacosPlaceNetwork		
+feedMacosPlaceRemovable		
+feedMacosRefused	computer,program	
+feedMacosSomeProgram		
+feedMacosUnheard		
 feedMerged		
 feedMergesOnItsOwn		
 feedMicrophoneStopped	program	

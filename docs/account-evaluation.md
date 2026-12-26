@@ -678,6 +678,7 @@ Each case file's `reason` and `usage.json`'s `stop` name what stopped it.
 When the runner cuts a turn itself, on its own refusal of a call or its call limit, the cut turn's failure keeps the runner's reason.
 A turn its client stopped at the case's allowance, once the last allowed request's tools ran, reads `case call limit`: Claude's client stops at `maxTurns` and Pi at `maxModelTurns` before the request the runner would cut, and neither stop carries a cut-off class.
 A case at its own allowance ends only that case, which never passes; the sheet's later cases still run, each on its own reservation.
+A refused or failed call the turn cannot read past stops the sheet, unless the module sets `refusalsEndCase`, which ends only that case.
 Pi's cap aborts after its last allowed turn ends, so a next request that still begins is cut as that case's `case call limit` too, and only the run's global call limit stops the sheet.
 Any other failed turn the runner did not cut reads as a cut-off class or `provider failure`.
 Missing/bounded cases never pass.

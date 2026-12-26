@@ -243,22 +243,18 @@ export const stallHost: typeof approvalHost = async (test, dir, model, protected
         [...new Set(prompt.match(/\b[0-9a-f]{16}\b/g))].map((fence, index) => [`FENCE_${index + 1}`, fence]),
       ),
     },
+    // Each call's effect is checked once, as it runs: a second look at a start reads as refused.
+    effect: () => "success",
     spec: {
       ...host.spec,
       tools: host.spec.tools.map((tool) => ({
         ...tool,
         run: async (raw: unknown) => {
-          const started = host.starts.length;
           const answer = await tool.run(raw);
           const text = guided(onCaseClock(answer.text));
-          // The app answers a start it cannot make in plain words. Left as an answer, the runner
-          // reads it as its own failure and ends every case after this one.
-          if (
-            tool.name === "update_task" &&
-            (raw as { start_now?: unknown }).start_now === true &&
-            host.starts.length === started
-          )
-            throw new Error(text);
+          // The app answers some calls it cannot carry out in plain words, which the runner reads as
+          // its own failure and cuts the turn. Thrown, the model reads them and goes on.
+          if (host.effect(tool.name, raw, answer) === "refused") throw new Error(text);
           return { ...answer, text };
         },
       })),
@@ -291,6 +287,7 @@ export const stallEvaluation = (arm: StallArm) => ({
   host: stallHost,
   firstmateCalls: REQUESTS,
   wholeAllowances: true,
+  refusalsEndCase: true,
   providerReruns: 0,
 });
 

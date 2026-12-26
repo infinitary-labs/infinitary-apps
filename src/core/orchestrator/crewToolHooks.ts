@@ -61,6 +61,7 @@ import {
   type TaskQueryReach,
   type TaskQueryRow,
 } from "../tasks/taskQuery";
+import { startWaitFor } from "../waits/conditionWait";
 import type { WebReadInput } from "../web/publicPage";
 import { withCommitName } from "../workspace/commitName";
 import { cardMutationText } from "./cardMutationText";
@@ -256,6 +257,7 @@ export class CrewToolHooks {
     // record or saved knowledge (docs/agents-reach.md, "An unsafe data reader").
     const record = this.core.options.tasks.get(task.id);
     const reader = record?.shape?.unsafe_data_reader === true;
+    const runWait = this.core.options.runWait;
     const project = record?.repoId ? this.core.options.repos.get(record.repoId) : undefined;
     const workBranch = record?.repoId ? branchWorkGoesInto(record, project) : undefined;
     return {
@@ -338,6 +340,16 @@ export class CrewToolHooks {
       // Served only where a program can run (docs/programs.md, "Starting a program").
       ...(!reader && this.programs.servedTo(task.id)
         ? { onStartProgram: (input) => this.programs.start(task, input) }
+        : {}),
+      ...(!reader && runWait
+        ? {
+            onWaitFor: (input) =>
+              startWaitFor(runWait, {
+                ownerId: task.id,
+                cwd: task.workspace?.cwd ?? this.core.options.paths.userData,
+                ...input,
+              }),
+          }
         : {}),
       onProgress: (text, plan) => this.core.reportIntake.noteProgress(task, text, plan),
       onReport: (text, summary, declared) => {

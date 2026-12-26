@@ -3,6 +3,7 @@ import { ROUTED_SEARCH } from "@shared/webSearch";
 import type { PlacedSpec } from "@shared/work";
 import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
 import type { SessionBinding } from "../session/session";
+import { startWaitFor, WAIT_FOR_TOOL_NAME, type WaitForRequest } from "../waits/conditionWait";
 import { conversationImages } from "./besideImages";
 import { conversationWebSearch } from "./besideWebSearch";
 import type { SessionHostOptions } from "./sessionHostOptions";
@@ -14,8 +15,8 @@ import type { SessionHostOptions } from "./sessionHostOptions";
  * switches and books what it spent there.
  */
 export function conversationHostedTools(
-  host: Pick<SessionHostOptions, "webSearch" | "images" | "factories" | "bind">,
-  spec: Pick<PlacedSpec, "tools" | "model" | "providerSearch"> & {
+  host: Pick<SessionHostOptions, "webSearch" | "images" | "factories" | "bind" | "runWait">,
+  spec: Pick<PlacedSpec, "tools" | "model" | "providerSearch" | "fenced"> & {
     binding: Pick<PlacedSpec["binding"], "project">;
   },
   input: {
@@ -40,14 +41,26 @@ export function conversationHostedTools(
     providerSearch: spec.providerSearch,
   });
   const pictures = conversationImages(host, spec, input);
+  const runWait = host.runWait;
+  const wait =
+    runWait && !spec.fenced
+      ? (request: WaitForRequest) =>
+          startWaitFor(runWait, {
+            ownerId: input.taskId,
+            cwd: input.cwd,
+            ...request,
+          })
+      : undefined;
   return {
     /** Whether a crewmate tool by this name is run here rather than forwarded. */
     runsHere: (name: string) =>
       (search.onWebSearch !== undefined && name === ROUTED_SEARCH.tool) ||
-      (pictures !== undefined && name === GENERATE_IMAGE_TOOL_NAME),
+      (pictures !== undefined && name === GENERATE_IMAGE_TOOL_NAME) ||
+      (wait !== undefined && name === WAIT_FOR_TOOL_NAME),
     callbacks: {
       ...(search.onWebSearch ? { onWebSearch: search.onWebSearch } : {}),
       ...(pictures ? { onGenerateImage: pictures } : {}),
+      ...(wait ? { onWaitFor: wait } : {}),
     },
     providerSearch: search.providerSearch,
   };

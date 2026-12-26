@@ -51,6 +51,7 @@ import type { CardStore } from "../storage/cardStore";
 import type { InboxStore } from "../storage/inboxStore";
 import type { ScheduleRecord } from "../storage/scheduleStore";
 import type { TaskService } from "../tasks/taskService";
+import type { WaitForRunner } from "../waits/conditionWait";
 import type { WebReadInput } from "../web/publicPage";
 import type { CommitName } from "../workspace/commitName";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -720,6 +721,8 @@ export type CrewSupervisorOptions = {
    * `inLimit` its commands still inside their limit too (`JobManager.killForOwner`).
    */
   killJobs?: (taskId: string, also?: { inLimit: true }) => void;
+  /** Starts a crewmate's `wait_for` watcher as a background job (`conditionWait.ts`). */
+  runWait?: WaitForRunner;
   /**
    * The purge's hold on each folder a session it let go of may still write
    * into, kept across a quit for the next start (docs/task-retention.md).

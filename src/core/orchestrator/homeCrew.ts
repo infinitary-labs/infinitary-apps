@@ -514,6 +514,7 @@ export function startHomeCrew({
     moveChangedLine: (computerId) =>
       computerLoads.confirm(computerId === RUNS_ON_THIS_MAC ? null : computerId),
     oldestRunningJob: (taskId) => jobs.oldestRunningJob(taskId),
+    runWait: (input) => jobs.run(input),
     oldestLineJob: (taskId, now) => {
       const computerId = tasks.get(taskId)?.deviceId ?? null;
       return computerLoads.oldestLineJob(

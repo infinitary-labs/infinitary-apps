@@ -1114,13 +1114,20 @@ async function hear(name: string): Promise<void> {
   const models = modelsFor(voice, log, usage, problems);
   const dir = mkdtempSync(join(tmpdir(), "live-voice-replay-samples-"));
   let sessions = 0;
+  let said = "";
   const samples = new Samples({
     voices: {
       sampleStyle: (pick) => models.sampleStyle(pick),
       refresh: () => models.refresh(),
-      openSample: (...asked) => {
+      openSample: (pick, setup, events) => {
         sessions += 1;
-        return models.openSample(...asked);
+        return models.openSample(pick, setup, {
+          ...events,
+          said: (words, ...rest) => {
+            said += words;
+            events.said(words, ...rest);
+          },
+        });
       },
     },
     dir,
@@ -1161,6 +1168,7 @@ async function hear(name: string): Promise<void> {
       style: styleName,
       speaker: speaker ?? null,
       seconds: pcm ? pcm.length / 48_000 : 0,
+      said,
       first: did(first),
       second: did(second),
       usage,

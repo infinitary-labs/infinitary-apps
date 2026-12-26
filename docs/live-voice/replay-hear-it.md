@@ -5,4 +5,4 @@ through the app's own sample service (`VoiceSamples`, `src/core/call/voiceSample
 `--style` and `--speaker` choose the pace and the speaker, as for a call.
 A voice passes when the first press opens a session and answers with a sample, the second answers with the same bytes and opens no session, and the provider refused no setting.
 The run writes the sample as `<voice>.sample.wav`, to be listened to: no score says whether a voice read the line as written.
-`<voice>.sample.json` holds the sessions each press opened, how long each took, the sample's length and the tokens the provider reported.
+`<voice>.sample.json` holds the words the provider's transcript says it read, the sessions each press opened, how long each took, the sample's length and the tokens the provider reported.

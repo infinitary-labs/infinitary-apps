@@ -362,6 +362,10 @@
   font-size: var(--text-xs);
   color: var(--fg-3);
 }
+/* With the row's own gap, the --space-3 between facts on the other lines. */
+.fm-task-facts .plan .count:has(+ .current) {
+  margin-inline-end: var(--space-1);
+}
 .fm-task-facts .plan .current {
   min-width: 0;
   overflow: hidden;

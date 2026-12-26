@@ -7,8 +7,8 @@ import {
   saidPart,
   wordedLine,
 } from "@shared/i18n/said";
-import { SWITCH_MISS_MESSAGES } from "@shared/modelSwitch";
 import type { Slot } from "@shared/modelSlots";
+import { SWITCH_MISS_MESSAGES } from "@shared/modelSwitch";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { SecondReadRun } from "../storage/taskRecordTypes";
 import { TaskService } from "../tasks/taskService";

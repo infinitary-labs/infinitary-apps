@@ -33,7 +33,7 @@ import {
   MOCK_REVIEWED_CHANGE,
   reviewedTier,
 } from "./scenarios/reviewedTier";
-import { cardReply, showCard, shownCard, shownEntry } from "./stack";
+import { cardReply, clickInBody, showCard, shownCard, shownEntry } from "./stack";
 import { commandSearch, pressWindowKey, untilWindowCommands } from "./windowKeys";
 
 /**
@@ -202,7 +202,7 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
     name: "review-advice",
     dir: evidence("hero"),
   });
-  await body.getByText(REVIEW_ADVICE_FOLD).click();
+  await clickInBody(body.getByText(REVIEW_ADVICE_FOLD));
   await adviceLine(page).scrollIntoViewIfNeeded();
   await regionShot(shownEntry(page), evidence("after-finding-card-advice-fold.png"));
 

@@ -334,7 +334,14 @@ The card comes back once, unread, as an arrival with the phones' notice, never o
 Any return to the stage ends the send-away for good (`endCritiqueAway`), so a later close-out never takes the card off again.
 The hold is read from the planner's record, so after a restart a running critique still holds the card; a restart ends every turn, so it is the close-out a finished critique waits for.
 A quit between the press and the critique's own task leaves nothing to settle it, so the next launch records it as not run and the card is back at once (`endReadsCutOff`).
-The press, a start that ends without a critique, the redraw, the send-away's end and the close are one owner's, `src/core/orchestrator/secondReads.ts`, which Advise shares; each keeps its own record, line and verdict.
+The press,
+a start that ends without a critique,
+the redraw,
+the send-away's end and the close are one owner's,
+`src/core/orchestrator/secondReads.ts`,
+which Advise shares;
+each keeps its own record,
+line and verdict.
 Opening the card early, from its task's row or record, command search, a phone, the call's voice or the first mate's `show-card` (`docs/card-threads.md`, "A plan card away for its critique"), brings it back for good with its running line, and its choices answer it as usual.
 The app critiques no plan on its own: a critique starts only from the press, or from `review_of` naming the planning task (below).
 The critique is a review child of the planner, `kind_source: host:plan-critique` (`IntakeReviews.commissionCritique`, `src/core/orchestrator/intakeReviews.ts`), working in a fresh copy of the default branch, never the planner's.

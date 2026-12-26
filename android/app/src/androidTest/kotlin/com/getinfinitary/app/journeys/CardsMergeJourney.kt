@@ -82,9 +82,10 @@ class CardsMergeJourney : Journey() {
             "the question naming the author's record",
         )
         // Both buttons are one line in the same style as the choice they follow, so a shorter one is cut off by the card.
-        assertTrue("The question opens with both of its buttons whole\n${dump()}", CardNodes.waitUntil(WAIT_MS) {
+        val whole = CardNodes.waitUntil(WAIT_MS) {
             listOf("card-careful-cancel", "card-careful-confirm").all { placeOf(By.res(it))?.let { place -> place.height() >= tall } == true }
-        })
+        }
+        assertTrue("The question opens with both of its buttons whole\n${dump()}", whole)
         picture("their-pull-request-confirm")
         tap(By.res("card-careful-cancel"))
         requireVisible(By.res("card-action-review-carefully"), "the choices back after Cancel")
@@ -120,12 +121,13 @@ class CardsMergeJourney : Journey() {
         requireAbsent(By.res("settings-button"), "The top bar is still aside just short of the card's end")
         picture("their-pull-request-short-of-the-end")
         tap(careful)
-        assertTrue("The question's buttons open whole above the bottom row\n${dump()}", CardNodes.waitUntil(WAIT_MS) {
+        val clear = CardNodes.waitUntil(WAIT_MS) {
             val row = placeOf(By.res("message-box"))
             row != null && listOf("card-careful-cancel", "card-careful-confirm").all {
                 placeOf(By.res(it))?.let { place -> place.height() >= tall && place.bottom <= row.top } == true
             }
-        })
+        }
+        assertTrue("The question's buttons open whole above the bottom row\n${dump()}", clear)
         picture("their-pull-request-short-of-the-end-confirm")
         tap(By.res("card-careful-cancel"))
         assertTrue("Cancel left the long card's question up\n${dump()}", waitForGone(By.res("card-careful-cancel")))

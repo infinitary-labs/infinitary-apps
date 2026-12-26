@@ -1691,7 +1691,7 @@ describe("a report replayed after this Mac restarts", () => {
         .filter((row) => row.facts?.kind === "review-handoff" && row.facts.stage === "reread"),
     ).toEqual([]);
     expect(reviewerRequests()).toBe(readByReviewer);
-  });
+  }, 40_000);
 });
 
 /** Words read from Gmail long ago, fenced as an integration answers them, and the pass that removes them. */

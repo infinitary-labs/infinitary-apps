@@ -34,14 +34,15 @@ describe("a call's input drawn by its form alone (INF-18817)", () => {
     );
   });
 
-  it("folds a long text under its first two lines, says how much opens, and marks it for its row", () => {
-    const text = `Hi Lena,\nThe studio is booked.\n${"We record at ten. ".repeat(12)}`;
+  it("folds a long text under its start run together, says how much opens, and marks it for its row", () => {
+    const text = `Hi Lena,\nThe studio is booked.\n${"We record at ten. ".repeat(30)}The end.`;
     const drawn = inputLines(JSON.stringify({ to: "lena", note: text }), "ia1#2");
     const [, summary = "", rest = ""] =
       /<summary>(.*?)<\/summary><div>([\s\S]*?)<\/div>/s.exec(drawn) ?? [];
     expect(drawn).toContain('data-inf-fold="ia1#2/1"');
-    expect(summary).toContain("Hi Lena,\nThe studio is booked.…");
-    expect(summary).not.toContain("We record at ten");
+    expect(summary).toContain("Hi Lena, The studio is booked. We record at ten.");
+    expect(summary).toContain("…</span>");
+    expect(summary).not.toContain("The end.");
     expect(summary).toContain(m.cardAskShowAll({ count: text.length }));
     expect(rest).toBe(text);
   });

@@ -218,7 +218,7 @@ an object's fields by name,
 a list as its items,
 text that holds fields as those fields,
 and anything else as it was given.
-On a card of several rows a text over 160 characters or two lines shows its first two lines and a line naming how many characters open,
+On a card of several rows a text over 160 characters or two lines shows its start, run together over two lines, and a line naming how many characters open,
 such as Show all 368 characters;
 one the captain opened stays open when another row joins (`docs/card-authoring.md`,
 "Unsent picks follow you").

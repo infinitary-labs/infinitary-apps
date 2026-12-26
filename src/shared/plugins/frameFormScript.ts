@@ -352,18 +352,18 @@ ${FRAME_QUESTION_SCRIPT}
       var name = OPENED + text.getAttribute("data-inf-fold");
       if (name.length > NAME_MAX || (!text.open && !form.opened[name])) return;
       form.opened[name] = true;
-      entries.push({ name: name, values: text.open ? ["open"] : [], changed: text.open });
+      entries.push({ name: name, values: [], changed: text.open });
     });
     return entries;
   }
   function fillOpened(answers) {
-    var values = {};
+    var open = {};
     answers.forEach(function (answer) {
-      if (answer && typeof answer.name === "string" && answer.name.indexOf(OPENED) === 0 && Array.isArray(answer.values)) values[answer.name] = answer.values;
+      if (answer && typeof answer.name === "string" && answer.name.indexOf(OPENED) === 0) open[answer.name] = answer.changed === true;
     });
     document.querySelectorAll("details[data-inf-fold]").forEach(function (text) {
-      var opened = values[OPENED + text.getAttribute("data-inf-fold")];
-      if (opened) text.open = opened.length > 0;
+      var opened = open[OPENED + text.getAttribute("data-inf-fold")];
+      if (opened !== undefined) text.open = opened;
     });
   }
   function readForm(seq, steps) {

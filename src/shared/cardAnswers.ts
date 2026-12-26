@@ -21,7 +21,9 @@ export const CARD_ANSWER_NAME_MAX = 200;
  * What a draft's entry for an opened text starts with, before the text's own
  * `data-inf-fold` mark. The bridge writes it into its readings beside the
  * questions, so a text the captain opened is open again in the card's next
- * version on every screen; it counts as no question and no press carries it.
+ * version on every screen. `changed` says it is open and it never holds a
+ * value, so no screen counts it as a pick; the core drops it from a press or
+ * a reply (`withoutOpenedTexts`).
  */
 export const OPENED_TEXT_ANSWER = "inf-opened:";
 /**
@@ -108,6 +110,11 @@ export const cardAnswerSchema = z.strictObject({
 });
 export type CardAnswer = z.infer<typeof cardAnswerSchema>;
 export const cardAnswersSchema = z.array(cardAnswerSchema).max(CARD_MAX_ANSWERS);
+
+/** The answers to the body's questions, without its opened texts (`OPENED_TEXT_ANSWER`). */
+export function withoutOpenedTexts(answers: readonly CardAnswer[]): CardAnswer[] {
+  return answers.filter((answer) => !answer.name.startsWith(OPENED_TEXT_ANSWER));
+}
 
 /**
  * The answers with the card's field's words joined as one more answer, the

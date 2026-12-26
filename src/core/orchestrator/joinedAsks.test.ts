@@ -6,6 +6,7 @@
  * the cards, the record, what ran and what the asker heard. The order rule
  * behind them all is `joinedAsks.rule.test.ts`.
  */
+import { OPENED_TEXT_ANSWER } from "@shared/cards";
 import { ALLOW_VALUE, allowFieldOf, integrationApprovalsTitle } from "@shared/integrations";
 import type { IntegrationAsk } from "@shared/writeAsk";
 import { describe, expect, it, vi } from "vitest";
@@ -256,6 +257,25 @@ describe("an asker's waiting calls share one card (INF-18817)", () => {
     h.press(id, ["ia-mail-1"]);
     await tick();
     expect(h.ran).toEqual(["ia-mail-2"]);
+  });
+
+  it("tells the first mate a reply's untick and never which text the captain opened to read", () => {
+    const h = askers();
+    for (const n of [1, 2]) h.ask("firstmate", email(n));
+    const id = h.cards()[0]?.id ?? "";
+    const thread = h.supervisor.cardActions.replyToCard(
+      id,
+      "Leave this one until Monday.",
+      undefined,
+      undefined,
+      [
+        { name: allowFieldOf("ia-mail-1"), values: [], changed: true },
+        { name: `${OPENED_TEXT_ANSWER}ia-mail-2/1`, values: [], changed: true },
+      ],
+    );
+    const told = JSON.stringify(thread);
+    expect(told).toContain(allowFieldOf("ia-mail-1"));
+    expect(told).not.toContain(OPENED_TEXT_ANSWER);
   });
 
   it("refuses a change that names another action's call, another asker's or one already answered, and keeps the card as it was", async () => {

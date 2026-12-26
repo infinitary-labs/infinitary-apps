@@ -10,9 +10,11 @@ import { escapeCardText } from "./cardText";
  * fields as those fields, and anything else as it was given.
  */
 
-/** Past this many characters, or two lines, a value folds under its first two lines. */
+/** Past this many characters, or two lines, a value folds under its start. */
 const LONG_CHARS = 160;
 const LONG_LINES = 2;
+/** Enough of a folded value to fill the two lines the frame's stylesheet shows (`.inf-ask-start`) at a card's widest. */
+const START_CHARS = 320;
 /** Deeper than this a value is drawn as its JSON text, so no input can nest a card without end. */
 const DEEPEST = 8;
 // i18n-exempt: markup, no words
@@ -100,10 +102,12 @@ function textValue(text: string, fold: string | undefined): string {
   const lines = text.split("\n");
   if (fold === undefined || (text.length <= LONG_CHARS && lines.length <= LONG_LINES))
     return escapeCardText(text);
-  const start = cutText(lines.slice(0, LONG_LINES).join("\n"), LONG_CHARS).trimEnd();
+  // Run together, so a greeting and its blank line leave room for the words after them.
+  const whole = text.replace(/\s+/g, " ").trim();
+  const start = cutText(whole, START_CHARS).trimEnd();
   return [
     `<details class="inf-ask-long" data-inf-fold="${escapeCardText(fold)}"><summary>`,
-    `<span class="inf-ask-start">${escapeCardText(start)}…</span>`,
+    `<span class="inf-ask-start">${escapeCardText(start)}${start === whole ? "" : "…"}</span>`,
     `<span class="inf-ask-all">${escapeCardText(m.cardAskShowAll({ count: [...text].length }))}</span>`,
     `<span class="inf-ask-less">${escapeCardText(m.cardAskedShowLess())}</span>`,
     `</summary><div>${escapeCardText(text)}</div></details>`,

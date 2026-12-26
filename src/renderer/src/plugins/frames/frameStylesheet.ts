@@ -528,7 +528,8 @@ export const FRAME_BASE_STYLE = `
   .inf-ask-long > summary { display: block; }
   .inf-ask-long > summary::before { content: none; }
   .inf-ask-start { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--fg-1); }
-  :is(.inf-ask-all, .inf-ask-less) { font-family: var(--font-ui); color: var(--accent); }
+  /* An inline block takes no line through from an unticked row: its opener still works. */
+  :is(.inf-ask-all, .inf-ask-less) { display: inline-block; font-family: var(--font-ui); color: var(--accent); }
   .inf-ask-long:not([open]) .inf-ask-less, .inf-ask-long[open] :is(.inf-ask-start, .inf-ask-all) { display: none; }
   /* A consent card's rows (ConsentDialog.prompt.md, "On a card"): what is added, a label beside
      each value; a panel's permission lines under its name; one quiet line under the rows and

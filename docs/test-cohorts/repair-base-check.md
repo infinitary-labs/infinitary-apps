@@ -6,5 +6,5 @@ each onto a real commit of a small project,
 then 120 onto a version with other tasks' work under it and 40 onto a commit or a batch's version.
 Over three of those versions it declares the same repair once more for each git command the declaration ran, with that command failing.
 At the ordinary rigor alone, 18 more read the branch a change's own request merges into.
-A stand-in answers the branch each change's work goes into, which git would look for with several more reads per declaration.
+A stand-in answers the branch each change's work goes into, which only the lineage reads, so git makes two fewer reads per declaration.
 Everything runs at the run's own priority.

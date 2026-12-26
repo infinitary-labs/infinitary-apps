@@ -141,8 +141,8 @@ function world(
     repos,
     forgeFor: () => new PushedBranches(tips),
     validateRange: async () => {},
-    // A declaration also looks up the branch its work goes into, for the lineage alone. Git finds
-    // none in a scratch folder, and only after seven reads, so 972 of them outran this test's budget.
+    // A declaration also looks up the branch its work goes into, for the lineage alone, which is
+    // a stand-in here. Answering it saves two reads by git per declaration, within the test's budget.
     workspace: {
       reviewChangeReading: async () => null,
       taskReviewBase: async () => "refs/remotes/origin/main",

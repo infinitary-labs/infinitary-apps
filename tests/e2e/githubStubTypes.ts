@@ -184,6 +184,8 @@ export type GitHubStub = {
    * is a workflow another project keeps that a rule set can require.
    */
   setCheckFiles: (files: Record<string, string>) => void;
+  /** Serves `bytes` at a `github.com/user-attachments/assets/` address, as one an author uploaded. */
+  serveAttachment: (address: string, file: { bytes: Buffer; type: string }) => void;
   /** Every read of a check file or the workflow folder answers this status until cleared. */
   setCheckFileReadFailure: (status: number | undefined) => void;
   /**

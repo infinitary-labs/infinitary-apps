@@ -62,6 +62,10 @@ describe("the author's own story in a description", () => {
     ["a person's own description", () => "Fixes the footer.\n\n- wraps the last word"],
     ["an older story with no Checked part", (text) => text.replace("## Checked", "## Tested")],
     ["a hand-written link", (text) => text.replace("The whole line", "[The line](https://a.test)")],
+    [
+      "a bare tag before a sentence",
+      (text) => text.replace("The whole line", "<br>The whole line"),
+    ],
     ["a tag written into a sentence", (text) => text.replace("The whole line", "<b>The line</b>")],
     [
       "a picture at another address",

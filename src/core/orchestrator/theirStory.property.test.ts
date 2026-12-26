@@ -17,7 +17,8 @@ import { TheirStories } from "./theirStory";
 // Each case is one description: a real story whose words, captions and picture
 // words are drawn from hostile and ordinary text, written by the app's own
 // writer, then left alone or edited as a stranger could: markup, links, other
-// addresses or stray characters put in, or a piece cut, moved or repeated.
+// addresses or stray characters put in, a picture pointed elsewhere, or a piece
+// cut, moved or repeated.
 // The real reader, store and drawing run on it. Whatever comes out holds only
 // the tags, attributes and picture addresses listed here by hand, asks for no
 // address but the host's own uploads, and an unedited story shows every word.
@@ -73,10 +74,18 @@ const EDITS = [
   "\n\n## Why\n\n",
 ];
 
+const ELSEWHERE = [
+  "https://evil.test/x.png",
+  "https://evil.test/user-attachments/assets/8cd18b3d-4c7d-469b-bf18-0db749213313",
+  "https://github.com.evil.test/user-attachments/assets/8cd18b3d-4c7d-469b-bf18-0db749213313",
+  "/uploads/../../user",
+  "app-frame://images/ab12cd34-0123456789abcdef0123456789abcdef.png",
+];
+
 function edited(next: () => number, text: string): string {
   const at = Math.floor(next() * text.length);
   const to = Math.min(text.length, at + 1 + Math.floor(next() * 80));
-  switch (Math.floor(next() * 4)) {
+  switch (Math.floor(next() * 5)) {
     case 0:
       return text.slice(0, at) + text.slice(to);
     case 1:
@@ -87,6 +96,11 @@ function edited(next: () => number, text: string): string {
       const [moved] = parts.splice(Math.floor(next() * parts.length), 1);
       parts.splice(Math.floor(next() * parts.length), 0, moved as string);
       return parts.join("\n\n");
+    }
+    case 3: {
+      const uploads = [...Object.values(AUTHOR_URLS.github), ...Object.values(AUTHOR_URLS.gitlab)];
+      const named = uploads.filter((url) => text.includes(url));
+      return named.length ? text.replaceAll(pick(next, named), pick(next, ELSEWHERE)) : text;
     }
     default:
       return text.slice(0, at) + pick(next, EDITS) + text.slice(at);

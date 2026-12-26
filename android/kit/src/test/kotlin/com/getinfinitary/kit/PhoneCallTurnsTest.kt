@@ -77,9 +77,10 @@ class PhoneCallTurnsTest {
         }
     }
 
-    // Formal verification, bounded (rule 6): over every split of a reply's sound into up to three pieces, each coming up to
-    // two seconds before the last ran out, and a cut at any third of it, the line shows whole words, none before a sound,
-    // that only grow, stop at the last word played on a cut and end whole on the last of the sound.
+    // Formal verification, bounded (rule 6): over every split of a reply's sound into up to three pieces of four lengths,
+    // each coming none, half a second or two seconds before the last ran out, and uncut or cut a quarter second in or a
+    // third or two thirds of the sound after that, the line shows whole words, none before a sound, that only grow, stop
+    // at the last word played on a cut and end whole on the last of the sound.
     @Test fun theVoicesWordsOnlyGrowAndStopWhereTheCaptainCutsIn() {
         val lengths = listOf(500L, 1_000L, 2_000L, 4_000L)
         val splits = lengths.map { listOf(it) } + lengths.flatMap { a -> lengths.map { listOf(a, it) } } +

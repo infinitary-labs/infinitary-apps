@@ -92,9 +92,10 @@ import Testing
         }
     }
 
-    // Formal verification, bounded (rule 6): over every split of a reply's sound into up to three pieces, each coming up to
-    // two seconds before the last ran out, and a cut at any quarter second, the line shows whole words, none before a sound,
-    // that only grow, stop at the last word played on a cut and end whole on the last of the sound.
+    // Formal verification, bounded (rule 6): over every split of a reply's sound into up to three pieces of four lengths,
+    // each coming none, half a second or two seconds before the last ran out, and uncut or cut a quarter second in or a
+    // third or two thirds of the sound after that, the line shows whole words, none before a sound, that only grow, stop
+    // at the last word played on a cut and end whole on the last of the sound.
     @Test(arguments: ["All calm here. Three tasks are running, and two wait on you.", "すべて順調です。三つの作業が進んでいます。"])
     func theVoicesWordsOnlyGrowAndStopWhereTheCaptainCutsIn(text: String) {
         let whole = Set(WholeWords.ends(text).map { String(text[..<$0]) } + ["", text])

@@ -168,6 +168,7 @@ Its settings come first, each with a switch that shows whether it is on; picking
   A limited account shows how many, such as **2 projects**.
   Search by a project's name or key, or use **Select all shown**.
 - **Disconnect** removes the account from Infinitary.
+  If you connect the same Claude account again, it comes back with its earlier settings, such as the projects it is used on.
 
 A project's work uses only accounts set to **All projects** or that list it, on the computer where your first mate lives and on your other computers.
 Work tied to no project, such as your first mate's own conversation, uses only accounts set to **All projects**, and your first mate stays on the account you pick for it.

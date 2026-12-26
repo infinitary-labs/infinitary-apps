@@ -1386,6 +1386,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         );
       }
       services.settings.setFirstmateAccount(accountId);
+      services.vault.forgetSignedOutFirstMate();
       // An explicit pin is a policy rebind: applied now if idle, else at the
       // next idle boundary.
       await services.firstmate.applyAccountSetting();

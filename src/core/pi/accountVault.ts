@@ -8,6 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import type { AccountView } from "@shared/accounts";
@@ -60,6 +61,7 @@ import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
+import { SignedOutClaudeAccounts } from "./claudeSignedOut";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
@@ -167,12 +169,14 @@ export class AccountVault {
   /** The registry file is there but could not be read (`mayHoldAccounts`). */
   private registryUnread = false;
   private readonly customConnections: AccountVaultCustom;
+  private readonly signedOut: SignedOutClaudeAccounts;
 
   private constructor(
     private readonly paths: Pick<AppPaths, "accountsDir">,
     private readonly options: AccountVaultOptions,
   ) {
     this.registry = this.loadRegistry();
+    this.signedOut = new SignedOutClaudeAccounts(paths.accountsDir);
     if (!this.registryUnread && migrateOneActivePins(this.registry)) this.saveRegistry();
     this.now = options.now ?? Date.now;
     this.pi = options.pi ?? new PiAccountBackend();
@@ -306,14 +310,16 @@ export class AccountVault {
   /**
    * Add an account: create its isolated store, then run the provider's own
    * harness login into it - the harness mints and stores the credential; we
-   * never see it. A failed or cancelled login leaves nothing behind.
+   * never see it. A failed or cancelled login leaves nothing behind. A Claude
+   * login that was removed here before comes back as that account, with its
+   * id and settings; `wasFirstMate` says it was the first mate's.
    */
   async add(
     providerId: string,
     type: "oauth" | "api_key",
     bridge: AuthInteractionBridge,
     options: { enterpriseHost?: string } = {},
-  ): Promise<AccountRecord> {
+  ): Promise<AccountRecord & { wasFirstMate?: boolean }> {
     if (!isOfferedProvider(providerId)) {
       throw new Error("This provider is not available to connect.");
     }
@@ -336,6 +342,7 @@ export class AccountVault {
       const dir = this.storeDir(providerId, id);
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       const ref: AccountRef = { providerId, accountId: id, dir };
+      if (providerId === CLAUDE_PROVIDER_ID) await this.signedOut.loaded;
       await backend.login({
         ...ref,
         type,
@@ -343,15 +350,34 @@ export class AccountVault {
         ...(enterpriseHost ? { enterpriseHost } : {}),
         ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
       });
+      const label = await this.suggestedLabel(providerId, backend, ref);
+      // Kept from the start, so a login lost before the next read still names
+      // the account when it is removed.
+      const login =
+        providerId === CLAUDE_PROVIDER_ID ? this.lastHealth.get(id)?.stamp?.login : undefined;
       const record: AccountRecord = {
         id,
         providerId,
         kind: type === "oauth" ? "subscription_oauth" : "api_key",
-        label: await this.suggestedLabel(providerId, backend, ref),
+        label,
         enabled: true,
         createdAt: Date.now(),
         lastConnectedAt: Date.now(),
+        ...(login ? { login } : {}),
       };
+      // Asked first, so any other sign-in is saved, and lets the next one
+      // start, in the same step.
+      const revived =
+        login &&
+        this.signedOut.holds(login) &&
+        (await this.signedOut.revive(login, record, {
+          registry: this.registry,
+          seen: [this.lastHealth, this.lastStatus, this.healthReadAt, this.statusReadAt],
+          backend,
+          moveStore: (from, to) => this.moveStoreDir(providerId, from, to),
+          save: () => this.saveRegistry(),
+        }));
+      if (revived) return revived;
       const isFirstOfProvider = !this.registry.accounts.some(
         (entry) => entry.providerId === providerId,
       );
@@ -385,11 +411,13 @@ export class AccountVault {
   }
 
   /**
-   * Resolves once every failed sign-in's store is gone for good: whoever
+   * Resolves once every failed sign-in's store is gone for good and no change
+   * to the disconnected Claude accounts is still being saved: whoever
    * stops the vault's owner, and then removes its folder, waits here first.
    */
   async swept(): Promise<void> {
     while (this.sweeping.size > 0) await Promise.allSettled([...this.sweeping]);
+    await this.signedOut.settled();
   }
 
   /** Custom credentials are submitted once to their Pi-bound owner, never returned. */
@@ -556,35 +584,59 @@ export class AccountVault {
    * then delete the store directory. Sibling accounts are untouchable by
    * construction - each lives in its own directory. Resolves with what the
    * logout did to a login the vendor's client keeps for the whole macOS user,
-   * when the backend says.
+   * when the backend says. A Claude account's id and settings are kept for the
+   * same login to take back (`add`); `firstMate` says it is the first mate's.
    */
-  async remove(accountId: string): Promise<LogoutOutcome | undefined> {
+  async remove(
+    accountId: string,
+    held: { firstMate?: boolean } = {},
+  ): Promise<LogoutOutcome | undefined> {
     const account = this.requireAccount(accountId);
     const backend = this.requireBackend(account.providerId);
     const release = await this.options.holdSeat?.(accountId);
-    let outcome: LogoutOutcome | undefined;
+    // Held until the account is gone: the release starts a waiting message at
+    // once, and it must not start on an account that is signed out but listed.
     try {
-      outcome = await backend.logout(this.refFor(account));
-    } catch {
-      // Logout is best-effort; deletion is the guarantee.
+      let outcome: LogoutOutcome | undefined;
+      let login: string | undefined;
+      try {
+        // Read before the logout takes the name away; a login already gone
+        // leaves the one the account was last seen on.
+        if (account.providerId === CLAUDE_PROVIDER_ID)
+          login =
+            (await backend.health(this.refFor(account)).catch(() => undefined))?.stamp?.login ??
+            this.loginSync(accountId);
+        outcome = await backend.logout(this.refFor(account));
+      } catch {
+        // Logout is best-effort; deletion is the guarantee.
+      }
+      const codexHome = this.codexHomeDir(account.providerId, accountId);
+      if (this.options.signOutCodex && existsSync(codexHome))
+        await this.options.signOutCodex(codexHome).catch(() => undefined);
+      const isPinned = () => this.registry.pins[account.providerId] === accountId;
+      const forget = () => {
+        backend.forget?.(accountId);
+        this.lastStatus.delete(accountId);
+        this.statusReadAt.delete(accountId);
+        this.lastHealth.delete(accountId);
+        this.healthReadAt.delete(accountId);
+        this.removeStoreDir(account.providerId, accountId);
+        this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== accountId);
+        if (isPinned()) delete this.registry.pins[account.providerId];
+        this.saveRegistry();
+      };
+      if (login) {
+        const current = () => ({
+          row: this.registry.accounts.find((entry) => entry.id === accountId),
+          pinned: isPinned(),
+          firstMate: held.firstMate,
+        });
+        await this.signedOut.keep(login, current, forget);
+      } else forget();
+      return outcome;
     } finally {
       release?.();
     }
-    const codexHome = this.codexHomeDir(account.providerId, accountId);
-    if (this.options.signOutCodex && existsSync(codexHome))
-      await this.options.signOutCodex(codexHome).catch(() => undefined);
-    backend.forget?.(accountId);
-    this.lastStatus.delete(accountId);
-    this.statusReadAt.delete(accountId);
-    this.lastHealth.delete(accountId);
-    this.healthReadAt.delete(accountId);
-    this.removeStoreDir(account.providerId, accountId);
-    this.registry.accounts = this.registry.accounts.filter((entry) => entry.id !== accountId);
-    if (this.registry.pins[account.providerId] === accountId) {
-      delete this.registry.pins[account.providerId];
-    }
-    this.saveRegistry();
-    return outcome;
   }
 
   /**
@@ -1466,6 +1518,12 @@ export class AccountVault {
       this.registry.pins[providerId] = accountId;
     }
     this.saveRegistry();
+    if (providerId === CLAUDE_PROVIDER_ID) this.signedOut.forgetChoice("pinned");
+  }
+
+  /** The person chose the first mate's account: no removed one takes that back. */
+  forgetSignedOutFirstMate(): void {
+    this.signedOut.forgetChoice("firstMate");
   }
 
   /** Selection bookkeeping: the round-robin cursor among unknown quota. */
@@ -1625,6 +1683,13 @@ export class AccountVault {
 
   private storeDir(providerId: string, accountId: string): string {
     return join(this.paths.accountsDir, providerId, accountId);
+  }
+
+  /** Renames one account's store to another id's, over any leftover of that id's removal. */
+  private async moveStoreDir(providerId: string, from: string, to: string): Promise<void> {
+    const target = this.storeDir(providerId, to);
+    await rm(target, { recursive: true, force: true });
+    await rename(this.storeDir(providerId, from), target);
   }
 
   private removeStoreDir(providerId: string, accountId: string): void {

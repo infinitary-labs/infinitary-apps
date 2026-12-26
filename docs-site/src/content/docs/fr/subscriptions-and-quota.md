@@ -168,6 +168,7 @@ Ses réglages viennent en premier, chacun avec un interrupteur qui montre s’il
   Un compte limité indique combien, par exemple **2 projets**.
   Cherchez par le nom ou la clé d’un projet, ou utilisez **Choisir tous ceux affichés**.
 - **Déconnecter** retire le compte d’Infinitary.
+  Si vous reconnectez le même compte Claude, il revient avec ses réglages précédents, comme les projets où il est utilisé.
 
 Le travail d’un projet n’utilise que les comptes réglés sur **Tous les projets** ou qui le nomment, sur l’ordinateur où vit votre second et sur vos autres ordinateurs.
 Le travail lié à aucun projet, comme la conversation de votre second, n’utilise que les comptes réglés sur **Tous les projets**, et votre second reste sur le compte que vous choisissez pour lui.

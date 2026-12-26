@@ -168,6 +168,7 @@ Sus ajustes van primero, cada uno con un interruptor que muestra si está activa
   Una cuenta limitada muestra cuántos son, por ejemplo **2 proyectos**.
   Busca por el nombre o la clave de un proyecto, o usa **Elegir todos los mostrados**.
 - **Desconectar** quita la cuenta de Infinitary.
+  Si vuelves a conectar la misma cuenta de Claude, recupera sus ajustes anteriores, como los proyectos en los que se usa.
 
 El trabajo de un proyecto usa solo cuentas en **Todos los proyectos** o que lo incluyen, en la computadora donde vive tu primer oficial y en tus otras computadoras.
 El trabajo que no pertenece a ningún proyecto, como la conversación de tu primer oficial, usa solo cuentas en **Todos los proyectos**, y tu primer oficial se queda en la cuenta que eliges para él.

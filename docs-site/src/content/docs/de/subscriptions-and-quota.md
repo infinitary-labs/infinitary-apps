@@ -168,6 +168,7 @@ Seine Einstellungen stehen oben, jede mit einem Schalter, der zeigt, ob sie an i
   Ein eingeschränktes Konto zeigt, wie viele es sind, etwa **2 Projekte**.
   Suche nach dem Namen oder Schlüssel eines Projekts, oder nimm **Alle angezeigten auswählen**.
 - **Trennen** entfernt das Konto aus Infinitary.
+  Verbindest du dasselbe Claude-Konto erneut, kommt es mit seinen früheren Einstellungen zurück, etwa den Projekten, für die es genutzt wird.
 
 Die Arbeit eines Projekts nutzt nur Konten mit **Alle Projekte** oder solche, die das Projekt nennen, auf dem Computer, auf dem dein erster Offizier lebt, und auf deinen anderen Computern.
 Arbeit, die zu keinem Projekt gehört, etwa die Unterhaltung deines ersten Offiziers, nutzt nur Konten mit **Alle Projekte**, und dein erster Offizier bleibt auf dem Konto, das du für ihn wählst.

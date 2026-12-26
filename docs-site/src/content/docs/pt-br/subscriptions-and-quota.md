@@ -168,6 +168,7 @@ As configurações vêm primeiro, cada uma com um interruptor que mostra se est�
   Uma conta limitada mostra quantos são, por exemplo **2 projetos**.
   Busque pelo nome ou pela chave de um projeto, ou use **Escolher todos os mostrados**.
 - **Desconectar** remove a conta do Infinitary.
+  Se você conectar a mesma conta Claude de novo, ela volta com os ajustes anteriores, como os projetos em que é usada.
 
 O trabalho de um projeto usa só contas em **Todos os projetos** ou que o incluem, no computador onde seu imediato mora e nos seus outros computadores.
 O trabalho que não é de nenhum projeto, como a conversa do seu imediato, usa só contas em **Todos os projetos**, e seu imediato fica na conta que você escolhe para ele.

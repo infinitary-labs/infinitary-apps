@@ -168,6 +168,7 @@ Các cài đặt của tài khoản nằm đầu tiên, mỗi cài đặt có m�
   Một tài khoản bị giới hạn cho biết số dự án, chẳng hạn **2 dự án**.
   Tìm theo tên hoặc mã của dự án, hoặc dùng **Chọn tất cả đang hiện**.
 - **Ngắt kết nối** gỡ tài khoản khỏi Infinitary.
+  Nếu bạn kết nối lại cùng tài khoản Claude đó, nó sẽ quay lại với các cài đặt trước đây, chẳng hạn các dự án dùng nó.
 
 Công việc của một dự án chỉ dùng những tài khoản được đặt **Tất cả dự án** hoặc có liệt kê dự án đó, trên máy tính nơi thuyền phó của bạn sống và trên các máy tính khác của bạn.
 Công việc không gắn với dự án nào, chẳng hạn cuộc trò chuyện của chính thuyền phó, chỉ dùng những tài khoản được đặt **Tất cả dự án**, và thuyền phó ở lại trên tài khoản bạn chọn cho nó.

@@ -226,6 +226,7 @@ async function homeWorld(prefix: string) {
         disconnectAccount: async () => {},
         boundAccount: () => null,
         isBusy: () => false,
+        applyAccountSetting: async () => {},
       },
       sessions: { disconnectAccount: async () => {}, accountHasActiveTurns: () => false },
       emit: () => {

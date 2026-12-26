@@ -77,6 +77,13 @@ The client keeps that folder's login under its own Keychain item, `Claude Code-c
 The app never copies the Terminal's login into a folder, and never writes one itself.
 The same Claude account cannot connect twice: a sign-in whose login (the account and organization the client names, `claudeCredentialStamp`) another connected account already holds is signed out, its folder removed, and the person is told to sign in to a different Claude account.
 Disconnecting an account signs its own folder out with the client's `auth logout` and removes the folder; the Terminal's login is never touched.
+A disconnected account's id and settings are kept in `claude-signed-out.json` in the accounts folder (`claudeSignedOut.ts`), which holds no credential.
+It keeps when the account was added, whether it is paused, Use on, Keep going on credits and its allowance reader.
+It also keeps whether Prefer for crew work was on it, and whether it was the first mate's account.
+The next Connect that signs in the same login (the `claudeCredentialStamp` above, or the same access set up for Claude Code) takes them back, so everything that names the account by id still finds it.
+Another organization under the same email is another login, and starts as a new account.
+A choice the person made since, of the account to prefer or of the first mate's account, stays.
+When that file cannot be written, or the returning account's folder cannot be moved, the app logs it and finishes the connect or disconnect without it.
 
 Every session, the allowance meter and each health read of an account use its folder (`configDirOf`, `claudeStoreDirOf`).
 The meter asks Anthropic's usage endpoint with the account's own login.

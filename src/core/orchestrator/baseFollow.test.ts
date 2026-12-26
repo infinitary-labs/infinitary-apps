@@ -305,7 +305,13 @@ describe("a repair of a change approved on another task's version no record name
     });
     seedDelivery(at.tasks, TASK, {
       headSha: approved,
-      ...(stacked ? { prNumber: stacked, prBase: "inf/csv-export" } : {}),
+      ...(stacked
+        ? {
+            prNumber: stacked,
+            prUrl: `https://github.com/acme/meter/pull/${stacked}`,
+            prBase: "inf/csv-export",
+          }
+        : {}),
       mergeAuthorization: kept(BRANCH, approved, stacked),
     });
     const declare = (toHead: string, newBase = base) => {

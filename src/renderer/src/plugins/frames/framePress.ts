@@ -2,8 +2,9 @@
  * Which frame may hold the window's focus in a paired browser
  * (docs/browser-door.md, "Focus in a browser"). The app has Chromium refuse
  * a frame's script the focus (FRAME_ALLOW), so there a frame that holds
- * focus got it from the captain. A browser refuses nothing, so the window
- * needs the captain's own press as proof.
+ * focus got it from the captain. Not every browser refuses it, and Chrome
+ * and Edge allow it for about five seconds after a press in the frame, so
+ * in every paired browser the window needs the captain's own press as proof.
  *
  * A press in a frame passes the page by, and a body's script can post any
  * message the bridge can. So the bridge hands the page one end of a channel

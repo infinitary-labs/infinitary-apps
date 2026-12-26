@@ -363,7 +363,7 @@ for (const delay of [2, 3, 5])
       waiting.push(page.keyboard.press(key));
     }
     await Promise.all(waiting);
-    await page.waitForTimeout(500);
-    expect(await page.evaluate(() => document.activeElement?.id)).not.toBe("other");
+    // The window waits a second at most for the frame's answer before it takes focus back.
+    await focused(page).not.toBe("other");
     expect(await link(page, "other")).toBe("other refused");
   });

@@ -9,6 +9,7 @@ import { keptRefFor } from "../workspace/workspaceRefs";
 import { seedTask } from "./seedTask";
 import { closeLineOf } from "./taskCloses";
 import { TaskService } from "./taskService";
+import { taskTimeRecords } from "./taskTimeRead";
 import { TIMELINE_CAP } from "./timelineCompaction";
 
 /**
@@ -199,6 +200,30 @@ const FACTS: Fact[] = [
     },
     read: ({ tasks }) => tasks.capture.hostMarked(TASK),
     expected: false,
+  },
+  {
+    name: "when a merge approval began to wait",
+    write: ({ tasks }) =>
+      tasks.note(TASK, "Merge approved", {
+        news: true,
+        data: { mergeAuthorization: "approval-7", generation: 1 },
+      }),
+    read: ({ tasks, now }) => {
+      const record = tasks.get(TASK);
+      if (!record) return undefined;
+      const spans = taskTimeRecords({
+        record,
+        events: tasks.timeline(TASK),
+        children: [],
+        observations: [],
+        turns: [],
+        runs: [],
+        runningTurnFrom: null,
+        now: now(),
+      });
+      return spans.filter((span) => span.record === "merge-approval").length;
+    },
+    expected: 1,
   },
   {
     name: "when the first mate set its hold",

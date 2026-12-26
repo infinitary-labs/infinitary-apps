@@ -16,7 +16,7 @@ export const CLOSE_EVENT_KIND: Record<TaskClosedReason, InsertTaskEvent["kind"]>
   superseded: "status",
 };
 
-/** The kinds of line a close writes, which compaction never folds (`keptLines.ts`). */
+/** The kinds of line a close writes. Of these only `failed` may fold, and never a close: `KEPT_KEYS` keeps its `status`. */
 const CLOSE_KINDS: ReadonlySet<string> = new Set(Object.values(CLOSE_EVENT_KIND));
 
 /** A line `TaskService.close` wrote; its data names the status and reason it closed with. */

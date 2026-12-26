@@ -186,42 +186,52 @@ it("finds a lost save again by its ref at launch, and only one its close made", 
   quotaDir = quotaFixture("infinitary-lost-save-quota-");
   process.env.PI_OFFLINE = "1";
   const shop = join(scratchDir("infinitary-lost-save-shop-"), "shop");
-  const saves = await projectWith(shop, ["lost", "earlier", "whole"].map(keptRefFor));
+  const saves = await projectWith(shop, ["lost", "earlier", "whole", "later"].map(keptRefFor));
   const db = openDatabase(userDataDir);
   let now = Date.now() - 60_000;
   const tasks = new TaskService({ db, now: () => now });
   seedProject(db, { id: "shop", name: "shop", path: shop });
-  for (const id of ["lost", "earlier", "gone", "whole"]) {
+  const close = (service: TaskService, id: string) => {
+    service.close(id, { status: "dropped", reason: "discarded", actor: "captain" });
+    service.placement.markWorkspaceRemoved(id);
+  };
+  // "later" stays open for the first launch.
+  for (const id of ["lost", "earlier", "gone", "whole", "later"]) {
     seedTask(tasks, { id, title: `Work ${id}`, status: "idle", repoId: "shop" });
     // Only a folded history can have lost a line.
     if (id !== "whole")
       for (let line = 0; line <= TIMELINE_CAP; line += 1) tasks.noteProgress(id, `Step ${line}.`);
     // "earlier" closed after the commit on its ref was made: not that close's save.
     now = id === "earlier" ? Date.now() + 60_000 : Date.now() - 60_000;
-    tasks.close(id, { status: "dropped", reason: "discarded", actor: "captain" });
-    tasks.placement.markWorkspaceRemoved(id);
+    if (id !== "later") close(tasks, id);
   }
   db.close();
 
-  const named = (): Record<string, unknown> => {
+  const named = () => {
     const read = openDatabase(userDataDir);
     try {
-      return Object.fromEntries(
-        savedWorkPage(read, 0, 10).saves.map(({ ref, sha }) => [ref, sha] as const),
-      );
+      return savedWorkPage(read, 0, 10).saves.map(({ ref, sha }) => [ref, sha]);
     } finally {
       read.close();
     }
   };
-  expect(named()).toEqual({});
-  const wanted = { [keptRefFor("lost")]: saves.get(keptRefFor("lost"))?.[0] };
+  const saveOf = (id: string) => [keptRefFor(id), saves.get(keptRefFor(id))?.[0]];
+  expect(named()).toEqual([]);
+  const wanted = [saveOf("lost")];
   core = await startCore(fakeHost(userDataDir).host);
   await vi.waitFor(() => expect(named()).toEqual(wanted), { timeout: 20_000, interval: 50 });
   await core.dispose();
-  // The next launch finds it named and writes nothing more.
+  // The next launch finds the one lost since, and names the first no second time.
+  const reopened = openDatabase(userDataDir);
+  close(new TaskService({ db: reopened, now: () => now }), "later");
+  reopened.close();
   core = await startCore(fakeHost(userDataDir).host);
+  await vi.waitFor(() => expect(named()).toContainEqual(saveOf("later")), {
+    timeout: 20_000,
+    interval: 50,
+  });
   await core.dispose();
-  expect(named()).toEqual(wanted);
+  expect(named()).toEqual([saveOf("lost"), saveOf("later")]);
 });
 
 /** The arguments of each git started so far, in order, as git's own trace names them. */

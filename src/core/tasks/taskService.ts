@@ -804,7 +804,10 @@ export class TaskService {
     const closes = lines.filter(isCloseLine);
     if (closes.length > 0) return closes.some(({ at }) => at >= since);
     // An earlier version could fold a close away. The task's policy snapshot
-    // still says it closed once, and the fold how late that can have been.
+    // still says it closed once, and the fold how late that can have been. A
+    // close takes no snapshot of a required action, an answer, a review or
+    // work in the personal workspace (`effectiveTaskPolicies`), so such a
+    // task whose close folded reads as never closed.
     const lastFolded = lines.findLast(({ kind }) => kind === "compacted")?.data?.lastAt;
     return (
       typeof lastFolded === "number" &&

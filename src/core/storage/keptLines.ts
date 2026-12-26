@@ -65,12 +65,16 @@ export const KEPT_KEYS = {
     "crewStarted",
     // The go a first start rests on, written once (`TaskStarts.recordGo`).
     "startGo",
+    // A merge approval, one line for each: when its merge began to wait
+    // (`mergeSpans`).
+    "mergeAuthorization",
     // Every field edit: the policies a crewmate was not told of yet, and who
     // set the internal step mark (`updateTaskFields`).
     "changes",
   ],
-  // A review's verdict, one for each round (`reviewHistory`).
-  review: ["reviewVerdict"],
+  // A review's verdict, one for each round (`reviewHistory`), and the change's
+  // size beside it (`grownFromRecord`).
+  review: ["reviewVerdict", "reviewLines"],
   // A close as failed, never a failed turn (`isCloseLine`).
   failed: ["status"],
 } as const satisfies Partial<Record<FoldingKind, readonly string[]>>;

@@ -39,6 +39,10 @@ This document is what keeps that durable record honest at scale: what is bounded
     and the newest gate verdict on a call while it is a stop the captain's yes can lift;
   - a line that stopped or started the task, which holds the captain's stop (`docs/report-sort.md`, "The next-move check").
 
+  The time breakdown (`src/core/tasks/taskTimeRead.ts`) also reads lines that may fold:
+  check readings, and the failed turns before the newest.
+  So on a long task it can leave out old waits for checks and earlier waits on a plan's limit.
+
   Once those lines pass the target, every other line is folded in the write that adds it.
   A line left foldable then reads as never written, though the same read works on every shorter task (#1110): a held merge card wrote its note again on each recheck without end (#1784).
   So a reader names its fact: the store's keyed reads, `hasNoteWith` among them, take only a key that stays.
@@ -46,6 +50,7 @@ This document is what keeps that durable record honest at scale: what is bounded
   run by `pnpm check`,
   fails on a function that takes any other key from a timeline's lines;
   `LASTING_KEYS` there names what keeps a line that needs no entry of its own.
+  It follows the data through a variable or a destructuring, but not into another function.
   It reads the keys a function names, not the kind of line it means, so a listed key read off a kind that folds passes.
   The note that saved where the task's work came from, and every note naming the automation run it came from, are exempt too (`savedOriginOf`, `savedRunOf`): written near the start, they would fold first, and a long task of an automation's run would then serve no rule, so its report's notes would be refused and the run's history would lose it (`docs/automation.md`, "A rule's notes").
   A `briefed` receipt keeps the reports it copied as references to those `report` events, which are exempt too, so it still reads back whole (`docs/task-record.md`).

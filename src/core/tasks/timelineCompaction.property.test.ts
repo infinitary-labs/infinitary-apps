@@ -72,6 +72,7 @@ const GUARD_NOTES: Record<string, unknown>[] = [
   { startGo: { by: "captain" } },
   { crewStarted: true },
   { changes: { policies: { autonomy: true } } },
+  { mergeAuthorization: "approval-7", generation: 2 },
 ];
 const GUARD_KEYS = [
   "reworkHeld",
@@ -90,6 +91,7 @@ const GUARD_KEYS = [
   "startGo",
   "crewStarted",
   "changes",
+  "mergeAuthorization",
 ];
 
 /** A guard line as the documents name it, read from the line's own kind and data. */

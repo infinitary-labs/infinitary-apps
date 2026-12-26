@@ -153,7 +153,9 @@ This is a transport lifetime, not the account Pause policy.
    A server with no model list still saves: its models' checks tell.
    After a failure that left model lines marked failed, and no field, one press of **Remove the failing models** removes those lines, so the next Save tests nothing the failed Save already checked.
    After a failure, a quiet **Save paused without checking** saves that attempt's draft unchecked, except on a same-address edit, which only a checked replacement may apply.
-   The first mate can change the context and output sizes of one model on an enabled, independently approved connection when asked. The owner checks that model against the approved destination before saving; a failed check saves nothing. File-followed and home-followed connections cannot be changed this way, and the action never changes credentials, address, headers or connection membership.
+   The first mate can change the context and output sizes of one model on an enabled, independently approved connection when asked.
+   The owner checks that model against the approved destination before saving; a failed check saves nothing.
+   File-followed and home-followed connections cannot be changed this way, and the action never changes credentials, address, headers or connection membership.
 
 4. Listing (`GET {base}/models`) runs only on Fetch from server or Save, which are approvals to send to the address.
    It is bounded and keeps each listed ID with the context and output limits the server states (FI3-412, captain: "most expose all model info via /v1/models including limits and names").

@@ -6520,6 +6520,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "voice-model": true,
     "account-sign-in": ["credential", "A provider's sign-in"],
     "custom-connection": ["credential", "A custom connection's key"],
+    "custom-model-sizes": ["credential", "Checking the model uses the connection's credential"],
     "decision-key": ["credential", "A decision model's key"],
     "panel-remove": ["destructive", "Removes a panel and its folder from the rail"],
     "task-actions": ["crew-only", "A panel moves tasks through its own moves grant"],
@@ -94471,6 +94472,46 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Computer stopped a program: out of memory‬`;
     }
     return `Computer stopped a program: out of memory`;
+  }
+  function feedCustomModelSizes(input2) {
+    const connection = input2.connection;
+    const context = input2.context;
+    const model = input2.model;
+    const output = input2.output;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who} غيّر ${model} على ${connection}: السياق ${context}، الإخراج ${output}`;
+      case "cs":
+        return `${who} změnil model ${model} na připojení ${connection}: kontext ${context}, výstup ${output}`;
+      case "de":
+        return `${who} änderte ${model} bei ${connection}: Kontext ${context}, Ausgabe ${output}`;
+      case "es":
+        return `${who} cambió ${model} en ${connection}: contexto ${context}, salida ${output}`;
+      case "fr":
+        return `${who} a modifié ${model} sur ${connection} : contexte ${context}, sortie ${output}`;
+      case "ja":
+        return `${who}が${connection}の${model}を変更しました：コンテキスト ${context}、出力 ${output}`;
+      case "ko":
+        return `${who}이(가) ${connection}의 ${model}을(를) 변경했습니다: 컨텍스트 ${context}, 출력 ${output}`;
+      case "pl":
+        return `${who} zmienił model ${model} w połączeniu ${connection}: kontekst ${context}, wyjście ${output}`;
+      case "pt-BR":
+        return `${who} alterou ${model} em ${connection}: contexto ${context}, saída ${output}`;
+      case "ru":
+        return `${who} изменил модель ${model} в подключении ${connection}: контекст ${context}, вывод ${output}`;
+      case "vi":
+        return `${who} đã thay đổi ${model} trên ${connection}: ngữ cảnh ${context}, đầu ra ${output}`;
+      case "zh-Hans":
+        return `${who}更改了${connection}上的${model}：上下文 ${context}，输出 ${output}`;
+      case "zh-Hant":
+        return `${who}變更了${connection}上的${model}：上下文 ${context}，輸出 ${output}`;
+      case "en-XA":
+        return `[${who} çĥáñĝéð ${model} öñ ${connection}: çöñţéẋţ ${context}, öûţþûţ ${output} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮ changed ‬${model}‮ on ‬${connection}‮: context ‬${context}‮, output ‬${output}`;
+    }
+    return `${who} changed ${model} on ${connection}: context ${context}, output ${output}`;
   }
   function feedDeliveryBatched() {
     switch (currentLanguage()) {
@@ -344305,6 +344346,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedCrewMemoryRefusedAny,
     feedCrewMemoryStopped,
     feedCrewMemoryStoppedAny,
+    feedCustomModelSizes,
     feedDeliveryBatched,
     feedDeliveryInPlace,
     feedDeliveryLocal,
@@ -353004,6 +353046,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedCrewMemoryRefusedAny": [],
     "feedCrewMemoryStopped": ["program"],
     "feedCrewMemoryStoppedAny": [],
+    "feedCustomModelSizes": ["connection", "context", "model", "output", "who"],
     "feedDeliveryBatched": [],
     "feedDeliveryInPlace": [],
     "feedDeliveryLocal": [],

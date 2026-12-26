@@ -299,7 +299,7 @@ export function toolCalled(
 /** What a session opens with: the instructions and tools, or `marking` alone. */
 export type VoiceSetup = {
   instructions: string;
-  /** Work first; a call whose window runs no move offers work alone. */
+  /** Work first; a call whose window runs no move offers work alone, and a sample offers none. */
   tools: readonly VoiceTool[];
   /** The instructions for a voice that calls no tool and marks when it needs work instead, as GPT-Live does. */
   marking: string;
@@ -922,16 +922,20 @@ export async function openGeminiVoice(input: {
                 }
               : {}),
             systemInstruction: { parts: [{ text: instructions }] },
-            tools: [
-              {
-                functionDeclarations: input.setup.tools.map((tool) => ({
-                  name: tool.name,
-                  description: tool.geminiDescription ?? tool.description,
-                  parameters: toolParameters(tool, true),
-                  behavior: "NON_BLOCKING",
-                })),
-              },
-            ],
+            ...(input.setup.tools.length
+              ? {
+                  tools: [
+                    {
+                      functionDeclarations: input.setup.tools.map((tool) => ({
+                        name: tool.name,
+                        description: tool.geminiDescription ?? tool.description,
+                        parameters: toolParameters(tool, true),
+                        behavior: "NON_BLOCKING",
+                      })),
+                    },
+                  ],
+                }
+              : {}),
             inputAudioTranscription: {},
             outputAudioTranscription: {},
             // Google ends an audio session without compression at 15 minutes;

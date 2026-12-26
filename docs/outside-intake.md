@@ -743,13 +743,11 @@ One of these is enough:
   orders,
   labels,
   colors,
-  sizes,
   folds or hides the app's own cards,
   lists,
   rails or figures differently,
   though what they show is right.
-  Such as side rails people can resize,
-  a color for why each crewmate waits or one group for the cards of a larger effort.
+  Such as a color for why each crewmate waits or one group for the cards of a larger effort.
 - **It adds something to learn or look after.**
   A workspace,
   a mode,
@@ -771,10 +769,9 @@ One of these is enough:
   Such as a quota reader for one gateway,
   one agent program's own plugins or an identity for programs that forward messages.
 - **It is a taste.**
-  How the app looks,
-  moves or sounds,
+  How the app looks or moves,
   where nothing is wrong.
-  Such as a sound when a decision arrives or more motion while the crew is idle.
+  Such as a picture behind the cards or more motion while the crew is idle.
 - **It is for phones only.**
   It gives the phone something the desktop lacks.
 - **It loosens a guard.**
@@ -812,8 +809,16 @@ Any other idea is one to welcome when it is small and does one of these:
   one more service in a connection,
   a fact Settings shows that panels cannot read,
   a card's documents read inside the app or a list that folds in one place only.
-- **It fits the work to the person's own computer or language.**
-  Such as a clock that follows the system or a guide for one more operating system.
+- **It fits the app to the person's own computer,
+  screen,
+  eyes,
+  ears,
+  hands or language.**
+  One option for it is no mode to learn when today's way stays for everyone else.
+  Such as a clock that follows the system,
+  a guide for one more operating system,
+  side rails people can resize,
+  an optional sound for a new card or a shortcut they choose.
 
 It needs no loss:
 that nobody is stopped today,

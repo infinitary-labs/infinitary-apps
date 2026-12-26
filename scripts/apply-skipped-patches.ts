@@ -12,10 +12,12 @@
 // folder as installed.
 //
 // This runs in the project's own postinstall, after every install that links
-// anything, and checks each package pnpm-workspace.yaml patches in each
-// folder the install links it from: a folder already patched passes, a
-// folder pnpm left as published gets its patch now, and a patch that fits
-// neither fails the install, as pnpm fails on a patch it cannot apply.
+// anything, and again before each build (scripts/build.ts), since a working
+// copy can reach a build without a finished install. It checks each
+// package pnpm-workspace.yaml patches in each folder the install links it
+// from: a folder already patched passes, a folder pnpm left as published gets
+// its patch now, and a patch that fits neither fails the install or the
+// build, as pnpm fails on a patch it cannot apply.
 // Folders an earlier install used and this one does not are left alone.
 
 import { spawnSync } from "node:child_process";
@@ -199,8 +201,8 @@ export function applySkippedPatches(root: string): PatchOutcome[] {
   return outcomes;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const root = process.cwd();
+/** Applies each skipped patch, saying which it applied and which fit neither way, and returns how many fit neither way. */
+export function sayAppliedSkippedPatches(root: string): number {
   let unfit = 0;
   for (const outcome of applySkippedPatches(root)) {
     const { name, version, patch } = outcome.dependency;
@@ -216,5 +218,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       );
     }
   }
-  if (unfit > 0) process.exit(1);
+  return unfit;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (sayAppliedSkippedPatches(process.cwd()) > 0) process.exit(1);
 }

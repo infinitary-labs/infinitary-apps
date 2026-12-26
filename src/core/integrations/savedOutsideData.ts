@@ -306,7 +306,9 @@ export class SavedOutsideData {
       const due = this.due();
       const task = this.options.task(taskId);
       if (due && task) {
-        const answer = await this.options.placed({ ...task, deviceId: from }, due, [], false);
+        // The Antigravity program's store in a copy a task left goes only with that copy.
+        const left = { ...due, store: false };
+        const answer = await this.options.placed({ ...task, deviceId: from }, left, [], false);
         const visit = typeof answer === "object" && "visit" in answer ? answer.visit : answer;
         if (visit !== "changed" && visit !== "unchanged")
           throw new Error("its words from outside could not be deleted there yet");

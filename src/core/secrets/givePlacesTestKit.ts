@@ -40,8 +40,8 @@ import { cardOfUse, fixture } from "./settingsTestKit";
 export const SECRET = "service-key";
 /** What `fixture`'s put keeps under that reference. */
 export const VALUE = `invented-${SECRET}`;
-/** A second kept secret, beside the first. */
-export const OTHER = "other-key";
+/** A second kept secret, beside the first; its value is long enough to be a code host's key. */
+export const OTHER = "another-service-key";
 export const TASK = "task-1";
 
 const stops: (() => Promise<void> | void)[] = [];
@@ -209,6 +209,8 @@ export const PLACES: Record<string, (h: PlaceBench) => Promise<Joined>> = {
     );
     return {
       to: { place: "discord" },
+      // i18n-exempt: a test connection's own name, never shown to a person
+      saved: { place: "discord", name: "Discord" },
       // i18n-exempt: the words the card must show, never shown from here
       shown: { name: "Discord", field: "Bot token" },
       url: discord.url,

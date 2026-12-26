@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import { frameServedInput, typedWords } from "@shared/servedFrame";
@@ -135,6 +135,8 @@ async function cutAfterEight(b: ClaudeSeatBox) {
   for (let turn = 1; turn <= 8; turn += 1) await session.prompt(input(turn));
   const from = session.sessionId;
   await transcriptWhole(b, from);
+  // The app's copy otherwise follows only at a turn's end, maybe before the client wrote the turn.
+  await b.store.mirror(from, clientFile(b, from));
   await b.store.flushed();
   const files = [clientFile(b, from), b.store.transcriptPath(from)];
   const before = files.map((file) => readFileSync(file, "utf8"));
@@ -145,12 +147,14 @@ async function cutAfterEight(b: ClaudeSeatBox) {
   return { session, events, from, files, hashes: files.map(hash) };
 }
 
+/** Found by its id alone: the app's own copy, which names its folder, can still be empty after a few turns. */
 function clientFile(b: ClaudeSeatBox, id: string): string {
-  const [project] = b.store
-    .entries(id)
-    .flatMap((entry) => (typeof entry.cwd === "string" ? [entry.cwd] : []));
-  if (!project) throw new Error("the transcript names no folder");
-  return join(b.configDir, "projects", project.replace(/[^a-zA-Z0-9]/g, "-"), `${id}.jsonl`);
+  const projects = join(b.configDir, "projects");
+  const file = readdirSync(projects)
+    .map((project) => join(projects, project, `${id}.jsonl`))
+    .find((path) => existsSync(path));
+  if (!file) throw new Error("the client has written no transcript");
+  return file;
 }
 
 /**
@@ -290,7 +294,7 @@ describe("a late first mate turn on the real Claude client", () => {
   it("goes on in the whole conversation when the copy's file is gone", async () => {
     const b = box();
     const { session, events, from } = await cutAfterEight(b);
-    rmSync(clientFile(b, from).replace(from, session.sessionId));
+    rmSync(clientFile(b, session.sessionId));
     const first = api.requests.length;
     await session.prompt(input(9));
     expect(session.sessionId).toBe(from);

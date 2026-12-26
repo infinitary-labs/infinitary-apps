@@ -834,10 +834,10 @@ const LINKED_FROM =
 // i18n-exempt: SQL, never words a person reads
 const FILED_FROM =
   "CASE WHEN json_valid(e.data_json) THEN json_extract(e.data_json, '$.originId') END";
-// An automation run's card, by its id: it counts whole, not only while its
-// body draws a reader's row (`readerWroteCard`), since a row leaves the body
-// once answered while the card's answers, thread and the replies typed under
-// it keep that row's words.
+// An automation run's card, by its id: it counts whole, as `readerWroteCard`
+// counts it, since a reader's row leaves the body once answered, at the
+// tightest fold and on a restart, while the card's answers, thread and the
+// replies typed under it keep that row's words.
 const RUN_CARD = (card: string) =>
   `substr(${card}.id, 1, ${RUN_CARD_PREFIX.length}) = '${RUN_CARD_PREFIX}'`;
 // A card the captain's reply typed under it carries a reader's words from:

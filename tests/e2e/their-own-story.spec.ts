@@ -19,7 +19,7 @@ import {
   contributorReview,
 } from "./scenarios/contributorReview";
 import { factsStrip, shownCard } from "./stack";
-import { pressKey } from "./windowKeys";
+import { focusOn, pressKey } from "./windowKeys";
 
 /**
  * INF-16705's approved plan, part 2, from the captain's question under it:
@@ -89,8 +89,12 @@ test("someone else's own story opens in a fold on their merge card, pictures and
     const fold = summary.locator("xpath=..");
     await expect(summary).toBeVisible();
     await expect(fold).not.toHaveAttribute("open");
-    await pressKey(summary, "Enter");
-    await expect(fold).toHaveAttribute("open");
+    // Going from dark to light builds a card's document again, which closes its folds.
+    const open = async () => {
+      if ((await fold.getAttribute("open")) === null) await pressKey(summary, "Enter");
+      await expect(fold).toHaveAttribute("open");
+    };
+    await open();
     await expect(fold).toContainText(m.authorStoryUnchecked({ handle: author.login }));
     await expect(fold).toContainText("The footer cut its last word on narrow windows");
     await expect(fold).not.toContainText(m.authorStoryPictureMissing());
@@ -111,8 +115,12 @@ test("someone else's own story opens in a fold on their merge card, pictures and
       region: card,
       name: "their-own-story-on-your-card",
       dir: test.info().outputPath("hero"),
+      ready: open,
     });
+    await open();
 
+    await focusOn(pair);
+    await regionShot(card, test.info().outputPath("their-story-pictures.png"));
     await pressKey(pair, "Enter");
     const viewer = page.locator("[data-picture-viewer]");
     await expect(viewer).toBeVisible();

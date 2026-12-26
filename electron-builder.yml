@@ -163,6 +163,29 @@ extraResources:
   - from: resources/axi-bin
     to: axi-bin
 
+# Chromium's own words, its locales/*.pak files, for the languages the app
+# speaks on Linux and Windows, by Chromium's locale names
+# (docs/i18n/package-languages.md); mac.electronLanguages takes its place on
+# a Mac. tests/release-contract.linux.test.ts holds the list to the catalog.
+# Chromium takes a Spanish computer outside Spain to es-419, never to es, so
+# es-419 stays too.
+electronLanguages:
+  - en-US
+  - ar
+  - cs
+  - de
+  - es
+  - es-419
+  - fr
+  - ja
+  - ko
+  - pl
+  - pt-BR
+  - ru
+  - vi
+  - zh-CN
+  - zh-TW
+
 mac:
   minimumSystemVersion: "12.0"
   category: public.app-category.developer-tools

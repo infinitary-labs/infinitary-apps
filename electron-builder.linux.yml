@@ -41,27 +41,6 @@ linux:
   # system's own list to it; a top-level list here would replace it).
   asarUnpack:
     - node_modules/@koromix/koffi-linux-*/**
-  # Chromium's own words for the languages the app speaks, by Chromium's
-  # locale names (docs/i18n/package-languages.md);
-  # tests/release-contract.linux.test.ts holds the list to the catalog.
-  # Chromium takes a Spanish computer outside Spain to es-419, never to es,
-  # so es-419 stays too.
-  electronLanguages:
-    - en-US
-    - ar
-    - cs
-    - de
-    - es
-    - es-419
-    - fr
-    - ja
-    - ko
-    - pl
-    - pt-BR
-    - ru
-    - vi
-    - zh-CN
-    - zh-TW
   # One picture for each size the hicolor icon theme's index lists, which
   # electron-builder installs as hicolor/NxN/apps/infinitary.png: a desktop
   # finds the menu entry's icon only in a size folder that index lists

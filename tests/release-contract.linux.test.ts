@@ -370,19 +370,24 @@ describe("the Linux packages", () => {
 });
 
 describe("Chromium's languages in the Linux and Windows packages", () => {
-  it.each([
-    ["electron-builder.linux.yml", "linux"],
-    ["electron-builder.win.yml", "win"],
-  ])("keeps exactly the catalog's languages of Chromium's own words in %s", (file, platform) => {
+  it("keeps exactly the catalog's languages of Chromium's own words", () => {
     // Issue #1127: Linux and Windows packages carried Chromium's words in every
-    // language it speaks. They keep the catalog's languages but the
-    // pseudo-languages, by Chromium's locale names, and es-419, which Chromium
-    // picks for Spanish outside Spain (docs/i18n/package-languages.md).
+    // language it speaks. electron-builder.yml's shared list keeps the catalog's
+    // languages but the pseudo-languages, by Chromium's locale names, and es-419,
+    // which Chromium picks for Spanish outside Spain; a system with a list of
+    // its own would replace it (docs/i18n/package-languages.md).
     const chromium = (tag: string) =>
       ({ en: "en-US", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW" })[tag] ?? tag;
-    const config = loadYamlFile(file) as Record<string, { electronLanguages?: string[] }>;
-    expect([...(config[platform]?.electronLanguages ?? [])].sort()).toEqual(
+    const shared = loadYamlFile("electron-builder.yml").electronLanguages as string[];
+    expect([...shared].sort()).toEqual(
       [...CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag)).map(chromium), "es-419"].sort(),
     );
+    for (const [file, platform] of [
+      ["electron-builder.linux.yml", "linux"],
+      ["electron-builder.win.yml", "win"],
+    ] as const) {
+      const config = loadYamlFile(file) as Record<string, { electronLanguages?: string[] }>;
+      expect(config[platform]?.electronLanguages, file).toBeUndefined();
+    }
   });
 });

@@ -328,7 +328,7 @@ export type FrameDocumentParts = {
  * Where a frame's document names the locale its dates and times are written
  * in (docs/i18n.md, "Dates and times"): a frame program reads it there and
  * hands it to each date call, since a bare call writes US forms in the
- * packaged Mac app. A frame program that cannot import this reads the same
+ * packaged app. A frame program that cannot import this reads the same
  * name written out.
  */
 export const FRAME_LOCALE_ATTRIBUTE = "data-locale";

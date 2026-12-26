@@ -37,24 +37,6 @@ win:
   # adds to it; a top-level list here would replace it).
   asarUnpack:
     - node_modules/@koromix/koffi-win32-x64/**
-  # Chromium's own words for the languages the app speaks, the same list as
-  # electron-builder.linux.yml's, which says why es-419 is on it.
-  electronLanguages:
-    - en-US
-    - ar
-    - cs
-    - de
-    - es
-    - es-419
-    - fr
-    - ja
-    - ko
-    - pl
-    - pt-BR
-    - ru
-    - vi
-    - zh-CN
-    - zh-TW
   files:
     # The shared list's app rules first, as electron-builder.yml says why.
     - out/**/*

@@ -117,7 +117,7 @@ describe("the frame document", () => {
 
   // The captain's answer to the review of the first languages (INF-3850):
   // English writes dates in the computer's own forms, which a bare date call
-  // in a frame loses in the packaged Mac app, so the frame's document names
+  // in a frame loses in the packaged app, so the frame's document names
   // the locale for its date calls; another language names its own.
   it("names the locale a frame's dates take: the computer's in English, the language's otherwise", () => {
     const parts = { csp: FRAME_CSP, theme: "dark" as const, style: "", html: "<p>x</p>" };

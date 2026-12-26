@@ -54,12 +54,15 @@ jobs:
       # GitHub's image leaves Edge's sandbox helper without the owner and mode
       # Edge's package gives it, and Edge then ends at every start. Mesa gives
       # pages a graphics card to draw WebGL with, which the image has none of.
-      - name: Repair Edge's sandbox helper and install Mesa
+      # A fresh machine fetches the image's files as they are first read, so
+      # Edge's first start can outlast the engine's limit unless they are read before it.
+      - name: Repair and read in Edge, and install Mesa
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         run: |
           sudo chown root:root /opt/microsoft/msedge/msedge-sandbox
           sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
+          find /opt/microsoft/msedge -type f -exec cat {} + > /dev/null
           scripts/apt-install.sh libegl1 libegl-mesa0 libgl1-mesa-dri
       # GitHub's Ubuntu holds Chrome and Edge, whose Linux build is x64 alone.
       # A run of its own, after the policy's files are gone, since a policy binds

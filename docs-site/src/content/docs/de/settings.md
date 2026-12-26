@@ -117,6 +117,16 @@ Wenn **Deine Panels** ausgeschaltet ist, steht die Liste unter dem Schalter in *
   **Eigenes beschreiben** beginnt diese Nachricht, und **Entfernen** löscht das eigene Design, das du gerade trägst.
   Deine Designs gibt es auf jedem Computer, deshalb nimmt **Entfernen** eines von allen, und ein Computer, der es trug, kehrt zu **Dunkel** oder **Hell** zurück.
 
+Wähle **Einer Designdatei folgen**, um `~/.infinitary-theme.json` nur auf einem Computer zu verwenden.
+Infinitary liest die Datei beim Start und bei Änderungen, behält bei Fehlern die letzten gültigen Farben und hört auf, der Datei zu folgen, sobald du ein anderes Design wählst.
+Wenn Warnungen und Fehler kaum voneinander oder von Links zu unterscheiden sind, verwendet Infinitary für die betroffenen Zustände seine eigenen Farben.
+Speichere unter Omarchy die [Vorlage](/themes/infinitary.json.tpl) als `~/.config/omarchy/themed/infinitary.json.tpl`.
+Wende dein Omarchy-Design erneut an und führe diesen Befehl einmal aus, um die erzeugte Farbdatei zu verknüpfen:
+
+```sh
+ln -s ~/.local/state/omarchy/current/theme/infinitary.json ~/.infinitary-theme.json
+```
+
 ### Schriften {#fonts}
 
 Infinitary hat drei Schriften, die du wählen kannst:

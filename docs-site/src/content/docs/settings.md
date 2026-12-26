@@ -115,6 +115,16 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
   **Describe your own** starts that message, and **Remove** takes away the theme of yours you have on.
   Your themes are on every computer, so **Remove** takes one off all of them, and a computer that had it on goes back to **Dark** or **Light**.
 
+Choose **Follow a theme file** to use `~/.infinitary-theme.json` on one computer only.
+Infinitary reads it at startup and when it changes, keeps the last good colors if it cannot use the file, and stops following when you pick another theme.
+If warnings or errors would look too much like links or each other, Infinitary substitutes its own colors for those states.
+On Omarchy, save the [template](/themes/infinitary.json.tpl) as `~/.config/omarchy/themed/infinitary.json.tpl`.
+Apply your Omarchy theme again, then run this once to link the generated colors:
+
+```sh
+ln -s ~/.local/state/omarchy/current/theme/infinitary.json ~/.infinitary-theme.json
+```
+
 ### Fonts
 
 Infinitary has three fonts you can choose:

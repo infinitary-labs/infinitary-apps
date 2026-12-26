@@ -18,9 +18,9 @@ import { useSyncExternalStore } from "react";
  * card or panel follows without being built again.
  */
 
-/** The chosen theme, built-in or the person's own, or null for plain Dark or Light. */
+/** The chosen theme, or null for plain Dark or Light. */
 let chosen: string | null = null;
-/** The person's own themes, which `chosen` may name. */
+/** The colors outside the built-in list: saved themes or the local file being drawn. */
 let own: readonly OwnThemeColors[] = [];
 let drawn = 0;
 const listeners = new Set<() => void>();

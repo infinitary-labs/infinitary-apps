@@ -105,6 +105,7 @@ export type IpcOptions = {
   shell: Shell;
   /** The key reminder's switch and the keys pressed (docs/keyboard.md, "The key reminder"). */
   keyReminders: KeyReminderStore;
+  themeFile: import("../themeFile").LocalThemeFile;
   /** The card overlay's switch, key and panel (docs/card-overlay.md). */
   cardOverlay: CardOverlayHost;
   host: HostCapabilities;
@@ -292,6 +293,7 @@ export function registerIpc(options: IpcOptions): void {
   // one in Keyboard settings (docs/keyboard.md).
   handleInvoke("inf:keyboard:keymap", rendererSource, () => shell.keymap.current());
   handleInvoke("inf:keyboard:save", rendererSource, (_event, keymap) => shell.keymap.save(keymap));
+  handleInvoke("inf:window:theme-file", rendererSource, () => options.themeFile.current());
   handleInvoke("inf:keyboard:reminders", rendererSource, () => keyReminders.current());
   handleInvoke("inf:keyboard:reminders:set", rendererSource, (_event, next) =>
     keyReminders.change(next),

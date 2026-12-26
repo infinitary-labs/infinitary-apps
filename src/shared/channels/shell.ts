@@ -17,6 +17,7 @@ import { OPEN_EXTERNAL_HREF_MAX } from "../linkify";
 import { keptDraftSchema, lentDraftSchema, mainDraftSchema } from "../overlayDraft";
 import { resetAnswerSchema } from "../reset";
 import { browserMenuPickSchema } from "../taskBrowser";
+import { themeFileSchema } from "../themeFile";
 import {
   micAccessSchema,
   recognizerFailureSchema,
@@ -191,6 +192,12 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([keyReminderChangeSchema]),
     response: keyRemindersSchema,
+  },
+  "inf:window:theme-file": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: themeFileSchema,
   },
   // The card overlay's switch and key, this computer's own (docs/card-overlay.md).
   "inf:overlay:settings": {

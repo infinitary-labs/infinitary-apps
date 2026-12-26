@@ -17,6 +17,7 @@ import {
   type Theme,
   type UiSize,
 } from "@shared/preferences";
+import { THEME_FILE_ID, type ThemeFile, windowTheme } from "@shared/themeFile";
 import { DEFAULT_USAGE_UNIT, type UsageUnit } from "@shared/usage";
 import type { UsageWrappedSaved } from "@shared/wrappedPicture";
 import { isCardOverlayPage } from "../overlay/overlayPage";
@@ -43,7 +44,10 @@ export type AppearanceSlice = {
    * (docs/themes.md). A name this build lacks stays saved and shows the base.
    */
   colorTheme: string | null;
-  /** Picks a built-in or own color theme with its base; Dark and Light go through `setTheme`. */
+  /** Never part of the saved look or the list shared with other computers. */
+  themeFile: ThemeFile;
+  applyThemeFile: (value: ThemeFile) => void;
+  /** Dark and Light go through `setTheme`. */
   setColorTheme: (id: string) => void;
   /** The person's own color themes, which the first mate makes (docs/themes.md, "Your own themes"). */
   ownColorThemes: SavedOwnTheme[];
@@ -138,7 +142,7 @@ export type AppearanceSlice = {
 function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
   const overlay = isCardOverlayPage();
   const look = {
-    theme: appearance.theme,
+    theme: windowTheme(appearance, s.themeFile),
     colorTheme: appearance.colorTheme ?? null,
     ownColorThemes: appearance.ownColorThemes ?? NO_OWN_THEMES,
     defaultCardSize: appearance.defaultCardSize ?? "usual",
@@ -300,6 +304,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     // (./preferences); the default is only what an unread core would say.
     theme: DEFAULT_APPEARANCE.theme,
     colorTheme: null,
+    themeFile: null,
+    applyThemeFile: (themeFile) => set({ themeFile, theme: windowTheme(get(), themeFile) }),
     ownColorThemes: NO_OWN_THEMES,
     defaultCardSize: "usual",
     keepCardsMaximized: false,
@@ -351,7 +357,10 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
       saveAppearance("theme", { theme, colorTheme: undefined });
     },
     setColorTheme: (colorTheme) => {
-      const theme = themeOf(colorTheme, get().ownColorThemes)?.base;
+      const theme =
+        colorTheme === THEME_FILE_ID
+          ? get().theme
+          : themeOf(colorTheme, get().ownColorThemes)?.base;
       if (!theme) return;
       set({ theme, colorTheme });
       saveAppearance("theme", { theme, colorTheme });

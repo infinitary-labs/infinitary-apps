@@ -167,7 +167,7 @@ export type CardView = z.infer<typeof cardViewSchema>;
 
 /** How the app looks. The default handles records written before the wash control existed. */
 export const appearanceSchema = z.strictObject({
-  /** Dark or Light; with a color theme chosen, that theme's base (docs/themes.md). */
+  /** The theme's Dark or Light base, or the fallback while following a local file (docs/themes.md). */
   theme: themeSchema,
   /**
    * The color theme laid over the base (src/shared/colorThemes.ts); missing

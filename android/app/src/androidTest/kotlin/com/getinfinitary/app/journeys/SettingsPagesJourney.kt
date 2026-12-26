@@ -360,7 +360,9 @@ class SettingsPagesJourney : TalkJourney() {
         // Every project starts at Ask me for its decision cards (the approved plan for issue #287). The arrows rest on
         // Decision cards, where the right arrow chooses Recommend defaults, then on Rigor, where it chooses Careful.
         val cards = By.res("project-decision-cards")
+        settingsReveal(cards, "the project's decision cards")
         requireThat(segment(cards, "Ask me").chosen, "Decision cards start at Ask me")
+        settingsToTop()
         fact("The arrows choose a project's decision cards and rigor") {
             keyTo(cards, KeyEvent.KEYCODE_DPAD_DOWN)
             key(KeyEvent.KEYCODE_DPAD_RIGHT)
@@ -390,7 +392,9 @@ class SettingsPagesJourney : TalkJourney() {
         pressWhenOn(By.res("project-merge-notes-info"))
         requireWordsIn(By.res("project-merge-notes-info-words"), "Off, it leaves none", whole = false)
         appearances("settings-project-merge-notes", By.res("project-merge-notes-info-words"), "what the merge notes switch does")
+        takesKeys("project-merge-notes-info-words")
         device.pressBack()
+        requireThat(waitForGone(By.res("project-merge-notes-info-words")), "Back never closed what the merge notes switch does")
         pressWhenOn(notes)
         requireSoon("Merge notes never turned off", 20_000) { device.findObject(notes)?.isChecked == false }
         keeps("projects.phone-website.mergeNotes", "false")
@@ -725,14 +729,16 @@ class SettingsPagesJourney : TalkJourney() {
         return null
     }
 
+    private fun settingsTakesKeys() = takesKeys("settings-sheet")
+
     /**
-     * Waits until one window shows Settings and holds the keys. `night` returns once the activity made again is resumed,
+     * Waits until one window shows `id` and holds the keys. `night` returns once the activity made again is resumed,
      * but the sheet is a window of its own that takes the focus a moment later, and the leaving sheet's window can still
      * show the page beside it; a key sent before then is lost.
      */
-    private fun settingsTakesKeys() {
-        requireSoon("The Settings sheet never held the keys alone", 20_000) {
-            instrumentation.uiAutomation.windows.filter { partIn(it.root, "settings-sheet") != null }.singleOrNull()?.isFocused == true
+    private fun takesKeys(id: String) {
+        requireSoon("The window showing $id never held the keys alone", 20_000) {
+            instrumentation.uiAutomation.windows.filter { partIn(it.root, id) != null }.singleOrNull()?.isFocused == true
         }
     }
 

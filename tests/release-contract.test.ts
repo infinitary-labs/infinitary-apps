@@ -174,22 +174,6 @@ describe("electron-builder configuration", () => {
     );
   });
 
-  it.each([
-    ["electron-builder.linux.yml", "linux"],
-    ["electron-builder.win.yml", "win"],
-  ])("keeps exactly the catalog's languages of Chromium's own words in %s", (file, platform) => {
-    // Issue #1127: Linux and Windows packages carried Chromium's words in every
-    // language it speaks. They keep the catalog's languages but the
-    // pseudo-languages, by Chromium's locale names, and es-419, which Chromium
-    // picks for Spanish outside Spain (docs/i18n/package-languages.md).
-    const chromium = (tag: string) =>
-      ({ en: "en-US", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW" })[tag] ?? tag;
-    const config = loadYamlFile(file) as Record<string, { electronLanguages?: string[] }>;
-    expect([...(config[platform]?.electronLanguages ?? [])].sort()).toEqual(
-      [...CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag)).map(chromium), "es-419"].sort(),
-    );
-  });
-
   it("keeps the section 4 electron fuses", () => {
     const fuses = parsed.electronFuses as Record<string, unknown>;
     expect(fuses.runAsNode).toBe(false);

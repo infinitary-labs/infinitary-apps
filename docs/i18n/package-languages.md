@@ -4,7 +4,7 @@ The Linux and Windows packages keep Chromium's own words, its `locales/*.pak` fi
 `linux.electronLanguages` in `electron-builder.linux.yml` and `win.electronLanguages` in `electron-builder.win.yml` name them by Chromium's locale names (`en-US` for `en`,
 `zh-CN` for `zh-Hans`,
 `zh-TW` for `zh-Hant`),
-and `tests/release-contract.test.ts` holds both lists to the catalog,
+and `tests/release-contract.linux.test.ts` holds both lists to the catalog,
 as it holds the Mac's (`docs/i18n.md`,
 "The macOS language list").
 Both lists also keep `es-419`, since Chromium takes a Spanish computer outside Spain to Latin American Spanish, never to `es`.

@@ -6,6 +6,8 @@ import { publishedAssetName } from "../src/core/devices/publishedBuilds";
 import { PUBLIC_RELEASE_NAMES } from "../src/core/update/releaseSource";
 import { HOMEPAGE } from "../src/core/update/tapPublication";
 import { buildDownloadUrl } from "../src/core/update/updateChannels";
+import { isPseudoLanguage } from "../src/shared/i18n/languages";
+import { CATALOG_LANGUAGES } from "../src/shared/i18n/messages.generated";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
 import { universalMinimatch } from "./helpers/universalMinimatch";
@@ -364,5 +366,23 @@ describe("the Linux packages", () => {
     );
     const newResult = runCap(newSha);
     expect(newResult.status, newResult.stderr).toBe(0);
+  });
+});
+
+describe("Chromium's languages in the Linux and Windows packages", () => {
+  it.each([
+    ["electron-builder.linux.yml", "linux"],
+    ["electron-builder.win.yml", "win"],
+  ])("keeps exactly the catalog's languages of Chromium's own words in %s", (file, platform) => {
+    // Issue #1127: Linux and Windows packages carried Chromium's words in every
+    // language it speaks. They keep the catalog's languages but the
+    // pseudo-languages, by Chromium's locale names, and es-419, which Chromium
+    // picks for Spanish outside Spain (docs/i18n/package-languages.md).
+    const chromium = (tag: string) =>
+      ({ en: "en-US", "zh-Hans": "zh-CN", "zh-Hant": "zh-TW" })[tag] ?? tag;
+    const config = loadYamlFile(file) as Record<string, { electronLanguages?: string[] }>;
+    expect([...(config[platform]?.electronLanguages ?? [])].sort()).toEqual(
+      [...CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag)).map(chromium), "es-419"].sort(),
+    );
   });
 });

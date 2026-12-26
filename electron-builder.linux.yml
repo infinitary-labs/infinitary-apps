@@ -42,9 +42,10 @@ linux:
   asarUnpack:
     - node_modules/@koromix/koffi-linux-*/**
   # Chromium's own words for the languages the app speaks, by Chromium's
-  # locale names (docs/i18n/package-languages.md); tests/release-contract.test.ts
-  # holds the list to the catalog. Chromium takes a Spanish computer outside
-  # Spain to es-419, never to es, so es-419 stays too.
+  # locale names (docs/i18n/package-languages.md);
+  # tests/release-contract.linux.test.ts holds the list to the catalog.
+  # Chromium takes a Spanish computer outside Spain to es-419, never to es,
+  # so es-419 stays too.
   electronLanguages:
     - en-US
     - ar

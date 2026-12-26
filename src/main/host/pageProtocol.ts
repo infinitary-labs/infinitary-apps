@@ -888,7 +888,7 @@ export async function withinCapture<T>(action: (signal: AbortSignal) => Promise<
 
 /**
  * A picture taken from the page's picture stream rather than the browser's
- * screenshot, which Chrome on Linux never answers for a minimized window
+ * screenshot, which Chrome on Windows leaves unanswered every other time
  * (docs/task-browser.md, "Installed browser engines"). The visible page is
  * one frame; an element is cut from one; a whole page is scrolled to its
  * top, laid out at its picture's size for one frame, then put back at its

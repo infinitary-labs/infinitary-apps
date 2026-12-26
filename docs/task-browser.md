@@ -1469,6 +1469,10 @@ It uses its installed browser identity and does not suppress its automation indi
   So Chrome starts on Chromium's windowless platform (`--ozone-platform=headless`),
   with no `DISPLAY` or `WAYLAND_DISPLAY` in its environment,
   since its graphics libraries would otherwise still connect to the desktop.
+  Its pages are never minimized,
+  as they are on other computers:
+  there Chrome draws a minimized page's first frame only sometimes,
+  and without one it loses a press and answers no picture.
   Sites read a 1920 by 1080 screen (`--ozone-override-screen-size`),
   and WebGL draws on the computer's graphics card through EGL (`--use-angle=gl-egl`),
   since Chrome otherwise reaches the card through the desktop.
@@ -1487,10 +1491,9 @@ It uses its installed browser identity and does not suppress its automation indi
   On a Mac it uses a stand-in keychain (`--use-mock-keychain`), so Chrome's own stored passwords and keys never reach the person's keychain; the system's passkeys are still offered, as "A passkey request" says.
 - Chrome drops a pointer event that reaches a new document before its first frame, so a click, hover or drag waits up to a second for the page to draw (`pageDrawn`).
 - The page is sized, never the installed browser's window, whose own bars take room of their own.
-  On Linux,
-  Chrome never answers its own screenshot of a window that is not shown,
-  and on Windows it leaves a fresh page's first screenshot unanswered and then every other one (#540),
-  so on both a picture comes from the page's picture stream instead,
+  On Windows,
+  Chrome leaves a fresh page's first screenshot unanswered and then every other one (#540),
+  so there and on Linux a picture comes from the page's picture stream instead,
   and on Windows the window stays minimized (`streamCapture` in `src/main/host/pageProtocol.ts`);
   a Mac's Chrome answers its own screenshot.
   A picture of the visible page is one PNG frame of the stream, drawn after the page's last change, and a picture of an element is cut from one (`src/main/host/pngCrop.ts`).

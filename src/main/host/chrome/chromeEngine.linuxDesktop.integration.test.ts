@@ -166,6 +166,8 @@ for (const browser of ["chrome", "edge"] as const satisfies readonly InstalledBr
         expect(recorded.dialogs).toEqual(["confirm: Go on?"]);
         expect(await page.capture({ fullPage: false })).toMatchObject({ width: 1280, height: 800 });
         expect(reached).toEqual([]);
+        // Chrome may never draw a minimized page's first frame here, and without it loses a press.
+        for (const opened of running.pages()) expect(await opened.windowState()).toBe("normal");
         // With no window, a passkey's prompt has nowhere to show: the core reads this and ends the request.
         expect(page.showWindow).toBeUndefined();
         // A site reads an ordinary screen, not the 1 by 1 of a browser with no desktop.

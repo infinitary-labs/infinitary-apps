@@ -857,6 +857,10 @@ The managed set is data (`MANAGED_FILES`): Step 3 adds the app-owned skills unde
 **The compiler** (`src/core/personal/compiler.ts`) is where coherence is enforced, at admission rather than display (design section 6, layer 3).
 It transpiles the entry and every local file it reaches with `typescript` at runtime (now a runtime dependency) and walks the emitted imports on the AST: a panel may import `react`, `react/jsx-runtime`, `react/jsx-dev-runtime`, `@infinitary/ui`, and files inside its own directory; a server module `node:*` built-ins and local files; either `@infinitary/contracts` type-only (the transpile elides it; one that survives was a value use and is refused).
 Anything else - an npm package, a `..` or a symlink that leaves the directory, a dynamic `import()`, a re-export of a host module, a syntax error - is a `PersonalCompileError` naming the file as `<id>/<relative>` and the import.
+The service keeps what TypeScript made of each panel's files for as long as the panel is loaded (`ParsedFiles`),
+so a rescan parses only the files whose text changed;
+it still reads every file and looks up where each import leads,
+since a new file can take over an import whose own file is unchanged.
 Output is content-addressed, `userData/cache/personal/<id>/<hash>/<relative>.mjs`: identical sources are the same version; any edit is a fresh one, which IS the hot reload - a new frame for the panel, and the cache bust for the core's `import()` of `server.mjs`.
 Each compile checks every file of its version there and writes any that is missing or not whole, so one cut short by a full disk or an ended app is finished by the next.
 

@@ -745,6 +745,7 @@
         "!src/core/personal/personalExtensionsKeptFiles.test.ts",
         "!src/core/personal/personalExtensions.stop.bounded.test.ts",
         "!src/core/personal/personalExtensions.twoBuilds.test.ts",
+        "!src/core/personal/personalExtensions.recompile.test.ts",
         "!src/core/personal/sequencesSkill.test.ts",
         "!src/core/personal/workspace.test.ts",
         "!src/core/pi/personalizeTool.test.ts",

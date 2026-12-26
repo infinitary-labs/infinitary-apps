@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
@@ -62,7 +62,11 @@ import { pressKey, pressWindowKey, untilFocused } from "./windowKeys";
 
 const STAND_IN = join(process.cwd(), "tests", "helpers", "mcpStandIn.ts");
 const PANEL = "club-desk";
-const EVIDENCE = process.env.INFINITARY_TASK_EVIDENCE_DIR;
+let EVIDENCE = "";
+test.beforeEach(() => {
+  EVIDENCE = test.info().outputPath("evidence");
+  mkdirSync(EVIDENCE, { recursive: true });
+});
 
 let launched: LaunchedApp | undefined;
 test.afterEach(async () => {

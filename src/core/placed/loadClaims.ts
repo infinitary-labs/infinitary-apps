@@ -95,17 +95,23 @@ export type LoadClaimHost = {
     ending?: LoadEnding,
     moving?: ReadonlySet<string>,
   ) => void;
+  /** Takes the holds `stays` refuses out of the line, draining one that follows a control group of its own (`LoadLine.settle`). */
+  settle: (stays: (held: Held) => boolean) => void;
   journal: (entry: Omit<LoadJournalEntry, "at">) => void;
   admit: () => void;
   watch: () => void;
   snapshot: () => LoadSnapshot;
   runOf: (id: string) => LoadRun;
   rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
+  /** A process table read now, never the sampler's last. */
+  freshRows: () => Promise<ProcessReading[] | null>;
   most: () => number | undefined;
   empty: () => LoadDemand | undefined;
   /** Whether this computer's System resource scheduler is on (`LoadLine` option `scheduler`). */
   scheduled: () => boolean;
   jobs: () => LoadJobs | undefined;
+  /** Whether the line follows the control groups its runs move into (`CgroupFollow.on`). */
+  followsCgroups: () => boolean;
   keptPlace: (
     taskId: string,
     demand: LoadDemand,
@@ -218,8 +224,26 @@ export class LoadClaims {
       throw new Error("The run has no process identity.");
     // Before the table read, so an unreadable table cannot keep the wrapper waiting.
     if (!input.parent) this.refuseLeaving(taskId, input.pid);
-    const rows = await this.host.rowsFor(input.pid);
+    let rows = await this.host.rowsFor(input.pid);
     this.host.check();
+    // A sampled table may not have read a new wrapper's control group (`Held.home`):
+    // a fresh table then answers for the whole claim, since its caller may have changed too.
+    const sampled = rows?.find((row) => row.pid === input.pid);
+    if (
+      sampled &&
+      sampled.cgroup === undefined &&
+      !input.parent &&
+      this.host.followsCgroups() &&
+      !this.host.held().some((held) => held.pid === sampled.pid && held.started === sampled.started)
+    ) {
+      rows = await this.host.freshRows();
+      this.host.check();
+      // Another program took the number since the sampled table: the request may be the
+      // earlier one's, so nothing is held, and a living wrapper asks again at the next reading.
+      const fresh = rows?.find((row) => row.pid === input.pid);
+      if (fresh && fresh.started !== sampled.started)
+        return { answer: { state: "waiting", ahead: 0, reason: "unavailable" }, verified: false };
+    }
     // A Windows leader's group is set below in the sampler's shared table too,
     // which is what the job it now leads makes true for later readings.
     const row = rows?.find((row) => row.pid === input.pid);
@@ -259,7 +283,7 @@ export class LoadClaims {
       const parent = this.host
         .held()
         .find((held) => held.id === input.parent && held.taskId === taskId);
-      if (parent?.state !== "running" || row.group !== parent.pid)
+      if (parent?.state !== "running" || parent.drain || row.group !== parent.pid)
         throw new Error("The inherited hold does not belong to this running process group.");
       if (demand.cpu > parent.demand.cpu || demand.memoryBytes > parent.demand.memoryBytes) {
         // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
@@ -332,6 +356,8 @@ export class LoadClaims {
       this.host.uncollected.delete(existing.id);
     } else {
       const place = this.host.keptPlace(taskId, demand);
+      // The wrapper waits and its program has not started, so its control group is its caller's.
+      const home = !input.parent && this.host.followsCgroups() ? row.cgroup : undefined;
       const held: Held = {
         id: randomUUID(),
         taskId,
@@ -342,8 +368,13 @@ export class LoadClaims {
         ...(caller ? { caller } : {}),
         joined: place?.joined ?? this.host.wallNow(),
         ...(owners ? { owned: true as const } : {}),
+        ...(home ? { home } : {}),
       };
-      const others = this.host.held().filter((held) => held.pid !== row.pid);
+      // A wrapper leading a group on the number proves an earlier hold's group ended:
+      // it leaves as at its end, so one following a control group of its own drains.
+      this.host.settle((held) => held.pid !== row.pid || held.drain !== undefined);
+      // A draining hold's group has ended, so this wrapper may have taken its number.
+      const others = this.host.held().filter((held) => held.pid !== row.pid || held.drain);
       // A kept place rejoins ahead of every run that joined after it.
       const at =
         place?.joined === undefined
@@ -371,7 +402,9 @@ export class LoadClaims {
     }
     this.host.admit();
     this.host.watch();
-    const held = this.host.held().find((held) => held.taskId === taskId && held.pid === row.pid);
+    const held = this.host
+      .held()
+      .find((held) => held.taskId === taskId && held.pid === row.pid && !held.drain);
     if (!held) throw new Error("The requesting process group has ended.");
     this.host.asked.set(held.id, asked);
     const answer = this.host.runOf(held.id);

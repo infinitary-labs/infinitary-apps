@@ -66,6 +66,14 @@ export type ResourceSamplerOptions = {
     window?: ProcessWindow,
     cpuWindow?: CpuWindow,
   ) => void;
+  /**
+   * Each process pass of a reading as it returns, before the rest of the
+   * reading (`LoadLine.passed`): what a pass shows of a run's work must not
+   * wait on the memory read or attribution after it.
+   */
+  passed?: (pass: ProcessPass) => void;
+  /** Each process pass of a reading as it begins, so `passed` tells when it returns (`LoadLine.passing`). */
+  passing?: () => void;
   /** Each disk reading, full or disk-only, for the heavy-run line's disk hold (`LoadLine.observeDisk`). */
   diskObserved?: (disk: LineDisk) => void;
 };
@@ -337,7 +345,9 @@ export class ResourceSampler {
       this.baseline = undefined;
       const elapsed = previous ? now() - previous.at : -1;
       const reuse = previous && elapsed >= 0 && elapsed <= RESOURCE_MAX_SAMPLE_MS;
+      if (!reuse && readProcess) this.options.passing?.();
       const firstPass = reuse ? previous.processes : readProcess ? await readProcess() : undefined;
+      if (firstPass && !reuse) this.options.passed?.(firstPass);
       const firstProcesses = firstPass?.rows ?? null;
       if (firstProcesses)
         this.attribution.owners(firstProcesses, processRoots.read(), processRoots.readGroups());
@@ -356,7 +366,9 @@ export class ResourceSampler {
         return unknown("interrupted");
       if (first.length === 0 || first.length !== last.length || last.length > 65_536)
         return unknown("interrupted");
+      if (readProcess) this.options.passing?.();
       const lastPass = readProcess ? await readProcess() : undefined;
+      if (lastPass) this.options.passed?.(lastPass);
       const lastProcesses = lastPass?.rows ?? null;
       this.lastProcesses = lastProcesses;
       this.baseline = { cpus: last, at, processes: lastPass };

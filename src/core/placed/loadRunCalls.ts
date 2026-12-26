@@ -4,7 +4,7 @@ import { z } from "zod";
 import { hostPlatform } from "../platform";
 import { appGroupsOf, type GroupOwners, NOT_SIGNALLED, neverATasks } from "./groupOwners";
 import type { ProcessReading } from "./processResources";
-import { readReceiptProcess } from "./processResources";
+import { readProcessPass, readReceiptProcess } from "./processResources";
 import { isWindowsBirth } from "./windowsProcesses";
 
 export const heldSchema = z.object({
@@ -33,6 +33,25 @@ export const heldSchema = z.object({
    * Saved, since after a restart nothing the app keeps leads to a group that lived through it.
    */
   owned: z.literal(true).optional(),
+  /**
+   * The Linux control group the wrapper asked from, which its caller shares.
+   * Additive: a hold saved without it follows no control group.
+   */
+  home: z.string().startsWith("/").optional(),
+  /**
+   * The control groups the run's processes were read in other than `home`: the
+   * run moved there, as into a transient scope, and a process it leaves there is
+   * out of its process group's reach. Saved so a restart still waits for them.
+   */
+  cgroups: z.array(z.string().startsWith("/")).optional(),
+  /**
+   * The run's group has ended, cancelled by its task or otherwise, while one of
+   * `cgroups` still holds a process or cannot be read: the hold keeps its memory
+   * claim until each reads empty. Its group's number may be another group's by now.
+   */
+  drain: z.enum(["cancelled", "ended"]).optional(),
+  /** A draining run whose cancel found its program still running (`LoadPeak.cancelled`). */
+  stopped: z.literal(true).optional(),
 });
 export type Held = z.infer<typeof heldSchema>;
 
@@ -63,6 +82,29 @@ export const CANCELLED_GONE = {
  * answers its peak so far once this passes.
  */
 export const PEAK_WAIT_MS = 5_000;
+
+/**
+ * A process table and when its pass began, which for the shared reader may be
+ * after the caller asked (`SharedPass`), on the line's clock.
+ */
+export type TableRead = { rows: ProcessReading[] | null; began: number };
+
+/**
+ * A process table and when its pass began: the shared reader's pass may begin
+ * after the caller asked at `asked`, even after a check found a group's end.
+ * A stand-in answering rows alone began its pass as asked.
+ */
+export async function readTable(
+  standIn: (() => Promise<ProcessReading[] | null | TableRead>) | undefined,
+  asked: number,
+): Promise<TableRead> {
+  if (!standIn) {
+    const { rows, began } = await readProcessPass();
+    return { rows, began };
+  }
+  const answer = await standIn();
+  return answer === null || Array.isArray(answer) ? { rows: answer, began: asked } : answer;
+}
 
 export type LoadReceipt = { hold: string; pid: number; payload: number; started: string };
 type Launch = NonNullable<Held["launch"]>;
@@ -104,6 +146,11 @@ export type LoadCancel = {
   id: string;
   state: "waiting" | "running";
   signal: "TERM" | "KILL" | "none";
+  /**
+   * The control groups of the run's own that still hold a process or cannot be
+   * read: the run stays in the line with its memory claim until they read empty.
+   */
+  kept?: string[];
 };
 /**
  * What a run's wrapper prints when its program ends: the declaration beside the
@@ -121,6 +168,8 @@ export type LoadPeak = {
   readings: number;
   ended: boolean;
   cancelled?: true;
+  /** Set when the run's group has ended and it stays for these control groups (`LoadCancel.kept`). */
+  kept?: string[];
 };
 
 /**
@@ -145,8 +194,40 @@ export type LoadRunHost = {
   now: () => number;
   held: () => Held[];
   commit: (next: Held[], why?: string, keep?: boolean, ending?: LoadEnding) => void;
-  processes: () => Promise<ProcessReading[] | null>;
-  rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
+  /**
+   * Takes the holds `stays` refuses out of the line, except a started run that
+   * follows a control group of its own, which stays, marked draining, until a
+   * later control-group read finds each empty.
+   */
+  settle: (stays: (held: Held) => boolean, why?: string, keep?: boolean) => void;
+  /** The control groups a draining hold keeps its claim for; none for any other hold (`CgroupFollow.keptFor`). */
+  keptFor: (held: Held) => string[];
+  /** Resolves once a read begun after the hold's group ended has answered (`CgroupFollow.answeredFor`). */
+  answeredFor: (id: string) => Promise<void>;
+  /** Resolves once a process table may tell that the run's group ended (`LoadTables.told`). */
+  tableTold: (held: Held) => Promise<void>;
+  /**
+   * Records the control groups of the hold's own that its group's processes in
+   * `rows`, a table whose pass began at `began`, are in (`RunMembers.direct`).
+   */
+  adopt: (rows: readonly ProcessReading[], held: Held, began: number) => void;
+  /**
+   * Whether a check has found the hold's group number gone: the run's group
+   * has ended, so the number can only be another group's (`LoadTables.goneAt`).
+   */
+  endFound: (held: Held) => boolean;
+  /**
+   * Resolves once the resource sampler's process pass under way has returned,
+   * since it may show the run's work in a control group of its own (`LoadTables.passReturned`).
+   */
+  passReturned: (held: Held) => Promise<void>;
+  /** A process table of its own (`readTable`). */
+  processes: () => Promise<TableRead>;
+  /**
+   * The sampler's table, marked `sampled`, when it is fresh and lists the
+   * caller; otherwise a table of its own (`LoadLine.rowsFor`).
+   */
+  rowsFor: (pid: number) => Promise<TableRead & { sampled: boolean }>;
   /** Whether the hold's group still exists, as far as the line may ask (`LoadLine.groupLives`). */
   groupLives: (held: Held) => boolean;
   owners: GroupOwners | undefined;
@@ -162,6 +243,9 @@ export type LoadRunHost = {
     until: number;
   })[];
 };
+
+/** Whether a group is the run's own (`LoadRunCalls.ownership`). */
+type Ownership = "ours" | "other" | "unknown";
 
 export class LoadRunCalls {
   constructor(private readonly host: LoadRunHost) {}
@@ -183,7 +267,7 @@ export class LoadRunCalls {
       throw new Error(
         `This task has no run ${hold} in this computer's line; nothing was stopped. Run infinitary-load-axi to list this task's runs.`,
       );
-    const rows = await this.host.processes();
+    const { rows, began } = await this.host.processes();
     this.host.check();
     if (rows === null)
       // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
@@ -195,22 +279,40 @@ export class LoadRunCalls {
       !shownTheTasks(held, this.host.owners)
     )
       throw new Error(NOT_SIGNALLED);
-    const leader = rows.find((row) => row.pid === held.pid);
-    const members = rows.filter((row) => row.group === held.pid);
-    // The leader's birth is the group's identity: a reused number is another program's.
-    // A group of exited processes alone has already ended (`noneLiving`, #1139).
-    const same =
-      !(members.length && members.every((row) => row.exited === true)) &&
-      (leader ? leader.started === held.started : members.length > 0 || this.host.groupLives(held));
     const current = find();
     if (!current) throw new Error(`The run ${hold} has already ended; nothing was stopped.`);
+    // A draining hold's group has ended, as has one whose number a check found gone,
+    // however early the table began: its number can only be another group's, though
+    // the table may still show the run's own processes (`RunMembers.direct`).
+    // Asked again before each signal, since the group may end at any await.
+    const ownership = (
+      table: readonly ProcessReading[] | null,
+      at: number,
+      known?: ReadonlySet<string>,
+    ): Ownership => {
+      const now = find();
+      if (!now || now.drain) return "other";
+      const found = this.host.endFound(now);
+      const who = found ? "other" : this.ownership(now, table, known);
+      // Before the signal: a process the signal ends takes its control group's name with it.
+      if ((found || who !== "other") && table) this.host.adopt(table, now, at);
+      return who;
+    };
+    const same = ownership(rows, began) !== "other";
+    // A started run whose group a check or this table found ended ended on its own.
+    const natural = current.state === "running" && !same;
+    // The group's processes as this verified table lists them, by number and birth.
+    const known = new Set(
+      rows.filter((row) => row.group === held.pid).map((row) => `${row.pid}:${row.started}`),
+    );
     const state = current.state;
     let signal: LoadCancel["signal"] = "none";
     // The group leader is the supervisor, or on Windows the wrapper, that waits
     // for the program, so a living leader means the cancel ends a running program.
+    const leader = rows.find((row) => row.pid === held.pid);
     const running =
-      state === "running" && leader?.started === held.started && leader.exited !== true;
-    this.host.cancelling.set(hold, running);
+      same && state === "running" && leader?.started === held.started && leader.exited !== true;
+    if (!natural) this.host.cancelling.set(hold, running);
     // A held claim from the ended wrapper may wake on a table read before the
     // signal and would join the line again, as a caller-ended group's would;
     // on Windows a waiting wrapper outlives the termination and reads this refusal.
@@ -229,29 +331,40 @@ export class LoadRunCalls {
         const stop = this.host.stopGroup();
         if (await this.sent(stop, held.pid, "SIGTERM")) {
           signal = "TERM";
-          if (
-            !(await this.ended(held, CANCEL_GRACE_MS)) &&
-            (await this.sent(stop, held.pid, "SIGKILL"))
-          ) {
-            signal = "KILL";
-            if (!(await this.ended(held, CANCEL_KILL_MS)))
+          if (!(await this.ended(held, CANCEL_GRACE_MS))) {
+            const fresh = await this.host.processes();
+            this.host.check();
+            // The kill goes only to a group a fresh table shows is still this run's.
+            const who = ownership(fresh.rows, fresh.began, known);
+            if (who === "unknown")
               // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
               throw new Error(
-                `The run ${hold} took a kill signal and its group has not ended yet; run infinitary-load-axi again to see whether it left the line.`,
+                `The run ${hold} took a termination signal, and its group could not be checked again, so it took no kill signal and stays in this computer's line; run infinitary-load-axi cancel ${hold} again.`,
               );
+            if (who === "ours" && (await this.sent(stop, held.pid, "SIGKILL"))) {
+              signal = "KILL";
+              if (!(await this.ended(held, CANCEL_KILL_MS)))
+                // i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+                throw new Error(
+                  `The run ${hold} took a kill signal and its group has not ended yet; run infinitary-load-axi again to see whether it left the line.`,
+                );
+            }
           }
         }
       }
+      const ending = find();
+      // A pass begun before the group ended may show its work's first control group.
+      if (ending && !ending.drain) await this.host.passReturned(ending);
+      this.host.check();
       if (find())
-        this.host.commit(
-          this.host.held().filter((each) => each.id !== hold),
-          CANCELLED_WHY,
-          false,
-        );
+        this.host.settle((each) => each.id !== hold, natural ? undefined : CANCELLED_WHY, false);
     } finally {
       this.host.cancelling.delete(hold);
     }
-    return { id: hold, state, signal };
+    await this.reconciled(hold);
+    const left = find();
+    const kept = left ? this.host.keptFor(left) : [];
+    return { id: hold, state, signal, ...(kept.length ? { kept } : {}) };
   }
 
   /**
@@ -261,7 +374,8 @@ export class LoadRunCalls {
    */
   async peak(taskId: string, caller: number): Promise<LoadPeak> {
     this.host.check();
-    const rows = await this.host.rowsFor(caller);
+    const table = await this.host.rowsFor(caller);
+    const rows = table.rows;
     this.host.check();
     // The wrapper asks while it lives, so its birth stamp tells its run from an
     // earlier one whose caller had the same number; an unreadable table cannot.
@@ -272,19 +386,35 @@ export class LoadRunCalls {
       .held()
       .find((held) => held.taskId === taskId && held.state === "running" && asked(held.caller));
     if (held) {
-      const gone = await this.ended(held, PEAK_WAIT_MS);
+      // Before the wait: a process that ends meanwhile takes its control group's name with it.
+      // The sampler's table was taken as it arrived; taking it again could undo a later read.
+      const found = this.host.endFound(held);
+      const own = table.sampled ? null : rows;
+      if (!held.drain && own && (found || this.ownership(held, own) === "ours"))
+        this.host.adopt(own, held, table.began);
+      const gone = held.drain !== undefined || found || (await this.ended(held, PEAK_WAIT_MS));
       this.host.check();
-      if (gone && this.host.held().some((each) => each.id === held.id))
-        this.host.commit(this.host.held().filter((each) => each.id !== held.id));
+      const now = this.host.held().find((each) => each.id === held.id);
+      // A table under way may show the run's work in a control group of its own.
+      if (gone && now && !now.drain) await this.host.tableTold(now);
+      this.host.check();
+      if (gone && this.host.held().some((each) => each.id === held.id && !each.drain))
+        this.host.settle((each) => each.id !== held.id);
+      await this.reconciled(held.id);
       const current = this.host.held().find((each) => each.id === held.id);
-      if (current)
+      if (current) {
+        const kept = this.host.keptFor(current);
         return {
           id: current.id,
           demand: current.demand,
           ...this.peakOf(current),
           ended: false,
-          ...(this.host.cancelling.get(current.id) ? { cancelled: true as const } : {}),
+          ...(this.host.cancelling.get(current.id) || current.stopped
+            ? { cancelled: true as const }
+            : {}),
+          ...(kept.length ? { kept } : {}),
         };
+      }
     }
     const now = this.host.now();
     const run = this.host
@@ -307,6 +437,48 @@ export class LoadRunCalls {
       ended: true,
       ...(run.cancelled ? { cancelled: true as const } : {}),
     };
+  }
+
+  /**
+   * Whether the table lists the hold's group as the one it registered: the
+   * leader's birth is the group's identity, so a reused number is another
+   * program's, and a group of exited processes alone has already ended
+   * (`noneLiving`, #1139). A group that exists with neither its leader nor a
+   * process in the table, or an unreadable table, is `unknown`: the termination
+   * signal may go to it, as before, but never the kill. Without its leader, a
+   * group whose number another group may have taken since `known` was read is
+   * the run's only through a process `known` lists, by number and birth.
+   */
+  private ownership(
+    held: Held,
+    rows: readonly ProcessReading[] | null,
+    known?: ReadonlySet<string>,
+  ): Ownership {
+    if (!rows) return "unknown";
+    const leader = rows.find((row) => row.pid === held.pid);
+    const living = rows.filter((row) => row.group === held.pid && !row.exited);
+    if (!living.length && rows.some((row) => row.group === held.pid)) return "other";
+    if (leader) return leader.started === held.started ? "ours" : "other";
+    if (living.length && (!known || living.some((row) => known.has(`${row.pid}:${row.started}`))))
+      return "ours";
+    return living.length || this.host.groupLives(held) ? "unknown" : "other";
+  }
+
+  /**
+   * A draining run's answer waits, up to `PEAK_WAIT_MS`, for a read begun after
+   * its group ended to answer for it; any other run's answer waits on no read.
+   */
+  private async reconciled(id: string): Promise<void> {
+    if (!this.host.held().find((held) => held.id === id)?.drain) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      this.host.answeredFor(id),
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, PEAK_WAIT_MS);
+      }),
+    ]);
+    clearTimeout(timer);
+    this.host.check();
   }
 
   private peakOf(held: Held): Pick<LoadPeak, "peakBytes" | "peakFootprint" | "readings"> {
@@ -346,7 +518,7 @@ export class LoadRunCalls {
    */
   private async noneLiving(group: number): Promise<boolean> {
     if (hostPlatform() === "win32") return false;
-    const rows = await this.host.processes();
+    const { rows } = await this.host.processes();
     return rows?.every((row) => row.group !== group || row.exited === true) ?? false;
   }
 
@@ -405,7 +577,7 @@ export class LoadRunCalls {
       !input.started
     )
       throw new Error("The launch has no process identity.");
-    const rows = await this.host.processes();
+    const { rows } = await this.host.processes();
     const utc = input.started.startsWith("utc:");
     const payload = utc
       ? await readReceiptProcess(input.payload)

@@ -9330,6 +9330,13 @@
 "taskKeptTemp" = "arquivos temporários mantidos à parte até %2$@, %1$@";
 "taskKeptTempForever" = "arquivos temporários mantidos à parte até você removê-los, %1$@";
 "taskLeftoversEvidence" = "a pasta de evidências, %1$@";
+"taskLetGoEnded" = "o app encerrou o que os comandos dela deixaram rodando: %1$@";
+"taskLetGoEndedNotEnded" = "o app encerrou o que os comandos dela deixaram rodando: %1$@; não conseguiu encerrar %2$@";
+"taskLetGoFoldersInUse" = "as pastas dela ainda estão em uso por %1$@";
+"taskLetGoFoldersUnchecked" = "o app não conseguiu verificar o que usa as pastas dela";
+"taskLetGoLine" = "Enquanto o tripulante dela espera, %1$@.";
+"taskLetGoLineAnd" = "Enquanto o tripulante dela espera, %2$@; %1$@.";
+"taskLetGoNotEnded" = "o app não conseguiu encerrar o que os comandos dela deixaram rodando: %1$@";
 "taskMarkersAdded" = "Marcadores adicionados a esta tarefa: %1$@.";
 "taskMarkersRemoved" = "Marcadores tirados desta tarefa: %1$@.";
 "taskMoveCrashHeld" = "O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.";

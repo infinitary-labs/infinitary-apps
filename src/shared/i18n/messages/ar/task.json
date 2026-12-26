@@ -229,6 +229,13 @@
     "many": "{count} شيئًا تركه فرد الطاقم، {size}",
     "other": "{count} شيء تركه فرد الطاقم، {size}"
   },
+  "taskLetGoEnded": "أنهى التطبيق ما تركته أوامرها قيد التشغيل: {programs}",
+  "taskLetGoEndedNotEnded": "أنهى التطبيق ما تركته أوامرها قيد التشغيل: {ended}؛ وتعذّر عليه إنهاء {survived}",
+  "taskLetGoFoldersInUse": "لا تزال مجلداتها قيد الاستخدام: {programs}",
+  "taskLetGoFoldersUnchecked": "تعذّر على التطبيق التحقق مما يستخدم مجلداتها",
+  "taskLetGoLine": "بينما ينتظر فرد طاقمها، {what}.",
+  "taskLetGoLineAnd": "بينما ينتظر فرد طاقمها، {what}؛ {folders}.",
+  "taskLetGoNotEnded": "تعذّر على التطبيق إنهاء ما تركته أوامرها قيد التشغيل: {programs}",
   "taskMarkersAdded": "أُضيفت علامات إلى هذه المهمة: {markers}.",
   "taskMarkersRemoved": "أُزيلت علامات عن هذه المهمة: {markers}.",
   "taskMoveCrashHeld": "توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.",

@@ -9330,6 +9330,13 @@
 "taskKeptTemp" = "pliki tymczasowe przechowywane osobno do %2$@, %1$@";
 "taskKeptTempForever" = "pliki tymczasowe przechowywane osobno, dopóki ich nie usuniesz, %1$@";
 "taskLeftoversEvidence" = "folder dowodów, %1$@";
+"taskLetGoEnded" = "aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: %1$@";
+"taskLetGoEndedNotEnded" = "aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: %1$@; nie mogła zakończyć programów: %2$@";
+"taskLetGoFoldersInUse" = "jego foldery są nadal używane przez programy: %1$@";
+"taskLetGoFoldersUnchecked" = "aplikacja nie mogła sprawdzić, co używa jego folderów";
+"taskLetGoLine" = "Gdy jego członek załogi czeka, %1$@.";
+"taskLetGoLineAnd" = "Gdy jego członek załogi czeka, %2$@; %1$@.";
+"taskLetGoNotEnded" = "aplikacja nie mogła zakończyć programów, które jego polecenia pozostawiły uruchomione: %1$@";
 "taskMarkersAdded" = "Znaczniki dodane do tego zadania: %1$@.";
 "taskMarkersRemoved" = "Znaczniki zdjęte z tego zadania: %1$@.";
 "taskMoveCrashHeld" = "Aplikacja dwukrotnie nieoczekiwanie przestała działać podczas jego tury, więc o dalszym ciągu decyduje twój pierwszy oficer.";

@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { once } from "node:events";
 import {
   chmodSync,
   existsSync,
@@ -11,18 +12,33 @@ import {
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { englishOf, type Said } from "@shared/i18n/said";
-import { LEFTOVERS_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
+import { LEFTOVERS_DATA_KEY, LET_GO_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
 import { describe, expect, it, vi } from "vitest";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
+import {
+  commandShell,
+  killIfRunning,
+  leftBy,
+  leftIn,
+  pidOf,
+} from "../../../tests/helpers/finishedCommands";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PlacedTasks } from "../helper/placedTasks";
+import { IDLE_CLIENT_MS } from "../orchestrator/crewSessions";
 import { readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
+import {
+  claimShellGroup,
+  keepStoppedGroup,
+  ShellGroups,
+  shellGroupsOf,
+} from "../placed/shellGroups";
 import type { TaskRecord } from "../storage/taskRecords";
 import { KeptRunning, runKeptJobHere } from "./keptRunning";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE, keepLeftovers } from "./leftBehind";
 import { LeftoverPrograms, leftBehindHere, placedLeftovers } from "./leftoverPrograms";
 import { legacyStateOf } from "./seedTask";
+import type { TaskService } from "./taskService";
 import { readStops, taskStopsCommand } from "./taskStops";
 import { TEMP_DIR_NAME } from "./taskTemp";
 
@@ -43,6 +59,8 @@ vi.setConfig({ testTimeout: 10_000 });
  * failing at its window with what it saw.
  */
 const WAIT = { timeout: 5_000, interval: 100 };
+/** A let-go reads every program's open files once, which a busy Mac takes seconds over. */
+const LONG_WAIT = { timeout: 20_000, interval: 200 };
 const READ = { encoding: "utf8" as const, timeout: 2_000 };
 
 async function stateOf(pid: number): Promise<string> {
@@ -933,5 +951,222 @@ describe("a job the captain asked to keep", () => {
         task: "task-merged",
       }),
     ]);
+  });
+});
+
+/**
+ * The ask on the defect where a finished command left 40 programs running
+ * (`commandShell`): "make sure a finished run can never leave processes
+ * behind again". What a task's commands leave in their own process groups
+ * ends when its run ends, wherever the program works now.
+ */
+describe.skipIf(process.platform === "win32")("what a task's commands left running", () => {
+  /** A command of the task's, named to the app as the crew shell names it, and another shell's, in `cwd`. */
+  async function leftRunning(groups: ShellGroups, taskId: string, cwd: string, left: number[]) {
+    const command = commandShell(cwd);
+    expect(await claimShellGroup(groups, taskId, pidOf(command))).toBe(true);
+    const other = commandShell(cwd);
+    await Promise.all([once(command, "exit"), once(other, "exit")]);
+    const leftover = await leftBy(pidOf(command));
+    left.push(leftover);
+    const outsider = await leftBy(pidOf(other));
+    left.push(outsider);
+    return { command: pidOf(command), leftover, other: pidOf(other), outsider };
+  }
+
+  /** A Claude crewmate's task here whose turn ended, waiting, with its temporary folder made. */
+  async function waitingClaudeTask(title: string) {
+    const CLAUDE_ID = "0f3a2c1e-5b6d-4e7f-8a9b-0c1d2e3f4a5b";
+    const crewmate = fakeCrewmate({
+      sessionId: CLAUDE_ID,
+      resume: { backend: "claude", sessionId: CLAUDE_ID },
+    });
+    let sweeps: LeftoverPrograms | undefined;
+    const harness = setup(crewmate, {
+      alsoServes: ["claude"],
+      bind: async (accountId) => ({ backend: "claude", accountId: accountId ?? "acct" }),
+      leftovers: {
+        begin: (taskId, after) => sweeps?.begin(taskId, after) ?? Promise.resolve(),
+        settled: (taskId) => sweeps?.settled(taskId) ?? Promise.resolve(),
+        letGo: (taskId) => sweeps?.letGo(taskId) ?? Promise.resolve(),
+      },
+    });
+    const { supervisor, tasks, paths } = harness;
+    const groups = shellGroupsOf(tasks);
+    sweeps = new LeftoverPrograms({
+      crewmatesDir: paths.crewmatesDir,
+      tasks,
+      graceMs: 2000,
+      shellGroups: groups,
+    });
+    const { taskId } = await supervisor.intake.commission({ title, intent: intentOf(title) });
+    await vi.waitFor(() => expect(crewmate.prompts.length).toBeGreaterThan(0), WAIT);
+    crewmate.emit({ type: "turn_end", taskId });
+    crewmate.finishPrompt();
+    await vi.waitFor(() => expect(legacyStateOf(tasks.get(taskId))).toBe("idle"), WAIT);
+    const temp = join(paths.crewmatesDir, taskId, TEMP_DIR_NAME);
+    mkdirSync(temp, { recursive: true });
+    return { crewmate, supervisor, tasks, groups, sweeps, taskId, temp };
+  }
+
+  /** The timeline line the let-go wrote, once it has. */
+  function letGoLineOf(tasks: Pick<TaskService, "timeline">, taskId: string) {
+    return vi.waitFor(() => {
+      const found = tasks
+        .timeline(taskId)
+        .find((event) => event.data && LET_GO_DATA_KEY in event.data);
+      if (!found) throw new Error("no let-go line yet");
+      return found;
+    }, LONG_WAIT);
+  }
+
+  it("ends once a waiting crewmate's client here lets go", async () => {
+    const { crewmate, supervisor, tasks, groups, taskId, temp } =
+      await waitingClaudeTask("count the rivets");
+    const left: number[] = [];
+    try {
+      const { command, leftover, other, outsider } = await leftRunning(groups, taskId, temp, left);
+
+      supervisor.sessions.letGoIdleClients(Date.now() + IDLE_CLIENT_MS);
+      const line = await letGoLineOf(tasks, taskId);
+
+      expect(crewmate.detaches).toBe(1);
+      expect(line.data?.[LET_GO_DATA_KEY]).toEqual({
+        programs: [{ pid: leftover, name: "sleep", outcome: "ended", started: expect.any(String) }],
+        stillRunning: [{ pid: outsider, name: "sleep", started: expect.any(String) }],
+        holders: "checked",
+      });
+      expect(line.text).toBe(
+        `While its crewmate waits, the app ended what its commands left running: sleep (${leftover}); its folders are still in use by sleep (${outsider}).`,
+      );
+      expect(await leftIn(command)).toEqual([]);
+      expect(await leftIn(other)).toEqual([outsider]);
+    } finally {
+      for (const pid of left) killIfRunning(pid);
+    }
+  });
+
+  it("keeps what a command that registered its stop left running through the let-go until the stop is dropped, and ends it at the close", async () => {
+    // The captain's answer on the issue about leftovers (#2830): "Keep it when
+    // the command that started it also registered its stop".
+    const { supervisor, tasks, groups, sweeps, taskId, temp } =
+      await waitingClaudeTask("preview the docs site");
+    const left: number[] = [];
+    try {
+      const dropped = commandShell(temp);
+      const stopped = commandShell(temp);
+      expect(await claimShellGroup(groups, taskId, pidOf(dropped))).toBe(true);
+      expect(await claimShellGroup(groups, taskId, pidOf(stopped))).toBe(true);
+      await Promise.all([once(dropped, "exit"), once(stopped, "exit")]);
+      const ended = await leftBy(pidOf(dropped));
+      left.push(ended);
+      const kept = await leftBy(pidOf(stopped));
+      left.push(kept);
+      // The stops launcher names its own number from inside its command's
+      // group; the program that command left is in the same group.
+      expect(await keepStoppedGroup(groups, taskId, kept, "s1")).toBe(true);
+      expect(await keepStoppedGroup(groups, taskId, ended, "s2")).toBe(true);
+      // The crewmate ran stop s2 and dropped it, as the stops line tells it to
+      // before a wait on the captain; what that stop missed is no longer kept.
+      groups.dropStop(taskId, "s2");
+
+      supervisor.sessions.letGoIdleClients(Date.now() + IDLE_CLIENT_MS);
+      const line = await letGoLineOf(tasks, taskId);
+
+      expect(line.data?.[LET_GO_DATA_KEY]).toEqual({
+        programs: [{ pid: ended, name: "sleep", outcome: "ended", started: expect.any(String) }],
+        stillRunning: [{ pid: kept, name: "sleep", started: expect.any(String) }],
+        holders: "checked",
+      });
+      expect(await leftIn(pidOf(dropped))).toEqual([]);
+      expect(await leftIn(pidOf(stopped))).toEqual([kept]);
+
+      expect(await supervisor.settling.settle.settleTask(taskId, "discard")).toBe("Discarded.");
+      await sweeps.settled(taskId);
+
+      const close = tasks
+        .timeline(taskId)
+        .find((event) => event.data && LEFTOVERS_DATA_KEY in event.data);
+      expect(leftoversOf(close?.data)?.programs).toEqual([
+        { pid: kept, name: "sleep", outcome: "ended", started: expect.any(String) },
+      ]);
+      expect(await leftIn(pidOf(stopped))).toEqual([]);
+    } finally {
+      for (const pid of left) killIfRunning(pid);
+    }
+  });
+
+  it("ends at its close though it holds none of the task's folders, here and on a computer that runs work", async () => {
+    const crewmate = fakeCrewmate();
+    let sweeps: LeftoverPrograms | undefined;
+    const harness = setup(crewmate, {
+      leftovers: {
+        begin: (taskId, after) => sweeps?.begin(taskId, after) ?? Promise.resolve(),
+        settled: (taskId) => sweeps?.settled(taskId) ?? Promise.resolve(),
+      },
+    });
+    const { supervisor, tasks, paths } = harness;
+    const groups = shellGroupsOf(tasks);
+    sweeps = new LeftoverPrograms({
+      crewmatesDir: paths.crewmatesDir,
+      tasks,
+      graceMs: 2000,
+      shellGroups: groups,
+    });
+    const { taskId } = await supervisor.intake.commission({
+      title: "check the installer on a scratch machine",
+      intent: intentOf("check the installer on a scratch machine"),
+    });
+    await vi.waitFor(() => expect(tasks.get(taskId)?.startedAt).not.toBeNull(), WAIT);
+    await vi.waitFor(() => expect(crewmate.prompts.length).toBeGreaterThan(0), WAIT);
+    crewmate.finishPrompt();
+    await vi.waitFor(() => expect(legacyStateOf(tasks.get(taskId))).toBe("idle"), WAIT);
+    const root = scratchDir("infinitary-leftover-groups-");
+    const left: number[] = [];
+    try {
+      const here = await leftRunning(groups, taskId, root, left);
+
+      expect(await supervisor.settling.settle.settleTask(taskId, "discard")).toBe("Discarded.");
+      await sweeps.settled(taskId);
+
+      const line = tasks
+        .timeline(taskId)
+        .find((event) => event.data && LEFTOVERS_DATA_KEY in event.data);
+      expect(leftoversOf(line?.data)).toEqual({
+        stops: [],
+        programs: [
+          { pid: here.leftover, name: "sleep", outcome: "ended", started: expect.any(String) },
+        ],
+        holders: "checked",
+      });
+      expect(line?.text).toBe(`Leftovers at close: sleep (${here.leftover}) ended.`);
+      expect(await leftIn(here.command)).toEqual([]);
+      expect(await leftIn(here.other)).toEqual([here.outsider]);
+
+      // On a computer that runs work, whose groups stay kept for its whole run.
+      const placed = new PlacedTasks(join(root, "work"), join(root, "worktrees"));
+      placed.ensure("task-closed");
+      placed.writeState("task-closed", { ...placed.state("task-closed"), closed: true });
+      const kept = new ShellGroups();
+      const there = await leftRunning(kept, "task-closed", root, left);
+      const report = await placedLeftovers(
+        placed,
+        { graceMs: 2000 },
+        kept,
+      )("task-closed", {
+        startedAt: Date.now() - 60_000,
+      });
+      expect(report).toEqual({
+        stops: [],
+        programs: [
+          { pid: there.leftover, name: "sleep", outcome: "ended", started: expect.any(String) },
+        ],
+        holders: "checked",
+      });
+      expect(await leftIn(there.command)).toEqual([]);
+      expect(await leftIn(there.other)).toEqual([there.outsider]);
+    } finally {
+      for (const pid of left) killIfRunning(pid);
+    }
   });
 });

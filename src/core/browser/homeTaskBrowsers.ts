@@ -4,7 +4,7 @@ import { deviceRunsWork } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import { browserRuleValues, type ManagedPolicy } from "@shared/managedPolicy";
 import { canOpenAgain } from "@shared/taskBrowser";
-import { AxiChannel } from "../axi/channel";
+import { AxiChannel, type AxiChannelOptions } from "../axi/channel";
 import type { DevicePairing } from "../devices/pairing";
 import type { HostCapabilities } from "../host";
 import type { JobManager } from "../jobs/jobManager";
@@ -16,7 +16,6 @@ import {
   PlacedBrowsers,
   type PlacedBrowsersOptions,
 } from "../placed/placedBrowsers";
-import type { ShellGroups } from "../placed/shellGroups";
 import type { TaskService } from "../tasks/taskService";
 import type { OrgTelemetry } from "../usageReport/orgTelemetry";
 import { computerSizeStandIn, taskBrowserLimit, thisComputerSize } from "./browserLimit";
@@ -182,7 +181,7 @@ export async function openTaskChannel(options: {
   tasks: Pick<TaskService, "get" | "onChange">;
   jobs: Pick<JobManager, "answering">;
   /** Where a Claude crewmate's shell that names itself is kept (docs/axi-commands.md, "Never the crew's"). */
-  shellGroups?: Pick<ShellGroups, "add">;
+  shellGroups?: AxiChannelOptions["shellGroups"];
   /** The task browsers, which go with their tasks. */
   browsers:
     | (Pick<HomeBrowsers, "fact" | "waits" | "forgetWait" | "closeTask"> &

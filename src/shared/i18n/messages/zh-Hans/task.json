@@ -144,6 +144,13 @@
     "plural": "count",
     "other": "船员留下的 {count} 项，{size}"
   },
+  "taskLetGoEnded": "应用已结束其命令留下仍在运行的程序：{programs}",
+  "taskLetGoEndedNotEnded": "应用已结束其命令留下仍在运行的程序：{ended}；无法结束 {survived}",
+  "taskLetGoFoldersInUse": "其文件夹仍在被使用：{programs}",
+  "taskLetGoFoldersUnchecked": "应用无法检查有哪些程序在使用其文件夹",
+  "taskLetGoLine": "在船员等待期间，{what}。",
+  "taskLetGoLineAnd": "在船员等待期间，{what}；{folders}。",
+  "taskLetGoNotEnded": "应用无法结束其命令留下仍在运行的程序：{programs}",
   "taskMarkersAdded": "这个任务加上了标识：{markers}。",
   "taskMarkersRemoved": "这个任务去掉了标识：{markers}。",
   "taskMoveCrashHeld": "应用在它的回合中意外停止了两次，所以由你的大副决定如何继续。",

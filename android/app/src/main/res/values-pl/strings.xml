@@ -11397,6 +11397,13 @@
         <item quantity="many">%1$s rzeczy pozostawionych przez członka załogi, %2$s</item>
         <item quantity="other">%1$s rzeczy pozostawionej przez członka załogi, %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: %1$s</string>
+    <string name="taskLetGoEndedNotEnded">aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: %1$s; nie mogła zakończyć programów: %2$s</string>
+    <string name="taskLetGoFoldersInUse">jego foldery są nadal używane przez programy: %1$s</string>
+    <string name="taskLetGoFoldersUnchecked">aplikacja nie mogła sprawdzić, co używa jego folderów</string>
+    <string name="taskLetGoLine">Gdy jego członek załogi czeka, %1$s.</string>
+    <string name="taskLetGoLineAnd">Gdy jego członek załogi czeka, %2$s; %1$s.</string>
+    <string name="taskLetGoNotEnded">aplikacja nie mogła zakończyć programów, które jego polecenia pozostawiły uruchomione: %1$s</string>
     <string name="taskMarkersAdded">Znaczniki dodane do tego zadania: %1$s.</string>
     <string name="taskMarkersRemoved">Znaczniki zdjęte z tego zadania: %1$s.</string>
     <string name="taskMoveCrashHeld">Aplikacja dwukrotnie nieoczekiwanie przestała działać podczas jego tury, więc o dalszym ciągu decyduje twój pierwszy oficer.</string>

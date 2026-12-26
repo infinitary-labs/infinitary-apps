@@ -10365,6 +10365,13 @@
     <plurals name="taskLeftoversOthers">
         <item quantity="other">船員留下的 %1$s 項，%2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">應用程式已結束其指令留下仍在執行的項目：%1$s</string>
+    <string name="taskLetGoEndedNotEnded">應用程式已結束其指令留下仍在執行的項目：%1$s；無法結束 %2$s</string>
+    <string name="taskLetGoFoldersInUse">其資料夾仍在使用中：%1$s</string>
+    <string name="taskLetGoFoldersUnchecked">應用程式無法檢查有哪些項目在使用其資料夾</string>
+    <string name="taskLetGoLine">在船員等待期間，%1$s。</string>
+    <string name="taskLetGoLineAnd">在船員等待期間，%2$s；%1$s。</string>
+    <string name="taskLetGoNotEnded">應用程式無法結束其指令留下仍在執行的項目：%1$s</string>
     <string name="taskMarkersAdded">這項任務加上了標識：%1$s。</string>
     <string name="taskMarkersRemoved">這項任務拿掉了標識：%1$s。</string>
     <string name="taskMoveCrashHeld">應用程式在它的回合中意外停止了兩次，所以由你的大副決定如何繼續。</string>

@@ -9330,6 +9330,13 @@
 "taskKeptTemp" = "一時ファイルを%2$@まで別に残しました、%1$@";
 "taskKeptTempForever" = "一時ファイルを削除するまで別に残しました、%1$@";
 "taskLeftoversEvidence" = "証拠フォルダ、%1$@";
+"taskLetGoEnded" = "コマンドが実行したまま残したものをアプリが終了しました：%1$@";
+"taskLetGoEndedNotEnded" = "コマンドが実行したまま残したものをアプリが終了しました：%1$@。%2$@は終了できませんでした";
+"taskLetGoFoldersInUse" = "フォルダはまだ%1$@が使用しています";
+"taskLetGoFoldersUnchecked" = "フォルダを使用しているものをアプリが確認できませんでした";
+"taskLetGoLine" = "乗組員の待機中に、%1$@。";
+"taskLetGoLineAnd" = "乗組員の待機中に、%2$@。%1$@。";
+"taskLetGoNotEnded" = "コマンドが実行したまま残したものをアプリが終了できませんでした：%1$@";
 "taskMarkersAdded" = "このタスクにマーカーを付けました: %1$@。";
 "taskMarkersRemoved" = "このタスクからマーカーを外しました: %1$@。";
 "taskMoveCrashHeld" = "このタスクのターン中にアプリが予期せず2回停止したため、続け方は一等航海士が選びます。";

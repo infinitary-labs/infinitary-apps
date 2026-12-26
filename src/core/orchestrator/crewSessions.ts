@@ -1427,16 +1427,28 @@ export class CrewSessions {
    * job of the task's runs in the app's runner and while a message waits
    * on its lane (a steer queued for the next turn is one of its rows). It
    * counts from the later of the turn's end and its last event: a turn can
-   * settle well after its last event. Where the client runs on a computer
-   * that runs work, that computer decides again from its live session
-   * (`letGoIdle`).
+   * settle well after its last event. Once its client has gone, what its
+   * commands left running ends (docs/leftover-programs.md, "When a waiting
+   * crewmate's client lets go"). Where the client runs on a computer that
+   * runs work, that computer decides again from its live session and ends
+   * them there (`letGoIdle`).
    */
   letGoIdleClients(now: number): void {
     for (const runtime of this.core.tasks.values()) {
       if (!this.idleClient(runtime, now)) continue;
       const session = runtime.session as ModelSession;
       runtime.clientLetGo = true;
-      const letGo = session.letGoIdle ? session.letGoIdle() : session.detach().then(() => true);
+      const letGo = session.letGoIdle
+        ? session.letGoIdle()
+        : session.detach().then(async () => {
+            await this.core.options.leftovers?.letGo?.(runtime.id).catch((caught: unknown) => {
+              console.warn(
+                `[crew] could not end what ${runtime.id}'s commands left running:`,
+                caught,
+              );
+            });
+            return true;
+          });
       void letGo
         .then((done) => {
           if (done) console.info(`[crew] let ${runtime.id}'s waiting client go`);

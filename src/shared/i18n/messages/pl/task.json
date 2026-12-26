@@ -195,6 +195,13 @@
     "many": "{count} rzeczy pozostawionych przez członka załogi, {size}",
     "other": "{count} rzeczy pozostawionej przez członka załogi, {size}"
   },
+  "taskLetGoEnded": "aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: {programs}",
+  "taskLetGoEndedNotEnded": "aplikacja zakończyła programy, które jego polecenia pozostawiły uruchomione: {ended}; nie mogła zakończyć programów: {survived}",
+  "taskLetGoFoldersInUse": "jego foldery są nadal używane przez programy: {programs}",
+  "taskLetGoFoldersUnchecked": "aplikacja nie mogła sprawdzić, co używa jego folderów",
+  "taskLetGoLine": "Gdy jego członek załogi czeka, {what}.",
+  "taskLetGoLineAnd": "Gdy jego członek załogi czeka, {what}; {folders}.",
+  "taskLetGoNotEnded": "aplikacja nie mogła zakończyć programów, które jego polecenia pozostawiły uruchomione: {programs}",
   "taskMarkersAdded": "Znaczniki dodane do tego zadania: {markers}.",
   "taskMarkersRemoved": "Znaczniki zdjęte z tego zadania: {markers}.",
   "taskMoveCrashHeld": "Aplikacja dwukrotnie nieoczekiwanie przestała działać podczas jego tury, więc o dalszym ciągu decyduje twój pierwszy oficer.",

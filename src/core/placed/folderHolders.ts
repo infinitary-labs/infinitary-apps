@@ -1,12 +1,20 @@
+import { execFile } from "node:child_process";
 import { readFile, readlink } from "node:fs/promises";
+import { basename } from "node:path";
+import { promisify } from "node:util";
 import type { ProgramOutcome } from "@shared/leftoverPrograms";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import { cutText } from "@shared/textCut";
+import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
+import { inCrewShell } from "./loopbackCaller";
 import { procOpenFiles, procPids, readLsof } from "./openFiles";
 import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
+import type { ShellGroup } from "./shellGroups";
 import { programName, readWindowsPlaces } from "./windowsProcesses";
 import { prefixesOf, under } from "./workingFolders";
+
+const exec = promisify(execFile);
 
 /**
  * The programs still holding a closed task's folders, and their end
@@ -268,4 +276,73 @@ export async function endHolder(
   return (await goneWithin(holder, KILL_WAIT_MS, wait, read))
     ? result("killed")
     : result("survived");
+}
+
+/** Each program's own short name as the system lists it; one it cannot name is left out. */
+async function programNames(pids: readonly number[]): Promise<Map<number, string>> {
+  const names = new Map<number, string>();
+  if (pids.length === 0) return names;
+  const platform = hostPlatform();
+  if (platform === "linux") {
+    for (const pid of pids) {
+      const comm = (await readFile(`/proc/${pid}/comm`, "utf8").catch(() => "")).trim();
+      if (comm) names.set(pid, comm);
+    }
+  } else if (platform === "win32") {
+    for (const [pid, { image }] of readWindowsPlaces(pids, { image: true }) ?? [])
+      if (image) names.set(pid, programName(image));
+  } else {
+    // ps exits 1 when a listed program is gone, and still lists the others.
+    const listed = await exec("/bin/ps", ["-o", "pid=,comm=", "-p", pids.join(",")], {
+      env: hostEnv({ LC_ALL: "C" }),
+      encoding: "utf8",
+      timeout: RESOURCE_READ_TIMEOUT_MS,
+    }).then(
+      ({ stdout }) => stdout,
+      (failed: { stdout?: unknown }) => (typeof failed.stdout === "string" ? failed.stdout : ""),
+    );
+    for (const line of listed.split("\n")) {
+      const match = /^\s*(\d+)\s+(.+)$/.exec(line);
+      if (match?.[1] && match[2]) names.set(Number(match[1]), basename(match[2].trim()));
+    }
+  }
+  return names;
+}
+
+/**
+ * Ends what a task's shell commands left running in their own process groups
+ * (`ShellGroups`; docs/leftover-programs.md, "When a waiting crewmate's client
+ * lets go"): each program still in a group `shells` keeps, wherever it works
+ * now and whoever adopted it, other than the app, what it still runs and a
+ * group another live task declared (`ownedElsewhere`). A group number the
+ * system gave a new group meanwhile is told apart by its leader's birth while
+ * that leader lives (`inCrewShell`), and is no longer kept once the old group
+ * was found gone (`ShellGroups`). Each ends as `endHolder` ends a holder;
+ * while the process table cannot be read, nothing is signalled.
+ */
+export async function endShellLeftovers(
+  shells: (group: number) => ShellGroup | undefined,
+  options: Pick<HolderOptions, "appPid" | "ownedElsewhere"> & { graceMs?: number } = {},
+): Promise<ProgramOutcome[]> {
+  const rows = await readProcesses();
+  if (!rows) return [];
+  const byPid = new Map(rows.map((row) => [row.pid, row]));
+  const family = ownFamily(rows, options.appPid ?? process.pid, true);
+  const left = rows.filter(
+    (row) =>
+      !row.exited &&
+      row.pid > 1 &&
+      !family.has(row.pid) &&
+      !options.ownedElsewhere?.(row) &&
+      inCrewShell(row, byPid, shells),
+  );
+  const names = await programNames(left.map((row) => row.pid));
+  return Promise.all(
+    left.map((row) =>
+      endHolder(
+        { pid: row.pid, started: row.started, name: cutText(names.get(row.pid) ?? "", 64) },
+        options.graceMs !== undefined ? { graceMs: options.graceMs } : {},
+      ),
+    ),
+  );
 }

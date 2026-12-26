@@ -105,8 +105,8 @@ async function procPeers(ends: LoopbackEnds): Promise<number[] | null> {
 }
 
 /**
- * The crewmate shell whose group a program is in, while its task is open
- * (`shells`). The system numbers a group after the shell that leads it; a
+ * The crewmate shell whose group a program is in, and that group's number,
+ * while its task is open (`shells`). The system numbers a group after the shell that leads it; a
  * living program leading a group with that number is the shell itself, or
  * one that took the number after the shell ended, whose group is another:
  * its birth stamp tells which when the app read the shell's, and otherwise
@@ -115,14 +115,14 @@ async function procPeers(ends: LoopbackEnds): Promise<number[] | null> {
  * birth the app kept for that job decides instead; a program in a job the app
  * made inside it, as a heavy run's programs are, is in it too.
  */
-export function crewShellOf(
+export function crewShellGroupOf(
   row: ProcessReading,
   byPid: ReadonlyMap<number, ProcessReading>,
   shells: (group: number) => ShellGroup | undefined,
-): ShellGroup | undefined {
+): { group: number; shell: ShellGroup } | undefined {
   for (const { group, started } of row.outerGroups ?? []) {
     const outer = shells(group);
-    if (outer?.started === started) return outer;
+    if (outer?.started === started) return { group, shell: outer };
   }
   const shell = shells(row.group);
   if (!shell) return undefined;
@@ -135,7 +135,12 @@ export function crewShellOf(
         : shell.started !== undefined
           ? leader.started === shell.started
           : !shell.shellEnded;
-  return same ? shell : undefined;
+  return same ? { group: row.group, shell } : undefined;
+}
+
+/** The crewmate shell whose group a program is in (`crewShellGroupOf`). */
+export function crewShellOf(...of: Parameters<typeof crewShellGroupOf>): ShellGroup | undefined {
+  return crewShellGroupOf(...of)?.shell;
 }
 
 /** Whether a program is in a crewmate shell's group (`crewShellOf`). */

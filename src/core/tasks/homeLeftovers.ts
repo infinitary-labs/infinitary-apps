@@ -13,6 +13,7 @@ export function startHomeLeftovers({
   devices,
   homeName,
   runs,
+  shellGroups,
 }: {
   paths: Pick<AppPaths, "crewmatesDir">;
   keptJobs: KeptJobs;
@@ -22,6 +23,7 @@ export function startHomeLeftovers({
   homeName: () => string;
   /** This computer's heavy-run line now. */
   runs: Parameters<LeftoverPrograms["leftBehind"]>[0];
+  shellGroups: Parameters<typeof leftoverProgramsAt>[4];
 }): { keptRunning: KeptRunning; leftoverPrograms: LeftoverPrograms; leftBehind: LeftBehindHere } {
   // The jobs the captain asked to keep, run where each runs (docs/leftover-programs.md, "Kept running").
   const keptRunning = keptRunningAt(keptJobs, workDevices, devices, homeName);
@@ -29,8 +31,12 @@ export function startHomeLeftovers({
   // its working copy and temporary folder go (docs/leftover-programs.md);
   // a job it left running on a computer it moved off is removed there when
   // its close removes keeps.
-  const leftoverPrograms = leftoverProgramsAt(paths.crewmatesDir, keptJobs, tasks, (job, say) =>
-    keptRunning.remove(keptJobId(job), { say }),
+  const leftoverPrograms = leftoverProgramsAt(
+    paths.crewmatesDir,
+    keptJobs,
+    tasks,
+    (job, say) => keptRunning.remove(keptJobId(job), { say }),
+    shellGroups,
   );
   // Jobs a closed task left running on a computer it moved off, which a
   // quit kept its close from deciding, are decided once now.

@@ -9330,6 +9330,13 @@
 "taskKeptTemp" = "temporäre Dateien bis %2$@ getrennt behalten, %1$@";
 "taskKeptTempForever" = "temporäre Dateien getrennt behalten, bis du sie entfernst, %1$@";
 "taskLeftoversEvidence" = "der Belegordner, %1$@";
+"taskLetGoEnded" = "hat die App beendet, was ihre Befehle laufen ließen: %1$@";
+"taskLetGoEndedNotEnded" = "hat die App beendet, was ihre Befehle laufen ließen: %1$@; %2$@ konnte sie nicht beenden";
+"taskLetGoFoldersInUse" = "werden ihre Ordner noch von %1$@ verwendet";
+"taskLetGoFoldersUnchecked" = "konnte die App nicht prüfen, was ihre Ordner verwendet";
+"taskLetGoLine" = "Während ihr Crewmitglied wartet, %1$@.";
+"taskLetGoLineAnd" = "Während ihr Crewmitglied wartet, %2$@; zudem %1$@.";
+"taskLetGoNotEnded" = "konnte die App nicht beenden, was ihre Befehle laufen ließen: %1$@";
 "taskMarkersAdded" = "Marker an dieser Aufgabe hinzugefügt: %1$@.";
 "taskMarkersRemoved" = "Marker von dieser Aufgabe entfernt: %1$@.";
 "taskMoveCrashHeld" = "Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.";

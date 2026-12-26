@@ -9679,6 +9679,13 @@ public enum PhoneMessages {
     public static func `taskLeftoversEvidence`(`size`: String) -> String { PhoneWords.format("taskLeftoversEvidence", [`size`]) }
     public static func `taskLeftoversEvidenceAnd`(`count`: Int, `size`: String) -> String { PhoneWords.format("taskLeftoversEvidenceAnd", [`count`, `size`]) }
     public static func `taskLeftoversOthers`(`count`: Int, `size`: String) -> String { PhoneWords.format("taskLeftoversOthers", [`count`, `size`]) }
+    public static func `taskLetGoEnded`(`programs`: String) -> String { PhoneWords.format("taskLetGoEnded", [`programs`]) }
+    public static func `taskLetGoEndedNotEnded`(`ended`: String, `survived`: String) -> String { PhoneWords.format("taskLetGoEndedNotEnded", [`ended`, `survived`]) }
+    public static func `taskLetGoFoldersInUse`(`programs`: String) -> String { PhoneWords.format("taskLetGoFoldersInUse", [`programs`]) }
+    public static func `taskLetGoFoldersUnchecked`() -> String { PhoneWords.format("taskLetGoFoldersUnchecked", []) }
+    public static func `taskLetGoLine`(`what`: String) -> String { PhoneWords.format("taskLetGoLine", [`what`]) }
+    public static func `taskLetGoLineAnd`(`folders`: String, `what`: String) -> String { PhoneWords.format("taskLetGoLineAnd", [`folders`, `what`]) }
+    public static func `taskLetGoNotEnded`(`programs`: String) -> String { PhoneWords.format("taskLetGoNotEnded", [`programs`]) }
     public static func `taskMarkersAdded`(`markers`: String) -> String { PhoneWords.format("taskMarkersAdded", [`markers`]) }
     public static func `taskMarkersRemoved`(`markers`: String) -> String { PhoneWords.format("taskMarkersRemoved", [`markers`]) }
     public static func `taskMoveCrashHeld`() -> String { PhoneWords.format("taskMoveCrashHeld", []) }
@@ -19926,6 +19933,13 @@ extension PhoneWords {
         "taskLeftoversEvidence": ["size"],
         "taskLeftoversEvidenceAnd": ["count", "size"],
         "taskLeftoversOthers": ["count", "size"],
+        "taskLetGoEnded": ["programs"],
+        "taskLetGoEndedNotEnded": ["ended", "survived"],
+        "taskLetGoFoldersInUse": ["programs"],
+        "taskLetGoFoldersUnchecked": [],
+        "taskLetGoLine": ["what"],
+        "taskLetGoLineAnd": ["folders", "what"],
+        "taskLetGoNotEnded": ["programs"],
         "taskMarkersAdded": ["markers"],
         "taskMarkersRemoved": ["markers"],
         "taskMoveCrashHeld": [],

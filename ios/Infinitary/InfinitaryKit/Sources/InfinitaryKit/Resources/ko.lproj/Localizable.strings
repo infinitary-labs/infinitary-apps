@@ -9332,6 +9332,13 @@
 "taskKeptTemp" = "임시 파일을 %2$@까지 따로 보관함, %1$@";
 "taskKeptTempForever" = "임시 파일을 직접 지울 때까지 따로 보관함, %1$@";
 "taskLeftoversEvidence" = "증거 폴더, %1$@";
+"taskLetGoEnded" = "명령이 실행한 채로 남긴 프로그램을 앱이 종료했어요: %1$@";
+"taskLetGoEndedNotEnded" = "명령이 실행한 채로 남긴 프로그램을 앱이 종료했어요: %1$@. 종료하지 못한 프로그램: %2$@";
+"taskLetGoFoldersInUse" = "아직 폴더를 사용하는 프로그램: %1$@";
+"taskLetGoFoldersUnchecked" = "폴더를 사용하는 프로그램을 앱이 확인하지 못했어요";
+"taskLetGoLine" = "선원이 기다리는 동안 %1$@.";
+"taskLetGoLineAnd" = "선원이 기다리는 동안 %2$@. %1$@.";
+"taskLetGoNotEnded" = "명령이 실행한 채로 남긴 프로그램을 앱이 종료하지 못했어요: %1$@";
 "taskMarkersAdded" = "이 작업에 마커를 붙였어요: %1$@.";
 "taskMarkersRemoved" = "이 작업에서 마커를 뗐어요: %1$@.";
 "taskMoveCrashHeld" = "이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 어떻게 이어 갈지는 일등항해사가 정해요.";

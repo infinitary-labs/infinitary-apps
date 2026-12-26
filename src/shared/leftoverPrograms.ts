@@ -281,6 +281,29 @@ export function leftoversPartsSaid(report: LeftoversReport): SaidPart[] {
 }
 
 /**
+ * What a waiting crewmate's let-go did about what its commands left running
+ * (docs/leftover-programs.md, "When a waiting crewmate's client lets go"):
+ * each program still in one of its commands' process groups and how its end
+ * went, and each other program still holding its working copy or temporary
+ * folder, which it names and leaves running.
+ */
+export const letGoReportSchema = z.object({
+  programs: z.array(programOutcomeSchema),
+  stillRunning: z.array(
+    z.object({
+      pid: z.number().int().positive(),
+      name: z.string().max(64),
+      started: z.string().max(64),
+    }),
+  ),
+  holders: z.enum(["checked", "unsupported", "unreadable"]),
+});
+export type LetGoReport = z.infer<typeof letGoReportSchema>;
+
+/** The timeline event data key a let-go's report rides on. */
+export const LET_GO_DATA_KEY = "letGoLeftovers";
+
+/**
  * What `inf:session:close` carries for a task's leftovers
  * (docs/leftover-programs.md): the task on the same computer that carries
  * its work on and takes its stops (`carriedTo`), and the report of what

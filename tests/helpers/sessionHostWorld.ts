@@ -24,8 +24,10 @@ import type { WorkingCopies } from "../../src/core/helper/workingCopies";
 import type { MediaProbe, TypefaceProbe } from "../../src/core/pi/cardImages";
 import { createPiSessionFactory } from "../../src/core/pi/sessionFactory";
 import type { ModelRuntime } from "../../src/core/pi/types";
+import type { ShellGroups } from "../../src/core/placed/shellGroups";
 import type { SessionSpec } from "../../src/core/session/session";
 import type { CrewmateTool } from "../../src/core/session/tools";
+import { placedLetGo } from "../../src/core/tasks/leftoverPrograms";
 import {
   beginAnthropicStream,
   finishAnthropicStream,
@@ -326,6 +328,11 @@ export async function placed(
     tools?: readonly CrewmateTool[];
     /** The close order's sweep of what a task left running (docs/leftover-programs.md). */
     leftovers?: SessionHostOptions["leftovers"];
+    /**
+     * Where its crewmates' shells are kept, which the detach order's let-go
+     * ends what they left running in, as the app's work mode wires it.
+     */
+    shellGroups?: ShellGroups;
     /** How long a saved update waits for the home before it lets the save go there. */
     updateReturnMs?: number;
     /** The commit name a conversation's shell carries (`workspace/commitName.ts`). */
@@ -406,10 +413,12 @@ export async function placed(
             return factory.open(spec);
           },
         };
+        const tasks = new PlacedTasks(dir, copies?.worktreesDir);
         host = new SessionHost({
-          tasks: new PlacedTasks(dir, copies?.worktreesDir),
+          tasks,
           ...(copies ? { copies } : {}),
           ...(options.leftovers ? { leftovers: options.leftovers } : {}),
+          ...(options.shellGroups ? { letGo: placedLetGo(tasks, options.shellGroups) } : {}),
           ...(options.commitName ? { commitName: options.commitName } : {}),
           ...(options.accounts ? { accounts: options.accounts } : {}),
           ...(options.commands ? { commands: options.commands } : {}),

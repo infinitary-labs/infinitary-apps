@@ -178,6 +178,13 @@
     "many": "{count} de cosas que dejó su tripulante, {size}",
     "other": "{count} cosas que dejó su tripulante, {size}"
   },
+  "taskLetGoEnded": "la app terminó lo que sus comandos dejaron en ejecución: {programs}",
+  "taskLetGoEndedNotEnded": "la app terminó lo que sus comandos dejaron en ejecución: {ended}; no pudo terminar {survived}",
+  "taskLetGoFoldersInUse": "sus carpetas siguen en uso por {programs}",
+  "taskLetGoFoldersUnchecked": "la app no pudo comprobar qué usa sus carpetas",
+  "taskLetGoLine": "Mientras su tripulante espera, {what}.",
+  "taskLetGoLineAnd": "Mientras su tripulante espera, {what}; {folders}.",
+  "taskLetGoNotEnded": "la app no pudo terminar lo que sus comandos dejaron en ejecución: {programs}",
   "taskMarkersAdded": "Marcadores añadidos a esta tarea: {markers}.",
   "taskMarkersRemoved": "Marcadores quitados de esta tarea: {markers}.",
   "taskMoveCrashHeld": "La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.",

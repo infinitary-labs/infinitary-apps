@@ -221737,6 +221737,85 @@
             },
             "letGo": {
               "type": "boolean"
+            },
+            "leftovers": {
+              "type": "object",
+              "properties": {
+                "programs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pid": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "outcome": {
+                        "type": "string",
+                        "enum": [
+                          "ended",
+                          "killed",
+                          "gone",
+                          "survived"
+                        ]
+                      },
+                      "started": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "pid",
+                      "name",
+                      "outcome"
+                    ]
+                  }
+                },
+                "stillRunning": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "pid": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "name": {
+                        "type": "string",
+                        "maxLength": 64
+                      },
+                      "started": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "pid",
+                      "name",
+                      "started"
+                    ]
+                  }
+                },
+                "holders": {
+                  "type": "string",
+                  "enum": [
+                    "checked",
+                    "unsupported",
+                    "unreadable"
+                  ]
+                }
+              },
+              "required": [
+                "programs",
+                "stillRunning",
+                "holders"
+              ]
             }
           },
           "required": [

@@ -28,7 +28,17 @@ Starting Git Bash directly on `infinitary-crew-shell` keeps its Windows parent c
 The packaged app ships the folder outside its archive (`electron-builder.yml`), and an unpackaged run uses the checkout's.
 The packaged app's run-as-node fuse is off, so a shell has no Node to run: the launcher uses only shell builtins and the system's curl (`/usr/bin/curl`, read with `-q` so no `~/.curlrc` adds options, and with no proxy).
 A bare `-v` answers at once from `INFINITARY_AXI_VERSION`, without the app.
-Anything else goes to the app as one request, each argument its own form field in order, with the command's name, the path it ran from, the shell's working folder (in Windows form, `C:/...`, under Git Bash), the shell's limit, when the shell started and the shell's id; the app's answer is the command's exit code on its first line and what it prints after it.
+Anything else goes to the app as one request,
+each argument its own form field in order,
+with the command's name,
+the path it ran from,
+the shell's working folder (in Windows form,
+`C:/...`,
+under Git Bash),
+the shell's limit,
+when the shell started,
+the shell's id and the launcher's own process number (Windows' own under Git Bash);
+the app's answer is the command's exit code on its first line and what it prints after it.
 A shell with no channel, or a channel that does not answer, prints an error with code `NO_CHANNEL` and exits 1; a load wrapper's claim, which may ask again, has codes of its own ("The load command").
 
 ## The channel
@@ -244,7 +254,14 @@ A shell can clear that variable, and every program of the account can read the d
 For each request it reads which program holds the other end of the loopback connection, and refuses it when the program is the crew's: `infinitary-axi is for you, never for the crew, and a program Infinitary started asked, so nothing was sent.`, exit 1.
 A program is the crew's when Infinitary started it, directly or through programs it started, which covers a crewmate's agent, its shell and anything the shell runs, whatever their environment says: the launcher with the variable cleared, another script that calls it, or a request written by hand.
 It is the crew's too when it is in the process group of a shell Infinitary started for a crewmate's command, until that shell's task closes, which covers a program the shell left running with `&` or nohup after the shell ended and its parent became the system's.
-Infinitary starts each such shell in a group of its own, numbered after the shell, and keeps that group for its task while the app runs (`ShellGroups` in `src/core/placed/shellGroups.ts`, filled by `JobManager`); a task that closes or is removed is forgotten.
+Infinitary starts each such shell in a group of its own,
+numbered after the shell,
+and keeps that group for its task while the app runs (`ShellGroups` in `src/core/placed/shellGroups.ts`,
+filled by `JobManager`);
+a closed task's groups stop counting as the crew's and are kept only until its close ends what still runs in them (`docs/leftover-programs.md`),
+a removed task's are forgotten,
+and so is a group the app's check every 5 seconds finds gone,
+since an emptied group never refills.
 A computer that runs work forgets a task's groups at the home's first clean-up order for it (`inf:session:clean-temp` or `inf:session:clean-files`), which the home sends only for a closed task; a close of its conversation there alone may be a move to another computer, whose task is still open, so it forgets nothing, and a computer a task moved off keeps that task's groups until its run ends.
 Once that shell has ended, a living program with the group's number leads another group with a reused number, so it is not taken for the shell.
 A Claude crewmate's client starts each command's shell in a group of its own too, which the app does not start, so the client is told to run each command through `resources/axi-bin/infinitary-crew-shell` (`CLAUDE_CODE_SHELL_PREFIX`; `docs/claude-client.md`, "A crewmate's shell").
@@ -548,13 +565,56 @@ The home sends the field `appCommandTool` only to a computer that lists the `app
 `channel.test.ts` and `channel.secrets.test.ts` share the channel, command bundle and launcher fixture in `tests/helpers/axiChannelFixture.ts`.
 `channel.secrets.test.ts` checks disposable Secrets requests, saving and bringing entries, and the restricted catalog on another computer (`primitives/secrets.md`, "Checks").
 `secretsCommands.test.ts` holds `check` and `inject` to taking their program only after `--`, over every argument list up to its bound.
-`channel.test.ts` runs the real launcher with `sh` and the system's curl against the real channel and the bundled command process: only the browser the key names is reached, the key file is 0600 in a 0700 folder and never in the environment, a forged, missing or revoked key reaches nothing, a request naming another host or carrying an origin is refused even with the task's key, the keys' folder is emptied when a channel opens and closes, refusals and malformed asks keep their exit codes, help and `-v` need no task, and a command past its shell's limit, counted from when the shell started while it can still answer, answers `running`, the next command `BUSY`, and the next look the kept answer, the action sent once.
+`channel.test.ts` runs the real launcher with `sh` and the system's curl against the real channel and the bundled command process:
+a stops `add` from a command run through the crew shell program marks that command's group until its stop is dropped,
+and a refused one marks none;
+only the browser the key names is reached,
+the key file is 0600 in a 0700 folder and never in the environment,
+a forged,
+missing or revoked key reaches nothing,
+a request naming another host or carrying an origin is refused even with the task's key,
+the keys' folder is emptied when a channel opens and closes,
+refusals and malformed asks keep their exit codes,
+help and `-v` need no task,
+and a command past its shell's limit,
+counted from when the shell started while it can still answer,
+answers `running`,
+the next command `BUSY`,
+and the next look the kept answer,
+the action sent once.
 A click that finishes after that start-counted deadline and before the receipt-counted one answers `running`, a finished kept answer is given even when the later command's deadline has passed, a request that arrives after the limit has run out counts from receipt, and a start after receipt does not extend the limit.
 A command whose app is held up from before the channel's deadline until after Pi's limit still answers `running` through Pi's own shell, not as a background job.
 `captainCommands.test.ts` runs `infinitary-axi` through the real launcher by `sh` with the system's curl, the local door's pinned TLS, the bundled command process and the whole core: the home view, cards, a task and the contract read as the captain, a card's button pressed by `card act` and by `api` and recorded `through: "command"` with the record's line saying so while a window click is not, a thread reply, a card's choice and a message from the command marked while the window's are not, a missing button exiting 2, a closed card closed again answering `already`, `say` reaching the first mate's last turn, `watch` printing a change after its cursor and answering an old one `reloaded`, a malformed ask exiting 2, `setup` writing and checking its skill, only the door's key admitted and a task's shell refused, a crewmate's shell refused at the door with its task's key cleared and nothing pressed while the person's own shell presses the same button, a program a crewmate's job shell left running with `&` or nohup refused after the shell ended until its task closes, the same from a shell started the way the Claude client starts one with the client's settings a Claude crewmate's session gives it, the switch turning it off, and the old name answering with its notice and keeping `note`.
-`shellGroups.test.ts` holds a shell's group as the crew's after the shell ended until its task closes, a group number reused after the shell ended as another group's, and a reused group number as its new shell's alone; for a Claude crewmate's shell, a group kept by its leader's birth stamp, still the crew's after the shell ended and not once another program took the number, the group of a shell that started the program as its child, and none kept for a program the app did not start or one that neither it nor its parent leads a group for; on Windows, a heavy run's programs the crew's from the run's own job made inside the shell's while its task is open, and not once it closes or a later job takes the shell's number.
+`shellGroups.test.ts` holds a shell's group as the crew's after the shell ended until its task closes,
+a group number reused after the shell ended as another group's,
+and a reused group number as its new shell's alone;
+for a Claude crewmate's shell,
+a group kept by its leader's birth stamp,
+still the crew's after the shell ended and not once another program took the number,
+the group of a shell that started the program as its child,
+and none kept for a program the app did not start or one that neither it nor its parent leads a group for;
+a command's group marked while a stop its command registered is not dropped,
+only for its own task,
+and a new group under that number unmarked;
+on Windows,
+a heavy run's programs the crew's from the run's own job made inside the shell's while its task is open,
+and not once it closes or a later job takes the shell's number.
 `crewShellJobs.bounded.test.ts` checks on the real grouping of Windows programs and the real caller check, in every case up to three jobs, each at the top or inside an earlier one, and three programs, each job claimed by no shell, an open task's shell, an open task's shell with another birth or a closed task's shell, that a program reads as the crew's exactly when an open task's shell job lists it and that its group is the innermost job listing it.
-`jobManager.test.ts` holds Pi's shell telling a command its limit, when that shell started, on the wall clock the channel reads, and carrying the task's shell, and a shell whose task command reached the app waiting past the limit for its answer, at most one limit more, `hostEnv.test.ts` that a child does not inherit `INFINITARY_SHELL_CAP_MS`, `INFINITARY_SHELL_STARTED_MS`, `INFINITARY_SHELL_ID` or the older `FM3000_SHELL_CAP_MS` from the process that started the app, and that extra still sets the Infinitary names, `claudeSession.test.ts` the Claude client's, with the crew shell program as its prefix unless the person set their own, `cardActions.browser.test.ts` that a task on this Mac is granted its browser's command and prompt line where its browser binds and none without one, and `crewActions.test.ts` that the record leaves the command out.
+`jobManager.test.ts` holds a command's group forgotten once nothing in it runs and kept while a program it left still runs,
+Pi's shell telling a command its limit,
+when that shell started,
+on the wall clock the channel reads,
+and carrying the task's shell,
+and a shell whose task command reached the app waiting past the limit for its answer,
+at most one limit more,
+`hostEnv.test.ts` that a child does not inherit `INFINITARY_SHELL_CAP_MS`,
+`INFINITARY_SHELL_STARTED_MS`,
+`INFINITARY_SHELL_ID` or the older `FM3000_SHELL_CAP_MS` from the process that started the app,
+and that extra still sets the Infinitary names,
+`claudeSession.test.ts` the Claude client's,
+with the crew shell program as its prefix unless the person set their own,
+`cardActions.browser.test.ts` that a task on this Mac is granted its browser's command and prompt line where its browser binds and none without one,
+and `crewActions.test.ts` that the record leaves the command out.
 The task browser journeys (`tests/e2e/task-browser*.spec.ts`) drive every browser journey through the command on Pi crewmates, and the booking journeys (`task-browser-booking.spec.ts`) on Claude crewmates too, in the hermetic app; the scripted crewmate reads its answers through one helper (`toolAnswers` and `lookingAgain` in `tests/e2e/browserScript.ts`), which looks again when the channel answered `running` or `BUSY`, and the take journey (`task-browser-handoff.spec.ts`) holds that its wait answered with `running`, its answer came with the next look, and it was run once.
 When the shell itself becomes a background job, the helper ends the turn until that job's exit wake supplies its output, or until the wake after a restart says the quit stopped it, ignoring the receipt's partial output and unrelated or repeated job exits rather than running the browser action again.
 `tests/mockProvider.test.ts` exercises those answers through the provider's request interface using the shell tool's receipt and the host's rendered exit wake, including a job whose output itself asks for the next look.

@@ -189,6 +189,12 @@ export type SessionHostOptions = {
     },
   ) => Promise<import("@shared/leftoverPrograms").LeftoversReport>;
   /**
+   * Once a task's client went (`inf:session:detach`), what its commands left
+   * running here ends, and the answer reports it (docs/leftover-programs.md,
+   * "When a waiting crewmate's client lets go"). Absent, a let-go ends nothing.
+   */
+  letGo?: (task: string) => Promise<import("@shared/leftoverPrograms").LetGoReport>;
+  /**
    * Wraps a close from its start to its sweep's end, so what finished tasks
    * left leaves the task out until its own cleanup is done (`LeftBehindHere.sweep`).
    */

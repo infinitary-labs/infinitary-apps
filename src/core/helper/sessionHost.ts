@@ -507,7 +507,16 @@ export class SessionHost {
           break;
         }
         await held.session.detach();
-        answer = { ok: true, letGo: true };
+        // Only once the client has exited: until then a command it still runs
+        // is the app's own descendant, which `endShellLeftovers` leaves.
+        const leftovers = await this.options.letGo?.(held.task).catch((error: unknown) => {
+          this.options.log?.(
+            // i18n-exempt: a line in this computer's own log, read in English like its others
+            `could not end what ${held.task}'s commands left running: ${error instanceof Error ? error.message : String(error)}`,
+          );
+          return undefined;
+        });
+        answer = { ok: true, letGo: true, ...(leftovers ? { leftovers } : {}) };
         break;
       }
       case "inf:session:close": {

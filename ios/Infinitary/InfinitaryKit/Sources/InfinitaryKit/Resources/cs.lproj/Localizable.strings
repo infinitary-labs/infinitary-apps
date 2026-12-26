@@ -9330,6 +9330,13 @@
 "taskKeptTemp" = "dočasné soubory uchovávané zvlášť do %2$@, %1$@";
 "taskKeptTempForever" = "dočasné soubory uchovávané zvlášť, dokud je neodstraníte, %1$@";
 "taskLeftoversEvidence" = "složka s důkazy, %1$@";
+"taskLetGoEnded" = "aplikace ukončila programy, které jeho příkazy nechaly běžet: %1$@";
+"taskLetGoEndedNotEnded" = "aplikace ukončila programy, které jeho příkazy nechaly běžet: %1$@; nemohla ukončit programy %2$@";
+"taskLetGoFoldersInUse" = "jeho složky stále používají programy %1$@";
+"taskLetGoFoldersUnchecked" = "aplikace nemohla zjistit, co používá jeho složky";
+"taskLetGoLine" = "Zatímco jeho člen posádky čeká, %1$@.";
+"taskLetGoLineAnd" = "Zatímco jeho člen posádky čeká, %2$@; %1$@.";
+"taskLetGoNotEnded" = "aplikace nemohla ukončit programy, které jeho příkazy nechaly běžet: %1$@";
 "taskMarkersAdded" = "Markery přidané k tomuto úkolu: %1$@.";
 "taskMarkersRemoved" = "Markery odebrané z tohoto úkolu: %1$@.";
 "taskMoveCrashHeld" = "Aplikace se během jeho kola dvakrát nečekaně ukončila, takže jak bude pokračovat, rozhodne váš první důstojník.";

@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "waiting-crewmate-leftovers-end",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Programs a crewmate's commands leave running now end",
+      "body": "A program a crewmate's command left running in the background, such as a test database or a server, kept running after the command finished and used your computer's memory until the task closed, or longer when it worked outside the task's folders. Such a program now ends once a Claude crewmate has been idle for a minute, unless the command that started it also registered how to stop it, and at the latest when its task closes. The task's Activity names each program that ended, and any other program still using the task's folders, which it leaves running.",
+      "picture": {
+        "dark": "waiting-crewmate-leftovers-end-dark.webp",
+        "light": "waiting-crewmate-leftovers-end-light.webp",
+        "alt": "An idle task's Activity whose newest line reads While its crewmate waits, the app ended what its commands left running: postgres (48211), node (48230); its folders are still in use by vim (51007)."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

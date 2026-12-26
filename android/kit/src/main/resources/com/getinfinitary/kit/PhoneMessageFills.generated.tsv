@@ -9673,6 +9673,13 @@ taskKeptTempForever	size
 taskLeftoversEvidence	size	
 taskLeftoversEvidenceAnd	count,size	count
 taskLeftoversOthers	count,size	count
+taskLetGoEnded	programs	
+taskLetGoEndedNotEnded	ended,survived	
+taskLetGoFoldersInUse	programs	
+taskLetGoFoldersUnchecked		
+taskLetGoLine	what	
+taskLetGoLineAnd	folders,what	
+taskLetGoNotEnded	programs	
 taskMarkersAdded	markers	
 taskMarkersRemoved	markers	
 taskMoveCrashHeld		

@@ -18,6 +18,7 @@ import { renderWake } from "../orchestrator/wakes";
 import { initOverflowDir, removeOverflowFiles } from "../overflow";
 import { windowsBash } from "../pi/windowsBash";
 import { processesFromPs } from "../placed/processResources";
+import { ShellGroups } from "../placed/shellGroups";
 import { JobEnds } from "../session/conversationRules";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../storage/inboxStore";
 import { JobStore } from "../storage/jobStore";
@@ -825,6 +826,41 @@ function groupAlive(group: number): boolean {
     return (error as NodeJS.ErrnoException).code !== "ESRCH";
   }
 }
+
+// The sweeps end every program still in a group a task's commands led
+// (docs/leftover-programs.md). Once a group empties the system may give its
+// number to anyone's new group, so a kept group that is gone is forgotten, as
+// a Pi crewmate's command groups are kept here.
+describe.skipIf(process.platform === "win32")("a command's kept process group", () => {
+  it("is forgotten once nothing in it runs, and kept while a program the command left runs", async () => {
+    const groups = new ShellGroups(() => true, 50);
+    const jobs = new JobManager({ onExit: () => {}, belowUi: false, shellGroups: groups });
+    const cwd = scratchDir("infinitary-job-groups-");
+    // The command that leaves a program runs first, so the check that forgets
+    // the other group has checked this one too.
+    const left = await jobs.run({
+      ownerId: "t1",
+      command: "sleep 30 </dev/null >/dev/null 2>&1 & echo $$ $!",
+      cwd,
+    });
+    if (left.kind !== "done") throw new Error(`the command became a job: ${left.tail}`);
+    const [leftGroup = 0, leftover = 0] = left.output.split(" ").map(Number);
+    expect(leftGroup).toBeGreaterThan(1);
+    expect(leftover).toBeGreaterThan(1);
+    try {
+      const quiet = await jobs.run({ ownerId: "t1", command: "echo $$", cwd });
+      if (quiet.kind !== "done") throw new Error(`the command became a job: ${quiet.tail}`);
+      const quietGroup = Number(quiet.output);
+      await vi.waitFor(() => expect(groups.of(quietGroup)).toBeUndefined(), { timeout: 1_500 });
+      expect(groups.of(leftGroup)).toMatchObject({ owner: "t1" });
+
+      process.kill(leftover, "SIGKILL");
+      await vi.waitFor(() => expect(groups.of(leftGroup)).toBeUndefined(), { timeout: 1_500 });
+    } finally {
+      if (groupAlive(leftGroup)) process.kill(-leftGroup, "SIGKILL");
+    }
+  });
+});
 
 // INF-11899 part H: a crewmate waited an hour on its own earlier test job,
 // which held its working copy, because nothing it could run stopped one job.

@@ -11397,6 +11397,13 @@
         <item quantity="many">%1$s объектов, оставленных членом экипажа, %2$s</item>
         <item quantity="other">%1$s объекта, оставленных членом экипажа, %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">приложение завершило то, что её команды оставили запущенным: %1$s</string>
+    <string name="taskLetGoEndedNotEnded">приложение завершило то, что её команды оставили запущенным: %1$s; завершить %2$s не удалось</string>
+    <string name="taskLetGoFoldersInUse">её папки всё ещё заняты: %1$s</string>
+    <string name="taskLetGoFoldersUnchecked">приложению не удалось проверить, что использует её папки</string>
+    <string name="taskLetGoLine">Пока её член экипажа ждёт, %1$s.</string>
+    <string name="taskLetGoLineAnd">Пока её член экипажа ждёт, %2$s; %1$s.</string>
+    <string name="taskLetGoNotEnded">приложению не удалось завершить то, что её команды оставили запущенным: %1$s</string>
     <string name="taskMarkersAdded">К этой задаче добавлены маркеры: %1$s.</string>
     <string name="taskMarkersRemoved">С этой задачи сняты маркеры: %1$s.</string>
     <string name="taskMoveCrashHeld">Приложение дважды неожиданно остановилось во время её хода, поэтому ваш старпом решает, как она продолжится.</string>

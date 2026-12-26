@@ -4,6 +4,7 @@ import type { CrewApproval } from "@shared/approvalMode";
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import { HERE } from "@shared/deviceNames";
 import type { HookRun } from "@shared/hooks";
+import type { LetGoReport } from "@shared/leftoverPrograms";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
 import type {
@@ -86,6 +87,11 @@ export type PlacedSessionLink = {
   /** What a prompt's turn whose end never arrived failed with, in the person's words. */
   unheard(): string;
   released(session: PlacedSession): void;
+  /**
+   * What the computer's let-go ended and found still running there, which the
+   * home writes on the task's timeline (`noteLetGo`, `let-go-leftovers.md`).
+   */
+  letGoLeftovers?(report: LetGoReport): void;
 };
 
 type Asked = {
@@ -425,7 +431,10 @@ export class PlacedSession implements ModelSession {
     if (this.disposed || !this.link.inReach()) return;
     await this.link
       .order("inf:session:detach", [{ orderId: `detach:${randomUUID()}`, task: this.link.task }])
-      .catch(() => undefined);
+      .then(
+        (answer) => this.heardLetGo(answer),
+        () => undefined,
+      );
   }
 
   /**
@@ -440,7 +449,12 @@ export class PlacedSession implements ModelSession {
         { orderId: `detach:${randomUUID()}`, task: this.link.task, idle: true },
       ])
       .catch(() => undefined);
+    this.heardLetGo(answer);
     return answer?.letGo === true;
+  }
+
+  private heardLetGo(answer: WorkOrderResponse<"inf:session:detach"> | undefined): void {
+    if (answer?.leftovers) this.link.letGoLeftovers?.(answer.leftovers);
   }
 
   dispose(): void {
@@ -758,7 +772,7 @@ export class PlacedSession implements ModelSession {
     return this.link
       .order("inf:session:detach", [{ orderId: `detach:${randomUUID()}`, task: this.link.task }])
       .then(
-        () => undefined,
+        (answer) => this.heardLetGo(answer),
         () => undefined,
       );
   }

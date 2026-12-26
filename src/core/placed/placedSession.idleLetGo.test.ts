@@ -4,13 +4,15 @@
  * older computer reads that order as a plain detach, which can cut the
  * client's background work, so it is never asked and keeps its client.
  */
+import type { LetGoReport } from "@shared/leftoverPrograms";
 import type { WorkOrderChannel } from "@shared/work";
 import { describe, expect, it } from "vitest";
 import { CLAUDE_CONTROL_PROFILE } from "../claude/claudeQueryCore";
 import { PlacedSession, type PlacedSessionLink } from "./placedSession";
 
-function session(takesIdleLetGo: boolean, letGo = true) {
+function session(takesIdleLetGo: boolean, letGo = true, leftovers?: LetGoReport) {
   const orders: { channel: WorkOrderChannel; args: unknown }[] = [];
+  const heard: LetGoReport[] = [];
   const link: PlacedSessionLink = {
     task: "t-1",
     backend: "claude",
@@ -18,7 +20,7 @@ function session(takesIdleLetGo: boolean, letGo = true) {
     callbacks: undefined,
     order: async (channel, args) => {
       orders.push({ channel, args });
-      return { ok: true, letGo } as never;
+      return { ok: true, letGo, ...(leftovers ? { leftovers } : {}) } as never;
     },
     inReach: () => true,
     takesIdleLetGo: () => takesIdleLetGo,
@@ -28,6 +30,7 @@ function session(takesIdleLetGo: boolean, letGo = true) {
     interrupted: () => "",
     unheard: () => "",
     released: () => {},
+    letGoLeftovers: (report) => heard.push(report),
   };
   const placed = new PlacedSession(link, CLAUDE_CONTROL_PROFILE, {
     sessionId: "0f3a2c1e-5b6d-4e7f-8a9b-0c1d2e3f4a5b",
@@ -35,7 +38,7 @@ function session(takesIdleLetGo: boolean, letGo = true) {
     controlProfile: CLAUDE_CONTROL_PROFILE,
     streaming: false,
   });
-  return { placed, orders };
+  return { placed, orders, heard };
 }
 
 describe("a waiting client held on a computer that runs work", () => {
@@ -55,5 +58,21 @@ describe("a waiting client held on a computer that runs work", () => {
     const older = session(false);
     expect(await older.placed.letGoIdle()).toBe(false);
     expect(older.orders).toEqual([]);
+  });
+
+  // The ask on a let-go that left 40 programs running: "make sure a finished
+  // run can never leave processes behind again". The computer ends them, and
+  // its report reaches the home's timeline (`noteLetGo`).
+  it("hands the home what the computer's let-go ended and found still running", async () => {
+    const report: LetGoReport = {
+      programs: [
+        { pid: 737366, name: "tail", outcome: "ended", started: "Tue Dec 15 19:27:44 2026" },
+      ],
+      stillRunning: [{ pid: 741002, name: "qemu-system-x86", started: "Tue Dec 15 19:40:12 2026" }],
+      holders: "checked",
+    };
+    const there = session(true, true, report);
+    expect(await there.placed.letGoIdle()).toBe(true);
+    expect(there.heard).toEqual([report]);
   });
 });

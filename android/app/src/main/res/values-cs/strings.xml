@@ -11397,6 +11397,13 @@
         <item quantity="many">%1$s věci, které zanechal jeho člen posádky, %2$s</item>
         <item quantity="other">%1$s věcí, které zanechal jeho člen posádky, %2$s</item>
     </plurals>
+    <string name="taskLetGoEnded">aplikace ukončila programy, které jeho příkazy nechaly běžet: %1$s</string>
+    <string name="taskLetGoEndedNotEnded">aplikace ukončila programy, které jeho příkazy nechaly běžet: %1$s; nemohla ukončit programy %2$s</string>
+    <string name="taskLetGoFoldersInUse">jeho složky stále používají programy %1$s</string>
+    <string name="taskLetGoFoldersUnchecked">aplikace nemohla zjistit, co používá jeho složky</string>
+    <string name="taskLetGoLine">Zatímco jeho člen posádky čeká, %1$s.</string>
+    <string name="taskLetGoLineAnd">Zatímco jeho člen posádky čeká, %2$s; %1$s.</string>
+    <string name="taskLetGoNotEnded">aplikace nemohla ukončit programy, které jeho příkazy nechaly běžet: %1$s</string>
     <string name="taskMarkersAdded">Markery přidané k tomuto úkolu: %1$s.</string>
     <string name="taskMarkersRemoved">Markery odebrané z tohoto úkolu: %1$s.</string>
     <string name="taskMoveCrashHeld">Aplikace se během jeho kola dvakrát nečekaně ukončila, takže jak bude pokračovat, rozhodne váš první důstojník.</string>

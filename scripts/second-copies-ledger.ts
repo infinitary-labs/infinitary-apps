@@ -198,7 +198,7 @@ export const LEDGER: Ledger = {
       stands("owns", "the task's files live on the computer that runs it, so the home keeps them longer there by holding that computer's cleanup order", 1),
       stands("older", "a computer whose contract lists kept-files-there keeps the files apart itself; an older one has its cleanup order held instead", 1),
     ],
-    "src/core/tasks/leftoverPrograms.ts": [stands("owns", FILES_THERE, 1)],
+    "src/core/tasks/leftoverPrograms.ts": [stands("owns", FILES_THERE, 2)],
     "src/core/tasks/seedTask.ts": [stands("one record", RECORD_FIELD, 1)],
     "src/core/tasks/taskService.ts": [stands("one record", "a task on another computer is resumable from the home's record, since that computer keeps its session", 1), stands("one record", RECORD_FIELD, 2)],
     "src/core/tasks/taskStarts.ts": [stands("owns", "a task on a computer that runs work has its working copy there, none here", 1)],

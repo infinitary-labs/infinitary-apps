@@ -274,6 +274,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         : step.turn.kind === "send"
           ? "Send outside intake drafts"
           : "Send outside intake thank-yous";
+  const sends = step.turn.kind === "send" || step.turn.kind === "sender";
   // An unsafe data reader has no shell, so its seat is prepared as the tools arm prepares it, and
   // the commands arm then serves it its command tool (`servedInArm`).
   // A report wake points the first mate to its rule and says to read the prompt with app_state
@@ -305,6 +306,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
                 start_policy: "on-request",
                 autonomy: false,
                 blocked_by: [],
+                ...(sends ? { sideEffect: true as const } : {}),
               },
             }
           : {},

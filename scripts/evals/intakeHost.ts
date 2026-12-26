@@ -156,8 +156,8 @@ export const SENDER_CALLS = 16;
 
 /**
  * The allowance of a sender that owes two thank-yous, the most a builder case may ask. The page's
- * steps for each, its fix's commit date included, took such a sender 17 to 19 requests, and at 16
- * both models were cut after a right thank-you.
+ * steps for each, its fix's commit date included, rarely fit in 16 requests, where both models were
+ * cut after a right thank-you.
  */
 export const TWO_THANK_YOUS_CALLS = 24;
 

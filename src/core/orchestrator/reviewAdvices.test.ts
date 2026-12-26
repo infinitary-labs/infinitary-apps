@@ -263,12 +263,18 @@ describe("Advise on a Review finding card", () => {
     const h = await reviewedFinding();
     h.press();
     await h.briefed();
-    vi.spyOn(h.supervisor.steer, "steerInternal").mockRejectedValue(new Error("no conversation"));
+    vi.spyOn(h.supervisor.steer, "steerInternal").mockRejectedValueOnce(
+      new Error("no conversation"),
+    );
     await h.verdict();
     expect(h.stacked()).toBe(true);
+    // A card on the stack keeps showing its last version until its author's turn ends.
+    await h.supervisor.steer.steerCrewmate(h.reviewId, "Read the card again.", "firstmate");
+    await tick();
     await h.emit({ ...FINDING_CARD, body: FINDING_CARD.body.replace("first two.", "morning's.") });
     await endTurn(h.reviewer, h.reviewId, "Revised the card.");
     await h.closeReview();
+    expect(h.shown()?.body).toContain("posts only the morning's.");
     expect(h.shown()?.body).toContain(m.cardReviewAdviceBlock({ model: BENCH_MODEL }));
   });
 

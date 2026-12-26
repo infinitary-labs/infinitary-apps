@@ -90,15 +90,17 @@ function OwnUpdateIndicator() {
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.stopPropagation();
         setOpen(false);
         buttonRef.current?.focus();
       }
     };
     window.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("keydown", onKey);
+    // Capture, so what lies under the notice, a question in Settings included, never hears it.
+    document.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("keydown", onKey, true);
     };
   }, [open]);
 

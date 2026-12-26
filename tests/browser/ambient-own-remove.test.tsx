@@ -101,9 +101,11 @@ test("Remove asks in its row before an own style goes from every computer", asyn
     settingsStays();
     expect(document.activeElement).toBe(remove());
   };
+  // The second click may land on Cancel or leave the question open; neither may delete.
   await userEvent.dblClick(remove());
-  await expect.poll(cancel).toBeTruthy();
-  await escapeClosesTheQuestionAlone();
+  if (cancel()) await userEvent.click(cancel()!);
+  await expect.poll(cancel).toBeUndefined();
+  expect(removals).toEqual([]);
 
   await userEvent.keyboard("{Enter}");
   await expect.poll(cancel).toBeTruthy();
@@ -111,6 +113,18 @@ test("Remove asks in its row before an own style goes from every computer", asyn
   expect(document.querySelector("[data-ambient-own-question]")).not.toContain(
     document.activeElement,
   );
+  await escapeClosesTheQuestionAlone();
+
+  // The update notice, open above the question, takes the first Escape.
+  const notice = () => document.querySelector("[data-update-channel]");
+  await userEvent.click(remove());
+  await expect.poll(cancel).toBeTruthy();
+  await userEvent.click(page.getByRole("button", { name: /Update available/ }));
+  await expect.poll(notice).toBeTruthy();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(notice).toBeNull();
+  settingsStays();
+  expect(cancel()).toBeTruthy();
   await escapeClosesTheQuestionAlone();
 
   await userEvent.click(remove());

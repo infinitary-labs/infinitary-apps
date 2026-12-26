@@ -1,5 +1,6 @@
 import type { PanelTaskBoard, PanelTaskRow } from "@infinitary/contracts";
 import {
+  closedPastWeek,
   foldForSearch,
   NOW_GROUP_LABELS,
   type NowGroup,
@@ -61,9 +62,19 @@ export const BOARD_FOCUS_COLUMNS = ["backlog", "queued", "working"] as const;
 
 /**
  * What the board shows under Waiting on you: the Board view's columns, or
- * one lane as a paged list. Board opens first.
+ * one lane as a paged list. Board opens first. `asks` is Your asks
+ * (./boardAsks.ts), a view of messages rather than a lane, which draws no
+ * Waiting on you above it.
  */
-export type BoardView = "board" | "backlog" | "landed" | "waiting" | "dropped" | "earlier" | "tags";
+export type BoardView =
+  | "board"
+  | "backlog"
+  | "landed"
+  | "waiting"
+  | "dropped"
+  | "earlier"
+  | "tags"
+  | "asks";
 
 /** How many tiles a Board column shows at once: a display batch, never a work-in-progress limit. */
 export const BOARD_COLUMN_PAGE = 5;
@@ -118,19 +129,22 @@ export type BoardFilter = { query: string; projectId: string | null; tag?: TagFi
 
 /**
  * Where a task's tile is, or null when the board leaves it out: pinned work
- * closed before the week lists in Tasks' Pinned alone, never in Done · 7d
- * or Dropped · 7d (INF-3127). `at` is when the board was read.
+ * closed before the week lists in Tasks' Pinned alone (INF-3127), and other
+ * work closed before the week is never in Done · 7d or Dropped · 7d
+ * (`closedPastWeek`), such as a plan the board holds as the parent of open
+ * parts, which still name it. `at` is when the board was read.
  */
 export function boardLaneOf(task: PanelTaskRow, at: number): BoardLane | null {
   if (pinnedPastWeek(task, at)) return null;
-  if (task.status === "dropped") return task.kind === "work" ? "dropped" : null;
-  return nowGroupOf(task);
+  const lane =
+    task.status === "dropped" ? (task.kind === "work" ? "dropped" : null) : nowGroupOf(task);
+  return (lane === "landed" || lane === "dropped") && closedPastWeek(task, at) ? null : lane;
 }
 
 /**
  * A tile's one dim word: blocked or held open work first, then open work
- * assigned to the first mate, urgent work at the top priority, a crew filing's origin, then the parent of a child standing
- * alone.
+ * assigned to the first mate, a crew filing's origin, then the parent of a child standing
+ * alone. Priority is its own mark beside the key (`TaskPriorityMark`), never this word.
  */
 export function tileWordOf(task: PanelTaskRow, partOf: string | null): string {
   if (task.status === "open" && task.flags.blocked) return "blocked";
@@ -139,13 +153,13 @@ export function tileWordOf(task: PanelTaskRow, partOf: string | null): string {
   // is (the captain's answer on INF-8452's review: "Show it under Working,
   // marked first mate, Start off").
   if (task.status === "open" && task.firstmate) return m.nowPanelRowFirstmate();
-  if (task.priority === 0 && (task.status === "open" || task.status === "active")) return "urgent";
   if (task.status === "open" && task.foundOn)
     return m.nowPanelBoardTileFoundOn({ key: task.foundOn });
   return partOf ? m.nowPanelBoardTilePartOf({ key: partOf }) : "";
 }
 
-function matches(task: PanelTaskRow, filter: BoardFilter): boolean {
+/** Whether a task passes the project chip, the tag and Find's words (its title or key). */
+export function boardMatches(task: PanelTaskRow, filter: BoardFilter): boolean {
   if (filter.projectId && task.projectId !== filter.projectId) return false;
   if (!carriesTag(task, filter.tag)) return false;
   const q = foldForSearch(filter.query.trim());
@@ -171,7 +185,7 @@ export function boardTilesOf(
     // INF-1137 friction 8: only programs fold their parts. Find still
     // reaches an individual part; ordinary parent/child tasks stay as-is.
     if (!filter.query.trim() && task.parentId && byId.get(task.parentId)?.program) continue;
-    if (!lane || !matches(task, filter)) continue;
+    if (!lane || !boardMatches(task, filter)) continue;
     laneOf.set(task.id, lane);
     lists.get(lane)?.push(task);
   }
@@ -295,7 +309,7 @@ export function boardEarlierOf(
   const tiles: BoardTile[] = [];
   for (const task of found) {
     if (task.kind !== "work" || task.status !== "done") continue;
-    if (seen.has(task.id) || !matches(task, filter)) continue;
+    if (seen.has(task.id) || !boardMatches(task, filter)) continue;
     seen.add(task.id);
     tiles.push({ task, depth: 0, word: "" });
   }
@@ -378,7 +392,9 @@ export function boardChipsOf(board: PanelTaskBoard): BoardChip[] {
       .filter((task) => boardLaneOf(task, board.at) !== null)
       .map((task) => task.projectId),
   );
-  const projects = board.projects.filter((project) => withTiles.has(project.id));
+  const projects = board.projects.filter(
+    (project) => !project.archived && withTiles.has(project.id),
+  );
   if (projects.length < 2) return [];
   return [
     { id: null, label: m.nowPanelBoardAllProjects() },

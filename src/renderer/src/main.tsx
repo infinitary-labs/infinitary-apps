@@ -1,14 +1,17 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { followAmbientMusic } from "./ambient/ambient";
+import { followCaretBlink } from "./app/caretBlink";
 import { followColorTheme } from "./app/colorTheme";
 import { followFonts } from "./app/fonts";
 import { LanguageRoot } from "./app/LanguageRoot";
 import { documentLanguage, followLanguage } from "./app/language";
 import { hydratePreferences } from "./app/preferences";
 import { countPresses } from "./app/presses";
+import { startPrivateOnScreen } from "./app/privateOnScreen";
 import { useShellStore } from "./app/store";
 import { followUnsentWords } from "./app/unsentWords";
+import { CallChipPage, isCallChipPage } from "./call/CallChipPage";
 import { registerDesignFixtures } from "./design/fixtures";
 import { OverlayRoot } from "./overlay/OverlayRoot";
 import { isCardOverlayPage } from "./overlay/overlayPage";
@@ -25,6 +28,17 @@ if (!container) throw new Error("Renderer root element missing");
 // The captain's presses are counted before anything else listens, so a
 // card pointed at knows whether a press began since (app/presses.ts).
 countPresses();
+// The text cursor blinks only for a while after the last key or press (app/caretBlink.ts).
+followCaretBlink();
+// Personal details are hidden from the first frame, the window and the card
+// overlay alike, until the saved look says to show them (docs/private-details.md).
+startPrivateOnScreen(
+  () => !useShellStore.getState().privateDetailsShown,
+  (listener) =>
+    useShellStore.subscribe((state, previous) => {
+      if (state.privateDetailsShown !== previous.privateDetailsShown) listener();
+    }),
+);
 
 // The app's own UI is the first plugin (docs/ui-plugins.md); it registers
 // before the first render so every registry is populated when read.
@@ -32,7 +46,9 @@ registerBuiltinPlugin(pluginHost);
 // The card overlay's page draws the stack and the first mate's message box
 // (docs/card-overlay.md): no panel, no music, nothing else of the window's own.
 const overlay = isCardOverlayPage();
-if (!overlay) startWindow();
+// The call's chip over other apps draws the chip alone (docs/live-voice/chip-over-other-apps.md).
+const chip = isCallChipPage();
+if (!overlay && !chip) startWindow();
 
 function startWindow(): void {
   // The core's snapshot mounts the captain's own panels and the ones he
@@ -56,14 +72,16 @@ function startWindow(): void {
 // frame later. A failed read has already fallen back to the defaults.
 // The window's language is the one the captain chose, or the computer's own
 // its preload marked on the document, read before anything is worded and
-// followed after (docs/i18n.md, "The language choice").
-void Promise.all([hydratePreferences(), documentLanguage()]).then(([, computer]) => {
-  followLanguage(
+// followed after (docs/i18n.md, "The language choice"); only that language's
+// words load (docs/i18n.md, "The catalog").
+void Promise.all([hydratePreferences(), documentLanguage()]).then(async ([, computer]) => {
+  // A language other than English loads its words before the first render.
+  await followLanguage(
     computer,
     () => useShellStore.getState().language,
     (listener) =>
       useShellStore.subscribe((state, previous) => {
-        if (state.language !== previous.language) listener();
+        if (state.language !== previous.language) void listener();
       }),
   );
   // The chosen fonts, set on the document before the first paint and
@@ -92,6 +110,14 @@ void Promise.all([hydratePreferences(), documentLanguage()]).then(([, computer])
           listener();
       }),
   );
+  if (chip) {
+    createRoot(container).render(
+      <React.StrictMode>
+        <CallChipPage />
+      </React.StrictMode>,
+    );
+    return;
+  }
   if (overlay) {
     createRoot(container).render(
       <React.StrictMode>

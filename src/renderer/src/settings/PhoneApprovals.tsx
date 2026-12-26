@@ -9,6 +9,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { isView } from "../devices/viewWords";
+import { ReadRound, windowReads } from "../plugins/reads/oneTime";
 import { SecretQuestion } from "./SecretQuestion";
 
 /**
@@ -22,7 +23,7 @@ import { SecretQuestion } from "./SecretQuestion";
  */
 export type PhoneApproval =
   | { state: "off" }
-  | { state: "waiting" }
+  | { state: "waiting"; needs?: "windows-hello" }
   | { state: "comparing"; card?: string }
   | { state: "on"; device: string; code: string; stopping: boolean };
 
@@ -32,7 +33,7 @@ export function phoneApprovalOf(view: SecretsView, paired: string): PhoneApprova
   if (setup)
     return setup.state === "comparing"
       ? { state: "comparing", card: setup.card }
-      : { state: "waiting" };
+      : { state: "waiting", ...(setup.needs ? { needs: setup.needs } : {}) };
   if (enrolled)
     return {
       state: "on",
@@ -52,17 +53,14 @@ function showCard(card: string): void {
 /** The Secrets view while storage is open, read again whenever Secrets change; null otherwise. */
 function useOpenSecrets(): [SecretsView | null, (action: SecretAction) => void, boolean] {
   const [view, setView] = useState<SecretsView | null>(null);
-  const read = useCallback(async () => {
+  const read = useCallback(async (round = new ReadRound()) => {
     const secrets = window.infinitary.secrets;
-    if (!(await secrets.shown().catch(() => ({ shown: false }))).shown) return setView(null);
-    const next = await secrets.view().catch(() => null);
+    const offer = await round.ask("inf:secrets:shown", [], () => secrets.shown()).catch(() => null);
+    if (!offer?.shown) return setView(null);
+    const next = await round.ask("inf:secrets:view", [], () => secrets.view()).catch(() => null);
     setView(next?.availability === "available" ? next : null);
   }, []);
-  // A change made while the link was down sends no push: each return of the link reads again.
-  const linkReturns = useShellStore((s) => s.linkReturns);
-  useEffect(() => {
-    if (linkReturns > 0) void read();
-  }, [linkReturns, read]);
+  useEffect(() => windowReads.follow(read), [read]);
   useEffect(() => {
     void read();
     return window.infinitary.secrets.onChange(() => void read());
@@ -81,7 +79,7 @@ function useOpenSecrets(): [SecretsView | null, (action: SecretAction) => void, 
   return [view, act, busy];
 }
 
-/** The line under a paired phone's or Mac's summary and its switch, or nothing while Secrets are not open. */
+/** The line under a paired phone's, Mac's or Windows PC's summary and its switch, or nothing while Secrets are not open. */
 export function PhoneApprovals({ paired, name }: { paired: string; name: string }) {
   const [view, act, busy] = useOpenSecrets();
   // In a window on another computer the switch is that computer's own window's (docs/secrets.md).
@@ -118,29 +116,40 @@ export function PhoneApprovals({ paired, name }: { paired: string; name: string 
   );
   if (!view || !approval) return null;
   const checked = approval.state !== "off";
-  // Setting up and stopping approvals each save under this computer's own
-  // confirmation, so the switch is off where it cannot confirm the person.
   const confirms = (view.allows ?? "here") === "here";
+  const setUp = there !== null && view.setUpHere === true && approval.state !== "on";
+  const stop = there !== null && view.signedRemovalsHere && approval.state === "on";
   const line =
     approval.state === "waiting"
-      ? SECRET_DEVICE_WORDS.waiting(name)
+      ? approval.needs === "windows-hello"
+        ? SECRET_DEVICE_WORDS.needsWindowsHello(name)
+        : SECRET_DEVICE_WORDS.waiting(name)
       : approval.state === "comparing"
         ? SECRET_DEVICE_WORDS.comparing(name)
         : approval.state === "on" && !question
           ? SECRET_DEVICE_WORDS.on(approval.code)
           : null;
   return (
-    <span ref={wrapper} className="fm-devices-approvals" data-phone-approvals={approval.state}>
+    <span
+      ref={wrapper}
+      className="fm-devices-approvals"
+      data-phone-approvals={approval.state}
+      {...(approval.state === "waiting" && approval.needs
+        ? { "data-phone-approvals-needs": approval.needs }
+        : {})}
+    >
       <Switch
         checked={checked}
         label={SECRET_DEVICE_WORDS.approves}
         aria-label={`${name} ${SECRET_DEVICE_WORDS.approves.toLowerCase()}`}
-        off={there !== null || !confirms}
-        {...(there !== null
-          ? { note: m.settingsSecretsOnlyThere({ mac: there }) }
-          : confirms
-            ? {}
-            : { note: SECRETS_CREW_OFF_WORDS.note })}
+        off={!setUp && !stop && (there !== null || !confirms)}
+        {...(setUp || stop
+          ? {}
+          : there !== null
+            ? { note: m.settingsSecretsOnlyThere({ mac: there }) }
+            : confirms
+              ? {}
+              : { note: SECRETS_CREW_OFF_WORDS.note })}
         onChange={() =>
           act(
             approval.state === "on"

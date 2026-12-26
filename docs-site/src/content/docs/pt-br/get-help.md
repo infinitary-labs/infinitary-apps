@@ -1,5 +1,4 @@
 ---
-source: 1c741a474a5660f4
 title: Obter ajuda
 description: Onde fazer uma pergunta sobre o Infinitary, relatar um problema ou relatar uma falha de segurança.
 ---

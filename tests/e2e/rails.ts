@@ -19,10 +19,10 @@ import { SHOWN_ENTRY } from "./stack";
  * The rails' built-in panels (docs/ui-plugins.md, "The app's own panels
  * are ordinary folders"; task-system P4). The activity feed and the Tasks
  * panel are panel folders drawn in frames of their own, so a feed line or
- * task row lives inside `iframe[title="Activity"]` / `iframe[title="Tasks"]`
- * and page-level locators do not see it; the task-record card's body is a
- * frame too. Every spec that reads one goes through here, so the vehicle
- * is named in one place.
+ * task row lives inside the frame of `[data-side-panel="activity"]` /
+ * `[data-side-panel="now"]` and page-level locators do not see it; the
+ * task-record card's body is a frame too. Every spec that reads one goes
+ * through here, so the vehicle is named in one place.
  *
  * Both docks start COLLAPSED (`DEFAULT_COLLAPSED_PANELS` in the rail
  * store). A collapsed dock keeps its page running out of sight - so it can
@@ -91,9 +91,10 @@ function revealIfCollapsed(page: Page, dock: DockId): void {
   });
 }
 
-// A board card can also be titled Tasks; a dock read names its owning side panel.
-const dockFrameSelector = (dock: DockId) =>
-  `[data-side-panel="${dock}"] iframe[title="${DOCK_TITLES[dock]}"]`;
+// A board card can also be titled Tasks, so a dock read names its owning side
+// panel. It never names the frame's title, which is worded in the window's
+// language (docs/i18n.md, "The app's own panels").
+const dockFrameSelector = (dock: DockId) => `[data-side-panel="${dock}"] iframe[data-frame-mount]`;
 
 /** A dock's frame as an element: it runs while the dock is collapsed, and shows only while it is expanded. */
 export function dockFrameElement(page: Page, dock: DockId): Locator {
@@ -360,6 +361,9 @@ async function keyReachable(key: Locator): Promise<void> {
  * own.
  */
 export async function restOnTaskKey(page: Page, key: Locator): Promise<void> {
+  // A key the window draws is two links (#311): its task's summary is its number part's.
+  const number = key.locator(TASK_KEY_NUMBER);
+  if ((await number.count()) > 0) key = number;
   await keyIntoView(key);
   await keyReachable(key);
   await atRest(page, key);
@@ -370,15 +374,21 @@ export async function restOnTaskKey(page: Page, key: Locator): Promise<void> {
 }
 
 /**
- * Rests on a key a card body's or a record's frame linked, the way the
- * bridge hears a pointer arrive: a pointerover in the frame itself, once the
- * key is in view and still. A native hover may first hand the window's
- * focus between pages, and the window losing focus lets a summary go.
+ * Rests on a part of a key a card body's or a record's frame linked - its
+ * number part, the task's, unless told otherwise - the way the bridge hears
+ * a pointer arrive: a pointerover in the frame itself, once the key is in
+ * view and still. A native hover may first hand the window's focus between
+ * pages, and the window losing focus lets a summary go.
  */
-export async function restOnFramedKey(page: Page, key: Locator): Promise<void> {
-  await keyIntoView(key);
-  await atRest(page, key);
-  await key.dispatchEvent("pointerover");
+export async function restOnFramedKey(
+  page: Page,
+  key: Locator,
+  part: "project" | "number" = "number",
+): Promise<void> {
+  const link = framedKeyPart(key, part);
+  await keyIntoView(link);
+  await atRest(page, link);
+  await link.dispatchEvent("pointerover");
 }
 
 /** The attribute a panel task's summary names its task by (`point.peekTask`). */
@@ -443,10 +453,20 @@ export function keySummary(page: Page): Locator {
 
 /**
  * The task keys a card body's or a task record's frame linked, in the order
- * the body writes them - in the whole frame, or in one part of it.
+ * the body writes them - in the whole frame, or in one part of it. Each is
+ * the whole key, holding its two links (`framedKeyPart`).
  */
 export function linkedTaskKeys(scope: FrameLocator | Locator): Locator {
-  return scope.locator("a[data-inf-task]");
+  return scope.locator("[data-inf-key]");
+}
+
+/**
+ * One part of a key a frame linked (#311): its project part, whose rest
+ * opens the project's summary, or its number part, whose rest opens the
+ * task's. Each is a Tab stop of its own.
+ */
+export function framedKeyPart(key: Locator, part: "project" | "number"): Locator {
+  return key.locator(`a[data-inf-task][data-inf-key-part="${part}"]`);
 }
 
 /**
@@ -456,6 +476,22 @@ export function linkedTaskKeys(scope: FrameLocator | Locator): Locator {
  */
 export function taskKeyLinks(scope: Page | FrameLocator | Locator): Locator {
   return scope.locator("[data-task-key]");
+}
+
+const TASK_KEY_NUMBER = '[data-task-key-part="number"]';
+
+/**
+ * One part of a task key the window drew as two links (#311): its project
+ * part, whose rest opens the project's summary, or its number part, whose
+ * rest opens the task's. Each is a Tab stop of its own.
+ */
+export function taskKeyPart(key: Locator, part: "project" | "number"): Locator {
+  return key.locator(`[data-task-key-part="${part}"]`);
+}
+
+/** The project summary a key's project part opens, in the window-wide layer. */
+export function projectSummary(page: Page): Locator {
+  return page.locator("[data-project-summary]");
 }
 
 /** The group the row actually paints in, independent of its displayed words. */
@@ -534,6 +570,19 @@ export async function expectRecordSized(page: Page): Promise<void> {
 }
 
 /**
+ * How far the shown record's body page reaches past its own frame, in px: 0
+ * when the card's body is the record's one scroller, more when the page
+ * scrolls inside it and the window draws a second scroll bar. Measured in the
+ * frame itself: it can report that it drew before Chromium applies the host's
+ * new height to its viewport, so a journey polls it.
+ */
+export function recordFrameScroll(page: Page): Promise<number> {
+  return recordFrame(page)
+    .locator(":root")
+    .evaluate((root) => Math.max(0, root.scrollHeight - innerHeight));
+}
+
+/**
  * The facts the Info tab's window-drawn rows carry above its body frame
  * (INF-2261): what the task is part of, waits on and holds up, and its parts.
  */
@@ -558,8 +607,8 @@ export function recordAttention(page: Page): Locator {
   return recordCard(page).locator("[data-record-attention]");
 }
 
-/** One of the record's own tabs (INF-2261): Info, Cards or Activity. */
-export type RecordView = "info" | "cards" | "activity";
+/** One of the record's own tabs (INF-2261): Info, Timeline, Cards, Files or Activity. */
+export type RecordView = "info" | "timeline" | "cards" | "files" | "activity";
 
 export function recordTab(page: Page, view: RecordView | "crewmate"): Locator {
   return recordCard(page).locator(`[data-task-tab="${view}"]`);

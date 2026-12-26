@@ -1,7 +1,9 @@
 import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { fillShownBodies } from "../cards/draftFill";
-import { changesOff } from "../devices/viewWords";
+import { changesOff, isView } from "../devices/viewWords";
+import { ReadRound, windowReads } from "../plugins/reads/oneTime";
 import { type DraftBase, type DraftLocal, DraftSync, withDraftAnswers } from "./draftSync";
+import { homeTakesReviewModels } from "./reviewModelPicks";
 import { withoutKey } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 import { forgetTaken, markTaken } from "./takenDrafts";
@@ -44,6 +46,9 @@ const localOf = (state: ShellState, cardId: string): DraftLocal => ({
   answers: state.cardAnswers[cardId]?.answers ?? null,
   words: state.replyDrafts[cardId] ?? null,
   notes: state.replyNotes[cardId] ?? null,
+  reviewModel: homeTakesReviewModels(state.thisMac)
+    ? (state.reviewModelPicks[cardId] ?? null)
+    : undefined,
 });
 
 /**
@@ -82,12 +87,18 @@ export function startCardDrafts(
         ...(parts.words !== undefined && !typing ? { words: parts.words } : {}),
         ...(parts.notes ? { notes: parts.notes } : {}),
       });
+      // A body on screen skips a value it does not offer, such as a revised
+      // card's new option while the earlier body still shows, so the answers
+      // here take the draft even when a body took it: a body born later
+      // starts from them instead of the stale pick. A preview's setting stays
+      // out, since a preview that refuses it keeps and reads back its own.
+      const kept = parts.answers && (filled ? parts.answers.filter((a) => !a.json) : parts.answers);
       set((s) => ({
-        ...(parts.answers && !filled
+        ...(kept?.length
           ? {
               cardAnswers: {
                 ...s.cardAnswers,
-                [cardId]: withDraftAnswers(s.cardAnswers[cardId], parts.answers),
+                [cardId]: withDraftAnswers(s.cardAnswers[cardId], kept),
               },
             }
           : {}),
@@ -99,6 +110,14 @@ export function startCardDrafts(
               replyNotes: parts.notes.length
                 ? { ...s.replyNotes, [cardId]: parts.notes }
                 : withoutKey(s.replyNotes, cardId),
+            }
+          : {}),
+        // A window whose home reads no pick draws no menu, so it keeps none.
+        ...(parts.reviewModel !== undefined && homeTakesReviewModels(s.thisMac)
+          ? {
+              reviewModelPicks: parts.reviewModel
+                ? { ...s.reviewModelPicks, [cardId]: parts.reviewModel }
+                : withoutKey(s.reviewModelPicks, cardId),
             }
           : {}),
       }));
@@ -124,19 +143,26 @@ export function startCardDrafts(
     later: (run, ms) => setTimeout(run, ms),
     cancel: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
   });
+  // A view knows from its home's welcome (docs/view.md, "What the cards there read"); the first
+  // mate's own computer asks its own first mate, which a command an earlier version started may run.
+  const homeKeepsDrafts = async (): Promise<boolean> => {
+    const mac = get().thisMac;
+    if (isView(mac)) return mac.cardDrafts === true;
+    return (await window.infinitary.app.healthcheck()).changes?.includes(CARD_DRAFTS) ?? false;
+  };
   // Read only over a loaded stack, so each card's opening is known when its draft is taken.
-  const readAll = async () => {
+  const readAll = async (round = new ReadRound()) => {
     if (!get().cardsSnapshotLoaded) return;
     try {
-      const home = await window.infinitary.app.healthcheck();
-      if (!home.changes?.includes(CARD_DRAFTS)) return;
-      const drafts = await read();
+      if (!(await homeKeepsDrafts())) return;
+      const drafts = await round.ask("inf:cards:drafts", [], read);
       const s = get();
       sync.welcome(drafts, [
         ...s.cards.map((card) => card.id),
         ...Object.keys(s.cardAnswers),
         ...Object.keys(s.replyDrafts),
         ...Object.keys(s.replyNotes),
+        ...Object.keys(s.reviewModelPicks),
       ]);
     } catch {
       // Out of reach: read again at the next welcome.
@@ -178,11 +204,14 @@ export function startCardDrafts(
       ...Object.keys(previous.replyDrafts),
       ...Object.keys(state.replyNotes),
       ...Object.keys(previous.replyNotes),
+      ...Object.keys(state.reviewModelPicks),
+      ...Object.keys(previous.reviewModelPicks),
     ])) {
       if (
         state.cardAnswers[cardId] === previous.cardAnswers[cardId] &&
         state.replyDrafts[cardId] === previous.replyDrafts[cardId] &&
-        state.replyNotes[cardId] === previous.replyNotes[cardId]
+        state.replyNotes[cardId] === previous.replyNotes[cardId] &&
+        state.reviewModelPicks[cardId] === previous.reviewModelPicks[cardId]
       )
         continue;
       sync.changed(cardId, localOf(previous, cardId), localOf(state, cardId));
@@ -219,26 +248,16 @@ export function startCardDrafts(
           cardAnswers: anew.reduce((left, id) => withoutKey(left, id), s.cardAnswers),
           replyDrafts: anew.reduce((left, id) => withoutKey(left, id), s.replyDrafts),
           replyNotes: anew.reduce((left, id) => withoutKey(left, id), s.replyNotes),
+          reviewModelPicks: anew.reduce((left, id) => withoutKey(left, id), s.reviewModelPicks),
         }));
       // A card or opening the stack now holds may have a draft this window
       // heard before it knew the card, or never read.
       if (arrived) reread = true;
     }
-    // Each welcome: the link to the first mate came back, replayed or not,
-    // or a Mac this one controls came back in reach; live frames and changes
-    // sent meanwhile went nowhere.
-    const before = previous.thisMac;
-    const now = state.thisMac;
-    if (before !== now && now && before?.role === now.role) {
-      const back =
-        (now.linkBack ?? 0) > (before.linkBack ?? 0) ||
-        (now.caughtUp ?? 0) > (before.caughtUp ?? 0) ||
-        (now.role === "view" && changesOff(before) && !changesOff(now));
-      if (back) reread = true;
-    }
     if (state.cardsSnapshotLoaded && !previous.cardsSnapshotLoaded) reread = true;
     if (reread) void readAll();
   });
+  windowReads.follow(readAll);
   void readAll();
   return sync;
 }

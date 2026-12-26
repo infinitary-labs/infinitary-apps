@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 import type { FrameEntryRef, HostMessage } from "@shared/plugins/bridge";
-import { FRAME_ALLOW, FRAME_SANDBOX } from "@shared/plugins/containment";
+import { FRAME_ALLOW, FRAME_ALLOW_WITH_SOUND, FRAME_SANDBOX } from "@shared/plugins/containment";
 import type {
   FrameTemplate,
   FrameTheme,
@@ -13,11 +13,16 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { themeFrameStyle, useThemeColorsDrawn } from "../../app/colorTheme";
 import { offerNotTypingKey } from "../../app/focusLanding";
 import { fontFrameStyle, useFontsDrawn } from "../../app/fonts";
-import { useShellStore } from "../../app/store";
+import { framePrivacy, useFramePrivacy } from "../../app/privateFrames";
+import { hideShownPrivate, pageShowsPrivate } from "../../app/privateOnScreen";
+import { railsFolded } from "../../app/shellLayout";
 import { reportFrameTyping } from "../../app/typingMarkState";
 import { Button } from "../../design";
 import { hasShellPainted } from "../../design/reveals";
 import { appReadExecutor } from "../reads/appExecutor";
+import { windowReads } from "../reads/oneTime";
+import { onResync } from "../reads/resync";
+import { cardBinaryBytes } from "./cardBinary";
 import { FrameController, type FrameMountSpec } from "./frameController";
 import { trackFrame } from "./frameFocus";
 import { frameStylesheet, panelStylesheet } from "./frameStylesheet";
@@ -60,8 +65,11 @@ export const PANEL_UNRESPONSIVE_LINE = "This panel stopped responding."; // i18n
 
 /**
  * A hidden page may not answer a ping. The watchdog does not count that as
- * a wedge: the window is hidden (the screen is off), or this frame sits in
- * a panel that is collapsed or off its rail. A showing card is watched.
+ * a wedge: the window is hidden (the screen is off), this frame sits in a
+ * panel that is collapsed or off its rail, or its rail is folded away under a
+ * wide card or the expanded message box. Windows runs a hidden frame's
+ * renderer at idle priority, so a busy computer gives it no time to answer
+ * (#475). A showing card is watched.
  */
 export function frameWatchPaused(frame: HTMLIFrameElement | null): boolean {
   if (document.hidden) return true;
@@ -69,10 +77,23 @@ export function frameWatchPaused(frame: HTMLIFrameElement | null): boolean {
   if (frame?.closest("[data-panel-draft]")) return true;
   // A populated task tab is retained but cannot draw while parked.
   if (frame?.closest('[data-stage-entry="parked"]')) return true;
+  if (railsFolded() && frame?.closest("[data-rail]")) return true;
   const panel = frame?.closest("[data-side-panel]");
   if (!panel) return false;
   return panel.hasAttribute("hidden") || panel.hasAttribute("data-side-panel-collapsed");
 }
+
+/** The window's page as the frame watchdog follows it: hidden, and its word once it shows. */
+const windowPage = {
+  hidden: () => document.hidden,
+  onShown: (listener: () => void) => {
+    const changed = () => {
+      if (!document.hidden) listener();
+    };
+    document.addEventListener("visibilitychange", changed);
+    return () => document.removeEventListener("visibilitychange", changed);
+  },
+};
 
 /** Why a mount drew nothing: a reason the host typed, or a rejection it did not. */
 type MountFailure = PanelMountRefusal | "unexpected";
@@ -127,6 +148,11 @@ export type FrameMountProps = MountSource & {
   onDrawn?: () => void;
   /** Owner captures boot snapshots before asynchronous content arrives. */
   reveal?: boolean;
+  /**
+   * Its documents may start sound on the window's press (FRAME_ALLOW_WITH_SOUND):
+   * a panel the captain has pressed in before. From the frame's next document on.
+   */
+  soundHandedDown?: boolean;
 };
 
 export function useFrameController(
@@ -166,6 +192,33 @@ export function useFrameController(
           if (document.activeElement === frameRef.current)
             offerNotTypingKey(press, frameRef.current?.name);
         },
+        // Wired for every frame, since the controller outlives the spec it
+        // started with: a card the stage prepared has no Chat until it is
+        // shown in place. A frame with no send of its own still offers the
+        // key back, asking nothing, so the main process lets its witness go.
+        onSend: (press, asks) => {
+          const frame = frameRef.current;
+          if (!frame?.name) return;
+          const asked =
+            asks &&
+            document.activeElement === frame &&
+            specRef.current.onQuestionSend !== undefined;
+          void window.infinitary.keyboard
+            .send(press, frame.name, asked)
+            .then(({ sent }) => {
+              if (sent && frameRef.current === frame) specRef.current.onQuestionSend?.();
+            })
+            .catch(() => {});
+        },
+        onAsking: (asking) => specRef.current.onAsking?.(asking),
+        // A page's word that it draws a shown detail counts only from the frame that holds focus, where a press can
+        // show one; a card's own script elsewhere cannot keep the window's Esc hiding (docs/live-prototype-security.md).
+        onPrivateShown: (page, shown) => {
+          if (!shown || document.activeElement === frameRef.current) pageShowsPrivate(page, shown);
+        },
+        onPrivateHide: () => {
+          if (document.activeElement === frameRef.current) hideShownPrivate();
+        },
         onTyping: (typing) => {
           if (typing === undefined) forgetTyping();
           else {
@@ -182,9 +235,10 @@ export function useFrameController(
         onDrawn: (height, width, held) => specRef.current.onDrawn?.(height, width, held),
         onBorn: () => specRef.current.onBorn?.(),
         onInteraction: () => specRef.current.onInteraction?.(),
+        onPressed: () => specRef.current.onPressed?.(),
         onLiveChange: () => specRef.current.onLiveChange?.(),
         onLink: (href) => specRef.current.onLink?.(href),
-        onDraft: (text) => specRef.current.onDraft?.(text),
+        onDraft: (text, starter) => specRef.current.onDraft?.(text, starter),
         // Only a mount that opens pictures makes them stops for the keyboard.
         ...(specRef.current.onImage
           ? {
@@ -202,8 +256,7 @@ export function useFrameController(
         ...(specRef.current.onSound
           ? { onSound: (sound) => specRef.current.onSound?.(sound) }
           : {}),
-        onTask: (gesture, key, box) =>
-          specRef.current.onTask?.(gesture, key, box, frameRef.current),
+        onTask: (point) => specRef.current.onTask?.(point, frameRef.current),
         onEntry: (id) => specRef.current.onEntry?.(id),
         ...(specRef.current.onEscape ? { onEscape: () => specRef.current.onEscape?.() } : {}),
         ...(specRef.current.onQuestioned
@@ -221,8 +274,8 @@ export function useFrameController(
               form: {
                 fill: () => specRef.current.form?.fill(),
                 onAnswers: (answers) => specRef.current.form?.onAnswers(answers),
+                onDocumentChange: () => specRef.current.form?.onDocumentChange?.(),
                 ...(specRef.current.form.readOnly ? { readOnly: true as const } : {}),
-                ...(specRef.current.form.preview ? { preview: true as const } : {}),
               },
             }
           : {}),
@@ -231,13 +284,19 @@ export function useFrameController(
       {
         executor: appReadExecutor(),
         fetch: (call) => window.infinitary.plugins.fetch(call),
-        store: window.infinitary.plugins.db,
+        // A window viewing another computer that reads everything again
+        // missed the store's changes meanwhile (docs/view.md, "A gap").
+        store: { ...window.infinitary.plugins.db, onResync },
         data: async (name) => (await window.infinitary.cards.data(name)).data,
+        bytes: cardBinaryBytes,
         paused: () => frameWatchPaused(frameRef.current),
+        page: windowPage,
         askMain: () => window.infinitary.plugins.mainAlive(),
       },
       port,
     );
+    // Born with the window's choice on personal details, so its first theme carries it.
+    controller.setPrivacy(framePrivacy());
     controllerRef.current = controller;
     const listener = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow) return;
@@ -248,6 +307,7 @@ export function useFrameController(
     return () => {
       untrack();
       window.removeEventListener("message", listener);
+      specRef.current.onEnd?.(controller.liveReads());
       controller.dispose();
       forgetTyping();
       controllerRef.current = null;
@@ -287,6 +347,13 @@ export function useFrameController(
     });
   }, [dataKey]);
 
+  const binaryKey = spec.binary ? [...spec.binary].join(",") : undefined;
+  useEffect(() => {
+    controllerRef.current?.update({
+      binary: binaryKey === undefined ? undefined : new Set(binaryKey ? binaryKey.split(",") : []),
+    });
+  }, [binaryKey]);
+
   // A color theme changes the colors and keeps the base: it is pushed as the base is.
   const colorsDrawn = useThemeColorsDrawn();
   // biome-ignore lint/correctness/useExhaustiveDependencies: colorsDrawn moves with themeFrameStyle
@@ -294,13 +361,19 @@ export function useFrameController(
     controllerRef.current?.setTheme(theme, themeFrameStyle(theme));
   }, [theme, colorsDrawn]);
 
+  // Whether the page hides personal details, as the window does (docs/private-details.md).
+  const privacy = useFramePrivacy();
+  useEffect(() => {
+    controllerRef.current?.setPrivacy(privacy);
+  }, [privacy]);
+
   useEffect(() => {
     controllerRef.current?.setState(spec.state);
   }, [spec.state]);
 
   useEffect(() => {
-    controllerRef.current?.setWidth(spec.width);
-  }, [spec.width]);
+    controllerRef.current?.setWidth(spec.width, spec.maximized);
+  }, [spec.width, spec.maximized]);
 
   const insetWidth = spec.inset?.width;
   const insetHeight = spec.inset?.height;
@@ -342,6 +415,7 @@ export function useFrameController(
   // so expecting a birth can never un-ready a document already born.
   useLayoutEffect(() => {
     if (documentKey !== undefined) controllerRef.current?.expectDocument();
+    else specRef.current.form?.onDocumentChange?.();
   }, [documentKey]);
 
   return controllerRef;
@@ -359,6 +433,7 @@ export function FrameMount({
   onMountError,
   onDrawn,
   reveal: revealRequested,
+  soundHandedDown = false,
 }: FrameMountProps) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [frameName] = useState(() => crypto.randomUUID());
@@ -451,12 +526,10 @@ export function FrameMount({
   // A mount refused while the link to the first mate was down, or while the
   // first mate beside this window was on another version around an update,
   // is asked again once the link comes back; a drawn frame stays as it is.
-  const linkReturns = useShellStore((state) => state.linkReturns);
-  const failedRef = useRef(false);
-  failedRef.current = failure !== null;
-  useEffect(() => {
-    if (linkReturns > 0 && failedRef.current) setAttempt((n) => n + 1);
-  }, [linkReturns]);
+  useEffect(
+    () => (failure === null ? undefined : windowReads.follow(() => setAttempt((n) => n + 1))),
+    [failure],
+  );
 
   useFrameController(
     frameRef,
@@ -572,7 +645,7 @@ export function FrameMount({
       name={frameName}
       title={title}
       sandbox={FRAME_SANDBOX}
-      allow={FRAME_ALLOW}
+      allow={soundHandedDown ? FRAME_ALLOW_WITH_SOUND : FRAME_ALLOW}
       src={mount.url}
       data-frame-mount={mount.mountId}
       data-frame-drawn={drawn ? "" : undefined}

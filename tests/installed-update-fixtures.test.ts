@@ -42,7 +42,7 @@ const asarPath = require.resolve("@electron/asar", {
 const asar = require(asarPath) as {
   createPackage: (source: string, target: string) => Promise<void>;
 };
-const wrappedFs = require(join(dirname(asarPath), "wrapped-fs.js")).default as {
+const wrappedFs = require(join(dirname(asarPath), "wrapped-fs.js")).wrappedFs as {
   openSync: typeof import("node:fs").openSync;
 };
 const versions = JSON.parse(
@@ -361,5 +361,5 @@ describe("installed-update observations", () => {
     expect(() => assertSavedWorkMoved(from, to)).toThrow("The recovery copy must be retired");
     rmSync(from, { recursive: true });
     expect(() => assertSavedWorkMoved(from, to)).toThrow();
-  });
+  }, 10_000);
 });

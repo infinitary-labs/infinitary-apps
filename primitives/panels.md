@@ -22,12 +22,16 @@ A one-off answer the captain reads once is a card ([cards-and-consent.md](cards-
 ## Owner and entry points
 
 - Registration: `PluginHost.registerPlugin(manifest, bindings, options)` in [`../src/renderer/src/plugins/host.ts`](../src/renderer/src/plugins/host.ts), the single door for every card kind, settings section and side panel; `placeSidePanels` applies the captain's one saved arrangement of every panel's slot and order, read and written through [`../src/shared/panelArrangement.ts`](../src/shared/panelArrangement.ts) (INF-2344).
-- Panel folders: `PersonalExtensions` in [`../src/core/personal/personalExtensions.ts`](../src/core/personal/personalExtensions.ts) (its crewmate tools `lint_panel`, `capture_panel` and `place_panel` are `PanelBuildTools` in [`../src/core/personal/panelBuildTools.ts`](../src/core/personal/panelBuildTools.ts)) seeds, scans, compiles, serves and removes the captain's own panels, installed ones and the panels of runbooks that are on (`../docs/runbooks.md`, "Panels"; checked in [`../src/core/personal/framedPanels.ts`](../src/core/personal/framedPanels.ts)), and pushes one snapshot on `inf:plugins:personal`.
+- Panel folders: `PersonalExtensions` in [`../src/core/personal/personalExtensions.ts`](../src/core/personal/personalExtensions.ts) (its crewmate tools `lint_panel`, `capture_panel` and `place_panel` are `PanelBuildTools` in [`../src/core/personal/panelBuildTools.ts`](../src/core/personal/panelBuildTools.ts), and its live build loop - holders, stamps, a turn's commit and the copies built apart - is `PanelLiveBuilds` in [`../src/core/personal/panelLiveBuilds.ts`](../src/core/personal/panelLiveBuilds.ts)) seeds, scans, compiles, serves and removes the captain's own panels, installed ones and the panels of runbooks that are on (`../docs/runbooks.md`, "Panels"; checked in [`../src/core/personal/framedPanels.ts`](../src/core/personal/framedPanels.ts)), and pushes one snapshot on `inf:plugins:personal`.
 - The compiler: `compilePersonalModule` and `PersonalCompileError` in [`../src/core/personal/compiler.ts`](../src/core/personal/compiler.ts).
 - The contract a panel is written against: `PanelProps`, `ServerContext` and `PersonalManifest` in [`../src/shared/personal/contracts.ts`](../src/shared/personal/contracts.ts) (type-only; it generates the workspace's `infinitary-env.d.ts`); the manifest schema and `PLUGIN_HOST_SUPPORT` in [`../src/shared/personal/manifest.ts`](../src/shared/personal/manifest.ts).
 - Mounting: `PersonalPlugins` in [`../src/renderer/src/personal/personalPlugins.ts`](../src/renderer/src/personal/personalPlugins.ts) (every source, in a frame through `FramedPanelBody`) and the frame realm in [`../src/renderer/src/frameRealm/`](../src/renderer/src/frameRealm/) (`framePanelProps`), mounted by `FrameMountRegistry.mountPanel`.
 - The app's own folders: `APP_PANEL_FOLDERS` in [`../src/shared/surfaces.ts`](../src/shared/surfaces.ts), under `src/panels/` or, for a built-in runbook's panel, its folder from `builtinPanelSource` and `RUNBOOK_FRAME_PANELS` in [`../src/shared/plugins/frameLib.ts`](../src/shared/plugins/frameLib.ts).
-- Installing panels and guidance runbooks: `PluginInstaller` and `checkPluginTree` in [`../src/core/plugins/pluginInstaller.ts`](../src/core/plugins/pluginInstaller.ts), with `PluginRecords` the one writer of the `plugins` table.
+- Installing panels and guidance runbooks:
+  `PluginInstaller` in [`../src/core/plugins/pluginInstaller.ts`](../src/core/plugins/pluginInstaller.ts),
+  whose verdict on the fetched files is `checkInstallTree` and `checkPluginTree` in [`../src/core/plugins/installTree.ts`](../src/core/plugins/installTree.ts),
+  with `PluginRecords` the one writer of the `plugins` table;
+  a listed one is named by the public index `ListingIndex` in [`../src/core/plugins/listingIndex.ts`](../src/core/plugins/listingIndex.ts) reads.
 - The store: `PersonalStore` over `plugin_kv` in [`../src/core/personal/personalStore.ts`](../src/core/personal/personalStore.ts).
 - The switch: `ShellPreferencesService.setPersonalPanels` in [`../src/core/preferences/shellPreferences.ts`](../src/core/preferences/shellPreferences.ts); safe mode in [`../src/core/personal/safeMode.ts`](../src/core/personal/safeMode.ts).
 
@@ -62,6 +66,7 @@ The words "extension" and "plugin" never reach a user surface.
 - Cards on the main stack through `PanelProps.cards` ([cards-and-consent.md](cards-and-consent.md)), and pointing at tasks through `point` with `tasks.board`.
 - Task moves (`tasks.run`) on the captain's click or key for a panel whose manifest asks for `moves` ([tasks.md](tasks.md)).
 - Services outside your projects through `context.integrations` and `props.integrations` ([integrations.md](integrations.md)), and their events through the store keys the app writes them to.
+- A PDF, video, picture or sound its `server.ts` kept with `context.files.keep`, shown in the app's file viewer with `props.files.show` ([personal-panels](../docs/personal-panels.md), "Files a panel shows").
 - Commands in command search as `panel:<panel>/<command>` ([keyboard](../docs/keyboard.md), "A panel's commands").
 - The personal workspace as a project kind that builds in place ([projects-and-working-copies.md](projects-and-working-copies.md)).
 

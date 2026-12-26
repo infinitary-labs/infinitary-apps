@@ -1,8 +1,7 @@
-import { randomUUID } from "node:crypto";
 import type { ActionActor } from "@shared/actions";
 import { APP_FOLLOW_ONLY, APP_UPDATE_LIVE, type AppFollowReport } from "@shared/appFollow";
+import type { AwakeLine } from "@shared/awake";
 import { sourceCommitOf } from "@shared/buildIdentity";
-import { takesUpdate } from "@shared/contractFeatures";
 import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import type { DeviceRestartResult } from "@shared/deviceRestart";
 import {
@@ -16,27 +15,32 @@ import {
   deviceFoldedLine,
   deviceFoldText,
   deviceLabel,
+  deviceLabelSaid,
   deviceRunsWork,
+  deviceTakesWork,
   installedThere,
   installItThereWords,
   ownNameOf,
   servedAwayWord,
+  wordedDeviceLabel,
 } from "@shared/devices";
-import { refusalLines } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
-import { englishOf, type Said, said } from "@shared/i18n/said";
+import { englishOf, said } from "@shared/i18n/said";
 import { parseInvokeRequest } from "@shared/ipc";
 import {
+  englishRemoteLoginLine,
   type PackageUpdateAddressQuestion,
   parseRemoteLoginAddress,
   type RemoteLoginConfirmQuestion,
+  type RemoteLoginLine,
   type RemoteLoginPasswordQuestion,
-  type RemoteLoginRefusal,
   type RemoteLoginUpdateOptions,
+  remoteLoginLineFacts,
+  remoteLoginSaid,
   remoteLoginWords,
 } from "@shared/remoteLogin";
-import { RUNS_ON_THIS_MAC } from "@shared/repos";
-import { compareSemver } from "@shared/semver";
+import { type RepoView, RUNS_ON_THIS_MAC } from "@shared/repos";
+import { compareSemver, isStableVersion } from "@shared/semver";
 import { devicePlace } from "@shared/signIns";
 import {
   type DeviceWorkSetup,
@@ -45,44 +49,27 @@ import {
   WORK_SETUP_ONLY,
   type WorkSetupReport,
 } from "@shared/workSetup";
-import {
-  downloadOrders,
-  packageCopyCheck,
-  SOURCE_BUILDS_CHANGE,
-  type SourceBuildStep,
-  sourceOrders,
-  UPDATE_RETURN_MS,
-  type UpdateDownload,
-  updateOrders,
-  WORK_DOWNLOAD_ORDER,
-  WORK_PACKAGE_COPY_CHECK,
-  WORK_PROGRESS_ORDER,
-  WORK_SOURCE_ORDER,
-  WORK_UPDATE_ORDER,
-  type WorkSourceAnswer,
-  type WorkUpdateAnswer,
-} from "@shared/workUpdate";
-import {
-  DeviceOutOfReachError,
-  type ViewDeviceContact,
-  type WorkDeviceContact,
-  type WorkDeviceVersion,
+import { UPDATE_RETURN_MS } from "@shared/workUpdate";
+import type {
+  ViewDeviceContact,
+  WorkDeviceContact,
+  WorkDeviceVersion,
 } from "../connection/connection";
+import { unstepped } from "../freeze/passSteps";
 import { TaskService } from "../tasks/taskService";
-import { copyCount } from "./appArchive";
+import { COUNT_EVERY_MS, ComputerConnectionUpdates } from "./computerConnectionUpdates";
 import { ComputerRestarts } from "./computerRestart";
 import type { ComputersOptions, DeviceUpdateEvent } from "./computersOptions";
 import {
   appVersions,
   otherVersion as compareOtherVersion,
-  downloadsThere,
   onHomeRelease,
 } from "./computerVersions";
 import { ComputerWorkSaves, UpdateLetGo } from "./computerWorkSaves";
 import { installPackageOverConnection, PackageLines } from "./packageOverConnection";
 import { RemoteLoginRefusedError, type SaveBeforeUpdate } from "./remoteLogin";
+import { askSaveAgain } from "./saveThere";
 import {
-  canKeepOwnCopy,
   mayKeepNoCopy,
   packageRouteFact,
   systemPackageFact,
@@ -101,6 +88,9 @@ import {
  * holds its dial on the local network, the projects
  * whose Runs on names it, how many tasks run there, and where its removal
  * stands. It is pushed whole (`inf:devices`) whenever any of that changes.
+ * Task writes are frequent and few of them move it, so a turn's writes are
+ * checked once, against the tasks each computer runs alone (`TaskFacts`);
+ * everything else on it is told by its own owner.
  *
  * Removing a computer that runs work never loses work that never merged:
  * in reach, its projects run on this Mac from then on, each task started
@@ -122,6 +112,38 @@ export type { ComputersOptions, DeviceUpdateEvent } from "./computersOptions";
 
 type Removing = { stage: DeviceRemovalStage; runs: string[] };
 
+/** All the list reads from tasks, by the id of the computer they run on. */
+type TaskFacts = {
+  running: ReadonlyMap<string, number>;
+  /**
+   * The reviews among them, which follow their builder and never move on
+   * their own: a carry leaves them, and Remove now stops them.
+   */
+  reviews: ReadonlyMap<string, number>;
+  /** The titles of the tasks an update stopped that have not started again. */
+  resuming: ReadonlyMap<string, readonly string[]>;
+};
+
+const NO_TASKS: TaskFacts = { running: new Map(), reviews: new Map(), resuming: new Map() };
+
+/** `facts` as the list shows them: only for the computers on it that run work. */
+function taskFactsKey(devices: readonly DeviceView[], facts: TaskFacts): string {
+  return JSON.stringify(
+    devices
+      .filter((device) => deviceRunsWork(device.kind))
+      .map(({ id }) => [
+        id,
+        facts.running.get(id) ?? 0,
+        facts.reviews.get(id) ?? 0,
+        facts.resuming.get(id) ?? [],
+      ]),
+  );
+}
+
+function awakeOf(line: AwakeLine | undefined): { awake?: AwakeLine } {
+  return line ? { awake: line } : {};
+}
+
 /** Runs `run` once after `ms`, never holding the process open. */
 function schedule(ms: number, run: () => void): () => void {
   const timer = setTimeout(run, ms);
@@ -129,20 +151,25 @@ function schedule(ms: number, run: () => void): () => void {
   return () => clearTimeout(timer);
 }
 
-/** A count is said at most this often (docs/devices.md, "How far the copy has gone"). */
-const COUNT_EVERY_MS = 1_000;
-
-/** What the feed says of each step a build of this Mac's source failed at, there. */
-const SOURCE_FAILED_WORDS: Record<SourceBuildStep, (device: string) => string> = {
-  system: (device) => m.devicesSourceNotMac({ device }),
-  tools: (device) => m.devicesSourceFailedTools({ device }),
-  fetch: (device) => m.devicesSourceFailedFetch({ device }),
-  install: (device) => m.devicesSourceFailedInstall({ device }),
-  build: (device) => m.devicesSourceFailedBuild({ device }),
-  keep: (device) => m.devicesSourceFailedKeep({ device }),
-};
 /** A commit as a copy that did not start is kept: a version is never this. */
 const COMMIT = /^[a-f0-9]{40,64}$/;
+
+/**
+ * Every project that runs on the computer runs on this Mac from now, as
+ * Remove and turning off its Can take work both do; answers their names.
+ */
+export function moveProjectsHome(
+  repos: { list(): RepoView[]; setRunsOn(id: string, deviceId: string | null): unknown },
+  deviceId: string,
+): string[] {
+  const moved: string[] = [];
+  for (const repo of repos.list()) {
+    if (repo.runsOn !== deviceId) continue;
+    repos.setRunsOn(repo.id, null);
+    moved.push(repo.name);
+  }
+  return moved;
+}
 
 export class Computers {
   /** Removals under way, with the projects each computer ran when it began. */
@@ -157,6 +184,8 @@ export class Computers {
     () => this.changed(),
   );
   private readonly restarts: ComputerRestarts;
+  /** Updates over the connection, and how each update reads a computer's return. */
+  private readonly updates: ComputerConnectionUpdates;
   private readonly workSaves: ComputerWorkSaves;
   /**
    * Each update whose crew paused, by device id, until it ends: when that
@@ -173,7 +202,15 @@ export class Computers {
   private readonly appFollows = new Map<string, AppFollowReport>();
   /** Reads the list again once a run the window found has had its moment to reach this Mac. */
   private readonly graceTimers = new Map<string, () => void>();
+  /** Last `resumingTasks()` read keyed by `resumingVersion()`, skipped on unrelated task writes. */
+  private cachedResuming:
+    | { version: number; map: ReadonlyMap<string, readonly string[]> }
+    | undefined;
   private said = "";
+  /** The task facts the last push was judged on (`taskFactsKey`), never those another reader's `list()` read. */
+  private judged = "";
+  private check: ReturnType<typeof setImmediate> | undefined;
+  private readonly stopHearingTasks: () => void;
 
   constructor(private readonly options: ComputersOptions) {
     this.workSaves = new ComputerWorkSaves({
@@ -182,6 +219,17 @@ export class Computers {
       changed: () => this.changed(),
       restarting: (deviceId) => this.restarts.has(deviceId),
       updating: (deviceId) => this.updating.has(deviceId),
+    });
+    this.updates = new ComputerConnectionUpdates(options, {
+      updating: this.updating,
+      workSaves: this.workSaves,
+      follow: (deviceId) => this.follow(deviceId),
+      unfollow: (deviceId) => this.unfollow(deviceId),
+      sayUpdate: (event) => this.sayUpdate(event),
+      sayRefusal: (...args) => this.sayRefusal(...args),
+      sayDone: (...args) => this.sayDone(...args),
+      viewOf: (deviceId) => this.viewOf(deviceId),
+      homeTarget: () => this.homeTarget(),
     });
     this.restarts = new ComputerRestarts({
       ...options,
@@ -220,28 +268,39 @@ export class Computers {
     // changed since a computer last reached it may read differently now.
     options.work.onListening(() => this.changed());
     options.repos.onRunsOn(() => this.changed());
-    options.tasks.onChange(() => {
+    options.repos.onNames(() => this.changed());
+    this.stopHearingTasks = options.tasks.onChange(() => {
+      // Only re-read resuming tasks on a task write when tasks are actively resuming
+      // (their title or placement may have changed); an empty resuming map changes only on inbox writes.
+      if (this.cachedResuming && this.cachedResuming.map.size > 0) this.cachedResuming = undefined;
       this.settleCarries();
-      this.changed();
+      this.tasksWritten();
     });
   }
 
   /** Every device on the list, oldest first, with what the home reads of each right now. */
   list(): DeviceView[] {
-    const { pairing, work, tasks, repos } = this.options;
-    const devices = pairing.list();
+    const devices = this.options.pairing.list();
+    return this.compose(devices, this.taskFacts(devices));
+  }
+
+  /** Read only when a computer runs work, and never by composing a task's record (INF-2240). */
+  private taskFacts(devices: readonly DeviceView[]): TaskFacts {
+    if (!devices.some((device) => deviceRunsWork(device.kind))) return NO_TASKS;
+    const { tasks } = this.options;
+    return {
+      running: tasks.activeCountsByDevice(),
+      reviews: tasks.activeReviewCountsByDevice(),
+      resuming: this.readResumingTasks(),
+    };
+  }
+
+  private compose(devices: DeviceView[], { running, reviews, resuming }: TaskFacts): DeviceView[] {
     if (devices.length === 0) return devices;
-    // Tasks and projects are read only when a computer runs work. Every task
-    // write reads this list again, so it counts running tasks by where they
-    // run and never composes their records (INF-2240).
-    const working = devices.some((device) => deviceRunsWork(device.kind));
-    const running = working ? tasks.activeCountsByDevice() : new Map<string, number>();
-    // Reviews follow their builder and never move on their own: a carry
-    // leaves them, and Remove now stops them.
-    const reviews = working ? tasks.activeReviewCountsByDevice() : new Map<string, number>();
-    const projects = working ? repos.list() : [];
-    const resuming = (working && this.options.resumingTasks?.()) || new Map<string, string[]>();
+    const { pairing, work, repos } = this.options;
+    const projects = devices.some((device) => deviceRunsWork(device.kind)) ? repos.list() : [];
     const booted = this.options.bootedAt();
+    const joinFailedId = this.options.joinFailedId?.() ?? null;
     const listening = work.listening();
     // What each app open now said of its version, read once for the whole list.
     const apps = appVersions(devices, this.options, this.appFollows);
@@ -299,6 +358,7 @@ export class Computers {
       return {
         ...device,
         inReach,
+        ...(joinFailedId && device.id === joinFailedId ? { joinFailed: true as const } : {}),
         ...(otherVersion ? { otherVersion } : {}),
         // On this computer's version, its work's version is said as it is.
         ...(version?.app && !otherVersion ? { workVersion: version.app } : {}),
@@ -315,7 +375,7 @@ export class Computers {
         // Connected on another version, it found this Mac where it is now.
         ...(stranded ? { addressChanged: true } : {}),
         // A new address strands it first: that is the way back to say.
-        ...(!inReach && !version && !stranded && pairing.heldOnLocalNetwork(device.id)
+        ...(!inReach && !version && !stranded && this.heldByMacOs(device)
           ? { heldOnLocalNetwork: true }
           : {}),
         tasks: running.get(device.id) ?? 0,
@@ -328,10 +388,7 @@ export class Computers {
           ? { carriesOn: movable }
           : {}),
         ...(carrying ? { carrying } : {}),
-        ...this.workSaves.workOf(device.id, resuming, {
-          behind: !!otherVersion,
-          target: this.homeTarget(),
-        }),
+        ...this.workSaves.workOf(device.id, resuming),
         ...(ssh ? { ssh } : {}),
         // A Mac that also controls this Firstmate says so while Firstmate is open there.
         ...(deviceControls(device.kind) ? { controlling: work.controlling(device.id) } : {}),
@@ -340,6 +397,10 @@ export class Computers {
           deviceControls(device.kind) && !inReach && !version,
           !stranded,
         ),
+        ...awakeOf(this.options.awake?.(device.id)),
+        ...(this.options.scheduler && deviceRunsWork(device.kind)
+          ? { scheduler: this.options.scheduler(device.id) }
+          : {}),
       };
     });
   }
@@ -399,12 +460,23 @@ export class Computers {
     if (!deviceRunsWork(device.kind))
       throw new Error(`${device.name} controls your first mate, and runs no work to update.`);
     if (this.removing.has(deviceId)) throw new Error(`${deviceLabel(device)} is being removed.`);
-    // No home sends a Windows PC a build: a newer Infinitary is installed there.
-    if (installedThere(device)) throw new Error(installItThereWords(deviceLabel(device)));
+    // A Windows PC whose work keeps no copy of its own is updated by a newer
+    // Infinitary installed there.
+    const running = this.options.work.version(deviceId);
+    if (
+      installedThere(
+        device,
+        running ? compareOtherVersion(device, running, this.options) : undefined,
+      )
+    )
+      throw new Error(installItThereWords(deviceLabel(device)));
+    const homeApp = this.options.home?.app;
+    if (homeApp && !isStableVersion(homeApp) && this.options.keepsStable?.(deviceId))
+      throw new Error(remoteLoginWords.policyStable(wordedDeviceLabel(device), homeApp).join(" "));
     if (this.failedHere(deviceId))
       throw new Error(
         sourceCommitOf(this.options.home?.build)
-          ? m.devicesSourceFailedHere({ device: deviceLabel(device) })
+          ? m.devicesSourceFailedHere({ device: wordedDeviceLabel(device) })
           : remoteLoginWords.failedHere(device, this.options.home?.app ?? "").join(" "),
       );
     // A joined computer that reached this Mac's release while its package route's
@@ -413,21 +485,17 @@ export class Computers {
     const onRelease = () =>
       onHomeRelease(device, this.options.work.version(deviceId), this.options);
     const caughtUp = () => oneTime && onRelease();
-    if (caughtUp()) return this.ranThisVersion(device);
+    if (caughtUp()) return this.updates.ranThisVersion(device);
     const doing = this.restarts.has(deviceId) ? "restarted" : "updated";
     if (this.updating.has(deviceId) || this.restarts.has(deviceId))
       throw new Error(`${deviceLabel(device)} is being ${doing} already.`);
-    // Update now: its save, past every question this update asks first, cuts the
-    // running turns only for the target whose save its limit let go (`ComputerWorkSaves.save`).
-    const target = this.homeTarget();
-    const now = options?.now === true;
     // This Mac's commit, built there from its source over the connection (docs/devices.md,
     // "Matching the home's build"), whichever way it was added: a home run from source has
     // no release for Remote Login. Only an address the order names takes that route.
     if (!options?.address) {
       const version = this.options.work.version(deviceId);
       const other = version ? compareOtherVersion(device, version, this.options) : undefined;
-      if (other?.source) return this.matchSource(device, other.source.commit, now);
+      if (other?.source) return this.updates.matchSource(device, other.source.commit);
     }
     if (device.remoteLogin || options?.address) {
       const update = this.options.updateOverRemoteLogin;
@@ -448,29 +516,35 @@ export class Computers {
         needed();
         paused = true;
         this.follow(deviceId);
-        const saved = await this.workSaves.save(device, lost, { caughtUp: onRelease, now, target });
+        const saved = await this.workSaves.save(device, lost, { caughtUp: onRelease });
         if (saved !== "saved") throw new UpdateLetGo(saved);
         needed();
       };
-      const back = oneTime ? this.backOnThisVersion(device, true) : null;
+      const stillSaving = () => askSaveAgain(this.options.work, deviceId);
+      const back = oneTime ? this.updates.backOnThisVersion(device, true) : null;
       this.updating.add(deviceId);
       try {
         let updated: Awaited<ReturnType<typeof update>>;
         try {
-          updated = await update(deviceId, { ...options, pause, stillNeeded });
+          updated = await update(deviceId, {
+            ...options,
+            pause,
+            stillNeeded,
+            stillSaving,
+          });
         } catch (caught) {
           // What an install there said stays said; its address and password need no retry now.
           if (caught instanceof RemoteLoginRefusedError && caughtUp())
-            return this.ranThisVersion(device);
+            return this.updates.ranThisVersion(device);
           if (!(caught instanceof UpdateLetGo)) throw caught;
-          if (caught.why === "caught-up") return this.ranThisVersion(device);
-          this.workSaves.sayLetGo(device, caught.why);
+          if (caught.why === "caught-up") return this.updates.ranThisVersion(device);
+          this.workSaves.sayLetGo(device);
           return this.viewOf(deviceId) ?? device;
         }
         if ("asks" in updated) return updated;
         if (back) {
-          if (await back.came()) return this.ranThisVersion(device);
-          this.sayDone(device, this.updateNotConfirmed(device), "warn");
+          if (await back.came()) return this.updates.ranThisVersion(device);
+          this.sayDone(device, this.updates.updateNotConfirmed(device), "warn");
         }
         return this.viewOf(deviceId) ?? updated;
       } finally {
@@ -484,14 +558,17 @@ export class Computers {
       options?.connection &&
       takesPackageOrder(device, this.options.work.version(deviceId), !!options.password)
     )
-      return this.packageOverConnection(device, options.password, now, options.continues);
+      return this.packageOverConnection(device, options.password);
     const packageWorker = mayKeepNoCopy(device, this.options.work.version(deviceId));
     const fallback = options?.packageFallback === true && packageWorker;
-    const answer = await this.updateOverConnection(device, { fallback, packageWorker, now });
+    const answer = await this.updates.updateOverConnection(device, {
+      fallback,
+      packageWorker,
+    });
     if (answer !== "package-address") return answer;
     // The probe can change after the hello. Only an explicit update can ask for a password.
     if (options?.connection && takesPackageOrder(device, this.options.work.version(deviceId), true))
-      return this.packageOverConnection(device, options.password, now, options.continues);
+      return this.packageOverConnection(device, options.password);
     const peer = this.options.pairing.packageUpdatePeer(deviceId);
     const address =
       device.packageUpdateAt ??
@@ -502,7 +579,7 @@ export class Computers {
     const line = known ? { line: known.line, ...(known.ubuntu ? { lineUbuntu: true } : {}) } : {};
     if (!address) return { asks: "package-address", ...line };
     try {
-      return await this.update(deviceId, { address, ...(now ? { now: true } : {}) });
+      return await this.update(deviceId, { address });
     } catch (error) {
       // Any refusal of the address tried on its own - unreachable, or another
       // account, worker or package there - opens it prefilled with why, to correct.
@@ -519,13 +596,8 @@ export class Computers {
   }
 
   /** The package route over the connection, on this list's own steps (`installPackageOverConnection`). */
-  private packageOverConnection(
-    device: DeviceView,
-    password: string | undefined,
-    now: boolean,
-    continues: string | undefined,
-  ) {
-    const current = () => this.runsThisVersion(device);
+  private packageOverConnection(device: DeviceView, password: string | undefined) {
+    const current = () => this.updates.runsThisVersion(device);
     return installPackageOverConnection(
       {
         device,
@@ -534,12 +606,17 @@ export class Computers {
         lines: this.packageLines,
         countEveryMs: this.options.countEveryMs ?? COUNT_EVERY_MS,
         sayUpdate: (event) => this.sayUpdate(event),
-        refused: (refusal, lines, facts, uncertain = false) => {
-          this.sayRefusal(device, lines, facts);
-          throw new RemoteLoginRefusedError(refusal, lines, lines.join(" "), uncertain);
+        refused: (refusal, lines, uncertain = false) => {
+          this.sayRefusal(device, lines);
+          throw new RemoteLoginRefusedError(
+            refusal,
+            lines,
+            lines.map(englishRemoteLoginLine).join(" "),
+            uncertain,
+          );
         },
         current,
-        ranThisVersion: () => this.ranThisVersion(device),
+        ranThisVersion: () => this.updates.ranThisVersion(device),
         view: () => this.viewOf(device.id) ?? device,
         begin: () => {
           if (this.updating.has(device.id))
@@ -547,22 +624,15 @@ export class Computers {
           this.updating.add(device.id);
           this.follow(device.id);
         },
-        saveWork: (lost) =>
-          this.workSaves.save(device, lost, {
-            caughtUp: current,
-            now,
-            target: this.homeTarget(),
-            answering: continues,
-          }),
-        sayLetGo: (why) => this.workSaves.sayLetGo(device, why),
-        askAgain: () => this.workSaves.askAgain(device.id),
+        saveWork: (lost) => this.workSaves.save(device, lost, { caughtUp: current }),
+        sayLetGo: () => this.workSaves.sayLetGo(device),
         end: (paused) => {
           this.updating.delete(device.id);
           this.unfollow(device.id);
           if (paused) this.options.resumeTasks?.(device.id);
         },
-        back: (unchanged) => this.backOnThisVersion(device, false, unchanged),
-        notConfirmed: () => this.updateNotConfirmed(device),
+        back: (unchanged) => this.updates.backOnThisVersion(device, false, unchanged),
+        notConfirmed: () => this.updates.updateNotConfirmed(device),
       },
       password,
     );
@@ -625,6 +695,19 @@ export class Computers {
   /** Something the list reads changed outside it, such as an SSH connection's state: pushed when it shows. */
   refresh(): void {
     this.changed();
+  }
+
+  private readResumingTasks(): ReadonlyMap<string, readonly string[]> {
+    const read = this.options.resumingTasks;
+    if (!read) return new Map<string, string[]>();
+    const version = this.options.resumingVersion?.();
+    if (version === undefined) return read();
+    if (this.cachedResuming && this.cachedResuming.version === version) {
+      return this.cachedResuming.map;
+    }
+    const map = read();
+    this.cachedResuming = { version, map };
+    return map;
   }
 
   /** `inf:devices:fold` as asked: only a Mac's own window, by its connection's device id, folds its entry. */
@@ -700,7 +783,7 @@ export class Computers {
     const carry = this.options.carryTask;
     if (!carry) throw new Error(`${HERE.This} cannot move tasks between computers.`);
     const target = devices.find((device) => device.id === to);
-    if (to === from || (to !== RUNS_ON_THIS_MAC && (!target || !deviceRunsWork(target.kind))))
+    if (to === from || (to !== RUNS_ON_THIS_MAC && (!target || !deviceTakesWork(target))))
       throw new Error("Choose another computer that runs work, or this one.");
     if (target && !work.inReach(to)) throw new Error(`${deviceLabel(target)} is out of reach.`);
     const toName = target ? deviceLabel(target) : HERE.this;
@@ -709,8 +792,8 @@ export class Computers {
       if (repo.runsOn === from) repos.setRunsOn(repo.id, to === RUNS_ON_THIS_MAC ? null : to);
     // Saved as a fact beside its English, so it follows the language it is shown in.
     const carried = said("devicesCarryRunsOn", {
-      to: target ? toName : PLACE_SAID.this,
-      from: label,
+      to: target ? deviceLabelSaid(target) : PLACE_SAID.this,
+      from: deviceLabelSaid(source),
     });
     for (const taskId of tasks.placement.moveRunsOn(from, to, toName, carried))
       this.options.runsOnMoved?.(taskId);
@@ -761,10 +844,10 @@ export class Computers {
       if (!device) continue;
       const target = this.options.pairing.list().find((entry) => entry.id === to);
       const toName = target ? deviceLabel(target) : HERE.this;
-      const toSaid = target ? toName : PLACE_SAID.this;
+      const toSaid = target ? deviceLabelSaid(target) : PLACE_SAID.this;
       if (left > 0) {
         this.options.onProblem(
-          said("devicesCarryStayed", { count: left, from: deviceLabel(device) }),
+          said("devicesCarryStayed", { count: left, from: deviceLabelSaid(device) }),
         );
         continue;
       }
@@ -783,7 +866,7 @@ export class Computers {
         .catch((caught: unknown) =>
           this.options.onProblem(
             said("devicesCarryNotRemoved", {
-              from: deviceLabel(device),
+              from: deviceLabelSaid(device),
               why: caught instanceof Error ? caught.message : String(caught),
             }),
           ),
@@ -811,8 +894,14 @@ export class Computers {
       this.changed();
       // Off the list: cut off at once, it removes what Firstmate set up
       // there; one this Mac reaches over its own SSH is also cleaned up over
-      // it, in case it never heard.
-      const gone = this.options.pairing.remove(device.id, { cleanUpThere: true });
+      // it, in case it never heard. Its farewell keeps the home listening
+      // until it heard, since a connection lost as it was removed tells it
+      // nothing, and the last device gone would otherwise close the port it
+      // dials again.
+      const gone = this.options.pairing.remove(device.id, {
+        farewell: true,
+        cleanUpThere: true,
+      });
       return { ...gone, runs };
     } catch (caught) {
       const why = caught instanceof Error ? caught.message : String(caught);
@@ -829,24 +918,19 @@ export class Computers {
    * up there once it is back and learns it was removed.
    */
   private async removeNow(device: DeviceView): Promise<DeviceView> {
-    const { label } = devicePlace([device], device.id);
     const runs = this.moveProjectsHome(device.id);
     // Held while it runs, so a contact meanwhile starts no second removal.
     this.removing.set(device.id, { stage: "cleaning-up", runs });
     this.changed();
     try {
-      return await this.removeNowHeld(device, label, runs);
+      return await this.removeNowHeld(device, runs);
     } finally {
       this.removing.delete(device.id);
       this.changed();
     }
   }
 
-  private async removeNowHeld(
-    device: DeviceView,
-    label: string,
-    runs: string[],
-  ): Promise<DeviceView> {
+  private async removeNowHeld(device: DeviceView, runs: string[]): Promise<DeviceView> {
     await this.options.stopTasks(device.id);
     for (const record of this.options.tasks.list()) {
       if (record.deviceId !== device.id || record.workspaceState !== "present") continue;
@@ -854,7 +938,7 @@ export class Computers {
       this.options.tasks.placement.markWorkspaceRemoved(record.id);
       this.options.tasks.note(
         record.id,
-        `working copy left on ${label} - it was removed while out of reach, so any unmerged work stays there`,
+        said("recordNoteHostCopyLeftOn", { computer: deviceLabelSaid(device) }),
         { news: true, data: { device: device.id } },
       );
     }
@@ -870,563 +954,6 @@ export class Computers {
       cleanUpThere: !removedThere,
     });
     return { ...gone, runs };
-  }
-
-  /**
-   * Updating over the connection (docs/devices.md, "Updating over the
-   * connection"): the computer takes the update order whatever its major,
-   * gets this Mac's Firstmate with its own key when it keeps a copy, and
-   * starts again; this waits for it to come back on this Mac's version.
-   * A Mac that keeps its own copy and takes the download order first gets
-   * this Mac's published version itself, its count said as it goes
-   * ("Downloading over the connection"); one that could not is sent this
-   * Mac's copy at once, with the count of what was sent.
-   * A Linux worker that comes back unchanged from the update order without
-   * being sent a copy may need a package: it is answered at once, never after
-   * the whole wait - with the package route when the click opted in
-   * (`fallback`), and otherwise refused, so the app's own update hands it to
-   * the card (docs/devices.md, "Updating"). Only a return after the order
-   * counts, never a reconnect while the order is still being prepared.
-   */
-  private async updateOverConnection(
-    device: DeviceView,
-    { fallback, packageWorker, now }: { fallback: boolean; packageWorker: boolean; now: boolean },
-  ): Promise<DeviceView | "package-address"> {
-    const { work } = this.options;
-    const label = deviceLabel(device);
-    const say = (
-      stage: DeviceUpdateEvent["stage"],
-      text: string,
-      tone: "info" | "warn" = "info",
-      extra: Pick<DeviceUpdateEvent, "copy" | "run" | "said"> = {},
-    ) =>
-      this.sayUpdate({
-        type: "device_update",
-        deviceId: device.id,
-        name: label,
-        stage,
-        text,
-        tone,
-        ...extra,
-      });
-    const refused = (
-      refusal: RemoteLoginRefusal,
-      lines: readonly [string, string],
-      facts?: readonly [Said, Said],
-    ): never => {
-      this.sayRefusal(device, lines, facts);
-      throw new RemoteLoginRefusedError(refusal, lines, lines.join(" "));
-    };
-    const packageMissing = (retry = false): never =>
-      refused(
-        "failed",
-        remoteLoginWords.packageCopyMissing(label, retry),
-        remoteLoginWords.packageCopyMissingSaid(label, retry),
-      );
-    const refuse = (refusal: RemoteLoginRefusal): never =>
-      refused(
-        refusal,
-        remoteLoginWords.refused(refusal, { address: label, name: label, doing: "update" }),
-      );
-    const version = work.version(device.id);
-    if (!version) return refuse("out-of-reach");
-    if (!compareOtherVersion(device, version, this.options)) return refuse("current");
-    if (!takesUpdate(version.contract)) return refuse("not-updatable");
-    // Refuse before pausing if the worker needs a package install.
-    const keptCopyRoute = packageWorker && version.systemPackage && canKeepOwnCopy(version);
-    const packageAfterSave = (): "package-address" => {
-      // The kept-copy attempt has already saved work; it cannot ask for a password now.
-      if (keptCopyRoute)
-        return packageMissing(takesPackageOrder(device, work.version(device.id), true));
-      return fallback ? "package-address" : packageMissing();
-    };
-    if (packageWorker && version.systemPackage && !keptCopyRoute) {
-      if (fallback) return "package-address";
-      return packageMissing();
-    }
-    // Another user on this Mac runs this Mac's own app; another Mac gets it from here.
-    const runsThisApp = device.onThisMac === true && device.user !== undefined;
-    if (!runsThisApp && !(this.options.canSend?.(device) ?? false)) return refuse("cannot-send");
-
-    this.updating.add(device.id);
-    // Listening before it is asked, so its return is never missed.
-    let sentBytes = false;
-    let legacyPackage = false;
-    const back = this.backOnThisVersion(device, false, (returned) => {
-      if (packageWorker && !sentBytes && version.app && returned.app === version.app) {
-        legacyPackage = true;
-        return true;
-      }
-      return false;
-    });
-    let followed = false;
-    try {
-      if (keptCopyRoute) {
-        let eligible: boolean;
-        try {
-          eligible = packageCopyCheck.response.parse(
-            await work.ask(device.id, WORK_PACKAGE_COPY_CHECK, [], { anyVersion: true }),
-          );
-        } catch (error) {
-          return refuse(error instanceof DeviceOutOfReachError ? "out-of-reach" : "failed");
-        }
-        if (!eligible) return fallback ? "package-address" : packageMissing();
-      }
-      say("updating", remoteLoginWords.updating(device));
-      // Its crew's work is saved before anything there stops, and carries on after; from its pause it reads updating.
-      this.follow(device.id);
-      followed = true;
-      const caughtUp = () => this.runsThisVersion(device);
-      const saved = await this.workSaves.save(device, () => refuse("out-of-reach"), {
-        caughtUp,
-        now,
-        target: this.homeTarget(),
-      });
-      if (saved !== "saved") {
-        this.workSaves.sayLetGo(device, saved);
-        return this.viewOf(device.id) ?? device;
-      }
-      if (this.runsThisVersion(device)) return this.ranThisVersion(device);
-      let starting = false;
-      const start = () => {
-        if (starting) return;
-        starting = true;
-        say("updating", remoteLoginWords.starting(label), "info", { copy: { state: "starting" } });
-      };
-      // A Mac elsewhere that keeps its own copy downloads this Mac's
-      // published version itself first, when it takes that order.
-      const published = downloadsThere(device, version.contract)
-        ? ((await this.options.download?.(device)) ?? null)
-        : null;
-      if (this.runsThisVersion(device)) return this.ranThisVersion(device);
-      let answer: WorkUpdateAnswer | undefined;
-      if (published) {
-        const got = await this.downloadThere(device, published, say);
-        // Followed until it came back on this Mac's version.
-        if ("back" in got) return this.ranThisVersion(device);
-        // Not heard from again in the wait, with its download possibly
-        // still running: it may update by itself, so nothing says it did not.
-        if ("lost" in got) return refused("failed", remoteLoginWords.uncertain(label));
-        if ("restarts" in got) answer = got;
-        else
-          say(
-            "updating",
-            remoteLoginWords.downloadFallback(label, got.fallback === "mismatch"),
-            "info",
-            {
-              copy: { state: "preparing" },
-            },
-          );
-      }
-      if (!answer) {
-        // A worker that may answer it needs the Ubuntu package is asked
-        // without fetching its copy first: the copy it asks for is served when it asks.
-        const unready =
-          !runsThisApp && !fallback ? await this.options.prepare?.(device) : undefined;
-        if (this.runsThisVersion(device)) return this.ranThisVersion(device);
-        if (unready) return refuse(unready);
-        // What this Mac sends it, counted as it goes: only a computer that
-        // keeps a copy gets one.
-        const run = { id: `copy-${randomUUID()}` };
-        const copy = copyCount(
-          (sent) =>
-            say("updating", remoteLoginWords.sendingRow(label, sent), "info", {
-              copy: { state: "sending", sent },
-              run,
-            }),
-          this.options.countEveryMs ?? COUNT_EVERY_MS,
-        );
-        const stopCounting = work.onAppSent((deviceId, bytes) => {
-          if (deviceId === device.id) {
-            sentBytes ||= bytes > 0;
-            copy.add(bytes);
-          }
-        });
-        // Its last count is said before whatever follows it.
-        const counted = () => {
-          stopCounting();
-          copy.end();
-        };
-        // From here a restart is this order's; a drop or welcome before it is not.
-        back.arm();
-        try {
-          answer = updateOrders[WORK_UPDATE_ORDER].response.parse(
-            await work.ask(device.id, WORK_UPDATE_ORDER, [], { anyVersion: true }),
-          );
-        } catch (caught) {
-          counted();
-          console.warn(`[devices] could not update ${label}:`, caught);
-          if (this.runsThisVersion(device)) return this.ranThisVersion(device);
-          return refuse(caught instanceof DeviceOutOfReachError ? "out-of-reach" : "failed");
-        }
-        counted();
-      }
-      // A late answer from an older connection gives way to a newer one on this Mac's version.
-      if (this.runsThisVersion(device)) return this.ranThisVersion(device);
-      if (answer.needsPackage) return packageAfterSave();
-      if (!answer.restarts) {
-        say("done", remoteLoginWords.updatedByHand(device));
-        return this.viewOf(device.id) ?? device;
-      }
-      start();
-      if (await back.came()) say("done", remoteLoginWords.updated(device, "running"));
-      else if (this.runsThisVersion(device)) return this.ranThisVersion(device);
-      else if (legacyPackage && !sentBytes) return packageAfterSave();
-      else if (work.version(device.id)) say("done", this.updateNotConfirmed(device), "warn");
-      else for (const line of remoteLoginWords.notBack(device)) say("done", line, "warn");
-      return this.viewOf(device.id) ?? device;
-    } finally {
-      back.cancel();
-      this.updating.delete(device.id);
-      if (followed) {
-        this.unfollow(device.id);
-        this.options.resumeTasks?.(device.id);
-      }
-    }
-  }
-
-  /**
-   * Match to this Mac's source (docs/devices.md, "Matching the home's
-   * build"): a Mac that runs work and lists `source-builds` is asked to
-   * build this Mac's commit (`inf:source:build`). It gets the committed
-   * tree from here with its own key, installs and builds it, and its
-   * background starts the build on trial. Each step it is on is said in the
-   * feed, as the count of a copy is; a step that failed changed nothing
-   * there and is said with its own words. Answers it on the list once it
-   * runs this Mac's commit, or rejects with the refusal's two lines.
-   */
-  private async matchSource(device: DeviceView, commit: string, now = false): Promise<DeviceView> {
-    const { work } = this.options;
-    const label = deviceLabel(device);
-    const say = (
-      stage: DeviceUpdateEvent["stage"],
-      text: string,
-      tone: "info" | "warn" = "info",
-      extra: Pick<DeviceUpdateEvent, "copy" | "run"> = {},
-    ) =>
-      this.sayUpdate({
-        type: "device_update",
-        deviceId: device.id,
-        name: label,
-        stage,
-        text,
-        tone,
-        ...extra,
-      });
-    const refused = (refusal: RemoteLoginRefusal, lines: readonly [string, string]): never => {
-      this.sayRefusal(device, lines);
-      throw new RemoteLoginRefusedError(refusal, lines, lines.join(" "));
-    };
-    const version = work.version(device.id);
-    if (!version)
-      return refused(
-        "out-of-reach",
-        remoteLoginWords.refused("out-of-reach", { address: label, name: label, doing: "update" }),
-      );
-    if (!buildsSourceThere(device.system))
-      return refused("other-system", [
-        m.devicesSourceNotMac({ device: label }),
-        m.devicesSourceKeepsVersion(),
-      ]);
-    if (!version.changes?.includes(SOURCE_BUILDS_CHANGE))
-      return refused("not-updatable", [
-        m.devicesSourceTooOld({ device: label }),
-        m.devicesSourceTooOldNext(),
-      ]);
-    this.updating.add(device.id);
-    // Listening before it is asked, so its return is never missed.
-    const back = this.backOnThisVersion(device);
-    const run = { id: `source-${randomUUID()}` };
-    let said: string | undefined;
-    const step = (state: string) => {
-      const text =
-        state === "fetching"
-          ? m.devicesSourceFetching({ device: label })
-          : state === "installing"
-            ? m.devicesSourceInstalling({ device: label })
-            : state === "building"
-              ? m.devicesSourceBuilding({ device: label })
-              : undefined;
-      if (!text || text === said) return;
-      said = text;
-      say("updating", text, "info", { copy: { state: "preparing" }, run });
-    };
-    let asking: NodeJS.Timeout | undefined;
-    let settled = false;
-    try {
-      say("updating", remoteLoginWords.updating(device));
-      // Its crew's work is saved before anything there stops, and carries on after; from its pause it reads updating.
-      this.follow(device.id);
-      const lost = () =>
-        refused(
-          "out-of-reach",
-          remoteLoginWords.refused("out-of-reach", {
-            address: label,
-            name: label,
-            doing: "update",
-          }),
-        );
-      // On this commit as its save starts or ends - after a release of the last
-      // save there it waited for too - it needs no build, and nothing there is cut.
-      const caughtUp = () => this.runsThisVersion(device);
-      if (caughtUp()) return this.ranThisVersion(device);
-      const saved = await this.workSaves.save(device, lost, {
-        caughtUp,
-        now,
-        target: this.homeTarget(),
-      });
-      if (saved !== "saved") {
-        this.workSaves.sayLetGo(device, saved);
-        return this.viewOf(device.id) ?? device;
-      }
-      if (caughtUp()) return this.ranThisVersion(device);
-      step("fetching");
-      const everyMs = this.options.countEveryMs ?? COUNT_EVERY_MS;
-      const ask = async () => {
-        try {
-          const progress = downloadOrders[WORK_PROGRESS_ORDER].response.parse(
-            await work.ask(device.id, WORK_PROGRESS_ORDER, [], { anyVersion: true }),
-          );
-          if (!settled) step(progress.state);
-        } catch {
-          // Its own answer, or its return, decides.
-        }
-        if (!settled) asking = setTimeout(ask, everyMs);
-      };
-      asking = setTimeout(ask, everyMs);
-      back.arm();
-      let answer: WorkSourceAnswer;
-      try {
-        answer = sourceOrders[WORK_SOURCE_ORDER].response.parse(
-          await work.ask(device.id, WORK_SOURCE_ORDER, [{ commit }], { anyVersion: true }),
-        );
-      } catch (caught) {
-        console.warn(`[devices] could not build ${label}'s source:`, caught);
-        // A connection that dropped while it built is followed by its return.
-        if (caught instanceof DeviceOutOfReachError) answer = { updating: true };
-        else
-          return refused(
-            "failed",
-            remoteLoginWords.refused("failed", { address: label, name: label, doing: "update" }),
-          );
-      } finally {
-        settled = true;
-        clearTimeout(asking);
-      }
-      if ("failed" in answer) {
-        const lines: [string, string] = [
-          SOURCE_FAILED_WORDS[answer.failed](label),
-          m.devicesSourceKeepsVersion(),
-        ];
-        this.sayRefusal(device, lines);
-        throw new RemoteLoginRefusedError(
-          "failed",
-          lines,
-          [...lines, answer.detail ?? ""].join("\n").trim(),
-        );
-      }
-      if ("restarts" in answer && !answer.restarts) {
-        say("done", remoteLoginWords.updatedByHand(device));
-        return this.viewOf(device.id) ?? device;
-      }
-      say("updating", remoteLoginWords.starting(label), "info", { copy: { state: "starting" } });
-      if (await back.came()) say("done", remoteLoginWords.updated(device, "running"));
-      else if (work.version(device.id)) say("done", this.updateNotConfirmed(device), "warn");
-      else for (const line of remoteLoginWords.notBack(device)) say("done", line, "warn");
-      return this.viewOf(device.id) ?? device;
-    } finally {
-      settled = true;
-      clearTimeout(asking);
-      back.cancel();
-      this.updating.delete(device.id);
-      this.unfollow(device.id);
-      this.options.resumeTasks?.(device.id);
-    }
-  }
-
-  /**
-   * Asks a Mac to download this Mac's published version itself and keep it
-   * (docs/devices.md, "Downloading over the connection"), asking how far it
-   * got once every count's interval and saying each count as one run of feed
-   * lines. Answers the computer's own answer: kept (`restarts`), or a
-   * fallback with nothing changed there - also for any other failure it
-   * answers. A connection that dropped while it was asked, or a computer
-   * already updating, is followed instead: by its progress once it is back,
-   * until it is on this Mac's version (`back`), its download ended with
-   * nothing changed (a fallback), or it was not heard from for the update's
-   * wait (`lost`), its download possibly still running there.
-   */
-  private downloadThere(
-    device: DeviceView,
-    published: UpdateDownload,
-    say: (
-      stage: DeviceUpdateEvent["stage"],
-      text: string,
-      tone?: "info" | "warn",
-      extra?: Pick<DeviceUpdateEvent, "copy" | "run">,
-    ) => void,
-  ): Promise<
-    { restarts: boolean } | { fallback: "failed" | "mismatch" } | { back: true } | { lost: true }
-  > {
-    const { work } = this.options;
-    const label = deviceLabel(device);
-    const run = { id: `download-${randomUUID()}` };
-    const everyMs = this.options.countEveryMs ?? COUNT_EVERY_MS;
-    let said = -1;
-    // The first empty count stays unsaid until bytes or a stated total arrive.
-    const count = ({ received, total }: { received: number; total?: number }) => {
-      if ((received === 0 && total === undefined) || received === said) return;
-      said = received;
-      const download = { received, ...(total !== undefined && received <= total ? { total } : {}) };
-      say("updating", remoteLoginWords.downloading(label, received, download.total), "info", {
-        copy: { state: "preparing", download },
-        run,
-      });
-    };
-    return new Promise((resolve) => {
-      let settled = false;
-      // Its own answer is lost, or it was updating already: its progress decides.
-      let following = false;
-      let asking: NodeJS.Timeout | undefined;
-      let away: NodeJS.Timeout | undefined;
-      const settle = (outcome: Parameters<typeof resolve>[0]) => {
-        if (settled) return;
-        settled = true;
-        clearTimeout(asking);
-        clearTimeout(away);
-        stopVersion();
-        resolve(outcome);
-      };
-      // On this Mac's version, it updated, whatever its answer said.
-      const stopVersion = work.onVersion((deviceId, version) => {
-        if (
-          deviceId === device.id &&
-          version &&
-          !compareOtherVersion(device, version, this.options)
-        )
-          settle({ back: true });
-      });
-      const missing = () => {
-        away ??= setTimeout(
-          () => settle({ lost: true }),
-          this.options.updateWaitMs ?? UPDATE_RETURN_MS,
-        );
-      };
-      const ask = async () => {
-        try {
-          const progress = downloadOrders[WORK_PROGRESS_ORDER].response.parse(
-            await work.ask(device.id, WORK_PROGRESS_ORDER, [], { anyVersion: true }),
-          );
-          // A count that arrives after the download's own answer is older than its last.
-          if (settled) return;
-          clearTimeout(away);
-          away = undefined;
-          count(progress);
-          // A state this Mac does not know, from a later version, is under way.
-          if (following && progress.state === "mismatch") settle({ fallback: "mismatch" });
-          else if (following && progress.state === "failed") settle({ fallback: "failed" });
-          // Nothing under way there, on its old version: the download ended
-          // with the run it ran in, and nothing changed.
-          else if (following && progress.state === "idle") settle({ fallback: "failed" });
-        } catch (caught) {
-          if (following && caught instanceof DeviceOutOfReachError) missing();
-        }
-        if (!settled) asking = setTimeout(ask, everyMs);
-      };
-      asking = setTimeout(ask, everyMs);
-      work
-        .ask(device.id, WORK_DOWNLOAD_ORDER, [published], { anyVersion: true })
-        .then((answered) => {
-          const answer = downloadOrders[WORK_DOWNLOAD_ORDER].response.parse(answered);
-          if ("updating" in answer) {
-            following = true;
-            return;
-          }
-          // Its last count, which the asking may not have caught.
-          count(answer);
-          settle(
-            "restarts" in answer ? { restarts: answer.restarts } : { fallback: answer.fallback },
-          );
-        })
-        .catch((caught: unknown) => {
-          if (caught instanceof DeviceOutOfReachError) {
-            following = true;
-            missing();
-            return;
-          }
-          // It answered, so nothing there changed: it is sent this Mac's copy.
-          console.warn(`[devices] ${label} could not download its update:`, caught);
-          settle({ fallback: "failed" });
-        });
-    });
-  }
-
-  private updateNotConfirmed(device: DeviceView): string {
-    const running = this.options.work.version(device.id);
-    return running
-      ? remoteLoginWords.stillOnVersion(device, running.app)
-      : remoteLoginWords.notBack(device)[0];
-  }
-
-  /** Brought to this Mac's version meanwhile, as by an install by hand there: not asked again. */
-  private runsThisVersion(device: DeviceView): boolean {
-    const now = this.options.work.version(device.id);
-    return now !== undefined && !compareOtherVersion(device, now, this.options);
-  }
-
-  private ranThisVersion(device: DeviceView): DeviceView {
-    this.sayDone(device, remoteLoginWords.updated(device, "running"));
-    return this.viewOf(device.id) ?? device;
-  }
-
-  /**
-   * True once it is back on this Mac's version (with `release`, on its release: `onHomeRelease`),
-   * false after the wait, which starts once its answer is in: a download may take longer.
-   */
-  private backOnThisVersion(
-    device: DeviceView,
-    release = false,
-    unchangedAfterDisconnect?: (version: WorkDeviceVersion) => boolean,
-  ): {
-    came: () => Promise<boolean>;
-    cancel: () => void;
-    /** Counts drops from now on for `unchangedAfterDisconnect`: arm it as the order is sent. */
-    arm: () => void;
-  } {
-    let settle: (came: boolean) => void = () => {};
-    const came = new Promise<boolean>((resolve) => {
-      settle = resolve;
-    });
-    let timer: NodeJS.Timeout | undefined;
-    let armed = false;
-    let disconnected = false;
-    const stop = this.options.work.onVersion((deviceId, version) => {
-      if (deviceId !== device.id) return;
-      if (!version) {
-        disconnected ||= armed;
-        return;
-      }
-      if (release) {
-        if (onHomeRelease(device, version, this.options)) done(true);
-      } else if (!compareOtherVersion(device, version, this.options)) done(true);
-      else if (disconnected && unchangedAfterDisconnect?.(version)) done(false);
-    });
-    const done = (value: boolean) => {
-      clearTimeout(timer);
-      stop();
-      settle(value);
-    };
-    return {
-      came: () => {
-        timer ??= setTimeout(() => done(false), this.options.updateWaitMs ?? UPDATE_RETURN_MS);
-        timer.unref?.();
-        return came;
-      },
-      cancel: () => done(false),
-      arm: () => {
-        armed = true;
-      },
-    };
   }
 
   /**
@@ -1470,20 +997,13 @@ export class Computers {
     const device = pairing.list().find((entry) => entry.id === deviceId);
     if (!device) return;
     const lines = COMMIT.test(failed)
-      ? [m.devicesSourceWentBack({ device: deviceLabel(device) })]
-      : remoteLoginWords.wentBack(device, failed);
+      ? [m.devicesSourceWentBack({ device: wordedDeviceLabel(device) })]
+      : remoteLoginSaid.wentBack(device, failed);
     for (const line of lines) this.sayDone(device, line, "warn");
   }
 
-  /** Every project that runs on the computer runs on this Mac from now; answers their names. */
   private moveProjectsHome(deviceId: string): string[] {
-    const moved: string[] = [];
-    for (const repo of this.options.repos.list()) {
-      if (repo.runsOn !== deviceId) continue;
-      this.options.repos.setRunsOn(repo.id, null);
-      moved.push(repo.name);
-    }
-    return moved;
+    return moveProjectsHome(this.options.repos, deviceId);
   }
 
   private contact(contact: WorkDeviceContact): void {
@@ -1529,7 +1049,7 @@ export class Computers {
     this.workSetups.set(deviceId, { report, at: this.options.now() });
     // The copy its background started was gone, so it starts the app there now: said once.
     if (report.copyGone)
-      this.sayDone(device, m.devicesWorkCopyGone({ device: deviceLabel(device) }));
+      this.sayDone(device, m.devicesWorkCopyGone({ device: wordedDeviceLabel(device) }));
     this.graceTimers.get(deviceId)?.();
     this.graceTimers.delete(deviceId);
     // A run found, or one asked for and not there yet, has its moment to
@@ -1591,7 +1111,10 @@ export class Computers {
    * What a Mac's row says of its work half while its window is connected and
    * its work is not in reach: what the window found, and once a run it found
    * or asked for has had its moment, the home's own reading of why that run has not
-   * reached it, from the work's own contact.
+   * reached it, from the work's own contact. While this computer updates or
+   * restarts that work (`updatingOf`), the work is out of reach on purpose and
+   * the row says updating, so the home reads nothing of its reach, and the
+   * window that reads this row shows no notice.
    */
   private workSetupOf(
     deviceId: string,
@@ -1603,9 +1126,20 @@ export class Computers {
     const { report, at } = heard;
     if (report.state === "blocked")
       return { workSetup: { state: "blocked", reason: report.reason ?? "not-reached" } };
+    if (this.updatingOf(deviceId)) return {};
     if (this.options.now() - at < WORK_REACH_GRACE_MS) return { workSetup: { state: "starting" } };
-    const held = mayBeHeld && this.options.pairing.heldOnLocalNetwork(deviceId);
+    const device = this.options.pairing.list().find((entry) => entry.id === deviceId);
+    // Its window found no run and Windows took the start: the row never says that work runs, nor
+    // that Windows did not start it, which only a window that read the task held back can say.
+    if (report.state === "starting" && device?.system === "windows")
+      return { workSetup: { state: "blocked", reason: "not-running" } };
+    const held = mayBeHeld && device !== undefined && this.heldByMacOs(device);
     return { workSetup: { state: "blocked", reason: held ? "local-network" : "not-reached" } };
+  }
+
+  /** Held on the local network is macOS's alone, so never read of a Windows PC. */
+  private heldByMacOs(device: DeviceView): boolean {
+    return device.system !== "windows" && this.options.pairing.heldOnLocalNetwork(device.id);
   }
 
   /**
@@ -1721,8 +1255,8 @@ export class Computers {
   }
 
   /** A refusal's lines on the feed, each in English, then whole to its card (`refused`). */
-  private sayRefusal(device: DeviceView, lines: readonly string[], facts?: readonly Said[]): void {
-    const refusal = refusalLines(lines, facts);
+  private sayRefusal(device: DeviceView, lines: readonly RemoteLoginLine[]): void {
+    const refusal = lines.map(remoteLoginLineFacts);
     const name = deviceLabel(device);
     for (const { text, said } of refusal)
       this.sayUpdate({
@@ -1732,9 +1266,12 @@ export class Computers {
     this.options.refused?.(device.id, refusal);
   }
 
-  private sayDone(device: DeviceView, text: string, tone: "info" | "warn" = "info"): void {
+  private sayDone(device: DeviceView, line: RemoteLoginLine, tone: "info" | "warn" = "info"): void {
     const name = deviceLabel(device);
-    this.sayUpdate({ type: "device_update", deviceId: device.id, name, stage: "done", text, tone });
+    this.sayUpdate({
+      ...{ type: "device_update", deviceId: device.id, name, stage: "done" },
+      ...{ ...remoteLoginLineFacts(line), tone },
+    });
   }
 
   /**
@@ -1752,6 +1289,10 @@ export class Computers {
     followed.cancel();
     this.followed.delete(deviceId);
     this.updatingMoved();
+    // A Windows PC whose work did not come back: its window finds whether Windows started it.
+    const device = this.options.pairing.list().find((entry) => entry.id === deviceId);
+    if (device?.system === "windows" && !this.options.work.inReach(deviceId))
+      this.fixWork(deviceId);
   }
 
   private updatingMoved(): void {
@@ -1759,11 +1300,45 @@ export class Computers {
     this.changed();
   }
 
+  /**
+   * Checks once after the current turn's writes are in, not once per write,
+   * and builds the list, which reads every project, only when they moved
+   * something it shows.
+   */
+  private tasksWritten(): void {
+    if (this.check) return;
+    this.check = setImmediate(() =>
+      (this.options.step ?? unstepped)(
+        "devices-list",
+        () => {
+          this.check = undefined;
+          const devices = this.options.pairing.list();
+          const facts = this.taskFacts(devices);
+          if (taskFactsKey(devices, facts) !== this.judged) this.push(devices, facts);
+        },
+        { tally: true },
+      ),
+    );
+  }
+
   private changed(): void {
-    const devices = this.list();
-    const said = JSON.stringify(devices);
+    const devices = this.options.pairing.list();
+    this.push(devices, this.taskFacts(devices));
+  }
+
+  private push(devices: DeviceView[], facts: TaskFacts): void {
+    const list = this.compose(devices, facts);
+    this.judged = taskFactsKey(devices, facts);
+    const said = JSON.stringify(list);
     if (said === this.said) return;
     this.said = said;
-    this.options.emit(devices);
+    this.options.emit(list);
+  }
+
+  /** The app quits: no check of a task write is left to read a closed database. */
+  dispose(): void {
+    this.stopHearingTasks();
+    if (this.check) clearImmediate(this.check);
+    this.check = undefined;
   }
 }

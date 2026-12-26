@@ -4,9 +4,9 @@ import type { PersonalExtensionView, PersonalSnapshot } from "@shared/personal/m
 import { DEFAULT_LAYOUT, type Layout } from "@shared/preferences";
 import { type AppPanelGates, runbookGatesOf } from "@shared/surfaces";
 import { afterEach, describe, expect, it } from "vitest";
+import { freshDatabase as openInMemoryDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ShellPreferencesService } from "../preferences/shellPreferences";
-import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import {
   createPersonalizeTool,
@@ -141,7 +141,7 @@ describe("personalize", () => {
    * surface, so an id that names one is not a typo - and a refusal that
    * called it one would send the Firstmate looking for a different name.
    */
-  it("refuses a surface id while the captain's panels are off, naming the switch", async () => {
+  it("refuses a surface id while the captain's panels are off, naming manual removal", async () => {
     const { run, preferences } = setup();
     preferences.setPersonalPanels(false, "safe-mode");
     const refusal = await run({ action: "remove", surface: "tokyo-clock" });
@@ -149,7 +149,7 @@ describe("personalize", () => {
     expect(refusal).toContain(
       "The captain's panels - their own and the ones they added - are off right now",
     );
-    expect(refusal).toContain("the switch is in Settings");
+    expect(refusal).toContain("remove one from the list below Your panels in Settings → General");
     // An app panel is still nameable: the switch is about the captain's own.
     expect(await run({ action: "remove", surface: "now" })).toContain("hidden rather than removed");
   });

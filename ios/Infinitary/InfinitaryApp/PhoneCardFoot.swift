@@ -1,19 +1,14 @@
 import InfinitaryKit
-import PhotosUI
 import SwiftUI
 
 /// The card pane's pinned footer: the Mac's footer order, the choice row, the question stepper, the reply field and the
-/// approval foot. Split from PhoneCards.swift; the pane's state stays there.
+/// approval foot. The pane's state stays in PhoneCardPane.swift.
 
 extension PhoneCardPane {
     /// INF-944 item 5 with the captain's INF-945 pick: the Mac's row, pinned under a hairline while the body runs on beneath.
     /// The Mac's footer order (footerGroups.ts): quiet actions such as the app's Decline first, then the other choices,
     /// and the default last, at the trailing edge.
-    var footerOrder: [PhoneJSON] {
-        let quiet = card.actions.filter { $0["variant"].text == "ghost" }
-        let choices = card.actions.filter { $0["variant"].text != "ghost" }
-        return quiet + choices.filter { !$0["default"].flag } + choices.filter { $0["default"].flag }
-    }
+    var footerOrder: [PhoneJSON] { PhoneSwipeDecision.footerOrder(of: card) }
 
     /// The Mac's footerVariant: the action's own variant, else primary for the default. The default waits muted while a
     /// required question has no answer.
@@ -34,6 +29,27 @@ extension PhoneCardPane {
         return id == PhoneSecretAsk.of(card)?.pass || id == PhoneSecretBring.of(card)?.pass
     }
 
+    /// INF-16612, the captain: a card nobody replied under has no latest line, so its crewmate looked idle while it
+    /// worked. While that crewmate's turn runs the row stands where the latest line would - working, the app's spinner and
+    /// a chevron - and opens the task record's Crewmate tab. Its room goes when the turn ends, as on the Mac.
+    var workingBeforeThread: Bool { card.workingBeforeThread(taskActivity: task?.activity, messages: messages.count) }
+    @ViewBuilder var workingRow: some View {
+        if workingBeforeThread, let task, let id = PhoneCardTask.taskID(card) {
+            Button { onCrewmate(id, task.key) } label: {
+                HStack(spacing: PhoneTheme.space2) {
+                    Text(PhoneCardWords.threadWorking).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+                    ProgressView().controlSize(.mini)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.forward").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+                }
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(PhoneMessages.cardWorkingCueLabel())
+            .accessibilityIdentifier("working-cue")
+        }
+    }
+
     var chosenID: PhoneJSON? { card.isPast && card.value["ending"]["how"].text != "closed" ? card.value["ending"]["actionId"] : nil }
 
     var foot: some View {
@@ -45,6 +61,7 @@ extension PhoneCardPane {
             if let line { Text(line).foregroundStyle(PhoneTheme.warning).accessibilityIdentifier("card-error") }
             // INF-2565: a pane built again while its back shows starts turned, and its latest line gives way as the field does.
             if !messages.isEmpty { latestLine.modifier(PhoneFaceOnly(angle: turnAngle)) }
+            else { workingRow.modifier(PhoneFaceOnly(angle: turnAngle)) }
             // INF-3746: while a note is open the reply and the choices step aside for it; on an iPhone on its side the
             // editor takes their place in the foot.
             if pick != nil && shown && noteInFoot { noteEditor.modifier(PhoneFaceOnly(angle: turnAngle)) }
@@ -54,7 +71,7 @@ extension PhoneCardPane {
             // On an ask to keep a secret no plain field sits beside the masked ones: the reply is on the thread's back,
             // as on the Mac, where Chat opens the thread beside the card.
             if takesReply && pick == nil && PhoneSecretAsk.of(card) == nil {
-                replyField(.face).modifier(PhoneFaceOnly(angle: turnAngle))
+                PhoneCardReplyField(pane: self, side: .face).modifier(PhoneFaceOnly(angle: turnAngle))
                     // INF-3468: the field and the margin under it, the place a typing field in a scrolling card rests.
                     .background(alignment: .top) {
                         Color.clear.frame(height: replyHeight + PhoneTyping.margin).allowsHitTesting(false).id(Self.replyRest)
@@ -72,30 +89,67 @@ extension PhoneCardPane {
                 secretFields(ask).modifier(PhoneFaceOnly(angle: turnAngle))
             }
             if pick == nil { PhoneCarryLine(carry: carry).modifier(PhoneFaceOnly(angle: turnAngle)) }
-            if pick == nil { choiceRow.modifier(PhoneFaceOnly(angle: turnAngle)) }
+            if pick == nil { PhoneCardChoices(pane: self, back: false).modifier(PhoneFaceOnly(angle: turnAngle)) }
         }
         .padding(.horizontal, PhoneTheme.space4).padding(.top, PhoneTheme.space2).padding(.bottom, PhoneTheme.space3)
         .frame(maxWidth: .infinity, alignment: .leading)
         .overlay(alignment: .top) { if runsOn && pinsFrame { Rectangle().fill(PhoneTheme.line).frame(height: 1) } }
     }
 
-    @ViewBuilder var choiceRow: some View {
+    /// The button a call's voice got ready on this card, lit with a ring while it waits for the captain's yes
+    /// to its read-back, as the Mac's window lights it (docs/live-voice.md, "Buttons held for the click").
+    func armed(_ action: PhoneJSON) -> Bool {
+        guard let armed = session.call.armed, !card.isPast else { return false }
+        return armed.card == card.id && armed.action == action["id"].text
+    }
+
+    @ViewBuilder func choiceRow(back: Bool) -> some View {
+        if shown, back == showsBack, !card.isPast, discardOffer == PhoneSwipeCardVersion(card), let discard = card.actions.first(where: { $0["confirmDiscard"].flag }) {
+            DiscardQuestion(enabled: !host.changing && session.canChange && host.cardReady && !carry.holds) { confirm in
+                discardOffer = nil
+                if confirm { sendChoice(discard) }
+            }
+            .modifier(showsWhole(back: back))
+        } else if shown, back == showsBack, !card.isPast, carefulOffer == PhoneSwipeCardVersion(card),
+                  let careful = card.actions.first(where: { PhoneTheirs.carefulQuestion(card.value, action: $0) != nil }),
+                  let words = PhoneTheirs.carefulQuestion(card.value, action: careful) {
+            ConfirmQuestion(
+                words: words, yes: PhoneMessages.cardCarefulConfirmYes(), style: .primary, identifier: "card-careful",
+                enabled: !host.changing && session.canChange && host.cardReady && !carry.holds
+            ) { confirm in
+                carefulOffer = nil
+                if confirm { sendChoice(careful) }
+            }
+            .modifier(showsWhole(back: back))
+        } else {
+            ordinaryChoices
+        }
+    }
+
+    /// A question is taller than the choices it replaces, so in the face's scroller it opens with its buttons in view.
+    /// Keyed to the question's own height, never the card's: a fold opened or a body still growing while the question
+    /// waits must not move what the captain reads, and a question on the thread's back must not move the face behind it.
+    func showsWhole(back: Bool) -> PhoneLaidOut {
+        PhoneLaidOut { if !back { questionLaidOut += 1 } }
+    }
+
+    @ViewBuilder var ordinaryChoices: some View {
             // INF-2794: every live note's one button, Done or Got it, where a decision's default sits.
-            if card.actions.isEmpty, !card.isPast, let label = card.value["noteDone"]["label"].text {
+            if card.actions.isEmpty, !card.isPast, let noteDone = card.noteDone {
                 PhoneChoiceRow {
                     Button { if !endsTypingInstead() { pressNote() } } label: {
                         HStack(spacing: 6) {
-                            Text(label)
+                            Text(noteDone.label)
                             if pending == Self.noteDoneID { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
                         }
                     }
                     .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : .primary))
-                    .disabled(host.changing || !session.canChange || carry.holds)
-                    .accessibilityHint(rest(card.value["noteDone"]["restWords"].text ?? ""))
+                    .disabled(host.changing || !session.canChange || !host.cardReady || carry.holds)
+                    .accessibilityHint(rest(noteDone.rest))
                     .accessibilityIdentifier("note-done")
                 }
             }
-            if !card.isPast, let secrets, let use = secrets.use(card: card.id) {
+            if !card.isPast, let secrets, let use = secrets.use(card: card.id, answers: host.reading["answers"].list) {
                 approvalFoot(use, secrets)
             } else if !card.actions.isEmpty {
                 PhoneChoiceRow {
@@ -111,38 +165,41 @@ extension PhoneCardPane {
                         answersCount(Int(count)).layoutValue(key: PhoneChoiceRow.Leading.self, value: true)
                     }
                     ForEach(Array(footerOrder.filter { !savesFromBack($0) }.enumerated()), id: \.offset) { _, action in
+                        let lit = armed(action)
                         Button { if !endsTypingInstead() { choose(action) } } label: {
                             HStack(spacing: 6) {
                                 Text(card.label(of: action) ?? PhoneMessages.phoneCardsChooseFallback())
                                 if pending != nil && pending == action["id"].text { ProgressView().controlSize(.mini).accessibilityLabel(PhoneMessages.phoneCommonSending()) }
                             }
                         }
-                        .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"]))
-                        .disabled(card.isPast || host.changing || !session.canChange || !host.revealed || carry.holds || bringsNothing(action))
-                        .accessibilityValue(chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
+                        .buttonStyle(PhoneChoiceStyle(replyTyping ? .muted : footerKind(action), chosen: chosenID == action["id"], armed: lit))
+                        .disabled(card.isPast || host.changing || !session.canChange || !host.cardReady || carry.holds || bringsNothing(action))
+                        .accessibilityValue(lit ? PhoneMessages.uiCallArmed() : chosenID == action["id"] ? PhoneMessages.phoneCardsChosen() : "")
                         .accessibilityIdentifier("card-action-\(action["id"].text ?? "")")
                     }
                 }
             }
     }
 
-    /// The Mac's count of the picks, as a stepper through a decision's questions (docs/keyboard.md, "Moving between a
+    /// The Mac's count of the picks, as a stepper through the frame's reachable questions (docs/keyboard.md, "Moving between a
     /// card's questions"; design skill ResponseCard footer rule): a tap on the count goes to the next question with no
     /// answer, and from two questions on an arrow before it goes to the previous question and one after it to the next.
     /// A step brings the question into view and marks it; ⌘J and ⇧⌘J from a keyboard also give it focus, so the body's own
-    /// keys answer it. A playable preview's count reads as its settings and steps nowhere.
+    /// keys answer it. The count reads in a decision's words on every card, a preview's staged setting counting as picked.
     @ViewBuilder func answersCount(_ count: Int) -> some View {
         // As the Mac counts: picks a person made, the required questions still waiting, and those left to their Default (INF-4425).
         let answered = Int(host.reading["answered"].numeric ?? 0)
         let picked = host.reading["answers"].list.filter { !$0["skipped"].flag && (!$0["values"].list.isEmpty || $0["written"].text != nil) }.count
-        let words = PhoneCardWords.answersLine(answered: host.preview ? answered : picked, of: count,
+        let words = PhoneCardWords.answersLine(answered: picked, of: count,
                                                changed: Int(host.reading["changed"].numeric ?? 0), toAnswer: max(0, count - answered),
-                                               defaults: Int(host.reading["defaults"].numeric ?? 0), preview: host.preview)
-        if host.preview {
+                                               defaults: Int(host.reading["defaults"].numeric ?? 0))
+        let steps = Int(host.reading["steps"].numeric ?? 0)
+        if steps == 0 {
             Text(words).font(PhoneFont.mono).foregroundStyle(PhoneTheme.secondary)
+                .accessibilityIdentifier("card-answers")
         } else {
             HStack(spacing: 0) {
-                if count > 1 {
+                if steps > 1 {
                     questionArrow(PhoneMessages.uiCardPreviousQuestion(), symbol: "chevron.backward", id: "card-question-previous") {
                         stepQuestion(-1, unpicked: false, keyboard: false)
                     }
@@ -154,16 +211,16 @@ extension PhoneCardPane {
                 .buttonStyle(.plain)
                 .accessibilityHint(PhoneMessages.commandCardsUnansweredQuestion())
                 .accessibilityIdentifier("card-answers")
-                if count > 1 {
+                if steps > 1 {
                     questionArrow(PhoneMessages.uiCardNextQuestion(), symbol: "chevron.forward", id: "card-question-next") {
                         stepQuestion(1, unpicked: false, keyboard: false)
                     }
                 }
             }
-            .disabled(!host.revealed)
+            .disabled(!host.cardReady)
             // The keys move focus too, which a tap must not: the reply field keeps its keyboard.
             .background {
-                if shown && !showsBack {
+                if shown && !showsBack && host.cardReady {
                     Button { stepQuestion(1, unpicked: false, keyboard: true) } label: { EmptyView() }
                         .keyboardShortcut("j", modifiers: .command).hidden()
                     Button { stepQuestion(-1, unpicked: false, keyboard: true) } label: { EmptyView() }
@@ -183,6 +240,7 @@ extension PhoneCardPane {
     }
 
     func stepQuestion(_ step: Int, unpicked: Bool, keyboard: Bool) {
+        guard host.cardReady else { return }
         if showsBack { turnOver(back: false) }
         Task { followQuestion(await host.question(step: step, unpicked: unpicked, keyboard: keyboard)) }
     }
@@ -199,7 +257,10 @@ extension PhoneCardPane {
                 PhoneQueuedNotes(notes: notes, disabled: host.changing, onEdit: editNote,
                                  onRemove: { note in notes.removeAll { PhoneCardNotes.same($0, note) } }, failures: noteFailures)
             }
-            if !photos.isEmpty { PhonePhotoChips(photos: $photos, identifier: "reply-photo-chip") }
+            if !photos.isEmpty {
+                PhonePhotoChips(photos: $desk.photos, look: $look, identifier: "reply-photo-chip", typing: replyFocus != nil,
+                                here: shown && visible && showsBack == (side == .back)) { replyFocus = side }
+            }
             HStack(alignment: .bottom, spacing: 0) {
                 // INF-3296's phone piece: Point at, at the field's leading edge as on the Mac; while it is on, a tap on a
                 // part of the body opens its note. Words selected in the body offer Annotate in their menu either way.
@@ -222,7 +283,7 @@ extension PhoneCardPane {
                     .accessibilityLabel(PhoneCardWords.pointAt)
                     .accessibilityAddTraits(pointAt ? .isSelected : [])
                     .accessibilityIdentifier("point-at")
-                    .disabled(host.changing || !host.drawn)
+                    .disabled(host.changing || !host.cardReady || host.failure != nil)
                 }
                 Menu {
                     Button { libraryOpen = true } label: { Label(PhoneMessages.phoneCardsChoosePhotos(), systemImage: "photo.on.rectangle") }.accessibilityIdentifier("choose-photos")
@@ -234,10 +295,13 @@ extension PhoneCardPane {
                 }
                 .disabled(!PhonePictureBudget.hasRoom(held: photos.map(\.data.count), sets: session.homeTakesPictureSets) || host.changing)
                 .accessibilityIdentifier("reply-photos")
-                TextField(PhoneCardWords.replyHint, text: $reply, axis: .vertical).lineLimit(messageContext.pencilRoom ? 4...5 : 1...5)
+                TextField(PhoneCardWords.replyHint, text: $desk.reply, axis: .vertical).lineLimit(messageContext.pencilRoom ? 4...5 : 1...5)
                     .padding(.vertical, PhoneTheme.space2).frame(minHeight: 44)
                     .focused($replyFocus, equals: side).accessibilityIdentifier("card-reply")
                     .onAppear { if pendingFocus == side { replyFocus = side; pendingFocus = nil } }
+                    // A copied picture goes in as Add photos' do, and not while the card is changing.
+                    .pastesPhotos(when: !host.changing) { pictures in Task { await pastePhotos(pictures) } }
+                    .tabReachesPhotos(photos, $look) { replyFocus = nil }
                 // INF-3746: the message box's own 32-point send circle, in a 44-point touch area.
                 Button(action: sendReply) {
                     Image(systemName: "arrow.up").font(.system(size: 15, weight: .semibold))
@@ -274,24 +338,28 @@ extension PhoneCardPane {
                 Text("\(name)  \(detail)")
                     .accessibilityLabel(use.named(secret)).accessibilityIdentifier("approval-secret-\(secret.ref)")
             }
-            let choices = footerOrder.map { ($0, secrets.choice($0["id"].text, for: use)) }, computer = session.mac.name, choose = { (choice: PhoneSecrets.Choice) in
-                if let words = choice.notice(computer: computer) { host.notice = words } else { decide { try await secrets.decide(choice, use) } } }
+            let choices = footerOrder.map { ($0, secrets.choice($0["id"].text, for: use)) }, computer = session.mac.name, choose = { (action: PhoneJSON, choice: PhoneSecrets.Choice) in
+                if choice == .setUpFirst || choice == .onComputer {
+                    if let words = choice.notice(computer: computer, approvers: secrets.approvals?.approvers) { host.notice = words }
+                } else if choice == .deny && secrets.shares(card: card.id) { self.choose(action) }
+                else { decide { try await secrets.decide(choice, use, card: card.id, pass: action["id"].text, answers: host.reading["answers"].list) } } }
             PhoneCaptionLinks {
-                Text(secrets.allows(use) ? PhoneMessages.phoneCardsApprovalAsks(confirmation: ApprovalKey.confirmation) : PhoneMessages.phoneCardsApprovalTurnOn(computer: computer))
-                    .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("approval-note")
+                if let note = secrets.note(use, computer: computer) {
+                    Text(note).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).accessibilityIdentifier("approval-note")
+                }
             } links: {
                 ForEach(Array(choices.enumerated()).filter { $0.element.1 == .onComputer }, id: \.offset) { _, pair in
-                    Button(card.label(of: pair.0) ?? PhoneMessages.phoneCardsChooseFallback()) { choose(pair.1) }.font(PhoneFont.caption)
+                    Button(card.label(of: pair.0) ?? PhoneMessages.phoneCardsChooseFallback()) { choose(pair.0, pair.1) }.font(PhoneFont.caption)
                         .foregroundStyle(PhoneTheme.accent).buttonStyle(.plain).accessibilityIdentifier(pair.1.identifier(pair.0["id"].text))
                 }
-            }.disabled(host.changing || !session.canChange || !host.revealed)
+            }.disabled(host.changing || !session.canChange || !host.cardReady)
             PhoneChoiceRow {
                 ForEach(Array(choices.enumerated()).filter { $0.element.1 != .onComputer }, id: \.offset) { _, pair in
-                    Button(card.label(of: pair.0) ?? PhoneMessages.phoneCardsChooseFallback()) { choose(pair.1) }
+                    Button(card.label(of: pair.0) ?? PhoneMessages.phoneCardsChooseFallback()) { choose(pair.0, pair.1) }
                         .buttonStyle(PhoneChoiceStyle(footerKind(pair.0))).accessibilityIdentifier(pair.1.identifier(pair.0["id"].text))
                 }
             // As on every card (INF-1083, INF-1574), a press waits for the revealed body, so it cannot land beside a moving choice.
-            }.disabled(host.changing || !session.canChange || !host.revealed)
+            }.disabled(host.changing || !session.canChange || !host.cardReady)
         }
     }
     func decide(_ decision: @escaping @MainActor () async throws -> PhoneSecrets.Outcome) {
@@ -300,7 +368,7 @@ extension PhoneCardPane {
             switch try await decision() {
             case .accepted: break
             case .stillWaiting:
-                throw PhoneRequestError(PhoneMessages.phoneCardsApprovalStillWaiting())
+                throw PhoneRequestError(PhoneMessages.phoneCardsApprovalStillWaiting(computer: session.mac.name))
             case .refused(let reason): throw PhoneRequestError(reason)
             }
             activeHost.chosen = true
@@ -310,7 +378,7 @@ extension PhoneCardPane {
     var kind: some View {
         let attention = !card.isPast && card.author == "host"
         let ended = !card.isPast && card.value["ended"] != .null
-        return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.phoneCardsKindEnded() : attention ? PhoneMessages.uiCardKindAttention()
+        return Text(card.isPast ? PhoneMessages.cardPastMark() : ended ? PhoneMessages.uiCardKindEnded() : attention ? PhoneMessages.uiCardKindAttention()
             : card.actions.isEmpty ? PhoneMessages.uiCardKindNote() : PhoneMessages.uiCardKindDecision())
             .font(.custom("JetBrainsMono-Regular", size: 11, relativeTo: .caption2))
             .foregroundStyle(attention ? PhoneTheme.danger : card.actions.isEmpty || card.isPast ? PhoneTheme.secondary : PhoneTheme.accent)
@@ -330,13 +398,53 @@ extension PhoneCardPane {
         return words?.isEmpty == false ? words : nil
     }
     func onMac(_ action: PhoneJSON) -> Bool {
-        let effect = action["effect"]
-        return (effect["kind"].text == "open" && !(effect["target"].text == "browser" && effect["savedSignIn"].flag))
-            || (effect["kind"].text == "host" && effect["op"].text == "restore-account")
-            // Its other Secrets choices need the person's confirmation on the computer itself, an ask's Unlock among
-            // them; an ask's Don't keep, its declining choice, allows nothing, so it is answered here, as are a bring's
-            // Don't bring and Read it.
-            || (effect["kind"].text == "host" && effect["op"].text == "secrets-decision"
-                && !(PhoneSecretAsk.of(card) != nil && action["declines"].flag) && !PhoneSecretBring.isDecision(action, on: card))
+        PhoneSwipeDecision.onMac(action, on: card)
+    }
+}
+
+private struct DiscardQuestion: View {
+    let enabled: Bool
+    let answer: (Bool) -> Void
+
+    var body: some View {
+        ConfirmQuestion(
+            words: PhoneMessages.cardMergeDiscardConfirm(), yes: PhoneMessages.cardMergeDiscard(), style: .danger,
+            identifier: "card-discard", enabled: enabled, answer: answer)
+    }
+}
+
+/// Tells once a view is laid out, and again only when its own height changes.
+struct PhoneLaidOut: ViewModifier {
+    let laidOut: () -> Void
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _ in laidOut() }
+    }
+}
+
+/// A choice that asks first, in place of the foot's choices: its question, then Cancel, focused, and the choice itself.
+private struct ConfirmQuestion: View {
+    let words: String
+    let yes: String
+    let style: PhoneChoiceStyle.Kind
+    let identifier: String
+    let enabled: Bool
+    let answer: (Bool) -> Void
+    @FocusState private var cancelling: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: PhoneTheme.space2) {
+            Text(words).foregroundStyle(PhoneTheme.secondary)
+            PhoneChoiceRow {
+                Button(PhoneMessages.recordDropCancel()) { answer(false) }
+                    .buttonStyle(PhoneChoiceStyle(.secondary))
+                    .focusable().focused($cancelling)
+                    .accessibilityIdentifier("\(identifier)-cancel")
+                Button(yes) { answer(true) }
+                    .buttonStyle(PhoneChoiceStyle(style))
+                    .disabled(!enabled)
+                    .onKeyPress(.return) { .handled }
+                    .accessibilityIdentifier("\(identifier)-confirm")
+            }
+        }.onAppear { cancelling = true }
     }
 }

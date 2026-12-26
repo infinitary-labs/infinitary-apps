@@ -1,6 +1,9 @@
 import type { MachineLoginOutcome } from "@shared/accounts";
+import type { DeviceAbility } from "@shared/deviceAbilities";
 import { anotherUserHere, COMPUTER, HERE } from "@shared/deviceNames";
 import { type LeftReason, PAIRING_LINK_TTL_MS, userDisplayName } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
+import type { InBackgroundNow } from "./serviceLifecycle";
 
 /**
  * What a person reads in Terminal when this Mac, or another user on it,
@@ -35,6 +38,8 @@ function there(place: HomePlace): string {
   return place.overSsh ? OVER_SSH : `the ${COMPUTER.one} at ${place.host}`;
 }
 
+const JOINED = "Joined.";
+
 const NOTHING_CHANGED = `Nothing changed on ${HERE.this}.`;
 /** The same, where the words before already said where. */
 const NOTHING_CHANGED_HERE = "Nothing changed.";
@@ -42,12 +47,14 @@ const NOTHING_CHANGED_HERE = "Nothing changed.";
 /** A Mac that runs its home's work may also control it, from Firstmate opened there. */
 const OPEN_HERE = `Open Infinitary here any time to control it from ${HERE.this}, with no new link.`;
 
+const RUNS_GIVEN = "It runs only the projects you give it, with sign-ins of its own.";
+
 /**
  * Whether the work runs in the background now that it joined
  * (`./background.ts`): `running` now, `at-login` from the user's next login,
  * `failed` when it could not be set up, and `none` when nothing set it up.
  */
-export type InBackground = "running" | "at-login" | "failed" | "none" | "unavailable" | "unknown";
+export type InBackground = InBackgroundNow | "none";
 
 export const helperWords = {
   usage: [
@@ -55,9 +62,48 @@ export const helperWords = {
     "",
     "  join <link>   join with the link in a command from Infinitary (asks you first)",
     "  run           stay in reach of Infinitary and take its work",
-    "  status        say what this user has joined",
+    "  status        say what this user has joined, and any device that asks for a yes here",
+    "  allow [name]  let the device that asks, or the one so named, drive this computer",
+    "  allow --update [name]  let the update it asks for run here, once",
+    "  end [name]    end the yes given to the device so named, or every yes",
     "  version       say the version of Infinitary here",
   ],
+
+  /** A device waits for a yes here (docs/managed-policy.md, "A yes on this computer"). */
+  localYesAsks: (device: string, asksTo: string) => m.localYesCliAsks({ device, asksTo }),
+
+  /** A yes given here, and until when. */
+  localYesStanding: (device: string, until: string) => m.localYesCliStanding({ device, until }),
+
+  get localYesNoRun() {
+    return [m.localYesCliNoRun(), NOTHING_CHANGED];
+  },
+
+  get localYesNothingAsks() {
+    return [m.localYesCliNothingAsks(), NOTHING_CHANGED];
+  },
+
+  get localYesNoneStanding() {
+    return [m.localYesCliNoneStanding(), NOTHING_CHANGED];
+  },
+
+  localYesWhich: (devices: readonly string[]) => [
+    m.localYesCliWhich({ devices: devices.join(", ") }),
+    m.localYesCliNameOne(),
+  ],
+
+  localYesAllowed: (devices: readonly string[]) =>
+    m.localYesCliAllowed({ devices: devices.join(", ") }),
+
+  localYesEnded: (count: number) => m.localYesCliEnded({ count }),
+
+  /** An update asks every time: a plain `allow` leaves it waiting and says how to allow it. */
+  get localYesUpdateHow() {
+    return m.localYesCliUpdateHow();
+  },
+
+  localYesUpdateAllowed: (device: string, versions: { from: string; to: string }) =>
+    m.localYesCliUpdateAllowed({ device, from: versions.from, to: versions.to }),
 
   notALink: ["This is not a link to join Infinitary.", NOTHING_CHANGED],
 
@@ -98,14 +144,14 @@ export const helperWords = {
    * this computer's system, which says what another user here may read; a
    * Mac's unless the composer names another.
    */
-  ask: (place: HomePlace, user: string, platform = "darwin") =>
+  ask: (place: HomePlace, user: string, platform = "darwin", can?: DeviceAbility) =>
     place.thisMac
       ? [
           `Infinitary on ${HERE.this} asks the user ${user} to run its work.`,
           `${userDisplayName(user)} only runs work and cannot control your first mate.`,
           anotherUserHere(platform).reads,
         ]
-      : macAsk(there(place), user),
+      : macAsk(there(place), user, can),
 
   prompt: "Type yes to agree: ",
 
@@ -118,6 +164,12 @@ export const helperWords = {
   closedLink: (place: HomePlace) => commandClosed(there(place)),
 
   notKept: [`Could not keep Infinitary on ${HERE.this}.`, NOTHING_CHANGED],
+
+  /** The home spent the link and this computer could not save its grant; `reason` is the system's own. */
+  notSaved: (place: HomePlace, reason: string) => [
+    m.devicesTerminalJoinNotSaved({ here: HERE.This, home: there(place) }),
+    reason,
+  ],
 
   sameUser: [
     `This is the user Infinitary already runs as. Log in as another user on ${HERE.this}, and run it there.`,
@@ -132,7 +184,8 @@ export const helperWords = {
   /**
    * Joined. A Mac that may also control its home (a grant of kind `mac`)
    * says it can, from Firstmate opened there (docs/view.md, "A Mac that
-   * runs work").
+   * runs work"), unless its link's add form allowed one switch alone
+   * (`only`, docs/devices.md, "Choosing what it can do").
    */
   joined: (
     place: HomePlace,
@@ -140,16 +193,19 @@ export const helperWords = {
     user: string,
     background: InBackground,
     controls = false,
+    only?: DeviceAbility,
   ) => {
     if (background === "unavailable" || background === "unknown")
-      return ["Joined.", ...startupGuidance(background)];
+      return [JOINED, ...startupGuidance(background)];
     if (place.thisMac)
       return [
         `Joined. ${userDisplayName(user)} runs work for Infinitary on ${HERE.this} now.`,
         ...userInBackground(user, background),
       ];
     const named = home ?? there(place);
-    const open = controls ? [OPEN_HERE] : [];
+    if (only === "control")
+      return [m.devicesTerminalJoinedControlOnly({ here: HERE.This, home: named }), OPEN_HERE];
+    const open = only === "work" ? [m.devicesTerminalWorkOnly()] : controls ? [OPEN_HERE] : [];
     switch (background) {
       case "running":
         return [
@@ -167,6 +223,9 @@ export const helperWords = {
           ...notInBackground(`on ${named}`),
           ...open,
         ];
+      case "starting":
+      case "held":
+        return [JOINED, ...notStarted(named, background), ...open];
       case "none":
         return [`Joined. ${HERE.This} runs work for ${named} now.`, ...open];
     }
@@ -203,6 +262,9 @@ export const helperWords = {
           `${found} ${HERE.This} runs its work as before.`,
           ...notInBackground(`on ${home ?? there(place)}`),
         ];
+      case "starting":
+      case "held":
+        return [found, ...notStarted(home ?? there(place), background)];
       case "none":
         return [`${found} ${HERE.This} runs its work as before.`];
     }
@@ -255,6 +317,18 @@ export const helperWords = {
     `Infinitary on ${place.thisMac ? HERE.this : (name ?? there(place))} quit. ${self(place)} keeps trying.`,
   ],
 
+  /**
+   * What a welcome said - where the home answers, its name, where this
+   * computer runs - could not be saved; `reason` is the system's own.
+   */
+  welcomeNotSaved: (place: HomePlace, name: string | null, reason: string) => [
+    m.devicesWorkWelcomeNotSaved({
+      here: self(place),
+      home: place.thisMac ? homeLabel(place, name) : (name ?? there(place)),
+    }),
+    reason,
+  ],
+
   noNewWork: (place: HomePlace, name: string | null) => [
     `${homeLabel(place, name)} has another version of Infinitary, so ${self(place).toLowerCase()} takes no new work.`,
     `It takes work again once it is updated from ${place.thisMac ? `Infinitary on ${HERE.this}` : homeLabel(place, name)}.`,
@@ -269,6 +343,12 @@ export const helperWords = {
       ? `Infinitary on ${HERE.this} updated this user to its version.`
       : `${homeLabel(place, name)} updated Infinitary on ${HERE.this} to its version.`,
     restarts ? "It starts again now." : "Start it again to run its work.",
+  ],
+
+  /** The first mate arrived here and took this computer's work over (docs/devices.md, "The work already there"). */
+  handedOver: [
+    // i18n-exempt: said in Terminal, in English as the rest of this run's words
+    "Your first mate runs on this computer now and took its work over, so this work run ends here.",
   ],
 
   removed: (place: HomePlace, name: string | null) =>
@@ -318,7 +398,8 @@ export const helperWords = {
   ],
 
   /** The copy of the first mate's record kept here, and when it is from (docs/devices.md, "Keeping a copy on another computer"). */
-  standby: (from: string) => `It keeps a copy of the first mate's record, as of ${from}.`,
+  standby: (from: string) =>
+    `It can run the first mate: it keeps a copy of its record, as of ${from}.`,
 
   /** Whether it reaches another computer's copy (docs/devices.md, "Copies that reach each other"). */
   copyPeer: (name: string, state: "in-reach" | "out-of-reach" | "no-address") =>
@@ -383,11 +464,12 @@ function notFinished(paths: readonly string[]): string[] {
 }
 
 /** The question a command asks before it gets Firstmate onto another Mac, or joins with it. */
-export function macAsk(home: string, user: string): string[] {
-  return [
-    `Infinitary on ${home} asks to add ${HERE.this}, as the user ${user}.`,
-    "It runs only the projects you give it, with sign-ins of its own.",
-  ];
+export function macAsk(home: string, user: string, can?: DeviceAbility): string[] {
+  const asks = `Infinitary on ${home} asks to add ${HERE.this}, as the user ${user}.`;
+  // What the link's add form allowed (docs/devices.md, "Choosing what it can do").
+  if (can === "control") return [asks, m.devicesTerminalControlOnly({ here: HERE.this })];
+  if (can === "work") return [asks, m.devicesTerminalWorkOnly(), RUNS_GIVEN];
+  return [asks, RUNS_GIVEN];
 }
 
 /**
@@ -397,7 +479,7 @@ export function macAsk(home: string, user: string): string[] {
 export function otherSystem(): string[] {
   return [
     `Infinitary does not run on ${HERE.this}'s system.`,
-    "It runs on Macs, and on Linux computers with an x64 chip.",
+    "It runs on Macs, and on Linux computers with an x64 or ARM64 chip.",
     NOTHING_CHANGED,
   ];
 }
@@ -584,9 +666,19 @@ function userInBackground(user: string, background: InBackground): string[] {
       return startupGuidance(background);
     case "failed":
       return notInBackground(`in Infinitary on ${HERE.this}`);
+    case "starting":
+    case "held":
+      return notStarted(onThisComputer(), background);
     case "none":
       return [];
   }
+}
+
+/** A Windows PC whose work no run has started yet, and one Windows holds back. */
+function notStarted(home: string, background: "starting" | "held"): string[] {
+  return background === "starting"
+    ? [m.devicesTerminalWorkStarting({ home })]
+    : [m.devicesTerminalWorkHeld({ home }), m.devicesTerminalWorkHeldNext()];
 }
 
 function notInBackground(where: string): string[] {
@@ -596,9 +688,13 @@ function notInBackground(where: string): string[] {
   ];
 }
 
+function onThisComputer(): string {
+  return `Infinitary on ${HERE.this}`;
+}
+
 /** The Mac where Firstmate lives, named once it has said its name. */
 export function homeLabel(place: HomePlace, name: string | null): string {
-  if (place.thisMac) return `Infinitary on ${HERE.this}`;
+  if (place.thisMac) return onThisComputer();
   if (name) return name;
   return place.overSsh
     ? `The ${COMPUTER.one} that set this one up over SSH`

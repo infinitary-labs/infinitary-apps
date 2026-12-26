@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
+import { hostEnv } from "../../src/core/hostEnv";
 import { type AppDatabase, openDatabase } from "../../src/core/storage/db";
 import { UsageStore } from "../../src/core/storage/usageStore";
 import { seedTask } from "../../src/core/tasks/seedTask";
@@ -20,7 +21,8 @@ import type {
   UsageTasksQuery,
   UsageUnit,
 } from "../../src/shared/usage";
-import { seedProject } from "./projectSeed";
+import type { UsageWrapped, UsageWrappedQuery } from "../../src/shared/usageWrapped";
+import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { starterFor } from "./starters";
 
 /**
@@ -110,12 +112,44 @@ export function usageSummary(page: Page, query: UsageQuery): Promise<UsageSummar
   ) as Promise<UsageSummary>;
 }
 
+export function usageWrapped(page: Page, query: UsageWrappedQuery): Promise<UsageWrapped> {
+  return page.evaluate(
+    (args) => window.infinitary.plugins.read("usage.wrapped", args),
+    query,
+  ) as Promise<UsageWrapped>;
+}
+
+/** Usage's Wrapped view by its hooks: the picture, a number's place and menu, and its options. */
+export function wrappedView(page: Page) {
+  const view = page.locator("[data-wrapped-view]");
+  return {
+    view,
+    open: page.locator("[data-usage-wrapped-open]"),
+    picture: view.locator("[data-wrapped-picture][data-wrapped-ready]"),
+    place: (place: number) => view.locator(`[data-wrapped-place="${place}"]`),
+    menu: view.locator("[data-wrapped-menu]"),
+    choices: view.locator("[data-wrapped-choice]"),
+    option: (group: "look" | "colors" | "period", value: string) =>
+      view.locator(`input[name="wrapped-${group}"][value="${value}"]`),
+    name: view.locator("[data-wrapped-name]"),
+    reset: view.locator("[data-wrapped-reset]"),
+    save: view.locator("[data-wrapped-save]"),
+    status: view.locator("[data-wrapped-status]"),
+  };
+}
+
 export function focusOnModel(page: Page): Promise<string | null> {
   return page.evaluate(() => document.activeElement?.getAttribute("data-usage-model") ?? null);
 }
 
 /** The seeded ledger's tasks: title, project, saved kind (none for an older task), tokens, estimate. */
-const SEEDED_TASKS: readonly [string, "fm" | "web", WorkKind | null, number, number | null][] = [
+export const SEEDED_TASKS: readonly [
+  string,
+  "fm" | "web",
+  WorkKind | null,
+  number,
+  number | null,
+][] = [
   ["Build command search", "fm", "implement", 6_800_000, 10.5],
   ["Repair the project picker", "fm", "fix", 5_400_000, 8.2],
   ["Refresh the homepage", "web", "implement", 2_100_000, 3.75],
@@ -145,7 +179,7 @@ const SEEDED_TASKS: readonly [string, "fm" | "web", WorkKind | null, number, num
 export const SEEDED_USAGE_TASKS = SEEDED_TASKS.length;
 
 function gitRepo(dir: string): string {
-  const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" });
+  const git = (...args: string[]) => execFileSync("git", args, { env: hostEnv(), stdio: "pipe" });
   git("init", "--initial-branch=main", dir);
   git("-C", dir, "config", "user.name", "Test");
   git("-C", dir, "config", "user.email", "test@localhost");
@@ -153,7 +187,6 @@ function gitRepo(dir: string): string {
   return dir;
 }
 
-/** The two projects the seeded ledgers' tasks belong to. */
 /** The seeded project whose tasks grow dearer in the cost ledger, by its name. */
 export const SEEDED_COST_PROJECT = "firstmate-3000";
 
@@ -180,6 +213,8 @@ function seedUsageProjects(db: AppDatabase, userDataDir: string, now: number): v
     addedAt: now,
     key: "WEB",
   });
+  // Otherwise the startup folder check can post address-change cards before Usage opens.
+  seedHostedOrigins(db, userDataDir);
 }
 
 /**
@@ -190,7 +225,10 @@ function seedUsageProjects(db: AppDatabase, userDataDir: string, now: number): v
  * the way Claude prices, unpriced, or missing a category - the Firstmate's
  * own conversation and a model call made for no task.
  */
-export function seedUsageLedger(userDataDir: string): void {
+export function seedUsageLedger(
+  userDataDir: string,
+  options: { reverseChronology?: boolean } = {},
+): void {
   const db = openDatabase(userDataDir);
   const now = Date.now();
   const HOUR = 3_600_000;
@@ -202,7 +240,8 @@ export function seedUsageLedger(userDataDir: string): void {
   const usage = new UsageStore(db);
   const codex = { provider: "openai-codex", id: starterFor("openai-codex", "medium") };
   const claudeModel = { provider: "anthropic-claude", id: starterFor("anthropic-claude", "high") };
-  [...SEEDED_TASKS].reverse().forEach(([title, project, kind, tokens, usd], index) => {
+  const chronological = options.reverseChronology ? SEEDED_TASKS : [...SEEDED_TASKS].reverse();
+  chronological.forEach(([title, project, kind, tokens, usd], index) => {
     clock += 5 * HOUR;
     const id = `usage-${index}`;
     seedTask(tasks, {

@@ -1,5 +1,4 @@
 ---
-source: 7e9417b77cb76760
 title: Glossaire
 description: Les mots qu’Infinitary emploie dans un sens qui lui est propre, chacun en une phrase ou deux, avec un lien vers la page qui l’explique.
 ---
@@ -86,12 +85,12 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/#the-computer-where-your-
 ### Contrôle {#controlling}
 
 Ce que fait un autre ordinateur que vous avez ajouté quand Infinitary y est ouvert : il affiche votre second depuis l’ordinateur où il vit.
-Le haut de sa fenêtre indique « Contrôle de votre second sur » suivi du nom de cet ordinateur.
+Le haut de sa fenêtre affiche le nom de cet ordinateur après un point ; laissez le pointeur sur le point, ou atteignez-le avec Tab, pour lire « Contrôle de » suivi de ce nom.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/#control-your-first-mate-from-another-computer).
 
 ### Copie de votre second {#copy-of-your-first-mate}
 
-Une copie à jour de la fiche de votre second, gardée par un ordinateur qui exécute le travail, pour que cet ordinateur puisse [prendre le relais](#take-over).
+Une copie à jour de la fiche de votre second, gardée par un ordinateur dont **Peut faire tourner votre second** est activé, pour que cet ordinateur puisse [prendre le relais](#take-over).
 Voir [Vos autres ordinateurs](/fr/your-other-computers/#keep-a-copy-on-another-computer).
 
 ### Navigateur de l’équipage {#crews-browser}
@@ -222,6 +221,12 @@ Ce sur quoi travaille votre équipage : un dépôt, ou plusieurs qui vont ensem
 Chaque tâche appartient à un projet.
 Voir [Projets](/fr/projects/).
 
+### Fichiers du projet {#project-files}
+
+Le dossier `.infinitary` à la racine d’un dépôt, avec des réglages et des automatisations que partagent tous ceux qui y travaillent.
+Infinitary le lit sur la branche par défaut, et une nouvelle automatisation qui en vient attend que vous l’activiez.
+Voir [Fichiers du projet](/fr/project-files/).
+
 ### Demande de tirage {#pull-request}
 
 Un changement proposé à la fusion là où votre projet est hébergé, par exemple sur GitHub ou GitLab, où ses vérifications s’exécutent.
@@ -284,7 +289,9 @@ Voir [Le navigateur de l’équipage](/fr/the-crews-browser/#signed-in-sites).
 ### Consigne permanente {#standing-direction}
 
 La façon dont vous voulez que votre travail soit mené désormais, dans vos propres mots, que votre second garde et suit.
-Elle s’applique partout, ou à un seul projet.
+Une consigne pour un projet est lue par votre second et par chaque équipier sur les tâches de ce projet.
+Une consigne **Second uniquement** est lue par votre second seul.
+Une consigne **Partout** est lue par votre second et par chaque équipier dans chaque projet.
 Voir [Connaissances](/fr/knowledge/#give-a-standing-direction).
 
 ### Abonnement {#subscription}
@@ -303,7 +310,7 @@ Voir [Tâches et équipiers](/fr/tasks-and-crewmates/#tags).
 
 ### Prendre le relais {#take-over}
 
-Démarrer votre second sur un ordinateur qui en garde une copie, pendant que l’ordinateur où il vit est hors de portée.
+Démarrer votre second sur un ordinateur qui peut le faire tourner, à partir de la copie qu’il garde, pendant que l’ordinateur qui le fait tourner est hors de portée.
 Seul votre clic le lance.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/#take-over).
 

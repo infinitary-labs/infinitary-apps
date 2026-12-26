@@ -15,7 +15,7 @@ import { noteMountSnapshot } from "../plugins/panelMounts";
 import { panelRail } from "../plugins/panelRail";
 import { createPanelSource } from "../plugins/panelSource";
 import { railRefusals, refusalWords } from "../plugins/railRefusals";
-import { onResync } from "../plugins/reads/resync";
+import { windowReads } from "../plugins/reads/oneTime";
 import {
   FramedPanelBody,
   type FramedPanelContent,
@@ -198,7 +198,12 @@ export class PersonalPlugins {
               // A runbook's panel leaves with its runbook, never by itself.
               ...(view.runbook
                 ? { runbook: true as const }
-                : { removal: { maker: installed ? (view.by ?? null) : null } }),
+                : {
+                    removal: {
+                      maker: installed ? (view.by ?? null) : null,
+                      ...(view.sharedData ? { sharedData: true as const } : {}),
+                    },
+                  }),
             }),
           },
         },
@@ -236,7 +241,8 @@ export class PersonalPlugins {
 
 /**
  * Starts the reconciler against the app: the boot snapshot, then every
- * push. `booted` runs once the boot snapshot's panels are registered (or it
+ * push, and the list again on each resync and each return of the window's
+ * link. `booted` runs once the boot snapshot's panels are registered (or it
  * could not be read), for what should take a rail's place only after them.
  * Returns the stop function.
  */
@@ -269,19 +275,13 @@ export function startPersonalPlugins(
       // The push will bring the first snapshot the core sends.
       boot();
     });
-  // A window that missed the first mate's pushes reads its panels again
-  // (docs/view.md, "Panels in every window"): one on another computer whose
-  // first mate was out of reach, or restarted, when it asked.
-  const offResync = onResync(() => {
-    void api
-      .list()
-      .then(apply)
-      .catch(() => {});
-  });
+  const offReach = windowReads.follow((round) =>
+    round.ask("inf:plugins:personal:list", [], () => api.list()).then(apply),
+  );
   return () => {
     stopped = true;
     off();
-    offResync();
+    offReach();
     plugins.clear();
     noteMountSnapshot({ extensions: [] });
   };

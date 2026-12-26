@@ -1,5 +1,4 @@
 ---
-source: 29243d0d86288aca
 title: Ce qu’est Infinitary
 description: Infinitary est votre propre studio d’IA, une app de bureau où un second et un équipage d’équipiers IA font le travail sur votre propre ordinateur.
 ---

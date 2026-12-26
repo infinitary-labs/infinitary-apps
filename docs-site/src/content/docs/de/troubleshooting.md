@@ -1,10 +1,17 @@
 ---
-source: 1296d75ba324bd9f
 title: Fehlerbehebung
 description: Häufige Probleme in Infinitary, die Worte, die die App für jedes zeigt, und was du tun kannst.
 ---
 
 Jedes Problem unten beginnt mit den Worten, die Infinitary dir zeigt.
+
+## Infinitary antwortet nicht {#infinitary-is-not-answering}
+
+Warte, solange der Schritt wechselt. Nach 30 Sekunden beim selben Schritt oder insgesamt 3 Minuten kannst du einen Neustart versuchen. Hilft das nicht, wähle „Hier starten“.
+Wenn das Fenster nach dem Start eine abgelehnte lokale Verbindung meldet, prüfe, ob deine Sicherheitssoftware lokale Verbindungen für Infinitary zulässt.
+
+„Details kopieren“ enthält bis zu 50 Zeilen aus run.log. „Problem melden“ öffnet einen Entwurf, den du mit einem GitHub-Konto prüfen und absenden kannst.
+Prüfe kopierte Protokolle vor dem Teilen auf private Angaben. Der öffentliche GitHub-Entwurf enthält kein Protokoll.
 
 ## Ein Abo braucht deine erneute Anmeldung {#a-subscription-needs-you-to-sign-in-again}
 
@@ -22,13 +29,15 @@ Eine Aufgabe, die auf einem anderen Computer läuft, nutzt die eigene Anmeldung 
 Dein erster Offizier zeigt eine Karte mit dem Titel „Dein erster Offizier hat sein Kontingent aufgebraucht“.
 Eine Antwort an ein Crewmitglied mit diesem Abo steht als „Gespeichert, noch nicht gesendet“ da, mit der Angabe, wann das Kontingent zurückgesetzt wird.
 Die Arbeit geht von selbst weiter, sobald es zurückgesetzt ist.
+Liegt das Zurücksetzen noch weit entfernt, kann dein erster Offizier begonnene Arbeit früher fortführen, mit einem anderen Konto oder einem anderen Modell auf derselben Stufe.
+Sag ihm, dass er warten oder dich zuerst fragen soll, wenn dir das lieber ist.
 
 Um früher weiterzumachen:
 
 - Drück **Kontingent erneut prüfen**, wenn du auf der Seite deines Anbieters etwas geändert hast.
 - Findet die erneute Prüfung keine Änderung, bietet die Karte auch an, es bei deinem Anbieter noch einmal zu versuchen, etwa mit **Try Claude again**: Deine Worte gehen einmal raus, und ist das Kontingent noch aufgebraucht, pausiert der erste Offizier wieder.
 - Drück **Wechseln zu** einem anderen Anbieter, wenn die Karte einen anbietet.
-- Bitte deinen ersten Offizier, die Arbeit auf ein anderes Modell zu verlegen.
+- Bitte deinen ersten Offizier, die Arbeit auf ein anderes Modell zu verlegen, oder [wechsle das Modell der Aufgabe](/de/tasks-and-crewmates/#switch-a-tasks-model) selbst.
 
 Einstellungen → **Intelligenz** zeigt, wie viel vom Kontingent jedes Tarifs übrig ist und wann es zurückgesetzt wird.
 Bei Claude und Codex lässt **Mit Guthaben weitermachen** ein Konto mit Guthaben weitermachen, das du bei deinem Anbieter eingerichtet hast.
@@ -61,6 +70,7 @@ Wenn die Überprüfungen fehlschlagen, behebt das Crewmitglied, das den Pull Req
 Eine Karte zum Zusammenführen bietet dann **Nach dem Beheben der Fehler zusammenführen** an.
 Wenn du es drückst, bleibt dein Zusammenführen vorgemerkt: „Dein Zusammenführen wartet auf eine Korrektur: Die Überprüfungen sind fehlgeschlagen.“
 Es läuft, sobald die Überprüfungen der Korrektur erfolgreich sind, oder das Crewmitglied fragt dich auf einer neuen Karte erneut, wenn die Korrektur die Arbeit verändert hat.
+Bei einer Aufgabe, die selbst zusammenführt, oder wenn eine deiner dauerhaften Anweisungen für die Korrektur gilt, wird eine Korrektur, die die Arbeit verändert hat, zusammengeführt, sobald ihre Überprüfungen erfolgreich sind, ohne dich erneut zu fragen.
 
 ## Ein anderer Computer ist außer Reichweite {#another-computer-is-out-of-reach}
 
@@ -105,7 +115,7 @@ Der Bildschirm sagt: „Es wurde zweimal beendet, bevor es fertig gestartet war.
 - **Erneut versuchen** startet Infinitary noch einmal.
 - **Infinitary zurücksetzen** fängt wie frisch installiert neu an.
   Es fragt zuerst, mit **Alles behalten** zum Zurückgehen, und dein Computer bestätigt dann, dass du es bist.
-  Es löscht alles, was Infinitary auf diesem Computer aufbewahrt, während Projekte in deinen eigenen Ordnern jede Datei und jeden Commit behalten.
+  Es löscht alles, was Infinitary auf dem Computer aufbewahrt, den du gerade nutzt, während Projekte in deinen eigenen Ordnern jede Datei und jeden Commit behalten.
 - **Beenden** schließt den Bildschirm, der beim nächsten Start von Infinitary wieder erscheint.
 
 Auch die Bildschirme, die Infinitary zeigt, wenn es deine gespeicherte Arbeit nicht öffnen kann, bieten **Infinitary zurücksetzen** an.
@@ -121,7 +131,7 @@ infinitary reset
 
 Auf einem Mac tippst du `/Applications/Infinitary.app/Contents/MacOS/Infinitary` statt `infinitary`, und bei einem AppImage den Pfad der Datei.
 Dein Computer bestätigt, dass du es bist, und der Befehl antwortet: „Infinitary ist zurückgesetzt. Beim nächsten Mal öffnet es sich mit dem Willkommensbildschirm.“
-Solange Infinitary auf diesem Computer geöffnet ist oder wenn du nicht bestätigst, sagt der Befehl, dass nichts zurückgesetzt wurde.
+Solange Infinitary auf dem Computer geöffnet ist oder wenn du nicht bestätigst, sagt der Befehl, dass nichts zurückgesetzt wurde.
 
 ## macOS fragt nach Daten anderer Apps {#macos-asks-about-other-apps-data}
 

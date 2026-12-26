@@ -1,5 +1,4 @@
 ---
-source: 7cf9b3d72c425e5a
 title: O navegador da tripulação
 description: Um tripulante pode abrir sites em um navegador próprio para a tarefa dele. Acompanhe o trabalho, assuma o controle quando uma página precisar de você e decida quais dos seus logins as próximas tarefas podem usar.
 ---
@@ -9,6 +8,10 @@ Ele abre sites e páginas servidas pelo seu projeto, lê o que há nelas, clica 
 Você pode acompanhar o trabalho, assumir o controle quando uma página precisar de uma pessoa e depois devolvê-lo.
 Uma compra, uma reserva ou qualquer outra coisa que comprometa você é sempre decisão sua.
 
+Se sua organização desativar os navegadores de tarefas no computador principal ou no computador que executa a tarefa, ela não terá uma aba de navegador. Se o navegador da tarefa estiver aberto, ele será fechado. Os links e logins que você abrir continuarão usando seu navegador padrão. Você ainda pode remover os logins de sites e os sites privados salvos nas configurações.
+
+Se o computador de trabalho estiver desconectado quando o computador principal desativar os navegadores de tarefas, ele continua aplicando a última política recebida até se reconectar.
+
 <img class="picture-dark" src="/pictures/browser-dark.webp" alt="O cartão de uma tarefa na aba Navegador enquanto você tem o controle: Devolver o controle fica no início da barra de endereço acima da página de um clube inventado, a linha abaixo diz que o tripulante não vê a página, e o cartão de decisão do tripulante ao lado pede que você faça login na página do clube." width="1272" height="636" />
 <img class="picture-light" src="/pictures/browser-light.webp" alt="O cartão de uma tarefa na aba Navegador enquanto você tem o controle: Devolver o controle fica no início da barra de endereço acima da página de um clube inventado, a linha abaixo diz que o tripulante não vê a página, e o cartão de decisão do tripulante ao lado pede que você faça login na página do clube." width="1272" height="636" />
 
@@ -17,7 +20,13 @@ Uma compra, uma reserva ou qualquer outra coisa que comprometa você é sempre d
 O navegador roda no computador onde a tarefa roda e pertence só a essa tarefa.
 Ele começa vazio e sem login em nada, separado do seu próprio navegador, então nunca usa os logins, o histórico ou as senhas salvas do seu navegador.
 Quando o Google Chrome ou o Microsoft Edge está instalado nesse computador, o navegador da tarefa roda nele, separado da mesma forma; caso contrário, usa o do próprio Infinitary.
-Nada que uma página peça se abre no seu próprio navegador ou em outro app.
+O Google recusa o login em um navegador embutido em um app, então entrar no Google no navegador de uma tarefa precisa do Google Chrome nesse computador; sem ele, a linha abaixo do campo de endereço diz isso.
+Em um computador que sua organização gerencia, o administrador pode exigir o Chrome ou o Edge: então cada navegador começa com um perfil novo sob a política de navegador da organização e, se nenhum puder ser usado, o navegador não abre, e o tripulante e a aba Navegador dizem por quê.
+A janela dele continua minimizada, e as imagens que o tripulante tira da página nunca a trazem para a sua tela.
+Ela pode aparecer por um instante quando um site abre uma segunda página, e no Linux também quando o navegador abre.
+Nada que uma página peça se abre sozinho no seu próprio navegador ou em outro app.
+Um login que tenta chegar a um app do seu computador, como um autenticador, é recusado enquanto o tripulante conduz.
+Enquanto você tem o controle, a linha acima da página pergunta a você antes, ou diz que a página tentou abrir outro app.
 
 O navegador de um tripulante pode abrir:
 
@@ -30,7 +39,19 @@ Um site que pede uma chave de acesso fica sabendo que não há nenhuma, então o
 Quando uma página precisa de um login, um código ou um pagamento, o tripulante pede a você ([veja abaixo](#when-a-page-needs-you)).
 
 O navegador para quando o tripulante o fecha, quando você aperta **Parar o navegador**, quando a tarefa dele é encerrada, depois de 30 minutos sem uso enquanto ninguém acompanha, ou quando o Infinitary é fechado.
-Um computador roda no máximo quatro navegadores de tarefa ao mesmo tempo.
+Cada computador roda ao mesmo tempo tantos navegadores de tarefa quanto a memória dele permite: um a cada 4 GB, no máximo um por processador, e nunca mais de 16.
+Um computador de 16 GB roda quatro, e um de 8 GB roda dois.
+
+## Como ele encontra páginas {#how-it-finds-pages}
+
+Um tripulante encontra páginas na web com uma ferramenta de busca, não com o navegador dele, então as buscas dele nunca abrem uma janela do navegador e nenhuma verificação de um buscador que pergunta se ele é uma pessoa o trava.
+Ele busca com as fontes que você permite em **Pesquisa na web**, em Ajustes → **Inteligência**: a busca do próprio plano quando essa fonte está permitida, senão a primeira fonte permitida da lista ([Pesquisa na web](/pt-br/subscriptions-and-quota/#web-search)).
+Tripulantes no Antigravity buscam com a própria ferramenta de busca.
+Eles abrem o navegador só para usar uma página, como para fazer login, clicar ou preencher um formulário.
+Com todas as fontes desligadas, um tripulante não tem ferramenta de busca: ele continua buscando no navegador, e tenta outro buscador quando um pergunta se ele é uma pessoa.
+Quando nenhum buscador responde, ele abre endereços que já conhece e diz no relatório o que não conseguiu encontrar.
+Um tripulante lê uma página que encontrou sem o navegador sempre que pode.
+Quando uma página de que a tarefa precisa pergunta se ele é uma pessoa, o tripulante pede a você ([veja abaixo](#when-a-page-needs-you)).
 
 ## Acompanhar o trabalho {#watch-it-work}
 
@@ -64,15 +85,21 @@ Nada mais muda o controle de mãos: nem um clique na página, nem um login, nem 
 
 Enquanto você tem o controle:
 
-- nada do que você faz na página é registrado, e o tripulante nunca fica sabendo o que a página mostrou durante o seu tempo;
+- nada do que você faz na página é registrado, e o tripulante nunca fica sabendo o que a página mostrou durante o seu tempo, exceto o nome de um site que tentou abrir outro app;
 - você pode digitar ou colar um endereço da web no campo de endereço, aonde um clique ou ⌥⌘L (Ctrl+Alt+L no Linux e no Windows) leva você, e apertar Enter para abri-lo; nada registra o que você digita ali, então um link de login do seu e-mail nunca precisa passar por um cartão;
 - um site que não responde por https, ou um link que leva a http simples, oferece **Abrir por http** na linha abaixo do campo de endereço; seu clique abre esse site por http até você devolver o controle, o campo diz **Não seguro** enquanto você estiver lá, e o tripulante continua abrindo sites só por https;
 - uma página que pede sua câmera, seu microfone, sua área de transferência ou notificações pergunta a você em uma linha acima da página, com **Permitir uma vez** e **Agora não**, e Devolver o controle retira o que você permitiu;
+- um login que tenta chegar a um app desse computador, como um autenticador, pergunta a você na mesma linha, com **Permitir uma vez** e **Agora não**: se o app escuta numa porta, comece o login de novo depois de permitir, e se é o link próprio de um autenticador, como o do Okta Verify ou do Microsoft Authenticator, Permitir uma vez abre o app nesse computador, onde ele pode pedir que você confirme; um link que executa um comando, pesquisa o computador ou abre um compartilhamento de rede, e qualquer link de app num computador que executa trabalho para outro, só recebe uma linha dizendo que a página tentou abrir outro app; Devolver o controle retira a porta que você permitiu;
 - uma página que pede um arquivo abre para você o seletor de arquivos do próprio Infinitary.
+  Para uma página no computador do seu imediato, escolha o arquivo no computador que você está usando.
 
 Depois que você devolve o controle, o tripulante olha a página de novo.
 Ele não lê o que você digitou nos campos da página: eles aparecem como preenchidos, com as palavras ocultas.
-Ele só tira uma imagem da página com um motivo que ele informa, que vai para a Atividade da tarefa, e nunca de uma página que contenha o que você digitou.
+Ele só tira uma imagem da página com um motivo que ele informa, que vai para a Atividade da tarefa, e nunca de uma página que contenha o que você digitou ou que mostre uma chave, como uma nova chave de API ou códigos de recuperação.
+
+Se a página mostrar uma chave ou um código novo, marque **Ocultar esta página do tripulante** na linha abaixo do endereço antes de apertar **Devolver o controle**.
+Assim o tripulante não lê nada dessa página até recarregá-la, mesmo que abra outra página e volte.
+A caixa começa desmarcada cada vez que você assume o controle.
 
 ## Apontar para um lugar da página {#point-at-a-place-on-the-page}
 
@@ -127,8 +154,8 @@ A linha abaixo da página diz qual é o caso, como “temporário · guarda o qu
 Cada computador guarda os próprios logins, e nenhum é copiado para outro computador ou para um arquivo.
 Eles ficam no perfil de navegador desse computador, não no armazenamento protegido, então são tão seguros quanto o login e o disco desse computador.
 
-No computador onde fica o seu imediato, a lista está em Ajustes → **Segredos**, em **Sites com login**, com os sites de cada computador sob o nome dele.
-Em um computador que controla o seu imediato de outro lugar, ela está em Ajustes → **Geral**, em **Logins em sites**.
+Em todo computador, inclusive em um que controla seu imediato de outro lugar, a lista está em Ajustes → **Segredos**, em **Sites com login**, com os sites de cada computador sob o nome dele.
+Em um computador que não guarda segredos protegidos, Segredos traz só esta lista.
 Cada site mostra quando você fez login, a regra **Próximas tarefas** dele e **Remover**, que encerra o login dele nesse computador na hora.
 **Remover tudo** desconecta esse computador de todos os sites, incluindo logins que nunca entraram na lista.
 
@@ -171,13 +198,15 @@ O botão dele diz qual é a sua parte, como “Abrir o navegador e pagar”, ao 
 ## Arquivos e downloads {#files-and-downloads}
 
 Um arquivo que uma página baixa, incluindo um que você baixa enquanto tem o controle, é salvo com as evidências da tarefa, e a Atividade da tarefa registra cada um.
+Se um arquivo assim contiver uma chave, como uma que você acabou de criar enquanto tinha o controle, o tripulante recebe uma cópia com a chave oculta e coloca o arquivo inteiro em um cartão para você salvar.
+Isso vale para arquivos de texto, como uma tabela de chaves ou um arquivo de configurações, e para arquivos que só contêm chaves; o Infinitary não olha dentro de um PDF, de um arquivo compactado ou de uma imagem.
 Quando uma página pede um arquivo, o tripulante só pode entregar um arquivo da cópia de trabalho da tarefa.
 Um arquivo que ele não tem é você quem entrega: ele pergunta a você em um cartão que passa o navegador para você.
 
 ## Nos seus outros computadores {#on-your-other-computers}
 
 Uma tarefa que roda em outro dos seus computadores tem o navegador dela lá.
-Você a acompanha e assume o controle de qualquer janela, como faria com um navegador neste computador.
+Você a acompanha e assume o controle de qualquer janela, como faria com um navegador no computador que você está usando.
 Aquele computador guarda os próprios sites com login feito, e a lista de [sites privados](#private-sites) também vale lá.
 Uma página de lá que pede um arquivo enquanto você tem o controle espera pelo tripulante, já que o seletor de arquivos do Infinitary não alcança aquele computador.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).

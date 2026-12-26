@@ -8,7 +8,6 @@ import { openDatabase } from "../../src/core/storage/db";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import { MERGE_CLOSES_WORDS } from "../../src/shared/cards";
 import { MERGE_WORDS, PULL_REQUEST_WORDS } from "../../src/shared/vocabulary";
-import { BUNDLED_NAMING } from "../helpers/namingRunbook";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
@@ -23,7 +22,14 @@ import { regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { sinceLastUser } from "./providerRequest";
-import { expectRecordBody, hideRecord, recordCard, recordDrawings, taskKeyLinks } from "./rails";
+import {
+  expectRecordBody,
+  hideRecord,
+  recordCard,
+  recordDrawings,
+  taskKeyLinks,
+  taskKeyPart,
+} from "./rails";
 import { readSavedData } from "./savedData";
 import {
   DECLARED_CLOSE_MARKER,
@@ -52,6 +58,7 @@ import {
   expectEndedCard,
   expectNoCard,
   factsStrip,
+  mergeClosesOnRest,
   shownCard,
 } from "./stack";
 import { pressKey } from "./windowKeys";
@@ -198,11 +205,11 @@ test("a task merges a continuing pull request, then finishes with its own, and c
     const finish = shownCard(page, FINISH_CARD_TITLE);
     await expect(finish).toBeVisible({ timeout: 30_000 });
     const facts = factsStrip(cardBody(page, FINISH_CARD_TITLE));
-    await expect(facts.mergeLine).toHaveText(MERGE_CLOSES_WORDS.closes);
+    await expect(mergeClosesOnRest(cardBody(page, FINISH_CARD_TITLE))).toBeVisible();
     await expect(facts.change).toContainText(`#${OWN_PULL}`);
     await regionShot(finish, test.info().outputPath("finishing-card.png"));
 
-    await pressKey(taskKeyLinks(cardSurface(page)).first(), "Enter");
+    await pressKey(taskKeyPart(taskKeyLinks(cardSurface(page)).first(), "number"), "Enter");
     await expect(recordCard(page)).toBeVisible();
     await expectRecordBody(page);
     const pull = (number: number) =>
@@ -274,7 +281,7 @@ test("a merge card whose finishing change is another branch's pull request merge
     const finish = shownCard(page, FINISH_CARD_TITLE);
     await expect(finish).toBeVisible({ timeout: 30_000 });
     const facts = factsStrip(cardBody(page, FINISH_CARD_TITLE));
-    await expect(facts.mergeLine).toHaveText(MERGE_CLOSES_WORDS.closes);
+    await expect(mergeClosesOnRest(cardBody(page, FINISH_CARD_TITLE))).toBeVisible();
     await expect(facts.change).toContainText(`#${RELEASE_PULL.number}`);
     const taskId = await cardTask(page, FINISH_CARD_TITLE);
     const branch = (await detail(page, taskId))?.repo?.branch;
@@ -320,7 +327,7 @@ test("a finishing card shown for one pull request merges that one once another i
       .toBe(OWN_PULL);
     // The record lists both, and neither closes the task: the open
     // finishing card was shown for a change that is no longer current (R5).
-    await pressKey(taskKeyLinks(cardSurface(page)).first(), "Enter");
+    await pressKey(taskKeyPart(taskKeyLinks(cardSurface(page)).first(), "number"), "Enter");
     await expect(recordCard(page)).toBeVisible();
     await expectRecordBody(page);
     await expect(recordCard(page).locator("[data-task-pull-request]")).toHaveCount(2);
@@ -433,9 +440,7 @@ test("the first mate's merge card on a published story merges at the published v
     await expectNoCard(page, STORY_MERGE_TITLE);
     const card = shownCard(page, FIRSTMATE_MERGE_CARD);
     await expect(card).toBeVisible({ timeout: 30_000 });
-    await expect(factsStrip(cardBody(page, FIRSTMATE_MERGE_CARD)).mergeLine).toHaveText(
-      MERGE_CLOSES_WORDS.closes,
-    );
+    await expect(mergeClosesOnRest(cardBody(page, FIRSTMATE_MERGE_CARD))).toBeVisible();
     expect(github.merges()).toEqual([]);
     await regionShot(card, test.info().outputPath("firstmate-merge-card.png"));
 
@@ -448,7 +453,7 @@ test("the first mate's merge card on a published story merges at the published v
           sha: head,
           method: "squash",
           title: STORY_MERGE_TITLE,
-          message: presentationCommitMessage(STORY_MERGE_STORY, BUNDLED_NAMING),
+          message: presentationCommitMessage(STORY_MERGE_STORY),
         },
       ]);
     await expect

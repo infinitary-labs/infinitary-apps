@@ -14,6 +14,8 @@ import {
   videoLayer,
 } from "../scripts/app-store.ts";
 import { exportedPictures, storePictureSource } from "../scripts/app-store-pictures.ts";
+import { isPseudoLanguage } from "../src/shared/i18n/languages";
+import { CATALOG_LANGUAGES } from "../src/shared/i18n/messages.generated";
 import {
   githubScript,
   loadYamlFile,
@@ -22,7 +24,7 @@ import {
 } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
-// INF-7401's approved plan, piece 3: the App Store listing in all ten languages, pictures from the phone check, review
+// INF-7401's approved plan, piece 3: the App Store listing in each of the app's languages, pictures from the phone check, review
 // notes, a main-only App Store step running the shared tool, and evidence that the build's phone check passed with the
 // sample and the listing pages answer (docs/ios.md, "App Store releases").
 
@@ -42,20 +44,16 @@ const listings: [string, string][] = [
 ].map(([locale, path]) => [locale, readFileSync(join(...path), "utf8")]);
 
 describe("the App Store listing", () => {
-  // The captain's pick on INF-7401: all ten of the app's languages.
-  it("is in the app's ten languages, by App Store Connect's codes", () => {
-    expect(listings.map(([locale]) => locale)).toEqual([
-      "en-US",
-      "zh-Hans",
-      "zh-Hant",
-      "ja",
-      "ko",
-      "es-ES",
-      "fr-FR",
-      "de-DE",
-      "pt-BR",
-      "ar-SA",
-    ]);
+  // The captain's pick on INF-7401: every one of the app's languages, read from the catalog so a new language needs its
+  // listing. App Store Connect takes some languages only with a region; the rest keep the catalog's own tag.
+  it("is in each of the app's languages, by App Store Connect's codes", () => {
+    const appStoreCode = (tag: string) =>
+      ({ en: "en-US", es: "es-ES", fr: "fr-FR", de: "de-DE", ar: "ar-SA" })[tag] ?? tag;
+    expect(listings.map(([locale]) => locale).sort()).toEqual(
+      CATALOG_LANGUAGES.filter((tag) => !isPseudoLanguage(tag))
+        .map(appStoreCode)
+        .sort(),
+    );
   });
 
   // Apple's limits for each field; the shared tool checks all of them but the subtitle's.
@@ -89,12 +87,24 @@ describe("the App Store listing", () => {
       expect(section(text, "What's New") !== undefined, locale).toBe(locale !== "en-US");
   });
 
+  // The languages whose listing links the English Get help and landing pages until the landing page carries them and
+  // the docs site has their pages (docs/i18n.md, "Adding a language", step 9).
+  const linksEnglishPages = ["pl", "cs"];
+
   it("names every page a listing links, each once", () => {
     const pages = listingPages(config);
     expect(pages).toContain("https://getinfinitary.com/privacy/");
     expect(pages).toContain("https://docs.getinfinitary.com/ja/get-help/");
     expect(pages).toContain("https://getinfinitary.com/ar/");
-    expect(pages).toHaveLength(21);
+    for (const locale of linksEnglishPages) {
+      const text = listings.find(([each]) => each === locale)?.[1] ?? "";
+      expect(text, locale).toMatch(
+        /^Support URL: `https:\/\/docs\.getinfinitary\.com\/get-help\/`$/m,
+      );
+      expect(text, locale).toMatch(/^Marketing URL: `https:\/\/getinfinitary\.com\/`$/m);
+    }
+    // One privacy policy for all, the English pair, and each other language its own support and marketing page.
+    expect(pages).toHaveLength(1 + 2 * (listings.length - linksEnglishPages.length));
   });
 });
 
@@ -291,7 +301,7 @@ describe("the App Store evidence", () => {
       id: "phone-check",
       status: "pass",
       detail:
-        "TestFlight run 46183227321 uploaded 123.1, outside testers had it, and its first attempt passed all 7 phone check jobs, iphone sample and ipad sample among them",
+        "TestFlight run 46183227321 uploaded 123.1, Apple confirmed it on TestFlight, and its first attempt passed all 7 phone check jobs, iphone sample and ipad sample among them",
     });
     expect(await phoneCheckLayer(github(), readLog(), repository, "124.1", 100)).toMatchObject({
       status: "fail",
@@ -385,6 +395,49 @@ describe("the App Store evidence", () => {
     });
   });
 
+  // The ask (a repo rule): a release of a commit whose phone checks already passed runs none of them again, so its
+  // build's phone check is the earlier run's on that commit.
+  it("reads the earlier run's phone check for a release that dealt no job, its rerun job's first log among them", async () => {
+    const earlier = { ...release, id: 46180000000, run_number: 22, conclusion: "failure" };
+    const dealtJob = (job: (typeof firstAttempt)[number]) => / of 7:/.test(job.name);
+    const reused = firstAttempt.filter((job) => !dealtJob(job));
+    // Job 2 of 7 failed once after its sample passed; its rerun ran only what was left, under a new id.
+    const newest = firstAttempt
+      .filter(dealtJob)
+      .map((job) => (job.id === 141097538516 ? { ...job, id: 141099999999 } : job));
+    const every = [
+      ...newest,
+      ...ended(firstAttempt.filter(dealtJob), "(job 2 of 7: iPad)", "failure"),
+    ];
+    const at =
+      (runs: (typeof release)[], passed = newest) =>
+      async (path: string) => {
+        if (path.includes(`/runs/${earlier.id}/jobs?filter=all`))
+          return { status: 200, body: { jobs: every } };
+        if (path.includes(`/runs/${earlier.id}/jobs`))
+          return { status: 200, body: { jobs: passed } };
+        return github({ jobs: reused, latest: reused, runs })(path);
+      };
+    const kept = readLog({ ...logs, 141099999999: "" });
+    expect(await phoneCheckLayer(at([release, earlier]), kept, repository, "123.1", 100)).toEqual({
+      id: "phone-check",
+      status: "pass",
+      detail:
+        "TestFlight run 46183227321 uploaded 123.1, Apple confirmed it on TestFlight, and the phone check of run 46180000000 on the same commit passed all 7 phone check jobs, iphone sample and ipad sample among them",
+    });
+    const none = {
+      status: "fail",
+      detail: "The TestFlight run's first attempt does not hold every dealt phone check job",
+    };
+    for (const read of [
+      at([release, { ...earlier, head_sha: "a66274774bf4a8879358161e818fc2db21f696fb" }]),
+      at([release, earlier], ended(newest, "(job 2 of 7: iPad)", "failure")),
+      at([release]),
+    ]) {
+      expect(await phoneCheckLayer(read, kept, repository, "123.1", 100)).toMatchObject(none);
+    }
+  });
+
   // Testers having the build is the desktop phone order's reading (scripts/phone-order.ts, testFlightBuilds).
   it("takes Apple's confirmation from the run or a later status check, not from how the run ended", async () => {
     expect(
@@ -418,44 +471,61 @@ describe("the App Store evidence", () => {
     });
   });
 
-  // docs/alpha.md: the App Store takes the newest build external testers have had.
-  it("fails a build outside testers never had", async () => {
-    const failed = ended(firstAttempt, "Add the build to external testing", "failure");
-    const none =
-      "No TestFlight run shows outside testers had build 123.1: Beta App Review never approved it";
-    expect(
-      await phoneCheckLayer(github({ latest: failed }), readLog(), repository, "123.1", 100),
-    ).toMatchObject({ status: "fail", detail: none });
+  // The captain's pick on INF-9858: App Review takes a build TestFlight's Beta App Review has not passed yet.
+  it("passes a build still waiting for Beta App Review or kept from outside testers", async () => {
     for (const line of [
-      'Infinitary 0.24.0 (123.1): Added to the external group "Outside testers". Review state: waiting for Beta App Review.',
+      'Infinitary 0.24.0 (123.1): Added to the external group "Outside testers". Submitted it for Beta App Review. Review state: waiting for Beta App Review.',
       "Infinitary 0.24.0 (123.1): Infinitary has no external TestFlight group, so this build went to internal testers only.",
-      // A group's name is the person's words, quoted in the middle; only the line's end is Apple's state.
-      'Infinitary 0.24.0 (123.1): Added to the external group "Review state: approved by Beta App Review.". Review state: waiting for Beta App Review.',
-      'Infinitary 0.24.0 (123.1): Already in the external group "Review state: in external testing.".',
-      // Another build's approval, even beside a group named after this one.
-      'Infinitary 0.24.0 (124.1): Added to the external group "(123.1): ". Review state: approved by Beta App Review.',
+      // A group's name is the person's words, quoted in the middle; only the line's end is Apple's.
+      `Infinitary 0.24.0 (123.1): Added to the external group "Beta App Review rejected this build; Apple's notes are on the build's TestFlight page.". Review state: in Beta App Review.`,
     ]) {
-      const log = `2026-11-28T20:44:31.1234567Z ${line}\n`;
       expect(
         await phoneCheckLayer(
           github(),
-          readLog({ ...logs, 141109238035: log }),
+          readLog({ ...logs, 141109238035: `2026-11-28T20:44:31.1234567Z ${line}\n` }),
           repository,
           "123.1",
           100,
         ),
-      ).toMatchObject({ status: "fail", detail: none });
+      ).toMatchObject({ status: "pass" });
     }
-    // A later status check's approval of the same build is the release run's external job passing late.
+    const preparing =
+      '2026-11-28T20:44:31.1234567Z Added to the external group "Outside testers". Apple is still preparing this build for external testing; a check_build request for it later submits it.\n';
     expect(
       await phoneCheckLayer(
-        github({ runs: [status, release], latest: failed }),
-        readLog({ ...logs, 2: approved }),
+        github({ latest: ended(firstAttempt, "Add the build to external testing", "failure") }),
+        readLog({ ...logs, 141109238035: preparing }),
         repository,
         "123.1",
         100,
       ),
     ).toMatchObject({ status: "pass" });
+  });
+
+  // The captain's pick on INF-9858 still refuses a build Beta App Review rejected.
+  it("fails a build Beta App Review rejected, in the release run or a later status check", async () => {
+    const rejected =
+      "2026-11-29T09:12:05.1234567Z Submitted it for Beta App Review. Beta App Review rejected this build; Apple's notes are on the build's TestFlight page.\n";
+    const failed = ended(firstAttempt, "Add the build to external testing", "failure");
+    const refusal = { status: "fail", detail: "Beta App Review rejected build 123.1" };
+    expect(
+      await phoneCheckLayer(
+        github({ latest: failed }),
+        readLog({ ...logs, 141109238035: rejected }),
+        repository,
+        "123.1",
+        100,
+      ),
+    ).toMatchObject(refusal);
+    expect(
+      await phoneCheckLayer(
+        github({ runs: [status, release] }),
+        readLog({ ...logs, 2: rejected }),
+        repository,
+        "123.1",
+        100,
+      ),
+    ).toMatchObject(refusal);
   });
 
   it("fails a listing page that does not answer", async () => {

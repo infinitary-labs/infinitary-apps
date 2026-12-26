@@ -1,9 +1,19 @@
+import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import type { Core } from "@core/index";
 import { planCardBody } from "@core/orchestrator/planPartsStrip";
 import { seedTask } from "@core/tasks/seedTask";
 import { cardReaderUnsafeData } from "@shared/i18n/messages.generated";
+import { type ProjectSetupRowOutcome, SETUP_CARD_WORDS } from "@shared/projectSetup";
 import type { RequiredAction } from "@shared/requiredActions";
+import { REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
 import { APPROVAL_CHOICES, approvalQuestion } from "./googleMcpStandIn";
+import { raiseCompareCard } from "./phoneCompareCard";
+import { raiseLateFontCards, reviseLateFontDecision } from "./phoneLateFontCards";
+import { revisingCardCommand } from "./phoneRevisingCard";
+import { phoneSwipeCommand } from "./phoneSwipeFixture";
+import { raiseTaskFiles } from "./phoneTaskFiles";
+import { seedDelivery } from "./taskDelivery";
 
 /** Puts every card away, so a part's own card is the only one the phone shows. */
 export async function clearPhoneCards(core: Core): Promise<void> {
@@ -94,17 +104,19 @@ export function raiseGoogleQuestionCard(core: Core): {
 
 /**
  * INF-4425: a decision with one required question and one the captain may
- * skip, its Default marked. Answers its title and the Default line it shows.
+ * skip, its Default marked; with `preview`, the same card under a drawing of
+ * its own (INF-8777). Answers its title and the Default line it shows.
  */
 export async function raiseDefaultCard(
   core: Core,
+  preview = false,
 ): Promise<{ title: string; defaultLine: string }> {
   await clearPhoneCards(core);
-  const title = "Send the harbour report";
+  const title = preview ? "Preview and send the harbour report" : "Send the harbour report";
   core.services.supervisor.addFirstmateCard({
-    id: "phone-default-card",
+    id: preview ? "phone-preview-default-card" : "phone-default-card",
     title,
-    body: `<p>The harbour report is ready once these two calls are made.</p>
+    body: `${preview ? '<figure aria-label="Harbour chart"><canvas width="240" height="40"></canvas></figure>' : ""}<p>The harbour report is ready once these two calls are made.</p>
               <fieldset data-inf-options-only><legend>Who reads the report?</legend>
               <label><input type="radio" name="audience" required value="crew" data-inf-recommended> The crew</label>
               <label><input type="radio" name="audience" required value="harbour"> The harbour office</label></fieldset>
@@ -117,6 +129,129 @@ export async function raiseDefaultCard(
   core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
   core.services.supervisor.cards.flushBroadcast();
   return { title, defaultLine: "Default: Friday" };
+}
+
+/**
+ * Outside request #501: a card holding the commands that publish a site, in
+ * one block marked `data-inf-copy` of several lines, a blank line, an
+ * indented line and a tabbed one, beside words that are not in the block.
+ * Answers its title and the block's text as the captain sees it, which its
+ * Copy puts on the device's clipboard.
+ */
+async function raiseCopyCard(core: Core): Promise<{ title: string; text: string }> {
+  await clearPhoneCards(core);
+  const title = "Publish the venue site";
+  const text = "cd ~/venue-site\n\n  npm run build\n\trsync -a dist/ host:/srv/venue";
+  core.services.supervisor.addFirstmateCard({
+    id: "phone-copy-card",
+    title,
+    body: `<p>The venue confirmed the booking. Run these in a terminal on your Mac to publish the site:</p>
+              <pre class="inf-mono" data-inf-copy>${text}</pre>`,
+    actions: [
+      { id: "published", label: "I published it", default: true },
+      { id: "wait", label: "Not now" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title, text };
+}
+
+/**
+ * INF-16705's approved plan, part 1: a merge card about a pull request a
+ * contributor opened on github.com, whose description carried the author's
+ * own Infinitary Careful record for the version on offer. The home holds a
+ * GitHub sign-in whose number is not the author's, so the computer stamps the
+ * card as someone else's; the author's handle is GitHub's longest, 39
+ * characters, so the phone's top bar shows how it shortens beside its controls.
+ * The long card's body runs past a phone's room and holds a fold, so the
+ * question opens where the choices scroll with the card.
+ * Answers the card's title, the author's handle and the long card's fold.
+ */
+async function raiseTheirCard(
+  core: Core,
+  long = false,
+): Promise<{ title: string; handle: string; fold: string }> {
+  await clearPhoneCards(core);
+  // GitHub's number for the captain's own sign-in. The token is invented; the phone home points GitHub at a closed
+  // local port (scripts/test-phone.ts, scripts/phone-test-home.ts), so its health tick never sends it.
+  const forges = join(core.paths.userData, "forges");
+  mkdirSync(join(forges, "github.com"), { recursive: true, mode: 0o700 });
+  chmodSync(forges, 0o700);
+  writeFileSync(
+    join(forges, "github.com", "sign-in.json"),
+    `${JSON.stringify({ token: "gho_invented-phone-token", scopes: ["repo"], login: "octo", user: "583231", createdAt: 1 })}\n`,
+    { mode: 0o600 },
+  );
+  const handle = "harbour-survey-launch-north-entrance-ab";
+  const head = "038f9d4a6c1b2e3f4a5b6c7d8e9f0a1b2c3d4e5f";
+  const task = seedTask(core.services.tasks, {
+    id: long ? "phone-their-long-pull" : "phone-their-pull",
+    title: "Review the contributor's north entrance fix",
+    status: "idle",
+  });
+  seedDelivery(core.services.tasks, task.id, {
+    mode: "direct-pr",
+    prNumber: 1787,
+    headSha: head,
+    ci: "green",
+    checkTarget: {
+      id: "rev-1787",
+      kind: "github",
+      host: "github.com",
+      owner: "harbour-office",
+      name: "charts",
+      number: 1787,
+      headSha: head,
+      base: "main",
+      branch: "fix/north-entrance",
+      method: "squash",
+      title: "fix(charts): keep the north entrance clear",
+      at: 1,
+      author: { id: "9919", handle },
+      authorRecord: { head, liveValidation: { verdict: "go", live: 6, total: 7 } },
+    },
+  });
+  const cards = core.services.supervisor.cards;
+  const title = long
+    ? "Merge the contributor's tide table fix"
+    : "Merge the contributor's north entrance fix";
+  const fold = "How the entrance was checked";
+  const opening = "<p>The contributor's fix keeps the north entrance clear at every tide.</p>";
+  const soundings = [
+    "low water",
+    "the first of the flood",
+    "half flood",
+    "high water",
+    "half ebb",
+    "the last of the ebb",
+  ]
+    .map(
+      (tide) =>
+        `<p>At ${tide} the chart shows the channel, its two buoys and the depth a launch can count on.</p>`,
+    )
+    .join("");
+  const checks = `<p>The author sailed the entrance on the ebb and compared each depth with the chart.</p>`;
+  cards.emitCrewmateCard(
+    task.id,
+    {
+      id: long ? "their-long-merge" : "their-merge",
+      title,
+      body: long
+        ? `${opening}<details><summary>${fold}</summary>${checks}</details>${soundings}`
+        : opening,
+      // The host words Review carefully only for a task whose project names its care; this task has no project, so
+      // the card carries the button as the host words it (INF-562), as the swipe fixture carries its Discard.
+      actions: [
+        { id: "review-carefully", label: REVIEW_CAREFULLY_WORDS, care: "reviewed" },
+        { id: "merge", label: "Merge", default: true, effect: { kind: "merge", after: "close" } },
+      ],
+    },
+    task.title,
+  );
+  cards.closeOut({ kind: "crewmate", taskId: task.id }, "idle");
+  cards.flushBroadcast();
+  return { title, handle, fold };
 }
 
 /**
@@ -213,9 +348,128 @@ export async function raisePlanCarefulCard(core: Core): Promise<{
   return { title, opening, approaches, ticks, step, part: "Watch each task's disk use", fold };
 }
 
+/** The reading before each survey question puts the last one below the phone's initial view. */
+async function raiseSurveyQuestions(core: Core, preview: boolean) {
+  await clearPhoneCards(core);
+  const title = preview ? "Preview and plan the harbour survey" : "Plan the harbour survey";
+  const questions = [
+    "Which day should the survey run?",
+    "Which boat goes out?",
+    "What should the crew measure first?",
+  ];
+  const reading = (text: string) => `<p>${text}</p>`.repeat(6);
+  core.services.supervisor.addFirstmateCard({
+    id: preview ? "phone-preview-question-card" : "phone-question-card",
+    title,
+    body: `${preview ? '<figure aria-label="Harbour chart"><canvas width="240" height="40"></canvas></figure>' : ""}<p>The harbour survey needs three answers before the crew books the boat.</p>
+      ${reading("Tuesday has the calmest forecast. Thursday has the lowest tide, which shows more of the north wall.")}
+      <fieldset data-inf-options-only><legend>${questions[0]}</legend>
+      <label><input type="radio" name="day" required value="tuesday" data-inf-recommended> Tuesday</label>
+      <label><input type="radio" name="day" required value="thursday"> Thursday</label></fieldset>
+      ${reading("The pilot boat is faster. The survey launch carries the depth sounder without moving it between boats.")}
+      <fieldset data-inf-options-only><legend>${questions[1]}</legend>
+      <label><input type="radio" name="boat" required value="pilot"> The pilot boat</label>
+      <label><input type="radio" name="boat" required value="launch" data-inf-recommended> The survey launch</label></fieldset>
+      ${reading("Depth is the reading the chart needs. Silt and the wall's condition can wait for the spring survey.")}
+      <fieldset data-inf-options-only><legend>${questions[2]}</legend>
+      <label><input type="radio" name="measure" required value="depth"> Depth</label>
+      <label><input type="radio" name="measure" required value="silt"> Silt</label>
+      <label><input type="radio" name="measure" required value="wall"> The north wall</label></fieldset>`,
+    actions: [
+      { id: "book", label: "Book the survey", default: true },
+      { id: "wait", label: "Not now" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title, questions };
+}
+
+async function raiseSurveyPreviewSettings(core: Core) {
+  await clearPhoneCards(core);
+  const title = "Try a harbour chart scale";
+  core.services.supervisor.addFirstmateCard({
+    id: "phone-preview-settings-card",
+    title,
+    body: '<label>Chart scale <input type="range" min="1" max="3" value="2"></label><input type="hidden" name="scale" value="2"><script>inf.stage("chart", { scale: 2 });</script>',
+    actions: [
+      { id: "keep", label: "Keep this scale", default: true },
+      { id: "wait", label: "Not now" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title };
+}
+
+const batchSetupOutcomes = new WeakMap<Core, readonly ProjectSetupRowOutcome[]>();
+const batchSetupObserved = new WeakSet<Core>();
+
+function watchBatchSetupOutcome(core: Core): void {
+  if (batchSetupObserved.has(core)) return;
+  batchSetupObserved.add(core);
+  const firstmate = core.services.firstmate;
+  const notifyOp = firstmate.notifyOp.bind(firstmate);
+  firstmate.notifyOp = (wake, origin, ref) => {
+    if (wake.facts.kind === "project-setup" && wake.facts.outcome === "batch") {
+      batchSetupOutcomes.set(core, wake.facts.rows);
+    }
+    return notifyOp(wake, origin, ref);
+  };
+}
+
+async function raiseBatchSetupCard(core: Core) {
+  await clearPhoneCards(core);
+  watchBatchSetupOutcome(core);
+  batchSetupOutcomes.delete(core);
+  const raised = await core.services.projectSetups.propose({
+    kind: "batch",
+    projects: [
+      { kind: "init", name: "alpha-service", rigor: "reviewed", note: "Main service" },
+      { kind: "init", name: "beta-cli", note: "Companion CLI" },
+    ],
+  });
+  core.services.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
+  core.services.supervisor.cards.flushBroadcast();
+  return { title: SETUP_CARD_WORDS.titleBatch(2), cardId: raised.cardId };
+}
+
 /** The crew-card fixtures the phone home raises by their command's name. */
 export const CREW_CARD_FIXTURES: Record<string, (core: Core) => Promise<unknown>> = {
   "reader-card": raiseReaderCard,
-  "default-card": raiseDefaultCard,
+  "default-card": (core) => raiseDefaultCard(core),
+  "copy-card": raiseCopyCard,
+  "their-card": (core) => raiseTheirCard(core),
+  "their-long-card": (core) => raiseTheirCard(core, true),
+  "preview-default-card": (core) => raiseDefaultCard(core, true),
   "plan-careful-card": raisePlanCarefulCard,
+  "question-card": (core) => raiseSurveyQuestions(core, false),
+  "preview-question-card": (core) => raiseSurveyQuestions(core, true),
+  "preview-settings-card": raiseSurveyPreviewSettings,
+  "batch-setup-card": raiseBatchSetupCard,
+  "task-files-fixture": (core) => raiseTaskFiles(core, clearPhoneCards),
+  "late-font-cards": (core) => raiseLateFontCards(core, clearPhoneCards),
+  "late-font-revision": reviseLateFontDecision,
+  "compare-card": (core) => raiseCompareCard(core, clearPhoneCards),
 };
+
+/** Answers the crew-card fixtures and the batch project-setup completion read for the phone home. */
+export async function phoneCrewCardCommand(core: Core, route: string): Promise<unknown> {
+  if (route === "GET batch-setup-result") {
+    const rows = batchSetupOutcomes.get(core);
+    return {
+      done: rows !== undefined,
+      rows: rows ?? [],
+      repos: core.services.repos
+        .list()
+        .filter((repo) => repo.kind !== "personal")
+        .map((repo) => ({ name: repo.name, rigor: repo.rigor, delivery: repo.delivery })),
+    };
+  }
+  const swipe = await phoneSwipeCommand(core, route);
+  if (swipe !== undefined) return swipe;
+  const revising = await revisingCardCommand(core, route);
+  if (revising !== undefined) return revising;
+  if (!route.startsWith("POST ")) return undefined;
+  return await CREW_CARD_FIXTURES[route.slice("POST ".length)]?.(core);
+}

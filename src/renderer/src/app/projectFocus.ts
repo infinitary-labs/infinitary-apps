@@ -10,6 +10,7 @@ import type { TaskBoard } from "@shared/tasks";
 import { useSyncExternalStore } from "react";
 import { railStore } from "../plugins/railStore";
 import { appReadExecutor } from "../plugins/reads/appExecutor";
+import { namesOf } from "../settings/projectGroups";
 
 /**
  * The window's project focus (docs/project-focus.md), as every surface
@@ -28,6 +29,8 @@ export type ProjectFocusState = {
   /** Null until the board is read. */
   pills: ProjectPills | null;
   projectNames: ReadonlyMap<string, string>;
+  /** The live projects that hold more than one repository, by the board as last read. */
+  severalProjects: readonly { id: string; name: string }[];
   /** The focus that holds now; null is All projects. */
   focus: string | null;
   /** Whether the pill shows: two projects or more. */
@@ -43,6 +46,7 @@ export type ProjectFocusState = {
 
 let pills: ProjectPills | null = null;
 let projectNames: ReadonlyMap<string, string> = new Map();
+let severalProjects: ProjectFocusState["severalProjects"] = [];
 /** Each task's project, by the board as last read; null until it is read. */
 let taskProjects: ReadonlyMap<string, string> | null = null;
 let open = false;
@@ -60,6 +64,7 @@ function compute(): ProjectFocusState {
   return {
     pills,
     projectNames,
+    severalProjects,
     focus,
     shown: pills ? pillShown(pills) : false,
     elsewhere: pills ? waitingElsewhere(pills, focus) : 0,
@@ -86,6 +91,9 @@ function start(): void {
         const board = value as TaskBoard;
         pills = projectPillsOf(board);
         projectNames = new Map(board.projects.map(({ id, name }) => [id, name]));
+        severalProjects = board.projects
+          .filter((project) => !project.archived && namesOf(project).length > 1)
+          .map(({ id, name }) => ({ id, name }));
         taskProjects = new Map(board.tasks.map((task) => [task.id, task.projectId]));
         notify();
       },
@@ -135,9 +143,25 @@ export function useProjectFocus(): ProjectFocusState {
   return useSyncExternalStore(projectFocus.subscribe, projectFocus.state, projectFocus.state);
 }
 
+/** The focus that holds now, read as it changes; null is All projects. */
+export function useHeldFocus(): string | null {
+  return useSyncExternalStore(projectFocus.subscribe, heldProjectFocus, heldProjectFocus);
+}
+
 /** The focus that holds now, outside React: the stack's hold, the panels' view. */
 export function heldProjectFocus(): string | null {
   return snapshot.focus;
+}
+
+/**
+ * The project the conversation's reads ask for (`inf:conversation:thread`,
+ * docs/project-focus.md): the focus that holds, once the board is read.
+ * Before then the saved focus may name a project that lost its pill, and
+ * as the stack holds nothing back until the board is read, the
+ * conversation shows every project too.
+ */
+export function conversationFocus(state: ProjectFocusState = snapshot): string | null {
+  return state.pills ? state.focus : null;
 }
 
 /**

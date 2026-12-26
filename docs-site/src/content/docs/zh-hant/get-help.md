@@ -1,5 +1,4 @@
 ---
-source: 1c741a474a5660f4
 title: 取得協助
 description: 在哪裡詢問 Infinitary 的問題、回報問題，或回報安全性問題。
 ---

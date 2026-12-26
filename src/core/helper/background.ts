@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:f
 import type { NetworkInterfaceInfo } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { OWN_IDENTITY, type Spelling, workLabelOf, workLabels } from "@shared/codeNames";
-import { automaticStartupSchema } from "@shared/devices";
+import { type AutomaticStartup, automaticStartupSchema } from "@shared/devices";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
@@ -24,6 +24,8 @@ import {
   type Launcher,
   launchdLifecycle,
   plistString,
+  reloadAgent,
+  reloadAgentCommand,
   type StopAnswer,
   type Systemctl,
   systemdLifecycle,
@@ -32,11 +34,13 @@ import {
   wantedBy,
 } from "./serviceLifecycle";
 import { trialPathOf } from "./updateTrial";
+import type { WindowsCopies } from "./windowsCopy";
+import { runWorkTask, startWorkTask, windowsHeldStarts, workTaskState } from "./windowsHeldTask";
 import {
   createTask,
+  powerShellTaskLookup,
   requestRunStop,
   type Schtasks,
-  startRunTask,
   workTaskXml,
   writeTaskFile,
 } from "./windowsTask";
@@ -73,7 +77,16 @@ import {
 export type ServiceManager =
   | { launchctl: Launchctl }
   | { systemctl: Systemctl; configHome: string; runtime?: () => SystemdRuntime }
-  | { schtasks: Schtasks; account: string };
+  | {
+      schtasks: Schtasks;
+      account: string;
+      /**
+       * Where the work keeps copies of its own, apart from the installed app
+       * (docs/helper.md, "A Windows PC's own copy"); none where they cannot be
+       * kept, and then the work goes on starting the installed app.
+       */
+      copies?: WindowsCopies;
+    };
 
 export type BackgroundContext = {
   flavor: BuildFlavor;
@@ -121,6 +134,12 @@ export function readAutomaticStartup(dataDir: string) {
   }
 }
 
+/** What a home reads of a start; one that is Windows' alone to give says nothing of a computer's startup. */
+export function automaticStartupOf(state: InBackgroundNow): AutomaticStartup {
+  if (state === "running") return "available";
+  return state === "starting" || state === "held" ? "unknown" : state;
+}
+
 function writeAutomaticStartup(
   dataDir: string,
   state: z.infer<typeof automaticStartupSchema>,
@@ -140,9 +159,14 @@ export function serviceLabel(flavor: BuildFlavor, spelling: Spelling = OWN_IDENT
 
 /** What Firstmate set up outside its data folder here, or nothing when it set up nothing. */
 export function readInstalled(dataDir: string): Installed {
+  return readInstalledAt(join(dataDir, INSTALLED_FILE));
+}
+
+/** `readInstalled` of a record kept elsewhere, such as one an update set aside. */
+export function readInstalledAt(path: string): Installed {
   try {
     const { version: _version, ...installed } = installedSchema.parse(
-      JSON.parse(readFileSync(join(dataDir, INSTALLED_FILE), "utf8")),
+      JSON.parse(readFileSync(path, "utf8")),
     );
     return installed;
   } catch {
@@ -183,7 +207,7 @@ export function servicePlist(options: {
   return agentPlist({
     label: options.label,
     launcher: options.launcher,
-    command: ["work", "run"],
+    command: ["work", "run", "--background"],
     keepAlive: { whilePresent: [join(options.dataDir, "home.json")] },
     interactive: options.interactive === true,
     log: join(options.dataDir, "service.log"),
@@ -205,7 +229,7 @@ export function serviceUnit(options: {
     title: 'Infinitary\'s work for this user (docs/helper.md, "In the background").',
     description: "Infinitary work",
     launcher: options.launcher,
-    command: ["work", "run"],
+    command: ["work", "run", "--background"],
     keepAlive: {
       whilePresent: [join(options.dataDir, "home.json"), join(options.dataDir, "left.json")],
     },
@@ -228,12 +252,35 @@ export function runAgentEnv(label: string, env: Readonly<Record<string, string>>
 }
 
 /**
+ * The ends of `<app> run` its Linux unit never starts again, since the same
+ * version started again only ends the same way: a settings file to fix, 78
+ * (`RUN_SETTINGS_EXIT`), and a data folder this version refuses until a
+ * person acts, 65 (`RUN_REFUSED_EXIT`, both src/main/runCommand.ts). A run a
+ * Mac's agent started ends them with 0 instead (`agentRunExit`).
+ */
+export const BOOT_UNIT_KEEPS_STOPPED: readonly number[] = [78, 65];
+
+/**
+ * The code a run its own agent started, under `manager`, exits with for an
+ * end with `code`. launchd starts a run that failed again ten seconds later
+ * and cannot spare one code as the Linux unit spares `BOOT_UNIT_KEEPS_STOPPED`
+ * (`bootPlist`), so under launchd those ends exit 0, which it leaves as it
+ * leaves a clean stop; the agent stays, so the next login starts the run
+ * once, as the Linux unit's next start does. Every other end keeps its code:
+ * an update's 75 and a crash are still started again.
+ */
+export function agentRunExit(code: number, manager: ServiceManager | null): number {
+  if (!manager || !("launchctl" in manager)) return code;
+  return BOOT_UNIT_KEEPS_STOPPED.includes(code) ? 0 : code;
+}
+
+/**
  * The service `infinitary start-at-boot` sets up (docs/run.md, "Starting at
  * boot"), the window's run agent too: `<app> run` started by this user's own
  * systemd at their login, and at boot once the user lingers. A failure starts
  * it again ten seconds later, an update's exit 75 among them, so the new
- * version runs; a clean stop (exit 0) and a settings file to fix (exit 78) do
- * not. What it says goes to this user's journal.
+ * version runs; a clean stop (exit 0) and `BOOT_UNIT_KEEPS_STOPPED` do not.
+ * What it says goes to this user's journal.
  */
 export function bootUnit(options: {
   launcher: Launcher;
@@ -245,7 +292,7 @@ export function bootUnit(options: {
     description: "Infinitary",
     launcher: options.launcher,
     command: ["run", ...(options.settings ? ["--settings", options.settings] : [])],
-    keepAlive: { afterFailure: { preventExit: 78 } },
+    keepAlive: { afterFailure: { preventExits: BOOT_UNIT_KEEPS_STOPPED } },
     env: options.env,
   });
 }
@@ -259,7 +306,8 @@ export function bootUnit(options: {
  * keeps the keychain's lock per session (the captain's choice on INF-1659).
  * It is kept to the logged-in session, never a remote connection's. A failure
  * starts it again, an update's exit 75 among them, so the new version runs; a
- * clean stop (exit 0) does not. It runs at the priority of an app the person
+ * clean stop (exit 0) does not, nor a refusal only a person clears, which its
+ * run ends with 0 (`agentRunExit`). It runs at the priority of an app the person
  * started, as the home's own work does (INF-247). What it says goes to `log`.
  * The window's own agent for the run it starts is this one too, in the same
  * file while Start at login is on (`startRunAgent`, ./runAgent.ts).
@@ -372,8 +420,9 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
    * Task Scheduler's: the task's file, `<label>.xml`, sits in the work folder,
    * where `schtasks /Create /XML` reads it and a removal finds it; the task
    * itself is in this user's own Task Scheduler. Whether it runs is whether
-   * Task Scheduler holds the task, never its words, which follow the system's
-   * language; `agentProbe` then reads whether a run holds the folder.
+   * a run holds the work folder, never that Task Scheduler took a start or
+   * lists the task: it answers both the same for a start it holds back
+   * (./windowsHeldTask.ts).
    */
   schtasks: {
     service: (context, named) => {
@@ -390,10 +439,13 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
       const { schtasks } = schedulerOf(context);
       if (!(await createTask(schtasks, service))) return "failed";
       // Started now, not at the next minute: a run going already is left alone.
-      return (await startRunTask(schtasks, service.label)) ? "running" : "failed";
+      return runWorkTask(schtasks, { label: service.label, dataDir: context.dataDir });
     },
     unload: async (context, service) => {
-      await schedulerOf(context).schtasks(["/Delete", "/TN", service.label, "/F"]);
+      const { schtasks } = schedulerOf(context);
+      await schtasks(["/Delete", "/TN", service.label, "/F"]);
+      // The keeper takes it away too, once it finds the task gone, but may have ended.
+      await schtasks.held?.letGo(service.label);
       // Task Scheduler's own end of a task ends its program with no clean stop,
       // so the run is asked to stop itself, as launchd's bootout asks it with a
       // signal; a removal that already took the folder away asks nothing.
@@ -403,24 +455,27 @@ const AGENTS: Record<"launchd" | "systemd" | "schtasks", Adapter> = {
       const { schtasks } = schedulerOf(context);
       // Off first, so its next minute starts nothing, then the run is asked to stop.
       await schtasks(["/Change", "/TN", service.label, "/DISABLE"]);
+      await schtasks.held?.letGo(service.label);
       requestRunStop(context.dataDir);
     },
     resume: async (context, service) => {
       const { schtasks } = schedulerOf(context);
       await schtasks(["/Change", "/TN", service.label, "/ENABLE"]);
-      await startRunTask(schtasks, service.label);
+      await startWorkTask(schtasks, { label: service.label, dataDir: context.dataDir });
     },
-    // The run is asked to stop itself; the task's repeat starts it again within a minute.
+    // The run is asked to stop itself; the keeper, or else the task's repeat, starts it again.
     restart: async (context, service) => {
-      if (!(await schedulerOf(context).schtasks(["/Query", "/TN", service.label])).ok)
-        return "failed";
+      const { schtasks } = schedulerOf(context);
+      if (!(await schtasks(["/Query", "/TN", service.label])).ok) return "failed";
+      await startAgainAfter(context, folderHolder(context.dataDir) ?? undefined);
       requestRunStop(context.dataDir);
       return "running";
     },
-    state: async (context, service) =>
-      (await schedulerOf(context).schtasks(["/Query", "/TN", service.label])).ok
-        ? "running"
-        : "failed",
+    state: (context, service) =>
+      workTaskState(schedulerOf(context).schtasks, {
+        label: service.label,
+        dataDir: context.dataDir,
+      }),
   },
 };
 
@@ -576,8 +631,7 @@ export async function moveInBackground(
       app: options.app,
     });
     const state = await adapter.load(context, service);
-    if ("systemctl" in context)
-      writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
+    if ("systemctl" in context) writeAutomaticStartup(context.dataDir, automaticStartupOf(state));
     return { state, retire: nothing };
   }
   const takeAway = async () => {
@@ -588,8 +642,7 @@ export async function moveInBackground(
   try {
     adapter.write(context, service, text);
     state = await adapter.load(context, service);
-    if ("systemctl" in context)
-      writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
+    if ("systemctl" in context) writeAutomaticStartup(context.dataDir, automaticStartupOf(state));
   } catch (error) {
     await takeAway().catch(() => undefined);
     throw error;
@@ -654,34 +707,24 @@ export function rewriteInBackground(
  * agent's own run: what an update that rewrote the agent of the run asking
  * does last (`./update.ts`, "Kept here first"). Taking the agent away ends
  * every process of its run but one in a session of its own, so a shell in
- * its own session takes it away and sets it up again, outliving the run; a
- * stand-in asked in this process is asked here, in the same order. Nothing
- * is waited for: run from that agent, the first step ends this process.
+ * its own session takes it away and sets it up again, outliving the run,
+ * and waits for launchd to let the ending run's label go before it loads
+ * the file (`reloadAgentCommand`); a stand-in asked in this process is
+ * asked here, in the same order. Nothing is waited for: run from that
+ * agent, the first step ends this process.
  */
 export async function reloadInBackground(
   context: BackgroundContext,
   service: Service,
 ): Promise<void> {
   if (!("launchctl" in context)) throw new Error("Only a Mac's agent is read anew this way.");
-  const domain = `gui/${context.uid}`;
   const { launchctl } = context;
   if (!launchctl.program) {
-    await launchctl(["bootout", `${domain}/${service.label}`]);
-    await launchctl(["bootstrap", domain, service.file]);
+    await reloadAgent(launchctl, context.uid, service);
     return;
   }
-  spawn(
-    "/bin/sh",
-    [
-      "-c",
-      '"$0" bootout "$1"; "$0" bootstrap "$2" "$3"',
-      launchctl.program,
-      `${domain}/${service.label}`,
-      domain,
-      service.file,
-    ],
-    { detached: true, stdio: "ignore", env: hostEnv() },
-  ).unref();
+  const [shell, ...args] = reloadAgentCommand(launchctl.program, context.uid, service);
+  spawn(shell, args, { detached: true, stdio: "ignore", env: hostEnv() }).unref();
 }
 
 /**
@@ -807,6 +850,19 @@ export async function resumeInBackground(
 }
 
 /**
+ * On Windows, has the work start again once the run `after` ended, for a run
+ * that ends to be started again: a start Task Scheduler holds back there
+ * would leave a PC that worked with no work (./windowsHeldTask.ts). Elsewhere
+ * the service manager starts it.
+ */
+export async function startAgainAfter(context: BackgroundContext, after?: number): Promise<void> {
+  if (!("schtasks" in context)) return;
+  const { service } = readInstalled(context.dataDir);
+  if (service)
+    await context.schtasks.held?.keep({ label: service.label, dataDir: context.dataDir }, after);
+}
+
+/**
  * Whether the agent runs now, as the home's SSH connection asks it
  * (docs/helper.md, "Through the home's SSH"): `running` while the service
  * manager holds it in this user's session, `at-login` when this user has no
@@ -826,6 +882,17 @@ export const systemLaunchctl: Launchctl = launchctlAt("/bin/launchctl");
 /** A development run's stand-in for launchctl or systemctl, which tests use so no real agent is ever loaded. */
 export function launchctlAt(program: string): Launchctl {
   return Object.assign((args: readonly string[]) => runManager(program, args), { program });
+}
+
+/** This Windows computer's own Task Scheduler, asked through the `schtasks.exe` in its system folder. */
+export function systemSchtasks(env: NodeJS.ProcessEnv): Schtasks {
+  return Object.assign(
+    launchctlAt(join(env.SystemRoot?.trim() || "C:\\Windows", "System32", "schtasks.exe")),
+    {
+      lookup: (label: string) => powerShellTaskLookup(env, label),
+      held: windowsHeldStarts(env),
+    },
+  );
 }
 
 /** This Linux computer's own systemctl, where its search path finds it. */
@@ -861,11 +928,15 @@ export function agentProbe(
   context: BackgroundContext,
   service: Service,
   now: () => number = Date.now,
-): () => Promise<InBackgroundNow> {
+): () => Promise<Exclude<InBackgroundNow, "starting" | "held">> {
   let idle = 0;
   return async () => {
     const state = await backgroundState(context, service);
-    if (state !== "running") {
+    if (state === "held") {
+      idle = 0;
+      return "failed";
+    }
+    if (state !== "running" && state !== "starting") {
       idle = 0;
       return state;
     }

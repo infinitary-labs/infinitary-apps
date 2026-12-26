@@ -56,6 +56,19 @@ function setup(
   return { browsers, notes, logs, asked };
 }
 
+/** That computer's newest fact: its browser waits for the captain and offers the sign-in kept for `offered`. */
+function offers(browsers: PlacedBrowsers, offered: string): void {
+  browsers.heardFact("work-computer", "task", {
+    state: "open",
+    site,
+    url: `https://${site}/`,
+    title: "Club",
+    control: "waiting",
+    offer: { site: offered, savedAt: 1_000 },
+    ...handle,
+  });
+}
+
 describe("signed-in sites a computer that runs work keeps", () => {
   it("names that computer on its open browser's fact", () => {
     const { browsers } = setup(async () => ({ ok: true }));
@@ -85,21 +98,64 @@ describe("signed-in sites a computer that runs work keeps", () => {
     ]);
   });
 
+  // INF-4121's approved plan, piece 2: a browser on another computer is offered
+  // the tick only when that computer has it, so a tick is never dropped on the way.
+  it("sends the captain's choice to hide the page to a computer that can, and keeps control where one cannot", async () => {
+    const { browsers, asked } = setup(async () => ({ ok: true }), { keeps: false });
+    expect(await browsers.returnControl("task", handle, { hidePage: true })).toEqual({
+      ok: false,
+      text: "Work computer could not hand the browser over right now.",
+    });
+    expect(asked).toEqual([]);
+    browsers.heardFact("work-computer", "task", {
+      state: "open",
+      site,
+      url: `https://${site}/`,
+      title: "Club",
+      control: "captain",
+      canHide: true,
+      ...handle,
+    });
+    expect(await browsers.returnControl("task", handle, { hidePage: true })).toEqual({ ok: true });
+    expect(asked).toEqual([
+      ["work-computer", "inf:task-browser:return", [{ task: "task", handle, hidePage: true }]],
+    ]);
+  });
+
   it("asks that computer to use its own sign-in on the captain's click, and refuses one not yet updated", async () => {
     const { browsers, asked } = setup(async () => ({ ok: true }));
-    expect(await browsers.grantSavedSignIn("task", handle)).toEqual({ ok: true });
+    offers(browsers, site);
+    expect(await browsers.grantSavedSignIn("task", handle, site)).toEqual({ ok: true });
     expect(asked).toEqual([
       ["work-computer", "inf:task-browser:use-sign-in", [{ task: "task", handle }]],
     ]);
     const older = setup(async () => ({ ok: true }), { keeps: false });
-    expect(await older.browsers.grantSavedSignIn("task", handle)).toEqual({
+    expect(await older.browsers.grantSavedSignIn("task", handle, site)).toEqual({
       ok: false,
       text: "Work computer keeps no sign-ins until Infinitary there is updated.",
     });
     expect(older.asked).toEqual([]);
   });
 
-  it("tells that computer a crewmate's failure only for a site its browser was given", async () => {
+  // #1695: the click uses the sign-in its button named, or none.
+  it("names the offered sign-in to a computer that checks it, and asks an older one only while it still offers that one", async () => {
+    const { browsers, asked } = setup(async () => ({ ok: true }), {
+      changes: ["kept-sign-ins", "saved-sign-in-offered"],
+    });
+    expect(await browsers.grantSavedSignIn("task", handle, site)).toEqual({ ok: true });
+    expect(asked).toEqual([
+      ["work-computer", "inf:task-browser:use-sign-in", [{ task: "task", handle, offered: site }]],
+    ]);
+    const older = setup(async () => ({ ok: true }));
+    offers(older.browsers, "cloud.example");
+    expect(await older.browsers.grantSavedSignIn("task", handle, site)).toEqual({
+      ok: false,
+      text: "The sign-in this card offered no longer matches the page. Take control to sign in yourself, or have the crewmate ask again.",
+    });
+    expect(older.asked).toEqual([]);
+  });
+
+  it("tells that computer a crewmate's failure only once its browser was given a kept sign-in, a shared sign-in page's too", async () => {
     const { browsers, notes, asked } = setup(async () => ({ ok: true }));
     expect(browsers.markSavedSignInFailed("task", site)).toBe(false);
     browsers.heardFact("work-computer", "task", {
@@ -112,15 +168,22 @@ describe("signed-in sites a computer that runs work keeps", () => {
       ...handle,
     });
     expect(browsers.markSavedSignInFailed("task", site)).toBe(true);
+    // INF-10718 finding 3: a kept sign-in offered on its sign-in page is that computer's to find.
+    expect(browsers.markSavedSignInFailed("task", "login.example")).toBe(true);
     await new Promise((settle) => setImmediate(settle));
     expect(asked).toEqual([
       ["work-computer", "inf:task-browser:sign-in-failed", [{ task: "task", site }]],
+      [
+        "work-computer",
+        "inf:task-browser:sign-in-failed",
+        [{ task: "task", site: "login.example" }],
+      ],
     ]);
     // The line is that computer's own note, heard once.
     expect(notes).toEqual([]);
     browsers.heardEvent("work-computer", "task", {
       kind: "note",
-      text: failedSignInNote(site),
+      text: failedSignInNote(site, site),
     });
     expect(notes).toEqual([`task: said your sign-in at ${site} did not sign its page in`]);
   });

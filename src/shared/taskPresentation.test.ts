@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
+import { inLanguage } from "./i18n/current";
 import * as m from "./i18n/messages.generated.ts";
 import {
-  STARTED_BACKLOG_REASON,
   type TaskStatusInput,
   taskStatusLabel,
   taskStatusOf,
   waitRecordedTime,
 } from "./taskPresentation";
+import type { TaskPlace, TaskView } from "./tasks";
+import { presentTask } from "./taskWaiting";
 
 const base: TaskStatusInput = {
   status: "open",
@@ -83,7 +85,25 @@ describe("one task status", () => {
   it("reads started work in the backlog as Backlog, marked started, with its wait", () => {
     const parked = read({ status: "active", activity: "idle", backlogSince: 9 });
     expect(parked).toMatchObject({ mark: "backlog", word: "Backlog", since: 9 });
-    expect(taskStatusLabel(parked)).toBe(`Backlog · ${STARTED_BACKLOG_REASON}`);
+    expect(taskStatusLabel(parked)).toBe("Backlog · Started · its work waits for your Start");
+  });
+  // #357: a stop the crew declared names who stopped it and why on the tile.
+  it("reads a crew stop as Backlog with who stopped it and why", () => {
+    const why = "CONTRIBUTING.md asks a maintainer first";
+    const own = read({
+      status: "active",
+      activity: "idle",
+      backlogSince: 9,
+      backlogStop: { by: "crewmate", why, until: "a maintainer replies" },
+    });
+    expect(own).toMatchObject({ mark: "backlog", reason: `Stopped by its crewmate · ${why}` });
+    const review = read({
+      status: "active",
+      activity: "idle",
+      backlogSince: 9,
+      backlogStop: { by: "review", review: "INF-12", why, until: "a maintainer replies" },
+    });
+    expect(review.reason).toBe(`Stopped by its review INF-12 · ${why}`);
   });
   it.each([
     [{}, "backlog", "Backlog"],
@@ -106,6 +126,18 @@ describe("one task status", () => {
     expect(taskStatusLabel(read({ firstmate: "assigned" }))).toBe(
       "Backlog · Your first mate does it when you press Start",
     );
+  });
+  // The task's goal (INF-11647, part waiting-model-move): "while it runs,
+  // the status reads Switching model"; a switch still waiting changes nothing.
+  it("reads a started task switching to another model as Working on the switch", () => {
+    const running = { status: "active", activity: "running" } as const;
+    const switching = { to: "GPT-6.1 Sol", running: "Grok 5", state: "switching" } as const;
+    expect(taskStatusLabel(read({ ...running, modelSwitch: switching }))).toBe(
+      "Working · Switching model",
+    );
+    expect(
+      taskStatusLabel(read({ ...running, modelSwitch: { ...switching, state: "waiting" } })),
+    ).toBe(taskStatusLabel(read(running)));
   });
   it("preserves honest reasons without expanding the status vocabulary", () => {
     for (const [state, reason] of [
@@ -361,5 +393,174 @@ describe("one task status", () => {
       mark: "idle",
       reason: "No continuing work",
     });
+  });
+});
+
+// Intent: INF-6917's goal - in every shipped language, where a task runs ("on
+// Mac mini", "as Builder") reads in that language on the Tasks row, the Now
+// panel, the crew summary and the phone's Tasks. Each reads the task as
+// `presentTask` gives it, from the place the core sends (`TaskPlacement.taskPlace`).
+describe("a task's status, in the reader's language", () => {
+  // INF-17669: the status word and the reason beside it came out English in
+  // every window language, while the phone's already read in the person's.
+  const readings = () =>
+    [
+      read({}),
+      read({ startPolicy: "when-ready" }),
+      read({ flags: { ...base.flags, held: true } }),
+      read({ children: { total: 3, closed: 0 } }),
+      read({ status: "active", activity: "running" }),
+      read({ status: "active", activity: "interrupted" }),
+      read({
+        status: "active",
+        activity: "idle",
+        workPosture: { state: "idle", reason: "dependency" },
+        blockedBy: ["INF-1", "INF-2"],
+      }),
+      read({
+        status: "active",
+        activity: "running",
+        workPosture: { state: "active", reason: "checks", batch: "in-batch" },
+      }),
+      read({ status: "active", waitingCardId: "card", waitingCardMerges: true }),
+      read({ status: "done", closedReason: "answered" }),
+      read({ status: "dropped", closedReason: "failed" }),
+    ].map(taskStatusLabel);
+
+  it("reads every word and reason in German, Japanese and Arabic", () => {
+    expect(inLanguage("de", readings)).toEqual([
+      "Backlog · Startet, wenn du auf „Starten“ drückst",
+      "Eingereiht · Startet von selbst, sobald sie bereit ist",
+      "Backlog · Zurückgehalten",
+      "Backlog · Ihre 3 Teile erledigen die Arbeit",
+      "Arbeitet",
+      "Unterbrochen · Die Arbeit wurde unterbrochen",
+      "Frei · Wartet auf 2 Aufgaben",
+      "Arbeitet · Wartet auf die Sammelprüfung",
+      "Wartet auf dich · Wartet auf dein Zusammenführen",
+      "Fertig · Beantwortet",
+      "Aufgegeben · Fehlgeschlagen",
+    ]);
+    expect(inLanguage("ja", readings)).toEqual([
+      "バックログ · 「開始」を押すと開始",
+      "待機中 · 準備ができると自動で開始",
+      "バックログ · 保留中",
+      "バックログ · 3件のパートが作業を行います",
+      "作業中",
+      "中断 · 作業が中断されました",
+      "アイドル · 2件のタスク待ち",
+      "作業中 · 一括チェックを待っています",
+      "あなた待ち · あなたのマージを待っています",
+      "完了 · 回答済み",
+      "取りやめ · 失敗",
+    ]);
+    expect(inLanguage("ar", readings)).toEqual([
+      "المهام المؤجلة · تبدأ عندما تضغط «بدء»",
+      "في قائمة الانتظار · تبدأ تلقائيًا عندما تجهز",
+      "المهام المؤجلة · معلّقة",
+      "المهام المؤجلة · يؤدي العمل 3 أجزاء تابعة لها",
+      "يعمل",
+      "منقطعة · انقطع العمل",
+      "خامل · بانتظار 2 مهمتين",
+      "يعمل · في انتظار فحص الدفعة",
+      "بانتظارك · في انتظار دمجك",
+      "اكتملت · تمت الإجابة",
+      "أُسقطت · فشلت",
+    ]);
+  });
+
+  it("keeps the English words in English", () => {
+    expect(inLanguage("en", readings)).toEqual([
+      "Backlog · Starts when you press Start",
+      "Queued · Starts by itself when ready",
+      "Backlog · Held",
+      "Backlog · Its 3 parts do the work",
+      "Working",
+      "Interrupted · Work was interrupted",
+      "Idle · Waiting on 2 tasks",
+      "Working · Waiting for the batch check",
+      "Waiting on you · Waiting for your merge",
+      "Done · Answered",
+      "Dropped · Failed",
+    ]);
+  });
+});
+
+describe("where a task runs, in the reader's language", () => {
+  const builder: TaskPlace = {
+    name: "Running as Builder",
+    where: "as Builder",
+    said: {
+      name: { m: "placeRunningAs", a: { user: "Builder" } },
+      where: { m: "placeAs", a: { user: "Builder" } },
+    },
+    reach: "out-of-reach",
+  };
+  const mini: TaskPlace = {
+    name: "Mac mini",
+    where: "on Mac mini",
+    said: { name: "Mac mini", where: { m: "placeOn", a: { computer: "Mac mini" } } },
+    reach: "connecting",
+  };
+  const task = (place: TaskPlace): TaskView => ({
+    ...base,
+    closedReason: null,
+    id: "t1",
+    key: "WEB-1",
+    projectId: "website",
+    parentId: null,
+    kind: "work",
+    title: "Tighten the pricing page copy",
+    goal: null,
+    priority: 2,
+    status: "active",
+    activity: "idle",
+    blockedBy: [],
+    blocks: [],
+    assignee: null,
+    model: null,
+    tier: null,
+    repo: null,
+    delivery: null,
+    outcomeSummary: null,
+    createdAt: 0,
+    updatedAt: 0,
+    startedAt: null,
+    closedAt: null,
+    place,
+  });
+  const shown = (place: TaskPlace) => {
+    const presented = presentTask(task(place), []);
+    return { where: presented.place?.where, reason: taskStatusOf(presented).reason };
+  };
+
+  it("words the place and the status reason naming its computer in German and Korean", () => {
+    expect(inLanguage("de", () => [shown(builder), shown(mini)])).toEqual([
+      { where: "als Builder", reason: "Außer Reichweite: Läuft als Builder" },
+      { where: "auf Mac mini", reason: "Verbindet sich: Mac mini" },
+    ]);
+    expect(inLanguage("ko", () => [shown(builder), shown(mini)])).toEqual([
+      { where: "Builder(으)로", reason: "연락 닿지 않음: Builder(으)로 실행" },
+      { where: "Mac mini에서", reason: "연결하는 중: Mac mini" },
+    ]);
+  });
+
+  it("keeps the English words in English, and for an older home that sends no facts", () => {
+    expect(inLanguage("en", () => [shown(builder), shown(mini)])).toEqual([
+      { where: "as Builder", reason: "Running as Builder is out of reach" },
+      { where: "on Mac mini", reason: "Mac mini is connecting" },
+    ]);
+    const { said: _, ...older } = builder;
+    expect(inLanguage("de", () => shown(older).where)).toBe("as Builder");
+  });
+
+  it("gives a reader of the presented task only words, so presenting it again changes nothing", () => {
+    const once = inLanguage("de", () => presentTask(task(builder), []));
+    expect(once.place).toEqual({
+      name: "Läuft als Builder",
+      where: "als Builder",
+      reach: "out-of-reach",
+    });
+    expect(inLanguage("ko", () => presentTask(once, []))).toEqual(once);
   });
 });

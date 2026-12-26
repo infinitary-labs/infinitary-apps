@@ -1,6 +1,6 @@
 import { dirname, join, resolve } from "node:path";
 import type { Card } from "@shared/cards";
-import type { Said } from "@shared/i18n/said";
+import { type Said, said } from "@shared/i18n/said";
 import type { SecretsInstall } from "@shared/secrets";
 import type { CoreEventSink } from "../events";
 import type { HostCapabilities } from "../host";
@@ -9,11 +9,14 @@ import { hostPlatform } from "../platform";
 import { TaskService } from "../tasks/taskService";
 import { readLinuxInstallation } from "../update/linuxInstall";
 import type { LinuxPackage } from "../update/releaseBuilds";
-import type { SecretAskEnded } from "./asks";
-import { type SecretBringEnded, SecretBrings } from "./bring";
+import { SecretBrings } from "./bring";
+import type { PageKeys } from "./bringSource";
 import { secretChangeLine } from "./fromAWindow";
+import type { GiveConnections } from "./give";
 import { ProtectedSecrets } from "./protected";
 import type { WorkingCopy } from "./recipient";
+import { recoverSeal } from "./recoverSeal";
+import type { SecretAnswerFacts, SecretUseConsent } from "./requesters";
 import type { EndedUseReceipt } from "./requests";
 import { SecretsSettings } from "./settings";
 
@@ -32,21 +35,44 @@ export function workingCopyOf(
   return { root: task.worktreeDir, project: task.repoId };
 }
 
+/**
+ * A task's working copy on the computer that runs work it is placed on
+ * (docs/secrets.md, "A decision that follows the project"): the folder that
+ * computer's roster names for it (`PlacedSessions.copyFolder`), and the
+ * repository it is a copy of. Only a task of a repository, recorded on that
+ * computer, has one.
+ */
+export function placedCopyOf(
+  task: { repoId: string | null; deviceId?: string | null } | undefined,
+  computer: string,
+  folder: string | undefined,
+): WorkingCopy | undefined {
+  if (!task?.repoId || task.deviceId !== computer || !folder) return undefined;
+  return { root: folder, project: task.repoId };
+}
+
 type SecretsSupervisor = {
   cards: {
     get(id: string): Card | undefined;
+    values(): Iterable<Card>;
     hostCards: {
       raiseHostCard(card: Omit<Card, "author" | "priority" | "status" | "createdAt">): void;
       withdrawHostCard(id: string, reason: string): void;
     };
   };
   steer: {
-    secretsUseStarted(task: string, request: string): void;
+    secretsUseStarted(task: string, request: string, consent?: SecretUseConsent): void;
     secretsUseEnded(task: string, receipt: EndedUseReceipt, restarted?: boolean): void;
-    secretsAskEnded(task: string | null, ended: SecretAskEnded): void;
-    secretsBringEnded(task: string, ended: SecretBringEnded): void;
+    secretsAnswered(task: string | null, facts: SecretAnswerFacts): void;
   };
-  hostOps: { setSecretsDecision(decide: (offer: string) => Promise<void>): void };
+  hostOps: {
+    setSecretsDecision(
+      decide: (
+        offer: string,
+        answers?: readonly { name: string; values: readonly string[] }[],
+      ) => Promise<void>,
+    ): void;
+  };
 };
 
 /**
@@ -89,15 +115,35 @@ export function startSecrets(options: {
   userData: string;
   /** Where the app makes each task's working copy, by task id (`createTaskWorktree`). */
   worktreesDir: string;
+  /** A task's working copy on a computer that runs work, as that computer's roster names it. */
+  placedCopyFolder?: (computer: string, task: string) => string | undefined;
+  /** Infinitary's own command folders here (`appCommandFolders`), which a crew use may never run. */
+  commandFolders?: readonly string[];
   beforeUse: () => Promise<void>;
+  /**
+   * The home's own policy turns Always allowed off (`disableSecretsWithoutAsking`):
+   * Secrets are kept on the home, so its policy alone decides (docs/managed-policy.md).
+   */
+  alwaysOff?: () => boolean;
   supervisor: SecretsSupervisor;
-  tasks: Pick<TaskService, "get" | "onChange">;
+  tasks: Pick<TaskService, "get" | "onChange" | "listedTasks" | "closedSince">;
   emit: CoreEventSink;
   /** This computer's name, which a refusal sent to another window names. */
   homeName?: () => string | undefined;
   approvingMac?: (paired: string) => boolean;
+  /** An enrolled computer may come online after the card was drawn. */
+  approvingComputer?: (paired: string) => boolean;
+  /** Whether a paired device may still approve secret uses (`ProtectedSecretsOptions.approves`). */
+  approves?: (paired: string) => boolean;
+  /** Whether a paired device is a computer that controls this first mate and sets up approving devices for it. */
+  controller?: (device: string) => boolean;
   /** A paired device's name, for the feed line a change from its window adds. */
   computerName?: (device: string) => string | undefined;
+  /** This computer's task browsers, for a key a page shows (`SecretBringsOptions.pageKeys`). */
+  pageKeys?: () => PageKeys | undefined;
+  /** The connections a kept secret can be handed to (docs/secrets.md, "Handing a kept secret to a connection"). */
+  connections?: GiveConnections;
+  listening?: (connection: string) => string[];
   /** Puts a line in the feed. */
   note?: (line: Said) => void;
 }): { secrets: SecretsSettings; secretBrings: SecretBrings } {
@@ -107,6 +153,7 @@ export function startSecrets(options: {
     !TaskService.isClosed(tasks.get(task) ?? { status: "dropped" });
   const taskTitle = (task: string) => tasks.get(task)?.title;
   const changed = () => emit("inf:secrets:changed", {});
+  const seal = host?.custody.seal;
   const secrets = new SecretsSettings({
     beforeUse: options.beforeUse,
     ...(host
@@ -118,27 +165,60 @@ export function startSecrets(options: {
               ...(host.authentication ? { authentication: host.authentication } : {}),
               environment: hostEnv,
               workingCopy: (task) => workingCopyOf(tasks.get(task), options.worktreesDir),
+              ...(options.approves ? { approves: options.approves } : {}),
+              placedCopy: (task, computer) =>
+                placedCopyOf(tasks.get(task), computer, options.placedCopyFolder?.(computer, task)),
+              ...(options.commandFolders
+                ? { commandFolders: () => options.commandFolders ?? [] }
+                : {}),
               initialize,
+              standing: () => options.alwaysOff?.() !== true,
+              copiesReplaced: (refs) =>
+                void options.connections?.restart(refs).catch(() => undefined),
             }),
+          ...(seal
+            ? {
+                seal: {
+                  state: seal.state,
+                  copyLocked: seal.copyLocked,
+                  recover: (password: Buffer) =>
+                    recoverSeal(join(userData, "secrets"), seal, password),
+                },
+              }
+            : {}),
           ...(host.unlock ? { unlock: host.unlock } : {}),
+          ...(host.keyringPassword ? { keyringPassword: host.keyringPassword } : {}),
+          ...(host.screen ? { screen: host.screen } : {}),
+          ...(host.desktop ? { desktop: host.desktop } : {}),
           ...(host.recovery ? { recovery: host.recovery } : {}),
           ...(host.clipboard ? { clipboard: host.clipboard } : {}),
         }
       : {}),
     ...(options.install ? { install: options.install } : {}),
+    ...(options.alwaysOff ? { alwaysOff: options.alwaysOff } : {}),
     raise: (card) => hostCards.raiseHostCard(card),
     openCard: (id) => supervisor.cards.get(id),
     withdraw: (id, reason) => hostCards.withdrawHostCard(id, reason),
-    started: (task, request) => supervisor.steer.secretsUseStarted(task, request),
+    started: (task, request, consent) => supervisor.steer.secretsUseStarted(task, request, consent),
     settled: (task, receipt, restarted) =>
       supervisor.steer.secretsUseEnded(task, receipt, restarted),
     ...(host ? { asksFile: join(userData, "secret-asks.json") } : {}),
-    asked: (task, ended) => supervisor.steer.secretsAskEnded(task, ended),
+    asked: (task, ended) =>
+      supervisor.steer.secretsAnswered(task, { kind: "secrets-ask-ended", ended }),
+    connections: () => options.connections,
+    ...(options.listening ? { listening: options.listening } : {}),
+    gave: (task, ended) =>
+      supervisor.steer.secretsAnswered(task, { kind: "secrets-give-ended", ended }),
+    notGiven: (name, connection) => options.note?.(said("secretsGiveFailed", { name, connection })),
     taskOpen,
+    taskClosedSince: (task, since) => tasks.closedSince(task, since),
     taskTitle,
     changed,
     keyBrings: (nonce) => secretBrings.keyBrings(nonce),
+    ...(options.approvingComputer ? { approvingComputer: options.approvingComputer } : {}),
     ...(options.approvingMac ? { approvingMac: options.approvingMac } : {}),
+    ...(options.controller ? { controller: options.controller } : {}),
+    ...(options.computerName ? { computerName: options.computerName } : {}),
     ...(options.homeName ? { homeName: options.homeName } : {}),
     changedElsewhere: (change) =>
       options.note?.(
@@ -149,16 +229,21 @@ export function startSecrets(options: {
     owner: async (initialize) => (await secrets.ready(initialize))?.protected,
     offered: !!host,
     environment: hostEnv,
+    ...(options.pageKeys ? { pageKeys: options.pageKeys } : {}),
     raise: (card) => hostCards.raiseHostCard(card),
     withdraw: (id, reason) => hostCards.withdrawHostCard(id, reason),
     changed,
-    brought: (task, ended) => supervisor.steer.secretsBringEnded(task, ended),
+    brought: (task, ended) =>
+      supervisor.steer.secretsAnswered(task, { kind: "secrets-bring-ended", ended }),
     taskOpen,
     taskTitle,
     ...(host ? { file: join(userData, "secret-brings.json") } : {}),
   });
-  supervisor.hostOps.setSecretsDecision((offer) =>
-    secretBrings.owns(offer) ? secretBrings.decide(offer) : secrets.decide(offer),
+  tasks.listedTasks.setReader((card) => secrets.tasksOnCard(card));
+  supervisor.hostOps.setSecretsDecision((offer, answers) =>
+    secretBrings.owns(offer)
+      ? secretBrings.decide(offer)
+      : secrets.decide(offer, "card", undefined, answers),
   );
   // A closed task's waiting asks and its allowances end (docs/secrets.md, "Allow for this task").
   const closed = new Set<string>();
@@ -171,6 +256,10 @@ export function startSecrets(options: {
       }
     }
   });
+  // A use's or a device setup's card an earlier run left up answers nothing now.
+  secrets.endEarlierCards(
+    [...supervisor.cards.values()].filter((card) => card.author === "host").map((card) => card.id),
+  );
   void secrets.resumeAsks(); // An ask that waited through a restart comes back with a new pass.
   void secrets.resumeUses(); // A use a restart ended is told to its requester now.
   secretBrings.resume(); // A bring that waited through a restart ends, and its asker hears so.

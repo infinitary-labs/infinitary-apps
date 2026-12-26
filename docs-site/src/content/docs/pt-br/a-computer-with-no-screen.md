@@ -1,5 +1,4 @@
 ---
-source: 6298f79a1d1c8bf2
 title: Um computador sem tela
 description: Inicie o Infinitary por um comando em um servidor Linux ou outro computador em que ninguém se senta, para que seu imediato more lá, e controle-o do seu Mac, computador Linux ou PC com Windows.
 ---
@@ -17,9 +16,14 @@ São quatro passos no computador sem tela e depois dois no seu outro computador:
 5. Colar o link no Infinitary do seu outro computador.
 6. Conectar uma assinatura a partir do seu outro computador.
 
+O Infinitary também pode fazer essa configuração por você.
+Na primeira abertura dele no seu outro computador, escolha **Outro computador** e digite o endereço que você usa com SSH para o computador sem tela, como `you@vps`.
+Veja [Configurar em outro computador](/pt-br/first-launch/#set-it-up-on-another-computer).
+Esta página faz a mesma configuração à mão, com comandos.
+
 ## Do que você precisa {#what-you-need}
 
-- **Um computador Linux com processador x64 e systemd**, como Ubuntu ou Fedora.
+- **Um computador Linux com processador x64 ou ARM64 e systemd**, como Ubuntu ou Fedora.
   No Ubuntu 24.04 ou 26.04 e no Fedora, o pacote traz todo o resto de que o Infinitary precisa lá.
 - **Uma conta comum lá, não o root.**
   Faça login nessa conta por SSH para cada passo abaixo.
@@ -30,7 +34,7 @@ São quatro passos no computador sem tela e depois dois no seu outro computador:
   Se você já configurou um imediato lá, veja [Se seu outro computador já tem um imediato](#if-your-other-computer-already-has-a-first-mate).
 - **Uma assinatura de IA.**
   Você faz login nela a partir do seu outro computador, no final.
-  Se você usa o Claude, instale primeiro o Claude Code no computador sem tela.
+  Você pode instalar o Claude Code pelo outro computador em Ajustes → Inteligência.
 
 ## 1. Instalar o Infinitary {#1-install-infinitary}
 
@@ -46,7 +50,7 @@ sudo apt install ./infinitary-*.deb
 No Fedora, instale o .rpm do mesmo jeito, com `sudo dnf install ./infinitary-*.rpm`.
 O pacote também instala o git e o Xvfb, de que o Infinitary precisa para rodar lá.
 
-Em outro sistema Linux x64, baixe o AppImage e permita que ele seja executado com `chmod +x`.
+Em outro sistema Linux x64 ou ARM64, baixe o AppImage e permita que ele seja executado com `chmod +x`.
 Ele precisa do git, do Xvfb e do FUSE 2 instalados, e de bibliotecas que um desktop tem e que muitas vezes faltam em um servidor, como o GTK 3.
 Onde esta página diz `infinitary`, digite o caminho do arquivo AppImage no lugar.
 
@@ -67,7 +71,9 @@ Para que ele continue rodando depois que você sair, e para iniciá-lo sempre qu
 sudo loginctl enable-linger <your account>
 ```
 
-Execute essa linha se ela aparecer.
+Depois de se conectar, você também encontra esse comando em **Ajustes → Dispositivos** se o computador ainda precisar de permissão para iniciar antes do login.
+Escolha **Executar via SSH** para executá-lo da sua janela com sua própria chave SSH.
+
 Para conferir se o Infinitary está rodando, use `infinitary status`.
 
 Se o Infinitary disser que precisa do Xvfb, instale o Xvfb com o instalador de programas do seu sistema e execute o comando de novo.
@@ -102,14 +108,16 @@ Execute o comando de novo para ter um novo.
 ## 5. Entrar a partir do seu outro computador {#5-join-from-your-other-computer}
 
 1. Abra o Infinitary no seu outro computador pela primeira vez.
-2. Escolha **Colar o link dele**, cole o link e pressione **Continuar**.
-3. O Infinitary pergunta uma vez se você quer controlar seu imediato de lá.
+   Seu imediato pergunta onde ele deve morar.
+2. Escolha **Um que já está rodando**.
+3. Escolha **Colar o link dele**, cole o link e pressione **Continuar**.
+4. O Infinitary pergunta uma vez se você quer controlar seu imediato de lá.
    Pressione **Controlar daqui**.
 
 Seu outro computador agora mostra seu imediato.
 Os cartões, as tarefas e a conversa dele ficam no computador sem tela.
 
-Em vez de um link, você pode escolher **Entrar pelo endereço** e digitar o endereço que você usa para fazer login naquele computador por SSH, como `you@vps`.
+Em vez de um link, você pode escolher **Entrar pelo endereço**, também em **Um que já está rodando**, e digitar o endereço que você usa para fazer login naquele computador por SSH, como `you@vps`.
 O Infinitary então pede sozinho um link ao Infinitary que roda lá.
 A partir de um PC com Windows, aquele computador precisa aceitar sua chave SSH, já que um PC com Windows não pede senha.
 
@@ -122,11 +130,14 @@ Veja [Primeira abertura](/pt-br/first-launch/#connect-a-subscription).
 
 ## Se seu outro computador já tem um imediato {#if-your-other-computer-already-has-a-first-mate}
 
-Depois que uma assinatura responde em um computador, ele não mostra mais a primeira abertura, então não consegue colar um link.
-Em vez disso, mantenha esse imediato e mude-o para o computador sem tela:
+Depois que uma assinatura responde em um computador, ele não mostra mais a primeira abertura.
+Para manter esse imediato e também controlar o do computador sem tela, abra os Ajustes → **Dispositivos** e, em **Adicionar outro imediato**, escolha **Colar o link dele** ou **Entrar pelo endereço**.
+Veja [Manter vários imediatos](/pt-br/your-other-computers/#keep-several-first-mates).
+
+Para ter um só imediato, mude o que você tem para o computador sem tela:
 
 1. Adicione o computador sem tela a ele, como em [Adicionar um computador](/pt-br/your-other-computers/#add-a-computer).
-2. No menu daquele computador, os três pontos na linha dele, escolha [Mudar seu imediato para cá](/pt-br/your-other-computers/#move-your-first-mate).
+2. Na linha daquele computador, ative [Executa seu imediato](/pt-br/your-other-computers/#move-your-first-mate).
 
 As tarefas, os cartões e a conversa dele vão junto.
 Você faz login de novo nas suas assinaturas lá, e os [Segredos](/pt-br/secrets/) ficam no computador que ele deixa.
@@ -135,6 +146,17 @@ Você faz login de novo nas suas assinaturas lá, e os [Segredos](/pt-br/secrets
 
 Instale o pacote novo do mesmo jeito que no passo 1.
 O Infinitary de lá percebe a nova versão, para e inicia de novo nela sozinho.
+
+Para permitir atualizações sem senha de um pacote do Ubuntu ou do Fedora, escolha **Executar via SSH** ao lado do comando na linha de atualização do computador do seu imediato.
+Confira a conta, o endereço e o comando, digite a senha de administrador e escolha **Executar comando**.
+Você também pode executar o seguinte uma vez naquele computador:
+
+```sh
+sudo /opt/infinitary/resources/updater/infinitary-allow-updates on
+```
+
+`infinitary help run` mostra a mesma linha.
+Depois, **Atualizar** para esse computador instala a nova versão sem pedir nada lá, e um computador que você adicionou se atualiza sozinho.
 
 ## Parar {#stop-it}
 
@@ -146,6 +168,12 @@ Isso para o Infinitary lá e impede que ele inicie de novo.
 O trabalho salvo do seu imediato fica naquele computador.
 
 ## Quando algo dá errado {#when-something-goes-wrong}
+
+Se Segredos continuar bloqueado quando seu imediato iniciar no Linux, um cartão aparecerá em cada janela.
+Até você desbloquear, a tripulação não pode usar os segredos salvos, os acessos de Integrações nem as chaves do Google e do MCP.
+Com o GNOME Keyring, digite a senha do chaveiro no cartão, mesmo em outro computador.
+Com o KWallet ou o KeePassXC, desbloqueie o armazenamento no próprio computador Linux.
+O cartão desaparece de todas as janelas assim que Segredos abre.
 
 - **`infinitary link` diz “Infinitary is not running here, as this user.”**
   Inicie-o como no passo 2, com a mesma conta, e depois crie o link de novo.

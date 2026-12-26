@@ -7,7 +7,6 @@ import {
   siteWords,
 } from "../docs-site/languages.ts";
 import {
-  fingerprint,
   GENERATED_PAGES,
   languageProblems,
   readSiteLanguages,
@@ -74,24 +73,25 @@ describe("the docs site's languages check", () => {
     }
   });
 
-  it("refuses a page whose English page changed after it was translated", () => {
-    const name = pageWith(/./);
+  it("refuses a page whose English page changed after it was translated, naming the part that changed", () => {
+    const name = pageWith(/^#{1,6} .*\{#[^}]+\}$/m);
     const english = site.english.get(name) ?? "";
+    const ids = [...(language?.pages.get(name) ?? "").matchAll(/^#{1,6} .*\{#([^}]+)\}$/gm)];
+    const last = ids.at(-1)?.[1];
     const changed = {
       ...site,
       english: new Map(site.english).set(name, `${english}\nA new sentence.\n`),
     };
-    expect(fingerprint(english)).not.toBe(fingerprint(`${english}\nA new sentence.\n`));
-    expect(problemsOf(changed, name).join("\n")).toContain(`written from an earlier ${name}`);
+    expect(problemsOf(changed, name).join("\n")).toContain(
+      `written from an earlier ${name} (#${last})`,
+    );
   });
 
   it("refuses a page with no recorded source", () => {
-    const name = pageWith(/^source:/m);
-    const problems = problemsOf(
-      withPage(name, (text) => text.replace(/^source:.*\n/m, "")),
-      name,
-    );
-    expect(problems.join("\n")).toContain("names no source");
+    const name = pageWith(/./);
+    const recorded = new Map(site.recorded);
+    expect(recorded.delete(`${language?.segment}/${name}`)).toBe(true);
+    expect(problemsOf({ ...site, recorded }, name).join("\n")).toContain("names no source");
   });
 
   const slips: { part: string; pattern: RegExp; edit: (text: string) => string }[] = [
@@ -168,6 +168,16 @@ describe("the docs site's languages check", () => {
     expect(problemsOf(drafted, name).join("\n")).toContain('"draft: true"');
   });
 
+  // A file the site serves, such as an administrator's sample policy, is the same file in every language.
+  it("keeps a link to a file the site serves at its one address", () => {
+    const name = pageWith(/\]\(\/policy\/[^)]+\.[a-z]+\)/);
+    expect(problemsOf(site, name)).toEqual([]);
+    const moved = withPage(name, (text) =>
+      text.replace(/\]\(\/policy\/([^)]+)\)/, `](/${language?.segment}/policy/$1)`),
+    );
+    expect(problemsOf(moved, name).join("\n")).toContain("its links");
+  });
+
   it("refuses a changed nested frontmatter value, and keeps a worded field's own lines", () => {
     const name = pageWith(/^title:/m);
     const english = site.english.get(name) ?? "";
@@ -209,6 +219,7 @@ describe("the docs site's words", () => {
     english: new Map(),
     languages: new Map([["ar", { segment: "ar", pages: new Map() }]]),
     words: new Map(Object.entries(words)),
+    recorded: new Map(),
   });
   const complete = {
     en: wordsFor("en", true),

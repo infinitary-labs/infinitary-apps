@@ -1,5 +1,4 @@
 ---
-source: 29243d0d86288aca
 title: Was Infinitary ist
 description: Infinitary ist dein eigenes KI-Studio, eine Desktop-App, in der ein erster Offizier und eine Crew aus KI-Crewmitgliedern die Arbeit auf deinem eigenen Computer erledigen.
 ---

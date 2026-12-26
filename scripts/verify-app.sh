@@ -73,18 +73,26 @@ plist_get() {
 # that exclusion regressed, and about 600 MB with it.
 [[ ! -e "$APP_DIR/Contents/Resources/app.asar.unpacked/node_modules/@anthropic-ai" ]] \
   || fail "a Claude client is bundled under app.asar.unpacked/node_modules/@anthropic-ai (F14: the machine's own install serves it)"
-# The app's own git helper (docs/forge.md): git runs it by path, so it must
-# be on disk outside the archive and executable.
-[[ -x "$APP_DIR/Contents/Resources/git-askpass" ]] \
-  || fail "the git helper (Contents/Resources/git-askpass) is missing or not executable"
+# The app's own git credential helper (docs/forge.md): git runs it by path,
+# so it must be on disk outside the archive and executable.
+[[ -x "$APP_DIR/Contents/Resources/git-credential-infinitary" ]] \
+  || fail "the git helper (Contents/Resources/git-credential-infinitary) is missing or not executable"
 # The automatic fseventsd restart's job runs this program, and macOS names its
 # Login Items entry after the program's signature (docs/fseventsd.md).
 FSEVENTSD_HELPER="$APP_DIR/Contents/Resources/load-bin/infinitary-fseventsd-restart"
 [[ -x "$FSEVENTSD_HELPER" ]] \
   || fail "the automatic fseventsd restart program (Contents/Resources/load-bin/infinitary-fseventsd-restart) is missing or not executable"
+# A Mac's folder watches go through this program (docs/fseventsd.md); without it the app falls back
+# to watching itself, which a restart of the file change service can freeze.
+FOLDER_WATCH="$APP_DIR/Contents/Resources/load-bin/infinitary-folder-watch"
+[[ -x "$FOLDER_WATCH" ]] \
+  || fail "the folder watch program (Contents/Resources/load-bin/infinitary-folder-watch) is missing or not executable"
 # The app's own git (docs/forge.md): scripts/check-bundled-git.sh, the one
 # check the package smoke (verify.yml) runs on the dev bundle too.
 BUNDLED_GIT_VERSION="$("$SCRIPT_DIR/check-bundled-git.sh" "$APP_DIR")" || exit 1
+# The app's built-in Tailscale helper (docs/devices.md): both slices outside
+# app.asar, checked on the dev bundle too.
+BUNDLED_TAILSCALE_VERSION="$("$SCRIPT_DIR/check-bundled-tailscale.sh" "$APP_DIR")" || exit 1
 
 # ---- Architecture: universal (D-1) ----
 # Every Mach-O must carry both arm64 and x86_64, except the files the
@@ -188,6 +196,7 @@ check_signature "$APP_DIR"
 check_signature "$APP_DIR/Contents/MacOS/$EXPECTED_EXECUTABLE"
 check_signature "$APP_DIR/Contents/MacOS/$BACKGROUND_EXECUTABLE"
 check_signature "$FSEVENTSD_HELPER"
+check_signature "$FOLDER_WATCH"
 # The requirement the app's reader holds root's copy to after an update
 # (src/core/placed/fseventsdAutoRestart.ts): a helper signed under another
 # identifier would read as off on every opted-in Mac.

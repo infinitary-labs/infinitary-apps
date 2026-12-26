@@ -1,5 +1,4 @@
 ---
-source: 7e9417b77cb76760
 title: Glosario
 description: Las palabras que Infinitary usa con un significado propio, cada una en una o dos frases, con un enlace a la página que la explica.
 ---
@@ -86,12 +85,12 @@ Consulta [Tus otras computadoras](/es/your-other-computers/#the-computer-where-y
 ### Controlando {#controlling}
 
 Lo que hace otra computadora que agregaste mientras Infinitary está abierto ahí: muestra a tu primer oficial desde la computadora donde vive.
-La parte superior de su ventana dice «Controlando tu primer oficial en» y el nombre de esa computadora.
+La parte superior de su ventana muestra el nombre de esa computadora después de un punto; deja el puntero sobre el punto, o llega a él con Tab, para leer «Controlando» y ese nombre.
 Consulta [Tus otras computadoras](/es/your-other-computers/#control-your-first-mate-from-another-computer).
 
 ### Copia de tu primer oficial {#copy-of-your-first-mate}
 
-Una copia en vivo del registro de tu primer oficial, guardada por una computadora que hace trabajo, para que esa computadora pueda [tomar el relevo](#take-over).
+Una copia en vivo del registro de tu primer oficial, guardada por una computadora que tiene **Puede ejecutar a tu primer oficial** activado, para que esa computadora pueda [tomar el relevo](#take-over).
 Consulta [Tus otras computadoras](/es/your-other-computers/#keep-a-copy-on-another-computer).
 
 ### Navegador de la tripulación {#crews-browser}
@@ -222,6 +221,12 @@ Aquello en lo que trabaja tu tripulación: un repositorio, o varios que van junt
 Cada tarea pertenece a un proyecto.
 Consulta [Proyectos](/es/projects/).
 
+### Archivos del proyecto {#project-files}
+
+La carpeta `.infinitary` en la raíz de un repositorio, con ajustes y automatizaciones que comparten todos los que trabajan en él.
+Infinitary la lee de la rama predeterminada, y una automatización nueva de ella espera a que la actives.
+Consulta [Archivos del proyecto](/es/project-files/).
+
 ### Solicitud de incorporación de cambios {#pull-request}
 
 Un cambio ofrecido para fusionarse donde se aloja tu proyecto, como en GitHub o GitLab, donde se ejecutan sus comprobaciones.
@@ -284,7 +289,9 @@ Consulta [El navegador de la tripulación](/es/the-crews-browser/#signed-in-site
 ### Directriz permanente {#standing-direction}
 
 Cómo quieres que se lleve tu trabajo de ahora en adelante, en tus propias palabras, que tu primer oficial guarda y sigue.
-Se aplica en todas partes, o a un proyecto.
+Una directriz para un proyecto la leen tu primer oficial y cada tripulante en las tareas de ese proyecto.
+Una directriz de **Solo el primer oficial** la lee solo tu primer oficial.
+Una directriz de **En todas partes** la leen tu primer oficial y cada tripulante en cada proyecto.
 Consulta [Conocimiento](/es/knowledge/#give-a-standing-direction).
 
 ### Suscripción {#subscription}
@@ -303,7 +310,7 @@ Consulta [Tareas y tripulantes](/es/tasks-and-crewmates/#tags).
 
 ### Tomar el relevo {#take-over}
 
-Iniciar a tu primer oficial en una computadora que guarda una copia de él, mientras la computadora donde vive está fuera de alcance.
+Iniciar a tu primer oficial en una computadora que puede ejecutarlo, desde la copia que guarda, mientras la computadora que lo ejecuta está fuera de alcance.
 Solo tu clic lo inicia.
 Consulta [Tus otras computadoras](/es/your-other-computers/#take-over).
 

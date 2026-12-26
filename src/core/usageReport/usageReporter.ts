@@ -1,11 +1,10 @@
-import { statSync } from "node:fs";
-import type { Agent } from "node:http";
-import { resolve as resolvePath } from "node:path";
+import { randomUUID } from "node:crypto";
 import type { FmEvent } from "@shared/events";
 import { isProgressTool } from "@shared/events";
-import type { UsageWorkKind } from "@shared/usage";
-import { type CertificateFiles, collectorAgent, postOtlpHttp } from "../claude/claudeReporting";
+import type { UsageReportingRefusalReason, UsageWorkKind } from "@shared/usage";
+import type { CertificateFiles, ReportingProtocol } from "../claude/claudeReporting";
 import type { UsageRow } from "../storage/usageStore";
+import { CollectorConnections, hostOf } from "./collectorConnections";
 import type { TurnWords } from "./sessionWords";
 import {
   callSpan,
@@ -20,8 +19,6 @@ import {
   standardBodies,
   type UsageReportFormat,
   type UsageRole,
-  withoutClaudeCalls,
-  withoutClaudeClient,
   wordsAttributes,
 } from "./usageReportFormats";
 
@@ -34,8 +31,19 @@ export type UsageReportDestination = {
   /** Stable while the destination is unchanged; names it in log lines with its host. */
   id: string;
   format: UsageReportFormat;
-  /** Full OTLP/HTTP URL per signal; a signal without one is not sent there. */
+  /**
+   * Where each signal goes: the full OTLP/HTTP URL, or the collector's origin
+   * for a signal sent over gRPC. A signal without one is not sent there.
+   */
   endpoints: Partial<Record<OtlpSignal, string>>;
+  /**
+   * How each signal is sent, as its source names it: OTLP/HTTP with JSON (the
+   * default), OTLP/HTTP with protobuf, or OTLP/gRPC. A destination with its
+   * own `post` sends its own way and reads none of this.
+   */
+  protocols?: Partial<Record<OtlpSignal, UsageReportProtocol>>;
+  /** Each signal's time limit, as its source names it; ten seconds otherwise. */
+  timeoutsMs?: Partial<Record<OtlpSignal, number>>;
   /**
    * The certificate files a secure signal is sent with, as Claude's client
    * sends its own reports; a secure signal the reporter posts itself without
@@ -59,12 +67,6 @@ export type UsageReportDestination = {
    */
   claudeFromLedger?: true;
   /**
-   * Claude's own client already reports Claude work to this destination's
-   * host (a company setup over gRPC there), so no Claude work goes from the
-   * ledger in either format.
-   */
-  withoutClaude?: true;
-  /**
    * The person turned on prompts and replies for this destination (a
    * connection the person adds; never a company setup): each turn it
    * receives carries the words its session records hold
@@ -72,11 +74,22 @@ export type UsageReportDestination = {
    */
   words?: true;
   /**
+   * The administrator's managed setup (docs/usage-report.md, "Kept until
+   * the collector takes it"): each batch goes to the reporter's `keep`,
+   * which keeps it on disk until the collector accepts it, rather than
+   * being sent once and dropped when it does not get through.
+   */
+  kept?: true;
+  /**
    * Sends one signal's body in place of a plain post with `headers`, for a
    * destination whose headers stay in Secrets; answers the HTTP status.
    */
   post?(signal: OtlpSignal, body: unknown): Promise<number>;
+  /** Hears each send's outcome: nothing when the batch was taken, or why it was not. */
+  answered?(signal: OtlpSignal, failure: UsageReportingRefusalReason | undefined): void;
 };
+
+export type UsageReportProtocol = ReportingProtocol;
 
 export type UsageReporterOptions = {
   destinations(): readonly UsageReportDestination[];
@@ -90,6 +103,8 @@ export type UsageReporterOptions = {
    * `until`, read only for a destination whose switch is on.
    */
   words?(taskId: string, since: number, until: number): TurnWords | null;
+  /** Takes a kept destination's batch (`OrgTelemetry.keep`); without it, a kept one is sent as any other. */
+  keep?(signal: OtlpSignal, body: unknown): void;
 };
 
 /** A batch goes this long after its first row or span, as Claude's client batches its own reports. */
@@ -98,8 +113,6 @@ const BATCH_MS = 5_000;
 /** A turn heard but never ended, such as a session that crashed, is forgotten after this long. */
 const TURN_FORGET_MS = 6 * 60 * 60 * 1000;
 
-const POST_TIMEOUT_MS = 10_000;
-
 /**
  * A turn's words are read this long after it ended: a session writes its
  * last lines, and the app's copy of Claude's transcript catches up, at the
@@ -107,10 +120,19 @@ const POST_TIMEOUT_MS = 10_000;
  */
 const WORDS_SETTLE_MS = 5_000;
 
+/**
+ * What a recording says beside its rows: the session that made the request,
+ * and the provider name a custom connection's model gives it
+ * (`FmUsage.providerName`).
+ */
+export type RecordedFacts = { sessionId?: string; providerName?: string };
+
 /** An ended turn whose words wait to be read, and what its span is grouped by. */
 type HeldTurn = {
   taskId: string;
   span: ReportedSpan;
+  promptId: string;
+  sessionId: string;
   /** Where its words begin: the task's previous turn's end, or the moment the switch was seen on. */
   since: number;
   role: UsageRole;
@@ -121,6 +143,8 @@ type HeldTurn = {
 type Turn = {
   traceId: string;
   spanId: string;
+  /** Every request and word event of the turn carries it, as Claude Code's `prompt.id`. */
+  promptId: string;
   start: number;
   /** The last call's moment, where the next call's span starts. */
   since: number;
@@ -135,23 +159,24 @@ type Turn = {
 /**
  * Infinitary's own usage report (docs/usage-report.md): every ledger row and
  * every heard turn, batched, projected per destination into its one format
- * and posted as OTLP/HTTP JSON. Reporting never blocks a turn: a refused or
- * unreachable destination drops its batch with one log line.
+ * and sent in each signal's protocol: OTLP/HTTP with JSON or protobuf, or
+ * OTLP/gRPC. Reporting never blocks a turn: a refused or unreachable
+ * destination drops its batch with one log line, and nothing is retried.
  */
 export class UsageReporter {
   private rows: ReportedRow[] = [];
   private spans: ReportedSpan[] = [];
   private batchSince: number;
   private readonly turns = new Map<string, Turn>();
-  private timer: ReturnType<typeof setTimeout> | undefined;
   /**
-   * Each destination signal's kept connections, made again when its address,
-   * a certificate file's path or that file's last change moves, so a
-   * certificate renewed in place is sent from the next batch, while a file
-   * is read, and a file that cannot be read is logged, once per change
-   * rather than per batch.
+   * Each task's session as its newest recording named it, or one named here
+   * for a task whose requests come from no session, such as a model question.
    */
-  private readonly connections = new Map<string, { made: string; agent: Agent }>();
+  private readonly sessions = new Map<string, string>();
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly connections = new CollectorConnections((line) =>
+    console.warn(`[usage report] ${line}`),
+  );
   /**
    * Since when a destination has had prompts and replies on, unbroken:
    * nothing written before it is ever read for words.
@@ -187,6 +212,7 @@ export class UsageReporter {
     this.rows = [];
     this.spans = [];
     this.turns.clear();
+    this.sessions.clear();
     return false;
   }
 
@@ -196,15 +222,20 @@ export class UsageReporter {
     this.held = [];
   }
 
-  /** The rows `UsageStore.record` just wrote. */
-  recorded(rows: readonly UsageRow[]): void {
+  /** The rows `UsageStore.record` just wrote, with what that recording said beside them. */
+  recorded(rows: readonly UsageRow[], facts: RecordedFacts = {}): void {
     if (rows.length === 0 || !this.active()) return;
     for (const row of rows) {
+      if (facts.sessionId) this.sessions.set(row.taskId, facts.sessionId);
       const turn = this.turns.get(row.taskId);
       const reported: ReportedRow = {
         ...row,
         role: this.roleOf(row.taskId),
         workKind: this.options.workKind(row.taskId),
+        sessionId: this.sessionOf(row.taskId),
+        // A request no heard turn holds is a prompt of its own.
+        promptId: turn?.promptId ?? randomUUID(),
+        ...(facts.providerName ? { providerName: facts.providerName } : {}),
         ...(turn
           ? { parent: { traceId: turn.traceId, spanId: turn.spanId, since: turn.since } }
           : {}),
@@ -250,6 +281,7 @@ export class UsageReporter {
     if (event.type === "task_finished") {
       this.settle(event.taskId, at, event.status !== "completed");
       this.turns.delete(event.taskId);
+      this.sessions.delete(event.taskId);
       this.lastEnd.delete(event.taskId);
       return;
     }
@@ -294,6 +326,14 @@ export class UsageReporter {
     this.schedule();
   }
 
+  private sessionOf(taskId: string): string {
+    const held = this.sessions.get(taskId);
+    if (held) return held;
+    const named = randomUUID();
+    this.sessions.set(taskId, named);
+    return named;
+  }
+
   private roleOf(taskId: string): UsageRole {
     if (taskId === this.options.firstmateTaskId) return "firstmate";
     return this.options.isTask(taskId) ? "crewmate" : "other";
@@ -309,6 +349,7 @@ export class UsageReporter {
     const turn: Turn = {
       traceId: newTraceId(),
       spanId: newSpanId(),
+      promptId: randomUUID(),
       start: at,
       since: at,
       open: true,
@@ -344,6 +385,8 @@ export class UsageReporter {
     this.held.push({
       taskId,
       span,
+      promptId: turn.promptId,
+      sessionId: this.sessionOf(taskId),
       since: this.lastEnd.get(taskId) ?? this.wordsSince,
       role,
       workKind,
@@ -394,7 +437,14 @@ export class UsageReporter {
         turnSpans.push(turn.span);
         continue;
       }
-      words.push({ words: found, role: turn.role, workKind: turn.workKind, runs: turn.runs });
+      words.push({
+        words: found,
+        role: turn.role,
+        workKind: turn.workKind,
+        runs: turn.runs,
+        promptId: turn.promptId,
+        sessionId: turn.sessionId,
+      });
       turnSpans.push({
         ...turn.span,
         attributes: { ...turn.span.attributes, ...wordsAttributes(found) },
@@ -403,20 +453,18 @@ export class UsageReporter {
     const wordsSpans = [...spans.filter((span) => !held.has(span.spanId)), ...turnSpans];
     await Promise.all(
       destinations.map(async (destination) => {
-        const sent = destination.withoutClaude ? withoutClaudeClient(rows) : rows;
-        const allSpans = destination.words ? wordsSpans : spans;
-        const sentSpans = destination.withoutClaude ? withoutClaudeCalls(allSpans) : allSpans;
+        const sentSpans = destination.words ? wordsSpans : spans;
         const bodies: OtlpBodies =
           destination.format === "claude-code"
             ? claudeCodeBodies(
-                sent,
+                rows,
                 destination.resource,
                 since,
                 destination.person,
                 destination.claudeFromLedger,
                 destination.words ? words : [],
               )
-            : standardBodies(sent, sentSpans, destination.resource, since, destination.person);
+            : standardBodies(rows, sentSpans, destination.resource, since, destination.person);
         await Promise.all(
           (Object.keys(bodies) as OtlpSignal[]).map((signal) =>
             this.send(destination, signal, bodies[signal]),
@@ -433,72 +481,49 @@ export class UsageReporter {
   ): Promise<void> {
     const url = destination.endpoints[signal];
     if (!url) return;
+    if (destination.kept && this.options.keep) {
+      this.options.keep(signal, body);
+      return;
+    }
+    let failure: UsageReportingRefusalReason | undefined;
     try {
       const answer = destination.post
         ? refusalOf(await destination.post(signal, body))
-        : await postOtlpHttp(
-            url,
-            this.connection(destination, signal, url),
-            Buffer.from(JSON.stringify(body)),
-            "application/json",
-            await destination.headers(signal),
-            POST_TIMEOUT_MS,
+        : await this.connections.send(
+            `${destination.id} ${signal}`,
+            {
+              url,
+              protocol: destination.protocols?.[signal],
+              timeoutMs: destination.timeoutsMs?.[signal],
+              certificates: destination.certificates?.[signal],
+              headers: await destination.headers(signal),
+            },
+            signal,
+            body,
           );
+      failure = answer.failure;
       if (answer.failure === "refused")
         console.warn(
-          `[usage report] ${hostOf(url)} refused a ${signal} batch (HTTP ${answer.status}); dropped`,
+          `[usage report] ${hostOf(url)} refused a ${signal} batch (${answer.status}); dropped`,
         );
       else if (answer.failure)
         console.warn(
-          `[usage report] ${hostOf(url)} unreachable for a ${signal} batch (${answer.failure}); dropped`,
+          `[usage report] ${hostOf(url)} unreachable for a ${signal} batch (${answer.failure}${answer.protocol === "grpc" ? `, ${answer.status}` : ""}); dropped`,
         );
     } catch (caught) {
+      failure = "unreachable";
       const reason = caught instanceof Error ? caught.name : "error";
       console.warn(
         `[usage report] ${hostOf(url)} unreachable for a ${signal} batch (${reason}); dropped`,
       );
     }
-  }
-
-  private connection(destination: UsageReportDestination, signal: OtlpSignal, url: string): Agent {
-    const files = destination.certificates?.[signal];
-    // A relative certificate path resolves against the folder the app runs in.
-    const cwd = process.cwd();
-    const made = JSON.stringify([url, files ?? null, changedAt(files, cwd)]);
-    const id = `${destination.id} ${signal}`;
-    const held = this.connections.get(id);
-    if (held?.made === made) return held.agent;
-    // The replaced connections are left to close once idle, not destroyed:
-    // a batch still in flight on one finishes.
-    const agent = collectorAgent(url, files, cwd, (line) =>
-      console.warn(`[usage report] ${hostOf(url)}: ${line}`),
-    );
-    this.connections.set(id, { made, agent });
-    return agent;
+    destination.answered?.(signal, failure);
   }
 }
 
-/** When each named certificate file last changed, or null for one that is not named or cannot be read. */
-function changedAt(files: CertificateFiles | undefined, cwd: string): (number | null)[] {
-  return [files?.ca, files?.cert, files?.key].map((path) => {
-    if (!path) return null;
-    try {
-      return statSync(resolvePath(cwd, path)).mtimeMs;
-    } catch {
-      return null;
-    }
-  });
-}
-
-/** A destination's own post's answer, read as `postOtlpHttp` answers one. */
-function refusalOf(status: number): { status: number; failure?: "refused" } {
-  return status >= 200 && status < 300 ? { status } : { status, failure: "refused" };
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    return "unreadable";
-  }
+/** A destination's own post's answer, read as a collector's answer to a plain post. */
+function refusalOf(status: number): { status: string; protocol: "http/json"; failure?: "refused" } {
+  return status >= 200 && status < 300
+    ? { status: `HTTP ${status}`, protocol: "http/json" }
+    : { status: `HTTP ${status}`, protocol: "http/json", failure: "refused" };
 }

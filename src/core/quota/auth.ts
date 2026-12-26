@@ -10,6 +10,8 @@ import type { ProviderOutcome } from "./outcome";
  */
 
 export type ManagedAuth = {
+  /** A client-owned login: defer the actual read until the sensor's next ask is due. */
+  clientUsage?: (now: number) => Promise<ProviderOutcome>;
   apiKey?: string;
   headers?: Record<string, string>;
   baseUrl?: string;
@@ -25,7 +27,11 @@ export type QuotaAccountRef = {
   accountId: string;
   /** The account's user label ("Personal", "Work #2"). */
   accountLabel: string;
-  quotaId: QuotaProviderId;
+  /**
+   * The row's provider: a quota provider's id, or a custom connection's own
+   * provider id, whose only reading is its allowance reader's.
+   */
+  quotaId: QuotaProviderId | `fm-custom-${string}`;
   piId: string;
   providerLabel: string;
 };

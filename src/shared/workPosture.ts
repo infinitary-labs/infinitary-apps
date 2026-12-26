@@ -48,6 +48,19 @@ export const workPostureSchema = z.object({
    * refusal stopped the retry. Older views ignore it and keep the reason's words.
    */
   atProvider: z.enum(["retrying", "stuck"]).optional(),
+  /**
+   * Beside the inactive posture: its lane is held because the app, or the
+   * computer that runs work it ran on, stopped unexpectedly twice in a row
+   * during its turn (docs/inbox.md, "A turn the app stops under twice").
+   * Older views ignore it and read no continuing work.
+   */
+  crashHeld: z.literal(true).optional(),
+  /**
+   * A plan's critique runs while its card waits off the stack for it
+   * (docs/delivery-rigor.md, "Critiquing a plan"), with the model it runs
+   * on once known. Beside the job posture, so older views read background work.
+   */
+  critique: z.object({ model: z.string().min(1).optional() }).optional(),
   /** Pending batch status on the offered version; older views keep their checks look. */
   batch: z.enum(["waiting", "in-batch", "paused"]).optional(),
   /**
@@ -79,12 +92,15 @@ export const workPostureSchema = z.object({
 export type WorkPosture = z.infer<typeof workPostureSchema>;
 
 /** What a crewmate failing at its provider reads, on desktop and phone alike. */
-export const AT_PROVIDER_WORDS = {
-  retrying: "Retrying at its provider",
-  stuck: "Stuck at its provider",
-} as const;
+export function atProviderWords(state: NonNullable<WorkPosture["atProvider"]>): string {
+  return state === "stuck" ? m.taskPostureProviderStuck() : m.taskPostureProviderRetrying();
+}
 
 export function workPostureLabel(posture: WorkPosture): string {
+  if (posture.critique)
+    return posture.critique.model
+      ? m.taskPostureCritique({ model: posture.critique.model })
+      : m.taskPostureCritiqueStarting();
   if (posture.maintainers) return m.taskPostureMaintainers();
   if (posture.putOff === "event" && posture.outside)
     return m.taskPosturePutOffEvent({ source: posture.outside });
@@ -97,21 +113,23 @@ export function workPostureLabel(posture: WorkPosture): string {
     return who ? m.taskPostureReview({ who }) : m.taskPostureReviewUnnamed();
   }
   if (posture.outside) return m.taskPostureWaitingFor({ who: posture.outside });
-  if (posture.reason === "checks" && posture.batch) return "Waiting for the batch check";
-  if (posture.atProvider) return AT_PROVIDER_WORDS[posture.atProvider];
-  const reasons: Record<WorkPosture["reason"], string> = {
-    turn: "Working",
-    job: "Background work continues",
-    checks: "Waiting for checks",
-    guidance: "A reply is queued",
-    settlement: "Finishing the task",
-    "timed-wait": "Waiting to continue automatically",
+  if (posture.reason === "checks" && posture.batch) return m.taskPostureBatchCheck();
+  if (posture.atProvider) return atProviderWords(posture.atProvider);
+  if (posture.crashHeld) return m.taskPostureCrashHeld();
+  const reasons: Record<WorkPosture["reason"], () => string> = {
+    // The status word itself, so the reading drops it as the same words.
+    turn: m.taskStatusWordWorking,
+    job: m.taskPostureJob,
+    checks: m.taskPostureChecks,
+    guidance: m.taskPostureGuidance,
+    settlement: m.taskPostureSettlement,
+    "timed-wait": m.taskPostureTimedWait,
     // A supervision hold need not have a ready card; taskStatusOf owns that choice.
-    captain: "Work is paused",
-    inactive: "No continuing work",
-    access: "Paused for access",
-    dependency: "Blocked by another task",
-    unobserved: "Background work is unknown",
+    captain: m.taskPostureCaptain,
+    inactive: m.taskPostureInactive,
+    access: m.taskPostureAccess,
+    dependency: m.taskStatusBlocked,
+    unobserved: m.taskPostureUnobserved,
   };
-  return reasons[posture.reason];
+  return reasons[posture.reason]();
 }

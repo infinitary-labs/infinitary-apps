@@ -72,16 +72,20 @@ export function toolsCrew(saved: Card[] = []): {
  * and the card stack. Nothing is bound to the workspace; a tool that
  * reaches it fails.
  */
-export async function firstmateSeat(): Promise<{
+export async function firstmateSeat(crew = toolsCrew()): Promise<{
   tools: BoundTool[];
   supervisor: CrewSupervisor;
   tasks: TaskService;
   cardStore: CardStore;
+  knowledge: KnowledgeService;
 }> {
-  const { paths, db, repos, tasks, cardStore, supervisor } = toolsCrew();
+  const { paths, db, repos, tasks, cardStore, supervisor } = crew;
   const settings = new SettingsStore(db);
   // The factory the agent opens its seat through: it keeps the spec it was handed.
   const seat = fakeSessionFactory("pi");
+  const knowledge = new KnowledgeService({
+    projects: { get: (id) => repos.get(id), list: () => repos.list() },
+  });
   const agent = new FirstmateAgent({
     paths,
     inbox: new InboxStore(db),
@@ -93,9 +97,7 @@ export async function firstmateSeat(): Promise<{
     repos,
     supervisor,
     tasks,
-    knowledge: new KnowledgeService({
-      projects: { get: (id) => repos.get(id), list: () => repos.list() },
-    }),
+    knowledge,
     integrations: new IntegrationsService({
       bindings: [],
       store: new IntegrationSettingsStore(paths.integrationsDir),
@@ -103,6 +105,8 @@ export async function firstmateSeat(): Promise<{
     secretAsks: {
       ask: async (input) => ({ ask: input.id, state: "waiting" }),
       cancel: () => false,
+      give: async (input) => ({ give: input.id, state: "waiting" }),
+      cancelGive: async () => false,
     },
     scheduler: {} as Scheduler,
     supervisionLog: () => [],
@@ -124,5 +128,5 @@ export async function firstmateSeat(): Promise<{
   await agent.rebind("census");
   const served = seat.specs[0]?.tools;
   if (!served) throw new Error("the Firstmate never attached a session");
-  return { tools: [...served], supervisor, tasks, cardStore };
+  return { tools: [...served], supervisor, tasks, cardStore, knowledge };
 }

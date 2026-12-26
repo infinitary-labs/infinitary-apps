@@ -1,11 +1,13 @@
 import type { ConversationRound } from "@shared/conversation";
+import { create } from "zustand";
 import { forgetReadingPlace } from "../cards/cardReadingPlace";
+import type { ConversationView } from "./stack";
 
 /**
  * One visit to the conversation, kept while it stays open (INF-6364's
  * review, the captain's choice "Come back where you were reading, until you
  * close it"): the rounds read so far and whether the reader stood at the
- * foot. Opening a card from it unmounts it, since the stage never prepares
+ * foot, with each drawn round's height. Opening a card from it unmounts it, since the stage never prepares
  * a shell-held entry behind the shown one, so the card keeps neither itself. Its scroll place is
  * the reading place `conversationReadingPlaceId` names. Like reading places,
  * it lives for this session only.
@@ -15,9 +17,25 @@ export type ConversationLoaded = {
   more: boolean;
   /** The core could not be read: the two rounds the strip holds stand in. */
   fallback: boolean;
+  /** The project focus the rounds were read for; null is every project. */
+  focus: string | null;
 };
 
-export type ConversationVisit = { loaded: ConversationLoaded; atFoot: boolean };
+export type ConversationVisit = {
+  loaded: ConversationLoaded;
+  atFoot: boolean;
+  /** Each drawn round's measured height by its id, so the kept place lands on the same round. */
+  heights?: Map<string, number>;
+};
+
+/**
+ * Which view the conversation being read shows, or null while none is on
+ * screen, as it says itself: the third column always stands, so the window
+ * may hold no conversation entry to read it from.
+ */
+export const useConversationReads = create<{ view: ConversationView | null }>(() => ({
+  view: null,
+}));
 
 let visit: ConversationVisit | null = null;
 

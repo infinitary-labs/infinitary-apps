@@ -1,5 +1,9 @@
+import { join } from "node:path";
+import type { AddedListing } from "@shared/listings";
+import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { PluginCapabilities } from "@shared/plugins/manifest";
 import type { AppDatabase } from "../storage/db";
+import { blockedIds, limitsSources } from "./installSources";
 
 /**
  * The installed-plugin record (one plugin vehicle, Phase A item 2;
@@ -31,6 +35,10 @@ export type StagedPlugin = {
   capabilities: PluginCapabilities;
   /** A runbook's panels and what each asks, by folder, as its add card names them. */
   panels?: Record<string, PluginCapabilities>;
+  /** The registry an npm pack named, under an administrator's install sources; absent where npm's own settings chose. */
+  registry?: string;
+  /** Where it was listed, for one added by its listing; `spec` then names the listed commit. */
+  listing?: AddedListing;
   stagedAt: number;
 };
 
@@ -49,6 +57,10 @@ export type PluginRecord = {
    * folder; null for a panel, or a runbook added before its card asked.
    */
   panels: Record<string, PluginCapabilities> | null;
+  /** The registry an npm item was packed from, when the app named one (`StagedPlugin.registry`). */
+  registry: string | null;
+  /** The listing it was added by (`StagedPlugin.listing`); null for one added by its address. */
+  listing: AddedListing | null;
   installedAt: number | null;
   updatedAt: number;
   pending: StagedPlugin | null;
@@ -64,6 +76,8 @@ type Row = {
   version: string | null;
   capabilities_json: string | null;
   panels_json: string | null;
+  registry: string | null;
+  listing_json: string | null;
   installed_at: number | null;
   updated_at: number;
   pending_json: string | null;
@@ -73,7 +87,63 @@ export class PluginRecords {
   constructor(
     private readonly db: AppDatabase,
     private readonly now: () => number = Date.now,
+    /** The home's administrator policy, whose install sources adds and serving are judged by. */
+    readonly policy?: () => ManagedPolicy,
   ) {}
+
+  /**
+   * The ids of added items the home's policy keeps from serving, since it no
+   * longer allows where they came from (docs/managed-policy.md, "Install
+   * sources"), with those `computer`'s own policy keeps from a task there.
+   */
+  blocked(computer?: ManagedPolicy | null): ReadonlySet<string> {
+    const home = this.policy ? this.blockedBy(this.policy()) : NONE;
+    if (!computer) return home;
+    return new Set([...home, ...this.blockedBy(computer)]);
+  }
+
+  /**
+   * Each policy's blocked set, kept until the policy object or an added item
+   * changes: serving reads this on the core's main thread for every pull
+   * request read, story and crew brief, and judging a folder source follows
+   * its links on disk, which a network share can hold for its timeout.
+   */
+  private judged = new WeakMap<ManagedPolicy, ReadonlySet<string>>();
+
+  private blockedBy(policy: ManagedPolicy): ReadonlySet<string> {
+    if (!limitsSources(policy)) return NONE;
+    let ids = this.judged.get(policy);
+    if (!ids) {
+      ids = blockedIds(policy, this.installed());
+      this.judged.set(policy, ids);
+    }
+    return ids;
+  }
+
+  /** An added item went in, changed or went: every kept judgment is stale. */
+  private addedChanged(): void {
+    this.judged = new WeakMap();
+  }
+
+  /** The added panels that serve: every one the policy does not block. */
+  servedPanels(): { id: string; name: string; capabilities: PluginCapabilities }[] {
+    const blocked = this.blocked();
+    return this.installed().flatMap((record) =>
+      record.kind === "panel" && record.name && record.capabilities && !blocked.has(record.id)
+        ? [{ id: record.id, name: record.name, capabilities: record.capabilities }]
+        : [],
+    );
+  }
+
+  /** The added panels the policy blocks, which Settings lists for Remove. */
+  blockedPanels(): { id: string; name: string }[] {
+    const blocked = this.blocked();
+    return this.installed().flatMap((record) =>
+      record.kind === "panel" && blocked.has(record.id)
+        ? [{ id: record.id, name: record.name ?? record.id }]
+        : [],
+    );
+  }
 
   get(id: string): PluginRecord | undefined {
     const row = this.db.prepare("SELECT * FROM plugins WHERE id = ?").get(id) as Row | undefined;
@@ -86,6 +156,13 @@ export class PluginRecords {
         .prepare("SELECT * FROM plugins WHERE installed_at IS NOT NULL ORDER BY id")
         .all() as Row[]
     ).map(fromRow);
+  }
+
+  /** The folder of each added item of `kind`, inside `pluginsDir`. */
+  installedDirs(kind: PluginRecord["kind"], pluginsDir: string): string[] {
+    return this.installed().flatMap((record) =>
+      record.kind === kind ? [join(pluginsDir, record.id)] : [],
+    );
   }
 
   pending(): PluginRecord[] {
@@ -116,12 +193,13 @@ export class PluginRecords {
     const at = this.now();
     this.db
       .prepare(
-        `INSERT INTO plugins (id, kind, source, spec, pinned, name, version, capabilities_json, panels_json, installed_at, updated_at, pending_json)
-         VALUES (@id, @kind, @source, @spec, @pinned, @name, @version, @capabilities, @panels, @at, @at, NULL)
+        `INSERT INTO plugins (id, kind, source, spec, pinned, name, version, capabilities_json, panels_json, registry, listing_json, installed_at, updated_at, pending_json)
+         VALUES (@id, @kind, @source, @spec, @pinned, @name, @version, @capabilities, @panels, @registry, @listing, @at, @at, NULL)
          ON CONFLICT (id) DO UPDATE SET
            kind = excluded.kind, source = excluded.source, spec = excluded.spec, pinned = excluded.pinned,
            name = excluded.name, version = excluded.version,
            capabilities_json = excluded.capabilities_json, panels_json = excluded.panels_json,
+           registry = excluded.registry, listing_json = excluded.listing_json,
            installed_at = COALESCE(plugins.installed_at, excluded.installed_at),
            updated_at = excluded.updated_at, pending_json = NULL`,
       )
@@ -135,8 +213,11 @@ export class PluginRecords {
         version: staged.version,
         capabilities: JSON.stringify(staged.capabilities),
         panels: staged.panels ? JSON.stringify(staged.panels) : null,
+        registry: staged.registry ?? null,
+        listing: staged.listing ? JSON.stringify(staged.listing) : null,
         at,
       });
+    this.addedChanged();
     return this.get(id) as PluginRecord;
   }
 
@@ -152,8 +233,11 @@ export class PluginRecords {
 
   delete(id: string): void {
     this.db.prepare("DELETE FROM plugins WHERE id = ?").run(id);
+    this.addedChanged();
   }
 }
+
+const NONE: ReadonlySet<string> = new Set();
 
 function fromRow(row: Row): PluginRecord {
   return {
@@ -170,6 +254,8 @@ function fromRow(row: Row): PluginRecord {
     panels: row.panels_json
       ? (JSON.parse(row.panels_json) as Record<string, PluginCapabilities>)
       : null,
+    registry: row.registry ?? null,
+    listing: row.listing_json ? (JSON.parse(row.listing_json) as AddedListing) : null,
     installedAt: row.installed_at,
     updatedAt: row.updated_at,
     pending: row.pending_json ? (JSON.parse(row.pending_json) as StagedPlugin) : null,

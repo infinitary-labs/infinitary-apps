@@ -1,21 +1,32 @@
-import { englishOf, type Said } from "@shared/i18n/said";
+import { englishOf, type Said, said, saidLine } from "@shared/i18n/said";
+import type { LoadDemand } from "@shared/load";
+import type { ReasoningChoice } from "@shared/modelSlots";
+import type { EffortSwitch, ModelSwitch } from "@shared/modelSwitch";
 import {
   type AwayCopy,
   type CommittedPlacement,
   type ComputerMove,
   type HomeCopy,
+  type HoursWatch,
+  type LineKeep,
+  type LinePlace,
   type MoveCancel,
-  PLACEMENT_WAIT,
   type PlacementSnapshot,
   type PlacementWait,
-  placementReason,
+  placementReasonNote,
   placementSnapshotSchema,
+  UNCOMPARED_WAIT,
 } from "@shared/placement";
+import type { Reasoning } from "@shared/reasoning";
 import { type HostStamp, stampOnto, type WorkShape } from "@shared/routingPolicy";
+import type { MoveEnding, StayHold, StayTaker } from "@shared/workStay";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
 import { type TaskWriter, withShapeKey } from "./taskWriter";
+
+/** A task's stay, as `TaskPlacement.stayOf` reads it. */
+export type TaskStay = { stay: number; on: string | null };
 
 /**
  * Where a task's work runs and what its start waits on there: its computer
@@ -23,7 +34,201 @@ import { type TaskWriter, withShapeKey } from "./taskWriter";
  * its gate and its working copy. Reached as `tasks.placement`.
  */
 export class TaskPlacement {
+  /**
+   * Told after a write that may have given back or ended a task's stay, so
+   * what waits behind it goes on (`StayHolder.settle`).
+   */
+  stayChanged: (id: string) => void = () => {};
+
   constructor(private readonly writer: TaskWriter) {}
+
+  /**
+   * The task's stay now (docs/helper.md, "A task's stay"): its number, 0
+   * before its first start, and the computer it is on, by its device id or
+   * null for the first mate's own.
+   */
+  stayOf(id: string): TaskStay {
+    const execution = this.writer.store.execution;
+    if (!execution.exists()) return { stay: 0, on: null };
+    const { stay, stayOn } = execution.stayOf(id);
+    return { stay, on: stayOn };
+  }
+
+  /**
+   * Where the task's stay stands (docs/helper/stay-holder.md): its
+   * number, `open`, `ending` with what took it, or `ended`. A home without
+   * the state columns reads every stay as open.
+   */
+  stayHold(id: string): StayHold {
+    const execution = this.writer.store.execution;
+    if (!execution.exists()) return { stay: 0, state: "open" };
+    return execution.stayHold(id);
+  }
+
+  /** The tasks whose stay `taker` holds now, by id. */
+  staysTakenBy(taker: StayTaker): string[] {
+    const execution = this.writer.store.execution;
+    return execution.exists() ? execution.takenBy(taker) : [];
+  }
+
+  /**
+   * `taker` takes the task's stay, which then accepts no other work until it
+   * is given back or ended; true when it was open and is taken now. A move
+   * takes it at its safe pause, a close or a discard as it begins.
+   */
+  takeStay(id: string, taker: StayTaker): boolean {
+    let taken = false;
+    this.writer.write(() => {
+      const execution = this.writer.store.execution;
+      if (!execution.exists() || execution.stayHold(id).state !== "open") return;
+      execution.setStayState(id, "ending", taker);
+      taken = execution.stayHold(id).state === "ending";
+    })();
+    return taken;
+  }
+
+  /**
+   * Gives the stay `taker` took back open, the same stay, as a move that
+   * ended before its commit or a close that did not close does; true when it
+   * was `taker`'s. A stay another took, or one already open, is left as it is.
+   */
+  giveStayBack(id: string, taker: StayTaker): boolean {
+    let given = false;
+    this.writer.write(() => {
+      const execution = this.writer.store.execution;
+      if (!execution.exists()) return;
+      const hold = execution.stayHold(id);
+      if (hold.state !== "ending" || hold.taker !== taker) return;
+      execution.setStayState(id, "open", null);
+      given = true;
+    })();
+    if (given) this.stayChanged(id);
+    return given;
+  }
+
+  /**
+   * At boot: a close or a discard lives only in the process that ran it, so
+   * a stay one holds was left by a quit or a crash mid-close. Its task's
+   * record says how far the close got: a closed task's stay ends, any other
+   * opens again, the same stay. A move's stay is the move's own recovery's
+   * (`ComputerMoves.driveComputerMoves`).
+   */
+  recoverInterruptedCloses(): void {
+    const execution = this.writer.store.execution;
+    if (!execution.exists()) return;
+    for (const taker of ["close", "discard"] as const)
+      for (const id of execution.takenBy(taker)) {
+        const record = this.writer.store.get(id);
+        if (record && TaskService.isClosed(record)) this.endStay(id);
+        else this.giveStayBack(id, taker);
+      }
+  }
+
+  /**
+   * The task closed: its stay ended. Until a start opens it again only the
+   * close's own working copy orders go in it (`STAY_ACTORS`, `afterEnd`).
+   */
+  endStay(id: string): void {
+    this.writer.write(() => {
+      const execution = this.writer.store.execution;
+      if (!execution.exists()) return;
+      // A task that never started has no stay to end.
+      const hold = execution.stayHold(id);
+      if (hold.stay === 0 && hold.state === "open") return;
+      execution.setStayState(id, "ended", null);
+    })();
+    this.stayChanged(id);
+  }
+
+  /** The task's last move's one ending, or undefined before one was written. */
+  moveEnding(id: string): MoveEnding | undefined {
+    const execution = this.writer.store.execution;
+    if (!execution.exists()) return undefined;
+    return execution.get(id).moveEnding ?? undefined;
+  }
+
+  /**
+   * Ends a move that did not cross (docs/helper/move-ending.md):
+   * in one write, the record's move becomes `next` (null when nothing is
+   * left of it, `undoing` while what it made on its destination goes) with
+   * its timeline line, the stay the move took is given back open, and the
+   * move's one ending is written. Answers whether this call wrote the ending:
+   * false when the same move already has one, which it then keeps.
+   */
+  endMoveStaying(
+    id: string,
+    input: {
+      next: ComputerMove | null;
+      ending: MoveEnding;
+      line?: { text: string; said?: Said; actor: "captain" | "firstmate" | "host"; feed?: boolean };
+      cancel?: MoveCancel;
+      cancelled?: boolean;
+    },
+  ): boolean {
+    let wrote = false;
+    this.writer.write(() => {
+      this.setComputerMove(id, input.next, input.line, input.cancel, input.cancelled);
+      this.giveStayBack(id, "move");
+      wrote = this.writeMoveEnding(id, input.ending);
+    })();
+    return wrote;
+  }
+
+  /**
+   * Writes `ending` unless the same move already has one; true when written,
+   * and for a record that keeps no execution row, where nothing can be
+   * compared.
+   */
+  writeMoveEnding(id: string, ending: MoveEnding): boolean {
+    let wrote = true;
+    this.writer.write(() => {
+      const execution = this.writer.store.execution;
+      if (!execution.exists()) return;
+      if (execution.get(id).moveEnding?.move === ending.move) {
+        wrote = false;
+        return;
+      }
+      execution.setMoveEnding(id, ending);
+    })();
+    return wrote;
+  }
+
+  /** `stayOf` for each of `ids` in one read; a task with no number yet reads stay 0. */
+  staysOf(ids: readonly string[]): Map<string, TaskStay> {
+    const execution = this.writer.store.execution;
+    const stays = new Map<string, TaskStay>(ids.map((id) => [id, { stay: 0, on: null }]));
+    if (!execution.exists()) return stays;
+    for (const [id, { stay, stayOn }] of execution.staysOf(ids))
+      stays.set(id, { stay, on: stayOn });
+    return stays;
+  }
+
+  /**
+   * A task's conversation changed between its builder and a repair
+   * (INF-10951 part 2, `repairLane.ts`): the record names the model and
+   * account the conversation about to open runs on, and its resume pointer
+   * the conversation it reopens; a fresh one's open records its own.
+   */
+  recordConversation(
+    id: string,
+    input: {
+      model?: { provider: string; id: string };
+      accountId?: string | null;
+      sessionFile?: string;
+    },
+  ): void {
+    const at = this.writer.now();
+    const run = this.writer.write(() => {
+      this.writer.mustGet(id);
+      this.writer.patch(id, {
+        ...(input.model ? { model: `${input.model.provider}/${input.model.id}` } : {}),
+        ...(input.accountId !== undefined ? { accountId: input.accountId } : {}),
+        ...(input.sessionFile !== undefined ? { sessionFile: input.sessionFile } : {}),
+        updatedAt: at,
+      });
+    });
+    run();
+  }
 
   /**
    * A started task moved to another provider between turns (INF-849): the
@@ -39,15 +244,28 @@ export class TaskPlacement {
       accountId: string | null;
       actor: "captain" | "firstmate" | "host";
       text: string;
+      /** The line as a fact beside its English (docs/i18n.md, "Saved facts"). */
+      said?: Said;
       data: Record<string, unknown>;
+      /**
+       * The switch's choice kept on the shape, so a later repair or reopen
+       * routes the same way: each key given is written, undefined clearing it.
+       */
+      choice?: Partial<Pick<WorkShape, "override_model_id" | "premium_ask" | "level_ask">>;
     },
   ): void {
     const at = this.writer.now();
     const run = this.writer.write(() => {
-      this.writer.mustGet(id);
+      const record = this.writer.mustGet(id);
+      // The switch that waited for this moment is spent in the same write.
+      let shape = withShapeKey(record.shape, "model_switch", undefined);
+      for (const key of ["override_model_id", "premium_ask", "level_ask"] as const)
+        if (input.choice && Object.hasOwn(input.choice, key))
+          shape = withShapeKey(shape, key, input.choice[key] as never);
       this.writer.patch(id, {
         model: `${input.model.provider}/${input.model.id}`,
         accountId: input.accountId,
+        ...(record.shape || input.choice ? { shape } : {}),
         updatedAt: at,
       });
       this.writer.addEvent({
@@ -56,7 +274,7 @@ export class TaskPlacement {
         actor: input.actor,
         kind: "note",
         text: input.text,
-        data: { ...input.data, news: true },
+        data: { ...input.data, news: true, ...(input.said ? { said: input.said } : {}) },
         feed: true,
       });
     });
@@ -71,19 +289,32 @@ export class TaskPlacement {
    * A move set ends a cancel still waiting to be confirmed (`MoveCancel`):
    * the move asked again supersedes it. `cancel` keeps a cancel the
    * computer it leaves has not confirmed yet, in the same write that
-   * clears the move.
+   * clears the move. `cancelled` marks the clear as a cancel someone asked
+   * for, never a move that ended on its own.
    */
   setComputerMove(
     id: string,
     move: ComputerMove | null,
     line?: { text: string; said?: Said; actor: "captain" | "firstmate" | "host"; feed?: boolean },
     cancel?: MoveCancel,
+    cancelled?: boolean,
   ): void {
     const at = this.writer.now();
     this.writer.write(() => {
       const record = this.writer.mustGet(id);
       let shape = withShapeKey(record.shape, "computer_move", move ?? undefined);
       if (move || cancel) shape = withShapeKey(shape, "move_cancel", cancel);
+      // Cancelling a move the app asked for the hours keeps the task where it
+      // is until it closes, as Start now does: without this mark the next look
+      // at its computer's hours would ask the same move again.
+      const cancelledMove = cancelled ? record.shape?.computer_move : undefined;
+      if (cancelledMove?.hours) shape = withShapeKey(shape, "hours_watch", { startNow: true });
+      // The same for a wait: no later wait moves it off the computer it was kept on.
+      if (cancelledMove?.hours || cancelledMove?.waited !== undefined)
+        shape = withShapeKey(shape, "wait_move", {
+          ...record.shape?.wait_move,
+          stays: record.deviceId ?? null,
+        });
       this.writer.patch(id, { shape, updatedAt: at });
       if (line)
         this.writer.addEvent({
@@ -101,6 +332,152 @@ export class TaskPlacement {
           feed: line.feed === true,
         });
     })();
+  }
+
+  /**
+   * The captain's keep of the task in its computer's heavy-run line
+   * (`WorkShape.line_kept`, docs/heavy-runs.md "A keep"), with its one feed
+   * line, written as the first mate. A later keep replaces it.
+   */
+  keepInLine(id: string, keep: Omit<LineKeep, "at">, line: { text: string; said: Said }): void {
+    const at = this.writer.now();
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      const kept: LineKeep = { ...keep, at };
+      this.writer.patch(id, {
+        shape: withShapeKey(record.shape, "line_kept", kept),
+        updatedAt: at,
+      });
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: "firstmate",
+        kind: "note",
+        text: line.text,
+        data: { news: true, lineKept: kept, said: line.said },
+        feed: true,
+      });
+    })();
+  }
+
+  /**
+   * A switch to another model waiting for its crewmate's turn to end
+   * (docs/task-record.md, "Switching a started task to another model"), or
+   * null once none waits. It replaces one already waiting. A `line` is one
+   * timeline row in the Activity tab, never a feed line, written as whoever
+   * acted. Returns the switch that waited before.
+   */
+  setModelSwitch(
+    id: string,
+    next: ModelSwitch | null,
+    line?: { text: string; said?: Said; actor: "captain" | "firstmate" | "host" },
+    /** A choice kept with no switch, as `recordMove`'s: each key given is written. */
+    choice?: Partial<Pick<WorkShape, "override_model_id" | "premium_ask" | "level_ask">>,
+  ): ModelSwitch | undefined {
+    const at = this.writer.now();
+    let before: ModelSwitch | undefined;
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      before = record.shape?.model_switch;
+      if (!before && !next && !choice) return;
+      let shape = withShapeKey(record.shape, "model_switch", next ?? undefined);
+      for (const key of ["override_model_id", "premium_ask", "level_ask"] as const)
+        if (choice && Object.hasOwn(choice, key))
+          shape = withShapeKey(shape, key, choice[key] as never);
+      this.writer.patch(id, { shape, updatedAt: at });
+      if (line)
+        this.writer.addEvent({
+          taskId: id,
+          at,
+          actor: line.actor,
+          kind: "note",
+          text: line.text,
+          data: {
+            news: false,
+            ...(next ? { modelSwitch: next } : {}),
+            ...(line.said ? { said: line.said } : {}),
+          },
+          feed: false,
+        });
+    })();
+    return before;
+  }
+
+  /**
+   * A change of effort waiting for its crewmate's turn to end
+   * (docs/task-record.md, "Changing a started task's effort"), or null once
+   * none waits. It replaces one already waiting. A `line` is one timeline
+   * row in the Activity tab, written as whoever acted, a feed line only
+   * with `feed`; a line with `reasoning` says what the conversation opened
+   * at, which the record's reasoning reads (`TaskDetail.reasoning`).
+   * `effort` writes the task's own effort in the same write: Keep puts back
+   * the one before, undefined clearing it.
+   */
+  setEffortSwitch(
+    id: string,
+    next: EffortSwitch | null,
+    line?: {
+      text: string;
+      said?: Said;
+      actor: "captain" | "firstmate" | "host";
+      feed?: boolean;
+      reasoning?: { model: string; reasoning: Reasoning };
+    },
+    effort?: {
+      override_reasoning: ReasoningChoice | undefined;
+      override_persistent?: true | undefined;
+      persistent_since?: number | undefined;
+    },
+  ): void {
+    const at = this.writer.now();
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      if (!record.shape?.effort_switch && !next && !effort && !line) return;
+      let shape = withShapeKey(record.shape, "effort_switch", next ?? undefined);
+      if (effort) {
+        shape = withShapeKey(shape, "override_reasoning", effort.override_reasoning);
+        shape = withShapeKey(shape, "override_persistent", effort.override_persistent);
+        shape = withShapeKey(shape, "persistent_since", effort.persistent_since);
+      }
+      this.writer.patch(id, { shape, updatedAt: at });
+      if (line)
+        this.writer.addEvent({
+          taskId: id,
+          at,
+          actor: line.actor,
+          kind: "note",
+          text: line.text,
+          data: {
+            news: line.feed === true,
+            ...(next ? { effortSwitch: next } : {}),
+            ...(line.reasoning ? { effortOpened: line.reasoning } : {}),
+            ...(line.said ? { said: line.said } : {}),
+          },
+          feed: line.feed === true,
+        });
+    })();
+  }
+
+  /**
+   * The start of the task's Persistent time budget (`persistent_since`):
+   * `at` for its first request sent at Persistent, the saved start after,
+   * so the deadline never moves while Persistent stays named.
+   */
+  persistentSince(id: string, at: number): number {
+    let since = at;
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      const saved = record.shape?.persistent_since;
+      if (saved !== undefined) {
+        since = saved;
+        return;
+      }
+      this.writer.patch(id, {
+        shape: withShapeKey(record.shape, "persistent_since", at),
+        updatedAt: at,
+      });
+    })();
+    return since;
   }
 
   /** Marks a move confirmed once the computer it leaves answered for it, when it is still the move `at` names. */
@@ -151,7 +528,10 @@ export class TaskPlacement {
    * here, or none here for a computer that runs work - and the move turns
    * to removing the copy it left. Its start's placement ends: it describes
    * where the task started. Refused for a closed task or one that already
-   * runs on `deviceId`.
+   * runs on `deviceId`. It begins the task's next stay (`stayOf`), open,
+   * and writes the move's one ending (`endMoveStaying`). Its line
+   * is a quiet timeline row, never news or a feed line: a landed move is the
+   * app's own step (INF-14952, part C).
    */
   commitComputerMove(
     id: string,
@@ -161,10 +541,14 @@ export class TaskPlacement {
       worktreeDir: string;
       branch: string;
       move: ComputerMove;
-      actor: "captain" | "firstmate";
+      actor: "captain" | "firstmate" | "host";
       text: string;
+      /** The line's words as a saved fact (docs/i18n.md, "Saved facts"). */
+      said?: Said;
       /** What it leaves on a computer out of reach, kept with the commit so a restart finds it. */
       awayCopy?: AwayCopy;
+      /** The move's one ending, `landed`, written with the commit. */
+      ending?: MoveEnding;
     },
   ): void {
     const at = this.writer.now();
@@ -181,6 +565,20 @@ export class TaskPlacement {
         ]);
       // What this Mac brought home was the computer it left: the next one's starts afresh.
       shape = withShapeKey(shape, "home_copy", undefined);
+      // A move the app asked keeps its hours mark, unpaused there; one the
+      // captain asked names the computer, so neither the hours nor a wait
+      // moves it on.
+      const byApp = input.move.hours !== undefined || input.move.waited !== undefined;
+      const watch = record.shape?.hours_watch;
+      // Start now named no computer, so where the app moves the task its hours hold again.
+      const { paused: _left, startNow: _began, ...unpaused } = watch ?? {};
+      shape = withShapeKey(shape, "hours_watch", byApp && watch ? unpaused : undefined);
+      const { stays: _stays, ...waits } = record.shape?.wait_move ?? {};
+      shape = withShapeKey(shape, "wait_move", {
+        ...waits,
+        landed: at,
+        ...(byApp ? {} : { stays: input.deviceId }),
+      });
       this.writer.patch(id, {
         deviceId: input.deviceId,
         placement: null,
@@ -191,14 +589,163 @@ export class TaskPlacement {
         shape,
         updatedAt: at,
       });
+      // The move's one commit begins the task's next stay, open, on the
+      // computer it lands on, and writes the move's one ending.
+      if (this.writer.store.execution.exists())
+        this.writer.store.execution.advanceStay(id, input.deviceId);
+      if (input.ending) this.writeMoveEnding(id, input.ending);
       this.writer.addEvent({
         taskId: id,
         at,
         actor: input.actor,
         kind: "note",
         text: input.text,
-        data: { news: true, computerMove: input.move },
-        feed: true,
+        data: {
+          news: false,
+          computerMove: input.move,
+          ...(input.said ? { said: input.said } : {}),
+        },
+        feed: false,
+      });
+    })();
+    this.stayChanged(id);
+  }
+
+  /**
+   * What the app keeps of a started Automatic task for its computer's own
+   * work hours (`WorkShape.hours_watch`, docs/helper/computer-work-hours.md),
+   * null for nothing, with one Activity and feed line in the app's words
+   * when given.
+   */
+  setHoursWatch(id: string, watch: HoursWatch | null, line?: { text: string; said: Said }): void {
+    const at = this.writer.now();
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      this.writer.patch(id, {
+        shape: withShapeKey(record.shape, "hours_watch", watch ?? undefined),
+        updatedAt: at,
+      });
+      if (line)
+        this.writer.addEvent({
+          taskId: id,
+          at,
+          actor: "host",
+          kind: "note",
+          text: line.text,
+          data: { news: true, said: line.said },
+          feed: true,
+        });
+    })();
+  }
+
+  /**
+   * The app asks a move for the task's waiting heavy run
+   * (`WorkShape.wait_move`): written before the ask, so a refused or lost ask
+   * still counts and it asks at most once in `WAIT_MOVE_GAP_MS`. Quiet: the
+   * ask itself writes the line.
+   */
+  waitMoveAsked(id: string, demand: LoadDemand): void {
+    const asked = this.writer.now();
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      this.writer.patch(id, {
+        shape: withShapeKey(record.shape, "wait_move", {
+          ...record.shape?.wait_move,
+          asked,
+          demand,
+        }),
+      });
+    })();
+  }
+
+  /**
+   * A task the work service on this same computer ran, taken over by the
+   * first mate arriving here (docs/devices.md, "The work already there"):
+   * it runs on this computer from now on, its working copy where it was and
+   * its conversation file in its folder here. An open task with a
+   * conversation opens a new one told what changed (`move`); one not
+   * started goes back in line to start here; a closed one keeps only its
+   * history. `line` is one timeline row, never a feed line.
+   */
+  takeOverHere(
+    id: string,
+    input: {
+      worktreeDir: string;
+      sessionFile?: string;
+      accountId?: string | null;
+      move?: ComputerMove;
+      line?: Said;
+    },
+  ): void {
+    const at = this.writer.now();
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      let shape = record.shape;
+      if (input.move) {
+        shape = withShapeKey(shape, "computer_move", input.move);
+        shape = withShapeKey(shape, "home_copy", undefined);
+      }
+      this.writer.patch(id, {
+        deviceId: null,
+        placement: null,
+        worktreeDir: input.worktreeDir,
+        ...(input.worktreeDir && !TaskService.isClosed(record)
+          ? { workspaceState: "present" as const }
+          : {}),
+        ...(input.sessionFile !== undefined ? { sessionFile: input.sessionFile } : {}),
+        ...(input.accountId !== undefined ? { accountId: input.accountId } : {}),
+        ...(shape !== record.shape ? { shape } : {}),
+        updatedAt: at,
+      });
+      // Taken over here, it begins a stay on this computer: what the work
+      // service here kept of it reads as an earlier stay's.
+      if (this.writer.store.execution.exists()) this.writer.store.execution.advanceStay(id, null);
+      if (input.line)
+        this.writer.addEvent({
+          taskId: id,
+          at,
+          actor: "host",
+          kind: "note",
+          text: englishOf(input.line),
+          data: {
+            news: false,
+            said: input.line,
+            ...(input.move ? { computerMove: input.move } : {}),
+          },
+          feed: false,
+        });
+    })();
+  }
+
+  /**
+   * The task's move ended with it on `to`: every place its runs kept that no
+   * line holds yet goes to `to`'s line (`WorkShape.line_places`), a later
+   * move's end sending one not yet given to where the task runs then.
+   * Answers the places as they stand. Quiet: no timeline row.
+   */
+  linePlacesDue(id: string, to: string): LinePlace[] {
+    let due: LinePlace[] = [];
+    this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      const places = record?.shape?.line_places;
+      if (!record || !places?.length) return;
+      due = places.map((place) => ({ ...place, due: to }));
+      if (places.every((place) => place.due === to)) return;
+      this.writer.patch(id, { shape: withShapeKey(record.shape, "line_places", due) });
+    })();
+    return due;
+  }
+
+  /** The line places named `ids` are held by the line they went to, so they leave the task. */
+  linePlacesGiven(id: string, ids: readonly string[]): void {
+    this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      const places = record?.shape?.line_places;
+      if (!record || !places) return;
+      const left = places.filter((place) => !ids.includes(place.id));
+      if (left.length === places.length) return;
+      this.writer.patch(id, {
+        shape: withShapeKey(record.shape, "line_places", left.length ? left : undefined),
       });
     })();
   }
@@ -219,12 +766,13 @@ export class TaskPlacement {
   /**
    * What the task left on computers it moved off while they were out of
    * reach, as it stands now (`WorkShape.away_copies`); an empty list clears
-   * it. A `line` is one timeline row, and a feed line with `feed`.
+   * it. A `line` is one timeline row, and a feed line with `feed`; a line in
+   * the app's words keeps its fact beside its English (docs/i18n.md, "Saved facts").
    */
   setAwayCopies(
     id: string,
     entries: readonly AwayCopy[],
-    line?: { text: string; feed?: boolean },
+    line?: { text: string; said?: Said; feed?: boolean },
   ): void {
     const at = this.writer.now();
     this.writer.write(() => {
@@ -239,7 +787,7 @@ export class TaskPlacement {
           actor: "host",
           kind: "note",
           text: line.text,
-          data: { news: line.feed === true },
+          data: { news: line.feed === true, ...(line.said ? { said: line.said } : {}) },
           feed: line.feed === true,
         });
     })();
@@ -285,7 +833,13 @@ export class TaskPlacement {
         });
         return;
       }
-      if (current?.kind === wait.kind && current.words === wait.words) return;
+      // A wait saved before its fact was gains it when it is said again.
+      if (
+        current?.kind === wait.kind &&
+        current.words === wait.words &&
+        JSON.stringify(current.said) === JSON.stringify(wait.said)
+      )
+        return;
       this.writer.patch(id, {
         shape: {
           ...shape,
@@ -361,13 +915,14 @@ export class TaskPlacement {
           : {}),
         updatedAt: this.writer.now(),
       });
+      const reason = placementReasonNote(snapshot);
       this.writer.addEvent({
         taskId: id,
         at: this.writer.now(),
         actor: "host",
         kind: "note",
-        text: placementReason(snapshot),
-        data: { news: true },
+        text: reason.text,
+        data: { news: true, ...reason.data },
         feed: true,
       });
       return placement;
@@ -378,12 +933,7 @@ export class TaskPlacement {
     return this.writer.store.pendingPlacements();
   }
 
-  waitForPlacement(
-    id: string,
-    acceptedFallback: boolean,
-    words = PLACEMENT_WAIT,
-    said?: PlacementWait["said"],
-  ): void {
+  waitForPlacement(id: string, acceptedFallback: boolean, wait = UNCOMPARED_WAIT): void {
     this.writer.write(() => {
       const record = this.writer.mustGet(id);
       if (record.status !== "open") return;
@@ -403,8 +953,8 @@ export class TaskPlacement {
         at: this.writer.now(),
         actor: "host",
         kind: "note",
-        text: words,
-        ...(said ? { data: { said } } : {}),
+        text: wait.words,
+        ...(wait.said ? { data: { said: wait.said } } : {}),
         feed: false,
       });
     })();
@@ -439,6 +989,28 @@ export class TaskPlacement {
     })();
   }
 
+  /**
+   * The person at the computer Automatic chose said Not now to the task's
+   * start (docs/managed-policy.md, "A yes on this computer"): the choice
+   * and the computer it wrote go together, so the next start compares the
+   * computers again rather than waiting bound to one it leaves out. Only
+   * the order presented goes, and never from a task that holds a branch or
+   * a conversation, which stays where it started.
+   */
+  clearPlacement(id: string, orderId: string): void {
+    this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (
+        !record?.placement ||
+        record.placement.snapshot.orderId !== orderId ||
+        record.branch ||
+        record.sessionFile
+      )
+        return;
+      this.writer.patch(id, { placement: null, deviceId: null, updatedAt: this.writer.now() });
+    })();
+  }
+
   /** Bind a computer before its first turn; a committed Automatic choice stays fixed. */
   setDevice(id: string, deviceId: string | null): void {
     this.writer.write(() => {
@@ -456,6 +1028,7 @@ export class TaskPlacement {
    */
   forgetRunsOn(deviceId: string): string[] {
     const at = this.writer.now();
+    const line = saidLine(said("recordNoteTaskRunsOnRemoved"));
     const run = this.writer.write(() =>
       this.writer.store.listByStatus("open", "active").flatMap((record) => {
         if (!record.shape || record.shape.runs_on_ask !== deviceId) return [];
@@ -468,8 +1041,8 @@ export class TaskPlacement {
           at,
           actor: "host",
           kind: "note",
-          text: "Runs on: the computer it named was removed, so it runs where its parent or project says",
-          data: { news: true },
+          text: line.text,
+          data: { news: true, said: line.said },
         });
         return [record.id];
       }),
@@ -488,7 +1061,7 @@ export class TaskPlacement {
     from: string,
     into: string,
     words: string,
-    line: string | Said = `Runs on: ${words}, the one row its computer keeps now`,
+    line: string | Said = said("recordNoteTaskRunsOnOneRow", { computer: words }),
   ): string[] {
     // A line in the app's words is saved as a fact beside its English (docs/i18n.md, "Saved facts").
     const text = typeof line === "string" ? line : englishOf(line);
@@ -515,19 +1088,23 @@ export class TaskPlacement {
     return run();
   }
 
-  /** Re-hold an open row (a captain answer routed it to another wait). */
-  setGate(id: string, gate: TaskGate | null, text?: string): void {
+  /**
+   * Re-hold an open row (a captain answer routed it to another wait), with
+   * its status line as words, or as a fact the record words in the reader's
+   * language.
+   */
+  setGate(id: string, gate: TaskGate | null, line?: string | Said): void {
     const at = this.writer.now();
     const run = this.writer.write(() => {
       this.writer.patch(id, { gate, updatedAt: at });
-      if (text) {
+      if (line) {
         this.writer.addEvent({
           taskId: id,
           at,
           actor: "host",
           kind: "status",
-          text,
-          data: { gate },
+          text: typeof line === "string" ? line : englishOf(line),
+          data: typeof line === "string" ? { gate } : { gate, said: line },
           feed: false,
         });
       }
@@ -542,13 +1119,14 @@ export class TaskPlacement {
       const placement = this.writer.mustGet(id).placement;
       if (placement) this.releasePlacement(id, placement.snapshot.orderId, "ended");
       this.writer.patch(id, { workspaceState: "removed", updatedAt: at });
+      const line = saidLine(said("recordNoteTaskWorkingCopyRemoved"));
       this.writer.addEvent({
         taskId: id,
         at,
         actor: "host",
         kind: "note",
-        text: "working copy removed",
-        data: { news: false },
+        text: line.text,
+        data: { news: false, said: line.said },
         feed: false,
       });
     });

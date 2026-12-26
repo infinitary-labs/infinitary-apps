@@ -1,7 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { runsOnDoneSaid } from "./actions";
-import { changesFeed, feedLineFrom, feedRelativeAge } from "./feed";
+import type { FmEvent } from "./events";
+import { changesFeed, FEED_EVENT_TYPES, feedLineFrom, feedRelativeAge, feedRunOf } from "./feed";
+import { setCurrentLanguage } from "./i18n/current";
 import { englishOf, said } from "./i18n/said";
+import { FIRSTMATE_SESSION_ID } from "./observe";
 import type { RepoView } from "./repos";
 
 /**
@@ -16,6 +19,7 @@ const english = (line: ReturnType<typeof feedLineFrom>) => {
 };
 
 describe("feedRelativeAge", () => {
+  afterEach(() => setCurrentLanguage("en"));
   const now = 1_700_000_000_000;
 
   it("prints the same buckets the activity trail uses", () => {
@@ -27,6 +31,17 @@ describe("feedRelativeAge", () => {
     expect(feedRelativeAge(now - 60 * 60_000, now)).toBe("1h");
     expect(feedRelativeAge(now - 5 * 60 * 60_000, now)).toBe("5h");
     expect(feedRelativeAge(now - 24 * 60 * 60_000, now)).toBe("1d");
+  });
+
+  // The ask: the desktop's short ages read in the window's language, as the phones' do.
+  it.each([
+    ["de", ["jetzt", "3 Min.", "2 Std.", "5 Tg."]],
+    ["ja", ["今", "3分", "2時間", "5日"]],
+    ["ar", ["الآن", "3 د", "2 س", "5 ي"]],
+  ])("reads in %s when the window does", (tag, words) => {
+    setCurrentLanguage(tag);
+    const ages = [0, 3 * 60_000, 2 * 3_600_000, 5 * 86_400_000];
+    expect(ages.map((ago) => feedRelativeAge(now - ago, now))).toEqual(words);
   });
 
   it("does not go negative when the clock is behind the line", () => {
@@ -172,4 +187,142 @@ describe("a computer signed out of one of its own subscriptions", () => {
       text: "Infinitary stopped using Mac mini's Claude login, but could not sign it out.",
     });
   });
+});
+
+// Intent: Activity is read again exactly when an event writes or rewrites
+// one of its lines, or withdraws a run's line (docs/orchestrator-contract.md,
+// "Settled runs"). `changesFeed` answers that without wording a line, so the
+// read catalog the preload bundles carries no message catalog. This bounded
+// check gives each feed event type, and every branch that writes no line, its
+// own answer, and holds `changesFeed` to `feedLineFrom` so the two cannot drift.
+describe("whether an event changes Activity", () => {
+  // Each writes or rewrites an Activity line, a withdrawn run included.
+  const writesLine: FmEvent[] = [
+    {
+      type: "task_event",
+      taskId: "t1",
+      key: "INF-12",
+      kind: "report",
+      text: "Fixed the footer.",
+      at: 1,
+      feed: true,
+    },
+    { type: "firstmate_note", text: "Started INF-12." },
+    { type: "memory_noted", text: "prefers short replies" },
+    { type: "personalized", actor: "captain", text: "window wash 48% → 76%", run: { id: "run-1" } },
+    {
+      type: "personalized",
+      actor: "captain",
+      text: "window wash 48%",
+      run: { id: "run-1", withdrawn: true },
+    },
+    { type: "personalized", text: "switched to the light theme" },
+    { type: "user_turn", text: "Fix the footer on the pricing page." },
+    { type: "repo_setup", repoId: "r1", name: "site", path: "/work/site", kind: "clone" },
+    {
+      type: "repo_configured",
+      repoId: "r1",
+      name: "site",
+      delivery: "direct-pr",
+      autonomy: false,
+      rigor: null,
+    },
+    {
+      type: "repo_runs_on",
+      repoId: "r1",
+      name: "site",
+      runsOn: null,
+      text: "site runs on any computer",
+    },
+    { type: "repo_unregistered", repoId: "r1", name: "site" },
+    { type: "device_joined", deviceId: "air", name: "MacBook Air", kind: "mac" },
+    {
+      type: "device_setup",
+      address: "studio.local",
+      doing: "add",
+      stage: "reaching",
+      text: "Reaching studio.local",
+      tone: "info",
+    },
+    {
+      type: "device_update",
+      deviceId: "air",
+      name: "MacBook Air",
+      stage: "done",
+      text: "MacBook Air is up to date.",
+      tone: "info",
+    },
+    {
+      type: "device_connection",
+      deviceId: "air",
+      name: "MacBook Air",
+      state: "connected",
+      text: "MacBook Air is connected.",
+      tone: "info",
+    },
+    { type: "device_left", deviceId: "air", name: "MacBook Air", kind: "mac" },
+    { type: "device_ability", deviceId: "air", name: "MacBook Air", ability: "work", on: false },
+    { type: "device_scheduler", deviceId: "air", name: "MacBook Air", on: true },
+    { type: "device_reset_removal", deviceId: "air", name: "MacBook Air", outcome: "stayed" },
+    { type: "device_signed_in", deviceId: "air", who: "Sam", provider: "Claude" },
+    { type: "device_signed_out", deviceId: "air", who: "Sam", provider: "Claude" },
+    {
+      type: "server_silent",
+      outcome: "woken",
+      silentMs: 95_000,
+      deviceId: "air",
+      name: "MacBook Air",
+    },
+    { type: "turn_failed", taskId: FIRSTMATE_SESSION_ID, error: "overloaded" },
+  ];
+  // The task event kept off Activity, the first mate's paused failure, a
+  // crewmate's failure (its line comes from its timeline) and a past card.
+  const writesNoLine: FmEvent[] = [
+    {
+      type: "task_event",
+      taskId: "t1",
+      key: "INF-12",
+      kind: "progress",
+      text: "Reading the footer.",
+      at: 1,
+      feed: false,
+    },
+    {
+      type: "turn_failed",
+      taskId: FIRSTMATE_SESSION_ID,
+      error: "usage limit reached",
+      paused: true,
+    },
+    { type: "turn_failed", taskId: "t1", error: "overloaded" },
+    { type: "past_card_shown", cardId: "card-1" },
+  ];
+  const events = [...writesLine, ...writesNoLine];
+
+  it("covers every feed event type", () => {
+    expect(new Set(events.map((event) => event.type))).toEqual(
+      new Set([...FEED_EVENT_TYPES, "past_card_shown"]),
+    );
+  });
+
+  it.each(writesLine.map((event) => [JSON.stringify(event).slice(0, 80), event]))(
+    "changes Activity: %s",
+    (_name, event) => {
+      expect(changesFeed(event)).toBe(true);
+    },
+  );
+
+  it.each(writesNoLine.map((event) => [JSON.stringify(event).slice(0, 80), event]))(
+    "leaves Activity alone: %s",
+    (_name, event) => {
+      expect(changesFeed(event)).toBe(false);
+    },
+  );
+
+  it.each(events.map((event) => [JSON.stringify(event).slice(0, 80), event]))(
+    "agrees with the line it writes: %s",
+    (_name, event) => {
+      const writes = feedLineFrom(event) !== null || feedRunOf(event)?.withdrawn === true;
+      expect(changesFeed(event)).toBe(writes);
+    },
+  );
 });

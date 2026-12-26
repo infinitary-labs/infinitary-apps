@@ -177,16 +177,19 @@ struct PhoneTasks: View {
         // list has let go of it, so the view does too, as the Mac's panel does; otherwise it would keep the search open
         // and narrow again by itself if the row came back.
         .onChange(of: list.board != nil && tag != nil && list.tag == nil) { _, stale in if stale { tag = nil } }
-        .task(id: "\(query)|\(session.contact)") {
+        .task(id: query) {
             earlier = []; problem = nil
             let requested = query
-            guard !requested.isEmpty, session.contact == "in-reach" else { return }
-            guard requested.utf16.count <= 200 else { problem = PhoneMessages.phoneTasksSearchTooLong(); return }
-            do {
-                let found: [PhoneTask] = try await session.request(.search, args: [requested])
-                guard !Task.isCancelled, query == requested else { return }
-                earlier = found
-            } catch { if !Task.isCancelled { problem = error.localizedDescription } }
+            guard !requested.isEmpty else { return }
+            await session.follow {
+                problem = nil
+                guard requested.utf16.count <= 200 else { problem = PhoneMessages.phoneTasksSearchTooLong(); return }
+                do {
+                    let found: [PhoneTask] = try await session.request(.search, args: [requested])
+                    guard !Task.isCancelled, query == requested else { return }
+                    earlier = found
+                } catch { if !Task.isCancelled { problem = error.localizedDescription } }
+            }
         }
         // INF-3764: Done opened or a search reads the closed rows the first board read left out. Only a list on screen
         // asks, and only it reads the board for it (INF-2764).
@@ -364,6 +367,7 @@ struct PhoneTasks: View {
         let word = PhoneTaskList.word(task)
         let trailing = list.trailing(of: task)
         let wait = part.waitLine(of: task)
+        let priority = PhoneTaskList.priority(task)
         var title = Text("\(task.key) ").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
             + Text(task.title).font(PhoneFont.body)
             .foregroundStyle(part.section == .group(.waiting) ? PhoneTheme.text : PhoneTheme.secondary)
@@ -372,7 +376,7 @@ struct PhoneTasks: View {
                 .foregroundStyle(word == PhoneTaskRowWords.couldNotStart ? PhoneTheme.warning : PhoneTheme.muted)
         }
         // The spoken label still names the project and where the task runs; the row shows neither.
-        let ends = [list.projectName(of: task), task.place?.where ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        let ends = [list.projectName(of: task), task.place?.wordedWhere ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
         // What the Mac's row shows at rest. INF-2928 piece 3: a Backlog row's Start, which a swipe shows, says why under the
         // row when it cannot start. A pinned backlog task keeps it, as on the Mac (INF-3127).
         let controls = PhoneRowMoves.rowControls(task, home: part.home(of: task))
@@ -389,6 +393,11 @@ struct PhoneTasks: View {
                     .frame(width: Self.markWidth)
                 VStack(alignment: .leading, spacing: PhoneTheme.space2) {
                     HStack(alignment: .firstTextBaseline, spacing: PhoneTheme.space2) {
+                        // The priority mark sits between the status mark and the key, as on the Mac's row.
+                        if let priority {
+                            PhoneTaskPriorityMark(level: priority).accessibilityHidden(true)
+                                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 4 }
+                        }
                         title.lineLimit(titleLines).layoutPriority(1)
                         Spacer(minLength: PhoneTheme.space2)
                         if trailing.outOfReach {
@@ -406,7 +415,7 @@ struct PhoneTasks: View {
                 .contentShape(Rectangle())
         }.buttonStyle(.plain).accessibilityIdentifier("task-\(task.id)")
             .accessibilityLabel([task.key, task.title, word.isEmpty ? nil : word, ends.isEmpty ? nil : ends,
-                                 trailing.outOfReach ? trailing.reach : nil, status.label].compactMap(\.self).joined(separator: ", "))
+                                 trailing.outOfReach ? trailing.reach : nil, status.label, priority?.word].compactMap(\.self).joined(separator: ", "))
             // A long press stands in for resting the pointer on the Mac's row: the crew summary, with the row's moves
             // under it.
             .contextMenu { moves(task, lane: lane, controls: controls) } preview: {
@@ -519,7 +528,7 @@ struct PhoneTasks: View {
         Task {
             do {
                 let answer: PhoneAnswer = try await session.request(.pin, args: [task.id, task.pinnedAt == nil])
-                if !answer.ok { say(answer.text ?? PhoneMessages.phoneTaskChangeRefused()) }
+                if !answer.ok { say(answer.text ?? PhoneMessages.phoneTaskChangeRefused(computer: session.mac.name)) }
             } catch { say(error.localizedDescription) }
         }
     }
@@ -530,7 +539,7 @@ struct PhoneTasks: View {
         Task {
             do {
                 let answer: PhoneAnswer = try await session.request(.run, args: args)
-                if !answer.ok { say(answer.text ?? PhoneMessages.phoneTaskChangeRefused()) }
+                if !answer.ok { say(answer.text ?? PhoneMessages.phoneTaskChangeRefused(computer: session.mac.name)) }
             } catch { say(error.localizedDescription) }
         }
     }
@@ -591,7 +600,7 @@ struct PhoneTasks: View {
         Task {
             do {
                 let answer: PhoneAnswer = try await session.request(.run, args: [task.id, "show-card"])
-                if answer.ok, let card = try await session.readDetail(task.id).waitingCardId {
+                if answer.ok, let card = try await session.readDetail(task.id).waitingCardId ?? task.awayCardId {
                     messageContext.restoring = card; return
                 }
             } catch {}

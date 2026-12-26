@@ -1,6 +1,10 @@
-import { OPEN_EXTERNAL_URL_MAX } from "@shared/channels/shell";
 import type { ClosingLink } from "@shared/closingLinks";
-import { isSafeCardHref, trimTrailingUrlPunctuation, URL_IN_TEXT } from "@shared/linkify";
+import {
+  FRAME_LINK_HREF_MAX,
+  isSafeCardHref,
+  trimTrailingUrlPunctuation,
+  URL_IN_TEXT,
+} from "@shared/linkify";
 import { escapeCardText } from "./cardText";
 
 export function closingSentenceBody(sentence: string, links: ClosingLink[] = []): string {
@@ -44,7 +48,8 @@ export function closingSentenceBody(sentence: string, links: ClosingLink[] = [])
   const safe = occurrences
     .filter(
       (candidate) =>
-        candidate.url.length <= OPEN_EXTERNAL_URL_MAX &&
+        // The note is a card body: its frame drops a link message past this length.
+        candidate.url.length <= FRAME_LINK_HREF_MAX &&
         isSafeCardHref(candidate.url) &&
         counts[candidate.declaration] === 1 &&
         !occurrences.some(

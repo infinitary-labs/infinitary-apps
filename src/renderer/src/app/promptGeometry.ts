@@ -19,6 +19,8 @@ export const MATE_FRAME = 300;
  * reply's 20 px line.
  */
 export const LAST_TURN_ROUND = 22 + 2 + 20;
+/** The room between a round's own rows. */
+export const LAST_TURN_ROW_GAP = 2;
 /**
  * A press of a card's button, or a line typed under a card, on the strip
  * (INF-6337's plan): one 22 px row with the card's name and the bubble.
@@ -61,7 +63,7 @@ export const PROMPT_MIN_WIDTH = 328;
  * Whether the docked rails would leave the input narrower than
  * `PROMPT_MIN_WIDTH` in a page `windowWidth` wide, with `left` and `right`
  * the px the rails ask for (`--rail-docked-*`, 0 for a rail with no expanded
- * panel). Then they fold for it, as they do for a card (docs/renderer.md,
+ * panel, held panel or create slot). Then they fold for it, as they do for a card (docs/renderer.md,
  * "Docked rails and the input's room"). A larger Size makes the page
  * narrower, so it holds only above 100%: at 100% the smallest window leaves
  * exactly this width.

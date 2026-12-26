@@ -15,7 +15,8 @@ import { pathToFileURL } from "node:url";
 
 import { legacyJobName } from "./ci-job-names.mjs";
 import { type Run, testFlightBuilds } from "./phone-order.ts";
-import { type AppleRead, appleReader, EXTERNAL_TESTERS_HAVE_IT } from "./phone-release.ts";
+import { dealtPhoneJobs, passedPhoneRun, wholeDeal } from "./phone-release-passed.ts";
+import { type AppleRead, appleReader, BETA_REJECTED } from "./phone-release.ts";
 import { readPhoneReleaseArchive } from "./phone-release-archive.ts";
 import { PHONE_PARTS, phonePassName } from "./phone-test-plan.ts";
 
@@ -101,20 +102,20 @@ type Layer = { id: string; status: "pass" | "fail"; detail: string };
 type Job = { id: number; name: string; status: string; conclusion: string | null };
 
 /**
- * The build outside testers have had, and the phone check of the run that built it. A build's number is its release run's
- * number past the archived offset, then the attempt (scripts/phone-release.ts), and a release never reruns its upload,
- * so every build is attempt 1. Apple confirming it is `testFlightBuilds`' reading, the one the desktop's phone order
- * uses: the release run's availability job passed, or a later status check of that build did; the run's own end is not
- * read. Outside testers having it is that run's or a later status check's external testing job. The phone check is that run's first attempt: every dealt job
- * passed, and their logs show each sample pass ended with 0, so a deal that left the sample out never passes.
+ * The build Apple confirmed on TestFlight, and the phone check of the run that built it. A build's number is its release
+ * run's number past the archived offset, then the attempt (scripts/phone-release.ts), and a release never reruns its
+ * upload, so every build is attempt 1. Apple confirming it is `testFlightBuilds`' reading, the one the desktop's phone
+ * order uses: the release run's availability job passed, or a later status check of that build did; the run's own end is
+ * not read. App Review takes a build TestFlight's Beta App Review has not passed yet, so outside testers need not have it,
+ * but a build Beta App Review rejected is refused. The phone check is that run's first attempt, or, for a run that
+ * dealt no job because an earlier run had passed them on the same commit (scripts/phone-release-passed.ts), that
+ * earlier run: every dealt job passed, and their logs show each sample pass ended with 0, so a deal that left the sample
+ * out never passes.
  */
-/** Whether a line of the external testing job's log says outside testers have `build`: the job writes
- * `Infinitary <version> (<build>): <what it did> Review state: <words>.`, and a group's name sits quoted in the middle, so
- * only the line's start names the build and only its end is Apple's state. */
-export function externalState(line: string, build: string): boolean {
-  const text = line.replace(/^\S+Z /, "").trimEnd();
-  return text.startsWith("Infinitary ") && text.slice(text.indexOf(" ", 11)).startsWith(` (${build}): `)
-    && EXTERNAL_TESTERS_HAVE_IT.some((words) => text.endsWith(`. Review state: ${words}.`));
+/** Whether a line of the external testing job's log says Beta App Review rejected the job's build: each run names one
+ * build, and the refusal ends the line, after any group's quoted name. */
+export function betaRejected(line: string): boolean {
+  return line.replace(/^\S+Z /, "").trimEnd().endsWith(BETA_REJECTED);
 }
 
 export async function phoneCheckLayer(read: GitHubRead, readLog: ReadLog, repository: string, build: string, offset: number): Promise<Layer> {
@@ -125,6 +126,7 @@ export async function phoneCheckLayer(read: GitHubRead, readLog: ReadLog, reposi
   if (!Number.isInteger(runNumber) || runNumber < 1 || attempt !== 1 || extra !== undefined) return fail(`Build ${build} is not one the TestFlight workflow numbers`);
   let release: Run | undefined;
   const checks: Run[] = [];
+  const older: Run[] = [];
   for (let page = 1; !release && page <= 10; page++) {
     const answer = await read(`/repos/${repository}/actions/workflows/ios-release.yml/runs?event=workflow_dispatch&branch=main&per_page=100&page=${page}`);
     if (answer.status !== 200) return fail(`The TestFlight runs could not be read (${answer.status})`);
@@ -132,6 +134,7 @@ export async function phoneCheckLayer(read: GitHubRead, readLog: ReadLog, reposi
     // Newest first, so every status check of this build comes before the run that built it.
     checks.push(...runs.filter((run) => run.display_title.endsWith(`check build ${build}`)));
     release = runs.find((run) => run.run_number === runNumber && !/check build \d+\.\d+$/.test(run.display_title));
+    if (release) older.push(...runs.filter((run) => run.run_number < runNumber));
     if (runs.length < 100) break;
   }
   if (!release) return fail(`No TestFlight run on main built ${build}`);
@@ -144,40 +147,48 @@ export async function phoneCheckLayer(read: GitHubRead, readLog: ReadLog, reposi
   try { available = (await testFlightBuilds([...checks, release], latestJobs, offset)).some((each) => each.build === build); }
   catch (error) { return fail((error as Error).message); }
   if (!available) return fail(`Apple never confirmed build ${build} on TestFlight`);
-  // The build the App Store takes is one outside testers had: a run's external testing job, the release's or a later
-  // status check's, said Beta App Review approved it or testers have it (scripts/phone-release.ts, shareExternally).
-  let external = false;
+  // Beta App Review's rejection is the external testing job's failure, in the release run or a later status check.
   try {
     for (const run of [release, ...checks]) {
-      const job = (await latestJobs(run)).find((each) => legacyJobName(each.name) === "Add the build to external testing" && each.conclusion === "success");
+      const job = (await latestJobs(run)).find((each) => legacyJobName(each.name) === "Add the build to external testing");
       const log = job && (await readLog(job.id));
-      if (log?.split("\n").some((line) => externalState(line, build))) external = true;
+      if (log?.split("\n").some(betaRejected)) return fail(`Beta App Review rejected build ${build}`);
     }
   } catch (error) { return fail((error as Error).message); }
-  if (!external) return fail(`No TestFlight run shows outside testers had build ${build}: Beta App Review never approved it`);
   const first = await read(`/repos/${repository}/actions/runs/${release.id}/attempts/1/jobs?per_page=100`);
   if (first.status !== 200) return fail(`The TestFlight run's first attempt could not be read (${first.status})`);
   const jobs = first.body.jobs as Job[];
   if (jobs.find((job) => legacyJobName(job.name) === "Sign and upload")?.conclusion !== "success") return fail(`The TestFlight run's first attempt did not upload ${build}`);
-  const dealt = jobs.flatMap((job) => {
-    const deal = /^Phone checks \/ Phone checks \(job (\d+) of (\d+)/.exec(legacyJobName(job.name));
-    return deal ? [{ job, place: Number(deal[1]), of: Number(deal[2]) }] : [];
-  });
-  const of = dealt[0]?.of ?? 0;
-  const places = dealt.map((each) => (each.of === of ? each.place : 0)).sort((a, b) => a - b).join();
-  if (!of || places !== Array.from({ length: of }, (_, index) => index + 1).join())
-    return fail("The TestFlight run's first attempt does not hold every dealt phone check job");
+  let dealt = dealtPhoneJobs(jobs);
+  // The jobs whose logs may show the sample's passes.
+  let logged = dealt;
+  let checked = "its first attempt";
+  if (!dealt.length) {
+    try {
+      const earlier = await passedPhoneRun(older, latestJobs, release.head_sha);
+      if (earlier) {
+        dealt = dealtPhoneJobs(await latestJobs(earlier));
+        // A rerun job's log holds only what earlier attempts had not passed, so every attempt's log is read.
+        const every = await read(`/repos/${repository}/actions/runs/${earlier.id}/jobs?filter=all&per_page=100`);
+        if (every.status !== 200) return fail(`The jobs of TestFlight run ${earlier.id} could not be read (${every.status})`);
+        logged = dealtPhoneJobs(every.body.jobs as Job[]);
+        checked = `the phone check of run ${earlier.id} on the same commit`;
+      }
+    } catch (error) { return fail((error as Error).message); }
+  }
+  const of = wholeDeal(dealt);
+  if (!of) return fail("The TestFlight run's first attempt does not hold every dealt phone check job");
   const failed = dealt.filter((each) => each.job.conclusion !== "success");
   if (failed.length) return fail(`The phone check did not pass: ${failed.map((each) => each.job.name).join(", ")}`);
   const passed = new Set<string>();
-  for (const { job } of dealt) {
+  for (const { job } of logged) {
     const log = await readLog(job.id);
     if (log === undefined) return fail(`GitHub keeps no log of ${job.name}, so nothing shows the sample passed`);
     for (const pass of SAMPLE_PASSES) if (log.split("\n").some((line) => line.replace(/^\S+Z /, "").startsWith(`${pass}: ended with 0 after `))) passed.add(pass);
   }
   const missing = SAMPLE_PASSES.filter((pass) => !passed.has(pass));
   if (missing.length) return fail(`The phone check's logs show no passed ${missing.join(" or ")}`);
-  return { id, status: "pass", detail: `TestFlight run ${release.id} uploaded ${build}, outside testers had it, and its first attempt passed all ${of} phone check jobs, ${SAMPLE_PASSES.join(" and ")} among them` };
+  return { id, status: "pass", detail: `TestFlight run ${release.id} uploaded ${build}, Apple confirmed it on TestFlight, and ${checked} passed all ${of} phone check jobs, ${SAMPLE_PASSES.join(" and ")} among them` };
 }
 
 export async function pagesLayer(fetchPage: Fetch, pages: string[]): Promise<Layer> {

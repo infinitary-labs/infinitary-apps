@@ -1,9 +1,10 @@
-import { ENDED_CHIP_LABEL } from "@shared/endedCard";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
+import { useLayoutEffect, useRef } from "react";
 import { Badge, type BadgeTone } from "../core/Badge";
 import { ICON_BUTTON_SIZE } from "../core/IconButton";
 import { ModelChip } from "../core/ModelChip";
+import { useRestLabel } from "../core/restLabel";
 import { useCardFindField } from "./CardFind";
 import { CardCorner } from "./CardSize";
 
@@ -23,6 +24,11 @@ export type ResponseCardKind = "decision" | "note" | "attention" | "record" | "e
  */
 export type ResponseCardProps = {
   kind?: ResponseCardKind;
+  /**
+   * Whether the head draws the kind's chip; false for a view that is no card
+   * of any kind, such as the conversation (docs/composer.md "The conversation").
+   */
+  kindChip?: boolean;
   /** Host-owned record header on the same card surface. */
   chrome?: React.ReactNode;
   recordTaskId?: string;
@@ -48,8 +54,16 @@ export type ResponseCardProps = {
    * answer"). Never cut short and never a control.
    */
   quick?: boolean;
-  /** Mono metadata line: relative time, crewmate ref. */
-  meta?: string;
+  /**
+   * Someone else's pull request the card is about (docs/delivery-rigor.md,
+   * "Someone else's pull request"): a quiet outline chip after the Quick
+   * mark's place naming its author, a Tab stop whose rest words name the
+   * author and the host (design skill `components/cards/ResponseCard.prompt.md`,
+   * "Someone else's pull request"). Never cut short.
+   */
+  theirs?: { handle: string; host: string; request: "pull" | "merge" };
+  /** A short author label keeps its place like a task key; a task title may truncate. */
+  meta?: string | { author: string };
   /**
    * Where its task runs, for a card from a task on a computer that runs
    * work ("on Mac mini"): read right after the meta line, which gives way to
@@ -78,11 +92,22 @@ export type ResponseCardProps = {
    */
   comment?: React.ReactNode;
   /**
-   * Host chrome above the action row, the card's full width: a settle
-   * card's fact strip, in view however long the body is. The actions take
-   * the row under it.
+   * Host chrome after the field on its row: the footer's count and Decline,
+   * when beside the choices they would need a second row of buttons (design
+   * skill `components/cards/ResponseCard.prompt.md`, "Height").
+   */
+  commentEnd?: React.ReactNode;
+  /**
+   * Host chrome with the actions: a settle card's fact strip, in view
+   * however long the body is. It starts the buttons' row when all of it fits
+   * there, and otherwise takes the card's full width above them.
    */
   facts?: React.ReactNode;
+  /**
+   * The width in px `facts` takes on one line, measured where it is drawn;
+   * none while that is not known, or when it needs more than one line.
+   */
+  factsLine?: number | undefined;
   /**
    * Host chrome at the top right of the card's reading area, level with the
    * title's top and flush with its content edge: a merge card's risk chart
@@ -98,6 +123,12 @@ export type ResponseCardProps = {
    * its browser's page leaves with the page instead (docs/task-browser.md).
    */
   corner?: boolean;
+  /**
+   * The card's Point at, first in the head's corner before find (design
+   * skill `components/cards/ResponseCard.prompt.md`, "Point at"); alone at
+   * the head's top right where the head draws no corner.
+   */
+  pointAt?: React.ReactNode;
   children?: React.ReactNode;
   width?: number | string;
   minHeight?: number;
@@ -181,7 +212,12 @@ const cardKinds: Record<ResponseCardKind, { readonly label: string; tone: BadgeT
     tone: "neutral",
   },
   /** Its author ended it; nothing on it waits (INF-3071). */
-  ended: { label: ENDED_CHIP_LABEL, tone: "neutral" },
+  ended: {
+    get label() {
+      return m.uiCardKindEnded();
+    },
+    tone: "neutral",
+  },
 };
 
 /** The chip a card's head draws for its kind; the card list's rows draw the same one. */
@@ -232,6 +268,7 @@ const beforeChip: React.CSSProperties = { marginInlineEnd: `calc(${HEAD_GAP}px -
 
 export function ResponseCard({
   kind = "note",
+  kindChip = true,
   chrome,
   recordTaskId,
   title,
@@ -239,16 +276,20 @@ export function ResponseCard({
   taskKey,
   reviewFinding,
   quick,
-  meta,
+  theirs,
+  meta: metadata,
   place,
   model,
   actions,
   attachment,
   comment,
+  commentEnd,
   facts,
+  factsLine,
   aside,
   closeRef,
   corner = true,
+  pointAt,
   children,
   width = 560,
   minHeight = 340,
@@ -263,12 +304,15 @@ export function ResponseCard({
   bodyStyle,
   bodyRef,
 }: ResponseCardProps) {
+  const meta = typeof metadata === "object" ? metadata.author : metadata;
   const k = cardKinds[kind] || cardKinds.note;
   // While the find field is open it stands where the meta line, the task's
   // key and the model chip were, so nothing under the head moves.
   const findField = useCardFindField();
   // The title and the revised line give way to the chrome beside them.
   const asideRoom = aside ? `calc(20px + ${aside.width}px + var(--space-4))` : "20px";
+  const middleRef = useRef<HTMLDivElement>(null);
+  useScrolledUnder(middleRef);
   return (
     <section
       data-response-card=""
@@ -329,7 +373,7 @@ export function ResponseCard({
                   minWidth: 0,
                 }}
               >
-                {corner && (
+                {(corner || pointAt) && (
                   // As tall as the corner's buttons, so the chips stay level
                   // with them on the first line however many lines follow.
                   <span
@@ -337,9 +381,11 @@ export function ResponseCard({
                     style={{ height: ICON_BUTTON_SIZE, marginInlineEnd: -HEAD_GAP }}
                   />
                 )}
-                <Badge tone={k.tone} dot style={{ flexShrink: 0 }}>
-                  {k.label}
-                </Badge>
+                {kindChip && (
+                  <Badge tone={k.tone} dot style={{ flexShrink: 0 }}>
+                    {k.label}
+                  </Badge>
+                )}
                 {reviewFinding && (
                   <Badge tone="warn" style={{ flexShrink: 0 }}>
                     {m.cardReviewFinding()}
@@ -350,6 +396,7 @@ export function ResponseCard({
                     <Badge tone="outline">{m.cardQuickAnswer()}</Badge>
                   </span>
                 )}
+                {theirs && <TheirsChip theirs={theirs} />}
                 {headExtra}
                 {findField ? (
                   <span style={{ display: "flex", alignItems: "center", minWidth: 0, flex: 1 }}>
@@ -411,9 +458,7 @@ export function ResponseCard({
                             <span
                               data-card-meta=""
                               style={{
-                                // Asks for no room and grows to its words: the
-                                // line breaks on what the rest needs.
-                                width: 0,
+                                width: typeof metadata === "object" ? "max-content" : 0,
                                 flexGrow: 1,
                                 maxWidth: "max-content",
                                 overflow: "hidden",
@@ -446,7 +491,15 @@ export function ResponseCard({
                   )
                 )}
               </div>
-              {corner && <CardCorner buttonRef={closeRef} />}
+              {corner ? (
+                <CardCorner buttonRef={closeRef} lead={pointAt} />
+              ) : (
+                pointAt && (
+                  <span style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}>
+                    {pointAt}
+                  </span>
+                )
+              )}
             </div>
           ))}
       <div
@@ -457,6 +510,7 @@ export function ResponseCard({
         // reversed column starts this scroller at its end; `order` keeps the
         // title on top and the reading order as written.
         data-card-middle=""
+        ref={middleRef}
         style={{
           flex: 1,
           // Beside the card's field the middle keeps a floor, so in a short
@@ -545,15 +599,25 @@ export function ResponseCard({
         <div
           ref={bodyRef}
           data-card-body=""
+          // Its top edge fades while it is scrolled (design/styles.css).
+          onScroll={(event) =>
+            event.currentTarget.toggleAttribute(
+              "data-card-scrolled",
+              event.currentTarget.scrollTop > 0,
+            )
+          }
           style={{
             flex: 1,
             minHeight: 0,
+            // The air above the body sits outside its scroller, so a scrolled
+            // line stops under the line above it instead of flush against it.
+            marginTop: 12,
             // Keep the frame's width independent of overflow: a scrollbar that
             // takes width shrinks fluid content, whose height report can remove
             // that same scrollbar and start an endless resize feedback loop.
             overflowY: "auto",
             scrollbarGutter: "stable",
-            padding: "12px 20px 18px",
+            padding: "0 20px 12px",
             fontSize: "var(--text-base)",
             color: "var(--fg-2)",
             lineHeight: "var(--leading-body)",
@@ -591,15 +655,22 @@ export function ResponseCard({
             padding: "var(--space-3) 16px",
           }}
         >
-          {comment}
+          {/* One tree whether or not `commentEnd` stands beside the field, so
+              a lift never remounts the field and loses its caret. */}
+          <div
+            style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", minWidth: 0 }}
+          >
+            <div style={{ flex: 1, minWidth: 0 }}>{comment}</div>
+            {commentEnd}
+          </div>
         </div>
       )}
       {!bare && (actions || facts) && (
         <div
           // The card's buttons: one of the shown card's places a key goes to
-          // (docs/keyboard.md, "Cards and frames"). Its fact strip takes the
-          // row above them, and stays here alone while the buttons stand
-          // under an open thread's field.
+          // (docs/keyboard.md, "Cards and frames"). Its fact strip stands
+          // with them, and stays here alone while the buttons stand under an
+          // open thread's field.
           data-card-actions={actions ? "" : undefined}
           style={{
             display: "flex",
@@ -617,14 +688,103 @@ export function ResponseCard({
           }}
         >
           {facts && (
-            <div data-card-facts="" style={{ flex: "0 0 100%", minWidth: 0 }}>
+            <div
+              data-card-facts=""
+              // The row breaks after the facts unless their one line and every
+              // button fit on it, so the browser's own layout decides. Alone on
+              // a line they fill it; beside the buttons they keep their width,
+              // and the buttons' far larger share takes what is left.
+              style={{
+                flex: `1 0 ${factsLine === undefined ? "100%" : `${factsLine}px`}`,
+                maxWidth: "100%",
+                minWidth: 0,
+              }}
+            >
               {facts}
             </div>
           )}
-          {actions}
+          {/* One tree with or without facts, so none of the buttons remounts under a press. */}
+          <div
+            data-card-buttons=""
+            style={
+              facts && actions
+                ? {
+                    display: "flex",
+                    flex: "9999 1 auto",
+                    flexWrap: "wrap",
+                    justifyContent: "flex-end",
+                    alignItems: "center",
+                    gap: "var(--space-2)",
+                    minWidth: 0,
+                    maxWidth: "100%",
+                  }
+                : { display: "contents" }
+            }
+          >
+            {actions}
+          </div>
         </div>
       )}
       {!bare && footer && <div style={{ padding: "0 16px 16px", flexShrink: 0 }}>{footer}</div>}
     </section>
+  );
+}
+
+/**
+ * Marks the middle while its title has scrolled up under the head, so its
+ * top edge fades there (design/styles.css). The middle is a reversed column:
+ * its scroll position counts up from its end, so what is hidden above is
+ * what scrolling up would still show. Its size and its contents' sizes
+ * change that as much as a scroll does.
+ */
+function useScrolledUnder(ref: React.RefObject<HTMLDivElement | null>) {
+  useLayoutEffect(() => {
+    const middle = ref.current;
+    if (!middle) return;
+    const mark = () =>
+      middle.toggleAttribute(
+        "data-card-scrolled",
+        middle.scrollHeight - middle.clientHeight + middle.scrollTop > 1,
+      );
+    mark();
+    const observer = new ResizeObserver(mark);
+    observer.observe(middle);
+    for (const child of middle.children) observer.observe(child);
+    middle.addEventListener("scroll", mark, { passive: true });
+    return () => {
+      observer.disconnect();
+      middle.removeEventListener("scroll", mark);
+    };
+  });
+}
+
+/**
+ * Whose pull request the card is about, when it is not the captain's own: a
+ * Tab stop of its own whose focus shows the same rest words as the pointer's
+ * rest, the author and host (docs/keyboard.md, "Facts shown on rest").
+ */
+function TheirsChip({
+  theirs,
+}: {
+  theirs: { handle: string; host: string; request: "pull" | "merge" };
+}) {
+  const name =
+    theirs.request === "merge"
+      ? m.cardTheirMergeRequest({ handle: theirs.handle })
+      : m.cardTheirPullRequest({ handle: theirs.handle });
+  const words = m.cardTheirRest({ handle: theirs.handle, host: theirs.host });
+  const rest = useRestLabel(words, { fact: true });
+  return (
+    <span
+      {...rest}
+      data-card-theirs=""
+      role="note"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: its rest words are the stop's content
+      tabIndex={0}
+      aria-label={`${name}. ${words}`}
+      style={{ display: "inline-flex", flexShrink: 0, borderRadius: "var(--radius-s)" }}
+    >
+      <Badge tone="outline">{name}</Badge>
+    </span>
   );
 }

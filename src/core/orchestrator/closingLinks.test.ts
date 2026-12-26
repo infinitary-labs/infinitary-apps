@@ -1,5 +1,5 @@
-import { shellChannels } from "@shared/channels/shell";
 import { closingLinksOf } from "@shared/closingLinks";
+import { FRAME_BRIDGE_VERSION, frameMessageSchema } from "@shared/plugins/bridge";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { describe, expect, it } from "vitest";
 import { closingNoteFrameCases } from "../../../tests/helpers/closingNoteFrameFixture";
@@ -114,14 +114,15 @@ describe("closing note references", () => {
       ).toEqual(expected);
     }
   });
-  it("leaves destinations the external opener cannot accept plain", () => {
-    const request = shellChannels["inf:app:open-external"].request;
+  it("leaves destinations the card frame's link message cannot carry plain", () => {
+    const carries = (href: string) =>
+      frameMessageSchema.safeParse({ fm: FRAME_BRIDGE_VERSION, type: "link", href }).success;
     const prefix = "https://example.com/";
     let allowed = prefix;
-    while (request.safeParse([`${allowed}a`]).success) allowed += "a";
+    while (carries(`${allowed}a`)) allowed += "a";
     const rejected = `${allowed}a`;
-    expect(request.safeParse([allowed]).success).toBe(true);
-    expect(request.safeParse([rejected]).success).toBe(false);
+    expect(carries(allowed)).toBe(true);
+    expect(carries(rejected)).toBe(false);
     const anchorsFor = (url: string) => {
       const doc = parseDocument(
         closingSentenceBody("Read the report.", [{ label: "report", url }]),

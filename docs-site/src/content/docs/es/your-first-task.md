@@ -1,5 +1,4 @@
 ---
-source: fa28d7c2fb4a5011
 title: Tu primera tarea
 description: Un recorrido por una tarea, desde escribir lo que quieres hasta fusionar el cambio.
 ---
@@ -32,6 +31,8 @@ Cada pedido tiene un registro en Tareas, a la derecha de la ventana.
 
 El tripulante trabaja en su propia copia de trabajo de tu proyecto, así que tus propios archivos se quedan como están.
 Mientras trabaja, orbita alrededor de tu primer oficial en el centro de la ventana.
+Con más de 48 tripulantes, sus dos órbitas se despliegan en una galaxia que gira despacio.
+Con más de 96, la galaxia se convierte en una red de puntos de luz que gira despacio, donde cada tripulante se une a sus vecinos más cercanos del mismo proyecto.
 En Actividad, a la izquierda, aparecen frases cortas sobre lo que está haciendo.
 
 No necesitas mirar.
@@ -62,15 +63,19 @@ Consulta [Tarjetas y decisiones](/es/cards-and-decisions/) para saber más sobre
 Lee la tarjeta y luego elige:
 
 - **Fusionar la solicitud de incorporación de cambios** fusiona el cambio donde se aloja tu proyecto.
-  Para un proyecto que se guarda en esta computadora, el botón dice **Fusionar la rama**.
+  Para un proyecto que se guarda solo en la computadora donde vive tu primer oficial, el botón dice **Fusionar la rama**.
 - **Revisar con cuidado**, en una solicitud de incorporación de cambios, pide primero una revisión independiente.
   Cuando la revisión se supera, vuelve una nueva tarjeta de fusión.
-- **Descartar** abandona el trabajo.
+- **Descartar** pide confirmación antes de terminar la tarea sin fusionar los cambios.
+  Tu trabajo queda guardado.
 
 Si las comprobaciones todavía están en curso, el botón dice **Fusionar cuando se superen las comprobaciones**.
 Haz clic en él, e Infinitary fusiona en cuanto se superen.
 Si las comprobaciones fallaron, el botón dice **Fusionar tras corregir los errores**.
 Haz clic en él, e Infinitary fusiona cuando los errores estén corregidos y se superen las comprobaciones.
+
+Si el cambio va a entrar en un lote, **Fusionar de todos modos** te permite aceptar las comprobaciones fallidas que aparecen en la tarjeta solo para esa versión de la rama.
+El lote sigue ejecutando sus propias comprobaciones.
 
 Para pedir un cambio en su lugar, escribe en el campo de la tarjeta, que dice «¿algo que agregar?», y presiona **Conversar**.
 El tripulante responde en un hilo junto a la tarjeta, y actualiza la tarjeta cuando ha terminado.

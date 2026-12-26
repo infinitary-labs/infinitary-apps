@@ -1,9 +1,10 @@
-import { type CardAction, opensSettings, takesTaskBrowser } from "@shared/cards";
+import { needsOwnSettings, opensSettings, takesTaskBrowser } from "@shared/cardShellClicks";
+import type { CardAction } from "@shared/cards";
 import type { ComposerNotice } from "@shared/composer";
 import type { JoinOutcome, ThisMac } from "@shared/devices";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { COMPUTER, HERE } from "../../../shared/deviceNames";
+import { HERE } from "../../../shared/deviceNames";
 
 /**
  * The words an app controlling Firstmate on another Mac says (design skill
@@ -48,6 +49,21 @@ export function changesOff(thisMac: ThisMac | null): boolean {
 }
 
 /**
+ * Whether the window's link to the first mate came back between two
+ * readings of `thisMac`: a welcome after a drop on either kind of window
+ * (`linkBack` rose, however short the drop, so a view can stay in reach
+ * throughout), or a view's first mate coming back in reach. What the
+ * window asked only once is asked again on each (docs/view.md).
+ */
+export function linkCameBack(before: ThisMac | null, now: ThisMac | null): boolean {
+  if (!now) return false;
+  if (before?.role === now.role && (now.linkBack ?? 0) > (before.linkBack ?? 0)) return true;
+  return (
+    isView(now) && now.contact === "in-reach" && !(isView(before) && before.contact === "in-reach")
+  );
+}
+
+/**
  * Whether this Mac's plain-text messages still go to the first mate while
  * changes are off: in reach, too far apart, and the first mate there hears
  * them while reading only (`messagesWhileReading`, docs/view.md "Read only").
@@ -68,7 +84,7 @@ export function changesOffWords(mac: ViewMac): string {
   return m.shellCardSearchWaitForComputer({ mac: mac.name });
 }
 
-/** What this app says of an act only the first mate's own computer's Settings has. */
+/** Where to choose when a pairing cannot show this Settings control in the viewing window. */
 export function fromHomeWords(mac: ViewMac): string {
   return m.viewFromHomeOnly({ mac: mac.name });
 }
@@ -139,13 +155,11 @@ export function browserWaitsForUpdate(thisMac: ThisMac | null): thisMac is ViewM
  * sent, and the card stays on both computers. Null for every other button.
  */
 export function doneThereWords(mac: ViewMac, action: Pick<CardAction, "effect">): string | null {
-  // An act Settings shows only on the first mate's own computer: moving it,
-  // keeping a copy, keeping one of two (docs/view.md). Its Secrets open here
-  // once the first mate there answers them from a view.
   if (
-    action.effect?.kind === "open" &&
-    action.effect.fromHome &&
-    !(action.effect.section === "secrets" && !mac.secretsNeedUpdateThere)
+    needsOwnSettings(action.effect, {
+      move: mac.moveFromView === true,
+      secrets: !mac.secretsNeedUpdateThere,
+    })
   )
     return fromHomeWords(mac);
   if (
@@ -233,11 +247,12 @@ export function sinceWhen(at: number, now: number): string {
 }
 
 /**
- * The top line's parts: the dot, the words before the name, the name, what
- * follows it - "· live", "· catching up on what was missed", "· catching
- * up, reading everything again", "· read only" while the Firstmates are too
+ * The top line's parts: the dot, the name, what follows it while this
+ * window is not simply live - "· catching up" while missed changes arrive
+ * or it reads everything again, "· read only" while the Firstmates are too
  * far apart, or "is out of reach · since" - and the time, in mono, that
- * names the day when it was not today.
+ * names the day when it was not today. Live says nothing more than its `ok`
+ * dot, whose words say this window controls that computer.
  */
 export function topLine(
   mac: ViewMac,
@@ -245,17 +260,23 @@ export function topLine(
   now: number = Date.now(),
 ): {
   tone: "ok" | "warn" | "ring";
-  lead: string;
   name: string;
   tail: string | null;
   when: string | null;
   freshness: Freshness;
 } {
   const freshness = freshnessOf(mac, catchUp);
+  if (freshness === "out-of-reach" && mac.controlOff)
+    return {
+      tone: "warn",
+      name: mac.name,
+      tail: m.viewLineControlOff(),
+      when: null,
+      freshness,
+    };
   if (freshness === "out-of-reach")
     return {
       tone: "warn",
-      lead: "",
       name: mac.name,
       tail:
         mac.heardAt === null
@@ -266,17 +287,12 @@ export function topLine(
     };
   const tail =
     freshness === "catching-up"
-      ? catchUp === "reload"
-        ? m.devicesRemoteLineReadingAgain()
-        : m.devicesRemoteLineCatchingUp()
+      ? m.devicesRemoteLineCatchingUp()
       : mac.readOnly
         ? m.devicesRemoteLineReadOnly()
-        : freshness === "live"
-          ? m.devicesRemoteLineLive()
-          : null;
+        : null;
   return {
     tone: freshness === "live" ? (mac.readOnly ? "warn" : "ok") : "ring",
-    lead: m.devicesRemoteLineControlling(),
     name: mac.name,
     tail,
     when: null,
@@ -286,6 +302,8 @@ export function topLine(
 
 /** The one line under the top bar that says why changes are off, or null while they are on. */
 export function pillWords(mac: ViewMac): string | null {
+  // Refused because its Can control your first mate is off (docs/devices.md, "What a computer can do").
+  if (mac.controlOff) return m.viewPillControlOff({ name: mac.name });
   if (mac.contact === "lost")
     return `Changes are off until ${mac.name} is back. It may be asleep, or on another network.`;
   if (mac.contact === "closed")
@@ -309,41 +327,46 @@ export function backWords(mac: ViewMac): string {
 /** The line under the first launch's chips after this app stopped controlling a Mac. */
 export function leftLine(left: NonNullable<Extract<ThisMac, { role: "home" }>["left"]>): string {
   return left.reason === "left"
-    ? `${HERE.This} left ${left.name}.`
-    : `${left.name} removed ${HERE.this}. Paste a new link to come back.`;
+    ? m.devicesJoinLeftHere({ name: left.name })
+    : m.devicesJoinRemovedHere({ name: left.name });
 }
 
-/** The question before joining, either side of the address the link names. */
-export const JOIN_CONFIRM_WORDS = {
-  before: `Your first mate stays on the ${COMPUTER.one} at`,
-  after: ". Control it from here?",
-  orPrivate: ", or on your private network",
-};
+/** The question before joining, which names the address the link names. */
+export function joinConfirmWords(address: string, alsoPrivate: boolean): string {
+  return alsoPrivate
+    ? m.devicesJoinConfirmStaysPrivate({ address })
+    : m.devicesJoinConfirmStays({ address });
+}
 
-/** The confirm question's line for a link that adds a Mac that also runs work. */
-export const JOIN_RUNS_WORK = "It can also run work you give it, with sign-ins of its own.";
+/** The confirm question's line for a link that adds a Mac that also takes work. */
+export function joinRunsWorkWords(): string {
+  return m.devicesJoinRunsWork();
+}
 
 export function joinRefusalWords(
   refused: Exclude<JoinOutcome, { ok: true }>["refused"],
   address: string | null,
 ): string {
-  const at = address ?? "that address";
   switch (refused) {
     case "not-a-link":
-      return `That is not a link from Infinitary. Copy it again on your other ${COMPUTER.one}.`;
+      return m.devicesJoinRefusedNotALink();
     case "kind":
-      return `That link is for another user on your other ${COMPUTER.one}. Make a link for ${HERE.this} there.`;
+      return m.devicesJoinRefusedKind();
     case "used":
-      return `That link was used already. Make a new one on your other ${COMPUTER.one}.`;
+      return m.devicesJoinRefusedUsed();
     case "expired":
-      return `That link expired. A link lasts ten minutes; make a new one on your other ${COMPUTER.one}.`;
+      return m.devicesJoinRefusedExpired();
     case "unknown":
-      return `That link no longer works. Make a new one on your other ${COMPUTER.one}.`;
+      return m.devicesJoinRefusedUnknown();
     case "unreachable":
-      return `Could not reach ${at}. Both ${COMPUTER.many} need the same network, or the same private network.`;
+      return address === null
+        ? m.devicesJoinRefusedUnreachableThere()
+        : m.devicesJoinRefusedUnreachable({ address });
     case "not-that-mac":
-      return `Something answered at ${at}, but not the ${COMPUTER.one} that made this link. Nothing was sent to it.`;
+      return address === null
+        ? m.devicesJoinRefusedNotThatMacThere()
+        : m.devicesJoinRefusedNotThatMac({ address });
     default:
-      return `${HERE.This} could not join. Make a new link on your other ${COMPUTER.one} and try again.`;
+      return m.devicesJoinRefusedOther();
   }
 }

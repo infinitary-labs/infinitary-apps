@@ -1,15 +1,17 @@
-import { type ChildProcess, spawn } from "node:child_process";
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createServer, type Server, type Socket } from "node:net";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ResourceObservation } from "@shared/resources";
 import { build } from "vite";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { verifyPowerShellTaskCommands } from "../../../tests/windows/powershellAxiCheck";
 import { AxiChannel } from "../axi/channel";
 import { withCrewShell } from "../claude/claudeCrewShell";
 import { hostEnv } from "../hostEnv";
@@ -17,11 +19,16 @@ import { JobManager } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { endHolder, findFolderHolders } from "./folderHolders";
-import { JOURNAL_FILE, LoadLine } from "./loadLine";
+import { LoadLine } from "./loadLine";
 import { loopbackCaller } from "./loopbackCaller";
 import { descendsFrom, readProcesses } from "./processResources";
 import { ShellGroups } from "./shellGroups";
-import { readWindowsLoopbackOwners, WindowsJobs, windowsJobs } from "./windowsProcesses";
+import {
+  readWindowsImages,
+  readWindowsLoopbackOwners,
+  WindowsJobs,
+  windowsJobs,
+} from "./windowsProcesses";
 import { readWorkingFolders } from "./workingFolders";
 
 // Each case starts two or three Node programs and reads the table a few times.
@@ -126,17 +133,20 @@ setInterval(()=>{},1000);
  * A stand-in for the app, built the way the app builds its code (one file,
  * its imports inlined, the native koffi left to Node): it runs the command
  * its first argument names in the folder its second names through the real
- * JobManager, prints the outcome and exits.
+ * JobManager, writes the outcome to the file its third names and exits. The
+ * outcome goes to a file because the app's own modules log to its output,
+ * such as the `[host-env]` line the search path's reading leaves.
  */
 async function bundleStandInApp(dir: string): Promise<string> {
   const root = resolve(__dirname, "../../..");
   const entry = join(dir, "standInApp.ts");
   writeFileSync(
     entry,
-    `import { JobManager } from ${JSON.stringify(resolve(__dirname, "../jobs/jobManager.ts"))};
+    `import { writeFileSync } from "node:fs";
+import { JobManager } from ${JSON.stringify(resolve(__dirname, "../jobs/jobManager.ts"))};
 const jobs = new JobManager({ onExit: () => {} });
 const outcome = await jobs.run({ ownerId: "task", command: process.argv[2] ?? "", cwd: process.argv[3] ?? "." });
-console.log(JSON.stringify(outcome));
+writeFileSync(process.argv[4] ?? "", JSON.stringify(outcome));
 process.exit(0);
 `,
   );
@@ -189,6 +199,15 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     expect(row?.cpuMs).toBeGreaterThanOrEqual(usedMs ?? Number.POSITIVE_INFINITY);
     expect(row?.residentBytes).toBeGreaterThan(0);
     expect(rows?.find((candidate) => candidate.pid === process.pid)).toBeDefined();
+  });
+
+  it("names each program by its image from the same table, so the WSL 2 machine can be found (#698)", () => {
+    // Each name's pointer lands in the table's own buffer; a wrong offset or base names nothing.
+    const images = readWindowsImages();
+    const own = images?.find((row) => row.pid === process.pid);
+    console.info("Windows image row", JSON.stringify({ count: images?.length, own }));
+    expect(own?.name.toLowerCase()).toBe(basename(process.execPath).toLowerCase());
+    expect(own?.residentBytes).toBeGreaterThan(0);
   });
 
   it("reads a parent that ended as no parent, so its old number names nothing", async () => {
@@ -264,6 +283,44 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       process.kill(grandchild);
     }
     await expect.poll(() => windowsJobs.exists(leader)).toBe(false);
+  });
+
+  it("ends every program in a job, one its ended leader started included", async () => {
+    // #716: the Antigravity allowance read's program leaves the tool servers
+    // it started running after it exits, and ending its job ends them.
+    const { child, first } = start(
+      `process.stdin.once('data',()=>{const c=require('node:child_process').spawn(process.execPath,['-e','setInterval(()=>{},1000)'],{detached:true,stdio:'ignore',windowsHide:true});console.log(c.pid);c.unref();process.exit(0)});console.log('ready')`,
+    );
+    expect(await first).toBe("ready");
+    const leader = child.pid ?? 0;
+    const jobs = new WindowsJobs();
+    const started = jobs.lead(leader) ?? "";
+    expect(started).toMatch(/^win:\d+$/);
+    const leftover = new Promise<number>((resolve) =>
+      child.stdout?.on("data", (chunk) => {
+        const pid = Number(chunk.toString().trim());
+        if (pid > 0) resolve(pid);
+      }),
+    );
+    child.stdin?.write("go\n");
+    const grandchild = await leftover;
+    await once(child, "exit");
+    try {
+      expect(alive(grandchild)).toBe(true);
+      // Windows may give the leader's number to another program: a job kept
+      // under it for another birth is another owner's, and stays.
+      expect(jobs.end(leader, "win:1")).toBe(false);
+      expect(alive(grandchild)).toBe(true);
+      expect(jobs.exists(leader)).toBe(true);
+
+      expect(jobs.end(leader, started)).toBe(true);
+
+      await expect.poll(() => alive(grandchild)).toBe(false);
+      expect(jobs.exists(leader)).toBe(false);
+      expect(jobs.end(leader, started)).toBe(false);
+    } finally {
+      if (alive(grandchild)) process.kill(grandchild);
+    }
   });
 
   it("refuses the crew a program its Git Bash shell left running after the shell ended", async () => {
@@ -396,7 +453,8 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     const node = process.execPath.replace(/\\/g, "/");
     const at = (name: string) => join(dir, name).replace(/\\/g, "/");
     const command = `"${node}" "${at("probe.js")}" "${at("left.json")}" > /dev/null 2>&1 & echo started`;
-    const child = spawn(process.execPath, [app, command, dir], {
+    const outcomeFile = join(dir, "outcome.json");
+    const child = spawn(process.execPath, [app, command, dir, outcomeFile], {
       env: hostEnv(),
       stdio: ["ignore", "pipe", "inherit"],
       windowsHide: true,
@@ -407,7 +465,9 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       output += chunk.toString();
     });
     const [code] = await once(child, "exit");
-    expect({ code, outcome: JSON.parse(output.trim() || "null") }).toMatchObject({
+    console.info("The stand-in app's log", output.trim());
+    const outcome = existsSync(outcomeFile) ? JSON.parse(readFileSync(outcomeFile, "utf8")) : null;
+    expect({ code, outcome }).toMatchObject({
       code: 0,
       outcome: { kind: "done", exitCode: 0, output: "started" },
     });
@@ -447,8 +507,12 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
       reading.status === "checked" ? reading.holders.find((row) => row.pid === pid) : undefined;
     expect(holder?.name.toLowerCase()).toBe("node.exe");
     if (!holder) return;
+    // endHolder waits until the table no longer lists the program, by which
+    // time the child's exit has usually been reported already; a listener
+    // added after that would wait forever.
+    const exited = once(child, "exit");
     expect((await endHolder(holder, { graceMs: 2_000 })).outcome).toBe("ended");
-    await once(child, "exit");
+    await exited;
   });
 });
 
@@ -467,13 +531,8 @@ const reading: ResourceObservation = {
   },
 };
 
-function journalEvents(dir: string): string[] {
-  const file = join(dir, JOURNAL_FILE);
-  if (!existsSync(file)) return [];
-  return readFileSync(file, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .map((entry) => (JSON.parse(entry) as { event: string }).event);
+async function journalEvents(dir: string): Promise<string[]> {
+  return (await readLoadJournal(dir)).map((entry) => entry.event);
 }
 
 describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
@@ -559,10 +618,145 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
         expect(leader?.group).toBe(leader?.pid);
         // A reading while the program runs finds its leader alive: the run has not ended.
         line.observe(reading, await readProcesses());
-        expect(journalEvents(dir)).not.toContain("exited");
+        expect(await journalEvents(dir)).not.toContain("exited");
         child.stdin?.end("finish\n");
         expect(await ended).toBe(7);
+        // INF-10486 part run-peak-line: the wrapper's last line names the peak of the one
+        // reading above, as the run's release entry writes it, after the program's output.
+        const release = (await readLoadJournal(dir)).find((entry) => entry.event === "release");
+        expect(release?.readings).toBe(1);
+        // The exit can come before the wrapper's last output arrives.
+        await expect
+          .poll(() => errors)
+          .toMatch(
+            new RegExp(
+              `peak memory ${Math.ceil((release?.peakBytes ?? 0) / 1024 ** 2)} MiB measured of 1024 MiB declared \\(summed resident memory of the run's processes, highest of 1 reading, one every 2 seconds\\)\\n$`,
+            ),
+          );
         await expect.poll(() => line.snapshot().runs, { timeout: 30_000 }).toEqual([]);
+      } finally {
+        clearInterval(fresh);
+        child.stdin?.end("finish\n");
+        channel.close();
+        line.dispose();
+        await ended;
+      }
+    },
+  );
+
+  // #1979: Windows sends no launch receipt, so a run's whole processor declaration
+  // stayed charged while it ran and a run beside it waited for room it had. With the
+  // reading above, 80 percent of 7.7 idle processors is 6.16: a 5-processor run fits
+  // beside a 2-processor one only once the first one's start is covered.
+  it.each(payloads)(
+    "saves $kind's launch from the line's table, and a later reading lets a run beside it start",
+    async ({ file, text, command }) => {
+      const bash = windowsBash();
+      expect(bash).toBeDefined();
+      const dir = scratchDir("infinitary-windows-launch-");
+      const stateFile = join(dir, "load.json");
+      const line = new LoadLine({ stateFile });
+      line.observe(reading, null);
+      // Fresh readings with no table, as above, until the program has started.
+      const fresh = setInterval(() => line.observe(reading, null), 1_000);
+      const channel = await AxiChannel.open({
+        spawner: forkChildProcess(await bundleAxiProcess()),
+        binDir: AXI_BIN,
+        version: "9.9.9-test",
+        keysDir: join(dir, "keys"),
+      });
+      const shell = channel.grant("heavy", { load: line.forTask("heavy") });
+      const launcher = join(AXI_BIN, "infinitary-load-axi").replace(/\\/g, "/");
+      const program = join(dir, file).replace(/\\/g, "/");
+      writeFileSync(program, text);
+      const child = spawn(
+        bash ?? "bash",
+        [launcher, "run", "--processors", "2", "--memory-mib", "1024", "--", ...command(program)],
+        { cwd: dir, env: hostEnv(shell.env), stdio: ["pipe", "pipe", "pipe"], windowsHide: true },
+      );
+      children.push(child);
+      let output = "";
+      let errors = "";
+      child.stdout?.on("data", (chunk) => {
+        output += chunk.toString();
+      });
+      child.stderr?.on("data", (chunk) => {
+        errors += chunk.toString();
+      });
+      const ended = once(child, "exit").then(([code]) => code as number | null);
+      try {
+        await expect
+          .poll(() => output, { timeout: 30_000 })
+          .toMatch(/^\d+\s*$/)
+          .catch((error: unknown) => {
+            throw new Error(`the run printed nothing; it said: ${errors}`, { cause: error });
+          });
+        clearInterval(fresh);
+        const payload = Number(output.trim());
+        // A program the line makes lead a job of its own, as a second wrapper's leader.
+        const beside = start(`console.log(process.pid);${HOLD}`);
+        await beside.first;
+        const besidePid = beside.child.pid ?? 0;
+        const claim = () =>
+          line
+            .forTask("beside")
+            .claim({ pid: besidePid, demand: { cpu: 5, memoryBytes: 1024 ** 3 } });
+        expect((await claim()).state).toBe("waiting");
+        let sequence = 1;
+        let from = performance.now();
+        // Each reading starts where the last one ended, and reads its table after, as
+        // the sampler's do.
+        const sample = async () => {
+          await new Promise((done) => setTimeout(done, 300));
+          const end = performance.now();
+          const rows = await readProcesses();
+          const window = { epoch: reading.epoch, start: from, end };
+          line.observe(
+            { ...reading, sequence: ++sequence, sampleMs: end - from },
+            rows,
+            from,
+            undefined,
+            window,
+          );
+          from = end;
+          return rows ?? [];
+        };
+        const rows = await sample();
+        const [held] = JSON.parse(readFileSync(stateFile, "utf8")) as Array<{
+          pid: number;
+          admitted?: number;
+          launch?: { pid: number; started: string };
+        }>;
+        const byPid = new Map(rows.map((row) => [row.pid, row]));
+        const launch = held?.launch && byPid.get(held.launch.pid);
+        console.info(
+          "Windows launch from the table",
+          JSON.stringify({
+            held,
+            payload: byPid.get(payload),
+            launch,
+            leader: byPid.get(held?.pid ?? 0),
+          }),
+        );
+        // The launch is a living program in the run's job, born after the line
+        // admitted it: the program itself, or the Git Bash process that waits on it.
+        expect(launch?.started).toBe(held?.launch?.started);
+        expect(launch?.group).toBe(held?.pid);
+        expect(launch?.pid).not.toBe(held?.pid);
+        expect(launch?.bornMs).toBeGreaterThan(held?.admitted ?? Infinity);
+        expect(payload === launch?.pid || descendsFrom(payload, launch?.pid ?? 0, byPid)).toBe(
+          true,
+        );
+        // Coverage needs an interval that begins after the line saw the program: the
+        // reading that saw it, and the next, which starts where that one ended, do not.
+        expect(line.snapshot().runs.map((run) => run.state)).toEqual(["running", "waiting"]);
+        await sample();
+        expect(line.snapshot().runs.map((run) => run.state)).toEqual(["running", "waiting"]);
+        await sample();
+        expect(line.snapshot().runs.map((run) => run.state)).toEqual(["running", "running"]);
+        expect((await claim()).state).toBe("running");
+        child.stdin?.end("finish\n");
+        expect(await ended).toBe(7);
       } finally {
         clearInterval(fresh);
         child.stdin?.end("finish\n");
@@ -649,11 +843,7 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
           { timeout: 30_000 },
         )
         .toEqual([]);
-      const released = readFileSync(join(dir, JOURNAL_FILE), "utf8")
-        .split("\n")
-        .filter(Boolean)
-        .map((entry) => JSON.parse(entry) as { event: string; why?: string })
-        .filter((entry) => entry.event === "release");
+      const released = (await readLoadJournal(dir)).filter((entry) => entry.event === "release");
       expect(released).toMatchObject([{ why: "it left the line: its caller ended" }]);
       // The wrapper that waited asks once more, hears its caller ended and stops,
       // while the line can still answer it; its program never started.
@@ -665,5 +855,30 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
       channel.close();
       line.dispose();
     }
+  });
+});
+
+describe.skipIf(!windows)("Windows PowerShell task command launchers (INF-9314 part 2)", () => {
+  it("runs every crew command by name, preserves quotes and JSON, refuses infinitary-axi at the door, and claims the shell job for heavy runs", async () => {
+    const bash = windowsBash();
+    expect(bash).toBeDefined();
+    const shells = [{ name: "Windows PowerShell 5.1", exe: "powershell.exe" }];
+    const pwsh = process.env.INFINITARY_WINDOWS_PWSH7 || "pwsh.exe";
+    const probe = spawnSync(
+      pwsh,
+      ["-NoProfile", "-NonInteractive", "-Command", "$PSVersionTable.PSVersion.Major"],
+      { encoding: "utf8", windowsHide: true },
+    );
+    if (probe.status === 0 && Number(probe.stdout.trim()) >= 7) {
+      shells.push({ name: `PowerShell ${probe.stdout.trim()}`, exe: pwsh });
+    } else if (process.env.INFINITARY_WINDOWS_PWSH7) {
+      throw new Error(`INFINITARY_WINDOWS_PWSH7 (${pwsh}) failed to run`);
+    }
+    const report = await verifyPowerShellTaskCommands({
+      axiBinDir: AXI_BIN,
+      bashPath: bash ?? "",
+      shells,
+    });
+    expect(report.shells.length).toBe(shells.length);
   });
 });

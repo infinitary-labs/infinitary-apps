@@ -1,10 +1,17 @@
 ---
-source: 1296d75ba324bd9f
 title: Solução de problemas
 description: Problemas comuns no Infinitary, as palavras que o app mostra para cada um e o que fazer.
 ---
 
 Cada problema abaixo começa com as palavras que o Infinitary mostra para você.
+
+## O Infinitary não responde {#infinitary-is-not-answering}
+
+Aguarde enquanto as etapas avançam. Após 30 segundos na mesma etapa ou 3 minutos no total, tente reiniciar. Se não funcionar, tente iniciar aqui.
+Se a janela indicar que a conexão local foi recusada após a inicialização, confira se o software de segurança permite conexões locais do Infinitary.
+
+Copiar detalhes inclui até 50 linhas de run.log. Relatar este problema abre um rascunho para revisar e enviar com uma conta do GitHub.
+Confira se há dados privados no registro copiado antes de compartilhar. O rascunho público no GitHub não inclui o registro.
 
 ## Uma assinatura precisa que você faça login de novo {#a-subscription-needs-you-to-sign-in-again}
 
@@ -22,13 +29,15 @@ Uma tarefa que roda em outro computador usa o login próprio daquele computador,
 Seu imediato mostra um cartão chamado “Seu imediato usou toda a franquia”.
 Uma resposta a um tripulante nessa assinatura diz “Salva, ainda não enviada”, com o momento em que a franquia renova.
 O trabalho continua sozinho assim que ela renova.
+Quando a renovação está longe, seu imediato pode continuar antes o trabalho já começado, com outra conta ou outro modelo do mesmo nível.
+Diga a ele para esperar, ou para perguntar a você antes, se preferir.
 
 Para continuar antes:
 
 - Pressione **Verificar a franquia de novo** se você mudou algo do lado do seu provedor.
 - Se a verificação não encontrar mudança, o cartão também oferece tentar seu provedor de novo, como **Try Claude again**: suas palavras vão uma vez e, se a franquia ainda estiver esgotada, o imediato pausa de novo.
 - Pressione **Mudar para** outro provedor, quando o cartão oferecer um.
-- Peça ao seu imediato para passar o trabalho para outro modelo.
+- Peça ao seu imediato para passar o trabalho para outro modelo, ou [troque você mesmo o modelo da tarefa](/pt-br/tasks-and-crewmates/#switch-a-tasks-model).
 
 Ajustes → **Inteligência** mostra quanto resta da franquia de cada plano, e quando ela renova.
 Para o Claude e o Codex, **Continuar com créditos** deixa uma conta seguir usando créditos configurados com seu provedor.
@@ -61,6 +70,7 @@ Quando as verificações falham, o tripulante que fez a solicitação de pull as
 Um cartão de mesclagem então oferece **Mesclar depois de corrigir os erros**.
 Se você pressioná-lo, sua mesclagem fica guardada: “Sua mesclagem aguarda uma correção: as verificações falharam.”
 Ela acontece assim que as verificações da correção passarem, ou o tripulante pergunta de novo em um novo cartão se a correção mudou o trabalho.
+Em uma tarefa que mescla por conta própria, ou quando uma das suas diretrizes permanentes abrange a correção, uma correção que mudou o trabalho é mesclada assim que as verificações dela passarem, sem perguntar de novo.
 
 ## Outro computador está fora de alcance {#another-computer-is-out-of-reach}
 
@@ -105,7 +115,7 @@ A tela diz “Ele parou duas vezes antes de terminar de iniciar. Seu trabalho sa
 - **Tentar de novo** inicia o Infinitary mais uma vez.
 - **Redefinir o Infinitary** recomeça como se ele tivesse acabado de ser instalado.
   Ele pergunta primeiro, com **Manter tudo** para voltar, e depois seu computador confirma que é você.
-  Ele apaga tudo o que o Infinitary guarda neste computador, enquanto os projetos nas suas próprias pastas mantêm todos os arquivos e commits.
+  Ele apaga tudo o que o Infinitary guarda no computador que você está usando, enquanto os projetos nas suas próprias pastas mantêm todos os arquivos e commits.
 - **Sair** fecha a tela, que aparece de novo na próxima vez que o Infinitary iniciar.
 
 As telas que o Infinitary mostra quando não consegue abrir seu trabalho salvo também oferecem **Redefinir o Infinitary**.
@@ -121,7 +131,7 @@ infinitary reset
 
 Em um Mac, digite `/Applications/Infinitary.app/Contents/MacOS/Infinitary` no lugar de `infinitary`, e para um AppImage, digite o caminho do arquivo.
 Seu computador confirma que é você, e o comando responde “O Infinitary foi redefinido. Na próxima vez, ele abre na tela de boas-vindas.”
-Enquanto o Infinitary está aberto neste computador, ou quando você não confirma, o comando diz que nada foi redefinido.
+Enquanto o Infinitary está aberto nesse computador, ou quando você não confirma, o comando diz que nada foi redefinido.
 
 ## O macOS pergunta sobre dados de outros apps {#macos-asks-about-other-apps-data}
 

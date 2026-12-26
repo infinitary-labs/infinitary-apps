@@ -16,11 +16,18 @@ import { useRailLayout } from "../plugins/railStore";
  */
 export type ShellLayout = {
   windowWidth: number;
-  /** `--rail-docked-left`, in px; 0 when no expanded panel is docked on that side. */
+  /** `--rail-docked-left`, in px; 0 with no expanded panel, held panel or create slot on that side (held: docs/renderer.md, "The header-only fallback"). */
   left: number;
   right: number;
-  /** Symmetric clearance: twice the larger expanded rail. */
+  /** Symmetric clearance: twice the larger rail ask. */
   railsWidth: number;
+  /**
+   * `railsWidth` without the create-your-own-panel slot: the room a
+   * maximized view keeps between the panels (`maximizedStage`). The slot
+   * sits only on the left rail (`CREATE_PANEL_SLOT_PLACEMENT`), so the right
+   * ask needs no counterpart.
+   */
+  panelsWidth: number;
 };
 
 function readPx(styles: CSSStyleDeclaration, name: string): number {
@@ -30,7 +37,7 @@ function readPx(styles: CSSStyleDeclaration, name: string): number {
 
 export function readShellLayout(): ShellLayout {
   if (typeof window === "undefined" || typeof document === "undefined") {
-    return { windowWidth: 0, left: 0, right: 0, railsWidth: 0 };
+    return { windowWidth: 0, left: 0, right: 0, railsWidth: 0, panelsWidth: 0 };
   }
   const styles = getComputedStyle(document.documentElement);
   const left = readPx(styles, "--rail-docked-left");
@@ -40,6 +47,7 @@ export function readShellLayout(): ShellLayout {
     left,
     right,
     railsWidth: centeredRailsWidth(left, right),
+    panelsWidth: centeredRailsWidth(readPx(styles, "--rail-panels-left"), right),
   };
 }
 
@@ -60,7 +68,8 @@ export function useShellLayout(): ShellLayout {
       setLayout((held) =>
         held.windowWidth === next.windowWidth &&
         held.left === next.left &&
-        held.right === next.right
+        held.right === next.right &&
+        held.panelsWidth === next.panelsWidth
           ? held
           : next,
       );
@@ -78,8 +87,12 @@ export function useShellLayout(): ShellLayout {
   return layout;
 }
 
-/** What folds the docked rails: a card that needs their room, or the main message. */
-export type RailFold = "card" | "prompt";
+/**
+ * What folds the docked rails: a card that needs their room, the main
+ * message, or Settings, which keeps its own centred composition while the
+ * rails' panels keep their pages behind it.
+ */
+export type RailFold = "card" | "prompt" | "settings";
 
 const folding = new Set<RailFold>();
 const foldListeners = new Set<() => void>();
@@ -94,7 +107,10 @@ export function foldRails(reason: RailFold, folds: boolean): void {
   const was = folding.size > 0;
   if (folds) folding.add(reason);
   else folding.delete(reason);
-  document.documentElement.toggleAttribute("data-rails-folded", folding.size > 0);
+  const root = document.documentElement;
+  root.toggleAttribute("data-rails-folded", folding.size > 0);
+  root.toggleAttribute("data-rails-folded-for-prompt", folding.has("prompt"));
+  root.toggleAttribute("data-rails-folded-for-settings", folding.has("settings"));
   if (was !== folding.size > 0) for (const listener of [...foldListeners]) listener();
 }
 

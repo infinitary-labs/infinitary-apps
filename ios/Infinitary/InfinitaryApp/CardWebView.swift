@@ -1,4 +1,3 @@
-import CryptoKit
 import InfinitaryKit
 import Observation
 import SwiftUI
@@ -35,7 +34,10 @@ import SwiftUI
     private var colorTheme: PhoneDrawnTheme?
     /// The device's Text Size as a factor of the Mac's sizes (`PhoneTextSize`), which the page draws the body at.
     private var textScale = 1.0
-    private(set) var revealed = false
+    private var revealed = false
+    var cardReady: Bool {
+        PhoneCardDraw.ready(revealed: revealed, stopped: failure != nil, hasChoices: !card.actions.isEmpty)
+    }
     /// INF-3110: the card sits beside the shown one in the row, so its body is one closed element with no name, which
     /// no search reaches; WebKit ignores the hidden-children flag, so this is the only way to keep its page out.
     var aside = false { didSet { if aside != oldValue { applyReach() } } }
@@ -55,8 +57,6 @@ import SwiftUI
     private let keys: [String]
     /// The body's own fact strip, once the page has split it off; nil when the card takes none.
     var facts: String?
-    /// The body is a playable preview, so the count of its answers reads as settings.
-    var preview = false
     var onReading: ((PhoneJSON) -> Void)?
     var onDrawn: (() -> Void)?
     var onLink: ((URL) -> Void)?
@@ -76,6 +76,20 @@ import SwiftUI
     /// INF-3460: the row keeps this body loaded while its card sits beside the shown one, and moves its one view between the
     /// edge it loads behind and the card that shows it, so a view leaving the screen never closes it; the row closes it.
     var kept = false
+    /// The slots this body's one view can sit in, oldest first; the newest one made holds the view. A slot that leaves while
+    /// it holds the view hands it to the newest slot still standing: the Swipe to decide deck builds a passing slot for the
+    /// card that comes up as a throw lands, and the card's own pane would keep an empty slot once it went (INF-11145).
+    @ObservationIgnored private var slots: [WeakSlot] = []
+    func placed(_ slot: CardWebSlot) {
+        slots.removeAll { $0.slot == nil || $0.slot === slot }
+        slots.append(WeakSlot(slot: slot))
+    }
+    /// The newest slot still standing once `slot` leaves.
+    func unplaced(_ slot: CardWebSlot) -> CardWebSlot? {
+        slots.removeAll { $0.slot == nil || $0.slot === slot }
+        return slots.last?.slot
+    }
+    var placedView: WKWebView? { view }
 
     init(card: PhoneCard, session: ReadOnlySession, fill: PhoneJSON, part: Part = .body, keys: [String] = [],
          heightLag: TimeInterval = 0, covering: PhoneJSON? = nil) {
@@ -85,8 +99,9 @@ import SwiftUI
     }
 
     /// INF-5531 piece 2: the live reads and views the body's own script may subscribe to now, as the Mac grants them
-    /// (docs/ui-plugins.md, "A card's reads"): the ones the card's crewmate declared, only while the card is open, and none
-    /// to a past card, a fact strip or a cover, as on the Mac. An empty object grants nothing.
+    /// (docs/ui-plugins.md, "A card's reads"): the ones the card's author, the crewmate or the first mate, declared, only
+    /// while the card is open, and none to a past card, a fact strip or a cover, as on the Mac. An empty object grants
+    /// nothing.
     static func liveReads(_ card: PhoneCard, part: Part) -> PhoneJSON {
         guard part == .body, !card.isPast, card.value["ended"] == .null else { return .object([:]) }
         var fields: [String: PhoneJSON] = [:]
@@ -157,6 +172,7 @@ import SwiftUI
         configuration.userContentController.addUserScript(CardFocus.script)
         configuration.userContentController.add(CardFocusReader(), contentWorld: CardFocus.world, name: CardFocus.handler)
         let view = CardBodyView(frame: .zero, configuration: configuration)
+        view.revealsTyping = true
         view.onLayout = { [weak self] in self?.revealIfShown() }
         view.onTyping = { [weak self] typing in self?.typing = typing }
         view.onQuestionKey = { [weak self] key, shift in self?.questionKey(key, shift: shift) }
@@ -184,12 +200,7 @@ import SwiftUI
         // Its own hash policy narrows this parent's inline permission. Neither realm can use the network.
         // INF-3460: a kept body that drew while it moved between places is revealed once it reaches the window again.
         view.onWindow = { [weak self] in self?.loadOnWindow(); self?.revealIfShown() }
-        page = """
-        <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-        <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' app-frame://runtime; style-src 'unsafe-inline'; frame-src about:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
-        <style>html,body{margin:0;padding:0;background:transparent}iframe{width:100%;border:0}</style>
-        <script src="app-frame://runtime/CardHost.generated.js"></script></head><body></body></html>
-        """
+        page = Self.pageHTML
         loadOnWindow()
         watch = CardWatchdog()
         watchdog = Task { [weak self] in
@@ -211,7 +222,37 @@ import SwiftUI
         return view
     }
 
+    /// The card host's own page; the card's words only ever reach its frame's srcdoc.
+    static let pageHTML = """
+    <!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' app-frame://runtime; style-src 'unsafe-inline'; frame-src about:; img-src data: app-frame:; font-src app-frame:; base-uri 'none'; form-action 'none'">
+    <style>html,body{margin:0;padding:0;background:transparent}iframe{width:100%;border:0}</style>
+    <script src="app-frame://runtime/CardHost.generated.js"></script></head><body></body></html>
+    """
     private var page: String?
+    /// The card is shared as a link (docs/card-links.md, "What came in from the link"): its body also runs the author's
+    /// vote drawing, which only a mount can add, so a body already mounted loads its page again.
+    @ObservationIgnored private(set) var votes = false
+    @ObservationIgnored private var voteInput: PhoneJSON?
+    func shareVotes(_ on: Bool) {
+        guard part == .body, on != votes else { return }
+        votes = on
+        if !on { voteInput = nil }
+        guard mounted, let view else { return }
+        mounted = false; bodyReady = false
+        page = Self.pageHTML
+        if view.window != nil { loadOnWindow() }
+    }
+    /// What came in from the card's links, drawn beside its options.
+    func showVotes(_ input: PhoneJSON) {
+        guard votes else { return }
+        voteInput = input
+        sendVotes()
+    }
+    private func sendVotes() {
+        guard mounted, let view, let voteInput, let argument = try? voteInput.foundation else { return }
+        view.callAsyncJavaScript("window.phoneCard?.votes(input)", arguments: ["input": argument], in: nil, in: .page, completionHandler: nil)
+    }
     /// A body built behind another tab loads only once it is on the screen. WebKit suspends a hidden view's process, and a
     /// page that began loading there drew about half a minute after its tab showed again, its choices unusable until then.
     private func loadOnWindow() {
@@ -374,7 +415,7 @@ import SwiftUI
     /// A step through the body's questions (docs/keyboard.md, "Moving between a card's questions"): `unpicked` goes to the
     /// next question with no answer; `keyboard` gives the body focus so its bridge moves it to the question.
     func question(step: Int, unpicked: Bool, keyboard: Bool) async -> QuestionStep {
-        guard drawn, failure == nil, let view else { return .none }
+        guard cardReady, failure == nil, let view else { return .none }
         if keyboard { _ = view.becomeFirstResponder() }
         let ask: [String: Any] = ["step": step < 0 ? -1 : 1, "unpicked": unpicked, "keyboard": keyboard]
         let result = try? await view.callAsyncJavaScript("return await window.phoneCard.question(ask)", arguments: ["ask": ask],
@@ -384,7 +425,7 @@ import SwiftUI
     /// A number key or Return that reached the body's view: WebKit gave it no keydown in the body, though the body's frame held
     /// the focus a question step put on a question, so the body's bridge presses it on that question's control itself.
     private func questionKey(_ key: String, shift: Bool) {
-        guard drawn, failure == nil, revealed, let view else { return }
+        guard cardReady, failure == nil, let view else { return }
         view.callAsyncJavaScript("window.phoneCard?.questionKey(key, shift)", arguments: ["key": key, "shift": shift],
                                  in: nil, in: .page, completionHandler: nil)
     }
@@ -412,6 +453,7 @@ import SwiftUI
             "fill": fill, "actions": .array(part != .body ? [] : actions), "width": card.value["width"] == .null ? .string("wide") : card.value["width"],
             "keys": .array(keys.map(PhoneJSON.string))])
         if part == .body, case .object(var fields) = input {
+            if votes { fields["votes"] = .bool(true) }
             var facts: [String: PhoneJSON] = ["actions": .array(card.actions)]
             for key in ["reviewTaskId", "risk"] where card.value[key] != .null { facts[key] = card.value[key] }
             fields["card"] = .object(facts)
@@ -430,7 +472,7 @@ import SwiftUI
         do {
             mounted = true
             webView.callAsyncJavaScript("await window.phoneCard.mount(input)", arguments: ["input": try input.foundation], in: nil, in: .page) { [weak self] result in
-                if case .failure = result { self?.fail() }
+                if case .failure = result { self?.fail() } else { self?.sendVotes() }
             }
         } catch { fail() }
     }
@@ -444,10 +486,6 @@ import SwiftUI
             replyHandler(nil, "This frame has no native access."); return
         }
         switch type {
-        case "hash":
-            let scripts = payload["scripts"].list.compactMap(\.text)
-            guard scripts.reduce(0, { $0 + $1.utf8.count }) <= 262_144 else { replyHandler(nil, PhoneMessages.phoneCardWebTooLarge()); return }
-            replyHandler(scripts.map { "sha256-" + Data(SHA256.hash(data: Data($0.utf8))).base64EncodedString() }, nil)
         case "answers":
             reading = payload["reading"]; onReading?(reading); replyHandler(true, nil)
             // A field that grows as it types, such as a text area, keeps its caret in view.
@@ -467,7 +505,7 @@ import SwiftUI
         case "mac-only": notice = PhoneMessages.phoneCardWebMacOnly(computer: session.mac.name); replyHandler(true, nil)
         case "mounted":
             watch.pageMounted()
-            if part == .body { facts = payload["facts"].text; preview = payload["preview"] == .bool(true) }
+            if part == .body { facts = payload["facts"].text }
             replyHandler(true, nil)
         case "link":
             // The page checked the address against the Mac's own rule; this checks the scheme once more before it leaves.
@@ -478,6 +516,9 @@ import SwiftUI
         case "draft":
             guard let text = payload["text"].text, !text.isEmpty else { replyHandler(nil, PhoneMessages.phoneCardWebCannotDo()); return }
             onDraft?(text); replyHandler(true, nil)
+        case "copy":
+            guard let text = payload["text"].text else { replyHandler(nil, PhoneMessages.phoneCardWebCannotDo()); return }
+            UIPasteboard.general.string = text; replyHandler(true, nil)
         case "task":
             guard let key = payload["key"].text, keys.contains(key) else { replyHandler(nil, PhoneMessages.phoneCardWebCannotDo()); return }
             onTask?(key); replyHandler(true, nil)
@@ -559,6 +600,26 @@ import SwiftUI
                     replyHandler(nil, error.localizedDescription)
                 }
             }
+        case "library":
+            // A piece of a code library or binary file the card's body names, from the Mac's copy (docs/card-authoring.md,
+            // "Code and binary files by reference").
+            guard let name = payload["name"].text, let offset = payload["offset"].numeric, offset >= 0, offset <= 16 * 1024 * 1024,
+                  name.range(of: "^[A-Za-z0-9_-]{1,64}-[0-9a-f]{32}\\.(js|bin)$", options: .regularExpression) != nil else {
+                replyHandler(nil, PhoneMessages.phoneCardWebNoDataFile()); return
+            }
+            Task {
+                do {
+                    let piece = try await session.read(.library, [.string(name), .number(offset), .number(1_048_576)])
+                    guard let size = piece["size"].numeric, let data = piece["data"].text else {
+                        replyHandler(nil, PhoneMessages.phoneCardWebDataUnreadable()); return
+                    }
+                    replyHandler(["size": size, "data": data], nil)
+                } catch {
+                    replyHandler(nil, error.localizedDescription)
+                }
+            }
+        // The page's own rejection of the mount says the same on iOS (`callAsyncJavaScript`), after this.
+        case "unread": replyHandler(true, nil)
         default: replyHandler(nil, PhoneMessages.phoneCardWebCannotDo())
         }
     }
@@ -578,7 +639,7 @@ import SwiftUI
 }
 
 /// The card body's own layout is when its drawn height becomes the geometry taps and accessibility use.
-final class CardBodyView: WKWebView {
+final class CardBodyView: PhoneTypingWebView {
     var onLayout: (() -> Void)?
     override func layoutSubviews() { super.layoutSubviews(); onLayout?() }
     /// A number key 1 to 9, Return or Shift-Return that reached this view, for a question's keys (docs/ios.md).
@@ -608,120 +669,10 @@ final class CardBodyView: WKWebView {
     var onWindow: (() -> Void)?
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        watchTyping(window != nil)
         onWindow?()
     }
-    /// INF-3427, the captain: "when i tap on a textbox inside of a card body, the keyboard pops up, and the textbox would
-    /// no longer be in the viewport.. it gets scrolled away. so i can't see what i type". WebKit reveals a focused field by
-    /// moving the page inside the web view's own scroll view, which never scrolls (INF-944), so the page slid away from
-    /// where the card's scroller draws it; and nothing moved the card's scroller to the field. The web view's page now
-    /// stays at its top, and the card's scroller brings the caret's line, with room around it, into the room it shows.
-    private var offsetWatch: NSKeyValueObservation?
-    /// INF-3468: the card's content runs the margin further once the keyboard has made it overflow, after the first
-    /// reveal ran, so a grown content size reveals the typing box again.
-    private var contentWatch: NSKeyValueObservation?
-    private weak var watchedScroller: UIScrollView?
-    private var keyboardWatch: [NSObjectProtocol] = []
-    private var revealQueued = false
-    private func watchTyping(_ on: Bool) {
-        keyboardWatch.forEach(NotificationCenter.default.removeObserver)
-        keyboardWatch = []
-        guard on else { readTyping(hides: true); keyboardFrame = nil; return }
-        if offsetWatch == nil {
-            offsetWatch = scrollView.observe(\.contentOffset) { [weak self] scroll, _ in
-                MainActor.assumeIsolated {
-                    guard scroll.contentOffset != .zero else { return }
-                    // WebKit asked to reveal what takes the keyboard: the card's own scroller does that instead.
-                    scroll.contentOffset = .zero
-                    self?.queueReveal()
-                }
-            }
-        }
-        for name in [UIResponder.keyboardDidShowNotification, UIResponder.keyboardDidChangeFrameNotification] {
-            keyboardWatch.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
-                let end = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue
-                MainActor.assumeIsolated { self?.keyboardFrame = end; self?.queueReveal() }
-            })
-        }
-        for name in [UIResponder.keyboardWillShowNotification, UIResponder.keyboardWillChangeFrameNotification,
-                     UIResponder.keyboardWillHideNotification] {
-            let hides = name == UIResponder.keyboardWillHideNotification
-            keyboardWatch.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
-                MainActor.assumeIsolated { self?.readTyping(hides: hides) }
-            })
-        }
-    }
-    /// Whether a field in the body holds the keyboard, which on a phone on its side asks the message box to step aside
-    /// for it, as a card's reply does (INF-2568).
-    var onTyping: ((Bool) -> Void)?
-    private var typing = false
-    private func readTyping(hides: Bool) {
-        if hides { keyboardFrame = nil }
-        let now = !hides && window != nil && phoneFirstResponder() != nil
-        guard now != typing else { return }
-        typing = now
-        onTyping?(now)
-    }
-    /// After the layout the keyboard brought, such as the stage shortening and the frame reshaping, has run.
-    func queueReveal() {
-        guard !revealQueued else { return }
-        revealQueued = true
-        DispatchQueue.main.async { [weak self] in self?.revealQueued = false; self?.revealTyping() }
-    }
-    /// Scrolls the card to the caret of the body's field that holds the keyboard; a keyboard raised by anything else,
-    /// or a body beside the shown card, leaves it alone.
-    /// The keyboard's last frame on the screen, its accessory bar included: on an iPhone, WebKit's own bar with a form's
-    /// previous, next and Done stands above the keys, and the card's scroller does not count it as the keyboard's.
-    private var keyboardFrame: CGRect?
-    /// INF-3468: the body's focused text box, in the view's points, as its frame last reported it; nil while none has
-    /// the focus.
-    var focusedBox: CGRect? {
-        didSet { if focusedBox != oldValue && typing { queueReveal() } }
-    }
-    private func revealTyping() {
-        guard let window, let typing = phoneFirstResponder() as? UITextInput,
-              let range = typing.selectedTextRange, let scroller = enclosingScroller() else { return }
-        let caret = typing.caretRect(for: range.end)
-        guard !caret.isNull, !caret.isInfinite, caret.height > 0 else { return }
-        let line = (typing.textInputView ?? self).convert(caret, to: window)
-        // The room the scroller shows, in the window: inside its insets, such as the bar's, and above the keyboard.
-        let frame = scroller.convert(scroller.bounds, to: window)
-        let inset = scroller.adjustedContentInset
-        var top = frame.minY + inset.top, foot = frame.maxY - inset.bottom
-        if let keyboardFrame {
-            let keys = window.convert(keyboardFrame, from: window.screen.coordinateSpace)
-            if keys.minY < window.bounds.maxY - 1 { foot = min(foot, keys.minY) }
-        }
-        top = max(top, window.bounds.minY)
-        var move: CGFloat = 0
-        // INF-3468, the captain: "have a little margin between the focused textbox and the bottom edge of the card". The
-        // whole box comes into view with the margin under it, when the box holds the caret and fits with its margin.
-        let box = focusedBox.map { convert($0, to: window) }
-        if let box, box.minY - 1 <= line.midY, line.midY <= box.maxY + 1, box.height + PhoneTyping.margin <= foot - top {
-            if box.maxY + PhoneTyping.margin > foot { move = box.maxY + PhoneTyping.margin - foot }
-            if box.minY - move < top { move = box.minY - top }
-        } else {
-            // The field's own padding and edge lie around its caret's line; where the room is short, the line comes first.
-            let margin = min(PhoneTheme.space4, max(0, (foot - top - line.height) / 2))
-            if line.maxY + margin > foot { move = line.maxY + margin - foot }
-            if line.minY - margin - move < top { move = line.minY - margin - top }
-        }
-        if watchedScroller !== scroller {
-            watchedScroller = scroller
-            contentWatch = scroller.observe(\.contentSize, options: [.old, .new]) { [weak self] _, change in
-                MainActor.assumeIsolated {
-                    guard let self, self.typing, change.oldValue != change.newValue else { return }
-                    self.queueReveal()
-                }
-            }
-        }
-        guard abs(move) > 0.5 else { return }
-        let lowest = max(-inset.top, scroller.contentSize.height + inset.bottom - scroller.bounds.height)
-        let y = min(max(scroller.contentOffset.y + move, -inset.top), lowest)
-        scroller.setContentOffset(CGPoint(x: scroller.contentOffset.x, y: y), animated: true)
-    }
     /// A place in the body, in the view's points, comes to the middle of the room the card's scroller shows, or to its
-    /// top when it is taller than the room. The scroller is moved directly, as for the caret above, within the content
+    /// top when it is taller than the room. The scroller is moved directly, as for a typing caret, within the content
     /// it really holds: a SwiftUI scroll to a marker in the body stopped short of a question near a long body's end.
     func reveal(_ place: CGRect, animated: Bool) {
         guard let window, let scroller = enclosingScroller() else { return }
@@ -741,11 +692,6 @@ final class CardBodyView: WKWebView {
         guard abs(y - scroller.contentOffset.y) > 0.5 else { return }
         scroller.setContentOffset(CGPoint(x: scroller.contentOffset.x, y: y), animated: animated)
     }
-    private func enclosingScroller() -> UIScrollView? {
-        var parent = superview
-        while let view = parent { if let scroller = view as? UIScrollView { return scroller }; parent = view.superview }
-        return nil
-    }
     /// INF-3110: where the body's own sideways controls sit, in the view's points, as its frame last reported them.
     var claimed: [CGRect] = []
     func claims(_ point: CGPoint) -> Bool { claimed.contains { $0.contains(point) } }
@@ -758,13 +704,20 @@ final class CardWebSlot: UIView {
     init(host: CardWebHost, view: WKWebView) {
         self.host = host
         super.init(frame: .zero)
-        view.frame = bounds; view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        addSubview(view)
+        host.placed(self)
+        take(view)
     }
     @available(*, unavailable) required init?(coder: NSCoder) { nil }
     /// A body that drew before its view reached this place at its drawn height has no layout of its own left to reveal it.
     override func layoutSubviews() { super.layoutSubviews(); host.revealIfShown() }
+    func take(_ view: WKWebView) {
+        view.frame = bounds; view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(view)
+        setNeedsLayout()
+    }
 }
+
+struct WeakSlot { weak var slot: CardWebSlot? }
 
 struct CardWebView: UIViewRepresentable {
     let host: CardWebHost
@@ -782,57 +735,11 @@ struct CardWebView: UIViewRepresentable {
         host.revealIfShown()
     }
     static func dismantleUIView(_ slot: CardWebSlot, coordinator: ()) {
+        let held = !slot.subviews.isEmpty
         for view in slot.subviews { view.removeFromSuperview() }
+        let heir = slot.host.unplaced(slot)
+        if held, let heir, let view = slot.host.placedView { heir.take(view) }
         if !slot.host.kept { slot.host.close() }
-    }
-}
-
-/// INF-3468: the body's focused text box, read in a content world of its own from every frame of the card's page, as
-/// `CardClaims` reads its sideways controls, invisible to the body's own scripts. A box is an input that takes typed
-/// words, a text area or an editable element; anything else that holds the focus reports none.
-@MainActor enum CardFocus {
-    static let world = WKContentWorld.world(name: "card-focus")
-    static let handler = "cardFocus"
-
-    static let script = WKUserScript(source: """
-    (() => {
-      if (window === window.top) return;
-      const unTyped = new Set(["button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "submit"]);
-      const typed = (element) => !!element && (element.localName === "textarea" || element.isContentEditable
-        || (element.localName === "input" && !unTyped.has(element.type)));
-      let queued = false, last = "";
-      const measure = () => {
-        queued = false;
-        const element = document.activeElement;
-        let box = null;
-        if (typed(element)) {
-          const rect = element.getBoundingClientRect();
-          // Rounded outward, so the box's reported foot is never above the edge the screen draws, which the margin is under.
-          if (rect.width > 0 && rect.height > 0) {
-            const left = Math.floor(rect.left), top = Math.floor(rect.top);
-            box = [left, top, Math.ceil(rect.right) - left, Math.ceil(rect.bottom) - top];
-          }
-        }
-        const said = JSON.stringify(box);
-        if (said === last) return;
-        last = said;
-        try { window.webkit.messageHandlers.\(handler).postMessage(box ?? []); } catch {}
-      };
-      const queue = () => { if (!queued) { queued = true; requestAnimationFrame(measure); } };
-      addEventListener("focusin", queue, true);
-      addEventListener("focusout", queue, true);
-      addEventListener("input", queue, true);
-      new ResizeObserver(queue).observe(document.documentElement);
-    })();
-    """, injectionTime: .atDocumentEnd, forMainFrameOnly: false, in: world)
-}
-
-@MainActor final class CardFocusReader: NSObject, WKScriptMessageHandler {
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard !message.frameInfo.isMainFrame, let body = message.webView as? CardBodyView,
-              let box = message.body as? [NSNumber] else { return }
-        body.focusedBox = box.count == 4
-            ? CGRect(x: box[0].doubleValue, y: box[1].doubleValue, width: box[2].doubleValue, height: box[3].doubleValue) : nil
     }
 }
 

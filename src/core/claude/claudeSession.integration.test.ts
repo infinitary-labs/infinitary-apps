@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
@@ -72,8 +72,8 @@ import { createClaudeSessionFactory } from "./session";
  * the client reports a turn's tokens and cost only in the result that
  * follows the interrupt, after the abort returned, and that turn still
  * reaches the usage ledger exactly once. And what an update's save does
- * to a foreground command that never ends: its limit lets the update go,
- * and Update now cuts the turn, ending the command and keeping its carry-on row.
+ * to a foreground command that never ends: its limit cuts the turn, ending
+ * the command and keeping its carry-on row.
  */
 
 // Eight-worker Mac remeasurement (docs/test-cohorts.md): continuation
@@ -262,6 +262,69 @@ describe("the client's own turns, measured on the real client", () => {
     expect(latestUserTurn(api.requests[first + 2])).toContain("background");
   });
 
+  // INF-17878's approved plan: a crewmate waiting on its own run hears a wake at once, and the
+  // run goes on to its own end.
+  it("reads a steer while its foreground command still runs, once the command moves to the background", async () => {
+    const b = box();
+    const first = api.requests.length;
+    const release = join(b.cwd, "release");
+    const finished = join(b.cwd, "finished");
+    const steer = "Your heavy run is past its ask.";
+    const heard: { finished: boolean }[] = [];
+    let ended!: () => void;
+    const announced = new Promise<void>((resolve) => {
+      ended = resolve;
+    });
+    api.answer((request, res) => {
+      if (request.n - first === 1) {
+        beginAnthropicStream(res, 42, request.n);
+        writeAnthropicToolUse(res, 0, {
+          id: `toolu_${request.n}`,
+          name: "Bash",
+          args: {
+            command: `until [ -e '${release}' ]; do sleep 0.1; done; echo ok > '${finished}'`,
+            description: "Run the checks",
+          },
+        });
+        finishAnthropicStream(res, "tool_use", 7);
+        return;
+      }
+      const latest = latestUserTurn(request);
+      if (latest.includes(steer)) heard.push({ finished: existsSync(finished) });
+      if (existsSync(finished)) ended();
+      answerText(request, res, "Heard.");
+    });
+    const session = await b.factory.open(b.spec);
+    let moved = false;
+    session.subscribe((event) => {
+      if (event.type !== "tool_start") return;
+      // The client has the command as a waiting one only a moment after it says it began.
+      void vi
+        .waitUntil(async () => await session.backgroundCommands?.(), { timeout: 10_000 })
+        .then(() => {
+          moved = true;
+          return session.steer(steer);
+        });
+    });
+    try {
+      const turn = session.prompt("Run the checks.");
+      // Closing the session after a failed wait rejects this too; a good case awaits it below.
+      turn.catch(() => {});
+      await vi.waitUntil(() => heard.length > 0, { timeout: 10_000 });
+      expect(moved).toBe(true);
+      expect(heard).toEqual([{ finished: false }]);
+      writeFileSync(release, "");
+      await announced;
+      await turn;
+      expect(readFileSync(finished, "utf8")).toBe("ok\n");
+    } finally {
+      // Its shell loops until this file is there, so a failed case ends it too.
+      writeFileSync(release, "");
+      session.dispose();
+      await session.closed();
+    }
+  });
+
   it("reports that turn as a continuation, which a steer joins", async () => {
     const b = box();
     const first = api.requests.length;
@@ -374,6 +437,7 @@ function crewOn(b: ReturnType<typeof box>, limit?: number, onUsage?: () => void)
         rule: "R8",
       }),
       servedProvider: () => CLAUDE_MODEL_PROVIDER,
+      servedChoice: () => undefined,
       modelLabel: (ref: { id: string }) => ref.id,
     } as unknown as Router,
     workspace,
@@ -635,10 +699,10 @@ describe("a crewmate's turn a close cuts, on the real client", () => {
     expect(hasActiveSession(b.configDir)).toBe(false);
   });
 
-  // INF-7992's approved plan: at its limit the update's save lets the update
-  // go and the call goes on; Update now then cuts the turn, which carries on
-  // after the restart. The watch stands in for checks a branch never runs.
-  it("is let go at the save's limit with its call still running, then cut by Update now, keeping its carry-on row", async () => {
+  // INF-12196: at its limit the update's save cuts the turn whose call still
+  // runs, and the update goes on; the turn carries on after the restart. The
+  // watch stands in for checks a branch never runs.
+  it("is cut at the save's limit with its call still running, keeping its carry-on row", async () => {
     const beats = "rivet-gauge-beats";
     const { b, crew, taskId } = await midTurn(
       (ready) => `printf ready > ${ready}; while true; do echo beat >> ${beats}; sleep 0.2; done`,
@@ -646,18 +710,12 @@ describe("a crewmate's turn a close cuts, on the real client", () => {
     const beat = () =>
       existsSync(join(b.cwd, beats)) ? readFileSync(join(b.cwd, beats), "utf8").length : 0;
     const waiting: string[][] = [];
-    const letGo = await crew.supervisor.updates.saveForUpdate({
+    const saved = await crew.supervisor.updates.saveForUpdate({
       waiting: (tasks) => waiting.push(tasks),
       limitMs: 500,
     });
-    expect(letGo).toBe("let-go");
-    expect(waiting.at(-1)).toEqual(["Count the rivets"]);
-    // Let go as Update later lets it go: the call still runs, and nothing waits to carry it on.
-    const running = beat();
-    await vi.waitFor(() => expect(beat()).toBeGreaterThan(running), { timeout: 5_000 });
-    expect(crew.inbox.allFor(taskId)).toEqual([]);
-
-    expect(await crew.supervisor.updates.saveForUpdate({ now: true })).toBe("saved");
+    expect(saved).toBe("saved");
+    expect(waiting).toContainEqual(["Count the rivets"]);
     // The cut ended the watch with the turn.
     const atCut = beat();
     await new Promise((resolve) => setTimeout(resolve, 1_000));

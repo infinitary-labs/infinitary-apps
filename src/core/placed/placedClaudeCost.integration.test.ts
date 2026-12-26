@@ -146,6 +146,7 @@ it("holds a placed Claude crewmate at the next model boundary without losing its
       router: {
         servedChoice: () => ({ model, slot: "high" }),
         holdsAtALevel: () => true,
+        persistentChoice: () => false,
         reasoningChoice: () => "medium",
         servedProvider: () => model.provider,
         modelLabel: (ref: { id: string }) => ref.id,
@@ -177,6 +178,7 @@ it("holds a placed Claude crewmate at the next model boundary without losing its
     placed.serve({
       adopt: (id) => owner.adoptPlaced(id),
       caughtUp: (ids) => owner.placedCaughtUp(ids),
+      settled: (id) => owner.placedSettled(id),
       jobExit: () => {},
       reopened: (id) => owner.placedReopened(id),
     });

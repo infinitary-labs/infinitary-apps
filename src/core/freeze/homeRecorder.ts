@@ -3,8 +3,10 @@ import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { TypedWake } from "../orchestrator/wakes";
 import type { AppPaths } from "../paths";
+import type { TaskService } from "../tasks/taskService";
 import { FreezeRecorder, freezeWake, infinitaryProject } from "./freezeRecorder";
 import { FreezeTally } from "./freezeTally";
+import type { ProgramMemory } from "./memoryRecorder";
 import type { PassSteps } from "./passSteps";
 import { isFreezeRecorderEnabled } from "./watchdog";
 
@@ -27,6 +29,10 @@ export function startHomeFreezeRecorder(options: {
   steps: Pick<PassSteps, "listen">;
   projects: () => readonly { id: string; name: string; origin: string | null }[];
   notify: (wake: TypedWake) => void;
+  /** Whose committed writes each heartbeat counts. */
+  tasks: Pick<TaskService, "onChange">;
+  /** Read once each time the Mac's memory pressure turns critical (`./memoryRecorder.ts`). */
+  largestPrograms?: () => Promise<ProgramMemory[] | null>;
 }): FreezeRecorder | null {
   const { host, paths } = options;
   if (
@@ -37,6 +43,10 @@ export function startHomeFreezeRecorder(options: {
     })
   )
     return null;
+  let taskWrites = 0;
+  options.tasks.onChange((change) => {
+    if (!change.republish && !change.presentation) taskWrites += 1;
+  });
   const build = options.build();
   const recorder = new FreezeRecorder({
     recordPath: paths.freezeRecordPath,
@@ -44,11 +54,13 @@ export function startHomeFreezeRecorder(options: {
     memory: {
       recordPath: paths.memoryRecordPath,
       ...(host.processFootprint ? { footprint: host.processFootprint } : {}),
+      ...(options.largestPrograms ? { largestPrograms: options.largestPrograms } : {}),
     },
     ...(host.windowState ? { windowState: host.windowState } : {}),
     childEnv: hostEnv(),
     onFreeze: () => {},
     steps: { source: options.steps, recordPath: paths.passRecordPath },
+    taskWrites: () => taskWrites,
     tally: new FreezeTally(paths.freezeTallyPath, host.app.version, build),
     // One summary per ended version (the inbox's once-identity); a
     // version that ends with no such project is never summarized.

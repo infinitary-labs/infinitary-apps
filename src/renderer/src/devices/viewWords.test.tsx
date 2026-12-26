@@ -19,8 +19,8 @@ import {
   firstMatePlace,
   fromHomeWords,
   googleUpdateThereWords,
-  JOIN_RUNS_WORK,
   joinRefusalWords,
+  joinRunsWorkWords,
   leftLine,
   namedNoticeWords,
   notSentWords,
@@ -60,23 +60,23 @@ const noop = () => {};
 const NEVER = /\b(home|server|host|offline|connection|socket|sync)\b/i;
 
 describe("controlling another Mac", () => {
-  // INF-4207 piece 2: live, catching up, or out of reach since a time that names the day.
-  it("says live, catching up and how, or out of reach since a time that names the day", () => {
+  // INF-4207 piece 2: live, catching up, or out of reach since a time that names the day; and a
+  // person's report that the line was too long: live is the dot alone after the name.
+  it("says nothing after the name while live, catching up while either catch-up runs, or out of reach since a time that names the day", () => {
     expect(topLine(PRO, null, NOW)).toEqual({
       tone: "ok",
-      lead: "Controlling your first mate on",
       name: "MacBook Pro",
-      tail: "· live",
+      tail: null,
       when: null,
       freshness: "live",
     });
     expect(topLine(PRO, "replay", NOW)).toMatchObject({
       tone: "ring",
-      tail: "· catching up on what was missed",
+      tail: "· catching up",
       freshness: "catching-up",
     });
     expect(topLine(PRO, "reload", NOW)).toMatchObject({
-      tail: "· catching up, reading everything again",
+      tail: "· catching up",
       freshness: "catching-up",
     });
     expect(topLine({ ...PRO, contact: "reaching" }, null, NOW)).toMatchObject({
@@ -218,10 +218,8 @@ describe("controlling another Mac", () => {
       expect(words).not.toMatch(NEVER);
   });
 
-  // INF-5355's review, the captain's answer share-checks-and-keep-card: a first mate's card for
-  // an act Settings shows only on its own computer - moving it, keeping a copy, keeping one of two,
-  // its Secrets - stays up on a computer that controls it and names where to choose it.
-  it("keeps a card for an act only the first mate's computer has, and names that computer", () => {
+  // Without move-from-a-view the handover must stay available on the first mate's computer.
+  it("names the first mate's computer for a Devices handover on an older pairing", () => {
     const fromHome = {
       effect: { kind: "open", target: "devices", item: "mini", fromHome: true } as const,
     };
@@ -343,9 +341,9 @@ describe("joining another Mac at first launch", () => {
       "To keep your first mate on this computer instead, cancel and set it up here.",
     );
     expect(confirm).toContain("Control it from here");
-    expect(confirm).not.toContain(JOIN_RUNS_WORK);
+    expect(confirm).not.toContain(joinRunsWorkWords());
     expect(render({ step: "confirm", address: "192.168.1.20", runsWork: true })).toContain(
-      JOIN_RUNS_WORK,
+      joinRunsWorkWords(),
     );
     expect(
       render({ step: "confirm", address: "192.168.1.20", runsWork: false, alsoPrivate: true }),
@@ -353,6 +351,32 @@ describe("joining another Mac at first launch", () => {
     expect(render({ step: "reaching", address: "192.168.1.20" })).toContain(
       "Reaching the computer at <code>192.168.1.20</code>…",
     );
+  });
+
+  // INF-9920's spec, part 2: a link made with Can control off says it only takes work.
+  it("asks a link that only takes work to take work for it, with no Control it from here", () => {
+    const html = render({
+      step: "confirm",
+      address: "192.168.1.20",
+      runsWork: true,
+      workOnly: true,
+    });
+    expect(html).toContain("data-join-work-only");
+    expect(html).toContain(
+      "This link lets this computer take work for the first mate on the computer at <code>192.168.1.20</code>. It cannot control it.",
+    );
+    expect(html).toContain("It runs only the projects you give it, with sign-ins of its own.");
+    expect(html).toContain("Take work for it");
+    expect(html).not.toContain("Control it from here");
+  });
+
+  // A link that only takes work, refused by a computer that only controls, says that is why.
+  it("says a link that only takes work cannot join a computer that only controls", () => {
+    const refused = render({ step: "refused", refused: "kind", address: null, workOnly: true });
+    expect(refused).toContain(
+      "That link only takes work, and this computer only controls your first mate. Make a link there with Can control your first mate on.",
+    );
+    expect(refused).not.toContain("another user");
   });
 
   it("says why it did not join, naming the address where it is the thing itself", () => {
@@ -474,7 +498,7 @@ describe("joining another computer by its address at first launch", () => {
     expect(confirm).toContain(
       "Your first mate stays on the computer at <code>studio</code>. Control it from here?",
     );
-    expect(confirm).toContain(JOIN_RUNS_WORK);
+    expect(confirm).toContain(joinRunsWorkWords());
     const refused = render({
       step: "refused",
       refused: "unreachable",

@@ -1,5 +1,4 @@
 ---
-source: fa28d7c2fb4a5011
 title: Votre première tâche
 description: Le parcours d’une tâche, de ce que vous tapez jusqu’à la fusion du changement.
 ---
@@ -32,6 +31,8 @@ Chaque demande reçoit une fiche dans Tâches, à droite de la fenêtre.
 
 L’équipier travaille dans sa propre copie de travail de votre projet, si bien que vos propres fichiers restent tels quels.
 Pendant qu’il travaille, il tourne autour de votre second au milieu de la fenêtre.
+Au-delà de 48 équipiers, leurs deux orbites se déroulent en une galaxie qui tourne lentement.
+Au-delà de 96, la galaxie devient un réseau de points de lumière qui tourne lentement, chaque équipier relié à ses plus proches voisins du même projet.
 De courtes lignes sur ce qu’il fait apparaissent dans Activité, à gauche.
 
 Vous n’avez pas besoin de surveiller.
@@ -62,15 +63,19 @@ Voir [Cartes et décisions](/fr/cards-and-decisions/) pour en savoir plus sur la
 Lisez la carte, puis choisissez :
 
 - **Fusionner la demande de tirage** fusionne le changement là où votre projet est hébergé.
-  Pour un projet conservé sur cet ordinateur, le bouton indique **Fusionner la branche**.
+  Pour un projet conservé uniquement sur l’ordinateur où vit votre second, le bouton indique **Fusionner la branche**.
 - **Revoir minutieusement**, sur une demande de tirage, demande d’abord une revue indépendante.
   Une nouvelle carte de fusion revient une fois la revue réussie.
-- **Abandonner** écarte le travail.
+- **Abandonner** demande confirmation avant de terminer la tâche sans fusion.
+  Votre travail reste enregistré.
 
 Si les vérifications sont encore en cours, le bouton indique **Fusionner une fois les vérifications réussies**.
 Cliquez dessus, et Infinitary fusionne dès qu’elles réussissent.
 Si les vérifications ont échoué, le bouton indique **Fusionner après correction des erreurs**.
 Cliquez dessus, et Infinitary fusionne une fois les erreurs corrigées et les vérifications réussies.
+
+Pour un changement destiné à un lot, **Fusionner quand même** vous permet d’accepter les vérifications en échec indiquées sur la carte pour cette seule version de la branche.
+Le lot exécute toujours ses propres vérifications.
 
 Pour demander plutôt un changement, tapez dans le champ de la carte, qui indique « quelque chose à ajouter ? », et appuyez sur **Discuter**.
 L’équipier répond dans un fil à côté de la carte, et met la carte à jour quand il a terminé.

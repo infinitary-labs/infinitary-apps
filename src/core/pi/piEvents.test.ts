@@ -163,12 +163,37 @@ describe("fmEventsFromPiEvent", () => {
     expect(translate(refused)[0]).toMatchObject({ cutOff: { class: "no_headroom" } });
   });
 
+  // Issue #703: the Codex client's connection refused a 145-million-character
+  // request in these words, and the outage retry sent it again and again.
+  it("marks a request too big for the provider's connection as the context limit", () => {
+    const tooBig = {
+      type: "turn_end",
+      message: {
+        role: "assistant",
+        stopReason: "error",
+        errorMessage: "WebSocket closed 1009 message too big",
+      },
+    };
+    expect(fmEventsFromPiEvent(tooBig, "t1", "openai-codex")[0]).toEqual({
+      type: "turn_failed",
+      taskId: "t1",
+      error: "WebSocket closed 1009 message too big",
+      contextOverflow: true,
+    });
+  });
+
   it("does not fabricate turn_failed for clean or aborted turns", () => {
     expect(
       fmEventsFromPiEvent({ type: "turn_end", message: { stopReason: "stop" } }, "t1"),
     ).toEqual([{ type: "turn_end", taskId: "t1" }]);
     expect(
-      fmEventsFromPiEvent({ type: "turn_end", message: { stopReason: "aborted" } }, "t1"),
+      fmEventsFromPiEvent(
+        {
+          type: "turn_end",
+          message: { stopReason: "aborted", errorMessage: "Request was aborted" },
+        },
+        "t1",
+      ),
     ).toEqual([{ type: "turn_end", taskId: "t1" }]);
   });
 
@@ -233,13 +258,15 @@ describe("INF-1117: compaction invalidates context-scoped facts", () => {
     expect(
       seatEventsFromPiEvent({ type: "compaction_end", aborted: false }, "firstmate"),
     ).toContainEqual({ type: "context_compacted" });
-    // Overflow recovery retries the request: the turn goes on after the fold.
+    // Overflow recovery retries the request: the turn goes on after the fold,
+    // and the fold says it is a retry, which a steered fold line must not
+    // renew without end (#1509).
     expect(
       seatEventsFromPiEvent(
         { type: "compaction_end", aborted: false, willRetry: true },
         "firstmate",
       ),
-    ).toContainEqual({ type: "context_compacted", turn: "goes-on" });
+    ).toContainEqual({ type: "context_compacted", turn: "goes-on", retry: true });
     for (const end of [{ aborted: true }, { errorMessage: "Summary failed" }]) {
       expect(
         seatEventsFromPiEvent({ type: "compaction_end", ...end }, "firstmate"),
@@ -385,7 +412,10 @@ describe("completed context shortening usage", () => {
           },
         },
         // Only overflow recovery retries the request after the fold.
-        { type: "context_compacted", ...(reason === "overflow" ? { turn: "goes-on" } : {}) },
+        {
+          type: "context_compacted",
+          ...(reason === "overflow" ? { turn: "goes-on", retry: true } : {}),
+        },
       ]);
       expect(translate({ ...end })).toEqual([]);
       translate({ type: "compaction_start", reason });

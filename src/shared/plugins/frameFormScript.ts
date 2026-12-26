@@ -10,7 +10,8 @@
  * every named control (radios, checkboxes, a `<select>`, a `<textarea>`, a
  * text or hidden field) on each `input` and `change` and on each change to
  * the document, and posts the one-way `answers` message: how many named
- * questions there are (`of`), how many are answered (non-empty, or not
+ * questions there are (`of`), how many are reachable (`steps`), how many
+ * are answered (non-empty, or not
  * `required`), how many differ from the state the author wrote (`changed`:
  * `defaultChecked`, `defaultValue`, the `selected` option, a hidden field's
  * first value), and the answers themselves, which are only the shell's
@@ -30,7 +31,7 @@
  * every named checkbox in its own fieldset, and shows ticked once all of
  * them are. It carries no name, so it is no question. The bridge, not a
  * body script, runs it, so the host's gap checklist (docs/delivery-rigor.md)
- * stays a card of questions rather than a playable preview.
+ * carries no script of its own.
  */
 import { FRAME_QUESTION_SCRIPT } from "./frameQuestionScript";
 import { FRAME_TAG_SCRIPT } from "./frameTagScript";
@@ -110,18 +111,30 @@ export const FRAME_FORM_SCRIPT = `  function kindOf(control) {
   function pickedWriteIn(group) {
     return writeInRows(group).find(rowPicked) || null;
   }
-  function writtenOf(row) {
+  function typedOf(row) {
     var field = row && form.fields.get(row);
-    return field && rowPicked(row) ? field.value.trim().slice(0, WRITTEN_MAX) : "";
+    return field && rowPicked(row) ? field.value.trim() : "";
+  }
+  // Words past WRITTEN_MAX stay whole in the field (#1505), and the
+  // question waits on it until the captain shortens them. A footer click's
+  // reading leaves them out, so no button sends them cut; the draft keeps
+  // their first WRITTEN_MAX, so a redrawn body loses no more than before.
+  function writtenOf(row, sending) {
+    var typed = typedOf(row);
+    if (typed.length <= WRITTEN_MAX) return typed;
+    return sending ? "" : typed.slice(0, WRITTEN_MAX);
+  }
+  function overLimit(group) {
+    return typedOf(pickedWriteIn(group)).length > WRITTEN_MAX;
   }
   // A skip's Default is what the card proposed, never the captain's answer.
   function hasAnswer(answer) {
     return !answer.skipped && (answer.values.length > 0 || answer.written !== undefined);
   }
   function focusUnpicked() {
-    var group = questions().find(function (group) { return group.required && !hasAnswer(answerOf(group)); });
+    var group = questions().find(function (group) { return overLimit(group) || (group.required && !hasAnswer(answerOf(group))); });
     if (!group) return;
-    // A picked Something else with nothing written: its field is what waits.
+    // A picked Something else with nothing written, or too much: its field is what waits.
     var field = form.fields.get(pickedWriteIn(group));
     var control = field && !field.hidden ? field : group.controls.find(function (control) { return !control.disabled && !boxless(control); });
     if (control) { control.focus(); control.scrollIntoView({ block: "center", behavior: "smooth" }); }
@@ -132,8 +145,9 @@ ${FRAME_QUESTION_SCRIPT}
   function tagged(group) {
     return group.controls.some(function (control) { return control.hasAttribute("data-inf-recommended") || (kindOf(control) === "select" && control.querySelector("option[data-inf-recommended]")); });
   }
-  function answerOf(group) {
+  function answerOf(group, sending) {
     if (group.staged) return { name: group.name, values: [form.staged[group.name]], changed: true, json: true };
+    if (form.unshown[group.name]) return form.unshown[group.name];
     var values = [];
     var labels = [];
     var proposed = [];
@@ -173,8 +187,8 @@ ${FRAME_QUESTION_SCRIPT}
       }
     });
     // The captain's own words are never what the author proposed.
-    var written = writtenOf(pickedWriteIn(group));
-    var changed = written !== "" || ((!tagged(group) || values.length > 0 || (form.touched[group.name] === true && group.controls.some(function (control) { return kindOf(control) === "checkbox"; }))) && JSON.stringify(values.slice().sort()) !== JSON.stringify(proposed.slice().sort()));
+    var written = writtenOf(pickedWriteIn(group), sending);
+    var changed = written !== "" || overLimit(group) || ((!tagged(group) || values.length > 0 || (form.touched[group.name] === true && group.controls.some(function (control) { return kindOf(control) === "checkbox"; }))) && JSON.stringify(values.slice().sort()) !== JSON.stringify(proposed.slice().sort()));
     var answer = { name: group.name, values: values, changed: changed };
     // A question the captain may skip and left untouched sends its Default
     // (INF-4425), marked as a skip: every reader words it from this fact.
@@ -320,26 +334,36 @@ ${FRAME_QUESTION_SCRIPT}
     definition.complete = gaps.length === 0;
     return definition;
   }
-  function readForm(seq) {
+  function refreshSteps() {
+    if (!form.on) return;
+    var steps = askable().length;
+    if (steps !== form.steps) readForm(undefined, steps);
+  }
+  function readForm(seq, steps) {
     var answers = [];
     var answered = 0;
     var changed = 0;
     var picked = 0;
     var defaults = 0;
+    var withheld = false;
     var groups = questions();
     groups.forEach(function (group) {
-      var answer = answerOf(group);
+      if (seq !== undefined && overLimit(group)) withheld = true;
+      var answer = answerOf(group, seq !== undefined);
       answers.push(answer);
       if (answer.skipped) defaults += 1;
-      if (!group.required || hasAnswer(answer)) answered += 1;
+      // A Something else past its limit holds the default even on a
+      // question the captain may skip, so no button sends a cut answer.
+      if ((!group.required || hasAnswer(answer)) && !overLimit(group)) answered += 1;
       if (answer.changed) changed += 1;
       // The captain's own answers, which a close would lose: a change from
       // the author's proposal, a pick where the author only recommended, or
       // words written under Something else. An untouched prefilled field or
       // authored default is not one.
-      if (tagged(group) ? hasAnswer(answer) : answer.changed) picked += 1;
+      if (tagged(group) ? hasAnswer(answer) || overLimit(group) : answer.changed) picked += 1;
     });
-    var message = { type: "answers", answered: answered, of: answers.length, changed: changed, picked: picked, defaults: defaults, answers: answers };
+    form.steps = steps === undefined ? askable(groups).length : steps;
+    var message = { type: "answers", answered: answered, of: answers.length, steps: form.steps, changed: changed, picked: picked, defaults: defaults, answers: answers };
     var key = JSON.stringify(message);
     if (seq === undefined && key === form.last) return;
     form.last = key;
@@ -356,6 +380,12 @@ ${FRAME_QUESTION_SCRIPT}
       }
     }
     post(message);
+    // The host keeps the newest reading as the draft a redrawn body fills
+    // from: one that left words out is followed at once by one that keeps them.
+    if (withheld) {
+      form.last = "";
+      readForm();
+    }
   }
   // The question the captain is typing in now: a text field of it, or its
   // Something else field, holds focus in a document that has it. A pick
@@ -398,6 +428,7 @@ ${FRAME_QUESTION_SCRIPT}
     questions().forEach(function (group) { byName[group.name] = group; });
     var touched = [];
     var applied = [];
+    var unshown = false;
     answers.forEach(function (answer) {
       if (!answer || !Array.isArray(answer.values)) return;
       var group = byName[answer.name];
@@ -427,6 +458,7 @@ ${FRAME_QUESTION_SCRIPT}
         form.waiting[answer.name] = { answer: answer, over: JSON.stringify(answerOf(group)) };
         return;
       }
+      delete form.unshown[answer.name];
       // A skip is the card's own proposal: a live form leaves the question
       // untouched, so it still shows and sends its Default; a past card
       // draws the Default the skip sent.
@@ -451,7 +483,17 @@ ${FRAME_QUESTION_SCRIPT}
         }
         return false;
       });
-      if (values.length > 0 && !offered) return;
+      if (values.length > 0 && !offered) {
+        // Another window's or the app's answer this body cannot show, such as
+        // a revised card's new option reaching the earlier body still on
+        // screen: its readings carry that answer until the captain touches
+        // the question, so they never send the earlier pick back as theirs.
+        if (live) {
+          form.unshown[answer.name] = answer;
+          unshown = true;
+        }
+        return;
+      }
       var next = 0;
       group.controls.forEach(function (control) {
         var kind = kindOf(control);
@@ -486,7 +528,7 @@ ${FRAME_QUESTION_SCRIPT}
     } finally {
       form.applying = false;
     }
-    if (applied.length > 0 && form.on) readForm();
+    if ((applied.length > 0 || unshown) && form.on) readForm();
   }
 ${FRAME_TAG_SCRIPT}
   // The field under a Something else row: the app's own, with no name, so
@@ -500,7 +542,6 @@ ${FRAME_TAG_SCRIPT}
     field = document.createElement("textarea");
     field.setAttribute("data-inf-write-in-field", owner === row ? "row" : "select");
     field.rows = 1;
-    field.maxLength = WRITTEN_MAX;
     field.placeholder = "Say what you want instead";
     var named = [];
     var all = document.getElementsByName(owner.name);
@@ -518,7 +559,43 @@ ${FRAME_TAG_SCRIPT}
       while (isSelectTag(anchor.nextElementSibling)) anchor = anchor.nextElementSibling;
     }
     anchor.after(field);
+    // Its count, as the app's own limited fields show theirs.
+    var count = document.createElement("span");
+    count.id = "inf-write-in-count-" + Math.random().toString(36).slice(2);
+    count.setAttribute("data-inf-write-in-count", owner === row ? "row" : "select");
+    count.setAttribute("dir", "ltr");
+    count.hidden = true;
+    // Above the field, beside the row the caret keeps in view: below it, a
+    // field at the body's foot would hide it.
+    field.before(count);
+    field.setAttribute("aria-describedby", count.id);
+    form.counts.set(field, count);
     return field;
+  }
+  function counted(number) {
+    try {
+      return new Intl.NumberFormat(document.documentElement.getAttribute("data-locale") || undefined).format(number);
+    } catch (error) {
+      return String(number);
+    }
+  }
+  // From WRITTEN_COUNT_FROM the count shows; past WRITTEN_MAX it turns to
+  // the warning and the field reads invalid.
+  function showCount(field) {
+    var count = form.counts.get(field);
+    if (!count) return;
+    var length = field.value.trim().length;
+    var band = length > WRITTEN_MAX ? "over" : length >= WRITTEN_COUNT_FROM ? "near" : "";
+    // A past card answers nothing more, so it shows no count.
+    var hidden = field.hidden || form.locked || band === "";
+    // The words go in before the count shows: showing it resizes the frame,
+    // which measures the count as it stands then.
+    var text = hidden ? "" : counted(length) + " / " + counted(WRITTEN_MAX);
+    if (count.textContent !== text) count.textContent = text;
+    if (count.hidden !== hidden) count.hidden = hidden;
+    if (count.getAttribute("data-inf-band") !== band) count.setAttribute("data-inf-band", band);
+    if (band === "over") field.setAttribute("aria-invalid", "true");
+    else if (field.hasAttribute("aria-invalid")) field.removeAttribute("aria-invalid");
   }
   // Each Something else row's field shows only while the row is picked, and
   // keeps its words while it hides: they are sent only with the row.
@@ -528,6 +605,7 @@ ${FRAME_TAG_SCRIPT}
       if (!field) return;
       var shown = rowPicked(row);
       if (field.hidden === shown) field.hidden = !shown;
+      showCount(field);
     });
   }
   // Picking Something else puts the captain in its field, ready to write. A
@@ -541,10 +619,12 @@ ${FRAME_TAG_SCRIPT}
     var field = row && form.fields.get(row);
     if (field && !field.hidden) field.focus();
   }
-  // A locked card answers nothing more, but its demo still plays: its Play
-  // button is a viewer, not an answer.
+  // A locked card answers nothing more, but its demo still plays, its
+  // starters still start the captain's message and its Copy still copies: a
+  // Play button is a viewer, a starter and a copy send nothing, so none is an
+  // answer.
   function lockForm() {
-    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]), fieldset").forEach(function (control) {
+    document.querySelectorAll("input, select, textarea, button:not([data-inf-demo-play]):not([data-inf-draft]):not([data-inf-copy-button]), fieldset").forEach(function (control) {
       if (!control.disabled) control.disabled = true;
     });
   }
@@ -599,6 +679,7 @@ ${FRAME_TAG_SCRIPT}
         if (form.filling || form.locked || !target || !target.name || !kindOf(target)) return;
         keepDefaults(target);
         form.touched[target.name] = true;
+        delete form.unshown[target.name];
       };
       document.addEventListener("input", checkAll, true);
       document.addEventListener("input", touch, true);
@@ -620,11 +701,16 @@ ${FRAME_TAG_SCRIPT}
       // Focus leaves on the next turn, once the next element holds it.
       document.addEventListener("focusout", function () { setTimeout(settleWaiting, 0); });
       window.addEventListener("blur", settleWaiting);
-      new MutationObserver(watch).observe(document.documentElement, {
+      // Visibility can change without changing a draft, including on an ancestor of a question.
+      var visibility = ["hidden", "class", "style", "open", "inert"];
+      new MutationObserver(function (changes) {
+        if (changes.some(function (change) { return visibility.indexOf(change.attributeName) < 0; })) watch();
+        else resize();
+      }).observe(document.documentElement, {
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["name", "value", "disabled", "required", "checked", "selected", "data-inf-recommended", "data-inf-current", "data-inf-write-in"]
+        attributeFilter: visibility.concat(["name", "value", "disabled", "required", "checked", "selected", "data-inf-recommended", "data-inf-current", "data-inf-write-in"])
       });
     }
     readForm();

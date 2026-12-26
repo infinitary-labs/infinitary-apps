@@ -9,6 +9,7 @@ import {
   FIRSTMATE_EMIT_CARD_DESCRIPTION,
   FIRSTMATE_HANDOFF,
 } from "../prompts/cardContract";
+import { DELIVERY_GUIDE, ESCALATION_GUIDE, FOLLOW_UPS_GUIDE } from "../prompts/firstmateGuides";
 import { FLEET_WORK } from "../prompts/fleetWork";
 import { CLAUDE_SEAT_TOOL_PREFIX } from "../storage/sessionReader";
 import { CREWMATE_TOOLS } from "./crewmateTaskTools";
@@ -68,7 +69,7 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
     expect(core).toContain("It is not a card action; never end with close_card.");
     expect(core).toContain("Never withdraw this turn's answer card.");
     expect(core).toContain("Zero cards is correct when nothing needs the captain");
-    expect(core).toContain("call emote for one motion reaction");
+    expect(core).toContain("write one emote mark such as <emote>greet</emote>");
     expect(core).toContain("never instead of a required card or action");
     // Revises infinitary-firstmate-empty-turn-instruction option B: no magic token,
     // and do not revert to "write nothing" (the 21-minute silence loop).
@@ -96,6 +97,8 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
   });
 
   it("names the typed replacements for bash's jobs", () => {
+    // INF-10098: holds, reviews and waits beyond these rules are the delivery guide's, which the core names.
+    expect(core).toContain("follow the delivery guide");
     expect(core).toContain("Read PR ci from its report or crew_status");
     expect(core).toContain("locate_project, then app_change project-setup, then proceed");
   });
@@ -112,7 +115,7 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
       "basis: The task (id or key) whose report specifies this work, or whose reproduction it fixes.",
     );
     expect(SHAPE_GROUP_DESCRIPTION).toContain(
-      'premium_ask: True only when the user asked for premium or the best model in words, or clicked your "Try a premium model" action.',
+      'premium_ask: True only when the user asked for an on demand (premium) model or the best model in words, or clicked your "Try an on demand model" action.',
     );
     expect(SHAPE_GROUP_DESCRIPTION).toContain("override_model_id: The user-named model");
     expect(SHAPE_GROUP_DESCRIPTION).toContain("Only when named by the user");
@@ -120,28 +123,39 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
     // v4.6 a step under the ask's parent, grounded on its basis. Since v4.19
     // only an ask of more than one step has a parent, and the next step is
     // filed in the same turn.
-    expect(core).toContain("Follow the appended sequencing instructions");
+    expect(core).toContain("Follow the sequences guide");
     expect(SEQUENCES_SEED).toContain("An ask that takes one step is that step alone,");
     expect(core).toContain("the parent is create_task");
     expect(core).toContain("the next is create_task on request with parent and basis");
     // A parent stays on request: the false "carries no crewmate" invariant
     // the model used to explain a duplicate crewmate away is gone.
     expect(core).toContain(
-      "bending them only on the user's words, never your reading of the ask's size",
+      "bending it only on the user's words, never your reading of the ask's size",
     );
     expect(SEQUENCES_SEED).toContain("parent task, left on\nrequest");
     expect(core).not.toContain("A parent carries no crewmate");
     expect(core).not.toMatch(/\bdifficulty\b/);
   });
 
-  it("sends interactive UI prototyping to a plan while leaving static figures to the Firstmate", () => {
-    expect(core).toContain(
-      "Never author an interactive UI prototype or a multi-option UI exploration with emit_card: an ask for a prototype, a mock-up or a try is a plan with a playable preview, relayed as the plan line says.",
-    );
+  // INF-16652's plan, part cards-take-asked-form: the captain's words, "your
+  // cards should be able to pretty much do everything the crewmate's cards can
+  // do"; a prototype of a project's own screens stays a plan, since the first
+  // mate reads no project source.
+  it("lets the Firstmate's cards carry what a crewmate's can, and sends a project's prototype to a plan", () => {
     // Stated as a fact about the Firstmate's cards, not a permission
     // (contract v3.6, captain lock 2): the permission line scored 0 of 13.
+    expect(core).toContain(
+      "Your cards carry anything a crewmate's can, scripts, motion, pictures and reads of app data included.",
+    );
+    expect(core).toContain(
+      "A prototype, mock-up or try of a project's own screens is a plan with a playable preview, relayed as the plan line says.",
+    );
+    expect(core).toContain(
+      "composition - before a card with its own script, style, canvas, picture, demo or app data read;",
+    );
+    expect(core).not.toContain("static SVG");
+    expect(core).not.toContain("Never author an interactive UI prototype");
     // Non-prescriptive (contract v2.5): no figure shape, no recipe, no helper.
-    expect(core).toContain("Your own cards carry static SVG figures, and you draw them.");
     expect(core).not.toContain("fm.viz");
   });
 
@@ -201,16 +215,13 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
     );
     expect(core).not.toContain("ask, escalate, or delegate");
     // INF-3926 finding 4: two first mate answers given as fact with nothing
-    // read first were both wrong; a factual answer is looked up first, or
-    // says plainly that it was not checked.
+    // read first were both wrong; a factual answer is looked up first.
+    // INF-7759: a started read is told as what was started, never beside
+    // "not checked". INF-16764: offering "not checked" as an equal exit let
+    // the first mate reply "I haven't checked" when a delegated read could
+    // have answered, so that exit is only for a question no read can reach.
     expect(core).toContain(
-      "Before answering a factual question, look it up (the context, a typed lookup or a delegated read), or say plainly that you have not checked.",
-    );
-    // INF-7759: the captain read "I haven't checked this myself, so I
-    // started a read-only crewmate" as redundant; a started read is told as
-    // what was started, since starting it already says it was not checked.
-    expect(core).toContain(
-      "When you start a delegated read, say what you started, not that you have not checked: starting it already says so.",
+      "Before answering a factual question, look it up (the context, a typed lookup, or a delegated read when those leave it open, saying what you started). Say plainly that you have not checked only when no read can reach it.",
     );
   });
 
@@ -283,12 +294,12 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1)", () => {
 describe("FIRSTMATE_PROMPT_CORE (contract v1.1, interaction P1 WI-9 and WI-12)", () => {
   const core = FIRSTMATE_PROMPT_CORE;
 
-  it("answers with a default: a next step is a decision, a pure fact is a note", () => {
+  it("answers with a default: a captain step is a decision, otherwise a note naming the crew's step", () => {
     expect(core).toContain(
       "Emit the answer by CARD_AUTHORING's decision/note rule and emit_card's default-action rule",
     );
     expect(FIRSTMATE_CARD_AUTHORING).toContain(
-      "An answer implying any captain next step, even optional, is a decision; only a pure fact is a note.",
+      "End with what happens next, who acts and when: anything waiting on the captain - a choice, consent, sign-in, work the crew proposes, or whether work stopped short of their ask goes on - makes it a decision whose choices each say what follows; else a note naming the crew's step and owner.",
     );
     expect(FIRSTMATE_EMIT_CARD_DESCRIPTION).toContain(
       "marks exactly one default, the step you would take",
@@ -374,8 +385,10 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1.5 and v1.6, cards/tasks/agents P0 a
 
   it("triages a crewmate's filings from its report, never from a message per filing", () => {
     expect(core).toContain("A crewmate's report names the follow-ups it filed that turn");
-    expect(core).toContain("update_task start_policy when-ready");
-    expect(core).toContain("No message comes per filing.");
+    expect(core).toContain("triage them by the follow-ups guide");
+    // INF-10098: the triage itself is the follow-ups guide's, read when a report names filings.
+    expect(FOLLOW_UPS_GUIDE).toContain("update_task start_policy when-ready");
+    expect(FOLLOW_UPS_GUIDE).toContain("No message comes per filing.");
     expect(core).toContain("Never drop by age;");
     expect(core).toContain("at a release cut re-verify filings older than the last release");
     expect(core).not.toMatch(/\bpropose\b/);
@@ -386,12 +399,14 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1.4 and v1.7, host-run settle outcome
   const core = FIRSTMATE_PROMPT_CORE;
 
   it("offers exactly one non-default premium choice on blocked reports, only when available", () => {
-    const served = buildFirstmateSystemPrompt();
+    // INF-10098: the core sends the first mate to the escalation guide, which holds the offer.
+    expect(buildFirstmateSystemPrompt()).toContain("read the escalation guide");
+    const served = `${buildFirstmateSystemPrompt()}\n\n${ESCALATION_GUIDE}`;
     expect(served).toContain(
       "Exhausted repairs follow stall recovery; only captain-owned decisions/access/information earn a card",
     );
     expect(served).toContain(
-      'Offer exactly one extra, non-default, effect-free "Try a premium model" action',
+      'Offer exactly one extra, non-default, effect-free "Try an on demand model" action',
     );
     expect(served).toContain("neither ran at premium nor spent both escalation rounds");
     expect(served).toContain(
@@ -405,7 +420,7 @@ describe("FIRSTMATE_PROMPT_CORE (contract v1.4 and v1.7, host-run settle outcome
     expect(served).toContain(
       "spawn_crewmate again with escalate_from naming that task, their words verbatim as user_words, and the original goal",
     );
-    expect(served.match(/effect-free "Try a premium model" action/g)).toHaveLength(1);
+    expect(served.match(/effect-free "Try an on demand model" action/g)).toHaveLength(1);
   });
 
   it("keeps idle crew resumable until explicitly settled, including verified folder work (WI-11, INF-1279)", () => {
@@ -439,7 +454,7 @@ describe("FIRSTMATE_PROMPT_CORE (contract v3.3, delivery rigor phase 2: the revi
     expect(core).toContain(
       "The host derives rigor (standard by default), delivery and autonomy from repository settings; escalation never changes rigor.",
     );
-    expect(core).toContain("Spawn fields carry captain-only overrides");
+    expect(DELIVERY_GUIDE).toContain("Spawn fields carry captain-only overrides");
     // What each ask takes, and that the repository's default stays as it
     // was, is the field's own rule (v4.59).
     expect(SHAPE_GROUP_DESCRIPTION).toContain(
@@ -461,23 +476,25 @@ describe("FIRSTMATE_PROMPT_CORE (contract v3.3, delivery rigor phase 2: the revi
     // Contract v3.7: the personal workspace is a workspace KIND, so the
     // prompt names no `live` posture anywhere - not as a delivery, not as a
     // rigor rule.
-    expect(core).toContain("The personal workspace builds in place without delivery or rigor.");
+    expect(DELIVERY_GUIDE).toContain(
+      "The personal workspace builds in place without delivery or rigor.",
+    );
     expect(core).not.toMatch(/\blive\b/);
   });
 
   it("commissions a review as an operation at any care, leaving what each care asks to the care guidance (INF-1876)", () => {
-    expect(core).toContain(
+    expect(DELIVERY_GUIDE).toContain(
       "A review is an operation on a version at any care: when a builder's report or the captain asks for one, spawn_crewmate with review_of naming that task and the user's words - the host briefs the reviewer on the branch and wakes name later steps; what each care asks is the care guidance's, never a hold of the host's.",
     );
     expect(core).not.toContain("holds the push and merge until it passes");
     expect(core).not.toContain("On a reviewed task the review comes BEFORE the pull request");
-    expect(core).toContain(
+    expect(DELIVERY_GUIDE).toContain(
       "what each care asks is the care guidance's, never a hold of the host's.",
     );
   });
 
   it("keeps the captain's latest decision in every fix and review steer, and leaves each later step to the wake it arises on (FI3-566 cut C)", () => {
-    expect(core).toContain(
+    expect(DELIVERY_GUIDE).toContain(
       "Carry the latest captain decision into every fix and review steer; a genuinely new, materially different problem is still reviewable.",
     );
     // The findings wake says how to fix a finding (INF-1876: no brief carries
@@ -518,13 +535,14 @@ describe("FIRSTMATE_PROMPT_CORE (contract v3.3, delivery rigor phase 2: the revi
     // The rule sits with the escalation trigger it extends: the stronger
     // model is still only the captain's say-so (v3.1).
     expect(core.indexOf("The host derives rigor")).toBeGreaterThan(
-      core.indexOf("Escalation is the user's move."),
+      core.indexOf("Escalation is the user's move:"),
     );
   });
 
   // Source: INF-1554 F2, "Give takeovers their own title prefix so they start right away".
   it("starts a takeover filing now from its origin's branch, unlike a Continue filing", () => {
-    const takeover = core.slice(core.indexOf('For "Take over: …"'));
+    // INF-10098: takeover and Continue filings are the follow-ups guide's.
+    const takeover = FOLLOW_UPS_GUIDE.slice(FOLLOW_UPS_GUIDE.indexOf('For "Take over: …"'));
     expect(takeover).toMatch(
       /^For "Take over: …", reuse an existing takeover, set branch_from to the origin, start now, hand files via steer_crewmate files_from, and link related and blocks from successor to origin; never block the successor on the origin\. Merge wakes and settle_task results name "Continue: …" tasks that start themselves/,
     );

@@ -1,5 +1,4 @@
 ---
-source: 16b2c5123e362abc
 title: Lo que puedes pedir
 description: Los tipos de pedidos que asumen tu primer oficial y tu tripulación, con un ejemplo de cada uno y lo que vuelve.
 ---
@@ -37,10 +36,13 @@ Consulta [Tarjetas y decisiones](/es/cards-and-decisions/).
 Un tripulante lee tu proyecto y trae el plan como una tarjeta.
 Solo pregunta las decisiones que te corresponde tomar, y dice lo que decidió por sí mismo.
 Antes de que aparezca la tarjeta, compara el plan con lo que tu proyecto ya hace, con el trabajo terminado o en curso y con tus decisiones anteriores, y pliega lo que encontró en una parte llamada «Cómo encaja».
+Cualquier tarjeta que recomiende empezar, archivar u omitir un cambio hace lo mismo, y dice a la vista cuando el cambio no deshace ninguna de tus decisiones anteriores.
+Una tarjeta que recomienda a favor o en contra de un cambio dice junto a su recomendación lo grave que es el problema, y qué notarían, perderían o arriesgarían tú y los demás si la sigues.
 **Aprobar y construir** empieza el trabajo, y **Guardar y aplazar** guarda el plan para más adelante.
 
 Pide un prototipo o una maqueta, y la tarjeta contiene una vista previa que puedes probar y ajustar antes de que se construya nada.
 Para comparar, pide varios prototipos uno al lado del otro y, si quieres, nombra el modelo de cada uno: «Muéstrame dos versiones de la página de registro, una de Claude y otra de Codex».
+Cualquier tarjeta puede tomar la forma que pidas: pide a tu primer oficial o a un tripulante una tarjeta que se mueva, responda a tus clics o siga el aspecto que describas, y construirá toda la tarjeta así.
 Tu primer oficial también planea primero por su cuenta cuando un pedido no está claro o toca varias pantallas.
 
 ## Investigación {#research}
@@ -81,8 +83,8 @@ Después de tu primera ronda terminada, el tema recibe un panel con tu objetivo 
 
 «Hazme un juego pequeño en el que un gato atrapa peces que caen».
 
-Tu primer oficial lo configura como un proyecto propio, en una tarjeta donde presionas **Agregar proyecto**.
-Propone guardar el proyecto en esta computadora y dejar que el trabajo terminado se fusione sin preguntar.
+Tu primer oficial lo configura como un proyecto propio, en una tarjeta encabezada por tu petición que pliega los ajustes sugeridos en una línea hasta que presionas **Empezar**.
+Propone guardar el proyecto en la computadora donde vive tu primer oficial y dejar que el trabajo terminado se fusione sin preguntar.
 El tripulante lo construye como una página web sencilla que se abre sin instalar nada.
 Primero juega al juego, y luego trae una nota con una imagen y un botón **Abrir**.
 

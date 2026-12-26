@@ -8,10 +8,11 @@ import { deferred } from "../../../tests/helpers/deferred";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ComputerMoveEligibility } from "../orchestrator/computerMoveEligibility";
 import type { CrewSupervisorOptions } from "../orchestrator/crewSupervisorOptions";
+import { homeLineLeaves, movingOffLine } from "../tasks/movingOffLine";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { ComputerLoads } from "./computerLoads";
-import { workLoadLine } from "./loadLine";
+import { LoadLine, workLoadLine } from "./loadLine";
 import { processesFromPs } from "./processResources";
 
 // The captain's approved plan for long heavy-run line waits, part 3, which takes over
@@ -90,7 +91,7 @@ async function world() {
       onWorkDevice: () => () => {},
     },
     overrides: () => [],
-    moving: (computer) => tasks.movingOffComputer(computer),
+    moving: (computer) => movingOffLine(tasks, computer),
   });
   cleanups.push(() => {
     loads.dispose();
@@ -106,15 +107,18 @@ async function world() {
       machines: { ready: () => true },
     } as unknown as CrewSupervisorOptions,
     {
+      computerSaid: () => "MacBook Air",
       now: () => 0,
       runtime: () => undefined,
       isPersonalTask: () => false,
       clientJobStart: () => undefined,
+      clientTaskCount: () => 0,
       modelName: () => "",
       beingUpdated: () => false,
       waitsOnAwaySource: () => false,
-      isCrossing: () => false,
+      moveHoldsStay: () => false,
       laneHeld: () => false,
+      switchingModel: () => false,
     },
   );
   const ask = (taskId: string) =>
@@ -261,10 +265,79 @@ it("is read by a computer built before the moving list, which keeps its line as 
       onWorkDevice: () => () => {},
     },
     overrides: () => [],
-    moving: (computer) => w.tasks.movingOffComputer(computer),
+    moving: (computer) => movingOffLine(w.tasks, computer),
   });
   await loads.resend("air");
   expect(sent).toEqual([{ overrides: [] }]);
   expect(loads.read("air")).toMatchObject({ status: "fresh" });
   loads.dispose();
 });
+
+// INF-10198 finding 1: INF-10094's move waited on its review INF-10165 while its
+// computer's line refused the builder's runs as moving three times. A move that
+// waits for the task's own open review leaves its runs in the line until the
+// review closes; then the line refuses them as it does for any move.
+it("keeps a moving task's runs in the line while its own review is open", async () => {
+  const w = await world();
+  const review = seedTask(w.tasks, {
+    id: "review",
+    title: "Review the journey suite fix",
+    parentId: "leaving",
+    status: "running",
+    deviceId: "air",
+    shape: { kind: "review" },
+  });
+  w.ask("leaving");
+  await w.loads.resend("air");
+  expect(await w.line.forTask("leaving").claim(waiting)).toMatchObject({ state: "waiting" });
+  expect(w.eligibility.pauseBlockers("leaving")).toContain("its independent review finishes");
+  w.tasks.close(review.id, { status: "dropped", reason: "cancelled", actor: "host" });
+  await w.loads.resend("air");
+  await expect(w.line.forTask("leaving").claim(waiting)).rejects.toThrow("moving");
+});
+
+// The code review's finding on the line-claim door: a closing or closed task's waiting run was told
+// its task is moving, that it keeps its place and that its crewmate would be woken.
+it.each(["move", "close", "discard", "closed"] as const)(
+  "tells a waiting run on the home's own line why it leaves: %s",
+  async (why) => {
+    const db = freshDatabase();
+    const tasks = new TaskService({ db });
+    seedTask(tasks, { id: "front", title: "Run the journey suite", status: "running" });
+    seedTask(tasks, { id: "leaving", title: "Run the journey suite", status: "queued" });
+    tasks.starts.dispatch("leaving", {
+      workspace: { repoDir: "/work/gauge", worktreeDir: "", branch: "inf/gauge-scale" },
+      accountId: null,
+      assignee: "crewmate",
+    });
+    const line = new LoadLine({
+      stateFile: join(scratchDir("home-line-leaves-"), "holds.json"),
+      now: () => 0,
+      processes: async () => rows,
+      groupExists: () => true,
+      ...homeLineLeaves(tasks),
+    });
+    cleanups.push(() => {
+      line.dispose();
+      db.close();
+    });
+    line.observe(busy, rows);
+    await line.forTask("front").claim(running);
+    expect((await line.forTask("leaving").claim(waiting)).state).toBe("waiting");
+    if (why === "closed")
+      tasks.close("leaving", { status: "done", reason: "answered", actor: "captain" });
+    else expect(tasks.stays.take("leaving", why)).toBe(true);
+    line.reconsider();
+    expect(line.taskIds()).toEqual(["front"]);
+    const words = await line
+      .forTask("leaving")
+      .claim(waiting)
+      .then(
+        () => "",
+        (error: Error) => error.message,
+      );
+    expect(words.includes("moving to another computer")).toBe(why === "move");
+    expect(words.includes("keeps no place")).toBe(why !== "move");
+    expect(line.endedRuns().map((run) => run.place !== undefined)).toEqual([why === "move"]);
+  },
+);

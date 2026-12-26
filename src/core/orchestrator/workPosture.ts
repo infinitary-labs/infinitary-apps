@@ -22,6 +22,8 @@ export type PostureFacts = Witnesses & {
   hold?: AccountHold;
   /** Its lane is failing at the provider: retried on its own, or stuck (docs/inbox.md). */
   atProvider?: "retrying" | "stuck";
+  /** Beside `atProvider` `stuck`: the hold is the app stopping under its turn twice, not a provider (docs/inbox.md). */
+  crashHeld?: true;
   /** What its put-off cards wait for, nearest first (`PutOffs.postureOf`). */
   putOffWait?: PutOffWait;
   /** The owner its crewmate's standing report declared outside the captain and crew. */
@@ -51,17 +53,27 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
   const facts = gather();
   if (facts.turnRunning) return { state: "active", reason: "turn" };
   if (facts.liveJobs || (facts.clientJobs ?? 0) > 0) return { state: "active", reason: "job" };
+  // A plan's critique moves the work while its card waits for it.
+  const critique = record.delivery?.planCritique?.run;
+  if (critique?.state === "running")
+    return {
+      state: "active",
+      reason: "job",
+      critique: critique.model ? { model: critique.model } : {},
+    };
   if (facts.pendingSettle) return { state: "active", reason: "settlement" };
   // A held lane is not evidence that its queued delivery can proceed.
-  if (facts.accountHeld || record.gate?.kind === "quota-reset")
+  if (facts.accountHeld)
     return {
       state: "paused",
       reason: "access",
-      ...(facts.accountHeld && facts.hold ? { hold: facts.hold } : {}),
+      ...(facts.hold ? { hold: facts.hold } : {}),
     };
   // Stuck at its provider: nothing moves until the first mate answers.
   if (facts.atProvider === "stuck")
-    return { state: "idle", reason: "inactive", atProvider: "stuck" };
+    return facts.crashHeld
+      ? { state: "idle", reason: "inactive", crashHeld: true }
+      : { state: "idle", reason: "inactive", atProvider: "stuck" };
   // A contribution with the other project's maintainers moves only while a
   // check still runs on its version, or the crew has guidance to act on.
   const maintainers = facts.checksWatched && waitingForMaintainers(record.delivery);
@@ -82,7 +94,8 @@ export function deriveWorkPosture(record: TaskRecord, gather: () => PostureFacts
   // still counts as moving work (the captain: "waits on a clock should count").
   if (facts.timedWait && Number.isFinite(record.gate?.until))
     return { state: "active", reason: "timed-wait" };
-  if (facts.decisionCardOpen || facts.captainGateOwed) return { state: "idle", reason: "captain" };
+  if ((facts.decisionCardOpen && !facts.mergeHeldOnly) || facts.captainGateOwed)
+    return { state: "idle", reason: "captain" };
   if (maintainers) return { state: "idle", reason: "checks", maintainers: true };
   const putOff = facts.putOffWait;
   if (putOff?.kind === "word") return { state: "idle", reason: "captain", putOff: "word" };
@@ -203,8 +216,15 @@ export class WorkPostures {
   workWaitFacts(record: TaskRecord) {
     if (record.status !== "active") return { job: false, timerOwned: false };
     const facts = this.workPostureInputs(record);
+    const job = facts.liveJobs || (facts.clientJobs ?? 0) > 0;
+    // The first mate's "running since" line reads the same two starts.
+    const starts = [
+      facts.liveJobs ? this.options.oldestRunningJob?.(record.id)?.startedAt : undefined,
+      (facts.clientJobs ?? 0) > 0 ? this.host.runtime(record.id)?.clientJobsSince : undefined,
+    ].filter((at): at is number => at !== undefined);
     return {
-      job: facts.liveJobs || (facts.clientJobs ?? 0) > 0,
+      job,
+      ...(job && starts.length ? { jobSince: Math.min(...starts) } : {}),
       timerOwned: facts.timedWait,
       ...(facts.hold ? { hold: facts.hold } : {}),
     };
@@ -214,7 +234,8 @@ export class WorkPostures {
     return this.options.tasks.projectedFact(record, this.postureInputs, () => {
       const runtime = this.host.runtime(record.id);
       const hold = this.holdOf(record);
-      const atProvider = this.options.inbox.stuck(record.id)
+      const stuck = this.options.inbox.stuck(record.id);
+      const atProvider = stuck
         ? ("stuck" as const)
         : this.options.inbox.outage(record.id).failures > 0
           ? ("retrying" as const)
@@ -231,6 +252,7 @@ export class WorkPostures {
         blocked: this.options.tasks.graph.flagsOf(record).blocked,
         ...(hold ? { hold } : {}),
         ...(atProvider ? { atProvider } : {}),
+        ...(stuck?.crashes !== undefined ? { crashHeld: true as const } : {}),
         ...(putOffWait ? { putOffWait } : {}),
         ...(outsideOwner ? { outsideOwner } : {}),
         ...(reviewWait ? { reviewWait } : {}),
@@ -258,7 +280,10 @@ export class WorkPostures {
       ...(cutOff.class === "no_headroom" && cutOff.resetsAt !== undefined
         ? { resetsAt: cutOff.resetsAt }
         : {}),
-      ...(cutOff.model ? { model: cutOff.model } : {}),
+      // A model group's spent limit resets like the plan's allowance, so its
+      // hold takes the plan-reset words, never the usage-credits ones a model
+      // hold carries (threadWait.ts, heldWords).
+      ...(cutOff.model && cutOff.limit === undefined ? { model: cutOff.model } : {}),
       ...(place ? { where: place.where } : {}),
     };
   }

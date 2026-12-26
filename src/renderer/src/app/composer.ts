@@ -1,3 +1,4 @@
+import type { AttachedFile } from "@shared/attachments";
 import { CONVERSE_TEXT_MAX_CHARS } from "@shared/cards";
 import {
   type ComposerNotice,
@@ -7,7 +8,14 @@ import {
 } from "@shared/composer";
 import { CONNECTION_MAX_FRAME_BYTES, FRAME_REFUSAL } from "@shared/connection";
 import * as m from "@shared/i18n/messages.generated";
-import { messagePicturesGo, picturesBytes, takeWithinBudget } from "@shared/pictureSets";
+import {
+  messagePicturesGo,
+  picturesBytes,
+  takeFilesWithinBudget,
+  takeWithinBudget,
+  toTurnFile,
+} from "@shared/pictureSets";
+import { RecognizerError } from "@shared/voiceRecognizer";
 import { isPreparing, MAIN_FILES_KEY, whenPrepared } from "../attachments/intake";
 import type { ImageAttachment } from "../design";
 import { changesOff, isView, messagesWhileReading } from "../devices/viewWords";
@@ -25,12 +33,26 @@ import { markedTakenBack, revertible } from "./takeBack";
  */
 export const TRANSCRIBE_FAILED = m.shellTranscribeFailed();
 
+/**
+ * The voice notice for a recording that could not be turned into words: the
+ * graphics card's memory when that is the reason (docs/architecture.md
+ * section 8, "A graphics card too small for the model"), otherwise that it
+ * failed.
+ */
+export function transcribeFailedWords(error: unknown): string {
+  return error instanceof RecognizerError && error.failure === "graphics-memory"
+    ? m.shellTranscribeGraphicsMemory()
+    : m.shellTranscribeFailed();
+}
+
 /** The main message: what the captain is writing to the Firstmate, and its send (docs/composer.md). */
 export type ComposerSlice = {
   inputText: string;
   attachments: ImageAttachment[];
   /** Long pastes held as chips until the turn leaves (docs/composer.md); compose state only. */
   pastes: PastedText[];
+  /** Non-text or >5 MB files held as chips until send (docs/composer.md, "Files"). */
+  attachedFiles: AttachedFile[];
   /**
    * Where the caret last was in the composer, so a transcript lands there
    * (docs/composer.md, "Voice"). null until the field reports one: the end.
@@ -56,6 +78,7 @@ export type ComposerSlice = {
   lastSent: {
     text: string;
     pastes: PastedText[];
+    attachedFiles?: AttachedFile[];
     attachments: ImageAttachment[];
     /** The message's id once the core accepted it; absent for a send it refused. */
     askId?: string;
@@ -67,10 +90,16 @@ export type ComposerSlice = {
    * by Esc, a send or an emptied box. Its send takes that message back.
    */
   replacing: string | null;
-  /** Monotonic counter; keystrokes kick the listening spin. */
+  /** Monotonic counter of keystrokes, read by the character's drawing frame; the listening rings stand still, so it draws nothing today. */
   kick: number;
   /** Monotonic counter; each sent turn plays the character's intake. */
   submitted: number;
+  /**
+   * A send pressed while the first read of the gate was out
+   * (`firstRunUnread`): the words stay in the box, and the send goes once the
+   * read settles with the input open, or is dropped when the gate is up.
+   */
+  sendWaiting: boolean;
   /**
    * Incremented when a card closes, voice text arrives, a turn is sent, or
    * the captain goes to the main message, so HomePrompt can focus the input.
@@ -105,6 +134,9 @@ export type ComposerSlice = {
   /** Holds a long paste as a chip (`shouldChip`). */
   attachPastedText: (text: string, name?: string) => void;
   removePaste: (id: string) => void;
+  /** Takes non-text / >5 MB files that fit `MESSAGE_FILES_MAX_BYTES`; returns any that did not fit. */
+  attachFiles: (items: AttachedFile[]) => AttachedFile[];
+  removeAttachedFile: (id: string) => void;
   setInputCaret: (caret: number) => void;
   /** Up in an empty composer: the last turn sent comes back, words and chips. */
   recallLastSent: () => void;
@@ -127,12 +159,28 @@ export type ComposerSlice = {
 
 /**
  * Whether the main input takes nothing - no typing, files, focus or
- * hold-to-talk (docs/first-launch.md): while the first-launch gate is up,
- * and before the first read of it settles, when nobody knows yet whether a
- * fresh profile's gate is up.
+ * hold-to-talk (docs/first-launch.md): while the first-launch gate is up.
+ * Before the first read of the gate settles the input takes all of them,
+ * so letters typed at launch land in it; only a send waits (`mainSendWaits`).
  */
-export function mainInputHeld(s: Pick<ShellState, "firstRun" | "firstRunSettled">): boolean {
-  return !s.firstRunSettled || s.firstRun?.gateOpen === true;
+export function mainInputHeld(s: Pick<ShellState, "firstRun">): boolean {
+  return s.firstRun?.gateOpen === true;
+}
+
+/**
+ * Whether the window's first read of the gate is out: asked and not yet
+ * settled, when nobody knows yet whether a fresh profile's gate is up and a
+ * message sent then would skip its welcome.
+ */
+export function firstRunUnread(s: Pick<ShellState, "firstRunAsked" | "firstRunSettled">): boolean {
+  return s.firstRunAsked && !s.firstRunSettled;
+}
+
+/** Whether a message sent now would wait: while the input is held or the first read is out. */
+export function mainSendWaits(
+  s: Pick<ShellState, "firstRun" | "firstRunAsked" | "firstRunSettled">,
+): boolean {
+  return firstRunUnread(s) || mainInputHeld(s);
 }
 
 /**
@@ -141,13 +189,23 @@ export function mainInputHeld(s: Pick<ShellState, "firstRun" | "firstRunSettled"
  * held main input (`mainInputHeld`) hold the keys.
  */
 export function mainMessageRefusal(
-  s: Pick<ShellState, "recording" | "pickingDictationKey" | "firstRun" | "firstRunSettled">,
+  s: Pick<ShellState, "recording" | "pickingDictationKey" | "firstRun">,
 ): string | null {
   if (s.pickingDictationKey) return m.shellMainMessagePickingKey();
   if (s.recording) return m.shellMainMessageRecording();
-  if (s.firstRun?.gateOpen === true) return m.shellMainMessageConnectFirst();
-  if (mainInputHeld(s)) return m.shellMainMessageStarting();
+  if (mainInputHeld(s)) return m.shellMainMessageConnectFirst();
   return null;
+}
+
+/**
+ * Why a new call cannot start now, or null: a build that offers none
+ * (docs/live-voice.md, "Where calls are offered"), or what holds the message
+ * box, whose dictation key the call would take.
+ */
+export function callRefusal(
+  s: Pick<ShellState, "callsShown"> & Parameters<typeof mainMessageRefusal>[0],
+): string | null {
+  return s.callsShown ? mainMessageRefusal(s) : m.refuseCallsAreNotInThisBuild();
 }
 
 /**
@@ -164,6 +222,15 @@ export function recordingIntoMain(s: Pick<ShellState, "recording" | "voiceField"
  */
 export function takesPictureSets(s: Pick<ShellState, "thisMac">): boolean {
   return !isView(s.thisMac) || s.thisMac.pictureSets === true;
+}
+
+/**
+ * Whether this window's messages take non-text or >5 MB files as chips:
+ * always where the first mate lives, and from a view once its home lists
+ * `message-any-files` (`docs/composer.md`, "Files").
+ */
+export function takesAnyFiles(s: Pick<ShellState, "thisMac">): boolean {
+  return !isView(s.thisMac) || s.thisMac.anyFiles === true;
 }
 
 /**
@@ -217,10 +284,10 @@ export function transcribeRecording(
   void voiceController
     .finish(held)
     .then((text) => (get().dictation?.enabled && current() ? use(text, current) : undefined))
-    .catch(() => {
+    .catch((error: unknown) => {
       if (!get().dictation?.enabled || !current()) return;
       set({
-        voiceNotice: { kind: "error", message: m.shellTranscribeFailed() },
+        voiceNotice: { kind: "error", message: transcribeFailedWords(error) },
       });
     })
     .finally(() => {
@@ -233,6 +300,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
     inputText: "",
     attachments: [],
     pastes: [],
+    attachedFiles: [],
     inputCaret: null,
     draftLead: null,
     composerNotice: null,
@@ -240,6 +308,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
     replacing: null,
     kick: 0,
     submitted: 0,
+    sendWaiting: false,
     focusRequest: 0,
     focusCaret: null,
     focusYields: null,
@@ -257,7 +326,11 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
       set((s) => ({
         inputText,
         // An emptied box replaces nothing: the next words are a new message.
-        ...(s.replacing && !inputText && s.attachments.length === 0 && s.pastes.length === 0
+        ...(s.replacing &&
+        !inputText &&
+        s.attachments.length === 0 &&
+        s.pastes.length === 0 &&
+        s.attachedFiles.length === 0
           ? { replacing: null }
           : {}),
       })),
@@ -288,6 +361,15 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
             };
       }),
     removePaste: (id) => set((s) => ({ pastes: s.pastes.filter((p) => p.id !== id) })),
+    attachFiles: (items) => {
+      const { taken, leftOver } = takeFilesWithinBudget(get().attachedFiles, items);
+      if (taken.length > 0) {
+        set((s) => ({ attachedFiles: [...s.attachedFiles, ...taken] }));
+      }
+      return leftOver;
+    },
+    removeAttachedFile: (id) =>
+      set((s) => ({ attachedFiles: s.attachedFiles.filter((f) => f.id !== id) })),
     setInputCaret: (inputCaret) => {
       if (get().inputCaret !== inputCaret) set({ inputCaret });
     },
@@ -296,10 +378,11 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         const empty =
           !s.inputText &&
           s.pastes.length === 0 &&
+          s.attachedFiles.length === 0 &&
           s.attachments.length === 0 &&
           !recordingIntoMain(s);
         if (!empty || !s.lastSent) return {};
-        const { text, pastes, attachments, askId } = s.lastSent;
+        const { text, pastes, attachedFiles, attachments, askId } = s.lastSent;
         // Only the newest message inside the minute is replaced; a send the
         // core refused has no id, and its recall is a new message.
         const newest = revertible(s.lastTurn, Date.now());
@@ -308,6 +391,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
           replacing,
           inputText: text,
           pastes,
+          attachedFiles: attachedFiles ?? [],
           attachments,
           inputCaret: text.length,
           focusRequest: s.focusRequest + 1,
@@ -355,6 +439,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
       // `draft` is what goes back in the composer if the turn cannot leave.
       const sendTurn = (draft: string): Promise<void> | undefined => {
         const pastes = get().pastes;
+        const attachedFiles = get().attachedFiles;
         const text = composeTurnText(draft, []);
         const attachments = get().attachments;
         const imgs = attachments.length
@@ -364,15 +449,23 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
               ...(a.name ? { name: a.name } : {}),
             }))
           : undefined;
-        if (!text && !imgs && !pastes.length) return undefined;
+        if (!text && !imgs && !pastes.length && !attachedFiles.length) return undefined;
+        if (firstRunUnread(get())) {
+          set({ inputText: draft, sendWaiting: true });
+          return undefined;
+        }
         if (isPreparing(MAIN_FILES_KEY)) {
           set({ inputText: draft, composerNotice: "files-preparing" });
           return undefined;
         }
-        // The home a view sends to may have changed since the pictures were taken.
+        // The home a view sends to may have changed since the pictures or files were taken.
         const sets = takesPictureSets(get());
         if (!messagePicturesGo(attachments.length, picturesBytes(attachments), sets)) {
           set({ inputText: draft, composerNotice: picturesRefusal(sets) });
+          return undefined;
+        }
+        if (attachedFiles.length > 0 && !takesAnyFiles(get())) {
+          set({ inputText: draft, composerNotice: "file-other-mac" });
           return undefined;
         }
         // A home that does not take a whole set takes a message in one frame, and the link
@@ -389,7 +482,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         // Two versions apart, the first mate there still hears plain words,
         // and nothing else (`messages-while-reading`, docs/view.md "Read only").
         const wordsOnly = messagesWhileReading(get().thisMac);
-        if (wordsOnly && (imgs || pastes.length)) {
+        if (wordsOnly && (imgs || pastes.length || attachedFiles.length)) {
           set({ inputText: draft, composerNotice: "words-only" });
           return undefined;
         }
@@ -417,12 +510,13 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         const filter = messageProjectFilter();
         // A plain-words send to a first mate two versions apart replaces nothing.
         const replaces = wordsOnly ? undefined : (get().replacing ?? undefined);
-        const sent = { text: draft, pastes, attachments };
+        const sent = { text: draft, pastes, attachedFiles, attachments };
         const roundsBefore = get().lastTurnSeq;
         set((s) => ({
           inputText: "",
           attachments: [],
           pastes: [],
+          attachedFiles: [],
           inputCaret: null,
           composerNotice: null,
           lastSent: sent,
@@ -432,11 +526,12 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         }));
         get().markFirstTurn();
         // Keep send(text) for the empty-stack case; object form carries the
-        // optional on-screen card id or task id (and any pasted images).
+        // optional on-screen card id or task id (and any pasted images/files).
         const turn =
           !wordsOnly &&
           (imgs ||
             pastes.length ||
+            attachedFiles.length ||
             visibleCardId ||
             taskId ||
             pastCardId ||
@@ -448,6 +543,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
                 ...(pastes.length
                   ? { files: pastes.map(({ text, name }) => ({ text, ...(name ? { name } : {}) })) }
                   : {}),
+                ...(attachedFiles.length ? { attachedFiles: attachedFiles.map(toTurnFile) } : {}),
                 images: imgs,
                 visibleCardId,
                 taskId,
@@ -479,11 +575,13 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
               !now.inputText.trim() &&
               now.attachments.length === 0 &&
               now.pastes.length === 0 &&
+              now.attachedFiles.length === 0 &&
               !recordingIntoMain(now)
             ) {
               set((s) => ({
                 inputText: draft,
                 pastes,
+                attachedFiles,
                 attachments,
                 inputCaret: draft.length,
                 composerNotice,

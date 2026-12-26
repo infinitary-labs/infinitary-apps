@@ -330,7 +330,7 @@ public enum PhoneIntentFold {
                                   summary: nil, from: "captain", name: nil, target: nil, reading: nil, result: nil)
         }
         guard !lines.isEmpty else { return synced }
-        return PhoneCrew(taskId: synced.taskId, earlier: synced.earlier, lines: synced.lines + lines)
+        return PhoneCrew(taskId: synced.taskId, earlier: synced.earlier, lines: synced.lines + lines, revision: synced.revision)
     }
 }
 
@@ -366,7 +366,7 @@ extension PhoneCard {
     func minimizing(_ minimized: Bool) -> PhoneCard {
         guard case .object(var value) = value else { return self }
         if minimized { value["minimized"] = .bool(true) } else { value.removeValue(forKey: "minimized") }
-        return PhoneCard(trusted: .object(value))
+        return PhoneCard(trusted: .object(value), worded: worded)
     }
 }
 
@@ -375,7 +375,7 @@ extension PhoneCard {
     func seeing() -> PhoneCard {
         guard case .object(var value) = value else { return self }
         value["currentUpdateSeen"] = .bool(true)
-        return PhoneCard(trusted: .object(value))
+        return PhoneCard(trusted: .object(value), worded: worded)
     }
 }
 

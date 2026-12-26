@@ -1,5 +1,4 @@
 ---
-source: 1c741a474a5660f4
 title: ヘルプ
 description: Infinitary について質問したり、問題やセキュリティ上の問題を報告したりする方法です。
 ---

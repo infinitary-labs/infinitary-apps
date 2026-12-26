@@ -5,6 +5,7 @@ import type { TaskBoard, TaskView } from "@shared/tasks";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { catchUpOf, changesOffWords } from "../devices/viewWords";
 import { onResync } from "../plugins/reads/resync";
+import { cardSearchRows } from "./cardSearchRows";
 import { useShellStore } from "./store";
 import { card, DECIDE, resetShell, settle } from "./storeTestKit";
 
@@ -44,6 +45,8 @@ function onceReads() {
     releaseNotes: { list: vi.fn(async () => NOTES) },
     devices: { shown: vi.fn(async () => ({ shown: true })) },
     secrets: { shown: vi.fn(async () => ({ shown: true })) },
+    voice: { callShown: vi.fn(async () => ({ shown: true })) },
+    tasks: { board: vi.fn(async () => board([task("t-idle", "idle")])) },
   };
 }
 
@@ -120,66 +123,57 @@ describe("changes coming back on for a window controlling another computer (docs
       replyNotices: { "card-b": "files-preparing" },
       cardActionErrors: { "card-b": "The card is gone." },
     });
-    // Back in reach on the same catch-up: nothing is read again.
+    // Back in reach on the same catch-up: the loaded stack needs no reload.
     expect(list).not.toHaveBeenCalled();
   });
 
-  // Review INF-3481 (f9): an ask made while that computer was away was refused,
-  // so Devices and its commands stayed hidden until the window reloaded.
-  // INF-3808: the same refused notes read held the Version row at "Reading the version…".
-  it("asks again what it asked once - the notes, Devices and Secrets - once that computer is back in reach", async () => {
-    const reads = onceReads();
-    vi.stubGlobal("window", { infinitary: reads });
-    useShellStore.setState({
-      thisMac: view("lost"),
-      releaseNotes: null,
-      devicesShown: false,
-      secretsShown: false,
-    });
-
-    state().applyThisMac({ ...view("lost"), heardAt: 1_800 });
-    expect(reads.devices.shown).not.toHaveBeenCalled();
-
-    state().applyThisMac(view("in-reach"));
-    await settle();
-    expect(reads.devices.shown).toHaveBeenCalledTimes(1);
-    expect(state()).toMatchObject({ releaseNotes: NOTES, devicesShown: true, secretsShown: true });
-
-    state().applyThisMac({ ...view("in-reach"), heardAt: 2_500 });
-    expect(reads.devices.shown).toHaveBeenCalledTimes(1);
-    expect(reads.releaseNotes.list).toHaveBeenCalledTimes(1);
-    expect(reads.secrets.shown).toHaveBeenCalledTimes(1);
-  });
-
-  // INF-3808: on the first mate's own computer a drop the link dialed through
-  // replays every push, so nothing read everything again, and a notes read the
-  // drop refused was never asked again.
-  it("asks what it asked once again on the first mate's own computer each time its link comes back", async () => {
-    const reads = onceReads();
-    vi.stubGlobal("window", { infinitary: reads });
-    let resynced = 0;
-    const stop = onResync(() => {
-      resynced += 1;
-    });
-    useShellStore.setState({
-      thisMac: { role: "home", left: null },
-      releaseNotes: null,
-      devicesShown: false,
-      secretsShown: false,
-    });
-
-    state().applyThisMac({ role: "home", left: null, linkBack: 1 });
-    await settle();
-    expect(state()).toMatchObject({ releaseNotes: NOTES, devicesShown: true, secretsShown: true });
-    // Only the one-time reads: a replayed drop reads nothing else again.
-    expect(resynced).toBe(0);
-
-    state().applyThisMac({ role: "home", left: null, linkBack: 1 });
-    expect(reads.releaseNotes.list).toHaveBeenCalledTimes(1);
-    state().applyThisMac({ role: "home", left: null, linkBack: 2 });
-    expect(reads.releaseNotes.list).toHaveBeenCalledTimes(2);
-    stop();
-  });
+  // docs/view.md: a welcome counts once even when a quick drop never changed the reach words.
+  it.each(["home", "quick", "lost"])(
+    "refreshes the window once per %s return, without a reload",
+    async (route) => {
+      const reads = onceReads();
+      vi.stubGlobal("window", { infinitary: reads });
+      const mac = (linkBack: number): ThisMac =>
+        route === "home"
+          ? { role: "home", left: null, linkBack }
+          : { ...view("in-reach"), linkBack };
+      useShellStore.setState({
+        thisMac: route === "lost" ? view("lost") : mac(0),
+        releaseNotes: null,
+        devicesShown: false,
+        secretsShown: false,
+        callsShown: false,
+      });
+      const reload = vi.fn();
+      const stop = onResync(reload);
+      try {
+        if (route === "lost") state().applyThisMac({ ...view("lost"), heardAt: 1800 });
+        expect(reads.devices.shown).not.toHaveBeenCalled();
+        for (const welcome of [1, 2]) {
+          state().applyThisMac(mac(welcome));
+          state().applyThisMac(mac(welcome));
+          await settle();
+          for (const ask of [
+            reads.devices.shown,
+            reads.secrets.shown,
+            reads.releaseNotes.list,
+            reads.voice.callShown,
+            reads.tasks.board,
+          ])
+            expect(ask).toHaveBeenCalledTimes(welcome);
+          expect(state()).toMatchObject({
+            releaseNotes: NOTES,
+            devicesShown: true,
+            secretsShown: true,
+            callsShown: true,
+          });
+        }
+        expect(reload).not.toHaveBeenCalled();
+      } finally {
+        stop();
+      }
+    },
+  );
 
   it("leaves the lines in place while changes stay off", () => {
     const lost = view("lost");
@@ -252,7 +246,10 @@ describe("reading everything again after a gap (docs/view.md)", () => {
   });
 
   it("reads the stack, every thread it read, the board and every panel's reads again, and the turn that ended away stops showing", async () => {
-    state().applyThisMac(view("in-reach", 3));
+    useShellStore.setState({ cardsReadFailed: true });
+    state().applyThisMac({ ...view("in-reach", 3), linkBack: 1 });
+    expect(infinitary.cards.list).toHaveBeenCalledTimes(1);
+    expect(infinitary.tasks.board).toHaveBeenCalledTimes(1);
 
     expect(state()).toMatchObject({ firstmateBusy: false, cardsSnapshotLoaded: false });
     expect(resynced).toBe(1);
@@ -268,6 +265,80 @@ describe("reading everything again after a gap (docs/view.md)", () => {
     expect(infinitary.conversation.lastTurn).toHaveBeenCalledTimes(1);
     // An unreadable first-run answer still settles the input.
     expect(state().firstRunSettled).toBe(true);
+  });
+
+  // INF-17886, the captain's "why you stayed idle after my last message?": a
+  // window back from a gap asks whether the first mate works, in place of
+  // assuming rest.
+  it("goes on showing the first mate working when the home says its turn still runs", async () => {
+    const state = vi.fn(async () => ({ busy: true }));
+    vi.stubGlobal("window", {
+      infinitary: { ...infinitary, conversation: { ...infinitary.conversation, state } },
+    });
+    const seen: boolean[] = [];
+    const stop = useShellStore.subscribe((s) => seen.push(s.firstmateBusy));
+
+    useShellStore.getState().applyThisMac(view("in-reach", 3));
+    await settle();
+    stop();
+
+    expect(state).toHaveBeenCalledTimes(1);
+    expect(seen).not.toContain(false);
+    expect(useShellStore.getState().firstmateBusy).toBe(true);
+  });
+
+  it("stops showing a turn the home says ended while the window was away, and shows one that began", async () => {
+    const state = vi.fn(async () => ({ busy: false }));
+    vi.stubGlobal("window", {
+      infinitary: { ...infinitary, conversation: { ...infinitary.conversation, state } },
+    });
+    useShellStore.getState().applyThisMac(view("in-reach", 3));
+    await settle();
+    expect(useShellStore.getState().firstmateBusy).toBe(false);
+
+    state.mockResolvedValue({ busy: true });
+    useShellStore.getState().applyThisMac(view("in-reach", 4));
+    await settle();
+    expect(useShellStore.getState().firstmateBusy).toBe(true);
+  });
+
+  it("keeps what a push said while the home's answer was on its way", async () => {
+    let answer: (read: { busy: boolean }) => void = () => {};
+    const state = vi.fn(
+      () =>
+        new Promise<{ busy: boolean }>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    vi.stubGlobal("window", {
+      infinitary: { ...infinitary, conversation: { ...infinitary.conversation, state } },
+    });
+    useShellStore.getState().applyThisMac(view("in-reach", 3));
+    useShellStore.getState().applyEvent({ type: "firstmate_state", busy: false });
+    answer({ busy: true });
+    await settle();
+    expect(useShellStore.getState().firstmateBusy).toBe(false);
+  });
+
+  // Intent: outside request #341 and docs/view.md, "A computer that cannot
+  // control": a window whose control is turned off stops showing the first
+  // mate at once, its command search and Settings included, and needs no new
+  // link once control is back on.
+  it("forgets the first mate's cards and leaves Settings while its control is off, and reads the cards again once it is back", async () => {
+    vi.stubGlobal("window", { infinitary: { ...onceReads(), ...infinitary } });
+    useShellStore.setState({ view: "settings" });
+
+    state().applyThisMac({ ...view("lost", 2), controlOff: true });
+
+    expect(state().view).toBe("home");
+    expect(state().cards).toEqual([]);
+    expect(cardSearchRows(state(), "welcome", () => ({}))).toEqual([]);
+    expect(infinitary.cards.list).not.toHaveBeenCalled();
+
+    state().applyThisMac(view("in-reach", 2));
+    await settle();
+
+    expect(state().cards.map((c) => c.id)).toEqual(["card-b"]);
   });
 
   // INF-4207 piece 2: live waits until what was missed is applied.
@@ -326,6 +397,47 @@ describe("reading everything again after a gap (docs/view.md)", () => {
     expect(state().cards.map((c) => c.id)).toEqual(["card-b"]);
     state().applyThisMac({ role: "home", left: null, caughtUp: 1 });
     expect(resynced).toBe(1);
+  });
+
+  // INF-13019: a re-read that failed after a Mac woke left the stack unloaded,
+  // so the window reported no sighting until the next reload catch-up.
+  it("reads the cards again when the link comes back after a failed read, within grace too", async () => {
+    vi.stubGlobal("window", { infinitary: { ...onceReads(), ...infinitary } });
+    infinitary.cards.list.mockImplementationOnce(async () => {
+      throw new Error("the link dropped");
+    });
+    state().applyThisMac(view("in-reach", 3));
+    await settle();
+    expect(state()).toMatchObject({ cardsSnapshotLoaded: false, cardsReadFailed: true });
+
+    // A return within the link's grace: contact never left in-reach.
+    state().applyThisMac({ ...view("in-reach", 3), linkBack: 1 });
+    await settle();
+
+    expect(infinitary.cards.list).toHaveBeenCalledTimes(2);
+    expect(state().cards.map((c) => c.id)).toEqual(["card-b"]);
+    expect(state()).toMatchObject({ cardsSnapshotLoaded: true, cardsReadFailed: false });
+    // Read, it asks nothing more on the next return.
+    state().applyThisMac({ ...view("in-reach", 3), linkBack: 2 });
+    await settle();
+    expect(infinitary.cards.list).toHaveBeenCalledTimes(2);
+  });
+
+  it("reads the cards again once the other computer is back in reach after a failed read", async () => {
+    vi.stubGlobal("window", { infinitary: { ...onceReads(), ...infinitary } });
+    infinitary.cards.list.mockImplementationOnce(async () => {
+      throw new Error("out of reach");
+    });
+    state().applyThisMac(view("in-reach", 3));
+    await settle();
+    state().applyThisMac(view("lost", 3));
+    expect(infinitary.cards.list).toHaveBeenCalledTimes(1);
+
+    state().applyThisMac(view("in-reach", 3));
+    await settle();
+
+    expect(infinitary.cards.list).toHaveBeenCalledTimes(2);
+    expect(state().cardsSnapshotLoaded).toBe(true);
   });
 
   it("reads nothing again when the other computer has not caught up since", () => {

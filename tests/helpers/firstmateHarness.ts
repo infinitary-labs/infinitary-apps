@@ -8,7 +8,7 @@ import type { KnowledgeDirectionChange, KnowledgeDirectionsArgs } from "@shared/
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import type { PanelMounts } from "@shared/personal/mounts";
 import type { ModelsCatalogView, Slot } from "@shared/quota";
-import { parseServedInput, type ServedWakeOrigin } from "@shared/servedFrame";
+import { parseServedInput, type ServedWakeOrigin, withoutWordsMarks } from "@shared/servedFrame";
 import { decode } from "@toon-format/toon";
 import { afterEach, beforeEach, expect, vi } from "vitest";
 import { z } from "zod";
@@ -16,11 +16,13 @@ import { heardFromActor } from "../../src/core/dispatcher/catalogDispatch";
 import type { IntegrationBinding, IntegrationsService } from "../../src/core/integrations";
 import { KnowledgeService } from "../../src/core/knowledge/knowledgeService";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
+import { emoteMark } from "../../src/core/orchestrator/emoteMarks";
 import {
   FirstmateAgent,
   type FirstmateTurnOutcome,
 } from "../../src/core/orchestrator/firstmateAgent";
 import type { Flagship } from "../../src/core/orchestrator/flagship";
+import type { SettingPressCards } from "../../src/core/orchestrator/settingPressCards";
 import { appPathsFor } from "../../src/core/paths";
 import { piToolsOf } from "../../src/core/pi/toolSpec";
 import type { ModelRuntime } from "../../src/core/pi/types";
@@ -44,6 +46,7 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import type { WorkspaceService } from "../../src/core/workspace/workspaceService";
 import { AdmissionClock } from "./admissionClock";
+import { readContexts } from "./contextReader";
 import { freshDatabase as openInMemoryDatabase } from "./database";
 import { FAKE_CONTROL_PROFILE, fakeBinding, fakeSessionFactory } from "./fakeSession";
 import { scratchDir } from "./scratchDirs";
@@ -62,8 +65,14 @@ type ContextObject = Record<string, unknown> & {
   quota: string;
   self_source: string;
   crew: Array<Record<string, unknown> & { task_id: string; title: string }>;
-  open_cards?: Array<{ card_id: string; task?: string; task_id?: string; line: string }>;
-  backlog?: { note: string; projects: Array<Record<string, unknown>> };
+  open_cards?: Array<{
+    card_id: string;
+    task?: string;
+    task_id?: string;
+    line: string;
+    place?: string;
+  }>;
+  backlog?: Array<Record<string, unknown>>;
   surfaces: {
     panels: Array<{ id: string }>;
   };
@@ -74,45 +83,13 @@ type ContextObject = Record<string, unknown> & {
   about?: string;
 };
 
-function rowId(row: Record<string, unknown>): string {
-  return String(row.task_id ?? row.repo_id ?? row.card_id ?? row.id);
-}
-
 /**
- * What a model holds after reading these inputs in order (INF-1712): each
- * complete context replaces its view, and each later one applies its
- * changes - the same fold `tests/e2e/providerRequest.ts` makes.
+ * What a model holds after reading these inputs in order (INF-1712), by the
+ * one reader of the delivery rule (`tests/helpers/contextReader.ts`), which
+ * `tests/e2e/providerRequest.ts` folds with too.
  */
 export function heldContext(inputs: readonly string[]): ContextObject {
-  let held: Record<string, unknown> = {};
-  for (const input of inputs) {
-    const context = decodeContext(input) as Record<string, unknown>;
-    if (String(context.delivery).startsWith("complete")) {
-      held = { ...context };
-      continue;
-    }
-    for (const [name, value] of Object.entries(context)) {
-      if (name === "removed_sections") {
-        for (const gone of value as string[]) delete held[gone];
-        continue;
-      }
-      const prior = held[name];
-      if (Array.isArray(prior) && value && typeof value === "object" && !Array.isArray(value)) {
-        const delta = value as { changed?: Record<string, unknown>[]; removed?: string[] };
-        const rows = new Map(
-          (prior as Record<string, unknown>[]).map((row) => [rowId(row), row] as const),
-        );
-        for (const id of delta.removed ?? []) rows.delete(id);
-        for (const row of delta.changed ?? []) rows.set(rowId(row), row);
-        held[name] = [...rows.values()];
-      } else if (prior === undefined && value && typeof value === "object" && "changed" in value) {
-        held[name] = (value as { changed: unknown[] }).changed;
-      } else {
-        held[name] = value;
-      }
-    }
-  }
-  return held as ContextObject;
+  return readContexts(inputs.map((input) => decodeContext(input))) as ContextObject;
 }
 
 export function decodeContext(block: string): ContextObject {
@@ -125,7 +102,14 @@ export function decodeContext(block: string): ContextObject {
 export type FakeSession = Omit<ModelSession, "sessionId"> & {
   /** Settable, so a test can name the session a backend minted. */
   sessionId: string;
+  /**
+   * What the model read of each prompt and steer: the text with its words
+   * marks dropped, as every backend drops them (`servedTextBlocks`). A read
+   * hashes the text as given, as a backend's does.
+   */
   prompts: string[];
+  /** Each prompt's text as given, words marks included: what a read and a record hash. */
+  givenPrompts: string[];
   steers: string[];
   promptImages: TurnImages[];
   steerImages: TurnImages[];
@@ -170,6 +154,7 @@ export function fakeSession(
     for (const listener of listeners) listener(event);
   };
   const prompts: string[] = [];
+  const givenPrompts: string[] = [];
   const steers: string[] = [];
   const promptImages: TurnImages[] = [];
   const steerImages: TurnImages[] = [];
@@ -195,7 +180,8 @@ export function fakeSession(
       return () => listeners.delete(listener);
     },
     prompt: (text: string, images?: TurnImages) => {
-      prompts.push(text);
+      prompts.push(withoutWordsMarks(text));
+      givenPrompts.push(text);
       promptImages.push(images);
       streaming = true;
       emit({ type: "input_read", textSha256: createHash("sha256").update(text).digest("hex") });
@@ -211,7 +197,7 @@ export function fakeSession(
       });
     },
     steer: async (text: string, images?: TurnImages) => {
-      steers.push(text);
+      steers.push(withoutWordsMarks(text));
       steerImages.push(images);
       if (holding) queued.push(text);
       else
@@ -219,7 +205,7 @@ export function fakeSession(
     },
     // Pi's `steerFirst`: ahead of the steers still queued, which keep their order.
     steerFirst: async (text: string) => {
-      steers.push(text);
+      steers.push(withoutWordsMarks(text));
       steerImages.push(undefined);
       if (holding) queued.unshift(text);
       else
@@ -240,10 +226,15 @@ export function fakeSession(
       }
     },
     readSteer: (text: string) => {
-      const at = queued.indexOf(text);
+      const at = queued.findIndex((held) => withoutWordsMarks(held) === withoutWordsMarks(text));
       if (at < 0) throw new Error(`no held steer says ${text}`);
-      queued.splice(at, 1);
-      emit({ type: "input_read", textSha256: createHash("sha256").update(text).digest("hex") });
+      const [held] = queued.splice(at, 1);
+      emit({
+        type: "input_read",
+        textSha256: createHash("sha256")
+          .update(held as string)
+          .digest("hex"),
+      });
     },
     abort: async () => {},
     detach: async () => {},
@@ -266,6 +257,7 @@ export function fakeSession(
     thinkingLevels,
     served,
     prompts,
+    givenPrompts,
     steers,
     promptImages,
     steerImages,
@@ -313,14 +305,40 @@ export function setup(
     scheduler?: ConstructorParameters<typeof FirstmateAgent>[0]["scheduler"];
     selfSourceFacts?: ConstructorParameters<typeof FirstmateAgent>[0]["selfSourceFacts"];
     selfSourceFactsAsync?: ConstructorParameters<typeof FirstmateAgent>[0]["selfSourceFactsAsync"];
+    /** The agents' query over the record's views (`sql`); absent, the first mate holds none. */
+    agentSql?: ConstructorParameters<typeof FirstmateAgent>[0]["agentSql"];
+    selfSourceStamp?: ConstructorParameters<typeof FirstmateAgent>[0]["selfSourceStamp"];
+    mainThreadTurn?: ConstructorParameters<typeof FirstmateAgent>[0]["mainThreadTurn"];
+    checkCi?: ConstructorParameters<typeof CrewSupervisor>[0]["checkCi"];
+    mergeDecision?: ConstructorParameters<typeof CrewSupervisor>[0]["mergeDecision"];
+    completionPresentation?: ConstructorParameters<
+      typeof CrewSupervisor
+    >[0]["completionPresentation"];
     crewSource?: ConstructorParameters<typeof CrewSupervisor>[0]["source"];
+    captainPlaces?: ConstructorParameters<typeof CrewSupervisor>[0]["captainPlaces"];
+    /** A task's run waiting in its computer's heavy-run line, as a fresh reading gives it. */
+    lineRun?: ConstructorParameters<typeof CrewSupervisor>[0]["lineRun"];
+    /** The task's shell jobs and line runs, as the home's job registry and lines give them. */
+    hasRunningJobs?: ConstructorParameters<typeof CrewSupervisor>[0]["hasRunningJobs"];
+    oldestRunningJob?: ConstructorParameters<typeof CrewSupervisor>[0]["oldestRunningJob"];
+    oldestLineJob?: ConstructorParameters<typeof CrewSupervisor>[0]["oldestLineJob"];
     failCreate?: string;
     onCaptainTurnAccepted?: () => void;
+    /** A live call's hook for the first mate's words said before its turn ends (`Calls.say`). */
+    sayOnCall?: ConstructorParameters<typeof FirstmateAgent>[0]["sayOnCall"];
+    /** The turn the answer check waits for, as the app wires it; absent, it runs from its wait's own timer. */
+    ownTurn?: ConstructorParameters<typeof FirstmateAgent>[0]["ownTurn"];
     onTurnSettled?: ConstructorParameters<typeof FirstmateAgent>[0]["onTurnSettled"];
     availableModels?: () => { provider: string; id: string }[];
     quotaModels?: () => ModelsCatalogView | undefined;
+    /** The allowance line and its typed state; absent, one fixed line. */
+    quotaLine?: () => string;
+    quotaState?: ConstructorParameters<typeof FirstmateAgent>[0]["quotaState"];
+    supervisionLog?: ConstructorParameters<typeof FirstmateAgent>[0]["supervisionLog"];
     slotsOf?: (ref: { provider: string; id: string }) => Slot[];
     listedModels?: () => { provider: string; id: string }[];
+    offeredModels?: ConstructorParameters<typeof FirstmateAgent>[0]["offeredModels"];
+    routingRung?: ConstructorParameters<typeof FirstmateAgent>[0]["routingRung"];
     readsPictures?: ConstructorParameters<typeof FirstmateAgent>[0]["readsPictures"];
     modelName?: ConstructorParameters<typeof FirstmateAgent>[0]["modelName"];
     /** Task records that exist before the agent boots (a crew already at work). */
@@ -341,9 +359,11 @@ export function setup(
     flagship?: (settings: SettingsStore) => Flagship;
     /** A Claude seat factory's open beside the Pi one (the seat seam); absent = none. */
     claudeSeat?: (spec: SessionSpec) => Promise<ModelSession>;
-    /** An Antigravity seat factory's open beside the Pi one; absent = none. */
-    antigravitySeat?: (spec: SessionSpec) => Promise<ModelSession>;
     piSeat?: (spec: SessionSpec) => Promise<ModelSession>;
+    /** Which backends serve commands in place of tools; absent, none does. */
+    appToolCommands?: ConstructorParameters<typeof FirstmateAgent>[0]["appToolCommands"];
+    /** The home's captain-turn level, as its settings file names it; absent = medium. */
+    captainThinking?: ConstructorParameters<typeof FirstmateAgent>[0]["captainThinking"];
     /** Where the seat records a typed cut-off on its account. */
     noteCutOff?: ConstructorParameters<typeof FirstmateAgent>[0]["noteCutOff"];
     /**
@@ -374,6 +394,8 @@ export function setup(
     machines?: CrewMachines;
     /** The captain's integrations, over this setup's supervisor (docs/integrations.md). */
     integrations?: (supervisor: CrewSupervisor) => IntegrationsService;
+    /** The cards whose press changes a setting, over this setup's supervisor. */
+    settingPress?: (supervisor: CrewSupervisor) => Pick<SettingPressCards, "propose">;
     /** The home's system, whose words an offered card and a served line follow; a Mac's unless named. */
     platform?: string;
   } = {},
@@ -384,7 +406,7 @@ export function setup(
   const repos = new RepoRegistry(db, paths.fleetDir);
   const events: FmEvent[] = [];
   let cards: Card[] = [];
-  const tasks = new TaskService({ db, strict: true });
+  const tasks = new TaskService({ db, repos, strict: true });
   options.beforeBoot?.({ db, tasks });
   for (const seed of options.seedTasks ?? []) seedTask(tasks, seed);
   const seededCards = new CardStore(db);
@@ -398,7 +420,15 @@ export function setup(
       : undefined;
   const supervisor = new CrewSupervisor({
     sessions: { pi: crew },
+    checkCi: options.checkCi,
+    mergeDecision: options.mergeDecision,
+    completionPresentation: options.completionPresentation,
     ...(options.crewSource ? { source: options.crewSource } : {}),
+    ...(options.captainPlaces ? { captainPlaces: options.captainPlaces } : {}),
+    ...(options.lineRun ? { lineRun: options.lineRun } : {}),
+    ...(options.hasRunningJobs ? { hasRunningJobs: options.hasRunningJobs } : {}),
+    ...(options.oldestRunningJob ? { oldestRunningJob: options.oldestRunningJob } : {}),
+    ...(options.oldestLineJob ? { oldestLineJob: options.oldestLineJob } : {}),
     bind: async (accountId) => fakeBinding(accountId),
     workspace: {
       createTaskWorktree: vi.fn(async (taskId: string, repoDir?: string) => ({
@@ -447,12 +477,15 @@ export function setup(
   mkdirSync(personalWorkspaceDir, { recursive: true });
   const removedPersonal: string[] = [];
   const turns: FirstmateTurnOutcome[] = [];
+  const settingPress = options.settingPress?.(supervisor);
   const agent = createTrackedAgent(
     {
       paths,
       ...(options.computerVersions ? { computerVersions: options.computerVersions } : {}),
       inbox: new InboxStore(db),
       settings,
+      ...(options.appToolCommands ? { appToolCommands: options.appToolCommands } : {}),
+      ...(options.captainThinking ? { captainThinking: options.captainThinking } : {}),
       onTurnSettled: (outcome) => {
         turns.push(outcome);
         options.onTurnSettled?.(outcome);
@@ -475,9 +508,13 @@ export function setup(
       quotaModels: options.quotaModels ?? (() => undefined),
       ...(options.slotsOf ? { slotsOf: options.slotsOf } : {}),
       ...(options.listedModels ? { listedModels: options.listedModels } : {}),
+      ...(options.offeredModels ? { offeredModels: options.offeredModels } : {}),
+      ...(options.routingRung ? { routingRung: options.routingRung } : {}),
       ...(options.readsPictures ? { readsPictures: options.readsPictures } : {}),
       ...(options.modelName ? { modelName: options.modelName } : {}),
-      quotaLine: () => "codex 62% weekly on_pace",
+      quotaLine: options.quotaLine ?? (() => "codex 62% weekly on_pace"),
+      ...(options.quotaState ? { quotaState: options.quotaState } : {}),
+      ...(options.supervisionLog ? { supervisionLog: options.supervisionLog } : {}),
       repos,
       supervisor,
       tasks,
@@ -486,6 +523,9 @@ export function setup(
       ...(options.forges ? { forges: options.forges } : {}),
       ...(options.platform ? { platform: options.platform } : {}),
       ...(options.integrations ? { integrations: options.integrations(supervisor) } : {}),
+      ...(settingPress
+        ? { proposeSetting: (action, value) => settingPress.propose(action, value) }
+        : {}),
       flagDuplicate: (input) => supervisor.flagDuplicate(input),
       broadcastEvent: (event) => events.push(event),
       selfSourceDir,
@@ -493,8 +533,13 @@ export function setup(
       ...(options.selfSourceFactsAsync
         ? { selfSourceFactsAsync: options.selfSourceFactsAsync }
         : {}),
+      ...(options.agentSql ? { agentSql: options.agentSql } : {}),
+      ...(options.selfSourceStamp ? { selfSourceStamp: options.selfSourceStamp } : {}),
+      ...(options.mainThreadTurn ? { mainThreadTurn: options.mainThreadTurn } : {}),
       recordUsage: (input) => usages.push(input),
       ...(options.noteCutOff ? { noteCutOff: options.noteCutOff } : {}),
+      ...(options.sayOnCall ? { sayOnCall: options.sayOnCall } : {}),
+      ...(options.ownTurn ? { ownTurn: options.ownTurn } : {}),
       coalesceMs: options.coalesceMs ?? 0,
       ...(options.now ? { now: options.now } : {}),
       ...(options.flagship ? { flagship: options.flagship(settings) } : {}),
@@ -505,9 +550,6 @@ export function setup(
           return options.piSeat ? options.piSeat(spec) : session;
         }),
         ...(options.claudeSeat ? { claude: seatFactory("claude", options.claudeSeat) } : {}),
-        ...(options.antigravitySeat
-          ? { antigravity: seatFactory("antigravity", options.antigravitySeat) }
-          : {}),
       },
     },
     { silent: options.silent },
@@ -610,13 +652,27 @@ function reactingSeats(
         const opened = await factory.open(spec);
         if (reacting.has(opened)) return opened;
         reacting.add(opened);
+        // The reaction is a mark in the model's words (INF-10096), so it
+        // reaches the agent as streamed words do, whatever the session is.
+        const listeners = new Set<(event: SessionEvent) => void>();
+        const subscribe = opened.subscribe.bind(opened);
+        opened.subscribe = (listener) => {
+          listeners.add(listener);
+          const stop = subscribe(listener);
+          return () => {
+            listeners.delete(listener);
+            stop();
+          };
+        };
         const react = (text: string) => {
           if (parseServedInput(text)?.some((segment) => segment.kind === "user")) {
-            void spec.tools.find((tool) => tool.name === "emote")?.run({ emote: "nod" });
+            const nod = emoteMark("nod");
+            for (const listener of listeners)
+              listener({ type: "assistant_delta", taskId: "firstmate", text: nod });
           }
         };
         const pending = new Map<string, string>();
-        opened.subscribe((event) => {
+        subscribe((event) => {
           if (event.type !== "input_read") return;
           const text = pending.get(event.textSha256);
           if (text === undefined) return;

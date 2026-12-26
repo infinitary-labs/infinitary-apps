@@ -9,12 +9,16 @@ import {
   taskLifecycleOpSchema,
   taskMoveFromSchema,
 } from "../cards";
+import { pastedFilesSchema } from "../composer";
 import { conversationPageRequestSchema, conversationPageSchema } from "../conversation";
 import { crewSendResultSchema } from "../crewTranscript";
 import { lastTurnSchema } from "../lastTurn";
-import { messagePicturesSchema, picturesFit } from "../pictureSets";
+import { slotSchema } from "../modelSlots";
+import { switchOptionsSchema } from "../modelSwitch";
+import { messageFilesSchema, messagePicturesSchema, picturesFit } from "../pictureSets";
 import {
   folderOfferSchema,
+  projectAccountChoicesSchema,
   projectsFolderViewSchema,
   repoMoveResultSchema,
   repoMoveTargetSchema,
@@ -25,8 +29,9 @@ import {
   repoViewSchema,
 } from "../repos";
 import { takeBackRequestSchema, takeBackResultSchema } from "../takeBack";
-import { moveOptionsSchema } from "../tasks";
-import { type ChannelDeclaration, okSchema, pastedFilesSchema } from "./common";
+import { moveAnswerSchema, moveOptionsSchema } from "../tasks";
+import { commitSchema } from "../workIdentity";
+import { type ChannelDeclaration, okSchema } from "./common";
 
 /** Talking to the first mate, a task's own controls and the projects it works in. */
 export const talkChannels = {
@@ -40,6 +45,7 @@ export const talkChannels = {
         z.object({
           text: z.string().min(0).max(CONVERSE_TEXT_MAX_CHARS).optional(),
           files: pastedFilesSchema.optional(),
+          attachedFiles: messageFilesSchema.optional(),
           images: z
             .array(
               z.object({
@@ -174,6 +180,7 @@ export const talkChannels = {
           notes: cardNotesSchema.optional(),
           images: messagePicturesSchema.optional(),
           files: pastedFilesSchema.optional(),
+          attachedFiles: messageFilesSchema.optional(),
         })
         .optional(),
     ]),
@@ -272,6 +279,56 @@ export const talkChannels = {
       z.string().min(1).max(128).nullable(),
       z.object({ leaveBehind: z.literal(true).optional() }).optional(),
     ]),
+    response: moveAnswerSchema,
+  },
+  // What the task record's model menu lists (docs/task-record.md, "The
+  // model menu"): each Difficulty level with the app's pick there and the
+  // models placed there, each that cannot take the task now marked with
+  // why. A task that cannot switch answers why as text.
+  "inf:task:switch-options": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64)]),
+    response: switchOptionsSchema,
+  },
+  // The task record's switch to another model (docs/task-record.md,
+  // "Switching a started task to another model"): exactly one of a named
+  // model or a Difficulty level, which waits for a running turn to end;
+  // "now" for Switch now, which ends that turn and carries the work on; or
+  // null for Keep, which ends a switch still waiting. A refusal comes back
+  // as text and writes nothing.
+  "inf:task:switch-model": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([
+      z.string().min(1).max(64),
+      z
+        .union([
+          z.strictObject({ model: z.string().min(1).max(256) }),
+          z.strictObject({ level: slotSchema }),
+          z.literal("now"),
+        ])
+        .nullable(),
+    ]),
+    response: z.discriminatedUnion("ok", [
+      z.object({ ok: z.literal(true), text: z.string() }),
+      z.object({ ok: z.literal(false), text: z.string().min(1) }),
+    ]),
+  },
+  // The task record's footer for a change of a started task's reasoning
+  // effort that waits for the running turn to end (docs/task-record.md,
+  // "Changing a started task's effort"): "now" for Change now, which ends
+  // that turn and carries the work on at the new effort, or null for Keep,
+  // which ends the change and puts back the effort before. The first mate
+  // names the effort with update_task. A refusal comes back as text and
+  // writes nothing.
+  "inf:task:switch-effort": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), z.literal("now").nullable()]),
     response: z.discriminatedUnion("ok", [
       z.object({ ok: z.literal(true), text: z.string() }),
       z.object({ ok: z.literal(false), text: z.string().min(1) }),
@@ -289,7 +346,7 @@ export const talkChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([repoSetupSpecSchema]),
+    request: z.tuple([repoSetupSpecSchema, projectAccountChoicesSchema.optional()]),
     response: repoSetupResultSchema,
   },
   // A folder the captain dropped on the main message box (docs/composer.md,
@@ -349,7 +406,7 @@ export const talkChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1), z.string().regex(/^[0-9a-f]{40}$/)]),
+    request: z.tuple([z.string().min(1), commitSchema]),
     response: repoViewSchema,
   },
   // A by-hand answer to a held batch of the captain's own approved changes

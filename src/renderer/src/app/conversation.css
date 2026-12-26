@@ -110,6 +110,20 @@
   user-select: text;
 }
 
+/* Said on a call: the voice mark sits on the first line, before the words. */
+.conversation-bubble .spoken-mark {
+  margin-inline-end: 5px;
+  vertical-align: -1px;
+}
+.conversation-bubble .spoken-mark:only-child {
+  margin-inline-end: 0;
+}
+
+/* A live turn's words that may still change, or that no request took yet. */
+.conversation-bubble [data-dim] {
+  color: var(--fg-3);
+}
+
 /* A message the captain took back: its words struck in --fg-3 in a 4% bubble. */
 .conversation-bubble[data-taken-back] {
   background: color-mix(in srgb, var(--fg-1) 4%, transparent);

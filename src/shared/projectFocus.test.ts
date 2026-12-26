@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { heldFocus, holdsBack, pillShown, projectPillsOf, waitingElsewhere } from "./projectFocus";
-import type { ProjectView, TaskView } from "./tasks";
+import type { Card } from "./cards";
+import {
+  heldFocus,
+  holdsBack,
+  pillShown,
+  projectPillsOf,
+  projectSummaryOf,
+  waitingElsewhere,
+} from "./projectFocus";
+import type { ProjectView, TaskBoard, TaskView } from "./tasks";
+import { presentBoard } from "./taskWaiting";
 
 /**
  * Which projects get a pill and what each counts (INF-1091: every project
@@ -27,7 +36,7 @@ function task(id: string, projectId: string, more: Partial<TaskView> = {}) {
     captainWait: null,
     startPolicy: "when-ready",
     startAttempt: null,
-    activity: "working",
+    activity: "running",
     ...more,
   } as TaskView;
 }
@@ -43,8 +52,9 @@ const personal = project("p-personal", "PER", "personal", {
 
 describe("projectPillsOf", () => {
   // INF-7344: a task resting on someone outside, or on the captain's own
-  // put-off, leaves the pill's working count; a clock wait keeps counting.
-  it("leaves tasks resting at Working's end out of the working count", () => {
+  // put-off, leaves the pill's counts; a clock wait keeps counting, as idle
+  // since INF-9261 split Working by each row's mark.
+  it("leaves tasks resting at Working's end out of the counts and counts a clock wait idle", () => {
     const pills = projectPillsOf({
       projects: [app],
       tasks: [
@@ -61,9 +71,9 @@ describe("projectPillsOf", () => {
       ],
     });
     expect(pills.projects).toEqual([
-      { id: "p-app", key: "INF", name: "infinitary", waiting: 0, working: 1 },
+      { id: "p-app", key: "INF", name: "infinitary", waiting: 0, working: 0, idle: 1 },
     ]);
-    expect(pills.working).toBe(1);
+    expect([pills.working, pills.idle]).toEqual([0, 1]);
   });
   it("counts each project's waiting and working tasks the way the Tasks summary does", () => {
     const pills = projectPillsOf({
@@ -77,11 +87,38 @@ describe("projectPillsOf", () => {
     });
     expect(pills).toEqual({
       projects: [
-        { id: "p-app", key: "INF", name: "infinitary", waiting: 1, working: 1 },
-        { id: "p-site", key: "WEB", name: "website", waiting: 0, working: 0 },
+        { id: "p-app", key: "INF", name: "infinitary", waiting: 1, working: 1, idle: 0 },
+        { id: "p-site", key: "WEB", name: "website", waiting: 0, working: 0, idle: 0 },
       ],
       waiting: 1,
       working: 1,
+      idle: 0,
+      waitingAboutNoProject: 0,
+    });
+  });
+
+  // INF-9261, the captain's "Split by color: ember counts crew working now,
+  // cyan the rest": a pill counts crew working now apart from idle Working.
+  it("counts each project's crew working now apart from its idle Working tasks", () => {
+    const pills = projectPillsOf({
+      projects: [app, site],
+      tasks: [
+        task("a1", "p-app", { workPosture: { state: "active", reason: "turn" } }),
+        task("a2", "p-app", { workPosture: { state: "active", reason: "checks" } }),
+        task("a3", "p-app", { activity: "idle" }),
+        task("s1", "p-site", { workPosture: { state: "active", reason: "job" } }),
+        task("s2", "p-site", { workPosture: { state: "idle", reason: "dependency" } }),
+      ],
+    });
+    expect(pills).toEqual({
+      projects: [
+        { id: "p-app", key: "INF", name: "infinitary", waiting: 0, working: 1, idle: 2 },
+        { id: "p-site", key: "WEB", name: "website", waiting: 0, working: 1, idle: 1 },
+      ],
+      waiting: 0,
+      working: 2,
+      idle: 3,
+      waitingAboutNoProject: 0,
     });
   });
 
@@ -141,6 +178,54 @@ describe("the focus that holds", () => {
     expect(waitingElsewhere(pills, "p-site")).toBe(1);
     expect(waitingElsewhere(pills, null)).toBe(0);
   });
+
+  // Issue #1690: with the first mate's own card put aside, the tail read
+  // "4 waiting elsewhere" for 3 cards in other projects. That card is about
+  // no task, so the focus lets it through and it waits nowhere else.
+  it("leaves a put-aside card about no task out of the tail, and still counts an archived project's", () => {
+    const decision = (id: string, taskId: string, more: Partial<Card> = {}): Card => ({
+      id,
+      taskId,
+      author: "crewmate",
+      priority: 10,
+      title: id,
+      meta: "crewmate",
+      body: "<p>Pick one.</p>",
+      actions: [{ id: "yes", label: "Yes" }],
+      status: "ready",
+      createdAt: 1,
+      ...more,
+    });
+    const { taskId: _none, ...firstMateCard } = decision("card-fm", "", {
+      author: "firstmate",
+      meta: "firstmate",
+      title: "Which release should the notes cover?",
+      minimized: true,
+    });
+    const board = presentBoard(
+      {
+        seq: 1,
+        projects: [app, site, old],
+        tasks: [
+          task("a1", "p-app", { waitingCardId: "c1" }),
+          task("s1", "p-site", { waitingCardId: "c2" }),
+          task("s2", "p-site", { waitingCardId: "c3" }),
+          task("o1", "p-old", { waitingCardId: "c4" }),
+        ],
+      } as TaskBoard,
+      [
+        decision("c1", "a1"),
+        decision("c2", "s1"),
+        decision("c3", "s2"),
+        decision("c4", "o1"),
+        firstMateCard,
+      ],
+    );
+    const pills = projectPillsOf(board);
+    expect(pills.waiting).toBe(5);
+    expect(waitingElsewhere(pills, "p-app")).toBe(3);
+    expect(waitingElsewhere(pills, "p-site")).toBe(2);
+  });
 });
 
 describe("the cards the focus holds back", () => {
@@ -160,5 +245,50 @@ describe("the cards the focus holds back", () => {
     expect(holdsBack({}, "p-app", board)).toBe(false);
     expect(holdsBack({ taskId: "gone" }, "p-app", board)).toBe(false);
     expect(holdsBack({ taskId: "s1" }, "p-app", null)).toBe(false);
+  });
+});
+
+// The captain's ask for #311's plan: "the project key part hover previews the
+// project" - its name and key, its pill's counts and, past one, its repositories.
+describe("projectSummaryOf", () => {
+  const tasks = [
+    task("a1", "p-app", { workPosture: { state: "active", reason: "turn" } }),
+    task("a2", "p-app", { waitingCardId: "card-merge" }),
+    task("a3", "p-app", { activity: "idle" }),
+    task("a4", "p-app", { workPosture: { state: "idle", reason: "captain", putOff: "word" } }),
+    task("a5", "p-app", { status: "done", activity: null }),
+    task("s1", "p-site", { workPosture: { state: "active", reason: "job" } }),
+  ];
+
+  it("counts only its own project's tasks, as its pill does", () => {
+    expect(projectSummaryOf({ projects: [app, site], tasks }, "p-app")).toEqual({
+      id: "p-app",
+      key: "INF",
+      name: "infinitary",
+      waiting: 1,
+      working: 1,
+      idle: 1,
+      repositories: [],
+    });
+  });
+
+  it("names its repositories, first first, only when it holds more than one", () => {
+    const docs = {
+      name: "kunchenguid/infinitary-docs",
+      delivery: "direct-pr",
+      autonomy: false,
+    } as const;
+    const two = project("p-app", "INF", "infinitary", { repos: [repo, docs] });
+    expect(projectSummaryOf({ projects: [two], tasks: [] }, "p-app")?.repositories).toEqual([
+      "kunchenguid/infinitary",
+      "kunchenguid/infinitary-docs",
+    ]);
+    expect(projectSummaryOf({ projects: [scratch], tasks: [] }, "p-scratch")?.repositories).toEqual(
+      [],
+    );
+  });
+
+  it("answers nothing for a project the board does not list", () => {
+    expect(projectSummaryOf({ projects: [app], tasks }, "p-gone")).toBeNull();
   });
 });

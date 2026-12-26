@@ -11,16 +11,22 @@ import {
   symlinkSync,
   unlinkSync,
 } from "node:fs";
-import { basename, dirname, isAbsolute, join, resolve, sep } from "node:path";
-import { type BatchRecord, batchRecordSchema } from "@shared/batches";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import {
+  type BatchAsks,
+  type BatchRecord,
+  batchAsksSchema,
+  batchRecordSchema,
+  normalizeBatchRecord,
+} from "@shared/batches";
 import {
   type ContributionRoute,
   contributionOriginMatches,
   contributionRouteSchema,
 } from "@shared/contributions";
-import { type ForgeKind, forgeOf, type KnownForgeHost } from "@shared/forge";
-import { changeRequestHost } from "@shared/forgeKinds";
-import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
+import { forgeOf, type KnownForgeHost } from "@shared/forge";
+import * as m from "@shared/i18n/messages.generated";
+import { AUTOMATIC_COMPUTER } from "@shared/placement";
 import {
   type AppliedFileSettings,
   appliedFileSettingsSchema,
@@ -39,6 +45,7 @@ import {
   noChecksRecordSchema,
   type ProjectsFolderView,
   type RepoDelivery,
+  type RepoHost,
   type RepoKind,
   type RepoMoveTarget,
   type RepoPolicyPatch,
@@ -47,34 +54,84 @@ import {
   type RepoSetupResult,
   type RepoSetupSpec,
   type RepoView,
+  type ReviewGateRecord,
   readsPullRequestChecks,
   repoHostFrom,
+  reviewGateOn,
+  reviewGateRecordSchema,
   runsHereOnly,
 } from "@shared/repos";
-import type { Rigor } from "@shared/rigor";
-import type { NamingRule } from "@shared/runbooks";
+import { workingBranchSchema } from "@shared/workingBranch";
+import { seatTool } from "../axi/appToolWords";
+import type { FolderComputers } from "../computers/folders";
+import type { FileRouter } from "../files/fileRouter";
 import { PERSONAL_WORKSPACE_NAME } from "../paths";
 import { folderLinkType } from "../platform";
 import { CostLimitStore } from "../storage/costLimitStore";
 import type { AppDatabase } from "../storage/db";
-import {
-  ensureRepoProject,
-  joinableProject,
-  type ProjectRecord,
-  ProjectStore,
-} from "../storage/projectStore";
+import { joinableProject, type ProjectRecord, ProjectStore } from "../storage/projectStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import { prepared } from "../storage/statements";
+import { branchWhereProjectLives } from "./branchWhereProjectLives";
 import { cloneProject } from "./clone";
+import { FolderArrivals } from "./folderArrivals";
 import { APP_GIT_IDENTITY, git, isGitRepo } from "./git";
-import { composedName } from "./naming";
+import { HELD, heldFoldersWords, pathKindWithin } from "./heldReads";
+import { RepoAccounts } from "./repoAccounts";
+import { forgetBatch, readBatch, saveBatchText } from "./repoBatches";
 import {
   appliedFileSettingsOf,
   fileManages,
   fileSettingsRefusal,
   withFileSettings,
 } from "./repoFileSettings";
+import {
+  cleanName,
+  insideCheckoutRefusal,
+  nameFromOrigin,
+  sameOrInside,
+  sameProject,
+} from "./repoFolders";
+import { forgetProjectServers, hostOf, hostRows, projectServers } from "./repoHosts";
+import { fromRow, ROW_COLUMNS, type Row, saveNewRepo } from "./repoRows";
 import { applyRepositoryMove, planRepositoryMove, type RepositoryMove } from "./repositoryMove";
+
+/** A folder itself, never a link to one: a fleet-root index link is not a project's folder. */
+function isRealFolder(path: string): boolean {
+  try {
+    return lstatSync(path).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+function exists(path: string): boolean {
+  try {
+    lstatSync(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** The remote a folder's own git repository names as origin; undefined inside another repository. */
+async function remoteOf(dir: string): Promise<string | undefined> {
+  try {
+    if (realPath(await git(dir, ["rev-parse", "--show-toplevel"])) !== realPath(dir))
+      return undefined;
+    return (await git(dir, ["config", "--get", "remote.origin.url"])) || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function realPath(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    return resolve(path);
+  }
+}
 
 /** A fleet-root link to a project folder: a junction on Windows (`folderLinkType`). */
 function linkFolder(target: string, path: string): void {
@@ -120,8 +177,6 @@ export type RepoRegistryOptions = {
    * host alias"); absent, an alias reads as the reading already installed says.
    */
   readSshHosts?: (origins: readonly (string | null | undefined)[]) => Promise<void>;
-  /** The active naming runbook's rule, which names a new project's first commit; absent or null, none is on. */
-  namingRule?: () => NamingRule | null;
   /**
    * Whether a runbook that is on offers batched pull requests
    * (`Runbooks.offers`); absent, the deliveries follow the host alone.
@@ -131,195 +186,19 @@ export type RepoRegistryOptions = {
 
 export type { RepoSetupResult, RepoSetupSpec } from "@shared/repos";
 
-type Row = {
-  id: string;
-  name: string;
-  path: string;
-  setup_kind: RepoSetupKind;
-  kind: RepoKind;
-  origin: string | null;
-  forge_kind: ForgeKind | null;
-  forge_host: string | null;
-  delivery: RepoDelivery;
-  autonomy: number;
-  rigor: Rigor | null;
-  scope: string | null;
-  runs_on: string | null;
-  placement_requirements_json?: string | null;
-  contribution_json?: string | null;
-  batch_json?: string | null;
-  no_checks_json?: string | null;
-  batch_gap_minutes?: number | null;
-  contributor_disclosure?: string | null;
-  file_settings_json?: string | null;
-};
-
 /** Where a new repository goes: a task key of its own, or the existing project it joins by key. */
-type Into = { key?: string | undefined; project?: string | undefined };
+type Into = {
+  key?: string | undefined;
+  project?: string | undefined;
+  /** The host's number for the code-host account a clone uses (docs/forge.md, "Several accounts on one host"). */
+  account?: string | undefined;
+};
 
 /** A large project over a slow line clones in this; a remote that never answers does not hold the setup forever. */
 const CLONE_TIMEOUT_MS = 60 * 60 * 1000;
 
-const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, batch_json, no_checks_json, batch_gap_minutes, contributor_disclosure, file_settings_json";
-
-function fromRow(
-  row: Row,
-  readBatch: (json: string) => { batch?: BatchRecord } = batchOf,
-): RepoView {
-  const contribution = row.contribution_json ? JSON.parse(row.contribution_json) : null;
-  return {
-    id: row.id,
-    name: row.name,
-    scope: row.scope,
-    ...(row.contribution_json != null ? { contributionChecked: true } : {}),
-    ...(contribution ? { contribution: contributionRouteSchema.parse(contribution) } : {}),
-    path: row.path,
-    setupKind: row.setup_kind,
-    kind: row.kind,
-    origin: row.origin,
-    // Where the project lives is stamped at insert or approved address change; a row
-    // written without it reads its origin the same way the stamp would.
-    host: repoHostFrom(
-      row.forge_kind ? { kind: row.forge_kind, host: row.forge_host } : forgeOf(row.origin),
-    ),
-    delivery: row.delivery,
-    autonomy: row.autonomy === 1,
-    rigor: row.rigor,
-    runsOn: row.runs_on ?? null,
-    ...(row.placement_requirements_json && row.placement_requirements_json !== "null"
-      ? {
-          placementRequirements: placementRequirementsSchema.parse(
-            JSON.parse(row.placement_requirements_json),
-          ),
-        }
-      : {}),
-    ...(row.batch_json ? readBatch(row.batch_json) : {}),
-    ...(row.no_checks_json ? noChecksOf(row.no_checks_json) : {}),
-    ...(row.batch_gap_minutes ? { batchGap: row.batch_gap_minutes } : {}),
-    ...(row.contributor_disclosure != null
-      ? { contributorDisclosure: row.contributor_disclosure }
-      : {}),
-  };
-}
-
-/** The record that the project runs no checks; a garbled value reads as none, so checks hold. */
-function noChecksOf(json: string): { noChecks?: NoChecksRecord } {
-  try {
-    const parsed = noChecksRecordSchema.safeParse(JSON.parse(json));
-    return parsed.success ? { noChecks: parsed.data } : {};
-  } catch {
-    return {};
-  }
-}
-
-/** The saved line and open batch; a garbled value reads as none. */
-function batchOf(json: string): { batch?: BatchRecord } {
-  try {
-    const parsed = batchRecordSchema.safeParse(JSON.parse(json));
-    return parsed.success ? { batch: parsed.data } : {};
-  } catch {
-    return {};
-  }
-}
-
-function frozen<T>(value: T): T {
-  if (value === null || typeof value !== "object" || Object.isFrozen(value)) return value;
-  for (const child of Object.values(value)) frozen(child);
-  return Object.freeze(value);
-}
-
-/** A new project's row as `saveNewRepo` saves it; each absent policy takes the registry's default. */
-export type NewRepoRow = {
-  id: string;
-  name: string;
-  path: string;
-  setupKind: RepoSetupKind;
-  kind?: RepoKind | undefined;
-  origin: string | null;
-  delivery: RepoDelivery;
-  /** Off when absent. */
-  autonomy?: boolean | undefined;
-  /** Standard when absent. */
-  rigor?: Rigor | null | undefined;
-  /** Automatic for a hosted project, else this computer, when absent. */
-  runsOn?: string | null | undefined;
-  /** When it was added; the list orders by it. Now when absent. */
-  addedAt?: number | undefined;
-  /** The task key chosen for it, checked free; derived from the name when absent. */
-  projectKey?: string | undefined;
-  /**
-   * An existing project it joins instead of getting its own (INF-4220), by
-   * id; never together with `projectKey`. Scratch, the personal
-   * workspace's project and a removed project are refused.
-   */
-  project?: string | undefined;
-};
-
-/**
- * The one writer of a new project's row: where it lives stamped from its
- * address, Runs on stamped for a hosted project, and its task project born
- * in the same transaction (design section 8). `RepoRegistry` saves every
- * project a person adds through it, and fixtures that need a fixed id seed
- * through it (`seedProject`), so a column the registry starts stamping
- * reaches both.
- */
-export function saveNewRepo(
-  db: AppDatabase,
-  spec: NewRepoRow,
-  knownHosts: readonly KnownForgeHost[] = [],
-): RepoView {
-  const kind = spec.kind ?? "project";
-  const repo: RepoView = {
-    id: spec.id,
-    name: spec.name,
-    scope: null,
-    path: spec.path,
-    setupKind: spec.setupKind,
-    kind,
-    origin: spec.origin,
-    host: repoHostFrom(forgeOf(spec.origin, knownHosts)),
-    delivery: spec.delivery,
-    autonomy: spec.autonomy ?? false,
-    rigor: spec.rigor === undefined ? "standard" : spec.rigor,
-    runsOn:
-      spec.runsOn === undefined
-        ? spec.origin && kind !== "personal"
-          ? AUTOMATIC_COMPUTER
-          : null
-        : spec.runsOn,
-  };
-  if (spec.project !== undefined && spec.projectKey !== undefined)
-    throw new Error("A repository joins a project or gets a key of its own, never both.");
-  if (spec.project !== undefined && kind === "personal")
-    throw new Error("The personal workspace keeps a project of its own.");
-  db.transaction(() => {
-    const projectId =
-      spec.project === undefined
-        ? ensureRepoProject(db, repo, Date.now(), spec.projectKey)
-        : joinableProject(db, spec.project);
-    db.prepare(
-      `INSERT INTO repos (id, path, name, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, added_at, runs_on, project_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(
-      repo.id,
-      repo.path,
-      repo.name,
-      repo.setupKind,
-      repo.kind,
-      repo.origin,
-      repo.host?.kind ?? "none",
-      repo.host?.name ?? null,
-      repo.delivery,
-      repo.autonomy ? 1 : 0,
-      repo.rigor,
-      spec.addedAt ?? Date.now(),
-      repo.runsOn,
-      projectId,
-    );
-  })();
-  return repo;
-}
+/** A project's id, name and folder (`RepoRegistry.nameAndPath`). */
+type RepoNaming = Pick<RepoView, "id" | "name" | "path">;
 
 export class RepoRegistry {
   private projection: Map<string, RepoView | undefined> | undefined;
@@ -338,8 +217,12 @@ export class RepoRegistry {
   /** Each managed repo's project (task-system D5, INF-4220): born with its first row, archived with its last. */
   private readonly projects: ProjectStore;
   private readonly costLimits: CostLimitStore;
+  private readonly accounts: RepoAccounts;
+  private readonly arrivals = new FolderArrivals();
   /** Who hears a project's Runs on change (`onRunsOn`). */
   private readonly runsOnListeners = new Set<(repo: RepoView) => void>();
+  /** Who hears a project renamed or removed (`onNames`). */
+  private readonly nameListeners = new Set<() => void>();
   private readonly addressListeners = new Set<(former: RepoView, origin: string | null) => void>();
   /** Who hears a project's line of approved changes or its open batch change (`onBatch`). */
   private readonly batchListeners = new Set<(repo: RepoView) => void>();
@@ -359,21 +242,10 @@ export class RepoRegistry {
     { commit: string; settings: ProjectFileSettings }
   >();
   /**
-   * Each project's batch record as last parsed, beside the saved text it came
-   * from. A held batch's record runs to hundreds of kilobytes, and the app
-   * reads projects many times a minute, so it is parsed again only when that
-   * text changes. Every reader shares one copy, frozen so that one changing it
-   * in place throws instead of changing it for the next reader.
-   */
-  private readonly parsedBatches = new Map<
-    string,
-    { json: string; read: { batch?: BatchRecord } }
-  >();
-  /**
    * Whether a runbook offers batched pull requests, as last read. Reading it
-   * scans the runbook folders on disk, so a single project's read reuses it;
-   * the list of projects and the policy check read it afresh, and a runbook
-   * change forgets it (`runbooksChanged`).
+   * answers from the runbooks' kept scan, so a single project's read reuses
+   * it; the list of projects and the policy check read it afresh, and a
+   * runbook change forgets it (`runbooksChanged`).
    */
   private offeredRead: { offered: boolean | undefined } | undefined;
 
@@ -384,6 +256,7 @@ export class RepoRegistry {
   ) {
     this.projects = new ProjectStore(db);
     this.costLimits = new CostLimitStore(db);
+    this.accounts = new RepoAccounts(db);
   }
 
   projectsFolder(): ProjectsFolderView {
@@ -454,12 +327,80 @@ export class RepoRegistry {
     return prepared(this.db, any).get() !== undefined;
   }
 
+  /**
+   * A project's id, name and folder from those columns alone. Directions read
+   * a project this way several times for each saved direction, and building
+   * its whole view each time (its batch, cost limit and settings) held the
+   * window (INF-15070).
+   */
+  nameAndPath(id: string): RepoNaming | undefined {
+    // i18n-exempt: a database statement, read by no person
+    const one = "SELECT id, name, path FROM repos WHERE id = ?";
+    return prepared(this.db, one).get(id) as RepoNaming | undefined;
+  }
+
+  /** Every project's id, name and folder, in `list` order, never building a view. */
+  namesAndPaths(): RepoNaming[] {
+    // i18n-exempt: a database statement, read by no person
+    const all = "SELECT id, name, path FROM repos ORDER BY added_at";
+    return prepared(this.db, all).all() as RepoNaming[];
+  }
+
+  /** Each project's host and recorded account in list order, without building project views. */
+  hosts(): { id: string; host: RepoHost; account?: string }[] {
+    return hostRows(this.db).map((row) => ({
+      id: row.id,
+      host: hostOf(row),
+      ...(row.forge_account ? { account: row.forge_account } : {}),
+    }));
+  }
+
+  projectServers(): readonly KnownForgeHost[] {
+    return projectServers(this.db);
+  }
+
+  /**
+   * A host's second account is about to be kept (docs/forge.md, "Several
+   * accounts on one host"): every project there that records no account
+   * is given `account`, the one it used until now, so the new account
+   * serves none of them. Says how many projects were given it.
+   */
+  stampAccount(host: string, account: string): number {
+    const there = this.hosts().flatMap((row) => (row.host?.name === host ? [row.id] : []));
+    const stamped = this.accounts.stamp(there, account);
+    for (const id of stamped) this.projection?.delete(id);
+    return stamped.length;
+  }
+
+  /**
+   * The account a clone under way uses at this repository on a host: its
+   * project has no row yet, and its fetch is sent with that account alone.
+   */
+  cloningAccount(host: string, repository: string): { account?: string } | undefined {
+    return this.accounts.cloningAccount(host, repository);
+  }
+
+  /**
+   * The accounts the person holds on each host, by the host's permanent
+   * number for each: the forge's sign-ins, once they are open. A project's
+   * Account takes only one of these (`configure`).
+   */
+  knowForgeAccounts(accounts: (host: string) => readonly string[]): void {
+    this.accounts.know(accounts);
+  }
+
   list(): RepoView[] {
-    const rows = this.db
-      .prepare(`SELECT ${ROW_COLUMNS} FROM repos ORDER BY added_at`)
-      .all() as Row[];
+    const rows = prepared(
+      this.db,
+      `SELECT ${ROW_COLUMNS} FROM repos ORDER BY added_at`,
+    ).all() as Row[];
     const offered = this.readOffered();
-    return rows.map((row) => this.viewOf(row, offered));
+    return rows.map((row) => {
+      const view = this.viewOf(row, offered);
+      // A later `get` in this read takes the view just built, as it would build the same.
+      if (this.projection && !this.projection.has(row.id)) this.projection.set(row.id, view);
+      return view;
+    });
   }
 
   /**
@@ -484,6 +425,7 @@ export class RepoRegistry {
       const where = forgeOf(row.origin, known);
       if (where.kind === "git" || where.kind === "none" || !where.host) continue;
       moved += stamp.run(where.kind, where.host, row.id).changes;
+      forgetProjectServers(this.db);
       this.projection?.delete(row.id);
     }
     return moved;
@@ -499,11 +441,15 @@ export class RepoRegistry {
     return repo;
   }
 
+  private savedView(row: Row): RepoView {
+    return fromRow(row, row.batched ? readBatch(this.db, row.id) : {});
+  }
+
   private viewOf(row: Row, offered: boolean | undefined): RepoView {
     const limit = row.kind === "personal" ? null : this.costLimits.limitOf("project", row.id);
     return withFileSettings(
       {
-        ...fromRow(row, (json) => this.parsedBatch(row.id, json)),
+        ...this.savedView(row),
         ...(row.kind === "personal" ? {} : { costLimit: limit }),
         ...(offered !== undefined && row.kind !== "personal" ? { batchesOffered: offered } : {}),
       },
@@ -585,14 +531,6 @@ export class RepoRegistry {
     return next;
   }
 
-  private parsedBatch(id: string, json: string): { batch?: BatchRecord } {
-    const kept = this.parsedBatches.get(id);
-    if (kept?.json === json) return kept.read;
-    const read = frozen(batchOf(json));
-    this.parsedBatches.set(id, { json, read });
-    return read;
-  }
-
   private readOffered(): boolean | undefined {
     const offered = this.options.batchesOffered?.();
     this.offeredRead = { offered };
@@ -627,9 +565,90 @@ export class RepoRegistry {
   async setup(spec: RepoSetupSpec): Promise<RepoSetupResult> {
     mkdirSync(this.fleetRoot, { recursive: true });
     const into = { key: spec.key, project: spec.project };
-    if (spec.kind === "clone") return this.clone(spec.origin, spec.name, into);
+    if (spec.kind === "clone")
+      return this.clone(spec.origin, spec.name, { ...into, account: spec.forgeAccount });
     if (spec.kind === "init") return this.init(spec.name, into);
+    if (spec.computer !== undefined)
+      return this.bringOver(spec.computer, spec.path, spec.name, into);
     return this.adopt(spec.path, spec.name, into);
+  }
+
+  /** Binds the computers a folder may be added from, once the computer port is up. */
+  bindFolders(computers: FolderComputers, fetchCopy: FileRouter["fetchCopy"]): void {
+    this.arrivals.bind(computers, fetchCopy);
+  }
+
+  /** The project already on the list with this origin, if any. */
+  private sameOrigin(origin: string | null): RepoView | undefined {
+    if (!origin) return undefined;
+    const row = this.db
+      .prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE origin = ? AND kind = 'project'`)
+      .get(origin) as Row | undefined;
+    return row ? this.savedView(row) : undefined;
+  }
+
+  /**
+   * Adds a folder on a computer that runs work as a project (docs/fleet.md,
+   * "A folder on another computer"): the home copies it into the projects
+   * folder (`FolderArrivals`), then adds the copy as adopt adds a folder. A
+   * folder with an origin another project already has is answered as that
+   * project.
+   */
+  private async bringOver(
+    computerId: string,
+    path: string,
+    name: string | undefined,
+    into: Into,
+  ): Promise<RepoSetupResult> {
+    const there = await this.arrivals.look(computerId, path);
+    const { origin } = there;
+    const existing = this.sameOrigin(origin);
+    if (existing) return { repo: existing, created: false };
+    const place = this.placeOf(into);
+    const parent = this.newProjectParent();
+    const repoName = this.uniqueName(name ?? there.facts.name, parent);
+    const target = join(parent, repoName);
+    const folder = await this.arrivals.copy(there, target);
+    this.linkFromFleetRoot(parent, repoName);
+    const createdInitialCommit = await this.ensureInitialCommit(target);
+    const repo = await this.insertReading({
+      name: repoName,
+      path: target,
+      setupKind: "adopt",
+      origin,
+      delivery: origin ? "direct-pr" : "local-only",
+      ...place,
+    });
+    return {
+      repo,
+      created: true,
+      copiedFrom: { computer: there.source.name, folder },
+      ...(createdInitialCommit ? { createdInitialCommit } : {}),
+    };
+  }
+
+  /** What `bringOver` would do, read without bundling anything. */
+  private async checkThere(
+    computerId: string,
+    spec: Extract<RepoSetupSpec, { kind: "adopt" }>,
+    lives: (origin: string | null) => Promise<RepoHost>,
+  ): Promise<RepoSetupCheck> {
+    const { source, facts, origin, keptAs } = await this.arrivals.look(computerId, spec.path);
+    const existing = this.sameOrigin(origin);
+    if (existing) return { existing };
+    return {
+      name: this.uniqueName(spec.name ?? facts.name, this.newProjectParent()),
+      origin,
+      host: await lives(origin),
+      startsGit: false,
+      from: {
+        computer: source.name,
+        folder: facts.folder,
+        git: facts.git,
+        ...(keptAs ? { folderOrigin: keptAs } : {}),
+      },
+      ...this.chosenPlace(spec),
+    };
   }
 
   /**
@@ -640,12 +659,6 @@ export class RepoRegistry {
    * setup would refuse throws the same reason now.
    */
   async check(spec: RepoSetupSpec): Promise<RepoSetupCheck> {
-    const sameOrigin = (origin: string | null) =>
-      origin
-        ? (this.db
-            .prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE origin = ? AND kind = 'project'`)
-            .get(origin) as Row | undefined)
-        : undefined;
     const lives = async (origin: string | null) => {
       await this.options.readSshHosts?.([origin]);
       return repoHostFrom(forgeOf(origin, this.options.knownHosts?.() ?? []));
@@ -653,8 +666,8 @@ export class RepoRegistry {
     if (spec.kind === "clone") {
       const origin = spec.origin.trim();
       if (!origin) throw new Error("clone needs a remote URL in origin.");
-      const existing = sameOrigin(origin);
-      if (existing) return { existing: fromRow(existing) };
+      const existing = this.sameOrigin(origin);
+      if (existing) return { existing };
       const parent = this.newProjectParent();
       const left = await this.leftFolder(spec.name ?? nameFromOrigin(origin), parent, origin);
       if (left)
@@ -687,14 +700,11 @@ export class RepoRegistry {
       }
       return { name, origin: null, host: null, startsGit: false, ...this.chosenPlace(spec) };
     }
+    if (spec.computer !== undefined) return this.checkThere(spec.computer, spec, lives);
     const abs = resolve(spec.path.trim());
-    let isDirectory = false;
-    try {
-      isDirectory = statSync(abs).isDirectory();
-    } catch {
-      isDirectory = false;
-    }
-    if (!isDirectory) throw new Error(`No folder exists at ${abs}.`);
+    const kind = await pathKindWithin(abs);
+    if (kind === HELD) throw new Error(heldFoldersWords([abs]));
+    if (kind !== "folder") throw new Error(`No folder exists at ${abs}.`);
     const left = this.inFleetRoot(abs);
     const here = left ? this.ownerOf(left) : this.atPath(abs);
     if (here) return { existing: here };
@@ -706,8 +716,8 @@ export class RepoRegistry {
       : await git(abs, ["config", "--get", "remote.origin.url"])
           .then((url) => url || null)
           .catch(() => null);
-    const existing = sameOrigin(origin);
-    if (existing) return { existing: fromRow(existing) };
+    const existing = this.sameOrigin(origin);
+    if (existing) return { existing };
     return {
       name: this.uniqueName(spec.name ?? basename(abs), undefined, left && realPath(left)),
       origin,
@@ -765,7 +775,7 @@ export class RepoRegistry {
     const existing = this.db
       .prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE name = ?`)
       .get(PERSONAL_WORKSPACE_NAME) as Row | undefined;
-    if (existing) return fromRow(existing);
+    if (existing) return this.savedView(existing);
     const repo = this.insert({
       name: PERSONAL_WORKSPACE_NAME,
       path: workspaceDir,
@@ -783,7 +793,7 @@ export class RepoRegistry {
     const row = this.db
       .prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE name = ?`)
       .get(PERSONAL_WORKSPACE_NAME) as Row | undefined;
-    return row ? fromRow(row) : undefined;
+    return row ? this.savedView(row) : undefined;
   }
 
   /** The registry is the only writer of verified host identities and contribution consent. */
@@ -864,10 +874,14 @@ export class RepoRegistry {
                 ? repo.fileSettings.saved.rigor
                 : repo.rigor
               : changes.rigor,
-            origin && repo.kind === "project"
-              ? repo.origin
-                ? repo.runsOn
-                : AUTOMATIC_COMPUTER
+            // A project that gains its first origin starts on Automatic, as
+            // a new one with an origin does, unless a computer was chosen for
+            // it; one that loses its origin keeps where it runs, since its
+            // history then crosses from here (docs/helper.md, "Runs on").
+            repo.kind === "project"
+              ? origin && !repo.origin && repo.runsOn === null
+                ? AUTOMATIC_COMPUTER
+                : repo.runsOn
               : null,
             JSON.stringify(
               changes.placementRequirements === undefined
@@ -881,6 +895,7 @@ export class RepoRegistry {
               : changes.scope,
             id,
           );
+        forgetProjectServers(this.db);
         if (
           changes.origin !== undefined &&
           origin !== repo.origin &&
@@ -897,6 +912,17 @@ export class RepoRegistry {
           this.db
             .prepare("UPDATE repos SET no_checks_json = ? WHERE id = ?")
             .run(changes.requireChecks ? null : JSON.stringify({ at: Date.now() }), id);
+        // The person's own switch, kept either way: an off is never turned on
+        // again by a reading, even one said before anything was recorded.
+        if (
+          changes.reviewGate !== undefined &&
+          (repo.reviewGate === undefined || changes.reviewGate !== reviewGateOn(repo))
+        )
+          this.writeReviewGate(id, {
+            state: changes.reviewGate ? "on" : "off",
+            at: Date.now(),
+            from: "person",
+          });
         if (changes.batchGap !== undefined)
           this.db
             .prepare("UPDATE repos SET batch_gap_minutes = ? WHERE id = ?")
@@ -906,6 +932,24 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET contributor_disclosure = ? WHERE id = ?")
             .run(changes.contributorDisclosure, id);
+        if (changes.decisionCards !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET decision_cards = ? WHERE id = ?")
+            .run(changes.decisionCards, id);
+        // An account belongs to its host: a project that moves to another host leaves its own
+        // behind and takes the one chosen for the new host with the move, if any.
+        const account =
+          where.host !== (repo.host?.name ?? null)
+            ? (changes.forgeAccount ?? null)
+            : changes.forgeAccount;
+        if (account !== undefined) this.accounts.record(id, account);
+        // As for scope and rigor: the app's saved branch stays beneath the file's.
+        if (changes.workingBranch !== undefined && !fileManages(repo, "workingBranch"))
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")
+            .run(changes.workingBranch, id);
         this.projects.renameForRepo(id, name);
         if (origin !== repo.origin)
           for (const listener of this.addressListeners) listener(repo, origin);
@@ -920,6 +964,7 @@ export class RepoRegistry {
     const next = this.get(id) as RepoView;
     if (next.runsOn !== repo.runsOn)
       for (const listener of [...this.runsOnListeners]) listener(next);
+    if (next.name !== repo.name) this.namesMoved();
     return next;
   }
 
@@ -945,6 +990,17 @@ export class RepoRegistry {
           ? "The personal workspace builds in place; its details and settings cannot change."
           : "The personal workspace builds in place; its delivery, autonomy and rigor cannot change.",
       );
+    if (changes.workingBranch && !workingBranchSchema.safeParse(changes.workingBranch).success)
+      throw new Error(m.settingsProjectsWorkingBranchInvalid());
+    const accountRefused =
+      changes.forgeAccount &&
+      this.accounts.refusal(
+        changes.origin === undefined
+          ? repo.host?.name
+          : forgeOf(changes.origin, this.options.knownHosts?.()).host,
+        changes.forgeAccount,
+      );
+    if (accountRefused) throw new Error(accountRefused);
     const fromFile = fileSettingsRefusal(repo, changes);
     if (fromFile) throw new Error(fromFile);
     const name = changes.name ?? repo.name;
@@ -961,8 +1017,7 @@ export class RepoRegistry {
       ownFolder = path;
       if (this.list().some((other) => other.id !== id && other.path === path))
         throw new Error("That folder already belongs to another project.");
-      if (path !== repo.path && existsSync(repo.path))
-        throw new Error("Move the project's folder first; changing its folder never moves files.");
+      if (path !== repo.path && existsSync(repo.path)) throw new Error(m.projectsFolderMoveFirst());
     }
     // The delivery the project would have, against the host it would live on:
     // a new address can move a queue-pr project off GitHub too.
@@ -1000,7 +1055,7 @@ export class RepoRegistry {
     return repo;
   }
 
-  /** Also check git for a new folder or address; failure never clears a saved address. */
+  /** Also check git for a new folder, address or working branch; failure never clears a saved address. */
   async checkDetails(id: string, changes: RepoPolicyPatch): Promise<void> {
     // Before checkConfigure, which judges the deliveries against the host the
     // new address lives on, and configure, which stamps it.
@@ -1028,6 +1083,11 @@ export class RepoRegistry {
         throw new Error(
           "Where the folder points changed. Check its current address and ask again.",
         );
+    }
+    const branch = changes.workingBranch?.trim();
+    if (branch && branch !== repo.workingBranch?.trim()) {
+      const found = await branchWhereProjectLives(path, branch);
+      if (!found) throw new Error(m.projectsWorkingBranchMissing({ branch }));
     }
   }
 
@@ -1059,30 +1119,51 @@ export class RepoRegistry {
   recordBatch(id: string, record: BatchRecord): RepoView | undefined {
     const repo = this.get(id);
     if (!repo) return undefined;
+    const normalized = normalizeBatchRecord(record);
     const empty =
-      record.line.length === 0 &&
-      !record.open &&
-      record.receipts.length === 0 &&
-      record.leftOut.length === 0 &&
-      !record.sentBack?.length &&
-      !record.ways &&
-      // A declared fix and the versions it is carried from outlive every batch until it merges.
-      !record.fixes?.length &&
-      !record.held?.length &&
-      !record.fixBases &&
+      normalized.line.length === 0 &&
+      !normalized.open &&
+      normalized.receipts.length === 0 &&
+      normalized.leftOut.length === 0 &&
+      !normalized.sentBack?.length &&
+      !normalized.ways &&
+      // A repair set with an outstanding declared fix outlives every batch until it merges.
+      !normalized.repairSet &&
       // Who was told to rebuild on an open batch stays until that task closes.
-      !record.rebuilds?.length &&
+      !normalized.rebuilds?.length &&
       // The batches that ended in the last day stay for the Batches panel (docs/forge.md, "The Batches panel").
-      !record.finished?.length &&
+      !normalized.finished?.length &&
+      // An ended batch's versions stay for a repair declared after it (docs/delivery-rigor.md, "Repairs").
+      !normalized.endedVersions?.length &&
+      // A push under way is read back though its changes left the line meanwhile.
+      !normalized.pushing &&
       // The captain's pause holds with nothing in line, so the next approval waits too.
-      !record.paused;
-    const json = empty ? null : JSON.stringify(batchRecordSchema.parse(record));
+      !normalized.paused;
+    const json = empty ? null : JSON.stringify(batchRecordSchema.parse(normalized));
     if (json === (repo.batch ? JSON.stringify(repo.batch) : null)) return repo;
-    this.db.prepare("UPDATE repos SET batch_json = ? WHERE id = ?").run(json, id);
+    saveBatchText(this.db, id, json);
     this.projection?.delete(id);
     const next = this.get(id) as RepoView;
     for (const listener of [...this.batchListeners]) listener(next);
     return next;
+  }
+
+  /**
+   * A project's saved batch controls (docs/forge.md, "Batch controls"), written by `Batches`
+   * alone and apart from its batch record, which a running pass saves whole. The batch
+   * listeners hear a change.
+   */
+  recordBatchAsks(id: string, asks: BatchAsks): void {
+    const repo = this.get(id);
+    if (!repo) return;
+    const empty = asks.waiting.length === 0 && !asks.failed;
+    const json = empty ? null : JSON.stringify(batchAsksSchema.parse(asks));
+    if (json === (repo.batchAsks ? JSON.stringify(repo.batchAsks) : null)) return;
+    // i18n-exempt: SQL, never shown
+    this.db.prepare("UPDATE repos SET batch_asks_json = ? WHERE id = ?").run(json, id);
+    this.projection?.delete(id);
+    const next = this.get(id) as RepoView;
+    for (const listener of [...this.batchListeners]) listener(next);
   }
 
   /**
@@ -1121,6 +1202,29 @@ export class RepoRegistry {
     for (const listener of [...this.noChecksListeners])
       listener(next, { kind: "recorded", record });
     return next;
+  }
+
+  /**
+   * Record that a project's merges need a person's review, from its default
+   * branch's rule sets or a pull request its host read as needing one
+   * (docs/forge.md, "A project whose merges need a review"). Anything
+   * already recorded is kept as it is, the person's own off included, so
+   * only the first finding writes.
+   */
+  recordReviewGate(id: string, record: Omit<ReviewGateRecord, "state">): RepoView | undefined {
+    const repo = this.get(id);
+    if (!repo || repo.kind === "personal") return undefined;
+    if (repo.reviewGate) return repo;
+    this.writeReviewGate(id, reviewGateRecordSchema.parse({ ...record, state: "on" }));
+    this.projection?.delete(id);
+    return this.get(id);
+  }
+
+  private writeReviewGate(id: string, record: ReviewGateRecord): void {
+    // i18n-exempt: SQL, never shown
+    this.db
+      .prepare("UPDATE repos SET review_gate_json = ? WHERE id = ?")
+      .run(JSON.stringify(record), id);
   }
 
   /**
@@ -1167,6 +1271,18 @@ export class RepoRegistry {
     };
   }
 
+  /** Hears a project renamed or removed, after it is written; answers its own unsubscribe. */
+  onNames(listener: () => void): () => void {
+    this.nameListeners.add(listener);
+    return () => {
+      this.nameListeners.delete(listener);
+    };
+  }
+
+  private namesMoved(): void {
+    for (const listener of [...this.nameListeners]) listener();
+  }
+
   /**
    * Drop the registration. Never deletes repo data: a repo outside the
    * fleet root - adopted, or cloned or created in a chosen projects folder -
@@ -1176,7 +1292,7 @@ export class RepoRegistry {
     const repo = this.get(id);
     if (repo?.name === PERSONAL_WORKSPACE_NAME) {
       throw new Error(
-        "The personal workspace is the app's own and stays managed; remove a panel with personalize instead.",
+        `The personal workspace is the app's own and stays managed; remove a panel with ${seatTool("personalize")} instead.`,
       );
     }
     if (repo) {
@@ -1192,6 +1308,8 @@ export class RepoRegistry {
     const drop = this.db.transaction(() => {
       const project = this.projects.forRepo(id);
       this.db.prepare("DELETE FROM repos WHERE id = ?").run(id);
+      forgetProjectServers(this.db);
+      forgetBatch(this.db, id);
       this.projection?.delete(id);
       if (!project) return;
       // The project archives once its last repository leaves, never deletes:
@@ -1203,6 +1321,7 @@ export class RepoRegistry {
       if (left.length === 1 && left[0]) this.projects.renameForRepo(left[0].id, left[0].name);
     });
     drop();
+    this.namesMoved();
   }
 
   /**
@@ -1271,7 +1390,7 @@ export class RepoRegistry {
     const existing = this.db
       .prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE origin = ? AND setup_kind = 'clone'`)
       .get(origin) as Row | undefined;
-    if (existing) return { repo: fromRow(existing), created: false };
+    if (existing) return { repo: this.savedView(existing), created: false };
     const place = this.placeOf(into);
     const parent = this.newProjectParent();
     const left = await this.leftFolder(name ?? nameFromOrigin(origin), parent, origin);
@@ -1286,6 +1405,7 @@ export class RepoRegistry {
         origin: left.origin,
         delivery: "direct-pr",
         ...place,
+        account: into.account,
       });
       return {
         repo,
@@ -1296,7 +1416,9 @@ export class RepoRegistry {
     }
     const repoName = this.uniqueName(name ?? nameFromOrigin(origin), parent);
     const target = join(parent, repoName);
-    const cloned = await cloneProject(origin, target, { bare: false, timeoutMs: CLONE_TIMEOUT_MS });
+    const cloned = await this.accounts.whileCloning(origin, into.account, () =>
+      cloneProject(origin, target, { bare: false, timeoutMs: CLONE_TIMEOUT_MS }),
+    );
     this.linkFromFleetRoot(parent, repoName);
     // An empty remote's answer here: seed it like init so task worktrees can branch.
     const createdInitialCommit = cloned.empty && (await this.ensureInitialCommit(target));
@@ -1307,6 +1429,7 @@ export class RepoRegistry {
       origin,
       delivery: "direct-pr",
       ...place,
+      account: into.account,
     });
     return { repo, created: true, ...(createdInitialCommit ? { createdInitialCommit } : {}) };
   }
@@ -1425,7 +1548,7 @@ export class RepoRegistry {
     const row = this.db.prepare(`SELECT ${ROW_COLUMNS} FROM repos WHERE path = ?`).get(path) as
       | Row
       | undefined;
-    return row && fromRow(row);
+    return row && this.savedView(row);
   }
 
   /** The registered repository whose working folder `path` is, however either path is spelled. */
@@ -1486,14 +1609,19 @@ export class RepoRegistry {
     projectKey?: string | undefined;
     /** The existing project it joins, by id, checked joinable. */
     project?: string | undefined;
+    /** The code-host account it uses, chosen as it was added. */
+    account?: string | undefined;
   }): RepoView {
+    const { account, ...saved } = spec;
     const repo = saveNewRepo(
       this.db,
-      { ...spec, id: randomUUID().slice(0, 8) },
+      { ...saved, id: randomUUID().slice(0, 8) },
       this.options.knownHosts?.() ?? [],
     );
     this.projection?.delete(repo.id);
-    return repo;
+    if (!account) return repo;
+    this.accounts.record(repo.id, account);
+    return { ...repo, forgeAccount: account };
   }
 
   /** Seed history for worktrees without including or consuming the person's staged files. */
@@ -1510,7 +1638,7 @@ export class RepoRegistry {
         "--only",
         "--allow-empty",
         "-m",
-        composedName("initialize fleet project", this.options.namingRule?.() ?? null),
+        "initialize fleet project",
       ]);
       return true;
     }
@@ -1580,77 +1708,4 @@ export class RepoRegistry {
       if (!this.nameTaken(candidate, parent, ownFolder)) return candidate;
     }
   }
-}
-
-function cleanName(base: string): string {
-  return base.replace(/[^\w.-]+/g, "-").replace(/^[-.]+|[-.]+$/g, "") || "repo";
-}
-
-/** A folder itself, never a link to one: a fleet-root index link is not a project's folder. */
-function isRealFolder(path: string): boolean {
-  try {
-    return lstatSync(path).isDirectory();
-  } catch {
-    return false;
-  }
-}
-
-function exists(path: string): boolean {
-  try {
-    lstatSync(path);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Why a folder inside a git checkout, below its top, is refused as a project's folder. */
-function insideCheckoutRefusal(): Error {
-  return new Error("Choose the git project's main folder, not a folder inside it.");
-}
-
-/** The remote a folder's own git repository names as origin; undefined inside another repository. */
-async function remoteOf(dir: string): Promise<string | undefined> {
-  try {
-    if (realPath(await git(dir, ["rev-parse", "--show-toplevel"])) !== realPath(dir))
-      return undefined;
-    return (await git(dir, ["config", "--get", "remote.origin.url"])) || undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-/**
- * Two addresses of one project: the same words, or the same project path on
- * the same host however it is reached - https or ssh, with or without .git -
- * folding case where the host does (`contributionOriginMatches`).
- */
-function sameProject(a: string, b: string, known: readonly KnownForgeHost[]): boolean {
-  if (a.trim() === b.trim()) return true;
-  const one = forgeOf(a, known);
-  const other = forgeOf(b, known);
-  if (!one.host || one.host !== other.host || !one.owner || !one.name) return false;
-  const path = `${one.owner}/${one.name}`;
-  const otherPath = `${other.owner}/${other.name}`;
-  return changeRequestHost(one.kind)?.foldsNames
-    ? path.toLowerCase() === otherPath.toLowerCase()
-    : path === otherPath;
-}
-
-function realPath(path: string): string {
-  try {
-    return realpathSync(path);
-  } catch {
-    return resolve(path);
-  }
-}
-
-function sameOrInside(path: string, parent: string): boolean {
-  return path === parent || path.startsWith(parent.endsWith(sep) ? parent : parent + sep);
-}
-
-/** "https://host/owner/repo.git" or "/local/path/repo" -> "repo". */
-function nameFromOrigin(origin: string): string {
-  const tail = origin.replace(/\/+$/, "").split(/[/:]/).at(-1) ?? "repo";
-  return tail.replace(/\.git$/, "");
 }

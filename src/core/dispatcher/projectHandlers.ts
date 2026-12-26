@@ -10,10 +10,13 @@ type ProjectHandlers = {
 
 /** The core dispatcher validates requests and authority before these calls. */
 export function projectHandlers(
-  services: Pick<CoreServices, "taskProtocol" | "repos" | "tasks" | "tagging" | "firstmate">,
+  services: Pick<
+    CoreServices,
+    "taskProtocol" | "repos" | "tasks" | "tagging" | "firstmate" | "captainPlaces"
+  >,
 ): ProjectHandlers {
   return {
-    "inf:projects:list": () => services.taskProtocol.projects(),
+    "inf:projects:list": () => services.taskProtocol.projectsRead(),
     "inf:projects:rename": (projectId, name) => renameProject(services, projectId, name),
     "inf:projects:tags": (change) => services.tasks.changeProjectTags(change),
     // Automatic tagging starts after the record opens; until then no check has counts.
@@ -27,10 +30,12 @@ export function projectHandlers(
       if (!services.tagging) return { ok: false as const, refused: "starting" as const };
       const facts = services.tagging.tagger.suggestion(projectId);
       if (typeof facts === "string") return { ok: false as const, refused: facts };
+      const captainPlace = services.captainPlaces.place();
       await services.firstmate.converse({
         text: words,
         captainText: words.trim(),
         tagSuggestion: facts,
+        ...(captainPlace ? { captainPlace } : {}),
       });
       return { ok: true as const };
     },

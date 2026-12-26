@@ -1,8 +1,14 @@
+import { CHANGE_SETTING_OP } from "./settingPress.ts";
+import { TERMINAL_STEP_OP } from "./terminalStep.ts";
+
 /**
  * The host's own operations, carried only by the cards it authors (the
  * agent-down set, the consent card, and the idle-stall card): re-run an
  * account's sign-in (`arg` = account id), move the Firstmate flagship to
- * another provider (`arg` = provider id), retry the failed Firstmate turn,
+ * another provider (`arg` = provider id), decline a move-back offer and keep
+ * the current first mate provider (`decline-move-back`), record a no on an
+ * app-raised offer (`decline-offer`, `arg` = JSON `DeclineOfferArg`; INF-9313
+ * part 2), retry the failed Firstmate turn,
  * try a refused account again (`arg` = account id; the only way a refusal
  * clears on the captain's word, W1 S9), turn an account's Keep going on
  * credits switch on from a run-out card (`arg` = account id; docs/quota.md),
@@ -32,7 +38,9 @@
  * same way with the ticked rows on `inf:secrets:bring`. The offer of
  * the event screen turns Screen automation events on with
  * `turn-on-event-screen` (`arg` = the disclosure version the card showed;
- * docs/automation.md, "Offering the screen"). A rule's run card answers
+ * docs/automation.md, "Offering the screen"). A setting's own card changes it
+ * with `change-setting` (`arg` = `SettingPressArg` as JSON;
+ * primitives/app-actions.md, "A card whose press changes the setting"). A rule's run card answers
  * its rows with `answer-run-card` (`arg` = `send` or `decline` and the
  * rule's id, joined by a colon; docs/automation.md, "A run's card"). `plan-queue`
  * and `keep-delivery` are retired: a card saved by an earlier version may
@@ -57,6 +65,8 @@ export const HOST_OPS = [
   FSEVENTSD_AUTO_OFF_OP,
   "restore-account",
   "move-flagship",
+  "decline-move-back",
+  "decline-offer",
   "retry-firstmate",
   "try-again",
   "keep-going-on-credits",
@@ -74,6 +84,7 @@ export const HOST_OPS = [
   "backlog-task",
   "move-task",
   "switch-claude-account",
+  "spent-start-answer",
   "stop-task",
   "start-task",
   "ask-again",
@@ -86,5 +97,8 @@ export const HOST_OPS = [
   "secrets-keep",
   "turn-on-event-screen",
   "secrets-bring",
+  CHANGE_SETTING_OP,
   "answer-run-card",
+  // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
+  TERMINAL_STEP_OP,
 ] as const;

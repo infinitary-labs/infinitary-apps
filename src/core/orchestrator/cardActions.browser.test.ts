@@ -587,7 +587,12 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
         id: USE_SAVED_SIGN_IN_ACTION,
         label: savedSignInLabel("aurora.example"),
         default: true,
-        effect: { kind: "open", target: "browser", savedSignIn: true },
+        effect: {
+          kind: "open",
+          target: "browser",
+          savedSignIn: true,
+          savedSite: "aurora.example",
+        },
       },
     ]);
     await h.endTurn();
@@ -602,10 +607,12 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
         browser: { taskId: h.taskId, session: "run-1", generation: 2, cardId: card?.id },
       },
     });
-    expect(h.browsers.grantSavedSignIn).toHaveBeenCalledWith(h.taskId, {
-      session: "run-1",
-      generation: 2,
-    });
+    // #1695: the click asks for the sign-in the button named.
+    expect(h.browsers.grantSavedSignIn).toHaveBeenCalledWith(
+      h.taskId,
+      { session: "run-1", generation: 2 },
+      "aurora.example",
+    );
     expect(h.browsers.takeControl).not.toHaveBeenCalled();
     await tick();
     expect(h.saved()).toBeUndefined();
@@ -874,6 +881,21 @@ describe('the captain takes a task\'s browser over (docs/task-browser.md, "Takin
         facts: { kind: "browser-returned", site: "aurora.example", after: HANDOFF.after },
       }),
     );
+  });
+
+  it("cancels a saved enterprise browser handoff even without the worker page fact", async () => {
+    const h = await crewmateWithBrowser();
+    await h.emitCard.run(REQUEST);
+    await h.endTurn();
+    const prompts = h.crewmate.promptCalls.length;
+    h.shown.fact = undefined;
+    h.supervisor.cardActions.cancelBrowserHandoffs(h.taskId);
+    h.supervisor.cardActions.cancelBrowserHandoffs(h.taskId);
+    await tick();
+    expect(h.cardStore.listOpen().some((card) => card.taskId === h.taskId)).toBe(false);
+    expect(h.crewmate.promptCalls.slice(prompts)).toEqual([
+      "The disableBrowser policy closed the task browser and cancelled its handoff. The captain did not act on its request.",
+    ]);
   });
 
   it("leaves a request card naming an older browser when the captain returns a newer one", async () => {

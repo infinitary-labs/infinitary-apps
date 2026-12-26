@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { type Card, RISK_DIMENSIONS } from "@shared/cards";
 import { changePresentationSchema } from "@shared/changePresentation";
+import type { SqlViewName } from "@shared/personal/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
@@ -22,9 +24,8 @@ import { requiredActionCard } from "./requiredActionCard";
 
 const REMOVER = "C:\\FleetCheckSetup\\shell-pc-job-host-remove.cmd";
 
-function setup() {
+function setup(now: () => number = () => 1_000) {
   const db = openInMemoryDatabase();
-  const now = () => 1_000;
   const tasks = new TaskService({ db, strict: true, now });
   const cardStore = new CardStore(db);
   const pushes: Card[][] = [];
@@ -137,7 +138,7 @@ describe("shared cards", () => {
     });
     expect(after.offerId).not.toBe(before.offerId);
     expect(f.cards.thread(id).messages).toMatchObject([
-      { who: "host", text: "revised: Run the job host remover", contributor: { taskId: "t2" } },
+      { who: "host", text: "Changed the text", contributor: { taskId: "t2" } },
     ]);
     expect(cardMutationText(result)).toContain(
       `Revised card "Run the job host remover" (${id}) as the crewmate on ${key}.`,
@@ -442,7 +443,11 @@ describe("shared cards", () => {
       cardId: id,
       text: `For the record: the remover is ${REMOVER}.`,
     });
-    expect(clarification).toMatchObject({ effect: "reply-only", clarification: true });
+    expect(clarification).toMatchObject({
+      effect: "reply-only",
+      clarification: true,
+      display: "available",
+    });
     expect(f.cards.get(id)).toBeUndefined();
     expect(f.cardStore.get(id)).toMatchObject({ title: closed.title, body: closed.body });
     expect(f.cards.thread(id).messages.at(-1)).toMatchObject({
@@ -451,6 +456,76 @@ describe("shared cards", () => {
       at: Date.parse("2026-11-03T17:05:00Z"),
       contributor: { taskId: "t2" },
     });
+  });
+
+  // INF-10198 finding 3, which the captain chose to build: three answers
+  // were refused because the card closed seconds after the captain replied
+  // under it (their click, a returned browser, the author's close).
+  it("answers the captain's newest message on a card's latest showing after the card has ended", () => {
+    const f = setup(() => Date.now());
+    vi.setSystemTime(new Date("2026-12-06T02:44:00Z"));
+    const id = noteOnT1(f.cards);
+    vi.setSystemTime(new Date("2026-12-06T02:44:10Z"));
+    const earlier = f.cards.addMessage(id, "captain", "Is it signed in?");
+    vi.setSystemTime(new Date("2026-12-06T02:44:20Z"));
+    const asked = f.cards.addMessage(id, "captain", "Why is the spinner still turning?");
+    vi.setSystemTime(new Date("2026-12-06T02:44:47Z"));
+    f.cards.close(id, { kind: "crewmate", taskId: "t1" }, "The sign-in finished.");
+    expect(f.cards.get(id)).toBeUndefined();
+
+    const older = f.cards.replyAs(
+      { actor: "crewmate", taskId: "t1" },
+      { cardId: id, text: "Yes, it is signed in.", answersMessage: earlier.id },
+    );
+    expect(older).toMatchObject({ effect: "refused" });
+    expect(older.refusal).toContain(`message ${earlier.id} is not the captain's newest message`);
+
+    vi.setSystemTime(new Date("2026-12-06T02:45:09Z"));
+    const answer = f.cards.replyAs(
+      { actor: "crewmate", taskId: "t1" },
+      {
+        cardId: id,
+        text: "The spinner was the site's own; the sign-in finished.",
+        answersMessage: asked.id,
+      },
+    );
+    expect(answer).toMatchObject({
+      effect: "reply-only",
+      answered: asked.id,
+      clarification: true,
+    });
+    expect(f.cards.get(id)).toBeUndefined();
+    expect(f.cards.thread(id).messages.at(-1)).toMatchObject({
+      answersMessage: asked.id,
+      clarification: true,
+      at: Date.parse("2026-12-06T02:45:09Z"),
+    });
+  });
+
+  it("refuses an answer on an ended card to a message from an earlier showing", () => {
+    const f = setup(() => Date.now());
+    vi.setSystemTime(new Date("2026-12-06T02:40:00Z"));
+    const id = noteOnT1(f.cards);
+    vi.setSystemTime(new Date("2026-12-06T02:41:00Z"));
+    const asked = f.cards.addMessage(id, "captain", "What has been in the line?");
+    f.cards.close(id, { kind: "crewmate", taskId: "t1" }, "Moved on.");
+    vi.setSystemTime(new Date("2026-12-06T02:50:00Z"));
+    f.cards.emitCrewmateCard(
+      "t1",
+      { id, title: "Run the job host remover", body: "<p>Run it again.</p>", actions: [] },
+      "m",
+    );
+    f.cards.close(id, { kind: "crewmate", taskId: "t1" }, "Done again.");
+
+    const stale = f.cards.replyAs(
+      { actor: "crewmate", taskId: "t1" },
+      { cardId: id, text: "Two builds.", answersMessage: asked.id },
+    );
+    expect(stale).toMatchObject({ effect: "refused" });
+    expect(stale.refusal).toContain("latest showing");
+    expect(
+      f.cards.replyAs({ actor: "crewmate", taskId: "t1" }, { cardId: id, text: "Two builds." }),
+    ).toMatchObject({ effect: "reply-only", clarification: true });
   });
 
   it("refuses an unknown id, the app's own card, a required action's words and a choice that carries an effect", () => {
@@ -556,6 +631,132 @@ describe("shared cards", () => {
     expect(result.refusal).toContain("saved change story");
     expect(f.cards.get(id)).toEqual(before);
     expect(f.cards.thread(id).messages).toEqual([]);
+  });
+
+  /**
+   * Formal verification, bounded check. The rule, from the goal of the
+   * follow-up a review of the first mate's card reach filed, and INF-17157's
+   * for the last two: a write on another author's card that names reads,
+   * sql, files, holds_place or asks_again is refused in words, as the card's
+   * other owned fields are, for both authors, and the card keeps its own.
+   * Before, the write took only the card's words and dropped the rest with
+   * no word.
+   *
+   * Every case: three writer and author pairs (another task's crewmate on a
+   * crewmate's card, the first mate on a crewmate's card, a crewmate on the
+   * first mate's card), a revision or a reply alone, the card open or
+   * closed, and each of the 32 subsets of the five fields the write names -
+   * 384 cases through `CardService.contribute`, the door the crewmate's
+   * emit_card and the first mate's both write through.
+   */
+  it("refuses reads, views, files, holds_place and asks_again on another author's card for every writer, write and card state, and the card keeps its own", () => {
+    const LOG = "run 1: 12 passed, 0 failed\n";
+    const fileOf = (taskId: string, name: string, text: string) => {
+      const sha256 = createHash("sha256").update(text).digest("hex");
+      const id = `${taskId}-${sha256.slice(0, 32)}`;
+      const cards = `/Users/someone/Library/Application Support/infinitary/crewmates/${taskId}/cards`;
+      return { id, name, bytes: Buffer.byteLength(text), sha256, path: `${cards}/${id}.file` };
+    };
+    const own = {
+      reads: ["tasks.board"],
+      sql: ["v_tasks_v1"] as SqlViewName[],
+      files: [fileOf("t1", "check-run.log", LOG)],
+    };
+    const named = {
+      reads: ["quota.snapshot"],
+      sql: ["v_usage_v1"] as SqlViewName[],
+      files: [fileOf("t2", "rows.json", '{"rows":[{"week":"Dec 15","tasks":14}]}')],
+      holdsPlace: true,
+      asksAgain: { card: "card-t1-board", why: "The board gained a column." },
+    };
+    const PAIRS = [
+      { writer: t2, author: "crewmate" },
+      { writer: firstmate, author: "crewmate" },
+      { writer: t2, author: "firstmate" },
+    ] as const;
+    const FIELDS = ["reads", "sql", "files", "holdsPlace", "asksAgain"] as const;
+    const SERVED = {
+      reads: "reads",
+      sql: "sql",
+      files: "files",
+      holdsPlace: "holds_place",
+      asksAgain: "asks_again",
+    };
+    const subsets = FIELDS.reduce<(typeof FIELDS)[number][][]>(
+      (all, field) => [...all, ...all.map((set) => [...set, field])],
+      [[]],
+    );
+    let cases = 0;
+    for (const { writer, author } of PAIRS)
+      for (const write of ["revision", "reply"] as const)
+        for (const state of ["open", "closed"] as const) {
+          // One app for the 32 subsets, each on a card of its own: building one
+          // runs every migration, and one for each case never finished in CI.
+          const f = setup();
+          for (const fields of subsets) {
+            const words = { title: "Tasks on the record, live", body: "<p>Tasks: -</p>" };
+            const id =
+              author === "crewmate"
+                ? f.cards.emitCrewmateCard("t1", { ...words, actions: [], ...own }, "m")
+                : f.cards.addFirstmateCard({ ...words, actions: [], ...own });
+            if (author === "crewmate") f.cards.closeOut({ kind: "crewmate", taskId: "t1" }, "idle");
+            const read = f.cards.cardRead(id);
+            if (state === "closed") f.cards.pressNote(f.cards.get(id) as Card);
+            const before = (f.cards.get(id) ?? f.cardStore.get(id)) as Card;
+            const lines = f.cards.thread(id).messages.length;
+            const result = f.cards.contribute(
+              writer,
+              {
+                id,
+                title: words.title,
+                body: "<p>Tasks: <b data-count>-</b></p>",
+                actions: [],
+                ...(write === "reply" ? { reply: "The count reads the board." } : {}),
+                ...Object.fromEntries(fields.map((field) => [field, named[field]])),
+              },
+              write === "revision" ? { expectedRevision: read?.revision } : {},
+            );
+            const after = (f.cards.get(id) ?? f.cardStore.get(id)) as Card;
+            const names = fields.map((field) => SERVED[field]);
+            const where = `${writer.actor} on a ${author}'s ${state} card, ${write}, naming [${names}]`;
+            expect(
+              { reads: after.reads, sql: after.sql, files: after.files },
+              `${where}: the card keeps its own`,
+            ).toEqual(own);
+            expect(after.holdsPlace, `${where}: the card's own place`).toBeUndefined();
+            if (fields.length > 0) {
+              expect(result, where).toMatchObject({
+                effect: "refused",
+                refusal: [
+                  `${names.join(", ")} belong to the card's own author; leave them out of a contribution.`,
+                  fields.includes("reads") || fields.includes("sql")
+                    ? "Its body may use the reads and views the card declares: tasks.board, v_tasks_v1."
+                    : "",
+                  fields.includes("files")
+                    ? "A file for the captain goes on a card of your own."
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+              });
+              expect(after.offerId, `${where}: no new revision`).toBe(before.offerId);
+              expect(after.body, `${where}: the body as it was`).toBe(before.body);
+              expect(f.cards.thread(id).messages.length, `${where}: no line`).toBe(lines);
+            } else {
+              // A write naming none goes on as before: a revision of an open
+              // card, a line on any card, and a closed card's own refusal.
+              expect(result.effect, where).toBe(
+                write === "reply" ? "reply-only" : state === "open" ? "revised" : "refused",
+              );
+              if (write === "revision" && state === "closed")
+                expect(result.refusal, where).toContain("the card is closed");
+            }
+            cases += 1;
+          }
+          f.cards.dispose();
+          f.db.close();
+        }
+    expect(cases).toBe(384);
   });
 
   it("corrects the DOP-217 remover path on its required action, keeping the filing and moving the generation", () => {

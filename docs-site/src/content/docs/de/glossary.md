@@ -1,5 +1,4 @@
 ---
-source: 7e9417b77cb76760
 title: Glossar
 description: Die Wörter, die Infinitary mit einer eigenen Bedeutung verwendet, jedes in ein oder zwei Sätzen, mit einem Link zur Seite, die es erklärt.
 ---
@@ -86,12 +85,12 @@ Siehe [Deine anderen Computer](/de/your-other-computers/#the-computer-where-your
 ### Steuert {#controlling}
 
 Was ein weiterer Computer, den du hinzugefügt hast, tut, solange Infinitary dort offen ist: Er zeigt deinen ersten Offizier von dem Computer aus, auf dem er lebt.
-Oben in seinem Fenster steht „Steuert deinen ersten Offizier auf“ und der Name dieses Computers.
+Oben in seinem Fenster steht der Name dieses Computers hinter einem Punkt; bleib mit dem Zeiger auf dem Punkt, oder erreiche ihn mit Tab, um zu lesen, dass dieser Computer gesteuert wird.
 Siehe [Deine anderen Computer](/de/your-other-computers/#control-your-first-mate-from-another-computer).
 
 ### Kopie deines ersten Offiziers {#copy-of-your-first-mate}
 
-Eine Live-Kopie des Protokolls deines ersten Offiziers, die ein Computer behält, der Arbeit ausführt, damit dieser Computer [übernehmen](#take-over) kann.
+Eine Live-Kopie des Protokolls deines ersten Offiziers, die ein Computer behält, bei dem **Kann deinen ersten Offizier ausführen** eingeschaltet ist, damit dieser Computer [übernehmen](#take-over) kann.
 Siehe [Deine anderen Computer](/de/your-other-computers/#keep-a-copy-on-another-computer).
 
 ### Browser der Crew {#crews-browser}
@@ -222,6 +221,12 @@ Woran deine Crew arbeitet: ein Repository oder mehrere, die zusammengehören.
 Jede Aufgabe gehört zu einem Projekt.
 Siehe [Projekte](/de/projects/).
 
+### Projektdateien {#project-files}
+
+Der Ordner `.infinitary` ganz oben in einem Repository, mit Einstellungen und Automatisierungen, die alle teilen, die daran arbeiten.
+Infinitary liest ihn aus dem Standard-Branch, und eine neue Automatisierung daraus wartet, bis du sie einschaltest.
+Siehe [Projektdateien](/de/project-files/).
+
 ### Pull Request {#pull-request}
 
 Eine Änderung, die dort zum Zusammenführen angeboten wird, wo dein Projekt liegt, etwa auf GitHub oder GitLab, und wo ihre Überprüfungen laufen.
@@ -284,7 +289,9 @@ Siehe [Der Browser der Crew](/de/the-crews-browser/#signed-in-sites).
 ### Vorgabe {#standing-direction}
 
 Wie deine Arbeit ab jetzt laufen soll, in deinen eigenen Worten, was dein erster Offizier behält und befolgt.
-Sie gilt überall oder für ein Projekt.
+Eine Vorgabe für ein Projekt lesen dein erster Offizier und jedes Crewmitglied bei den Aufgaben dieses Projekts.
+Eine Vorgabe mit **Nur erster Offizier** liest dein erster Offizier allein.
+Eine Vorgabe für **Überall** lesen dein erster Offizier und jedes Crewmitglied in jedem Projekt.
 Siehe [Wissen](/de/knowledge/#give-a-standing-direction).
 
 ### Abo {#subscription}
@@ -303,7 +310,7 @@ Siehe [Aufgaben und Crewmitglieder](/de/tasks-and-crewmates/#tags).
 
 ### Übernehmen {#take-over}
 
-Deinen ersten Offizier auf einem Computer starten, der eine Kopie von ihm behält, während der Computer, auf dem er lebt, außer Reichweite ist.
+Deinen ersten Offizier auf einem Computer starten, der ihn ausführen kann, aus der Kopie, die er behält, während der Computer, der ihn ausführt, außer Reichweite ist.
 Nur dein Klick startet ihn.
 Siehe [Deine anderen Computer](/de/your-other-computers/#take-over).
 

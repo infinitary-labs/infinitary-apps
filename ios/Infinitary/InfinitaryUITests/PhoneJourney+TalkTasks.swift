@@ -336,6 +336,13 @@ extension PhoneJourney {
         focusForPhoneTyping(steerField, in: app); steerField.typeText(steer)
         // Both themes, for the change's hero picture (release-notes/pictures/).
         try await appearances("task-steer-photo", showing: app.buttons["steer-photo-chip"])
+        // The approved plan to open a waiting photo: the steer box's photo opens large and stays after closing.
+        openPhoneWaitingPhoto(app.buttons["steer-photo-chip"], app: app)
+        closePhoneWaitingPhotos(app: app)
+        XCTAssertEqual(app.buttons.matching(identifier: "steer-photo-chip").count, 1, "Closing the viewer keeps the photo in the steer box")
+        // The record is a sheet, so this also holds that a box in a sheet keeps its keys there.
+        try await openPhoneWaitingPhotoByKeys(steerField, chip: "steer-photo-chip")
+        XCTAssertEqual(steerField.value as? String, steer, "The keys that open a photo type nothing")
         // INF-2553: a steer the computer still holds already shows in the transcript, marked sending, and the box clears.
         _ = try await home("hold-card-action", body: #"{"channel":"inf:task:steer"}"#)
         tapOnPhone(app.buttons["steer-task"])
@@ -402,6 +409,7 @@ extension PhoneJourney {
         XCTAssertTrue(heading.waitForPresence(timeout: 10))
         XCTAssertTrue(noticed.hasSuffix(": " + heading.label), "The notice \(noticed) opens its own card, not \(heading.label)")
         XCTAssertTrue(app.buttons["tab-home"].isSelected)
+        focusBoxForLastTurn()
         XCTAssertTrue(app.staticTexts["last-turn-you"].waitForPresence(timeout: 10))
     }
 }

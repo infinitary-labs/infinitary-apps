@@ -17,7 +17,13 @@ import { Batches } from "../batches/batches";
 import { LEFT_OUT_WORDS } from "../batches/combine";
 import { type LinePlace, placeOf } from "../batches/line";
 import { ForgeError } from "../forge";
+import { pipelineAttestationSection } from "../forge/pipelineAttestation";
+import { captainMergeCommits } from "../projectFiles/captainMerges";
 import type { MergeGuard } from "./changeMerge";
+
+// Integration budget (docs/test-cohorts/merge-reviews-harness.md): a real git init per
+// case; the first case also loads the merge path cold, 1.7 s on the Linux check.
+vi.setConfig({ testTimeout: 10_000 });
 
 // Intent: the captain's question "is there a way to make outside prs join my batches, but we
 // don't end up losing attribution and crediting the contributor", answered by the approved
@@ -446,5 +452,92 @@ describe("an outside pull request a batched project's click puts in line", () =>
     ]);
     expect(enqueue).not.toHaveBeenCalled();
     expect(approveChange).not.toHaveBeenCalled();
+  });
+});
+
+// Intent: INF-15659, a GitLab merge request merged by fast-forward with
+// squash off, read back after GitLab answered the merge as still merging,
+// counts every commit it landed: the host's reading names the head the
+// merge left main at and the merged diff version's start (`mergedFrom`),
+// and the reviewed merge's receipt keeps both.
+describe("an outside merge request read back merged after its merge answer", () => {
+  it("keeps where main stood before a fast-forward merge read back after its answer said still merging", async () => {
+    const start = "286939ec6c4f91e58e412df21f233f079142d02e";
+    const at = await onGitHub({ delivery_ask: "queue-pr" });
+    at.host.pull = openPull({ headRepo: "contributor/y" });
+    let sent = 0;
+    Object.assign(at.forge, {
+      putIn: async () => {
+        sent += 1;
+        at.host.pull = openPull({
+          headRepo: "contributor/y",
+          state: "closed",
+          merged: true,
+          mergedSha: HEAD,
+          mergedFrom: start,
+        });
+        throw new ForgeError("transient", "gitlab.example.com is still merging !23");
+      },
+    });
+    const review = await at.prepare();
+    const outcome = await at.service.reviews.mergeReview(at.task.id, review.id);
+    expect(outcome, outcome.text).toMatchObject({ ok: true });
+    expect(sent).toBe(1);
+    expect(at.reviews().find((item) => item.id === review.id)?.receipt).toMatchObject({
+      head: HEAD,
+      sha: HEAD,
+      from: start,
+      by: "captain",
+      approved: true,
+    });
+    const fork = at.tasks
+      .changesFor(at.task.id)
+      .find((change) => change.handle?.number === review.number);
+    expect(fork?.receipt).toMatchObject({ outcome: "merged", sha: HEAD, from: start });
+    expect(fork ? captainMergeCommits([fork], fork.repoId) : []).toEqual([
+      { sha: HEAD, from: start },
+    ]);
+  });
+});
+
+describe("someone else's pull request read by check_change", () => {
+  // Intent: INF-16705's approved plan, part 1: check_change pull on
+  // github.com keeps who opened the pull request and the author's own
+  // Careful record, and its answer says the record sets nothing.
+  it("keeps a contributor's pull request's author and Careful record, and says the record sets nothing", async () => {
+    const at = await onGitHub();
+    const author = { id: "9919", handle: "octo-crew" };
+    const story = `## Why\n\nThe footer drops its last button.\n\n${pipelineAttestationSection(
+      HEAD,
+      {
+        label: "Passed live",
+        reason: "Six scenarios passed live.",
+        revision: 3,
+        verdict: "go",
+        live: 6,
+        total: 7,
+        rows: [],
+      },
+    )}`;
+    at.host.pull = openPull({ headRepo: "contributor/y", author, description: story });
+    const answer = await at.service.checkTool.checkForCrew(at.task.id, { pull: 23 });
+    expect(answer).toContain(
+      "its author's Infinitary Careful record for this version, live validation go, 6 of 7 live.",
+    );
+    expect(answer).toContain(
+      "A merge card shows it, as the author's word, only when someone else opened the pull request; it is no review of yours, sets no care and passes no hold.",
+    );
+    const kept = at.tasks.get(at.task.id)?.delivery?.mergeReviews?.find((r) => r.number === 23);
+    expect(kept).toMatchObject({
+      author,
+      authorRecord: { head: HEAD, liveValidation: { verdict: "go", live: 6, total: 7 } },
+    });
+    const task = at.tasks.get(at.task.id);
+    expect(task && at.tasks.policiesOf(task)?.rigor.value).not.toBe("reviewed");
+
+    at.host.pull = openPull({ headRepo: "contributor/y", author, description: "## Why" });
+    expect(await at.service.checkTool.checkForCrew(at.task.id, { pull: 23 })).toContain(
+      "Its description carries no Infinitary Careful record.",
+    );
   });
 });

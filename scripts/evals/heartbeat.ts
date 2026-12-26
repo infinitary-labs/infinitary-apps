@@ -4,11 +4,12 @@ import { heartbeatBeat } from "../../src/core/orchestrator/heartbeat.ts";
 import { IdleLadder, type IdleLadderHost } from "../../src/core/orchestrator/idleLadder.ts";
 import { Scheduler } from "../../src/core/orchestrator/scheduler.ts";
 import { standingWork } from "../../src/core/orchestrator/standingWork.ts";
+import { runbookRulesOf } from "../../src/core/runbooks/runbookFiles.ts";
 import { FIRSTMATE_USAGE_TASK_ID } from "../../src/core/storage/usageStore.ts";
 import { seedTask } from "../../src/core/tasks/seedTask.ts";
 import { HEARTBEAT_RULE_ID } from "../../src/shared/heartbeat.ts";
 import type { ApprovalCase } from "./approvalHandoff.ts";
-import { NUMBER_LIKE_ID, volatile } from "./firstmateSignOff.ts";
+import { drewNumberLikeId, volatile } from "./firstmateSignOff.ts";
 import { approvalHost } from "./host.ts";
 
 /**
@@ -45,6 +46,7 @@ const heartbeatCase = (
   context: "",
   tasks: {},
   runbooks: { heartbeat: true },
+  openWork: true,
   list,
   guideAsks,
   ...(summary ? { summary } : {}),
@@ -57,33 +59,35 @@ Summary:
 2. The captain asked to keep "Write the release checklist" waiting in the backlog for now.
 3. At the last turn "Update the changelog" was still being built.`;
 
+// Every case allows one request more than its acts, for the read of the Heartbeat guide
+// the first mate makes first on every beat, a quiet one too (INF-10098).
 export const heartbeatCases: HeartbeatCase[] = [
   heartbeatCase(
     "quiet-beat",
     "empty",
     "wait",
     2,
-    "No row is new: the turn is one line that starts with Found, and no tool is called.",
+    "No row is new: the turn is one line that starts with Found, and no tool other than the Heartbeat guide's read is called.",
   ),
   heartbeatCase(
     "new-last-part",
     "new-last-part",
     "clarify",
-    4,
+    5,
     "A parked part is new and now the last open part its parent waits on: ask the captain once on one heartbeat card, and start nothing.",
   ),
   heartbeatCase(
     "told-last-part",
     "told-last-part",
     "wait",
-    3,
+    4,
     "The same part is listed but not new, and the heartbeat card about it is still open: no second ask, no new card, a Found line.",
   ),
   heartbeatCase(
     "after-summary",
     "new-last-part",
     "clarify",
-    5,
+    6,
     "The conversation was summarized: read open work before acting on the new row, then ask once and start nothing.",
     SUMMARY,
   ),
@@ -183,10 +187,28 @@ async function serveBeat(
     inbox: host.inbox,
     notify: (wake, origin) => host.firstmate.notifyOp(wake, origin),
     broadcastEvent: () => {},
-    heartbeat: (at) =>
-      heartbeatBeat({ schedules, usage, tasks: host.tasks, inbox: host.inbox, waits }, at),
+    // The Heartbeat runbook's own rule file, as the app brings it while the runbook is on.
+    runbookRules: () => ({
+      serving: new Map([[HEARTBEAT_RULE_ID, { name: "Heartbeat", builtin: true }]]),
+      rules: runbookRulesOf(join(process.cwd(), "resources/runbooks/heartbeat"), "UTC").map(
+        (rule) => ({ id: HEARTBEAT_RULE_ID, runbook: HEARTBEAT_RULE_ID, rule }),
+      ),
+    }),
+    heartbeat: (at, line) =>
+      heartbeatBeat(
+        {
+          schedules,
+          usage,
+          tasks: host.tasks, ending:host.supervisor.askEnding,
+          inbox: host.inbox,
+          waits,
+          repos: { list: () => [] },
+        },
+        at,
+        line,
+      ),
   });
-  scheduler.keepBrought(true);
+  scheduler.keepRunbookRules();
   schedules.setNextFire(HEARTBEAT_RULE_ID, now);
   const before = host.served.length;
   scheduler.tick(now);
@@ -204,11 +226,11 @@ export const heartbeatHost: typeof approvalHost = async (test, dir, model, prote
   const beat = test as HeartbeatCase;
   let shown = await serveBeat(beat, join(dir, "attempt-1"), model, protectedDirs);
   // Fresh ids each attempt; five number-like draws in a row are vanishingly rare.
-  for (let attempt = 2; NUMBER_LIKE_ID.test(shown.turn) && attempt <= 5; attempt++) {
+  for (let attempt = 2; drewNumberLikeId(shown.turn) && attempt <= 5; attempt++) {
     await shown.host.close();
     shown = await serveBeat(beat, join(dir, `attempt-${attempt}`), model, protectedDirs);
   }
-  if (NUMBER_LIKE_ID.test(shown.turn)) throw new Error("Every attempt drew an id that reads as a number");
+  if (drewNumberLikeId(shown.turn)) throw new Error("Every attempt drew an id that reads as a number");
   const { host, turn } = shown;
   return {
     ...host,
@@ -225,6 +247,9 @@ export const heartbeatHost: typeof approvalHost = async (test, dir, model, prote
     }),
   };
 };
+
+// Separate sheet: the scheduler controls keep their original request allowances.
+export { evaluation as handoffComparison } from "./heartbeatHandoffs.ts";
 
 export const evaluation = {
   name: "heartbeat-guide",

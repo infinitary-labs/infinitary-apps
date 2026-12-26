@@ -1,6 +1,6 @@
 import { accessSync, constants, statSync } from "node:fs";
-import { join } from "node:path";
-import { CREW_SHELL_PROGRAM } from "../axi/names";
+import { delimiter, join } from "node:path";
+import { CREW_SHELL_PATH_ENV, CREW_SHELL_PROGRAM } from "../axi/names";
 import { hostPlatform } from "../platform";
 
 /**
@@ -16,11 +16,19 @@ import { hostPlatform } from "../platform";
  * The program runs the command in `CLAUDE_CODE_SHELL`, so that variable
  * names the shell the client itself chooses first: its own setting when it
  * names a bash or zsh that runs, then the person's login shell when it is
- * one, then the system's zsh or bash, in the client's order. On Windows the
- * client runs every command in Git Bash, so the variable is left alone and
+ * one, then the system's zsh or bash, in the client's order, and where the
+ * system's folders hold neither, NixOS's system profile or the search path's
+ * (INF-10275). On Windows the client runs every command in Git Bash, so the variable is left alone and
  * the program runs the command in Git Bash's own bash. A prefix the person
  * set for their own client is theirs, and stays; a program path the client
  * would split at ` -` gets no prefix.
+ *
+ * Elsewhere the program also puts the client's search path back ahead of
+ * the command (`CREW_SHELL_PATH_ENV`): the command's shell runs the person's
+ * start-up files first, which may set another, and the client's shell
+ * snapshot that sets it again can lack that line, since the client stops
+ * writing the snapshot after 10 s when start-up files run slowly, as when
+ * many sessions start at once after the app restarts (INF-16408).
  */
 export function withCrewShell(
   env: NodeJS.ProcessEnv,
@@ -34,7 +42,12 @@ export function withCrewShell(
   if (program && hostPlatform() === "win32") return { ...env, CLAUDE_CODE_SHELL_PREFIX: program };
   const clientShell = program ? crewClientShell(env, runs) : undefined;
   if (!program || !clientShell) return env;
-  return { ...env, CLAUDE_CODE_SHELL: clientShell, CLAUDE_CODE_SHELL_PREFIX: program };
+  return {
+    ...env,
+    CLAUDE_CODE_SHELL: clientShell,
+    CLAUDE_CODE_SHELL_PREFIX: program,
+    [CREW_SHELL_PATH_ENV]: env.PATH ?? "",
+  };
 }
 
 /** The shell the Claude client picks first for its commands, in its own order. */
@@ -46,8 +59,14 @@ function crewClientShell(
     (path): path is string => !!path && (path.includes("bash") || path.includes("zsh")),
   );
   const names = env.SHELL?.includes("bash") ? ["bash", "zsh"] : ["zsh", "bash"];
-  const system = names.flatMap((name) =>
-    ["/bin", "/usr/bin", "/usr/local/bin", "/opt/homebrew/bin"].map((dir) => `${dir}/${name}`),
+  const fixed = ["/bin", "/usr/bin", "/usr/local/bin", "/opt/homebrew/bin"];
+  // NixOS keeps its shells in its system profile, in none of the fixed folders.
+  const elsewhere = [
+    "/run/current-system/sw/bin",
+    ...(env.PATH ?? "").split(delimiter).filter((dir) => dir.startsWith("/")),
+  ];
+  const system = [fixed, elsewhere].flatMap((dirs) =>
+    names.flatMap((name) => dirs.map((dir) => join(dir, name))),
   );
   return [...named, ...system].find(runs);
 }

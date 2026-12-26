@@ -1,5 +1,4 @@
 ---
-source: 439edc08b24b7b0a
 title: Der erste Start
 description: Was Infinitary beim ersten Öffnen zeigt, wie du wählst, wo dein erster Offizier lebt, wie du ein Abo verbindest und wie du dein erstes Projekt hinzufügst.
 ---
@@ -22,24 +21,43 @@ Dann fragt dein erster Offizier, wo er wohnen soll:
 
 Es folgen drei Möglichkeiten, und jede sagt, was sie bewirkt:
 
-- **Dieser Computer**: Du meldest dich hier bei einem Abo an, und dein erster Offizier wohnt und arbeitet auf diesem Computer.
+- **Dieser Computer**: Du meldest dich auf dem Computer, den du gerade nutzt, bei einem Abo an, und dein erster Offizier wohnt und arbeitet dort.
 - **Ein anderer Computer**: Dein erster Offizier läuft auf einem anderen Computer, und du steuerst ihn von diesem aus.
 - **Einer, der schon läuft**: Du verbindest dich mit einem ersten Offizier, der schon auf einem anderen Computer läuft, und steuerst ihn von hier aus.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Der erste Start: der erste Offizier in der Mitte des Fensters, die Willkommensworte, die Frage, wo er wohnen soll, und die drei Möglichkeiten „Dieser Computer“, „Ein anderer Computer“ und „Einer, der schon läuft“ über dem Nachrichtenfeld." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Der erste Start: der erste Offizier in der Mitte des Fensters, die Willkommensworte, die Frage, wo er wohnen soll, und die drei Möglichkeiten „Dieser Computer“, „Ein anderer Computer“ und „Einer, der schon läuft“ über dem Nachrichtenfeld." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Der erste Start: der erste Offizier in der Mitte des Fensters, die Willkommensworte, die Frage, wo er wohnen soll, und die drei Möglichkeiten „Dieser Computer“, „Ein anderer Computer“ und „Einer, der schon läuft“." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Der erste Start: der erste Offizier in der Mitte des Fensters, die Willkommensworte, die Frage, wo er wohnen soll, und die drei Möglichkeiten „Dieser Computer“, „Ein anderer Computer“ und „Einer, der schon läuft“." width="995" height="650" />
 
 Wähl eine Möglichkeit, um sie zu öffnen.
 Über die Tastatur erreichst du mit der Tabulatortaste jede Möglichkeit, die Pfeiltasten wechseln zwischen ihnen, und die Eingabetaste oder die Leertaste öffnet eine.
 **‹ Wo ich wohne** über einer geöffneten Möglichkeit bringt dich zurück zu allen dreien.
 Unter den Möglichkeiten sagt dein erster Offizier, dass du ihn später unter Einstellungen → Geräte auf einen anderen Computer umziehen kannst.
 
-Das Nachrichtenfeld unten nimmt noch keine Eingabe an und sagt „Verbinde zuerst ein Abo“.
+Das Nachrichtenfeld ist noch nicht zu sehen; es erscheint, sobald du ein Abo verbunden hast.
 Nichts anderes funktioniert, bis ein Abo deinem ersten Offizier antworten kann.
+
+### Auf einem Computer, den deine Organisation verwaltet {#on-a-computer-your-organization-manages}
+
+Auf einem Computer, den deine Organisation verwaltet, bietet der erste Start vielleicht weniger als drei Möglichkeiten an.
+
+Hat deine Organisation den Fernzugriff ausgeschaltet, ist **Dieser Computer** die einzige Möglichkeit.
+Darunter steht statt der Zeile über den späteren Umzug deines ersten Offiziers die Zeile deiner Organisation:
+
+> Von deiner Organisation festgelegt · Verbindungen von anderen Geräten: Aus.
+> Nur das Fenster und die Befehlszeile dieses Computers erreichen deinen ersten Offizier.
+
+<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="Der erste Start auf einem verwalteten Computer: der erste Offizier, seine Willkommensworte und die Frage, wo er wohnen soll, über der einzigen Möglichkeit „Dieser Computer“, darunter die Zeile „Von deiner Organisation festgelegt · Verbindungen von anderen Geräten: Aus“." width="924" height="497" />
+<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="Der erste Start auf einem verwalteten Computer: der erste Offizier, seine Willkommensworte und die Frage, wo er wohnen soll, über der einzigen Möglichkeit „Dieser Computer“, darunter die Zeile „Von deiner Organisation festgelegt · Verbindungen von anderen Geräten: Aus“." width="924" height="497" />
+
+Erlaubt deine Organisation nur einige Arten von Verbindungen, bietet der erste Start die Möglichkeiten an, die diese Arten zulassen.
+**Dieser Computer** wird immer angeboten.
+**Ein anderer Computer** und **Einer, der schon läuft** werden nur angeboten, wenn deine Organisation Fenster anderer Computer erlaubt.
+Die Zeile über den späteren Umzug deines ersten Offiziers erscheint nur, wenn deine Organisation Arbeit auf anderen Computern erlaubt.
+Fehlt eine Möglichkeit oder diese Zeile, nennt die Zeile deiner Organisation die erlaubten Arten.
 
 ## Ein Abo verbinden {#connect-a-subscription}
 
-Wähl **Dieser Computer**, damit dein erster Offizier hier bleibt.
+Wähl **Dieser Computer**, damit dein erster Offizier auf dem Computer, den du gerade nutzt, bleibt.
 Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schaltfläche: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Amazon Bedrock und Eigene API.
 
 1. Wähl die Schaltfläche deines Anbieters.
@@ -48,12 +66,12 @@ Für jeden Anbieter, den dein erster Offizier nutzen kann, erscheint eine Schalt
    Copilot und Kimi Code zeigen einen Code: Drück **Code kopieren** und gib ihn dann auf der Seite des Anbieters ein.
    OpenRouter nimmt einen API-Schlüssel, den du einfügst.
    OpenCode Go nimmt den Schlüssel, den du aus der OpenCode Console einfügst.
-   Bei Amazon Bedrock wählst du eine Region und nutzt ein AWS-Profil auf diesem Computer oder fügst einen Bedrock-API-Schlüssel ein.
+   Bei Amazon Bedrock wählst du eine Region und nutzt ein AWS-Profil auf dem Computer, den du gerade nutzt, oder fügst einen Bedrock-API-Schlüssel ein.
    Ein Anbieter, der beides anbietet, fragt, ob du dich **Mit deinem Browser anmelden** oder einen **API-Schlüssel** einfügen willst.
 3. Warte, solange das Fenster sagt, dass es verbindet.
    Sobald das Abo antworten kann, blendet der Willkommensbildschirm aus und das Nachrichtenfeld öffnet sich.
 
-Wenn du Claude nutzt, verwendet Infinitary das Claude Code, das du auf diesem Computer installiert hast.
+Wenn du Claude nutzt, verwendet Infinitary das Claude Code, das du auf dem Computer installiert hast, auf dem dein erster Offizier lebt.
 Ohne es sagt die Schaltfläche von Claude, dass du zuerst Claude Code installieren sollst.
 
 Wenn ein Abo verbunden ist, aber trotzdem nicht antworten kann, steht im Fenster **Richte deinen ersten Offizier auf diesem Computer ein**, das Fenster öffnet sich bei „Dieser Computer“ und sagt, was noch fehlt.
@@ -98,7 +116,7 @@ Dort steht **Verbinde ein Abo, um anzufangen**: Wähl einen Anbieter und melde d
    infinitary start-at-boot
    ```
 
-3. Erstelle dort einen Link für diesen Computer:
+3. Erstelle dort einen Link für den Computer, den du gerade nutzt:
 
    ```sh
    infinitary link
@@ -115,8 +133,8 @@ Siehe [Ein Computer ohne Bildschirm](/de/a-computer-with-no-screen/) für einen 
 Wähl **Einer, der schon läuft**.
 Eine Gruppe mit der Überschrift „Dein erster Offizier ist auf einem anderen Computer“ bietet diese Wege an:
 
-- **Vom Computer deines ersten Offiziers einrichten**, auf einem Mac oder einem x64-Linux-Computer, steht an erster Stelle.
-  Es zeigt die Adresse dieses Computers, die du auf dem Computer eintippst, auf dem dein erster Offizier lebt.
+- **Vom Computer deines ersten Offiziers einrichten**, auf einem Mac oder einem x64- oder ARM64-Linux-Computer, steht an erster Stelle.
+  Es zeigt die Adresse des Computers, den du gerade nutzt, die du auf dem Computer eintippst, auf dem dein erster Offizier lebt.
   Sobald jener Computer diesen hinzufügt, öffnet dieses Fenster deinen ersten Offizier von selbst, solange darin noch nichts eingerichtet wurde, etwa eine Anmeldung oder ein Projekt.
 - **Link einfügen**: Füge einen Link ein, der auf dem Computer erstellt wurde, auf dem dein erster Offizier lebt, in Einstellungen → Geräte oder indem du deinen ersten Offizier darum bittest, und drück dann **Weiter**.
 - **Über die Adresse beitreten**: Tipp die Adresse ein, mit der du dich per SSH an jenem Computer anmeldest.
@@ -127,7 +145,7 @@ Infinitary fragt einmal, ob du deinen ersten Offizier von dort aus steuern wills
 Ein Fenster, in dem du schon etwas eingerichtet hast, behält seinen eigenen ersten Offizier: Steuere dann mit **Link einfügen** oder **Über die Adresse beitreten** stattdessen jenen ersten Offizier von hier aus.
 War Infinitary geschlossen, als jener Computer diesen hinzugefügt hat, öffnet es beim nächsten Start deinen ersten Offizier, egal was darin eingerichtet wurde.
 Ein Fenster neben einem Infinitary, das du selbst im Terminal gestartet hast, behält dessen ersten Offizier und bietet keinen der beiden Wege an; beende zuerst jenes Infinitary, um sie zu nutzen.
-Ein Windows-PC und ein Arm-Linux-Computer zeigen nur **Link einfügen** und **Über die Adresse beitreten**.
+Ein Windows-PC zeigt nur **Link einfügen** und **Über die Adresse beitreten**.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
 
 ## Der Hinweis zur Diagnose {#the-diagnostics-notice}
@@ -138,30 +156,26 @@ Wähl **OK**, um sie eingeschaltet zu lassen, oder **Ausschalten**.
 Du kannst das später in den [Einstellungen](/de/settings/#general) ändern.
 Siehe [Was deinen Computer verlässt](/de/what-leaves-your-computer/).
 
-## Die Willkommenskarte {#the-welcome-card}
+## Was dich nach der Anmeldung begrüßt {#what-greets-you-after-sign-in}
 
-Sobald dein erster Offizier antworten kann, erscheint eine Karte mit dem Titel **So arbeiten wir**.
+Sobald dein erster Offizier antworten kann, fragt die leere Bühne unter deinem ersten Offizier **Woran sollen wir zuerst arbeiten?**, mit **Sag es mir im Nachrichtenfeld.** darunter.
 
-<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="Die Karte „So arbeiten wir“: ein kleines Bild des Fensters mit dem ersten Offizier über dem Nachrichtenfeld, darunter fünf Punkte mit „Zurück“ und „Weiter“, die drei Einstiege und „Verstanden“." width="930" height="523" />
-<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="Die Karte „So arbeiten wir“: ein kleines Bild des Fensters mit dem ersten Offizier über dem Nachrichtenfeld, darunter fünf Punkte mit „Zurück“ und „Weiter“, die drei Einstiege und „Verstanden“." width="930" height="523" />
+<img class="picture-dark" src="/pictures/first-launch-welcome-dark.webp" alt="Die leere Bühne nach der Anmeldung: der erste Offizier über „Woran sollen wir zuerst arbeiten?“, „Sag es mir im Nachrichtenfeld.“, „Oder starte mit einem hiervon:“, den vier Einstiegen und der ruhigeren Zeile „Meine Projekte übernehmen“ für kunchenguid/firstmate über dem Nachrichtenfeld." width="930" height="523" />
+<img class="picture-light" src="/pictures/first-launch-welcome-light.webp" alt="Die leere Bühne nach der Anmeldung: der erste Offizier über „Woran sollen wir zuerst arbeiten?“, „Sag es mir im Nachrichtenfeld.“, „Oder starte mit einem hiervon:“, den vier Einstiegen und der ruhigeren Zeile „Meine Projekte übernehmen“ für kunchenguid/firstmate über dem Nachrichtenfeld." width="930" height="523" />
 
-Sie ist ein kleines Bild des Fensters, das jeweils einen Teil zeigt.
-Mit **Weiter** und **Zurück** siehst du das Nachrichtenfeld, eine Karte, links die Aktivität, wo Crewmitglieder berichten, und rechts die Aufgaben, wo jede Bitte ein Protokoll bekommt.
+Unter **Oder starte mit einem hiervon:** stehen vier Einstiege:
 
-Unter dem Bild steht „Drück zum Anfangen auf einen und vervollständige den Satz:“, mit drei Einstiegen:
-
-- **Ein Projekt klonen** setzt „Klone das Projekt unter“ ins Nachrichtenfeld.
-- **Ein neues Projekt starten** setzt „Starte ein neues Projekt namens“ ins Nachrichtenfeld.
-- **In einem Ordner auf meinem Computer arbeiten** öffnet die Ordnerauswahl deines Computers.
-  Der Ordner, den du wählst, wird ein Projekt, und eine Zeile unter dem Titel der Karte nennt ihn.
-  Nutzt der Ordner noch kein git, bekommt er git, mit einem leeren ersten Commit.
+- **Etwas Neues bauen** setzt „Bau mir “ ins Nachrichtenfeld.
+- **In einem Ordner auf meinem Computer arbeiten** öffnet die Ordnerauswahl deines Computers, fügt den gewählten Ordner als Projekt hinzu (und startet git mit einem leeren ersten Commit, falls es noch kein git-Projekt ist) und setzt „In `<project>`: “ ins Nachrichtenfeld.
+- **Ein Projekt klonen** setzt „Klone das Projekt unter “ ins Nachrichtenfeld.
+- **Etwas herausfinden** setzt „Finde heraus, “ ins Nachrichtenfeld.
 
 Vervollständige den Satz und sende ihn ab.
 Ein Einstieg sendet von sich aus nichts.
-Auf einem Computer, der einen ersten Offizier auf einem anderen Computer steuert, setzt **In einem Ordner auf meinem Computer arbeiten** stattdessen „Arbeite im Ordner“ ins Nachrichtenfeld, da die Ordnerauswahl die Ordner dieses Computers zeigen würde.
+Auf einem Computer, der einen ersten Offizier auf einem anderen Computer steuert, oder auf iPhone und iPad setzt **In einem Ordner auf meinem Computer arbeiten** stattdessen „Arbeite im Ordner “ ins Nachrichtenfeld, da die Ordnerauswahl die Ordner des falschen Computers zeigen würde.
+Unter den vier Einstiegen gibt es eine ruhigere Option für alle, die von `kunchenguid/firstmate` kommen: **Meine Projekte übernehmen** öffnet die Ordnerauswahl deines Computers und entwirft die Umzugsbitte mit dem Pfad dieses Ordners im Nachrichtenfeld (oder entwirft von einem anderen Computer oder deinem Telefon nur den Text); siehe [Von kunchenguid/firstmate umziehen](/de/from-firstmate/).
 
-Die Willkommenskarte hat kein Antwortfeld: Das Nachrichtenfeld darunter ist der Ort, an dem du tippst.
-Drück **Verstanden**, um sie wegzulegen, wann immer du willst.
+Die Begrüßung verschwindet, sobald du deine erste Nachricht absendest, sodass die erste Karte die Antwort auf deine eigene Bitte ist.
 
 ## Dein erstes Crewmitglied {#your-first-crewmate}
 
@@ -174,7 +188,7 @@ Sie sagt, dass das Crewmitglied im Hintergrund arbeitet, was eine Weile dauern k
 Wenn das Crewmitglied eine Antwort hat oder du etwas entscheiden musst, kommt das als Karte zurück.
 Nur die Karten brauchen dich.
 
-Ist die Karte „So arbeiten wir“ noch offen, tritt diese Karte an ihre Stelle.
+Kommt die erste Karte dieses Crewmitglieds an, solange diese Karte noch offen ist, tritt sie zur Seite, damit die Antwort direkt erscheint – es sei denn, du tippst gerade eine Antwort darin.
 Sie erscheint nur einmal.
 Drück **Verstanden**; die Arbeit geht weiter, und du kannst in der Zwischenzeit um etwas anderes bitten.
 Siehe [Deine erste Aufgabe](/de/your-first-task/).
@@ -182,7 +196,7 @@ Siehe [Deine erste Aufgabe](/de/your-first-task/).
 ## Dein erstes Projekt hinzufügen {#add-your-first-project}
 
 Dein erster Offizier braucht ein Projekt, in dem er arbeiten kann.
-Am einfachsten geht das mit einem Einstieg auf der Willkommenskarte oder mit denselben Worten in deiner eigenen Nachricht.
+Am einfachsten geht das mit einem Einstieg auf dem Begrüßungsbildschirm oder mit denselben Worten in deiner eigenen Nachricht.
 
 **In einem Ordner auf meinem Computer arbeiten** fügt den gewählten Ordner sofort hinzu.
 Bei den anderen Einstiegen zeigt dein erster Offizier eine Karte, die das Projekt nennt und wie es eingerichtet wird.

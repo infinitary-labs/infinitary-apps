@@ -10,7 +10,7 @@
  * `RecognizerClient`.
  */
 
-import type { RecognizerPlace } from "./voice";
+import type { RecognizerFailure, RecognizerPlace } from "./voice";
 
 /** The model's id, and its folder under the models directory. */
 export const WHISPER_MODEL_ID = "whisper-large-v3-turbo";
@@ -42,7 +42,7 @@ export type WhisperTranscribeOptions = typeof WHISPER_TRANSCRIBE_OPTIONS & {
   decoder_input_ids?: number[];
 };
 
-export type { RecognizerPlace };
+export type { RecognizerFailure, RecognizerPlace };
 
 /**
  * The graphics providers the voice helper runs Whisper on, in order of
@@ -96,6 +96,45 @@ export type RecognizerResponse =
   | { id: number; type: "result"; text: string }
   | { id: number; type: "error"; message: string };
 
+/**
+ * What a speech library's error says when the graphics card could not hold
+ * the model, which asks for about 2.45 GiB of device memory (INF-13369).
+ * Dawn reports the refused allocation (`VK_ERROR_OUT_OF_DEVICE_MEMORY` on
+ * Vulkan) only on standard error and hands ONNX Runtime an invalid buffer,
+ * so the error a request gets names the first command that touched one:
+ * a copy into it ("[Invalid Buffer (unlabeled)] is invalid"), a bind group
+ * holding it, or reading it back ("Failed to download data from buffer"),
+ * whichever runs first in that load (#1503's report and its reproduction).
+ * WebGPU marks a buffer invalid only when making it failed, and every
+ * buffer the model makes is within the device's limits.
+ */
+const GRAPHICS_MEMORY_ERROR =
+  /OUT_OF_DEVICE_MEMORY|OUT_OF_HOST_MEMORY|out of memory|Invalid Buffer|Failed to download data from buffer/i;
+
+/** The typed reason in a speech library's error, or null where it names none the window words. */
+export function recognizerFailureIn(message: string): RecognizerFailure | null {
+  return GRAPHICS_MEMORY_ERROR.test(message) ? "graphics-memory" : null;
+}
+
+/** A recognizer's error, with the typed reason the window words, if it has one. */
+export class RecognizerError extends Error {
+  constructor(
+    message: string,
+    readonly failure: RecognizerFailure | null = recognizerFailureIn(message),
+  ) {
+    super(message);
+    this.name = "RecognizerError";
+  }
+}
+
+/**
+ * A line the voice helper asks the main process to keep in the app's voice
+ * log (`AppPaths.voiceLogPath`): what went wrong where no request's answer
+ * carries it, such as the speech library failing to load or the warm-up
+ * pass failing. It names no words and holds no audio.
+ */
+export type RecognizerLogLine = { type: "log"; line: string };
+
 /** Whisper's special tokens, from the model's `generation_config.json`. */
 export type WhisperTokens = {
   /** <|startoftranscript|>. */
@@ -126,6 +165,10 @@ export type Transcriber = {
     }) => Promise<{ tolist: () => Array<Array<bigint | number>> }>;
   };
 };
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
 
 function outputText(output: unknown): string {
   const first = Array.isArray(output) ? output[0] : output;
@@ -190,10 +233,12 @@ async function recognize(asr: Transcriber, audio: Float32Array): Promise<unknown
  * ready and `transcribe` answers nothing, without opening a GPU device.
  * A miss is not kept, so weights downloaded later load on the next request.
  * Requests run one at a time, so a transcription waits for the warm-up pass
- * instead of sharing the device with it.
+ * instead of sharing the device with it. `log` hears a failure no answer
+ * carries: the warm-up pass's, which still answers ready.
  */
 export function createRecognizerHandler(
   load: () => Promise<Transcriber | null>,
+  log: (line: string) => void = () => {},
 ): (request: RecognizerRequest) => Promise<RecognizerResponse> {
   let loading: Promise<Transcriber | null> | null = null;
   // The shader-compiling warm-up pass runs once per recognizer; init is
@@ -225,8 +270,17 @@ export function createRecognizerHandler(
         if (asr && !warmedUp) {
           try {
             await recognize(asr, new Float32Array(WHISPER_SAMPLE_RATE / 2));
-          } catch {
-            // Priming failed; the real call will surface any genuine problem.
+          } catch (error) {
+            // A card that could not hold the model fails every later
+            // request too, so the warm-up says so while the person is still
+            // talking, and the main process can move the helper to another
+            // card (docs/architecture.md section 8). Any other priming
+            // failure waits for the real call to show itself; the log keeps
+            // it, which the person never sees.
+            const message = errorText(error);
+            if (recognizerFailureIn(message) === "graphics-memory") throw error;
+            // i18n-exempt: a voice log line, never shown to a person
+            log(`The warm-up pass failed: ${message}`);
           }
           warmedUp = true;
         }
@@ -236,11 +290,7 @@ export function createRecognizerHandler(
       const output = await recognize(asr, request.audio);
       return { id: request.id, type: "result", text: outputText(output) };
     } catch (error) {
-      return {
-        id: request.id,
-        type: "error",
-        message: error instanceof Error ? error.message : String(error),
-      };
+      return { id: request.id, type: "error", message: errorText(error) };
     }
   };
 
@@ -266,23 +316,56 @@ export type StartRecognizer = (events: {
 /** How long a recognizer with nothing to do keeps its model loaded. */
 export const RECOGNIZER_IDLE_MS = 3 * 60_000;
 
-type Pending = { resolve: (text: string) => void; reject: (error: Error) => void };
+/**
+ * How long one request may take once it is the recognizer's current one
+ * (#1517, #1686): the same for every request, which gives a slow graphics
+ * card more room to load the model or work through a 120 s piece
+ * (`recordingPieces.ts`; no slow card was measured), while a pass that never
+ * ends is ended (the captain chose one 4-minute limit over a shorter one for
+ * transcriptions).
+ */
+export const RECOGNIZER_LIMIT_MS = 4 * 60_000;
+
+/** The error what was pending gets when the current request outlasted its limit. */
+export function recognizerTimedOut(limitMs: number): Error {
+  return new Error(
+    `The voice recognizer took longer than ${Math.round(limitMs / 1000)} s on one request and was ended.`,
+  );
+}
+
+type Pending = {
+  resolve: (text: string) => void;
+  reject: (error: Error) => void;
+};
 
 /**
  * Holds one recognizer: started on the first request, released after
  * `idleMs` with nothing pending so voice does not keep its model loaded
  * until quit, and started again on the next request. A failed recognizer
  * fails what it had pending and is replaced on the next request.
+ *
+ * The recognizer answers its requests one at a time, in the order they were
+ * sent (`createRecognizerHandler`), so only the oldest pending request is
+ * running; the rest wait behind it. That one alone has a limit
+ * (`RECOGNIZER_LIMIT_MS`), started when it becomes the oldest. Past it the
+ * recognizer is ended as `release` ends it, so everything pending fails, the
+ * window shows its could-not-transcribe line, the processor or graphics card
+ * it held is freed, and the next request starts a fresh recognizer.
  */
 export class RecognizerClient {
   private connection: RecognizerConnection | null = null;
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
+  private limitTimer: ReturnType<typeof setTimeout> | null = null;
+  /** The request the running limit is for. */
+  private limitFor: number | null = null;
+  // A Map keeps insertion order, which is the order the recognizer answers in.
   private readonly pending = new Map<number, Pending>();
   private nextId = 1;
 
   constructor(
     private readonly start: StartRecognizer,
     private readonly idleMs = RECOGNIZER_IDLE_MS,
+    private readonly limitMs = RECOGNIZER_LIMIT_MS,
   ) {}
 
   /** Loads the model and primes WebGPU once per recognizer. Safe to call repeatedly. */
@@ -298,6 +381,7 @@ export class RecognizerClient {
   /** Ends the recognizer now; anything pending fails with `error`. */
   release(error = new Error("Voice was turned off.")): void {
     this.cancelIdle();
+    this.cancelLimit();
     const connection = this.connection;
     this.connection = null;
     connection?.stop();
@@ -308,6 +392,29 @@ export class RecognizerClient {
   private cancelIdle(): void {
     if (this.idleTimer !== null) clearTimeout(this.idleTimer);
     this.idleTimer = null;
+  }
+
+  private cancelLimit(): void {
+    if (this.limitTimer !== null) clearTimeout(this.limitTimer);
+    this.limitTimer = null;
+    this.limitFor = null;
+  }
+
+  /** Starts the oldest pending request's limit, unless it is already running. */
+  private limitOldest(): void {
+    const oldest = this.pending.entries().next();
+    if (oldest.done) {
+      this.cancelLimit();
+      return;
+    }
+    const [id] = oldest.value;
+    if (this.limitFor === id) return;
+    this.cancelLimit();
+    this.limitFor = id;
+    this.limitTimer = setTimeout(
+      () => this.release(recognizerTimedOut(this.limitMs)),
+      this.limitMs,
+    );
   }
 
   private releaseWhenIdle(): void {
@@ -330,9 +437,10 @@ export class RecognizerClient {
         const pending = this.pending.get(response.id);
         if (!pending) return;
         this.pending.delete(response.id);
-        if (response.type === "error") pending.reject(new Error(response.message));
+        if (response.type === "error") pending.reject(new RecognizerError(response.message));
         else if (response.type === "result") pending.resolve(response.text);
         else pending.resolve("");
+        this.limitOldest();
         this.releaseWhenIdle();
       },
       failed: (error) => {
@@ -353,9 +461,11 @@ export class RecognizerClient {
       this.pending.set(id, { resolve, reject });
       try {
         this.ensure().post({ ...request, id });
+        this.limitOldest();
       } catch (error) {
         this.pending.delete(id);
         reject(error instanceof Error ? error : new Error(String(error)));
+        this.limitOldest();
         this.releaseWhenIdle();
       }
     });

@@ -1,4 +1,5 @@
 import { openInMemoryDatabase } from "@core/storage/db";
+import { KnowledgeStore } from "@core/storage/knowledgeStore";
 import { describe, expect, it } from "vitest";
 import type { KnowledgeActor } from "./access";
 import { renderDirections } from "./directions";
@@ -239,9 +240,9 @@ describe("the browser's directions", () => {
       ["harbor", "advice"],
     ]);
     const captain = knowledge.directions.page({ scope: "captain" });
-    expect(captain.state === "ready" && captain.rows[0]?.scopeName).toBe(
-      "Everywhere, first mate only",
-    );
+    // The captain's rename: "i would consider renaming the current
+    // \"everywhere\" to \"first mate only\" to clarify".
+    expect(captain.state === "ready" && captain.rows[0]?.scopeName).toBe("First mate only");
     const counted = knowledge.window.collections();
     expect(
       counted.state === "ready" &&
@@ -383,5 +384,133 @@ describe("directions across a project's repositories", () => {
     // A removed repository's directions reach no one, as before.
     removeProject(DOCK.id);
     expect(standingIds(knowledge, HARBOR.id)).toEqual(["keep-harbor-green", "suggest-small-prs"]);
+  });
+});
+
+// INF-9366 finding 3, the captain's pick "Start a task now to build it": a
+// correction offer's 36-character id named by its first 8 characters was not
+// found, so a duplicate was saved. Ids here are shaped as those offers made them.
+describe("a direction named by a start of its id", () => {
+  const RUNNERS = "04f0b74c-f185-4633-a62e-8ee7c8be5bfe";
+  const NEIGHBOR = "04f0b74c-9a21-4e0b-8c55-3d1f6b2a7e90";
+  const add = (knowledge: KnowledgeService, id: string, scope: string, text: string) =>
+    knowledge.directions.change({ op: "add", id: `d:${id}`, scope, text, reason: "Kept." });
+
+  it("revises the one direction a start of 8 characters or more names", () => {
+    const { knowledge } = fixture();
+    add(knowledge, RUNNERS, HARBOR.id, "Run checks on self-hosted runners without asking.");
+    const changed = knowledge.directions.change({
+      op: "revise",
+      id: "d:04f0b74c",
+      text: "Run checks on self-hosted and hosted runners without asking.",
+      reason: "Widened.",
+    });
+    expect(changed.direction).toMatchObject({ id: RUNNERS, revision: 2 });
+    expect(knowledge.directions.standing(FIRSTMATE).map((row) => row.id)).toEqual([RUNNERS]);
+  });
+
+  it("refuses a start two directions share, naming both whole ids", () => {
+    const { knowledge } = fixture();
+    add(knowledge, RUNNERS, HARBOR.id, "Run checks on self-hosted runners without asking.");
+    add(knowledge, NEIGHBOR, HARBOR.id, "Post each release note to the channel.");
+    expect(() =>
+      knowledge.directions.change({ op: "retire", id: "d:04f0b74c", reason: "Done." }),
+    ).toThrow(`d:04f0b74c starts more than one direction: d:${NEIGHBOR}, d:${RUNNERS}.`);
+    // One more character tells them apart.
+    expect(knowledge.directions.resolveId("d:04f0b74c-f")).toEqual({ ok: true, id: RUNNERS });
+  });
+
+  it("finds no direction by a start shorter than 8, and says to read first, never to add", () => {
+    const { knowledge } = fixture();
+    add(knowledge, RUNNERS, HARBOR.id, "Run checks on self-hosted runners without asking.");
+    expect(() =>
+      knowledge.directions.change({ op: "revise", id: "d:04f0b74", text: "x", reason: "y" }),
+    ).toThrow(
+      "No direction d:04f0b74 exists. Read your standing directions for its whole d: id, or a start of it of 8 characters or more, and change that one; never add it again.",
+    );
+  });
+
+  it("matches only directions the reader may see", () => {
+    const { knowledge } = fixture();
+    add(knowledge, RUNNERS, DOCK.id, "Run checks on self-hosted runners without asking.");
+    expect(knowledge.directions.resolveId("d:04f0b74c", crewOn(DOCK.id))).toEqual({
+      ok: true,
+      id: RUNNERS,
+    });
+    expect(knowledge.directions.resolveId("d:04f0b74c", crewOn(HARBOR.id))).toMatchObject({
+      ok: false,
+      why: "missing",
+    });
+  });
+
+  it("makes a new direction's id short: d- and six characters", () => {
+    const { knowledge } = fixture();
+    const saved = knowledge.directions.change({
+      op: "add",
+      scope: HARBOR.id,
+      text: "Keep harbor's main check green.",
+      reason: "Kept.",
+    });
+    expect(saved.direction.id).toMatch(/^d-[a-z0-9]{6}$/);
+    expect(knowledge.directions.newId()).toMatch(/^d-[a-z0-9]{6}$/);
+  });
+});
+
+// INF-17122: the merge question reads a project's applying directions for every approved change
+// on each pass over its batch. One pass reads them from the collection once per project, and a
+// direction changed during the pass reads changed at once.
+describe("the directions one pass shares", () => {
+  it("reads each project's directions once in a pass, and a change in the pass at once", () => {
+    const store = KnowledgeStore.inMemory();
+    const stored = store.directions.bind(store);
+    let reads = 0;
+    store.directions = () => {
+      reads += 1;
+      return stored();
+    };
+    const projects = [HARBOR, DOCK];
+    const knowledge = new KnowledgeService({
+      store,
+      projects: {
+        get: (id) => projects.find((project) => project.id === id),
+        list: () => projects,
+      },
+      now: () => 1_792_000_000_000,
+    });
+    for (const [id, scope, text] of [
+      ["keep-green", HARBOR.id, "Keep harbor's main check green before any release."],
+      ["dock-tests", DOCK.id, "Run dock's journeys before every merge."],
+    ] as const)
+      knowledge.directions.change({ op: "add", id, scope, text, reason: "The captain asked." });
+    const texts = (repoId: string) =>
+      knowledge.directions.applying(repoId).map((row) => `${row.id}: ${row.text}`);
+    reads = 0;
+    const pass = knowledge.directions.readProjection(() => {
+      const answers = [texts(HARBOR.id), texts(DOCK.id), texts(HARBOR.id), texts(DOCK.id)];
+      const passReads = reads;
+      knowledge.directions.change({
+        op: "revise",
+        id: "keep-green",
+        text: "Keep harbor's main check green before every merge.",
+        expectedRevision: 1,
+        reason: "The captain asked again.",
+      });
+      return { answers, passReads, revised: texts(HARBOR.id) };
+    });
+    expect(pass.answers).toEqual([
+      ["keep-green: Keep harbor's main check green before any release."],
+      ["dock-tests: Run dock's journeys before every merge."],
+      ["keep-green: Keep harbor's main check green before any release."],
+      ["dock-tests: Run dock's journeys before every merge."],
+    ]);
+    expect(pass.passReads).toBe(2);
+    expect(pass.revised).toEqual([
+      "keep-green: Keep harbor's main check green before every merge.",
+    ]);
+    // Outside a pass, every read is the collection's own.
+    reads = 0;
+    texts(HARBOR.id);
+    texts(HARBOR.id);
+    expect(reads).toBe(2);
   });
 });

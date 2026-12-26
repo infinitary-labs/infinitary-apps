@@ -1,5 +1,4 @@
 ---
-source: 1c741a474a5660f4
 title: Obtenir de l’aide
 description: Où poser une question sur Infinitary, signaler un problème ou signaler un problème de sécurité.
 ---

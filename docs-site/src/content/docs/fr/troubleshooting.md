@@ -1,10 +1,17 @@
 ---
-source: 1296d75ba324bd9f
 title: Dépannage
 description: Les problèmes courants dans Infinitary, les mots que l’app affiche pour chacun et ce qu’il faut faire.
 ---
 
 Chaque problème ci-dessous commence par les mots qu’Infinitary vous affiche.
+
+## Infinitary ne répond pas {#infinitary-is-not-answering}
+
+Attendez tant que les étapes avancent. Après 30 secondes à la même étape ou 3 minutes au total, essayez de redémarrer. En cas d’échec, lancez votre second ici.
+Si la fenêtre signale un refus de connexion locale après le démarrage, vérifiez si votre logiciel de sécurité autorise les connexions locales d’Infinitary.
+
+Copier les détails inclut jusqu’à 50 lignes de run.log. Signaler ce problème ouvre un brouillon à relire et à envoyer avec un compte GitHub.
+Vérifiez les données privées du journal copié avant de le partager. Le brouillon public sur GitHub ne contient pas le journal.
 
 ## Un abonnement vous demande de vous reconnecter {#a-subscription-needs-you-to-sign-in-again}
 
@@ -22,13 +29,15 @@ Une tâche qui s’exécute sur un autre ordinateur utilise la connexion propre 
 Votre second affiche une carte intitulée « Votre second a épuisé son allocation ».
 Une réponse à un équipier sur cet abonnement indique « Enregistrée, pas encore envoyée », avec le moment où l’allocation se renouvelle.
 Le travail reprend de lui-même une fois l’allocation renouvelée.
+Quand le renouvellement est lointain, votre second peut poursuivre plus tôt le travail commencé, avec un autre compte ou un autre modèle du même niveau.
+Dites-lui d’attendre, ou de vous demander d’abord, si vous préférez.
 
 Pour reprendre plus tôt :
 
 - Appuyez sur **Revérifier l’allocation** si vous avez changé quelque chose du côté de votre fournisseur.
 - Si la revérification ne trouve aucun changement, la carte propose aussi de réessayer votre fournisseur, par exemple **Try Claude again** : vos mots partent une fois, et si l’allocation est toujours épuisée, le second se met de nouveau en pause.
 - Appuyez sur **Passer à** un autre fournisseur, quand la carte en propose un.
-- Demandez à votre second de passer le travail sur un autre modèle.
+- Demandez à votre second de passer le travail sur un autre modèle, ou [changez vous-même le modèle de la tâche](/fr/tasks-and-crewmates/#switch-a-tasks-model).
 
 Réglages → **Intelligence** indique ce qu’il reste de l’allocation de chaque forfait, et quand elle se renouvelle.
 Pour Claude et Codex, **Continuer avec les crédits** permet à un compte de poursuivre avec des crédits configurés chez votre fournisseur.
@@ -61,6 +70,7 @@ Quand les vérifications échouent, l’équipier qui a fait la demande de tirag
 Une carte de fusion propose alors **Fusionner après correction des erreurs**.
 Si vous appuyez dessus, votre fusion est gardée : « Votre fusion attend une correction : ses vérifications ont échoué. »
 Elle a lieu une fois les vérifications de la correction réussies, ou l’équipier vous redemande sur une nouvelle carte si la correction a changé le travail.
+Pour une tâche qui fusionne seule, ou quand l’une de vos directives permanentes couvre la correction, une correction qui a changé le travail est fusionnée une fois ses vérifications réussies, sans vous redemander.
 
 ## Un autre ordinateur est hors de portée {#another-computer-is-out-of-reach}
 
@@ -105,7 +115,7 @@ L’écran indique : « Il s’est arrêté deux fois avant d’avoir fini de 
 - **Réessayer** démarre Infinitary une fois de plus.
 - **Réinitialiser Infinitary** repart comme s’il venait d’être installé.
   Il demande d’abord, avec **Tout garder** pour revenir en arrière, puis votre ordinateur confirme que c’est bien vous.
-  Il supprime tout ce qu’Infinitary garde sur cet ordinateur, tandis que les projets dans vos propres dossiers gardent tous leurs fichiers et commits.
+  Il supprime tout ce qu’Infinitary garde sur l’ordinateur que vous utilisez, tandis que les projets dans vos propres dossiers gardent tous leurs fichiers et commits.
 - **Quitter** ferme l’écran, qui s’affiche de nouveau au prochain démarrage d’Infinitary.
 
 Les écrans qu’Infinitary affiche quand il ne peut pas ouvrir votre travail enregistré proposent aussi **Réinitialiser Infinitary**.
@@ -121,7 +131,7 @@ infinitary reset
 
 Sur un Mac, tapez `/Applications/Infinitary.app/Contents/MacOS/Infinitary` à la place de `infinitary`, et pour une AppImage, tapez le chemin du fichier.
 Votre ordinateur confirme que c’est bien vous, et la commande répond : « Infinitary est réinitialisé. Il s’ouvrira sur l’écran d’accueil la prochaine fois. »
-Tant qu’Infinitary est ouvert sur cet ordinateur, ou quand vous ne confirmez pas, la commande indique que rien n’a été réinitialisé.
+Tant qu’Infinitary est ouvert sur cet ordinateur-là, ou quand vous ne confirmez pas, la commande indique que rien n’a été réinitialisé.
 
 ## macOS pose une question sur les données d’autres apps {#macos-asks-about-other-apps-data}
 

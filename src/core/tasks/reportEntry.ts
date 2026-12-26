@@ -5,6 +5,7 @@ import {
   workWaitSchema,
 } from "@shared/recovery";
 import { cutText } from "@shared/textCut";
+import { appTool } from "../axi/appToolWords";
 import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
 
 /**
@@ -31,7 +32,7 @@ export function deliveredAsk(
   if (words.length <= DELIVERED_ASK_LIMIT) return { delivered: words };
   const shown = cutText(words, DELIVERED_ASK_LIMIT);
   return {
-    delivered: `${shown} [cut: ${field} shows ${shown.length} of its ${words.length} characters; the whole is on this report: tasks key ${taskKey} field reports]`,
+    delivered: `${shown} [cut: ${field} shows ${shown.length} of its ${words.length} characters; the whole is on this report: ${appTool("tasks")} key ${taskKey} field reports]`,
     whole: words,
   };
 }
@@ -86,7 +87,7 @@ export function reportEntryOf(event: TaskEvent): ReportEntry {
   const whole: WholeAsks = {};
   for (const field of ["needsFirstmate", "waitReason", "waitingFor"] as const)
     if (typeof kept[field] === "string") whole[field] = kept[field];
-  const workWait = workWaitSchema.safeParse(data.workWait);
+  const workWait = declaredWorkWait(data.workWait);
   const recoveryWays = Array.isArray(data.recoveryWays)
     ? data.recoveryWays.flatMap((way) => {
         const read = keptRecoveryWaySchema.safeParse(way);
@@ -94,7 +95,7 @@ export function reportEntryOf(event: TaskEvent): ReportEntry {
       })
     : undefined;
   const declared: ReportEntry["declared"] = {
-    ...(workWait.success ? { workWait: workWait.data } : {}),
+    ...(workWait ? { workWait } : {}),
     ...(recoveryWays?.length ? { recoveryWays } : {}),
     ...(wait && typeof wait.reason === "string"
       ? {
@@ -122,6 +123,13 @@ export function reportEntryOf(event: TaskEvent): ReportEntry {
     declared,
     whole,
   };
+}
+
+/** A report's stored work wait as typed, or undefined when it stored none or another shape. */
+export function declaredWorkWait(stored: unknown): WorkWait | undefined {
+  if (stored === undefined) return undefined;
+  const read = workWaitSchema.safeParse(stored);
+  return read.success ? read.data : undefined;
 }
 
 /**

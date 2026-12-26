@@ -5,9 +5,8 @@ export type { FirstmateAgentOptions, FirstmateTurnOutcome } from "./firstmateAge
 import { createHash, randomUUID } from "node:crypto";
 import type { ActionName } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
-import type { TurnTrigger } from "@shared/diagnostics";
 import { AUTOMATIC_EMOTE_WORDS, type HostReplyEmote } from "@shared/emotes";
-import { PROGRESS_TOOL_NAMES } from "@shared/events";
+import { isFeedbackRequest } from "@shared/feedback";
 import type { LastTurnReply } from "@shared/lastTurn";
 import { ridingAndMore } from "@shared/pictureSets";
 import { plainProblem } from "@shared/plainProblem";
@@ -19,72 +18,77 @@ import {
 } from "@shared/servedFrame";
 import type { TakeBackResult } from "@shared/takeBack";
 import { AttachmentUnavailableError, keepImages, loadImages } from "../attachments";
+import { withSeatWords } from "../axi/appToolWords";
+import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { CoreDispatch } from "../dispatcher";
-import { classifyInboxBatch, type KnowledgeOrigin } from "../knowledge/origin";
 import type { MessageFile } from "../overflow";
-import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import type { ModelSession, SessionEvent } from "../session/session";
-import {
-  FIRSTMATE_RECIPIENT,
-  INBOX_ATTEMPT_MAX,
-  type InboxRow,
-  WAKE_COALESCE_MS,
-} from "../storage/inboxStore";
+import { type AskRecord, askReceipt, FEEDBACK_FROM_APP_VIA } from "../storage/askStore";
+import { FIRSTMATE_RECIPIENT, INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
 import type { DeliveryNote } from "./answerDelivery";
 import { AnswerDeliveryCheck, cardLookups } from "./answerDeliveryCheck";
-import { AskCapture, type TurnOrigin } from "./askCapture";
+import { callSource } from "./askAttribution";
+import { AskCapture } from "./askCapture";
+import { CommandWaits, commandStore } from "./commandWaits";
 import { DecisionCapture, type ServedInput } from "./decisionCapture";
+import {
+  FEEDBACK_RUNBOOK_ID,
+  type FirstmateStuck,
+  feedbackTask,
+  firstmateStuck,
+} from "./feedbackFromApp";
 import { FirstmateContext } from "./firstmateContext";
+import { FirstmateLane, servedTurn } from "./firstmateLane";
 import { premiumCanServe } from "./firstmateModelPick";
+import { FirstmateOwnTurns } from "./firstmateOwnTurns";
 import { FirstmatePictures } from "./firstmatePictures";
 import { FirstmateQuiet } from "./firstmateQuiet";
-import { FirstmateSeat, formatFlagshipError } from "./firstmateSeat";
+import { FirstmateSeat } from "./firstmateSeat";
+import { FirstmateSessionEvents } from "./firstmateSessionEvents";
+import { FirstmateSteers } from "./firstmateSteers";
 import { buildFirstmateTools, type FirstmateToolHost } from "./firstmateTools";
 import {
   type AcceptedSteer,
   beginTurn,
   endedTurn,
   type FirstmateTurn,
+  keptTurn,
+  type LateTurn,
   type TurnEnd,
   turnFailureReason,
+  unreadSteerAsks,
 } from "./firstmateTurn";
 
 export type { FirstmateTurn } from "./firstmateTurn";
 
 import { unstepped } from "../freeze/passSteps";
-import { FIRSTMATE_FAILURE_CARD_ID } from "./hostCards";
+import { FIRSTMATE_FAILURE_CARD_ID, FIRSTMATE_SIGN_IN_CARD_ID } from "./hostCards";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ProjectFilter } from "./projectFilter";
-import { replyLine, replyWords } from "./replyLine";
+import { replyLine, replyWords, startedReply } from "./replyLine";
 import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
-  FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
   type FirstmateThinkingLevel,
-  firstmateTimeLimitCut,
   keptMessageWords,
 } from "./seat";
 import { digestEntry, digestFor, keepDigest } from "./seatDigest";
+import { SourceFactsRead } from "./sourceFactsRead";
 import type { TagSuggestionFacts } from "./tagSuggestionNote";
 import { receiptOf, TakeBacks } from "./takeBack";
-import { turnOriginOf } from "./turnOrigins";
-import type { TurnTimeLimit } from "./turnWakes";
 import {
-  aboutCardIdFromRef,
-  batchWakeKind,
-  captainTurn,
-  captainTurnRef,
-  drainWakes,
-  leadingFirst,
-  renderWake,
-  type TypedWake,
-  wakeTakenBy,
-} from "./wakes";
+  type ActionAuthority,
+  leastAuthority,
+  messageAuthority,
+  messageBesideSourcesRefusal,
+  NO_AUTHORITY,
+  sourceAuthority,
+  unnamedAuthority,
+} from "./turnSources";
+import { batchWakeKind, captainTurn, renderWake, type TypedWake } from "./wakes";
 
 /** The inbox ref of a captain turn parked on the firstmate lane (`./wakes`). */
 export { CAPTAIN_TURN_REF } from "./wakes";
 
-/** The progress a shortening of the conversation reports itself by. */
-const [FOLD_TOOL] = PROGRESS_TOOL_NAMES;
 /**
  * The Firstmate agent: one persistent embedded Pi session that takes every
  * user turn and decides answer vs ask vs steer vs spawn (the orchestrator
@@ -141,72 +145,66 @@ type TurnPayload =
       projectFilter?: ProjectFilter | null;
       /** Set only by the home's Suggest tags press (docs/task-tags.md, "Suggesting tags"). */
       tagSuggestion?: TagSuggestionFacts;
+      /** Where the captain wrote from (docs/devices.md, "Where the captain is"); absent with one computer. */
+      captainPlace?: CaptainInputPlace;
+      /** Spoken on a call (docs/live-voice.md); set only by the call's bridge. */
+      spoken?: true;
+      /** The call's turn it was spoken in (docs/live-voice.md, "Turns"); set only by the call. */
+      callTurn?: string;
+      /** Hears the message's id once it is saved, before anything else runs. */
+      onAsk?: (askId: string) => void;
     };
 
-/** Whether a batch of inbox rows carries a message the captain typed, not only a choice. */
-function captainTypedIn(rows: readonly InboxRow[]): boolean {
-  return rows.some((row) => row.origin === "captain" && row.facts?.kind === "captain-turn");
-}
-
-/** The captain's words a batch of inbox rows carries, oldest first. */
-function captainWordsOf(rows: readonly InboxRow[]): string[] {
-  return rows.flatMap((row) => {
-    if (row.origin !== "captain") return [];
-    if (row.facts?.kind === "captain-turn") return [row.facts.words];
-    if (row.facts?.kind === "card-choice" && row.facts.to === "firstmate")
-      return [row.facts.choice.label];
-    return row.text ? [row.text] : [];
-  });
-}
+/**
+ * How long after a change the answer check reads, in ms: past the board push
+ * the same change sets off (`BOARD_PUSH_COALESCE_MS`) and short of the
+ * presentation pass (`PRESENTATION_WAIT_MS`), so the three hold the main
+ * thread apart (docs/freeze-recorder.md, "A task's close").
+ */
+const ANSWER_CHECK_WAIT_MS = 120;
 
 export class FirstmateAgent {
-  private directionsBlocked = false;
   private running = false;
+  /** The level the attached client last ran a prompt at, which its own turns go on at. */
+  private lastThinking: FirstmateThinkingLevel = FIRSTMATE_CAPTAIN_THINKING_LEVEL;
   /**
    * The app is quitting: a turn that settles now is the next boot's to
    * reconcile, and a drain that resumes now starts no turn.
    */
   private disposed = false;
-  /** The time limit that cut the last turn, until the next turn is served its line. */
-  private limitCut: TurnTimeLimit | undefined;
-  /** The captain's steers the session accepted since the last turn ended, oldest first. */
-  private acceptedSteers: AcceptedSteer[] = [];
-  /** The text each accepted steer went to the session as, which it hands back unread. */
-  private readonly steerTexts = new WeakMap<AcceptedSteer, string>();
-  /**
-   * The coalescing window's re-poke timer (WI-13): armed while the first
-   * pending wake waits out `WAKE_COALESCE_MS` for its siblings, so a lone
-   * operational wake still drains without waiting for the next tick. Unref'd
-   * so it never keeps the process alive; the clock, not this timer, decides
-   * drainability, so a replay coalesces from its own clock alone.
-   */
-  private coalesceTimer: ReturnType<typeof setTimeout> | undefined;
-  private readonly coalesceMs: number;
+  /** Calls off the answer check now waiting (`checkAnswersSoon`). */
+  private cancelAnswerCheck: (() => void) | undefined;
   private readonly now: () => number;
+  /** The level a captain turn runs at: the home's own, or medium. */
+  private get captainThinking(): FirstmateThinkingLevel {
+    return this.options.captainThinking ?? FIRSTMATE_CAPTAIN_THINKING_LEVEL;
+  }
   /** The watchdog over the orchestrator's own turn (`firstmateQuiet.ts`). */
   private readonly quiet: FirstmateQuiet;
   /** One fresh-conversation recovery until a turn succeeds; never an automatic reset loop. */
   private contextRecoveryAttempted = false;
-  /** The app's own steers into a running turn (a fold's recovery, a take back): never a captain's words to redeliver. */
-  private recoverySteers = new Set<string>();
   private appDispatch?: CoreDispatch;
   /** Which account and model answer, and how the seat pauses, moves and comes back. */
   private readonly seat: FirstmateSeat;
   /** What each turn's context block carries, and what this model context has read of it. */
   private readonly context: FirstmateContext;
+  /** The app's own source facts, read behind a captain's turn (`./sourceFactsRead`). */
+  private readonly sourceRead: SourceFactsRead;
+  /** When the inbox lane drains, and which wakes one turn of it serves. */
+  private readonly lane: FirstmateLane;
+  /** The turns the client starts by itself, counted as the first mate's. */
+  private readonly ownTurns: FirstmateOwnTurns;
+  /** What the rolling session's events do to the running turn. */
+  private readonly events: FirstmateSessionEvents;
   private readonly turn: FirstmateTurn = {
     failed: false,
     contextOverflow: false,
-    origin: "agent",
-    canCreate: false,
-    appWake: "other",
     delivered: false,
     replyFacts: {},
     pendingReads: [],
     read: new Set<string>(),
-    originsRead: [],
-    asked: [],
-    typed: false,
+    sourcesRead: [],
+    toldChoices: [],
     tools: [],
     pausing: false,
   };
@@ -260,15 +258,29 @@ export class FirstmateAgent {
    * Save one action that took effect (or one refused card) for the messages
    * the turn has read, or for the messages the action named with `ask_id`
    * (INF-6115, INF-6769): a card shown for one message is shown for it alone.
+   * `answers` are the messages a thread line ended; each counts once the turn
+   * holds its words, read or accepted as a steer (INF-11151). A steer the
+   * session hands back unread from a turn that ended well loses them at its
+   * end; a failed turn parks its steers with their facts, as a named one's.
    */
-  private noteDelivery(entry: DeliveryNote, under?: string): void {
-    const credited = this.asks.credited(this.turn.read);
-    this.delivery.note(
-      entry,
-      under === undefined ? credited : this.delivery.typedUnder(under, credited),
-    );
+  private noteDelivery(
+    entry: DeliveryNote,
+    under?: string,
+    answers: readonly string[] = [],
+    scope: "turn" | "named" = "turn",
+  ): void {
+    const late = this.commandWaits.lateTurn();
+    const credited = this.asks.credited((late?.turn ?? this.turn).read);
+    const held = answers.filter((id) => this.holdsWords(id));
+    const base =
+      scope === "named"
+        ? []
+        : under === undefined
+          ? credited
+          : this.delivery.typedUnder(under, credited);
+    this.delivery.note(entry, [...new Set([...base, ...held])]);
     // The same typed facts choose the reply line (./replyLine).
-    if (!this.running || entry.outcome !== "action") return;
+    if (late || !this.running || entry.outcome !== "action") return;
     this.turn.replyFacts.acted = true;
     // A line in a card's thread names that card, as showing it does.
     if ((entry.kind === "card" || entry.kind === "reply") && entry.ref) {
@@ -281,15 +293,18 @@ export class FirstmateAgent {
     this.appDispatch = dispatch;
   }
 
+  /** The commands that outlive the turn that ran them, and the turn each one keeps. */
+  private readonly commandWaits = new CommandWaits<LateTurn>({
+    now: () => this.now(),
+    disposed: () => this.disposed,
+    heldTurn: () => keptTurn(this.turn, this.heldMessages()),
+    asksOf: (params) => this.asks.credited(this.turn.read, callSource(params)),
+    store: () => commandStore(this.options.settings, this.options.inbox),
+    drain: () => void this.drainInbox(),
+  });
+
   /** The capture guarantee: asks open per turn, attached by tools or the host. */
   private readonly asks: AskCapture;
-  /** The origins the served batch's wakes offer, by inbox row (INF-2326). */
-  private servedOrigins = new Map<number, TurnOrigin>();
-  /**
-   * The kind of message that started the running turn (`wakeKindOf`), until
-   * its first model request records it on the usage ledger.
-   */
-  private wokenBy: string | undefined;
 
   private expectRead(text: string, asks: string[], inboxIds: number[] = []): void {
     this.turn.pendingReads.push({
@@ -304,22 +319,31 @@ export class FirstmateAgent {
   private readonly delivery: AnswerDeliveryCheck;
   /** Taking back the captain's newest message (docs/task-capture.md, "Taking back a message"). */
   private readonly takeBacks: TakeBacks;
-  /** Messages steered into the running turn that the session refused: a later turn reads them. */
-  private unreadAsks = new Set<string>();
+  /** The steers into the running turn, and the captain's words parked on the lane. */
+  private readonly steers: FirstmateSteers;
+  private get acceptedSteers(): readonly AcceptedSteer[] {
+    return this.steers.accepted;
+  }
   /** Prospective provenance: one decision per served turn (R2). */
   private readonly decisions: DecisionCapture;
 
   constructor(private readonly options: FirstmateAgentOptions) {
-    this.coalesceMs = options.coalesceMs ?? WAKE_COALESCE_MS;
     const now = options.now;
     this.now = now ? () => now() : () => Date.now();
-    this.context = new FirstmateContext(options, this.turn, this.now);
+    this.context = new FirstmateContext(options, this.now, (told) =>
+      this.turn.toldChoices.push(...told),
+    );
+    this.sourceRead = new SourceFactsRead(options.selfSourceFactsAsync, options.selfSourceStamp);
     this.seat = new FirstmateSeat(options, {
-      running: () => this.running,
-      tools: () => buildFirstmateTools(this.toolHost()),
-      sequences: () => this.context.servedSequences(),
-      contextChanged: () => this.context.delivery.reset(),
-      onSessionEvent: (event) => this.onSessionEvent(event),
+      now: () => this.now(),
+      running: () => this.engaged(),
+      tools: (answerWhole, writingModel, commands) =>
+        buildFirstmateTools(this.toolHost(), answerWhole, writingModel, commands),
+      waitingOn: () => this.commandWaits.waitingOn(),
+      sequences: () => this.inWords(() => this.context.servedSequences()),
+      ...this.context.conversationHost(() => this.disposed || this.running),
+      onSessionEvent: (event) => this.inWords(() => this.sessionEvent(event)),
+      sessionReleased: () => this.inWords(() => this.ownTurns.released()),
       drain: () => this.drainInbox(),
     });
     this.decisions = new DecisionCapture(options.tasks);
@@ -327,6 +351,7 @@ export class FirstmateAgent {
     this.asks = new AskCapture(
       options.tasks,
       (taskId, tool) => {
+        if (this.commandWaits.lateTurn()) return;
         this.decisions.noteTask(taskId);
         // Most tools attribute after writing. Crew control attributes BEFORE
         // attempting the action, so those callbacks confirm completion below.
@@ -334,7 +359,9 @@ export class FirstmateAgent {
           this.turn.delivered = true;
         }
       },
-      () => this.turn.originsRead,
+      () =>
+        this.actingTurn().sourcesRead.flatMap((read) => (read.turnOrigin ? [read.turnOrigin] : [])),
+      () => this.actingTurn().toldChoices,
     );
     this.delivery = new AnswerDeliveryCheck({
       tasks: options.tasks,
@@ -353,28 +380,85 @@ export class FirstmateAgent {
     // words still wait on the lane stays open for the turn that reads them.
     const stranded = options.tasks.capture.listOpenAsks().map((ask) => ask.id);
     this.asks.reconcileStranded(this.delivery.waitingOnLane());
-    this.delivery.reconcile(stranded);
     this.takeBacks = new TakeBacks({
       ...options,
       asks: this.asks,
       now: () => this.now(),
-      holds: (id) =>
-        this.running &&
-        (this.turn.read.has(id) ||
-          this.turn.liveCaptain?.askId === id ||
-          this.acceptedSteers.some((steer) => steer.askId === id)),
-      steer: (input) => this.appSteer(input),
-      forget: (id) => this.unreadAsks.delete(id),
+      holds: (id) => this.holdsWords(id) || (this.running && this.turn.liveCaptain?.askId === id),
+      steer: (input) => this.steers.appSteer(input),
+      forget: (id) => this.steers.unreadAsks.delete(id),
       answerEnded: (id) => this.delivery.takenBack(id),
       drain: () => void this.drainInbox(),
     });
-    this.takeBacks.ended(stranded);
-    options.supervisor.setFirstmateHooks({
-      notifyOp: (wake, origin, ref) => this.notifyOp(wake, origin, ref),
-      // Mid-turn, the turn's own end reads every message (`endTurn`).
-      asksMoved: () => {
-        if (!this.running) this.delivery.sweep();
+    this.steers = new FirstmateSteers({
+      options,
+      seat: this.seat,
+      decisions: this.decisions,
+      takeBacks: this.takeBacks,
+      expectRead: (text, asks) => this.expectRead(text, asks),
+      awaitsRead: (sha) => this.turn.pendingReads.some((input) => input.sha === sha),
+      disposed: () => this.disposed,
+      handedBack: (held) => this.ownTurns.steerHandedBack(held),
+    });
+    this.ownTurns = new FirstmateOwnTurns({
+      options,
+      turn: this.turn,
+      asks: this.asks,
+      decisions: this.decisions,
+      delivery: this.delivery,
+      takeBacks: this.takeBacks,
+      steers: () => this.steers,
+      lane: () => this.lane,
+      session: () => this.seat.session,
+      disposed: () => this.disposed,
+      running: () => this.running,
+      openTurn: (wokenBy) => this.openTurn(wokenBy),
+      serveTurn: (session, input) => this.serveTurn(session, input, this.lastThinking),
+      turnThrew: (error) => this.turnThrew(error),
+      endTurn: (session, threw) => this.endTurn(session, threw, undefined),
+      drain: () => void this.drainInbox(),
+      replay: (event) => this.sessionEvent(event),
+    });
+    this.lane = new FirstmateLane({
+      options,
+      now: this.now,
+      disposed: () => this.disposed,
+      running: () => this.engaged(),
+      turn: this.turn,
+      seat: this.seat,
+      context: this.context,
+      delivery: this.delivery,
+      takeBacks: this.takeBacks,
+      pictures: this.pictures,
+      announceLimitCut: () => this.events.announceLimitCut(),
+      sourceFacts: (forCaptain) =>
+        forCaptain ? this.sourceRead.forCaptain() : this.sourceRead.fresh(),
+      runTurn: (...turn) => this.runTurn(...turn),
+      drain: () => this.drainInbox(),
+    });
+    this.events = new FirstmateSessionEvents({
+      options,
+      turn: this.turn,
+      seat: this.seat,
+      context: this.context,
+      asks: this.asks,
+      decisions: this.decisions,
+      quiet: this.quiet,
+      running: () => this.running,
+      contextRecoveryAttempted: () => this.contextRecoveryAttempted,
+      servedSources: () => this.lane.servedSources,
+      appSteer: (input, first) => this.steers.appSteer(input, first),
+      steerRead: (sha) => this.ownTurns.steerRead(sha),
+      emote: (emote) => {
+        this.turn.delivered = true;
+        this.noteDelivery({ outcome: "action", kind: "reaction", tool: "emote" });
+        this.options.broadcastEvent({ type: "firstmate_emote", emote });
       },
+    });
+    options.supervisor.setFirstmateHooks({
+      commandOpen: (askId) => this.commandWaits.openFor(askId),
+      notifyOp: (wake, origin, ref) => this.notifyOp(wake, origin, ref),
+      asksMoved: () => this.checkAnswersSoon(),
       cardPlaced: () => this.delivery.withdrawNotices(),
       firstmateCannotAnswer: () => this.cannotAnswerNow(),
       notifyCaptainChoice: (wake, ref) => this.notifyCaptainChoice(wake, ref),
@@ -397,6 +481,7 @@ export class FirstmateAgent {
         line,
         projectFilter,
         kept,
+        captainPlace,
       ) => {
         void this.converse(
           {
@@ -408,6 +493,7 @@ export class FirstmateAgent {
             aboutCardId: cardId,
             ...(line !== undefined ? { aboutLine: line } : {}),
             projectFilter,
+            ...(captainPlace ? { captainPlace } : {}),
           },
           kept,
         );
@@ -415,6 +501,7 @@ export class FirstmateAgent {
       moveFlagship: (target) => {
         void this.seat.moveFlagship(target);
       },
+      declineMoveBack: () => this.seat.declineMoveBack(),
       tryAgain: (arg) => this.seat.tryAgain(arg),
       keepGoingOnCredits: (accountId) => this.seat.keepGoingOnCredits(accountId),
       redeemSavedReset: (accountKey) => this.options.redeemSavedReset?.(accountKey) ?? "sign-in",
@@ -422,6 +509,98 @@ export class FirstmateAgent {
       checkQuiet: (now) => this.checkQuiet(now),
       pokeInbox: () => this.pokeInbox(),
     });
+    // After the hooks: `commandOpen` says which messages a lost command's wake still answers.
+    this.delivery.reconcile(stranded);
+    this.takeBacks.ended(stranded);
+  }
+
+  private witnessAcceptance(): void {
+    try {
+      this.options.onCaptainTurnAccepted?.();
+    } catch (error) {
+      // The ask is already durable. An introductory stamp cannot reject it;
+      // the saved ask also excludes any uncreated introduction on recovery.
+      console.warn("[firstmate] acceptance witness could not be recorded:", error);
+    }
+  }
+
+  /**
+   * Whether the first mate cannot answer, from the typed facts the app holds
+   * (`firstmateStuck`), while the Feedback runbook that drafts a report is on.
+   */
+  private feedbackStuck(): FirstmateStuck | undefined {
+    if (!this.options.runbooks?.isOn(FEEDBACK_RUNBOOK_ID)) return undefined;
+    try {
+      return firstmateStuck({
+        failureCardUp: this.options.supervisor.cards.get(FIRSTMATE_FAILURE_CARD_ID) !== undefined,
+        newest: this.options.tasks.capture.latestFirstmateAsk(),
+      });
+    } catch (caught) {
+      console.warn("[firstmate] could not read whether the first mate can answer:", caught);
+      return undefined;
+    }
+  }
+
+  /**
+   * A /feedback message while the first mate cannot answer: the app starts
+   * the feedback task itself (`feedbackFromApp.ts`), attaches the message to
+   * it, and never serves it to the first mate. False when the task could not
+   * start, so the message goes to the first mate as any other.
+   */
+  private async feedbackFromApp(
+    ask: AskRecord,
+    stuck: FirstmateStuck,
+    typed: {
+      aboutCardId: string | undefined;
+      taskId: string | undefined;
+      captainPlace: CaptainInputPlace | undefined;
+      attachments: AttachmentRef[] | undefined;
+      messageFiles: MessageFile[];
+    },
+  ): Promise<boolean> {
+    const { cards } = this.options.supervisor;
+    const { tasks } = this.options;
+    const card = typed.aboutCardId
+      ? (cards.get(typed.aboutCardId) ?? cards.stored(typed.aboutCardId))
+      : undefined;
+    const task = typed.taskId ? tasks.get(typed.taskId) : undefined;
+    const { title, intent, shape } = feedbackTask(askReceipt(ask), stuck, {
+      ...(card ? { card: { id: card.id, title: card.title } } : {}),
+      ...(task ? { task: { key: task.key || task.id, title: task.title } } : {}),
+      ...(typed.captainPlace ? { place: typed.captainPlace } : {}),
+    });
+    let taskId: string;
+    try {
+      ({ taskId } = await this.options.supervisor.intake.commission({
+        title,
+        intent,
+        shape,
+        messageFiles: typed.messageFiles,
+        ...(typed.attachments?.length ? { attachments: typed.attachments } : {}),
+      }));
+    } catch (caught) {
+      console.warn("[firstmate] the app could not start a feedback task:", caught);
+      return false;
+    }
+    try {
+      tasks.capture.attachAsk(ask.id, taskId, FEEDBACK_FROM_APP_VIA, true);
+      this.delivery.coveredByApp(ask.id, {
+        outcome: "action",
+        kind: "work",
+        tool: FEEDBACK_FROM_APP_VIA,
+        ref: taskId,
+      });
+      tasks.capture.closeAsk(ask.id, "closed");
+      const record = tasks.get(taskId);
+      this.keepReplyLine([ask.id], {
+        text: startedReply(record?.title ?? title),
+        eligibility: "completed",
+      });
+    } catch (caught) {
+      // The task started: its record and card carry the work whatever this bookkeeping missed.
+      console.warn("[firstmate] the app's feedback task could not record its message:", caught);
+    }
+    return true;
   }
 
   takeBack(askId: string): TakeBackResult {
@@ -429,11 +608,25 @@ export class FirstmateAgent {
   }
 
   /**
+   * A live call's voice was handed the reply to these spoken messages to say
+   * aloud (docs/live-voice.md, "The bridge"): that is their answer, saved as
+   * a fact before the turn that wrote it is judged, so no output-only retry
+   * follows a reply the captain already heard.
+   */
+  spokenOnCall(askIds: readonly string[]): void {
+    this.delivery.note({ outcome: "action", kind: "spoken", tool: "call" }, askIds);
+  }
+
+  /**
    * One user turn. Resolves once the turn is accepted, not completed.
    * `kept` is the copies of the turn's pictures a reply under a card already
    * made (`CardActions.replyToCard`), never anything a view sent.
    */
-  async converse(turn: TurnPayload, kept?: AttachmentRef[]): Promise<void> {
+  converse(turn: TurnPayload, kept?: AttachmentRef[]): Promise<void> {
+    return this.inWords(() => this.converseInWords(turn, kept));
+  }
+
+  private async converseInWords(turn: TurnPayload, kept?: AttachmentRef[]): Promise<void> {
     const text = typeof turn === "string" ? turn : (turn.text ?? "");
     const images = typeof turn === "string" || !turn.images?.length ? undefined : turn.images;
     const visibleCardId =
@@ -459,10 +652,14 @@ export class FirstmateAgent {
           ? keepImages(randomUUID(), images)
           : undefined;
     const tagSuggestion = typeof turn === "string" ? undefined : turn.tagSuggestion;
+    const captainPlace = typeof turn === "string" ? undefined : turn.captainPlace;
     // The ask row exists before anything runs (capture, P1): the open card
     // or the record card is the hint the fallback prefers.
     const hintTaskId = this.resolveHint(turn, visibleCardId, pastCardId);
     const correctionOf = this.takeBacks.replaces(turn);
+    // Read before this message opens, so the newest message is the one before it.
+    const stuck =
+      correctionOf === undefined && isFeedbackRequest(trimmed) ? this.feedbackStuck() : undefined;
     const ask = this.asks.open({
       text: trimmed,
       ...(typeof turn !== "string" && turn.receipt !== undefined ? { receipt: turn.receipt } : {}),
@@ -474,69 +671,110 @@ export class FirstmateAgent {
       ...(typeof turn !== "string" && turn.retryOf ? { retryOf: turn.retryOf } : {}),
       ...(typedUnder ? { typedUnder } : {}),
       ...(correctionOf ? { correctionOf } : {}),
+      ...(typeof turn !== "string" && turn.spoken ? { spoken: true as const } : {}),
+      ...(typeof turn !== "string" && turn.callTurn ? { callTurn: turn.callTurn } : {}),
     });
+    if (typeof turn !== "string") turn.onAsk?.(ask.id);
     // The feed line is the receipt: fire before session work so submit
     // is visible even when Firstmate is already mid-turn (steer path).
     this.options.broadcastEvent(receiptOf(ask));
+    // Opening made this message current; a turn already running has not read
+    // it, so its tools must keep crediting the message that turn read, on the
+    // app's /feedback path too.
     this.asks.select([...this.turn.read].at(-1));
+    if (
+      stuck &&
+      (await this.feedbackFromApp(ask, stuck, {
+        aboutCardId,
+        taskId: typeof turn === "string" ? undefined : turn.taskId,
+        captainPlace,
+        attachments,
+        messageFiles: typeof turn === "string" ? [] : (turn.messageFiles ?? []),
+      }))
+    ) {
+      this.witnessAcceptance();
+      return;
+    }
     this.takeBacks.handing(ask.id);
     if (correctionOf) this.takeBacks.replaced(correctionOf, trimmed);
+    // A reply under a reader's card reads with that card's words marked; the ask keeps it as typed.
+    const words = this.options.supervisor.cards.threads.servedAsk(ask) ?? trimmed;
     const accepted: AcceptedSteer = {
-      words: trimmed,
+      words,
       attachments,
       aboutCardId,
       askId: ask.id,
       ...(tagSuggestion ? { tagSuggestion } : {}),
+      ...(captainPlace ? { place: captainPlace } : {}),
     };
-    try {
-      this.options.onCaptainTurnAccepted?.();
-    } catch (error) {
-      // The ask is already durable. An introductory stamp cannot reject it;
-      // the saved ask also excludes any uncreated introduction on recovery.
-      console.warn("[firstmate] acceptance witness could not be recorded:", error);
-    }
+    this.witnessAcceptance();
     const unavailable = this.options.knowledge?.availability();
     if (unavailable?.state === "unavailable") {
       const problem = `Your first mate has paused new work because standing directions could not be read. ${unavailable.reason}`;
-      this.park(accepted);
+      this.steers.park(accepted);
       this.replyToLastMessage([ask.id], plainProblem(problem));
       this.settleTurn({ trigger: "captain", failed: true, reason: "error" });
       this.delivery.endTurn({ asks: [ask.id], held: true, unread: [] });
       return;
     }
-    // Source validation can outlive an idle model change or an inbox drain.
-    // Acquire the attachment only after it finishes, as drainInbox does, so
-    // neither a steer nor admission retains a conversation replaced meanwhile.
+    // The first source read can outlive an idle model change or an inbox
+    // drain. Acquire the attachment only after it finishes, as drainInbox
+    // does, so neither a steer nor admission retains a conversation replaced
+    // meanwhile; later turns take the newest read at once.
     const sourceFacts = this.options.selfSourceFactsAsync
-      ? await this.options.selfSourceFactsAsync()
+      ? await this.sourceRead.forCaptain()
       : undefined;
     if (this.disposed || this.takeBacks.dropped(ask.id)) return;
-    const session = await this.seat.ensureSession();
+    let session = await this.seat.ensureSession();
+    // Read once attached, since opening a session writes where it is and
+    // would void the rows, then attached again: a model change can replace
+    // the conversation while they are read.
+    if (session && this.options.mainThreadTurn) {
+      await this.context.ahead.read(() => this.disposed || this.takeBacks.dropped(ask.id));
+      session = await this.seat.ensureSession();
+      if (this.disposed) return;
+    }
     if (this.takeBacks.dropped(ask.id)) return;
     if (!session && this.seat.pausedAtAttach) {
       // Paused at the attach: the words wait on the inbox like admission's.
-      this.park(accepted);
+      this.steers.park(accepted);
       this.keptReceipt(ask.id);
       return;
     }
     if (!session) {
       // No session could be built: the card is up, and Retry serves the
       // same durable message once a session can start.
-      this.park(accepted);
+      this.steers.park(accepted);
       this.replyToLastMessage([ask.id], plainProblem(this.seat.sessionFailure));
       this.settleTurn({ trigger: "captain", failed: true, reason: "no_session" });
       this.delivery.endTurn({ asks: [ask.id], held: true, unread: [] });
       return;
     }
-    // Built for the session that reads it: admission may replace the
-    // session and renewed instructions may start it over, and either makes
-    // the next context complete.
+    // Built for the session that reads it: admission may open another
+    // conversation and renewed instructions may start it over, and either
+    // makes the next context complete; the same one reopened keeps its reads.
     const contextNow = () =>
-      this.context.forTurn(visibleCardId, hintTaskId, typedUnder, pastCardId, sourceFacts);
+      this.context.forTurn(
+        visibleCardId,
+        hintTaskId,
+        typedUnder,
+        pastCardId,
+        sourceFacts,
+        captainPlace,
+      );
     // Only the first pictures ride to the model; the words say how many more came.
     const riding = images ? ridingAndMore(images).riding : undefined;
     const userBody = renderWake(
-      captainTurn(trimmed, false, attachments, undefined, ask.through, tagSuggestion),
+      captainTurn(
+        words,
+        false,
+        attachments,
+        undefined,
+        ask.through,
+        tagSuggestion,
+        undefined,
+        ask.spoken,
+      ),
     );
     const userSegment: ServedSegmentInput = { kind: "user", body: userBody, origin: "captain" };
     const captainOnly = (context: string): ServedInput => ({
@@ -549,8 +787,8 @@ export class FirstmateAgent {
       // does not judge a message it never read. So does a turn reading an
       // answer an earlier message waits on: a card for the new message must
       // not count as the earlier one's answer.
-      this.park(accepted);
-      this.unreadAsks.add(ask.id);
+      this.steers.park(accepted);
+      this.steers.unreadAsks.add(ask.id);
       return;
     }
     if (session.isStreaming() || this.running) {
@@ -559,9 +797,9 @@ export class FirstmateAgent {
       // redelivered from the inbox instead of silently vanishing. The
       // captain is now waiting, so the rest of the turn runs at the captain
       // level even when it began as a low operational drain (WI-13).
-      if (images && this.pictures.holds(session, () => this.park(accepted))) return;
-      session.setThinkingLevel(FIRSTMATE_CAPTAIN_THINKING_LEVEL);
-      await this.steerRecorded(session, captainOnly(contextNow()), accepted, riding);
+      if (images && this.pictures.holds(session, () => this.steers.park(accepted))) return;
+      session.setThinkingLevel(this.captainThinking);
+      await this.steers.steerRecorded(session, captainOnly(contextNow()), accepted, riding);
       return;
     }
     // The pre-turn admission check: the flagship binding is re-decided only
@@ -569,38 +807,36 @@ export class FirstmateAgent {
     const admitted = await this.seat.admitTurn(session);
     if (this.takeBacks.dropped(ask.id)) return;
     if (!admitted) {
-      this.park(accepted);
+      this.steers.park(accepted);
       this.keptReceipt(ask.id);
       return;
     }
     if (this.delivery.servedAlone) {
-      this.park(accepted);
-      this.unreadAsks.add(ask.id);
+      this.steers.park(accepted);
+      this.steers.unreadAsks.add(ask.id);
       return;
     }
     if (admitted.isStreaming() || this.running) {
-      if (images && this.pictures.holds(admitted, () => this.park(accepted))) return;
-      admitted.setThinkingLevel(FIRSTMATE_CAPTAIN_THINKING_LEVEL);
-      await this.steerRecorded(admitted, captainOnly(contextNow()), accepted, riding);
+      if (images && this.pictures.holds(admitted, () => this.steers.park(accepted))) return;
+      admitted.setThinkingLevel(this.captainThinking);
+      await this.steers.steerRecorded(admitted, captainOnly(contextNow()), accepted, riding);
       return;
     }
-    if (images && this.pictures.holds(admitted, () => this.park(accepted))) {
+    if (images && this.pictures.holds(admitted, () => this.steers.park(accepted))) {
       // The operational rows waiting with it are served without it.
       void this.drainInbox();
       return;
     }
     this.seat.serveInstructionsAt(admitted);
-    this.announceLimitCut();
-    this.beginOriginTurn("captain-turn", true);
-    this.turn.appWake = "captain";
+    this.events.announceLimitCut();
     // WI-13 (captain ruling D5): judgment where the captain is watching.
-    admitted.setThinkingLevel(FIRSTMATE_CAPTAIN_THINKING_LEVEL);
+    admitted.setThinkingLevel(this.captainThinking);
     // The wake diet: a captain turn is never delayed and carries the pending
     // operational wakes with it (before the user segment so they read as
     // context, not the question), so a coalesced op drain does not fire
     // seconds later for facts this turn already holds. The rows ride the
     // ack-after-handling contract like any drained batch.
-    this.clearCoalesceTimer();
+    this.lane.clearCoalesceTimer();
     // The one retry, and an answer a captain's message waits on, are served
     // alone (drainInbox), never carried on a captain turn.
     const served = this.pictures.serve(
@@ -616,8 +852,9 @@ export class FirstmateAgent {
     const turnImages = [...(riding ?? []), ...(served.images ?? [])];
     const context = contextNow();
     const input =
-      pending.length > 0 ? this.servedTurn(context, pending, userSegment) : captainOnly(context);
+      pending.length > 0 ? servedTurn(context, pending, userSegment) : captainOnly(context);
     this.options.inbox.markDelivered(pending.map((row) => row.id));
+    this.lane.serveSources(pending);
     this.delivery.adopt(pending);
     this.turn.aboutCardId = aboutCardId;
     // The live words ride no row: a cut-off turn parks them (runTurn).
@@ -625,58 +862,11 @@ export class FirstmateAgent {
     void this.runTurn(
       admitted,
       input,
-      FIRSTMATE_CAPTAIN_THINKING_LEVEL,
+      this.captainThinking,
       turnImages.length > 0 ? turnImages : undefined,
       pending.length > 0
         ? pending.map((row) => ({ id: row.id, attempts: row.attempts }))
         : undefined,
-      [...captainWordsOf(pending), trimmed],
-      true,
-    );
-  }
-
-  /**
-   * One served turn in the frame (R2): the context block, then each inbox
-   * row as a wake - or, for a parked captain turn, as the captain's words -
-   * then the live captain words when there are any. Each segment carries its
-   * row's stamped origin and remembers the row it came from. A row with no
-   * origin is served as a wake of origin `agent`, the least trusted. Here,
-   * and only here on this lane, a row's envelope becomes prose: the one
-   * drain (`drainWakes`), which a crewmate's lane serves through too.
-   */
-  private servedTurn(context: string, rows: InboxRow[], user?: ServedSegmentInput): ServedInput {
-    const segments: ServedSegmentInput[] = [{ kind: "context", body: context }];
-    const sources: ServedInput["rows"] = [undefined];
-    for (const wake of drainWakes(leadingFirst(rows))) {
-      const origin = wake.origin ?? "agent";
-      const body = wake.body;
-      segments.push(
-        origin === "captain" ? { kind: "user", body, origin } : { kind: "wake", body, origin },
-      );
-      sources.push({ id: wake.id, ref: wake.ref });
-    }
-    if (user) {
-      segments.push(user);
-      sources.push(undefined);
-    }
-    return { framed: frameServedInput(segments), rows: sources };
-  }
-
-  /**
-   * The turn about to be served opens with why the last one stopped, when
-   * the seat's own time limit cut it: the row is queued here, not at the
-   * cut, so it rides that turn instead of draining as a turn of its own.
-   */
-  private announceLimitCut(): void {
-    const limit = this.limitCut;
-    if (!limit) return;
-    this.limitCut = undefined;
-    // Always a new row: a second cut soon after the first is a fact of its own.
-    this.options.inbox.enqueue(
-      FIRSTMATE_RECIPIENT,
-      { facts: { kind: "turn-resumed", stopped: "time-limit", limit } },
-      undefined,
-      "agent",
     );
   }
 
@@ -723,95 +913,6 @@ export class FirstmateAgent {
   }
 
   /**
-   * The captain's words parked on the lane as theirs - the words only, with
-   * the pictures their message keeps; the drain frames them under a fresh
-   * context block. Answers the row's id.
-   */
-  private park({ words, attachments, aboutCardId, askId, tagSuggestion }: AcceptedSteer): number {
-    const through = askId ? this.options.tasks.capture.getAsk(askId)?.through : undefined;
-    return this.options.inbox.enqueue(
-      FIRSTMATE_RECIPIENT,
-      captainTurn(words, false, attachments, askId, through, tagSuggestion),
-      captainTurnRef(aboutCardId),
-      "captain",
-    );
-  }
-
-  /**
-   * Record-first steering (the durable-inbox contract): the row is written
-   * before the steer, acknowledged when the session accepts it, and left
-   * pending - to be drained as an ordinary turn - when the steer fails.
-   * Images ride the live steer only; the durable copy says so, so a
-   * redelivered turn never silently loses attachments.
-   */
-  private async steerRecorded(
-    session: ModelSession,
-    input: ServedInput,
-    steer: AcceptedSteer,
-    images: Array<{ mimeType: string; data: string }> | undefined,
-  ): Promise<void> {
-    const { words, askId } = steer;
-    const id = this.park(steer);
-    this.expectRead(input.framed.text, askId ? [askId] : []);
-    if (askId) this.takeBacks.handing(askId, true);
-    try {
-      await session.steer(input.framed.text, images);
-      this.options.inbox.ack([id]);
-      this.decisions.noteSteer(input);
-      this.acceptedSteers.push(steer);
-      this.steerTexts.set(steer, input.framed.text);
-      this.turn.asked.push(words);
-      this.turn.typed = true;
-    } catch {
-      // The row stays pending; the next drain delivers it as a turn, and that
-      // turn reads the message, so this one does not judge it.
-      if (!askId) return;
-      this.unreadAsks.add(askId);
-      this.takeBacks.handing(askId);
-    }
-  }
-
-  /**
-   * A captain's words steered into this turn that the turn never read go
-   * back on the durable inbox as a parked captain turn, which the drain at
-   * the turn's end serves as a turn of their own. The window is the turn's
-   * own tail: the run has made its last check of the queue, or has ended
-   * while this turn is still closing, and a steer then would otherwise wait
-   * unseen - its row already acknowledged - for whatever turn came next.
-   * Runs with `running` already false and nothing awaited since, so no new
-   * steer can land between the look and the park. Returns the steers the
-   * turn did read.
-   */
-  private redeliverUndeliveredSteers(session: ModelSession): AcceptedSteer[] {
-    const accepted = this.acceptedSteers;
-    this.acceptedSteers = [];
-    // A fold's recovery steer is the app's own: an unread one leaves the
-    // recovery set for the next input instead.
-    const undelivered = session
-      .takeUndeliveredSteers()
-      .filter((text) => !this.recoverySteers.has(text));
-    this.recoverySteers.clear();
-    if (undelivered.length === 0) return accepted;
-    // Each text handed back is the steer it was sent as, oldest first: a
-    // session may refuse one steer and take a later one. A text matching
-    // none falls back to the newest steer left, as a queue delivering
-    // oldest first leaves its newest.
-    const left = [...accepted];
-    const unread = new Set<AcceptedSteer>();
-    for (const text of undelivered) {
-      const at = left.findIndex((steer) => this.steerTexts.get(steer) === text);
-      const [steer] = left.splice(at >= 0 ? at : left.length - 1, 1);
-      if (steer) unread.add(steer);
-    }
-    for (const steer of accepted) {
-      if (!unread.has(steer)) continue;
-      this.park(steer);
-      if (steer.askId) this.unreadAsks.add(steer.askId);
-    }
-    return accepted.filter((steer) => !unread.has(steer));
-  }
-
-  /**
    * Queue a typed operational wake on the durable inbox. The row is acknowledged only when the
    * turn that consumed it ends without error, so a quit or a failed turn
    * re-presents the message instead of losing it. An op repeating the
@@ -843,24 +944,67 @@ export class FirstmateAgent {
     void this.drainInbox();
   }
 
+  startDeliveryAtBoot(): void {
+    this.commandWaits.recover();
+    this.pokeInbox();
+    // Warm the source facts so the captain's first message does not wait for the walk.
+    void this.sourceRead.fresh();
+  }
+
   /** A delivery-attempt poke (boot, the supervisor's shared tick). */
   pokeInbox(): void {
     this.seat.checkSeat();
     void this.drainInbox();
   }
 
-  /** The purge control resets the rolling session (captain decision Q4). */
-  async reset(): Promise<void> {
-    this.clearCoalesceTimer();
-    await this.seat.forget();
-    this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
-    this.delivery.lanePurged();
+  /**
+   * The purge control resets the rolling session (captain decision Q4) and
+   * deletes every message sent until then: one still on its way to a turn is
+   * dropped once its record is gone (`TakeBacks.dropped`). What the old
+   * conversation still had coming goes too: its commands' answers, and the
+   * line about a turn its time limit cut.
+   */
+  async reset(): Promise<unknown[]> {
+    this.lane.clearCoalesceTimer();
+    return this.seat.forget(() => {
+      this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
+      this.options.tasks.archive.purgeOpenAsks();
+      this.commandWaits.forgetAll();
+      this.events.limitCut = undefined;
+      this.delivery.lanePurged();
+    });
+  }
+
+  /**
+   * The answer check reads how each message stands soon after a change, once
+   * for every change meanwhile, so a task's close or a card's answer does not
+   * hold the thread for that read too. Mid-turn, the turn's own end reads
+   * what may have moved (`endTurn`), and a quit's next boot reads every
+   * message (`reconcile`). What the check queued goes out with it: a poke for
+   * the same change has come and gone by now, and the next one is the tick's.
+   */
+  private checkAnswersSoon(): void {
+    if (this.running || this.disposed || this.cancelAnswerCheck) return;
+    const check = () => {
+      this.cancelAnswerCheck = undefined;
+      if (this.running) return;
+      (this.options.step ?? unstepped)("answer-check", () => this.delivery.sweep());
+      void this.drainInbox();
+    };
+    const { ownTurn } = this.options;
+    const timer = setTimeout(() => {
+      if (ownTurn) this.cancelAnswerCheck = ownTurn(check);
+      else check();
+    }, ANSWER_CHECK_WAIT_MS);
+    timer.unref?.();
+    this.cancelAnswerCheck = () => clearTimeout(timer);
   }
 
   /** The quit: settles once an attach in flight has stopped (`FirstmateSeat.dispose`). */
   dispose(): Promise<void> {
     this.disposed = true;
-    this.clearCoalesceTimer();
+    this.cancelAnswerCheck?.();
+    this.lane.clearCoalesceTimer();
     return this.seat.dispose();
   }
 
@@ -870,7 +1014,10 @@ export class FirstmateAgent {
    */
   conversationBusy(): boolean {
     return (
-      this.running || this.seat.creating !== undefined || Boolean(this.seat.session?.isStreaming())
+      this.engaged() ||
+      this.seat.creating !== undefined ||
+      this.seat.cutting !== undefined ||
+      Boolean(this.seat.session?.isStreaming())
     );
   }
 
@@ -885,15 +1032,22 @@ export class FirstmateAgent {
    */
   async releaseConversation(): Promise<boolean> {
     if (this.conversationBusy()) return false;
-    const session = this.seat.session;
-    this.seat.detach();
-    await session?.closed().catch(() => {});
+    await this.seat.releaseForRewrite();
     return true;
   }
 
   /** Peek for Observe: the orchestrator is mid-turn. */
   isBusy(): boolean {
-    return this.running || Boolean(this.seat.session?.isStreaming());
+    return this.engaged() || Boolean(this.seat.session?.isStreaming());
+  }
+
+  /**
+   * A turn runs, or the client still holds a message of the captain's it may
+   * answer in a turn of its own: the lane, the seat and the windows wait as
+   * for a turn until that client reads it or is gone.
+   */
+  private engaged(): boolean {
+    return this.running || this.steers.held.length > 0;
   }
 
   /**
@@ -998,17 +1152,152 @@ export class FirstmateAgent {
     return this.seat.preflightModel();
   }
 
+  /** Read, or accepted as a steer; delivery still waits on the read (docs/task-capture.md). */
+  private holdsWords(askId: string): boolean {
+    const late = this.commandWaits.lateTurn();
+    if (late) return late.turn.read.has(askId) || late.messages.includes(askId);
+    const steered = this.acceptedSteers.some((steer) => steer.askId === askId);
+    return this.running && (this.turn.read.has(askId) || steered);
+  }
+
+  /**
+   * The captain's messages the running turn holds, oldest first: those they
+   * sent into it - live words, a parked captain turn, a steer - read or
+   * accepted as a steer. A message another wake carries back for judging is
+   * read but not held: its words are not served.
+   */
+  private heldMessages(): string[] {
+    const late = this.commandWaits.lateTurn();
+    if (late) return [...late.messages];
+    if (!this.running) return [];
+    const steered = this.acceptedSteers.flatMap((steer) => (steer.askId ? [steer.askId] : []));
+    const sent = new Set([...this.delivery.spokenAsks(), ...steered]);
+    return [...new Set([...[...this.turn.read].filter((id) => sent.has(id)), ...steered])];
+  }
+
+  /** The words of the captain's messages, by their saved message. */
+  private wordsOf(askIds: readonly string[]): string[] {
+    return askIds.flatMap((id) => {
+      const text = this.options.tasks.capture.getAsk(id)?.text.trim();
+      return text ? [text] : [];
+    });
+  }
+
+  /** Whether any of the captain's messages was spoken on a call (`captain_asks.spoken`). */
+  private anySpoken(askIds: readonly string[]): boolean {
+    return askIds.some((id) => this.options.tasks.capture.getAsk(id)?.spoken === true);
+  }
+
+  /**
+   * Every word of the captain's the turn read - messages, clicks' labels and
+   * other acts of theirs - for the digest a seat move carries.
+   */
+  private heldWords(): string[] {
+    const acts = this.turn.sourcesRead.flatMap(({ source }) =>
+      source.kind === "click"
+        ? [source.label]
+        : source.kind === "act" && source.words
+          ? [source.words]
+          : [],
+    );
+    return [...this.wordsOf(this.heldMessages()), ...acts];
+  }
+
+  /**
+   * The refusal for an action that left its source to the turn while the
+   * turn holds a message of the captain's beside another source; nothing
+   * when it holds only the captain's messages, or none of them.
+   */
+  private besideSources(): string | undefined {
+    const messages = this.heldMessages();
+    const reads = this.actingTurn().sourcesRead;
+    return messages.length > 0 && reads.length > 0
+      ? messageBesideSourcesRefusal(messages, reads)
+      : undefined;
+  }
+
+  /**
+   * The running action's authority: its named source's, never the turn's
+   * (INF-11307, "Per action"). Messages this turn holds, named with ask_id,
+   * give the captain's full authority with their words; a named run, click or
+   * report its own. An action that names neither, or names only messages the
+   * turn does not hold, takes the turn's latest message when the turn holds
+   * only the captain's messages, and otherwise what the other sources agree
+   * on (`unnamedAuthority`). Where the host would have to pick, an action is
+   * refused with the names it may give, unless it answers none of the
+   * captain's messages (`ask_id ""`), which takes the least the sources give;
+   * outside an action, as a tool that names no source reads it, the pick is
+   * no authority.
+   */
+  private authority(lenient = false): ActionAuthority {
+    const named = this.asks.actionSource();
+    const reads = this.actingTurn().sourcesRead;
+    const messages = this.heldMessages();
+    // A message only this turn holds gives the captain's authority: an
+    // earlier one names what the work answers, never who asked it now, so an
+    // action naming only earlier ones resolves as one naming no message.
+    const held = named?.messages.filter((id) => messages.includes(id)) ?? [];
+    if (held.length > 0) return messageAuthority(this.wordsOf(held), this.anySpoken(held));
+    if (named?.origin) {
+      // A choice the turn was only told of in captain_resolutions names where
+      // the work began and gives no authority: its line says it is no request.
+      const read = reads.find((entry) => entry.turnOrigin === named.origin);
+      return read ? sourceAuthority(read.source) : NO_AUTHORITY;
+    }
+    const others = reads;
+    const omitted = !named || named.omitted || named.messages.length > 0;
+    if (omitted && messages.length > 0) {
+      if (others.length > 0) {
+        if (lenient || !named) return NO_AUTHORITY;
+        throw new Error(messageBesideSourcesRefusal(messages, others));
+      }
+      const current = this.asks.current()?.id;
+      const latest = current && messages.includes(current) ? current : messages.at(-1);
+      return messageAuthority(
+        this.wordsOf(latest ? [latest] : []),
+        latest ? this.anySpoken([latest]) : false,
+      );
+    }
+    const unnamed = unnamedAuthority(others);
+    if (!("refused" in unnamed)) return unnamed;
+    if (!omitted) return leastAuthority(others);
+    if (lenient || !named) return NO_AUTHORITY;
+    throw new Error(unnamed.refused);
+  }
+
+  /** Accepted mid-turn steers carrying a captain message that the session has not yet marked read. */
+  private unreadSteers(): string[] {
+    if (!this.running || this.commandWaits.lateTurn()) return [];
+    return unreadSteerAsks(this.acceptedSteers, this.turn.read);
+  }
+
+  /** The turn the running code acts in: a late command's own, else the running one. */
+  private actingTurn(): FirstmateTurn {
+    return this.commandWaits.lateTurn()?.turn ?? this.turn;
+  }
+
   private toolHost(): FirstmateToolHost {
+    const actingTurn = () => this.actingTurn();
     return {
       options: this.options,
-      turn: this.turn,
+      // Read at each use, so a tool that outlives its turn never writes a later one's.
+      get turn() {
+        return actingTurn();
+      },
       asks: this.asks,
-      decisions: this.decisions,
+      decisions: this.decisions.unless(() => this.commandWaits.lateTurn() !== undefined),
       delivery: this.delivery,
       appDispatch: () => this.appDispatch,
-      noteDelivery: (entry, under) => this.noteDelivery(entry, under),
+      noteDelivery: (entry, under, answers, scope) =>
+        this.noteDelivery(entry, under, answers, scope),
+      holdsWords: (askId) => this.holdsWords(askId),
+      unreadSteers: () => this.unreadSteers(),
+      besideSources: () => this.besideSources(),
+      heldSources: () => ({ messages: this.heldMessages(), reads: this.actingTurn().sourcesRead }),
+      authority: () => this.authority(),
       replyEmote: (emote) => this.replyEmote(emote),
       sessionFile: () => this.sessionFile(),
+      bounded: (tool) => this.commandWaits.bound(tool),
     };
   }
 
@@ -1022,7 +1311,8 @@ export class FirstmateAgent {
    * marked automatic so the Firstmate's own words for the same reply win.
    */
   private replyEmote(emote: HostReplyEmote): void {
-    if (this.turn.origin !== "captain-turn") return;
+    if (this.commandWaits.lateTurn()) return;
+    if (this.authority(true).origin !== "captain-turn") return;
     this.turn.replyFacts.app = AUTOMATIC_EMOTE_WORDS[emote];
     this.options.broadcastEvent({
       type: "firstmate_emote",
@@ -1052,25 +1342,40 @@ export class FirstmateAgent {
     );
   }
 
-  private async runTurn(
+  /** Runs `work` so the text it writes names the app's tools as the attached seat holds them. */
+  private inWords<T>(work: () => T): T {
+    return withSeatWords(() => this.seat.commands, work);
+  }
+
+  /** The first mate's turn: its text and its tools' answers name the app's tools as its seat holds them. */
+  private runTurn(
     session: ModelSession,
     input: ServedInput,
     thinkingLevel: FirstmateThinkingLevel,
     images?: Array<{ mimeType: string; data: string }>,
     inboxRows?: { id: number; attempts: number }[],
-    asked: readonly string[] = [],
-    typed = false,
   ): Promise<void> {
-    this.running = true;
-    beginTurn(this.turn, asked, typed);
-    // The captain's live words ride no row (`liveCaptain`); a parked copy is typed the same.
-    this.wokenBy = this.turn.liveCaptain
-      ? "captain-turn"
-      : batchWakeKind(this.options.inbox, inboxRows?.map((row) => row.id) ?? []);
-    // A parent whose last part this turn closes waits for the turn's end (INF-4509).
-    this.options.supervisor.intake.firstmateTurnBegan();
-    this.quiet.began();
-    if (!inboxRows) this.servedOrigins.clear();
+    return this.commandWaits.outside(() =>
+      this.inWords(() => this.turnInWords(session, input, thinkingLevel, images, inboxRows)),
+    );
+  }
+
+  private async turnInWords(
+    session: ModelSession,
+    input: ServedInput,
+    thinkingLevel: FirstmateThinkingLevel,
+    images: Array<{ mimeType: string; data: string }> | undefined,
+    inboxRows: { id: number; attempts: number }[] | undefined,
+  ): Promise<void> {
+    this.lastThinking = thinkingLevel;
+    this.openTurn(
+      // The captain's live words ride no row (`liveCaptain`); a parked copy is typed the same.
+      this.turn.liveCaptain
+        ? "captain-turn"
+        : batchWakeKind(this.options.inbox, inboxRows?.map((row) => row.id) ?? []),
+    );
+    if (!inboxRows) this.lane.servedSources.clear();
+    if (this.turn.liveCaptain?.askId) this.delivery.spoke(this.turn.liveCaptain.askId);
     this.expectRead(
       input.framed.text,
       [
@@ -1080,28 +1385,8 @@ export class FirstmateAgent {
       inboxRows?.map((row) => row.id) ?? [],
     );
     const localTurn = this.seat.boundLocal;
-    // Tools attach only to messages the backend has actually read.
-    this.asks.beginTurn();
-    this.asks.select(undefined);
-    // The policy-step boundary (R2): the decision opens as the input is
-    // served and closes once its asks, inbox rows and effects are settled.
-    this.decisions.begin({
-      tag: "fm",
-      producer: {
-        actor: "firstmate",
-        role: "firstmate",
-        model: session.modelRef() ?? null,
-        accountId: this.seat.boundAccountId ?? null,
-        thinkingLevel,
-      },
-      contract: {
-        version: FIRSTMATE_CONTRACT_VERSION,
-        promptSha: this.seat.promptSha ?? firstmatePromptSha(),
-        toolsSha: this.seat.toolsSha,
-      },
-      input,
-    });
-    this.options.broadcastEvent({ type: "firstmate_state", busy: true });
+    this.serveTurn(session, input, thinkingLevel);
+    for (const held of this.steers.held) this.decisions.noteSteer(held.input);
     let threw = false;
     try {
       await this.asks.outsideActions(() => session.prompt(input.framed.text, images));
@@ -1120,26 +1405,74 @@ export class FirstmateAgent {
       // The thrown channel: Pi's pre-request auth preflight lands here, so
       // route through the same auth-vs-generic dispatch as session failures.
       threw = true;
-      const message = caught instanceof Error ? caught.message : String(caught);
-      this.turn.error = message;
-      this.turn.failureKind ??= turnFailureReason(message, false);
-      this.seat.noteRunaway(message);
-      this.seat.raiseSessionFailureCard(message);
+      this.turnThrew(caught instanceof Error ? caught.message : String(caught));
     } finally {
-      // A quit cut this turn: nothing it read is answered, acknowledged or
-      // judged now. Its lane rows stay in flight and its messages open, so the
-      // next boot reconciles it as it does a crash (docs/task-capture.md).
-      (this.options.step ?? unstepped)("firstmate-turn-end", () => {
-        if (this.disposed) this.running = false;
-        else
-          this.closeTurn(
-            session,
-            endedTurn(this.turn, threw, this.contextRecoveryAttempted),
-            inboxRows,
-          );
-        this.options.supervisor.intake.firstmateTurnEnded(!this.disposed);
-      });
+      this.endTurn(session, threw, inboxRows);
     }
+  }
+
+  /** What every turn starts afresh, whoever started it. */
+  private openTurn(wokenBy: string | undefined): void {
+    this.running = true;
+    beginTurn(this.turn);
+    this.events.wokenBy = wokenBy;
+    // A parent whose last part this turn closes waits for the turn's end (INF-4509).
+    this.options.supervisor.intake.firstmateTurnBegan();
+    this.quiet.began();
+    // The client may read a message the last turn left with it in this one.
+    for (const { sha, steer } of this.steers.held)
+      this.turn.pendingReads.push({ sha, asks: steer.askId ? [steer.askId] : [], inboxIds: [] });
+  }
+
+  /** The turn is on its way to the model: its decision opens and every window hears it. */
+  private serveTurn(
+    session: ModelSession,
+    input: ServedInput | null,
+    thinkingLevel: FirstmateThinkingLevel,
+  ): void {
+    // Tools attach only to messages the backend has actually read.
+    this.asks.beginTurn();
+    this.asks.select(undefined);
+    // The policy-step boundary (R2): the decision opens as the input is
+    // served and closes once its asks, inbox rows and effects are settled.
+    this.decisions.begin({
+      tag: "fm",
+      ...this.seat.decisionStamp(session, thinkingLevel),
+      input,
+    });
+    this.options.broadcastEvent({ type: "firstmate_state", busy: true });
+  }
+
+  private turnThrew(message: string): void {
+    this.turn.error = message;
+    this.turn.failureKind ??= turnFailureReason(message, false);
+    this.seat.noteRunaway(message);
+    this.seat.raiseSessionFailureCard(message);
+  }
+
+  private endTurn(
+    session: ModelSession,
+    threw: boolean,
+    inboxRows: { id: number; attempts: number }[] | undefined,
+  ): void {
+    // A quit cut this turn: nothing it read is answered, acknowledged or
+    // judged now. Its lane rows stay in flight and its messages open, so the
+    // next boot reconciles it as it does a crash (docs/task-capture.md).
+    (this.options.step ?? unstepped)("firstmate-turn-end", () => {
+      if (this.disposed) this.running = false;
+      else
+        this.closeTurn(
+          session,
+          endedTurn(this.turn, threw, this.contextRecoveryAttempted),
+          inboxRows,
+        );
+      this.options.supervisor.intake.firstmateTurnEnded(!this.disposed);
+    });
+    this.ownTurns.turnClosed();
+  }
+
+  private sessionEvent(event: SessionEvent): void {
+    if (!this.ownTurns.takes(event)) this.events.onSessionEvent(event);
   }
 
   /**
@@ -1192,6 +1525,7 @@ export class FirstmateAgent {
     }
     // The provider answered: whatever was backing off on this lane is due now.
     if (!failed) this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    this.steers.holdInQuestion(session);
     // The captain's live words ride no row until here.
     const live = this.turn.liveCaptain;
     this.turn.liveCaptain = undefined;
@@ -1200,16 +1534,16 @@ export class FirstmateAgent {
       // turn's unread tail still uses redeliverUndeliveredSteers below.
       const words = [
         ...(live ? [live] : []),
-        ...this.acceptedSteers.filter(
+        ...this.steers.accepted.filter(
           (entry) =>
             end.kind !== "broke" || pausing || (entry.askId && this.turn.read.has(entry.askId)),
         ),
       ];
-      this.acceptedSteers =
+      this.steers.accepted =
         end.kind === "broke" && !pausing
-          ? this.acceptedSteers.filter((entry) => !entry.askId || !this.turn.read.has(entry.askId))
+          ? this.steers.accepted.filter((entry) => !entry.askId || !this.turn.read.has(entry.askId))
           : [];
-      const ids = words.map((entry) => this.park(entry));
+      const ids = words.map((entry) => this.steers.park(entry));
       if (!pausing) {
         this.options.inbox.markDelivered(ids);
         this.options.inbox.releaseAfterProviderFailure(
@@ -1222,6 +1556,8 @@ export class FirstmateAgent {
         FIRSTMATE_FAILURE_CARD_ID,
         "recovered",
       );
+      // A turn that ended clean was served, so whatever sign-in a failed one asked for is back.
+      this.options.supervisor.cards.hostCards.clearAuthDecisionCard(FIRSTMATE_SIGN_IN_CARD_ID);
     }
     this.takeBacks.beforeFloor();
     // The capture floor (P1): whatever no tool attached lands now - on
@@ -1262,8 +1598,10 @@ export class FirstmateAgent {
         console.warn("[firstmate] automation history failed at turn end:", caught);
       }
     }
-    const trigger: TurnTrigger = this.turn.origin === "captain-turn" ? "captain" : "operation";
-    this.recordDigest(trigger, failed);
+    // A turn that read the captain's words answered the captain, whatever
+    // else its batch carried.
+    const trigger = this.heldWords().length > 0 ? "captain" : "operation";
+    this.recordDigest(failed);
     const recoverContext = end.failure?.recoverContext ?? false;
     if (!failed) this.contextRecoveryAttempted = false;
     if (recoverContext) {
@@ -1299,7 +1637,7 @@ export class FirstmateAgent {
         : { trigger, failed: false },
     );
     this.running = false;
-    const tookIn = this.redeliverUndeliveredSteers(session);
+    const tookIn = this.steers.redeliverUndeliveredSteers(session);
     if (recoverContext) this.seat.detach();
     this.quiet.clear();
     // The closing words are the line under every card reply this turn read -
@@ -1332,7 +1670,7 @@ export class FirstmateAgent {
           )
         : undefined,
     );
-    this.options.broadcastEvent({ type: "firstmate_state", busy: false });
+    this.options.broadcastEvent({ type: "firstmate_state", busy: this.engaged() });
     if (!failed && threadAnswer) {
       for (const cardId of repliedUnder) {
         try {
@@ -1350,12 +1688,13 @@ export class FirstmateAgent {
     this.options.supervisor.cards.closeOut({ kind: "firstmate" }, "turn-end");
     // Answer delivery: the normal capture above is done, so each message
     // this turn read is judged by what took effect after it.
-    const unread = [...this.unreadAsks];
-    this.unreadAsks.clear();
+    const unread = [...this.steers.unreadAsks];
+    this.steers.unreadAsks.clear();
     this.delivery.endTurn({ asks: readAsks, held: failed || pausing, unread });
     this.takeBacks.ended(readAsks);
     this.turn.pendingReads = [];
     this.turn.read.clear();
+    this.sourceRead.turnEnded();
     // A cut-off pauses the seat now, not when the next row falls due.
     if (pausing) void this.admitAfterCutOff();
     else void this.drainInbox();
@@ -1398,18 +1737,17 @@ export class FirstmateAgent {
    * `seatDigest.ts`): who it answered, the captain's words, the tools it
    * called and its closing words - capped, and never a turn's transcript.
    */
-  private recordDigest(trigger: TurnTrigger, failed: boolean): void {
-    const seat = this.seat.boundSeat;
+  private recordDigest(failed: boolean): void {
+    const seat = this.seat.digestSeat;
     if (!seat) return;
+    const asked = this.heldWords();
     keepDigest(
       this.options.settings,
       digestEntry({
         seat: seat.identity,
         at: this.now(),
-        // A turn that served the captain's words answered the captain,
-        // whatever else its batch carried.
-        trigger: this.turn.asked.length > 0 ? "captain" : trigger,
-        asked: this.turn.asked,
+        trigger: asked.length > 0 ? "captain" : "operation",
+        asked,
         tools: this.turn.tools,
         ...(this.turn.closingText ? { said: this.turn.closingText } : {}),
         failed,
@@ -1432,351 +1770,9 @@ export class FirstmateAgent {
     this.quiet.check(now, this.isBusy());
   }
 
-  /**
-   * Deliver queued [fm-op] messages when the session is idle. Streaming
-   * turns are never interrupted; agent-end triggers the next drain, and the
-   * supervisor's shared tick pokes so retries happen even in a quiet app.
-   * Rows are marked in-flight at hand-off and acknowledged only when the
-   * consuming turn ends without error (runTurn), so a failed turn or a quit
-   * re-presents the batch instead of losing it.
-   *
-   * The wake diet (WI-13): the first pending wake waits `WAKE_COALESCE_MS`
-   * for its siblings, then everything pending drains as ONE turn - so a burst
-   * of crew reports or escalations is one interruption, not one each. The
-   * window is anchored to the oldest pending row's `createdAt` and read from
-   * the clock, so a stranded row from a past session (long aged) drains at
-   * once and a replay's frozen clock coalesces identically.
-   */
-  private async drainInbox(): Promise<void> {
-    if (this.disposed || this.running) return;
-    const now = this.now();
-    const rows = this.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20 });
-    const oldest = rows[0];
-    if (!oldest) return;
-    const waited = now - oldest.createdAt;
-    // A captain's words never wait out the window, nor does the one retry
-    // for a message nothing took effect after, an answer a message of his
-    // waits on, how his setup click or the add his click began came out,
-    // an Update panel or Look for space to free press, or a Start held for
-    // this turn. A queued task's directions can still batch.
-    const waiting = rows.some(
-      (row) =>
-        row.origin === "captain" ||
-        row.facts?.kind === "answer-missing" ||
-        this.delivery.waitingOn(row).length > 0 ||
-        row.facts?.kind === "project-setup" ||
-        row.facts?.kind === "device-add" ||
-        row.facts?.kind === "panel-update-asked" ||
-        row.facts?.kind === "move-space-asked" ||
-        (row.facts?.kind === "captain-start" && row.facts.move === "start") ||
-        (row.facts?.kind === "firstmate-task-handed" && row.facts.by === "captain"),
-    );
-    if (waited < this.coalesceMs && !waiting) {
-      this.scheduleCoalesceDrain(this.coalesceMs - waited);
-      return;
-    }
-    this.clearCoalesceTimer();
-    const sourceFacts = this.options.selfSourceFactsAsync
-      ? await this.options.selfSourceFactsAsync()
-      : undefined;
-    if (this.disposed || this.running) return;
-    // A quit that lands while the drain waits ends it before it reads the
-    // lane again: the rows stay undelivered for the next boot.
-    const session = await this.seat.ensureSession();
-    if (this.disposed || !session || session.isStreaming() || this.running) return;
-    // Paused (no account can serve): rows stay queued for a later drain.
-    const admitted = await this.seat.admitTurn(session);
-    if (this.disposed || !admitted || admitted.isStreaming() || this.running) return;
-    this.seat.serveInstructionsAt(admitted);
-    this.announceLimitCut();
-    // Admission, the instructions served or a cut turn may have queued a
-    // wake of their own: the batch is read after it.
-    const served = this.pictures.serve(
-      this.options.inbox.pending(FIRSTMATE_RECIPIENT, this.now(), { limit: 20 }),
-      admitted,
-    );
-    const pending = served.rows;
-    // A card click has its own turn: no operational report can borrow its
-    // authority. Ordinary parked captain words retain their prior co-batching.
-    const choice = pending.find(
-      (row) => row.origin === "captain" && row.facts?.kind === "card-choice",
-    );
-    // The answer-delivery retry is served alone: a typed wake of its own,
-    // never batched with anything and never carried on a captain's turn.
-    const retry = choice ? undefined : pending.find((row) => row.facts?.kind === "answer-missing");
-    // So is an answer a captain's message waits on: the turn that reads it
-    // reads that message alone, so nothing else in it counts toward it
-    // (docs/task-capture.md "Waiting for an answer"). Parked captain words
-    // go first, with such answers left out, as a live captain turn does.
-    const words = pending.some((row) => row.origin === "captain");
-    const answer =
-      choice || retry || words
-        ? undefined
-        : pending.find((row) => this.delivery.waitingOn(row).length > 0);
-    const batch = choice
-      ? [choice]
-      : retry
-        ? [retry]
-        : answer
-          ? [answer]
-          : pending.filter((row) => this.delivery.waitingOn(row).length === 0);
-    if (batch.length === 0) return;
-    // A choice's turn carries only that choice's own pictures (`choice-attachments.md`).
-    const batchImages = choice ? this.pictures.serve([choice]).images : served.images;
-    const classified = classifyInboxBatch(batch);
-    this.beginOriginTurn(classified.origin, classified.canCreate);
-    this.turn.appWake =
-      classified.kind === "captain"
-        ? choice
-          ? "captain-choice"
-          : "captain"
-        : classified.kind === "scheduled" &&
-            batch.every(
-              (row) =>
-                row.origin === "scheduled" &&
-                row.facts?.kind === "scheduled" &&
-                row.facts.captainRequested === true,
-            )
-          ? "scheduled"
-          : "other";
-    // WI-13: a parked captain turn keeps its judgment budget; operational
-    // wakes run at the low default.
-    const thinkingLevel =
-      classified.origin === "captain-turn" || retry
-        ? FIRSTMATE_CAPTAIN_THINKING_LEVEL
-        : FIRSTMATE_OPERATIONAL_THINKING_LEVEL;
-    admitted.setThinkingLevel(thinkingLevel);
-    const aboutCardId = batch
-      .map((row) =>
-        row.facts?.kind === "answer-missing"
-          ? row.facts.aboutCard?.id
-          : aboutCardIdFromRef(row.ref),
-      )
-      .find(Boolean);
-    // The line under that card the batch's message was typed as, from its
-    // saved message (INF-6115 piece 3).
-    const typedUnder = batch
-      .map((row) =>
-        row.facts?.kind === "answer-missing" || row.facts?.kind === "captain-turn"
-          ? row.facts.askId
-            ? this.options.tasks.capture.getAsk(row.facts.askId)?.typedUnder
-            : undefined
-          : undefined,
-      )
-      .find((typed) => typed !== undefined && typed.cardId === aboutCardId);
-    const unavailable = this.options.knowledge?.availability();
-    if (unavailable?.state === "unavailable") {
-      if (!this.directionsBlocked) {
-        this.options.broadcastEvent({
-          type: "firstmate_note",
-          text: "Your first mate has paused new work because standing directions could not be read. Your saved work is unchanged.",
-        });
-        this.directionsBlocked = true;
-      }
-      return;
-    }
-    this.directionsBlocked = false;
-    const input = this.servedTurn(
-      this.context.forTurn(
-        undefined,
-        undefined,
-        typedUnder ?? (aboutCardId ? { cardId: aboutCardId } : undefined),
-        undefined,
-        sourceFacts,
-      ),
-      batch,
-    );
-    this.options.inbox.markDelivered(batch.map((row) => row.id));
-    this.servedOrigins = new Map(
-      batch.flatMap((row) => {
-        const origin = turnOriginOf(
-          row,
-          (id) => this.options.tasks.get(id)?.key || undefined,
-          (id) =>
-            this.options.tasks.get(id) ? this.options.tasks.capture.automationLead(id) : undefined,
-        );
-        return origin ? [[row.id, origin] as const] : [];
-      }),
-    );
-    this.delivery.adopt(batch);
-    this.takeBacks.serving(batch);
-    this.turn.aboutCardId = aboutCardId;
-    void this.runTurn(
-      admitted,
-      input,
-      thinkingLevel,
-      batchImages,
-      batch.map((row) => ({ id: row.id, attempts: row.attempts })),
-      captainWordsOf(batch),
-      captainTypedIn(batch),
-    );
-  }
-
-  /**
-   * Arm the coalescing window's re-poke (WI-13). One timer only - the window
-   * stays anchored to the first pending wake, so a later wake does not push
-   * the drain out. Unref'd so a quiet app can still exit; the clock decides
-   * drainability, so this is only the nudge that a lone wake needs when no
-   * later wake or tick would otherwise re-drain within the window.
-   */
-  private scheduleCoalesceDrain(ms: number): void {
-    if (this.coalesceTimer) return;
-    this.coalesceTimer = setTimeout(() => {
-      this.coalesceTimer = undefined;
-      void this.drainInbox();
-    }, ms);
-    this.coalesceTimer.unref?.();
-  }
-
-  private clearCoalesceTimer(): void {
-    if (!this.coalesceTimer) return;
-    clearTimeout(this.coalesceTimer);
-    this.coalesceTimer = undefined;
-  }
-
-  /**
-   * The backend folded the conversation into a summary (INF-1712): what the
-   * model read of the saved facts may be gone, so the next input is
-   * complete and tells it to re-read the open messages and cards. Inside a
-   * running turn that input is steered in at once, so the turn does not go
-   * on from the summary alone; an unread steer leaves it for the next input.
-   */
-  private afterFold(turn: "goes-on" | "unknown" | undefined): void {
-    this.context.noteFold();
-    const session = this.seat.session;
-    if (!this.running || !session) return;
-    // A fold after the turn's last request, with its input read, is the
-    // turn's end: a steer would start a request of its own, so the recovery
-    // rides the next input. An unread input, a retried request or a fold
-    // before the next response goes on.
-    if (turn === undefined && this.turn.pendingReads.length === 0) return;
-    // Ahead of any captain words still queued, so the next request reads it.
-    this.appSteer(this.servedTurn(this.context.forTurn(), []), true);
-  }
-
-  /** The app's own steer. Not queued, a fold's recovery stays set and a take back's gate holds alone. */
-  private appSteer(input: ServedInput, first = false): void {
-    const session = this.seat.session;
-    if (!session) return;
-    this.recoverySteers.add(input.framed.text);
-    this.expectRead(input.framed.text, []);
-    const text = input.framed.text;
-    const steer = first && session.steerFirst ? session.steerFirst(text) : session.steer(text);
-    steer.then(
-      () => this.decisions.noteSteer(input),
-      () => {},
-    );
-  }
-
-  private onSessionEvent(event: SessionEvent): void {
-    if (event.type === "context_compacted") {
-      this.afterFold(event.turn);
-      return;
-    }
-    if (event.type === "input_read") {
-      this.context.delivery.read(event.textSha256);
-      const index = this.turn.pendingReads.findIndex((input) => input.sha === event.textSha256);
-      if (!this.running || index < 0) return;
-      const [input] = this.turn.pendingReads.splice(index, 1);
-      if (!input) return;
-      this.options.inbox.responsesDelivered(input.inboxIds);
-      for (const id of input.inboxIds) {
-        const origin = this.servedOrigins.get(id);
-        if (origin) this.turn.originsRead.push(origin);
-      }
-      for (const id of input.asks) this.turn.read.add(id);
-      this.asks.select([...this.turn.read].at(-1));
-      if (input.asks.includes(this.options.tasks.capture.latestAskId() ?? ""))
-        this.turn.replyFacts = {};
-      return;
-    }
-    // A session's owner-only events other than a turn's close say nothing
-    // the agent reads yet, and are never broadcast.
-    if (
-      event.type === "background_work_changed" ||
-      event.type === "request_started" ||
-      event.type === "continuation_started" ||
-      event.type === "continuation_ended" ||
-      event.type === "model_served" ||
-      event.type === "tool_observation"
-    ) {
-      return;
-    }
-    this.quiet.activity();
-    this.decisions.noteSessionEvent(event);
-    if (event.type === "turn_closed") {
-      if (event.text) this.turn.closingText = event.text;
-      // The reply line takes the words of the turn's last model request,
-      // and only after the newest message was read (./replyLine).
-      if (this.running) this.turn.replyFacts.closing = event.text;
-      return;
-    }
-    if (event.type === "tool_start") this.turn.tools.push(event.toolName);
-    // A shortening's start and end, on Pi or Claude, is the character's cinch.
-    if ((event.type === "tool_start" || event.type === "tool_end") && event.toolName === FOLD_TOOL)
-      this.options.broadcastEvent({
-        type: "firstmate_state",
-        busy: this.running,
-        folding: event.type === "tool_start",
-      });
-    if (event.type !== "turn_failed") {
-      this.options.broadcastEvent(event);
-    }
-    if (event.type === "turn_failed") {
-      // A provider-failed turn resolves instead of throwing, so runTurn's
-      // catch never sees it - this is that failure's only path to a card
-      // (auth decision or retryable error). The flag also tells runTurn to
-      // release the inbox batch it delivered.
-      this.turn.failed = true;
-      this.turn.contextOverflow = event.contextOverflow === true;
-      this.limitCut = firstmateTimeLimitCut(event.error) ?? this.limitCut;
-      if (event.cutOff && this.seat.boundAccountId) {
-        this.options.noteCutOff?.(this.seat.boundAccountId, event.cutOff);
-      }
-      // A cut-off is a designed path: when it pauses the seat, the card the
-      // ladder raises for its class speaks for it, in product words, never
-      // the client's. One the account does not hold (a spent allowance with
-      // no known reset) pauses nothing, so it is an ordinary failure: its
-      // card, its feed line, and the honest retry - never invisible and
-      // retried.
-      const pausing = Boolean(event.cutOff && this.seat.pausesOnCutOff() && this.seat.pausesNow());
-      const labeled = {
-        ...event,
-        error: formatFlagshipError(this.seat.session?.modelRef(), event.error),
-        ...(pausing ? { paused: true } : {}),
-      };
-      this.options.broadcastEvent(labeled);
-      this.turn.error = labeled.error;
-      this.turn.failureKind ??= turnFailureReason(event.error, true);
-      this.seat.noteRunaway(event.error);
-      if (event.cutOff) this.turn.cutOff = event.cutOff;
-      if (event.cutOff && this.seat.pausesOnCutOff()) {
-        this.turn.pausing = pausing;
-        if (this.turn.pausing) return;
-      }
-      if (!this.turn.contextOverflow || this.contextRecoveryAttempted) {
-        this.seat.raiseSessionFailureCard(event.error);
-      }
-    } else if (event.type === "turn_end" || event.type === "tool_end") {
-      if (event.type === "turn_end" && !this.turn.failed) {
-        this.seat.runawayStreak = 0;
-        this.seat.runawayRefused = false;
-      }
-      // `observed` is a request no accounting reader had a record for, kept for Observe.
-      const usage = event.usage ?? event.observed;
-      if (usage) {
-        const model = this.seat.session?.modelRef();
-        const wokenBy = wakeTakenBy(usage.request, this.wokenBy);
-        if (wokenBy !== undefined) this.wokenBy = undefined;
-        this.options.recordUsage?.({
-          ...(this.seat.boundAccountId ? { accountId: this.seat.boundAccountId } : {}),
-          ...(model ? { model } : {}),
-          usage,
-          ...(wokenBy !== undefined ? { wokenBy } : {}),
-          ...(event.usage ? {} : { observed: true as const }),
-        });
-      }
-    }
+  /** Every drain of the lane, its own coalescing re-poke included, passes here (`FirstmateLane.drainInbox`). */
+  private drainInbox(): Promise<void> {
+    return this.lane.drainInbox();
   }
 
   /** Tell the turn's listener how it went; a listener fault never reaches the turn. */
@@ -1786,10 +1782,5 @@ export class FirstmateAgent {
     } catch (caught) {
       console.warn("[firstmate] turn listener failed:", caught);
     }
-  }
-
-  private beginOriginTurn(origin: KnowledgeOrigin, canCreate: boolean): void {
-    this.turn.origin = origin;
-    this.turn.canCreate = canCreate;
   }
 }

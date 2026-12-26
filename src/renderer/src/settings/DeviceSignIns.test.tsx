@@ -6,6 +6,7 @@ import {
   type QuotaProviderView,
 } from "@shared/quota";
 import {
+  type DeviceSignInFlow,
   type DeviceSignIns,
   deviceSignInFlowSchema,
   returnsToLoopback,
@@ -15,8 +16,10 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { ProviderChips } from "../accounts/ConnectChips";
-import { DeviceSignInAside, type Flow, OutOfReachNote } from "./DeviceSignIns";
-import { AccountRow } from "./SubscriptionsTab";
+import { SignInStep } from "../accounts/SignInStep";
+import { computerFlow } from "../accounts/signInFlow";
+import { AccountRow } from "./AccountRow";
+import { OutOfReachNote } from "./DeviceSignIns";
 
 /**
  * A sign-in on a computer that runs work, as the captain reads it in
@@ -29,24 +32,41 @@ const MINI = signInPlace({ name: "Mac mini", onThisMac: false });
 const BUILDER = signInPlace({ name: "This computer", user: "builder", onThisMac: true });
 const noop = () => {};
 
-function render(flow: Partial<Flow>, place = MINI, providerName = "Codex") {
-  return renderToStaticMarkup(
-    <DeviceSignInAside
-      flow={deviceSignInFlowSchema.parse({
-        signInId: "s1",
-        deviceId: "mini",
-        providerId: "openai-codex",
-        target: "account",
-        phase: flow.ended ? "ended" : "running",
-        ...flow,
-      })}
-      providerName={providerName}
-      place={place}
-      onThisMac={place === BUILDER}
-      onAnswer={noop}
-      onStop={noop}
-    />,
+type FlowFields = Partial<Omit<DeviceSignInFlow, "ended">> & {
+  ended?: { kind: "ended"; outcome: string; error?: string };
+};
+
+/** A computer's sign-in as its group draws it: the one sign-in step, given that computer's place. */
+function step(
+  flow: FlowFields,
+  place: { label: string; where: string; who: string },
+  providerName: string,
+  deviceId = "mini",
+) {
+  const view = computerFlow(
+    deviceSignInFlowSchema.parse({
+      signInId: "s1",
+      deviceId,
+      providerId: "openai-codex",
+      target: "account",
+      phase: flow.ended ? "ended" : "running",
+      ...flow,
+    }),
+    Date.now(),
   );
+  return view ? (
+    <SignInStep
+      flow={view}
+      providerName={providerName}
+      place={{ ...place, onThisMac: place === BUILDER }}
+      onAnswer={noop}
+      onCancel={noop}
+    />
+  ) : null;
+}
+
+function render(flow: FlowFields, place = MINI, providerName = "Codex") {
+  return renderToStaticMarkup(step(flow, place, providerName));
 }
 
 describe("a sign-in on a computer that runs work", () => {
@@ -64,26 +84,20 @@ describe("a sign-in on a computer that runs work", () => {
   it("says where the sign-in goes in the window's own language", () => {
     const html = inLanguage("de", () =>
       renderToStaticMarkup(
-        <DeviceSignInAside
-          flow={deviceSignInFlowSchema.parse({
-            signInId: "s1",
-            deviceId: "builder",
+        step(
+          {
             providerId: "openrouter",
-            target: "account",
-            phase: "running",
             prompt: {
               promptId: "p1",
               providerId: "openrouter",
               kind: "secret",
               message: "Enter key",
             },
-          })}
-          providerName="OpenRouter"
-          place={wordedPlace(BUILDER)}
-          onThisMac
-          onAnswer={noop}
-          onStop={noop}
-        />,
+          },
+          wordedPlace(BUILDER),
+          "OpenRouter",
+          "builder",
+        ),
       ),
     );
     expect(html).toContain("Bei OpenRouter als Builder anmelden");
@@ -199,7 +213,9 @@ describe("a sign-in on a computer that runs work", () => {
       "Open the link in your browser here and enter this code. Mac mini finishes the sign-in itself.",
     );
     expect(html).toContain("WXYZ-1234");
-    expect(html).toContain("waiting for you to finish in the browser");
+    // INF-8661's plan, part 5: the code step this computer uses, Copy code and all.
+    expect(html).toContain("Enter this code on");
+    expect(html).toContain("Copy code and open");
     expect(html).not.toContain("This computer keeps no copy.");
   });
 
@@ -299,7 +315,7 @@ describe("a computer's Claude account row", () => {
   it("says it is that computer's one Claude sign-in, on its row and its Claude chip", () => {
     const signedIn = { ...claude, label: "alex@example.com", identity: "alex@example.com" };
     expect(row(undefined, undefined, signedIn, "Mac mini")).toContain(
-      "alex@example.com · Claude sign-in on Mac mini",
+      "subscription · Claude sign-in on Mac mini",
     );
     const chips = renderToStaticMarkup(
       <ProviderChips
@@ -337,7 +353,7 @@ describe("a computer's Claude account row", () => {
       claudeLogin: "own-folder" as const,
     };
     const ownRow = row(undefined, undefined, own, "Mac mini");
-    expect(ownRow).toContain("alex@example.com · signed in for Infinitary only");
+    expect(ownRow).toContain("subscription · signed in for Infinitary only");
     expect(ownRow).not.toContain("Claude sign-in on Mac mini");
     const legacy = row(
       undefined,
@@ -345,7 +361,7 @@ describe("a computer's Claude account row", () => {
       { ...own, claudeLogin: "terminal" as const },
       "Mac mini",
     );
-    expect(legacy).toContain("alex@example.com · Claude sign-in on Mac mini");
+    expect(legacy).toContain("subscription · Claude sign-in on Mac mini");
     expect(legacy).not.toContain("your terminal");
     const chips = renderToStaticMarkup(
       <ProviderChips

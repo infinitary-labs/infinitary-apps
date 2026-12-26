@@ -27,6 +27,33 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         "An independent assessment of your repair at 4be7c1d90a2f found that your repair changed the work the captain approved, so the captain's kept merge approval ended and they decide again. Drive the checks green on the change as it is now and put up a new merge card that says what changed from the version they approved; do not declare the repair again.\n\nThe assessment's report:\nThe repair also renamed a served word.",
     },
     {
+      name: "changed work under the app's own approval, on a task that merges on its own (INF-9847)",
+      wake: {
+        facts: {
+          kind: "repair-assessed",
+          head: "4be7c1d90a2f",
+          verdict: "changed-work",
+          app: true,
+          selfMerging: true,
+        },
+      },
+      words:
+        "An independent assessment of your repair at 4be7c1d90a2f found that your repair changed the work the app approved, so the app's kept merge approval ended. This task merges on its own, so the app approves your new merge card once its checks pass, unless that card asks the captain first. Drive the checks green on the change as it is now and put up a new merge card that says what changed from the approved version; do not declare the repair again.",
+    },
+    {
+      name: "changed work on a project the merge question decides (INF-15301)",
+      wake: {
+        facts: {
+          kind: "repair-assessed",
+          head: "4be7c1d90a2f",
+          verdict: "changed-work",
+          directionsDecide: true,
+        },
+      },
+      words:
+        "An independent assessment of your repair at 4be7c1d90a2f found that your repair changed the work the captain approved, so the captain's kept merge approval ended. The captain's standing directions are read on your new merge card, so the app approves it once its checks pass only when the merge question names a direction of theirs that covers it; otherwise the card asks the captain. Drive the checks green on the change as it is now and put up a new merge card that says what changed from the version they approved; do not declare the repair again.",
+    },
+    {
       name: "unknown",
       wake: { facts: { kind: "repair-assessed", head: "4be7c1d90a2f", verdict: "unknown" } },
       words:
@@ -59,7 +86,7 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         },
       },
       words:
-        'The default branch reports finished checks at 7820fd065a1b: [{"name":"typecheck-lint-build","state":"success"},{"name":"critical-path","state":"failure"}]. Judge whether this clears your declared wait; these facts do not declare your change ready.',
+        'The branch work goes into reports finished checks at 7820fd065a1b: [{"name":"typecheck-lint-build","state":"success"},{"name":"critical-path","state":"failure"}]. Judge whether this clears your declared wait; these facts do not declare your change ready.',
     },
     {
       name: "an older row naming one check",
@@ -72,7 +99,7 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         },
       },
       words:
-        'The default branch reports typecheck-lint-build at 7820fd065a1b: [{"name":"typecheck-lint-build","state":"success"}]. Judge whether this clears your declared wait; these facts do not declare your change ready.',
+        'The branch work goes into reports typecheck-lint-build at 7820fd065a1b: [{"name":"typecheck-lint-build","state":"success"}]. Judge whether this clears your declared wait; these facts do not declare your change ready.',
     },
   ],
   "checks-settled": [
@@ -174,6 +201,41 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         "The checks on PR #1061 at 4be7c1d are still running after 3h: critical-path (in_progress). The app stopped watching them: read them with check_change, and report a blocker if they never finish.",
     },
     {
+      // Outside request #1748's plan: the two-hour wake and check_change say the same of what the app still does.
+      name: "timed out on a pull request whose checks the app still reads",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "timed-out",
+          change: "PR #1061",
+          head: "4be7c1d90a2f",
+          checks: [{ name: "critical-path", state: "pending" }],
+          waitedMs: 7_200_000,
+          stillRead: true,
+        },
+      },
+      words:
+        "The checks on PR #1061 at 4be7c1d are still running after 2h: critical-path (pending). The app still reads them every few minutes and wakes you when a check is new, a result changes or they finish. While they only run on it sends nothing. If they will never finish, say so with report needs_firstmate: a plain report wakes nobody while they run.",
+    },
+    {
+      // Outside request #1748's plan: the two-hour wake and check_change say the same of what the app still does.
+      name: "timed out on a pushed branch whose checks the app still reads",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "timed-out",
+          change: "the pushed branch inf/meter",
+          head: "4be7c1d90a2f",
+          checks: [{ name: "critical-path", state: "pending" }],
+          waitedMs: 7_200_000,
+          stillRead: true,
+          branch: true,
+        },
+      },
+      words:
+        "The checks on the pushed branch inf/meter at 4be7c1d are still running after 2h: critical-path (pending). The app still reads them every few minutes and wakes you when they finish. While they only run on it sends nothing. A new check or a changed result starts its two-hour watch again, which wakes you when a check fails, when they finish or when it ends. If they will never finish, say so with report needs_firstmate: a plain report wakes nobody while they run.",
+    },
+    {
       // The two-hour wake on a change waiting in this person's batch says
       // whose wait it is (docs/forge.md, "Batches of your own").
       name: "timed out waiting in a batch",
@@ -191,6 +253,55 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
       },
       words:
         "The checks on PR #1061 at 4be7c1d are still running after 2h: infinitary/queue (pending). The change waits in this project's batch of approved changes (In a batch; its checks are running). The app merges the batch once its checks pass, so nothing is needed from you. The app stopped watching them: read them with check_change, and report a blocker if they never finish.",
+    },
+    {
+      // Outside issue #355, INF-10303's plan spec 2: a pushed branch that joins a batch, where
+      // no check started, hears that its declaration covers that branch only.
+      name: "timed out with no check started on a pushed branch",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "timed-out",
+          change: "the pushed branch fm/task-ab12cd34",
+          head: "4be7c1d90a2f",
+          checks: [],
+          waitedMs: 7_200_000,
+          noneStarted: true,
+          branch: true,
+        },
+      },
+      words:
+        "No check started on the pushed branch fm/task-ab12cd34 at 4be7c1d in 2h, and nothing declares that it has none. The app stopped watching it. If the project runs no checks on a pushed branch, declare that with check_change absentChecks (its version, the evidence and the local gate run at it). That declaration covers this branch only: its batch pull request runs the project's pull request checks. Add project true only when the evidence shows the project's pull requests run none either. If you have no such evidence, report that it has no checks and nothing to declare.",
+    },
+    {
+      // Outside issues #544 and #1757: a conflict ends the watch at once,
+      // with no check started or with only pull_request_target ones passed.
+      name: "conflict with no check started",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "conflict",
+          change: "PR #1825",
+          head: "8dfa51b3d36a",
+          checks: [],
+        },
+      },
+      words:
+        "PR #1825 conflicts with its base at 8dfa51b, so it cannot merge, and its checks do not read passed; no check started. On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it. Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.",
+    },
+    {
+      name: "conflict with checks that passed",
+      wake: {
+        facts: {
+          kind: "checks-settled",
+          outcome: "conflict",
+          change: "PR #1825",
+          head: "8dfa51b3d36a",
+          checks: [{ name: "Pull request · Contributor agreement", state: "success" }],
+        },
+      },
+      words:
+        "PR #1825 conflicts with its base at 8dfa51b, so it cannot merge, and its checks do not read passed (Pull request · Contributor agreement (success)). On GitHub a pull request gets no pull_request workflow while it conflicts, so the missing checks will not start. The app stopped watching it. Bring the branch up to date with its base, resolve the conflict and push; the app watches the new version's checks. Offer no merge card before a pushed version reads as mergeable, with its checks passed.",
     },
     {
       name: "timed out bare",
@@ -286,6 +397,23 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
       words:
         "journeys (run 19022431877) was cancelled. The app stopped watching it; read the run and report what stopped your work.",
     },
+    // The captain's pick on INF-18127: the app moves on from a run a newer one
+    // replaced without a word, so the newer run's wake names the run it was asked about.
+    {
+      name: "passed in place of a cancelled run",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "passed",
+          runId: 51_861_163_027,
+          name: "ci",
+          attempt: 1,
+          replaced: 51_860_129_237,
+        },
+      },
+      words:
+        "ci (run 51861163027, attempt 1, watched in place of run 51860129237, which was cancelled after a newer run of its workflow started on its branch) passed. Carry on from where you stopped. This is a run outcome, not a pull request check reading or merge approval.",
+    },
     // INF-4574 change 3, from INF-4558: a task watching a batch's run was
     // told to diagnose a failure the app holds and the batch's repair owns.
     {
@@ -362,7 +490,40 @@ const CASES: WordsCases<CrewmateChecksWakeKind> = {
         facts: { kind: "run-watch", outcome: "timed-out", runId: 19_022_431_877, name: "journeys" },
       },
       words:
-        "journeys (run 19022431877) is still going after 3 hours. The app stopped watching it; take a short read with read_workflow and report a blocker if it never ends.",
+        "journeys (run 19022431877) is still going after 3h. The app stopped watching it; take a short read with read_workflow and report a blocker if it never ends.",
+    },
+    // The approved plan for reading a run waiting in its CI's queue: the timed-out wake names the
+    // wait apart from the run.
+    {
+      name: "timed out after waiting in its CI's queue",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "timed-out",
+          runId: 19_022_431_877,
+          name: "journeys",
+          watchedMs: 13_200_000,
+          queuedMs: 6_000_000,
+        },
+      },
+      words:
+        "journeys (run 19022431877) is still going after 3h 40m (waited 1h 40m in its CI's queue, ran 2h). The app stopped watching it; take a short read with read_workflow and report a blocker if it never ends.",
+    },
+    {
+      name: "timed out before it started",
+      wake: {
+        facts: {
+          kind: "run-watch",
+          outcome: "timed-out",
+          runId: 19_022_431_877,
+          name: "journeys",
+          watchedMs: 7_200_000,
+          queuedMs: 7_200_000,
+          notStarted: true,
+        },
+      },
+      words:
+        "journeys (run 19022431877) has not started after 2h: waited 2h in its CI's queue. The app stopped watching it; read the project's other runs and its runners with read_workflow, and report a blocker if no machine takes it.",
     },
     {
       name: "gone",

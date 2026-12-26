@@ -47,9 +47,14 @@
     // Framework-free consumers joined to the real card/task producers in readyWaiting.test.
     // The Activity panel's project focus rule, which the phone's parity fixtures run (scripts/generate-phone-scene.ts).
     "src/panels/activity/feedRows.ts",
+    // The phone card page's own hash, pure arithmetic a unit test holds to the platform's.
+    "ios/Infinitary/CardRuntime/sha256.ts",
     "src/renderer/src/cards/recordFooter.ts",
     "src/renderer/src/cards/cardFileWords.ts",
+    "src/renderer/src/cards/taskTimeWords.ts",
     "src/renderer/src/plugins/reads/executor.ts",
+    "src/renderer/src/plugins/reads/oneTime.ts",
+    "src/renderer/src/plugins/reads/resync.ts",
     "src/renderer/src/cards/cardGeometry.ts",
     "src/renderer/src/cards/cardKeys.ts",
     // The focus grace is pure too; frame journeys wait out synthetic gestures with its frame count.
@@ -82,13 +87,17 @@
     "src/renderer/src/settings/reasoningWords.ts",
     "src/renderer/src/settings/levelDrops.ts",
     "src/renderer/src/character/crew/orbitalPlanes.ts",
+    "src/renderer/src/character/crew/largeFleet.ts",
+    "src/renderer/src/character/crew/crewWeb.ts",
     "src/renderer/src/character/crew/fixedStars.ts",
     // The native scene generator consumes desktop geometry and motion without React.
     "src/renderer/src/character/targets.ts",
     "src/renderer/src/character/flicker.ts",
+    "src/renderer/src/character/requests.ts",
     "src/renderer/src/character/crew/crewmate.ts",
     "src/renderer/src/character/crew/constellation.ts",
     "src/renderer/src/character/crew/orbit.ts",
+    "src/renderer/src/character/crew/orbitFrame.ts",
     "src/renderer/src/character/crew/orbitPaths.ts",
     "src/renderer/src/character/crew/companions.ts",
     "src/renderer/src/character/crew/programs.ts",
@@ -121,6 +130,7 @@
     "src/renderer/src/character/crew/rush.ts",
     "src/renderer/src/character/blackhole.ts",
     "src/renderer/src/character/cinch.ts",
+    "src/renderer/src/character/calm.ts",
     "src/renderer/src/character/warp.ts",
     "src/renderer/src/character/crew/warp.ts",
     "src/renderer/src/character/supernova.ts",
@@ -145,6 +155,10 @@
     "src/renderer/src/app/lastTurnWords.ts",
     // The last-turn journey reads the reading interval from its clock owner.
     "src/renderer/src/app/lastTurnFade.ts",
+    // A call's turns as the window places them, checked beside the first mate's
+    // computer's own turn rule (tests/call-turn-rounds.bounded.test.ts).
+    "src/renderer/src/call/callTurns.ts",
+    "src/renderer/src/design/core/wholeWords.ts",
     "src/renderer/src/personal/panelBoundaryWords.ts",
     "src/renderer/src/plugins/panelTasks.ts",
     "src/panels/knowledge/words.ts",
@@ -157,7 +171,13 @@
     "src/renderer/src/app/draftSync.ts",
     "src/renderer/src/plugins/frames/frameLink.ts",
     "src/renderer/src/plugins/frames/frameSubscriptions.ts",
-    "src/panels/knowledge/graph.ts"
+    "src/renderer/src/plugins/frames/namedCardFile.ts",
+    "src/renderer/src/plugins/frames/storeSeen.ts",
+    "src/panels/knowledge/graph.ts",
+    // The stack the views draw, which the card places' bounded check compares
+    // each place against (tests/card-places.bounded.test.ts).
+    "src/renderer/src/app/stack.ts",
+    "src/renderer/src/cards/browserRequest.ts"
   ],
   // Extension code, not app code. The e2e fixtures are renderer-shaped
   // modules type-checked by tsconfig.web.json against the real contracts and

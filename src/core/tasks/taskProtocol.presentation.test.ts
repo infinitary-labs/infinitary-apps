@@ -1,15 +1,21 @@
+import { DECLINE_ACTION_ID, DECLINE_LABEL } from "@shared/cardLeave";
+import type { Card } from "@shared/cards";
 import { nowGroupOf } from "@shared/nowPanel";
 import { taskMovesOf } from "@shared/taskMoves";
 import {
   applyTaskBoardDelta,
   BOARD_RECENT_MS,
   type TaskBoard,
+  type TaskBoardDelta,
+  type TaskPlace,
+  type TaskView,
   taskBoardSchema,
 } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import { describe, expect, it, vi } from "vitest";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { DAY, taskProtocolFixture } from "../../../tests/helpers/taskProtocol";
+import { heldLine } from "../orchestrator/settleCardFacts";
 import { DecisionStore } from "../storage/decisionStore";
 import type { TaskService } from "./taskService";
 
@@ -40,7 +46,10 @@ describe("the task protocol (task-system P3)", () => {
         prompt: "",
         repoId: "r1",
       });
+      reachable = false;
       f.protocol.board();
+      // The computer comes back, which writes nothing, so the refresh publishes the row.
+      reachable = true;
       place.mockClear();
       posture.mockClear();
       f.protocol.refreshPresentation();
@@ -78,12 +87,8 @@ describe("the task protocol (task-system P3)", () => {
 
   // INF-2255: a nested owner's publication must not inherit the older live facts.
   it("keeps a nested presentation invalidation fresh during refresh publication", () => {
-    let reachable = true;
-    const place = () => ({
-      name: "Studio Mac",
-      where: "on Studio Mac",
-      reach: reachable ? ("in-reach" as const) : ("out-of-reach" as const),
-    });
+    let reach: TaskPlace["reach"] = "in-reach";
+    const place = () => ({ name: "Studio Mac", where: "on Studio Mac", reach });
     const f = taskProtocolFixture({ place });
     const decisions = new DecisionStore(f.db);
     const route = (served: "medium" | "low") =>
@@ -102,10 +107,12 @@ describe("the task protocol (task-system P3)", () => {
       f.tasks.create({ id: "work", title: "Keep nested reach current", prompt: "", repoId: "r1" });
       route("medium");
       f.protocol.board();
+      // The computer starts reconnecting, which writes nothing, so the refresh publishes the row.
+      reach = "connecting";
       const off = f.tasks.onChange((change) => {
         if (!change.republish || nested) return;
         nested = true;
-        reachable = false;
+        reach = "out-of-reach";
         route("low");
         f.tasks.refreshPresentation(["work"]);
         observed = f.protocol.board();
@@ -218,7 +225,7 @@ describe("the task protocol (task-system P3)", () => {
       posture = { state: "active", reason: "job" };
       f.tasks.invalidatePresentation();
       readPosture.mockClear();
-      const fullRows = vi.spyOn(f.tasks, "listLiveOrClosedSince");
+      const fullRows = vi.spyOn(f.tasks, "liveOrClosedSinceIds");
       const parse = vi.spyOn(JSON, "parse");
       let parsed: number;
       let fullReads: number;
@@ -277,7 +284,6 @@ describe("the task protocol (task-system P3)", () => {
     let posture: WorkPosture = { state: "idle", reason: "captain" };
     const f = taskProtocolFixture({
       workPosture: () => posture,
-      deltaTrigger: { rows: 0, bytes: 0 },
     });
     f.tasks.create({ id: "t", title: "Work", prompt: "p", repoId: "r1" });
     f.protocol.refreshPresentation();
@@ -448,6 +454,101 @@ describe("the task protocol (task-system P3)", () => {
     }
   });
 
+  // INF-17075: a step whose card waits on other work or a tag, and a merge
+  // card whose Merge waits on its crewmate's newer card, read as Waiting on
+  // you though the captain could do nothing yet.
+  it("lists neither a held merge card nor a step held on other work as waiting on the captain", () => {
+    const { tasks, protocol, cards } = taskProtocolFixture();
+    const workspace = { repoDir: "/fleet/nimbus-api", worktreeDir: "/wt/m", branch: "fm/m" };
+    for (const id of ["held", "ready"]) {
+      tasks.create({ id, title: `Keep kept jobs (${id})`, prompt: "p", repoId: "r1" });
+      tasks.starts.dispatch(id, { workspace, accountId: null, assignee: "crewmate 1" });
+    }
+    const merge = {
+      id: "merge",
+      label: "Merge",
+      default: true,
+      effect: { kind: "merge", after: "close" },
+    } as const;
+    const discard = {
+      id: "discard",
+      label: "Discard",
+      effect: { kind: "settle", mode: "discard" },
+    } as const;
+    const mergeCard = (taskId: string, held: boolean): Card => ({
+      id: `card-${taskId}-merge`,
+      taskId,
+      author: "crewmate",
+      priority: 30,
+      title: "fix(home-move): keep kept jobs on the computer that runs them",
+      meta: "crewmate",
+      body: `${held ? heldLine("pushed", [merge]) : ""}<h3>Why</h3><p>Kept jobs stay listed where they run.</p>`,
+      actions: held ? [discard, { id: DECLINE_ACTION_ID, label: DECLINE_LABEL }] : [merge, discard],
+      status: "ready",
+      createdAt: 1,
+    });
+    cards.push(mergeCard("held", true), mergeCard("ready", false));
+    tasks.placement.setGate("held", { kind: "captain", ref: "card-held-merge" });
+    tasks.placement.setGate("ready", { kind: "captain", ref: "card-ready-merge" });
+    // A step that waits for a prerequisite and a tag, as a release step does.
+    tasks.create({ id: "build", title: "Build the scheduler", prompt: "p", repoId: "r1" });
+    const source = tasks.create({
+      id: "source",
+      title: "Release the scheduler",
+      prompt: "p",
+      repoId: "r1",
+    });
+    tasks.delivery.declareRequiredActions(
+      source.id,
+      {
+        cardId: "card-source",
+        offerId: "offer-source",
+        actions: [
+          {
+            id: "scheduler",
+            target: "your two computers",
+            title: "Set System resource scheduler on your two computers",
+            consequence: "The scheduler stays off.",
+            instructions: ["Open Settings, Computers and turn the scheduler on."],
+            criterion: "Both computers run the scheduler.",
+            prerequisites: ["build"],
+            completion: { kind: "manual", label: "Done" },
+          },
+        ],
+      },
+      true,
+    );
+    const board = protocol.board();
+    const view = (id: string) => board.tasks.find((task) => task.id === id);
+    const step = board.tasks.find((task) => task.requiredAction !== undefined);
+    expect(view("held")).toMatchObject({ waitingCardId: null, flags: { needsYou: false } });
+    expect(view("held")?.waits?.some((wait) => wait.kind === "decision")).toBe(false);
+    expect(nowGroupOf(view("held") as TaskView)).not.toBe("waiting");
+    expect(view("ready")).toMatchObject({
+      waitingCardId: "card-ready-merge",
+      flags: { needsYou: true },
+    });
+    expect(nowGroupOf(view("ready") as TaskView)).toBe("waiting");
+    expect(step).toMatchObject({
+      status: "open",
+      requiredAction: { state: "blocked" },
+      flags: { needsYou: false },
+    });
+    expect(step?.waits?.some((wait) => wait.kind === "decision")).toBe(false);
+    expect(nowGroupOf(step as TaskView)).toBe("queued");
+    expect(board.projects.find((project) => project.key === "NIA")?.counts.waitingOnYou).toBe(1);
+    // The work it waits on merges and its card comes up: now it asks the captain.
+    seedDelivery(tasks, "build", { mergedSha: "a".repeat(40) });
+    tasks.close("build", { status: "done", reason: "merged", actor: "host" });
+    expect(tasks.delivery.presentCaptainAction(step?.id ?? "")?.state).toBe("ready");
+    const up = protocol.board();
+    const shown = up.tasks.find((task) => task.id === step?.id);
+    expect(shown).toMatchObject({ requiredAction: { state: "ready" }, flags: { needsYou: true } });
+    expect(shown?.waits?.some((wait) => wait.kind === "decision")).toBe(true);
+    expect(nowGroupOf(shown as TaskView)).toBe("waiting");
+    expect(up.projects.find((project) => project.key === "NIA")?.counts.waitingOnYou).toBe(2);
+  });
+
   it("retains a declared hold without listing a cardless task as waiting on the captain (FI3-702)", () => {
     const { tasks, protocol } = taskProtocolFixture();
     const workspace = { repoDir: "/fleet/nimbus-api", worktreeDir: "/wt/w", branch: "fm/w" };
@@ -475,5 +576,127 @@ describe("the task protocol (task-system P3)", () => {
     expect(moved?.captainWait).toBeUndefined();
     expect(moved && nowGroupOf(moved)).toBe("working");
     expect(tasks.turns.clearDeclaration("w")).toBe(false);
+  });
+
+  // INF-11967: the refresh no longer publishes a row whose board row and newest task change
+  // already carry what it reads, so a write's refresh 250 ms later sends no second board push.
+  // The rule it must keep: once a refresh has run and the push after it has gone out, every live
+  // row on the board and its newest task change carry the posture and place that refresh read,
+  // whatever order writes, host changes no write announces, board reads, pushes and refreshes
+  // came in before it. A bounded check: every sequence of up to four such events, after the first
+  // board and refresh a running app has already made. "b" waits on "a", so a push that rebuilds
+  // "a" rebuilds "b" too, as a blocker's write moves its waiter with no write of the waiter's own.
+  // A push's board goes out on a timer after its build (`sendTurn`, INF-16804), so a push event
+  // also sends the board the push before it built.
+  it("leaves each live row's board row and newest change carrying what the refresh read, across every order of four events", () => {
+    type Kind = "write" | "write-both" | "silent-a" | "silent-b" | "read" | "push" | "refresh";
+    const kinds: readonly Kind[] = [
+      "write",
+      "write-both",
+      "silent-a",
+      "silent-b",
+      "read",
+      "push",
+      "refresh",
+    ];
+    const sequences: Kind[][] = [[]];
+    for (let length = 1; length <= 4; length++)
+      for (const prefix of sequences.filter((sequence) => sequence.length === length - 1))
+        for (const kind of kinds) sequences.push([...prefix, kind]);
+    const idle: WorkPosture = { state: "idle", reason: "inactive" };
+    const working: WorkPosture = { state: "active", reason: "turn" };
+    const other = (posture: WorkPosture | undefined) => (posture === working ? idle : working);
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      let checked = 0;
+      for (const sequence of sequences) {
+        const posture = new Map<string, WorkPosture>([
+          ["a", idle],
+          ["b", idle],
+        ]);
+        const reach = new Map<string, TaskPlace["reach"]>([
+          ["a", "in-reach"],
+          ["b", "in-reach"],
+        ]);
+        const f = taskProtocolFixture({
+          workPosture: (record) => posture.get(record.id) ?? idle,
+          place: (record) => ({
+            name: "Mac mini",
+            where: "on Mac mini",
+            reach: reach.get(record.id) ?? "in-reach",
+          }),
+          nextTurn: (run) => {
+            run();
+            return () => {};
+          },
+          sendTurn: (run) => {
+            const timer = setTimeout(run, 0);
+            return () => clearTimeout(timer);
+          },
+        });
+        try {
+          for (const id of ["a", "b"])
+            f.tasks.create({
+              id,
+              title: `Task ${id}`,
+              prompt: "p",
+              repoId: "r1",
+              status: "active",
+            });
+          f.tasks.graph.link("a", "b", "blocks", "firstmate");
+          vi.runOnlyPendingTimers();
+          f.protocol.refreshPresentation();
+          vi.runAllTimers();
+          const writeA = () =>
+            f.tasks.turns.setActivity(
+              "a",
+              f.tasks.get("a")?.activity === "running" ? "idle" : "running",
+            );
+          for (const kind of sequence) {
+            if (kind === "write") {
+              posture.set("a", other(posture.get("a")));
+              writeA();
+            } else if (kind === "write-both") {
+              posture.set("a", other(posture.get("a")));
+              posture.set("b", other(posture.get("b")));
+              writeA();
+            } else if (kind === "silent-a") posture.set("a", other(posture.get("a")));
+            else if (kind === "silent-b")
+              reach.set("b", reach.get("b") === "in-reach" ? "out-of-reach" : "in-reach");
+            else if (kind === "read") f.protocol.board();
+            else if (kind === "push") vi.runOnlyPendingTimers();
+            else f.protocol.refreshPresentation();
+          }
+          f.protocol.refreshPresentation();
+          vi.runAllTimers();
+          const where = sequence.join(", ") || "no events";
+          let board: TaskBoard | null | undefined;
+          for (const push of f.carried())
+            board =
+              push.channel === "inf:tasks"
+                ? (push.payload as TaskBoard)
+                : board && applyTaskBoardDelta(board, push.payload as TaskBoardDelta);
+          for (const id of ["a", "b"]) {
+            const row = board?.tasks.find((task) => task.id === id);
+            expect(row?.workPosture, `${id}'s pushed posture (${where})`).toEqual(posture.get(id));
+            expect(row?.place?.reach, `${id}'s pushed place (${where})`).toBe(reach.get(id));
+            const change = f.events.findLast(
+              (event) => event.type === "task_changed" && event.taskId === id,
+            );
+            expect(
+              change?.type === "task_changed" ? change.workPosture : undefined,
+              `${id}'s newest change (${where})`,
+            ).toEqual(posture.get(id));
+          }
+        } finally {
+          f.protocol.dispose();
+          f.db.close();
+        }
+        checked += 1;
+      }
+      expect(checked).toBe(1 + 7 + 49 + 343 + 2401);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

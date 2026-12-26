@@ -1,5 +1,4 @@
 import {
-  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -9,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { writeNodeStandIn } from "../helpers/nodeStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 
 /**
@@ -194,9 +194,13 @@ function supervise(label) {
   let gen = runsOf(label).length;
   let stopping = false;
   let kicked = false;
+  // Switches of the journey's own, before the app's words, as a command takes them.
+  const switchFile = join(STATE, label + ".switches");
+  const switches = existsSync(switchFile) ? JSON.parse(readFileSync(switchFile, "utf8")) : [];
+  const at = switches.length ? job.words.indexOf("run") : job.words.length;
   const start = () => {
     // Its own process group, as launchd and systemd start a job's program in a session of its own.
-    child = spawn(job.words[0], job.words.slice(1), { stdio: "inherit", detached: true, env: { ...process.env, ...job.env } });
+    child = spawn(job.words[0], [...job.words.slice(1, at), ...switches, ...job.words.slice(at)], { stdio: "inherit", detached: true, env: { ...process.env, ...job.env } });
     appendFileSync(join(STATE, label + ".runs"), child.pid + "\n");
     gen += 1;
     child.on("exit", (code) => {
@@ -258,6 +262,8 @@ function supervise(label) {
 const unitOf = (name) => join(__UNITS__, name.endsWith(".service") ? name : name + ".service");
 let code = 0;
 if (args[0] === "__supervise") supervise(args[1]);
+// A user manager that cannot be asked, as in a container with no user systemd: every --user ask fails.
+else if (args[0] === "--user" && existsSync(join(STATE, "no-user-manager"))) code = 1;
 else if (args[0] === "bootstrap") code = begin(plistJob(args[2]));
 else if (args[0] === "bootout") code = end(args[1].split("/").pop());
 // A domain is always there, and a job until it is stopped, as launchd holds what it loaded.
@@ -298,8 +304,14 @@ export type ServiceManagerStandIn = {
   /** Each run's exit code, in order; null for a signal. */
   exits: (label: string) => (number | null)[];
   running: (label: string) => boolean;
+  /** Starts each run of the job with these switches too, such as `--inspect=0`; set before its first. */
+  switches: (label: string, switches: string[]) => void;
+  /** What the job's runs said, on both outputs, in order. */
+  said: (label: string) => string;
   /** Refuses the next `count` starts it is asked for, as launchd refuses an agent whose background item is off. */
   refuseStarts: (count: number) => void;
+  /** On Linux, fails every `--user` ask, as where this user's systemd does not run. */
+  noUserManager: () => void;
   /** At the job's next stop, its run fails first and the job starts it again as another process before the stop takes effect. */
   restartOnStop: (label: string) => void;
   /** At the job's next stop, its supervisor dies before it stops its run, which it leaves running. */
@@ -330,14 +342,13 @@ export function serviceManagerStandIn(homeDir: string): ServiceManagerStandIn {
   const program = join(dir, process.platform === "linux" ? "systemctl" : "launchctl");
   const state = join(dir, "state");
   mkdirSync(state, { recursive: true });
-  writeFileSync(
+  writeNodeStandIn(
     program,
-    `#!${process.execPath}\n${PROGRAM.replace("__STATE__", JSON.stringify(state)).replaceAll(
+    PROGRAM.replace("__STATE__", JSON.stringify(state)).replaceAll(
       "__UNITS__",
       JSON.stringify(join(homeDir, ".config", "systemd", "user")),
-    )}`,
+    ),
   );
-  chmodSync(program, 0o755);
   const lines = (label: string, kind: "runs" | "exits") => {
     const file = join(state, `${label}.${kind}`);
     return existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : [];
@@ -404,7 +415,14 @@ export function serviceManagerStandIn(homeDir: string): ServiceManagerStandIn {
     runs: (label) => lines(label, "runs").map(Number),
     exits: (label) => lines(label, "exits").map((code) => (code === "null" ? null : Number(code))),
     running,
+    switches: (label, switches) =>
+      writeFileSync(join(state, `${label}.switches`), JSON.stringify(switches)),
+    said: (label) => {
+      const file = join(state, `${label}.log`);
+      return existsSync(file) ? readFileSync(file, "utf8") : "";
+    },
     refuseStarts: (count) => writeFileSync(join(state, "refuse"), String(count)),
+    noUserManager: () => writeFileSync(join(state, "no-user-manager"), ""),
     restartOnStop: (label) => writeFileSync(join(state, `${label}.restart-on-stop`), ""),
     crashOnStop: (label) => writeFileSync(join(state, `${label}.crash-on-stop`), ""),
     signal: (label, signal, pid) => request(label, signal, pid),

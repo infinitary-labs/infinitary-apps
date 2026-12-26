@@ -8,6 +8,7 @@ import {
 } from "@shared/forge";
 import { changeRequestHost, serverFactsAt } from "@shared/forgeKinds";
 import type { RepoView } from "@shared/repos";
+import { type ApiDialect, GITHUB_RERUN } from "./api";
 import type { Forge, ForgeLocation } from "./forge";
 import { bitbucketApiBaseFor } from "./providers/bitbucket/client";
 import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClient";
@@ -18,6 +19,7 @@ import {
   createGitHubSignIn,
   githubOAuthBaseUrl,
 } from "./providers/github/oauth";
+import { GITLAB_RERUN } from "./providers/gitlab/api";
 import { gitlabApiBaseFor } from "./providers/gitlab/client";
 import { gitlabOAuthBaseFor } from "./providers/gitlab/oauth";
 import { createGitLabServer } from "./providers/gitlab/signIn";
@@ -44,7 +46,6 @@ export type {
   ReleaseUpload,
 } from "./api";
 export {
-  API_CALLS_PER_TASK,
   API_RESPONSE_MAX_BYTES,
   nextPagePath,
   OversizedAnswer,
@@ -58,6 +59,7 @@ export type {
   UploadAttachment,
 } from "./attachments";
 export { AttachmentUploadError, sameAttachmentDestination } from "./attachments";
+export { contributionCredit, uncreditedCommitWords } from "./contributionCredit";
 export { CONTRIBUTION_DELIVERY_WORDS } from "./contributions";
 export type {
   Forge,
@@ -73,6 +75,7 @@ export type {
   ForgeProject,
   ForgePull,
   ForgePullComment,
+  ForgePullOptions,
   ForgeReadiness,
   ForgeRuleset,
   ForgeSkipMerge,
@@ -86,14 +89,20 @@ export {
   describeCheckState,
   ForgeAllowanceSpent,
   ForgeBaseMoved,
+  ForgeBranchMissing,
   ForgeError,
-  ForgeMergeUnconfirmed,
   ForgeMovedError,
   ForgeWriteError,
+  hostWaitAfter,
+  isFullCommitId,
   isRedCheckState,
   isSignInForgeFailure,
   isTransientForgeFailure,
+  type OpenRefusalFacts,
   type TeamQueueLeftovers,
+  unconfirmedMerge,
+  type WhichChange,
+  whichIs,
 } from "./forge";
 export { type GitHubCli, githubCliFor } from "./githubCli";
 export {
@@ -127,6 +136,7 @@ export {
 export type { RemoteHost } from "./projects";
 export { remoteProjectsText } from "./projects";
 export { conditionalGets } from "./providers/github/conditionalGets";
+export { githubLimitOf } from "./providers/github/failures";
 export { githubApiBaseUrl } from "./providers/github/githubForge";
 export { gitlabReleaseFileCalls } from "./providers/gitlab/api";
 export { GITLAB_PRIVATE_MEDIA_REFUSAL } from "./providers/gitlab/attachments";
@@ -151,6 +161,7 @@ export {
   ForgeSignIns,
   ForgeStartError,
   forgeFiledHosts,
+  forgeGitHosts,
   forgeKnownHosts,
 } from "./signIns";
 
@@ -234,7 +245,10 @@ export type {
 export type ForgeBindings = Partial<Record<ForgeKind, (location: ForgeLocation) => Forge>>;
 
 /** The repository fields the seam reads; a repo-less task has none. */
-export type ForgeRepo = Pick<RepoView, "path" | "origin" | "host" | "contribution">;
+export type ForgeRepo = Pick<
+  RepoView,
+  "path" | "origin" | "host" | "contribution" | "workingBranch" | "forgeAccount"
+>;
 
 /** A saved numbered request belongs to a forge repository, not a managed project id. */
 export function requestAtRepo(
@@ -281,6 +295,7 @@ export function forgeLocationOf(repo: ForgeRepo): ForgeLocation {
     ...(parsed.owner ? { owner: parsed.owner } : {}),
     ...(parsed.name ? { name: parsed.name } : {}),
     dir: repo.path,
+    ...(repo.forgeAccount ? { account: repo.forgeAccount } : {}),
     ...(contributesUpstream(repo.contribution) && repo.contribution?.fork
       ? { source: { id: repo.contribution.fork.id, fullName: repo.contribution.fork.fullName } }
       : {}),
@@ -303,9 +318,19 @@ export function createForgeResolver(
     if (location.kind === "none") return new NoHostForge(location);
     const bound = bindings[location.kind];
     if (bound) return bound(location);
-    return new PlainGitForge({ ...location, place: forgePlace(location) }, repo.origin);
+    return new PlainGitForge(
+      { ...location, place: forgePlace(location) },
+      repo.origin,
+      repo.workingBranch,
+    );
   };
 }
 
 export { isForkReview } from "@shared/mergeReview";
 export { forkStoryForge } from "./forkStory";
+
+/** Whether a path under a project runs a run, pipeline or job again, whichever project it is. */
+export function isRerunPath(dialect: ApiDialect | undefined, rest: string): boolean {
+  if (dialect === "github") return GITHUB_RERUN.test(rest);
+  return dialect === "gitlab" && GITLAB_RERUN.test(rest);
+}

@@ -1,5 +1,4 @@
 ---
-source: 29243d0d86288aca
 title: Qué es Infinitary
 description: Infinitary es tu propio estudio de IA, una app de escritorio en la que un primer oficial y una tripulación de tripulantes de IA hacen el trabajo en tu propia computadora.
 ---

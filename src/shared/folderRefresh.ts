@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { englishOf, type SaidPart, saidPart } from "./i18n/said";
 
 /**
  * Why the host could not bring a project's folder up to date after a merge
  * (INF-549; `WorkspaceService.refreshManagedCheckout`). The host only ever
- * fast-forwards a clean folder on its default branch (FI3-55); every other
+ * fast-forwards a clean folder on the branch work goes into (FI3-55); every other
  * state is one of these, and the task the host then files carries it.
  */
 export const folderRefreshCauseSchema = z.enum([
@@ -32,42 +33,83 @@ export type FolderRefreshCause = z.infer<typeof folderRefreshCauseSchema>;
 export const folderNoticedSchema = z.enum(["merge", "start", "branch-home", "land", "app-start"]);
 export type FolderNoticed = z.infer<typeof folderNoticedSchema>;
 
+/**
+ * How a fetch failed (INF-14571), from what git and the app's time limit
+ * report, never from git's words: `timeout` when the limit stopped it,
+ * `ref-update` when git exited 1, having fetched but not written or pruned a
+ * ref (a lock, or another fetch moving it), `transport` when git exited 128,
+ * having fetched nothing (where the project lives could not be reached,
+ * refused the sign-in or lacks the branch, or the download broke), and
+ * `other` for anything else, such as a git that could not start.
+ */
+export const fetchFailureKindSchema = z.enum(["timeout", "ref-update", "transport", "other"]);
+
+export const fetchFailureSchema = z.object({
+  kind: fetchFailureKindSchema,
+  /** Git's own line, with any sign-in in an address and any token taken out (`fetchFailure`). */
+  said: z.string().optional(),
+});
+export type FetchFailure = z.infer<typeof fetchFailureSchema>;
+
+/**
+ * How `git status` failed when the host read whether a project's folder has
+ * uncommitted edits (INF-14995): git's own line, with any sign-in in an
+ * address taken out (`statusFailure`). A status that failed says nothing
+ * about edits, so such a folder is `unreadable`, never `dirty`.
+ */
+export const statusFailureSchema = z.object({
+  said: z.string().optional(),
+});
+export type StatusFailure = z.infer<typeof statusFailureSchema>;
+
 /** A refused refresh: the typed cause, and what the host read before it stopped. */
 export type FolderRefreshRefusal = {
   refreshed: false;
   cause: FolderRefreshCause;
-  /** The default branch origin declares, when it was read. */
+  /** How the fetch failed, on `fetch-failed` alone. */
+  fetch?: FetchFailure;
+  /** How `git status` failed, on `unreadable` when that read is what failed. */
+  status?: StatusFailure;
+  /** The branch work goes into, when it was read. */
   branch?: string;
-  /** Origin's default branch as last fetched, when it was read. */
+  /** That branch as last fetched from origin, when it was read. */
   remote?: string;
 };
 
 /** Each cause in the words a person reads, after "could not be brought up to date: ". */
 export function folderRefreshWords(cause: FolderRefreshCause): string {
+  return englishOf(folderCausePart(cause));
+}
+
+/**
+ * Each cause as a fact for a saved line's blank, which the record words in
+ * the reader's language; its English is `folderRefreshWords`.
+ */
+export function folderCausePart(cause: FolderRefreshCause): SaidPart {
   switch (cause) {
     case "missing":
-      return "it is missing";
+      return saidPart("recordNoteMergeFolderCauseMissing");
     case "no-origin":
-      return "it does not know where the project lives";
+      return saidPart("recordNoteMergeFolderCauseNoOrigin");
     case "no-default-branch":
-      return "where the project lives does not name its default branch";
+      return saidPart("recordNoteMergeFolderCauseNoDefaultBranch");
     case "dirty":
-      return "it has edits that are not committed";
+      return saidPart("recordNoteMergeFolderCauseDirty");
     case "detached":
-      return "it is not on a branch";
+      return saidPart("recordNoteMergeFolderCauseDetached");
     case "other-branch":
-      return "it is on another branch than the default branch";
+      return saidPart("recordNoteMergeFolderCauseOtherBranch");
     case "fetch-failed":
-      return "fetching from where the project lives failed or timed out";
+      return saidPart("recordNoteMergeFolderCauseFetchFailed");
     case "no-remote-branch":
-      return "the default branch could not be read from where the project lives";
+      return saidPart("recordNoteMergeFolderCauseNoRemoteBranch");
     case "diverged":
-      return "its default branch has commits that are not where the project lives";
+      return saidPart("recordNoteMergeFolderCauseDiverged");
     case "changed":
-      return "it changed while it was being brought up to date";
+      return saidPart("recordNoteMergeFolderCauseChanged");
     case "fast-forward-refused":
-      return "git refused to move its default branch forward";
+      return saidPart("recordNoteMergeFolderCauseFastForwardRefused");
     case "unreadable":
-      return "git could not read it";
+      return saidPart("recordNoteMergeFolderCauseUnreadable");
   }
 }

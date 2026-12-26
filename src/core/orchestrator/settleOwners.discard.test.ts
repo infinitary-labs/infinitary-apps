@@ -28,7 +28,8 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { legacyStateOf, seedTask } from "../tasks/seedTask";
 import { taskFeedLine } from "../tasks/taskFeed";
 import type { TaskService } from "../tasks/taskService";
-import { FLEET_STARTED_CHANGE_WORDS, type SpawnIntent } from "./intentBrief";
+import { FLEET_STARTED_CHANGE_WORDS } from "./crewStartedWords";
+import type { SpawnIntent } from "./intentBrief";
 import { closingNoteTitle, discardedText, droppedLine } from "./settleWords";
 
 fakeCrewTimersEachTest();
@@ -726,7 +727,11 @@ describe("CrewSupervisor", () => {
         expect.objectContaining({
           text: "Could not close its PR: GitHub unavailable",
           // News on the record's Activity, as its writer declared.
-          data: { problem: "GitHub unavailable", news: true },
+          data: {
+            problem: "GitHub unavailable",
+            news: true,
+            said: { m: "recordNoteMergeCloseItsPrFailed", a: { error: "GitHub unavailable" } },
+          },
         }),
       );
     },

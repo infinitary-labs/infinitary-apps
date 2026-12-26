@@ -1,5 +1,4 @@
 ---
-source: 1c741a474a5660f4
 title: 도움 받기
 description: Infinitary에 대해 질문하거나, 문제를 알리거나, 보안 문제를 알리는 곳이에요.
 ---

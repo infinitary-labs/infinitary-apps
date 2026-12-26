@@ -13,6 +13,7 @@ import {
   keepValidationEvidence,
   readKeptValidationEvidence,
   verifyKeptValidationEvidence,
+  verifyKeptValidationRunsSync,
 } from "./validationEvidence";
 
 // Observe real filesystem/hash work; no fabricated file contents or digest readings.
@@ -223,5 +224,69 @@ describe("INF-125 selected proof custody", () => {
     await expect(keep("misnamed.png", note)).rejects.toThrow(
       "is not a structurally valid PNG, JPEG or WebP",
     );
+  });
+
+  // INF-9094 part 4: oversized selected text prints its byte count beside the 1 MB limit.
+  it("prints the selected text size beside the 1 MB limit for a single file and combined report", async () => {
+    const { root, input } = await fixture();
+    const oneOver = join(root.evidenceDir, "too-big.log");
+    await writeFile(oneOver, "a".repeat(1024 * 1024 + 17));
+    await expect(
+      keepValidationEvidence(
+        {
+          ...input,
+          evidence: [{ id: "big", path: oneOver, description: "Oversized single transcript" }],
+        },
+        root,
+      ),
+    ).rejects.toThrow("1,048,593 bytes, over the 1,048,576-byte (1 MB) limit");
+
+    const halfA = join(root.evidenceDir, "part-a.log");
+    const halfB = join(root.evidenceDir, "part-b.log");
+    await writeFile(halfA, "a".repeat(600_000));
+    await writeFile(halfB, "b".repeat(500_000));
+    await expect(
+      keepValidationEvidence(
+        {
+          ...input,
+          evidence: [
+            { id: "part-a", path: halfA, description: "First transcript" },
+            { id: "part-b", path: halfB, description: "Second transcript" },
+          ],
+        },
+        root,
+      ),
+    ).rejects.toThrow("1,100,000 bytes, over the 1,048,576-byte (1 MB) limit");
+  });
+
+  // INF-16359: a run read beside the earlier run it carries observations
+  // from was refused for their sum; each kept report holds its own 1 MB.
+  it("checks each kept run as its own 1 MB report, never their sum", async () => {
+    const { root, input } = await fixture();
+    const line = '{"turn":"turn-7","state":"answered","heard":"Show me the next important card"}\n';
+    const runs = [];
+    // The text the two replay runs whose review hand-off was refused kept.
+    for (const [name, bytes] of [
+      ["carried-turns.log", 966_861],
+      ["newest-turns.log", 1_003_390],
+    ] as const) {
+      const path = join(root.evidenceDir, name);
+      await writeFile(path, line.repeat(Math.ceil(bytes / line.length)).slice(0, bytes));
+      runs.push(
+        await keepValidationEvidence(
+          { ...input, id: name, evidence: [{ id: name, path, description: "A turns log" }] },
+          root,
+        ),
+      );
+    }
+    const kept = runs.map((run) => ({ evidence: run.kind === "run" ? run.evidence : [] }));
+    expect(() => verifyKeptValidationRunsSync(kept, root.dir, root.taskId)).not.toThrow();
+    expect(() =>
+      verifyKeptValidationRunsSync(
+        [{ evidence: kept.flatMap((run) => run.evidence) }],
+        root.dir,
+        root.taskId,
+      ),
+    ).toThrow("Kept transcripts exceed 1 MB in this report.");
   });
 });

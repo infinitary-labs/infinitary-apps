@@ -12,7 +12,7 @@
 
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
-import { HERE } from "@shared/deviceNames";
+import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { ComputerMove } from "@shared/placement";
 import { CLAUDE_PROVIDER_ID, COPILOT_PROVIDER_ID } from "@shared/providers";
@@ -22,6 +22,7 @@ import type { WorkShape } from "@shared/routingPolicy";
 import { describe, expect, it, vi } from "vitest";
 import {
   catalogLessRouter,
+  type FakeCrewmate,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   intentOf,
@@ -31,12 +32,14 @@ import {
 import { pngImage } from "../../../tests/helpers/images";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { keepImages } from "../attachments";
+import { seatTool } from "../axi/appToolWords";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import type { CrewMachines } from "../placed/crewMachines";
 import type { SessionSpec } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
+import { moveTaskAsked } from "./cancelledOnCard";
 import { describeStatus } from "./settleService";
 
 fakeCrewTimersEachTest();
@@ -95,6 +98,7 @@ function started(
   h: Awaited<ReturnType<typeof withComputers>>,
   id: string,
   fields: {
+    title?: string;
     shape?: WorkShape;
     deviceId?: string;
     repoId?: string;
@@ -103,7 +107,7 @@ function started(
 ): TaskRecord {
   return seedTask(h.tasks, {
     id,
-    title: "Fix the meter",
+    title: fields.title ?? "Fix the meter",
     repoId: fields.repoId ?? h.repo.id,
     branch: `fm/task-${id}`,
     worktreeDir: `/work/${id}`,
@@ -118,6 +122,11 @@ function started(
 /** The record's handle in the supervisor's refusals. */
 function handle(record: TaskRecord | undefined): string {
   return `${record?.key || record?.id} "${record?.title}"`;
+}
+
+/** Another computer as a move's two ends fill a fact with it. */
+function named(computer: string) {
+  return { m: "recordMoveNamedComputer", a: { computer } };
 }
 
 function move(fields: Partial<ComputerMove>): ComputerMove {
@@ -138,18 +147,63 @@ describe("a started task's move", () => {
           id: AIR,
           name: "Travel MacBook Air",
           unavailable: "Travel MacBook Air has no signed-in account that serves gpt-6.1-sol.",
+          unavailableSaid: {
+            m: "crewmateMoveNoAccountThere",
+            a: { computer: "Travel MacBook Air", model: "gpt-6.1-sol" },
+          },
         },
         {
           id: OLD,
           name: "Office iMac",
           unavailable: "Infinitary on Office iMac cannot take a started task yet. Update it first.",
+          unavailableSaid: { m: "crewmateMoveNeedsUpdate", a: { computer: "Office iMac" } },
         },
-        { id: AWAY, name: "Spare MacBook Pro", unavailable: moveOutOfReach("Spare MacBook Pro") },
+        {
+          id: AWAY,
+          name: "Spare MacBook Pro",
+          unavailable: "Spare MacBook Pro is out of reach.",
+          unavailableSaid: { m: "recordMoveOutOfReach", a: { computer: "Spare MacBook Pro" } },
+        },
       ],
     });
     expect(await h.supervisor.moves.moveOptions("nope")).toEqual({
       ok: false,
       text: 'Unknown task "nope".',
+    });
+  });
+
+  // Intent: outside request #341 and docs/devices.md, "What a computer can
+  // do": Move to offers no computer whose Can take work is off, and says how
+  // to turn it on.
+  it("refuses a move to a computer whose Can take work is off", async () => {
+    const { machines } = computers();
+    const h = setup(fakeCrewmate(), {
+      machines: { ...machines, takesNewWork: (id: string) => id !== MINI } as CrewMachines,
+    });
+    seedProject(h.db, {
+      id: "meter",
+      name: "meter",
+      path: join(h.paths.fleetDir, "meter"),
+      setupKind: "init",
+    });
+    seedTask(h.tasks, {
+      id: "t1",
+      title: "Fix the meter",
+      repoId: "meter",
+      branch: "fm/task-t1",
+      worktreeDir: "/work/t1",
+      sessionFile: "/sessions/t1.jsonl",
+      model: CODEX,
+      status: "completed",
+    });
+
+    const read = await h.supervisor.moves.moveOptions("t1");
+    expect(read.ok && read.destinations[0]).toEqual({
+      id: MINI,
+      name: "Studio Mac mini",
+      unavailable:
+        "Studio Mac mini takes no new work: its Can take work is off in Settings → Devices. Only the captain turns it on there.",
+      unavailableSaid: { m: "crewmateMoveTakesNoNewWork", a: { computer: "Studio Mac mini" } },
     });
   });
 
@@ -188,7 +242,7 @@ describe("a started task's move", () => {
     });
     const review = started(h, "review", { shape: { kind: "review" } });
     const refusals: Record<string, string> = {
-      queued: `${handle(queued)} is ${describeStatus(queued)}; only started work moves to another computer.`,
+      queued: `${handle(queued)} has not started, so it starts where its Runs on says; change that with ${seatTool("update_task")} runs_on.`,
       dropped: `${handle(dropped)} is ${describeStatus(dropped)}; only started work moves to another computer.`,
       bare: `${handle(bare)} has no working copy of its own to move.`,
       mine: `${handle(mine)} builds in your personal workspace, which stays on ${HERE.this}.`,
@@ -197,11 +251,16 @@ describe("a started task's move", () => {
     };
 
     for (const [id, text] of Object.entries(refusals)) {
-      expect(await h.supervisor.moves.moveOptions(id)).toEqual({ ok: false, text });
-      expect(await h.supervisor.moves.requestComputerMove(id, MINI, "captain")).toEqual({
+      // Only a task that stopped under its open picker is refused where a window shows it.
+      const refused = {
         ok: false,
         text,
-      });
+        ...(id === "dropped"
+          ? { said: { m: "crewmateMoveNotUnderWay", a: { task: handle(dropped) } } }
+          : {}),
+      };
+      expect(await h.supervisor.moves.moveOptions(id)).toEqual(refused);
+      expect(await h.supervisor.moves.requestComputerMove(id, MINI, "captain")).toEqual(refused);
     }
     expect(h.tasks.list().some((record) => record.shape?.computer_move)).toBe(false);
     expect(h.moveIn).not.toHaveBeenCalled();
@@ -225,10 +284,15 @@ describe("a started task's move", () => {
     expect(await h.supervisor.moves.moveOptions("waiting")).toEqual({
       ok: false,
       text: `${handle(waiting)} is already moving to Studio Mac mini.`,
+      said: {
+        m: "crewmateMoveUnderWay",
+        a: { task: handle(waiting), to: named("Studio Mac mini") },
+      },
     });
     expect(await h.supervisor.moves.moveOptions("finishing")).toEqual({
       ok: false,
       text: `${handle(finishing)} is still finishing its last move; try again once it has.`,
+      said: { m: "crewmateMoveStillFinishing", a: { task: handle(finishing) } },
     });
     expect(await h.supervisor.moves.moveOptions("on-old")).toEqual({
       ok: false,
@@ -239,6 +303,10 @@ describe("a started task's move", () => {
     expect(await h.supervisor.moves.moveOptions("on-away")).toEqual({
       ok: false,
       text: `${handle(onAway)} stays on Spare MacBook Pro: ${moveOutOfReach("Spare MacBook Pro")} ${HERE.This} holds none of its commits, so nothing could continue elsewhere. Wait for Spare MacBook Pro to be back, or drop the task.`,
+      said: {
+        m: "crewmateMoveNoCommits",
+        a: { task: handle(onAway), computer: "Spare MacBook Pro" },
+      },
     });
     expect(h.supervisor.moves.computerMoveFacts(h.tasks.get("waiting") as TaskRecord)).toEqual({
       computerMove: {
@@ -267,6 +335,10 @@ describe("a started task's move", () => {
     expect(await ask(RUNS_ON_THIS_MAC)).toEqual({
       ok: false,
       text: `${handle(record)} already runs on ${HERE.this}.`,
+      said: {
+        m: "crewmateMoveAlreadyThere",
+        a: { task: handle(record), computer: PLACE_SAID.this },
+      },
     });
     for (const outside of ["/etc/hosts", "..", "../elsewhere/.env"])
       expect(await ask(MINI, [outside])).toEqual({
@@ -276,10 +348,27 @@ describe("a started task's move", () => {
     expect(await ask(AIR)).toEqual({
       ok: false,
       text: `${handle(record)} cannot move: Travel MacBook Air has no signed-in account that serves gpt-6.1-sol.`,
+      said: {
+        m: "crewmateMoveCannot",
+        a: {
+          task: handle(record),
+          reason: {
+            m: "crewmateMoveNoAccountThere",
+            a: { computer: "Travel MacBook Air", model: "gpt-6.1-sol" },
+          },
+        },
+      },
     });
     expect(await ask(AWAY)).toEqual({
       ok: false,
       text: `${handle(record)} cannot move: ${moveOutOfReach("Spare MacBook Pro")}`,
+      said: {
+        m: "crewmateMoveCannot",
+        a: {
+          task: handle(record),
+          reason: { m: "recordMoveOutOfReach", a: { computer: "Spare MacBook Pro" } },
+        },
+      },
     });
     expect(await h.supervisor.moves.requestComputerMove("nope", MINI, "captain")).toEqual({
       ok: false,
@@ -298,6 +387,7 @@ describe("a started task's move", () => {
     expect(await h.supervisor.moves.cancelComputerMove("t1", "captain")).toEqual({
       ok: false,
       text: `${handle(record)} is not moving to another computer.`,
+      said: { m: "crewmateMoveNone", a: { task: handle(record) } },
     });
     h.tasks.placement.setComputerMove("t1", move({ phase: "undoing" }), {
       text: "its move did not finish",
@@ -306,9 +396,12 @@ describe("a started task's move", () => {
     expect(await h.supervisor.moves.cancelComputerMove("t1", "captain")).toEqual({
       ok: false,
       text: `${handle(record)} is not moving to another computer.`,
+      said: { m: "crewmateMoveNone", a: { task: handle(record) } },
     });
     // A move that did not finish shows nothing on the record while its copy goes.
     expect(h.supervisor.moves.computerMoveFacts(h.tasks.get("t1") as TaskRecord)).toEqual({});
+    // A move takes the task's stay at its safe pause, before its work crosses.
+    expect(h.tasks.stays.take("t1", "move")).toBe(true);
     h.tasks.placement.setComputerMove(
       "t1",
       move({ phase: "moving", problem: "the disk is full" }),
@@ -320,6 +413,10 @@ describe("a started task's move", () => {
     expect(await h.supervisor.moves.cancelComputerMove("t1", "firstmate")).toEqual({
       ok: false,
       text: `${handle(record)} is already moving to Studio Mac mini, so the move can no longer be cancelled.`,
+      said: {
+        m: "crewmateMoveTooLateToCancel",
+        a: { task: handle(record), to: named("Studio Mac mini") },
+      },
     });
     expect(h.supervisor.moves.computerMoveFacts(h.tasks.get("t1") as TaskRecord)).toEqual({
       computerMove: {
@@ -331,6 +428,7 @@ describe("a started task's move", () => {
         messages: "wait",
       },
     });
+    expect(h.tasks.placement.giveStayBack("t1", "move")).toBe(true);
     h.tasks.placement.setComputerMove("t1", move({ phase: "waiting" }), {
       text: "the first mate asked to move it",
       actor: "firstmate",
@@ -348,6 +446,189 @@ describe("a started task's move", () => {
       ok: false,
       text: 'Unknown task "nope".',
     });
+  });
+
+  // INF-10198 finding 1: the captain chose "Move INF-10094 to this computer" on a
+  // card, the first mate cancelled the move later, and nothing in that card's
+  // thread said so. A move asked from a card keeps it, and the first mate's
+  // cancel says why there, as its own line.
+  it("writes the first mate's why for cancelling a move the captain chose on a card in that card's thread", async () => {
+    const h = await withComputers();
+    const record = started(h, "t1");
+    // Its open review holds the move at its safe pause, as INF-10165 held INF-10094's.
+    seedTask(h.tasks, {
+      id: "r1",
+      title: "Review the meter fix",
+      parentId: "t1",
+      status: "running",
+      shape: { kind: "review" },
+    });
+    const cardId = h.supervisor.cards.addFirstmateCard({
+      title: "Move work out of the line on this computer",
+      body: "<p>Fix the meter has waited 34 minutes for room.</p>",
+      actions: [
+        { id: "move", label: "Move it to Studio Mac mini", default: true },
+        { id: "leave", label: "Leave it" },
+      ],
+    });
+    const asked = { taskId: "t1", computer: MINI };
+    expect(await moveTaskAsked(h.supervisor, h.tasks, asked, { fromCard: "no-such-card" })).toEqual(
+      { ok: false, text: "Not moved: there is no card no-such-card." },
+    );
+    expect(h.tasks.get("t1")?.shape?.computer_move).toBeUndefined();
+    expect(await moveTaskAsked(h.supervisor, h.tasks, asked, { fromCard: cardId })).toMatchObject({
+      ok: true,
+    });
+    expect(h.tasks.get("t1")?.shape?.computer_move).toMatchObject({ to: MINI, card: cardId });
+    const cancel = { taskId: "t1", computer: null };
+    expect(await moveTaskAsked(h.supervisor, h.tasks, cancel)).toEqual({
+      ok: false,
+      text: `Not cancelled: the captain chose it on card ${cardId}; pass why, which the app writes in that card's thread as your line.`,
+    });
+    expect(h.tasks.get("t1")?.shape?.computer_move).toMatchObject({ card: cardId });
+    const why =
+      "I cancelled moving the meter fix to Studio Mac mini: its independent review needs its next turn here.";
+    expect(await moveTaskAsked(h.supervisor, h.tasks, cancel, { why })).toEqual({
+      ok: true,
+      text: `${handle(record)} stays on ${HERE.this}. The app wrote your why as your line under card ${cardId}.`,
+    });
+    expect(h.tasks.get("t1")?.shape?.computer_move).toBeUndefined();
+    expect(h.supervisor.cards.thread(cardId).messages.at(-1)).toMatchObject({
+      who: "firstmate",
+      text: why,
+    });
+  });
+
+  // INF-16619: the captain chose "Move only this morning's ten" on card
+  // card-fm-move-more-to-macbook, one first mate turn cancelled the moves of
+  // the tasks the captain then left out with one why each, and the card's
+  // thread held that why five times within half a second. The why lands once;
+  // after another line it is the first mate's newest words again.
+  it("writes one why line for several moves cancelled on one card with the same why", async () => {
+    const h = await withComputers();
+    const titles = [
+      "Repo rule: score voice card lookups on a real-sized stack",
+      "App change: Go to a card finds a card from looser words",
+      "App change: the first mate brings up any card you ask for",
+      "App change: commit as the signed-in account's private address",
+      "Let Android journeys run through an adb drop",
+      "App change: show a crewmate at work on a card with no thread",
+    ];
+    const records = titles.map((title, at) => {
+      const id = `t${at + 1}`;
+      const record = started(h, id, { title });
+      // Its open review holds the move at its safe pause, so the move can still be cancelled.
+      seedTask(h.tasks, {
+        id: `r${at + 1}`,
+        title: `Review ${title}`,
+        parentId: id,
+        status: "running",
+        shape: { kind: "review" },
+      });
+      return record;
+    });
+    const cardId = h.supervisor.cards.addFirstmateCard({
+      title: "Move 25 tasks waiting in the Mac mini's line to your MacBook",
+      body: "<p>25 tasks wait for room in the Mac mini's line.</p>",
+      actions: [
+        { id: "move-ten", label: "Move only this morning's ten" },
+        { id: "keep", label: "Keep them on the Mac mini", declines: true },
+        { id: "move-all", label: "Move all 25", default: true },
+      ],
+    });
+    const card = h.supervisor.cards.get(cardId);
+    if (!card) throw new Error("the move card is not on the stack");
+    h.supervisor.cards.resolve(card, "Move only this morning's ten", "move-ten");
+    for (const record of records) {
+      const asked = { taskId: record.id, computer: MINI };
+      expect(await moveTaskAsked(h.supervisor, h.tasks, asked, { fromCard: cardId })).toMatchObject(
+        { ok: true },
+      );
+    }
+    const why = "You narrowed the move to the two line fixes only.";
+    const cancel = (record: TaskRecord) =>
+      moveTaskAsked(h.supervisor, h.tasks, { taskId: record.id, computer: null }, { why });
+    const whyLines = () =>
+      h.supervisor.cards
+        .thread(cardId)
+        .messages.filter((line) => line.who === "firstmate" && line.text === why);
+    const [first, ...rest] = records.slice(0, 5);
+    if (!first) throw new Error("no task to cancel");
+    expect(await cancel(first)).toEqual({
+      ok: true,
+      text: `${handle(first)} stays on ${HERE.this}. The app wrote your why as your line under card ${cardId}.`,
+    });
+    for (const record of rest) {
+      expect(await cancel(record)).toEqual({
+        ok: true,
+        text: `${handle(record)} stays on ${HERE.this}. Your why is already your newest line under card ${cardId}, so the app did not write it again.`,
+      });
+      expect(h.tasks.get(record.id)?.shape?.computer_move).toBeUndefined();
+    }
+    expect(whyLines()).toEqual([
+      expect.objectContaining({ who: "firstmate", text: why, clarification: true }),
+    ]);
+
+    const other =
+      "INF-16612, SCR-2875 and SCR-2876 were already moving, so they go to your MacBook.";
+    h.supervisor.cards.replyAs({ actor: "firstmate" }, { cardId, text: other });
+    const last = records[5];
+    if (!last) throw new Error("no task to cancel after the other line");
+    expect(await cancel(last)).toEqual({
+      ok: true,
+      text: `${handle(last)} stays on ${HERE.this}. The app wrote your why as your line under card ${cardId}.`,
+    });
+    expect(
+      h.supervisor.cards
+        .thread(cardId)
+        .messages.filter((line) => line.who === "firstmate")
+        .map((line) => line.text),
+    ).toEqual([why, other, why]);
+  });
+
+  // INF-10198 finding 1: the move waited on review INF-10165 while the line refused
+  // the builder's runs. What a move would wait for is offered before it is asked.
+  it("says a move would wait for the task's open independent review", async () => {
+    const h = await withComputers();
+    started(h, "t1");
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([]);
+    const review = seedTask(h.tasks, {
+      id: "r1",
+      title: "Review the meter fix",
+      parentId: "t1",
+      status: "running",
+      shape: { kind: "review" },
+    });
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([
+      "its independent review finishes",
+    ]);
+    h.tasks.close(review.id, { status: "dropped", reason: "cancelled", actor: "host" });
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([]);
+  });
+
+  // #1112: a review that passed but stays open waits for something else than its reading.
+  it("says what a passed independent review still waits for: its live validation read, or the first mate's answer", async () => {
+    const h = await withComputers();
+    started(h, "t1");
+    seedTask(h.tasks, {
+      id: "r1",
+      title: "Review the meter fix",
+      parentId: "t1",
+      status: "idle",
+      shape: { kind: "review" },
+    });
+    const head = "4f1c2a9b8e7d6c5b4a3f2e1d0c9b8a7f6e5d4c3b";
+    h.tasks.delivery.recordChangeEvidence("r1", { headSha: head, passedHead: head });
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([
+      "its independent review reads its live validation",
+    ]);
+    h.tasks.turns.recordReport("r1", {
+      text: "The code is clean.",
+      declared: { needsFirstmate: "The pass is in; please also look at the header." },
+    });
+    expect(h.supervisor.moves.eligibility.moveWouldWaitFor("t1")).toEqual([
+      "your first mate answers its independent review",
+    ]);
   });
 
   it("shows no move on a started task when no other computer runs work", async () => {
@@ -623,15 +904,22 @@ describe("a started task's move", () => {
       await vi.waitFor(() => expect(opened).toHaveLength(1));
       expect(opened[0]).toMatchObject({ machine: MINI, model: CLAUDE });
       expect(opened[0]?.binding).toMatchObject({ accountId: "mini-claude" });
-      // No account of this Mac's is chosen or recorded for it.
-      expect(selectForSpawn).not.toHaveBeenCalled();
+      // No account of this Mac's is chosen or recorded for it: the one rule
+      // compares the Mac mini's own accounts, on its selector.
+      expect(selectForSpawn).toHaveBeenCalledWith(
+        record.id,
+        CLAUDE.provider,
+        { model: CLAUDE.id },
+        MINI,
+      );
+      for (const call of selectForSpawn.mock.calls as unknown[][]) expect(call[3]).toBe(MINI);
       const after = h.tasks.get(record.id);
       expect(after?.model).toBe("anthropic-claude/claude-fable-5");
       expect(after?.accountId).toBeNull();
       expect(after?.deviceId).toBe(MINI);
       expect(h.tasks.timeline(record.id).map((event) => [event.actor, event.text])).toContainEqual([
         "firstmate",
-        "the first mate moved it from Copilot to claude-fable-5 on Claude",
+        "your first mate switched it from gpt-5.1 to claude-fable-5 on Claude",
       ]);
     });
 
@@ -766,7 +1054,70 @@ describe("CrewSupervisor", () => {
     expect(tasks.get(taskId)?.model).toBe("openai-codex/gpt-6.1-sol");
     expect(tasks.timeline(taskId).map((event) => [event.actor, event.text])).toContainEqual([
       "firstmate",
-      "the first mate moved it from Claude to gpt-6.1-sol on Codex",
+      "your first mate switched it from claude-fable-5 to gpt-6.1-sol on Codex",
     ]);
+  });
+});
+
+/**
+ * INF-13042 (INF-13035's plan, part 1): a task the work service on this
+ * computer handed to the first mate arriving here reopens from its own
+ * conversation file, and only a file that cannot be read here opens a new one.
+ */
+describe("a task this computer's work service handed over", () => {
+  const resumes = (spec: SessionSpec | undefined) =>
+    spec?.shape.turns === "rolling" ? spec.shape.record.resume !== undefined : false;
+  async function handedOver(open: (spec: SessionSpec) => Promise<FakeCrewmate>) {
+    const machines = {
+      ...computers().machines,
+      placeOf: (id: string) => ({ label: NAMES[id], where: `on ${NAMES[id]}`, who: NAMES[id] }),
+    } as CrewMachines;
+    const h = setup(fakeCrewmate(), { machines, open });
+    const repo = seedProject(h.db, {
+      ...{ id: "meter", name: "meter", setupKind: "init" },
+      path: join(h.paths.fleetDir, "meter"),
+    });
+    started({ ...h, repo, moveIn: vi.fn() }, "t1");
+    h.tasks.placement.setComputerMove(
+      "t1",
+      move({ from: MINI, to: RUNS_ON_THIS_MAC, phase: "retiring", preparing: true, joined: true }),
+    );
+    await h.supervisor.moves.driveComputerMoves();
+    const notices = () =>
+      h.inbox.pending("t1").filter((row) => row.facts?.kind === "work-handed-over");
+    return { h, notices };
+  }
+
+  it("reopens from its own file, telling its crewmate once", async () => {
+    const reopened = fakeCrewmate();
+    const { h, notices } = await handedOver(async () => reopened);
+    await vi.waitFor(() => expect(h.tasks.get("t1")?.shape?.computer_move).toBeUndefined());
+    expect(h.sessions.open).toHaveBeenCalledTimes(1);
+    expect(resumes(h.sessionSpecs[0])).toBe(true);
+    // Its working copy is the one its dependencies were installed in.
+    expect(h.workspace.installDependencies).not.toHaveBeenCalled();
+    expect(notices().map((row) => row.facts)).toEqual([
+      { kind: "work-handed-over", running: false },
+    ]);
+    expect(reopened.promptCalls).toHaveLength(0);
+  });
+
+  it("opens a new conversation told what changed when its file cannot reopen here", async () => {
+    const reopened = fakeCrewmate();
+    const { h, notices } = await handedOver(async (spec) => {
+      if (resumes(spec)) throw new Error("This conversation's file cannot be read here.");
+      return reopened;
+    });
+    await vi.waitFor(() => expect(h.tasks.get("t1")?.shape?.computer_move?.restartFrom).toBe("t1"));
+    await h.supervisor.moves.driveComputerMoves();
+    await vi.waitFor(() => expect(h.tasks.get("t1")?.shape?.computer_move).toBeUndefined());
+    expect(resumes(h.sessionSpecs.at(-1))).toBe(false);
+    // Its next turn opens told why its conversation is new.
+    await h.supervisor.steer.steerCrewmate("t1", "Check the header too.");
+    await vi.waitFor(() => expect(reopened.promptCalls).toHaveLength(1));
+    expect(reopened.promptCalls[0]).toContain(
+      "your first mate moved to this computer, the computer your task already ran on",
+    );
+    expect(notices()).toEqual([]);
   });
 });

@@ -7,7 +7,7 @@
 
 import { decode } from "@toon-format/toon";
 import { basename } from "node:path";
-import { parseServedInput } from "../../src/shared/servedFrame.ts";
+import { parseServedInput, userTextOf, withoutWordsMarks } from "../../src/shared/servedFrame.ts";
 import { cardWordOf } from "./cards.ts";
 
 // --------------------------------------------------------------------------
@@ -71,7 +71,10 @@ const OPERATE_TOOLS = [
  * anything. `integrations` lists what the captain connected and
  * `use_integration` reads through one: a change there waits for the
  * captain's click on a card the host raises, not on the first mate's move
- * (docs/integrations.md). `open_work` reads open messages and cards back. */
+ * (docs/integrations.md). `open_work` reads open messages and cards back,
+ * and `read_more` the next page of a long answer another tool gave.
+ * `say_on_call` speaks an answer on a live call and changes nothing, so a
+ * turn that only said its answer answered. */
 const READ_TOOLS = [
   "crew_status",
   "supervision_log",
@@ -82,22 +85,27 @@ const READ_TOOLS = [
   "integrations",
   "use_integration",
   "open_work",
+  "read_more",
+  "say_on_call",
 ];
 /** Card hygiene: neutral inside any turn, and self-management on its own. */
 const BOOKKEEPING_TOOLS = ["close_card"];
 /**
- * Auxiliary: the character side channel. `emote` paints a reaction and
- * changes no card, task or consult state (src/core/pi/emoteTool.ts), so it
- * neither carries a class nor makes the turn that used it unclassifiable -
- * it drops out before the class is read, exactly like whitespace.
+ * Auxiliary: the character side channel. A recorded `emote` call (the tool
+ * the first mate used before its emote became a mark in its words,
+ * src/core/orchestrator/emoteMarks.ts) painted a reaction and changed no
+ * card, task or consult state, so it neither carries a class nor makes the
+ * turn that used it unclassifiable - it drops out before the class is read,
+ * exactly like whitespace.
  */
 const AUXILIARY_TOOLS = ["emote"];
 export const CARD_TOOL = "emit_card";
 /**
- * The first mate's ask to keep a secret (src/core/pi/secretTools.ts): the
- * host raises its own decision card for the captain, so the turn asked.
+ * The first mate's asks to keep a secret and to give one to a connection
+ * (src/core/pi/secretTools.ts): the host raises its own decision card for the
+ * captain, so the turn asked.
  */
-const SECRET_ASK_TOOL = "ask_secret";
+const SECRET_ASK_TOOLS = ["ask_secret", "give_secret"];
 
 /**
  * A turn with no class-bearing tool: reading alone is an answer, withdrawing
@@ -290,7 +298,8 @@ export function extractTurnsFromJsonl(
         at,
         model,
         contract,
-        text: textFromContent(msg.content),
+        // A user message's text blocks are one served text cut at the words marks.
+        text: userTextOf(msg.content),
       });
       turns.push(current);
       pendingCalls.clear();
@@ -379,7 +388,8 @@ export function parseTurnText(raw: string): {
   ops: string[];
   user: string | null;
 } {
-  const framed = parseServedInput(raw);
+  // The words marks only cut the model's text blocks (`servedTextBlocks`).
+  const framed = parseServedInput(withoutWordsMarks(raw));
   if (framed) {
     const bodies = (kind: string) =>
       framed.filter((segment) => segment.kind === kind).map((segment) => segment.body);
@@ -668,7 +678,7 @@ export function inferClassFromNames(names: string[]): DispatchClass | "answer-or
   if (names.some((n) => SETTLE_TOOLS.includes(n))) return "settle";
   if (names.some((n) => STEER_TOOLS.includes(n))) return "steer";
   if (names.some((n) => OPERATE_TOOLS.includes(n))) return "operate";
-  if (names.includes(SECRET_ASK_TOOL)) return "ask";
+  if (names.some((n) => SECRET_ASK_TOOLS.includes(n))) return "ask";
   if (names.includes(CARD_TOOL)) return "answer-or-ask";
   return fallbackClass(names);
 }
@@ -697,7 +707,7 @@ export function classifyTurn(
   if (names.some((n) => SETTLE_TOOLS.includes(n))) classes.push("settle");
   if (names.some((n) => STEER_TOOLS.includes(n))) classes.push("steer");
   if (names.some((n) => OPERATE_TOOLS.includes(n))) classes.push("operate");
-  if (names.includes(SECRET_ASK_TOOL)) classes.push("ask");
+  if (names.some((n) => SECRET_ASK_TOOLS.includes(n))) classes.push("ask");
   const fromTools = classes.length;
   if (cardKinds.includes("decision") && !classes.includes("ask")) classes.push("ask");
   // `live-prototype` is retired, but a recorded session still names it and a

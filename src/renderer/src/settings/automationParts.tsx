@@ -5,7 +5,7 @@ import type React from "react";
 import { useEffect, useState } from "react";
 import { useShellStore } from "../app/store";
 import { isView, waitsForUpdate } from "../devices/viewWords";
-import type { ReviewFact } from "./automationWords";
+import { ANSWER_CHANGED, type ReviewFact } from "./automationWords";
 
 /**
  * What the parts of an automation's page in Settings → Automation share
@@ -59,7 +59,13 @@ export type Listenable = {
   /** "An item arrives in Stand-in". */
   label: string;
   every: number;
-  filters?: { name: string; label: string; defaultValue?: string }[];
+  filters?: {
+    name: string;
+    label: string;
+    defaultValue?: string;
+    /** The only values the field takes, each in the person's words, drawn as a choice. */
+    choices?: { value: string; label: string }[];
+  }[];
 };
 
 /**
@@ -96,23 +102,75 @@ export function listenableOf(
   }[],
 ): Listenable[] {
   return rows.flatMap((integration) => {
-    // A GitHub Enterprise row tells GitHub's events under its own id.
-    const labels = integration.kind === "github-enterprise" ? "github" : integration.id;
+    const labels = labelsOf(integration);
     return (integration.events ?? []).map((event) => ({
       value: `${integration.id}/${event.name}`,
       when: automationEventWords(event.label, integration.name),
       label: m.settingsAutomationEventIn({
-        event: APP_EVENT_LABELS[`${labels}/${event.name}`]?.() ?? event.label,
+        event: integrationEventLabel(integration, event),
         integration: integration.name,
       }),
       every: event.every,
-      filters: event.filters?.map((field) => ({
-        ...field,
-        label: FILTER_LABELS[`${labels}/${event.name}/${field.name}`]?.() ?? field.label,
-      })),
+      filters: event.filters?.map((field) => {
+        const choices = event.name === ANSWER_CHANGED ? WATCH_CHOICES[field.name]?.() : undefined;
+        return {
+          ...field,
+          label:
+            FILTER_LABELS[`${labels}/${event.name}/${field.name}`]?.() ??
+            (event.name === ANSWER_CHANGED ? WATCH_FILTER_LABELS[field.name]?.() : undefined) ??
+            field.label,
+          ...(choices ? { choices } : {}),
+        };
+      }),
     }));
   });
 }
+
+/**
+ * Where a row's event and filter labels are kept in the catalog: a GitHub
+ * Enterprise row tells GitHub's events under its own id, and every MCP
+ * server row, Slack's among them, and each Discord bot after the first
+ * has an id of its own, so those kinds' events are kept under the kind.
+ */
+function labelsOf(integration: { id: string; kind?: string }): string {
+  if (integration.kind === "github-enterprise") return "github";
+  if (integration.kind === "mcp" || integration.kind === "discord") return integration.kind;
+  return integration.id;
+}
+
+/** An integration's event in the person's language, where the catalog holds it. */
+export function integrationEventLabel(
+  integration: { id: string; kind?: string },
+  event: { name: string; label: string },
+): string {
+  return (
+    APP_EVENT_LABELS[`${labelsOf(integration)}/${event.name}`]?.() ??
+    (event.name === ANSWER_CHANGED ? m.settingsAutomationEventAnswerChanged() : undefined) ??
+    event.label
+  );
+}
+
+/** A watch's filter labels, by field: a forge's path and fields, another kind's read and input. */
+const WATCH_FILTER_LABELS: Record<string, (() => string) | undefined> = {
+  path: m.settingsAutomationFilterWatchPath,
+  fields: m.settingsAutomationFilterWatchFields,
+  read: m.settingsAutomationFilterWatchRead,
+  input: m.settingsAutomationFilterWatchInput,
+  tell: m.settingsAutomationFilterWatchTell,
+  burst: m.settingsAutomationFilterWatchBurst,
+};
+
+/** The values a watch's tell and burst take, in the order the core declares them (`answerWatch.ts`). */
+const WATCH_CHOICES: Record<string, (() => { value: string; label: string }[]) | undefined> = {
+  tell: () => [
+    { value: "any", label: m.settingsAutomationWatchTellAny() },
+    { value: "new", label: m.settingsAutomationWatchTellNew() },
+  ],
+  burst: () => [
+    { value: "wait-15", label: m.settingsAutomationWatchBurstWait() },
+    { value: "every", label: m.settingsAutomationWatchBurstEvery() },
+  ],
+};
 
 /**
  * The app's own events, and an integration's where the catalog holds them,
@@ -122,7 +180,17 @@ export function listenableOf(
 const APP_EVENT_LABELS: Record<string, (() => string) | undefined> = {
   "tasks/task_closed": m.settingsAutomationEventTaskClosed,
   "github/release_published": m.settingsAutomationEventReleasePublished,
+  "github/workflow_run_failed": m.settingsAutomationEventWorkflowRunFailed,
+  "github/workflow_run_finished": m.settingsAutomationEventWorkflowRunFinished,
+  "github/workflow_run_succeeded": m.settingsAutomationEventWorkflowRunSucceeded,
   "tasks/task_tagged": m.settingsAutomationEventTaskTagged,
+  "mcp/thread_replied": m.settingsAutomationEventSlackThreadReplied,
+  "mcp/message_posted": m.settingsAutomationEventSlackMessagePosted,
+  "mcp/mentioned": m.settingsAutomationEventSlackMentioned,
+  "discord/message_posted": m.settingsAutomationEventDiscordMessagePosted,
+  "discord/thread_opened": m.settingsAutomationEventDiscordThreadOpened,
+  "discord/mentioned": m.settingsAutomationEventDiscordMentioned,
+  "discord/direct_message": m.settingsAutomationEventDiscordDirectMessage,
 };
 
 /**
@@ -131,10 +199,30 @@ const APP_EVENT_LABELS: Record<string, (() => string) | undefined> = {
  */
 const FILTER_LABELS: Record<string, (() => string) | undefined> = {
   "google/message_received/search": m.settingsAutomationFilterGmailSearch,
-  "github/release_published/repository": m.settingsAutomationFilterReleaseRepository,
+  "github/release_published/repository": m.settingsAutomationFilterRepository,
   "github/release_published/at_least": m.settingsAutomationFilterReleaseAtLeast,
+  "github/workflow_run_failed/repository": m.settingsAutomationFilterRepository,
+  "github/workflow_run_failed/workflow": m.settingsAutomationFilterRunWorkflow,
+  "github/workflow_run_failed/branch": m.settingsAutomationFilterRunBranch,
+  "github/workflow_run_finished/repository": m.settingsAutomationFilterRepository,
+  "github/workflow_run_finished/workflow": m.settingsAutomationFilterRunWorkflow,
+  "github/workflow_run_finished/branch": m.settingsAutomationFilterRunBranch,
+  "github/workflow_run_succeeded/repository": m.settingsAutomationFilterRepository,
+  "github/workflow_run_succeeded/workflow": m.settingsAutomationFilterRunWorkflow,
+  "github/workflow_run_succeeded/branch": m.settingsAutomationFilterRunBranch,
   "tasks/task_tagged/tasks": m.settingsAutomationFilterTaggedTasks,
   "tasks/task_tagged/tag": m.settingsAutomationFilterTaggedTag,
+  "mcp/thread_replied/thread": m.settingsAutomationFilterSlackThread,
+  "mcp/message_posted/channel": m.settingsAutomationFilterSlackChannel,
+  "mcp/mentioned/channel": m.settingsAutomationFilterSlackMentionChannel,
+  "mcp/thread_replied/from": m.settingsAutomationFilterSlackFrom,
+  "mcp/message_posted/from": m.settingsAutomationFilterSlackFrom,
+  // Only an X row's mention event takes from; Slack's takes channel.
+  "mcp/mentioned/from": m.settingsAutomationFilterXFrom,
+  "discord/message_posted/channel": m.settingsAutomationFilterDiscordChannel,
+  "discord/message_posted/from": m.settingsAutomationFilterDiscordFrom,
+  "discord/thread_opened/channel": m.settingsAutomationFilterDiscordThreadChannel,
+  "discord/mentioned/server": m.settingsAutomationFilterDiscordServer,
 };
 
 /** The prompt exactly as Firstmate gets it. */

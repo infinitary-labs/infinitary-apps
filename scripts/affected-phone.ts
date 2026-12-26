@@ -1,16 +1,21 @@
 import { execFileSync } from "node:child_process";
-import { appendFileSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
-import { PART_OWNERS, phoneFileOwners } from "./phone-part-owners.ts";
+import { HOST_MODULES, hostCodeReach } from "./phone-card-modules.ts";
+import { PACKAGE_TEST_FIXTURES, PART_OWNERS, phoneFileOwners, SHARED_FILE_OWNERS } from "./phone-part-owners.ts";
+import { commentOnly } from "./source-comments.ts";
+import { before, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
 import {
-  dealPhonePasses, devicePartNames, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
-  type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_STORE_TEST, phonePasses, phoneToolEntry,
+  dealPhonePasses, PHONE_CORE_PARTS, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
+  type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_STORE_TEST, phonePassName, phonePasses,
+  phoneToolEntry, readPhonePasses,
 } from "./phone-test-plan.ts";
 
 export { partTimes };
+export { before, diffHunks, type Hunk } from "./words-diff.ts";
 
 // INF-79 / INF-136: the captain requested the native gate on phone/shared-contract PRs.
 // Include the captain's approved gate setup inputs, not broad shared/core/package changes.
@@ -26,6 +31,8 @@ const INPUTS = [
   "scripts/phone-deadlines.ts",
   // INF-6039's plan, part 1: the build a check's first job shares with its other jobs, and the gate's check of it.
   "scripts/phone-build.ts",
+  // Outside issue #1308: the gate's check that every required @rpath load of the built app reaches a file in it.
+  "scripts/phone-bundle-loads.ts",
   // INF-1066: native geometry generation and the scene journey's real home fixture.
   "scripts/generate-phone-scene.ts", "tests/helpers/phoneScene.ts", "scripts/phone-recording.ts",
   "tests/helpers/phoneLogs.ts", "tests/helpers/phoneStacks.ts", "tests/helpers/phoneWebContent.ts",
@@ -58,6 +65,8 @@ const INPUTS = [
   "scripts/generate-phone-settings.ts", "tests/helpers/phoneSettings.ts",
   // INF-3830 piece 2: the test home's fixture panel and the controls the Panels part asks of it.
   "tests/helpers/phonePanels.ts", "tests/fixtures/phone-panels/phone-tally/", "tests/fixtures/phone-panels/phone-shy/",
+  // The panels-files part's fixture panel, which keeps a file for the phone to show.
+  "tests/fixtures/panel-files/reports/",
   // INF-4207 piece 9: the test home's computer that keeps a copy, which the take-over part asks to take over.
   "tests/helpers/phoneTakeOver.ts",
   // INF-4794: the test home's stand-in push relay, which the push part's pushes pass through.
@@ -68,16 +77,21 @@ const INPUTS = [
   "tests/helpers/phoneCarried.ts",
   // INF-7521's plan, parts 2 and 3: the sent-rows part's pictures and pastes, and the gate on each picture's read.
   "tests/helpers/phoneSentRows.ts",
+  // The call part's stand-in voice and the live voice model its computer has picked.
+  "tests/helpers/phoneCall.ts", "tests/helpers/liveVoiceHome.ts", "src/core/call/voiceStandIn.ts",
   // INF-2820 piece 2: the project-filter part's three projects.
   "tests/helpers/phoneProjectFilter.ts",
   // INF-7399: the new cards "N new" walks and the switch that refuses their sightings.
   "tests/helpers/phoneNewCards.ts",
   // INF-6865: the cards-revised-scroll part's long card, revised in place.
   "tests/helpers/phoneRevisedCard.ts",
+  "tests/helpers/phoneSwipeFixture.ts",
   // INF-7472: the scene-drift part's crew and cards.
   "tests/helpers/phoneSceneDrift.ts",
   // INF-6476: the test home's removal, which many parts start from and the weak-link part's removal check reads.
   "tests/helpers/phoneRemove.ts",
+  // What the test home's core reads from its process, the switch that serves its scripted crewmates tools among them.
+  "tests/helpers/phoneHomeEnv.ts",
 ] as const;
 // INF-827 (the captain's "skip changes to unused setup"): the device gates never run this
 // chooser or scripts/phone-test-home.ts, so they are not inputs. The chooser runs before the
@@ -236,41 +250,18 @@ const PHONE_HOSTS = /^ios\/Infinitary\/InfinitaryApp\/CardAssets\/\w+Host\.gener
 export const phoneWordsFile = (path: string) =>
   path === PHONE_MESSAGES_PATH || PHONE_STRINGS.test(path) || PHONE_HOSTS.test(path);
 
-/** A host's top-level declarations by their 1-based lines, a statement outside any named "". */
-function hostDeclarations(lines: readonly string[]) {
-  const declarations: { name: string; start: number; end: number }[] = [];
-  for (const [at, line] of lines.entries()) {
-    const name = /^ {2}(?:async\s+)?(?:function\*?|const|let|var|class)\s+([\w$]+)/.exec(line)?.[1];
-    if (name) declarations.push({ name, start: at + 1, end: at + 1 });
-    // A closing line ends the declaration before it; any other top-level statement belongs to none.
-    else if (declarations.length && /^ {2}[}\])]/.test(line)) declarations.at(-1)!.end = at + 1;
-    else if (/^ {0,2}\S/.test(line)) declarations.push({ name: "", start: at + 1, end: at + 1 });
-  }
-  return declarations;
-}
-const CATALOG_TABLES = ["MESSAGES", "MESSAGE_FILLS"];
-
 /**
  * The message each changed line of a phone words file words, "" for a blank or comment line, undefined for a line
  * naming no message.
  */
 function wordsLines(path: string, text: string, changed: readonly number[]): (string | undefined)[] {
+  if (PHONE_HOSTS.test(path)) return hostLines(text, changed);
   const lines = text.split("\n");
-  const host = PHONE_HOSTS.test(path) ? hostDeclarations(lines) : [];
-  const catalog = new Set(host.filter((each) => each.name === "MESSAGES")
-    .flatMap((each) => lines.slice(each.start, each.end).map((line) => /^ {4}([\w$]+),?$/.exec(line)?.[1] ?? "")));
   return changed.map((line) => {
     const at = lines[line - 1]?.trim() ?? "";
-    if (!at || /^(\/\/|\/\*|<!--)/.test(at)) return "";
+    if (quietLine(at)) return "";
     if (path === PHONE_MESSAGES_PATH)
       return /^public static func `?(\w+)`?\(/.exec(at)?.[1] ?? /^"(\w+)": /.exec(at)?.[1];
-    if (PHONE_HOSTS.test(path)) {
-      // A host's line is in a message's function, or in a table's entry for one.
-      const around = host.findLast((each) => each.start <= line);
-      if (!around || around.end < line) return undefined;
-      if (CATALOG_TABLES.includes(around.name)) return /^"?([\w$]+)"?(?:[,:]|$)/.exec(at)?.[1];
-      return catalog.has(around.name) ? around.name : undefined;
-    }
     if (!path.endsWith("dict")) return /^"(\w+)" = /.exec(at)?.[1];
     // A plural message is the dictionary after its name, two spaces in.
     for (let each = line; each >= 1; each--) {
@@ -282,38 +273,30 @@ function wordsLines(path: string, text: string, changed: readonly number[]): (st
   });
 }
 
-/** Whether a host's own code calls one of the messages: a name outside its function and the catalog's tables. */
-function hostCalls(text: string, messages: ReadonlySet<string>): boolean {
-  const lines = text.split("\n");
-  const skip = hostDeclarations(lines).filter((each) => messages.has(each.name) || CATALOG_TABLES.includes(each.name));
-  const word = new RegExp(`(?<![\\w$])(?:${[...messages].map((name) => name.replaceAll("$", "\\$")).join("|")})(?![\\w$])`);
-  return lines.some((line, at) => word.test(line) && !skip.some((each) => each.start <= at + 1 && each.end >= at + 1));
-}
-
 /**
  * The parts a change to a phone words file reaches: the owners of each Swift file calling a changed message through
  * `PhoneMessages`, and for a host, its owners when its own code calls one. `diff` is the file's zero-context diff,
- * `after` the file as the change leaves it and `sources` every other Swift file's text. Undefined when the change
- * cannot be placed, so every part keeps the file: an unreadable diff, a line naming no message, or a reader nobody
- * owns.
+ * `after` the file as the change leaves it and `sources` every other Swift file's text. A host's line naming no
+ * message reaches `codeReach` (hostCodeReach) when it is given. Undefined when the change cannot be placed, so every
+ * part keeps the file: an unreadable diff, any other line naming no message, or a reader nobody owns.
  */
 export function wordsReach(
   diff: string | undefined, after: string | undefined, sources: ReadonlyMap<string, string>, path: string,
+  codeReach?: readonly string[],
 ): string[] | undefined {
-  const hunks = diff === undefined ? undefined : diffHunks(diff).get(path);
-  if (!hunks || after === undefined) return undefined;
-  const sides = [
-    { text: after, lines: hunks.flatMap((hunk) => Array.from({ length: hunk.added }, (_, at) => hunk.newStart + at)) },
-    { text: before(after, hunks), lines: hunks.flatMap((hunk) => hunk.removed.map((_, at) => hunk.oldStart + at)) },
-  ];
-  const messages = new Set<string>();
-  for (const side of sides) for (const message of wordsLines(path, side.text, side.lines)) {
-    if (message === undefined) return undefined;
-    if (message) messages.add(message);
-  }
-  if (!messages.size) return [];
+  const sides = changedSides(diff, after, path);
+  const placesCode = codeReach !== undefined && PHONE_HOSTS.test(path);
+  let code = false;
+  const messages = sides && changedMessages(sides, (text, lines) => wordsLines(path, text, lines).map((message) => {
+    if (message !== undefined || !placesCode) return message;
+    code = true;
+    return "";
+  }));
+  if (!sides || !messages) return undefined;
+  const outside = code ? [...codeReach!] : [];
+  if (!messages.size) return outside;
   if (PHONE_HOSTS.test(path)) {
-    if (!sides.some((side) => hostCalls(side.text, messages))) return [];
+    if (!sides.some((side) => hostCalls(side.text, messages))) return outside;
     const owners = phoneFileOwners(path);
     return owners.length ? owners : undefined;
   }
@@ -424,7 +407,7 @@ export function swiftFunctions(source: string): SwiftFunction[] | undefined {
  * Only top-level value types and literal constants have a known lazy owner.
  * Everything else remains outside a declaration and therefore selects every part when edited.
  */
-function swiftDeclarations(source: string): SwiftFunction[] | undefined {
+export function swiftDeclarations(source: string): SwiftFunction[] | undefined {
   const functions = swiftFunctions(source);
   if (!functions) return undefined;
   let valid = true;
@@ -506,46 +489,9 @@ const SWIFT_KEYWORDS = new Set(("let var func class struct enum extension protoc
   "await some any inout typealias associatedtype get set willSet didSet nonisolated isolated convenience required " +
   "dynamic optional indirect MainActor").split(" "));
 
-export type Hunk = { oldStart: number; removed: string[]; newStart: number; added: number };
-
-/** Each file's hunks in a zero-context diff, by the path it had: its new one, or its old one when removed. */
-export function diffHunks(diff: string): Map<string, Hunk[]> {
-  const files = new Map<string, Hunk[]>();
-  let hunks: Hunk[] | undefined;
-  let hunk: Hunk | undefined;
-  let removedFrom = "";
-  for (const line of diff.split("\n")) {
-    if (line.startsWith("diff --git ")) { hunks = undefined; hunk = undefined; continue; }
-    if (!hunk && line.startsWith("--- ")) { removedFrom = line.slice(4).replace(/^a\//, ""); continue; }
-    if (!hunk && line.startsWith("+++ ")) {
-      const path = line.slice(4);
-      hunks = [];
-      files.set(path === "/dev/null" ? removedFrom : path.replace(/^b\//, ""), hunks);
-      continue;
-    }
-    const header = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,(\d+))? @@/.exec(line);
-    if (header && hunks) {
-      // With no added lines, the new side names the line the removed ones followed.
-      const added = header[3] === undefined ? 1 : Number(header[3]);
-      hunk = { oldStart: Number(header[1]), removed: [], newStart: Number(header[2]) + (added === 0 ? 1 : 0), added };
-      hunks.push(hunk);
-      continue;
-    }
-    if (hunk && line.startsWith("-")) hunk.removed.push(line.slice(1));
-  }
-  return files;
-}
-
-/** The file as it stood before the change, from the file after it and its zero-context hunks. */
-export function before(after: string | undefined, hunks: Hunk[]): string {
-  const lines = after === undefined || after === "" ? [] : after.split("\n");
-  for (const hunk of [...hunks].sort((a, b) => b.newStart - a.newStart))
-    lines.splice(hunk.newStart - 1, hunk.added, ...hunk.removed);
-  return lines.join("\n");
-}
-
-/** `toolTests` names the rest part's tool tests whose own code changed, which every pass of the part then runs. */
-export type PartReach = { part: string; distance: 0 | 1 | 2; why: string; repeat?: boolean; repeatTests?: string[]; toolTests?: string[] };
+/** `toolTests` names the rest part's tool tests whose own code changed, which every pass of the part then runs, and
+ * `shared` marks a part at distance 1 that only files nearly every part owns reach (SHARED_FILE_OWNERS). */
+export type PartReach = { part: string; distance: 0 | 1 | 2; why: string; shared?: boolean; repeat?: boolean; repeatTests?: string[]; toolTests?: string[] };
 /** A part table: each part's name and the journey test it runs, or the whole test class it names as its
  * `suite`, the last part running every test no other names. The gate's own is PHONE_PARTS; a recorded change
  * replays against the table of its own time. */
@@ -702,12 +648,17 @@ export function partReach(
     };
     type Side = NonNullable<ReturnType<typeof parse>>;
     type Declaration = Side["declarations"][number];
-    const place = (side: Side, each: Declaration) => {
+    // `holds` is false for a declaration that only names a word on an edited line: it gets coverage, and only a
+    // declaration holding the edit repeats a part.
+    const place = (side: Side, each: Declaration, holds = true) => {
+      // INF-10719 fix 4: a name declared twice, or one that global setup may reach, keeps every part's coverage once;
+      // its repeats still come only from the parts whose tests hold it, as any other name's do.
       if (side.ambiguous.has(each.name) || side.globalReach.has(each.name))
-        everyPart(`${each.name}: ambiguous name or global setup reference`);
+        everyPartOnce(`${each.name}: ambiguous name or global setup reference`);
       for (const part of every)
         if (side.reached.get(part)!.has(each.name)) {
           edited.get(part)!.add(each.name);
+          if (!holds) continue;
           // Shared helpers get ordinary coverage; a helper exclusive to one test belongs to that test.
           if (/^test[A-Z_]/.test(each.name)) {
             // Old names still select coverage, but cannot be run after a test is renamed or removed.
@@ -726,17 +677,19 @@ export function partReach(
     // closing line, a stored property - is placed on the declarations it can change, never on every part three
     // times. An import changes only its own file; a plain extension's lines change only what it declares; a type's
     // header changes its members, its extensions and every declaration naming it; any other line changes its
-    // enclosing block's declarations and every declaration naming one of its words.
-    const outsideLine = (side: Side, path: string, line: number): Declaration[] => {
+    // enclosing block's declarations and every declaration naming one of its words. `holds` are the declarations the
+    // line sits in or declares; `names` are those that only name the type or a word on it, such as every test whose
+    // body says `String` for a stored property `let ids: [String]`, which the edit reaches but does not sit in.
+    const outsideLine = (side: Side, path: string, line: number): { holds: Declaration[]; names: Declaration[] } => {
       const code = blankSwift(side.files.get(path)!).split("\n");
       const own = side.parsed.get(path)!;
       // An attribute on its own line belongs to the declaration after it.
       let at = line;
       while (at < code.length && /^\s*@\w+(?:\([^)]*\))?\s*$/.test(code[at - 1]!)) at++;
       const declared = own.filter((each) => each.start <= at && each.end >= at);
-      if (declared.length) return declared;
+      if (declared.length) return { holds: declared, names: [] };
       const text = code[at - 1] ?? "";
-      if (/^\s*(?:@\w+\s+)*import\s/.test(text)) return own;
+      if (/^\s*(?:@\w+\s+)*import\s/.test(text)) return { holds: own, names: [] };
       const blocks = side.blocks.get(path)!;
       const inside = (block: SwiftBlock, file = path) => side.parsed.get(file)!
         .filter((each) => each.start >= block.start && each.end <= block.end);
@@ -750,12 +703,12 @@ export function partReach(
         ];
       };
       const header = blocks.find((block) => block.start === at);
-      if (header) return header.plain ? inside(header) : [...inside(header), ...named(header.name.split(".")[0]!)];
+      if (header) return { holds: inside(header), names: header.plain ? [] : named(header.name.split(".")[0]!) };
       const enclosing = blocks.filter((block) => block.start < at && block.end >= at).at(-1);
-      if (enclosing && enclosing.end === at && /^[\s})\];,]*$/.test(text)) return inside(enclosing);
+      if (enclosing && enclosing.end === at && /^[\s})\];,]*$/.test(text)) return { holds: inside(enclosing), names: [] };
       const words = [...new Set([...text.matchAll(/\b[A-Za-z_]\w*\b/g)].map((each) => each[0]))]
         .filter((word) => !SWIFT_KEYWORDS.has(word));
-      return [...new Set([...(enclosing ? inside(enclosing) : own), ...words.flatMap(named)])];
+      return { holds: enclosing ? inside(enclosing) : own, names: words.flatMap(named) };
     };
     const sides = [parse(after), parse(beforeFiles)] as const;
     if (!sides[0] || !sides[1]) everyPart("a UI test file could not be parsed");
@@ -769,9 +722,10 @@ export function partReach(
         // A blank or comment-only line counts for nothing.
         if (!code[line - 1]?.trim()) continue;
         const around = functions.filter((each) => each.start <= line && each.end >= line);
-        const placed = around.length ? around : outsideLine(side, path, line);
-        if (!placed.length) everyPartOnce(`${path} line ${line}${side === sides[1] ? " (removed)" : ""}, outside any declaration it could place`);
-        for (const each of placed) place(side, each);
+        const { holds, names } = around.length ? { holds: around, names: [] } : outsideLine(side, path, line);
+        if (!holds.length && !names.length) everyPartOnce(`${path} line ${line}${side === sides[1] ? " (removed)" : ""}, outside any declaration it could place`);
+        for (const each of holds) place(side, each);
+        for (const each of new Set(names)) if (!holds.includes(each)) place(side, each, false);
       }
     }
   }
@@ -800,6 +754,9 @@ export function partReach(
       }
     }
   }
+  // A generated file whose change could not be placed is not shared: every owner keeps it, as for any unread change.
+  const shared = new Set(reasons.filter((path) => (generated.has(path) ? generated.get(path) ?? []
+    : every.filter((part) => matches(owners(part), path))).length >= SHARED_FILE_OWNERS));
   return every.map((part): PartReach => {
     const own = [...edited.get(part)!];
     if (own.length) return { part, distance: 0, repeat: repeats.has(part),
@@ -807,7 +764,7 @@ export function partReach(
       ...(part === rest && toolTests.size ? { toolTests: [...toolTests].sort() } : {}), why: `edits test code it runs: ${own.join(", ")}` };
     // A generated file's change reaches the owners of what reads its changed entries, when they could be read.
     const owned = reasons.filter((path) => generated.get(path)?.includes(part) ?? matches(owners(part), path));
-    if (owned.length) return { part, distance: 1, why: `edits a file it owns: ${owned.join(", ")}` };
+    if (owned.length) return { part, distance: 1, ...(owned.every((path) => shared.has(path)) ? { shared: true } : {}), why: `edits a file it owns: ${owned.join(", ")}` };
     return { part, distance: 2, why: `another phone input changed: ${reasons.join(", ")}` };
   });
 }
@@ -851,15 +808,32 @@ export function placeParts(
   });
 }
 
-/** Requested coverage keeps every reached part. Harness-only changes get one short smoke part;
- * unknown production ownership remains conservative (and the ownership check refuses it). */
-export function requestedParts(reasons: readonly string[], reach: PartReach[]): PartReach[] {
-  const unknown = reasons.some((path) => path.startsWith("ios/") &&
-    !path.startsWith(UI_TESTS) && !hostedTest(path) && !phoneFileOwners(path).length);
-  if (unknown) return reach;
+const unknownReach = (reasons: readonly string[]) => reasons.some((path) => path.startsWith("ios/") &&
+  !path.startsWith(UI_TESTS) && !hostedTest(path) && !phoneFileOwners(path).length);
+
+/** Every part the change reaches, however widely shared the file that reaches it. Harness-only changes reach one short
+ * smoke part; unknown production ownership reaches every part (and the ownership check refuses it). An earlier request's
+ * passes stay a part's proof by this list, never by `requestedParts`: a part a request leaves for the full run is still
+ * reached, so its older pass proves nothing about the edit. */
+export function reachedParts(reasons: readonly string[], reach: PartReach[]): PartReach[] {
+  if (unknownReach(reasons)) return reach;
   const selected = reach.filter((each) => each.distance < 2);
   if (selected.length || !reasons.length) return selected;
   return reach.filter((each) => each.part === "join-read" || (each.part === "join" && !reach.some((part) => part.part === "join-read")));
+}
+
+/** The reached parts an affected request runs (DOP-535, the captain's "Nearby parts, plus every part once a day on
+ * main"): every part whose test code changed, every part a file fewer than SHARED_FILE_OWNERS parts own reaches, and of
+ * the parts only a file nearly every part owns reaches, PHONE_CORE_PARTS. Unknown ownership keeps every part. `edited`
+ * names the parts whose test code the whole change edits, which a request reading only the edits since a pass keeps
+ * whenever those edits reach them, through a shared file too. */
+export function requestedParts(reasons: readonly string[], reach: PartReach[], edited: readonly string[] = []): PartReach[] {
+  const unknown = unknownReach(reasons);
+  return reachedParts(reasons, reach).flatMap((each) => {
+    if (!each.shared) return [each];
+    if (unknown || edited.includes(each.part)) return [{ ...each, shared: false }];
+    return (PHONE_CORE_PARTS as readonly string[]).includes(each.part) ? [each] : [];
+  });
 }
 
 /** INF-2259: ordinary proof is round one, and each kept part whose test code changed takes two more
@@ -874,8 +848,8 @@ export function phoneRepeatPlan(parts: readonly string[], reach: readonly PartRe
 
 /** INF-2582, as INF-4241 amends it: on an affected request, a kept part the change only reaches runs on the
  * iPhone, and a part whose test code changed, or a change that could not be read, runs on every device its row of
- * PHONE_PARTS names (INF-4241 piece 6). Beside them, a change to the phone app's screens runs each other device's
- * short pass (`appScreenEdits`, `deviceParts`). The release check runs every part on each device it names. */
+ * PHONE_PARTS names (INF-4241 piece 6). A change to the phone app's screens also runs each nearby part on the other
+ * devices its row names (`appScreenEdits`, `nearbyParts`). The release check runs every part on each device it names. */
 export function iphoneOnlyParts(parts: readonly string[], reach: readonly PartReach[]): string[] {
   return parts.filter((part) => !reach.some((each) => each.part === part && each.distance === 0));
 }
@@ -883,25 +857,28 @@ export function iphoneOnlyParts(parts: readonly string[], reach: readonly PartRe
 /** The phone app's own folder: the screens its hand-written Swift files draw. */
 export const APP_SCREENS = "ios/Infinitary/InfinitaryApp/";
 
-/** INF-4241 piece 9 (the captain's "The middle rule: today's rule, plus the short Duo and iPad passes when the change
- * edits the phone app's screens"): the hand-written Swift files a change edits in the phone app's own folder. A
+/** What adds the nearby parts' iPad and Duo passes: the hand-written Swift files a change edits in the phone app's own folder. A
  * regenerated file (`.generated.swift`, or any file not in Swift) and translated words do not count. */
 export function appScreenEdits(paths: readonly string[]): string[] {
   return paths.filter((path) => path.startsWith(APP_SCREENS) && path.endsWith(".swift") && !path.endsWith(".generated.swift"));
 }
 
-/** INF-2970's fix 1: the parts a device's own job runs beside the iPhone's: every kept one the iPhone does not run
- * alone that names the device in PHONE_PARTS (INF-4241 piece 6), and with `screens`, a change that edits the phone
- * app's screens, the device's whole short pass, every part its row names, whether the change reaches it or not
- * (INF-4241 piece 9). With none, phone.yml's job for it ends before its gate. */
+/** The kept parts that a change to the phone app's screens (`screens`) also runs on the iPad and the Duo: those it
+ * reaches through more than a file nearly every part owns. DOP-535 put this in place of INF-4241 piece 9's rule that any
+ * screen edit runs every part the iPad's and the Duo's rows name. */
+export const nearbyParts = (reach: readonly PartReach[], screens: boolean): string[] =>
+  screens ? reach.filter((each) => !each.shared).map((each) => each.part) : [];
+
+/** INF-2970's fix 1: the parts a device's own job runs beside the iPhone's: every kept one that names the device in
+ * PHONE_PARTS (INF-4241 piece 6) and that the iPhone does not run alone, or that `nearby` (`nearbyParts`) names. With
+ * none, phone.yml's job for it ends before its gate. */
 export function deviceParts(
-  device: Exclude<PhoneDevice, "iphone">, parts: readonly string[], iphoneOnly: readonly string[], screens = false,
+  device: Exclude<PhoneDevice, "iphone">, parts: readonly string[], iphoneOnly: readonly string[], nearby: readonly string[] = [],
 ): string[] {
-  if (screens) return devicePartNames(device);
-  return parts.filter((part) => !iphoneOnly.includes(part) && partDevices(part).includes(device));
+  return parts.filter((part) => partDevices(part).includes(device) && (!iphoneOnly.includes(part) || nearby.includes(part)));
 }
-export const ipadParts = (parts: readonly string[], iphoneOnly: readonly string[], screens = false) =>
-  deviceParts("ipad", parts, iphoneOnly, screens);
+export const ipadParts = (parts: readonly string[], iphoneOnly: readonly string[], nearby: readonly string[] = []) =>
+  deviceParts("ipad", parts, iphoneOnly, nearby);
 
 /** The matrix value of phone.yml's one job that checks every device from one build (INF-4241 piece 8). */
 export const EVERY_DEVICE = "every";
@@ -909,7 +886,7 @@ export const EVERY_DEVICE = "every";
 /** A manual request's devices, chosen on Linux. A request of every part on every device runs as one job of
  * every device from one build, as the phone release's call does (INF-4241 piece 8); a narrower request keeps a job
  * a device, so each takes its own phone Mac at once (INF-2970's fix 1). `screens` is an affected request whose change
- * edits the phone app's screens, which adds each other device's short pass (INF-4241 piece 9); named parts never do. */
+ * edits the phone app's screens, which adds its nearby parts' passes on each other device; named parts never do. */
 export function requestDevicePlan(parts: readonly string[], reach: readonly PartReach[], {
   explicit = false, device = "", screens = false,
 }: { explicit?: boolean; device?: string; screens?: boolean } = {}): { iphoneOnly: string[]; devices: string[] } {
@@ -917,7 +894,7 @@ export function requestDevicePlan(parts: readonly string[], reach: readonly Part
   const iphoneOnly = explicit ? [] : iphoneOnlyParts(parts, reach);
   if (!device && !iphoneOnly.length && EVERY.every((part) => parts.includes(part))) return { iphoneOnly, devices: [EVERY_DEVICE] };
   const devices = PHONE_DEVICES.filter((name) => (!device || device === name)
-    && (name === "iphone" ? parts.length > 0 : deviceParts(name, parts, iphoneOnly, screens && !explicit).length > 0));
+    && (name === "iphone" ? parts.length > 0 : deviceParts(name, parts, iphoneOnly, nearbyParts(reach, screens && !explicit)).length > 0));
   return { iphoneOnly, devices: [...devices].sort() };
 }
 
@@ -938,8 +915,9 @@ export function chooseRequest(kept: readonly string[], reach: readonly PartReach
 }: { explicit?: boolean; named?: boolean; device?: string; screens?: boolean } = {}): RequestSelection {
   const repeats = phoneRepeatPlan(kept, reach);
   const { iphoneOnly, devices } = requestDevicePlan(kept, reach, { explicit, device, screens });
+  const nearby = nearbyParts(reach, screens);
   return {
-    devices, kept, iphoneOnly, ipadParts: ipadParts(kept, iphoneOnly, screens), duoParts: deviceParts("duo", kept, iphoneOnly, screens),
+    devices, kept, iphoneOnly, ipadParts: ipadParts(kept, iphoneOnly, nearby), duoParts: deviceParts("duo", kept, iphoneOnly, nearby),
     repeats: repeats.repeatParts, full: repeats.full, named,
     repeatTests: Object.fromEntries(reach.filter((each) => each.repeatTests?.length).map((each) => [each.part, each.repeatTests!])),
     toolTests: Object.fromEntries(reach.filter((each) => each.toolTests?.length && kept.includes(each.part)).map((each) => [each.part, each.toolTests!])),
@@ -971,12 +949,69 @@ export function requestPasses(selection: RequestSelection): PhoneJob[] {
   });
 }
 
-/** One of phone.yml's dealt jobs, as the chooser's `jobs` output names it: its key, its check's name and its passes. */
-export type RequestJob = { key: string; label: string; passes: PhoneJob[] };
+/** One of phone.yml's dealt jobs, as the chooser's `jobs` output names it: its key, its check's name and its passes, or,
+ * for a job of no passes, the package tests (target/suite) it runs alone (`packageTestJob`). */
+export type RequestJob = { key: string; label: string; passes: PhoneJob[]; packageTests?: string[] };
 
-/** INF-5387's plan, piece 2: a manual request's passes dealt into jobs of at most the job budget's recorded minutes. */
-export function requestJobs(selection: RequestSelection, times: PhonePassTimes): RequestJob[] {
-  const dealt = dealPhonePasses(requestPasses(selection), times);
+/** INF-16773's fix 2: a request's phone inputs split into those the parts read and the package test fixtures no part
+ * reads (PACKAGE_TEST_FIXTURES), with the package tests those fixtures ask for, each once. */
+export function packageTestInputs(reasons: readonly string[]): { partInputs: string[]; packageTests: string[] } {
+  const fixture = (path: string) => Object.hasOwn(PACKAGE_TEST_FIXTURES, path);
+  return {
+    partInputs: reasons.filter((path) => !fixture(path)),
+    packageTests: [...new Set(reasons.filter(fixture).flatMap((path) => PACKAGE_TEST_FIXTURES[path]!))],
+  };
+}
+
+/** INF-16773's fix 2 (its answer: "a request then runs those tests and skips the app build and the smoke part"):
+ * whether a request's package tests stand in for every part, which holds when its changed package test fixtures come
+ * only with generated files read as reaching no part (`generated`, as `partReach` takes it), such as the words a new
+ * desktop message regenerates. Any other part input keeps the parts it reaches, or the smoke part. */
+export function packageTestsAlone(packageTests: readonly string[], partInputs: readonly string[],
+  generated: ReadonlyMap<string, readonly string[] | undefined>): boolean {
+  return packageTests.length > 0 && partInputs.every((path) => generated.get(path)?.length === 0);
+}
+
+/** INF-16773's fix 2: the one job of a request whose package tests stand in for every part (`packageTestsAlone`): those
+ * tests alone on a phone Mac, with no app build, simulator or part. A request that keeps any part runs every package test
+ * in its first job instead. */
+export function packageTestJob(tests: readonly string[]): RequestJob {
+  return { key: "job-1", label: "Swift package tests on the Mac", passes: [], packageTests: [...tests] };
+}
+
+/**
+ * Fix 2 of the phone queue review (the captain's "a request after a failed one keeps the parts that passed, when edits
+ * since reach none of them"): the passes of `passes` a request leaves to the branch's newest request, which failed.
+ * A pass is kept when that request passed it, or kept it itself, by its name (`phonePassName`: device, part and round),
+ * and the change's own edits since that request's version reach none of its part (`reached`, as the chooser reaches
+ * parts for a request). A pass of a reached part, or one that failed, stopped or never started there, runs again.
+ */
+export function keptPasses(passes: readonly PhoneJob[], passed: readonly string[], reached: readonly string[]): PhoneJob[] {
+  return passes.filter((pass) => !reached.includes(pass.part) && passed.includes(phonePassName(pass)));
+}
+
+/**
+ * The names of every pass a failed request's records hold: each dealt job's `passes.json` and the request's own record
+ * of the passes it kept, each in a folder of its own under `folder`, as `phone.yml` downloads them. No folder holds no
+ * pass; a record that cannot be read throws, so the request keeps nothing.
+ */
+export function failedRequestPasses(folder: string): string[] {
+  let entries: string[];
+  try {
+    entries = readdirSync(folder, { recursive: true, encoding: "utf8" });
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+  const files = entries.filter((path) => path === "passes.json" || path.endsWith("/passes.json")).sort();
+  return [...new Set(files.flatMap((path) => readPhonePasses(join(folder, path))))].sort();
+}
+
+/** INF-5387's plan, piece 2: a manual request's passes dealt into jobs of at most the job budget's recorded minutes,
+ * leaving out the passes in `kept` (`keptPasses`). */
+export function requestJobs(selection: RequestSelection, times: PhonePassTimes, kept: readonly PhoneJob[] = []): RequestJob[] {
+  const left = new Set(kept.map(phonePassName));
+  const dealt = dealPhonePasses(requestPasses(selection).filter((pass) => !left.has(phonePassName(pass))), times);
   return dealt.map((job) => ({ key: `job-${job.number}`, label: dealtJobLabel(job, dealt.length), passes: job.passes }));
 }
 
@@ -1065,16 +1100,20 @@ export function recordedBatchVersions(root: string, env: NodeJS.ProcessEnv = pro
 
 /**
  * A branch rebuilt on an open batch's version, as a held batch's repair is, starts at the newest version of a batch
- * branch, `infinitary-batch/<id>`, that it holds and that holds its merge point with its base, as
- * `.github/actions/change-base` finds it for the branch's own check. Built on no batch branch's current version, it
+ * branch, `infinitary-batch/<id>`, or of a practice version, `refs/infinitary/practice/<id>`, the batch line told it
+ * to rebuild on, that it holds and that holds its merge point with its base, as `.github/actions/change-base` finds it
+ * for the branch's own check. Built on no batch branch's current version, it
  * starts at the newest earlier version `earlier` names on its own first-parent line, as that step also finds one: a
  * batch combined again, regenerated or merged with new hashes leaves its earlier version on no batch branch, and a
  * branch's last passing version is usually built on one (INF-7643). The batch's other changes then count as none of
  * the branch's edits. Each of them ran its own phone check, and the batch runs none (docs/testing.md, "The phone check
  * on request"). A branch no batch version is under, or a clone whose batch branches cannot be read, keeps its base.
+ * `listed` adds versions the place the project lives lists that this clone keeps no ref of, as `pnpm check:changed`
+ * reads the practice versions there, since the fetch the batch line names leaves none behind.
  */
 export function batchBase(
   base: string, head: string, git: (args: string[]) => string, earlier?: EarlierBatchVersions,
+  listed: readonly string[] = [],
 ): { base: string; batch?: string } {
   let refs: string[];
   let left: string;
@@ -1084,6 +1123,10 @@ export function batchBase(
   } catch {
     return { base };
   }
+  try {
+    refs.push(...git(["for-each-ref", "--format=%(objectname)", "refs/infinitary/practice/"]).split("\n").filter(Boolean));
+  } catch { /* A clone that cannot list practice versions reads batch branches alone. */ }
+  refs.push(...listed);
   const holds = (older: string, newer: string) => {
     try { git(["merge-base", "--is-ancestor", older, newer]); return true; } catch { return false; }
   };
@@ -1130,35 +1173,158 @@ export function fileEdits(diff: string): Map<string, string> {
   return edits;
 }
 
+/** A file's text on both sides of an edit: at the edit's merge point, then at its version. */
+export type EditSides = { before: string; after: string };
+
+/**
+ * Whether an edit's lines, removed and added in the order fileEdits lists them, turn `before` into `after`. A block
+ * whose neighbor ends or starts with the same lines, such as a words entry's closing tags, can be drawn from more than
+ * one starting line, and which one git picks moves with the lines around the block and, in a zero-context diff, with
+ * its distance from the end of the file, since git first cuts off the end both sides share.
+ */
+function draws(edit: string, { before, after }: EditSides): boolean {
+  const from = before.split("\n");
+  const to = after.split("\n");
+  // Each place in `from` a drawing can have reached with the lines used so far; it then stands `ahead` lines on in `to`.
+  let ahead = 0;
+  const readOn = (starts: Iterable<number>) => {
+    const reached = new Set<number>();
+    for (let at of starts) while (!reached.has(at)) {
+      reached.add(at);
+      if (at < from.length && from[at] === to[at + ahead]) at++;
+    }
+    return reached;
+  };
+  let reached = readOn([0]);
+  for (const line of edit.split("\n")) {
+    if (!/^[+-]/.test(line)) continue;
+    const removed = line.startsWith("-");
+    const next = [...reached].filter((at) => (removed ? from[at] : to[at + ahead]) === line.slice(1));
+    ahead += removed ? -1 : 1;
+    reached = readOn(removed ? next.map((at) => at + 1) : next);
+  }
+  return reached.has(from.length) && from.length + ahead === to.length;
+}
+
+/** Reads a file's sides at the last pass's edit and at the edit now. */
+export type ReadSides = (path: string) => { since: EditSides; now: EditSides };
+
+/**
+ * Whether an edit at the last pass and one now, each its lines as fileEdits lists them, are the same edit. Lines in
+ * another order are the same edit only when git drew it from another line: the lines of one version, in their order,
+ * then draw the other's edit in the file `read` gives. An edit that reorders its own lines is a newer one, since no pass
+ * ran them in that order.
+ */
+function sameEdit(pass: string, now: string, read?: () => ReturnType<ReadSides>): boolean {
+  if (pass === now) return true;
+  const sorted = (edit: string) => edit.split("\n").sort().join("\n");
+  if (!read || sorted(pass) !== sorted(now)) return false;
+  const sides = read();
+  return draws(pass, sides.now) || draws(now, sides.since);
+}
+
 /**
  * INF-4071 (the captain's "Only the change's own edits"): the files whose edit differs between the change as it stood
  * at its last passing version and the change now, each read from its own merge point. A file whose edit is the same
- * counts nothing, even when bringing the branch up to date moved main's lines around it, and a file the change no
- * longer edits counts, since its version now is not the one that passed.
+ * (sameEdit) counts nothing, even when bringing the branch up to date moved main's lines around it, and a file the
+ * change no longer edits counts, since its version now is not the one that passed.
  */
-export function ownEdits(since: string, now: string): string[] {
+export function ownEdits(since: string, now: string, read?: ReadSides): string[] {
   const before = fileEdits(since);
   const after = fileEdits(now);
-  return [...new Set([...before.keys(), ...after.keys()])].sort()
-    .filter((path) => before.get(path) !== after.get(path));
+  const same = (path: string) => {
+    const pass = before.get(path);
+    const current = after.get(path);
+    return pass !== undefined && current !== undefined && sameEdit(pass, current, read && (() => read(path)));
+  };
+  return [...new Set([...before.keys(), ...after.keys()])].sort().filter((path) => !same(path));
+}
+
+/** A zero-context diff section's hunks, each its `@@` line and then its own lines. */
+function sectionHunks(section: string): string[][] {
+  const hunks: string[][] = [];
+  for (const line of section.split("\n")) {
+    if (line.startsWith("@@")) hunks.push([line]);
+    else hunks.at(-1)?.push(line);
+  }
+  return hunks;
+}
+
+const editedLines = (hunk: readonly string[]) => hunk.slice(1).filter((line) => /^[+-]/.test(line));
+
+/** A file with only some of its zero-context hunks applied. */
+function withHunks(before: string, hunks: readonly string[][]): EditSides {
+  const lines = before.split("\n");
+  for (const hunk of hunks.toReversed()) {
+    const [, start, count] = /^@@ -(\d+)(?:,(\d+))? /.exec(hunk[0]!)!;
+    const removed = count === undefined ? 1 : Number(count);
+    // With no removed line, git names the line the added ones follow.
+    lines.splice(Number(start) - (removed ? 1 : 0), removed,
+      ...editedLines(hunk).filter((line) => line.startsWith("+")).map((line) => line.slice(1)));
+  }
+  return { before, after: lines.join("\n") };
+}
+
+/**
+ * The hunks of a file's edit now that its edit at the last pass held too. The two edits' hunks are read in order and
+ * cut wherever both have reached the same lines, `newer` ones aside, so that each run between two cuts is compared
+ * alone, and a block that changed leaves the ones around it proven. Blocks that traded places share a run with any block
+ * they moved past, and none of them is proven, since the lines alone cannot say which one moved.
+ */
+function provenHunks(
+  pass: readonly string[][], now: readonly string[][], newer: ReadonlySet<string>, read?: () => ReturnType<ReadSides>,
+): Set<string[]> {
+  const proven = new Set<string[]>();
+  const matched = (hunk: string[]) => editedLines(hunk).filter((line) => !newer.has(line.slice(1)));
+  // Without a line to match, a hunk stands at no cut.
+  const left = { pass: pass.filter((hunk) => matched(hunk).length), now: now.filter((hunk) => matched(hunk).length) };
+  let run = { pass: [] as string[][], now: [] as string[][] };
+  // How many more of each line, then of all lines, the run's hunks at the pass hold.
+  const more = new Map<string, number>();
+  let ahead = 0;
+  while (left.pass.length || left.now.length) {
+    const side = left.pass.length && (ahead <= 0 || !left.now.length) ? "pass" : "now";
+    const step = side === "pass" ? 1 : -1;
+    const hunk = left[side].shift()!;
+    run[side].push(hunk);
+    for (const line of matched(hunk)) {
+      const count = (more.get(line) ?? 0) + step;
+      if (count) more.set(line, count);
+      else more.delete(line);
+      ahead += step;
+    }
+    if (more.size) continue;
+    const { pass: passRun, now: nowRun } = run;
+    const alone = read && (() => {
+      const sides = read();
+      return { since: withHunks(sides.since.before, passRun), now: withHunks(sides.now.before, nowRun) };
+    });
+    const edit = (hunks: string[][]) => hunks.flatMap(editedLines).join("\n");
+    if (sameEdit(edit(passRun), edit(nowRun), alone)) for (const each of nowRun) proven.add(each);
+    run = { pass: [], now: [] };
+  }
+  return proven;
 }
 
 /**
  * The zero-context diff a words, generated-file or test reader reads after a pass: `changeDiff`, those files' diff over
- * the whole change, keeping only the hunks that carry a line whose count differs between the change's own edit at its
- * last pass (`passEdit`) and now (`nowEdit`), each read from its own merge point as ownEdits reads them. An edit the
- * pass already proved then counts for nothing, and a hunk mixing it with a newer line is kept whole. Kept hunks are a
- * subset of the whole change's, so a request after a pass never reaches a part the whole change would not. A kept
- * hunk's old side is renumbered against the file with only the kept hunks undone, since `before` rebuilds the old file
- * from them and reads removed lines there. A file with no line of its own to match, such as a binary or mode-only edit,
- * is kept whole.
+ * the whole change, leaving out each hunk the change's own edit at its last pass (`passEdit`) held as the edit now
+ * (`nowEdit`) does, each read from its own merge point as ownEdits reads them, with `read` giving the file at both
+ * (provenHunks). An edit the pass already proved then counts for nothing, while one that lost a line or only puts its
+ * lines in another order is kept, as is every hunk with a line whose count differs, whole. Kept hunks are a subset of
+ * the whole change's, so a request after a pass never reaches a part the whole change would not. A kept hunk's old side
+ * is renumbered against the file with only the kept hunks undone, since `before` rebuilds the old file from them and
+ * reads removed lines there. A file whose lines all have the count they had, such as one with a binary, mode-only or
+ * reordering edit and nothing newer, is kept whole.
  */
-export function sinceDiff(changeDiff: string, passEdit: string, nowEdit: string): string {
-  const pass = fileEdits(passEdit);
-  const now = fileEdits(nowEdit);
-  const count = (edit: string | undefined) => {
+export function sinceDiff(changeDiff: string, passEdit: string, nowEdit: string, read?: ReadSides): string {
+  const fileHunks = (edit: string) => new Map(edit.split(/^(?=diff --git )/m)
+    .flatMap((section) => [...fileEdits(section).keys()].map((path) => [path, sectionHunks(section)] as const)));
+  const pass = fileHunks(passEdit);
+  const now = fileHunks(nowEdit);
+  const count = (hunks: string[][] = []) => {
     const counts = new Map<string, number>();
-    for (const line of edit?.split("\n") ?? []) if (/^[+-]/.test(line)) counts.set(line, (counts.get(line) ?? 0) + 1);
+    for (const line of hunks.flatMap(editedLines)) counts.set(line, (counts.get(line) ?? 0) + 1);
     return counts;
   };
   return changeDiff.split(/^(?=diff --git )/m).map((section) => {
@@ -1176,21 +1342,19 @@ export function sinceDiff(changeDiff: string, passEdit: string, nowEdit: string)
     const own = new Set([...new Set([...before.keys(), ...after.keys()])]
       .filter((line) => before.get(line) !== after.get(line)).map((line) => line.slice(1)));
     if (!own.size) return section;
-    const hunks: string[][] = [];
-    for (const line of lines.slice(start)) {
-      if (line.startsWith("@@")) hunks.push([line]);
-      else hunks.at(-1)!.push(line);
-    }
+    const hunks = sectionHunks(section);
+    const proven = provenHunks(pass.get(path) ?? [], hunks, own, read && (() => read(path)));
     let offset = 0;
     let dropped = false;
     const kept: string[] = [];
-    for (const [head, ...body] of hunks) {
+    for (const hunk of hunks) {
+      const [head, ...body] = hunk;
       const parts = /^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(.*)$/.exec(head!);
       if (!parts) return section;
       const oldCount = parts[1] === undefined ? 1 : Number(parts[1]);
       const newStart = Number(parts[2]);
       const newCount = parts[3] === undefined ? 1 : Number(parts[3]);
-      if (!body.some((line) => /^[+-]/.test(line) && own.has(line.slice(1)))) { dropped = true; continue; }
+      if (proven.has(hunk) && !editedLines(hunk).some((line) => own.has(line.slice(1)))) { dropped = true; continue; }
       // git names the line before a removal on the new side, and the line before an insertion on the old side.
       const oldStart = (newCount === 0 ? newStart + 1 : oldCount === 0 ? newStart - 1 : newStart) + offset;
       kept.push(dropped ? `@@ -${oldStart},${oldCount} +${newStart},${newCount} @@${parts[4]}` : head!, ...body);
@@ -1201,12 +1365,96 @@ export function sinceDiff(changeDiff: string, passEdit: string, nowEdit: string)
   }).join("");
 }
 
+/**
+ * Fix 6 of the Dec 5 daily velocity review: `diff` with each of `files` it holds no section for added as `sincePass`
+ * reads it, the file's diff from its passed version to now. partReach counts every part edited for a changed test file
+ * it cannot find in the diff, so a file whose version now is the one that passed gets a section with no hunk and
+ * reaches no part.
+ */
+export function withPassDiffs(diff: string, files: readonly string[], sincePass: (path: string) => string): string {
+  const read = diffHunks(diff);
+  const added = files.filter((path) => !read.has(path)).map((path) => {
+    const own = sincePass(path);
+    return diffHunks(own).has(path) ? own : `diff --git a/${path} b/${path}\n--- a/${path}\n+++ b/${path}\n`;
+  });
+  return [diff, ...added].filter(Boolean).map((each) => each.endsWith("\n") ? each : `${each}\n`).join("");
+}
+
+/** A version of the change: its commit, and the commit its edit is read from, its merge point with its base. */
+export type ChangeVersion = { point: string; head: string };
+
+/**
+ * The edits the change made since its last pass: the files they reach, and those files' zero-context diff, which holds
+ * the lines an edit left and the ones it came to. Git merges the passed edit onto the current merge point, as bringing
+ * the branch up to date does, so what differs from the result is the change's own, wherever main moved the lines around
+ * it. Where main changed the same lines, git cannot say where the edit belongs. Such a file is compared by its lines
+ * instead (ownEdits, sinceDiff), unless one of its own lines is gone from the place it passed at: neither comparison
+ * shows a place, so the file is then read from its passed text, and main's lines at that spot count with it.
+ */
+export function editsSince(
+  git: (args: string[]) => string, pass: ChangeVersion, now: ChangeVersion,
+): { files: string[]; diff: (files: readonly string[]) => string } {
+  const merged = (...options: string[]) => {
+    let output: string;
+    try {
+      output = git(["merge-tree", "--write-tree", "--no-messages", "--name-only", "-z", ...options,
+        `--merge-base=${pass.point}`, pass.head, now.point]);
+    } catch (error) {
+      // Status 1 is a merge with conflicts, which still writes its tree and names their files.
+      const { status, stdout } = error as { status?: number; stdout?: string };
+      if (status !== 1 || !stdout) throw error;
+      output = stdout;
+    }
+    const [tree, ...conflicts] = output.split("\0").filter(Boolean);
+    return { tree: tree!, conflicts };
+  };
+  const clean = merged();
+  const conflicts = new Set(clean.conflicts);
+  // The passed text stands wherever it conflicts, so every line that left it shows.
+  const { tree } = conflicts.size ? merged("-X", "ours") : clean;
+  const edits = (from: string, to: string, files: Iterable<string>, ...options: string[]) => {
+    const paths = [...files];
+    return paths.length ? git(["diff", "-U0", "--no-renames", ...options, from, to, "--", ...paths]) : "";
+  };
+  const sections = (diff: string) => new Map(diff.split(/^(?=diff --git )/m)
+    .flatMap((section) => [...fileEdits(section)].map(([path, edit]) => [path, { section, lines: edit.split("\n") }] as const)));
+
+  const passEdit = edits(pass.point, pass.head, conflicts, "--full-index");
+  const nowEdit = edits(now.point, now.head, conflicts, "--full-index");
+  const text = (commit: string, path: string) => { try { return git(["show", `${commit}:${path}`]); } catch { return ""; } };
+  const sides = ({ point, head }: ChangeVersion, path: string) => ({ before: text(point, path), after: text(head, path) });
+  const read: ReadSides = (path) => ({ since: sides(pass, path), now: sides(now, path) });
+  const passed = sections(passEdit);
+  const left = new Set([...sections(edits(tree, now.head, conflicts))].filter(([path, { lines }]) => {
+    const own = new Set(passed.get(path)?.lines.filter((line) => /^[+-]/.test(line)));
+    return lines.some((line) => own.has(line.replace(/^[+-]/, (sign) => sign === "+" ? "-" : "+")));
+  }).map(([path]) => path));
+
+  const byLines = new Set(ownEdits(passEdit, nowEdit, read).filter((path) => !left.has(path)));
+  const byPlace = git(["diff", "--name-only", "-z", "--no-renames", tree, now.head, "--"]).split("\0")
+    .filter((path) => path && (!conflicts.has(path) || left.has(path)));
+  return {
+    files: [...byPlace, ...byLines].sort(),
+    diff: (files) => {
+      const lines = files.filter((path) => byLines.has(path));
+      const placed = sections(edits(tree, now.head, files.filter((path) => !byLines.has(path))));
+      return withPassDiffs(sinceDiff(edits(now.point, now.head, lines), passEdit, nowEdit, read), files,
+        (path) => placed.get(path)?.section ?? "");
+    },
+  };
+}
+
 function main(): void {
   const { values } = parseArgs({ options: {
     base: { type: "string", default: "origin/main" },
     head: { type: "string", default: "HEAD" },
     // INF-4071: the version whose affected request last passed; the change's own edits since it choose the parts.
     since: { type: "string" },
+    // Fix 2 of the phone queue review: the version of the branch's newest request, which failed, the folder holding
+    // its pass records, and the file this request keeps the passes it leaves out in, for the request after it.
+    failed: { type: "string" },
+    "failed-passes": { type: "string" },
+    kept: { type: "string" },
     // The newest passing on-request check of main's part-times.json.
     times: { type: "string" },
     placement: { type: "string" },
@@ -1230,84 +1478,130 @@ function main(): void {
   const earlier = recordedBatchVersions(root);
   const onBatch = batchBase(merged.base, values.head, git, earlier);
   const base = { base: onBatch.base, ignored: merged.ignored };
-  if (onBatch.batch) console.error(`This branch is built on the batch version ${onBatch.batch}; comparing with it.`);
-  const range = `${base.base}...${values.head}`;
-  let paths: string[] | undefined;
-  try {
-    paths = git(["diff", "--name-only", "-z", range, "--"]).split("\0").filter(Boolean);
-  } catch { /* An unreadable comparison must not silently omit the gate. */ }
-  // INF-4071: after a pass, only the files the change's own edits since that version reach count; the others keep
-  // the earlier pass as their proof. A last pass that cannot be read leaves the whole change counted.
-  let since: { commit: string; files: string[]; batch?: string; passEdit: string; nowEdit: string } | undefined;
-  if (values.since && paths) {
+  if (onBatch.batch) console.error(`This branch is built on the batch or practice version ${onBatch.batch}; comparing with it.`);
+  // Chooses the parts the change reaches, comparing only the change's own edits since `sinceCommit` when it names one;
+  // `wholeEdited` names the parts whose test code the whole change edits (requestedParts).
+  const choose = (sinceCommit: string | undefined, wholeEdited: readonly string[] = []) => {
+    const range = `${base.base}...${values.head}`;
+    let paths: string[] | undefined;
     try {
-      const edit = (from: string, to: string) => git(["diff", "-U0", "--full-index", "--no-renames", `${from}...${to}`, "--"]);
-      const last = batchBase(requestBase(readable.base, values.since, git).base, values.since, git, earlier);
-      if (last.batch) console.error(`The last pass ${values.since} was built on the batch version ${last.batch}; reading its edit from it.`);
-      const passEdit = edit(last.base, values.since);
-      const nowEdit = edit(base.base, values.head);
-      const files = ownEdits(passEdit, nowEdit);
-      since = { commit: values.since, files, passEdit, nowEdit, ...(last.batch ? { batch: last.batch } : {}) };
-      paths = files;
-    } catch {
-      console.error(`Phone last pass ${values.since} could not be read; comparing the whole change with ${base.base}.`);
-    }
-  }
-  // The test files the comparison counts, so a narrowed comparison reads no other test file's edits.
-  const macTests = PHONE_PARTS.flatMap((part) => "mac" in part && part.mac ? [suiteFile(part)!] : []);
-  const testSpec = since ? since.files.filter((path) => path.startsWith(UI_TESTS) || hostedTest(path)) : [UI_TESTS, APP_TESTS, ...macTests];
-  // Fix 4 of the daily velocity review (the captain's "compare words and test edits only since that pass"): after a
-  // pass, the words, generated-file and test readers read only the change's own edits since it (sinceDiff), so an edit
-  // the pass already proved reaches no part again.
-  const changeDiff = (files: string[]) => {
-    const diff = git(["diff", "-U0", "--no-renames", range, "--", ...files]);
-    return since ? sinceDiff(diff, since.passEdit, since.nowEdit) : diff;
-  };
-  let generatedDiff: string | undefined;
-  if (paths?.includes(GENERATED_CONTRACT)) {
-    try {
-      generatedDiff = changeDiff([GENERATED_CONTRACT]);
-    } catch { /* An unreadable file comparison selects the gate. */ }
-  }
-  const decision = phoneDecision(paths, generatedDiff, { virtualMac });
-  const readFile = (path: string) => { try { return readFileSync(path, "utf8"); } catch { return undefined; } };
-  let placement: Placement[] = [];
-  if (decision.run) {
-    let testDiff: string | undefined;
-    try {
-      testDiff = testSpec.length ? changeDiff(testSpec) : "";
-    } catch { /* Counted as every part edited. */ }
-    const generated = new Map<string, string[] | undefined>();
-    const changedGenerated = decision.reasons.filter((path) =>
-      (GENERATED_ENTRIES as readonly string[]).includes(path) || phoneWordsFile(path));
-    if (changedGenerated.length) {
-      const sources = new Map<string, string>();
+      paths = git(["diff", "--name-only", "-z", range, "--"]).split("\0").filter(Boolean);
+    } catch { /* An unreadable comparison must not silently omit the gate. */ }
+    // INF-4071: after a pass, only the files the change's own edits since that version reach count; the others keep
+    // the earlier pass as their proof. A last pass that cannot be read leaves the whole change counted.
+    let since: { commit: string; batch?: string } & ReturnType<typeof editsSince> | undefined;
+    if (sinceCommit && paths) {
       try {
-        for (const path of git(["ls-files", "-z", "--", "ios/"]).split("\0").filter((each) => each.endsWith(".swift"))) {
-          const text = readFile(join(root, path));
-          if (text !== undefined) sources.set(path, text);
-        }
-      } catch { /* With no sources read, each generated file keeps every part. */ }
-      for (const path of changedGenerated) {
-        let diff: string | undefined;
-        try { diff = changeDiff([path]); } catch { /* Every part keeps it. */ }
-        const reach = phoneWordsFile(path) ? wordsReach : generatedReach;
-        generated.set(path, sources.size ? reach(diff, readFile(join(root, path)), sources, path) : undefined);
+        const last = batchBase(requestBase(readable.base, sinceCommit, git).base, sinceCommit, git, earlier);
+        if (last.batch) console.error(`The earlier version ${sinceCommit} was built on the batch version ${last.batch}; reading its edit from it.`);
+        const version = (from: string, head: string) => ({ point: git(["merge-base", from, head]).trim(), head });
+        since = { commit: sinceCommit, ...(last.batch ? { batch: last.batch } : {}),
+          ...editsSince(git, version(last.base, sinceCommit), version(base.base, values.head)) };
+        paths = since.files;
+      } catch {
+        console.error(`Phone version ${sinceCommit} could not be read; comparing the whole change with ${base.base}.`);
       }
     }
-    // The working tree is the change's head.
-    const read = (path: string) => readFile(join(root, path));
-    let testFiles: string[] = [];
+    // INF-17036: a Swift or Kotlin file whose whole change since the merge point touches only comments builds the same
+    // app and tests, so it is no phone input; an unreadable side keeps it.
+    let quiet: string[] = [];
+    if (paths) {
+      try {
+        const point = git(["merge-base", base.base, values.head]).trim();
+        const show = (commit: string, path: string) => { try { return git(["show", `${commit}:${path}`]); } catch { return undefined; } };
+        quiet = paths.filter((path) => commentOnly(path, show(point, path), show(values.head, path)));
+        paths = paths.filter((path) => !quiet.includes(path));
+      } catch { /* With no merge point read, every changed file counts. */ }
+    }
+    // The test files the comparison counts, so a narrowed comparison reads no other test file's edits.
+    const macTests = PHONE_PARTS.flatMap((part) => "mac" in part && part.mac ? [suiteFile(part)!] : []);
+    const testSpec = since ? since.files.filter((path) => path.startsWith(UI_TESTS) || hostedTest(path)) : [UI_TESTS, APP_TESTS, ...macTests];
+    // Fix 4 of the daily velocity review (the captain's "compare words and test edits only since that pass"): after a
+    // pass, the words, generated-file and test readers read only the change's own edits since it (editsSince), so an
+    // edit the pass already proved reaches no part again.
+    const changeDiff = (files: string[]) =>
+      since ? since.diff(files) : git(["diff", "-U0", "--no-renames", range, "--", ...files]);
+    let generatedDiff: string | undefined;
+    if (paths?.includes(GENERATED_CONTRACT)) {
+      try {
+        generatedDiff = changeDiff([GENERATED_CONTRACT]);
+      } catch { /* An unreadable file comparison selects the gate. */ }
+    }
+    const decision = phoneDecision(paths, generatedDiff, { virtualMac });
+    const { partInputs, packageTests } = packageTestInputs(decision.reasons);
+    const readFile = (path: string) => { try { return readFileSync(path, "utf8"); } catch { return undefined; } };
+    let placement: Placement[] = [];
+    let reached: string[] = [];
+    let edited: string[] = [];
+    let alone = false;
+    if (decision.run) {
+      let testDiff: string | undefined;
+      try {
+        testDiff = testSpec.length ? changeDiff(testSpec) : "";
+      } catch { /* Counted as every part edited. */ }
+      const generated = new Map<string, string[] | undefined>();
+      const changedGenerated = partInputs.filter((path) =>
+        (GENERATED_ENTRIES as readonly string[]).includes(path) || phoneWordsFile(path));
+      if (changedGenerated.length) {
+        let hostModules: Record<string, string[]> | undefined;
+        try {
+          hostModules = JSON.parse(readFile(join(root, HOST_MODULES)) ?? "null") ?? undefined;
+        } catch { /* With no record read, a host's own code keeps every owner. */ }
+        const sources = new Map<string, string>();
+        try {
+          for (const path of git(["ls-files", "-z", "--", "ios/"]).split("\0").filter((each) => each.endsWith(".swift"))) {
+            const text = readFile(join(root, path));
+            if (text !== undefined) sources.set(path, text);
+          }
+        } catch { /* With no sources read, each generated file keeps every part. */ }
+        for (const path of changedGenerated) {
+          let diff: string | undefined;
+          try { diff = changeDiff([path]); } catch { /* Every part keeps it. */ }
+          const after = readFile(join(root, path));
+          generated.set(path, !sources.size ? undefined : phoneWordsFile(path)
+            ? wordsReach(diff, after, sources, path, hostCodeReach(path, paths ?? [], hostModules))
+            : generatedReach(diff, after, sources, path));
+        }
+      }
+      alone = !virtualMac && packageTestsAlone(packageTests, partInputs, generated);
+      if (!alone) {
+        // The working tree is the change's head.
+        const read = (path: string) => readFile(join(root, path));
+        let testFiles: string[] = [];
+        try {
+          testFiles = readdirSync(join(root, UI_TESTS)).filter((name) => name.endsWith(".swift")).map((name) => UI_TESTS + name);
+        } catch { /* No UI tests left: an edited one counts every part. */ }
+        // An unreadable comparison counts every part edited.
+        const reach = paths ? partReach(partInputs, testDiff, testFiles, read, PHONE_PARTS, generated)
+          : names(PHONE_PARTS).map((part): PartReach => ({ part, distance: 0, why: "the change could not be read" }));
+        // The virtual Mac switch and an unreadable comparison run everything reached, so nothing counts as shared.
+        const narrows = values.request && paths && !virtualMac;
+        reached = (narrows ? reachedParts(partInputs, reach) : reach).map((each) => each.part);
+        edited = reach.filter((each) => each.distance === 0).map((each) => each.part);
+        placement = values.request
+          ? (narrows ? requestedParts(partInputs, reach, wholeEdited) : reach.map((each) => ({ ...each, shared: false })))
+            .map((each) => ({ ...each, kept: true, reason: "requested affected parts" }))
+          : placeParts(reach, partTimes(values.times ? readFile(values.times) : undefined), { virtualMac });
+      }
+    }
+    return { paths, quiet, since, decision, placement, reached, edited, alone, packageTests };
+  };
+  const { paths, quiet, since, decision, placement, reached, alone, packageTests } =
+    choose(values.since, values.since && values.request ? choose(undefined).edited : []);
+  // Fix 2 of the phone queue review (the captain's "a request after a failed one keeps the parts that passed, when
+  // edits since reach none of them"): an affected request after the branch's newest request failed leaves out each pass
+  // that request passed or kept whose part the change's own edits since its version reach none of. A record or
+  // comparison that cannot be read keeps nothing, so every pass of the selection runs.
+  let failed: { commit: string; passed: string[]; reached: string[]; kept: PhoneJob[] } | undefined;
+  if (values.failed && values["failed-passes"] && values.request && values.coverage === undefined) {
     try {
-      testFiles = readdirSync(join(root, UI_TESTS)).filter((name) => name.endsWith(".swift")).map((name) => UI_TESTS + name);
-    } catch { /* No UI tests left: an edited one counts every part. */ }
-    // An unreadable comparison counts every part edited.
-    const reach = paths ? partReach(decision.reasons, testDiff, testFiles, read, PHONE_PARTS, generated)
-      : names(PHONE_PARTS).map((part): PartReach => ({ part, distance: 0, why: "the change could not be read" }));
-    placement = values.request
-      ? (values.request && paths && !virtualMac ? requestedParts(decision.reasons, reach) : reach)
-        .map((each) => ({ ...each, kept: true, reason: "requested affected parts" }))
-      : placeParts(reach, partTimes(values.times ? readFile(values.times) : undefined), { virtualMac });
+      const passed = failedRequestPasses(values["failed-passes"]);
+      const later = passed.length ? choose(values.failed) : undefined;
+      if (later && !later.since) throw new Error(`the change since ${values.failed} could not be read`);
+      failed = { commit: values.failed, passed, reached: later?.reached ?? [], kept: [] };
+    } catch (error) {
+      console.error(`The failed request's passes at ${values.failed} are not kept: ${(error as Error).message}.`);
+    }
   }
   let kept = placement.filter((each) => each.kept).map((each) => each.part);
   if (values.coverage !== undefined) {
@@ -1317,8 +1611,9 @@ function main(): void {
   }
   const repeats = phoneRepeatPlan(kept, placement);
   const explicit = !values.request || values.coverage !== undefined;
-  // INF-4241 piece 9: an affected request whose change edits the phone app's screens adds the short Duo and iPad
-  // passes; a request that keeps no part runs nothing anywhere.
+  // The reached parts this request leaves for the full run; a request that names its coverage leaves none by this rule.
+  const waiting = explicit ? [] : reached.filter((part) => !kept.includes(part));
+  // A request that keeps no part runs nothing anywhere, whatever screen the change edits.
   const screens = explicit || !kept.length ? [] : appScreenEdits(paths ?? []);
   const selection = chooseRequest(kept, placement, {
     explicit, named: values.coverage !== undefined && values.coverage !== "", device: values.device, screens: screens.length > 0,
@@ -1336,12 +1631,18 @@ function main(): void {
   console.log(`parts=${kept.join(" ")}`);
   // INF-5387's plan, piece 2: the request's passes dealt into jobs, one phone Mac each (`phone.yml`'s matrix).
   const passTimes = JSON.parse(readFileSync(join(root, PHONE_PART_TIMES), "utf8")) as PhonePassTimes;
-  const jobs = run ? requestJobs(selection, passTimes) : [];
+  if (failed) failed.kept = keptPasses(requestPasses(selection), failed.passed, failed.reached);
+  const packageOnly = alone && run && !kept.length;
+  const jobs = packageOnly ? [packageTestJob(packageTests)] : run ? requestJobs(selection, passTimes, failed?.kept) : [];
+  if (values.kept) {
+    mkdirSync(dirname(values.kept), { recursive: true });
+    writeFileSync(values.kept, `${JSON.stringify({ passed: (failed?.kept ?? []).map(phonePassName) }, null, 2)}\n`);
+  }
   console.log(`jobs=${JSON.stringify(jobs)}`);
   // A request that stops at its first failed pass stops its other jobs too.
   console.log(`stop_early=${requestStopsEarly(selection)}`);
   console.log(`small=${smallPhoneCheck(jobs)}`);
-  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), inputs: decision.reasons, parts: placement, coverage: kept, iphoneOnly, screens, repeats }, null, 2)}\n`);
+  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), ...(failed ? { failed: { commit: failed.commit, reachedSince: failed.reached, kept: failed.kept.map(phonePassName) } } : {}), inputs: decision.reasons, ...(quiet.length ? { commentOnly: quiet } : {}), ...(packageOnly ? { packageTests } : {}), parts: placement, coverage: kept, iphoneOnly, screens, repeats, ...(waiting.length ? { waiting } : {}) }, null, 2)}\n`);
   const row = (each: Placement) =>
     `- ${each.kept ? "Runs" : "Left"}: ${each.part}, distance ${each.distance}, ${each.minutes === undefined ? "no time" : `${each.minutes.toFixed(1)} minutes`}: ${each.reason}; ${each.why}`;
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
@@ -1349,11 +1650,15 @@ function main(): void {
       ...(base.ignored ? [`The requested base ${base.ignored} is behind this branch's merge point with main, so the change is read from ${merged.base}.`, ""] : []),
       ...(onBatch.batch ? [`This branch is built on the batch version ${onBatch.batch}, so the change is read from it; each of the batch's other changes ran its own phone check.`, ""] : []),
       ...(since ? [`Only the change's own edits since its last pass at ${since.commit}${since.batch ? `, read from the batch version ${since.batch} it was built on,` : ""} count; the earlier pass stays the proof for every other part. Edited since: ${since.files.join(", ") || "nothing"}.`, ""] : []),
-      ...(decision.run ? decision.reasons.map((reason) => `- ${reason}`) : ["No phone input the gate uses changed beyond the contract version number."]),
+      ...(failed ? [`The branch's newest request failed at ${failed.commit}. The change's own edits since then reach ${failed.reached.join(", ") || "no part"}; its passes of the other parts stay their proof and run again only when their part is reached. Kept: ${failed.kept.map(phonePassName).join(", ") || "none"}.`, ""] : []),
+      ...(quiet.length ? [`These files change only comments, so they reach no part: ${quiet.join(", ")}.`, ""] : []),
+      ...(decision.run ? decision.reasons.map((reason) => `- ${reason}`) : ["No phone input the gate uses changed beyond the contract version number and comments."]),
+      ...(packageOnly ? ["", `The change's phone inputs are package test fixtures and generated files that reach no part, so one job runs ${packageTests.join(", ")} alone on a phone Mac, with no app build or simulator.`] : []),
       "", `Ordinary coverage: ${kept.join(" ") || "none"}; complete live selection: ${repeats.full}.`,
+      ...(waiting.length ? [`Reached only through a file nearly every part shares, so left for the next full run: ${waiting.join(", ")}.`] : []),
       `On the iPhone only: ${iphoneOnly.join(" ") || "none"}.`,
       ...(explicit || !kept.length ? [] : [screens.length
-        ? `The change edits the phone app's screens (${screens.join(", ")}), so the iPad and the iPhone Duo run their short passes.`
+        ? `The change edits the phone app's screens (${screens.join(", ")}), so the iPad and the iPhone Duo also run the parts near the change.`
         : "The change edits none of the phone app's screens, so the iPad and the iPhone Duo run only the parts whose test code changed."]),
       `On the iPad: ${selection.ipadParts.join(" ") || "none"}.`,
       `On the iPhone Duo: ${selection.duoParts.join(" ") || "none"}.`,

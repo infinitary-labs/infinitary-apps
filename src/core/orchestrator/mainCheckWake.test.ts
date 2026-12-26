@@ -4,6 +4,7 @@ import { openInMemoryDatabase } from "../storage/db";
 import { InboxStore } from "../storage/inboxStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { TIMELINE_CAP } from "../tasks/timelineCompaction";
 import { declareCheckAction, observeCheckRepair } from "./checkRepair";
 import { CHECK_WATCH_SLOW_MS } from "./checkWatch";
 import { type MainBranchReading, MainCheckWatcher } from "./mainCheckWake";
@@ -128,6 +129,28 @@ describe("a main failure's wake (INF-833 Fix 4)", () => {
     }
   });
 
+  // The captain's ask after #1784, "check other hasNoteWith guards for the
+  // same fault": past the cap the reason folded as it was written, so each
+  // later read put it on the timeline again.
+  it("records a refusal reason once on a timeline past the compaction cap", async () => {
+    const { db, tasks, waiters, answer, poll, restart } = setup();
+    try {
+      const [waiter] = waiters;
+      if (!waiter) throw new Error("No task waits on main");
+      for (let pass = 1; pass <= TIMELINE_CAP + 1; pass += 1)
+        tasks.turns.recordReport(waiter.id, { text: `Pass ${pass} still waits on main.` });
+      answer({ kind: "failed", problem: "GitHub answered 403 to the check list" });
+      await poll();
+      restart();
+      await poll();
+      expect(
+        tasks.timeline(waiter.id).filter((event) => event.data?.mainCheckReadProblem),
+      ).toHaveLength(1);
+    } finally {
+      db.close();
+    }
+  });
+
   // INF-1555 F14 and captain F5: explain a refused list on each task, never invent a final wake.
   it.each(["read", "failed"] as const)(
     "records a %s refusal reason once per waiting task without a non-final wake",
@@ -155,7 +178,7 @@ describe("a main failure's wake (INF-833 Fix 4)", () => {
           const notes = tasks.timeline(task.id).filter((event) => event.data?.mainCheckReadProblem);
           expect(notes).toHaveLength(1);
           expect(notes[0]).toMatchObject({
-            text: `The default branch's checks cannot be read: ${problem}`,
+            text: `The checks of the branch work goes into cannot be read: ${problem}`,
             data: { news: true },
           });
           // F14 retains only the identity actually read; a failed lookup has no main commit.

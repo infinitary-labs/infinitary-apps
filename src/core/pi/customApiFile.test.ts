@@ -136,7 +136,6 @@ describe("a connection file in Pi's models.json format", () => {
             id: "own-address",
             baseUrl: "https://elsewhere.example.com/v1",
             headers: { "X-Model": "b" },
-            samplingParams: { temperature: 0.2 },
             promptCache: { short: 300 },
             cost: { input: 1, tiers: [] },
           },
@@ -154,7 +153,6 @@ describe("a connection file in Pi's models.json format", () => {
       { kind: "unused", key: "promptCache", model: "own-address" },
       { kind: "model-address", key: "baseUrl", model: "own-address" },
       { kind: "model-headers", key: "headers", model: "own-address" },
-      { kind: "sampling", key: "samplingParams", model: "own-address" },
       { kind: "unused", key: "cost.tiers", model: "own-address" },
     ]);
     // Neither a reference nor its name reaches a request.
@@ -162,6 +160,41 @@ describe("a connection file in Pi's models.json format", () => {
       { name: "X-Plain", secret: false, value: "a" },
     ]);
     expect(connection?.definition?.models[0]?.cost).toEqual({ input: 1 });
+  });
+
+  // Outside issue #1945: a file that already asks Pi for Claude's cache marks.
+  it("follows Pi's mark format on Chat, and lists it as not used where it says nothing", () => {
+    const marks = { compat: { cacheControlFormat: "anthropic" } };
+    const line = (provider: object, model: object) => {
+      const [connection] = read({
+        gateway: { ...base, ...provider, models: [{ id: "claude", ...model }] },
+      }).connections;
+      const { cacheRetention, statedReasoning } = connection?.definition?.models[0] ?? {};
+      return {
+        cacheRetention,
+        statedReasoning,
+        unused: connection?.warnings.map(({ key }) => key),
+      };
+    };
+    const none = { statedReasoning: undefined, unused: [] };
+    expect(line({}, marks)).toEqual({ ...none, cacheRetention: "short" });
+    expect(line(marks, {})).toEqual({ ...none, cacheRetention: "short" });
+    expect(line({}, { ...marks, reasoning: true })).toEqual({
+      cacheRetention: "short",
+      statedReasoning: {},
+      unused: [],
+    });
+    expect(line({}, { ...marks, infinitary: { cacheRetention: "none" } })).toEqual({
+      ...none,
+      cacheRetention: "none",
+    });
+
+    const unused = { cacheRetention: undefined, unused: ["compat.cacheControlFormat"] };
+    expect(line({ api: "anthropic-messages" }, marks)).toMatchObject(unused);
+    expect(line({}, { compat: { cacheControlFormat: "other" } })).toMatchObject(unused);
+    const profile = { reasoningProfile: "openrouter/anthropic/claude-opus-5.5:batch" };
+    expect(line({}, { ...marks, infinitary: profile })).toMatchObject(unused);
+    expect(line({}, {})).toMatchObject({ cacheRetention: undefined, unused: [] });
   });
 
   it("reads header values as Pi does: a reference anywhere is never sent, and an escaped mark is plain", () => {
@@ -206,6 +239,28 @@ describe("a connection file in Pi's models.json format", () => {
     expect(connection?.warnings).toEqual([
       { kind: "compaction", key: "compaction", model: "small" },
     ]);
+  });
+
+  // The usage report names who serves each model: `provider` in a model's own
+  // `infinitary` object, as Settings' provider name field sets it.
+  it("reads a model's provider name, and refuses one that is not text", () => {
+    const reading = read({
+      gateway: {
+        baseUrl: "https://llm-gateway.example.com/anthropic",
+        api: "anthropic-messages",
+        models: [
+          { id: "claude-opus-5-5", infinitary: { provider: " vertex " } },
+          { id: "claude-sonnet-5-5" },
+        ],
+      },
+      numbered: { ...base, models: [{ id: "deepseek-v4", infinitary: { provider: 7 } }] },
+    });
+    expect(reading.connections[0]?.warnings).toEqual([]);
+    expect(reading.connections[0]?.definition?.models).toEqual([
+      { id: "claude-opus-5-5", context: 0, output: 0, input: ["text"], providerName: "vertex" },
+      { id: "claude-sonnet-5-5", context: 0, output: 0, input: ["text"] },
+    ]);
+    expect(reading.connections[1]?.refused).toBe("invalid");
   });
 
   it("refuses a built-in provider's name, a missing address or protocol, and a malformed entry", () => {

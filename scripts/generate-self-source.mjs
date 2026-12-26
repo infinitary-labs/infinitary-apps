@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Build-time self-source bundle: the git-tracked tree at HEAD, without
-// test data, draft data terms or the README's pictures, plus self-map.json,
-// the behavior→source index. Packaged via extraResources as
+// test data, draft data terms, the App Store listing or the pictures of the
+// README, past release notes and the docs site, plus self-map.json, the
+// behavior→source index. Packaged via extraResources as
 // Contents/Resources/self-source/ and Contents/Resources/self-map.json.
 // Nothing executes from this tree.
 import { execFileSync } from "node:child_process";
@@ -21,9 +22,13 @@ const repoRoot = join(here, "..");
 
 // Filter only the installer input, not ordinary source archives or checkouts.
 // The replay gate and other tests still read their fixtures from the checkout.
-const excludedFromSelfSource = ["tests/fixtures", "DATA-TERMS.md", ".github/readme"].map(
-  (path) => `:(top,exclude,literal)${path}`,
-);
+const excludedFromSelfSource = [
+  ...["tests/fixtures", "DATA-TERMS.md", ".github/readme", "release-notes/pictures", "packaging/app-store"].map(
+    (path) => `:(top,exclude,literal)${path}`,
+  ),
+  // The docs site's public folder also holds the policy samples and schemas, which stay.
+  ...["jpg", "png", "webp"].map((type) => `:(top,exclude,glob)docs-site/public/**/*.${type}`),
+];
 
 // The agents' tool sets come from the tool spec (primitives P7), the same
 // entries the runtimes serve: the Firstmate's set and every crewmate tool,
@@ -39,7 +44,11 @@ export async function loadLiveSpecs() {
     );
     const { invokeContract, pushContract } = await runner.import(join(repoRoot, "src/shared/ipc.ts"));
     const { fmEventSchema } = await runner.import(join(repoRoot, "src/shared/events.ts"));
+    const { SOURCE_INDEX_COMPARING_BUILDS } = await runner.import(
+      join(repoRoot, "src/core/selfSource/resolve.ts"),
+    );
     return {
+      comparingBuilds: SOURCE_INDEX_COMPARING_BUILDS,
       events: fmEventSchema.def.options.map((schema) => schema.shape.type.value),
       tools: { firstmate: [...FIRSTMATE_TOOLS], crewmate: crewmateToolManifest() },
       ipc: { invoke: Object.keys(invokeContract), push: Object.keys(pushContract) },
@@ -68,7 +77,16 @@ function outputBundleFor(sourcePath) {
   return undefined;
 }
 
-export function buildSelfMap({ version, commit, trackedFiles, sources, tools, ipc, events }) {
+export function buildSelfMap({
+  comparingBuilds,
+  version,
+  commit,
+  trackedFiles,
+  sources,
+  tools,
+  ipc,
+  events,
+}) {
   const cardsSrc = sources.cards;
   // One card shape (cards/tasks/agents P1): the wire has no kind; the map
   // records the presentations a card derives from what it is.
@@ -81,6 +99,7 @@ export function buildSelfMap({ version, commit, trackedFiles, sources, tools, ip
     if (bundle) modules[file] = bundle;
   }
   return {
+    comparingBuilds,
     version,
     commit,
     modules,

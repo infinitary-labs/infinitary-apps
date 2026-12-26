@@ -15,7 +15,8 @@ It is this computer's own, off until a person turns it on in Settings → Keyboa
 | The page: its reads, the card it shows, Escape, the pointer | `src/renderer/src/overlay/` |
 | The first mate's message box in the panel | `OverlayMessage` in `src/renderer/src/overlay/OverlayMessage.tsx` |
 | The window's message lent to the panel and handed back | `DraftRelay` in `src/main/overlayDraft.ts`, `followOverlayLending` in `src/renderer/src/app/lendDraft.ts` |
-| The row in Settings → Keyboard | `CardOverlayRow` in `src/renderer/src/settings/KeyboardTab.tsx` |
+| The row in Settings → Keyboard, and the call's mute key under it | `CardOverlayRow` in `src/renderer/src/settings/KeyboardTab.tsx` |
+| A call in the panel, the mute key and the chip over other apps | `docs/live-voice/in-the-card-overlay.md` |
 | The newest notification's card, read without taking it | `noteNoticedCard`, `noticedCard` in `src/main/notifiedCard.ts` |
 
 ## The switch and the key
@@ -70,12 +71,22 @@ A card made large takes the display's whole work area while it stays large, and 
 There is no glass, dimmer, sound or badge; the card moves in once from the edge, and under Reduce Motion it is there at once.
 
 The page is marked as the overlay's by a preload argument (`--inf-card-overlay`), which sets `html[data-card-overlay]` before its first paint.
-It starts only the stack's reads (`startOverlayStore`): the cards, their threads and drafts, and the project focus, and what the message box needs - the first-launch gate, the last turn, and the events that draw the newest round - never the board, crew, voice or a notification's card.
+It starts only the stack's reads (`startOverlayStore`):
+the cards,
+their threads and drafts,
+and the project focus,
+and what the message box needs - the first-launch gate,
+the last turn,
+whether the first mate works now,
+and the events that draw the newest round - never the board,
+crew,
+voice or a notification's card.
 It draws `CardLayer` itself, so every card's peeks, pager, replies, fields, thread and host choices work as in the window, and so does card admission: a choice runs once through the same action path, and a refusal stays on the card.
 
 Only the stack's place differs from the window's (`overlay.css`).
 The pager hangs 10 points under the card and moves with it, card, pager and message box centred together in the panel's height, instead of under the window's fixed lane, which in the panel is nearly its whole height.
 It stands on the overlay's pill surface, as the hide button does, so it reads over any scene; the new badge stays beside it on an opaque ground of its own.
+The panel always shows the stack, one card alone: it draws no view switch beside the pager, takes neither the list view nor side-by-side columns from the look the window keeps (`src/renderer/src/app/appearance.ts`), and the list and the conversation stay in the window.
 The hide button sits just above the card's top corner, clear of the peeks, and follows the card as its height eases; a card made large leaves it in the panel's corner.
 So the tallest card gives up a lane above it for the hide button and lanes under it for the pager and the message box.
 
@@ -91,7 +102,7 @@ As a nonactivating panel it takes the keys while the game stays the front app.
 
 The shown card takes focus as a card the window points at does (`focusCard`), so the first key reads or acts on that card.
 When a card closes in the panel, focus lands on the next one whole by the window's lost-focus fallback (`docs/keyboard.md`, "Where focus lands").
-In the panel the card's own installed keys and Go to the main message run as in the window (`overlayRunsCommand`); every other window key does nothing.
+In the panel the card's own installed keys and Go to the main message run as in the window (`overlayRunsCommand`), except ⇧⌘U (`cards.view`), which would turn the stack to the list; every other window key does nothing.
 The menu's ⌘Q and ⌘W send the overlay away, and ⌘H, ⌘M and ⌘, do nothing, so no key quits, hides or opens the app from the panel.
 
 A key the person was already holding when the panel took the keys - the overlay's own key, a game's movement key - keeps repeating into the panel without ever being pressed there.
@@ -108,7 +119,13 @@ Each way out sends the panel away without answering, keeping what was typed:
 - the key again;
 - Escape, which first closes card search, then shrinks a card made large, then leaves a control inside the card for the card, and only then leaves; in the message box it first drops a replacing mark, then leaves with the words kept;
 - the hide button just above the card, or above the message box alone;
-- a stack left with no cards, such as after the choice on the last card, while the message box holds nothing unsent; with words in it the panel stays as the box alone;
+- a stack left with no cards,
+  such as after the choice on the last card,
+  while the message box holds nothing unsent and no call is on;
+  with words in it,
+  or during a call,
+  held here or in Infinitary's window,
+  the panel stays as the box alone;
 - a click on the game, another app, another Space (the panel loses the keys);
 - the screen locking, the computer sleeping, or a display going away.
 
@@ -118,6 +135,8 @@ A click on the card can still make Infinitary the active app, although the panel
 So the panel notes which app was in front when the key was pressed (`lsappinfo`), and when the card was clicked and the panel still has the keys as it goes, it makes that app active again through Launch Services (`open -b`), only while that same instance still runs.
 Hiding Infinitary instead would activate whichever app the system orders next, which after a Command-Tab is not the game.
 A panel that lost the keys first went because the person moved to another app, Infinitary's own window included, and that app keeps them.
+
+Every way out, and the switch going off or the app quitting, also ends a call started in the panel; a call the window holds goes on (`docs/live-voice/in-the-card-overlay.md`).
 
 A press while the page is still starting, or while it is letting go, does nothing.
 
@@ -131,14 +150,17 @@ It is the window's own main message, typed only - no dictation - with its chips,
 One message lives in two places, in memory only, as the window's composer does.
 As the panel opens, `inf:overlay:start` asks the main window for its unsent message (`inf:composer:lend-ask`, answered on `inf:composer:lent`) and waits at most `LEND_LIMIT_MS` for it, so the box opens with the window's words.
 As the panel goes, the page hands the message back once, to the window that lent it (`inf:overlay:hand-back`, then `inf:composer:hand-back`); the window takes it only while its own box still holds what it lent, so words typed in the window meanwhile are never replaced.
+When the window's box changed meanwhile, such as words typed there as the panel goes, and the overlay's words differ from what it lent, the window gives the overlay's words back to the main process to be kept (`inf:composer:keep`), without the recall it already took, so neither message is lost.
 A message sent from the box becomes the one Up recalls in the window, unless the window sent one since.
 When no window lends - none is open, or it answers after `LEND_LIMIT_MS` - the box opens with the words an earlier overlay kept, or empty, and as it goes the main process keeps the words it holds, in memory only (the captain's choice on the change's review: "Keep them for the next overlay opening or window").
-Kept words go once: to the next overlay opening, when no window lends or the window lends an empty box (keeping that window's last sent message for Up when the kept words have none), or to a window whose box holds nothing, which takes them as it opens or when the main process says words are kept (`inf:composer:kept`, then `inf:composer:take-kept`).
-A window whose box holds words of its own leaves them kept.
+Kept words go once, the oldest first, and each kept message stays whole, so words kept later never replace earlier ones: to the next overlay opening, when no window lends or the window lends an empty box (keeping that window's last sent message for Up when the kept words have none), or to a window whose box holds nothing, which takes them as it opens or when the main process says words are kept (`inf:composer:kept`, then `inf:composer:take-kept`).
+A window whose box holds words of its own leaves them kept, and one whose box came to hold words while the kept words it asked for were on their way gives them back to be kept (`inf:composer:keep`).
 Words an opening took stay kept until that opening hands back, so a page whose first reads fail, or that goes while starting, loses nothing: the next opening gets them again, and no window takes them meanwhile.
 
 A send carries the shown card's id as the window's does (`visibleCardId`), as a hint, not the topic.
-After a send from the box in this opening, the newest round - the message, the first mate's mark, its working words and its reply line - shows above the field on the same surface; it is not a button and opens nothing, since the conversation stays in the window.
+The box offers Call as the window's does, and during a call shows the call's row and its two lines (`docs/live-voice/in-the-card-overlay.md`).
+
+After a send from the box in this opening, the newest round - the message, the first mate's mark, its working words, its words so far as it writes and its reply line - shows above the field on the same surface; it is not a button and opens nothing, since the conversation stays in the window.
 
 ## On Windows
 

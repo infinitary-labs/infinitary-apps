@@ -1,8 +1,9 @@
+import { conversationOf } from "../session/tokenFile";
 import { sessionFilesIn } from "../storage/sessionReader";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskReference, TaskReferenceKind } from "../storage/taskReferenceStore";
-import { conversationOf, type TaskSession } from "../storage/taskSessionStore";
+import type { TaskSession } from "../storage/taskSessionStore";
 import type { TaskExportBundle } from "./taskExport";
 import type { TaskService } from "./taskService";
 import { splitReferences } from "./taskService";
@@ -114,6 +115,7 @@ export class TaskArchive {
       this.writer.links.deleteFor(id);
       this.writer.conversations.deleteFor(id);
       this.writer.references.deleteFor(id);
+      for (const taskId of this.writer.asks.releaseTask(id)) this.writer.touch(taskId);
       this.writer.store.delete(id);
       this.writer.pending.removed.add(id);
     });
@@ -132,6 +134,15 @@ export class TaskArchive {
       return this.writer.store.deleteAll();
     });
     return run();
+  }
+
+  /**
+   * The purge's end: messages sent since `purge`, while the first mate's
+   * conversation was still going. One the app answered itself, a /feedback,
+   * is closed and stays with the task it started.
+   */
+  purgeOpenAsks(): void {
+    this.writer.write(() => this.writer.asks.deleteOpen())();
   }
 
   /**

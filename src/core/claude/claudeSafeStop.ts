@@ -11,7 +11,8 @@ import { bareToolName } from "../storage/sessionReader";
  * A rolling Claude session's safe stop (`ModelSession.stopSafely`): the gate
  * refuses every call the client asks about from now on, the calls it already
  * began finish and the client records their results, and then the turn is
- * cut. With the client's hooks off (a staged skill turns them off), a call is
+ * cut. With the client's hooks off (a staged skill that declares hooks, or a
+ * tools plugin that could not be staged, turns them off), a call is
  * still waited for once the client begins it. A second ask joins the first.
  */
 export class ClaudeSafeStop {
@@ -36,6 +37,11 @@ export class ClaudeSafeStop {
           },
         }
       : {};
+
+  /** The session's own calls the client began that have no result yet. */
+  get running(): readonly RunningCall[] {
+    return [...this.executing.values()];
+  }
 
   /** A safe stop stands: the turn takes nothing more. */
   get stopping(): boolean {
@@ -119,7 +125,7 @@ export class ClaudeSafeStop {
   private check(): void {
     const stop = this.stop;
     if (!stop || stop.cut) return;
-    const calls = [...this.executing.values()];
+    const calls = this.running;
     if (calls.length > 0) {
       stop.options.waiting?.(calls);
       return;

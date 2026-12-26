@@ -2,10 +2,17 @@ import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "electron-vite";
 import type { Plugin } from "vite";
-import { buildFseventsdRestartHelper, buildLoadSupervisor } from "./scripts/build-load-supervisor";
+import { asciiSourcePlugin } from "./scripts/ascii-source";
+import {
+  buildFolderWatchHelper,
+  buildFseventsdRestartHelper,
+  buildLoadSupervisor,
+} from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
+import { minifyMainPlugin } from "./scripts/minify-main";
+import { pageBundleFencePlugin } from "./scripts/page-bundle-fence";
 import { contractChangeFiles } from "./src/core/connection/contractChanges";
 import { contractRevisionFiles } from "./src/core/prompts/contractVersion";
 import { PRODUCTION_CSP } from "./src/shared/csp";
@@ -95,6 +102,9 @@ export default defineConfig({
           // The process one file the files command copies is set aside in, so
           // its handle's close never drops the app's own locks (src/core/files/).
           setAsideProcess: resolve(__dirname, "src/core/files/setAsideProcess.ts"),
+          // The guard that wakes a server the system paused, which only a
+          // process outside it can (src/core/silence/).
+          silenceGuardProcess: resolve(__dirname, "src/core/silence/guardProcess.ts"),
         },
       },
     },
@@ -115,13 +125,17 @@ export default defineConfig({
         buildStart: () => {
           buildLoadSupervisor();
           buildFseventsdRestartHelper();
+          buildFolderWatchHelper();
         },
       },
       bundledPackagesPlugin(__dirname),
       frameLibPlugin(__dirname, resolve(__dirname, "out/frame-lib")),
+      asciiSourcePlugin(),
+      minifyMainPlugin(),
     ],
   },
   preload: {
+    plugins: [asciiSourcePlugin()],
     build: {
       outDir: "out/preload",
       // The preload runs sandboxed, where require() only resolves electron
@@ -153,12 +167,13 @@ export default defineConfig({
     },
     build: {
       outDir: "out/renderer",
-      // Keep the audio capture worklet a real emitted file rather than an
-      // inlined data: URL: audioWorklet.addModule() must load it from
-      // 'self', and a data: URL is blocked by the packaged renderer's
-      // script-src CSP (a verified gotcha).
-      assetsInlineLimit: (filePath: string) =>
-        filePath.includes("captureWorklet") ? false : undefined,
+      // Keep every asset a real emitted file, never an inlined data: URL:
+      // the packaged renderer's CSP refuses data: for scripts, fonts and
+      // fetches, so the audio capture worklet would not load and a typeface
+      // under Vite's 4 KiB default, such as a 2 KB JetBrains Mono subset,
+      // would fall back to another face. The dev server serves files, so
+      // only a built window shows this.
+      assetsInlineLimit: 0,
       rollupOptions: {
         input: resolve(__dirname, "src/renderer/index.html"),
       },
@@ -178,6 +193,14 @@ export default defineConfig({
         "@firstmate/contracts": resolve(__dirname, "src/shared/personal/contracts.ts"),
       },
     },
-    plugins: [react(), cspMetaPlugin()],
+    plugins: [
+      react(),
+      cspMetaPlugin(),
+      asciiSourcePlugin(),
+      pageBundleFencePlugin(__dirname, [
+        resolve(__dirname, "src/shared/ipc.ts"),
+        `${resolve(__dirname, "src/shared/channels")}/`,
+      ]),
+    ],
   },
 });

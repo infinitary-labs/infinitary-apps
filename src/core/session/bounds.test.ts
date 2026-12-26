@@ -76,6 +76,28 @@ describe("the watched bounds on the host's one clock", () => {
     ]);
   });
 
+  // INF-17886's approved part: a turn the client starts by itself is the first
+  // mate's own, so it is bounded as one, even when it begins before the last
+  // prompt's caller heard that prompt settle.
+  it("cuts a turn the client started by itself past the per-request bound, and nothing once it ended", async () => {
+    const { session, fake, ticks } = await watched();
+    fake.emit({ type: "continuation_started" });
+    ticks(4);
+    expect(fake.aborts).toEqual([]);
+    ticks(1);
+    expect(fake.aborts).toEqual([requestTimeoutErrorMessage(REQUEST_MS)]);
+    fake.emit({ type: "continuation_ended" });
+    ticks(30);
+    expect(fake.aborts).toHaveLength(1);
+
+    const prompting = session.prompt("hello");
+    fake.settle();
+    fake.emit({ type: "continuation_started" });
+    await prompting;
+    ticks(5);
+    expect(fake.aborts).toHaveLength(2);
+  });
+
   it("starts the per-inference clock over at each model request and at the last tool's end, and stops it while a tool runs", async () => {
     const { session, fake, ticks } = await watched({ requestTimeoutMs: REQUEST_MS });
     void session.prompt("hello");
@@ -127,6 +149,22 @@ describe("the watched bounds on the host's one clock", () => {
     expect(fake.aborts).toEqual([turnTimeoutErrorMessage(TURN_MS)]);
   });
 
+  // Fix C of the stuck turn's investigation: the cut names the command the turn waited on.
+  it("names the app command a turn waits on when the backstop cuts it, read at the cut", async () => {
+    let waiting = "infinitary-task-axi list";
+    const { session, fake, ticks } = await watched({
+      turnTimeoutMs: TURN_MS,
+      waitingOn: () => waiting,
+    });
+    void session.prompt("hello");
+    ticks(19);
+    waiting = "infinitary-app-axi change project-batch-control";
+    ticks(1);
+    expect(fake.aborts).toEqual([
+      "Turn timed out after 20 minutes waiting on the app command infinitary-app-axi change project-batch-control",
+    ]);
+  });
+
   it("watches nothing between prompts, and each prompt starts both clocks afresh", async () => {
     const { session, fake, ticks } = await watched();
     const first = session.prompt("hello");
@@ -166,6 +204,37 @@ describe("the watched bounds on the host's one clock", () => {
       requestTimeoutErrorMessage(REQUEST_MS),
       requestTimeoutErrorMessage(REQUEST_MS),
     ]);
+  });
+
+  it("bounds the reply afresh when the request bound ended only a summary written before the prompt was sent", async () => {
+    const { session, fake, ticks } = await watched();
+    const summaryCuts: string[] = [];
+    // A backend whose first cut ends only that summary: the turn goes on to send its prompt.
+    fake.cutSummary = (failure) => {
+      summaryCuts.push(failure);
+      return summaryCuts.length === 1;
+    };
+    void session.prompt("hello");
+    ticks(5);
+    expect(summaryCuts).toEqual([requestTimeoutErrorMessage(REQUEST_MS)]);
+    expect(fake.aborts).toEqual([]);
+    // The reply runs under a fresh request clock, cut at its own bound.
+    ticks(4);
+    expect(fake.aborts).toEqual([]);
+    ticks(1);
+    expect(fake.aborts).toEqual([requestTimeoutErrorMessage(REQUEST_MS)]);
+  });
+
+  it("keeps the whole-turn backstop counting from the prompt's start after a cut that ended only a summary", async () => {
+    const { session, fake, ticks } = await watched();
+    fake.cutSummary = () => true;
+    void session.prompt("hello");
+    ticks(5);
+    fake.emit({ type: "tool_start", taskId: "firstmate", callId: "c1", toolName: "tasks" });
+    ticks(14);
+    expect(fake.aborts).toEqual([]);
+    ticks(1);
+    expect(fake.aborts).toEqual([turnTimeoutErrorMessage(TURN_MS)]);
   });
 
   it("keeps only the bounds the spec asks for", async () => {

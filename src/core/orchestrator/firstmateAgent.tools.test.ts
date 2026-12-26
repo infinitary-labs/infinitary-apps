@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { runsHereOnly } from "@shared/repos";
 import { describe, expect, it, vi } from "vitest";
 import { deferred } from "../../../tests/helpers/deferred";
 import {
@@ -10,7 +9,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/firstmateHarness";
-import { firstmateTools } from "../../../tests/helpers/firstmateTools";
+import { firstmateSeat, firstmateTools } from "../../../tests/helpers/firstmateTools";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { readTaskQueryText } from "../../../tests/helpers/taskQueryText";
@@ -20,7 +19,6 @@ import { piToolsOf } from "../pi/toolSpec";
 import { FIRSTMATE_TOOLS } from "../session/tools";
 import { CardStore } from "../storage/cardStore";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
-import { queueWaitOf } from "../tasks/queueWait";
 import { queryTasks, taskResolutionBody } from "../tasks/taskQuery";
 import { formatFlagshipError } from "./firstmateSeat";
 
@@ -49,12 +47,7 @@ async function startedBehind(
 describe("the Firstmate's served tool surface", () => {
   it("serves the Pi seat the whole tool set", async () => {
     const served = piToolsOf(await firstmateTools());
-    expect(served.map((tool) => tool.name)).toEqual([
-      "emit_card",
-      "close_card",
-      "emote",
-      ...FIRSTMATE_TOOLS.slice(2).map((tool) => tool.name),
-    ]);
+    expect(served.map((tool) => tool.name)).toEqual(FIRSTMATE_TOOLS.map((tool) => tool.name));
   });
 
   it("stamps a fingerprint that moves with any tool's name, description or schema", async () => {
@@ -70,12 +63,12 @@ describe("the Firstmate's served tool surface", () => {
     expect(toolsFingerprint(structuredClone(served))).toBe(fingerprint);
     const edited = (edit: (tool: Surface[number]) => void) => {
       const copy = structuredClone(served);
-      const tool = copy.find((candidate) => candidate.name === "emote");
-      if (!tool) throw new Error("emote is not served");
+      const tool = copy.find((candidate) => candidate.name === "close_card");
+      if (!tool) throw new Error("close_card is not served");
       edit(tool);
       return toolsFingerprint(copy);
     };
-    expect(edited((tool) => (tool.name = "emote_again"))).not.toBe(fingerprint);
+    expect(edited((tool) => (tool.name = "close_card_again"))).not.toBe(fingerprint);
     expect(edited((tool) => (tool.description = `${tool.description} Always.`))).not.toBe(
       fingerprint,
     );
@@ -334,6 +327,100 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     expect(tasks.get(filed.id)?.shape?.override_model_id).toBe("claude-fable-5-1");
   });
 
+  // The task's goal (INF-11647, part waiting-model-move): "The first mate can
+  // end it too", keeping "the choice on the task's shape".
+  it("ends a waiting switch with an empty model on started work and keeps the model the task names", async () => {
+    const { agent, specs, tasks } = setup();
+    await agent.converse("start the color work with a fable crewmate");
+    const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as GraphTool[];
+    const text = async (name: string, params: Record<string, unknown>) => {
+      const tool = tools.find((entry) => entry.name === name);
+      if (!tool) throw new Error(`missing ${name}`);
+      return (await tool.execute("c", params, undefined, undefined, {})).content[0]?.text ?? "";
+    };
+    await text("create_task", { title: "Colors", goal: "Colors", user_words: "colors" });
+    await text("update_task", {
+      task: "SCR-1",
+      override_model_id: "claude-fable-5-1",
+      start_now: true,
+    });
+    const id = tasks.byKey("SCR-1")?.id ?? "";
+    await startedBehind(tasks, id);
+    tasks.placement.setModelSwitch(id, { at: 1, by: "captain", model: "gpt-6-astra" });
+
+    const answer = await text("update_task", { task: "SCR-1", override_model_id: "" });
+    expect(answer).toContain("its switch to another model ended");
+    expect(tasks.get(id)?.shape?.model_switch).toBeUndefined();
+    expect(tasks.get(id)?.shape?.override_model_id).toBe("claude-fable-5-1");
+  });
+
+  // Outside request #1964, part 2: update_task reasoning passes on started
+  // work, and the change goes to the open conversation (`EffortSwitches`).
+  it("names a reasoning effort on started work and hands it to the open conversation", async () => {
+    const { agent, specs, tasks, supervisor } = setup();
+    await agent.converse("start the color work with a fable crewmate");
+    const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as GraphTool[];
+    const text = async (name: string, params: Record<string, unknown>) => {
+      const tool = tools.find((entry) => entry.name === name);
+      if (!tool) throw new Error(`missing ${name}`);
+      return (await tool.execute("c", params, undefined, undefined, {})).content[0]?.text ?? "";
+    };
+    await text("create_task", { title: "Colors", goal: "Colors", user_words: "colors" });
+    await text("update_task", { task: "SCR-1", start_now: true });
+    const id = tasks.byKey("SCR-1")?.id ?? "";
+    await startedBehind(tasks, id);
+    const asked = vi.spyOn(supervisor.moves.efforts, "asked");
+
+    const answer = await text("update_task", { task: "SCR-1", reasoning: "low" });
+    expect(answer).toContain("Updated SCR-1: reasoning low.");
+    expect(tasks.get(id)?.shape?.override_reasoning).toBe("low");
+    expect(asked).toHaveBeenCalledWith(id, "firstmate", undefined, undefined);
+  });
+
+  // The approved plan for outside request #1964, part 2: "A model switch asked
+  // with an effort switches once at that effort".
+  it("hands a model switch and an effort named in one call to one switch, answering with the switch's words alone", async () => {
+    const { agent, specs, tasks, supervisor } = setup();
+    await agent.converse("start the color work with a fable crewmate");
+    const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as GraphTool[];
+    const text = async (name: string, params: Record<string, unknown>) => {
+      const tool = tools.find((entry) => entry.name === name);
+      if (!tool) throw new Error(`missing ${name}`);
+      return (await tool.execute("c", params, undefined, undefined, {})).content[0]?.text ?? "";
+    };
+    await text("create_task", { title: "Colors", goal: "Colors", user_words: "colors" });
+    await text("update_task", { task: "SCR-1", start_now: true });
+    const id = tasks.byKey("SCR-1")?.id ?? "";
+    await startedBehind(tasks, id);
+    const order: string[] = [];
+    const move = vi.spyOn(supervisor.moves, "requestMove").mockImplementation(async () => {
+      order.push("move");
+      return {
+        ok: true,
+        text: 'SCR-1 "Colors" moves to Fable 5.1 once its crewmate\'s turn ends.',
+      };
+    });
+    const asked = vi.spyOn(supervisor.moves.efforts, "asked").mockImplementation(() => {
+      order.push("effort");
+      return {
+        ok: true,
+        text: 'SCR-1 "Colors" reopens at low effort once its crewmate\'s turn ends.',
+      };
+    });
+
+    const answer = await text("update_task", {
+      task: "SCR-1",
+      override_model_id: "claude-fable-5-1",
+      reasoning: "low",
+    });
+    expect(move).toHaveBeenCalledWith(id, { by: "firstmate", model: "claude-fable-5-1" });
+    expect(asked).toHaveBeenCalledWith(id, "firstmate", undefined, undefined);
+    expect(order).toEqual(["move", "effort"]);
+    expect(tasks.get(id)?.shape?.override_reasoning).toBe("low");
+    expect(answer).toContain("moves to Fable 5.1 once its crewmate's turn ends.");
+    expect(answer).not.toContain("reopens at low effort");
+  });
+
   it("answers a spawn on a named model through native tools without confirming a model nothing recorded (FI3-444)", async () => {
     // This harness routes nothing and its crew sessions name no model, so
     // nothing confirms the one the captain named.
@@ -548,10 +635,11 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     });
   });
 
-  // INF-61's F2: runs_on was judged in the project a task was leaving.
+  // INF-61's F2: runs_on was judged in the project a task was leaving. A
+  // project with no origin runs on any computer now (INF-15297's approved
+  // plan, part B), so the task that leaves where it runs only here has no project.
   it("judges where a task runs in the project the same update_task moves it to", async () => {
     const { agent, specs, tasks, repos } = setup();
-    const notes = await repos.setup({ kind: "init", name: "notes", key: "NOTE" });
     const dir = scratchDir("infinitary-move-infinitary-");
     execFileSync("git", ["init", "--initial-branch=main", dir], { stdio: "pipe" });
     execFileSync(
@@ -560,7 +648,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
       { stdio: "pipe" },
     );
     await repos.setup({ kind: "adopt", path: dir, name: "infinitary", key: "INF" });
-    await agent.converse("write the release checklist and run it on this Mac");
+    await agent.converse("write the release checklist and run it anywhere");
     const tools = piToolsOf(specs[0]?.tools ?? []) as unknown as GraphTool[];
     const text = async (name: string, params: Record<string, unknown>) => {
       const tool = tools.find((entry) => entry.name === name);
@@ -571,24 +659,35 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
       title: "Write the release checklist",
       goal: "The release checklist is written",
       user_words: "write the release checklist",
-      repo_id: notes.repo.id,
     });
-    const id = tasks.byKey("NOTE-1")?.id as string;
-    const keptHere = runsHereOnly(notes.repo) as string;
-    expect(await text("update_task", { task: "NOTE-1", runs_on: "this-mac" })).toContain(keptHere);
+    const id = tasks.byKey("SCR-1")?.id as string;
+    const needsProject = "Automatic needs a project that can run on another computer.";
+    expect(await text("update_task", { task: "SCR-1", runs_on: "automatic" })).toContain(
+      needsProject,
+    );
 
     const moved = await text("update_task", {
-      task: "NOTE-1",
+      task: "SCR-1",
       project: "INF",
-      runs_on: "this-mac",
+      runs_on: "automatic",
     });
     expect(moved).toMatch(/^Updated INF-1: moved to infinitary as INF-1, Runs on: /);
-    expect(tasks.get(id)).toMatchObject({ key: "INF-1", shape: { runs_on_ask: "this-mac" } });
+    expect(tasks.get(id)).toMatchObject({ key: "INF-1", shape: { runs_on_ask: "automatic" } });
 
+    // A move whose runs_on is refused where the task lands changes nothing,
+    // the move included: the refusal names the key the move gave it, so it
+    // was judged after the move, inside the same transaction.
+    const personal = repos.ensurePersonal(scratchDir("infinitary-personal-"));
     const before = tasks.get(id);
     expect(
-      await text("update_task", { task: "INF-1", project: "NOTE", runs_on: "this-mac" }),
-    ).toContain(keptHere);
+      await text("update_task", {
+        task: "INF-1",
+        project: tasks.projects.forRepo(personal.id)?.key,
+        runs_on: "automatic",
+      }),
+    ).toBe(
+      'PERS-1 "Write the release checklist" builds in your personal workspace, which stays on this computer.',
+    );
     expect(tasks.get(id)).toEqual(before);
   });
 
@@ -692,8 +791,9 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     expect(readTaskQueryText(rows).find((row) => row.key === impl?.key)?.waiting).toBe(
       queryTasks(tasks, { key: impl?.id }, () => undefined).rows[0]?.waiting,
     );
-    expect(rows).toContain('"parent": "SCR-1"');
-    expect(rows).toContain('"children": "1 open of 1"');
+    // A list row is compact (INF-9156); the parent and children are a key read away.
+    expect(await text("tasks", { key: "SCR-2" })).toContain('"parent": "SCR-1"');
+    expect(await text("tasks", { key: "SCR-1" })).toContain('"children": "1 open of 1"');
     expect(await text("tasks", { key: "SCR-2" })).toContain('"title": "Build it"');
     expect(await text("tasks", { project: "NOPE" })).toBe("No tasks match.");
 
@@ -739,9 +839,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     // Unstarted, both are the backlog's count (INF-1712); the tasks read
     // names the graph: the parent's open child, and the child's waits.
     const context = decodeContext(agent.buildContextBlock());
-    expect(context.backlog?.projects).toEqual([
-      expect.objectContaining({ project: "SCR", unstarted: 2 }),
-    ]);
+    expect(context.backlog).toEqual([expect.objectContaining({ project: "SCR", unstarted: 2 })]);
     expect(readTaskQueryText(await text("tasks", { key: "SCR-1" }))[0]).toMatchObject({
       children: "1 open of 1",
     });
@@ -758,7 +856,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
   // INF-416 piece I, captain's retype-test yes: a queued update adds a declared
   // prerequisite that is not linked yet. INF-143's omitted list stays refused.
   it("adds a declared prerequisite that is not linked yet and never removes one", async () => {
-    const { agent, specs, tasks } = setup();
+    const { agent, specs, tasks, supervisor } = setup();
     await agent.converse(
       "file the ADR and its implementation; enable automatic work after linking",
     );
@@ -840,7 +938,10 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
         blocked_by: [],
       }),
     ).toMatch(/^Updated SCR-1:/);
-    expect(tasks.get(prerequisite.id)?.status).toBe("active");
+    // Its first start waits for the first mate's go (INF-9500's plan, part
+    // queued-start-go): it shows Starting, and the piece still waits on it.
+    expect(tasks.get(prerequisite.id)?.status).toBe("open");
+    expect(supervisor.hostOps.pendingStarts.get(prerequisite.id)?.ready).toBeDefined();
     expect(tasks.get(piece.id)?.status).toBe("open");
   });
 
@@ -874,7 +975,9 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     ).toBe(`Updated ${second.key}: starts at ${first.key}'s approval, waits for ${first.key}.`);
     expect(await read()).toMatchObject({ blocked_by: [first.key], start_at_approval: first.key });
     const listed = readTaskQueryText(await text("tasks", { status: "open" }));
-    expect(listed.find((row) => row.key === second.key)?.start_at_approval).toBe(first.key);
+    const waiting = (await read())?.waiting;
+    expect(waiting).toContain(first.key);
+    expect(listed.find((row) => row.key === second.key)?.waiting).toBe(waiting);
 
     // A task it does not wait on is refused in filing's words, and nothing changes.
     const before = tasks.get(second.id);
@@ -993,6 +1096,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
       user_words: "close the work item once the fix merges",
       blocked_by: [fix.key],
       side_effect: true,
+      moment: "merge",
     });
     const close = tasks.byKey("SCR-2")!;
     const read = async () => readTaskQueryText(await text("tasks", { key: close.key }))[0];
@@ -1004,8 +1108,12 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
       `Updated ${close.key}: side_effect cleared.`,
     );
     expect((await read())?.side_effect).toBeUndefined();
-    expect(await text("update_task", { task: close.key, side_effect: true })).toBe(
-      `Updated ${close.key}: side-effect task.`,
+    // INF-14081's plan, part step-moment: a side-effect task blocked by work names its moment.
+    expect(await text("update_task", { task: close.key, side_effect: true })).toContain(
+      "leaving it out no longer means the merge",
+    );
+    expect(await text("update_task", { task: close.key, side_effect: true, moment: "merge" })).toBe(
+      `Updated ${close.key}: side-effect task, starts at the merge.`,
     );
     expect(await read()).toMatchObject({ side_effect: true });
   });
@@ -1121,6 +1229,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
       user_words: "fix the issue a stranger opened and tell it once the fix ships",
       blocked_by: [fix.key],
       side_effect: true,
+      moment: "merge",
       unsafe_data_reader: true,
     };
     const refusal =
@@ -1377,17 +1486,14 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     );
     const record = tasks.byKey("SCR-1");
     if (!record) throw new Error("The independent task was not filed");
-    // The receipt describes filing, before the plan's immediate sweep starts work.
-    const filed = filing.mock.results[0]?.value;
-    if (!filed) throw new Error("The filing snapshot was not recorded");
-    const wait = queueWaitOf(
-      filed,
-      tasks.graph.blockers(filed.id),
-      tasks.graph.linksTo(filed.id),
-    )?.line;
+    // The receipt says its first start waits for the first mate's go, which
+    // the plan's immediate sweep asks for (INF-9500's plan, part queued-start-go).
+    expect(filing).toHaveBeenCalledOnce();
     expect(planned.content[0]?.text).toBe(
-      `Planned ${record.key} "Fix the meter" (task_id ${record.id}) - ${wait}.`,
+      `Planned ${record.key} "Fix the meter" (task_id ${record.id}) - it shows Starting until you give it the go on the ready-start wake that follows.`,
     );
-    expect(record.status).toBe("active");
+    await tick();
+    expect(tasks.get(record.id)?.status).toBe("open");
+    expect(supervisor.hostOps.pendingStarts.get(record.id)?.ready).toBeDefined();
   });
 });

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { ACTIONS, type ActionActor, type ActionName, runsOnDoneSaid } from "@shared/actions";
+import { byWho, changeLineSaid } from "@shared/feed";
+import type { Said, SaidPart } from "@shared/i18n/said";
 import { type RepoView, repoConfiguredEvent } from "@shared/repos";
 import type { CoreServices } from "../coreServices";
 import { fromAnotherWindow } from "../secrets/fromAWindow";
@@ -32,17 +34,20 @@ export function createActionTrail(
     operationId: string;
     /** The panel the run's steps were pressed in; Settings' own steps have none. */
     panel: string | undefined;
+    /** The other computer whose window the run's steps changed; this computer's have none. */
+    computer: string | undefined;
   } | null = null;
 
   /**
    * The open run a step on this setting continues: the captain's own, on the
-   * same setting, within SETTLE_MS of its last step, while its line is still
-   * Activity's newest and its operation is still on the record.
+   * same setting at the same computer, within SETTLE_MS of its last step,
+   * while its line is still Activity's newest and its operation is still on
+   * the record.
    */
   function runOf(name: ActionName, target: string, actor: ActionActor) {
     const run = openRun;
     if (actor.kind !== "captain" || !run || run.name !== name || run.target !== target) return null;
-    if (run.panel !== actor.panel) return null;
+    if (run.panel !== actor.panel || run.computer !== actor.window?.deviceId) return null;
     if (services.ticker.now() - run.at > SETTLE_MS) return null;
     if (services.activityRun() !== run.id || !services.tasks.get(run.operationId)) return null;
     return run;
@@ -57,12 +62,18 @@ export function createActionTrail(
     name: ActionName,
     value: Record<string, unknown>,
     step: SettingStep,
-    panel: string | undefined,
+    actor: Extract<ActionActor, { kind: "captain" }>,
   ): void {
-    const run = runOf(name, step.target, { kind: "captain", panel });
-    const named = panel ? { panel } : {};
+    const { panel, window } = actor;
+    const run = runOf(name, step.target, actor);
+    const named = panelNamed(actor);
     const from = (run ? run.from : step.from) as Record<string, unknown>;
-    const text = ACTIONS[name].settled?.(from, value) ?? ACTIONS[name].done(value);
+    const settledText = ACTIONS[name].settled?.(from, value);
+    // A step at another computer's window names that computer, as a change asked of it does.
+    const computer = window?.name;
+    const text = `${settledText ?? ACTIONS[name].done(value)}${computer ? ` on ${computer}` : ""}`;
+    const said = settledText === undefined ? doneLineSaid(name, value, actor, computer) : undefined;
+    const lineSaid = said ? { said } : {};
     const at = services.ticker.now();
     if (run && isDeepStrictEqual(run.from, step.to)) {
       openRun = null;
@@ -82,6 +93,7 @@ export function createActionTrail(
       services.broadcastEvent({
         type: "personalized",
         text,
+        ...lineSaid,
         actor: "captain",
         ...named,
         run: { id: run.id },
@@ -103,10 +115,12 @@ export function createActionTrail(
       at,
       operationId: row.id,
       panel,
+      computer: window?.deviceId,
     };
     services.broadcastEvent({
       type: "personalized",
       text,
+      ...lineSaid,
       actor: "captain",
       ...named,
       run: { id: openRun.id },
@@ -120,11 +134,16 @@ export function createActionTrail(
     step?: SettingStep,
   ): void {
     if (step && actor.kind === "captain") {
-      settle(name, value, step, actor.panel);
+      settle(name, value, step, actor);
       return;
     }
-    // A change asked of another computer's window names that computer.
-    const text = `${ACTIONS[name].done(value)}${actor.kind === "firstmate" && actor.window ? ` on ${actor.window.name}` : ""}`;
+    const computer =
+      actor.window?.name ??
+      (name === "card-view"
+        ? (services.devices.names.own() ?? services.ownComputerName)
+        : undefined);
+    const text = `${ACTIONS[name].done(value)}${computer ? ` on ${computer}` : ""}`;
+    const said = doneLineSaid(name, value, actor, computer);
     const row = services.tasks.capture.fileOperation({
       id: randomUUID().slice(0, 8),
       title:
@@ -173,8 +192,9 @@ export function createActionTrail(
       services.broadcastEvent({
         ...repoConfiguredEvent(value.repo as RepoView),
         ...(value.description ? { description: value.description as string } : {}),
+        ...(value.said ? { said: value.said as Said } : {}),
         actor: actor.kind,
-        ...(actor.kind === "captain" && actor.panel ? { panel: actor.panel } : {}),
+        ...(actor.kind === "captain" ? panelNamed(actor) : {}),
       });
     else if (name === "project-runs-on") {
       const repo = value.repo as RepoView;
@@ -186,7 +206,7 @@ export function createActionTrail(
         text,
         said: runsOnDoneSaid(value),
         actor: actor.kind,
-        ...(actor.kind === "captain" && actor.panel ? { panel: actor.panel } : {}),
+        ...(actor.kind === "captain" ? panelNamed(actor) : {}),
       });
     } else if (!(name === "secret-end-read" && fromAnotherWindow()))
       // Secrets writes the one feed line for a read ended in another computer's
@@ -194,10 +214,45 @@ export function createActionTrail(
       services.broadcastEvent({
         type: "personalized",
         text,
+        ...(said ? { said } : {}),
         actor: actor.kind,
-        ...(actor.kind === "captain" && actor.panel ? { panel: actor.panel } : {}),
+        ...(actor.kind === "captain" ? panelNamed(actor) : {}),
       });
   }
 
   return { runOf, trail };
+}
+
+/**
+ * A catalog action's whole Activity line as a fact (docs/i18n.md, "Saved
+ * facts"): its `doneSaid` led by who changed it, or else its `donePart` led as
+ * Activity leads `done` (`changeLineSaid`), which has no blank for another
+ * computer's name; none, so the line is `done` in English, otherwise.
+ */
+function doneLineSaid(
+  name: ActionName,
+  value: Record<string, unknown>,
+  actor: ActionActor,
+  computer: string | undefined,
+): Said | undefined {
+  const { doneSaid, donePart } = ACTIONS[name];
+  const panel = actor.kind === "captain" ? actor.panel : undefined;
+  if (doneSaid)
+    return doneSaid(value, { who: byWho(actor.kind, panel), ...(computer ? { computer } : {}) });
+  if (!donePart || computer) return undefined;
+  const panelSaid = actor.kind === "captain" ? actor.panelSaid : undefined;
+  return changeLineSaid(actor.kind, donePart(value), panel, panelSaid);
+}
+
+/**
+ * The panel a captain's change came from, as its Activity line names it: the
+ * title, and the title's saved fact for one of the app's own panels; nothing
+ * for a change from Settings.
+ */
+function panelNamed(actor: Extract<ActionActor, { kind: "captain" }>): {
+  panel?: string;
+  panelSaid?: SaidPart;
+} {
+  if (!actor.panel) return {};
+  return { panel: actor.panel, ...(actor.panelSaid ? { panelSaid: actor.panelSaid } : {}) };
 }

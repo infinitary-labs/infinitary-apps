@@ -1,7 +1,10 @@
 import type { AttachmentRef, SentFile } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { KeptValidationInput } from "@shared/liveValidation";
+import type { Slot } from "@shared/modelSlots";
+import type { SpentHold } from "@shared/modelSwitch";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
+import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
@@ -14,6 +17,7 @@ import type { FoldToTell } from "./crewFolds";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewTurn } from "./crewTurn";
 import type { WakeWithdrawn } from "./reportWakes";
+import type { ReviewRead } from "./reviewHandoff";
 import type { ModelWaitCause } from "./taskMoves";
 
 /**
@@ -64,9 +68,14 @@ export type LaneHold =
   | { kind: "move-cancel" }
   | { kind: "hand-over" }
   | { kind: "model"; cause: ModelWaitCause }
-  | { kind: "account"; model?: string }
+  | { kind: "account"; model?: string; limit?: string }
   | { kind: "update" }
-  | { kind: "out-of-reach" };
+  /** Its computer, or that computer's catching up with the builder a review reads (`ReviewReads.awaitsBuilder`). */
+  | { kind: "out-of-reach" }
+  /** Its computer waits for its person's yes (docs/managed-policy.md, "A yes on this computer"). */
+  | { kind: "local-yes"; computer: string }
+  /** Its computer's own work hours ended and no computer inside its hours can take it (`WorkShape.hours_watch`). */
+  | { kind: "hours"; computer: string };
 
 /** Who issued a steer, how it arrived, and the decision behind it (R2 capture). */
 export type SteerSource = {
@@ -91,6 +100,8 @@ export type SteerSource = {
   filesBlock?: string;
   /** The text files the captain sent with it, by name and size, which its timeline event names. */
   files?: readonly SentFile[];
+  /** A review handoff's typed facts, which its timeline event keeps for the record's sentence. */
+  handoff?: SteerEventData["handoff"];
   /** The captain's messages a first mate steer names, accepted on the task as its row is recorded (`TaskCapture.acceptAsks`). */
   named?: {
     asks: readonly string[];
@@ -114,6 +125,15 @@ export const SUPERVISOR_STEER: SteerSource = {
  */
 export const QUIT_SETTLE_MS = 2_000;
 
+/**
+ * How long the retention purge waits for the sessions it let go of to close
+ * before it removes their tasks' folders (`removePurgedFolders`): a session
+ * closes once its client has exited and its record's last copy has landed.
+ * A slower session's folder goes once it closes, so the person's press
+ * waits no longer than this.
+ */
+export const PURGE_SETTLE_MS = 10_000;
+
 /** What placement reads of a task, or of one about to exist (docs/helper.md, "Runs on"). */
 export type PlacementRecord = {
   branch?: string;
@@ -131,13 +151,19 @@ export type PlacementRecord = {
 };
 
 export type InterruptSource = {
-  actor: "firstmate" | "captain";
+  /** The crewmate's only interrupt is a review's stop of the change it reads (`HostOps.crewStop`). */
+  actor: "firstmate" | "captain" | "crewmate";
   via: InterruptEventData["via"];
   decision: string | null;
   /** The panel the captain moved it from, by its title (a panel's Drop task on started work). */
   panel?: string;
   /** The stop is part of a move back to the backlog (INF-2062), not a Stop of its own. */
   backlog?: true;
+  /**
+   * The stop is the record's Switch now (`TaskMoves.switchModel`): the work
+   * carries on on the new model, so a kept merge approval stays.
+   */
+  switching?: true;
 };
 
 /**
@@ -151,16 +177,55 @@ export type InterruptSource = {
 export type MoveAsk = {
   by: "captain" | "firstmate";
   model?: string;
+  /** A Difficulty level whose app pick it takes (docs/task-record.md, "Switching a started task to another model"). */
+  level?: Slot;
   from?: string;
   offered?: string;
+  /**
+   * An account switch handed it on (`switchTaskAccount`), not a move asked
+   * for this task: a crash hold stays (`InboxStore.movedProvider`).
+   */
+  keepCrashHold?: true;
+  /**
+   * Carry the task on at its own level where it runs (docs/task-record.md,
+   * "Carrying on at the same level"): another account serving its model
+   * with room first, else its own shape routed again, refused when that
+   * serves below the level its newest routing row served. Names no model or
+   * level of its own.
+   */
+  carryOn?: true;
+  /** The spent allowance that held the task as a carry-on was asked, which the move's lines name. */
+  ranOut?: SpentHold;
 };
 
 export type MoveTarget = {
   model: { provider: string; id: string };
   accountId?: string;
   thinkingLevel: NonNullable<CrewmateSpec["thinkingLevel"]>;
+  /** One offered rung lower for Quick care, as a reopen asks it (`reopenedOn`). */
+  quick?: true;
   providerName: string;
+  /** Open a new conversation instead of resuming the prior session token. */
+  fresh?: true;
 };
+
+/** Whether the running turn leaves its task as it was: a quiet look, or a priority notice alone. */
+export function isQuietTurn(task: Pick<TaskRuntime, "quietLook" | "priorityTurn">): boolean {
+  return task.quietLook !== undefined || task.priorityTurn === true;
+}
+
+/**
+ * Runs `work` in the words the task's open conversation names the app's
+ * tools in (`TaskRuntime.appToolWords`): tools when it has none. Every path
+ * that serves a crewmate text sets them, so a call that began in another
+ * conversation's words never carries them over.
+ */
+export function inTaskWords<T>(
+  task: Pick<TaskRuntime, "appToolWords"> | undefined,
+  work: () => T,
+): T {
+  return withAppToolWords(task?.appToolWords ?? "tools", work);
+}
 
 export type TaskRuntime = {
   id: string;
@@ -170,22 +235,27 @@ export type TaskRuntime = {
   crewmate: string;
   /** The backend serving the open conversation, a fact the runbook selectors read. */
   backend?: string;
+  /**
+   * How the open conversation's served text names the app's tools: as task
+   * commands where its runtime's switch served them, otherwise as tools
+   * (docs/axi-commands.md, "The switch"). Its wakes render in the same words.
+   */
+  appToolWords?: AppToolWordsMode;
   workspace?: TaskWorkspace;
   session?: ModelSession;
   /** Why the current conversation opened, including ids minted on its first turn. */
   conversationBegan?: string;
+  /**
+   * The model, effort and account the open conversation asked for, which a
+   * rest keeps as the builder's level (INF-10951 part 2, `repairLane.ts`).
+   */
+  openedAt?: import("./repairLane").ConversationLevel;
   unsubscribe?: () => Promise<void>;
   clientJobs?: number;
   /** When the client's background work last went from none to some: the job bound's clock. */
   clientJobsSince?: number;
   /** The longest-running job of that work, when its runner names it (a computer's Pi shell). */
   clientJob?: BackgroundJobName;
-  /**
-   * The background tasks this Mac's Claude client runs for the crewmate, by
-   * id, each with what the model said it is and when it was first seen: the
-   * ones a client end, or the quit, cuts off (`follow`, `disposeAll`).
-   */
-  clientTasks: Map<string, { description: string; since: number }>;
   currentTurnText: string;
   /** The last completed turn's text - the report shown on the task card. */
   lastCompleteText: string;
@@ -197,6 +267,11 @@ export type TaskRuntime = {
   explicitSummary?: string;
   /** What `explicitReport` declared about whose turn follows it (FI3-435). */
   explicitDeclared?: ReportDeclaration;
+  /**
+   * The review verdict its crewmate knew at its newest report call (`Reviews.verdictHeard`): each
+   * call sets it, and it is read only for a turn that made one, so no turn has to clear it.
+   */
+  explicitHeard?: number;
   /**
    * The relay this turn already woke the first mate for, when its report
    * was made (INF-3926's finding 2): the request, the report it rode, when,
@@ -217,6 +292,16 @@ export type TaskRuntime = {
    * restart forgets it until the next report.
    */
   committed?: CommittedVersion;
+  /**
+   * Its newest report said its work still runs (`workStillRuns`): it named
+   * a check-back, or it was a turn's closing text while a row 3 witness
+   * moved (`ReportSorting.noteWorkRuns`). Set when a report call counts,
+   * before any relay wakes the first mate, and again at the turn's end, so
+   * the crew status names a Careful review owed at `committed` as not due
+   * until a report without either, as row 0e reads it (INF-11989). Kept in
+   * memory only, like `committed`.
+   */
+  workRuns?: boolean;
   /** The typed review this turn's report recorded (INF-1875): a reviewer's verdict, read at the turn's end. */
   turnReview?: Extract<KeptValidationInput, { kind: "review" }>;
   /** The phase owner carries input from preparation through its one exit. */
@@ -290,6 +375,8 @@ export type TaskRuntime = {
    * (`CrewSteer.readInput`), oldest first.
    */
   handedInputs?: HandedInput[];
+  /** The lane rows of this turn's inputs its session said it read (`CrewSteer.readInput`). */
+  heardRows?: Set<number>;
   /** How many prompts its session was handed (`CrewSteer.handPrompt`). */
   handedTurns?: number;
   /**
@@ -305,6 +392,26 @@ export type TaskRuntime = {
    */
   requestSince?: number;
   /**
+   * When this runtime last heard a model request of the task begin, by this
+   * computer's clock, kept across turns: the usage ledger stamps each
+   * request it records with it (`request_started_at`), since the prompt
+   * cache's hour counts from a request's start (docs/report-sort.md, "The
+   * quiet look"). A conversation on another computer begins its requests
+   * there, and this home hears each one as its event arrives.
+   */
+  lastRequestStartedAt?: number;
+  /**
+   * The running turn is a quiet look (`quietLook.ts`): the lane row that
+   * started it, which the ledger marks its requests with. Cleared when the
+   * turn ends, or when a report or another row makes it an ordinary turn.
+   */
+  quietLook?: number;
+  /**
+   * The running turn reads only a priority notice (`priorityNotice.ts`), so
+   * it leaves the task as it was, as a look does. Cleared as `quietLook` is.
+   */
+  priorityTurn?: true;
+  /**
    * The turns in a row an interrupt ended after their quiet check, until
    * the crewmate is at work again: the next quiet wake names them.
    */
@@ -315,10 +422,42 @@ export type TaskRuntime = {
    * current set. Kept in memory, so a restart of this app sends them once.
    */
   directions?: HeldDirections;
+  /**
+   * The review assignment and the pending-requests snapshot this conversation holds, held the same
+   * way: a turn sends each again only when it changed, or the conversation never read it, started
+   * over or folded (issue #703: every retry re-added both).
+   */
+  heldAssignment?: HeldDirections;
+  heldPending?: HeldDirections;
+  /**
+   * The paragraph naming the captain's computers this conversation holds,
+   * held the same way (`computersNoteFor`): a turn sends it again whole only
+   * when the list changed, or the conversation never read it, started over
+   * or folded.
+   */
+  heldComputers?: HeldDirections;
+  /** The captain's time zone line this conversation holds, held the same way (`timeZoneNoteFor`). */
+  heldTimeZone?: HeldDirections;
+  /** What its open conversation's newest crew request went at under Persistent (`timeBudgetNoteFor`). */
+  persistentSent?: "persistent" | "max";
+  /** Its open conversation's shell has the files command, which that paragraph names (`crewmateCopiesFiles`). */
+  copiesFiles?: boolean;
+  /**
+   * What a reviewer conversation read of its assignment, held the same way
+   * (INF-11899's plan, part b): once its session read it, a later turn of the
+   * same conversation is served only what changed since (`renderReviewHandoff`).
+   * A conversation that started over, folded or was compacted holds none.
+   */
+  heldReview?: HeldDirections & { review: ReviewRead };
   /** A fold of this conversation its next input still tells (`crewFolds.ts`). */
   fold?: FoldToTell;
   /** The fold line steered into the running turn, which a turn's end never hands back as guidance. */
   foldSteer?: string;
+  /**
+   * A fold line went into the running turn after a fold Pi retries, and the
+   * crewmate has made no tool call since (`CrewSessions.hearFold`).
+   */
+  retryFoldSteered?: true;
   /**
    * The conversation a turn was last handed to: on a computer that cannot
    * say it folded, every later turn of it names a fold as possible.
@@ -347,11 +486,23 @@ export type TaskRuntime = {
   servedAssignment?: string;
   /** `lastTurnError` is the model refusing the conversation, as the backend typed it. */
   lastTurnRefused?: { category?: string };
-  /** `lastTurnError` is a Claude Code policy that turned permission bypass off, as the backend typed it. */
+  /** The server's reason beside `lastTurnError`, consumed with it (`turn_failed`'s `serverReason`). */
+  lastTurnServerReason?: string;
+  /** `lastTurnError` is a Claude Code policy that left the client in neither permission bypass nor auto mode, as the backend typed it. */
   lastTurnBypassWithheld?: true;
   /**
+   * The crew's approval, mode and review rules as JSON, that the open
+   * conversation's instructions and client were started under
+   * (`approvalLeftOut`); unset before one opens or where none is set.
+   */
+  openedApproval?: string;
+  /** `lastTurnError` is the stop or crash of the computer that ran the turn (`turn_failed`'s `cut`). */
+  lastTurnCut?: true;
+  /** Beside `lastTurnCut`: that computer ended without its stop (`turn_failed`'s `unexpected`). */
+  lastTurnUnexpected?: true;
+  /**
    * This conversation is the one fresh conversation a context-limit failure
-   * opened (`CrewTurns.recoverContext`), and no turn in it has ended clean
+   * opened (`CrewRenewals.recoverContext`), and no turn in it has ended clean
    * yet: a second context-limit failure is not recovered at once.
    */
   contextRecovered?: true;

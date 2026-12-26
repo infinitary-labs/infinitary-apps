@@ -111,7 +111,7 @@ const keptAncestry = new KeptAncestry(ANCESTRY_ANSWERS_KEPT);
  * `.git` folder. A folder whose `.git` is a file, a linked worktree or a
  * submodule, reads as not known complete.
  */
-function completeHistory(repoDir: string): boolean {
+export function completeHistory(repoDir: string): boolean {
   const gitDir = join(repoDir, ".git");
   try {
     return statSync(gitDir).isDirectory() && !existsSync(join(gitDir, "shallow"));
@@ -150,6 +150,35 @@ export async function holds(
       return false;
     },
   );
+}
+
+/**
+ * Which of `tips` hold `commit` in their history, a tip holding itself, from
+ * one `git rev-list --ancestry-path` over them all instead of a
+ * `merge-base --is-ancestor` for each: a look that met a new merge or tag
+ * asked git once per tag, thousands of processes at a start (INF-15439).
+ * Undefined when the folder's history is not complete, where a missing
+ * parent hides a path, or when git fails: then only `holds` answers. Every
+ * commit must be one the folder holds.
+ */
+export async function tipsHolding(
+  repoDir: string,
+  commit: string,
+  tips: readonly string[],
+): Promise<Set<string> | undefined> {
+  if (!completeHistory(repoDir)) return undefined;
+  const others = [...new Set(tips)].filter((tip) => tip !== commit);
+  const held = new Set(tips.filter((tip) => tip === commit));
+  if (others.length === 0) return held;
+  // Read from stdin: a project with thousands of tags would pass the argument limit.
+  const listed = await git(repoDir, ["rev-list", "--ancestry-path", "--stdin"], {
+    input: `${[...others, `^${commit}`].join("\n")}\n`,
+    env: NO_LAZY_FETCH,
+  }).catch(() => undefined);
+  if (listed === undefined) return undefined;
+  const descendants = new Set(listed.split("\n"));
+  for (const tip of others) if (descendants.has(tip)) held.add(tip);
+  return held;
 }
 
 /**

@@ -1,5 +1,4 @@
 ---
-source: 7cf9b3d72c425e5a
 title: Der Browser der Crew
 description: Ein Crewmitglied kann für seine Aufgabe Websites in einem eigenen Browser öffnen. Sieh ihm zu, übernimm die Steuerung, wenn eine Seite dich braucht, und entscheide, welche deiner Anmeldungen spätere Aufgaben nutzen dürfen.
 ---
@@ -9,6 +8,10 @@ Er öffnet Websites und Seiten, die dein Projekt bereitstellt, liest sie, klickt
 Du kannst ihm bei der Arbeit zusehen, die Steuerung übernehmen, wenn eine Seite einen Menschen braucht, und sie wieder zurückgeben.
 Ein Kauf, eine Buchung oder alles andere, das dich bindet, bleibt immer deine Sache.
 
+Wenn Ihre Organisation Aufgabenbrowser auf dem Hauptcomputer oder auf dem Computer deaktiviert, auf dem die Aufgabe läuft, hat die Aufgabe keinen Browser-Tab. Ein geöffneter Aufgabenbrowser wird geschlossen. Links und Anmeldungen, die Sie öffnen, nutzen weiterhin Ihren Standardbrowser. Gespeicherte Website-Anmeldungen und private Websites können Sie weiterhin in den Einstellungen entfernen.
+
+Ist der Arbeitscomputer nicht verbunden, wenn der Heimcomputer die Aufgabenbrowser ausschaltet, gilt dort bis zur nächsten Verbindung die zuletzt empfangene Richtlinie.
+
 <img class="picture-dark" src="/pictures/browser-dark.webp" alt="Die Karte einer Aufgabe auf ihrem Tab „Browser“, während du die Steuerung hast: „Steuerung zurückgeben“ steht am Anfang der Adressleiste über einer ausgedachten Vereinsseite, die Zeile darunter sagt, dass das Crewmitglied die Seite nicht sieht. Daneben bittet die Entscheidungskarte des Crewmitglieds dich, dich auf der Seite des Vereins anzumelden." width="1272" height="636" />
 <img class="picture-light" src="/pictures/browser-light.webp" alt="Die Karte einer Aufgabe auf ihrem Tab „Browser“, während du die Steuerung hast: „Steuerung zurückgeben“ steht am Anfang der Adressleiste über einer ausgedachten Vereinsseite, die Zeile darunter sagt, dass das Crewmitglied die Seite nicht sieht. Daneben bittet die Entscheidungskarte des Crewmitglieds dich, dich auf der Seite des Vereins anzumelden." width="1272" height="636" />
 
@@ -17,7 +20,13 @@ Ein Kauf, eine Buchung oder alles andere, das dich bindet, bleibt immer deine Sa
 Der Browser läuft auf dem Computer, auf dem die Aufgabe läuft, und gehört genau zu dieser einen Aufgabe.
 Er startet leer und bei nichts angemeldet und ist von deinem eigenen Browser getrennt, sodass er nie die Anmeldungen, den Verlauf oder die gespeicherten Passwörter deines eigenen Browsers nutzt.
 Ist auf diesem Computer Google Chrome oder Microsoft Edge installiert, läuft der Browser der Aufgabe darin, auf dieselbe Weise getrennt; sonst nutzt er den von Infinitary.
-Nichts, was eine Seite verlangt, öffnet sich in deinem eigenen Browser oder in einer anderen App.
+Google lehnt die Anmeldung in einem Browser ab, der in eine App eingebaut ist; für eine Google-Anmeldung im Browser einer Aufgabe braucht dieser Computer daher Google Chrome, und ohne Chrome sagt das die Zeile unter dem Adressfeld.
+Auf einem Computer, den deine Organisation verwaltet, kann ihr Administrator Chrome oder Edge vorschreiben: Dann startet jeder Browser mit einem frischen Profil unter der Browserrichtlinie der Organisation, und ist keiner nutzbar, öffnet sich der Browser nicht, und das Crewmitglied und der Browser-Tab sagen, warum.
+Sein Fenster bleibt minimiert, und die Bilder, die das Crewmitglied von der Seite macht, holen es nie auf deinen Bildschirm.
+Es kann kurz erscheinen, wenn eine Website eine zweite Seite öffnet, und unter Linux auch, wenn der Browser startet.
+Nichts, was eine Seite verlangt, öffnet sich von selbst in deinem eigenen Browser oder in einer anderen App.
+Eine Anmeldung, die eine App auf deinem Computer erreichen will, etwa einen Authenticator, wird abgelehnt, solange das Crewmitglied steuert.
+Wenn du die Steuerung hast, fragt dich zuerst die Zeile über der Seite, oder sie sagt, dass die Seite eine andere App öffnen wollte.
 
 Der Browser eines Crewmitglieds darf Folgendes öffnen:
 
@@ -30,7 +39,19 @@ Eine Website, die einen Passkey verlangt, erfährt, dass es keinen gibt, und bie
 Braucht eine Seite eine Anmeldung, einen Code oder eine Zahlung, fragt das Crewmitglied dich ([weiter unten](#when-a-page-needs-you)).
 
 Der Browser stoppt, wenn das Crewmitglied ihn schließt, wenn du **Browser stoppen** drückst, wenn seine Aufgabe geschlossen wird, nach 30 Minuten ohne Nutzung, solange niemand zusieht, oder wenn Infinitary beendet wird.
-Ein Computer führt höchstens vier Aufgabenbrowser gleichzeitig aus.
+Jeder Computer führt so viele Aufgabenbrowser gleichzeitig aus, wie sein Arbeitsspeicher zulässt: einen pro 4 GB, höchstens einen pro Prozessor und nie mehr als 16.
+Ein Computer mit 16 GB führt vier aus, einer mit 8 GB zwei.
+
+## Wie es Seiten findet {#how-it-finds-pages}
+
+Ein Crewmitglied findet Seiten im Web mit einem Suchwerkzeug, nicht mit seinem Browser, sodass seine Suchen nie ein Browserfenster öffnen und keine Prüfung einer Suchmaschine, ob ein Mensch da ist, es aufhält.
+Es sucht mit den Quellen, die du unter **Websuche** in Einstellungen → **Intelligenz** erlaubst: mit der Suche seines eigenen Tarifs, wenn diese Quelle erlaubt ist, sonst mit der ersten erlaubten Quelle der Liste ([Websuche](/de/subscriptions-and-quota/#web-search)).
+Crewmitglieder auf Antigravity suchen mit ihrem eigenen Suchwerkzeug.
+Sie öffnen den Browser nur, um eine Seite zu benutzen, etwa um sich anzumelden, zu klicken oder ein Formular auszufüllen.
+Ist jede Quelle ausgeschaltet, hat ein Crewmitglied kein Suchwerkzeug: Es sucht weiter im Browser und versucht eine andere Suchmaschine, wenn eine fragt, ob es ein Mensch ist.
+Antwortet keine Suchmaschine, öffnet es Adressen, die es schon kennt, und sagt in seinem Bericht, was es nicht finden konnte.
+Ein Crewmitglied liest eine gefundene Seite, wo es geht, ohne seinen Browser.
+Fragt eine Seite, die die Aufgabe braucht, ob es ein Mensch ist, fragt das Crewmitglied dich ([weiter unten](#when-a-page-needs-you)).
 
 ## Bei der Arbeit zusehen {#watch-it-work}
 
@@ -64,15 +85,21 @@ Nichts anderes verschiebt die Steuerung: kein Klick auf die Seite, keine Anmeldu
 
 Solange du die Steuerung hast:
 
-- wird nichts, was du auf der Seite tust, aufgezeichnet, und das Crewmitglied erfährt nie, was die Seite in deiner Zeit gezeigt hat;
+- wird nichts, was du auf der Seite tust, aufgezeichnet, und das Crewmitglied erfährt nie, was die Seite in deiner Zeit gezeigt hat, außer dem Namen einer Website, die eine andere App öffnen wollte;
 - du kannst eine Webadresse ins Adressfeld tippen oder einfügen, in das dich ein Klick oder ⌥⌘L (Strg+Alt+L unter Linux und Windows) bringt, und sie mit Enter öffnen; nichts hält fest, was du dort tippst, also muss ein Anmeldelink aus deinen E-Mails nie durch eine Karte;
 - eine Website, die über https nicht antwortet, oder ein Link, der zu einfachem http führt, bietet in der Zeile unter dem Adressfeld **Über http öffnen** an; dein Klick öffnet diese Website über http, bis du die Steuerung zurückgibst, das Feld zeigt dort **Nicht sicher**, und das Crewmitglied öffnet Websites weiterhin nur über https;
 - fragt dich eine Seite, die deine Kamera, dein Mikrofon, die Zwischenablage oder Mitteilungen verlangt, in einer Zeile über der Seite, mit **Einmal erlauben** und **Nicht jetzt**, und „Steuerung zurückgeben“ nimmt zurück, was du erlaubt hast;
+- fragt dich eine Anmeldung, die eine App auf diesem Computer erreichen will, etwa einen Authenticator, in derselben Zeile, mit **Einmal erlauben** und **Nicht jetzt**: Bei einer App, die auf einem Port lauscht, startest du die Anmeldung nach dem Erlauben neu, und beim eigenen Link eines Authenticators, etwa dem von Okta Verify oder Microsoft Authenticator, öffnet „Einmal erlauben“ die App auf diesem Computer, wo sie dich vielleicht um eine Bestätigung bittet; ein Link, der einen Befehl ausführt, den Computer durchsucht oder eine Netzwerkfreigabe öffnet, und jeder App-Link auf einem Computer, der Arbeit für einen anderen ausführt, bekommt nur eine Zeile, dass die Seite eine andere App öffnen wollte; „Steuerung zurückgeben“ nimmt einen erlaubten Port zurück;
 - öffnet eine Seite, die eine Datei verlangt, die eigene Dateiauswahl von Infinitary für dich.
+  Bei einer Seite auf dem Computer deines ersten Offiziers wählst du die Datei auf dem Computer aus, den du gerade benutzt.
 
 Nachdem du die Steuerung zurückgegeben hast, sieht sich das Crewmitglied die Seite neu an.
 Was du in die Felder der Seite getippt hast, liest es nicht: Sie erscheinen als ausgefüllt, ihre Worte bleiben verborgen.
-Ein Bild der Seite macht es nur mit einem Grund, den es angibt und der in der Aktivität der Aufgabe steht, und nie von einer Seite, die enthält, was du getippt hast.
+Ein Bild der Seite macht es nur mit einem Grund, den es angibt und der in der Aktivität der Aufgabe steht, und nie von einer Seite, die enthält, was du getippt hast, oder einen Schlüssel zeigt, etwa einen neuen API-Schlüssel oder Wiederherstellungscodes.
+
+Zeigt die Seite einen neuen Schlüssel oder Code, setz in der Zeile unter der Adresse das Häkchen bei **Diese Seite vor dem Crewmitglied verbergen**, bevor du **Steuerung zurückgeben** drückst.
+Das Crewmitglied liest dann nichts von dieser Seite, bis es sie neu lädt, auch wenn es eine andere Seite öffnet und zurückkommt.
+Jedes Mal, wenn du die Steuerung übernimmst, ist das Häkchen zuerst nicht gesetzt.
 
 ## Auf eine Stelle der Seite zeigen {#point-at-a-place-on-the-page}
 
@@ -127,8 +154,8 @@ Die Zeile unter der Seite sagt, welcher Fall es ist, etwa „vorübergehend · b
 Jeder Computer behält seine eigenen Anmeldungen, und keine wird auf einen anderen Computer oder in eine Datei kopiert.
 Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher, und sind daher so sicher wie die Anmeldung und die Festplatte dieses Computers selbst.
 
-Auf dem Computer, auf dem dein erster Offizier lebt, steht die Liste in den Einstellungen → **Geheimnisse** unter **Angemeldete Websites**, mit den Websites jedes Computers unter seinem Namen.
-Auf einem Computer, der deinen ersten Offizier von woanders aus steuert, steht sie in den Einstellungen → **Allgemein** unter **Website-Anmeldungen**.
+Auf jedem Computer, auch auf einem, der deinen ersten Offizier von anderswo steuert, steht die Liste in den Einstellungen → **Geheimnisse** unter **Angemeldete Websites**, mit den Websites jedes Computers unter seinem Namen.
+Auf einem Computer, der keine geschützten Geheimnisse aufbewahrt, enthält Geheimnisse nur diese Liste.
 Jede Website zeigt, wann du dich angemeldet hast, ihre Regel **Spätere Aufgaben** und **Entfernen**, was dich auf diesem Computer sofort abmeldet.
 **Alle entfernen** meldet diesen Computer bei jeder Website ab, auch bei Anmeldungen, die nie in die Liste kamen.
 
@@ -171,13 +198,15 @@ Ihre Schaltfläche nennt deinen Teil, etwa „Open browser and pay“, neben ein
 ## Dateien und Downloads {#files-and-downloads}
 
 Eine Datei, die eine Seite herunterlädt, auch eine, die du herunterlädst, während du die Steuerung hast, wird bei den Nachweisen der Aufgabe gespeichert, und die Aktivität der Aufgabe vermerkt jede einzelne.
+Enthält eine solche Datei einen Schlüssel, etwa einen, den du gerade erstellt hast, während du die Steuerung hattest, bekommt das Crewmitglied eine Kopie mit verborgenem Schlüssel und legt dir die ganze Datei zum Sichern auf eine Karte.
+Das gilt für Textdateien, etwa eine Tabelle mit Schlüsseln oder eine Einstellungsdatei, und für Dateien, die nur Schlüssel enthalten; in ein PDF, ein Archiv oder ein Bild schaut Infinitary nicht hinein.
 Verlangt eine Seite eine Datei, kann das Crewmitglied ihr nur eine Datei aus der Arbeitskopie der Aufgabe geben.
 Eine Datei, die es nicht hat, musst du geben: Es fragt dich auf einer Karte, die dir den Browser übergibt.
 
 ## Auf deinen anderen Computern {#on-your-other-computers}
 
 Eine Aufgabe, die auf einem deiner anderen Computer läuft, hat ihren Browser dort.
-Du siehst ihm zu und übernimmst die Steuerung aus jedem Fenster, wie bei einem Browser auf diesem Computer.
+Du siehst ihm zu und übernimmst die Steuerung aus jedem Fenster, wie bei einem Browser auf dem Computer, den du gerade nutzt.
 Dieser Computer behält seine eigenen angemeldeten Websites, und die Liste der [privaten Websites](#private-sites) gilt auch dort.
 Eine Seite dort, die eine Datei verlangt, während du die Steuerung hast, wartet auf das Crewmitglied, weil die Dateiauswahl von Infinitary diesen Computer nicht erreicht.
 Siehe [Deine anderen Computer](/de/your-other-computers/).

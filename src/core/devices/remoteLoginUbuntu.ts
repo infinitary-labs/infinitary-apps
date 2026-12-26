@@ -1,18 +1,22 @@
 import { randomUUID } from "node:crypto";
 import { type FileHandle, open } from "node:fs/promises";
 import type { Writable } from "node:stream";
-import { type DeviceView, deviceLabel } from "@shared/devices";
+import { type DeviceChip, type DeviceView, deviceLabel } from "@shared/devices";
+import { UNKNOWN_VERSION } from "@shared/localYes";
 import {
   type BackgroundState,
+  type LocalYesUpdateState,
+  localYesUpdateState,
   REMOTE_LOGIN_TIME_LIMIT_MS,
   type RemoteLoginAddAnswer,
   type RemoteLoginCopy,
+  type RemoteLoginLine,
   type RemoteLoginPasswordQuestion,
   type RemoteLoginReach,
   type RemoteLoginRefusal,
   type RemoteLoginStage,
   readWorkOutcome,
-  remoteLoginWords,
+  remoteLoginSaid,
 } from "@shared/remoteLogin";
 import { copyCount } from "./appArchive";
 import type { FarBuild, FarBuilds } from "./farBuilds";
@@ -29,6 +33,13 @@ import { sshRefusal } from "./sshRefusal";
 export type BeforeUpdateSteps = {
   pause?: (lost: () => never) => Promise<void>;
   stillNeeded?: () => void;
+  /**
+   * Asks the computer's saved work there again, so its wait for the update
+   * starts over and nothing new starts there while the copy moves.
+   */
+  stillSaving?: () => void;
+  /** Ends this Mac's connection there, just before anything there is replaced. */
+  replacing?: () => Promise<void>;
 };
 
 import { STAGE_KEPT_LINE } from "../update/rootInstall";
@@ -78,16 +89,21 @@ type UbuntuHost = {
 type UbuntuStep = {
   say: (
     stage: RemoteLoginStage,
-    text: string,
+    line: RemoteLoginLine,
     extra?: { name?: string; deviceId?: string; copy?: RemoteLoginCopy; run?: { id: string } },
   ) => unknown;
-  caution: (said: readonly string[], extra?: { name?: string; deviceId?: string }) => void;
+  caution: (said: readonly RemoteLoginLine[], extra?: { name?: string; deviceId?: string }) => void;
   /** The installer, or the restart, starts there: what each answers from then on is said as it is. */
   installing?: () => void;
   uncertain: (name: string) => never;
   stopped: (name: string, why: NonNullable<SshResult["stopped"]>) => never;
   warn: (refusal: RemoteLoginRefusal) => void;
   refuse: (refusal: RemoteLoginRefusal, at?: { name?: string; reach?: RemoteLoginReach }) => never;
+};
+
+/** An update's steps: an install's, and the person there not allowing it. */
+type UbuntuUpdateStep = UbuntuStep & {
+  localYes: (name: string, state: LocalYesUpdateState) => never;
 };
 
 /** What the look found there that the install reads. */
@@ -140,6 +156,7 @@ export class RemoteLoginUbuntu {
     look: UbuntuLook,
     at: {
       address: string;
+      chip: DeviceChip;
       name: string;
       step: UbuntuStep;
       secret: Buffer | null;
@@ -149,6 +166,8 @@ export class RemoteLoginUbuntu {
       beforeInstall?: () => Promise<void>;
       /** Runs before the package is sent and again before it is installed; throws to let the install go. */
       beforeRunning?: () => void;
+      /** Runs once the package is there, before it is installed. */
+      beforeReplacing?: () => Promise<void>;
     },
   ): Promise<RemoteLoginAddAnswer | UbuntuReady> {
     const need = ubuntuInstallNeed(look, this.host.options.version ?? "");
@@ -171,12 +190,12 @@ export class RemoteLoginUbuntu {
     };
     at.step.say(
       at.stage === "updating" ? "updating" : at.stage,
-      remoteLoginWords.gettingBuild(at.name),
+      remoteLoginSaid.gettingBuild(at.name),
       said,
     );
     const linux = farSystemOf("Linux");
     if (!linux) return at.step.refuse("other-system", { name: at.name });
-    const build = await this.host.builds.for(linux, "x64", "deb");
+    const build = await this.host.builds.for(linux, at.chip, "deb");
     if ("refusal" in build) return at.step.refuse(build.refusal, { name: at.name });
     if (build.form === "bundle") return at.step.refuse("failed", { name: at.name });
     at.beforeRunning?.();
@@ -240,6 +259,7 @@ export class RemoteLoginUbuntu {
       stage: RemoteLoginStage;
       deviceId?: string;
       beforeRunning?: () => void;
+      beforeReplacing?: () => Promise<void>;
     },
   ): Promise<StagedOutcome> {
     // The size sent is the size of the file read, from one opening of it.
@@ -258,7 +278,7 @@ export class RemoteLoginUbuntu {
     const run = { id: `copy-${randomUUID()}` };
     const copy = copyCount(
       (bytes) =>
-        at.step.say(stage, remoteLoginWords.sending(at.name, bytes), {
+        at.step.say(stage, remoteLoginSaid.sending(at.name, bytes), {
           ...named,
           copy: { state: "sending", sent: bytes },
           run,
@@ -315,9 +335,11 @@ export class RemoteLoginUbuntu {
         } finally {
           await file.close().catch(() => {});
         }
+        if (sent < size || !(await received.said)) return;
+        await at.beforeReplacing?.();
         // Nothing is awaited between the last check and the install line.
-        if (sent < size || !(await received.said) || !stillNeeded()) return;
-        at.step.say(stage, remoteLoginWords.installing(at.name), named);
+        if (!stillNeeded()) return;
+        at.step.say(stage, remoteLoginSaid.installing(at.name), named);
         installing = true;
         activity.end();
         sink.write(`${STAGE_INSTALL_LINE}\n`);
@@ -349,29 +371,69 @@ export class RemoteLoginUbuntu {
     return "failed";
   }
 
+  /**
+   * Asks the person at an Ubuntu package computer for a yes to the update
+   * before anything there is touched (`work update --from-home --ask`), and
+   * stops the update unless they allowed it. A package from before it asks
+   * nothing, and has no yes to ask for, so any other answer from a program
+   * that ran to its own exit lets it go on.
+   */
+  private async askYesThere(
+    device: DeviceView,
+    address: string,
+    step: UbuntuUpdateStep,
+  ): Promise<void> {
+    const ran = await runSsh({
+      ...this.host.sshFor(address),
+      command: [
+        UBUNTU_PACKAGE_BIN,
+        "work",
+        "update",
+        "--from-home",
+        "--home",
+        this.host.options.pairing.identity().pin,
+        "--device",
+        device.id,
+        "--ask",
+        this.host.options.version ?? UNKNOWN_VERSION,
+      ],
+      timeoutMs: this.host.options.sendTimeoutMs ?? SEND_TIMEOUT_MS,
+    });
+    const yes = localYesUpdateState(readWorkOutcome(ran.stdout));
+    if (yes) step.localYes(deviceLabel(device), yes);
+    // Only a program that ran to its own exit there answered: a session lost
+    // or stopped may have left the question unasked, so nothing is installed.
+    if (ran.stopped || lost(ran)) step.refuse("out-of-reach");
+  }
+
   /** Updates an Ubuntu package computer: the password again, then the new package, then a restart. */
   async updateUbuntu(
     device: DeviceView,
     look: UbuntuLook,
+    chip: DeviceChip,
     options: { password?: string } & BeforeUpdateSteps,
-    step: UbuntuStep,
+    step: UbuntuUpdateStep,
     address = device.remoteLogin ?? "",
     verifyReturn = false,
   ): Promise<DeviceView | RemoteLoginPasswordQuestion> {
     if (!verifyReturn && ubuntuInstallNeed(look, this.host.options.version ?? "") === "ready")
       return step.refuse("current");
     const secret = options.password ? Buffer.from(options.password, "utf8") : null;
-    // Its crew's work is saved once, past the password question and before
-    // the package is sent, or before `work update` when none is installed.
+    // The person there is asked for a yes to this update, where its own policy
+    // asks for one, and its crew's work is saved, each once: past the password
+    // question and before the package is sent, or before `work update` when
+    // none is installed (docs/managed-policy.md, "A yes on this computer").
     let saved = false;
     const save = async () => {
       if (saved) return;
       saved = true;
+      await this.askYesThere(device, address, step);
       await options.pause?.(() => step.refuse("out-of-reach"));
     };
     try {
       const installed = await this.installUbuntu(look, {
         address,
+        chip,
         name: deviceLabel(device),
         step,
         secret,
@@ -379,6 +441,7 @@ export class RemoteLoginUbuntu {
         deviceId: device.id,
         beforeInstall: save,
         ...(options.stillNeeded ? { beforeRunning: options.stillNeeded } : {}),
+        ...(options.replacing ? { beforeReplacing: options.replacing } : {}),
       });
       if (installed !== "ready" && installed !== "linger-off") {
         if ("asks" in installed && installed.asks === "password") return installed;
@@ -400,12 +463,13 @@ export class RemoteLoginUbuntu {
       step.installing?.();
       if (verifyReturn) {
         const name = deviceLabel(device);
-        step.say("updating", remoteLoginWords.starting(name), {
+        step.say("updating", remoteLoginSaid.starting(name), {
           deviceId: device.id,
           name,
           copy: { state: "starting" },
         });
       }
+      await options.replacing?.();
       const onHomeMac = onHomeMacWord(device);
       const ran = await runSsh({
         ...this.host.sshFor(address),
@@ -426,16 +490,16 @@ export class RemoteLoginUbuntu {
       if (outcome?.firstmate === "updated") {
         if (outcome.background === "unavailable" || outcome.background === "unknown") {
           this.host.options.pairing.noteSystem(device.id, { automaticStartup: outcome.background });
-          step.caution([remoteLoginWords.startup(device, outcome.background)], {
+          step.caution([remoteLoginSaid.startup(device, outcome.background)], {
             deviceId: device.id,
           });
         }
         if (!verifyReturn)
-          step.say("done", remoteLoginWords.updated(device, outcome.background), {
+          step.say("done", remoteLoginSaid.updated(device, outcome.background), {
             deviceId: device.id,
           });
         if (outcome.background === "failed")
-          step.caution(remoteLoginWords.notInBackground(device, "update"), { deviceId: device.id });
+          step.caution(remoteLoginSaid.notInBackground(device, "update"), { deviceId: device.id });
         if (installed === "linger-off")
           step.caution(afterLogoutLines(device, device.user ?? look.user, outcome.background), {
             deviceId: device.id,
@@ -467,9 +531,9 @@ export function afterLogoutLines(
   device: DeviceView,
   user: string | undefined,
   background: BackgroundState,
-): readonly string[] {
+): readonly RemoteLoginLine[] {
   if (!user || (background !== "running" && background !== "at-login")) return [];
-  return remoteLoginWords.afterLogout(device, user);
+  return remoteLoginSaid.afterLogout(device, user);
 }
 
 /** The session ended with no exit from the command there: SSH failed, or was ended by a signal. */

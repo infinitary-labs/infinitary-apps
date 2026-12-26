@@ -17,11 +17,13 @@ import {
 import { join } from "node:path";
 import { Worker } from "node:worker_threads";
 import { writePrivate } from "../devices/identity";
+import { type FolderWatcher, folderWatchProgram, watchFolder } from "../folderWatch";
 import { hostEnv } from "../hostEnv";
 import { resumeWindowsRun } from "../placed/windowsProcesses";
 import { hostPlatformProfile } from "../platform";
+import { ownInterval, type Repeat } from "../restClock";
 import { processAlive, STOPPED_RUN_WAIT_MS } from "./lock";
-import { RUN_STOP_READ_MS, type RunInstance } from "./windowsTask";
+import { RUN_STOP_BACKUP_READ_MS, RUN_STOP_READ_MS, type RunInstance } from "./windowsTask";
 
 /**
  * Ending a run that does not answer by force (docs/run.md, "When the
@@ -60,12 +62,53 @@ export const RUN_FORCE_DIR = "run-force";
  * its first reading of the folder that succeeds, and "lost" at its first that
  * fails, at the start or after one that read it, and "reading" again once one
  * reads it again: only while its readings succeed can a stop reach it.
+ *
+ * A reading happens at each change the system tells it of in the folder and
+ * every ten seconds besides (`backup`), as a Mac's file change service can
+ * drop a change and tell the watch nothing, and once a second (`every`)
+ * while the system cannot tell it: no watch could be made, the watch failed, or the
+ * folder cannot be read. A watch follows the folder it was made on, which on
+ * Linux is the same folder moved elsewhere, so one whose folder is no longer
+ * the one at the folder's place is made again there. A Mac tells a watch only
+ * of changes from a moment after it is made, so each new watch is followed
+ * by one more reading once that moment is surely past.
  */
 const FORCE_WATCH = `
 const { parentPort, workerData } = require("node:worker_threads");
-const { readdirSync, readFileSync, renameSync } = require("node:fs");
+const { spawn } = require("node:child_process");
+const { lstatSync, readdirSync, readFileSync, renameSync, watch } = require("node:fs");
 const { join } = require("node:path");
-const { dir, startedAt, every } = workerData;
+const { dir, startedAt, every, backup, follow = true, program, env } = workerData;
+// A Mac's watch by this thread itself can hold the main thread (docs/fseventsd.md), and the first
+// mate's own watches go through the main thread this reading must not wait for: it has its own program.
+let ended = 0;
+const openWatch = (changed) => {
+  if (!program || ended > 3) return watch(dir, changed);
+  const child = spawn(program, [], { env, stdio: ["pipe", "pipe", "ignore"] });
+  let closed = false;
+  let failed = () => {};
+  const over = () => {
+    if (closed) return;
+    closed = true;
+    ended += 1;
+    failed();
+  };
+  child.on("error", over);
+  child.on("exit", over);
+  child.stdin.on("error", () => {});
+  // One watch, so its first letter says it all: "f", the folder could not be watched.
+  child.stdout.on("data", (said) => (said[0] === 0x66 ? over() : changed()));
+  child.stdin.write("w1 f " + dir + "\\0");
+  return {
+    on: (_, heard) => {
+      failed = heard;
+    },
+    close: () => {
+      closed = true;
+      child.stdin.end();
+    },
+  };
+};
 const read = (path) => {
   try {
     const request = JSON.parse(readFileSync(path, "utf8"));
@@ -80,14 +123,56 @@ const said = (now) => {
   reads = now;
   parentPort.postMessage(now ? "reading" : "lost");
 };
+let watcher = null;
+let watched = null;
+let clock = null;
+let backupClock = null;
+const folder = () => {
+  try {
+    const { dev, ino } = lstatSync(dir);
+    return dev + ":" + ino;
+  } catch {
+    return null;
+  }
+};
+const unwatch = () => {
+  if (watcher) watcher.close();
+  if (backupClock) clearInterval(backupClock);
+  watcher = null;
+  watched = null;
+  backupClock = null;
+};
+const poll = () => {
+  unwatch();
+  if (!clock) clock = setInterval(scan, every);
+};
+const watchFolder = () => {
+  if (!follow) return poll();
+  const here = folder();
+  if (watcher && watched === here) return;
+  unwatch();
+  try {
+    watcher = openWatch(() => scan());
+    watcher.on("error", poll);
+    watched = here;
+  } catch {
+    return poll();
+  }
+  if (clock) clearInterval(clock);
+  clock = null;
+  backupClock = setInterval(scan, backup);
+  setTimeout(scan, every);
+};
 const scan = () => {
   let names;
   try {
     names = readdirSync(dir);
   } catch {
+    poll();
     return said(false);
   }
   said(true);
+  watchFolder();
   for (const name of names) {
     if (!name.endsWith(".json")) continue;
     const pending = join(dir, name);
@@ -115,7 +200,6 @@ const scan = () => {
     } catch {}
   }
 };
-setInterval(scan, every);
 scan();
 `;
 
@@ -197,15 +281,22 @@ export function runForceLifeFile(pid: number, startedAt: string): string {
  * never called with true, or is called with false once it was, so the run
  * no longer says so; a reading that fails to read the folder calls it with
  * false too, and with true again once it reads it again, and so does a
- * helper no longer reached at its own pipe, looked at as often as the folder
- * is read. The run goes on, and a force stop asked of it is withdrawn when
- * its wait is over.
+ * helper no longer reached at its own pipe, looked at whenever the folder
+ * changes. The run goes on, and a force stop asked of it is withdrawn when
+ * its wait is over. Both read at each change the system tells of in the
+ * folder and every ten seconds besides (`RUN_STOP_BACKUP_READ_MS`), and
+ * once each `every` only where it cannot tell; with `follow`
+ * false they read on that clock alone, as where no system can tell. The run's
+ * own ten-second look repeats on `backup`, the app's rest clock in a run; the
+ * reading's thread keeps its own clock, which a stuck first mate never holds up.
  */
 export function watchRunForce(
   dataDir: string,
   startedAt: string,
   every: number = RUN_STOP_READ_MS,
   ready: (can: boolean, pipes?: RunPipes) => void = () => {},
+  follow = true,
+  backup: Repeat = ownInterval,
 ): () => void {
   const dir = join(dataDir, RUN_FORCE_DIR);
   let worker: Worker | null = null;
@@ -237,19 +328,34 @@ export function watchRunForce(
     console.warn(`[run] ${why}`);
     if (said) ready(false);
   };
-  // The helper's pipe is looked at as often as the folder is read, whether or not a reading failed:
+  // The helper's pipe is looked at whenever the folder changes, whether or not a reading failed:
   // a folder made again between two readings, or the pipe alone taken away, says nothing to the
   // reading, and the run says no more that a force stop can end it until the helper is reached
-  // at its own pipe again.
-  const look = setInterval(() => {
+  // at its own pipe again. Only a change in the folder, or the folder moved, can take the pipe
+  // from its place, so the look waits on the system's word of one, as the reading does, every ten
+  // seconds besides, and reads once a second only where the system cannot tell it.
+  const look = () => {
     if (!said) return settled();
     if (reachable()) return;
     said = false;
     // i18n-exempt: the run's own log, never shown to a person.
     console.warn("[run] cannot reach the force helper at its pipe");
     ready(false);
-  }, every);
-  look.unref();
+  };
+  let looking: FolderWatcher | null = null;
+  let stopLooks = () => {};
+  let lookPolling = false;
+  const lookEvery = (repeat: Repeat, ms: number) => {
+    stopLooks();
+    stopLooks = repeat(ms, look);
+  };
+  const lookOnClock = () => {
+    looking?.close();
+    looking = null;
+    if (ended || lookPolling) return;
+    lookPolling = true;
+    lookEvery(ownInterval, every);
+  };
   try {
     // The folder is there before the reading starts, on every platform, so a first reading finds it.
     mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -257,8 +363,28 @@ export function watchRunForce(
     // i18n-exempt: the run's own log, never shown to a person.
     console.warn(`[run] could not make the folder of force stops: ${(error as Error).message}`);
   }
+  if (!follow) lookOnClock();
+  else if (!hostPlatformProfile().windows)
+    try {
+      looking = watchFolder(dir, { persistent: false }, look);
+      looking.on("error", lookOnClock);
+      if (!lookPolling) lookEvery(backup, RUN_STOP_BACKUP_READ_MS);
+    } catch {
+      lookOnClock();
+    }
   try {
-    worker = new Worker(FORCE_WATCH, { eval: true, workerData: { dir, startedAt, every } });
+    worker = new Worker(FORCE_WATCH, {
+      eval: true,
+      workerData: {
+        dir,
+        startedAt,
+        every,
+        backup: RUN_STOP_BACKUP_READ_MS,
+        follow,
+        program: folderWatchProgram(),
+        env: hostEnv(),
+      },
+    });
     // i18n-exempt: the run's own log, never shown to a person.
     worker.on("error", (error) => lost(`stopped reading force stops: ${(error as Error).message}`));
     // i18n-exempt: the run's own log, never shown to a person.
@@ -346,7 +472,8 @@ export function watchRunForce(
   }
   return () => {
     ended = true;
-    clearInterval(look);
+    looking?.close();
+    stopLooks();
     void worker?.terminate();
     helper?.kill();
     if (held !== null) {

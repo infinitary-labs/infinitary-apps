@@ -1,8 +1,9 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
 import {
+  BATCH_GENERATOR_ARGUMENTS,
   BATCH_GENERATORS,
   changedFiles,
   commitMessage,
@@ -10,8 +11,19 @@ import {
   notGenerated,
   REGENERATED_SUBJECT,
 } from "../scripts/batch-regenerate.ts";
-import { loadYamlFile, workflowString } from "./helpers/releaseWorkflows.ts";
+import {
+  compileCatalogs,
+  PHONE_INFO_PLIST,
+  PHONE_SHORTCUTS_SWIFT,
+  phoneFiles,
+  readCatalogs,
+} from "../scripts/generate-messages.ts";
+import { WORDING_FILE } from "../scripts/generate-review-fingerprints.ts";
+import { ORDER_FILE } from "../scripts/migration-order.ts";
+import { changeBase } from "../scripts/review-records.ts";
+import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows.ts";
 import { scratchDir } from "./helpers/scratchDirs";
+import { SEAT_TEMPLATES_FILE } from "./helpers/seatTemplates.ts";
 
 /**
  * The captain's pick in the daily velocity review: "Have each batch
@@ -112,6 +124,54 @@ it("regenerates the published contract, and the project marks the file it writes
   expect(notGenerated(process.cwd(), ["docs/contract.json"])).toEqual([]);
 });
 
+// INF-17300's part batch-fingerprints: the batch computes the review
+// fingerprints two changes both moved, so the app must take what it writes.
+it("regenerates the review fingerprints, and the project marks the files it writes generated", () => {
+  expect(BATCH_GENERATORS).toContain("scripts/generate-review-fingerprints.ts");
+  expect(
+    notGenerated(process.cwd(), [WORDING_FILE, "docs-site/fingerprints/install.md.generated.json"]),
+  ).toEqual([]);
+  expect(notGenerated(process.cwd(), ["docs-site/reviews/a-change.txt"])).toHaveLength(1);
+});
+
+// INF-16913: batch #2550 held 40 minutes because two of its changes each
+// rewrote the seats' call templates list from its own base, and the
+// combined file was out of step with the templates they built together.
+it("regenerates the seats' call templates list, and the project marks the file it writes generated", () => {
+  expect(BATCH_GENERATORS).toContain("scripts/generate-seat-templates.ts");
+  expect(notGenerated(process.cwd(), [SEAT_TEMPLATES_FILE])).toEqual([]);
+});
+
+// INF-17172, the captain's pick: each change adds its migration as a file of
+// its own, so only the batch can put two of them in one order.
+it("writes the migration order, and the project marks the file it writes generated", () => {
+  expect(BATCH_GENERATORS).toContain("scripts/migration-order.ts");
+  expect(BATCH_GENERATOR_ARGUMENTS["scripts/migration-order.ts"]).toEqual(["--write"]);
+  expect(notGenerated(process.cwd(), [ORDER_FILE])).toEqual([]);
+});
+
+// A change built on an older compiler carries only the message files that
+// compiler wrote, such as the iPhone's without the Android app's, so the
+// batch writes every phone message file from the combined catalog, and each
+// must be one the app takes in the batch's commit.
+it("regenerates the phone's message files first, and the project marks every one the compiler writes generated", async () => {
+  expect(BATCH_GENERATORS[0]).toBe("scripts/generate-messages.ts");
+  const compiled = compileCatalogs(
+    readCatalogs(),
+    readFileSync(PHONE_INFO_PLIST, "utf8"),
+    readFileSync(PHONE_SHORTCUTS_SWIFT, "utf8"),
+  );
+  const written = Object.keys(await phoneFiles(compiled));
+  expect(written).toEqual(
+    expect.arrayContaining([
+      "android/app/src/main/res/values/strings.xml",
+      "android/app/src/test/resources/fixtures/PhoneWords.generated.json",
+      "ios/Infinitary/InfinitaryApp/de.lproj/InfoPlist.strings",
+    ]),
+  );
+  expect(notGenerated(process.cwd(), written)).toEqual([]);
+});
+
 type Step = { run: string; env: Record<string, string> };
 
 it("pushes the regenerated files as one commit on the batch branch, then ends once the app's own push moves the branch on", () => {
@@ -182,4 +242,133 @@ it("pushes the regenerated files as one commit on the batch branch, then ends on
   expect(git(bare, "show", `${pushed}:ios/App/Words.generated.swift`)).toBe("let words = 2");
   expect(git(bare, "log", "-1", "--format=%an", pushed)).toBe("github-actions[bot]");
   expect(isRegenerated(git(bare, "log", "-1", "--format=%B", pushed))).toBe(true);
+});
+
+type Job = {
+  needs?: string | string[];
+  if?: string;
+  steps?: { id?: string; name?: string; run?: string }[];
+};
+
+/**
+ * Which of batch-checks.yml's jobs GitHub starts when its first job ends with
+ * `result` and these outputs, by GitHub's rules: a job starts once its needs
+ * ended, a condition without a status function is read as `success() &&` it,
+ * `success()` asks that every job before it passed, and `failure()` that one
+ * failed. A job that starts is taken to pass.
+ */
+function startedAfterFirstJob(result: "success" | "failure", changed: string): string[] {
+  const { jobs } = loadYamlFile(".github/workflows/batch-checks.yml") as {
+    jobs: Record<string, Job>;
+  };
+  const needs = (id: string) => [jobs[id]?.needs ?? []].flat();
+  const before = (id: string): string[] => needs(id).flatMap((need) => [need, ...before(need)]);
+  const results: Record<string, string> = { regenerate: result };
+  const left = Object.keys(jobs).filter((id) => id !== "regenerate");
+  while (left.length > 0) {
+    const at = left.findIndex((id) => needs(id).every((need) => need in results));
+    expect(at, `a job whose needs never end: ${left.join(", ")}`).toBeGreaterThanOrEqual(0);
+    const [id] = left.splice(at, 1) as [string];
+    const earlier = before(id).map((need) => results[need]);
+    const condition = jobs[id]?.if ?? "";
+    const expression = /\b(success|failure|always|cancelled)\(\)/.test(condition)
+      ? condition
+      : `success()${condition ? ` && (${condition.trim().replace(/^\$\{\{\s*([\s\S]*?)\s*\}\}$/, "$1")})` : ""}`;
+    const starts = workflowValue(
+      expression,
+      {
+        needs: Object.fromEntries(
+          needs(id).map((need) => [
+            need,
+            { result: results[need], outputs: need === "regenerate" ? { changed } : {} },
+          ]),
+        ),
+        github: { run_attempt: "1" },
+      },
+      {
+        success: earlier.every((value) => value === "success"),
+        failure: earlier.includes("failure"),
+        always: true,
+        cancelled: false,
+      },
+    );
+    results[id] = starts ? "success" : "skipped";
+  }
+  return Object.keys(results).filter((id) => id !== "regenerate" && results[id] !== "skipped");
+}
+
+// The daily velocity review of 2026-12-08, the captain's pick "check languages
+// and messages in the batch's first job": seven batch versions in a day failed
+// the language checks in the code checks four and a half minutes in, while
+// every lane ran on until the stop, nine to eleven minutes in.
+it("checks languages and messages in the batch's first job, after regenerating, and starts no other job when they fail", () => {
+  const { jobs } = loadYamlFile(".github/workflows/batch-checks.yml") as {
+    jobs: Record<string, Job>;
+  };
+  const steps = jobs.regenerate?.steps ?? [];
+  const regenerated = steps.findIndex((step) => step.id === "regenerate");
+  const languages = steps.findIndex((step) => step.run === "bash scripts/languages-check.sh");
+  expect(regenerated).toBeGreaterThanOrEqual(0);
+  expect(languages).toBeGreaterThan(regenerated);
+  // batch-regenerate.ts writes `changed` before the checks run, so a failed job still names it.
+  expect(startedAfterFirstJob("failure", "false")).toEqual([]);
+  expect(startedAfterFirstJob("failure", "true")).toEqual([]);
+  // A first job that passed starts the checks, or only the push of its files.
+  expect(startedAfterFirstJob("success", "false")).toEqual(
+    expect.arrayContaining(["batch", "sweep", "watch"]),
+  );
+  expect(startedAfterFirstJob("success", "true")).toEqual(["push-regenerated"]);
+});
+
+// The records check reads each changed text as it was where the batch left main.
+it("still finds where the batch left main after the first job fetches a main that has moved on", () => {
+  const dir = scratchDir("infinitary-batch-base-");
+  const env = {
+    PATH: process.env.PATH,
+    HOME: dir,
+    GIT_CONFIG_GLOBAL: "/dev/null",
+    GIT_CONFIG_NOSYSTEM: "1",
+  };
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", ["-c", "user.name=batch", "-c", "user.email=batch@localhost", ...args], {
+      cwd,
+      env,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    }).trim();
+  const up = join(dir, "up");
+  git(dir, "init", "-q", "-b", "main", up);
+  git(up, "commit", "-q", "--allow-empty", "-m", "the folder");
+  const left = git(up, "rev-parse", "HEAD");
+  git(up, "switch", "-q", "-c", "infinitary-batch/one");
+  git(up, "commit", "-q", "--allow-empty", "-m", "approved");
+  // The job checks out the whole history, then main lands another commit.
+  const job = join(dir, "job");
+  git(dir, "clone", "-q", "--branch=infinitary-batch/one", `file://${up}`, job);
+  git(up, "switch", "-q", "main");
+  git(up, "commit", "-q", "--allow-empty", "-m", "main moved on");
+  const { steps } = (
+    loadYamlFile(".github/workflows/batch-checks.yml") as {
+      jobs: { regenerate: { steps: { run?: string }[] } };
+    }
+  ).jobs.regenerate;
+  execFileSync(
+    "bash",
+    [
+      "-e",
+      "-c",
+      steps.find((step) => step.run?.includes("RELEASED_MIGRATIONS_AT="))?.run ?? "false",
+    ],
+    {
+      cwd: job,
+      env: {
+        ...env,
+        TOKEN: "token",
+        GITHUB_SERVER_URL: "https://localhost",
+        GITHUB_ENV: join(dir, "github-env"),
+      },
+      stdio: "ignore",
+    },
+  );
+  expect(changeBase(job)).toBe(left);
 });

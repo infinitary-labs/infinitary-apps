@@ -1,5 +1,6 @@
-import * as m from "@shared/i18n/messages.generated";
-import type { IntegrationApprovalChoice } from "@shared/integrations";
+import type { Card } from "@shared/cards";
+import { englishOf, type Said, said } from "@shared/i18n/said";
+import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
 import {
   type BuildRowAsk,
   type ForgeWriteAsk,
@@ -10,12 +11,7 @@ import {
 } from "@shared/writeAsk";
 import { type IntegrationAskTaken, withRan } from "../integrations";
 import { TaskService } from "../tasks/taskService";
-import {
-  addressesRowIssue,
-  duplicateBuildWhy,
-  heldBehindDontFileWhy,
-  withdrawnBuildWhy,
-} from "./buildRows";
+import { rowOffer } from "./buildRows";
 import type { CardService } from "./cardService";
 import type { CrewSupervisorOptions, FirstmateHooks } from "./crewSupervisorOptions";
 import type { WriteAnswered } from "./deliveryWakes";
@@ -78,7 +74,7 @@ export class IntegrationAsks {
 
   /**
    * An unsafe data reader's kept write where its project lives, a web page it
-   * waits to open, or a Build row (docs/agents-reach.md, "A reader's Build
+   * waits to open, or an offer row (docs/agents-reach.md, "A reader's offer
    * rows"): each joins the reader's approval cards (`askReader`).
    */
   askForge(taskId: string, ask: ForgeWriteAsk | WebReadAsk | BuildRowAsk): boolean {
@@ -124,9 +120,8 @@ export class IntegrationAsks {
    * only one is up and the rest wait their turn: on the newest card while it
    * has fewer than `WRITE_ASK_CAP` rows, else on a card of its own (`fresh`).
    * No row moves when an ask arrives, so a card the captain sees keeps its
-   * rows and their picks; a reply waiting before its issue's Build row is
-   * held at the click instead (`deferForBuilds`). Answers whether the ask
-   * joined cards already waiting.
+   * rows and their picks. Answers whether the ask joined cards already
+   * waiting.
    */
   private joinPage(taskId: string, ask: WriteAsk, chain: WriteAsk[], fresh: string): boolean {
     const pages = pagesOf(chain);
@@ -206,26 +201,21 @@ export class IntegrationAsks {
             : [],
     );
     const more = chain.filter((ask) => cardOf(ask) !== cardId && !this.up(cardOf(ask))).length;
-    const waits = new Map<string, number>();
-    const holds = new Map<string, number>();
-    if (reader)
-      for (const ask of listed) {
-        const build = buildRowFor(chain, ask, cardId);
-        if (build) waits.set(ask.id, build.issue);
-        if (ask.kind === "build") {
-          const later = chain.filter(
-            (kept) => cardOf(kept) !== cardId && addressesRowIssue(ask, kept),
-          ).length;
-          if (later > 0) holds.set(ask.id, later);
-        }
-      }
     const rule = this.host.standingRule?.(taskId);
+    const offers = new Map(
+      listed.flatMap((ask) => {
+        const offer = ask.kind === "build" ? rowOffer(ask, this.options.runbooks) : undefined;
+        return offer ? [[ask.id, offer] as const] : [];
+      }),
+    );
+    const asked = first?.kind === "integration" && first.confirm ? first : undefined;
+    const actionRule = asked && this.actionRule(asked);
     const options = {
       id: cardId,
+      ...(offers.size > 0 ? { offers } : {}),
+      ...(actionRule ? { actionRule } : {}),
       ...(joined ? { joined } : {}),
       ...(more > 0 ? { more } : {}),
-      ...(waits.size > 0 ? { waits } : {}),
-      ...(holds.size > 0 ? { holds } : {}),
       ...(rule !== undefined ? { rule } : {}),
     };
     // A reader's one card lists every kind of call it makes; any other
@@ -253,8 +243,8 @@ export class IntegrationAsks {
    * card's asks are taken, a card is taken down or withdrawn, and at start,
    * so a stop between a click and the next card leaves none stranded. At
    * start (`redraw`) the card up is drawn again too, since a stop between an
-   * ask naming a later card and the redraw leaves its fold and Build lines
-   * short of what a click would now do.
+   * ask naming a later card and the redraw leaves its fold short of what a
+   * click would now do.
    */
   showWaiting(taskId: string, redraw = false): void {
     if (redraw && !this.starting) {
@@ -305,10 +295,6 @@ export class IntegrationAsks {
     }
   }
 
-  private isReader(taskId: string): boolean {
-    return this.options.tasks.get(taskId)?.shape?.unsafe_data_reader === true;
-  }
-
   /**
    * Whether a card drew exactly the asks now naming it, each at its words'
    * revision (`askKey`): a stop between keeping an ask and drawing it, or a
@@ -323,66 +309,21 @@ export class IntegrationAsks {
   }
 
   /**
-   * At a click, the ticked writes of `cardId` whose issue's Build row waits
-   * on another card: each is held, not taken, and joins that row's card, or
-   * a card right behind it while that one is full, so it goes out only once
-   * the captain picks for the row, still ticked as the captain left it.
-   * Answers the ids held. Runs in the click's own write.
-   */
-  deferForBuilds(taskId: string, cardId: string, ticked: readonly WriteAsk[]): Set<string> {
-    const asks = this.options.tasks.get(taskId)?.delivery?.writeAsks;
-    if (!this.isReader(taskId)) return new Set();
-    const chain = this.live(readerChain(asks));
-    const sizes = new Map([...pagesOf(chain)].map(([card, rows]) => [card, rows.length]));
-    const held = new Set<string>();
-    for (const ask of ticked) {
-      const build = buildRowFor(chain, ask, cardId);
-      if (!build) continue;
-      const home = cardOf(build);
-      let card = home;
-      for (let n = 2; (sizes.get(card) ?? 0) >= WRITE_ASK_CAP; n++) card = `${home}~${n}`;
-      sizes.set(card, (sizes.get(card) ?? 0) + 1);
-      this.options.tasks.delivery.listWriteAsk(taskId, ask.id, card);
-      held.add(ask.id);
-    }
-    return held;
-  }
-
-  /**
-   * Every waiting write to the issue of a Build row the captain marked
-   * Don't file, or declined with the whole card's Not now (`why`), that
-   * waits on a card behind `cardId`, refused in one write so it is never
-   * sent (`CardWriteAsks.takeIntegrationCard`).
-   */
-  takeHeldBehind(
-    taskId: string,
-    cardId: string,
-    skipped: readonly BuildRowAsk[],
-    why: (issue: number) => string = heldBehindDontFileWhy,
-  ): { ask: WriteAsk; why: string }[] {
-    return this.refuseDependents(taskId, cardId, skipped, why);
-  }
-
-  /**
    * A card closed with none of its choices made, by its crewmate's
    * withdrawal or as a duplicate: `close` runs what it is handed in the
-   * close's own write, where every write waiting on another card for the
-   * pick on one of the card's Build rows is withdrawn with it, nothing sent,
-   * since a close is no pick for the row, and the card's own asks are
-   * retired, never to run, so they leave the waiting asks a task keeps
-   * (`withWriteAsk`); then the next card of its chain comes up.
+   * close's own write, where the card's own asks are retired, never to run,
+   * so they leave the waiting asks a task keeps (`withWriteAsk`); then the
+   * next card of its chain comes up. Writes on other cards stay as they
+   * are: a close is no pick for a row, and a pick never holds back a write.
    */
   closeUnchosen<T>(
     taskId: string | undefined,
     cardId: string,
     by: "crewmate" | "duplicate",
     close: (within: () => void) => T,
-  ): { result: T; withdrawn: { ask: WriteAsk; why: string }[] } {
-    let withdrawn: { ask: WriteAsk; why: string }[] = [];
-    const why = by === "crewmate" ? withdrawnBuildWhy : duplicateBuildWhy;
+  ): T {
     const result = close(() => {
       if (!taskId) return;
-      withdrawn = this.withdrawDependents(taskId, cardId, why);
       const own = waitingOn(this.options.tasks.get(taskId)?.delivery?.writeAsks, cardId);
       this.options.tasks.delivery.refuseWriteAsks(
         taskId,
@@ -390,57 +331,64 @@ export class IntegrationAsks {
       );
     });
     if (taskId) this.showWaiting(taskId);
-    return { result, withdrawn };
-  }
-
-  withdrawDependents(
-    taskId: string,
-    cardId: string,
-    why: (issue: number) => string,
-  ): { ask: WriteAsk; why: string }[] {
-    return this.refuseDependents(taskId, cardId, this.buildRowsOn(taskId, cardId), why);
+    return result;
   }
 
   /**
-   * Whether Not now on `cardId` would refuse a write waiting on another
-   * card, one its Build rows' disclosure names (`CardActions.act`).
+   * An unsafe data reader's report declared its work finished, so no page it
+   * waited to open is still wanted (docs/agents-reach.md, "Web pages"): each
+   * retires, never opened, and leaves its card. Its writes, integration calls
+   * and offer rows stay where they are, since each still asks the captain; a
+   * card left with none comes down, and the next card of its chain comes up.
+   * Answers the pages retired.
    */
-  declineReachesOtherCards(taskId: string, cardId: string): boolean {
-    return this.dependents(taskId, cardId, this.buildRowsOn(taskId, cardId)).length > 0;
-  }
-
-  private buildRowsOn(taskId: string, cardId: string): BuildRowAsk[] {
-    if (!this.isReader(taskId)) return [];
-    return waitingOn(this.options.tasks.get(taskId)?.delivery?.writeAsks, cardId).filter(
-      (ask): ask is BuildRowAsk => ask.kind === "build",
+  retirePages(taskId: string, why: string): WebReadAsk[] {
+    const pages = waitingPages(this.options.tasks.get(taskId)?.delivery?.writeAsks);
+    if (pages.length === 0) return [];
+    const refused = this.options.tasks.delivery.refuseWriteAsks(
+      taskId,
+      pages.map((ask) => ({ askId: ask.id, why })),
     );
+    for (const card of new Set(refused.map(({ ask }) => cardOf(ask))))
+      if (this.up(card)) this.showAsks(taskId, card);
+    this.showWaiting(taskId);
+    return refused.flatMap(({ ask }) => (ask.kind === "web" ? [ask] : []));
   }
 
-  private dependents(
-    taskId: string,
-    cardId: string,
-    rows: readonly BuildRowAsk[],
-  ): { ask: WriteAsk; row: BuildRowAsk }[] {
-    if (rows.length === 0) return [];
-    const asks = this.options.tasks.get(taskId)?.delivery?.writeAsks;
-    return this.live(readerChain(asks)).flatMap((ask) => {
-      const row = rows.find((one) => addressesRowIssue(one, ask));
-      return cardOf(ask) !== cardId && row ? [{ ask, row }] : [];
-    });
+  /** The captain's rule now for the action a place's question is about, when its connection is still the one asked. */
+  private actionRule(ask: IntegrationAsk): IntegrationRule | undefined {
+    return this.options.integrations?.actionRule?.(ask.integration, ask.connection, ask.action);
   }
 
-  private refuseDependents(
-    taskId: string,
-    cardId: string,
-    rows: readonly BuildRowAsk[],
-    why: (issue: number) => string,
-  ): { ask: WriteAsk; why: string }[] {
-    const refusals = this.dependents(taskId, cardId, rows).map(({ ask, row }) => ({
-      askId: ask.id,
-      why: why(row.issue),
-    }));
-    if (refusals.length === 0) return [];
-    return this.options.tasks.delivery.refuseWriteAsks(taskId, refusals);
+  /**
+   * Draw each place's question that is up again after the captain changed an
+   * action's rule, since a send's question reads that rule (INF-9048,
+   * `integrationConfirmCard`); a card whose words and buttons come out the
+   * same is left as it is.
+   */
+  redrawQuestions(): void {
+    for (const task of this.options.tasks.listLive()) {
+      for (const ask of task.delivery?.writeAsks ?? []) {
+        if (ask.kind !== "integration" || !ask.confirm || ask.sentAt !== undefined) continue;
+        const cardId = cardOf(ask);
+        const open = this.host.cards.get(cardId);
+        if (!open) continue;
+        const actionRule = this.actionRule(ask);
+        const next =
+          ask.by === undefined
+            ? undefined
+            : integrationApprovalCard(ask, undefined, {
+                id: cardId,
+                ...(actionRule ? { actionRule } : {}),
+              });
+        if (!next) {
+          this.showAsks(task.id, cardId, undefined, true);
+          continue;
+        }
+        if (sameDrawing(open, next)) continue;
+        this.host.cards.put(open.minimized ? { ...next, minimized: true } : next, { revise: true });
+      }
+    }
   }
 
   /** Set while start reconciles a task's cards (`showWaiting` with `redraw`). */
@@ -465,7 +413,8 @@ export class IntegrationAsks {
    * the exact call on, the way a crewmate's task keeps its own.
    */
   askIntegrationForFirstmate(ask: IntegrationAsk): string {
-    const card = integrationApprovalCard(ask);
+    const actionRule = ask.confirm && this.actionRule(ask);
+    const card = integrationApprovalCard(ask, undefined, actionRule ? { actionRule } : {});
     this.host.cards.put(card);
     const row = this.options.tasks.capture.openCardTaskFor(card.id);
     if (!row) {
@@ -507,7 +456,7 @@ export class IntegrationAsks {
     if (panel) this.options.panelAskAnswered?.(askId, declined);
     const tell = (sent: WriteAskSent) => {
       if (sent.ask)
-        this.options.tasks.note(rowId, writeSentLine(sent), {
+        this.options.tasks.note(rowId, writeSentSaid(sent), {
           news: false,
           feed: true,
           actor: "host",
@@ -556,27 +505,38 @@ export class IntegrationAsks {
   }
 }
 
-/** The task's timeline line for a kept write the captain's click took. */
+/** The task's timeline line for a kept write the captain's click took, in English (`writeSentSaid`). */
 export function writeSentLine(sent: WriteAskSent): string {
+  return englishOf(writeSentSaid(sent));
+}
+
+/** `writeSentLine` as the fact the task's record saves, worded in the reader's language. */
+export function writeSentSaid(sent: WriteAskSent): Said {
   // A Build row's line names its title, as its card did, never the call.
   const title = sent.ask?.kind === "build" ? sent.ask.title : sent.call;
   if (sent.outcome.kind === "filed")
     return sent.outcome.started
-      ? m.feedBuildRowStarted({ title, task: sent.outcome.task })
-      : m.feedBuildRowKept({ title, task: sent.outcome.task });
-  if (sent.ask?.kind === "build") return m.feedBuildRowNotFiled({ title });
+      ? said("feedBuildRowStarted", { title, task: sent.outcome.task })
+      : said("feedBuildRowKept", { title, task: sent.outcome.task });
+  if (sent.ask?.kind === "build") return said("feedBuildRowNotFiled", { title });
+  const { call, place } = sent;
   switch (sent.outcome.kind) {
     case "answered":
-      return `Sent ${sent.call} to ${sent.place} once, on the captain's click: it answered ${sent.outcome.status}.`;
+      return said("recordNoteMergeWriteAnswered", {
+        call,
+        place,
+        status: String(sent.outcome.status),
+      });
     case "ran":
-      return `Ran ${sent.call} on ${sent.place} once, on the captain's click.`;
+      return said("recordNoteMergeWriteRan", { call, place });
     case "allowed":
-      // i18n-exempt: words served to the crew, which stay English
-      return `The captain allowed ${sent.call} on ${sent.place} for the rest of this task, asked ahead${sent.allowance ? `, for ${sent.allowance.words}` : ""}. Nothing ran.`;
+      return sent.allowance
+        ? said("recordNoteMergeWriteAllowedFor", { call, place, words: sent.allowance.words })
+        : said("recordNoteMergeWriteAllowed", { call, place });
     case "unknown":
-      return `Sent ${sent.call} to ${sent.place} once, on the captain's click; what came of it is unknown (${sent.outcome.why}). It is never sent again.`;
+      return said("recordNoteMergeWriteUnknown", { call, place, why: sent.outcome.why });
     default:
-      return `The captain's click on ${sent.call} sent nothing: ${sent.outcome.why}`;
+      return said("recordNoteMergeWriteRefused", { call, why: sent.outcome.why });
   }
 }
 
@@ -598,6 +558,23 @@ function withoutJoined(body: string): string {
 /** The waiting asks a crewmate's approval card lists as rows, and its click answers, in arrival order. */
 export function listedOn(asks: readonly WriteAsk[] | undefined, cardId: string): WriteAsk[] {
   return waitingOn(asks, cardId);
+}
+
+/** The pages an unsafe data reader still waits to open (`WebReadAsk`), on any of its cards. */
+export function waitingPages(asks: readonly WriteAsk[] | undefined): WebReadAsk[] {
+  return (asks ?? []).filter(
+    (ask): ask is WebReadAsk => ask.kind === "web" && ask.sentAt === undefined,
+  );
+}
+
+/**
+ * Whether a reader's approval card asks the captain only to open pages: a
+ * close of its task retires them, never opened, so the card holds no close
+ * (`DoneClose`), while a write, a call or an offer row on it still does.
+ */
+export function asksOnlyPages(asks: readonly WriteAsk[] | undefined, cardId: string): boolean {
+  const listed = waitingOn(asks, cardId);
+  return listed.length > 0 && listed.every((ask) => ask.kind === "web");
 }
 
 function closedCardWhy(by: "crewmate" | "duplicate"): string {
@@ -666,7 +643,8 @@ function connectionChain(
 /**
  * The cards a chain of waiting asks names, with their asks, in the order the
  * cards began: a card named for an ask (`write-ask-<id>`) began when that ask
- * arrived, and a card behind it (`~2`, `~3`, `deferForBuilds`) comes right
+ * arrived, and a card behind it (`~2`, `~3`, as older builds kept a write
+ * held for an issue's row) comes right
  * after it. Held writes join a card that began after them, so the order
  * never follows a card's oldest row.
  */
@@ -688,16 +666,11 @@ function pagesOf(chain: readonly WriteAsk[]): Map<string, WriteAsk[]> {
   return new Map(began.map(({ card, rows }) => [card, rows]));
 }
 
-/** The waiting Build row of `ask`'s issue on another card than `cardId`, for a write. */
-function buildRowFor(
-  chain: readonly WriteAsk[],
-  ask: WriteAsk,
-  cardId: string,
-): BuildRowAsk | undefined {
-  return chain.find(
-    (kept): kept is BuildRowAsk =>
-      kept.kind === "build" && cardOf(kept) !== cardId && addressesRowIssue(kept, ask),
-  );
+/** Whether a redrawn card reads and acts as the one up: its words and its buttons. */
+function sameDrawing(open: Card, next: Card): boolean {
+  const buttons = (card: Card) =>
+    JSON.stringify(card.actions.map((action) => [action.label, action.variant, action.default]));
+  return open.body === next.body && buttons(open) === buttons(next);
 }
 
 function isConfirm(ask: WriteAsk): boolean {
@@ -715,8 +688,8 @@ function shownPage(
 /** How a kept ask's call is named on the task's timeline and to its crewmate. */
 export function askCall(ask: WriteAsk): string {
   if (ask.kind === "integration") return ask.action;
-  // i18n-exempt: the call the crewmate's model hears; the feed names a Build row by its catalog line
-  if (ask.kind === "build") return `Build row "${ask.title}" for issue #${ask.issue}`;
+  // i18n-exempt: the call the crewmate's model hears; the feed names an offer row by its catalog line
+  if (ask.kind === "build") return `Offer row "${ask.title}" for issue #${ask.issue}`;
   return readerAskCall(ask);
 }
 
@@ -729,6 +702,9 @@ export function writeAnsweredFacts(askId: string, sent: WriteAskSent): WriteAnsw
     place: sent.place,
     outcome: sent.outcome.kind,
     ...(sent.ask?.kind === "build" ? { build: true as const } : {}),
+    ...(sent.pick
+      ? { offer: sent.pick.offer, ...(sent.pick.choice ? { choice: sent.pick.choice } : {}) }
+      : {}),
     ...(sent.outcome.kind === "answered" ? { status: sent.outcome.status } : {}),
     ...(sent.outcome.kind === "unknown" || sent.outcome.kind === "refused"
       ? { why: sent.outcome.why }

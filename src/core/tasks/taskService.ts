@@ -1,10 +1,9 @@
-import type { TaskLifecycleOp } from "@shared/cards";
-import type { ChangeRecord } from "@shared/change";
+import type { ChangeHandle, ChangeRecord } from "@shared/change";
+import { type DecisionCards, decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import type { OverridableHold } from "@shared/holds";
-import type { ReasoningChoice } from "@shared/modelSlots";
+import { type Said, said, saidLine } from "@shared/i18n/said";
+import type { ReasoningPick } from "@shared/modelSlots";
 import type { PlacementRequirements } from "@shared/placement";
-import { TASK_CARD_VIA } from "@shared/provenance";
-import { DROP_BEFORE_START } from "@shared/recordDrop";
 import type { RepoView } from "@shared/repos";
 import type { WorkShape } from "@shared/routingPolicy";
 import type {
@@ -14,40 +13,45 @@ import type {
   TaskTagView,
 } from "@shared/tags";
 import { pinActivity, pinMissingRefusal } from "@shared/taskPin";
-import type { PlanItem } from "@shared/taskPlan";
 import {
   type EffectiveTaskPolicies,
   effectiveTaskPolicies,
   type PolicyRepo,
   type TaskPolicyEdits,
 } from "@shared/taskPolicies";
-import { QUEUE_POLICY } from "@shared/taskQueue";
 import type { DropEffects } from "@shared/tasks";
-import { savedTaskTitle } from "@shared/taskTitle";
-import { THROUGH_THE_COMMAND, type Through } from "@shared/through";
+import type { TaskTime } from "@shared/taskTime";
+import { savedShortTitle, savedTaskTitle, shortTitleRefusal } from "@shared/taskTitle";
 import type { RepetitionNotice, ToolObservation } from "@shared/toolCompletion";
+import { recordsCopy } from "../computers/recordsCopy";
 import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
+import type { GuardNoteKey } from "../storage/guardNotes";
+import { withPresentationReads } from "../storage/presentationReads";
+import type { HeldRecords } from "../storage/projectedRecords";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
+import { writeStamp } from "../storage/statements";
 import type {
   ConcernedTaskEvent,
+  StartMove,
   TaskConcern,
   TaskEvent,
   TaskEventActor,
+  TranscriptMarks,
 } from "../storage/taskEventStore";
+import { pointTasksAtFolder } from "../storage/taskFolders";
+import type { MarkerMatch, MarkerSetter } from "../storage/taskMarkerStore";
 import type {
   PartCounts,
-  ProjectRun,
   TaskActivity,
-  TaskClosedReason,
-  TaskDelivery,
   TaskGate,
   TaskKind,
   TaskRecord,
   TaskRetentionFields,
   TaskStartPolicy,
   TaskStatus,
+  TreeCounts,
 } from "../storage/taskRecords";
 import {
   REFERENCE_SHAPE_FIELDS,
@@ -62,14 +66,22 @@ import {
   selectTasks,
   type TaskSelectionInput,
 } from "../storage/taskSelection";
+import type { Parts } from "../turnParts";
+import { isLean, wholeRows } from "./boardRecords";
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
 import { admitUnderParent, type ContainerLoop, reopenHeldContainers } from "./containerParents";
+import { CrewFilings, type FileFollowupInput, type FileFollowupResult } from "./crewFilings";
+import { GateAllowances } from "./gateAllowances";
+import { type KeptLoadRun, keepLoadRuns } from "./keptLoadRuns";
+import { ListedTasks } from "./listedTasks";
+import { readAheadLive } from "./liveReadAhead";
 import {
   joinWithRepositories,
   moveIntoProject,
   type ProjectMoveContext,
   tasksJoining,
 } from "./projectMove";
+import { type CloseInput, RecordCloses } from "./recordCloses";
 import { latestResultOf, type ReportEntry, reportEntryOf, type TaskResult } from "./reportEntry";
 import {
   moveWithinProject,
@@ -79,13 +91,15 @@ import {
   repositoryName,
   restartInRepository,
 } from "./repositoryMove";
+import { StayHolder } from "./stayHolder";
 import { TaskArchive } from "./taskArchive";
 import { TaskCapture } from "./taskCapture";
-import { CLOSE_EVENT_KIND } from "./taskCloses";
+import { type TaskCardClick, taskCardClicksSince } from "./taskCardClicks";
 import { TaskDeliveries } from "./taskDeliveries";
 import { recordReference, updateTaskFields } from "./taskFieldEdits";
 import { TaskGraph, TaskGraphRefusal } from "./taskGraph";
-import { RUN_NOTE_KEY } from "./taskOrigin";
+import { liveBlocker } from "./taskHolds";
+import { type MarkersSet, replaceTaskMarkers } from "./taskMarkers";
 import { TaskPlacement } from "./taskPlacement";
 import { TaskStarts } from "./taskStarts";
 import {
@@ -98,8 +112,17 @@ import {
   tagIdsByName,
 } from "./taskTags";
 import { TaskTurns } from "./taskTurns";
-import { keyOrId, type TaskChangeListener, TaskWriter } from "./taskWriter";
+import {
+  keyOrId,
+  type PresentationSource,
+  type TaskChangeListener,
+  TaskWriter,
+} from "./taskWriter";
 import { liveWaitCycle, waitCycleWords } from "./waitCycles";
+
+export { type FileFollowupInput, type FileFollowupResult, normalizeTestPath } from "./crewFilings";
+export { type CloseInput, carriedOnClose } from "./recordCloses";
+export type { TaskCardClick } from "./taskCardClicks";
 
 /**
  * The one task writer (task-system design principle 2: one writer, one
@@ -135,7 +158,11 @@ import { liveWaitCycle, waitCycleWords } from "./waitCycles";
  * attempts), `placement` (where work runs, its gate and moves), `delivery`
  * (change evidence, required actions and write asks), `turns` (reports,
  * steers and idle) and `archive` (conversations, references, import and
- * purge). A part is still this one writer: it writes only through it.
+ * purge). Two more parts sit behind its own methods of the same names: the
+ * close and the drop (`recordCloses.ts`) and a crewmate's own filings
+ * (`crewFilings.ts`); the captain's task card clicks are read in
+ * `taskCardClicks.ts`. A part is still this one writer: it writes only
+ * through it.
  *
  * Refusals the agent should read as tool text - a cycle, a parent with
  * open children, a move a workspace forbids - are `TaskGraphRefusal`
@@ -165,8 +192,11 @@ export type UpdateTaskPatch = {
   resultSchema?: Record<string, unknown> | null;
   /** The task, by key, unstarted work starts from (INF-799), already checked; empty clears it. */
   branchFrom?: string;
+  /** The tasks, by key in order, whose work unstarted work combines, already checked; empty clears it. */
+  mergeFrom?: string[];
   /** The branch name unstarted work's branch starts with, already checked; empty clears it. */
   branch?: string;
+  into?: string; // The branch its work goes into, already checked; empty clears it.
   /**
    * The blocked_by task whose approved merge starts unstarted work
    * (docs/task-graph.md, "A part that starts at approval"), by id or key;
@@ -212,7 +242,7 @@ export type UpdateTaskPatch = {
    * yet, stored as the shape's `override_reasoning`, so its crewmate opens
    * at it in place of the Settings → Models choice. Null clears it.
    */
-  reasoning?: ReasoningChoice | null;
+  reasoning?: ReasoningPick | null;
   /**
    * Where the task runs, on the captain's words before it starts
    * (docs/helper.md, "A task's own Runs on"): stored as the shape's
@@ -223,6 +253,12 @@ export type UpdateTaskPatch = {
    */
   runsOn?: { ask: string | null; words: string };
   title?: string;
+  /**
+   * A new short title; empty clears it. A new title without one clears the
+   * saved one too, as it named the old title (docs/task-record.md, "A
+   * task's short title").
+   */
+  shortTitle?: string;
   goal?: string | null;
   priority?: number;
   startPolicy?: TaskStartPolicy;
@@ -230,104 +266,12 @@ export type UpdateTaskPatch = {
   verdict?: string | null;
 };
 
-/**
- * One click of the captain's on a task card's own buttons (`taskCardClicksSince`),
- * or on a panel that moved the task, named by its title.
- */
-export type TaskCardClick = {
-  taskId: string;
-  at: number;
-  /** A lifecycle button, or the record's Close as done (INF-3169's plan, piece 3). */
-  op: TaskLifecycleOp | "close-done";
-  panel?: string;
-  /** The click came from the captain's own command, `infinitary-axi` (INF-3898 piece 2). */
-  through?: Through;
-};
-
-/**
- * Which button a task card history entry records, read from its typed kind:
- * the steer is Continue, the close of started work is Drop task on it (a
- * cancel request recorded before the one drop is too), the drop before
- * start is the footer's own drop, the start is Start, a start policy the
- * captain set is the task board's queue or unqueue, and a close as done is
- * the record's Close as done.
- */
-function taskCardOp(event: TaskEvent): TaskCardClick["op"] | undefined {
-  const data = event.data ?? {};
-  switch (event.kind) {
-    case "note":
-      if (typeof data.startAgain === "string") return "start-again";
-      // A started task's move into the backlog and out of it (INF-2062).
-      if (data.backlog === "entered") return "unqueue-task";
-      if (data.backlog === "left") return "start-task";
-      return data.startPolicy === QUEUE_POLICY["queue-task"]
-        ? "queue-task"
-        : data.startPolicy === QUEUE_POLICY["unqueue-task"]
-          ? "unqueue-task"
-          : undefined;
-    case "steered":
-      return "continue-task";
-    case "interrupted":
-      return data.effect === "aborted-turn" || data.effect === "abort-failed" || data.backlog
-        ? undefined
-        : "stop-task";
-    case "status":
-      if (data.status === "done") return "close-done";
-      // Drop task closes the record by the one drop: before the work
-      // started it is the footer's own drop, after it the stop.
-      if (data[DROP_BEFORE_START] === true) return "drop-task";
-      return data.status === "dropped" ? "stop-task" : "start-task";
-    default:
-      return undefined;
-  }
-}
-
-/**
- * A follow-up a crewmate discovered while working (design section 7,
- * `file_followup`): a task of its own, joined to its origin by a
- * discovered-from edge alone, open on request, in the origin's project and
- * repo. It is NOT a child - discovery is provenance, not containment, and
- * the parent edge would gate the origin's close (the P2 regression: work
- * the captain asked for could not land behind follow-ups nobody chose).
- * `blocksOrigin` is the one way a follow-up holds its origin up, and it
- * says so with a blocks edge.
- */
-export type FileFollowupInput = {
-  id: string;
-  originId: string;
-  title: string;
-  goal: string;
-  why: string;
-  /** The rendered brief the follow-up runs from when dispatched. */
-  prompt: string;
-  /** The discovered work must land before the origin can finish. */
-  blocksOrigin?: boolean;
-  actor?: TaskEventActor;
-  /** The follow-up is a test failure, so `testPath` is required. */
-  testFailure?: boolean;
-  /** The failing test's path. The host refuses a second open row for it. */
-  testPath?: string;
-  /** The shape it is filed with, such as a reader's Build row's (docs/agents-reach.md, "A reader's Build rows"); absent, it is sorted when it starts. */
-  shape?: WorkShape;
-};
-
-export type FileFollowupResult = {
-  record: TaskRecord;
-  /** An open row already named this test; nothing new was filed. */
-  duplicate: boolean;
-};
-
-/** The path a filing dedupes on: slashes normalized, a leading ./ dropped. */
-export function normalizeTestPath(raw: string): string | undefined {
-  const path = raw.trim().replace(/\\/g, "/").replace(/^\.\//, "");
-  if (!path || path.length > 256 || /[\n\r]/.test(path)) return undefined;
-  return path;
-}
-
 export type CreateTaskInput = {
   id: string;
   kind?: TaskKind;
   title: string;
+  /** Its author's short title, already let through `shortTitleRefusal`. */
+  shortTitle?: string | null;
   prompt: string;
   goal?: string | null;
   intent?: SpawnIntent | null;
@@ -356,45 +300,6 @@ export type CreateTaskInput = {
   createdAt?: number;
 };
 
-export type CloseInput = {
-  status: Extract<TaskStatus, "done" | "dropped">;
-  reason: TaskClosedReason;
-  actor: TaskEventActor;
-  /** The feed-ready line; a default is phrased from the reason. */
-  text?: string;
-  error?: string;
-  /** Extra facts the close records, e.g. an escalation's `escalated_to`. */
-  data?: Record<string, unknown>;
-  /** Delivery facts learned by the same act (a landing's mode). */
-  delivery?: Partial<TaskDelivery>;
-  /**
-   * Whether the close's own event reaches the feed. True by default; the
-   * one caller that passes false is an escalation's supersede (S4), where
-   * the `escalated` line already says the row was replaced and names its
-   * successor, so a second "superseded" line would only repeat it.
-   */
-  feed?: boolean;
-};
-
-/**
- * The close of work another task carries on (INF-1825): done, superseded,
- * with the replaced-by link's end and its key, so Activity says "Carried on
- * by KEY" and no closing note goes up (`closedWithoutClick`).
- */
-export function carriedOnClose<A extends TaskEventActor>(
-  carrier: Pick<TaskRecord, "id" | "key">,
-  actor: A,
-): CloseInput & { status: "done"; reason: "superseded"; actor: A; text: string } {
-  const key = keyOrId(carrier);
-  return {
-    status: "done",
-    reason: "superseded",
-    actor,
-    text: `Carried on by ${key}`,
-    data: { replacedBy: carrier.id, carriedBy: key },
-  };
-}
-
 export type TaskServiceOptions = {
   db: AppDatabase;
   /** Share the host's read-only facts alongside one synchronous task projection. */
@@ -411,21 +316,6 @@ export type TaskServiceOptions = {
    */
   strict?: boolean;
 };
-
-function defaultCloseText(input: CloseInput): string {
-  switch (input.reason) {
-    case "landed":
-      return `landed${input.delivery?.landedMode ? ` (${input.delivery.landedMode})` : ""}`;
-    case "merged":
-      return "merged";
-    case "released":
-      return "released through an external process";
-    case "failed":
-      return `failed: ${input.error ?? "unknown error"}`;
-    default:
-      return input.reason;
-  }
-}
 
 /**
  * A shape as the record stores it, and the relationships it names under the
@@ -457,15 +347,27 @@ export class TaskService {
   readonly starts: TaskStarts;
   /** Where work runs: moves between computers, placement and the workspace (taskPlacement.ts). */
   readonly placement: TaskPlacement;
+  /** Each task's stay's holder, which every door asks (docs/helper/stay-holder.md). */
+  readonly stays: StayHolder;
   /** The change, its validation, write asks and required actions (taskDeliveries.ts). */
   readonly delivery: TaskDeliveries;
+  /** The captain's yes that lets one stopped call run once (gateAllowances.ts). */
+  readonly gateAllowances: GateAllowances;
   /** A crewmate's turns: activity, reports, steers and replies (taskTurns.ts). */
   readonly turns: TaskTurns;
   /** Recorded sessions and specifications, import, discards and the purge (taskArchive.ts). */
   readonly archive: TaskArchive;
+  /** The tasks each shared host card with no task of its own asks about (listedTasks.ts). */
+  readonly listedTasks = new ListedTasks();
+  /** The record's close and the drop with its open parts (recordCloses.ts). */
+  private readonly closes: RecordCloses;
+  /** A crewmate's own progress lines and follow-ups (crewFilings.ts). */
+  private readonly filings: CrewFilings;
   readonly projects: ProjectStore;
   private readonly writer: TaskWriter;
   private readonly moves: ProjectMoveContext;
+  /** What `keepTimeAtClose` set to read a close's time ahead. */
+  private aheadOfClose?: (record: TaskRecord) => Promise<void> | undefined;
 
   constructor(private readonly options: TaskServiceOptions) {
     this.writer = new TaskWriter(options);
@@ -474,13 +376,20 @@ export class TaskService {
     this.moves = { writer: this.writer, graph: this.graph, repos: options.repos };
     this.capture = new TaskCapture(this.writer, this);
     this.placement = new TaskPlacement(this.writer);
+    this.stays = new StayHolder(this.placement);
+    this.placement.stayChanged = (id) => this.stays.settle(id);
     this.delivery = new TaskDeliveries(this.writer, this);
+    this.gateAllowances = new GateAllowances(this.writer);
     this.turns = new TaskTurns(this.writer, this);
     this.archive = new TaskArchive(this.writer, this);
+    this.closes = new RecordCloses(this.writer, this);
+    this.filings = new CrewFilings(this.writer, this);
     // Boot: a turn a dead process left streaming is interrupted, not
     // resurrected; an open row keeps waiting. The starts then return a
     // dispatch claimed before its worktree existed to the ready query.
     this.writer.store.interruptLeftRunning(this.writer.now());
+    // A stay a close or a discard took when the process stopped ends or opens again.
+    this.placement.recoverInterruptedCloses();
     this.starts = new TaskStarts(this.writer, this);
     const missing = this.writer.store.countMissingInvariants();
     if (missing > 0) {
@@ -512,6 +421,11 @@ export class TaskService {
     new TaskRepetitionStore(this.writer.db).consume(id, event, enqueue);
   }
 
+  /** A stream's next completion is taken from `sequence`, whatever was counted of it here (`TaskRepetitionStore.resume`). */
+  resumeObservations(id: string, stream: string, sequence: number): void {
+    new TaskRepetitionStore(this.writer.db).resume(id, stream, sequence);
+  }
+
   /** Publish derived host facts without rewriting activity or its idle clock. */
   refreshPresentation(taskIds: readonly string[]): void {
     this.writer.write(() => {
@@ -522,9 +436,10 @@ export class TaskService {
   }
 
   /** A derived presentation changed, without changing task state or its clocks. */
-  invalidatePresentation(): void {
+  invalidatePresentation(by?: PresentationSource): void {
     this.writer.write(() => {
       this.writer.pending.presentation = true;
+      if (by) this.writer.pending.presentationBy.add(by);
     })();
   }
 
@@ -533,9 +448,26 @@ export class TaskService {
     return this.writer.store.boardSeq();
   }
 
+  /** Moves with every write to the saved record, whatever wrote it (`writeStamp`). */
+  writeStamp(): string {
+    return writeStamp(this.options.db);
+  }
+
+  /** Reads ahead, into the current projection, what a pass reads of each of these tasks (`readAheadLive`). */
+  readAhead(ids: readonly string[]): void {
+    readAheadLive(this.writer, ids);
+  }
+
+  presentationReads<T>(run: () => T): T {
+    return withPresentationReads(this.options.db, run);
+  }
+
   /** One synchronous projection shares task reads, never a conversation or turn's writes. */
-  readProjection<T>(read: () => T, known: readonly TaskRecord[] = []): T {
-    const project = () => this.writer.store.readProjection(read, known);
+  readProjection<T>(read: () => T, known: readonly TaskRecord[] | HeldRecords = []): T {
+    // A lean board row reads its left-out words through `get`, so serving it
+    // as the record would read it back from itself (`boardRecords.ts`).
+    const whole = "get" in known ? wholeRows(known) : known.filter((record) => !isLean(record));
+    const project = () => this.writer.store.readProjection(read, whole);
     const run = () => (this.options.readFacts ? this.options.readFacts(project) : project());
     if (this.writer.projection) return run();
     this.writer.projection = {
@@ -546,6 +478,15 @@ export class TaskService {
       blocksIn: new Map(),
       activeWaiters: new Map(),
       facts: new Map(),
+      attributions: new Map(),
+      originEvents: new Map(),
+      stopLines: new Map(),
+      startGoes: new Map(),
+      raisedOn: new Map(),
+      lastReports: new Map(),
+      restarts: new Map(),
+      escalatedTo: new Map(),
+      escalatedFrom: new Map(),
     };
     try {
       return run();
@@ -600,9 +541,19 @@ export class TaskService {
     return this.writer.store.changes.forTask(taskId);
   }
 
+  /** `changeFor`'s handle alone, read without the change's versions (`ChangeStore.handleForTask`). */
+  changeHandleFor(taskId: string): ChangeHandle | null | undefined {
+    return this.writer.store.changes.handleForTask(taskId);
+  }
+
   /** Every change a task names, its own first, then each other pull request (INF-2490). */
   changesFor(taskId: string): ChangeRecord[] {
     return this.writer.store.changes.allForTask(taskId);
+  }
+
+  /** The tasks whose change in a project recorded any of these commits as a version (`ChangeStore.recordedAt`). */
+  changesAt(repoId: string, commits: readonly string[]): { taskId: string; head: string }[] {
+    return this.writer.store.changes.recordedAt(repoId, commits);
   }
 
   byKey(key: string): TaskRecord | undefined {
@@ -622,14 +573,14 @@ export class TaskService {
     return this.writer.store.list();
   }
 
-  /** A project's tasks that ran on an account or another computer, plan-side fields only (`TaskStore.ranInProject`). */
-  ranInProject(projectId: string): ProjectRun[] {
-    return this.writer.store.ranInProject(projectId);
-  }
-
   /** Every row's id and status, without composing a record. */
   statuses(): Map<string, TaskStatus> {
     return this.writer.store.statuses();
+  }
+
+  /** A row's priority and parent, without composing a record. */
+  rankRow(id: string): { priority: number; parentId: string | null } | undefined {
+    return this.writer.store.rankRow(id);
   }
 
   /** Every row whose working copy the record still counts as present, live or closed, oldest first. */
@@ -666,6 +617,10 @@ export class TaskService {
     return this.writer.store.listByStatus("active");
   }
 
+  liveIdsOn(deviceId: string): string[] {
+    return this.writer.store.liveIdsOn(deviceId);
+  }
+
   listLive(): TaskRecord[] {
     return this.writer.store.listByStatus("open", "active");
   }
@@ -685,6 +640,11 @@ export class TaskService {
     return this.writer.store.countActiveByDevice();
   }
 
+  /** Where each running crewmate turn runs: a device id, or null on this computer (`TaskRecords.workingDevices`). */
+  workingDevices(): (string | null)[] {
+    return this.writer.store.workingDevices();
+  }
+
   /** How many active independent reviews each computer holds, counted without composing task records. */
   activeReviewCountsByDevice(): Map<string, number> {
     return this.writer.store.countActiveReviewsByDevice();
@@ -700,8 +660,18 @@ export class TaskService {
     return this.writer.store.listWithComputerMove();
   }
 
+  /** What `read` answers from task records and stays, kept until a write (`TaskStore.keptUntilWrite`). */
+  keptUntilWrite<T>(key: string, read: () => T): T {
+    return this.writer.store.keptUntilWrite(key, read);
+  }
+
   movingOffComputer(computerId: string): string[] {
     return this.writer.store.shapes.movingOffComputer(computerId);
+  }
+
+  /** The tasks with a copy of their folder on a computer they left (`TaskOwnedShapeStore.withLeftCopies`). */
+  withLeftCopies(): string[] {
+    return this.writer.store.shapes.withLeftCopies();
   }
 
   /** Closed plans whose declared chain was never filed nor reminded of. */
@@ -714,9 +684,9 @@ export class TaskService {
     return this.writer.store.listWithRequirementFrom(source, sharedIds);
   }
 
-  /** The live set and every row closed at or after `since`, oldest first. */
-  listLiveOrClosedSince(since: number): TaskRecord[] {
-    return this.writer.store.listLiveOrClosedSince(since);
+  /** The ids of the live set and of every row closed at or after `since`, oldest first. */
+  liveOrClosedSinceIds(since: number): string[] {
+    return this.writer.store.liveOrClosedSinceIds(since);
   }
 
   /** Every pinned row, whatever its state or age, oldest first (INF-3127). */
@@ -745,6 +715,10 @@ export class TaskService {
   /** The ids of every task live work builds on, the live set included, read in one statement (INF-3641). */
   heldByLiveWork(): Set<string> {
     return this.writer.store.heldByLiveWork();
+  }
+
+  retentionHolds(candidates: readonly string[]) {
+    return this.writer.store.retentionHolds(candidates);
   }
 
   /** The closed tasks on this computer whose working copy the record still counts as present. */
@@ -790,6 +764,11 @@ export class TaskService {
     return this.writer.store.countFinishedCrewmates(upTo);
   }
 
+  /** `TaskEventStore.startMoves`: the task's typed backlog and start-policy moves after `after`. */
+  startMoves(id: string, after: number): StartMove[] {
+    return this.writer.events.startMoves(id, after);
+  }
+
   /** These rows, oldest first; an unknown id reads as nothing. */
   getMany(ids: readonly string[]): TaskRecord[] {
     return this.writer.store.getMany(ids);
@@ -800,12 +779,65 @@ export class TaskService {
     return this.writer.store.childCounts(parentIds);
   }
 
+  /** Every task under each of these parents at any depth, for a parent whose parts have parts. */
+  treeCounts(parentIds: readonly string[]): Map<string, TreeCounts> {
+    return this.writer.store.treeCounts(parentIds);
+  }
+
   timeline(id: string): TaskEvent[] {
     return this.writer.events.listFor(id);
   }
 
+  /** The task's events of these kinds in timeline order, decoding no other. */
+  eventsOfKinds(id: string, kinds: readonly TaskEvent["kind"][]): TaskEvent[] {
+    return this.writer.events.listOfKinds(id, kinds);
+  }
+
+  /** `TaskEventStore.transcriptMarks`: what the task's transcript revision reads of its record, its words left unread. */
+  transcriptMarks(id: string): TranscriptMarks {
+    return this.writer.events.transcriptMarks(id);
+  }
+
+  /** Whether the task closed at or after `since`, read from its history: opening it again clears `closedAt`. */
+  closedSince(id: string, since: number): boolean {
+    return this.timeline(id).some(
+      ({ at, data }) =>
+        at >= since && (data?.status === "done" || data?.status === "dropped") && !!data.reason,
+    );
+  }
+
+  /** The same events, read a page at a time with a rest between pages. */
+  timelineParts(id: string): Parts<TaskEvent[]> {
+    return this.writer.events.listForParts(id);
+  }
+
+  /** The task's events of `kind` dated inside [since, until], decoding no other. */
+  eventsOfKindBetween(
+    id: string,
+    kind: TaskEvent["kind"],
+    since: number,
+    until: number,
+  ): TaskEvent[] {
+    return this.writer.events.listOfKindBetween(id, kind, since, until);
+  }
+
+  /** The task's oldest event of `kind` holding an object under `key` (and text under `textKey`), decoding no other. */
+  firstWithObject(
+    id: string,
+    kind: TaskEvent["kind"],
+    key: string,
+    textKey?: string,
+  ): TaskEvent | undefined {
+    return this.writer.events.firstWithObject(id, kind, key, textKey);
+  }
+
+  /** The task's newest event of `kind` holding an object under `key`, decoding no other. */
+  latestWithObject(id: string, kind: TaskEvent["kind"], key: string): TaskEvent | undefined {
+    return this.writer.events.latestWithObject(id, kind, key);
+  }
+
   /** Whether one of the task's notes holds `value` under `key` in its data, decoding none of its history. */
-  hasNoteWith(id: string, key: string, value: string | number): boolean {
+  hasNoteWith(id: string, key: GuardNoteKey, value: string | number): boolean {
     return this.writer.events.hasNoteWith(id, key, value);
   }
 
@@ -821,7 +853,16 @@ export class TaskService {
 
   /** Latest host-observed recovery fact; no session is opened by this read. */
   restartObservation(id: string): Pick<TaskEvent, "at" | "text"> | undefined {
-    return this.writer.events.latestRestartObservation(id);
+    const known = this.writer.projection?.restarts;
+    if (known?.has(id)) return known.get(id);
+    const event = this.writer.events.latestRestartObservation(id);
+    known?.set(id, event);
+    return event;
+  }
+
+  /** `TaskWriter.readAheadTaskFacts`: the roster's per-task reads for these tasks, a statement per kind. */
+  readAheadTaskFacts(ids: readonly string[]): void {
+    this.writer.readAheadTaskFacts(ids);
   }
 
   /** One timeline event by its id, whatever its task; undefined once it is gone. */
@@ -834,11 +875,8 @@ export class TaskService {
   }
 
   /** Every report on the task as its typed entry, oldest first (docs/task-record.md). */
-  reportEntries(id: string): ReportEntry[] {
-    return this.writer.events
-      .listFor(id)
-      .filter((event) => event.kind === "report")
-      .map(reportEntryOf);
+  reportEntries(id: string, events: readonly TaskEvent[] = this.timeline(id)): ReportEntry[] {
+    return events.filter((event) => event.kind === "report").map(reportEntryOf);
   }
 
   /** Current and previous reports, the two entries the report sorter compares. */
@@ -860,7 +898,18 @@ export class TaskService {
 
   /** When the task's crewmate last reported (INF-1244: its crew line says how long ago). */
   lastReportAt(id: string): number | undefined {
-    return this.writer.events.latestAt(id, "report");
+    const known = this.writer.projection?.lastReports;
+    if (known?.has(id)) return known.get(id);
+    const at = this.writer.events.latestAt(id, "report");
+    known?.set(id, at);
+    return at;
+  }
+
+  /** The newer of the task's last check-back report and its last steer carrying none of these cards. */
+  ownMovedAt(id: string, cardIds: readonly string[]): number | undefined {
+    const checkBack = this.writer.events.latestWithObject(id, "report", "checkBack")?.at ?? -1;
+    const steer = this.writer.events.latestSteerAtNotFromCards(id, cardIds) ?? -1;
+    return Math.max(checkBack, steer) < 0 ? undefined : Math.max(checkBack, steer);
   }
 
   /** When a turn of the task last failed at its provider (`TaskTurns.recordTurnFailure`). */
@@ -888,31 +937,9 @@ export class TaskService {
     return byEvent;
   }
 
-  /**
-   * The captain's clicks on task cards' own buttons at or after `since`,
-   * newest first (FI3-695), read off the history entries each click wrote
-   * with `via: "task-card"`. One click is one entry: a cancel's outcome
-   * after its request (`aborted-turn`, `abort-failed`) is not a second one.
-   */
+  /** The captain's clicks on task cards' own buttons at or after `since` (`taskCardClicks.ts`). */
   taskCardClicksSince(since: number): TaskCardClick[] {
-    return this.writer.events
-      .listByActorViaSince("captain", TASK_CARD_VIA, since)
-      .flatMap((event): TaskCardClick[] => {
-        const op = taskCardOp(event);
-        const panel = typeof event.data?.panel === "string" ? event.data.panel : undefined;
-        const through = event.data?.through === THROUGH_THE_COMMAND;
-        return op
-          ? [
-              {
-                taskId: event.taskId,
-                at: event.at,
-                op,
-                ...(panel ? { panel } : {}),
-                ...(through ? { through: THROUGH_THE_COMMAND } : {}),
-              },
-            ]
-          : [];
-      });
+    return taskCardClicksSince(this.writer.events, since);
   }
 
   /**
@@ -949,13 +976,23 @@ export class TaskService {
   servedBrief(receipt: TaskEvent): string {
     const reports = new Map<string, TaskEvent[]>();
     return expandBrief(receipt.text, receipt.data, (ref) => {
+      // The named event alone, by its id: a brief can name dozens of reports
+      // of a task whose whole history runs to megabytes, and the record
+      // reads its brief back on every read of the record.
+      const named = this.writer.events.get(ref.event);
+      if (
+        named?.taskId === ref.task &&
+        named.kind === "report" &&
+        reportHash(named.text) === ref.sha256
+      )
+        return named.text;
+      // Ids are local to one database: once a reload renumbers them, the
+      // task's report whose text hashes the same.
       let own = reports.get(ref.task);
       if (!own) {
         own = this.writer.events.listFor(ref.task).filter((event) => event.kind === "report");
         reports.set(ref.task, own);
       }
-      const named = own.find((event) => event.id === ref.event);
-      if (named && reportHash(named.text) === ref.sha256) return named.text;
       return own.find((event) => reportHash(event.text) === ref.sha256)?.text;
     });
   }
@@ -978,11 +1015,6 @@ export class TaskService {
     return this.writer.events.listFeed(limit);
   }
 
-  /** A blocker clears its wait only when done; a dropped one can never clear. */
-  static blockerCleared(blocker: Pick<TaskRecord, "status">): boolean {
-    return blocker.status === "done";
-  }
-
   isClosed(record: Pick<TaskRecord, "status">): boolean {
     return TaskService.isClosed(record);
   }
@@ -1001,6 +1033,30 @@ export class TaskService {
     return (
       record.status === "active" &&
       (record.activity === "idle" || record.activity === "interrupted" || Boolean(record.deviceId))
+    );
+  }
+
+  /**
+   * A resumable task with no saved conversation whose start finished: its
+   * next open is a new conversation. One still starting has its own open under
+   * way, one that never started waits for its start, and one whose record names
+   * no folder has nowhere to open.
+   */
+  static opensUnsaved(record: TaskRecord): boolean {
+    return (
+      record.kind === "work" &&
+      record.status === "active" &&
+      !record.sessionFile &&
+      (recordsCopy(record) || record.repoDir !== "") &&
+      (record.activity === "idle" || record.activity === "interrupted")
+    );
+  }
+
+  /** Whether a task with no crewmate here can open a conversation: its saved one, or a new one. */
+  static canOpen(record: TaskRecord): boolean {
+    return (
+      TaskService.isResumable(record) &&
+      (Boolean(record.sessionFile) || TaskService.opensUnsaved(record))
     );
   }
 
@@ -1032,7 +1088,7 @@ export class TaskService {
    * reads open rows), so it would strand with no way out.
    */
   static blockerHoldsClose(blocker: Pick<TaskRecord, "status">): boolean {
-    return blocker.status === "open" || blocker.status === "active";
+    return liveBlocker(blocker);
   }
 
   create(input: CreateTaskInput): TaskRecord {
@@ -1064,6 +1120,7 @@ export class TaskService {
         // The last guard (docs/task-record.md, "A task's title"): a title
         // past its room that reaches the row is the host's own.
         title: savedTaskTitle(input.title),
+        shortTitle: savedRoomyShortTitle(input.shortTitle),
         goal: input.goal ?? input.intent?.goal ?? null,
         intent: input.intent ?? null,
         prompt: input.prompt,
@@ -1137,6 +1194,22 @@ export class TaskService {
     return run();
   }
 
+  /** A repository by id, as the project settings hold it now. */
+  repoOf(repoId: string): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin">>) | undefined {
+    return this.options.repos?.get(repoId);
+  }
+
+  /**
+   * Who answers a task's crewmate decision cards now (docs/fleet.md,
+   * "Decision cards"): the task's own setting, else its repository's.
+   */
+  decisionCardsOf(record: TaskRecord): { value: DecisionCards; source: "task" | "project" } {
+    return decisionCardsFor({
+      task: taskDecisionCards(record),
+      repo: record.repoId ? this.options.repos?.get(record.repoId) : undefined,
+    });
+  }
+
   /** A task's policies now, read with its project's settings; none for a missing record. */
   policiesOf(record: TaskRecord | undefined): EffectiveTaskPolicies | null {
     if (!record) return null;
@@ -1178,13 +1251,14 @@ export class TaskService {
       if (parentId === null) {
         if (record.parentId === null) return;
         this.writer.patch(id, { parentId: null, updatedAt: at });
+        const line = saidLine(said("recordMovedNoParent"));
         this.writer.addEvent({
           taskId: id,
           at,
           actor,
           kind: "moved",
-          text: "no longer under a parent",
-          data: { parentId: null, previousParentId: record.parentId },
+          text: line.text,
+          data: { parentId: null, previousParentId: record.parentId, said: line.said },
           feed: false,
         });
         return;
@@ -1214,13 +1288,16 @@ export class TaskService {
         moveIntoProject(this.moves, record, parent.projectId, actor, at, parent.repoId);
       }
       this.writer.patch(id, { parentId, updatedAt: at });
+      const line = saidLine(
+        said("recordMovedUnder", { title: parent.title, key: keyOrId(parent) }),
+      );
       this.writer.addEvent({
         taskId: id,
         at,
         actor,
         kind: "moved",
-        text: `now under "${parent.title}" (${keyOrId(parent)})`,
-        data: { parentId, previousParentId: record.parentId },
+        text: line.text,
+        data: { parentId, previousParentId: record.parentId, said: line.said },
         ref: parentId,
         feed: false,
       });
@@ -1312,6 +1389,25 @@ export class TaskService {
   }
 
   /**
+   * A project's folder moved: every task of it that names `from` names the
+   * path the project's own row was saved with (`save`), in that same write,
+   * so a refusal or a stop between the two leaves both as they were. A folder
+   * can be spelled several ways, and the next move finds these rows by the
+   * one spelling the project holds.
+   */
+  followFolder<T extends { path: string }>(repoId: string, from: string, save: () => T): T {
+    let moved: string[] = [];
+    const saved = this.writer.write(() => {
+      const project = save();
+      moved = pointTasksAtFolder(this.writer.db, repoId, from, project.path);
+      return project;
+    })();
+    // No row the board shows names the folder, so its readers hear nothing; only kept records do.
+    this.writer.store.forget(moved);
+    return saved;
+  }
+
+  /**
    * Repositories join another project with their tasks, keys kept
    * (INF-5005, `joinWithRepositories`): `rows` writes the repositories'
    * move and answers the project they joined, in the same write, so a
@@ -1330,137 +1426,29 @@ export class TaskService {
     })();
   }
 
-  /**
-   * A crewmate's line onto its own timeline; never a feed line. With `plan`,
-   * the note also carries the whole list the crewmate reports (FI3-734), in
-   * the event's data: the newest such note is the task's plan, read off the
-   * timeline, never stored twice.
-   */
-  noteProgress(
-    id: string,
-    text: string,
-    actor: TaskEventActor = "crewmate",
-    plan?: readonly PlanItem[],
-    /** Facts the line's writer reads back, such as a program's count of its lines. */
-    facts?: Record<string, unknown>,
-  ): void {
-    const at = this.writer.now();
-    const run = this.writer.write(() => {
-      this.writer.mustGet(id);
-      this.writer.patch(id, { updatedAt: at });
-      this.writer.addEvent({
-        taskId: id,
-        at,
-        actor,
-        kind: "progress",
-        text,
-        ...(plan || facts
-          ? { data: { ...facts, ...(plan ? { plan: plan.map((item) => ({ ...item })) } : {}) } }
-          : {}),
-        feed: false,
-      });
-    });
-    run();
+  /** A crewmate's line onto its own timeline (`crewFilings.ts`). */
+  noteProgress(...args: Parameters<CrewFilings["noteProgress"]>): void {
+    this.filings.noteProgress(...args);
   }
 
-  /**
-   * A follow-up the crewmate found (design section 7, `file_followup`): a
-   * task of its own, discovered-from its origin, open and on request - the
-   * Firstmate decides when it runs. It is deliberately NOT a child of the
-   * origin: discovery is provenance, and a parent edge would make every
-   * filed follow-up a silent gate on the origin's close. `blocksOrigin`
-   * records a real dependency, and only that gates the origin.
-   */
+  /** One action gate verdict onto the task's timeline (`crewFilings.ts`). */
+  noteActionVerdict(...args: Parameters<CrewFilings["noteActionVerdict"]>): void {
+    this.filings.noteActionVerdict(...args);
+  }
+
+  /** A follow-up the crewmate found (`crewFilings.ts`). */
   fileFollowup(input: FileFollowupInput): FileFollowupResult {
-    const at = this.writer.now();
-    const actor = input.actor ?? "crewmate";
-    const testPath = input.testPath ? normalizeTestPath(input.testPath) : undefined;
-    if (input.testFailure && !testPath) {
-      throw new Error("test_path is required when the follow-up is a test failure.");
-    }
-    const run = this.writer.write((): FileFollowupResult => {
-      if (testPath) {
-        const existing = this.writer.store.openByTestPath(testPath);
-        if (existing) return { record: existing, duplicate: true };
-      }
-      const origin = this.writer.mustGet(input.originId);
-      // A follow-up a crewmate of an automation's work files carries that
-      // automation forward, and is the crew's own (INF-7712 part 1); the
-      // captain's own filing, such as a Build row they chose, stays theirs
-      // and keeps only the run it came from.
-      const lead = actor === "captain" ? undefined : this.capture.automationLead(origin.id);
-      const run = lead ? undefined : this.capture.automationRun(origin.id);
-      const marked = lead !== undefined && input.shape?.internal_step === undefined;
-      const shape = marked
-        ? {
-            // The shape a follow-up filed without one is sorted from when it starts.
-            ...(input.shape ?? { kind: "unclear" as const, kind_source: "none" as const }),
-            internal_step: true,
-          }
-        : input.shape;
-      const record = this.create({
-        id: input.id,
-        kind: "work",
-        title: input.title,
-        goal: input.goal,
-        prompt: input.prompt,
-        repoId: origin.repoId,
-        // No parentId: the discovered-from edge below is the whole
-        // relationship. A child would gate the origin's close.
-        projectId: origin.projectId,
-        startPolicy: "on-request",
-        actor,
-        createdAt: at,
-        ...(shape ? { shape } : {}),
-      });
-      if (testPath) this.writer.patch(record.id, { testPath });
-      if (lead) this.capture.saveOrigin(record.id, lead, marked);
-      this.graph.insertLink(record.id, origin.id, "discovered-from", actor, at);
-      this.writer.addEvent({
-        taskId: record.id,
-        at,
-        actor,
-        kind: "note",
-        text: `filed while working on "${origin.title}" (${keyOrId(origin)}): ${input.why}`,
-        data: {
-          why: input.why,
-          originId: origin.id,
-          news: true,
-          ...(run ? { [RUN_NOTE_KEY]: run } : {}),
-        },
-        ref: origin.id,
-        feed: false,
-      });
-      if (input.blocksOrigin)
-        this.graph.insertLink(record.id, origin.id, "blocks", actor, at, true);
-      return { record: this.writer.mustGet(record.id), duplicate: false };
-    });
-    return run();
+    return this.filings.fileFollowup(input);
   }
 
-  /**
-   * The origin a crewmate filed this row from. A discovered-from edge whose
-   * actor is not a crewmate is not a filing the ledger counts.
-   */
+  /** The origin a crewmate filed this row from (`crewFilings.ts`). */
   crewFilingOrigin(id: string): TaskRecord | undefined {
-    const link = this.writer.links
-      .listFrom(id, "discovered-from")
-      .find((edge) => edge.actor === "crewmate");
-    return link ? this.writer.store.get(link.toId) : undefined;
+    return this.filings.crewFilingOrigin(id);
   }
 
-  /**
-   * The captain opened the record. Clears the Charted "new" mark. Idempotent
-   * and silent: opening is not a verdict, so it writes no feed line.
-   */
-  markOpened(id: string, at = this.writer.now()): boolean {
-    const run = this.writer.write((): boolean => {
-      const record = this.writer.mustGet(id);
-      if (!this.crewFilingOrigin(id) || record.captainOpenedAt != null) return false;
-      this.writer.patch(id, { captainOpenedAt: at, updatedAt: at });
-      return true;
-    });
-    return run();
+  /** The captain opened the record (`crewFilings.ts`). */
+  markOpened(id: string, at?: number): boolean {
+    return this.filings.markOpened(id, at);
   }
 
   /**
@@ -1482,15 +1470,17 @@ export class TaskService {
         if ((record.pinnedAt != null) === pinned) return { ok: true, changed: false };
         const at = this.writer.now();
         this.writer.patch(id, { pinnedAt: pinned ? at : null, updatedAt: at });
+        const line = pinActivity(input.actor, pinned);
         this.writer.addEvent({
           taskId: id,
           at,
           actor: input.actor,
           kind: "note",
-          text: pinActivity(input.actor, pinned),
+          text: line.text,
           data: {
             pin: pinned ? "pinned" : "unpinned",
             ...(input.panel ? { panel: input.panel } : {}),
+            said: line.said,
           },
           feed: false,
         });
@@ -1525,113 +1515,75 @@ export class TaskService {
     return replaceTaskTags(this.writer, id, ids, by);
   }
 
+  /** A task's own markers, in code point order (docs/task-record.md, "A task's markers"). */
+  markersOf(id: string): string[] {
+    return this.writer.store.markers.of(id);
+  }
+
+  /** A task's markers become exactly these, with a quiet timeline line (`replaceTaskMarkers`). */
+  replaceMarkers(id: string, markers: readonly string[], by: MarkerSetter): MarkersSet {
+    return replaceTaskMarkers(this.writer, id, markers, by);
+  }
+
+  /**
+   * The markers `match` finds each of these tasks by, its own and those
+   * carried in through `replaced-by` from closed tasks, each of those
+   * naming the key of the task it came from.
+   */
+  markersFinding(
+    ids: readonly string[],
+    match: MarkerMatch,
+  ): Map<string, { marker: string; from?: string }[]> {
+    const carried = this.writer.store.markers.carriedInto(ids, match);
+    const fromIds = [
+      ...new Set([...carried.values()].flatMap((list) => list.flatMap((m) => m.fromId ?? []))),
+    ];
+    const keys = new Map(this.writer.store.getMany(fromIds).map((row) => [row.id, row.key]));
+    return new Map(
+      [...carried].map(([id, list]) => [
+        id,
+        list.map((m) =>
+          m.fromId
+            ? { marker: m.marker, from: keys.get(m.fromId) || m.fromId }
+            : { marker: m.marker },
+        ),
+      ]),
+    );
+  }
+
   /** Add, edit or remove one of a project's tags (`changeProjectTags`). */
   changeProjectTags(change: ProjectTagChange): ProjectTagChangeResult {
     const done = changeProjectTags(this.writer, change);
     // A project's tags ride its view, which no task row carries.
-    this.invalidatePresentation();
+    this.invalidatePresentation("projects");
     return { ...done, tags: this.projects.tags.views().get(done.projectId) ?? [] };
   }
 
-  /**
-   * Drop an open row and, with the captain's confirm, its open descendants
-   * as superseded (design section 7). Rows a crewmate holds are never
-   * touched here - the supervisor's settle path owns those - so the caller
-   * checks `closeRefusal` and the descendants' states first. `replacedBy`
-   * names the task that does its work instead: a `replaced-by` link is
-   * written before the close, so the close and that task's milestones reach
-   * whatever the dropped one concerned (FI3-1189's rule 1).
-   */
+  /** Drop an open row and, with the captain's confirm, its open descendants (`recordCloses.ts`). */
   dropWithChildren(
     id: string,
-    input: { reason: string; actor: TaskEventActor; text?: string; replacedBy?: string },
+    input: Parameters<RecordCloses["dropWithChildren"]>[1],
   ): TaskRecord[] {
-    const run = this.writer.write((): TaskRecord[] => {
-      const record = this.writer.mustGet(id);
-      const replacement = input.replacedBy ? this.writer.mustGet(input.replacedBy) : undefined;
-      if (replacement) {
-        const refusal = this.graph.carrierRefusal(id, replacement.id);
-        if (refusal) throw new TaskGraphRefusal(refusal);
-        this.graph.insertLink(id, replacement.id, "replaced-by", input.actor, this.writer.now());
-      }
-      const dropped: TaskRecord[] = [];
-      // Deepest first, so every parent closes after its children.
-      for (const descendant of this.graph.descendants(id).reverse()) {
-        if (descendant.status !== "open") continue;
-        this.close(descendant.id, {
-          status: "dropped",
-          reason: "superseded",
-          actor: input.actor,
-          text: `superseded - "${record.title}" (${keyOrId(record)}) was dropped`,
-        });
-        dropped.push(this.writer.mustGet(descendant.id));
-      }
-      const action = record.delivery?.captainAction;
-      const unconfirmedAction =
-        action && action.state !== "confirmed" && action.state !== "checked";
-      // A replacement can carry the work, but it cannot confirm the captain’s step.
-      if (replacement && !unconfirmedAction) {
-        this.close(id, carriedOnClose(replacement, input.actor));
-        return dropped;
-      }
-      // The first mate's reason is its closing sentence (INF-547): what
-      // Activity's line for the drop says.
-      const closingSentence = input.actor === "firstmate" ? input.reason.trim() : "";
-      this.close(id, {
-        status: "dropped",
-        reason: replacement ? "superseded" : "cancelled",
-        actor: input.actor,
-        text: input.text ?? `dropped - ${input.reason}`,
-        ...(closingSentence || replacement
-          ? {
-              data: {
-                ...(closingSentence ? { closingSentence } : {}),
-                ...(replacement ? { replacedBy: replacement.id } : {}),
-              },
-            }
-          : {}),
-      });
-      return dropped;
-    });
-    return run();
+    return this.closes.dropWithChildren(id, input);
   }
 
-  /**
-   * What Drop task would affect, named the way the confirmation shows it.
-   * Open and active descendants are parts (refused, not dropped). Waiting
-   * and underway are external tasks this one blocks; neither is changed.
-   */
+  /** What Drop task would affect (`recordCloses.ts`). */
   dropEffects(id: string): DropEffects {
-    const byKey = (left: { key: string }, right: { key: string }) =>
-      left.key.localeCompare(right.key);
-    const parts = this.graph
-      .descendants(id)
-      .filter((descendant) => descendant.status === "open" || descendant.status === "active")
-      .map((descendant) => ({
-        key: keyOrId(descendant),
-        title: descendant.title,
-        started: descendant.status === "active" || descendant.startedAt != null,
-      }))
-      .sort(byKey);
-    const waiting = [];
-    const underway = [];
-    for (const dependent of this.graph.blocking(id)) {
-      const named = { key: keyOrId(dependent), title: dependent.title };
-      if (dependent.status === "open") waiting.push(named);
-      else if (dependent.status === "active") underway.push(named);
-    }
-    return { parts, waiting: waiting.sort(byKey), underway: underway.sort(byKey) };
+    return this.closes.dropEffects(id);
   }
 
   /**
    * A host or watchdog line on the timeline (quiet notices, dispatch
    * failures). Its writer declares what it is: `news` is a row of the
    * record's Activity, anything else bookkeeping, folded under the row it
-   * led to (docs/task-record.md, "What Activity holds").
+   * led to (docs/task-record.md, "What Activity holds"). A line given as a
+   * fact saves its English as the text agents read and the fact as `said`,
+   * which the record words in the reader's language (docs/i18n.md, "Saved
+   * facts"); a line given as words reads as written in every language.
    */
   note(
     id: string,
-    text: string,
+    line: string | Said,
     options: {
       news: boolean;
       actor?: TaskEventActor;
@@ -1645,6 +1597,8 @@ export class TaskService {
     },
   ): void {
     const at = this.writer.now();
+    const saved: { text: string; said?: Said } =
+      typeof line === "string" ? { text: line } : saidLine(line);
     const run = this.writer.write(() => {
       this.writer.patch(id, { updatedAt: at });
       this.writer.addEvent(
@@ -1653,8 +1607,12 @@ export class TaskService {
           at,
           actor: options.actor ?? "host",
           kind: "note",
-          text,
-          data: { ...options.data, news: options.news },
+          text: saved.text,
+          data: {
+            ...options.data,
+            news: options.news,
+            ...(saved.said ? { said: saved.said } : {}),
+          },
           feed: options.feed ?? false,
         },
         options.about,
@@ -1664,92 +1622,44 @@ export class TaskService {
   }
 
   /**
-   * Close the record: done (landed, merged, released, answered, settled) or dropped
-   * (cancelled, discarded, failed, superseded). An idle crewmate with
-   * unlanded work is not a close - it stays `active` and resumable until
-   * merged, landed or discarded (WI-11). Never a delete - the row, its
-   * timeline and its session JSONL survive (D2).
+   * Keeps declared heavy runs that left their lines on their tasks, each
+   * once (`keptLoadRuns.ts`); answers the ids its sender may stop sending.
    */
-  close(id: string, input: CloseInput): void {
-    const at = this.writer.now();
-    const run = this.writer.write(() => {
-      const record = this.writer.mustGet(id);
-      const action = record.delivery?.captainAction;
-      if (
-        action &&
-        input.status === "done" &&
-        action.state !== "confirmed" &&
-        action.state !== "checked"
-      )
-        throw new TaskGraphRefusal(
-          "A step closes as done only on the captain’s confirmation or a supported Infinitary check. To take it down, use update_task drop with a reason and replaced_by if another task carries its work.",
-        );
-      const closedPolicies = this.policiesOf(record);
-      // A closed task's writes that were never sent can no longer be (FI3-1571):
-      // only the ones its captain's click took stay, as the record of it.
-      const asks = record.delivery?.writeAsks;
-      const unsent = asks?.some((ask) => ask.sentAt === undefined) ?? false;
-      // Allow for the rest of this task ends with the task (INF-2993).
-      const allowed =
-        (record.delivery?.integrationAllowances?.length ?? 0) > 0 ||
-        (record.delivery?.integrationDeclines?.length ?? 0) > 0;
-      // Closing a record must never manufacture routing provenance. Keep
-      // the snapshot with the closed outcome, preserving published facts.
-      const delivery =
-        input.delivery || closedPolicies || unsent || allowed
-          ? this.writer.mergeDelivery(record, {
-              ...input.delivery,
-              ...(closedPolicies ? { closedPolicies } : {}),
-              ...(unsent ? { writeAsks: asks?.filter((ask) => ask.sentAt !== undefined) } : {}),
-              ...(allowed
-                ? { integrationAllowances: undefined, integrationDeclines: undefined }
-                : {}),
-            })
-          : record.delivery;
-      if (input.status === "dropped" && delivery?.captainAction) {
-        delivery.captainAction = {
-          ...delivery.captainAction,
-          state: "cancelled",
-          completedAt: at,
-          cancelledReason: input.text ?? input.reason,
-        };
-      }
-      // A closed task never runs, so the room its start set aside ends with
-      // it, whatever its preparation reached: nothing else may ever free it
-      // (INF-3366).
-      if (record.placement)
-        this.placement.releasePlacement(id, record.placement.snapshot.orderId, "ended");
-      this.writer.patch(id, {
-        status: input.status,
-        activity: null,
-        closedReason: input.reason,
-        closedAt: at,
-        gate: null,
-        delivery,
-        pendingSettle: null,
-        updatedAt: at,
-      });
-      if (input.reason === "merged" || input.reason === "landed") {
-        this.delivery.activateRequiredActions(id);
-        this.delivery.activateAfterMergeSteps(id, input.actor);
-        this.delivery.activateFirstmateSteps(id);
-      }
-      this.writer.addEvent({
-        taskId: id,
-        at,
-        actor: input.actor,
-        kind: CLOSE_EVENT_KIND[input.reason],
-        text: input.text ?? defaultCloseText(input),
-        data: {
-          status: input.status,
-          reason: input.reason,
-          ...(input.error ? { error: input.error } : {}),
-          ...(input.data ?? {}),
-        },
-        ...(input.feed === false ? { feed: false } : {}),
-      });
+  keepLoadRuns(runs: readonly { taskId: string; run: KeptLoadRun }[]): string[] {
+    return keepLoadRuns(this.writer, runs);
+  }
+
+  /**
+   * How a close reads the task's time to keep its totals (docs/task-record.md,
+   * "A finished task's time, kept"): the read its Timeline tab draws, which
+   * needs owners built after this service. `ahead` reads the long part of it
+   * a slice at a time, leaving `read` only what was written since; it answers
+   * undefined when nothing is left to read.
+   */
+  keepTimeAtClose(
+    read: (record: TaskRecord) => TaskTime,
+    ahead?: (record: TaskRecord) => Promise<void> | undefined,
+  ): void {
+    this.writer.timeAtClose = read;
+    this.aheadOfClose = ahead;
+  }
+
+  /**
+   * Reads ahead what this open task's close will keep (`keepTimeAtClose`);
+   * undefined when a close now would wait for nothing. A read ahead that
+   * fails leaves the whole read to the close, so it never rejects.
+   */
+  readAheadOfClose(id: string): Promise<void> | undefined {
+    const record = this.get(id);
+    if (!record || TaskService.isClosed(record)) return undefined;
+    return this.aheadOfClose?.(record)?.catch((caught: unknown) => {
+      console.warn("[tasks] reading a closing task's sessions ahead failed:", caught);
     });
-    run();
+  }
+
+  /** Close the record (`recordCloses.ts`). */
+  close(id: string, input: CloseInput): void {
+    this.closes.close(id, input);
   }
 
   /**
@@ -1778,4 +1688,14 @@ export class TaskService {
     }
     return this.projects.scratch();
   }
+}
+
+/**
+ * The last guard on a short title (docs/task-record.md, "A task's short
+ * title"): its authors refuse one past its room, so one that reaches the row
+ * anyway is saved as none rather than cut.
+ */
+export function savedRoomyShortTitle(shortTitle: string | null | undefined): string | null {
+  const saved = savedShortTitle(shortTitle);
+  return saved && !shortTitleRefusal(saved) ? saved : null;
 }

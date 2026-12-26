@@ -15,6 +15,7 @@ import {
   type ProcessReading,
   processResources,
   readProcesses,
+  readProcessPass,
 } from "./processResources";
 import { processRoots } from "./processRoots";
 import { type ProcessWindow, ResourceSampler } from "./resourceSampler";
@@ -77,7 +78,7 @@ describe("live task process observation", () => {
       const before = performance.now();
       const windows: { processes: ProcessReading[] | null; window?: ProcessWindow }[] = [];
       const sampler = new ResourceSampler({
-        processes: readProcesses,
+        processes: readProcessPass,
         memory: () => ({ totalBytes: totalmem(), freeBytes: freemem() }),
         observed: (_observation, processes, _started, window) =>
           windows.push({ processes, window }),
@@ -95,6 +96,13 @@ describe("live task process observation", () => {
         expect(task?.processCount).toBeGreaterThan(0);
         expect(task?.residentBytes).toBeGreaterThan(0);
         expect(task?.cpuCores).toBeTypeOf("number");
+      }
+      // INF-17878's plan: a Mac's reading also counts graphics and compressed memory, so its
+      // shares carry held memory; `ps` alone gives none.
+      for (const id of ["shell", "client"]) {
+        const held = observation.processes.tasks.find((task) => task.taskId === id)?.heldBytes;
+        if (process.platform === "darwin") expect(held).toBeGreaterThan(0);
+        else expect(held).toBeUndefined();
       }
       // The client does a bounded amount of real hashing, measured by its own CPU clock,
       // between two OS reads; no wall-time throughput or machine-speed promise.
@@ -161,7 +169,7 @@ describe("live task process observation", () => {
       const sampler = new ResourceSampler({
         processes: async () => {
           readings++;
-          return readProcesses();
+          return readProcessPass();
         },
         memory: () => ({ totalBytes: totalmem(), freeBytes: freemem() }),
         // Between the first and last process reads, the task starts its new process.
@@ -213,7 +221,7 @@ describe("live task process observation", () => {
     try {
       const sample = (taskFolders?: () => DiskTaskFolders[]) =>
         new ResourceSampler({
-          processes: readProcesses,
+          processes: readProcessPass,
           memory: () => ({ totalBytes: totalmem(), freeBytes: freemem() }),
           ...(taskFolders ? { disk: { roots: [], tasks: taskFolders } } : {}),
         }).read();

@@ -1,19 +1,8 @@
+import { said } from "@shared/i18n/said";
 import { type IntegrationApprovalChoice, NOT_ALLOWED_WHY } from "@shared/integrations";
-import {
-  allowanceCovers,
-  type BuildRowAsk,
-  buildRowAlwaysOf,
-  buildRowChoiceOf,
-  type IntegrationAllowance,
-} from "@shared/writeAsk";
+import { allowanceCovers, type IntegrationAllowance } from "@shared/writeAsk";
 import { type IntegrationAskTaken, NOT_NOW_WHY, withRan } from "../integrations";
 import { TaskService } from "../tasks/taskService";
-import {
-  addressesRowIssue,
-  declinedBuildWhy,
-  heldBehindDontFileWhy,
-  heldForDontFileWhy,
-} from "./buildRows";
 import type { CrewCore } from "./crewCore";
 import type { WriteAskSent } from "./githubGateway";
 import {
@@ -21,7 +10,7 @@ import {
   listedOn,
   waitingIntegrationAsks,
   writeAnsweredFacts,
-  writeSentLine,
+  writeSentSaid,
 } from "./integrationAsks";
 
 /**
@@ -47,7 +36,7 @@ export class CardWriteAsks {
       const still = this.core.options.tasks.get(taskId);
       if (!still || TaskService.isClosed(still)) return;
       if (sent.ask)
-        this.core.options.tasks.note(taskId, writeSentLine(sent), {
+        this.core.options.tasks.note(taskId, writeSentSaid(sent), {
           news: false,
           feed: true,
           actor: "host",
@@ -61,10 +50,9 @@ export class CardWriteAsks {
    * in the same write that resolves the card (`CardActions.act`), so a stop
    * after the click never leaves its rows sendable again: every ask the card
    * listed, oldest first, one the captain unticked refused in the app's
-   * words. A ticked write whose issue's Build row waits on another card is
-   * held, not taken, and joins that row's card (`IntegrationAsks.deferForBuilds`).
-   * A write to an issue whose Build row the captain marked Don't file is held
-   * back, never sent, on this card or one waiting behind it.
+   * words. A reader's offer row on the card is taken like any other row: its
+   * pick never holds back or sends a write, so each ticked write goes as
+   * ticked (docs/agents-reach.md, "A reader's offer rows").
    * `CardActions` has already refused a click on a card whose rows differ
    * from the asks now naming it (`IntegrationAsks.drewAsks`).
    */
@@ -73,20 +61,11 @@ export class CardWriteAsks {
     taskId: string,
     choice: IntegrationApprovalChoice,
     notAllowed: readonly string[],
-    answers?: readonly { name: string; values: readonly string[] }[],
   ): TakenCard | undefined {
     const delivery = this.core.options.tasks.delivery;
     if (!this.core.options.sendTakenIntegrationAsk) return undefined;
     const listed = listedOn(this.core.options.tasks.get(taskId)?.delivery?.writeAsks, cardId);
-    const held =
-      choice === "deny"
-        ? new Set<string>()
-        : this.core.integrationAsks.deferForBuilds(
-            taskId,
-            cardId,
-            listed.filter((ask) => !notAllowed.includes(ask.id)),
-          );
-    const ids = listed.map((ask) => ask.id).filter((id) => !held.has(id));
+    const ids = listed.map((ask) => ask.id);
     const outcomes: { id: string; sent: WriteAskSent }[] = [];
     const taken: { id: string; taken: IntegrationAskTaken }[] = [];
     for (const id of ids) {
@@ -112,38 +91,7 @@ export class CardWriteAsks {
       }
       taken.push({ id, taken: took });
     }
-    // Every row's pick is read before the first write runs, so a reply that
-    // comes before its issue's row on the card is held back all the same.
-    const skipped = taken.flatMap(({ id, taken: took }) =>
-      choice === "once" &&
-      "ask" in took &&
-      took.ask.kind === "build" &&
-      buildRowChoiceOf(answers, id) === "skip"
-        ? [took.ask]
-        : [],
-    );
-    // Not now declines every Build row on the card, so a write waiting behind
-    // one on a later card is held back as it would be beside it here.
-    const declined =
-      choice === "deny"
-        ? taken.flatMap(({ taken: took }) =>
-            "ask" in took && took.ask.kind === "build" ? [took.ask] : [],
-          )
-        : skipped;
-    const why = choice === "deny" ? declinedBuildWhy : heldBehindDontFileWhy;
-    for (const { ask, why: held } of this.core.integrationAsks.takeHeldBehind(
-      taskId,
-      cardId,
-      declined,
-      why,
-    )) {
-      const outcome = { kind: "refused" as const, why: held };
-      outcomes.push({
-        id: ask.id,
-        sent: { ok: false, ask, call: askCall(ask), place: ask.place, outcome },
-      });
-    }
-    return { ids, outcomes, taken, skipped };
+    return { ids, outcomes, taken };
   }
 
   /**
@@ -151,8 +99,8 @@ export class CardWriteAsks {
    * (INF-2993 piece 2): the next card of its task comes up first, then the
    * taken asks run once each with the choice, and the crewmate hears every
    * outcome in one steer. An Allow for the rest of this task also runs the
-   * task's other waiting asks inside it. A reader's Build row is never sent:
-   * the click files it as the captain picked on its row (`BuildRows.answer`).
+   * task's other waiting asks inside it. A reader's offer row is never sent:
+   * the click runs the choice the captain picked on its row (`BuildRows.answer`).
    * `pick` is the place's own choice the clicked button carries, for the
    * question `askId` names (Google's confirmation).
    */
@@ -164,35 +112,18 @@ export class CardWriteAsks {
     takenCard: TakenCard,
     answers?: readonly { name: string; values: readonly string[] }[],
     pick?: string,
+    settled?: (sent: WriteAskSent) => void,
   ): Promise<void> {
     const delivery = this.core.options.tasks.delivery;
     const send = this.core.options.sendTakenIntegrationAsk;
     if (!send) return;
-    const { ids, outcomes, taken, skipped } = takenCard;
+    const { ids, outcomes, taken } = takenCard;
     this.core.integrationAsks.showWaiting(taskId);
     const allowances: IntegrationAllowance[] = [];
     const run = async (id: string, took: IntegrationAskTaken, as: IntegrationApprovalChoice) => {
       const build = "ask" in took && took.ask.kind === "build" ? took.ask : undefined;
-      const heldFor =
-        "ask" in took ? skipped.find((row) => addressesRowIssue(row, took.ask)) : undefined;
-      if (heldFor && "ask" in took) {
-        const outcome = { kind: "refused" as const, why: heldForDontFileWhy(heldFor.issue) };
-        delivery.recordWriteAskOutcome(taskId, id, outcome);
-        const ask = took.ask;
-        outcomes.push({
-          id,
-          sent: { ok: false, ask, call: askCall(ask), place: ask.place, outcome },
-        });
-        return;
-      }
       const sending = build
-        ? this.core.buildRows.answer(
-            taskId,
-            build,
-            as,
-            buildRowChoiceOf(answers, id),
-            buildRowAlwaysOf(answers, id),
-          )
+        ? this.core.buildRows.answer(taskId, build, as, answers)
         : send(taskId, took, as, id === askId ? pick : undefined);
       const sent: WriteAskSent = await sending.catch((caught: unknown) => {
         const why = caught instanceof Error ? caught.message : String(caught);
@@ -211,14 +142,18 @@ export class CardWriteAsks {
       outcomes.push({ id, sent });
     };
     for (const one of taken) await run(one.id, one.taken, choice);
+    const clicked = outcomes.find((one) => one.id === askId);
+    if (clicked && settled) settled(clicked.sent);
     // The waiting asks of the same task inside a new allowance run on the
     // same click (INF-2993), their cards revised or taken down. An ask
     // whose card its crewmate withdrew no longer waits, so it never runs
-    // (INF-3307 audit).
+    // (INF-3307 audit). An ask kept under Ask first runs only on a click on
+    // its own card, so no allowance sweeps it.
     const covered = waitingIntegrationAsks(
       this.core.options.tasks.get(taskId)?.delivery?.writeAsks,
     ).filter(
       (ask) =>
+        !ask.once &&
         this.core.cards.get(ask.card ?? `integration-ask-${ask.id}`) !== undefined &&
         allowances.some((allowance) => allowanceCovers(allowance, ask)),
     );
@@ -235,7 +170,7 @@ export class CardWriteAsks {
     const named = new Set<string>();
     for (const { sent } of outcomes) {
       if (!sent.ask) continue;
-      this.core.options.tasks.note(taskId, writeSentLine(sent), {
+      this.core.options.tasks.note(taskId, writeSentSaid(sent), {
         news: false,
         feed: true,
         actor: "host",
@@ -252,7 +187,11 @@ export class CardWriteAsks {
         named.add(allowed);
         this.core.options.tasks.note(
           taskId,
-          `The captain allowed ${sent.ask.action} on ${sent.place} for the rest of this task, for ${sent.allowance.words}.`,
+          said("recordNoteMergeWriteAllowedRest", {
+            action: sent.ask.action,
+            place: sent.place,
+            words: sent.allowance.words,
+          }),
           { news: false, feed: true, actor: "host" },
         );
       }
@@ -303,5 +242,4 @@ export type TakenCard = {
   ids: string[];
   outcomes: { id: string; sent: WriteAskSent }[];
   taken: { id: string; taken: IntegrationAskTaken }[];
-  skipped: BuildRowAsk[];
 };

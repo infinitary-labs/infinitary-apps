@@ -8,10 +8,15 @@ import {
 } from "@shared/presentationDestination";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { placed } from "./presentationSections";
-import { presentationHtmlText as html, presentationMarkdownText as md } from "./presentationText";
+import {
+  presentationHtmlText as html,
+  presentationMarkdownText as md,
+  presentationCommandMarkdown,
+} from "./presentationText";
 import { githubAttachmentUrl } from "./providers/github/attachments";
 import { gitlabAttachmentUrl } from "./providers/gitlab/attachments";
 import { type RecordSectionLookup, recordSections } from "./recordSections";
+import { deflatedMap } from "./storyMap";
 
 type View = ChangePresentation["views"][number];
 /** Pair the two states of a view, never two native recording players. */
@@ -111,9 +116,14 @@ export function tieredPresentationMarkdown(
         action.prerequisites.length
           ? `Prerequisites: ${action.prerequisites.map(md).join(", ")}`
           : "",
+        // i18n-exempt: a story line, published where the project lives as its other lines are
+        action.terminal ? `Command: ${presentationCommandMarkdown(action.terminal.command)}` : "",
         action.completion.kind === "manual"
           ? `Confirmation: ${md(action.completion.label)}`
-          : `Required device version: ${md(action.completion.deviceId)} ${md(action.completion.minVersion)}`,
+          : action.completion.kind === "terminal"
+            ? // i18n-exempt: a story line, published where the project lives as its other lines are
+              "Completes when its command exits with status 0"
+            : `Required device version: ${md(action.completion.deviceId)} ${md(action.completion.minVersion)}`,
       ]
         .filter(Boolean)
         .join("\n\n"),
@@ -193,22 +203,29 @@ export function tieredPresentationCardBody(
   // The frame stylesheet's New tag, as words in the header rather than over a corner.
   const NEW_TAG =
     '<span style="display:inline-block;padding:1px var(--space-1);font-family:var(--font-mono);font-size:var(--text-xs);font-weight:400;color:var(--fg-1);background:var(--accent-dim);border:1px solid var(--accent);border-radius:var(--radius-s)">New</span>';
-  const table = (head: string, rows: (RetainedPresentationMedia | undefined)[][]) => {
+  const table = (
+    head: string,
+    rows: (RetainedPresentationMedia | undefined)[][],
+    compare = false,
+  ) => {
     const cell = (entry: RetainedPresentationMedia | undefined, column: number, last: boolean) =>
-      `<td style="vertical-align:top${column ? `;border-left:${LINE}` : ""}${last ? ";border-bottom:0" : ""}">${entry ? media(entry) : ""}</td>`;
+      `<td style="vertical-align:top${column ? `;border-inline-start:${LINE}` : ""}${last ? ";border-bottom:0" : ""}">${entry ? media(entry) : ""}</td>`;
     const body = rows
       .map(
         (row, index) =>
           `<tr>${row.map((entry, column) => cell(entry, column, index === rows.length - 1)).join("")}</tr>`,
       )
       .join("");
-    return `<table style="table-layout:fixed;border-collapse:separate;border-spacing:0;border:${LINE};border-radius:var(--radius-m);overflow:hidden"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+    // A changed view of still pictures alone is marked for the bridge, which
+    // draws each row's pair as one picture split by a line (INF-16998's
+    // approved plan); a recording's poster is never part of one.
+    return `<table${compare ? " data-inf-compare" : ""} style="table-layout:fixed;border-collapse:separate;border-spacing:0;border:${LINE};border-radius:var(--radius-m);overflow:hidden"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
   };
   const views = story.views
     .map((view) => {
       if (view.map !== undefined) {
         const drawing = mapPart
-          ? fillMapPart(mapPart, view.map, true)
+          ? fillMapPart(mapPart, deflatedMap({ map: view.map, mapPacking: view.mapPacking }), true)
           : table('<th scope="col">After</th>', [view.after]);
         return `<section><p>${html(view.caption)}</p>${drawing}</section>`;
       }
@@ -223,7 +240,7 @@ export function tieredPresentationCardBody(
         { length: Math.max(view.before.length, view.after.length) },
         (_, index) => [view.before[index], view.after[index]],
       );
-      return `<section><p>${html(view.caption)}</p>${table(`<th scope="col">Before</th><th scope="col" style="border-left:${LINE}">After</th>`, rows)}</section>`;
+      return `<section><p>${html(view.caption)}</p>${table(`<th scope="col">Before</th><th scope="col" style="border-inline-start:${LINE}">After</th>`, rows, picturesOnly(story, view))}</section>`;
     })
     .join("\n");
   const fold = (title: string, lines: string[]) =>

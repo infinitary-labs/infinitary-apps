@@ -1,58 +1,56 @@
 import type { AccountView } from "@shared/accounts";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
-import type { ProviderView } from "@shared/providers";
-import { allowanceProviderOf, type QuotaProviderView } from "@shared/quota";
 import {
+  computerOfItem,
   type DeviceSignInFlow,
   type DeviceSignIns,
   REMOTE_SIGN_IN_UPDATE_NOTE,
-  returnsToLoopback,
-  type SignInPlace,
   signInPlace,
   wordedPlace,
 } from "@shared/signIns";
 import type React from "react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { CONNECT_CHIP_NOTES } from "../accounts/ConnectChips";
 import {
-  AuthMethodChoice,
-  asksFirst,
-  CONNECT_CHIP_NOTES,
-  connectMethods,
-  ProviderChips,
-} from "../accounts/ConnectChips";
-import { RemoteCustomConnection, useHomeCustomDefinitions } from "../accounts/CustomApiConnections";
-import { CustomApiDialog, CustomApiForm, deviceCustomClient } from "../accounts/CustomApiForm";
+  ComputerCustomConnection,
+  useHomeCustomDefinitions,
+} from "../accounts/CustomApiConnections";
+import { CustomApiDialog, CustomApiForm } from "../accounts/CustomApiForm";
+import { deviceCustomClient } from "../accounts/customApiClient";
+import { computerFlow, type SignInView } from "../accounts/signInFlow";
+import { choicesForUseOn, type UseOnProject, useUseOnProjects } from "../accounts/UseOnPanel";
 import "../accounts/customApi.css";
 import { useShellStore } from "../app/store";
-import type { RowMenuItem } from "../design";
-import { Button, Input } from "../design";
+import { type StripTab, TabStrip } from "../design/core/TabStrip";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
-import { awayNote, DEVICE_SIGN_INS_WORDS, offersKeepGoing } from "./accountRows";
+import {
+  type AccountActions,
+  AccountGroup,
+  ArrivalWait,
+  LIST_BOX_STYLE,
+  type RowExtras,
+} from "./AccountGroup";
+import { useReaderSheet } from "./AllowanceReaderSheet";
+import { type AccountArrival, type ArrivalReach, HOME_GROUP } from "./accountArrival";
+import { awayNote, computerTabWhy, DEVICE_SIGN_INS_WORDS, groupRowView } from "./accountRows";
 import { DeviceSignInWait, deviceSignInWaitLine } from "./DeviceSignInWait";
-import { LABEL_GAP, ROW_GAP, SECTION_GAP } from "./settingRows";
+import { checkLineKey, checkModels, computerModelCheck, useModelChecks } from "./modelChecks";
 import { useDeviceSignIns } from "./useDeviceSignIns";
 
 /**
- * Settings -> Intelligence, grouped by device (design skill
+ * Settings -> Intelligence, grouped by computer (design skill
  * `components/devices/SignInOnAMac`; docs/helper.md, "Its own sign-ins"):
- * under this Mac's own list, one group per computer that runs work, with
- * its own sign-ins, the allowance it read, and an "Add account" foot whose
- * chips start the sign-in there. The flow runs on that computer and is drawn
- * here, in the aside under its group; what the captain types goes to that
- * computer once and this window keeps it only while the box shows it.
+ * beside this computer's own list, one group per computer that runs work on
+ * a tab of its own, drawn by the same account group (`AccountGroup`), with its own sign-ins,
+ * the allowance it read, and an "Add account" foot whose chips start the
+ * sign-in there. The flow runs on that computer and is drawn here, under the
+ * row or foot that started it; what the captain types goes to that computer
+ * once and this window keeps it only while the box shows it.
  *
  * A computer that controls the first mate draws it the same way, for that
  * first mate's computers (docs/view.md, "Settings on a view").
  */
-
-const LABEL_STYLE = {
-  fontSize: "var(--text-xs)",
-  fontWeight: 500,
-  letterSpacing: "var(--tracking-label)",
-  textTransform: "uppercase",
-  color: "var(--fg-3)",
-} as const;
 
 const LINE_STYLE = { fontSize: "var(--text-sm)", color: "var(--fg-2)" } as const;
 const MONO_NOTE_STYLE = {
@@ -61,56 +59,13 @@ const MONO_NOTE_STYLE = {
   color: "var(--fg-3)",
 } as const;
 
-export type Flow = DeviceSignInFlow;
-
-export type DeviceAccountRowProps = {
-  account: AccountView;
-  /** The computer the account is on, named where the row's words say "this computer" (`signInPlace`'s `who`). */
-  place: string;
-  providerName: string;
-  quotaRow?: QuotaProviderView;
-  signingIn: boolean;
-  signInOff?: string;
-  onSignIn: () => void;
-  menu: RowMenuItem[];
-  /**
-   * Its Keep going on credits switch, saved on that computer (docs/quota.md):
-   * absent where its provider sells no credits. `updateNote` says why it is
-   * dim while that computer's Infinitary cannot take it yet.
-   */
-  keepGoing?: { onSelect: () => void; updateNote?: string };
-  /**
-   * Its Use a saved reset item, Codex using it on that computer
-   * (docs/codex-client.md): absent where its provider keeps none.
-   * `updateNote` says why it is dim while that computer cannot take it yet.
-   */
-  savedReset?: { onSelect: () => void; updateNote?: string };
-  /**
-   * Its Use saved resets on their own item, saved on that computer
-   * (docs/quota.md): absent where its provider keeps none. `updateNote`
-   * says why it is dim while that computer cannot take it yet.
-   */
-  autoResets?: { onSelect: () => void; updateNote?: string };
-  /**
-   * Rename, Pause or Resume, and Prefer for crew work there, each saved on
-   * that computer (docs/helper.md, "Its own sign-ins"). `updateNote` says
-   * why they are dim while that computer's Infinitary cannot take them yet.
-   */
-  settings: {
-    rename: (label: string) => Promise<unknown>;
-    setEnabled: (enabled: boolean) => Promise<unknown>;
-    togglePin: () => Promise<unknown>;
-    updateNote?: string;
-  };
-};
-
 /** Under a computer's label while it is not in reach: out of reach, or connecting while its connection is being made. */
 export function OutOfReachNote({ device }: { device: DeviceSignIns }) {
   const note = awayNote(device);
   if (note === null) return null;
   return (
     <div
-      style={{ ...MONO_NOTE_STYLE, marginBottom: "var(--space-2)" }}
+      style={MONO_NOTE_STYLE}
       data-device-out-of-reach={device.reach === "connecting" ? "connecting" : ""}
     >
       {note}
@@ -118,85 +73,99 @@ export function OutOfReachNote({ device }: { device: DeviceSignIns }) {
   );
 }
 
-/** The computer groups, below this Mac's own list; nothing while there are none. */
-export function DeviceSignInGroups({
-  providerName,
-  renderRow,
-  onGroups,
-}: {
-  providerName: (providerId: string) => string;
-  /** This Mac's own account row, drawn for an account on a computer. */
-  renderRow: (props: DeviceAccountRowProps) => React.ReactNode;
-  /** Whether any group draws, so this Mac's list takes its own label. */
-  onGroups?: (any: boolean) => void;
-}) {
-  const home = useFirstMatePlace();
+/** Where a computer stands for a sign-in landed on its group: a home too old to carry one reads older. */
+function reachOf(device: DeviceSignIns): ArrivalReach {
+  if (!device.flows) return "older";
+  if (device.reach === "in-reach") return "in-reach";
+  return device.reach === "connecting" ? "connecting" : "away";
+}
+
+/** One computer's own accounts, carried to it through the home (`AccountActions`). */
+function computerActions(
+  device: DeviceSignIns,
+  flowOf: (flow: SignInView) => DeviceSignInFlow | undefined,
+  useOnProjects: readonly (UseOnProject & { archived: boolean })[],
+): AccountActions {
+  const { deviceId } = device;
+  const stop = (flow: SignInView) => {
+    const own = flowOf(flow);
+    if (own) void window.infinitary.auth.cancel(own.signInId).catch(() => {});
+  };
+  return {
+    signIn: (account, options) =>
+      window.infinitary.accounts.signIn(account.id, { ...options, deviceId }),
+    add: (provider, type) => window.infinitary.accounts.add(provider.id, type, { deviceId }),
+    answer: (flow, value) => {
+      const own = flowOf(flow);
+      if (!own?.prompt) return;
+      void window.infinitary.auth
+        .replyPrompt(own.prompt.promptId, value, own.signInId)
+        .catch(() => {});
+    },
+    cancel: stop,
+    close: stop,
+    newCode: (flow) =>
+      flow.accountId
+        ? window.infinitary.accounts.signIn(flow.accountId, { deviceId })
+        : window.infinitary.accounts.add(flow.providerId, "oauth", { deviceId }),
+    rename: (account, label) => window.infinitary.accounts.rename(account.id, label, deviceId),
+    setEnabled: (account, enabled) =>
+      window.infinitary.accounts.setEnabled(account.id, enabled, deviceId),
+    pin: (account: AccountView) =>
+      window.infinitary.accounts.pin(
+        account.providerId,
+        account.pinned ? null : account.id,
+        deviceId,
+      ),
+    keepGoing: (account) =>
+      window.infinitary.accounts.keepGoing(account.id, !account.keepGoingOnCredits, deviceId),
+    remove: (account) => window.infinitary.accounts.remove(account.id, deviceId),
+    savedReset: (account) => applySavedReset(deviceId, account.id),
+    savedResets: (account) =>
+      applyAutoResets(deviceId, account.id, account.useSavedResets !== true),
+    offerUseOn: (account) => ({
+      projects: choicesForUseOn(useOnProjects, account.useOn),
+      onSave: (projects) => window.infinitary.accounts.setUseOn(account.id, projects, deviceId),
+      ...(device.useOn ? {} : { off: m.settingsDevicesSignInsKeepGoingUpdate() }),
+    }),
+    checkReader: (command) => window.infinitary.accounts.checkAllowanceReader(command, deviceId),
+    saveReader: (account, command) =>
+      window.infinitary.accounts.setAllowanceReader(account.id, command, deviceId),
+  };
+}
+
+/**
+ * The first mate's computer's own panel on the computer tabs, which
+ * `SubscriptionsTab` draws: its tab's name, why its tab is marked, and its
+ * panel, told whether the tabs' box draws the list's edge.
+ */
+export type HomeComputerTab = {
+  label: string;
+  why: string | null;
+  panel: (tabbed: boolean) => React.ReactNode;
+};
+
+/**
+ * Settings -> Intelligence's accounts, one computer at a time (INF-16373's
+ * plan, computer tabs): one list box whose top edge is a tab strip, the first
+ * mate's computer first, then each computer that runs work in Devices order.
+ * With no computer that runs work there is no strip and the first mate's
+ * computer's panel draws as it always did. Every panel stays mounted and the
+ * others are hidden, so a sign-in step, a rename or a refusal open in one
+ * survives a switch. A card's landing on a row or Add account foot, a saved
+ * reset's use and a run-out card's saved resets show their computer's tab
+ * first, in the same render, so the row they mark is drawn when its group
+ * scrolls to it and puts focus there.
+ */
+export function ComputerAccountGroups({ home }: { home?: HomeComputerTab }) {
   const groups = useDeviceSignIns();
+  const useOnProjects = useUseOnProjects();
   // The home's own connections, read only while a computer has a connection approved from one of them.
   const homeDefinitions = useHomeCustomDefinitions(
     groups.some((device) => device.signIns?.custom?.some((view) => view.home)),
   );
-  const [choice, setChoice] = useState<{ deviceId: string; provider: ProviderView } | null>(null);
   const [customFor, setCustomFor] = useState<string | null>(null);
-
-  useEffect(() => {
-    onGroups?.(groups.length > 0);
-  }, [groups.length, onGroups]);
-
-  const start = useCallback(
-    (deviceId: string, providerId: string, type: "oauth" | "api_key", accountId?: string) => {
-      if (!groups.find((device) => device.deviceId === deviceId)?.flows) return;
-      setChoice(null);
-      void window.infinitary.devices.signIn(deviceId, providerId, type, accountId).catch(() => {});
-    },
-    [groups],
-  );
-
-  const connect = useCallback(
-    (deviceId: string, provider: ProviderView) => {
-      const methods = connectMethods(provider);
-      if (asksFirst(provider)) {
-        setChoice({ deviceId, provider });
-        return;
-      }
-      start(deviceId, provider.id, methods[0] ?? "api_key");
-    },
-    [start],
-  );
-
-  // Firstmate's card lands here with the sign-in to start (docs/helper.md).
-  const pending = useShellStore((s) => s.pendingDeviceSignIn);
-  useEffect(() => {
-    if (!pending) return;
-    const device = groups.find((entry) => entry.deviceId === pending.deviceId);
-    const provider = device?.signIns?.providers.find((entry) => entry.id === pending.providerId);
-    if (device && device.reach !== "in-reach") {
-      useShellStore.getState().clearPendingDeviceSignIn();
-      return;
-    }
-    if (!device?.flows || !provider) return;
-    useShellStore.getState().clearPendingDeviceSignIn();
-    connect(device.deviceId, provider);
-  }, [pending, groups, connect]);
-
-  // A card's Sign in lands here with that computer's account (`accountId@deviceId`),
-  // whose sign-in there starts as its row's own Sign in does.
-  const pendingRestore = useShellStore((s) => s.pendingRestoreAccountId);
-  useEffect(() => {
-    const at = pendingRestore?.lastIndexOf("@") ?? -1;
-    if (!pendingRestore || at <= 0) return;
-    const device = groups.find((entry) => entry.deviceId === pendingRestore.slice(at + 1));
-    const account = device?.signIns?.accounts.find((row) => row.id === pendingRestore.slice(0, at));
-    if (!device || !account) return;
-    useShellStore.getState().clearPendingRestore();
-    if (device.reach !== "in-reach") return;
-    start(
-      device.deviceId,
-      account.providerId,
-      account.kind === "api_key" ? "api_key" : "oauth",
-      account.id,
-    );
-  }, [pendingRestore, groups, start]);
+  const ids = [...(home ? [HOME_GROUP] : []), ...groups.map((device) => device.deviceId)];
 
   // A card's Use a saved reset lands here with that computer's account (`accountId@deviceId`).
   const pendingUse = useShellStore((s) => s.pendingUseSavedReset);
@@ -224,261 +193,334 @@ export function DeviceSignInGroups({
       applyAutoResets(deviceId, pendingAuto.slice(0, at), true);
   }, [pendingAuto, groups]);
 
-  const answer = (flow: Flow, value: string | null) => {
-    const { signInId, prompt } = flow;
-    if (!signInId || !prompt) return;
-    void window.infinitary.devices.answerSignIn(signInId, prompt.promptId, value).catch(() => {});
-  };
-  const stop = (flow: Flow) => {
-    void window.infinitary.devices.cancelSignIn(flow.signInId).catch(() => {});
-  };
+  // A card's sign-in for a computer that has not reported yet waits above its group, which takes it once it does.
+  const arrival = useShellStore((s) => s.accountArrival);
 
-  if (groups.length === 0) return null;
+  // The pick is kept in the shell store while Settings stays open.
+  const [chosen, setChosen] = useState<string | null>(
+    () => useShellStore.getState().subscriptionsComputer,
+  );
+  useEffect(() => {
+    if (useShellStore.getState().subscriptionsComputer !== chosen)
+      useShellStore.getState().setSubscriptionsComputer(chosen);
+  }, [chosen]);
+  // A host card naming a computer's tab (`computer:<device id>`), and an
+  // account's allowance reader sheet, which opens under its row.
+  const named = useShellStore((s) =>
+    s.settingsItem?.section === "subscriptions" ? computerOfItem(s.settingsItem.item) : undefined,
+  );
+  useEffect(() => {
+    if (named !== undefined && ids.includes(named)) useShellStore.getState().clearSettingsItem();
+  });
+  const reader = useReaderSheet((state) => state.open);
+  // Chosen during render, not in an effect: a group's own effects scroll to
+  // and focus the landed row, which a hidden panel cannot take.
+  const landing = landingOf(
+    {
+      arrival,
+      pendingUse,
+      pendingAuto,
+      named,
+      reader: reader ? groupOfAccount(reader, groups, home !== undefined) : undefined,
+    },
+    ids,
+  );
+  const [landed, setLanded] = useState<unknown>(null);
+  if ((landing?.token ?? null) !== landed) {
+    setLanded(landing?.token ?? null);
+    if (landing) setChosen(landing.group);
+  }
+
+  if (!home && groups.length === 0) return null;
+  const tabbed = groups.length > 0;
+  const shown = chosen !== null && ids.includes(chosen) ? chosen : (ids[0] ?? HOME_GROUP);
+  const now = Date.now();
+  const tabs: StripTab[] = [
+    ...(home ? [tabOf(HOME_GROUP, home.label, home.why)] : []),
+    ...groups.map((device) => {
+      const label = wordedPlace(signInPlace(device)).label;
+      const rows = (device.signIns?.accounts ?? []).map((account) =>
+        groupRowView(
+          account,
+          device.signIns?.quota?.providers.find((row) => row.accountId === account.id),
+          now,
+          true,
+        ),
+      );
+      return tabOf(device.deviceId, label, computerTabWhy(rows, awayNote(device)));
+    }),
+  ];
+  const panel = (id: string) =>
+    tabbed
+      ? {
+          id: panelIdOf(id),
+          role: "tabpanel",
+          "aria-labelledby": tabIdOf(id),
+          hidden: id !== shown,
+          className: "fm-computer-panel",
+        }
+      : {};
   return (
-    <>
-      {groups.map((device) => {
-        const place = wordedPlace(signInPlace(device));
-        // A saved reset's use runs beside a sign-in there, each under its own account's row.
-        const flows = device.flows?.filter((entry) => entry.target === "account") ?? [];
-        const flowOf = (anchor: string | undefined) =>
-          flows.find((entry) => entry.accountId === anchor);
-        const busy = flows.find((entry) => !entry.ended);
-        const accounts = (device.signIns?.accounts ?? []).filter(
-          (account) => !isCustomApiProvider(account.providerId),
-        );
-        const providers = device.signIns?.providers ?? [];
-        const placeWords = { who: place.who, on: place.where };
-        const customClient = deviceCustomClient(device.deviceId);
-        const quotaRow = (account: AccountView) =>
-          device.signIns?.quota?.providers.find((row) => row.accountId === account.id);
-        const aside = (anchor: string | undefined) => {
-          const flow = flowOf(anchor);
-          return flow ? (
-            <DeviceSignInAside
-              flow={flow}
-              providerName={providerName(flow.providerId)}
-              place={place}
-              onThisMac={device.onThisMac}
-              key={`${flow.signInId}:${flow.prompt?.promptId ?? ""}`}
-              onAnswer={(value) => answer(flow, value)}
-              onStop={() => stop(flow)}
-            />
-          ) : null;
-        };
-        return (
-          <section
-            key={device.deviceId}
-            data-device-sign-ins={device.deviceId}
-            style={{ marginTop: SECTION_GAP }}
-          >
-            <div style={LABEL_STYLE}>{place.label}</div>
-            <div style={{ ...LINE_STYLE, margin: `${LABEL_GAP} 0 ${ROW_GAP}` }}>
-              {DEVICE_SIGN_INS_WORDS.own(place.where)}
-            </div>
-            {device.signIns ? (
-              <OutOfReachNote device={device} />
-            ) : (
-              <DeviceSignInWait device={device} line={deviceSignInWaitLine(device, home.this)} />
-            )}
-            <div
-              data-subscriptions-list={device.signIns || flows.length > 0 ? "" : undefined}
-              style={
-                device.signIns || flows.length > 0
-                  ? {
-                      background: "var(--bg-1)",
-                      border: "1px solid var(--line-1)",
-                      borderRadius: "var(--radius-m)",
-                      overflow: "hidden",
-                    }
-                  : undefined
+    <div data-computer-tabs={tabbed ? "" : undefined} style={tabbed ? LIST_BOX_STYLE : undefined}>
+      {tabbed && (
+        <TabStrip
+          label={m.settingsSubscriptionsComputers()}
+          tabs={tabs}
+          chosen={shown}
+          onChoose={setChosen}
+          tabId={tabIdOf}
+          panelId={panelIdOf}
+          data="computer-tab"
+        />
+      )}
+      {home && <div {...panel(HOME_GROUP)}>{home.panel(tabbed)}</div>}
+      {groups.map((device) => (
+        <div key={device.deviceId} {...panel(device.deviceId)}>
+          <ComputerGroup
+            device={device}
+            now={now}
+            arrival={arrival}
+            useOnProjects={useOnProjects}
+            homeDefinitions={homeDefinitions}
+            customOpen={customFor === device.deviceId}
+            onCustom={(open) => setCustomFor(open ? device.deviceId : null)}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function tabOf(id: string, label: string, why: string | null): StripTab {
+  return {
+    id,
+    label,
+    ...(why === null
+      ? {}
+      : { marked: m.settingsSubscriptionsComputerMarked({ computer: label, why }) }),
+  };
+}
+
+const tabIdOf = (id: string) => `computer-tab-${id}`;
+const panelIdOf = (id: string) => `computer-panel-${id}`;
+
+/**
+ * The computer whose tab a landing shows: a card's sign-in by its group, or
+ * a computer's saved reset's use by its key (`accountId@deviceId`; one with
+ * no computer is the first mate's own). `token` is the request itself, so
+ * the same request shows its tab once and a new one again. Null until the
+ * computer it names is listed.
+ */
+function landingOf(
+  pending: {
+    arrival: AccountArrival | null;
+    pendingUse: string | null;
+    pendingAuto: string | null;
+    named: string | undefined;
+    reader: string | undefined;
+  },
+  ids: readonly string[],
+): { token: unknown; group: string } | null {
+  const listed = (group: string) => (ids.includes(group) ? group : null);
+  if (pending.arrival) {
+    const group = listed(pending.arrival.group);
+    return group ? { token: pending.arrival, group } : null;
+  }
+  for (const key of [pending.pendingUse, pending.pendingAuto]) {
+    if (!key) continue;
+    const at = key.lastIndexOf("@");
+    const group = listed(at > 0 ? key.slice(at + 1) : HOME_GROUP);
+    if (group) return { token: key, group };
+  }
+  const named = pending.named && listed(pending.named);
+  if (named) return { token: `computer:${named}`, group: named };
+  const reader = pending.reader && listed(pending.reader);
+  return reader ? { token: `reader:${pending.reader}`, group: reader } : null;
+}
+
+/** The group an account is listed in: a computer's by its own accounts, else the first mate's computer's. */
+function groupOfAccount(
+  accountId: string,
+  groups: readonly DeviceSignIns[],
+  home: boolean,
+): string | undefined {
+  const there = groups.find((device) =>
+    device.signIns?.accounts.some((account) => account.id === accountId),
+  );
+  return there?.deviceId ?? (home ? HOME_GROUP : undefined);
+}
+
+/** One computer that runs work: its own line, its away or waiting note, and its group. */
+function ComputerGroup({
+  device,
+  now,
+  arrival,
+  useOnProjects,
+  homeDefinitions,
+  customOpen,
+  onCustom,
+}: {
+  device: DeviceSignIns;
+  now: number;
+  arrival: AccountArrival | null;
+  useOnProjects: readonly (UseOnProject & { archived: boolean })[];
+  homeDefinitions: ReturnType<typeof useHomeCustomDefinitions>;
+  customOpen: boolean;
+  onCustom: (open: boolean) => void;
+}) {
+  const home = useFirstMatePlace();
+  const place = wordedPlace(signInPlace(device));
+  // A saved reset's use runs beside a sign-in there, each under its own account's row.
+  const own = device.flows?.filter((entry) => entry.target === "account") ?? [];
+  const drawn = own.flatMap((flow) => {
+    const step = computerFlow(flow, now);
+    return step ? [{ step, flow }] : [];
+  });
+  const flowOf = (step: SignInView) => drawn.find((entry) => entry.step.key === step.key)?.flow;
+  const busy = own.find((entry) => !entry.ended);
+  const accounts = device.signIns?.accounts ?? [];
+  const providers = device.signIns?.providers ?? [];
+  const placeWords = { who: place.who, on: place.where };
+  const customClient = deviceCustomClient(device.deviceId);
+  const quotaRow = (account: AccountView) =>
+    device.signIns?.quota?.providers.find((row) => row.accountId === account.id);
+  const customAccount = (accountId: string | undefined) => {
+    const account = device.signIns?.accounts?.find((entry) => entry.id === accountId);
+    const row = account && quotaRow(account);
+    return { ...(account ? { account } : {}), ...(row ? { quotaRow: row } : {}) };
+  };
+  const update = m.settingsDevicesSignInsKeepGoingUpdate();
+  const custom = device.signIns?.custom ?? [];
+  const listedAccounts = accounts.filter((account) => !isCustomApiProvider(account.providerId));
+  const modelChecks = useModelChecks((state) => state.lines);
+  // Check for new models runs there, on its own account, as this Mac's rows' does here.
+  const extras = (account: AccountView): RowExtras => {
+    const offer = computerModelCheck({ ...device, who: place.who }, account);
+    const line = modelChecks[checkLineKey(account.id, device.deviceId)];
+    return {
+      ...(offer ? { onCheckModels: () => void checkModels(account, device.deviceId) } : {}),
+      ...(offer && "off" in offer ? { checkModelsOff: offer.off } : {}),
+      ...(line ? { modelCheck: line } : {}),
+    };
+  };
+  return (
+    <section data-device-sign-ins={device.deviceId}>
+      <div className="fm-computer-head">
+        <div style={LINE_STYLE}>{DEVICE_SIGN_INS_WORDS.own(place.where)}</div>
+        {device.signIns && <OutOfReachNote device={device} />}
+      </div>
+      {!device.signIns && (
+        <DeviceSignInWait device={device} line={deviceSignInWaitLine(device, home.this)} />
+      )}
+      {!device.signIns && arrival?.group === device.deviceId && (
+        <ArrivalWait
+          reach={reachOf(device) === "in-reach" ? "connecting" : reachOf(device)}
+          who={place.who}
+          land
+          onCancel={() => useShellStore.getState().clearAccountArrival()}
+        />
+      )}
+      {device.signIns || drawn.length > 0 ? (
+        <AccountGroup
+          group={device.deviceId}
+          accounts={accounts}
+          providers={providers}
+          quotaRow={quotaRow}
+          flows={drawn.map((entry) => entry.step)}
+          busyProviderId={busy ? busy.providerId : null}
+          actions={computerActions(device, flowOf, useOnProjects)}
+          extras={extras}
+          place={{ ...place, onThisMac: device.onThisMac }}
+          reach={reachOf(device)}
+          framed={false}
+          off={{
+            ...(device.flows ? {} : { signIn: REMOTE_SIGN_IN_UPDATE_NOTE }),
+            ...(device.accountSettings ? {} : { settings: update }),
+            ...(device.keepGoing ? {} : { keepGoing: update }),
+            ...(device.savedReset && device.flows ? {} : { savedReset: update }),
+            ...(device.autoSavedResets && device.flows ? {} : { autoResets: update }),
+            ...(device.allowanceReader ? {} : { reader: update }),
+          }}
+          {...(device.signIns
+            ? {
+                foot: {
+                  providers: device.reach === "in-reach" ? providers : [],
+                  ...(device.flows ? {} : { signInOff: REMOTE_SIGN_IN_UPDATE_NOTE }),
+                  place: "there" as const,
+                  setup: { deviceId: device.deviceId },
+                  ...(device.reach === "in-reach"
+                    ? {
+                        custom: device.customApi
+                          ? { onOpen: () => onCustom(true) }
+                          : { note: CONNECT_CHIP_NOTES.updateThere },
+                      }
+                    : {}),
+                },
               }
+            : {})}
+        >
+          {custom.map((view) => (
+            <ComputerCustomConnection
+              key={view.accountId}
+              view={view}
+              {...customAccount(view.accountId)}
+              views={custom}
+              {...(view.home && homeDefinitions.has(view.home.name)
+                ? { homeDefinition: homeDefinitions.get(view.home.name) }
+                : {})}
+              client={customClient}
+              place={placeWords}
+              onDisconnect={(accountId) =>
+                window.infinitary.accounts.remove(accountId, device.deviceId)
+              }
+              onSetEnabled={(accountId, enabled) =>
+                window.infinitary.accounts.setEnabled(accountId, enabled, device.deviceId)
+              }
+              useOn={{
+                current: customAccount(view.accountId).account?.useOn,
+                offer: {
+                  projects: choicesForUseOn(
+                    useOnProjects,
+                    customAccount(view.accountId).account?.useOn,
+                  ),
+                  onSave: (projects) =>
+                    window.infinitary.accounts.setUseOn(
+                      view.accountId ?? "",
+                      projects,
+                      device.deviceId,
+                    ),
+                  ...(device.useOn ? {} : { off: update }),
+                },
+              }}
+              {...(device.accountSettings ? {} : { pauseOff: update })}
+            />
+          ))}
+          {device.signIns && listedAccounts.length === 0 && custom.length === 0 && (
+            <div
+              className="fm-subs-row"
+              data-device-no-sign-ins=""
+              style={{
+                display: "block",
+                minHeight: 0,
+                color: "var(--fg-3)",
+                fontSize: "var(--text-sm)",
+              }}
             >
-              {accounts.map((account) => {
-                const row = quotaRow(account);
-                const own = flowOf(account.id);
-                return (
-                  <div key={account.id}>
-                    {renderRow({
-                      account,
-                      place: place.who,
-                      providerName: providerName(account.providerId),
-                      ...(row ? { quotaRow: row } : {}),
-                      signingIn: !!own && !own.ended,
-                      ...(!device.flows ? { signInOff: REMOTE_SIGN_IN_UPDATE_NOTE } : {}),
-                      onSignIn: () =>
-                        start(
-                          device.deviceId,
-                          account.providerId,
-                          account.kind === "api_key" ? "api_key" : "oauth",
-                          account.id,
-                        ),
-                      ...(offersKeepGoing(account)
-                        ? {
-                            keepGoing: {
-                              onSelect: () =>
-                                void window.infinitary.accounts
-                                  .keepGoing(
-                                    account.id,
-                                    !account.keepGoingOnCredits,
-                                    device.deviceId,
-                                  )
-                                  .catch(() => {}),
-                              ...(device.keepGoing
-                                ? {}
-                                : { updateNote: m.settingsDevicesSignInsKeepGoingUpdate() }),
-                            },
-                          }
-                        : {}),
-                      ...(allowanceProviderOf(account.providerId) === "codex"
-                        ? {
-                            savedReset: {
-                              onSelect: () => applySavedReset(device.deviceId, account.id),
-                              ...(device.savedReset && device.flows
-                                ? {}
-                                : { updateNote: m.settingsDevicesSignInsKeepGoingUpdate() }),
-                            },
-                            autoResets: {
-                              onSelect: () =>
-                                applyAutoResets(
-                                  device.deviceId,
-                                  account.id,
-                                  account.useSavedResets !== true,
-                                ),
-                              ...(device.autoSavedResets && device.flows
-                                ? {}
-                                : { updateNote: m.settingsDevicesSignInsKeepGoingUpdate() }),
-                            },
-                          }
-                        : {}),
-                      settings: {
-                        rename: (label) =>
-                          window.infinitary.accounts.rename(account.id, label, device.deviceId),
-                        setEnabled: (enabled) =>
-                          window.infinitary.accounts.setEnabled(
-                            account.id,
-                            enabled,
-                            device.deviceId,
-                          ),
-                        togglePin: () =>
-                          window.infinitary.accounts.pin(
-                            account.providerId,
-                            account.pinned ? null : account.id,
-                            device.deviceId,
-                          ),
-                        ...(device.accountSettings
-                          ? {}
-                          : { updateNote: m.settingsDevicesSignInsKeepGoingUpdate() }),
-                      },
-                      menu: [
-                        {
-                          id: "disconnect",
-                          label: m.settingsDevicesSignInsDisconnect(),
-                          tone: "danger",
-                          onSelect: () =>
-                            void window.infinitary.devices
-                              .signOut(device.deviceId, account.id)
-                              .catch(() => {}),
-                        },
-                      ],
-                    })}
-                    {aside(account.id)}
-                  </div>
-                );
-              })}
-              {(device.signIns?.custom ?? []).map((view, _index, views) => (
-                <RemoteCustomConnection
-                  key={view.accountId}
-                  view={view}
-                  replaced={
-                    view.home?.state === "changed" &&
-                    views.some(
-                      (other) =>
-                        other !== view &&
-                        other.home?.name === view.home?.name &&
-                        other.home?.state === "current",
-                    )
-                  }
-                  {...(view.home && homeDefinitions.has(view.home.name)
-                    ? { homeDefinition: homeDefinitions.get(view.home.name) }
-                    : {})}
-                  client={customClient}
-                  place={placeWords}
-                  onDisconnect={(accountId) =>
-                    void window.infinitary.devices
-                      .signOut(device.deviceId, accountId)
-                      .catch(() => {})
-                  }
-                  onSetEnabled={(accountId, enabled) =>
-                    void window.infinitary.accounts
-                      .setEnabled(accountId, enabled, device.deviceId)
-                      .catch(() => {})
-                  }
-                  {...(device.accountSettings
-                    ? {}
-                    : { pauseOff: m.settingsDevicesSignInsKeepGoingUpdate() })}
-                />
-              ))}
-              {device.signIns && accounts.length === 0 && !device.signIns.custom?.length && (
-                <div
-                  className="fm-subs-row"
-                  data-device-no-sign-ins=""
-                  style={{
-                    display: "block",
-                    minHeight: 0,
-                    color: "var(--fg-3)",
-                    fontSize: "var(--text-sm)",
-                  }}
-                >
-                  {DEVICE_SIGN_INS_WORDS.none}
-                </div>
-              )}
-              {device.signIns && (
-                <div className="fm-subs-add">
-                  <span style={LABEL_STYLE}>{m.settingsDevicesSignInsAddAccount()}</span>
-                  <ProviderChips
-                    providers={device.reach === "in-reach" ? providers : []}
-                    accounts={accounts}
-                    busyProviderId={busy ? busy.providerId : null}
-                    signInOff={!device.flows ? REMOTE_SIGN_IN_UPDATE_NOTE : undefined}
-                    onConnect={(provider) => connect(device.deviceId, provider)}
-                    variant="foot"
-                    place="there"
-                    custom={
-                      device.reach === "in-reach"
-                        ? device.customApi
-                          ? { onOpen: () => setCustomFor(device.deviceId) }
-                          : { note: CONNECT_CHIP_NOTES.updateThere }
-                        : undefined
-                    }
-                  />
-                </div>
-              )}
-              {device.signIns && !device.flows && <SignInNeedsUpdate />}
-              {device.flows && choice?.deviceId === device.deviceId && (
-                <AuthMethodChoice
-                  provider={choice.provider}
-                  onPick={(type) => start(device.deviceId, choice.provider.id, type)}
-                  onCancel={() => setChoice(null)}
-                />
-              )}
-              {aside(undefined)}
+              {DEVICE_SIGN_INS_WORDS.none}
             </div>
-            {customFor === device.deviceId && (
-              <CustomApiDialog
-                label={m.settingsDevicesSignInsCustomApi({ where: place.where })}
-                onClose={() => setCustomFor(null)}
-              >
-                <CustomApiForm
-                  client={customClient}
-                  place={placeWords}
-                  onClose={() => setCustomFor(null)}
-                />
-              </CustomApiDialog>
-            )}
-          </section>
-        );
-      })}
-    </>
+          )}
+        </AccountGroup>
+      ) : null}
+      {device.signIns && !device.flows && <SignInNeedsUpdate />}
+      {customOpen && (
+        <CustomApiDialog
+          label={m.settingsDevicesSignInsCustomApi({ where: place.where })}
+          onClose={() => onCustom(false)}
+        >
+          <CustomApiForm client={customClient} place={placeWords} onClose={() => onCustom(false)} />
+        </CustomApiDialog>
+      )}
+    </section>
   );
 }
 
@@ -489,202 +531,6 @@ export function SignInNeedsUpdate() {
   );
 }
 
-/**
- * One sign-in on a computer, in the shapes `ConnectChips` already uses: a
- * code to read, a code or the address the browser ends on to paste back, or
- * a key; then how it ended. Under a box that takes typing, the line that says
- * where it goes.
- */
-export function DeviceSignInAside({
-  flow,
-  providerName,
-  place,
-  onThisMac = false,
-  onAnswer,
-  onStop,
-}: {
-  flow: Flow;
-  providerName: string;
-  /** Where the sign-in runs, in the window's language (`wordedPlace`). */
-  place: Pick<SignInPlace, "where" | "who">;
-  /**
-   * Another user on this Mac, whose sign-in a browser coming back to this
-   * Mac reaches (`returnsToLoopback`); another Mac's never does.
-   */
-  onThisMac?: boolean;
-  onAnswer: (value: string | null) => void;
-  onStop: () => void;
-}) {
-  const home = useFirstMatePlace();
-  // Callers key this aside by the sign-in and prompt. Leaving the box,
-  // ending the flow or answering it destroys its draft, never publishing it.
-  const { prompt, notice, ended, link } = flow;
-  const [typed, setTyped] = useState(prompt?.kind === "text" ? (prompt.value ?? "") : "");
-  const openLink = link
-    ? () => void window.infinitary.app.openExternal(link).catch(() => {})
-    : undefined;
-  const stopButton = (
-    <Button variant="ghost" size="sm" onClick={onStop}>
-      {ended ? m.settingsDevicesDone() : m.settingsDevicesCancel()}
-    </Button>
-  );
-  let body: React.ReactNode;
-  if (ended?.outcome === "signs-in-there") {
-    body = (
-      <>
-        <div style={LINE_STYLE}>{m.settingsDevicesSignInsClaudeCode({ where: place.where })}</div>
-        <div style={{ display: "flex", gap: 8 }}>{stopButton}</div>
-      </>
-    );
-  } else if (ended) {
-    body = (
-      <>
-        <div style={{ ...LINE_STYLE, color: "var(--danger)" }} role="alert">
-          {ended.error ??
-            m.settingsDevicesSignInsFailed({ who: place.who, provider: providerName })}
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>{stopButton}</div>
-      </>
-    );
-  } else if (prompt?.kind === "select" && prompt.options) {
-    body = (
-      <>
-        <div style={LINE_STYLE}>{prompt.message}</div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          {prompt.options.map((option) => (
-            <Button
-              key={option.id}
-              variant="secondary"
-              size="sm"
-              onClick={() => onAnswer(option.id)}
-            >
-              {option.label}
-            </Button>
-          ))}
-          {stopButton}
-        </div>
-      </>
-    );
-  } else if (prompt) {
-    const code = prompt.kind === "manual_code" || (prompt.kind !== "secret" && openLink);
-    const asked = !code ? "key" : returnsToLoopback(link) ? "address" : "code";
-    body = (
-      <>
-        <div style={LINE_STYLE}>
-          {asked === "key"
-            ? anArticle(providerName)
-              ? m.settingsDevicesSignInsPasteKeyAn({ provider: providerName, who: place.who })
-              : m.settingsDevicesSignInsPasteKeyA({ provider: providerName, who: place.who })
-            : pasteBackLine(asked, place.who, onThisMac)}
-        </div>
-        <form
-          style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}
-          onSubmit={(event: React.FormEvent) => {
-            event.preventDefault();
-            if (typed) onAnswer(typed);
-          }}
-        >
-          {code && openLink && (
-            <Button variant="secondary" size="sm" onClick={openLink}>
-              {m.settingsDevicesSignInsOpenLink()}
-            </Button>
-          )}
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <Input
-              mono
-              type="password"
-              value={typed}
-              placeholder={
-                asked === "key"
-                  ? m.settingsDevicesSignInsPasteYourKey()
-                  : asked === "address"
-                    ? m.settingsDevicesSignInsPasteAddress()
-                    : m.settingsDevicesSignInsPasteCode()
-              }
-              onChange={(event) => setTyped(event.target.value)}
-              autoFocus
-              aria-label={
-                asked === "key"
-                  ? m.settingsDevicesSignInsKeyFor({ who: place.who })
-                  : asked === "address"
-                    ? m.settingsDevicesSignInsAddressFor({ who: place.who })
-                    : m.settingsDevicesSignInsCodeFor({ who: place.who })
-              }
-            />
-          </div>
-          <Button variant="primary" size="sm" type="submit" disabled={!typed}>
-            {m.settingsDevicesSignInsSendTo({ who: place.who })}
-          </Button>
-          {stopButton}
-        </form>
-        <div style={MONO_NOTE_STYLE}>
-          {m.settingsDevicesSignInsGoesOnce({ who: place.who, home: home.This })}
-        </div>
-      </>
-    );
-  } else if (notice?.kind === "device_code" && notice.userCode) {
-    body = (
-      <>
-        <div style={LINE_STYLE}>{m.settingsDevicesSignInsEnterCode({ who: place.who })}</div>
-        <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-          <span
-            data-device-sign-in-code=""
-            style={{
-              fontFamily: "var(--font-mono)",
-              color: "var(--fg-1)",
-              letterSpacing: "0.12em",
-              background: "var(--bg-3)",
-              borderRadius: "var(--radius-s)",
-              padding: "var(--space-1) var(--space-2)",
-            }}
-          >
-            {notice.userCode}
-          </span>
-          {openLink && (
-            <Button variant="primary" size="sm" onClick={openLink}>
-              {m.settingsDevicesSignInsOpenLink()}
-            </Button>
-          )}
-          {stopButton}
-        </div>
-        <div style={MONO_NOTE_STYLE}>{m.settingsDevicesSignInsWaiting()}</div>
-      </>
-    );
-  } else {
-    body = (
-      <>
-        <div style={LINE_STYLE}>
-          {m.settingsDevicesSignInsSigningIn({ who: place.who, provider: providerName })}
-        </div>
-        <div style={{ display: "flex", gap: 8 }}>{stopButton}</div>
-      </>
-    );
-  }
-  return (
-    <div
-      className="fm-connect-aside"
-      data-device-sign-in={flow.deviceId}
-      data-device-sign-in-provider={flow.providerId}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: "var(--space-3)",
-        padding: "var(--space-3) var(--space-4)",
-      }}
-    >
-      <div style={{ fontSize: "var(--text-sm)", fontWeight: 500, color: "var(--fg-1)" }}>
-        {m.settingsDevicesSignInsTitle({ provider: providerName, where: place.where })}
-      </div>
-      {body}
-    </div>
-  );
-}
-
-/**
- * What to paste back after the browser. A browser sent back to this Mac
- * lands where another Mac's sign-in does not wait, so the page cannot be
- * reached and its address is what to paste; another user here gets it itself.
- */
 /**
  * Uses one saved reset of that computer's own account there
  * (docs/codex-client.md). Codex there signs in on the row first when it
@@ -706,16 +552,4 @@ function applyAutoResets(deviceId: string, accountId: string, on: boolean): void
   void window.infinitary.accounts
     .setUseSavedResets(accountId, on, { deviceId, ...(on ? { signIn: true } : {}) })
     .catch(() => {});
-}
-
-function pasteBackLine(asked: "code" | "address", who: string, onThisMac: boolean): string {
-  if (asked === "code") return m.settingsDevicesSignInsPasteBackCode();
-  return onThisMac
-    ? m.settingsDevicesSignInsPasteBackHere({ who })
-    : m.settingsDevicesSignInsPasteBackAddress();
-}
-
-/** Whether English writes "an" before the provider's name. */
-function anArticle(word: string): boolean {
-  return /^[aeiou]/i.test(word);
 }

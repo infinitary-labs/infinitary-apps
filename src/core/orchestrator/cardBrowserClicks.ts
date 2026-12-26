@@ -1,5 +1,6 @@
 import { CARD_REPLY_MAX_CHARS, type Card, type ShellEffect } from "@shared/cards";
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import {
   attachmentStanding,
   type TaskBrowserCommandResult,
@@ -162,14 +163,18 @@ export class CardBrowserClicks {
   /**
    * The captain's click on a request card's saved sign-in
    * (docs/task-browser.md, "Signed-in sites"): the browser the card's
-   * attachment names gets the site's saved sign-in and goes back to its
+   * attachment names gets the saved sign-in the button offered and goes back to its
    * crewmate, and the shell opens its view, where the captain watches it
    * carry on. When the saved sign-in cannot be used the browser stays paused
    * for the captain, and the feed says why; when that browser is gone, its
    * crewmate hears his choice (`told`) at once, as an open-browser click's
    * does.
    */
-  grantSavedSignInFromCard(card: Card, told?: WakeChoice): { effect?: ShellEffect } {
+  grantSavedSignInFromCard(
+    card: Card,
+    offered: string | undefined,
+    told?: WakeChoice,
+  ): { effect?: ShellEffect } {
     const attachment = card.attachment;
     const taskId = card.taskId;
     if (!taskId || attachment?.kind !== "browser" || attachment.taskId !== taskId) return {};
@@ -188,9 +193,11 @@ export class CardBrowserClicks {
     };
     const browsers = this.core.options.browsers;
     if (!browsers?.grantSavedSignIn) refused(`${HERE.this} keeps no sign-ins.`);
+    // A card from before its button carried the site: which one it named is not known, so none is used.
+    else if (!offered) refused(m.cardBrowserSignInChanged());
     else {
       void browsers
-        .grantSavedSignIn(taskId, handle)
+        .grantSavedSignIn(taskId, handle, offered)
         .then((result) => {
           if (!result.ok) refused(result.text);
         })
@@ -212,9 +219,9 @@ export class CardBrowserClicks {
    * request card still up for that browser goes first.
    */
   browserReturned(taskId: string, returned: BrowserReturned): void {
-    this.takeDownAnsweredRequests(taskId);
+    this.takeDownAnsweredRequests(taskId, returned.cancelled);
     // Words the captain left in the docked request's field ride this one wake.
-    const words = this.returnWords.get(taskId);
+    const words = returned.cancelled ? undefined : this.returnWords.get(taskId);
     this.returnWords.delete(taskId);
     if (this.core.options.inbox.woken(taskId, returned.once)) return;
     this.core.options.tasks.turns.endIdle(taskId);
@@ -222,8 +229,10 @@ export class CardBrowserClicks {
       facts: {
         kind: "browser-returned",
         site: returned.site,
+        ...(returned.cancelled ? { cancelled: true as const } : {}),
         ...(returned.after ? { after: returned.after } : {}),
         ...(returned.saved ? { saved: true as const } : {}),
+        ...(returned.kept ? { kept: returned.kept } : {}),
         ...(words ? { words } : {}),
       },
       once: returned.once,
@@ -232,6 +241,23 @@ export class CardBrowserClicks {
       // No conversation to resume: the ladder reads the task on its own clock.
       console.warn("[crew] browser return's steer not delivered:", caught);
     });
+  }
+
+  /** A legacy worker can lose its page fact before home can read it; the saved request still names the handle. */
+  cancelBrowserHandoffs(taskId: string, stillHeld?: TaskBrowserHandle): void {
+    for (const open of [...this.core.cards.values()]) {
+      const card = this.core.cards.shown(open.id);
+      const attachment = card?.attachment;
+      if (card?.taskId !== taskId || attachment?.kind !== "browser" || !attachment.handoff)
+        continue;
+      const { session, generation } = attachment;
+      if (stillHeld?.session === session && stillHeld.generation === generation) continue;
+      this.browserReturned(taskId, {
+        site: "",
+        cancelled: { session, generation },
+        once: `${session}:${taskId}:${generation}:disableBrowser`,
+      });
+    }
   }
 
   /**
@@ -301,14 +327,17 @@ export class CardBrowserClicks {
    * carries any words he left in its field. A card naming an older browser
    * stays, since its click tells its crewmate that browser is gone.
    */
-  private takeDownAnsweredRequests(taskId: string): void {
+  private takeDownAnsweredRequests(taskId: string, cancelled?: TaskBrowserHandle): void {
     const fact = this.core.options.browsers?.fact(taskId);
     for (const open of [...this.core.cards.values()]) {
       const card = this.core.cards.shown(open.id);
       const attachment = card?.attachment;
       if (!card || card.taskId !== taskId || attachment?.kind !== "browser") continue;
-      if (!attachment.handoff || attachmentStanding(attachment, fact) !== "same") continue;
-      this.core.cards.takeDown(card.id, "browser-returned");
+      const same = cancelled
+        ? attachment.session === cancelled.session && attachment.generation === cancelled.generation
+        : attachmentStanding(attachment, fact) === "same";
+      if (!attachment.handoff || !same) continue;
+      this.core.cards.takeDown(card.id, cancelled ? "browser-gone" : "browser-returned");
     }
   }
 }

@@ -23,6 +23,7 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         var running: Bool
         /// Where the scene's origin sits in the scroller's content.
         var offset: CGSize
+        var scale: CGFloat = 1
         var palette: CharacterPainter.Palette
         /// The crewmate keyboard browsing selected, by its touch identity.
         var selection: String?
@@ -61,6 +62,8 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
     /// Each crewmate's light as it eases toward the lit project (`PhoneFocusLight`), and when it last moved, on the
     /// display's clock: the light eases in real time, even while an open summary holds the scene's clock.
     private var lights: [String: Double] = [:]
+    /// The last frame's crew while `lights` is empty, everyone at full light.
+    private var restful: [PhoneSceneMotion.Glyph] = []
     private var lightAt: Double?
     private var lightMoving = false
     private let cache = CharacterPainter.Cache()
@@ -214,6 +217,7 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         batch.reset(width: width, height: height, scale: scale)
         var pen = ScenePen(batch)
         pen.translateBy(x: input.offset.width - pan.x, y: input.offset.height - pan.y)
+        pen.scaleBy(x: input.scale, y: input.scale)
         paint(input, lightElapsed: lightElapsed, in: &pen)
         inFlight.wait()
         guard let drawable = layer.nextDrawable(), let commands = queue.makeCommandBuffer() else { inFlight.signal(); return }
@@ -253,7 +257,7 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
         if let meteors {
             CharacterMeteors.drawSky(meteors, at: CGPoint(x: roster.homeX, y: roster.height / 2), scale: PhoneSceneRoster.ringScale, palette: palette, near: false, in: &pen)
         }
-        PhoneCrewPainter.draw(frame, roster: roster, now: now, still: still, in: &pen, palette: palette)
+        PhoneCrewPainter.draw(frame, roster: roster, now: now, still: still, in: &pen, palette: palette, inspected: input.bracketed?.task)
         var firstmate = pen
         firstmate.translateBy(x: roster.homeX - 140, y: roster.height / 2 - 140)
         CharacterPainter.draw(pose, in: &firstmate, size: CGSize(width: 280, height: 280), cache: cache, palette: palette, source: input.source)
@@ -271,12 +275,19 @@ final class PhoneSceneRenderer: NSObject, @unchecked Sendable {
 extension PhoneSceneRenderer {
     /// The frame with each crewmate's light eased toward the lit project and folded into its alpha; nothing moves.
     fileprivate func lit(_ frame: PhoneSceneMotion.Frame, project: String?, byComputer: Bool, elapsed: Double, duration: Double) -> PhoneSceneMotion.Frame {
-        let key = { (task: PhoneTask) in byComputer ? PhoneSceneRoster.computerID(task) : task.projectId }
-        lightMoving = PhoneFocusLight.step(frame.glyphs.map { ($0.task.id, key($0.task)) }, lit: project, state: &lights,
-                                           elapsed: elapsed, duration: duration)
-        guard lights.values.contains(where: { $0 != 1 }) else { return frame }
+        // With nothing in light and nothing easing back, everyone keeps full light: only who was drawn is remembered, so
+        // the next project lit eases from there.
+        if project == nil, lights.isEmpty { restful = frame.glyphs; lightMoving = false; return frame }
+        if lights.isEmpty { for glyph in restful { lights[glyph.mate.id] = 1 } }
+        restful = []
+        lightMoving = PhoneFocusLight.step(frame.glyphs.map { ($0.mate.id, byComputer ? PhoneSceneRoster.computerID($0.mate.task) : $0.mate.task.projectId) },
+                                           lit: project, state: &lights, elapsed: elapsed, duration: duration)
+        guard lights.values.contains(where: { $0 != 1 }) else {
+            if project == nil { lights = [:]; restful = frame.glyphs }
+            return frame
+        }
         var drawn = frame
-        for i in drawn.glyphs.indices { drawn.glyphs[i].alpha *= lights[drawn.glyphs[i].task.id] ?? 1 }
+        for i in drawn.glyphs.indices { drawn.glyphs[i].alpha *= lights[drawn.glyphs[i].mate.id] ?? 1 }
         return drawn
     }
 }
@@ -321,6 +332,7 @@ struct PhoneSceneBackdrop {
     let running: Bool
     /// Where the scroller has panned the scene, measured from the stage's corner.
     let offset: CGSize
+    let scale: CGFloat
     let selection: String?
     let bracketed: (task: String, computer: String)?
     var lit: String? = nil
@@ -343,7 +355,7 @@ extension View {
                     PhoneSceneSurface(renderer: backdrop.renderer, roster: backdrop.roster, state: backdrop.state, fold: backdrop.fold,
                                       still: backdrop.still, running: backdrop.running,
                                       offset: CGSize(width: backdrop.offset.width + stage.minX, height: backdrop.offset.height + stage.minY),
-                                      selection: backdrop.selection, bracketed: backdrop.bracketed, lit: backdrop.lit,
+                                      scale: backdrop.scale, selection: backdrop.selection, bracketed: backdrop.bracketed, lit: backdrop.lit,
                                       litComputer: backdrop.litComputer)
                         // One surface per renderer: a new scene attaches its own drawing rather than borrowing the last one's.
                         .id(ObjectIdentifier(backdrop.renderer))
@@ -363,6 +375,7 @@ struct PhoneSceneSurface: UIViewRepresentable {
     let still: Bool
     let running: Bool
     var offset: CGSize = .zero
+    var scale: CGFloat = 1
     var selection: String?
     var bracketed: (task: String, computer: String)?
     var lit: String?
@@ -381,7 +394,7 @@ struct PhoneSceneSurface: UIViewRepresentable {
         #else
         let source = ""
         #endif
-        renderer.update(.init(roster: roster, state: state, fold: fold, still: still, running: running, offset: offset,
+        renderer.update(.init(roster: roster, state: state, fold: fold, still: still, running: running, offset: offset, scale: scale,
                               palette: CharacterPainter.Palette(context.environment), selection: selection, bracketed: bracketed, lit: lit,
                               litComputer: litComputer, source: source))
     }

@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { presentationCommitMessage, presentationMarkdownText } from "../../src/core/forge";
+import { pipelineAttestationSection } from "../../src/core/forge/pipelineAttestation";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { TaskStore } from "../../src/core/storage/taskRecords";
@@ -10,10 +11,16 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { SETTLE_FACTS_OPEN } from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { englishOf } from "../../src/shared/i18n/said";
 import { type MergeReview, mergeRuleWords } from "../../src/shared/mergeReview";
-import { MERGE_WORDS, SKIP_RULES_MERGE_WORDS } from "../../src/shared/vocabulary";
+import {
+  MERGE_WORDS,
+  REVIEW_CAREFULLY_WORDS,
+  REVIEW_WORDS,
+  rigorReferenceSaid,
+  skipRulesMergeWords,
+} from "../../src/shared/vocabulary";
 import { NEVER_SENT_AGAIN } from "../../src/shared/writeAsk";
-import { BUNDLED_NAMING } from "../helpers/namingRunbook";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
 import {
@@ -24,7 +31,13 @@ import {
 } from "./apiWriteCases";
 import { startDemo } from "./demo";
 import { cardBody } from "./frames";
-import { type StubReview, seedGitHubSignIn, startGitHubStub } from "./githubStub";
+import {
+  hostRepo,
+  STUB_USER_ID,
+  type StubReview,
+  seedGitHubSignIn,
+  startGitHubStub,
+} from "./githubStub";
 import { GITLAB_STUB_PROJECT, seedGitLabSignIn, startGitLabStub } from "./gitlabStub";
 import { launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
@@ -49,7 +62,7 @@ import {
 } from "./scenarios/contributorStory";
 import { SKIP_RULES_ASKING_AGAIN, skipRules } from "./scenarios/skipRules";
 import { expectNoCard, factsStrip, showCard, shownCard } from "./stack";
-import { pressKey } from "./windowKeys";
+import { focusOn, pressKey } from "./windowKeys";
 
 /**
  * FI3-1543: one merge request covers the task's own pull request and one
@@ -230,7 +243,12 @@ test("a merge card that continues the task merges its own pull request and the t
  * watch reads the pull request again as the app starts, and GitHub's review
  * with it.
  */
-async function seedReviewedOffer(dir: string, review: StubReview) {
+async function seedReviewedOffer(
+  dir: string,
+  review: StubReview,
+  /** The crew's review draft instead: `review` is what GitHub holds it for once it is ready. */
+  draft?: { files: string[]; codeOwners: string },
+) {
   const userDataDir = scratchDir(`infinitary-request-${dir}-`);
   const taskId = "reviewtask";
   const repo = seedRepo(userDataDir, taskId);
@@ -240,8 +258,14 @@ async function seedReviewedOffer(dir: string, review: StubReview) {
     title: "feat: the crewmate's work",
     body: "The crewmate's work, waiting on a review.",
   };
-  github.serveNumbered({ ...change, branch: repo.branch, headSha: repo.headSha });
-  github.setReview(change.number, review);
+  github.serveNumbered({
+    ...change,
+    branch: repo.branch,
+    headSha: repo.headSha,
+    ...(draft ? { draft: true, files: draft.files, readyReview: review } : {}),
+  });
+  if (draft) github.setCheckFiles({ ".github/CODEOWNERS": draft.codeOwners });
+  else github.setReview(change.number, review);
   seedGitHubSignIn(userDataDir);
   const db = openDatabase(userDataDir);
   seedProject(db, {
@@ -276,6 +300,7 @@ async function seedReviewedOffer(dir: string, review: StubReview) {
     ci: "green",
     ciAt: Date.now(),
     ciWatch: { head: repo.headSha, since: 0, nextAt: 0, tries: 0 },
+    ...(draft ? { reviewDraft: { number: change.number, draft: true } } : {}),
     completionOffers: [
       {
         cardId,
@@ -340,6 +365,18 @@ test("a review the host requires names its reviewers, the click waits for it, an
     await expect(factsStrip(cardBody(page, title)).approval).toContainText(
       m.settleApprovalWaitsOnSomeOwners({ who: REVIEWERS, owners: "@octo/web-owners" }),
     );
+    // INF-8759 piece 2: the project learns from this first pull request held
+    // for a review that its merges need one, naming the task and number.
+    await expect
+      .poll(() =>
+        readSavedData(userDataDir, (db) => {
+          const row = db
+            .prepare("SELECT review_gate_json FROM repos WHERE id = ?")
+            .get("repo-pr") as { review_gate_json: string | null } | undefined;
+          return row?.review_gate_json ? JSON.parse(row.review_gate_json) : undefined;
+        }),
+      )
+      .toMatchObject({ state: "on", from: "pull", number: change.number });
     await regionShot(card, test.info().outputPath("evidence", "review-card.png"));
     await heroShot(launched.app, page, {
       region: card,
@@ -394,6 +431,56 @@ test("a review the host requires names its reviewers, the click waits for it, an
           message: change.body,
         },
       ]);
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
+// INF-8780 f1, the captain's answer, on the crew's draft (INF-8759 piece 2):
+// "Show Merge the pull request for such sign-ins; still merges at once". The
+// administrator's click marks the draft ready, once, and merges it at once
+// at the approved version. tests/e2e/review-draft.spec.ts carries the draft
+// from publication to a reviewer's approval.
+test("a sign-in GitHub lets skip the review sees Merge the pull request on the crew's draft, and its click marks it ready and merges at once (INF-8759)", async () => {
+  const review: StubReview = {
+    decision: "REVIEW_REQUIRED",
+    requested: [{ login: "alice" }],
+    adminMayMerge: true,
+  };
+  const { userDataDir, taskId, repo, github, change, title } = await seedReviewedOffer(
+    "review-draft-admin",
+    review,
+    { files: ["src/billing/meter.ts"], codeOwners: "/src/billing/ @alice\n" },
+  );
+  // GitHub says the sign-in may merge past the rules while it is still a draft.
+  github.setReview(change.number, review);
+  const launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
+  try {
+    const { page } = launched;
+    const card = shownCard(page, title);
+    await expect(card).toBeVisible();
+    const button = page.getByRole("button", { name: MERGE_WORDS["merge-pr"], exact: true });
+    await expect(button).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: MERGE_WORDS.sendForReview })).toHaveCount(0);
+    await expect(factsStrip(cardBody(page, title)).approval).toContainText(
+      m.settleApprovalDraftSignInMaySkip(),
+    );
+    await regionShot(card, test.info().outputPath("evidence", "admin-draft-card.png"));
+    expect(github.readied()).toEqual([]);
+    await pressKey(button, "Enter");
+    await expect
+      .poll(() => github.merges().map((merge) => ({ number: merge.number, sha: merge.sha })), {
+        timeout: 30_000,
+      })
+      .toEqual([{ number: change.number, sha: repo.headSha }]);
+    expect(github.readied()).toEqual([change.number]);
+    expect(github.reviewRequests()).toEqual([]);
+    await expect
+      .poll(() => readSavedData(userDataDir, (db) => new TaskStore(db).get(taskId)?.status), {
+        timeout: 20_000,
+      })
+      .toBe("done");
   } finally {
     await launched.close();
     await github.close();
@@ -881,14 +968,11 @@ test("a merge that skips the branch rules is prepared by its crewmate, named on 
       await regionShot(card, join(evidence, "skip-rules-card.png"));
       await heroShot(launched.app, page, {
         region: card,
-        anchors: [page.getByRole("button", { name: SKIP_RULES_MERGE_WORDS, exact: true })],
+        anchors: [page.getByRole("button", { name: skipRulesMergeWords(), exact: true })],
         name: "merge-past-branch-rules",
       });
     }
-    await pressKey(
-      page.getByRole("button", { name: SKIP_RULES_MERGE_WORDS, exact: true }),
-      "Enter",
-    );
+    await pressKey(page.getByRole("button", { name: skipRulesMergeWords(), exact: true }), "Enter");
     await expectNoCard(page, SKIP_RULES_CARD_TITLE);
     // Once after it: the asynchronous merge that skips the rules, squash, at
     // the version the crewmate read, and never the ordinary merge.
@@ -1034,6 +1118,129 @@ test("a crewmate reads a fork and the captain's keyboard merge merges its review
   }
 });
 
+// INF-16705's approved plan, part 1, from the captain: "I want to be able to
+// very easily tell this is someone else's PR, not mine, and then everything
+// else should render as if it's my PR", and on Review carefully: "if the PR
+// had already been carefully reviewed by the author, then this should display
+// a confirmation". A contributor's pull request whose description carries
+// their Infinitary Careful record for the version on offer reads with their
+// handle in the card's head, Review passed and Careful care, and Review
+// carefully asks before it acts. The sign-in names GitHub's number for the
+// captain's account, which is not the author's.
+test("someone else's pull request reads like the captain's own, and Review carefully asks before reviewing it again", async () => {
+  const userDataDir = scratchDir("infinitary-their-pull-");
+  const repo = seedRepo(userDataDir, "theirfixture");
+  execFileSync("git", ["-C", repo.repoDir, "branch", "contribution", repo.headSha]);
+  const github = await startGitHubStub();
+  const author = { login: "octo-crew", id: 9919 };
+  github.serveNumbered({
+    number: CONTRIBUTOR_PULL,
+    branch: "contribution",
+    title: "fix: read the meter on time",
+    body: `## Why\n\nThe meter read late.\n\n${pipelineAttestationSection(repo.headSha, {
+      label: "Passed live",
+      reason: "Six scenarios passed live; one ran as a stand-in.",
+      revision: 3,
+      verdict: "go",
+      live: 6,
+      total: 7,
+      rows: [],
+    })}`,
+    headSha: repo.headSha,
+    headRepo: "contributor/r",
+    headRepoId: 912,
+    author,
+  });
+  github.setChecks([{ name: "build", status: "completed", conclusion: "success" }]);
+  github.setMergeButtons({ squash: true, merge: false, rebase: true });
+  seedGitHubSignIn(userDataDir, undefined, undefined, STUB_USER_ID);
+  const db = openDatabase(userDataDir);
+  seedProject(db, {
+    id: "repo-forks",
+    path: repo.repoDir,
+    name: "r",
+    setupKind: "clone",
+    origin: "https://github.com/o/r.git",
+    runsOn: null,
+    delivery: "queue-pr",
+    rigor: "quick",
+  });
+  seedHostedOrigins(db, userDataDir);
+  db.close();
+  const launched = await launchApp({
+    userDataDir,
+    withMockProvider: true,
+    scenarios: [contributorReview],
+    env: github.env,
+  });
+  try {
+    const { page, app } = launched;
+    await resizeWindow(app, page, { width: 1280, height: 800 });
+    const input = promptInput(page);
+    await input.fill(`${SPAWN_PROMPT_MARKER} r ${CONTRIBUTOR_REVIEW_MARKER}`);
+    await input.press("Enter");
+    const card = shownCard(page, CONTRIBUTOR_REVIEW_TITLE);
+    await expect(card).toBeVisible({ timeout: 45_000 });
+
+    // One quiet mark in the head says whose; the keyboard's focus on it shows
+    // the author and host in the app's label (docs/keyboard.md, "Facts shown on rest").
+    const mark = card.locator("[data-card-theirs]");
+    await expect(mark).toHaveText(m.cardTheirPullRequest({ handle: author.login }));
+    await focusOn(mark);
+    const label = page.locator("[data-icon-label]");
+    await expect(label).toHaveText(m.cardTheirRest({ handle: author.login, host: "github.com" }));
+    await pressKey(mark, "Escape");
+    await expect(label).toBeHidden();
+    await expect(card).toBeVisible();
+
+    // The strip reads as for a Careful change of the captain's own.
+    const strip = factsStrip(cardBody(page, CONTRIBUTOR_REVIEW_TITLE));
+    await expect(strip.cell("review")).toHaveAttribute("data-review-source", "author");
+    await expect(strip.cell("review")).toHaveAttribute("data-level", "ok");
+    await expect(strip.review).toHaveText(REVIEW_WORDS.pass);
+    await expect(strip.care).toHaveText(englishOf(rigorReferenceSaid("reviewed")));
+    await regionShot(card, test.info().outputPath("their-pull-request.png"));
+    await heroShot(app, page, {
+      region: card,
+      name: "their-pull-request-reads-like-yours",
+      dir: test.info().outputPath("hero"),
+    });
+
+    // Review carefully asks first; Cancel takes focus and leaves the card as it was.
+    const reviewCarefully = card.getByRole("button", { name: REVIEW_CAREFULLY_WORDS, exact: true });
+    await reviewCarefully.click();
+    const question = card.locator("[data-card-careful-confirm]");
+    await expect(question).toHaveText(m.cardCarefulConfirm({ handle: author.login }));
+    const cancel = card.getByRole("button", { name: m.recordDropCancel(), exact: true });
+    await expect(cancel).toBeFocused();
+    await regionShot(card, test.info().outputPath("their-pull-request-confirm.png"));
+    await cancel.press("Enter");
+    await expect(question).toHaveCount(0);
+    await expect(reviewCarefully).toBeVisible();
+
+    // Review again does what Review carefully always did: the task turns Careful.
+    await reviewCarefully.click();
+    await card.getByRole("button", { name: m.cardCarefulConfirmYes(), exact: true }).click();
+    await expectNoCard(page, CONTRIBUTOR_REVIEW_TITLE);
+    const reviewer = (await page.evaluate(() => window.infinitary.tasks.board())).tasks.find(
+      (each) => each.title.includes(CONTRIBUTOR_REVIEW_MARKER),
+    );
+    if (!reviewer) throw new Error("The reviewing task is not on the board.");
+    await expect
+      .poll(
+        async () =>
+          (await page.evaluate((id) => window.infinitary.tasks.detail(id), reviewer.id)).policies
+            ?.rigor.value,
+        { timeout: 30_000 },
+      )
+      .toBe("reviewed");
+    expect(github.merges()).toEqual([]);
+  } finally {
+    await launched.close();
+    await github.close();
+  }
+});
+
 // INF-7279's approved plan, for the captain's question "is there a way to
 // make outside prs join my batches, but we don't end up losing attribution
 // and crediting the contributor": on a batched GitHub project whose rules
@@ -1071,13 +1278,11 @@ for (const card of ["review", "story"] as const) {
     );
     const contributed = git("rev-parse", "HEAD");
     git("switch", "--quiet", "main");
-    // GitHub keeps a fork's pull request in the project as this ref.
-    git("update-ref", `refs/pull/${CONTRIBUTOR_PULL}/head`, contributed);
+    const origin = "https://github.com/o/r.git";
     const github = await startGitHubStub();
-    github.headOf((branch) => git("rev-parse", `refs/heads/${branch}`));
-    github.onPutIn((sha) => {
-      git("merge", "--ff-only", sha);
-    });
+    const hosted = hostRepo(github, repo.repoDir, origin);
+    // GitHub keeps a fork's pull request in the project as this ref.
+    hosted("update-ref", `refs/pull/${CONTRIBUTOR_PULL}/head`, contributed);
     github.serveNumbered({
       number: CONTRIBUTOR_PULL,
       branch: "contribution",
@@ -1097,7 +1302,7 @@ for (const card of ["review", "story"] as const) {
       path: repo.repoDir,
       name: "r",
       setupKind: "clone",
-      origin: "https://github.com/o/r.git",
+      origin,
       runsOn: null,
       delivery: "queue-pr",
       rigor: "quick",
@@ -1146,12 +1351,12 @@ for (const card of ["review", "story"] as const) {
       if (!batch) throw new Error("The batch did not merge");
       expect(batch.number).not.toBe(CONTRIBUTOR_PULL);
       // The default branch holds one merge commit whose second parent is the contributor's own commit.
-      const tip = git("rev-parse", "main");
-      expect(git("rev-parse", `${tip}^2`)).toBe(contributed);
-      expect(git("log", "-1", "--format=%an|%s", contributed)).toBe(
+      const tip = hosted("rev-parse", "main");
+      expect(hosted("rev-parse", `${tip}^2`)).toBe(contributed);
+      expect(hosted("log", "-1", "--format=%an|%s", contributed)).toBe(
         "Lin Contributor|fix: read the meter on time",
       );
-      expect(git("log", "-1", "--format=%B", tip)).toContain(
+      expect(hosted("log", "-1", "--format=%B", tip)).toContain(
         `Infinitary-Outside-Pull-Request: contributor/r#${CONTRIBUTOR_PULL}`,
       );
       // GitHub reads the outside pull request merged; the app neither closes nor comments on it.
@@ -1177,7 +1382,7 @@ for (const card of ["review", "story"] as const) {
             requests,
             merges: github.merges(),
             reviews: github.reviews(),
-            main: git("log", "--format=%H %P|%an|%s", "-3", "main"),
+            main: hosted("log", "--format=%H %P|%an|%s", "-3", "main"),
           },
           null,
           2,
@@ -1346,7 +1551,7 @@ for (const kind of ["github", "gitlab"] as const) {
         format: "mp4",
       });
       await expect.poll(approval).toMatchObject({ status: "consumed", receipt: { head } });
-      const summary = presentationCommitMessage(MOCK_GITHUB_STORY, BUNDLED_NAMING);
+      const summary = presentationCommitMessage(MOCK_GITHUB_STORY);
       if (github)
         expect(github.merges()).toEqual([
           {

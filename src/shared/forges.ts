@@ -52,15 +52,49 @@ export const forgeServerViewSchema = z
   .strict();
 export type ForgeServerView = z.infer<typeof forgeServerViewSchema>;
 
+export const commitIdentitySchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(200)
+      .regex(/^[^<>\p{Cc}]+$/u)
+      .refine((name) => !/^[.,:;"']|[.,:;"']$/.test(name)),
+    email: z.string().trim().max(254).email(),
+  })
+  .strict();
+export const connectionIdentityViewSchema = z.union([
+  commitIdentitySchema,
+  z.literal("unreadable"),
+  z.null(),
+]);
+export type CommitIdentity = z.infer<typeof commitIdentitySchema>;
+
 export const forgeSignInViewSchema = z
   .object({
     /** The host name the sign-in is for, lower case ("github.com"). */
     host: z.string().min(1).max(253),
+    /**
+     * The sign-in's own key (`@shared/forgeAccounts`): the host's name for
+     * its first account, `<host>+<id>` for each further one. Absent from a
+     * home that keeps one sign-in per host.
+     */
+    key: z.string().min(1).max(300).optional(),
+    /** The host's permanent number for the account, which a renamed login keeps; absent where it named none. */
+    user: z.string().min(1).max(100).optional(),
     /** The person's word for the host ("GitHub", a GitHub Enterprise host's address). */
     name: z.string().min(1).max(64),
     /** Who the host says the person is; null until it has answered once. */
     login: z.string().max(100).nullable(),
     state: forgeSignInStateSchema,
+    commitIdentity: connectionIdentityViewSchema.optional(),
+    identityRevision: z.string().length(64).optional(),
+    /**
+     * The account's private commit address, which new commits carry when
+     * neither Commits as nor Git's settings name anyone (`forge-account-address`).
+     */
+    accountAddress: commitIdentitySchema.optional(),
     /** How many of the person's projects live on this host. */
     projects: z.number().int().nonnegative(),
     /** When the sign-in was made. */
@@ -155,6 +189,8 @@ export const forgeProjectSchema = z.object({
   url: z.string().nullable(),
   updatedAt: z.string().nullable(),
   private: z.boolean(),
+  /** Whether the sign-in that read it can push there, where the host says; Add project picks an account by it. */
+  canPush: z.boolean().optional(),
 });
 export type ForgeProject = z.infer<typeof forgeProjectSchema>;
 
@@ -446,16 +482,25 @@ export function notSignedInText(name: string, host: string): string {
   return name === host ? `Not signed in to ${host}` : `Not signed in to ${name} (${host})`;
 }
 
-/** The one host card for a sign-in the host refused: a singleton per host. */
-export function forgeSignInCardId(host: string): string {
-  return `card-forge-${host}`;
+/**
+ * The one host card for a sign-in where projects live: a singleton per host
+ * on each computer, the home's own when `deviceId` is absent.
+ */
+export function forgeSignInCardId(host: string, deviceId?: string): string {
+  // A wait for one account (`accountWaitTarget`) names it in words a card id keeps.
+  return ["card-forge", host.replace("#", "-account-"), deviceId]
+    .filter((part) => part !== undefined)
+    .join("-");
 }
 
 /**
  * The sign-in card's title: "Sign in to GitHub again" for a sign-in the host
- * refused, "Sign in to GitHub" for a task waiting on one never made.
+ * refused, "Sign in to GitHub" for a task waiting on one never made, and
+ * "Sign in to GitHub on Mac mini" for one a computer that runs work needs
+ * (`where`, `wordedPlace`).
  */
-export function forgeSignInTitle(name: string, reauth = true): string {
+export function forgeSignInTitle(name: string, reauth = true, where?: string): string {
+  if (where) return `${forgeSignInTitle(name, false)} ${where}`;
   return reauth ? `Sign in to ${name} again` : `Sign in to ${name}`;
 }
 

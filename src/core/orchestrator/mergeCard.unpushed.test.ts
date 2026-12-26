@@ -35,6 +35,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo, KeptForge } from "../../../tests/helpers/crewHarnessGit";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { removeOnceGitEnds } from "../../../tests/helpers/trackedGit";
 import type { TaskRecord } from "../storage/taskRecords";
 import { type ChangeDelivery, createChangeDelivery } from "./changeDelivery";
 import { CHECK_REFRESH_MS } from "./checkWatch";
@@ -43,6 +44,13 @@ import { JOB_BOUND_MS } from "./idleLadder";
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
+vi.mock("../workspace/gitProcess", async (importOriginal) =>
+  (await import("../../../tests/helpers/trackedGit")).trackedGitProcess(importOriginal),
+);
+
+// Five times the slowest case's fastest run on the Linux check machine
+// (2.2 s), rounded up (docs/test-cohorts.md, "Budgets").
+vi.setConfig({ testTimeout: 15_000 });
 
 fakeCrewTimersEachTest();
 
@@ -240,7 +248,7 @@ describe("a merge card while its task branch holds unpushed commits (INF-7438)",
     const pushedCard = h.cards().find((entry) => entry.id === shown.id) as Card;
     expect(h.supervisor.cardActions.merges.mergeBehind(pushedCard)?.why).not.toBe("unpushed");
     expect(text(pushedCard.body)).not.toContain(m.mergeHeldUnpushed());
-    project.dispose();
+    await removeOnceGitEnds(project.dir);
   });
 
   // INF-8100's record (INF-8206): the captain asked for a change under the
@@ -296,7 +304,7 @@ describe("a merge card while its task branch holds unpushed commits (INF-7438)",
     await tick();
     expect(h.supervisor.cards.get(shown.id)?.awaiting).toBeUndefined();
     expect(returned().map((event) => event.data?.heldFor)).toEqual(["tip"]);
-    project.dispose();
+    await removeOnceGitEnds(project.dir);
   });
 
   it("holds a Merge that waited for the crewmate's turn while that turn left commits unpushed", async () => {
@@ -344,7 +352,7 @@ describe("a merge card while its task branch holds unpushed commits (INF-7438)",
     expect(notes.join("\n")).toContain(
       `The pull request is past the version the approval covers (${A}), or the task's branch holds commits past it that were never pushed. Steer the crewmate to push any such commits`,
     );
-    project.dispose();
+    await removeOnceGitEnds(project.dir);
   });
 
   it("refuses a merge sent with no approval while the task branch holds unpushed commits", async () => {
@@ -362,6 +370,6 @@ describe("a merge card while its task branch holds unpushed commits (INF-7438)",
     );
     expect(forge.merges).toEqual([]);
     expect(h.tasks.get(taskId)?.closedReason ?? null).toBeNull();
-    project.dispose();
+    await removeOnceGitEnds(project.dir);
   });
 });

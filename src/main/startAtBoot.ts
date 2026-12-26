@@ -27,6 +27,7 @@ import type { StartEntry } from "./besideRun";
 import {
   lockHolder,
   processAlive,
+  RUN_REFUSED_EXIT,
   RUN_SETTINGS_EXIT,
   RUN_UPDATED_EXIT,
   RUN_WORDS,
@@ -129,6 +130,8 @@ export const BOOT_WORDS = {
   ],
   /** Windows' task, not started now: Task Scheduler refused to start it. */
   windowsNextSignIn: (user: string) => `It starts the next time ${user} signs in.`,
+  /** Windows' task, whose start Task Scheduler took and keeps waiting. */
+  windowsHeld: () => m.devicesTerminalStartHeld(),
   /** Windows' task, taken away while a run it started may still be going. */
   windowsOff: (user: string) => [
     `Infinitary no longer starts when ${user} signs in.`,
@@ -500,7 +503,12 @@ async function windowsStartAtBoot(asked: BootAsked, context: BootContext): Promi
   const holder = lockHolder(context.dataDir, context.platform);
   const open = holder === undefined || (holder !== null && (context.alive ?? processAlive)(holder));
   if (open) lines.push(...BOOT_WORDS.openNow);
-  else if (await startRunTask(schtasks, context.label)) lines.push(BOOT_WORDS.startedNow);
+  else if (await startRunTask(schtasks, context.label))
+    lines.push(
+      (await schtasks.held?.read(context.label)) === "held"
+        ? BOOT_WORDS.windowsHeld()
+        : BOOT_WORDS.startedNow,
+    );
   else lines.push(BOOT_WORDS.windowsNextSignIn(context.user));
   return { code: 0, out: said(lines), error: "" };
 }
@@ -512,9 +520,14 @@ function shellWord(word: string): string {
 
 /** Whether systemd keeps this user's services running with nobody logged in (linger). */
 async function lingering(context: BootContext): Promise<boolean> {
-  if (!context.loginctl) return false;
-  const shown = await context.loginctl(["show-user", context.user, "--property=Linger", "--value"]);
-  return shown.ok && shown.output.trim() === "yes";
+  return (await readLinger(context.loginctl, context.user)) === "yes";
+}
+
+/** An unreadable login manager is not evidence that an administrator needs to change it. */
+export async function readLinger(loginctl: BootContext["loginctl"], user: string) {
+  if (!loginctl) return undefined;
+  const shown = await loginctl(["show-user", user, "--property=Linger", "--value"]);
+  return shown.ok ? shown.output.trim() : undefined;
 }
 
 /** Turns linger on where systemd lets this user do it without an administrator. */
@@ -539,6 +552,11 @@ export function helpWords(
   words: readonly string[],
   launcher: Launcher,
   platform: string,
+  /**
+   * The line that lets a deb's or rpm's updates install with no password
+   * (docs/linux-packages.md, "Updates with no password"), for a package that ships its updater.
+   */
+  passwordFreeLine?: string,
 ): { code: number; lines: string[] } {
   const own = [launcher.executable, ...launcher.args];
   // On Windows the lines are for PowerShell, which reads a quoted first word
@@ -559,7 +577,10 @@ export function helpWords(
         "  Whenever this computer starts, as this user (on a Mac, when this user logs in):",
         `    ${app} start-at-boot`,
         "",
-        `It ends with ${RUN_UPDATED_EXIT} after an update, so a starter that starts it again after a failure runs the new version, and with ${RUN_SETTINGS_EXIT} when its settings file needs fixing.`,
+        `It ends with ${RUN_UPDATED_EXIT} after an update, so a starter that starts it again after a failure runs the new version, and with ${RUN_SETTINGS_EXIT} when its settings file needs fixing, or ${RUN_REFUSED_EXIT} when this version refuses its data folder until you act.`,
+        ...(passwordFreeLine
+          ? ["", `  ${m.updatePasswordFreeHelp()}`, `    ${passwordFreeLine}`]
+          : []),
       ],
     };
   const usage = [
@@ -567,6 +588,8 @@ export function helpWords(
     "  run              Starts Infinitary here with no window, until it is stopped.",
     "  status           Says whether it runs, and why it last stopped.",
     "  link             Prints a link for another computer, or a code for a phone.",
+    // i18n-exempt: the terminal command stays the same in every language
+    `  allow [name]     ${m.localYesAllowHelp()}`,
     "  start-at-boot    Starts it with no window whenever this computer starts.",
     // i18n-exempt: the command's own word; its line is in the catalog
     `  reset            ${m.resetCommandHelp()}`,

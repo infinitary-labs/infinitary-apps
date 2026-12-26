@@ -1,5 +1,4 @@
 ---
-source: 1c741a474a5660f4
 title: 获取帮助
 description: 在哪里询问关于 Infinitary 的问题、报告问题或报告安全问题。
 ---

@@ -1,9 +1,10 @@
+import { inLanguage, setCurrentLanguage } from "@shared/i18n/current";
 import { modelNames } from "@shared/modelDisplayName";
 import { TASK_FACTS, taskFactsOf } from "@shared/taskFacts";
 import type { TaskDetail } from "@shared/tasks";
 import { ElementType, parseDocument } from "htmlparser2";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { RecordPaneChrome } from "../../cards/RecordPaneChrome";
 import { CrewSummary } from "../../character/crew/CrewSummary";
 import { TaskFactRows, TaskFactStrip } from "./TaskFacts";
@@ -53,7 +54,7 @@ const task = {
   kind: "work",
   title: "Speed up the first paint",
   goal: null,
-  priority: 2,
+  priority: 1,
   status: "active",
   activity: "idle",
   workPosture: { state: "idle", reason: "checks" },
@@ -112,6 +113,46 @@ const modelName = modelNames([
   { provider: "openrouter", id: "google/gemini-3-pro-image", label: "Google: Nano Banana Pro" },
 ]);
 
+// INF-17283: "In every language, the desktop task record's Delivered row and
+// Pull requests row show their labels and their fixed words in that language."
+it("words the Pull requests row's label and each line in the window's language", () => {
+  const url = "https://github.com/demo/repo/pull";
+  const several = {
+    ...task,
+    delivery: {
+      ...task.delivery,
+      pullRequests: [
+        { number: 51, url: `${url}/51`, ci: "green", merged: true },
+        { number: 52, url: `${url}/52`, ci: "green" },
+        { number: 53, url: `${url}/53`, ci: "red" },
+        { number: 54, url: `${url}/54` },
+        { number: 55, url: `${url}/55`, ci: "merged" },
+        { number: 57, url: `${url}/57`, ci: "pending", closes: true },
+      ],
+    },
+  } as TaskDetail;
+  const html = inLanguage("de", () =>
+    renderToStaticMarkup(
+      <TaskFactRows facts={taskFactsOf(several, modelName)} omitStrip pullRequests />,
+    ),
+  );
+  const labels: string[] = [];
+  const lines: string[][] = [];
+  walk(parseDocument(html) as unknown as Node, (node) => {
+    if (node.attribs?.["data-task-fact-label"] !== undefined) labels.push(textOf(node));
+    if (node.attribs?.["data-task-pull-request"]) lines.push((node.children ?? []).map(textOf));
+  });
+  expect(labels).toContain("Pull Requests");
+  expect(lines).toEqual([
+    ["#51", "zusammengeführt"],
+    ["#52", "Überprüfungen erfolgreich"],
+    ["#53", "Überprüfungen fehlgeschlagen"],
+    ["#54", "Überprüfungen noch nicht gelesen"],
+    ["#55", "Überprüfungen: außerhalb der App zusammengeführt"],
+    ["#57", "Überprüfungen laufen", "Zusammenführen schließt die Aufgabe"],
+  ]);
+});
+
 describe("one task's facts on the crew summary and the task record", () => {
   it("are the same values, the record adding the details the summary leaves out, its fact strip after its rows", () => {
     const summary = renderToStaticMarkup(
@@ -143,11 +184,21 @@ describe("one task's facts on the crew summary and the task record", () => {
     expect(shown.map(([id]) => id)).toEqual(TASK_FACTS.filter((id) => !recordOnly.includes(id)));
     const onRecord = factsOf(record);
     const { why, reasoning, reason, ...recordShared } = Object.fromEntries(onRecord);
-    expect(recordShared).toEqual(Object.fromEntries(shown));
+    // The record names its priority in its own top cell (RecordCard), beside
+    // its status, not among these rows; the summary's Priority cell is the
+    // approved priority mark plan's (form A).
+    const { priority, ...summaryShared } = Object.fromEntries(shown);
+    expect(priority).toBe("High");
+    expect(recordShared).toEqual(summaryShared);
     expect(reasoning).toBe("Extra high");
     expect(reason).toBe("Reasoning one step lower for Quick rigor.");
-    expect(why).toBe("Why this modelBuilding from the plan in SCR-1.Comparison not recorded");
-    expect(onRecord.map(([id]) => id)).toEqual(TASK_FACTS.filter((id) => id !== "browser"));
+    // INF-11730: the steps in a row, kind then difficulty then the model.
+    expect(why).toBe(
+      "Why this model1 KindBuildFrom the plan in SCR-12 DifficultyHardThis kind of work asks for Hard3 ModelNano Banana ProComparison not recorded",
+    );
+    expect(onRecord.map(([id]) => id)).toEqual(
+      TASK_FACTS.filter((id) => id !== "browser" && id !== "priority"),
+    );
     const stripAt = record.indexOf("data-record-strip");
     const rowsAt = record.indexOf("data-record-rows");
     expect(rowsAt).toBeGreaterThan(-1);
@@ -160,6 +211,7 @@ describe("one task's facts on the crew summary and the task record", () => {
       model: "Nano Banana Pro",
       change: "#57",
       checks: "running for 15m",
+      priority: "High",
       review: "passed · risk low",
     });
     // Every strip cell has its micro label over its value, as the merge card's do.
@@ -229,7 +281,10 @@ describe("one task's facts on the crew summary and the task record", () => {
       });
       rows.push(row);
     });
-    expect(rows).toEqual([["Model", "Difficulty", "Pull request"], ["Review"]]);
+    expect(rows).toEqual([
+      ["Model", "Difficulty", "Pull request"],
+      ["Priority", "Review"],
+    ]);
     expect(labels(summary)).not.toContain("Intelligence");
     expect(Object.fromEntries(factsOf(summary))).toMatchObject({
       model: "Nano Banana Pro",
@@ -263,6 +318,148 @@ describe("one task's facts on the crew summary and the task record", () => {
       expect(textOf(planAge as Node)).toBe("5m");
       expect(Object.fromEntries(factsOf(html)).now).toBe("Opened pull request #57.");
     }
+  });
+
+  // The ask: the desktop's short ages, and the lines built on them, read in the window's language.
+  describe("in German", () => {
+    afterEach(() => setCurrentLanguage("en"));
+    const agesOf = (html: string) => {
+      const ages: string[] = [];
+      walk(parseDocument(html) as unknown as Node, (node) => {
+        if (node.attribs?.["data-task-fact-age"] !== undefined) ages.push(textOf(node));
+      });
+      return ages;
+    };
+
+    it("says how old Now and Progress are, and how long ago the checks finished", () => {
+      const finished = (ago: number) =>
+        taskFactsOf(
+          {
+            ...task,
+            delivery: { ...task.delivery, ci: "green", ciFinishedAt: now - ago },
+          } as unknown as TaskDetail,
+          modelName,
+        );
+      setCurrentLanguage("de");
+      const summary = <TaskFactRows facts={finished(0)} planView="dots" strip="summary" />;
+      expect(agesOf(renderToStaticMarkup(summary))).toEqual(["2 Min.", "5 Min."]);
+      expect(agesOf(renderToStaticMarkup(<TaskFactStrip facts={finished(6 * 60_000)} />))).toEqual([
+        "vor 6 Min.",
+      ]);
+      expect(agesOf(renderToStaticMarkup(<TaskFactStrip facts={finished(20_000)} />))).toEqual([
+        "gerade eben",
+      ]);
+    });
+  });
+
+  // The ask: in every language, a task's checks words (passed in 14m, running for 15m, failed
+  // after 9m) and their words on rest read in that language, in the crew summary and the record.
+  describe("the checks beside a task's pull request", () => {
+    afterEach(() => setCurrentLanguage("en"));
+    const MINUTE = 60_000;
+    /** The task with its checks as `delivery` reads them, worded in `language`. */
+    const factsIn = (language: string, delivery: Record<string, unknown>) => {
+      setCurrentLanguage(language);
+      const read = { ...task, delivery: { ...task.delivery, ...delivery } };
+      return taskFactsOf(read as unknown as TaskDetail, modelName);
+    };
+    const checksIn = (html: string): Node => {
+      let checks: Node | undefined;
+      walk(parseDocument(html) as unknown as Node, (node) => {
+        if (node.attribs?.["data-task-fact-checks"] !== undefined) checks = node;
+      });
+      if (!checks) throw new Error("No checks are drawn");
+      return checks;
+    };
+    const onRecord = (language: string, delivery: Record<string, unknown>) =>
+      checksIn(
+        renderToStaticMarkup(<TaskFactStrip facts={factsIn(language, delivery)} why focusable />),
+      );
+    const onSummary = (language: string, delivery: Record<string, unknown>) =>
+      checksIn(
+        renderToStaticMarkup(
+          <TaskFactRows facts={factsIn(language, delivery)} planView="dots" strip="summary" />,
+        ),
+      );
+    /** Checks that took `minutes` to end as `ci`, the last of them two minutes ago. */
+    const took = (ci: "green" | "red", minutes: number) => ({
+      ci,
+      ciStartedAt: now - (minutes + 2) * MINUTE,
+      ciFinishedAt: now - 2 * MINUTE,
+    });
+    const running = { ci: "pending", ciStartedAt: now - 15 * MINUTE };
+
+    it("say their state and how long, in German, on both", () => {
+      for (const [delivery, words] of [
+        [took("green", 14), "erfolgreich in 14 Min."],
+        [running, "laufend seit 15 Min."],
+        [took("red", 9), "fehlgeschlagen nach 9 Min."],
+        [took("green", 65), "erfolgreich in 1 Std. 05 Min."],
+        [took("red", 0), "fehlgeschlagen nach unter 1 Min."],
+      ] as const) {
+        expect.soft(textOf(onRecord("de", delivery))).toBe(words);
+        expect.soft(textOf(onSummary("de", delivery))).toBe(words);
+      }
+    });
+
+    it("keep the counts on the record and one state on the summary, in German", () => {
+      const read = (headSha: string) => ({
+        ...took("green", 14),
+        headSha: "0b91d32",
+        checks: {
+          headSha,
+          absenceDeclared: false,
+          items: [
+            { name: "lint", state: "skipped" },
+            { name: "unit", state: "success" },
+            { name: "journeys", state: "success" },
+          ],
+        },
+      });
+      expect(textOf(onRecord("de", read("0b91d32")))).toBe(
+        "1 übersprungen · 2 erfolgreich in 14 Min.",
+      );
+      expect(textOf(onSummary("de", read("0b91d32")))).toBe("erfolgreich in 14 Min.");
+      const older = read("a0cf68a");
+      expect(textOf(onRecord("de", older))).toBe("für diese Version nicht gelesen");
+      expect(textOf(onSummary("de", older))).toBe("für diese Version nicht gelesen");
+    });
+
+    it("say when they started and were last read on rest, in German", () => {
+      const rest = (delivery: Record<string, unknown>) =>
+        onRecord("de", delivery).attribs?.["aria-label"];
+      expect(rest({ ...running, ciAt: now })).toMatch(
+        /^laufend seit 15 Min\. · Gestartet \d{1,2}:\d{2} · gelesen \d{1,2}:\d{2}$/,
+      );
+      expect(rest({ ...running, ciAt: undefined })).toMatch(
+        /^laufend seit 15 Min\. · Gestartet \d{1,2}:\d{2}$/,
+      );
+      expect(rest({ ci: "pending", ciStartedAt: undefined, ciAt: now })).toMatch(
+        /^laufend · Gelesen \d{1,2}:\d{2}$/,
+      );
+    });
+
+    it("say a run started by hand, in German", () => {
+      const byHand = {
+        prNumber: undefined,
+        prUrl: undefined,
+        changeLabel: undefined,
+        ci: undefined,
+        runChecks: {
+          state: "cancelled",
+          at: now,
+          startedAt: now - 11 * MINUTE,
+          finishedAt: now - 2 * MINUTE,
+        },
+      };
+      expect(textOf(onRecord("de", byHand))).toBe("abgebrochen nach 9 Min.");
+      expect(textOf(onSummary("de", byHand))).toBe("abgebrochen nach 9 Min.");
+    });
+
+    it("put the time before the state where the language does, as Korean does", () => {
+      expect(textOf(onRecord("ko", took("green", 14)))).toBe("14분 만에 통과");
+      expect(textOf(onSummary("ko", took("green", 14)))).toBe("14분 만에 통과");
+    });
   });
 
   it("cuts a long plan on the summary's line and lists it whole on the record (INF-484 move 5)", () => {
@@ -347,5 +544,127 @@ describe("the crew summary of a reviewer", () => {
     expect(
       renderToStaticMarkup(<CrewSummary taskId={task.id} facts={{ task, modelName }} />),
     ).not.toContain("data-crew-reviewing");
+  });
+});
+
+// INF-11730, the captain's drawing A: Why this model draws the kind of work,
+// then the difficulty, then the model, its allowance as a bar beside the
+// other models weighed, those that could not take it dimmed with why; the
+// sentence it replaced is only the drawing's accessible name.
+describe("Why this model's drawing", () => {
+  /** The review INF-9296 made, as a decision saves it today (`tests/e2e/modelWhyRecords.ts`, reviewFell). */
+  const fell = {
+    ...task,
+    model: "google-antigravity/gemini-4-neon",
+    modelReason: {
+      rule: "R2",
+      asked: "high",
+      served: "medium",
+      work: "review",
+      fell: "used-up",
+      kind: "review",
+    },
+    modelChoice: {
+      decidedBy: "only-candidate",
+      floorPercent: 10,
+      candidates: [
+        {
+          model: "google-antigravity/gemini-4-neon",
+          picked: true,
+          outcome: "chosen",
+          levels: ["medium"],
+        },
+      ],
+      dropped: [
+        {
+          model: "anthropic-claude/claude-opus-5-5",
+          picked: false,
+          band: "near_floor",
+          percentRemaining: 0,
+          outcome: "used-up",
+          levels: ["high", "medium"],
+        },
+      ],
+      unplaced: 2,
+    },
+  } as unknown as TaskDetail;
+
+  /** Each drawn element's words, by the attribute that marks it. */
+  function drawingOf(detail: TaskDetail) {
+    const html = renderToStaticMarkup(<TaskFactStrip facts={taskFactsOf(detail, modelName)} why />);
+    const seen = {
+      label: null as string | null,
+      steps: [] as { step: string; skipped: boolean; text: string }[],
+      asked: [] as string[],
+      others: [] as { model: string; dimmed: boolean; outcome?: string; text: string }[],
+      unplaced: null as string | null,
+      text: "",
+    };
+    walk(parseDocument(html) as unknown as Node, (node) => {
+      const at = node.attribs ?? {};
+      if (at["data-task-why-steps"] !== undefined) {
+        seen.label = at["aria-label"] ?? null;
+        seen.text = textOf(node);
+      }
+      if (at["data-task-why-step"])
+        seen.steps.push({
+          step: at["data-task-why-step"],
+          skipped: at["data-skip"] !== undefined,
+          text: textOf(node),
+        });
+      if (at["data-task-why-asked"] !== undefined) seen.asked.push(textOf(node));
+      if (at["data-task-why-other"])
+        seen.others.push({
+          model: at["data-task-why-other"],
+          dimmed: at["data-dimmed"] !== undefined,
+          ...(at["data-outcome"] ? { outcome: at["data-outcome"] } : {}),
+          text: textOf(node),
+        });
+      if (at["data-task-why-unplaced"] !== undefined) seen.unplaced = textOf(node);
+    });
+    return seen;
+  }
+
+  it("draws a review that fell from Hard: kind, the struck level beside the one that served, then the model", () => {
+    const drawn = drawingOf(fell);
+    expect(drawn.steps.map(({ step, skipped }) => [step, skipped])).toEqual([
+      ["kind", false],
+      ["difficulty", false],
+      ["model", false],
+    ]);
+    expect(drawn.steps[0]?.text).toBe("1 KindReview");
+    expect(drawn.asked).toEqual(["Hard"]);
+    expect(drawn.steps[1]?.text).toContain("Every model at Hard had used up its allowance");
+    expect(drawn.steps[2]?.text).toContain("The only model at Normal that could take it");
+    expect(drawn.others).toEqual([
+      {
+        model: "anthropic-claude/claude-opus-5-5",
+        dimmed: true,
+        outcome: "used-up",
+        text: "claude-opus-5-5Used up0%",
+      },
+    ]);
+    expect(drawn.unplaced).toBe("2 more offered models sit at no level");
+  });
+
+  it("keeps the sentence it replaced as the drawing's name, never as its words", () => {
+    const drawn = drawingOf(fell);
+    expect(drawn.label).toBe(
+      "None of your models for hard tasks could take it. It was the only model that could take this work.",
+    );
+    expect(drawn.text).not.toContain("None of your models");
+  });
+
+  it("marks kind and difficulty as not used for a named model", () => {
+    const named = {
+      ...task,
+      modelReason: { rule: "R0", asked: "medium", served: "medium", named: true },
+      modelChoice: { decidedBy: "named", floorPercent: 10, candidates: [] },
+    } as unknown as TaskDetail;
+    expect(drawingOf(named).steps.map(({ step, skipped, text }) => [step, skipped, text])).toEqual([
+      ["kind", true, "1 KindNot usedYou named the model"],
+      ["difficulty", true, "2 DifficultyNot usedYou named the model"],
+      ["model", false, expect.stringContaining("You named this model")],
+    ]);
   });
 });

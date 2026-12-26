@@ -8,6 +8,7 @@ Hover lifts the background one step (`--bg-3`); the row whose detail is open bes
 A click is a POINTING gesture - bring something to the front, open a record - never a write.
 
 **FeedLine** - one line of a chromeless log: a semantic kind dot at the far left, the text (`--text-sm`, `--fg-2`, ellipsized on overflow), and relative age in dim mono (`--text-xs`, `--fg-3`) at the right.
+The age never breaks: its column is 32px, and grows to a language's longer age (`59 Min.`, `maintenant`), which the text gives way to.
 The dot carries the only color: `--fg-3` by default, `--ok` / `--warn` / `--danger` for real state and `--captain` for the captain's own activity.
 A line about a task leads with its key in dim mono.
 Stack oldest to newest, newest at the bottom; no container or background.
@@ -40,6 +41,7 @@ That chrome has no fill or border either, so it clips the panel to a plain recta
 **Header buttons.**
 A panel may name up to three buttons for its header; the host draws them beside the chevron.
 A button that names one of the panel's cards is drawn in the same place whether the panel is expanded or collapsed; one that names none is drawn only while the panel is expanded, so a collapsed header keeps its room for what the panel says.
+A rail with no room for its headers above the message box draws every panel as its header, stacked at its foot (`docs/renderer.md`, "The header-only fallback").
 Each is a 24 px `IconButton` at `--fg-3` wearing one of the app's own 14 px Lucide icons, never the panel's: `open` (maximize-2), `search`, `add` (plus), `list`, `note` (file-text), `filter`, `clock`, `chart` (bar-chart).
 Its words and the key of the panel's command that does the same show on rest, as on every icon button.
 A button that names one of the panel's cards puts it up at the front of the stack (`components/cards/PanelCard.prompt.md`) and leaves the panel as it was, collapsed or not; one that names none opens the panel and is pressed into it, which then puts focus where the button points.

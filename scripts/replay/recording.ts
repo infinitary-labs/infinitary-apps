@@ -6,13 +6,17 @@
 
 import type { WakeFacts } from "../../src/core/orchestrator/wakes.ts";
 import { CLIENT_NOTICE, readSession } from "../../src/core/storage/sessionReader.ts";
-import { parseServedInput, type ServedOrigin } from "../../src/shared/servedFrame.ts";
+import {
+  parseServedInput,
+  type ServedOrigin,
+  withoutWordsMarks,
+} from "../../src/shared/servedFrame.ts";
 import {
   type DispatchTurn,
   extractTurnsFromJsonl,
   parseContextBlock,
 } from "../dispatch-corpus/dispatchTurns.ts";
-import { type ReplayWindow, windowEntries, windowJsonlText } from "./window.ts";
+import { inWindow, type ReplayWindow, windowEntries, windowJsonlText } from "./window.ts";
 
 export type JsonRecord = Record<string, unknown>;
 
@@ -68,7 +72,8 @@ export function samePrefix(a: string, b: string): boolean {
  * by its segments; historical text by its delimiters.
  */
 export function firstmatePromptParts(text: string): { user: string | null; payloads: string[] } {
-  const framed = parseServedInput(text);
+  // The words marks only cut the model's text blocks (`servedTextBlocks`).
+  const framed = parseServedInput(withoutWordsMarks(text));
   if (framed) {
     const words = framed
       .filter((segment) => segment.kind === "user")
@@ -100,7 +105,7 @@ function splitPayloads(text: string): string[] {
 
 /** Wording that differs run to run and carries no meaning for matching. */
 export function normalizeWording(text: string): string {
-  return text
+  return withoutWordsMarks(text)
     .replace(/crewmate \d+/g, "crewmate")
     .replace(/\b[A-Z][A-Z0-9]{1,9}-\d+\b/g, "KEY")
     .replace(/\s+/g, " ")
@@ -138,6 +143,8 @@ export function wakeRef(payload: string): string {
   if (/^\[fm-op\] task \S+ ".*" failed:/s.test(payload)) {
     return `task-failed:${task(/^\[fm-op\] task (\S+)/)}`;
   }
+  const spent = /^\[fm-op\] (.+?) has used up this plan's allowance/.exec(payload)?.[1];
+  if (spent) return `spent:${spent}`;
   if (/the user chose/.test(payload)) return `chose:${task(/card "([^"]*)"/)}`;
   if (/dismissed the card/.test(payload)) return `dismissed:${task(/card "([^"]*)"/)}`;
   if (/deferred your card/.test(payload)) return `deferred:${task(/card "([^"]*)"/)}`;
@@ -194,6 +201,8 @@ export function factsWakeRef(
       return `guidance:${name(facts.task.id)}`;
     case "card-choice":
       return `chose:${name(facts.card.title)}`;
+    case "provider-cut-off":
+      return facts.class === "no_headroom" && !facts.model ? `spent:${facts.provider}` : null;
     default:
       return null;
   }
@@ -276,16 +285,24 @@ function textOf(content: unknown): string {
  * The Firstmate's recorded turns across its session files, in recorded
  * order: the captain's turns and the operational drains. Every file is read
  * through the one session reader, so a Claude-served session
- * replays exactly as a Pi one holding the same turns.
+ * replays exactly as a Pi one holding the same turns. `folds` holds the
+ * recorded times its older turns were folded into a summary.
  */
 export function readFirstmateRecording(
   files: string[],
   window: ReplayWindow | null = null,
-): { captain: RecordedFirstmateTurn[]; op: RecordedFirstmateTurn[] } {
+): { captain: RecordedFirstmateTurn[]; op: RecordedFirstmateTurn[]; folds: number[] } {
   const captain: RecordedFirstmateTurn[] = [];
+  const folds: number[] = [];
   const op: RecordedFirstmateTurn[] = [];
   for (const file of [...files].sort()) {
     const text = windowJsonlText(readSession(file).text, window);
+    for (const { entry } of windowEntries(text, null)) {
+      if (entry.type !== "compaction") continue;
+      const at = timestampOf(entry);
+      // A window trims only a recording's messages, so its folds are bounded here.
+      if (!window || inWindow(at, window)) folds.push(at);
+    }
     for (const turn of extractTurnsFromJsonl(text, file)) {
       const recorded = firstmateTurnFrom(turn);
       if (!recorded) continue;
@@ -294,7 +311,7 @@ export function readFirstmateRecording(
   }
   captain.sort((a, b) => a.at - b.at);
   op.sort((a, b) => a.at - b.at);
-  return { captain, op };
+  return { captain, op, folds: folds.sort((a, b) => a - b) };
 }
 
 export function readCrewRecording(

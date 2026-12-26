@@ -414,6 +414,23 @@ describe("the one session reader (W1 S11)", () => {
     ]);
   });
 
+  // A late turn's cut copy opens with the lines of the session it was cut from
+  // (INF-18587), whose own record a reader of every session has already read.
+  it("reads a session that goes on from a cut copy from its own first line", () => {
+    const said = (uuid: string, content: string) =>
+      claude({ type: "user", uuid, message: { role: "user", content } });
+    const path = claudeSession(
+      [said("u1", "carried over"), said("u2", "carried over too"), said("u3", "its own")],
+      [
+        contract(1, "v1"),
+        { kind: "cut", at: 2, from: "0b8f7c52-1111-4222-8333-444455556666", lines: 2 },
+      ],
+    );
+    const read = JSON.stringify(readSession(path).entries);
+    expect(read).toContain("its own");
+    expect(read).not.toContain("carried over");
+  });
+
   it("lists every session in a directory but the served sidecars beside them", () => {
     const path = claudeSession(
       [claude({ type: "user", uuid: "u1", message: { content: "hi" } })],
@@ -451,11 +468,17 @@ describe("the one session reader (W1 S11)", () => {
       },
     ]);
     expect(sessionToolCalls(pi, "pi")).toEqual([
-      { at: Date.parse("2026-09-26T10:00:01.000Z"), name: "read", arguments: { path: "src/a.ts" } },
+      {
+        at: Date.parse("2026-09-26T10:00:01.000Z"),
+        name: "read",
+        arguments: { path: "src/a.ts" },
+        id: "c1",
+      },
       {
         at: Date.parse("2026-09-26T10:00:01.000Z"),
         name: "note_progress",
         arguments: { text: "Reading." },
+        id: "c2",
       },
     ]);
 
@@ -510,8 +533,14 @@ describe("the one session reader (W1 S11)", () => {
         at: Date.parse("2026-09-26T10:00:03.000Z"),
         name: "Bash",
         arguments: { command: "pnpm test", description: "Run the unit tests" },
+        id: "t1",
       },
-      { at: Date.parse("2026-09-26T10:00:04.000Z"), name: "report", arguments: { text: "Done." } },
+      {
+        at: Date.parse("2026-09-26T10:00:04.000Z"),
+        name: "report",
+        arguments: { text: "Done." },
+        id: "t2",
+      },
     ]);
     // A torn line, the tail of a session still being written, is no call yet.
     const torn = claudeText.split("\n").slice(0, 3).join("\n").slice(0, -20);

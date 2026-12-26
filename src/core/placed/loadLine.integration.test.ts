@@ -8,13 +8,14 @@ import { RESOURCE_MAX_AGE_MS, type ResourceObservation } from "@shared/resources
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bundleAxiProcess } from "../../../tests/helpers/axiProcessBundle";
 import { deferred } from "../../../tests/helpers/deferred";
+import { readLoadJournal } from "../../../tests/helpers/loadJournal";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { AxiChannel, type TaskShell } from "../axi/channel";
 import { hostEnv } from "../hostEnv";
 import { forkChildProcess } from "../sql/forkChildProcess";
 import { ComputerLoads } from "./computerLoads";
-import { LoadLine, type LoadReceipt } from "./loadLine";
-import { ProcessAttribution, readProcesses } from "./processResources";
+import { LoadLine, type LoadReceipt, MOVING_REFUSAL } from "./loadLine";
+import { ProcessAttribution, readProcesses, readProcessPass } from "./processResources";
 import { processRoots } from "./processRoots";
 import { ResourceSampler } from "./resourceSampler";
 
@@ -42,6 +43,10 @@ const reading: ResourceObservation = {
 // sampler, so the line's clock stands still: the reading stays as fresh as when it was given,
 // however long a loaded runner takes between steps. The stale-reading case owns its age.
 const stillClock = () => 0;
+// Nor may that load fail a read of this computer's process table: past the app's limit a run is
+// told its table is unavailable and prints its whole answer again. These cases list the real table
+// however long that takes; the unreadable-table case hands the line its own null.
+vi.mock("@shared/resourceReadTimeout", () => ({ RESOURCE_READ_TIMEOUT_MS: 60_000 }));
 const bin = resolve(__dirname, "../../../resources/axi-bin");
 let entry: string;
 const channels: AxiChannel[] = [];
@@ -245,133 +250,113 @@ describe("the declared heavy-run line through its native command", () => {
   // INF-2004: one timed-out claim must not end the waiting group or lose its place.
   // Use the real wrapper/channel/process table; delay only one OS-reading completion,
   // and advance the channel's own deadline rather than waiting a minute under load.
-  it.each(["deadline", "start", "exit"] as const)(
-    "keeps the same queued group after a claim %s interruption and starts only on a fresh answer",
-    async (failure) => {
-      const dir = scratchDir("infinitary-load-claim-timeout-");
-      const delayed = deferred<void>();
-      const entered = deferred<void>();
-      const again = deferred<void>();
-      let slow = false;
-      let interruptProcess = false;
-      let interrupted = false;
-      // A still wall clock: these answers are compared whole, and a run's age is not their subject.
-      const line = new LoadLine({
-        stateFile: join(dir, "load.json"),
-        now: stillClock,
-        wallClock: stillClock,
-        processes: async () => {
-          if (slow) {
-            slow = false;
-            interrupted = true;
-            entered.resolve();
-            await delayed.promise;
-          } else if (interrupted) again.resolve();
-          return readProcesses();
-        },
-      });
-      lines.push(line);
-      line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "warning" } }, null);
-      const native = forkChildProcess(entry);
-      const channel = await AxiChannel.open({
-        spawner: {
-          spawn: () => {
-            if (!interruptProcess) return native.spawn();
-            interruptProcess = false;
-            interrupted = true;
-            entered.resolve();
-            if (failure === "start") throw new Error("Command process unavailable");
-            const child = native.spawn();
-            // Exit with channel listeners installed, before it can answer.
-            return { ...child, postMessage: () => child.kill() };
+  // A claim starts no command process since INF-8835, so a process that cannot
+  // start or exits early no longer interrupts one; the deadline still can.
+  it("keeps the same queued group after a claim deadline interruption and starts only on a fresh answer", async () => {
+    const dir = scratchDir("infinitary-load-claim-timeout-");
+    const delayed = deferred<void>();
+    const entered = deferred<void>();
+    const again = deferred<void>();
+    let slow = false;
+    let interrupted = false;
+    // A still wall clock: these answers are compared whole, and a run's age is not their subject.
+    const line = new LoadLine({
+      stateFile: join(dir, "load.json"),
+      now: stillClock,
+      wallClock: stillClock,
+      processes: async () => {
+        if (slow) {
+          slow = false;
+          interrupted = true;
+          entered.resolve();
+          await delayed.promise;
+        } else if (interrupted) again.resolve();
+        return readProcesses();
+      },
+    });
+    lines.push(line);
+    line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "warning" } }, null);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const identities: number[] = [];
+    const load = line.forTask("timeout");
+    const claims: Promise<unknown>[] = [];
+    const waiting = run(
+      channel.grant("timeout", {
+        load: {
+          ...load,
+          claim: (input) => {
+            identities.push(input.pid);
+            const work = load.claim(input);
+            claims.push(work);
+            return work;
           },
         },
-        binDir: bin,
-        version: "9.9.9-test",
-        keysDir: join(dir, "keys"),
-      });
-      channels.push(channel);
-      const identities: number[] = [];
-      const load = line.forTask("timeout");
-      const claims: Promise<unknown>[] = [];
-      const waiting = run(
-        channel.grant("timeout", {
-          load: {
-            read: load.read,
-            receipt: load.receipt,
-            claim: (input) => {
-              identities.push(input.pid);
-              const work = load.claim(input);
-              claims.push(work);
-              return work;
-            },
-          },
+      }),
+      dir,
+      [process.execPath, "-e", "console.log('requested check started')"],
+    );
+    try {
+      await expect.poll(waiting.errors).toContain("reason: pressure");
+      const before = line.snapshot();
+      slow = true;
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      await entered.promise;
+      // The sole pending timeout is the claim's one-minute bound. Native polling
+      // and the group's lifetime keep their real clocks and identity.
+      vi.advanceTimersToNextTimer();
+      vi.useRealTimers();
+      const outcome = await Promise.race([
+        again.promise.then(() => "claimed again"),
+        waiting.ended.then((code) => `wrapper exited ${code}`),
+      ]);
+      console.info(
+        "Interrupted claim before recovery",
+        JSON.stringify({
+          outcome,
+          identities,
+          waiting: waiting.errors(),
+          output: waiting.output(),
+          before,
+          after: line.snapshot(),
         }),
-        dir,
-        [process.execPath, "-e", "console.log('requested check started')"],
       );
-      try {
-        await expect.poll(waiting.errors).toContain("reason: pressure");
-        const before = line.snapshot();
-        if (failure === "deadline") {
-          slow = true;
-          vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-          await entered.promise;
-          // The sole pending timeout is the command process's bound. Native polling
-          // and the group's lifetime keep their real clocks and identity.
-          vi.advanceTimersToNextTimer();
-          vi.useRealTimers();
-        } else {
-          interruptProcess = true;
-          await entered.promise;
-        }
-        const outcome = await Promise.race([
-          again.promise.then(() => "claimed again"),
-          waiting.ended.then((code) => `wrapper exited ${code}`),
-        ]);
-        console.info(
-          "Interrupted claim before recovery",
-          JSON.stringify({
-            outcome,
-            identities,
-            waiting: waiting.errors(),
-            output: waiting.output(),
-            before,
-            after: line.snapshot(),
-          }),
-        );
-        expect(outcome).toBe("claimed again");
-        expect(waiting.output()).toBe("");
-        expect(line.snapshot()).toEqual(before);
-        expect(new Set(identities).size).toBe(1);
-        // Let the old request finish after its response was lost. It must not
-        // grant execution; the wrapper still needs its own fresh running reply.
-        delayed.resolve();
-        await Promise.all(claims);
-        expect(waiting.output()).toBe("");
-        line.observe(reading, null);
-        expect(await waiting.ended).toBe(0);
-        expect(waiting.output()).toBe("requested check started\n");
-        await expect.poll(() => line.snapshot().runs).toEqual([]);
-        console.info(
-          "Interrupted claim recovery proof",
-          JSON.stringify({
-            identities,
-            hold: before.runs[0]?.id,
-            waiting: waiting.errors(),
-            output: waiting.output(),
-            remaining: line.snapshot(),
-          }),
-        );
-      } finally {
-        vi.useRealTimers();
-        delayed.resolve();
-        await Promise.allSettled(claims);
-        channel.close();
-        await waiting.ended;
-      }
-    },
-  );
+      expect(outcome).toBe("claimed again");
+      expect(waiting.output()).toBe("");
+      expect(line.snapshot()).toEqual(before);
+      expect(new Set(identities).size).toBe(1);
+      // Let the old request finish after its response was lost. It must not
+      // grant execution; the wrapper still needs its own fresh running reply.
+      delayed.resolve();
+      await Promise.all(claims);
+      expect(waiting.output()).toBe("");
+      line.observe(reading, null);
+      expect(await waiting.ended).toBe(0);
+      expect(waiting.output()).toBe("requested check started\n");
+      await expect.poll(() => line.snapshot().runs).toEqual([]);
+      console.info(
+        "Interrupted claim recovery proof",
+        JSON.stringify({
+          identities,
+          hold: before.runs[0]?.id,
+          waiting: waiting.errors(),
+          output: waiting.output(),
+          remaining: line.snapshot(),
+        }),
+      );
+    } finally {
+      vi.useRealTimers();
+      delayed.resolve();
+      await Promise.allSettled(claims);
+      channel.close();
+      await waiting.ended;
+    }
+  });
 
   it("holds a surviving group after its leader exits and restores that hold after app restart", async () => {
     const dir = scratchDir("infinitary-load-descendant-");
@@ -511,13 +496,13 @@ describe("the declared heavy-run line through its native command", () => {
   // The captain's approved plan for long heavy-run line waits, part 3: a move ends a
   // run still waiting in the line it leaves, before its program starts, and a cancel
   // lets the task's runs in again.
-  it("ends a moving task's waiting command with the run-it-again words and starts nothing", async () => {
+  it("ends a moving task's waiting command with the words that it keeps its place and starts nothing", async () => {
     const dir = scratchDir("infinitary-load-moving-");
     const moving = new Set<string>();
     const line = new LoadLine({
       stateFile: join(dir, "load.json"),
       now: stillClock,
-      moving: (taskId) => moving.has(taskId),
+      moving: () => moving,
     });
     lines.push(line);
     const channel = await AxiChannel.open({
@@ -536,11 +521,7 @@ describe("the declared heavy-run line through its native command", () => {
       moving.add("moving");
       expect(await waiting.ended).not.toBe(0);
       expect(waiting.output()).toBe("");
-      await expect
-        .poll(waiting.errors)
-        .toContain(
-          "This task is moving to another computer, so this run left the line before it started; nothing ran. End this turn and run it again once the task continues there.",
-        );
+      await expect.poll(waiting.errors).toContain(MOVING_REFUSAL);
       expect(line.snapshot().runs).toEqual([]);
       console.info("Moving refusal proof", JSON.stringify({ refused: waiting.errors() }));
 
@@ -566,7 +547,7 @@ describe("the declared heavy-run line through its native command", () => {
     const line = new LoadLine({
       stateFile: join(dir, "load.json"),
       now: stillClock,
-      moving: (taskId) => moving.has(taskId),
+      moving: () => moving,
     });
     lines.push(line);
     // A fully busy CPU: the lone front group runs and the moving task's run waits.
@@ -649,10 +630,7 @@ describe("the declared heavy-run line through its native command", () => {
       expect(line.snapshot().runs.map((row) => [row.taskId, row.state])).toEqual([
         ["front", "running"],
       ]);
-      const journal = readFileSync(join(dir, "journal.jsonl"), "utf8")
-        .trim()
-        .split("\n")
-        .map((text) => JSON.parse(text) as { event: string; taskId: string; why?: string });
+      const journal = await readLoadJournal(dir);
       expect(
         journal.filter((entry) => entry.taskId === "moving").map((entry) => entry.event),
       ).toContain("release");
@@ -670,10 +648,10 @@ describe("the declared heavy-run line through its native command", () => {
     }
   });
 
-  // INF-6381, the captain's 10 minutes: behind a first in line that does not fit, a
-  // run that fits the measured room starts during that run's first 10 minutes there,
+  // INF-9271, the captain's 5 minutes: behind a first in line that does not fit, a
+  // run that fits the measured room starts during that run's first 5 minutes there,
   // and after them a fitting run waits until the first in line starts.
-  it("lets a fitting run pass a blocked first in line only during its 10-minute window", async () => {
+  it("lets a fitting run pass a blocked first in line only during its 5-minute window", async () => {
     const dir = scratchDir("infinitary-load-passing-");
     let now = 0;
     const line = new LoadLine({ stateFile: join(dir, "load.json"), now: () => now });
@@ -718,18 +696,34 @@ describe("the declared heavy-run line through its native command", () => {
         ["B", "waiting", 0],
       ]);
       // A busier reading changes the room B waits for: 5.6 processors, 1.6 beside A.
-      now = 9 * 60_000;
-      line.observe({ ...reading, cpu: { ...reading.cpu, idleFraction: 0.7 } }, null);
-      const asked = claims.get("B") ?? 0;
-      await expect.poll(() => claims.get("B") ?? 0).toBeGreaterThan(asked + 1);
-      expect(line.snapshot().runs[1]?.free?.cpu).toBe(1.6);
+      // Under warning pressure within the 5-minute window, C still waits behind B.
+      now = 4 * 60_000;
+      line.observe(
+        {
+          ...reading,
+          cpu: { ...reading.cpu, idleFraction: 0.7 },
+          memory: { ...reading.memory, memoryPressure: "warning" },
+        },
+        null,
+      );
       const c = start("C", "1");
       started.push(c);
+      await expect.poll(states).toEqual([
+        ["A", "running", 0],
+        ["B", "waiting", 0],
+        ["C", "waiting", 1],
+      ]);
+      expect(c.output()).toBe("");
+      line.observe({ ...reading, cpu: { ...reading.cpu, idleFraction: 0.7 } }, null);
       await expect.poll(c.output).toContain("started");
       expect(b.output()).toBe("");
+      const asked = claims.get("B") ?? 0;
+      await expect.poll(() => claims.get("B") ?? 0).toBeGreaterThan(asked + 1);
+      // 5.6 processors available minus A (4) and C (1) leaves 0.6 for B.
+      expect(line.snapshot().runs[1]?.free?.cpu).toBe(0.6);
       // The recorded reading again: 1.16 processors beside A and C, so D fits and
-      // only the closed window holds it.
-      now = 10 * 60_000;
+      // only the closed 5-minute window holds it.
+      now = 5 * 60_000;
       line.observe(reading, null);
       const d = start("D", "1");
       started.push(d);
@@ -750,6 +744,95 @@ describe("the declared heavy-run line through its native command", () => {
       await expect.poll(d.output).toContain("started");
       // B's room changed while it waited; its crewmate was shown the wait once.
       expect(b.errors().match(/state: waiting/g)).toHaveLength(1);
+    } finally {
+      for (const each of started) each.child.stdin.end();
+      channel.close();
+      await Promise.all(started.map((each) => each.ended));
+    }
+  });
+
+  // INF-10591, the captain's plan and passing answer: waiting runs start by their task's
+  // priority, then join time; only runs of the first run's own priority pass it.
+  it("starts a more urgent waiting run first, names its priority to its crewmate, and lets no less urgent run pass", async () => {
+    const dir = scratchDir("infinitary-load-priority-");
+    const priorities = new Map([
+      ["C", 0],
+      ["D", 3],
+    ]);
+    const line = new LoadLine({
+      stateFile: join(dir, "load.json"),
+      now: stillClock,
+      priority: (taskId) => priorities.get(taskId),
+    });
+    lines.push(line);
+    // The recorded reading gives 6.16 processors: A takes 4, so neither B's nor C's 4 fits.
+    line.observe(reading, null);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const program = `console.log('started');process.stdin.resume();process.stdin.on('end',()=>{})`;
+    const start = (task: string, processors: string) =>
+      run(
+        channel.grant(task, { load: line.forTask(task) }),
+        dir,
+        [process.execPath, "-e", program],
+        {
+          processors,
+          memoryMiB: "64",
+        },
+      );
+    const states = () => line.snapshot().runs.map((row) => [row.taskId, row.state, row.ahead]);
+    const started: ReturnType<typeof run>[] = [];
+    try {
+      const a = start("A", "4");
+      started.push(a);
+      await expect.poll(a.output).toContain("started");
+      const b = start("B", "4");
+      started.push(b);
+      await expect.poll(states).toEqual([
+        ["A", "running", 0],
+        ["B", "waiting", 0],
+      ]);
+      // C is urgent and joins later: it waits first in line, and its crewmate is told its priority.
+      const c = start("C", "4");
+      started.push(c);
+      await expect.poll(states).toEqual([
+        ["A", "running", 0],
+        ["B", "waiting", 1],
+        ["C", "waiting", 0],
+      ]);
+      await expect.poll(c.errors).toContain("priority: 0");
+      // D is low and fits the 2.16 processors beside A, but never passes C.
+      const d = start("D", "1");
+      started.push(d);
+      await expect.poll(states).toEqual([
+        ["A", "running", 0],
+        ["B", "waiting", 1],
+        ["C", "waiting", 0],
+        ["D", "waiting", 2],
+      ]);
+      await expect.poll(d.errors).toContain("priority: 3");
+      expect(b.errors()).not.toContain("priority:");
+      // A finishes: C starts before B, which joined first; D, less urgent, still waits behind B.
+      a.child.stdin.end();
+      expect(await a.ended).toBe(0);
+      await expect.poll(c.output).toContain("started");
+      await expect.poll(states).toEqual([
+        ["B", "waiting", 0],
+        ["C", "running", 0],
+        ["D", "waiting", 1],
+      ]);
+      expect(b.output()).toBe("");
+      expect(d.output()).toBe("");
+      // C finishes: B starts alone, then D fits beside it.
+      c.child.stdin.end();
+      expect(await c.ended).toBe(0);
+      await expect.poll(b.output).toContain("started");
+      await expect.poll(d.output).toContain("started");
     } finally {
       for (const each of started) each.child.stdin.end();
       channel.close();
@@ -820,6 +903,160 @@ describe("the declared heavy-run line through its native command", () => {
       a.child.stdin.end();
       expect(await a.ended).toBe(0);
       await expect.poll(b.output).toContain("started");
+      // INF-8949 fix 5: a run that waited says it started and how long it waited;
+      // a run that never waited prints no start line. Its only line is the end line
+      // (INF-10486, run-peak-line), unmeasured since this file gives no process readings.
+      expect(b.errors().slice(told.length)).toBe(
+        "waitedMinutes: 76\nstate: running after 76 minutes in line; the program starts now\n",
+      );
+      expect(a.errors()).toBe(
+        "peak memory not measured: the run ended before the line's first reading of it (one every 2 seconds); 64 MiB declared\n",
+      );
+    } finally {
+      for (const each of started) each.child.stdin.end();
+      channel.close();
+      await Promise.all(started.map((each) => each.ended));
+    }
+  });
+
+  // The captain's pick on the Dec 17 session audit, "Hold them only under 10 GiB, the pause
+  // floor you chose", with one heavy run at a time on such a disk. A real sampler reads the
+  // real volume of a real task folder, with the development stand-in for its free space
+  // (`INFINITARY_DISK_FREE_GIB`): the first run starts, and the wrapper tells the second's
+  // crewmate it waits for disk space until a reading above the floor starts it.
+  it("holds a second run while its task's disk reads under 10 GiB and starts it once the disk reads more", async () => {
+    const dir = scratchDir("infinitary-load-disk-");
+    const work = join(dir, "work");
+    const task = join(dir, "task");
+    for (const folder of [work, task, join(task, "temp"), join(task, "evidence")])
+      mkdirSync(folder, { recursive: true });
+    const line = new LoadLine({ stateFile: join(dir, "load.json"), now: stillClock });
+    lines.push(line);
+    line.observe(reading, null);
+    // The free space the line last read for task A: a folder's volume may answer a round late.
+    let seen: number | undefined;
+    const sampler = (freeGib: number) =>
+      new ResourceSampler({
+        disk: {
+          roots: [{ path: dir, location: { kind: "work-area" } }],
+          tasks: () => [
+            {
+              taskId: "A",
+              root: task,
+              temp: join(task, "temp"),
+              evidence: join(task, "evidence"),
+              work,
+            },
+          ],
+          freeBytes: freeGib * 1024 ** 3,
+        },
+        diskObserved: (disk) => {
+          seen = disk.volumes.find((volume) => volume.tasks.includes("A"))?.freeBytes;
+          line.observeDisk(disk);
+        },
+      });
+    const low = sampler(6);
+    await expect
+      .poll(async () => {
+        await low.readDisk();
+        return seen;
+      })
+      .toBe(6 * 1024 ** 3);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const program = `console.log('started');process.stdin.resume();process.stdin.on('end',()=>{})`;
+    const first = run(
+      channel.grant("A", { load: line.forTask("A") }),
+      dir,
+      [process.execPath, "-e", program],
+      { processors: "1", memoryMiB: "64" },
+    );
+    await expect.poll(first.output).toContain("started");
+    const a = run(
+      channel.grant("A", { load: line.forTask("A") }),
+      dir,
+      [process.execPath, "-e", program],
+      {
+        processors: "1",
+        memoryMiB: "64",
+      },
+    );
+    try {
+      await expect.poll(a.errors).toContain("diskFreeGiB: 6\n");
+      expect(a.errors()).toContain("state: waiting");
+      expect(a.errors()).toContain(
+        `disk: "The disk holding this task's work has under 10 GiB free`,
+      );
+      expect(a.output()).toBe("");
+      const roomy = sampler(12);
+      await expect
+        .poll(async () => {
+          await roomy.readDisk();
+          return seen;
+        })
+        .toBe(12 * 1024 ** 3);
+      await expect.poll(a.output).toContain("started");
+      expect(a.errors()).toContain("state: running after less than a minute in line");
+    } finally {
+      a.child.stdin.end();
+      first.child.stdin.end();
+      channel.close();
+      await Promise.all([a.ended, first.ended]);
+    }
+  });
+
+  // INF-10863, the captain's pick: "the line warns a run whose ask fits only a nearly
+  // empty computer, so its crewmate can ask less". On the recorded 10-processor reading an
+  // empty computer gives one run 8 processors, so an ask of 6 is warned and one of 4 is not.
+  it("prints a warning to a waiting run whose ask only a nearly empty computer gives", async () => {
+    const dir = scratchDir("infinitary-load-large-");
+    const line = new LoadLine({ stateFile: join(dir, "load.json"), now: stillClock });
+    lines.push(line);
+    line.observe(reading, null);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const program = `console.log('started');process.stdin.resume();process.stdin.on('end',()=>{})`;
+    const start = (task: string, processors: string) =>
+      run(
+        channel.grant(task, { load: line.forTask(task) }),
+        dir,
+        [process.execPath, "-e", program],
+        { processors, memoryMiB: "64" },
+      );
+    const started: ReturnType<typeof run>[] = [];
+    try {
+      const a = start("A", "4");
+      started.push(a);
+      await expect.poll(a.output).toContain("started");
+      const b = start("B", "6");
+      started.push(b);
+      // B must join before C, or C's claim can reach the line first and stand ahead of it.
+      await expect.poll(b.errors).toContain("state: waiting");
+      const c = start("C", "4");
+      started.push(c);
+      await expect.poll(c.errors).toContain("reason: line");
+      const hold = line.snapshot().runs.find((row) => row.taskId === "B")?.id;
+      expect(hold).toBeDefined();
+      // The words are loadLineOrder.test.ts's; here the wrapper prints them to its crewmate.
+      await expect.poll(b.errors).toMatch(/\nwarning: .*6 of the 8 processors.*\n/);
+      expect(b.errors()).toContain(`infinitary-load-axi cancel ${hold}`);
+      expect(c.errors()).not.toContain("warning");
+      expect(a.errors()).toBe("");
+      // The warning only informs: B still starts once A ends.
+      a.child.stdin.end();
+      expect(await a.ended).toBe(0);
+      await expect.poll(b.output).toContain("started");
+      expect(b.errors().match(/warning:/g), b.errors()).toHaveLength(1);
     } finally {
       for (const each of started) each.child.stdin.end();
       channel.close();
@@ -907,10 +1144,15 @@ describe("the declared heavy-run line through its native command", () => {
       renameSync(stateFile, join(dir, "before.json"));
       mkdirSync(stateFile); // A real failed atomic replacement, confined to this disposable store.
       expect(() => line.observe(reading, null)).not.toThrow();
-      expect(reader.read(null)).toEqual({ ...before, status: "unknown" });
+      // #1536: the unknown reading names why the line stopped; a folder in the file's place is no errno the line names.
+      expect(reader.read(null)).toEqual({
+        ...before,
+        status: "unknown",
+        stopped: { cause: "other", since: expect.any(Number) },
+      });
       const sampler = new ResourceSampler({
         memory: () => reading.memory,
-        processes: readProcesses,
+        processes: readProcessPass,
         observed: (observation, processes, started, window, cpuWindow) =>
           line.observe(observation, processes, started, window, cpuWindow),
       });
@@ -940,17 +1182,8 @@ describe("the declared heavy-run line through its native command", () => {
     const load = line.forTask("receipt");
     const receipts: LoadReceipt[] = [];
     let claims = 0;
-    let spawns = 0;
-    const native = forkChildProcess(entry);
     const channel = await AxiChannel.open({
-      spawner: {
-        spawn: () => {
-          // The second command is the first receipt. Only its own existing
-          // command deadline advances; native payload and cadence clocks stay real.
-          if (++spawns === 2) vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-          return native.spawn();
-        },
-      },
+      spawner: forkChildProcess(entry),
       binDir: bin,
       version: "9.9.9-test",
       keysDir: join(dir, "keys"),
@@ -959,10 +1192,15 @@ describe("the declared heavy-run line through its native command", () => {
     const first = run(
       channel.grant("receipt", {
         load: {
-          read: load.read,
-          claim: (input) => {
+          ...load,
+          claim: async (input) => {
             claims++;
-            return load.claim(input);
+            const answer = await load.claim(input);
+            // The next request is the first receipt. Only its own existing
+            // one-minute bound advances; native payload and cadence clocks stay real.
+            if (answer.state === "running")
+              vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+            return answer;
           },
           receipt: async (input, permitted) => {
             receipts.push(input);
@@ -1213,7 +1451,10 @@ describe("the declared heavy-run line through its native command", () => {
       const result = JSON.parse(first.output().trim());
       expect(result.same).toEqual({ status: 0, stdout: "nested admitted\n" });
       expect(result.larger.status).not.toBe(0);
-      expect(result.larger.stderr).toContain("outer run declared less");
+      // INF-8949 fix 5: the refusal names both declarations and what the outer run must declare.
+      expect(result.larger.stderr).toContain(
+        "The outer run declared less than this run needs: it declared 4 processors and 4096 MiB, and this run declares 5 processors and 4096 MiB. Declare at least 5 processors and 4096 MiB on the outer infinitary-load-axi run",
+      );
       expect(line.snapshot().runs.map((run) => [run.taskId, run.state])).toEqual([
         ["nested", "running"],
       ]);
@@ -1224,6 +1465,58 @@ describe("the declared heavy-run line through its native command", () => {
       first.child.stdin.end("finish\n");
       channel.close();
       await first.ended;
+    }
+  });
+
+  /**
+   * INF-12524: the app's sampler reads its process table, then working folders and memory, and
+   * only then gives the line that reading, so its table can predate a wrapper admitted meanwhile.
+   * Fixture: real native wrappers through the task channel and real process tables; the late
+   * reading is a table read before the outer run started, given after its admission.
+   * Failure: the outer hold leaves the line on that table, and the program's nested run is
+   * refused with "The inherited hold does not belong to this running process group.", as the
+   * local Mac journey launcher's setup was after its build.
+   */
+  it("keeps an outer hold through a reading older than its admission, so its nested run rides it", async () => {
+    const dir = scratchDir("infinitary-load-late-reading-");
+    const line = new LoadLine({ stateFile: join(dir, "load.json") });
+    lines.push(line);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const began = performance.now();
+    const before = await readProcesses();
+    line.observe(reading, before, began);
+    const nested = join(bin, "infinitary-load-axi");
+    const program = `const {spawnSync}=require('node:child_process');let seen='',asked=false;process.stdin.setEncoding('utf8');process.stdin.on('data',data=>{seen+=data;if(!asked&&seen.includes('go\\n')){asked=true;const r=spawnSync(${JSON.stringify(nested)},['run','--processors','2','--memory-mib','1024','--',process.execPath,'-e','console.log("nested admitted")'],{encoding:'utf8'});console.log(JSON.stringify({nested:{status:r.status,stdout:r.stdout,stderr:r.stderr}}))}if(seen.includes('finish'))process.stdin.pause()});`;
+    const outer = run(
+      channel.grant("late-reading", { load: line.forTask("late-reading") }),
+      dir,
+      [process.execPath, "-e", program],
+      { processors: "2", memoryMiB: "1024" },
+    );
+    try {
+      await expect.poll(() => line.snapshot().runs.map((run) => run.state)).toEqual(["running"]);
+      line.observe(reading, before, began);
+      outer.child.stdin.write("go\n");
+      await expect.poll(outer.output).toContain('"nested"');
+      expect(JSON.parse(outer.output().trim())).toEqual({
+        nested: { status: 0, stdout: "nested admitted\n", stderr: "" },
+      });
+      expect(line.snapshot().runs.map((run) => [run.taskId, run.state])).toEqual([
+        ["late-reading", "running"],
+      ]);
+      outer.child.stdin.end("finish\n");
+      expect(await outer.ended).toBe(0);
+      await expect.poll(() => line.snapshot().runs).toEqual([]);
+    } finally {
+      outer.child.stdin.end("finish\n");
+      channel.close();
+      await outer.ended;
     }
   });
 });

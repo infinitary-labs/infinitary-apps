@@ -1,26 +1,44 @@
 import { cardPresentation } from "@shared/cards";
 import type { Theme } from "@shared/preferences";
-import { type CSSProperties, useCallback, useRef, useState } from "react";
+import { type CSSProperties, lazy, Suspense, useCallback, useRef, useState } from "react";
 import { dockedCardOf } from "../../cards/browserRequest";
 import { CardThread, ReplyRow, ThreadCue } from "../../cards/CardThread";
-import { CrewmateView } from "../../cards/CrewmateView";
 import { shownCardSize } from "../../cards/cardGeometry";
-import { PanelCardView } from "../../cards/PanelCardView";
 import { PastCardColumn, PastCardUnreadable, PastThreadColumn } from "../../cards/PastCard";
 import type { CollectAnswers } from "../../cards/PrototypeBody";
-import { RecordCard } from "../../cards/RecordCard";
 import { RevisionNavigation } from "../../cards/RevisionNavigation";
 import type { StageRole } from "../../cards/SurfaceReveal";
-import { TaskBrowserView } from "../../cards/TaskBrowserView";
+import { WorkingBeforeThread } from "../../cards/WorkingBeforeThread";
 import { CARD_MAX_HEIGHT, cardFloor } from "../../design/cards/ResponseCard";
 import { useCardKind } from "../../plugins/host";
 import { ConversationCard } from "../ConversationCard";
 import { scrollShownCard } from "../cardStage";
+import { mainMessageRefusal } from "../composer";
 import type { StackEntry } from "../stack";
 import { useShellStore } from "../store";
 import { BrowserRequestColumn, BrowserRequestLine } from "./BrowserRequestColumn";
 import type { EntryView } from "./entryView";
+import { cardWorkingSign } from "./entryWorking";
 import { StackedCard, type StackedCardProps } from "./StackedCard";
+
+// Shell-held views such as a task record or the restart card load the
+// first time one is shown, never with the window, whose first frame draws
+// only the home view (docs/renderer.md, "What the first frame loads").
+const RestartLockCard = lazy(() =>
+  import("./RestartLockCard").then((module) => ({ default: module.RestartLockCard })),
+);
+const RecordCard = lazy(() =>
+  import("../../cards/RecordCard").then((module) => ({ default: module.RecordCard })),
+);
+const PanelCardView = lazy(() =>
+  import("../../cards/PanelCardView").then((module) => ({ default: module.PanelCardView })),
+);
+const CrewmateView = lazy(() =>
+  import("../../cards/CrewmateView").then((module) => ({ default: module.CrewmateView })),
+);
+const TaskBrowserView = lazy(() =>
+  import("../../cards/TaskBrowserView").then((module) => ({ default: module.TaskBrowserView })),
+);
 
 /** The one surface a live card and its thread share (`CardSurface`). */
 const PAIR_SURFACE: CSSProperties = {
@@ -69,6 +87,15 @@ function CardSurface({
       {children}
     </div>
   );
+}
+
+/**
+ * A past card's starter puts its words at the head of the main message box,
+ * unsent, as a live card's does; a held box takes none.
+ */
+function draftFromPastCard(text: string): void {
+  const shell = useShellStore.getState();
+  if (mainMessageRefusal(shell) === null) shell.beginDraft(text);
 }
 
 /**
@@ -123,6 +150,7 @@ export function EntrySurface({
           !entry.conversation &&
           !entry.browserTaskId &&
           !entry.crewmateTaskId &&
+          !entry.restartLock &&
           !entry.panelCard
         ? cardPresentation(entry)
         : "",
@@ -150,6 +178,7 @@ export function EntrySurface({
     card: useShellStore((s) => dockedCardOf(s.cards, entry)?.card),
     request: useShellStore((s) => dockedCardOf(s.cards, entry)?.request ?? false),
   };
+  const messageCount = useShellStore((s) => s.threads[entry.id]?.length ?? 0);
 
   if (entry.pastCardId) {
     const past = view.past?.state === "ready" ? view.past.card : undefined;
@@ -180,10 +209,12 @@ export function EntrySurface({
           theme={theme}
           width={view.card}
           size={shownCardSize(view.card)}
+          maximized={view.maximized === true}
           surface={false}
           onDrawn={drew}
           onInteraction={onInteraction}
           onPicture={onPicture}
+          onDraft={draftFromPastCard}
         />
         <PastThreadColumn past={past} width={view.thread} />
       </div>
@@ -193,9 +224,11 @@ export function EntrySurface({
         theme={theme}
         width="100%"
         size={shownCardSize(view.card)}
+        maximized={view.maximized === true}
         onDrawn={drew}
         onInteraction={onInteraction}
         onPicture={onPicture}
+        onDraft={draftFromPastCard}
       />
     );
   }
@@ -206,75 +239,94 @@ export function EntrySurface({
   }
   if (entry.recordTaskId) {
     return (
-      <RecordCard
-        taskId={entry.recordTaskId}
-        view={entry.recordView ?? "info"}
-        theme={theme}
-        onDrawn={drew}
-        onPicture={onPicture}
-      />
+      <Suspense fallback={null}>
+        <RecordCard
+          taskId={entry.recordTaskId}
+          view={entry.recordView ?? "info"}
+          theme={theme}
+          onDrawn={drew}
+          onPicture={onPicture}
+        />
+      </Suspense>
+    );
+  }
+  if (entry.restartLock) {
+    return (
+      <Suspense fallback={null}>
+        <RestartLockCard lock={entry.restartLock} onDrawn={drew} />
+      </Suspense>
     );
   }
   if (entry.panelCard) {
-    return <PanelCardView card={entry.panelCard} theme={theme} onClose={onClose} onDrawn={drew} />;
+    return (
+      <Suspense fallback={null}>
+        <PanelCardView card={entry.panelCard} theme={theme} onClose={onClose} onDrawn={drew} />
+      </Suspense>
+    );
   }
   if (entry.crewmateTaskId) {
-    return <CrewmateView taskId={entry.crewmateTaskId} onDrawn={drew} />;
+    return (
+      <Suspense fallback={null}>
+        <CrewmateView taskId={entry.crewmateTaskId} onDrawn={drew} />
+      </Suspense>
+    );
   }
   if (entry.browserTaskId) {
     return (
-      <TaskBrowserView
-        taskId={entry.browserTaskId}
-        from={entry.browserFrom}
-        onDrawn={drew}
-        crew={
-          view.crewColumn
-            ? {
-                open: !view.collapsed,
-                width: view.thread,
-                onToggle: (open, byKey) => onThread?.(open, byKey),
-              }
-            : undefined
-        }
-        request={
-          docked.card
-            ? {
-                cardId: docked.card.id,
-                ...(docked.request && docked.card.attachment?.kind === "browser"
-                  ? {
-                      handoff: {
-                        session: docked.card.attachment.session,
-                        generation: docked.card.attachment.generation,
-                      },
-                    }
-                  : {}),
-                // The stage's placement: open beside the page at the thread
-                // column's width, or folded to its latest line under it.
-                open: view.request?.open ?? true,
-                width: view.thread,
-                onOpen: () => onThread?.(true, false),
-                column: (
-                  <BrowserRequestColumn
-                    card={docked.card}
-                    theme={theme}
-                    working={working}
-                    back={!docked.request}
-                    onAction={onAction}
-                    onPicture={onPicture}
-                    onFold={(byKey) => onThread?.(false, byKey)}
-                  />
-                ),
-                line: (
-                  <BrowserRequestLine
-                    card={docked.card}
-                    working={working}
-                    onOpen={(byKey) => onThread?.(true, byKey)}
-                  />
-                ),
-              }
-            : undefined
-        }
-      />
+      <Suspense fallback={null}>
+        <TaskBrowserView
+          taskId={entry.browserTaskId}
+          from={entry.browserFrom}
+          onDrawn={drew}
+          crew={
+            view.crewColumn
+              ? {
+                  open: !view.collapsed,
+                  width: view.thread,
+                  onToggle: (open, byKey) => onThread?.(open, byKey),
+                }
+              : undefined
+          }
+          request={
+            docked.card
+              ? {
+                  cardId: docked.card.id,
+                  ...(docked.request && docked.card.attachment?.kind === "browser"
+                    ? {
+                        handoff: {
+                          session: docked.card.attachment.session,
+                          generation: docked.card.attachment.generation,
+                        },
+                      }
+                    : {}),
+                  // The stage's placement: open beside the page at the thread
+                  // column's width, or folded to its latest line under it.
+                  open: view.request?.open ?? true,
+                  width: view.thread,
+                  onOpen: () => onThread?.(true, false),
+                  column: (
+                    <BrowserRequestColumn
+                      card={docked.card}
+                      theme={theme}
+                      working={working}
+                      back={!docked.request}
+                      onAction={onAction}
+                      onPicture={onPicture}
+                      onFold={(byKey) => onThread?.(false, byKey)}
+                    />
+                  ),
+                  line: (
+                    <BrowserRequestLine
+                      card={docked.card}
+                      working={working}
+                      onOpen={(byKey) => onThread?.(true, byKey)}
+                    />
+                  ),
+                }
+              : undefined
+          }
+        />
+      </Suspense>
     );
   }
   const prepared = role === "warm";
@@ -289,6 +341,36 @@ export function EntrySurface({
   const collect: CollectAnswers = (focusUnpicked) =>
     collectRef.current?.(focusUnpicked) ??
     Promise.resolve(useShellStore.getState().cardAnswers[id]);
+  // One place shows that the answerer works: the thread, its folded latest
+  // line, or the row a crewmate's card has before its first message.
+  const sign = cardWorkingSign(
+    entry,
+    { replyable, home: view.home, collapsed: view.collapsed, messages: messageCount },
+    working,
+  );
+  // Mounted while the card could show it, so its held height outlives the turn.
+  const beforeThread =
+    replyable && !beside && messageCount === 0 && sign !== "thread" ? (
+      <WorkingBeforeThread card={entry} working={sign === "before-thread"} />
+    ) : undefined;
+  const cue =
+    view.collapsed && !inPlace ? (
+      <ThreadCue
+        cardId={id}
+        card={entry}
+        working={sign === "latest-line"}
+        onOpen={(byKey) => onThread?.(true, byKey)}
+      />
+    ) : undefined;
+  const lead =
+    cue && beforeThread ? (
+      <>
+        {cue}
+        {beforeThread}
+      </>
+    ) : (
+      (cue ?? beforeThread)
+    );
   return (
     <RevisionNavigation
       cardId={id}
@@ -306,31 +388,14 @@ export function EntrySurface({
           reply={
             replyable && !beside && view.chatFirst ? (
               // No field under masked ones: the collapsed thread's latest
-              // line alone, and Chat opens the thread beside the card.
-              view.collapsed && !inPlace ? (
-                <ThreadCue
-                  cardId={id}
-                  card={entry}
-                  working={working}
-                  onOpen={(byKey) => onThread?.(true, byKey)}
-                />
+              // line or the working row alone, above the choices, and Chat
+              // opens the thread beside the card. With no field to hold its
+              // room, the row comes and goes with the turn.
+              cue || sign === "before-thread" ? (
+                lead
               ) : undefined
             ) : replyable && !beside ? (
-              <ReplyRow
-                cardId={id}
-                onScrollCard={scrollShownCard}
-                lead={
-                  view.collapsed && !inPlace ? (
-                    <ThreadCue
-                      cardId={id}
-                      card={entry}
-                      working={working}
-                      onOpen={(byKey) => onThread?.(true, byKey)}
-                    />
-                  ) : undefined
-                }
-                collect={collect}
-              />
+              <ReplyRow cardId={id} onScrollCard={scrollShownCard} lead={lead} collect={collect} />
             ) : undefined
           }
           {...(replyable && !beside && view.chatFirst
@@ -339,6 +404,7 @@ export function EntrySurface({
           collectRef={collectRef}
           collect={collect}
           size={shownCardSize(view.card)}
+          maximized={view.maximized === true}
           onAction={onAction}
           onPicture={onPicture}
           onDrawn={drew}
@@ -346,7 +412,9 @@ export function EntrySurface({
           onBorn={born}
           onInteraction={onInteraction}
           inPlaceThread={inPlace}
-          threadWorking={working}
+          // Wherever its field is drawn: under it, or at the thread's foot.
+          pointAt={replyable && (beside || !view.chatFirst)}
+          threadWorking={sign === "thread"}
           // A card with masked fields keeps its choices under them, the
           // fields its Save sends.
           choicesIn={replyable && beside && !view.chatFirst ? choicesSlot : null}
@@ -356,7 +424,7 @@ export function EntrySurface({
           <CardThread
             cardId={id}
             card={entry}
-            working={working}
+            working={sign === "thread"}
             onCollapse={(byKey) => onThread?.(false, byKey)}
             style={{ gridColumn: 2, gridRow: 1 }}
           />
@@ -371,7 +439,14 @@ export function EntrySurface({
               borderInlineStart: "1px solid var(--line-2)",
             }}
           >
-            <ReplyRow cardId={id} inThread collect={collect} onScrollCard={scrollShownCard} />
+            <ReplyRow
+              cardId={id}
+              inThread
+              // Masked fields keep the card's choices: Chat alone under the field.
+              chat={view.chatFirst}
+              collect={collect}
+              onScrollCard={scrollShownCard}
+            />
             <div data-card-choices-slot="" ref={setChoicesSlot} />
           </div>
         )}

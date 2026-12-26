@@ -2,6 +2,7 @@
 
 A color theme recolors the computer's window: its surfaces, words and marks, every open card and panel, the first mate, the crew ring and the voice waveform.
 Settings → Appearance → Theme offers Dark, Light and the built-in themes as one group of tiles, each a small window in its own colors; the arrow keys move the pick, and a pick applies at once.
+Theme is the tab's first row and shows one row of seven tiles, the worn theme always among them; Show all themes opens the rest in place (`src/renderer/src/settings/ThemeTiles.tsx`).
 The first mate's `theme` line takes the same choices (`src/shared/themeActions.ts`).
 
 ## A theme is six colors
@@ -38,11 +39,15 @@ The first mate's `own-theme` line (`src/shared/themeActions.ts`) saves it under 
   A theme saves under `own-<words>`, worked out from its name as an ambient style's is, so asking again under the same name changes that theme.
   The `theme` line wears a saved theme by its id.
 - **Removing.**
-  `remove` takes a name or id; a window wearing the removed theme keeps its base.
+  `remove` takes a name or id; every computer wearing the removed theme wears its base.
+- **Saving wears nothing.**
+  `own-theme` is the first mate's own setting and saves only; the `theme` line, a window setting, wears a saved theme on the computer named.
 
-Settings → Appearance → Theme shows the saved themes under Yours, after the built-in ones, in the same group of tiles.
-Remove under them takes away the theme worn, and Describe your own puts the start of an ask in the message box.
-`app_state`'s `theme.own-theme` read answers one saved theme whole.
+The saved themes are one list with the person's own styles, kept by the first mate's computer in its `own-color-themes` row and shown by every window (`docs/view.md`, "Your own styles and themes").
+Each computer wears its own pick of them.
+Settings → Appearance → Theme shows the saved themes under Yours, after the built-in ones, in the same group of tiles, with a line saying they are on every computer and that removing one takes it off all of them.
+Remove under them takes away the theme worn, on every computer, and Describe your own puts the start of an ask in the message box.
+`app_state`'s `theme.own-theme` read answers one saved theme whole from that one list.
 
 ## Working out the tokens
 
@@ -61,11 +66,12 @@ Remove under them takes away the theme worn, and Describe your own puts the star
   A theme that misses one lists it in `faults`, and a built-in theme has none.
 - **Words on the accent.**
   `--on-accent` is the color of words on an accent-filled control, such as a primary button or an on switch: a dark theme's own background when it reads best, else white or Dark's void, at least 4.5:1.
-  Dark and Light keep their own `--on-accent` in `colors.css`.
+  `--accent-hover` is that control's fill under the pointer: `--accent-strong`, moved in lightness away from the words until they read at least 4.5:1 on it too, wherever they do on `--accent`.
+  Dark and Light keep their own `--on-accent` and `--accent-hover` in `colors.css`.
 - **The wash.**
   `--material-tint` is the theme's background, so the Mac's wash shows it at the strength the person chose.
 
-`src/shared/colorThemes.test.ts` holds each built-in theme to typed values and to every floor and distance.
+`src/shared/colorThemes.test.ts` holds each built-in theme to typed values and to every floor and distance, and `src/shared/colorThemes.property.test.ts` holds the hover fill's floor over seeded themes of any six colors.
 
 ## Where the choice lives
 
@@ -102,6 +108,7 @@ Every `PhoneTheme` color resolves from the window's traits: the chosen theme's p
 The window carries the pick twice, as its interface style (the base) and as a trait of its own (`PhoneColorThemeTrait`), which is bridged into SwiftUI's environment, so SwiftUI's own views redraw when the pick moves between two themes on one base.
 Words on an accent-filled control use the theme's `onAccent`, at least 4.5:1.
 Cards and panels are still told dark or light, the theme's base, and get `frameThemeRule` at birth and on every change, as on the computer (`cardHost.ts`, `panelHost.ts`).
+The trusted page around each frame takes the same base as its color scheme (`pageScheme.ts`): an engine backs a frame whose color scheme differs from its page's with an opaque color of its own, which on Android laid a gray block over the card in every dark theme.
 The crew's palette cache, the media viewer's page background and the scene's colors follow the pick.
 Device, Dark, Light and the launch screen keep their colors.
 

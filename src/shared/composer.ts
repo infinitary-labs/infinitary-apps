@@ -1,10 +1,13 @@
+import { z } from "zod";
 import { TURN_IMAGE_MAX_BYTES, TURN_IMAGES_MAX } from "./cards";
 import { COMPUTER } from "./deviceNames";
 import { FEEDBACK_WORD } from "./feedback";
 import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
-import { MESSAGE_PICTURES_MAX_BYTES } from "./pictureSets.ts";
+import { MESSAGE_FILES_MAX_BYTES, MESSAGE_PICTURES_MAX_BYTES } from "./pictureSets.ts";
 import type { KeySystem } from "./platform";
+
+export { COMPOSER_COUNT_FROM, type LimitBand, limitBand } from "./limitBand.ts";
 
 /**
  * Why the composer held on to what the captain typed or pasted instead of
@@ -20,7 +23,9 @@ export type ComposerNotice =
   | "not-sent"
   | "away"
   | "files-max"
+  | "files-budget"
   | "file-too-big"
+  | "file-over-1gb"
   | "file-unreadable"
   | "file-folder"
   | "folder-project"
@@ -34,7 +39,18 @@ export type ComposerNotice =
 
 export const COMPOSER_NOTICE_WORDS: Record<ComposerNotice, string> = {
   "files-max": "Up to 4 files per message.",
-  "file-too-big": "That text is over 5 MB.",
+  // A message's attached files together, where paths are not typed (docs/composer.md, "Files").
+  get "files-budget"() {
+    return m.composerFilesBudget({
+      max: formatNumber(MESSAGE_FILES_MAX_BYTES / (1024 * 1024)),
+    });
+  },
+  get "file-too-big"() {
+    return m.composerTextTooBig({ max: formatNumber(PASTE_FILE_MAX_BYTES / (1024 * 1024)) });
+  },
+  get "file-over-1gb"() {
+    return m.composerFileOver1gb();
+  },
   "file-unreadable": "That file could not be read, so it was not added.",
   "file-folder": "Folders cannot be added. Drop the files inside it instead.",
   // A folder dropped on the main message box offers itself as a project
@@ -65,7 +81,11 @@ export const COMPOSER_NOTICE_WORDS: Record<ComposerNotice, string> = {
       max: formatNumber(MESSAGE_PICTURES_MAX_BYTES / (1024 * 1024)),
     });
   },
-  "picture-too-big": `That picture is over ${TURN_IMAGE_MAX_BYTES / (1024 * 1024)} MB.`,
+  // Says the picture was refused and names the cap as the limit, not as the
+  // picture's size, so nobody reads it as attached.
+  get "picture-too-big"() {
+    return m.composerPictureTooBig({ max: formatNumber(TURN_IMAGE_MAX_BYTES / (1024 * 1024)) });
+  },
   "too-long": "Too long to send. Trim it, or paste the long part so it goes as a file.",
   "not-sent": "That message did not send.",
   // A view's message past one frame, to a home that takes no message in parts (docs/connection.md).
@@ -88,8 +108,6 @@ export type PastedText = { id: string; text: string; name?: string };
 export const PASTE_CHIP_LINES = 20;
 /** A paste over this many characters becomes a chip instead of inline text. */
 export const PASTE_CHIP_CHARS = 2_000;
-/** The composer's count shows from this share of `CONVERSE_TEXT_MAX_CHARS`. */
-export const COMPOSER_COUNT_FROM = 0.8;
 
 /** `\r\n` and a lone `\r` become `\n`, the only line break a turn carries. */
 export function normalizeLineEndings(text: string): string {
@@ -219,6 +237,9 @@ export const FILE_WORDS = {
   get ready() {
     return m.fileReady();
   },
+  get staysOnComputer() {
+    return m.fileStaysOnComputer();
+  },
   cancel: (name: string) => m.fileCancel({ name }),
   readyAnnounce: (name: string) => m.fileReadyAnnounce({ name }),
   pathsAnnounce: (count: number) => m.filePathsAnnounce({ count }),
@@ -227,18 +248,6 @@ export const FILE_WORDS = {
   },
 };
 
-/**
- * Where a draft stands against its send limit: `near` from
- * `COMPOSER_COUNT_FROM` of it (the count shows), `over` past it (nothing
- * sends), `none` below.
- */
-export type LimitBand = "none" | "near" | "over";
-
-export function limitBand(length: number, max: number): LimitBand {
-  if (length > max) return "over";
-  return length >= COMPOSER_COUNT_FROM * max ? "near" : "none";
-}
-
 /** The mono count under a long draft: "16,240 / 20,000". */
 export function composerCount(length: number, max: number): string {
   return `${formatNumber(length)} / ${formatNumber(max)}`;
@@ -246,6 +255,20 @@ export function composerCount(length: number, max: number): string {
 
 export const PASTE_FILE_MAX_BYTES = 5 * 1024 * 1024;
 export const PASTE_FILES_MAX = 4;
+
+/** The pasted texts a message carries as files, each within the composer's own limits. */
+export const pastedFilesSchema = z
+  .array(
+    z.object({
+      /** The file's display name when the text came from a dropped or chosen file. */
+      name: z.string().max(120).optional(),
+      text: z
+        .string()
+        .refine((text) => new TextEncoder().encode(text).length <= PASTE_FILE_MAX_BYTES),
+    }),
+  )
+  .max(PASTE_FILES_MAX);
+
 export function pasteRefusal(text: string, held: number): ComposerNotice | null {
   if (new TextEncoder().encode(text).length > PASTE_FILE_MAX_BYTES) return "file-too-big";
   return held >= PASTE_FILES_MAX ? "files-max" : null;

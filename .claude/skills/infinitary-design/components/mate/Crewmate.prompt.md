@@ -6,7 +6,7 @@ The tetrahedron, the simplest solid, is the base crewmate; a stronger model is a
 Solid by intelligence slot (captain's board verdict, 2026-09-23): the slot the crewmate is served on picks its solid, every one inscribed in the same sphere and still 3D - **tetrahedron** (low, 4 corners), **octahedron** (medium, 6), **icosahedron** (high, 12), **geodesic sphere** (premium: the icosahedron with each face split in four, 42 corners and 120 wires, a node only on its 12 original corners).
 A crewmate whose slot is unknown is the tetrahedron - it claims no more than the app knows.
 Denser solids draw finer (lower alpha, thinner lines, smaller nodes) so the ring stays calm.
-The slot is never a hue, a label, a mark, a size or a motion: status keeps the only color, and a still frame (reduced motion) carries the solid.
+The slot is never a hue, a label, a mark, a size or a motion: status keeps the only color, and a still frame (reduced motion) carries the solid; past 96 crew the crew web draws lights instead, the solid opening under the pointer (below).
 This JSX mock paints only the tetrahedron; the app's `src/renderer/src/character/crew/crewmate.ts` is the reference.
 In the home view and Tasks panel, status means host-evidenced continuing work (`docs/crew-orbits.md`), not only a running model turn.
 Paused or unobserved work stays cool with an honest reason on the Tasks dot; the card-thread Working badge remains turn-only.
@@ -40,7 +40,7 @@ A crewmate's own spin takes a quarter of the boost, so its solid still reads.
 While racing, an orbiting crewmate trails a speed streak along its own path: its own light lifted a quarter toward white-hot, thinning and fading over the arc swept in the last 0.06s (at most 1.5rad).
 Arrivals, departures, packets and every other cue keep their pace; the pointer's slowdown and pause apply to the rush; reduced motion plays none of it.
 
-During a live adversarial review the reviewer crewmate circles the builder on the waiting crewmate's circle, 64 px at 24° per second; the builder's own solid is unchanged.
+During a live adversarial review the reviewer crewmate circles the builder on the waiting crewmate's circle, a base radius of 64 px scaled with its arm in the galaxy, at 24° per second; the builder's own solid is unchanged.
 This cue does not resize the crew's orbital planes or change the other shape states.
 
 Naming the colors (captain, FI3-436, 2026-10-01; docs/first-launch.md "The crewmate's state words"): for someone new, a crewmate on the home stage says what its color means once.
@@ -70,16 +70,18 @@ It may cover sidebar rows only in that case, never disappear just because the ra
 It slides `--move-summary` (8px) out from the crewmate and fades in over `--dur-quick` while its hairline draws; resting on another crewmate while it shows, or just after it went, moves it there at once; it fades out over `--dur-summary-out` (100ms) when the pointer leaves the crewmate, on Esc, under a card, or when the crewmate itself is gone (Motion in the readme; a cut under reduced motion).
 The layout is the captain's pick (FI3-427, 2026-10-01: side labels, 360px, a reason of two lines at most; the model's cells are FI3-439's, the fact strip FI3-1159's), padded 12px by 14px.
 The first row is the task key (mono, `--fg-3`), the shared task status mark and word, followed by its short reason, the Tasks row's and never a wait's recorded time (`components/now/NowPanel`, Shared task status; INF-2528), on one baseline; a lone wait's reason names where its line stops and that task's hold (INF-5578).
-10px under it comes one row per fact, 6px apart: its uppercase micro label (`--text-xs`, `--tracking-label`, `--fg-3`) in a 66px side column and its line beside it on the same baseline - TASK, the title (`--fg-1`, medium); NOW, the crewmate's own newest doing with its age (mono; `components/now/NowPanel`, Shared task facts) at the panel's right edge; PROGRESS, the count and the current item of the plan the crewmate reported, with one dot per item on a line under it and a short label under each dot (`components/now/NowPanel`, Shared task facts; FI3-734), absent until it reports one.
+10px under it comes one row per fact, 6px apart: its uppercase micro label (`--text-xs`, `--tracking-label`, `--fg-3`) whole in a side column (`components/now/NowPanel`, Shared task facts) and its line beside it on the same baseline - TASK, the title (`--fg-1`, medium); NOW, the crewmate's own newest doing with its age (mono; `components/now/NowPanel`, Shared task facts) at the panel's right edge; PROGRESS, the count and the current item of the plan the crewmate reported, with one dot per item on a line under it and a short label under each dot (`components/now/NowPanel`, Shared task facts; FI3-734), absent until it reports one.
+On the iPhone and Android that column widens from 66 to the widest label the task's rows can take, up to a third of the row, where a longer label ends in an ellipsis, so a label such as FORTSCHRITT shows whole in every language (INF-17253).
 Then 10px lower, under a `--line-1` hairline with 10px above and below it, the fact strip as one row (INF-2528, the captain's direction B: "the preview should remain concise and only the most critical information. more details should be shown in the task card"): two cells `--space-4` apart, each an uppercase micro label with its one-line value 5px under it.
 MODEL holds the full display name; DIFFICULTY holds the task's own level as the `SlotBadge` Settings → Models draws (bars and the level's own color); PULL REQUEST (BRANCH on a plain Git host) holds the change by its label (`#813`), plain text here because the summary never takes the pointer, then the merge card's 10px dot and the checks as one state with its time (`running for 11m`, `passed in 14m`, `failed after 9m`, `not read yet`); before the task has a change the cell is CHECKS, a run it started by hand (`running for 3h 06m`, `cancelled after 4m`).
-The row never wraps: a long model name gives way first, down to its label's width, then a long branch name, each ending in an ellipsis with the whole name on hover, while the badge and the checks keep their width and no label runs into the next; an independent review's dot and verdict with its risk takes a second row, `--space-2` under it.
+The row never wraps and nothing in it runs past the panel: a pull request's number, the checks' dot and the checks' time are never cut (INF-17251), and a long model name gives way first, down to its label's width; beside a pull request DIFFICULTY gives way next, its label and then its badge's word, down to the level's bars, while beside a branch the branch's name does and the badge stays whole; the checks' state word gives way last (`waiting in its CI's que… for 40m`), each ending in an ellipsis and no label running into the next; a second row, `--space-2` under it, holds PRIORITY, the record's word for a priority other than normal (`Urgent`, `High`, `Low`), then an independent review's dot and verdict with its risk.
+The iPhone and Android keep the number whole in an order of their own, since their level badge never shortens (INF-17238): the model's name down to its label's width, then the change's label over its value, then the name down to its ellipsis alone, and only then the checks' words with their time, each ending in an ellipsis.
 A check the app cannot read keeps the warning dot and says `cannot read all checks`; its reason is the record's.
-A value the record cannot say leaves its cell out; the strip is absent until the task has a model, a change or a checks reading.
+A value the record cannot say leaves its cell out; the strip is absent until the task has a model, a change, a checks reading or a priority other than normal.
 The reasoning, its footnote, the check counts, how long ago the checks finished and each watch's next read are the task record's alone.
 These are the shared task facts (`components/now/NowPanel`, Shared task facts): the task record shows the same values with the details above, and places its full strip just above its action bar.
 A level is never a bare word in the panel: it is the badge.
-The status, the task title, the project and the tags wrap in full.
+The status, the task title, the project, the tags and a program's counts wrap in full.
 The other facts stay one line: the panel is as wide as its longest line up to 360px - wide enough that every state the app can show reads whole beside its key - and a longer note ends in an ellipsis while the age stays whole.
 The status, the task title and the project may wrap; the status to two lines at most.
 Its type is never scaled with a fitted formation.
@@ -96,6 +98,12 @@ Prefer CrewStrip for overviews.
 Approved growing ring (INF-1179, captain, 2026-10-24): one orbit on the 42° plane widens from 150 px a notch with every arrival to 256 px at 24 crew.
 The 25th opens a second orbit inside it, tilted 65°, spinning the other way at −14 against +8 degrees per second, growing from 150 px to 210 px over its own 24; the first holds at its cap.
 Never open a third orbit: past 48, an arrival joins the orbit with fewer crew and both pack tighter.
+Past 48 crew a formation draws as the large fleet's galaxy (captain's INF-10492 pick C), a reward for a large fleet: its two orbits glide in 1.5 s, with a soft shimmer, into the two arms of one spiral on a 40° plane, from 92 px to 272 px and each sweeping 0.725 of a turn, turning together at 8°/s over faint star dust in the accent mixed toward the quiet foreground.
+Each orbit's crew sit evenly along its own arm and shrink only once the arms fill, never under 44% of the glyph, a waiting or reviewing circle and a program's rings shrinking with them; at 48 or fewer they glide back in 0.6 s with no light, and reduced motion paints the settled look; home and each cluster switch on their own count, the same on the phone (`docs/crew-orbits.md`, "The large fleet").
+Past 96 crew a formation draws as the crew web (captain's INF-16390 picks: the halo web, points of light), the one place a crewmate shows no solid at rest, except a fixed star, which keeps its solid and glint at its sky place: each other crewmate is a point of light in a halo of 190 px on the galaxy's 40° plane, turning 4°/s, placed by project and linked to its up to 4 nearest same-project neighbours within 46 px, with up to 3 faint bridges between neighbouring projects; links take both ends' colours.
+Status keeps the only colour: working is ember with a white-hot 2.3 px core and an 11 px glow, flashing white on each finished request while a pulse runs along its links; idle is dim ice cyan at 1.8 px; waiting on you adds a 6.5 px ring breathing every 3.2 s; a background wait is a turning hollow ring, cyan for checks and ember for a local job.
+Under the pointer the light opens its model's solid at the 25 px glyph with its brackets, its links brighten and its summary lights its project; waiters and reviewers circle at 11 px and program parts ride a 16 px ring with spokes.
+Crossing 96 upward the solids fold into lights and the links wire up outward from the newcomer over 1.8 s, every time; at 96 or fewer they glide back in 0.6 s with no light; reduced motion paints the settled look, the same on the phone (`docs/crew-orbits.md`, "The massive fleet").
 When a member of the first orbit leaves, the oldest member of the second glides out to refill it with only necessary moves; the second shrinks and closes once empty, and a fast boundary bounce never undoes the move.
 Exact radii, orientations, phases and lifecycle rules are in `docs/crew-orbits.md`; `orbitalPlanes.ts` owns the constants.
 Draw far-to-near and never add permanent orbit paths or plane-specific colors.
@@ -104,10 +112,10 @@ At the minimum window height, fit the formation above the activity line and inpu
 The original single ring remains an explicit historical model mode only.
 
 Waiting on another crewmate (captain's FI3-1680 choice): an idle dependency wait with one visible same-computer blocker orbits that blocker, not the first mate.
-The circle is 64 scene pixels out, before the stage's existing fit, and travels at 24 degrees per second on the stage clock.
+The circle has a base radius of 64 scene pixels, scaled with the blocker's arm in the galaxy before the stage fit, and travels at 24 degrees per second on the stage clock.
 Its plane is spanned by the blocker's radial spoke and the main plane's normal, so the two planes stay at 90 degrees and the spoke turns with the blocker.
 At most three companions take that circle.
-The circle keeps its full size wherever the blocker sits, even past the window's edge or over another computer's crew; no box holds a crewmate in (captain, INF-5726).
+The blocker's position never reduces that radius, even past the window's edge or over another computer's crew; no box holds a crewmate in (captain, INF-5726).
 A chain, a second blocker, or a larger group stays on its own slot instead.
 Only another crewmate waiting on the waiter makes a chain; queued work waiting on it has no crewmate and never keeps it on its slot (INF-38).
 No caption for a wait is drawn beneath the crewmate (captain, INF-38: "the center animation should be kept as clean as possible"); the tile and the summary name it, and the Tasks row says `waiting` (`../now/NowPanel.prompt.md`, "Naming a wait").
@@ -126,9 +134,9 @@ Reduced motion paints one settled frame.
 Row inspection does not pause the stage; pointing at the glyph still does.
 
 A task split into parts (captain's INF-5365 choice, moons): the parent is a small hollow ring on the first orbit, travelling with it, and only its running parts draw, each as its crewmate circling the ring on a tilted moon ring (INF-1037); a finished, unstarted or dropped part draws nothing.
-Up to ten parts share one ring of at least 40 px, tilted 40 degrees and turning 26 degrees a second, evenly spaced in the order filed; more take a second ring at least 26 px further out, tilted 22 degrees and turning the other way.
+Before the galaxy's arm scale, up to ten parts share one ring of at least 40 px, tilted 40 degrees and turning 26 degrees a second, evenly spaced in the order filed; more take a second ring at least 26 px further out, tilted 22 degrees and turning the other way.
 The ring line is faint, the quiet color at 0.3 in front of the mark and 0.13 behind it, 1 px; parts in front draw over the mark.
-Crewmates keep their full size and at least 30 px of arc each; the rings keep their full size wherever the mark rides, even past the window's edge.
+At base size each part has at least 30 px of arc; in a galaxy, glyphs and rings shrink together as their arm fills, never because the mark passes the window's edge.
 Inside the mark a 10 px icosahedron gem turns slowly in the accent, gaining a wire for each thirtieth of the program finished, at least one, and whole when the program is done.
 With parts running on several computers, each computer's group draws its own copy of the mark with the crewmates running there, each gem showing the whole program.
 A working or idle part keeps its own solid, heat, label, spark and wait arrows, circling without reserving an invisible main-orbit seat.

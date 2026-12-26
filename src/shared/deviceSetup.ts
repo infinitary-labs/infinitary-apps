@@ -5,7 +5,7 @@ import { forgePlace, kindByName } from "./forge";
 import { changeRequestKind } from "./forgeKinds";
 import { catalogEntry } from "./providers";
 import type { RepoHost } from "./repos";
-import type { ComputerSignIns, PlaceWords } from "./signIns";
+import { type ComputerSignIns, computerItem, type PlaceWords } from "./signIns";
 import { signInsUnansweredInEnglish } from "./workSetupWords";
 
 /**
@@ -64,11 +64,6 @@ export function computerForgeName(host: string): string {
 /** The setup card: one per computer, raised again under the same id as its facts change. */
 export function deviceSetupCardId(deviceId: string): string {
   return `card-device-setup-${deviceId}`;
-}
-
-/** The GitHub card for a computer that runs a project living there with no sign-in of its own. */
-export function deviceForgeSignInCardId(host: string, deviceId: string): string {
-  return `card-forge-${host}-${deviceId}`;
 }
 
 /**
@@ -234,7 +229,8 @@ export function deviceSetupActions(facts: DeviceSetupFacts): CardAction[] {
         actions.push({
           id: DEVICE_SETUP_ACTIONS.subscription,
           label: "Add a subscription",
-          effect: { kind: "open", target: "subscriptions" },
+          // Intelligence opens on this computer's own tab, where its Add account foot is.
+          effect: { kind: "open", target: "subscriptions", item: computerItem(facts.deviceId) },
         });
         break;
       case "github":
@@ -309,11 +305,6 @@ export function deviceForgeWaitLine(subject: string, who: string, name = "GitHub
 /** The gate's reason, which Start now's refusal reads back. */
 export function deviceForgeGateReason(who: string, name = "GitHub"): string {
   return `waiting for ${who}'s own ${name} sign-in`;
-}
-
-/** The GitHub card's title: "Sign in to GitHub on Mac mini", "... as Builder". */
-export function deviceForgeSignInTitle(where: string, name = "GitHub"): string {
-  return `Sign in to ${name} ${where}`;
 }
 
 /**

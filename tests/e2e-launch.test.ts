@@ -1,8 +1,8 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { CLAUDE_USAGE_URL } from "../src/core/quota/providers/claude";
 import { readStandIns } from "../src/core/standIns";
+import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
 import { builtAppDir, hermeticEnv } from "./e2e/launch";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -45,19 +45,19 @@ describe("e2e Electron launch guard", () => {
 });
 
 /**
- * The hermetic launch's rule that no journey sends a seeded credential to a
- * real provider (docs/e2e-contracts.md): a journey that seeds a Claude login
- * and names no usage stand-in of its own asks a loopback port nothing listens
- * on (9, discard), never Anthropic with a made-up token.
+ * The hermetic launch's rule that no journey sends a copied phone push to a
+ * real service (docs/e2e-contracts.md, INF-9451): without an explicit
+ * stand-in, phone pushes go to a loopback port nothing listens on (9,
+ * discard). Every other address is held closed by the network fence
+ * (tests/helpers/networkFence.test.ts).
  */
 describe("the hermetic environment", () => {
-  it("sends a seeded Claude login's allowance read to a port nothing listens on", () => {
-    const dir = scratchDir("infinitary-e2e-launch-env-");
+  it("sends phone pushes to the dead loopback relay instead of Infinitary's relay", () => {
+    const dir = temporaryCheckout();
     const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
 
-    // Read as the app reads it; with nothing named the sensor asks CLAUDE_USAGE_URL.
-    const asked = readStandIns(false, env).quotaEndpoints?.claudeUsageUrl ?? CLAUDE_USAGE_URL;
+    const asked = readStandIns(false, env).pushRelayUrl ?? PHONE_PUSH_RELAY;
 
-    expect(new URL(asked).origin).toBe("http://127.0.0.1:9");
+    expect(asked).toBe("http://127.0.0.1:9/v1/push");
   });
 });

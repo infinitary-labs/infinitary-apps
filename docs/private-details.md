@@ -1,0 +1,137 @@
+# Personal details on screen
+
+A person who shares, records or streams their screen shows whatever the window draws.
+So the window hides the personal details someone watching could use against them: email addresses, network addresses written as numbers (IPv4 and IPv6) and keys in a format a service issues.
+Names, computer names, user names, a user name at a computer's local name (`sam@studio-mac.local`), local network names and folder paths stay drawn, since someone watching can do little with them.
+
+## The one list
+
+`src/shared/privateDetails.ts` is the one list of private details the app finds, read by every part that needs one:
+
+- `PrivateDetailFinder` finds what a shared card's page hides (`docs/card-links.md`, "The Share panel"): paths, emails, network addresses, local network names and the first mate's computers' names, and keys by `KEY_FORMATS` (`src/shared/keyFormats.ts`).
+  A computer's name is found however its apostrophe is written: macOS names a computer `Sam’s MacBook Pro`, a keyboard types `Sam's MacBook Pro`, and a card's script may write `Sam\'s MacBook Pro`.
+  Words an author hides in the Share panel are found the same way (`writtenEitherWay`): with `O'Brien` typed, `O’Brien` is hidden too.
+  Task search and the `/feedback` guard read apostrophes and quotes by the same rule (`plainQuotes`, `src/shared/searchText.ts`).
+  The Share panel lists the name once however often and whichever way the card writes it, and showing it shows each place as written.
+- `onScreenDetails` finds what the screen hides, from `ON_SCREEN_PATTERNS`: keys, emails and numbered addresses.
+  Finds that overlap are hidden as one that covers them all, named by the longest: `xai-team@example.com` is an email, though its name reads as a key.
+  A shared card joins an email and a key the same way and calls the two a key, since its author can show an email again but never a key.
+  Any other finds that overlap there are hidden as one too: a computer's name a path runs into (`/Volumes/Studio Mac`), or a path or a local network name part of which reads as a key.
+  Such a detail keeps its own kind, a path first: its author can show it again, and the part that reads as a key stays hidden (`~/Projects/•••••/README.md`, `studio.•••••.local`).
+  Paths are not among the screen's patterns, so an email inside a path is hidden while the rest of the path stays drawn.
+  `ON_SCREEN_HINT` names a character run every pattern needs, so text without one is skipped unread.
+- The `/feedback` guard (`docs/feedback.md`, "The guard") refuses what `onScreenDetails` finds, a user name at a local computer (`SSH_ADDRESS`) and home-folder paths.
+- The listing check (`docs/personal-panels.md`, "Listing for others") refuses a public panel or runbook holding a key or a path `PUBLISHED_HOME_PATHS` finds, which reads code as written.
+
+Program output puts a code right before a word with no space between: a terminal's color code, or a line break or tab that code writes as `\n`, `\r` or `\t`.
+Each ends in a letter, so the word after it would read as the rest of a longer word.
+`AFTER_CODE` (`src/shared/writtenCodes.ts`) says where such a code ends, and every reader of a key, a numbered address or a computer's name takes a word there as a start.
+A color code's escape character may stand there as it is, be written out as code writes it (`\u001b[90m`) or be lost (`[90m`).
+
+Every counted kind is found by its form, so the screen needs no list of identifiers from the first mate's computer.
+
+### Where a path starts
+
+- After a space, a quote, an opening bracket or a sign such as `=`, and never inside a word.
+- After a colon: a label's (`Log:/Users/sam/run.log`), a computer's (`studio:/Users/sam/notes.md`) or the one before each next folder of a list such as PATH.
+  The words before the colon stay readable.
+- A colon inside a web address starts none, so the address's port, path and query stay readable: `https://example.com:8443/photos/new`.
+  Only a home folder does there (`:/Users/sam`, `:/home/sam`, `:~/notes`), since it names a person.
+- After a terminal's color code, or a line break or tab written as code writes it: `Saved to\n/Users/sam/notes.md`.
+  Before anything but a path's own start, `\n` may open a Windows folder's name (`C:\notes`), so there it is read as written.
+- A color code inside a web address, such as the one before a port a development server prints in bold, starts only a home folder, as a colon does there.
+- A script's pattern after a colon, as in `{ dark:/night/.test(name) }`, is no path, so the script still runs.
+- A Windows path starts at its drive, and its slashes may lean either way, be doubled as code writes them, or mix: `C:\Users\sam`, `C:/Users/sam`, `C:\\Users\\sam`.
+- A slash JSON writes as `\/` reads as a plain one, so `\/Users\/sam\/notes.md` is a path and `https:\/\/example.com\/photos\/new` a web address.
+  JSON writes every slash that way, so a word holding a plain slash too, such as the script's pattern `/^\/api\/orders/`, is read as it stands.
+- A network share's path starts at its computer:
+  `\\nas\team\notes.md`,
+  the same doubled as code writes it,
+  `//nas/team/notes.md`,
+  or an address opening with `smb://`, `cifs://`, `afp://` or `nfs://`.
+  Written with slashes, a computer's name with a dot is a web address without its scheme (`//cdn.example.com/app.js`), unless it is a local network name or a numbered address.
+
+### Where a path ends
+
+A shared card hides a path whole and leaves the words after it readable, as far as their form tells the two apart (`pathNames`, `src/shared/privateDetails.ts`).
+
+- A folder's name is closed by the slash after it, so it may hold single spaces and nearly any sign:
+  `~/Projects/shop (old)/notes.md`,
+  `~/keys/a=b/notes.md`,
+  `C:\Program Files (x86)\Shop\notes.md`.
+- A folder's name never runs across what a sentence or a command puts after a path:
+  punctuation before a space,
+  a bracket that opens in a later word and does not close,
+  an arrow or a dash standing alone,
+  `&&` or the next path.
+- A color code inside a path stays in it, as a tool prints a folder and its file in two colors.
+  One beside a space, or before a sentence's sign, ends the path, so the words after a colored path stay readable.
+- Nothing closes the last name, so it ends at its first space: of `~/Downloads/shop plan.pdf`, ` plan.pdf` stays readable.
+- Where a sentence goes on to a later slash with none of those between, the words up to it read as a folder's name and are hidden too, as in `~/shop and docs/plan.md`.
+  A Windows path goes on that way only to a slash that leans as its first one does, so of `C:\shop and docs/plan.md` the words after `shop` stay readable.
+- A folder's name that holds a comma before a space (`Smith, John`), a quote, `<`, `>`, `|` or `?`, or that opens with a bracket it never closes, is read only up to there.
+- A path from the root holds two names at least, the first in plain letters, so maths and code such as `f(x)/g(x)` are no paths.
+  A Windows path needs one name or none (`C:\`).
+
+The Share panel's preview shows what is hidden, and its author can hide more words or show a detail again.
+
+## Bars
+
+While details are hidden, each one sits under a bar: the `inf-private` CSS Custom Highlight (`src/renderer/src/app/private.css`), drawn in `--fg-3` over transparent words.
+The bar changes only the drawing, never the markup, so copying, selecting and screen readers keep the real words.
+A figure's text (SVG) draws its fill whatever a highlight's color says, so the figure's text element holding a hidden detail (its `<text>`, or the `<tspan>` the detail sits in) also carries `data-inf-private-figure`, which draws none of that element's words until the detail shows.
+The bars sit above Find's own highlights.
+
+`privateOnScreen.ts` reads the window: the shell, Settings, the rails and the card overlay.
+Each card's page and each panel reads its own document the same way, through the frame bridge (`FRAME_PRIVATE_SCRIPT`, `src/shared/plugins/framePrivateScript.ts`), from the same patterns.
+Both read a change to the page in a `MutationObserver` callback, which runs before the next frame is drawn, so no frame shows a detail that just arrived.
+
+A desktop window's frame is born hiding: its document carries `data-inf-private` from its first words, before the host says anything.
+The host's `theme` message then carries the window's choice and the words its labels say (`FramePrivacy`).
+A frame born without the attribute, such as a shared card's public page or a phone's card, hides nothing.
+
+## Showing a detail
+
+Pointing at a bar shows a label saying what it hides, such as "Hidden email address.
+Click to show it."
+A click shows those words everywhere the window draws them, and does nothing else.
+The keyboard's focus on a control holding a hidden detail says what it holds, and Enter shows it before the control acts.
+The control is the focused element, or the row a list lights while it keeps the focus itself (`aria-activedescendant`); with nothing focused, Enter shows nothing.
+Every Esc hides every detail shown again, in the window and in every page.
+While a shown detail is still drawn in the window or any of its pages, Esc does nothing else; once every shown detail has left the screen, Esc also goes on to close the topmost thing (`docs/keyboard.md`).
+A page tells the window whether it draws a shown detail (`private-shown`) and that Esc was pressed in it (`private-hide`); the window's `FramePrivacy.hidden` count moves on every Esc, and each page hides its own as it moves, and `FramePrivacy.shown` tells each page whether a shown detail is drawn anywhere, so its Esc is taken too.
+Turning the switch on again hides every shown detail too.
+
+A field holding a detail, such as the message box with an email typed in, draws dots until it has the focus.
+
+## Stand-ins
+
+Where hidden details must be told apart, such as two Subscriptions rows each named by an email, each draws a stand-in: Email 1, Email 2, Address 1, Key 1 (`PrivateText`).
+A detail keeps its number for the window's whole run, in the order the window first drew it.
+The real words sit beside the stand-in for screen readers, and a click shows them.
+A native list's options, which no bar can cover, draw stand-ins too (`withStandIns`).
+
+## Words the system draws
+
+Words this computer hands the system to draw outside the window carry no detail the window hides while it hides them: each email, numbered network address and key becomes words saying what it was, such as "[hidden email address]" (`withoutPrivateDetails`, `src/shared/privateOutside.ts`).
+They pass through one place in the main process (`src/main/host/outsideWords.ts`): every notification this computer posts, its title, subtitle and body, the asks-to-use-this-computer notification with Allow and Not now among them, and the reason a Touch ID, password or Windows Hello prompt shows.
+A Linux polkit prompt shows the installed policy's own words, never a reason from the app.
+They follow the window's look as it is drawn (`privateDetailsShown`); before the look is read, and in a program with no window, they hide.
+
+## The switch
+
+Settings → General → **Show personal details** is off from the start.
+Command search's **Show or hide personal details**, ⌥⌘S, turns it on or off.
+It is kept in the window's look (`privateDetailsShown`, missing meaning hidden), as the ambient music switch is, so a computer controlling another keeps its own.
+Nothing stored or sent to a model changes: the switch changes only what the screen draws.
+
+## What it does not cover
+
+- Pictures: text inside a picture stays as drawn, and the switch's description says so.
+- The phone apps.
+- A detail split across two text nodes, such as an email with part of it in bold.
+- A key, an address or a computer's name with a color code in its middle, as a search colors its match.
+- Text in an attribute a person reads only on pointing, such as a `title`.
+- Selected text, which draws in the selection's own colors.
+- A list box (`select`) or an editable region (`contenteditable`) in a card's page or a panel, which draws neither bars nor dots; the window's own lists use stand-ins.
+- A PDF's pages in the file viewer, which draw on a canvas.

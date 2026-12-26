@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
+import type { LeftCopy } from "./leftCopies";
 
 /**
  * Where fenced words from outside went, and when (INF-952;
@@ -9,8 +10,9 @@ import { z } from "zod";
  * The pass that replaces due words reads only those conversations, once an
  * hour's words are all due, so it never walks every saved session to find
  * them. It holds no words, only who and when, the files from outside saved
- * into a task's hand-over folder (by kept name, kind and time), and the
- * captain's last request to delete everything read before it.
+ * into a task's hand-over folder (by kept name, kind and time), the
+ * last delete of every kind's words read before it, and each kind's own
+ * last delete: a row of that kind removed, or a delete that named the kind.
  *
  * One file, `userData/integrations/outside-reads.json`, 0600 in a 0700
  * folder, written whole. An unreadable file reads as empty: what it named
@@ -26,8 +28,12 @@ export const READ_HOUR_MS = 60 * 60 * 1000;
 export const FIRSTMATE_READER = "firstmate";
 
 const fileSchema = z.object({
-  /** The captain's last delete: everything read before it is due. */
+  /** The last delete of every kind: everything read before it is due. */
   deleteBefore: z.number().nullable(),
+  /** Each kind's last delete by its label, from a removed row or a delete naming the kind: its words read before it are due. */
+  deleteBeforeOf: z.record(z.string().min(1).max(64), z.number()).default({}),
+  /** The copies of task folders on computers their tasks left (`LeftCopy`) that `hours` and `files` already follow, by key. */
+  left: z.array(z.string()).default([]),
   /** Each conversation's hours (`at / READ_HOUR_MS`, floored) that hold words not yet replaced. */
   hours: z.record(z.string().min(1).max(64), z.array(z.number().int().nonnegative())),
   /** Each task's files from outside in its hand-over folder: kept name, its kind's label, and when. */
@@ -61,7 +67,8 @@ export class OutsideReads {
 
   /**
    * A pass could not finish this conversation (it was working): the next
-   * sweep reads it again, every file of it, whatever their age.
+   * sweep looks at every file of it, whatever their age, and opens those the
+   * pass did not already find clear (`ClearedFiles`).
    */
   retry(reader: string): void {
     this.note(reader, 0);
@@ -88,15 +95,30 @@ export class OutsideReads {
     this.write();
   }
 
-  /** Every conversation holding an hour whose words were all read by `cutoff`, or a file saved before it. */
-  due(cutoff: number): string[] {
+  /**
+   * A task's files from outside now due: each by its own kind's moment in
+   * `ofKind`, or `cutoff`. A file one kind's delete could not remove is due
+   * at once, however long another kind's words still stay.
+   */
+  dueFiles(
+    reader: string,
+    cutoff: number,
+    ofKind: ReadonlyMap<string, number> = new Map(),
+  ): string[] {
+    return this.filesOf(reader)
+      .filter((entry) => entry.at <= (ofKind.get(entry.label) ?? cutoff))
+      .map((entry) => entry.file);
+  }
+
+  /** Every conversation holding an hour whose words were all read by `cutoff`, or a file now due (`dueFiles`). */
+  due(cutoff: number, ofKind?: ReadonlyMap<string, number>): string[] {
     const readers = new Set(
       Object.entries(this.state.hours)
         .filter(([, hours]) => hours.some((hour) => (hour + 1) * READ_HOUR_MS <= cutoff))
         .map(([reader]) => reader),
     );
-    for (const [reader, files] of Object.entries(this.state.files))
-      if (files.some((entry) => entry.at <= cutoff)) readers.add(reader);
+    for (const reader of Object.keys(this.state.files))
+      if (this.dueFiles(reader, cutoff, ofKind).length > 0) readers.add(reader);
     return [...readers];
   }
 
@@ -117,6 +139,37 @@ export class OutsideReads {
     this.write();
   }
 
+  /**
+   * Copies of a task's folder on computers it left are read as conversations
+   * of their own from here on, each starting with every hour and file still
+   * listed for the task. Hour 0 with them has the first read take the whole
+   * copy: what a version that followed none settled for the task may be due there.
+   */
+  followLeft(copies: readonly LeftCopy[]): void {
+    const fresh = copies.filter(({ key }) => !this.state.left.includes(key));
+    if (fresh.length === 0) return;
+    for (const { key, taskId } of fresh) {
+      this.state.hours[key] = [...new Set([0, ...(this.state.hours[taskId] ?? [])])];
+      const files = this.state.files[taskId];
+      if (files) this.state.files[key] = [...files];
+    }
+    this.state.left.push(...fresh.map(({ key }) => key));
+    this.write();
+  }
+
+  /** Every followed copy not in `copies` is gone from its computer. */
+  keepLeft(copies: readonly LeftCopy[]): void {
+    const keys = new Set(copies.map(({ key }) => key));
+    const gone = this.state.left.filter((key) => !keys.has(key));
+    if (gone.length === 0) return;
+    for (const key of gone) {
+      delete this.state.hours[key];
+      delete this.state.files[key];
+    }
+    this.state.left = this.state.left.filter((key) => keys.has(key));
+    this.write();
+  }
+
   /** A conversation that no longer exists. */
   forget(reader: string): void {
     if (!(reader in this.state.hours) && !(reader in this.state.files)) return;
@@ -125,13 +178,17 @@ export class OutsideReads {
     this.write();
   }
 
-  deleteBefore(): number | null {
-    return this.state.deleteBefore;
+  /** The moment before which a kind's words are due by a delete: the captain's, or the kind's own, whichever is later. */
+  deleteBefore(label?: string): number | null {
+    const own = label === undefined ? undefined : this.state.deleteBeforeOf[label];
+    if (own === undefined) return this.state.deleteBefore;
+    return Math.max(own, this.state.deleteBefore ?? own);
   }
 
-  /** The captain asked to delete everything read before `at`. */
-  setDeleteBefore(at: number): void {
-    this.state.deleteBefore = Math.max(at, this.state.deleteBefore ?? 0);
+  /** Delete everything read before `at`: of one kind, by its label, or of every kind. */
+  setDeleteBefore(at: number, label?: string): void {
+    if (label === undefined) this.state.deleteBefore = Math.max(at, this.state.deleteBefore ?? 0);
+    else this.state.deleteBeforeOf[label] = Math.max(at, this.state.deleteBeforeOf[label] ?? 0);
     this.write();
   }
 
@@ -139,7 +196,7 @@ export class OutsideReads {
     try {
       return fileSchema.parse(JSON.parse(readFileSync(join(this.root, FILE), "utf8")));
     } catch {
-      return { deleteBefore: null, hours: {}, files: {} };
+      return fileSchema.parse({ deleteBefore: null, hours: {} });
     }
   }
 

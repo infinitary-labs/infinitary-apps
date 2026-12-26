@@ -13,9 +13,9 @@ export type ShellGroup = { owner: string; shellEnded: boolean; started?: string 
 
 /**
  * The process groups crewmate shells started in, each kept after its shell
- * ends until its task closes (`forgetClosed`): a program the shell left running,
- * with `&` or nohup, is still in its group. A program that starts a group of
- * its own, as setsid and tmux do, is not.
+ * ends until its task closes (`forgetClosed`, `forget`): a program the shell left
+ * running, with `&` or nohup, is still in its group. A program that starts a
+ * group of its own, as setsid and tmux do, is not.
  *
  * It is kept apart from `ProcessRoots.addGroup`, whose groups end with the run
  * that declared them and decide whose processor, memory and leftover programs
@@ -50,11 +50,13 @@ export class ShellGroups {
   }
 
   forgetClosed(owners: Iterable<string>): void {
-    for (const owner of owners) {
-      if (this.open(owner)) continue;
-      for (const group of this.owners.get(owner) ?? []) this.groups.delete(group);
-      this.owners.delete(owner);
-    }
+    for (const owner of owners) if (!this.open(owner)) this.forget(owner);
+  }
+
+  /** The owner's task closed; opened again, it does not get these groups back. */
+  forget(owner: string): void {
+    for (const group of this.owners.get(owner) ?? []) this.groups.delete(group);
+    this.owners.delete(owner);
   }
 }
 
@@ -72,9 +74,10 @@ export function shellGroupsOf(tasks: Pick<TaskService, "get" | "onChange">): She
 }
 
 /**
- * A Claude crewmate's shell told the task channel its process number
- * (`resources/axi-bin/infinitary-crew-shell`, which its client runs each
- * command through): keep its shell's group for `owner`. The client starts
+ * A crewmate's shell told the task channel its process number
+ * (`resources/axi-bin/infinitary-crew-shell`, which Claude's client and the
+ * Windows `.cmd` task command launchers run through): keep its shell's group
+ * for `owner`. The client starts
  * each command's shell leading a process group of its own, and the shell
  * runs the program as itself, or, when it does not replace itself, as its
  * child; so the group kept is the one the program or its parent leads.
@@ -107,7 +110,8 @@ export async function claimShellGroup(
   if (!row || row.exited) return false;
   if ((options.platform ?? hostPlatform()) === "win32") {
     if (descendsFrom(pid, options.appPid ?? process.pid, byPid) !== true) return false;
-    const started = (options.jobs ?? windowsJobs).lead(pid, row.started);
+    // Inside the crew job, under the crew's memory ceiling (./windowsCrew.ts).
+    const started = (options.jobs ?? windowsJobs).lead(pid, row.started, { owner });
     if (!started) return false;
     groups.add(pid, owner, started);
     return true;

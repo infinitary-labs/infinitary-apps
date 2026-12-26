@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { WELCOME_TITLE } from "@shared/welcome";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
 import { scratchDir } from "../helpers/scratchDirs";
-import { chooseWhereFirstMateLives, putAwayFirstCrewmateNote } from "./firstLaunch";
+import {
+  chooseWhereFirstMateLives,
+  committedStageGreeting,
+  putAwayFirstCrewmateNote,
+} from "./firstLaunch";
 import { gitIdentityHome } from "./homeFixtures";
 import { launchApp } from "./launch";
 import { resizeWindow } from "./layout";
@@ -10,6 +13,7 @@ import { writeMockClaudeClient } from "./mockClaudeClient";
 import { mockProviderOverrideModelsJson } from "./mockModels";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { windowShot } from "./pictures";
+import { openAddProject } from "./projects";
 import { promptInput } from "./prompt";
 import { startedLine, taskKey } from "./rails";
 import {
@@ -17,7 +21,7 @@ import {
   DESTINATION_STORY_TITLE,
   destinationStory,
 } from "./scenarios/destinationStory";
-import { expectNoCard, noteDone, shownCard, stageAtRest } from "./stack";
+import { shownCard, stageAtRest } from "./stack";
 
 /**
  * A crewmate on an install signed in only to OpenRouter (INF-2523). Nothing
@@ -71,11 +75,7 @@ test("a crewmate on an install signed in only to OpenRouter runs on an OpenRoute
       await aside.locator("input[type='password']").fill(KEY);
       await aside.getByRole("button", { name: "Submit" }).click();
       await expect(input).toBeEnabled();
-      const welcome = shownCard(page, WELCOME_TITLE);
-      await expect(welcome).toBeVisible();
-      // INF-2794: the welcome note leaves through its own Got it.
-      await noteDone(page, welcome).click();
-      await expectNoCard(page, WELCOME_TITLE);
+      await committedStageGreeting(page);
       const accounts = await page.evaluate(() => window.infinitary.accounts.list());
       expect(accounts.map((account) => account.providerId)).toEqual(["openrouter"]);
     });
@@ -83,7 +83,7 @@ test("a crewmate on an install signed in only to OpenRouter runs on an OpenRoute
     await test.step("project: a new project started in Settings", async () => {
       await page.getByRole("button", { name: "Settings", exact: true }).click();
       await page.getByRole("tab", { name: "Projects", exact: true }).click();
-      const add = page.locator("[data-add-project]");
+      const add = await openAddProject(page);
       await add.getByRole("button", { name: "New project", exact: true }).click();
       await add.getByLabel("Name", { exact: true }).fill(PROJECT);
       await add.getByRole("button", { name: "Start project" }).click();

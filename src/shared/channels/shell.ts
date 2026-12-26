@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { CHOSEN_FILES_MAX, chosenFileSchema, droppedPathSchema } from "../attachments";
+import { callAskSchema, sharedCallSchema } from "../callShare";
 import {
   cardOverlaySchema,
   cardOverlaySetSchema,
@@ -11,11 +12,13 @@ import { MAIN_COMMAND_IDS, type MainCommandId } from "../keyboard";
 import { offeredKeySchema } from "../keyboardOffer";
 import { keymapSnapshotSchema, panelCommandsSchema, savedKeymapSchema } from "../keymap";
 import { keyReminderChangeSchema, keyRemindersSchema } from "../keyReminders";
-import { keptDraftSchema, lentDraftSchema } from "../overlayDraft";
+import { OPEN_EXTERNAL_HREF_MAX } from "../linkify";
+import { keptDraftSchema, lentDraftSchema, mainDraftSchema } from "../overlayDraft";
 import { resetAnswerSchema } from "../reset";
 import { browserMenuPickSchema } from "../taskBrowser";
 import {
   micAccessSchema,
+  recognizerFailureSchema,
   recognizerPlaceSchema,
   voiceClipSchema,
   voiceStatusSchema,
@@ -50,7 +53,12 @@ export type Idle = z.infer<typeof idleSchema>;
 /** The window's fence, asked and pushed back with the same token (`inf:window:fence`). */
 export const windowFenceSchema = z.strictObject({ token: z.number().int().nonnegative() });
 
-export const OPEN_EXTERNAL_URL_MAX = 4096;
+/** Answer of `inf:app:open-external`: `{ ok: true }` when opened, `{ ok: false, refused: true }` when the gate refuses the address. */
+export const openExternalResultSchema = z.union([
+  okSchema,
+  z.strictObject({ ok: z.literal(false), refused: z.literal(true) }),
+]);
+export type OpenExternalResult = z.infer<typeof openExternalResultSchema>;
 
 /** The window's own shell: first launch, keys, window controls, files, voice and watching a task's browser. */
 export const shellChannels = {
@@ -77,8 +85,8 @@ export const shellChannels = {
   "inf:app:open-external": {
     effect: "change",
     surface: "host",
-    request: z.tuple([z.string().min(1).max(OPEN_EXTERNAL_URL_MAX)]),
-    response: okSchema,
+    request: z.tuple([z.string().min(1).max(OPEN_EXTERNAL_HREF_MAX)]),
+    response: openExternalResultSchema,
   },
   // Local folders only, chosen by identity rather than an arbitrary renderer path.
   "inf:app:open-runbook-folder": {
@@ -103,6 +111,12 @@ export const shellChannels = {
     effect: "change",
     surface: "host",
     request: z.tuple([]),
+    response: z.boolean(),
+  },
+  "inf:app:start-details": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.enum(["copy", "report"])]),
     response: z.boolean(),
   },
   // Restart it, on that notice over a command that runs and does not answer
@@ -218,6 +232,14 @@ export const shellChannels = {
     request: z.tuple([]),
     response: keptDraftSchema,
   },
+  // Words a window could not take because words were typed in its box as they came back - the
+  // overlay's hand-back or kept words it asked for - go back to be kept, so neither is lost.
+  "inf:composer:keep": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([mainDraftSchema]),
+    response: okSchema,
+  },
   // The window answers the overlay's ask for its unsent message (`inf:composer:lend-ask`).
   "inf:composer:lent": {
     effect: "change",
@@ -260,6 +282,29 @@ export const shellChannels = {
     request: z.tuple([z.array(overlayBoxSchema)]),
     response: okSchema,
   },
+  // One call in every page of this program (docs/live-voice/one-call-in-every-page.md): the call
+  // another page holds now, if one does.
+  "inf:call:shared": {
+    effect: "read",
+    surface: "host",
+    request: z.tuple([]),
+    response: sharedCallSchema.nullable(),
+  },
+  // The page holding a call tells how it stands, or that it holds none any more.
+  "inf:call:share": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([sharedCallSchema.nullable()]),
+    response: okSchema,
+  },
+  // A page that does not hold the call asks the one that does: mute, hold open, end, its card;
+  // the holder passes a voice move or browser hand-off on to the page naming its card.
+  "inf:call:ask": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([callAskSchema]),
+    response: okSchema,
+  },
   // The panels' commands the window has now (docs/keyboard.md, "A panel's
   // commands"): installed with the catalog's, each suggested key given only
   // where nothing else uses it. Answers the installed keys.
@@ -275,6 +320,15 @@ export const shellChannels = {
     surface: "host",
     request: z.tuple([offeredKeySchema, z.uuid().optional()]),
     response: okSchema,
+  },
+  // A card body's send key, offered back whether its question asked to send
+  // (docs/keyboard.md, "Moving between a card's questions"): it sends only for
+  // the native press the main process saw in that same focused frame, once.
+  "inf:keyboard:send": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([offeredKeySchema, z.uuid(), z.boolean()]),
+    response: z.object({ sent: z.boolean() }),
   },
   // The trusted window accepted a command dispatched from a single-letter shortcut.
   "inf:keyboard:letter-ran": {
@@ -368,9 +422,20 @@ export const shellChannels = {
     request: z.tuple([z.string().min(1).max(4096).optional()]),
     response: z.string().nullable(),
   },
+  // Wrapped's Save picture (docs/usage.md, "Wrapped"): the system's save sheet
+  // on the asking window, opened in Downloads with the suggested name, then the
+  // PNG the window drew written where the person chose. Answers the saved
+  // file's name, or null when the person cancels.
+  "inf:app:save-picture": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([z.string().min(1).max(256), z.string().min(1)]),
+    response: z.strictObject({ savedAs: z.string() }).nullable(),
+  },
   // A File the captain dropped on an input: where it lives on disk, read by
   // the shell's own `webUtils.getPathForFile` in the preload (never a path
-  // the page names), and whether it is a regular file. Nothing is read.
+  // the page names), and whether it is a regular file; non-picture files over
+  // 25 MB up to 1 GB are stream-hashed in chunks without copying.
   "inf:files:inspect": {
     effect: "read",
     surface: "host",
@@ -378,9 +443,9 @@ export const shellChannels = {
     response: droppedPathSchema,
   },
   // The system's file picker (any file, several at once): each choice comes
-  // back read as far as its class allows - a supported picture or text file
-  // with its bytes, an unsupported format as its path only. null when the
-  // person cancels, which changes nothing.
+  // back read as far as its class allows - pictures, text, and other files up
+  // to 25 MB with their bytes, and non-picture files over 25 MB up to 1 GB as
+  // stream-hashed references. null when the person cancels, which changes nothing.
   "inf:files:choose": {
     effect: "change",
     surface: "host",
@@ -442,11 +507,26 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
-  // One recording as 16 kHz mono PCM, held in memory only (D-13), and its words.
+  // One recording as 16 kHz mono PCM, held in memory only (D-13), and its
+  // words, or the typed reason it has none that the window words itself.
   "inf:voice:transcribe": {
     effect: "change",
     surface: "host",
     request: z.tuple([voiceClipSchema]),
-    response: z.object({ text: z.string() }),
+    response: z.union([
+      z.object({ text: z.string() }),
+      z.object({ failure: recognizerFailureSchema }),
+    ]),
+  },
+  // A failure of the window's own recognizer, for the voice log
+  // (AppPaths.voiceLogPath): its request and the speech library's error,
+  // never audio or words heard.
+  "inf:voice:window-failure": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([
+      z.object({ request: z.enum(["warm-up", "transcription"]), message: z.string().max(4000) }),
+    ]),
+    response: okSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

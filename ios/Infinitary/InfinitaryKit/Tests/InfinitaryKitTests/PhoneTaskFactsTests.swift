@@ -26,13 +26,15 @@ struct PhoneTaskFactsTests {
         let now: Now?; let plan: PhoneTask.Plan?
         let model: String?; let tier: String?; let reasoningWords: String?; let reason: String?
         let delivery: Delivery?
+        /// The record's Priority word, null at normal (INF-10593); the summary draws it in its second row.
+        let priority: String?
         let nowAge: String?; let planAge: String?; let checksWords: String?; let checksAgo: String?
         /// INF-2528, the captain's direction B: the summary's footer says the checks as one state with its time.
         let checksStateWords: String?
         let planWords: PlanWords?; let planDots: [PlanDot]?
 
         enum CodingKeys: String, CodingKey {
-            case key, title, label, status, now, plan, model, tier, reasoningWords, reason, delivery, nowAge, planAge,
+            case key, title, label, status, now, plan, model, tier, reasoningWords, reason, delivery, priority, nowAge, planAge,
                  checksWords, checksAgo, checksStateWords, planWords, planDots
         }
         init(from decoder: Decoder) throws {
@@ -49,6 +51,7 @@ struct PhoneTaskFactsTests {
             reasoningWords = try c.decodeIfPresent(String.self, forKey: .reasoningWords)
             reason = try c.decodeIfPresent(String.self, forKey: .reason)
             delivery = try c.decodeIfPresent(Delivery.self, forKey: .delivery)
+            priority = try c.decodeIfPresent(String.self, forKey: .priority)
             nowAge = try c.decodeIfPresent(String.self, forKey: .nowAge)
             planAge = try c.decodeIfPresent(String.self, forKey: .planAge)
             checksWords = try c.decodeIfPresent(String.self, forKey: .checksWords)
@@ -77,6 +80,19 @@ struct PhoneTaskFactsTests {
         #expect(assigned.state == "Backlog")
         #expect(assigned.group == .backlog)
         #expect(PhoneTaskList.word(assigned) == "first mate")
+    }
+
+    /// INF-17456: in Arabic the summary read "8 من 23", a plan's done and total counts in Latin digits, beside its
+    /// skipped count in Arabic ones. Both are in the digits the phone's region writes: Egypt's Arabic ones and the
+    /// Emirates' Latin ones. The package's tests word them in English, so only the digits differ.
+    @Test func writesAPlansCountsInItsRegionsDigits() throws {
+        let row = try #require(fixture().cases.first { $0.name == "a long plan, folded and clipped" }).row
+        let counts = PhoneTaskFacts.planCounts(try #require(row.plan).items)
+        for (region, done, skipped) in [("ar_EG", "٨ of ٢٣", "· ١ skipped"), ("ar_AE", "8 of 23", "· 1 skipped")] {
+            let locale = Locale(identifier: region)
+            #expect(counts.countWords(locale: locale) == done)
+            #expect(PhoneWords.format("uiTaskFactsPlanSkipped", [counts.skipped], locale: locale) == skipped)
+        }
     }
 
     @Test func saysEachTaskAsTheDesktopSummaryDoes() throws {
@@ -108,6 +124,7 @@ struct PhoneTaskFactsTests {
             #expect(facts.tier == want.tier, named)
             #expect(facts.reasoning == want.reasoningWords, named)
             #expect(facts.reason == want.reason, named)
+            #expect(facts.priority == want.priority, named)
             #expect((facts.delivery == nil) == (want.delivery == nil), named)
             #expect(facts.delivery?.change?.noun == want.delivery?.change?.noun, named)
             #expect(facts.delivery?.change?.label == want.delivery?.change?.label, named)
@@ -131,7 +148,7 @@ struct PhoneTaskFactsTests {
                 continue
             }
             let counts = PhoneTaskFacts.planCounts(plan.items)
-            #expect("\(counts.done) of \(counts.total)" == want.planWords?.count, named)
+            #expect(counts.countWords(locale: Locale(identifier: "en_US")) == want.planWords?.count, named)
             #expect(counts.skipped == want.planWords?.skipped, named)
             #expect((counts.current ?? (counts.done == counts.total ? "All done" : "Between items")) == want.planWords?.current, named)
             #expect(plan.at.map { PhoneTaskFacts.relativeAge($0, now: sample.now) } == want.planAge, named)

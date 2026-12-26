@@ -5,7 +5,7 @@ import SwiftUI
 /// "Bringing secrets from another tool"): one tick row per secret the Bring into Secrets button offers, as the Mac's
 /// SecretBringPicks draws them, on the card's face between its body and its buttons. No value is ever here: Bring sends
 /// the button's pass and the ticked rows' ids, and Infinitary runs or reads the source on the computer the card names.
-/// Split from PhoneCards.swift; the pane's state stays there.
+/// The pane's state stays in PhoneCardPane.swift.
 extension PhoneCardPane {
     /// The rows ticked now: the offer's own until the captain ticks one. A card raised again, after a read or a press the
     /// home could not finish, carries new passes, so it starts from its own offer; a refused press keeps its pass and ticks.
@@ -25,6 +25,7 @@ extension PhoneCardPane {
         shown && visible && !card.isPast && !showsBack && pick == nil && replyFocus == nil
             && !messageContext.composerFocused && !messageContext.keyboardUp
             && !messageContext.panelFieldFocused && !messageContext.panelCardTyping
+            && !messageContext.waitingPhotosTakeKeys
             && !host.changing && session.canChange
     }
 
@@ -70,10 +71,13 @@ extension PhoneCardPane {
             }
             Text(PhoneMessages.secretsBringNote()).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                 .fixedSize(horizontal: false, vertical: true)
-            // A bring that gives kept keys to its program asks this phone's confirmation, in Only this time's words.
-            if let secrets, let keyed = secrets.keyBring(card: card.id) {
-                Text(secrets.allows(keyed) ? PhoneMessages.phoneCardsApprovalAsks(confirmation: ApprovalKey.confirmation)
-                     : PhoneMessages.phoneCardsApprovalTurnOn(computer: session.mac.name))
+            // A bring that gives kept keys to its program asks this phone's confirmation, in Only this time's words; a
+            // computer that cannot confirm the person names the devices that can, and with none the phone adds no line,
+            // as a window does.
+            if let secrets, let keyed = secrets.keyBring(card: card.id),
+               let note = secrets.allows(keyed) ? PhoneMessages.phoneCardsApprovalAsks(confirmation: ApprovalKey.confirmation)
+                   : PhoneSecrets.Choice.setUpFirst.notice(computer: session.mac.name, approvers: secrets.approvals?.approvers) {
+                Text(note)
                     .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("secret-bring-approval-note")
@@ -129,7 +133,9 @@ extension PhoneCardPane {
                 await secrets.read()
                 if let keyed = secrets.keyBring(card: card.id) {
                     guard secrets.allows(keyed) else {
-                        side.refused = PhoneMessages.phoneCardsApprovalTurnOn(computer: session.mac.name)
+                        // With no device able to allow, the press still says why it sent nothing, as a window's Bring does.
+                        side.refused = PhoneSecrets.Choice.setUpFirst.notice(computer: session.mac.name, approvers: secrets.approvals?.approvers)
+                            ?? PhoneMessages.phoneCardsApprovalTurnOn(computer: session.mac.name)
                         return
                     }
                     decision = try await secrets.bringDecision(keyed)

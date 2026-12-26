@@ -1,5 +1,4 @@
 ---
-source: 29243d0d86288aca
 title: Infinitary 是什么
 description: Infinitary 是你自己的 AI 工作室，一款桌面应用，由一位大副和一队 AI 船员在你自己的电脑上完成工作。
 ---

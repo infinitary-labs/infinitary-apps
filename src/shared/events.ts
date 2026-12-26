@@ -2,11 +2,13 @@ import { z } from "zod";
 import { machineLoginOutcomeSchema } from "./accounts";
 import { sentLineFields } from "./attachments";
 import { CUT_OFF_CLASSES } from "./authFailure";
+import { deviceAbilitySchema } from "./deviceAbilities";
 import { deviceKindSchema, foundToolsSchema } from "./devices";
 import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
-import { saidSchema } from "./i18n/said";
+import { saidPartSchema, saidSchema } from "./i18n/said";
 import { lastTurnEligibilitySchema } from "./lastTurn";
 import { slotSchema } from "./modelSlots";
+import { reasoningSchema } from "./reasoning";
 import {
   remoteLoginCopySchema,
   remoteLoginDoingSchema,
@@ -104,9 +106,39 @@ const usageRequestSchema = z.union([
 ]);
 export type UsageRequest = z.infer<typeof usageRequestSchema>;
 
+/**
+ * How long the prompt cache a conversation's newest write keeps lives, as
+ * the provider's reply split what it wrote (Claude's `usage.cache_creation`):
+ * `1h` when the newest request that wrote wrote only the one-hour lifetime,
+ * `5m` when it wrote any five-minute share. The Claude client asks for the
+ * hour only on a subscription within its plan's usage (docs/claude-client.md,
+ * "The prompt cache's lifetime").
+ */
+export const CACHE_LIFETIMES = ["1h", "5m"] as const;
+export type CacheLifetime = (typeof CACHE_LIFETIMES)[number];
+
 export const usageSchema = usageCountsSchema.extend({
   /** Set by the Pi session for each of its requests; Claude's usage leaves it out. */
   request: usageRequestSchema.optional(),
+  /**
+   * The lifetime of the conversation's newest cache write as of this
+   * reading's newest main request (`CACHE_LIFETIMES`), where the session
+   * read the split; absent when nothing said it. Claude's usage sets it.
+   */
+  cacheLifetime: z.enum(CACHE_LIFETIMES).optional(),
+  /**
+   * The reasoning level the request ran at, as a card's model chip reads it
+   * (`replyEffort`): the level the provider adapter sent, `off` where it
+   * switched thinking off or the model has none, `default` where the model
+   * keeps its own. Absent where the session cannot tell; Pi and Claude sessions set it.
+   */
+  effort: reasoningSchema.shape.level.optional(),
+  /**
+   * The provider the usage report names for a custom connection's model
+   * (`reportedProviderName`): the name the person stated, else its protocol's.
+   * Absent for every other provider, which the report names by its own id.
+   */
+  providerName: z.string().max(64).optional(),
   /**
    * Each model that served the turn, with its own share, when the session
    * names them (Claude does: a turn can call several). The counts above are
@@ -140,6 +172,8 @@ export const cutOffSchema = z.object({
   resetsAt: z.number().optional(),
   /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
   model: z.string().min(1).optional(),
+  /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
+  limit: z.string().min(1).optional(),
 });
 
 /**
@@ -191,12 +225,33 @@ export const turnFailedSchema = z.object({
    */
   refused: z.object({ category: z.string().optional() }).optional(),
   /**
-   * A Claude Code policy turned the client's permission bypass off, so a
-   * crewmate's commands and edits would each wait for a yes nobody can
-   * give: the turn stopped before its work (docs/claude-client.md, "A
+   * The server's own reason for a request it refused, as a custom
+   * connection's guarded transport kept it: one cleaned line, cut, never a
+   * secret (docs/custom-api.md, "P1: guarded transport"). It rides beside
+   * `error`, never in it. Absent from every other backend, and on an older side.
+   */
+  serverReason: z.string().optional(),
+  /**
+   * A Claude Code policy left the client in neither permission bypass nor
+   * auto mode, so a crewmate's commands and edits would each wait for a yes
+   * nobody can give: the turn stopped before its work (docs/claude-client.md, "A
    * policy that turns bypass off"). Absent on an older side.
    */
   bypassWithheld: z.literal(true).optional(),
+  /**
+   * The computer that ran the turn stopped or crashed before it ended, as
+   * the home's own quit cuts one: no provider failed it, so its messages go
+   * again with their attempt given back (`InboxStore.releaseCut`). Set by
+   * the home on a conversation held on another computer (`cut-turn.md`).
+   */
+  cut: z.literal(true).optional(),
+  /**
+   * Beside `cut`: the computer stopped without its stop, a crash, a kill or
+   * a power loss, rather than a stop, quit or update (`unexpected-end.md`).
+   * Two in a row while one lane's turn runs hold that lane
+   * (`InboxStore.releaseCut`).
+   */
+  unexpected: z.literal(true).optional(),
   /**
    * The Firstmate's seat paused on this cut-off: its pause line and card
    * speak for the failure. Absent when the cut-off paused nothing (a
@@ -292,6 +347,11 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     actor: z.enum(["captain", "firstmate"]).optional(),
     /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
     panel: z.string().optional(),
+    /**
+     * That title as a saved fact, for one of the app's own panels, so the line names
+     * the panel in its reader's language (docs/i18n.md, "Saved facts"); `panel` is its English.
+     */
+    panelSaid: saidPartSchema.optional(),
     repoId: z.string(),
     name: z.string(),
     delivery: repoDeliverySchema,
@@ -317,13 +377,23 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     repoId: z.string(),
   }),
   /**
-   * A project's open batch's checks read differently, or went with the
-   * batch (docs/forge.md, "The Batches panel"): the Batches panel reads it
-   * again; no feed line. The reading is kept in memory, never on the record.
+   * A project's open batch's checks reading or waiting-line practice snapshot
+   * read differently, or went with the batch (docs/forge.md, "The Batches panel"):
+   * the Batches panel reads it again; no feed line. Both readings are kept in
+   * memory, never on the record.
    */
   z.object({
     type: z.literal("batch_checks"),
     repoId: z.string(),
+  }),
+  /**
+   * Your asks moved with no board push saying so (docs/task-board.md, "Your
+   * asks"): a release fact came in, or the home caught up after a burst of
+   * board moves. A board showing Your asks reads it again; no feed line.
+   */
+  z.object({
+    type: z.literal("task_asks"),
+    seq: z.number(),
   }),
   /**
    * Which runbooks are on may have changed: a switch, a copy, an added or
@@ -344,6 +414,11 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     actor: z.enum(["captain", "firstmate"]).optional(),
     /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
     panel: z.string().optional(),
+    /**
+     * That title as a saved fact, for one of the app's own panels, so the line names
+     * the panel in its reader's language (docs/i18n.md, "Saved facts"); `panel` is its English.
+     */
+    panelSaid: saidPartSchema.optional(),
     repoId: z.string(),
     name: z.string(),
     runsOn: z.string().nullable(),
@@ -371,6 +446,12 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     again: z.boolean().optional(),
     /** Where it reached this computer, when the socket says. */
     reachedOn: z.enum(["local", "private"]).optional(),
+    /**
+     * The one switch a computer with both parts joined with alone, when its
+     * link's add form turned the other off (docs/devices.md, "Choosing what
+     * it can do").
+     */
+    can: deviceAbilitySchema.optional(),
   }),
   /**
    * A step of adding a Mac by its address, updating Firstmate there, or
@@ -390,6 +471,8 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     deviceId: z.string().optional(),
     text: z.string(),
     tone: z.enum(["info", "warn"]),
+    /** The line as a saved fact, worded in each reader's language (docs/i18n.md, "Saved facts"); `text` is its English. */
+    said: saidSchema.optional(),
     /** How far the copy of Firstmate has gone there, while it is set up or found again. */
     copy: remoteLoginCopySchema.optional(),
     /**
@@ -447,6 +530,46 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     kind: deviceKindSchema,
   }),
   /**
+   * The captain turned one of a computer's switches (docs/devices.md, "What a
+   * computer can do"): Can control your first mate or Can take work.
+   * `changedOn` names the computer whose window turned it, when that is not
+   * the first mate's own.
+   */
+  z.object({
+    type: z.literal("device_ability"),
+    deviceId: z.string(),
+    name: z.string(),
+    ability: deviceAbilitySchema,
+    on: z.boolean(),
+    changedOn: z.string().optional(),
+  }),
+  /**
+   * The captain turned a computer's System resource scheduler on or off
+   * (docs/heavy-runs.md, "When the scheduler is off"). `deviceId` is absent
+   * for the first mate's own computer; `changedOn` names the computer whose
+   * window turned it, when that is not the first mate's own.
+   */
+  z.object({
+    type: z.literal("device_scheduler"),
+    deviceId: z.string().optional(),
+    name: z.string(),
+    on: z.boolean(),
+    changedOn: z.string().optional(),
+  }),
+  /**
+   * A server the system had paused was woken by its guard, or ended by it
+   * and started again (docs/run.md, "When the system pauses it"), after
+   * `silentMs` without a sign of life. `deviceId` and `name` are absent for
+   * the first mate's own computer.
+   */
+  z.object({
+    type: z.literal("server_silent"),
+    outcome: z.enum(["woken", "restarted"]),
+    silentMs: z.number().int().nonnegative(),
+    deviceId: z.string().optional(),
+    name: z.string().optional(),
+  }),
+  /**
    * A paired computer out of reach when Infinitary was reset came back and
    * heard it was removed, or stayed out of reach for the 30 days the reset
    * waits (docs/reset.md, "Computers out of reach"). `name` is how the old
@@ -501,11 +624,11 @@ export const fmEventSchema = z.discriminatedUnion("type", [
   }),
   /**
    * A character reaction, drained by the character renderer: one the
-   * Firstmate asked for with its emote tool, or a reply emote the host fired
-   * for a captain turn's steer (nod), note (tuck) or personalize (tick).
-   * `text` is the emote's few words, already clean by the shared rule
-   * (`emoteWords`): the Firstmate's own, or on a reply the host fired the
-   * app's own words (`AUTOMATIC_EMOTE_WORDS`), marked `automatic`. The
+   * Firstmate wrote as an emote mark in its words, or a reply emote the host
+   * fired for a captain turn's steer (nod), note (tuck) or personalize
+   * (tick). A mark carries no words; `text` is only on a reply the host
+   * fired, the app's own words (`AUTOMATIC_EMOTE_WORDS`) already clean by
+   * the shared rule (`emoteWords`), marked `automatic`. The
    * window shows them only as the turn's reply line, which the core chooses
    * and sends as `firstmate_reply`.
    */
@@ -539,6 +662,17 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     actor: z.enum(["captain", "firstmate"]).optional(),
     /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
     panel: z.string().optional(),
+    /**
+     * That title as a saved fact, for one of the app's own panels, so the line names
+     * the panel in its reader's language (docs/i18n.md, "Saved facts"); `panel` is its English.
+     */
+    panelSaid: saidPartSchema.optional(),
+    /**
+     * The whole line as a fact, its lead included (`doneSaid` on the
+     * action), worded where it is shown (docs/i18n.md, "Saved facts");
+     * `text` stays the action's English words without the lead.
+     */
+    said: saidSchema.optional(),
     /**
      * The captain's settled run this line belongs to (docs/orchestrator-contract.md,
      * "Settled runs"): a later step of the same run rewrites the run's line
@@ -592,6 +726,10 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     text: z.string(),
     /** Sent from the captain's own command, `infinitary-axi`, not the window. */
     through: throughSchema.optional(),
+    /** Spoken on a call with the first mate (docs/live-voice.md), not typed. */
+    spoken: z.literal(true).optional(),
+    /** The call's turn it was spoken in (docs/live-voice.md, "Turns"). Absent from an older core. */
+    callTurn: z.string().optional(),
     /** The message's id, which a take back names (src/shared/lastTurn.ts). Absent from an older core. */
     askId: z.string().optional(),
     /** When the core accepted the message, in ms since the epoch. Absent from an older core. */
@@ -627,9 +765,23 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     askId: z.string().optional(),
   }),
   /**
+   * The Firstmate's words so far in the running model request of the turn
+   * that read the captain's newest message, emote marks taken out, each
+   * time more arrive (docs/composer.md "The last turn"). `text` is the
+   * whole of them, so a view that missed one draws the next whole. The
+   * reply line (`firstmate_reply`) replaces them when the turn ends; a view
+   * draws them only beside the message `askId` names, and never keeps them.
+   */
+  z.object({
+    type: z.literal("firstmate_writing"),
+    askId: z.string(),
+    text: z.string(),
+  }),
+  /**
    * A task record changed (task-system P3): per-task invalidation for
    * `tasks.detail`. `seq` is the board sequence the change committed
-   * under, the same one the next `inf:tasks` push carries. Emitted after
+   * under, the same one the next board push carries (`inf:tasks` first and
+   * after rows vanish, `inf:tasks:delta` otherwise). Emitted after
    * the commit, never from memory.
    */
   z.object({
@@ -740,6 +892,7 @@ export function isStreamedEvent(
     case "assistant_delta":
     case "thinking_delta":
     case "tool_start":
+    case "firstmate_writing":
       return true;
     case "tool_end":
       return event.usage === undefined && event.observed === undefined;

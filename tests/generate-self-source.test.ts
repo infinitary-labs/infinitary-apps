@@ -8,9 +8,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { panelMessagesPath, RUNBOOK_PANEL_DIRS } from "../scripts/generate-messages";
 import { claudeCrewmateTools, claudeToolsOf } from "../src/core/claude/claudeTaskTools";
 import { createCrewmateTools } from "../src/core/pi/crewmateTools";
-import { EMOTE_TOOL_NAME } from "../src/core/pi/emoteTool";
 import { buildCrewmateSystemPrompt, buildFirstmateSystemPrompt } from "../src/core/pi/piResources";
 import { piToolsOf } from "../src/core/pi/toolSpec";
+import { SOURCE_INDEX_COMPARING_BUILDS } from "../src/core/selfSource/resolve";
 import { FIRSTMATE_TOOLS } from "../src/core/session/tools";
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate";
 import { firstmateTools } from "./helpers/firstmateTools";
@@ -32,7 +32,7 @@ describe("generate-self-source", () => {
     if (outDir) rmSync(outDir, { recursive: true, force: true });
   });
 
-  it("archives source without test data, draft terms or README pictures and indexes live behavior", async () => {
+  it("archives source without test data, draft terms, the App Store listing or old pictures and indexes live behavior", async () => {
     outDir = scratchDir("infinitary-self-source-");
     const result = spawnSync(process.execPath, [scriptPath, "--out", "."], {
       cwd: outDir,
@@ -42,9 +42,31 @@ describe("generate-self-source", () => {
     // The archive is temporary. Only the installer resources remain.
     expect(readdirSync(outDir).sort()).toEqual(["self-map.json", "self-source"]);
     const selfSource = join(outDir, "self-source");
-    expect(existsSync(join(selfSource, "tests/fixtures"))).toBe(false);
-    expect(existsSync(join(selfSource, "DATA-TERMS.md"))).toBe(false);
-    expect(existsSync(join(selfSource, ".github/readme"))).toBe(false);
+    // INF-17887's approved plan, part 1: the packaged source loses these files
+    // and no other, so runbooks, skills, design assets and samples all stay.
+    const leftOut = [
+      /^tests\/fixtures\//,
+      /^DATA-TERMS\.md$/,
+      /^\.github\/readme\//,
+      /^release-notes\/pictures\//,
+      /^packaging\/app-store\//,
+      /^docs-site\/public\/.*\.(jpg|png|webp)$/,
+    ];
+    const tracked = spawnSync("git", ["ls-tree", "-rz", "--name-only", "HEAD"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      maxBuffer: 64 * 1024 * 1024,
+    })
+      .stdout.split("\0")
+      .filter((file) => file.length > 0);
+    const packaged = new Set(
+      readdirSync(selfSource, { recursive: true, encoding: "utf8" }).map((file) =>
+        file.replaceAll("\\", "/"),
+      ),
+    );
+    expect(tracked.filter((file) => !packaged.has(file))).toEqual(
+      tracked.filter((file) => leftOut.some((rule) => rule.test(file))),
+    );
     expect(existsSync(join(selfSource, "LICENSE"))).toBe(true);
     expect(existsSync(join(selfSource, "NOTICE"))).toBe(true);
     expect(existsSync(join(selfSource, "AGENTS.md"))).toBe(true);
@@ -65,6 +87,7 @@ describe("generate-self-source", () => {
       );
 
     const map = JSON.parse(readFileSync(join(outDir, "self-map.json"), "utf8")) as {
+      comparingBuilds: string;
       version: string;
       commit: string;
       modules: Record<string, string | string[]>;
@@ -78,6 +101,9 @@ describe("generate-self-source", () => {
     expect(readFileSync(join(selfSource, "self-map.json"), "utf8")).toBe(
       readFileSync(join(outDir, "self-map.json"), "utf8"),
     );
+    // INF-9559 piece E (captain approved): build-comparison steps live at the top of self-map.json.
+    expect(Object.keys(map)[0]).toBe("comparingBuilds");
+    expect(map.comparingBuilds).toBe(SOURCE_INDEX_COMPARING_BUILDS);
 
     const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8")) as {
       version: string;
@@ -99,18 +125,14 @@ describe("generate-self-source", () => {
     );
 
     // The Firstmate's tools, read off the live agent (the one spec list
-    // both seats serve). The map indexes every one but the host's own
-    // emote; the canonical inventory owns the count.
+    // both seats serve). The map indexes every one; the canonical
+    // inventory owns the count.
     const bound = await firstmateTools();
     const firstmate = bound.map((tool) => tool.name);
     expect(map.tools).toHaveLength(FIRSTMATE_TOOLS.length);
-    expect(map.tools.map((tool) => tool.name)).toEqual(
-      firstmate.filter((name) => name !== EMOTE_TOOL_NAME),
-    );
-    expect(firstmate).toHaveLength(FIRSTMATE_TOOLS.length + 1);
-    expect(firstmate).toContain(EMOTE_TOOL_NAME);
-    // Both runtimes generate that same set, in order: the pinned list plus
-    // emote, on the Pi seat and the Claude seat alike.
+    expect(map.tools.map((tool) => tool.name)).toEqual(firstmate);
+    // Both runtimes generate that same set, in order, on the Pi seat and
+    // the Claude seat alike.
     expect(piToolsOf(bound).map((tool) => tool.name)).toEqual(firstmate);
     expect(claudeToolsOf(bound).map((tool) => tool.name)).toEqual(firstmate);
     for (const tool of map.tools) {

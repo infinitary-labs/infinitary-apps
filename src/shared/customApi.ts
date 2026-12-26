@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { allowanceReaderCommandSchema } from "./allowanceReader";
 import { HERE } from "./deviceNames";
 import { formatNumber } from "./i18n/format.ts";
 
@@ -63,15 +64,43 @@ export const customProtocolSchema = z.enum([
   "anthropic-messages",
 ]);
 export const customCacheRetentionSchema = z.enum(["none", "short", "long"]);
-/** What a model with no capability profile may ask for: Messages may cache short, the rest not at all. */
+/**
+ * What a model with no capability profile may ask for. Short on Chat sends
+ * Claude's own cache marks, which only a server in front of Claude (or one
+ * that ignores them) takes, so it is offered and never a default.
+ */
 export function customUnprofiledRetentions(
   protocol: z.infer<typeof customProtocolSchema>,
 ): z.infer<typeof customCacheRetentionSchema>[] {
-  return protocol === "anthropic-messages" ? ["none", "short"] : ["none"];
+  return protocol === "openai-responses" ? ["none"] : ["none", "short"];
+}
+/**
+ * Why a model line's Cache retention field turns options off, from the line's
+ * protocol and its picked profile's retentions (absent with no profile).
+ * Absent when every option is offered.
+ */
+export type CustomCacheReason =
+  | { kind: "needs-caching-profile" }
+  | { kind: "short-marks" }
+  | { kind: "needs-long-profile" }
+  | { kind: "profile-lacks"; off: ("short" | "long")[] };
+export function customCacheReason(
+  protocol: z.infer<typeof customProtocolSchema>,
+  profileRetentions: readonly z.infer<typeof customCacheRetentionSchema>[] | undefined,
+): CustomCacheReason | undefined {
+  const offered = profileRetentions ?? customUnprofiledRetentions(protocol);
+  const off = (["short", "long"] as const).filter((retention) => !offered.includes(retention));
+  if (off.length === 0) return undefined;
+  if (profileRetentions) return { kind: "profile-lacks", off };
+  if (off.includes("short")) return { kind: "needs-caching-profile" };
+  return protocol === "openai-completions"
+    ? { kind: "short-marks" }
+    : { kind: "needs-long-profile" };
 }
 /**
  * A model saved without a cache setting: Claude's Messages format caches by
- * Pi's own default (short); the OpenAI formats stay off until a profile unlocks it.
+ * Pi's own default (short); the OpenAI formats stay off until the person or
+ * their connection file asks.
  */
 export function customDefaultCacheRetention(
   protocol: z.infer<typeof customProtocolSchema>,
@@ -83,6 +112,14 @@ export const customCapabilityProfileSchema = z.object({
   label: z.string(),
   protocol: customProtocolSchema,
   cacheRetentions: z.array(customCacheRetentionSchema),
+  /**
+   * The catalog entry's context window and output limit, only when it states
+   * both and the output leaves room for input. An offer the person may take for
+   * a line no server sized, never a size applied on its own.
+   */
+  sizes: z
+    .object({ context: z.number().int().positive(), output: z.number().int().positive() })
+    .optional(),
 });
 export type CustomCapabilityProfile = z.infer<typeof customCapabilityProfileSchema>;
 /**
@@ -147,6 +184,23 @@ export function customReasoningSwitch(way: CustomReasoningWay): boolean {
 }
 
 /**
+ * The reasoning levels a server's model list may name, in Pi's order. Off and
+ * none are not levels a list offers: a list naming only them names none.
+ */
+export const CUSTOM_LISTED_LEVELS = ["minimal", "low", "medium", "high", "xhigh", "max"] as const;
+export const customListedLevelSchema = z.enum(CUSTOM_LISTED_LEVELS);
+export type CustomListedLevel = z.infer<typeof customListedLevelSchema>;
+/**
+ * Where a model's check ran out of time: the reasoning level whose own time
+ * ran out, and which of the levels it checks that one was, counting from one.
+ */
+export const customCheckTimeoutSchema = z.object({
+  level: customListedLevelSchema,
+  reached: z.number().int().min(1).max(CUSTOM_LISTED_LEVELS.length),
+  levels: z.number().int().min(1).max(CUSTOM_LISTED_LEVELS.length),
+});
+export type CustomCheckTimeout = z.infer<typeof customCheckTimeoutSchema>;
+/**
  * Reasoning a connection file states for a model with no catalog profile:
  * the provider's own value for each level (null where it refuses one) and
  * the few compatibility settings that say how the server reads reasoning
@@ -158,8 +212,77 @@ export const customStatedReasoningSchema = z.object({
     .partialRecord(z.enum(CUSTOM_THINKING_LEVELS), z.string().max(64).nullable())
     .optional(),
   compat: z.record(z.string().max(64), z.union([z.boolean(), z.string().max(64)])).optional(),
+  /**
+   * Levels the server's list named that its check refused, on a way Find
+   * found from that list: each maps to null, and the line names them.
+   */
+  refused: z.array(customListedLevelSchema).max(CUSTOM_LISTED_LEVELS.length).optional(),
+  /**
+   * Find saw no way change the reply, so the listed levels were kept because
+   * the server accepted each one on the protocol's level field, not because a
+   * reply showed it reason more or less. The line says so.
+   */
+  unseen: z.literal(true).optional(),
 });
 export type CustomStatedReasoning = z.infer<typeof customStatedReasoningSchema>;
+/**
+ * The request keys the app's own request policy owns: a connection file may
+ * not set them through `samplingParams`, since Pi merges those over the body
+ * last and they would replace the conversation, the tools or the output limit.
+ */
+export const CUSTOM_RESERVED_REQUEST_KEYS = [
+  "model",
+  "stream",
+  "stream_options",
+  "messages",
+  "input",
+  "instructions",
+  "prompt",
+  "tools",
+  "tool_choice",
+  "max_tokens",
+  "max_completion_tokens",
+  "max_output_tokens",
+  "store",
+  "previous_response_id",
+  "conversation",
+  "background",
+  "service_tier",
+  "metadata",
+  "prompt_cache_key",
+  "prompt_cache_retention",
+] as const;
+/**
+ * Request keys the request policy removes from every request but a saved
+ * connection may still hold: a connection file's sampling fields could set
+ * them before they were reserved, and refusing them here would stop that saved
+ * connection from loading. A connection file's reader drops them as it drops
+ * the reserved keys.
+ */
+export const CUSTOM_REMOVED_REQUEST_KEYS = ["prompt_cache_options"] as const;
+const customRequestParamsSchema = z
+  .record(z.string().min(1).max(64), z.json())
+  .refine(
+    (params) =>
+      !Object.keys(params).some((key) =>
+        (CUSTOM_RESERVED_REQUEST_KEYS as readonly string[]).includes(key),
+      ),
+  );
+/**
+ * Pi's own per-model request settings a connection file may keep: the output
+ * limit's field name (`compat.maxTokensField`, Chat only) and the fields
+ * merged into the request body (`samplingParams`, and
+ * `samplingParamsByThinkingLevel` for the level the request sends), Chat and
+ * Responses. The check and every real request send the same ones.
+ */
+export const customRequestFieldsSchema = z.object({
+  maxTokensField: z.enum(["max_tokens", "max_completion_tokens"]).optional(),
+  samplingParams: customRequestParamsSchema.optional(),
+  samplingParamsByThinkingLevel: z
+    .partialRecord(z.enum(CUSTOM_THINKING_LEVELS), customRequestParamsSchema)
+    .optional(),
+});
+export type CustomRequestFields = z.infer<typeof customRequestFieldsSchema>;
 export const customModelInputSchema = z.object({
   id: z.string().min(1).max(256),
   context: z.number().int().nonnegative(),
@@ -176,6 +299,11 @@ export const customModelInputSchema = z.object({
   name: z.string().trim().min(1).max(128).optional(),
   cost: customModelCostSchema.optional(),
   /**
+   * Who serves the model, as the usage report names its provider
+   * (`reportedProviderName`); like the name, never part of its check.
+   */
+  providerName: z.string().trim().min(1).max(64).optional(),
+  /**
    * What a connection file says the model reads. Absent (a typed line), the
    * check tries a picture; without `image`, it sends none and the model stays text-only.
    */
@@ -185,6 +313,8 @@ export const customModelInputSchema = z.object({
     .optional(),
   /** A connection file's own reasoning for a model with no profile. */
   statedReasoning: customStatedReasoningSchema.optional(),
+  /** A connection file's `compat.maxTokensField` and sampling parameters, as Pi sends them. */
+  requestFields: customRequestFieldsSchema.optional(),
   /** Wins over the connection's, one value at a time. */
   compaction: customCompactionSchema.optional(),
 });
@@ -199,6 +329,8 @@ export const customHeaderInputSchema = z.object({
   secret: z.boolean(),
 });
 export type CustomHeaderInput = z.infer<typeof customHeaderInputSchema>;
+/** The most CA certificates one private connection trusts. */
+export const CUSTOM_API_MAX_CERTIFICATES = 8;
 export const CUSTOM_API_MAX_HEADERS = 20;
 export const customApiInputSchema = z.object({
   label: z.string().trim().min(1).max(64),
@@ -212,6 +344,12 @@ export const customApiInputSchema = z.object({
   tokenCommand: z
     .object({ command: z.string().min(1), refreshSeconds: z.number().int().positive() })
     .optional(),
+  /**
+   * An allowance reader (docs/custom-api.md, "An allowance reader"): a command
+   * that asks the hub how much allowance is left, approved by the same Save
+   * as the token command it needs. Changing it checks no model.
+   */
+  allowanceReader: allowanceReaderCommandSchema.optional(),
   /** Absent in connections saved before FI3-974. */
   headers: z.array(customHeaderInputSchema).max(CUSTOM_API_MAX_HEADERS).default([]),
   approvedDestination: z.string().max(4096),
@@ -280,6 +418,15 @@ export const customListedModelSchema = z.object({
   output: z.number().int().positive().optional(),
   /** The server says this model takes no chat turn; the form shows it unpickable. */
   notChat: z.literal(true).optional(),
+  /**
+   * The reasoning levels the server's list names for it, in Pi's order: a
+   * suggestion Find tries and Save's check proves, never an offered level.
+   */
+  reasoningLevels: z
+    .array(customListedLevelSchema)
+    .min(1)
+    .max(CUSTOM_LISTED_LEVELS.length)
+    .optional(),
 });
 export type CustomListedModel = z.infer<typeof customListedModelSchema>;
 type CustomModelLimits = Pick<z.infer<typeof customModelInputSchema>, "id" | "context" | "output">;
@@ -315,10 +462,34 @@ export const customCertificateViewSchema = z.object({
   validFrom: z.string(),
   validTo: z.string(),
 });
+export type CustomCertificateView = z.infer<typeof customCertificateViewSchema>;
+/** Why a chosen certificate file is refused whole; the form words each one. */
+export const customCertificateRefusalSchema = z.enum([
+  "unreadable",
+  "private-key",
+  "pkcs7",
+  "server-only",
+  "expired",
+  "too-many",
+  "duplicate",
+  "too-large",
+]);
+export type CustomCertificateRefusal = z.infer<typeof customCertificateRefusalSchema>;
+/** A certificate in a chosen file that is left out: never shown for approval, saved or trusted. */
+export const customCertificateSkipSchema = z.object({
+  subject: z.string(),
+  reason: z.enum(["server", "expired", "duplicate"]),
+});
+export type CustomCertificateSkip = z.infer<typeof customCertificateSkipSchema>;
 export const customApiReviewSchema = z.object({
   destination: z.string(),
   certificates: z.array(customCertificateViewSchema),
   suggestion: z.string().optional(),
+  skipped: z.array(customCertificateSkipSchema).optional(),
+  /** The reviewed CA certificates alone, as PEM: what Save sends in place of the file. */
+  pem: z.string().optional(),
+  /** The file was refused whole (category `certificate-policy`), for this reason. */
+  certificateRefusal: customCertificateRefusalSchema.optional(),
 });
 export type CustomApiReview = z.infer<typeof customApiReviewSchema>;
 export const customApiViewSchema = z.object({
@@ -333,6 +504,7 @@ export const customApiViewSchema = z.object({
     .object({ command: z.string(), refreshSeconds: z.number().int().positive() })
     .optional(),
   tokenCommandFailed: z.boolean().optional(),
+  allowanceReader: z.string().optional(),
   noKey: z.boolean(),
   /** A secret header's value is never returned. */
   headers: z
@@ -364,6 +536,11 @@ export const customApiViewSchema = z.object({
       reasonsOnItsOwn: z.boolean().optional(),
       /** Its check that counts here is the first mate's computer's, taken on Use or Approve again. */
       checkedOnHome: z.boolean().optional(),
+      /**
+       * Neither the person nor the catalog prices its input or output, so its
+       * turns go unpriced (docs/usage.md, "A pay-per-use account's month").
+       */
+      unpriced: z.boolean().optional(),
       state: z.enum([
         "untested",
         "checking",
@@ -384,6 +561,19 @@ export const customApiViewSchema = z.object({
         .optional(),
       /** How long the server's Retry-After asked to wait after a rate-limit refusal. */
       retryAfterMs: z.number().int().nonnegative().optional(),
+      /**
+       * The server refused the settings the line's profile sends: its first
+       * request was refused with a 4xx, and answered without reasoning or cache.
+       */
+      settingsRefused: z.literal(true).optional(),
+      /**
+       * The server refused the cache marks a Chat line with no catalog profile
+       * sends: a check request was refused with a 4xx, and the same request
+       * without them was answered.
+       */
+      cacheRefused: z.literal(true).optional(),
+      /** The check ran out of time at this reasoning level, after the ones before it passed. */
+      timedOutAt: customCheckTimeoutSchema.optional(),
     }),
   ),
 });
@@ -433,6 +623,18 @@ export type CustomApiAddress = z.infer<typeof customApiAddressSchema>;
 export const CUSTOM_API_PROVIDER_PREFIX = "fm-custom-";
 export function isCustomApiProvider(provider: string): boolean {
   return /^fm-custom-[a-f0-9]{16}$/.test(provider);
+}
+
+/**
+ * The provider the usage report names for a custom model (docs/usage-report.md):
+ * the name the person stated, else the company whose protocol the connection
+ * speaks, never the connection's own `fm-custom-` id.
+ */
+export function reportedProviderName(
+  protocol: z.infer<typeof customProtocolSchema>,
+  stated: string | undefined,
+): string {
+  return stated ?? (protocol === "anthropic-messages" ? "anthropic" : "openai");
 }
 
 export const CUSTOM_READS_PICTURES = "Reads pictures";

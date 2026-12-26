@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { secretBringInputSchema, secretBringSchema } from "../secretBring";
+import { sealStateSchema } from "../secretSeal";
 import {
   pairedCopyAnswerSchema,
   pairedCopyInputSchema,
@@ -8,6 +9,8 @@ import {
   secretApprovalsSchema,
   secretDecisionInputSchema,
   secretDecisionSchema,
+  secretEnrollConfirmInputSchema,
+  secretEnrollConfirmSchema,
   secretEnrollInputSchema,
   secretEntryInputSchema,
   secretKeepInputSchema,
@@ -18,14 +21,22 @@ import {
 } from "../secrets";
 import type { ChannelDeclaration } from "./common";
 
+/** A Linux start that found the store locked. The id lasts for that start, not for each read. */
+const restartLockSchema = z.object({
+  id: z.string(),
+  computer: z.string(),
+  takesPassword: z.boolean(),
+  seal: sealStateSchema.optional(),
+});
+export type RestartLock = z.infer<typeof restartLockSchema>;
+
 /**
  * Secrets requests. Settings -> Secrets reaches every window that controls the
  * first mate (`secrets-from-a-view.md`); `SecretsSettings` checks which window
  * asked for each action, and a use's rehearsal stays on the home.
  */
 export const secretsChannels = {
-  // A phone's approvals (docs/secrets.md, "Remote decisions"): a paired view asks, and only
-  // an enrolled key's signature or the captain's confirmation on the home changes anything.
+  // Pairing lets a device read approvals, not grant them (docs/secrets.md, "Remote decisions").
   "inf:secrets:approvals": {
     effect: "read",
     surface: "core",
@@ -39,6 +50,18 @@ export const secretsChannels = {
     reach: "views",
     request: z.tuple([secretEnrollInputSchema]),
     response: secretApprovalsSchema,
+  },
+  /**
+   * Setting up an approving device confirmed on a computer that controls the
+   * first mate. Only the asking program spends the pass, with a signature
+   * over the proposed authority whenever the home sends a challenge.
+   */
+  "inf:secrets:enroll-confirm": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([secretEnrollConfirmInputSchema]),
+    response: secretEnrollConfirmSchema,
   },
   "inf:secrets:decide": {
     effect: "change",
@@ -78,7 +101,11 @@ export const secretsChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([]),
-    response: z.object({ shown: z.boolean(), crewOff: z.boolean().optional() }),
+    response: z.object({
+      shown: z.boolean(),
+      crewOff: z.boolean().optional(),
+      restartLock: restartLockSchema.optional(),
+    }),
   },
   "inf:secrets:view": {
     effect: "read",

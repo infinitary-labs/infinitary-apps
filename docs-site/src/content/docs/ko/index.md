@@ -1,5 +1,4 @@
 ---
-source: 29243d0d86288aca
 title: Infinitary란
 description: Infinitary는 나만의 AI 스튜디오예요. 일등항해사 한 명과 AI 선원들이 내 컴퓨터에서 일하는 데스크톱 앱이에요.
 ---

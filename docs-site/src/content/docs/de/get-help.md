@@ -1,5 +1,4 @@
 ---
-source: 1c741a474a5660f4
 title: Hilfe bekommen
 description: Wo du eine Frage zu Infinitary stellst, ein Problem meldest oder eine Sicherheitslücke meldest.
 ---

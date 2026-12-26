@@ -1,5 +1,4 @@
 ---
-source: e2741e4d23f81a07
 title: Installieren
 description: Lade die stabile Version von Infinitary für Mac, Linux oder Windows herunter oder hol sie dir für iPhone und iPad im App Store.
 ---
@@ -15,10 +14,15 @@ Wählst du stattdessen das **ZIP**, öffne es und verschieb die entpackte Infini
 
 ## Auf Linux {#on-linux}
 
-Wähl das **.deb**-Paket für Ubuntu oder Debian oder das **.rpm**-Paket für Fedora und öffne es mit der Software-Installation deines Systems.
+Wähl das **.deb**-Paket für Ubuntu oder Debian oder das **.rpm**-Paket für Fedora oder openSUSE und öffne es mit der Software-Installation deines Systems.
+openSUSE fragt nach, bevor es ein Paket ohne Signatur installiert, also installier das .rpm dort im Terminal mit `sudo zypper install --allow-unsigned-rpm ./infinitary-*.rpm`.
 Für Arch oder Omarchy nutz das Arch-Paketrezept; für NixOS das Nix-Rezept.
-Auf anderen x64-Linux-Systemen lade das **AppImage** herunter, erlaube ihm in den Dateieigenschaften, als Programm zu laufen, und öffne es dann.
-Mit einem AppImage kann dein Computer nicht bestätigen, dass du es bist, deshalb lassen sich die Nutzungen deiner Crew dort nur von einem Telefon oder Mac erlauben, das sie freigibt; die .deb-, .rpm- und Arch-Pakete bestätigen dich auf dem Computer selbst.
+Auf anderen x64- oder ARM64-Linux-Systemen lade das **AppImage** herunter, erlaube ihm in den Dateieigenschaften, als Programm zu laufen, und öffne es dann.
+Mit einem AppImage kann dein Computer nicht bestätigen, dass du es bist, deshalb lassen sich die Nutzungen deiner Crew dort nur von einem Telefon, Mac oder Windows-PC erlauben, das sie freigibt; die .deb-, .rpm- und Arch-Pakete bestätigen dich auf dem Computer selbst.
+
+Auf Linux mit systemd führt Infinitary die Programme deiner Crew in einer eigenen Gruppe aus, mit niedrigerer Prozessorpriorität als dein Desktop und unter einem Speicherlimit, das Platz für die App und deinen Desktop lässt.
+Erreichen ihre Programme dieses Limit, bremst dein Computer sie und beendet eines nur, wenn das nicht reicht; das Crewmitglied, dem das Programm gehörte, erfährt davon und entscheidet, was zu tun ist.
+Ohne systemd, etwa in einem Container, gibt es kein solches Limit, und wenn der Speicher ausgeht, beendet dein Computer eines der Programme deiner Crew vor Infinitary.
 
 ## Auf Windows {#on-windows}
 
@@ -36,16 +40,18 @@ Lass die intelligente App-Steuerung bitte aktiviert und warte auf den signierten
 Der Installer installiert Infinitary nur für dich, fügt es dem Startmenü hinzu und öffnet es.
 Hat dein PC kein Git for Windows, bietet Infinitary beim ersten Start an, es zu installieren, denn deine Crew braucht es.
 
+Infinitary hält die Befehle deiner Crew unter einem Speicherlimit, das Platz für die App und deinen Desktop lässt.
+Fordert ein Befehl über dieses Limit hinaus mehr Speicher an, lehnt Windows das ab, und der Befehl kann mit einem Speicherfehler scheitern, statt den Speicher deines PCs zu füllen; das Crewmitglied, dem der Befehl gehörte, erfährt davon und entscheidet, was zu tun ist.
+
 ## Auf iPhone und iPad {#on-iphone-and-ipad}
 
 Hol dir Infinitary für iPhone und iPad im [App Store](https://apps.apple.com/app/infinitary/id6838484382).
-Um neue Versionen früher auszuprobieren, [schreib eine E-Mail an help@getinfinitary.com, um bei TestFlight mitzumachen](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 Unter [iPhone und iPad](/de/iphone-and-ipad/) steht, wie du dich mit deinem Computer verbindest.
 
 ## Was du brauchst {#what-you-need}
 
 - **Einen Computer.**
-  Einen Mac mit macOS 12 oder neuer, einen Linux-Computer mit x64-Prozessor oder einen Windows-11-PC mit x64-Prozessor (experimentell).
+  Einen Mac mit macOS 12 oder neuer, einen Linux-Computer mit x64- oder ARM64-Prozessor oder einen Windows-11-PC mit x64-Prozessor (experimentell).
 - **Ein KI-Abo.**
   Dein erster Offizier braucht mindestens ein Abo, das antworten kann: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.
 - **Claude Code, für Claude.**
@@ -55,12 +61,17 @@ Unter [iPhone und iPad](/de/iphone-and-ipad/) steht, wie du dich mit deinem Comp
 ## Dein erster Start {#your-first-launch}
 
 1. Öffne Infinitary.
-   Das Fenster begrüßt dich und zeigt für jeden Anbieter eine Schaltfläche.
-2. Wähl deinen Anbieter und melde dich so an, wie er es verlangt: in deinem Browser, mit einem Code oder mit einem Schlüssel, den du einfügst.
-3. Sobald ein Abo antworten kann, öffnet sich das Nachrichtenfeld, und dein erster Offizier ist bereit.
+   Dein erster Offizier begrüßt dich und fragt, wo er wohnen soll.
+2. Wähl **Dieser Computer**, damit dein erster Offizier auf dem Computer, den du gerade nutzt, bleibt.
+   Für jeden Anbieter erscheint eine Schaltfläche.
+3. Wähl deinen Anbieter und melde dich so an, wie er es verlangt: in deinem Browser, mit einem Code oder mit einem Schlüssel, den du einfügst.
+4. Sobald ein Abo antworten kann, öffnet sich das Nachrichtenfeld, und dein erster Offizier ist bereit.
 
 Richte deinen ersten Offizier auf einem Computer ein, der möglichst oft eingeschaltet bleibt.
 Deine anderen Geräte brauchen deinen ersten Offizier wach.
+Soll er auf einem anderen Computer leben, der eingeschaltet bleibt, wähl stattdessen **Ein anderer Computer**.
+Läuft dein erster Offizier schon auf einem anderen Computer, wähl **Einer, der schon läuft**, um ihn von dem Computer aus zu steuern, den du gerade nutzt.
+Siehe [Der erste Start](/de/first-launch/) zu jeder Möglichkeit.
 
 Wie du Infinitary später aktualisierst oder entfernst, steht unter [Infinitary aktualisieren und entfernen](/de/update-and-remove/).
 Wenn etwas nicht funktioniert, siehe [Hilfe bekommen](/de/get-help/).

@@ -3,13 +3,16 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type BatchRecord, EMPTY_BATCH_RECORD } from "@shared/batches";
 import { describe, expect, it, vi } from "vitest";
+import { BRANCH, home, REPO, TASK } from "../../../tests/helpers/ownBatchChangeHome";
+import { insertTask } from "../../../tests/helpers/prCiHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { LEFT_OUT_WORDS } from "../batches/combine";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import { approvedChangeBase, followBase, recordedBases } from "./baseFollow";
+import { approvedBaseCandidates, approvedChangeBase, followBase } from "./baseFollow";
 import { lineageFacts } from "./checkChangeTool";
 import { renderRepairAssessmentBrief } from "./intentBrief";
 import { unaccountedPaths } from "./mergeAuthorization";
@@ -213,7 +216,7 @@ describe("following the part under it", () => {
     };
     const read = await lineageFacts(facts.repo, {
       ...question,
-      recordedBases: [facts.newer, facts.first],
+      builtOn: [facts.newer, facts.first],
     });
     if (!read.known) throw new Error(read.why);
     expect(read.baseInTo).toBe(true);
@@ -227,13 +230,12 @@ describe("following the part under it", () => {
   });
 
   // The captain's answer on the review's question: the repair's independent assessment
-  // starts from the version the part was approved on, worked out when it is commissioned.
+  // starts from the version the part was approved on.
   it("briefs a repair's assessment with the approved change read from the version the part was built on", async () => {
     const facts = chain();
     const { tasks, later } = setup(facts);
-    const recorded = recordedBases(tasks, tasks.get(later.id)!, facts.newer);
+    const recorded = approvedBaseCandidates(tasks, later);
     expect(recorded).toEqual([facts.first]);
-    expect(recordedBases(tasks, tasks.get(later.id)!, facts.second)).toBeUndefined();
     const approvedBase = await approvedChangeBase(facts.repo, facts.second, facts.newer, recorded);
     expect(approvedBase).toBe(facts.first);
     const brief = renderRepairAssessmentBrief({
@@ -252,5 +254,78 @@ describe("following the part under it", () => {
     expect(brief).toContain(`git diff ${facts.first} ${facts.second}`);
     expect(run(facts.repo, "diff", "--name-only", approvedBase, facts.second)).toBe("panel.ts");
     expect(brief).not.toContain("git merge-base");
+  });
+});
+
+// Intent: INF-17265's goal: "A conflict repair of a change its crewmate had built on another
+// task's unmerged version compares only that change's own files, so the declaration need not
+// name files other changes touched." INF-17102 was approved on another task's version it had
+// moved onto by itself, which sat on a practice version, then rebuilt on the default branch.
+describe("a repair of a change approved on another task's version no record names", () => {
+  function moved() {
+    const repo = scratchDir("infinitary-moved-onto-");
+    run(repo, "init", "--initial-branch=main");
+    run(repo, "config", "user.name", "Ada Crew");
+    run(repo, "config", "user.email", "ada@example.com");
+    commit(repo, "readme.md", "meter\n", "chore: start the meter");
+    run(repo, "checkout", "-b", "practice");
+    commit(repo, "chart.ts", "export const chart = 1;\n", "feat: draw the chart");
+    run(repo, "checkout", "-b", "inf/csv-export");
+    const theirs = commit(repo, "export.ts", "export const csv = 1;\n", "feat: add the CSV export");
+    run(repo, "checkout", "-b", BRANCH);
+    const approved = commit(repo, "panel.ts", "export const panel = 1;\n", "feat: show the export");
+    run(repo, "checkout", "main");
+    const base = commit(repo, "license.md", "MIT\n", "docs: add the license");
+    run(repo, "checkout", "-b", "rebuilt");
+    run(repo, "cherry-pick", approved);
+    const repaired = run(repo, "rev-parse", "HEAD");
+    const more = commit(repo, "legend.ts", "export const legend = 1;\n", "feat: add a legend");
+    const at = home({ dir: repo, head: approved });
+    at.forge.mainHead = base;
+    insertTask(at.tasks, { id: "export01", repoId: REPO, branch: "inf/csv-export" });
+    const { target } = standingApproval();
+    const kept = (branch: string, head: string) =>
+      standingApproval({ target: { ...target, repoId: REPO, branch }, approvedHead: head });
+    seedDelivery(at.tasks, "export01", {
+      headSha: theirs,
+      mergeAuthorization: kept("inf/csv-export", theirs),
+    });
+    seedDelivery(at.tasks, TASK, {
+      headSha: approved,
+      mergeAuthorization: kept(BRANCH, approved),
+    });
+    const declare = (toHead: string) => {
+      at.forge.pushed = toHead;
+      return at.service.checkTool.checkForCrew(TASK, {
+        conflictRepair: {
+          fromHead: approved,
+          toHead,
+          newBase: base,
+          impact: "none",
+          changedPaths: [],
+          evidence: "The same change on the newer default branch.",
+          validation: "The unit tests.",
+        },
+      });
+    };
+    return { at, repaired, more, declare };
+  }
+
+  it("is accepted with no path named, though the approved version held the other changes' files", async () => {
+    const { at, repaired, declare } = moved();
+    expect(await declare(repaired)).toContain(
+      `Repair accepted: the captain's kept merge approval now covers ${repaired}`,
+    );
+    expect(at.tasks.get(TASK)?.delivery?.mergeAuthorization?.lineage).toMatchObject([
+      { toHead: repaired, impact: "none", changedPaths: [] },
+    ]);
+  });
+
+  it("is refused naming only the file the repair added", async () => {
+    const { at, more, declare } = moved();
+    expect(await declare(more)).toContain(
+      "these paths differ from the approved change and the declaration does not name them: legend.ts. Name",
+    );
+    expect(at.tasks.get(TASK)?.delivery?.mergeAuthorization?.lineage).toEqual([]);
   });
 });

@@ -15,6 +15,7 @@ import {
 } from "./answerDelivery";
 import type { AskEnding, AskThread } from "./askEnding";
 import { answerMissingWake } from "./captainWakes";
+import { WaitingThreads } from "./waitingThreads";
 
 /**
  * The inbox ref the answer-missing wake rides. The wake's once-name
@@ -34,7 +35,7 @@ export type AnswerDeliveryHost = {
    * the captain took its message back. Absent, notices stay up.
    */
   withdrawNotice?: (cardId: string, reason: string) => void;
-  /** The title of a card the captain replied under, when it is still on the stack. */
+  /** The title of a card the captain replied under, when it is still on the stack, open or ended. */
   cardTitle: (cardId: string) => string | undefined;
   /**
    * The title of a closed card when its own author withdrew it before the
@@ -51,13 +52,19 @@ export type AnswerDeliveryHost = {
   observe?: boolean;
 };
 
-/** The card reads the check takes from the card stack: open titles and closed cards' endings. */
+/**
+ * The card reads the check takes from the card stack: the titles of open
+ * cards and of ended cards still on the captain's screen, and closed cards'
+ * endings.
+ */
 export function cardLookups(cards: {
   snapshot: () => readonly Pick<Card, "id" | "title">[];
+  ended: { get: (cardId: string) => Pick<Card, "id" | "title"> | undefined };
   past: (cardId: string) => PastCard | undefined;
 }): Pick<AnswerDeliveryHost, "cardTitle" | "withdrawnTitle"> {
   return {
-    cardTitle: (cardId) => cards.snapshot().find((card) => card.id === cardId)?.title,
+    cardTitle: (cardId) =>
+      (cards.snapshot().find((card) => card.id === cardId) ?? cards.ended.get(cardId))?.title,
     withdrawnTitle: (cardId) => {
       const past = cards.past(cardId);
       return past?.ending.how === "author-withdrawal" ? past.title : undefined;
@@ -90,11 +97,16 @@ export type DeliveryTurnEnd = {
  */
 export class AnswerDeliveryCheck {
   private adopted = new Set<string>();
+  /** The adopted messages whose words the batch carries: parked captain turns. */
+  private spoken = new Set<string>();
   private retryAsk: string | undefined;
   /** The running turn reads an answer a captain's message waits on. */
   private answerTurn = false;
+  private readonly waiting: WaitingThreads;
 
-  constructor(private readonly host: AnswerDeliveryHost) {}
+  constructor(private readonly host: AnswerDeliveryHost) {
+    this.waiting = new WaitingThreads(host.tasks, host.ending);
+  }
 
   /** The running turn is the one output-only retry: it may only show an answer. */
   get outputOnly(): boolean {
@@ -113,22 +125,23 @@ export class AnswerDeliveryCheck {
   /**
    * A drained batch carries saved messages back: parked captain words name
    * theirs, the answer-missing wake names the one it retries (and is judged
-   * as retrying from here on), and a requested-response wake brings back
-   * each message its request was asked for.
+   * as retrying from here on), and a requested-response or command-answered
+   * wake brings back each message its request or command was for.
    */
   adopt(rows: readonly InboxRow[]): void {
     for (const row of rows) {
       const facts = row.facts;
       if (facts?.kind === "captain-turn" && facts.askId) {
         this.adopted.add(facts.askId);
+        this.spoken.add(facts.askId);
       } else if (facts?.kind === "answer-missing") {
         this.adopted.add(facts.askId);
         this.retryAsk = facts.askId;
         if (this.host.tasks.capture.getAsk(facts.askId)?.delivery !== "retrying") {
           this.host.tasks.capture.setAskDelivery(facts.askId, "retrying");
         }
-      } else if (facts?.kind === "requested-response") {
-        // The answer to a request asked for a captain's message: the turn
+      } else if (facts?.kind === "requested-response" || facts?.kind === "command-answered") {
+        // The answer to a request or command for a captain's message: the turn
         // that reads it reads that message too, so its follow-up stays the
         // message's and the message is judged when it ends - its card, or
         // the one retry (docs/task-capture.md "How a message ends").
@@ -143,25 +156,44 @@ export class AnswerDeliveryCheck {
 
   /**
    * The captain's messages still waiting on the answer a requested-response
-   * wake carries. Such a wake is served in a turn of its own, as the one
+   * or command-answered wake carries. Such a wake is served in a turn of its own, as the one
    * retry is, so the turn that reads it reads only those messages.
    */
   waitingOn(row: InboxRow): AskRecord[] {
     const facts = row.facts;
-    if (facts?.kind !== "requested-response") return [];
-    return this.host.tasks.capture
-      .requestAsks(facts.taskId, facts.requestId)
-      .filter(
-        (ask) =>
-          ask.followed &&
-          ask.answeredAt === null &&
-          (ask.delivery === "covered" || JUDGEABLE_DELIVERY.includes(ask.delivery)),
-      );
+    const { capture } = this.host.tasks;
+    const asks =
+      facts?.kind === "requested-response"
+        ? capture.requestAsks(facts.taskId, facts.requestId)
+        : facts?.kind === "command-answered"
+          ? facts.asks.flatMap((id) => capture.getAsk(id) ?? [])
+          : [];
+    return asks.filter(
+      (ask) =>
+        ask.followed &&
+        ask.answeredAt === null &&
+        (ask.delivery === "covered" || JUDGEABLE_DELIVERY.includes(ask.delivery)),
+    );
   }
 
   /** The saved messages a drained batch carried back to the running turn. */
   adoptedAsks(): string[] {
     return [...this.adopted];
+  }
+
+  /**
+   * The adopted messages the captain sent into the running turn, their words
+   * served in it. A message a requested-response wake or the one retry
+   * carries back is judged and attributed here, but its words are not the
+   * turn's (docs/task-capture.md, "Mechanics").
+   */
+  spokenAsks(): string[] {
+    return [...this.spoken];
+  }
+
+  /** The captain's live words start the running turn: theirs until it ends. */
+  spoke(askId: string): void {
+    this.spoken.add(askId);
   }
 
   /** The messages the running turn has read so far. */
@@ -180,6 +212,21 @@ export class AnswerDeliveryCheck {
   // retain the capture scope when they have no session witness.
   note(entry: DeliveryNote, read: readonly string[] = this.scope()): void {
     this.save(read, entry);
+  }
+
+  /**
+   * A message the app answered by starting its work itself, outside any turn
+   * (a /feedback while the first mate cannot answer, `feedbackFromApp.ts`):
+   * the work is its fact and covers it, as a first mate spawn would.
+   */
+  coveredByApp(askId: string, entry: DeliveryNote): void {
+    if (this.host.observe) return;
+    this.save([askId], entry);
+    try {
+      this.host.tasks.capture.setAskDelivery(askId, "covered");
+    } catch (caught) {
+      console.warn("[firstmate] answer delivery could not cover a message:", caught);
+    }
   }
 
   /**
@@ -225,7 +272,9 @@ export class AnswerDeliveryCheck {
    */
   endTurn(end: DeliveryTurnEnd): void {
     const unread = new Set(end.unread);
-    const scope = [...new Set([...end.asks, ...this.adopted])];
+    // A steer handed back unread leaves whatever this turn credited to it by
+    // name: the turn that reads it again judges it afresh.
+    const scope = [...new Set([...end.asks, ...this.adopted, ...unread])];
     try {
       if (this.host.observe) return;
       for (const id of scope) {
@@ -237,7 +286,7 @@ export class AnswerDeliveryCheck {
           console.warn("[firstmate] answer delivery could not judge a message:", caught);
         }
       }
-      if (!end.held) this.sweep();
+      if (!end.held) this.readOpen("moved");
     } finally {
       this.clear();
     }
@@ -255,6 +304,7 @@ export class AnswerDeliveryCheck {
 
   clear(): void {
     this.adopted.clear();
+    this.spoken.clear();
     this.retryAsk = undefined;
     this.answerTurn = false;
   }
@@ -306,14 +356,28 @@ export class AnswerDeliveryCheck {
    * about, is left to that.
    */
   sweep(): void {
+    this.readOpen("all");
+  }
+
+  /**
+   * The sweep, over every covered message or, when a turn ends, over those
+   * that may have moved since the last one (`WaitingThreads`): the end holds
+   * the main thread, and few messages move between two turns.
+   */
+  private readOpen(which: "all" | "moved"): void {
     if (this.host.observe) return;
     this.withdrawNotices();
-    for (const thread of this.host.ending.openThreads()) {
+    const { ending, tasks } = this.host;
+    const threads = tasks.readProjection(() => {
+      const covered = tasks.capture.openThreadAsks().filter((ask) => ask.delivery === "covered");
+      return ending.threadsFor(this.waiting.toRead(covered, which));
+    });
+    for (const thread of threads) {
       try {
-        if (thread.ask.delivery !== "covered") continue;
-        const state = this.host.ending.state(thread);
+        const state = ending.state(thread);
         if (state.kind === "accepted") this.finalize(thread, state.cardId);
         else if (state.kind === "missing") this.retry(thread.ask.id, thread);
+        else this.waiting.keep(thread, state);
       } catch (caught) {
         console.warn("[firstmate] answer delivery could not read a message's ending:", caught);
       }

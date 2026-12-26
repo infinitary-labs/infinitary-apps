@@ -31,7 +31,10 @@ function pauseAt(slot: number): DiskPause {
   return pause;
 }
 const nothingLeftBehind = async () => ({ stops: [], programs: [], runs: [], kept: [] });
-const noMoveRead = { readMoveOptions: async () => ({ ok: false as const, text: "" }) };
+const noMoveRead = {
+  readMoveOptions: async () => ({ ok: false as const, text: "" }),
+  eligibility: { moveWouldWaitFor: () => [] },
+};
 
 function home() {
   const db = freshDatabase();
@@ -106,6 +109,8 @@ it("retains an unresolved pause beside a recorded one and delivers it once when 
       moves: noMoveRead,
       work: { ask: async () => undefined, inReach: () => false, takesCurrentWork: () => false },
       notify: (wake) => inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, "scheduled"),
+      steer: () => undefined,
+      steerOverAsk: () => undefined,
       broadcast: () => {},
     },
   );
@@ -191,6 +196,8 @@ it("acknowledges exactly the recorded subset across bounded mixed-sample orders"
           moves: noMoveRead,
           work: { ask: async () => undefined, inReach: () => false, takesCurrentWork: () => false },
           notify: (wake) => inbox.enqueueWake(FIRSTMATE_RECIPIENT, wake, "scheduled"),
+          steer: () => undefined,
+          steerOverAsk: () => undefined,
           broadcast: () => {},
         },
       );

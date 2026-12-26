@@ -1,10 +1,13 @@
-import { chmod, copyFile, mkdir, realpath, rename, rm, stat } from "node:fs/promises";
+import { chmod, copyFile, mkdir, open, realpath, rename, rm, stat } from "node:fs/promises";
 import { basename, isAbsolute, join, resolve } from "node:path";
 import { type CardFile, cardFileId, cardFileStoredName } from "@shared/cardFiles";
 import type { PresentationFile, PresentationFileDraft } from "@shared/changePresentation";
-import { isProtectedFile } from "../files/fileReach";
+import { type CardFileKind, VIEWABLE_HEAD_BYTES, viewableType } from "@shared/viewableFiles";
+import { heldOriginal } from "../browser/downloadKeys";
+import { isProtectedFile, type ProtectedPlaces, protectedFileMessage } from "../files/fileReach";
 import { HANDOVER_FILE_BYTES, sha256OfFile } from "../tasks/handoverFiles";
 import { git, writeGitBlob } from "../workspace/git";
+import { type FirstmateCardFolders, firstmateEvidenceFile, resolvedTasks } from "./cardImages";
 
 /**
  * Files for the captain on a card (docs/card-authoring.md, "Files for the
@@ -25,10 +28,10 @@ export type CardFileRoot = {
   dir: string;
   taskId: string;
   /**
-   * The app's own sign-ins and keys on that computer (`protectedPlaces`),
+   * Closed places on that computer (`protectedPlaces`),
    * which a card never copies, as the files command never reads them.
    */
-  protectedPlaces: readonly string[];
+  protectedPlaces: ProtectedPlaces;
 };
 
 /** Where a crewmate's card files are kept, from its tools' delegate; absent, none can be. */
@@ -36,7 +39,7 @@ export function cardFileRoot(delegate: {
   picturesDir?: string;
   cwd?: string;
   taskId?: string;
-  protectedPlaces?: readonly string[];
+  protectedPlaces?: ProtectedPlaces;
 }): CardFileRoot | undefined {
   return delegate.picturesDir && delegate.cwd && delegate.taskId
     ? {
@@ -69,7 +72,40 @@ export async function keepCardFiles(
   return kept;
 }
 
-// i18n-exempt: refusal words served only to the crewmate's model
+/**
+ * Keeps the files a first mate card names, each by its absolute path in the
+ * evidence folder of a task the card names (`firstmateEvidenceFile`), under
+ * that task's id and in its `cards` folder, as its crewmate's card would.
+ */
+export async function keepFirstmateCardFiles(
+  paths: readonly string[],
+  folders: Pick<FirstmateCardFolders, "tasks" | "protectedPlaces">,
+): Promise<CardFile[]> {
+  if (paths.length === 0) return [];
+  const tasks = await resolvedTasks(folders);
+  const kept: CardFile[] = [];
+  for (const named of paths) {
+    const path = named.trim();
+    if (!path)
+      // i18n-exempt: a refusal served only to the model that emits the card
+      throw new Error("Card refused: a file in files is empty; name each file by its path.");
+    // i18n-exempt: a refusal served only to the model that emits the card
+    const { owner } = await firstmateEvidenceFile(path, tasks, "Card refused");
+    await mkdir(owner.dir, { recursive: true, mode: 0o700 });
+    const root: CardFileRoot = {
+      worktree: owner.realEvidence ?? owner.dir,
+      dir: owner.dir,
+      taskId: owner.taskId,
+      protectedPlaces: folders.protectedPlaces ?? [],
+    };
+    // The path as written: keepNamedFile resolves it again for its own checks,
+    // and its refusals and the file's name then say what the first mate wrote.
+    kept.push(await keepNamedFile(path, root, kept, CARD_REFUSED));
+  }
+  return kept;
+}
+
+// i18n-exempt: refusal words served only to the model that emits the card
 const CARD_REFUSED = {
   prefix: "Card refused:",
   again: "emit the card again",
@@ -98,18 +134,19 @@ async function keepNamedFile(
     throw new Error(`${prefix} there is no file at ${path} to put on the card.`);
   });
   if (await isProtectedFile(real, root.protectedPlaces))
-    throw new Error(
-      `${prefix} ${path} holds the app's own sign-ins or keys, which a card never carries.`,
-    );
-  const info = await stat(real);
+    throw new Error(`${prefix} ${protectedFileMessage(path)}`);
+  // A download whose key the crewmate was not given reaches the captain whole.
+  // A story's file never does: a story is read where the project lives.
+  const source = (refused === CARD_REFUSED ? await heldOriginal(real) : undefined) ?? real;
+  const info = await stat(source);
   if (!info.isFile())
     throw new Error(`${prefix} ${path} is not a file; put files on a card, never a folder.`);
   checkSize(path, info.size, refused);
   const name = basename(full);
   checkName(name, kept, refused);
-  const sha256 = await sha256OfFile(real);
+  const sha256 = await sha256OfFile(source);
   return keepCopy({ path, name, size: info.size, sha256 }, root, kept, refused, (part) =>
-    copyFile(real, part),
+    copyFile(source, part),
   );
 }
 
@@ -158,7 +195,22 @@ async function keepCopy(
     }
     await rename(part, to);
   }
-  return { id, name, bytes: size, sha256, path: to };
+  return { id, name, bytes: size, sha256, path: to, kind: await keptKind(to) };
+}
+
+/**
+ * What the kept copy's own first bytes say it is (`viewableType`), so its row
+ * offers View only for a file the viewer shows; the name is never the judge.
+ */
+async function keptKind(path: string): Promise<CardFileKind> {
+  const handle = await open(path, "r");
+  try {
+    const head = Buffer.alloc(VIEWABLE_HEAD_BYTES);
+    const { bytesRead } = await handle.read(head, 0, head.length, 0);
+    return viewableType(head.subarray(0, bytesRead))?.kind ?? "other";
+  } finally {
+    await handle.close();
+  }
 }
 
 /** A project path is a file's own name to git, never a pattern: `[`, `*` and `:` match only themselves. */

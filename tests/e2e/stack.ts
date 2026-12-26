@@ -5,15 +5,18 @@ import {
   type Locator,
   type Page,
 } from "@playwright/test";
+import { escapeHtml } from "../../src/shared/cardBodyMarkup";
 import {
   CARD_CHAT_LABEL,
   MERGE_CLOSES_MARK,
+  MERGE_CLOSES_WORDS,
   SETTLE_FACT_VALUE_CLASS,
   SETTLE_FACTS,
   type SettleFact,
 } from "../../src/shared/cards";
 import type { ComposerNotice } from "../../src/shared/composer";
-import { ENDED_CLOSE_CARD_LABEL, ENDED_CLOSE_LABEL } from "../../src/shared/endedCard";
+import { ENDED_CLOSE_LABEL } from "../../src/shared/endedCard";
+import * as m from "../../src/shared/i18n/messages.generated";
 import type { PushChannel, PushPayload } from "../../src/shared/ipc";
 import type { RiskDimension } from "../../src/shared/risk";
 import { drawnFrame } from "./frames";
@@ -88,6 +91,21 @@ export async function pushCards(
     },
     { channel, cards },
   );
+}
+
+/**
+ * A saved card's body as the host writes it once the strip's checks are read
+ * again. The host saves the strip's English and the fact it was worded from
+ * together, and the window words the fact, so a refresh that moved only the
+ * English would show the first reading's time.
+ */
+export function readAgain(
+  body: string,
+  was: { words: string; at: number },
+  now: { words: string; at: number },
+): string {
+  const time = (at: number) => escapeHtml(JSON.stringify({ time: at }));
+  return body.replaceAll(was.words, now.words).replaceAll(time(was.at), time(now.at));
 }
 
 /** The pager of a stack of `count`, whatever position is shown; its words are the stack's own. */
@@ -253,7 +271,8 @@ export async function stageAtRest(page: Page): Promise<void> {
   await page.waitForFunction(
     () => {
       // An animation on what carries the card layer moves every card with
-      // it, as the overlay panel's entrance does (`card-overlay-in`).
+      // it, as the overlay panel's entrance does (`card-overlay-in`); the
+      // list slides on a wrapper of its own as the center view changes.
       const carriers: Element[] = [];
       for (
         let part = document.querySelector("[data-card-layer]")?.parentElement;
@@ -263,7 +282,7 @@ export async function stageAtRest(page: Page): Promise<void> {
         carriers.push(part);
       return [
         ...document.querySelectorAll(
-          "[data-card-layer] :is([data-stage-entry], [data-card-peek], [data-card-presentation])",
+          "[data-card-layer] :is([data-stage-entry], [data-card-peek], [data-card-presentation], [data-card-list-stage])",
         ),
         ...carriers,
       ].every((moving) =>
@@ -409,13 +428,12 @@ export type FactsStrip = Readonly<Record<SettleFact, Locator>> & {
   readonly why: (fact: SettleFact) => Locator;
   /** The facts the strip holds, in the order it shows them. */
   readonly facts: () => Promise<SettleFact[]>;
-  /** The app's line saying whether the merge closes the task (INF-2490), at the left end of the buttons row. */
+  /** The app's line saying that the task continues after the merge (INF-2490), before the buttons; a merge that closes the task says so on rest (`mergeClosesOnRest`). */
   readonly mergeLine: Locator;
 };
 
 /**
- * The host's fact strip above the buttons of the card whose body frame this
- * is, found by the fact each item carries (`data-fact`), never by its label's
+ * The host's fact strip in the foot of the card whose body frame this is, found by the fact each item carries (`data-fact`), never by its label's
  * words. Each fact's locator is its value, whose text is the value alone (a
  * status dot draws no text).
  */
@@ -441,6 +459,18 @@ export function factsStrip(frame: FrameLocator): FactsStrip {
         .locator("[data-fact]")
         .evaluateAll((found) => found.map((each) => each.getAttribute("data-fact") as SettleFact)),
   };
+}
+
+/**
+ * The merge button of the card whose body frame this is, when it says that the
+ * merge closes the task: its words on rest, which are its accessible
+ * description too, with no line of the card's own (INF-17677).
+ */
+export function mergeClosesOnRest(frame: FrameLocator): Locator {
+  const card = frame.owner().locator("xpath=ancestor::section[@data-response-card][1]");
+  return card
+    .filter({ hasNot: frame.owner().page().locator(`[${MERGE_CLOSES_MARK}]`) })
+    .locator(`[data-card-actions] button[aria-description="${MERGE_CLOSES_WORDS.closes}"]`);
 }
 
 /**
@@ -493,7 +523,7 @@ export const noteDone = (page: Page, scope: Locator = shownEntry(page)) =>
 /** The shown card's ended line in its thread (INF-3071), with its own Close card button. */
 export const endedLine = (page: Page) => shownEntry(page).locator("[data-thread-ended]");
 export const endedCloseCard = (page: Page) =>
-  endedLine(page).getByRole("button", { name: ENDED_CLOSE_CARD_LABEL, exact: true });
+  endedLine(page).getByRole("button", { name: m.cardEndedCloseCard(), exact: true });
 
 /**
  * Returns once the card titled `title`, ended by its author while the

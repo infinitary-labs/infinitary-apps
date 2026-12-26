@@ -39,7 +39,7 @@ export const CLAUDE_RATE_LIMIT_MAX_MS = 24 * 60 * 60 * 1000;
  */
 export const CLAUDE_HOLD_RENEW_INTERVAL_MS = 30 * 60 * 1000;
 /** Timer drift: a tick one interval after the last ask must not be skipped. */
-const ASK_SLACK_MS = 2_000;
+export const ASK_SLACK_MS = 2_000;
 
 /** One answer from the usage service, under the login it was asked with. */
 type ClaudeAsk = { at: number; nextAskAt: number; view: QuotaProviderView; login?: string };
@@ -94,6 +94,8 @@ export type QuotaFetcherOptions = {
   auth: QuotaAuth;
   http: QuotaHttp;
   models: () => QuotaCatalogModel[];
+  /** The enabled accounts of each pay-per-use provider, as `buildModelsCatalog` reads them. */
+  payPerUseAccounts?: (provider: string) => readonly string[] | undefined;
   /**
    * Account rows whose quota arrives on their own sessions rather than from
    * a sensor call (account-broker phase 7). They are merged into the same
@@ -220,7 +222,13 @@ export function createQuotaFetcher(
       fetchedAt,
       providers: [...providers, ...(options.pushed?.(fetchedAt) ?? [])],
     };
-    const catalog = buildModelsCatalog(options.models(), snapshot.providers, generatedAt);
+    const catalog = buildModelsCatalog(
+      options.models(),
+      snapshot.providers,
+      generatedAt,
+      undefined,
+      options.payPerUseAccounts,
+    );
     return { snapshot, catalog };
   };
 }
@@ -258,7 +266,7 @@ async function fetchOneAccount(
     ...base,
     status: outcome.status,
     windows: outcome.windows,
-    ...(outcome.windows.length > 0 ? { measuredAt: now } : {}),
+    ...(outcome.windows.length > 0 ? { measuredAt: outcome.measuredAt ?? now } : {}),
     ...(outcome.credits ? { credits: outcome.credits } : {}),
     ...(outcome.savedResets ? { savedResets: outcome.savedResets } : {}),
     ...(outcome.plan ? { plan: outcome.plan } : {}),
@@ -482,7 +490,9 @@ async function dispatch(
         options.endpoints?.grokKeyUrl,
       );
     case "claude":
-      return fetchClaudeQuota(http, auth, now, options.endpoints?.claudeUsageUrl);
+      return auth.clientUsage
+        ? auth.clientUsage(now)
+        : fetchClaudeQuota(http, auth, now, options.endpoints?.claudeUsageUrl);
     case "kimi":
       return fetchKimiQuota(http, auth, now, options.endpoints?.kimiUsageUrl);
     case "copilot":

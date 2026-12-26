@@ -22,6 +22,8 @@ import {
   HANDOFF,
   handoffSentences,
 } from "../prompts/cardContract";
+import { DELIVERY_GUIDE, FIRSTMATE_GUIDES, FOLLOW_UPS_GUIDE } from "../prompts/firstmateGuides";
+import wording from "../prompts/wording.generated.json";
 import { CREWMATE_TOOLS } from "./crewmateTaskTools";
 import { AFTER_MERGE_STORY_RULE, PREPARE_CHANGE_STORY_DESCRIPTION } from "./forgeTools";
 import {
@@ -58,10 +60,11 @@ describe("continuation instructions served at the seven moments", () => {
     // longer asks the body to name them; the story tool says so instead.
     expect(CREWMATE_EMIT_CARD_DESCRIPTION).not.toContain("name it in the body");
     expect(PREPARE_CHANGE_STORY_DESCRIPTION).toContain(AFTER_MERGE_STORY_RULE);
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
+    // INF-10098: a "Continue: …" filing is the first mate's follow-ups guide's.
+    expect(FOLLOW_UPS_GUIDE).toContain(
       "first link_tasks blocks from origin to filing, then set update_task start_policy when-ready",
     );
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
+    expect(FOLLOW_UPS_GUIDE).toContain(
       'Merge wakes and settle_task results name "Continue: …" tasks that start themselves; drop one only when another task does its work.',
     );
     expect(FIRSTMATE_PROMPT_CORE).toContain("without a merge action");
@@ -69,7 +72,7 @@ describe("continuation instructions served at the seven moments", () => {
     // the waiter's start and merge until the other task closes; INF-5269's
     // default-on rule starts it at that task's approval on batched pull
     // requests unless the waiter needs it merged.
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
+    expect(DELIVERY_GUIDE).toContain(
       "Record every wait that turn with link_tasks blocks from the task whose close gives what the waiter needs; it holds start and merge until then, except that on batched pull requests the start comes at that task's merge approval: when the waiter needs it merged, such as for a release, add that wait with update_task blocked_by and needs_merge in one call instead, since a link alone can start it at once.",
     );
   });
@@ -140,9 +143,14 @@ describe("selective filing reaches every agent that acts on it", () => {
   });
 
   it("has the Firstmate weed out repeats, keep a filing with a reason, offer optional ideas together, and check what a merge covered", () => {
-    const core = FIRSTMATE_PROMPT_CORE;
+    // INF-10098: the first mate reads these in its follow-ups guide, which its core names.
+    expect(FIRSTMATE_PROMPT_CORE).toContain("triage them by the follow-ups guide");
+    const core = FOLLOW_UPS_GUIDE;
     expect(core).toContain("Search tasks first; drop a repeat as covered");
-    expect(core).toContain("leave planned with a verdict and priority");
+    // #690's plan, part 2: a filing stays planned only for the captain's call.
+    expect(core).toContain(
+      "start or queue one you would start yourself (update_task start_now, or start_policy when-ready with blocked_by), leave one planned with a verdict and priority only for the captain's call",
+    );
     expect(core).toContain("Optional ideas stay unfiled unless the captain picks them");
     expect(core).toContain("offer worthwhile choices on one decision card.");
     // A captain's merge wakes the first mate only when it fails or frees work
@@ -152,9 +160,12 @@ describe("selective filing reaches every agent that acts on it", () => {
       "Link unstarted tasks the report says it covers to wait on it (link_tasks blocks, on request); after merge, drop one as covered only if its whole goal was met",
     );
     expect(core).toContain("removing blocks links first. Partial or unsure tasks stay");
-    expect(core).toContain("naming each key checked, its fate and those unchecked");
+    // The release-cut re-check stays in the core, beside "Never drop by age".
+    expect(FIRSTMATE_PROMPT_CORE).toContain(
+      "naming each key checked, its fate and those unchecked",
+    );
     expect(updateParameters.properties.verdict?.description).toContain(
-      "what waiting costs, who pays it and what would start it",
+      "why it waits for their Start and what waiting costs. The captain reads it on its Backlog row.",
     );
     expect(updateParameters.properties.reason?.description).toContain("covered by its key");
   });
@@ -166,7 +177,7 @@ describe("the tradeoff chart's rules reach every card author (INF-6293)", () => 
   // for plan, decision and review cards alike, the first mate's included.
   it("serves the one text to the first mate and every crewmate runtime", () => {
     const facts = [
-      "A question whose options differ under two or more whole-product qualities carries a <table data-inf-tradeoff> under its options",
+      "A question whose options differ under two or more whole-product qualities carries a <table data-inf-tradeoff> inside its <fieldset>, after its options",
       "Headings are qualities wanted more of, named positively so high is better (save cost, never cost",
       "in one or two words that fit any change",
       // The captain: headings are open, "the agent should have the freedom to
@@ -177,7 +188,8 @@ describe("the tradeoff chart's rules reach every card author (INF-6293)", () => 
       "No table for a look, wording or layout, one quality, a yes or no, a consent",
     ];
     for (const [name, served] of [
-      ["firstmate", buildFirstmateSystemPrompt()],
+      // INF-10098: the first mate reads it in its tradeoffs guide.
+      ["firstmate", `${buildFirstmateSystemPrompt()}\n\n${FIRSTMATE_GUIDES.tradeoffs}`],
       ["crewmate/pi", buildCrewmateSystemPrompt("pi")],
       ["crewmate/claude", buildCrewmateSystemPrompt("claude")],
     ] as const) {
@@ -188,8 +200,9 @@ describe("the tradeoff chart's rules reach every card author (INF-6293)", () => 
 
 /**
  * The plan-to-build handoff, read the way each agent receives it: the
- * served persona prompt, plus the sequences document the Firstmate is
- * served after it and the basis section a builder's brief carries. Each
+ * served persona prompt, plus the sequences document and the guides the
+ * Firstmate reads when their moment comes (INF-10098) and the basis
+ * section a builder's brief carries. Each
  * fact must reach every agent that acts on it, wherever its one home is;
  * a fact that stops reaching one is a change of behaviour, not of structure.
  */
@@ -212,7 +225,7 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
   type Role = "firstmate" | "planner" | "builder";
   const firstmateAgent: Agent = [
     "firstmate",
-    `${buildFirstmateSystemPrompt()}\n\n${SEQUENCES_SEED}`,
+    `${buildFirstmateSystemPrompt()}\n\n${SEQUENCES_SEED}\n\n${Object.values(FIRSTMATE_GUIDES).join("\n\n")}`,
   ];
   const roles: Record<Role, readonly Agent[]> = {
     firstmate: [firstmateAgent],
@@ -353,17 +366,24 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
       "A planner never edits product code",
       "After an answer authorizes a build, report without a new captain wait",
       "A preview ships nothing: scratch stays private in the working copy",
-      "footer choices and author-directed replies submit current settings",
     ];
+    // INF-16652's approved plan: the first mate's composition guide carries the playable preview's controls rule.
+    reaches(
+      ["footer choices and author-directed replies submit current settings"],
+      ["firstmate", "planner"],
+    );
     const builderOnly = [
       "The builder records and acknowledges the resolved implementation spec",
       "A saved build first checks the plan against the current code",
     ];
-    const everyCrewmate = [
-      "Declare asking true on a question card",
-      // INF-2715: the Firstmate's own cards are static, so a card script is the crew's alone.
-      "An inline <script> (no src) may add behavior",
-    ];
+    const everyCrewmate = ["Declare asking true on a question card"];
+    // INF-16652's approved plan: the first mate reads the script line in its composition guide, as every crewmate does in its prompt.
+    reaches(
+      [
+        "Any body may bring its own <style>, classes, <canvas> and an inline <script>, which may add behavior",
+      ],
+      ["firstmate", "planner", "builder"],
+    );
     reaches(plannerOnly, ["planner"]);
     missing(plannerOnly, ["firstmate", "builder"]);
     reaches(builderOnly, ["builder"]);
@@ -402,7 +422,7 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
     expect(update?.description).not.toContain("Ask-first always cancels unsent merges");
     expect(update?.description).not.toContain("destination changes cancel old approval");
     expect(update?.description).not.toContain("Sent merges cannot stop");
-    expect(FIRSTMATE_HANDOFF).toContain(
+    expect(FIRSTMATE_GUIDES.plans).toContain(
       "call update_task basis first, read success, then call update_task start_now separately",
     );
   });
@@ -410,7 +430,8 @@ describe("the plan-to-build handoff reaches every agent that acts on it", () => 
   it("sends an ask for a prototype to a plan with a preview, and grounds its builder", () => {
     const [, firstmate] = firstmateAgent;
     for (const fact of [
-      "an ask for a prototype, a mock-up or a try is a plan with a playable preview, relayed as the plan line says",
+      // INF-16652's approved plan keeps only a project's own screens on this route.
+      "A prototype, mock-up or try of a project's own screens is a plan with a playable preview, relayed as the plan line says",
       "When I ask for a prototype, a mock-up or to try something, it is this plan with a playable preview as the card: the thing itself, adjustable, its settings staged for the build.",
       "without planning again",
       "task as basis",
@@ -445,7 +466,7 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
 
   it("gives every persona the authoring text exactly once", () => {
     const decisionFirst =
-      "An answer implying any captain next step, even optional, is a decision; only a pure fact is a note.";
+      "End with what happens next, who acts and when: anything waiting on the captain - a choice, consent, sign-in, work the crew proposes, or whether work stopped short of their ask goes on - makes it a decision whose choices each say what follows; else a note naming the crew's step and owner.";
     expect(CARD_AUTHORING.split(decisionFirst).length - 1).toBe(1);
     for (const [name, prompt] of personas) {
       const text = name === "firstmate" ? FIRSTMATE_CARD_AUTHORING : CREWMATE_CARD_AUTHORING;
@@ -458,6 +479,21 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     // An answer task reads them once, in its answer-shape section.
     expect(renderAnswerShapeSection().split(ANSWER_CARD_AUTHORING).length - 1).toBe(1);
     expect(ANSWER_CARD_AUTHORING).toContain("A preview ships nothing");
+  });
+
+  // INF-16652's plan, part cards-take-asked-form: the captain's words, "I can
+  // ask for whatever I want, without us resorting to a few prescribed
+  // primitives", and their answer free-always on unasked motion.
+  it("tells every persona that the captain's asked form overrides core authoring, within the card's limits", () => {
+    const override =
+      "The captain's ask for a card's look, layout, motion or interaction overrides core authoring guidance; consent, host effects, footer buttons and frame limits hold.";
+    for (const [name, prompt] of personas) {
+      expect(prompt.split(override).length - 1, name).toBe(1);
+      expect(prompt, name).not.toContain("never on arrival and never in a loop");
+    }
+    expect(buildCrewmateSystemPrompt()).toContain(
+      "Motion may start on arrival, a press or a drag, and may play once or loop;",
+    );
   });
 
   it("gives every persona the five sentence habits for card copy, once (contract v4.58)", () => {
@@ -591,9 +627,7 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     expect(CARD_AUTHORING).not.toContain("statusStrip");
     expect(CARD_AUTHORING).not.toContain("quotaMeter");
     expect(CARD_AUTHORING).toContain("Draw whatever figure the explanation calls for.");
-    expect(CARD_AUTHORING).toContain(
-      "Crewmate answers, plans, decisions and notes may include demos",
-    );
+    expect(CARD_AUTHORING).toContain("Answers, plans, decisions and notes may include demos");
     expect(CARD_AUTHORING).toContain("Draw figures as inline <svg>");
     expect(CARD_AUTHORING).toContain("A full-width drawing is 750 units wide");
     expect(CARD_AUTHORING).not.toContain("350px");
@@ -605,21 +639,21 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     expect(CARD_AUTHORING).toContain("Each part of an explanation gets its own figure");
     expect(CARD_AUTHORING).not.toContain("an image the body carries as a data: URI renders");
     expect(CARD_AUTHORING).not.toContain("literal colors, <image>, filters");
-    // FI3-869: served guidance asks what a press adds, not the subject alone.
+    // FI3-869, reworded by INF-16652's approved plan: served guidance asks what motion adds, not the subject alone.
     for (const [name, prompt] of [
       ["crewmate/pi", buildCrewmateSystemPrompt("pi")],
       ["crewmate/claude", buildCrewmateSystemPrompt("claude")],
     ] as const) {
       for (const fact of [
-        "A figure plays only when a press shows what one still drawing cannot hold",
+        "A figure moves only when motion shows what one still drawing cannot hold",
         "a figure with one value the reader would vary takes one control that redraws it",
-        "Motion runs on the captain's press or drag, one pass, never on arrival and never in a loop",
+        "Motion may start on arrival, a press or a drag, and may play once or loop",
         "Every other figure stays still, a timeline, a chart, numbered steps and a flow among them",
         "a cursor or highlight sweeping a drawing that already shows every state adds nothing",
         "Previews are exempt: they draw something that does not exist yet",
         "a moving figure's script sits inside its <figure>",
         "the resting markup is the whole explanation without the script",
-        "when the duration tokens (--dur-med, --dur-slow) read zero every move is a cut",
+        "when the duration tokens (--dur-med, --dur-slow) read zero every move is a cut and a loop or arrival motion rests on its resting markup",
       ]) {
         expect(prompt, `${name}: ${fact}`).toContain(fact);
       }
@@ -647,9 +681,7 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     expect(buildCrewmateSystemPrompt("pi")).not.toContain(
       "or Verified says in one sentence why not",
     );
-    expect(FIRSTMATE_PROMPT_CORE).toContain(
-      "Your own cards carry static SVG figures, and you draw them",
-    );
+    expect(FIRSTMATE_PROMPT_CORE).toContain("Your cards carry anything a crewmate's can");
     expect(FIRSTMATE_PROMPT_CORE).not.toContain("are yours to draw");
   });
 
@@ -783,65 +815,13 @@ describe("the crewmate tool spec and the personas (contract v4.12, primitives P7
   });
 });
 
-// Reader tags must not silently rewrite the full approved source.
-// INF-680 adds the Anything else? box sentence for crewmates; INF-924 makes it the one field's.
-// INF-490 drops the sentences its refusals and the tool answers already say.
+// The full approved wording, every reader's parts: reader tags must not
+// silently rewrite it, and a change that rewords it records why in its own file
+// (src/core/prompts/wording-records/README.md).
 it("keeps the full authoring and handoff sources word for word", () => {
-  // INF-1177 moves lesson voice into its runbook; fixed card mechanics and runbook precedence stay.
-  // INF-2142's approved plan adds the crewmate's sentence keeping clock times out of a change story.
-  // INF-2326's approved plan adds the two rules for a card's words (a project's own term, a change's effect).
-  // INF-2715's approved plan asks each question in its section and adds the task words file and start.
-  // INF-2744's approved plan names the one merge card: the fact strip rides a merge or settle effect.
-  // INF-3674's approved plan writes to the captain in their language and keeps the project's for commits.
-  // The prompt-budget trim says the same card rules in fewer words.
-  // INF-3749's approved plan (Picture first) gives each figure its numbers and folds the rest under a named expand.
-  // A later prompt-budget trim says the prose tokens, the copy rule and the fact strip in fewer words.
-  // INF-4574's direction B asks a crewmate only for the captain's part and keeps the crew's own work a fact.
-  // INF-4425 (INF-4422 direction A) says when a question may be skipped and that a skip sends its Default.
-  // A prompt-budget trim says that rule, the reply field, pictures, a preview's look and the project's language in fewer words.
-  // A prompt-budget trim after INF-4425 says the skip rule, the draft button, the fact strip, runbook precedence, and time and language in fewer words.
-  // The prompt-budget trim keeps these rules while shortening their wording and examples.
-  // INF-5446 (the captain chose to apply synced settings through the preview's own controls) adds inf.stage's apply and the card's unsent draft.
-  // A prompt-budget trim says the draft button, the browser, files and risk words, the strip and the closing reply lines in fewer words.
-  // INF-6293's approved plan adds the one tradeoff chart text every author reads; the token list, the write-in row and time and language say the same in fewer words.
-  // The fact strip's wording calls the task's setting its rigor level.
-  // INF-6614's approved plan names tradeoff headings positively so high is better (save cost), the suggestions examples only.
-  // INF-6639 (the captain's yes) moves a preview's rules to an answer's brief and restores its app's-look sentence.
-  // INF-7783's approved plan drops the say-instead and coined-term rules, keeping file or start and keys in mono.
   const hash = (text: string) => createHash("sha256").update(text).digest("hex");
-  expect(hash(CARD_AUTHORING)).toBe(
-    "fa9576fcdddbd35a386ec47bfe0772039b8a3f03279a55e75705d67a4bb18b93",
-  );
-  // INF-416 piece H drops HANDOFF's restatement of reading the saved plan by key; the core still says it.
-  // INF-976 widens the first mate's check before a start to filing, read off the built-on work.
-  // INF-2744 names the captain's separate click by the merge card's name.
-  // INF-3170's approved plan keeps a builder's repair of its own work inside the approval.
-  // The prompt-budget trim (INF-3227) says the same rules in fewer words, in both sources.
-  // INF-4509's chosen direction B files every approved piece in the approval's turn, and a parent never builds.
-  // INF-4517's piece 4 asks careful review on the plan card, the recommended parts ticked, and files each part at it.
-  // A later prompt-budget trim says the careful-review rule in fewer words, in both halves.
-  // A prompt-budget trim after INF-4425 says the first mate's filing of a plan's pieces in fewer words.
-  // A later prompt-budget trim drops three restatements: the planner's read-only limit, the closed-answer line and the bounded-work line.
-  // INF-6293's approved plan makes room for the tradeoff chart text: the merge permission line says the same in fewer words.
-  // INF-6639 (the captain's yes) restores the read-only, closed-answer, bounded-work, last-piece and parent lines and "more than one part", and serves the planner's and builder's parts in their briefs.
-  // INF-6776 part 1 (the captain's pick: its own task, waiting on every task that does the work) files an outside action that waits on work as a side-effect task.
-  // INF-7198 part 1 (the captain's "Approve and build") has the first mate set that task's moment.
-  // INF-7250 finding 3 (the captain's pick: every step only they can do is its own task) names a plan's steps on its card and starts each as a task at approval;
-  // the captain's review answer holds a step until the parts it needs are done, as every planned piece waits on exactly what it needs.
-  // INF-7341 part 1 (the captain's "Approve and build") has one start_plan call file a plan's declared parts and steps, a saved plan's Start approve it as Approve and build would,
-  // and filing by hand only for a plan whose card declared no parts.
-  // INF-7784 (the captain's "Start fixing the plan-card rule") keeps a part only some answers build out of the careful list
-  // and asks its careful review in its own question, which the first mate's filing reads too.
-  // INF-7341 part 4 (the captain's "Build it now, as a fourth part") has a planner name a part's outside event, and approval words change it.
-  // INF-7851's approved plan (the captain's "Approve and build") has a planner check its plan's fit before the card goes up
-  // and fold it under How this fits, with a finding the captain must decide on in the open.
-  // Its search reaches closed tasks by several of the ask's words, after the plan fit evaluation's live run missed merged work;
-  // How this fits is the first folded part, closed, labeled "How this fits" in English, and names only the closest tasks, as that plan specifies.
-  // INF-7716's approved plan, Part 3, retires the release moment: that task waits on a tag, and the first mate answers shipping from first_tag.
-  // INF-7994 (the captain's "A tick the app draws on each part's row") asks careful review on each declared part's row, never as an option of another question,
-  // and drops the first mate's filing for a part whose own question chose it.
-  // The accepted plan-approval fix (INF-8032) treats notes as words in start_plan.
-  // INF-8358's chosen fix narrows the closed-answer line from "then stop" to building nothing on its facts.
-  // INF-8804's approved plan has a planner give approved for a need on another part's code, and merged only with a why naming what outside must see the merge.
-  expect(hash(HANDOFF)).toBe("93dfd0f30b45499c28e624c42c3816d1fa4e3edb630579ded5519d6922a1e7dc");
+  expect(
+    { CARD_AUTHORING: hash(CARD_AUTHORING), HANDOFF: hash(HANDOFF) },
+    'run node scripts/generate-review-fingerprints.ts --record "<what changed and why>"',
+  ).toEqual({ CARD_AUTHORING: wording.CARD_AUTHORING, HANDOFF: wording.HANDOFF });
 });

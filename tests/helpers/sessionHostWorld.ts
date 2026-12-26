@@ -3,6 +3,7 @@ import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 import { HOME_CAPABILITIES, PROTOCOL_VERSION } from "@shared/ipc";
+import { CODEX_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
 import type {
   PlacedEventRecord,
   PlacedSpec,
@@ -138,6 +139,7 @@ export function standInHome() {
   let kept = 0;
   const gates = new Map<string, { reached: () => void; open: Promise<void> }>();
   const answers = new Map<string, unknown>();
+  const routes = new Map<string, (request: Record<string, unknown>) => Promise<unknown>>();
   let cards = 0;
 
   const answerFor = (channel: string, request: Record<string, unknown>): unknown => {
@@ -180,6 +182,10 @@ export function standInHome() {
       };
     if (actor) actors.push(actor);
     const [request] = rawArgs as [Record<string, unknown>];
+    // A computer's administrator policy is a standing report its helper says
+    // on reaching the home and on each change (docs/managed-policy.md), not a
+    // crewmate's work, so it is kept apart from the effects the tests order.
+    if (channel === "inf:work:policy") return { ok: true };
     if (channel === "inf:work:events") {
       const gate = gates.get(channel);
       if (gate) {
@@ -206,7 +212,8 @@ export function standInHome() {
     // Asked again while the first one waited: one effect, one answer.
     if (ledger.has(callId)) return ledger.get(callId);
     effects.push({ channel, callId, request, after: through });
-    const answer = answerFor(channel, request);
+    const route = routes.get(channel);
+    const answer = route ? await route(request) : answerFor(channel, request);
     ledger.set(callId, answer);
     return answer;
   }) as CoreDispatch;
@@ -224,6 +231,10 @@ export function standInHome() {
     /** The home's answer to every request of one kind from now on, in place of its usual one. */
     answer(channel: string, value: unknown) {
       answers.set(channel, value);
+    },
+    /** The home's answer to every request of one kind from now on, worked out from each request. */
+    route(channel: string, answer: (request: Record<string, unknown>) => Promise<unknown>) {
+      routes.set(channel, answer);
     },
     /** Holds every request of one kind until `open()`; `reached` resolves when the first arrives. */
     hold(channel: string) {
@@ -277,7 +288,8 @@ export function sessionHostHooks(): void {
 /**
  * The working copies a computer keeps, as far as a conversation reads them:
  * a task's is its folder under `worktrees/`, made and deleted by the test as
- * `WorkingCopies` makes and retires one, with no git.
+ * `WorkingCopies` makes and retires one, with no git, so no task branch is
+ * ever left behind without its folder.
  */
 export function folderCopies(dataDir: string): WorkingCopies {
   const worktreesDir = join(dataDir, "worktrees");
@@ -285,6 +297,8 @@ export function folderCopies(dataDir: string): WorkingCopies {
     worktreesDir,
     has: (task: string) => existsSync(join(worktreesDir, task)),
     list: () => (existsSync(join(worktreesDir, TASK)) ? [TASK] : []),
+    leftovers: () => [],
+    leftover: () => false,
   } as Partial<WorkingCopies> as WorkingCopies;
 }
 
@@ -318,6 +332,18 @@ export async function placed(
     commitName?: SessionHostOptions["commitName"];
     /** Which of the computer's own accounts a binding is (`OwnAccounts`). */
     accounts?: SessionHostOptions["accounts"];
+    /** Its task channel, which grants a conversation's shell its commands. */
+    commands?: SessionHostOptions["commands"];
+    /** The routed `web_search` it runs beside a crewmate (`besideWebSearch`). */
+    webSearch?: SessionHostOptions["webSearch"];
+    /** The `generate_image` it runs beside a crewmate (`besideImages`). */
+    images?: SessionHostOptions["images"];
+    /** The runtime a binding to one of its Codex accounts gets, in place of the stub model's. */
+    codex?: ModelRuntime;
+    /** The runtime a binding to one of its Grok accounts gets, in place of the stub model's. */
+    grok?: ModelRuntime;
+    /** The computer's own administrator policy (`SessionHostOptions.policy`). */
+    policy?: SessionHostOptions["policy"];
   } = {},
 ) {
   const home = standInHome();
@@ -360,8 +386,9 @@ export async function placed(
   /** Each line the computer's conversations logged, in order. */
   const logs: string[] = [];
   let belowUi: boolean | undefined;
-  /** Each session spec this computer's Pi factory was asked to open, in order. */
+  /** Each session spec this computer's Pi and Claude factories were asked to open, in order. */
   const opened: SessionSpec[] = [];
+  const claudeFactory = options.claude?.factory;
   const start = () => {
     const started = startHelper({
       dataDir,
@@ -385,6 +412,10 @@ export async function placed(
           ...(options.leftovers ? { leftovers: options.leftovers } : {}),
           ...(options.commitName ? { commitName: options.commitName } : {}),
           ...(options.accounts ? { accounts: options.accounts } : {}),
+          ...(options.commands ? { commands: options.commands } : {}),
+          ...(options.webSearch ? { webSearch: options.webSearch } : {}),
+          ...(options.images ? { images: options.images } : {}),
+          ...(options.policy ? { policy: options.policy } : {}),
           ask,
           factories: {
             pi: options.toolSignal
@@ -400,12 +431,34 @@ export async function placed(
                     }),
                 }
               : pi,
-            ...(options.claude ? { claude: options.claude.factory } : {}),
+            ...(claudeFactory
+              ? {
+                  claude: {
+                    ...claudeFactory,
+                    open: (spec: SessionSpec) => {
+                      opened.push(spec);
+                      return claudeFactory.open(spec);
+                    },
+                  },
+                }
+              : {}),
           },
           bind: async (binding) =>
             binding.backend === "claude" && options.claude
               ? options.claude.binding
-              : { backend: "pi", runtime },
+              : binding.provider === CODEX_PROVIDER_ID && options.codex
+                ? {
+                    backend: "pi",
+                    ...(binding.accountId ? { accountId: binding.accountId } : {}),
+                    runtime: options.codex,
+                  }
+                : binding.provider === GROK_PROVIDER_ID && options.grok
+                  ? {
+                      backend: "pi",
+                      ...(binding.accountId ? { accountId: binding.accountId } : {}),
+                      runtime: options.grok,
+                    }
+                  : { backend: "pi", runtime },
           ...(options.mediaProbe ? { mediaProbe: options.mediaProbe } : {}),
           ...(options.typefaceProbe ? { typefaceProbe: options.typefaceProbe } : {}),
           ...(options.tools ? { tools: options.tools } : {}),

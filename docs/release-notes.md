@@ -130,7 +130,7 @@ The captain's INF-6704 plan: the docs site (`docs/docs-site.md`) changes in the 
   They refuse an entry that should declare and declares neither, a page that is not a hand-written page, and a page whose English file the change did not add or modify; in a batch, the commit that adds the note must edit the page, or for an outside pull request, the merge that carries it ("The release check").
   The refusal lists the page names.
   Every other check parses the fields by shape only, so renaming a page never breaks an older note, and the packaged catalog leaves both fields out.
-- **Translations** follow the English page through the languages check (`docs/docs-site.md`, "The languages check"), which makes the same change carry all nine.
+- **Translations** follow the English page through the languages check (`docs/docs-site.md`, "The languages check"), which makes the same change carry every catalog language.
 - **Whether the page tells the truth** stays with the author and the reviewing crewmate ("Who writes what" above), as a note's prose does.
 
 ### Backfill and its limits
@@ -167,8 +167,19 @@ Editing a note another change added does not count; the change still adds its ow
 It also refuses a missing or wrong docs site declaration in the files the change adds ("The docs site declaration").
 The same step runs the part of `validate` that needs no git history over the real ledger (`ledgerProblems`), so a note with no area, a new `maintenance` note, a visible change with neither picture nor reason, a picture over the caps, or a manifest that no longer matches the record of past releases also fails on its own change rather than at the next alpha.
 `tests/release-notes-ledger.test.ts` runs that part again with main's unit tests.
-A branch built on a held batch's version skips that step (`docs/testing.md`, "A pushed branch"), so the batch's own run reads its note instead: `batch-checks.yml`'s `notes` job runs `node scripts/release-notes.ts batch --base <the main version the batch left>` with full history on the batch's version.
-It refuses a batch with any change since that version, one commit per change or one merge commit for an outside pull request (below), that no note or exclusion covers, as `check` counts it for the alpha, and runs `ledgerProblems` the same way, so a held batch's fix with no note of its own fails the batch before it merges.
+A branch built on a held batch's version is read the same way,
+from that version merged onto `main` (`docs/testing.md`,
+"A pushed branch"):
+a held batch's fix of several commits is one change that adds its own note,
+and neither its batch-mates' notes nor `main`'s newer ones count for it.
+The batch's own run then reads every change's note at once:
+`batch-checks.yml`'s `notes` job runs `node scripts/release-notes.ts batch --base <the main version the batch left>` with full history on the batch's version.
+It refuses a batch with any change since that version,
+one commit per change or one merge commit for an outside pull request (below),
+that no note or exclusion covers,
+as `check` counts it for the alpha,
+and runs `ledgerProblems` the same way,
+so a change with no note of its own fails the batch before it merges.
 It reads each change's docs site declaration against the pages that change's own commit edits.
 A batch's regenerated commit is no change of its own: a commit carrying the trailer `Batch-regenerated: phone`, with one parent, whose every file the `.gitattributes` of that parent marks `linguist-generated`, needs no note in the batch or at the alpha (`Repo.regenerated`; `docs/testing.md`, "The swept batch"), and the changes whose sources it follows carry their own.
 An outside contributor's pull request in a batch is one change: the app carries it as one merge commit whose first parent is the batch so far and whose second is the contributor's approved head, with the crew's verified title and body and the trailer `Infinitary-Outside-Pull-Request: <owner>/<repo>#<number>`, and leaves the contributor's commits as they wrote them.
@@ -221,6 +232,12 @@ A run from source on the person's own data records nothing, since its package.js
 - **Where it goes.**
   `CardService.addRecordedFirstmateNote(..., { onTop: true })` gives the note a priority one past the highest card on the stack, so it is the stack's top, shown first at launch; a card arriving later sorts as it always does.
   The priority is saved with the card, so a restart restores it on top.
+- **No notification.**
+  The note asks nothing of the person, so its arrival makes no notification on any surface: the computer's, a view's, or a push to a paired phone (#656).
+  The first mate's answer to a reply under it notifies as under any card, and so does the note's return after the person put it off until later: it comes back without the mark.
+  `addRecordedFirstmateNote` marks it as Infinitary's own (`Card.appNote`, saved as `cards.app_note`), which no emitted card can carry.
+  `CardNotifier` (`src/core/notifications.ts`) skips such a card's arrival.
+  A card about the person's work arriving later notifies as it always does.
 - **Atomic delivery.**
   The note, its completed answer, the new baseline and the delivery stamp commit in one transaction and publish after it.
   A failed write rolls everything back and the next launch retries, holding nothing; a crash after the commit restores the same card.
@@ -233,10 +250,10 @@ A run from source on the person's own data records nothing, since its package.js
   That covers a profile with no baseline and one 0.1.28-alpha.23 seeded silently; an upgrade, a downgrade or a delivery fills one of those fields, so it happens once.
   With no readable notes, a profile with no baseline is recorded quietly and stays unrecorded; one with a baseline gets the ordinary honest note.
 - **A first installation.**
-  A clean new installation shows no note (FI3-1164, the captain's call for a clean first launch): the welcome is its only card, and nothing follows it until the person asks.
-  While setup or the welcome is pending (the welcome card still open), nothing is written: the baseline stays unknown, so a restart still finds a fresh profile and the welcome is never preceded or suppressed.
-  Setup and card changes look again.
-  Once the welcome is closed, or skipped on a start that needed no setup, the version is recorded quietly as the baseline, so the next forward upgrade's note lists only what changed since.
+  A clean new installation shows no note (FI3-1164, INF-9573, the captain's call for a clean first launch): the empty stage greets the person, and nothing follows it until the person asks.
+  While setup or the first-run greeting is pending (the stage greeting before the first accepted turn, or an existing welcome card still open), nothing is written: the baseline stays unknown, so a restart still finds a fresh profile and the greeting is never preceded or suppressed.
+  Setup, first-turn acceptance and card changes look again.
+  Once the greeting ends at the first accepted turn, an existing welcome card is closed, or a start that needed no setup is skipped, the version is recorded quietly as the baseline, so the next forward upgrade's note lists only what changed since.
   The Help menu's What's New stays greyed until a note has been shown.
 - **Honesty.**
   A missing, placeholder or inconsistent catalog gives one note saying the notes could not be read, with the range kept in `unresolved`.
@@ -247,17 +264,35 @@ A run from source on the person's own data records nothing, since its package.js
 ## The star ask
 
 The captain's INF-6429 choices: a note that lists changes may carry one panel after the highlights, before the full list, asking the person to star the project on GitHub (`src/core/releaseNotes/starAsk.ts`).
-It is never a card, toast or setting of its own, and it offers no reward.
+Settings' Community tab holds the same ask as a standing row, by the captain's INF-17153 reply.
+Nothing else asks: it is never a card, toast or reminder, and it offers no reward.
 
-- **When it shows** (`starAskDue`).
+- **The Community tab** (`src/renderer/src/settings/CommunityTab.tsx`).
+  One group of three rows, GitHub, Discord and X, each with a button that opens its address in the browser; the three addresses are fixed in `src/shared/releaseTracking.ts`.
+  The GitHub row asks for a star until the person's github.com sign-in shows one, then says so quietly.
+  Every button reads Open in both states, and the row's description carries the star, join or follow ask.
+  It reads the star when it opens (`inf:star:get`), and a window controlling another computer reads that computer's; one that cannot answer leaves the ask.
+  The tab has no limits of its own, and showing it counts as no show of the note's ask.
+- **When the note's ask shows** (`starAskDue`).
   Only on a note that lists changes, once the person's crew has finished three tasks (`firstRun.thirdCrewmateDoneAt`), at most three times and 30 or more days after the last.
   It stops for good once the person's github.com sign-in shows a star, or once they opened the project's page.
   With a github.com sign-in on file and no answer read yet, the note goes without it.
 - **What the button does.**
   It is a plain link to `https://github.com/infinitary-labs/infinitary-apps`, where the person stars it themselves; the app never stars anything, since GitHub forbids automated starring.
-  Opening that address from a window of the computer that keeps the record stamps `starAsk.openedAt` (`src/main/ipc/index.ts`); a window controlling another computer, and the phone, record nothing.
+  Opening that address from any window,
+  from a note or from the Community tab,
+  stamps `starAsk.openedAt` on the first mate's computer (`src/main/ipc/index.ts`,
+  `inf:star:opened`);
+  the phone,
+  and a window whose first mate's computer is out of reach or too old to take it,
+  record nothing.
 - **The star read** (`StarRead`, `src/core/forge/starRead.ts`).
-  Each time the github.com sign-in's health turns ok, as it does at each start, the app asks GitHub `GET /user/starred/infinitary-labs/infinitary-apps` through that sign-in, at most once a day and only while the ask could still show.
+  Each time the github.com sign-in's health turns ok,
+  as it does at each start,
+  and each time the Community tab opens,
+  the app asks GitHub `GET /user/starred/infinitary-labs/infinitary-apps` through that sign-in,
+  for at most one answer a day and never again once it showed a star.
+  A visit to the page stops the note's ask but not the read, so the tab can say the star is there.
   204 is starred and 404 is not; any other answer or a failure keeps the last one.
   The answer waits on the record for the next note, which is built offline; nothing reaches Infinitary's makers.
 - **The record.**
@@ -293,4 +328,4 @@ The captain's FI3-932 plan, direction B: a note the app showed can be read again
 - **The first mate.**
   The asked catalog action `show-whats-new` takes the same door, with an optional `version` read from `app_state` (`docs/orchestrator-contract.md`); it needs no card id, makes no card and leaves one feed line.
 
-Tests: `src/core/releaseNotes/shown.test.ts` (the list and which note opens), `src/core/core.settings.test.ts` ("the one What's new door"), `src/main/appMenu.test.ts` (the Help menu), `commandRows.test.ts` and `commandRefusals.test.ts` (the row, its words and its reason), `VersionRow.test.tsx`, and `tests/e2e/whats-new.spec.ts` (the journey by keys and the menu, open and closed, Settings, the first mate, a recorded key, and no note yet).
+Tests: `src/core/releaseNotes/shown.test.ts` (the list and which note opens), `src/core/core.settings.doors.test.ts` ("the one What's new door"), `src/main/appMenu.test.ts` (the Help menu), `commandRows.test.ts` and `commandRefusals.test.ts` (the row, its words and its reason), `VersionRow.test.tsx`, and `tests/e2e/whats-new.spec.ts` (the journey by keys and the menu, open and closed, Settings, the first mate, a recorded key, and no note yet).

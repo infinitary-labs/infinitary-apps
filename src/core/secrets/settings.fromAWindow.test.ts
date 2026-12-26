@@ -101,8 +101,9 @@ function fixture() {
 // Intent: INF-7970's approved plan, part 1 - Settings -> Secrets in a window on
 // another computer at the same bar as the first mate's own (the captain's pick),
 // each window with its own question and status line, a feed line per change it
-// makes, and Unlock, Copy value, recovery, Start over and new approvers kept on
-// the first mate's computer (docs/secrets.md, "From a window on another computer").
+// makes, and Copy value, recovery, Start over and new approvers kept on the
+// first mate's computer (docs/secrets.md, "From a window on another computer").
+// Unlock from there is settings.keyringPassword.test.ts's.
 describe("Secrets from a window on another computer", () => {
   const AIR = "paired-macbook-air";
   const fromAir = <T>(work: () => T): T => asAView(work, { view: AIR });
@@ -125,13 +126,14 @@ describe("Secrets from a window on another computer", () => {
     const [entry] = (await settings.view()).entries;
     if (!entry) throw new Error("no row");
     const refused: SecretAction[] = [
-      { kind: "unlock" },
       { kind: "copy", ref: entry.ref, version: entry.version, revision: entry.revision },
       { kind: "backup-recovery" },
       { kind: "restore-recovery" },
       { kind: "start-over" },
       { kind: "save-rules", rules: [] },
       { kind: "ask-phone", paired: "a-phone" },
+      // This window has no enrolled signing key.
+      { kind: "always-on", ref: entry.ref },
     ];
     for (const action of refused) {
       const view = await fromAir(() => settings.action(action));
@@ -206,6 +208,20 @@ describe("Secrets from a window on another computer", () => {
     expect(kept.entries.map((one) => one.ref)).toEqual([INPUT.ref]);
     expect((await f.settings.view()).question).toEqual(home);
     expect(f.elsewhere).toEqual([]);
+  });
+
+  // docs/secrets.md, "Asking in place": each window asks its own question, and
+  // only that window spends its passes, even when both ask about one secret.
+  it("keeps the first mate's own question answerable after another window asked and kept the same secret", async () => {
+    const f = fixture();
+    await f.settings.put(INPUT);
+    const home = (await f.settings.action({ kind: "forget", ref: INPUT.ref })).question;
+    const air = (await fromAir(() => f.settings.action({ kind: "forget", ref: INPUT.ref })))
+      .question;
+    await fromAir(() => f.answer(SECRET_QUESTION_WORDS.keepSecret, air));
+    const forgotten = await f.answer(SECRET_QUESTION_WORDS.forget, home);
+    expect(forgotten.entries).toEqual([]);
+    expect(forgotten.message).toBe(SECRET_QUESTION_WORDS.forgotten);
   });
 
   it("cancels a waiting use and deletes history from another window, naming each in the feed", async () => {

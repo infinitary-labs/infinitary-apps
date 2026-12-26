@@ -3,6 +3,7 @@ import { isStreamedEvent } from "./events";
 import { CORE_INVOKE_CHANNELS, invokeContract } from "./ipc";
 import { isReadName, READ_NAMES, readCatalog } from "./reads";
 import { DEFAULT_USAGE_QUERY, USAGE_TASK_PAGE } from "./usage";
+import { DEFAULT_USAGE_WRAPPED_QUERY } from "./usageWrapped";
 
 /**
  * The read catalog is named once, in the protocol's own terms: every entry
@@ -10,7 +11,7 @@ import { DEFAULT_USAGE_QUERY, USAGE_TASK_PAGE } from "./usage";
  * and nothing account-, auth-, or card-shaped is in it.
  */
 describe("the read catalog", () => {
-  it("freezes the names (v0, the three task reads of task-system P3, the preferences of talk-to-personalize Step 1, the open changes of git integration PR 1.2, and the record through SQL of Phase B, Settings → Usage, the knowledge browser, and a card's knowledge references and a task's knowledge used, and the task card's Crewmate tab, and the window's lookup of task keys, and an automation rule's notes, and the jobs kept running past their task's close, and the settings a panel reads, and the Batches panel's batches)", () => {
+  it("freezes the names (v0, the three task reads of task-system P3, the preferences of talk-to-personalize Step 1, the open changes of git integration PR 1.2, and the record through SQL of Phase B, Settings → Usage, the knowledge browser, and a card's knowledge references and a task's knowledge used, and the task card's Crewmate tab, and the window's lookup of task keys, and an automation rule's notes, and the jobs kept running past their task's close, and the settings a panel reads, and the Batches panel's batches, and the task board's Your asks)", () => {
     expect([...READ_NAMES].sort()).toEqual([
       "automation.history",
       "automation.kept",
@@ -40,6 +41,7 @@ describe("the read catalog", () => {
       "settings.current",
       "shell.preferences",
       "sql",
+      "tasks.asks",
       "tasks.board",
       "tasks.crewmate",
       "tasks.crewmate.live",
@@ -51,6 +53,7 @@ describe("the read catalog", () => {
       "usage.summary",
       "usage.taskCosts",
       "usage.tasks",
+      "usage.wrapped",
     ]);
     expect(isReadName("observe.sessions")).toBe(true);
     expect(isReadName("cards.list")).toBe(false);
@@ -72,23 +75,25 @@ describe("the read catalog", () => {
               ? { ...DEFAULT_USAGE_QUERY, limit: USAGE_TASK_PAGE }
               : name === "usage.taskCosts"
                 ? { period: DEFAULT_USAGE_QUERY.period }
-                : name === "knowledge.entry"
-                  ? { id: "c-abc123" }
-                  : name === "knowledge.refs"
-                    ? { ids: ["f-abc123"] }
-                    : name === "knowledge.uses"
-                      ? { task: "t-1" }
-                      : name === "tasks.keys"
-                        ? { keys: ["INF-1"] }
-                        : name === "settings.current"
-                          ? { names: ["ambient-music"] }
-                          : "scope" in shape
-                            ? { scope: "captain" }
-                            : "query" in shape
-                              ? { query: "x" }
-                              : "id" in shape
-                                ? { id: "x" }
-                                : {};
+                : name === "usage.wrapped"
+                  ? DEFAULT_USAGE_WRAPPED_QUERY
+                  : name === "knowledge.entry"
+                    ? { id: "c-abc123" }
+                    : name === "knowledge.refs"
+                      ? { ids: ["f-abc123"] }
+                      : name === "knowledge.uses"
+                        ? { task: "t-1" }
+                        : name === "tasks.keys"
+                          ? { keys: ["INF-1"] }
+                          : name === "settings.current"
+                            ? { names: ["ambient-music"] }
+                            : "scope" in shape
+                              ? { scope: "captain" }
+                              : "query" in shape
+                                ? { query: "x" }
+                                : "id" in shape
+                                  ? { id: "x" }
+                                  : {};
       const args = entry.args.parse(sample);
       const request = (entry.toRequest as (a: unknown, grant: object) => unknown[])(args, {});
       expect(invokeContract[entry.channel].request.safeParse(request).success, name).toBe(true);
@@ -169,6 +174,18 @@ describe("the read catalog", () => {
     const answer = { columns: ["n"], rows: [{ n: 1 }], truncated: false, elapsedMs: 1 };
     expect(sql.sameValue?.(answer, { ...answer, elapsedMs: 9 })).toBe(true);
     expect(sql.sameValue?.(answer, { ...answer, rows: [{ n: 2 }] })).toBe(false);
+  });
+
+  // Review of the Your asks read: a home that restarted, updated or moved
+  // counts its seq again, so a window holding an answer from before must take
+  // the new one even when its seq is lower (docs/task-board.md, "Your asks").
+  it("replaces a held Your asks answer with any answer of another seq, a lower one included", () => {
+    const asks = readCatalog["tasks.asks"].invalidate;
+    const held = { seq: 1_800_000_000_500, at: 1, asks: [], tasks: [], releases: {} };
+    expect(asks.sameValue?.(held, { ...held, at: 2 })).toBe(true);
+    expect(asks.sameValue?.(held, { ...held, seq: 1_800_000_000_501 })).toBe(false);
+    expect(asks.sameValue?.(held, { ...held, seq: 1 })).toBe(false);
+    expect(asks.events?.({ type: "task_asks", seq: 1 }, {})).toBe(true);
   });
 
   it("re-reads knowledge after a write, the purge, and a project coming or going, and on nothing else", () => {

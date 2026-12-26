@@ -30,7 +30,26 @@ import { BUDGET_TEST_NAME, BUDGET_TESTS } from "./prompt-budget.ts";
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const HOOK_FILE = "tests/helpers/promptBudget.ts";
 
-export type ServedReading = { label: string; systemPrompt: string; tools: unknown };
+export type ServedCommandHelp = {
+  command: string;
+  description?: string;
+  verbs?: {
+    verb: string;
+    tool?: string;
+    description?: string;
+    flags?: Record<string, { field?: string; description?: string }>;
+    fields?: { path: string; description: string }[];
+  }[];
+};
+
+export type ServedReading = {
+  label: string;
+  systemPrompt: string;
+  tools: unknown;
+  commandHelp?: ServedCommandHelp[];
+  /** The seat's served call templates, each line whole (`src/core/axi/seatTemplates.generated.txt`). */
+  templates?: string[];
+};
 export type ServedSet = Record<string, ServedReading[]>;
 
 /** One sentence where a seat is served it: the prompt or a tool's text. */
@@ -81,6 +100,39 @@ function toolSentences(tools: unknown): Placed[] {
   return found;
 }
 
+function commandHelpSentences(commandHelp: unknown): Placed[] {
+  const found: Placed[] = [];
+  if (!Array.isArray(commandHelp)) return found;
+  for (const entry of commandHelp as ServedCommandHelp[]) {
+    if (!entry || typeof entry !== "object") continue;
+    const commandWhere = `command ${entry.command ?? "?"}`;
+    for (const sentence of splitSentences(entry.description ?? "")) {
+      found.push({ where: commandWhere, sentence });
+    }
+    for (const verb of entry.verbs ?? []) {
+      const verbWhere = `${commandWhere} ${verb.verb ?? "?"}`;
+      for (const sentence of splitSentences(verb.description ?? "")) {
+        found.push({ where: verbWhere, sentence });
+      }
+      for (const [flag, flagMeta] of Object.entries(verb.flags ?? {})) {
+        if (typeof flagMeta?.description === "string") {
+          for (const sentence of splitSentences(flagMeta.description)) {
+            found.push({ where: `${verbWhere} · ${flag}`, sentence });
+          }
+        }
+      }
+      for (const field of verb.fields ?? []) {
+        if (typeof field?.description === "string") {
+          for (const sentence of splitSentences(field.description)) {
+            found.push({ where: `${verbWhere} · ${field.path}`, sentence });
+          }
+        }
+      }
+    }
+  }
+  return found;
+}
+
 /** Each placed sentence once, with the readings that are served it. */
 function placedSentences(readings: ServedReading[]): Map<string, Placed & { readings: string[] }> {
   const map = new Map<string, Placed & { readings: string[] }>();
@@ -88,6 +140,9 @@ function placedSentences(readings: ServedReading[]): Map<string, Placed & { read
     const placed = [
       ...splitSentences(reading.systemPrompt).map((sentence) => ({ where: "prompt", sentence })),
       ...toolSentences(reading.tools),
+      ...commandHelpSentences(reading.commandHelp),
+      // A template line is not a sentence: a placeholder's words, or its bare name, are the change.
+      ...(reading.templates ?? []).map((line) => ({ where: "call template", sentence: line })),
     ];
     for (const item of placed) {
       const key = `${item.where}\u0000${item.sentence}`;
@@ -217,6 +272,19 @@ function run(command: string, args: string[], cwd: string, env = process.env): s
   return result.stdout;
 }
 
+const TEMPLATES_FILE = "src/core/axi/seatTemplates.generated.txt";
+
+/** A seat's template lines from the generated list's text: the lines under its sections' headings. */
+export function templateLinesBySeat(list: string): Record<string, string[]> {
+  const seats: Record<string, string[]> = { Crewmate: [], "First mate": [] };
+  let seat: string | undefined;
+  for (const line of list.split("\n")) {
+    if (line.startsWith("## ")) seat = line.startsWith("## first mate") ? "First mate" : line.startsWith("## crewmate") ? "Crewmate" : undefined;
+    else if (seat && /^\s*-\s/.test(line)) seats[seat]?.push(line.trim());
+  }
+  return seats;
+}
+
 /** The budget tests' served text in a tree, read through the measurement hook. */
 function readServed(tree: string, scratch: string): ServedSet {
   const out = join(scratch, "served");
@@ -233,7 +301,13 @@ function readServed(tree: string, scratch: string): ServedSet {
     // so only a missing file means the measurement did not run.
     if (!existsSync(file))
       throw new Error(`No served text for ${seat} in ${tree}:\n${result.stdout}\n${result.stderr}`);
-    set[seat] = JSON.parse(readFileSync(file, "utf8")) as ServedReading[];
+    const templates = templateLinesBySeat(
+      existsSync(join(tree, TEMPLATES_FILE)) ? readFileSync(join(tree, TEMPLATES_FILE), "utf8") : "",
+    )[seat];
+    set[seat] = (JSON.parse(readFileSync(file, "utf8")) as ServedReading[]).map((reading) => ({
+      ...reading,
+      templates,
+    }));
   }
   return set;
 }

@@ -1,6 +1,6 @@
-import type { CustomModelCost } from "@shared/customApi";
+import { type CustomApiView, type CustomModelCost, reportedProviderName } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "../design";
 import { FormInput } from "./FormInput";
 
@@ -49,24 +49,47 @@ const isFree = (text: PriceText | undefined) =>
     return typed !== undefined && typed !== "" && Number(typed) === 0;
   });
 
-/** A model line's optional name and prices, folded until opened. */
+/** A model line's optional name, provider name and prices, folded until opened. */
 export function CustomModelPrice({
   idPrefix,
   name,
+  providerName,
+  protocol,
   prices,
   invalid,
   onChange,
+  opening = false,
 }: {
   idPrefix: string;
   name: string;
+  /** Who serves the model, as the usage report names it; blank names the protocol's. */
+  providerName: string;
+  protocol: CustomApiView["protocol"];
   prices: PriceText | undefined;
   invalid: boolean;
-  onChange: (change: { name?: string; prices?: PriceText }) => void;
+  onChange: (change: { name?: string; providerName?: string; prices?: PriceText }) => void;
+  /** Opened for its prices (a row's Add prices): brought into view with its first price focused. */
+  opening?: boolean;
 }) {
-  // Opened when it already says something; after that, only the person folds it.
+  // Opened when it already says something, or when asked for; after that, only the person folds it.
   const [open] = useState(
-    () => Boolean(name.trim()) || PRICE_KEYS.some((key) => prices?.[key]?.trim()),
+    () =>
+      opening ||
+      Boolean(name.trim()) ||
+      Boolean(providerName.trim()) ||
+      PRICE_KEYS.some((key) => prices?.[key]?.trim()),
   );
+  const firstPrice = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (!opening) return;
+    // After the dialog's own effect has focused its first control and kept
+    // the opener to give focus back to on close.
+    const frame = requestAnimationFrame(() => {
+      firstPrice.current?.scrollIntoView({ block: "center" });
+      firstPrice.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [opening]);
   return (
     <details className="fm-custom-price" open={open} data-custom-price>
       <summary>{m.accountsCustomApiPriceTitle()}</summary>
@@ -81,12 +104,30 @@ export function CustomModelPrice({
             onChange={(event) => onChange({ name: event.target.value })}
           />
         </label>
+        <label className="fm-custom-field fm-custom-price-name" htmlFor={`${idPrefix}-provider`}>
+          <span>{m.accountsCustomApiPriceProvider()}</span>
+          <Input
+            id={`${idPrefix}-provider`}
+            autoComplete="off"
+            maxLength={64}
+            placeholder={reportedProviderName(protocol, undefined)}
+            aria-describedby={`${idPrefix}-provider-hint`}
+            value={providerName}
+            onChange={(event) => onChange({ providerName: event.target.value })}
+          />
+        </label>
+        <p id={`${idPrefix}-provider-hint`} className="fm-custom-hint">
+          {m.accountsCustomApiPriceProviderHint({
+            protocol: reportedProviderName(protocol, undefined),
+          })}
+        </p>
         {PRICE_KEYS.map((key) => {
           const wrong = invalid && badPrice(prices?.[key]);
           return (
             <label key={key} className="fm-custom-field" htmlFor={`${idPrefix}-${key}`}>
               <span>{LABEL[key]()}</span>
               <FormInput
+                {...(key === "input" ? { ref: firstPrice } : {})}
                 id={`${idPrefix}-${key}`}
                 mono
                 inputMode="decimal"

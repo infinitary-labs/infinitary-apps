@@ -1,5 +1,7 @@
 import { deviceRunsWork } from "@shared/devices";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
+import { branchWorkGoesInto } from "@shared/workingBranch";
+import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/antigravitySession";
 import type { HomeDevices } from "../devices/homeDevices";
 import { reachedByCaptainKey } from "../orchestrator/computerFacts";
 import type { HomePersonalSet } from "../session/homePersonalSet";
@@ -19,6 +21,7 @@ export function startHomePlacedSessions({
   beforeAct,
   homeDevices,
   browsers,
+  leftRecordHome,
   sessionFactories,
   repos,
   workspace,
@@ -28,11 +31,15 @@ export function startHomePlacedSessions({
   broadcastEvent,
   now,
   homePersonalSet,
-  projectSide,
-}: Pick<PlacedSessionsOptions, "tasks" | "paths" | "browsers" | "now" | "projectSide"> & {
+  selectors,
+  policyOf,
+}: Pick<
+  PlacedSessionsOptions,
+  "tasks" | "paths" | "browsers" | "leftRecordHome" | "now" | "selectors" | "policyOf"
+> & {
   beforeAct: NonNullable<PlacedSessionsOptions["beforeKept"]>;
   homeDevices: PlacementDevices;
-  sessionFactories: Pick<SessionFactories, "pi" | "claude">;
+  sessionFactories: SessionFactories;
   repos: Pick<RepoRegistry, "get" | "list">;
   workspace: Pick<WorkspaceService, "ensureDefaultRepo" | "dispatchBase">;
   folderMissing: NonNullable<PlacedSessionsOptions["folderMissing"]>;
@@ -60,8 +67,10 @@ export function startHomePlacedSessions({
       return !!device && reachedByCaptainKey(device, (address) => devices.ownKeyPlacedIn(address));
     },
     browsers,
+    leftRecordHome,
     profiles: {
       pi: sessionFactories.pi.controlProfile,
+      ...(sessionFactories.antigravity ? { antigravity: ANTIGRAVITY_CONTROL_PROFILE } : {}),
       ...(sessionFactories.claude ? { claude: sessionFactories.claude.controlProfile } : {}),
     },
     deviceName: (deviceId) => deviceById(deviceId)?.name,
@@ -71,6 +80,7 @@ export function startHomePlacedSessions({
         .list()
         .filter((device) => deviceRunsWork(device.kind))
         .map((device) => device.id),
+    knowsComputers: () => devices.knowsComputers(),
     devicePlace: (deviceId) => devices.placeOf(deviceId),
     projectName: (repoId) => repos.get(repoId)?.name,
     // A placed task's branch and kept work come into its project's own
@@ -80,6 +90,9 @@ export function startHomePlacedSessions({
     refreshDefaultBranch: (repoDir) => workspace.dispatchBase(repoDir),
     folderMissing,
     projectOrigin: (repoId) => repos.get(repoId)?.origin,
+    projectAccount: (repoId) => repos.get(repoId)?.forgeAccount,
+    workingBranch: (repoId, taskId) =>
+      branchWorkGoesInto(taskId ? tasks.get(taskId) : undefined, repos.get(repoId)),
     projects: () => repos.list().map((repo) => repo.id),
     // A task there is routed among that computer's own sign-ins, with the
     // models they say they serve, as this Mac's catalog describes them.
@@ -89,7 +102,7 @@ export function startHomePlacedSessions({
     saidSignIns: (deviceId) => deviceSignIns.lastSaid(deviceId),
     refreshSignIns: (deviceId) => deviceSignIns.refresh(deviceId),
     catalogModels: quotaCatalogModels,
-    ...(projectSide ? { projectSide } : {}),
+    selectors,
     runsForAnotherFirstmate: (deviceId) => runsForAnotherFirstmate(sshConnections.state(deviceId)),
     reachOf,
     updatingOf: homeDevices.updatingOf,
@@ -97,5 +110,6 @@ export function startHomePlacedSessions({
     broadcastEvent: (event) => broadcastEvent(event),
     now,
     personal: homePersonalSet,
+    ...(policyOf ? { policyOf } : {}),
   });
 }

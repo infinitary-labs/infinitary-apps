@@ -7,6 +7,7 @@ import { KEYCHAIN_VALUE_FAILURE_THERE } from "@shared/quota";
 import { returnsToLoopback, type SignInStep } from "@shared/signIns";
 import { describe, expect, it, vi } from "vitest";
 import type { WebSocket } from "ws";
+import { choiceOver } from "../../../tests/helpers/accountSelectors";
 import { standInCodex } from "../../../tests/helpers/codexAppServer";
 import {
   CLAUDE_ACCESS,
@@ -28,10 +29,11 @@ import {
 import { NO_BROWSER } from "../claude/claudeCli";
 import { type ClaudeModelRow, claudeServedModels } from "../claude/claudeModelCatalog";
 import { CLAUDE_MODELS } from "../claude/claudeModels";
-import { acquireSessionLease } from "../claude/claudeStoreLease";
+import { acquireSessionLease, runExclusiveStoreTask } from "../claude/claudeStoreLease";
 import { accountWords } from "../codex/savedResets";
 import { dialHome } from "../devices/dial";
 import { absentKeychain } from "../host";
+import { CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
 import { CODEX_MODELS_URL } from "../models/piAccountLists";
 import { actualComputerPool } from "../routing/computerPool";
 import { route } from "../routing/routingEngine";
@@ -168,6 +170,66 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     await expect(bindHere({ backend: "pi", provider: "xai" }, accounts)).rejects.toThrow(
       noSignInHere("xai"),
     );
+
+    // Its Use on (docs/subscriptions-tab.md, "Use on") limits it to one
+    // project: the home's pick never binds it to another, nor to work tied to
+    // none, and a home too old to send a project reads no limit.
+    accounts.vault.setUseOn(account.id, ["proj-acme"]);
+    const pick = { backend: "pi", provider: "openai-codex", accountId: account.id } as const;
+    await expect(bindHere({ ...pick, project: "proj-web" }, accounts)).rejects.toThrow(
+      m.placeUseOnNoneHere(),
+    );
+    await expect(bindHere({ ...pick, project: null }, accounts)).rejects.toThrow(
+      m.placeUseOnNoneHere(),
+    );
+    expect(await bindHere({ ...pick, project: "proj-acme" }, accounts)).toMatchObject({
+      accountId: account.id,
+    });
+    expect(await bindHere(pick, accounts)).toMatchObject({ accountId: account.id });
+  });
+
+  // The captain's account Use on ask (docs/subscriptions-tab.md, "Use on"):
+  // a computer's own account is limited from its home, and the home reports
+  // a save only once that computer's rows read it back.
+  it("limits a computer's own account to projects from home, and reports no save its rows do not read back", async () => {
+    standInProviders();
+    const world = await joined();
+    await signInToCodex(world);
+    const account = await vi.waitFor(() => {
+      const found = world
+        .group()
+        ?.signIns?.accounts.find((row) => row.providerId === "openai-codex");
+      if (!found) throw new Error("not yet");
+      return found;
+    });
+    const useOn = () =>
+      world.group()?.signIns?.accounts.find((row) => row.id === account.id)?.useOn;
+
+    await world.signIns.setUseOn(world.deviceId, account.id, ["proj-acme"]);
+    expect(useOn()).toEqual(["proj-acme"]);
+
+    // That computer answers but keeps the old limit: no save is reported.
+    const { accounts } = await world.held();
+    const kept = vi.spyOn(accounts.vault, "setUseOn").mockImplementation(() => {});
+    await expect(world.signIns.setUseOn(world.deviceId, account.id, null)).rejects.toThrow(
+      "has not confirmed the new Use on yet",
+    );
+    expect(useOn()).toEqual(["proj-acme"]);
+    kept.mockRestore();
+
+    // That computer saves it, but its rows no longer list the account: a missing row reads as
+    // no limit, which confirms nothing.
+    const views = accounts.vault.views.bind(accounts.vault);
+    const gone = vi
+      .spyOn(accounts.vault, "views")
+      .mockImplementation(async () => (await views()).filter((row) => row.id !== account.id));
+    await expect(world.signIns.setUseOn(world.deviceId, account.id, null)).rejects.toThrow(
+      "has not confirmed the new Use on yet",
+    );
+    gone.mockRestore();
+    await world.signIns.refresh(world.deviceId);
+    await world.signIns.setUseOn(world.deviceId, account.id, null);
+    expect(useOn()).toBeUndefined();
   });
 
   // INF-4275: a computer's own account keeps going on credits, set from its home.
@@ -192,9 +254,13 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       const models = (signIns?.served ?? []).flatMap((served) =>
         served.models.map((model) => ({ ...model, name: model.name ?? model.id })),
       );
-      return actualComputerPool("Mac mini", signIns, models, Date.now())?.catalog.some(
-        (model) => model.onCredits === true,
-      );
+      return actualComputerPool(
+        "Mac mini",
+        signIns,
+        models,
+        Date.now(),
+        choiceOver("Mac mini", signIns),
+      )?.catalog.some((model) => model.onCredits === true);
     };
     // A computer on this build takes the switch; with it off, nothing serves on credits.
     expect(world.group()?.keepGoing).toBe(true);
@@ -289,7 +355,10 @@ describe("a computer that runs work signs in to its own subscriptions from its h
       const models = (signIns?.served ?? []).flatMap((served) =>
         served.models.map((model) => ({ ...model, name: model.name ?? model.id })),
       );
-      return actualComputerPool("Mac mini", signIns, models, Date.now())?.catalog.length ?? 0;
+      return (
+        actualComputerPool("Mac mini", signIns, models, Date.now(), choiceOver("Mac mini", signIns))
+          ?.catalog.length ?? 0
+      );
     };
     await expect.poll(pooled).toBeGreaterThan(0);
     expect(world.group()?.accountSettings).toBe(true);
@@ -332,6 +401,46 @@ describe("a computer that runs work signs in to its own subscriptions from its h
         enabled: false,
       }),
     ).rejects.toThrow("Builder has no account with that id.");
+  });
+
+  // The session audit's finding 1, picked to build: the first mate's reading of a
+  // provider's refusal holds a computer's own account there until the captain resumes it.
+  it("holds a computer's own account as refused from home, so no crew work routes there, until it resumes", async () => {
+    standInProviders();
+    const world = await joined();
+    await signInToCodex(world);
+    const account = await vi.waitFor(() => {
+      const found = world
+        .group()
+        ?.signIns?.accounts.find((row) => row.providerId === "openai-codex");
+      if (!found) throw new Error("not yet");
+      return found;
+    });
+    const seen = () => world.group()?.signIns?.accounts.find((row) => row.id === account.id);
+    const pooled = () => {
+      const signIns = world.group()?.signIns ?? null;
+      const models = (signIns?.served ?? []).flatMap((served) =>
+        served.models.map((model) => ({ ...model, name: model.name ?? model.id })),
+      );
+      return (
+        actualComputerPool("Mac mini", signIns, models, Date.now(), choiceOver("Mac mini", signIns))
+          ?.catalog.length ?? 0
+      );
+    };
+    await expect.poll(pooled).toBeGreaterThan(0);
+
+    await world.signIns.setRefusal(world.deviceId, account.id, true);
+    expect(seen()?.cutOff?.class).toBe("refused");
+    // Held, not paused: the switch and the sign-in stay the captain's.
+    expect(seen()).toMatchObject({ enabled: true, connected: true });
+    expect(pooled()).toBe(0);
+
+    await world.signIns.setRefusal(world.deviceId, account.id, false);
+    expect(seen()?.cutOff).toBeUndefined();
+    await expect.poll(pooled).toBeGreaterThan(0);
+    await expect(world.signIns.setRefusal(world.deviceId, "acct_elsewhere", true)).rejects.toThrow(
+      "Builder has no account with that id.",
+    );
   });
 
   // INF-4280's audit, fix 3: Refresh asks each computer to read its allowance now, not at its next tick.
@@ -450,7 +559,13 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     // The home's catalog lists Claude's models whether or not anything there serves them.
     const catalog = CLAUDE_MODELS.map((model) => ({ provider: CLAUDE_PROVIDER_ID, ...model }));
     const pool = () =>
-      actualComputerPool("Mac mini", world.group()?.signIns ?? null, catalog, Date.now());
+      actualComputerPool(
+        "Mac mini",
+        world.group()?.signIns ?? null,
+        catalog,
+        Date.now(),
+        choiceOver("Mac mini", world.group()?.signIns ?? null),
+      );
     await expect.poll(() => pool()?.available.length ?? 0).toBeGreaterThan(0);
     const chosen = pool();
     const { choice } = route({
@@ -559,8 +674,41 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     expect(world.claude.listReads).toBe(1);
   });
 
+  // INF-16348's approved plan, part 1 (4): a computer that runs work reads its
+  // Claude accounts' client lists on the same catalog pass as the home.
+  it("reads Claude's model list there on its catalog pass, beside the work there", async () => {
+    // Only the pass's own interval is caught, so every other timer runs as it would.
+    const passes: (() => void)[] = [];
+    const realSetInterval = globalThis.setInterval;
+    const spy = vi.spyOn(globalThis, "setInterval").mockImplementation(((
+      handler: () => void,
+      ms?: number,
+    ) => {
+      if (ms === CATALOG_REFRESH_EVERY_MS) passes.push(handler);
+      return realSetInterval(handler, ms);
+    }) as typeof setInterval);
+    try {
+      const world = await joined({ claudeLogin: "live", clock: true });
+      await signInToClaude(world);
+      const { accounts } = await world.held();
+      const account = accounts.vault.list().find((row) => row.providerId === CLAUDE_PROVIDER_ID);
+      if (!account) throw new Error("The computer kept no Claude account.");
+      await expect.poll(() => world.claude.listReads).toBe(1);
+      // The first mate's or a crewmate's session there holds the account's store.
+      const release = await acquireSessionLease(world.claude.ownFolder(account.id));
+      expect(passes).not.toHaveLength(0);
+      for (const pass of passes) pass();
+      await expect.poll(() => world.claude.listReads).toBe(2);
+      release();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   // INF-142's review of FI3-1806: a read that waited on the store is no try.
-  it("reads Claude's model list there once a session there lets go of the login's store", async () => {
+  // Since INF-16348's approved plan, part 1, only a sign-in, sign-out or
+  // renewal rewriting the store makes it wait, never a session.
+  it("reads Claude's model list there once a sign-in there lets go of the login's store", async () => {
     const world = await joined({ claudeLogin: "live" });
     await signInToClaude(world);
     const { accounts } = await world.held();
@@ -568,11 +716,16 @@ describe("a computer that runs work signs in to its own subscriptions from its h
     if (!account) throw new Error("The computer kept no Claude account.");
     // The sign-in read the list once, in the account's own folder.
     await expect.poll(() => world.claude.listReads).toBe(1);
-    // A crewmate's Claude session there holds the account's own store, so a list read there waits.
-    const release = await acquireSessionLease(world.claude.ownFolder(account.id));
+    // Another sign-in there is still rewriting the account's own store, so a list read there waits.
+    let finish: () => void = () => {};
+    const held = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const signIn = runExclusiveStoreTask(world.claude.ownFolder(account.id), () => held);
     await accounts.readModels?.(account.id);
     expect(world.claude.listReads).toBe(1);
-    release();
+    finish();
+    await signIn;
     await accounts.readAllowance("interval");
     await expect.poll(() => world.claude.listReads).toBe(2);
   });

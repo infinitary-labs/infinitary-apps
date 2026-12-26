@@ -39,12 +39,13 @@ export function customApiForm(page: Page) {
       .locator("[data-custom-listed-models]")
       .getByRole("button", { name: /^(Add \d+ shown|All shown are added)$/ }),
     row,
-    /** A model line's folded name and prices. */
+    /** A model line's folded name, provider name and prices. */
     price: (id: string) => {
       const part = row(id).locator("[data-custom-price]");
       return {
         open: part.locator("summary"),
         name: part.getByLabel("Display name", { exact: true }),
+        provider: part.getByLabel("Provider name", { exact: true }),
         free: part.getByLabel("Free", { exact: true }),
       };
     },
@@ -147,6 +148,8 @@ export function customApiBlock(page: Page, accountId: string) {
     exception: block.getByText(CUSTOM_EXCEPTION_WORDS.tag, { exact: true }),
     firstmate: (model: string) =>
       block.getByRole("radio", { name: `Use ${model} for your first mate`, exact: true }),
+    /** Its month's words (`SpendLine`), on a connection with no allowance reader. */
+    spend: block.locator(`[data-account-spend="${accountId}"]`),
   };
 }
 

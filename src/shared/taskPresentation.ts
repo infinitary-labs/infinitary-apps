@@ -1,6 +1,7 @@
 import { answerWaitWords } from "./cardLeave.ts";
 import { formatDate, formatTime } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
+import { type RequiredActionStatus, stepAsksCaptain, stepWayBackWords } from "./requiredActions.ts";
 import type { TaskView } from "./tasks";
 import { workPostureLabel } from "./workPosture";
 
@@ -72,10 +73,12 @@ export type TaskStatusInput = Pick<
       | "waitingCardMerges"
       | "queueWait"
       | "backlogSince"
+      | "backlogStop"
       | "answerNoteId"
       | "answerSince"
       | "partsStatus"
       | "firstmate"
+      | "modelSwitch"
     >
   > & {
     closedReason: string | null;
@@ -96,19 +99,17 @@ export const PRESSING_STATUS = [
   "backlog",
 ] as const satisfies readonly TaskStatus[];
 
-/** The reason beside Backlog on started work that went back there (INF-2062). */
-export const STARTED_BACKLOG_REASON = "Started · its work waits for your Start";
-
-const words: Record<TaskStatus, string> = {
-  backlog: "Backlog",
-  queued: "Queued",
-  starting: "Starting",
-  working: "Working",
-  idle: "Idle",
-  interrupted: "Interrupted",
-  waiting: "Waiting on you",
-  done: "Done",
-  dropped: "Dropped",
+/** Each status's word, in the language the process speaks. */
+const words: Record<TaskStatus, () => string> = {
+  backlog: m.taskStatusWordBacklog,
+  queued: m.taskStatusWordQueued,
+  starting: m.taskStatusWordStarting,
+  working: m.taskStatusWordWorking,
+  idle: m.taskStatusWordIdle,
+  interrupted: m.taskStatusWordInterrupted,
+  waiting: m.taskStatusWordWaiting,
+  done: m.taskStatusWordDone,
+  dropped: m.taskStatusWordDropped,
 };
 
 /**
@@ -130,11 +131,10 @@ const words: Record<TaskStatus, string> = {
  * decision keep their own reading.
  */
 export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatusReading {
-  const reading = (mark: TaskStatus, reason: string): TaskStatusReading => ({
-    mark,
-    word: words[mark],
-    reason: reason === words[mark] ? "" : reason,
-  });
+  const reading = (mark: TaskStatus, reason: string): TaskStatusReading => {
+    const word = words[mark]();
+    return { mark, word, reason: reason === word ? "" : reason };
+  };
   const connecting = task.place?.reach === "connecting";
   // Its computer being updated reads updating whatever its reach (`computer-updating.md`).
   const updating = task.place?.reach !== undefined && task.place.updating === true;
@@ -151,12 +151,15 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       ? m.taskStatusComputerRestarting({ computer: away ?? "" })
       : m.taskStatusComputerUpdating({ computer: away ?? "" })
     : catchingUpSince !== undefined
-      ? `Catching up with ${away} since ${waitRecordedTime(catchingUpSince, now)}`
+      ? m.taskStatusComputerCatchingUp({
+          computer: away ?? "",
+          time: waitRecordedTime(catchingUpSince, now),
+        })
       : connecting
-        ? `${away} is connecting`
+        ? m.taskStatusComputerConnecting({ computer: away ?? "" })
         : task.place?.noNewWork
-          ? `${away} takes no new work`
-          : `${away} is out of reach`;
+          ? m.taskStatusComputerNoNewWork({ computer: away ?? "" })
+          : m.taskStatusComputerOutOfReach({ computer: away ?? "" });
   // Updating, connecting and catching up keep the mark as it was: only out of reach draws it in warn.
   const awayReading = (mark: TaskStatus, reason: string | null): TaskStatusReading => ({
     ...reading(mark, reason ?? awayWords),
@@ -167,25 +170,26 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
   if (task.status === "done") {
     return reading(
       "done",
-      task.requiredAction?.result ?? (task.closedReason === "answered" ? "Answered" : ""),
+      task.requiredAction?.result ??
+        (task.closedReason === "answered" ? m.taskStatusClosedAnswered() : ""),
     );
   }
   if (task.status === "dropped") {
     return reading(
       "dropped",
-      task.requiredAction?.result ?? (task.closedReason === "failed" ? "Failed" : ""),
+      task.requiredAction?.result ??
+        (task.closedReason === "failed" ? m.taskStatusClosedFailed() : ""),
     );
   }
-  if (task.requiredAction)
-    return reading(
-      "waiting",
-      task.requiredAction.state === "blocked" ? "Waiting for prerequisites" : "",
-    );
+  if (task.requiredAction && stepAsksCaptain(task.requiredAction))
+    return reading("waiting", stepStatusWords(task.requiredAction));
   if (task.answerNoteId)
     return {
       ...reading(
         "waiting",
-        task.answerSince !== undefined ? answerWaitWords(task.answerSince, now) : "Answer ready",
+        task.answerSince !== undefined
+          ? answerWaitWords(task.answerSince, now)
+          : m.taskStatusAnswerReady(),
       ),
       ...(task.answerSince !== undefined ? { since: task.answerSince } : {}),
     };
@@ -193,9 +197,11 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     // Only the typed fact that the card settles with a merge names the merge.
     return reading(
       "waiting",
-      task.waitingCardMerges ? "Waiting for your merge" : "A decision card is ready",
+      task.waitingCardMerges ? m.taskStatusWaitingMerge() : m.taskStatusDecisionReady(),
     );
   }
+  // A step whose card is held on its waits comes up by itself: Queued, with what brings it up.
+  if (task.requiredAction) return reading("queued", stepStatusWords(task.requiredAction));
   // Preparation is not Working and not Idle. A ready decision above still wins.
   if (
     task.startAttempt?.phase === "preparing" ||
@@ -204,13 +210,24 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
   ) {
     return reading("starting", "");
   }
+  // A switch to another model between its turns (docs/task-record.md,
+  // "Switching a started task to another model"): working, on the switch.
+  if (task.status === "active" && task.modelSwitch?.state === "switching")
+    return reading("working", m.taskStatusSwitchingModel());
   // Started work back in the backlog (INF-2062): Backlog, marked started, since it went.
   if (task.status === "active" && task.backlogSince !== undefined) {
-    return { ...reading("backlog", STARTED_BACKLOG_REASON), since: task.backlogSince };
+    // A stop its crew declared names who stopped it and why (#357).
+    const stop = task.backlogStop;
+    const reason = !stop
+      ? m.taskStatusStartedInBacklog()
+      : stop.by === "review"
+        ? m.taskStatusStoppedByReview({ review: stop.review ?? "", why: stop.why })
+        : m.taskStatusStoppedByCrewmate({ why: stop.why });
+    return { ...reading("backlog", reason), since: task.backlogSince };
   }
   if (task.startNotice && (task.status === "open" || task.status === "active")) {
     const mark = task.startPolicy === "on-request" ? "backlog" : "queued";
-    return reading(mark, "Could not start");
+    return reading(mark, m.taskStatusCouldNotStart());
   }
   // The first mate has it (docs/task-graph.md, "A task assigned to the
   // first mate"): it works on it with its own tools, so the task reads as
@@ -222,11 +239,11 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     if (task.queueWait) return reading(mark, task.queueWait.line);
     const parts = task.children.total;
     const holds = task.flags.blocked
-      ? "Blocked by another task"
+      ? m.taskStatusBlocked()
       : task.flags.held
-        ? "Held"
+        ? m.taskStatusHeld()
         : parts > 0
-          ? `Its ${parts} ${parts === 1 ? "part does" : "parts do"} the work`
+          ? m.taskStatusPartsDoWork({ count: parts })
           : null;
     if (away) return awayReading(mark, holds);
     return reading(
@@ -235,8 +252,8 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
         (mark === "backlog"
           ? task.firstmate === "assigned"
             ? m.taskStatusFirstmateOnStart()
-            : "Starts when you press Start"
-          : "Starts by itself when ready"),
+            : m.taskStatusStartsOnStart()
+          : m.taskStatusStartsWhenReady()),
     );
   }
   const waits = task.blockedBy ?? [];
@@ -247,7 +264,9 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
     task.waitChain &&
     (dependency
       ? waits.length === 1 && waits[0] === task.waitChain.on
-      : task.workPosture?.reason === "inactive" && !task.workPosture.atProvider)
+      : task.workPosture?.reason === "inactive" &&
+        !task.workPosture.atProvider &&
+        !task.workPosture.crashHeld)
       ? task.waitChain
       : undefined;
   const reason = chain
@@ -257,10 +276,10 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
       : task.workPosture
         ? workPostureLabel(task.workPosture)
         : task.activity === "running" || task.activity === "starting"
-          ? "Working"
+          ? m.taskStatusWordWorking()
           : task.activity === "interrupted"
-            ? "Work was interrupted"
-            : "No continuing work";
+            ? m.taskStatusWorkInterrupted()
+            : m.taskPostureInactive();
   if (
     task.workPosture?.state === "active" ||
     (!task.workPosture && (task.activity === "running" || task.activity === "starting"))
@@ -287,8 +306,8 @@ export function taskStatusOf(task: TaskStatusInput, now = Date.now()): TaskStatu
  */
 export function dependencyWaitWords(blockedBy: readonly string[]): string {
   return blockedBy.length === 1
-    ? `Waiting on ${blockedBy[0]}`
-    : `Waiting on ${blockedBy.length} tasks`;
+    ? m.taskStatusWaitingOnKey({ key: blockedBy[0] ?? "" })
+    : m.taskStatusWaitingOnTasks({ count: blockedBy.length });
 }
 
 /**
@@ -322,4 +341,17 @@ export function waitRecordedTime(at: number, now: number): string {
 
 export function taskStatusLabel(reading: TaskStatusReading): string {
   return reading.reason ? `${reading.word} · ${reading.reason}` : reading.word;
+}
+
+/**
+ * A step's reason: beside Queued, what brings its card up; beside Waiting on
+ * you, once put off with Not now, that nothing is set to
+ * (docs/required-actions.md, "A step's way back"). An older home sends no way
+ * back and keeps its old words.
+ */
+function stepStatusWords({ state, wayBack }: RequiredActionStatus): string {
+  const back = wayBack ? stepWayBackWords(wayBack) : undefined;
+  if (state === "deferred") return back ?? (wayBack ? m.taskStatusStepPutOff() : "");
+  if (state === "blocked") return back ?? m.taskStatusWaitingPrerequisites();
+  return "";
 }

@@ -1,6 +1,13 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { connect, createServer } from "node:net";
 import { userInfo } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
@@ -17,6 +24,7 @@ import {
   standbyHelloSchema,
 } from "@shared/standby";
 import koffi from "koffi";
+import { VC_RUNTIME_FILES } from "../../scripts/place-windows-vc-runtime.mjs";
 import { startConnection } from "../../src/core/connection/connection";
 import { thisDeviceUser } from "../../src/core/devices/deviceUser";
 import { joinCommand } from "../../src/core/devices/joinCommand";
@@ -62,9 +70,11 @@ import { expectOpaqueVoid } from "../e2e/opaqueVoid";
 import { promptInput } from "../e2e/prompt";
 import { dockFrameElement, reportLine, startedLine, taskKey } from "../e2e/rails";
 import { claimedPort } from "../helpers/claimedPort";
+import { pausesOf, suspendOnWindows } from "../helpers/pausedProcess";
 import { scratchDir } from "../helpers/scratchDirs";
-import { launchInstalled } from "../installed/installedApp";
+import { type InstalledApp, launchInstalled } from "../installed/installedApp";
 import { startLoopbackSshd } from "./loopbackSshd";
+import { verifyPowerShellTaskCommands } from "./powershellAxiCheck";
 import {
   JOB_PIDS_FILE,
   stepMark,
@@ -203,8 +213,10 @@ async function keepMissedStart(page: Page, key: string): Promise<void> {
 }
 
 /**
- * What a failed journey leaves for its diagnosis: the screen, the run's task
- * and programs, and the data folder's run records, which say why a run ended.
+ * What a failed journey leaves for its diagnosis: the screen, the run's and
+ * the work's tasks and programs, and the data folder's records, which say why
+ * a run ended and what a removal could not delete. Task Scheduler keeps none
+ * of a work run's words, so one more run, last, says them here.
  */
 test.afterEach(() => {
   const info = test.info();
@@ -230,6 +242,7 @@ test.afterEach(() => {
     JSON.stringify(
       {
         task: runTask(runLabelOf("release")),
+        workTask: runTask(serviceLabel("release")),
         runs: runProcesses(),
         workRuns: workRunProcesses(),
         apps: topAppProcesses(),
@@ -237,7 +250,21 @@ test.afterEach(() => {
         [RUN_MARKER]: read(RUN_MARKER),
         [RUN_LAST_STOP]: read(RUN_LAST_STOP),
         "work/work.log": read(join("work", "work.log")),
+        "work/left.json": read(join("work", "left.json")),
+        "work/installed.json": read(join("work", "installed.json")),
       },
+      null,
+      2,
+    ),
+  );
+  // Named once the installer's step found the app.
+  const installed = process.env.INFINITARY_INSTALLED_APP;
+  if (!installed) return;
+  const again = spawnSync(installed, ["work", "run"], { encoding: "utf8", timeout: 30_000 });
+  keep(
+    "on-failure-work-run.json",
+    JSON.stringify(
+      { code: again.status, error: again.error?.message, said: again.stdout, errors: again.stderr },
       null,
       2,
     ),
@@ -293,7 +320,7 @@ function nodeProject(git: string): string {
 }
 
 test("the Windows installer installs for this person, offers Git, starts the command through Task Scheduler, runs a crew turn, runs a home's work and removes cleanly", async () => {
-  test.setTimeout(45 * 60_000);
+  test.setTimeout(62 * 60_000);
   const appData = process.env.APPDATA as string;
   const localAppData = process.env.LOCALAPPDATA as string;
   let executable = "";
@@ -733,6 +760,47 @@ test("the Windows installer installs for this person, offers Git, starts the com
     await expectRunning("on");
     keepTask("task-from-start-at-boot.json");
 
+    // Windows suspends the installed run whole (the captain on INF-17278: "this should only happen
+    // when we're 100% sure the app is indeed bricked"). Its guard, at its real times, wakes it once
+    // and it goes on in the same process, as it does when only the last wake before an end brings it
+    // back; suspended past every wake, it is ended once, and Task Scheduler starts the command
+    // again, which nothing else here asks it to.
+    const guardNotes = () => {
+      const file = join(dataDir, "guard.log");
+      return existsSync(file) ? readFileSync(file, "utf8") : "";
+    };
+    const [guarded] = runProcesses();
+    if (!guarded) throw new Error("the command does not run");
+    // The guard trusts only a server it has seen use processor time.
+    await new Promise((resolve) => setTimeout(resolve, 30_000));
+    const earlier = guardNotes().length;
+    const suspended = pausesOf(guarded.pid, () => {});
+    suspended.once();
+    await expect
+      .poll(() => guardNotes().slice(earlier), { timeout: 150_000 })
+      .toContain("the server answers again");
+    expect(runProcesses().map((run) => run.pid)).toEqual([guarded.pid]);
+    const beforeLast = guardNotes().length;
+    // Five wakes go out in the five minutes, the fifth ten seconds before the end.
+    suspendOnWindows(guarded.pid, 5);
+    await expect
+      .poll(() => guardNotes().slice(beforeLast), { timeout: 7 * 60_000 })
+      .toContain("the server answers again");
+    keep("guard-last-wake.log", guardNotes().slice(beforeLast));
+    expect(guardNotes().slice(beforeLast)).toContain("is woken (5)");
+    // Past the moment it would have been ended.
+    await new Promise((resolve) => setTimeout(resolve, 30_000));
+    expect(guardNotes().slice(beforeLast)).not.toContain("and is ended");
+    expect(runProcesses().map((run) => run.pid)).toEqual([guarded.pid]);
+    suspended.held();
+    try {
+      await expect.poll(() => stillRunning([guarded.pid]), { timeout: 8 * 60_000 }).toEqual([]);
+      await expectRunning("on");
+    } finally {
+      keep("guard.log", guardNotes());
+    }
+    expect(guardNotes().match(/and is ended/g)).toHaveLength(1);
+
     // Restart it and Start it here's force stop, on a running installed command (the review of
     // INF-5409): the installed run reads a force stop naming it by its process and start on a
     // thread of its own and ends itself, a stop naming another start ends nothing and is
@@ -846,7 +914,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
       keep("activity.json", JSON.stringify(activityLog ?? null, null, 2));
       const lines = (activityLog ?? []).flatMap((row) => [row, ...(row.folded ?? [])]);
       expect(lines.map((line) => line.text)).toContain(
-        placementReason({ computerName: HERE.This }),
+        placementReason({ computerId: null, computerName: HERE.This }),
       );
       // The PC's own reading, as Automatic compares it: fresh, with a memory
       // figure. Each read renews sampling, so the first may still be stale.
@@ -884,6 +952,67 @@ test("the Windows installer installs for this person, offers Git, starts the com
     } finally {
       await launched.close();
     }
+  });
+
+  // #1517: the speech library's Windows build imports the Visual C++ runtime, which this fresh
+  // Windows 11 lacks; without it the library failed to load and dictation hid. #1686: on
+  // Microsoft's software adapter, the only one this machine has, Whisper ran for over 20 minutes.
+  await test.step("the speech library loads beside the Visual C++ runtime the package carries, speech runs only where a graphics card is, and the voice log says where", async () => {
+    const library = join(dirname(executable), ...SPEECH_LIBRARY_PATH);
+    expect(VC_RUNTIME_FILES.filter((file) => !existsSync(join(library, file)))).toEqual([]);
+    const shipped = speechLibraryProviders(library);
+    const system32 = join(process.env.SystemRoot ?? "C:\\Windows", "System32");
+    const systemRuntime = VC_RUNTIME_FILES.filter((file) => existsSync(join(system32, file)));
+    // The same library without the runtime beside it, where Windows itself has none of it,
+    // shows the load this check proves the shipped files make.
+    let bare: ReturnType<typeof speechLibraryProviders> | null = null;
+    if (systemRuntime.length === 0) {
+      const alone = scratchDir("infinitary-speech-library-alone-");
+      for (const file of readdirSync(library))
+        if (!VC_RUNTIME_FILES.includes(file)) copyFileSync(join(library, file), join(alone, file));
+      bare = speechLibraryProviders(alone);
+    }
+    keep("speech-library.json", JSON.stringify({ shipped, systemRuntime, bare }, null, 2));
+    expect(shipped).toEqual({ providers: expect.arrayContaining(["webgpu"]) });
+    if (bare) expect(bare).toEqual({ error: expect.stringContaining("could not be found") });
+
+    const vendors = videoAdapterVendors();
+    const graphicsCard = vendors.some((vendor) => vendor !== "1414");
+    const launched = await launchInstalled();
+    try {
+      const { where } = await launched.page.evaluate(() => window.infinitary.voice.recognizer());
+      const voiceLog = join(launched.userDataDir, "logs", "voice.log");
+      await expect.poll(() => existsSync(voiceLog), { timeout: 30_000 }).toBe(true);
+      const logged = readFileSync(voiceLog, "utf8");
+      keep("speech-place.json", JSON.stringify({ vendors, where, logged }, null, 2));
+      expect(where).toBe(graphicsCard ? "helper" : "none");
+      expect(logged).toContain(
+        `Speech runs in: ${where} (graphics card ${graphicsCard ? "present" : "absent"}`,
+      );
+    } finally {
+      await launched.close();
+    }
+  });
+
+  await test.step("crew task commands answer from Windows PowerShell 5.1 and PowerShell 7, preserve quotes and JSON, claim the shell job for heavy runs, and keep infinitary-axi refused", async () => {
+    const pwsh7 = process.env.INFINITARY_WINDOWS_PWSH7;
+    if (!pwsh7 || !existsSync(pwsh7)) {
+      throw new Error(
+        `INFINITARY_WINDOWS_PWSH7 must name the pinned portable PowerShell 7 executable (got ${pwsh7 ?? "unset"})`,
+      );
+    }
+    const axiBinDir = join(dirname(executable), "resources", "axi-bin");
+    const bashPath = join(gitRoot, "bin", "bash.exe");
+    const psReport = await verifyPowerShellTaskCommands({
+      axiBinDir,
+      bashPath,
+      shells: [
+        { name: "Windows PowerShell 5.1", exe: "powershell.exe" },
+        { name: "PowerShell 7", exe: pwsh7 },
+      ],
+    });
+    keep("powershell-commands.json", JSON.stringify(psReport, null, 2));
+    expect(psReport.shells).toHaveLength(2);
   });
 
   await test.step("the Devices line run by the home's own Windows account is refused, its yes typed in a PowerShell console", async () => {
@@ -968,12 +1097,12 @@ test("the Windows installer installs for this person, offers Git, starts the com
       keep("work-join-console.txt", consoleText(consolePid));
       if (evidence) screenshot(join(evidence, "work-join-console.png"));
 
-      // Task Scheduler runs `work run` as this person in their session, again each minute after it ends.
+      // Task Scheduler runs `work run --background` as this person in their session, again each minute after it ends.
       await expect.poll(() => runTask(label)?.state, { timeout: 120_000 }).toBe("Running");
       const task = runTask(label);
       keep("work-task.json", JSON.stringify(task, null, 2));
       expect(task?.execute.toLowerCase()).toBe(executable.toLowerCase());
-      expect(task?.arguments).toBe("work run");
+      expect(task?.arguments).toBe("work run --background");
       expect(task?.logonType).toBe("Interactive");
       const again = ps<string>(
         "@((Get-ScheduledTask -TaskPath '\\' -TaskName $env:WORK_TASK).Triggers | ForEach-Object { $_.Repetition.Interval } | Where-Object { $_ }) -join ' '",
@@ -1024,7 +1153,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
       keep("work-task-after-crash.json", JSON.stringify(runTask(label), null, 2));
 
       // The home removes it: the run forgets the grant and takes its task away.
-      home.pairing.remove(device?.id ?? "");
+      home.remove(device?.id ?? "");
       await expect.poll(() => runTask(label), { timeout: 120_000 }).toBe(null);
       await expect.poll(() => new JoinedHome(workDir).read(), { timeout: 60_000 }).toBeNull();
       await expect.poll(() => workRunProcesses().length, { timeout: 60_000 }).toBe(0);
@@ -1034,11 +1163,11 @@ test("the Windows installer installs for this person, offers Git, starts the com
     }
   });
 
-  await test.step("the window joins a home by its pasted link and sets up the same Task Scheduler work, which leaves when the home removes it", async () => {
+  await test.step("the window joins a home by its pasted link and sets up the same Task Scheduler work, which leaves when the home removes it; asked to approve secret uses, it says it needs Windows Hello and keeps no key", async () => {
     const dataDir = join(appData, "infinitary");
     const workDir = join(dataDir, "work");
     const label = serviceLabel("release");
-    const home = await standInHome({ anotherComputer: true });
+    const home = await standInHome({ anotherComputer: true, asksApproval: true });
     const launched = await launchInstalled({ ownDataDir: dataDir });
     try {
       const { link } = home.pairing.invite({ kind: "mac", at: `127.0.0.1:${home.port}` });
@@ -1063,7 +1192,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
       const task = runTask(label);
       keep("window-work-task.json", JSON.stringify(task, null, 2));
       expect(task?.execute.toLowerCase()).toBe(executable.toLowerCase());
-      expect(task?.arguments).toBe("work run");
+      expect(task?.arguments).toBe("work run --background");
       expect(task?.logonType).toBe("Interactive");
       await expect.poll(() => home.reached, { timeout: 120_000 }).toContain(device?.id);
       // The run the window started has gone while the joined work run reaches the home, before
@@ -1082,8 +1211,21 @@ test("the Windows installer installs for this person, offers Git, starts the com
         })
         .toBe(true);
       if (evidence) screenshot(join(evidence, "window-joined.png"));
+      // INF-10078's approved plan, part windows-hello-approver: the home asks this
+      // PC to approve secret uses; its Windows Hello bindings load and answer, and
+      // this check's machine has no Windows Hello set up, so the PC offers no key
+      // and says so rather than asking for the Windows password.
+      await expect.poll(() => home.enrolls.length, { timeout: 120_000 }).toBeGreaterThan(0);
+      keep("window-secret-approver.json", JSON.stringify(home.enrolls, null, 2));
+      // Each read while the home asks offers again, so the count is not fixed; every offer says why it keeps no key.
+      for (const offer of home.enrolls)
+        expect(offer).toEqual({
+          device: expect.any(String),
+          label: expect.any(String),
+          cannot: "windows-hello",
+        });
 
-      home.pairing.remove(device?.id ?? "");
+      home.remove(device?.id ?? "");
       await expect.poll(() => runTask(label), { timeout: 120_000 }).toBe(null);
       await expect.poll(() => new JoinedHome(workDir).read(), { timeout: 60_000 }).toBeNull();
       await expect.poll(() => workRunProcesses().length, { timeout: 60_000 }).toBe(0);
@@ -1092,9 +1234,12 @@ test("the Windows installer installs for this person, offers Git, starts the com
       await expect
         .poll(() => new JoinedHome(join(dataDir, "joined")).read(), { timeout: 60_000 })
         .toBeNull();
+      await startedAgainBesideCommand(launched);
+      if (evidence) screenshot(join(evidence, "window-left-started-again.png"));
     } finally {
       await launched.close();
       await home.close();
+      await closeWindowsLeft();
       // The window started the command with no window as it opened: ask it to stop.
       if (runProcesses().length > 0) {
         requestRunStop(dataDir);
@@ -1103,7 +1248,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
     }
   });
 
-  await test.step("the window joins a home by its address with Windows' own ssh.exe and ssh-keyscan.exe, which read the server's check line and sign in with the person's key; a port nobody answers reads as SSH off, and the PC offers no add by address", async () => {
+  await test.step("the window joins a home by its address across a handshake as slow as a network's with Windows' own ssh.exe, which reads the server's check line and signs in with the person's key; a port nobody answers reads as SSH off, and the PC offers no add by address", async () => {
     const serverDir = process.env.INFINITARY_WINDOWS_SSHD;
     if (!serverDir) throw new Error("windows.yml named no SSH server (INFINITARY_WINDOWS_SSHD)");
     const dataDir = join(appData, "infinitary");
@@ -1124,6 +1269,9 @@ test("the Windows installer installs for this person, offers Git, starts the com
       bash: join(gitRoot, "bin", "bash.exe"),
       dataDir: homeData,
       user,
+      // Outside issue #735: across 10 ms or more, Windows' own ssh-keyscan.exe waited out its
+      // whole timeout and the join refused the server; a loopback connect never showed it.
+      handshakeDelayMs: 100,
     });
     const launched = await launchInstalled({ ownDataDir: dataDir });
     try {
@@ -1136,7 +1284,8 @@ test("the Windows installer installs for this person, offers Git, starts the com
       const addresses = await launched.page.evaluate(() => window.infinitary.devices.addresses());
       expect(addresses.addsByAddress).toBe(false);
 
-      // Nothing listens at that port: ssh-keyscan.exe is refused, and the join says SSH is off there.
+      // Nothing listens at that port: ssh.exe and the port probe are refused, and the join says SSH
+      // is off there.
       const nobody = `ssh://${user}@127.0.0.1:${await claimedPort()}`;
       const refused = await launched.page.evaluate(
         (address) => window.infinitary.devices.joinAt(address),
@@ -1145,15 +1294,19 @@ test("the Windows installer installs for this person, offers Git, starts the com
       keep("address-join-refused.json", JSON.stringify(refused, null, 2));
       expect(refused).toEqual({ refused: "remote-login-off" });
 
-      // The first ask reads the server's key and asks for the person's yes on its check line before
-      // any sign-in: the line names the key Windows' ssh-keygen made there. ssh-keyscan.exe stops at
-      // the key exchange this server picks, as every OpenSSH server from 8.5 on does, so ssh.exe
-      // reads the key instead (hostKey.ts).
+      // The first ask reads the server's key with ssh.exe and asks for the person's yes on its
+      // check line before any sign-in: the line names the key Windows' ssh-keygen made there.
+      // ssh-keyscan.exe cannot finish the key exchange this server picks, as every OpenSSH server
+      // from 8.5 on does, so the PC never runs it (hostKey.ts).
+      const asking = Date.now();
       const asked = await launched.page.evaluate(
         (address) => window.infinitary.devices.joinAt(address),
         sshd.address,
       );
-      keep("address-join-confirm.json", JSON.stringify(asked, null, 2));
+      keep(
+        "address-join-confirm.json",
+        JSON.stringify({ ...asked, answeredInMs: Date.now() - asking }, null, 2),
+      );
       if (!("asks" in asked) || asked.asks !== "confirm")
         throw new Error(`the join asked no check line: ${JSON.stringify(asked)}`);
       expect(sshd.fingerprint).not.toBe("");
@@ -1182,19 +1335,22 @@ test("the Windows installer installs for this person, offers Git, starts the com
       await expect.poll(() => home.reached, { timeout: 120_000 }).toContain(device?.id);
       if (evidence) screenshot(join(evidence, "address-joined.png"));
 
-      home.pairing.remove(device?.id ?? "");
+      home.remove(device?.id ?? "");
       await expect.poll(() => runTask(label), { timeout: 120_000 }).toBe(null);
       await expect.poll(() => new JoinedHome(workDir).read(), { timeout: 60_000 }).toBeNull();
       await expect.poll(() => workRunProcesses().length, { timeout: 60_000 }).toBe(0);
       await expect
         .poll(() => new JoinedHome(join(dataDir, "joined")).read(), { timeout: 60_000 })
         .toBeNull();
+      await startedAgainBesideCommand(launched);
+      if (evidence) screenshot(join(evidence, "address-left-started-again.png"));
     } finally {
       keep("address-join-sshd.log", sshd.log());
       await launched.close();
       await sshd.close();
       door.close();
       await home.close();
+      await closeWindowsLeft();
       if (runProcesses().length > 0) {
         requestRunStop(dataDir);
         await expect.poll(() => runProcesses().length, { timeout: 120_000 }).toBe(0);
@@ -1295,6 +1451,40 @@ async function joinReady(page: Page): Promise<void> {
     .toMatchObject({ pastes: true });
 }
 
+/**
+ * Removed at the home, the window that joined from beside the command it started leaves as Leave
+ * does, which there starts the app again in a new process (docs/run.md, "The window starts it"):
+ * the window's own program ends, and the new launch starts the command again through Task
+ * Scheduler and opens its window beside it.
+ */
+async function startedAgainBesideCommand(left: InstalledApp): Promise<void> {
+  await expect.poll(() => stillRunning([left.process.pid ?? -1]), { timeout: 60_000 }).toEqual([]);
+  await expect
+    .poll(() => runTask(runLabelOf("release"))?.state, { timeout: 120_000 })
+    .toBe("Running");
+  await expect.poll(() => runProcesses().length, { timeout: 60_000 }).toBe(1);
+  await expect
+    .poll(() => appWindows().filter((pid) => showsWindow(pid)).length, { timeout: 60_000 })
+    .toBe(1);
+}
+
+/** Each running Infinitary.exe something else started that is neither the command nor a work run. */
+function appWindows(): number[] {
+  const commands = new Set([...runProcesses(), ...workRunProcesses()].map((run) => run.pid));
+  return topAppProcesses()
+    .map((app) => app.pid)
+    .filter((pid) => !commands.has(pid));
+}
+
+/**
+ * Closes the windows no launch of this check holds, such as one the app opened again on its own,
+ * which would otherwise answer the next launch on the same data folder in its place.
+ */
+async function closeWindowsLeft(): Promise<void> {
+  for (const pid of appWindows()) closeProcessTree(pid);
+  await expect.poll(() => appWindows(), { timeout: 30_000 }).toEqual([]);
+}
+
 async function jobPidsFile(git: string, repo: string): Promise<string> {
   let found = "";
   await expect
@@ -1322,7 +1512,9 @@ async function jobPidsFile(git: string, repo: string): Promise<string> {
  * its own account is never this one unless `ownSid` names it. `reached` lists each computer that
  * reached it to take its work, once per contact.
  */
-async function standInHome(options: { ownSid?: string; anotherComputer?: boolean } = {}) {
+async function standInHome(
+  options: { ownSid?: string; anotherComputer?: boolean; asksApproval?: boolean } = {},
+) {
   const ownSid = options.ownSid ?? "S-1-5-21-1000000000-1000000000-1000000000-1999";
   const port = await claimedPort();
   const pairing = new DevicePairing({
@@ -1336,8 +1528,24 @@ async function standInHome(options: { ownSid?: string; anotherComputer?: boolean
     // runs work (`joinedKind`, docs/devices.md, "Joining").
     ...(options.anotherComputer ? { joinsFromAnotherMac: true } : {}),
   });
+  /** What a window offered `inf:secrets:enroll` while the home asked it to approve secret uses. */
+  const enrolls: unknown[] = [];
   const connection = startConnection({
-    dispatch: (async (channel) => {
+    dispatch: (async (channel, rawArgs) => {
+      // As the captain's switch on its Devices row does (`ask-phone`): the next read answers `asked`.
+      if (options.asksApproval && channel === "inf:secrets:approvals")
+        return {
+          availability: "available",
+          home: "stand-in-home",
+          device: null,
+          offered: false,
+          asked: true,
+          waiting: [],
+        };
+      if (options.asksApproval && channel === "inf:secrets:enroll") {
+        enrolls.push((rawArgs as unknown[])[0]);
+        return null;
+      }
       throw new Error(`Rejected ${channel}`);
     }) as CoreDispatch,
     events: new CoreEventBus(),
@@ -1354,7 +1562,13 @@ async function standInHome(options: { ownSid?: string; anotherComputer?: boolean
     port,
     pairing,
     reached,
+    enrolls,
     connection,
+    // Losing its last computer, a home with no local door gives the goodbye 2 seconds and stops
+    // listening. One blocking Task Scheduler reading here, in the home's own process, took 2.6
+    // (batch run 51742255954), and the PC's run never heard. A farewell keeps the home
+    // listening, so a run that missed the goodbye hears it as it dials again.
+    remove: (deviceId: string) => pairing.remove(deviceId, { farewell: true }),
     close: async () => {
       await connection.close();
       pairing.dispose();
@@ -1516,4 +1730,64 @@ async function suspendedRunForce(): Promise<void> {
   } finally {
     if (stillRunning([pid]).length > 0) run.kill();
   }
+}
+
+/** Where the speech library's Windows x64 build sits under the installed app's folder. */
+const SPEECH_LIBRARY_PATH = [
+  "resources",
+  "app.asar.unpacked",
+  "node_modules",
+  "onnxruntime-node",
+  "bin",
+  "napi-v6",
+  "win32",
+  "x64",
+];
+
+/**
+ * Loads the speech library's binding from `folder` in the job's own Node,
+ * since the app's fuses keep it from running as Node, and answers the
+ * providers it lists or the error its load failed with. Node links its own
+ * C runtime in, as Electron does, so the library's imports come only from
+ * its own folder or Windows'.
+ */
+function speechLibraryProviders(folder: string): { providers: string[] } | { error: string } {
+  const script = `
+    try {
+      const binding = require(require("node:path").join(process.env.SPEECH_LIBRARY, "onnxruntime_binding.node"));
+      console.log(JSON.stringify({ providers: binding.listSupportedBackends().map((backend) => backend.name) }));
+    } catch (error) {
+      console.log(JSON.stringify({ error: String(error && error.message) }));
+    }`;
+  const run = spawnSync(process.execPath, ["-e", script], {
+    encoding: "utf8",
+    env: { ...process.env, SPEECH_LIBRARY: folder },
+    timeout: 60_000,
+  });
+  const line = run.stdout.trim().split(/\r?\n/).at(-1) ?? "";
+  if (!line) return { error: `node printed nothing (status ${run.status}): ${run.stderr}` };
+  return JSON.parse(line) as { providers: string[] } | { error: string };
+}
+
+/**
+ * The PCI vendor of each display adapter Windows lists, read apart from the
+ * app: a virtual machine's display, such as Hyper-V Video, has no PCI vendor
+ * and counts as Microsoft's (1414), as Basic Render Driver does.
+ */
+function videoAdapterVendors(): string[] {
+  const listed = execFileSync(
+    "powershell.exe",
+    [
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "Get-CimInstance Win32_VideoController | ForEach-Object { $_.PNPDeviceID }",
+    ],
+    { encoding: "utf8" },
+  );
+  return listed
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((id) => /VEN_([0-9A-F]{4})/i.exec(id)?.[1]?.toLowerCase() ?? "1414");
 }

@@ -1,5 +1,4 @@
 ---
-source: 74c66c62beef5b3a
 title: Une tournée de réception
 description: Faites lire par votre équipage les nouveaux tickets et demandes de tirage d’un projet selon un horaire, rédiger les réponses et publier les plus simples sous une consigne dans vos propres mots.
 ---
@@ -33,12 +32,12 @@ Une réponse peut partir sans carte quand vous avez dit, dans vos propres mots, 
    Par exemple : « Les tâches d’envoi de la tournée de réception peuvent publier des réponses qui suivent clairement notre méthode de réception, et rien d’autre ; tout ce qui est étrange ou ambigu attend mon clic. »
 2. Dans votre méthode, demandez à votre second de lancer une tâche à part pour chaque réponse rédigée, qui la publie et ne lit aucun des mots des inconnus.
 3. Quand une réponse est clairement couverte par votre consigne, l’équipier de cette tâche la publie une fois, sans carte, en nommant votre consigne.
-   Une réponse qu’il trouve étrange, ou que votre consigne ne couvre pas, attend votre clic sur une carte.
+   Une réponse qu’il trouve étrange, ou que votre consigne ne couvre pas, attend votre clic sur la carte d’approbation d’Infinitary.
 
 Infinitary vérifie seulement que votre consigne tient toujours : sa formulation actuelle a été entendue de vous, et elle n’est pas retirée.
 C’est votre équipier qui juge si une réponse est de celles que vos mots autorisent.
 Un oui que vous avez déjà donné sur une carte pour le même travail laisse partir une réponse de la même façon.
-Si vous avez déjà approuvé le même type de réponse, sa carte peut aussi proposer **Oui, et de façon permanente**.
+Si vous avez déjà approuvé le même type de réponse, sa carte d’approbation peut aussi proposer **Oui, et de façon permanente**.
 Ce bouton envoie la réponse et demande à votre second de garder les mots en dessous comme consigne pour le projet, pour que les réponses suivantes qu’ils couvrent partent sans carte.
 Voir [Qui suit une consigne](/fr/knowledge/#who-follows-a-direction).
 
@@ -46,6 +45,7 @@ Voir [Qui suit une consigne](/fr/knowledge/#who-follows-a-direction).
 
 Quand l’équipier qui lit propose du travail sur un ticket, comme reproduire un bug ou planifier une idée, sa carte vous demande s’il faut le lancer.
 Pour répondre une fois pour toutes les tournées, choisissez **Démarrer maintenant** ou **Garder pour plus tard** sur cette ligne et cochez **Désormais**, qui nomme l’automatisation.
+La ligne d’une idée propose aussi **Accueillir une demande de tirage** : rien n’est classé, et l’équipier demande, sur une carte à part, à répondre en remerciant son auteur et en disant comment le projet accepte une demande de tirage.
 Quand la ligne du lecteur sur la carte de l’automatisation ne contient que des propositions de lancer du travail, laisse sa réponse sur **Classer comme choisi** et choisis **Envoyer mes choix**.
 Tant que l’automatisation est activée, Infinitary enregistre alors ce travail sans carte, jusqu’à 8 par tournée.
 Pour changer ou effacer cette réponse, demandez-le à votre second.

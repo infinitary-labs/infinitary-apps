@@ -12,6 +12,7 @@ import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import {
   type CustomCapabilityProfile,
   type CustomModelCost,
+  type CustomRequestFields,
   type CustomStatedReasoning,
   customUnprofiledRetentions,
 } from "@shared/customApi";
@@ -65,15 +66,24 @@ const messagesPolicy: AnthropicMessagesCompat = {
 };
 
 /**
- * What a model may ask for. A profile's snapshot says it; a Messages model with
- * no profile may use Pi's short cache, the one setting its adapter always honors.
+ * What a model may ask for. A profile's snapshot says it; a model with no
+ * profile may use the short cache where its protocol has a way to ask for it.
+ * A Chat line whose reasoning was found or stated is one with no profile, and
+ * its snapshot's own list is not read: snapshots saved before Chat offered
+ * Short say none, and changing them would cost every such line its check.
  */
 export function customCacheRetentions(
   protocol: CustomApiProtocol,
-  capabilities?: Pick<CustomCapabilities, "cacheRetentions">,
+  capabilities?: Pick<CustomCapabilities, "cacheRetentions" | "profile">,
 ): CacheRetention[] {
-  if (capabilities) return capabilities.cacheRetentions;
-  return customUnprofiledRetentions(protocol);
+  if (!capabilities || (protocol === "openai-completions" && !isCatalogProfile(capabilities)))
+    return customUnprofiledRetentions(protocol);
+  return capabilities.cacheRetentions;
+}
+
+/** Whether a snapshot came from a catalog profile, not from reasoning a file stated or Find found. */
+export function isCatalogProfile({ profile }: Pick<CustomCapabilities, "profile">): boolean {
+  return profile !== STATED_PROFILE && !profile.startsWith(DISCOVERED_PROFILE);
 }
 
 /**
@@ -202,30 +212,63 @@ export function customCapabilityProfiles(
         label: `${model.name.replace(/^[^:]+:\s*/, "")} · ${model.provider}`,
         protocol: model.api as CustomApiProtocol,
         cacheRetentions: snapshot.cacheRetentions,
+        ...catalogSizes(model),
       },
     ];
   });
 }
 
-/** Captured on preparation and saved with the proof; catalog refreshes cannot alter checked work. */
+function catalogSizes({ contextWindow: context, maxTokens: output }: Model<CustomApiProtocol>) {
+  const whole = (value: number) => Number.isSafeInteger(value) && value > 0;
+  return whole(context) && whole(output) && output < context ? { sizes: { context, output } } : {};
+}
+
+/**
+ * Captured on preparation and saved with the proof; catalog refreshes cannot
+ * alter checked work. Given the connection's address, a Chat profile written
+ * in OpenRouter's dialect sends its levels in Chat's standard
+ * `reasoning_effort` to any address that is not OpenRouter's: OpenRouter's
+ * top-level `reasoning` object is its own, and a gateway in front of Claude,
+ * such as LiteLLM, refuses it or passes it on to Claude, which refuses it.
+ */
 export function customCapabilities(
   protocol: CustomApiProtocol,
   profile: string,
   catalog: CustomCatalog = customCatalog(),
+  address?: string,
 ): CustomCapabilities {
   const source = profiles(catalog).find(
     (model) => `${model.provider}/${model.id}` === profile && model.api === protocol,
   );
   if (!source || !withHonestReasoning(source).reasoning) throw new CustomApiError("incompatible");
-  return snapshotOf(source, profile);
+  const snapshot = snapshotOf(source, profile);
+  const compat = snapshot.compat as OpenAICompletionsCompat;
+  if (
+    address !== undefined &&
+    protocol === "openai-completions" &&
+    compat.thinkingFormat === "openrouter" &&
+    !isOpenRouterAddress(address)
+  )
+    snapshot.compat = { ...compat, thinkingFormat: "openai", supportsReasoningEffort: true };
+  return snapshot;
+}
+
+function isOpenRouterAddress(address: string): boolean {
+  try {
+    const host = new URL(address).hostname.toLowerCase();
+    return host === "openrouter.ai" || host.endsWith(".openrouter.ai");
+  } catch {
+    return false;
+  }
 }
 
 /**
  * The reasoning a connection file states for a model with no profile, in a
  * profile's own snapshot shape, so the check, the model menu and the actual
  * request read it the same way. Only the reasoning and history settings the
- * file names change the app's own request policy; the server's short cache
- * is offered on the formats whose adapter honors it, never the long one.
+ * file names change the app's own request policy. The snapshot is part of the
+ * line's check, so its cache list stays as it was first saved, and
+ * `customCacheRetentions` says what a Chat line may ask for.
  */
 export function customStatedCapabilities(
   protocol: CustomApiProtocol,
@@ -239,7 +282,7 @@ export function customStatedCapabilities(
           { ...chatPolicy, supportsReasoningEffort: true }
         : responsesPolicy;
   const capabilities: CustomCapabilities = {
-    profile: stated.discovered ? `discovered:${stated.discovered}` : STATED_PROFILE,
+    profile: stated.discovered ? `${DISCOVERED_PROFILE}${stated.discovered}` : STATED_PROFILE,
     reasoning: true,
     ...(stated.thinkingLevelMap ? { thinkingLevelMap: { ...stated.thinkingLevelMap } } : {}),
     compat: { ...base, ...stated.compat } as CustomCapabilities["compat"],
@@ -263,6 +306,8 @@ export function isUnprofiledCustomModel(model: { baseUrl: string; reasoning: boo
 
 /** The profile name a file's stated reasoning is saved under; no catalog profile has it. */
 export const STATED_PROFILE = "connection-file";
+/** What the profile name of reasoning Find found starts with, before the way it found. */
+const DISCOVERED_PROFILE = "discovered:";
 
 function snapshotOf(source: Model<CustomApiProtocol>, profile: string): CustomCapabilities {
   const protocol = source.api;
@@ -272,6 +317,17 @@ function snapshotOf(source: Model<CustomApiProtocol>, profile: string): CustomCa
   if ("openRouterRouting" in compat) delete compat.openRouterRouting;
   if ("vercelGatewayRouting" in compat) delete compat.vercelGatewayRouting;
   if ("allowedFallbackModels" in compat) delete compat.allowedFallbackModels;
+  // On Messages, Pi asks for these per-message effort, system and tool markers
+  // behind an anthropic-beta header, which the connection never forwards, so
+  // Anthropic and the gateways in front of Claude refuse them
+  // ("messages.1.output_config: Extra inputs are not permitted"). Without them
+  // each level still goes as the request's own output_config.effort.
+  if (protocol === "anthropic-messages") {
+    const messages = compat as AnthropicMessagesCompat;
+    delete messages.supportsMidConvoEffort;
+    delete messages.supportsMidConvoSystemMessages;
+    delete messages.supportsMidConvoToolChanges;
+  }
   const cacheRetentions: CacheRetention[] = ["none"];
   if (
     protocol === "openai-responses" ||
@@ -322,11 +378,17 @@ export function customPiModel(input: {
   limits: CustomModelLimits;
   readsPictures?: boolean;
   capabilities?: CustomCapabilities;
+  requestFields?: CustomRequestFields;
   provider?: string;
   name?: string;
   cost?: Model<CustomApiProtocol>["cost"];
 }): Model<CustomApiProtocol> {
   const compat = input.capabilities?.compat;
+  const fields = input.requestFields;
+  // Pi sends these on Chat and Responses only; Messages ignores them.
+  const sampled = input.protocol !== "anthropic-messages" ? fields : undefined;
+  const maxTokensField =
+    input.protocol === "openai-completions" ? fields?.maxTokensField : undefined;
   return {
     id: input.model,
     name: input.name ?? input.model,
@@ -346,6 +408,16 @@ export function customPiModel(input: {
       cacheRead: Number.NaN,
       cacheWrite: Number.NaN,
     },
+    ...(sampled?.samplingParams ? { samplingParams: { ...sampled.samplingParams } } : {}),
+    ...(sampled?.samplingParamsByThinkingLevel
+      ? { samplingParamsByThinkingLevel: structuredClone(sampled.samplingParamsByThinkingLevel) }
+      : {}),
+    // A profile's strict-tool flag never reaches a custom address. Pi marks
+    // only the tools that prefer strict sampling (read, edit, write) strict and
+    // every other tool non-strict, so each crew request mixes both, which some
+    // routers refuse ("Cannot use strict tool with non-strict tool in the same
+    // request"). Forced here, not in the saved snapshot, so connections saved
+    // earlier need no new Save.
     compat:
       input.protocol === "anthropic-messages"
         ? {
@@ -355,15 +427,24 @@ export function customPiModel(input: {
         : input.protocol === "openai-completions"
           ? {
               ...(input.capabilities ? compat : chatPolicy),
+              // How Pi asks a server in front of Claude to cache, sent only
+              // when the line's retention is not None. Added here, not in the
+              // saved snapshot, for the same reason as the strict flag.
+              ...(input.capabilities && isCatalogProfile(input.capabilities)
+                ? {}
+                : { cacheControlFormat: "anthropic" as const }),
+              ...(maxTokensField ? { maxTokensField } : {}),
               supportsStore: false,
               supportsUsageInStreaming: true,
               supportsFinishReason: true,
+              supportsStrictMode: false,
               supportsOpenAIGrammarTools: false,
               sendSessionAffinityHeaders: false,
             }
           : {
               ...(input.capabilities ? compat : responsesPolicy),
               supportsMaxOutputTokens: true,
+              supportsStrictMode: false,
               supportsAdditionalTools: false,
               supportsToolSearch: false,
               supportsOpenAIGrammarTools: false,

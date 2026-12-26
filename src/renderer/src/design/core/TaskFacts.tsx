@@ -1,15 +1,16 @@
-import { formatDate, formatDateTime, formatNumber } from "@shared/i18n/format";
+import { formatDateTime, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useMinute } from "./useMinute";
 
 export { useMinute } from "./useMinute";
 
-import { checksFinishedAgo, checksRestWords, checksSpanWords } from "@shared/checksSpan";
+import { budgetSpentWords } from "@shared/budgetWords";
 import { FACT_DOT, type FactDotState } from "@shared/factDot";
-import { feedRelativeAge } from "@shared/feed";
 import { bandWords, MODEL_WHY_WORDS } from "@shared/modelChoice";
+import { resetWhen } from "@shared/modelWhy";
 import { reasoningWord } from "@shared/reasoning";
-import type { TaskChecks, TaskFacts, TaskModelWhy } from "@shared/taskFacts";
+import { feedRelativeAge, relativeAge } from "@shared/relativeAge";
+import type { TaskChecks, TaskFacts, TaskModelWhy, TaskWhyModel } from "@shared/taskFacts";
 import {
   clipPlanLine,
   foldPlan,
@@ -23,9 +24,17 @@ import { checksWait, taskWaitText } from "@shared/taskWaits";
 import { PULL_REQUEST_WORDS } from "@shared/vocabulary";
 import { type ReactNode, useState } from "react";
 import { SlotBadge } from "../quota/SlotBadge";
+import { checksRest, checksTimeAround, checksTimed } from "./checksWords";
 import { useOverflowTitle } from "./overflowTitle";
 import { useRestLabel } from "./restLabel";
 import "./taskFacts.css";
+
+/** A short age as a time past, `5m ago`, or `just now` within the minute. */
+function ageAgo(at: number, now: number): string {
+  return relativeAge(at, now).unit === "now"
+    ? m.recordAgeJustNow()
+    : m.recordAgeShortAgo({ age: feedRelativeAge(at, now) });
+}
 
 /**
  * A short age beside a fact (`2m`): its exact time shows on rest, the
@@ -46,7 +55,7 @@ export function Age({
   ago?: boolean;
 }) {
   const exact = formatDateTime(at);
-  const short = ago ? checksFinishedAgo(at, now) : feedRelativeAge(at, Math.max(now, at));
+  const short = ago ? ageAgo(at, now) : feedRelativeAge(at, now);
   const rest = useRestLabel(exact, { fact: true });
   return (
     <time
@@ -78,8 +87,8 @@ function ChecksWords({
   now: number;
   focusable: boolean;
 }) {
-  const words = checks.span ? checksSpanWords(checks.words, checks.span, now) : checks.words;
-  const exact = checksRestWords(checks.span, checks.at);
+  const words = checks.span ? checksTimed(checks.words, checks.span, now) : checks.words;
+  const exact = checksRest(checks.span, checks.at, now);
   const rest = useRestLabel(exact, { fact: true });
   if (!exact) return <span data-task-fact-checks="">{words}</span>;
   return (
@@ -134,16 +143,18 @@ function Cell({
   label,
   fact,
   title,
+  className = "cell",
   children,
   ...data
 }: {
   label: string;
   fact: string;
   title?: string;
+  className?: string;
   children: ReactNode;
 } & Record<`data-${string}`, string>) {
   return (
-    <div className="cell">
+    <div className={className}>
       <div className="label" data-task-fact-label="">
         {label}
       </div>
@@ -174,14 +185,27 @@ const MARK_COLOR: Record<PlanItemState, string> = {
  * when current, hollow when next, a dash when skipped. Shape carries the
  * state as well as color.
  */
-export function PlanMark({ state, dot = false }: { state: PlanItemState; dot?: boolean }) {
+export function PlanMark({
+  state,
+  dot = false,
+  tone,
+}: {
+  state: PlanItemState;
+  dot?: boolean;
+  /** A current item that waits or failed, such as a move's step waiting for its computer. */
+  tone?: "warn";
+}) {
   return (
     <svg
       width="12"
       height="12"
       viewBox="0 0 16 16"
       aria-hidden="true"
-      style={{ color: MARK_COLOR[state], flexShrink: 0, display: "block" }}
+      style={{
+        color: tone === "warn" ? "var(--warn)" : MARK_COLOR[state],
+        flexShrink: 0,
+        display: "block",
+      }}
     >
       {state === "skipped" ? (
         <path
@@ -238,13 +262,32 @@ type PlanNode = Pick<TaskPlanItem, "label" | "short" | "state"> & {
   fold?: "done" | "later";
 };
 
-/** The short label under a progress dot. A fuller name, or a cut short label, stays on hover. */
-function PlanShort({ node }: { node: PlanNode }) {
+/**
+ * The short label under a progress dot. A fuller name, or a cut short label,
+ * stays on hover. A staggered line's first or last label keeps clear of the
+ * words of the one `beside` it, which taskFacts.css measures (`.end`).
+ */
+function PlanShort({ node, beside }: { node: PlanNode; beside?: PlanNode }) {
   const same = node.label === node.short;
   const fit = useOverflowTitle(same ? node.short : undefined);
-  return (
-    <span className="short" ref={same ? fit.ref : undefined} title={same ? fit.title : node.label}>
+  const short = (
+    <span
+      className="short"
+      dir="auto"
+      ref={same ? fit.ref : undefined}
+      title={same ? fit.title : node.label}
+    >
       {node.short}
+    </span>
+  );
+  if (!beside) return short;
+  return (
+    <span
+      className="end"
+      data-beside={beside.short}
+      data-beside-current={beside.state === "current" ? "" : undefined}
+    >
+      {short}
     </span>
   );
 }
@@ -285,11 +328,21 @@ function PlanDots({ plan }: { plan: TaskPlan }) {
       ]
     : unclipped;
   const { done, total } = planCounts(plan.items);
+  const stagger = nodes.length > PLAN_FOLD_PAST;
+  /** The labels beside the first and the last one in their rows: a staggered row holds every other label. */
+  const besideEnds = new Map(
+    stagger
+      ? [
+          [0, nodes[2]],
+          [nodes.length - 1, nodes[nodes.length - 3]],
+        ]
+      : [],
+  );
   return (
     <div
       className="plan-dots"
       data-task-plan-dots={nodes.length}
-      data-stagger={nodes.length > PLAN_FOLD_PAST ? "" : undefined}
+      data-stagger={stagger ? "" : undefined}
       role="img"
       aria-label={m.uiTaskFactsPlanDotsName({
         done: formatNumber(done),
@@ -307,7 +360,7 @@ function PlanDots({ plan }: { plan: TaskPlan }) {
           <span className="mark">
             <PlanMark state={node.state} dot />
           </span>
-          <PlanShort node={node} />
+          <PlanShort node={node} beside={besideEnds.get(index)} />
         </div>
       ))}
     </div>
@@ -317,7 +370,7 @@ function PlanDots({ plan }: { plan: TaskPlan }) {
 function PlanCurrent({ words }: { words: string }) {
   const fit = useOverflowTitle(words);
   return (
-    <span className="current" data-task-plan-current="" ref={fit.ref} title={fit.title}>
+    <span className="current" data-task-plan-current="" dir="auto" ref={fit.ref} title={fit.title}>
       {words}
     </span>
   );
@@ -390,6 +443,8 @@ export function TaskFactStrip({
   focusable = false,
   why = false,
   more,
+  modelValue,
+  tierValue,
 }: {
   facts: TaskFacts;
   /**
@@ -406,6 +461,14 @@ export function TaskFactStrip({
   focusable?: boolean;
   /** The record's own cells after the shared ones: Delivery, Runs on and Use. */
   more?: ReactNode;
+  /**
+   * The record's Model value in place of the plain name: its model menu,
+   * and a switch to another model that waits (docs/task-record.md, "The
+   * model menu").
+   */
+  modelValue?: ReactNode;
+  /** The record's Difficulty value in place of the badge: the badge's arrow while a switch waits. */
+  tierValue?: ReactNode;
 }) {
   const now = useMinute();
   if (!hasFactStrip(facts) && !more) return null;
@@ -421,15 +484,17 @@ export function TaskFactStrip({
               {m.uiTaskFactsModel()}
             </div>
             <div className="value">
-              <span data-task-fact="model" title={facts.model}>
-                {facts.model}
-              </span>
+              {modelValue ?? (
+                <span data-task-fact="model" title={facts.model}>
+                  {facts.model}
+                </span>
+              )}
             </div>
           </div>
         )}
         {facts.tier && (
           <Cell label={m.uiTaskFactsDifficulty()} fact="intelligence" data-slot={facts.tier}>
-            <SlotBadge slot={facts.tier} />
+            {tierValue ?? <SlotBadge slot={facts.tier} />}
           </Cell>
         )}
         {facts.reasoning && (
@@ -504,7 +569,7 @@ export function TaskFactStrip({
           {facts.reason}
         </div>
       )}
-      {why && facts.why && <ModelWhy why={facts.why} />}
+      {why && facts.why && <ModelWhy why={facts.why} model={facts.model} />}
     </div>
   );
 }
@@ -536,17 +601,19 @@ export function RecordCell({
 /**
  * The hover preview's footer (INF-2528, the captain's direction B): one row
  * that never wraps - the model, then its Difficulty badge, then the change
- * with its checks as one state and its time (`#813 running for 11m`); a
- * long model name gives way first, down to its label's width, then a long
- * branch name, each ending in an ellipsis. A review's verdict takes a
- * second row. Reasoning, the footnote, the check counts, a
+ * with its checks as one state and its time (`#813 running for 11m`). A
+ * pull request's number and the checks' time are never cut (INF-17251); what
+ * gives way, and in which order, is taskFacts.css's `.cells.summary`. A
+ * priority other than normal and a review's verdict take a second row, the
+ * record's Priority word first. Reasoning, the footnote, the check counts, a
  * refusal's reason and each watched run's next read are the task card's.
  */
 function SummaryStrip({ facts }: { facts: TaskFacts }) {
   const now = useMinute();
   const { change, checks, review } = facts.delivery ?? {};
-  if (!facts.model && !change && !checks && !review) return null;
+  if (!facts.model && !change && !checks && !review && !facts.priority) return null;
   const changeWords = change ? (change.label ?? change.noun) : "";
+  const time = checks?.span ? checksTimeAround(checks.span, now) : null;
   return (
     <div className="strip">
       {(facts.model || change || checks) && (
@@ -564,12 +631,17 @@ function SummaryStrip({ facts }: { facts: TaskFacts }) {
             </div>
           )}
           {facts.tier && (
-            <Cell label={m.uiTaskFactsDifficulty()} fact="intelligence" data-slot={facts.tier}>
+            <Cell
+              label={m.uiTaskFactsDifficulty()}
+              fact="intelligence"
+              className="cell level"
+              data-slot={facts.tier}
+            >
               <SlotBadge slot={facts.tier} />
             </Cell>
           )}
           {(change || checks) && (
-            <div className="cell change">
+            <div className={change?.noun === "Branch" ? "cell change branch" : "cell change"}>
               <div className="label" data-task-fact-label="">
                 {change ? change.noun : m.uiTaskFactsChecks()}
               </div>
@@ -582,8 +654,10 @@ function SummaryStrip({ facts }: { facts: TaskFacts }) {
                 {checks && (
                   <span className="state" data-task-fact="checks" data-dot={checks.dot}>
                     <FactDot state={checks.dot} />
-                    <span data-task-fact-checks="">
-                      {checks.span ? checksSpanWords(checks.state, checks.span, now) : checks.state}
+                    <span className="reading" data-task-fact-checks="">
+                      {time?.before && <span className="time">{time.before}</span>}
+                      <span className="word">{checks.state}</span>
+                      {time?.after && <span className="time">{time.after}</span>}
                     </span>
                   </span>
                 )}
@@ -592,25 +666,23 @@ function SummaryStrip({ facts }: { facts: TaskFacts }) {
           )}
         </div>
       )}
-      {review && (
+      {(review || facts.priority) && (
         <div className="cells">
-          <Cell label={m.uiTaskFactsReview()} fact="review" data-dot={review.dot}>
-            <FactDot state={review.dot} />
-            {review.words}
-          </Cell>
+          {facts.priority && (
+            <Cell label={m.uiTaskFactsPriority()} fact="priority">
+              {facts.priority}
+            </Cell>
+          )}
+          {review && (
+            <Cell label={m.uiTaskFactsReview()} fact="review" data-dot={review.dot}>
+              <FactDot state={review.dot} />
+              {review.words}
+            </Cell>
+          )}
         </div>
       )}
     </div>
   );
-}
-
-/** 24-hour clock time, the day too when it is not today, for a reset. */
-function whenOf(at: number, now: number): string {
-  const day = new Date(at);
-  const clock = `${String(day.getHours()).padStart(2, "0")}:${String(day.getMinutes()).padStart(2, "0")}`;
-  return day.toDateString() === new Date(now).toDateString()
-    ? clock
-    : `${formatDate(day, { month: "short", day: "numeric" })}, ${clock}`;
 }
 
 /** How long before the choice its reading was taken. */
@@ -625,65 +697,236 @@ function readBefore(measuredAt: number, at: number): string {
 }
 
 /**
- * Why this model (INF-1714, the captain's option A): a native disclosure
- * under the fact strip holding what chose the model, how the allowance
- * compared, and each model weighed with the reading it was ranked on.
+ * Why this model (INF-1714; INF-11730, the captain's drawing A): a native
+ * disclosure under the fact strip that draws the three steps that chose the
+ * model - the kind of work, the level it asked for, then the model - in one
+ * row, each with one line on why. The model step holds the chosen model's
+ * allowance and the other models weighed at that level, those that could
+ * not take the work dimmed with why. The sentence it replaced is the
+ * drawing's accessible name.
  */
-function ModelWhy({ why }: { why: TaskModelWhy }) {
+function ModelWhy({ why, model }: { why: TaskModelWhy; model: string | null }) {
   const comparison = why.comparison;
   // A reading's age is told against the newest reading weighed: the choice followed it.
   const at = Math.max(
     0,
     ...(comparison?.candidates.map((candidate) => candidate.measuredAt ?? 0) ?? []),
   );
+  const picked = comparison?.candidates.find((candidate) => candidate.picked);
+  const others = comparison
+    ? [...comparison.candidates.filter((candidate) => !candidate.picked), ...comparison.dropped]
+    : [];
+  const steps: { key: string; node: ReactNode }[] = [];
+  if (why.kind)
+    steps.push({
+      key: "kind",
+      node: (
+        <WhyStep key="kind" step="kind" skip={!why.kind.used}>
+          <span className="why-value" data-task-why-value="">
+            {why.kind.used ? why.kind.word : m.modelWhyNotUsed()}
+          </span>
+          {why.kind.used ? (
+            why.kind.note && <span className="why-note">{why.kind.note}</span>
+          ) : (
+            <span className="why-note">{m.modelWhyNamedSkips()}</span>
+          )}
+        </WhyStep>
+      ),
+    });
+  if (why.level)
+    steps.push({
+      key: "difficulty",
+      node: (
+        <WhyStep key="difficulty" step="difficulty" skip={!why.level.used}>
+          <span className="why-value" data-task-why-value="">
+            {why.level.used ? (
+              <>
+                {why.level.asked !== why.level.served && (
+                  <>
+                    <span className="why-off" data-task-why-asked="">
+                      <SlotBadge slot={why.level.asked} />
+                    </span>
+                    <span aria-hidden="true">›</span>
+                  </>
+                )}
+                <SlotBadge slot={why.level.served} />
+              </>
+            ) : (
+              m.modelWhyNotUsed()
+            )}
+          </span>
+          <span className="why-note">
+            {why.level.used ? why.level.note : m.modelWhyNamedSkips()}
+          </span>
+        </WhyStep>
+      ),
+    });
+  const reading = picked
+    ? [
+        // An unread model's band says it has no reading, which its percent already says.
+        picked.band && picked.band !== "unknown"
+          ? bandWords(picked.band, comparison?.floorPercent ?? 0, picked.onCredits)
+          : undefined,
+        picked.measuredAt !== undefined ? readBefore(picked.measuredAt, at) : undefined,
+        picked.resetsAtMs !== undefined
+          ? m.uiTaskFactsResets({ when: resetWhen(picked.resetsAtMs) })
+          : undefined,
+        picked.budget ? m.uiTaskFactsBudget({ spent: budgetSpentWords(picked.budget) }) : undefined,
+        picked.placedWorkPoints !== undefined
+          ? m.modelWhyPlacedWork({
+              points: formatNumber(picked.placedWorkPoints, { maximumFractionDigits: 1 }),
+            })
+          : undefined,
+      ].filter((fact): fact is string => fact !== undefined)
+    : [];
+  steps.push({
+    key: "model",
+    node: (
+      <WhyStep key="model" step="model" lit>
+        <span className="why-value" data-task-why-value="">
+          <span data-task-why-name="">{picked?.name ?? model}</span>
+          {picked && (
+            <>
+              <WhyBar candidate={picked} floorPercent={comparison?.floorPercent ?? 0} />
+              <span className="why-left">
+                {picked.percentRemaining !== undefined
+                  ? formatPercent(picked.percentRemaining)
+                  : m.modelWhyNoReading()}
+              </span>
+            </>
+          )}
+        </span>
+        {why.model.note && (
+          <span className="why-note" data-task-why-decided="">
+            {why.model.note}
+          </span>
+        )}
+        {reading.length > 0 && <span className="why-note">{reading.join(" · ")}</span>}
+        {others.length > 0 && (
+          <span className="why-others">
+            {others.map((other) => {
+              return (
+                <span
+                  key={other.model}
+                  className="why-other"
+                  data-task-why-other={other.model}
+                  data-outcome={other.outcome}
+                  {...(other.dimmed ? { "data-dimmed": "" } : {})}
+                >
+                  <span className="why-other-name">
+                    <span data-task-why-name="">{other.name}</span>
+                    {other.note && <span className="why-other-why">{other.note}</span>}
+                  </span>
+                  <WhyBar candidate={other} floorPercent={comparison?.floorPercent ?? 0} />
+                  <span className="why-other-left">
+                    {other.outcome === "used-up"
+                      ? formatPercent(0)
+                      : other.percentRemaining !== undefined
+                        ? formatPercent(other.percentRemaining)
+                        : ""}
+                  </span>
+                </span>
+              );
+            })}
+          </span>
+        )}
+        {comparison?.unplaced ? (
+          <span className="why-note" data-task-why-unplaced="">
+            {m.modelWhyUnplaced({ count: comparison.unplaced })}
+          </span>
+        ) : null}
+      </WhyStep>
+    ),
+  });
   return (
     <details className="why" data-task-fact="why">
       <summary>{MODEL_WHY_WORDS.summary}</summary>
-      {(why.line || why.choice) && (
-        <p className="why-line" data-task-why-line="">
-          {[why.line ? `${why.line}.` : null, why.choice].filter(Boolean).join(" ")}
+      <figure
+        className="why-steps"
+        aria-label={why.label ?? undefined}
+        data-task-why-steps=""
+        data-steps={steps.length}
+      >
+        {steps.flatMap(({ key, node }, index) =>
+          index === 0
+            ? [node]
+            : [
+                <span key={`arrow-${key}`} className="why-arrow" aria-hidden="true">
+                  <svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true">
+                    <path d="M2 1 L8 6 L2 11" strokeWidth="1.5" />
+                  </svg>
+                </span>,
+                node,
+              ],
+        )}
+      </figure>
+      {why.unrecorded && !comparison && (
+        <p className="why-note" data-task-why-unrecorded="">
+          {MODEL_WHY_WORDS.notRecorded}
         </p>
-      )}
-      {comparison ? (
-        <ol className="why-list">
-          {comparison.candidates.map((candidate) => {
-            const facts = [
-              candidate.band
-                ? bandWords(candidate.band, comparison.floorPercent, candidate.onCredits)
-                : undefined,
-              candidate.percentRemaining !== undefined
-                ? m.uiPercentLeft({ percent: formatNumber(Math.round(candidate.percentRemaining)) })
-                : undefined,
-              candidate.measuredAt !== undefined ? readBefore(candidate.measuredAt, at) : undefined,
-              candidate.resetsAtMs !== undefined
-                ? m.uiTaskFactsResets({ when: whenOf(candidate.resetsAtMs, Date.now()) })
-                : undefined,
-            ].filter((fact): fact is string => fact !== undefined);
-            return (
-              <li
-                key={candidate.model}
-                className="why-candidate"
-                data-picked={candidate.picked ? "" : undefined}
-              >
-                <span className="why-name" data-task-why-name="">
-                  {candidate.name}
-                  {candidate.picked ? ` · ${MODEL_WHY_WORDS.chosen}` : ""}
-                </span>
-                {facts.length > 0 && <span>{facts.join(" · ")}</span>}
-                {candidate.placedWorkPoints !== undefined && (
-                  <span data-task-why-placed="">
-                    {MODEL_WHY_WORDS.placedWork(candidate.placedWorkPoints)}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        why.unrecorded && <p data-task-why-unrecorded="">{MODEL_WHY_WORDS.notRecorded}</p>
       )}
     </details>
   );
+}
+
+const WHY_STEP_LABEL = {
+  kind: () => m.modelWhyStepKind(),
+  difficulty: () => m.modelWhyStepDifficulty(),
+  model: () => m.modelWhyStepModel(),
+};
+
+/** One step of Why this model: its micro label over its value and why. */
+function WhyStep({
+  step,
+  skip = false,
+  lit = false,
+  children,
+}: {
+  step: keyof typeof WHY_STEP_LABEL;
+  skip?: boolean;
+  lit?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      className="why-box"
+      data-step={step}
+      data-task-why-step={step}
+      {...(skip ? { "data-skip": "" } : {})}
+      {...(lit ? { "data-lit": "" } : {})}
+    >
+      <span className="why-step">{WHY_STEP_LABEL[step]()}</span>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * A weighed model's allowance as a 52px bar in its band's color, the
+ * near-floor as a tick; a dashed outline when it had no reading, and a red
+ * one when it had used its allowance up. The percent beside it carries the
+ * number, so the bar itself is not read out.
+ */
+function WhyBar({ candidate, floorPercent }: { candidate: TaskWhyModel; floorPercent: number }) {
+  if (candidate.outcome === "used-up")
+    return <span className="why-bar" data-used-up="" aria-hidden="true" />;
+  if (candidate.percentRemaining === undefined)
+    return <span className="why-bar" data-unread="" aria-hidden="true" />;
+  const percent = Math.max(0, Math.min(100, candidate.percentRemaining));
+  return (
+    <span className="why-bar" aria-hidden="true">
+      <span
+        className="why-bar-fill"
+        data-band={candidate.band ?? "unknown"}
+        style={{ inlineSize: `${percent}%` }}
+      />
+      <span className="why-bar-floor" style={{ insetInlineStart: `${floorPercent}%` }} />
+    </span>
+  );
+}
+
+function formatPercent(percent: number): string {
+  return `${formatNumber(Math.round(percent))}%`;
 }
 
 /**
@@ -750,8 +993,9 @@ export function TaskFactRows({
 }: {
   facts: TaskFacts;
   /**
-   * Rows the record draws first (INF-2261): the task's relations as keys,
-   * then its goal with the captain's words folded under it.
+   * Rows drawn first, in the same label column: on the record the task's
+   * relations as keys, then its goal with the captain's words folded under
+   * it (INF-2261); on a program's summary its parts (INF-1037).
    */
   lead?: ReactNode;
   withTask?: boolean;
@@ -806,14 +1050,18 @@ export function TaskFactRows({
   const plan = planView && facts.plan ? facts.plan : null;
   const current = plan ? planCounts(plan.items).current : null;
   return (
-    <div className="fm-task-facts" data-task-facts="">
+    <div
+      className="fm-task-facts"
+      data-task-facts=""
+      data-held-label={planView && m.uiTaskFactsProgress()}
+    >
       {lead}
       {withTask && (
         <div className="row">
           <div className="label" data-task-fact-label="">
             {m.uiTaskFactsTask()}
           </div>
-          <div className="title" data-task-fact="task">
+          <div className="title" data-task-fact="task" dir="auto">
             {facts.title}
           </div>
         </div>
@@ -836,7 +1084,7 @@ export function TaskFactRows({
             {m.uiTaskFactsNow()}
           </div>
           <div className="now">
-            <span className="note" data-task-fact="now">
+            <span className="note" data-task-fact="now" dir="auto">
               {facts.now ? (
                 <NowWords now={facts.now} words={nowWords} onOpen={onOpenChange} />
               ) : (

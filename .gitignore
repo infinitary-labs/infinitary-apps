@@ -9,6 +9,7 @@ release/
 .env.*
 /coverage/
 /test-results/
+/appimage-restart-proof/
 /artifacts/
 /playwright-report/
 .lavish/
@@ -19,6 +20,9 @@ src/renderer/src/generated/
 /packaging/generated/
 /vendor/
 /.bench/
+# CI's downloads from GitHub's release server, which
+# .github/actions/electron-download keeps in the job's workspace.
+/.release-server-downloads/
 /tests/fixtures/run-evidence/test-results/
 # Native development output; simulator evidence stays outside the project.
 .build/
@@ -30,5 +34,6 @@ tests/browser/__screenshots__/
 # The catalogs' compiled desktop modules, built by install, the typecheck,
 # the tests and the build, never committed (docs/i18n.md, "The catalog").
 /src/shared/i18n/messages.generated.ts
+/src/shared/i18n/translations/
 /src/panels/*/messages.generated.ts
 /resources/runbooks/*/*/messages.generated.ts

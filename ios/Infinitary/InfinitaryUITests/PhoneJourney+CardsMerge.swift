@@ -19,6 +19,79 @@ extension PhoneJourney {
         try await verifyEndedCard()
         try await verifyNextAfterClose()
         try await verifyThreadReadAcrossDrop()
+        try await verifyTheirPullRequest()
+        try await verifyQuestionOnLongCard()
+    }
+
+    /// INF-16705's approved plan, part 1, from the captain: "I want to be able to very easily tell this is someone else's
+    /// PR, not mine", and on its card, that Review carefully on a pull request the author already reviewed carefully
+    /// "should display a confirmation". Data: the home's `their-card`, a merge card about a contributor's pull request
+    /// whose author's own Careful record covers the version, the author's handle GitHub's longest at 39 characters.
+    /// Completion: the head's first line, under the bar, shows the chip naming the author, and the minus can still be pressed;
+    /// a press of Review carefully shows the question with Cancel instead of sending; Cancel brings the choices back.
+    private func verifyTheirPullRequest() async throws {
+        let fixture = try await home("their-card")
+        let title = try XCTUnwrap(fixture["title"] as? String)
+        let handle = try XCTUnwrap(fixture["handle"] as? String)
+        showCard(title)
+        waitForShownBodyRevealed()
+        let chip = app.descendants(matching: .any).matching(identifier: "card-theirs").firstMatch
+        XCTAssertTrue(chip.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(chip.label, "@\(handle)'s pull request")
+        let minus = app.buttons["put-aside-card"]
+        XCTAssertTrue(minus.isHittable, "The long handle left the minus pressable")
+        XCTAssertGreaterThanOrEqual(chip.frame.minY, minus.frame.maxY, "The chip sits under the bar, clear of its controls")
+        picture("their-pull-request-bar")
+        let careful = app.buttons["card-action-review-carefully"]
+        reveal(careful); tapOnPhone(careful)
+        let cancel = app.buttons["card-careful-cancel"]
+        XCTAssertTrue(cancel.waitForPresence(timeout: 10), app.debugDescription)
+        let question = "@\(handle)'s own Infinitary record says this version already passed a careful review. Review it carefully again anyway?"
+        // XCTest refuses a string subscript past 128 characters, which the question is; a predicate has no such limit.
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label == %@", question)).firstMatch.exists, app.debugDescription)
+        waitUntilHittable(cancel)
+        waitUntilHittable(app.buttons["card-careful-confirm"])
+        picture("their-pull-request-confirm")
+        tapOnPhone(cancel)
+        XCTAssertTrue(careful.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(cancel.exists, "Cancel brings the choices back")
+    }
+
+    /// INF-16705's approved plan, part 1: Review carefully "should display a confirmation", which on a card longer than
+    /// the phone's room must open with its buttons in view. Data: the home's `their-long-card`, the same pull request
+    /// under a body longer than an iPhone's room, with a fold. Completion: the whole of both buttons shows inside the
+    /// card as the question opens, with no scroll from the captain; then, back up the card, opening the fold while the
+    /// question waits leaves the card where it is.
+    private func verifyQuestionOnLongCard() async throws {
+        let fixture = try await home("their-long-card")
+        showCard(try XCTUnwrap(fixture["title"] as? String))
+        waitForShownBodyRevealed()
+        let careful = app.buttons["card-action-review-carefully"]
+        reveal(careful); tapOnPhone(careful)
+        let cancel = app.buttons["card-careful-cancel"], confirm = app.buttons["card-careful-confirm"]
+        XCTAssertTrue(confirm.waitForPresence(timeout: 10), app.debugDescription)
+        // The question can move the choices from the card's foot into its scroller, which renames the card, so it is found on each read.
+        func card() -> CGRect {
+            let frame = app.descendants(matching: .any).matching(identifier: "card-frame").firstMatch
+            return phoneCardReadingBounds(frame.exists ? frame : app.scrollViews["card-scroll"], app: app)
+        }
+        // XCTest calls a button hittable while only its upper part shows, so its whole frame is compared.
+        let whole = NSPredicate { _, _ in card().contains(confirm.frame) && card().contains(cancel.frame) }
+        XCTAssertEqual(waitForPhonePredicate(whole, object: nil, timeout: 5), .completed,
+                       "The question's buttons at \(cancel.frame) and \(confirm.frame) open inside the card at \(card())")
+        picture("their-pull-request-long-confirm")
+        let body = app.webViews.matching(identifier: "card-body").firstMatch
+        let fold = body.descendants(matching: .any).matching(NSPredicate(format: "label == %@", try XCTUnwrap(fixture["fold"] as? String))).firstMatch
+        reveal(fold)
+        // Measured from the card's own top, so a card that grows on a large screen does not count as one that scrolled.
+        let height = body.frame.height, top = body.frame.minY - card().minY
+        tapOnPhone(fold)
+        let opened = NSPredicate { _, _ in body.frame.height > height + 1 }
+        XCTAssertEqual(waitForPhonePredicate(opened, object: nil, timeout: 10), .completed,
+                       "The fold opened: the body was \(height) tall and stands at \(body.frame)")
+        XCTAssertEqual(body.frame.minY - card().minY, top, accuracy: 1, "The card stays where the captain reads while the question waits")
+        reveal(cancel); tapOnPhone(cancel)
+        XCTAssertTrue(careful.waitForPresence(timeout: 10), app.debugDescription)
     }
 
     /// The captain, under a merge card that said "Your computer is out of reach" while the computer button said In reach:
@@ -96,6 +169,45 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(refolded, object: nil, timeout: 10), .completed, app.debugDescription)
         tapOnPhone(app.buttons["put-aside-card"])
         XCTAssertTrue(cardHeading(title).waitForAbsence(timeout: 10), app.debugDescription)
+
+        // Issue #618: a reply under a card names that source card and tapping either a replied or
+        // chose line opens its source card (bringing forward an open card or opening a closed one).
+        let origins = try await home("asked-origin-cards")
+        let replyTitle = try XCTUnwrap(origins["replyTitle"] as? String)
+        let openSourceTitle = try XCTUnwrap(origins["openSourceTitle"] as? String)
+        let choseTitle = try XCTUnwrap(origins["choseTitle"] as? String)
+        let closedSourceTitle = try XCTUnwrap(origins["closedSourceTitle"] as? String)
+
+        showCard(replyTitle)
+        let replyOrigin = app.buttons["card-asked-label"]
+        XCTAssertTrue(replyOrigin.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(replyOrigin.label.hasPrefix("You replied on “\(openSourceTitle)” · "), replyOrigin.label)
+        waitForShownBodyRevealed()
+        picture("card-asked-replied")
+        tapOnPhone(replyOrigin)
+        XCTAssertTrue(cardHeading(openSourceTitle).waitForPresence(timeout: 10), app.debugDescription)
+        waitForShownBodyRevealed()
+        picture("card-asked-replied-opened-live")
+        tapOnPhone(app.buttons["put-aside-card"])
+        XCTAssertTrue(cardHeading(openSourceTitle).waitForAbsence(timeout: 10), app.debugDescription)
+        showCard(replyTitle)
+        tapOnPhone(app.buttons["put-aside-card"])
+        XCTAssertTrue(cardHeading(replyTitle).waitForAbsence(timeout: 10), app.debugDescription)
+
+        showCard(choseTitle)
+        let choseOrigin = app.buttons["card-asked-label"]
+        XCTAssertTrue(choseOrigin.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(choseOrigin.label.hasPrefix("You chose on “\(closedSourceTitle)” · "), choseOrigin.label)
+        tapOnPhone(choseOrigin)
+        XCTAssertTrue(cardHeading(closedSourceTitle).waitForPresence(timeout: 10), app.debugDescription)
+        waitForShownBodyRevealed()
+        XCTAssertEqual(app.buttons["card-action-file"].value as? String, "Chosen", "The closed source card opens as a past card with its chosen action marked")
+        XCTAssertEqual(app.descendants(matching: .any).matching(identifier: "card-pager").firstMatch.label, "Past card")
+        picture("card-asked-chose-opened-past")
+        tapOnPhone(app.buttons["put-aside-card"])
+        XCTAssertTrue(cardHeading(choseTitle).waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(app.buttons["put-aside-card"])
+        XCTAssertTrue(cardHeading(choseTitle).waitForAbsence(timeout: 10), app.debugDescription)
     }
 
     /// INF-1558 / INF-1557: only cards on the desktop stage reach the phone's stage and pager.
@@ -377,6 +489,7 @@ extension PhoneJourney {
         picture("ended-card-thread")
         tapOnPhone(app.buttons["thread-return"])
         XCTAssertTrue(back.waitForAbsence(timeout: 10), app.debugDescription)
+        waitUntilEnabled(close)
         picture("ended-card")
         reveal(close); tapOnPhone(close)
         XCTAssertTrue(cardHeading(title).waitForAbsence(timeout: 10), app.debugDescription)
@@ -450,6 +563,8 @@ extension PhoneJourney {
         XCTAssertTrue(noteDone.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(noteDone.label, "Done")
         XCTAssertFalse(app.buttons["answer-done"].exists, "The note draws one Done, in its pinned row")
+        // INF-14163: a note's button takes no press until its body has drawn.
+        waitUntilEnabled(noteDone)
         reveal(noteDone)
         _ = try await home("hold-card-action", body: #"{"channel":"inf:cards:note-done"}"#)
         tapOnPhone(noteDone)

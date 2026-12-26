@@ -12,9 +12,11 @@ import { RUN_AGENT_ENV } from "@core/helper/background";
 import { loginAgentFile, sessionAgentFile } from "@core/helper/runAgent";
 import type { Launchctl } from "@core/helper/serviceLifecycle";
 import { readRunTask, runTaskFile } from "@core/helper/windowsTask";
+import * as m from "@shared/i18n/messages.generated";
+import { ALLOW_UPDATES, ALLOW_UPDATES_LINE } from "@shared/passwordFreeUpdates";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
-import { RUN_SETTINGS_EXIT, RUN_WORDS } from "./runCommand";
+import { RUN_REFUSED_EXIT, RUN_SETTINGS_EXIT, RUN_WORDS } from "./runCommand";
 import {
   BOOT_WORDS,
   type BootContext,
@@ -168,9 +170,10 @@ describe("starting at boot on Linux", () => {
     ]);
     const text = readFileSync(unit, "utf8");
     expect(text).toContain('ExecStart="/opt/Infinitary/infinitary" "--ozone-platform=x11" "run"\n');
-    // An update's 75 starts the new version; a file to fix (78) is not retried.
+    // An update's 75 starts the new version; a file to fix (78) and a refused
+    // data folder (65, #775) are not retried.
     expect(text).toContain("Restart=on-failure\n");
-    expect(text).toContain(`RestartPreventExitStatus=${RUN_SETTINGS_EXIT}\n`);
+    expect(text).toContain(`RestartPreventExitStatus=${RUN_SETTINGS_EXIT} ${RUN_REFUSED_EXIT}\n`);
     expect(text).toContain("WantedBy=default.target\n");
     expect(readlinkSync(join(c.unitsDir, "default.target.wants", SERVICE))).toBe(unit);
     expect(calls).toEqual([
@@ -647,7 +650,9 @@ describe("a Mac's --off when launchd refuses the stop", () => {
 });
 
 /** This user's Task Scheduler as it answers: whether it takes the task and whether it starts it now. */
-function taskScheduler(options: { creates?: boolean; runs?: boolean; removes?: boolean } = {}) {
+function taskScheduler(
+  options: { creates?: boolean; runs?: boolean; removes?: boolean; holds?: boolean } = {},
+) {
   const calls: string[] = [];
   const schtasks: Launchctl = async (args) => {
     calls.push(`schtasks ${args.join(" ")}`);
@@ -659,10 +664,17 @@ function taskScheduler(options: { creates?: boolean; runs?: boolean; removes?: b
   };
   // Task Scheduler's own answer for the task: still there where it would not take it away.
   const lookup = async () => (options.removes === false ? ("there" as const) : ("gone" as const));
-  return { calls, schtasks: Object.assign(schtasks, { lookup }) };
+  const held = {
+    read: async () => (options.holds ? ("held" as const) : ("clear" as const)),
+    keep: async () => true,
+    letGo: async () => {},
+  };
+  return { calls, schtasks: Object.assign(schtasks, { lookup, held }) };
 }
 
-function windows(options: { creates?: boolean; runs?: boolean; removes?: boolean } = {}) {
+function windows(
+  options: { creates?: boolean; runs?: boolean; removes?: boolean; holds?: boolean } = {},
+) {
   const fake = taskScheduler(options);
   const { root, context: c } = context("on", {
     platform: "win32",
@@ -716,6 +728,16 @@ describe("starting at sign-in on Windows", () => {
     const { context: c } = windows({ runs: false });
     const result = await runStartAtBoot({ off: false }, c);
     expect(lines(result.out).at(-1)).toBe(BOOT_WORDS.windowsNextSignIn("ada"));
+  });
+
+  // Outside request #2404: Task Scheduler answered success and kept the task Queued.
+  it("says Windows has not started it where Task Scheduler took the start and keeps it waiting", async () => {
+    const { context: c } = windows({ holds: true });
+    const result = await runStartAtBoot({ off: false }, c);
+    expect(result.code).toBe(0);
+    expect(lines(result.out).at(-1)).toBe(
+      "Windows has not started it yet. To use Infinitary now, open its window.",
+    );
   });
 
   it("fails and keeps no task file where Task Scheduler refuses the task", async () => {
@@ -785,6 +807,18 @@ describe("the words of the command", () => {
     expect(words).toContain("    '/repo x/Electron' '/repo x' run");
     expect(helpWords([], mac, "darwin").code).toBe(0);
     expect(helpWords(["nope"], mac, "darwin").code).toBe(2);
+  });
+
+  // INF-12012: a deb or rpm that ships its own updater names, in help run,
+  // the one line that lets its updates install with no password.
+  it("help run names the one line for updates with no password only when the package ships its updater", () => {
+    const deb = { executable: "/opt/infinitary/infinitary", args: [] };
+    const shipped = helpWords(["run"], deb, "linux", ALLOW_UPDATES_LINE).lines;
+    expect(shipped.slice(-2)).toEqual([
+      `  ${m.updatePasswordFreeHelp()}`,
+      `    sudo ${ALLOW_UPDATES} on`,
+    ]);
+    expect(helpWords(["run"], deb, "linux").lines).not.toContain(`    ${ALLOW_UPDATES_LINE}`);
   });
 
   it("help run on Windows prints lines PowerShell runs, for a per-user install's path", () => {

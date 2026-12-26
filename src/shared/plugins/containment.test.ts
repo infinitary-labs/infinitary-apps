@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { cardTypefaceUrl } from "../cardPictures";
 import { PRODUCTION_CSP } from "../csp";
+import { fileViewFileUrl } from "../fileViewer";
 import {
   FORBIDDEN_SANDBOX_TOKENS,
   FRAME_ALLOW,
@@ -10,6 +11,7 @@ import {
   FRAME_IMAGE_SOURCE,
   FRAME_SANDBOX,
   FRAME_SANDBOX_TOKENS,
+  fileViewerCsp,
   frameCsp,
   NETWORK_CSP_DIRECTIVES,
   panelFrameCsp,
@@ -45,6 +47,35 @@ function directives(csp: string): Map<string, string[]> {
   return map;
 }
 
+// INF-17658's plan, section 3: "add 'wasm-unsafe-eval' only for a card that names such a file;
+// panels, shared links and other cards keep today's policy; add no network, worker or eval source".
+describe("a card that names a binary file", () => {
+  it("may compile WebAssembly, and its policy is otherwise a card's", () => {
+    const usual = directives(frameCsp(["sha256-one"]));
+    const engine = directives(frameCsp(["sha256-one"], undefined, true));
+    expect(engine.get("script-src")).toEqual([
+      ...(usual.get("script-src") ?? []),
+      "'wasm-unsafe-eval'",
+    ]);
+    engine.delete("script-src");
+    usual.delete("script-src");
+    expect(engine).toEqual(usual);
+  });
+
+  it("is the only frame that may: a panel, a file viewer, a plain card and a srcdoc card may not", () => {
+    for (const csp of [
+      FRAME_CSP,
+      SRCDOC_FRAME_CSP,
+      frameCsp(["sha256-one"]),
+      panelFrameCsp(["sha256-importmap"], "panel-abc"),
+      ...(["video", "sound", "picture", "pdf"] as const).map((kind) =>
+        fileViewerCsp("sha256-importmap", kind, "app-frame://view-x/file"),
+      ),
+    ])
+      expect(csp).not.toMatch(/unsafe-eval/);
+  });
+});
+
 describe("the plugin frame boundary", () => {
   it("sandboxes with allow-scripts alone", () => {
     expect([...FRAME_SANDBOX_TOKENS]).toEqual(["allow-scripts"]);
@@ -54,12 +85,17 @@ describe("the plugin frame boundary", () => {
     }
   });
 
-  it("lets a frame's policy only take away, and takes away focus without the captain's gesture", () => {
+  it("lets a frame's policy only take away, and takes away focus without the captain's gesture and sound before a press in the frame", () => {
     // `allow` is a permissions policy: `<feature> <allowlist>` per directive.
     // Every directive is 'none', so the attribute grants a frame nothing it
-    // would not have, and focus without a gesture is the one it takes away.
+    // would not have. It takes away focus without a gesture, and sound on
+    // the strength of a press outside the frame: a card's or panel's script
+    // makes no sound until the captain presses in its own frame.
     const policy = FRAME_ALLOW.split(";").map((directive) => directive.trim().split(/\s+/));
-    expect(policy.map(([feature]) => feature)).toEqual(["focus-without-user-activation"]);
+    expect(policy.map(([feature]) => feature)).toEqual([
+      "focus-without-user-activation",
+      "autoplay",
+    ]);
     for (const [, ...allowlist] of policy) expect(allowlist).toEqual(["'none'"]);
     // The policy is honoured only with Chromium's feature on (src/main/app.ts).
     expect(FRAME_FOCUS_BLINK_FEATURE).toBe("BlockingFocusWithoutUserActivation");
@@ -150,6 +186,34 @@ describe("the plugin frame boundary", () => {
       for (const source of directives(csp).get("script-src") ?? []) {
         expect(source).toMatch(/^'sha256-/);
       }
+    }
+  });
+
+  // The file viewer (outside issue #623): a card's file draws in a frame of
+  // its own whose policy admits only the viewer's pinned scripts and that
+  // one file; a PDF's bytes reach it over the bridge, at no address at all.
+  it("gives the file viewer's frame the viewer's own scripts and its one file, and nothing else", () => {
+    const file = fileViewFileUrl("0123456789abcdef0123456789abcdef");
+    const byKind = {
+      pdf: [],
+      video: [["media-src", file]],
+      sound: [["media-src", file]],
+      picture: [["img-src", file]],
+    } as const;
+    for (const [kind, reaches] of Object.entries(byKind)) {
+      const policy = directives(
+        fileViewerCsp("sha256-importmap", kind as keyof typeof byKind, file),
+      );
+      expect(Object.fromEntries(policy), kind).toEqual({
+        "default-src": ["'none'"],
+        "style-src": ["'unsafe-inline'"],
+        "script-src": ["'sha256-importmap'", "app-frame://lib/viewer/"],
+        ...Object.fromEntries(reaches.map(([directive, source]) => [directive, [source]])),
+      });
+      // No connection, no font or worker source, no frame of its own and no
+      // way to run a string as code: PDF.js runs with eval off, in this thread.
+      for (const directive of ["connect-src", "font-src", "worker-src", "frame-src", "child-src"])
+        expect(policy.has(directive), `${kind} ${directive}`).toBe(false);
     }
   });
 

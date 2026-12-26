@@ -795,6 +795,7 @@
         "!src/core/workspace/gitWorktreeCommands.test.ts",
         "!src/core/workspace/gitRouteReads.test.ts",
         "!src/core/workspace/taskBranches.test.ts",
+        "!src/core/workspace/taskBranchStartRetry.test.ts",
         "!src/core/knowledge/knowledgeSources.integration.test.ts",
         "!src/core/workspace/changeLines.test.ts",
         "!src/core/workspace/workspaceService.test.ts",

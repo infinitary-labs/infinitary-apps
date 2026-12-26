@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "config-write-retries-on-lock",
+      "reason": "Internal: a task's branch mark and unmark writes now wait briefly and write again once when another writer, such as a helper process or a second app instance, holds the project's config lock, so a start that met that lock finishes instead of failing. The branch-name growth a person saw on a failed start is fixed separately, and in ordinary use nothing a person sees in the app changes."
+    }
+  ]
+}

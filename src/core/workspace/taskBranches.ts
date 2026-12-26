@@ -346,16 +346,48 @@ export async function markTaskBranch(
   branch: string,
   taskId: string,
 ): Promise<void> {
-  // Several tasks arriving at one home at once mark their branches together (#1587).
-  await withWorktreeFiles(repoDir, () =>
-    git(repoDir, ["config", `branch.${branch}.${MARK}`, taskId]),
-  );
+  await writeBranchConfig(repoDir, ["config", `branch.${branch}.${MARK}`, taskId]);
 }
 
 /** Takes the task's mark off `branch`, which stays as an ordinary branch (`adoptTaskBranch`). */
 export async function unmarkTaskBranch(repoDir: string, branch: string): Promise<void> {
-  await withWorktreeFiles(repoDir, () =>
-    git(repoDir, ["config", "--unset-all", `branch.${branch}.${MARK}`]),
+  await writeBranchConfig(repoDir, ["config", "--unset-all", `branch.${branch}.${MARK}`]);
+}
+
+/**
+ * Writes one branch config setting through the queue that keeps several
+ * tasks arriving at one home at once from colliding (#1587). The queue is
+ * per-process: a helper process, a second app instance or the person's own
+ * git can still hold `.git/config.lock` and fail the write at once instead
+ * of waiting, so one bounded retry waits briefly and writes again.
+ */
+async function writeBranchConfig(repoDir: string, args: string[]): Promise<void> {
+  await withWorktreeFiles(repoDir, async () => {
+    try {
+      await git(repoDir, args);
+    } catch (caught) {
+      if (!configWriteBusy(caught)) throw caught;
+      await new Promise<void>((done) => setTimeout(done, CONFIG_RETRY_DELAY_MS));
+      await git(repoDir, args);
+    }
+  });
+}
+
+/** How long the one bounded config-write retry waits before writing again. */
+const CONFIG_RETRY_DELAY_MS = 250;
+
+/**
+ * Whether git failed a config write because another writer holds its lock:
+ * git's own words when `.git/config.lock` exists ("File exists") or the
+ * config file is busy ("Resource busy"), the failure a start hit when two
+ * starts overlapped on one project. Matched, never shown, so no locale has
+ * to carry it.
+ */
+function configWriteBusy(caught: unknown): boolean {
+  const failure = caught as { stderr?: string; message?: string };
+  const text = `${failure.stderr ?? ""}\n${failure.message ?? ""}`;
+  return /could not (lock|write) config file|Resource busy|being used by another process/i.test(
+    text,
   );
 }
 

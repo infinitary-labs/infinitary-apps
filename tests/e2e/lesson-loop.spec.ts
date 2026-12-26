@@ -34,7 +34,15 @@ import { heroShot, regionShot } from "./pictures";
 import { servedInstructions } from "./providerRequest";
 import { readSavedData } from "./savedData";
 import { lessons } from "./scenarios/lessons";
-import { cardReply, clickInBody, expectNoCard, showCard, shownCard, shownEntry } from "./stack";
+import {
+  cardReply,
+  clickInBody,
+  expectNoCard,
+  putAwayAndRestore,
+  showCard,
+  shownCard,
+  shownEntry,
+} from "./stack";
 import { pressKey } from "./windowKeys";
 
 const OTHER = "Another question";
@@ -197,6 +205,12 @@ test("a lesson plays in one card, keeps its records and welcomes the learner bac
       await expect(body.locator("#finish")).toContainText(LESSON_NEXT_GOAL);
       expect(launched.mockProvider?.requestBodies().length ?? 0).toBe(before);
       if (evidence) await regionShot(shownEntry(page), join(evidence, "finish.png"));
+      // A finished round brought back on a new page still shows its finish screen and a full count.
+      await putAwayAndRestore(page, LESSON_ROUND_ONE_TITLE);
+      await expect(body.locator("#count")).toBeVisible();
+      if (evidence) await regionShot(shownEntry(page), join(evidence, "finish-restored.png"));
+      await expect(body.locator("#finish")).toContainText(/\b5 of 8\b/);
+      await expect(body.locator("#count")).toHaveText("8 of 8");
     });
 
     await test.step("a reply keeps the lesson card shown, and the teacher answers in its thread", async () => {
@@ -225,10 +239,45 @@ test("a lesson plays in one card, keeps its records and welcomes the learner bac
       expect(sent).toBe(true);
     });
 
+    await test.step("a round put away and brought back keeps its score and place", async () => {
+      const { page } = launched;
+      const body = () => cardBody(page, LESSON_ROUND_TWO_TITLE);
+      const [first, second] = chessItems(2);
+      if (!first || !second) throw new Error("Round two has fewer than two questions");
+      await showCard(page, LESSON_ROUND_TWO_TITLE);
+      await expect(body().locator("#count")).toHaveText(`1 of ${chessItems(2).length}`);
+      if (evidence) await regionShot(shownEntry(page), join(evidence, "round-two-start.png"));
+      await clickInBody(body().locator("#choices button", { hasText: first.correct }));
+      await clickInBody(body().locator("#advance"));
+      await expect(body().locator("#choices button", { hasText: second.correct })).toBeVisible();
+      await body()
+        .locator("body")
+        .evaluate((element) => element.setAttribute("data-old-page", "1"));
+      await putAwayAndRestore(page, LESSON_ROUND_TWO_TITLE);
+      await expect(shownCard(page, LESSON_ROUND_TWO_TITLE)).toBeVisible();
+      await expect(body().locator("#count")).toBeVisible();
+      if (evidence) await regionShot(shownEntry(page), join(evidence, "round-restored.png"));
+      // The marker lived on the old page's document, so a missing one shows a new page was born.
+      await expect(body().locator("body")).not.toHaveAttribute("data-old-page", "1");
+      // The new page gets the staged round back through the quiz part's apply.
+      await expect(body().locator("#choices button", { hasText: second.correct })).toBeVisible();
+      await expect(body().locator("#count")).toHaveText(`2 of ${chessItems(2).length}`);
+      await expect(body().locator('#dots [data-state="clean"]')).toHaveCount(1);
+    });
+
     await test.step("Stop for today saves committed progress and leaves a welcome-back card", async () => {
       const { page } = launched;
       await choose(page, LESSON_CHOICES.stopToday);
       await expect(shownCard(page, LESSON_WELCOME_TITLE)).toBeVisible({ timeout: 60_000 });
+      // The restored round's score reaches the teacher with the press.
+      expect(
+        teacherRequests().some(
+          (body) =>
+            body.includes(`chose \\"${LESSON_CHOICES.stopToday}\\"`) &&
+            /done\\+":1/.test(body) &&
+            /firstTry\\+":1/.test(body),
+        ),
+      ).toBe(true);
       // The host commits the turn when it ends, after the commits of the turns
       // before it (INF-539): the committed file is the saved one once that work is done.
       await expect
@@ -292,6 +341,14 @@ test("a lesson plays in one card, keeps its records and welcomes the learner bac
       expect(teacherRequests()[0]).toContain(`chose \\"${LESSON_CHOICES.startToday}\\"`);
       await choose(page, LESSON_CHOICES.stopToday);
       await expect(shownCard(page, LESSON_WELCOME_TITLE)).toBeVisible({ timeout: 60_000 });
+      // The review round was pressed before any question: its staged round still arrives, with nothing done.
+      expect(
+        teacherRequests().some(
+          (body) =>
+            body.includes(`chose \\"${LESSON_CHOICES.stopToday}\\"`) &&
+            /"n\\+":8,\\+"done\\+":0/.test(body),
+        ),
+      ).toBe(true);
       await choose(page, LESSON_CHOICES.stopLessons);
       await expect
         .poll(

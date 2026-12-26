@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "personal-set-stamp-version-read",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "The app pauses less when checking personal skill folders",
+      "body": "Checking your personal instructions and non-plugin skill folders for changes now compares each file's modified time and size off the main thread before reading SKILL.md contents. Unchanged skill folders are no longer re-read on every version check, reducing pauses when opening sessions or syncing with other computers.",
+      "noPicture": "Nothing on screen changes; personal instruction and non-plugin skill-folder version checks read fewer files off the main thread behind the same view.",
+      "provenance": {
+        "origin": "change"
+      },
+      "noDocsSite": "No docs site page describes the internal file-stamp check for personal skill folders, and every view shows the same as before."
+    }
+  ]
+}

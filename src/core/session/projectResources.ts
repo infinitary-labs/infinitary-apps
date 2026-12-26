@@ -1,4 +1,5 @@
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import fs from "node:fs";
+import * as fsp from "node:fs/promises";
 import { join } from "node:path";
 
 /**
@@ -28,8 +29,8 @@ export function projectInstructions(cwd: string): ProjectInstructions | undefine
   for (const name of PROJECT_INSTRUCTION_FILES) {
     const path = join(cwd, name);
     try {
-      if (!statSync(path).isFile()) continue;
-      return { path, content: readFileSync(path, "utf8").replace(/^﻿/, "") };
+      if (!fs.statSync(path).isFile()) continue;
+      return { path, content: fs.readFileSync(path, "utf8").replace(/^﻿/, "") };
     } catch {
       // Absent or unreadable: the next name, or none.
     }
@@ -66,7 +67,7 @@ export function skillFolders(roots: string[]): { name: string; dir: string }[] {
   for (const root of roots) {
     let entries: string[];
     try {
-      entries = readdirSync(root);
+      entries = fs.readdirSync(root);
     } catch {
       continue;
     }
@@ -74,7 +75,35 @@ export function skillFolders(roots: string[]): { name: string; dir: string }[] {
       if (name.startsWith(".") || found.has(name)) continue;
       const dir = join(root, name);
       try {
-        if (statSync(join(dir, "SKILL.md")).isFile()) found.set(name, dir);
+        if (fs.statSync(join(dir, "SKILL.md")).isFile()) found.set(name, dir);
+      } catch {
+        // Not a skill folder.
+      }
+    }
+  }
+  return [...found].map(([name, dir]) => ({ name, dir }));
+}
+
+/** Async `skillFolders` for off-main-thread personal set version checks. */
+export async function skillFoldersAsync(
+  roots: string[],
+  maxSkillFileBytes?: number,
+): Promise<{ name: string; dir: string }[]> {
+  const found = new Map<string, string>();
+  for (const root of roots) {
+    let entries: string[];
+    try {
+      entries = await fsp.readdir(root);
+    } catch {
+      continue;
+    }
+    for (const name of entries.sort()) {
+      if (name.startsWith(".") || found.has(name)) continue;
+      const dir = join(root, name);
+      try {
+        const stat = await fsp.stat(join(dir, "SKILL.md"));
+        if (stat.isFile() && (maxSkillFileBytes === undefined || stat.size <= maxSkillFileBytes))
+          found.set(name, dir);
       } catch {
         // Not a skill folder.
       }

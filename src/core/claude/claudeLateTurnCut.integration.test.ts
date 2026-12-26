@@ -134,6 +134,7 @@ async function cutAfterEight(b: ClaudeSeatBox) {
   const { session, events } = await open(b);
   for (let turn = 1; turn <= 8; turn += 1) await session.prompt(input(turn));
   const from = session.sessionId;
+  await transcriptWhole(b, from);
   await b.store.flushed();
   const files = [clientFile(b, from), b.store.transcriptPath(from)];
   const before = files.map((file) => readFileSync(file, "utf8"));
@@ -151,6 +152,19 @@ function clientFile(b: ClaudeSeatBox, id: string): string {
   if (!project) throw new Error("the transcript names no folder");
   return join(b.configDir, "projects", project.replace(/[^a-zA-Z0-9]/g, "-"), `${id}.jsonl`);
 }
+
+/**
+ * The client writes its transcript behind its answers, up to five turns when they follow within
+ * milliseconds; an hour later, when a cut reads it, the file is whole.
+ */
+const transcriptWhole = (b: ClaudeSeatBox, id: string) =>
+  vi.waitFor(
+    () =>
+      expect(readFileSync(clientFile(b, id), "utf8")).toContain(
+        `Said in request ${api.requests.at(-1)?.n}.`,
+      ),
+    10_000,
+  );
 
 const hash = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 const cuts = (events: SessionEvent[]) => events.filter((event) => event.type === "late_cut");
@@ -210,6 +224,7 @@ describe("a late first mate turn on the real Claude client", () => {
     const { session } = await open(b);
     for (let turn = 1; turn <= 4; turn += 1) await session.prompt(input(turn));
     const from = session.sessionId;
+    await transcriptWhole(b, from);
     expect(await session.cutForLateTurn?.()).toBe(false);
     expect(session.sessionId).toBe(from);
     const first = api.requests.length;
@@ -232,6 +247,7 @@ describe("a late first mate turn on the real Claude client", () => {
       if (turn === 2) await session.prompt("/compact");
     }
     expect(events.some((event) => event.type === "context_compacted")).toBe(true);
+    await transcriptWhole(b, session.sessionId);
     expect(await session.cutForLateTurn?.()).toBe(true);
     const first = api.requests.length;
     await session.prompt(input(10));
@@ -356,6 +372,7 @@ describe("a late first mate turn on the real Claude client", () => {
     expect(t.settings.getFirstmateClaudeSession()).toBe(from);
     expect(read(whole)).not.toContain("You ran `crew_status`");
 
+    await transcriptWhole(b, from);
     const file = clientFile(b, from);
     const before = readFileSync(file, "utf8");
     quietFor(60 * 60_000);

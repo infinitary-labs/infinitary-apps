@@ -1297,6 +1297,7 @@ const actionLines = {
       context: z.number().int().positive(),
       output: z.number().int().positive(),
     }),
+    // i18n-exempt: The action description is served to the model, not shown to a person.
     line: "Change the context and output sizes of one model on an approved custom connection on the first mate's computer. The model is checked against its approved address before the change is saved; the key, address and headers cannot be changed. File-followed and paused connections cannot be changed.",
     toRequest: (v) => [v.accountId, v.model, v.context, v.output],
     readValue: (c) => ({
@@ -1313,6 +1314,7 @@ const actionLines = {
       const connection = (before as CustomApiView[]).find((entry) => entry.accountId === accountId);
       return { connection: connection?.label ?? accountId, model, context, output };
     },
+    // i18n-exempt: The saved English line is the fallback beside the localized fact.
     done: (v) => `changed ${v.model} on ${v.connection}: context ${v.context}, output ${v.output}`,
     doneSaid: (v, lead) =>
       said("feedCustomModelSizes", {

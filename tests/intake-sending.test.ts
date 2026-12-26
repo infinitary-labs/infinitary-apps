@@ -932,6 +932,11 @@ describe("Rule: the posting job writes only what main's setting allows at its fi
     expect(readSetting(source)).toEqual({ handsOver: GITHUB_HANDS_OVER, replies: GITHUB_REPLIES });
   });
 
+  it("reads replies as on only while the local rounds are handed the rest", () => {
+    expect(readSetting(withSetting(false, true))).toEqual({ handsOver: false, replies: false });
+    expect(readSetting(withSetting(true, true))).toEqual({ handsOver: true, replies: true });
+  });
+
   it("holds for every kind of decision, every state of main's setting and of the run's own", async () => {
     let cases = 0;
     let replied = 0;

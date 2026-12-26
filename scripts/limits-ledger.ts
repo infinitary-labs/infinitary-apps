@@ -6,6 +6,14 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A task browser's guard opens each connection to a local server with one
+  // line of a secret, a port and an address, under 100 bytes in all
+  // (docs/task-browser.md, "Where a page may go").
+  "src/core/browser/localDialProcess.ts": {
+    ORDER_MAX_BYTES: physical(
+      "the helper cuts a caller that sent 512 bytes without ending its line, so a stranger's connection cannot fill its memory; the guard's own line never reaches it",
+    ),
+  },
   // A person's hooks cross the connection with each prompt and their kept
   // copies travel in the personal set (docs/hooks.md); the list and each
   // copy stay inside one message and one set.

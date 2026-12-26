@@ -392,6 +392,8 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
   a key read's row,
   built once the task was read ahead (`docs/task-record.md`,
   "What a by-key read reads ahead"),
+  each turn of a `timeline` field's read (`docs/task-record.md`,
+  "The unified timeline"),
   a list's rows,
   built once the record's thread answers its page,
   and a review window page's rows,

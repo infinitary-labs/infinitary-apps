@@ -338,6 +338,9 @@ reads the turns on its main thread instead,
 4 MB at a time with other work between the steps,
 and a failed read of the rows costs only that wait.
 The row reads the task's history once for all its fields.
+A read of the `timeline` field reads the crewmate's actions from the same sessions on the main thread first,
+a slice per turn (`TaskTimeline.ahead`),
+then its entries ("The unified timeline").
 A record a window or a phone opens,
 and the totals kept at a close,
 still read the sessions on the main thread,
@@ -553,6 +556,14 @@ The order is stable: undated entries first, then by time, then by source (task e
 `read` pages that order behind a cursor holding the cut it was taken at, and an incomplete agent timeline field read retains its first cut until its final transport page, so later entries cannot shift or repeat a page; `expand` opens one entry's exact source record, or says it is gone or not this task's.
 A record read reads the task's card evidence once and gives the same rows to its timeline, its time and its Cards row (`docs/card-evidence.md`, "Reading it back").
 Activity reads `TaskDetail.timeline`; an agent explicitly requesting `field: "timeline"` receives the same normalized headers with their exact typed source records.
+That read runs over the main thread's turns as a record a window opens does (`timelineRead`,
+`src/core/tasks/taskQuery.ts`),
+since a task weeks old has thousands of entries:
+its answer is the timeline as it stood at one moment,
+read again when an event or a card observation arrives between its parts (`TaskTimeline.moment`,
+`atOneMoment`,
+`src/core/tasks/timelineRead.bounded.test.ts`).
+A session action that arrives once the session was read waits for the next read.
 Ordinary by-key reads do not load or include timeline bodies.
 The query tool retains its most recent incomplete timeline read by offset under the task's canonical id, so its key and id share a captured cut.
 Completing that read releases it; starting another timeline read replaces it, and a superseded continuation explicitly asks to restart from the first offset rather than combining cuts.
@@ -1055,7 +1066,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A task that changes meanwhile leaves an answer part from before it and part from after,
   so the record is read again,
   and a third time that this happens it is read at once,
-  from what is by then in memory;
+  from what is by then in memory (`atOneMoment`,
+  which an agent's read of a timeline shares);
   every answer is the record at one moment (`src/core/tasks/detailRead.bounded.test.ts`).
   Each of those reads runs through a statement compiled once per database (`prepared`, `src/core/storage/statements.ts`), as the ready sweep's open-work queries do (`TaskStore.listReady`, `listAwaitingApproval` and `listDeadBlocked`): every open record, panel and phone reads `tasks.detail` again at each board push that moves a row it names, and compiling its statements again took a fifth to three fifths of each read (outside issue #2091, `src/core/core.repeatReads.test.ts`).
   The one exception is the Tasks filter: typed text also asks `inf:tasks:search` / `tasks.search` (`TaskProtocol.search`) for closed work older than the window, for dropped work, and for questions, decisions and operations closed within the window (the panel never lists those), matched on key, title and goal only, newest closed first, at most 50, empty text finding nothing, with the graph read around the found rows alone; the panel paints them as an `earlier` group and a row opens the record through `tasks.detail` like any row.
@@ -1118,6 +1130,10 @@ An entry too long for a page keeps its short parts and names each long one with 
 Any other field, and a history read with an offset, is read from a 1-based character offset, oldest first.
 A history's `limit` beside offset 1 is the limit alone; beside a later offset it is refused, since the two count from opposite ends.
 The answer's nextOffset continues that field, and none ends it.
+A page of a list measures each entry once and writes only its own,
+over the main thread's turns,
+and reads character for character as the whole list's JSON would (`src/core/pi/listJson.ts`,
+`listJson.bounded.test.ts`).
 A list never pages by field:
 its rows carry only key,
 status,

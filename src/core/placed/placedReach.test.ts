@@ -1349,7 +1349,7 @@ describe("a task that runs on a computer that runs work", () => {
     const answered = () => JSON.stringify(api.requests.at(-1)?.body.messages?.at(-1));
     await at.start("t-contract", "Fix the footer.", repo.id);
     await expect.poll(() => home.tasks.get("t-contract")?.activity).toBe("idle");
-    expect(answered()).toContain("This task does not have infinitary-change-axi prepare.");
+    expect(answered()).toContain("Unknown command: prepare");
     expect(home.placed.takesChangePresentations(at.deviceId)).toBe(true);
 
     await at.restartComputer({ tools: CREWMATE_TOOLS, protocolVersion: PROTOCOL_VERSION });
@@ -1362,7 +1362,7 @@ describe("a task that runs on a computer that runs work", () => {
     await expect.poll(() => home.tasks.get("t-contract")?.outcome).toBe("The header is next.");
     expect(api.requests.length).toBeGreaterThan(requests);
     expect(answered()).toContain("story");
-    expect(answered()).not.toContain("This task does not have infinitary-change-axi prepare.");
+    expect(answered()).not.toContain("Unknown command: prepare");
     expect(said(api.requests.at(-1))).toContain("Fix the header too.");
   });
 

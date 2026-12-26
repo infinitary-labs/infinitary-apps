@@ -225,7 +225,8 @@ export const OPEN_CHANGE_TOOL = crewmateTool({
     presentation: Type.Optional(
       Type.Integer({
         minimum: 1,
-        description: `The revision ${appTool("prepare_change")} returned.`,
+        // The call template shows this under the same command, so the verb alone names it.
+        description: "The revision prepare gave",
       }),
     ),
     recovery: Type.Optional(

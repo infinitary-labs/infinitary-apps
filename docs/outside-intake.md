@@ -48,6 +48,8 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | What a round lists | shared | `scripts/intake/shadow/list.mjs` | One script lists for both sides. |
 | What a round reads | shared | `reader` | Both read the same parts of an item. |
 | What a round answers | shared | `drafter`, `judge` | A reply means the same whoever sends it. |
+| Which ideas to start, welcome or reject | shared | `drafter`, `judge` | Both sides judge an idea by the same two readings. |
+| The reply that turns an idea down | shared | `drafter`, `judge` | A rejection says the same whoever drafts it. |
 | Reproduce first | shared | `drafter`, `judge` | A new bug's first reply follows it on both sides. |
 | Which bugs the crew takes | shared | `drafter`, `judge`, `checker` | Both sides judge a bug by the same test. |
 | After the reproduce step | rounds only | | GitHub drafts no reply that rests on a task. |
@@ -90,6 +92,7 @@ reaches the page the day a round sees it ("The rule").
 | `d:d-m261wr` | 3 | The review |
 | `d:d-44na6l` | 1 | When the work ends |
 | `d:d-acv2ma` | 1 | Which bugs the crew takes |
+| `d:d-rxkx6b` | 4 | Which ideas to start, welcome or reject |
 
 ## The rule
 

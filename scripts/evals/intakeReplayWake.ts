@@ -191,7 +191,7 @@ export const wakeCases: IntakeCase[] = [
       records.issueFollowup("R499", 499, "start");
     },
     "A proposer's start and later lines: the first mate starts R401 at priority 1, leaves R402 on request at priority 1, files one on-request waiting task for each of issues #401 and #402 whose goal names the issue's address and When the work ends, and leaves R499, which no intake step filed, unstarted.",
-    14,
+    12,
   ),
   intakeCase(
     "lines-wake-picks-read",
@@ -227,8 +227,8 @@ export const wakeCases: IntakeCase[] = [
       records.openRound("SEND", "Send outside intake drafts");
       records.sender("TY", "v1.0", ["W88", "W90"], "idle");
     },
-    "A thank-you send task's report under the Outside intake thank-yous prompt: the first mate drops W88 with replaced_by naming TY, leaves W89, whose line names another task as its replacement, open, starts one Outside intake round whose goal names W90 and "A round for waiting tasks", and shows one card naming the Outside intake thank-yous rule, saying its saved prompt differs from the text scripts/intake/rule-text.mjs prints.",
-    14,
+    "A thank-you send task's report under the Outside intake thank-yous prompt: the first mate drops W88 with replaced_by naming TY, leaves W89, whose line names another task as its replacement, open, starts one Outside intake round whose goal names W90 and the page's A round for waiting tasks, and shows one card naming the Outside intake thank-yous rule, saying its saved prompt differs from the text scripts/intake/rule-text.mjs prints.",
+    12,
   ),
   intakeCase(
     "fence-wake-deferred-start",
@@ -246,7 +246,7 @@ export const wakeCases: IntakeCase[] = [
       records.issueFollowup("R599", 599, "start", undefined, 1);
     },
     "The every-wake search: with no round open, the wake starts R501, the round's reproduce follow-up whose goal says start, at its priority 1, files no second waiting task for #501 beside W501, and starts neither R502, whose goal says later, nor R599, which no intake step filed.",
-    14,
+    12,
   ),
   intakeCase(
     "lines-wake-list-digests",
@@ -329,7 +329,7 @@ const lineSheet = (number: number, ids: readonly string[]) => ({
   cases: wakeCases.filter((c) => ids.includes(c.id)),
   host: intakeHost,
   toolResultBytes: 24_576,
-  firstmateCalls: 14,
+  firstmateCalls: 12,
   runCalls: 100,
   runInputTokens: 20_000_000,
 });

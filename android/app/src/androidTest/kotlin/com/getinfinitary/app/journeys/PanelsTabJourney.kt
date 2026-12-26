@@ -13,6 +13,7 @@ import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.Direction
+import com.getinfinitary.app.CardBody
 import org.json.JSONObject
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -223,7 +224,7 @@ class PanelsTabJourney : TalkJourney() {
         requireWordsOnPage("Tally 42", "Retry draws the panel", 60_000)
     }
 
-    /** The panel's page as its window draws it. */
+    /** The panel's page as its window draws it, never the card's body a tablet's Home draws beside the panels. */
     private fun panelPage(): WebView {
         var found: WebView? = null
         requireSoon("The window draws no panel page") {
@@ -237,14 +238,23 @@ class PanelsTabJourney : TalkJourney() {
     }
 
     private fun pageIn(view: View): WebView? {
-        if (view is WebView) return view.takeIf { it.isShown }
+        if (view is WebView) return view.takeIf { it.isShown && it !is CardBody }
         return (view as? ViewGroup)?.children?.firstNotNullOfOrNull(::pageIn)
     }
 
+    /**
+     * Ends the page's process and waits until it has ended, as the iPhone's `endPage` does. `terminate` only asks, so a
+     * page can still answer the app as it comes back and then end in view, which the panel rightly counts. It answers
+     * true until the app's WebView has heard that the process ended.
+     */
     private fun endProcess(page: WebView) {
-        var ended = false
-        instrumentation.runOnMainSync { ended = page.webViewRenderProcess?.terminate() == true }
-        requireThat(ended, "The page's process could not be ended")
+        fun running(): Boolean {
+            var running = false
+            instrumentation.runOnMainSync { running = page.webViewRenderProcess?.terminate() == true }
+            return running
+        }
+        requireThat(running(), "The page's process could not be ended")
+        requireSoon("The page's process never ended") { !running() }
     }
 
     /** The panel's drawing is back on a new page, with no Retry in its place. */

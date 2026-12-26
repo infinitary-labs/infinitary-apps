@@ -23,8 +23,7 @@ The run compares commits, which hold no generated phone file (`docs/testing/phon
 So beside the phone check's own inputs it counts what those files are written from:
 the files `scripts/phone-card-modules.generated.json` lists,
 `src/shared/i18n/`,
-`docs/contract.json`
-and `.claude/skills/infinitary-design/tokens/`.
+`docs/contract.json` and `.claude/skills/infinitary-design/tokens/`.
 The same list decides which changes a break names.
 
 ## A failure

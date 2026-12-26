@@ -121,8 +121,13 @@ async function cutAfterEight(b: ClaudeSeatBox) {
   const { session, events } = await open(b);
   for (let turn = 1; turn <= 8; turn += 1) await session.prompt(input(turn));
   const from = session.sessionId;
-  expect(await session.cutForLateTurn?.()).toBe(true);
+  await b.store.flushed();
   const files = [clientFile(b, from), b.store.transcriptPath(from)];
+  const before = files.map((file) => readFileSync(file, "utf8"));
+  expect(await session.cutForLateTurn?.()).toBe(true);
+  // The client may add its last lines as it lets go; what it had written stays as it was.
+  for (const [at, file] of files.entries())
+    expect(readFileSync(file, "utf8").startsWith(before[at] as string)).toBe(true);
   return { session, events, from, files, hashes: files.map(hash) };
 }
 

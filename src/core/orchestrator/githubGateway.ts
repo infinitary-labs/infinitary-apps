@@ -77,7 +77,7 @@ import {
 } from "./keptWriteYes";
 import { routeWorkingBranches } from "./protectedBranches";
 import { projectReadHeld, publicProjectRead } from "./readerPublicReads";
-import { KIND_REST, SentWrites, startsRun } from "./sentWrites";
+import { KIND_REST, SentWrites, startsAnyRun, startsRun } from "./sentWrites";
 
 /** Thrown before a release file is sent, so an ask records it as nothing sent. */
 const FILE_CHANGED_BEFORE_SEND = "The file changed before it was sent.";
@@ -483,7 +483,7 @@ export class GithubGatewayService {
         const response = await this.send(calls, api, route.method, route.path, {
           body,
           integrationCall: true,
-          kept: clicked || startsRun(forge, route),
+          kept: clicked || startsAnyRun(forge, route),
         });
         if (response.status >= 500) throw new IntegrationOutcomeUnknown(render(response, api));
         if (response.status >= 300) throw new ForgeError("refused", render(response, api));
@@ -658,7 +658,7 @@ export class GithubGatewayService {
           validationEffect: input.validationEffect,
           host: forge.host ?? GITHUB_HOST,
           integrationCall: integrationAllowed,
-          kept: clicked || startsRun(forge, route),
+          kept: clicked || startsAnyRun(forge, route),
         });
         if (integrationAllowed && response.status >= 500)
           throw new IntegrationOutcomeUnknown(render(response, api));
@@ -893,7 +893,7 @@ export class GithubGatewayService {
         route,
         ask.body === undefined ? undefined : JSON.parse(ask.body),
       );
-      answered = this.admit(taskId, target.api, route, clicked || startsRun(forge, route));
+      answered = this.admit(taskId, target.api, route, clicked || startsAnyRun(forge, route));
       await this.beforeValidationWrite(
         taskId,
         ask.validationEffect,

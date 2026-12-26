@@ -114,7 +114,12 @@ An event may also declare `checkFilter`, which reads a rule's whole filter and a
 
 Every connection with a read action also tells `answer_changed`, "Its answer changes" ("A watch" in `docs/automation.md`, "Watches"): GitHub, GitHub Enterprise, GitLab and Bitbucket rows, Google, an MCP server with at least one read-only tool, and the stand-in.
 Its spec declares `watches`, which names the read a rule's filter makes, so the integrations service can ask the read's own rule before each save and look (`IntegrationListen.watch`).
-A forge row's filters are `path`, a path its `read` takes, and `fields`, comma-separated dot-paths it keeps as `read`'s `fields` does; its look goes through the host's own free look read (`GithubGatewayService.readForLook`), so it spends no task's or the first mate's allowance.
+A forge row's filters are `path`,
+a path its `read` takes,
+and `fields`,
+comma-separated dot-paths it keeps as `read`'s `fields` does;
+its look goes through the host's own free look read (`GithubGatewayService.readForLook`),
+so it takes no task's or the first mate's share of the calls left.
 Another kind's filters are `read`, the name of one of its read actions, and `input`, that action's input as JSON, which its schema checks on save; its look calls the action as the first mate would.
 A look whose read is Off, or that would ask while the rule holds no Turn on for it, is refused with words saying so; a host's rate-limit refusal holds every look on that connection (`LookHolds`; `docs/automation.md`, "When the host says to wait").
 Its lines are what anyone who can write there wrote, so they arrive fenced even from a kind whose other events are the app's own facts.
@@ -1161,7 +1166,7 @@ It also keeps every row's turn-down from a crewmate's Not now in the click's own
 Its confirmation case raises a place's question on a card of its own that no other ask joins, with the place's words and choices and none picked, and the click carries the captain's pick once.
 `src/core/axi/channel.test.ts` runs the command through the real launcher and channel.
 The panel caller's cases in `service.test.ts` list and show only what a manifest names, refuse an undeclared connection or action, keep one ask per panel and action, and run a kept panel call as the panel's own.
-`src/core/panels/panelRuntimes.integration.test.ts` runs a real panel process whose background code reads a stand-in GitHub through `context.integrations` and spends no allowance.
+`src/core/panels/panelRuntimes.integration.test.ts` runs a real panel process whose background code reads a stand-in GitHub through `context.integrations`.
 `tests/e2e/panel-integrations.spec.ts` allows a panel's ask by keys and sees the panel's next call answered.
 `src/core/integrations/providers/inbox.test.ts` drives the inbox's door as `infinitary-axi note` does, with the integrations service and Scheduler: off it refuses, the key is 0600 in a 0700 folder, a drop answers a receipt at once and wakes the first mate with the event fenced, a repeated request id records once, a handled turn shows in the receipts, switched off it keeps the notes and tells no rule, and deleting it removes its folder; `src/core/axi/captainCommands.test.ts` runs the command itself through the local door (`docs/axi-commands.md`, "Tests").
 `tests/e2e/integrations-inbox.spec.ts` sees the command's box off and saying what it is, turns it on and links it by keys, sees its rule turned on with it, runs the copied command with a note, sees the first mate woken with the event and the receipt handled, and after turning it off and on again sees the same one rule listen again.

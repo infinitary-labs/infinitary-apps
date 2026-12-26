@@ -1,5 +1,11 @@
 import { appTool } from "../axi/appToolWords";
-import type { ApiRoute, Forge, ForgeApi, ForgeApiResponse } from "../forge";
+import {
+  type ApiRoute,
+  type Forge,
+  type ForgeApi,
+  type ForgeApiResponse,
+  isRerunPath,
+} from "../forge";
 import { type ApiDialect, apiDialectAt } from "../forge/api";
 import type { GithubGatewayService, Target } from "./githubGateway";
 
@@ -357,9 +363,22 @@ export const KIND_REST: Record<
  * these at once (INF-729).
  */
 export function startsRun(forge: Forge, route: ApiRoute): boolean {
-  if (!route.own || route.method !== "POST") return false;
-  const rest = route.rest.split("/").map(decodeURIComponent).join("/");
-  return isDispatch(forge, rest) || isPipelineStart(forge, rest) || route.rerun;
+  return route.own && startsAnyRun(forge, route);
+}
+
+/**
+ * A start or rerun on whichever project its path names, as an account's call
+ * has no project of its own. It says only that the call goes in the hour's
+ * last tenth (`HostCallShare.admit`); consent asks `startsRun`.
+ */
+export function startsAnyRun(forge: Forge, route: ApiRoute): boolean {
+  if (route.method !== "POST") return false;
+  const rest = restOf(route);
+  return (
+    isDispatch(forge, rest) ||
+    isPipelineStart(forge, rest) ||
+    isRerunPath(apiDialectAt(forge.kind, forge.host), rest)
+  );
 }
 
 function restOf(route: ApiRoute): string {

@@ -26,6 +26,7 @@ import { atUtilityQos } from "../utilityQos";
 import type { IntegrationCaller } from "./binding";
 import { INFINITARY_COMMAND } from "./commandWords";
 import type { InsideJobModels } from "./insideJob";
+import { integrationGateway } from "./integrationGateway";
 import { keptWriteHand } from "./keptWriteHand";
 import type { KeysReady } from "./keysReady";
 import { OutsideReads } from "./outsideReads";
@@ -215,35 +216,13 @@ export function startHomeIntegrations(options: {
     bindings: [
       githubIntegration({
         signIns: forgeSignIns,
-        gateway: {
-          read: (taskId, input, through) => githubGateway.read(taskId, input, through),
-          write: (taskId, input, through, clicked) =>
-            githubGateway.write(taskId, input, through, true, clicked),
-          ownCall: (taskId, input, through) => githubGateway.ownCall(taskId, input, through),
-          readAsSeat: (input, signIn) => githubGateway.readAsSeat(input, signIn),
-          writeAsSeat: (input, signIn, clicked) =>
-            githubGateway.writeAsSeat(input, signIn, clicked),
-          readAsPanel: (panel, input, signIn) => githubGateway.readAsPanel(panel, input, signIn),
-          writeAsPanel: (panel, input, signIn) => githubGateway.writeAsPanel(panel, input, signIn),
-          readForLook: (input, signIn) => githubGateway.readForLook(input, signIn),
-        },
+        gateway: integrationGateway(githubGateway),
         now,
       }),
       ...SERVER_INTEGRATION_KINDS.map((kind) =>
         forgeHostIntegration(kind, {
           signIns: forgeSignIns,
-          gateway: (forgeHost) => ({
-            read: (taskId, input) => githubGateway.read(taskId, input, { host: forgeHost }),
-            write: (taskId, input, _through, clicked) =>
-              githubGateway.write(taskId, input, { host: forgeHost }, true, clicked),
-            ownCall: (taskId, input) => githubGateway.ownCall(taskId, input, { host: forgeHost }),
-            readAsSeat: (input) => githubGateway.readAsSeat(input, forgeHost),
-            writeAsSeat: (input, _signIn, clicked) =>
-              githubGateway.writeAsSeat(input, forgeHost, clicked),
-            readAsPanel: (panel, input) => githubGateway.readAsPanel(panel, input, forgeHost),
-            writeAsPanel: (panel, input) => githubGateway.writeAsPanel(panel, input, forgeHost),
-            readForLook: (input) => githubGateway.readForLook(input, forgeHost),
-          }),
+          gateway: (forgeHost) => integrationGateway(githubGateway, forgeHost),
         }),
       ),
       ...(googleBinding ? [googleBinding] : []),

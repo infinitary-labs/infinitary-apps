@@ -1045,7 +1045,7 @@ A task has no fixed number of calls: how many it may make follows how many the s
   A refusal says why and when calls return, and nothing is sent.
 - **The last tenth.**
   No task's own call goes past 90%.
-  The start or rerun of a run on the task's own project goes,
+  The start or rerun of a run goes, whichever project it is on and whoever starts it,
   with the reads that find its run,
   and so does what the captain's click sends:
   a kept write,
@@ -1055,6 +1055,7 @@ A task has no fixed number of calls: how many it may make follows how many the s
   The first mate's own calls share as one caller.
 - **Each host.**
   GitLab counts by the minute, or by the period a server's administrator set, and is shared within it.
+  Its `RateLimit-Limit` is scaled to a minute whatever the period, so the limit is the calls observed and remaining together (`gitlabLimitIn`).
   Bitbucket names the hour's limit and whether under a fifth is left (`X-RateLimit-NearLimit`),
   and neither a count nor a reset:
   the app counts the answers it hears,
@@ -1062,16 +1063,20 @@ A task has no fixed number of calls: how many it may make follows how many the s
   and takes the window as the hour from its first answer.
   A host that names no limit is never shared; nor is a Bitbucket Data Center server, whose limit refills by the second.
 - **What it keeps.**
-  Each hour's highest count per limit is one line in `userData/forges/calls.log`, bounded as the health log beside it is, with GitLab's shorter windows folded into their hour.
+  Each hour's highest count per limit is one line in `userData/forges/calls.log`,
+  bounded as the health log beside it is,
+  with shorter windows,
+  GitLab's and GitHub's search among them,
+  folded into their hour.
   Everything else is forgotten when the app quits, and the first answer after a start says how much of the window is used.
 
 Evidence:
 `src/core/forge/hostCalls.bounded.test.ts` (the three rules in every order of five events) and `src/core/forge/hostCalls.gateway.test.ts` (the real gateway over the home's wiring:
 one task's 1,000 calls,
 sixty tasks' even shares,
-a check started and a click sent in the last tenth,
+a check started, by a task or the first mate, and each kind of click sent in the last tenth,
 both `core` counts,
-GitLab's minute,
+GitLab's minute and a server's hour,
 Bitbucket's hour and the log).
 
 ### A write that asks

@@ -64,6 +64,32 @@ function resetIn(headers: Headers, name: string): { resetAt?: number } {
   return seconds ? { resetAt: seconds * 1000 } : {};
 }
 
+/**
+ * GitLab's limit over the period it counts. Its `RateLimit-Limit` is scaled
+ * to a minute while the calls observed and remaining are the whole period's
+ * (a server's default 7,200 an hour names a limit of 120), so the limit is
+ * what those two add up to. Undefined where an answer names no limit.
+ */
+export function gitlabLimitIn(headers: Headers): number | undefined {
+  const observed = numberIn(headers, "ratelimit-observed");
+  const remaining = numberIn(headers, "ratelimit-remaining");
+  if (observed === undefined || remaining === undefined) return undefined;
+  return observed + remaining || undefined;
+}
+
+/**
+ * GitHub's counts that last a minute, as its rate limit page answers them;
+ * every other one lasts an hour.
+ */
+const GITHUB_MINUTES = new Set([
+  "code_scanning_autofix",
+  "code_search",
+  "dependency_sbom",
+  "dependency_snapshots",
+  "search",
+  "source_import",
+]);
+
 /** Each kind's limit headers; undefined where an answer names no limit. */
 const SAID: Record<ChangeRequestKind, (headers: Headers) => Said | undefined> = {
   github: (headers) => {
@@ -72,25 +98,24 @@ const SAID: Record<ChangeRequestKind, (headers: Headers) => Said | undefined> = 
       used: "x-ratelimit-used",
       left: "x-ratelimit-remaining",
     });
+    const resource = headers.get("x-ratelimit-resource") ?? "core";
     return (
       count && {
         ...count,
         ...resetIn(headers, "x-ratelimit-reset"),
-        resource: headers.get("x-ratelimit-resource") ?? "core",
-        hourly: true,
+        resource,
+        hourly: !GITHUB_MINUTES.has(resource),
       }
     );
   },
   // GitLab counts by the minute, or by the period a server's administrator set.
   gitlab: (headers) => {
-    const count = countIn(headers, {
-      limit: "ratelimit-limit",
-      used: "ratelimit-observed",
-      left: "ratelimit-remaining",
-    });
+    const limit = gitlabLimitIn(headers);
+    const used = numberIn(headers, "ratelimit-observed");
     return (
-      count && {
-        ...count,
+      limit && {
+        limit,
+        ...(used === undefined ? {} : { used }),
         ...resetIn(headers, "ratelimit-reset"),
         resource: headers.get("ratelimit-name") ?? "api",
         hourly: false,
@@ -406,7 +431,9 @@ function pathOf(address: string): string {
  */
 function shapeOf(method: string, path: string): string {
   const parts = (path.split(/[?#]/)[0] ?? "").split("/").filter(Boolean);
-  const named = parts[0] === "repos" || parts[0] === "repositories" ? 2 : 0;
+  // GitHub also names a repository by one number, as its lists' next pages do.
+  const numbered = parts[0] === "repositories" && /^\d+$/.test(parts[1] ?? "");
+  const named = numbered ? 1 : parts[0] === "repos" || parts[0] === "repositories" ? 2 : 0;
   const shape = parts
     // Past here only a file's or a branch's own path goes on.
     .slice(0, 7)

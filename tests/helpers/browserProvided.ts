@@ -264,6 +264,7 @@ declare module "vitest/browser" {
     ): Promise<void>;
     pressMouseOn(selector: string): Promise<void>;
     releaseMouse(): Promise<void>;
+    parkMouse(): Promise<void>;
     clearCookies(): Promise<void>;
     collectGarbage(): Promise<void>;
     seededHome(input?: unknown): Promise<FreshHomeAnswers>;

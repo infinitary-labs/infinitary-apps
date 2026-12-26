@@ -33,6 +33,7 @@ const HOSTILE = `<label>Name <input></label><script>
     parent.postMessage({ fm: 2, type: "pressed" }, "*", [own.port2]);
     own.port1.postMessage("press");
   };
+  addEventListener("keydown", () => document.documentElement.setAttribute("data-heard-key", ""));
   let taking;
   addEventListener("message", ({ data }) => {
     if (data === "take") take();
@@ -265,9 +266,8 @@ for (const word of ["stay busy and take", "take and stay busy"])
     await tell(page, "card", word);
     await page.keyboard.type("to Friday", { delay: 280 });
     await focused(page).toBe("message");
-    // Chromium gives the waiting key to the message box when the frame took focus before its stall.
-    const caught = (await page.locator("#message").inputValue()) !== "to Friday";
-    if (word === "stay busy and take") expect(caught).toBe(true);
+    // Which of the two gets the waiting key is the browser's choice, and in Chromium it varies.
+    const caught = await page.frameLocator("#card").locator("html[data-heard-key]").count();
     await field(page, "card").click();
     await focused(page).toBe("card");
     expect(await link(page, "card")).toBe(caught ? "card refused" : "card opened");

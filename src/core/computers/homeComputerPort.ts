@@ -48,7 +48,10 @@ export function startHomeComputerPort({
   ownFiles,
   newModels,
 }: {
-  own: Pick<OwnAccounts, "vault" | "served" | "antigravity" | "vibe" | "allowance" | "checkAccount">;
+  own: Pick<
+    OwnAccounts,
+    "vault" | "served" | "antigravity" | "vibe" | "allowance" | "checkAccount"
+  >;
   auth: PiAuthService;
   claudeBackend: ClaudeAuthBackend;
   forgeSignIns: ForgeSignIns;

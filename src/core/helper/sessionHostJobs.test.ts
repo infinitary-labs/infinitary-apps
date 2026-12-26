@@ -159,6 +159,45 @@ describe("a conversation held on a computer that runs work", () => {
     }
   });
 
+  // Intent: INA-3 finding non-pi-jobs-zero-event - a job change on another
+  // task must not report zero background work for a non-Pi conversation that
+  // has no wait_for watcher and no client count, since zero means idle rather
+  // than unknown.
+  it("sends no zero count for a non-Pi conversation with no watcher and no client count", async () => {
+    const claude = await scriptedClaudeWorld();
+    let jobs: { jobId: string; command: string; selfWaking?: boolean }[] = [];
+    const at = await placed({
+      claude,
+      runningJobCount: () => jobs.length,
+      oldestRunningJob: () => jobs[0],
+    });
+    const spec: PlacedSpec = { ...at.spec, binding: { backend: "claude" }, model: claude.model };
+    const watcher = {
+      jobId: "wait-3",
+      command: "wait_for --file ready --timeout 30",
+      selfWaking: true,
+    };
+    const job = { id: watcher.jobId, command: watcher.command, selfWaking: true };
+    const counted = () =>
+      at.home.events.flatMap(({ event: { type, ...said } }) =>
+        type === "background_work_changed" ? [said] : [],
+      );
+    try {
+      claude.answer({ text: "Waiting for the file." });
+      await at.order("inf:session:open", [{ orderId: "open:none", task: TASK, spec }]);
+      await at.order("inf:session:prompt", [
+        { orderId: "none:turn", task: TASK, text: "Wait for the file." },
+      ]);
+      await at.ended(1);
+      at.host().jobsChanged();
+      jobs = [watcher];
+      at.host().jobsChanged();
+      await expect.poll(counted).toEqual([{}, { count: 1, job }]);
+    } finally {
+      claude.endClient();
+    }
+  });
+
   // INF-11899 part H: a crewmate's stop of its own job reaches the home as
   // that stop only where the home lists the change; an older home, which reads
   // the request strictly, hears the same end as an ordinary exit.

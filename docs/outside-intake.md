@@ -1314,6 +1314,12 @@ the `moment` and `moment_tag` of "When the work ends",
 and this goal, with the pull request's address for ADDRESS:
 `Wait on ADDRESS and reply as docs/outside-intake.md, "When the work ends", says. If its review closes with no merge, drop this task.`
 
+When the review ends with no merge,
+such as on Not now or once it sent a `changes-requested` reply,
+its last report asks the first mate,
+with `needs_firstmate`,
+to drop that waiting task if one is live.
+
 On a project that merges in batches, `check_change pull`'s answer says whether the merge click puts it in line for the next batch, with one approving review sent at once under the maintainer's sign-in, or merges it alone (`docs/forge.md`, "An outside pull request in a batch"); any reply follows "What a round answers".
 
 ### A version that conflicts with main
@@ -1582,9 +1588,10 @@ An outside pull request the maintainer merges ends with one more reply too.
 Its review asks for its waiting task as it shows the merge card ("The review"),
 so that task waits on the review and its goal names the pull request's address,
 and the thank-you send task answers it, as it answers an issue's, once a published release holds the merge.
-When that review closes with no merge,
-the first mate drops the waiting task and asks the maintainer nothing:
-the review settled what the author hears,
+When that review ends with no merge,
+its last report asks the first mate to drop the waiting task,
+and nobody asks the maintainer what the author should hear:
+the review settled that,
 and a later review of the pull request asks for a new one.
 
 - **The work shipped.**

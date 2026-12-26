@@ -309,9 +309,15 @@ test("every scrolling place draws the one bar, and each is dragged from inside i
     await openBoardButton(page).click();
     const board = boardEntry(page).locator("[data-board-body]");
     await expect(board).toBeVisible();
+    // Read from the Board alone: the card's page leaves as the Board opens.
     await expect
-      .poll(async () => (await barsDrawn(page)).filter(({ place }) => place === "data-board-body"))
-      .toEqual([{ place: "data-board-body", bar: STRIP }]);
+      .poll(() =>
+        board.evaluate((el: HTMLElement) => ({
+          scrolls: el.scrollHeight > el.clientHeight,
+          bar: el.offsetWidth - el.clientWidth,
+        })),
+      )
+      .toEqual({ scrolls: true, bar: STRIP });
     await windowShot(page, test.info().outputPath("evidence", "board.png"));
 
     await page.getByRole("button", { name: "Settings", exact: true }).click();

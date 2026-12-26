@@ -62,6 +62,11 @@ const ENTRIES = [
     text: '\\nf-2b3c4d finding [you], revision 3 (edit) by you: "clearer words", observed\\n',
     named: "f-2b3c4d",
   },
+  // An older app's list of quoted lines, each ending with a title; the first title's quotes do not pair up.
+  {
+    text: 'findings[3]: "f-3h4j5k finding r1 [you] (observed; not yet checked) about \\"Tins of 5\\" and up","f-6m7n8p finding r1 [you] (observed; not yet checked) about \\"Tea and \\"cake\\" days\\"","f-8q9r2s finding r1 [you] (observed; not yet checked) about \\"Window \\"dressing\\"\\""\n',
+    named: 'f-3h4j5k, f-6m7n8p "Tea and "cake" days", f-8q9r2s "Window "dressing""',
+  },
 ];
 /** The key-shaped words a case writes; a passage cut short can end in part of one. */
 const KEY = /^(INF|SHOP|UTC)-\d+$/;

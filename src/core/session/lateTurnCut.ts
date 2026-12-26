@@ -43,17 +43,25 @@ export function stateNote(body: string): string {
   return `[fm-op] The app left out this earlier copy of its state after a quiet spell; you read it then.${named(body)} The newest complete state later in this conversation stands in its place.`;
 }
 
-/** A title in quotes, up to the quote that closes it: quotes inside it come in pairs, and `knowledge/render.ts` writes one of these after it. */
-const TITLE = String.raw`"((?:[^"\n]|"[^"\n]*")*?)"(?= r\d| [[(]|[,;:]|$)`;
+/** One character of a title: never a quote or a line end, nor the start of another entry, which an unpaired quote would run on into. */
+const TITLE_CHAR = String.raw`(?![cf]-[a-z0-9]{6} (?:concept |finding |"))[^"\n]`;
+
+/**
+ * A title in quotes, up to the quote that closes it: quotes inside it come in
+ * pairs, and `knowledge/render.ts` writes one of these after it. A quote right
+ * after it ends the line of a quoted list, as older apps kept saved knowledge
+ * in the state.
+ */
+const TITLE = String.raw`"((?:${TITLE_CHAR}|"(?:${TITLE_CHAR})*")+?)"(?= r\d| [[(]|[,;:"]|$)`;
 
 /**
  * A saved knowledge entry as `knowledge/render.ts` writes it: a concept with
  * its title, or a finding with the title of the concept it is about. A
  * finding's status and a revision's reason can quote other words first, so
- * only its `about` gives a title.
+ * only its own `about` gives a title, never one of the next entry's.
  */
 const KNOWLEDGE_ENTRY = new RegExp(
-  String.raw`(?<![A-Za-z0-9_-])([cf]-[a-z0-9]{6}) (?:finding (?:r\d+ [^\n]*?\) about ${TITLE}|(?=r\d|\[))|(?:concept )?(?:${TITLE}|(?=")))`,
+  String.raw`(?<![A-Za-z0-9_-])([cf]-[a-z0-9]{6}) (?:finding (?:r\d+ (?:(?!\) about )[^\n])*\) about ${TITLE}|(?=r\d|\[))|(?:concept )?(?:${TITLE}|(?=")))`,
   "gm",
 );
 

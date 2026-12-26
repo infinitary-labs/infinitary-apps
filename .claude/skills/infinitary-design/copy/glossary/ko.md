@@ -255,6 +255,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | saved reset (a provider's, refills the allowance) | 저장된 재설정 | ChatGPT's saved resets for Codex, counted with 개; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
 | Secrets | 비밀 정보 | |
 | Secrets approvals (the phone's Settings row) | 비밀 정보 승인 | Under This phone. |
+| section (of a card) | 섹션 | A heading, folded section, question or figure of a card, as Go to a section lists them. |
 | send back (a change out of a batch) | 돌려보내다 | 이유와 함께 돌려보내기 |
 | server (a Discord server) | 서버 | Discord's own Korean word. |
 | session, transcript | (not used) | 대화 instead |

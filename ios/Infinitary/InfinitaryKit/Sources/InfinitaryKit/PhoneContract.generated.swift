@@ -207,6 +207,8 @@ public enum PhoneRequest: String, Sendable {
 
 /// What the phone answers a call's voice when a move moves nothing, served to the voice and so in English (src/shared/voiceMoves.ts).
 public enum PhoneVoiceMoveRefusal {
+    public static let sayWhichSection = "Name the section by its handle from the card note"
+    public static let noSectionsHere = "The card overlay shows no section; the card's window does"
     public static let scrollsNoFurther = "The card scrolls no further that way"
     public static let nothingPutAside = "No card is put aside"
     public static let sayWhichCard = "Say which card to show"
@@ -214,6 +216,8 @@ public enum PhoneVoiceMoveRefusal {
     public static func waitsOnItsAuthor(_ words: String) -> String { "\"\(words)\" is off the stack, waiting on its author; it comes back once its author answers" }
     public static func waitsForItsMerge(_ words: String) -> String { "\"\(words)\" is off the stack, waiting for its change to merge; it comes back once the change merges" }
     public static func notBroughtForward(_ words: String) -> String { "\"\(words)\" could not be brought forward" }
+    public static let sectionCardChanged = "The card in front is not the version you read that section on; read its sections in the newest card note"
+    public static func sectionNotDrawn(_ words: String) -> String { "The card does not show the section \"\(words)\" now" }
     public static let noCard = "No card is in front"
     public static let noOtherCard = "No other card is on the stack"
     public static let noNewCard = "No card is new"

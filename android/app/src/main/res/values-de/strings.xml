@@ -1731,6 +1731,8 @@
     <string name="commandCardsShowFilesWords">Aufgabe, Protokoll, Tab, Dateien, Bilder, Aufnahmen, Downloads</string>
     <string name="commandCardsShowInfo">Info anzeigen</string>
     <string name="commandCardsShowInfoWords">Aufgabe, Protokoll, Tab, öffnen</string>
+    <string name="commandCardsShowSection">Zu einem Abschnitt dieser Karte gehen</string>
+    <string name="commandCardsShowSectionWords">scrollen, springen, zeigen, Teil, Überschrift, ausklappen, Frage, Abbildung</string>
     <string name="commandCardsShowTimeline">Zeitleiste anzeigen</string>
     <string name="commandCardsShowTimelineWords">Aufgabe, Protokoll, Tab, Zeit, Bahnen, Wartezeiten, Dauer</string>
     <string name="commandCardsSound">Ton der Karte abspielen oder anhalten</string>
@@ -6348,6 +6350,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Zeig zuerst das Protokoll einer Aufgabe, deren Projekt Tags hat</string>
     <string name="refuseTabIsOnComputer">%2$s ist auf %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Dieser Tab wird schon angezeigt</string>
+    <string name="refuseTheCardDoesNotShowSection">Die Karte zeigt diesen Abschnitt gerade nicht</string>
     <string name="refuseThereIsNoOtherTabToGo">Es gibt keinen anderen Tab</string>
     <string name="refuseThereIsOnlyOneProject">Es gibt nur ein Projekt</string>
     <string name="refuseTheseAreTheFirstComputers">Das sind die ersten Computer</string>
@@ -6361,6 +6364,7 @@
     <string name="refuseThisCardHasNoButtons">Diese Karte hat keine Tasten</string>
     <string name="refuseThisCardHasNoChangeLinks">Diese Karte hat keine Änderungslinks</string>
     <string name="refuseThisCardHasNoDoneOrGot">Diese Karte hat kein „Fertig“ oder „Verstanden“</string>
+    <string name="refuseThisCardHasNoSections">Diese Karte hat keine Abschnitte</string>
     <string name="refuseThisCardHasNoSuchChoice">Diese Karte hat keine solche Wahl</string>
     <string name="refuseThisCardHasNoSuchTab">Diese Karte hat keinen solchen Tab</string>
     <string name="refuseThisCardHasNoTabs">Diese Karte hat keine Tabs</string>
@@ -10515,6 +10519,14 @@
     <string name="shellReducedMotionMateText">ist ein einzelnes Standbild. Er zeigt nicht, wann er zuhört oder arbeitet, reagiert nicht, blinzelt nicht und folgt nicht deinem Zeiger.</string>
     <string name="shellReducedMotionWaveformSubject">Die Sprachwelle</string>
     <string name="shellReducedMotionWaveformText">hält still, während du sprichst.</string>
+    <string name="shellSectionFigure">Abbildung</string>
+    <string name="shellSectionFold">Eingeklappter Abschnitt</string>
+    <string name="shellSectionHeading">Überschrift</string>
+    <string name="shellSectionNth">%1$s, %2$s von %3$s</string>
+    <string name="shellSectionQuestion">Frage</string>
+    <string name="shellSectionSearchGroup">Abschnitte</string>
+    <string name="shellSectionSearchHint">Pfeiltasten wählen · Enter springt hin · Esc geht zurück</string>
+    <string name="shellSectionSearchLabel">Abschnitte dieser Karte suchen</string>
     <string name="shellSettingSearchGroup">Einstellungen</string>
     <string name="shellSettingSearchHint">Pfeiltasten wählen · Enter öffnet · Esc geht zurück</string>
     <string name="shellSettingSearchLabel">Einstellungen suchen</string>

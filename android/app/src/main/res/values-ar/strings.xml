@@ -2063,6 +2063,8 @@
     <string name="commandCardsShowFilesWords">مهمة, سجل, علامة تبويب, ملفات, صور, تسجيلات, تنزيلات</string>
     <string name="commandCardsShowInfo">عرض المعلومات</string>
     <string name="commandCardsShowInfoWords">مهمة, سجل, علامة تبويب, فتح</string>
+    <string name="commandCardsShowSection">الانتقال إلى قسم من هذه البطاقة</string>
+    <string name="commandCardsShowSectionWords">تمرير, انتقال, عرض, جزء, عنوان, مطوي, سؤال, شكل</string>
     <string name="commandCardsShowTimeline">عرض الخط الزمني</string>
     <string name="commandCardsShowTimelineWords">مهمة, سجل, علامة تبويب, الوقت, المسارات, الانتظار, المدة</string>
     <string name="commandCardsSound">تشغيل صوت البطاقة أو إيقافه مؤقتًا</string>
@@ -7260,6 +7262,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">اعرض أولًا سجل مهمة لمشروعها وسوم</string>
     <string name="refuseTabIsOnComputer">%2$s على %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">علامة التبويب هذه معروضة بالفعل</string>
+    <string name="refuseTheCardDoesNotShowSection">لا تعرض البطاقة هذا القسم الآن</string>
     <string name="refuseThereIsNoOtherTabToGo">لا توجد علامة تبويب أخرى للانتقال إليها</string>
     <string name="refuseThereIsOnlyOneProject">يوجد مشروع واحد فقط</string>
     <string name="refuseTheseAreTheFirstComputers">هذه الحواسيب الأولى</string>
@@ -7273,6 +7276,7 @@
     <string name="refuseThisCardHasNoButtons">ليس في هذه البطاقة أزرار</string>
     <string name="refuseThisCardHasNoChangeLinks">ليس في هذه البطاقة روابط تغيير</string>
     <string name="refuseThisCardHasNoDoneOrGot">ليس في هذه البطاقة «تم» أو «فهمت»</string>
+    <string name="refuseThisCardHasNoSections">ليس في هذه البطاقة أقسام يمكن الانتقال إليها</string>
     <string name="refuseThisCardHasNoSuchChoice">ليس في هذه البطاقة خيار كهذا</string>
     <string name="refuseThisCardHasNoSuchTab">ليس في هذه البطاقة علامة تبويب كهذه</string>
     <string name="refuseThisCardHasNoTabs">ليس في هذه البطاقة علامات تبويب</string>
@@ -11823,6 +11827,14 @@
     <string name="shellReducedMotionMateText">صورة ثابتة واحدة. لا يُظهر متى يستمع أو يعمل، ولا يتفاعل أو يرمش أو يتبع المؤشر.</string>
     <string name="shellReducedMotionWaveformSubject">موجة الصوت</string>
     <string name="shellReducedMotionWaveformText">تبقى ساكنة أثناء حديثك.</string>
+    <string name="shellSectionFigure">شكل</string>
+    <string name="shellSectionFold">قسم مطوي</string>
+    <string name="shellSectionHeading">عنوان</string>
+    <string name="shellSectionNth">%1$s، %2$s من %3$s</string>
+    <string name="shellSectionQuestion">سؤال</string>
+    <string name="shellSectionSearchGroup">الأقسام</string>
+    <string name="shellSectionSearchHint">مفاتيح الأسهم للاختيار · Enter للانتقال · Escape للرجوع</string>
+    <string name="shellSectionSearchLabel">البحث في أقسام هذه البطاقة</string>
     <string name="shellSettingSearchGroup">الإعدادات</string>
     <string name="shellSettingSearchHint">مفاتيح الأسهم للاختيار · Enter للفتح · Escape للرجوع</string>
     <string name="shellSettingSearchLabel">البحث في الإعدادات</string>

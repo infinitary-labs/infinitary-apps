@@ -60,6 +60,11 @@ export function shownBodyFrame(): HTMLIFrameElement | null {
   const active = document.activeElement;
   if (active instanceof HTMLIFrameElement && entry.contains(active) && controllerOf(active))
     return active;
+  return cardBodyFrame(entry);
+}
+
+/** The frame drawing a shown entry's own body. */
+export function cardBodyFrame(entry: HTMLElement): HTMLIFrameElement | null {
   // A frame kept mounted but unseen, such as the record's page under its Files
   // tab, sits in an inert part and is no body on screen.
   const body = Array.from(

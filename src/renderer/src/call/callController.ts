@@ -442,7 +442,11 @@ async function ranMove(
     ...(live.cardId ? { id: live.cardId } : {}),
     ...(live.card ? { title: live.card } : {}),
   };
-  const run = await runVoiceMove(live.move, named, live.value);
+  const asked = live.section && {
+    section: live.section,
+    ...(live.words ? { words: live.words } : {}),
+  };
+  const run = await runVoiceMove(live.move, named, live.value, asked);
   if (over()) return;
   if (!run.ran) {
     void api
@@ -451,6 +455,7 @@ async function ranMove(
     return;
   }
   const from = run.from ? { from: run.from } : {};
+  const words = run.words ? { words: run.words } : {};
   let answered = false;
   const answer = () => {
     if (answered || over()) return;
@@ -458,7 +463,7 @@ async function ranMove(
     const cardId = cardInFront() ?? null;
     const view = run.view ? { view: run.view, ...(run.column ? { column: run.column } : {}) } : {};
     void api
-      .callMoved(live.callId, live.moveId, { ran: true, cardId, ...from, ...view })
+      .callMoved(live.callId, live.moveId, { ran: true, cardId, ...from, ...view, ...words })
       .catch(() => {});
   };
   const { target, leaves, brings } = run;

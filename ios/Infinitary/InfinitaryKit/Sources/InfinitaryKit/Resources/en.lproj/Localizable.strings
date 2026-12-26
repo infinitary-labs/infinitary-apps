@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "task, record, tab, files, pictures, recordings, downloads";
 "commandCardsShowInfo" = "Show Info";
 "commandCardsShowInfoWords" = "task, record, tab, open";
+"commandCardsShowSection" = "Go to a section in this card";
+"commandCardsShowSectionWords" = "scroll, jump, show, part, heading, fold, question, figure";
 "commandCardsShowTimeline" = "Show Timeline";
 "commandCardsShowTimelineWords" = "task, record, tab, time, lanes, waits, how long";
 "commandCardsSound" = "Play or pause the card's sound";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Show the record of a task whose project has tags first";
 "refuseTabIsOnComputer" = "%2$@ is on %1$@";
 "refuseThatTabIsAlreadyShown" = "That tab is already shown";
+"refuseTheCardDoesNotShowSection" = "The card does not show this section now";
 "refuseThereIsNoOtherTabToGo" = "There is no other tab to go to";
 "refuseThereIsOnlyOneProject" = "There is only one project";
 "refuseTheseAreTheFirstComputers" = "These are the first computers";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "This card has no buttons";
 "refuseThisCardHasNoChangeLinks" = "This card has no change links";
 "refuseThisCardHasNoDoneOrGot" = "This card has no Done or Got it";
+"refuseThisCardHasNoSections" = "This card has no sections to go to";
 "refuseThisCardHasNoSuchChoice" = "This card has no such choice";
 "refuseThisCardHasNoSuchTab" = "This card has no such tab";
 "refuseThisCardHasNoTabs" = "This card has no tabs";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "is one still picture. It does not show when it is listening or working, react, blink or follow your pointer.";
 "shellReducedMotionWaveformSubject" = "The voice waveform";
 "shellReducedMotionWaveformText" = "holds still while you talk.";
+"shellSectionFigure" = "Figure";
+"shellSectionFold" = "Folded section";
+"shellSectionHeading" = "Heading";
+"shellSectionNth" = "%1$@, %2$@ of %3$@";
+"shellSectionQuestion" = "Question";
+"shellSectionSearchGroup" = "Sections";
+"shellSectionSearchHint" = "Arrow keys choose · Enter goes there · Escape goes back";
+"shellSectionSearchLabel" = "Search this card's sections";
 "shellSettingSearchGroup" = "Settings";
 "shellSettingSearchHint" = "Arrow keys choose · Enter opens · Escape goes back";
 "shellSettingSearchLabel" = "Search settings";

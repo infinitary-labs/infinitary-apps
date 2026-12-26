@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "úkol, záznam, záložka, soubory, obrázky, nahrávky, stažené soubory",
   "commandCardsShowInfo": "Zobrazit záložku Info",
   "commandCardsShowInfoWords": "úkol, záznam, záložka, otevřít",
+  "commandCardsShowSection": "Přejít na oddíl této karty",
+  "commandCardsShowSectionWords": "posunout, skočit, zobrazit, část, nadpis, sbalený, otázka, obrázek",
   "commandCardsShowTimeline": "Zobrazit záložku Časová osa",
   "commandCardsShowTimelineWords": "úkol, záznam, záložka, čas, pruhy, čekání, jak dlouho",
   "commandCardsSound": "Přehrát nebo pozastavit zvuk karty",

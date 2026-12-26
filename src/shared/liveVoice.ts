@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CARD_SECTION_KINDS, SECTION_NAME_CHARS } from "./cardSectionName";
 import { shellBrowserSchema } from "./cards";
 import * as m from "./i18n/messages.generated";
 import { GROK_PROVIDER_ID } from "./providers";
@@ -520,13 +521,34 @@ export const callTurnSchema = z.strictObject({
 });
 export type CallTurn = z.infer<typeof callTurnSchema>;
 
+/** The longest phrase a call's voice may ask to light in a section, in characters. */
+export const SECTION_WORDS_CHARS = 300;
+
+/**
+ * A section of a card as a call names it to the window
+ * (docs/live-voice/sections.md): the card and the version the voice read it
+ * on, and the section as `cardSections` names it, so the window moves only
+ * while it still shows that version with that section.
+ */
+export const callSectionSchema = z.strictObject({
+  cardId: z.string().min(1).max(128),
+  /** As `cardVersionOf` writes it; absent for a card with no version. */
+  version: z.string().max(400).optional(),
+  kind: z.enum(CARD_SECTION_KINDS),
+  name: z.string().min(1).max(SECTION_NAME_CHARS),
+  nth: z.number().int().positive(),
+  of: z.number().int().positive(),
+});
+export type CallSection = z.infer<typeof callSectionSchema>;
+
 /**
  * A move the voice made on the card stack, which the window runs as its
  * command and answers on `inf:call:moved` (docs/live-voice.md, "Moving
  * through the cards"). For Go to a card, `cardId` is the card to bring
  * forward, sent only to a window or phone whose connection lists
  * `call-voice-card-ids`, and `card` its exact title, which an older one
- * matches by its title words. Only a window whose connection lists
+ * matches by its title words. For Show a section, `section` names it and
+ * `words` a phrase to light inside it. Only a window whose connection lists
  * `call-voice-moves` hears a move.
  */
 export const callMoveSchema = z.strictObject({
@@ -537,6 +559,8 @@ export const callMoveSchema = z.strictObject({
   value: voiceViewSchema.optional(),
   card: z.string().max(200).optional(),
   cardId: z.string().min(1).max(128).optional(),
+  section: callSectionSchema.optional(),
+  words: z.string().min(1).max(SECTION_WORDS_CHARS).optional(),
 });
 
 /**
@@ -624,6 +648,8 @@ export const callMovedSchema = z.discriminatedUnion("ran", [
     from: z.enum(VOICE_MOVE_PLACES).optional(),
     view: voiceViewSchema.optional(),
     column: voiceViewSchema.optional(),
+    /** Whether the phrase a section was shown with was lit in it, or was not found there. */
+    words: z.enum(["lit", "missing"]).optional(),
   }),
   z.strictObject({ ran: z.literal(false), refusal: z.string().min(1).max(300) }),
 ]);

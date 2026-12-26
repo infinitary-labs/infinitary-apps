@@ -248,6 +248,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | saved reset (a provider's, refills the allowance) | redefinição salva | ChatGPT's saved resets for Codex; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
 | Secrets | Segredos | The Settings section's name. |
 | Secrets approvals (the phone's Settings row) | Aprovações de Segredos | Under This phone. |
+| section (of a card) | seção | A heading, folded section, question or figure of a card, as Go to a section lists them. Feminine. |
 | send back (a change out of a batch) | devolver | "Devolver com um motivo"; the change "volta" to its crewmate. |
 | server (a Discord server) | servidor | Discord's own Brazilian word. |
 | server, address (a custom API's) | servidor, endereço | Said only where English names the person's own server and its address. |

@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "작업, 기록, 탭, 파일, 사진, 녹화, 다운로드";
 "commandCardsShowInfo" = "정보 보기";
 "commandCardsShowInfoWords" = "작업, 기록, 탭, 열기";
+"commandCardsShowSection" = "이 카드의 섹션으로 이동";
+"commandCardsShowSectionWords" = "스크롤, 건너뛰기, 보기, 부분, 제목, 접힌, 질문, 그림";
 "commandCardsShowTimeline" = "타임라인 보기";
 "commandCardsShowTimelineWords" = "작업, 기록, 탭, 시간, 레인, 대기, 걸린 시간";
 "commandCardsSound" = "카드의 소리 재생 또는 일시정지";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "태그가 있는 프로젝트의 작업 기록을 먼저 표시하세요";
 "refuseTabIsOnComputer" = "%2$@은(는) %1$@에 있어요";
 "refuseThatTabIsAlreadyShown" = "그 탭은 이미 표시되어 있어요";
+"refuseTheCardDoesNotShowSection" = "카드에 지금 이 섹션이 표시되지 않아요";
 "refuseThereIsNoOtherTabToGo" = "이동할 다른 탭이 없어요";
 "refuseThereIsOnlyOneProject" = "프로젝트가 하나뿐이에요";
 "refuseTheseAreTheFirstComputers" = "처음 컴퓨터들이에요";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "이 카드에는 버튼이 없어요";
 "refuseThisCardHasNoChangeLinks" = "이 카드에는 변경 링크가 없어요";
 "refuseThisCardHasNoDoneOrGot" = "이 카드에는 완료나 확인이 없어요";
+"refuseThisCardHasNoSections" = "이 카드에는 이동할 섹션이 없어요";
 "refuseThisCardHasNoSuchChoice" = "이 카드에는 그런 선택지가 없어요";
 "refuseThisCardHasNoSuchTab" = "이 카드에는 그런 탭이 없어요";
 "refuseThisCardHasNoTabs" = "이 카드에는 탭이 없어요";
@@ -9206,6 +9210,14 @@
 "shellReducedMotionMateText" = "정지된 그림 한 장이에요. 듣거나 일하는 중임을 보여 주지 않고, 반응하거나 깜빡이거나 포인터를 따라가지 않아요.";
 "shellReducedMotionWaveformSubject" = "음성 파형은";
 "shellReducedMotionWaveformText" = "말하는 동안 멈춰 있어요.";
+"shellSectionFigure" = "그림";
+"shellSectionFold" = "접힌 섹션";
+"shellSectionHeading" = "제목";
+"shellSectionNth" = "%1$@, %3$@개 중 %2$@번째";
+"shellSectionQuestion" = "질문";
+"shellSectionSearchGroup" = "섹션";
+"shellSectionSearchHint" = "화살표 키로 고르기 · Enter로 이동 · Escape로 돌아가기";
+"shellSectionSearchLabel" = "이 카드의 섹션 검색";
 "shellSettingSearchGroup" = "설정";
 "shellSettingSearchHint" = "화살표 키로 고르기 · Enter로 열기 · Escape로 돌아가기";
 "shellSettingSearchLabel" = "설정 검색";

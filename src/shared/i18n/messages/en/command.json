@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "task, record, tab, files, pictures, recordings, downloads",
   "commandCardsShowInfo": "Show Info",
   "commandCardsShowInfoWords": "task, record, tab, open",
+  "commandCardsShowSection": "Go to a section in this card",
+  "commandCardsShowSectionWords": "scroll, jump, show, part, heading, fold, question, figure",
   "commandCardsShowTimeline": "Show Timeline",
   "commandCardsShowTimelineWords": "task, record, tab, time, lanes, waits, how long",
   "commandCardsSound": "Play or pause the card's sound",

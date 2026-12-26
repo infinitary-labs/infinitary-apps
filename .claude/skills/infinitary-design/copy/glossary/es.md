@@ -250,6 +250,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | saved reset (a provider's, refills the allowance) | restablecimiento guardado | ChatGPT's saved resets for Codex; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
 | Secrets | Secretos | |
 | Secrets approvals (the phone's Settings row) | Aprobaciones de Secretos | Under This phone. |
+| section (of a card) | sección | A heading, folded section, question or figure of a card, as Go to a section lists them. Feminine. |
 | send back (a change out of a batch) | devolver | "Devolver con un motivo". |
 | server (a Discord server) | servidor | Discord's own Spanish word. |
 | server, address (a custom API's) | servidor, dirección | Said only where English names the person's own server and its address. |

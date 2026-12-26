@@ -244,6 +244,13 @@ describe("command search's list", () => {
       // INF-6337: the conversation is where a person finds their recent cards.
       { id: "firstmate.reply", label: "Open the conversation", keys: undefined, refusal: null },
       { id: "cards.go-to", label: "Go to a card", keys: undefined, refusal: null },
+      // The approved section plan: Go to a section is found by the card's name too.
+      {
+        id: "cards.show-section",
+        label: "Go to a section in this card",
+        keys: undefined,
+        refusal: null,
+      },
     ]);
   });
 
@@ -282,6 +289,7 @@ describe("command search's list", () => {
       ["browser.card", undefined],
       ["firstmate.reply", undefined],
       ["cards.go-to", undefined],
+      ["cards.show-section", undefined],
     ]);
     expect(commandRows("keyboard", () => null, bindings).map((row) => row.label)).toEqual([
       "Open Keyboard settings",

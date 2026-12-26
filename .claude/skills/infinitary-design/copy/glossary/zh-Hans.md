@@ -256,6 +256,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | saved reset (a provider's, refills the allowance) | 已保存的重置 | ChatGPT's saved resets for Codex, counted with 次; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
 | Secrets (the Settings section) | 机密 | |
 | Secrets approvals (the phone's Settings row) | 机密批准 | Under This phone. |
+| section (of a card) | 部分 | A heading, folded section, question or figure of a card, as Go to a section lists them. |
 | send back (a change out of a batch) | 退回 | |
 | server (a custom API's) | 服务器 | Only for the custom API's server, never for a computer of the person's. |
 | server (a Discord server) | 服务器 | Discord's own word for a community, never a computer of the person's. |

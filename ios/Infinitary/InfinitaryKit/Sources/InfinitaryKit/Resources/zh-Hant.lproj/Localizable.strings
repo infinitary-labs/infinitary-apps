@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "任務, 紀錄, 分頁, 檔案, 圖片, 錄影, 下載";
 "commandCardsShowInfo" = "顯示資訊";
 "commandCardsShowInfoWords" = "任務, 紀錄, 分頁, 開啟";
+"commandCardsShowSection" = "前往這張卡片的某個部分";
+"commandCardsShowSectionWords" = "捲動, 跳至, 顯示, 部分, 標題, 摺疊, 問題, 圖";
 "commandCardsShowTimeline" = "顯示時間軸";
 "commandCardsShowTimelineWords" = "任務, 紀錄, 分頁, 時間, 泳道, 等待, 多久";
 "commandCardsSound" = "播放或暫停卡片的聲音";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "請先顯示一項所在專案有標籤的任務的紀錄";
 "refuseTabIsOnComputer" = "%2$@ 在 %1$@ 上";
 "refuseThatTabIsAlreadyShown" = "那個分頁已經顯示";
+"refuseTheCardDoesNotShowSection" = "卡片現在沒有顯示這個部分";
 "refuseThereIsNoOtherTabToGo" = "沒有其他分頁可以前往";
 "refuseThereIsOnlyOneProject" = "只有一個專案";
 "refuseTheseAreTheFirstComputers" = "這已經是最前面的電腦";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "這張卡片沒有按鈕";
 "refuseThisCardHasNoChangeLinks" = "這張卡片沒有變更連結";
 "refuseThisCardHasNoDoneOrGot" = "這張卡片沒有「完成」或「知道了」";
+"refuseThisCardHasNoSections" = "這張卡片沒有可前往的部分";
 "refuseThisCardHasNoSuchChoice" = "這張卡片沒有這個選項";
 "refuseThisCardHasNoSuchTab" = "這張卡片沒有這個分頁";
 "refuseThisCardHasNoTabs" = "這張卡片沒有分頁";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "是一張靜態圖片。它不會顯示正在聆聽或工作，也不會有反應、眨眼或跟著你的指標移動。";
 "shellReducedMotionWaveformSubject" = "語音波形";
 "shellReducedMotionWaveformText" = "在你說話時保持靜止。";
+"shellSectionFigure" = "圖";
+"shellSectionFold" = "摺疊部分";
+"shellSectionHeading" = "標題";
+"shellSectionNth" = "%1$@，第 %2$@ 個，共 %3$@ 個";
+"shellSectionQuestion" = "問題";
+"shellSectionSearchGroup" = "各部分";
+"shellSectionSearchHint" = "方向鍵選擇 · Enter 前往 · Escape 返回";
+"shellSectionSearchLabel" = "搜尋這張卡片的各部分";
 "shellSettingSearchGroup" = "設定";
 "shellSettingSearchHint" = "方向鍵選擇 · Enter 開啟 · Escape 返回";
 "shellSettingSearchLabel" = "搜尋設定";

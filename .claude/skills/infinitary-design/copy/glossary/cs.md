@@ -293,6 +293,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | saved reset (a provider's, refills the allowance) | uložený reset | ChatGPT's saved resets for Codex; one is "uplatněn", by Infinitary only when the person chooses it, through Codex. |
 | Secrets | Tajné údaje | One of them is "tajný údaj", masculine. |
 | Secrets approvals (the phone's Settings row) | Schvalování tajných údajů | Under This phone. |
+| section (of a card) | oddíl | A heading, folded section, question or figure of a card, as Go to a section lists them. Masculine. |
 | send back (a change out of a batch) | vrátit | "Vrátit s odůvodněním"; the change "se vrací" to its crewmate. |
 | server (a Discord server) | server | Masculine, „na serveru“. |
 | Set by your organization (Settings → General) | Nastaveno vaší organizací | |

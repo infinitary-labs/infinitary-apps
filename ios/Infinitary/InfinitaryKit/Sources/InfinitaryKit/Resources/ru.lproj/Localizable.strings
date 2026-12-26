@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "задача, журнал, вкладка, файлы, изображения, записи, загрузки";
 "commandCardsShowInfo" = "Показать вкладку «Сведения»";
 "commandCardsShowInfoWords" = "задача, журнал, вкладка, открыть";
+"commandCardsShowSection" = "Перейти к разделу этой карточки";
+"commandCardsShowSectionWords" = "прокрутить, перейти, показать, часть, заголовок, свёрнутый, вопрос, рисунок";
 "commandCardsShowTimeline" = "Показать хронологию";
 "commandCardsShowTimelineWords" = "задача, журнал, вкладка, время, дорожки, ожидания, длительность";
 "commandCardsSound" = "Воспроизвести или приостановить звук карточки";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Сначала покажите журнал задачи, в проекте которой есть метки";
 "refuseTabIsOnComputer" = "Раздел «%2$@» есть только на компьютере %1$@";
 "refuseThatTabIsAlreadyShown" = "Эта вкладка уже показана";
+"refuseTheCardDoesNotShowSection" = "Карточка сейчас не показывает этот раздел";
 "refuseThereIsNoOtherTabToGo" = "Нет другой вкладки для перехода";
 "refuseThereIsOnlyOneProject" = "Есть только один проект";
 "refuseTheseAreTheFirstComputers" = "Это первые компьютеры";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "В этой карточке нет кнопок";
 "refuseThisCardHasNoChangeLinks" = "В этой карточке нет ссылок на изменения";
 "refuseThisCardHasNoDoneOrGot" = "В этой карточке нет кнопок «Готово» или «Понятно»";
+"refuseThisCardHasNoSections" = "В этой карточке нет разделов, к которым можно перейти";
 "refuseThisCardHasNoSuchChoice" = "В этой карточке нет такого варианта";
 "refuseThisCardHasNoSuchTab" = "В этой карточке нет такой вкладки";
 "refuseThisCardHasNoTabs" = "В этой карточке нет вкладок";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "— одно неподвижное изображение. Он не показывает, что слушает или работает, не реагирует, не моргает и не следит за указателем.";
 "shellReducedMotionWaveformSubject" = "Волна голоса";
 "shellReducedMotionWaveformText" = "остаётся неподвижной, пока вы говорите.";
+"shellSectionFigure" = "Рисунок";
+"shellSectionFold" = "Сворачиваемый раздел";
+"shellSectionHeading" = "Заголовок";
+"shellSectionNth" = "%1$@, %2$@ из %3$@";
+"shellSectionQuestion" = "Вопрос";
+"shellSectionSearchGroup" = "Разделы";
+"shellSectionSearchHint" = "Стрелки — выбор · Enter — перейти · Escape — назад";
+"shellSectionSearchLabel" = "Поиск разделов этой карточки";
 "shellSettingSearchGroup" = "Настройки";
 "shellSettingSearchHint" = "Стрелки — выбор · Enter — открыть · Escape — назад";
 "shellSettingSearchLabel" = "Поиск настроек";

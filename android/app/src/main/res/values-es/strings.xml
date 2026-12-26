@@ -1814,6 +1814,8 @@
     <string name="commandCardsShowFilesWords">tarea, registro, pestaña, archivos, imágenes, grabaciones, descargas</string>
     <string name="commandCardsShowInfo">Mostrar información</string>
     <string name="commandCardsShowInfoWords">tarea, registro, pestaña, abrir</string>
+    <string name="commandCardsShowSection">Ir a una sección de esta tarjeta</string>
+    <string name="commandCardsShowSectionWords">desplazar, saltar, mostrar, parte, encabezado, plegada, pregunta, figura</string>
     <string name="commandCardsShowTimeline">Mostrar cronología</string>
     <string name="commandCardsShowTimelineWords">tarea, registro, pestaña, tiempo, carriles, esperas, duración</string>
     <string name="commandCardsSound">Reproducir o pausar el sonido de la tarjeta</string>
@@ -6576,6 +6578,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Primero muestra el registro de una tarea cuyo proyecto tenga etiquetas</string>
     <string name="refuseTabIsOnComputer">%2$s está en %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Esa pestaña ya se muestra</string>
+    <string name="refuseTheCardDoesNotShowSection">La tarjeta no muestra esta sección ahora</string>
     <string name="refuseThereIsNoOtherTabToGo">No hay otra pestaña a la que ir</string>
     <string name="refuseThereIsOnlyOneProject">Solo hay un proyecto</string>
     <string name="refuseTheseAreTheFirstComputers">Estas son las primeras computadoras</string>
@@ -6589,6 +6592,7 @@
     <string name="refuseThisCardHasNoButtons">Esta tarjeta no tiene botones</string>
     <string name="refuseThisCardHasNoChangeLinks">Esta tarjeta no tiene enlaces de cambios</string>
     <string name="refuseThisCardHasNoDoneOrGot">Esta tarjeta no tiene Hecho ni Entendido</string>
+    <string name="refuseThisCardHasNoSections">Esta tarjeta no tiene secciones a las que ir</string>
     <string name="refuseThisCardHasNoSuchChoice">Esta tarjeta no tiene esa opción</string>
     <string name="refuseThisCardHasNoSuchTab">Esta tarjeta no tiene esa pestaña</string>
     <string name="refuseThisCardHasNoTabs">Esta tarjeta no tiene pestañas</string>
@@ -10842,6 +10846,14 @@
     <string name="shellReducedMotionMateText">es una sola imagen fija. No muestra cuándo escucha o trabaja, ni reacciona, parpadea o sigue tu puntero.</string>
     <string name="shellReducedMotionWaveformSubject">La onda de voz</string>
     <string name="shellReducedMotionWaveformText">se queda quieta mientras hablas.</string>
+    <string name="shellSectionFigure">Figura</string>
+    <string name="shellSectionFold">Sección plegada</string>
+    <string name="shellSectionHeading">Encabezado</string>
+    <string name="shellSectionNth">%1$s, %2$s de %3$s</string>
+    <string name="shellSectionQuestion">Pregunta</string>
+    <string name="shellSectionSearchGroup">Secciones</string>
+    <string name="shellSectionSearchHint">Las flechas eligen · Enter va allí · Escape vuelve</string>
+    <string name="shellSectionSearchLabel">Buscar las secciones de esta tarjeta</string>
     <string name="shellSettingSearchGroup">Configuración</string>
     <string name="shellSettingSearchHint">Las flechas eligen · Enter abre · Escape vuelve</string>
     <string name="shellSettingSearchLabel">Buscar en Configuración</string>

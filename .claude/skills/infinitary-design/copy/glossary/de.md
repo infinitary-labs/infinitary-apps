@@ -254,6 +254,7 @@ The plural forms are "one" and "other"; menu items that open a dialog end in a s
 | saved reset (a provider's, refills the allowance) | gespeicherter Reset | ChatGPT's saved resets for Codex; one is „eingelöst“ (einlösen), by Infinitary only when the person chooses it, through Codex. |
 | Secrets | Geheimnisse | As GitHub's German docs name secrets. |
 | Secrets approvals (the phone's Settings row) | Geheimnisfreigaben | Under This phone. |
+| section (of a card) | Abschnitt | A heading, folded section, question or figure of a card, as Go to a section lists them. Masculine. |
 | send back (a change out of a batch) | zurückschicken | "Mit Begründung zurückschicken"; the change "geht zurück" to its crewmate. |
 | server (a Discord server) | Server | Masculine, plural „Server“; Discord's own German word. |
 | Set by your organization (Settings → General) | Von deiner Organisation festgelegt |  |

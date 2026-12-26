@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "card-sections",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Go straight to a section of a card",
+      "body": "On a call from your computer, ask to see part of the card in front, such as its storage format, and your first mate brings that heading, folded part, question or figure to the top, opens it when it is folded, and marks the words you name. It now hears the whole card, up to 16,000 characters, so it can answer from any part. By hand, open command search and choose Go to a section in this card to pick one by name.",
+      "noPicture": "PENDING",
+      "docsSite": ["the-first-mate", "keyboard"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

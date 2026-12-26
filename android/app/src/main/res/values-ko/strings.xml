@@ -1648,6 +1648,8 @@
     <string name="commandCardsShowFilesWords">작업, 기록, 탭, 파일, 사진, 녹화, 다운로드</string>
     <string name="commandCardsShowInfo">정보 보기</string>
     <string name="commandCardsShowInfoWords">작업, 기록, 탭, 열기</string>
+    <string name="commandCardsShowSection">이 카드의 섹션으로 이동</string>
+    <string name="commandCardsShowSectionWords">스크롤, 건너뛰기, 보기, 부분, 제목, 접힌, 질문, 그림</string>
     <string name="commandCardsShowTimeline">타임라인 보기</string>
     <string name="commandCardsShowTimelineWords">작업, 기록, 탭, 시간, 레인, 대기, 걸린 시간</string>
     <string name="commandCardsSound">카드의 소리 재생 또는 일시정지</string>
@@ -6120,6 +6122,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">태그가 있는 프로젝트의 작업 기록을 먼저 표시하세요</string>
     <string name="refuseTabIsOnComputer">%2$s은(는) %1$s에 있어요</string>
     <string name="refuseThatTabIsAlreadyShown">그 탭은 이미 표시되어 있어요</string>
+    <string name="refuseTheCardDoesNotShowSection">카드에 지금 이 섹션이 표시되지 않아요</string>
     <string name="refuseThereIsNoOtherTabToGo">이동할 다른 탭이 없어요</string>
     <string name="refuseThereIsOnlyOneProject">프로젝트가 하나뿐이에요</string>
     <string name="refuseTheseAreTheFirstComputers">처음 컴퓨터들이에요</string>
@@ -6133,6 +6136,7 @@
     <string name="refuseThisCardHasNoButtons">이 카드에는 버튼이 없어요</string>
     <string name="refuseThisCardHasNoChangeLinks">이 카드에는 변경 링크가 없어요</string>
     <string name="refuseThisCardHasNoDoneOrGot">이 카드에는 완료나 확인이 없어요</string>
+    <string name="refuseThisCardHasNoSections">이 카드에는 이동할 섹션이 없어요</string>
     <string name="refuseThisCardHasNoSuchChoice">이 카드에는 그런 선택지가 없어요</string>
     <string name="refuseThisCardHasNoSuchTab">이 카드에는 그런 탭이 없어요</string>
     <string name="refuseThisCardHasNoTabs">이 카드에는 탭이 없어요</string>
@@ -10188,6 +10192,14 @@
     <string name="shellReducedMotionMateText">정지된 그림 한 장이에요. 듣거나 일하는 중임을 보여 주지 않고, 반응하거나 깜빡이거나 포인터를 따라가지 않아요.</string>
     <string name="shellReducedMotionWaveformSubject">음성 파형은</string>
     <string name="shellReducedMotionWaveformText">말하는 동안 멈춰 있어요.</string>
+    <string name="shellSectionFigure">그림</string>
+    <string name="shellSectionFold">접힌 섹션</string>
+    <string name="shellSectionHeading">제목</string>
+    <string name="shellSectionNth">%1$s, %3$s개 중 %2$s번째</string>
+    <string name="shellSectionQuestion">질문</string>
+    <string name="shellSectionSearchGroup">섹션</string>
+    <string name="shellSectionSearchHint">화살표 키로 고르기 · Enter로 이동 · Escape로 돌아가기</string>
+    <string name="shellSectionSearchLabel">이 카드의 섹션 검색</string>
     <string name="shellSettingSearchGroup">설정</string>
     <string name="shellSettingSearchHint">화살표 키로 고르기 · Enter로 열기 · Escape로 돌아가기</string>
     <string name="shellSettingSearchLabel">설정 검색</string>

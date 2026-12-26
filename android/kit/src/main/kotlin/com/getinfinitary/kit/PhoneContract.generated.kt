@@ -228,6 +228,8 @@ enum class PhoneRequest(val raw: String) {
 
 /** What the phone answers a call's voice when a move moves nothing, served to the voice and so in English (src/shared/voiceMoves.ts). */
 object PhoneVoiceMoveRefusal {
+    const val sayWhichSection = "Name the section by its handle from the card note"
+    const val noSectionsHere = "The card overlay shows no section; the card's window does"
     const val scrollsNoFurther = "The card scrolls no further that way"
     const val nothingPutAside = "No card is put aside"
     const val sayWhichCard = "Say which card to show"
@@ -235,6 +237,8 @@ object PhoneVoiceMoveRefusal {
     fun waitsOnItsAuthor(words: String): String = "\"${words}\" is off the stack, waiting on its author; it comes back once its author answers"
     fun waitsForItsMerge(words: String): String = "\"${words}\" is off the stack, waiting for its change to merge; it comes back once the change merges"
     fun notBroughtForward(words: String): String = "\"${words}\" could not be brought forward"
+    const val sectionCardChanged = "The card in front is not the version you read that section on; read its sections in the newest card note"
+    fun sectionNotDrawn(words: String): String = "The card does not show the section \"${words}\" now"
     const val noCard = "No card is in front"
     const val noOtherCard = "No other card is on the stack"
     const val noNewCard = "No card is new"

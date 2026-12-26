@@ -1814,6 +1814,8 @@
     <string name="commandCardsShowFilesWords">tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements</string>
     <string name="commandCardsShowInfo">Afficher Infos</string>
     <string name="commandCardsShowInfoWords">tâche, fiche, onglet, ouvrir</string>
+    <string name="commandCardsShowSection">Aller à une section de cette carte</string>
+    <string name="commandCardsShowSectionWords">défiler, atteindre, afficher, partie, titre, replié, question, figure</string>
     <string name="commandCardsShowTimeline">Afficher la chronologie</string>
     <string name="commandCardsShowTimelineWords">tâche, fiche, onglet, temps, couloirs, attentes, durée</string>
     <string name="commandCardsSound">Lire ou mettre en pause le son de la carte</string>
@@ -6576,6 +6578,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Affichez d’abord la fiche d’une tâche dont le projet a des étiquettes</string>
     <string name="refuseTabIsOnComputer">%2$s est sur %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Cet onglet est déjà affiché</string>
+    <string name="refuseTheCardDoesNotShowSection">La carte n’affiche pas cette section pour le moment</string>
     <string name="refuseThereIsNoOtherTabToGo">Il n’y a pas d’autre onglet où aller</string>
     <string name="refuseThereIsOnlyOneProject">Il n’y a qu’un seul projet</string>
     <string name="refuseTheseAreTheFirstComputers">Ce sont les premiers ordinateurs</string>
@@ -6589,6 +6592,7 @@
     <string name="refuseThisCardHasNoButtons">Cette carte n’a pas de boutons</string>
     <string name="refuseThisCardHasNoChangeLinks">Cette carte n’a pas de liens de modification</string>
     <string name="refuseThisCardHasNoDoneOrGot">Cette carte n’a ni Terminé ni Compris</string>
+    <string name="refuseThisCardHasNoSections">Cette carte n’a aucune section où aller</string>
     <string name="refuseThisCardHasNoSuchChoice">Cette carte n’a pas ce choix</string>
     <string name="refuseThisCardHasNoSuchTab">Cette carte n’a pas cet onglet</string>
     <string name="refuseThisCardHasNoTabs">Cette carte n’a pas d’onglets</string>
@@ -10842,6 +10846,14 @@
     <string name="shellReducedMotionMateText">est une image fixe. Il ne montre pas quand il écoute ou travaille, et ne réagit pas, ne cligne pas des yeux ni ne suit votre pointeur.</string>
     <string name="shellReducedMotionWaveformSubject">L’onde vocale</string>
     <string name="shellReducedMotionWaveformText">reste immobile pendant que vous parlez.</string>
+    <string name="shellSectionFigure">Figure</string>
+    <string name="shellSectionFold">Section repliée</string>
+    <string name="shellSectionHeading">Titre</string>
+    <string name="shellSectionNth">%1$s, %2$s sur %3$s</string>
+    <string name="shellSectionQuestion">Question</string>
+    <string name="shellSectionSearchGroup">Sections</string>
+    <string name="shellSectionSearchHint">Flèches pour choisir · Enter pour y aller · Esc pour revenir</string>
+    <string name="shellSectionSearchLabel">Rechercher les sections de cette carte</string>
     <string name="shellSettingSearchGroup">Réglages</string>
     <string name="shellSettingSearchHint">Flèches pour choisir · Enter pour ouvrir · Esc pour revenir</string>
     <string name="shellSettingSearchLabel">Rechercher dans les Réglages</string>

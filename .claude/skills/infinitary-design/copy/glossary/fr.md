@@ -252,6 +252,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | Save secret / Don't save (an ask for a secret) | Enregistrer le secret / Ne pas enregistrer | The ask card's buttons; never the word for keep. |
 | saved reset (a provider's, refills the allowance) | réinitialisation enregistrée | ChatGPT's saved resets for Codex; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
 | Secrets approvals (the phone's Settings row) | Approbations des secrets | Under This phone. |
+| section (of a card) | section | A heading, folded section, question or figure of a card, as Go to a section lists them. Feminine. |
 | send back (a change out of a batch) | renvoyer | "Renvoyer avec un motif". |
 | server (a Discord server) | serveur | Discord's own French word; its channels are « salons ». |
 | server, address (a custom API's) | serveur, adresse | Said only where English names the person's own server and its address. |

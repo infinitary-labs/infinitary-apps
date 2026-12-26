@@ -1667,6 +1667,20 @@ export const KEYBOARD_COMMANDS = {
     risk: "navigate",
     keys: [],
   },
+  // Chosen by name, with no default key, as Go to a card is; a call's voice names the section instead (`runVoiceMove`).
+  "cards.show-section": {
+    get label() {
+      return m.commandCardsShowSection();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsShowSectionWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+  },
   // Chosen by name, with no default key, as Go to a card is.
   "settings.find": {
     get label() {

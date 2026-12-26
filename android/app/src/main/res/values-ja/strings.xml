@@ -1648,6 +1648,8 @@
     <string name="commandCardsShowFilesWords">タスク, 記録, タブ, ファイル, 画像, 録画, ダウンロード</string>
     <string name="commandCardsShowInfo">情報を表示</string>
     <string name="commandCardsShowInfoWords">タスク, 記録, タブ, 開く</string>
+    <string name="commandCardsShowSection">このカードのセクションに移動</string>
+    <string name="commandCardsShowSectionWords">スクロール, ジャンプ, 表示, 部分, 見出し, 折りたたみ, 質問, 図</string>
     <string name="commandCardsShowTimeline">タイムラインを表示</string>
     <string name="commandCardsShowTimelineWords">タスク, 記録, タブ, 時間, レーン, 待ち, 所要時間</string>
     <string name="commandCardsSound">カードのサウンドを再生または一時停止</string>
@@ -6120,6 +6122,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">先にタグのあるプロジェクトのタスクの記録を表示してください</string>
     <string name="refuseTabIsOnComputer">%2$s は %1$s にあります</string>
     <string name="refuseThatTabIsAlreadyShown">そのタブはすでに表示されています</string>
+    <string name="refuseTheCardDoesNotShowSection">カードは今このセクションを表示していません</string>
     <string name="refuseThereIsNoOtherTabToGo">移動できる他のタブがありません</string>
     <string name="refuseThereIsOnlyOneProject">プロジェクトは1つだけです</string>
     <string name="refuseTheseAreTheFirstComputers">最初のコンピューターを表示しています</string>
@@ -6133,6 +6136,7 @@
     <string name="refuseThisCardHasNoButtons">このカードにはボタンがありません</string>
     <string name="refuseThisCardHasNoChangeLinks">このカードには変更箇所へのリンクがありません</string>
     <string name="refuseThisCardHasNoDoneOrGot">このカードには「完了」も「了解」もありません</string>
+    <string name="refuseThisCardHasNoSections">このカードには移動できるセクションがありません</string>
     <string name="refuseThisCardHasNoSuchChoice">このカードにその選択肢はありません</string>
     <string name="refuseThisCardHasNoSuchTab">このカードにそのタブはありません</string>
     <string name="refuseThisCardHasNoTabs">このカードにはタブがありません</string>
@@ -10188,6 +10192,14 @@
     <string name="shellReducedMotionMateText">は1枚の静止画になります。聞いているときや作業中であることを示さず、反応したり、まばたきしたり、ポインタを追ったりしません。</string>
     <string name="shellReducedMotionWaveformSubject">音声の波形</string>
     <string name="shellReducedMotionWaveformText">は話している間も静止します。</string>
+    <string name="shellSectionFigure">図</string>
+    <string name="shellSectionFold">折りたたみセクション</string>
+    <string name="shellSectionHeading">見出し</string>
+    <string name="shellSectionNth">%1$s、%3$s 件中 %2$s 件目</string>
+    <string name="shellSectionQuestion">質問</string>
+    <string name="shellSectionSearchGroup">セクション</string>
+    <string name="shellSectionSearchHint">矢印キーで選択 · Enter で移動 · Escape で戻る</string>
+    <string name="shellSectionSearchLabel">このカードのセクションを検索</string>
     <string name="shellSettingSearchGroup">設定</string>
     <string name="shellSettingSearchHint">矢印キーで選択 · Enter で開く · Escape で戻る</string>
     <string name="shellSettingSearchLabel">設定を検索</string>

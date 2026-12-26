@@ -387,8 +387,8 @@ function searchField(): HTMLElement | null {
 }
 
 /**
- * Opens command search: on every row, or on open cards or Settings' rows
- * alone (`only`), its field starting with `words`, such as those typed into
+ * Opens command search: on every row, or on open cards, the shown card's
+ * sections or Settings' rows alone (`only`), its field starting with `words`, such as those typed into
  * Settings' own search field.
  */
 export function openCommandSearch(only: CommandSearchOnly = null, words = ""): void {
@@ -489,6 +489,7 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   "project-focus.clear": () => projectFocus.pick(null),
   "first-mates.open": () => useShellStore.setState({ firstMatesOpen: true }),
   "cards.go-to": () => openCommandSearch("cards"),
+  "cards.show-section": () => openCommandSearch("sections"),
   "settings.find": () => openCommandSearch("settings"),
   "cards.previous": () => onShownCard((stage) => stage.page(-1), true),
   "cards.next": () => onShownCard((stage) => stage.page(1), true),

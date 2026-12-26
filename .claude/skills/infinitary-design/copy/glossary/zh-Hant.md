@@ -260,6 +260,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | schedule (an automation's) | 排程 | As in 依排程. |
 | Secrets | 機密 | The Settings tab; 密鑰 and 秘密 are avoided. |
 | Secrets approvals (the phone's Settings row) | 機密核准 | Under This phone. |
+| section (of a card) | 部分 | A heading, folded section, question or figure of a card, as Go to a section lists them. |
 | send back (a change out of a batch) | 退回 | |
 | server (a custom API's) | 伺服器 | Taiwan's word; 服務器 is mainland. |
 | server (a Discord server) | 伺服器 | Discord's own word for a community, never a computer of the person's. |

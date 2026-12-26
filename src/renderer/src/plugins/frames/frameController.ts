@@ -1,4 +1,5 @@
 import { cardDataName } from "@shared/cardPictures";
+import { type CardSection, sectionKey } from "@shared/cardSectionName";
 import {
   CARD_QUESTIONS_MAX_BYTES,
   type CardAnswer,
@@ -437,6 +438,13 @@ function widthMessage(width: CardWidth, maximized: Maximized | undefined): HostM
 
 const hostUpdates = new Set<(controller: FrameController) => void>();
 
+/** Where a section of a frame's page sits, and its words as offsets into the last `findRead`. */
+export type FrameSection = {
+  top: number;
+  height: number;
+  words?: { start: number; end: number };
+};
+
 /**
  * Hears each time the host updates a document's words in place - its markup,
  * its view state or data it reads - so what reads those words (Find in this
@@ -541,6 +549,8 @@ export class FrameController {
     mark?: (box: { top: number; height: number } | undefined) => void;
     markId?: number;
   };
+  private sectionSeq = 0;
+  private sectioning?: { seq: number; resolve: (where: FrameSection | undefined) => void };
   private collectSeq = 0;
   private questionSeq = 0;
   private questioning?: { seq: number; resolve: (where: FrameQuestioned | undefined) => void };
@@ -862,6 +872,21 @@ export class FrameController {
           );
         return;
       }
+      case "section-found": {
+        if (message.document !== this.documentId || this.sectioning?.seq !== message.seq) return;
+        this.sectioning.resolve(
+          message.top !== undefined && message.height !== undefined
+            ? {
+                top: message.top,
+                height: message.height,
+                ...(message.start !== undefined && message.end !== undefined
+                  ? { words: { start: message.start, end: message.end } }
+                  : {}),
+              }
+            : undefined,
+        );
+        return;
+      }
       case "questioned": {
         if (message.document !== this.documentId) return;
         const where: FrameQuestioned =
@@ -1124,14 +1149,48 @@ export class FrameController {
   }
 
   /**
+   * Opens a section of the page with every fold holding it, and says where it
+   * sits (docs/live-voice/sections.md); undefined when the page draws no such
+   * section or does not answer. `read` is the `findRead` its words are
+   * counted in, 0 for none.
+   */
+  findSection(section: CardSection, read: number): Promise<FrameSection | undefined> {
+    if (this.disposed || !this.ready || !this.documentId) return Promise.resolve(undefined);
+    this.sectioning?.resolve(undefined);
+    const seq = ++this.sectionSeq;
+    return new Promise((resolve) => {
+      const finish = (where: FrameSection | undefined) => {
+        globalThis.clearTimeout(timer);
+        if (this.sectioning?.seq === seq) this.sectioning = undefined;
+        resolve(where);
+      };
+      const timer = globalThis.setTimeout(() => finish(undefined), FRAME_COLLECT_TIMEOUT_MS);
+      this.sectioning = { seq, resolve: finish };
+      this.port.post({
+        fm: V,
+        type: "find-section",
+        document: this.documentId!,
+        seq,
+        read,
+        kind: section.kind,
+        key: sectionKey(section.name),
+        nth: section.nth,
+        of: section.of,
+      });
+    });
+  }
+
+  /**
    * Draws the matches of the read numbered `seq` - offsets into its words -
    * with `current` lit and its folded section open, and answers with the
-   * current match's box in the document. No spans clears every match.
+   * current match's box in the document. No spans clears every match, and
+   * `once` has the next key pressed in the page clear them.
    */
   findMark(
     seq: number,
     spans: [number, number][],
     current: number,
+    once = false,
   ): Promise<{ top: number; height: number } | undefined> {
     if (this.disposed || !this.ready || !this.documentId) return Promise.resolve(undefined);
     if (spans.length > 0 && this.finding?.seq !== seq) return Promise.resolve(undefined);
@@ -1155,6 +1214,7 @@ export class FrameController {
         mark: markId,
         spans,
         current,
+        ...(once ? { once } : {}),
       });
     });
   }
@@ -1336,6 +1396,7 @@ export class FrameController {
     }
     this.revealing?.resolve(undefined);
     this.questioning?.resolve(undefined);
+    this.sectioning?.resolve(undefined);
     for (const resolve of this.collecting.values()) resolve(undefined);
     this.collecting.clear();
     for (const heard of this.hearing.values()) heard();

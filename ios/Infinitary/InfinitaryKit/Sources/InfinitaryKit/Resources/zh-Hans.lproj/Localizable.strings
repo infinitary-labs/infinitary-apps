@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "任务, 记录, 标签页, 文件, 图片, 录屏, 下载";
 "commandCardsShowInfo" = "显示信息";
 "commandCardsShowInfoWords" = "任务, 记录, 标签页, 打开";
+"commandCardsShowSection" = "前往此卡片的某个部分";
+"commandCardsShowSectionWords" = "滚动, 跳转, 显示, 部分, 标题, 折叠, 问题, 图";
 "commandCardsShowTimeline" = "显示时间线";
 "commandCardsShowTimelineWords" = "任务, 记录, 标签页, 时间, 泳道, 等待, 多久";
 "commandCardsSound" = "播放或暂停卡片的声音";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "请先显示一个所在项目有标签的任务的记录";
 "refuseTabIsOnComputer" = "%2$@ 在 %1$@ 上";
 "refuseThatTabIsAlreadyShown" = "该标签页已在显示";
+"refuseTheCardDoesNotShowSection" = "卡片现在没有显示这一部分";
 "refuseThereIsNoOtherTabToGo" = "没有其他标签页可前往";
 "refuseThereIsOnlyOneProject" = "只有一个项目";
 "refuseTheseAreTheFirstComputers" = "这已是第一组电脑";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "这张卡片没有按钮";
 "refuseThisCardHasNoChangeLinks" = "这张卡片没有改动链接";
 "refuseThisCardHasNoDoneOrGot" = "这张卡片没有“完成”或“知道了”";
+"refuseThisCardHasNoSections" = "这张卡片没有可前往的部分";
 "refuseThisCardHasNoSuchChoice" = "这张卡片没有这个选项";
 "refuseThisCardHasNoSuchTab" = "这张卡片没有这个标签页";
 "refuseThisCardHasNoTabs" = "这张卡片没有标签页";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "是一张静止的图片。它不会显示自己何时在聆听或工作，也不会做出反应、眨眼或跟随你的指针。";
 "shellReducedMotionWaveformSubject" = "语音波形";
 "shellReducedMotionWaveformText" = "在你说话时保持静止。";
+"shellSectionFigure" = "图";
+"shellSectionFold" = "折叠部分";
+"shellSectionHeading" = "标题";
+"shellSectionNth" = "%1$@，第 %2$@ 个，共 %3$@ 个";
+"shellSectionQuestion" = "问题";
+"shellSectionSearchGroup" = "各部分";
+"shellSectionSearchHint" = "方向键选择 · Enter 前往 · Escape 返回";
+"shellSectionSearchLabel" = "搜索此卡片的各部分";
 "shellSettingSearchGroup" = "设置";
 "shellSettingSearchHint" = "方向键选择 · Enter 打开 · Escape 返回";
 "shellSettingSearchLabel" = "搜索设置";

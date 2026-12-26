@@ -1897,6 +1897,8 @@
     <string name="commandCardsShowFilesWords">úkol, záznam, záložka, soubory, obrázky, nahrávky, stažené soubory</string>
     <string name="commandCardsShowInfo">Zobrazit záložku Info</string>
     <string name="commandCardsShowInfoWords">úkol, záznam, záložka, otevřít</string>
+    <string name="commandCardsShowSection">Přejít na oddíl této karty</string>
+    <string name="commandCardsShowSectionWords">posunout, skočit, zobrazit, část, nadpis, sbalený, otázka, obrázek</string>
     <string name="commandCardsShowTimeline">Zobrazit záložku Časová osa</string>
     <string name="commandCardsShowTimelineWords">úkol, záznam, záložka, čas, pruhy, čekání, jak dlouho</string>
     <string name="commandCardsSound">Přehrát nebo pozastavit zvuk karty</string>
@@ -6804,6 +6806,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Nejdřív zobrazte záznam úkolu, jehož projekt má štítky</string>
     <string name="refuseTabIsOnComputer">%2$s je na počítači %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Tato záložka už je zobrazená</string>
+    <string name="refuseTheCardDoesNotShowSection">Karta teď tento oddíl nezobrazuje</string>
     <string name="refuseThereIsNoOtherTabToGo">Není jiná záložka, na kterou přejít</string>
     <string name="refuseThereIsOnlyOneProject">Je tu jen jeden projekt</string>
     <string name="refuseTheseAreTheFirstComputers">Toto jsou první počítače</string>
@@ -6817,6 +6820,7 @@
     <string name="refuseThisCardHasNoButtons">Tato karta nemá tlačítka</string>
     <string name="refuseThisCardHasNoChangeLinks">Tato karta nemá odkazy na změny</string>
     <string name="refuseThisCardHasNoDoneOrGot">Tato karta nemá „Hotovo“ ani „Rozumím“</string>
+    <string name="refuseThisCardHasNoSections">Tato karta nemá oddíly, na které by šlo přejít</string>
     <string name="refuseThisCardHasNoSuchChoice">Tato karta takovou volbu nemá</string>
     <string name="refuseThisCardHasNoSuchTab">Tato karta takovou záložku nemá</string>
     <string name="refuseThisCardHasNoTabs">Tato karta nemá záložky</string>
@@ -11169,6 +11173,14 @@
     <string name="shellReducedMotionMateText">je jeden nehybný obrázek. Neukazuje, kdy poslouchá nebo pracuje, nereaguje, nemrká ani nesleduje váš ukazatel.</string>
     <string name="shellReducedMotionWaveformSubject">Křivka hlasu</string>
     <string name="shellReducedMotionWaveformText">zůstává nehybná, když mluvíte.</string>
+    <string name="shellSectionFigure">Obrázek</string>
+    <string name="shellSectionFold">Sbalitelný oddíl</string>
+    <string name="shellSectionHeading">Nadpis</string>
+    <string name="shellSectionNth">%1$s, %2$s z %3$s</string>
+    <string name="shellSectionQuestion">Otázka</string>
+    <string name="shellSectionSearchGroup">Oddíly</string>
+    <string name="shellSectionSearchHint">Šipky vybírají · Enter tam přejde · Escape vrátí zpět</string>
+    <string name="shellSectionSearchLabel">Hledat v oddílech této karty</string>
     <string name="shellSettingSearchGroup">Nastavení</string>
     <string name="shellSettingSearchHint">Šipky vybírají · Enter otevře · Escape vrátí zpět</string>
     <string name="shellSettingSearchLabel">Hledat v Nastavení</string>

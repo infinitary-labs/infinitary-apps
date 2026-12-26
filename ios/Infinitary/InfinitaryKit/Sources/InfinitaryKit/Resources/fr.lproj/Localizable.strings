@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements";
 "commandCardsShowInfo" = "Afficher Infos";
 "commandCardsShowInfoWords" = "tâche, fiche, onglet, ouvrir";
+"commandCardsShowSection" = "Aller à une section de cette carte";
+"commandCardsShowSectionWords" = "défiler, atteindre, afficher, partie, titre, replié, question, figure";
 "commandCardsShowTimeline" = "Afficher la chronologie";
 "commandCardsShowTimelineWords" = "tâche, fiche, onglet, temps, couloirs, attentes, durée";
 "commandCardsSound" = "Lire ou mettre en pause le son de la carte";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Affichez d’abord la fiche d’une tâche dont le projet a des étiquettes";
 "refuseTabIsOnComputer" = "%2$@ est sur %1$@";
 "refuseThatTabIsAlreadyShown" = "Cet onglet est déjà affiché";
+"refuseTheCardDoesNotShowSection" = "La carte n’affiche pas cette section pour le moment";
 "refuseThereIsNoOtherTabToGo" = "Il n’y a pas d’autre onglet où aller";
 "refuseThereIsOnlyOneProject" = "Il n’y a qu’un seul projet";
 "refuseTheseAreTheFirstComputers" = "Ce sont les premiers ordinateurs";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "Cette carte n’a pas de boutons";
 "refuseThisCardHasNoChangeLinks" = "Cette carte n’a pas de liens de modification";
 "refuseThisCardHasNoDoneOrGot" = "Cette carte n’a ni Terminé ni Compris";
+"refuseThisCardHasNoSections" = "Cette carte n’a aucune section où aller";
 "refuseThisCardHasNoSuchChoice" = "Cette carte n’a pas ce choix";
 "refuseThisCardHasNoSuchTab" = "Cette carte n’a pas cet onglet";
 "refuseThisCardHasNoTabs" = "Cette carte n’a pas d’onglets";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "est une image fixe. Il ne montre pas quand il écoute ou travaille, et ne réagit pas, ne cligne pas des yeux ni ne suit votre pointeur.";
 "shellReducedMotionWaveformSubject" = "L’onde vocale";
 "shellReducedMotionWaveformText" = "reste immobile pendant que vous parlez.";
+"shellSectionFigure" = "Figure";
+"shellSectionFold" = "Section repliée";
+"shellSectionHeading" = "Titre";
+"shellSectionNth" = "%1$@, %2$@ sur %3$@";
+"shellSectionQuestion" = "Question";
+"shellSectionSearchGroup" = "Sections";
+"shellSectionSearchHint" = "Flèches pour choisir · Enter pour y aller · Esc pour revenir";
+"shellSectionSearchLabel" = "Rechercher les sections de cette carte";
 "shellSettingSearchGroup" = "Réglages";
 "shellSettingSearchHint" = "Flèches pour choisir · Enter pour ouvrir · Esc pour revenir";
 "shellSettingSearchLabel" = "Rechercher dans les Réglages";

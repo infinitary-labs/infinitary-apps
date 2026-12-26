@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "tâche, fiche, onglet, fichiers, images, enregistrements, téléchargements",
   "commandCardsShowInfo": "Afficher Infos",
   "commandCardsShowInfoWords": "tâche, fiche, onglet, ouvrir",
+  "commandCardsShowSection": "Aller à une section de cette carte",
+  "commandCardsShowSectionWords": "défiler, atteindre, afficher, partie, titre, replié, question, figure",
   "commandCardsShowTimeline": "Afficher la chronologie",
   "commandCardsShowTimelineWords": "tâche, fiche, onglet, temps, couloirs, attentes, durée",
   "commandCardsSound": "Lire ou mettre en pause le son de la carte",

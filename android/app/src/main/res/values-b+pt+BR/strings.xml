@@ -1814,6 +1814,8 @@
     <string name="commandCardsShowFilesWords">tarefa, registro, aba, arquivos, imagens, gravações, downloads</string>
     <string name="commandCardsShowInfo">Mostrar Informações</string>
     <string name="commandCardsShowInfoWords">tarefa, registro, aba, abrir</string>
+    <string name="commandCardsShowSection">Ir para uma seção deste cartão</string>
+    <string name="commandCardsShowSectionWords">rolar, saltar, mostrar, parte, título, recolhida, pergunta, figura</string>
     <string name="commandCardsShowTimeline">Mostrar linha do tempo</string>
     <string name="commandCardsShowTimelineWords">tarefa, registro, aba, tempo, faixas, esperas, duração</string>
     <string name="commandCardsSound">Tocar ou pausar o som do cartão</string>
@@ -6576,6 +6578,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Mostre primeiro o registro de uma tarefa cujo projeto tenha etiquetas</string>
     <string name="refuseTabIsOnComputer">%2$s está em %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Essa aba já está sendo mostrada</string>
+    <string name="refuseTheCardDoesNotShowSection">O cartão não mostra esta seção agora</string>
     <string name="refuseThereIsNoOtherTabToGo">Não há outra aba para onde ir</string>
     <string name="refuseThereIsOnlyOneProject">Há apenas um projeto</string>
     <string name="refuseTheseAreTheFirstComputers">Estes são os primeiros computadores</string>
@@ -6589,6 +6592,7 @@
     <string name="refuseThisCardHasNoButtons">Este cartão não tem botões</string>
     <string name="refuseThisCardHasNoChangeLinks">Este cartão não tem links de alteração</string>
     <string name="refuseThisCardHasNoDoneOrGot">Este cartão não tem Concluído nem Entendi</string>
+    <string name="refuseThisCardHasNoSections">Este cartão não tem seções para onde ir</string>
     <string name="refuseThisCardHasNoSuchChoice">Este cartão não tem essa escolha</string>
     <string name="refuseThisCardHasNoSuchTab">Este cartão não tem essa aba</string>
     <string name="refuseThisCardHasNoTabs">Este cartão não tem abas</string>
@@ -10842,6 +10846,14 @@
     <string name="shellReducedMotionMateText">é uma imagem parada. Ele não mostra quando está ouvindo ou trabalhando, não reage, não pisca nem segue o seu ponteiro.</string>
     <string name="shellReducedMotionWaveformSubject">A forma de onda da voz</string>
     <string name="shellReducedMotionWaveformText">fica parada enquanto você fala.</string>
+    <string name="shellSectionFigure">Figura</string>
+    <string name="shellSectionFold">Seção recolhida</string>
+    <string name="shellSectionHeading">Título</string>
+    <string name="shellSectionNth">%1$s, %2$s de %3$s</string>
+    <string name="shellSectionQuestion">Pergunta</string>
+    <string name="shellSectionSearchGroup">Seções</string>
+    <string name="shellSectionSearchHint">Setas escolhem · Enter vai até lá · Esc volta</string>
+    <string name="shellSectionSearchLabel">Buscar as seções deste cartão</string>
     <string name="shellSettingSearchGroup">Ajustes</string>
     <string name="shellSettingSearchHint">Setas escolhem · Enter abre · Esc volta</string>
     <string name="shellSettingSearchLabel">Buscar nos Ajustes</string>

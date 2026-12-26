@@ -1648,6 +1648,8 @@
     <string name="commandCardsShowFilesWords">任務, 紀錄, 分頁, 檔案, 圖片, 錄影, 下載</string>
     <string name="commandCardsShowInfo">顯示資訊</string>
     <string name="commandCardsShowInfoWords">任務, 紀錄, 分頁, 開啟</string>
+    <string name="commandCardsShowSection">前往這張卡片的某個部分</string>
+    <string name="commandCardsShowSectionWords">捲動, 跳至, 顯示, 部分, 標題, 摺疊, 問題, 圖</string>
     <string name="commandCardsShowTimeline">顯示時間軸</string>
     <string name="commandCardsShowTimelineWords">任務, 紀錄, 分頁, 時間, 泳道, 等待, 多久</string>
     <string name="commandCardsSound">播放或暫停卡片的聲音</string>
@@ -6120,6 +6122,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">請先顯示一項所在專案有標籤的任務的紀錄</string>
     <string name="refuseTabIsOnComputer">%2$s 在 %1$s 上</string>
     <string name="refuseThatTabIsAlreadyShown">那個分頁已經顯示</string>
+    <string name="refuseTheCardDoesNotShowSection">卡片現在沒有顯示這個部分</string>
     <string name="refuseThereIsNoOtherTabToGo">沒有其他分頁可以前往</string>
     <string name="refuseThereIsOnlyOneProject">只有一個專案</string>
     <string name="refuseTheseAreTheFirstComputers">這已經是最前面的電腦</string>
@@ -6133,6 +6136,7 @@
     <string name="refuseThisCardHasNoButtons">這張卡片沒有按鈕</string>
     <string name="refuseThisCardHasNoChangeLinks">這張卡片沒有變更連結</string>
     <string name="refuseThisCardHasNoDoneOrGot">這張卡片沒有「完成」或「知道了」</string>
+    <string name="refuseThisCardHasNoSections">這張卡片沒有可前往的部分</string>
     <string name="refuseThisCardHasNoSuchChoice">這張卡片沒有這個選項</string>
     <string name="refuseThisCardHasNoSuchTab">這張卡片沒有這個分頁</string>
     <string name="refuseThisCardHasNoTabs">這張卡片沒有分頁</string>
@@ -10188,6 +10192,14 @@
     <string name="shellReducedMotionMateText">是一張靜態圖片。它不會顯示正在聆聽或工作，也不會有反應、眨眼或跟著你的指標移動。</string>
     <string name="shellReducedMotionWaveformSubject">語音波形</string>
     <string name="shellReducedMotionWaveformText">在你說話時保持靜止。</string>
+    <string name="shellSectionFigure">圖</string>
+    <string name="shellSectionFold">摺疊部分</string>
+    <string name="shellSectionHeading">標題</string>
+    <string name="shellSectionNth">%1$s，第 %2$s 個，共 %3$s 個</string>
+    <string name="shellSectionQuestion">問題</string>
+    <string name="shellSectionSearchGroup">各部分</string>
+    <string name="shellSectionSearchHint">方向鍵選擇 · Enter 前往 · Escape 返回</string>
+    <string name="shellSectionSearchLabel">搜尋這張卡片的各部分</string>
     <string name="shellSettingSearchGroup">設定</string>
     <string name="shellSettingSearchHint">方向鍵選擇 · Enter 開啟 · Escape 返回</string>
     <string name="shellSettingSearchLabel">搜尋設定</string>

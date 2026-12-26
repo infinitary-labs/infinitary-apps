@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "작업, 기록, 탭, 파일, 사진, 녹화, 다운로드",
   "commandCardsShowInfo": "정보 보기",
   "commandCardsShowInfoWords": "작업, 기록, 탭, 열기",
+  "commandCardsShowSection": "이 카드의 섹션으로 이동",
+  "commandCardsShowSectionWords": "스크롤, 건너뛰기, 보기, 부분, 제목, 접힌, 질문, 그림",
   "commandCardsShowTimeline": "타임라인 보기",
   "commandCardsShowTimelineWords": "작업, 기록, 탭, 시간, 레인, 대기, 걸린 시간",
   "commandCardsSound": "카드의 소리 재생 또는 일시정지",

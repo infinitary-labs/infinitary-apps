@@ -32,6 +32,7 @@ import { secretsMoveRefusal } from "../settings/secretsMove";
 import { searchableCard } from "./cardSearchRows";
 import { cardStage } from "./cardStage";
 import { callRefusal, mainMessageRefusal } from "./composer";
+import { shownCardSections } from "./sectionSearchRows";
 import {
   cardFindable,
   conversationShown,
@@ -171,6 +172,14 @@ function findRefusal(s: RefusalState): string | null {
   const entry = shownEntry(s);
   if (entry?.browserTaskId) return m.refuseBrowserTabCannotBeFound();
   return entry && cardFindable(entry) ? null : m.refuseThisCardCannotBeFound();
+}
+
+/** Going to a section: wherever words are found, on a card whose body has sections. */
+function sectionRefusal(s: RefusalState): string | null {
+  return (
+    findRefusal(s) ??
+    (shownCardSections(s).sections.length > 0 ? null : m.refuseThisCardHasNoSections())
+  );
 }
 
 /** The Tasks panel's Find a task, which `cards.find-or-task` runs where no card can be found. */
@@ -385,6 +394,7 @@ const REFUSALS: Readonly<
   "project-focus.clear": (_s, facts) =>
     facts.projectFocus?.focus ? null : m.refuseEveryProjectIsShown(),
   "cards.go-to": (s) => (s.cards.some(searchableCard) ? null : m.refuseNoCardsAreOpen()),
+  "cards.show-section": sectionRefusal,
   "settings.find": () => null,
   "cards.previous": pageRefusal,
   "cards.next": pageRefusal,

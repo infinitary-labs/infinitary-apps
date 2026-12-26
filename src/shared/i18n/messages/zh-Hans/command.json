@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "任务, 记录, 标签页, 文件, 图片, 录屏, 下载",
   "commandCardsShowInfo": "显示信息",
   "commandCardsShowInfoWords": "任务, 记录, 标签页, 打开",
+  "commandCardsShowSection": "前往此卡片的某个部分",
+  "commandCardsShowSectionWords": "滚动, 跳转, 显示, 部分, 标题, 折叠, 问题, 图",
   "commandCardsShowTimeline": "显示时间线",
   "commandCardsShowTimelineWords": "任务, 记录, 标签页, 时间, 泳道, 等待, 多久",
   "commandCardsSound": "播放或暂停卡片的声音",

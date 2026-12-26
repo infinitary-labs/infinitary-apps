@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "タスク, 記録, タブ, ファイル, 画像, 録画, ダウンロード";
 "commandCardsShowInfo" = "情報を表示";
 "commandCardsShowInfoWords" = "タスク, 記録, タブ, 開く";
+"commandCardsShowSection" = "このカードのセクションに移動";
+"commandCardsShowSectionWords" = "スクロール, ジャンプ, 表示, 部分, 見出し, 折りたたみ, 質問, 図";
 "commandCardsShowTimeline" = "タイムラインを表示";
 "commandCardsShowTimelineWords" = "タスク, 記録, タブ, 時間, レーン, 待ち, 所要時間";
 "commandCardsSound" = "カードのサウンドを再生または一時停止";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "先にタグのあるプロジェクトのタスクの記録を表示してください";
 "refuseTabIsOnComputer" = "%2$@ は %1$@ にあります";
 "refuseThatTabIsAlreadyShown" = "そのタブはすでに表示されています";
+"refuseTheCardDoesNotShowSection" = "カードは今このセクションを表示していません";
 "refuseThereIsNoOtherTabToGo" = "移動できる他のタブがありません";
 "refuseThereIsOnlyOneProject" = "プロジェクトは1つだけです";
 "refuseTheseAreTheFirstComputers" = "最初のコンピューターを表示しています";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "このカードにはボタンがありません";
 "refuseThisCardHasNoChangeLinks" = "このカードには変更箇所へのリンクがありません";
 "refuseThisCardHasNoDoneOrGot" = "このカードには「完了」も「了解」もありません";
+"refuseThisCardHasNoSections" = "このカードには移動できるセクションがありません";
 "refuseThisCardHasNoSuchChoice" = "このカードにその選択肢はありません";
 "refuseThisCardHasNoSuchTab" = "このカードにそのタブはありません";
 "refuseThisCardHasNoTabs" = "このカードにはタブがありません";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "は1枚の静止画になります。聞いているときや作業中であることを示さず、反応したり、まばたきしたり、ポインタを追ったりしません。";
 "shellReducedMotionWaveformSubject" = "音声の波形";
 "shellReducedMotionWaveformText" = "は話している間も静止します。";
+"shellSectionFigure" = "図";
+"shellSectionFold" = "折りたたみセクション";
+"shellSectionHeading" = "見出し";
+"shellSectionNth" = "%1$@、%3$@ 件中 %2$@ 件目";
+"shellSectionQuestion" = "質問";
+"shellSectionSearchGroup" = "セクション";
+"shellSectionSearchHint" = "矢印キーで選択 · Enter で移動 · Escape で戻る";
+"shellSectionSearchLabel" = "このカードのセクションを検索";
 "shellSettingSearchGroup" = "設定";
 "shellSettingSearchHint" = "矢印キーで選択 · Enter で開く · Escape で戻る";
 "shellSettingSearchLabel" = "設定を検索";

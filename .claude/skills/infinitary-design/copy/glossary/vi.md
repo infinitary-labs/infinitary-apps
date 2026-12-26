@@ -269,6 +269,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | saved reset (a provider's, refills the allowance) | lượt đặt lại đã lưu | ChatGPT's saved resets for Codex. |
 | Secrets | Bí mật | The Settings section's name. |
 | Secrets approvals (the phone's Settings row) | Quyền duyệt Bí mật | Under This phone. |
+| section (of a card) | phần | A heading, folded section, question or figure of a card, as Go to a section lists them. |
 | send back (a change out of a batch) | gửi trả lại | "Gửi trả lại kèm lý do". |
 | server (a Discord server) | máy chủ | Discord's own Vietnamese word. |
 | server, address (a custom API's) | máy chủ, địa chỉ | Said only where English names the person's own server and its address. |

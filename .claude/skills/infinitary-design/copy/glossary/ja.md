@@ -253,6 +253,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | saved reset (a provider's, refills the allowance) | 保存済みのリセット | ChatGPT's saved resets for Codex, counted with 回分; Infinitary uses one only when the person chooses Use a saved reset, through Codex. |
 | Secrets (settings section) | シークレット | The section's own name. |
 | Secrets approvals (the phone's Settings row) | シークレットの承認 | Under This phone. |
+| section (of a card) | セクション | A heading, folded section, question or figure of a card, as Go to a section lists them. |
 | send back (a change out of a batch) | 差し戻す | The usual word for returning work with a reason. |
 | server (a custom API's) | サーバー | Long-vowel mark, as for コンピューター. |
 | server (a Discord server) | サーバー | Discord's own Japanese word. |

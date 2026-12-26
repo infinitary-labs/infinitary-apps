@@ -23,6 +23,8 @@ import {
   MOVE_UNANSWERED_RESULT,
   moveRefusedResult,
   NOT_A_MOVE_RESULT,
+  SECTION_REFUSALS,
+  sectionShownResult,
   WORK_FAILED_RESULT,
 } from "../prompts/liveVoiceCall";
 import { CardStore } from "../storage/cardStore";
@@ -823,10 +825,68 @@ describe("a call's moves on the card stack", () => {
         expect(resultOf(id), name).toBe(
           name === "cards.view"
             ? moveRefusedResult("This screen has no view switch")
-            : NOT_A_MOVE_RESULT,
+            : name === "cards.show-section"
+              ? moveRefusedResult(SECTION_REFUSALS.noSections)
+              : NOT_A_MOVE_RESULT,
         );
     expect(asked).toEqual([]);
     calls.end(callId);
+  });
+
+  // INF-16689's approved plan, part section-moves-desktop: the voice names a section by its handle
+  // and an exact phrase, "No match goes to the section's top and says so", and only a window that
+  // brings sections into view is offered the move.
+  it("sends the window the section and phrase the voice named, and tells it whether the phrase was lit", async () => {
+    const card = {
+      ...MERGE_CARD,
+      body: "<p>Read this.</p><details><summary>Storage format</summary><p>One row per marker.</p></details>",
+    };
+    calls = new Calls({ ...callsOptions, card: () => card });
+    pickGrok();
+    const started = await calls.start(
+      { cardId: card.id },
+      { ...movingListener, ...callCapabilities(["call-voice-moves", "call-voice-sections"]) },
+    );
+    if (!started.started) throw new Error(started.reason);
+    await until(
+      () =>
+        standIn.instructions()?.includes('s1 folded section "Storage format": One row per marker.'),
+      "the section's handle in the note",
+    );
+    const words = { section: "s1", words: " One row per marker " };
+    for (const lit of ["lit", "missing"] as const) {
+      heard.length = 0;
+      const press = standIn.press("cards.show-section", undefined, words);
+      const move = await until(() => movesHeard()[0], "the section pushed to the window");
+      expect(move).toEqual({
+        kind: "move",
+        callId: started.callId,
+        moveId: press,
+        move: "cards.show-section",
+        section: { cardId: card.id, kind: "fold", name: "Storage format", nth: 1, of: 1 },
+        words: "One row per marker",
+      });
+      calls.moved(started.callId, press, { ran: true, cardId: card.id, words: lit });
+      expect(await until(() => resultOf(press), "the section's result")).toBe(
+        sectionShownResult("Storage format", lit),
+      );
+    }
+    calls.end(started.callId);
+  });
+
+  it("offers no section move and gives the short note to a phone and to a window that shows no section", async () => {
+    pickGrok();
+    for (const older of [{ sections: false }, { sections: true, phone: true }]) {
+      const started = await calls.start({ cardId: MERGE_CARD.id }, { ...movingListener, ...older });
+      if (!started.started) throw new Error(started.reason);
+      await until(() => standIn.instructions()?.includes(MERGE_CARD.title), "the card's note");
+      expect(standIn.instructions()).not.toContain("cards.show-section");
+      const press = standIn.press("cards.show-section", undefined, { section: "s1" });
+      expect(await until(() => resultOf(press), "the refusal")).toBe(
+        moveRefusedResult(SECTION_REFUSALS.noSections),
+      );
+      calls.end(started.callId);
+    }
   });
 
   it("moves nothing for a window that runs no moves, even when the voice calls press unoffered", async () => {

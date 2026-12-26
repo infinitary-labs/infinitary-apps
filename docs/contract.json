@@ -96635,6 +96635,13 @@
                       "stack",
                       "conversation"
                     ]
+                  },
+                  "words": {
+                    "type": "string",
+                    "enum": [
+                      "lit",
+                      "missing"
+                    ]
                   }
                 },
                 "required": [
@@ -217557,6 +217564,7 @@
                   "cards.previous",
                   "cards.next-new",
                   "cards.go-to",
+                  "cards.show-section",
                   "cards.view",
                   "message.scroll-card-down",
                   "message.scroll-card-up",
@@ -217591,6 +217599,56 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 128
+              },
+              "section": {
+                "type": "object",
+                "properties": {
+                  "cardId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "version": {
+                    "type": "string",
+                    "maxLength": 400
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "heading",
+                      "fold",
+                      "question",
+                      "figure"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 400
+                  },
+                  "nth": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "of": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "cardId",
+                  "kind",
+                  "name",
+                  "nth",
+                  "of"
+                ]
+              },
+              "words": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
               }
             },
             "required": [

@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "tarefa, registro, aba, arquivos, imagens, gravações, downloads",
   "commandCardsShowInfo": "Mostrar Informações",
   "commandCardsShowInfoWords": "tarefa, registro, aba, abrir",
+  "commandCardsShowSection": "Ir para uma seção deste cartão",
+  "commandCardsShowSectionWords": "rolar, saltar, mostrar, parte, título, recolhida, pergunta, figura",
   "commandCardsShowTimeline": "Mostrar linha do tempo",
   "commandCardsShowTimelineWords": "tarefa, registro, aba, tempo, faixas, esperas, duração",
   "commandCardsSound": "Tocar ou pausar o som do cartão",

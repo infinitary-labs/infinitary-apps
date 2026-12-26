@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CardSectionKind } from "../cardSectionName";
 import {
   CARD_MAX_ANSWERS,
   CARD_WRITTEN_MAX,
@@ -492,6 +493,21 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     top: z.number().finite().nonnegative().max(1_000_000).optional(),
     height: z.number().finite().nonnegative().max(1_000_000).optional(),
   }),
+  /**
+   * Where the section of the host's `find-section` of that number sits, its
+   * folds open, and its words as offsets into the last `find-text`; nothing
+   * when the page draws no such section (docs/live-voice/sections.md).
+   */
+  z.object({
+    fm: fmMarker,
+    type: z.literal("section-found"),
+    document: z.string(),
+    seq: correlationId,
+    top: z.number().finite().nonnegative().max(1_000_000).optional(),
+    height: z.number().finite().nonnegative().max(1_000_000).optional(),
+    start: z.number().int().nonnegative().optional(),
+    end: z.number().int().nonnegative().optional(),
+  }),
   z.object({
     fm: fmMarker,
     type: z.literal("ready"),
@@ -798,6 +814,25 @@ export type HostMessage =
       mark: number;
       spans: [number, number][];
       current: number;
+      /** The next key pressed in the page clears it: a section's match, which no find field closes. */
+      once?: true;
+    }
+  /**
+   * Open the section named the way `cardSections` reads a body, `key` its
+   * `sectionKey`, with every fold holding it, and say where it sits
+   * (`section-found`). `read` is the `find-read` whose words the section's
+   * are counted in, 0 for none.
+   */
+  | {
+      fm: typeof FRAME_BRIDGE_VERSION;
+      type: "find-section";
+      document: string;
+      seq: number;
+      read: number;
+      kind: CardSectionKind;
+      key: string;
+      nth: number;
+      of: number;
     }
   /**
    * The document may report its drawing. `latePictures`: the host's pictures can arrive long after the body,

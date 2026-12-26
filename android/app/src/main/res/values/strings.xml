@@ -1731,6 +1731,8 @@
     <string name="commandCardsShowFilesWords">task, record, tab, files, pictures, recordings, downloads</string>
     <string name="commandCardsShowInfo">Show Info</string>
     <string name="commandCardsShowInfoWords">task, record, tab, open</string>
+    <string name="commandCardsShowSection">Go to a section in this card</string>
+    <string name="commandCardsShowSectionWords">scroll, jump, show, part, heading, fold, question, figure</string>
     <string name="commandCardsShowTimeline">Show Timeline</string>
     <string name="commandCardsShowTimelineWords">task, record, tab, time, lanes, waits, how long</string>
     <string name="commandCardsSound">Play or pause the card\'s sound</string>
@@ -6348,6 +6350,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Show the record of a task whose project has tags first</string>
     <string name="refuseTabIsOnComputer">%2$s is on %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">That tab is already shown</string>
+    <string name="refuseTheCardDoesNotShowSection">The card does not show this section now</string>
     <string name="refuseThereIsNoOtherTabToGo">There is no other tab to go to</string>
     <string name="refuseThereIsOnlyOneProject">There is only one project</string>
     <string name="refuseTheseAreTheFirstComputers">These are the first computers</string>
@@ -6361,6 +6364,7 @@
     <string name="refuseThisCardHasNoButtons">This card has no buttons</string>
     <string name="refuseThisCardHasNoChangeLinks">This card has no change links</string>
     <string name="refuseThisCardHasNoDoneOrGot">This card has no Done or Got it</string>
+    <string name="refuseThisCardHasNoSections">This card has no sections to go to</string>
     <string name="refuseThisCardHasNoSuchChoice">This card has no such choice</string>
     <string name="refuseThisCardHasNoSuchTab">This card has no such tab</string>
     <string name="refuseThisCardHasNoTabs">This card has no tabs</string>
@@ -10515,6 +10519,14 @@
     <string name="shellReducedMotionMateText">is one still picture. It does not show when it is listening or working, react, blink or follow your pointer.</string>
     <string name="shellReducedMotionWaveformSubject">The voice waveform</string>
     <string name="shellReducedMotionWaveformText">holds still while you talk.</string>
+    <string name="shellSectionFigure">Figure</string>
+    <string name="shellSectionFold">Folded section</string>
+    <string name="shellSectionHeading">Heading</string>
+    <string name="shellSectionNth">%1$s, %2$s of %3$s</string>
+    <string name="shellSectionQuestion">Question</string>
+    <string name="shellSectionSearchGroup">Sections</string>
+    <string name="shellSectionSearchHint">Arrow keys choose · Enter goes there · Escape goes back</string>
+    <string name="shellSectionSearchLabel">Search this card\'s sections</string>
     <string name="shellSettingSearchGroup">Settings</string>
     <string name="shellSettingSearchHint">Arrow keys choose · Enter opens · Escape goes back</string>
     <string name="shellSettingSearchLabel">Search settings</string>

@@ -197,6 +197,7 @@ export type VoiceSession = {
 /** What a press names beside its move, each only when the voice gave it. */
 export type VoicePressArgs = {
   card?: string;
+  section?: string;
   question?: string;
   value?: string;
   words?: string;
@@ -204,12 +205,12 @@ export type VoicePressArgs = {
   version?: string;
 };
 
-const PRESS_ARGS = ["card", "question", "value", "words", "button", "version"] as const;
+const PRESS_ARGS = ["card", "section", "question", "value", "words", "button", "version"] as const;
 
 /**
  * One tool a voice may call. `work` takes the captain's `request` and the
  * `finishes_last` flag; `press` takes a `move` and, for Go to a card, the
- * `card`'s handle, or an act on the card in front and what it names.
+ * `card`'s handle, for a section its `section` handle, or an act on the card in front and what it names.
  * Each argument is a string, or true or false when it is a `flag`; `options`
  * lists the only values it takes.
  */
@@ -287,9 +288,9 @@ export function toolCalled(
     for (const key of PRESS_ARGS) {
       const given = call.args?.[key];
       if (typeof given !== "string") continue;
-      // A card given as nothing names none; a value given as nothing clears a pick.
-      if (key === "card") {
-        if (given.trim()) args.card = given.trim();
+      // A card or section given as nothing names none; a value given as nothing clears a pick.
+      if (key === "card" || key === "section") {
+        if (given.trim()) args[key] = given.trim();
       } else args[key] = given;
     }
     events.press({ id: call.id, move: text("move"), ...args });

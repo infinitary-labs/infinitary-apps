@@ -266,6 +266,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | seconds (short unit) | ث | Durations read "{minutes} د {seconds} ث". |
 | Secrets | الأسرار | |
 | Secrets approvals (the phone's Settings row) | موافقات الأسرار | Under This phone. |
+| section (of a card) | قسم | A heading, folded section, question or figure of a card, as Go to a section lists them. Plural "أقسام". |
 | send back (a change out of a batch) | إرجاع | A verbal noun on the button ("إرجاع مع ذكر السبب"). |
 | server (a Discord server) | خادم | Plural «الخوادم»; a Discord community, never a computer of the person's. |
 | server (a model API server) | الخادم | Only for the custom API form, where the person types a server address; a computer is still never "خادم". |

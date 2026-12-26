@@ -624,10 +624,13 @@
       },
       {
         "on": [
+          "ar-XB home/card-sections",
           "ar-XB home/card-viewport-height",
           "ar-XB home/share-panel-width",
+          "en-XA home/card-sections",
           "en-XA home/card-viewport-height",
           "en-XA home/share-panel-width",
+          "pl home/card-sections",
           "pl home/card-viewport-height",
           "pl home/share-panel-width"
         ],

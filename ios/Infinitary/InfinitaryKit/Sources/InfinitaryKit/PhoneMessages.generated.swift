@@ -1484,6 +1484,8 @@ public enum PhoneMessages {
     public static func `commandCardsShowFilesWords`() -> String { PhoneWords.format("commandCardsShowFilesWords", []) }
     public static func `commandCardsShowInfo`() -> String { PhoneWords.format("commandCardsShowInfo", []) }
     public static func `commandCardsShowInfoWords`() -> String { PhoneWords.format("commandCardsShowInfoWords", []) }
+    public static func `commandCardsShowSection`() -> String { PhoneWords.format("commandCardsShowSection", []) }
+    public static func `commandCardsShowSectionWords`() -> String { PhoneWords.format("commandCardsShowSectionWords", []) }
     public static func `commandCardsShowTimeline`() -> String { PhoneWords.format("commandCardsShowTimeline", []) }
     public static func `commandCardsShowTimelineWords`() -> String { PhoneWords.format("commandCardsShowTimelineWords", []) }
     public static func `commandCardsSound`() -> String { PhoneWords.format("commandCardsSound", []) }
@@ -5666,6 +5668,7 @@ public enum PhoneMessages {
     public static func `refuseShowATaggableTasksRecordFirst`() -> String { PhoneWords.format("refuseShowATaggableTasksRecordFirst", []) }
     public static func `refuseTabIsOnComputer`(`computer`: String, `tab`: String) -> String { PhoneWords.format("refuseTabIsOnComputer", [`computer`, `tab`]) }
     public static func `refuseThatTabIsAlreadyShown`() -> String { PhoneWords.format("refuseThatTabIsAlreadyShown", []) }
+    public static func `refuseTheCardDoesNotShowSection`() -> String { PhoneWords.format("refuseTheCardDoesNotShowSection", []) }
     public static func `refuseThereIsNoOtherTabToGo`() -> String { PhoneWords.format("refuseThereIsNoOtherTabToGo", []) }
     public static func `refuseThereIsOnlyOneProject`() -> String { PhoneWords.format("refuseThereIsOnlyOneProject", []) }
     public static func `refuseTheseAreTheFirstComputers`() -> String { PhoneWords.format("refuseTheseAreTheFirstComputers", []) }
@@ -5679,6 +5682,7 @@ public enum PhoneMessages {
     public static func `refuseThisCardHasNoButtons`() -> String { PhoneWords.format("refuseThisCardHasNoButtons", []) }
     public static func `refuseThisCardHasNoChangeLinks`() -> String { PhoneWords.format("refuseThisCardHasNoChangeLinks", []) }
     public static func `refuseThisCardHasNoDoneOrGot`() -> String { PhoneWords.format("refuseThisCardHasNoDoneOrGot", []) }
+    public static func `refuseThisCardHasNoSections`() -> String { PhoneWords.format("refuseThisCardHasNoSections", []) }
     public static func `refuseThisCardHasNoSuchChoice`() -> String { PhoneWords.format("refuseThisCardHasNoSuchChoice", []) }
     public static func `refuseThisCardHasNoSuchTab`() -> String { PhoneWords.format("refuseThisCardHasNoSuchTab", []) }
     public static func `refuseThisCardHasNoTabs`() -> String { PhoneWords.format("refuseThisCardHasNoTabs", []) }
@@ -9536,6 +9540,14 @@ public enum PhoneMessages {
     public static func `shellReducedMotionMateText`() -> String { PhoneWords.format("shellReducedMotionMateText", []) }
     public static func `shellReducedMotionWaveformSubject`() -> String { PhoneWords.format("shellReducedMotionWaveformSubject", []) }
     public static func `shellReducedMotionWaveformText`() -> String { PhoneWords.format("shellReducedMotionWaveformText", []) }
+    public static func `shellSectionFigure`() -> String { PhoneWords.format("shellSectionFigure", []) }
+    public static func `shellSectionFold`() -> String { PhoneWords.format("shellSectionFold", []) }
+    public static func `shellSectionHeading`() -> String { PhoneWords.format("shellSectionHeading", []) }
+    public static func `shellSectionNth`(`kind`: String, `nth`: String, `of`: String) -> String { PhoneWords.format("shellSectionNth", [`kind`, `nth`, `of`]) }
+    public static func `shellSectionQuestion`() -> String { PhoneWords.format("shellSectionQuestion", []) }
+    public static func `shellSectionSearchGroup`() -> String { PhoneWords.format("shellSectionSearchGroup", []) }
+    public static func `shellSectionSearchHint`() -> String { PhoneWords.format("shellSectionSearchHint", []) }
+    public static func `shellSectionSearchLabel`() -> String { PhoneWords.format("shellSectionSearchLabel", []) }
     public static func `shellSettingSearchGroup`() -> String { PhoneWords.format("shellSettingSearchGroup", []) }
     public static func `shellSettingSearchHint`() -> String { PhoneWords.format("shellSettingSearchHint", []) }
     public static func `shellSettingSearchLabel`() -> String { PhoneWords.format("shellSettingSearchLabel", []) }
@@ -11731,6 +11743,8 @@ extension PhoneWords {
         "commandCardsShowFilesWords": [],
         "commandCardsShowInfo": [],
         "commandCardsShowInfoWords": [],
+        "commandCardsShowSection": [],
+        "commandCardsShowSectionWords": [],
         "commandCardsShowTimeline": [],
         "commandCardsShowTimelineWords": [],
         "commandCardsSound": [],
@@ -15913,6 +15927,7 @@ extension PhoneWords {
         "refuseShowATaggableTasksRecordFirst": [],
         "refuseTabIsOnComputer": ["computer", "tab"],
         "refuseThatTabIsAlreadyShown": [],
+        "refuseTheCardDoesNotShowSection": [],
         "refuseThereIsNoOtherTabToGo": [],
         "refuseThereIsOnlyOneProject": [],
         "refuseTheseAreTheFirstComputers": [],
@@ -15926,6 +15941,7 @@ extension PhoneWords {
         "refuseThisCardHasNoButtons": [],
         "refuseThisCardHasNoChangeLinks": [],
         "refuseThisCardHasNoDoneOrGot": [],
+        "refuseThisCardHasNoSections": [],
         "refuseThisCardHasNoSuchChoice": [],
         "refuseThisCardHasNoSuchTab": [],
         "refuseThisCardHasNoTabs": [],
@@ -19783,6 +19799,14 @@ extension PhoneWords {
         "shellReducedMotionMateText": [],
         "shellReducedMotionWaveformSubject": [],
         "shellReducedMotionWaveformText": [],
+        "shellSectionFigure": [],
+        "shellSectionFold": [],
+        "shellSectionHeading": [],
+        "shellSectionNth": ["kind", "nth", "of"],
+        "shellSectionQuestion": [],
+        "shellSectionSearchGroup": [],
+        "shellSectionSearchHint": [],
+        "shellSectionSearchLabel": [],
         "shellSettingSearchGroup": [],
         "shellSettingSearchHint": [],
         "shellSettingSearchLabel": [],

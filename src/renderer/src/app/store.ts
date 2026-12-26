@@ -59,8 +59,8 @@ import { type VoiceSlice, voiceSlice } from "./voice";
  */
 export type ShellView = "home" | "settings";
 
-/** What command search lists alone: open cards (Go to a card) or Settings' rows (Find a setting). */
-export type CommandSearchOnly = "cards" | "settings" | null;
+/** What command search lists alone: open cards (Go to a card), the shown card's sections (Go to a section) or Settings' rows (Find a setting). */
+export type CommandSearchOnly = "cards" | "sections" | "settings" | null;
 
 /** The window's own state: where it is, what it read from the core, and its boot. */
 type ShellCore = {

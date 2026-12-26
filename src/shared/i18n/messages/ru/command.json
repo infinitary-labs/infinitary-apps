@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "задача, журнал, вкладка, файлы, изображения, записи, загрузки",
   "commandCardsShowInfo": "Показать вкладку «Сведения»",
   "commandCardsShowInfoWords": "задача, журнал, вкладка, открыть",
+  "commandCardsShowSection": "Перейти к разделу этой карточки",
+  "commandCardsShowSectionWords": "прокрутить, перейти, показать, часть, заголовок, свёрнутый, вопрос, рисунок",
   "commandCardsShowTimeline": "Показать хронологию",
   "commandCardsShowTimelineWords": "задача, журнал, вкладка, время, дорожки, ожидания, длительность",
   "commandCardsSound": "Воспроизвести или приостановить звук карточки",

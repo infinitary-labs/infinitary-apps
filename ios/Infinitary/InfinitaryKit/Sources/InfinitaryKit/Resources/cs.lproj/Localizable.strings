@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "úkol, záznam, záložka, soubory, obrázky, nahrávky, stažené soubory";
 "commandCardsShowInfo" = "Zobrazit záložku Info";
 "commandCardsShowInfoWords" = "úkol, záznam, záložka, otevřít";
+"commandCardsShowSection" = "Přejít na oddíl této karty";
+"commandCardsShowSectionWords" = "posunout, skočit, zobrazit, část, nadpis, sbalený, otázka, obrázek";
 "commandCardsShowTimeline" = "Zobrazit záložku Časová osa";
 "commandCardsShowTimelineWords" = "úkol, záznam, záložka, čas, pruhy, čekání, jak dlouho";
 "commandCardsSound" = "Přehrát nebo pozastavit zvuk karty";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Nejdřív zobrazte záznam úkolu, jehož projekt má štítky";
 "refuseTabIsOnComputer" = "%2$@ je na počítači %1$@";
 "refuseThatTabIsAlreadyShown" = "Tato záložka už je zobrazená";
+"refuseTheCardDoesNotShowSection" = "Karta teď tento oddíl nezobrazuje";
 "refuseThereIsNoOtherTabToGo" = "Není jiná záložka, na kterou přejít";
 "refuseThereIsOnlyOneProject" = "Je tu jen jeden projekt";
 "refuseTheseAreTheFirstComputers" = "Toto jsou první počítače";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "Tato karta nemá tlačítka";
 "refuseThisCardHasNoChangeLinks" = "Tato karta nemá odkazy na změny";
 "refuseThisCardHasNoDoneOrGot" = "Tato karta nemá „Hotovo“ ani „Rozumím“";
+"refuseThisCardHasNoSections" = "Tato karta nemá oddíly, na které by šlo přejít";
 "refuseThisCardHasNoSuchChoice" = "Tato karta takovou volbu nemá";
 "refuseThisCardHasNoSuchTab" = "Tato karta takovou záložku nemá";
 "refuseThisCardHasNoTabs" = "Tato karta nemá záložky";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "je jeden nehybný obrázek. Neukazuje, kdy poslouchá nebo pracuje, nereaguje, nemrká ani nesleduje váš ukazatel.";
 "shellReducedMotionWaveformSubject" = "Křivka hlasu";
 "shellReducedMotionWaveformText" = "zůstává nehybná, když mluvíte.";
+"shellSectionFigure" = "Obrázek";
+"shellSectionFold" = "Sbalitelný oddíl";
+"shellSectionHeading" = "Nadpis";
+"shellSectionNth" = "%1$@, %2$@ z %3$@";
+"shellSectionQuestion" = "Otázka";
+"shellSectionSearchGroup" = "Oddíly";
+"shellSectionSearchHint" = "Šipky vybírají · Enter tam přejde · Escape vrátí zpět";
+"shellSectionSearchLabel" = "Hledat v oddílech této karty";
 "shellSettingSearchGroup" = "Nastavení";
 "shellSettingSearchHint" = "Šipky vybírají · Enter otevře · Escape vrátí zpět";
 "shellSettingSearchLabel" = "Hledat v Nastavení";

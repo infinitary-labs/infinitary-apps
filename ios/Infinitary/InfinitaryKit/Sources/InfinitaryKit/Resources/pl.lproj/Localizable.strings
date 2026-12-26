@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "zadanie, dziennik, zakładka, pliki, obrazy, nagrania, pobrane";
 "commandCardsShowInfo" = "Pokaż Informacje";
 "commandCardsShowInfoWords" = "zadanie, dziennik, zakładka, otwórz";
+"commandCardsShowSection" = "Przejdź do sekcji tej karty";
+"commandCardsShowSectionWords" = "przewiń, skocz, pokaż, część, nagłówek, zwinięta, pytanie, rysunek";
 "commandCardsShowTimeline" = "Pokaż Oś czasu";
 "commandCardsShowTimelineWords" = "zadanie, dziennik, zakładka, czas, tory, oczekiwanie, jak długo";
 "commandCardsSound" = "Odtwórz lub zapauzuj dźwięk karty";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Najpierw pokaż dziennik zadania, którego projekt ma etykiety";
 "refuseTabIsOnComputer" = "Zakładka %2$@ jest na komputerze %1$@";
 "refuseThatTabIsAlreadyShown" = "Ta zakładka jest już pokazana";
+"refuseTheCardDoesNotShowSection" = "Karta nie pokazuje teraz tej sekcji";
 "refuseThereIsNoOtherTabToGo" = "Nie ma innej zakładki, do której można przejść";
 "refuseThereIsOnlyOneProject" = "Jest tylko jeden projekt";
 "refuseTheseAreTheFirstComputers" = "To są pierwsze komputery";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "Ta karta nie ma przycisków";
 "refuseThisCardHasNoChangeLinks" = "Ta karta nie ma linków do zmian";
 "refuseThisCardHasNoDoneOrGot" = "Ta karta nie ma przycisku „Gotowe” ani „Rozumiem”";
+"refuseThisCardHasNoSections" = "Ta karta nie ma sekcji, do których można przejść";
 "refuseThisCardHasNoSuchChoice" = "Ta karta nie ma takiej opcji";
 "refuseThisCardHasNoSuchTab" = "Ta karta nie ma takiej zakładki";
 "refuseThisCardHasNoTabs" = "Ta karta nie ma zakładek";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "jest jednym nieruchomym obrazem. Nie pokazuje, kiedy słucha lub pracuje, nie reaguje, nie mruga i nie podąża za twoim wskaźnikiem.";
 "shellReducedMotionWaveformSubject" = "Fala głosu";
 "shellReducedMotionWaveformText" = "pozostaje nieruchoma, gdy mówisz.";
+"shellSectionFigure" = "Rysunek";
+"shellSectionFold" = "Zwijana sekcja";
+"shellSectionHeading" = "Nagłówek";
+"shellSectionNth" = "%1$@, %2$@ z %3$@";
+"shellSectionQuestion" = "Pytanie";
+"shellSectionSearchGroup" = "Sekcje";
+"shellSectionSearchHint" = "Strzałki wybierają · Enter przechodzi · Escape cofa";
+"shellSectionSearchLabel" = "Szukaj w sekcjach tej karty";
 "shellSettingSearchGroup" = "Ustawienia";
 "shellSettingSearchHint" = "Strzałki wybierają · Enter otwiera · Escape cofa";
 "shellSettingSearchLabel" = "Szukaj w ustawieniach";

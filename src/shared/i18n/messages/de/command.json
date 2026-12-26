@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "Aufgabe, Protokoll, Tab, Dateien, Bilder, Aufnahmen, Downloads",
   "commandCardsShowInfo": "Info anzeigen",
   "commandCardsShowInfoWords": "Aufgabe, Protokoll, Tab, öffnen",
+  "commandCardsShowSection": "Zu einem Abschnitt dieser Karte gehen",
+  "commandCardsShowSectionWords": "scrollen, springen, zeigen, Teil, Überschrift, ausklappen, Frage, Abbildung",
   "commandCardsShowTimeline": "Zeitleiste anzeigen",
   "commandCardsShowTimelineWords": "Aufgabe, Protokoll, Tab, Zeit, Bahnen, Wartezeiten, Dauer",
   "commandCardsSound": "Ton der Karte abspielen oder anhalten",

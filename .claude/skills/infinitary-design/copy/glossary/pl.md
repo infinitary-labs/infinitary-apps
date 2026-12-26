@@ -275,6 +275,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | saved reset (a provider's, refills the allowance) | zapisany reset | ChatGPT's saved resets for Codex; one is "wykorzystany" only when the person chooses it, through Codex. |
 | Secrets | Sekrety | As GitHub's Polish pages name secrets. |
 | Secrets approvals (the phone's Settings row) | Zatwierdzanie sekretów | Under This phone. |
+| section (of a card) | sekcja | A heading, folded section, question or figure of a card, as Go to a section lists them. Feminine. |
 | send back (a change out of a batch) | odesłać | "Odeślij z wyjaśnieniem"; the change "wraca" to its crewmate. |
 | server (a Discord server) | serwer | „na serwerze”, „do serwera”. |
 | session (a provider's allowance window, such as Claude's five hours) | sesja | "limit sesji"; never for a conversation, which is "rozmowa". |

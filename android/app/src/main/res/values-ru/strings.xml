@@ -1897,6 +1897,8 @@
     <string name="commandCardsShowFilesWords">задача, журнал, вкладка, файлы, изображения, записи, загрузки</string>
     <string name="commandCardsShowInfo">Показать вкладку «Сведения»</string>
     <string name="commandCardsShowInfoWords">задача, журнал, вкладка, открыть</string>
+    <string name="commandCardsShowSection">Перейти к разделу этой карточки</string>
+    <string name="commandCardsShowSectionWords">прокрутить, перейти, показать, часть, заголовок, свёрнутый, вопрос, рисунок</string>
     <string name="commandCardsShowTimeline">Показать хронологию</string>
     <string name="commandCardsShowTimelineWords">задача, журнал, вкладка, время, дорожки, ожидания, длительность</string>
     <string name="commandCardsSound">Воспроизвести или приостановить звук карточки</string>
@@ -6804,6 +6806,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Сначала покажите журнал задачи, в проекте которой есть метки</string>
     <string name="refuseTabIsOnComputer">Раздел «%2$s» есть только на компьютере %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Эта вкладка уже показана</string>
+    <string name="refuseTheCardDoesNotShowSection">Карточка сейчас не показывает этот раздел</string>
     <string name="refuseThereIsNoOtherTabToGo">Нет другой вкладки для перехода</string>
     <string name="refuseThereIsOnlyOneProject">Есть только один проект</string>
     <string name="refuseTheseAreTheFirstComputers">Это первые компьютеры</string>
@@ -6817,6 +6820,7 @@
     <string name="refuseThisCardHasNoButtons">В этой карточке нет кнопок</string>
     <string name="refuseThisCardHasNoChangeLinks">В этой карточке нет ссылок на изменения</string>
     <string name="refuseThisCardHasNoDoneOrGot">В этой карточке нет кнопок «Готово» или «Понятно»</string>
+    <string name="refuseThisCardHasNoSections">В этой карточке нет разделов, к которым можно перейти</string>
     <string name="refuseThisCardHasNoSuchChoice">В этой карточке нет такого варианта</string>
     <string name="refuseThisCardHasNoSuchTab">В этой карточке нет такой вкладки</string>
     <string name="refuseThisCardHasNoTabs">В этой карточке нет вкладок</string>
@@ -11169,6 +11173,14 @@
     <string name="shellReducedMotionMateText">— одно неподвижное изображение. Он не показывает, что слушает или работает, не реагирует, не моргает и не следит за указателем.</string>
     <string name="shellReducedMotionWaveformSubject">Волна голоса</string>
     <string name="shellReducedMotionWaveformText">остаётся неподвижной, пока вы говорите.</string>
+    <string name="shellSectionFigure">Рисунок</string>
+    <string name="shellSectionFold">Сворачиваемый раздел</string>
+    <string name="shellSectionHeading">Заголовок</string>
+    <string name="shellSectionNth">%1$s, %2$s из %3$s</string>
+    <string name="shellSectionQuestion">Вопрос</string>
+    <string name="shellSectionSearchGroup">Разделы</string>
+    <string name="shellSectionSearchHint">Стрелки — выбор · Enter — перейти · Escape — назад</string>
+    <string name="shellSectionSearchLabel">Поиск разделов этой карточки</string>
     <string name="shellSettingSearchGroup">Настройки</string>
     <string name="shellSettingSearchHint">Стрелки — выбор · Enter — открыть · Escape — назад</string>
     <string name="shellSettingSearchLabel">Поиск настроек</string>

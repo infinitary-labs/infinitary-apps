@@ -568,6 +568,13 @@ On `find-mark` the window sends back only offsets into those words, which match 
 A page's own script can see the highlights and the opened section, and so can learn which of its own words matched; it learns nothing it did not already show, and never the typed words themselves.
 An authored script can post its own `find-text` or `found`: the window takes each only for the read and mark it asked for, by document, number and mark, so a forged answer changes at most that card's own count or scroll, never another card's.
 The window never acts on a box beyond scrolling the card's one scroller.
+Bringing a section into view (`docs/live-voice/sections.md`) sends the page `find-section` with the section's kind,
+its name without spaces and its place among those of that name,
+all words of the card itself.
+The bridge opens the closed `<details>` holding it and answers `section-found` with its box and which of the handed-out words stand in it;
+the window takes that answer only for the document and the ask it made,
+and never acts on the box beyond the same scroll.
+A phrase a call's voice named is matched in the window as Find's words are, and its mark, sent with `once`, goes with the next key pressed in the page.
 The messages add no frame permission, network access or host action declaration; sandbox tokens and CSP sources stay unchanged, and the bridge hash is repinned with its script.
 
 ## Selecting words by keys

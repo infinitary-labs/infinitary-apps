@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "zadanie, dziennik, zakładka, pliki, obrazy, nagrania, pobrane",
   "commandCardsShowInfo": "Pokaż Informacje",
   "commandCardsShowInfoWords": "zadanie, dziennik, zakładka, otwórz",
+  "commandCardsShowSection": "Przejdź do sekcji tej karty",
+  "commandCardsShowSectionWords": "przewiń, skocz, pokaż, część, nagłówek, zwinięta, pytanie, rysunek",
   "commandCardsShowTimeline": "Pokaż Oś czasu",
   "commandCardsShowTimelineWords": "zadanie, dziennik, zakładka, czas, tory, oczekiwanie, jak długo",
   "commandCardsSound": "Odtwórz lub zapauzuj dźwięk karty",

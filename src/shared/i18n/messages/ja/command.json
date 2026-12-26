@@ -86,6 +86,8 @@
   "commandCardsShowFilesWords": "タスク, 記録, タブ, ファイル, 画像, 録画, ダウンロード",
   "commandCardsShowInfo": "情報を表示",
   "commandCardsShowInfoWords": "タスク, 記録, タブ, 開く",
+  "commandCardsShowSection": "このカードのセクションに移動",
+  "commandCardsShowSectionWords": "スクロール, ジャンプ, 表示, 部分, 見出し, 折りたたみ, 質問, 図",
   "commandCardsShowTimeline": "タイムラインを表示",
   "commandCardsShowTimelineWords": "タスク, 記録, タブ, 時間, レーン, 待ち, 所要時間",
   "commandCardsSound": "カードのサウンドを再生または一時停止",

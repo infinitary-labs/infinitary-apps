@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "tarea, registro, pestaña, archivos, imágenes, grabaciones, descargas";
 "commandCardsShowInfo" = "Mostrar información";
 "commandCardsShowInfoWords" = "tarea, registro, pestaña, abrir";
+"commandCardsShowSection" = "Ir a una sección de esta tarjeta";
+"commandCardsShowSectionWords" = "desplazar, saltar, mostrar, parte, encabezado, plegada, pregunta, figura";
 "commandCardsShowTimeline" = "Mostrar cronología";
 "commandCardsShowTimelineWords" = "tarea, registro, pestaña, tiempo, carriles, esperas, duración";
 "commandCardsSound" = "Reproducir o pausar el sonido de la tarjeta";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Primero muestra el registro de una tarea cuyo proyecto tenga etiquetas";
 "refuseTabIsOnComputer" = "%2$@ está en %1$@";
 "refuseThatTabIsAlreadyShown" = "Esa pestaña ya se muestra";
+"refuseTheCardDoesNotShowSection" = "La tarjeta no muestra esta sección ahora";
 "refuseThereIsNoOtherTabToGo" = "No hay otra pestaña a la que ir";
 "refuseThereIsOnlyOneProject" = "Solo hay un proyecto";
 "refuseTheseAreTheFirstComputers" = "Estas son las primeras computadoras";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "Esta tarjeta no tiene botones";
 "refuseThisCardHasNoChangeLinks" = "Esta tarjeta no tiene enlaces de cambios";
 "refuseThisCardHasNoDoneOrGot" = "Esta tarjeta no tiene Hecho ni Entendido";
+"refuseThisCardHasNoSections" = "Esta tarjeta no tiene secciones a las que ir";
 "refuseThisCardHasNoSuchChoice" = "Esta tarjeta no tiene esa opción";
 "refuseThisCardHasNoSuchTab" = "Esta tarjeta no tiene esa pestaña";
 "refuseThisCardHasNoTabs" = "Esta tarjeta no tiene pestañas";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "es una sola imagen fija. No muestra cuándo escucha o trabaja, ni reacciona, parpadea o sigue tu puntero.";
 "shellReducedMotionWaveformSubject" = "La onda de voz";
 "shellReducedMotionWaveformText" = "se queda quieta mientras hablas.";
+"shellSectionFigure" = "Figura";
+"shellSectionFold" = "Sección plegada";
+"shellSectionHeading" = "Encabezado";
+"shellSectionNth" = "%1$@, %2$@ de %3$@";
+"shellSectionQuestion" = "Pregunta";
+"shellSectionSearchGroup" = "Secciones";
+"shellSectionSearchHint" = "Las flechas eligen · Enter va allí · Escape vuelve";
+"shellSectionSearchLabel" = "Buscar las secciones de esta tarjeta";
 "shellSettingSearchGroup" = "Configuración";
 "shellSettingSearchHint" = "Las flechas eligen · Enter abre · Escape vuelve";
 "shellSettingSearchLabel" = "Buscar en Configuración";

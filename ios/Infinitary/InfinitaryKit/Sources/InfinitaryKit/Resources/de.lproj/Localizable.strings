@@ -1396,6 +1396,8 @@
 "commandCardsShowFilesWords" = "Aufgabe, Protokoll, Tab, Dateien, Bilder, Aufnahmen, Downloads";
 "commandCardsShowInfo" = "Info anzeigen";
 "commandCardsShowInfoWords" = "Aufgabe, Protokoll, Tab, öffnen";
+"commandCardsShowSection" = "Zu einem Abschnitt dieser Karte gehen";
+"commandCardsShowSectionWords" = "scrollen, springen, zeigen, Teil, Überschrift, ausklappen, Frage, Abbildung";
 "commandCardsShowTimeline" = "Zeitleiste anzeigen";
 "commandCardsShowTimelineWords" = "Aufgabe, Protokoll, Tab, Zeit, Bahnen, Wartezeiten, Dauer";
 "commandCardsSound" = "Ton der Karte abspielen oder anhalten";
@@ -5433,6 +5435,7 @@
 "refuseShowATaggableTasksRecordFirst" = "Zeig zuerst das Protokoll einer Aufgabe, deren Projekt Tags hat";
 "refuseTabIsOnComputer" = "%2$@ ist auf %1$@";
 "refuseThatTabIsAlreadyShown" = "Dieser Tab wird schon angezeigt";
+"refuseTheCardDoesNotShowSection" = "Die Karte zeigt diesen Abschnitt gerade nicht";
 "refuseThereIsNoOtherTabToGo" = "Es gibt keinen anderen Tab";
 "refuseThereIsOnlyOneProject" = "Es gibt nur ein Projekt";
 "refuseTheseAreTheFirstComputers" = "Das sind die ersten Computer";
@@ -5446,6 +5449,7 @@
 "refuseThisCardHasNoButtons" = "Diese Karte hat keine Tasten";
 "refuseThisCardHasNoChangeLinks" = "Diese Karte hat keine Änderungslinks";
 "refuseThisCardHasNoDoneOrGot" = "Diese Karte hat kein „Fertig“ oder „Verstanden“";
+"refuseThisCardHasNoSections" = "Diese Karte hat keine Abschnitte";
 "refuseThisCardHasNoSuchChoice" = "Diese Karte hat keine solche Wahl";
 "refuseThisCardHasNoSuchTab" = "Diese Karte hat keinen solchen Tab";
 "refuseThisCardHasNoTabs" = "Diese Karte hat keine Tabs";
@@ -9204,6 +9208,14 @@
 "shellReducedMotionMateText" = "ist ein einzelnes Standbild. Er zeigt nicht, wann er zuhört oder arbeitet, reagiert nicht, blinzelt nicht und folgt nicht deinem Zeiger.";
 "shellReducedMotionWaveformSubject" = "Die Sprachwelle";
 "shellReducedMotionWaveformText" = "hält still, während du sprichst.";
+"shellSectionFigure" = "Abbildung";
+"shellSectionFold" = "Eingeklappter Abschnitt";
+"shellSectionHeading" = "Überschrift";
+"shellSectionNth" = "%1$@, %2$@ von %3$@";
+"shellSectionQuestion" = "Frage";
+"shellSectionSearchGroup" = "Abschnitte";
+"shellSectionSearchHint" = "Pfeiltasten wählen · Enter springt hin · Esc geht zurück";
+"shellSectionSearchLabel" = "Abschnitte dieser Karte suchen";
 "shellSettingSearchGroup" = "Einstellungen";
 "shellSettingSearchHint" = "Pfeiltasten wählen · Enter öffnet · Esc geht zurück";
 "shellSettingSearchLabel" = "Einstellungen suchen";

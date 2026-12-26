@@ -1897,6 +1897,8 @@
     <string name="commandCardsShowFilesWords">zadanie, dziennik, zakładka, pliki, obrazy, nagrania, pobrane</string>
     <string name="commandCardsShowInfo">Pokaż Informacje</string>
     <string name="commandCardsShowInfoWords">zadanie, dziennik, zakładka, otwórz</string>
+    <string name="commandCardsShowSection">Przejdź do sekcji tej karty</string>
+    <string name="commandCardsShowSectionWords">przewiń, skocz, pokaż, część, nagłówek, zwinięta, pytanie, rysunek</string>
     <string name="commandCardsShowTimeline">Pokaż Oś czasu</string>
     <string name="commandCardsShowTimelineWords">zadanie, dziennik, zakładka, czas, tory, oczekiwanie, jak długo</string>
     <string name="commandCardsSound">Odtwórz lub zapauzuj dźwięk karty</string>
@@ -6804,6 +6806,7 @@
     <string name="refuseShowATaggableTasksRecordFirst">Najpierw pokaż dziennik zadania, którego projekt ma etykiety</string>
     <string name="refuseTabIsOnComputer">Zakładka %2$s jest na komputerze %1$s</string>
     <string name="refuseThatTabIsAlreadyShown">Ta zakładka jest już pokazana</string>
+    <string name="refuseTheCardDoesNotShowSection">Karta nie pokazuje teraz tej sekcji</string>
     <string name="refuseThereIsNoOtherTabToGo">Nie ma innej zakładki, do której można przejść</string>
     <string name="refuseThereIsOnlyOneProject">Jest tylko jeden projekt</string>
     <string name="refuseTheseAreTheFirstComputers">To są pierwsze komputery</string>
@@ -6817,6 +6820,7 @@
     <string name="refuseThisCardHasNoButtons">Ta karta nie ma przycisków</string>
     <string name="refuseThisCardHasNoChangeLinks">Ta karta nie ma linków do zmian</string>
     <string name="refuseThisCardHasNoDoneOrGot">Ta karta nie ma przycisku „Gotowe” ani „Rozumiem”</string>
+    <string name="refuseThisCardHasNoSections">Ta karta nie ma sekcji, do których można przejść</string>
     <string name="refuseThisCardHasNoSuchChoice">Ta karta nie ma takiej opcji</string>
     <string name="refuseThisCardHasNoSuchTab">Ta karta nie ma takiej zakładki</string>
     <string name="refuseThisCardHasNoTabs">Ta karta nie ma zakładek</string>
@@ -11169,6 +11173,14 @@
     <string name="shellReducedMotionMateText">jest jednym nieruchomym obrazem. Nie pokazuje, kiedy słucha lub pracuje, nie reaguje, nie mruga i nie podąża za twoim wskaźnikiem.</string>
     <string name="shellReducedMotionWaveformSubject">Fala głosu</string>
     <string name="shellReducedMotionWaveformText">pozostaje nieruchoma, gdy mówisz.</string>
+    <string name="shellSectionFigure">Rysunek</string>
+    <string name="shellSectionFold">Zwijana sekcja</string>
+    <string name="shellSectionHeading">Nagłówek</string>
+    <string name="shellSectionNth">%1$s, %2$s z %3$s</string>
+    <string name="shellSectionQuestion">Pytanie</string>
+    <string name="shellSectionSearchGroup">Sekcje</string>
+    <string name="shellSectionSearchHint">Strzałki wybierają · Enter przechodzi · Escape cofa</string>
+    <string name="shellSectionSearchLabel">Szukaj w sekcjach tej karty</string>
     <string name="shellSettingSearchGroup">Ustawienia</string>
     <string name="shellSettingSearchHint">Strzałki wybierają · Enter otwiera · Escape cofa</string>
     <string name="shellSettingSearchLabel">Szukaj w ustawieniach</string>

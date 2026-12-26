@@ -1,4 +1,5 @@
 import type { QuestionForm } from "@shared/cardQuestions";
+import type { CardSectionKind } from "@shared/cardSectionName";
 import type { LiveVoicePace, VoiceMovePlace } from "@shared/liveVoice";
 import {
   VOICE_CARD_ACTS,
@@ -96,6 +97,8 @@ export const VOICE_MOVE_WORDS: Readonly<Record<VoiceMove, string>> = {
   "cards.previous": "show the previous card",
   "cards.next-new": "show the next new card",
   "cards.go-to": "go to a card by its handle from the cards list",
+  "cards.show-section":
+    "bring one section of the card in front into view, by its handle from the card note",
   "message.scroll-card-down": "scroll the card in front down",
   "message.scroll-card-up": "scroll the card in front up",
   "cards.maximize": "maximize the card in front, or restore it",
@@ -131,20 +134,29 @@ export const VOICE_CARD_ACT_WORDS: Readonly<Record<VoiceCardAct, string>> = {
  * the card in front, which the app runs on the card's draft and choice as the
  * captain's own hand does.
  */
-export const PRESS_TOOL: VoiceTool = {
+const pressTool = (moves: readonly VoiceMove[], sections: boolean): VoiceTool => ({
   kind: "press",
   name: "press",
-  description: `Move through the cards on the captain's screen, or answer the card in front, at once, as the captain's own keys and clicks do. Moves: ${VOICE_MOVES.map((move) => `${move} (${VOICE_MOVE_WORDS[move]})`).join("; ")}. On the card in front: ${VOICE_CARD_ACTS.map((act) => `${act} (${VOICE_CARD_ACT_WORDS[act]})`).join("; ")}.`,
+  description: `Move through the cards on the captain's screen, or answer the card in front, at once, as the captain's own keys and clicks do. Moves: ${moves.map((move) => `${move} (${VOICE_MOVE_WORDS[move]})`).join("; ")}. On the card in front: ${VOICE_CARD_ACTS.map((act) => `${act} (${VOICE_CARD_ACT_WORDS[act]})`).join("; ")}.`,
   parameters: {
     move: {
       description: "The move or act to make.",
-      options: [...VOICE_MOVES, ...VOICE_CARD_ACTS],
+      options: [...moves, ...VOICE_CARD_ACTS],
     },
     card: {
       description:
         "For cards.go-to only: the handle of the card the captain means, as the cards list gives it, such as c4.",
       optional: true,
     },
+    ...(sections
+      ? {
+          section: {
+            description:
+              "For cards.show-section only: the handle of the section the captain means, as the card note gives it, such as s3.",
+            optional: true as const,
+          },
+        }
+      : {}),
     question: {
       description:
         "For card.pick, and for card.type into a question: the question's name, as the card note gives it. Leave it out for card.type into the reply field.",
@@ -156,7 +168,7 @@ export const PRESS_TOOL: VoiceTool = {
       optional: true,
     },
     words: {
-      description: "For card.type and card.reply: the words, as the captain said them.",
+      description: `For card.type and card.reply: the words, as the captain said them.${sections ? " For cards.show-section: a short phrase copied exactly from that section's words in the card note, to light it." : ""}`,
       optional: true,
     },
     button: {
@@ -169,7 +181,16 @@ export const PRESS_TOOL: VoiceTool = {
       optional: true,
     },
   },
-};
+});
+
+/** The press tool of a window or phone that shows no section, which never hears of the move. */
+export const PRESS_TOOL: VoiceTool = pressTool(
+  VOICE_MOVES.filter((move) => move !== "cards.show-section"),
+  false,
+);
+
+/** The press tool of a window that brings a card's section into view. */
+export const SECTION_PRESS_TOOL: VoiceTool = pressTool(VOICE_MOVES, true);
 
 /**
  * What a voice that can press is told beside the call's rules. The rule on
@@ -331,6 +352,19 @@ Delegate to the backend before giving an answer that depends on it. Do not guess
 While it runs, say a short, natural acknowledgement in the first person, such as "On it.", "Got it." or "Let me look." The backend is how you do your own work, not someone else: never mention it. Never say you are handing, passing or sending anything on, noting anything for anyone, letting anyone know, yourself included, or waiting to see what comes back. Never speak of yourself in the third person, or of a copy of you, a tool, a system, another agent or anyone else doing the work. Never say anything was started, changed, approved or done until its result says so.
 When a result arrives, say it as your own, such as "I've started the fix." If it says something needs the captain's click, say you put it on a card.`;
 
+/**
+ * What a voice whose window shows sections is told beside `PRESS_INSTRUCTIONS`
+ * (docs/live-voice/sections.md). The captain's pick on the plan was that the
+ * screen moves "Only when you ask to see or show a section", so a question a
+ * section answers moves nothing.
+ */
+export const SECTION_INSTRUCTIONS = `Showing a section of the card in front:
+- The card note gives the card by section: each heading, folded section, question and figure has a handle, such as s3, its name and the words under it. When the captain asks to see or show a part of the card in front, such as "show me the storage format for the markers", this comes before rule 1: pick the section whose name or words hold what they mean, folded ones included, however loosely they word it, and call press with cards.show-section and that section's handle. Never call work for it, and never scroll up or down to look for it.
+- When they mean a particular line, table or term inside the section, add words: a short phrase copied exactly from that section's words in the note, which lights it on their screen. Leave words out when they mean the section as a whole.
+- Never say a handle aloud; say the section's name. When two or more sections fit about as well, move nothing: ask which they mean, naming them.
+- Move the screen only when they ask to see, show, find or go to something on the card. When they ask a question that a section answers, answer it from the note and move nothing.
+- When no section fits, move nothing: say so and name the closest section.`;
+
 /** A call whose window runs no move, such as a phone's, and the Settings test call. */
 export const CALL_SETUP: VoiceSetup = {
   instructions: CALL_INSTRUCTIONS,
@@ -342,6 +376,13 @@ export const CALL_SETUP: VoiceSetup = {
 export const MOVING_CALL_SETUP: VoiceSetup = {
   instructions: `${CALL_INSTRUCTIONS}\n\n${PRESS_INSTRUCTIONS}`,
   tools: [WORK_TOOL, PRESS_TOOL],
+  marking: MARKING_INSTRUCTIONS,
+};
+
+/** A moving call whose window also brings a card's section into view (`call-voice-sections`). */
+export const SECTION_CALL_SETUP: VoiceSetup = {
+  instructions: `${MOVING_CALL_SETUP.instructions}\n\n${SECTION_INSTRUCTIONS}`,
+  tools: [WORK_TOOL, SECTION_PRESS_TOOL],
   marking: MARKING_INSTRUCTIONS,
 };
 
@@ -392,6 +433,33 @@ export function movedResult(
   const place = from ? ` ${PLACE_WORDS[from]} Say where it was.` : "";
   return `Done: ${VOICE_MOVE_WORDS[move]}. ${front}${place} Say what moved in a few words.`;
 }
+
+/**
+ * What the voice hears once a section is in view: `words` says whether the
+ * phrase it named was lit there or was not found in that section.
+ */
+export function sectionShownResult(name: string, words?: "lit" | "missing"): string {
+  const found =
+    words === "lit"
+      ? " The words you named are lit there."
+      : words === "missing"
+        ? " The words you named were not found in that section, so it shows from its top."
+        : "";
+  return `Done: the section "${name}" of the card in front is in view.${found} Say so in a few words.`;
+}
+
+/** Why showing a section moved nothing before any window ran it, served to the voice and so in English. */
+export const SECTION_REFUSALS = {
+  noHandle: (said: string) =>
+    said
+      ? `no section of the card in front has the handle "${said}". Pick the section from the card note and press cards.show-section with its handle, such as s3`
+      : "say which section: press cards.show-section with the handle of a section in the card note, such as s3",
+  otherCard:
+    "that section is on another card, not the one in front. Pick a section from the newest card note, or go to that card first",
+  changed:
+    "the card changed since you read that section. Pick the section again from the newest card note",
+  noSections: "this screen cannot bring a section into view",
+} as const;
 
 /** What the voice hears when the window refused its move, in the window's own words. */
 export function moveRefusedResult(refusal: string): string {
@@ -518,6 +586,25 @@ function questionWords(question: CardNoteQuestion): string {
     ...(question.written !== undefined ? [`Something else "${question.written}"`] : []),
   ];
   return `${head}${offered}; picked ${now.length ? now.join(", ") : "nothing"}`;
+}
+
+const SECTION_KIND_WORDS: Readonly<Record<CardSectionKind, string>> = {
+  heading: "heading",
+  fold: "folded section",
+  question: "question",
+  figure: "figure",
+};
+
+/** One line of a card note given by section: the section's handle, kind and name and the words under it. */
+export function sectionLine(
+  words: string,
+  section?: { handle: string; kind: CardSectionKind; name: string; first: boolean },
+): string {
+  if (!section) return words;
+  const head = section.first
+    ? `${section.handle} ${SECTION_KIND_WORDS[section.kind]} "${section.name}"`
+    : `${section.handle} goes on`;
+  return words ? `${head}: ${words}` : head;
 }
 
 /**

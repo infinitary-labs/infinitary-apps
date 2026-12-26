@@ -7,7 +7,7 @@ import { RECORDING_LIMIT_SECONDS } from "../voice/recordingPieces";
 import { voiceController } from "../voice/voiceController";
 import { insertVoiceTranscript } from "../voice/voiceInput";
 import { releaseWhisper } from "../voice/whisperClient";
-import { mainInputHeld, transcribeFailedWords, transcribeRecording } from "./composer";
+import { mainInputHeld, transcribeFailedWords } from "./composer";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 
 /**
@@ -214,16 +214,36 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
     },
     acceptRecording: (held = false) => {
       if (!get().recording) return;
-      transcribeRecording(set, get, held, async (text, current) => {
-        if (text) insertWords(set, get, text);
-        if (!get().queuedSend) return;
-        // A queued send still waits for every file to be ready.
-        await whenPrepared(MAIN_FILES_KEY);
-        if (!current() || !get().queuedSend) return;
-        // The words are in, so this send leaves instead of waiting again.
-        set({ transcribing: false });
-        get().submit();
-      });
+      const generation = get().voiceGeneration;
+      const current = () => generation === get().voiceGeneration;
+      set((s) => ({
+        recording: false,
+        transcribing: true,
+        // The message box takes focus with the recording's end, not only with its
+        // words, so an Enter pressed meanwhile never presses a card's button.
+        ...(s.voiceField === null ? { focusRequest: s.focusRequest + 1 } : {}),
+      }));
+      void voiceController
+        .finish(held)
+        .then(async (text) => {
+          if (!get().dictation?.enabled || !current()) return;
+          if (text) insertWords(set, get, text);
+          if (!get().queuedSend) return;
+          // A queued send still waits for every file to be ready.
+          await whenPrepared(MAIN_FILES_KEY);
+          if (!current() || !get().queuedSend) return;
+          // The words are in, so this send leaves instead of waiting again.
+          set({ transcribing: false });
+          get().submit();
+        })
+        .catch((error: unknown) => {
+          if (!get().dictation?.enabled || !current()) return;
+          set({ voiceNotice: { kind: "error", message: transcribeFailedWords(error) } });
+        })
+        .finally(() => {
+          // A send still waiting here has no words to go with.
+          if (current()) set({ transcribing: false, queuedSend: null });
+        });
     },
     abandonRecording: () => {
       if (!get().recording) return;

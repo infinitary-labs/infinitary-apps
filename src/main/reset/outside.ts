@@ -10,6 +10,7 @@ import {
   rmdirSync,
   rmSync,
   statSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -205,10 +206,11 @@ export const COMMAND_LINK_DIR = "/usr/local/bin";
 /**
  * Removes the command's link Settings made and the agent skill `setup skill`
  * wrote. The link goes only while it still leads to this copy's own command,
- * so another flavor's link and anything else at that name stay; the skill
- * goes only while it still reads as the app wrote it and no other flavor's
- * folder sits beside this one, since every flavor writes the same skill.
- * True once neither is left.
+ * so another flavor's link and anything else at that name stay, and it goes
+ * whether or not that command is still there; the skill goes only while it
+ * still reads as the app wrote it and no other flavor's folder sits beside
+ * this one, since every flavor writes the same skill. True once neither is
+ * left.
  */
 export function clearCommandLink(input: {
   flavor: BuildFlavor;
@@ -221,7 +223,10 @@ export function clearCommandLink(input: {
   let cleared = true;
   const link = join(input.linkDir ?? COMMAND_LINK_DIR, INFINITARY_COMMAND);
   try {
-    if (lstatSync(link).isSymbolicLink() && readlinkSync(link) === input.command) rmSync(link);
+    // unlinkSync, never rmSync: on some Node 24 releases, 24.10.0 among them,
+    // rmSync reads what the link leads to, so a link whose command is gone
+    // stays and no error says so.
+    if (lstatSync(link).isSymbolicLink() && readlinkSync(link) === input.command) unlinkSync(link);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") cleared = false;
   }

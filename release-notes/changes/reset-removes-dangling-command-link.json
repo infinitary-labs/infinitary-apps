@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "reset-removes-dangling-command-link",
+      "reason": "Internal: a reset removes the command's link with unlink instead of rm, so the link goes even when the command it leads to is gone on any Node 24 release; the app's bundled Node already removed such a link, so nothing a person sees changes, and the reset's unit test now passes on Node 24.10.0."
+    }
+  ]
+}

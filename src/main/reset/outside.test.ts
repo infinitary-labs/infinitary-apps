@@ -8,7 +8,7 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { SKILL_TEXT } from "@core/axi/captainCommands";
 import type { CustodyRemove, SecretCustody } from "@core/secrets/custody";
 import { appIdOf } from "@shared/codeNames";
@@ -252,12 +252,23 @@ describe("the command's link and skill a reset clears", () => {
     return { linkDir, homeDir, skillDir, command, dataDir: join(parent, "infinitary") };
   }
 
-  it("removes this copy's own link and the skill as the app wrote it", () => {
+  it("removes this copy's own link and the skill as the app wrote it, and leaves the command", () => {
     const at = place();
+    mkdirSync(dirname(at.command), { recursive: true });
+    writeFileSync(at.command, "#!/bin/sh\n");
     symlinkSync(at.command, join(at.linkDir, "infinitary-axi"));
     expect(clearCommandLink({ flavor: "release", ...at })).toBe(true);
-    expect(() => lstatSync(join(at.linkDir, "infinitary-axi"))).toThrow();
+    expect(() => lstatSync(join(at.linkDir, "infinitary-axi"))).toThrow("ENOENT");
+    expect(readFileSync(at.command, "utf8")).toBe("#!/bin/sh\n");
     expect(existsSync(at.skillDir)).toBe(false);
+  });
+
+  it("removes this copy's own link once the command it led to is gone", () => {
+    const at = place();
+    symlinkSync(at.command, join(at.linkDir, "infinitary-axi"));
+    expect(existsSync(at.command)).toBe(false);
+    expect(clearCommandLink({ flavor: "release", ...at })).toBe(true);
+    expect(() => lstatSync(join(at.linkDir, "infinitary-axi"))).toThrow("ENOENT");
   });
 
   it("keeps a link to another copy, a skill the person changed, and the shared skill beside another flavor", () => {

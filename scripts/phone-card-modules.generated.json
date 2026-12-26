@@ -236,6 +236,7 @@
     "src/renderer/src/design/tokens/spacing.css",
     "src/renderer/src/design/tokens/typography.css",
     "src/renderer/src/plugins/frames/frameController.ts",
+    "src/renderer/src/plugins/frames/frameFind.ts",
     "src/renderer/src/plugins/frames/frameLink.ts",
     "src/renderer/src/plugins/frames/frameStylesheet.ts",
     "src/renderer/src/plugins/frames/frameSubscriptions.ts",

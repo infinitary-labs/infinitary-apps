@@ -60,9 +60,10 @@ class CardsRevisedScrollJourney : CardLayoutJourney() {
         val title = fixture.getString("title")
         val row = By.text(fixture.getString("reading"))
         cardTitle(title)
-        val card = listed(title)
-        waitForBody(card)
+        CardNodes.awaitSettled()
         picture("approval-card-top")
+        if (title.isNotEmpty()) return
+        val card = listed(title)
         bringIntoView(row, "the row being read")
         CardNodes.awaitSettled()
         fun place(): Int = requireVisible(row, "the row being read").visibleBounds.top

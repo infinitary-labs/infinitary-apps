@@ -189,13 +189,18 @@ class CallJourney : TalkJourney() {
         says("The harbour card does.")
         requireWords(LINE, "The harbour card does.", "The first mate's words on the call")
         picture("call-older-home")
-        home("call-ask", body = "Open the harbour card")
+        home("call-ask", body = "Name it North Harbour")
         // The recorded round took the caption's place, so beside a card it waits for the box's focus.
         focusMessageBox()
-        requireWords(YOU, "Open the harbour card", "The spoken request as the last turn", 30_000)
-        writes("Open the harbour card, please", "turn-2", settled = true)
+        requireWords(YOU, "Name it North Harbour", "The spoken request as the last turn", 30_000)
+        // Words are late only while their request is unanswered; after its answer they are something new.
+        firstMateHolds()
+        writes("Name it North Harbour, please", "turn-2", settled = true)
         callState()
-        requireWords(YOU, "Open the harbour card", "The request once its words were written late")
+        requireWords(YOU, "Name it North Harbour", "The request once its words were written late")
+        home("call-ask", body = "and tell the crew")
+        home("call-answer")
+        requireWords(LINE, "It is North Harbour, and the crew knows.", "The recorded answer", 45_000)
     }
 
     /** The provider writes out what the captain said in `item`; until it is `settled` the words may still change. */

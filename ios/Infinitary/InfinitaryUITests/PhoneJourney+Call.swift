@@ -168,13 +168,18 @@ extension PhoneJourney {
         _ = try await home("call-say", body: callJSON(["words": "The harbour card does."]))
         callLine("The harbour card does.")
         picture("call-older-home")
-        _ = try await home("call-ask", body: "Open the harbour card")
+        _ = try await home("call-ask", body: "Name it North Harbour")
         // The recorded round took the caption's place, so beside a card it waits for the box's focus.
         let focused = focusBoxForLastTurn()
-        callYou("Said on a call, Open the harbour card", exactly: true, timeout: 30)
-        try await callWrites("Open the harbour card, please", item: "turn-2", settled: true)
+        callYou("Said on a call, Name it North Harbour", exactly: true, timeout: 30)
+        // Words are late only while their request is unanswered; after its answer they are something new.
+        _ = try await readPhoneUntil(45, interval: 1, read: { try await self.home("call-held", method: "GET")["held"] as? Int }, until: { $0 == 1 })
+        try await callWrites("Name it North Harbour, please", item: "turn-2", settled: true)
         _ = try await callState()
-        callYou("Said on a call, Open the harbour card", exactly: true)
+        callYou("Said on a call, Name it North Harbour", exactly: true)
+        _ = try await home("call-ask", body: "and tell the crew")
+        _ = try await home("call-answer")
+        callLine("It is North Harbour, and the crew knows.", timeout: 45)
         if focused { try await dismissKeyboardForProbe() }
     }
 

@@ -110,9 +110,9 @@ export type CombineInput = {
   mergedBase?: (change: BatchChange) => MergedBase | undefined;
   /**
    * Every version of the task a change was built on that the record names,
-   * merged or not: the one the change started on and each it pushed. Work
-   * that one of them had and the version in the batch dropped never goes in
-   * with the change (`droppedWork`).
+   * merged or not: the one the change started on and each it pushed. A
+   * change whose branch still holds one of them is left out where it would
+   * bring back work the version in the batch dropped (`droppedWork`).
    */
   parentVersions?: (change: BatchChange) => readonly string[];
   /**
@@ -867,8 +867,8 @@ export async function clashesWithBatch(input: {
    * For a change no mark covers: what the combine reads its branch against
    * (`readFrom`), with the task that merged at `merged` as `after`, so the
    * same difference is tried. One built on a version that practice judges
-   * (`practiceJudges`), or that the combine leaves out with a reason of its
-   * own, is not tried here.
+   * (`practiceJudges`), or that the combine leaves out for a batch version
+   * its branch holds (`departedBeyond`), is not tried here.
    */
   unmarked?: Pick<VersionReading, "taskId" | "versions" | "stands"> & {
     after?: string;

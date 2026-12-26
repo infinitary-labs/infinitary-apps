@@ -20,6 +20,15 @@ var PhoneSettingsWords = (function(exports) {
     language$1 = tag;
     for (const listener of listeners) listener(tag);
   }
+  function inLanguage(tag, word) {
+    const spoken = language$1;
+    language$1 = tag;
+    try {
+      return word();
+    } finally {
+      language$1 = spoken;
+    }
+  }
   function languageLocale() {
     return languageFormatTag(language$1);
   }
@@ -17656,6 +17665,356 @@ var PhoneSettingsWords = (function(exports) {
     }
     return `Each subtotal includes the model calls made for its tasks.`;
   }
+  function updateChannelFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تغيير قناة التحديث. حاول مرة أخرى بعد انتهاء أي تحديث جارٍ.`;
+      case "cs":
+        return `Kanál aktualizací se nepodařilo změnit. Zkuste to znovu, až žádná aktualizace nepoběží.`;
+      case "de":
+        return `Der Update-Kanal konnte nicht gewechselt werden. Versuche es erneut, sobald kein Update mehr läuft.`;
+      case "es":
+        return `No se pudo cambiar el canal de actualizaciones. Inténtalo de nuevo cuando no haya ninguna actualización en curso.`;
+      case "fr":
+        return `Le canal de mise à jour n’a pas pu être changé. Réessayez une fois toute mise à jour terminée.`;
+      case "ja":
+        return `アップデートチャンネルを変更できませんでした。進行中のアップデートが終わってから、もう一度お試しください。`;
+      case "ko":
+        return `업데이트 채널을 바꾸지 못했어요. 진행 중인 업데이트가 끝난 후 다시 시도하세요.`;
+      case "pl":
+        return `Nie udało się zmienić kanału aktualizacji. Spróbuj ponownie, gdy żadna aktualizacja nie będzie już trwać.`;
+      case "pt-BR":
+        return `Não foi possível trocar o canal de atualização. Tente de novo quando nenhuma atualização estiver em andamento.`;
+      case "ru":
+        return `Не удалось сменить канал обновлений. Попробуйте снова, когда ни одно обновление не будет выполняться.`;
+      case "vi":
+        return `Không đổi được kênh cập nhật. Hãy thử lại khi không còn bản cập nhật nào đang chạy.`;
+      case "zh-Hans":
+        return `无法更改更新渠道。请等正在进行的更新完成后重试。`;
+      case "zh-Hant":
+        return `無法變更更新管道。請等進行中的更新完成後再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé çĥáññéļ çöûļð ñöţ ƀé çĥáñĝéð. Ţŕý áĝáîñ áƒţéŕ áñý ûþðáţé ĥáš ƒîñîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update channel could not be changed. Try again after any update has finished.‬`;
+    }
+    return `The update channel could not be changed. Try again after any update has finished.`;
+  }
+  function updateCheckFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر التحقق من التحديثات.`;
+      case "cs":
+        return `Nepodařilo se vyhledat aktualizace.`;
+      case "de":
+        return `Es konnte nicht nach Updates gesucht werden.`;
+      case "es":
+        return `No se pudieron buscar actualizaciones.`;
+      case "fr":
+        return `Impossible de rechercher les mises à jour.`;
+      case "ja":
+        return `アップデートを確認できませんでした。`;
+      case "ko":
+        return `업데이트를 확인하지 못했어요.`;
+      case "pl":
+        return `Nie udało się sprawdzić aktualizacji.`;
+      case "pt-BR":
+        return `Não foi possível verificar atualizações.`;
+      case "ru":
+        return `Не удалось проверить обновления.`;
+      case "vi":
+        return `Không kiểm tra được bản cập nhật.`;
+      case "zh-Hans":
+        return `未能检查更新。`;
+      case "zh-Hant":
+        return `無法檢查更新。`;
+      case "en-XA":
+        return `[Ûþðáţéš çöûļð ñöţ ƀé çĥéçķéð. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Updates could not be checked.‬`;
+    }
+    return `Updates could not be checked.`;
+  }
+  function updateLater() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ينتظر التحديث حتى تختاره من جديد. ويستمر عملك.`;
+      case "cs":
+        return `Aktualizace počká, dokud ji znovu nevyberete. Vaše práce pokračuje.`;
+      case "de":
+        return `Das Update wartet, bis du es wieder wählst. Deine Arbeit läuft weiter.`;
+      case "es":
+        return `La actualización espera hasta que vuelvas a elegirla. Tu trabajo continúa.`;
+      case "fr":
+        return `La mise à jour attend que vous la choisissiez de nouveau. Votre travail continue.`;
+      case "ja":
+        return `アップデートは、もう一度選ぶまで待ちます。作業はそのまま続きます。`;
+      case "ko":
+        return `업데이트는 다시 고를 때까지 기다려요. 작업은 계속 진행돼요.`;
+      case "pl":
+        return `Aktualizacja czeka, aż wybierzesz ją ponownie. Twoja praca trwa dalej.`;
+      case "pt-BR":
+        return `A atualização espera até você escolhê-la de novo. Seu trabalho continua.`;
+      case "ru":
+        return `Обновление подождёт, пока вы снова его не выберете. Ваша работа продолжается.`;
+      case "vi":
+        return `Bản cập nhật sẽ chờ đến khi bạn chọn lại. Công việc của bạn vẫn tiếp tục.`;
+      case "zh-Hans":
+        return `更新会等到你再次选择它。你的工作会继续进行。`;
+      case "zh-Hant":
+        return `更新會等到你再次選擇它。你的工作會繼續進行。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé ŵáîţš ûñţîļ ýöû çĥööšé îţ áĝáîñ. Ýöûŕ ŵöŕķ çáŕŕîéš öñ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update waits until you choose it again. Your work carries on.‬`;
+    }
+    return `The update waits until you choose it again. Your work carries on.`;
+  }
+  function updateMacNotInApplications() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انسخ Infinitary إلى التطبيقات وافتح تلك النسخة قبل التحديث.`;
+      case "cs":
+        return `Před aktualizací zkopírujte Infinitary do složky Aplikace a otevřete tuto kopii.`;
+      case "de":
+        return `Kopiere Infinitary in den Ordner „Programme“ und öffne diese Kopie, bevor du aktualisierst.`;
+      case "es":
+        return `Copia Infinitary en Aplicaciones y abre esa copia antes de actualizar.`;
+      case "fr":
+        return `Copiez Infinitary dans Applications et ouvrez cette copie avant de mettre à jour.`;
+      case "ja":
+        return `アップデートの前に、Infinitary をアプリケーションフォルダーにコピーし、そのコピーを開いてください。`;
+      case "ko":
+        return `업데이트하기 전에 Infinitary를 응용 프로그램 폴더로 복사하고 그 사본을 여세요.`;
+      case "pl":
+        return `Przed aktualizacją skopiuj Infinitary do folderu Aplikacje i otwórz tę kopię.`;
+      case "pt-BR":
+        return `Copie o Infinitary para Aplicativos e abra essa cópia antes de atualizar.`;
+      case "ru":
+        return `Перед обновлением скопируйте Infinitary в «Программы» и откройте эту копию.`;
+      case "vi":
+        return `Hãy sao chép Infinitary vào Ứng dụng (Applications) và mở bản sao đó trước khi cập nhật.`;
+      case "zh-Hans":
+        return `更新前，请把 Infinitary 复制到“应用程序”，并打开那份副本。`;
+      case "zh-Hant":
+        return `更新前，請把 Infinitary 複製到「應用程式」，並開啟那份副本。`;
+      case "en-XA":
+        return `[Çöþý Îñƒîñîţáŕý îñţö Åþþļîçáţîöñš áñð öþéñ ţĥáţ çöþý ƀéƒöŕé ûþðáţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Copy Infinitary into Applications and open that copy before updating.‬`;
+    }
+    return `Copy Infinitary into Applications and open that copy before updating.`;
+  }
+  function updateMacTooOld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبّت Infinitary على macOS Monterey أو أحدث لاستخدام التحديثات داخل التطبيق.`;
+      case "cs":
+        return `Chcete-li aktualizovat přímo v aplikaci, nainstalujte Infinitary na macOS Monterey nebo novější.`;
+      case "de":
+        return `Installiere Infinitary auf macOS Monterey oder neuer, um Updates in der App zu nutzen.`;
+      case "es":
+        return `Instala Infinitary en macOS Monterey o posterior para usar las actualizaciones dentro de la app.`;
+      case "fr":
+        return `Installez Infinitary sur macOS Monterey ou une version ultérieure pour utiliser les mises à jour dans l’app.`;
+      case "ja":
+        return `アプリ内アップデートを使うには、macOS Monterey 以降に Infinitary をインストールしてください。`;
+      case "ko":
+        return `앱 안에서 업데이트하려면 macOS Monterey 이상에 Infinitary를 설치하세요.`;
+      case "pl":
+        return `Aby korzystać z aktualizacji w aplikacji, zainstaluj Infinitary na macOS Monterey lub nowszym.`;
+      case "pt-BR":
+        return `Instale o Infinitary no macOS Monterey ou posterior para usar as atualizações no app.`;
+      case "ru":
+        return `Чтобы обновляться в приложении, установите Infinitary на macOS Monterey или новее.`;
+      case "vi":
+        return `Hãy cài Infinitary trên macOS Monterey trở lên để dùng cập nhật trong ứng dụng.`;
+      case "zh-Hans":
+        return `要使用应用内更新，请在 macOS Monterey 或更高版本上安装 Infinitary。`;
+      case "zh-Hant":
+        return `若要使用 App 內更新，請在 macOS Monterey 或以上版本安裝 Infinitary。`;
+      case "en-XA":
+        return `[Îñšţáļļ Îñƒîñîţáŕý öñ ɱáçÖŠ Ṁöñţéŕéý öŕ ļáţéŕ ţö ûšé îñ-áþþ ûþðáţéš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Install Infinitary on macOS Monterey or later to use in-app updates.‬`;
+    }
+    return `Install Infinitary on macOS Monterey or later to use in-app updates.`;
+  }
+  function updateNotFromImage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحديثات داخل التطبيق مخصّصة للنسخ المثبّتة من صورة القرص فقط. حدّث نسخ Homebrew عبر Homebrew.`;
+      case "cs":
+        return `Aktualizace přímo v aplikaci jsou jen pro kopie nainstalované z obrazu disku. Kopie z Homebrew aktualizujte přes Homebrew.`;
+      case "de":
+        return `Updates in der App gibt es nur für Kopien, die vom Disk-Image installiert wurden. Halte Homebrew-Kopien über Homebrew aktuell.`;
+      case "es":
+        return `Las actualizaciones dentro de la app son solo para copias instaladas desde la imagen de disco. Mantén actualizadas las copias de Homebrew con Homebrew.`;
+      case "fr":
+        return `Les mises à jour dans l’app ne concernent que les copies installées depuis l’image disque. Gardez les copies Homebrew à jour avec Homebrew.`;
+      case "ja":
+        return `アプリ内アップデートは、ディスクイメージからインストールしたコピーだけで使えます。Homebrew のコピーは Homebrew でアップデートしてください。`;
+      case "ko":
+        return `앱 안의 업데이트는 디스크 이미지로 설치한 사본에서만 쓸 수 있어요. Homebrew 사본은 Homebrew로 업데이트하세요.`;
+      case "pl":
+        return `Aktualizacje w aplikacji są tylko dla kopii zainstalowanych z obrazu dysku. Kopie z Homebrew aktualizuj przez Homebrew.`;
+      case "pt-BR":
+        return `As atualizações no app são só para cópias instaladas pela imagem de disco. Mantenha as cópias do Homebrew atualizadas pelo Homebrew.`;
+      case "ru":
+        return `Обновления в приложении доступны только для копий, установленных из образа диска. Копии из Homebrew обновляйте через Homebrew.`;
+      case "vi":
+        return `Cập nhật trong ứng dụng chỉ dành cho bản sao được cài từ ảnh đĩa. Hãy cập nhật bản sao Homebrew bằng Homebrew.`;
+      case "zh-Hans":
+        return `应用内更新仅适用于从磁盘映像安装的副本。请通过 Homebrew 更新 Homebrew 副本。`;
+      case "zh-Hant":
+        return `App 內更新僅適用於從磁碟映像檔安裝的副本。請透過 Homebrew 更新 Homebrew 副本。`;
+      case "en-XA":
+        return `[Îñ-áþþ ûþðáţéš áŕé öñļý ƒöŕ çöþîéš îñšţáļļéð ƒŕöɱ ţĥé ðîšķ îɱáĝé. Ķééþ Ĥöɱéƀŕéŵ çöþîéš ûþðáţéð ţĥŕöûĝĥ Ĥöɱéƀŕéŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮In-app updates are only for copies installed from the disk image. Keep Homebrew copies updated through Homebrew.‬`;
+    }
+    return `In-app updates are only for copies installed from the disk image. Keep Homebrew copies updated through Homebrew.`;
+  }
+  function updateNotRestarted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحديث جاهز، لكن تعذّر على Infinitary إكمال إعادة التشغيل. حاول إعادة التشغيل مرة أخرى بعد توقف عملك الجاري.`;
+      case "cs":
+        return `Aktualizace je připravená, ale aplikaci Infinitary se nepodařilo dokončit restart. Zkuste restart znovu, až se vaše běžící práce zastaví.`;
+      case "de":
+        return `Das Update ist bereit, aber Infinitary konnte den Neustart nicht abschließen. Versuche den Neustart erneut, wenn deine laufende Arbeit angehalten hat.`;
+      case "es":
+        return `La actualización está lista, pero Infinitary no pudo terminar de reiniciarse. Intenta reiniciar de nuevo cuando se detenga tu trabajo en curso.`;
+      case "fr":
+        return `La mise à jour est prête, mais Infinitary n’a pas pu finir de redémarrer. Essayez de redémarrer de nouveau une fois votre travail en cours arrêté.`;
+      case "ja":
+        return `アップデートの準備はできていますが、Infinitary は再起動を完了できませんでした。実行中の作業が止まってから、もう一度再起動してください。`;
+      case "ko":
+        return `업데이트는 준비됐지만 Infinitary가 다시 시작을 마치지 못했어요. 실행 중인 작업이 멈춘 후 다시 시작해 보세요.`;
+      case "pl":
+        return `Aktualizacja jest gotowa, ale Infinitary nie udało się dokończyć ponownego uruchamiania. Spróbuj uruchomić ponownie, gdy twoja trwająca praca się zatrzyma.`;
+      case "pt-BR":
+        return `A atualização está pronta, mas o Infinitary não conseguiu terminar de reiniciar. Tente reiniciar de novo depois que seu trabalho em andamento parar.`;
+      case "ru":
+        return `Обновление готово, но Infinitary не удалось завершить перезапуск. Попробуйте перезапустить снова, когда текущая работа остановится.`;
+      case "vi":
+        return `Bản cập nhật đã sẵn sàng, nhưng Infinitary không thể khởi động lại xong. Hãy thử khởi động lại sau khi công việc đang chạy dừng.`;
+      case "zh-Hans":
+        return `更新已就绪，但 Infinitary 未能完成重启。请在正在运行的工作停下后再次尝试重启。`;
+      case "zh-Hant":
+        return `更新已就緒，但 Infinitary 沒能完成重新啟動。請在執行中的工作停下後再次嘗試重新啟動。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé îš ŕéáðý, ƀûţ Îñƒîñîţáŕý çöûļð ñöţ ƒîñîšĥ ŕéšţáŕţîñĝ. Ţŕý ŕéšţáŕţîñĝ áĝáîñ áƒţéŕ ýöûŕ ŕûññîñĝ ŵöŕķ šţöþš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update is ready, but Infinitary could not finish restarting. Try restarting again after your running work stops.‬`;
+    }
+    return `The update is ready, but Infinitary could not finish restarting. Try restarting again after your running work stops.`;
+  }
+  function updateUnconfirmed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تأكيد التحديث. راجع «الإصدار» في الإعدادات قبل المحاولة مرة أخرى.`;
+      case "cs":
+        return `Aktualizaci se nepodařilo potvrdit. Než to zkusíte znovu, podívejte se v Nastavení na řádek „Verze“.`;
+      case "de":
+        return `Das Update konnte nicht bestätigt werden. Sieh in den Einstellungen unter „Version“ nach, bevor du es erneut versuchst.`;
+      case "es":
+        return `No se pudo confirmar la actualización. Mira «Versión» en Configuración antes de volver a intentarlo.`;
+      case "fr":
+        return `La mise à jour n’a pas pu être confirmée. Regardez « Version » dans les Réglages avant de réessayer.`;
+      case "ja":
+        return `アップデートを確認できませんでした。もう一度試す前に、設定の「バージョン」を確認してください。`;
+      case "ko":
+        return `업데이트가 됐는지 확인하지 못했어요. 다시 시도하기 전에 설정의 “버전”을 확인하세요.`;
+      case "pl":
+        return `Nie udało się potwierdzić aktualizacji. Zanim spróbujesz ponownie, sprawdź wiersz „Wersja” w Ustawieniach.`;
+      case "pt-BR":
+        return `Não foi possível confirmar a atualização. Veja “Versão” em Ajustes antes de tentar de novo.`;
+      case "ru":
+        return `Не удалось подтвердить обновление. Прежде чем пробовать снова, посмотрите строку «Версия» в Настройках.`;
+      case "vi":
+        return `Không xác nhận được bản cập nhật. Hãy xem “Phiên bản” trong Cài đặt trước khi thử lại.`;
+      case "zh-Hans":
+        return `无法确认更新是否完成。重试前，请查看设置中的“版本”。`;
+      case "zh-Hant":
+        return `無法確認更新是否完成。再試一次前，請查看設定裡的「版本」。`;
+      case "en-XA":
+        return `[Ţĥé ûþðáţé çöûļð ñöţ ƀé çöñƒîŕɱéð. Çĥéçķ Ṽéŕšîöñ îñ Šéţţîñĝš ƀéƒöŕé ţŕýîñĝ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The update could not be confirmed. Check Version in Settings before trying again.‬`;
+    }
+    return `The update could not be confirmed. Check Version in Settings before trying again.`;
+  }
+  function updateUnknownInstallation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary التأكد من طريقة تثبيت هذه النسخة. أعد تثبيتها من صفحة الإصدارات، وسيبقى عملك المحفوظ.`;
+      case "cs":
+        return `Aplikaci Infinitary se nepodařilo zjistit, jak byla tato kopie nainstalována. Nainstalujte ji znovu ze stránky s vydáními; vaše uložená práce zůstane zachována.`;
+      case "de":
+        return `Infinitary konnte nicht feststellen, wie diese Kopie installiert wurde. Installiere sie von der Release-Seite neu; deine gesicherte Arbeit bleibt erhalten.`;
+      case "es":
+        return `Infinitary no pudo confirmar cómo se instaló esta copia. Vuelve a instalarla desde la página de versiones; tu trabajo guardado se conserva.`;
+      case "fr":
+        return `Infinitary n’a pas pu confirmer comment cette copie a été installée. Réinstallez-la depuis la page des versions ; votre travail enregistré est conservé.`;
+      case "ja":
+        return `Infinitary は、このコピーがどのようにインストールされたかを確認できませんでした。リリースページからインストールし直してください。保存済みの作業はそのまま残ります。`;
+      case "ko":
+        return `Infinitary가 이 사본이 어떻게 설치됐는지 확인하지 못했어요. 릴리스 페이지에서 다시 설치하세요. 저장된 작업은 그대로 남아요.`;
+      case "pl":
+        return `Infinitary nie udało się ustalić, jak zainstalowano tę kopię. Zainstaluj ją ponownie ze strony wydań; twoja zapisana praca pozostanie.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu confirmar como esta cópia foi instalada. Reinstale-a pela página de versões; seu trabalho salvo é mantido.`;
+      case "ru":
+        return `Infinitary не удалось определить, как была установлена эта копия. Переустановите её со страницы выпусков; ваша сохранённая работа останется.`;
+      case "vi":
+        return `Infinitary không xác nhận được bản sao này đã được cài đặt như thế nào. Hãy cài lại từ trang phát hành; công việc đã lưu của bạn được giữ nguyên.`;
+      case "zh-Hans":
+        return `Infinitary 无法确认这份副本是如何安装的。请从发布页面重新安装，你已保存的工作会保留。`;
+      case "zh-Hant":
+        return `Infinitary 無法確認這份副本是如何安裝的。請從發行頁面重新安裝，你已儲存的工作會保留。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ çöñƒîŕɱ ĥöŵ ţĥîš çöþý ŵáš îñšţáļļéð. Ŕéîñšţáļļ îţ ƒŕöɱ ţĥé ŕéļéášéš þáĝé, ķééþîñĝ ýöûŕ šáṽéð ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not confirm how this copy was installed. Reinstall it from the releases page, keeping your saved work.‬`;
+    }
+    return `Infinitary could not confirm how this copy was installed. Reinstall it from the releases page, keeping your saved work.`;
+  }
+  function updateUnwritable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع Infinitary استبدال هذه النسخة. اطلب من مسؤول الحاسوب تثبيت صورة القرص الجديدة، وسيبقى عملك المحفوظ.`;
+      case "cs":
+        return `Aplikace Infinitary nemůže tuto kopii nahradit. Požádejte správce, aby nainstaloval nový obraz disku; vaše uložená práce zůstane zachována.`;
+      case "de":
+        return `Infinitary kann diese Kopie nicht ersetzen. Bitte einen Administrator, das neue Disk-Image zu installieren; deine gesicherte Arbeit bleibt erhalten.`;
+      case "es":
+        return `Infinitary no puede reemplazar esta copia. Pide a un administrador que instale la nueva imagen de disco; tu trabajo guardado se conserva.`;
+      case "fr":
+        return `Infinitary ne peut pas remplacer cette copie. Demandez à un administrateur d’installer la nouvelle image disque ; votre travail enregistré est conservé.`;
+      case "ja":
+        return `Infinitary はこのコピーを置き換えられません。新しいディスクイメージのインストールを管理者に依頼してください。保存済みの作業はそのまま残ります。`;
+      case "ko":
+        return `Infinitary가 이 사본을 바꿀 수 없어요. 관리자에게 새 디스크 이미지를 설치해 달라고 요청하세요. 저장된 작업은 그대로 남아요.`;
+      case "pl":
+        return `Infinitary nie może zastąpić tej kopii. Poproś administratora o zainstalowanie nowego obrazu dysku; twoja zapisana praca pozostanie.`;
+      case "pt-BR":
+        return `O Infinitary não consegue substituir esta cópia. Peça a um administrador que instale a nova imagem de disco; seu trabalho salvo é mantido.`;
+      case "ru":
+        return `Infinitary не может заменить эту копию. Попросите администратора установить новый образ диска; ваша сохранённая работа останется.`;
+      case "vi":
+        return `Infinitary không thể thay thế bản sao này. Hãy nhờ quản trị viên cài ảnh đĩa mới; công việc đã lưu của bạn được giữ nguyên.`;
+      case "zh-Hans":
+        return `Infinitary 无法替换这份副本。请让管理员安装新的磁盘映像，你已保存的工作会保留。`;
+      case "zh-Hant":
+        return `Infinitary 無法取代這份副本。請讓管理員安裝新的磁碟映像檔，你已儲存的工作會保留。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çáññöţ ŕéþļáçé ţĥîš çöþý. Åšķ áñ áðɱîñîšţŕáţöŕ ţö îñšţáļļ ţĥé ñéŵ ðîšķ îɱáĝé, ķééþîñĝ ýöûŕ šáṽéð ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.‬`;
+    }
+    return `Infinitary cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.`;
+  }
   function addedStateLine(added) {
     if (added.stopped) return settingsAddedStopped();
     if (added.withdrawn === "harmful") return settingsAddedWithdrawnHarmful();
@@ -25317,12 +25676,13 @@ ${events}` : prompt;
         speeds: ["fast", "ultrafast"],
         tiers: { standard: "default", fast: "priority", ultrafast: "ultrafast" },
         availability: "list",
+        defaultNamesSpeed: false,
         refusal: "stream-code",
         keepsCostEstimate: false,
         // i18n-exempt: served to the first mate; the window reads settingsSpeedCostCodex.
-        costLine: "Codex Ultrafast uses 8× plan allowance or 6× purchased credits; Fast uses 2.5× allowance or 2× credits.",
-        costBrief: "Ultrafast 8× allowance/6× credits",
+        costLine: "Codex Fast uses 2× purchased credits, and 2× plan allowance on GPT-6.3 Astra and GPT-6.2 or 2.5× on older models; Ultrafast uses 6× allowance on GPT-6.2 or 8× on older models, and 6× credits, or 3× on GPT-6.2 through February 28, 2027.",
         // i18n-exempt: served to the first mate
+        costBrief: "Fast 2× credits, 2× allowance or 2.5× on models before GPT-6.2; Ultrafast 6× allowance on GPT-6.2, 8× on older, 6× credits or 3× on GPT-6.2 through Feb 28, 2027",
         costMessage: "codex"
       }
     },
@@ -25341,6 +25701,7 @@ ${events}` : prompt;
         speeds: ["fast"],
         tiers: { standard: "default", fast: "priority" },
         availability: "replies",
+        defaultNamesSpeed: true,
         refusal: "http-body",
         keepsCostEstimate: true,
         // i18n-exempt: served to the first mate; the window reads settingsSpeedCostGrok.
@@ -26162,6 +26523,12 @@ ${events}` : prompt;
          * request was refused with a 4xx, and answered without reasoning or cache.
          */
         settingsRefused: literal(true).optional(),
+        /**
+         * The server refused the cache marks a Chat line with no catalog profile
+         * sends: a check request was refused with a 4xx, and the same request
+         * without them was answered.
+         */
+        cacheRefused: literal(true).optional(),
         /** The check ran out of time at this reasoning level, after the ones before it passed. */
         timedOutAt: customCheckTimeoutSchema.optional()
       })
@@ -27366,6 +27733,35 @@ ${events}` : prompt;
     }
   });
   const updateChannelSchema = _enum(["stable", "alpha"]);
+  const CARRIED = {
+    installation: updateNotFromImage,
+    unknownInstallation: updateUnknownInstallation,
+    unwritable: updateUnwritable,
+    macTooOld: updateMacTooOld,
+    notInApplications: updateMacNotInApplications,
+    staged: updateNotRestarted,
+    checkFailed: updateCheckFailed,
+    /** A failed channel change, the one problem the Update channel row shows. */
+    channelFailed: updateChannelFailed,
+    unconfirmed: updateUnconfirmed,
+    later: updateLater
+  };
+  const carried = (name) => inLanguage(SOURCE_LANGUAGE, CARRIED[name]);
+  ({
+    installation: carried("installation"),
+    unknownInstallation: carried("unknownInstallation"),
+    unwritable: carried("unwritable"),
+    macTooOld: carried("macTooOld"),
+    notInApplications: carried("notInApplications"),
+    staged: carried("staged"),
+    checkFailed: carried("checkFailed"),
+    channelFailed: carried("channelFailed"),
+    unconfirmed: carried("unconfirmed")
+  });
+  carried("later");
+  new Map(
+    Object.values(CARRIED).map((word) => [inLanguage(SOURCE_LANGUAGE, word), word])
+  );
   const updateWorkSchema = object({
     state: _enum(["saving", "resuming"]),
     /**
@@ -27428,7 +27824,9 @@ ${events}` : prompt;
     channelChoice: boolean().optional(),
     phase: _enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),
     percent: number().min(0).max(100).optional(),
+    /** What went wrong; the sentences code compares travel in English (`updateWorded` words them). */
     problem: string().optional(),
+    /** What a check that offered nothing newer found, in English; a window words it with `nothingNewerWords`. */
     notice: string().optional(),
     /**
      * When the release source last answered a check, in milliseconds since the
@@ -29526,6 +29924,35 @@ ${events}` : prompt;
     const further = FURTHER_KEY.exec(key);
     return further !== null && isForgeHostName(further[1]);
   }
+  const MODEL_CHECK_OUTCOMES = [
+    "checked",
+    "busy",
+    "signed-out",
+    "timed-out",
+    "missing",
+    "failed",
+    "none"
+  ];
+  const MODEL_CHECK_CLIENTS = ["codex", "claude-code"];
+  const modelCheckListSchema = object({
+    client: _enum(MODEL_CHECK_CLIENTS).optional(),
+    clientVersion: string().max(40).optional(),
+    newModels: array(
+      object({
+        id: string().max(200),
+        name: string().max(200).optional(),
+        slots: array(slotSchema).max(4)
+      })
+    ).max(200).optional(),
+    catalogAt: number().optional(),
+    cannotRun: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional(),
+    failsWithChatGpt: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional()
+  });
+  object({
+    outcome: _enum(MODEL_CHECK_OUTCOMES),
+    /** Only on a `checked` answer. */
+    list: modelCheckListSchema.optional()
+  });
   const savedResetResultSchema = object({
     outcome: _enum(["used", "nothing-to-reset", "none-left"]),
     left: number().int().nonnegative().optional()
@@ -29919,6 +30346,17 @@ ${events}` : prompt;
     "inf:sign-ins:allowance-reader-check": {
       request: tuple([object({ command: allowanceReaderCommandSchema })])
     },
+    /**
+     * Check for new models on one of that computer's own accounts
+     * (docs/model-lists.md, "Checking one account now"): it reads that
+     * account's model list there now, with no model turn, and answers how the
+     * read ended and what it found, from the contract change
+     * `model-check-on-computers`. That computer keeps no Models board, so the
+     * home adds the models its board marks new.
+     */
+    "inf:sign-ins:model-check": {
+      request: tuple([object({ accountId: string().min(1).max(256) })])
+    },
     /** Extends a limited account’s list on its own computer (`project-setup-account-choices`). */
     "inf:sign-ins:allow-new-project": {
       request: tuple([
@@ -30087,6 +30525,12 @@ ${events}` : prompt;
      * item stays dim.
      */
     autoSavedResets: boolean().optional(),
+    /**
+     * It checks its own accounts for new models on the home's order (the
+     * contract change `model-check-on-computers`). Absent means it does not,
+     * so the item stays dim.
+     */
+    modelCheck: boolean().optional(),
     /**
      * It takes Use on for its own accounts (the contract change
      * `account-use-on`). Absent means it does not, so the item stays dim.
@@ -30351,7 +30795,7 @@ ${events}` : prompt;
   });
   object({
     watched: literal(true).optional(),
-    /** The captain's Start now placed it: its computer's own hours never keep it off until it closes or the app moves it. */
+    /** The captain's Start now placed it, or a move for the hours was cancelled: its computer's own hours never keep it off until it closes or the app moves it. */
     startNow: literal(true).optional(),
     moved: number().optional(),
     paused: object({
@@ -31707,6 +32151,19 @@ ${events}` : prompt;
       name: string(),
       on: boolean(),
       changedOn: string().optional()
+    }),
+    /**
+     * A server the system had paused was woken by its guard, or ended by it
+     * and started again (docs/run.md, "When the system pauses it"), after
+     * `silentMs` without a sign of life. `deviceId` and `name` are absent for
+     * the first mate's own computer.
+     */
+    object({
+      type: literal("server_silent"),
+      outcome: _enum(["woken", "restarted"]),
+      silentMs: number().int().nonnegative(),
+      deviceId: string().optional(),
+      name: string().optional()
     }),
     /**
      * A paired computer out of reach when Infinitary was reset came back and

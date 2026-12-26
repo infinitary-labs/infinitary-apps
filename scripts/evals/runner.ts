@@ -1173,6 +1173,8 @@ export async function runEvaluation(
                       return true;
                     });
                     shell = shellCallOf(answer);
+                    // A command that fails is an error result in each client's own shell.
+                    if (shell && shell.exitCode !== 0) refusedByApp = true;
                     reached = reachedToolsOf(answer);
                     if (reached.length === 1) called = { name: reached[0]!.tool, args: reached[0]!.params };
                     appRefused = reached.some((call) => call.refusal !== undefined);

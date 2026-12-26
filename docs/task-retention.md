@@ -587,6 +587,10 @@ runs nothing that could remove them.
 It does not reach what an agent wrote in its own words, such as a report, a card, a note or a file it made; those stay until the task is deleted.
 Nor does it reach copies outside the saved conversations: what the AI provider received, a backup, or an export.
 Of what a move or a join set aside it does not reach the conversations Antigravity keeps in its own store, which stay as they were.
+Once a person removes such a folder (`docs/devices.md`,
+"What a move set aside"),
+nothing names the Claude client's own files for its conversations any longer,
+so no later pass reads those.
 
 Where the words went is a ledger, `userData/integrations/outside-reads.json` (`OutsideReads`, 0600): for each conversation, the hours in which it received fenced words, the time of the captain's last delete, and each kind's own last delete, made when a row of that kind was removed, which reaches that kind's words alone.
 `IntegrationsService` writes an hour there whenever it fences an answer or a rule's event summary for a reader.

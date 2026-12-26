@@ -7,6 +7,7 @@ A turn that starts an hour or more after the last request goes on in a cut copy 
 What the first mate is now told there, all of it in the conversation or the turn's context and none of it in the fixed context:
 
 - `recovery` (`CUT_RECOVERY`, `src/core/orchestrator/contextRecovery.ts`), once: the older part was shortened, the first mate read all of it in full when it came, what it said and did stands, and a detail a note no longer holds is one command or one task read away.
+  It says too that finding no trace of something is no sign it was never read, since an answer can cover tasks its command does not name.
 - A note in a long answer's place (`answerNote`, `src/core/session/lateTurnCut.ts`), with the command, when it ran and the answer's length.
 - A note at a long crew report's cut (`reportNote`), naming the task to read.
 - One line in the place of each earlier context (`STATE_NOTE`).

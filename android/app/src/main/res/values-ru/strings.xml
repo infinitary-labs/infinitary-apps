@@ -4420,6 +4420,7 @@
     <string name="panelMoveNotAsked">Задачу перемещает только ваш собственный клик или нажатие клавиши в этой панели. Ничего не записано.</string>
     <string name="panelRailFolded">Панели свёрнуты, чтобы освободить место</string>
     <string name="panelRailMore">Ещё %1$s</string>
+    <string name="panelReadsComputerQuotas">лимиты ваших тарифов на каждом из ваших компьютеров</string>
     <string name="panelReadsSettings">ваши настройки оформления, музыки и некоторые другие</string>
     <string name="panelReadsTaskAsks">ваши сообщения, с которых началась работа, и как идёт эта работа</string>
     <string name="panelRemoveBuilding">Панель %2$s сейчас собирает задача %1$s. Удалите её, когда ход этой задачи закончится.</string>

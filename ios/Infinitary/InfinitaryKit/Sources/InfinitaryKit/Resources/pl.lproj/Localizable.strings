@@ -3577,6 +3577,7 @@
 "panelMoveNotAsked" = "Zadanie przenosi tylko twoje własne kliknięcie lub naciśnięcie klawisza w tym panelu. Niczego nie zapisano.";
 "panelRailFolded" = "Panele zwinięte, żeby zrobić miejsce";
 "panelRailMore" = "Jeszcze %1$@";
+"panelReadsComputerQuotas" = "limity twoich planów na każdym z twoich komputerów";
 "panelReadsSettings" = "twój wygląd, muzykę i kilka innych ustawień";
 "panelReadsTaskAsks" = "twoje wiadomości, które rozpoczęły pracę, i na jakim etapie jest ta praca";
 "panelRemoveBuilding" = "Panel %2$@ jest właśnie budowany przez zadanie %1$@. Usuń go, gdy tura tego zadania się skończy.";

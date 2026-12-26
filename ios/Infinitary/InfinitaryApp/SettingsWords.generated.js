@@ -25234,6 +25234,38 @@ ${events}` : prompt;
      */
     panelSignInNames: array(panelSignInNameSchema).optional()
   });
+  const panelQuotaProviderSchema = object({
+    ...quotaProviderViewSchema.pick({
+      provider: true,
+      label: true,
+      accountLabel: true,
+      plan: true,
+      status: true,
+      stale: true,
+      measuredAt: true,
+      detail: true
+    }).shape,
+    windows: array(quotaWindowViewSchema.omit({ startsAtMs: true }))
+  });
+  object({
+    computers: array(
+      object({
+        computerId: string().min(1).max(128).nullable(),
+        label: string().min(1).max(256),
+        reading: discriminatedUnion("status", [
+          object({
+            status: literal("known"),
+            fetchedAt: number(),
+            providers: array(panelQuotaProviderSchema)
+          }),
+          object({
+            status: literal("unknown"),
+            reason: _enum(["missing", "connecting", "out-of-reach", "unavailable"])
+          })
+        ])
+      })
+    )
+  });
   const catalogModelViewSchema = object({
     /** Quota provider id. */
     provider: string(),

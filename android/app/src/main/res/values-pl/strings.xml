@@ -4420,6 +4420,7 @@
     <string name="panelMoveNotAsked">Zadanie przenosi tylko twoje własne kliknięcie lub naciśnięcie klawisza w tym panelu. Niczego nie zapisano.</string>
     <string name="panelRailFolded">Panele zwinięte, żeby zrobić miejsce</string>
     <string name="panelRailMore">Jeszcze %1$s</string>
+    <string name="panelReadsComputerQuotas">limity twoich planów na każdym z twoich komputerów</string>
     <string name="panelReadsSettings">twój wygląd, muzykę i kilka innych ustawień</string>
     <string name="panelReadsTaskAsks">twoje wiadomości, które rozpoczęły pracę, i na jakim etapie jest ta praca</string>
     <string name="panelRemoveBuilding">Panel %2$s jest właśnie budowany przez zadanie %1$s. Usuń go, gdy tura tego zadania się skończy.</string>

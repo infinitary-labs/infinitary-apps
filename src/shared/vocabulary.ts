@@ -428,6 +428,9 @@ export function reviewSameFilesWords(head?: string): string {
  * own reads a panel may declare, by catalog name.
  */
 export const READ_WORDS: Record<string, string> = {
+  get "quota.computers"() {
+    return m.panelReadsComputerQuotas();
+  },
   "quota.snapshot": "your plans' allowance",
   "tasks.board": "your tasks",
   "tasks.detail": "each task in full, with your words and its reports",

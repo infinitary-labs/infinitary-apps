@@ -3577,6 +3577,7 @@
 "panelMoveNotAsked" = "이 패널에서 직접 클릭하거나 키를 눌러야만 작업이 옮겨져요. 아무것도 기록하지 않았어요.";
 "panelRailFolded" = "공간이 부족해 접은 패널";
 "panelRailMore" = "%1$@개 더";
+"panelReadsComputerQuotas" = "각 컴퓨터에 있는 요금제의 사용 한도";
 "panelReadsSettings" = "모양, 음악 및 몇 가지 다른 설정";
 "panelReadsTaskAsks" = "작업을 시작한 내 메시지와 그 작업의 진행 상황";
 "panelRemoveBuilding" = "%1$@에서 %2$@을(를) 만드는 중입니다. 그 작업의 차례가 끝난 뒤 제거하세요.";

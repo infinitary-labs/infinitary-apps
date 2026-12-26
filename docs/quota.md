@@ -145,6 +145,32 @@ Each model group's weekly limit is kept as its own `model:<families>:7d` pushed 
 They are drawn like Claude's pushed windows (`pushedProviderViews`), one meter a group, marked stale with its age; an account with no reading shows no meter, since unknown is never zero.
 The first mate's allowance line lists each group's room for such an account, since it has no account-wide number (`modelGroupRooms`).
 
+## Every computer's allowance
+
+A panel or a card reads the allowance of the home and of each computer that runs work through `quota.computers`,
+served by `inf:quota:computers` and its same-named value push (`src/core/quota/computerQuotas.ts`).
+Its `computers` array lists the home first, with `computerId` null, then each computer by the id and label `computers.resources` gives it.
+A `reading` is `known`,
+with `fetchedAt` and the rows `quota.snapshot` would give,
+or `unknown` with a typed reason,
+and never a zero:
+`missing` (nothing heard or read yet),
+`connecting`,
+`out-of-reach`,
+or `unavailable` (it was asked and could not say).
+A computer out of reach gives no last reading, since a percentage hours old would pass for a current one.
+
+The home composes the value, already narrowed for a panel, so no sign-in email, organization, account id or credits crosses to a window or a phone with it.
+A computer names its own Claude accounts by its own places,
+so the home names them instead (`claudeNamer`,
+`src/core/quota/panelAccountLabels.ts`):
+the same sign-in goes by one name under every computer,
+the one its lines in the activity feed use,
+and an account that has said no email takes the next free place.
+Free text in a row, such as an account name or an allowance reader's sentence, has each Claude email the home knows written as its account's name, and is left out whole when it still holds an address.
+The home composes again when its own reading, a computer's sign-ins, its reach or its name moves, and pushes only when the value did (`ComputerQuotas`).
+`quota.snapshot` stays the home's own reading alone.
+
 ## One active account per provider
 
 Each provider's catalog entry in `src/shared/providers.ts` declares `accountMode`: `"spread"` (default) or `"one_active"` (enabled for `google-antigravity`).

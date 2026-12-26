@@ -3722,6 +3722,7 @@ object PhoneMessages {
     fun `panelMoveNotAsked`(): String = PhoneWords.format("panelMoveNotAsked", listOf())
     fun `panelRailFolded`(): String = PhoneWords.format("panelRailFolded", listOf())
     fun `panelRailMore`(`count`: String): String = PhoneWords.format("panelRailMore", listOf(`count`))
+    fun `panelReadsComputerQuotas`(): String = PhoneWords.format("panelReadsComputerQuotas", listOf())
     fun `panelReadsSettings`(): String = PhoneWords.format("panelReadsSettings", listOf())
     fun `panelReadsTaskAsks`(): String = PhoneWords.format("panelReadsTaskAsks", listOf())
     fun `panelRemoveBuilding`(`task`: String, `title`: String): String = PhoneWords.format("panelRemoveBuilding", listOf(`task`, `title`))

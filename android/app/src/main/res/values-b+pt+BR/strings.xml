@@ -4280,6 +4280,7 @@
     <string name="panelMoveNotAsked">Só o seu próprio clique ou tecla neste painel move uma tarefa. Nada foi gravado.</string>
     <string name="panelRailFolded">Painéis recolhidos por falta de espaço</string>
     <string name="panelRailMore">mais %1$s</string>
+    <string name="panelReadsComputerQuotas">a franquia dos seus planos em cada um dos seus computadores</string>
     <string name="panelReadsSettings">sua aparência, sua música e algumas outras configurações</string>
     <string name="panelReadsTaskAsks">suas mensagens que iniciaram trabalho e como esse trabalho está</string>
     <string name="panelRemoveBuilding">%1$s está construindo %2$s. Remova-o quando o turno dessa tarefa terminar.</string>

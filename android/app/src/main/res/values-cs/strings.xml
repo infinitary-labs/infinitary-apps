@@ -4420,6 +4420,7 @@
     <string name="panelMoveNotAsked">Úkol přesouvá jen vaše vlastní kliknutí nebo klávesa v tomto panelu. Nic se nezapsalo.</string>
     <string name="panelRailFolded">Panely sbalené kvůli místu</string>
     <string name="panelRailMore">další: %1$s</string>
+    <string name="panelReadsComputerQuotas">limity tvých plánů na každém z tvých počítačů</string>
     <string name="panelReadsSettings">váš vzhled, hudbu a několik dalších nastavení</string>
     <string name="panelReadsTaskAsks">tvoje zprávy, které spustily práci, a jak daleko ta práce je</string>
     <string name="panelRemoveBuilding">Panel %2$s právě vytváří úkol %1$s. Odeberte ho, až skončí aktuální kolo tohoto úkolu.</string>

@@ -446,6 +446,15 @@ export const readCatalog = {
     invalidate: { valueFromPush: "inf:plugins:personal" },
     description: "The personal panels the core has mounted, with their state (dev-only).",
   }),
+  "quota.computers": entry({
+    channel: "inf:quota:computers",
+    args: noArgs,
+    toRequest: () => [],
+    invalidate: { valueFromPush: "inf:quota:computers" },
+    // i18n-exempt: the read catalog's own description, never shown
+    description:
+      "The latest quota reading of the home and each computer that runs work, or why one has none.",
+  }),
   "quota.snapshot": entry({
     channel: "inf:quota:snapshot",
     args: noArgs,

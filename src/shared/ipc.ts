@@ -57,7 +57,7 @@ import { appPanelsSchema } from "./personal/appPanels";
 import { personalSnapshotSchema, personalStoreChangeSchema } from "./personal/manifest";
 import { shellPreferencesSchema } from "./preferences";
 import { authNoticeSchema, authPromptSchema } from "./providers";
-import { quotaSnapshotViewSchema } from "./quota";
+import { computerQuotasSchema, quotaSnapshotViewSchema } from "./quota";
 import { releaseNotesViewSchema } from "./releaseTracking";
 import { computerResourcesSchema } from "./resources";
 import { sharingViewSchema } from "./sharing";
@@ -370,6 +370,8 @@ export const pushContract = {
   "inf:auth:prompt": { payload: authPromptSchema, surface: "core" },
   "inf:auth:notice": { payload: authNoticeSchema, surface: "core" },
   "inf:quota": { payload: quotaSnapshotViewSchema, surface: "core" },
+  // `quota.computers`' value, whole, each time it moves.
+  "inf:quota:computers": { payload: computerQuotasSchema, surface: "core" },
   "inf:models:changed": { payload: okSchema, surface: "core" },
   // The live board, whole, rebuilt from SQLite after each commit and
   // coalesced like inf:cards; `seq` orders pushes (task-system P3).

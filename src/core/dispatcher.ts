@@ -1085,6 +1085,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     ...projectHandlers(services),
 
     "inf:quota:snapshot": () => services.quota.latest() ?? null,
+    "inf:quota:computers": () => services.computerQuotas.read(),
 
     // Settings' Refresh and command search's Recheck allowance are the
     // first mate's recheck: a switched login is read first, and a seat paused

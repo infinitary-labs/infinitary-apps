@@ -52,6 +52,7 @@ import {
 } from "./customApi";
 import { startCustomApiFixture } from "./customApiFixture";
 import { showComputerAccounts, showHomeAccounts } from "./deviceFixtures";
+import { panelBody } from "./frames";
 import { type GitHubStub, STUB_USER_CODE, seedGitHubSignIn, startGitHubStub } from "./githubStub";
 import { handoverCard, leaveSettings, offeredCard } from "./handoverCards";
 import { FIRST_CONTACT_TIMEOUT_MS } from "./helperContact";
@@ -67,9 +68,11 @@ import {
   openModelsBoard,
   setLevelInPanel,
 } from "./modelsBoard";
+import { seedComputerQuotasPanel } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { latestServedTurn, served } from "./providerRequest";
+import { seedGrokAllowance } from "./quotaFixtures";
 import { feedLineOf } from "./rails";
 import { savedText } from "./savedText";
 import { expectNoCard, showCard, shownCard, shownCardFrame } from "./stack";
@@ -188,6 +191,10 @@ const CLAUDE_USED = 27;
 let claudeSpent = false;
 /** The share of Claude's extra usage spent while `claudeSpent` holds. */
 const CLAUDE_CREDITS_USED = 10;
+
+/** What is left of the home's own weekly window, and when it resets, in the limits panel's journey. */
+const HOME_LEFT = 58;
+const HOME_RESETS = "resets Fri";
 
 /** The allowance's stand-in readings, `CODEX_USED` and `CLAUDE_USED`, or Claude spent. */
 const allowance: QuotaHttp = async (url, init) => {
@@ -406,6 +413,8 @@ async function homeAndComputer(
     prepare?: (dataDir: string) => void;
     /** What Claude's client there lists, read in each account's folder; none otherwise. */
     claudeList?: { read: (configDir: string) => Promise<ClaudeModelRow[]>; version: string };
+    /** Lays out the home's data folder before the app starts, and gives the app's environment. */
+    seedHome?: (userDataDir: string) => Record<string, string>;
   } = {},
 ) {
   process.env.PI_OFFLINE = "1";
@@ -418,10 +427,11 @@ async function homeAndComputer(
   if (options.github) Object.assign(process.env, options.github.env);
   const userDataDir = scratchDir("infinitary-e2e-");
   if (options.github) seedGitHubSignIn(userDataDir);
+  const homeEnv = options.seedHome?.(userDataDir);
   const app = await launchApp({
     withMockProvider: true,
     userDataDir,
-    ...(options.github ? { env: options.github.env } : {}),
+    env: { ...options.github?.env, ...homeEnv },
   });
   apps.push(app);
   const { page } = app;
@@ -697,6 +707,98 @@ test("a computer's Claude row says why its allowance is not read there when macO
     }),
   ).toBeVisible();
   expect(claude.ownLogins()).toBe(0);
+});
+
+/**
+ * Issue #461: a panel reads the limits of the main computer and every paired
+ * one, as Settings shows them, and says why one has none.
+ */
+test("a panel draws every computer's limits as Settings shows them, follows a new reading by itself, and gives a reason for a computer out of reach", async () => {
+  const claude = scriptedClaude(false, ORGANIZATION);
+  const saved = savedPasswords(true, claude.holds);
+  const homeAccount = "acct_home_grok";
+  const homeEmail = "captain@example.com";
+  const { page, deviceId } = await homeAndComputer({
+    claude: claude.options,
+    keychain: saved.keychain,
+    seedHome: (userDataDir) => {
+      seedComputerQuotasPanel(userDataDir);
+      return seedGrokAllowance(userDataDir, {
+        accountId: homeAccount,
+        email: homeEmail,
+        left: HOME_LEFT,
+        resets: HOME_RESETS,
+      });
+    },
+  });
+  const panel = panelBody(page, "limits");
+  const home = panel.locator('[data-computer="home"]');
+  const there = panel.locator(`[data-computer="${deviceId}"]`);
+  await expect(home).toContainText(`${HOME_LEFT}%`, { timeout: 30_000 });
+  await expect(there).toContainText(PLACE.who);
+  await expect(there).not.toContainText("%");
+
+  const settings =
+    await test.step("a sign-in there reaches the panel by itself, as its row in Settings says it", async () => {
+      await openIntelligence(page, deviceId);
+      const row = await signInClaudeThere(page, deviceId);
+      await expect(row).toContainText(`${100 - CLAUDE_USED}%`);
+      // A meter's name says its window, what is left and when it resets.
+      const meterThere = await row
+        .getByRole("img", { name: /^session / })
+        .getAttribute("aria-label");
+      await regionShot(row, test.info().outputPath("evidence", "settings-paired-computer.png"));
+      await showHomeAccounts(page);
+      const homeRow = page.locator(`[data-account-row="${homeAccount}"]`);
+      const meterHome = await homeRow
+        .getByRole("img", { name: /^weekly / })
+        .getAttribute("aria-label");
+      await regionShot(homeRow, test.info().outputPath("evidence", "settings-home.png"));
+      await leaveSettings(page);
+      return { meterThere, meterHome };
+    });
+  expect(settings.meterThere).toMatch(new RegExp(`^session ${100 - CLAUDE_USED}% left · resets `));
+  expect(settings.meterHome).toBe(`weekly ${HOME_LEFT}% left · ${HOME_RESETS}`);
+  await expect(there.getByText("Claude · Account 1", { exact: true })).toBeVisible();
+  await expect(
+    there.getByRole("img", { name: settings.meterThere ?? "", exact: true }),
+  ).toBeVisible();
+  await expect(home.getByText("Grok · Crew", { exact: true })).toBeVisible();
+  await expect(
+    home.getByRole("img", { name: settings.meterHome ?? "", exact: true }),
+  ).toBeVisible();
+  const region = page.locator('[data-side-panel="limits"]');
+  await regionShot(region, test.info().outputPath("evidence", "panel-both-computers.png"));
+
+  await test.step("nothing in the value names a person or an account's own id", async () => {
+    const value = await page.evaluate(() =>
+      window.infinitary.plugins.read("quota.computers", {}).then(JSON.stringify),
+    );
+    // What the home itself knows of that computer does hold them, so their absence is the read's work.
+    const known = await page.evaluate(() =>
+      window.infinitary.devices.signIns().then(JSON.stringify),
+    );
+    const [account] = JSON.parse(known)[0].signIns.accounts;
+    expect(known).toContain("builder@example.com");
+    expect(known).toContain(ORGANIZATION);
+    for (const kept of [
+      "builder@example.com",
+      ORGANIZATION,
+      account.id,
+      homeEmail,
+      homeAccount,
+      "credits",
+    ])
+      expect(value).not.toContain(kept);
+  });
+
+  await test.step("a computer out of reach gives its reason in place of its numbers", async () => {
+    await Promise.all(runs.splice(0).map((run) => run.stop()));
+    await expect(there.locator("[data-reason]")).toHaveText("out-of-reach");
+    await expect(there).not.toContainText("%");
+    await expect(home).toContainText(`${HOME_LEFT}%`);
+    await regionShot(region, test.info().outputPath("evidence", "panel-out-of-reach.png"));
+  });
 });
 
 // INF-8204, the captain's claude-folder answer: every Claude account there, the first

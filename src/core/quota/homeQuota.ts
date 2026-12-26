@@ -48,7 +48,7 @@ import {
 import { stampSnapshot } from "./creditsSwitch";
 import { createFixtureRefresh } from "./fixture";
 import { createQuotaHttp } from "./http";
-import { panelSignInNames, stampPanelAccountLabels } from "./panelAccountLabels";
+import { type ClaudeNames, panelSignInNames, stampPanelAccountLabels } from "./panelAccountLabels";
 import { PushedQuotaStore, pushedProviderViews } from "./pushedQuota";
 import { type QuotaRefresh, QuotaService } from "./quotaService";
 import { type CustomTokenConnection, customTokenConnectionsWithoutReader } from "./readerless";
@@ -108,6 +108,11 @@ export type HomeQuota = {
    * are forgotten, and the allowance read at once.
    */
   readerChanged: (accountId: string) => void;
+  /**
+   * What each Claude account is called now. The names on the last reading
+   * miss a computer's account first heard of since that reading.
+   */
+  claudeNames: () => ClaudeNames;
   /**
    * The first mate's one-line allowance digest (`allowanceLine`): the
    * home's own accounts, then each computer that runs work's, as the
@@ -186,6 +191,17 @@ export function startHomeQuota(options: {
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
   let signInNames: PanelSignInName[] = [];
+  const namesAfter = (earlier: readonly PanelSignInName[]) =>
+    panelSignInNames(
+      vault.list(CLAUDE_PROVIDER_ID).map((account) => ({
+        label: account.label,
+        identity: vault.identitySync(account.id),
+      })),
+      (options.computers?.() ?? [])
+        .flatMap((computer) => computer.signIns.now()?.accounts ?? [])
+        .filter((account) => account.providerId === CLAUDE_PROVIDER_ID),
+      earlier,
+    );
   // The row carries the switch only while the provider has not refused the
   // account, so a refusal moves work to another account.
   const keepsGoing = (accountId: string) => vault.servesOnCredits(accountId);
@@ -437,16 +453,7 @@ export function startHomeQuota(options: {
     stamp: (snapshot) => {
       const claude = vault.list(CLAUDE_PROVIDER_ID);
       // A fresh reading carries no names, so the last stamp's are the earlier ones.
-      signInNames = panelSignInNames(
-        claude.map((account) => ({
-          label: account.label,
-          identity: vault.identitySync(account.id),
-        })),
-        (options.computers?.() ?? [])
-          .flatMap((computer) => computer.signIns.now()?.accounts ?? [])
-          .filter((account) => account.providerId === CLAUDE_PROVIDER_ID),
-        snapshot.panelSignInNames ?? signInNames,
-      );
+      signInNames = namesAfter(snapshot.panelSignInNames ?? signInNames);
       return {
         ...stampPanelAccountLabels(
           stampSnapshot(snapshot, keepsGoing),
@@ -554,6 +561,10 @@ export function startHomeQuota(options: {
       if (ended.length > 0) quota.restamp();
       return lines;
     },
+    claudeNames: () => ({
+      signIns: namesAfter(signInNames),
+      here: vault.list(CLAUDE_PROVIDER_ID).length,
+    }),
     contextLine: () => allowanceLine(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),
     contextState: () =>
       allowanceState(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),

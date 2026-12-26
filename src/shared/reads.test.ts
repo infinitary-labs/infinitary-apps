@@ -36,6 +36,7 @@ describe("the read catalog", () => {
       "observe.sessions",
       "personal.mounts",
       "projects.list",
+      "quota.computers",
       "quota.snapshot",
       "repos.list",
       "settings.current",

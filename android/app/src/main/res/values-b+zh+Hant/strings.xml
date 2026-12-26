@@ -4000,6 +4000,7 @@
     <string name="panelMoveNotAsked">只有你自己在這個面板裡的點按或按鍵才會移動任務。沒有寫入任何內容。</string>
     <string name="panelRailFolded">面板已收合以騰出空間</string>
     <string name="panelRailMore">還有 %1$s 個</string>
+    <string name="panelReadsComputerQuotas">你每台電腦上的方案額度</string>
     <string name="panelReadsSettings">你的外觀、音樂和其他幾項設定</string>
     <string name="panelReadsTaskAsks">開始了工作的你的訊息，以及這些工作進展到哪裡</string>
     <string name="panelRemoveBuilding">%1$s 正在建置 %2$s。等這項任務的這一輪結束後再移除。</string>

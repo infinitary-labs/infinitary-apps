@@ -113,6 +113,12 @@ These are read-time projections, not stored readiness or permission to start hel
 Each catalog line has a panel value or a ground from a closed set for having none (`PANEL_SETTINGS`, `src/shared/panelSettings.ts`), and a name without a value is refused before anything is read.
 It re-reads when the preferences are pushed or a catalog change leaves its `personalized` line.
 
+`quota.computers` reads the subscription limits of the home and each paired computer that runs work,
+or a typed reason a computer has none (`PanelComputerQuotas`,
+`docs/quota.md`,
+"Every computer's allowance").
+`quota.snapshot` is the home's own reading alone.
+
 `computers.resources` reads current CPU, memory and disk space observations for the home and each paired work computer, including receiver-owned age or an explicit unavailable reason (`PanelComputerResources`, `docs/helper.md`, "Shared live readings").
 A panel declares it in `reads` and calls `reads.subscribe("computers.resources", listener)`; no server module or polling background task is needed.
 All subscribing screens and panels use the same core source and cache, not one sampler per panel.

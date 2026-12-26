@@ -24,6 +24,22 @@ const [snapshot, setSnapshot] = useState<PanelQuotaSnapshot>(null);
 useEffect(() => reads.subscribe("quota.snapshot", setSnapshot), [reads]);
 ```
 
+That snapshot is the main computer's alone. For the limits of every computer,
+declare `quota.computers`: its `computers` array names the main computer with
+`computerId: null`, then each paired computer that runs work, by id and label.
+
+```tsx
+const [quotas, setQuotas] = useState<PanelComputerQuotas>({ computers: [] });
+useEffect(() => reads.subscribe("quota.computers", setQuotas), [reads]);
+```
+
+A `known` reading carries `fetchedAt` and the same rows as the snapshot. An
+`unknown` one carries a `reason` in place of numbers: `missing` (nothing read
+yet), `connecting`, `out-of-reach` or `unavailable`. Say it in the captain's
+language, such as "Out of reach", and never draw a bar for it. One Claude
+account signed in on two computers has the same `accountLabel` under both, so
+do not add the two together: they are one allowance.
+
 Never fetch a provider's usage yourself from `server.ts` when the app already
 senses that provider: two readings of one allowance disagree, and the app's
 is the one with the honesty rules built in. `server.ts` is for a source the

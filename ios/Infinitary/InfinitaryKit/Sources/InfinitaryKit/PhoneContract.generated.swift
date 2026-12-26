@@ -733,6 +733,7 @@ public enum PhonePanelRequest: String, Sendable, CaseIterable {
     case `pluginsSettingsChange` = "inf:plugins:settings:change"
     case `pluginsUpdate` = "inf:plugins:update"
     case `projectsList` = "inf:projects:list"
+    case `quotaComputers` = "inf:quota:computers"
     case `quotaSnapshot` = "inf:quota:snapshot"
     case `reposList` = "inf:repos:list"
     case `settingsCurrent` = "inf:settings:current"
@@ -756,11 +757,11 @@ public enum PhonePanelRequest: String, Sendable, CaseIterable {
         switch self { case .pluginsAllow, .pluginsAskAgain, .pluginsAskFirstmate, .pluginsDb, .pluginsFetch, .pluginsIntegrations, .pluginsInvoke, .pluginsPressed, .pluginsRetry, .pluginsSettingsChange, .pluginsUpdate, .taskPin, .taskRun: true; default: false }
     }
     /// The pushes the phone hears for its panels: what a page hears, and the panel list's own.
-    public static let pushes: Set<String> = ["inf:cards", "inf:computers:resources", "inf:event", "inf:forges", "inf:plugins:app-panels", "inf:plugins:db", "inf:plugins:personal", "inf:quota", "inf:shell:preferences", "inf:tasks", "inf:tasks:delta"]
+    public static let pushes: Set<String> = ["inf:cards", "inf:computers:resources", "inf:event", "inf:forges", "inf:plugins:app-panels", "inf:plugins:db", "inf:plugins:personal", "inf:quota", "inf:quota:computers", "inf:shell:preferences", "inf:tasks", "inf:tasks:delta"]
     /// The pushes a panel's or card's page hears: what the reads it may declare re-read on, and its store's, cards' and feed's.
-    public static let pagePushes: Set<String> = ["inf:cards", "inf:computers:resources", "inf:event", "inf:forges", "inf:plugins:db", "inf:quota", "inf:shell:preferences", "inf:tasks", "inf:tasks:delta"]
+    public static let pagePushes: Set<String> = ["inf:cards", "inf:computers:resources", "inf:event", "inf:forges", "inf:plugins:db", "inf:quota", "inf:quota:computers", "inf:shell:preferences", "inf:tasks", "inf:tasks:delta"]
     /// The asks a crewmate card's page may make for its live reads: only reads, never a panel's store, files or work.
-    public static let cardReads: Set<PhonePanelRequest> = [.automationKept, .automationList, .batchesList, .cardsList, .computersResources, .feedRecent, .forgesChanges, .knowledgeCollections, .knowledgeConcepts, .knowledgeDirection, .knowledgeDirections, .knowledgeEntry, .knowledgeFindings, .knowledgeGraph, .quotaSnapshot, .settingsCurrent, .sqlQuery, .tasksAsks, .tasksBoard, .tasksDetail, .tasksSearch]
+    public static let cardReads: Set<PhonePanelRequest> = [.automationKept, .automationList, .batchesList, .cardsList, .computersResources, .feedRecent, .forgesChanges, .knowledgeCollections, .knowledgeConcepts, .knowledgeDirection, .knowledgeDirections, .knowledgeEntry, .knowledgeFindings, .knowledgeGraph, .quotaComputers, .quotaSnapshot, .settingsCurrent, .sqlQuery, .tasksAsks, .tasksBoard, .tasksDetail, .tasksSearch]
     public static let change = "panels-on-the-phone"
     public static let appPanelsChange = "app-panels-on-the-phone"
     public static let settingsChange = "panel-settings-from-a-view"

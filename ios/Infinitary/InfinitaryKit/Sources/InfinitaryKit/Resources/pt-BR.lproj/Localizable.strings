@@ -3577,6 +3577,7 @@
 "panelMoveNotAsked" = "Só o seu próprio clique ou tecla neste painel move uma tarefa. Nada foi gravado.";
 "panelRailFolded" = "Painéis recolhidos por falta de espaço";
 "panelRailMore" = "mais %1$@";
+"panelReadsComputerQuotas" = "a franquia dos seus planos em cada um dos seus computadores";
 "panelReadsSettings" = "sua aparência, sua música e algumas outras configurações";
 "panelReadsTaskAsks" = "suas mensagens que iniciaram trabalho e como esse trabalho está";
 "panelRemoveBuilding" = "%1$@ está construindo %2$@. Remova-o quando o turno dessa tarefa terminar.";

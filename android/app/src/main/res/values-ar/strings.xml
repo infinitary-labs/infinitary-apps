@@ -4700,6 +4700,7 @@
     <string name="panelMoveNotAsked">لا ينقل مهمةً إلا نقرك أو مفتاحك أنت في هذه اللوحة. لم يُكتب شيء.</string>
     <string name="panelRailFolded">طُويت اللوحات لتوفير المساحة</string>
     <string name="panelRailMore">%1$s أخرى</string>
+    <string name="panelReadsComputerQuotas">رصيد باقاتك على كل حاسوب من حواسيبك</string>
     <string name="panelReadsSettings">مظهرك وموسيقاك وبعض الإعدادات الأخرى</string>
     <string name="panelReadsTaskAsks">رسائلك التي بدأت عملًا، وأين وصل ذلك العمل</string>
     <string name="panelRemoveBuilding">تبني %1$s اللوحة %2$s الآن. أزِلها بعد انتهاء دور هذه المهمة.</string>

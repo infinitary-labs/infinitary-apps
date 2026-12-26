@@ -3577,6 +3577,7 @@
 "panelMoveNotAsked" = "Úkol přesouvá jen vaše vlastní kliknutí nebo klávesa v tomto panelu. Nic se nezapsalo.";
 "panelRailFolded" = "Panely sbalené kvůli místu";
 "panelRailMore" = "další: %1$@";
+"panelReadsComputerQuotas" = "limity tvých plánů na každém z tvých počítačů";
 "panelReadsSettings" = "váš vzhled, hudbu a několik dalších nastavení";
 "panelReadsTaskAsks" = "tvoje zprávy, které spustily práci, a jak daleko ta práce je";
 "panelRemoveBuilding" = "Panel %2$@ právě vytváří úkol %1$@. Odeberte ho, až skončí aktuální kolo tohoto úkolu.";

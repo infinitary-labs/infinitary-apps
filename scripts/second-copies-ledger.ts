@@ -503,6 +503,13 @@ export const LEDGER: Ledger = {
         "src/core/firstLaunch.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/index.ts": [stands("owns", OWN_WIRING, 1)],
         "src/core/orchestrator/flagship.ts": [merges("accounts-readers", 1)],
+        "src/core/quota/computerQuotas.ts": [
+          stands(
+            "owns",
+            "every computer's allowance lists the home's own reading first, beside what each computer that runs work said",
+            1,
+          ),
+        ],
         "src/core/quota/homeCredits.ts": [merges("accounts-readers", 2)],
         "src/core/quota/homeQuota.ts": [merges("accounts-readers", 5)],
         "src/core/quota/readerless.ts": [merges("accounts-readers", 1)],

@@ -79,6 +79,29 @@ export function panelSignInNames(
   return [...named.values()];
 }
 
+/** The names in force now: each known sign-in's, and how many Claude accounts the home lists. */
+export type ClaudeNames = { signIns: readonly PanelSignInName[]; here: number };
+
+/**
+ * Names the Claude accounts of computers that run work, asked in the order
+ * they are listed: the name its sign-in goes by, the same one under every
+ * computer, or for an account that has said no email the next place no other
+ * account holds.
+ */
+export function claudeNamer(names: ClaudeNames): (account: ClaudeSignIn) => string {
+  const bySignIn = new Map(names.signIns.map((entry) => [entry.signIn.toLowerCase(), entry.name]));
+  const held = new Set(bySignIn.values());
+  let place = names.here;
+  return (account) => {
+    const known = signInsOf(account)
+      .map((signIn) => bySignIn.get(signIn.toLowerCase()))
+      .find((name) => name !== undefined);
+    if (known !== undefined) return known;
+    while (held.has(placeName(place))) place++;
+    return placeName(place++);
+  };
+}
+
 function signInsOf(account: ClaudeSignIn): string[] {
   return [account.label, account.identity ?? ""].filter((text) => text.includes("@"));
 }

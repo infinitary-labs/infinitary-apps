@@ -3577,6 +3577,7 @@
 "panelMoveNotAsked" = "Chỉ thao tác nhấp hoặc nhấn phím của chính bạn trong bảng này mới di chuyển được tác vụ. Không có gì được ghi.";
 "panelRailFolded" = "Các bảng thu gọn để chừa chỗ";
 "panelRailMore" = "Thêm %1$@";
+"panelReadsComputerQuotas" = "hạn mức các gói của bạn trên từng máy tính";
 "panelReadsSettings" = "giao diện, nhạc nền và một vài cài đặt khác của bạn";
 "panelReadsTaskAsks" = "các tin nhắn của bạn đã bắt đầu công việc, và công việc đó đang ở đâu";
 "panelRemoveBuilding" = "%2$@ đang được %1$@ xây dựng. Hãy gỡ bỏ sau khi lượt của tác vụ đó kết thúc.";

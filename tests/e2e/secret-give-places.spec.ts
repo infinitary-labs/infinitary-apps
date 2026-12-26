@@ -53,6 +53,7 @@ const TYPED = "invented_give_17634_typed_value";
 const REASON = "The crew works with this service";
 const GITLAB_HOST = "gitlab.example.com";
 const GATEWAY = "Team gateway";
+const NOTES_NAME = "Notes";
 const BRAVE = {
   to: { place: "web-search", name: "brave" },
   name: "Brave Search",
@@ -310,13 +311,14 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
       field: "Client Secret",
       host: new URL(notes.tokenAddress).origin,
       next: async () => {
-        const added = h.app.evaluate(async (_electron, runs) => {
-          await (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.integrations.add(
-            "mcp",
-            { name: "Notes", runs },
-            true,
-          );
-        }, notes.url);
+        const added = h.app.evaluate(
+          async (_electron, input) => {
+            await (
+              globalThis as SecretsJourneyGlobal
+            ).secretsJourney.core.services.integrations.add("mcp", input, true);
+          },
+          { name: NOTES_NAME, runs: notes.url },
+        );
         await notes.browse(await browser(1));
         await added;
         // The sign-in trades its code only with the app's own secret.
@@ -392,7 +394,10 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     for (const stand of [brave, jev, voice, collector, gitlab]) stand.takes(RENEWED);
     discord.resetToken(RENEWED);
     googleTakes(RENEWED);
-    const names = [...new Set(places.map((place) => place.name))];
+    // The server given to by its address has its own name since it was added.
+    const names = [
+      ...new Set(places.map(({ name }) => (name === new URL(notes.url).host ? NOTES_NAME : name))),
+    ];
     const { section, row } = await replaceByKeys(h, RENEWED);
     for (const name of names) await expect(section.getByRole("status")).toContainText(name);
     await search(RENEWED);

@@ -42,6 +42,8 @@ export const SECRET = "service-key";
 export const VALUE = `invented-${SECRET}`;
 /** A second kept secret, beside the first; its value is long enough to be a code host's key. */
 export const OTHER = "another-service-key";
+/** A replaced secret's value: OAuth's Basic escapes these characters, so one sent as kept is refused. */
+const RENEWED = "a-newer+key/2=";
 export const TASK = "task-1";
 
 const stops: (() => Promise<void> | void)[] = [];
@@ -82,7 +84,7 @@ export function home() {
     copies: async () => (await f.entries()).filter((entry) => !entry.discoverable),
   };
 }
-export type PlaceBench = ReturnType<typeof home>;
+export type Home = ReturnType<typeof home>;
 
 /** What a place's own service and code add to a home: how to name it, and one ordinary use with its key. */
 export type Joined = {
@@ -108,7 +110,7 @@ async function keyed(kind: Parameters<typeof keyedService>[0]) {
 }
 
 /** An integration's binding in a service of its own, its key field registered as the home registers it. */
-function integrated(h: PlaceBench, make: (changed: () => void) => IntegrationBinding) {
+function integrated(h: Home, make: (changed: () => void) => IntegrationBinding) {
   let service: IntegrationsService | undefined;
   service = new IntegrationsService({
     bindings: [make(() => service?.changed())],
@@ -123,7 +125,7 @@ function integrated(h: PlaceBench, make: (changed: () => void) => IntegrationBin
   };
 }
 
-export const PLACES: Record<string, (h: PlaceBench) => Promise<Joined>> = {
+export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
   "web-search": async (h) => {
     const stand = await keyed("brave");
     const keys = searchKeys({
@@ -338,8 +340,21 @@ export const PLACES: Record<string, (h: PlaceBench) => Promise<Joined>> = {
   },
 };
 
+/** Replace on a kept secret, as the Secrets page saves it. */
+async function renews(h: Home, ref: string): Promise<void> {
+  const kept = (await h.f.entries()).find((entry) => entry.ref === ref);
+  await h.f.settings.put({
+    ref,
+    label: ref,
+    value: RENEWED,
+    expectedVersion: kept?.version ?? 0,
+    expectedRevision: kept?.revision ?? null,
+    environment: "",
+  });
+}
+
 /** What the captain asked of every place, INF-17634, run against one. */
-export function placeCases(place: string, join: (h: PlaceBench) => Promise<Joined>): void {
+export function placeCases(place: string, join: (h: Home) => Promise<Joined>): void {
   it("tries it, keeps it with one Allow, and uses it with no further question", async () => {
     const h = home();
     await h.f.put(SECRET);
@@ -420,6 +435,10 @@ export function placeCases(place: string, join: (h: PlaceBench) => Promise<Joine
     const from = (await h.copies()).flatMap((copy) => (copy.source ? [copy.source.ref] : []));
     expect(from).toEqual([OTHER]);
     expect(await joined.use()).toBe(true);
+
+    joined.takes(RENEWED);
+    await renews(h, OTHER);
+    expect(await joined.use()).toBe(true);
   });
 
   it("uses the replaced value once the kept secret is replaced", async () => {
@@ -430,16 +449,8 @@ export function placeCases(place: string, join: (h: PlaceBench) => Promise<Joine
     await h.f.click(SECRET_GIVE_WORDS.allow, h.card());
     await h.ended();
     expect(h.heard[0]?.state).toBe("given");
-    const kept = (await h.f.entries()).find((entry) => entry.ref === SECRET);
-    joined.takes("a-newer-key");
-    await h.f.settings.put({
-      ref: SECRET,
-      label: SECRET,
-      value: "a-newer-key",
-      expectedVersion: kept?.version ?? 0,
-      expectedRevision: kept?.revision ?? null,
-      environment: "",
-    });
+    joined.takes(RENEWED);
+    await renews(h, SECRET);
     expect(await joined.use()).toBe(true);
   });
 }

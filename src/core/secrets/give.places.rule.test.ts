@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { searchKeys } from "../search/searchKeys";
 import { USAGE_CONNECTION_FILE, usageConnection } from "../usageReport/usageConnection";
 import type { SecretGiveRequest } from "./give";
-import { home, type PlaceBench, TASK } from "./givePlacesTestKit";
+import { type Home, home, TASK } from "./givePlacesTestKit";
 import type { Fixture } from "./settingsTestKit";
 
 /**
@@ -108,7 +108,7 @@ afterAll(async () => {
 const save = (connection: ReturnType<typeof usageConnection>, id: string, path = "report") =>
   connection.save({ endpoint: `${origin}/${id}/${path}`, format: "standard", headers: [] });
 
-async function joined(h: PlaceBench, id: string) {
+async function joined(h: Home, id: string) {
   const connection = usageConnection({
     file: join(h.root, USAGE_CONNECTION_FILE),
     keys: h.f.settings,

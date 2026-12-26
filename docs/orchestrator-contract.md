@@ -456,6 +456,7 @@ Everything before the last three turns is cut:
 - Each context the app served becomes one line that names the tasks and saved knowledge it named, and the turn's own input carries the whole state again, compact as after a fold.
 
 A note names every task and saved knowledge entry of its text, an entry with its title, and none from inside words from outside.
+It gives an entry's id alone when no title is sure, and leaves out an entry the text mentions by its id alone, such as in a history or a line saying what superseded it.
 
 **What stays, byte for byte.**
 The captain's words, the first mate's own words and calls, shorter answers, pictures, every wake, crew reports included, the last summary and the last three turns.

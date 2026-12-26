@@ -43,13 +43,19 @@ export function stateNote(body: string): string {
   return `[fm-op] The app left out this earlier copy of its state after a quiet spell; you read it then.${named(body)} The newest complete state later in this conversation stands in its place.`;
 }
 
+/** A title in quotes, up to the quote that closes it: quotes inside it come in pairs, and `knowledge/render.ts` writes one of these after it. */
+const TITLE = String.raw`"((?:[^"\n]|"[^"\n]*")*?)"(?= r\d| [[(]|[,;:]|$)`;
+
 /**
- * A saved knowledge entry as the app's answers write it (`knowledge/render.ts`):
- * its id, then on the same line its title, or for a finding the title of the
- * concept it is about. A command's answer escapes the quotes and line ends.
+ * A saved knowledge entry as `knowledge/render.ts` writes it: a concept with
+ * its title, or a finding with the title of the concept it is about. A
+ * finding's status and a revision's reason can quote other words first, so
+ * only its `about` gives a title.
  */
-const KNOWLEDGE_ENTRY =
-  /(?<![A-Za-z0-9_-])([cf]-[a-z0-9]{6}) (?=(?:concept|finding) |\\?")(?:[^"\\\n]*\\?"([^"\\\n]+)\\?")?/g;
+const KNOWLEDGE_ENTRY = new RegExp(
+  String.raw`(?<![A-Za-z0-9_-])([cf]-[a-z0-9]{6}) (?:finding (?:r\d+ [^\n]*?\) about ${TITLE}|(?=r\d|\[))|(?:concept )?(?:${TITLE}|(?=")))`,
+  "gm",
+);
 
 /**
  * Every task and saved knowledge entry a text names, as a note's sentences.
@@ -65,11 +71,12 @@ function named(text: string): string {
     own += `${text.slice(at, span.start)}\n`;
     at = span.end;
   }
-  own += text.slice(at);
+  // A command's answer escapes line ends and quotes, and the n of an escaped line end reads as part of the next word.
+  own = (own + text.slice(at)).replace(/\\+[nrt]/g, "\n").replace(/\\+"/g, '"');
   // A time zone (UTC-08) and a year's month (2026-12) have a key's shape too.
   const keys = taskKeysIn(own, Number.POSITIVE_INFINITY).filter((key) => /[A-Z].*-[1-9]/.test(key));
   const entries = new Map<string, string>();
-  for (const [, id = "", title] of own.matchAll(KNOWLEDGE_ENTRY))
+  for (const [, id = "", about, title = about] of own.matchAll(KNOWLEDGE_ENTRY))
     if (!entries.get(id)) entries.set(id, title ? ` "${title}"` : "");
   const saved = [...entries].map(([id, title]) => id + title);
   // i18n-exempt: read by the first mate in its own conversation, never by a person

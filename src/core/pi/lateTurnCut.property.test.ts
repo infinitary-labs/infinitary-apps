@@ -36,14 +36,31 @@ const SEED = 0x18652;
 const LIST = Array.from({ length: 217 }, (_, n) => `SHOP-${n + 1}`);
 /** An answer of 2,051 characters that a note naming all of it would not shorten. */
 const ALL_KEYS = Array.from({ length: 240 }, (_, n) => `SHOP-${n + 1}`).join("\n");
-/** Saved knowledge entries as `knowledge/render.ts` writes them, plain and as a command's answer escapes them. */
+/**
+ * Saved knowledge entries as `knowledge/render.ts` writes them, plain and as a
+ * command's answer escapes them, each with what a note says of it.
+ */
 const ENTRIES = [
-  { id: "c-1a2b3c", start: "c-1a2b3c concept ", title: '"Release habits"' },
-  { id: "c-7d8e9f", start: 'c-7d8e9f \\"', title: '\\"Shop windows\\"' },
   {
-    id: "f-9z8y7x",
-    start: "f-9z8y7x finding ",
-    title: 'r1 [you] (observed; not yet checked) about "Tea"',
+    text: '- c-1a2b3c concept "Release habits" r1 [you]; 0 findings\n',
+    named: 'c-1a2b3c "Release habits"',
+  },
+  {
+    text: 'none cited\\n\\nc-4g5h6i concept \\"Night shift\\" [you], revision 2 (edit) by you',
+    named: 'c-4g5h6i "Night shift"',
+  },
+  {
+    text: 'read together with:\\n- c-7d8e9f \\"The \\"shop\\" windows\\": both, \\"weekly\\"',
+    named: 'c-7d8e9f "The "shop" windows"',
+  },
+  { text: '- c-5e6f7g concept "Nails of 5" and up" r1 [you]; 0 findings\n', named: "c-5e6f7g" },
+  {
+    text: 'f-9z8y7x finding r2 [you] (observed; checked by reading "the log") about "Tea": "green"\n',
+    named: 'f-9z8y7x "Tea"',
+  },
+  {
+    text: '\\nf-2b3c4d finding [you], revision 3 (edit) by you: "clearer words", observed\\n',
+    named: "f-2b3c4d",
   },
 ];
 /** The key-shaped words a case writes; a passage cut short can end in part of one. */
@@ -87,9 +104,8 @@ const WORDS = [
   '"sessionId"',
   "🙂 ok",
   "an f-string here",
-  '- c-1a2b3c concept "Release habits" r1 [you]; 0 findings\n',
-  'read together with: - c-7d8e9f \\"Shop windows\\": both are read weekly',
-  'f-9z8y7x finding r1 [you] (observed; not yet checked) about "Tea": green\n',
+  "moved:\\nINF-311",
+  ...ENTRIES.map(({ text }) => text),
 ];
 
 function world(next: () => number) {
@@ -98,7 +114,12 @@ function world(next: () => number) {
     let text = "";
     // A list as long as the one a real note once cut short at 64.
     if (chars > 5_000 && next() < 0.2) text = `${LIST.join(", ")}\n`;
-    while (text.length < chars) text += `${pick(WORDS)} `;
+    while (text.length < chars) {
+      const word = pick(WORDS);
+      // Only a whole entry says what a note must name.
+      const cut = ENTRIES.some((entry) => entry.text === word) && text.length + word.length > chars;
+      text += cut ? ".".repeat(chars - text.length) : `${word} `;
+    }
     return text.slice(0, chars).replace(/[\ud800-\udbff]$/, "x");
   };
   const fence = () => ({
@@ -208,14 +229,12 @@ function naming(text: string): string {
   let own = text;
   for (const { start, end } of fencedSpans(text).reverse())
     own = `${own.slice(0, start)}\n${own.slice(end)}`;
-  const shaped = new Set(own.split(/[^A-Za-z0-9-]+/).filter((word) => KEY.test(word)));
+  const words = own.replaceAll("\\n", "\n").split(/[^A-Za-z0-9-]+/);
+  const shaped = new Set(words.filter((word) => KEY.test(word)));
   const keys = [...shaped].filter((word) => !word.startsWith("UTC"));
-  const saved = ENTRIES.filter(({ start }) => own.includes(start))
-    .sort((a, b) => own.indexOf(a.start) - own.indexOf(b.start))
-    .map(({ id, start, title }) => {
-      const whole = own.includes(start.replace(/\\"$/, "") + title);
-      return whole ? `${id} "${/"([^"\\]+)/.exec(title)?.[1]}"` : id;
-    });
+  const saved = ENTRIES.filter(({ text: entry }) => own.includes(entry))
+    .sort((a, b) => own.indexOf(a.text) - own.indexOf(b.text))
+    .map((entry) => entry.named);
   return [
     ...(keys.length > 0 ? [` It named ${keys.join(", ")}.`] : []),
     ...(saved.length > 0 ? [` It named saved knowledge ${saved.join(", ")}.`] : []),

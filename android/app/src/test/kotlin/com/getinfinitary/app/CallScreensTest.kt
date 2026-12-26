@@ -131,8 +131,11 @@ class CallScreensTest : PhoneScreenFixture() {
         fun turn(vararg fields: Pair<String, Any?>) {
             val whole = mapOf("key" to "c.1", "words" to emptyList<Any>(), "requests" to emptyList<Any>(), "presses" to emptyList<Any>(),
                 "hearing" to false, "working" to false) + fields
+            fun drawn() = session.call.turns.value.map { it.turn }
+            val before = drawn()
             says(computer, "kind" to "turn", "turn" to whole)
-            computer.answer()
+            // The session decodes off the main thread, which an idle screen does not wait for.
+            until { computer.answer(); drawn() != before }
             // Past the cross-fade between a line's two ways to draw.
             compose.mainClock.advanceTimeBy(600)
             compose.waitForIdle()

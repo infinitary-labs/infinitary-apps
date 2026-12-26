@@ -43,10 +43,12 @@ test("a copy that leaves the list while it is asked about leaves the other copie
   const late = new Promise<void>((resolve) => {
     answerLate = resolve;
   });
-  let reads = 0;
+  const line = (move: string) => document.querySelector<HTMLElement>(`[data-set-aside="${move}"]`);
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:retention:set-aside:get", async () => {
-    if (++reads === 1) return COPIES;
+    // Told by what the window shows, never by a count: under StrictMode the row reads twice as it
+    // mounts, and only the newer read's answer is drawn.
+    if (!line(studio.move)) return COPIES;
     // Office is measured by now, and Studio did not answer in time.
     await late;
     return [{ ...office, bytes: 3_145_728 }];
@@ -54,7 +56,6 @@ test("a copy that leaves the list while it is asked about leaves the other copie
   await openSize();
   await openWindow(bridge);
   await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
-  const line = (move: string) => document.querySelector<HTMLElement>(`[data-set-aside="${move}"]`);
   const removeOf = (move: string) =>
     line(move)?.querySelector<HTMLButtonElement>("[data-set-aside-remove]") ?? null;
   const question = () => document.querySelector<HTMLElement>("[data-set-aside-question]");

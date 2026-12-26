@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { removePastRefusals } from "../removePastRefusals";
 import type { AppDatabase } from "../storage/db";
 import {
   type ConceptBody,
@@ -206,35 +207,27 @@ export class KnowledgeService {
    * file that refuses removal leaves the rest to go; the answer is the
    * refusals.
    */
-  purge(): unknown[] {
+  async purge(): Promise<unknown[]> {
     this.close();
-    const refusals = this.deps.dir ? this.removeFiles(this.deps.dir) : [];
+    const refusals = this.deps.dir ? await this.removeFiles(this.deps.dir) : [];
     this.changed();
     return refusals;
   }
 
-  /**
-   * In one turn of the event loop, so nothing opens the collection between
-   * its close and its removal. File by file, since `rmSync` over the folder
-   * says of a refusal only that the folder is not empty (macOS), or stops
-   * there (Linux).
-   */
-  private removeFiles(dir: string): unknown[] {
-    const refusals: unknown[] = [];
-    const attempt = (step: () => void) => {
-      try {
-        step();
-      } catch (refused) {
-        refusals.push(refused);
-      }
-    };
-    const remove = (path: string) => attempt(() => rmSync(path, { recursive: true, force: true }));
-    if (!existsSync(dir)) return refusals;
-    attempt(() => {
-      for (const name of readdirSync(dir)) remove(join(dir, name));
-    });
-    if (refusals.length === 0) remove(dir);
-    return refusals;
+  private async removeFiles(dir: string): Promise<unknown[]> {
+    try {
+      // In the turn that closed the collection, so nothing opens it before its files go.
+      rmSync(dir, { recursive: true, force: true });
+      return [];
+    } catch {
+      // `rmSync` stops at a refusal or says only that the folder is not empty.
+      // Until the rest has gone nothing may open the collection: a write
+      // answered as saved would go with it.
+      this.failure = new KnowledgeUnavailableError("unreadable");
+      const refusals = await removePastRefusals(dir);
+      this.close();
+      return refusals;
+    }
   }
 
   /**

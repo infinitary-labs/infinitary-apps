@@ -1017,7 +1017,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // sent from here on is kept, and so is the file its long text went to.
       refusals.push(...(await removeOverflowFiles()));
       services.activity.clear();
-      refusals.push(...(services.knowledge?.purge() ?? []));
+      refusals.push(...((await services.knowledge?.purge()) ?? []));
       refusals.push(...(await services.personal.purge()));
       // The captain's purge answer on INF-8658: kept working files go with the tasks.
       await services.keptFiles.removeAll().catch((refused: unknown) => refusals.push(refused));

@@ -195,7 +195,14 @@ export const SEAT_COMMANDS = [
     settle: {
       tool: "settle_task",
       shows: ["why"],
-      showsWhenNeeded: ["closing_sentence", ...SOURCE_FIELDS],
+      showsWhenNeeded: ["closing_sentence", "closing_links", ...SOURCE_FIELDS],
+      // The no-guess rule for a closing note's links is served with the field, not
+      // only in help: a link must come from a page the task's evidence names.
+      // i18n-exempt: a description's opening words that find its rule, never shown to a person
+      rulesUnder: [
+        { field: "closing_links", opens: "For finished or released notes" },
+        { field: "closing_links", opens: "Omit unknown pages" },
+      ],
     },
     "open-work": { tool: "open_work", showsWhenNeeded: ["index"] },
     // Only a first mate on commands holds it (`sqlTool.ts`).

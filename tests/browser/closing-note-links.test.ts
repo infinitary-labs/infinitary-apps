@@ -60,7 +60,7 @@ test("closing notes preserve task, knowledge and ordinary address links around r
       `() => {
     const summary = (id) => {
       const node = document.getElementById(id);
-      return { text: node.textContent, addresses: [...node.querySelectorAll('a[data-inf-address]')].map(a => a.getAttribute('href')), tasks: [...node.querySelectorAll('a[data-inf-task]')].map(a => a.textContent), entries: [...node.querySelectorAll('a[data-inf-entry]')].map(a => a.textContent) };
+      return { text: node.textContent, addresses: [...node.querySelectorAll('a[data-inf-address]')].map(a => a.getAttribute('href')), tasks: [...node.querySelectorAll('[data-inf-key]')].map(key => key.textContent), entries: [...node.querySelectorAll('a[data-inf-entry]')].map(a => a.textContent) };
     };
     return { unsafe: summary('unsafe'), ordinary: summary('ordinary'), rejectedKey: summary('rejected-key'), partialAddress: summary('partial-address'), prefixedAddress: summary('prefixed-address'), partialEntry: summary('partial-entry'), partialKey: summary('partial-key'), composedRejected: summary('composed-rejected'), composedAuthored: { ...summary('composed-authored'), authored: [...document.querySelectorAll('#composed-authored a:not([data-inf-address])')].map(a => a.getAttribute('href')) }, linkedAddress: { ...summary('linked-address'), authored: [...document.querySelectorAll('#linked-address a:not([data-inf-address])')].map(a => a.getAttribute('href')) } };
   }`,

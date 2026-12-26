@@ -45,7 +45,7 @@ test("the generated phone card host preserves ordinary links around a rejected c
       `() => ({
     text: document.querySelector('p').textContent,
     addresses: [...document.querySelectorAll('a[data-inf-address]')].map(a => a.getAttribute('href')),
-    tasks: [...document.querySelectorAll('a[data-inf-task]')].map(a => a.textContent)
+    tasks: [...document.querySelectorAll('[data-inf-key]')].map(key => key.textContent)
   })`,
     );
   await expect.poll(read).toEqual({
@@ -55,7 +55,7 @@ test("the generated phone card host preserves ordinary links around a rejected c
   });
   await commands.evaluateInFrame(
     { title: "Card body" },
-    `() => document.querySelector('a[data-inf-task]').click()`,
+    `() => document.querySelector('[data-inf-key="INF-12"] a[data-inf-key-part="number"]').click()`,
   );
   await expect.poll(() => messages).toContainEqual({ type: "task", key: "INF-12" });
 });

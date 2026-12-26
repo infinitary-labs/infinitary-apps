@@ -292,18 +292,3 @@ export function servedAsCommands<H extends CaseSeat>(
     files,
   };
 }
-
-/**
- * Each distinctive bridged tool name (`note_progress`, never `report`, which prose uses too) in
- * `text` named as its command, as the app names it to a crewmate served commands. Text the app
- * already rendered in commands words names no tool, so it passes unchanged.
- */
-export function inCommandWords(text: string): string {
-  let out = text;
-  for (const name of DISTINCTIVE_BRIDGED_APP_TOOLS)
-    out = out.replace(
-      new RegExp(`(?<![A-Za-z0-9_-])(?:mcp__infinitary__)?${name}(?![A-Za-z0-9_])`, "g"),
-      appTool(name as BridgedAppToolName),
-    );
-  return out;
-}

@@ -1834,6 +1834,9 @@ A branch that holds the commit that landed that task was brought up to date with
 The mark stays with that version of the change:
 a task that closes without merging while the change waits is a base that closed,
 while the work of one that had closed before counts as the change's own.
+An accepted repair that moved the change onto that version settles it the other way (`repairBases`):
+the repair's paths are read from its new base, so the approval never covered the work under it,
+and the change is marked whatever became of that task or its approval.
 A branch that holds two tasks' versions on separate lines is not marked, since the line waits behind one task,
 nor is one on the version of a task whose merge leaves it open, since the line waits for that task to close.
 It waits in line, with no left-out note, until that task's change is carried ahead of it, then goes right behind it in the same batch or in a later one, whatever order the approvals came in (`carried`, `inTurn`).

@@ -108,7 +108,7 @@ test("pictures: other apps' data on the home", async () => {
     ...fixture,
     withMockProvider: true,
     deviceScaleFactor: 2,
-    env: { ...fixture.env, INFINITARY_PRIVACY_LOG: log.program },
+    env: { ...fixture.env, INFINITARY_PRIVACY_LOG: log.program, INFINITARY_DEVICE_NAME: "MacBook Pro" },
   });
   apps.push(app);
   const { page } = app;
@@ -136,7 +136,7 @@ test("pictures: Documents on a second Mac", async () => {
     deviceScaleFactor: 2,
       scenarios: [basisPlacement],
       modelsJson: grokModels,
-      env: { [PRIVACY_LOG]: standInFolderLog().program, ...env },
+      env: { [PRIVACY_LOG]: standInFolderLog().program, INFINITARY_DEVICE_NAME: "MacBook Pro", ...env },
     });
     apps.push(app);
     return app;
@@ -200,6 +200,8 @@ test("pictures: Documents on a second Mac", async () => {
   await openDevices(page);
   await page.waitForTimeout(1500);
   await windowShot(page, join(OUT, `${NAME}-devices.png`));
+  await log.answer("allowed");
+  await expect.poll(() => log.ended()).toBe("143");
 });
 /** Has Firstmate start one task on the second Mac, and waits until its crewmate rests with the task open. */
 async function commission(

@@ -169,16 +169,18 @@ export function standInFolderLog(): {
     program,
     [
       "#!/bin/sh",
-      `read dir < ${shellWord(asked)}`,
+      // Opened once and both ways: the program's end interrupts a shell that is still opening a pipe.
+      `exec 3<> ${shellWord(asked)} 4<> ${shellWord(answered)}`,
+      "read dir <&3",
       'cd "$dir" || exit 1',
-      `( /bin/sleep 600 > /dev/null 2>&1 & echo "$!" > ${shellWord(started)}; wait "$!"; printf %s "$?" > ${shellWord(status)} ) &`,
+      `( /bin/sleep 600 > /dev/null 2>&1 & echo "$!" > ${shellWord(started)}; wait "$!"; printf %s "$?" > ${shellWord(status)} ) 3>&- 4>&- &`,
       `read program < ${shellWord(started)}`,
       `/usr/bin/sed -e "s/@app@/$PPID/g" -e "s/@program@/$program/g" ${shellWord(held)}`,
-      `read value < ${shellWord(answered)}`,
+      "read value <&4",
       `/usr/bin/sed -e "s/@value@/$value/" ${shellWord(late)}`,
       // An answered program goes on and ends by itself.
       'kill "$program" 2> /dev/null',
-      `read never < ${shellWord(asked)}`,
+      "read never <&3",
     ].join("\n"),
     { mode: 0o755 },
   );

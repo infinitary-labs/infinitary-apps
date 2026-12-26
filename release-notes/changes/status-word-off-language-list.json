@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "status-word-off-language-list",
+      "reason": "The browser test's list of words still shown in English drops the task record's Backlog status, which now comes from the catalog; nothing in the app changes."
+    }
+  ]
+}

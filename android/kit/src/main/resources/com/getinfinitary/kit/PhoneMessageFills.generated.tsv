@@ -815,6 +815,8 @@ cardBrowserUnansweredStarting	site
 cardBrowserUnansweredWorking	site	
 cardBrowserWord		
 cardCaptainStepsLead		
+cardCarefulConfirm	handle	
+cardCarefulConfirmYes		
 cardCarriedNotes	count	count
 cardCarriedPictures	count	count
 cardCarriedWithChoice	count,items	count
@@ -1336,6 +1338,9 @@ cardStandingStripLead	button
 cardStandingStripNote		
 cardStandingYes		
 cardTabStripLabel		
+cardTheirMergeRequest	handle	
+cardTheirPullRequest	handle	
+cardTheirRest	handle,host	
 cardThreadAddFiles		
 cardThreadCard		
 cardThreadCardUpdated		
@@ -9085,6 +9090,7 @@ settleBatchWaitingUntil	time
 settleBranchOpenElsewhere		
 settleCannotMerge	problem	
 settleCare	care	
+settleCareAuthorRecordRest	handle	
 settleChangeDraft		
 settleChangeDraftAgain		
 settleChangeDraftUnanswered		
@@ -9183,10 +9189,13 @@ settleProblemUncommittedEdits
 settleProblemUnknown		
 settleProjectAddressChanged		
 settleQueuedFor	duration	
+settleReviewAuthorEarlierRest	handle,offered,version	
+settleReviewAuthorRecordRest	handle,live,total,verdict,version	
 settleReviewBlocked		
 settleReviewEarlier		
 settleReviewFindings		
 settleReviewLabel		
+settleReviewNoneRecorded		
 settleReviewOpen		
 settleReviewPassed		
 settleReviewRestAt	head,verdict	

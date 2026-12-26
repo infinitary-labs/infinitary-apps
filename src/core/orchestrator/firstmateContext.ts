@@ -307,12 +307,14 @@ export class FirstmateContext {
   /**
    * The conversation goes on in its cut copy, `conversation`: the state it
    * read there became notes, so the next input is complete, as compact as
-   * after a fold, and says so until one is read.
+   * after a fold, and says so until one is read. The rows read ahead were for
+   * the context this one replaces, so they are read again, until `stopped`.
    */
-  noteCut(conversation: string): void {
+  async noteCut(conversation: string, stopped: () => boolean): Promise<void> {
     this.delivery.carry(conversation);
     this.delivery.reset("compact");
     this.recovery.cut();
+    if (this.options.mainThreadTurn) await this.ahead.read(stopped);
   }
 
   /** The cut copy did not serve: the conversation goes on whole, as `conversation`. */

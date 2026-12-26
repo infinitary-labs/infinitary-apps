@@ -343,12 +343,8 @@ export class FirstmateAgent {
       sequences: () => this.inWords(() => this.context.servedSequences()),
       contextChanged: () => this.context.delivery.reset(),
       sessionOpened: (conversation) => this.context.sessionOpened(conversation),
-      conversationCut: async (conversation) => {
-        this.context.noteCut(conversation);
-        // The rows read ahead were for the context this complete one replaces.
-        if (options.mainThreadTurn)
-          await this.context.ahead.read(() => this.disposed || this.running);
-      },
+      conversationCut: (conversation) =>
+        this.context.noteCut(conversation, () => this.disposed || this.running),
       conversationWhole: (conversation) => this.context.noteWhole(conversation),
       onSessionEvent: (event) => this.inWords(() => this.sessionEvent(event)),
       sessionReleased: () => this.inWords(() => this.ownTurns.released()),

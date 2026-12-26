@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { OWN_FILES_CHECKS, pullRequestPaths, startsCheck } from "../scripts/own-files-checks.ts";
@@ -101,6 +101,68 @@ describe("which checks a pushed branch starts", () => {
     git("commit", "-q", "-m", "move");
     expect(started()).toEqual(["linux-secrets"]);
   });
+
+  // The rule, over every entry of every list and each way a branch can touch a
+  // file: a check starts when, and only when, the branch changes a file on its
+  // list. The expected answer comes from the two shapes the lists use, a whole
+  // path or a folder's `/**`, never from git's matching.
+  it("starts exactly the checks whose list holds the file, for every list entry", () => {
+    const { root, git, commit } = repository();
+    const entries = [...new Set([...lists.values()].flat())];
+    const holds = (entry: string, path: string) =>
+      entry.endsWith("/**") ? path.startsWith(entry.slice(0, -2)) : path === entry;
+    const on = entries.map((entry) => entry.replace("/**", "/deep/file.ts"));
+    const beside = entries.map((entry) =>
+      entry.endsWith("/**") ? entry.replace("/**", "-beside/file.ts") : `${entry}x`,
+    );
+    const isList = (path: string) =>
+      OWN_FILES_CHECKS.some((check) => path === `.github/workflows/${check}.yml`);
+    git("checkout", "-q", "main");
+    commit(...on.filter((path) => !isList(path)), "elsewhere.txt");
+    const main = git("rev-parse", "HEAD");
+    const append = (path: string) => {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      appendFileSync(join(root, path), "# changed\n");
+    };
+    const move = (from: string, to: string) => {
+      mkdirSync(dirname(join(root, to)), { recursive: true });
+      git("mv", from, to);
+    };
+    const cases = [...on, ...beside].flatMap((path) => {
+      // A list's own file is read for the list, so it is only edited or deleted.
+      const present = on.includes(path);
+      const ways: [string, string[], () => void][] = present
+        ? [
+            ["edited", [path], () => append(path)],
+            ["deleted", [path], () => git("rm", "-q", path)],
+          ]
+        : [["added", [path], () => append(path)]];
+      if (present && !isList(path)) {
+        ways.push(["moved off", [path, "moved.txt"], () => move(path, "moved.txt")]);
+        const added = `${path}.added`;
+        ways.push(["moved on", ["elsewhere.txt", added], () => move("elsewhere.txt", added)]);
+      }
+      return ways;
+    });
+
+    const wrong: string[] = [];
+    for (const [way, touched, change] of cases) {
+      git("checkout", "-q", "-f", "-B", "inf/case", main);
+      change();
+      git("add", "-A");
+      git("commit", "-q", "-m", way);
+      const started = OWN_FILES_CHECKS.filter((check) => startsCheck(check, main, root));
+      const expected = OWN_FILES_CHECKS.filter((check) =>
+        lists.get(check)?.some((entry) => touched.some((path) => holds(entry, path))),
+      );
+      if (started.join() !== expected.join()) {
+        wrong.push(`${way} ${touched.join(" -> ")}: started [${started}], listed [${expected}]`);
+      }
+    }
+    expect(entries.filter((entry) => /[*?[]/.test(entry.replace(/\/\*\*$/, "")))).toEqual([]);
+    expect(cases.length).toBeGreaterThan(entries.length * 4);
+    expect(wrong).toEqual([]);
+  }, 240_000);
 
   it("starts every check when the change cannot be compared", () => {
     const { root } = repository();

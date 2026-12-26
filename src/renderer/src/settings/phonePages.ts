@@ -22,6 +22,7 @@ import { COST_LIMIT_DEFAULT_USD, type CostLimit } from "@shared/costLimit";
 import { isCustomApiProvider } from "@shared/customApi";
 import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/decisionCards";
 import { hereAs } from "@shared/deviceNames";
+import { joinedRow } from "@shared/i18n/direction";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { IntegrationsView } from "@shared/integrations";
@@ -274,7 +275,8 @@ function accountRow(
     id: account.id,
     provider,
     name: account.label,
-    sub: view.sub,
+    // The plan or email that opens it is Latin where the words after it are the phone's language.
+    sub: joinedRow(view.sub.split(" · ")),
     dot: view.dot,
     dotLabel: view.dotLabel,
     marks: [
@@ -636,7 +638,10 @@ function pendingFacts(rule: AutomationRule): PhoneFact[] {
   return [
     {
       term: m.projectFilesAfter(),
-      value: `${pending.name || automationRuleTitle(pending)} · ${automationWhenWords(pending.spec)}`,
+      value: joinedRow([
+        pending.name || automationRuleTitle(pending),
+        automationWhenWords(pending.spec),
+      ]),
     },
     { term: m.settingsAutomationPrompt(), value: pending.prompt, prompt: true as const },
   ];
@@ -1004,7 +1009,10 @@ export function projectsPage(input: {
         groupOf.set(repo.id, {
           id: entry.project.id,
           name: entry.project.name,
-          line: `${entry.project.key} · ${m.settingsProjectsRepositoryCount({ count: entry.repos.length })}`,
+          line: joinedRow([
+            entry.project.key,
+            m.settingsProjectsRepositoryCount({ count: entry.repos.length }),
+          ]),
         });
   const projectOf = new Map<string, string>();
   for (const entry of entries)

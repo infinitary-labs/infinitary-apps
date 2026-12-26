@@ -368,11 +368,12 @@ struct PhoneTasks: View {
         let trailing = list.trailing(of: task)
         let wait = part.waitLine(of: task)
         let priority = PhoneTaskList.priority(task)
-        var title = Text("\(task.key) ").font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
-            + Text(task.title).font(PhoneFont.body)
+        let said = PhoneWords.row(key: task.key, title: task.title, then: word.isEmpty ? [] : [word])
+        var title = Text(said[0]).font(PhoneFont.mono).foregroundStyle(PhoneTheme.muted)
+            + Text(said[1]).font(PhoneFont.body)
             .foregroundStyle(part.section == .group(.waiting) ? PhoneTheme.text : PhoneTheme.secondary)
         if !word.isEmpty {
-            title = title + Text(" · \(word)").font(PhoneFont.body)
+            title = title + Text(said[2]).font(PhoneFont.body)
                 .foregroundStyle(word == PhoneTaskRowWords.couldNotStart ? PhoneTheme.warning : PhoneTheme.muted)
         }
         // The spoken label still names the project and where the task runs; the row shows neither.

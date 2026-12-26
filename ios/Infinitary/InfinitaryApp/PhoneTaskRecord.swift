@@ -849,7 +849,7 @@ struct PhoneRecordFactStrip: View {
 
     /// A fact wider than the row, its label or its value, wraps inside it: drawn at its own width it ran past the
     /// screen's edge and took the hairline with it (INF-17318).
-    static let cells = PhoneFlowRow(spacing: PhoneTheme.space3, wrapOversize: true, alignTop: true)
+    static let cells = PhoneFlowRow(spacing: PhoneTheme.space3, wrapOversize: true)
     /// The same for a value of two parts, where the second goes under the first once they do not fit side by side.
     private static let parts = PhoneFlowRow(spacing: PhoneTheme.space2, wrapOversize: true)
 
@@ -863,7 +863,7 @@ struct PhoneRecordFactStrip: View {
                     if let model = facts.model {
                         PhoneFactCell(label: PhoneMessages.phoneRecordModel()) {
                             Self.parts {
-                                Text(model).accessibilityIdentifier("task-record-model")
+                                Text(model).accessibilityIdentifier("task-record-model").aloneOnceWrapped()
                                 if let tier = facts.tier { PhoneSlotBadge(slot: tier) }
                             }
                         }
@@ -877,11 +877,12 @@ struct PhoneRecordFactStrip: View {
                                 if let change {
                                     let words = Text(change.label ?? change.noun).multilineTextAlignment(.leading)
                                     if let url = change.url.flatMap(URL.init(string:)) {
-                                        Link(destination: url) { words }.foregroundStyle(PhoneTheme.accent)
-                                    } else { words }
+                                        Link(destination: url) { words }.foregroundStyle(PhoneTheme.accent).aloneOnceWrapped()
+                                    } else { words.aloneOnceWrapped() }
                                 }
                                 if let checks {
                                     DottedWords(state: checks.dot) { Text(checks.spanWords(now: now)).accessibilityIdentifier("task-record-checks") }
+                                        .aloneOnceWrapped()
                                 }
                             }
                         }
@@ -914,8 +915,14 @@ struct PhoneFactCell<Value: View>: View {
         VStack(alignment: .leading, spacing: 5) {
             PhoneFactLabel(text: label)
             value.foregroundStyle(PhoneTheme.text)
-        }.fixedSize(horizontal: false, vertical: true)
+        }.fixedSize(horizontal: false, vertical: true).aloneOnceWrapped()
     }
+}
+
+private extension View {
+    /// Keeps a line of a wrapping `PhoneFlowRow` to itself once it is too wide for one, where the row would centre a
+    /// shorter neighbour on its lines. One that fits keeps its own width, since the row then asks it for no width.
+    func aloneOnceWrapped() -> some View { frame(maxWidth: .infinity, alignment: .leading) }
 }
 
 /// A state's dot and its words, the dot level with the words' first line.

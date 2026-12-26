@@ -631,11 +631,10 @@ private struct PhoneThreadMessage: View {
 }
 
 /// The card head's first line: its chips from the leading edge, wrapping onto another line where they do not fit,
-/// each centred on its line, or at the line's top with `alignTop`.
+/// each centred on its line.
 struct PhoneFlowRow: Layout {
     var spacing: CGFloat
     var wrapOversize = false
-    var alignTop = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let lines = arrange(width: proposal.width ?? .infinity, subviews)
@@ -650,7 +649,7 @@ struct PhoneFlowRow: Layout {
             var x = bounds.minX
             for index in line.items {
                 let size = itemSize(subviews[index], width: bounds.width)
-                subviews[index].place(at: CGPoint(x: x, y: alignTop ? y : y + (line.height - size.height) / 2), proposal: ProposedViewSize(size))
+                subviews[index].place(at: CGPoint(x: x, y: y + (line.height - size.height) / 2), proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }
             y += line.height + spacing

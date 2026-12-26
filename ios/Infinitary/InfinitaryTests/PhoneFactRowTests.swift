@@ -7,6 +7,8 @@ import XCTest
 /// FORTSCHRI over TT for FORTSCHRITT. Each row's label now stands whole on one line beside its value in every language
 /// the catalog has, and one the row has no room for at a large text size keeps to that line and ends in an ellipsis.
 /// INF-17290: the task record's rows, and those of its open More, held theirs to the same width and take the same row.
+/// INF-17318: in the facts under those rows, a value wider than the screen, such as Delivery's in Spanish, ran past its
+/// edge with no mark, so its end could not be read. Each fact now wraps inside the row, in every language at every text size.
 @MainActor final class PhoneFactRowTests: XCTestCase {
     /// Labels that share one column, by their catalog messages, in the narrowest row they are drawn in at the phone's
     /// own zoom. `share` is nil where the column keeps the row's own.
@@ -31,9 +33,7 @@ import XCTest
     private static let gap: CGFloat = 10
 
     func testEveryLanguagesLabelsStandWholeBesideTheirValues() throws {
-        let languages = Bundle.module.localizations.filter { $0 != "Base" }
-        XCTAssertGreaterThan(languages.count, 1, "The catalog's languages reach the app")
-        for language in languages {
+        for language in try languages() {
             for column in Self.columns {
                 let labels = try labels(column, language)
                 let rows = try labels.map { try row($0, among: labels, in: column, at: .large) }
@@ -124,6 +124,70 @@ import XCTest
         try assertWhole(more.facts.map(\.term), in: drawn, at: .xLarge)
     }
 
+    /// The strip's longest catalog words, a pull request's label and the Delivery value, in the strip's own row.
+    func testEveryLanguagesFactsWrapInsideTheRowAtEveryTextSize() throws {
+        for language in try languages() {
+            let words = try words(language)
+            func say(_ message: String) -> String { words.localizedString(forKey: message, value: nil, table: nil) }
+            let delivery = say("phoneRecordDeliveryBatched") + " · " + String(format: say("phoneRecordDeliveryRigor"), say("feedCareStandard"))
+            for size in DynamicTypeSize.allCases {
+                try assertInside(PhoneRecordFactStrip.cells {
+                    PhoneFactCell(label: say("phoneTaskFactsChangePull")) { Text(verbatim: "#1417") }
+                    PhoneFactCell(label: say("phoneRecordDelivery")) { Text(verbatim: delivery) }
+                }, at: size, "\(language) at \(size)")
+            }
+        }
+    }
+
+    /// The shipped strip of a task with every fact it can show, its change a branch with a crewmate's long name.
+    func testTheRecordsOwnFactsWrapInsideTheRowAtEveryTextSize() throws {
+        let now = Date().timeIntervalSince1970 * 1000
+        let task = try task([
+            "id": "t-1887", "key": "INF-1887", "projectId": "p-inf", "parentId": NSNull(), "kind": "work",
+            "title": "Show the crewmate's checks on the phone", "status": "active", "createdAt": now - 4 * 3_600_000, "blockedBy": [],
+            "model": "anthropic-claude/claude-opus-5-6", "tier": "premium", "reasoning": ["level": "xhigh", "lower": "capped"],
+            "delivery": ["mode": "queue-pr", "changeLabel": "inf/iphone-task-record-cuts-a-long-delivery-fact-at-02e2",
+                         "prUrl": "https://github.com/infinitary-labs/infinitary-apps/compare/main...inf/iphone-task-record-cuts-a-long-delivery-fact-at-02e2",
+                         "headSha": "fb4c258283f9602ecf1179b776ea018993acf56d", "ci": "red", "ciAt": now - 60_000,
+                         "ciStartedAt": now - 900_000, "ciFinishedAt": now - 60_000,
+                         "checks": ["headSha": "fb4c258283f9602ecf1179b776ea018993acf56d", "complete": true, "items": [
+                             ["name": "Code checks (Linux)", "state": "failure"], ["name": "Unit tests (Linux)", "state": "success"],
+                             ["name": "Build (Linux)", "state": "success"], ["name": "Journeys", "state": "skipped"]]],
+                         "reviewVerdict": "findings", "reviewRisk": "medium"],
+            "policies": ["delivery": ["value": "queue-pr", "source": "project"], "autonomy": ["value": false, "source": "project"],
+                         "rigor": ["value": "standard", "source": "project"]],
+            "runsOn": ["label": "Kun’s MacBook Pro (2)", "source": "task", "reason": "It has the iPhone simulators."],
+        ])
+        let facts = PhoneTaskFacts(task, modelName: { _ in "Claude Opus 5.6" })
+        XCTAssertNotNil(facts.reason, "The strip has its footnote")
+        XCTAssertNotNil(facts.delivery?.change, "The strip has its branch")
+        XCTAssertNotNil(facts.delivery?.checks, "The strip has its checks")
+        XCTAssertNotNil(facts.delivery?.review, "The strip has its review")
+        for size in DynamicTypeSize.allCases {
+            try assertInside(PhoneRecordFactStrip(task: task, facts: facts, now: now), at: size, "\(size)")
+        }
+    }
+
+    /// Facts drawn in the narrowest iPhone's row are no wider than it, and none loses its end.
+    private func assertInside(_ facts: some View, at size: DynamicTypeSize, _ named: String) throws {
+        var width: CGFloat?
+        let texts = try drawn(facts.font(PhoneFont.summary).onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .fixedSize(horizontal: false, vertical: true).environment(\.dynamicTypeSize, size), width: Self.recordRow)
+        XCTAssertFalse(texts.isEmpty, "\(named): the facts are drawn")
+        XCTAssertLessThanOrEqual(try XCTUnwrap(width, "\(named): the facts are laid out"), Self.recordRow + 0.5, "\(named): the facts run past the row")
+        XCTAssertFalse(texts.contains(where: \.ellipsis), "\(named): a fact is cut")
+    }
+
+    private func languages() throws -> [String] {
+        let languages = Bundle.module.localizations.filter { $0 != "Base" }
+        XCTAssertGreaterThan(languages.count, 1, "The catalog's languages reach the app")
+        return languages
+    }
+
+    private func words(_ language: String) throws -> Bundle {
+        try XCTUnwrap(Bundle.module.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)), "\(language)'s words")
+    }
+
     private func task(_ row: [String: Any]) throws -> PhoneTask {
         try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row))
     }
@@ -141,7 +205,7 @@ import XCTest
     }
 
     private func labels(_ column: Column, _ language: String) throws -> [String] {
-        let words = try XCTUnwrap(Bundle.module.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)), "\(language)'s words")
+        let words = try words(language)
         return column.messages.map { words.localizedString(forKey: $0, value: nil, table: nil) }
     }
 

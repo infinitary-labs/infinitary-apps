@@ -1170,7 +1170,7 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   The home then sets that place aside, as a move does, in a `placed-before-<time>` folder beside it, takes the computer's events after its count, and logs the place and the count.
   It reads that count from the roster when the computer is back in reach and at the quiet check, unless a batch from that computer is here, and asks for it when a batch arrives wholly at or below its place, so a turn whose events a batch here holds is never ended as one whose end did not arrive.
   Until it takes an event after that, its `counted` file keeps the place known as taken up from the count across a restart here, and a batch that does not follow on from it is taken from its first event, since the earlier place answered every batch before.
-  The conversation's tool-completion order starts again at the first completion it takes, which its `observations-lost` file keeps across a restart.
+  The conversation's tool-completion order starts again at the first completion it takes.
   Once an event is taken, a count below the place is only an answer older than that event, and changes nothing.
 - **Out of reach.**
   A task whose computer is out of reach, or back and not yet caught up, is held (`CrewFacts.outOfReach`): its lane is held as a cut-off holds one, a steer answers `recorded-held`, the quiet and two-hour checks skip it, and the idle ladder and the whose-turn sort read it as moving (`outOfReach`, `docs/report-sort.md`).

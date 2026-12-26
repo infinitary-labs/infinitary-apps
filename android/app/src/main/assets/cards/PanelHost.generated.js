@@ -365050,8 +365050,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       const words2 = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
       return typeof words2 === "string" ? words2 : void 0;
     }
-    if (fact.m === SAID_LIST) return wordList(fact.a);
-    if (fact.m === SAID_TALLY) return wordTally(fact.a);
     if (!isMessage(fact.m)) return void 0;
     const given = fact.a ?? {};
     const input2 = {};

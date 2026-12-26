@@ -304,6 +304,7 @@ export function RecordPaneFooter({
   effects,
   taskId,
   taskKey,
+  answerHeld,
   revision,
   notice,
   onRun,
@@ -318,6 +319,8 @@ export function RecordPaneFooter({
   /** Its task: the one key a refusal names that stays text (FI3-1271). */
   taskId: string;
   taskKey: string;
+  /** Another card on the task waits, so Done's hint promises no close. */
+  answerHeld?: boolean;
   /** Changes whenever the record does: a pending click clears on it. */
   revision: unknown;
   /** Why its last start did not happen, said between the slots at rest, beside Try again. */
@@ -674,7 +677,7 @@ export function RecordPaneFooter({
           pending={pending === "answer-done"}
           data-answer-done-control=""
           {...doneKeys}
-          note={answerDoneRest(taskKey)}
+          note={answerHeld ? undefined : answerDoneRest(taskKey)}
           onClick={() => run("answer-done")}
         >
           {RECORD_NEXT_LABELS["answer-done"]}

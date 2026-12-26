@@ -149,6 +149,11 @@ export function noteDoneOf(key: string | undefined, closesTask: boolean): NoteDo
   return noteDoneFrom({ label: GOT_IT, restWords }, false);
 }
 
+/** Done on an answer whose task another card keeps open: its hint promises no close (outside #1940). */
+export function heldAnswerDone(): NoteDone {
+  return noteDoneFrom({ label: ANSWER_DONE, restWords: ANSWER_DONE }, false);
+}
+
 /** A note's button worded in the process's language beside the facts it was worded from. */
 export function noteDoneFrom(facts: NonNullable<NoteDone["said"]>, closesTask: boolean): NoteDone {
   const word = (fact: Said) => wordSaid(fact) ?? englishOf(fact);

@@ -12,6 +12,8 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { APPROVED, approved } from "../../../tests/helpers/crewHarnessGit";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seedProject } from "../workspace/seedProject";
 
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
@@ -164,16 +166,27 @@ async function started(
 ) {
   const crewmate = fakeCrewmate();
   const h = setup(crewmate);
+  // The app chooses only on a project's task (`decisionCards`).
+  if (given.decisionCards) {
+    seedProject(h.db, {
+      id: "meter",
+      name: "meter",
+      path: scratchDir("infinitary-meter-"),
+      origin: "https://github.com/meter-co/meter.git",
+      delivery: "direct-pr",
+    });
+    h.repos.configure("meter", { decisionCards: given.decisionCards });
+  }
   const { taskId } = await h.supervisor.intake.commission({
     title: "Split the repository",
+    ...(given.decisionCards ? { repoId: "meter" } : {}),
+    ...(given.answer ? { shape: { kind: "research", deliverable: "answer" } as const } : {}),
     intent: {
       ...intentOf("split it and make it private"),
       ...(given.answer ? { constraints: [{ kind: "read-only" as const }] } : {}),
     },
   });
   await tick();
-  if (given.decisionCards)
-    h.tasks.updateFields(taskId, { policies: { decisionCards: given.decisionCards } }, "firstmate");
   await waiting.raise(h, taskId);
   const other = h.supervisor.cards.snapshot().find((card) => card.taskId === taskId)?.id;
   if (waiting.what !== "nothing" && !other) throw new Error(`${waiting.what} drew no card`);

@@ -469,6 +469,7 @@ export function RecordCard({
             effects={shown.dropEffects ?? null}
             taskId={taskId}
             taskKey={shown.key}
+            answerHeld={Boolean(shown.waitingCardId)}
             revision={shown}
             notice={start?.notice ?? undefined}
             onRun={runOp}

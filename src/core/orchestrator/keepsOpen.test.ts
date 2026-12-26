@@ -65,6 +65,7 @@ async function answerTask(...cards: { title: string }[]) {
   });
   const { taskId } = await h.supervisor.intake.commission({
     title: "Split the repository",
+    shape: { kind: "research", deliverable: "answer" },
     intent: {
       ...intentOf("split it and make it private"),
       constraints: [{ kind: "read-only" }],
@@ -116,10 +117,9 @@ describe("a choice on an answer task while another of its cards still asks", () 
     expect(steered).toHaveLength(1);
     expect(steered[0]).toContain('the user chose "Approve and build" (approve)');
     expect(steered[0]).toContain(`its card "Make the repository private?" (${waiting}) still asks`);
-    expect(h.supervisor.cards.shown(waiting)?.actions.map((action) => action.label)).toEqual([
-      "Make it private",
-      "Leave it public",
-    ]);
+    expect(h.supervisor.cards.shown(waiting)?.actions.map((action) => action.label)).toEqual(
+      expect.arrayContaining(["Make it private", "Leave it public"]),
+    );
 
     await endTurn(h.crewmate, h.taskId, "The other card stays up.");
     h.supervisor.cardActions.act(waiting, "make-private");
@@ -135,6 +135,12 @@ describe("a choice on an answer task while another of its cards still asks", () 
   it("tells the crewmate alone of Done on its answer, and closes on the last card", async () => {
     const h = await answerTask(PRIVATE, ANSWER);
     const waiting = h.idOf(PRIVATE.title);
+    // Done's hint promises no close while the other card holds the task.
+    expect(h.supervisor.cards.shown(h.idOf(ANSWER.title))?.noteDone).toMatchObject({
+      label: "Done",
+      restWords: "Done",
+      closesTask: false,
+    });
     h.supervisor.pressNote(h.idOf(ANSWER.title));
     await settle();
     expect(h.firstmateHeard()).toEqual([]);

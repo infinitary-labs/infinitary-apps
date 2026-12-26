@@ -7,6 +7,7 @@ import {
   buttonLabel,
   cardCornerOf,
   GOT_IT,
+  heldAnswerDone,
   NOTE_DONE_ACTION_ID,
   noteDoneOf,
 } from "@shared/cardLeave";
@@ -822,19 +823,21 @@ export class CardService {
     const shown = this.stageVersion(card);
     const kind = cardPresentation(shown);
     const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
-    const answer = record && this.answerNoteForTask(record.id);
+    const answer = record && this.answerNoteForTask(record.id)?.id === shown.id;
+    const held = answer && this.holdingAnswer(record.id, shown.id) !== undefined;
+    const noteDone = held ? heldAnswerDone() : noteDoneOf(record?.key, answer === true);
     return {
       ...shown,
       corner:
         kind === "decision" && !appDeclineOf(shown) ? cardCornerOf("note") : cardCornerOf(kind),
-      ...(kind === "note" ? { noteDone: noteDoneOf(record?.key, answer?.id === shown.id) } : {}),
+      ...(kind === "note" ? { noteDone } : {}),
       // A phone from before every note had its button still draws Done here.
-      ...(answer?.id === shown.id && record
+      ...(answer
         ? {
             answerDone: {
               taskId: record.id,
               label: ANSWER_DONE_LABEL,
-              restWords: noteDoneOf(record.key, true).restWords,
+              restWords: noteDone.restWords,
             },
           }
         : {}),

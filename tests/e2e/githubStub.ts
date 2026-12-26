@@ -91,6 +91,7 @@ export async function startGitHubStub(
 ): Promise<GitHubStub> {
   const webHost = options.host ?? "github.com";
   const log: string[] = [];
+  const writes: string[] = [];
   const openedIssues: Array<{ path: string; body: string }> = [];
   /** The open issue's state, which a PATCH closes or opens again. */
   let openIssueState: "open" | "closed" = "open";
@@ -307,6 +308,8 @@ export async function startGitHubStub(
         const enterprise = /^\/api\/v3(?=\/)/.test(url.pathname);
         const method = req.method ?? "GET";
         log.push(`${method} ${url.pathname}`);
+        if (method !== "GET" && !(path === "/graphql" && isGraphqlRead(raw)))
+          writes.push(`${method} ${url.pathname}`);
         const send = (status: number, json: unknown) => {
           res.writeHead(status, { "content-type": "application/json" });
           res.end(JSON.stringify(json));
@@ -1422,6 +1425,7 @@ export async function startGitHubStub(
       INFINITARY_GITHUB_ENTERPRISE_API_URL: `${base}/api/v3`,
     },
     requests: () => [...log],
+    writes: () => [...writes],
     openedIssues: () => [...openedIssues],
     commentsOn: (number) => (issueComments.get(number) ?? []).map((row) => row.body),
     openIssueState: () => openIssueState,
@@ -1635,6 +1639,18 @@ export async function startGitHubStub(
  * what its check runs say - `pending` for a run a concurrency group holds,
  * `queued` for one waiting for a machine.
  */
+/** Whether a GraphQL request only asks: its operation is a query, named or not. Anything unread counts as a write. */
+function isGraphqlRead(body: string): boolean {
+  try {
+    const { query } = JSON.parse(body) as { query?: unknown };
+    return (
+      typeof query === "string" && /^\s*(?:query\b|\{)/.test(query) && !/\bmutation\b/.test(query)
+    );
+  } catch {
+    return false;
+  }
+}
+
 function runStatus(checks: readonly StubCheckRun[]): string {
   if (checks.every((check) => check.status === "completed")) return "completed";
   if (checks.some((check) => check.status === "in_progress")) return "in_progress";

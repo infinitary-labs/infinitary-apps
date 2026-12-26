@@ -200,9 +200,11 @@ export class ContainerDriver {
 
   async #make(facts: Facts, container: NewContainer): Promise<Found> {
     const { id } = facts;
+    // Read before looking: another create can make the container in between.
+    const made = (await this.#ledger.marked(id, "made")) !== undefined;
     let found = await this.#runtime.inspect(container.name);
     if (!found) {
-      if ((await this.#ledger.marked(id, "made")) !== undefined) {
+      if (made) {
         throw providerFailed("the container was removed outside this driver", false);
       }
       const failed = await this.#runtime.create(container).then(

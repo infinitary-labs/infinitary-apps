@@ -156,6 +156,10 @@
     // A call's turns as the window places them, checked beside the first mate's
     // computer's own turn rule (tests/call-turn-rounds.bounded.test.ts).
     "src/renderer/src/call/callTurns.ts",
+    // The rows above the message box, which the phones' call turns are generated from
+    // (scripts/generate-phone-call-turns.ts).
+    "src/renderer/src/app/strip.ts",
+    "src/renderer/src/app/promptGeometry.ts",
     "src/renderer/src/design/core/wholeWords.ts",
     "src/renderer/src/personal/panelBoundaryWords.ts",
     "src/renderer/src/plugins/panelTasks.ts",

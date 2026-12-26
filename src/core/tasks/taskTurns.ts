@@ -16,7 +16,7 @@ import { formatServedLocalTime } from "../prompts/timeZone";
 import { conversationOf } from "../session/tokenFile";
 import { withoutOutsideWords } from "../storage/outsideDataScrub";
 import type { TaskEventActor } from "../storage/taskEventStore";
-import type { AppUpdateWait, TaskActivity, TaskRecord } from "../storage/taskRecords";
+import type { AppUpdateWait, FirstmateAsk, TaskActivity, TaskRecord } from "../storage/taskRecords";
 import type { TaskSession } from "../storage/taskSessionStore";
 import { promptDigest } from "./crewTranscript";
 import { eventStartWait, gateAfterEventWait, waitingStep } from "./queueWait";
@@ -51,8 +51,8 @@ export type KeptReport = {
  * work finished - at most one; the report tool refuses both. Beside either,
  * a request that the Firstmate act on this report, with its reason
  * (FI3-710): kept on that report's event, and on the record's delivery
- * facts until the next turn starts, like the others, so the idle ladder
- * can raise it again while the Firstmate leaves it unanswered (FI3-714).
+ * facts, past later turns, until the Firstmate acts; a newer request takes
+ * its place and carries its words, so the idle ladder can raise it again (FI3-714).
  */
 /**
  * The captain's words a report passes on, where and when they were typed
@@ -197,6 +197,16 @@ function hasDeclaration(record: TaskRecord): boolean {
     Boolean(record.delivery?.needsFirstmate) ||
     Boolean(record.delivery?.checkBack)
   );
+}
+
+/**
+ * The report that ends a relaying turn makes the request the task's turn
+ * again, keeping the reminders already counted since that relay.
+ */
+function askAfterReport(record: TaskRecord, request: string, at: number): FirstmateAsk {
+  const saved = record.delivery?.needsFirstmate;
+  const reminded = saved?.at === at && saved.request === request ? saved.reminded : undefined;
+  return { at, request, ...(reminded ? { reminded } : {}) };
 }
 
 /**
@@ -403,7 +413,9 @@ export class TaskTurns {
           ? this.writer.mergeDelivery(record, {
               captainWait: wait ? { at, ...wait } : undefined,
               finishedAt: finished ? at : undefined,
-              needsFirstmate: request ? { at: input.askedAt ?? at, request } : undefined,
+              needsFirstmate: request
+                ? askAfterReport(record, request, input.askedAt ?? at)
+                : this.carriedAsk(record),
               checkBack,
             })
           : undefined;
@@ -457,9 +469,55 @@ export class TaskTurns {
     return run();
   }
 
+  /** A request the first mate has not acted on outlives the turn that made it. */
+  private carriedAsk(record: TaskRecord): FirstmateAsk | undefined {
+    const ask = record.delivery?.needsFirstmate;
+    if (!ask || this.tasks.firstmateActedSince(record, ask.at) !== undefined) return undefined;
+    return { ...ask, carried: true };
+  }
+
+  /** The words of the request still unanswered on this task, if any. */
+  unansweredWords(id: string): string | undefined {
+    const record = this.writer.store.get(id);
+    return record && this.carriedAsk(record)?.request;
+  }
+
+  /**
+   * Saves a request outside a report's own record: at its relay, since the
+   * turn's last report may not repeat it and the turn may never end, and when
+   * the turn that made it fails.
+   */
+  keepAsk(id: string, request: string, at: number): void {
+    const run = this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      this.writer.patch(id, {
+        delivery: this.writer.mergeDelivery(record, {
+          needsFirstmate: { at, request, carried: true },
+        }),
+      });
+    });
+    run();
+  }
+
+  /** The newest wake sent about the standing request, counted across the task's turns. */
+  recordAskReminder(id: string, wakes: number, at: number): void {
+    const run = this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      const ask = record?.delivery?.needsFirstmate;
+      if (!record || !ask) return;
+      this.writer.patch(id, {
+        delivery: this.writer.mergeDelivery(record, {
+          needsFirstmate: { ...ask, reminded: { wakes, at } },
+        }),
+      });
+    });
+    run();
+  }
+
   /**
    * A new turn started on the task: whatever its last report declared about
-   * whose turn followed it no longer stands (FI3-435). Returns whether there
+   * whose turn followed it no longer stands (FI3-435), save a request the
+   * first mate has not acted on. Returns whether there
    * was a declaration to clear, so the caller re-reads the captain gate.
    */
   clearDeclaration(id: string): boolean {
@@ -479,7 +537,7 @@ export class TaskTurns {
               delivery: this.writer.mergeDelivery(record, {
                 captainWait: undefined,
                 finishedAt: undefined,
-                needsFirstmate: undefined,
+                needsFirstmate: this.carriedAsk(record),
                 checkBack: undefined,
               }),
             }

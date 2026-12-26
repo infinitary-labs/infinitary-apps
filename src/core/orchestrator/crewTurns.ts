@@ -532,7 +532,8 @@ export class CrewTurns {
     }
     // Whatever the last report declared about whose turn followed it no
     // longer stands once a turn runs: a delivered input started this one,
-    // and its own report says it again if it still holds.
+    // and its own report says it again if it still holds. A request the first
+    // mate has not acted on is the one thing that stays.
     if (this.core.options.tasks.turns.clearDeclaration(task.id)) {
       this.core.ladder.syncCaptainGate(task.id, this.core.now());
     }
@@ -1165,6 +1166,10 @@ export class CrewTurns {
           retry,
           providerError !== undefined ? serverReason : undefined,
         );
+        // A failed turn records no report, so a request no relay sent would end with it.
+        const unsent = declared?.needsFirstmate;
+        if (unsent && unsent !== relayed?.request)
+          tasks.turns.keepAsk(task.id, unsent, this.core.now());
         return undefined;
       }
       if (!report) return undefined;

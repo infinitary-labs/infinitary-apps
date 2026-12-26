@@ -955,9 +955,8 @@ export type TaskDelivery = {
   finishedAt?: number;
   /**
    * Beside either, what that report asked the Firstmate to do (FI3-710,
-   * `needs_firstmate`), kept until the crewmate's next turn starts so the
-   * idle ladder can raise it again while the Firstmate has not acted on
-   * the task since (FI3-714).
+   * `needs_firstmate`), kept until the Firstmate acts on the task; a newer
+   * request takes its place and carries its words, so the idle ladder can raise it again (FI3-714).
    */
   needsFirstmate?: FirstmateAsk;
   /**
@@ -975,7 +974,17 @@ export type CheckBack = { at: number; until: number; waitingFor: string };
 export type CaptainWait = { at: number; reason: string; cardId?: string };
 
 /** A crewmate's request that the Firstmate act: when its report asked, and what. */
-export type FirstmateAsk = { at: number; request: string };
+export type FirstmateAsk = {
+  at: number;
+  request: string;
+  /**
+   * The ask says nothing of whose turn the task is: a later turn started, or
+   * its relay saved it while its own turn runs.
+   */
+  carried?: true;
+  /** Wakes sent about it, the report's own counted first: kept here because a new turn clears the ladder's count. */
+  reminded?: { wakes: number; at: number };
+};
 
 /**
  * Why the host refused a merge card: its checks had not passed, its review

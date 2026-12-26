@@ -203,7 +203,7 @@ They do not copy resume tokens or reconstruct older assignments from the changin
 ## A task's execution record
 
 A task's running work is its own record, one `task_execution` row per task beside the conversations in `task_sessions` (INF-1296 piece 3, migration 97).
-It holds the resume binding, the computer and account the crewmate runs on, the committed placement, the idle clock and recovery rung, a manual start that did not begin (`start_notice`), and what the current turn's report declared about whose turn follows it (`turn_json`: `captainWait`, `finishedAt`, `mergeCompletion`, `needsFirstmate`, `checkBack`).
+It holds the resume binding, the computer and account the crewmate runs on, the committed placement, the idle clock and recovery rung, a manual start that did not begin (`start_notice`), and what the current turn's report declared about whose turn follows it (`turn_json`: `captainWait`, `finishedAt`, `mergeCompletion`, `needsFirstmate`, `checkBack`); an unanswered `needsFirstmate` stays past later turns (`docs/report-sort.md`).
 The resume binding is the opaque token the backend resumes from (`session_file`) and, where `task_sessions` records the conversation that token belongs to, that conversation's key (`conversation`); a token from before conversations were recorded keeps none, and nothing makes one up for it.
 `TaskService.archive.sessions` marks current the conversation the binding names, or for a token with none the conversation its file is.
 `TaskStore` is the one writer, beneath `TaskService`, and a record still reads every one of these facts under the field it read before (`sessionFile`, `deviceId`, `accountId`, `placement`, `idleSince`, the `recovery*` fields, `startNotice`, and the turn's declarations on `delivery`), so no reader changed.
@@ -509,6 +509,7 @@ A checked result is stored on the report's event (`data.result`) and nowhere els
 `reportEntryOf` (`src/core/tasks/reportEntry.ts`) reads a report event as a typed, versioned entry - its words, summary, result and what it declared - and leaves out, never guesses, a field an older writer stored in another shape.
 A report's `needs_firstmate`, `waiting_on_captain` reason and `check_back` `waiting_for` reach the first mate and the task's wait up to 4,000 characters (`DELIVERED_ASK_LIMIT`).
 A longer one is delivered as its first 4,000 characters followed by a mark naming how many it shows, its whole length and the read that returns the rest; the crewmate's receipt says the same, and the report's event keeps the whole words in `data.whole`.
+The limit is per request: a newer `needs_firstmate` carries the older unanswered ones after its own words, so the joined request can be longer.
 The by-key `tasks` read lists each report with what it asked (`needs_firstmate`, `waiting_on_captain`, `check_back`), whole, so the first mate and every crewmate read the rest with `tasks` key and field `reports`.
 The task's latest result is the newest report entry that carried one (`TaskService.latestResult`), and it stands until a later report carries another.
 A release before INF-1296 also copied the latest result onto the task's delivery facts (`delivery.result`); that copy stays saved as it was and is still read with the precedence it had, so it stands unless a report written after it carried a newer result.

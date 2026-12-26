@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "unanswered-crew-request-kept",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "A crewmate's request to your first mate is no longer forgotten",
+      "body": "When a crewmate asked your first mate to do something and then carried on working, the request could vanish before anything was done about it. It now stays until your first mate acts, and your first mate is reminded of it. If the task closes first, your first mate is told what was asked.",
+      "noPicture": "The change is in what your first mate is reminded of; no screen looks different.",
+      "noDocsSite": "No page describes how a crewmate's request is reminded."
+    }
+  ]
+}

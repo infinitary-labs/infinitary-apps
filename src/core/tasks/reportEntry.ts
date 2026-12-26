@@ -13,6 +13,8 @@ import type { TaskEvent, TaskEventActor } from "../storage/taskEventStore";
  * reason and check_back waiting_for reach the first mate and the task's
  * wait. A longer one is delivered cut, with its counts and where to read
  * the rest, and its report's entry keeps it whole (`ReportEntry.whole`).
+ * The limit is per request: a newer needs_firstmate carries the older
+ * unanswered ones after its own words.
  */
 export const DELIVERED_ASK_LIMIT = 4000;
 

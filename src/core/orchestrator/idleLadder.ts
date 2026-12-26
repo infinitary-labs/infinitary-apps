@@ -11,6 +11,7 @@ import { capWithOverflow } from "../overflow";
 import { FIRSTMATE_RECIPIENT, type InboxStore } from "../storage/inboxStore";
 import type { FirstmateAsk, TaskGate, TaskRecord } from "../storage/taskRecords";
 import { standingDependencyWaits } from "../tasks/dependencyWaits";
+import { closedIn } from "../tasks/taskCloses";
 import { gateFacts, liveGate, liveGates } from "../tasks/taskHolds";
 import { builtOnRows } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
@@ -34,7 +35,13 @@ import { IdlePass } from "./idlePass";
 import { raiseStallCard } from "./idleStallCard";
 import { stallCardId, stallCardTitle } from "./idleStallCardNames";
 import { TimedWaits } from "./idleTimedWaits";
-import { finishedOpenOnce, finishedOpenWake, idleNudge, type WakeNote } from "./idleWakes";
+import {
+  askClosedWake,
+  finishedOpenOnce,
+  finishedOpenWake,
+  idleNudge,
+  type WakeNote,
+} from "./idleWakes";
 import { JOB_BOUND_MS } from "./jobBound";
 import {
   type BoundJob,
@@ -335,6 +342,17 @@ export class IdleLadder {
     });
   }
 
+  /**
+   * Tells each close's unanswered request. The host's own ladder alone calls
+   * this: a ladder built only to read facts must send nothing.
+   */
+  watchCloses(): void {
+    // The wake writes, so it runs after the close's notification, never inside it.
+    this.host.tasks.onChange((change) => {
+      for (const id of closedIn(change)) queueMicrotask(() => this.tellClosedAsk(id));
+    });
+  }
+
   heldMerge(record: TaskRecord | undefined): HeldMergeFact | undefined {
     return record && this.host.heldMerge?.(record);
   }
@@ -557,9 +575,8 @@ export class IdleLadder {
 
   /**
    * Its crewmate's request that the Firstmate act, while it stands
-   * unanswered (FI3-714): its last report asked (`needs_firstmate`, kept
-   * until its next turn starts), and the Firstmate has not acted on the
-   * task since.
+   * unanswered (FI3-714): its last report asked (`needs_firstmate`), no
+   * turn has started since, and the Firstmate has not acted on the task.
    */
   unansweredAsk(record: TaskRecord): LadderAsk | undefined {
     return this.host.tasks.projectedFact(record, this.askFact, () =>
@@ -581,7 +598,7 @@ export class IdleLadder {
    */
   private askOf(record: TaskRecord): LadderAsk | undefined {
     const ask = record.delivery?.needsFirstmate;
-    if (ask) return ask;
+    if (ask && !ask.carried) return ask;
     const finishedAt = record.delivery?.finishedAt;
     if (finishedAt === undefined || this.ownCardAwaitsRead(record.id)) return undefined;
     return { at: finishedAt, finished: true };
@@ -852,10 +869,14 @@ export class IdleLadder {
   reconcileIdleTask(taskId: string, now: number): void {
     let record = this.host.tasks.get(taskId);
     if (!record || TaskService.isClosed(record) || record.kind !== "work") return;
-    // A review task bypasses supervision, as the sort does.
-    if (this.host.bypassesSupervision(taskId)) return;
+    // A review task bypasses supervision, as the sort does, save for its request.
+    if (this.host.bypassesSupervision(taskId)) {
+      this.remindBeside(record, this.host.runtime(taskId), now);
+      return;
+    }
     this.checkStillDown(record, now);
     const runtime = this.host.runtime(taskId);
+    this.remindBeside(record, runtime, now);
     if (runtime ? runtime.turn.busy : !TaskService.isResumable(record)) return;
     const witnesses = this.witnesses(taskId, now);
     this.checkFinishedOpen(record, witnesses, now);
@@ -1250,15 +1271,72 @@ export class IdleLadder {
     // The ladder's own acts on this request, never an earlier rung's.
     const ours =
       (record.recoveryRung ?? 0) >= 2 && record.recoveryAt != null && record.recoveryAt >= ask.at;
-    const count = ours ? (record.recoveryCount ?? 1) : 1;
+    // Reminders sent beside the ladder while the relaying turn ran count too.
+    const beside = "request" in ask ? ask.reminded : undefined;
+    const count = ours ? (record.recoveryCount ?? 1) : (beside?.wakes ?? 1);
     if (count >= ASKED_WAKES) return;
-    const since = ours ? (record.recoveryAt ?? ask.at) : ask.at;
+    const since = ours ? (record.recoveryAt ?? ask.at) : (beside?.at ?? ask.at);
     if (this.host.inbox.holdsUndelivered(FIRSTMATE_RECIPIENT, record.id)) {
       this.host.tasks.turns.recordRecovery(record.id, { rung: 2, count, at: now });
       return;
     }
     if (now - since < IDLE_IGNORED_MS) return;
     this.wake(record, runtime, now, count + 1, "asked");
+  }
+
+  /**
+   * The two reminders of a request no ladder rung raises: one left unanswered
+   * when its crewmate's next turn started, and any a reviewer made, since a
+   * review never climbs the ladder. Raised beside the ladder, never as the
+   * task's turn, so the crewmate is nudged and watched as any other.
+   */
+  private remindBeside(
+    record: TaskRecord,
+    runtime: { crewmate: string } | undefined,
+    now: number,
+  ): void {
+    const ask = record.delivery?.needsFirstmate;
+    const review = this.host.bypassesSupervision(record.id);
+    if (!ask || !(ask.carried || review) || record.backlogSince != null) return;
+    const wakes = ask.reminded?.wakes ?? 1;
+    if (wakes >= ASKED_WAKES || this.firstmateActedSince(record, ask.at) !== undefined) return;
+    // The thirty minutes run from when the first mate was handed the last wake.
+    // A review's report wakes the first mate under its builder's task.
+    const filedUnder = review && record.parentId ? [record.id, record.parentId] : [record.id];
+    if (filedUnder.some((ref) => this.host.inbox.holdsUndelivered(FIRSTMATE_RECIPIENT, ref))) {
+      this.host.tasks.turns.recordAskReminder(record.id, wakes, now);
+      return;
+    }
+    if (now - (ask.reminded?.at ?? ask.at) < IDLE_IGNORED_MS) return;
+    this.host.tasks.turns.recordAskReminder(record.id, wakes + 1, now);
+    const wake = this.askedWake(record, { ...ask, carried: true }, runtime, now, wakes + 1);
+    this.host.recordSort(
+      record.id,
+      record.title,
+      wake,
+      "captain",
+      "the first mate has not acted on its crewmate's request; reminded it beside the ladder.",
+      wakes + 1 >= ASKED_WAKES ? "idle-repeat" : "idle-wake",
+      () => this.host.notifyOp(wake, "agent", record.id),
+    );
+  }
+
+  /** A task that closes takes its reminders with it, so an unanswered request is told once. */
+  private tellClosedAsk(taskId: string): void {
+    if (this.host.disposed?.()) return;
+    const record = this.host.tasks.get(taskId);
+    const ask = record?.delivery?.needsFirstmate;
+    if (!record || !ask || this.firstmateActedSince(record, ask.at) !== undefined) return;
+    // No task ref: discarding the closed task's kept copy later purges every
+    // wake under it, which would drop this one unread.
+    this.host.notifyOp(
+      askClosedWake(
+        { id: record.id, title: record.title, key: record.key || record.id },
+        ask,
+        this.host.now(),
+      ),
+      "agent",
+    );
   }
 
   /**
@@ -1355,7 +1433,7 @@ export class IdleLadder {
       turn === "owed"
         ? this.owedWake(record, idleMs, count)
         : turn === "asked"
-          ? this.askedWake(record, runtime, now, count)
+          ? this.askedWake(record, this.askOf(record), runtime, now, count)
           : this.stallWake(
               record,
               runtime,
@@ -1369,6 +1447,9 @@ export class IdleLadder {
               yours,
             );
     this.host.tasks.turns.recordRecovery(record.id, { rung: 2, count, at: now });
+    // Only a request's own reminders count against it, never a finished report's.
+    const asked = turn === "asked" ? this.askOf(record) : undefined;
+    if (asked && "request" in asked) this.host.tasks.turns.recordAskReminder(record.id, count, now);
     this.host.recordSort(
       record.id,
       record.title,
@@ -1432,12 +1513,14 @@ export class IdleLadder {
    */
   private askedWake(
     record: TaskRecord,
+    ask: LadderAsk | undefined,
     runtime: { crewmate: string } | undefined,
     now: number,
     wakes: number,
   ): TypedWake {
-    const ask = this.askOf(record);
-    const last = this.lastWords(record);
+    // A carried request is older than the newest report, which may say nothing of it.
+    const carried = ask && "request" in ask && ask.carried;
+    const last = carried ? undefined : this.lastWords(record);
     const builtOn = wakeBuiltOn(builtOnRows(this.host.tasks, record.id));
     const heldMerge = ask && "request" in ask ? this.heldMerge(record) : undefined;
     const facts: WakeFacts = {
@@ -1449,6 +1532,7 @@ export class IdleLadder {
       ...(ask && "finished" in ask ? { finished: true } : { request: ask?.request ?? "" }),
       askedMs: now - (ask?.at ?? now),
       wakes,
+      ...(carried ? { carried: true as const } : {}),
       ...(builtOn ? { builtOn } : {}),
       ...(last ? { last } : {}),
     };

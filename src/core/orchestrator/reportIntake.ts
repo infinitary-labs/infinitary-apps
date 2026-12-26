@@ -102,6 +102,15 @@ export type ReportIntakeHost = {
   ): { ok: true; words: string; at: number; line?: number } | { ok: false; text: string };
 };
 
+const ALSO_UNANSWERED = "\nAlso still unanswered from before: ";
+
+const asksIn = (request: string | undefined) => request?.split(ALSO_UNANSWERED) ?? [];
+
+/** One request naming each of these once, the first one first. */
+function joinAsks(...asks: (string | undefined)[]): string {
+  return [...new Set(asks.flatMap(asksIn))].join(ALSO_UNANSWERED);
+}
+
 /**
  * What a crewmate reports, as the crew takes it in (docs/report-sort.md,
  * docs/card-threads.md "Shared cards", docs/delivery-rigor.md): its
@@ -550,7 +559,37 @@ export class ReportIntake {
     responseText = text,
   ): string {
     const report = reportWords(text);
-    const declaration = this.checkDeclaration(task, declared);
+    let declaration = this.checkDeclaration(task, declared);
+    // The turn's end sends only its last report's declaration, so a request
+    // no relay has sent rides on into the next report, and an older one still
+    // unanswered goes out with a newer one.
+    const earlier = task.explicitDeclared;
+    const sameTurn = earlier?.needsFirstmate;
+    const own = declaration?.needsFirstmate;
+    const unsent = task.relayWoken?.request === sameTurn ? undefined : sameTurn;
+    // A relayed request only repeated keeps its words, so the first mate is not woken twice.
+    const repeated = !unsent && own && asksIn(own).every((ask) => asksIn(sameTurn).includes(ask));
+    // One the first mate already heard is read back from the record, which knows of an act on it.
+    const prior = repeated
+      ? sameTurn
+      : own
+        ? (unsent ?? this.options.tasks.turns.unansweredWords(task.id))
+        : unsent;
+    if (prior) {
+      // What vouches for the request and holds its full words goes with it.
+      const { captainWords, captainWordsFrom } = declaration?.captainWords
+        ? declaration
+        : (earlier ?? {});
+      const ownFull = declaration?.whole?.needsFirstmate;
+      const priorFull = earlier?.whole?.needsFirstmate;
+      const full = ownFull || priorFull ? joinAsks(ownFull ?? own, priorFull ?? prior) : undefined;
+      declaration = {
+        ...declaration,
+        needsFirstmate: repeated ? prior : joinAsks(own, prior),
+        ...(captainWords ? { captainWords, captainWordsFrom } : {}),
+        ...(full ? { whole: { ...declaration?.whole, needsFirstmate: full } } : {}),
+      };
+    }
     // The crewmate step (INF-1610): the last running work of a captain's
     // message reports finished with no card answering it, so its crewmate
     // is asked once for that card; a second finished report is its reason.

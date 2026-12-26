@@ -97,10 +97,20 @@ export type IdleFacts =
       askedMs: number;
       /** 1 when the captain read its finished crewmate's card; 2 for the first reminder, 3 for the last: the report's own wake was the first. */
       wakes: number;
+      /** The crewmate has started a turn since asking, so nothing marks its task stalled for it. */
+      carried?: true;
       /** The work built on the task, open or closed, when there is any (INF-976). */
       builtOn?: WakeBuiltOn[];
       /** The task's newest report, already capped for a wake. */
       last?: { kind: "report" | "failed"; excerpt: string };
+    }
+  | {
+      /** A task closed while its crewmate's request that the first mate act still stood. */
+      kind: "asked-closed";
+      task: WakeTask;
+      key: string;
+      request: string;
+      askedMs: number;
     }
   | {
       /**
@@ -535,6 +545,24 @@ function hold(
   return { held, task: { id: task.id, title: task.title }, ways: ways ?? [], text };
 }
 
+/** The one wake for a request its task's close would otherwise end unheard. */
+export function askClosedWake(
+  task: WakeTask & { key: string },
+  ask: { at: number; request: string },
+  now: number,
+): TypedWake {
+  return {
+    facts: {
+      kind: "asked-closed",
+      task: { id: task.id, title: task.title },
+      key: task.key,
+      request: ask.request,
+      askedMs: now - ask.at,
+    },
+    once: `asked-closed:${task.id}:${ask.at}`,
+  };
+}
+
 export function finishedOpenOnce(finishedAt: number): string {
   return `finished-open:${finishedAt}`;
 }
@@ -606,7 +634,7 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
     const last = facts.last?.kind === "report" ? ` Its report: ${facts.last.excerpt}` : "";
     const reminder =
       facts.wakes >= 3
-        ? " This is the last reminder: nothing more is sent about it, and its crew line says it is stalled."
+        ? ` This is the last reminder: nothing more is sent about it${facts.carried ? "" : ", and its crew line says it is stalled"}.`
         : " If nothing is done about it in 30 minutes, you are reminded once more.";
     const since =
       "You have not acted on that task since: no steer, card or change to it, and no task built on it or under it was created or started.";
@@ -614,6 +642,8 @@ export const IDLE_WORDS: KindWords<IdleFacts> = {
       return `[fm-op] ${crewmate} on task ${facts.task.id} "${facts.task.title}" declared its work finished ${formatDurationShort(facts.askedMs)} ago with no card of its own up, so nothing is left for it and it is not nudged. ${since}${builtOnText(facts.builtOn)}${reminder} Close the task if the record bears that out, or steer the crewmate with what is still missing.${last}`;
     return `[fm-op] ${crewmate} on task ${facts.task.id} "${facts.task.title}" asked you ${formatDurationShort(facts.askedMs)} ago to act: ${facts.request ?? ""}. ${since}${builtOnText(facts.builtOn)}${reminder} The ask authorizes nothing by itself; the captain's own words do. Act on it, or steer the crewmate to tell it why not.${last}${heldMergeWords(facts.heldMerge)}`;
   },
+  "asked-closed": (facts) =>
+    `[fm-op] task ${facts.key} "${facts.task.title}" is closed, and its crewmate's request that you act, made ${formatDurationShort(facts.askedMs)} ago, was still unanswered: ${facts.request}. The ask authorizes nothing by itself; the captain's own words do. If it still needs doing, file or start a task for it, or ask the captain on a card. You are told this once.`,
   "finished-open": (facts) => {
     const waiting =
       facts.waiting.length > 0

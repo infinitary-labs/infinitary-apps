@@ -68,8 +68,9 @@ vi.mock("../utilityQos", async (importOriginal) =>
 
 /**
  * While `silent` names a folder, every watch watches that empty folder
- * instead, so it names nothing, as a watch on a Mac may for a second or
- * more after a write.
+ * instead, with nobody listening: it names nothing, as a watch on a Mac may
+ * for a second or more after a write. An empty folder alone is not silent:
+ * macOS names one made moments before to a new watch on it.
  */
 const watching = vi.hoisted(() => ({
   silent: null as string | null,
@@ -95,7 +96,8 @@ vi.mock("node:fs", async (load) => {
       options.recursive
     )
       watching.recursiveHere.push(String(path));
-    return Reflect.apply(actual.watch, actual, [watching.silent ?? path, ...rest]);
+    if (watching.silent) return actual.watch(watching.silent, { persistent: false });
+    return Reflect.apply(actual.watch, actual, [path, ...rest]);
   }) as typeof actual.watch;
   const lstatSync = ((path: PathLike, ...rest: unknown[]) => {
     measuring.seen?.(String(path));
@@ -290,12 +292,12 @@ function stream(
   };
 }
 
-async function until(check: () => boolean, what: string): Promise<void> {
-  const deadline = Date.now() + 8_000;
-  while (!check()) {
-    if (Date.now() > deadline) throw new Error(`timed out waiting for ${what}`);
-    await new Promise((resolve) => setTimeout(resolve, 10));
-  }
+/** With no window of its own, it lasts the test's budget on the load clock. */
+function until(check: () => boolean, what: string): Promise<void> {
+  const holds = () => {
+    if (!check()) throw new Error(`timed out waiting for ${what}`);
+  };
+  return vi.waitFor(holds, { interval: 10 });
 }
 
 const copyOf = (there: Computer) => join(there.workDir, STANDBY_DIR, STANDBY_COPY);

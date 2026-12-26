@@ -2,6 +2,7 @@ import type { LiveValidationInput } from "../../../src/shared/liveValidation";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario } from "../mockProvider";
 import { providerMessages, sinceLastUser } from "../providerRequest";
+import { evidenceFolder } from "./evidenceFolder";
 
 /**
  * INF-18616, the approved plan's part "one card lists and approves several
@@ -11,7 +12,8 @@ import { providerMessages, sinceLastUser } from "../providerRequest";
  * one of three ways: one planned check alone, one of the four under words
  * that name three, or three of the four as a list. Once the list is
  * answered it names that yes for the check it left out and for the one the
- * captain unticked, then reports what the app answered.
+ * captain unticked, records a passing run of the one left out, then reports
+ * what the app answered each time, its card's answer included.
  */
 export const ONE_CHECK_MARKER = "one check asked alone";
 export const ONE_OF_FOUR_MARKER = "one of four checks asked";
@@ -60,6 +62,43 @@ const askFor = (head: string, check: PlannedCheck, id: string, allowance?: strin
   record(`${check.action}: that check needs your yes.`, {
     kind: "request",
     request: { kind: "check", id, head, scenario: check.id, ...(allowance ? { allowance } : {}) },
+  });
+
+/** A passing run of the check no yes lists, which the app must refuse. */
+const passedUnasked = (head: string, proof: string): ScriptedCall =>
+  record("The export ran.", {
+    kind: "run",
+    id: "export-run",
+    head,
+    scenarioRevision: 1,
+    completion: "complete",
+    verdict: "inconclusive",
+    reason: "Only the export ran.",
+    observations: FOUR.map(({ id }) =>
+      id === METER_CHECK.id
+        ? {
+            scenario: id,
+            result: "pass",
+            live: true,
+            actual: "The export held last month's readings.",
+            evidence: ["export"],
+            standIns: [],
+            unproven: [],
+            attempted: [],
+          }
+        : {
+            scenario: id,
+            result: "untested",
+            live: false,
+            actual: "Not run.",
+            evidence: [],
+            standIns: [],
+            unproven: ["The real service"],
+            attempted: ["The export alone"],
+            reason: "Only the export ran.",
+          },
+    ),
+    evidence: [{ id: "export", path: proof, description: "The export's first lines" }],
   });
 
 function steps(
@@ -147,20 +186,33 @@ export const checkListCard: Scenario =
       .map((message) => message.text.match(/\bcard-[\w-]+/)?.[0])
       .find(Boolean);
     if (!card) throw new Error("The scripted crewmate needs its card's id.");
+    const evidence = evidenceFolder(body);
+    const proof = `${evidence}/export.txt`;
     const after = [
       askFor(head, METER_CHECK, "meter-from-yes", card),
       askFor(head, CODEX_CHECK, "codex-from-yes", card),
+      {
+        name: "bash",
+        args: { command: `mkdir -p '${evidence}' && printf 'kWh 412\\n' > '${proof}'` },
+      },
+      passedUnasked(head, proof),
     ];
     const next = after[turn.results.length];
     if (next) return { calls: [next] };
-    if (turn.results.length === after.length)
+    if (turn.results.length === after.length) {
+      // The rest of the card's answer is other notices; a report's words are cut past a length.
+      const leftOut = messages
+        .filter((message) => message.role === "tool" && message.text.includes(card))
+        .map((message) => message.text.match(/Not in this ask.*?\. /)?.[0])
+        .find(Boolean);
       return {
         calls: [
           {
             name: "report",
-            args: { text: `${CHECK_ANSWERS_LEAD} ${turn.results.join(" | ")}` },
+            args: { text: `${CHECK_ANSWERS_LEAD} ${[leftOut, ...turn.results].join(" | ")}` },
           },
         ],
       };
+    }
     return { text: "I will ask about the export on a new card." };
   };

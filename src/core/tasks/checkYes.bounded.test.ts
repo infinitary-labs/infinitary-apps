@@ -8,7 +8,7 @@
  *   and it lists that check, under its id or its words for what it does,
  *   with the resources and cost the check declares now.
  * - A card's answer names every planned check that needs a yes, has none and
- *   is not on the card.
+ *   is not on the card. One whose gap the captain accepted needs none.
  *
  * Bound: three planned checks; every set of them on a card with every set of
  * rows ticked, then every set of rows ticked when the same card asks again
@@ -219,6 +219,44 @@ describe("a yes to listed checks", () => {
           answer: covered ? "approved" : "refused",
         });
       }
+  });
+
+  it("stops naming a left-out check once the captain accepts going without its run", () => {
+    let state = planned([own("claude"), own("meter")]);
+    expect(checksLeftOut(state, [], []).map(({ id }) => id)).toEqual(["claude", "meter"]);
+    state = recordValidation(
+      state,
+      {
+        kind: "request",
+        request: {
+          kind: "gap",
+          id: "gap-meter",
+          head,
+          scenario: "meter",
+          missingCapability: "A live meter account",
+          reason: "The account is closed this month.",
+          alternatives: [{ attempted: "A saved export", result: "It is not the live account." }],
+          remedies: ["Open the account again."],
+          planned: true,
+        },
+      },
+      ctx,
+    );
+    state = recordValidation(
+      state,
+      { kind: "decision", request: "gap-meter", card: "card-gap", action: "accept" },
+      { ...ctx, decision: { offer: "gap-offer" } },
+    );
+    expect(checksLeftOut(state, [], []).map(({ id }) => id)).toEqual(["claude", "meter"]);
+    state = decideValidation(state, {
+      card: "card-gap",
+      offer: "gap-offer",
+      action: "accept",
+      label: "Go on without it",
+      head,
+      at: 5,
+    });
+    expect(checksLeftOut(state, [], []).map(({ id }) => id)).toEqual(["claude"]);
   });
 
   it("leaves a yes in words to the crewmate that names it", () => {

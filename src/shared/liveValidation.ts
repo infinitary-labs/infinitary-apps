@@ -668,7 +668,8 @@ export function checkApproval(
 /**
  * INF-18616: the planned checks that declare what they use, hold no yes the
  * captain keeps now and are not among the requests a card asks about, so a
- * card's words and its approval cannot part without anyone saying so.
+ * card's words and its approval cannot part without anyone saying so. A check
+ * whose gap the captain accepted needs no yes: it may go without its run.
  */
 export function checksLeftOut(
   state: LiveValidation | undefined,
@@ -685,6 +686,7 @@ export function checksLeftOut(
     (scenario) =>
       scenario.resources !== undefined &&
       !inAsk.has(scenario.id) &&
+      !acceptedGap(state, scenario.id) &&
       !checkApproval(state, scenario, kept),
   );
 }

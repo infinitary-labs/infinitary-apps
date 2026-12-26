@@ -93,12 +93,11 @@ export function refuseValidationBinding(
   // again from another card would leave the first card's checklist live
   // while its click records nothing: the gap stays with the card asking it.
   for (const id of requests) {
-    const decision = permissions.find(
-      (item) => item.request.id === id && item.state === "requested",
-    )?.decision;
+    const asked = permissions.find((item) => item.request.id === id && item.state === "requested");
+    const decision = asked?.decision;
     if (decision && decision.card !== shown.id && shown.asks(decision.card, decision.action))
       throw new Error(
-        `Card refused: ${id} is already asked on card ${decision.card}, which is still up, and the captain answers it there.${shown.owns(decision.card) ? " That card is yours: revise it, or close it and ask here." : ""}`,
+        `Card refused: ${id} is already asked on card ${decision.card}, which is still up, and the captain answers it there.${shown.owns(decision.card) ? ` That card is yours: revise it, or close it and ask ${asked?.request.kind === "gap" ? "the gap" : "it"} here.` : ""}`,
       );
   }
   if (requests.length <= 1) return;

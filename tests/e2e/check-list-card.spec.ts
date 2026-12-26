@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
+import { TaskStore } from "../../src/core/storage/taskRecords";
 import type { TaskView } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
@@ -9,6 +10,7 @@ import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
+import { readSavedData } from "./savedData";
 import {
   CHECK_ANSWERS_LEAD,
   CHECK_APPROVE,
@@ -21,6 +23,8 @@ import {
   METER_CHECK,
   ONE_CHECK_MARKER,
   ONE_CHECK_TITLE,
+  ONE_OF_FOUR_MARKER,
+  ONE_OF_FOUR_TITLE,
   TARIFF_CHECK,
 } from "./scenarios/checkListCard";
 import { expectNoCard, showCard, shownCard, shownEntry } from "./stack";
@@ -30,7 +34,8 @@ import { focusOn, pressKey, pressWindowKey, untilFocused } from "./windowKeys";
  * INF-18616 (#1331), the captain's picks on INF-18543: one card lists every
  * check a crewmate asks about, a row each, arriving ticked; the click
  * approves exactly the ticked rows and keeps one yes listing them, which
- * covers no other check. The card names a planned check it leaves out. One
+ * covers no other check. The card names each planned check it leaves out, so a
+ * card whose words name three checks while it asks about one says so. One
  * check asked alone keeps the panel it had, with no row to tick.
  *
  * Real: the repository and working copy, the validation record and its
@@ -42,9 +47,10 @@ import { focusOn, pressKey, pressWindowKey, untilFocused } from "./windowKeys";
 const REPO_NAME = "meterlab";
 let launched: LaunchedApp;
 let github: GitHubStub;
+let userDataDir: string;
 
 test.beforeAll(async () => {
-  const userDataDir = scratchDir("infinitary-check-list-");
+  userDataDir = scratchDir("infinitary-check-list-");
   const repo = seedRepo(userDataDir);
   github = await startGitHubStub();
   seedGitHubSignIn(userDataDir);
@@ -83,6 +89,13 @@ async function askedOn(page: Page, marker: string, title: string) {
   await expect(shownCard(page, title)).toBeVisible({ timeout: 60_000 });
   await showCard(page, title);
   return cardBody(page, title);
+}
+
+/** A task's delivery as the core saved it: which check was declined is a fact the view does not carry. */
+async function stored(page: Page, marker: string) {
+  const { tasks } = await page.evaluate(() => window.infinitary.tasks.board());
+  const id = tasks.find((item: TaskView) => item.title.includes(marker))?.id;
+  return id ? readSavedData(userDataDir, (db) => new TaskStore(db).get(id)?.delivery) : undefined;
 }
 
 /** The task's timeline row holding what the crewmate reported the app answered. */
@@ -135,6 +148,26 @@ test("the keys untick one check of three, and the yes covers the other two alone
   await approve.press("Enter");
   await expectNoCard(page, CHECK_LIST_TITLE);
 
+  await expect
+    .poll(async () => {
+      const delivery = await stored(page, CHECK_LIST_MARKER);
+      return {
+        checks: delivery?.liveValidation?.permissions.map((item) => [
+          item.request.scenario,
+          item.state,
+        ]),
+        yeses: delivery?.captainAllowances?.map((yes) => yes.checks),
+      };
+    })
+    .toEqual({
+      checks: [
+        [CLAUDE_CHECK.id, "approved"],
+        [CODEX_CHECK.id, "declined"],
+        [TARIFF_CHECK.id, "approved"],
+      ],
+      yeses: [[CLAUDE_CHECK, TARIFF_CHECK]],
+    });
+
   // The crewmate named that yes for the check left out and the one unticked.
   const listed = [CLAUDE_CHECK, TARIFF_CHECK]
     .map(({ id, resources, cost }) => `${id} (uses "${resources}", one run costs "${cost}")`)
@@ -145,6 +178,36 @@ test("the keys untick one check of three, and the yes covers the other two alone
       .toContain(
         `lists these checks and covers no other: ${listed}. It does not list ${refused.id} as planned now`,
       );
+  // Its card's answer named the check left out, and that check's passing run is refused.
+  const answered = await answers(page, CHECK_LIST_MARKER);
+  expect(answered).toContain(
+    `holding no current yes: ${METER_CHECK.id} (uses "${METER_CHECK.resources}"`,
+  );
+  expect(answered).toContain(
+    `The check ${METER_CHECK.id} declares what it uses, and its run needs your approval`,
+  );
+  expect((await stored(page, CHECK_LIST_MARKER))?.liveValidation?.runs).toEqual([]);
+});
+
+// The request itself (#1331): its card's words named checks its approval did not cover.
+test("a card asking about one of four checks names the three it does not cover", async () => {
+  const { page } = launched;
+  const frame = await askedOn(page, ONE_OF_FOUR_MARKER, ONE_OF_FOUR_TITLE);
+  await expect(frame.getByRole("heading", { name: "Check approval" })).toBeVisible();
+  await expect(frame.getByRole("checkbox")).toHaveCount(0);
+  const leftOut = frame.locator("[data-inf-checks-left-out]");
+  for (const check of [CODEX_CHECK, TARIFF_CHECK, METER_CHECK])
+    await expect(leftOut).toContainText(check.action);
+  await expect(leftOut).not.toContainText(CLAUDE_CHECK.action);
+  const approve = page.getByRole("button", { name: CHECK_APPROVE.label, exact: true });
+  await focusOn(approve);
+  await approve.press("Enter");
+  await expectNoCard(page, ONE_OF_FOUR_TITLE);
+  await expect
+    .poll(async () =>
+      (await stored(page, ONE_OF_FOUR_MARKER))?.captainAllowances?.map((yes) => yes.checks),
+    )
+    .toEqual([[CLAUDE_CHECK]]);
 });
 
 test("one check asked alone keeps its panel, with no row to tick", async () => {

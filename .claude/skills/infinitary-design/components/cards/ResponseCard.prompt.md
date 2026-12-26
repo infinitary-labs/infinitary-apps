@@ -284,6 +284,9 @@ A crewmate's rows asked ahead of its calls sit on a card of their own, titled wi
 Each row is an `.inf-ask` whose line says in the task yes's own words what its yes covers (“Any add or change in octo/meterlab”), the project in mono, with the joined tag and the ticked Allow box as above; a row of a different reason carries its own in `.inf-ask-why`, and the example request folds in a closed native disclosure, “The example request”.
 A row that removes something (`.inf-ask-removes`) takes a `--warn` bar and a `--warn` line in place of the `--ok` bar, so a deletion stands out before the click.
 The card has no tally and no legend: its one muted line (`.inf-grants-note`) says the yes covers the ticked lines until the task closes and anything else still asks, and its buttons are Not now and Allow for this task.
+A card asking about several live checks (INF-18616) lists them in the same rows inside one `.inf-panel.inf-check-list`, its lead line the group's legend: the check's own words as the row's name, the Allow box ticked as the card comes, and under them “What it uses” and “Cost of one run” in `--font-ui`, since both are sentences and not a call's input.
+The tally follows, then one line on what the button covers, and one line naming each planned check that still needs a yes and is not on the card.
+One check asked alone keeps the Check approval panel, with that same last line when it leaves others out.
 A live validation gap decision ends in the same `.inf-call` panel, without a heading: its micro label reads “<approval button label> lets this go ahead without live proof of”, followed by the scenario in the call line.
 The muted line reads “This version and later ones while this gap stays the same.
 It records no live pass and merges nothing.”

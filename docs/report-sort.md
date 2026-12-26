@@ -217,7 +217,7 @@ The next witness is added once.
 Pi says `host` - its crewmate's bash is the host's own tool, so a background job is in the registry and its exit is a lane row, and all four empty means nothing will ever start the next turn.
 Claude says `client`: the client keeps its own work, so the host sees activity but never a provable stop.
 So does a crewmate on a computer that runs work, whatever its backend, and a task whose transport is gone.
-Such a backend's own count of its background work stands in for the job list where it gives one (`background_work_changed`: a Claude client's list, a computer's Pi job count), so a running background task is still a moving witness at row 3.
+Such a backend's own count of its background work stands in for the job list where it gives one (`background_work_changed`: a Claude client's list, a computer's own jobs merged with that list), so a running background task is still a moving witness at row 3.
 What is left at row 6 is a crewmate that stopped as far as the host can see, and that report wakes the first mate as row 5's does (INF-11): a blocker only the captain can clear, reported with no card up, reaches the first mate at once on every backend, since the host never reads the words that say so.
 Not knowing is kept on the record, as the rule's name, and never makes a report quiet.
 
@@ -554,7 +554,7 @@ It names a waiting run's wait in the same words, in place of how long the job ha
 A check-back later than the bound never silences it: the job bound stays the backstop.
 `crew_status` and the first mate's crew line carry the oldest job's age and command (`job`), how long ago the crewmate last reported (`reported`) and the check-back (`check_back`).
 So the first mate reads durations rather than guessing them; a job whose heavy run still waits in its line reads `waiting in line` there instead of `running`.
-A job this Mac cannot see is named as its runner names it: a computer that runs work names its Pi shell's oldest job with the count (`docs/helper.md`), and work no one named is a Claude client's here or that computer's by name (`unnamedBackgroundWork`).
+A job this Mac cannot see is named as its runner names it: a computer that runs work names its oldest computer-side job with the count (`docs/helper.md`), and work no one named is a Claude client's here or that computer's by name (`unnamedBackgroundWork`).
 
 **A provider outage is not idleness.**
 A turn the provider failed releases its guidance for the honest retry (`docs/inbox.md`), so the row stays deliverable and the task reads as moving; the retry's own wakes (the first failure, fifteen minutes still down unless the plan's allowance ran out, recovered) are the first mate's news of it.

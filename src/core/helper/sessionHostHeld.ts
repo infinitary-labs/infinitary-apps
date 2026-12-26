@@ -33,10 +33,12 @@ export type Held = OutboxTask & {
   personal?: PersonalVersion | undefined;
   /** Lets the version folder the open conversation reads go once it ends (`PersonalCopy.forHome`). */
   releasePersonal?: (() => void) | undefined;
-  /** The last Pi shell count sent, so another task's job does not repeat it. */
+  /** The last background count sent, so another task's job does not repeat it. */
   jobs: number | undefined;
   /** The job that count last named, so a change of its longest-running job is sent too. */
   jobId: string | undefined;
+  /** The background count a non-Pi conversation's client last reported, when it reported one. */
+  clientJobs: number | undefined;
   /** The app's own reads the open conversation has open, which the home's quiet check may answer (INF-2603). */
   readonly openReads: OpenReads;
   /**
@@ -96,6 +98,7 @@ export function heldFrom(tasks: PlacedTasks, task: string, now: () => number): H
     backend: null,
     jobs: undefined,
     jobId: undefined,
+    clientJobs: undefined,
     // Marked by event number: the home names reads by the events it has taken.
     openReads: new OpenReads(now, () => held.state.seq),
     waits: new AbortController(),

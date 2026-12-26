@@ -426,9 +426,9 @@ export const placedEventSchema = z.union([
       type: z.literal("background_work_changed"),
       count: z.number().int().nonnegative().optional(),
       /**
-       * A Pi conversation's longest-running shell job there, by its id and
-       * command, while the count is above zero, and whether it ends by itself
-       * (`wait_for`) rather than after a check-back.
+       * The conversation's longest-running job on that computer, by its id
+       * and command, while it runs one and the count is above zero, and
+       * whether it ends by itself (`wait_for`) rather than after a check-back.
        */
       job: z
         .object({ id: z.string().min(1), command: z.string(), selfWaking: z.boolean().optional() })

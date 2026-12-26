@@ -65,6 +65,100 @@ describe("a conversation held on a computer that runs work", () => {
     expect(record && placedEventRecordSchema.parse(record).event).toMatchObject({ job });
   });
 
+  // Intent: issue #2721 and the captain's choice on the non-Pi review finding
+  // - a Claude conversation's wait_for watcher is reported to the home merged
+  // with the client's own background count, keeping selfWaking for that job.
+  it("merges a non-Pi wait_for watcher with the client's background count and keeps it self-waking", async () => {
+    const claude = await scriptedClaudeWorld();
+    let jobs: { jobId: string; command: string; selfWaking?: boolean }[] = [];
+    const at = await placed({
+      claude,
+      runningJobCount: () => jobs.length,
+      oldestRunningJob: () => jobs[0],
+    });
+    const spec: PlacedSpec = { ...at.spec, binding: { backend: "claude" }, model: claude.model };
+    const suite = { id: "bybac1mss", description: "Run the long suite" };
+    const lint = { id: "b7rk2q0zt", description: "Lint the project" };
+    const watcher = {
+      jobId: "wait-1",
+      command: "wait_for --file ready --timeout 30",
+      selfWaking: true,
+    };
+    const job = { id: watcher.jobId, command: watcher.command, selfWaking: true };
+    const counted = () =>
+      at.home.events.flatMap(({ event: { type, ...said } }) =>
+        type === "background_work_changed" ? [said] : [],
+      );
+    try {
+      claude.answer({ text: "Run both in the background." });
+      await at.order("inf:session:open", [{ orderId: "open:wait", task: TASK, spec }]);
+      await at.order("inf:session:prompt", [
+        { orderId: "wait:turn", task: TASK, text: "Wait for the file and run the suite." },
+      ]);
+      await at.ended(1);
+      jobs = [watcher];
+      at.host().jobsChanged();
+      await expect.poll(counted).toEqual([{}, { count: 1, job }]);
+      claude.listBackgroundTasks([suite, lint]);
+      await expect.poll(counted).toEqual([{}, { count: 1, job }, { count: 3, job }]);
+      claude.listBackgroundTasks([]);
+      await expect
+        .poll(counted)
+        .toEqual([{}, { count: 1, job }, { count: 3, job }, { count: 1, job }]);
+      jobs = [];
+      at.host().jobsChanged();
+      await expect
+        .poll(counted)
+        .toEqual([{}, { count: 1, job }, { count: 3, job }, { count: 1, job }, { count: 0 }]);
+      const record = at.home.events.find(
+        ({ event }) => event.type === "background_work_changed" && "job" in event,
+      );
+      expect(record && placedEventRecordSchema.parse(record).event).toMatchObject({ job });
+    } finally {
+      claude.endClient();
+    }
+  });
+
+  // Intent: issue #2721 and the captain's choice on the non-Pi review finding
+  // - a non-Pi conversation's wait_for watcher counts alone when its client
+  // reports no background work, and clears to zero when the watcher ends.
+  it("reports a non-Pi wait_for watcher without a client background count and clears it", async () => {
+    const claude = await scriptedClaudeWorld();
+    let jobs: { jobId: string; command: string; selfWaking?: boolean }[] = [];
+    const at = await placed({
+      claude,
+      runningJobCount: () => jobs.length,
+      oldestRunningJob: () => jobs[0],
+    });
+    const spec: PlacedSpec = { ...at.spec, binding: { backend: "claude" }, model: claude.model };
+    const watcher = {
+      jobId: "wait-2",
+      command: "wait_for --url https://example.test --timeout 30",
+      selfWaking: true,
+    };
+    const job = { id: watcher.jobId, command: watcher.command, selfWaking: true };
+    const counted = () =>
+      at.home.events.flatMap(({ event: { type, ...said } }) =>
+        type === "background_work_changed" ? [said] : [],
+      );
+    try {
+      claude.answer({ text: "Waiting for the URL." });
+      await at.order("inf:session:open", [{ orderId: "open:alone", task: TASK, spec }]);
+      await at.order("inf:session:prompt", [
+        { orderId: "alone:turn", task: TASK, text: "Wait for the URL." },
+      ]);
+      await at.ended(1);
+      jobs = [watcher];
+      at.host().jobsChanged();
+      await expect.poll(counted).toEqual([{}, { count: 1, job }]);
+      jobs = [];
+      at.host().jobsChanged();
+      await expect.poll(counted).toEqual([{}, { count: 1, job }, { count: 0 }]);
+    } finally {
+      claude.endClient();
+    }
+  });
+
   // INF-11899 part H: a crewmate's stop of its own job reaches the home as
   // that stop only where the home lists the change; an older home, which reads
   // the request strictly, hears the same end as an ordinary exit.

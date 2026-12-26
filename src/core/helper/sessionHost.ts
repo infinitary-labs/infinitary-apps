@@ -189,6 +189,7 @@ export class SessionHost {
       stateOf: (held) => this.stateOf(held),
       record: (held, event) => this.record(held, event),
       recordJobs: (held, snapshot) => this.recordJobs(held, snapshot),
+      clientJobsChanged: (held, count) => this.clientJobsChanged(held, count),
       releaseConversation: (held) => this.releaseConversation(held),
       tellWorking: () => this.tellWorking(),
     });
@@ -247,13 +248,47 @@ export class SessionHost {
     for (const held of this.held.values()) this.recordJobs(held);
   }
 
+  /**
+   * A non-Pi conversation's client says its own background work changed: its
+   * count is merged with this computer's jobs, and alone is sent as before.
+   */
+  clientJobsChanged(held: Held, count: number | undefined): void {
+    if (held.backend === "pi" || this.options.runningJobCount === undefined) {
+      this.record(held, { type: "background_work_changed", count });
+      return;
+    }
+    held.clientJobs = count;
+    if (this.options.runningJobCount(held.task) === 0) {
+      held.jobs = count;
+      held.jobId = undefined;
+      this.record(held, { type: "background_work_changed", count });
+      return;
+    }
+    this.recordJobs(held);
+  }
+
   private recordJobs(held: Held, snapshot = false): void {
-    if (!held.session || held.state.closed || held.backend !== "pi") return;
-    const count = this.options.runningJobCount?.(held.task);
-    if (count === undefined) return;
+    if (!held.session || held.state.closed) return;
+    const own = this.options.runningJobCount?.(held.task);
+    if (own === undefined) return;
+    const pi = held.backend === "pi";
+    const client = held.clientJobs;
+    // For a non-Pi conversation the client keeps its own background work, so
+    // this computer's jobs (its wait_for watchers) are added to that count;
+    // with no client count reported they count alone.
+    const count = pi ? own : own > 0 ? (client ?? 0) + own : (client ?? 0);
+    if (
+      !pi &&
+      snapshot &&
+      own === 0 &&
+      client === undefined &&
+      held.jobs === undefined &&
+      held.jobId === undefined
+    )
+      return;
     // The home cannot see these jobs, so the count names the oldest one
     // for its words about it.
-    const oldest = count > 0 ? this.options.oldestRunningJob?.(held.task) : undefined;
+    const oldest = own > 0 ? this.options.oldestRunningJob?.(held.task) : undefined;
     if (!snapshot && count === held.jobs && oldest?.jobId === held.jobId) return;
     held.jobs = count;
     held.jobId = oldest?.jobId;
@@ -735,6 +770,9 @@ export class SessionHost {
     held.opened = undefined;
     held.renewal = undefined;
     held.backend = null;
+    held.clientJobs = undefined;
+    held.jobs = undefined;
+    held.jobId = undefined;
     if (!session) return;
     this.jobEnds.clientEnded(held.task);
     this.tellWorking();

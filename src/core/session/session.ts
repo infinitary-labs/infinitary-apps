@@ -485,8 +485,8 @@ export type SessionEvent =
        */
       tasks?: readonly ClientBackgroundTask[];
       /**
-       * The longest-running job of that work, when whoever runs it names
-       * it (a computer that runs work, for its Pi shell's jobs): by its id
+       * The conversation's longest-running job on that computer, when the
+       * computer names it (a Pi shell job or a wait_for watcher): by its id
        * and the command it runs, so the host's words about the job name it.
        */
       job?: BackgroundJobName;

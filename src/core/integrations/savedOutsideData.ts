@@ -225,6 +225,8 @@ export class SavedOutsideData {
       // Beside the live conversations' queue, which a first read of every set-aside folder would hold up.
       const aside = due && this.options.setAside?.delete(due);
       const overflow = due && this.options.overflow?.delete(due);
+      // The delete reads every saved output it reaches, so the next sweep owes only what it left.
+      this.oweOutputs();
       const readers = [FIRSTMATE_READER, ...this.options.tasks().map((task) => task.id)];
       const visits = await this.visitAll(readers, { full: true });
       // Listed after the tasks, so one a move left while they were visited is deleted from too.

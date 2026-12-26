@@ -494,7 +494,7 @@ and its task is visited again on the next sweep (`JobManager.runningOutputs`).
 A text the captain pasted (`pasted-text-*`) is their own message, handed on by its fingerprint, so it stays as they sent it.
 A file a crewmate made, in its working copy or anywhere in its temporary folder, is never read.
 A pass before this one settled conversations without reading their outputs,
-so the first sweep visits once more each task that may still hold some,
+so the first sweep, or a delete before it, visits once more each task that may still hold some,
 once for this computer and once for each computer that runs work,
 when it first lists `outside-words-in-outputs` (`OutsideReads.readOutputs`).
 

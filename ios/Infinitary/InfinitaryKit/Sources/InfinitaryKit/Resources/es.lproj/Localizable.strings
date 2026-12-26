@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "Se negó más memoria a un programa: límite de memoria alcanzado";
 "feedCrewMemoryStopped" = "El equipo detuvo %1$@: sin memoria";
 "feedCrewMemoryStoppedAny" = "El equipo detuvo un programa: sin memoria";
+"feedCustomModelSizes" = "%5$@cambió %3$@ en %1$@: contexto %2$@, salida %4$@";
 "feedDeliveryBatched" = "solicitud de incorporación de cambios por lotes";
 "feedDeliveryInPlace" = "construido en el lugar";
 "feedDeliveryLocal" = "fusionado localmente";

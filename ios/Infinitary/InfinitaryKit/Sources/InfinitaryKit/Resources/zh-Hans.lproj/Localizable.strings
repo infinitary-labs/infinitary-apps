@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "已拒绝为一个程序分配更多内存：达到内存上限";
 "feedCrewMemoryStopped" = "计算机已停止 %1$@：内存不足";
 "feedCrewMemoryStoppedAny" = "计算机已停止一个程序：内存不足";
+"feedCustomModelSizes" = "%5$@更改了%1$@上的%3$@：上下文 %2$@，输出 %4$@";
 "feedDeliveryBatched" = "批量拉取请求";
 "feedDeliveryInPlace" = "就地构建";
 "feedDeliveryLocal" = "本地合并";

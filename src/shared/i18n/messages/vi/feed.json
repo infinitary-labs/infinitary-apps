@@ -140,6 +140,7 @@
   "feedCrewMemoryRefusedAny": "Đã từ chối thêm bộ nhớ cho một chương trình: chạm giới hạn bộ nhớ",
   "feedCrewMemoryStopped": "Máy tính đã dừng {program}: hết bộ nhớ",
   "feedCrewMemoryStoppedAny": "Máy tính đã dừng một chương trình: hết bộ nhớ",
+  "feedCustomModelSizes": "{who}đã thay đổi {model} trên {connection}: ngữ cảnh {context}, đầu ra {output}",
   "feedDeliveryBatched": "pull request theo lô",
   "feedDeliveryInPlace": "xây dựng tại chỗ",
   "feedDeliveryLocal": "gộp cục bộ",

@@ -185,3 +185,14 @@ it("pauses a connection there when the home's connection file moves its address,
       .map((model) => model.provider),
   ).toEqual([again.providerId]);
 });
+
+it("issue 2535 refuses changing a model that follows the home directly", async () => {
+  const { api, world, account, view } = await approvedFromHome();
+  const before = view();
+  const sent = api.requests.length;
+  await expect(
+    world.vault.customSetModelSizes(account.id, operator.id, 131072, 4096),
+  ).rejects.toThrow("follows a file or another computer");
+  expect(view()).toEqual(before);
+  expect(api.requests.length).toBe(sent);
+});

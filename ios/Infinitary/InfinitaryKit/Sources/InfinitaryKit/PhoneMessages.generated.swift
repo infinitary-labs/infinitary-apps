@@ -2447,6 +2447,7 @@ public enum PhoneMessages {
     public static func `feedCrewMemoryRefusedAny`() -> String { PhoneWords.format("feedCrewMemoryRefusedAny", []) }
     public static func `feedCrewMemoryStopped`(`program`: String) -> String { PhoneWords.format("feedCrewMemoryStopped", [`program`]) }
     public static func `feedCrewMemoryStoppedAny`() -> String { PhoneWords.format("feedCrewMemoryStoppedAny", []) }
+    public static func `feedCustomModelSizes`(`connection`: String, `context`: String, `model`: String, `output`: String, `who`: String) -> String { PhoneWords.format("feedCustomModelSizes", [`connection`, `context`, `model`, `output`, `who`]) }
     public static func `feedDeliveryBatched`() -> String { PhoneWords.format("feedDeliveryBatched", []) }
     public static func `feedDeliveryInPlace`() -> String { PhoneWords.format("feedDeliveryInPlace", []) }
     public static func `feedDeliveryLocal`() -> String { PhoneWords.format("feedDeliveryLocal", []) }
@@ -12562,6 +12563,7 @@ extension PhoneWords {
         "feedCrewMemoryRefusedAny": [],
         "feedCrewMemoryStopped": ["program"],
         "feedCrewMemoryStoppedAny": [],
+        "feedCustomModelSizes": ["connection", "context", "model", "output", "who"],
         "feedDeliveryBatched": [],
         "feedDeliveryInPlace": [],
         "feedDeliveryLocal": [],

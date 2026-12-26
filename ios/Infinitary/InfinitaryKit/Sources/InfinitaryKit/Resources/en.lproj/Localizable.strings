@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "Refused a program more memory: memory limit reached";
 "feedCrewMemoryStopped" = "Computer stopped %1$@: out of memory";
 "feedCrewMemoryStoppedAny" = "Computer stopped a program: out of memory";
+"feedCustomModelSizes" = "%5$@changed %3$@ on %1$@: context %2$@, output %4$@";
 "feedDeliveryBatched" = "batched pull request";
 "feedDeliveryInPlace" = "built in place";
 "feedDeliveryLocal" = "merged locally";

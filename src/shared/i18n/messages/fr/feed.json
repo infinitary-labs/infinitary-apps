@@ -148,6 +148,7 @@
   "feedCrewMemoryRefusedAny": "Plus de mémoire refusée à un programme : limite de mémoire atteinte",
   "feedCrewMemoryStopped": "L’ordinateur a arrêté {program} : mémoire épuisée",
   "feedCrewMemoryStoppedAny": "L’ordinateur a arrêté un programme : mémoire épuisée",
+  "feedCustomModelSizes": "{who}a modifié {model} sur {connection} : contexte {context}, sortie {output}",
   "feedDeliveryBatched": "demande de tirage groupée",
   "feedDeliveryInPlace": "construit sur place",
   "feedDeliveryLocal": "fusion locale",

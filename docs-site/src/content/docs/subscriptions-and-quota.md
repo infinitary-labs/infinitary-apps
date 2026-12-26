@@ -280,6 +280,7 @@ If your organization runs its own AI server, choose **Custom API** under **Add a
 Give it a name, the server's address, a key if it needs one, and the models to use.
 **Fetch from server** lists the server's models: type in **Filter models** to narrow the list, press a model to add it or press it again to take it away, or press **Add N shown** to add every chat model the list shows.
 Each model added from the list takes the context and output sizes the server states. When its model list states none, as a LiteLLM server's does, Infinitary also reads LiteLLM's model info once for the sizes; a size you type always stands.
+You can ask your first mate to change the context and output sizes of one model on an approved custom connection. Infinitary checks that model before saving; the address, key and headers stay unchanged. Connections that follow a file or another computer, and paused connections, cannot be changed this way.
 When the server states no sizes at all, a model whose reasoning profile lists them in the catalog offers **Use these sizes**, which fills in both for you to change; your server's own limits may be lower than the catalog's.
 **Save** checks each model before your crew can use it.
 You then choose on the **Models** board whether your crew uses these models.

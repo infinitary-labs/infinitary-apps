@@ -2441,6 +2441,7 @@ feedCrewMemoryRefused	program
 feedCrewMemoryRefusedAny		
 feedCrewMemoryStopped	program	
 feedCrewMemoryStoppedAny		
+feedCustomModelSizes	connection,context,model,output,who	
 feedDeliveryBatched		
 feedDeliveryInPlace		
 feedDeliveryLocal		

@@ -144,6 +144,7 @@
   "feedCrewMemoryRefusedAny": "Mehr Speicher für ein Programm abgelehnt: Speichergrenze erreicht",
   "feedCrewMemoryStopped": "Computer hat {program} beendet: kein Arbeitsspeicher mehr",
   "feedCrewMemoryStoppedAny": "Computer hat ein Programm beendet: kein Arbeitsspeicher mehr",
+  "feedCustomModelSizes": "{who}änderte {model} bei {connection}: Kontext {context}, Ausgabe {output}",
   "feedDeliveryBatched": "gebündelter Pull Request",
   "feedDeliveryInPlace": "direkt im Ordner gebaut",
   "feedDeliveryLocal": "lokal zusammengeführt",

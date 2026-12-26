@@ -140,6 +140,7 @@
   "feedCrewMemoryRefusedAny": "已拒絕為一個程式配置更多記憶體：達到記憶體上限",
   "feedCrewMemoryStopped": "電腦已停止 {program}：記憶體不足",
   "feedCrewMemoryStoppedAny": "電腦已停止一個程式：記憶體不足",
+  "feedCustomModelSizes": "{who}變更了{connection}上的{model}：上下文 {context}，輸出 {output}",
   "feedDeliveryBatched": "批次 pull request",
   "feedDeliveryInPlace": "就地建置",
   "feedDeliveryLocal": "本機合併",

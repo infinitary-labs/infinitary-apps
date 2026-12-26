@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "Plus de mémoire refusée à un programme : limite de mémoire atteinte";
 "feedCrewMemoryStopped" = "L’ordinateur a arrêté %1$@ : mémoire épuisée";
 "feedCrewMemoryStoppedAny" = "L’ordinateur a arrêté un programme : mémoire épuisée";
+"feedCustomModelSizes" = "%5$@a modifié %3$@ sur %1$@ : contexte %2$@, sortie %4$@";
 "feedDeliveryBatched" = "demande de tirage groupée";
 "feedDeliveryInPlace" = "construit sur place";
 "feedDeliveryLocal" = "fusion locale";

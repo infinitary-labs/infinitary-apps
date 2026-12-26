@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "Odmówiono programowi więcej pamięci: osiągnięto limit pamięci";
 "feedCrewMemoryStopped" = "Komputer zatrzymał %1$@: brak pamięci";
 "feedCrewMemoryStoppedAny" = "Komputer zatrzymał program: brak pamięci";
+"feedCustomModelSizes" = "%5$@zmienił model %3$@ w połączeniu %1$@: kontekst %2$@, wyjście %4$@";
 "feedDeliveryBatched" = "zbiorczy pull request";
 "feedDeliveryInPlace" = "zbudowane bezpośrednio w folderze";
 "feedDeliveryLocal" = "scalono lokalnie";

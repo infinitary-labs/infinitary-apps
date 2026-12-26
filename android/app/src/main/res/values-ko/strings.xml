@@ -2641,6 +2641,7 @@
     <string name="feedCrewMemoryRefusedAny">프로그램의 메모리 추가 요청 거부: 메모리 한도 도달</string>
     <string name="feedCrewMemoryStopped">컴퓨터가 %1$s 중지: 메모리 부족</string>
     <string name="feedCrewMemoryStoppedAny">컴퓨터가 프로그램 중지: 메모리 부족</string>
+    <string name="feedCustomModelSizes">%5$s%1$s의 %3$s을(를) 변경했습니다: 컨텍스트 %2$s, 출력 %4$s</string>
     <string name="feedDeliveryBatched">일괄 끌어오기 요청</string>
     <string name="feedDeliveryInPlace">그 자리에서 만듦</string>
     <string name="feedDeliveryLocal">로컬에서 병합</string>

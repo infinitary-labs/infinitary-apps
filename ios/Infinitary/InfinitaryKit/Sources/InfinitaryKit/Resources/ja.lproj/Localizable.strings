@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "プログラムのメモリ追加を拒否：メモリの上限に達しました";
 "feedCrewMemoryStopped" = "コンピュータが %1$@ を停止：メモリ不足";
 "feedCrewMemoryStoppedAny" = "コンピュータがプログラムを停止：メモリ不足";
+"feedCustomModelSizes" = "%5$@%1$@の%3$@を変更しました：コンテキスト %2$@、出力 %4$@";
 "feedDeliveryBatched" = "一括プルリクエスト";
 "feedDeliveryInPlace" = "その場で作成";
 "feedDeliveryLocal" = "ローカルでマージ";

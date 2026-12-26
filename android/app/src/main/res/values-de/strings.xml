@@ -2739,6 +2739,7 @@
     <string name="feedCrewMemoryRefusedAny">Mehr Speicher für ein Programm abgelehnt: Speichergrenze erreicht</string>
     <string name="feedCrewMemoryStopped">Computer hat %1$s beendet: kein Arbeitsspeicher mehr</string>
     <string name="feedCrewMemoryStoppedAny">Computer hat ein Programm beendet: kein Arbeitsspeicher mehr</string>
+    <string name="feedCustomModelSizes">%5$sänderte %3$s bei %1$s: Kontext %2$s, Ausgabe %4$s</string>
     <string name="feedDeliveryBatched">gebündelter Pull Request</string>
     <string name="feedDeliveryInPlace">direkt im Ordner gebaut</string>
     <string name="feedDeliveryLocal">lokal zusammengeführt</string>

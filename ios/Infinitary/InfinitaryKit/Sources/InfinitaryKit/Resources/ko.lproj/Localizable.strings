@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "프로그램의 메모리 추가 요청 거부: 메모리 한도 도달";
 "feedCrewMemoryStopped" = "컴퓨터가 %1$@ 중지: 메모리 부족";
 "feedCrewMemoryStoppedAny" = "컴퓨터가 프로그램 중지: 메모리 부족";
+"feedCustomModelSizes" = "%5$@%1$@의 %3$@을(를) 변경했습니다: 컨텍스트 %2$@, 출력 %4$@";
 "feedDeliveryBatched" = "일괄 끌어오기 요청";
 "feedDeliveryInPlace" = "그 자리에서 만듦";
 "feedDeliveryLocal" = "로컬에서 병합";

@@ -2935,6 +2935,7 @@
     <string name="feedCrewMemoryRefusedAny">Odmówiono programowi więcej pamięci: osiągnięto limit pamięci</string>
     <string name="feedCrewMemoryStopped">Komputer zatrzymał %1$s: brak pamięci</string>
     <string name="feedCrewMemoryStoppedAny">Komputer zatrzymał program: brak pamięci</string>
+    <string name="feedCustomModelSizes">%5$szmienił model %3$s w połączeniu %1$s: kontekst %2$s, wyjście %4$s</string>
     <string name="feedDeliveryBatched">zbiorczy pull request</string>
     <string name="feedDeliveryInPlace">zbudowane bezpośrednio w folderze</string>
     <string name="feedDeliveryLocal">scalono lokalnie</string>

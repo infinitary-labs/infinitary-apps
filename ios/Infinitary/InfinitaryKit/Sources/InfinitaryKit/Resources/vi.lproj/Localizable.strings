@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "Đã từ chối thêm bộ nhớ cho một chương trình: chạm giới hạn bộ nhớ";
 "feedCrewMemoryStopped" = "Máy tính đã dừng %1$@: hết bộ nhớ";
 "feedCrewMemoryStoppedAny" = "Máy tính đã dừng một chương trình: hết bộ nhớ";
+"feedCustomModelSizes" = "%5$@đã thay đổi %3$@ trên %1$@: ngữ cảnh %2$@, đầu ra %4$@";
 "feedDeliveryBatched" = "pull request theo lô";
 "feedDeliveryInPlace" = "xây dựng tại chỗ";
 "feedDeliveryLocal" = "gộp cục bộ";

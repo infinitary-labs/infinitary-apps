@@ -1332,6 +1332,14 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:accounts:custom:prepare": (input) => services.vault.customPrepare(input),
     "inf:accounts:custom:list": () => services.vault.customViews(),
+    "inf:accounts:custom:model-sizes:set": async (accountId, modelId, context, output) => {
+      const changed = await services.vault.customSetModelSizes(accountId, modelId, context, output);
+      if (changed) {
+        services.slots.reconcile();
+        emit("inf:models:changed", { ok: true });
+      }
+      return { ok: true as const, changed };
+    },
     "inf:accounts:custom:file": () => customApiFile().view(),
     "inf:accounts:custom:file:set": (path) => customApiFile().set(path),
 

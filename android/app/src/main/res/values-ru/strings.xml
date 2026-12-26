@@ -2935,6 +2935,7 @@
     <string name="feedCrewMemoryRefusedAny">Программе отказано в памяти: достигнут предел памяти</string>
     <string name="feedCrewMemoryStopped">Компьютер остановил %1$s: закончилась память</string>
     <string name="feedCrewMemoryStoppedAny">Компьютер остановил программу: закончилась память</string>
+    <string name="feedCustomModelSizes">%5$sизменил модель %3$s в подключении %1$s: контекст %2$s, вывод %4$s</string>
     <string name="feedDeliveryBatched">пакетный пул-реквест</string>
     <string name="feedDeliveryInPlace">собрано прямо в папке</string>
     <string name="feedDeliveryLocal">слито локально</string>

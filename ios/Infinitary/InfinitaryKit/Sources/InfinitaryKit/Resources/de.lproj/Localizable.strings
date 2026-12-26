@@ -2344,6 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "Mehr Speicher für ein Programm abgelehnt: Speichergrenze erreicht";
 "feedCrewMemoryStopped" = "Computer hat %1$@ beendet: kein Arbeitsspeicher mehr";
 "feedCrewMemoryStoppedAny" = "Computer hat ein Programm beendet: kein Arbeitsspeicher mehr";
+"feedCustomModelSizes" = "%5$@änderte %3$@ bei %1$@: Kontext %2$@, Ausgabe %4$@";
 "feedDeliveryBatched" = "gebündelter Pull Request";
 "feedDeliveryInPlace" = "direkt im Ordner gebaut";
 "feedDeliveryLocal" = "lokal zusammengeführt";

@@ -140,6 +140,7 @@
   "feedCrewMemoryRefusedAny": "已拒绝为一个程序分配更多内存：达到内存上限",
   "feedCrewMemoryStopped": "计算机已停止 {program}：内存不足",
   "feedCrewMemoryStoppedAny": "计算机已停止一个程序：内存不足",
+  "feedCustomModelSizes": "{who}更改了{connection}上的{model}：上下文 {context}，输出 {output}",
   "feedDeliveryBatched": "批量拉取请求",
   "feedDeliveryInPlace": "就地构建",
   "feedDeliveryLocal": "本地合并",

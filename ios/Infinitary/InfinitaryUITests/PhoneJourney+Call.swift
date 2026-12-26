@@ -80,7 +80,8 @@ extension PhoneJourney {
         _ = try await readPhoneUntil(45, interval: 1, read: { try await self.home("call-held", method: "GET")["held"] as? Int }, until: { $0 == 1 })
         try await callWrites("important card", item: "turn-2", settled: true)
         callYou("Show me the next. important card")
-        callPicture("call-turn-added")
+        // Taken as soon as they read as added: words that arrive draw at once, with no fade to wait for.
+        picture("call-turn-added")
         _ = try await home("call-finish", body: "Show me the next important card.")
         callYou("Said on a call, Show me the next important card.", exactly: true)
         _ = try await home("call-answer")

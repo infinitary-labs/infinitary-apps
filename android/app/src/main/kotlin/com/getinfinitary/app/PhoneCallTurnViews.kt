@@ -2,6 +2,7 @@ package com.getinfinitary.app
 
 import android.animation.ValueAnimator
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -88,13 +89,14 @@ internal fun List<PhoneTurnPart>.inked(muted: Color): AnnotatedString = buildAnn
 
 /**
  * One line of a turn, its words under `tag`. While words arrive it keeps its newest in sight and fades at a start it cuts;
- * once settled it shows its start with the usual ellipsis. The change is one cross-fade.
+ * once settled it shows its start with the usual ellipsis. Settling is one cross-fade; words that arrive on a settled line
+ * draw at once, since a fade would hold them back.
  */
 @Composable
 internal fun PhoneTurnWordsLine(words: AnnotatedString, arriving: Boolean, style: TextStyle, color: Color, tag: String, modifier: Modifier = Modifier) {
     // Both texts stand during the cross-fade, so the line alone says its words.
     Box(modifier.clearAndSetSemantics { text = words; testTag = tag }) {
-        Crossfade(arriving, animationSpec = tween(360), label = "turn-words") {
+        Crossfade(arriving, animationSpec = if (arriving) snap() else tween(360), label = "turn-words") {
             if (it) ArrivingWords(words, style, color)
             else Text(words, style = style.ownDirectionFromLeading(), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }

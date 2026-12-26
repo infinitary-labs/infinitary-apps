@@ -53,7 +53,8 @@ extension [PhoneTurnPart] {
 }
 
 /// One line of a turn. While words arrive it keeps its newest in sight and fades at a start it cuts; once settled it
-/// shows its start with the usual ellipsis. The change is one cross-fade, a cut under reduced motion.
+/// shows its start with the usual ellipsis. Settling is one cross-fade, a cut under reduced motion; words that arrive on a
+/// settled line draw at once, since a fade would hold them back behind the old ones.
 struct PhoneTurnWordsLine: View {
     let parts: [PhoneTurnPart]
     let arriving: Bool
@@ -65,7 +66,7 @@ struct PhoneTurnWordsLine: View {
             if arriving { ArrivingWords(text: Text(parts.inked), rightToLeft: Self.rightToLeft(words)) }
             else { WholeWordsLine(words: words, text: Text(parts.inked)) }
         }
-        .animation(still ? nil : .easeOut(duration: 0.36), value: arriving)
+        .animation(still || arriving ? nil : .easeOut(duration: 0.36), value: arriving)
         .accessibilityElement(children: .ignore).accessibilityAddTraits(.isStaticText).accessibilityLabel(words)
     }
 

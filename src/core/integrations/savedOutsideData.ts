@@ -97,9 +97,9 @@ export type SavedOutsideDataOptions = {
   paths: AppPaths;
   reads: OutsideReads;
   task: (taskId: string) => TaskRecord | undefined;
-  tasks: () => readonly TaskRecord[];
   /** The tasks with a copy of their folder on a computer they left (`LeftCopy`), by id; absent, none has one. */
   tasksWithLeftCopies?: () => readonly string[];
+  tasks: () => readonly TaskRecord[];
   /** Each fenced kind and how long its words stay (`IntegrationBinding.kept`). */
   kept: () => readonly KeptOutsideData[];
   /** The names an unfenced call reached each kind by. */
@@ -123,11 +123,11 @@ export type SavedOutsideDataOptions = {
    * A task whose conversation a computer that runs work holds: what is due
    * goes there, by that computer, and from this Mac's copy of its record
    * (`PlacedSessions.deleteOutside`), with the files from outside due in
-   * its hand-over folder there, by kept name. Any answer but `gone` or a
+   * its hand-over folder there, by kept name. For a record naming a computer
+   * its task no longer runs on, that is the copy the task left there, and
+   * nothing here changes. Any answer but `gone` or a
    * later one means that computer removed them, less those in its `stays`.
-   * With `filesOnly`, none of the conversation's words is due. A record
-   * naming a computer its task no longer runs on asks for the copy it left
-   * there, and changes nothing here.
+   * With `filesOnly`, none of the conversation's words is due.
    */
   placed: (
     record: TaskRecord,
@@ -232,12 +232,23 @@ export class SavedOutsideData {
     await this.queue(async () => {
       const cutoff = this.cutoff();
       if (cutoff === undefined) return;
-      this.panelsDo(() => this.options.panels?.sweep(this.cutoffs()));
       this.followLeft();
+      this.panelsDo(() => this.options.panels?.sweep(this.cutoffs()));
       const readers = this.options.reads.due(cutoff, this.cutoffs());
       if (readers.length) await this.visitAll(readers, { full: false });
     });
     await aside;
+  }
+
+  /** A panel's store that could not be cleaned is said, and the conversations still go. */
+  private panelsDo(run: () => unknown): void {
+    try {
+      run();
+    } catch (error) {
+      this.options.log(
+        `[outside] panels' stores not cleaned: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
   }
 
   /**
@@ -274,17 +285,6 @@ export class SavedOutsideData {
   /** Before a task's hours or files leave the ledger: a copy a move left since the pass began takes them. */
   private followLeftOf(taskId: string): void {
     this.options.reads.followLeft(leftCopiesOf(this.options.task(taskId)));
-  }
-
-  /** A panel's store that could not be cleaned is said, and the conversations still go. */
-  private panelsDo(run: () => unknown): void {
-    try {
-      run();
-    } catch (error) {
-      this.options.log(
-        `[outside] panels' stores not cleaned: ${error instanceof Error ? error.message : String(error)}`,
-      );
-    }
   }
 
   /** One pass at a time: a delete waits for a sweep under way, and the other way round. */

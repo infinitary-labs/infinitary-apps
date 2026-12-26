@@ -32,6 +32,8 @@ const fileSchema = z.object({
   deleteBefore: z.number().nullable(),
   /** Each kind's last delete by its label, from a removed row or a delete naming the kind: its words read before it are due. */
   deleteBeforeOf: z.record(z.string().min(1).max(64), z.number()).default({}),
+  /** The copies of task folders on computers their tasks left (`LeftCopy`) that `hours` and `files` already follow, by key. */
+  left: z.array(z.string()).default([]),
   /** Each conversation's hours (`at / READ_HOUR_MS`, floored) that hold words not yet replaced. */
   hours: z.record(z.string().min(1).max(64), z.array(z.number().int().nonnegative())),
   /** Each task's files from outside in its hand-over folder: kept name, its kind's label, and when. */
@@ -41,8 +43,6 @@ const fileSchema = z.object({
       z.array(z.object({ file: z.string().min(1).max(255), label: z.string(), at: z.number() })),
     )
     .default({}),
-  /** The copies of task folders on computers their tasks left (`LeftCopy`) that `hours` and `files` already follow, by key. */
-  left: z.array(z.string()).default([]),
 });
 
 /** One file from outside a task's hand-over folder holds (`OutsideReads.saved`). */
@@ -196,7 +196,7 @@ export class OutsideReads {
     try {
       return fileSchema.parse(JSON.parse(readFileSync(join(this.root, FILE), "utf8")));
     } catch {
-      return { deleteBefore: null, deleteBeforeOf: {}, hours: {}, files: {}, left: [] };
+      return fileSchema.parse({ deleteBefore: null, hours: {} });
     }
   }
 

@@ -493,6 +493,8 @@ When the copy is removed,
 its record comes home only after every word due by then is replaced there,
 in the passes' own queue (`SavedOutsideData.leftRecordHome`),
 so none this Mac's copy let go of comes back.
+`src/core/placed/leftFoldersOutside.test.ts` holds this and the folder a move leaves here, across the real connection,
+and `src/core/integrations/leftCopies.bounded.test.ts` over every walk of up to four reads, moves, returns, passes, deletes and closes.
 
 What a move or a join set aside is read too, on this Mac and on each computer that runs work (`SetAsideEverywhere`, `src/core/homeMove/outsideWordsSetAsideHome.ts`).
 Under `moved-away/<move>/` the task folders are those in `crewmates/`,
@@ -602,8 +604,6 @@ A computer that runs work reads every file of a conversation at each visit, sinc
 on both kinds of computer,
 in every place such words are kept,
 and `src/core/homeMove/setAsidePanels.bounded.test.ts` holds it over what panels saved in that record.
-`src/core/placed/leftFoldersOutside.test.ts` holds it over the folders a task's move leaves behind, across the real connection,
-and `src/core/integrations/leftCopies.bounded.test.ts` over every walk of up to four reads, moves, returns, passes, deletes and closes.
 
 ## Notes moved from AGENTS.md
 

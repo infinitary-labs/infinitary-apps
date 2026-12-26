@@ -295,18 +295,27 @@ async function givesWayToFind(showCardSection: Show): Promise<void> {
   const { closeCardFind, openCardFind, setCardFindWords } = await import(
     "../../src/renderer/src/cards/cardFind"
   );
-  setCardFindWords("Thursday");
+  // In sight where the move ends, so Find has nothing to scroll to.
+  setCardFindWords("row keeps its card, line 1");
   await showCardSection({
     cardId: CARD,
     version: VERSION,
     section: section("fold", "Storage format"),
     words: "one row per marker",
   });
-  openCardFind(true);
-  await expect.poll(async () => (await pageNow()).lit?.words).toBe("Thursday");
-  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" }));
+  await expect.poll(async () => Math.round(await below("storage"))).toBe(32);
   await stageAtRest();
-  expect((await pageNow()).lit?.words).toBe("Thursday");
+  openCardFind(true);
+  await expect.poll(async () => (await pageNow()).lit?.words).toBe("row keeps its card, line 1");
+  // Find reads the card again as it redraws, which would paint over a clear: what the key asks of the page is what counts.
+  const { FrameController } = await import("../../src/renderer/src/plugins/frames/frameController");
+  const marks = vi.spyOn(FrameController.prototype, "findMark");
+  try {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" }));
+    expect(marks).not.toHaveBeenCalled();
+  } finally {
+    marks.mockRestore();
+  }
   closeCardFind();
   await expect.poll(async () => (await pageNow()).lit).toBeNull();
 }

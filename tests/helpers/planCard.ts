@@ -36,8 +36,8 @@ ${lines(6, "The marker shows where reading stopped")}
   </details>
 </details>
 <fieldset id="day" data-inf-options-only><legend>${PLAN_SECTIONS.day}</legend>
-  <label><input type="radio" name="day" value="tue"> Tuesday</label>
-  <label><input type="radio" name="day" value="thu"> Thursday</label>
+  <label><input type="radio" name="day" value="tue" required> Tuesday</label>
+  <label><input type="radio" name="day" value="thu" required> Thursday</label>
 </fieldset>
 <figure id="life" aria-label="${PLAN_SECTIONS.life}"><svg viewBox="0 0 750 200" width="100%"><text x="20" y="100">set, moved, cleared</text></svg></figure>
 <h2 id="later">${PLAN_SECTIONS.later}</h2>${lines(20, "Sharing a marker waits for its own plan")}

@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "custom-api-long-plain-tool-call-ids",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A custom connection accepts long tool call ids",
+      "body": "A custom connection whose service gives each tool call an id of about 2,000 characters now works. Before, the connection was refused as incompatible, or each turn failed, because the app accepted at most 128 characters.",
+      "noPicture": "No screen changes: a connection that failed now passes its check and runs its turns.",
+      "noDocsSite": "The docs site does not state a tool call id length; the repository's custom API page now does.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

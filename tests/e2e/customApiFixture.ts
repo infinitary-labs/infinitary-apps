@@ -18,7 +18,13 @@ export async function startCustomApiFixture(
   list?: unknown,
   usageMode?: "silent" | "requested",
   readsPictures = false,
+  /** Gives every tool call a plain id of this many characters, as a gateway that packs signed reasoning into the id does. */
+  plainCallIdLength?: number,
 ) {
+  const longId = (id: string) =>
+    plainCallIdLength
+      ? `${id}_`.padEnd(plainCallIdLength, "c3ludGhldGljLXNpZ25lZC1yZWFzb25pbmc")
+      : id;
   const requests: {
     path: string;
     authorization: boolean;
@@ -83,6 +89,7 @@ export async function startCustomApiFixture(
           : (responses ? customResponsesCall : customChatCall)(
               "firstmate_echo",
               '{"text":"FIRSTMATE_CUSTOM_API_OK"}',
+              longId("check_call"),
             ),
       );
       return;
@@ -98,6 +105,11 @@ export async function startCustomApiFixture(
         signal: abort.signal,
       });
       let frames = await upstream.text();
+      if (plainCallIdLength)
+        frames = frames.replace(
+          /("tool_calls":\[\{[^}]*?"id":")([^"]+)(")/g,
+          (_m, a, id, z) => `${a}${longId(id)}${z}`,
+        );
       if (usageMode) {
         frames = frames
           .split(/\r?\n\r?\n/)

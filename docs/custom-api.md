@@ -625,3 +625,6 @@ No production policy is loosened or test seam exposed by the UI.
 
 A LiteLLM proxy in front of Vertex AI writes the model's signed thinking into each tool call id, as `<name>__thought__<base64>` whose signature grows with the conversation (about 700 characters in a check, over 6,600 in a long crewmate session).
 The check and the session accept such an id and send it back unchanged.
+
+A plain tool call id is letters, digits, `_` and `-`, 1 to 65,536 characters, because it goes back unchanged to the server that made it.
+A gateway may pack the model's signed reasoning into one (about 2,100 characters from one gateway); the check and the session accept it and send it back unchanged.

@@ -261,7 +261,7 @@ async function lastTenth() {
   await gateway.write("task-1", comment("meter"));
   sent.length = 0;
   expect(await gateway.write("task-1", comment("meter"))).toContain("the last tenth is kept");
-  expect(await gateway.writeAsSeat(comment("meter"), AT)).toContain("the last tenth is kept");
+  await expect(gateway.writeAsSeat(comment("meter"), AT)).rejects.toThrow("the last tenth is kept");
   const newestAsk = () => ctx.tasks.get("task-1")?.delivery?.writeAsks?.at(-1)?.id ?? "";
   const row = integrations.view().integrations[0]?.id ?? "";
   return { gateway, integrations, row, firstmateAsks, newestAsk, sent };

@@ -111,16 +111,15 @@ const SAID: Record<ChangeRequestKind, (headers: Headers) => Said | undefined> = 
   // GitLab counts by the minute, or by the period a server's administrator set.
   gitlab: (headers) => {
     const limit = gitlabLimitIn(headers);
+    if (limit === undefined) return undefined;
     const used = numberIn(headers, "ratelimit-observed");
-    return (
-      limit && {
-        limit,
-        ...(used === undefined ? {} : { used }),
-        ...resetIn(headers, "ratelimit-reset"),
-        resource: headers.get("ratelimit-name") ?? "api",
-        hourly: false,
-      }
-    );
+    return {
+      limit,
+      ...(used === undefined ? {} : { used }),
+      ...resetIn(headers, "ratelimit-reset"),
+      resource: headers.get("ratelimit-name") ?? "api",
+      hourly: false,
+    };
   },
   // Bitbucket names the hour's limit and whether under a fifth is left, and neither a count nor a reset.
   bitbucket: (headers) => {

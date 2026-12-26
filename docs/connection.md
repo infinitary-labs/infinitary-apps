@@ -157,6 +157,7 @@ A device counts the numbers: a push whose `seq` skips one after the place it hol
 The phone reconnects and reads everything again (`ReadOnlySession.swift`).
 A computer's link (`HomeLink`, `src/core/devices/homeLink.ts`) logs the hole, hands on nothing more from that connection and dials again at once from its place, so the home replays what it missed or answers `reload` by the weighing below; the drop never says the home is out of reach.
 A replay that itself skips a number would skip it again, so the link drops its place and the next welcome is a reload.
+A paired browser's page does the same (`DoorLink`, `src/web/doorLink.ts`), and reads nothing more from the socket it closed, which still hands on what the browser had already received.
 A push outside the numbering, which a view that reads only numbered ones gets under the newest number again ("Live pushes"), skips nothing and leaves its place where it is.
 A replay from a home before major 16 is not counted, since such a home left a replaced whole list out; its live pushes are.
 

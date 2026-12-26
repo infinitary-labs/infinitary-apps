@@ -204,36 +204,62 @@ export class DoorLink {
       );
     };
     socket.onmessage = (message) => {
-      if (typeof message.data !== "string") return;
+      if (this.socket !== socket || typeof message.data !== "string") return;
       let text: string | undefined;
       try {
         text = parts.read(message.data);
       } catch {
-        socket.close();
+        this.abandon(socket);
         return;
       }
       if (text !== undefined) this.heard(text);
     };
-    socket.onclose = (closed) => {
-      if (this.socket !== socket) return;
-      this.socket = null;
-      const was = this.welcomed;
-      this.welcomed = false;
-      for (const waiting of this.waiting.values())
-        waiting.reject(new Error("The connection to the first mate's computer went mid-request."));
-      this.waiting.clear();
-      if (was) this.options.onDropped();
-      if (closed.code === CONNECTION_CLOSE.unpaired) return this.end("removed");
-      if (closed.code === CONNECTION_CLOSE.controlOff) {
-        // Still paired, with its key: this computer has not let it control the
-        // first mate yet, so it asks again only at the slowest wait.
-        this.options.onControlOff();
-        this.tries = (this.options.backoff ?? BACKOFF).length - 1;
-        return this.again();
-      }
-      if (was) this.tries = 0;
-      this.again();
-    };
+    socket.onclose = (closed) => this.dropped(socket, closed.code);
+  }
+
+  /**
+   * Closes a connection that lost something, and dials again at once.
+   * `close()` still hands on what the browser already received and may wait
+   * on the other end, so the socket is let go here and nothing more is read
+   * from it.
+   */
+  private abandon(socket: WebSocket): void {
+    socket.close();
+    this.dropped(socket);
+  }
+
+  private dropped(socket: WebSocket, code?: number): void {
+    if (this.socket !== socket) return;
+    this.socket = null;
+    const was = this.welcomed;
+    this.welcomed = false;
+    for (const waiting of this.waiting.values())
+      waiting.reject(new Error("The connection to the first mate's computer went mid-request."));
+    this.waiting.clear();
+    if (was) this.options.onDropped();
+    if (code === CONNECTION_CLOSE.unpaired) {
+      this.end("removed");
+      return;
+    }
+    if (code === CONNECTION_CLOSE.controlOff) {
+      // Still paired, with its key: this computer has not let it control the
+      // first mate yet, so it asks again only at the slowest wait.
+      this.options.onControlOff();
+      this.tries = (this.options.backoff ?? BACKOFF).length - 1;
+    } else if (was) this.tries = 0;
+    this.again();
+  }
+
+  /**
+   * Whether a push skips a number after this page's place, so one was lost on
+   * the way (docs/connection.md, "Catching up"), as `HomeLink.skipped` reads
+   * it. A replay that itself skipped one would skip it again, so the place
+   * goes and the next welcome has the page read everything.
+   */
+  private skipped(seq: number): boolean {
+    if (!this.cursor || seq <= this.cursor.seq + 1) return false;
+    if (seq <= this.welcomedAt) this.cursor = null;
+    return true;
   }
 
   private again(): void {
@@ -291,6 +317,10 @@ export class DoorLink {
         return;
       }
       case "push": {
+        if (this.socket && typeof frame.seq === "number" && this.skipped(frame.seq)) {
+          this.abandon(this.socket);
+          return;
+        }
         if (this.cursor && typeof frame.seq === "number")
           this.cursor = { ...this.cursor, seq: frame.seq };
         const channel = ownChannel(String(frame.channel));

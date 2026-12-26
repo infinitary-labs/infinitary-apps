@@ -24,6 +24,7 @@ class Socket {
   static newest: Socket;
   readonly readyState = Socket.OPEN;
   readonly sent: string[] = [];
+  closed = false;
   onopen?: () => void;
   onmessage?: (message: { data: string }) => void;
   onclose?: (closed: { code: number }) => void;
@@ -39,9 +40,15 @@ class Socket {
   welcome(seq: number, catchUp: "replay" | "reload", changes: string[] = []): void {
     this.tell({ t: "welcome", epoch: "epoch-1", seq, access: "full", catchUp, changes });
   }
-  /** Drops the connection, and answers the next one with the place its hello names. */
-  async dropped(): Promise<{ socket: Socket; cursor: unknown }> {
+  close(): void {
+    this.closed = true;
+  }
+  dropped(): Promise<{ socket: Socket; cursor: unknown }> {
     this.onclose?.({ code: 1006 });
+    return this.next();
+  }
+  /** The connection the page dials after this one, and the place its hello names. */
+  async next(): Promise<{ socket: Socket; cursor: unknown }> {
     await vi.waitFor(() => expect(Socket.newest).not.toBe(this));
     const socket = Socket.newest;
     socket.onopen?.();
@@ -161,6 +168,34 @@ describe("a paired browser's place in the first mate's updates", () => {
     expect(fourth.cursor).toEqual({ epoch: "epoch-1", seq: 8 });
     fourth.socket.welcome(30, "reload");
     expect((await fourth.socket.dropped()).cursor).toEqual({ epoch: "epoch-1", seq: 30 });
+  });
+
+  // INF-8191: the captain chose to catch up after a skipped push (the review's browser-skipped-update-unnoticed finding).
+  it("catches up from there when a live update skips a number, reading nothing past the gap", async () => {
+    const { socket } = await connected();
+    const page = { url: "https://example.com/consent" };
+    socket.tell({ t: "push", seq: 8, channel: "inf:replaced", payload: null });
+    socket.tell({ t: "push", seq: 10, channel: "inf:app:open-page", payload: page });
+    expect(socket.closed).toBe(true);
+    // The browser hands on what it had already received, then says the socket closed.
+    socket.tell({ t: "push", seq: 9, channel: "inf:app:open-page", payload: page });
+    socket.tell({ t: "push", seq: 11, channel: "inf:app:open-page", payload: page });
+    const next = await socket.next();
+    socket.onclose?.({ code: 1005 });
+    expect(next.cursor).toEqual({ epoch: "epoch-1", seq: 8 });
+    expect(opened).toEqual([]);
+    next.socket.welcome(11, "replay");
+    next.socket.tell({ t: "push", seq: 9, channel: "inf:replaced", payload: null });
+    expect(next.socket.closed).toBe(false);
+  });
+
+  it("reads everything again when an update sent again skips a number", async () => {
+    const { socket: first } = await connected();
+    const { socket } = await first.dropped();
+    socket.welcome(10, "replay");
+    socket.tell({ t: "push", seq: 9, channel: "inf:replaced", payload: null });
+    expect(socket.closed).toBe(true);
+    expect((await socket.next()).cursor).toBeUndefined();
   });
 });
 

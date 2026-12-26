@@ -69,11 +69,12 @@ class BigHomeJourney : TalkJourney() {
         readTheMainThread()
 
         val opened = mutableListOf<Pair<String, Long>>()
-        fun open(screen: String, shown: BySelector, press: () -> Unit) {
+        fun open(screen: String, shown: BySelector, rest: () -> Unit = {}, press: () -> Unit) {
             val began = SystemClock.uptimeMillis()
             press()
             // Far past the limit, so a screen that freezes is read and named rather than only not found.
             requireVisible(shown, "$screen opened", OPEN_MS)
+            rest()
             // The screen's later layouts land after its first element, so read once no long hold began in the last second.
             CardNodes.waitUntil(SETTLE_MS) {
                 val since = SystemClock.uptimeMillis() - 1_000
@@ -105,7 +106,14 @@ class BigHomeJourney : TalkJourney() {
         // A put-aside card's task brings its long card to Home, which is then the card opened.
         tab("tasks")
         scrollTo(asideRow, Direction.UP)
-        open("a card", By.res("card-title").text(seeded.getString("asideTitle"))) { tap(asideRow) }
+        // The long body is drawn well after its title, and until then a reading of the card at rest reads that drawing.
+        val longBodyDrawn = {
+            val began = SystemClock.uptimeMillis()
+            waitForShownBodyRevealed(OPEN_MS, "card-${seeded.getString("asideId")}")
+            home("big-home-reading", body = "the long card was drawn ${SystemClock.uptimeMillis() - began} ms after its title")
+            Unit
+        }
+        open("a card", By.res("card-title").text(seeded.getString("asideTitle")), longBodyDrawn) { tap(asideRow) }
         picture("big-home-card")
 
         val resting = mutableListOf<Pair<String, Double>>()

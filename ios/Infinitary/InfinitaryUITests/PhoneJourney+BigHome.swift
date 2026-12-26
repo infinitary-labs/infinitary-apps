@@ -19,11 +19,14 @@ extension PhoneJourney {
         try await join()
 
         var opened: [(screen: String, held: Double)] = []
-        func timeOpening(_ screen: String, shows shown: XCUIElement, _ press: () -> Void) async throws {
+        func timeOpening(
+            _ screen: String, shows shown: XCUIElement, then rest: () async throws -> Void = {}, _ press: () -> Void
+        ) async throws {
             let began = Date().timeIntervalSince1970
             press()
             // Far past the limit, so a screen that freezes is read and named rather than only not found.
             XCTAssertTrue(shown.waitForPresence(timeout: 120), "\(screen) did not open")
+            try await rest()
             // The screen's later layouts land after its first element, so read once no long hold began in the last second.
             _ = try await readPhoneUntil(10, read: { try mainThreadHolds(holds, since: Date().timeIntervalSince1970 - 1) },
                                          until: { $0.allSatisfy { $0 < 50 } })
@@ -57,7 +60,20 @@ extension PhoneJourney {
         tab("Tasks")
         for _ in 0..<12 where !(asideRow.exists && asideRow.isHittable) { app.swipeDown() }
         XCTAssertTrue(asideRow.isHittable, app.debugDescription)
-        try await timeOpening("a card", shows: cardHeading(try XCTUnwrap(seeded["asideTitle"] as? String))) { tapOnPhone(asideRow) }
+        // The long body is drawn well after its title, and until then a reading of the card at rest reads that drawing
+        // instead. The card's buttons take a press once the body is drawn.
+        func longBodyDrawn() async throws {
+            let began = Date()
+            let buttons = app.buttons.matching(identifier: "card-action-start")
+            // The cards beside the shown one carry the same buttons off screen.
+            let drawn = try await readPhoneUntil(
+                120, read: { buttons.allElementsBoundByIndex.contains { $0.isHittable && $0.isEnabled } }, until: { $0 })
+            XCTAssertTrue(drawn, "The long card's body was never drawn\n\(app.debugDescription)")
+            _ = try await home("big-home-reading", body: "the long card was drawn \(Int(Date().timeIntervalSince(began) * 1000)) ms after its title")
+        }
+        try await timeOpening(
+            "a card", shows: cardHeading(try XCTUnwrap(seeded["asideTitle"] as? String)), then: longBodyDrawn
+        ) { tapOnPhone(asideRow) }
         picture("big-home-card")
 
         var resting: [(screen: String, percent: Double)] = []

@@ -207,6 +207,7 @@ export function phoneBigHome(core: Core, frameLib: { dir: string; pins: Record<s
         cards: cardsOpen.length,
         aside: aside.length,
         asideCharacters: aside.reduce((all, each) => all + each.body.length, 0),
+        asideId: ids[0],
         asideTitle: cards.snapshot().find((each) => each.id === ids[0])?.title,
       };
     },

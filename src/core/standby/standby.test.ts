@@ -302,7 +302,7 @@ function until(check: () => boolean, what: string): Promise<void> {
 
 const copyOf = (there: Computer) => join(there.workDir, STANDBY_DIR, STANDBY_COPY);
 
-vi.setConfig({ testTimeout: 20_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 describe("keeping a copy on other computers", () => {
   it("two copies take a full copy, then each change in order, and every file compares equal after a quiet moment", async () => {

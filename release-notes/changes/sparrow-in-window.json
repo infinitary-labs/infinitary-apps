@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "sparrow-in-window",
+      "kind": "feature",
+      "area": "settings",
+      "title": "A 3D sparrow in the window",
+      "body": "A small 3D house sparrow now perches on the top bar, panel headers and the message box, and flies across the window between them with flapping and gliding wings. It lets clicks and keys pass through, pauses when the window is hidden, and holds still when reduced motion is on.",
+      "picture": {
+        "dark": "sparrow-in-window-dark.webp",
+        "light": "sparrow-in-window-light.webp",
+        "alt": "A grey-brown house sparrow with a black bib perched on the rim of the Infinitary message box"
+      },
+      "noDocsSite": "No docs site page describes the window's own decorations; the sparrow sits over the window and changes no panel, setting or task.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

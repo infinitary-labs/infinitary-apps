@@ -540,7 +540,15 @@ export default defineConfig({
             provider: playwright({
               launchOptions: chromiumLaunchOptions({
                 ignoreDefaultArgs: ["--hide-scrollbars"],
-                args: [`--enable-blink-features=WebShare,${FRAME_FOCUS_BLINK_FEATURE}`],
+                // The sparrow's layer draws through WebGL (docs/sparrow.md); a
+                // headless Chromium has no GPU, so its software renderer needs
+                // these to give the page a context at all.
+                args: [
+                  `--enable-blink-features=WebShare,${FRAME_FOCUS_BLINK_FEATURE}`,
+                  "--use-gl=angle",
+                  "--use-angle=swiftshader",
+                  "--enable-unsafe-swiftshader",
+                ],
               }),
             }),
             instances: [{ browser: "chromium" }],

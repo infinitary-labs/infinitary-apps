@@ -17,6 +17,7 @@ import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
+import { SparrowLayer } from "../sparrow/SparrowLayer";
 import { CommandSearch } from "./CommandSearch";
 import { ControlOffTakeOver } from "./ControlOffTakeOver";
 import { cardReadyForCommands, cardStage } from "./cardStage";
@@ -347,6 +348,8 @@ export function App() {
         onBack={() => setView("home")}
         backButtonRef={backButtonRef}
       />
+      {/* The sparrow over the rails, cards and top bar (docs/sparrow.md). */}
+      <SparrowLayer />
       {/* The key a mouse click's command has, home or Settings, under the next keys. */}
       <KeyReminder />
       {/* The keys that may finish a two-key shortcut, home or Settings, under search. */}

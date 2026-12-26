@@ -64,6 +64,15 @@ This product includes PDF.js (https://github.com/mozilla/pdf.js) 4.10.38,
 Copyright Mozilla Foundation, licensed under the Apache License, Version 2.0,
 bundled into the file viewer's scripts. Its license ships with the app as
 licenses/pdfjs-LICENSE.txt.
+This product bundles three.js (https://threejs.org), Copyright (c) 2010-2026
+three.js authors, licensed under the MIT License, into the renderer's scripts
+for the in-window sparrow. Its license ships with the app as
+licenses/sparrow/three-LICENSE.txt.
+The in-window sparrow uses the animated House Sparrow 3D model by Mint
+(https://mint.gg/free-3d-models/house-sparrow), released under CC0 1.0
+Universal (https://creativecommons.org/publicdomain/zero/1.0/). The bundled
+model adds wing morph targets and the Flap, Glide and Perch clips. Its source
+and changes are noted in licenses/sparrow/house-sparrow-NOTICE.txt.
 Electron and Chromium carry their own bundled license files.
 The Claude Agent SDK is separately licensed under its accompanying terms, which
 ship with the app as licenses/claude-agent-sdk-LICENSE.md.

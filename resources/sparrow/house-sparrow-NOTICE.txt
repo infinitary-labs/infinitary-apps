@@ -1,0 +1,15 @@
+House Sparrow 3D model (animated)
+
+Source: Mint, https://mint.gg/free-3d-models/house-sparrow
+Animated GLB: https://mint.gg/api/moving-packs/free/house-sparrow
+License: CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/
+
+Mint generated the model and released it under CC0 1.0. The model's author metadata names "CC0 1.0".
+
+Changes made for Infinitary (src/renderer/src/sparrow/assets/house-sparrow.glb):
+- added three wing morph targets (WingSpread, WingUp, WingDown) and weights
+- added the weight-driven Flap, Glide and Perch animation clips
+- duplicated the wing surfaces as an inset body underlay
+- made the material double-sided
+
+The model's textures are embedded in the GLB file as data URIs, so the renderer's CSP allows the images without blob URLs.

@@ -106,6 +106,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 
 - `renderer.md`: renderer hot paths and the character.
 - `crew-orbits.md`: the crew's orbital formation around the first mate.
+- `sparrow.md`: the in-window 3D sparrow, its perches, flight, lifecycle and credits.
 - `composer.md`: the composer's keys, growth, paste and recall.
 - `keyboard.md`: keyboard commands, the catalog, scopes, the resolver, command search, key hints and a new feature's keys.
 - `card-overlay.md`: the card overlay, a system-wide key on a Mac and on Windows that shows the card stack over a full-screen app or game.

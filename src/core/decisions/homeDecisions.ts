@@ -1,4 +1,9 @@
 import { mkdir } from "node:fs/promises";
+import {
+  DECISION_FIRST_APPROVAL_VERSION,
+  type DecisionModelCatalogRow,
+  decisionConsent,
+} from "@shared/decisions";
 import { OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
 import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
@@ -96,11 +101,29 @@ export function startHomeDecisions(options: {
     jev: standIns.jevUrl,
     gemini: standIns.geminiUrl,
   };
+  const createNative = (row: DecisionModelCatalogRow, key: string) => {
+    const endpoint = nativeEndpoints[row.id];
+    const options = { row, key: () => key, ...(endpoint ? { endpoint } : {}) };
+    return row.id === "gemini" ? new GeminiDecisionModel(options) : new JevDecisionModel(options);
+  };
   const keys = decisionKeys({
     secrets: options.secrets,
     files: new DecisionKeyStore(paths.userData),
     settings,
     endpoint: (row) => nativeEndpoints[row.id] ?? row.endpoint,
+    gives: {
+      create: createNative,
+      on: (id) => {
+        const egress = settings.getDecisions().egress[id];
+        return (
+          egress?.enabled === true &&
+          (egress.consentedVersion ?? -1) >= DECISION_FIRST_APPROVAL_VERSION
+        );
+      },
+      shares: (row) => decisionConsent(row)[0],
+      given: (id) => decisions.keyGiven(id),
+      replaced: (id) => decisions.keyReplaced(id),
+    },
   });
   // Dev/e2e stand-ins for each provider's decision address; a packaged app sets none.
   const decisionsBaseUrls: Record<string, string | undefined> = {
@@ -152,11 +175,7 @@ export function startHomeDecisions(options: {
         });
       },
     },
-    createNative: (row, key) => {
-      const endpoint = nativeEndpoints[row.id];
-      const options = { row, key: () => key, ...(endpoint ? { endpoint } : {}) };
-      return row.id === "gemini" ? new GeminiDecisionModel(options) : new JevDecisionModel(options);
-    },
+    createNative,
     recordUsage: options.recordUsage,
     onNote: options.onNote,
   });

@@ -72,6 +72,7 @@ import {
 } from "./give";
 import { type HistoryItem, lastUseOf } from "./journal";
 import { allowedKept, withoutKept } from "./keptDecisions";
+import type { KeyPlace } from "./keyPlaces";
 import {
   failedSeal,
   keyringPasswordHere,
@@ -108,7 +109,6 @@ import {
   type UseState,
   validInjection,
 } from "./requests";
-import type { KeyPlace } from "./keyPlaces";
 import { copiesOf } from "./secretGiveCopies";
 import { type SealHost, SecretsRecovery } from "./settingsRecovery";
 import { identitiesOf, savedIdentities } from "./settingsUseView";

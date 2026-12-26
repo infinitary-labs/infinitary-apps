@@ -569,6 +569,11 @@ export class LiveVoiceModels {
     return this.view();
   }
 
+  /** The key changed in Secrets, not through Settings' form: the list is read again with it. */
+  keyGiven(): Promise<void> {
+    return this.refreshGemini();
+  }
+
   async removeKey(): Promise<LiveVoiceView> {
     await this.options.keys.remove();
     await this.refreshGemini();

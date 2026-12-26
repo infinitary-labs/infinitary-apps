@@ -44,9 +44,7 @@ function giveRows(give: GiveFacts): GiveRow[] {
       row(words.setTo, "text", give.field),
       ...give.details.map(({ name, value }) => row(name, "text", value)),
       row(words.sentTo, "code", ...give.sentTo),
-      ...(give.replaces
-        ? [row(words.replaces, "text", words.placeReplacesValue(give.field))]
-        : []),
+      ...(give.replaces ? [row(words.replaces, "text", words.placeReplacesValue(give.field))] : []),
       row(words.used, "strong", words.placeUsedValue),
     ];
   const stays = words.staysLines(give.keeps);

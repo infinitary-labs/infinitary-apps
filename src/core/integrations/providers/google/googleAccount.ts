@@ -733,19 +733,29 @@ export function googleAccount(shared: GoogleShared, place: GoogleAccountFolder) 
     })();
   };
 
-  const keepClient = async ({ id, secret }: GoogleOwnClient) => {
+  /**
+   * `keepCopy` keeps a secret given from Secrets, always as an entry of its
+   * own, since writing over an entry ends its tie to the kept secret.
+   */
+  const keepClient = async (
+    { id, secret }: GoogleOwnClient,
+    keepCopy?: (label: string) => Promise<string>,
+  ) => {
     if (!id.trim()) throw new Error("A Google client needs its client id.");
     if (!options.keys.shown()) throw new Error(NO_SECRETS);
     const earlier = clients.read();
     // The same client's new secret replaces the old in place, unless another account
     // keeps that entry too; another client gets its own entry.
     const inPlace = earlier?.id === id && !shared.secretKept(earlier.secret, self);
-    const ref = await options.keys.keepHidden({
-      ...(inPlace && earlier ? { ref: earlier.secret } : {}),
-      // i18n-exempt: the Secrets entry's name, kept with the entry, as the sign-in's is
-      label: "Google client",
-      value: secret,
-    });
+    // i18n-exempt: the Secrets entry's name, kept with the entry, as the sign-in's is
+    const label = "Google client";
+    const ref = keepCopy
+      ? await keepCopy(label)
+      : await options.keys.keepHidden({
+          ...(inPlace && earlier ? { ref: earlier.secret } : {}),
+          label,
+          value: secret,
+        });
     if (!ref) throw new Error(SECRETS_LOCKED);
     clients.write({ id, secret: ref });
     if (earlier && earlier.secret !== ref && !shared.secretKept(earlier.secret, self))

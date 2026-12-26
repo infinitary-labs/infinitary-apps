@@ -948,8 +948,19 @@ export class DecisionModels {
    */
   async setKey(id: DecisionModelId, key: string): Promise<DecisionsView> {
     await this.options.keys?.set(id, key);
+    this.keyGiven(id);
+    return this.view();
+  }
+
+  /** A refusal of the earlier key says nothing of the one the model has now. */
+  keyReplaced(id: DecisionModelId): void {
     this.rejected.delete(id);
     this.cachedNative = undefined;
+  }
+
+  /** The person gave the model a key, in Settings' form or on a kept secret's card, which turns it on. */
+  keyGiven(id: DecisionModelId): void {
+    this.keyReplaced(id);
     const settings = this.decisions();
     const seen = settings.egress[id]?.consentedVersion ?? -1;
     this.options.settings.setDecisions({
@@ -962,7 +973,6 @@ export class DecisionModels {
         },
       },
     });
-    return this.view();
   }
 
   /** "Remove Jev": the key goes, the egress goes off, the pick falls back. */

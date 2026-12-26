@@ -12,7 +12,14 @@ import type { SecretConsumer } from "@shared/secrets";
 import type { IntegrationKeys } from "../integrations/secrets";
 import type { SecretBroker } from "../secrets/brokers";
 import { canonical, sha256 } from "../secrets/custody";
+import type { KeyPlace } from "../secrets/keyPlaces";
 import type { SettingsStore } from "../storage/settingsStore";
+import {
+  DECISION_CHECK_PURPOSE,
+  DECISION_CHECK_QUESTIONS,
+  DECISION_CHECK_STATE,
+  decisionCheckOutcome,
+} from "./decisionCheck";
 import {
   type DecisionKeys,
   type DecisionModel,
@@ -43,7 +50,13 @@ type Pending = {
 export type DecisionKeysDeps = {
   secrets: Pick<
     IntegrationKeys,
-    "shown" | "reference" | "keepHidden" | "forgetHidden" | "registerBroker" | "use"
+    | "shown"
+    | "reference"
+    | "keepHidden"
+    | "forgetHidden"
+    | "registerBroker"
+    | "registerPlace"
+    | "use"
   >;
   /**
    * The 0600 key files: where a run without Secrets keeps a key, and where
@@ -53,6 +66,18 @@ export type DecisionKeysDeps = {
   settings: Pick<SettingsStore, "getDecisionKeys" | "readDecisionKeys" | "setDecisionKey">;
   /** The address a model's client posts to, which its key is sent to alone. */
   endpoint: (row: DecisionModelCatalogRow) => string;
+  /** What a kept secret given as a model's key reaches; without it no place is offered. */
+  gives?: {
+    create: CreateNative;
+    /** Whether the person turned the model on already. */
+    on: (id: DecisionModelId) => boolean;
+    /** What the model reads, as its turn-on form says it. */
+    shares: (row: DecisionModelCatalogRow) => string;
+    /** The key changed: the model is on, and a refusal of the earlier key is over. */
+    given: (id: DecisionModelId) => void;
+    /** The key's value changed under the same reference. */
+    replaced: (id: DecisionModelId) => void;
+  };
 };
 
 export type KeptDecisionKeys = DecisionKeys & {
@@ -110,6 +135,16 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
       }
       deps.files.remove(id);
     }).catch(() => {});
+
+  /** Names a kept key as the model's own, over any earlier one and an earlier version's file. */
+  const saveKey = async (id: DecisionModelId, ref: string): Promise<void> => {
+    const replaced = deps.settings.getDecisionKeys()[id];
+    deps.settings.setDecisionKey(id, ref);
+    deps.files.remove(id);
+    // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
+    if (replaced && replaced !== ref) await deps.secrets.forgetHidden(replaced).catch(() => false);
+  };
+  if (deps.gives) deps.secrets.registerPlace?.(decisionPlace(deps, deps.gives, inTurn, saveKey));
 
   const has = (id: DecisionModelId): boolean =>
     deps.files.has(id) || (deps.secrets.shown() && Boolean(deps.settings.getDecisionKeys()[id]));
@@ -173,18 +208,13 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
           consumer: DECISION_MODELS_CONSUMER,
         });
         if (!ref) throw new Error(m.settingsDecisionsKeyNotKept());
-        const replaced = deps.settings.getDecisionKeys()[id];
         try {
-          deps.settings.setDecisionKey(id, ref);
+          await saveKey(id, ref);
         } catch (caught) {
-          await deps.secrets.forgetHidden(ref).catch(() => false);
+          if (deps.settings.getDecisionKeys()[id] !== ref)
+            await deps.secrets.forgetHidden(ref).catch(() => false);
           throw caught;
         }
-        // The key given now replaces any kept before, an earlier version's file included.
-        deps.files.remove(id);
-        // A forget refused now leaves the entry unnamed: Secrets forgets it when it next opens.
-        if (replaced && replaced !== ref)
-          await deps.secrets.forgetHidden(replaced).catch(() => false);
       });
     },
     async remove(id) {
@@ -198,6 +228,78 @@ export function decisionKeys(deps: DecisionKeysDeps): KeptDecisionKeys {
     },
     async move() {
       await Promise.all(DECISION_MODEL_CATALOG.map((row) => moveFile(row.id)));
+    },
+  };
+}
+
+/** How long a given key's test question may take. */
+const TRY_MS = 30_000;
+
+/**
+ * A kept secret given as a native model's key (docs/secrets.md, "The other
+ * places a key goes"): the model answers the fixed test question with it
+ * first. Its first key turns the model on, as the form does, so the card
+ * shows what the form says the model reads.
+ */
+function decisionPlace(
+  deps: DecisionKeysDeps,
+  gives: NonNullable<DecisionKeysDeps["gives"]>,
+  inTurn: <T>(id: DecisionModelId, work: () => Promise<T>) => Promise<T>,
+  saveKey: (id: DecisionModelId, ref: string) => Promise<void>,
+): KeyPlace {
+  const refOf = (id: DecisionModelId) => deps.settings.getDecisionKeys()[id];
+  const held = (refs: readonly string[]) =>
+    DECISION_MODEL_CATALOG.filter((row) => refs.includes(refOf(row.id) ?? ""));
+  return {
+    id: "decision-model",
+    // i18n-exempt: served to the asking agent, which reads English
+    takes: `name, a decision model: ${DECISION_MODEL_CATALOG.map((row) => row.id).join(" or ")}`,
+    reads: ["name"],
+    find({ name }) {
+      const row = DECISION_MODEL_CATALOG.find((entry) => entry.id === name);
+      // i18n-exempt: served to the asking agent, which reads English
+      if (!row) return { refused: "it needs one of its models as name" };
+      const keyed = () => refOf(row.id) ?? (deps.files.has(row.id) ? "file" : null);
+      const turnsOn = !gives.on(row.id);
+      return {
+        name: row.name,
+        field: m.accountsCustomApiKeyLabel(),
+        sentTo: [new URL(deps.endpoint(row)).origin],
+        adds: turnsOn,
+        replaces: keyed() !== null,
+        ...(turnsOn
+          ? {
+              details: [{ name: m.settingsDecisionsDisclosureShared(), value: gives.shares(row) }],
+            }
+          : {}),
+        at: () => ({
+          model: row.id,
+          endpoint: deps.endpoint(row),
+          key: keyed(),
+          on: gives.on(row.id),
+        }),
+        async give({ value, keep }) {
+          const run = await gives
+            .create(row, value.toString("utf8"))
+            .decide(
+              { purpose: DECISION_CHECK_PURPOSE },
+              DECISION_CHECK_STATE,
+              DECISION_CHECK_QUESTIONS,
+              AbortSignal.timeout(TRY_MS),
+            );
+          if (decisionCheckOutcome(row.model, run).outcome !== "answered")
+            // i18n-exempt: never shown; a give that throws says only that the service did not take the key
+            throw new Error("The model did not answer with the key.");
+          await inTurn(row.id, async () =>
+            saveKey(row.id, await keep(keyLabel(row.id), DECISION_MODELS_CONSUMER)),
+          );
+          gives.given(row.id);
+        },
+      };
+    },
+    holding: (refs) => held(refs).map((row) => row.name),
+    replaced: (refs) => {
+      for (const row of held(refs)) gives.replaced(row.id);
     },
   };
 }

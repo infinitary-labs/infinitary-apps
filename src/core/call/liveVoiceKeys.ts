@@ -5,6 +5,7 @@ import type { IntegrationKeys } from "../integrations/secrets";
 import { readBoundedBody } from "../quota/http";
 import type { SecretBroker } from "../secrets/brokers";
 import { canonical, sha256 } from "../secrets/custody";
+import type { KeyPlace } from "../secrets/keyPlaces";
 import type { SettingsStore } from "../storage/settingsStore";
 
 /**
@@ -42,13 +43,15 @@ type Operation = "models" | "token";
 export type LiveVoiceKeysDeps = {
   secrets: Pick<
     IntegrationKeys,
-    "shown" | "keepHidden" | "forgetHidden" | "registerBroker" | "use"
+    "shown" | "keepHidden" | "forgetHidden" | "registerBroker" | "registerPlace" | "use"
   >;
   settings: Pick<SettingsStore, "getLiveVoiceKey" | "readLiveVoiceKeys" | "setLiveVoiceKey">;
   /** Google's address, which the key is sent to alone. */
   url: string;
   fetch?: typeof fetch;
   now?: () => number;
+  /** A kept secret given here, or its Replace, changed the key. */
+  given?: () => void;
 };
 
 export type LiveVoiceKeys = {
@@ -67,6 +70,7 @@ export type LiveVoiceKeys = {
 export function liveVoiceKeys(deps: LiveVoiceKeysDeps): LiveVoiceKeys {
   const pending = new Map<string, Operation>();
   deps.secrets.registerBroker(broker(deps, pending));
+  deps.secrets.registerPlace?.(voicePlace(deps));
   const use = async <T>(operation: Operation): Promise<KeyedOutcome<T>> => {
     if (!deps.secrets.shown()) return { ok: false, why: "unavailable" };
     if (!deps.settings.getLiveVoiceKey()) return { ok: false, why: "no-key" };
@@ -113,6 +117,38 @@ export function liveVoiceKeys(deps: LiveVoiceKeysDeps): LiveVoiceKeys {
     },
     models: () => use<GeminiLiveModel[]>("models"),
     token: () => use<string>("token"),
+  };
+}
+
+/** A kept secret given as the Gemini key (docs/secrets.md, "The other places a key goes"), tried with Google's own list. */
+function voicePlace(deps: LiveVoiceKeysDeps): KeyPlace {
+  const kept = () => deps.settings.getLiveVoiceKey();
+  return {
+    id: "live-voice",
+    // i18n-exempt: served to the asking agent, which reads English
+    takes: "nothing more: it is the Gemini key calls are voiced with",
+    find: () => ({
+      name: m.settingsLiveVoiceHeading(),
+      field: m.settingsLiveVoiceKeyLabel(),
+      sentTo: [new URL(deps.url).origin],
+      adds: false,
+      replaces: Boolean(kept()),
+      at: () => ({ url: deps.url, key: kept() ?? null }),
+      async give({ value, keep }) {
+        const listed = await run(deps, "models", value.toString("utf8"));
+        // i18n-exempt: never shown; a give that throws says only that the service did not take the key
+        if (!listed.ok) throw new Error("Google did not take the key.");
+        const ref = await keep(m.settingsLiveVoiceKeyLabel(), LIVE_VOICE_CONSUMER);
+        const replaced = kept();
+        deps.settings.setLiveVoiceKey(ref);
+        if (replaced) await deps.secrets.forgetHidden(replaced).catch(() => false);
+        deps.given?.();
+      },
+    }),
+    holding: (refs) => (refs.includes(kept() ?? "") ? [m.settingsLiveVoiceHeading()] : []),
+    replaced(refs) {
+      if (refs.includes(kept() ?? "")) deps.given?.();
+    },
   };
 }
 

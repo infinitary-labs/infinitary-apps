@@ -65,6 +65,8 @@ export type KeyPlace = {
   id: string;
   /** What it takes, in English for the asking agent: `name`, `field` and `with`. */
   takes: string;
+  /** Which of `name` and `field` it reads; one it does not is refused, never ignored. */
+  reads?: readonly ("name" | "field")[];
   /** The names `with` may hold here. */
   settings?: readonly string[];
   find(
@@ -120,6 +122,10 @@ export class KeyPlaces {
       };
     const other = Object.keys(to.with ?? {}).find((name) => !found.settings?.includes(name));
     if (other !== undefined) return refusedAt(found, `it has no setting ${other}`);
+    const unread = (["name", "field"] as const).find(
+      (one) => to[one] !== undefined && !found.reads?.includes(one),
+    );
+    if (unread !== undefined) return refusedAt(found, `it has no ${unread}`);
     const target = await found.find(to, caller);
     return "refused" in target ? refusedAt(found, target.refused) : target;
   }

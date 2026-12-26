@@ -352,8 +352,7 @@ export const SECRET_GIVE_COMMAND_WORDS = {
     name: "The new connection cannot take that name, which is in use or kept by the app. Choose another, or leave runs off to give the secret to the connection that has it, then ask with a new id.",
     runs: "That program line cannot take a key, so nothing was asked. For a new connection, runs is its program and arguments on one line that no shell reads, with no NAME=value word but PATH: the secret goes in by its variable. A saved connection's line still holds a value beside its program, which moves to Secrets once Secrets is unlocked. Then ask with a new id.",
     // The place's own words say what it takes; these stand only when it gives none.
-    place:
-      "That place takes no key as asked, so nothing was asked. Name another with a new id.",
+    place: "That place takes no key as asked, so nothing was asked. Name another with a new id.",
     never:
       "A saved decision never gives this secret, so nothing was asked. Say so in your report when the work needs it.",
     id: "This id was already used for another give. Ask with a new id.",

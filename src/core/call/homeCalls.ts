@@ -56,6 +56,7 @@ export function openHomeCalls(input: {
     secrets: input.keys,
     settings: input.settings,
     url: GEMINI_API_URL,
+    given: () => void liveVoice.keyGiven().catch(() => undefined),
   });
   const accounts = (providerId: string) =>
     input.vault.list(providerId).map((account) => ({

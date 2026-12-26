@@ -319,23 +319,23 @@ export class SecretGives {
         if (!value || version === undefined) throw new NothingChanged();
         const source: SecretSource = { ref: secret, version };
         const copies: string[] = [];
-        try {
-          await target.give(value, async (copy) => {
+        // What was saved, never an error or its absence, says whether the place
+        // has it: a stop of the earlier program can fail once the new line is
+        // saved, and a place can go while its key is on the way.
+        await target
+          .give(value, async (copy) => {
             const ref = await this.host.keepHidden({ ...copy, value: Buffer.from(value), source });
             if (ref) copies.push(ref);
             return ref;
-          });
-        } catch {
-          // A stop of the earlier program can fail once the new line is saved:
-          // what was saved, never the error, says whether the place has it.
-          const held = copies.some((copy) => target.holds(copy));
-          for (const copy of copies)
-            if (!target.holds(copy)) await this.host.forgetHidden(copy).catch(() => false);
-          if (!held) throw new NothingChanged();
-        }
-        // Replaced between this opening and the save: what got it holds the earlier value.
+          })
+          .catch(() => undefined);
+        const held = copies.filter((copy) => target.holds(copy));
         for (const copy of copies)
-          if (target.holds(copy) && (await this.versionOf(copy)) !== version) target.replaced(copy);
+          if (!held.includes(copy)) await this.host.forgetHidden(copy).catch(() => false);
+        if (held.length === 0) throw new NothingChanged();
+        // Replaced between this opening and the save: what got it holds the earlier value.
+        for (const copy of held)
+          if ((await this.versionOf(copy)) !== version) target.replaced(copy);
         return null;
       },
     };

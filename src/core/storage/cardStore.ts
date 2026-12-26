@@ -1164,8 +1164,12 @@ export class CardStore {
     return this.threads.threadSummaries(since, limit);
   }
 
-  observationsForTaskParts(taskId: string): Parts<CardObservation[]> {
-    return this.evidence.observationsForTaskParts(taskId);
+  observationsForTaskParts(taskId: string, upTo?: number): Parts<CardObservation[]> {
+    return this.evidence.observationsForTaskParts(taskId, upTo);
+  }
+
+  observationsMark(taskId: string): string {
+    return this.evidence.observationsMark(taskId);
   }
 
   messagesForTask(taskId: string, upTo = Number.MAX_SAFE_INTEGER): CardMessage[] {

@@ -52,6 +52,7 @@ export function startHomeCrewRecords({
     modelLabel,
     cards,
     actions: (record) => crewActions.sourced(record),
+    actionsAhead: (record) => crewActions.ahead(record),
   });
   const crewTranscripts = new CrewTranscripts({
     recordDirOf,

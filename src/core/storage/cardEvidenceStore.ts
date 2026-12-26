@@ -24,6 +24,10 @@ export const OFFER_OBSERVATION =
 const TASK_OBSERVATIONS =
   "SELECT * FROM card_observations WHERE task_id = ? AND seq <= ? ORDER BY seq";
 
+const TASK_OBSERVATIONS_MARK =
+  // i18n-exempt: SQL, never shown to a person
+  "SELECT COUNT(*) || ':' || COALESCE(MAX(seq), 0) FROM card_observations WHERE task_id = ?";
+
 // i18n-exempt: SQL, never shown to a person
 const CARD_OBSERVATIONS = "SELECT * FROM card_observations WHERE card_id = ? ORDER BY seq";
 
@@ -350,6 +354,15 @@ export class CardEvidenceStore {
       yield;
     }
     return observations;
+  }
+
+  /**
+   * A mark that moves whenever one of the task's observations is written or
+   * erased, read from the index alone. A thread line is written with an
+   * observation of its own, so it moves with those too.
+   */
+  observationsMark(taskId: string): string {
+    return prepared(this.db, TASK_OBSERVATIONS_MARK).pluck().get(taskId) as string;
   }
 
   /** One observation by its id; undefined when it is gone or its payload no longer reads. */

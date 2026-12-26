@@ -181,11 +181,21 @@ export type TaskTimelineOptions = {
   /** The card evidence and threads; without it the timeline holds the task's events and actions. */
   cards?: Pick<
     CardStore,
-    "observationsForTask" | "observationById" | "messagesForTask" | "messageById" | "get"
+    | "observationsForTaskParts"
+    | "observationsMark"
+    | "observationById"
+    | "messagesForTask"
+    | "messageById"
+    | "get"
   >;
   /** What the task's crewmate did, from its kept sessions (`CrewActions.sourced`). */
   actions?: (task: TaskRecord) => readonly SourcedAction[];
+  /** Reads those sessions as far as they go, a piece per part, so `actions` finds little left (`CrewActions.ahead`). */
+  actionsAhead?: (task: TaskRecord) => Parts<void>;
 };
+
+/** An entry with the exact record it names; null when its owner no longer holds it. */
+export type TimelineSourceRead = { entry: TimelineEntry; record: TimelineRecord | null };
 
 type SortKey = { dated: boolean; at: number; rank: number; order: (number | string)[] };
 /** A producer chooses a fact or explicit verbatim words even where older homes omit the fact. */
@@ -368,9 +378,30 @@ export class TaskTimeline {
   }
 
   /** Each normalized entry with its owner's exact typed payload, for agent history reads. */
-  sources(taskId: string): { entry: TimelineEntry; record: TimelineRecord | null }[] {
-    const { placed, records } = atOnce(this.collect(taskId, undefined, true));
+  sources(taskId: string): TimelineSourceRead[] {
+    return atOnce(this.sourceParts(taskId));
+  }
+
+  /** The same sources, resting between their parts; read them as of one `moment`. */
+  *sourceParts(taskId: string): Parts<TimelineSourceRead[]> {
+    const { placed, records } = yield* this.collect(taskId, undefined, true);
     return placed.map(({ entry }) => ({ entry, record: records.get(entry.id) ?? null }));
+  }
+
+  /** Reads the crewmate's kept sessions ahead of a timeline, whose longest part they are. */
+  *ahead(taskId: string): Parts<void> {
+    const task = this.options.tasks.get(taskId);
+    if (task && this.options.actionsAhead) yield* this.options.actionsAhead(task);
+  }
+
+  /**
+   * A mark that moves with every change to what a task's timeline is read
+   * from, for a read that rests between its parts (`atOneMoment`). A kept
+   * session has none here: a read takes what it holds in one part.
+   */
+  moment(taskId: string): string {
+    const { tasks, cards } = this.options;
+    return `${tasks.boardSeq()}/${cards?.observationsMark(taskId) ?? ""}`;
   }
 
   /**
@@ -494,14 +525,15 @@ export class TaskTimeline {
   }> {
     const { tasks, cards } = this.options;
     const upTo = (id: number, bound: number | undefined) => bound === undefined || id <= bound;
-    const own = (events?.own ?? tasks.timeline(taskId))
+    const own = (events?.own ?? (yield* tasks.timelineParts(taskId)))
       .filter((event) => upTo(event.id, cut?.event))
       .map(shown);
     const concerned = (events?.concerning ?? tasks.concerning(taskId))
       .filter((event) => upTo(event.id, cut?.event))
       .map(shown);
+    yield;
     const observations = cards
-      ? (evidence ?? cards.observationsForTask(taskId, cut?.observation))
+      ? (evidence ?? (yield* cards.observationsForTaskParts(taskId, cut?.observation)))
       : [];
     yield;
     const messages = cards?.messagesForTask(taskId, cut?.message) ?? [];
@@ -533,26 +565,27 @@ export class TaskTimeline {
       const row = rowOf(id);
       return row ? row.key || row.id : undefined;
     };
-    const others = concerned.flatMap((event): ConcernedEventView[] => {
+    const others: ConcernedEventView[] = [];
+    for (const event of concerned) {
+      // Each may name a task no read has taken yet, whose rows the disk still holds.
+      yield;
       const from = rowOf(event.taskId);
-      if (!from) return [];
+      if (!from) continue;
       const change =
         from.delivery?.changeLabel ??
         (from.delivery?.prNumber ? `#${from.delivery.prNumber}` : undefined);
       const { via, ...facts } = event;
-      return [
-        {
-          ...facts,
-          from: {
-            id: from.id,
-            key: from.key || from.id,
-            ...(change ? { change } : {}),
-            ...(from.delivery?.prUrl ? { changeUrl: from.delivery.prUrl } : {}),
-          },
-          ...(via ? { via: keyOf(via) } : {}),
+      others.push({
+        ...facts,
+        from: {
+          id: from.id,
+          key: from.key || from.id,
+          ...(change ? { change } : {}),
+          ...(from.delivery?.prUrl ? { changeUrl: from.delivery.prUrl } : {}),
         },
-      ];
-    });
+        ...(via ? { via: keyOf(via) } : {}),
+      });
+    }
     // The same typed wording owner as the compatible condensed read. An
     // unreferenced older card title stays unknown, never today's title.
     const summaries = new Map<number, string>();

@@ -45,19 +45,36 @@ export async function markedTree(repoDir: string, ours: string, theirs: string):
   return (await markedMerge(repoDir, ours, theirs)).tree;
 }
 
-/** `markedTree`, with the paths that clashed. */
+/** A file as one version holds it. */
+export type VersionFile = { mode: string; object: string };
+
+/**
+ * A file two sides' merge clashed in, as the version they share and each side holds it. Git
+ * follows a file a side moved, so each may hold it at a path of its own.
+ */
+type Clash = { shared?: VersionFile; ours?: VersionFile; theirs?: VersionFile };
+
+/** `markedTree`, with each file that clashed, by its path there. */
 export async function markedMerge(
   repoDir: string,
   ours: string,
   theirs: string,
-): Promise<{ tree: string; clashing: string[] }> {
-  const args = ["merge-tree", "--write-tree", "--no-messages", "--name-only", "-z", ours, theirs];
+): Promise<{ tree: string; clashing: Map<string, Clash> }> {
+  const args = ["merge-tree", "--write-tree", "--no-messages", "-z", ours, theirs];
   const output = await git(repoDir, args, { trim: false }).catch((caught: unknown) => {
     const { code, stdout } = caught as { code?: unknown; stdout?: unknown };
     if (code !== CONFLICT) throw caught;
     return String(stdout);
   });
-  const [tree, ...clashing] = output.split("\0").filter(Boolean);
+  const [tree, ...entries] = output.split("\0").filter(Boolean);
+  const clashing = new Map<string, Clash>();
+  for (const entry of entries) {
+    const at = entry.indexOf("\t");
+    const [mode = "", object = "", stage] = entry.slice(0, at).split(" ");
+    const path = entry.slice(at + 1);
+    const side = stage === "1" ? "shared" : stage === "2" ? "ours" : "theirs";
+    clashing.set(path, { ...clashing.get(path), [side]: { mode, object } });
+  }
   return { tree: tree as string, clashing };
 }
 

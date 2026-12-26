@@ -2208,6 +2208,7 @@ So the combine reads the batch before and after the change against each earlier 
 from `CombineInput.parentVersions`),
 and leaves the change out when it brings back a file,
 a line or a deletion that only that version had,
+in a file the change moved since too,
 naming the version and the files (`LEFT_OUT_WORDS.parentDropped`).
 It never takes that work out by itself,
 since the change may hold it on purpose,
@@ -2218,6 +2219,9 @@ A change that holds such a version and none of its dropped work goes as any othe
 Commits of an earlier version that a crewmate copied onto the newer one,
 as a plain rebase does,
 read as the change's own.
+So do lines the change rewrote or moved into another file,
+and a moved file git no longer reads as the same one,
+as when the change rewrote most of it or the file is only a few lines long.
 A practice that finds any of these tells the same reason,
 whatever version it names to rebuild on.
 The record names an ended batch's versions for 14 days ("A held batch");

@@ -184,14 +184,17 @@ export type Combined = {
     reason: string;
     ahead?: string;
     /**
-     * It no longer combines with the batch, or the batch version it was
-     * rebuilt on no longer stands: rebuilding it on the open batch's version
-     * answers it (docs/forge.md, "A change rebuilt on an open batch").
+     * It no longer combines with the batch, the batch version it was rebuilt
+     * on no longer stands, or it combines and would bring back work the
+     * change it was built on dropped (`parentDropped`): rebuilding it on the
+     * open batch's version answers it (docs/forge.md, "A change rebuilt on an
+     * open batch").
      */
     clash?: true;
     /**
-     * Its branch holds a batch version it must be rebuilt without, which the reason names, so
-     * that reason stands whatever version its crewmate is told to rebuild on.
+     * Its branch holds a version it must be rebuilt without, a batch's or an earlier one of the
+     * change it was built on, which the reason names, so that reason stands whatever version its
+     * crewmate is told to rebuild on.
      */
     holdsVersion?: true;
     stackFrom?: string;

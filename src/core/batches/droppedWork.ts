@@ -1,5 +1,5 @@
 import { git } from "../workspace/git";
-import { markedMerge, rebased } from "./stackReplay";
+import { markedMerge, rebased, type VersionFile } from "./stackReplay";
 
 /** Work a parent's approved version dropped that a change would bring back, by file. */
 export type DroppedWork = { version: string; files: string[] };
@@ -70,38 +70,33 @@ async function broughtBack(
     ["diff-tree", "-r", "--no-renames", "--name-only", "-z", without.tree, `${after}^{tree}`],
     { trim: false },
   );
-  const unclear = new Set(without.clashing);
-  const files = new Set(differing.split("\0").filter((path) => path && !unclear.has(path)));
-  const clashing = [...new Set([...both.clashing, ...without.clashing])];
-  if (clashing.length) {
-    const shared = (await git(repoDir, ["merge-base", before, version])).split("\n")[0] as string;
-    for (const path of clashing)
-      if (
-        !files.has(path) &&
-        (await linesBroughtBack(repoDir, path, shared, version, before, after))
-      )
-        files.add(path);
-  }
+  const files = new Set(
+    differing.split("\0").filter((path) => path && !without.clashing.has(path)),
+  );
+  const add = async (path: string, ...sides: Parameters<typeof linesBroughtBack>[1]) => {
+    if (!files.has(path) && (await linesBroughtBack(repoDir, sides))) files.add(path);
+  };
+  for (const [path, { shared, ours, theirs }] of both.clashing)
+    await add(path, shared, theirs, ours, await fileAt(repoDir, after, path));
+  // Each side here may hold the file at a path of its own, as where the change moved it. A file
+  // read above would be read here against git's clash markers and both sides' lines.
+  for (const [path, { shared, ours, theirs }] of without.clashing)
+    if (!both.clashing.has(path)) await add(path, ours, shared, ours, theirs);
   return [...files].sort();
 }
 
 /**
- * Whether a file whose merge clashed brings back a line that version added or
- * takes away again one that version removed, the file itself counted as one,
+ * Whether a file whose merge clashed brings back a line the earlier version
+ * added or takes away again one it removed, the file itself counted as one,
  * read by how often each line is there: with both sides' edits on the same
  * lines, git cannot say whose is whose.
  */
 async function linesBroughtBack(
   repoDir: string,
-  path: string,
-  shared: string,
-  version: string,
-  before: string,
-  after: string,
+  /** The file before that version's work and with it, then in the batch before the change and after it. */
+  sides: readonly [Side, Side, Side, Side],
 ): Promise<boolean> {
-  const counts = await Promise.all(
-    [shared, version, before, after].map((tree) => linesOf(repoDir, tree, path)),
-  );
+  const counts = await Promise.all(sides.map((file) => linesOf(repoDir, file)));
   return [...new Set(counts.flatMap((lines) => [...lines.keys()]))].some((line) => {
     const [was = 0, then = 0, now = 0, next = 0] = counts.map((lines) => lines.get(line));
     return then > was ? then > now && next > now : then < was && then < now && next < now;
@@ -109,27 +104,36 @@ async function linesBroughtBack(
 }
 
 type Lines = Map<string, number>;
+/** Undefined where the version has no such file. */
+type Side = VersionFile | undefined;
 
-/**
- * Each line of a file with a letter or digit in it, by how often it is
- * there, and an empty one for the file being there at all. What git cannot
- * print, such as a submodule, is the one line that names it.
- */
-async function linesOf(repoDir: string, tree: string, path: string): Promise<Lines> {
+async function fileAt(repoDir: string, tree: string, path: string): Promise<Side> {
   const listed = await git(repoDir, ["ls-tree", "-z", "--full-tree", tree, "--", path], {
     env: { GIT_LITERAL_PATHSPECS: "1" },
     trim: false,
   });
-  const [, type, object] = /^\d+ (\w+) ([0-9a-f]+)\t/.exec(listed) ?? [];
-  if (!object) return new Map();
-  const text =
-    type === "blob"
-      ? await git(repoDir, ["cat-file", "blob", object], { trim: false }).catch((caught) => {
-          // One file must not fail the combine every other change waits on.
-          if (tooLarge(caught)) return object;
-          throw caught;
-        })
-      : object;
+  const [, mode, object] = /^(\d+) \w+ ([0-9a-f]+)\t/.exec(listed) ?? [];
+  return mode && object ? { mode, object } : undefined;
+}
+
+/** The modes of a file and a link; git prints no folder, nor a submodule's commit, which is another repository's. */
+const PRINTED = /^1[02]/;
+
+/**
+ * Each line of a file with a letter or digit in it, by how often it is
+ * there, and an empty one for the file being there at all. What git cannot
+ * print, such as a folder, is the one line that names it.
+ */
+async function linesOf(repoDir: string, file: Side): Promise<Lines> {
+  if (!file) return new Map();
+  const { mode, object } = file;
+  const text = PRINTED.test(mode)
+    ? await git(repoDir, ["cat-file", "blob", object], { trim: false }).catch((caught) => {
+        // One file must not fail the combine every other change waits on.
+        if (tooLarge(caught)) return object;
+        throw caught;
+      })
+    : object;
   const counts: Lines = new Map([["", 1]]);
   for (const line of text.split("\n"))
     if (/[\p{L}\p{N}]/u.test(line)) counts.set(line, (counts.get(line) ?? 0) + 1);

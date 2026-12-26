@@ -38,6 +38,9 @@ const UNITS = "src/units.ts";
 const OLD = "src/old.ts";
 const STEPS = "src/steps.ts";
 const PICTURE = "src/axis.png";
+/** Where the key change moves a file it found. */
+const MOVED_SCALE = "src/parts/scale.ts";
+const MOVED_STEPS = "src/parts/steps.ts";
 
 /** A file's text at one version; null where that version has no such file. */
 type Files = Record<string, string | null>;
@@ -46,7 +49,18 @@ type Files = Record<string, string | null>;
 const labels = (axis: readonly string[], key: boolean) =>
   `${["// labels", ...axis, "//", "//", "//", key ? "// key, added" : "// key", "//"].join("\n")}\n`;
 
-const steps = (last: string) => `draw();\nsave();\n//\n//\n//\n${last}\n`;
+/** Long enough that git still reads it as the same file once moved, with both sides of a clash in it. */
+const steps = (last: string) =>
+  `// Every step the chart takes, in the order it takes them.
+// Each one needs what the step above it left on the page,
+// so a new step goes after those it reads and before done.
+draw();
+save();
+//
+//
+//
+${last}
+`;
 const MAIN: Files = {
   [UNITS]: 'export const unit = "m";\n',
   [OLD]: "export const old = 1;\n",
@@ -122,6 +136,43 @@ const KINDS = {
     now: { [PICTURE]: "\0PNG, now\n" },
     axis: AXIS,
     back: [PICTURE],
+  },
+  "a file of its own, which the change moved": {
+    first: { "src/scale.ts": "scale\n" },
+    now: {},
+    axis: AXIS,
+    own: { first: { "src/scale.ts": null, [MOVED_SCALE]: "scale\n" }, now: {} },
+    back: [MOVED_SCALE],
+  },
+  "a line in a file the change moved": {
+    first: { [STEPS]: steps("scale();\ndone();") },
+    now: {},
+    axis: AXIS,
+    own: {
+      first: { [STEPS]: null, [MOVED_STEPS]: steps("scale();\ndone();") },
+      now: { [STEPS]: null, [MOVED_STEPS]: steps("done();") },
+    },
+    back: [MOVED_STEPS],
+  },
+  "a line with the change's own right under it, in a file the change moved": {
+    first: { [STEPS]: steps("scale();\ndone();") },
+    now: {},
+    axis: AXIS,
+    own: {
+      first: { [STEPS]: null, [MOVED_STEPS]: steps("scale();\nkey();\ndone();") },
+      now: { [STEPS]: null, [MOVED_STEPS]: steps("key();\ndone();") },
+    },
+    back: [MOVED_STEPS],
+  },
+  "a line it wrote another way, in a file the change moved": {
+    first: { [STEPS]: steps("scale();\ndone();") },
+    now: { [STEPS]: steps('scale("m");\ndone();') },
+    axis: AXIS,
+    own: {
+      first: { [STEPS]: null, [MOVED_STEPS]: steps("scale();\ndone();") },
+      now: { [STEPS]: null, [MOVED_STEPS]: steps('scale("m");\ndone();') },
+    },
+    back: [MOVED_STEPS],
   },
 } satisfies Record<string, Kind>;
 
@@ -388,6 +439,24 @@ describe("a change built on another change's earlier version, which later droppe
     expect(reasons(result)).toEqual([["task-key", why]]);
   });
 
+  // Every other approved change waits on the combine that reads it.
+  it("goes where it made a folder of a file both versions edited", async () => {
+    const kind: Kind = KINDS["an edit it made another way"];
+    const project = new Project(kind);
+    const first = project.commit("task-axis", "origin/main", files(kind, "first", false));
+    const now = project.commit("task-axis", "origin/main", files(kind, "now", false));
+    const axis = project.approved("task-axis", now);
+    const onBatch = project.pushed(await project.combine([axis]));
+    const folder = { [UNITS]: null, [`${UNITS}/key.ts`]: "key\n" };
+    const own = { ...files(kind, "now", true), ...folder };
+    const head = project.commit("task-key", first, own, onBatch.head);
+    const key = project.approved("task-key", head, { ...KEY, onBatch });
+    const result = await project.combine([axis, key], { parents: [first, now] });
+    expect(reasons(result)).toEqual([]);
+    const { held, expected } = project.holds(result, true, folder);
+    expect(held).toEqual(expected);
+  });
+
   it("is read against each earlier version its branch holds", async () => {
     const { kind, project, first, now, axis } = scaled();
     const other = project.commit("other", "origin/main", {
@@ -436,9 +505,16 @@ describe("a change built on another change's earlier version, which later droppe
       own: ["key();", "save();"],
       goes: true,
     },
+    {
+      stands: "beside one the default branch had and only the newer version took out",
+      main: ["save();"],
+      earlier: ["axis();", "save();"],
+      own: ["save();", "key();"],
+      goes: true,
+    },
   ])(
     "is read by its lines where its own stand among others' and the newer version reworded one, which $stands",
-    async ({ earlier, approved = ['axis("m");'], own, goes = false }) => {
+    async ({ main = [], earlier, approved = ['axis("m");'], own, goes = false }) => {
       const { kind, project } = scaled();
       const text = (...lines: string[]) =>
         `${["// charts", "draw();", "//", "//", "//", ...lines].join("\n")}\n`;
@@ -446,7 +522,7 @@ describe("a change built on another change's earlier version, which later droppe
         ...files(kind, "main", false),
         "src/list.ts": text(...lines),
       });
-      project.commit("main", "origin/main", list());
+      project.commit("main", "origin/main", list(...main));
       const first = project.commit("task-axis", "origin/main", list(...earlier));
       const now = project.commit("task-axis", "origin/main", list(...approved));
       const axis = project.approved("task-axis", now);

@@ -190,10 +190,11 @@ export const PLACES: Record<string, (h: GiveHome) => Promise<Joined>> = {
       // i18n-exempt: the words the card must show, never shown from here
       shown: { name: "Usage reporting", field: "x-api-key" },
       use: () =>
-        stand.took(
-          async () =>
-            await connection.destinations()[0]?.post?.("metrics", { resourceMetrics: [{}] }),
-        ),
+        stand.took(async () => {
+          // A post waits for the next ten-minute send, which the app's quit makes at once.
+          await connection.destinations()[0]?.post?.("metrics", { resourceMetrics: [{}] });
+          await connection.stop();
+        }),
     };
   },
   discord: async (h) => {

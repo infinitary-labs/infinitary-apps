@@ -153,7 +153,8 @@ describe("giving a kept secret to a saved custom API connection", () => {
     await world.vault.customCheck(draft.draftId ?? "", "operator-model");
     const account = await world.vault.customSave(draft.draftId ?? "", false);
     const give = async (field?: string) => {
-      await h.give({ place: "custom-api", name: account.label, ...(field ? { field } : {}) });
+      const name = world.vault.list()[0]?.label;
+      await h.give({ place: "custom-api", ...(name ? { name } : {}), ...(field ? { field } : {}) });
       const card = h.card();
       await h.f.click(SECRET_GIVE_WORDS.allow, card);
       await h.ended();

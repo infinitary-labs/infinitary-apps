@@ -260,9 +260,7 @@ async function check(
       const atNumber = rule.open >= rule.allowance().links;
       const made = await links.create(cardId, CHOICES, { ...LOOK, seen: preview.preview.digest });
       const expected = rule.press(event);
-      expect({ result: made.ok ? "made" : made.refusal, sent }, where).toEqual(
-        expected,
-      );
+      expect({ result: made.ok ? "made" : made.refusal, sent }, where).toEqual(expected);
       if (atNumber && expected.result === "made") past += 1;
       if (expected.sent.length === 0) held += 1;
     }

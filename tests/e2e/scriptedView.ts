@@ -1,4 +1,4 @@
-import { decode } from "@toon-format/toon";
+import { decode, encode } from "@toon-format/toon";
 import { asAppCalls, messageText, type ProviderToolCall } from "./providerRequest";
 
 /**
@@ -10,11 +10,14 @@ import { asAppCalls, messageText, type ProviderToolCall } from "./providerReques
  * for a shell (`src/core/axi/appToolAnswers.ts`). This turns both back, so a
  * journey's script reads facts, never a shape the app is free to change. A line
  * a script writes itself, flags and all, keeps the answer its command printed.
+ * The lines the stand-in ran for a slow command (`slowCommandLine`) are left
+ * out, and the call they were for carries the answer they brought.
  */
 export function asScripted(body: string): string {
-  if (!body.trimStart().startsWith("{")) return body;
-  const request = JSON.parse(body) as { messages?: WireItem[]; input?: WireItem[] | string };
-  const items = request.messages ?? (Array.isArray(request.input) ? request.input : []);
+  const request = requestOf(body);
+  if (!request) return body;
+  const slow = slowCommands(request);
+  const items = withoutCalls(itemsOf(request), slow.followUps);
   const made = new Map<string, string>();
   const read = (id: string | undefined, name: string, args: Record<string, unknown>) => {
     const call = scriptedCall({ name, args });
@@ -23,7 +26,8 @@ export function asScripted(body: string): string {
   };
   const answered = (id: string | undefined, content: unknown) => {
     const tool = id === undefined ? undefined : made.get(id);
-    return tool === undefined ? undefined : answerAsGiven(tool, messageText(content));
+    if (id === undefined || tool === undefined) return undefined;
+    return answerAsGiven(tool, slow.answers.get(id) ?? messageText(content));
   };
   for (const item of items) {
     if (item.type === "function_call") {
@@ -38,7 +42,7 @@ export function asScripted(body: string): string {
       const call = read(id, fn.name, JSON.parse(fn.arguments || "{}"));
       if (call) Object.assign(fn, { name: call.name, arguments: JSON.stringify(call.args) });
     }
-    for (const part of Array.isArray(item.content) ? (item.content as WirePart[]) : []) {
+    for (const part of partsOf(item)) {
       if (part.type === "tool_use") {
         const call = read(part.id, part.name ?? "", part.input ?? {});
         if (call) Object.assign(part, { name: call.name, input: call.args });
@@ -47,7 +51,145 @@ export function asScripted(body: string): string {
         part.content = answered(part.tool_use_id, part.content) ?? part.content;
     }
   }
-  return made.size > 0 ? JSON.stringify(request) : body;
+  if (made.size === 0) return body;
+  return JSON.stringify({ ...request, [request.messages ? "messages" : "input"]: items });
+}
+
+/**
+ * The line a model runs next when an app command it ran is not finished with:
+ * the command alone, to read an answer kept past the shell's time limit, or the
+ * same line again, for one that was not run because an earlier answer was
+ * waiting (`renderAppToolReply`). The stand-in runs it before it asks a script,
+ * so no script answers a command that has not answered yet. A journey's browser
+ * scripts read their own slow commands (`browserScript.ts`).
+ */
+export function slowCommandLine(body: string): string | undefined {
+  const request = requestOf(body);
+  return request && slowCommands(request).next;
+}
+
+type WireRequest = { messages?: WireItem[]; input?: WireItem[] | string };
+
+function requestOf(body: string): WireRequest | undefined {
+  return body.trimStart().startsWith("{") ? (JSON.parse(body) as WireRequest) : undefined;
+}
+
+const itemsOf = (request: WireRequest): WireItem[] =>
+  request.messages ?? (Array.isArray(request.input) ? request.input : []);
+
+const partsOf = (item: WireItem): WirePart[] =>
+  Array.isArray(item.content) ? (item.content as WirePart[]) : [];
+
+/** Each call a request holds with its command line, and each result, in the request's order. */
+type WireEvent = { id: string } & ({ line: string } | { result: string });
+
+function eventsOf(item: WireItem): WireEvent[] {
+  const line = (args: unknown) => String((args as { command?: unknown } | null)?.command ?? "");
+  if (item.type === "function_call")
+    return [{ id: item.call_id ?? "", line: line(JSON.parse(item.arguments || "{}")) }];
+  if (item.type === "function_call_output")
+    return [{ id: item.call_id ?? "", result: messageText(item.output) }];
+  if (item.role === "tool")
+    return [{ id: item.tool_call_id ?? "", result: messageText(item.content) }];
+  return [
+    ...(item.tool_calls ?? []).map((call) => ({
+      id: call.id ?? "",
+      line: line(JSON.parse(call.function.arguments || "{}")),
+    })),
+    ...partsOf(item).flatMap((part): WireEvent[] => {
+      if (part.type === "tool_use") return [{ id: part.id ?? "", line: line(part.input) }];
+      if (part.type === "tool_result")
+        return [{ id: part.tool_use_id ?? "", result: messageText(part.content) }];
+      return [];
+    }),
+  ];
+}
+
+/** One app command and its arguments; undefined for any other line, the browser's included. */
+const appCommandOf = (line: string) =>
+  /^(infinitary-(?!browser-)[a-z]+-axi)(?=\s|$)/.exec(line)?.[1];
+
+/** What a kept answer opens with: that it is one, and which command it answers. */
+const EARLIER = /^earlier: .*\n/m;
+/** The same words before a refusal, whose text follows them on its one line. */
+const EARLIER_REFUSED =
+  /^(error: "?)Your earlier [^:]* finished, so this [^:]* was not run[^:]*: /m;
+
+function slowCommands(request: WireRequest): {
+  /** Each slow call's own answer, by its id. */
+  answers: Map<string, string>;
+  /** The calls the stand-in made for a slow one. */
+  followUps: Set<string>;
+  next: string | undefined;
+} {
+  const answers = new Map<string, string>();
+  const followUps = new Set<string>();
+  /** Each app command's call: its line, and the call it was run for, itself unless the stand-in ran it. */
+  const calls = new Map<string, { command: string; line: string; for: string | undefined }>();
+  /** The call whose answer the app keeps, by command. */
+  const kept = new Map<string, string>();
+  /** The calls that did not run, oldest first. */
+  let unrun: { call: string; line: string }[] = [];
+  for (const event of itemsOf(request).flatMap(eventsOf)) {
+    if ("line" in event) {
+      const { id, line } = event;
+      const command = appCommandOf(line);
+      if (!command) continue;
+      const look = line === command && kept.has(command);
+      const again = unrun.find((left) => left.line === line)?.call;
+      if (look || again) followUps.add(id);
+      calls.set(id, { command, line, for: look ? undefined : (again ?? id) });
+      continue;
+    }
+    const made = calls.get(event.id);
+    if (!made) continue;
+    const { command, line, for: call } = made;
+    const waiting = kept.get(command);
+    const printed = event.result.replace(/^(?:exit|Exit code) \d+\n/, "");
+    const earlier = EARLIER.test(printed)
+      ? printed.replace(EARLIER, "")
+      : EARLIER_REFUSED.test(printed)
+        ? printed.replace(EARLIER_REFUSED, "$1")
+        : undefined;
+    const notRun = earlier !== undefined || /^code: BUSY$/m.test(printed);
+    if (waiting !== undefined && earlier !== undefined) {
+      answers.set(waiting, earlier);
+      kept.delete(command);
+    }
+    if (waiting !== undefined && notRun) {
+      if (call && !unrun.some((left) => left.call === call)) unrun.push({ call, line });
+      continue;
+    }
+    const running = /^running: /m.test(printed);
+    if (call === undefined) {
+      // A restart ends the work, so nothing is kept to read any more.
+      if (!running) kept.delete(command);
+      continue;
+    }
+    unrun = unrun.filter((left) => left.call !== call);
+    if (running) kept.set(command, call);
+    else if (call !== event.id) answers.set(call, printed);
+  }
+  return { answers, followUps, next: kept.keys().next().value ?? unrun[0]?.line };
+}
+
+/** The items without these calls and their results; what else a dropped result's message held stays. */
+function withoutCalls(items: WireItem[], ids: ReadonlySet<string>): WireItem[] {
+  if (ids.size === 0) return items;
+  const left = (item: WireItem): WireItem | undefined => {
+    if (ids.has(item.call_id ?? "") || ids.has(item.tool_call_id ?? "")) return undefined;
+    if (item.tool_calls) {
+      const tool_calls = item.tool_calls.filter((call) => !ids.has(call.id ?? ""));
+      return tool_calls.length > 0 || messageText(item.content)
+        ? { ...item, tool_calls }
+        : undefined;
+    }
+    const parts = partsOf(item);
+    const content = parts.filter((part) => !ids.has(part.id ?? part.tool_use_id ?? ""));
+    if (content.length === parts.length) return item;
+    return content.length > 0 ? { ...item, content } : undefined;
+  };
+  return items.flatMap((item) => left(item) ?? []);
 }
 
 type WirePart = {
@@ -98,7 +240,8 @@ export function answerAsGiven(tool: string, printed: string): string {
   } catch {
     return printed;
   }
-  if (!isAnswer(answer)) return printed;
+  // Prose reads as a printed answer wherever a line of it holds a colon.
+  if (!isAnswer(answer) || encode(answer) !== text) return printed;
   const { help: _help, ...given } = answer;
   if (typeof given.error === "string") return given.error;
   if (Object.keys(given).join() === "result")

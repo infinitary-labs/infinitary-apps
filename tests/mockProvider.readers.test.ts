@@ -10,6 +10,7 @@ import { frameServedInput } from "@shared/servedFrame";
 import { encode } from "@toon-format/toon";
 import { describe, expect, it } from "vitest";
 import { shapeAppToolAnswer } from "../src/core/axi/appToolAnswers";
+import { renderAppToolReply } from "../src/core/axi/appToolCommands";
 import { SEAT_COMMAND_TOOL_NAME, seatCommandsNote } from "../src/core/axi/seatCommands";
 import { BROWSER_COMMAND } from "../src/core/browser/commandWords";
 import {
@@ -52,7 +53,7 @@ import {
   spawnedTaskOf,
   toolCallCount,
 } from "./e2e/providerRequest";
-import { asScripted } from "./e2e/scriptedView";
+import { asScripted, slowCommandLine } from "./e2e/scriptedView";
 import { firstmateTools } from "./helpers/firstmateTools";
 
 /** A chat-completions tool loop's two legs, as Pi sends them. */
@@ -939,5 +940,155 @@ describe("asScripted reads a command a script's call was written as back as that
       ],
     });
     expect(asScripted(body)).toBe(body);
+  });
+
+  it("leaves a first mate's prose that holds a colon as its tool said it", () => {
+    const shown = "Card shown: Directions kept (card-fm-1-f89e0c)";
+    const command = `infinitary-card-axi emit --input '{"title":"Directions kept"}'`;
+    const scripted = asScripted(
+      JSON.stringify({
+        messages: [chatCall(SEAT_COMMAND_TOOL_NAME, { command }), chatResult(shown)],
+      }),
+    );
+    expect(providerToolCalls(scripted)).toEqual([
+      { name: "emit_card", args: { title: "Directions kept" } },
+    ]);
+    expect(providerMessages(scripted).at(-1)?.text).toBe(shown);
+  });
+});
+
+// Intent: the same ask. A command that outlasts the shell's limit keeps its answer for that
+// command's next run (docs/axi-commands.md), so a script that took "still answering" for the
+// answer went on without the facts its next call needs.
+describe("a slow app command's answer reaches the script that made the call", () => {
+  const CHANGE = "infinitary-change-axi";
+  const line = (verb: string, input: unknown) =>
+    `${CHANGE} ${verb} --input '${JSON.stringify(input)}'`;
+  const CHECK = line("check", { pull: 151 });
+  const PREPARE = line("prepare", { story: { why: ["The meter should read on time."] } });
+  const reply = (verb: string, given: Parameters<typeof renderAppToolReply>[2]) =>
+    `exit 0\n${renderAppToolReply(CHANGE, verb, given, [])}`;
+  const RUNNING = reply("check", { kind: "running", command: "check" });
+  const BUSY =
+    'exit 1\nerror: "Your earlier check is still running, so this command was not run"\ncode: BUSY\n';
+  const kept = (verb: string, text: string) =>
+    reply(verb, { kind: "earlier", command: "check", answer: { text } });
+  const PREPARED = "Prepared presentation 1.";
+  const answer = (verb: string, text: string) => reply(verb, { kind: "answer", answer: { text } });
+
+  type Leg = { command: string; printed: string }[];
+  /** The conversation after each leg's calls and results, as each client sends it. */
+  const dialects = {
+    chat: (legs: Leg[]) => ({
+      messages: legs.flatMap((leg, at) => [
+        {
+          role: "assistant",
+          content: null,
+          tool_calls: leg.map(({ command }, n) => ({
+            id: `call_${at}_${n}`,
+            type: "function",
+            function: { name: "bash", arguments: JSON.stringify({ command }) },
+          })),
+        },
+        ...leg.map(({ printed }, n) => chatResult(printed, `call_${at}_${n}`)),
+      ]),
+    }),
+    messages: (legs: Leg[]) => ({
+      messages: legs.flatMap((leg, at) => [
+        {
+          role: "assistant",
+          content: leg.map(({ command }, n) => ({
+            type: "tool_use",
+            id: `toolu_${at}_${n}`,
+            name: "Bash",
+            input: { command },
+          })),
+        },
+        {
+          role: "user",
+          content: leg.map(({ printed }, n) => ({
+            type: "tool_result",
+            tool_use_id: `toolu_${at}_${n}`,
+            content: printed,
+          })),
+        },
+      ]),
+    }),
+    responses: (legs: Leg[]) => ({
+      input: legs.flatMap((leg, at) => [
+        ...leg.map(({ command }, n) => ({
+          type: "function_call",
+          call_id: `call_${at}_${n}`,
+          name: "bash",
+          arguments: JSON.stringify({ command }),
+        })),
+        ...leg.map(({ printed }, n) => ({
+          type: "function_call_output",
+          call_id: `call_${at}_${n}`,
+          output: printed,
+        })),
+      ]),
+    }),
+  };
+
+  describe.each(Object.entries(dialects))("on the %s wire", (_, request) => {
+    const read = (legs: Leg[]) => {
+      const body = JSON.stringify(request(legs));
+      const scripted = asScripted(body);
+      return {
+        next: slowCommandLine(body),
+        calls: providerToolCalls(scripted).map((call) => call.name),
+        answers: providerMessages(scripted).flatMap((message) =>
+          message.role === "tool" ? [message.text] : [],
+        ),
+      };
+    };
+
+    it("runs the command alone until its answer comes, then gives the call that answer", () => {
+      const slow: Leg[] = [[{ command: CHECK, printed: RUNNING }]];
+      expect(read(slow).next).toBe(CHANGE);
+      slow.push([{ command: CHANGE, printed: BUSY }]);
+      expect(read(slow).next).toBe(CHANGE);
+      slow.push([{ command: CHANGE, printed: kept(CHANGE, "No checks yet.") }]);
+      expect(read(slow)).toEqual({
+        next: undefined,
+        calls: ["check_change"],
+        answers: ["No checks yet."],
+      });
+    });
+
+    it.each([
+      ["was told the first still runs", BUSY, true],
+      ["was handed the first one's answer", kept("prepare", "No checks yet."), false],
+    ])("runs again a call that %s, and gives each call its own answer", (_case, second, busy) => {
+      const slow: Leg[] = [
+        [
+          { command: CHECK, printed: RUNNING },
+          { command: PREPARE, printed: second },
+        ],
+      ];
+      if (busy) {
+        expect(read(slow).next).toBe(CHANGE);
+        slow.push([{ command: CHANGE, printed: kept(CHANGE, "No checks yet.") }]);
+      }
+      expect(read(slow).next).toBe(PREPARE);
+      slow.push([{ command: PREPARE, printed: answer("prepare", PREPARED) }]);
+      expect(read(slow)).toEqual({
+        next: undefined,
+        calls: ["check_change", "prepare_change"],
+        answers: ["No checks yet.", PREPARED],
+      });
+    });
+
+    it("gives the call its refusal, without the words about when it came", () => {
+      const refused =
+        'exit 1\nerror: "Your earlier check finished, so this infinitary-change-axi was not run; run it again if you still need it: No pull request: #151 is not open."\ncode: REFUSED\n';
+      const { next, answers } = read([
+        [{ command: CHECK, printed: RUNNING }],
+        [{ command: CHANGE, printed: refused }],
+      ]);
+      expect(next).toBeUndefined();
+      expect(answers).toEqual(["No pull request: #151 is not open."]);
+    });
   });
 });

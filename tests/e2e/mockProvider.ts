@@ -56,7 +56,7 @@ import {
   type ServedTurn,
   scriptedResponseInput,
 } from "./providerRequest";
-import { asScripted } from "./scriptedView";
+import { asScripted, slowCommandLine } from "./scriptedView";
 import { starterFor } from "./starters";
 
 /** The token use the stand-in provider reports for every request it answers. */
@@ -375,13 +375,22 @@ function asServed(
   call: ScriptedCall,
   isFirstmate: boolean,
 ): Pick<ScriptedCall, "args"> & { name: string } {
-  const served = requestToolNames(body);
-  const offers = (name: string) =>
-    served.includes(name) || served.includes(`${CLAUDE_SEAT_TOOL_PREFIX}${name}`);
-  if (offers(call.name)) return call;
+  if (offersTool(body, call.name)) return call;
   const command = appCommandLine(call, isFirstmate);
-  const carrier = [SEAT_COMMAND_TOOL_NAME, "bash", CLAUDE_SHELL].find(offers);
-  return command && carrier ? { name: carrier, args: { command } } : call;
+  return (command && commandCall(body, command)) || call;
+}
+
+function offersTool(body: string, name: string): boolean {
+  const served = requestToolNames(body);
+  return served.includes(name) || served.includes(`${CLAUDE_SEAT_TOOL_PREFIX}${name}`);
+}
+
+/** An app command's line as the request offers to run it; undefined where it offers no way. */
+function commandCall(body: string, command: string) {
+  const carrier = ([SEAT_COMMAND_TOOL_NAME, "bash", CLAUDE_SHELL] as const).find((name) =>
+    offersTool(body, name),
+  );
+  return carrier && ({ name: carrier, args: { command } } as ScriptedCall);
 }
 
 /** Work whose title carries this is sorted as a chore by the mock classifier. */
@@ -1138,6 +1147,13 @@ export async function startMockProvider(
           // it runs as an answer the way a real classifier can make it one.
           else if (body.includes(MOCK_FOLLOWUP_TITLE)) streamText("research");
           else streamText("unclear");
+          return;
+        }
+
+        const slow = slowCommandLine(rawBody);
+        const followUp = slow && commandCall(rawBody, slow);
+        if (followUp) {
+          streamToolCalls([followUp], true);
           return;
         }
 

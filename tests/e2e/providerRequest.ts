@@ -204,8 +204,9 @@ function commandArgs(argv: readonly string[], shell: boolean): Record<string, un
     const value = inline ?? (next !== undefined && !next.startsWith("--") ? next : undefined);
     if (inline === undefined && value !== undefined) at++;
     const json = flag === "input" || flag.endsWith("-json");
+    const field = flag.replace(/-json$/, "").replaceAll("-", "_");
     if (!json) {
-      args[flag.replaceAll("-", "_")] = value ?? true;
+      args[field] = value ?? true;
       continue;
     }
     let parsed: unknown;
@@ -213,13 +214,13 @@ function commandArgs(argv: readonly string[], shell: boolean): Record<string, un
       parsed = JSON.parse(value ?? "");
     } catch {
       if (!shell) return undefined;
-      args[flag.replaceAll("-", "_")] = value ?? true;
+      args[field] = value ?? true;
       continue;
     }
     if (flag === "input") {
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
       Object.assign(args, parsed);
-    } else args[flag.slice(0, -"-json".length).replaceAll("-", "_")] = parsed;
+    } else args[field] = parsed;
   }
   return args;
 }

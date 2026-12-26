@@ -144,6 +144,11 @@ export class KeptForge implements Forge {
   async defaultBranch() {
     return "main";
   }
+  /** The newest commit of the branch work goes into, which a repair sits on. */
+  mainHead = NEW_BASE;
+  async branchHead(branch: string) {
+    return branch === "main" ? this.mainHead : this.headSha;
+  }
   async openChange(input: { branch: string }): Promise<ForgeChange> {
     return this.change(input.branch);
   }

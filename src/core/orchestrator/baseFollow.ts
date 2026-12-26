@@ -91,7 +91,8 @@ async function holds(repoDir: string, head: string, ancestor: string): Promise<b
  * them (docs/delivery-rigor.md, "Repairs"): the version of the part it was
  * built on that it started on and that part's pushed versions, merged or
  * not, and each batch or practice version its change was rebuilt on
- * (`builtOnVersions`). A repair's new base is checked against these.
+ * (`builtOnVersions`). Whether an approval may move onto one of them is
+ * `repairBaseRefusal`'s to say (`./repairBase`).
  */
 export function changeBaseCandidates(
   tasks: TaskService,

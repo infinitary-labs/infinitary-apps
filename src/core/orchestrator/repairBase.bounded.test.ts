@@ -1,6 +1,8 @@
+import { type BatchMember, type BatchRecord, EMPTY_BATCH_RECORD } from "@shared/batches";
 import type { MergeRepairDeclaration } from "@shared/checkRepair";
 import type { MergeReview } from "@shared/mergeReview";
 import { expect, it, vi } from "vitest";
+import { type Host, host, run, write } from "../../../tests/helpers/combineHost";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { FakeForge } from "../../../tests/helpers/prCiHarness";
@@ -16,22 +18,20 @@ import { currentCarefulApproval } from "./carefulRepair";
 import { createChangeDelivery } from "./changeDelivery";
 
 /**
- * The rule (docs/delivery-rigor.md, "Repairs"; INF-18671's goal): a repair of
- * a Careful change keeps the change's approval on a base its record does not
- * name only when that base is another task's version that, as the repair is
- * declared, a merge approval of that task puts into the branch the change
- * merges into - one that covers the version, stands or was spent by its
- * merge, and names this project's address and a request into that branch, of
- * a task that is open or closed with its work merged. A repair is read from
- * its new base, so any other version would bring in work nobody approved
- * there.
+ * The rule (docs/delivery-rigor.md, "Repairs"; INF-18671's and INF-18695's goals): a repair of an
+ * approved change, at any rigor, keeps the change's approval only on a base whose work is approved
+ * for the branch the change merges into. That base is a commit of that branch, whether its newest
+ * or an older one; a version of the project's batches whose changes all still go in, or one the
+ * change is carried from as its own difference alone; or another task's version that, as the
+ * repair is declared, a merge approval of that task puts into that branch - one that covers the
+ * version, stands or was spent by its merge, and names this project's address and a request into
+ * that branch, of a task that is open or closed with its work merged. A repair is read from its new
+ * base, so any other base would bring in work nobody approved there.
  *
- * A bounded check: every project, version, approval, close and destination
- * below, 972 cases, each a crewmate's own declaration through the check
- * service, over the record's real writers. The expected answer is typed from
- * the rule for each value, never read from the code. Git's reading of the
- * lineage is a stand-in that finds the approved work unchanged
- * (`repairLineage.bounded.test.ts` owns it), so only the base decides.
+ * Bounded checks: every case below at each rigor, each a crewmate's own declaration through the
+ * check service, over the record's real writers. The expected answer is typed from the rule for
+ * each value, never read from the code. Git's reading of the lineage is a stand-in that finds the
+ * approved work unchanged (`repairLineage.bounded.test.ts` owns it), so only the base decides.
  */
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -44,7 +44,14 @@ vi.mock("../utilityQos", async (importOriginal) =>
 vi.setConfig({ testTimeout: 60_000 });
 
 const ORIGIN = "https://github.com/acme/meter.git";
-const REFUSED = "could not verify the repaired head and its base at the approved destination";
+const RIGORS = ["reviewed", "standard"] as const;
+type Rigor = (typeof RIGORS)[number];
+const REFUSED: Record<Rigor, string> = {
+  reviewed: "could not verify the repaired head and its base at the approved destination",
+  standard: "Repair declaration refused: ",
+};
+/** A branch that work of its own goes into, beside the default branch. */
+const RELEASE = "release/2";
 
 /** Whose project the other task's version is in. */
 const PROJECTS = { "this project": true, "another project": false };
@@ -80,27 +87,33 @@ const DESTINATIONS = {
 };
 const names = <T extends object>(values: T) => Object.keys(values) as (keyof T & string)[];
 
-/** The declaring changes' pushed branches and the default branch, which moved past every base. */
+/** The declaring changes' pushed branches and the branches work goes into, past every base of another task. */
 class PushedBranches extends FakeForge {
   override change = null;
+  constructor(private readonly tips: Record<string, string>) {
+    super();
+  }
   async branchHead(branch: string): Promise<string> {
-    return branch === "main" ? "mainmovedon" : branch.replace("inf/own-", "repaired-");
+    return this.tips[branch] ?? branch.replace("inf/own-", "repaired-");
   }
 }
 
-function world() {
+function world(
+  dir = scratchDir("infinitary-repair-base-"),
+  tips: Record<string, string> = { main: "mainmovedon" },
+) {
   const db = freshDatabase();
   const tasks = new TaskService({ db, now: () => 1_000, strict: true });
-  const dir = scratchDir("infinitary-repair-base-");
   for (const [id, path, origin] of [
     ["meter", dir, ORIGIN],
     ["gauge", scratchDir("infinitary-repair-base-"), "https://github.com/acme/gauge.git"],
   ] as const)
     seedProject(db, { id, name: id, path, origin, delivery: "queue-pr" });
+  const repos = new RepoRegistry(db, dir);
   const service = createChangeDelivery({
     tasks,
-    repos: new RepoRegistry(db, dir),
-    forgeFor: () => new PushedBranches(),
+    repos,
+    forgeFor: () => new PushedBranches(tips),
     validateRange: async () => {},
     // A declaration also looks up the branch its work goes into, for the lineage alone. Git finds
     // none in a scratch folder, and only after seven reads, so 972 of them outran this test's budget.
@@ -116,7 +129,7 @@ function world() {
       repairedPaths: ["src/meter.ts"],
     }),
   });
-  return { tasks, service, dir };
+  return { tasks, repos, service, dir };
 }
 
 type Case = {
@@ -142,8 +155,6 @@ function approvalOf(
     ...over,
   };
 }
-
-const RELEASE = "release/2";
 
 /** The request each destination was approved for, and the one its task has opened since. */
 const REQUESTS: Partial<
@@ -269,8 +280,8 @@ function other(tasks: TaskService, dir: string, n: number, at: Case): void {
     tasks.close(id, { status: "dropped", reason: "discarded", actor: "captain" });
 }
 
-/** The approved Careful change, whose record names no base, with its repair pushed onto `base-n`. */
-function own(tasks: TaskService, dir: string, n: number): string {
+/** The approved change, whose record names no base, with its repair pushed. */
+function own(tasks: TaskService, dir: string, n: number, rigor: Rigor, into = "main"): string {
   const id = `own-${n}`;
   const branch = `inf/${id}`;
   const head = `approved-${n}`;
@@ -281,83 +292,287 @@ function own(tasks: TaskService, dir: string, n: number): string {
     repoId: "meter",
     repoDir: dir,
     branch,
+    ...(into === "main" ? {} : { shape: { kind: "implement", into } }),
   });
-  tasks.updateFields(id, { policies: { rigor: "reviewed" } }, "firstmate");
   const proof = noSurfaceProof(head);
+  if (rigor === "reviewed")
+    tasks.updateFields(id, { policies: { rigor: "reviewed" } }, "firstmate");
   seedDelivery(tasks, id, {
     headSha: head,
-    reviewSha: head,
-    reviewVerdict: "pass",
-    liveValidation: proof,
     mergeAuthorization: approvalOf(
       `approval-${id}`,
       { repoId: "meter", branch },
       { approvedHead: head },
     ),
-    carefulApprovals: [
-      {
-        offerId: "offer-1",
-        at: 1,
-        target: { repoId: "meter", origin: ORIGIN, branch },
-        head,
-        reviewHead: head,
-        proofHead: head,
-        proofRevision: 1,
-        scenarioRevision: proof.scenarioRevision,
-        scope: "same-change",
-      },
-    ],
+    ...(rigor === "reviewed"
+      ? {
+          reviewSha: head,
+          reviewVerdict: "pass",
+          liveValidation: proof,
+          carefulApprovals: [
+            {
+              offerId: "offer-1",
+              at: 1,
+              target: { repoId: "meter", origin: ORIGIN, branch },
+              head,
+              reviewHead: head,
+              proofHead: head,
+              proofRevision: 1,
+              scenarioRevision: proof.scenarioRevision,
+              scope: "same-change",
+            },
+          ],
+        }
+      : {}),
   });
   return id;
 }
 
-it("keeps a Careful change's approval on another task's version only where that task's merge approval puts it in, in every bounded case", async () => {
-  const { tasks, service, dir } = world();
-  const cases = names(PROJECTS).flatMap((project) =>
-    names(VERSIONS).flatMap((version) =>
-      names(APPROVALS).flatMap((approval) =>
-        names(CLOSES).flatMap((close) =>
-          names(DESTINATIONS).map(
-            (destination): Case => ({ project, version, approval, close, destination }),
+/** The crewmate declares its repair on `newBase`: whether the approval now covers it, and the answer. */
+async function declared(
+  { tasks, service }: Pick<ReturnType<typeof world>, "tasks" | "service">,
+  n: number,
+  rigor: Rigor,
+  newBase: string,
+) {
+  const id = `own-${n}`;
+  const conflictRepair: MergeRepairDeclaration = {
+    fromHead: `approved-${n}`,
+    toHead: `repaired-${n}`,
+    newBase,
+    impact: "none",
+    changedPaths: [],
+    evidence: "moved onto that version with the change as it was approved",
+    validation: "the unit tests",
+  };
+  const answer = await service.checkTool.checkForCrew(id, { conflictRepair });
+  const record = tasks.get(id);
+  const covers =
+    record?.delivery?.mergeAuthorization?.lineage.at(-1)?.toHead === `repaired-${n}` &&
+    (rigor === "standard" || currentCarefulApproval(record)?.repair?.toHead === `repaired-${n}`);
+  return { covers, answer };
+}
+
+it.each(RIGORS)(
+  "keeps an approval at the %s rigor on another task's version only where that task's merge approval puts it in, in every bounded case",
+  async (rigor) => {
+    const at = world();
+    const cases = names(PROJECTS).flatMap((project) =>
+      names(VERSIONS).flatMap((version) =>
+        names(APPROVALS).flatMap((approval) =>
+          names(CLOSES).flatMap((close) =>
+            names(DESTINATIONS).map(
+              (destination): Case => ({ project, version, approval, close, destination }),
+            ),
           ),
         ),
       ),
-    ),
-  );
-  const wrong: string[] = [];
-  let kept = 0;
-  for (const [n, at] of cases.entries()) {
-    other(tasks, dir, n, at);
-    const id = own(tasks, dir, n);
-    const conflictRepair: MergeRepairDeclaration = {
-      fromHead: `approved-${n}`,
-      toHead: `repaired-${n}`,
-      newBase: `base-${n}`,
-      impact: "none",
-      changedPaths: [],
-      evidence: "moved onto the export's version with the change as it was approved",
-      validation: "the unit tests",
-    };
-    const answer = await service.checkTool.checkForCrew(id, { conflictRepair });
-    const expected =
-      PROJECTS[at.project] &&
-      VERSIONS[at.version] &&
-      APPROVALS[at.approval] &&
-      CLOSES[at.close] &&
-      (DESTINATIONS[at.destination] === "once it merged"
-        ? at.approval === "consumed"
-        : DESTINATIONS[at.destination]);
-    const record = tasks.get(id);
-    const covers =
-      record?.delivery?.mergeAuthorization?.lineage.at(-1)?.toHead === `repaired-${n}` &&
-      currentCarefulApproval(record)?.repair?.toHead === `repaired-${n}`;
-    if (covers) kept++;
-    if (covers !== expected || answer.includes(REFUSED) === expected)
-      wrong.push(
-        `${Object.values(at).join(", ")}: expected ${expected ? "kept" : "refused"}, got ${answer.split("\n")[0]}`,
-      );
+    );
+    const wrong: string[] = [];
+    let kept = 0;
+    for (const [n, item] of cases.entries()) {
+      other(at.tasks, at.dir, n, item);
+      own(at.tasks, at.dir, n, rigor);
+      const { covers, answer } = await declared(at, n, rigor, `base-${n}`);
+      const expected =
+        PROJECTS[item.project] &&
+        VERSIONS[item.version] &&
+        APPROVALS[item.approval] &&
+        CLOSES[item.close] &&
+        (DESTINATIONS[item.destination] === "once it merged"
+          ? item.approval === "consumed"
+          : DESTINATIONS[item.destination]);
+      if (covers) kept++;
+      if (covers !== expected || answer.includes(REFUSED[rigor]) === expected)
+        wrong.push(
+          `${Object.values(item).join(", ")}: expected ${expected ? "kept" : "refused"}, got ${answer.split("\n")[0]}`,
+        );
+    }
+    expect(wrong.slice(0, 5)).toEqual([]);
+    expect(cases).toHaveLength(972);
+    expect(kept).toBe(28);
+  },
+);
+
+/** What became of the other change a batch version carried, and whether its work there still goes in. */
+const CARRIED = { "still approved": true, "merged since": true, "withdrawn since": false };
+/** Into which of the two branches each commit goes, whatever became of a batch's changes. */
+const COMMITS = {
+  "main's newest commit": ["main"],
+  "an older commit of main": ["main"],
+  "the release branch's newest commit": [RELEASE],
+  "a commit nothing records": [],
+};
+/** The project's batches go into main; `always` where only the change's own difference is carried from it. */
+const BATCHES = {
+  "a version the crewmate was told to rebuild on": "always",
+  "the held version its fix is built on": "always",
+  "the open batch's version": "with its changes",
+  "an earlier version of the open batch": "with its changes",
+  "an early run's version, with its fix": "with its changes",
+  "a version of a batch that ended": "never",
+} as const;
+
+/** The project in real git: main with two commits past where the release branch left it, and work on neither. */
+function branches(at: Host) {
+  const commit = (path: string) => {
+    write(at.work, path, `export const name = "${path}";\n`);
+    run(at.work, "add", "-A");
+    run(at.work, "commit", "-qm", `feat: add ${path}`);
+    return run(at.work, "rev-parse", "HEAD");
+  };
+  run(at.work, "checkout", "-qb", RELEASE);
+  const release = commit("src/hotfix.ts");
+  run(at.work, "push", "-q", "origin", RELEASE);
+  run(at.work, "checkout", "-q", "main");
+  const older = commit("src/legend.ts");
+  const newest = commit("src/axis.ts");
+  run(at.work, "push", "-q", "origin", "main");
+  run(at.work, "checkout", "-qb", "batch");
+  const batch = commit("src/export.ts");
+  run(at.work, "push", "-q", "origin", "batch");
+  run(at.home, "fetch", "-q", "origin", "batch", RELEASE);
+  // The checkout names the project's own address, which this computer's git reads from the bare one.
+  run(at.home, "config", "remote.origin.url", ORIGIN);
+  run(at.home, "config", `url.${at.bare}.insteadOf`, ORIGIN);
+  return { release, older, newest, batch };
+}
+
+/** The project's batch record where `on` is a version of the kind `base` names, carrying `carried`. */
+function batchOf(
+  base: keyof typeof BATCHES,
+  ownId: string,
+  on: string,
+  carried: { taskId: string; head: string },
+): BatchRecord {
+  const member = (taskId: string, head: string): BatchMember => ({
+    taskId,
+    head,
+    branch: `inf/${taskId}`,
+    title: "feat(export): add a CSV export",
+    body: "",
+    at: 1,
+    commit: `${head}-in-batch`,
+  });
+  const open = {
+    branch: "infinitary-batch/meter",
+    base: "mainmovedon",
+    since: 1,
+    head: on,
+    members: [member(carried.taskId, carried.head)],
+  };
+  const recombined = { ...open, head: "recombined", members: [member("legend", "legend-head")] };
+  const repairSet = { held: ["recombined"], members: [], sentBack: [] };
+  switch (base) {
+    case "a version the crewmate was told to rebuild on":
+      return {
+        ...EMPTY_BATCH_RECORD,
+        rebuilds: [
+          { taskId: ownId, head: "clashed", on, branch: open.branch, members: [carried], at: 1 },
+        ],
+      };
+    case "the held version its fix is built on":
+      return {
+        ...EMPTY_BATCH_RECORD,
+        repairSet: { ...repairSet, held: [on], fixes: [{ taskId: ownId, base: on }] },
+      };
+    case "the open batch's version":
+      return { ...EMPTY_BATCH_RECORD, open };
+    case "an earlier version of the open batch":
+      return {
+        ...EMPTY_BATCH_RECORD,
+        open: { ...recombined, earlier: [{ head: on, members: [carried] }] },
+      };
+    case "an early run's version, with its fix":
+      return {
+        ...EMPTY_BATCH_RECORD,
+        open: recombined,
+        repairSet: {
+          ...repairSet,
+          fixes: [
+            {
+              taskId: carried.taskId,
+              trial: {
+                task: carried.taskId,
+                version: carried.head,
+                head: on,
+                base: "recombined",
+                members: open.members,
+                at: 1,
+              },
+            },
+          ],
+        },
+      };
+    case "a version of a batch that ended":
+      return { ...EMPTY_BATCH_RECORD, endedVersions: [{ head: on, at: 1, tasks: [] }] };
   }
-  expect(wrong.slice(0, 5)).toEqual([]);
-  expect(cases).toHaveLength(972);
-  expect(kept).toBe(28);
-});
+}
+
+it.each(RIGORS)(
+  "keeps an approval at the %s rigor on a commit of the branch it merges into and on a batch's version only while its changes go in, in every bounded case",
+  async (rigor) => {
+    const project = host();
+    const at = branches(project);
+    const service = world(project.home, { main: at.newest, [RELEASE]: at.release });
+    const { tasks, repos, dir } = service;
+    const commits: Record<keyof typeof COMMITS, string> = {
+      "main's newest commit": at.newest,
+      "an older commit of main": at.older,
+      "the release branch's newest commit": at.release,
+      "a commit nothing records": at.batch,
+    };
+    const bases = [
+      ...names(COMMITS).map((base) => ({ base, into: COMMITS[base] as readonly string[] })),
+      ...names(BATCHES).flatMap((base) =>
+        names(CARRIED).map((carried) => ({
+          base,
+          carried,
+          into:
+            BATCHES[base] === "always" || (BATCHES[base] !== "never" && CARRIED[carried])
+              ? ["main"]
+              : [],
+        })),
+      ),
+    ];
+    // Into the release branch no batch version stands, even while its changes go into main.
+    const cases = ["main", RELEASE].flatMap((goes) =>
+      bases
+        .filter(
+          (base) => goes === "main" || !("carried" in base) || base.carried === "still approved",
+        )
+        .map((base) => ({ ...base, goes })),
+    );
+    const wrong: string[] = [];
+    for (const [n, item] of cases.entries()) {
+      const id = own(tasks, dir, n, rigor, item.goes);
+      if ("carried" in item) {
+        const carried = { taskId: `other-${n}`, head: `base-${n}` };
+        other(tasks, dir, n, {
+          project: "this project",
+          version: "the version it approved",
+          approval: {
+            "still approved": "standing",
+            "merged since": "consumed",
+            "withdrawn since": "revoked",
+          }[item.carried] as Case["approval"],
+          close: item.carried === "merged since" ? "merged" : "live",
+          destination: "the default branch",
+        });
+        repos.recordBatch("meter", batchOf(item.base, id, at.batch, carried));
+      }
+      const newBase = "carried" in item ? at.batch : commits[item.base];
+      const { covers, answer } = await declared(service, n, rigor, newBase);
+      const expected = item.into.includes(item.goes);
+      if (
+        covers !== expected ||
+        answer.includes(`is not approved to go into ${item.goes}`) === expected
+      )
+        wrong.push(
+          `${item.base}${"carried" in item ? `, ${item.carried}` : ""}, into ${item.goes}: expected ${expected ? "kept" : "refused"}, got ${answer.split("\n")[0]}`,
+        );
+    }
+    expect(wrong.slice(0, 5)).toEqual([]);
+    expect(cases).toHaveLength(32);
+  },
+);

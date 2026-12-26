@@ -670,6 +670,27 @@ export class ChangeContext {
   }
 
   /**
+   * Whether the branch `into` holds `commit` where the project lives, read
+   * from its tip there now; throws when that cannot be read.
+   */
+  async branchHolds(
+    dir: string,
+    task: TaskRecord | undefined,
+    forge: Forge,
+    into: string,
+    commit: string,
+  ): Promise<boolean> {
+    return this.defaultRangeBase(dir, task, forge, commit, into).then(
+      (base) => base === commit,
+      (caught: unknown) => {
+        // `git merge-base` ends with 1 for a commit that shares no history with the branch.
+        if ((caught as { code?: unknown }).code === 1) return false;
+        throw caught;
+      },
+    );
+  }
+
+  /**
    * Where a change's commit range starts: its merge base with the branch it
    * goes onto - the branch it names (`onto`), else the task's own, else the
    * project's working branch, else the host default. Read the name and tip

@@ -21,6 +21,7 @@ import {
   carriedBy,
   carriedVersions,
   openBatchVersions,
+  recordedVersions,
   versionsCarryingOwn,
 } from "./branchVersions";
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
@@ -1369,6 +1370,40 @@ export function builtOnVersions(record: BatchRecord, taskId: string): string[] {
       ...entries.flatMap((entry) => (entry.heldBase ? [entry.heldBase] : [])),
     ]),
   ].filter((head) => !carryingIt.has(head));
+}
+
+/**
+ * The other changes under `on`, a batch or practice version, that must go in
+ * by themselves for `taskId`'s change to sit there, or undefined when the
+ * record names no such version for it. From a version its crewmate was told
+ * to rebuild on, or a held one its fix is carried from, the combine takes the
+ * change's own difference alone, so none must, whatever became of them. From
+ * any other the record names it may take the whole branch, so every other
+ * change that version carried must, at the version it had there: one that
+ * has left the batch, or a fix nobody approved yet in an early run, would
+ * merge under this change.
+ */
+export function batchBaseCarries(
+  record: BatchRecord,
+  taskId: string,
+  on: string,
+): BatchRebuild["members"] | undefined {
+  const own = [...record.line, ...(record.open?.members ?? [])].filter(
+    (entry) => entry.taskId === taskId,
+  );
+  const fixes = record.repairSet?.fixes.filter((fix) => fix.taskId === taskId) ?? [];
+  const carriedFrom = [
+    ...instructedVersions(record, taskId, ({ members }) => members.length > 0),
+    ...[...own.map((entry) => entry.heldBase), ...fixes.map((fix) => fix.base)],
+    ...(fixes.length ? heldVersions(record) : []),
+  ];
+  if (carriedFrom.includes(on)) return [];
+  return [
+    ...recordedVersions(record),
+    ...own.flatMap((entry) => (entry.onBatch ? [entry.onBatch] : [])),
+  ]
+    .find(({ head }) => head === on)
+    ?.members.filter((member) => member.taskId !== taskId);
 }
 
 /** The pending or already verified batch boundaries for the count at an offered version. */

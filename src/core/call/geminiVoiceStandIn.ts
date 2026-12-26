@@ -55,6 +55,8 @@ export class GeminiVoiceStandIn {
   closes: GeminiStandInClose | undefined;
   /** How long after a sample's speech its turn ends with its tokens, as Google sends them once it would have played. */
   turnEndsMs = 50;
+  /** Breaks each sample off after this much speech, as Google does with `interrupted`. */
+  cutsSamplesAtMs: number | undefined;
   private server: WebSocketServer | undefined;
   private socket: WebSocket | undefined;
   private calls = 0;
@@ -89,14 +91,17 @@ export class GeminiVoiceStandIn {
 
   private readSample(socket: WebSocket): void {
     const send = (message: unknown) => socket.send(JSON.stringify(message));
-    for (const data of sampleSpeech(4_000))
+    for (const data of sampleSpeech(this.cutsSamplesAtMs ?? 4_000))
       send({
         serverContent: {
           modelTurn: { parts: [{ inlineData: { mimeType: "audio/pcm;rate=24000", data } }] },
         },
       });
-    send({ serverContent: { outputTranscription: { text: SAMPLE_LINE } } });
-    send({ serverContent: { generationComplete: true } });
+    if (this.cutsSamplesAtMs) send({ serverContent: { interrupted: true } });
+    else {
+      send({ serverContent: { outputTranscription: { text: SAMPLE_LINE } } });
+      send({ serverContent: { generationComplete: true } });
+    }
     setTimeout(
       () =>
         send({

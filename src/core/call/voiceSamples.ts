@@ -100,9 +100,12 @@ export class VoiceSamples {
 
   /** The kept sample of the voice and pace saved for the pick, or a new one read now and kept. */
   async hear(pick: LiveVoicePick): Promise<LiveVoiceSample> {
+    const until = Date.now() + this.times.limitMs;
     const { voices } = this.options;
     // The list of voices is read when Settings opens, which may be before this run of the app.
-    if (voices.sampleStyle(pick) === "unavailable") await voices.refresh();
+    if (voices.sampleStyle(pick) === "unavailable") {
+      if ((await within(voices.refresh(), until)) === LATE) return failed("timeout");
+    }
     const style = voices.sampleStyle(pick);
     if (style === "approve") return { outcome: "approve" };
     if (style === "unavailable") return failed("no-account");
@@ -113,7 +116,7 @@ export class VoiceSamples {
       const kept = await this.kept(name);
       return kept ? heard(kept) : { outcome: "busy" };
     }
-    const sample = this.keptOrRead(pick, style, name).finally(() => {
+    const sample = this.keptOrRead(pick, style, name, until).finally(() => {
       this.reading = undefined;
     });
     this.reading = { name, sample };
@@ -124,9 +127,10 @@ export class VoiceSamples {
     pick: LiveVoicePick,
     style: LiveVoiceSessionStyle,
     name: string,
+    until: number,
   ): Promise<LiveVoiceSample> {
     const kept = await this.kept(name);
-    return kept ? heard(kept) : this.read(pick, style);
+    return kept ? heard(kept) : this.read(pick, style, until);
   }
 
   private path(name: string): string {
@@ -143,9 +147,11 @@ export class VoiceSamples {
     return pcm && playable(pcm) ? pcm : undefined;
   }
 
-  private async read(pick: LiveVoicePick, asked: LiveVoiceSessionStyle): Promise<LiveVoiceSample> {
-    await this.closing;
-    const until = Date.now() + this.times.limitMs;
+  private async read(
+    pick: LiveVoicePick,
+    asked: LiveVoiceSessionStyle,
+    until: number,
+  ): Promise<LiveVoiceSample> {
     let read = await this.session(pick, asked, until, this.times.silentMs);
     // A silent try says nothing about the voice: GPT-Live passes over about one opening in ten.
     if (read === "silent") read = await this.session(pick, asked, until, this.times.limitMs);
@@ -168,7 +174,7 @@ export class VoiceSamples {
     until: number,
     silentMs: number,
   ): Promise<Read> {
-    await this.closing;
+    if ((await within(this.closing, until)) === LATE) return failed("timeout");
     const { times } = this;
     const pieces: Buffer[] = [];
     let bytes = 0;
@@ -199,7 +205,8 @@ export class VoiceSamples {
         words += text;
         listen();
       },
-      cut: () => {},
+      // Gemini and Nova say with this that their reply was broken off.
+      cut: () => answered.resolve("ended"),
       heard: () => {},
       work: () => {},
       usage: (usage) => {
@@ -211,12 +218,13 @@ export class VoiceSamples {
             usage,
           });
       },
-      provider: ({ type }) => {
+      provider: ({ type, status }) => {
         // The adapter names the event before it passes on the audio and tokens the same message carries.
         setImmediate(() => {
           if (SPOKEN.has(type)) {
             spoken = true;
-            answered.resolve("whole");
+            const whole = type !== "response.done" || status === "completed";
+            answered.resolve(whole ? "whole" : "ended");
           }
           if (OVER.has(type)) over.resolve();
           if (type === "error" && bytes === 0) answered.resolve("ended");
@@ -229,7 +237,17 @@ export class VoiceSamples {
       },
     };
     try {
-      opened = await this.options.voices.openSample(pick, asked, SAMPLE_SETUP, events);
+      const opening = this.options.voices.openSample(pick, asked, SAMPLE_SETUP, events);
+      const got = await within(opening, until);
+      if (got === LATE) {
+        // It may still open: it is closed then with no words sent, and the next session waits for that.
+        this.closing = opening.then(
+          ({ session }) => session.close(),
+          () => {},
+        );
+        return failed("timeout");
+      }
+      opened = got;
     } catch (error) {
       if (!(error instanceof NoVoice)) return failed("network");
       if (typeof error.why === "string") return failed("no-account");
@@ -251,7 +269,7 @@ export class VoiceSamples {
       over: over.promise,
     });
     if (how === "silent") return "silent";
-    if (how === "late") return bytes === 0 ? "silent" : failed("timeout");
+    if (how === "late") return failed("timeout");
     if (ended === "provider-refused") return { outcome: "refused" };
     if (ended === "provider-limited") return failed("limited");
     const pcm = Buffer.concat(pieces);
@@ -270,6 +288,23 @@ export class VoiceSamples {
     clearTimeout(timer);
     await new Promise<void>((resolve) => setTimeout(resolve, this.times.tokensMs));
     session.close();
+  }
+}
+
+const LATE = Symbol("late");
+
+/** What `work` comes to, or `LATE` once `until` has passed; the work itself goes on. */
+async function within<T>(work: Promise<T>, until: number): Promise<T | typeof LATE> {
+  const left = until - Date.now();
+  if (left <= 0) return LATE;
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<typeof LATE>((resolve) => {
+    timer = setTimeout(() => resolve(LATE), left);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
   }
 }
 

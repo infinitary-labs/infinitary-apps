@@ -31,13 +31,14 @@ The wait before answering is not heard in a sample, so changing it keeps the sam
 
 A sample is kept by its provider, model, speaker, pace and the words read (`sampleName`), so a build that reads other words keeps new ones.
 The files and their bound are in `docs/saved-data/voice-samples.md`.
-A sample is kept only once the voice said its whole line: a session that ended partway, or sent under a second of speech, keeps nothing and says it could not be reached.
+A sample is kept only once the voice said its whole line: a session or reply that ended partway, or sent under a second of speech, keeps nothing and says it could not be reached.
 GPT-Live and Nova Sonic never say a reply ended, so theirs is whole once they fall quiet after the line's last words, or after a longer quiet when the transcript differs.
 A provider that refuses the chosen style has the line read at Standard, as a call would be, and that sample is kept as Standard's.
 
 One sample is read at a time.
-Pressing again for the one being read joins it, from another window too, and pressing for a different one answers that another is being read.
-A voice that says nothing within its first try is asked once more, since GPT-Live passes over about one opening in ten, and the whole press ends within 20 seconds.
+Pressing again for the one being read joins it, from another window too, and pressing for a different one plays it if it is kept, and otherwise answers that another is being read.
+A voice that says nothing within its first try is asked once more, since GPT-Live passes over about one opening in ten.
+An answer comes within 20 seconds of the press, and a session still opening then is closed with no words sent.
 The session stays open briefly after the sample answered, for the tokens the provider reports at the end of a reply; they land in usage as `live-voice-sample` (`docs/usage.md`).
 
 ## Older versions

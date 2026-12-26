@@ -61,7 +61,9 @@ A view from before these sources reads the list without them (`liveVoiceSourcesF
 A pick is kept only after two things:
 
 1. **Its source's approval screen.**
-   The first pick from a source opens a consent dialog naming what goes to the provider, what it costs and that nothing is sent until a call (`liveVoiceConsent`, `src/shared/liveVoice.ts`).
+   The first pick from a source opens a consent dialog naming what goes to the provider,
+   what it costs and that nothing is sent until a call or a press of Hear it (`liveVoiceConsent`,
+   `src/shared/liveVoice.ts`).
    Its version is `LIVE_VOICE_APPROVAL_VERSION`; a newer screen asks again before a call uses that source.
 2. **One test call.**
    The model is sent fixed words (`TEST_CALL_WORDS`, `src/core/prompts/liveVoiceCall.ts`) and passes once it both spoke and asked for `work` within `TEST_CALL_MS`.

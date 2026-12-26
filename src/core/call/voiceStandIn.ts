@@ -78,6 +78,10 @@ export class VoiceStandIn {
   silentSamples = 0;
   /** Hangs up once it has read a sample, before it says its reply ended. */
   hangsUpOnSamples = false;
+  /** How it says its reply to a sample ended, as `response.status` names it. */
+  samplesEndAs = "completed";
+  /** How long it waits before it accepts a session, as a slow connection does. */
+  acceptWaitMs = 0;
   /** How long it waits before it reads a sample, so a test can press again meanwhile. */
   sampleWaitMs = 0;
   /** Reports each reply's tokens; Grok reports every one as zero. */
@@ -91,6 +95,7 @@ export class VoiceStandIn {
       host: "127.0.0.1",
       verifyClient: (_info, done) => {
         if (this.refuseWith) done(false, this.refuseWith);
+        else if (this.acceptWaitMs) setTimeout(() => done(true), this.acceptWaitMs);
         else done(true);
       },
     });
@@ -303,7 +308,7 @@ export class VoiceStandIn {
           { type: "response.created" },
           ...pieces.map((delta) => ({ type: "response.output_audio.delta", delta })),
           { type: "response.output_audio_transcript.delta", delta: SAMPLE_LINE },
-          ...(this.hangsUpOnSamples ? [] : [this.done(40, 12)]),
+          ...(this.hangsUpOnSamples ? [] : [this.done(40, 12, this.samplesEndAs)]),
         ];
     const { socket } = this;
     setTimeout(() => {
@@ -312,11 +317,11 @@ export class VoiceStandIn {
     }, this.sampleWaitMs);
   }
 
-  private done(input: number, output: number): StandInMessage {
+  private done(input: number, output: number, status = "completed"): StandInMessage {
     const usage = this.countsTokens
       ? { input_tokens: input, output_tokens: output }
       : { input_tokens: 0, output_tokens: 0 };
-    return { type: "response.done", response: { usage } };
+    return { type: "response.done", response: { status, usage } };
   }
 
   private speak(messages: StandInMessage[]): void {

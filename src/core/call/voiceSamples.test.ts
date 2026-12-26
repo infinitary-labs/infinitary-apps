@@ -158,7 +158,7 @@ it("keeps one sample for every voice, speaker and pace, and never plays one for 
         setImmediate(() => {
           events.audio(speech);
           events.said(SAMPLE_LINE);
-          events.provider?.({ type: "response.done" });
+          events.provider?.({ type: "response.done", status: "completed" });
         });
         return {
           model: { provider: pick.source, id: pick.model },
@@ -348,6 +348,32 @@ describe("a voice that does not read the line", () => {
     expect(sessions()).toBe(2);
   });
 
+  it.each(["incomplete", "failed", "cancelled"])(
+    "keeps nothing of a reply that ends %s after two seconds of speech",
+    async (status) => {
+      on.choose(GROK);
+      on.voice.sampleMs = 2_000;
+      on.voice.samplesEndAs = status;
+      const { samples } = await started();
+      expect(await samples.hear(GROK)).toEqual({ outcome: "unreachable", reason: "network" });
+      on.voice.sampleMs = 4_000;
+      on.voice.samplesEndAs = "completed";
+      expect(seconds(await samples.hear(GROK))).toBe(4);
+      expect(sessions()).toBe(2);
+    },
+  );
+
+  it("keeps nothing of a Gemini reply broken off after two seconds of speech", async () => {
+    const gemini = STYLE_VOICES.find(({ source }) => source === "gemini") as LiveVoicePick;
+    on.choose(gemini);
+    on.gemini.cutsSamplesAtMs = 2_000;
+    const { samples } = await started();
+    expect(await samples.hear(gemini)).toEqual({ outcome: "unreachable", reason: "network" });
+    on.gemini.cutsSamplesAtMs = undefined;
+    expect(seconds(await samples.hear(gemini))).toBe(4);
+    expect(sessions()).toBe(2);
+  });
+
   it.each([
     [401, "sign-in"],
     [429, "limited"],
@@ -371,6 +397,50 @@ describe("a voice that does not read the line", () => {
     mkdirSync(dir);
     expect(await samples.hear(GROK)).toEqual(first);
     expect(sessions()).toBe(4);
+  });
+});
+
+/** The 20 seconds a press may last (docs/live-voice/hear-it.md), shortened here. */
+describe("a press that runs out of time", () => {
+  /** Counts sessions as they are asked for, which a provider hears of only later. */
+  const asked = (models: LiveVoiceModels) => {
+    const open = models.openSample.bind(models);
+    const picks: LiveVoicePick[] = [];
+    models.openSample = (...args) => {
+      picks.push(args[0]);
+      return open(...args);
+    };
+    return picks;
+  };
+
+  it("answers while a slow session is still opening, then closes it with no words sent", async () => {
+    on.choose(GROK);
+    on.voice.acceptWaitMs = 1_500;
+    const { samples } = await started({ limitMs: 500 });
+    expect(await samples.hear(GROK)).toEqual({ outcome: "unreachable", reason: "timeout" });
+    expect(sessions()).toBe(0);
+    await expect.poll(() => on.voice.closes, { timeout: 3_000 }).toBe(1);
+    expect(sessions()).toBe(1);
+    expect(on.voice.received.map(({ type }) => type)).not.toContain("conversation.item.create");
+  });
+
+  it("opens no second session after a silence that took all of it", async () => {
+    on.choose(GROK);
+    on.voice.silentSamples = 1;
+    const { samples, models } = await started({ limitMs: 1_000 });
+    const opened = asked(models);
+    expect(await samples.hear(GROK)).toEqual({ outcome: "unreachable", reason: "timeout" });
+    expect(opened).toEqual([GROK]);
+  });
+
+  it("counts the wait for the last session to close", async () => {
+    on.choose(GROK);
+    const { samples, models } = await started({ limitMs: 1_500, tokensMs: 3_000 });
+    const opened = asked(models);
+    expect(seconds(await samples.hear(GROK))).toBe(4);
+    models.setStyle({ pace: "faster" });
+    expect(await samples.hear(GROK)).toEqual({ outcome: "unreachable", reason: "timeout" });
+    expect(opened).toEqual([GROK]);
   });
 });
 

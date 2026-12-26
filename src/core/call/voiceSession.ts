@@ -140,6 +140,12 @@ export function providerError(value: unknown): ProviderError {
   return kept;
 }
 
+/** How a realtime reply says it ended: completed, or cancelled, failed or incomplete. */
+function replyStatus(response: unknown): { status?: string } {
+  const status = (response as { status?: unknown } | null | undefined)?.status;
+  return typeof status === "string" ? { status } : {};
+}
+
 /** One side's words on the call, as a new session is told them. */
 export type Said = { role: "USER" | "ASSISTANT"; text: string };
 
@@ -648,6 +654,7 @@ export async function openRealtimeVoice(input: {
           ? { audioEndMs: count(message.audio_end_ms) }
           : {}),
         ...(message.type === "error" ? { error: providerError(message.error) } : {}),
+        ...(message.type === "response.done" ? replyStatus(message.response) : {}),
       });
     switch (message.type) {
       case "response.created":

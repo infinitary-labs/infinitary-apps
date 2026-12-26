@@ -366,7 +366,14 @@ The app fills the display edge to edge, sets no fixed orientation or aspect rati
 
 ### The message box and the Conversation
 
-The message box floats over Home with the last two rounds above it, the older one dimmed and fading once the newest round is complete: a completed reply, or any card round; while a card is on the stage only the newest round shows, and only while the box is focused, as on the iPhone; a live call's newest exchange stays above the box at rest (`PhoneConversation.besideCard`).
+The message box floats over Home with the last two rounds above it,
+the older one dimmed and fading once the newest round is complete:
+a completed reply,
+or any card round;
+while a card is on the stage only the newest round shows,
+and only while the box is focused,
+as on the iPhone;
+a live call's newest exchange stays above the box at rest (`PhoneConversation.besideCard`).
 As on the iPhone (`docs/ios.md`,
 "Talk and tasks"),
 a round is a message,

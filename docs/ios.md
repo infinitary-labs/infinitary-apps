@@ -1071,7 +1071,17 @@ The copy waits, is shown, shared and removed exactly as a card's file's is: in i
 
 ## Talk and tasks
 
-The message box keeps the conversation's last two rounds above its native multiline field, by the Mac's rules and in its Chat layout (`docs/composer.md`, "The last turn" and "The conversation"; INF-1517, INF-1771, INF-6337): the captain's words in a grey bubble on the right, each reply beside the first mate's mark on the left, the older round at half strength and only the newest while a card is up or the box stands at the top for Apple Pencil; on Home's bottom row the box shows its rounds only while focused, a live call's newest exchange aside (`PhoneConversation.besideCard`).
+The message box keeps the conversation's last two rounds above its native multiline field,
+by the Mac's rules and in its Chat layout (`docs/composer.md`,
+"The last turn" and "The conversation";
+INF-1517,
+INF-1771,
+INF-6337):
+the captain's words in a grey bubble on the right,
+each reply beside the first mate's mark on the left,
+the older round at half strength and only the newest while a card is up or the box stands at the top for Apple Pencil;
+on Home's bottom row the box shows its rounds only while focused,
+a live call's newest exchange aside (`PhoneConversation.besideCard`).
 A round is a message to the first mate,
 the captain's press of a card's own button,
 or a line typed under a card;

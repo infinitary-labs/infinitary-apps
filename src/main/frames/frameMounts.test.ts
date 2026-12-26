@@ -12,6 +12,7 @@ import { CLASSIC_WEBRTC_GUARD, MODULE_WEBRTC_GUARD } from "@shared/plugins/frame
 import { describe, expect, it } from "vitest";
 import { expectBytesEqual } from "../../../tests/helpers/expectBytes";
 import { projectFontBytes } from "../../../tests/helpers/fontFixture";
+import { movingBoxBytes, withSpaceBeforeMedia } from "../../../tests/helpers/mp4Fixture";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CARD_MOUNT_CAP, FrameMountRegistry, scriptHash } from "./frameMounts";
 import { answerFrameRequest, MEDIA_PIECE_BYTES, type PictureSource } from "./frameProtocol";
@@ -495,36 +496,81 @@ describe("the frame scheme's demo recordings", () => {
     expect(post.status).toBe(405);
   });
 
-  it("asks another Mac for a range one piece at a time, learning the size once", async () => {
+  it("answers another Mac's recording to the range's end, one piece at a time as it is read, learning the size once", async () => {
+    // Issue #2584: the player takes an answer's length as the rest of the file,
+    // so an answer of one piece ended a longer recording there.
+    const kept = withSpaceBeforeMedia(movingBoxBytes(), 2 * MEDIA_PIECE_BYTES);
     const asked: [number, number][] = [];
-    const big = Uint8Array.from({ length: MEDIA_PIECE_BYTES + 500 }, (_, index) => index % 7);
     const at = hosts(() => ({
       fetch: async () => new Uint8Array(),
       fetchMedia: async (_name: string, offset: number, length: number) => {
         asked.push([offset, length]);
-        return { data: big.slice(offset, offset + length), size: big.length };
+        return { data: kept.subarray(offset, offset + length), size: kept.length };
       },
     }));
-    const name = "t1-fedcba9876543210fedcba9876543210";
-    const url = `app-frame://media/${name}.mp4`;
-    const first = await answerFrameRequest(url, at, undefined, {
+    const url = "app-frame://media/t1-fedcba9876543210fedcba9876543210.mp4";
+    const whole = await answerFrameRequest(url, at, undefined, {
       method: "GET",
       range: "bytes=0-",
     });
-    expect(first.status).toBe(206);
-    expect(first.headers.get("content-range")).toBe(
-      `bytes 0-${MEDIA_PIECE_BYTES - 1}/${big.length}`,
-    );
-    expectBytesEqual(new Uint8Array(await first.arrayBuffer()), big.subarray(0, MEDIA_PIECE_BYTES));
-    const rest = await answerFrameRequest(url, at, undefined, {
+    expect(whole.status).toBe(206);
+    expect(whole.headers.get("content-range")).toBe(`bytes 0-${kept.length - 1}/${kept.length}`);
+    const tail = kept.length - 2 * MEDIA_PIECE_BYTES;
+    const first = [0, MEDIA_PIECE_BYTES];
+    const second = [MEDIA_PIECE_BYTES, MEDIA_PIECE_BYTES];
+    const third = [2 * MEDIA_PIECE_BYTES, tail];
+    // The answer holds at most one piece the player has not taken: each read asks for one more.
+    expect(asked).toEqual([[0, 0], first]);
+    const reader = (whole.body as ReadableStream<Uint8Array>).getReader();
+    const taken: Uint8Array[] = [];
+    for (const askedByThen of [
+      [[0, 0], first, second],
+      [[0, 0], first, second, third],
+      [[0, 0], first, second, third],
+    ]) {
+      const { value } = await reader.read();
+      if (!value) throw new Error("the answer ended before the recording did");
+      taken.push(value);
+      // A turn of the event loop, so any read already under way has asked.
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(asked).toEqual(askedByThen);
+    }
+    expect((await reader.read()).done).toBe(true);
+    expectBytesEqual(Buffer.concat(taken), kept);
+
+    // A seek starts mid-file and still runs to the end, with the size already known.
+    asked.length = 0;
+    const sought = await answerFrameRequest(url, at, undefined, {
       method: "GET",
-      range: `bytes=${MEDIA_PIECE_BYTES}-`,
+      range: `bytes=${MEDIA_PIECE_BYTES + 100}-`,
     });
-    expectBytesEqual(new Uint8Array(await rest.arrayBuffer()), big.subarray(MEDIA_PIECE_BYTES));
+    expectBytesEqual(
+      new Uint8Array(await sought.arrayBuffer()),
+      kept.subarray(MEDIA_PIECE_BYTES + 100),
+    );
     expect(asked).toEqual([
-      [0, 0],
-      [0, MEDIA_PIECE_BYTES],
-      [MEDIA_PIECE_BYTES, 500],
+      [MEDIA_PIECE_BYTES + 100, MEDIA_PIECE_BYTES],
+      [2 * MEDIA_PIECE_BYTES + 100, tail - 100],
     ]);
+  });
+
+  it("fails an answer whose later piece comes back short from another Mac", async () => {
+    // Issue #2584: later pieces now arrive after the answer has begun, where a 404 can no longer say so.
+    const kept = withSpaceBeforeMedia(movingBoxBytes(), MEDIA_PIECE_BYTES);
+    const at = hosts(() => ({
+      fetch: async () => new Uint8Array(),
+      fetchMedia: async (_name: string, offset: number, length: number) => ({
+        data: kept.subarray(offset, offset + (offset === 0 ? length : length - 1)),
+        size: kept.length,
+      }),
+    }));
+    const answer = await answerFrameRequest(
+      "app-frame://media/t1-00112233445566778899aabbccddeeff.mp4",
+      at,
+      undefined,
+      { method: "GET", range: "bytes=0-" },
+    );
+    expect(answer.status).toBe(206);
+    await expect(answer.arrayBuffer()).rejects.toThrow("a short piece of a recording");
   });
 });

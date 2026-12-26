@@ -23,7 +23,7 @@ import {
 import { protocol } from "electron";
 import type { FileViews } from "./fileViews";
 import { bytesHash, type FrameMountRegistry, servedDocument } from "./frameMounts";
-import { mediaResponse, requestedRange } from "./mediaResponse";
+import { mediaResponse } from "./mediaResponse";
 
 /**
  * The privileged scheme plugin frames load from (docs/ui-plugins.md; the
@@ -83,7 +83,7 @@ export type FrameFontFiles = Readonly<Record<string, string>>;
 /** One piece of a recording, from the Mac that keeps it: its bytes from the offset asked, and the whole file's size. */
 export type MediaPiece = { data: Uint8Array; size: number };
 
-/** The most of a recording one request asks of another Mac (docs/view.md). */
+/** The most of a recording one read asks of another Mac (docs/view.md). */
 export const MEDIA_PIECE_BYTES = CARD_MEDIA_PIECE_BYTES;
 
 /**
@@ -145,13 +145,15 @@ async function localMedia(path: string, range: string | null, contentType: strin
   });
 }
 
-/** A recording's sizes, as the other Mac stated them, so a range is answered in one request. */
+/** Each recording's size, as the other Mac stated it, so a range asked once it is known needs no size-only read first. */
 const remoteSizes = new Map<string, number>();
 
 /**
- * A recording kept on another Mac: a range is asked of it a piece at a
- * time, each answer at most one piece, which a player follows with the
- * next; a request for the whole file is answered whole.
+ * A recording kept on another Mac: every range is answered to its own end,
+ * because Chromium's player reads no Content-Range on this scheme and takes
+ * an answer's length as the rest of the file. The other Mac is asked a piece
+ * at a time, each only as the player takes the bytes. The first is asked
+ * before answering, so a recording that cannot be read is still a 404.
  */
 async function remoteMedia(
   fileName: string,
@@ -164,20 +166,23 @@ async function remoteMedia(
     size = (await fetchMedia(fileName, 0, 0)).size;
     remoteSizes.set(fileName, size);
   }
-  const asked = requestedRange(range, size);
-  const header =
-    asked && asked !== "unsatisfiable"
-      ? `bytes=${asked.start}-${Math.min(asked.end, asked.start + MEDIA_PIECE_BYTES - 1)}`
-      : range;
-  return mediaResponse(header, size, contentType, async ({ start, end }) => {
-    const parts: Uint8Array[] = [];
-    for (let at = start; at <= end; at += MEDIA_PIECE_BYTES) {
+  return mediaResponse(range, size, contentType, async ({ start, end }) => {
+    let at = start;
+    const next = async (): Promise<Uint8Array> => {
       const length = Math.min(MEDIA_PIECE_BYTES, end - at + 1);
-      const answer = await fetchMedia(fileName, at, length);
-      if (answer.data.byteLength !== length) throw new Error("a short piece of a recording");
-      parts.push(answer.data);
-    }
-    return Buffer.concat(parts) as BodyInit;
+      const { data } = await fetchMedia(fileName, at, length);
+      if (data.byteLength !== length) throw new Error("a short piece of a recording");
+      at += length;
+      return data;
+    };
+    const first = await next();
+    return new ReadableStream<Uint8Array>({
+      start: (controller) => controller.enqueue(first),
+      pull: async (controller) => {
+        if (at > end) controller.close();
+        else controller.enqueue(await next());
+      },
+    });
   });
 }
 

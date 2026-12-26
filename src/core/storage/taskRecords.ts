@@ -1380,30 +1380,6 @@ export class TaskStore {
     );
   }
 
-  /**
-   * Tasks that may hold a saved story for pull or merge request `number` on
-   * `branch` in `repoId`: indexed by `changes_handle`, `tasks_branch`, and
-   * `tasks_status` (for live tasks in the project).
-   */
-  listForPull(repoId: string | null, branch: string, number: number): TaskRecord[] {
-    const ids = new Set<string>(repoId ? this.changes.taskIdsForHandle(repoId, number) : []);
-    // i18n-exempt: SQL, never shown to a person
-    const byBranch = prepared(
-      this.db,
-      "SELECT id FROM tasks WHERE branch = ? AND repo_id IS ?",
-    ).all(branch, repoId) as { id: string }[];
-    for (const row of byBranch) ids.add(row.id);
-    // Live tasks in the project are always included so active story ownership on another branch
-    // is never missed even before a changes row exists.
-    // i18n-exempt: SQL, never shown to a person
-    const live = prepared(
-      this.db,
-      "SELECT id FROM tasks WHERE status IN ('open', 'active') AND repo_id IS ?",
-    ).all(repoId) as { id: string }[];
-    for (const row of live) ids.add(row.id);
-    return ids.size > 0 ? this.getMany([...ids]) : [];
-  }
-
   /** Whether any row is of this kind, answered without reading or composing one. */
   hasKind(kind: TaskKind): boolean {
     return prepared(this.db, "SELECT 1 FROM tasks WHERE kind = ? LIMIT 1").get(kind) !== undefined;

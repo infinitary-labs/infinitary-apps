@@ -1,3 +1,4 @@
+import type { ChangePresentationRecord } from "@shared/changePresentation";
 import {
   hostedPresentation,
   type PresentationDestination,
@@ -165,4 +166,72 @@ export function priorPublishedStory({
   }
   const newest = candidates[0];
   return newest ? { kind: "prior", prior: newest.prior } : { kind: "none" };
+}
+
+/**
+ * Resolves the adopted closed-task story boundary during publication so
+ * `ChangePresentations` replaces the prior region in place and checks edits
+ * and renames against it.
+ */
+export function publishPriorContext(
+  taskId: string,
+  ledger: ChangePresentationRecord,
+  openingPrior: PriorPublishedStory | undefined,
+  existingNumber: number | undefined,
+  replaceRegion: string | undefined,
+): {
+  prior: PriorPublishedStory | undefined;
+  regionTaskId: string;
+  previousRegion: string | undefined;
+  written: (string | undefined)[];
+  priorStoryAlone: boolean;
+} {
+  const prior =
+    !ledger.published && openingPrior && existingNumber === openingPrior.number
+      ? openingPrior
+      : undefined;
+  return {
+    prior,
+    regionTaskId: prior ? prior.taskId : taskId,
+    previousRegion:
+      replaceRegion ?? ledger.reconciled?.region ?? ledger.published?.region ?? prior?.region,
+    written: [ledger.publication?.region, ledger.published?.region, ...(prior?.written ?? [])],
+    priorStoryAlone: ledger.reconciled
+      ? ledger.reconciled.story === true
+      : prior?.storyAlone === true,
+  };
+}
+
+/**
+ * Resolves the adopted closed-task story boundary while reconciling an
+ * uncertain write against the host's current description.
+ */
+export function reconcilePriorContext(
+  taskId: string,
+  ledger: ChangePresentationRecord,
+  publicationRegion: string,
+  prior: PriorPublishedStory | undefined,
+  foundNumber: number | undefined,
+): {
+  priorHere: PriorPublishedStory | undefined;
+  regionTaskId: string;
+  written: (string | undefined)[];
+} {
+  const priorHere = prior && foundNumber === prior.number ? prior : undefined;
+  return {
+    priorHere,
+    regionTaskId: priorHere ? priorHere.taskId : taskId,
+    written: [
+      publicationRegion,
+      ledger.published?.region,
+      ...(priorHere?.written ?? []),
+      ...(ledger.reconciled
+        ? ledger.reconciled.story
+          ? [ledger.reconciled.region]
+          : []
+        : priorHere?.storyAlone
+          ? [priorHere.region]
+          : []),
+    ],
+  };
 }

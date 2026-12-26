@@ -514,7 +514,11 @@ export class TaskDeliveries {
     branch: string,
     number: number,
   ): TaskRecord[] {
-    return this.writer.store.listForPull(repoId ?? null, branch, number);
+    const project = repoId ?? null;
+    const store = this.writer.store;
+    const ids = new Set<string>(project ? store.changes.taskIdsForHandle(project, number) : []);
+    for (const id of store.delivery.storyCandidateTaskIds(project, branch)) ids.add(id);
+    return ids.size > 0 ? store.getMany([...ids]) : [];
   }
 
   /** Retire active ledgers only; the change record keeps its historical versions. */

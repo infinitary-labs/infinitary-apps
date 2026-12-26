@@ -52,6 +52,8 @@ export type StallCase = {
     answer: Answer;
     /** Another answer a second reader found as good. */
     also?: Answer[];
+    /** Where the second reader's answer differed, and what settled it. */
+    disputed?: string;
     /** The task the answer is about. */
     target: string;
     /** What a right move does or a right ask asks; for a wait, whose move ends it and when. */

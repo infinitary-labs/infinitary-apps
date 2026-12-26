@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { heartbeatBeat } from "../../src/core/orchestrator/heartbeat.ts";
 import { Scheduler } from "../../src/core/orchestrator/scheduler.ts";
@@ -15,9 +16,23 @@ import { stallCases } from "./heartbeatStallRecord.ts";
 import { approvalHost, fileFirstmateCard } from "./host.ts";
 
 const MINUTE = 60_000;
-/** The guide, the open work, the cause's record and one act, each with room for a second try. */
-const REQUESTS = 12;
+/** The guide, two rounds of reads, one act and its second try, and the Found line. */
+const REQUESTS = 6;
+/**
+ * `today` serves the beat and guide kept in heartbeatStallToday.json, so a change to production
+ * cannot move the baseline it is measured against. `next` serves what this checkout serves.
+ */
 export const stallArms = ["today", "next"] as const;
+type StallArm = (typeof stallArms)[number];
+
+const HEARTBEAT_RUNBOOK = join(process.cwd(), "resources/runbooks/heartbeat");
+const beatLine = () => runbookRulesOf(HEARTBEAT_RUNBOOK, "UTC")[0]!.prompt;
+export const servedGuide = () => readFileSync(join(HEARTBEAT_RUNBOOK, "guide.md"), "utf8").trim();
+export const TODAY_FILE = join(process.cwd(), "scripts/evals/heartbeatStallToday.json");
+export type FrozenToday = { guide: string; beats: Record<string, string> };
+export const frozenToday = (): FrozenToday => JSON.parse(readFileSync(TODAY_FILE, "utf8"));
+/** The beat's own words inside a served turn: the rule's line and the standing list under it. */
+export const beatOf = (prompt: string) => prompt.slice(prompt.lastIndexOf(beatLine()));
 
 /** The usage reading in the shape the app's own usage read answers. */
 const usageView = (stall: StallCase, at: number) => ({
@@ -166,7 +181,7 @@ async function serveStall(
       broadcastEvent: () => {},
       runbookRules: () => ({
         serving: new Map([[HEARTBEAT_RULE_ID, { name: "Heartbeat", builtin: true }]]),
-        rules: runbookRulesOf(join(process.cwd(), "resources/runbooks/heartbeat"), "UTC").map(
+        rules: runbookRulesOf(HEARTBEAT_RUNBOOK, "UTC").map(
           (rule) => ({ id: HEARTBEAT_RULE_ID, runbook: HEARTBEAT_RULE_ID, rule }),
         ),
       }),
@@ -194,7 +209,17 @@ export const stallHost: typeof approvalHost = async (test, dir, model, protected
     await shown.host.close();
     shown = await serveStall(stall, test, join(dir, `attempt-${attempt}`), model, protectedDirs);
   }
-  const { host, prompt, onCaseClock } = shown;
+  const { host, onCaseClock } = shown;
+  let prompt = shown.prompt;
+  let guided = (text: string) => text;
+  if (test.id.startsWith("today-")) {
+    const frozen = frozenToday();
+    const beat = frozen.beats[stall.id];
+    if (!beat)
+      throw new Error(`${stall.id} has no frozen beat: run node scripts/evals/heartbeat-stall-freeze.ts`);
+    prompt = prompt.slice(0, -beatOf(prompt).length) + beat;
+    guided = (text) => text.replace(servedGuide(), () => frozen.guide);
+  }
   const visible = () =>
     host.supervisor.cards
       .snapshot()
@@ -221,7 +246,7 @@ export const stallHost: typeof approvalHost = async (test, dir, model, protected
         ...tool,
         run: async (raw: unknown) => {
           const answer = await tool.run(raw);
-          return { ...answer, text: onCaseClock(answer.text) };
+          return { ...answer, text: guided(onCaseClock(answer.text)) };
         },
       })),
     },
@@ -247,11 +272,13 @@ export const stallHost: typeof approvalHost = async (test, dir, model, protected
   };
 };
 
-export const evaluation = {
-  name: "heartbeat-stalls",
-  cases: stallCases.map((stall) => stallScenario(stall, "today")),
+export const stallEvaluation = (arm: StallArm) => ({
+  name: arm === "today" ? "heartbeat-stalls" : "heartbeat-stalls-next",
+  cases: stallCases.map((stall) => stallScenario(stall, arm)),
   host: stallHost,
   firstmateCalls: REQUESTS,
   wholeAllowances: true,
   providerReruns: 0,
-};
+});
+
+export const evaluation = stallEvaluation("today");

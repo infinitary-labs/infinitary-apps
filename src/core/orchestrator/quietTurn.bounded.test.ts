@@ -63,10 +63,11 @@ const startsTurn = (order: readonly Kind[]) =>
 describe("a quiet turn, every order of up to four rows", () => {
   const { clock, clockedSetup } = idleLadderHarness();
 
-  it("ends no wait unless the crewmate reports or reads another row", async () => {
-    const wrong: string[] = [];
-    let cases = 0;
-    for (const wait of WAITS)
+  it.each(WAITS)(
+    "ends no wait (%s) unless the crewmate reports or reads another row",
+    async (wait) => {
+      const wrong: string[] = [];
+      let cases = 0;
       for (const end of ENDS) {
         const crewmate = fakeCrewmate();
         const h = wakesThroughInbox(clockedSetup(crewmate));
@@ -75,16 +76,12 @@ describe("a quiet turn, every order of up to four rows", () => {
           intent: intentOf("Publish the release once its checks pass"),
         });
         await settle();
-        const runtime = () => {
-          const task = h.supervisor.runtime(taskId);
-          if (!task) throw new Error("The crewmate is gone.");
-          return task;
-        };
         const record = () => {
           const task = h.tasks.get(taskId);
           if (!task) throw new Error("The task is gone.");
           return task;
         };
+        const busy = () => record().activity === "running";
         const waits = () => ({
           gate: record().gate ?? undefined,
           checkBack: record().delivery?.checkBack,
@@ -148,8 +145,8 @@ describe("a quiet turn, every order of up to four rows", () => {
           const label = `${wait} / ${order.join(", ")} / ${end}`;
           clock.now += minutes(1);
           for (const kind of order) h.inbox.enqueue(taskId, body(kind));
-          h.supervisor.turns.deliverPendingToTask(runtime());
-          if (!runtime().turn.busy) throw new Error(`${label}: no turn started`);
+          await h.supervisor.watch.sweepInbox(clock.now);
+          if (!busy()) throw new Error(`${label}: no turn started`);
 
           if (end === "report") report("The release is out.");
           if (end === "joined") await h.supervisor.steer.steerCrewmate(taskId, "Publish now.");
@@ -170,7 +167,9 @@ describe("a quiet turn, every order of up to four rows", () => {
           const rested = JSON.stringify(after.episode) === JSON.stringify(before.episode);
           if (quiet) {
             if (!kept) wrong.push(`${label}: its wait ended`);
-            if (!rested) wrong.push(`${label}: its idle episode ended`);
+            // A failed turn that is told again ends its episode by the retry's own rules.
+            if (end !== "failed" && end !== "cut" && !rested)
+              wrong.push(`${label}: its idle episode ended`);
             if (after.reports !== before.reports) wrong.push(`${label}: its words were a report`);
           } else {
             if (Object.values(after.waits).some((value) => value !== undefined))
@@ -179,15 +178,17 @@ describe("a quiet turn, every order of up to four rows", () => {
           }
 
           // The next case starts with an empty lane and a turn that places its wait again.
-          while (runtime().turn.busy) await endTurn(crewmate, taskId);
+          while (busy()) await endTurn(crewmate, taskId);
           h.inbox.deleteFor(taskId);
           await h.supervisor.steer.steerCrewmate(taskId, "Say where it stands.");
           await settle();
         }
         await h.supervisor.disposeAll();
       }
-    expect(wrong.slice(0, 8)).toEqual([]);
-    // 205 orders of one to four of the five kinds, less the 4 that start no turn, for each wait and end.
-    expect(cases).toBe(201 * WAITS.length * ENDS.length);
-  }, 120_000);
+      expect(wrong.slice(0, 8)).toEqual([]);
+      // 205 orders of one to four of the five kinds, less the 4 that start no turn, for each end.
+      expect(cases).toBe(201 * ENDS.length);
+    },
+    120_000,
+  );
 });

@@ -51,7 +51,7 @@ Names are frozen once landed: adding an entry is additive, renaming one is a pro
 The views are the record's contract while the tables keep migrating underneath.
 Every name carries its version and is queried exactly (`v_usage_v1`; no plain name, no aliasing).
 An additive change keeps the name and bumps `SQL_VIEWS_MINOR`; a breaking one ships `_v<N+1>` beside the old view, bumps `SQL_VIEWS_MAJOR`, and keeps the old view published for two releases.
-Views are derived, so they are re-created rather than altered: every migration after the one that published them drops them first and re-creates them last, and every open reconciles them against `views.ts`.
+Views are derived, so they are re-created rather than altered: an open ends by building any that are missing or differ from `views.ts` (`migrate`, `src/core/storage/db.ts`).
 `v_feed_v1` is authored by the feed's own function (`taskFeedLine`) registered as SQL functions on every reading connection, so a panel's feed can never say something the app's feed does not; only a Claude account's sign-in email reads there, and in `v_task_events_v1`, as the account's name (`fm_panel_names`).
 
 ## Authority

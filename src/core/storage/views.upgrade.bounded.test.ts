@@ -100,12 +100,13 @@ it("has the views of views.ts after a completed open from every version, whole o
     if (version > 1) upgradeCutAfter(cutEachStep, version);
     expectFullOpen(copyOf(cutEachStep, "resumed"), `cut short after each step to ${version}`);
   }
-});
+  // Five times its fastest 27 s run on a Mac, not yet measured on Linux (docs/test-cohorts/views-upgrade-budget.md).
+}, 140_000);
 
 it("builds the views again when a quit lands after the last step and before they are built", () => {
   const dir = scratchDir("infinitary-views-last-");
   openDatabase(dir).close();
-  // Nothing can stop a run between its last commit and the build, so this is that file by hand.
+  // This test has no hook between the last commit and the build, so it makes that file by hand.
   onFile(dir, dropViews);
   expectFullOpen(dir, "after the last step");
 });

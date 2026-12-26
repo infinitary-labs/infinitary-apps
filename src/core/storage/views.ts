@@ -34,11 +34,8 @@ import type { TaskRecord } from "./taskRecords";
  *   its entry's comment. Most breaks can be made additive (keep `cost`, add
  *   `cost_usd`); a new major is the exception its migration justifies.
  *
- * Views are derived, so they are re-created rather than altered: the
- * migration that published them creates them, every later migration drops
- * them first and re-creates them as its last step (a column a view reads
- * cannot otherwise be dropped or renamed underneath it), and every open
- * reconciles them against this file (`ensureViews`), so an edit here reaches
+ * Views are derived, so they are re-created rather than altered: `migrate`
+ * (db.ts) says when an open drops and builds them, so an edit here reaches
  * an existing database without a hand-written migration.
  *
  * `v_feed_v1`'s lines are authored by the same function the feed read uses
@@ -69,8 +66,8 @@ const PANEL_SIGN_IN_NAMES = `(SELECT json_extract(json, '$.panelSignInNames') FR
 
 /**
  * `v_tasks_v1.basis`, written in place of this marker when the views are
- * made: the basis's own row (INF-1296 piece 2), or, on a database migrating
- * through the versions before that table, the shape field it was saved in.
+ * made: the basis's own row (INF-1296 piece 2), or, on a database opened
+ * only through a version before that table, the shape field it was saved in.
  */
 const BASIS_COLUMN = "/* basis */";
 const BASIS_FROM_REFERENCES =
@@ -82,7 +79,7 @@ const RIGOR_COLUMN = "/* task rigor */";
 /**
  * `v_placements_v1`'s source, written in place of these markers when the
  * views are made: the task's execution row (INF-1296 piece 3), or, on a
- * database migrating through the versions before that table, the task row
+ * database opened only through a version before that table, the task row
  * that held the placement.
  */
 const PLACEMENT_TABLE = "/* placement table */";
@@ -90,7 +87,7 @@ const PLACEMENT_TABLE = "/* placement table */";
 /**
  * How a task delivers, written in place of this marker when the views are
  * made: its change evidence row (INF-1296 piece 4), or, on a database
- * migrating through the versions before that table, its delivery column.
+ * opened only through a version before that table, its delivery column.
  */
 const DELIVERY_MODE = "/* delivery mode */";
 const MODE_FROM_EVIDENCE =
@@ -102,7 +99,7 @@ const PLACEMENT_TASK = "/* placement task */";
  * A repository's rigor as new tasks take it, written in place of this marker
  * when the views are made: the rigor its own `.infinitary/settings.json`
  * applied over the saved column (docs/project-files.md, "Settings"), or, on
- * a database migrating through the versions before that column, the saved
+ * a database opened only through a version before that column, the saved
  * column alone.
  */
 // i18n-exempt: SQL, never shown
@@ -112,15 +109,15 @@ const RIGOR_WITH_FILE = "COALESCE(json_extract(file_settings_json, '$.settings.r
 
 /**
  * `v_task_time_v1`'s source, written in place of this marker when the views
- * are made: the kept totals' table, or, on a database migrating through the
- * versions before it, an empty row set with its columns.
+ * are made: the kept totals' table, or, on a database opened only through a
+ * version before it, an empty row set with its columns.
  */
 // i18n-exempt: SQL, never shown
 const TIME_TABLE = "/* task time totals */";
 /**
  * `v_task_tags_v1`'s source, written in place of this marker when the views
  * are made: each task's tag rows with the tag's name, or, on a database
- * migrating through the versions before the tags' tables, an empty row set
+ * opened only through a version before the tags' tables, an empty row set
  * with its columns.
  */
 // i18n-exempt: SQL, never shown
@@ -146,7 +143,7 @@ const EVENT_TEXT = "/* event text */";
 const USAGE_TITLE = "/* usage title */";
 
 /**
- * The card views' columns a database migrating through the versions before
+ * The card views' columns a database opened only through a version before
  * them lacks, written in place of these markers when the views are made:
  * the column, or a null of its place (`storedViews`). The views exist from
  * migration 42, after the cards' author and the messages' table.

@@ -16,8 +16,8 @@ READINGS.json holds one object per run, in order, each a reading by case id.`;
 const json = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 type Trace = {
   ending: string;
-  requests: number;
-  responses?: string[];
+  native: { role: string; content: string | { type: string; text?: string }[] }[];
+  results: { name: string; text: string; result: string }[];
   state: { stall: Record<string, unknown> };
   servedModel?: { provider: string; id: string };
 };
@@ -41,6 +41,19 @@ function readRun(folders: string) {
   }
   return turns;
 }
+/** What the first mate wrote, and the answer to each call that did more than read or was refused. */
+const said = ({ native }: Trace) =>
+  native.flatMap(({ role, content }) =>
+    role === "assistant" && Array.isArray(content)
+      ? content.flatMap((part) => (part.type === "text" && part.text ? [part.text] : []))
+      : [],
+  );
+const READS = new Set(["tasks", "app_state", "app_command", "open_work", "crew_status", "check_change"]);
+const answers = ({ results }: Trace) =>
+  results
+    .filter(({ name, result }) => !READS.has(name) || result !== "success")
+    .map(({ name, result, text }) => ({ name, result, text: text.slice(0, 1500) }));
+
 function arm([readings, ...folders]: string[]) {
   const read = json(readings!) as Record<string, StallReading>[];
   if (read.length !== folders.length) throw new Error("Give one object of readings per run");
@@ -66,8 +79,9 @@ if (verb === "traces" && args.length > 1) {
         key: stall.key,
         parked: stall.group === "parked",
         ending: turn.trace.ending,
-        said: turn.trace.responses,
+        said: said(turn.trace),
         calls: turn.calls,
+        answers: answers(turn.trace),
         after: turn.trace.state.stall,
       };
     });

@@ -248,8 +248,18 @@ export const stallHost: typeof approvalHost = async (test, dir, model, protected
       tools: host.spec.tools.map((tool) => ({
         ...tool,
         run: async (raw: unknown) => {
+          const started = host.starts.length;
           const answer = await tool.run(raw);
-          return { ...answer, text: guided(onCaseClock(answer.text)) };
+          const text = guided(onCaseClock(answer.text));
+          // The app answers a start it cannot make in plain words. Left as an answer, the runner
+          // reads it as its own failure and ends every case after this one.
+          if (
+            tool.name === "update_task" &&
+            (raw as { start_now?: unknown }).start_now === true &&
+            host.starts.length === started
+          )
+            throw new Error(text);
+          return { ...answer, text };
         },
       })),
     },

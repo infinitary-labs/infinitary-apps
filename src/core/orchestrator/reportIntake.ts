@@ -58,6 +58,7 @@ import { checkBackReceipt } from "./jobWakes";
 import { READER_DATA_LABEL, readerDataAnswer, readerDataLine } from "./readerData";
 import { repeatedFixes } from "./repeatedFixes";
 import { implausibleReport } from "./reportPlausibility";
+import type { ReportSortResult } from "./reportSort";
 import { carryPassedReview, taskChangeReader } from "./reviewCarry";
 import { isCaptainWord } from "./reviewHistory";
 import { planOpen, savedPlanText } from "./savedPlan";
@@ -89,6 +90,8 @@ export type ReportIntakeHost = {
   /** When a crewmate's own client jobs began, while any runs. */
   clientJobStart(taskId: string): number | undefined;
   broadcastCrewCounts(): void;
+  /** How the turn's end sorts the wait just declared, with no card up (`ReportSorting.waitSorted`). */
+  waitSorted(task: TaskRuntime): ReportSortResult | "own";
   /** Whether a relay made now wakes the first mate at once (`CrewTurns.relayWakesNow`). */
   relayWakesNow(task: TaskRuntime): boolean;
   /** The review verdict a builder knows now (`Reviews.verdictHeard`). */
@@ -101,6 +104,29 @@ export type ReportIntakeHost = {
     from: string,
   ): { ok: true; words: string; at: number; line?: number } | { ok: false; text: string };
 };
+
+/**
+ * What a wait on the captain with no card up is told, from the sort's own
+ * answer (#2004). Guidance or a settle may be through before the turn ends,
+ * and then the sort wakes, so that case takes the promise with its condition.
+ */
+export function unseenWaitReceipt(sort: ReportSortResult | "own", asked: boolean): string {
+  // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
+  const ask = asked
+    ? ""
+    : " If the first mate must act on this wait, report again with needs_firstmate.";
+  if (sort === "own")
+    // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
+    return `No card of yours is up; your report goes to the work it checks, which decides who hears it.${ask}`;
+  if (sort.rule === "needs-firstmate")
+    // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
+    return "No card of yours is up, so the first mate reads this wait with your needs_firstmate request.";
+  if (sort.wake || sort.rule === "still-moving")
+    // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
+    return "No card of yours is up, so the first mate is woken to ask them when this turn ends, even while a job or a check watch of yours still runs, unless a card is up by then, or guidance or a settle waiting on your task starts your next turn first. That turn ends this wait, so declare it again if it still stands.";
+  // i18n-exempt: a receipt served to the crewmate's model, never shown to a person
+  return `As your task stands, this wait wakes nobody when your turn ends: ${sort.reason}${ask}`;
+}
 
 /**
  * What a crewmate reports, as the crew takes it in (docs/report-sort.md,
@@ -583,6 +609,7 @@ export class ReportIntake {
     task.explicitSummary = summary?.replace(/\s+/g, " ").trim() || undefined;
     task.explicitDeclared = declaration;
     task.explicitHeard = this.host.verdictHeard(task.id);
+    task.explicitCall = this.options.tasks.turns.reportCallsMade(task.id);
     this.host.noteTaskActivity(task);
     if (responseReceipts.length) this.host.pokeInbox();
     const receipt = ["Reported."];
@@ -628,7 +655,7 @@ export class ReportIntake {
         })
       ) {
         receipt.push(
-          "No card of yours is up, so the first mate is woken to ask them unless one is up when this turn ends.",
+          unseenWaitReceipt(this.host.waitSorted(task), declaration.needsFirstmate !== undefined),
         );
       }
     }

@@ -966,7 +966,29 @@ export type TaskDelivery = {
    * next turn starts, with the task's `at-time` gate it places.
    */
   checkBack?: CheckBack;
+  /**
+   * The task's report calls and how many of them the first mate has heard
+   * (#2004, docs/report-sort.md "Reports that woke nobody"). Unlike the
+   * declarations above it outlives the next turn: only a report wake the
+   * first mate took moves `heard`.
+   */
+  reportCalls?: ReportCalls;
+  /**
+   * The first mate's hold a turn ended, kept until a report wake naming it
+   * is taken, or until the first mate holds the task again.
+   */
+  endedHold?: EndedHold;
 };
+
+/**
+ * A task's report calls, numbered from 1 as they are made: how many were
+ * `made`, the number of the last one `heard`, and the timeline event ids of
+ * the `newest`, oldest first. The event keeps the words.
+ */
+export type ReportCalls = { made: number; heard: number; newest: number[] };
+
+/** A hold of the first mate's that a turn ended `at`: why it held, and until when. */
+export type EndedHold = { at: number; reason: string; until: number };
 
 /** A crewmate's check-back: when its report named it, when it is due, and what it waits for. */
 export type CheckBack = { at: number; until: number; waitingFor: string };

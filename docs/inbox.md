@@ -332,6 +332,7 @@ Nothing routes on the kept copy: it wakes nobody, closes nothing and is not the 
 
 - **The first mate hears it.**
   The failed turn's wake (`outage-failed`, or `turn-failed` when no guidance rode the turn) names the report's headline, says it did not count, and says the crewmate's next turn names it.
+  The task's next report wake names it again among the calls that woke nobody, unless it carries the same words (`docs/report-sort.md`, "Reports that woke nobody").
 - **The crewmate's next turn names it, once.**
   That turn opens with `keptReportNote` (`src/core/orchestrator/wakes.ts`), after a renewed conversation's reason and before the message: the report is kept but did not count, the crewmate checks what already took effect before it repeats a step, and reports again if the report still stands.
   The honest retry's own message follows word for word.

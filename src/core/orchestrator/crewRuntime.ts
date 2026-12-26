@@ -272,6 +272,8 @@ export type TaskRuntime = {
    * call sets it, and it is read only for a turn that made one, so no turn has to clear it.
    */
   explicitHeard?: number;
+  /** The number of its newest report call (`TaskTurns.reportCallsMade`), read as `explicitHeard` is. */
+  explicitCall?: number;
   /**
    * The relay this turn already woke the first mate for, when its report
    * was made (INF-3926's finding 2): the request, the report it rode, when,

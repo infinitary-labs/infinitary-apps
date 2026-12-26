@@ -143,7 +143,18 @@ export const WAKE_ENVELOPE_VERSION = 1;
  */
 export function wakeIdentity(body: WakeBody, origin: ServedOrigin | null): string {
   if (typeof body === "string") return inboxContentHash(body);
-  return inboxContentHash(canonicalJson({ origin, facts: body.facts }));
+  return inboxContentHash(canonicalJson({ origin, facts: newsOf(body.facts) }));
+}
+
+/**
+ * A report wake's own news, without what it only catches the first mate up
+ * on (#2004): the same report made again must still read as the repeat it
+ * is, or naming the calls before it would send a wake of its own.
+ */
+function newsOf(facts: TypedWake["facts"]): object {
+  if (facts.kind !== "report") return facts;
+  const { reportCall: _call, unheard: _unheard, endedHold: _hold, ...news } = facts;
+  return news;
 }
 
 export function encodeWake(body: WakeBody): string {
@@ -403,6 +414,18 @@ export class InboxStore {
   onEnqueue(listener: (row: InboxRow) => void): () => void {
     this.enqueueListeners.add(listener);
     return () => this.enqueueListeners.delete(listener);
+  }
+
+  private readonly handledListeners = new Set<(rows: readonly InboxRow[]) => void>();
+
+  /**
+   * Observe rows a consuming turn handled (`ack`), once they are gone. A row
+   * acked before any delivery was handed to nobody and is not among them.
+   * A stop between the two leaves the listener untold, never told early.
+   */
+  onHandled(listener: (rows: readonly InboxRow[]) => void): () => void {
+    this.handledListeners.add(listener);
+    return () => this.handledListeners.delete(listener);
   }
 
   /** Invalidation is coalesced after the enclosing synchronous transaction. */
@@ -748,6 +771,12 @@ export class InboxStore {
     this.changed();
     if (ids.length === 0) return;
     const now = this.now();
+    const handled =
+      this.handledListeners.size === 0
+        ? []
+        : ids
+            .map((id) => this.get(id))
+            .filter((row): row is InboxRow => row !== undefined && row.deliveredAt !== null);
     this.transaction(() => {
       for (const id of ids)
         this.db
@@ -770,6 +799,7 @@ export class InboxStore {
         .prepare("DELETE FROM inbox_acks WHERE acked_at < ?")
         .run(now - INBOX_DEDUPE_WINDOW_MS);
     });
+    if (handled.length > 0) for (const listener of this.handledListeners) listener(handled);
   }
 
   /**

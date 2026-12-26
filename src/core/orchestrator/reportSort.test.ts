@@ -728,11 +728,34 @@ describe("sortReport", () => {
     );
   });
 
-  it("a crewmate still moving is its own turn even while the gate holds it", () => {
-    expect(sortReport(facts({ captainGateOwed: true, jobsRunning: true })).rule).toBe(
-      "still-moving",
-    );
+  // Issue #2004: a check watch ran for hours over a wait nobody had put to the
+  // captain. None of these witnesses puts the owed card up.
+  it.each([
+    "jobsRunning",
+    "checksWatched",
+    "timedWait",
+    "mergeInLine",
+    "accountHeld",
+    "outOfReach",
+    "waitsOnUnderway",
+  ] as const)("an owed card wakes the first mate while %s still moves (#2004)", (moving) => {
+    expect(sortReport(facts({ [moving]: true })).wake).toBe(false);
+    expect(sortReport(facts({ captainGateOwed: true, [moving]: true }))).toMatchObject({
+      rule: "captain-gate",
+      verdict: "captain",
+      wake: true,
+    });
   });
+
+  // Issue #2004: the crewmate's next turn ends the wait it declared.
+  it.each(["deliverable", "pendingSettle"] as const)(
+    "an owed card stays its crewmate's turn while %s starts it again (#2004)",
+    (starts) => {
+      expect(
+        sortReport(facts({ captainGateOwed: true, checksWatched: true, [starts]: true })),
+      ).toMatchObject({ rule: "still-moving", wake: false });
+    },
+  );
 
   it("a declared wait says so on the record, not that a card is up", () => {
     expect(sortReport(facts({ decisionCardOpen: true, captainWait: true })).reason).toContain(

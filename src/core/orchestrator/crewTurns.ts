@@ -59,6 +59,7 @@ import {
 } from "./promptContext";
 import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
+import type { ReportSortResult } from "./reportSort";
 import { ReportSorting } from "./reportSorting";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
@@ -677,6 +678,10 @@ export class CrewTurns {
     return receipt;
   }
 
+  waitSorted(task: TaskRuntime): ReportSortResult | "own" {
+    return this.sorting.waitSorted(task);
+  }
+
   relayWakesNow(task: TaskRuntime): boolean {
     return this.sorting.relayWakesNow(task);
   }
@@ -1248,6 +1253,7 @@ export class CrewTurns {
       this.core.facts.isPersonalTask(task.id) &&
       this.core.options.tasks.get(task.id)?.shape?.ongoing === true &&
       !declared?.needsFirstmate &&
+      !declared?.wait &&
       declared?.finished !== true
     ) {
       void commitLiveTurn(this.core, task, report || "ongoing work turn", personal);
@@ -1256,7 +1262,14 @@ export class CrewTurns {
     // Closing words are written now, after every steer the turn read; the rows it left unread are
     // back on the lane, and no later turn has taken them yet.
     const heard = closingText ? this.core.reviews.verdictHeard(task.id) : task.explicitHeard;
-    const acts = { filed, withdrawn, relayed, closingText, heard };
+    const acts = {
+      filed,
+      withdrawn,
+      relayed,
+      closingText,
+      heard,
+      ...(closingText || task.explicitCall === undefined ? {} : { call: task.explicitCall }),
+    };
     const saved =
       report &&
       !turnError &&

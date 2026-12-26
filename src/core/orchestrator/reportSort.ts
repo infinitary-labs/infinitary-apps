@@ -55,7 +55,7 @@ import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
  *     may post an FYI and keep working), so only a card with actions
  *     counts - or a wait on the captain its crewmate declared in a report,
  *     which places the task's captain gate (FI3-435), while a card of the
- *     task is on his screen. A declared wait with none is step 4's: the
+ *     task is on his screen. A declared wait with none is step 2c's: the
  *     Firstmate owes the card (INF-11). Work its crewmate declared finished
  *     while a card of its own is still up holds the turn too (INF-731):
  *     the card or saved answer still owns its explicit ending. Putting it
@@ -76,15 +76,18 @@ import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
  *     it declared no shape (INF-799 piece 2, docs/programs.md): the
  *     PROGRAM's turn. No wake; the runner reads the answer and closes the
  *     part. The runner's own typed fact, never a reading of the words.
+ *  2c. The task is held for the captain by its gate and no card is up (a
+ *     wait its crewmate declared with nothing on his screen to answer): the
+ *     FIRSTMATE's turn, which owes that card. Wake, whatever job, check
+ *     watch, timer or other work still moves (#2004): none of them puts the
+ *     card up. Only guidance a turn would serve and a captured settle keep
+ *     it at step 3: either starts the crewmate's next turn, which ends the
+ *     wait it declared.
  *  3. The crewmate is provably still moving - a job running inside its
  *     bound, guidance a turn would serve inside its bound, a captured settle, a
  *     timed wait on its gate, or a wait on work underway (FI3-250) whose
  *     close the sweep turns into its steer: the CREWMATE's turn. No wake;
  *     its next report runs this rule again.
- *  4. The task is held for the captain by its gate and no card is up (a
- *     wait its crewmate declared with nothing on his screen to answer): the
- *     FIRSTMATE's turn, which owes that card. Wake. Never the crewmate's -
- *     it cannot act.
  *  4r. The turn left a typed work stall or read-only recovery findings
  *     (INF-1550), and no witness above owns the wait: the FIRSTMATE's
  *     turn, which takes the next consent-free way. Wake. A check-back
@@ -610,6 +613,17 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
       reason: "a program's part reported the answer its program waits for; the program reads it.",
     };
   }
+  // Before the moving witnesses: a job, a check watch or a timer can run for
+  // hours, and none of them puts the owed card up. Guidance and a settle start
+  // the crewmate's next turn, which ends the declared wait, so they come first.
+  if (facts.captainGateOwed && !facts.deliverable && !facts.pendingSettle) {
+    return {
+      rule: "captain-gate",
+      verdict: "captain",
+      wake: true,
+      reason: "the task is held for the captain and no card is up; the first mate owes the card.",
+    };
+  }
   if (stillMoving(facts)) {
     return {
       rule: "still-moving",
@@ -628,14 +642,6 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
                 : facts.waitsOnUnderway
                   ? "it waits on work underway; the crewmate's turn continues when that work closes."
                   : "a timed wait holds this task; the crewmate's turn continues when it ends.",
-    };
-  }
-  if (facts.captainGateOwed) {
-    return {
-      rule: "captain-gate",
-      verdict: "captain",
-      wake: true,
-      reason: "the task is held for the captain and no card is up; the first mate owes the card.",
     };
   }
   // A cut-off holds only the crewmate's own turn: a card the Firstmate owes
@@ -760,6 +766,9 @@ export function workStillRuns(
  *  - `owed`: held for the captain with no card up - the Firstmate's turn,
  *    so the ladder's wakes and its card apply and its nudge never does.
  *    Before a cut-off on its account, which holds only the crewmate's turn.
+ *    The one place the order differs from the sort: a report owing a card
+ *    wakes past a moving witness (row 2c), while the ladder still reads
+ *    `moving` first, since that report's wake already asked for the card.
  *  - `nobody`: the ladder climbs from its nudge.
  *
  * A started task in the backlog (INF-2062) is the captain's before

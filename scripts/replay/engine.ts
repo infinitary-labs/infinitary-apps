@@ -1213,7 +1213,7 @@ class Replay {
     const pending: PendingApproval[] = [];
     for (const fact of facts) {
       const choice =
-        fact?.kind === "answer-closed"
+        fact?.kind === "answer-closed" || fact?.kind === "answer-chosen"
           ? { card: fact.handoff.card.id, id: fact.handoff.choice.id, task: fact.handoff.task.id }
           : fact?.kind === "card-choice" && fact.card.id
             ? { card: fact.card.id, id: fact.choice.id, task: fact.card.taskId ?? null }

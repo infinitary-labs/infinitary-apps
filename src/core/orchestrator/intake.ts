@@ -55,6 +55,7 @@ import {
   renderIntentBrief,
   type SpawnIntent,
 } from "./intentBrief";
+import { dropHeldByCard } from "./keepsOpen";
 import type { Reviews } from "./reviews";
 import type { SettleOwners } from "./settleOwners";
 import { describeStatus } from "./settleService";
@@ -1366,6 +1367,8 @@ export class TaskIntake {
       replacedBy?: string;
       /** Who drops it: the crewmate that started a program stops its own. */
       actor?: "firstmate" | "crewmate";
+      /** The first mate's own call, which a card still asking the captain holds (`dropHeldByCard`). */
+      own?: true;
     },
   ): string {
     const actor = input.actor ?? "firstmate";
@@ -1378,6 +1381,10 @@ export class TaskIntake {
       return record.status === "active"
         ? this.startedDropRefusal(record, handle)
         : `${handle} is already ${describeStatus(record)}.`;
+    const asking = input.own
+      ? dropHeldByCard(this.host.cards.snapshot(), record, input.confirm)
+      : undefined;
+    if (asking) return asking;
     const started = this.options.tasks.graph
       .descendants(record.id)
       .filter((child) => child.status === "active");

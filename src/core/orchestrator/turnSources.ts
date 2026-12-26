@@ -220,8 +220,8 @@ export function heldReadOf(
     return { source: { kind: "act", words: row.text ?? "" }, turnOrigin, name };
   }
   // A row the captain did not send is never their click, though it carries a
-  // card's choice for filing: an answer-closed wake, the app's own pick among
-  // them, is a notice.
+  // card's choice for filing: an answer-closed or answer-chosen wake, the
+  // app's own pick among them, is a notice.
   if (row.origin === "scheduled")
     return {
       source: {

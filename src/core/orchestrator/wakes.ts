@@ -905,7 +905,8 @@ export function rowAttachments(rows: readonly InboxRow[]): AttachmentRef[] {
     // crewmate's steer keeps its copies on the `attachments-kept` wrapper above.
     if (facts?.kind === "card-choice" && facts.to === "firstmate")
       return ridingAndMore(facts.choice.carried?.pictures ?? []).riding;
-    if (facts?.kind === "answer-closed") return ridingAndMore(facts.carried?.pictures ?? []).riding;
+    if (facts?.kind === "answer-closed" || facts?.kind === "answer-chosen")
+      return ridingAndMore(facts.carried?.pictures ?? []).riding;
     return [];
   });
 }

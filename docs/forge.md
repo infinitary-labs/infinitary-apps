@@ -1586,11 +1586,24 @@ The project setting decides when no direction answers within 20 seconds, and exp
 The app checks the offered version and any approving direction again before sending a merge; its own approval never counts as a click or passes a hold.
 A repair at a new commit needs a new offer even when the project setting decided the previous one.
 A task may have several merge cards up at once, one per pull request.
-A merge card names one change, and the host writes on it whether its click closes the task (`mergeClosesLine`, `src/shared/cards.ts`): "Merging closes this task" for `after: close`, "The task continues after this merge" for `after: continue`, and for `after: close` too while a question or another pull request on the task is open.
+A merge card names one change,
+and the host writes on it whether its click closes the task (`mergeClosesLine`,
+`src/shared/cards.ts`):
+"Merging closes this task" for `after: close`,
+"The task continues after this merge" for `after: continue`,
+and for `after: close` too while a question,
+an app approval that would send or change something,
+or another pull request on the task is open.
 A continuing merge, on the task's own branch or any other, keeps the task and its working copy and wakes the crewmate once.
 A closing merge goes through the same gates and closes the task as merged.
 The captain's words on INF-2525: "if they both got raised, then we should make sure the merge card doesn't close the task directly".
-So every merged close shares one rule: a task closes as merged once its finishing change merged and nothing else on it is open - an open question of its crewmate's or the first mate's (`keepsTaskOpen`, `src/shared/cards.ts`), another of its pull requests that is open or could not be read, or a kept approval of another of its pull requests that has not run yet (`SettleService.stillOpen`).
+So every merged close shares one rule:
+a task closes as merged once its finishing change merged and nothing else on it is open - an open question of its crewmate's or the first mate's,
+the app's approval card while a row waiting on it would send or change something (`cardKeepingOpen`,
+`src/core/orchestrator/keepsOpen.ts`,
+the rule an answer task's close reads too),
+another of its pull requests that is open or could not be read,
+or a kept approval of another of its pull requests that has not run yet (`SettleService.stillOpen`).
 A reviewed pull request's merge that declared it closes the task passes the task's own close rules too: its crewmate still working, a part it did not leave planned, or a task it waits on keeps it open (`SettleService.closeHeld`).
 With one open, the captain's Merge click, the first mate's merge and a kept approval merge without closing the task: the change is recorded as merged, the task, its working copy and its cards stay, and its crewmate hears the merge once with what is still open.
 The first mate's close of a change already merged refuses while one is open, and the watch on outside merges wakes the crewmate instead of closing.

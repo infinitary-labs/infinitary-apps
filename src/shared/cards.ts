@@ -431,10 +431,11 @@ export function isRoutineMergeCard(card: Pick<Card, "author" | "actions">): bool
 }
 
 /**
- * A card that keeps its task open past a merge (INF-2525): an open
- * question of its crewmate's or the first mate's - any card with actions
- * but a merge card, whose pull request the task's changes answer for. The
- * app's own cards never do.
+ * An open question of a task's crewmate or the first mate, which keeps the
+ * task open past a merge (INF-2525) and past an answer on another card: any
+ * card with actions but a merge card, whose pull request the task's changes
+ * answer for. The app's own approval cards are read from the asks they list
+ * (`cardKeepingOpen`, `src/core/orchestrator/keepsOpen.ts`).
  */
 export function keepsTaskOpen(card: Pick<Card, "author" | "actions">): boolean {
   return (

@@ -83,6 +83,7 @@ export type FirstmateWakeKind =
   | "task-failed"
   | "settled"
   | "answer-closed"
+  | "answer-chosen"
   | "guidance-set-aside"
   | "quiet"
   | "long-turn"

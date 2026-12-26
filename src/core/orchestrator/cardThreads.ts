@@ -40,6 +40,7 @@ import { decidedCardWidth } from "../pi/cardWidth";
 import type { EmittedCardInput } from "../session/tools";
 import { TaskService } from "../tasks/taskService";
 import { cardConsents } from "./automaticChoice";
+import { stillAsksWords } from "./captainWakes";
 import { buildEmittedCard, cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
 import { cardMutationText, heldLineWords, lineWriterWords } from "./cardMutationText";
 import { resolveRevisionTargets, revisionLinks } from "./cardNavigation";
@@ -53,6 +54,7 @@ import {
 import type { CardAuthorRef, CardServiceHost, CardStack } from "./cardStackTypes";
 import { FIRSTMATE_DOWN_CARD_IDS } from "./hostCards";
 import { waitingCardWords } from "./idleWakes";
+import { type AnswerClose, stillAskingOf } from "./keepsOpen";
 import { checkPutOffUntil, putOffCheckHostOf } from "./putOffChecks";
 import type { PutOffs } from "./putOffs";
 import {
@@ -344,6 +346,10 @@ export class CardThreads {
         : "its choices are gone and it left the stack";
       // i18n-exempt: the crewmate's tool answer, served only to a model
       const settled = `${replied} It answers the captain's message ${mutation.answered} and settles the card: ${left}; their message is kept as its answer.`;
+      const waiting = stillAskingOf(closed);
+      // i18n-exempt: the crewmate's tool answer, served only to a model
+      if (waiting)
+        return `${settled} The first mate hears their words and your line. ${stillAsksWords(waiting)}`;
       if (closed) {
         // i18n-exempt: the crewmate's tool answer, served only to a model
         return `${settled} Your task closes as answered, and the first mate hears their words and your line. End your turn.`;
@@ -360,6 +366,8 @@ export class CardThreads {
         ? "the card is read, and since the captain had seen it, it stays on their screen marked ended until they close it,"
         : "the card left the stack as read";
       const signed = `${replied} It answers the captain's message ${mutation.answered} and signs the answer off: ${left}`;
+      const waiting = stillAskingOf(closed);
+      if (waiting) return `${signed}. ${stillAsksWords(waiting)}`;
       return closed
         ? `${signed} and your task closes as answered, so nothing more is owed. End your turn.`
         : `${signed}, but your task stays open; report when your work is done.`;
@@ -385,9 +393,9 @@ export class CardThreads {
    * read and each message it answers takes it as its answer. A crewmate's
    * answer task closes as answered - the same ending as Done on a saved
    * answer. The past card names its author, never a click of the captain's.
-   * Returns whether a task closed.
+   * Returns whether a task closed, or the card it stays open for.
    */
-  private signOff(id: string, by: "crewmate" | "firstmate" = "crewmate"): boolean {
+  private signOff(id: string, by: "crewmate" | "firstmate" = "crewmate"): AnswerClose {
     const card = this.stack.cards.get(id);
     if (!card) return false;
     return this.stack.resolve(
@@ -431,9 +439,13 @@ export class CardThreads {
    * past card and a repeated question read it (`answeredQuestionRefusal`).
    * A crewmate's answer task closes as answered when the card does not
    * continue, as the captain's choice on it would close it. Returns whether
-   * a task closed.
+   * a task closed, or the card it stays open for.
    */
-  private settle(id: string, reason: string, by: "crewmate" | "firstmate" = "crewmate"): boolean {
+  private settle(
+    id: string,
+    reason: string,
+    by: "crewmate" | "firstmate" = "crewmate",
+  ): AnswerClose {
     const card = this.stack.cards.get(id);
     if (!card) return false;
     const asked = this.host.cardStore.newestCaptainMessage(id)?.text ?? "";

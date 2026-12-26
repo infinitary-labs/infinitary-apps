@@ -650,7 +650,7 @@ export function renderPicturesSection(pictures: BriefPictures): string {
  * declares the card it goes on from; the host reads only that declaration.
  */
 const ANSWER_CONTINUES_CARD =
-  "A card whose choice you go on from rather than your answer, such as a consent before you use something sensitive, declares continues on each revision: that choice comes back to you, and the captain's choice on any other card of yours closes this task as answered.";
+  "A card whose choice you go on from rather than your answer, such as a consent before you use something sensitive, declares continues on each revision: that choice comes back to you, and the captain's choice on any other card of yours closes this task as answered, once no other card on it still asks them.";
 
 /**
  * A captain-asked answer marks its note for explicit Done; the corner
@@ -674,8 +674,8 @@ export const ANSWER_MARK_WORDS = answerMarkWords("tools");
  * since contract 4.6 (docs/sequences.md): an answer task like any other.
  * Both shapes say which of its cards closes it (INF-1226): the captain's
  * choice on a card its crewmate declared `continues` comes back to the
- * crewmate, and a choice on any other closes the task answered
- * (`SettleService.closeAnsweredTask`).
+ * crewmate, and a choice on any other closes the task answered once no
+ * other card on it still asks (`DeclaredCloses.closeAnsweredTask`).
  */
 export function renderAnswerShapeSection(internalStep = false, kind?: WorkKind): string {
   const shape = answerShape(internalStep);

@@ -28,7 +28,6 @@ import {
   cardWord,
   firstmateOwnCard,
   isPlayableBody,
-  keepsTaskOpen,
   onStage,
   type PastCard,
 } from "@shared/cards";
@@ -71,6 +70,12 @@ import { costCardId } from "./costLimits";
 import { ENDED_STAYS, EndedCards } from "./endedCards";
 import { HostCardStack } from "./hostCardStack";
 import { withHostAnswerer } from "./hostCards";
+import {
+  type AnswerClose,
+  type CardStillAsking,
+  cardHoldingAnswer,
+  cardKeepingOpen,
+} from "./keepsOpen";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
 import { asksAbout, reviewedTaskOf } from "./reviewCard";
@@ -456,7 +461,8 @@ export class CardService {
    * resolution too), a script action (`script:<id>` on the row, not a captain
    * resolution) or the app's automatic choice (`host:<id>`); a note's Got it
    * or Done goes through `pressNote`. The card leaves the stack before any
-   * work its choice starts; returns whether its answer task closed on it.
+   * work its choice starts; returns whether its answer task closed on it, or
+   * the card that task stays open for.
    * Answers to the body's questions go on the row and the task's
    * `card_resolved` event.
    */
@@ -474,7 +480,7 @@ export class CardService {
       /** The line a card put off by the captain's reply ends on (INF-13176); its resolution is a put-off choice. */
       putOff?: Pick<CardEnded, "line" | "said">;
     },
-  ): boolean {
+  ): AnswerClose {
     // The row and the action it records commit together, before the stack
     // moves: a choice that could not be kept is never shown as made. What
     // the choice grants (`alongside`: a merge approval, FI3-304) commits in
@@ -575,7 +581,7 @@ export class CardService {
   }
 
   /** The captain explicitly receipts a saved answer, not a presentation change. */
-  finishAnswer(taskId: string, submission?: unknown): boolean {
+  finishAnswer(taskId: string, submission?: unknown): AnswerClose {
     const card = this.answerNoteForTask(taskId);
     if (!card) return false;
     if (this.cards.has(card.id)) this.readNote(card, ANSWER_DONE, submission, "answer-done");
@@ -1467,10 +1473,15 @@ export class CardService {
    * its merge (INF-2525): an open question, or another pull request.
    */
   private othersOpen(taskId: string, except: string | undefined): boolean {
-    for (const card of this.cards.values())
-      if (asksAbout(card, taskId, this.host.tasks) && card.id !== except && keepsTaskOpen(card))
-        return true;
-    return this.host.otherChangeOpen?.(taskId) === true;
+    return (
+      cardKeepingOpen(this.cards.values(), taskId, this.host.tasks, except) !== undefined ||
+      this.host.otherChangeOpen?.(taskId) === true
+    );
+  }
+
+  /** The card an answer task would stay open for once `answered` is answered (`cardHoldingAnswer`). */
+  holdingAnswer(taskId: string, answered: string): CardStillAsking | undefined {
+    return cardHoldingAnswer(this.cards.values(), taskId, this.host.tasks, answered);
   }
 
   /** Every exit from the stack, answered or not, so the tasks a shared card listed are released (`ListedTasks`). */

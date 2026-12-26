@@ -856,10 +856,22 @@ A failed task's pull request stays open when it fails; discarding the failed tas
 Open parts stay planned, and a part that started keeps working.
 The captain's own drop, by Drop task or Discard, passes every hold.
 Like Drop task, Discard beside Merge asks once on the card before sending the choice: the task ends without merging and its work stays saved.
-The first mate dropping on its own meets three holds: open parts, which `proceed_with_open` passes; a crewmate still working; and work that is not merged or cannot be read, which `confirm` passes after the captain chose.
+The first mate dropping on its own meets four holds:
+a card on the task that still asks the captain,
+which `confirm` passes after the captain chose the drop and their recorded override passes too (the `decisions` hold its close as done meets,
+`dropHeldByCard` in `src/core/orchestrator/keepsOpen.ts`);
+open parts,
+which `proceed_with_open` passes;
+a crewmate still working;
+and work that is not merged or cannot be read,
+which `confirm` passes after the captain chose.
+The refusal names the asking card; a merge card is left to the hold on unmerged work.
 For an independent review that work is only its own, as the close as done reads it, and the refusal offers no merge, since a review delivers nothing.
 Never-started work has no crewmate, copy or pull request, so its record closes within the click.
-`interrupt_crewmate` cancel, the first mate's own stop of a turn, and `update_task drop` on open work keep their own closes.
+`interrupt_crewmate` cancel,
+the first mate's own stop of a turn,
+and `update_task drop` on open work keep their own closes;
+the first mate's `update_task drop` meets the same hold on a card that still asks.
 
 ## Work carried on by another task
 

@@ -525,12 +525,12 @@ Which outcome fits stays the first mate's judgment; the host keeps the owner, th
 
 ## An answer's closing receipt
 
-Every `answer-closed` receipt carries a `read` naming the exact `tasks` key; only the `next` instruction to use it is conditional.
+Every `answer-closed` and `answer-chosen` receipt carries a `read` naming the exact `tasks` key; only the `next` instruction to use it is conditional.
 That instruction covers any choice that files, starts or saves work by meaning, not by label: Approve and build, Start the next step and Save and defer are examples, not an allowlist.
 The first mate judges what the choice authorizes under HANDOFF.
 Before filing or starting authorized work it reads the saved plan with tasks by key, the standing rule in the core.
 That read names the work already built on the plan (`built_on_by`), merged and dropped work included, and HANDOFF has the first mate reconcile it before filing or starting more (INF-976).
-The answer-closed wake names that read when a choice just closed.
+The answer-closed wake names that read when a choice just closed, and the answer-chosen wake when a choice was made whose task another card keeps open.
 Routine acknowledgements and Abandon need no read.
 The host does not parse action ids or labels into authorization.
 The report may never have reached the first mate while its planner's decision card was open, so the receipt cannot assume an earlier report wake.

@@ -664,6 +664,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         host.asks.attach(record.id, "update_task", undefined, "tie");
         const text = supervisor.intake.dropTask(record.id, {
           reason: input.reason,
+          own: true,
           ...(input.confirm ? { confirm: true } : {}),
           ...(input.replacedBy ? { replacedBy: input.replacedBy } : {}),
         });

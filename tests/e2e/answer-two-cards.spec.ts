@@ -1,0 +1,93 @@
+import { expect, test } from "@playwright/test";
+import type { TaskDetail } from "../../src/shared/tasks";
+import { scratchDir } from "../helpers/scratchDirs";
+import { launchApp } from "./launch";
+import { promptInput } from "./prompt";
+import { providerMessages } from "./providerRequest";
+import {
+  answerTwoCards,
+  PLAN_CARD_TITLE,
+  PLAN_CHOICE,
+  PRIVATE_CARD_TITLE,
+  PRIVATE_CHOICE,
+  TWO_CARDS_MARKER,
+  TWO_CARDS_TITLE,
+} from "./scenarios/answerTwoCards";
+import { showCard, shownCard } from "./stack";
+
+/**
+ * Outside request #1940, as the captain approved it: a task stays open while
+ * another card on it still asks, their choice acts at once, and answering the
+ * last card closes the task. Before it, choosing on the plan closed the task
+ * and took the privacy question, and its button, off the screen.
+ */
+test("choosing on one of an answer task's two cards leaves the other working, and the last choice closes the task", async () => {
+  const own = await launchApp({
+    withMockProvider: true,
+    scenarios: [answerTwoCards],
+    userDataDir: scratchDir("infinitary-answer-two-cards-"),
+  });
+  try {
+    const { page, mockProvider } = own;
+    await promptInput(page).fill(`${TWO_CARDS_MARKER} ${TWO_CARDS_TITLE}`);
+    await promptInput(page).press("Enter");
+    const cards = () => page.evaluate(() => window.infinitary.cards.list());
+    await expect
+      .poll(async () => (await cards()).map((card) => card.title).sort(), { timeout: 30_000 })
+      .toEqual([PRIVATE_CARD_TITLE, PLAN_CARD_TITLE].sort());
+    const asked = (await cards()).find((card) => card.title === PRIVATE_CARD_TITLE);
+    if (!asked?.taskId) throw new Error("the question names no task");
+    const taskId = asked.taskId;
+    const detail = (): Promise<TaskDetail> =>
+      page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
+
+    await showCard(page, PLAN_CARD_TITLE);
+    await page.screenshot({ path: test.info().outputPath("two-cards-1-both-up.png") });
+    await shownCard(page, PLAN_CARD_TITLE).getByRole("button", { name: PLAN_CHOICE.label }).click();
+    await expect
+      .poll(async () => (await cards()).some((card) => card.title === PLAN_CARD_TITLE))
+      .toBe(false);
+    // The choice reached the first mate, so whatever it closes has closed.
+    const served = (seat: "You are a crewmate" | "answer_task_") => {
+      const texts = new Set<string>();
+      for (const body of mockProvider?.requestBodies() ?? []) {
+        if (body.includes("You are a crewmate") !== (seat === "You are a crewmate")) continue;
+        for (const message of providerMessages(body))
+          if (message.role === "user" && message.text.includes(PLAN_CHOICE.label))
+            texts.add(message.text);
+      }
+      return [...texts];
+    };
+    await expect.poll(() => served("answer_task_"), { timeout: 30_000 }).toHaveLength(1);
+    await page.screenshot({ path: test.info().outputPath("two-cards-2-after-first-choice.png") });
+
+    await expect(shownCard(page, PRIVATE_CARD_TITLE)).toBeVisible();
+    expect(await detail()).toMatchObject({ status: "active", closedReason: null });
+    expect(served("answer_task_")[0]).toContain(PRIVATE_CARD_TITLE);
+    await expect.poll(() => served("You are a crewmate"), { timeout: 30_000 }).toHaveLength(1);
+    expect(served("You are a crewmate")[0]).toContain(PRIVATE_CARD_TITLE);
+
+    await shownCard(page, PRIVATE_CARD_TITLE)
+      .getByRole("button", { name: PRIVATE_CHOICE.label })
+      .click();
+    await expect
+      .poll(detail, { timeout: 30_000 })
+      .toMatchObject({ status: "done", closedReason: "answered" });
+    expect(await cards()).toEqual([]);
+    await page.screenshot({ path: test.info().outputPath("two-cards-3-after-last-choice.png") });
+    await test.info().attach("two-cards.json", {
+      body: JSON.stringify(
+        {
+          task: await detail(),
+          firstmate: served("answer_task_"),
+          crewmate: served("You are a crewmate"),
+        },
+        null,
+        2,
+      ),
+      contentType: "application/json",
+    });
+  } finally {
+    await own.close();
+  }
+});

@@ -750,7 +750,8 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       ),
       confirm: Type.Optional(
         Type.Boolean({
-          description: "After the captain chooses, required to drop a parent with open children",
+          description:
+            "After the captain chooses, required to drop a parent with open children or a card still asking",
         }),
       ),
       replaced_by: Type.Optional(

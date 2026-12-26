@@ -445,7 +445,7 @@ export class AskCapture {
 
   /**
    * The kept files and file references of every message the action acts on
-   * (or of the card-choice / answer-closed wake origin when no ask is active),
+   * (or of the card-choice / answer-closed / answer-chosen wake origin when no ask is active),
    * in order, each file once by its digest.
    */
   actionFiles(): MessageFile[] {

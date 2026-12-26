@@ -1,0 +1,309 @@
+import type { DecisionCards } from "@shared/decisionCards";
+import type { BuildRowAsk, ForgeWriteAsk, IntegrationAsk, WebReadAsk } from "@shared/writeAsk";
+import { describe, expect, it, vi } from "vitest";
+import {
+  askedOn,
+  completionBody,
+  endTurn,
+  fakeCrewmate,
+  fakeCrewTimersEachTest,
+  intentOf,
+  setup,
+  tick,
+} from "../../../tests/helpers/crewHarness";
+import { APPROVED, approved } from "../../../tests/helpers/crewHarnessGit";
+
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
+/**
+ * The rule, from the approved plan for outside #1940: a task never closes on
+ * the captain's choice or merge, or on the first mate's own drop, while
+ * another card on it still asks the captain. A crewmate's or first mate's
+ * question asks, and so does the app's approval card when a row waiting on it
+ * would send or change something. A read, a web page or a note asks nothing.
+ *
+ * A bounded check: every kind of waiting card below, beside every way below
+ * of ending the task's other card or the task itself, each run on the real
+ * supervisor.
+ */
+
+fakeCrewTimersEachTest();
+
+type Harness = Pick<ReturnType<typeof setup>, "supervisor" | "tasks" | "specs">;
+
+const QUESTION = {
+  id: "private",
+  title: "Make the repository private?",
+  // Recommends no answer, so the app's automatic choice leaves it waiting.
+  body: `<p>It hides the repository from everyone else.</p>
+<fieldset data-inf-options-only><legend>When</legend>
+<label><input type="radio" name="when" value="now" required> Now</label>
+<label><input type="radio" name="when" value="later" required> After the split</label>
+</fieldset>`,
+  asking: true,
+  actions: [
+    { id: "make-private", label: "Make it private", default: true },
+    { id: "leave", label: "Leave it public" },
+  ],
+};
+
+function integrationAsk(effect: IntegrationAsk["effect"] | undefined): IntegrationAsk {
+  return {
+    id: "ia0000000001",
+    kind: "integration",
+    integration: "mcp-notes",
+    connection: "mcp-notes#1",
+    place: "Notes",
+    action: "note",
+    label: "Use a note",
+    description: "Uses a note.",
+    ...(effect ? { effect } : {}),
+    reason: "The split needs it.",
+    signature: "note",
+    input: JSON.stringify({ text: "x" }),
+    at: 1,
+  } as IntegrationAsk;
+}
+const FORGE_WRITE: ForgeWriteAsk = {
+  id: "fw0000000001",
+  kind: "github",
+  host: "github.com",
+  place: "GitHub",
+  via: "project",
+  method: "POST",
+  path: "repos/octo/meter/issues/152/comments",
+  body: JSON.stringify({ body: "Fixed in the next version." }),
+  at: 1,
+};
+const PAGE: WebReadAsk = {
+  id: "wr0000000001",
+  kind: "web",
+  url: "https://forum.meter.example/t/idle?from=12",
+  place: "forum.meter.example",
+  at: 1,
+};
+const OFFER: BuildRowAsk = {
+  id: "br0000000001",
+  kind: "build",
+  place: "GitHub",
+  issue: 152,
+  issueUrl: "https://github.com/octo/meter/issues/152",
+  start: "reproduce",
+  title: "Reproduce the stuck sync",
+  goal: "The stuck sync is reproduced or ruled out.",
+  why: "The reporter says sync stops after sleep.",
+  at: 1,
+};
+
+const integration = (effect: IntegrationAsk["effect"] | undefined) => (h: Harness, id: string) => {
+  const ask = integrationAsk(effect);
+  h.tasks.delivery.keepWriteAsk(id, ask);
+  h.supervisor.integrationAsks.askIntegration(id, ask);
+};
+const row = (ask: ForgeWriteAsk | WebReadAsk | BuildRowAsk) => (h: Harness, id: string) => {
+  h.tasks.delivery.keepWriteAsk(id, ask);
+  h.supervisor.integrationAsks.askForge(id, ask);
+};
+
+type Waiting = {
+  what: string;
+  asks: boolean;
+  raise: (h: Harness, taskId: string) => unknown;
+};
+const WAITING: readonly Waiting[] = [
+  { what: "a crewmate's question", asks: true, raise: (h) => h.specs[0]?.onCard?.(QUESTION) },
+  {
+    what: "a first mate's question",
+    asks: true,
+    raise: (h, taskId) => h.supervisor.addFirstmateCard({ ...QUESTION, taskId }),
+  },
+  { what: "an approval that changes something", asks: true, raise: integration("changes") },
+  { what: "an approval that sends something", asks: true, raise: integration("sends") },
+  { what: "an approval that names no effect", asks: true, raise: integration(undefined) },
+  { what: "a write where the project lives", asks: true, raise: row(FORGE_WRITE) },
+  { what: "an offer to start work", asks: true, raise: row(OFFER) },
+  { what: "an approval that only reads", asks: false, raise: integration("reads") },
+  { what: "a web page to open", asks: false, raise: row(PAGE) },
+  {
+    what: "a note",
+    asks: false,
+    raise: (h) =>
+      h.specs[0]?.onCard?.({
+        id: "fyi",
+        title: "The split is measured",
+        body: "<p>Two parts.</p>",
+      }),
+  },
+  { what: "nothing", asks: false, raise: () => undefined },
+];
+
+const PLAN = {
+  id: "plan",
+  title: "Split the repository in two",
+  body: "<p>I recommend splitting it.</p>",
+  asking: true,
+  actions: [
+    { id: "approve", label: "Approve and build", default: true },
+    { id: "later", label: "Leave it whole" },
+  ],
+};
+const ANSWER = {
+  id: "plan",
+  title: "How the split went",
+  body: "<p>The split holds.</p>",
+  answering: true,
+};
+
+type Started = Awaited<ReturnType<typeof started>>;
+async function started(
+  waiting: Waiting,
+  given: { answer: boolean; card?: object; decisionCards?: DecisionCards },
+) {
+  const crewmate = fakeCrewmate();
+  const h = setup(crewmate);
+  const { taskId } = await h.supervisor.intake.commission({
+    title: "Split the repository",
+    intent: {
+      ...intentOf("split it and make it private"),
+      ...(given.answer ? { constraints: [{ kind: "read-only" as const }] } : {}),
+    },
+  });
+  await tick();
+  if (given.decisionCards)
+    h.tasks.updateFields(taskId, { policies: { decisionCards: given.decisionCards } }, "firstmate");
+  await waiting.raise(h, taskId);
+  const other = h.supervisor.cards.snapshot().find((card) => card.taskId === taskId)?.id;
+  if (waiting.what !== "nothing" && !other) throw new Error(`${waiting.what} drew no card`);
+  if (given.card) await h.specs[0]?.onCard?.(given.card as never);
+  await endTurn(crewmate, taskId, "The cards are up.");
+  await tick();
+  const cardId = h.supervisor.cards
+    .snapshot()
+    .find((card) => card.taskId === taskId && card.id !== other)?.id as string;
+  return { ...h, crewmate, taskId, cardId };
+}
+
+function answered(h: Started, how: { settles: string } | { signsOff: true }) {
+  h.supervisor.cardActions.replyToCard(h.cardId, "split it, that is all");
+  return h.specs[0]?.onReply?.({
+    cardId: h.cardId,
+    text: "The split is settled.",
+    answersMessage: askedOn(h.supervisor, h.cardId),
+    ...how,
+  });
+}
+
+const settle = async () => {
+  for (let turn = 0; turn < 8; turn++) await tick();
+};
+
+type Way = { how: string; run: (waiting: Waiting) => Promise<string | undefined> };
+const onAnswerTask = (
+  how: string,
+  given: { card: object; decisionCards?: DecisionCards },
+  end: (h: Started) => unknown,
+): Way => ({
+  how,
+  run: async (waiting) => {
+    const h = await started(waiting, { answer: true, ...given });
+    await end(h);
+    await settle();
+    return h.tasks.get(h.taskId)?.status;
+  },
+});
+const drop = (
+  how: string,
+  input: { actor: "firstmate" | "captain"; reason: "discarded" | "cancelled"; confirm?: true },
+): Way => ({
+  how,
+  run: async (waiting) => {
+    const h = await started(waiting, { answer: false });
+    await h.supervisor.settling.drops.drop(h.taskId, input);
+    await settle();
+    return h.tasks.get(h.taskId)?.status;
+  },
+});
+
+/** Each way that an asking card holds, with the state its task reaches when nothing asks. */
+const HELD: readonly { way: Way; closed: "done" | "dropped" }[] = [
+  {
+    way: onAnswerTask("the captain's choice", { card: PLAN }, (h) =>
+      h.supervisor.cardActions.act(h.cardId, "approve"),
+    ),
+    closed: "done",
+  },
+  {
+    way: onAnswerTask(
+      "the app's automatic choice",
+      { card: PLAN, decisionCards: "choose" },
+      () => {},
+    ),
+    closed: "done",
+  },
+  {
+    way: onAnswerTask("Done on the answer", { card: ANSWER }, (h) =>
+      h.supervisor.pressNote(h.cardId),
+    ),
+    closed: "done",
+  },
+  {
+    way: onAnswerTask("a reply that settles the card", { card: PLAN }, (h) =>
+      answered(h, { settles: "split it" }),
+    ),
+    closed: "done",
+  },
+  {
+    way: onAnswerTask("a reply that signs the answer off", { card: ANSWER }, (h) =>
+      answered(h, { signsOff: true }),
+    ),
+    closed: "done",
+  },
+  {
+    way: drop("the first mate's own drop", { actor: "firstmate", reason: "discarded" }),
+    closed: "dropped",
+  },
+];
+
+/** The captain's own word to drop, which no waiting card holds. */
+const NEVER_HELD: readonly Way[] = [
+  drop("the first mate's confirmed drop", {
+    actor: "firstmate",
+    reason: "discarded",
+    confirm: true,
+  }),
+  drop("the captain's drop", { actor: "captain", reason: "cancelled" }),
+];
+
+describe("a task stays open while another card on it still asks the captain", () => {
+  for (const waiting of WAITING) {
+    it(`beside ${waiting.what}, on every answer and drop`, async () => {
+      for (const { way, closed } of HELD)
+        expect(await way.run(waiting), way.how).toBe(waiting.asks ? "active" : closed);
+      for (const way of NEVER_HELD) expect(await way.run(waiting), way.how).toBe("dropped");
+    });
+
+    it(`beside ${waiting.what}, on the captain's merge`, async () => {
+      const h = await approved({ checkWatch: true });
+      await h.supervisor.steer.steerCrewmate(h.taskId, "offer the merge");
+      await waiting.raise(h, h.taskId);
+      await h.specs[0]?.onCard?.({
+        id: h.card.id,
+        requiredActions: [],
+        title: "Ready to merge",
+        body: completionBody("<p>The pull request is ready.</p>"),
+        actions: [{ id: "merge", default: true, effect: { kind: "merge", after: "close" } }],
+      } as never);
+      h.crewmate.finishPrompt();
+      await tick();
+      const card = h
+        .cards()
+        .find((entry) => entry.actions.some((action) => action.effect?.kind === "merge"));
+      h.supervisor.cardActions.act(card?.id as string, "merge");
+      await vi.waitFor(() => expect(h.forge.merges).toEqual([APPROVED]));
+      await settle();
+      expect(h.tasks.get(h.taskId)?.status).toBe(waiting.asks ? "active" : "done");
+    });
+  }
+});

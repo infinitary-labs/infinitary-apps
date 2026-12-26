@@ -602,6 +602,7 @@ export class CrewSupervisor {
       ...(options.mergeReview ? { mergeReview: options.mergeReview } : {}),
       localRepair: (taskId, clash, actor) =>
         this.cardActions.merges.localRepair(taskId, clash, actor),
+      answerDoneHeld: (card, stillAsks) => this.cardActions.tellAnswerDone(card, stillAsks),
       keptStopped: (taskId, wake) => {
         const still = this.options.tasks.get(taskId);
         if (!still || TaskService.isClosed(still)) return;
@@ -1664,7 +1665,10 @@ export class CrewSupervisor {
     }
     // A read that carries words is told in the same turn as the words.
     if (pressed === "got-it") this.cardActions.tellCardClosed(card, undefined, Boolean(words));
-    if (words) this.cardActions.replyWithNotePress(card, words, pressed === "done");
+    // Done closes the answer's task, unless another card keeps its crewmate there.
+    const closesTask =
+      pressed === "done" && !(card.taskId && this.cards.holdingAnswer(card.taskId, card.id));
+    if (words) this.cardActions.replyWithNotePress(card, words, closesTask);
   }
 
   /**

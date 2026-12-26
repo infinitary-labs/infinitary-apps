@@ -43,7 +43,10 @@ The core adds Decline to the card it shows and the saved card never holds it, so
 Decline is drawn quiet, first in the footer to the left of the choices, is reached with Tab, and `cards.decline` presses it from command search.
 When the footer's count, Decline and the choices would not fit one row, the count and Decline stand beside the card's field instead, keeping their keys, while the field keeps 280 px (`useFooterLift`, `src/renderer/src/cards/footerLift.ts`; the design skill's ResponseCard footer).
 Pressing it records the captain's answer "none of these choices" through the choice path under the reserved id `app-decline` (`DECLINE_ACTION_ID` in `src/shared/cardLeave.ts`), and its author gets the one card-choice message (`DECLINE_WORDS`) saying the captain's typed words, if any, say why: settled elsewhere (read that work and go on from it without redoing or undoing it), no longer applies (drop the question), or otherwise go on without these choices.
-On an answer task Decline closes the task as answered, as any choice does, unless the card is marked `continues`.
+On an answer task Decline closes the task as answered,
+as any choice does,
+unless the card is marked `continues` or another card on the task still asks the captain (`docs/task-capture.md`,
+"How a message ends").
 On a card for a step only the captain can do, Decline drops that step's task and closes the card, and the first mate hears it with the steps still waiting on it (`docs/required-actions.md`, "Confirmation and deferral"), moving each waiting step's wait onto the task the captain's words name when they name the task doing the step.
 An available crewmate shows its own findings and decisions on its own card, rather than reporting only for the first mate to relay them.
 A note is never a progress update; routine progress belongs in the quiet feed, and emitting zero cards is correct when nothing needs them.

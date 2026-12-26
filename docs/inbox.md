@@ -608,7 +608,7 @@ The inbox row is the envelope `{v, origin, ref, facts, ways?, text?}`: `origin` 
   except a healthy held queue wait,
   while a merge or land that went through wakes only when it frees open work that only a start begins or filed its story's after-merge steps or raised required actions,
   which it names,
-  and is otherwise its feed line alone) and an answer's close (`answer-closed`);
+  and is otherwise its feed line alone) and an answer's close (`answer-closed`), or the choice alone while another card keeps the task open (`answer-chosen`);
   guidance set aside (`guidance-set-aside`);
   the quiet watchdog (`quiet`,
   `long-turn`,

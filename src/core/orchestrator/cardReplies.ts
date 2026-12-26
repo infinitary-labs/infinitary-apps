@@ -344,9 +344,12 @@ export class CardReplies {
 
   /** Why what a note's press carries cannot follow it, asked before the press closes the note. */
   notePressRefusal(card: Card, press: NotePress): Error | undefined {
-    // Done on a saved answer closes its task, so the first mate takes its words (`pressNote`).
+    // Done on a saved answer closes its task, so the first mate takes its
+    // words (`pressNote`), unless another card keeps the task and its crewmate.
     const done = Boolean(
-      card.taskId && this.core.cards.answerNoteForTask(card.taskId)?.id === card.id,
+      card.taskId &&
+        this.core.cards.answerNoteForTask(card.taskId)?.id === card.id &&
+        !this.core.cards.holdingAnswer(card.taskId, card.id),
     );
     const keptTurnFiles = (press.carried?.attachedFiles ?? []).filter(
       (file) => !isTurnReferencedFile(file),

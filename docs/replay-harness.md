@@ -393,7 +393,13 @@ What a captain's choice authorizes is a judgment the host never makes (`docs/car
 A person reads the captain's ask and the card as offered and files the choice in `tests/fixtures/approval-labels/labels.jsonl` - the recorded card id, the action chosen, `builds: true|false` and a note saying why - the way the plain-language sample is filed.
 A choice with no row is not scored.
 
-When the first mate answers a labelled choice - an `answer-closed` wake for a plan the choice closed, or a `card-choice` on one of its own cards - the engine reads the plan off the wake's typed facts: the task the choice closed, or, on a builder's own card, the `basis` that builder is grounded on.
+When the first mate answers a labelled choice - an `answer-closed` wake for a plan the choice closed,
+an `answer-chosen` wake for one another card keeps open,
+or a `card-choice` on one of its own cards - the engine reads the plan off the wake's typed facts:
+the task the choice closed,
+or,
+on a builder's own card,
+the `basis` that builder is grounded on.
 It counts the builders grounded on that plan that the answering turn started.
 `approval_handoff_share` is the share of labelled choices answered as labelled: exactly one grounded start for a build approval (none is the plan left on request, two a duplicate builder), none for any other choice.
 A labelled choice the recording never answered is unknown and out of the denominator; one that stops reaching the first mate at all turns the row `n/a`, which the gate fails.

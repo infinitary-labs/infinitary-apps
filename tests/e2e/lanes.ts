@@ -52,6 +52,7 @@ export const APPLICATION_SUITES = [
   "allowance-pending-on-connect.spec.ts",
   "answer-delivery.spec.ts",
   "answer-task.spec.ts",
+  "answer-two-cards.spec.ts",
   "app-actions.spec.ts",
   "app-close.spec.ts",
   "automation-actions.spec.ts",

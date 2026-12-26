@@ -21,6 +21,7 @@ import type { WorkspaceService } from "../workspace/workspaceService";
 import type { AskEnding } from "./askEnding";
 import type { CardService } from "./cardService";
 import type { MergeBoundary, MergeGuard, PrOutcome } from "./changeMerge";
+import type { CardStillAsking } from "./keepsOpen";
 import type { MergedStory } from "./mergedStory";
 import type { MergeActor } from "./settleRefusals";
 import type { GuidanceUnfit, TypedWake } from "./wakes";
@@ -245,6 +246,11 @@ export type SettleServiceHost = {
     result: SettleOutcome,
     change?: string,
   ) => void;
+  /**
+   * Done on a saved answer whose task another card keeps open (outside
+   * #1940): its crewmate hears it with the card that still asks.
+   */
+  answerDoneHeld?: (card: Card, stillAsks: CardStillAsking) => void;
   /**
    * A kept merge stopped on something only a new version clears (a conflict,
    * a moved version, a removal from the host's merge queue): the task's own

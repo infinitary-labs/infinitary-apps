@@ -1065,7 +1065,8 @@ export function createCrewTools(delegate: CrewDelegate) {
       ),
       confirm: Type.Optional(
         Type.Boolean({
-          description: "Discard unmerged or uncommitted work, after the captain chose",
+          description:
+            "Discard unmerged or uncommitted work, or a card still asking, after the captain chose",
         }),
       ),
       proceed_with_open: Type.Optional(

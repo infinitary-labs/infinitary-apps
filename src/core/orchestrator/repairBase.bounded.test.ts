@@ -49,6 +49,21 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
+/** The app's git commands since the last declaration began, and the one that fails, if any. */
+const reads = vi.hoisted(() => ({ made: [] as string[], fails: undefined as string | undefined }));
+vi.mock("../workspace/git", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../workspace/git")>();
+  return {
+    ...real,
+    git: async (...call: Parameters<typeof real.git>) => {
+      const read = call[1].join(" ");
+      reads.made.push(read);
+      if (read === reads.fails) throw new Error("git ended before it answered");
+      return real.git(...call);
+    },
+  };
+});
+
 // Integration budget (docs/test-cohorts/repair-base-check.md): 972 declarations in one test.
 vi.setConfig({ testTimeout: 85_000 });
 
@@ -849,6 +864,53 @@ it.each(RIGORS)(
     }
     expect(wrong.slice(0, 5)).toEqual([]);
     expect(cases).toHaveLength(120);
+  },
+);
+
+/** Work under the version that no longer goes in, each found by one of git's reads alone. */
+const FOUND_ONCE: readonly Under[] = [
+  { fate: "dropped since", held: "as the part its record names" },
+  { fate: "dropped since", held: "as the version its repair moved onto" },
+  { fate: "withdrawn since", held: "as a version no record names" },
+].map((found) => ({ ...found, behind: "no task", depth: "right under it" }) as Under);
+
+it.each(RIGORS)(
+  "never moves an approval at the %s rigor onto work that no longer goes in when any one of git's reads fails, in every bounded case",
+  async (rigor) => {
+    const project = host();
+    const { newest } = branches(project);
+    const service = world(project.home, { main: newest });
+    const at = commits(
+      project,
+      FOUND_ONCE.flatMap((_, n) => [
+        { name: `task-${n}-1-first` },
+        { name: `task-${n}-1-approved`, under: `task-${n}-1-first` },
+        { name: `task-${n}-0-first`, under: `task-${n}-1-approved` },
+        { name: `task-${n}-0-approved`, under: `task-${n}-0-first` },
+      ]),
+    );
+    const moved: string[] = [];
+    const failed = new Set<string>();
+    for (const [n, item] of FOUND_ONCE.entries()) {
+      stack(service, n, item, at);
+      own(service.tasks, service.dir, n, rigor);
+      const accepts = async (fails?: string) => {
+        Object.assign(reads, { made: [], fails });
+        return (await declared(service, n, rigor, at(`task-${n}-0-approved`))).covers;
+      };
+      if (await accepts()) moved.push(`${item.held}: no read failed`);
+      for (const read of new Set(reads.made)) {
+        failed.add(read.split(" ")[0] ?? "");
+        if (!(await accepts(read))) continue;
+        moved.push(`${item.held}: ${read}`);
+        // An approval once moved covers this version whatever is declared after.
+        break;
+      }
+    }
+    Object.assign(reads, { made: [], fails: undefined });
+    expect(moved).toEqual([]);
+    // The branch's own tip, each version's range and the nearest of what it holds.
+    expect([...failed]).toEqual(expect.arrayContaining(["fetch", "rev-list", "merge-base"]));
   },
 );
 

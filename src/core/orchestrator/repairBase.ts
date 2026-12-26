@@ -2,7 +2,7 @@ import { batchBaseCarries } from "../batches/line";
 import type { Forge } from "../forge";
 import type { CarefulApproval, MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { git } from "../workspace/git";
-import { stackedOnVersions } from "./baseFollow";
+import { otherVersionsUnder } from "./baseFollow";
 import type { ChangeContext, Located } from "./changeContext";
 import { publicationRepo } from "./publicationRepo";
 import { approvedWhere } from "./stackApproval";
@@ -87,7 +87,7 @@ async function batchGoesInto(
  * whole branch may merge from there, and a task's approval covers its own work
  * alone. Of the versions a version holds, those are the ones of the part its
  * task's record names and the one its approval last moved onto, whatever became
- * of either task, and any other that goes in by itself (`stackedOnVersions`),
+ * of either task, and any other that goes in by itself (`otherVersionsUnder`),
  * since a branch may sit on one no record names. A task this change's own
  * record puts it behind needs no approval yet: the line holds the change until
  * that one merges.
@@ -123,7 +123,7 @@ async function stackGoesInto(
         ...[...named.map(({ head }) => head), ...(moved ? [moved] : [])].filter((head) =>
           holds.has(head),
         ),
-        ...(await stackedOnVersions(tasks, task, dir, version, fork)),
+        ...(await otherVersionsUnder(tasks, { id: task.id, repoId: repo.id }, dir, version, fork)),
       ])
       .filter(({ taskId }) => taskId !== record.id && taskId !== task.id);
     const heads = [...new Set(others.map(({ head }) => head))];

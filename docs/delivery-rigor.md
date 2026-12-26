@@ -947,7 +947,8 @@ A failed batch still needs a repair.
   Under another task's version every other task's work must go in by the same rule (`stackGoesInto`),
   since an approval covers its own task's work alone and the whole branch may merge from there:
   the part that task's record names and the base its approval last moved onto, while the version still holds them and whatever became of them,
-  and any other version that goes in by itself (`stackedOnVersions`), and so on down.
+  and any other version that goes in by itself (`otherVersionsUnder`), and so on down.
+  A git read that fails on the way refuses the repair, and its crewmate declares it again.
   A task the change's own record puts it behind is not asked, nor is the work under its version,
   since the line holds the change until that one merges.
   Work no approval ever covered, or that a dropped task left and no record names, goes in with the approved version above it, as part of what was approved there.

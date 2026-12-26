@@ -305,6 +305,39 @@ describe("computerQuotas", () => {
     ]);
   });
 
+  // The plan for issue #461 names Claude accounts by number, whatever their organization is called.
+  it("keeps the app's own numbered names when an organization's name sits inside them, read and pushed", () => {
+    const co = (computerId: string, accountId: string, left: number): QuotaComputer => ({
+      ...computer(
+        computerId,
+        [claudeAccount(accountId, `${accountId}@example.com`, "Co")],
+        reading({
+          ...claudeRow(accountId, `${accountId}@example.com`, left),
+          detail: "Read for Co",
+        }),
+      ),
+      label: `Co ${computerId}`,
+    });
+    const emit = vi.fn();
+    const quotas = new ComputerQuotas({
+      compose: () =>
+        computerQuotas([
+          { ...co("home", "acct-one", 40), computerId: null },
+          co("mini", "acct-two", 73),
+        ]),
+      ask: () => {},
+      emit,
+    });
+    quotas.changed();
+    const read = quotas.read();
+    expect(emit.mock.calls).toEqual([[read]]);
+    expect(rowsOf(read)).toEqual([
+      ["Computer 1", [["Account 1", 40]]],
+      ["Computer 2", [["Account 2", 73]]],
+    ]);
+    expect(JSON.stringify(read)).not.toMatch(/\bCo\b|@|acct-/);
+  });
+
   // The ask is the subscription's limits: what is paid past them is credits, as a window too.
   it("leaves out the windows paid past the plan, which Claude reports beside the included ones", () => {
     const { windows } = parseClaudeUsage(

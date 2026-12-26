@@ -34,8 +34,9 @@ export type QuotaComputer = {
 /**
  * What a panel or a card reading `quota.computers` is handed (docs/quota.md,
  * "Every computer's allowance"): the home, then each computer that runs
- * work, each row through `panelQuotaSnapshot` as `quota.snapshot`'s is. No
- * computer names its Claude accounts for a panel, so they are named here.
+ * work, each row through `panelQuotaSnapshot` as `quota.snapshot`'s is. The
+ * home numbers every computer's Claude accounts for this read alone, so a
+ * paired computer's can go by another number elsewhere.
  */
 export function computerQuotas(computers: readonly QuotaComputer[]): PanelComputerQuotas {
   // Every Claude account is named in the order it is listed, one with no
@@ -74,10 +75,12 @@ function readingOf(
     quota && {
       ...quota,
       providers: quota.providers.map(({ panelAccountLabel: _said, ...row }) => {
+        // A Claude account's number is the app's own words, which `plain` would
+        // drop for an organization named "Co": it sits inside "Account".
         const name =
           servedProviderOf(row.provider) === CLAUDE_PROVIDER_ID
             ? claude.get(row.accountId ?? "")
-            : row.accountLabel;
+            : plain(row.accountLabel);
         return name === undefined ? row : { ...row, panelAccountLabel: name };
       }),
     },
@@ -119,14 +122,12 @@ function withoutIdentity(computers: readonly QuotaComputer[]): Plain {
 }
 
 function plainRow(row: PanelQuotaProvider, plain: Plain): PanelQuotaProvider {
-  const { accountLabel: _label, plan: _plan, detail: _detail, ...rest } = row;
-  const accountLabel = plain(row.accountLabel);
+  const { plan: _plan, detail: _detail, ...rest } = row;
   const plan = plain(row.plan);
   const detail = plain(row.detail);
   return {
     ...rest,
     label: plain(row.label) ?? row.provider,
-    ...(accountLabel === undefined ? {} : { accountLabel }),
     ...(plan === undefined ? {} : { plan }),
     ...(detail === undefined ? {} : { detail }),
     // What is paid past the plan is no limit of the subscription.
@@ -213,7 +214,8 @@ export function startComputerQuotas({
             quota: homeQuota.quota.latest() ?? null,
           },
         },
-        // Labels are the ones `computers.resources` gives, so a panel reading both can match them.
+        // `computers.resources` gives the same ids and labels, but a label `computerQuotas` numbers
+        // differs there, so a panel reading both matches them by id.
         ...devices.list().flatMap((device) => {
           const view = said.get(device.id);
           if (!view) return [];

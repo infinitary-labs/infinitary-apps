@@ -172,6 +172,8 @@ such as a computer's or an account's name or an allowance reader's sentence or w
 is left out whole when it holds an address,
 or an organization or account id any of the computers lists.
 A computer's label then falls back to "Computer" and its number in the list, a window's label to its id, and its id to its position.
+Names the app itself numbers, such as "Account 2", are never left out, even when an organization's short name sits inside them.
+A panel that also reads `computers.resources` matches the two by `computerId`, since a label can differ.
 Windows paid past the plan (`boundsNothing`) are left out too.
 The home composes again when its own reading, a computer's sign-ins, its reach or its name moves, and pushes only when the value did (`ComputerQuotas`).
 `quota.snapshot` stays the home's own reading alone.

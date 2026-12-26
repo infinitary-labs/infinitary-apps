@@ -209,8 +209,11 @@ declare module "@infinitary/contracts" {
   /**
    * \`quota.computers\`: the home (null) and each paired work computer, with the
    * allowance of the accounts signed in there. An account signed in on two
-   * computers is listed under both and has one allowance: never add them up. A
-   * Claude account has the same name under every computer.
+   * computers is listed under both and has one allowance: never add them up.
+   * Claude accounts are numbered for this read alone. Two computers share a
+   * number only when the app is certain it is one account, so two numbers can
+   * still be one account. A computer whose name says whose it is goes by a
+   * number too, so match \`computers.resources\` by \`computerId\`, never \`label\`.
    */
   export type PanelComputerQuotas = {
     computers: {

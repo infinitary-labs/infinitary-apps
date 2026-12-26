@@ -22,8 +22,8 @@ No match leaves one quiet line, "No matches", at `--text-sm` / `--fg-3`.
 A panel's own commands follow the app's, each panel's under its title: the title as the uppercase tracked micro label (`--text-xs`, weight 500, `--tracking-label`, `--fg-3`) above its rows, never a row itself, and typing the panel's title finds them.
 Open cards follow under a Cards micro label, only after words are typed.
 Each word can match the title, project, task key or author.
-A row has the card title and a `--text-sm` / `--fg-3` line for the project (First mate for its own cards), task key when present, and Shown, New, Put aside or Other project.
-List them in pager order, then put aside newest card first, then held by project focus.
+A row has the card title and a `--text-sm` / `--fg-3` line for the project (First mate for its own cards), task key when present, and Shown, New, Put aside, Other project or Quiet mode; a card held for a moment while the person types says New.
+List them in pager order, then put aside newest card first, then held back by project focus, quiet mode or typing.
 A put-aside card on a view with changes off stays listed with its refusal beneath the context.
 Go to a card opens the same search with only cards, all listed before any words are typed.
 Settings' rows follow the cards under a Settings micro label, only after words are typed.

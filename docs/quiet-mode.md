@@ -45,11 +45,21 @@ Command search lists each waiting card as Quiet mode, where a card the project f
 
 With quiet mode off, a card that arrives while the person types anywhere in the window waits off the stage until they stop (`arrivalsWhileTyping`).
 It is held only where it would come to the front: arriving on an empty stage, or declared to take the stage (`holds_place`, `docs/card-authoring.md`, "Declared continuity").
+A declared card arriving while the person types in the shown card is not held: it waits as new, one page away, as "Declared continuity" says.
 Typing is the window having focus with the caret in a text field of the page,
 such as the main message box or a card's reply field,
 that holds words and took some within the last ten seconds (`TYPING_PAUSE_MS`).
 A card's own frame is left out: the window cannot see its keys, and a card in front already keeps the stage while the person types in it.
 
 The held cards come once typing stops: after a send or an emptied field, when focus leaves the field or the window, or after ten seconds with no words typed.
-They come as cards let back by a hold do: on an empty stage the first comes up, otherwise each waits as new.
+They come as if they arrived then (`releaseTypingHold`):
+on an empty stage the first comes up,
+and a declared card takes the stage,
+unless focus then rests in the shown card's own field,
+where it waits as new.
+A card the person asks for comes at once,
+through the typing hold as through quiet mode:
+a card they point at,
+the cards the quiet marker shows,
+and the cards Put every card aside or bring them back brings back.
 The hold reads the field every quarter second while it holds a card, because a send clears the field from code, which fires no input event.

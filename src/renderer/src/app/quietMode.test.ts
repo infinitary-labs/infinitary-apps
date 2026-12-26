@@ -29,7 +29,7 @@ vi.mock("./projectFocus", async (importOriginal) => {
  * from focus and input events, which a unit test has no page for; its own
  * reading is the typing-hold journey's (tests/e2e/quiet-mode.spec.ts).
  */
-const typing = vi.hoisted(() => ({ now: false, watched: 0 }));
+const typing = vi.hoisted(() => ({ now: false, inShownCard: false, watched: 0 }));
 vi.mock("./typingHold", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./typingHold")>()),
   typingInWindow: () => typing.now,
@@ -37,6 +37,8 @@ vi.mock("./typingHold", async (importOriginal) => ({
     typing.watched += 1;
   },
 }));
+/** Whether that typing is in the shown card's own field, which `typingInCard.ts` reads from focus. */
+vi.mock("./typingInCard", () => ({ typingInShownCard: () => typing.inShownCard }));
 
 const ready = (id: string, overrides: Partial<Card> = {}) =>
   card({ id, status: "ready", actions: DECIDE, body: id, ...overrides });
@@ -56,8 +58,10 @@ const reset = () => {
     ["web-1", "repo-web"],
   ]);
   typing.now = false;
+  typing.inShownCard = false;
   typing.watched = 0;
   takeCharacterNotice();
+  vi.unstubAllGlobals();
   resetShell();
 };
 beforeEach(reset);
@@ -163,7 +167,7 @@ describe("a card that would take the stage waits while the person types (docs/qu
     expect(state().typingHeldCardIds).toEqual([]);
   });
 
-  it("holds a declared continuity card behind the shown one, lets an ordinary card land behind, and the held card waits as new", () => {
+  it("holds a declared continuity card behind the shown one, lets an ordinary card land behind, and brings the held card to the front once typing stops", () => {
     state().applyCards([ready("shown")]);
     typing.now = true;
     const continuity = ready("continuity", { holdsPlace: true });
@@ -175,8 +179,102 @@ describe("a card that would take the stage waits while the person types (docs/qu
     typing.now = false;
     state().releaseTypingHold();
     expect(stackIds()).toEqual(["shown", "continuity", "ordinary"]);
+    expect(shownId()).toBe("continuity");
+    expect(state().unreadCardIds).toEqual(["ordinary"]);
+  });
+
+  // docs/card-authoring.md, "Declared continuity": a declared card arriving
+  // while the person types in the shown card waits as new, one page away.
+  it("lets a declared card arriving while the person types in the shown card wait as new, and leaves it there once typing stops", () => {
+    state().applyCards([ready("shown")]);
+    typing.now = true;
+    typing.inShownCard = true;
+    const continuity = ready("continuity", { holdsPlace: true });
+    state().applyCards([ready("shown"), continuity]);
+    expect(stackIds()).toEqual(["shown", "continuity"]);
+    expect(state().typingHeldCardIds).toEqual([]);
+
+    typing.now = false;
+    typing.inShownCard = false;
+    state().releaseTypingHold();
     expect(shownId()).toBe("shown");
-    expect(state().unreadCardIds).toEqual(["ordinary", "continuity"]);
+    expect(state().unreadCardIds).toEqual(["continuity"]);
+  });
+
+  it("leaves a declared card held while typing elsewhere waiting as new when typing stops with focus in the shown card", () => {
+    state().applyCards([ready("shown")]);
+    typing.now = true;
+    const continuity = ready("continuity", { holdsPlace: true });
+    state().applyCards([ready("shown"), continuity]);
+    expect(state().typingHeldCardIds).toEqual(["continuity"]);
+
+    typing.now = false;
+    typing.inShownCard = true;
+    state().releaseTypingHold();
+    expect(stackIds()).toEqual(["shown", "continuity"]);
+    expect(shownId()).toBe("shown");
+    expect(state().unreadCardIds).toEqual(["continuity"]);
+  });
+
+  it("brings the cards put aside back at once when the person asks while typing", async () => {
+    let owned: Card[] = [ready("first", { minimized: true }), ready("second", { minimized: true })];
+    const minimize = vi.fn(async (id: string) => {
+      owned = owned.map((item) => (item.id === id ? { ...item, minimized: undefined } : item));
+      state().applyCards(owned);
+      return { ok: true as const };
+    });
+    vi.stubGlobal("window", { infinitary: { cards: { minimize, list: async () => owned } } });
+    state().applyCards(owned);
+    expect(stackIds()).toEqual([]);
+
+    typing.now = true;
+    state().bringBackEveryCard();
+    await vi.waitFor(() => expect(stackIds()).toEqual(["first", "second"]));
+    expect(state().typingHeldCardIds).toEqual([]);
+    expect(shownId()).toBe("first");
+  });
+
+  it("leaves a held card the person let through by showing quiet mode's cards where it is once typing stops", () => {
+    state().applyCards([]);
+    typing.now = true;
+    state().applyCards([ready("arrival")]);
+    expect(state().typingHeldCardIds).toEqual(["arrival"]);
+    quiet(true);
+    state().showQuietCards();
+    state().applyCards([ready("arrival"), ready("later")]);
+    expect(state().focusCard("later")).toBe(true);
+    quiet(false);
+    expect(stackIds()).toEqual(["arrival", "later"]);
+    expect(shownId()).toBe("later");
+
+    typing.now = false;
+    state().releaseTypingHold();
+    expect(stackIds()).toEqual(["arrival", "later"]);
+    expect(shownId()).toBe("later");
+    expect(state().typingHeldCardIds).toEqual([]);
+  });
+
+  it("keeps a held card the person brought back after another window put it aside on the stack once quiet mode turns on and off", async () => {
+    let owned: Card[] = [];
+    const minimize = vi.fn(async (id: string) => {
+      owned = owned.map((item) => (item.id === id ? { ...item, minimized: undefined } : item));
+      state().applyCards(owned);
+      return { ok: true as const };
+    });
+    vi.stubGlobal("window", { infinitary: { cards: { minimize, list: async () => owned } } });
+    state().applyCards(owned);
+    typing.now = true;
+    owned = [ready("arrival")];
+    state().applyCards(owned);
+    expect(state().typingHeldCardIds).toEqual(["arrival"]);
+    owned = [ready("arrival", { minimized: true })];
+    state().applyCards(owned);
+
+    state().bringBackEveryCard();
+    await vi.waitFor(() => expect(stackIds()).toEqual(["arrival"]));
+    quiet(true);
+    quiet(false);
+    expect(stackIds()).toEqual(["arrival"]);
   });
 
   it("lets a held card the person points at come at once", () => {
@@ -205,14 +303,17 @@ describe("a card that would take the stage waits while the person types (docs/qu
  *
  * 1. While quiet mode is on, every card on the stack is one the person
  *    brought there since quiet mode last turned on, by pointing at it or
- *    asking for the waiting cards; turning it off brings back every card it
- *    held.
- * 2. With quiet mode off, while the person types, an arriving card never
- *    changes which card is shown, and once typing stops every card the typing
- *    held is back on the stack.
+ *    asking for the waiting cards; turning it off takes no card off the
+ *    stack and brings back every card it held.
+ * 2. With quiet mode off, while the person types, an arriving card they did
+ *    not ask for never changes which card is shown; once typing stops, every
+ *    open card is on the stack, and a card that would have come to the front
+ *    as it arrived comes then: a declared one takes the stage, and on an
+ *    empty stage one of the held cards comes up.
  *
- * Every sequence of up to `DEPTH` events from `EVENTS` runs on the real store
- * from each of `STARTS`, three cards in play, one declared to take the stage.
+ * Every sequence of up to `DEPTH` events from `EVENTS` runs on the real store after
+ * each of `STARTS`, three cards in play, one declared to take the stage.
+ * The person types outside the shown card throughout.
  */
 describe("quiet mode and the typing hold over every order of events (bounded check)", () => {
   const DEPTH = 4;
@@ -237,37 +338,72 @@ describe("quiet mode and the typing hold over every order of events (bounded che
   ];
   const describeEvent = (event: Event) =>
     "id" in event ? `${event.kind} ${event.id}` : event.kind;
-  /** An empty stage, and one card already shown, so each sequence reaches one event further. */
-  const STARTS: Id[][] = [[], ["a"]];
+  /**
+   * The events each sequence follows, checked as it is: none, one card
+   * shown, one held as it arrived on an empty stage while the person types,
+   * and a declared card held behind a shown one, so the sequences reach
+   * further where the typing hold has something to hold.
+   */
+  const STARTS: Event[][] = [
+    [],
+    [{ kind: "arrive", id: "a" }],
+    [{ kind: "typing" }, { kind: "arrive", id: "a" }],
+    [{ kind: "arrive", id: "a" }, { kind: "typing" }, { kind: "arrive", id: "c" }],
+  ];
 
-  /** Runs one sequence, returning what broke a rule, if anything did. */
-  function run(start: Id[], sequence: Event[]): string | undefined {
+  /** Runs one sequence after its start, returning what broke a rule, if anything did. */
+  function run(start: Event[], following: Event[]): string | undefined {
     reset();
-    let open: Id[] = [...start];
-    state().applyCards(open.map((id) => CARDS[id]));
+    const sequence = [...start, ...following];
+    let open: Id[] = [];
+    state().applyCards([]);
+    // Cards the person brought onto the stack since quiet mode last turned on.
     let brought = new Set<string>();
+    // Cards the person asked for while held, since quiet mode last turned on or off.
+    let asked = new Set<string>();
+    // Cards that arrived while the person typed where they would have come to the front.
+    let pending: Id[] = [];
     for (const [step, event] of sequence.entries()) {
       const shownBefore = shownId();
+      const stackBefore = stackIds();
       const typingBefore = typing.now;
       const quietBefore = state().quietMode;
       switch (event.kind) {
         case "arrive":
+          if (
+            !open.includes(event.id) &&
+            typing.now &&
+            !state().quietMode &&
+            !asked.has(event.id) &&
+            (stackBefore.length === 0 || CARDS[event.id].holdsPlace === true)
+          )
+            pending = [...pending, event.id];
           if (!open.includes(event.id)) open = [...open, event.id];
           state().applyCards(open.map((id) => CARDS[id]));
           break;
         case "leave":
           open = open.filter((id) => id !== event.id);
+          pending = pending.filter((id) => id !== event.id);
           state().applyCards(open.map((id) => CARDS[id]));
           break;
         case "point":
-          if (state().focusCard(event.id) && state().quietMode) brought.add(event.id);
+          if (state().focusCard(event.id)) {
+            if (state().quietMode) brought.add(event.id);
+            if (!stackBefore.includes(event.id)) asked.add(event.id);
+            pending = pending.filter((id) => id !== event.id);
+          }
           break;
         case "quiet":
           brought = new Set();
+          asked = new Set();
           quiet(!state().quietMode);
           break;
         case "show":
-          for (const card of quietWaitingCards(state())) brought.add(card.id);
+          for (const card of quietWaitingCards(state())) {
+            brought.add(card.id);
+            asked.add(card.id);
+            pending = pending.filter((id) => id !== card.id);
+          }
           state().showQuietCards();
           break;
         case "typing":
@@ -278,7 +414,7 @@ describe("quiet mode and the typing hold over every order of events (bounded che
           state().nextCard();
           break;
       }
-      const where = `from [${start.join(", ")}] after ${sequence
+      const where = `after ${sequence
         .slice(0, step + 1)
         .map(describeEvent)
         .join(", ")}`;
@@ -291,20 +427,36 @@ describe("quiet mode and the typing hold over every order of events (bounded che
       const back = new Set([...stack, ...state().typingHeldCardIds]);
       if (event.kind === "quiet" && !quietNow && open.some((id) => !back.has(id)))
         return `${where}: turning quiet mode off left ${open.filter((id) => !back.has(id)).join(", ")} held`;
-      if (event.kind === "arrive" && typingBefore && !quietBefore && shownId() !== shownBefore)
-        return `${where}: an arrival while typing showed ${shownId()} in place of ${shownBefore}`;
+      if (event.kind === "quiet" && !quietNow && stackBefore.some((id) => !stack.includes(id)))
+        return `${where}: turning quiet mode off took ${stackBefore.filter((id) => !stack.includes(id)).join(", ")} off the stack`;
       if (
-        event.kind === "typing" &&
-        !typing.now &&
-        !quietNow &&
-        open.some((id) => !stack.includes(id))
+        event.kind === "arrive" &&
+        typingBefore &&
+        !quietBefore &&
+        !asked.has(event.id) &&
+        shownId() !== shownBefore
       )
-        return `${where}: typing stopped and ${open.filter((id) => !stack.includes(id)).join(", ")} stayed held`;
+        return `${where}: an arrival while typing showed ${shownId()} in place of ${shownBefore}`;
+      if (event.kind === "typing" && !typing.now) {
+        const due = pending.filter((id) => open.includes(id));
+        pending = [];
+        if (!quietNow) {
+          if (open.some((id) => !stack.includes(id)))
+            return `${where}: typing stopped and ${open.filter((id) => !stack.includes(id)).join(", ")} stayed held`;
+          const declared = due.find((id) => CARDS[id].holdsPlace === true);
+          if (declared !== undefined && shownId() !== declared)
+            return `${where}: typing stopped and ${declared} stayed behind ${shownId()}`;
+          if (due.length > 0 && stackBefore.length === 0 && !due.includes(shownId() as Id))
+            return `${where}: typing stopped on an empty stage and ${shownId()} came up in place of ${due.join(" or ")}`;
+        }
+      }
     }
     return undefined;
   }
 
-  it(`holds for every sequence of up to ${DEPTH} events from each start`, () => {
+  it(`holds for every sequence of up to ${DEPTH} events after each start`, {
+    timeout: 60_000,
+  }, () => {
     const total = STARTS.length * EVENTS.length ** DEPTH;
     let ran = 0;
     let broken: string | undefined;

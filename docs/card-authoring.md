@@ -1727,7 +1727,7 @@ Nor does an arrival while the captain types in the shown card: on the Mac while 
 The marked card then waits as new, one page away, as an unmarked arrival does.
 While the captain types in a text field of the window outside the card,
 such as the main message box,
-the marked card waits off the stage until they stop,
+the marked card waits off the stage until they stop and then comes forward,
 and quiet mode keeps it in its task until the captain asks for it (`docs/quiet-mode.md`).
 The declaration is optional and stored as `Card.holdsPlace`; a revision without it removes it, and unmarked cards are unchanged.
 This is generic card behavior, not a lesson type or a new action effect.

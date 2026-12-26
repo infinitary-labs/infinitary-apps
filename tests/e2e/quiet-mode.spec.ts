@@ -1,6 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
+import { seedTask } from "../../src/core/tasks/seedTask";
+import { TaskService } from "../../src/core/tasks/taskService";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { TYPING_PAUSE_MS } from "../../src/shared/typingPause";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -10,6 +12,7 @@ import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
+import { pressRow } from "./rails";
 import { QUIET_CARDS, quietHeld } from "./scenarios/quietHeld";
 import { cardReply, pager, shownCard, shownEntry } from "./stack";
 import {
@@ -33,6 +36,13 @@ import {
 type HeldCard = (typeof QUIET_CARDS)[keyof typeof QUIET_CARDS];
 
 const SEEDED = { id: "crane-card", title: "Book the crane for Tuesday" } as const;
+
+const PILOT_BOAT = {
+  taskId: "pilot-boat",
+  taskTitle: "Find a pilot boat for Thursday",
+  cardId: "pilot-boat-card",
+  title: "Which pilot boat for Thursday",
+} as const;
 
 /** Real typing speed, so words keep going in while a card arrives. */
 const KEY_DELAY_MS = 60;
@@ -72,7 +82,12 @@ async function release(launched: LaunchedApp, card: HeldCard): Promise<void> {
 
 function seedCrane(userDataDir: string): void {
   const db = openDatabase(userDataDir);
-  new CardStore(db).upsert({
+  upsertCrane(new CardStore(db));
+  db.close();
+}
+
+function upsertCrane(store: CardStore): void {
+  store.upsert({
     id: SEEDED.id,
     author: "firstmate",
     priority: 25,
@@ -83,7 +98,36 @@ function seedCrane(userDataDir: string): void {
     status: "ready",
     createdAt: 1000,
   });
+}
+
+/** The crane card beside a task whose own card asks which pilot boat to book; returns the task's key. */
+function seedCraneAndPilotBoat(userDataDir: string): string {
+  const db = openDatabase(userDataDir);
+  const { key } = seedTask(new TaskService({ db, strict: true }), {
+    id: PILOT_BOAT.taskId,
+    title: PILOT_BOAT.taskTitle,
+    status: "idle",
+    startPolicy: "on-request",
+  });
+  const store = new CardStore(db);
+  upsertCrane(store);
+  store.upsert({
+    id: PILOT_BOAT.cardId,
+    taskId: PILOT_BOAT.taskId,
+    author: "crewmate",
+    priority: 25,
+    title: PILOT_BOAT.title,
+    meta: "crew",
+    body: "<p>Two pilot boats are free on Thursday; the harbour office needs a name by noon.</p>",
+    actions: [
+      { id: "north", label: "North boat", default: true },
+      { id: "south", label: "South boat" },
+    ],
+    status: "ready",
+    createdAt: 2000,
+  });
   db.close();
+  return key;
 }
 
 test("quiet mode keeps every card waiting until the person asks, counts them, and survives a restart", async () => {
@@ -191,6 +235,31 @@ test("quiet mode keeps every card waiting until the person asks, counts them, an
   }
 });
 
+// Issue #1801: "I would rather go to the work myself: click into a task to
+// see what is waiting on me".
+test("in quiet mode, pressing a task's row brings just that task's waiting card", async () => {
+  test.setTimeout(120_000);
+  const userDataDir = scratchDir("infinitary-quiet-task-row-");
+  const key = seedCraneAndPilotBoat(userDataDir);
+  const launched = await launchApp({ userDataDir, withMockProvider: true });
+  try {
+    const { app, page } = launched;
+    await expect(shownEntry(page)).toHaveCount(1);
+    await runFromSearch(app, page, "cards.quiet");
+    await expect.poll(() => quietSetting(page)).toBe(true);
+    await expect(shownEntry(page)).toHaveCount(0);
+    await expect(marker(page)).toHaveText(m.shellQuietMarkerWaiting({ count: 2 }));
+
+    await pressRow(page, key);
+    await expect(shownCard(page, PILOT_BOAT.title)).toBeVisible();
+    await expect(marker(page)).toHaveText(m.shellQuietMarkerWaiting({ count: 1 }));
+    expect(await quietSetting(page)).toBe(true);
+    expect(await openCardId(page, SEEDED.title)).toBe(SEEDED.id);
+  } finally {
+    await launched.close();
+  }
+});
+
 test("with quiet mode off, a card that would take the stage waits while the person types", async () => {
   test.setTimeout(180_000);
   const launched = await launchApp({ scenarios: [quietHeld], withMockProvider: true });
@@ -228,7 +297,9 @@ test("with quiet mode off, a card that would take the stage waits while the pers
       await expect(input).toHaveValue("Then ask the harbour master");
     });
 
-    await test.step("typing in the shown card's reply holds a card declared to take the stage, which then waits as new", async () => {
+    // docs/card-authoring.md, "Declared continuity": a declared card arriving
+    // while the person types in the shown card waits as new, one page away.
+    await test.step("typing in the shown card's reply lets a card declared to take the stage wait as new, one page away", async () => {
       // Words left in the main box keep the first mate listening.
       await input.fill("");
       await askHeld(launched, QUIET_CARDS.pilot);
@@ -236,12 +307,25 @@ test("with quiet mode off, a card that would take the stage waits while the pers
       await focusOn(reply);
       await typeInto(reply, "North dock", { delay: KEY_DELAY_MS });
       await release(launched, QUIET_CARDS.pilot);
+      await expect(pager(page, 2)).toBeVisible();
       await typeInto(reply, " by the crane", { delay: KEY_DELAY_MS });
       await expect(shownCard(page, QUIET_CARDS.berth.title)).toBeVisible();
-      await expect(page.locator("[data-card-pager]")).toHaveCount(0);
       await reply.fill("");
       await expect(pager(page, 2)).toBeVisible();
       await expect(shownCard(page, QUIET_CARDS.berth.title)).toBeVisible();
+    });
+
+    await test.step("typing in the message box holds a card declared to take the stage behind the shown card, which comes to the front once the message is sent", async () => {
+      await askHeld(launched, QUIET_CARDS.lock);
+      await focusOn(input);
+      await typeInto(input, "Tell the pilot ", { delay: KEY_DELAY_MS });
+      await release(launched, QUIET_CARDS.lock);
+      await typeInto(input, "half past five", { delay: KEY_DELAY_MS });
+      await expect(shownCard(page, QUIET_CARDS.berth.title)).toBeVisible();
+      await expect(pager(page, 2)).toBeVisible();
+      await pressKey(input, "Enter");
+      await expect(shownCard(page, QUIET_CARDS.lock.title)).toBeVisible();
+      await expect(pager(page, 3)).toBeVisible();
     });
   } finally {
     await launched.close();

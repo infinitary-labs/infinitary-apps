@@ -25,6 +25,12 @@ export const QUIET_CARDS = {
     title: "The pilot asks for a boarding time",
     holdsPlace: true,
   },
+  lock: {
+    ask: "raise the lock keeper's question when I say",
+    id: "lock-card",
+    title: "The lock keeper asks which gate to open",
+    holdsPlace: true,
+  },
 } as const;
 
 export const quietHeld: Scenario =

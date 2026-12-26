@@ -112,7 +112,10 @@ export type StackSlice = {
    * (docs/quiet-mode.md).
    */
   heldBackCardIds: string[];
-  /** Held-back cards the captain pointed at: on the stack while the hold they were pointed under holds. */
+  /**
+   * Held-back cards the captain pointed at, and cards put aside they asked
+   * back: on the stack while the hold they were let through under holds.
+   */
   letThroughCardIds: string[];
   /** The hold `letThroughCardIds` were pointed under: the project focus, and quiet mode while on (`holdKey`). */
   letThroughFocus: string | null;
@@ -422,20 +425,26 @@ function holdOf(s: HoldState): (card: Card) => boolean {
  * The cards arriving in `cards` that would take the stage while the person
  * types: new to this window, not held back already, and arriving on an
  * empty stage or declared to take it (docs/quiet-mode.md, "While the person
- * types"). None while quiet mode holds every card anyway.
+ * types"). None while quiet mode holds every card anyway, nor one the
+ * person let through. A declared card arriving while the person types in
+ * the shown card is not held: it waits as new, one page away, as
+ * `reconcileStack` keeps it.
  */
 function arrivalsWhileTyping(s: ShellState, cards: Card[]): string[] {
   if (!s.cardsSeeded || s.quietMode || !typingInWindow()) return [];
   const onStack = new Set(stackOf(s).map((entry) => entry.id));
   const stageEmpty = onStack.size === 0;
+  const inShownCard = typingInShownCard();
+  const letThrough = letThroughUnder(s);
   const hold = holdOf(s);
   return visibleCards(cards)
     .filter(
       (card) =>
         !onStack.has(card.id) &&
         !s.heldBackCardIds.includes(card.id) &&
+        !letThrough.includes(card.id) &&
         !hold(card) &&
-        (stageEmpty || card.holdsPlace === true),
+        (stageEmpty || (card.holdsPlace === true && !inShownCard)),
     )
     .map((card) => card.id);
 }
@@ -1104,6 +1113,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         const held = {
           letThroughCardIds: [...letThroughUnder(s), ...waiting],
           letThroughFocus: holdKey(s),
+          typingHeldCardIds: s.typingHeldCardIds.filter((id) => !waiting.includes(id)),
         };
         const { state } = reconcileStack(s, s.cards, holdOf({ ...s, ...held }));
         return { ...state, ...held };
@@ -1113,8 +1123,29 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     },
     releaseTypingHold: () => {
       if (get().typingHeldCardIds.length === 0) return;
-      set({ typingHeldCardIds: [] });
-      get().applyHold();
+      let noticed = 0;
+      set((s) => {
+        const released = s.typingHeldCardIds;
+        const held = { letThroughCardIds: letThroughUnder(s), letThroughFocus: holdKey(s) };
+        // The held cards arrive now, as they would have: read against a
+        // window that never had them, a declared one takes the stage unless
+        // the person types in the shown card, and on an empty stage the
+        // first comes up.
+        const before = {
+          ...s,
+          cards: s.cards.filter((card) => !released.includes(card.id)),
+          heldBackCardIds: s.heldBackCardIds.filter((id) => !released.includes(id)),
+        };
+        const reconciled = reconcileStack(
+          before,
+          s.cards,
+          holdOf({ ...s, ...held, typingHeldCardIds: [] }),
+          typingInShownCard(),
+        );
+        noticed = reconciled.noticed;
+        return { ...reconciled.state, ...held, typingHeldCardIds: [] };
+      });
+      if (noticed > 0) requestCharacterNotice();
     },
     putEveryCardAside: () => {
       const s = get();
@@ -1156,12 +1187,14 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       if (changesOff(s.thisMac)) return;
       const back = cardsPutAside(s);
       if (back.length === 0) return;
-      // Quiet mode lets through the cards the person asked back.
-      if (s.quietMode)
-        set({
-          letThroughCardIds: [...letThroughUnder(s), ...back.map((card) => card.id)],
-          letThroughFocus: holdKey(s),
-        });
+      // The cards the person asked back come through quiet mode and the
+      // typing hold.
+      const asked = back.map((card) => card.id);
+      set({
+        letThroughCardIds: [...letThroughUnder(s), ...asked],
+        letThroughFocus: holdKey(s),
+        typingHeldCardIds: s.typingHeldCardIds.filter((id) => !asked.includes(id)),
+      });
       void Promise.allSettled(
         back.map((card) => window.infinitary.cards.minimize(card.id, false)),
       ).then(async () => {

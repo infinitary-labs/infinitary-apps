@@ -199,7 +199,8 @@ export function cardSearchRows(
   group(onStack, (card) => (card.id !== shown && unread.has(card.id) ? "new" : "shown"));
   group(aside, () => "aside");
   // Held back by quiet mode, by the project focus, or for a moment while the
-  // person types, after which it comes as new (docs/quiet-mode.md).
+  // person types, after which it comes as if it arrived then
+  // (docs/quiet-mode.md).
   const quiet = new Set(shell.quietCardIds);
   const typing = new Set(shell.typingHeldCardIds);
   group(other, (card) => (quiet.has(card.id) ? "quiet" : typing.has(card.id) ? "new" : "held"));

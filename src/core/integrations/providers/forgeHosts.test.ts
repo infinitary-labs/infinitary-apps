@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { forgeHostIntegration, forgeIntegrationId } from "./forgeHosts";
+import { forgeHostIntegration } from "./forgeHosts";
 
 /**
  * Whether a forge server's sign-in is here, for a first launch that may follow its first mate's
@@ -35,7 +35,7 @@ describe("forgeHostIntegration saved", () => {
   });
 });
 
-/** Issue #2446: each list of connections built the whole sign-ins view twice for every row. */
+/** Issue #2446: each list of connections built the whole sign-ins view again for every row. */
 describe("forgeHostIntegration connections", () => {
   it("lists each account of its kind from one read of the sign-ins", () => {
     const signedInServerHosts = vi.fn(() => [
@@ -70,9 +70,9 @@ describe("forgeHostIntegration connections", () => {
         .map(({ id, name }) => ({ id, name }));
 
     expect(listed("gitlab")).toEqual([
-      { id: forgeIntegrationId("gitlab", "git.corp.example"), name: "git.corp.example (octo)" },
+      { id: "gitlab-git-corp-example-a8b7fa363b8b", name: "git.corp.example (octo)" },
       {
-        id: forgeIntegrationId("gitlab", "git.corp.example+0a1b2c3d4e5f6071"),
+        id: "gitlab-git-corp-example-0a1b2c3d4-a284ef0924ac",
         name: "git.corp.example (work)",
       },
       { id: "gitlab", name: "GitLab" },
@@ -81,7 +81,7 @@ describe("forgeHostIntegration connections", () => {
 
     signedInServerHosts.mockClear();
     expect(listed("github-enterprise")).toEqual([
-      { id: forgeIntegrationId("github-enterprise", "ghe.corp.example"), name: "ghe.corp.example" },
+      { id: "ghe-ghe-corp-example-ba28a78074fd", name: "ghe.corp.example" },
     ]);
     expect(signedInServerHosts).toHaveBeenCalledTimes(1);
   });

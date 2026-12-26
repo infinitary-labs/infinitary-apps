@@ -12,13 +12,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04]
-        variant: [paint, raf, main]
+        variant: [raf, main]
         copy: [1, 2, 3]
-        include:
-          - { os: windows-2025, variant: paint, copy: 1 }
-          - { os: windows-2025, variant: main, copy: 1 }
-          - { os: macos-15, variant: paint, copy: 1 }
-          - { os: macos-15, variant: main, copy: 1 }
     defaults:
       run:
         shell: bash
@@ -34,7 +29,7 @@ jobs:
       - if: runner.os == 'Linux'
         uses: ./.github/actions/linux-desktop
       - env:
-          LAB_ROUNDS: "30"
+          LAB_ROUNDS: "40"
         run: |
           if [ "${{ matrix.variant }}" = main ]; then cp clicklab/main-pageProtocol.txt src/main/host/pageProtocol.ts; cp clicklab/main-taskBrowser.txt src/main/host/taskBrowser.ts; fi
           if [ "${{ matrix.variant }}" = raf ]; then cp clicklab/raf-pageProtocol.txt src/main/host/pageProtocol.ts; fi

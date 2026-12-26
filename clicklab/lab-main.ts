@@ -14,7 +14,7 @@ const log = (text: string) => {
 };
 app.setPath("userData", join(OUT, `userdata-${LABEL}`));
 app.on("window-all-closed", () => {});
-const PAGE = `<!doctype html><title>Page</title><style>body{font:18px sans-serif}</style><button id="b">Buy</button><script>window.got=0;window.first=0;requestAnimationFrame(()=>{first=performance.now()});b.onclick=()=>{got++};window.hov=0;b.onmouseover=()=>{hov++}</script>`;
+const PAGE = `<!doctype html><title>Page</title><style>body{font:18px sans-serif}</style><button id="b">Buy</button><script>window.got=0;window.first=0;requestAnimationFrame(()=>{first=performance.now()});b.onclick=()=>{got++};window.hov=0;b.onmouseover=()=>{hov++};window.ev=[];for(const t of ['pointermove','pointerdown','mousedown','pointerup','mouseup','click'])addEventListener(t,(e)=>ev.push(t[0]+t.slice(-4)+'@'+Math.round(performance.now())+':'+(e.target.id||e.target.nodeName)),true)</script>`;
 const serve = async (page: string) => {
   const server = createServer((_req, res) => {
     res.writeHead(200, { "content-type": "text/html" });
@@ -46,8 +46,7 @@ async function main() {
     return Math.round(await say("gap"));
   };
   const plan = [
-    ["full", "click", 0], ["full", "hover", 0], ["full", "click", 25], ["full", "click", 100],
-    ["slowed", "click", 0], ["slowed", "click", 300],
+    ["full", "click", 0], ["full", "click", 25], ["full", "settled", 0], ["full", "click", 0],
   ] as const;
   for (const [pace, kind, wait] of plan) {
     {
@@ -60,6 +59,8 @@ async function main() {
         if (pace === "slowed" && (await slow()) > 500) slowedPages++;
         const loaded = await page.load(`http://127.0.0.1:${port}/${pace}-${wait}-${i}`);
         if (!loaded.ok) throw new Error(`load failed ${JSON.stringify(loaded)}`);
+        const loadedAt = Math.round(await say("performance.now()"));
+        if (kind === "settled") await sleep(1000);
         const node = (await page.nodes()).find((n) => n.name === "Buy" && n.target);
         if (!node?.target) throw new Error("no button");
         if (wait) await sleep(wait);
@@ -67,15 +68,20 @@ async function main() {
         if (!box) throw new Error("no box");
         const started = performance.now();
         const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-        if (kind === "click") await page.click(point);
-        else await page.hover(point);
+        const sentAt = Math.round(await say("performance.now()"));
+        await page.click(point);
         took.push(performance.now() - started);
         await sleep(pace === "slowed" ? 1200 : 150);
-        if ((await say(kind === "click" ? "got" : "hov")) < 1) lost++;
+        if ((await say("got")) < 1) {
+          lost++;
+          log(`LOST round=${i} loadedAt=${loadedAt} sentAt=${sentAt} first=${Math.round(await say("first"))} ready=${await say("document.readyState")} ev=${JSON.stringify(await say("ev"))}`);
+        }
         // A later click on the same document, which should not wait for a frame.
         const again = performance.now();
         await page.click(point);
         took2.push(performance.now() - again);
+        await sleep(150);
+        if ((await say("got")) < 1) log(`SECOND ALSO LOST round=${i}`);
         firsts.push(await say("first"));
       }
       const mid = (list: number[]) => [...list].sort((x, y) => x - y)[Math.floor(rounds / 2)]?.toFixed(0);

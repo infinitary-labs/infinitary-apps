@@ -277,9 +277,10 @@ export class SessionHost {
     // this computer's jobs (its wait_for watchers) are added to that count;
     // with no client count reported they count alone.
     const count = pi ? own : own > 0 ? (client ?? 0) + own : (client ?? 0);
+    // With no client count and no watcher the home has no count to read,
+    // not a zero: zero would show the conversation as idle instead of unknown.
     if (
       !pi &&
-      snapshot &&
       own === 0 &&
       client === undefined &&
       held.jobs === undefined &&

@@ -135,8 +135,8 @@ function eventsOf(item: WireItem): WireEvent[] {
 const appCommandOf = (line: string) =>
   /^(infinitary-(?!browser-)[a-z]+-axi)(?=\s|$)/.exec(line)?.[1];
 
-/** What a kept answer opens with: that it is one, and which command it answers. */
-const EARLIER = /^earlier: .*\n/m;
+/** What a kept answer opens with: the command's own header where it was run alone, then which command it answers. */
+const EARLIER = /^(?:bin: .*\ndescription: .*\n)?earlier: .*\n/m;
 /** The same words before a refusal, whose text follows them on its one line. */
 const EARLIER_REFUSED =
   /^(error: "?)Your earlier [^:]* finished, so this [^:]* was not run[^:]*: /m;

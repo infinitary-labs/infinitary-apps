@@ -973,6 +973,12 @@ describe("a slow app command's answer reaches the script that made the call", ()
     'exit 1\nerror: "Your earlier check is still running, so this command was not run"\ncode: BUSY\n';
   const kept = (verb: string, text: string) =>
     reply(verb, { kind: "earlier", command: "check", answer: { text } });
+  /** The same answer to the command run alone, which opens with its own header (`answerTaskAxiLine`, `src/core/axi/cli.ts`). */
+  const keptAlone = (text: string) =>
+    kept(CHANGE, text).replace(
+      "exit 0\n",
+      `exit 0\nbin: /Applications/Infinitary.app/Contents/Resources/axi-bin/${CHANGE}\ndescription: "Prepare change stories, open pull or merge requests, check CI status, and show merge cards."\n`,
+    );
   const PREPARED = "Prepared presentation 1.";
   const answer = (verb: string, text: string) => reply(verb, { kind: "answer", answer: { text } });
 
@@ -1049,7 +1055,7 @@ describe("a slow app command's answer reaches the script that made the call", ()
       expect(read(slow).next).toBe(CHANGE);
       slow.push([{ command: CHANGE, printed: BUSY }]);
       expect(read(slow).next).toBe(CHANGE);
-      slow.push([{ command: CHANGE, printed: kept(CHANGE, "No checks yet.") }]);
+      slow.push([{ command: CHANGE, printed: keptAlone("No checks yet.") }]);
       expect(read(slow)).toEqual({
         next: undefined,
         calls: ["check_change"],
@@ -1069,7 +1075,7 @@ describe("a slow app command's answer reaches the script that made the call", ()
       ];
       if (busy) {
         expect(read(slow).next).toBe(CHANGE);
-        slow.push([{ command: CHANGE, printed: kept(CHANGE, "No checks yet.") }]);
+        slow.push([{ command: CHANGE, printed: keptAlone("No checks yet.") }]);
       }
       expect(read(slow).next).toBe(PREPARE);
       slow.push([{ command: PREPARE, printed: answer("prepare", PREPARED) }]);

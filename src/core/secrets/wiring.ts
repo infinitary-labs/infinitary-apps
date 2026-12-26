@@ -173,8 +173,7 @@ export function startSecrets(options: {
                 : {}),
               initialize,
               standing: () => options.alwaysOff?.() !== true,
-              copiesReplaced: (refs) =>
-                void options.connections?.restart(refs).catch(() => undefined),
+              copiesReplaced: (refs) => secrets.copiesReplaced(refs),
             }),
           ...(seal
             ? {
@@ -209,7 +208,10 @@ export function startSecrets(options: {
     ...(options.listening ? { listening: options.listening } : {}),
     gave: (task, ended) =>
       supervisor.steer.secretsAnswered(task, { kind: "secrets-give-ended", ended }),
-    notGiven: (name, connection) => options.note?.(said("secretsGiveFailed", { name, connection })),
+    notGiven: (name, connection, place) =>
+      options.note?.(
+        said(place ? "secretsGivePlaceFailed" : "secretsGiveFailed", { name, connection }),
+      ),
     taskOpen,
     taskClosedSince: (task, since) => tasks.closedSince(task, since),
     taskTitle,

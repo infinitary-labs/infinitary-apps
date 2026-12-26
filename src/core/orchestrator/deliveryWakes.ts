@@ -1588,17 +1588,28 @@ function secretsAskEndedWords(ended: SecretAskEnded): string {
 }
 
 // i18n-exempt: served to the asking agent, which reads English
-export const SECRETS_GIVE_ENDED_LEAD = "Your give of a secret to a connection";
+export const SECRETS_GIVE_ENDED_LEAD = "Your give of a secret";
 
 /** How a give ended, in its asker's words, never a value nor what the program printed. */
 function secretsGiveEndedWords(ended: SecretGiveEnded): string {
   const lead = `[fm-op] ${SECRETS_GIVE_ENDED_LEAD} ${ended.give}`;
   // i18n-exempt: served to the asking agent, which reads English
-  const where = ended.connection ?? "the connection";
+  const where = ended.connection ?? "where it was going";
   // i18n-exempt: served to the asking agent, which reads English
   const named = ended.secret ? `reference ${ended.secret}` : "the secret";
   // i18n-exempt: served to the asking agent, which reads English
-  const kept = "Nothing was given, and the connection is as it was.";
+  const kept = "Nothing was given, and what it was for is as it was.";
+  if (ended.place) {
+    // i18n-exempt: served to the asking agent, which reads English
+    if (ended.state === "given")
+      return `${lead}: ${where} took ${named} as its ${ended.variable} and uses it with no further question. You never receive the value.`;
+    // i18n-exempt: served to the asking agent, which reads English
+    if (ended.state === "failed")
+      return `${lead}: the captain allowed it, but ${where} did not take ${named} as its ${ended.variable}: the service refused it or could not be reached, or something changed first. ${kept} Check which secret it needs and the settings you named before asking again with a new id.`;
+    // i18n-exempt: served to the asking agent, which reads English
+    if (ended.state === "unknown")
+      return `${lead}: the app closed while ${where} was trying it, so the outcome is unknown. Read its state before asking again.`;
+  }
   // i18n-exempt: served to the asking agent, which reads English
   switch (ended.state) {
     case "given":
@@ -1608,11 +1619,11 @@ function secretsGiveEndedWords(ended: SecretGiveEnded): string {
     case "failed":
       return `${lead}: the captain allowed it, but ${where} did not start and answer with ${named}, or it changed first. ${kept} Check the variable's name, the program and which secret it needs before asking again with a new id.`;
     case "changed":
-      return `${lead}: the secret, the connection or what is allowed on it changed while the card waited. ${kept} If the work still needs it, ask again with a new id.`;
+      return `${lead}: the secret, where it was going or what is allowed there changed while the card waited. ${kept} If the work still needs it, ask again with a new id.`;
     case "withdrawn":
       return `${lead} ended before the captain answered. ${kept} If the work still needs it, ask again with a new id.`;
     case "unknown":
-      return `${lead}: the app closed while ${where} was starting with it, so the outcome is unknown. Read the connection's state before asking again.`;
+      return `${lead}: the app closed while ${where} was starting with it, so the outcome is unknown. Read its state before asking again.`;
   }
 }
 

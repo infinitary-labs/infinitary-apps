@@ -3,6 +3,7 @@ import { mcpOwnAppReturn, NOTICE_ACCEPTED } from "@shared/integrations";
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { expect, it, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { serveDiscord } from "../../../tests/helpers/discordStandIn";
 import { OWN_CLIENT_ID, startGoogleStandIn } from "../../../tests/helpers/googleStandIn";
 import { keyedService } from "../../../tests/helpers/keyedServices";
@@ -24,7 +25,6 @@ import {
 import type { IntegrationBinding } from "../integrations/binding";
 import { discordIntegration } from "../integrations/providers/discord/discordIntegration";
 import { searchKeys } from "../search/searchKeys";
-import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
 import { USAGE_CONNECTION_FILE, usageConnection } from "../usageReport/usageConnection";
 import type { GiveConnections, SecretGiveEnded, SecretGiveRequest } from "./give";
@@ -62,7 +62,7 @@ export function home() {
         failures.push(`${secret} to ${connection} (${place})`),
     },
   });
-  const db = openInMemoryDatabase();
+  const db = freshDatabase();
   const settings = new SettingsStore(db);
   return {
     f,
@@ -70,8 +70,8 @@ export function home() {
     failures,
     settings,
     root: scratchDir("give-places-"),
-    // i18n-exempt: the test's own query, never shown to a person
-    saved: () => JSON.stringify(db.prepare("SELECT key, value FROM settings").all()),
+    /** Every byte of the home's database. */
+    saved: () => db.serialize().toString("latin1"),
     give: (to: SecretGiveRequest["to"], id = "give", secret = SECRET) =>
       f.settings
         .commandFor({ task: TASK })

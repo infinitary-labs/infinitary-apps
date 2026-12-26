@@ -768,7 +768,7 @@ A place says what it takes, in words a refusal repeats to the asker, and finds t
 | `google-client` | `with.client`: the client ID; `name`: an account whose client changes, or none for the next one | a code trade Google refuses for its code, never its client |
 | `mcp-app` | `name`: a saved server, or `with.address`; `with.client`: the app's client ID | the same code trade at the server's token address |
 | `code-host` | `with.address` and `kind`; `name`: the account whose key it replaces | the host's own answer to who holds the key |
-| `custom-api` | `name`: a saved connection, or `with.address`, `protocol`, `models` and `label`; `field`: a secret header | the check of every model that Save runs |
+| `custom-api` | `name`: a saved connection, or `with.address`, `protocol`, `models`, `label`, and `context` and `output` where the server's list states no token limits; `field`: a secret header | the check of every model that Save runs |
 
 The card names the secret, what gets it, the key's name there, every address it is sent to and the reason, and says the place keeps it and uses it with no further question.
 Allow tries the key with the service first.

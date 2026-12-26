@@ -318,6 +318,9 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
           protocol: "openai-completions",
           models: "operator-model",
           label: GATEWAY,
+          // The stand-in serves no model list, so the give states the sizes.
+          context: "65536",
+          output: "1024",
         },
       },
       name: GATEWAY,

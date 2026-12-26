@@ -75,6 +75,9 @@ async function added(h: Home): Promise<Joined> {
         protocol: "openai-completions",
         models: "operator-model",
         label: "Team gateway",
+        // The stand-in's list states no size for this model, as many servers' lists do.
+        context: "65536",
+        output: "1024",
       },
     },
     shown: { name: "Team gateway", field: "API key" },
@@ -87,6 +90,55 @@ async function added(h: Home): Promise<Joined> {
 
 describe("giving a kept secret to a new custom API connection", () => {
   placeCases("custom-api", added);
+
+  it("takes the token limits its server lists, or those the ask states, and never guesses them", async () => {
+    const h = home();
+    await h.f.put(SECRET);
+    const api = await fixture();
+    api.takes(VALUE);
+    const world = vault();
+    keepIn(h, world.vault);
+    const ask = async (id: string, settings: Record<string, string>) =>
+      h.give(
+        {
+          place: "custom-api",
+          with: {
+            address: api.baseUrl,
+            protocol: "openai-completions",
+            label: id,
+            ...settings,
+          },
+        },
+        id,
+      );
+    const allowed = async (id: string, settings: Record<string, string>) => {
+      const heard = h.heard.length;
+      await ask(id, settings);
+      const card = h.card();
+      await h.f.click(SECRET_GIVE_WORDS.allow, card);
+      await h.ended(heard + 1);
+      return { card, state: h.heard.at(-1)?.state };
+    };
+    expect((await allowed("listed", { models: "listed-model" })).state).toBe("given");
+    expect((await allowed("unlisted", { models: "unlisted-limits" })).state).toBe("failed");
+    const stated = await allowed("stated", {
+      models: "unlisted-limits",
+      context: "65536",
+      output: "1024",
+    });
+    expect(stated.state).toBe("given");
+    for (const limit of ["65,536", "1,024"]) expect(stated.card?.body).toContain(limit);
+    expect(
+      world.vault.customViews().map(({ label, models }) => [label, models[0]?.context]),
+    ).toEqual([
+      ["listed", 131072],
+      ["stated", 65536],
+    ]);
+    expect(await ask("words", { models: "unlisted-limits", context: "64k" })).toMatchObject({
+      state: "unavailable",
+      refused: "place",
+    });
+  });
 });
 
 describe("giving a kept secret to a saved custom API connection", () => {

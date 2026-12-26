@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type CustomApiInput, customProtocolSchema } from "@shared/customApi";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { SecretConsumer } from "@shared/secrets";
 import type { IntegrationKeys } from "../integrations/secrets";
@@ -100,12 +101,19 @@ function broker(deps: CustomApiKeysDeps, reading: Map<string, Reading>): SecretB
   };
 }
 
-/** A model line whose limits the server's own list fills. */
-const listedModel = (id: string): CustomApiInput["models"][number] => ({
-  id,
-  context: 0,
-  output: 0,
-});
+/** The limits a give states for its new connection's models; one left out is 0, which the server's own list fills. */
+function statedLimits({
+  context = "0",
+  output = "0",
+}: Record<string, string>):
+  | Pick<CustomApiInput["models"][number], "context" | "output">
+  | undefined {
+  const whole = (text: string) => (/^\d{1,9}$/.test(text.trim()) ? Number(text) : undefined);
+  const limits = { context: whole(context), output: whole(output) };
+  return limits.context === undefined || limits.output === undefined
+    ? undefined
+    : { context: limits.context, output: limits.output };
+}
 
 /**
  * A kept secret given as a custom API's key or a secret header (docs/secrets.md,
@@ -190,6 +198,9 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
         // i18n-exempt: served to the asking agent, which reads English
         refused: "a new connection needs its address, protocol and models in with",
       };
+    const limits = statedLimits(settings);
+    // i18n-exempt: served to the asking agent, which reads English
+    if (!limits) return { refused: "context and output are whole numbers of tokens" };
     // i18n-exempt: served to the asking agent, which reads English
     if (field && !headerFits(field, false)) return { refused: `${field} cannot be a header there` };
     const { destination, network } = await custom.address(settings.address);
@@ -214,6 +225,12 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
         { name: m.accountsCustomApiAddressLabel(), value: destination },
         { name: m.accountsCustomApiProtocol(), value: protocol.data },
         { name: m.accountsCustomApiModelsTitle(), value: models.join(", ") },
+        ...(limits.context
+          ? [{ name: m.accountsCustomApiContext(), value: formatNumber(limits.context) }]
+          : []),
+        ...(limits.output
+          ? [{ name: m.accountsCustomApiOutput(), value: formatNumber(limits.output) }]
+          : []),
       ],
       at: () => ({
         destination,
@@ -232,7 +249,7 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
           unencryptedLocalApproved: destination.startsWith("http:"),
           allowStorageDefault: false,
           storageApproved: false,
-          models: models.map(listedModel),
+          models: models.map((id) => ({ id, ...limits })),
         });
         // The name may point elsewhere now than when the card was drawn.
         if (view && view.mode !== network) {
@@ -250,9 +267,9 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
   return {
     id: CUSTOM_API_BROKER,
     // i18n-exempt: served to the asking agent, which reads English
-    takes: `name, a saved custom API connection, or for a new one with: address, protocol (${customProtocolSchema.options.join(", ")}), models (its server's model ids, separated by commas) and label; field, a secret header's name when the key is not its API key`,
+    takes: `name, a saved custom API connection, or for a new one with: address, protocol (${customProtocolSchema.options.join(", ")}), models (its server's model ids, separated by commas), label, and context and output, those models' token limits, when its server's model list does not state them; field, a secret header's name when the key is not its API key`,
     reads: ["name", "field"],
-    settings: ["address", "protocol", "models", "label"],
+    settings: ["address", "protocol", "models", "label", "context", "output"],
     find({ name, field, with: settings }) {
       if (name === undefined) return added(settings ?? {}, field);
       // i18n-exempt: served to the asking agent, which reads English

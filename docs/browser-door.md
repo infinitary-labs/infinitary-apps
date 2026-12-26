@@ -263,6 +263,7 @@ It says there too when its window gains and loses focus, because Chromium goes o
   The captain counts as typing until the page has heard no key for two seconds in which it could: a frame can stall the page and take focus while keys wait.
   The page cannot hear words begun while a frame stalls it, so a frame's bridge also says each key it heard, never which:
   a key from after the captain's last act and before any act of theirs put focus in that frame was not meant for it.
+  That act counts from when the captain pressed, even when a stalled page hears of it late.
   Time in another program is no typing, so a card that takes focus meanwhile only gives it back.
 
 What remains:

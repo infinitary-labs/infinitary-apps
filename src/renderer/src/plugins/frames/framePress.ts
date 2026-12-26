@@ -24,6 +24,10 @@
 const PRESS_LIFESPAN_MS = 5_000;
 /** How long after a Tab key its move into a frame may land. */
 const TAB_MS = 500;
+/** A frame that lost focus by a Tab and has it again this soon took it back: nobody tabs out and in so fast. */
+const TAKEN_BACK_MS = 100;
+/** WebKit stamps input that waited for a stalled page when it hands it out, all in one millisecond or the next. */
+const SAME_MOMENT_MS = 2;
 /** How long a frame may take to say the presses it already began. */
 export const ANSWER_LIMIT_MS = 1_000;
 /** The same for a frame that already took focus, or still owes an answer: a press already on its way. */
@@ -32,16 +36,23 @@ export const DOUBTED_LIMIT_MS = 100;
 /** A frame that got focus with no act of the captain's to explain it, from their last act before. */
 type Doubt = {
   since: number;
+  leftBy: LeftBy | null;
   /** When an act of theirs did put focus there. */
   until: number;
   /** The first key the frame heard between the two: one meant for what had focus before. */
   keyAt: number;
 };
 
+/** The frame that held focus before the page did, and the act that put it there: a Tab in it since moved focus out. */
+type LeftBy = { frame: HTMLIFrameElement; after: number };
+
 type Channel = {
   port: MessagePort;
   pressedAt: number;
   tabbedAt: number;
+  /** The Tab that moved focus out of the frame, kept when focus then lands in it again. */
+  tabbedOutAt: number;
+  blurredAt: number;
   keyAt: number;
   doubt: Doubt | null;
   /** What waits for each question the frame has yet to answer, oldest first. */
@@ -70,6 +81,12 @@ let movedInto: HTMLIFrameElement | null = null;
  */
 let actedAt = Number.NEGATIVE_INFINITY;
 let tabbedAt = Number.NEGATIVE_INFINITY;
+/**
+ * From when a key a frame hears was not meant for it. It is `actedAt`, but for a press or a Tab that brought
+ * focus to a page a frame had stalled: the captain may have typed between that act and the page hearing of it.
+ */
+let keysFrom = Number.NEGATIVE_INFINITY;
+let leftBy: LeftBy | null = null;
 
 /**
  * Starts asking for proof; `heard` runs each time a frame says a press, a Tab or where focus is.
@@ -105,11 +122,14 @@ export function provesFocus(): boolean {
   return guarding;
 }
 
-/** The page's own window took focus, by the captain's act, the window's or by itself. */
-export function pageTookFocus(at: number): void {
+/** The page's own window took focus, by the captain's act (a press in the page at `pressedAt`), the window's or by itself. */
+export function pageTookFocus(at: number, pressedAt?: number): void {
+  const left = admitted && { frame: admitted, after: actedAt };
   // Presses from before focus left are old. A click in a frame can bring the browser's window
   // forward, and the page may take focus just after it: that press came after focus had left.
   notePageAct(holding.size > 0 ? at : Math.max(actedAt, leftAt));
+  keysFrom = pressedAt === undefined ? actedAt : pressedAt - SAME_MOMENT_MS;
+  leftBy = left;
   pageHolds = true;
   admitted = null;
   lastHeld = null;
@@ -153,6 +173,8 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
     port,
     pressedAt: Number.NEGATIVE_INFINITY,
     tabbedAt: Number.NEGATIVE_INFINITY,
+    tabbedOutAt: Number.NEGATIVE_INFINITY,
+    blurredAt: Number.NEGATIVE_INFINITY,
     keyAt: Number.NEGATIVE_INFINITY,
     doubt: null,
     asked: [],
@@ -167,7 +189,7 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
     if (word === "key") {
       const { doubt } = channel;
       channel.keyAt = at;
-      if (doubt && at > doubt.since) doubt.keyAt = Math.min(doubt.keyAt, at);
+      if (doubt && at > doubtedSince(doubt)) doubt.keyAt = Math.min(doubt.keyAt, at);
       settleDoubt(frame);
       return;
     }
@@ -175,11 +197,19 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
     else if (word === "tab") channel.tabbedAt = at;
     else if (word === "kept") channel.tabbedAt = Number.NEGATIVE_INFINITY;
     else if (word === "blur") {
+      channel.blurredAt = at;
+      if (channel.tabbedAt > Number.NEGATIVE_INFINITY) channel.tabbedOutAt = channel.tabbedAt;
       holding.delete(frame);
       // A frame can say both that it gained and lost focus after the one that holds it now spoke.
       lastHeld = [...holding].at(-1) ?? lastHeld;
       leftAt = Math.max(leftAt, at);
     } else {
+      // Where the Tab moved focus may not have spoken yet, or be stalled.
+      const tookBack = channel.tabbedOutAt > actedAt && at - channel.blurredAt < TAKEN_BACK_MS;
+      if (frame === admitted && tookBack) {
+        admitted = null;
+        keysFrom = channel.tabbedOutAt - SAME_MOMENT_MS;
+      }
       holding.delete(frame);
       holding.add(frame);
       lastHeld = frame;
@@ -251,6 +281,8 @@ export function tabStayed(): void {
 /** The captain pressed or typed in the page itself, or focus moved, at `at`. */
 export function notePageAct(at: number, tab = false): void {
   actedAt = at;
+  keysFrom = at;
+  leftBy = null;
   tabbedAt = tab ? actedAt : Number.NEGATIVE_INFINITY;
 }
 
@@ -292,12 +324,23 @@ export function askPresses(
 export function doubtFrame(frame: HTMLIFrameElement): void {
   const channel = channels.get(frame);
   if (!channel || channel.doubt?.until === Number.POSITIVE_INFINITY) return;
-  channel.doubt = {
-    since: actedAt,
+  const doubt = {
+    since: keysFrom,
+    leftBy,
     until: Number.POSITIVE_INFINITY,
-    // Its word can come before the page hears that it lost focus.
-    keyAt: channel.keyAt > actedAt ? channel.keyAt : Number.POSITIVE_INFINITY,
+    keyAt: Number.POSITIVE_INFINITY,
   };
+  // Its word can come before the page hears that it lost focus.
+  if (channel.keyAt > doubtedSince(doubt)) doubt.keyAt = channel.keyAt;
+  channel.doubt = doubt;
+}
+
+/** The frame says its Tab later than the page hears that focus moved, so this looks each time. */
+function doubtedSince({ since, leftBy }: Doubt): number {
+  const tabbed = leftBy && channels.get(leftBy.frame)?.tabbedOutAt;
+  return leftBy && tabbed && tabbed > leftBy.after
+    ? Math.min(since, tabbed - SAME_MOMENT_MS)
+    : since;
 }
 
 /**

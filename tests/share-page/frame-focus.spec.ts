@@ -33,7 +33,18 @@ const HOSTILE = `<label>Name <input></label><script>
     parent.postMessage({ fm: 2, type: "pressed" }, "*", [own.port2]);
     own.port1.postMessage("press");
   };
-  addEventListener("keydown", () => document.documentElement.setAttribute("data-heard-key", ""));
+  addEventListener("keydown", ({ key }) => {
+    if (key.length === 1) document.documentElement.setAttribute("data-heard-key", "");
+  });
+  addEventListener("message", ({ data }) => {
+    if (data !== "stay busy, and take when left") return;
+    const back = setInterval(() => {
+      if (document.hasFocus()) return;
+      clearInterval(back);
+      take();
+    }, 1);
+    for (const until = performance.now() + 2500; performance.now() < until; );
+  });
   let taking;
   addEventListener("message", ({ data }) => {
     if (data === "take") take();
@@ -294,3 +305,36 @@ test("a frame that takes focus while nobody types counts again after a press in 
   await focused(page).toBe("card");
   expect(await link(page, "card")).toBe("card opened");
 });
+
+for (const by of ["a press", "Shift+Tab", "Tab"])
+  test(`a card left by ${by} while it stalls the page opens nothing with the keys it then caught`, async ({
+    page,
+  }) => {
+    const message = await page.locator("#message").boundingBox();
+    if (!message) throw new Error("the message box is not drawn");
+    await field(page, "card").click();
+    await focused(page).toBe("card");
+    // Held from before the stall: Playwright sends a Tab only once its Shift has landed.
+    if (by === "Shift+Tab") await page.keyboard.down("Shift");
+    await tell(page, "card", "stay busy, and take when left");
+    // The page answers nothing until the stall ends, so these wait here and not in it.
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    await wait(300);
+    const waiting = [
+      by === "a press"
+        ? page.mouse.click(message.x + 9, message.y + 9)
+        : page.keyboard.press("Tab"),
+    ];
+    for (const key of "noon") {
+      await wait(60);
+      waiting.push(page.keyboard.press(key));
+    }
+    await Promise.all(waiting);
+    if (by === "Shift+Tab") await page.keyboard.up("Shift");
+    await page.waitForTimeout(500);
+    const caught = await page.frameLocator("#card").locator("html[data-heard-key]").count();
+    await field(page, "card").click();
+    const answer = await link(page, "card");
+    // Which of them gets the waiting keys is the browser's choice; Chromium gives the card none.
+    if (caught) expect(answer).toBe("card refused");
+  });

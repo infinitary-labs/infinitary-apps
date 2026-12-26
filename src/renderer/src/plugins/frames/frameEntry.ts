@@ -124,7 +124,7 @@ export function guardFrameEntry(): () => void {
     }, 0);
   };
   const focus = (event: FocusEvent) => {
-    pageTookFocus(timeOf(event));
+    pageTookFocus(timeOf(event), pressing);
     window.clearTimeout(awaySettles);
     takenFrom = null;
   };
@@ -143,7 +143,15 @@ export function guardFrameEntry(): () => void {
     // Firefox names the frame only once the page has heard this, and a busy frame says nothing yet.
     window.setTimeout(decide, 0);
   };
-  const pointer = (event: PointerEvent) => notePageAct(timeOf(event));
+  // The press being handled, which moves focus in the same task.
+  let pressing: number | undefined;
+  const pointer = (event: PointerEvent) => {
+    pressing = timeOf(event);
+    notePageAct(pressing);
+    window.setTimeout(() => {
+      pressing = undefined;
+    }, 0);
+  };
   const key = (event: KeyboardEvent) => {
     const tab = event.key === "Tab";
     notePageAct(timeOf(event), tab);

@@ -525,7 +525,7 @@ const OWN_KEY: Act[] = [
     name: "type a key in the card, press the message box, the card's script takes focus and says the key only then",
     run: (world) => {
       const pressedAt = Date.now();
-      vi.advanceTimersByTime(1);
+      vi.advanceTimersByTime(20);
       act("press the message box").run(world);
       vi.advanceTimersByTime(1);
       take.run(world);
@@ -535,6 +535,95 @@ const OWN_KEY: Act[] = [
       held.by = box;
     },
   },
+  pressIt,
+];
+
+/**
+ * The card stalls the page while the captain leaves it for the message box, by a press or by Tab, and types: the page
+ * hears of the move late, and the card's script takes focus before the waiting key is handed out.
+ */
+const leftWhileStalled = (by: "press" | "Tab"): Act[] => [
+  pressIt,
+  {
+    name: `a stalled page hears late of a ${by} to the message box, and the card takes the key typed after it`,
+    run: (world) => {
+      const { port } = world.frames[0];
+      const leftAt = Date.now();
+      const timeStamp = performance.now();
+      vi.advanceTimersByTime(5);
+      const pressedAt = Date.now();
+      vi.advanceTimersByTime(50);
+      if (by === "press") page.window.tell("pointerdown", { timeStamp });
+      else port.say("tab", 1, leftAt);
+      page.move(world.box, "inside");
+      take.run(world);
+      // Focus that lands in a frame reads as a Tab that stayed there.
+      if (by === "Tab") port.say("kept", 1);
+      port.say("key", 1, pressedAt);
+    },
+    means: (held, { box, frames }) => {
+      held.by = box;
+      held.takers.add(frames[0]);
+    },
+  },
+  pressIt,
+];
+/**
+ * The same by a Tab to the panel, whose words come only after all of the card's. The card's own key from before the
+ * Tab says nothing, so without one typed after it the card counts again.
+ */
+const tabbedWhileStalled = (caught: boolean): Act[] => [
+  pressIt,
+  act("type a key"),
+  {
+    name: `a Tab from the card to the panel, and the card takes focus back, ${caught ? "with" : "without"} a key typed after it`,
+    run: (world) => {
+      const [{ port }, panel] = world.frames;
+      port.say("tab", 1);
+      const pressedAt = Date.now();
+      panel.port.say("kept", 4);
+      page.move(panel, "inside");
+      take.run(world);
+      port.say("kept", 1);
+      if (caught) port.say("key", 1, pressedAt);
+    },
+    means: (held, { box, frames }) => {
+      held.by = box;
+      if (caught) held.takers.add(frames[0]);
+    },
+  },
+  pressIt,
+];
+/** Out to the browser's own controls by Tab and back the same way, which no page hears. */
+const ROUND_BY_TAB: Act[] = [
+  pressIt,
+  {
+    name: "Tab from the card to the browser's own controls, and back",
+    run: (world) => {
+      const { port } = world.frames[0];
+      port.say("tab", 1);
+      port.say("blur", 1);
+      vi.advanceTimersByTime(400);
+      port.say("focus", 1);
+    },
+    means: () => {},
+  },
+];
+/** A press in the page that moves no focus ends nothing: the keys after it are still the card's own. */
+const PRESS_BESIDE: Act[] = [
+  pressIt,
+  {
+    name: "press a part of the page that takes no focus",
+    run: () => {
+      page.pressed();
+      page.window.tell("pointerdown");
+    },
+    means: () => {},
+  },
+  act("type a key"),
+  act("the window moves focus to the message box"),
+  act("wait 6 seconds"),
+  take,
   pressIt,
 ];
 
@@ -660,7 +749,18 @@ it.each(BROWSERS)(
       for (const act of ACTS) if (wrong.length < 5) await each([...acts, act]);
     };
     await each([]);
-    for (const acts of [LONGER, AWAY, ...FIRST_KEY, OWN_KEY]) {
+    for (const acts of [
+      LONGER,
+      AWAY,
+      ...FIRST_KEY,
+      OWN_KEY,
+      leftWhileStalled("press"),
+      leftWhileStalled("Tab"),
+      tabbedWhileStalled(true),
+      tabbedWhileStalled(false),
+      ROUND_BY_TAB,
+      PRESS_BESIDE,
+    ]) {
       const fault = await play(browser, acts);
       if (fault) wrong.push(fault);
     }

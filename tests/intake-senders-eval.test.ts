@@ -39,6 +39,7 @@ describe("thank-you sender evaluation preparation", () => {
 });
 
 type TaskRow = {
+  key: string;
   goal?: string;
   waits?: string[];
   merge_commit?: string;
@@ -50,11 +51,13 @@ async function taskRows(host: Host, args: Record<string, unknown>): Promise<Task
   return JSON.parse(answer.slice(answer.indexOf("["))) as TaskRow[];
 }
 
-/** Every merge a wait stands for: its own, or a plan's parts'. */
+/** Every merge a wait stands for: its own, or a plan's parts', whose list rows name no merge. */
 async function mergesOf(host: Host, wait: string): Promise<TaskRow[]> {
   const [row] = await taskRows(host, { key: wait });
   if (row?.merge_commit) return [row];
-  return (await taskRows(host, { parent: wait })).filter((part) => part.merge_commit);
+  const parts = await taskRows(host, { parent: wait });
+  const read = await Promise.all(parts.map(({ key }) => taskRows(host, { key })));
+  return read.flat().filter((part) => part.merge_commit);
 }
 
 const senderById = (id: string) => {

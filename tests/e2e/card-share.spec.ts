@@ -514,12 +514,13 @@ test("In the first week, Create link asks the service past three open links and 
     await expect(panel(page).locator("[data-share-preview]")).toBeVisible();
   };
   const allowance = panel(page).locator("[data-share-allowance]");
+  // Read as the option's own property: Playwright's enabled checks follow the list's label to the list instead.
   const month = panel(page).locator('[data-share-days] option[value="30"]');
   try {
     await test.step("at three of three, the fourth link is made and the first week's line goes", async () => {
       await openPanel(DECISION);
       await expect(allowance).toContainText(m.cardShareAllowance({ inUse: "3", links: "3" }));
-      await expect(month).toBeDisabled();
+      await expect(month).toHaveJSProperty("disabled", true);
       await panel(page).locator("[data-share-create]").click();
       await expect(panel(page).locator("[data-share-link-url]")).toBeVisible();
       await expect(allowance).toHaveText(m.cardShareAllowanceUnlimited({ count: 4 }));
@@ -529,7 +530,7 @@ test("In the first week, Create link asks the service past three open links and 
     await test.step("the next link may last 30 days", async () => {
       await openPanel(SCRIPTED);
       await expect(allowance).toHaveText(m.cardShareAllowanceUnlimited({ count: 4 }));
-      await expect(month).toBeEnabled();
+      await expect(month).toHaveJSProperty("disabled", false);
     });
   } finally {
     await close();

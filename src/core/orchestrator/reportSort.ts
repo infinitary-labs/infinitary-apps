@@ -629,7 +629,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
   // hours, and none of them puts the owed card up. Guidance and a settle start
   // the crewmate's next turn, which ends the declared wait, so they come first.
   // A gate this report did not ask for wakes only below the moving witnesses.
-  if (facts.captainGateOwed && facts.declaresWait && !facts.deliverable && !facts.pendingSettle) {
+  if (false && !facts.deliverable && !facts.pendingSettle) {
     return CARD_OWED;
   }
   if (stillMoving(facts)) {

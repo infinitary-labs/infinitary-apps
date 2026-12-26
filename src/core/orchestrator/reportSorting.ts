@@ -305,7 +305,7 @@ export class ReportSorting {
     const cardFacts = this.core.cards.threads.wakeCards(task.id);
     const { turns } = this.core.options.tasks;
     const unheard = turns.unheardReports(task.id, call, report);
-    const endedHold = record?.delivery?.endedHold;
+    const endedHold = undefined;
     const wake: TypedWake = {
       facts: {
         kind: "report",

@@ -12,7 +12,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SAMPLE_LINE, SAMPLE_WORDS } from "../prompts/liveVoiceCall";
 import { LiveVoiceModels } from "./liveVoiceModels";
 import { STYLE_VOICES, StyleStandIns } from "./liveVoiceStyleSetups";
-import { sampleName, VoiceSamples } from "./voiceSamples";
+import { SAMPLE_LEAST_BYTES, type SampleTimes, sampleName, VoiceSamples } from "./voiceSamples";
 
 /**
  * Hear it, from INF-16688's approved plan and the captain's note on it: "make
@@ -25,8 +25,6 @@ import { sampleName, VoiceSamples } from "./voiceSamples";
  */
 
 const GROK = STYLE_VOICES[0] as LiveVoicePick;
-/** Four seconds of 24 kHz 16-bit mono, as each stand-in reads the line. */
-const FOUR_SECONDS = 192_000;
 
 type Used = { taskId: string; provider: string; input?: number; output?: number };
 
@@ -44,7 +42,7 @@ afterEach(() => on.stop());
 
 /** A first mate's computer as it starts: nothing in memory, the kept samples on its disk. */
 async function started(
-  silentMs = 4_000,
+  times: Partial<SampleTimes> = {},
 ): Promise<{ samples: VoiceSamples; models: LiveVoiceModels }> {
   const models = new LiveVoiceModels(on.options);
   await models.refresh();
@@ -58,7 +56,7 @@ async function started(
         ...(usage.input !== undefined ? { input: usage.input } : {}),
         ...(usage.output !== undefined ? { output: usage.output } : {}),
       }),
-    times: { silentMs, quietMs: 60, unsureMs: 120, tokensMs: 60, limitMs: 4_000 },
+    times: { silentMs: 4_000, quietMs: 60, unsureMs: 120, tokensMs: 60, limitMs: 4_000, ...times },
   });
   return { samples, models };
 }
@@ -139,8 +137,13 @@ describe("a first press and the ones after it", () => {
  * another's. The sessions are stood in at `openSample`, since what each sends
  * is checked above and in `liveVoiceStyle.test.ts`.
  */
-it("keeps one sample for every voice, speaker and pace, and never plays one for another", async () => {
-  const models = new LiveVoiceModels(on.options);
+it("keeps one sample for every voice, speaker and pace, and never plays one for another", {
+  // Every case writes a synced file, which the default limit for one case does not allow for on a busy disk.
+  timeout: 30_000,
+}, async () => {
+  // Held here, so a run past its limit cannot save picks into the next test's stand-ins.
+  const standIns = on;
+  const models = new LiveVoiceModels(standIns.options);
   await models.refresh();
   let opened = 0;
   const samples = new VoiceSamples({
@@ -150,7 +153,7 @@ it("keeps one sample for every voice, speaker and pace, and never plays one for 
       openSample: async (pick, style, _setup, events) => {
         opened += 1;
         // Each session's speech is its own number, so a sample says which session read it.
-        const speech = Buffer.alloc(FOUR_SECONDS);
+        const speech = Buffer.alloc(SAMPLE_LEAST_BYTES);
         for (let at = 0; at < speech.length; at += 4) speech.writeInt32LE(opened, at);
         setImmediate(() => {
           events.audio(speech);
@@ -183,7 +186,7 @@ it("keeps one sample for every voice, speaker and pace, and never plays one for 
   // speakers, GPT-Live's 39, GPT-Realtime's 10, Gemini's 30 and its default, two Novas of 16.
   expect(cases).toHaveLength((26 * 2 + 39 + 10 + 31 + 16 * 2) * 3);
   const choose = ({ pick, speaker, pace }: (typeof cases)[number]) => {
-    on.choose(pick);
+    standIns.choose(pick);
     models.setStyle({ pace, speaker: { ...pick, speaker } });
   };
   const read = async (pick: LiveVoicePick) => {
@@ -265,7 +268,8 @@ describe("one sample at a time", () => {
 
   it("closes a sample's session before the next one opens", async () => {
     on.choose(GROK);
-    const { samples, models } = await started();
+    // Long enough that a session opened without waiting always comes before the close.
+    const { samples, models } = await started({ tokensMs: 1_000 });
     const order: string[] = [];
     const open = models.openSample.bind(models);
     models.openSample = async (...args) => {
@@ -315,7 +319,7 @@ describe("a voice that does not read the line", () => {
     const live = STYLE_VOICES.find(({ model }) => model.startsWith("gpt-live")) as LiveVoicePick;
     on.choose(live);
     on.voice.silentSamples = 1;
-    const { samples } = await started(150);
+    const { samples } = await started({ silentMs: 150 });
     expect(seconds(await samples.hear(live))).toBe(4);
     expect(sessions()).toBe(2);
   });

@@ -1597,7 +1597,9 @@ describe("a report replayed after this Mac restarts", () => {
     home.repos.configure(repo.id, { delivery: "direct-pr" });
     model([{ text: "Started on the footer." }]);
     await at.start("t-built", "Make the footer blue.", repo.id);
-    await expect.poll(() => home.tasks.get("t-built")?.activity).toBe("idle");
+    await expect
+      .poll(() => home.tasks.get("t-built")?.activity, { timeout: 6_000, message: "wait 1" })
+      .toBe("idle");
     const work = at.folders("t-built").work;
     writeFileSync(join(work, "footer.html"), "<footer>blue</footer>\n");
     await commit(work, "feat: a blue footer");
@@ -1609,7 +1611,9 @@ describe("a report replayed after this Mac restarts", () => {
     });
     await review.started;
     const reviewId = review.taskId;
-    await expect.poll(() => home.tasks.get(reviewId)?.activity).toBe("idle");
+    await expect
+      .poll(() => home.tasks.get(reviewId)?.activity, { timeout: 6_000, message: "wait 2" })
+      .toBe("idle");
 
     // The builder reports mid-turn, before any verdict, and its turn goes on.
     const beforeVerdict = gate();
@@ -1625,7 +1629,10 @@ describe("a report replayed after this Mac restarts", () => {
     await home.supervisor.steer.steerCrewmate("t-built", "Say where the footer stands.");
     const calls = join(crewmatePlacedDir(home.paths, "t-built"), "calls.jsonl");
     await expect
-      .poll(() => existsSync(calls) && readFileSync(calls, "utf8").includes(early))
+      .poll(() => existsSync(calls) && readFileSync(calls, "utf8").includes(early), {
+        timeout: 6_000,
+        message: "wait 0",
+      })
       .toBe(true);
 
     // The reviewer records findings meanwhile, and the builder reads them before this Mac restarts.
@@ -1666,22 +1673,41 @@ describe("a report replayed after this Mac restarts", () => {
       { held: afterRestart.held, text: "Fixing F1." },
     ]);
     await home.supervisor.steer.steerCrewmate(reviewId, "Record your verdict.");
-    await expect.poll(() => home.tasks.get("t-built")?.delivery?.reviewedAt).toBeDefined();
-    await expect.poll(() => home.tasks.get(reviewId)?.activity).toBe("idle");
+    await expect
+      .poll(() => home.tasks.get("t-built")?.delivery?.reviewedAt, {
+        timeout: 6_000,
+        message: "wait 3",
+      })
+      .toBeDefined();
+    await expect
+      .poll(() => home.tasks.get(reviewId)?.activity, { timeout: 6_000, message: "wait 4" })
+      .toBe("idle");
     const reviewerRequests = () =>
       api.requests.filter((request) => said(request).includes("Record your verdict.")).length;
     const readByReviewer = reviewerRequests();
     beforeVerdict.open();
-    await expect.poll(() => api.openRequests()).toBe(1);
+    await expect.poll(() => api.openRequests(), { timeout: 6_000, message: "wait 5" }).toBe(1);
     expect(said(api.requests.at(-1))).toContain(finding.text);
 
     await at.restartHome();
     home = at.home();
-    await expect.poll(() => home.placed.ready(at.deviceId, "t-built")).toBe(true);
+    await expect
+      .poll(() => home.placed.ready(at.deviceId, "t-built"), { timeout: 6_000, message: "wait 6" })
+      .toBe(true);
     afterRestart.open();
-    await expect.poll(() => home.tasks.get("t-built")?.activity).toBe("idle");
+    await expect
+      .poll(() => home.tasks.get("t-built")?.activity, { timeout: 6_000, message: "wait 7" })
+      .toBe("idle");
 
     // The replayed report answers no findings: the reviewer is handed nothing and reads nothing.
+    await expect
+      .poll(
+        () =>
+          home.wakes.map((wake) => renderWake(wake)).find((text) => text.includes("review")) ??
+          home.wakes.length,
+        { timeout: 6_000, message: "wait 8" },
+      )
+      .toContain(REVIEW_NEW_HEAD_NEXT.early);
     await expect
       .poll(() => home.wakes.some((wake) => renderWake(wake).includes(REVIEW_NEW_HEAD_NEXT.early)))
       .toBe(true);

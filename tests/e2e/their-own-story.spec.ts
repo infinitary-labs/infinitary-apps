@@ -32,8 +32,9 @@ import { pressKey } from "./windowKeys";
  */
 test("someone else's own story opens in a fold on their merge card, pictures and all, from the keyboard", async () => {
   const userDataDir = scratchDir("infinitary-their-story-");
-  const repo = seedRepo(userDataDir, "theirfixture");
-  execFileSync("git", ["-C", repo.repoDir, "branch", "contribution", repo.headSha]);
+  const repo = seedRepo(userDataDir);
+  const headSha = repo.branchHead("main");
+  execFileSync("git", ["-C", repo.repoDir, "branch", "contribution", headSha]);
   const github = await startGitHubStub();
   const author = { login: "octo-crew", id: 9919 };
   for (const name of ["before", "after", "drag"] as const)
@@ -43,7 +44,7 @@ test("someone else's own story opens in a fold on their merge card, pictures and
     branch: "contribution",
     title: "fix(footer): keep the last word on one line",
     body: authorDescription(),
-    headSha: repo.headSha,
+    headSha,
     headRepo: "contributor/r",
     headRepoId: 912,
     author,

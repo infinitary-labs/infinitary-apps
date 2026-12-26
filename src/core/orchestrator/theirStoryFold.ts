@@ -1,5 +1,4 @@
 import { TIERED_STORY_HEADINGS } from "@shared/cardHeadings";
-import type { CardDemoKind, CardPictureExtension } from "@shared/cardPictures";
 import { cardMediaUrl, cardPictureUrl } from "@shared/cardPictures";
 import { said, saidMark } from "@shared/i18n/said";
 import type { AuthorStoryBlock, AuthorStoryMedia, AuthorStorySpan } from "../forge/authorStory";
@@ -83,7 +82,7 @@ function mediaOf({ url, alt }: AuthorStoryMedia, media: Media): string {
 }
 
 /** A kept copy's address on the frame scheme, from the file name the kept story's schema already checked. */
-function named<Extension extends CardPictureExtension | CardDemoKind>(
+function named<Extension extends string>(
   file: string,
   url: (id: string, extension: Extension) => string,
 ): string {
@@ -142,8 +141,12 @@ function blocksOf(blocks: readonly AuthorStoryBlock[], media: Media): string {
       at++;
       before = run();
     }
+    let after: AuthorStoryMedia[] = [];
     // i18n-exempt: the word the description holds
-    const after = side(blocks[at], "After") ? (at++, run()) : [];
+    if (side(blocks[at], "After")) {
+      at++;
+      after = run();
+    }
     if (!after.length) at = from;
     else drawn.push(block.isNew ? newView(after, 1, media) : changedView(before, after, media));
   }

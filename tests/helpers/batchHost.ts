@@ -56,6 +56,9 @@ export class BatchHostForge extends FakeForge {
     upload: async () => {
       throw new Error("No upload expected");
     },
+    download: async () => {
+      throw new Error("No download expected");
+    },
   };
 
   /** `pushed` is the task branch's version where the project lives; null while nothing is pushed. */

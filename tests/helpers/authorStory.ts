@@ -92,7 +92,6 @@ export function authorChange(
         id: "drag",
         kind: "new",
         caption: "Dragging the divider",
-        layout: "stacked",
         before: [],
         after: [entry("drag", "The divider moves right with the pointer", "after")],
       },

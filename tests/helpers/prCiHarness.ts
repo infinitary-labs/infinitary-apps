@@ -16,6 +16,7 @@ import {
   ForgeWriteError,
   type MergeAnswer,
 } from "../../src/core/forge";
+import type { ChangeDeliveryOptions } from "../../src/core/orchestrator/changeContext";
 import {
   type ChangeDelivery,
   createChangeDelivery,

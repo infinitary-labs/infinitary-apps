@@ -293,6 +293,7 @@ export function setupWithFlagship(options: {
   });
   return {
     agent,
+    paths,
     settings,
     events,
     cards: () => cards,

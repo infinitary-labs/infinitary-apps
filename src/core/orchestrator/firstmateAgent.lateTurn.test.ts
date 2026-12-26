@@ -1,3 +1,6 @@
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   CLAUDE_MODEL,
@@ -11,6 +14,7 @@ import {
   resumeOf,
   tick,
 } from "../../../tests/helpers/firstmateHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { DELIVERY_CHANGES, DELIVERY_COMPACT, DELIVERY_COMPLETE } from "./contextDelivery";
 import { CUT_RECOVERY } from "./contextRecovery";
 
@@ -198,5 +202,35 @@ describe("a late first mate turn", () => {
     expect([...t.session.prompts.slice(1), ...t.session.steers].join("\n")).toMatch(
       /good morning[\s\S]*are you there\?/,
     );
+  });
+
+  // INF-18513: a purge that removed the folders while the client still wrote there left a copy behind.
+  it("lets a purge remove the conversations only once a cut has stopped writing", async () => {
+    const t = await seat();
+    let stopped: (cut: boolean) => void = () => {};
+    t.cut.mockImplementation(
+      () =>
+        new Promise<boolean>((resolve) => {
+          stopped = resolve;
+        }),
+    );
+    t.quietFor(90 * MINUTE);
+    const turn = t.agent.converse("good morning");
+    await vi.waitFor(() => expect(t.cut).toHaveBeenCalled());
+    mkdirSync(t.paths.firstmateClaudeDir, { recursive: true });
+    const copy = join(t.paths.firstmateClaudeDir, "claude-cut.jsonl");
+    const purge = t.agent.reset();
+    // As long as many removals take, since `tick` would wait for the cut itself.
+    for (let turn = 0; turn < 20; turn += 1)
+      await rm(scratchDir("infinitary-late-purge-"), { recursive: true });
+    mkdirSync(t.paths.firstmateClaudeDir, { recursive: true });
+    writeFileSync(copy, "the cut's last write");
+    stopped(false);
+    await purge;
+    expect(existsSync(copy)).toBe(false);
+    // The message goes on in the conversation that starts after the purge.
+    await vi.waitFor(() => expect(t.sessions).toHaveLength(2));
+    await answered(t.sessions[1] as FakeSession);
+    await turn;
   });
 });

@@ -1634,6 +1634,8 @@ describe("a report replayed after this Mac restarts", () => {
         message: "wait 0",
       })
       .toBe(true);
+    // Its next request waits at the gate, so the reviewer's steps below are the reviewer's alone.
+    await expect.poll(() => api.openRequests(), { timeout: 6_000, message: "wait 0b" }).toBe(1);
 
     // The reviewer records findings meanwhile, and the builder reads them before this Mac restarts.
     const assigned = home.tasks.get(reviewId)?.delivery;
@@ -1674,11 +1676,12 @@ describe("a report replayed after this Mac restarts", () => {
     ]);
     await home.supervisor.steer.steerCrewmate(reviewId, "Record your verdict.");
     await expect
-      .poll(() => home.tasks.get("t-built")?.delivery?.reviewedAt, {
-        timeout: 6_000,
-        message: "wait 3",
-      })
-      .toBeDefined();
+      .poll(
+        () =>
+          home.tasks.get("t-built")?.delivery?.reviewedAt ?? said(api.requests.at(-1)).slice(-1500),
+        { timeout: 6_000, message: "wait 3" },
+      )
+      .toBeTypeOf("number");
     await expect
       .poll(() => home.tasks.get(reviewId)?.activity, { timeout: 6_000, message: "wait 4" })
       .toBe("idle");

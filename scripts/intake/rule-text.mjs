@@ -103,7 +103,7 @@ export function pageDirections(page) {
  */
 export function directionMismatches(page, carried) {
   const held = pageDirections(page);
-  const value = carried.trim().replace(/\.$/, "");
+  const value = carried.trim().replace(/^Intake directions:\s*/, "").replace(/\.$/, "");
   if (value === "none") return [];
   const unread = `Direction mismatch: cannot read "${value}" as "d:ID REVISION" entries with commas between them, or none.`;
   const out = [];
@@ -142,7 +142,7 @@ function main() {
   const page = readFileSync(pagePath, "utf8");
   const mismatches = values.directions === undefined ? [] : directionMismatches(page, values.directions);
   if (values.saved !== undefined) {
-    const saved = values.saved.trim().replace(/^Rule text /, "");
+    const saved = values.saved.trim().replace(/^(Saved rule:\s*)?(Rule text )?/, "");
     if (saved !== hash) {
       const flag = values.rule === "round" ? "" : ` --rule ${values.rule}`;
       mismatches.unshift(

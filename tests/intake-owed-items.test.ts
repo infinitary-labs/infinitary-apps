@@ -1230,14 +1230,15 @@ describe("rule-text.mjs, the intake prompts' one home", () => {
       );
       expect(stale.status, rule).toBe(1);
       expect(stale.stdout).toContain(`main's is ${hash}`);
-      const same = spawnSync(
-        process.execPath,
-        [RULE_CLI, "--rule", rule, "--check", "--saved", `Rule text ${hash}`],
-        {
-          encoding: "utf8",
-        },
-      );
-      expect(same.status, rule).toBe(0);
+      // A task's goal ends with the whole "Saved rule:" line, which the page has its crewmate pass.
+      for (const saved of [`Rule text ${hash}`, `Saved rule: Rule text ${hash}`]) {
+        const same = spawnSync(
+          process.execPath,
+          [RULE_CLI, "--rule", rule, "--check", "--saved", saved],
+          { encoding: "utf8" },
+        );
+        expect(same.status, `${rule}: ${saved}`).toBe(0);
+      }
     }
   });
 
@@ -1249,6 +1250,9 @@ describe("rule-text.mjs, the intake prompts' one home", () => {
       });
     expect(check("d:d-iv2d2b 1, d:d-m261wr 3").status).toBe(0);
     expect(check("none").status).toBe(0);
+    // The page has the list step pass the brief's whole line.
+    expect(check("Intake directions: d:d-iv2d2b 1, d:d-m261wr 3").status).toBe(0);
+    expect(check("Intake directions: none").status).toBe(0);
     const behind = check("d:d-iv2d2b 1, d:d-m261wr 4, d:d-zz9999 1");
     expect(behind.status).toBe(1);
     expect(behind.stdout.trim().split("\n")).toEqual([

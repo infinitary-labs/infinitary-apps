@@ -207,6 +207,8 @@ export type CoreServices = {
   stopStartReads: () => Promise<void>;
   /** Closes the git endpoint and deletes its keys, once the crew's git has stopped (docs/forge.md, "Crew git through the app"). */
   stopGitRoute: () => void;
+  /** Lets the process that runs the app's gits go once its last one ends; a later git starts from the core. */
+  releaseGitRunner: () => void;
   corrections?: ReturnType<typeof startCorrections>;
   /** Automatic tagging and Check existing tasks (docs/task-tags.md). */
   tagging?: ReturnType<typeof startTaskTagger>;

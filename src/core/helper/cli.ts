@@ -105,6 +105,8 @@ export type CliContext = Pick<
     notifications?: Pick<HostCapabilities["notifications"], "ask">;
     source?: import("../selfSource/resolve").SelfSourceReader;
     version: string;
+    /** Starts the process that runs this computer's gits, on Linux alone (`HostCapabilities.gitRunProcess`). */
+    gitRunProcess?: HostCapabilities["gitRunProcess"];
     /** Which build it runs (`buildIdentityOf`), which its hello tells the home. */
     build?: BuildIdentity;
     /** The folder its app was loaded from: a build of its home's source in its work folder runs from there. */
@@ -791,6 +793,7 @@ async function runCommand(
           : {}),
         diskDiscovery: context.diskDiscovery,
         ...(context.setAsideProcess ? { setAsideProcess: context.setAsideProcess } : {}),
+        gitRunProcess: context.gitRunProcess,
         signOutClaude,
         cleanUp: removing,
         ...(serviceManager

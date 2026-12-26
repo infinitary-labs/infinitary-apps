@@ -23,6 +23,7 @@ import { registerFrameScheme } from "./frames/frameScheme";
 import { askNotification } from "./host/askNotification";
 import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
+import { createGitRunProcessSpawner } from "./host/gitRunProcess";
 import { hostProbes } from "./host/hostProbes";
 import { keepServerUnpaused } from "./host/macPauseMark";
 import { nativeStandbyLock } from "./host/nativeSecrets";
@@ -335,6 +336,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // own, so the copy never drops this process's locks (docs/files.md).
     diskDiscovery: diskDiscovery(join(mainDir, "diskVolumeProcess.js")),
     setAsideProcess: createSetAsideProcessSpawner(join(mainDir, "setAsideProcess.js")),
+    gitRunProcess: createGitRunProcessSpawner(join(mainDir, "gitRunProcess.js")),
     env: process.env,
     stdin: hostPlatform() === "win32" ? windowsStdin() : process.stdin,
     stdout: process.stdout,

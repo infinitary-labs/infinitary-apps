@@ -473,7 +473,10 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         freezeStopped,
       ])
         .then(() => services.placed.answersWritten())
-        .then(() => services.stopGitRoute());
+        .then(() => {
+          services.stopGitRoute();
+          services.releaseGitRunner();
+        });
     },
   };
 }

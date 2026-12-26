@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "linux-git-process",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Fewer short freezes on Linux while the app looks at your projects",
+      "body": "On Linux, every time the app asked git about a project, the window could stop answering clicks and keys for a moment, longer on a busy computer. A small process of its own now starts git, so the window keeps answering.",
+      "noPicture": "Nothing on screen changes: the app pauses less often.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

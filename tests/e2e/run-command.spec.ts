@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { chmodSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
@@ -6,6 +7,7 @@ import { OWN_DISPLAY_SWITCH } from "../../src/core/helper/serviceLifecycle";
 import { RUN_STOP_FILE, RUN_STOP_FOR_FILE } from "../../src/core/helper/windowsTask";
 import { describeCapture } from "../../src/core/hostEnv";
 import { writeLoginShellStub } from "../../src/core/loginShellStub";
+import { appPathsFor } from "../../src/core/paths";
 import { openDatabase } from "../../src/core/storage/db";
 import {
   SAVED_DATA_REFUSAL_MESSAGE,
@@ -26,6 +28,8 @@ import { recordNewerMigration } from "../helpers/database";
 import { pauseMark } from "../helpers/pauseMark";
 import { scratchDir } from "../helpers/scratchDirs";
 import { endCommands, run, runEnv } from "./commandRun";
+import { seedRepo } from "./githubStub";
+import { seedProject } from "./projectSeed";
 import { readSavedData } from "./savedData";
 import { serviceManagerStandIn } from "./serviceManagerStandIn";
 import { MAC_ONLY_TAG } from "./tags";
@@ -204,6 +208,67 @@ test("with a settings file, a run searches the file's folders and asks no login 
   expect(await ran.exited, ran.error()).toBe(0);
   expect(ran.lines()).toEqual([RUN_WORDS.started, RUN_WORDS.stopped]);
   expect(existsSync(shell.log)).toBe(false);
+});
+
+/**
+ * #2086: a git the app starts from its own process on Linux holds that process while it is copied,
+ * so a small process starts them (docs/forge.md). A built app that cannot open that process starts
+ * them itself and says so only in its log, so this reads who started each git. Data: a project on
+ * a real git folder, and a `git` first on the run's path that notes its parent's process id and
+ * command line and runs the real one. Completion: a git whose parent is one of Electron's utility
+ * processes, and that process gone once the run has stopped.
+ */
+test("on Linux, the built app's gits start from a process of their own", async () => {
+  test.skip(process.platform !== "linux", "only Linux starts the app's gits from another process");
+  const userDataDir = scratchDir("infinitary-run-command-");
+  const { repoDir } = seedRepo(userDataDir);
+  const db = openDatabase(userDataDir);
+  seedProject(db, { id: "project", name: "Project", path: repoDir });
+  db.close();
+  const toolsDir = scratchDir("infinitary-run-command-git-");
+  const starters = join(toolsDir, "starters");
+  const realGit = execFileSync("which", ["git"]).toString().trim();
+  // e2e-fixture: input -- a git that notes who started it, then is the real one
+  writeFileSync(
+    join(toolsDir, "git"),
+    `#!/bin/sh\nprintf '%s %s\\n' "$PPID" "$(tr '\\0' ' ' < "/proc/$PPID/cmdline")" >> '${starters}'\nexec '${realGit}' "$@"\n`,
+    { mode: 0o755 },
+  );
+  const settings = join(toolsDir, "infinitary.json");
+  writeFileSync(settings, JSON.stringify({ path: [toolsDir, "/usr/bin", "/bin"] }));
+  const ran = run(await runEnv(userDataDir), ["--settings", settings]);
+  await ran.started();
+  // A save in the personal workspace has the run ask git what changed there. Saved again until a
+  // git starts from the small process: one asked before that process is ready starts from the app.
+  const save = join(appPathsFor(userDataDir).personalWorkspaceDir, "save.txt");
+  let saves = 0;
+  await expect
+    .poll(
+      () => {
+        // e2e-fixture: input -- a save in the personal workspace, as the person's own editor makes one
+        writeFileSync(save, `${++saves}\n`);
+        return existsSync(starters) ? readFileSync(starters, "utf8") : "";
+      },
+      { timeout: 30_000 },
+    )
+    .toContain("--type=utility");
+  /** The processes of its own that started a git and still run. */
+  const running = () =>
+    [...new Set(readFileSync(starters, "utf8").match(/^\d+(?= .*--type=utility)/gm))].filter(
+      (pid) => {
+        try {
+          // Empty for one that has ended and that nothing has collected yet.
+          return readFileSync(`/proc/${pid}/cmdline`, "utf8").includes("--type=utility");
+        } catch {
+          return false;
+        }
+      },
+    );
+  expect(running()).toHaveLength(1);
+  ran.child.kill("SIGTERM");
+  expect(await ran.exited, ran.error()).toBe(0);
+  expect(ran.lines()).toEqual([RUN_WORDS.started, RUN_WORDS.stopped]);
+  await expect.poll(running).toEqual([]);
 });
 
 test("a settings file a run cannot use ends it with 78 and why, kept as its last stop", async () => {

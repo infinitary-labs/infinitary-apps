@@ -121,6 +121,7 @@ import {
 import { keptRoots, runKeptJobHere } from "../tasks/keptRunning";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { runInTerminal } from "../terminalStep/opener";
+import { adoptGitRunner } from "../workspace/gitRunner";
 import { readAutomaticStartup, retireStrays, separateMac } from "./background";
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { Conversations } from "./conversations";
@@ -213,6 +214,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   // here stopped in order, which the conversations tell the home with a turn
   // that run left running (docs/inbox.md, "A turn the app stops under twice").
   const runNote = beginRunNote(dataDir, { log });
+  const releaseGitRunner = adoptGitRunner(options.gitRunProcess);
   // The sign-ins a first mate that moved away from here left, before any loads (docs/devices.md, "The computer it leaves").
   // One that throws is taken back from its journal at the next start; the
   // work run starts with its own sign-ins meanwhile.
@@ -846,6 +848,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
           (owner) => owner.stopKeepingAddressCopies(),
           () => undefined,
         );
+        releaseGitRunner();
         release();
         // What an update that moved or rewrote the background leaves for last.
         const afterUpdate = updates.afterUpdate();

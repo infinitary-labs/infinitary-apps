@@ -481,6 +481,76 @@ describe("a yes the captain gave on a crewmate's card", () => {
     );
   });
 
+  // INF-18616: one changed check takes the list's buttons, and the crewmate
+  // asks again on that same card with the ask that never changed.
+  it("asks a list again on its own card after a plan changes one of its checks", async () => {
+    const h = await startedTask([], true);
+    const live = await plannedChecks(h, [OWN_ACCOUNT, REPOSITORY_LIST]);
+    await live.check("own-account-ask", OWN_ACCOUNT.id);
+    await live.check("repositories-ask", REPOSITORY_LIST.id);
+    const show = (request: string, id?: string) =>
+      h.specs[0]?.onCard?.({
+        ...(id ? { id } : {}),
+        title: "Approve the sign-in checks on your account?",
+        body: "<p>The checks sign in with your own account and change nothing on it.</p>",
+        actions: [
+          { id: "approve", label: "Approve the checks", default: true },
+          { id: "hold", label: "Not now" },
+        ],
+        validationDecision: { request, action: "approve", checks: ["repositories-ask"] },
+      });
+    await show("own-account-ask");
+    await endTurn(h.crewmate, h.taskId, "The checks wait on your approval.");
+    const card = h.supervisor.cards.snapshot().find((entry) => entry.taskId === h.taskId);
+    if (!card) throw new Error("the list card did not go up");
+    const repair = "b".repeat(40);
+    live.commit(repair);
+    h.tasks.delivery.recordChangeEvidence(h.taskId, { validationHead: repair });
+    const cost = "Two sign-ins to your own GitHub account";
+    const receipt = await h.specs[0]?.onReport?.("The check now signs in twice.", undefined, {
+      validation: {
+        kind: "plan",
+        previousRevision: 1,
+        reason: "The check signs in a second time.",
+        scenarios: [{ ...OWN_ACCOUNT, cost }, REPOSITORY_LIST],
+      },
+    });
+    expect(receipt).toContain("still wait unanswered: repositories-ask");
+    expect(h.supervisor.cards.shown(card.id)).toMatchObject({
+      title: "A check in this list changed before you answered",
+      actions: [],
+    });
+    await live.check("own-account-twice", OWN_ACCOUNT.id);
+    await show("own-account-twice", card.id);
+    expect(h.supervisor.cards.shown(card.id)?.body).toContain(cost);
+    h.supervisor.cardActions.act(card.id, "approve", "chrome", {
+      answers: [
+        {
+          name: VALIDATION_CHECKS_FIELD,
+          values: ["own-account-twice", "repositories-ask"],
+          changed: false,
+        },
+      ],
+    });
+    await tick();
+    expect(
+      h.tasks
+        .get(h.taskId)
+        ?.delivery?.captainAllowances?.map((yes) => [
+          yes.card,
+          yes.checks?.map((check) => [check.id, check.cost]),
+        ]),
+    ).toEqual([
+      [
+        card.id,
+        [
+          ["own-account", cost],
+          ["repository-list", REPOSITORY_LIST.cost],
+        ],
+      ],
+    ]);
+  });
+
   // INF-6250 finding 2: on INF-2279 the crewmate committed a repair while its
   // check card waited, and the captain's Allow click approved nothing.
   async function checkCard(h: Awaited<ReturnType<typeof startedTask>>, request: string) {

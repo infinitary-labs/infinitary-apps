@@ -159,7 +159,7 @@ test("Advise sends a finding card away, answers nothing, and the card comes back
   await expect(body.locator('input[value="dash"]')).toHaveAttribute("data-inf-recommended", "");
   await expect(adviceLine(page)).toHaveAttribute("data-state", "idle");
   await expect(
-    card.getByRole("button", { name: m.cardReviewAdviceAgain(), exact: true }),
+    shownEntry(page).getByRole("button", { name: m.cardReviewAdviceAgain(), exact: true }),
   ).toBeVisible();
   await expect(
     shownEntry(page).getByText(m.cardReviewAdviceStartedWords({ words: PRESS_WORDS })),

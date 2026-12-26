@@ -261,8 +261,9 @@ describe("integration calls, roster line, and saved place grants avoid repeated 
     const allowed = await panel.call("Tracker", "create_issue", { id: "42" });
     expect(allowed).toEqual({ text: "ran create_issue" });
     expect(ran).toEqual(["create_issue"]);
-    expect(trackerConnections).toHaveBeenCalledTimes(1);
-    expect(keeps).toHaveBeenCalledTimes(1);
+    const sendReads = "one read checks the send, one holds it to the action it was checked against";
+    expect(trackerConnections, sendReads).toHaveBeenCalledTimes(2);
+    expect(keeps, sendReads).toHaveBeenCalledTimes(2);
     expect(mcpPolicy).toHaveBeenCalledTimes(1);
 
     const undeclared = await panel.call("Tracker", "delete_issue", { id: "42" });

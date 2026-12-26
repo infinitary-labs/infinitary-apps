@@ -326,6 +326,10 @@ const GIVEN: Record<string, (given: Answer) => string> = {
       `facts: ${JSON.stringify({ ...facts, change: { id: change_id ?? null, base: base ?? null }, checks: listed(checks) })}`,
       ...(note ? [note] : []),
     ].join("\n"),
+  knowledge: ({ total, hits, ...rest }) =>
+    Array.isArray(hits)
+      ? [`${total} matches, best first:`, ...hits.map((hit) => `- ${hit}`)].join("\n")
+      : json({ total, hits, ...rest }),
   tasks: ({ shown, total, tasks, next, ...rest }) =>
     tasks === undefined
       ? json({ shown, total, next, ...rest })

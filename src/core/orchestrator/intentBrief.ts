@@ -980,6 +980,7 @@ export type BasisBriefFacts = {
   title: string;
   /** The captain's own words on that task, when the record kept them. */
   userWords?: string;
+  updatedAttachmentLocations?: boolean;
   /** Its report, verbatim. */
   outcome?: string;
   /** Its latest typed result, as the host checked it (INF-799 piece 1). */
@@ -1112,7 +1113,14 @@ export function basisSectionParts(
         : `Recorded origin ${facts.key} "${facts.title}" (discovered-from provenance, not inferred approval). What that task recorded:`,
   ];
   if (facts.userWords) {
-    lines.push("", `What the captain asked of it, verbatim:`, facts.userWords);
+    lines.push(
+      "",
+      facts.updatedAttachmentLocations
+        ? // i18n-exempt: this is the model's brief, with its saved transcript using the same words.
+          "What the captain asked of it, with attachment locations updated:"
+        : "What the captain asked of it, verbatim:",
+      facts.userWords,
+    );
   }
   const builderBasis = source === "basis" && builder;
   if (builderBasis && facts.carried?.length) lines.push("", APPROVAL_WORDS_LEAD, ...facts.carried);

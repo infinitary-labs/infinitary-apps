@@ -47,6 +47,7 @@
   "refuseShowAStartedTasksRecordFirst": "Hãy mở hồ sơ của một tác vụ đã khởi chạy trước",
   "refuseShowATaggableTasksRecordFirst": "Hãy mở hồ sơ của một tác vụ thuộc dự án có nhãn trước",
   "refuseTabIsOnComputer": "{tab} nằm trên {computer}",
+  "refuseThatRailIsNotShown": "Thanh bên đó không có trên màn hình",
   "refuseThatTabIsAlreadyShown": "Thẻ mục đó đang hiển thị rồi",
   "refuseThereIsNoOtherTabToGo": "Không có thẻ mục nào khác để chuyển tới",
   "refuseThereIsOnlyOneProject": "Chỉ có một dự án duy nhất",

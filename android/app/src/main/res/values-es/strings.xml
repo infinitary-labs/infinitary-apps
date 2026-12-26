@@ -450,9 +450,13 @@
     <string name="accountsSignInNoAnswer">%1$s no respondió en un minuto, así que su inicio de sesión no llegó a empezar. Vuelve a intentarlo.</string>
     <string name="accountsStopCommand">Detener el comando</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex todavía no inició sesión en %1$s, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex.</string>
+    <string name="activityLeftRailWidthReset">barra izquierda de vuelta a su ancho predeterminado</string>
+    <string name="activityLeftRailWidthSet">barra izquierda ajustada al %1$s %% de la ventana</string>
     <string name="activityMadeAPicture">Creó una imagen</string>
     <string name="activityMadePicture">Creó una imagen: %1$s</string>
     <string name="activityPanelLinesLabel">Líneas de actividad</string>
+    <string name="activityRightRailWidthReset">barra derecha de vuelta a su ancho predeterminado</string>
+    <string name="activityRightRailWidthSet">barra derecha ajustada al %1$s %% de la ventana</string>
     <string name="activitySearchedWebWith">Buscó en la web con %2$s: \"%1$s\"</string>
     <string name="attachCancelled">Se canceló %1$s</string>
     <string name="automationDaysEveryDay">Todos los días</string>
@@ -1968,6 +1972,9 @@
     <string name="commandProjectFocusOpenWords">filtrar, proyecto, etiqueta</string>
     <string name="commandProjectsMoveFromFirstmate">Migrar una configuración de kunchenguid/firstmate</string>
     <string name="commandProjectsMoveFromFirstmateWords">migrar, mover, importar, proyectos, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">Cambiar el ancho de la barra izquierda</string>
+    <string name="commandRailsResizeRight">Cambiar el ancho de la barra derecha</string>
+    <string name="commandRailsResizeWords">panel, ancho, ensanchar, estrechar, arrastrar</string>
     <string name="commandRegionsDown">Ir a la parte de la ventana de abajo</string>
     <string name="commandRegionsDownWords">sección, panel, abajo</string>
     <string name="commandRegionsLeft">Ir a la parte de la ventana de la izquierda</string>
@@ -4229,6 +4236,7 @@
     <string name="panelChangeProjectRunsOn">Qué computadora ejecuta las tareas de un proyecto</string>
     <string name="panelChangeProjectSettings">Los ajustes de un proyecto</string>
     <string name="panelChangeProjectsFolder">La carpeta de proyectos</string>
+    <string name="panelChangeRailWidth">El ancho de una barra lateral</string>
     <string name="panelChangeRefreshUsage">Actualizar el uso</string>
     <string name="panelChangeReleasePage">Abrir la página de una versión</string>
     <string name="panelChangeRunbook">Qué manuales están activados</string>
@@ -6575,6 +6583,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">Primero muestra el registro de una tarea iniciada</string>
     <string name="refuseShowATaggableTasksRecordFirst">Primero muestra el registro de una tarea cuyo proyecto tenga etiquetas</string>
     <string name="refuseTabIsOnComputer">%2$s está en %1$s</string>
+    <string name="refuseThatRailIsNotShown">Esa barra no está en pantalla</string>
     <string name="refuseThatTabIsAlreadyShown">Esa pestaña ya se muestra</string>
     <string name="refuseThereIsNoOtherTabToGo">No hay otra pestaña a la que ir</string>
     <string name="refuseThereIsOnlyOneProject">Solo hay un proyecto</string>

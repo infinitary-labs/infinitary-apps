@@ -136,23 +136,25 @@ export function arrangePanels(layout: Layout, panels: readonly ArrangedPanel[]):
 /**
  * Reset to defaults, as Settings → Panels and the first mate's panel reset
  * write it: every panel back where it asks to be, in its own order. Shown,
- * hidden and collapsed stay; the More pick and the places saved before the
- * arrangement existed go too, so an older build agrees.
+ * hidden and collapsed stay. The dragged rail widths go back too, and the
+ * More pick and the places saved before the arrangement existed go, so an
+ * older build agrees.
  */
 export function resetLayout(layout: Layout, panels: readonly ArrangedPanel[]): Layout {
   const { morePick: _pick, panelOrder: _order, ...rest } = layout;
-  return { ...rest, placements: {}, arrangement: defaultArrangement(panels) };
+  return { ...rest, placements: {}, arrangement: defaultArrangement(panels), railWidths: {} };
 }
 
 /**
- * Whether Reset to defaults would change the saved layout: a More pick or
- * older saved places it clears, or a panel out of its default place. A
- * listed panel the caller does not know is left out, since the caller may
- * know fewer panels than the core.
+ * Whether Reset to defaults would change the saved layout: a More pick,
+ * older saved places or a dragged rail width it clears, or a panel out of
+ * its default place. A listed panel the caller does not know is left out,
+ * since the caller may know fewer panels than the core.
  */
 export function resetChangesLayout(layout: Layout, panels: readonly ArrangedPanel[]): boolean {
   if (layout.morePick !== undefined || (layout.panelOrder?.length ?? 0) > 0) return true;
   if (Object.keys(layout.placements).length > 0) return true;
+  if (Object.keys(layout.railWidths ?? {}).length > 0) return true;
   const known = new Set(panels.map((panel) => panel.id));
   const now = arrangePanels(layout, panels);
   const reduced = emptyArrangement();

@@ -434,9 +434,13 @@
     <string name="accountsSignInNoAnswer">%1$s 在一分鐘內沒有回應，因此登入沒有開始。請再試一次。</string>
     <string name="accountsStopCommand">停止指令</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex 尚未登入 %1$s，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。</string>
+    <string name="activityLeftRailWidthReset">左側欄已恢復預設寬度</string>
+    <string name="activityLeftRailWidthSet">左側欄已設為視窗的 %1$s%%</string>
     <string name="activityMadeAPicture">生成了圖片</string>
     <string name="activityMadePicture">生成了圖片：%1$s</string>
     <string name="activityPanelLinesLabel">動態項目</string>
+    <string name="activityRightRailWidthReset">右側欄已恢復預設寬度</string>
+    <string name="activityRightRailWidthSet">右側欄已設為視窗的 %1$s%%</string>
     <string name="activitySearchedWebWith">用 %2$s 在網路上搜尋了「%1$s」</string>
     <string name="attachCancelled">已取消 %1$s</string>
     <string name="automationDaysEveryDay">每天</string>
@@ -1802,6 +1806,9 @@
     <string name="commandProjectFocusOpenWords">篩選, 專案, 標籤</string>
     <string name="commandProjectsMoveFromFirstmate">移轉 kunchenguid/firstmate 設定</string>
     <string name="commandProjectsMoveFromFirstmateWords">移轉, 遷移, 匯入, 專案, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">調整左側欄寬度</string>
+    <string name="commandRailsResizeRight">調整右側欄寬度</string>
+    <string name="commandRailsResizeWords">面板, 寬度, 加寬, 變窄, 拖曳</string>
     <string name="commandRegionsDown">前往視窗下方的部分</string>
     <string name="commandRegionsDownWords">窗格, 面板, 下</string>
     <string name="commandRegionsLeft">前往視窗左側的部分</string>
@@ -3949,6 +3956,7 @@
     <string name="panelChangeProjectRunsOn">執行專案任務的電腦</string>
     <string name="panelChangeProjectSettings">專案的設定</string>
     <string name="panelChangeProjectsFolder">專案資料夾</string>
+    <string name="panelChangeRailWidth">側欄寬度</string>
     <string name="panelChangeRefreshUsage">重新整理用量</string>
     <string name="panelChangeReleasePage">開啟版本的發行頁面</string>
     <string name="panelChangeRunbook">啟用的作業手冊</string>
@@ -6119,6 +6127,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">請先顯示一項已開始任務的紀錄</string>
     <string name="refuseShowATaggableTasksRecordFirst">請先顯示一項所在專案有標籤的任務的紀錄</string>
     <string name="refuseTabIsOnComputer">%2$s 在 %1$s 上</string>
+    <string name="refuseThatRailIsNotShown">該側欄目前未顯示</string>
     <string name="refuseThatTabIsAlreadyShown">那個分頁已經顯示</string>
     <string name="refuseThereIsNoOtherTabToGo">沒有其他分頁可以前往</string>
     <string name="refuseThereIsOnlyOneProject">只有一個專案</string>

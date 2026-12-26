@@ -407,9 +407,13 @@
 "accountsSignInNoAnswer" = "%1$@ が 1 分以内に応答しなかったため、サインインは始まりませんでした。もう一度お試しください。";
 "accountsStopCommand" = "コマンドを停止";
 "accountsUseSavedResetsSignInFirst" = "Codex はまだ %1$@ にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。";
+"activityLeftRailWidthReset" = "左のパネル列をデフォルトの幅に戻しました";
+"activityLeftRailWidthSet" = "左のパネル列をウィンドウの%1$@%%に設定しました";
 "activityMadeAPicture" = "画像を作成";
 "activityMadePicture" = "画像を作成：%1$@";
 "activityPanelLinesLabel" = "アクティビティの行";
+"activityRightRailWidthReset" = "右のパネル列をデフォルトの幅に戻しました";
+"activityRightRailWidthSet" = "右のパネル列をウィンドウの%1$@%%に設定しました";
 "activitySearchedWebWith" = "%2$@ でウェブを検索：「%1$@」";
 "attachCancelled" = "%1$@ を取り消しました";
 "automationDaysEveryDay" = "毎日";
@@ -1550,6 +1554,9 @@
 "commandProjectFocusOpenWords" = "フィルター, 絞り込み, プロジェクト";
 "commandProjectsMoveFromFirstmate" = "kunchenguid/firstmate の環境を移行";
 "commandProjectsMoveFromFirstmateWords" = "移行, インポート, 移す, プロジェクト, firstmate, kunchenguid";
+"commandRailsResizeLeft" = "左のパネル列の幅を変更";
+"commandRailsResizeRight" = "右のパネル列の幅を変更";
+"commandRailsResizeWords" = "パネル, 幅, 広げる, 狭める, ドラッグ";
 "commandRegionsDown" = "ウインドウの下の部分へ移動";
 "commandRegionsDownWords" = "ペイン, パネル, 下";
 "commandRegionsLeft" = "ウインドウの左の部分へ移動";
@@ -3526,6 +3533,7 @@
 "panelChangeProjectRunsOn" = "プロジェクトのタスクを実行するコンピュータ";
 "panelChangeProjectSettings" = "プロジェクトの設定";
 "panelChangeProjectsFolder" = "プロジェクトフォルダ";
+"panelChangeRailWidth" = "パネル列の幅";
 "panelChangeRefreshUsage" = "使用量を更新";
 "panelChangeReleasePage" = "バージョンのリリースページを開く";
 "panelChangeRunbook" = "有効なランブック";
@@ -5432,6 +5440,7 @@
 "refuseShowAStartedTasksRecordFirst" = "先に開始済みのタスクの記録を表示してください";
 "refuseShowATaggableTasksRecordFirst" = "先にタグのあるプロジェクトのタスクの記録を表示してください";
 "refuseTabIsOnComputer" = "%2$@ は %1$@ にあります";
+"refuseThatRailIsNotShown" = "そのパネル列は表示されていません";
 "refuseThatTabIsAlreadyShown" = "そのタブはすでに表示されています";
 "refuseThereIsNoOtherTabToGo" = "移動できる他のタブがありません";
 "refuseThereIsOnlyOneProject" = "プロジェクトは1つだけです";

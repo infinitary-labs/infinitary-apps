@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "przywrócono domyślną szerokość lewego paska bocznego",
+  "activityLeftRailWidthSet": "ustawiono szerokość lewego paska bocznego na {percent}% okna",
   "activityMadeAPicture": "Utworzono obraz",
   "activityMadePicture": "Utworzono obraz: {path}",
   "activityPanelLinesLabel": "Wiersze aktywności",
+  "activityRightRailWidthReset": "przywrócono domyślną szerokość prawego paska bocznego",
+  "activityRightRailWidthSet": "ustawiono szerokość prawego paska bocznego na {percent}% okna",
   "activitySearchedWebWith": "Wyszukano w sieci przez {source}: „{query}”"
 }

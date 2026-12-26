@@ -458,9 +458,13 @@
     <string name="accountsSignInNoAnswer">Poskytovatel %1$s do minuty neodpověděl, a proto se jeho přihlášení vůbec nespustilo. Zkuste to znovu.</string>
     <string name="accountsStopCommand">Zastavit příkaz</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ještě není přihlášen k účtu %1$s, takže volba „Uplatňovat uložené resety automaticky“ zůstává vypnutá. Zapnutím na řádku účtu v Nastavení Codex přihlásíte.</string>
+    <string name="activityLeftRailWidthReset">levá lišta má znovu výchozí šířku</string>
+    <string name="activityLeftRailWidthSet">šířka levé lišty nastavena na %1$s %% okna</string>
     <string name="activityMadeAPicture">Vytvořil obrázek</string>
     <string name="activityMadePicture">Vytvořil obrázek: %1$s</string>
     <string name="activityPanelLinesLabel">Řádky aktivity</string>
+    <string name="activityRightRailWidthReset">pravá lišta má znovu výchozí šířku</string>
+    <string name="activityRightRailWidthSet">šířka pravé lišty nastavena na %1$s %% okna</string>
     <string name="activitySearchedWebWith">Hledal na webu „%1$s“ pomocí služby %2$s</string>
     <string name="attachCancelled">Zrušeno: %1$s</string>
     <string name="automationDaysEveryDay">Každý den</string>
@@ -2051,6 +2055,9 @@
     <string name="commandProjectFocusOpenWords">filtr, projekt, čip</string>
     <string name="commandProjectsMoveFromFirstmate">Převést nastavení z kunchenguid/firstmate</string>
     <string name="commandProjectsMoveFromFirstmateWords">přesunout, migrovat, import, projekty, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">Změnit šířku levé lišty</string>
+    <string name="commandRailsResizeRight">Změnit šířku pravé lišty</string>
+    <string name="commandRailsResizeWords">panel, šířka, širší, užší, přetáhnout</string>
     <string name="commandRegionsDown">Přejít na část okna níže</string>
     <string name="commandRegionsDownWords">podokno, panel, dolů</string>
     <string name="commandRegionsLeft">Přejít na část okna vlevo</string>
@@ -4369,6 +4376,7 @@
     <string name="panelChangeProjectRunsOn">Který počítač spouští úkoly projektu</string>
     <string name="panelChangeProjectSettings">Nastavení projektu</string>
     <string name="panelChangeProjectsFolder">Složka projektů</string>
+    <string name="panelChangeRailWidth">Šířka postranní lišty</string>
     <string name="panelChangeRefreshUsage">Obnovit využití</string>
     <string name="panelChangeReleasePage">Otevřít stránku vydání verze</string>
     <string name="panelChangeRunbook">Které postupy jsou zapnuté</string>
@@ -6803,6 +6811,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">Nejdřív zobrazte záznam spuštěného úkolu</string>
     <string name="refuseShowATaggableTasksRecordFirst">Nejdřív zobrazte záznam úkolu, jehož projekt má štítky</string>
     <string name="refuseTabIsOnComputer">%2$s je na počítači %1$s</string>
+    <string name="refuseThatRailIsNotShown">Tato lišta není na obrazovce</string>
     <string name="refuseThatTabIsAlreadyShown">Tato záložka už je zobrazená</string>
     <string name="refuseThereIsNoOtherTabToGo">Není jiná záložka, na kterou přejít</string>
     <string name="refuseThereIsOnlyOneProject">Je tu jen jeden projekt</string>

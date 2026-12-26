@@ -450,9 +450,13 @@
     <string name="accountsSignInNoAnswer">%1$s não respondeu em um minuto, então o login nem começou. Tente de novo.</string>
     <string name="accountsStopCommand">Parar o comando</string>
     <string name="accountsUseSavedResetsSignInFirst">O Codex ainda não fez login em %1$s, então “Usar redefinições salvas por conta própria” continua desligado. Ligue na linha da conta nas configurações para fazer login no Codex.</string>
+    <string name="activityLeftRailWidthReset">barra lateral esquerda de volta à largura padrão</string>
+    <string name="activityLeftRailWidthSet">barra lateral esquerda ajustada para %1$s%% da janela</string>
     <string name="activityMadeAPicture">Criou uma imagem</string>
     <string name="activityMadePicture">Criou uma imagem: %1$s</string>
     <string name="activityPanelLinesLabel">Linhas de atividade</string>
+    <string name="activityRightRailWidthReset">barra lateral direita de volta à largura padrão</string>
+    <string name="activityRightRailWidthSet">barra lateral direita ajustada para %1$s%% da janela</string>
     <string name="activitySearchedWebWith">Pesquisou na web com %2$s: \"%1$s\"</string>
     <string name="attachCancelled">%1$s cancelado</string>
     <string name="automationDaysEveryDay">Todo dia</string>
@@ -1968,6 +1972,9 @@
     <string name="commandProjectFocusOpenWords">filtrar, filtro, projeto, etiqueta</string>
     <string name="commandProjectsMoveFromFirstmate">Migrar uma configuração do kunchenguid/firstmate</string>
     <string name="commandProjectsMoveFromFirstmateWords">migrar, mover, importar, projetos, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">Redimensionar a barra lateral esquerda</string>
+    <string name="commandRailsResizeRight">Redimensionar a barra lateral direita</string>
+    <string name="commandRailsResizeWords">painel, largura, alargar, estreitar, arrastar</string>
     <string name="commandRegionsDown">Ir para a parte da janela abaixo</string>
     <string name="commandRegionsDownWords">área, painel, abaixo</string>
     <string name="commandRegionsLeft">Ir para a parte da janela à esquerda</string>
@@ -4229,6 +4236,7 @@
     <string name="panelChangeProjectRunsOn">Qual computador executa as tarefas de um projeto</string>
     <string name="panelChangeProjectSettings">As configurações de um projeto</string>
     <string name="panelChangeProjectsFolder">A pasta de projetos</string>
+    <string name="panelChangeRailWidth">A largura de uma barra lateral</string>
     <string name="panelChangeRefreshUsage">Atualizar o uso</string>
     <string name="panelChangeReleasePage">Abrir a página de uma versão</string>
     <string name="panelChangeRunbook">Quais manuais estão ativos</string>
@@ -6575,6 +6583,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">Mostre primeiro o registro de uma tarefa iniciada</string>
     <string name="refuseShowATaggableTasksRecordFirst">Mostre primeiro o registro de uma tarefa cujo projeto tenha etiquetas</string>
     <string name="refuseTabIsOnComputer">%2$s está em %1$s</string>
+    <string name="refuseThatRailIsNotShown">Essa barra lateral não está na tela</string>
     <string name="refuseThatTabIsAlreadyShown">Essa aba já está sendo mostrada</string>
     <string name="refuseThereIsNoOtherTabToGo">Não há outra aba para onde ir</string>
     <string name="refuseThereIsOnlyOneProject">Há apenas um projeto</string>

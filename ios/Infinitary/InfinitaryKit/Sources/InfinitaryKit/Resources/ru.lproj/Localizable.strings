@@ -407,9 +407,13 @@
 "accountsSignInNoAnswer" = "%1$@ не ответил за минуту, поэтому вход так и не начался. Попробуйте снова.";
 "accountsStopCommand" = "Остановить команду";
 "accountsUseSavedResetsSignInFirst" = "Codex ещё не вошёл в аккаунт %1$@, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.";
+"activityLeftRailWidthReset" = "левой колонке возвращена исходная ширина";
+"activityLeftRailWidthSet" = "ширина левой колонки теперь %1$@%% окна";
 "activityMadeAPicture" = "Создал изображение";
 "activityMadePicture" = "Создал изображение: %1$@";
 "activityPanelLinesLabel" = "Строки активности";
+"activityRightRailWidthReset" = "правой колонке возвращена исходная ширина";
+"activityRightRailWidthSet" = "ширина правой колонки теперь %1$@%% окна";
 "activitySearchedWebWith" = "Искал в интернете с помощью %2$@: «%1$@»";
 "attachCancelled" = "Отменено: %1$@";
 "automationDaysEveryDay" = "Каждый день";
@@ -1550,6 +1554,9 @@
 "commandProjectFocusOpenWords" = "фильтр, проект, плашка";
 "commandProjectsMoveFromFirstmate" = "Перенести настройку kunchenguid/firstmate";
 "commandProjectsMoveFromFirstmateWords" = "перенести, миграция, импорт, проекты, firstmate, kunchenguid";
+"commandRailsResizeLeft" = "Изменить ширину левой колонки";
+"commandRailsResizeRight" = "Изменить ширину правой колонки";
+"commandRailsResizeWords" = "панель, ширина, шире, уже, перетащить";
 "commandRegionsDown" = "Перейти к части окна ниже";
 "commandRegionsDownWords" = "область, панель, вниз";
 "commandRegionsLeft" = "Перейти к части окна слева";
@@ -3526,6 +3533,7 @@
 "panelChangeProjectRunsOn" = "Какой компьютер выполняет задачи проекта";
 "panelChangeProjectSettings" = "Настройки проекта";
 "panelChangeProjectsFolder" = "Папка проектов";
+"panelChangeRailWidth" = "Ширина боковой колонки";
 "panelChangeRefreshUsage" = "Обновить данные об использовании";
 "panelChangeReleasePage" = "Открыть страницу выпуска версии";
 "panelChangeRunbook" = "Какие руководства включены";
@@ -5432,6 +5440,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Сначала покажите журнал запущенной задачи";
 "refuseShowATaggableTasksRecordFirst" = "Сначала покажите журнал задачи, в проекте которой есть метки";
 "refuseTabIsOnComputer" = "Раздел «%2$@» есть только на компьютере %1$@";
+"refuseThatRailIsNotShown" = "Этой колонки нет на экране";
 "refuseThatTabIsAlreadyShown" = "Эта вкладка уже показана";
 "refuseThereIsNoOtherTabToGo" = "Нет другой вкладки для перехода";
 "refuseThereIsOnlyOneProject" = "Есть только один проект";

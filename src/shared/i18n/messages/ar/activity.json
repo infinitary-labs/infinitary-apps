@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "عاد الشريط الأيسر إلى عرضه الافتراضي",
+  "activityLeftRailWidthSet": "ضُبط عرض الشريط الأيسر على {percent}% من النافذة",
   "activityMadeAPicture": "صنع صورة",
   "activityMadePicture": "صنع صورة: {path}",
   "activityPanelLinesLabel": "أسطر النشاط",
+  "activityRightRailWidthReset": "عاد الشريط الأيمن إلى عرضه الافتراضي",
+  "activityRightRailWidthSet": "ضُبط عرض الشريط الأيمن على {percent}% من النافذة",
   "activitySearchedWebWith": "بحث في الويب باستخدام {source} عن \"{query}\""
 }

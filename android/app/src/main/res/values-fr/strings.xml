@@ -450,9 +450,13 @@
     <string name="accountsSignInNoAnswer">%1$s n’a pas répondu en moins d’une minute, sa connexion n’a donc jamais commencé. Réessayez.</string>
     <string name="accountsStopCommand">Arrêter la commande</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex n’est pas encore connecté à %1$s, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex.</string>
+    <string name="activityLeftRailWidthReset">colonne de gauche revenue à sa largeur par défaut</string>
+    <string name="activityLeftRailWidthSet">colonne de gauche réglée à %1$s %% de la fenêtre</string>
     <string name="activityMadeAPicture">A créé une image</string>
     <string name="activityMadePicture">A créé une image : %1$s</string>
     <string name="activityPanelLinesLabel">Lignes d’activité</string>
+    <string name="activityRightRailWidthReset">colonne de droite revenue à sa largeur par défaut</string>
+    <string name="activityRightRailWidthSet">colonne de droite réglée à %1$s %% de la fenêtre</string>
     <string name="activitySearchedWebWith">A cherché sur le web avec %2$s : « %1$s »</string>
     <string name="attachCancelled">%1$s annulé</string>
     <string name="automationDaysEveryDay">Tous les jours</string>
@@ -1968,6 +1972,9 @@
     <string name="commandProjectFocusOpenWords">filtre, projet, pastille</string>
     <string name="commandProjectsMoveFromFirstmate">Migrer une configuration kunchenguid/firstmate</string>
     <string name="commandProjectsMoveFromFirstmateWords">migrer, déplacer, importer, projets, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">Redimensionner la colonne de gauche</string>
+    <string name="commandRailsResizeRight">Redimensionner la colonne de droite</string>
+    <string name="commandRailsResizeWords">panneau, largeur, élargir, rétrécir, glisser</string>
     <string name="commandRegionsDown">Aller à la partie de la fenêtre en dessous</string>
     <string name="commandRegionsDownWords">volet, panneau, bas</string>
     <string name="commandRegionsLeft">Aller à la partie de la fenêtre à gauche</string>
@@ -4229,6 +4236,7 @@
     <string name="panelChangeProjectRunsOn">L’ordinateur qui exécute les tâches d’un projet</string>
     <string name="panelChangeProjectSettings">Les réglages d’un projet</string>
     <string name="panelChangeProjectsFolder">Le dossier des projets</string>
+    <string name="panelChangeRailWidth">La largeur d’une colonne latérale</string>
     <string name="panelChangeRefreshUsage">Actualiser l’utilisation</string>
     <string name="panelChangeReleasePage">Ouvrir la page d’une version</string>
     <string name="panelChangeRunbook">Les procédures activées</string>
@@ -6575,6 +6583,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">Affichez d’abord la fiche d’une tâche démarrée</string>
     <string name="refuseShowATaggableTasksRecordFirst">Affichez d’abord la fiche d’une tâche dont le projet a des étiquettes</string>
     <string name="refuseTabIsOnComputer">%2$s est sur %1$s</string>
+    <string name="refuseThatRailIsNotShown">Cette colonne n’est pas à l’écran</string>
     <string name="refuseThatTabIsAlreadyShown">Cet onglet est déjà affiché</string>
     <string name="refuseThereIsNoOtherTabToGo">Il n’y a pas d’autre onglet où aller</string>
     <string name="refuseThereIsOnlyOneProject">Il n’y a qu’un seul projet</string>

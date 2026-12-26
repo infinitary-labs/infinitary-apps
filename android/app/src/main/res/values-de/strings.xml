@@ -442,9 +442,13 @@
     <string name="accountsSignInNoAnswer">%1$s hat nicht innerhalb einer Minute geantwortet, daher hat die Anmeldung nie begonnen. Versuch es noch einmal.</string>
     <string name="accountsStopCommand">Befehl stoppen</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ist noch nicht bei %1$s angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.</string>
+    <string name="activityLeftRailWidthReset">Linke Leiste wieder in Standardbreite</string>
+    <string name="activityLeftRailWidthSet">Linke Leiste auf %1$s %% des Fensters gesetzt</string>
     <string name="activityMadeAPicture">Bild erstellt</string>
     <string name="activityMadePicture">Bild erstellt: %1$s</string>
     <string name="activityPanelLinesLabel">Aktivitätszeilen</string>
+    <string name="activityRightRailWidthReset">Rechte Leiste wieder in Standardbreite</string>
+    <string name="activityRightRailWidthSet">Rechte Leiste auf %1$s %% des Fensters gesetzt</string>
     <string name="activitySearchedWebWith">Mit %2$s im Web nach „%1$s“ gesucht</string>
     <string name="attachCancelled">%1$s abgebrochen</string>
     <string name="automationDaysEveryDay">Jeden Tag</string>
@@ -1885,6 +1889,9 @@
     <string name="commandProjectFocusOpenWords">Filter, filtern, Projekt</string>
     <string name="commandProjectsMoveFromFirstmate">Ein kunchenguid/firstmate-Setup übernehmen</string>
     <string name="commandProjectsMoveFromFirstmateWords">umziehen, migrieren, übernehmen, importieren, Projekte, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">Breite der linken Leiste ändern</string>
+    <string name="commandRailsResizeRight">Breite der rechten Leiste ändern</string>
+    <string name="commandRailsResizeWords">Panel, Breite, breiter, schmaler, ziehen</string>
     <string name="commandRegionsDown">Zum Teil des Fensters darunter gehen</string>
     <string name="commandRegionsDownWords">Bereich, Panel, unten, runter</string>
     <string name="commandRegionsLeft">Zum Teil des Fensters links gehen</string>
@@ -4089,6 +4096,7 @@
     <string name="panelChangeProjectRunsOn">Welcher Computer die Aufgaben eines Projekts ausführt</string>
     <string name="panelChangeProjectSettings">Einstellungen eines Projekts</string>
     <string name="panelChangeProjectsFolder">Projektordner</string>
+    <string name="panelChangeRailWidth">Breite einer Leiste</string>
     <string name="panelChangeRefreshUsage">Nutzung aktualisieren</string>
     <string name="panelChangeReleasePage">Release-Seite einer Version öffnen</string>
     <string name="panelChangeRunbook">Welche Leitfäden aktiv sind</string>
@@ -6347,6 +6355,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">Zeig zuerst das Protokoll einer gestarteten Aufgabe</string>
     <string name="refuseShowATaggableTasksRecordFirst">Zeig zuerst das Protokoll einer Aufgabe, deren Projekt Tags hat</string>
     <string name="refuseTabIsOnComputer">%2$s ist auf %1$s</string>
+    <string name="refuseThatRailIsNotShown">Diese Leiste ist nicht zu sehen</string>
     <string name="refuseThatTabIsAlreadyShown">Dieser Tab wird schon angezeigt</string>
     <string name="refuseThereIsNoOtherTabToGo">Es gibt keinen anderen Tab</string>
     <string name="refuseThereIsOnlyOneProject">Es gibt nur ein Projekt</string>

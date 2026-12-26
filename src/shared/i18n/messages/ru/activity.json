@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "левой колонке возвращена исходная ширина",
+  "activityLeftRailWidthSet": "ширина левой колонки теперь {percent}% окна",
   "activityMadeAPicture": "Создал изображение",
   "activityMadePicture": "Создал изображение: {path}",
   "activityPanelLinesLabel": "Строки активности",
+  "activityRightRailWidthReset": "правой колонке возвращена исходная ширина",
+  "activityRightRailWidthSet": "ширина правой колонки теперь {percent}% окна",
   "activitySearchedWebWith": "Искал в интернете с помощью {source}: «{query}»"
 }

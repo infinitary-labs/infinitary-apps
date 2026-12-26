@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "Linke Leiste wieder in Standardbreite",
+  "activityLeftRailWidthSet": "Linke Leiste auf {percent} % des Fensters gesetzt",
   "activityMadeAPicture": "Bild erstellt",
   "activityMadePicture": "Bild erstellt: {path}",
   "activityPanelLinesLabel": "Aktivitätszeilen",
+  "activityRightRailWidthReset": "Rechte Leiste wieder in Standardbreite",
+  "activityRightRailWidthSet": "Rechte Leiste auf {percent} % des Fensters gesetzt",
   "activitySearchedWebWith": "Mit {source} im Web nach „{query}“ gesucht"
 }

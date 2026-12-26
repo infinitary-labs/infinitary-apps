@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "left rail back to its default width",
+  "activityLeftRailWidthSet": "left rail set to {percent}% of the window",
   "activityMadeAPicture": "Made a picture",
   "activityMadePicture": "Made a picture: {path}",
   "activityPanelLinesLabel": "Activity lines",
+  "activityRightRailWidthReset": "right rail back to its default width",
+  "activityRightRailWidthSet": "right rail set to {percent}% of the window",
   "activitySearchedWebWith": "Searched the web with {source} for \"{query}\""
 }

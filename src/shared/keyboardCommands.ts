@@ -424,6 +424,32 @@ export const KEYBOARD_COMMANDS = {
       return searchWords(m.commandProjectFocusClearWords());
     },
   },
+  "rails.resize-left": {
+    get label() {
+      return m.commandRailsResizeLeft();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandRailsResizeWords());
+    },
+  },
+  "rails.resize-right": {
+    get label() {
+      return m.commandRailsResizeRight();
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "navigate",
+    keys: [],
+    get searchWords() {
+      return searchWords(m.commandRailsResizeWords());
+    },
+  },
   // The top line's switcher between kept first mates (docs/view.md, "Several first mates").
   "first-mates.open": {
     get label() {

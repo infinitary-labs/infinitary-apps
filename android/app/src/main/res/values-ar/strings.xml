@@ -474,9 +474,13 @@
     <string name="accountsSignInNoAnswer">لم يستجب %1$s خلال دقيقة، لذا لم يبدأ تسجيل الدخول. حاول مرة أخرى.</string>
     <string name="accountsStopCommand">إيقاف الأمر</string>
     <string name="accountsUseSavedResetsSignInFirst">لم يسجّل Codex الدخول إلى %1$s بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.</string>
+    <string name="activityLeftRailWidthReset">عاد الشريط الأيسر إلى عرضه الافتراضي</string>
+    <string name="activityLeftRailWidthSet">ضُبط عرض الشريط الأيسر على %1$s%% من النافذة</string>
     <string name="activityMadeAPicture">صنع صورة</string>
     <string name="activityMadePicture">صنع صورة: %1$s</string>
     <string name="activityPanelLinesLabel">أسطر النشاط</string>
+    <string name="activityRightRailWidthReset">عاد الشريط الأيمن إلى عرضه الافتراضي</string>
+    <string name="activityRightRailWidthSet">ضُبط عرض الشريط الأيمن على %1$s%% من النافذة</string>
     <string name="activitySearchedWebWith">بحث في الويب باستخدام %2$s عن \"%1$s\"</string>
     <string name="attachCancelled">أُلغي %1$s</string>
     <string name="automationDaysEveryDay">كل يوم</string>
@@ -2217,6 +2221,9 @@
     <string name="commandProjectFocusOpenWords">تصفية, مشروع, شارة</string>
     <string name="commandProjectsMoveFromFirstmate">ترحيل إعداد kunchenguid/firstmate</string>
     <string name="commandProjectsMoveFromFirstmateWords">نقل, ترحيل, استيراد, مشاريع, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">تغيير عرض الشريط الأيسر</string>
+    <string name="commandRailsResizeRight">تغيير عرض الشريط الأيمن</string>
+    <string name="commandRailsResizeWords">لوحة، عرض، أوسع، أضيق، سحب</string>
     <string name="commandRegionsDown">الانتقال إلى الجزء السفلي من النافذة</string>
     <string name="commandRegionsDownWords">جزء, لوحة, أسفل</string>
     <string name="commandRegionsLeft">الانتقال إلى الجزء الأيسر من النافذة</string>
@@ -4649,6 +4656,7 @@
     <string name="panelChangeProjectRunsOn">الحاسوب الذي ينفّذ مهام مشروع</string>
     <string name="panelChangeProjectSettings">إعدادات مشروع</string>
     <string name="panelChangeProjectsFolder">مجلد المشاريع</string>
+    <string name="panelChangeRailWidth">عرض شريط جانبي</string>
     <string name="panelChangeRefreshUsage">تحديث الاستخدام</string>
     <string name="panelChangeReleasePage">فتح صفحة إصدار</string>
     <string name="panelChangeRunbook">أدلة التشغيل المفعّلة</string>
@@ -7259,6 +7267,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">اعرض أولًا سجل مهمة بدأت</string>
     <string name="refuseShowATaggableTasksRecordFirst">اعرض أولًا سجل مهمة لمشروعها وسوم</string>
     <string name="refuseTabIsOnComputer">%2$s على %1$s</string>
+    <string name="refuseThatRailIsNotShown">هذا الشريط ليس على الشاشة</string>
     <string name="refuseThatTabIsAlreadyShown">علامة التبويب هذه معروضة بالفعل</string>
     <string name="refuseThereIsNoOtherTabToGo">لا توجد علامة تبويب أخرى للانتقال إليها</string>
     <string name="refuseThereIsOnlyOneProject">يوجد مشروع واحد فقط</string>

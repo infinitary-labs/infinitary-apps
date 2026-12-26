@@ -1,0 +1,23 @@
+{
+  "entries": [
+    {
+      "id": "rail-width",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Drag a side rail wider or narrower",
+      "body": "Drag the inner edge of the left or right rail to set its width, each one on its own. The width is saved on this computer, grows and shrinks with the window, and works from the keyboard too. Double-click the edge to go back to the usual width.",
+      "picture": {
+        "dark": "rail-width-dark.webp",
+        "light": "rail-width-light.webp",
+        "alt": "The home window with the left rail dragged wider than the right one."
+      },
+      "docsSite": [
+        "panels"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

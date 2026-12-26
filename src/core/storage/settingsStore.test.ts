@@ -818,6 +818,36 @@ describe("SettingsStore preferences", () => {
     expect(settings.getLayout().panelProjects).toBeUndefined();
   });
 
+  // Issue #495 (resizable side rails): each rail's width is a share of the
+  // window in a settings row of its own, which older builds never read, and
+  // a write that names no widths, as an older build makes, keeps them.
+  it("keeps each rail's dragged width in a row of its own, until a write takes it back", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const base = { collapsedPanels: { now: true }, hiddenPanels: {}, placements: {} };
+    const row = (key: string) => {
+      const found = db.prepare("SELECT value FROM settings WHERE key = ?").get(key) as
+        | { value: string }
+        | undefined;
+      return found === undefined ? undefined : JSON.parse(found.value);
+    };
+    const saved = () => new SettingsStore(db).getLayout().railWidths;
+    settings.setLayout(base);
+    expect(saved()).toBeUndefined();
+    settings.setLayout({ ...base, railWidths: { left: 0.25 } });
+    expect(saved()).toEqual({ left: 0.25 });
+    expect(Object.keys(row("layout")).sort()).toEqual([
+      "collapsedPanels",
+      "hiddenPanels",
+      "placements",
+    ]);
+    settings.setLayout({ ...base, hiddenPanels: { now: true } });
+    expect(saved()).toEqual({ left: 0.25 });
+    settings.setLayout({ ...base, railWidths: {} });
+    expect(saved()).toBeUndefined();
+    expect(row("rail-widths")).toBeUndefined();
+  });
+
   it("answers the default for an unreadable row rather than throwing", () => {
     const db = openInMemoryDatabase();
     const settings = new SettingsStore(db);

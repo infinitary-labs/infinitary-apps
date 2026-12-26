@@ -407,9 +407,13 @@
 "accountsSignInNoAnswer" = "%1$@ 在一分钟内没有响应，因此登录没有开始。请再试一次。";
 "accountsStopCommand" = "停止命令";
 "accountsUseSavedResetsSignInFirst" = "Codex 尚未登录 %1$@，因此“自动使用已保存的重置”保持关闭。请在设置中该账户那一行打开它，让 Codex 登录。";
+"activityLeftRailWidthReset" = "左侧栏已恢复默认宽度";
+"activityLeftRailWidthSet" = "左侧栏已设为窗口的 %1$@%%";
 "activityMadeAPicture" = "生成了图片";
 "activityMadePicture" = "生成了图片：%1$@";
 "activityPanelLinesLabel" = "动态条目";
+"activityRightRailWidthReset" = "右侧栏已恢复默认宽度";
+"activityRightRailWidthSet" = "右侧栏已设为窗口的 %1$@%%";
 "activitySearchedWebWith" = "用 %2$@ 在网上搜索了“%1$@”";
 "attachCancelled" = "已取消 %1$@";
 "automationDaysEveryDay" = "每天";
@@ -1550,6 +1554,9 @@
 "commandProjectFocusOpenWords" = "筛选, 项目, 标签";
 "commandProjectsMoveFromFirstmate" = "迁移 kunchenguid/firstmate 配置";
 "commandProjectsMoveFromFirstmateWords" = "迁移, 导入, 迁入, 项目, firstmate, kunchenguid";
+"commandRailsResizeLeft" = "调整左侧栏宽度";
+"commandRailsResizeRight" = "调整右侧栏宽度";
+"commandRailsResizeWords" = "面板, 宽度, 加宽, 变窄, 拖动";
 "commandRegionsDown" = "前往窗口下方的部分";
 "commandRegionsDownWords" = "窗格, 面板, 下";
 "commandRegionsLeft" = "前往窗口左侧的部分";
@@ -3526,6 +3533,7 @@
 "panelChangeProjectRunsOn" = "运行项目任务的电脑";
 "panelChangeProjectSettings" = "项目的设置";
 "panelChangeProjectsFolder" = "项目文件夹";
+"panelChangeRailWidth" = "侧栏宽度";
 "panelChangeRefreshUsage" = "刷新用量";
 "panelChangeReleasePage" = "打开版本的发布页面";
 "panelChangeRunbook" = "启用的操作手册";
@@ -5432,6 +5440,7 @@
 "refuseShowAStartedTasksRecordFirst" = "请先显示一个已开始任务的记录";
 "refuseShowATaggableTasksRecordFirst" = "请先显示一个所在项目有标签的任务的记录";
 "refuseTabIsOnComputer" = "%2$@ 在 %1$@ 上";
+"refuseThatRailIsNotShown" = "该侧栏当前未显示";
 "refuseThatTabIsAlreadyShown" = "该标签页已在显示";
 "refuseThereIsNoOtherTabToGo" = "没有其他标签页可前往";
 "refuseThereIsOnlyOneProject" = "只有一个项目";

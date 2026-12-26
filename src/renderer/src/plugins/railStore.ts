@@ -16,6 +16,7 @@ import {
   isPanelHidden,
   type Layout,
   type PanelArrangement,
+  type RailWidths,
 } from "@shared/preferences";
 import { useSyncExternalStore } from "react";
 
@@ -61,7 +62,23 @@ const bodyFocusAsks = new Map<string, number>();
 const listeners = new Set<() => void>();
 
 function notify(): void {
+  drawRailWidths(current().railWidths);
   for (const listener of listeners) listener();
+}
+
+/**
+ * Hands a rail's share of the window to the stylesheet (design/tokens/spacing.css),
+ * which holds it within the rail's range; none leaves the default width.
+ */
+function drawRailWidth(side: RailSide, share: number | undefined): void {
+  const style = globalThis.document?.documentElement?.style;
+  if (share === undefined) style?.removeProperty(`--rail-share-${side}`);
+  else style?.setProperty(`--rail-share-${side}`, String(share));
+}
+
+function drawRailWidths(widths: RailWidths | undefined): void {
+  drawRailWidth("left", widths?.left);
+  drawRailWidth("right", widths?.right);
 }
 
 /**
@@ -95,6 +112,7 @@ function copyLayout(next: Layout): Layout {
     ...(next.panelOrder ? { panelOrder: [...next.panelOrder] } : {}),
     ...(next.arrangement ? { arrangement: copyArrangement(next.arrangement) } : {}),
     ...(next.morePick ? { morePick: next.morePick } : {}),
+    ...(next.railWidths ? { railWidths: { ...next.railWidths } } : {}),
     ...(next.focusedProjectId ? { focusedProjectId: next.focusedProjectId } : {}),
     ...(next.panelProjects
       ? {
@@ -185,6 +203,27 @@ export const railStore = {
   /** Reset to defaults (`resetLayout`). */
   resetArrangement(known: readonly ArrangedPanel[]): void {
     layout = resetLayout(current(), known);
+    persist(layout);
+    notify();
+  },
+  /** A rail drawn at a width still under the captain's hand: nothing is saved. */
+  previewRailWidth(side: RailSide, share: number): void {
+    drawRailWidth(side, share);
+  },
+  /** Takes a preview back to the saved width. */
+  endRailPreview(): void {
+    drawRailWidths(current().railWidths);
+  },
+  /**
+   * The captain's width for one rail, as a share of the window; undefined
+   * puts that rail back to its default width.
+   */
+  setRailWidth(side: RailSide, share: number | undefined): void {
+    const { [side]: _was, ...others } = current().railWidths ?? {};
+    layout = {
+      ...current(),
+      railWidths: share === undefined ? others : { ...others, [side]: share },
+    };
     persist(layout);
     notify();
   },

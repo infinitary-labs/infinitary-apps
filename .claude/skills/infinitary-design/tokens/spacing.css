@@ -10,8 +10,12 @@
   --space-7:48px;
   --space-8:64px;
   --space-9:96px;
-  /* layout - the dock rails framing the home stage (one fixed width, not resizable) */
+  /* layout - the narrowest a column of Settings' two rail lists is (PanelsSettings.prompt.md) */
   --rail-width:300px;
+  /* layout - a dock rail framing the home stage: a fifth of the window until its inner edge is dragged, then the
+     share set as --rail-share-<side>, from 300 px to half of the window less 592 px (Panel.prompt.md, "Rail width") */
+  --rail-width-left:clamp(300px, var(--rail-share-left, 0.2) * 100vw, (100vw - 592px) / 2);
+  --rail-width-right:clamp(300px, var(--rail-share-right, 0.2) * 100vw, (100vw - 592px) / 2);
   /* layout - the voice input: one line is the pill, and the radius stays half of it at every height */
   --prompt-height:calc(var(--space-7) + var(--space-1));
   --prompt-radius:calc(var(--prompt-height) / 2);

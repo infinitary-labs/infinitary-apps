@@ -139,16 +139,18 @@ html[data-window-material="translucent"] body {
 }
 
 /* Side rails: two dock columns framing the home stage. A rail is a flex
-   column of host-framed panels at one fixed width token; an EMPTY rail is
-   zero-width and paints nothing (no border, no header, no affordance), so a
-   window with nothing docked is pixel-identical to one without rails. Not
-   resizable. The stage insets over one motion token; it is never covered. */
+   column of host-framed panels at its own width, which its inner edge
+   resizes; an EMPTY rail is zero-width and paints nothing (no border, no
+   header, no affordance), so a window with nothing docked is pixel-identical
+   to one without rails. The stage insets over one motion token; it is never
+   covered. */
 /* The two docked widths are REGISTERED as lengths because the thread
    ladder reads them (`app/shellLayout.ts`). An unregistered custom property
-   computes to its own token stream, so `--rail-docked-left: var(--rail-width)`
-   reads back through getComputedStyle as the literal `max(300px, 20vw)` and
-   parses as NaN; declared `<length>`, it resolves to an absolute px at
-   computed-value time, which is what the ladder's arithmetic is in. */
+   computes to its own token stream, so `--rail-docked-left:
+   var(--rail-width-left)` reads back through getComputedStyle as the literal
+   `clamp(…)` text and parses as NaN; declared `<length>`, it resolves to an
+   absolute px at computed-value time, which is what the ladder's arithmetic
+   is in. */
 @property --rail-docked-left {
   syntax: "<length>";
   inherits: true;
@@ -215,11 +217,11 @@ html:has(
       [data-side-panel-held]
     )
 ) {
-  --rail-docked-left: var(--rail-width);
-  --rail-panels-left: var(--rail-width);
+  --rail-docked-left: var(--rail-width-left);
+  --rail-panels-left: var(--rail-width-left);
 }
 html:has([data-rail="left"] > [data-create-panel-slot]:not([hidden])) {
-  --rail-docked-left: var(--rail-width);
+  --rail-docked-left: var(--rail-width-left);
 }
 html:has(
   [data-rail="right"]
@@ -228,7 +230,17 @@ html:has(
       [data-side-panel-held]
     )
 ) {
-  --rail-docked-right: var(--rail-width);
+  --rail-docked-right: var(--rail-width-right);
+}
+/* A rail, and a panel draft standing in for one, hands its side's width to
+   what it holds. */
+[data-rail="left"],
+[data-panel-draft-side="left"] {
+  --rail-own-width: var(--rail-width-left);
+}
+[data-rail="right"],
+[data-panel-draft-side="right"] {
+  --rail-own-width: var(--rail-width-right);
 }
 /* The fold (cards-as-threads phase 1, the captain's tweak 2): while a
    card's thread is open beside it and the pair would leave the card under
@@ -266,7 +278,7 @@ html[data-rails-folded]:not([data-rails-folded-for-settings])
 [data-rail] {
   flex: 0 0 auto;
   box-sizing: border-box;
-  width: var(--rail-width);
+  width: var(--rail-own-width);
   pointer-events: none;
   min-width: 0;
   padding: var(--space-8) var(--space-3) max(var(--space-4), env(safe-area-inset-bottom));
@@ -274,13 +286,17 @@ html[data-rails-folded]:not([data-rails-folded-for-settings])
   flex-direction: column;
   gap: var(--space-3);
   overflow: hidden;
-  resize: none;
   transition:
     width var(--dur-med) var(--ease-out),
     padding var(--dur-med) var(--ease-out);
 }
 [data-rail] > * {
   pointer-events: auto;
+}
+/* Under the hand the rail and its edge follow the pointer: eased, they would
+   trail it. */
+html[data-rail-resizing] :is([data-rail], [data-rail-edge-slot="right"]) {
+  transition: none;
 }
 [data-rail]:not(
   :has(> :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden]))
@@ -307,6 +323,88 @@ html[data-rails-folded-for-settings] [data-rail="left"] {
 html[data-rails-folded-for-settings] [data-rail="right"] {
   inset-inline-end: 0;
 }
+/* A rail's inner edge (design skill Panel.prompt.md, "Rail width"): a
+   zero-wide slot beside the rail, so an empty rail's element stays empty,
+   with a --space-3 hit area over the rail's own padding. Its line shows only
+   under the pointer, held or focused. A slot takes no z-index: painted in
+   document order, it is under a card from the stage that follows it. The
+   left slot follows its rail and so paints over it. The right slot precedes
+   its rail, and is over it only because the home's [data-rail] is not
+   positioned (Settings positions its rails, and draws no edges). */
+[data-rail-edge-slot="left"] {
+  position: relative;
+  flex: 0 0 0;
+}
+/* The right rail follows the stage, so its slot is placed at that rail's
+   edge from before the stage, and eases there as the rail's width does. */
+[data-rail-edge-slot="right"] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  /* physical: a rail stays where it is docked in a right-to-left language */
+  right: var(--rail-width-right);
+  width: 0;
+  transition: right var(--dur-med) var(--ease-out);
+}
+[data-rail-edge] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--space-3);
+  outline: none;
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: none;
+  -webkit-app-region: no-drag;
+}
+[data-rail-edge="left"] {
+  /* physical: a rail stays where it is docked in a right-to-left language */
+  right: 0;
+}
+[data-rail-edge="right"] {
+  /* physical: a rail stays where it is docked in a right-to-left language */
+  left: 0;
+}
+[data-rail-edge]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+[data-rail-edge="left"]::after {
+  /* physical: a rail stays where it is docked in a right-to-left language */
+  right: 0;
+}
+[data-rail-edge="right"]::after {
+  /* physical: a rail stays where it is docked in a right-to-left language */
+  left: 0;
+}
+[data-rail-edge]:is(:hover, :focus, [data-rail-edge-held])::after {
+  opacity: 1;
+}
+/* No panel on a rail is no edge to drag, and rails out of sight take theirs along. */
+html:not(
+  :has(
+    [data-rail="left"]
+      > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])
+  )
+) [data-rail-edge="left"],
+html:not(
+    :has(
+      [data-rail="right"]
+        > :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden])
+    )
+  )
+  [data-rail-edge="right"] {
+  display: none;
+}
+html:is([data-rails-folded], [data-card-maximized]) [data-rail-edge] {
+  visibility: hidden;
+}
 /* An expanded panel beside the input (docs/renderer.md, "Expanded panels
    beside the input"): where the input shares the columns of a rail with
    an expanded panel (`data-rail-lifted`, app/promptFoot.ts), that rail
@@ -330,7 +428,7 @@ html[data-card-maximized] [data-prompt-notices] {
 [data-side-panel] {
   flex: 0 1 auto;
   min-height: 0;
-  width: calc(var(--rail-width) - var(--space-3) * 2);
+  width: calc(var(--rail-own-width) - var(--space-3) * 2);
 }
 /* A collapsed panel must keep its whole header when a sibling overflows.
    Only expanded panels give up height and scroll their bodies. */
@@ -377,7 +475,7 @@ html[data-card-maximized] [data-prompt-notices] {
   top: 0;
   inset-inline-end: 100%;
   box-sizing: border-box;
-  width: var(--rail-width);
+  width: var(--rail-own-width);
   height: 100vh;
   padding: var(--space-8) var(--space-3) var(--space-4);
   display: flex;
@@ -395,7 +493,7 @@ html[data-card-maximized] [data-prompt-notices] {
 [data-create-panel-slot] {
   position: relative;
   flex: 0 0 auto;
-  width: calc(var(--rail-width) - var(--space-3) * 2);
+  width: calc(var(--rail-own-width) - var(--space-3) * 2);
   height: calc(var(--space-8) + var(--space-5));
   animation: in-place-fade var(--dur-med) var(--ease-out);
 }
@@ -473,7 +571,7 @@ html[data-card-maximized] [data-prompt-notices] {
 
 /* A destination-width measurement must not see rails halfway through their
    fold. Empty-stage docking keeps its existing easing. */
-html[data-card-stack-open] [data-rail] {
+html[data-card-stack-open] :is([data-rail], [data-rail-edge-slot="right"]) {
   transition: none;
 }
 /* The shell holds the shown entry's displayed height; natural measurement

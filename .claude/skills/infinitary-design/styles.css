@@ -144,14 +144,21 @@
 }
 
 /* Side rails: two dock columns framing the home stage. A rail is a flex
-   column of host-framed panels at one fixed width token; an EMPTY rail is
+   column of host-framed panels at one width token; an EMPTY rail is
    zero-width and paints nothing (no border, no header, no affordance), so a
-   window with nothing docked is pixel-identical to one without rails. Not
-   resizable. The stage insets over one motion token; it is never covered. */
+   window with nothing docked is pixel-identical to one without rails. A rail's
+   inner edge sets its width (components/panel/Panel.prompt.md, "Rail width").
+   The stage insets over one motion token; it is never covered. */
+[data-rail="left"] {
+  --rail-own-width: var(--rail-width-left);
+}
+[data-rail="right"] {
+  --rail-own-width: var(--rail-width-right);
+}
 [data-rail] {
   flex: 0 0 auto;
   box-sizing: border-box;
-  width: var(--rail-width);
+  width: var(--rail-own-width);
   min-width: 0;
   padding: var(--space-8) var(--space-3) var(--space-3);
   display: flex;
@@ -170,7 +177,7 @@
 [data-side-panel] {
   flex: 0 1 auto;
   min-height: 0;
-  width: calc(var(--rail-width) - var(--space-3) * 2);
+  width: calc(var(--rail-own-width) - var(--space-3) * 2);
 }
 /* Collapsed headers keep their height; expanded siblings take the space left. */
 [data-side-panel][data-side-panel-collapsed] {

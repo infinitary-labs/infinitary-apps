@@ -434,9 +434,13 @@
     <string name="accountsSignInNoAnswer">%1$s không phản hồi trong một phút, nên việc đăng nhập chưa bắt đầu. Hãy thử lại.</string>
     <string name="accountsStopCommand">Dừng lệnh</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex chưa đăng nhập vào %1$s, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.</string>
+    <string name="activityLeftRailWidthReset">đưa thanh bên trái về độ rộng mặc định</string>
+    <string name="activityLeftRailWidthSet">đặt thanh bên trái rộng %1$s%% cửa sổ</string>
     <string name="activityMadeAPicture">Đã tạo hình ảnh</string>
     <string name="activityMadePicture">Đã tạo hình ảnh: %1$s</string>
     <string name="activityPanelLinesLabel">Các dòng hoạt động</string>
+    <string name="activityRightRailWidthReset">đưa thanh bên phải về độ rộng mặc định</string>
+    <string name="activityRightRailWidthSet">đặt thanh bên phải rộng %1$s%% cửa sổ</string>
     <string name="activitySearchedWebWith">Đã tìm trên web bằng %2$s: \"%1$s\"</string>
     <string name="attachCancelled">Đã hủy %1$s</string>
     <string name="automationDaysEveryDay">Hằng ngày</string>
@@ -1802,6 +1806,9 @@
     <string name="commandProjectFocusOpenWords">lọc, dự án, thẻ lọc</string>
     <string name="commandProjectsMoveFromFirstmate">Chuyển thiết lập kunchenguid/firstmate sang đây</string>
     <string name="commandProjectsMoveFromFirstmateWords">chuyển, di chuyển, nhập, dự án, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">Đổi độ rộng thanh bên trái</string>
+    <string name="commandRailsResizeRight">Đổi độ rộng thanh bên phải</string>
+    <string name="commandRailsResizeWords">bảng, độ rộng, rộng hơn, hẹp hơn, kéo</string>
     <string name="commandRegionsDown">Đi tới phần cửa sổ bên dưới</string>
     <string name="commandRegionsDownWords">khung, bảng, xuống</string>
     <string name="commandRegionsLeft">Đi tới phần cửa sổ bên trái</string>
@@ -3949,6 +3956,7 @@
     <string name="panelChangeProjectRunsOn">Máy tính chạy các tác vụ của một dự án</string>
     <string name="panelChangeProjectSettings">Cài đặt của một dự án</string>
     <string name="panelChangeProjectsFolder">Thư mục dự án</string>
+    <string name="panelChangeRailWidth">Độ rộng của thanh bên</string>
     <string name="panelChangeRefreshUsage">Làm mới mức sử dụng</string>
     <string name="panelChangeReleasePage">Mở trang phát hành của một phiên bản</string>
     <string name="panelChangeRunbook">Những quy trình đang bật</string>
@@ -6119,6 +6127,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">Hãy mở hồ sơ của một tác vụ đã khởi chạy trước</string>
     <string name="refuseShowATaggableTasksRecordFirst">Hãy mở hồ sơ của một tác vụ thuộc dự án có nhãn trước</string>
     <string name="refuseTabIsOnComputer">%2$s nằm trên %1$s</string>
+    <string name="refuseThatRailIsNotShown">Thanh bên đó không có trên màn hình</string>
     <string name="refuseThatTabIsAlreadyShown">Thẻ mục đó đang hiển thị rồi</string>
     <string name="refuseThereIsNoOtherTabToGo">Không có thẻ mục nào khác để chuyển tới</string>
     <string name="refuseThereIsOnlyOneProject">Chỉ có một dự án duy nhất</string>

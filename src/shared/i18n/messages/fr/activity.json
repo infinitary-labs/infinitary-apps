@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "colonne de gauche revenue à sa largeur par défaut",
+  "activityLeftRailWidthSet": "colonne de gauche réglée à {percent} % de la fenêtre",
   "activityMadeAPicture": "A créé une image",
   "activityMadePicture": "A créé une image : {path}",
   "activityPanelLinesLabel": "Lignes d’activité",
+  "activityRightRailWidthReset": "colonne de droite revenue à sa largeur par défaut",
+  "activityRightRailWidthSet": "colonne de droite réglée à {percent} % de la fenêtre",
   "activitySearchedWebWith": "A cherché sur le web avec {source} : « {query} »"
 }

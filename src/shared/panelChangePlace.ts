@@ -74,6 +74,7 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   language: "window",
   "usage-unit": "window",
   "panel-collapse": "window",
+  "rail-width": "window",
   "automation-edit": "shared",
   "automation-state": "shared",
   "automation-pause-all": "shared",

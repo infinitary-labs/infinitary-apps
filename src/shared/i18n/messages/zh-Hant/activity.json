@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "左側欄已恢復預設寬度",
+  "activityLeftRailWidthSet": "左側欄已設為視窗的 {percent}%",
   "activityMadeAPicture": "生成了圖片",
   "activityMadePicture": "生成了圖片：{path}",
   "activityPanelLinesLabel": "動態項目",
+  "activityRightRailWidthReset": "右側欄已恢復預設寬度",
+  "activityRightRailWidthSet": "右側欄已設為視窗的 {percent}%",
   "activitySearchedWebWith": "用 {source} 在網路上搜尋了「{query}」"
 }

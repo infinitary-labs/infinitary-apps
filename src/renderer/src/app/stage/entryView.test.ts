@@ -15,7 +15,7 @@ import { entryView, type PanelsBack, panelsBack, type ViewFacts } from "./entryV
  * regular, only as far as the docks need, and nothing where they cannot help.
  */
 
-/** The Tasks dock expanded on the right rail, `max(300px, 20vw)` wide (design/styles.css). */
+/** The Tasks dock expanded on the right rail, at its default `max(300px, 20vw)` width (design/styles.css). */
 function tasksDocked(windowWidth: number): ShellLayout {
   const right = Math.max(300, 0.2 * windowWidth);
   const railsWidth = centeredRailsWidth(0, right);

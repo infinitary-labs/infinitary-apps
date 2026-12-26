@@ -407,9 +407,13 @@
 "accountsSignInNoAnswer" = "%1$@ hat nicht innerhalb einer Minute geantwortet, daher hat die Anmeldung nie begonnen. Versuch es noch einmal.";
 "accountsStopCommand" = "Befehl stoppen";
 "accountsUseSavedResetsSignInFirst" = "Codex ist noch nicht bei %1$@ angemeldet, daher bleibt „Gespeicherte Resets selbst einlösen“ aus. Schalte es in den Einstellungen bei der Zeile des Kontos ein, um Codex anzumelden.";
+"activityLeftRailWidthReset" = "Linke Leiste wieder in Standardbreite";
+"activityLeftRailWidthSet" = "Linke Leiste auf %1$@ %% des Fensters gesetzt";
 "activityMadeAPicture" = "Bild erstellt";
 "activityMadePicture" = "Bild erstellt: %1$@";
 "activityPanelLinesLabel" = "Aktivitätszeilen";
+"activityRightRailWidthReset" = "Rechte Leiste wieder in Standardbreite";
+"activityRightRailWidthSet" = "Rechte Leiste auf %1$@ %% des Fensters gesetzt";
 "activitySearchedWebWith" = "Mit %2$@ im Web nach „%1$@“ gesucht";
 "attachCancelled" = "%1$@ abgebrochen";
 "automationDaysEveryDay" = "Jeden Tag";
@@ -1550,6 +1554,9 @@
 "commandProjectFocusOpenWords" = "Filter, filtern, Projekt";
 "commandProjectsMoveFromFirstmate" = "Ein kunchenguid/firstmate-Setup übernehmen";
 "commandProjectsMoveFromFirstmateWords" = "umziehen, migrieren, übernehmen, importieren, Projekte, firstmate, kunchenguid";
+"commandRailsResizeLeft" = "Breite der linken Leiste ändern";
+"commandRailsResizeRight" = "Breite der rechten Leiste ändern";
+"commandRailsResizeWords" = "Panel, Breite, breiter, schmaler, ziehen";
 "commandRegionsDown" = "Zum Teil des Fensters darunter gehen";
 "commandRegionsDownWords" = "Bereich, Panel, unten, runter";
 "commandRegionsLeft" = "Zum Teil des Fensters links gehen";
@@ -3526,6 +3533,7 @@
 "panelChangeProjectRunsOn" = "Welcher Computer die Aufgaben eines Projekts ausführt";
 "panelChangeProjectSettings" = "Einstellungen eines Projekts";
 "panelChangeProjectsFolder" = "Projektordner";
+"panelChangeRailWidth" = "Breite einer Leiste";
 "panelChangeRefreshUsage" = "Nutzung aktualisieren";
 "panelChangeReleasePage" = "Release-Seite einer Version öffnen";
 "panelChangeRunbook" = "Welche Leitfäden aktiv sind";
@@ -5432,6 +5440,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Zeig zuerst das Protokoll einer gestarteten Aufgabe";
 "refuseShowATaggableTasksRecordFirst" = "Zeig zuerst das Protokoll einer Aufgabe, deren Projekt Tags hat";
 "refuseTabIsOnComputer" = "%2$@ ist auf %1$@";
+"refuseThatRailIsNotShown" = "Diese Leiste ist nicht zu sehen";
 "refuseThatTabIsAlreadyShown" = "Dieser Tab wird schon angezeigt";
 "refuseThereIsNoOtherTabToGo" = "Es gibt keinen anderen Tab";
 "refuseThereIsOnlyOneProject" = "Es gibt nur ein Projekt";

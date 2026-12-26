@@ -434,9 +434,13 @@
     <string name="accountsSignInNoAnswer">%1$s が 1 分以内に応答しなかったため、サインインは始まりませんでした。もう一度お試しください。</string>
     <string name="accountsStopCommand">コマンドを停止</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex はまだ %1$s にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。</string>
+    <string name="activityLeftRailWidthReset">左のパネル列をデフォルトの幅に戻しました</string>
+    <string name="activityLeftRailWidthSet">左のパネル列をウィンドウの%1$s%%に設定しました</string>
     <string name="activityMadeAPicture">画像を作成</string>
     <string name="activityMadePicture">画像を作成：%1$s</string>
     <string name="activityPanelLinesLabel">アクティビティの行</string>
+    <string name="activityRightRailWidthReset">右のパネル列をデフォルトの幅に戻しました</string>
+    <string name="activityRightRailWidthSet">右のパネル列をウィンドウの%1$s%%に設定しました</string>
     <string name="activitySearchedWebWith">%2$s でウェブを検索：「%1$s」</string>
     <string name="attachCancelled">%1$s を取り消しました</string>
     <string name="automationDaysEveryDay">毎日</string>
@@ -1802,6 +1806,9 @@
     <string name="commandProjectFocusOpenWords">フィルター, 絞り込み, プロジェクト</string>
     <string name="commandProjectsMoveFromFirstmate">kunchenguid/firstmate の環境を移行</string>
     <string name="commandProjectsMoveFromFirstmateWords">移行, インポート, 移す, プロジェクト, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">左のパネル列の幅を変更</string>
+    <string name="commandRailsResizeRight">右のパネル列の幅を変更</string>
+    <string name="commandRailsResizeWords">パネル, 幅, 広げる, 狭める, ドラッグ</string>
     <string name="commandRegionsDown">ウインドウの下の部分へ移動</string>
     <string name="commandRegionsDownWords">ペイン, パネル, 下</string>
     <string name="commandRegionsLeft">ウインドウの左の部分へ移動</string>
@@ -3949,6 +3956,7 @@
     <string name="panelChangeProjectRunsOn">プロジェクトのタスクを実行するコンピュータ</string>
     <string name="panelChangeProjectSettings">プロジェクトの設定</string>
     <string name="panelChangeProjectsFolder">プロジェクトフォルダ</string>
+    <string name="panelChangeRailWidth">パネル列の幅</string>
     <string name="panelChangeRefreshUsage">使用量を更新</string>
     <string name="panelChangeReleasePage">バージョンのリリースページを開く</string>
     <string name="panelChangeRunbook">有効なランブック</string>
@@ -6119,6 +6127,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">先に開始済みのタスクの記録を表示してください</string>
     <string name="refuseShowATaggableTasksRecordFirst">先にタグのあるプロジェクトのタスクの記録を表示してください</string>
     <string name="refuseTabIsOnComputer">%2$s は %1$s にあります</string>
+    <string name="refuseThatRailIsNotShown">そのパネル列は表示されていません</string>
     <string name="refuseThatTabIsAlreadyShown">そのタブはすでに表示されています</string>
     <string name="refuseThereIsNoOtherTabToGo">移動できる他のタブがありません</string>
     <string name="refuseThereIsOnlyOneProject">プロジェクトは1つだけです</string>

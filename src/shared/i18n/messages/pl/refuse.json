@@ -50,6 +50,7 @@
   "refuseShowAStartedTasksRecordFirst": "Najpierw pokaż dziennik uruchomionego zadania",
   "refuseShowATaggableTasksRecordFirst": "Najpierw pokaż dziennik zadania, którego projekt ma etykiety",
   "refuseTabIsOnComputer": "Zakładka {tab} jest na komputerze {computer}",
+  "refuseThatRailIsNotShown": "Tego paska bocznego nie widać na ekranie",
   "refuseThatTabIsAlreadyShown": "Ta zakładka jest już pokazana",
   "refuseThereIsNoOtherTabToGo": "Nie ma innej zakładki, do której można przejść",
   "refuseThereIsOnlyOneProject": "Jest tylko jeden projekt",

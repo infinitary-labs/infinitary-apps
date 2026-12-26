@@ -434,9 +434,13 @@
     <string name="accountsSignInNoAnswer">%1$s이(가) 1분 안에 응답하지 않아 로그인이 시작되지 않았어요. 다시 시도해 주세요.</string>
     <string name="accountsStopCommand">명령 중단</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex가 아직 %1$s에 로그인하지 않아 ‘저장된 재설정 자동 사용’은 꺼져 있어요. 설정에서 계정 행에서 켜면 Codex에 로그인해요.</string>
+    <string name="activityLeftRailWidthReset">왼쪽 레일을 기본 너비로 되돌림</string>
+    <string name="activityLeftRailWidthSet">왼쪽 레일을 창의 %1$s%%로 설정</string>
     <string name="activityMadeAPicture">그림을 만듦</string>
     <string name="activityMadePicture">그림을 만듦: %1$s</string>
     <string name="activityPanelLinesLabel">활동 줄</string>
+    <string name="activityRightRailWidthReset">오른쪽 레일을 기본 너비로 되돌림</string>
+    <string name="activityRightRailWidthSet">오른쪽 레일을 창의 %1$s%%로 설정</string>
     <string name="activitySearchedWebWith">%2$s(으)로 웹에서 \"%1$s\" 검색</string>
     <string name="attachCancelled">%1$s 취소됨</string>
     <string name="automationDaysEveryDay">매일</string>
@@ -1802,6 +1806,9 @@
     <string name="commandProjectFocusOpenWords">필터, 프로젝트, 알약</string>
     <string name="commandProjectsMoveFromFirstmate">kunchenguid/firstmate 설정 옮겨 오기</string>
     <string name="commandProjectsMoveFromFirstmateWords">이전, 옮기기, 가져오기, 프로젝트, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">왼쪽 레일 너비 조절</string>
+    <string name="commandRailsResizeRight">오른쪽 레일 너비 조절</string>
+    <string name="commandRailsResizeWords">패널, 너비, 넓게, 좁게, 끌기</string>
     <string name="commandRegionsDown">창의 아래 부분으로 이동</string>
     <string name="commandRegionsDownWords">창, 패널, 아래</string>
     <string name="commandRegionsLeft">창의 왼쪽 부분으로 이동</string>
@@ -3949,6 +3956,7 @@
     <string name="panelChangeProjectRunsOn">프로젝트 작업을 실행하는 컴퓨터</string>
     <string name="panelChangeProjectSettings">프로젝트 설정</string>
     <string name="panelChangeProjectsFolder">프로젝트 폴더</string>
+    <string name="panelChangeRailWidth">레일 너비</string>
     <string name="panelChangeRefreshUsage">사용량 새로 고침</string>
     <string name="panelChangeReleasePage">버전의 릴리스 페이지 열기</string>
     <string name="panelChangeRunbook">켜진 런북</string>
@@ -6119,6 +6127,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">시작된 작업의 기록을 먼저 표시하세요</string>
     <string name="refuseShowATaggableTasksRecordFirst">태그가 있는 프로젝트의 작업 기록을 먼저 표시하세요</string>
     <string name="refuseTabIsOnComputer">%2$s은(는) %1$s에 있어요</string>
+    <string name="refuseThatRailIsNotShown">그 레일은 화면에 없습니다</string>
     <string name="refuseThatTabIsAlreadyShown">그 탭은 이미 표시되어 있어요</string>
     <string name="refuseThereIsNoOtherTabToGo">이동할 다른 탭이 없어요</string>
     <string name="refuseThereIsOnlyOneProject">프로젝트가 하나뿐이에요</string>

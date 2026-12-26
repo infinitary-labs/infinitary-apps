@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "đưa thanh bên trái về độ rộng mặc định",
+  "activityLeftRailWidthSet": "đặt thanh bên trái rộng {percent}% cửa sổ",
   "activityMadeAPicture": "Đã tạo hình ảnh",
   "activityMadePicture": "Đã tạo hình ảnh: {path}",
   "activityPanelLinesLabel": "Các dòng hoạt động",
+  "activityRightRailWidthReset": "đưa thanh bên phải về độ rộng mặc định",
+  "activityRightRailWidthSet": "đặt thanh bên phải rộng {percent}% cửa sổ",
   "activitySearchedWebWith": "Đã tìm trên web bằng {source}: \"{query}\""
 }

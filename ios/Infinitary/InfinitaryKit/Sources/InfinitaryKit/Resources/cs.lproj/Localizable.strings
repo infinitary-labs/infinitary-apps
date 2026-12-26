@@ -407,9 +407,13 @@
 "accountsSignInNoAnswer" = "Poskytovatel %1$@ do minuty neodpověděl, a proto se jeho přihlášení vůbec nespustilo. Zkuste to znovu.";
 "accountsStopCommand" = "Zastavit příkaz";
 "accountsUseSavedResetsSignInFirst" = "Codex ještě není přihlášen k účtu %1$@, takže volba „Uplatňovat uložené resety automaticky“ zůstává vypnutá. Zapnutím na řádku účtu v Nastavení Codex přihlásíte.";
+"activityLeftRailWidthReset" = "levá lišta má znovu výchozí šířku";
+"activityLeftRailWidthSet" = "šířka levé lišty nastavena na %1$@ %% okna";
 "activityMadeAPicture" = "Vytvořil obrázek";
 "activityMadePicture" = "Vytvořil obrázek: %1$@";
 "activityPanelLinesLabel" = "Řádky aktivity";
+"activityRightRailWidthReset" = "pravá lišta má znovu výchozí šířku";
+"activityRightRailWidthSet" = "šířka pravé lišty nastavena na %1$@ %% okna";
 "activitySearchedWebWith" = "Hledal na webu „%1$@“ pomocí služby %2$@";
 "attachCancelled" = "Zrušeno: %1$@";
 "automationDaysEveryDay" = "Každý den";
@@ -1550,6 +1554,9 @@
 "commandProjectFocusOpenWords" = "filtr, projekt, čip";
 "commandProjectsMoveFromFirstmate" = "Převést nastavení z kunchenguid/firstmate";
 "commandProjectsMoveFromFirstmateWords" = "přesunout, migrovat, import, projekty, firstmate, kunchenguid";
+"commandRailsResizeLeft" = "Změnit šířku levé lišty";
+"commandRailsResizeRight" = "Změnit šířku pravé lišty";
+"commandRailsResizeWords" = "panel, šířka, širší, užší, přetáhnout";
 "commandRegionsDown" = "Přejít na část okna níže";
 "commandRegionsDownWords" = "podokno, panel, dolů";
 "commandRegionsLeft" = "Přejít na část okna vlevo";
@@ -3526,6 +3533,7 @@
 "panelChangeProjectRunsOn" = "Který počítač spouští úkoly projektu";
 "panelChangeProjectSettings" = "Nastavení projektu";
 "panelChangeProjectsFolder" = "Složka projektů";
+"panelChangeRailWidth" = "Šířka postranní lišty";
 "panelChangeRefreshUsage" = "Obnovit využití";
 "panelChangeReleasePage" = "Otevřít stránku vydání verze";
 "panelChangeRunbook" = "Které postupy jsou zapnuté";
@@ -5432,6 +5440,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Nejdřív zobrazte záznam spuštěného úkolu";
 "refuseShowATaggableTasksRecordFirst" = "Nejdřív zobrazte záznam úkolu, jehož projekt má štítky";
 "refuseTabIsOnComputer" = "%2$@ je na počítači %1$@";
+"refuseThatRailIsNotShown" = "Tato lišta není na obrazovce";
 "refuseThatTabIsAlreadyShown" = "Tato záložka už je zobrazená";
 "refuseThereIsNoOtherTabToGo" = "Není jiná záložka, na kterou přejít";
 "refuseThereIsOnlyOneProject" = "Je tu jen jeden projekt";

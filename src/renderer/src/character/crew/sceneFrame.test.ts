@@ -71,7 +71,7 @@ const device = (id: string, pairedAt: number): DeviceView => ({
  * the room the expanded panels leave, unless the scale sits at its 30% floor.
  * Each case varies the window (960 to 2560 px wide, 640 to 1440 tall), each
  * rail open (max(300 px, 20% of the window), as the stylesheet's
- * --rail-width) or folded, 1 to 6 computers on the page, and 0 to 48 crew on
+ * default) or folded, 1 to 6 computers on the page, and 0 to 48 crew on
  * each, working or idle; it reads the still frame and frames while the crew
  * circle.
  */

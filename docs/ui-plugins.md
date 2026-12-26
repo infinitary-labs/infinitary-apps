@@ -54,8 +54,8 @@ Six rules, each with its test:
 | Rule | Where it holds | Test |
 |---|---|---|
 | Empty means invisible and zero-width; the window is pixel-identical to today's | `Rail` renders an empty element when no panel has content; `[data-rail]:empty` (design/styles.css) sets width and padding to 0 | `Rail.test.tsx`; `tests/e2e/side-rails.spec.ts` compares a screenshot with the rails present and empty against one with the rail nodes removed, byte for byte |
-| The stage insets; it is never covered | the stage is `flex: 1` beside fixed-width rails, and is a container (`cqw`) for anything that must not assume it is the window | `side-rails.spec.ts` lets the first feed line dock the real panels and measures stage x/width and the character and input centres |
-| One rail width token, not resizable | `--rail-width` (skill and app `tokens/spacing.css`); `resize: none`; no resize affordance exists | `side-rails.spec.ts` |
+| The stage insets; it is never covered | the stage is `flex: 1` beside rails of a set width, and is a container (`cqw`) for anything that must not assume it is the window | `side-rails.spec.ts` lets the first feed line dock the real panels and measures stage x/width and the character and input centres |
+| Each rail has its own width, set from its inner edge and kept as a share of the window | `--rail-width-left` and `--rail-width-right` (skill and app `tokens/spacing.css`); `RailEdge.tsx`, the range in `plugins/railWidth.ts`; the shares in the `rail-widths` settings row (`docs/saved-data/rail-widths.md`) | `railWidth.test.ts`; `tests/browser/rail-width.test.tsx`; `side-rails.spec.ts` sets a width by keys, relaunches and takes it back |
 | A rail is a vertical stack of panels; the host owns title, attribution, and collapse; the plugin styles only the body | `SidePanelChrome` renders title/attribution from manifest data and the collapse control; the body sits in `[data-side-panel-body]`; collapse state is host-owned (`railStore.ts`) and kept by the CORE, in the `layout` preference (`src/shared/preferences.ts`), so it survives a relaunch; the host's own panels carry no attribution (the app never names itself) | `Rail.test.tsx`; `railStore.test.ts`; `side-rails.spec.ts` collapses a real panel and finds no attribution on the built-in ones, and `preferences.spec.ts` relaunches with a fresh window profile |
 | Home view only in v1 | `App.tsx` renders rails only when `view === "home"` | `side-rails.spec.ts` |
 | A rail holds every panel placed on it; expanded panels share its height evenly and scroll their bodies | the side-panel registry admits any number of panels, and the first mate's move check counts none; the stylesheet shares the rail's height (design/styles.css) | `personalPlugins.test.ts` docks the app's panels and the tests' five personal panels, four on the right rail, in placement order |
@@ -1068,3 +1068,9 @@ The narrow-window fold and each panel’s own presence remain independent.
 The ladder's folds are kept in one window store (`railFolds.ts`), written by the rail's measure and cleared when the rail is not drawn; the rail draws from it, and the window's answer about its panels reads it to name a panel `folded` or `gathered` (`docs/personal-panels.md`, "Placed on the rail").
 
 The `morePick` panel keeps a remaining header ahead of earlier pins, so choosing it really returns it to the rail.
+
+## History
+
+- **2026-12-21, rail width.**
+  Until this date both rails read one `--rail-width` token and could not be resized.
+  Issues #495 and #913 asked for rails a person can widen, so each rail keeps its own width, set from its inner edge.

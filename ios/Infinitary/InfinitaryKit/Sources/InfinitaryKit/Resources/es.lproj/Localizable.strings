@@ -407,9 +407,13 @@
 "accountsSignInNoAnswer" = "%1$@ no respondió en un minuto, así que su inicio de sesión no llegó a empezar. Vuelve a intentarlo.";
 "accountsStopCommand" = "Detener el comando";
 "accountsUseSavedResetsSignInFirst" = "Codex todavía no inició sesión en %1$@, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex.";
+"activityLeftRailWidthReset" = "barra izquierda de vuelta a su ancho predeterminado";
+"activityLeftRailWidthSet" = "barra izquierda ajustada al %1$@ %% de la ventana";
 "activityMadeAPicture" = "Creó una imagen";
 "activityMadePicture" = "Creó una imagen: %1$@";
 "activityPanelLinesLabel" = "Líneas de actividad";
+"activityRightRailWidthReset" = "barra derecha de vuelta a su ancho predeterminado";
+"activityRightRailWidthSet" = "barra derecha ajustada al %1$@ %% de la ventana";
 "activitySearchedWebWith" = "Buscó en la web con %2$@: \"%1$@\"";
 "attachCancelled" = "Se canceló %1$@";
 "automationDaysEveryDay" = "Todos los días";
@@ -1550,6 +1554,9 @@
 "commandProjectFocusOpenWords" = "filtrar, proyecto, etiqueta";
 "commandProjectsMoveFromFirstmate" = "Migrar una configuración de kunchenguid/firstmate";
 "commandProjectsMoveFromFirstmateWords" = "migrar, mover, importar, proyectos, firstmate, kunchenguid";
+"commandRailsResizeLeft" = "Cambiar el ancho de la barra izquierda";
+"commandRailsResizeRight" = "Cambiar el ancho de la barra derecha";
+"commandRailsResizeWords" = "panel, ancho, ensanchar, estrechar, arrastrar";
 "commandRegionsDown" = "Ir a la parte de la ventana de abajo";
 "commandRegionsDownWords" = "sección, panel, abajo";
 "commandRegionsLeft" = "Ir a la parte de la ventana de la izquierda";
@@ -3526,6 +3533,7 @@
 "panelChangeProjectRunsOn" = "Qué computadora ejecuta las tareas de un proyecto";
 "panelChangeProjectSettings" = "Los ajustes de un proyecto";
 "panelChangeProjectsFolder" = "La carpeta de proyectos";
+"panelChangeRailWidth" = "El ancho de una barra lateral";
 "panelChangeRefreshUsage" = "Actualizar el uso";
 "panelChangeReleasePage" = "Abrir la página de una versión";
 "panelChangeRunbook" = "Qué manuales están activados";
@@ -5432,6 +5440,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Primero muestra el registro de una tarea iniciada";
 "refuseShowATaggableTasksRecordFirst" = "Primero muestra el registro de una tarea cuyo proyecto tenga etiquetas";
 "refuseTabIsOnComputer" = "%2$@ está en %1$@";
+"refuseThatRailIsNotShown" = "Esa barra no está en pantalla";
 "refuseThatTabIsAlreadyShown" = "Esa pestaña ya se muestra";
 "refuseThereIsNoOtherTabToGo" = "No hay otra pestaña a la que ir";
 "refuseThereIsOnlyOneProject" = "Solo hay un proyecto";

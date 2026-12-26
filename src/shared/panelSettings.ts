@@ -168,6 +168,7 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   runbook: { unreadable: "names" },
   "runbook-copy": { unreadable: "names" },
   "panel-collapse": { unreadable: "layout" },
+  "rail-width": { unreadable: "layout" },
   "automation-edit": { unreadable: "read" },
   "automation-state": { unreadable: "read" },
   "automation-pause-all": { unreadable: "read" },

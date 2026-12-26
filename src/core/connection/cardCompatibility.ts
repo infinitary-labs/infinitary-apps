@@ -62,6 +62,8 @@ export const SMALLER_SIZES = contractChange("smaller-sizes");
  * and keeps every other size.
  */
 export const SIZES_BELOW_100 = "sizesBelow100";
+/** The dragged side rail widths in the layout (`rail-widths.md`). */
+export const RAIL_WIDTHS = contractChange("rail-widths");
 /** A built-in color theme over Dark or Light in the look (`color-theme.md`). */
 export const COLOR_THEME = contractChange("color-theme");
 /** The person's own color themes in the look (`own-color-themes.md`). */
@@ -488,7 +490,13 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
     (channel === "inf:settings:crew-grouping:get" || channel === "inf:settings:crew-grouping:set")
   )
     return (value as { grouping?: unknown }).grouping === "none" ? { grouping: "computer" } : value;
-  if (ADDRESS_CHANNELS.has(channel)) return without(value, unread);
+  if (
+    // The layout is read as strictly, as its dragged rail widths are (`rail-widths`).
+    channel === "inf:settings:layout:get" ||
+    channel === "inf:settings:layout:set" ||
+    ADDRESS_CHANNELS.has(channel)
+  )
+    return without(value, unread);
   if (devicesRead(channel, unread)) {
     const fields = DEVICE_FIELDS.filter((field) => unread.includes(field));
     // An update's question for the address carries the line by hand, and a
@@ -553,7 +561,11 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
   }
   if (channel !== "inf:shell:preferences") return value;
   const look = value as Record<string, unknown>;
-  return { ...look, appearance: appearanceFor(look.appearance, unread) };
+  return {
+    ...look,
+    appearance: appearanceFor(look.appearance, unread),
+    ...(look.layout === undefined ? {} : { layout: without(look.layout, unread) }),
+  };
 }
 
 function panelsWithoutSettingsRead(value: object): unknown {
@@ -668,10 +680,10 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
   );
 }
 
-function without(appearance: unknown, unread: readonly string[]): unknown {
-  if (!appearance || typeof appearance !== "object") return appearance;
+function without(read: unknown, unread: readonly string[]): unknown {
+  if (!read || typeof read !== "object") return read;
   return Object.fromEntries(
-    Object.entries(appearance as Record<string, unknown>).filter(([key]) => !unread.includes(key)),
+    Object.entries(read as Record<string, unknown>).filter(([key]) => !unread.includes(key)),
   );
 }
 

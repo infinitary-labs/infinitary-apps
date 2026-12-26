@@ -407,9 +407,13 @@
 "accountsSignInNoAnswer" = "%1$@ không phản hồi trong một phút, nên việc đăng nhập chưa bắt đầu. Hãy thử lại.";
 "accountsStopCommand" = "Dừng lệnh";
 "accountsUseSavedResetsSignInFirst" = "Codex chưa đăng nhập vào %1$@, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.";
+"activityLeftRailWidthReset" = "đưa thanh bên trái về độ rộng mặc định";
+"activityLeftRailWidthSet" = "đặt thanh bên trái rộng %1$@%% cửa sổ";
 "activityMadeAPicture" = "Đã tạo hình ảnh";
 "activityMadePicture" = "Đã tạo hình ảnh: %1$@";
 "activityPanelLinesLabel" = "Các dòng hoạt động";
+"activityRightRailWidthReset" = "đưa thanh bên phải về độ rộng mặc định";
+"activityRightRailWidthSet" = "đặt thanh bên phải rộng %1$@%% cửa sổ";
 "activitySearchedWebWith" = "Đã tìm trên web bằng %2$@: \"%1$@\"";
 "attachCancelled" = "Đã hủy %1$@";
 "automationDaysEveryDay" = "Hằng ngày";
@@ -1550,6 +1554,9 @@
 "commandProjectFocusOpenWords" = "lọc, dự án, thẻ lọc";
 "commandProjectsMoveFromFirstmate" = "Chuyển thiết lập kunchenguid/firstmate sang đây";
 "commandProjectsMoveFromFirstmateWords" = "chuyển, di chuyển, nhập, dự án, firstmate, kunchenguid";
+"commandRailsResizeLeft" = "Đổi độ rộng thanh bên trái";
+"commandRailsResizeRight" = "Đổi độ rộng thanh bên phải";
+"commandRailsResizeWords" = "bảng, độ rộng, rộng hơn, hẹp hơn, kéo";
 "commandRegionsDown" = "Đi tới phần cửa sổ bên dưới";
 "commandRegionsDownWords" = "khung, bảng, xuống";
 "commandRegionsLeft" = "Đi tới phần cửa sổ bên trái";
@@ -3526,6 +3533,7 @@
 "panelChangeProjectRunsOn" = "Máy tính chạy các tác vụ của một dự án";
 "panelChangeProjectSettings" = "Cài đặt của một dự án";
 "panelChangeProjectsFolder" = "Thư mục dự án";
+"panelChangeRailWidth" = "Độ rộng của thanh bên";
 "panelChangeRefreshUsage" = "Làm mới mức sử dụng";
 "panelChangeReleasePage" = "Mở trang phát hành của một phiên bản";
 "panelChangeRunbook" = "Những quy trình đang bật";
@@ -5432,6 +5440,7 @@
 "refuseShowAStartedTasksRecordFirst" = "Hãy mở hồ sơ của một tác vụ đã khởi chạy trước";
 "refuseShowATaggableTasksRecordFirst" = "Hãy mở hồ sơ của một tác vụ thuộc dự án có nhãn trước";
 "refuseTabIsOnComputer" = "%2$@ nằm trên %1$@";
+"refuseThatRailIsNotShown" = "Thanh bên đó không có trên màn hình";
 "refuseThatTabIsAlreadyShown" = "Thẻ mục đó đang hiển thị rồi";
 "refuseThereIsNoOtherTabToGo" = "Không có thẻ mục nào khác để chuyển tới";
 "refuseThereIsOnlyOneProject" = "Chỉ có một dự án duy nhất";

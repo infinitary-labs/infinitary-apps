@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "levá lišta má znovu výchozí šířku",
+  "activityLeftRailWidthSet": "šířka levé lišty nastavena na {percent} % okna",
   "activityMadeAPicture": "Vytvořil obrázek",
   "activityMadePicture": "Vytvořil obrázek: {path}",
   "activityPanelLinesLabel": "Řádky aktivity",
+  "activityRightRailWidthReset": "pravá lišta má znovu výchozí šířku",
+  "activityRightRailWidthSet": "šířka pravé lišty nastavena na {percent} % okna",
   "activitySearchedWebWith": "Hledal na webu „{query}“ pomocí služby {source}"
 }

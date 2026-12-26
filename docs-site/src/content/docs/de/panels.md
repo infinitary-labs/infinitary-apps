@@ -42,6 +42,7 @@ Du kannst jedes Panel an eine andere Stelle auf einer der beiden Leisten verschi
   Die Liste zeigt die obere und die untere Gruppe jeder Leiste der Reihe nach.
   Zieh eine Zeile, um ihr Panel zu verschieben, oder blende es mit dem Schalter aus oder ein.
   **Auf Standard zurücksetzen** legt jedes Panel wieder an seinen Ausgangsplatz.
+  Es setzt auch beide Leisten auf ihre übliche Breite zurück.
 - **Durch Bitten.**
   Sag deinem ersten Offizier, wohin ein Panel soll, zum Beispiel „Verschieb Aufgaben auf die linke Leiste“.
 
@@ -49,6 +50,19 @@ Ein Panel, das du ausblendest, bleibt in der Liste unter **Einstellungen**, soda
 Wenn einer Leiste der Platz ausgeht, klappen zuerst die Panels in ihrer Mitte zusammen.
 Passen auch deren Kopfzeilen nicht mehr, listet eine Zeile wie **2 weitere** den Rest auf.
 Wähl dort eines aus, um es zurück auf die Leiste zu holen.
+
+## Eine Leiste breiter oder schmaler machen {#make-a-rail-wider-or-narrower}
+
+Zieh am inneren Rand einer Leiste, der Seite, die zu deiner Unterhaltung zeigt, um diese Leiste breiter oder schmaler zu machen.
+Jede Leiste behält ihre eigene Breite.
+Eine Leiste beginnt mit einem Fünftel des Fensters und wird nie schmaler als 300 Pixel.
+Sie hört auf, breiter zu werden, solange zwischen zwei breiten Leisten noch eine Karte Platz hat, deshalb bewegen sich die Leisten in einem kleinen Fenster kaum.
+Die Breite wird auf jedem Computer als Anteil des Fensters gespeichert, sodass sie mit dem Fenster wächst und schrumpft.
+Doppelklick auf den Rand stellt die übliche Breite wieder her.
+
+Mit der Tastatur erreichst du den Rand mit Tab, oder du wählst **Breite der linken Leiste ändern** oder **Breite der rechten Leiste ändern** in „Befehle suchen“.
+Die Pfeiltasten nach links und rechts verschieben den Rand, Home und End springen zur schmalsten und breitesten Stellung, und Enter stellt die übliche Breite wieder her.
+Du kannst auch deinen ersten Offizier bitten, zum Beispiel „Mach die rechte Leiste breiter“.
 
 ## Ein Panel nur in manchen Projekten zeigen {#show-a-panel-only-in-some-projects}
 

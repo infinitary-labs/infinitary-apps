@@ -6630,6 +6630,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       "The key reminder is kept by each window's own program, which a panel's change does not reach"
     ],
     "panel-collapse": true,
+    "rail-width": true,
     "automation-edit": true,
     "automation-state": true,
     "automation-pause-all": true,
@@ -22271,6 +22272,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Codex is not signed in to ${account} yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.`;
   }
+  function activityLeftRailWidthReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عاد الشريط الأيسر إلى عرضه الافتراضي`;
+      case "cs":
+        return `levá lišta má znovu výchozí šířku`;
+      case "de":
+        return `Linke Leiste wieder in Standardbreite`;
+      case "es":
+        return `barra izquierda de vuelta a su ancho predeterminado`;
+      case "fr":
+        return `colonne de gauche revenue à sa largeur par défaut`;
+      case "ja":
+        return `左のパネル列をデフォルトの幅に戻しました`;
+      case "ko":
+        return `왼쪽 레일을 기본 너비로 되돌림`;
+      case "pl":
+        return `przywrócono domyślną szerokość lewego paska bocznego`;
+      case "pt-BR":
+        return `barra lateral esquerda de volta à largura padrão`;
+      case "ru":
+        return `левой колонке возвращена исходная ширина`;
+      case "vi":
+        return `đưa thanh bên trái về độ rộng mặc định`;
+      case "zh-Hans":
+        return `左侧栏已恢复默认宽度`;
+      case "zh-Hant":
+        return `左側欄已恢復預設寬度`;
+      case "en-XA":
+        return `[ļéƒţ ŕáîļ ƀáçķ ţö îţš ðéƒáûļţ ŵîðţĥ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮left rail back to its default width‬`;
+    }
+    return `left rail back to its default width`;
+  }
+  function activityLeftRailWidthSet(input2) {
+    const percent = input2.percent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضُبط عرض الشريط الأيسر على ${percent}% من النافذة`;
+      case "cs":
+        return `šířka levé lišty nastavena na ${percent} % okna`;
+      case "de":
+        return `Linke Leiste auf ${percent} % des Fensters gesetzt`;
+      case "es":
+        return `barra izquierda ajustada al ${percent} % de la ventana`;
+      case "fr":
+        return `colonne de gauche réglée à ${percent} % de la fenêtre`;
+      case "ja":
+        return `左のパネル列をウィンドウの${percent}%に設定しました`;
+      case "ko":
+        return `왼쪽 레일을 창의 ${percent}%로 설정`;
+      case "pl":
+        return `ustawiono szerokość lewego paska bocznego na ${percent}% okna`;
+      case "pt-BR":
+        return `barra lateral esquerda ajustada para ${percent}% da janela`;
+      case "ru":
+        return `ширина левой колонки теперь ${percent}% окна`;
+      case "vi":
+        return `đặt thanh bên trái rộng ${percent}% cửa sổ`;
+      case "zh-Hans":
+        return `左侧栏已设为窗口的 ${percent}%`;
+      case "zh-Hant":
+        return `左側欄已設為視窗的 ${percent}%`;
+      case "en-XA":
+        return `[ļéƒţ ŕáîļ šéţ ţö ${percent}% öƒ ţĥé ŵîñðöŵ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮left rail set to ‬${percent}‮% of the window‬`;
+    }
+    return `left rail set to ${percent}% of the window`;
+  }
   function activityMadeAPicture() {
     switch (currentLanguage()) {
       case "ar":
@@ -22341,6 +22413,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Made a picture: ‬${path}`;
     }
     return `Made a picture: ${path}`;
+  }
+  function activityRightRailWidthReset() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عاد الشريط الأيمن إلى عرضه الافتراضي`;
+      case "cs":
+        return `pravá lišta má znovu výchozí šířku`;
+      case "de":
+        return `Rechte Leiste wieder in Standardbreite`;
+      case "es":
+        return `barra derecha de vuelta a su ancho predeterminado`;
+      case "fr":
+        return `colonne de droite revenue à sa largeur par défaut`;
+      case "ja":
+        return `右のパネル列をデフォルトの幅に戻しました`;
+      case "ko":
+        return `오른쪽 레일을 기본 너비로 되돌림`;
+      case "pl":
+        return `przywrócono domyślną szerokość prawego paska bocznego`;
+      case "pt-BR":
+        return `barra lateral direita de volta à largura padrão`;
+      case "ru":
+        return `правой колонке возвращена исходная ширина`;
+      case "vi":
+        return `đưa thanh bên phải về độ rộng mặc định`;
+      case "zh-Hans":
+        return `右侧栏已恢复默认宽度`;
+      case "zh-Hant":
+        return `右側欄已恢復預設寬度`;
+      case "en-XA":
+        return `[ŕîĝĥţ ŕáîļ ƀáçķ ţö îţš ðéƒáûļţ ŵîðţĥ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮right rail back to its default width‬`;
+    }
+    return `right rail back to its default width`;
+  }
+  function activityRightRailWidthSet(input2) {
+    const percent = input2.percent;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ضُبط عرض الشريط الأيمن على ${percent}% من النافذة`;
+      case "cs":
+        return `šířka pravé lišty nastavena na ${percent} % okna`;
+      case "de":
+        return `Rechte Leiste auf ${percent} % des Fensters gesetzt`;
+      case "es":
+        return `barra derecha ajustada al ${percent} % de la ventana`;
+      case "fr":
+        return `colonne de droite réglée à ${percent} % de la fenêtre`;
+      case "ja":
+        return `右のパネル列をウィンドウの${percent}%に設定しました`;
+      case "ko":
+        return `오른쪽 레일을 창의 ${percent}%로 설정`;
+      case "pl":
+        return `ustawiono szerokość prawego paska bocznego na ${percent}% okna`;
+      case "pt-BR":
+        return `barra lateral direita ajustada para ${percent}% da janela`;
+      case "ru":
+        return `ширина правой колонки теперь ${percent}% окна`;
+      case "vi":
+        return `đặt thanh bên phải rộng ${percent}% cửa sổ`;
+      case "zh-Hans":
+        return `右侧栏已设为窗口的 ${percent}%`;
+      case "zh-Hant":
+        return `右側欄已設為視窗的 ${percent}%`;
+      case "en-XA":
+        return `[ŕîĝĥţ ŕáîļ šéţ ţö ${percent}% öƒ ţĥé ŵîñðöŵ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮right rail set to ‬${percent}‮% of the window‬`;
+    }
+    return `right rail set to ${percent}% of the window`;
   }
   function activitySearchedWebWith(input2) {
     const query = input2.query;
@@ -64121,6 +64264,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮move, migrate, import, projects, firstmate, kunchenguid‬`;
     }
     return `move, migrate, import, projects, firstmate, kunchenguid`;
+  }
+  function commandRailsResizeLeft() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير عرض الشريط الأيسر`;
+      case "cs":
+        return `Změnit šířku levé lišty`;
+      case "de":
+        return `Breite der linken Leiste ändern`;
+      case "es":
+        return `Cambiar el ancho de la barra izquierda`;
+      case "fr":
+        return `Redimensionner la colonne de gauche`;
+      case "ja":
+        return `左のパネル列の幅を変更`;
+      case "ko":
+        return `왼쪽 레일 너비 조절`;
+      case "pl":
+        return `Zmień szerokość lewego paska bocznego`;
+      case "pt-BR":
+        return `Redimensionar a barra lateral esquerda`;
+      case "ru":
+        return `Изменить ширину левой колонки`;
+      case "vi":
+        return `Đổi độ rộng thanh bên trái`;
+      case "zh-Hans":
+        return `调整左侧栏宽度`;
+      case "zh-Hant":
+        return `調整左側欄寬度`;
+      case "en-XA":
+        return `[Ŕéšîžé ţĥé ļéƒţ ŕáîļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resize the left rail‬`;
+    }
+    return `Resize the left rail`;
+  }
+  function commandRailsResizeRight() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيير عرض الشريط الأيمن`;
+      case "cs":
+        return `Změnit šířku pravé lišty`;
+      case "de":
+        return `Breite der rechten Leiste ändern`;
+      case "es":
+        return `Cambiar el ancho de la barra derecha`;
+      case "fr":
+        return `Redimensionner la colonne de droite`;
+      case "ja":
+        return `右のパネル列の幅を変更`;
+      case "ko":
+        return `오른쪽 레일 너비 조절`;
+      case "pl":
+        return `Zmień szerokość prawego paska bocznego`;
+      case "pt-BR":
+        return `Redimensionar a barra lateral direita`;
+      case "ru":
+        return `Изменить ширину правой колонки`;
+      case "vi":
+        return `Đổi độ rộng thanh bên phải`;
+      case "zh-Hans":
+        return `调整右侧栏宽度`;
+      case "zh-Hant":
+        return `調整右側欄寬度`;
+      case "en-XA":
+        return `[Ŕéšîžé ţĥé ŕîĝĥţ ŕáîļ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Resize the right rail‬`;
+    }
+    return `Resize the right rail`;
+  }
+  function commandRailsResizeWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لوحة، عرض، أوسع، أضيق، سحب`;
+      case "cs":
+        return `panel, šířka, širší, užší, přetáhnout`;
+      case "de":
+        return `Panel, Breite, breiter, schmaler, ziehen`;
+      case "es":
+        return `panel, ancho, ensanchar, estrechar, arrastrar`;
+      case "fr":
+        return `panneau, largeur, élargir, rétrécir, glisser`;
+      case "ja":
+        return `パネル, 幅, 広げる, 狭める, ドラッグ`;
+      case "ko":
+        return `패널, 너비, 넓게, 좁게, 끌기`;
+      case "pl":
+        return `panel, szerokość, szerzej, węziej, przeciągnij`;
+      case "pt-BR":
+        return `painel, largura, alargar, estreitar, arrastar`;
+      case "ru":
+        return `панель, ширина, шире, уже, перетащить`;
+      case "vi":
+        return `bảng, độ rộng, rộng hơn, hẹp hơn, kéo`;
+      case "zh-Hans":
+        return `面板, 宽度, 加宽, 变窄, 拖动`;
+      case "zh-Hant":
+        return `面板, 寬度, 加寬, 變窄, 拖曳`;
+      case "en-XA":
+        return `[þáñéļ, ŵîðţĥ, ŵîðéŕ, ñáŕŕöŵéŕ, ðŕáĝ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮panel, width, wider, narrower, drag‬`;
+    }
+    return `panel, width, wider, narrower, drag`;
   }
   function commandRegionsDown() {
     switch (currentLanguage()) {
@@ -125064,6 +125312,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The projects folder`;
   }
+  function panelChangeRailWidth() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض شريط جانبي`;
+      case "cs":
+        return `Šířka postranní lišty`;
+      case "de":
+        return `Breite einer Leiste`;
+      case "es":
+        return `El ancho de una barra lateral`;
+      case "fr":
+        return `La largeur d’une colonne latérale`;
+      case "ja":
+        return `パネル列の幅`;
+      case "ko":
+        return `레일 너비`;
+      case "pl":
+        return `Szerokość paska bocznego`;
+      case "pt-BR":
+        return `A largura de uma barra lateral`;
+      case "ru":
+        return `Ширина боковой колонки`;
+      case "vi":
+        return `Độ rộng của thanh bên`;
+      case "zh-Hans":
+        return `侧栏宽度`;
+      case "zh-Hant":
+        return `側欄寬度`;
+      case "en-XA":
+        return `[Å šîðé ŕáîļ'š ŵîðţĥ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮A side rail's width‬`;
+    }
+    return `A side rail's width`;
+  }
   function panelChangeRefreshUsage() {
     switch (currentLanguage()) {
       case "ar":
@@ -172143,6 +172426,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${tab}‮ is on ‬${computer}`;
     }
     return `${tab} is on ${computer}`;
+  }
+  function refuseThatRailIsNotShown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الشريط ليس على الشاشة`;
+      case "cs":
+        return `Tato lišta není na obrazovce`;
+      case "de":
+        return `Diese Leiste ist nicht zu sehen`;
+      case "es":
+        return `Esa barra no está en pantalla`;
+      case "fr":
+        return `Cette colonne n’est pas à l’écran`;
+      case "ja":
+        return `そのパネル列は表示されていません`;
+      case "ko":
+        return `그 레일은 화면에 없습니다`;
+      case "pl":
+        return `Tego paska bocznego nie widać na ekranie`;
+      case "pt-BR":
+        return `Essa barra lateral não está na tela`;
+      case "ru":
+        return `Этой колонки нет на экране`;
+      case "vi":
+        return `Thanh bên đó không có trên màn hình`;
+      case "zh-Hans":
+        return `该侧栏当前未显示`;
+      case "zh-Hant":
+        return `該側欄目前未顯示`;
+      case "en-XA":
+        return `[Ţĥáţ ŕáîļ îš ñöţ öñ šçŕééñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That rail is not on screen‬`;
+    }
+    return `That rail is not on screen`;
   }
   function refuseThatTabIsAlreadyShown() {
     switch (currentLanguage()) {
@@ -347516,8 +347834,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSignInNoAnswer,
     accountsStopCommand,
     accountsUseSavedResetsSignInFirst,
+    activityLeftRailWidthReset,
+    activityLeftRailWidthSet,
     activityMadeAPicture,
     activityMadePicture,
+    activityRightRailWidthReset,
+    activityRightRailWidthSet,
     activitySearchedWebWith,
     attachCancelled,
     automationDaysEveryDay,
@@ -348554,6 +348876,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandProjectFocusOpenWords,
     commandProjectsMoveFromFirstmate,
     commandProjectsMoveFromFirstmateWords,
+    commandRailsResizeLeft,
+    commandRailsResizeRight,
+    commandRailsResizeWords,
     commandRegionsDown,
     commandRegionsDownWords,
     commandRegionsLeft,
@@ -350189,6 +350514,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeProjectRunsOn,
     panelChangeProjectSettings,
     panelChangeProjectsFolder,
+    panelChangeRailWidth,
     panelChangeRefreshUsage,
     panelChangeReleasePage,
     panelChangeRunbook,
@@ -351348,6 +351674,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseShowAStartedTasksRecordFirst,
     refuseShowATaggableTasksRecordFirst,
     refuseTabIsOnComputer,
+    refuseThatRailIsNotShown,
     refuseThatTabIsAlreadyShown,
     refuseThereIsNoOtherTabToGo,
     refuseThereIsOnlyOneProject,
@@ -356347,8 +356674,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSignInNoAnswer": ["name"],
     "accountsStopCommand": [],
     "accountsUseSavedResetsSignInFirst": ["account"],
+    "activityLeftRailWidthReset": [],
+    "activityLeftRailWidthSet": ["percent"],
     "activityMadeAPicture": [],
     "activityMadePicture": ["path"],
+    "activityRightRailWidthReset": [],
+    "activityRightRailWidthSet": ["percent"],
     "activitySearchedWebWith": ["query", "source"],
     "attachCancelled": ["name"],
     "automationDaysEveryDay": [],
@@ -357385,6 +357716,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandProjectFocusOpenWords": [],
     "commandProjectsMoveFromFirstmate": [],
     "commandProjectsMoveFromFirstmateWords": [],
+    "commandRailsResizeLeft": [],
+    "commandRailsResizeRight": [],
+    "commandRailsResizeWords": [],
     "commandRegionsDown": [],
     "commandRegionsDownWords": [],
     "commandRegionsLeft": [],
@@ -359020,6 +359354,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeProjectRunsOn": [],
     "panelChangeProjectSettings": [],
     "panelChangeProjectsFolder": [],
+    "panelChangeRailWidth": [],
     "panelChangeRefreshUsage": [],
     "panelChangeReleasePage": [],
     "panelChangeRunbook": [],
@@ -360179,6 +360514,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseShowAStartedTasksRecordFirst": [],
     "refuseShowATaggableTasksRecordFirst": [],
     "refuseTabIsOnComputer": ["computer", "tab"],
+    "refuseThatRailIsNotShown": [],
     "refuseThatTabIsAlreadyShown": [],
     "refuseThereIsNoOtherTabToGo": [],
     "refuseThereIsOnlyOneProject": [],
@@ -365235,6 +365571,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       keys: [],
       get searchWords() {
         return searchWords(commandProjectFocusClearWords());
+      }
+    },
+    "rails.resize-left": {
+      get label() {
+        return commandRailsResizeLeft();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRailsResizeWords());
+      }
+    },
+    "rails.resize-right": {
+      get label() {
+        return commandRailsResizeRight();
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "navigate",
+      keys: [],
+      get searchWords() {
+        return searchWords(commandRailsResizeWords());
       }
     },
     // The top line's switcher between kept first mates (docs/view.md, "Several first mates").
@@ -388724,7 +389086,7 @@ details[open]::details-content {
 `;
   const effectsCss = '/* Infinitary — radii, shadows, glow, blur, motion. */\n:root {\n  --radius-xs: 3px; /* small controls: a 14-16px box that must read square, not round */\n  --radius-s: 6px; /* badges, keycaps */\n  --radius-m: 10px; /* buttons, inputs */\n  --radius-l: 16px; /* cards, panels */\n  --radius-pill: 999px; /* voice input shell, pills */\n  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);\n  --shadow-2: 0 8px 30px -12px rgba(0, 0, 0, 0.6);\n  --shadow-card: 0 12px 40px -16px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(150, 180, 255, 0.06) inset;\n  --glow-accent: 0 0 32px -8px var(--accent-glow);\n  /* solid card material (legacy acrylic token names) */\n  --acrylic-bg: var(--bg-2);\n  --acrylic-blur: none; /* @kind other */\n  --acrylic-border: var(--line-1);\n  --acrylic-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 24px 48px -24px rgba(0, 0, 0, 0.6);\n  --blur-overlay: blur(16px); /* @kind other */\n  /* motion — 160 in place, 360 for a surface, 700 for a dissolve; the card\n     stack, popovers, summaries and button labels have their own moves below */\n  --ease-drift: cubic-bezier(0.25, 0.1, 0.25, 1); /* @kind other */\n  --ease-out: cubic-bezier(0.32, 0.72, 0, 1); /* @kind other — the glide */\n  --dur-fast: 160ms; /* @kind other */\n  --dur-med: 360ms; /* @kind other */\n  --dur-slow: 700ms; /* @kind other */\n  --dur-fade: 160ms; /* @kind other — opacity-only opt-in, also under reduced motion */\n  --dur-quick: 200ms; /* @kind other — a popover grows, a summary slides or moves, a closed card drops away */\n  --dur-page: 300ms; /* @kind other — a card pages in, or comes forward after a close */\n  --dur-arrive: 420ms; /* @kind other — a card arrives on an empty stage */\n  --dur-popover-out: 120ms; /* @kind other */\n  --dur-summary-out: 100ms; /* @kind other */\n  --delay-label: 500ms; /* @kind other — the first icon-button label waits this long */\n  --hold-key-reminder: 5000ms; /* @kind other — the key reminder shows this long after a click */\n  --move-page: 32px; /* @kind other — paging slides this far, with the arrow */\n  --move-arrive: 12px; /* @kind other */\n  --move-drop: 10px; /* @kind other — a closed card drops this far */\n  --move-stack: 8px; /* @kind other — the next card comes forward from this far up */\n  --move-summary: 8px; /* @kind other — a summary slides this far from what it describes */\n  --scale-arrive: 0.98; /* @kind other */\n  --scale-stack: 0.97; /* @kind other — a card behind the shown one */\n  --scale-pop: 0.94; /* @kind other — a popover grows from this size */\n}\n[data-theme="light"] {\n  --shadow-1: 0 1px 2px rgba(20, 30, 60, 0.1);\n  --shadow-2: 0 8px 30px -12px rgba(20, 30, 60, 0.18);\n  --shadow-card: 0 12px 40px -16px rgba(20, 30, 60, 0.22);\n  --acrylic-bg: var(--bg-2);\n  --acrylic-blur: none; /* @kind other */\n  --acrylic-border: var(--line-1);\n  --acrylic-shadow:\n    inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 32px -12px rgba(20, 30, 60, 0.28),\n    0 2px 8px -2px rgba(20, 30, 60, 0.1);\n}\n\n/* Shared by the shell and every frame. Character motion has its own guard.\n   Only short, explicitly opted-in opacity fades survive. */\n@media (prefers-reduced-motion: reduce) {\n  :root {\n    --dur-fast: 0ms;\n    --dur-med: 0ms;\n    --dur-slow: 0ms;\n    --dur-quick: 0ms;\n    --dur-page: 0ms;\n    --dur-arrive: 0ms;\n    --dur-popover-out: 0ms;\n    --dur-summary-out: 0ms;\n  }\n}\n';
   const fontsCss = '/* Infinitary webfonts - Space Grotesk (UI/display) + JetBrains Mono (data/code).\n   Vendored locally from Google Fonts (SIL Open Font License 1.1) so the package is offline-complete.\n   Binaries live in assets/fonts/; regenerate by re-fetching the css2 URL below with a woff2-capable UA.\n   https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=JetBrains+Mono:ital,wght@0,300..700;1,300..700&display=swap */\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: italic;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-italic-cyrillic-ext.woff2) format("woff2");\n  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: italic;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-italic-cyrillic.woff2) format("woff2");\n  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: italic;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-italic-greek.woff2) format("woff2");\n  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: italic;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-italic-vietnamese.woff2) format("woff2");\n  unicode-range:\n    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: italic;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-italic-latin-ext.woff2) format("woff2");\n  unicode-range:\n    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: italic;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-italic-latin.woff2) format("woff2");\n  unicode-range:\n    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: normal;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-normal-cyrillic-ext.woff2) format("woff2");\n  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: normal;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-normal-cyrillic.woff2) format("woff2");\n  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: normal;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-normal-greek.woff2) format("woff2");\n  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: normal;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-normal-vietnamese.woff2) format("woff2");\n  unicode-range:\n    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: normal;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-normal-latin-ext.woff2) format("woff2");\n  unicode-range:\n    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;\n}\n@font-face {\n  font-family: "JetBrains Mono";\n  font-style: normal;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/jetbrainsmono-normal-latin.woff2) format("woff2");\n  unicode-range:\n    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;\n}\n@font-face {\n  font-family: "Space Grotesk";\n  font-style: normal;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/spacegrotesk-vietnamese.woff2) format("woff2");\n  unicode-range:\n    U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;\n}\n@font-face {\n  font-family: "Space Grotesk";\n  font-style: normal;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/spacegrotesk-latin-ext.woff2) format("woff2");\n  unicode-range:\n    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;\n}\n@font-face {\n  font-family: "Space Grotesk";\n  font-style: normal;\n  font-weight: 300 700;\n  font-display: swap;\n  src: url(../assets/fonts/spacegrotesk-latin.woff2) format("woff2");\n  unicode-range:\n    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;\n}\n';
-  const spacingCss = "/* Infinitary — spacing scale (4px base). Generous whitespace is the default; density is the exception. */\n:root {\n  --space-1: 4px;\n  --space-2: 8px;\n  --space-3: 12px;\n  --space-4: 16px;\n  --space-5: 24px;\n  --space-6: 32px;\n  --space-7: 48px;\n  --space-8: 64px;\n  --space-9: 96px;\n  /* layout - dock rails are at least one fifth of the window, not resizable */\n  --rail-width: max(300px, 20vw);\n  /* layout - the voice input: one line is the pill, and the radius stays half of it at every height */\n  --prompt-height: calc(var(--space-7) + var(--space-1));\n  --prompt-radius: calc(var(--prompt-height) / 2);\n  /* layout - a card's reply field: one line of --text-sm is the pill (2px is its hairline), and the radius stays half of it at every height */\n  --reply-height: calc(var(--text-sm) * var(--leading-body) + 2 * var(--space-2) + 2px);\n  --reply-radius: calc(var(--reply-height) / 2);\n}\n";
+  const spacingCss = "/* Infinitary — spacing scale (4px base). Generous whitespace is the default; density is the exception. */\n:root {\n  --space-1: 4px;\n  --space-2: 8px;\n  --space-3: 12px;\n  --space-4: 16px;\n  --space-5: 24px;\n  --space-6: 32px;\n  --space-7: 48px;\n  --space-8: 64px;\n  --space-9: 96px;\n  /* layout - the narrowest a column of Settings → Panels' two rail lists is (settingsScreen.css) */\n  --rail-width: max(300px, 20vw);\n  /* layout - a dock rail's width: a fifth of the window until its inner edge is dragged, then the share\n     the app sets here (--rail-share-<side>), from 300 px to half of the window less 592 px, so a card\n     of the usual size and its margins fits between rails. */\n  --rail-width-left: clamp(300px, var(--rail-share-left, 0.2) * 100vw, (100vw - 592px) / 2);\n  --rail-width-right: clamp(300px, var(--rail-share-right, 0.2) * 100vw, (100vw - 592px) / 2);\n  /* layout - the voice input: one line is the pill, and the radius stays half of it at every height */\n  --prompt-height: calc(var(--space-7) + var(--space-1));\n  --prompt-radius: calc(var(--prompt-height) / 2);\n  /* layout - a card's reply field: one line of --text-sm is the pill (2px is its hairline), and the radius stays half of it at every height */\n  --reply-height: calc(var(--text-sm) * var(--leading-body) + 2 * var(--space-2) + 2px);\n  --reply-radius: calc(var(--reply-height) / 2);\n}\n";
   const typographyCss = `/* Infinitary — typography. Space Grotesk for UI and display, JetBrains Mono for data, keybinds, code. */
 /* Each stack is the chosen face, then the faces for other scripts, then the
    computer's own. The faces are Infinitary's until the captain chooses a font

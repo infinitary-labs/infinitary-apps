@@ -32,7 +32,7 @@ import {
   sameArrangement,
 } from "@shared/panelArrangement";
 import { AUTOMATIC_COMPUTER } from "@shared/placement";
-import type { Layout } from "@shared/preferences";
+import type { Layout, RailWidths } from "@shared/preferences";
 import type { RepoPolicyPatch, RepoSetupResult, RepoView } from "@shared/repos";
 import type { RunbookView } from "@shared/runbooks";
 import { devicePlace } from "@shared/signIns";
@@ -577,6 +577,18 @@ export function createCatalogDispatch({
               { surface: PANEL_LINE_WORDS.panels, description: PANEL_LINE_WORDS.reset },
               actor,
             );
+        }
+      } else if (name === "rail-width") {
+        // One line for each rail whose width changed, as each is a setting of its own.
+        const old = actionValue(name, before.get(name)).railWidths as RailWidths;
+        const next = value.railWidths as RailWidths;
+        for (const rail of ["left", "right"] as const) {
+          if (old[rail] !== next[rail])
+            trail(name, { rail, share: next[rail] }, actor, {
+              target: rail,
+              from: old[rail] ?? null,
+              to: next[rail] ?? null,
+            });
         }
       } else if (name === "panel-collapse") {
         const old = actionValue(name, before.get(name)).collapsedPanels as Record<string, boolean>;

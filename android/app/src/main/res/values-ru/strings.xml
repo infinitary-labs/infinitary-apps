@@ -458,9 +458,13 @@
     <string name="accountsSignInNoAnswer">%1$s не ответил за минуту, поэтому вход так и не начался. Попробуйте снова.</string>
     <string name="accountsStopCommand">Остановить команду</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ещё не вошёл в аккаунт %1$s, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.</string>
+    <string name="activityLeftRailWidthReset">левой колонке возвращена исходная ширина</string>
+    <string name="activityLeftRailWidthSet">ширина левой колонки теперь %1$s%% окна</string>
     <string name="activityMadeAPicture">Создал изображение</string>
     <string name="activityMadePicture">Создал изображение: %1$s</string>
     <string name="activityPanelLinesLabel">Строки активности</string>
+    <string name="activityRightRailWidthReset">правой колонке возвращена исходная ширина</string>
+    <string name="activityRightRailWidthSet">ширина правой колонки теперь %1$s%% окна</string>
     <string name="activitySearchedWebWith">Искал в интернете с помощью %2$s: «%1$s»</string>
     <string name="attachCancelled">Отменено: %1$s</string>
     <string name="automationDaysEveryDay">Каждый день</string>
@@ -2051,6 +2055,9 @@
     <string name="commandProjectFocusOpenWords">фильтр, проект, плашка</string>
     <string name="commandProjectsMoveFromFirstmate">Перенести настройку kunchenguid/firstmate</string>
     <string name="commandProjectsMoveFromFirstmateWords">перенести, миграция, импорт, проекты, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">Изменить ширину левой колонки</string>
+    <string name="commandRailsResizeRight">Изменить ширину правой колонки</string>
+    <string name="commandRailsResizeWords">панель, ширина, шире, уже, перетащить</string>
     <string name="commandRegionsDown">Перейти к части окна ниже</string>
     <string name="commandRegionsDownWords">область, панель, вниз</string>
     <string name="commandRegionsLeft">Перейти к части окна слева</string>
@@ -4369,6 +4376,7 @@
     <string name="panelChangeProjectRunsOn">Какой компьютер выполняет задачи проекта</string>
     <string name="panelChangeProjectSettings">Настройки проекта</string>
     <string name="panelChangeProjectsFolder">Папка проектов</string>
+    <string name="panelChangeRailWidth">Ширина боковой колонки</string>
     <string name="panelChangeRefreshUsage">Обновить данные об использовании</string>
     <string name="panelChangeReleasePage">Открыть страницу выпуска версии</string>
     <string name="panelChangeRunbook">Какие руководства включены</string>
@@ -6803,6 +6811,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">Сначала покажите журнал запущенной задачи</string>
     <string name="refuseShowATaggableTasksRecordFirst">Сначала покажите журнал задачи, в проекте которой есть метки</string>
     <string name="refuseTabIsOnComputer">Раздел «%2$s» есть только на компьютере %1$s</string>
+    <string name="refuseThatRailIsNotShown">Этой колонки нет на экране</string>
     <string name="refuseThatTabIsAlreadyShown">Эта вкладка уже показана</string>
     <string name="refuseThereIsNoOtherTabToGo">Нет другой вкладки для перехода</string>
     <string name="refuseThereIsOnlyOneProject">Есть только один проект</string>

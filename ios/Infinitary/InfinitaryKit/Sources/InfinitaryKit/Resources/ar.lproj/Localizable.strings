@@ -407,9 +407,13 @@
 "accountsSignInNoAnswer" = "لم يستجب %1$@ خلال دقيقة، لذا لم يبدأ تسجيل الدخول. حاول مرة أخرى.";
 "accountsStopCommand" = "إيقاف الأمر";
 "accountsUseSavedResetsSignInFirst" = "لم يسجّل Codex الدخول إلى %1$@ بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.";
+"activityLeftRailWidthReset" = "عاد الشريط الأيسر إلى عرضه الافتراضي";
+"activityLeftRailWidthSet" = "ضُبط عرض الشريط الأيسر على %1$@%% من النافذة";
 "activityMadeAPicture" = "صنع صورة";
 "activityMadePicture" = "صنع صورة: %1$@";
 "activityPanelLinesLabel" = "أسطر النشاط";
+"activityRightRailWidthReset" = "عاد الشريط الأيمن إلى عرضه الافتراضي";
+"activityRightRailWidthSet" = "ضُبط عرض الشريط الأيمن على %1$@%% من النافذة";
 "activitySearchedWebWith" = "بحث في الويب باستخدام %2$@ عن \"%1$@\"";
 "attachCancelled" = "أُلغي %1$@";
 "automationDaysEveryDay" = "كل يوم";
@@ -1550,6 +1554,9 @@
 "commandProjectFocusOpenWords" = "تصفية, مشروع, شارة";
 "commandProjectsMoveFromFirstmate" = "ترحيل إعداد kunchenguid/firstmate";
 "commandProjectsMoveFromFirstmateWords" = "نقل, ترحيل, استيراد, مشاريع, firstmate, kunchenguid";
+"commandRailsResizeLeft" = "تغيير عرض الشريط الأيسر";
+"commandRailsResizeRight" = "تغيير عرض الشريط الأيمن";
+"commandRailsResizeWords" = "لوحة، عرض، أوسع، أضيق، سحب";
 "commandRegionsDown" = "الانتقال إلى الجزء السفلي من النافذة";
 "commandRegionsDownWords" = "جزء, لوحة, أسفل";
 "commandRegionsLeft" = "الانتقال إلى الجزء الأيسر من النافذة";
@@ -3526,6 +3533,7 @@
 "panelChangeProjectRunsOn" = "الحاسوب الذي ينفّذ مهام مشروع";
 "panelChangeProjectSettings" = "إعدادات مشروع";
 "panelChangeProjectsFolder" = "مجلد المشاريع";
+"panelChangeRailWidth" = "عرض شريط جانبي";
 "panelChangeRefreshUsage" = "تحديث الاستخدام";
 "panelChangeReleasePage" = "فتح صفحة إصدار";
 "panelChangeRunbook" = "أدلة التشغيل المفعّلة";
@@ -5432,6 +5440,7 @@
 "refuseShowAStartedTasksRecordFirst" = "اعرض أولًا سجل مهمة بدأت";
 "refuseShowATaggableTasksRecordFirst" = "اعرض أولًا سجل مهمة لمشروعها وسوم";
 "refuseTabIsOnComputer" = "%2$@ على %1$@";
+"refuseThatRailIsNotShown" = "هذا الشريط ليس على الشاشة";
 "refuseThatTabIsAlreadyShown" = "علامة التبويب هذه معروضة بالفعل";
 "refuseThereIsNoOtherTabToGo" = "لا توجد علامة تبويب أخرى للانتقال إليها";
 "refuseThereIsOnlyOneProject" = "يوجد مشروع واحد فقط";

@@ -49,6 +49,7 @@
   "refuseShowAStartedTasksRecordFirst": "Mostre primeiro o registro de uma tarefa iniciada",
   "refuseShowATaggableTasksRecordFirst": "Mostre primeiro o registro de uma tarefa cujo projeto tenha etiquetas",
   "refuseTabIsOnComputer": "{tab} está em {computer}",
+  "refuseThatRailIsNotShown": "Essa barra lateral não está na tela",
   "refuseThatTabIsAlreadyShown": "Essa aba já está sendo mostrada",
   "refuseThereIsNoOtherTabToGo": "Não há outra aba para onde ir",
   "refuseThereIsOnlyOneProject": "Há apenas um projeto",

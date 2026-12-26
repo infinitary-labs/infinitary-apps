@@ -96,6 +96,24 @@ it("keeps a window's own color themes beside its look", () => {
   expect(joined.look()?.appearance).not.toHaveProperty("ownColorThemes");
 });
 
+// Issue #495 (resizable side rails): widths are saved on each computer,
+// and older builds ignore them, a window's own saved look included.
+it("keeps a window's rail widths beside its look, where an older version still reads the look", () => {
+  const dir = scratchDir("joined-rail-widths-");
+  const joined = new JoinedHome(dir);
+  joined.setLook({
+    appearance: DEFAULT_APPEARANCE,
+    layout: { ...DEFAULT_LAYOUT, railWidths: { left: 0.25 } },
+  });
+  expect(joined.look()?.layout.railWidths).toEqual({ left: 0.25 });
+  const saved = JSON.parse(readFileSync(join(dir, "appearance.json"), "utf8"));
+  expect(saved.layout).toEqual(DEFAULT_LAYOUT);
+
+  joined.setLook({ appearance: DEFAULT_APPEARANCE, layout: { ...DEFAULT_LAYOUT, railWidths: {} } });
+  expect(joined.look()?.layout).not.toHaveProperty("railWidths");
+  expect(existsSync(join(dir, "rail-widths.json"))).toBe(false);
+});
+
 it("keeps a window's color theme beside its look, where an older version still reads the look", () => {
   const dir = scratchDir("joined-color-theme-");
   const joined = new JoinedHome(dir);

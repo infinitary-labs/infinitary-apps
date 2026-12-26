@@ -458,9 +458,13 @@
     <string name="accountsSignInNoAnswer">Dostawca %1$s nie odpowiedział w ciągu minuty, więc jego logowanie w ogóle się nie rozpoczęło. Spróbuj ponownie.</string>
     <string name="accountsStopCommand">Zatrzymaj polecenie</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex nie jest jeszcze zalogowany na konto %1$s, więc przełącznik „Samodzielnie używaj zapisanych resetów” pozostaje wyłączony. Włącz go w wierszu konta w Ustawieniach, aby zalogować Codex.</string>
+    <string name="activityLeftRailWidthReset">przywrócono domyślną szerokość lewego paska bocznego</string>
+    <string name="activityLeftRailWidthSet">ustawiono szerokość lewego paska bocznego na %1$s%% okna</string>
     <string name="activityMadeAPicture">Utworzono obraz</string>
     <string name="activityMadePicture">Utworzono obraz: %1$s</string>
     <string name="activityPanelLinesLabel">Wiersze aktywności</string>
+    <string name="activityRightRailWidthReset">przywrócono domyślną szerokość prawego paska bocznego</string>
+    <string name="activityRightRailWidthSet">ustawiono szerokość prawego paska bocznego na %1$s%% okna</string>
     <string name="activitySearchedWebWith">Wyszukano w sieci przez %2$s: „%1$s”</string>
     <string name="attachCancelled">Anulowano: %1$s</string>
     <string name="automationDaysEveryDay">Codziennie</string>
@@ -2051,6 +2055,9 @@
     <string name="commandProjectFocusOpenWords">filtr, projekt, plakietka</string>
     <string name="commandProjectsMoveFromFirstmate">Przenieś konfigurację kunchenguid/firstmate</string>
     <string name="commandProjectsMoveFromFirstmateWords">przenieś, migracja, import, projekty, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">Zmień szerokość lewego paska bocznego</string>
+    <string name="commandRailsResizeRight">Zmień szerokość prawego paska bocznego</string>
+    <string name="commandRailsResizeWords">panel, szerokość, szerzej, węziej, przeciągnij</string>
     <string name="commandRegionsDown">Przejdź do części okna poniżej</string>
     <string name="commandRegionsDownWords">okienko, panel, w dół</string>
     <string name="commandRegionsLeft">Przejdź do części okna po lewej</string>
@@ -4369,6 +4376,7 @@
     <string name="panelChangeProjectRunsOn">Który komputer wykonuje zadania projektu</string>
     <string name="panelChangeProjectSettings">Ustawienia projektu</string>
     <string name="panelChangeProjectsFolder">Folder projektów</string>
+    <string name="panelChangeRailWidth">Szerokość paska bocznego</string>
     <string name="panelChangeRefreshUsage">Odśwież użycie</string>
     <string name="panelChangeReleasePage">Otwórz stronę wydania wersji</string>
     <string name="panelChangeRunbook">Które procedury są włączone</string>
@@ -6803,6 +6811,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">Najpierw pokaż dziennik uruchomionego zadania</string>
     <string name="refuseShowATaggableTasksRecordFirst">Najpierw pokaż dziennik zadania, którego projekt ma etykiety</string>
     <string name="refuseTabIsOnComputer">Zakładka %2$s jest na komputerze %1$s</string>
+    <string name="refuseThatRailIsNotShown">Tego paska bocznego nie widać na ekranie</string>
     <string name="refuseThatTabIsAlreadyShown">Ta zakładka jest już pokazana</string>
     <string name="refuseThereIsNoOtherTabToGo">Nie ma innej zakładki, do której można przejść</string>
     <string name="refuseThereIsOnlyOneProject">Jest tylko jeden projekt</string>

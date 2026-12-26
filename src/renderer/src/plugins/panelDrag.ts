@@ -365,7 +365,7 @@ function railShown(rail: HTMLElement): boolean {
 
 function emptyRailZones(rail: HTMLElement, side: RailSide): { area: Box; top: Box; bottom: Box } {
   const box = rail.getBoundingClientRect();
-  const width = tokenPx(rail, "var(--rail-width)");
+  const width = tokenPx(rail, "var(--rail-own-width)");
   const inset = tokenPx(rail, "var(--space-3)");
   const header = tokenPx(rail, "var(--rail-header-height)");
   const left = side === "left" ? box.left : box.right - width;

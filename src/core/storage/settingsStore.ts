@@ -84,6 +84,7 @@ import {
   panelArrangementSchema,
   panelProjectsSchema,
   personalPanelsSchema,
+  railWidthsSchema,
   splitSize,
   themeSchema,
 } from "@shared/preferences";
@@ -896,9 +897,10 @@ export class SettingsStore {
 
   /**
    * The rails' layout: the `layout` row, with the arrangement and the last
-   * More pick from a row of their own (`panel-arrangement`), so an older
-   * build, which reads `layout` strictly, still parses it and keeps the
-   * collapse choices (docs/saved-data-compatibility.md).
+   * More pick from a row of their own (`panel-arrangement`) and the dragged
+   * rail widths from another (`rail-widths`), so an older build, which reads
+   * `layout` strictly, still parses it and keeps the collapse choices
+   * (docs/saved-data-compatibility.md).
    */
   getLayout(): Layout {
     const parsed = layoutSchema.safeParse(this.get("layout"));
@@ -906,6 +908,7 @@ export class SettingsStore {
       arrangement: _row,
       morePick: _pick,
       panelProjects: _projects,
+      railWidths: _widths,
       ...layout
     } = parsed.success ? parsed.data : DEFAULT_LAYOUT;
     const projects = panelProjectsRowSchema.safeParse(this.get("panel-projects"));
@@ -913,23 +916,33 @@ export class SettingsStore {
       ? { ...layout, panelProjects: projects.data.panels }
       : layout;
     const arranged = panelArrangementRowSchema.safeParse(this.get("panel-arrangement"));
-    if (!arranged.success) return withProjects;
+    const widths = railWidthsSchema.safeParse(this.get("rail-widths"));
     return {
       ...withProjects,
-      arrangement: arranged.data.arrangement,
-      ...(arranged.data.morePick ? { morePick: arranged.data.morePick } : {}),
+      ...(arranged.success
+        ? {
+            arrangement: arranged.data.arrangement,
+            ...(arranged.data.morePick ? { morePick: arranged.data.morePick } : {}),
+          }
+        : {}),
+      ...(widths.success ? { railWidths: widths.data } : {}),
     };
   }
 
   /**
    * Saves the layout. One without an arrangement keeps the saved
    * arrangement and More pick; one with an arrangement saves both as given.
-   * Each panel's projects follow the same rule: a layout without them keeps
-   * the saved ones, and an empty record removes the row.
+   * Each panel's projects and the rail widths follow the same rule: a layout
+   * without them keeps the saved ones, and an empty record removes the row.
    */
   setLayout(layout: Layout): void {
-    const { arrangement, morePick, panelProjects, ...rest } = layout;
+    const { arrangement, morePick, panelProjects, railWidths, ...rest } = layout;
     this.set("layout", rest);
+    if (railWidths) {
+      if (Object.values(railWidths).some((share) => share !== undefined))
+        this.set("rail-widths", railWidths);
+      else this.remove("rail-widths");
+    }
     if (arrangement)
       this.set("panel-arrangement", { arrangement, ...(morePick ? { morePick } : {}) });
     if (panelProjects === undefined) return;

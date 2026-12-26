@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "左侧栏已恢复默认宽度",
+  "activityLeftRailWidthSet": "左侧栏已设为窗口的 {percent}%",
   "activityMadeAPicture": "生成了图片",
   "activityMadePicture": "生成了图片：{path}",
   "activityPanelLinesLabel": "动态条目",
+  "activityRightRailWidthReset": "右侧栏已恢复默认宽度",
+  "activityRightRailWidthSet": "右侧栏已设为窗口的 {percent}%",
   "activitySearchedWebWith": "用 {source} 在网上搜索了“{query}”"
 }

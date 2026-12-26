@@ -716,7 +716,9 @@ The collapse is shell state for the card while it is up, like a dragged width: `
 The collapse's rules are `stackActions.test.ts`'s, its controls `CardThread.test.tsx`'s, and `card-threads.spec.ts` drives it by keys, its own controls and a new line.
 
 One sharp edge paid for there: `--rail-docked-left|right` are REGISTERED (`@property`, `syntax: "<length>"`) because the ladder reads them.
-An unregistered custom property computes to its own token stream, so `--rail-docked-left: var(--rail-width)` reads back through `getComputedStyle` as the literal `max(300px, 20vw)` and parses as `NaN`; the ladder then placed the pair as if nothing were docked and it sat under the rail.
+An unregistered custom property computes to its own token stream,
+so `--rail-docked-left: var(--rail-width-left)` reads back through `getComputedStyle` as the literal `clamp(…)` text and parses as `NaN`;
+the ladder then placed the pair as if nothing were docked and it sat under the rail.
 `useShellLayout` also observes the STAGE's size, because a rail docking or undocking is not a render of the card layer.
 
 ### Keeping your place

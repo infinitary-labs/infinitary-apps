@@ -1,6 +1,10 @@
 {
+  "activityLeftRailWidthReset": "왼쪽 레일을 기본 너비로 되돌림",
+  "activityLeftRailWidthSet": "왼쪽 레일을 창의 {percent}%로 설정",
   "activityMadeAPicture": "그림을 만듦",
   "activityMadePicture": "그림을 만듦: {path}",
   "activityPanelLinesLabel": "활동 줄",
+  "activityRightRailWidthReset": "오른쪽 레일을 기본 너비로 되돌림",
+  "activityRightRailWidthSet": "오른쪽 레일을 창의 {percent}%로 설정",
   "activitySearchedWebWith": "{source}(으)로 웹에서 \"{query}\" 검색"
 }

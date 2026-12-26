@@ -434,9 +434,13 @@
     <string name="accountsSignInNoAnswer">%1$s 在一分钟内没有响应，因此登录没有开始。请再试一次。</string>
     <string name="accountsStopCommand">停止命令</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex 尚未登录 %1$s，因此“自动使用已保存的重置”保持关闭。请在设置中该账户那一行打开它，让 Codex 登录。</string>
+    <string name="activityLeftRailWidthReset">左侧栏已恢复默认宽度</string>
+    <string name="activityLeftRailWidthSet">左侧栏已设为窗口的 %1$s%%</string>
     <string name="activityMadeAPicture">生成了图片</string>
     <string name="activityMadePicture">生成了图片：%1$s</string>
     <string name="activityPanelLinesLabel">动态条目</string>
+    <string name="activityRightRailWidthReset">右侧栏已恢复默认宽度</string>
+    <string name="activityRightRailWidthSet">右侧栏已设为窗口的 %1$s%%</string>
     <string name="activitySearchedWebWith">用 %2$s 在网上搜索了“%1$s”</string>
     <string name="attachCancelled">已取消 %1$s</string>
     <string name="automationDaysEveryDay">每天</string>
@@ -1802,6 +1806,9 @@
     <string name="commandProjectFocusOpenWords">筛选, 项目, 标签</string>
     <string name="commandProjectsMoveFromFirstmate">迁移 kunchenguid/firstmate 配置</string>
     <string name="commandProjectsMoveFromFirstmateWords">迁移, 导入, 迁入, 项目, firstmate, kunchenguid</string>
+    <string name="commandRailsResizeLeft">调整左侧栏宽度</string>
+    <string name="commandRailsResizeRight">调整右侧栏宽度</string>
+    <string name="commandRailsResizeWords">面板, 宽度, 加宽, 变窄, 拖动</string>
     <string name="commandRegionsDown">前往窗口下方的部分</string>
     <string name="commandRegionsDownWords">窗格, 面板, 下</string>
     <string name="commandRegionsLeft">前往窗口左侧的部分</string>
@@ -3949,6 +3956,7 @@
     <string name="panelChangeProjectRunsOn">运行项目任务的电脑</string>
     <string name="panelChangeProjectSettings">项目的设置</string>
     <string name="panelChangeProjectsFolder">项目文件夹</string>
+    <string name="panelChangeRailWidth">侧栏宽度</string>
     <string name="panelChangeRefreshUsage">刷新用量</string>
     <string name="panelChangeReleasePage">打开版本的发布页面</string>
     <string name="panelChangeRunbook">启用的操作手册</string>
@@ -6119,6 +6127,7 @@
     <string name="refuseShowAStartedTasksRecordFirst">请先显示一个已开始任务的记录</string>
     <string name="refuseShowATaggableTasksRecordFirst">请先显示一个所在项目有标签的任务的记录</string>
     <string name="refuseTabIsOnComputer">%2$s 在 %1$s 上</string>
+    <string name="refuseThatRailIsNotShown">该侧栏当前未显示</string>
     <string name="refuseThatTabIsAlreadyShown">该标签页已在显示</string>
     <string name="refuseThereIsNoOtherTabToGo">没有其他标签页可前往</string>
     <string name="refuseThereIsOnlyOneProject">只有一个项目</string>

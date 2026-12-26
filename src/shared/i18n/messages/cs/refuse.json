@@ -50,6 +50,7 @@
   "refuseShowAStartedTasksRecordFirst": "Nejdřív zobrazte záznam spuštěného úkolu",
   "refuseShowATaggableTasksRecordFirst": "Nejdřív zobrazte záznam úkolu, jehož projekt má štítky",
   "refuseTabIsOnComputer": "{tab} je na počítači {computer}",
+  "refuseThatRailIsNotShown": "Tato lišta není na obrazovce",
   "refuseThatTabIsAlreadyShown": "Tato záložka už je zobrazená",
   "refuseThereIsNoOtherTabToGo": "Není jiná záložka, na kterou přejít",
   "refuseThereIsOnlyOneProject": "Je tu jen jeden projekt",

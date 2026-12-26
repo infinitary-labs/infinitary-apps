@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "rail-edge-hover-journey",
+      "reason": "The crewmate summary journey no longer picks a hover point under a side rail's resize edge, which lies over the rail's own inner side; only how the project is checked changes."
+    }
+  ]
+}

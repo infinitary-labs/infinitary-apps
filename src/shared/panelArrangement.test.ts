@@ -249,6 +249,13 @@ describe("resetChangesLayout", () => {
     expect(resetChangesLayout({ ...atDefault, panelOrder: ["now"] }, PANELS)).toBe(true);
   });
 
+  // Issue #495 (resizable side rails): Reset to defaults puts the rails' widths back too.
+  it("is true while a rail keeps a dragged width, until a reset clears it", () => {
+    const dragged = { ...atDefault, railWidths: { left: 0.3 } };
+    expect(resetChangesLayout(dragged, PANELS)).toBe(true);
+    expect(resetChangesLayout(resetLayout(dragged, PANELS), PANELS)).toBe(false);
+  });
+
   it("is true when a panel sits out of its default place, and ignores panels the caller does not know", () => {
     const moved = arrangement(
       ["scratchpad"],

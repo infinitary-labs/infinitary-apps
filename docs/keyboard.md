@@ -146,6 +146,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `settings.community`, Open Community | window, run by the shell page | none: chosen by name (star, discord, twitter and chat find it too) |
 | `settings.usage`, Open Usage | window, run by the shell page | none: chosen by name (tokens, models, cost and dollars find it too) |
 | `settings.panels`, Arrange panels | window, run by the shell page | none: chosen by name (rails, layout, order, move, hide and show find it too) |
+| `rails.resize-left`, `rails.resize-right`, Resize the left or right rail | window, run by the shell page | none: chosen by name (panel, width, wider, narrower and drag find it too); each focuses that rail's edge, and refuses while the edge is not on screen |
 | `settings.automation`, Open Automation | window, run by the shell page | none: chosen by name (schedule, recurring, reminder and pause find it too) |
 | `automation.pause-all`, Pause all automations | window, run by the shell page | none: chosen by name (schedule, recurring and stop find it too) |
 | `ambient.toggle`, Play or stop ambient music | window, run by the shell page | ⌥⌘P |

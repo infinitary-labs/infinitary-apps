@@ -15,6 +15,7 @@ import { placeSidePanels, pluginHost, useContributions } from "../plugins/host";
 import { PanelRemoveBar } from "../plugins/PanelRemoveBar";
 import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
+import { RailEdge } from "../plugins/RailEdge";
 import { useRailLayout } from "../plugins/railStore";
 import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
@@ -310,6 +311,10 @@ export function App() {
         }}
       >
         {!controlOff && <Rail side="left" panels={rails.left} theme={theme} away={away} />}
+        {board && <RailEdge side="left" />}
+        {/* Both edges stand before the stage: a card reaching over a rail is
+            drawn over that rail's edge and keeps its presses. */}
+        {board && <RailEdge side="right" />}
         <div
           data-stage=""
           tabIndex={-1}

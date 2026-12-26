@@ -42,6 +42,7 @@ Vous pouvez déplacer n’importe quel panneau à un autre endroit de l’une ou
   La liste montre dans l’ordre les groupes du haut et du bas de chaque colonne.
   Faites glisser une ligne pour déplacer son panneau, ou utilisez son interrupteur pour le masquer ou l’afficher.
   **Rétablir les valeurs par défaut** remet chaque panneau à sa place d’origine.
+  Cela remet aussi les deux colonnes à leur largeur habituelle.
 - **En le demandant.**
   Dites à votre second où vous voulez un panneau, par exemple « déplace Tâches dans la colonne de gauche ».
 
@@ -49,6 +50,19 @@ Un panneau que vous masquez reste dans la liste des **Réglages**, pour que vous
 Quand une colonne manque de place, les panneaux les plus proches de son milieu se replient d’abord.
 Si même leurs en-têtes ne tiennent pas, une ligne comme **2 de plus** liste les autres.
 Choisissez-en un là pour le ramener sur la colonne.
+
+## Élargir ou rétrécir une colonne {#make-a-rail-wider-or-narrower}
+
+Faites glisser le bord intérieur d’une colonne, le côté tourné vers votre conversation, pour élargir ou rétrécir cette colonne.
+Chaque colonne garde sa propre largeur.
+Une colonne commence à un cinquième de la fenêtre et ne descend jamais sous 300 pixels.
+Elle cesse de s’élargir tant qu’il reste la place d’une carte entre deux colonnes larges, si bien que dans une petite fenêtre les colonnes bougent à peine.
+La largeur est enregistrée sur chaque ordinateur comme une part de la fenêtre, elle grandit et rétrécit donc avec elle.
+Double-cliquez sur le bord pour revenir à la largeur habituelle.
+
+Au clavier, atteignez le bord avec Tab, ou choisissez **Redimensionner la colonne de gauche** ou **Redimensionner la colonne de droite** dans Rechercher des commandes.
+Les flèches gauche et droite déplacent le bord, Home et End vont à la largeur la plus étroite et la plus large, et Enter revient à la largeur habituelle.
+Vous pouvez aussi le demander à votre second, par exemple « élargis la colonne de droite ».
 
 ## Afficher un panneau seulement dans certains projets {#show-a-panel-only-in-some-projects}
 

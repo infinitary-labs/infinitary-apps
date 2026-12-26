@@ -48,6 +48,7 @@
   "refuseShowAStartedTasksRecordFirst": "Zeig zuerst das Protokoll einer gestarteten Aufgabe",
   "refuseShowATaggableTasksRecordFirst": "Zeig zuerst das Protokoll einer Aufgabe, deren Projekt Tags hat",
   "refuseTabIsOnComputer": "{tab} ist auf {computer}",
+  "refuseThatRailIsNotShown": "Diese Leiste ist nicht zu sehen",
   "refuseThatTabIsAlreadyShown": "Dieser Tab wird schon angezeigt",
   "refuseThereIsNoOtherTabToGo": "Es gibt keinen anderen Tab",
   "refuseThereIsOnlyOneProject": "Es gibt nur ein Projekt",

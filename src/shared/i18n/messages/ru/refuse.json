@@ -50,6 +50,7 @@
   "refuseShowAStartedTasksRecordFirst": "Сначала покажите журнал запущенной задачи",
   "refuseShowATaggableTasksRecordFirst": "Сначала покажите журнал задачи, в проекте которой есть метки",
   "refuseTabIsOnComputer": "Раздел «{tab}» есть только на компьютере {computer}",
+  "refuseThatRailIsNotShown": "Этой колонки нет на экране",
   "refuseThatTabIsAlreadyShown": "Эта вкладка уже показана",
   "refuseThereIsNoOtherTabToGo": "Нет другой вкладки для перехода",
   "refuseThereIsOnlyOneProject": "Есть только один проект",

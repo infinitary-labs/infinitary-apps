@@ -18,6 +18,7 @@ import { crewmateResumeToken } from "../orchestrator/crewSession";
 import { type ConversationFacts, conversationWorking } from "../session/conversationRules";
 import { type ScrubRule, scrubValue } from "../storage/outsideDataScrub";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
+import { jobEndedAt } from "./placedTasks";
 import type { Held } from "./sessionHostHeld";
 import type { SessionHostOpen } from "./sessionHostOpen";
 import type { SessionHostOptions } from "./sessionHostOptions";
@@ -197,9 +198,12 @@ export class SessionHostOutside {
     const scrub = (value: unknown, at: number) => scrubValue(value, rule, at);
     const events = await this.host.outbox.replaceDue(held, scrub);
     const jobs = this.options.tasks.replaceInJobs(held.task, scrub);
-    // What a send after a drop carries.
+    // What a send after a drop carries, dated as its row is: words whose opening mark was cut off have no date of their own.
+    const ended = new Map(
+      this.options.tasks.jobs(held.task).map((job) => [job.id, jobEndedAt(job)]),
+    );
     for (const end of this.telling.get(held.task) ?? [])
-      end.tail = scrubValue(end.tail, rule, this.host.now()).value as string;
+      end.tail = scrub(end.tail, ended.get(end.jobId) ?? this.host.now()).value as string;
     return {
       replaced: events.replaced + jobs.replaced,
       finished: events.finished && jobs.finished,

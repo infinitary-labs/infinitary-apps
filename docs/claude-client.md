@@ -32,7 +32,12 @@ On Windows the client runs every command in Git Bash, so the app sets only the p
 A prefix the person set for their own client stays theirs, so a command left running from that crewmate's shell is not refused; a command folder whose path the client would split at ` -` gets no prefix.
 `claudeSession.test.ts` (and its record, upgrade and guardrail groups in `claudeSession.record.test.ts`) holds the two settings and a person's own prefix kept, `captainCommands.test.ts` a program left running from a shell started the client's way, refused after the shell ended, and `claudeCrewShell.integration.test.ts` a command started the client's way with a cut snapshot, in a zsh or bash whose start-up file sets the system's folders, running on the client's search path.
 
-The client keeps its own scratch, a folder per session with its background commands' output and its scratchpad, in `claude-<uid>` inside `CLAUDE_CODE_TMPDIR`, else inside `/tmp`, and never removes it; `TMPDIR` does not move it.
+The client keeps its own scratch,
+a folder per session with its background commands' output and its scratchpad,
+in `claude-<uid>` (plain `claude` on Windows) inside `CLAUDE_CODE_TMPDIR`,
+else inside `/tmp`,
+and never removes it;
+`TMPDIR` does not move it.
 A crewmate's session names its task's temporary folder there (`SessionSpec.scratch`, set by `crewmateSessionSpec` at the home and by `SessionHost` on a computer that runs work), so the task's close removes the scratch with that folder (`docs/task-retention.md`, "A task's temporary folder").
 The variable reaches the commands the client runs too, so a Claude client a command starts keeps its scratch there as well.
 `claudeCrewScratch.integration.test.ts` holds it on the real client.

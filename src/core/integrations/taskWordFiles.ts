@@ -75,14 +75,17 @@ export async function keptOutputs(folders: readonly string[] = []): Promise<stri
 /**
  * What the Claude client keeps of its background commands' output, in the
  * scratch a crewmate's session gives it (docs/claude-client.md):
- * `claude-<uid>/<project>/<session>/tasks`.
+ * `claude-<uid>/<project>/<session>/tasks`, or `claude/...` on Windows, which
+ * has no such number.
  */
 async function clientOutputs(temp: string): Promise<string[]> {
   const found: string[] = [];
-  for (const scratch of await foldersIn(temp))
-    for (const project of scratch.startsWith("claude-") ? await foldersIn(join(temp, scratch)) : [])
+  for (const scratch of await foldersIn(temp)) {
+    if (scratch !== "claude" && !scratch.startsWith("claude-")) continue;
+    for (const project of await foldersIn(join(temp, scratch)))
       for (const session of await foldersIn(join(temp, scratch, project)))
         found.push(...textFilesUnder(join(temp, scratch, project, session, "tasks")));
+  }
   return found;
 }
 

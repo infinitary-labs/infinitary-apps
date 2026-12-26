@@ -13,7 +13,10 @@ An output a command still running writes keeps its words, since the rest of a pa
 The home asks again on a later pass, which reads again only what changed since.
 
 Two files hold what the home has not answered yet: `outbox.jsonl`, a steer no turn read, and `jobs.json`, the end of a finished background command's output.
-Each is replaced by its one writer and in what this computer holds in memory to send, so no event is lost, repeated or sent with those words.
+Each is replaced by its one writer and in what this computer holds in memory to send,
+a request already asked that a new connection sends again included,
+so no event is lost or repeated, and none is sent with those words after.
+The end of a command is dated by when it ended, in the file and in memory alike, since a cut can leave its words without the mark that dates them.
 `outbox.jsonl` is replaced on the outbox's own thread, after every write asked before (`OutboxWriter.replace`).
 An event whose write failed is written later as it was asked, so the answer is then `waiting` too.
 `src/core/helper/outboxWriter.bounded.test.ts` runs every order of a few steps over the real writer, a failed write among them.

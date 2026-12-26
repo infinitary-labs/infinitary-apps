@@ -153,6 +153,9 @@ const placedJobSchema = z.object({
 });
 export type PlacedJob = z.infer<typeof placedJobSchema>;
 
+/** When a job whose end the home has not answered ended, which dates its output. */
+export const jobEndedAt = ({ startedAt, exit }: PlacedJob) => startedAt + (exit?.durationMs ?? 0);
+
 /**
  * What a task's folder here keeps for the home whatever happens to its
  * leftovers: the app's own parts and the conversation's protocol state.
@@ -768,7 +771,7 @@ export class PlacedTasks {
    * whether the file holds none of it now.
    */
   replaceInJobs(task: string, scrub: ScrubDated): ReplacedHere {
-    const done = (job: PlacedJob) => scrub(job, job.startedAt + (job.exit?.durationMs ?? 0));
+    const done = (job: PlacedJob) => scrub(job, jobEndedAt(job));
     const due = () => this.jobs(task).reduce((sum, job) => sum + done(job).replaced, 0);
     const replaced = due();
     if (replaced === 0) return { replaced, finished: true };

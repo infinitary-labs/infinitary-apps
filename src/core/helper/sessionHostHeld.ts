@@ -108,7 +108,7 @@ export function heldFrom(tasks: PlacedTasks, task: string, now: () => number): H
     unwritten: [],
     synced: state.seq,
     through: state.kept,
-    sending: false,
+    sending: null,
     refused: false,
     flushes: [],
     chain: Promise.resolve(),

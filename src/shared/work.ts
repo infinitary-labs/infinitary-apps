@@ -1260,14 +1260,20 @@ export const workOrders = {
     }),
   },
   /**
-   * Replaces the words from outside its conversation holds, once due, with
-   * their kind's note (`outside-data-there.md`; docs/task-retention.md,
-   * "Words from outside"): each kind's words read by its `until`, and the
-   * results of the calls that fetched a kind's words before they were
-   * fenced (`legacy`). `waiting` while it works; a conversation open there
-   * is let go of and opened again from its files, and `state` is its own
-   * after, unless `holdReopen` leaves the open to the home. `files` names what changed under its record's folder, by the
-   * names `inf:session:copy` uses, for the home to copy whole.
+   * Replaces the words from outside that computer holds for the task, once
+   * due, with their kind's note (`outside-data-there.md`;
+   * docs/task-retention.md, "Words from outside"): in its conversation, in
+   * the outputs saved apart from it and in what waits for the home to
+   * answer (`outside-words-in-outputs.md`). Due are each kind's words read
+   * by its `until`, and the results of the calls that fetched a kind's words
+   * before they were fenced (`legacy`). `waiting` while the conversation
+   * works, with nothing changed, or while something due is left, such as a
+   * running command's output, with what else was due already replaced. A
+   * conversation open there whose own files hold something due is let go of
+   * and opened again from them, and `state` is its own after, unless
+   * `holdReopen` leaves the open to the home. `files` names what changed
+   * under its record's folder, by the names `inf:session:copy` uses, for the
+   * home to copy whole, whichever `status` says.
    */
   "inf:session:delete-outside": {
     effect: "change",

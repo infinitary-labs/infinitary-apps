@@ -477,7 +477,7 @@ It also reaches the outputs saved apart from a conversation, which `taskWordFile
   visited with its conversation:
   a command's in `command-output/`,
   a long tool answer's in `temp/answers/`,
-  and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`),
+  and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`, or `temp/claude/...` on Windows),
   there and in working files kept longer than a week;
 - the long texts in the first mate's `overflow/` folder (`OverflowWords`),
   which name no conversation:
@@ -551,7 +551,7 @@ the outputs saved apart from a conversation,
 and the files from outside in its hand-over folder.
 Those outputs are a command's in `command-output/`,
 a long tool answer's in `temp/answers/`,
-and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`).
+and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`, or `temp/claude/...` on Windows).
 A task that ran on another computer can also hold what its home never answered:
 a steer no turn read, in `outbox.jsonl`,
 and the end of a finished background command's output, in `jobs.json`.

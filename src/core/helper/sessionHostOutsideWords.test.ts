@@ -69,6 +69,23 @@ function written(file: string, text: string): string {
   return file;
 }
 
+/**
+ * What each request of one kind that says `says` said, from a new connection
+ * on: the home takes the first of them and never answers it.
+ */
+async function unansweredOnce(at: World, kind: string, says: string): Promise<string[]> {
+  const asked: string[] = [];
+  const { dispatch } = at.home;
+  at.home.dispatch = (async (channel, args, actor) => {
+    const said = JSON.stringify(args);
+    if (channel !== kind || !said.includes(says)) return dispatch(channel, args, actor);
+    asked.push(said);
+    return asked.length === 1 ? new Promise(() => {}) : dispatch(channel, args, actor);
+  }) as typeof dispatch;
+  await at.dropAndReturn();
+  return asked;
+}
+
 /** What each place holds, saved by the app's own writer of it where the app is the writer. */
 const PLACES: Record<string, (at: World) => Promise<string>> = {
   "a long command's output in command-output/": async (at) => {
@@ -90,6 +107,12 @@ const PLACES: Record<string, (at: World) => Promise<string>> = {
   "a Claude client's background command output": async (at) =>
     written(
       join(rootOf(at), "temp", "claude-502", "-work", "b0cd136b", "tasks", "b7k2x9qpd.output"),
+      PRINTED,
+    ),
+  // Claude client 2.1.234 for Windows names its scratch folder without a user's number.
+  "that output on a Windows PC": async (at) =>
+    written(
+      join(rootOf(at), "temp", "claude", "C--work", "b0cd136b", "tasks", "b7k2x9qpd.output"),
       PRINTED,
     ),
   "that output in working files kept longer than a week": async (at) => {
@@ -192,5 +215,48 @@ describe("words from outside saved apart from a conversation on a computer that 
     expect(JSON.parse(readFileSync(jobs, "utf8"))[0].exit.tail).toBe(
       `${BEFORE}\n${NOTE}\n${AFTER}\n`,
     );
+  });
+
+  // INF-18710: a request already asked is sent again after a drop, from memory.
+  it("are not sent again after a drop with an event the home had not answered", async () => {
+    const claude = await scriptedClaudeWorld();
+    const at = await placed({ claude });
+    const asked = await unansweredOnce(at, "inf:work:events", '"undelivered"');
+    const spec: PlacedSpec = { ...at.spec, binding: { backend: "claude" }, model: claude.model };
+    claude.answer("hang");
+    await at.order("inf:session:open", [{ orderId: "open:1", task: TASK, spec }]);
+    await at.order("inf:session:prompt", [{ orderId: "rows:1", task: TASK, text: "Look." }]);
+    await claude.reached();
+    await at.order("inf:session:steer", [{ orderId: "steer:1", task: TASK, text: PRINTED }]);
+    await at.order("inf:session:abort", [{ orderId: "stop:1", task: TASK }]);
+    await expect.poll(() => asked.length).toBe(1);
+    expect(asked[0]).toContain("Payment is due by Nov 4");
+
+    await deleteOutside(at, READ + 31 * DAY);
+    await at.dropAndReturn();
+    await at.ended(1);
+    expect(asked[1]).toContain(NOTE);
+    expect(asked[1]).not.toContain("Payment is due by Nov 4");
+  });
+
+  it("are not sent again after a drop with a command's end cut before the words' opening mark", async () => {
+    const at = await rested();
+    const tail = PRINTED.slice(PRINTED.indexOf("Payment is due"));
+    new PlacedTasks(at.dataDir).jobRowStore.keep({
+      id: "3f9a1c07",
+      ownerId: TASK,
+      command: "node build-invoices.js",
+      startedAt: READ,
+      exit: { exitCode: 0, durationMs: 74_000, tail },
+    });
+    const asked = await unansweredOnce(at, "inf:work:job-exit", "3f9a1c07");
+    await at.restartComputer();
+    await expect.poll(() => asked.length).toBe(1);
+    expect(asked[0]).toContain("Payment is due by Nov 4");
+
+    await deleteOutside(at, READ + 31 * DAY);
+    await at.dropAndReturn();
+    await expect.poll(() => asked.length).toBe(2);
+    expect(JSON.parse(asked[1] ?? "[]")[0].exit.tail).toBe(`${NOTE}\n${AFTER}\n`);
   });
 });

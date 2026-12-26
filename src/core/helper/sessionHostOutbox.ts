@@ -18,7 +18,8 @@ export type OutboxTask = {
   synced: number;
   /** The newest number the home said it has. */
   through: number;
-  sending: boolean;
+  /** The events asked of the home and not answered yet, which a new connection sends again. */
+  sending: PlacedEventRecord[] | null;
   /** The home refused this task's events; nothing more is sent until it is in reach again. */
   refused: boolean;
   flushes: Flush[];
@@ -96,7 +97,7 @@ export class SessionHostOutbox {
 
   /**
    * Replaces what `scrub` finds due in the task's events: in memory, from
-   * where they are sent and written, and then in the outbox.
+   * where they are sent, sent again and written, and then in the outbox.
    */
   async replaceDue(held: OutboxTask, scrub: ScrubDated): Promise<ReplacedHere> {
     if (held.removed) return { replaced: 0, finished: true };
@@ -109,6 +110,8 @@ export class SessionHostOutbox {
     };
     held.unwritten = held.unwritten.map(reworded);
     held.outbox = held.outbox.map(reworded);
+    // In place: the request already asked holds this very list.
+    held.sending?.splice(0, held.sending.length, ...held.sending.map(reworded));
     this.writeEvents(held);
     const written = await this.options.tasks.replaceInEvents(held.task, scrub);
     return {
@@ -139,7 +142,7 @@ export class SessionHostOutbox {
       this.settleFlushes(held);
       return;
     }
-    held.sending = true;
+    held.sending = batch;
     const stay = held.state.stay;
     this.options
       .ask("inf:work:events", [{ task: held.task, ...(stay ? { stay } : {}), events: batch }])
@@ -184,7 +187,7 @@ export class SessionHostOutbox {
         },
       )
       .finally(() => {
-        held.sending = false;
+        held.sending = null;
         this.settleFlushes(held);
         this.pump(held);
       });

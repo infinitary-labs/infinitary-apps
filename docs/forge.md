@@ -306,7 +306,12 @@ Each code-host sign-in's lasting value - its refresh token where it renews, else
 - **At the home, in Secrets.**
   Each sign-in, not each host, is one hidden Secrets entry labelled "GitHub sign-in: octo", which the sign-in's file names by reference (`secret`) beside the sign-in's own `id`, with the host's permanent user number (`user`: GitHub's and GitLab's account id, Bitbucket Cloud's uuid) beside the login in the file, read at the sign-in and at each health read that finds none.
   The file keeps only what is not secret: login, scopes, kind, gitUser, way, program, generations and expiry times.
-  An access key already kept in Secrets is given with one Allow for GitLab, GitHub Enterprise and Bitbucket (`docs/secrets.md`, "The other places a key goes"): the host names the key's account first, so a give replaces only the account its card names, or adds a further one.
+  An access key already kept in Secrets is given with one Allow for GitLab,
+  GitHub Enterprise and Bitbucket (`docs/secrets.md`,
+  "The other places a key goes"):
+  the host names the key's account first,
+  so a give replaces only the account its card names,
+  or adds a further one.
   Every use of the entry goes through the `forge-sign-in` broker, declared `signIn` like Google's sign-in, so no use asks: signing in to the host in the app is the consent ("App sign-ins" in `docs/secrets.md`).
   Settings -> Secrets lists the entry with "Manage in Integrations", and its Use history names each read and renewal.
   The crew's catalog never lists it, and no crew command can name it.

@@ -513,7 +513,12 @@ That sign-in registers nothing; its loopback listens at port 47613 on 127.0.0.1 
 The secret goes to the sign-in the way the server's documents offer: in the form when they offer `client_secret_post` and not `client_secret_basic`, otherwise as Basic; the code is still tied by PKCE, so an app the sign-in lets go without a secret signs in with its ID alone, while Slack's sign-in refuses a code trade without the app's secret.
 The secret is kept as the "<name> sign-in app" entry, and `mcp-sign-in-apps.json`, 0600 beside `mcp-sign-ins.json`, names the servers that signed in with an own app, so `mcp-sign-ins.json` keeps its shape.
 An app's secret already kept in Secrets is given with one Allow and its client ID, to a saved server or to an address not added yet (`docs/secrets.md`, "The other places a key goes").
-It waits in `mcp-given-apps.json`, 0600 beside `mcp-sign-ins.json` (`McpGivenApps`), and the next sign-in to that server uses it with nothing typed and then owns it; one no sign-in used for 30 days, or whose server is gone, is forgotten.
+It waits in `mcp-given-apps.json`,
+0600 beside `mcp-sign-ins.json` (`McpGivenApps`),
+and the next sign-in to that server uses it with nothing typed and then owns it;
+one no sign-in used for 30 days,
+or whose server is gone,
+is forgotten.
 Given for the app a server is signed in with, it takes that secret's place at once, with no sign-in again.
 Its copy holds the secret as it was kept, so Replace can write a new one into it, and `mcp-sign-in-raw-keys.json` marks such a sign-in; the broker encodes it for a Basic header at each trade.
 Sign in again uses the same app: its code is traded for keys through the `mcp-sign-in` broker's `exchange`, which adds the kept secret inside Secrets with no card and sends only a code trade's own fields, back to the fixed return address, and only to the token address saved with the sign-in it replaces, refusing one the server's documents name in its place; the new sign-in shares the secret's entry with the one it replaces, which is forgotten only once nothing names it.

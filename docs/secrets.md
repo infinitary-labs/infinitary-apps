@@ -749,13 +749,31 @@ with an older home the command says a give is not offered from there and asks no
 
 ### The other places a key goes
 
-Nine more places take a key: a web search service, a decision model, the live voice, the reporting connection's headers, the Discord bot, the Google client, an app of the person's own at a web MCP server, a code host, and a custom API's key and secret headers.
+Nine more places take a key:
+a web search service,
+a decision model,
+the live voice,
+the reporting connection's headers,
+the Discord bot,
+the Google client,
+an app of the person's own at a web MCP server,
+a code host,
+and a custom API's key and secret headers.
 Each still takes one typed in Settings.
 The same command and tool hand a kept secret to any of them, with `--to '{"place":"<place>", ...}'` in place of a connection and its variable (INF-17634):
 `name` says which one, `field` which of its keys, and `with` the settings the key needs beside it, none of them secret.
 
-`KeyPlaces` (`src/core/secrets/keyPlaces.ts`) holds the one list, and each service registers its own `KeyPlace` beside its broker with `registerPlace`; an integration declares a `keyField` on its binding instead.
-A place says what it takes, in words a refusal repeats to the asker, and finds the target: its name in Settings, the key's name there, each address the key is sent to, whether the press adds it or replaces a key, and the settings saved with it.
+`KeyPlaces` (`src/core/secrets/keyPlaces.ts`) holds the one list,
+and each service registers its own `KeyPlace` beside its broker with `registerPlace`;
+an integration declares a `keyField` on its binding instead.
+A place says what it takes,
+in words a refusal repeats to the asker,
+and finds the target:
+its name in Settings,
+the key's name there,
+each address the key is sent to,
+whether the press adds it or replaces a key,
+and the settings saved with it.
 `SecretGives` asks, draws the card, confirms, copies and refuses the same way for every place, so a new key field joins with a place of its own and no new card.
 
 | Place | `name`, `field` and `with` | Tried with |
@@ -778,9 +796,14 @@ While the card waits, a place that changed ends the give with nothing given: `at
 Replace on the kept secret writes the new value into these copies too, and `replaced` lets a place forget a value it holds in memory; Forget names each place that keeps a copy.
 Typing another key there, or removing the service, forgets the copy.
 
-The browser sign-in at Google and at an MCP server stays the person's own: the give keeps the client's secret, and their next sign-in there uses it with nothing typed.
-github.com takes no key, since it signs in with a code.
-A computer that runs work asks behind the contract change `secret-give-places`, as a give to a connection does behind `secret-gives-elsewhere`; the place is always one of the first mate's computer's own.
+The browser sign-in at Google and at an MCP server stays the person's own:
+the give keeps the client's secret,
+and their next sign-in there uses it with nothing typed.
+GitHub's own github.com takes no key,
+since it signs in with a code.
+A computer that runs work asks behind the contract change `secret-give-places`,
+as a give to a connection does behind `secret-gives-elsewhere`;
+the place is always one of the first mate's computer's own.
 `give.places.rule.test.ts` checks, for every order of two gives among two secrets and four key fields, that a value arrives only where the card whose Allow was pressed says.
 
 ### Saved decisions

@@ -5,7 +5,12 @@ Web search, decision models, the live voice, the reporting connection, Discord, 
 
 A custom API connection names its entries under `kept` in `custom-auth.json`, with `key` and a secret header's `value` left empty, and each record carries `consumer: "custom-api"`.
 A file written before has no `kept` and reads the same.
-An older build finds no key there, so the connection fails until one is typed; its check refuses the record, so that build leaves it out of Secrets, never forgets it, and makes no recovery archive while one exists.
+An older build finds no key there,
+so the connection fails until one is typed;
+its check refuses the record,
+so that build leaves it out of Secrets,
+never forgets it,
+and makes no recovery archive while one exists.
 
 An MCP server's own app waits in `integrations/mcp-given-apps.json`, and `integrations/mcp-sign-in-raw-keys.json` names the sign-ins whose app secret is kept as it was given.
 Both are 0600 and there only while they name something, and an older build reads neither.

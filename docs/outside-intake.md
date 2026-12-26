@@ -1916,21 +1916,10 @@ and how many items ran before a plan limit stopped runs.
 A batch a step failed in counts as unread there, since its gate stores its items as held for the missing answers.
 With `--held FILE`, the items the local rounds held as odd, it also names each one whose draft the gate passed and each one GitHub's side never decided.
 
-`GITHUB_REPLIES` is on by the maintainer's choice of December 26, 2026, not by a passing score.
+`GITHUB_REPLIES` is on by the maintainer's choice, not by a passing score.
 In the maintainer's words,
 "actually then i think the github reader is good".
-The score behind that choice had these agents read bugs whose answer was already judged,
-as they were filed,
-and posted nothing:
-
-- 52 of the 60 replies they would have sent matched those judgments, 87 percent,
-  under the 9 in 10 the score asked for;
-- a recheck of the 8 others found 5 of them right, which makes 57 of 60, 95 percent;
-- the recheck read only the replies that had counted as wrong, so the 95 percent is unconfirmed;
-- none of the 60 answered a security report.
-
-To stop the replies, set `GITHUB_REPLIES` to false on `main`:
-a run already waiting then posts none and labels its bugs for the local rounds instead ("The intake direction").
+"The intake direction" says how to turn the replies off.
 
 A change to these agents,
 their prompts or the sections they read replays the replay set's GitHub fixtures through them,

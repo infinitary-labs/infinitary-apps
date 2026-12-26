@@ -7,6 +7,8 @@ export interface MethodTemplates {
   issueTemplate: string;
   pullTemplate: string;
   releasedMark: string;
+  /** The words that end a reply turning an idea down, asking its author what the crew missed. */
+  invitation: string;
 }
 export function readMethodTemplates(pagePath?: string): MethodTemplates;
 export function renderThankYouBody(options: {
@@ -45,6 +47,8 @@ export function checkDraft(options: {
   labels?: readonly string[];
   /** Whether the maintainer's own words name this issue as one that welcomes a pull request, which stands in for the line or file an idea's reply names. */
   maintainerNamed?: boolean;
+  /** Whether the maintainer stopped work the crew had promised, whose declined reply asks its author nothing. */
+  stopped?: boolean;
   repo?: string;
   docsOrigin?: string;
   pagePath?: string;

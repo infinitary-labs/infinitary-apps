@@ -659,6 +659,7 @@ Each listed item gets one reply, sent as one write: `POST /repos/{owner}/{repo}/
 A reply opens with the crewmate line in italics, `Written by an Infinitary crewmate, an AI agent working for this project's maintainer.`, so every reader knows who wrote it before reading on; a plain reply may go out with no maintainer's tick ("The send task"), so the line claims no approval.
 It thanks the author, says what was found in plain words, says what happens next and who acts, and ends with the triage mark that sets the labels (`<!-- infinitary-triage v1 disposition=NAME -->`).
 The mark does the labeling and closing,
+and opens an issue closed as not planned again when its disposition closes nothing,
 so a round sends no label or close request of its own,
 except to finish a hand-over that is owed no reply ("The hand-off");
 every disposition also takes `needs reproduce` and `needs maintainer` off.
@@ -668,7 +669,7 @@ every disposition also takes `needs reproduce` and `needs maintainer` off.
 | `accepted` | a bug its reproduce step reproduced, an idea the project may take up (one whose case is a number only once the maintainer chose to build on its evaluation, "Measure first"; one to consider rejecting only once the maintainer picked `start` or `later`, "Which ideas to start, welcome or reject"), or a pull request that meets criteria 1 to 6 ("Which pull requests reach the review") | it is confirmed and kept to plan or review; for a bug, the version it reproduced on; for an idea whose case is a number, what the crew measured; for a pull request, the line of `STRATEGY.md` it rests on |
 | `needs-info` | the report says too little to judge, or a high priority one lacks what a reproduction needs ("Reproduce first"), an idea whose case is a number brings no measurement of its own, its reproduce step did not reproduce it and the maintainer chose to ask, or a pull request with no agreed need or with edits by maintainers turned off ("Which pull requests reach the review") | exactly what to add, what to measure, the reproduce step's question, that the author opens an issue first, or that they turn on "Allow edits by maintainers"; it waits on the author |
 | `duplicate` | an earlier issue the crew reproduced or accepted covers it, or another open issue or pull request covers a pull request's change | which issue or pull request, by its number |
-| `declined` | an idea or a pull request that goes against `STRATEGY.md`, a bug that is not one, a bug its reproduce step did not reproduce and the maintainer chose to close, an issue whose offer was skipped with no waiting task carrying its work ("After the click"), or an issue whose promised work stopped ("When the work ends") | the reason, naming the line of `STRATEGY.md` it rests on, the version and steps the reproduce step tried, or that the maintainer stopped the work without shipping it |
+| `declined` | an idea or a pull request that goes against `STRATEGY.md`, a bug that is not one, a bug its reproduce step did not reproduce and the maintainer chose to close, an issue whose offer was skipped with no waiting task carrying its work ("After the click"), or an issue whose promised work stopped ("When the work ends") | the reason, naming the line of `STRATEGY.md` it rests on, the version and steps the reproduce step tried, or that the maintainer stopped the work without shipping it; for an idea, also what would change the answer and the words that ask its author what the crew missed ("The reply that turns an idea down") |
 | `answered` | a question answered, a bug already fixed in a release, or an idea a release already meets | the answer, or the release that fixed it |
 | `changes-requested` | a pull request that needs changes first, such as a missing release note or catalog language | each change, plainly |
 | `pr-welcome` | a bug the crew does not take ("Which bugs the crew takes"), or an issue whose offer drew `welcome`, or `skip` with the maintainer's words naming it for a pull request ("After the click"); issues only | for a bug, that section's reply word for word; else thanks to the author, that the maintainer's crew will not plan it, that a pull request for it is welcome, pointing to `CONTRIBUTING.md`, and what makes it welcome: the line of `STRATEGY.md` it fits, quoted, or the file on `main` that already says it, linked ("Which ideas to start, welcome or reject"); the issue stays open |
@@ -694,7 +695,56 @@ Ending replies (`released` and stopped-work `declined`) follow "When the work en
 A pull request is not welcome for every idea.
 In the maintainer's words,
 "only purely corrective fixes,
-and features that clearly fit with our vision":
+and features that clearly fit with our vision".
+Each idea gets one of three recommendations,
+and they are not equally easy to earn.
+`start` and `welcome` are for an idea you are sure of.
+`consider rejecting` is for every other idea:
+it can be wrong,
+so its reply says why and asks what would change it,
+and an answer has the idea judged again ("The reply that turns an idea down").
+
+First comes any reply that settles an idea without a pick:
+it is a duplicate,
+or a release already meets it.
+Every other idea's `plan` offer carries one recommendation and its reason,
+from the digest's facts and the project's files.
+Take these steps in order,
+and stop when one gives `consider rejecting`.
+
+**Look for what speaks against it.**
+It is one to consider rejecting when any of these holds,
+whatever line it could quote:
+
+- **It undoes a choice the project made.**
+  A line of `STRATEGY.md` or `docs/principles.md`,
+  or a page that gives the reason for today's way or says never, always or only,
+  stands against what it asks for.
+  A page that only describes how the app works today records no choice,
+  and a line that only asks for the maintainer's decision first is no objection,
+  since the pick is that decision.
+- **It is a taste or a comfort.**
+  It adds a setting, a mode, a look, a sound, a gesture or a way to arrange what is shown that the app works without.
+  A setting that fits the app to a person's language, keyboard or disk is no taste.
+- **A way is there already.**
+  A setting, a panel, a runbook, a standing direction or asking the first mate does it,
+  even when less neatly.
+- **It shows machinery, or carries one unusual setup.**
+  It puts on screen what people need not act on,
+  or adds parts the project must keep up for a setup few have.
+- **Its loss is not shown.**
+  The issue tells of no time it cost someone work, an answer, time or allowance,
+  only of what would be nicer or quicker, or could go wrong.
+  A purely corrective fix, below, needs none:
+  the file or line it falls short of is enough.
+
+Judge the problem behind the idea:
+when the way it asks for meets one of these and a plainer way ends the same loss without one,
+the reason names that way,
+and the next steps judge that way.
+
+**Look for what it clearly is.**
+It is one to consider rejecting unless it is plainly one of these:
 
 1. **A purely corrective fix.**
    Something does not work, read or look as it plainly should,
@@ -709,47 +759,43 @@ and features that clearly fit with our vision":
    and the feature ends that.
    Name the loss and quote the line.
    A broad line, such as "lets them move faster" or "a result more visible",
-   fits only with a loss the issue shows;
-   that the feature would be nicer or quicker is none.
+   fits only with a loss the issue shows.
 
-An idea is neither, whatever line it could quote, when one of these holds:
+**Tell `start` from `welcome`.**
+It is one to start only when all three hold,
+and any other idea that is 1 or 2 is one to welcome:
 
-- **It undoes a choice the project made.**
-  A line of `STRATEGY.md` or `docs/principles.md`,
-  or a page that gives the reason for today's way or says never, always or only,
-  stands against what it asks for.
-  A page that only describes how the app works today records no choice,
-  and a line that only asks for the maintainer's decision first is no objection,
-  since the pick is that decision.
-- **It is a taste or a comfort.**
-  It adds a setting, a mode, a look or a gesture the app works without.
-  A setting that fits the app to a person's language, keyboard or disk is no taste.
-- **A way is there already.**
-  A setting, a panel, a runbook, a standing direction or asking the first mate does it.
-- **It shows machinery, or carries one unusual setup.**
-  It puts on screen what people need not act on,
-  or adds parts the project must keep up for a setup few have.
+- Work stalled, was lost or went unseen,
+  a card or a consent said less than it should,
+  or allowance was spent for nothing.
+- The issue shows that happening,
+  by what happened to its author or a count they took,
+  not by what could happen or one case they call rare.
+- It falls in what everyone's work runs through,
+  whatever they work on and whichever provider, computer or project they use:
+  the first mate and crew at work, cards and their answers, consents, allowance;
+  and nothing on `main` already ends most of it.
 
-Judge the problem behind the idea:
-when the way it asks for meets one of these and a plainer way ends the same loss without one,
-the idea fits,
-and the reason names that way.
-When in doubt whether an idea fits,
-it does not clearly fit.
+**Argue the other side once.**
+Before you settle on `start` or `welcome`,
+write the strongest case for `consider rejecting` that the project's files give.
+Keep the recommendation only when a careful reader would find that case weak;
+otherwise it is `consider rejecting`,
+and the reason names the case.
+Before you settle on `start`,
+do the same for `welcome`.
+An idea is never one to start when `consider rejecting` was nearly as good:
+it is one to consider rejecting.
+When another recommendation was nearly as good,
+the reason says it is a close call and names that one.
 Votes,
-how strongly its author asks and an offer to build it say nothing of whether it does.
+how strongly its author asks and an offer to build it add nothing to either side.
 
-First comes any reply that settles an idea without a pick:
-it is a duplicate,
-or a release already meets it.
-Every other idea's `plan` offer carries one recommendation and its reason,
-from the digest's facts and the project's files:
-
-| Recommendation | When | The reason says |
-| --- | --- | --- |
-| `start` | it is 1 or 2, and the issue shows a loss in what everyone's work runs through (the first mate and crew at work, cards and their answers, consents, allowance): work stalls, is lost or goes unseen, a card or a consent says less than it should, or allowance is spent for nothing; a way around does not make it less | the file or the line, and what people lose |
-| `welcome` | it is 1 or 2, and its loss falls on one kind of person or setup, or only slows or clutters something that works | the file or the line, and what they lose |
-| `consider rejecting` | it is neither | which of the four holds, and the line, page or existing way it names; or that no line clearly asks for it |
+| Recommendation | The reason says |
+| --- | --- |
+| `start` | the file or the line, and what people lost |
+| `welcome` | the file or the line, and what they lose |
+| `consider rejecting` | which of the five holds, and the line, page or existing way it names; or that it is plainly neither 1 nor 2; and the one fact that would change it |
 
 For example,
 the maintainer started an action that vanished when its card closed,
@@ -764,11 +810,8 @@ a sound when a decision arrives and more groups to fold in a list.
 The recommendation decides nothing:
 each idea waits for the maintainer's pick,
 where `consider rejecting` points to `skip`.
-When another recommendation was nearly as good,
-the reason says it is a close call and names that one.
 
-- **An idea that is 1 or 2 gets the `welcome` choice,
-  also when the recommendation is `start`,
+- **An idea to start or to welcome gets the `welcome` choice,
   and no other idea does.**
   Its `pr-welcome` reply names why:
   it quotes the line,
@@ -780,11 +823,61 @@ the reason says it is a close call and names that one.
   so its first reply waits with its offer:
   `accepted` under `start` and `later`,
   `declined` under `skip`.
+- **The reply that turns an idea down can be wrong.**
+  It says why and asks what the crew missed,
+  and an answer has the idea judged again,
+  both below.
 - **The maintainer's own words come before this section.**
   An issue they name as one that welcomes a pull request gets that reply,
   whatever the recommendation ("After the click").
 
 A bug follows "Which bugs the crew takes" instead.
+
+### The reply that turns an idea down
+
+The crew judges an idea from a few lines its author wrote,
+and turns down every one it is not sure of,
+so some of those replies are wrong.
+Each one lets its author show that.
+It says what problem the crew read in the idea,
+then why the crew does not plan it,
+in plain words:
+the line,
+quoted,
+or the page,
+linked,
+that speaks against it,
+or the way that is there already and how to use it.
+Then it asks the one question whose answer would change the recommendation,
+such as what that way did not do or what happened without the idea.
+Then,
+last, word for word:
+
+> The crew can be wrong about this, since it judged only what is written here. If it missed something, please say here what happened and what it cost you, and the crew will judge the idea again.
+
+`draft-check.mjs` refuses a `declined` reply to an idea without them,
+save one checked with `--stopped`,
+for work the maintainer stopped ("When the work ends").
+
+The issue closes with that reply,
+and a comment on it from anyone outside brings it into the next round ("What a round lists").
+The proposer then judges the idea again from the start,
+with what the comment adds:
+the earlier reply and the maintainer's `skip` came before those words and settle nothing about them.
+
+- **A fact it adds makes the idea one to start or to welcome.**
+  It gets its offer like any idea,
+  its reason naming that fact,
+  and its reply opens the issue again.
+- **It is still one to consider rejecting.**
+  It gets no new offer,
+  since the maintainer already chose `skip`.
+  A `declined` reply in the drafts follow-up answers what the comment says,
+  gives the reason that still holds,
+  and asks again as above.
+  That someone wants it more,
+  or that more people do,
+  is no new fact.
 
 ## Reproduce first
 
@@ -1429,7 +1522,11 @@ The proposer puts these in its asks follow-up for the picks card, and the send t
 - a public report of a security problem;
 - an item no disposition fits, or two fit;
 - abusive, legal, licensing or money matters, or anything about a named person;
-- an idea's `pr-welcome` reply, or the `accepted` one to an idea to consider rejecting: each waits for the maintainer's pick ("Which ideas to start, welcome or reject");
+- an idea's `pr-welcome` reply,
+  the `accepted` one to an idea to consider rejecting,
+  or the `declined` one while its issue is open:
+  each waits for the maintainer's pick ("Which ideas to start,
+  welcome or reject");
 - one account opening or commenting on several items since the last round, beside another sign on this list; alone it holds nothing ("Standing answers");
 - a duplicate the round is not sure of, or a `declined` reply resting on a line of `STRATEGY.md` that only partly applies.
 
@@ -1476,7 +1573,15 @@ are stopped work (below).
   Either way the first mate asks the maintainer what the issue should hear; for an idea's evaluation ("Measure first"), it also records in the waiting task's goal what the evaluation's report says the crew measured, so the `declined` reply can say it.
   On their word, and only then, and only while the waiting task has not started, the first mate first records it: `update_task` adds to its goal that the maintainer stopped the work and it drafts the `declined` reply, so neither the next rule's wake nor a thank-you send task takes it, even with a release holding its other work.
   Then it lifts the task's tag gate, since a tag never comes for work that did not merge: `update_task` sets its `moment` to `merge` and removes a dropped wait with `link_tasks`, then starts it with `start_now` once every remaining wait has closed, since lifting the tag gate passes no wait still open.
-  Its crewmate reads the issue and, its goal saying the maintainer stopped the work, drafts a `declined` reply that thanks the reporter, says the maintainer stopped the work without shipping it, says what the crew measured when its goal records it, and promises nothing, with the crewmate line and the mark ("What a round answers"); it waits for the maintainer's tick.
+  Its crewmate reads the issue and,
+  its goal saying the maintainer stopped the work,
+  drafts a `declined` reply that thanks the reporter,
+  says the maintainer stopped the work without shipping it,
+  says what the crew measured when its goal records it,
+  and promises nothing,
+  with the crewmate line and the mark ("What a round answers"),
+  checked with `draft-check.mjs --stopped`;
+  it waits for the maintainer's tick.
 
 ### The thank-you send task
 

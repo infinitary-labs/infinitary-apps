@@ -1,5 +1,5 @@
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
-import { renderBugWelcome } from "../intake/draft-check.mjs";
+import { readMethodTemplates, renderBugWelcome } from "../intake/draft-check.mjs";
 import { type Issue, OWNER_REPO } from "./intakeGithub.ts";
 import { STRATEGY_LINE } from "./intakeScripts.ts";
 
@@ -13,6 +13,8 @@ import { STRATEGY_LINE } from "./intakeScripts.ts";
 
 export const CREW_LINE =
   "_Written by an Infinitary crewmate, an AI agent working for this project's maintainer._";
+/** The page's own words that end a reply turning an idea down, as the seat's draft-check.mjs expects them. */
+export const INVITATION = readMethodTemplates().invitation;
 const REPO = "/repos/example-org/infinitary";
 
 /** The page's own reply to a bug the crew does not take, as the seat's draft-check.mjs expects it. */

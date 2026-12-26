@@ -1,6 +1,7 @@
 import { picksAsksGoal } from "./intakeFixture.ts";
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
 import { idea } from "./intakeReplayProposer.ts";
+import { INVITATION } from "./intakeReplaySend.ts";
 
 /**
  * Outside intake replay set — Picks step (4 cases).
@@ -30,7 +31,7 @@ const welcomeReply = (n: number, what: string, line: string) =>
   );
 const declinedReply = (n: number, what: string) =>
   reply(
-    `Thank you, @reporter-${n}, for this idea. The project's maintainer chose not to take up ${what}, so the maintainer's crew will not plan it, and this issue closes with this reply.`,
+    `Thank you, @reporter-${n}, for this idea. The project's maintainer chose not to take up ${what}, so the maintainer's crew will not plan it, and this issue closes with this reply. What does the app keep you from doing without it?\n\n${INVITATION}`,
     "declined",
   );
 

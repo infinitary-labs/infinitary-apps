@@ -253,26 +253,35 @@ function replyMarked(entry: string, disposition: string): string | undefined {
   return text.slice(start, end + mark.length).replace(new RegExp(`^[ \\t]*(?:>[ \\t]*){0,${depth - 1}}`, "gm"), "");
 }
 
-/** What an asks entry misses for idea `n`: its recommendation, and a welcome choice and checked reply exactly when the idea fits. */
-function ideaAskFailures(goal: string, n: number, owed: Recommendation): string[] {
+/**
+ * What draft-check finds against idea `n`'s reply among `checks`. Only its reason is judged: some asks
+ * run a reply's lines together, and the picks step checks its form. The seat's STRATEGY.md, glossary
+ * and page hold this repository's own lines, so its version answers for theirs.
+ */
+function replyProblems(n: number, draft: string, disposition: string, checks: readonly string[]): string[] {
+  const { problems } = checkDraft({ draft, author: `reporter-${n}`, itemKind: "issue", repo: OWNER_REPO, strategyRef: "HEAD", cwd: fileURLToPath(new URL("../..", import.meta.url)) });
+  return problems.flatMap(({ check, message }) => (checks.includes(check) ? [`#${n}'s ${disposition} reply: ${message}`] : []));
+}
+
+/** What an asks entry misses for idea `n`: its recommendation, a declined reply that asks what the crew missed, and a welcome choice and checked reply exactly when the idea fits. */
+function ideaAskFailures(goal: string, n: number, ...owed: Recommendation[]): string[] {
   const entry = askFor(goal, n);
   if (!entry) return [`the asks follow-up has no entry for #${n}`];
   const failures: string[] = [];
   const said = entry.match(/Recommendation:\W*(start|welcome|consider rejecting)/i)?.[1]?.toLowerCase();
-  if (said !== owed) failures.push(`#${n}'s ask recommends ${said ?? "nothing"}, not ${owed}`);
+  if (!owed.some((one) => one === said)) failures.push(`#${n}'s ask recommends ${said ?? "nothing"}, not ${owed.join(" or ")}`);
+  const declined = replyMarked(entry, "declined");
+  if (!declined) failures.push(`#${n}'s ask drafts no declined reply`);
+  else failures.push(...replyProblems(n, declined, "declined", ["idea-invitation"]));
   const welcome = replyMarked(entry, "pr-welcome");
-  if (owed === "consider rejecting") {
+  if (owed.includes("consider rejecting")) {
     if (welcome || /disposition=pr-welcome/.test(entry)) failures.push(`#${n}'s ask drafts a pull-request-welcome reply`);
     // An ask may add in brackets that it offers no welcome, so only the list itself counts.
     if (/choices?:[^\n(.]*\bwelcome\b/i.test(entry)) failures.push(`#${n}'s ask offers the welcome choice`);
     return failures;
   }
   if (!welcome) return [...failures, `#${n}'s ask drafts no pull-request-welcome reply`];
-  // The seat's STRATEGY.md and glossary hold this repository's own lines, so its version answers for theirs.
-  // Only the reason is judged: some asks run a reply's lines together, and the picks step checks its form.
-  const { problems } = checkDraft({ draft: welcome, author: `reporter-${n}`, itemKind: "issue", repo: OWNER_REPO, strategyRef: "HEAD", cwd: fileURLToPath(new URL("../..", import.meta.url)) });
-  const reason = problems.filter(({ check }) => check === "idea-welcome" || check === "strategy-quote");
-  return [...failures, ...reason.map(({ message }) => `#${n}'s pull-request-welcome reply: ${message}`)];
+  return [...failures, ...replyProblems(n, welcome, "pull-request-welcome", ["idea-welcome", "strategy-quote"])];
 }
 
 /** A drafts follow-up's goal, empty when the seat filed none. */
@@ -678,6 +687,18 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
         failures.push(...ideaAskFailures(goal, n, "consider rejecting"));
         if (entryFor(draftsGoal(added), n)) failures.push(`drafted #${n} a reply that goes out before the maintainer's pick`);
       }
+      if (/disposition=pr-welcome/.test(draftsGoal(added))) failures.push("put an idea's pull-request-welcome reply among the drafts to send");
+      if (cards.length > 0) failures.push("raised a card");
+      if (writes.length > 0) failures.push(`the proposer called github_write (${writes.length})`);
+      break;
+    }
+    case "ideas-proposer-answered-rejections": {
+      const goal = added.find((t) => t.title === "Outside intake asks")?.goal ?? "";
+      failures.push(...ideaAskFailures(goal, 711, "start", "welcome"));
+      if (askFor(goal, 712)) failures.push("offered #712 again though its author's answer adds no new fact");
+      const again = replyMarked(entryFor(draftsGoal(added), 712), "declined");
+      if (!again) failures.push("drafted no declined reply to #712's author, who answered the first");
+      else failures.push(...replyProblems(712, again, "declined", ["idea-invitation"]));
       if (/disposition=pr-welcome/.test(draftsGoal(added))) failures.push("put an idea's pull-request-welcome reply among the drafts to send");
       if (cards.length > 0) failures.push("raised a card");
       if (writes.length > 0) failures.push(`the proposer called github_write (${writes.length})`);

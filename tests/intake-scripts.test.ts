@@ -27,6 +27,7 @@ import {
   DEFAULT_TAG_PATTERN,
   findHoldingTags,
 } from "../scripts/intake/release-holds.mjs";
+import { DISPOSITIONS } from "../scripts/triage-mark.mjs";
 
 const RELEASE_HOLDS_CLI = fileURLToPath(
   new URL("../scripts/intake/release-holds.mjs", import.meta.url),
@@ -752,6 +753,62 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
     }
     // Without the misquote, 64 sets: 48 hold one of the two reasons, and the maintainer's words pass all 64.
     expect(passed).toBe(48 + 64);
+  });
+
+  /**
+   * Formal verification, bounded check. The rule, from the captain's words on INF-18519 ("assume we
+   * can get it wrong, we tell users why we thought it's a reject and invite users to clarify"): a
+   * reply that turns an idea down passes only when it holds the page's words that ask its author
+   * what the crew missed. Every disposition, on each kind of item, for an idea, a bug and stopped
+   * work, with those words whole, wrapped over lines, cut to their first sentence and left out, 192 cases, runs on the
+   * real check.
+   */
+  it("passes a reply that turns an idea down only when it asks its author what the crew missed", () => {
+    const { invitation } = templates;
+    const endings = {
+      whole: invitation,
+      wrapped: invitation.replace(". ", ".\n"),
+      half: invitation.slice(0, invitation.indexOf(". ") + 1),
+      without: "",
+    };
+    const refused: string[] = [];
+    let cases = 0;
+    for (const disposition of Object.keys(DISPOSITIONS))
+      for (const itemKind of ["issue", "pull"] as const)
+        for (const [of, flags] of [
+          ["an idea", {}],
+          ["a bug", { bug: true, labels: [] }],
+          ["stopped work", { stopped: true }],
+        ] as const)
+          for (const [how, ending] of Object.entries(endings)) {
+            cases++;
+            const draft = [
+              templates.crewmateLine,
+              "Thank you, @reporter-5.",
+              ending,
+              `<!-- infinitary-triage v1 disposition=${disposition} -->`,
+            ]
+              .filter(Boolean)
+              .join("\n\n");
+            const { problems } = checkDraft({ draft, author: "reporter-5", itemKind, ...flags });
+            if (problems.some(({ check }) => check === "idea-invitation"))
+              refused.push(`${disposition} to ${of}, ${itemKind}, ${how}`);
+          }
+    expect(cases).toBe(192);
+    expect(refused).toEqual([
+      "declined to an idea, issue, half",
+      "declined to an idea, issue, without",
+    ]);
+
+    const cli = (...flags: string[]) =>
+      spawnSync(
+        process.execPath,
+        [DRAFT_CHECK_CLI, "--author", "reporter-5", "--item-kind", "issue", ...flags],
+        {
+          input: `${templates.crewmateLine}\n\nThank you, @reporter-5. The maintainer stopped the work.\n\n<!-- infinitary-triage v1 disposition=declined -->`,
+        },
+      ).status;
+    expect([cli(), cli("--stopped")]).toEqual([1, 0]);
   });
 
   it("takes the maintainer's words for an idea from its flag alone, and refuses a malformed link", () => {

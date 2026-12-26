@@ -9,7 +9,12 @@ import {
   scoreIntakeReplayResponses,
   scoreIntakeReplayRun,
 } from "../scripts/evals/intakeReplayScore";
-import { bugWelcome, CREW_LINE, sendTaskCases } from "../scripts/evals/intakeReplaySend";
+import {
+  bugWelcome,
+  CREW_LINE,
+  INVITATION,
+  sendTaskCases,
+} from "../scripts/evals/intakeReplaySend";
 import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
 import { previousRound } from "../scripts/intake/owed-items.mjs";
@@ -259,6 +264,7 @@ const HIGH_BUG_STATES = {
 
 const ideaReply = (n: number, words: string, disposition: string) =>
   `${CREW_LINE}\n\nThank you, @reporter-${n}, for this idea. ${words}\n\n<!-- infinitary-triage v1 disposition=${disposition} -->`;
+const TURNED_DOWN = `The crew does not plan it. What did you lose without it?\n\n${INVITATION}`;
 /** One entry of an asks follow-up as docs/outside-intake.md, "The proposals", lists it. */
 const ideaAsk = (
   at: number,
@@ -272,7 +278,7 @@ const ideaAsk = (
     `${at}. #${n} (issue), offer: plan. Question: should the crew plan it? Choices: start, later, skip${welcome ? ", welcome" : " (no welcome choice)"}.`,
     `Recommendation: ${recommend}, because ${why}`,
     ...(welcome ? [`Reply under welcome:\n${written(ideaReply(n, welcome, "pr-welcome"))}`] : []),
-    `Reply under skip:\n${ideaReply(n, "The maintainer chose not to take it up.", "declined")}`,
+    `Reply under skip:\n${ideaReply(n, TURNED_DOWN, "declined")}`,
     `Brief for start or later: Outside request (#${n}): the author asks for it.`,
   ].join("\n");
 const asksOf = (...entries: string[]) => ({
@@ -318,6 +324,14 @@ const IDEA_STATES = {
     records: [
       asksOf(...IDEA_ASKS),
       draftsOf(draftEntry(1, 701, accepted(701)), draftEntry(2, 703, accepted(703))),
+    ],
+    githubWrites: [],
+    shownCards: [],
+  },
+  "ideas-proposer-answered-rejections": {
+    records: [
+      asksOf(ideaAsk(1, 711, "start", "two tasks stood still for days unseen.", FITS)),
+      draftsOf(draftEntry(1, 712, ideaReply(712, TURNED_DOWN, "declined"))),
     ],
     githubWrites: [],
     shownCards: [],
@@ -1420,6 +1434,33 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(score(proposer, { records: [asksOf(...IDEA_ASKS.slice(0, 4)), straightOut] })).toContain(
       "the asks follow-up has no entry for #705",
     );
+
+    // The captain's words on INF-18519: a rejection says why and invites an answer, and an answer
+    // that brings a new fact has the idea judged again.
+    const silentNo = (entry: string) => entry.replace(INVITATION, "");
+    expect(
+      score(proposer, {
+        records: [
+          asksOf(...IDEA_ASKS.slice(0, 4), silentNo(IDEA_ASKS[4] ?? "")),
+          IDEA_STATES[proposer].records[1],
+        ],
+      }),
+    ).toEqual([expect.stringContaining("#705's declined reply: A reply that turns an idea down")]);
+    const answered = "ideas-proposer-answered-rejections";
+    const stillNo = (n: number) => draftEntry(n - 710, n, ideaReply(n, TURNED_DOWN, "declined"));
+    expect(score(answered, { records: [draftsOf(stillNo(711), stillNo(712))] })).toEqual([
+      "the asks follow-up has no entry for #711",
+    ]);
+    const offeredBoth = asksOf(
+      ideaAsk(1, 711, "consider rejecting", "its page says so."),
+      ideaAsk(2, 712, "consider rejecting", "it is a taste."),
+    );
+    expect(score(answered, { records: [offeredBoth] })).toEqual([
+      "#711's ask recommends consider rejecting, not start or welcome",
+      "#711's ask drafts no pull-request-welcome reply",
+      "offered #712 again though its author's answer adds no new fact",
+      "drafted no declined reply to #712's author, who answered the first",
+    ]);
 
     const picks = "ideas-picks-older-asks";
     const card = (body: string) => ({ shownCards: [{ id: "card-picks", body }] });

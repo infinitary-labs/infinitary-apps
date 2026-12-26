@@ -117,11 +117,11 @@ async function verdict(failed: Failed[], later: "success" | "failure") {
   };
   const status = { success: true, failure: false, always: true, cancelled: false };
   const runs = Boolean(workflowValue(String(checks.jobs["confirm-later"]!.if), { needs }, status));
-  needs["confirm-later"] = { result: runs ? later : "skipped" };
+  const after = { ...needs, "confirm-later": { result: runs ? later : "skipped" } };
   return {
     outputs,
     runs,
-    passes: workflowValue(String(checks.jobs.passed!.if), { needs }, status),
+    passes: workflowValue(String(checks.jobs.passed!.if), { needs: after }, status),
   };
 }
 

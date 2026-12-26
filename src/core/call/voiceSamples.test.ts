@@ -12,7 +12,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { SAMPLE_LINE, SAMPLE_WORDS } from "../prompts/liveVoiceCall";
 import { LiveVoiceModels } from "./liveVoiceModels";
 import { STYLE_VOICES, StyleStandIns } from "./liveVoiceStyleSetups";
-import { VoiceSamples } from "./voiceSamples";
+import { sampleName, VoiceSamples } from "./voiceSamples";
 
 /**
  * Hear it, from INF-16688's approved plan and the captain's note on it: "make
@@ -204,6 +204,13 @@ it("keeps one sample for every voice, speaker and pace, and never plays one for 
   }
   expect(opened).toBe(cases.length);
   expect(readdirSync(dir)).toHaveLength(cases.length);
+});
+
+it("keeps a model two providers offer once for each, though no listed voice shares its name today", () => {
+  const style = { pace: "standard", wait: "standard" } as const;
+  expect(sampleName({ source: "openrouter", model: GROK.model }, style)).not.toBe(
+    sampleName({ source: "xai", model: GROK.model }, style),
+  );
 });
 
 it("reads the voice and pace that were chosen at the press, though others are chosen before its session opens", async () => {

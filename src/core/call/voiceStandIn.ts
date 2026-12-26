@@ -21,12 +21,16 @@ const SPEECH = Buffer.alloc(4_800, 1).toString("base64");
 /** The same tone for `seconds`, for a reply long enough to watch or to talk over. */
 const speechOf = (seconds: number) => Buffer.alloc(seconds * 48_000, 1).toString("base64");
 
-/** A sample as a voice reads it (docs/live-voice/hear-it.md): this long of a tone, in half-second pieces of base64. */
+/**
+ * A sample as a voice reads it (docs/live-voice/hear-it.md): this long of a
+ * tone, in 350 ms pieces of base64, so one of them crosses the six seconds a
+ * sample may last, as a provider's pieces do.
+ */
 export function sampleSpeech(ms: number): string[] {
   const speech = Buffer.alloc(ms * 48, 1);
   const pieces: string[] = [];
-  for (let at = 0; at < speech.length; at += 24_000)
-    pieces.push(speech.subarray(at, at + 24_000).toString("base64"));
+  for (let at = 0; at < speech.length; at += 16_800)
+    pieces.push(speech.subarray(at, at + 16_800).toString("base64"));
   return pieces;
 }
 

@@ -587,9 +587,14 @@ export function extractAuthUrl(text: string): string | undefined {
  * The sign-in link whose page shows a code to paste back, once the client
  * has printed it whole: the first one that does not send the browser back
  * to this Mac's own loopback (the one the client hands its browser opener).
+ * A link stops at a control character: with hyperlink codes on, the client
+ * wraps it as ESC]8;;link BEL link ESC]8;;BEL, and gluing both copies makes
+ * a link claude.ai cannot expand ("missing client_id").
  */
 export function pasteCodeLink(output: string): string | undefined {
-  const whole = [...output.matchAll(/https:\/\/[^\s"'<>]+(?=\s)/g)].map((match) => match[0]);
+  const whole = [...output.matchAll(/https:\/\/[^\s\p{Cc}"'<>]+(?=[\s\p{Cc}])/gu)].map(
+    (match) => match[0],
+  );
   return whole.find((link) => {
     try {
       new URL(link);

@@ -455,6 +455,12 @@ describe("pasteCodeLink", () => {
     expect(pasteCodeLink(`${LOOPBACK}\n`)).toBeUndefined();
   });
 
+  it("takes one whole link out of a hyperlink-wrapped print (missing client_id)", () => {
+    // Claude Code prints this with WT_SESSION or FORCE_HYPERLINK set, even piped.
+    const wrapped = `visit: \u001b]8;;${CODE_PAGE}\u0007${CODE_PAGE}\u001b]8;;\u0007\nPaste code here if prompted > `;
+    expect(pasteCodeLink(wrapped)).toBe(CODE_PAGE);
+  });
+
   it("waits until the link is printed whole", () => {
     expect(pasteCodeLink(`visit: ${CODE_PAGE.slice(0, 60)}`)).toBeUndefined();
     expect(pasteCodeLink(`visit: ${CODE_PAGE}`)).toBeUndefined();

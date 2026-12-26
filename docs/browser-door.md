@@ -255,6 +255,7 @@ It says there too when its window gains and loses focus, because Chromium goes o
 - A Tab that stays in the page, or in the frame it was pressed in, has made its move.
 - Each word carries the time of the press, Tab or focus it tells of, because a busy frame says it late: a press from before focus moved on explains nothing.
 - Firefox names the frame only a moment after the page heard its window lose focus, so the window looks again then.
+- A press and what it asks for come by two ways, in no order, so before the window refuses a link or a button it waits, a second at most, for the frame to say its presses.
 - Focus a script takes goes back to what had it, once the frame has said which presses it began or a second has passed.
   A frame that already took focus, or still owes an answer, gets a tenth of that.
 - A frame that takes focus while the captain types, or from another frame, may have read a key.

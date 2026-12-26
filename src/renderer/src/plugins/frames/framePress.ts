@@ -25,7 +25,7 @@ const PRESS_LIFESPAN_MS = 5_000;
 /** How long after a Tab key its move into a frame may land. */
 const TAB_MS = 500;
 /** How long a frame may take to say the presses it already began. */
-const ANSWER_LIMIT_MS = 1_000;
+export const ANSWER_LIMIT_MS = 1_000;
 /** The same for a frame that already took focus, or still owes an answer: a press already on its way. */
 export const DOUBTED_LIMIT_MS = 100;
 

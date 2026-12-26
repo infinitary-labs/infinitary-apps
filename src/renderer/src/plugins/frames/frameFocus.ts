@@ -3,8 +3,10 @@ import { available } from "../../app/focusRecovery";
 import { hearOut } from "../../app/presses";
 import type { FrameController } from "./frameController";
 import {
+  ANSWER_LIMIT_MS,
   admitFrame,
   admittedFrame,
+  askPresses,
   frameAdmitted,
   holdsAdmittedFocus,
   provesFocus,
@@ -326,7 +328,7 @@ export function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<
       frame,
       () => resolve(true),
       GESTURE_FOCUS_FRAMES,
-      () => resolve(chromiumFocusIn(frame())),
+      () => resolve(provesFocus() ? provedFocusIn(frame()) : chromiumFocusIn(frame())),
     ),
   );
 }
@@ -342,6 +344,12 @@ export function whenFrameHeld(
   otherwise?: () => void,
 ): void {
   void frameHoldsFocus(frame).then((held) => (held ? then() : otherwise?.()));
+}
+
+/** A frame's word of a press comes by another way than its messages: a gesture can overtake its own proof. */
+async function provedFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> {
+  if (frame) await askPresses(frame, ANSWER_LIMIT_MS).soon;
+  return holdsAdmittedFocus(frame);
 }
 
 async function chromiumFocusIn(frame: HTMLIFrameElement | null): Promise<boolean> {

@@ -43,11 +43,22 @@ const controllers = new Map(
     return [frame, controller] as const;
   }),
 );
+/** `port`, its words `wordsLate` milliseconds late: they come by another way than a frame's messages, in no order with them. */
+function late(port: MessagePort): MessagePort {
+  const { port1, port2 } = new MessageChannel();
+  port.onmessage = ({ data }) =>
+    setTimeout(
+      () => port1.postMessage(data),
+      (window as unknown as { wordsLate?: number }).wordsLate ?? 0,
+    );
+  port1.onmessage = ({ data }) => port.postMessage(data);
+  return port2;
+}
 window.addEventListener("message", (event) => {
   const frame = [...controllers.keys()].find((each) => each.contentWindow === event.source);
   if (!frame) return;
   controllers.get(frame)?.receive(event.data);
-  if (event.ports[0]) hearPresses(frame, event.ports[0]);
+  if (event.ports[0]) hearPresses(frame, late(event.ports[0]));
   if (event.data?.type === "link")
     whenFrameHeld(
       () => frame,

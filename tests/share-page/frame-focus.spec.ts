@@ -153,6 +153,15 @@ test("a press in a frame counts, and moving on by a press or Tab does too", asyn
   expect(await link(page, "panel")).toBe("panel opened");
 });
 
+test("a press the page hears of only after the link still opens it", async ({ page }) => {
+  await page.locator("#message").click();
+  await page.evaluate(() => Object.assign(window, { wordsLate: 400 }));
+  await field(page, "card").click();
+  expect(await link(page, "card")).toBe("card opened");
+  await tell(page, "panel", "take");
+  expect(await link(page, "panel")).toBe("panel refused");
+});
+
 test("focus a script takes goes back to what had it, and opens nothing", async ({ page }) => {
   await page.locator("#message").click();
   await tell(page, "card", "take");

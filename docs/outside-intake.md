@@ -914,8 +914,11 @@ An issue labeled `needs reproduce` has that first reply from GitHub's side only 
 by a time in `crewRepliedAt` in the hand-off's file,
 or by what changed since the crew's last reply in a reader's digest.
 The proposer then drafts no first reply and, while no waiting task carries the issue, files the reproduce follow-up from either kind of digest, under the same standing answer.
-One whose digest carries `reproduced` gets neither a first reply nor that follow-up, unless a local step already started or finished:
-its next reply, the first one included, tells what GitHub's machines found ("After the reproduce step").
+When its digest carries `reproduced` and no local step started or finished,
+the proposer instead drafts now the marked reply that "After the reproduce step" gives for that result,
+`accepted` with `high: yes` among them,
+whether or not the crew replied before,
+and files no reproduce follow-up.
 Any other with no crew reply yet gets the first reply too:
 GitHub's replies were off when it handed the issue over ("On GitHub"),
 its run stopped before the reply went out,

@@ -9,12 +9,30 @@ package com.getinfinitary.kit
  */
 object PhoneLinkedWords {
     sealed interface Part {
-        data class Text(val value: String) : Part
-        data class Address(val value: String) : Part
+        val code: Boolean
+
+        data class Text(val value: String, override val code: Boolean = false) : Part
+        data class Address(val value: String, override val code: Boolean = false) : Part
     }
+
+    private val codePattern = java.util.regex.Pattern.compile(PhoneAddressRule.threadCode)
 
     /** The reply's words in order, each address the opener takes a part of its own; positions count UTF-16 units. */
     fun parts(text: String): List<Part> {
+        if ('`' !in text) return linked(text, false)
+        val parts = mutableListOf<Part>()
+        var cursor = 0
+        val spans = codePattern.matcher(text)
+        while (spans.find()) {
+            if (cursor < spans.start()) parts += linked(text.substring(cursor, spans.start()), false)
+            parts += linked(text.substring(spans.start() + 1, spans.end() - 1), true)
+            cursor = spans.end()
+        }
+        if (cursor < text.length) parts += linked(text.substring(cursor), false)
+        return parts
+    }
+
+    private fun linked(text: String, code: Boolean): List<Part> {
         val parts = mutableListOf<Part>()
         var cursor = 0
         val matcher = pattern.matcher(text)
@@ -23,11 +41,11 @@ object PhoneLinkedWords {
             val raw = matcher.group()
             val address = trimmed(raw)
             if (address.isEmpty() || !opens(address)) continue
-            if (start > cursor) parts += Part.Text(text.substring(cursor, start))
-            parts += Part.Address(address)
+            if (start > cursor) parts += Part.Text(text.substring(cursor, start), code)
+            parts += Part.Address(address, code)
             cursor = start + address.length
         }
-        if (cursor < text.length) parts += Part.Text(text.substring(cursor))
+        if (cursor < text.length) parts += Part.Text(text.substring(cursor), code)
         return parts
     }
 

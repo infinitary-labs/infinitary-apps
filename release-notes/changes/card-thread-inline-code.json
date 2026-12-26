@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "card-thread-inline-code",
+      "kind": "fix",
+      "area": "cards",
+      "title": "Card threads show inline code without the backticks",
+      "body": "On the desktop, iPhone, iPad and Android, commands between single backticks now stand out in replies and in the latest line on the card.",
+      "picture": {
+        "dark": "card-thread-inline-code-dark.webp",
+        "light": "card-thread-inline-code-light.webp",
+        "alt": "A card reply shows a command in a different typeface from the words around it, without backticks."
+      },
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

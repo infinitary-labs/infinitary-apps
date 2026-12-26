@@ -1,4 +1,4 @@
-import { splitCardBodyUrls } from "@shared/linkify";
+import { splitCardBodyUrls, threadSpans } from "@shared/linkify";
 import { KeyedText } from "./TaskKey";
 
 /**
@@ -9,7 +9,7 @@ import { KeyedText } from "./TaskKey";
  * captain's own - opens the address in the default browser through the
  * app's opener, never by the window following the link.
  */
-export function LinkedText({ text }: { text: string }) {
+function LinkedText({ text }: { text: string }) {
   let offset = 0;
   return (
     <>
@@ -48,4 +48,18 @@ export function LinkedText({ text }: { text: string }) {
       })}
     </>
   );
+}
+
+/** The collapsed preview is itself a button, so only the open thread can contain links. */
+export function ThreadWords({ text, preview = false }: { text: string; preview?: boolean }) {
+  return threadSpans(text).map(({ value, code, at }) => {
+    const words = preview ? value : <LinkedText key={at} text={value} />;
+    return code ? (
+      <code key={at} style={{ fontFamily: "var(--font-mono)" }}>
+        {words}
+      </code>
+    ) : (
+      words
+    );
+  });
 }

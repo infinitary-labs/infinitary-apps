@@ -116,3 +116,19 @@ export function splitCardBodyUrls(body: string, max = OPEN_EXTERNAL_HREF_MAX): C
   }
   return parts;
 }
+
+/** Each native kit reads the same single-backtick rule from its generated contract. */
+export const THREAD_CODE = /(?<!`)`[^`\r\n]+`(?!`)/g;
+
+export function threadSpans(text: string) {
+  const spans: { value: string; code: boolean; at: number }[] = [];
+  let start = 0;
+  for (const match of text.matchAll(THREAD_CODE)) {
+    if (start < match.index)
+      spans.push({ value: text.slice(start, match.index), code: false, at: start });
+    spans.push({ value: match[0].slice(1, -1), code: true, at: match.index });
+    start = match.index + match[0].length;
+  }
+  if (start < text.length) spans.push({ value: text.slice(start), code: false, at: start });
+  return spans;
+}

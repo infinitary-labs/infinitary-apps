@@ -194,11 +194,18 @@ test("the first mate's nine calls wait on one card that keeps its reader's place
       body.scrollTop = 0;
     });
     await regionShot(shownCard(page, title), join(EVIDENCE, "nine-calls-after.png"));
+    await resizeWindow(app, page, { width: 1280, height: 1000 });
+    await stageAtRest(page);
+    await scroller.evaluate((body) => {
+      body.scrollTop = body.scrollHeight;
+    });
+    await regionShot(shownCard(page, title), join(EVIDENCE, "joined-row-after.png"));
     await heroShot(app, page, {
       region: shownCard(page, title),
       name: "one-approval-card-per-connection",
       dir: EVIDENCE,
     });
+    await resizeWindow(app, page, { width: 1280, height: 860 });
   }
 
   await test.step("a press on the card as it stood before the ninth joined runs nothing", async () => {

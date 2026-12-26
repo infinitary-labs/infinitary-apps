@@ -170,8 +170,8 @@ export async function reviewedFinding(
     const advice = advices().find((child) => h.tasks.get(child.id)?.status === "active");
     const open = advice && conversationOf(advice.id);
     if (!advice || !open) throw new Error("no advice runs");
-    await h.specs[open.spec]?.onReport?.("Advised.", undefined, { result });
-    await reportTurn(open.advisor, advice.id, "Advised.");
+    await h.specs[open.spec]?.onReport?.("Advised on the finding.", undefined, { result });
+    await reportTurn(open.advisor, advice.id, "Advised on the finding.");
     await tick();
   };
   const closeReview = async () => {

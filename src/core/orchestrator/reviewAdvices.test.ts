@@ -9,6 +9,8 @@
  * revises its card.
  */
 
+import { readFileSync } from "node:fs";
+import { DECLINE_ACTION_ID } from "@shared/cardLeave";
 import * as m from "@shared/i18n/messages.generated";
 import { REVIEW_ADVICE_ACTION, REVIEW_ADVICE_SOURCE } from "@shared/reviewAdvice";
 import { workPostureLabel } from "@shared/workPosture";
@@ -16,7 +18,6 @@ import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,
   fakeCrewTimersEachTest,
-  handedCard,
   SETTLE_DISCARD,
   SETTLE_MERGE,
   tick,
@@ -43,11 +44,19 @@ const offersAdvise = (card: { actions: { advise?: true }[] } | undefined) =>
   card?.actions.some((action) => action.advise) ?? false;
 
 describe("Advise on a Review finding card", () => {
-  it("is offered once, after the card's own choices, so the footer puts it left of the default", async () => {
+  it("is offered once, next to the default and after the card's other choices", async () => {
     const h = await reviewedFinding();
     const actions = h.shown()?.actions ?? [];
-    expect(actions.map((action) => action.id)).toEqual(["send", "later", REVIEW_ADVICE_ACTION]);
-    expect(actions.at(-1)).toMatchObject({ label: m.cardReviewAdvice(), advise: true });
+    expect(actions.map((action) => action.id)).toEqual([
+      "later",
+      REVIEW_ADVICE_ACTION,
+      "send",
+      DECLINE_ACTION_ID,
+    ]);
+    expect(actions.find((action) => action.advise)).toMatchObject({
+      label: m.cardReviewAdvice(),
+      advise: true,
+    });
   });
 
   it("is on no first mate card, merge card or note", async () => {
@@ -62,9 +71,13 @@ describe("Advise on a Review finding card", () => {
       ],
     });
     expect(offersAdvise(h.supervisor.cards.get(blocked))).toBe(false);
+    // A card on the stack keeps showing its last version until its author's turn ends.
+    await h.supervisor.steer.steerCrewmate(h.reviewId, "Read the card again.", "firstmate");
+    await tick();
     await h.emit({ ...FINDING_CARD, actions: [] });
     await endTurn(h.reviewer, h.reviewId, "It is a note now.");
-    expect(offersAdvise(h.shown())).toBe(false);
+    const note = h.supervisor.cards.snapshot().find((card) => card.id === h.cardId);
+    expect(note?.actions).toEqual([]);
     h.supervisor.cards.emitCrewmateCard(
       h.builderId,
       {
@@ -137,7 +150,9 @@ describe("Advise on a Review finding card", () => {
     expect(brief).toContain("the board drops a day's third tide");
     expect(brief).toContain("The board posts the morning's tides.");
     expect(brief).toContain(FINDING_HEAD);
-    expect(handedCard(brief).body).toContain("What should the board do?");
+    const file =
+      /Attached file review-finding-card\.html: (.+) \(the full copy/.exec(brief)?.[1] ?? "";
+    expect(readFileSync(file, "utf8")).toContain("What should the board do?");
   });
 
   it("tells the reviewer once, and brings the card back unread at the turn that answers", async () => {

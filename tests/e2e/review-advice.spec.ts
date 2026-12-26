@@ -13,6 +13,7 @@ import { REVIEWED_TIER_PROMPT_MARKER, SPAWN_PROMPT_MARKER } from "./mockProvider
 import { heroShot, regionShot, windowShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
+import { dockRegion, expandDock } from "./rails";
 import {
   REVIEW_ADVICE_BLOCK_WORDS,
   REVIEW_ADVICE_BLOCKED_REASON,
@@ -30,7 +31,7 @@ import {
   MOCK_REVIEWED_CHANGE,
   reviewedTier,
 } from "./scenarios/reviewedTier";
-import { cardReply, shownCard, shownEntry } from "./stack";
+import { cardReply, showCard, shownCard, shownEntry } from "./stack";
 import { commandSearch, pressWindowKey, untilWindowCommands } from "./windowKeys";
 
 /**
@@ -197,6 +198,8 @@ test("A finding card away for its advice names it on the builder's row and opens
       return row?.workPosture && workPostureLabel(row.workPosture);
     })
     .toMatch(running);
+  await expandDock(page, "now");
+  await atRest(dockRegion(page, "now"));
   await windowShot(page, evidence("after-advice-running-row.png"));
 
   const search = commandSearch(page);
@@ -210,6 +213,7 @@ test("A finding card away for its advice names it on the builder's row and opens
   await row.click();
   await expect(shownCard(page, MOCK_REVIEW_ASK_CARD_TITLE)).toBeVisible();
   await expect(adviceLine(page)).toHaveAttribute("data-state", "running");
+  await adviceLine(page).scrollIntoViewIfNeeded();
   await regionShot(shownEntry(page), evidence("after-finding-card-early.png"));
 });
 
@@ -223,6 +227,7 @@ test("A finding card whose advice did not run comes back at once with Advise and
   await expect(
     shownEntry(page).getByRole("button", { name: m.cardReviewAdvice(), exact: true }),
   ).toBeVisible();
+  await adviceLine(page).scrollIntoViewIfNeeded();
   await regionShot(shownEntry(page), evidence("after-finding-card-not-run.png"));
 });
 
@@ -237,7 +242,13 @@ test("Advice pressed after the review closed comes back on the card as it was gi
   });
   await expect.poll(async () => (await detail(page, reviewId)).status).toBe("done");
   await advise(PRESS_WORDS);
-  await expect(shownCard(page, MOCK_REVIEW_ASK_CARD_TITLE)).toBeVisible({ timeout: 90_000 });
+  // The passed review brings the builder's merge card up, so this one may come back behind it.
+  await expect(
+    shownCard(page, MOCK_REVIEW_ASK_CARD_TITLE)
+      .or(page.getByRole("button", { name: "Next card", exact: true }))
+      .first(),
+  ).toBeVisible({ timeout: 90_000 });
+  await showCard(page, MOCK_REVIEW_ASK_CARD_TITLE);
   const block = cardBody(page, MOCK_REVIEW_ASK_CARD_TITLE).locator(
     "[data-inf-review-advice-block]",
   );

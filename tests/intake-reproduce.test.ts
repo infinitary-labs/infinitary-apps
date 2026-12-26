@@ -642,7 +642,7 @@ describe("the hand-off of what the lab found", () => {
     expect(hasNews({ index: untold, entries: [found], off: null })).toBe(true);
     expect(hasNews({ index: told, entries: [found], off: null })).toBe(false);
     expect(
-      hasNews({ index: told, entries: [{ ...found, status: "not-reproduced" }], off: null }),
+      hasNews({ index: untold, entries: [{ ...found, status: "not-reproduced" }], off: null }),
     ).toBe(false);
     // The bug was closed or lost its label, so the hand-off no longer lists it.
     expect(hasNews({ index: { items: [] }, entries: [found], off: null })).toBe(false);

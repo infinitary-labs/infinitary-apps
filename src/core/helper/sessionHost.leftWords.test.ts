@@ -20,7 +20,7 @@ afterEach(() => vi.unstubAllEnvs());
  * never while the conversation is open there. The home's order, over the
  * real connection to a computer's own run and the conversation it holds.
  */
-it("replaces words from outside in a conversation a task left there once the computer has let go of it", async () => {
+it("replaces words from outside in a conversation a task left there once the move has closed it", async () => {
   const home = scratchDir("infinitary-left-words-home-");
   vi.stubEnv("HOME", home);
   vi.stubEnv("USERPROFILE", home);
@@ -34,7 +34,10 @@ it("replaces words from outside in a conversation a task left there once the com
   const { state } = await at.order("inf:session:open", [{ orderId: "open:2", task: TASK, spec }]);
   const session = state?.resume ?? "no conversation";
   const words = fenced("The invoice for the October shoot is attached.", Date.UTC(2026, 8, 20));
-  const file = put(join(home, ".claude/projects/-made-up", session, "tool-results/1.txt"), words);
+  const kept = join(home, ".claude/projects/-made-up", session);
+  const file = put(join(kept, "tool-results/1.txt"), words);
+  const asked = { type: "user", message: { role: "user", content: "Answer Lena." } };
+  put(`${kept}.jsonl`, `${JSON.stringify(asked)}\n`);
   const note = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
   const replace = () =>
     at.connection().ask(at.deviceId, SET_ASIDE_WORDS_ORDER, [
@@ -48,7 +51,9 @@ it("replaces words from outside in a conversation a task left there once the com
   expect(await replace()).toEqual({ tasks: [] });
   expect(readFileSync(file, "utf8")).toBe(words);
 
-  await at.order("inf:session:detach", [{ orderId: "detach:1", task: TASK }]);
+  await at.order("inf:session:close", [
+    { orderId: `move-close:${TASK}:1`, task: TASK, keeps: "keep" },
+  ]);
   expect(await replace()).toEqual({ tasks: [TASK] });
   expect(readFileSync(file, "utf8")).toBe(note);
 });

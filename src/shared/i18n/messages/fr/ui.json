@@ -121,6 +121,10 @@
   "uiTaskFactsBrowser": "Navigateur",
   "uiTaskFactsBudget": "Budget : {spent}",
   "uiTaskFactsChecks": "Vérifications",
+  "uiTaskFactsChecksAfter": "{checks} après {duration}",
+  "uiTaskFactsChecksFor": "{checks} depuis {duration}",
+  "uiTaskFactsChecksIn": "{checks} en {duration}",
+  "uiTaskFactsChecksStarted": "Début {started}",
   "uiTaskFactsDifficulty": "Difficulté",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

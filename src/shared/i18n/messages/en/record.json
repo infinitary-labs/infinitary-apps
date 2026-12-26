@@ -275,6 +275,8 @@
   "recordLabelMore": "More",
   "recordLandsCare": "rigor: {care}",
   "recordLandsMerged": "merged",
+  "recordLengthHoursMinutes": "{hours}h {minutes}m",
+  "recordLengthUnderMinute": "under 1m",
   "recordLinkedFollowUp": "follow-up filed: \"{title}\" ({key})",
   "recordLinkedRelated": "related to \"{title}\" ({key})",
   "recordLinkedReplaces": "replaces \"{title}\" ({key})",

@@ -4967,6 +4967,8 @@
 "recordLabelMore" = "Thêm";
 "recordLandsCare" = "độ kỹ lưỡng: %1$@";
 "recordLandsMerged" = "đã gộp";
+"recordLengthHoursMinutes" = "%1$@ g %2$@ ph";
+"recordLengthUnderMinute" = "dưới 1 ph";
 "recordLinkedFollowUp" = "đã đưa tác vụ tiếp nối vào kho chờ: “%2$@” (%1$@)";
 "recordLinkedRelated" = "liên quan đến “%2$@” (%1$@)";
 "recordLinkedReplaces" = "thay thế “%2$@” (%1$@)";
@@ -9686,6 +9688,10 @@
 "uiTaskFactsBrowser" = "Trình duyệt";
 "uiTaskFactsBudget" = "Ngân sách: %1$@";
 "uiTaskFactsChecks" = "Các kiểm tra";
+"uiTaskFactsChecksAfter" = "%1$@ sau %2$@";
+"uiTaskFactsChecksFor" = "%1$@ trong %2$@";
+"uiTaskFactsChecksIn" = "%1$@ trong %2$@";
+"uiTaskFactsChecksStarted" = "Bắt đầu %1$@";
 "uiTaskFactsDifficulty" = "Độ khó";
 "uiTaskFactsModel" = "Mô hình";
 "uiTaskFactsNow" = "Hiện tại";

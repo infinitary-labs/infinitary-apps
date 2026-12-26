@@ -115,6 +115,10 @@
   "uiTaskFactsBrowser": "브라우저",
   "uiTaskFactsBudget": "예산: {spent}",
   "uiTaskFactsChecks": "검사",
+  "uiTaskFactsChecksAfter": "{duration} 후 {checks}",
+  "uiTaskFactsChecksFor": "{duration}째 {checks}",
+  "uiTaskFactsChecksIn": "{duration} 만에 {checks}",
+  "uiTaskFactsChecksStarted": "{started} 시작",
   "uiTaskFactsDifficulty": "난이도",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

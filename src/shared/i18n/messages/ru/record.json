@@ -295,6 +295,8 @@
   "recordLabelMore": "Ещё",
   "recordLandsCare": "тщательность: {care}",
   "recordLandsMerged": "слито",
+  "recordLengthHoursMinutes": "{hours} ч {minutes} мин",
+  "recordLengthUnderMinute": "меньше 1 мин",
   "recordLinkedFollowUp": "создана последующая задача: «{title}» ({key})",
   "recordLinkedRelated": "связана с задачей «{title}» ({key})",
   "recordLinkedReplaces": "заменяет задачу «{title}» ({key})",

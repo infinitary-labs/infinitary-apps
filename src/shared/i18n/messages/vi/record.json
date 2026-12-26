@@ -265,6 +265,8 @@
   "recordLabelMore": "Thêm",
   "recordLandsCare": "độ kỹ lưỡng: {care}",
   "recordLandsMerged": "đã gộp",
+  "recordLengthHoursMinutes": "{hours} g {minutes} ph",
+  "recordLengthUnderMinute": "dưới 1 ph",
   "recordLinkedFollowUp": "đã đưa tác vụ tiếp nối vào kho chờ: “{title}” ({key})",
   "recordLinkedRelated": "liên quan đến “{title}” ({key})",
   "recordLinkedReplaces": "thay thế “{title}” ({key})",

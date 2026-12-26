@@ -285,6 +285,8 @@
   "recordLabelMore": "Plus",
   "recordLandsCare": "soin : {care}",
   "recordLandsMerged": "fusionnée",
+  "recordLengthHoursMinutes": "{hours} h {minutes} min",
+  "recordLengthUnderMinute": "moins d’1 min",
   "recordLinkedFollowUp": "tâche de suivi classée : « {title} » ({key})",
   "recordLinkedRelated": "liée à « {title} » ({key})",
   "recordLinkedReplaces": "remplace « {title} » ({key})",

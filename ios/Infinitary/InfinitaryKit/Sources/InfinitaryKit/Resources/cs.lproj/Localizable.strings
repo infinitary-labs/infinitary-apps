@@ -4967,6 +4967,8 @@
 "recordLabelMore" = "Více";
 "recordLandsCare" = "důkladnost: %1$@";
 "recordLandsMerged" = "sloučeno";
+"recordLengthHoursMinutes" = "%1$@ h %2$@ min";
+"recordLengthUnderMinute" = "méně než 1 min";
 "recordLinkedFollowUp" = "vytvořen navazující úkol: „%2$@“ (%1$@)";
 "recordLinkedRelated" = "souvisí s úkolem „%2$@“ (%1$@)";
 "recordLinkedReplaces" = "nahrazuje úkol „%2$@“ (%1$@)";
@@ -9686,6 +9688,10 @@
 "uiTaskFactsBrowser" = "Prohlížeč";
 "uiTaskFactsBudget" = "Rozpočet: %1$@";
 "uiTaskFactsChecks" = "Kontroly";
+"uiTaskFactsChecksAfter" = "%1$@ po %2$@";
+"uiTaskFactsChecksFor" = "%1$@ už %2$@";
+"uiTaskFactsChecksIn" = "%1$@ za %2$@";
+"uiTaskFactsChecksStarted" = "Začátek %1$@";
 "uiTaskFactsDifficulty" = "Obtížnost";
 "uiTaskFactsModel" = "Model";
 "uiTaskFactsNow" = "Teď";

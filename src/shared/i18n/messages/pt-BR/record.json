@@ -285,6 +285,8 @@
   "recordLabelMore": "Mais",
   "recordLandsCare": "cuidado: {care}",
   "recordLandsMerged": "mesclada",
+  "recordLengthHoursMinutes": "{hours} h {minutes} min",
+  "recordLengthUnderMinute": "menos de 1 min",
   "recordLinkedFollowUp": "tarefa derivada registrada: “{title}” ({key})",
   "recordLinkedRelated": "relacionada a “{title}” ({key})",
   "recordLinkedReplaces": "substitui “{title}” ({key})",

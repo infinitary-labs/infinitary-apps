@@ -115,6 +115,10 @@
   "uiTaskFactsBrowser": "浏览器",
   "uiTaskFactsBudget": "预算：{spent}",
   "uiTaskFactsChecks": "检查",
+  "uiTaskFactsChecksAfter": "{checks}，历时 {duration}",
+  "uiTaskFactsChecksFor": "{checks}，已持续 {duration}",
+  "uiTaskFactsChecksIn": "{checks}，用时 {duration}",
+  "uiTaskFactsChecksStarted": "{started} 开始",
   "uiTaskFactsDifficulty": "难度",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

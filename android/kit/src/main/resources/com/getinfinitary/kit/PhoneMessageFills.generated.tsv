@@ -5168,6 +5168,8 @@ recordLabelLiveValidation
 recordLabelMore		
 recordLandsCare	care	
 recordLandsMerged		
+recordLengthHoursMinutes	hours,minutes	
+recordLengthUnderMinute		
 recordLinkedFollowUp	key,title	
 recordLinkedRelated	key,title	
 recordLinkedReplaces	key,title	
@@ -10034,6 +10036,10 @@ uiTaskFactsBetweenItems
 uiTaskFactsBrowser		
 uiTaskFactsBudget	spent	
 uiTaskFactsChecks		
+uiTaskFactsChecksAfter	checks,duration	
+uiTaskFactsChecksFor	checks,duration	
+uiTaskFactsChecksIn	checks,duration	
+uiTaskFactsChecksStarted	started	
 uiTaskFactsDifficulty		
 uiTaskFactsFoldedDone	count	count
 uiTaskFactsFoldedMore	count	count

@@ -151783,6 +151783,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `merged`;
   }
+  function recordLengthHoursMinutes(input2) {
+    const hours = input2.hours;
+    const minutes = input2.minutes;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${hours} س ${minutes} د`;
+      case "cs":
+        return `${hours} h ${minutes} min`;
+      case "de":
+        return `${hours} Std. ${minutes} Min.`;
+      case "es":
+        return `${hours} h ${minutes} min`;
+      case "fr":
+        return `${hours} h ${minutes} min`;
+      case "ja":
+        return `${hours}時間${minutes}分`;
+      case "ko":
+        return `${hours}시간 ${minutes}분`;
+      case "pl":
+        return `${hours} godz. ${minutes} min`;
+      case "pt-BR":
+        return `${hours} h ${minutes} min`;
+      case "ru":
+        return `${hours} ч ${minutes} мин`;
+      case "vi":
+        return `${hours} g ${minutes} ph`;
+      case "zh-Hans":
+        return `${hours} 小时 ${minutes} 分`;
+      case "zh-Hant":
+        return `${hours} 小時 ${minutes} 分`;
+      case "en-XA":
+        return `[${hours}ĥ ${minutes}ɱ ~]`;
+      case "ar-XB":
+        return `${hours}‮h ‬${minutes}‮m‬`;
+    }
+    return `${hours}h ${minutes}m`;
+  }
+  function recordLengthUnderMinute() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أقل من 1 د`;
+      case "cs":
+        return `méně než 1 min`;
+      case "de":
+        return `unter 1 Min.`;
+      case "es":
+        return `menos de 1 min`;
+      case "fr":
+        return `moins d’1 min`;
+      case "ja":
+        return `1分未満`;
+      case "ko":
+        return `1분 미만`;
+      case "pl":
+        return `poniżej 1 min`;
+      case "pt-BR":
+        return `menos de 1 min`;
+      case "ru":
+        return `меньше 1 мин`;
+      case "vi":
+        return `dưới 1 ph`;
+      case "zh-Hans":
+        return `不到 1 分钟`;
+      case "zh-Hant":
+        return `不到 1 分鐘`;
+      case "en-XA":
+        return `[ûñðéŕ 1ɱ ~~~]`;
+      case "ar-XB":
+        return `‮under 1m‬`;
+    }
+    return `under 1m`;
+  }
   function recordLinkedFollowUp(input2) {
     const key = input2.key;
     const title = input2.title;
@@ -338434,6 +338506,153 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Checks`;
   }
+  function uiTaskFactsChecksAfter(input2) {
+    const checks = input2.checks;
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${checks} بعد ${duration2}`;
+      case "cs":
+        return `${checks} po ${duration2}`;
+      case "de":
+        return `${checks} nach ${duration2}`;
+      case "es":
+        return `${checks} tras ${duration2}`;
+      case "fr":
+        return `${checks} après ${duration2}`;
+      case "ja":
+        return `${checks}（${duration2}後）`;
+      case "ko":
+        return `${duration2} 후 ${checks}`;
+      case "pl":
+        return `${checks} po ${duration2}`;
+      case "pt-BR":
+        return `${checks} após ${duration2}`;
+      case "ru":
+        return `${checks} через ${duration2}`;
+      case "vi":
+        return `${checks} sau ${duration2}`;
+      case "zh-Hans":
+        return `${checks}，历时 ${duration2}`;
+      case "zh-Hant":
+        return `${duration2}後${checks}`;
+      case "en-XA":
+        return `[${checks} áƒţéŕ ${duration2} ~~~]`;
+      case "ar-XB":
+        return `${checks}‮ after ‬${duration2}`;
+    }
+    return `${checks} after ${duration2}`;
+  }
+  function uiTaskFactsChecksFor(input2) {
+    const checks = input2.checks;
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${checks} منذ ${duration2}`;
+      case "cs":
+        return `${checks} už ${duration2}`;
+      case "de":
+        return `${checks} seit ${duration2}`;
+      case "es":
+        return `${checks} durante ${duration2}`;
+      case "fr":
+        return `${checks} depuis ${duration2}`;
+      case "ja":
+        return `${checks}（${duration2}経過）`;
+      case "ko":
+        return `${duration2}째 ${checks}`;
+      case "pl":
+        return `${checks} od ${duration2}`;
+      case "pt-BR":
+        return `${checks} há ${duration2}`;
+      case "ru":
+        return `${checks} уже ${duration2}`;
+      case "vi":
+        return `${checks} trong ${duration2}`;
+      case "zh-Hans":
+        return `${checks}，已持续 ${duration2}`;
+      case "zh-Hant":
+        return `${checks}，持續 ${duration2}`;
+      case "en-XA":
+        return `[${checks} ƒöŕ ${duration2} ~~]`;
+      case "ar-XB":
+        return `${checks}‮ for ‬${duration2}`;
+    }
+    return `${checks} for ${duration2}`;
+  }
+  function uiTaskFactsChecksIn(input2) {
+    const checks = input2.checks;
+    const duration2 = input2.duration;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${checks} خلال ${duration2}`;
+      case "cs":
+        return `${checks} za ${duration2}`;
+      case "de":
+        return `${checks} in ${duration2}`;
+      case "es":
+        return `${checks} en ${duration2}`;
+      case "fr":
+        return `${checks} en ${duration2}`;
+      case "ja":
+        return `${checks}（${duration2}）`;
+      case "ko":
+        return `${duration2} 만에 ${checks}`;
+      case "pl":
+        return `${checks} w ${duration2}`;
+      case "pt-BR":
+        return `${checks} em ${duration2}`;
+      case "ru":
+        return `${checks} за ${duration2}`;
+      case "vi":
+        return `${checks} trong ${duration2}`;
+      case "zh-Hans":
+        return `${checks}，用时 ${duration2}`;
+      case "zh-Hant":
+        return `${checks}，耗時 ${duration2}`;
+      case "en-XA":
+        return `[${checks} îñ ${duration2} ~~]`;
+      case "ar-XB":
+        return `${checks}‮ in ‬${duration2}`;
+    }
+    return `${checks} in ${duration2}`;
+  }
+  function uiTaskFactsChecksStarted(input2) {
+    const started = input2.started;
+    switch (currentLanguage()) {
+      case "ar":
+        return `البدء ${started}`;
+      case "cs":
+        return `Začátek ${started}`;
+      case "de":
+        return `Gestartet ${started}`;
+      case "es":
+        return `Inicio ${started}`;
+      case "fr":
+        return `Début ${started}`;
+      case "ja":
+        return `開始 ${started}`;
+      case "ko":
+        return `${started} 시작`;
+      case "pl":
+        return `Start ${started}`;
+      case "pt-BR":
+        return `Início ${started}`;
+      case "ru":
+        return `Начало ${started}`;
+      case "vi":
+        return `Bắt đầu ${started}`;
+      case "zh-Hans":
+        return `${started} 开始`;
+      case "zh-Hant":
+        return `${started} 開始`;
+      case "en-XA":
+        return `[Šţáŕţéð ${started} ~~~]`;
+      case "ar-XB":
+        return `‮Started ‬${started}`;
+    }
+    return `Started ${started}`;
+  }
   function uiTaskFactsDifficulty() {
     switch (currentLanguage()) {
       case "ar":
@@ -354597,6 +354816,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordLabelMore,
     recordLandsCare,
     recordLandsMerged,
+    recordLengthHoursMinutes,
+    recordLengthUnderMinute,
     recordLinkedFollowUp,
     recordLinkedRelated,
     recordLinkedReplaces,
@@ -359463,6 +359684,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiTaskFactsBrowser,
     uiTaskFactsBudget,
     uiTaskFactsChecks,
+    uiTaskFactsChecksAfter,
+    uiTaskFactsChecksFor,
+    uiTaskFactsChecksIn,
+    uiTaskFactsChecksStarted,
     uiTaskFactsDifficulty,
     uiTaskFactsFoldedDone,
     uiTaskFactsFoldedMore,
@@ -363535,6 +363760,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordLabelMore": [],
     "recordLandsCare": ["care"],
     "recordLandsMerged": [],
+    "recordLengthHoursMinutes": ["hours", "minutes"],
+    "recordLengthUnderMinute": [],
     "recordLinkedFollowUp": ["key", "title"],
     "recordLinkedRelated": ["key", "title"],
     "recordLinkedReplaces": ["key", "title"],
@@ -368401,6 +368628,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiTaskFactsBrowser": [],
     "uiTaskFactsBudget": ["spent"],
     "uiTaskFactsChecks": [],
+    "uiTaskFactsChecksAfter": ["checks", "duration"],
+    "uiTaskFactsChecksFor": ["checks", "duration"],
+    "uiTaskFactsChecksIn": ["checks", "duration"],
+    "uiTaskFactsChecksStarted": ["started"],
     "uiTaskFactsDifficulty": [],
     "uiTaskFactsFoldedDone": ["count"],
     "uiTaskFactsFoldedMore": ["count"],

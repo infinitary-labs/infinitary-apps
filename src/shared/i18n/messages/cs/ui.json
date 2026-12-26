@@ -124,6 +124,10 @@
   "uiTaskFactsBrowser": "Prohlížeč",
   "uiTaskFactsBudget": "Rozpočet: {spent}",
   "uiTaskFactsChecks": "Kontroly",
+  "uiTaskFactsChecksAfter": "{checks} po {duration}",
+  "uiTaskFactsChecksFor": "{checks} už {duration}",
+  "uiTaskFactsChecksIn": "{checks} za {duration}",
+  "uiTaskFactsChecksStarted": "Začátek {started}",
   "uiTaskFactsDifficulty": "Obtížnost",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

@@ -295,6 +295,8 @@
   "recordLabelMore": "Więcej",
   "recordLandsCare": "staranność: {care}",
   "recordLandsMerged": "scalone",
+  "recordLengthHoursMinutes": "{hours} godz. {minutes} min",
+  "recordLengthUnderMinute": "poniżej 1 min",
   "recordLinkedFollowUp": "dodano zadanie pochodne: „{title}” ({key})",
   "recordLinkedRelated": "powiązane z zadaniem „{title}” ({key})",
   "recordLinkedReplaces": "zastępuje zadanie „{title}” ({key})",

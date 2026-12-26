@@ -295,6 +295,8 @@
   "recordLabelMore": "Více",
   "recordLandsCare": "důkladnost: {care}",
   "recordLandsMerged": "sloučeno",
+  "recordLengthHoursMinutes": "{hours} h {minutes} min",
+  "recordLengthUnderMinute": "méně než 1 min",
   "recordLinkedFollowUp": "vytvořen navazující úkol: „{title}“ ({key})",
   "recordLinkedRelated": "souvisí s úkolem „{title}“ ({key})",
   "recordLinkedReplaces": "nahrazuje úkol „{title}“ ({key})",

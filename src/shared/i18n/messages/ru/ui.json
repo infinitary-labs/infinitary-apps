@@ -124,6 +124,10 @@
   "uiTaskFactsBrowser": "Браузер",
   "uiTaskFactsBudget": "Бюджет: {spent}",
   "uiTaskFactsChecks": "Проверки",
+  "uiTaskFactsChecksAfter": "{checks} через {duration}",
+  "uiTaskFactsChecksFor": "{checks} уже {duration}",
+  "uiTaskFactsChecksIn": "{checks} за {duration}",
+  "uiTaskFactsChecksStarted": "Начало {started}",
   "uiTaskFactsDifficulty": "Сложность",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

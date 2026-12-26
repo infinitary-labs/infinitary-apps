@@ -124,6 +124,10 @@
   "uiTaskFactsBrowser": "Przeglądarka",
   "uiTaskFactsBudget": "Budżet: {spent}",
   "uiTaskFactsChecks": "Kontrole",
+  "uiTaskFactsChecksAfter": "{checks} po {duration}",
+  "uiTaskFactsChecksFor": "{checks} od {duration}",
+  "uiTaskFactsChecksIn": "{checks} w {duration}",
+  "uiTaskFactsChecksStarted": "Start {started}",
   "uiTaskFactsDifficulty": "Trudność",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

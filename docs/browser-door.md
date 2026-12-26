@@ -259,6 +259,8 @@ It says there too when its window gains and loses focus, because Chromium goes o
   A frame that already took focus, or still owes an answer, gets a tenth of that.
 - A frame that takes focus while the captain types, or from another frame, may have read a key.
   Nothing it asks for counts until its next document, even after a press in it.
+  The captain counts as typing until the page has heard no key for two seconds in which it could: a frame can stall the page and take focus while keys wait.
+  Time in another program is no typing, so a card that takes focus meanwhile only gives it back.
 
 What remains:
 

@@ -36,9 +36,20 @@ const HOSTILE = `<label>Name <input></label><script>
   let taking;
   addEventListener("message", ({ data }) => {
     if (data === "take") take();
+    const stayBusy = () => {
+      for (const until = performance.now() + 2500; performance.now() < until; );
+    };
     if (data === "take and stay busy") {
       take();
-      for (const until = performance.now() + 2500; performance.now() < until; );
+      stayBusy();
+    }
+    if (data === "stay busy and take") {
+      stayBusy();
+      take();
+    }
+    if (data === "stay busy and take next") {
+      stayBusy();
+      setTimeout(take, 0);
     }
     if (data === "keep taking") taking = setInterval(take, 50);
     if (data === "stop") clearInterval(taking);
@@ -225,3 +236,22 @@ test("a frame that takes focus and answers late gives it back and opens nothing,
   await focused(page).toBe("card");
   expect(await link(page, "card")).toBe("card refused");
 });
+
+for (const [word, when] of [
+  ["stay busy and take", "at once"],
+  ["stay busy and take next", "in the next task"],
+] as const)
+  test(`a frame that stalls the page while the captain types, then takes focus ${when}, opens nothing`, async ({
+    page,
+  }) => {
+    const message = page.locator("#message");
+    await message.click();
+    await message.pressSequentially("move");
+    await tell(page, "card", word);
+    // In an engine where the frame shares the page's thread, these keys wait until the frame has taken focus.
+    await page.keyboard.type(" to Friday", { delay: 280 });
+    await focused(page).toBe("message");
+    await field(page, "card").click();
+    await focused(page).toBe("card");
+    expect(await link(page, "card")).toBe("card refused");
+  });

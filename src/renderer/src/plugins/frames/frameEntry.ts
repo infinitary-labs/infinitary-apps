@@ -20,6 +20,10 @@ import {
 
 /** A key this lately means the captain is typing: a script that takes focus now may have taken a word. */
 const TYPING_MS = 2_000;
+/** Far longer than any browser takes to name the frame focus moved to: by then, naming none means another program has it. */
+const AWAY_MS = 100;
+/** A timer this late means a frame's script stalled the page, and keys may be waiting. */
+const STALLED_MS = 100;
 
 /** The wall-clock time an event happened, which a busy page hears of later. */
 function timeOf(event: Event): number {
@@ -44,8 +48,22 @@ export function guardFrameEntry(): () => void {
   let holder: HTMLElement | null = null;
   let left: HTMLElement | null = null;
   let takenFrom: HTMLElement | null = null;
-  let typedAt = Number.NEGATIVE_INFINITY;
-  let leftPageAt = Number.NEGATIVE_INFINITY;
+  // Typing ends once the page was free to hear a key for TYPING_MS and heard none: while a frame's
+  // script stalls the page, the captain's keys wait for whatever it then gives focus to.
+  let typing = false;
+  let typingEnds: number | undefined;
+  const countTyping = () => {
+    typing = true;
+    window.clearTimeout(typingEnds);
+    const since = performance.now();
+    typingEnds = window.setTimeout(() => {
+      if (performance.now() - since > TYPING_MS + STALLED_MS) countTyping();
+      else typing = false;
+    }, TYPING_MS);
+  };
+  /** The captain was typing when focus left the page for a frame. */
+  let leftTyping = false;
+  let awaySettles: number | undefined;
   let asked: HTMLIFrameElement | null = null;
 
   const focused = () => {
@@ -65,7 +83,7 @@ export function guardFrameEntry(): () => void {
     const from = admittedFrame() ?? takenFrom;
     const mayHaveReadKeys =
       from instanceof HTMLIFrameElement ||
-      (from?.matches(TYPING_CONTROL_SELECTOR) === true && leftPageAt - typedAt < TYPING_MS);
+      (from?.matches(TYPING_CONTROL_SELECTOR) === true && leftTyping);
     const { soon, said } = askPresses(frame);
     // A Tab pressed in the frame focus came from may still be on its way too.
     const tabSaid =
@@ -104,12 +122,20 @@ export function guardFrameEntry(): () => void {
   };
   const focus = (event: FocusEvent) => {
     pageTookFocus(timeOf(event));
+    window.clearTimeout(awaySettles);
     takenFrom = null;
   };
   const blur = (event: FocusEvent) => {
     pageLostFocus(timeOf(event));
     takenFrom = left;
-    leftPageAt = event.timeStamp;
+    leftTyping = typing;
+    window.clearTimeout(awaySettles);
+    awaySettles = window.setTimeout(() => {
+      if (frameInFocus()) return;
+      window.clearTimeout(typingEnds);
+      typing = false;
+      leftTyping = false;
+    }, AWAY_MS);
     decide();
     // Firefox names the frame only once the page has heard this, and a busy frame says nothing yet.
     window.setTimeout(decide, 0);
@@ -118,7 +144,7 @@ export function guardFrameEntry(): () => void {
   const key = (event: KeyboardEvent) => {
     const tab = event.key === "Tab";
     notePageAct(timeOf(event), tab);
-    if (!tab) typedAt = event.timeStamp;
+    if (!tab) countTyping();
     else
       window.setTimeout(() => {
         if (event.defaultPrevented) tabStayed();
@@ -134,6 +160,8 @@ export function guardFrameEntry(): () => void {
   window.addEventListener("keydown", key, true);
   return () => {
     stopAdmitting();
+    window.clearTimeout(awaySettles);
+    window.clearTimeout(typingEnds);
     document.removeEventListener("focusin", focusin, true);
     document.removeEventListener("focusout", focusout, true);
     window.removeEventListener("focus", focus);

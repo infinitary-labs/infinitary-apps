@@ -4,7 +4,7 @@ import { SECRETS_WORDS } from "@shared/secrets";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { keyedService } from "../../../tests/helpers/keyedServices";
 import { decisionPlace } from "../decisions/decisionPlaceTestKit";
-import { home, PLACES, placeCases, SECRET, stopPlaces, VALUE } from "./givePlacesTestKit";
+import { home, OTHER, PLACES, placeCases, SECRET, stopPlaces, VALUE } from "./givePlacesTestKit";
 
 // Intent: INF-17634, from the captain's words "the app should NEVER rely on
 // the user to do manual steps like this ... the user should only need to grant
@@ -71,6 +71,22 @@ it("says what a new reporting connection sends, with the sign-in email", async (
   const body = read(h.card()?.body);
   expect(body).toContain("models, tokens and estimated cost, never prompts or replies");
   expect(body).toContain("Each record carries your Claude Code sign-in email");
+});
+
+// Intent: INF-17634's "Typing a key stays possible": a server signed in with a
+// typed app secret, kept in the form its requests send, takes a given one.
+it("replaces an MCP app's typed secret with a kept one, which its next renewal sends", async () => {
+  const h = home();
+  await h.f.put(OTHER);
+  const joined = await PLACES["mcp-app"]?.(h);
+  if (!joined?.typed || !joined.saved) throw new Error("No MCP app place.");
+  await joined.typed();
+  joined.takes(`invented-${OTHER}`);
+  await h.give(joined.saved, "over", OTHER);
+  await h.f.click(SECRET_GIVE_WORDS.allow, h.card());
+  await h.ended();
+  expect(h.heard[0]).toMatchObject({ state: "given", secret: OTHER });
+  expect(await joined.use()).toBe(true);
 });
 
 describe("naming where a key goes", () => {

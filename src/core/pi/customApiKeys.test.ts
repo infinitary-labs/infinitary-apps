@@ -236,7 +236,9 @@ describe("giving a kept secret to a saved custom API connection", () => {
   it("keeps the name the connection was given since it was saved", async () => {
     const { h, world, account, give } = await saved();
     world.vault.rename(account.id, "Team gateway");
+    const saves = vi.spyOn(world.vault, "customSave");
     await give();
+    expect(await saves.mock.results[0]?.value).toMatchObject({ label: "Team gateway" });
     expect(h.heard[0]).toMatchObject({ state: "given", connection: "Team gateway" });
     expect(world.vault.list().map(({ label }) => label)).toEqual(["Team gateway"]);
   });

@@ -101,6 +101,8 @@ export type Joined = {
   asked: { length: number };
   /** The address the key is sent to. */
   url: string;
+  /** Fills the field by typing `VALUE`, as its own form does. */
+  typed?: () => Promise<unknown>;
 };
 
 async function keyed(kind: Parameters<typeof keyedService>[0]) {
@@ -300,6 +302,15 @@ export const PLACES: Record<string, (h: GiveHome) => Promise<Joined>> = {
         const client = notes.clients.get(app.id);
         if (client) client.secret = secret;
       },
+      typed: () =>
+        integrations.add(
+          "mcp",
+          // i18n-exempt: a stand-in server's name, never shown to a person
+          { name: "Notes", runs: notes.url },
+          true,
+          undefined,
+          { clientId: app.id, clientSecret: VALUE },
+        ),
       use: async () => {
         const [server] = integrations.view().integrations;
         // i18n-exempt: a stand-in server's name, never shown to a person

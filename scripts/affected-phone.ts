@@ -79,6 +79,7 @@ const INPUTS = [
   "tests/helpers/phoneSentRows.ts",
   // The call part's stand-in voice and the live voice model its computer has picked.
   "tests/helpers/phoneCall.ts", "tests/helpers/liveVoiceHome.ts", "src/core/call/voiceStandIn.ts",
+  "tests/e2e/scenarios/callFinished.ts",
   // INF-2820 piece 2: the project-filter part's three projects.
   "tests/helpers/phoneProjectFilter.ts",
   // INF-7399: the new cards "N new" walks and the switch that refuses their sightings.

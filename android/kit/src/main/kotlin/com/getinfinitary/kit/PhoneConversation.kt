@@ -203,23 +203,32 @@ object PhoneConversation {
      * answered by voice stands under the bubble that asked for it, and those two rows are all the strip has room for.
      */
     fun strip(rounds: List<PhoneConversationRound>, turns: List<PhoneDrawnTurn>): List<PhoneShownRound> {
+        val strip = everyRow(rounds, turns)
+        val newest = strip.lastOrNull() ?: return emptyList()
+        val older = if (newest.press == null) strip.getOrNull(strip.size - roundsAtRest) else null
+        return listOfNotNull(newest, older?.copy(press = null))
+    }
+
+    /** Every row the strip could draw, oldest first (`everyRound`, `src/renderer/src/app/strip.ts`). */
+    private fun everyRow(rounds: List<PhoneConversationRound>, turns: List<PhoneDrawnTurn>): List<PhoneShownRound> {
         val strip = mutableListOf<PhoneShownRound>()
         for (round in shown(rounds, turns).asReversed()) {
             val act = round.parts.lastOrNull()?.takeIf { !it.sentAsMessage && it.spoken }
             val asked = if (act == null) -1 else strip.indexOfLast { one -> one.live?.turn?.presses.orEmpty().any { it in PhoneContract.voiceCardActs } }
             if (asked >= 0) strip[asked] = strip[asked].copy(press = act) else strip += round
         }
-        val newest = strip.lastOrNull() ?: return emptyList()
-        val older = if (newest.press == null) strip.getOrNull(strip.size - roundsAtRest) else null
-        return listOfNotNull(newest, older?.copy(press = null))
+        return strip
     }
 
     /**
      * The strip above a box at rest beside a card's pager, where the last turn waits for the box's focus
-     * (docs/android/reading-nearly-full-screen.md): a live call's newest exchange, and nothing else.
+     * (docs/android/reading-nearly-full-screen.md): a live call's newest exchange while no message is newer, which a
+     * card answered by hand since leaves standing (`newestTurn`, `src/renderer/src/app/strip.ts`).
      */
-    fun besideCard(strip: List<PhoneShownRound>, onCall: Boolean): List<PhoneShownRound> =
-        strip.take(1).filter { onCall && it.live != null }
+    fun besideCard(rounds: List<PhoneConversationRound>, turns: List<PhoneDrawnTurn>, onCall: Boolean): List<PhoneShownRound> {
+        val newest = everyRow(rounds, turns).lastOrNull { it.isTurn || it.parts.lastOrNull()?.kind == PhoneConversationRound.Kind.message }
+        return listOfNotNull(newest?.takeIf { onCall && it.live != null })
+    }
 
     /**
      * What the reading clock waits on before the older round may dissolve: a call's turn once it closed with nothing under

@@ -100,7 +100,7 @@ struct MessageComposer: View {
             // INF-589 item 17: on its side an iPhone gives the card this height; the last turn returns upright.
             // Beside a card's pager the last turn waits for focus, but a live call's newest exchange stays, as the call holds the row.
             if !compact, !messageContext.replyTucked {
-                let strip = besideRest ? PhoneConversation.besideCard(session.strip, onCall: session.call.on) : session.strip
+                let strip = besideRest ? session.stripBesideCard : session.strip
                 if !strip.isEmpty { lastTurn(strip) }
             }
             // The Mac's mark on a recalled draft: an Edit put the newest message's words back, and the next send replaces
@@ -450,6 +450,11 @@ struct MessageComposer: View {
                 .background(PhoneTheme.text.opacity(0.1), in: shape).background(PhoneTheme.background, in: shape)
                 .contentShape(shape)
                 .onTapGesture(perform: open).accessibilityIdentifier("\(id)-you")
+                .contextMenu {
+                    if let round = shown.round, let ask = revertible, ask == round.askId, id == "last-turn" {
+                        takeBackMoves(shown.parts.last ?? round, ask: ask)
+                    }
+                }
         } else if let round = shown.round {
             bubble(round, id: id, newest: shown.parts.last, open: open)
         }
@@ -471,22 +476,25 @@ struct MessageComposer: View {
             .background(PhoneTheme.background, in: shape)
             .contentShape(shape)
         if round.card == nil, let ask = revertible, ask == round.askId, id == "last-turn" {
-            // Plan part 3: a long press on the newest message offers Revert and Edit.
             words.onTapGesture(perform: open).accessibilityIdentifier("\(id)-you")
-                .contextMenu {
-                    Button { Task { await session.takeBack(ask: ask) } } label: {
-                        Label(PhoneMessages.shellLastTurnRevert(), systemImage: "arrow.uturn.backward")
-                    }.accessibilityIdentifier("last-turn-menu-revert")
-                    Button { edit(newest ?? round, ask: ask) } label: {
-                        Label(PhoneMessages.phoneComposerEditLast(), systemImage: "pencil")
-                    }.accessibilityIdentifier("last-turn-menu-edit")
-                }
+                .contextMenu { takeBackMoves(newest ?? round, ask: ask) }
         } else if round.card == nil {
             words.onTapGesture(perform: open).accessibilityIdentifier("\(id)-you")
         } else {
             Button(action: open) { words }.buttonStyle(.plain)
                 .accessibilityHint(PhoneMessages.phoneComposerConversationHint()).accessibilityIdentifier("\(id)-you")
         }
+    }
+
+    /// Plan part 3: a long press on the newest message, a live call's bubble included, offers Revert and Edit.
+    @ViewBuilder
+    private func takeBackMoves(_ message: PhoneConversationRound, ask: String) -> some View {
+        Button { Task { await session.takeBack(ask: ask) } } label: {
+            Label(PhoneMessages.shellLastTurnRevert(), systemImage: "arrow.uturn.backward")
+        }.accessibilityIdentifier("last-turn-menu-revert")
+        Button { edit(message, ask: ask) } label: {
+            Label(PhoneMessages.phoneComposerEditLast(), systemImage: "pencil")
+        }.accessibilityIdentifier("last-turn-menu-edit")
     }
 
     /// A card round's one row, drawn as the Mac's (INF-8555's plan): the card mark and title beside the bubble at the

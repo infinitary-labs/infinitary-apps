@@ -59,6 +59,7 @@ extension PhoneJourney {
         try await callEndsItself()
         try await callFromKeys()
         try await callFromAnEmptyHome()
+        try await callInArabicAtTwiceTheTextSize()
         try await callWithoutTheMicrophone()
         try await callNotOffered()
     }
@@ -334,6 +335,28 @@ extension PhoneJourney {
         try await callReads("The voice is closed") { $0.opened == 6 && $0.closed == 6 }
     }
 
+    /// The same plan's line in a language read from the right and at iOS's Larger Text, whose body is 33 points against
+    /// the usual 17: the words' newest end stays in sight at the left, over a start that fades at the right.
+    private func callInArabicAtTwiceTheTextSize() async throws {
+        try await relaunch(["-AppleLanguages", "(ar)", "-AppleLocale", "ar",
+                            "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
+        XCTAssertTrue(callStart.waitForPresence(timeout: 30), app.debugDescription)
+        tapOnPhone(callStart)
+        callIsOn()
+        let long = "وهل هناك أي شيء عن الميناء أو الإصدار أو التذييل يجب أن أنظر إليه قبل الغداء اليوم؟"
+        try await callWrites(long, item: "turn-1")
+        callYou(long)
+        try await appearances("call-turn-arabic-large-arriving", showing: app.buttons["call-end"])
+        try await callWrites(long, item: "turn-1", settled: true)
+        // Words no request took settle once their call ends.
+        tapOnPhone(app.buttons["call-end"])
+        callIsOver()
+        callYou(long)
+        picture("call-turn-arabic-large-settled")
+        try await callReads("The voice is closed") { $0.opened == 7 && $0.closed == 7 }
+        try await relaunch(englishPhone)
+    }
+
     /// A phone that keeps its microphone shut opens no call.
     private func callWithoutTheMicrophone() async throws {
         app.terminate()
@@ -346,7 +369,7 @@ extension PhoneJourney {
         XCTAssertEqual(app.buttons["call-problem-action"].label, "Open Settings")
         picture("call-no-microphone")
         let state = try await callState()
-        XCTAssertEqual(state.opened, 6, "No call reached the voice")
+        XCTAssertEqual(state.opened, 7, "No call reached the voice")
     }
 
     /// Send turning on for words in the box shows the phone takes changes by now, so Call is not missing only because the

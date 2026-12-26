@@ -248,8 +248,9 @@ fun MessageBox(
     val turns by session.call.turns.collectAsState()
     val turnsLeaving by session.call.turnsLeaving.collectAsState()
     // The message still on its way is the newest round until the computer names it.
-    val strip = remember(rounds, turns, sending) {
-        PhoneConversation.strip(listOfNotNull(sending?.let { PhoneConversationRound.held(PhoneLastRound(it, null), "sending") }) + rounds, turns)
+    val strip = remember(rounds, turns, sending, besideRest, onCall.on) {
+        val held = listOfNotNull(sending?.let { PhoneConversationRound.held(PhoneLastRound(it, null), "sending") }) + rounds
+        if (besideRest) PhoneConversation.besideCard(held, turns, onCall = onCall.on) else PhoneConversation.strip(held, turns)
     }
     val newest = if (sending == null) rounds.firstOrNull() else null
     var tick by remember { mutableIntStateOf(0) }
@@ -365,9 +366,8 @@ fun MessageBox(
     ) {
         // Beside a card's pager the last turn waits for focus, but a live call's newest exchange stays, as the call holds the row.
         if (!onItsSide) {
-            val shown = if (besideRest) PhoneConversation.besideCard(strip, onCall = onCall.on) else strip
             LastRounds(
-                shown, session.call, turnsLeaving, sending != null, busy, cardUp || onTop, openConversation, revertible,
+                strip, session.call, turnsLeaving, sending != null, busy, cardUp || onTop, openConversation, revertible,
                 revert = { ask -> session.launch { takeBack(ask) } }, edit = ::edit, report = { reportingReply = true },
             )
         }

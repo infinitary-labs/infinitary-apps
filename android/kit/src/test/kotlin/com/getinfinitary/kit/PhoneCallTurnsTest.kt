@@ -138,16 +138,22 @@ class PhoneCallTurnsTest {
     }
 
     // The captain's full-screen cards (docs/android/reading-nearly-full-screen.md): beside a card the last turn waits for the
-    // box's focus, and only the exchange of a call that is on stays.
+    // box's focus, and only the exchange of a call that is on stays, a card answered by hand since or not.
     @Test fun besideACardOnlyALiveCallsExchangeStays() {
-        val typed = PhoneConversationRound.read(PhoneJson.parse("""{"id":"t","at":100,"kind":"message","you":"Start the footer fix","reply":null}"""))
+        fun typed(id: String, at: Int) = PhoneConversationRound.read(PhoneJson.parse("""{"id":"$id","at":$at,"kind":"message","you":"Start the footer fix","reply":null}"""))
+        val pressed = PhoneConversationRound.read(PhoneJson.parse(
+            """{"id":"p","at":300,"kind":"choice","label":"Merge","card":{"id":"card","title":"Merge the footer fix?","presentation":"decision","taskKey":null,"open":true}}""",
+        ))
         val live = PhoneDrawnTurn(PhoneCallTurn("c.1", words = listOf(PhoneCallTurn.Word("1", "Show me the next", settled = false, sent = false))),
             after = 200.0, openedAt = 200.0, heard = true)
-        val strip = PhoneConversation.strip(listOf(typed), listOf(live))
-        assertEquals(listOf("call:c.1", "t"), strip.map { it.id })
-        assertEquals(listOf("call:c.1"), PhoneConversation.besideCard(strip, onCall = true).map { it.id })
-        assertEquals(emptyList<PhoneShownRound>(), PhoneConversation.besideCard(strip, onCall = false))
-        assertEquals(emptyList<PhoneShownRound>(), PhoneConversation.besideCard(PhoneConversation.strip(listOf(typed), emptyList()), onCall = true))
+        fun beside(rounds: List<PhoneConversationRound>, turns: List<PhoneDrawnTurn>, onCall: Boolean = true) =
+            PhoneConversation.besideCard(rounds, turns, onCall).map { it.id }
+        val before = typed("t", 100)
+        assertEquals(listOf("call:c.1"), beside(listOf(before), listOf(live)))
+        assertEquals(listOf("call:c.1"), beside(listOf(pressed, before), listOf(live)))
+        assertEquals(emptyList<String>(), beside(listOf(typed("n", 400), pressed, before), listOf(live)))
+        assertEquals(emptyList<String>(), beside(listOf(before), listOf(live), onCall = false))
+        assertEquals(emptyList<String>(), beside(listOf(before), emptyList()))
     }
 
     // Rule 10: "Screen readers hear a turn's words once, when they settle."

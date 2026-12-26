@@ -22,7 +22,7 @@ It exits 1 when a rule is still broken, naming it, or when it changed a file, na
 
 ## Which phone generators run
 
-Each of the six phone generators has the paths it reads in `scripts/check-quick.ts`.
+Each of the seven phone generators has the paths it reads in `scripts/check-quick.ts`.
 The card generator is the slowest,
 so it runs on the files its hosts are built from,
 as it records them in `scripts/phone-card-modules.generated.json`,

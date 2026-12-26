@@ -677,6 +677,9 @@ import Observation
     /// The strip's rounds, newest first, each turn of a call as one (docs/live-voice/the-words.md).
     public var strip: [PhoneShownRound] { PhoneConversation.strip(stripRounds, turns: call.turns) }
 
+    /// The strip above a message box at rest beside a card.
+    public var stripBesideCard: [PhoneShownRound] { PhoneConversation.besideCard(stripRounds, turns: call.turns, onCall: call.on) }
+
     /// The newest moment the record holds, as far as this phone knows: what a turn that opens now stands after.
     private var recordedUntil: Double {
         ([lastTurn?.sentAt, lastTurn?.previous?.sentAt].compactMap(\.self) + (stripPage ?? []).map(\.at)).max() ?? 0

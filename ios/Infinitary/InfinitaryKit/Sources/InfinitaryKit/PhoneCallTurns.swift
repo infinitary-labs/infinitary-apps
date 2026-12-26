@@ -413,6 +413,15 @@ extension PhoneConversation {
     /// The strip's rounds, newest first (`shownStrip`, `src/renderer/src/app/strip.ts`): the last two at rest. A card
     /// answered by voice stands under the bubble that asked for it, and those two rows are all the strip has room for.
     public static func strip(_ rounds: [PhoneConversationRound], turns: [PhoneDrawnTurn]) -> [PhoneShownRound] {
+        let strip = everyRow(rounds, turns: turns)
+        guard let newest = strip.last else { return [] }
+        var older = newest.press == nil ? strip.dropLast().last : nil
+        older?.press = nil
+        return [newest] + (older.map { [$0] } ?? [])
+    }
+
+    /// Every row the strip could draw, oldest first (`everyRound`, `src/renderer/src/app/strip.ts`).
+    private static func everyRow(_ rounds: [PhoneConversationRound], turns: [PhoneDrawnTurn]) -> [PhoneShownRound] {
         var strip: [PhoneShownRound] = []
         for round in shown(rounds, turns: turns).reversed() {
             if let act = round.parts.last, !act.sentAsMessage, act.spoken,
@@ -420,16 +429,16 @@ extension PhoneConversation {
                 strip[asked].press = act
             } else { strip.append(round) }
         }
-        guard let newest = strip.last else { return [] }
-        var older = newest.press == nil ? strip.dropLast().last : nil
-        older?.press = nil
-        return [newest] + (older.map { [$0] } ?? [])
+        return strip
     }
 
     /// The strip above a box at rest beside a card's pager, where the last turn waits for the box's focus (docs/ios.md,
-    /// "Reading a card nearly full screen"): a live call's newest exchange, and nothing else.
-    public static func besideCard(_ strip: [PhoneShownRound], onCall: Bool) -> [PhoneShownRound] {
-        onCall && strip.first?.live != nil ? Array(strip.prefix(1)) : []
+    /// "Reading a card nearly full screen"): a live call's newest exchange while no message is newer, which a card
+    /// answered by hand since leaves standing (`newestTurn`, `src/renderer/src/app/strip.ts`).
+    public static func besideCard(_ rounds: [PhoneConversationRound], turns: [PhoneDrawnTurn], onCall: Bool) -> [PhoneShownRound] {
+        guard onCall, let newest = everyRow(rounds, turns: turns).last(where: { $0.isTurn || $0.parts.last?.kind == .message }),
+              newest.live != nil else { return [] }
+        return [newest]
     }
 
     /// What the reading clock waits on before the older round may dissolve (`fadeKey`): a call's turn once it closed with

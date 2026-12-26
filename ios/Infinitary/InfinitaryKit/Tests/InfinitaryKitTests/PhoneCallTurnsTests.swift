@@ -152,17 +152,25 @@ import Testing
     }
 
     // The captain's full-screen cards (docs/ios.md, "Reading a card nearly full screen"): beside a card the last turn waits
-    // for the box's focus, and only the exchange of a call that is on stays.
+    // for the box's focus, and only the exchange of a call that is on stays, a card answered by hand since or not.
     @Test func besideACardOnlyALiveCallsExchangeStays() throws {
-        let typed = try JSONDecoder().decode(PhoneConversationRound.self, from: Data(#"{"id":"t","at":100,"kind":"message","you":"Start the footer fix","reply":null}"#.utf8))
+        func typed(_ id: String, at: Int) throws -> PhoneConversationRound {
+            try JSONDecoder().decode(PhoneConversationRound.self, from: Data(#"{"id":"\#(id)","at":\#(at),"kind":"message","you":"Start the footer fix","reply":null}"#.utf8))
+        }
+        let pressed = try JSONDecoder().decode(PhoneConversationRound.self, from: Data(
+            #"{"id":"p","at":300,"kind":"choice","label":"Merge","card":{"id":"card","title":"Merge the footer fix?","presentation":"decision","taskKey":null,"open":true}}"#.utf8))
         var turn = PhoneCallTurn(key: "c.1")
         turn.words = [.init(id: "1", text: "Show me the next", settled: false, sent: false)]
         let live = PhoneDrawnTurn(turn: turn, after: 200, openedAt: .now, heard: true, said: "")
-        let strip = PhoneConversation.strip([typed], turns: [live])
-        #expect(strip.map(\.id) == ["call:c.1", "t"])
-        #expect(PhoneConversation.besideCard(strip, onCall: true).map(\.id) == ["call:c.1"])
-        #expect(PhoneConversation.besideCard(strip, onCall: false).isEmpty)
-        #expect(PhoneConversation.besideCard(PhoneConversation.strip([typed], turns: []), onCall: true).isEmpty)
+        func beside(_ rounds: [PhoneConversationRound], _ turns: [PhoneDrawnTurn], onCall: Bool = true) -> [String] {
+            PhoneConversation.besideCard(rounds, turns: turns, onCall: onCall).map(\.id)
+        }
+        let before = try typed("t", at: 100)
+        #expect(beside([before], [live]) == ["call:c.1"])
+        #expect(beside([pressed, before], [live]) == ["call:c.1"])
+        #expect(try beside([typed("n", at: 400), pressed, before], [live]) == [])
+        #expect(beside([before], [live], onCall: false) == [])
+        #expect(beside([before], []) == [])
     }
 
     // Rule 10: "Screen readers hear a turn's words once, when they settle."

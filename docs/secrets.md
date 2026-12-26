@@ -747,6 +747,42 @@ behind the contract change `secret-gives-elsewhere`;
 with an older home the command says a give is not offered from there and asks nothing.
 `give.rule.test.ts` checks that a secret reaches only the connection and variable on the card whose Allow was pressed.
 
+### The other places a key goes
+
+Nine more places take a key: a web search service, a decision model, the live voice, the reporting connection's headers, the Discord bot, the Google client, an app of the person's own at a web MCP server, a code host, and a custom API's key and secret headers.
+Each still takes one typed in Settings.
+The same command and tool hand a kept secret to any of them, with `--to '{"place":"<place>", ...}'` in place of a connection and its variable (INF-17634):
+`name` says which one, `field` which of its keys, and `with` the settings the key needs beside it, none of them secret.
+
+`KeyPlaces` (`src/core/secrets/keyPlaces.ts`) holds the one list, and each service registers its own `KeyPlace` beside its broker with `registerPlace`; an integration declares a `keyField` on its binding instead.
+A place says what it takes, in words a refusal repeats to the asker, and finds the target: its name in Settings, the key's name there, each address the key is sent to, whether the press adds it or replaces a key, and the settings saved with it.
+`SecretGives` asks, draws the card, confirms, copies and refuses the same way for every place, so a new key field joins with a place of its own and no new card.
+
+| Place | `name`, `field` and `with` | Tried with |
+| --- | --- | --- |
+| `web-search` | `name`: the service | one search |
+| `decision-model` | `name`: the model | one test question |
+| `live-voice` | none | Google's list of live models |
+| `usage-report` | `field`: the header; `with.address`, `format` and `protocol` add the connection | one empty report |
+| `discord` | `name`: a bot whose token changes, or none to add one | the bot's own facts, as Connect reads them |
+| `google-client` | `with.client`: the client ID; `name`: an account whose client changes, or none for the next one | a code trade Google refuses for its code, never its client |
+| `mcp-app` | `name`: a saved server, or `with.address`; `with.client`: the app's client ID | the same code trade at the server's token address |
+| `code-host` | `with.address` and `kind`; `name`: the account whose key it replaces | the host's own answer to who holds the key |
+| `custom-api` | `name`: a saved connection, or `with.address`, `protocol`, `models` and `label`; `field`: a secret header | the check of every model that Save runs |
+
+The card names the secret, what gets it, the key's name there, every address it is sent to and the reason, and says the place keeps it and uses it with no further question.
+Allow tries the key with the service first.
+A service that refuses it, or cannot be reached, leaves the place as it was with no copy kept, and the give answers `failed`.
+One that takes it gets a hidden copy marked with its own `consumer`, which only that service's broker opens, and its uses ask nothing, as a typed key's do ("App services").
+While the card waits, a place that changed ends the give with nothing given: `at()` says what the target is, and a different answer means the card no longer tells the truth.
+Replace on the kept secret writes the new value into these copies too, and `replaced` lets a place forget a value it holds in memory; Forget names each place that keeps a copy.
+Typing another key there, or removing the service, forgets the copy.
+
+The browser sign-in at Google and at an MCP server stays the person's own: the give keeps the client's secret, and their next sign-in there uses it with nothing typed.
+github.com takes no key, since it signs in with a code.
+A computer that runs work asks behind the contract change `secret-give-places`, as a give to a connection does behind `secret-gives-elsewhere`; the place is always one of the first mate's computer's own.
+`give.places.rule.test.ts` checks, for every order of two gives among two secrets and four key fields, that a value arrives only where the card whose Allow was pressed says.
+
 ### Saved decisions
 
 The approval card's answers are Only this time, Allow for this task (for a task's ask), Always allow (Allow for 10 minutes for an eligible read instead) and Not now, drawn as Not now, the lasting allow, Allow for this task, then Only this time, so the refusal stands apart from the allows.

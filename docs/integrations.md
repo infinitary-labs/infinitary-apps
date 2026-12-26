@@ -512,6 +512,10 @@ Its sign-in page and token address may be on different hosts, as X's, Box's and 
 That sign-in registers nothing; its loopback listens at port 47613 on 127.0.0.1 and ::1, since services differ on which `localhost` they send the browser to, and a port another program holds is refused before the browser opens, naming the port.
 The secret goes to the sign-in the way the server's documents offer: in the form when they offer `client_secret_post` and not `client_secret_basic`, otherwise as Basic; the code is still tied by PKCE, so an app the sign-in lets go without a secret signs in with its ID alone, while Slack's sign-in refuses a code trade without the app's secret.
 The secret is kept as the "<name> sign-in app" entry, and `mcp-sign-in-apps.json`, 0600 beside `mcp-sign-ins.json`, names the servers that signed in with an own app, so `mcp-sign-ins.json` keeps its shape.
+An app's secret already kept in Secrets is given with one Allow and its client ID, to a saved server or to an address not added yet (`docs/secrets.md`, "The other places a key goes").
+It waits in `mcp-given-apps.json`, 0600 beside `mcp-sign-ins.json` (`McpGivenApps`), and the next sign-in to that server uses it with nothing typed and then owns it; one no sign-in used for 30 days, or whose server is gone, is forgotten.
+Given for the app a server is signed in with, it takes that secret's place at once, with no sign-in again.
+Its copy holds the secret as it was kept, so Replace can write a new one into it, and `mcp-sign-in-raw-keys.json` marks such a sign-in; the broker encodes it for a Basic header at each trade.
 Sign in again uses the same app: its code is traded for keys through the `mcp-sign-in` broker's `exchange`, which adds the kept secret inside Secrets with no card and sends only a code trade's own fields, back to the fixed return address, and only to the token address saved with the sign-in it replaces, refusing one the server's documents name in its place; the new sign-in shares the secret's entry with the one it replaces, which is forgotten only once nothing names it.
 A second row at the same address may sign in with the app another row keeps: `app` names that row as `{ keptFrom }` (the `x-integration` change), and the binding refuses it unless that row's sign-in used an app of the person's own at the same address; the new sign-in then runs as Sign in again does, sharing the app's secret entry.
 Who a sign-in is, when the service names it (X's @handle), is kept in `mcp-sign-in-accounts.json`, 0600 beside `mcp-sign-ins.json`, so the sign-ins file keeps its shape for older builds.
@@ -629,6 +633,7 @@ Settings offers the Discord chip beside Slack's and X's while the home lists Dis
 2. On the application's Bot page, turn on Message Content Intent and turn Public Bot off.
 3. Press Reset Token and paste the token; it goes only to the home, which keeps it in Secrets as "<bot name> bot token", leaving out a final "bot" the name already has, and never answers it back (`inf:integrations:discord`).
 4. Connect checks the token with `GET /users/@me` and `GET /applications/@me`, which answer the bot's name, the application's id and its owner, and `GET /users/@me/guilds` for its servers; Discord refusing the token adds nothing and says so.
+   A token already kept in Secrets is given with one Allow instead of steps 3 and 4 (`docs/secrets.md`, "The other places a key goes").
 5. The setup then offers Add to a server, the invite link `https://discord.com/oauth2/authorize?client_id=<application>&scope=bot&permissions=309237763136`, saying that adding a bot needs the Manage Server permission there, and Check now, which lists the servers it is in.
 
 The invite asks for eight permissions alone (`DISCORD_PERMISSION_BITS`): View Channels, Read Message History, Send Messages, Send Messages in Threads, Create Public Threads, Add Reactions, Embed Links and Attach Files.
@@ -778,6 +783,7 @@ When a call that changed or sent something finished before Google asked, such as
 Not now, which sends nothing, is offered only on a question with no Don't allow, since Google ends the call the same way for both.
 A pick that is not one of Google's choices, or any choice but once, is refused, and no other ask joins that card.
 The person's own client is its id and the Secrets reference of its secret in `userData/integrations/google-client.json`, 0600 (`GoogleClientStore`), and its secret a second hidden Secrets entry labelled Google client; the binding's `keepClient` is the one writer of both.
+A client's secret already kept in Secrets is given with one Allow and the client's id (`docs/secrets.md`, "The other places a key goes"), and the person then signs in as after the setup.
 Without a kept client, the Google chip in Settings → Integrations opens the setup in place of the sign-in (`GoogleClientSetup.tsx`).
 Its first step opens Google's page for a Desktop app client in Personal mode (`GOOGLE_CLIENT_SETUP_PAGE`); its second takes the client file Google gives for it, dropped, chosen or pasted into a masked field, and hands it whole to the home through `inf:integrations:client`.
 The first step lists the three things to do on that page, which Google fills in from the link: type any name, tick Google's user data policy box, and press Continue, then Download JSON; it ends "Leave everything else as it is."

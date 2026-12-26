@@ -23,7 +23,7 @@ Built-in providers and the person's `models.json`/auth configuration are not rep
 
 A named connection receives an app-generated `fm-custom-<16 hex>` provider identity and its own account.
 Model names and addresses are data, never paths.
-The account owner writes one unencrypted private `custom-auth.json` under 0700 account directories with mode 0600.
+The account owner writes one unencrypted private `custom-auth.json` under 0700 account directories with mode 0600; a value given from Secrets is not in it ("A key from Secrets").
 Pi receives only an in-memory availability marker, never the key, ambient credentials or connection-owned auth/model files.
 The provider-name pattern is reserved for app-owned connections.
 
@@ -425,7 +425,7 @@ The connection sends them on every request it makes - the model list, all check 
 - Names the transport sets or that change how a request travels or is read are refused: `Host`, `Content-Length`, `Content-Type`, `Content-Encoding`, `Accept`, `Accept-Encoding`, `Connection`, `Keep-Alive`, `Transfer-Encoding`, `TE`, `Trailer`, `Upgrade`, `Expect` and any `Proxy-` name.
   `Authorization` belongs to the key, so a header may set it only on a connection that sends no key.
 - Headers may stand in for the key: like any connection, one with headers may use no key, and its `Authorization` header then carries the credential.
-- Values are stored beside the key in the account's private `custom-auth.json`.
+- Values typed in the form are stored beside the key in the account's private `custom-auth.json`; one given from Secrets is only named there.
   A view returns every header's name and visibility, and only a visible header's value; a secret value never returns to the window.
   A same-address edit that leaves a secret value empty keeps the value saved under that name; a changed address never inherits one.
 - A secret value joins the key in the transport's echo check, so a reply or model list that repeats it is refused.
@@ -434,6 +434,19 @@ The connection sends them on every request it makes - the model list, all check 
 - The proof binds each header's name, visibility and visible value, and a secret value through the opaque credential revision, never a hash of it.
   A connection without headers keeps the fingerprint it had before headers existed.
   Any header change is a new draft, so the models are checked again before use.
+
+## A key from Secrets
+
+A secret kept in Secrets can be the connection's key or a secret header's value, given with one Allow and nothing typed (`docs/secrets.md`, "The other places a key goes"; `customApiKeys.ts`).
+The give names a saved connection, or adds one by its address, protocol, models and name; plain `http` is taken only for an address on this computer, since sending a key over it elsewhere is the person's own approval in the form.
+It runs the check Save runs, with every model of the connection, and saves only when each passes.
+A connection whose key comes from a token command, or that waits to be approved again, takes none, and one that follows another computer's settings takes no new header.
+
+The value is a hidden Secrets entry of the `custom-api` consumer, which `custom-auth.json` names under `kept` and never holds.
+The `custom-api` broker reads it into the account owner's memory when the connection is first used, with no question, and it is sent as a typed one is.
+Replace on the kept secret drops the value in memory, so the next request reads the new one; removing the connection, or typing another value in the form, forgets the entry.
+A key typed in the form stays in `custom-auth.json`.
+On a computer that runs work, a key is typed in Settings.
 
 ## Protocol and storage profile
 

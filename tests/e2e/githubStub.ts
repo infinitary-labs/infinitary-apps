@@ -1633,12 +1633,6 @@ export async function startGitHubStub(
   };
 }
 
-/**
- * A workflow run's status from its check runs, as GitHub reads one: finished
- * once every check run is, in progress once a machine runs one, and otherwise
- * what its check runs say - `pending` for a run a concurrency group holds,
- * `queued` for one waiting for a machine.
- */
 /** Whether a GraphQL request only asks: its operation is a query, named or not. Anything unread counts as a write. */
 function isGraphqlRead(body: string): boolean {
   try {
@@ -1651,6 +1645,12 @@ function isGraphqlRead(body: string): boolean {
   }
 }
 
+/**
+ * A workflow run's status from its check runs, as GitHub reads one: finished
+ * once every check run is, in progress once a machine runs one, and otherwise
+ * what its check runs say - `pending` for a run a concurrency group holds,
+ * `queued` for one waiting for a machine.
+ */
 function runStatus(checks: readonly StubCheckRun[]): string {
   if (checks.every((check) => check.status === "completed")) return "completed";
   if (checks.some((check) => check.status === "in_progress")) return "in_progress";

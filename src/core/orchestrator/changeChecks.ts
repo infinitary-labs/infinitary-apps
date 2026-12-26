@@ -70,7 +70,7 @@ import { closingApprovalOn } from "./mergeAuthorization";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
 import { approvalOwner, type MergeIssuer } from "./mergeIssuerWords";
 import { ProjectRuns } from "./projectRuns";
-import { publicationRepo } from "./publicationRepo";
+import { publicationPlace } from "./publicationRepo";
 import { told as toldOfComments } from "./pullComments";
 import { observePullReview } from "./pullReviews";
 import { ReadingTurns } from "./readingTurns";
@@ -197,10 +197,7 @@ export class ChangeChecks {
     const located = this.context.locate(taskId);
     if ("said" in located) return undefined;
     const { record, repo, dir, forge } = located;
-    // Tasks of one contribution project publish to its fork or to the project
-    // it came from, so the project alone does not say which one is read.
-    const project = repo ? `${repo.id} ${publicationRepo(record, repo).origin ?? ""}` : dir;
-    return { project, forge };
+    return { project: repo ? publicationPlace(record, repo) : dir, forge };
   }
 
   /** `CheckWatcherHost.othersRunning`, shared by the check watch and the run watch. */

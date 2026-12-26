@@ -1,4 +1,4 @@
-import type { PlacedSpec } from "@shared/work";
+import { type PlacedSpec, placedEventRecordSchema } from "@shared/work";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { scriptedClaudeWorld } from "../../../tests/helpers/scriptedClaudeContract";
@@ -36,6 +36,33 @@ describe("a conversation held on a computer that runs work", () => {
       callId: "job:job1",
       request: { task: TASK, exit: { jobId: "job1", exitCode: 0, tail: "passed" } },
     });
+  });
+
+  // Intent: issue #2721 and the remote self-waking review finding - a Pi
+  // wait_for watcher on a computer that runs work reaches the home marked
+  // self-waking, so the home skips the INF-1244 check-back ask.
+  it("tells the home a Pi wait_for watcher is self-waking", async () => {
+    const oldest = {
+      jobId: "wait-1",
+      command: "wait_for --file ready --timeout 30",
+      selfWaking: true,
+    };
+    const at = await placed({
+      runningJobCount: () => 1,
+      oldestRunningJob: () => oldest,
+    });
+    await at.open();
+    at.host().jobsChanged();
+    const job = { id: oldest.jobId, command: oldest.command, selfWaking: true };
+    await expect
+      .poll(() =>
+        at.home.events.flatMap(({ event: { type, ...said } }) =>
+          type === "background_work_changed" ? [said] : [],
+        ),
+      )
+      .toEqual([{ count: 1, job }]);
+    const record = at.home.events.find(({ event }) => event.type === "background_work_changed");
+    expect(record && placedEventRecordSchema.parse(record).event).toMatchObject({ job });
   });
 
   // INF-11899 part H: a crewmate's stop of its own job reaches the home as

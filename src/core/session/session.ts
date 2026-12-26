@@ -443,7 +443,12 @@ export type SessionSpec = {
 export type ClientBackgroundTask = { id: string; description: string };
 
 /** A running background job out of the host's sight, as its runner names it (`background_work_changed`). */
-export type BackgroundJobName = { id: string; command: string };
+export type BackgroundJobName = {
+  id: string;
+  command: string;
+  /** It ends by itself when its event happens (`wait_for`), not after a check-back. */
+  selfWaking?: boolean;
+};
 
 /**
  * What a session tells its owner. Only the `FmEvent`s are ever broadcast;

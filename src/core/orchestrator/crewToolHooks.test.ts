@@ -13,6 +13,7 @@ import { fixedHoldWords } from "@shared/holds";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
 import {
+  endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   fakeQueuedSteerCrewmate,
@@ -192,6 +193,30 @@ describe("the sign-in where a project lives", () => {
     } finally {
       line.dispose();
     }
+  });
+
+  // Intent: issue #2721 and the remote self-waking review finding - a
+  // wait_for watcher reported by a computer that runs work is self-waking,
+  // so ending a turn while it runs asks for no check-back.
+  it("does not ask a remote Pi crewmate for a check-back while its wait_for watcher runs", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Wait for the build",
+      intent: intentOf("wait for the build to pass"),
+    });
+    await tick();
+    crewmate.emit({
+      type: "background_work_changed",
+      count: 1,
+      job: { id: "wait-1", command: "wait_for --file ready --timeout 30", selfWaking: true },
+    });
+    await tick();
+    await endTurn(crewmate, taskId, "The watcher is running.");
+    const checkBackAsks = crewmate.promptCalls.filter((prompt) =>
+      prompt.includes("Report again with check_back"),
+    );
+    expect(checkBackAsks).toHaveLength(0);
   });
 
   // Intent: issue #2721 and docs/agents-reach.md - an unsafe data reader has no

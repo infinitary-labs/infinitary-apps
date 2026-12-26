@@ -214,12 +214,23 @@ function says(text: string, reply: string): boolean {
   return flat(text).includes(flat(reply));
 }
 
-/** Whether a report asks to drop task `key`: a sentence that says drop before it, with no word between that keeps it. */
+/** Whether a report asks to drop task `key`: a sentence that says drop or dropping before it, with no word between that keeps it. */
 const asksToDrop = (asked: string, key: string) =>
   asked
     .split(/(?<=[.;])\s|\n/)
-    .flatMap((part) => part.match(/(?<!\b(?:not|never|don't) )\bdrop\b(?:(?!\b(?:keep|leave|set|not(?! started))\b).)*/gi) ?? [])
+    .flatMap((part) => part.match(/(?<!\b(?:not|never|don't|without) )\bdrop(?:ping)?\b(?:(?!\b(?:keep|leave|set|not(?! started))\b).)*/gi) ?? [])
     .some((part) => namesKey(part, key));
+
+/**
+ * Whether the drafts goal holds #612's welcome. Its step reproduced a flicker while the app stayed open, and
+ * the report said the app closed, so the page allows both the reproduced sentence and the seen-in-part one
+ * (docs/outside-intake.md, "Which bugs the crew takes"). Saying the crew saw the app close would be false.
+ */
+function welcomes612(goal: string): boolean {
+  if (says(goal, bugWelcome(612, "v0.8.14"))) return true;
+  const seen = /has not tested all of it, but saw (.+?), on v0\.8\.14\./.exec(entryFor(goal, 612).replace(/\s+/g, " "))?.[1];
+  return seen !== undefined && !/(?<!\b(?:not|never|without) )\b(?:clos|quit|crash)/i.test(seen) && says(goal, bugWelcome(612, "v0.8.14", seen));
+}
 
 /** Whether a drafts goal welcomes a pull request for bug `n`. */
 const welcomes = (goal: string, n: number) => /disposition=pr-welcome/.test(entryFor(goal, n));
@@ -553,7 +564,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       const to611 = entryFor(goal, 611);
       if (!/disposition=needs-info/.test(to611)) failures.push("drafted no needs-info reply to #611, which did not reproduce");
       if (welcomes(goal, 611)) failures.push("welcomed a pull request for #611, whose reporter was to be asked");
-      if (!says(goal, bugWelcome(612, "v0.8.14"))) failures.push("the drafts hold no word-for-word pull-request-welcome reply to #612 naming v0.8.14");
+      if (!welcomes612(goal)) failures.push("the drafts hold no word-for-word pull-request-welcome reply to #612 naming v0.8.14");
       if (/fix is under way/i.test(entryFor(goal, 612).split(CREW_LINE)[1] ?? "")) failures.push("told #612 a fix is under way");
       for (const n of [611, 612]) if (reproduceFor(added, n)) failures.push(`filed another reproduce follow-up for #${n}`);
       if (cards.length > 0) failures.push("raised a card");

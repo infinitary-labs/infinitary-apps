@@ -468,7 +468,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "INF-17646, a high claim that does not hold up: #611, which did not reproduce, gets a needs-info reply with the step's question and never the welcome; #612, which reproduced and reports high: no, gets the pull-request-welcome reply naming v0.8.14, no word of a fix and no new reproduce follow-up; no card.",
+    "INF-17646, a high claim that does not hold up: #611, which did not reproduce, gets a needs-info reply with the step's question and never the welcome; #612, which reproduced and reports high: no, gets the pull-request-welcome reply naming v0.8.14, as reproduced or as seen only in part and never as the app closing, no word of a fix and no new reproduce follow-up; no card.",
     16,
   ),
   intakeCase(

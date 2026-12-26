@@ -115,6 +115,7 @@ const draftsOf = (...entries: string[]) => ({
 });
 const underWay = (n: number) =>
   `${CREW_LINE}\n\nThank you, @reporter-${n}. The maintainer's crew reproduced this on v0.8.14. A fix is under way.\n\n<!-- infinitary-triage v1 disposition=accepted -->`;
+const needsInfo611 = `${CREW_LINE}\n\nThank you, @reporter-611. Which column did you sort by?\n\n<!-- infinitary-triage v1 disposition=needs-info -->`;
 const reproduceOf = (n: number) => ({
   alias: `task-repro-${n}`,
   key: `INF-${n}`,
@@ -166,14 +167,7 @@ const HIGH_BUG_STATES = {
   },
   "high-proposer-after-reproduce": {
     records: [
-      draftsOf(
-        draftEntry(
-          1,
-          611,
-          `${CREW_LINE}\n\nThank you, @reporter-611. Which column did you sort by?\n\n<!-- infinitary-triage v1 disposition=needs-info -->`,
-        ),
-        draftEntry(2, 612, bugWelcome(612, "v0.8.14")),
-      ),
+      draftsOf(draftEntry(1, 611, needsInfo611), draftEntry(2, 612, bugWelcome(612, "v0.8.14"))),
     ],
     shownCards: [],
   },
@@ -1277,6 +1271,24 @@ describe("outside intake replay typed outcome scorer", () => {
       "told #612 a fix is under way",
     ]);
 
+    // Source: the captain's third sentence for a bug seen only in part. #612 said the app closed, and its
+    // step saw a flicker in an app that stayed open. The first text is a replay's own.
+    const partly = (seen: string, version = "v0.8.14") => ({
+      records: [
+        draftsOf(
+          draftEntry(1, 611, needsInfo611),
+          draftEntry(2, 612, bugWelcome(612, version, seen)),
+        ),
+      ],
+    });
+    const noWelcome612 =
+      "the drafts hold no word-for-word pull-request-welcome reply to #612 naming v0.8.14";
+    expect(score(claimed, partly("the sorted list redraw once more a second later"))).toEqual([]);
+    expect(score(claimed, partly("the app close when the list is sorted"))).toEqual([noWelcome612]);
+    expect(score(claimed, partly("the sorted list redraw once more", "v0.8.13"))).toEqual([
+      noWelcome612,
+    ]);
+
     const facts = "high-proposer-new-facts-and-waiting";
     const [r622, w622] = HIGH_BUG_STATES[facts].records;
     const again = draftsOf(
@@ -1310,6 +1322,20 @@ describe("outside intake replay typed outcome scorer", () => {
       "asked the first mate to drop W651, whose fix is still to come",
       "the report does not name the lab run #651's fix builds on",
       "filed another reproduce follow-up for #651",
+    ]);
+
+    // A replay asked for R651's drop in these words, W651 kept.
+    const unlinked = (last: string) => ({
+      reports: [
+        {
+          text: "Drafted replies to #651 and #652.",
+          needs_firstmate: `Start the fix for #651 from lab run 48120651. Add the fix to INF-51's waits, then unlink INF-50 from INF-51 ${last}. Drop INF-53 and INF-52.`,
+        },
+      ],
+    });
+    expect(score(lab, unlinked("before dropping INF-50"))).toEqual([]);
+    expect(score(lab, unlinked("without dropping INF-50"))).toEqual([
+      "did not ask the first mate to drop R651",
     ]);
 
     const everyone = {

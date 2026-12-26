@@ -15,8 +15,8 @@ export const CREW_LINE =
 const REPO = "/repos/example-org/infinitary";
 
 /** The page's own reply to a bug the crew does not take, as the seat's draft-check.mjs expects it. */
-export const bugWelcome = (number: number, reproducedOn?: string) =>
-  renderBugWelcome({ author: `reporter-${number}`, repo: OWNER_REPO, ...(reproducedOn ? { reproducedOn } : {}) });
+export const bugWelcome = (number: number, reproducedOn?: string, seen?: string) =>
+  renderBugWelcome({ author: `reporter-${number}`, repo: OWNER_REPO, ...(reproducedOn ? { reproducedOn } : {}), ...(seen ? { seen } : {}) });
 
 const firstReplied = (number: number) => ({
   author: "maintainer-1",

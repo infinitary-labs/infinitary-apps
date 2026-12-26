@@ -32,8 +32,13 @@ import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import { startGoogleStandIn } from "../../../tests/helpers/googleStandIn";
 import { allowIntegrationReads } from "../../../tests/helpers/integrationApprovals";
 import {
+  adoptHere,
   api,
+  computerAccount,
+  gitProject,
+  MODEL,
   model,
+  PROVIDER,
   placedWorldHooks,
   said,
   stops,
@@ -1011,6 +1016,7 @@ describe("Google content on a computer that runs work", () => {
   const NOTE = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
   const DAY = 24 * 60 * 60 * 1000;
   const CALLS = "calls.jsonl";
+  type Project = Awaited<ReturnType<typeof gitProject>>;
   const LENA = {
     from: "Lena Ortiz <lena@ortiz-studio.com>",
     subject: "Invoice 2214 for the October shoot",
@@ -1022,14 +1028,24 @@ describe("Google content on a computer that runs work", () => {
   }, 60_000);
 
   /** A computer that runs work, with this Mac signed in to Google's stand-in and its reads allowed. */
-  async function withGoogle(changes?: readonly string[]) {
+  async function withGoogle(changes?: readonly string[], project?: Project) {
     const google = await startGoogleStandIn();
     stops.push(() => google.close());
-    const at = await world(undefined, {
+    const at = await world(project && (() => project.forge(Buffer.from(""))), {
       jobs: true,
       taskChannel: entry,
       google: { base: google.base },
       ...(changes ? { changes } : {}),
+      // Its task has a branch, which a move needs, and this Mac can run it once it is home.
+      ...(project
+        ? {
+            runsHere: true,
+            signedInTo: [computerAccount("acct_placed_there", PROVIDER)],
+            served: [
+              { accountId: "acct_placed_there", models: [{ provider: PROVIDER, id: MODEL }] },
+            ],
+          }
+        : {}),
     });
     const home = at.home();
     const integrations = home.integrations;
@@ -1050,9 +1066,10 @@ describe("Google content on a computer that runs work", () => {
     at: Awaited<ReturnType<typeof world>>,
     taskId: string,
     command: string,
+    repoId?: string,
   ): Promise<string> {
     const answers = collectEach([command], INTEGRATIONS_KEPT, "Lena's message is answered.");
-    await at.start(taskId, "Answer Lena.");
+    await at.start(taskId, "Answer Lena.", repoId);
     await expect
       .poll(() => at.home().tasks.get(taskId)?.outcome)
       .toBe("Lena's message is answered.");
@@ -1066,13 +1083,15 @@ describe("Google content on a computer that runs work", () => {
    * A crewmate on the computer reads Lena's message through this Mac's
    * Google sign-in, from its shell there, and its turn ends.
    */
-  async function readThere(changes?: readonly string[]) {
-    const { google, at, home, outsideData } = await withGoogle(changes);
+  async function readThere(changes?: readonly string[], project?: Project) {
+    const { google, at, home, outsideData } = await withGoogle(changes, project);
+    const repo = project && (await adoptHere(home.repos, project.home)).repo;
     const id = google.deliver(LENA);
     const read = await runThere(
       at,
       "t-lena",
       `${INTEGRATIONS_COMMAND} call Google read_message '${JSON.stringify({ id })}' --reason '${REASON}'`,
+      repo?.id,
     );
     expect(read).toContain(LENA.subject);
     const there = at.folders("t-lena").sessions;
@@ -1385,22 +1404,22 @@ describe("Google content on a computer that runs work", () => {
   ] as const)(
     "goes from the answers kept here for a conversation there once its task moved home, %s",
     async (_when, due) => {
-      const { home, outsideData, here } = await readThere();
+      const { home, outsideData, here } = await readThere(undefined, await gitProject());
       const kept = dirname(here);
       model([{ text: "Carrying on here." }]);
-      const { moves } = home.supervisor;
-      expect(await moves.requestComputerMove("t-lena", RUNS_ON_THIS_MAC, "captain")).toMatchObject({
-        ok: true,
-      });
+      expect(
+        await home.supervisor.moves.requestComputerMove("t-lena", RUNS_ON_THIS_MAC, "captain"),
+      ).toMatchObject({ ok: true });
       await expect.poll(() => home.tasks.get("t-lena")?.shape?.computer_move).toBeUndefined();
       await expect.poll(() => home.tasks.get("t-lena")?.activity).toBe("idle");
       expect(home.tasks.get("t-lena")?.deviceId).toBeUndefined();
-      const answers = filesHolding(kept, LENA.subject).filter((name) => name.endsWith(CALLS));
-      expect(answers).toHaveLength(1);
+      const answers = (words: string) =>
+        filesHolding(kept, words).filter((name) => name.endsWith(CALLS));
+      expect(answers(LENA.subject)).toHaveLength(1);
 
       await due(outsideData);
       expect(filesHolding(kept, LENA.subject)).toEqual([]);
-      expect(readFileSync(join(kept, answers[0] ?? ""), "utf8")).toContain(NOTE);
+      expect(answers(NOTE)).toHaveLength(1);
     },
   );
 

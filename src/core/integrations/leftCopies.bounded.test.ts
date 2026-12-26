@@ -84,7 +84,8 @@ class Walk {
     if (start !== "on the first mate's computer") this.record = { ...seeded, deviceId: "mini" };
     this.read();
     if (start !== "left mini on an older version") return;
-    // That version settled the task's own words and followed nothing left behind.
+    // That version replaced the task's own words once past their days and followed nothing left behind.
+    this.now += 31 * DAY;
     this.leave(undefined);
     this.inReach.add("mini");
     rmSync(this.sessions(), { recursive: true });

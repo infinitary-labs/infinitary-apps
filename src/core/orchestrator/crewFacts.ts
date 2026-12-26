@@ -94,8 +94,7 @@ export function leavesTaskAsItWas(row: InboxRow): boolean {
   return (
     isStandingNotice(row) ||
     isPriorityNotice(row) ||
-    row.facts?.kind === "quiet-look" ||
-    row.facts?.kind === "conversation-restart"
+    row.facts?.kind === "quiet-look"
   );
 }
 

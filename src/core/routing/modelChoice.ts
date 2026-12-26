@@ -22,7 +22,7 @@ import { chosen } from "./modelReason";
  * before INF-1714) or the crewmate runs on another model than it chose.
  */
 export function modelChoiceOf(
-  task: Pick<TaskRecord, "id" | "model" | "shape">,
+  task: Pick<TaskRecord, "id" | "model"> & { shape?: Parameters<typeof isReviewAdvice>[0] },
   decisions: Pick<DecisionStore, "routing" | "routingFacts">,
 ): ModelChoice | undefined {
   const decision = chosen(decisions, task.id);

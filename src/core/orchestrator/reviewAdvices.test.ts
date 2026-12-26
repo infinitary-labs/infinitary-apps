@@ -146,8 +146,10 @@ describe("Advise on a Review finding card", () => {
       basis: h.builderId,
     });
     expect(advice?.intent?.constraints).toContainEqual({ kind: "read-only" });
-    const copy = h.workspace.createTaskWorktree.mock.calls.find(([id]) => id === advice?.id);
-    expect((copy as unknown[] | undefined)?.[2]).toEqual({ headSha: FINDING_HEAD });
+    const copy = vi
+      .mocked(h.workspace.createTaskWorktree)
+      .mock.calls.find(([id]) => id === advice?.id);
+    expect(copy?.[2]).toEqual({ headSha: FINDING_HEAD });
     expect(brief).toContain("post every tide on the harbor board each morning");
     expect(brief).toContain("Is winter the only case?");
     expect(brief).toContain("the board drops a day's third tide");

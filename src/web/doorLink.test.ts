@@ -1,6 +1,9 @@
+import { EventEmitter } from "node:events";
 import { FRAME_REFUSAL } from "@shared/connection";
 import { PROTOCOL_VERSION } from "@shared/protocolVersion";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { WebSocket } from "ws";
+import { Outbox } from "../core/connection/outbox";
 import { readStaged, StagedTexts } from "../core/connection/stagedText";
 import { DoorLink } from "./doorLink";
 import { HomePages } from "./homePages";
@@ -83,7 +86,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllGlobals());
 
-async function connected(changes: string[] = ["message-picture-sets"]) {
+async function connected(
+  changes: string[] = ["message-picture-sets"],
+  onPush: (channel: string, payload: unknown) => void = () => {},
+) {
   const keys = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, [
     "sign",
     "verify",
@@ -100,7 +106,10 @@ async function connected(changes: string[] = ["message-picture-sets"]) {
       appVersion: "0.8.21",
     },
     key: { browserId: "browser-4b7d1e2a-9c3f-4e6a-8d21-5f0c7b9a3e14", keys },
-    onPush: (channel, payload, replayed) => pages.heard(channel, payload, replayed),
+    onPush: (channel, payload, replayed) => {
+      onPush(channel, payload);
+      pages.heard(channel, payload, replayed);
+    },
     onContact: () => {},
     onDropped: () => {},
     onEnding: () => {},
@@ -226,5 +235,45 @@ describe("a request past half a frame, from a paired browser", () => {
     expect(socket.sent).toEqual([]);
     void link.invoke("inf:cards:list", []).catch(() => {});
     expect(socket.sent).toHaveLength(1);
+  });
+});
+
+// From the same review (its call-frame-breaks-a-long-list finding): the page tells the first mate it reads such a frame.
+describe("a call's voice while a long list is on its way to a paired browser", () => {
+  it("is heard at once, and the list comes whole", async () => {
+    const heard: [string, unknown][] = [];
+    const { socket } = await connected([], (channel, payload) => heard.push([channel, payload]));
+    // The first mate's own outbox cuts the frames, and waits for each answer as on a slow link.
+    const pings: string[] = [];
+    const wire = Object.assign(new EventEmitter(), {
+      readyState: 1,
+      send: (data: Buffer) => socket.onmessage?.({ data: data.toString("utf8") }),
+      ping: (name: string) => pings.push(name),
+    });
+    const out = new Outbox(wire as unknown as WebSocket, {
+      pieceBytes: 64,
+      aheadTrips: 2,
+      aheadBytes: 64,
+    });
+    out.parts = true;
+    out.callsBetween = true;
+    const voice = { kind: "audio", callId: "call-1", pcm: "AAAA" };
+    const cards = [{ title: "Move the launch to Friday? é", body: "tide\n".repeat(80) }];
+    out.send(
+      JSON.stringify({ t: "push", seq: 8, channel: "inf:cards", payload: cards }),
+      undefined,
+      { seq: 8, channel: "inf:cards", spelling: "inf" },
+    );
+    out.send(
+      JSON.stringify({ t: "live", channel: "inf:call:live", payload: voice }),
+      undefined,
+      "call",
+    );
+    for (let name = pings.shift(); name; name = pings.shift()) wire.emit("pong", Buffer.from(name));
+    expect(socket.closed).toBe(false);
+    expect(heard).toEqual([
+      ["inf:call:live", voice],
+      ["inf:cards", cards],
+    ]);
   });
 });

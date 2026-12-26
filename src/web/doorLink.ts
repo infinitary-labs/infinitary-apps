@@ -104,6 +104,8 @@ class PartsReader {
       }
       return text;
     }
+    // A call's frame, which the home writes between the parts, starts with a line feed, as no part does.
+    if (text.startsWith("\n")) return text;
     this.parts.push(text);
     this.have += this.encoder.encode(text).length;
     if (this.have < this.owed) return undefined;

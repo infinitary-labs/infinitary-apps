@@ -39,6 +39,7 @@ import {
   taskFact,
 } from "./rails";
 import { BASIS_PROBE, basisPlacement } from "./scenarios/basisPlacement";
+import { seedSshAddress } from "./sshAddressFixture";
 import { starterFor } from "./starters";
 import { MAC_ONLY_TAG } from "./tags";
 import { pressKey, pressWindowKey, typeInto } from "./windowKeys";
@@ -344,14 +345,7 @@ test("a question on a second Mac shows on its task, Stop ends its program there,
     await app.close();
     apps.splice(0);
     seedRemotePairing(userDataDir, deviceId, "192.168.4.48:47623");
-    writeFileSync(
-      join(userDataDir, "devices", "ssh.json"),
-      JSON.stringify({
-        version: 1,
-        devices: { [deviceId]: { address: "sam@studio-mac.local", connection: "network" } },
-      }),
-      { mode: 0o600 },
-    );
+    seedSshAddress(userDataDir, deviceId, "sam@studio-mac.local");
     app = await launch({ INFINITARY_SSH: "/usr/bin/false" });
     await app.app.evaluate(({ shell }) => {
       const state = globalThis as unknown as { opened: string[] };

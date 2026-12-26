@@ -506,7 +506,7 @@ function isRunning(pid: number): boolean {
   }
 }
 
-export type QuestionWatchHere = Pick<QuestionWatch, "reading" | "stopCommand" | "stop">;
+export type RunningQuestionWatch = Pick<QuestionWatch, "reading" | "stopCommand" | "stop">;
 
 /** The question watch of one computer, over the log every watch there hears. */
 export function startQuestionWatch(options: {
@@ -515,7 +515,7 @@ export function startQuestionWatch(options: {
   places: () => readonly TaskPlace[];
   changed?: () => void;
   execPath?: string;
-}): QuestionWatchHere {
+}): RunningQuestionWatch {
   const watch = new QuestionWatch({
     self: process.pid,
     ownBundle: bundleOf(options.execPath ?? process.execPath),

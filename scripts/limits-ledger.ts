@@ -931,12 +931,24 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a program's file name past 200 characters is cut on the task's line; the program is stopped the same way",
     ),
   },
+  // A program held behind another's question is told by its stack alone (docs/macos-privacy.md).
+  "src/core/privacy/heldInOpen.ts": {
+    LOOKS_MIN: physical(
+      "a stack read with under 10 looks says nothing, so a program not told yet stays untold and a told wait is looked at again",
+    ),
+    READ_LIMIT_MS: physical(
+      "a stack read past a minute is given up and says nothing: a program not told yet stays untold and a told wait is looked at again",
+    ),
+  },
   "src/core/privacy/questionWatch.ts": {
     PRIVACY_WAITS_MAX: physical(
       "one reading carries 50 waits, those macOS still holds first; an ended one left out closes its line as no longer heard",
     ),
     PROGRAM_NAME_MAX: physical(
       "a program's file name past 200 characters is cut on the task's line; the program is held and stopped the same way",
+    ),
+    STILL_HELD_CHECK_MAX_MS: physical(
+      "looks at a program held behind a question grow no further apart than two minutes, so its line closes within about that of its going on",
     ),
   },
   "src/core/program/programRunner.ts": {

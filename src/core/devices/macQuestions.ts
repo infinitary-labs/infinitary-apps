@@ -7,7 +7,7 @@ import { askedFromAView, askingView, askingViewLists } from "../askedFromAView";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import type { ComputerLoads } from "../placed/computerLoads";
 import type { WorkDevices } from "../placed/workDevices";
-import type { QuestionWatchHere } from "../privacy/questionWatch";
+import type { RunningQuestionWatch } from "../privacy/questionWatch";
 import type { TaskRecord } from "../storage/taskRecords";
 import { screenSharingAddressOf } from "./screenSharing";
 
@@ -26,7 +26,7 @@ export class MacQuestions {
   constructor(
     private readonly options: {
       /** This computer's own watch; absent where macOS keeps no log. */
-      here: QuestionWatchHere | undefined;
+      here: RunningQuestionWatch | undefined;
       ownLabel: () => string;
       devices: () => readonly Device[];
       loads: Pick<ComputerLoads, "read" | "refresh">;

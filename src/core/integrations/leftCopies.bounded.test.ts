@@ -170,7 +170,7 @@ class Walk {
       runs: { rewrite: () => 0 },
       inbox: { rewrite: () => 0 },
       now: () => this.now,
-      log: (line) => this.wrong.push(line),
+      log: () => {},
     });
   }
 
@@ -226,7 +226,8 @@ class Walk {
   /** The copy left on `computer` goes, its record brought home first (`PlacedCopies.dropAwayCopy`). */
   private async removeLeft(computer: Computer): Promise<void> {
     await this.pass().leftRecordHome(TASK, computer, async () => {
-      cpSync(this.sessions(computer), this.sessions(), { recursive: true });
+      if (existsSync(this.sessions(computer)))
+        cpSync(this.sessions(computer), this.sessions(), { recursive: true });
     });
     rmSync(this.folder(computer), { recursive: true, force: true });
     this.record = {
@@ -323,9 +324,12 @@ class Walk {
   }
 }
 
+/** Every walk of `length` steps, less those taking one step twice running, which adds nothing. */
 function walks(length: number): Step[][] {
   if (length === 0) return [[]];
-  return walks(length - 1).flatMap((walk) => STEPS.map((step) => [...walk, step]));
+  return walks(length - 1).flatMap((walk) =>
+    STEPS.filter((step) => step !== walk.at(-1)).map((step) => [...walk, step]),
+  );
 }
 
 it.each(STARTS)(

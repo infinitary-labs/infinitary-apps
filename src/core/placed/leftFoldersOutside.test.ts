@@ -59,10 +59,11 @@ const TASK = "t-lena";
 const NOTE = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
 const PAST_ITS_DAYS = GOOGLE_DATA_KEPT.days * 24 * 60 * 60 * 1000 + 2 * READ_HOUR_MS;
 const ANSWERED = "Lena's message is answered.";
+const PAYMENT = "Payment is due by Nov 4.";
 const LENA = {
   from: "Lena Ortiz <lena@ortiz-studio.com>",
   subject: "Invoice 2214 for the October shoot",
-  text: "Hi Ada,\n\nThe invoice for the October shoot is attached. Payment is due by Nov 4.\n\nThanks,\nLena",
+  text: `Hi Ada,\n\nThe invoice for the October shoot is attached. ${PAYMENT}\n\nThanks,\nLena`,
   attachment: {
     name: "invoice-2214.pdf",
     type: "application/pdf",
@@ -247,7 +248,7 @@ it("brings the record of a copy left there home without the words deleted meanwh
   await expect.poll(() => left(world)?.kept?.removed, { timeout: 15_000 }).toBeDefined();
 
   expect(existsSync(there)).toBe(false);
-  expect(filesHolding(here, LENA.subject)).toEqual([]);
+  for (const words of [LENA.subject, PAYMENT]) expect(filesHolding(here, words)).toEqual([]);
   const lines = readFileSync(join(here, transcript), "utf8").trimEnd().split("\n");
   for (const line of lines) expect(() => JSON.parse(line)).not.toThrow();
   expect(lines.at(-1)).toBe(since);

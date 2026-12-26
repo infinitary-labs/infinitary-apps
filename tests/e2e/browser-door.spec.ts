@@ -19,7 +19,7 @@ import { launchApp } from "./launch";
 import { encodePng } from "./pictureFixtures";
 import { pastePictures, promptInput } from "./prompt";
 import { readSavedData } from "./savedData";
-import { cardReply, shownCard } from "./stack";
+import { cardReply, shownCard, shownEntry } from "./stack";
 import { focusOn, pressKey } from "./windowKeys";
 
 /**
@@ -131,6 +131,8 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
 
     browser = await chromium.launch();
     const tab = await browser.newPage();
+    const pageErrors: string[] = [];
+    tab.on("pageerror", (error) => pageErrors.push(error.message));
     await tab.goto(pairing);
     // The window, drawn in the browser, shows the first mate's card.
     await expect(shownCard(tab, TITLE)).toBeVisible({ timeout: 30_000 });
@@ -152,7 +154,11 @@ test("a browser on this computer pairs with a one-use link, answers a card, and 
     await expect(tab.getByText(queuedNotesWords(1), { exact: true })).toBeVisible();
     await pastePictures(cardReply(tab).field, [{ name: "harbour.png" }]);
     await expect(cardReply(tab).pictures).toHaveCount(1);
-    await shownCard(tab, TITLE)
+    // Focus came back from the card's page, which a browser without Web Share, as this one is, once
+    // answered with an error (this journey's failed run, 2026-12-26).
+    expect(pageErrors).toEqual([]);
+    // With a note waiting, the choices are drawn beside the reply, outside the card's own region.
+    await shownEntry(tab)
       .getByRole("button", { name: "Take the east harbour", exact: true })
       .click();
     await expect

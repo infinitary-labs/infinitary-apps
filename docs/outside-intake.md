@@ -827,6 +827,10 @@ where `consider rejecting` points to `skip`.
   whatever the recommendation ("After the click").
 
 A bug follows "Which bugs the crew takes" instead.
+The digest's reading says which of the two an issue is:
+one read as an idea stays an idea,
+even when it puts right something that goes against a page of the project,
+so its reply waits for the pick.
 
 ### The reply that turns an idea down
 

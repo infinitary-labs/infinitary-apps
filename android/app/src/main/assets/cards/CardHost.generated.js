@@ -370227,7 +370227,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     function tell(word, event) { apply(say, presses.port1, [[word, wallClock() - (clock() - apply(stampOf, event, []))]]); }
     presses.port1.onmessage = function (event) { tell("said", event); };
     window.addEventListener("pointerdown", function (event) { if (event.isTrusted) tell("press", event); }, true);
-    window.addEventListener("keydown", function (event) { if (event.isTrusted && apply(keyOf, event, []) === "Tab") {
+    window.addEventListener("keydown", function (event) { if (!event.isTrusted) return; if (apply(keyOf, event, []) !== "Tab") tell("key", event); else {
       tell("tab", event);
       later(function () { if (event.defaultPrevented) tell("kept", event); });
     } }, true);
@@ -370238,7 +370238,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
   })();
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-rNxZkQ7EjMr10wjMU4gKdurf1srMU/UQaZoaOBPej2w=";
+  const FRAME_BRIDGE_SHA256 = "sha256-2Ndk9A02OWk+9FERwRimn379141dEQpzYvZ9zihJ7ak=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

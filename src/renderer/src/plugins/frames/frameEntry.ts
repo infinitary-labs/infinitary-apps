@@ -7,12 +7,14 @@ import {
   askPresses,
   controlTookFocus,
   DOUBTED_LIMIT_MS,
+  doubtFrame,
   frameInFocus,
   moveExplained,
   notePageAct,
   noteTaker,
   pageLostFocus,
   pageTookFocus,
+  refuseFrame,
   saysPresses,
   startAdmitting,
   tabStayed,
@@ -81,9 +83,11 @@ export function guardFrameEntry(): () => void {
     if (asked === frame) return;
     asked = frame;
     const from = admittedFrame() ?? takenFrom;
+    // Beside the frame's own word of a key, which a script can silence with document.open().
     const mayHaveReadKeys =
       from instanceof HTMLIFrameElement ||
       (from?.matches(TYPING_CONTROL_SELECTOR) === true && leftTyping);
+    doubtFrame(frame);
     const { soon, said } = askPresses(frame);
     // A Tab pressed in the frame focus came from may still be on its way too.
     const tabSaid =
@@ -91,6 +95,7 @@ export function guardFrameEntry(): () => void {
     void Promise.all([soon, tabSaid]).then(() => {
       if (asked === frame) asked = null;
       if (focused() !== frame) {
+        refuseFrame(frame, from);
         decide();
         return;
       }
@@ -100,6 +105,7 @@ export function guardFrameEntry(): () => void {
         admitFrame(frame, moved);
         return;
       }
+      refuseFrame(frame, from);
       giveBackFrom(frame, admittedFrame() ?? takenFrom);
       // A slow frame may still have a press of the captain's to say: only its answer tells that from a take.
       void said.then((pressed) => {

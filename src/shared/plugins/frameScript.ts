@@ -1086,7 +1086,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     function tell(word, event) { apply(say, presses.port1, [[word, wallClock() - (clock() - apply(stampOf, event, []))]]); }
     presses.port1.onmessage = function (event) { tell("said", event); };
     window.addEventListener("pointerdown", function (event) { if (event.isTrusted) tell("press", event); }, true);
-    window.addEventListener("keydown", function (event) { if (event.isTrusted && apply(keyOf, event, []) === "Tab") {
+    window.addEventListener("keydown", function (event) { if (!event.isTrusted) return; if (apply(keyOf, event, []) !== "Tab") tell("key", event); else {
       tell("tab", event);
       later(function () { if (event.defaultPrevented) tell("kept", event); });
     } }, true);
@@ -1103,4 +1103,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-rNxZkQ7EjMr10wjMU4gKdurf1srMU/UQaZoaOBPej2w=";
+export const FRAME_BRIDGE_SHA256 = "sha256-2Ndk9A02OWk+9FERwRimn379141dEQpzYvZ9zihJ7ak=";

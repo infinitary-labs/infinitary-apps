@@ -255,3 +255,33 @@ for (const [word, when] of [
     await focused(page).toBe("card");
     expect(await link(page, "card")).toBe("card refused");
   });
+
+for (const word of ["stay busy and take", "take and stay busy"])
+  test(`a frame that caught the first key after a pause opens nothing: ${word}`, async ({
+    page,
+  }) => {
+    await page.locator("#message").click();
+    await page.waitForTimeout(2_200);
+    await tell(page, "card", word);
+    await page.keyboard.type("to Friday", { delay: 280 });
+    await focused(page).toBe("message");
+    // Chromium gives the waiting key to the message box when the frame took focus before its stall.
+    const caught = (await page.locator("#message").inputValue()) !== "to Friday";
+    if (word === "stay busy and take") expect(caught).toBe(true);
+    await field(page, "card").click();
+    await focused(page).toBe("card");
+    expect(await link(page, "card")).toBe(caught ? "card refused" : "card opened");
+  });
+
+test("a frame that takes focus while nobody types counts again after a press in it", async ({
+  page,
+}) => {
+  await page.locator("#message").click();
+  await page.waitForTimeout(2_200);
+  await tell(page, "card", "take and stay busy");
+  await focused(page).toBe("message");
+  expect(await link(page, "card")).toBe("card refused");
+  await field(page, "card").click();
+  await focused(page).toBe("card");
+  expect(await link(page, "card")).toBe("card opened");
+});

@@ -91,9 +91,9 @@ class FakePort {
   onmessage: ((event: { data: [string, number] }) => void) | null = null;
   private words: { told: [string, number]; at: number }[] = [];
   private busyUntil = 0;
-  /** Says `word` of now after `ms`, never before the words already on their way nor while the frame is busy. */
-  say(word: string, ms = 0) {
-    const told: [string, number] = [word, Date.now()];
+  /** Says `word` of an event at `time` after `ms`, never before the words already on their way nor while the frame is busy. */
+  say(word: string, ms = 0, time = Date.now()) {
+    const told: [string, number] = [word, time];
     const at = Math.max(performance.now() + ms, this.busyUntil, this.words.at(-1)?.at ?? 0);
     if (at === performance.now()) {
       this.onmessage?.({ data: told });
@@ -395,7 +395,10 @@ const ACTS: Act[] = [
     name: "type a key",
     run: () => {
       // The page hears no key while a frame holds focus.
-      if (!(page.at instanceof FakeFrame)) pageKey("a");
+      if (page.at instanceof FakeFrame) {
+        page.pressed();
+        page.at.port.say("key");
+      } else pageKey("a");
     },
     means: (held, _world, now) => {
       if (!(held.by instanceof FakeFrame)) held.typedAt = now;
@@ -466,6 +469,48 @@ const AWAY: Act[] = [
     run: ({ frames }) => page.takenBehind(frames[0]),
     means: () => {},
   },
+  act("press in the card"),
+];
+
+/**
+ * The first key after a pause, pressed while the card's script stalls the page: the card hears it once it took
+ * focus, and says so `late` milliseconds after, by when focus may have gone back.
+ */
+const FIRST_KEY = [0, 10].map((late): Act[] => [
+  act("press the message box"),
+  act("wait 6 seconds"),
+  {
+    name: `the card's script stalls the page as a key is pressed, takes focus and says the key after ${late} ms`,
+    run: (world) => {
+      const pressedAt = Date.now();
+      vi.advanceTimersByTime(1);
+      act("the card's script takes focus").run(world);
+      const { port } = world.frames[0];
+      if (late) setTimeout(() => port.say("key", 0, pressedAt), late);
+      else port.say("key", 1, pressedAt);
+    },
+    means: (held, { frames }) => {
+      held.takers.add(frames[0]);
+    },
+  },
+  act("press in the card"),
+]);
+/** A key the card heard while the captain had put focus in it says nothing of a later take. */
+const OWN_KEY: Act[] = [
+  act("press in the card"),
+  {
+    name: "type a key in the card, said only after a press in the message box",
+    run: (world) => {
+      const pressedAt = Date.now();
+      vi.advanceTimersByTime(1);
+      setTimeout(() => world.frames[0].port.say("key", 0, pressedAt), 10);
+      act("press the message box").run(world);
+    },
+    means: (held, { box }) => {
+      held.by = box;
+    },
+  },
+  act("the card's script takes focus"),
   act("press in the card"),
 ];
 
@@ -591,7 +636,7 @@ it.each(BROWSERS)(
       for (const act of ACTS) if (wrong.length < 5) await each([...acts, act]);
     };
     await each([]);
-    for (const acts of [LONGER, AWAY]) {
+    for (const acts of [LONGER, AWAY, ...FIRST_KEY, OWN_KEY]) {
       const fault = await play(browser, acts);
       if (fault) wrong.push(fault);
     }

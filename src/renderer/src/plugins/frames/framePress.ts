@@ -12,7 +12,7 @@
  * trusted presses there: the script never sees the other end. The bridge
  * says there too when its window gains and loses focus, since the page can
  * go on naming one frame while another holds it (docs/keyboard.md, "Cards
- * and frames").
+ * and frames"). And it says there each key it heard, though never which.
  *
  * Each word carries the time of the event it tells of, which reaches the
  * page late and in no order with another frame's, so moves are judged by
@@ -29,10 +29,22 @@ const ANSWER_LIMIT_MS = 1_000;
 /** The same for a frame that already took focus, or still owes an answer: a press already on its way. */
 export const DOUBTED_LIMIT_MS = 100;
 
+/** A frame that got focus with no act of the captain's to explain it, from their last act before. */
+type Doubt = {
+  since: number;
+  /** When an act of theirs did put focus there. */
+  until: number;
+  /** The first key the frame heard between the two: one meant for what had focus before. */
+  keyAt: number;
+  refused: boolean;
+};
+
 type Channel = {
   port: MessagePort;
   pressedAt: number;
   tabbedAt: number;
+  keyAt: number;
+  doubt: Doubt | null;
   /** What waits for each question the frame has yet to answer, oldest first. */
   asked: (() => void)[];
 };
@@ -142,6 +154,8 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
     port,
     pressedAt: Number.NEGATIVE_INFINITY,
     tabbedAt: Number.NEGATIVE_INFINITY,
+    keyAt: Number.NEGATIVE_INFINITY,
+    doubt: null,
     asked: [],
   };
   channels.set(frame, channel);
@@ -151,8 +165,17 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
       channel.asked.shift()?.();
       return;
     }
-    if (word === "press") channel.pressedAt = at;
-    else if (word === "tab") channel.tabbedAt = at;
+    const { doubt } = channel;
+    if (word === "key") {
+      channel.keyAt = at;
+      if (doubt && at > doubt.since) doubt.keyAt = Math.min(doubt.keyAt, at);
+      settleDoubt(frame);
+      return;
+    }
+    if (word === "press") {
+      channel.pressedAt = at;
+      if (doubt && at > doubt.since) doubt.until = Math.min(doubt.until, at);
+    } else if (word === "tab") channel.tabbedAt = at;
     else if (word === "kept") channel.tabbedAt = Number.NEGATIVE_INFINITY;
     else if (word === "blur") {
       holding.delete(frame);
@@ -173,6 +196,9 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
 export function admitFrame(frame: HTMLIFrameElement, at = Date.now()): void {
   if (!guarding) return;
   admitted = frame;
+  const doubt = channels.get(frame)?.doubt;
+  if (doubt) doubt.until = Math.min(doubt.until, at);
+  settleDoubt(frame);
   // Focus moved on from the frame that last said it held it, though its word of that is still to come.
   if (lastHeld !== frame) {
     holding.clear();
@@ -263,6 +289,35 @@ export function askPresses(
     });
   });
   return { soon, said };
+}
+
+/** `frame` got focus and no act explains it yet. A doubt no act has ended since goes on. */
+export function doubtFrame(frame: HTMLIFrameElement): void {
+  const channel = channels.get(frame);
+  if (!channel || channel.doubt?.until === Number.POSITIVE_INFINITY) return;
+  channel.doubt = {
+    since: actedAt,
+    until: Number.POSITIVE_INFINITY,
+    keyAt: channel.keyAt > actedAt ? channel.keyAt : Number.POSITIVE_INFINITY,
+    refused: false,
+  };
+}
+
+/** Focus `frame` took from `from` was not the captain's, unless a Tab in `from` has said since that it was. */
+export function refuseFrame(frame: HTMLIFrameElement, from: HTMLElement | null): void {
+  const doubt = channels.get(frame)?.doubt;
+  if (!doubt) return;
+  const tabbed = from instanceof HTMLIFrameElement ? channels.get(from)?.tabbedAt : undefined;
+  if (tabbed !== undefined && tabbed > doubt.since) doubt.until = Math.min(doubt.until, tabbed);
+  doubt.refused = true;
+  settleDoubt(frame);
+}
+
+/** The word of a key can come long after focus went back, so each word and each move settles it anew. */
+function settleDoubt(frame: HTMLIFrameElement): void {
+  const doubt = channels.get(frame)?.doubt;
+  if (!doubt || doubt.keyAt >= doubt.until) return;
+  if (doubt.refused || doubt.until < Number.POSITIVE_INFINITY) noteTaker(frame);
 }
 
 /** From here until its next document, nothing `frame` asks for counts as the captain's own press. */

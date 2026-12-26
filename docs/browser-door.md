@@ -260,13 +260,15 @@ It says there too when its window gains and loses focus, because Chromium goes o
 - A frame that takes focus while the captain types, or from another frame, may have read a key.
   Nothing it asks for counts until its next document, even after a press in it.
   The captain counts as typing until the page has heard no key for two seconds in which it could: a frame can stall the page and take focus while keys wait.
+  The page cannot hear words begun while a frame stalls it, so a frame's bridge also says each key it heard, never which:
+  a key from after the captain's last act and before any act of theirs put focus in that frame was not meant for it.
   Time in another program is no typing, so a card that takes focus meanwhile only gives it back.
 
 What remains:
 
 - A key typed in the moment before focus goes back can be lost, or land in the frame.
   While the captain types, nothing that frame then asks for opens.
-  A single first key after two seconds without typing can land there uncounted.
+  A script that opens its document anew silences the bridge, and then the first words after two seconds without typing can land there uncounted.
 - A screen reader that moves focus into a frame with no press and no Tab is sent back; F6 and Tab reach every frame.
 - A script that takes focus again and again, and keeps its page busy each time, can still catch keys, up to a tenth of a second at a time.
 - In Chrome, Edge and other Chromium browsers, after the window's own move into a frame, focus another frame takes is seen only once that frame speaks.

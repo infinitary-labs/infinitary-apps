@@ -890,18 +890,23 @@ it.each(RIGORS)(
       ]),
     );
     const moved: string[] = [];
+    const skipped: string[] = [];
     const failed = new Set<string>();
     for (const [n, item] of FOUND_ONCE.entries()) {
       stack(service, n, item, at);
       own(service.tasks, service.dir, n, rigor);
       const accepts = async (fails?: string) => {
+        // A checkout already at the branch's tip fetches nothing, so each declaration starts without it.
+        run(project.home, "update-ref", "-d", "refs/remotes/origin/main");
         Object.assign(reads, { made: [], fails });
         return (await declared(service, n, rigor, at(`task-${n}-0-approved`))).covers;
       };
       if (await accepts()) moved.push(`${item.held}: no read failed`);
       for (const read of new Set(reads.made)) {
         failed.add(read.split(" ")[0] ?? "");
-        if (!(await accepts(read))) continue;
+        const accepted = await accepts(read);
+        if (!reads.made.includes(read)) skipped.push(`${item.held}: ${read}`);
+        if (!accepted) continue;
         moved.push(`${item.held}: ${read}`);
         // An approval once moved covers this version whatever is declared after.
         break;
@@ -909,6 +914,7 @@ it.each(RIGORS)(
     }
     Object.assign(reads, { made: [], fails: undefined });
     expect(moved).toEqual([]);
+    expect(skipped).toEqual([]);
     // The branch's own tip, each version's range and the nearest of what it holds.
     expect([...failed]).toEqual(expect.arrayContaining(["fetch", "rev-list", "merge-base"]));
   },

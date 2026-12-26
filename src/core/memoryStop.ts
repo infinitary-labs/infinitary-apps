@@ -84,13 +84,14 @@ export function memoryStopWords(by: MemoryStop["by"], computer: string, time: st
  * that run's, so the same stop never goes up twice.
  */
 export async function tellMemoryStop(deps: {
-  previous: NotedRun | undefined;
+  previous: Promise<NotedRun | undefined>;
   computer: () => string;
   addNote: (id: string, title: string, body: string) => void;
   read?: (run: NotedRun) => Promise<MemoryStop | undefined>;
 }): Promise<void> {
-  if (!deps.previous) return;
-  const stop = await (deps.read ?? readMemoryStop)(deps.previous);
+  const previous = await deps.previous;
+  if (!previous) return;
+  const stop = await (deps.read ?? readMemoryStop)(previous);
   if (!stop) return;
   const why = memoryStopWords(
     stop.by,
@@ -98,7 +99,7 @@ export async function tellMemoryStop(deps: {
     formatDateTime(stop.at, { dateStyle: "medium", timeStyle: "short" }),
   );
   deps.addNote(
-    `card-memory-stop-${deps.previous.startedAt}`,
+    `card-memory-stop-${previous.startedAt}`,
     m.cardMemoryStopTitle(),
     `<p>${escapeHtml(why)}</p><p>${escapeHtml(m.cardMemoryStopNext())}</p>`,
   );

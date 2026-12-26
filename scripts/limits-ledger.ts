@@ -1603,6 +1603,15 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_LAUNCHED: physical(
       "the oldest program's name is forgotten; a hold or stop in its task is still told, as one of its programs",
     ),
+    // Four fifths of the limit already set around the session, so the crew's group is
+    // judged before the app's: 40% where Ubuntu sets 50% (docs/helper/memory-guard.md).
+    OOMD_LIMIT_SHARE: outside(
+      "systemd stops one crew program instead of the app; its crewmate is told and can run it again",
+    ),
+    // systemd-oomd's own default, read only when a watched group names no limit of its own.
+    OOMD_DEFAULT_LIMIT: outside(
+      "a computer that sets its own limit is read from systemd, and the crew's limit follows it",
+    ),
   },
   "src/core/placed/crewMemory.ts": {
     CREW_EVENTS_MAX: physical(

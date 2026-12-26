@@ -1,12 +1,5 @@
-import {
-  closeSync,
-  copyFileSync,
-  openSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-  writeSync,
-} from "node:fs";
+import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
 /** The note's file, in the data folder of the process that writes it. */
@@ -32,7 +25,7 @@ export type RunNote = {
    */
   endedUnexpectedly: boolean;
   /** The run before this one, however it ended; undefined on the folder's first run. */
-  previous: NotedRun | undefined;
+  previous: Promise<NotedRun | undefined>;
   /** This run stops in order: the next start reads a clean end. Safe to call twice. */
   end: () => void;
 };
@@ -70,17 +63,11 @@ export function beginRunNote(
     startedAt: now(),
     units: options.units ?? runningUnits(),
   };
-  const body = noteText(run);
   let endedUnexpectedly = false;
   let written = false;
   for (let attempt = 0; attempt < 2 && !written; attempt += 1) {
     try {
-      const fd = openSync(path, "wx", 0o600);
-      try {
-        writeSync(fd, body);
-      } finally {
-        closeSync(fd);
-      }
+      writeFileSync(path, noteText(run), { flag: "wx", mode: 0o600 });
       written = true;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST") {
@@ -119,8 +106,8 @@ export function beginRunNote(
 
 /**
  * Takes the note away, keeping its run as the last one first. Only the
- * removal can fail the caller: a last run that could not be kept leaves
- * nothing to ask about, never a note that reads as a crash.
+ * removal can fail the caller: a last run that could not be kept, as on a
+ * full disk, costs the next start its cause, never a note that reads as a crash.
  */
 function keepAndRemove(dir: string, ended?: NotedRun): void {
   const path = join(dir, RUN_NOTE_FILE);
@@ -128,9 +115,7 @@ function keepAndRemove(dir: string, ended?: NotedRun): void {
   try {
     if (ended) writeFileSync(last, noteText(ended), { mode: 0o600 });
     else copyFileSync(path, last);
-  } catch {
-    rmSync(last, { force: true });
-  }
+  } catch {}
   rmSync(path, { force: true });
 }
 
@@ -143,7 +128,8 @@ function noteText(run: NotedRun): string {
  * is in two: Chromium moves the main process to a scope of its own and leaves
  * its helpers in the one that launched the app (a desktop entry's, a terminal
  * tab's), and the app cannot live without either. No crew program runs yet
- * when the note is written.
+ * when the note is written. Read at once, so the note names them from its first
+ * write: nothing writes it again before a kill.
  */
 function runningUnits(): string[] {
   const units = new Set<string>();
@@ -163,9 +149,9 @@ function runningUnits(): string[] {
 }
 
 /** The run a note names, or undefined where there is none to read. */
-export function readNotedRun(path: string): NotedRun | undefined {
+export async function readNotedRun(path: string): Promise<NotedRun | undefined> {
   try {
-    const note = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+    const note = JSON.parse(await readFile(path, "utf8")) as Record<string, unknown>;
     const { pid, startedAt, units, endedAt } = note;
     if (typeof pid !== "number" || typeof startedAt !== "number") return undefined;
     return {

@@ -58,7 +58,7 @@ describe("telling the captain at the next start", () => {
   async function told(previous: NotedRun | undefined, journal: string) {
     const notes: { id: string; title: string; body: string }[] = [];
     await tellMemoryStop({
-      previous,
+      previous: Promise.resolve(previous),
       computer: () => "<b>Studio</b>",
       addNote: (id, title, body) => notes.push({ id, title, body }),
       read: async (noted) => memoryStopIn(journal, noted),

@@ -159,8 +159,8 @@ export function readRunStatus(
 }
 
 /** The run before the one working from the folder, a window's included, or the last one while none does. */
-export function lastNotedRun(dataDir: string): NotedRun | undefined {
-  const noted = readNotedRun(join(dataDir, RUN_NOTE_FILE));
+export async function lastNotedRun(dataDir: string): Promise<NotedRun | undefined> {
+  const noted = await readNotedRun(join(dataDir, RUN_NOTE_FILE));
   const live = noted && lockHolder(dataDir) === noted.pid && processAlive(noted.pid);
   return noted && !live ? noted : readNotedRun(join(dataDir, LAST_RUN_FILE));
 }
@@ -209,7 +209,7 @@ export async function runStatusCommand(
   if (args.length > 1 || (args.length === 1 && args[0] !== "--json")) {
     return { code: 2, out: "", error: `${STATUS_WORDS.usage.join("\n")}\n` };
   }
-  const last = lastNotedRun(dataDir);
+  const last = await lastNotedRun(dataDir);
   const stop = last && (await readStop(last));
   const status = {
     ...readRunStatus(dataDir),

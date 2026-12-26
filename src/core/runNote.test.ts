@@ -28,21 +28,21 @@ describe("the run note", () => {
   });
 
   // #759: the next start asks the system why the last run ended, so it needs to know which run that was.
-  it("names the run before this one, whether or not that run stopped in order", () => {
+  it("names the run before this one, whether or not that run stopped in order", async () => {
     const dir = scratchDir("infinitary-run-note-last-");
     // The two units one window was in on Ubuntu 24.04.
     const units = ["app-infinitary-14031.scope", "vte-spawn-look.scope"];
     const first = beginRunNote(dir, { pid: 4101, now: () => 1_000, units });
-    expect(first.previous).toBeUndefined();
+    expect(await first.previous).toBeUndefined();
     first.end();
     // Killed: its note stays behind, with no end of its own.
-    expect(beginRunNote(dir, { pid: 4202, now: () => 2_000, units: [] }).previous).toEqual({
+    expect(await beginRunNote(dir, { pid: 4202, now: () => 2_000, units: [] }).previous).toEqual({
       pid: 4101,
       startedAt: 1_000,
       units,
       endedAt: 1_000,
     });
-    expect(beginRunNote(dir, { pid: 4303, now: () => 3_000, units: [] }).previous).toEqual({
+    expect(await beginRunNote(dir, { pid: 4303, now: () => 3_000, units: [] }).previous).toEqual({
       pid: 4202,
       startedAt: 2_000,
       units: [],

@@ -277,20 +277,23 @@ test("Advise runs on the model picked on its menu, which tags the builder's mode
   const item = (id: string) => page.locator(`[data-menu-item="${id}"]`);
   await card.locator("[data-review-model-menu]").click();
   await item("level:high").hover();
+  // Left alone the advice takes Grok 5, so only a kept pick runs it on Heavy.
+  await expect(item("auto:high")).toContainText(m.recordModelMenuAutoPick({ model: GROK_NAME }));
+  await expect(item("auto:high")).not.toContainText(HEAVY_NAME);
   await expect(item(`model:high:xai/${GROK}`)).toContainText(m.cardReviewModelBuilt());
   await expect(item(`model:high:xai/${HEAVY}`)).toContainText(m.cardReviewModelReviewed());
   await atRest(page.getByRole("menu").last());
   await windowShot(page, evidence("after-advise-menu-models.png"));
-  await item(`model:high:xai/${GROK}`).click();
+  await item(`model:high:xai/${HEAVY}`).click();
   await expect(page.getByRole("menu")).toHaveCount(0);
-  const picked = m.cardReviewModelWith({ button: m.cardReviewAdvice(), model: GROK_NAME });
+  const picked = m.cardReviewModelWith({ button: m.cardReviewAdvice(), model: HEAVY_NAME });
   await expect(card.getByRole("button", { name: picked, exact: true })).toBeVisible();
   await regionShot(shownEntry(page), evidence("after-finding-card-picked.png"));
   await advise(PRESS_WORDS);
   await expect(card).toBeVisible({ timeout: 90_000 });
   const advice = (await board(page)).find((task) => task.title.startsWith("Advice:"));
-  expect(advice && (await detail(page, advice.id)).modelLabel).toBe(GROK_NAME);
-  await expect(adviceLine(page)).toContainText(GROK_NAME);
+  expect(advice && (await detail(page, advice.id)).modelLabel).toBe(HEAVY_NAME);
+  await expect(adviceLine(page)).toContainText(HEAVY_NAME);
 });
 
 test("A finding card whose advice did not run comes back at once with Advise and the reason", async () => {

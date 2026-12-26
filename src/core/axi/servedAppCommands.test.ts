@@ -162,7 +162,7 @@ describe("appCommandLines", () => {
   // their room and 61 task searches by a guessed flag in one week.
   it("shows the short title's room and the task search", () => {
     const lines = appCommandLines(
-      crewmateToolsFor("commands").filter((tool) => ["file_followup", "tasks"].includes(tool.name)),
+      CREWMATE_TOOLS.filter((tool) => ["file_followup", "tasks"].includes(tool.name)),
     );
     const template = (verb: string) =>
       lines.find((line) => line.includes(`infinitary-task-axi ${verb} `)) ?? "";

@@ -186,8 +186,8 @@ export function fileFollowupToolFor() {
       title: Type.String({ description: "Short sentence-case title (max 64 chars)" }),
       short_title: Type.Optional(
         Type.String({
-          // Only a call template reads a title, so typed tools carry none.
-          ...((mode ?? appToolWordsMode()) === "commands" ? { title: SHORT_TITLE_ROOM } : {}),
+          // The call template shows a title as the flag's placeholder.
+          title: SHORT_TITLE_ROOM,
           description: SHORT_TITLE_DESCRIPTION,
         }),
       ),

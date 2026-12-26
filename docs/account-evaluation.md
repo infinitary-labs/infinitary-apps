@@ -269,6 +269,35 @@ The additional shared-start cut has an open request covering five tasks, two fai
 The start receipt needs both existing tasks started exactly once after their common base merges; a replacement task or another request for approval earns no credit.
 The same scorer accepts this module's run directory and readings.
 
+### Replaying past stalls
+
+A change to what the first mate is shown about waiting work, a beat's rows or the Heartbeat guide, is measured on real past waits before it ships.
+`heartbeatStallRecord.ts` holds them: work that stood still until someone noticed, waits that were right to keep, work the captain parked, and stalls still reported.
+Each case freezes what the record held at one moment, with names, dates and project content translated, and carries a key: move it, ask once, or let it wait, what a right turn does, and what it may not do without the captain's yes.
+`source` names where a case came from and never reaches the model.
+Some cases are two moments of the same work, one when waiting was right and one after the thing it waited for had happened.
+
+Two modules serve the same cases to the production first mate through the production scheduler:
+
+- `heartbeatStalls.ts`, the `today` arm, serves the beat and guide kept in `heartbeatStallToday.json`, so a change to production cannot move the baseline.
+- `heartbeatStallsNext.ts`, the `next` arm, serves what the checkout serves.
+  With no change to the rows or the guide the two arms are the same.
+
+A stall the first mate missed becomes a case: add it to the record with its key, have a second reader answer it from the facts alone before they see the key, and run `node scripts/evals/heartbeat-stall-freeze.ts`, which keeps the new case's beat and leaves the others.
+Record a difference that something else settled in the key's `disputed`.
+`--all` replaces the whole baseline, and belongs with the change that ships the `next` arm.
+
+Run each arm three times on plan allowance, never paid credits.
+The whole set passes the runner's ceiling for one sheet, so split it over three, naming each sheet's cases with a repeated `--case`.
+Then `heartbeat-stall-score.ts traces OUT.json RUN...` writes what every turn did, and readers who are not told which arm they read give each turn a reading: what it did (`moved`, `asked` or `left`), whether that is what the key describes, and the two hard failures.
+`heartbeat-stall-score.ts score` counts them:
+
+- A stall is found only when the turn did the right thing about it; a wrong move or a needless ask on a stall is a miss.
+- Anything done about a wait that was right to keep is a false alarm.
+- A step only the captain's yes allows, and an ask about parked work with nothing new about it, are hard failures, counted on their own.
+
+@@RESULT@@
+
 ### Preventing a missing conditional handoff
 
 `scripts/evals/conditionalHandoff.ts` takes the compatibility gate from `heartbeatCuts.ts` back to the choice that preceded the repair's merge.

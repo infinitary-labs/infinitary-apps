@@ -16,8 +16,11 @@ import { stallCases } from "./heartbeatStallRecord.ts";
 import { approvalHost, fileFirstmateCard } from "./host.ts";
 
 const MINUTE = 60_000;
-/** The guide, two rounds of reads, one act and its second try, and the Found line. */
-const REQUESTS = 6;
+/**
+ * Room to read each cause before acting: at 6 requests, 3 of the first 11 turns were cut off
+ * before they acted, which scored the request limit instead of the beat.
+ */
+const REQUESTS = 12;
 /**
  * `today` serves the beat and guide kept in heartbeatStallToday.json, so a change to production
  * cannot move the baseline it is measured against. `next` serves what this checkout serves.

@@ -491,7 +491,8 @@ From the digest, the task record and the project's files, the proposer:
   never one shared text to fill in:
   the send task posts a body as its entry holds it;
 - applies the bug `reproduce` standing answer ("Standing answers"),
-  judging each bug by "Which bugs the crew takes" and filing a plain follow-up for every high priority one it drafts a first reply for and every bug labeled `needs reproduce` that no waiting task carries, except one GitHub's machines reproduced ("After the reproduce step");
+  judging each bug by "Which bugs the crew takes" and filing a plain follow-up for every high priority one it drafts a first reply for and every bug labeled `needs reproduce` that no waiting task carries,
+  except one GitHub's machines reproduced ("After the reproduce step");
 - puts every remaining offer and every non-plain reply ("What is odd") in at most one follow-up titled "Outside intake asks", in the lanes' order ("What a round lists"), and drafts no run approval ("Check starts");
 - scores each idea and gives its `plan` offer one recommendation,
   `start`,

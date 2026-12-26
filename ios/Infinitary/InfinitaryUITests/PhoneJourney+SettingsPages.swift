@@ -297,7 +297,7 @@ extension PhoneJourney {
         XCTAssertTrue(explained.label.contains("On, work that merges on its own"), explained.label)
         XCTAssertTrue(explained.label.contains("Off, it leaves none"), explained.label)
         picture("settings-project-merge-notes")
-        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)).tap()
+        tapOnPhone(app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !explained.exists }, object: nil, timeout: 10), .completed, app.debugDescription)
         waitUntilEnabled(cards)
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])

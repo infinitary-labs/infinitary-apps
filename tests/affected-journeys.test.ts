@@ -1277,9 +1277,9 @@ describe("complete journey selection", () => {
       select({ changed: [page], sourceDiff: "", specs: actualSpecs, read: readRepository }).get(
         "tests/e2e/remove-project.spec.ts",
       ),
-    ).toEqual([`reads data-project, which ${page} draws`]);
+    ).toEqual([`reads data-repository-notice, which ${page} draws`]);
     expect(pick([page]).get("tests/e2e/remove-project.spec.ts")).toEqual([
-      `reads data-project, which ${page} draws`,
+      `reads data-repository-notice, which ${page} draws`,
     ]);
     expect(pick(["src/core/devices/hostKey.ts"]).get("tests/e2e/view.spec.ts")).toEqual([
       "imports stand-in tests/e2e/deviceFixtures.ts for src/core/devices/, which the change edits (src/core/devices/hostKey.ts)",

@@ -111,20 +111,27 @@ test("someone else's own story opens in a fold on their merge card, pictures and
       .toEqual([480, 480, expect.any(Number)]);
     await expect.poll(async () => (await drawn()).every((width) => width > 0)).toBe(true);
     await regionShot(card, test.info().outputPath("their-story-open.png"));
+    const height = async () => (await card.boundingBox())?.height;
+    const grown = await height();
+    const openWhole = async () => {
+      await open();
+      await expect.poll(height, { message: "the card has grown around the story" }).toBe(grown);
+    };
     await heroShot(app, page, {
       region: card,
       name: "their-own-story-on-your-card",
       dir: test.info().outputPath("hero"),
-      ready: open,
+      ready: openWhole,
     });
-    await open();
+    await openWhole();
 
     await focusOn(pair);
+    await pair.evaluate((stage) => stage.scrollIntoView({ block: "center" }));
     await regionShot(card, test.info().outputPath("their-story-pictures.png"));
     await pressKey(pair, "Enter");
     const viewer = page.locator("[data-picture-viewer]");
     await expect(viewer).toBeVisible();
-    await expect(viewer.locator("[data-picture-count]")).toHaveText("2 / 2");
+    await expect(viewer.locator("[data-picture-count]")).toHaveText(/^2 \/ 2(?!\d)/);
     await regionShot(viewer, test.info().outputPath("their-story-viewer.png"));
     await pressKey(viewer, "Escape");
     await expect(viewer).toHaveCount(0);

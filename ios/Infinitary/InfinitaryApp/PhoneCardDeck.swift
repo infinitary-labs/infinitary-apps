@@ -1384,7 +1384,8 @@ extension PhoneCards {
         PhoneDeckHand(began: { deckSwipeBegan() }, moved: { deckSwiped($0 * (isRightToLeft ? -1 : 1)) },
                       lifted: { deckReleased($0 * (isRightToLeft ? -1 : 1), $1.map { $0 * (isRightToLeft ? -1 : 1) }) },
                       undo: { undoHeld() }, shown: { card?.id }, held: { deck.heldEntry?.version.cardID },
-                      rests: { !deck.holdsDeck })
+                      rests: { !deck.holdsDeck }, takes: { currentDeckCardState().revealed && session.canChange },
+                      loaded: { bodies.drawn(deckSlots.map(\.card)).allSatisfy { $0 } })
     }
     #endif
 }
@@ -1400,6 +1401,10 @@ extension PhoneCards {
     let shown: () -> String?
     let held: () -> String?
     let rests: () -> Bool
+    /// The shown card takes a choice: its body is drawn and the computer is in reach.
+    let takes: () -> Bool
+    /// The shown card and both cards underneath have drawn their bodies.
+    let loaded: () -> Bool
 
     /// Throws the shown card toward its main choice as a drag and flick do, the finger still for `pause` on the way.
     func throwCard(pause: Duration = .zero, meanwhile: () async -> Void = {}) async {

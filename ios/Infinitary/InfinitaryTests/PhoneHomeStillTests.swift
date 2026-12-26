@@ -110,9 +110,11 @@ import XCTest
         defer { offScreen(window) }
         try await until("the deck") { PhoneDeckHand.taken?.shown() != nil }
         let hand = try XCTUnwrap(PhoneDeckHand.taken)
-        /// The deck rests with its next card's pane built.
+        /// The deck rests with its next card's pane built and two cards' bodies loaded ahead, so that a second quick throw
+        /// meets a card that takes it.
         func ready(_ times: Int = 1) async throws {
             try await until("the next card prepared") { self.drawn["prepared", default: 0] >= times }
+            try await until("two bodies loaded ahead") { hand.loaded() && hand.takes() }
             try await still()
         }
         try await ready()
@@ -155,13 +157,15 @@ import XCTest
         swiped.append(first)
 
         // Two quick throws in a row, each before the next card is prepared, then one that Undo takes back.
+        try await ready()
         for _ in 0..<2 {
+            try await until("a card that takes a choice") { hand.takes() }
             let next = try XCTUnwrap(hand.shown())
             await hand.throwCard()
             try await until("a quick landing") { hand.held() == next && hand.rests() }
             swiped.append(next)
         }
-        try await until("the last choice sent") { hand.held() == nil }
+        try await until("the last choice sent") { hand.held() == nil && hand.takes() }
         let undone = try XCTUnwrap(hand.shown())
         await hand.throwCard()
         try await until("the undone landing") { hand.held() == undone && hand.rests() }

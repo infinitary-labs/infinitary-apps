@@ -424,6 +424,7 @@
         "!src/core/orchestrator/baseFollow.test.ts",
         "!src/core/orchestrator/repairLineage.bounded.test.ts",
         "!src/core/orchestrator/repairBase.bounded.test.ts",
+        "!src/core/orchestrator/unnamedBase.bounded.test.ts",
         "!src/core/orchestrator/repairHeads.bounded.test.ts",
         "!src/core/orchestrator/briefWords.bounded.test.ts",
         "!src/core/core.boot.test.ts",

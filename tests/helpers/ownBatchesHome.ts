@@ -74,6 +74,8 @@ export function home(
     stalled?: true;
     mergeDecision?: SettleServiceHost["mergeDecision"];
     approvalsRead?: SettleServiceHost["approvalsRead"];
+    /** The project's folder at home, where a test runs real git; a folder that is not there otherwise. */
+    path?: string;
   } = {},
 ) {
   const db = freshDatabase();
@@ -82,7 +84,7 @@ export function home(
   seedProject(db, {
     id: REPO,
     name: "meter",
-    path: "/code/meter",
+    path: options.path ?? "/code/meter",
     origin: "https://github.com/acme/meter.git",
     delivery: "queue-pr",
   });

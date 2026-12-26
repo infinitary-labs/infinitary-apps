@@ -1,7 +1,14 @@
 # Hear it
 
-**Hear it**, beside Voice in How it sounds (`docs/live-voice/how-it-sounds.md`), plays the picked model reading the app's own line with the chosen voice at the chosen pace, so a person hears it before a call.
-The button is `HearVoice` (`src/renderer/src/settings/HearVoice.tsx`), the request `inf:live-voice:sample`, and the first mate's computer answers it (`VoiceSamples`, `src/core/call/voiceSamples.ts`), whichever computer's window asked.
+**Hear it**,
+beside Voice in How it sounds (`docs/live-voice/how-it-sounds.md`),
+plays the picked model reading the app's own line with the chosen voice at the chosen pace,
+so a person hears it before a call.
+The button is `HearVoice` (`src/renderer/src/settings/HearVoice.tsx`),
+the request `inf:live-voice:sample`,
+and the first mate's computer answers it (`VoiceSamples`,
+`src/core/call/voiceSamples.ts`),
+whichever computer's window asked.
 
 ## What a press does
 
@@ -11,7 +18,10 @@ The button is `HearVoice` (`src/renderer/src/settings/HearVoice.tsx`), the reque
 3. With none kept, one short session opens with the voice's own speaker and pace, no tools, and a setup that asks only for the line (`SAMPLE_SETUP`, `src/core/prompts/liveVoiceCall.ts`).
    At Standard the setup says nothing about pace, as a call's does.
    The voice and pace are those chosen at the press, whatever is chosen before the session opens.
-4. The window gets the sample whole, at most six seconds of 24 kHz 16-bit mono (`LIVE_VOICE_SAMPLE_MS`, `src/shared/liveVoiceSample.ts`), and plays it on its own speakers through the calls' playback (`CallPlayback`).
+4. The window gets the sample whole,
+   at most six seconds of 24 kHz 16-bit mono (`LIVE_VOICE_SAMPLE_MS`,
+   `src/shared/liveVoiceSample.ts`),
+   and plays it on its own speakers through the calls' playback (`CallPlayback`).
    The button is **Stop** while it plays, and choosing another voice or pace stops it.
 
 The line is English in every language, so one sample serves everyone who uses that first mate.
@@ -32,7 +42,10 @@ The session stays open briefly after the sample answered, for the tokens the pro
 
 ## Older versions
 
-The view's `style.pick.sample` says the first mate's computer answers the request, so a window shows no Hear it on one from before it, and a window from before it gets the view without the field (`src/shared/contract-changes/live-voice-sample.md`, `src/core/connection/liveVoiceSampleCompatibility.ts`).
+The view's `style.pick.sample` says the first mate's computer answers the request,
+so a window shows no Hear it on one from before it,
+and a window from before it gets the view without the field (`src/shared/contract-changes/live-voice-sample.md`,
+`src/core/connection/liveVoiceSampleCompatibility.ts`).
 The phone apps hold no live voice settings, so they show none of this.
 
 ## Checks

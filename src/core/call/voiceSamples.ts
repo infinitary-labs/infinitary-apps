@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { GPT_LIVE_MODEL, type LiveVoicePick } from "@shared/liveVoice";
 import { LIVE_VOICE_SAMPLE_BYTES, type LiveVoiceSample } from "@shared/liveVoiceSample";
@@ -109,24 +109,34 @@ export class VoiceSamples {
     // From here to `reading` nothing waits, so two presses at once cannot both open a session.
     const name = sampleName(pick, style);
     if (this.reading?.name === name) return this.reading.sample;
-    const kept = this.kept(name);
-    if (kept) return heard(kept);
-    if (this.reading) return { outcome: "busy" };
-    const sample = this.read(pick, style).finally(() => {
+    if (this.reading) {
+      const kept = await this.kept(name);
+      return kept ? heard(kept) : { outcome: "busy" };
+    }
+    const sample = this.keptOrRead(pick, style, name).finally(() => {
       this.reading = undefined;
     });
     this.reading = { name, sample };
     return sample;
   }
 
+  private async keptOrRead(
+    pick: LiveVoicePick,
+    style: LiveVoiceSessionStyle,
+    name: string,
+  ): Promise<LiveVoiceSample> {
+    const kept = await this.kept(name);
+    return kept ? heard(kept) : this.read(pick, style);
+  }
+
   private path(name: string): string {
     return join(this.options.dir, `${name}.pcm`);
   }
 
-  private kept(name: string): Buffer | undefined {
+  private async kept(name: string): Promise<Buffer | undefined> {
     let pcm: Buffer | undefined;
     try {
-      pcm = readFileSync(this.path(name));
+      pcm = await readFile(this.path(name));
     } catch {
       pcm = this.unwritten.get(name);
     }

@@ -243,6 +243,19 @@ describe("one sample at a time", () => {
     expect(sessions()).toBe(2);
   });
 
+  it("plays a kept sample while another is being read, and opens nothing for it", async () => {
+    on.choose(GROK);
+    const { samples, models } = await started();
+    const kept = await samples.hear(GROK);
+    on.voice.sampleWaitMs = 200;
+    models.setStyle({ pace: "slower" });
+    const reading = samples.hear(GROK);
+    models.setStyle({ pace: "standard" });
+    expect(await samples.hear(GROK)).toEqual(kept);
+    expect(seconds(await reading)).toBe(4);
+    expect(sessions()).toBe(2);
+  });
+
   it("closes a sample's session before the next one opens", async () => {
     on.choose(GROK);
     const { samples, models } = await started();

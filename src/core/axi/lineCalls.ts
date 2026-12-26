@@ -1,17 +1,21 @@
-import { bridgedToolFromShellCommand } from "./appToolRegistry";
-import { NotPlainCommand, type PlainCommand, shellCommands } from "./commandLine";
+import { bridgedToolFromShellCommand } from "./appToolRegistry.ts";
+import { NotPlainCommand, type PlainCommand, shellCommands } from "./commandLine.ts";
 
 /** An app tool a command line ran, with the fields its flags gave as written. */
 export type LineCall = { tool: string; args: Record<string, unknown> };
 
 /**
- * The app tools a crewmate's command line ran, in order, and whether it ran
- * anything else (docs/axi-commands.md). None for a line a plain reading
+ * The app tools a command line ran, in order, and whether it ran anything
+ * else (docs/axi-commands.md); `toolOf` names the tool a command and its verb
+ * run, a crewmate's unless the caller reads another seat's. None for a line a plain reading
  * cannot follow, such as one with a pipe. The tool's schema is not read, so a
  * number or switch given as a flag stays text; fields that name a file
  * instead of holding their words count the command among the others.
  */
-export function lineCalls(line: string): { calls: LineCall[]; others: boolean } {
+export function lineCalls(
+  line: string,
+  toolOf = (words: string) => bridgedToolFromShellCommand(words)?.tool,
+): { calls: LineCall[]; others: boolean } {
   let commands: PlainCommand[];
   try {
     commands = shellCommands(line);
@@ -20,7 +24,7 @@ export function lineCalls(line: string): { calls: LineCall[]; others: boolean } 
     throw error;
   }
   const calls = commands.flatMap(({ words: [command = "", verb = "", ...flags] }) => {
-    const tool = bridgedToolFromShellCommand(`${command} ${verb}`)?.tool;
+    const tool = toolOf(`${command} ${verb}`);
     const args = tool && !flags.includes("--help") ? fieldsOf(flags) : undefined;
     return tool && args ? [{ tool, args }] : [];
   });

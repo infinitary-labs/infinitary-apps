@@ -8,7 +8,7 @@ import {
   CARD_AXI_COMMAND,
   KNOWLEDGE_AXI_COMMAND,
   TASK_AXI_COMMAND,
-} from "./appToolRegistry";
+} from "./appToolRegistry.ts";
 
 /**
  * The first mate's commands (docs/axi-commands.md, "The first mate's
@@ -233,6 +233,11 @@ export const SEAT_COMMAND_TABLE = appToolTable(SEAT_COMMANDS, false);
 export const SEAT_TOOL_NAMES: readonly SeatToolName[] = SEAT_COMMANDS.flatMap((entry) =>
   entry.verbs.map(({ tool }) => tool),
 );
+
+/** The seat tool a command and its verb run; `undefined` for words that are no seat command. */
+export function seatToolOf(words: string): SeatToolName | undefined {
+  return SEAT_TOOL_NAMES.find((tool) => seatCommandWords(tool) === words);
+}
 
 /** A seat tool as its command writes it, or `undefined` for a tool the seat lacks. */
 export function seatCommandWords(tool: string): string | undefined {

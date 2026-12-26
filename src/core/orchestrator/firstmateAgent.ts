@@ -70,6 +70,7 @@ import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   type FirstmateThinkingLevel,
   keptMessageWords,
+  type ServedState,
 } from "./seat";
 import { digestEntry, digestFor, keepDigest } from "./seatDigest";
 import { SourceFactsRead } from "./sourceFactsRead";
@@ -1581,8 +1582,16 @@ export class FirstmateAgent {
     } catch (caught) {
       console.warn("[firstmate] ask capture failed at turn end:", caught);
     }
+    // The record of where the turn landed is read from disk, and a read that
+    // fails never keeps the turn open: every later message would wait on it.
+    let served: ServedState | undefined;
+    try {
+      served = session.servedState();
+    } catch (caught) {
+      console.warn("[firstmate] could not read where the turn landed at turn end:", caught);
+    }
     const decision = this.decisions.finish({
-      served: session.servedState(),
+      served,
       outcome: failed ? "failed" : "clean",
       error: end.failure?.error,
       inbox: inboxRows && inboxRows.length > 0 ? (failed ? "released" : "acked") : "none",

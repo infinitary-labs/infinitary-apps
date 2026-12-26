@@ -204,6 +204,13 @@ Cada paso entre la revisión y el tripulante se lee en la **Actividad** de la ta
 Una línea de una ronda de revisión también dice cuánto medía el cambio en esa versión, como «El cambio en 7551832 suma +4.621 −0 líneas.», contando aparte los archivos que el proyecto marca como generados, para que veas crecer un cambio de una ronda a la siguiente.
 Cuando un cambio crece mucho más allá de su plan aprobado a lo largo de las rondas de revisión, el revisor, o el tripulante si no hay una revisión abierta, deja de añadir al mismo diseño y te pregunta en una tarjeta: un paso más pequeño que ya funcione, un diseño más simple que mantenga cada garantía, o seguir tal como está. Tu respuesta vale hasta que el cambio supere lo que aceptaste.
 
+### Cuando una comprobación en vivo necesita tu sí {#when-a-live-check-needs-your-yes}
+
+Cuando las comprobaciones de la prueba usan tus cuentas, planes o dispositivos, el tripulante te pide el sí en una sola tarjeta, con una fila por comprobación: qué hace, qué usa y cuánto cuesta una ejecución.
+Todas las filas llegan marcadas, así que un clic las aprueba todas; desmarca las que rechaces.
+Tu sí cubre las ejecuciones posteriores de las comprobaciones que dejaste marcadas, y cualquier otra te pregunta en una tarjeta nueva.
+La tarjeta también nombra una comprobación prevista que aún necesita tu sí y no está en ella.
+
 ### Cuando una comprobación en vivo no puede ejecutarse {#when-a-live-check-cannot-run}
 
 Cuando una comprobación de la prueba no puede ejecutarse, como una que necesita un segundo ordenador, el tripulante te pregunta en una tarjeta qué comprobaciones pueden seguir sin prueba en vivo; el resto queda retenido.

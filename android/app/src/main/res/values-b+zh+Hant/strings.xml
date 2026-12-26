@@ -919,6 +919,13 @@
     <string name="cardChat">聊天</string>
     <string name="cardCheckChangedBody">船員變更了這項檢查要做的事、使用的資源或費用，所以我移除了這個問題的按鈕。船員會依檢查現在的樣子重新詢問。</string>
     <string name="cardCheckChangedTitle">這項檢查在你回答前已變更</string>
+    <string name="cardCheckListChangedBody">船員變更了這份清單中某項檢查要做的事、使用的資源或費用，所以我移除了這個問題的按鈕。船員會依這些檢查現在的樣子重新詢問。</string>
+    <string name="cardCheckListChangedTitle">這份清單中的一項檢查在你回答前已變更</string>
+    <string name="cardCheckListCost">每次執行的費用</string>
+    <string name="cardCheckListCovers">%1$s涵蓋每項勾選的檢查在這個任務中之後的每次執行，包括修正之後和後續版本，前提是每次執行只使用該列列出的資源，且費用不超過該列所寫。未勾選的檢查視為拒絕。這不授予任何合併許可。</string>
+    <string name="cardCheckListLead">%1$s會核准勾選的檢查。每一列預設已勾選；取消勾選你不想執行的檢查。</string>
+    <string name="cardCheckListLeftOut">這張卡片沒有詢問、仍需要你同意的檢查：%1$s</string>
+    <string name="cardCheckListUses">使用的資源</string>
     <string name="cardChosenAutomaticallyByProject">此專案的決定卡片設定選擇了「%1$s」。</string>
     <string name="cardChosenAutomaticallyByTask">此任務的決定卡片設定選擇了「%1$s」。</string>
     <string name="cardChosenAutomaticallyReply">在這裡回覆即可改變方向；在那之前，工作會照這個選擇繼續。</string>

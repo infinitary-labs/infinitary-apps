@@ -1220,7 +1220,10 @@ The reviewer's brief carries the builder's list, so access or a step it covers i
 For a write the task would keep, the crewmate names the entry's card as `github_write`'s allowance, and the write goes once with no card (`kept-write` in "The holds"); a browser handoff and anything no entry names still ask, and the app reads none of the words.
 Each entry names the card its yes was given on, so a check request can take its approval from that yes ("Check approval" below).
 The captain's Allow on a Secrets card that starts a crew program's run is kept in the same record too, covering the crewmate's reason for the run, which names the check, its cost and how long the yes lasts (`docs/secrets.md`, "One yes for a check and its key"); the key's permission stays in Secrets.
-The captain's yes on a check's own approval card is kept in the same record, covering what the check declares it uses and the cost of one run (`checkYesCovers`), so it is served, carried and taken back like any other yes (INF-4446); its timeline row is the validation answer's.
+The captain's yes on a card of checks is kept in the same record, so it is served, carried and taken back like any other yes (INF-4446).
+It is one yes that lists each check it approved as typed facts: its id, what it does, what it uses and the cost of one run (`yesesAfterChecks`, INF-18616).
+Its timeline row is the validation answer's.
+Its served line names the checks it lists and says it covers no other.
 
 A yes carries to the same work, the captain's pick on INF-3170: the task itself, its reviewer, a stronger-model retry (`escalate_from`, or an older `escalated` row) and a takeover of its work (`replaced-by`, or a task that continues its branch with `branch_from`, the captain's "Count branch takeovers"), read through the handed-over relation (`TaskCapture.handedOver`) and any number of earlier tasks (`sameWorkLineage`).
 A yes given on a plan also reaches each part that plan's approval filed, the captain's pick on INF-15656's finding 2 ("Also the parts its approved plan files"): the part reads it labeled with the plan, whose approved plan filed it, and its crewmate still judges whether an ask falls inside the yes's words, so anything more asks (`allowedLineage`).
@@ -1347,10 +1350,25 @@ A check that needs the captain's consent under the general rule declares, in its
 The approval is generic: it names no sign-in or provider, only what the check itself declares (the captain's written-in answer to that plan).
 The builder records a `request` of kind `check` naming the check and binds it to an ordinary decision through `emit_card.validation_request`.
 The host appends a Check approval panel naming the check, what it uses and the cost of one run, and saying the approval covers every later run while each run stays inside those.
+Several checks go on one card (INF-18616, from outside request #1331): `validation_request` names one request and the rest in `checks`.
+The panel is then one list, a checkbox row per check drawn from the record with the same three facts.
+The rows arrive ticked, the captain's pick on that plan ("Ticked: one click approves all, and you untick any you refuse"); Tab reaches each row and Space changes it.
+The click approves exactly the ticked checks, keeps one yes listing them and records the others declined; with no row ticked the card holds its approval and the core refuses it.
+A card holds checks, gaps or an effect, never a mix, and a list's card carries no script or field of its own, so the ticks are the captain's alone.
+A card's words name only the checks its request lists; the host never reads those words.
+Instead the panel and `emit_card`'s answer name each planned check left out: one that declares what it uses and holds no yes the captain keeps now (`checksLeftOut`).
+Naming them informs and refuses nothing.
+A computer still on a version without `checks` asks one check per card.
 A card that already asks the captain which account, model or option to use carries the check request on its default action, so the captain's pick or written-in answer with that click approves it, with no separate approval card.
 A check approval rests on the captain's consent, either through its own card or through a named current source.
 A yes the captain already gave on the work approves a check with no card at all: when the crewmate judges a yes on its Already allowed list covers everything the check declares it uses and the cost of one run, the check request names that yes's card as its `allowance`, or `standing` for the captain's standing override ("The holds" above), whose words are on the same list, or a current captain-origin direction of the task's project or everywhere heard from the captain by its `d:` id (`docs/knowledge.md`, "Heard from the captain").
 The host counts an approval only while the very yes it rests on stays on the task's Already allowed list, or remains current as a direction of the task's project or everywhere whose current revision was heard, so taking that yes back, replacing the standing override, or revising or retiring the direction ends it, and refuses an `allowance` that names no kept yes, `standing` when no override stands, or a yes the captain declined the same check after.
+A yes that lists checks covers those alone, the captain's pick on INF-18543: any other check asks on a new card.
+The host counts it for a check it lists under the same id, or under the same words for what the check does, since a retry or takeover may plan it under another id (`yesListsCheck`).
+Either way the resources and cost must be the same.
+It refuses a request naming that yes for any other check, listing what the yes covers and saying how to ask.
+What a yes in words, a direction, the standing override or a check's yes kept before the app listed its checks covers stays the crewmate's judgment.
+A list asked again under its card's id keeps the checks its earlier yes listed beside the newly approved ones.
 An approval an earlier build kept rests on no yes and counts as before.
 The reviewer judges whether a named yes's words cover what the check declares; one that does not is a finding.
 `TaskService` keeps the approval on the check by its id for every later run and version of the task, including script fixes and reruns, with no limit on runs.
@@ -1359,6 +1377,7 @@ A gap's click counts the same way while the gap stands: its check's whole scenar
 An effect's click stays bound to the version it was asked at, except a validation write ("Visible validation effects" below), whose click counts at any later version while its own scenario reads as it was asked.
 The check the card showed is its three panel fields, what it does, what it uses and the cost of one run (`SHOWN_CHECK_FIELDS`), so a plan revision that rewords only the check's other fields, such as its signal, leaves the click counting (INF-9366 finding 2).
 A plan revision that changes one of those three fields, or removes the check, expires its unanswered ask when it is recorded: the host takes that card's buttons away, leaving it up as a note that says the check changed above what it showed, and the plan's answer names the request, the card and the changed fields, so the crewmate asks again then (`retireCheckQuestions`).
+On a list, that answer also names the card's other requests, which still wait and go up again as they are on the same card, beside the new request.
 A gap's or an effect's click compares its whole scenario.
 A plan revision that changes the check's declared resources or cost, or removes the check, expires the approval.
 A later plan revision that declares exactly the resources and cost the captain approved restores it with no new question, since the captain's answer covers those words; it never restores an ask whose card ended unanswered, or one the captain's newer no to the same words declined (INF-3751).

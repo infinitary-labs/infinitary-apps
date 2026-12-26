@@ -787,6 +787,13 @@
 "cardChat" = "Czat";
 "cardCheckChangedBody" = "Członek załogi zmienił to, co ta kontrola robi, czego używa lub ile kosztuje, więc przyciski tego pytania zostały przeze mnie usunięte. Zapyta ponownie o kontrolę w jej obecnym kształcie.";
 "cardCheckChangedTitle" = "Ta kontrola zmieniła się, zanim padła twoja odpowiedź";
+"cardCheckListChangedBody" = "Członek załogi zmienił to, co jedna z kontroli na tej liście robi, czego używa lub ile kosztuje, więc przyciski tego pytania zostały przeze mnie usunięte. Zapyta ponownie o kontrole w ich obecnym kształcie.";
+"cardCheckListChangedTitle" = "Kontrola z tej listy zmieniła się, zanim padła twoja odpowiedź";
+"cardCheckListCost" = "Koszt jednego uruchomienia";
+"cardCheckListCovers" = "%1$@ obejmuje każde późniejsze uruchomienie każdej zaznaczonej kontroli w tym zadaniu, po poprawkach i w późniejszych wersjach, dopóki każde uruchomienie używa tylko tego, co podaje jego wiersz, i nie kosztuje więcej, niż w nim zapisano. Odznaczona kontrola zostaje odrzucona. Nie daje to zgody na scalenie.";
+"cardCheckListLead" = "%1$@ zatwierdza zaznaczone kontrole. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.";
+"cardCheckListLeftOut" = "Nieujęte w pytaniu na tej karcie i nadal wymagające twojej zgody: %1$@";
+"cardCheckListUses" = "Czego używa";
 "cardChosenAutomaticallyByProject" = "Ustawienie „Karty decyzji” tego projektu wybrało „%1$@”.";
 "cardChosenAutomaticallyByTask" = "Ustawienie „Karty decyzji” tego zadania wybrało „%1$@”.";
 "cardChosenAutomaticallyReply" = "Odpowiedz tutaj, aby zmienić kurs; tymczasem praca toczy się dalej z tym wyborem.";

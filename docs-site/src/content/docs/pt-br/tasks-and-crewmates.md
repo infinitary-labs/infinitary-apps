@@ -204,6 +204,13 @@ Cada passo entre a revisão e o tripulante aparece na **Atividade** da tarefa co
 Uma linha de uma rodada de revisão também diz o tamanho da mudança naquela versão, como "A mudança em 7551832 soma +4.621 −0 linhas.", contando à parte os arquivos que o projeto marca como gerados, para você ver uma mudança crescer de uma rodada para a outra.
 Quando uma mudança cresce muito além do plano aprovado ao longo das rodadas de revisão, o revisor, ou o tripulante quando não há revisão aberta, para de acrescentar ao mesmo desenho e pergunta a você em um cartão: um passo menor que já funcione, um desenho mais simples que mantenha cada garantia, ou seguir como está. Sua resposta vale até a mudança ultrapassar o que você aceitou.
 
+### Quando uma verificação ao vivo precisa do seu sim {#when-a-live-check-needs-your-yes}
+
+Quando verificações da prova usam suas contas, planos ou dispositivos, o tripulante pede o seu sim em um só cartão, com uma linha por verificação: o que ela faz, o que usa e quanto custa uma execução.
+Todas as linhas vêm marcadas, então um clique aprova todas; desmarque as que você recusar.
+Seu sim cobre as execuções posteriores das verificações que você deixou marcadas, e qualquer outra pergunta a você em um novo cartão.
+O cartão também nomeia uma verificação planejada que ainda precisa do seu sim e não está nele.
+
 ### Quando uma verificação ao vivo não pode rodar {#when-a-live-check-cannot-run}
 
 Quando uma verificação da prova não pode rodar, como uma que precisa de um segundo computador, o tripulante pergunta a você em um cartão quais verificações podem seguir sem prova ao vivo; o resto fica retido.

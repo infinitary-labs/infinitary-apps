@@ -23,7 +23,11 @@ import {
 import type { Card } from "@shared/cards";
 import { choiceWords, STANDING_WORDS_FROM } from "@shared/holds";
 import { servedNumber } from "@shared/i18n/format";
-import { checkYesCovers, type ValidationScenario } from "@shared/liveValidation";
+import {
+  checkYesCovers,
+  VALIDATION_CHECKS_FIELD,
+  type ValidationScenario,
+} from "@shared/liveValidation";
 import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,
@@ -365,7 +369,9 @@ describe("a yes the captain gave on a crewmate's card", () => {
 
   // INF-4446, the captain's "pivot to the fuller fix": a yes on a check's own
   // card is one of the captain's yeses, kept in the same record as the rest.
-  it("keeps a yes given on a check's own card with the others, so a later check names it and taking it back ends both", async () => {
+  // INF-18616, the captain's pick "any other check asks you on a new card":
+  // that yes lists its check and covers no other.
+  it("keeps a yes given on a check's own card with the others, covering that check alone until it is taken back", async () => {
     const h = await startedTask([], true);
     const live = await plannedChecks(h, [OWN_ACCOUNT, REPOSITORY_LIST]);
     await live.check("own-account-ask", OWN_ACCOUNT.id);
@@ -389,6 +395,14 @@ describe("a yes the captain gave on a crewmate's card", () => {
       covers: checkYesCovers(OWN_ACCOUNT),
       card: card.id,
       at: expect.any(Number),
+      checks: [
+        {
+          id: "own-account",
+          action: "Run the sign-in check against your own GitHub account.",
+          resources: "Your own GitHub account, signed in through the app",
+          cost: "One sign-in check; it changes nothing on the account",
+        },
+      ],
     };
     expect(h.tasks.get(h.taskId)?.delivery?.captainAllowances).toEqual([yes]);
     const record = h.tasks.get(h.taskId);
@@ -398,18 +412,72 @@ describe("a yes the captain gave on a crewmate's card", () => {
         alreadyAllowedWords(alreadyAllowed(h.tasks, record), "crewmate", "github_write"),
       ),
     );
-    // The crewmate judges that yes covers a second check on the same sign-in.
-    const cardsBefore = h.supervisor.cards.snapshot().length;
-    await live.check("repositories-from-yes", REPOSITORY_LIST.id, card.id);
-    await live.run("both-checks");
+    // The second check runs on the same sign-in, and that yes does not list it.
+    await expect(live.check("repositories-from-yes", REPOSITORY_LIST.id, card.id)).rejects.toThrow(
+      "lists these checks and covers no other: own-account",
+    );
+    await expect(live.run("both-checks")).rejects.toThrow(REPOSITORY_LIST.id);
+    await live.run("own-account-alone", [OWN_ACCOUNT.id]);
     expect(h.tasks.get(h.taskId)?.delivery?.liveValidation?.runs.map((r) => r.id)).toEqual([
-      "both-checks",
+      "own-account-alone",
     ]);
-    expect(h.supervisor.cards.snapshot()).toHaveLength(cardsBefore);
     h.supervisor.overrides.withdrawAllowance(h.taskId, card.id);
-    await expect(live.run("after-take-back")).rejects.toThrow(OWN_ACCOUNT.id);
-    await expect(live.run("after-take-back", [REPOSITORY_LIST.id])).rejects.toThrow(
-      REPOSITORY_LIST.id,
+    await expect(live.run("after-take-back", [OWN_ACCOUNT.id])).rejects.toThrow(OWN_ACCOUNT.id);
+  });
+
+  // INF-18616 (#1331): a card's words named several checks while its yes
+  // covered one, and nothing said so.
+  it("asks about several checks on one card, keeps the ticked ones as one yes, and names the check left out", async () => {
+    const PROFILE: ValidationScenario = {
+      ...OWN_ACCOUNT,
+      id: "profile-page",
+      action: "Open your profile page through the fixed sign-in.",
+      cost: "One page read; it changes nothing on the account",
+    };
+    const h = await startedTask([], true);
+    const live = await plannedChecks(h, [OWN_ACCOUNT, REPOSITORY_LIST, PROFILE]);
+    await live.check("own-account-ask", OWN_ACCOUNT.id);
+    await live.check("repositories-ask", REPOSITORY_LIST.id);
+    const show = async (body: string, checks: string[]) =>
+      h.specs[0]?.onCard?.({
+        title: "Approve the sign-in checks on your account?",
+        body,
+        actions: [
+          { id: "approve", label: "Approve the checks", default: true },
+          { id: "hold", label: "Not now" },
+        ],
+        validationDecision: { request: "own-account-ask", action: "approve", checks },
+      });
+    const words = "<p>The checks sign in with your own account and change nothing on it.</p>";
+    // The ticks are the captain's alone, and one row is one check.
+    await expect(show(`${words}<script>tick()</script>`, ["repositories-ask"])).rejects.toThrow(
+      "carries no script",
+    );
+    await expect(show(words, ["own-account-ask"])).rejects.toThrow("distinct requests of one kind");
+    const answer = JSON.stringify(await show(words, ["repositories-ask"]));
+    expect(answer).toContain("holding no current yes: profile-page");
+    await endTurn(h.crewmate, h.taskId, "The checks wait on your approval.");
+    const card = h.supervisor.cards.snapshot().find((entry) => entry.taskId === h.taskId);
+    if (!card) throw new Error("the list card did not go up");
+    const left = card.body.slice(card.body.indexOf("data-inf-checks-left-out"));
+    expect(left).toContain(PROFILE.action);
+    expect(left).not.toContain(REPOSITORY_LIST.action);
+    h.supervisor.cardActions.act(card.id, "approve", "chrome", {
+      answers: [{ name: VALIDATION_CHECKS_FIELD, values: ["repositories-ask"], changed: true }],
+    });
+    await tick();
+    const delivery = h.tasks.get(h.taskId)?.delivery;
+    expect(
+      delivery?.captainAllowances?.map((yes) => [yes.card, yes.checks?.map(({ id }) => id)]),
+    ).toEqual([[card.id, ["repository-list"]]]);
+    expect(
+      delivery?.liveValidation?.permissions.map(({ request, state }) => [request.id, state]),
+    ).toEqual([
+      ["own-account-ask", "declined"],
+      ["repositories-ask", "approved"],
+    ]);
+    await expect(live.check("own-account-from-yes", OWN_ACCOUNT.id, card.id)).rejects.toThrow(
+      "covers no other: repository-list",
     );
   });
 

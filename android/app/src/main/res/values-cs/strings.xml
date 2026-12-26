@@ -1048,6 +1048,13 @@
     <string name="cardChat">Chat</string>
     <string name="cardCheckChangedBody">Člen posádky změnil, co tato kontrola dělá, co používá nebo kolik stojí, a tak jsem z této otázky odebral tlačítka. Na kontrolu v její současné podobě se zeptá znovu.</string>
     <string name="cardCheckChangedTitle">Tato kontrola se změnila ještě před vaší odpovědí</string>
+    <string name="cardCheckListChangedBody">Člen posádky změnil, co některá kontrola v tomto seznamu dělá, co používá nebo kolik stojí, a tak jsem z této otázky odebral tlačítka. Na kontroly v jejich současné podobě se zeptá znovu.</string>
+    <string name="cardCheckListChangedTitle">Kontrola v tomto seznamu se změnila ještě před vaší odpovědí</string>
+    <string name="cardCheckListCost">Cena jednoho spuštění</string>
+    <string name="cardCheckListCovers">%1$s platí pro každé další spuštění každé zaškrtnuté kontroly v tomto úkolu, po opravách i v dalších verzích, dokud každé spuštění používá jen to, co uvádí jeho řádek, a nestojí víc, než řádek říká. Nezaškrtnutá kontrola je odmítnuta. Povolení ke sloučení to nedává.</string>
+    <string name="cardCheckListLead">%1$s schválí zaškrtnuté kontroly. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.</string>
+    <string name="cardCheckListLeftOut">Na této kartě se neptáme a stále potřebuje váš souhlas: %1$s</string>
+    <string name="cardCheckListUses">Co používá</string>
     <string name="cardChosenAutomaticallyByProject">Nastavení „Karty rozhodnutí“ tohoto projektu zvolilo „%1$s“.</string>
     <string name="cardChosenAutomaticallyByTask">Nastavení „Karty rozhodnutí“ tohoto úkolu zvolilo „%1$s“.</string>
     <string name="cardChosenAutomaticallyReply">Chcete-li změnit směr, odpovězte tady; práce mezitím pokračuje s touto volbou.</string>

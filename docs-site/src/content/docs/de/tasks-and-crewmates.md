@@ -204,6 +204,13 @@ Jeder Schritt zwischen dem Review und dem Crewmitglied steht in der **Aktivität
 Eine Zeile aus einer Review-Runde nennt auch, wie groß die Änderung bei dieser Version war, etwa „Die Änderung bei 7551832 umfasst +4.621 −0 Zeilen.“, wobei Dateien, die das Projekt als generiert markiert, getrennt gezählt werden; so siehst du, wie eine Änderung von Runde zu Runde wächst.
 Wächst eine Änderung über die Review-Runden weit über ihren genehmigten Plan hinaus, baut der Reviewer, oder das Crewmitglied, wenn kein Review offen ist, nicht weiter am selben Entwurf und fragt dich auf einer Karte: ein kleinerer Schritt, der schon funktioniert, ein einfacherer Entwurf, der jede Zusicherung hält, oder weiter wie gebaut. Deine Antwort gilt, bis die Änderung über das hinauswächst, was du angenommen hast.
 
+### Wenn eine Live-Prüfung dein Ja braucht {#when-a-live-check-needs-your-yes}
+
+Wenn Prüfungen im Nachweis deine Konten, Abos oder Geräte nutzen, bittet dich das Crewmitglied auf einer Karte um dein Ja, mit einer Zeile je Prüfung: was sie tut, was sie nutzt und was ein Lauf kostet.
+Jede Zeile ist schon angehakt, ein Klick genehmigt also alle; entferne den Haken bei jeder, die du ablehnst.
+Dein Ja gilt für spätere Läufe der Prüfungen, die angehakt geblieben sind, und nach jeder anderen Prüfung wirst du auf einer neuen Karte gefragt.
+Die Karte nennt auch eine geplante Prüfung, die noch dein Ja braucht und nicht auf ihr steht.
+
 ### Wenn eine Live-Prüfung nicht laufen kann {#when-a-live-check-cannot-run}
 
 Kann eine Prüfung im Nachweis nicht laufen, etwa eine, die einen zweiten Computer braucht, fragt dich das Crewmitglied auf einer Karte, welche Prüfungen ohne Live-Nachweis weitergehen dürfen; der Rest bleibt angehalten.

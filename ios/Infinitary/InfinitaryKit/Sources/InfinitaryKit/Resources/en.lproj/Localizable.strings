@@ -787,6 +787,13 @@
 "cardChat" = "Chat";
 "cardCheckChangedBody" = "The crewmate changed what this check does, uses or costs, so I removed this question's buttons. It will ask again about the check as it is now.";
 "cardCheckChangedTitle" = "This check changed before you answered";
+"cardCheckListChangedBody" = "The crewmate changed what a check in this list does, uses or costs, so I removed this question's buttons. It will ask again about the checks as they are now.";
+"cardCheckListChangedTitle" = "A check in this list changed before you answered";
+"cardCheckListCost" = "Cost of one run";
+"cardCheckListCovers" = "%1$@ covers every later run of each ticked check in this task, after fixes and on later versions, while each run uses only what its row names and costs no more than its row says. An unticked check is declined. It grants no merge permission.";
+"cardCheckListLead" = "%1$@ approves the ticked checks. Every row comes ticked; untick any you do not want run.";
+"cardCheckListLeftOut" = "Not asked on this card, and still needing your yes: %1$@";
+"cardCheckListUses" = "What it uses";
 "cardChosenAutomaticallyByProject" = "This project's Decision cards setting chose “%1$@”.";
 "cardChosenAutomaticallyByTask" = "This task's Decision cards setting chose “%1$@”.";
 "cardChosenAutomaticallyReply" = "Reply here to change course; work goes on with this choice meanwhile.";

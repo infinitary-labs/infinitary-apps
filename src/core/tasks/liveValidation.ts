@@ -30,6 +30,7 @@ import {
   validationScenarioSchema,
   validationStateRevision,
   verdictContradiction,
+  yesListsCheck,
 } from "@shared/liveValidation";
 import { findingsBlock } from "@shared/rigor";
 import { appTool } from "../axi/appToolWords";
@@ -61,6 +62,22 @@ function reviewVerdictProblem(
 
 function missingAllowance(source: string): string {
   return `${source === STANDING_WORDS_FROM ? "No standing override of the captain's stands on this task now." : `No current consent from ${source} stands on this task.`} Name a current direction you are served, heard from the captain, by its d: id, standing for the task override, or a kept yes's card from Already allowed whose words cover the request; a direction whose served heard is false is no yes. Otherwise ask through ${appTool("emit_card")}.validation_request.`;
+}
+
+/** INF-18616: a yes that lists checks covers those alone, so the refusal names them and how to ask. */
+function unlistedCheck(
+  card: string,
+  checks: NonNullable<ValidationAllowance["checks"]>,
+  scenario: ValidationScenario,
+): string {
+  const listed = checks
+    .map(
+      ({ id, resources, cost }) =>
+        `${id} (uses ${JSON.stringify(resources)}, one run costs ${JSON.stringify(cost)})`,
+    )
+    .join("; ");
+  // i18n-exempt: served only to the crewmate as its report tool's refusal
+  return `The captain's yes on ${card} lists these checks and covers no other: ${listed}. It does not list ${scenario.id} as planned now (uses ${JSON.stringify(scenario.resources)}, one run costs ${JSON.stringify(scenario.cost)}). Record this request without allowance and ask through ${appTool("emit_card")}.validation_request; several checks go on one card, one as request and the rest in checks.`;
 }
 
 /** The project and branch a task publishes its change on. */
@@ -463,6 +480,8 @@ export function recordValidation(
             yes: yes.card,
             allowanceSnapshot,
           };
+          if (yes.checks && !yesListsCheck(yes.checks, scenario))
+            fail(unlistedCheck(yes.card, yes.checks, scenario));
           if (newerNo(state, approval, yes.at))
             fail(
               `The captain declined this check after that yes; ask again through ${appTool("emit_card")}.validation_request.`,
@@ -519,7 +538,9 @@ export function recordValidation(
       if (
         !permission ||
         permission.state !== "requested" ||
-        (permission.request.kind !== "gap" &&
+        // INF-18616: a check's ask counts at every version (INF-6250), so an
+        // ask still waiting goes back up beside a changed one after a commit.
+        (permission.request.kind === "effect" &&
           !carriedWrite(permission.request) &&
           permission.request.head !== context.head) ||
         !context.decision
@@ -533,8 +554,8 @@ export function recordValidation(
             `The scenario ${permission.request.scenario} changed since ${permission.request.id} was asked; record a new request for the scenario as it reads now.`,
           );
       }
-      // INF-1824: gaps of one version share one checklist card; any other
-      // request keeps its own decision.
+      // INF-1824 and INF-18616: gaps of one version share one checklist card,
+      // and checks share one list; an effect keeps its own decision.
       const shared = state.permissions.filter(
         (other) =>
           other !== permission &&
@@ -542,14 +563,17 @@ export function recordValidation(
           other.decision?.card === input.card,
       );
       if (
-        shared.length &&
-        (permission.request.kind !== "gap" ||
-          shared.some(
-            (other) =>
-              other.request.kind !== "gap" || other.request.head !== permission.request.head,
-          ))
+        shared.some(
+          (other) =>
+            permission.request.kind === "effect" ||
+            other.request.kind !== permission.request.kind ||
+            (other.request.kind === "gap" && other.request.head !== permission.request.head),
+        )
       )
-        fail("One decision approves only one validation request, or the gaps of one version.");
+        fail(
+          // i18n-exempt: served only to the crewmate as its card tool's refusal
+          "One decision approves only one validation request, the gaps of one version, or a list of checks.",
+        );
       if (permission.request.kind === "gap" && !standingGap(state, permission))
         fail("The required gap changed; report and ask about the current gap.");
       if (
@@ -766,9 +790,9 @@ function carryObservation(
 export class StaleValidationDecisionError extends Error {}
 
 /**
- * INF-4497 finding 3: whether a click is the approval of a checklist of
- * several gaps with none of its rows ticked. Such a click accepts nothing,
- * so the card refuses it rather than recording every gap declined.
+ * INF-4497 finding 3: whether a click is the approval of a list of several
+ * gaps or checks with none of its rows ticked. Such a click accepts nothing,
+ * so the card refuses it rather than recording every row declined.
  */
 export function checklistApprovesNothing(
   state: LiveValidation,
@@ -797,7 +821,7 @@ export function decideValidation(
     label: string;
     at: number;
     head: string;
-    /** INF-1824: the rows ticked on a checklist of several gaps; the rest stay held. */
+    /** INF-1824 and INF-18616: the rows ticked on a list of several gaps or checks; the rest are declined. */
     ticked?: readonly string[];
   },
 ): LiveValidation {
@@ -917,7 +941,12 @@ function retireShownChangedChecks(state: LiveValidation): void {
 export type RetiredCheckAsk = {
   request: string;
   scenario: string;
-  card?: { id: string; offer: string };
+  card?: {
+    id: string;
+    offer: string;
+    /** On a card that listed several checks (INF-18616): its other asks the plan left standing, which go up again as they are. */
+    waiting?: string[];
+  };
   /** The shown fields the plan changed; empty when the plan dropped the check. */
   changed: ReturnType<typeof changedShownCheck>;
 };
@@ -932,12 +961,31 @@ export function retiredCheckAsks(
     const after = next.permissions.find((item) => item.request.id === before.request.id);
     if (after?.state !== "expired" || after.answer) return [];
     const scenario = next.scenarios.find((item) => item.id === before.request.scenario);
+    const { decision } = before;
+    const beside = (previous?.permissions ?? []).filter(
+      (other) =>
+        other !== before &&
+        other.state === "requested" &&
+        other.decision?.card === decision?.card &&
+        other.decision?.offer === decision?.offer,
+    );
+    const waiting = beside
+      .map((other) => other.request.id)
+      .filter((id) =>
+        next.permissions.some((item) => item.request.id === id && item.state === "requested"),
+      );
     return [
       {
         request: before.request.id,
         scenario: before.request.scenario,
-        ...(before.decision
-          ? { card: { id: before.decision.card, offer: before.decision.offer } }
+        ...(decision
+          ? {
+              card: {
+                id: decision.card,
+                offer: decision.offer,
+                ...(beside.length ? { waiting } : {}),
+              },
+            }
           : {}),
         changed: scenario ? changedShownCheck(before.scenario, scenario) : [],
       },

@@ -787,6 +787,13 @@
 "cardChat" = "チャット";
 "cardCheckChangedBody" = "乗組員がこのチェックの内容、使うもの、またはコストを変えたため、この質問のボタンを外しました。乗組員が今のチェックについて改めて尋ねます。";
 "cardCheckChangedTitle" = "回答の前にこのチェックが変わりました";
+"cardCheckListChangedBody" = "乗組員がこのリストのチェックの内容、使うもの、またはコストを変えたため、この質問のボタンを外しました。乗組員が今のチェックについて改めて尋ねます。";
+"cardCheckListChangedTitle" = "回答の前にこのリストのチェックが変わりました";
+"cardCheckListCost" = "1 回の実行コスト";
+"cardCheckListCovers" = "%1$@は、印の付いた各チェックのこのタスクでの以後の実行すべてに及びます。修正後や以後のバージョンも含みますが、各実行が使うのはその行に書かれたものだけで、コストもその行の内容を超えない場合に限ります。印を外したチェックは却下されます。マージの許可にはなりません。";
+"cardCheckListLead" = "%1$@は、印の付いた行のチェックを承認します。各行には最初から印が付いています。実行したくない行は印を外してください。";
+"cardCheckListLeftOut" = "このカードでは尋ねておらず、まだあなたの承認が必要なチェック：%1$@";
+"cardCheckListUses" = "使うもの";
 "cardChosenAutomaticallyByProject" = "このプロジェクトの判断カードの設定で「%1$@」を選びました。";
 "cardChosenAutomaticallyByTask" = "このタスクの判断カードの設定で「%1$@」を選びました。";
 "cardChosenAutomaticallyReply" = "方針を変えるにはここに返信してください。それまでは、この選択のまま作業が進みます。";

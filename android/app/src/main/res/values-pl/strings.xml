@@ -1048,6 +1048,13 @@
     <string name="cardChat">Czat</string>
     <string name="cardCheckChangedBody">Członek załogi zmienił to, co ta kontrola robi, czego używa lub ile kosztuje, więc przyciski tego pytania zostały przeze mnie usunięte. Zapyta ponownie o kontrolę w jej obecnym kształcie.</string>
     <string name="cardCheckChangedTitle">Ta kontrola zmieniła się, zanim padła twoja odpowiedź</string>
+    <string name="cardCheckListChangedBody">Członek załogi zmienił to, co jedna z kontroli na tej liście robi, czego używa lub ile kosztuje, więc przyciski tego pytania zostały przeze mnie usunięte. Zapyta ponownie o kontrole w ich obecnym kształcie.</string>
+    <string name="cardCheckListChangedTitle">Kontrola z tej listy zmieniła się, zanim padła twoja odpowiedź</string>
+    <string name="cardCheckListCost">Koszt jednego uruchomienia</string>
+    <string name="cardCheckListCovers">%1$s obejmuje każde późniejsze uruchomienie każdej zaznaczonej kontroli w tym zadaniu, po poprawkach i w późniejszych wersjach, dopóki każde uruchomienie używa tylko tego, co podaje jego wiersz, i nie kosztuje więcej, niż w nim zapisano. Odznaczona kontrola zostaje odrzucona. Nie daje to zgody na scalenie.</string>
+    <string name="cardCheckListLead">%1$s zatwierdza zaznaczone kontrole. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.</string>
+    <string name="cardCheckListLeftOut">Nieujęte w pytaniu na tej karcie i nadal wymagające twojej zgody: %1$s</string>
+    <string name="cardCheckListUses">Czego używa</string>
     <string name="cardChosenAutomaticallyByProject">Ustawienie „Karty decyzji” tego projektu wybrało „%1$s”.</string>
     <string name="cardChosenAutomaticallyByTask">Ustawienie „Karty decyzji” tego zadania wybrało „%1$s”.</string>
     <string name="cardChosenAutomaticallyReply">Odpowiedz tutaj, aby zmienić kurs; tymczasem praca toczy się dalej z tym wyborem.</string>

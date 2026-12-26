@@ -1005,6 +1005,13 @@
     <string name="cardChat">Conversar</string>
     <string name="cardCheckChangedBody">El tripulante cambió lo que hace, usa o cuesta esta comprobación, así que quité los botones de esta pregunta. Volverá a preguntar por la comprobación tal como es ahora.</string>
     <string name="cardCheckChangedTitle">Esta comprobación cambió antes de que respondieras</string>
+    <string name="cardCheckListChangedBody">El tripulante cambió lo que hace, usa o cuesta una comprobación de esta lista, así que quité los botones de esta pregunta. Volverá a preguntar por las comprobaciones tal como son ahora.</string>
+    <string name="cardCheckListChangedTitle">Una comprobación de esta lista cambió antes de que respondieras</string>
+    <string name="cardCheckListCost">Coste de una ejecución</string>
+    <string name="cardCheckListCovers">%1$s cubre todas las ejecuciones posteriores de cada comprobación marcada en esta tarea, tras correcciones y en versiones posteriores, mientras cada ejecución use solo lo que indica su fila y no cueste más de lo que dice. Una comprobación sin marcar queda rechazada. No concede permiso para fusionar.</string>
+    <string name="cardCheckListLead">%1$s aprueba las comprobaciones marcadas. Todas las filas vienen marcadas; desmarca las que no quieras ejecutar.</string>
+    <string name="cardCheckListLeftOut">No se pregunta en esta tarjeta y aún necesita tu sí: %1$s</string>
+    <string name="cardCheckListUses">Qué usa</string>
     <string name="cardChosenAutomaticallyByProject">La opción Tarjetas de decisión de este proyecto eligió «%1$s».</string>
     <string name="cardChosenAutomaticallyByTask">La opción Tarjetas de decisión de esta tarea eligió «%1$s».</string>
     <string name="cardChosenAutomaticallyReply">Responde aquí para cambiar el rumbo; mientras tanto, el trabajo sigue con esta elección.</string>

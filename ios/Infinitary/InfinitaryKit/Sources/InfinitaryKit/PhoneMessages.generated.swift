@@ -835,6 +835,13 @@ public enum PhoneMessages {
     public static func `cardChat`() -> String { PhoneWords.format("cardChat", []) }
     public static func `cardCheckChangedBody`() -> String { PhoneWords.format("cardCheckChangedBody", []) }
     public static func `cardCheckChangedTitle`() -> String { PhoneWords.format("cardCheckChangedTitle", []) }
+    public static func `cardCheckListChangedBody`() -> String { PhoneWords.format("cardCheckListChangedBody", []) }
+    public static func `cardCheckListChangedTitle`() -> String { PhoneWords.format("cardCheckListChangedTitle", []) }
+    public static func `cardCheckListCost`() -> String { PhoneWords.format("cardCheckListCost", []) }
+    public static func `cardCheckListCovers`(`button`: String) -> String { PhoneWords.format("cardCheckListCovers", [`button`]) }
+    public static func `cardCheckListLead`(`button`: String) -> String { PhoneWords.format("cardCheckListLead", [`button`]) }
+    public static func `cardCheckListLeftOut`(`checks`: String) -> String { PhoneWords.format("cardCheckListLeftOut", [`checks`]) }
+    public static func `cardCheckListUses`() -> String { PhoneWords.format("cardCheckListUses", []) }
     public static func `cardChosenAutomaticallyByProject`(`label`: String) -> String { PhoneWords.format("cardChosenAutomaticallyByProject", [`label`]) }
     public static func `cardChosenAutomaticallyByTask`(`label`: String) -> String { PhoneWords.format("cardChosenAutomaticallyByTask", [`label`]) }
     public static func `cardChosenAutomaticallyReply`() -> String { PhoneWords.format("cardChosenAutomaticallyReply", []) }
@@ -11083,6 +11090,13 @@ extension PhoneWords {
         "cardChat": [],
         "cardCheckChangedBody": [],
         "cardCheckChangedTitle": [],
+        "cardCheckListChangedBody": [],
+        "cardCheckListChangedTitle": [],
+        "cardCheckListCost": [],
+        "cardCheckListCovers": ["button"],
+        "cardCheckListLead": ["button"],
+        "cardCheckListLeftOut": ["checks"],
+        "cardCheckListUses": [],
         "cardChosenAutomaticallyByProject": ["label"],
         "cardChosenAutomaticallyByTask": ["label"],
         "cardChosenAutomaticallyReply": [],

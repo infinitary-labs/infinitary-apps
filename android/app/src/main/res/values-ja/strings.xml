@@ -919,6 +919,13 @@
     <string name="cardChat">チャット</string>
     <string name="cardCheckChangedBody">乗組員がこのチェックの内容、使うもの、またはコストを変えたため、この質問のボタンを外しました。乗組員が今のチェックについて改めて尋ねます。</string>
     <string name="cardCheckChangedTitle">回答の前にこのチェックが変わりました</string>
+    <string name="cardCheckListChangedBody">乗組員がこのリストのチェックの内容、使うもの、またはコストを変えたため、この質問のボタンを外しました。乗組員が今のチェックについて改めて尋ねます。</string>
+    <string name="cardCheckListChangedTitle">回答の前にこのリストのチェックが変わりました</string>
+    <string name="cardCheckListCost">1 回の実行コスト</string>
+    <string name="cardCheckListCovers">%1$sは、印の付いた各チェックのこのタスクでの以後の実行すべてに及びます。修正後や以後のバージョンも含みますが、各実行が使うのはその行に書かれたものだけで、コストもその行の内容を超えない場合に限ります。印を外したチェックは却下されます。マージの許可にはなりません。</string>
+    <string name="cardCheckListLead">%1$sは、印の付いた行のチェックを承認します。各行には最初から印が付いています。実行したくない行は印を外してください。</string>
+    <string name="cardCheckListLeftOut">このカードでは尋ねておらず、まだあなたの承認が必要なチェック：%1$s</string>
+    <string name="cardCheckListUses">使うもの</string>
     <string name="cardChosenAutomaticallyByProject">このプロジェクトの判断カードの設定で「%1$s」を選びました。</string>
     <string name="cardChosenAutomaticallyByTask">このタスクの判断カードの設定で「%1$s」を選びました。</string>
     <string name="cardChosenAutomaticallyReply">方針を変えるにはここに返信してください。それまでは、この選択のまま作業が進みます。</string>

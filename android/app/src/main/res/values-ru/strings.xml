@@ -1048,6 +1048,13 @@
     <string name="cardChat">Чат</string>
     <string name="cardCheckChangedBody">Член экипажа изменил то, что эта проверка делает, использует или сколько она стоит, поэтому я убрал кнопки этого вопроса. Он спросит снова о проверке в её нынешнем виде.</string>
     <string name="cardCheckChangedTitle">Эта проверка изменилась до вашего ответа</string>
+    <string name="cardCheckListChangedBody">Член экипажа изменил то, что одна из проверок в этом списке делает, использует или сколько она стоит, поэтому я убрал кнопки этого вопроса. Он спросит снова о проверках в их нынешнем виде.</string>
+    <string name="cardCheckListChangedTitle">Проверка в этом списке изменилась до вашего ответа</string>
+    <string name="cardCheckListCost">Стоимость одного запуска</string>
+    <string name="cardCheckListCovers">%1$s: действует на все последующие запуски каждой отмеченной проверки в этой задаче, после исправлений и в следующих версиях, пока каждый запуск использует только то, что указано в его строке, и стоит не больше указанного. Проверка без галочки отклоняется. Разрешения на слияние это не даёт.</string>
+    <string name="cardCheckListLead">%1$s: одобряет отмеченные проверки. Во всех строках стоят галочки; снимите их там, где запускать не нужно.</string>
+    <string name="cardCheckListLeftOut">Не спрошено на этой карточке и всё ещё требует вашего согласия: %1$s</string>
+    <string name="cardCheckListUses">Что использует</string>
     <string name="cardChosenAutomaticallyByProject">Настройка «Карточки решений» этого проекта выбрала вариант «%1$s».</string>
     <string name="cardChosenAutomaticallyByTask">Настройка «Карточки решений» этой задачи выбрала вариант «%1$s».</string>
     <string name="cardChosenAutomaticallyReply">Ответьте здесь, чтобы изменить курс; пока работа продолжается с этим выбором.</string>

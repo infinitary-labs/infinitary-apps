@@ -19,7 +19,7 @@ import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { forgePlace } from "@shared/forge";
 import { fixedHoldWords, softHoldWords } from "@shared/holds";
 import { saidMark } from "@shared/i18n/said";
-import { runWithCarried } from "@shared/liveValidation";
+import { checksLeftOut, runWithCarried, type ValidationScenario } from "@shared/liveValidation";
 import { mergeActionsOf } from "@shared/mergeHeld";
 import { isForkReview, type MergeReview } from "@shared/mergeReview";
 import { hostedPresentation } from "@shared/presentationDestination";
@@ -97,8 +97,10 @@ import { contributionStatusLine, pendingMergeLine } from "./settleWords";
 import { seenBefore, sinceSeenNotice, sinceSeenSection } from "./sinceSeen";
 import { stepsMomentUnsaidWake } from "./startWakes";
 import {
+  leftOutNotice,
   refuseValidationBinding,
   stackAsks,
+  type ValidationBinding,
   validationPermissionsOf,
   validationRequestStrip,
   validationRequestsOf,
@@ -586,6 +588,20 @@ export class CrewmateCards {
     return JSON.stringify(read, null, 2);
   }
 
+  /** The planned checks a card asking about checks leaves out; none for a gap's or an effect's card. */
+  private leftOut(taskId: string, binding: ValidationBinding): ValidationScenario[] {
+    const record = this.options.tasks.get(taskId);
+    const requests = validationRequestsOf(binding);
+    if (validationPermissionsOf(record, requests)[0]?.request.kind !== "check" || !record)
+      return [];
+    const head = record.delivery?.validationHead;
+    return checksLeftOut(
+      record.delivery?.liveValidation,
+      requests,
+      keptYeses(this.options.tasks, record, head, this.options.knowledge?.directions),
+    );
+  }
+
   private addCrewmateCard(
     task: TaskRuntime,
     input: DeclaredCardInput & { selectedRequest?: number },
@@ -962,6 +978,7 @@ export class CrewmateCards {
             ),
             shown.actions.find((action) => action.id === input.validationDecision?.action)?.label ??
               input.validationDecision.action,
+            this.leftOut(task.id, input.validationDecision),
           )
         : "") +
       (input.standing ? standingStrip(input.standing.covers) : "") +
@@ -1178,7 +1195,10 @@ export class CrewmateCards {
               summary: sinceSeen !== undefined,
             })
           : "";
-      return `${id}${revisionNotice(this.host.cards.revisionChanges(id))}${since}${stepsWords}`;
+      const leftOut = input.validationDecision
+        ? leftOutNotice(this.leftOut(task.id, input.validationDecision))
+        : "";
+      return `${id}${revisionNotice(this.host.cards.revisionChanges(id))}${since}${leftOut}${stepsWords}`;
     };
     const gate = pendingCiGate(this.checksDeps, task.id, card.id, mergeOf(card.actions));
     const advisory =

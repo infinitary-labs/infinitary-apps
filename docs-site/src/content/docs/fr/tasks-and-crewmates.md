@@ -204,6 +204,13 @@ Chaque étape entre la revue et l’équipier se lit dans l’**Activité** de l
 Une ligne issue d’un tour de revue dit aussi la taille de la modification à cette version, comme « La modification à 7551832 compte +4 621 −0 lignes. », les fichiers que le projet marque comme générés étant comptés à part, pour que vous voyiez une modification grandir d’un tour à l’autre.
 Quand une modification dépasse largement son plan approuvé au fil des tours de revue, le relecteur, ou l’équipier si aucune revue n’est ouverte, cesse d’ajouter à la même conception et vous pose la question sur une carte : une étape plus petite qui fonctionne déjà, une conception plus simple qui garde chaque garantie, ou continuer tel quel. Votre réponse vaut jusqu’à ce que la modification dépasse ce que vous avez accepté.
 
+### Quand une vérification en direct demande votre accord {#when-a-live-check-needs-your-yes}
+
+Quand des vérifications de la preuve utilisent vos comptes, vos abonnements ou vos appareils, l’équipier demande votre accord sur une seule carte, avec une ligne par vérification : ce qu’elle fait, ce qu’elle utilise et ce que coûte une exécution.
+Toutes les lignes arrivent cochées, un clic les approuve donc toutes ; décochez celles que vous refusez.
+Votre accord couvre les exécutions ultérieures des vérifications laissées cochées, et toute autre vérification vous est demandée sur une nouvelle carte.
+La carte nomme aussi une vérification prévue qui demande encore votre accord et n’y figure pas.
+
 ### Quand une vérification en direct ne peut pas tourner {#when-a-live-check-cannot-run}
 
 Quand une vérification de la preuve ne peut pas tourner, par exemple une qui demande un second ordinateur, l’équipier vous demande sur une carte quelles vérifications peuvent avancer sans preuve en direct ; les autres restent en attente.

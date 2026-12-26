@@ -787,6 +787,13 @@
 "cardChat" = "Conversar";
 "cardCheckChangedBody" = "El tripulante cambió lo que hace, usa o cuesta esta comprobación, así que quité los botones de esta pregunta. Volverá a preguntar por la comprobación tal como es ahora.";
 "cardCheckChangedTitle" = "Esta comprobación cambió antes de que respondieras";
+"cardCheckListChangedBody" = "El tripulante cambió lo que hace, usa o cuesta una comprobación de esta lista, así que quité los botones de esta pregunta. Volverá a preguntar por las comprobaciones tal como son ahora.";
+"cardCheckListChangedTitle" = "Una comprobación de esta lista cambió antes de que respondieras";
+"cardCheckListCost" = "Coste de una ejecución";
+"cardCheckListCovers" = "%1$@ cubre todas las ejecuciones posteriores de cada comprobación marcada en esta tarea, tras correcciones y en versiones posteriores, mientras cada ejecución use solo lo que indica su fila y no cueste más de lo que dice. Una comprobación sin marcar queda rechazada. No concede permiso para fusionar.";
+"cardCheckListLead" = "%1$@ aprueba las comprobaciones marcadas. Todas las filas vienen marcadas; desmarca las que no quieras ejecutar.";
+"cardCheckListLeftOut" = "No se pregunta en esta tarjeta y aún necesita tu sí: %1$@";
+"cardCheckListUses" = "Qué usa";
 "cardChosenAutomaticallyByProject" = "La opción Tarjetas de decisión de este proyecto eligió «%1$@».";
 "cardChosenAutomaticallyByTask" = "La opción Tarjetas de decisión de esta tarea eligió «%1$@».";
 "cardChosenAutomaticallyReply" = "Responde aquí para cambiar el rumbo; mientras tanto, el trabajo sigue con esta elección.";

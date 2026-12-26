@@ -962,6 +962,13 @@
     <string name="cardChat">Chat</string>
     <string name="cardCheckChangedBody">The crewmate changed what this check does, uses or costs, so I removed this question\'s buttons. It will ask again about the check as it is now.</string>
     <string name="cardCheckChangedTitle">This check changed before you answered</string>
+    <string name="cardCheckListChangedBody">The crewmate changed what a check in this list does, uses or costs, so I removed this question\'s buttons. It will ask again about the checks as they are now.</string>
+    <string name="cardCheckListChangedTitle">A check in this list changed before you answered</string>
+    <string name="cardCheckListCost">Cost of one run</string>
+    <string name="cardCheckListCovers">%1$s covers every later run of each ticked check in this task, after fixes and on later versions, while each run uses only what its row names and costs no more than its row says. An unticked check is declined. It grants no merge permission.</string>
+    <string name="cardCheckListLead">%1$s approves the ticked checks. Every row comes ticked; untick any you do not want run.</string>
+    <string name="cardCheckListLeftOut">Not asked on this card, and still needing your yes: %1$s</string>
+    <string name="cardCheckListUses">What it uses</string>
     <string name="cardChosenAutomaticallyByProject">This project\'s Decision cards setting chose “%1$s”.</string>
     <string name="cardChosenAutomaticallyByTask">This task\'s Decision cards setting chose “%1$s”.</string>
     <string name="cardChosenAutomaticallyReply">Reply here to change course; work goes on with this choice meanwhile.</string>

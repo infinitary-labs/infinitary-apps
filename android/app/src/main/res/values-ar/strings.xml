@@ -1134,6 +1134,13 @@
     <string name="cardChat">محادثة</string>
     <string name="cardCheckChangedBody">غيّر فرد الطاقم ما يفعله هذا الفحص أو ما يستخدمه أو تكلفته، لذا أزلت أزرار هذا السؤال. سيسأل مجددًا عن الفحص كما هو الآن.</string>
     <string name="cardCheckChangedTitle">تغيّر هذا الفحص قبل أن تجيب</string>
+    <string name="cardCheckListChangedBody">غيّر فرد الطاقم ما يفعله فحص في هذه القائمة أو ما يستخدمه أو تكلفته، لذا أزلت أزرار هذا السؤال. سيسأل مجددًا عن الفحوص كما هي الآن.</string>
+    <string name="cardCheckListChangedTitle">تغيّر فحص في هذه القائمة قبل أن تجيب</string>
+    <string name="cardCheckListCost">تكلفة التشغيل الواحد</string>
+    <string name="cardCheckListCovers">يشمل %1$s كل تشغيل لاحق لكل فحص محدد في هذه المهمة، بعد الإصلاحات وفي الإصدارات اللاحقة، ما دام كل تشغيل يستخدم ما يذكره صفه فقط ولا يكلف أكثر مما يقوله. الفحص غير المحدد مرفوض. ولا يمنح ذلك إذنًا بالدمج.</string>
+    <string name="cardCheckListLead">يوافق %1$s على الفحوص المحددة. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.</string>
+    <string name="cardCheckListLeftOut">لم يُسأل عنه في هذه البطاقة وما زال يحتاج إلى موافقتك: %1$s</string>
+    <string name="cardCheckListUses">ما يستخدمه</string>
     <string name="cardChosenAutomaticallyByProject">اختار إعداد بطاقات القرار لهذا المشروع «%1$s».</string>
     <string name="cardChosenAutomaticallyByTask">اختار إعداد بطاقات القرار لهذه المهمة «%1$s».</string>
     <string name="cardChosenAutomaticallyReply">ردّ هنا لتغيير المسار؛ وحتى ذلك الحين يستمر العمل بهذا الاختيار.</string>

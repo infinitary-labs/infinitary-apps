@@ -787,6 +787,13 @@
 "cardChat" = "Chat";
 "cardCheckChangedBody" = "Das Crewmitglied hat geändert, was diese Prüfung tut, nutzt oder kostet, deshalb habe ich die Schaltflächen dieser Frage entfernt. Es fragt erneut nach der Prüfung, wie sie jetzt ist.";
 "cardCheckChangedTitle" = "Diese Prüfung hat sich vor deiner Antwort geändert";
+"cardCheckListChangedBody" = "Das Crewmitglied hat geändert, was eine Prüfung in dieser Liste tut, nutzt oder kostet, deshalb habe ich die Schaltflächen dieser Frage entfernt. Es fragt erneut nach den Prüfungen, wie sie jetzt sind.";
+"cardCheckListChangedTitle" = "Eine Prüfung in dieser Liste hat sich vor deiner Antwort geändert";
+"cardCheckListCost" = "Kosten eines Laufs";
+"cardCheckListCovers" = "%1$@ gilt für jeden späteren Lauf jeder angehakten Prüfung in dieser Aufgabe, nach Korrekturen und bei späteren Versionen, solange jeder Lauf nur nutzt, was seine Zeile nennt, und nicht mehr kostet, als sie angibt. Eine nicht angehakte Prüfung ist abgelehnt. Eine Erlaubnis zum Zusammenführen ist das nicht.";
+"cardCheckListLead" = "%1$@ genehmigt die angehakten Prüfungen. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.";
+"cardCheckListLeftOut" = "Auf dieser Karte nicht gefragt und noch ohne dein Ja: %1$@";
+"cardCheckListUses" = "Was sie nutzt";
 "cardChosenAutomaticallyByProject" = "Die Einstellung Entscheidungskarten dieses Projekts hat „%1$@“ gewählt.";
 "cardChosenAutomaticallyByTask" = "Die Einstellung Entscheidungskarten dieser Aufgabe hat „%1$@“ gewählt.";
 "cardChosenAutomaticallyReply" = "Antworte hier, um den Kurs zu ändern; bis dahin geht die Arbeit mit dieser Wahl weiter.";

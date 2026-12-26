@@ -829,6 +829,13 @@ cardCarriedWithChoice	count,items	count
 cardChat		
 cardCheckChangedBody		
 cardCheckChangedTitle		
+cardCheckListChangedBody		
+cardCheckListChangedTitle		
+cardCheckListCost		
+cardCheckListCovers	button	
+cardCheckListLead	button	
+cardCheckListLeftOut	checks	
+cardCheckListUses		
 cardChosenAutomaticallyByProject	label	
 cardChosenAutomaticallyByTask	label	
 cardChosenAutomaticallyReply		

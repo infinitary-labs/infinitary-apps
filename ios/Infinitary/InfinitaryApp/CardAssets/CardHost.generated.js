@@ -31602,6 +31602,254 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This check changed before you answered`;
   }
+  function cardCheckListChangedBody() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غيّر فرد الطاقم ما يفعله فحص في هذه القائمة أو ما يستخدمه أو تكلفته، لذا أزلت أزرار هذا السؤال. سيسأل مجددًا عن الفحوص كما هي الآن.`;
+      case "cs":
+        return `Člen posádky změnil, co některá kontrola v tomto seznamu dělá, co používá nebo kolik stojí, a tak jsem z této otázky odebral tlačítka. Na kontroly v jejich současné podobě se zeptá znovu.`;
+      case "de":
+        return `Das Crewmitglied hat geändert, was eine Prüfung in dieser Liste tut, nutzt oder kostet, deshalb habe ich die Schaltflächen dieser Frage entfernt. Es fragt erneut nach den Prüfungen, wie sie jetzt sind.`;
+      case "es":
+        return `El tripulante cambió lo que hace, usa o cuesta una comprobación de esta lista, así que quité los botones de esta pregunta. Volverá a preguntar por las comprobaciones tal como son ahora.`;
+      case "fr":
+        return `L’équipier a changé ce que fait, utilise ou coûte une vérification de cette liste, j’ai donc retiré les boutons de cette question. Il redemandera pour les vérifications telles qu’elles sont maintenant.`;
+      case "ja":
+        return `乗組員がこのリストのチェックの内容、使うもの、またはコストを変えたため、この質問のボタンを外しました。乗組員が今のチェックについて改めて尋ねます。`;
+      case "ko":
+        return `선원이 이 목록에 있는 검사가 하는 일, 사용하는 것 또는 비용을 바꿔서 이 질문의 버튼을 없앴어요. 선원이 지금의 검사들에 대해 다시 물어볼 거예요.`;
+      case "pl":
+        return `Członek załogi zmienił to, co jedna z kontroli na tej liście robi, czego używa lub ile kosztuje, więc przyciski tego pytania zostały przeze mnie usunięte. Zapyta ponownie o kontrole w ich obecnym kształcie.`;
+      case "pt-BR":
+        return `O tripulante mudou o que uma verificação desta lista faz, usa ou custa, então removi os botões desta pergunta. Ele vai perguntar de novo sobre as verificações como elas estão agora.`;
+      case "ru":
+        return `Член экипажа изменил то, что одна из проверок в этом списке делает, использует или сколько она стоит, поэтому я убрал кнопки этого вопроса. Он спросит снова о проверках в их нынешнем виде.`;
+      case "vi":
+        return `Thủy thủ đã thay đổi việc một bước kiểm tra trong danh sách này làm, dùng gì hoặc tốn bao nhiêu, nên tôi đã gỡ các nút của câu hỏi này. Thủy thủ sẽ hỏi lại về các bước kiểm tra như hiện tại.`;
+      case "zh-Hans":
+        return `船员更改了这个列表中某项检查要做的事、使用的资源或费用，所以我移除了这个问题的按钮。船员会按这些检查现在的样子重新询问。`;
+      case "zh-Hant":
+        return `船員變更了這份清單中某項檢查要做的事、使用的資源或費用，所以我移除了這個問題的按鈕。船員會依這些檢查現在的樣子重新詢問。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵɱáţé çĥáñĝéð ŵĥáţ á çĥéçķ îñ ţĥîš ļîšţ ðöéš, ûšéš öŕ çöšţš, šö Î ŕéɱöṽéð ţĥîš ǫûéšţîöñ'š ƀûţţöñš. Îţ ŵîļļ ášķ áĝáîñ áƀöûţ ţĥé çĥéçķš áš ţĥéý áŕé ñöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crewmate changed what a check in this list does, uses or costs, so I removed this question's buttons. It will ask again about the checks as they are now.‬`;
+    }
+    return `The crewmate changed what a check in this list does, uses or costs, so I removed this question's buttons. It will ask again about the checks as they are now.`;
+  }
+  function cardCheckListChangedTitle() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر فحص في هذه القائمة قبل أن تجيب`;
+      case "cs":
+        return `Kontrola v tomto seznamu se změnila ještě před vaší odpovědí`;
+      case "de":
+        return `Eine Prüfung in dieser Liste hat sich vor deiner Antwort geändert`;
+      case "es":
+        return `Una comprobación de esta lista cambió antes de que respondieras`;
+      case "fr":
+        return `Une vérification de cette liste a changé avant votre réponse`;
+      case "ja":
+        return `回答の前にこのリストのチェックが変わりました`;
+      case "ko":
+        return `답하기 전에 이 목록의 검사가 바뀌었어요`;
+      case "pl":
+        return `Kontrola z tej listy zmieniła się, zanim padła twoja odpowiedź`;
+      case "pt-BR":
+        return `Uma verificação desta lista mudou antes da sua resposta`;
+      case "ru":
+        return `Проверка в этом списке изменилась до вашего ответа`;
+      case "vi":
+        return `Một bước kiểm tra trong danh sách này đã thay đổi trước khi bạn trả lời`;
+      case "zh-Hans":
+        return `这个列表中的一项检查在你回答前已更改`;
+      case "zh-Hant":
+        return `這份清單中的一項檢查在你回答前已變更`;
+      case "en-XA":
+        return `[Å çĥéçķ îñ ţĥîš ļîšţ çĥáñĝéð ƀéƒöŕé ýöû áñšŵéŕéð ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A check in this list changed before you answered‬`;
+    }
+    return `A check in this list changed before you answered`;
+  }
+  function cardCheckListCost() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكلفة التشغيل الواحد`;
+      case "cs":
+        return `Cena jednoho spuštění`;
+      case "de":
+        return `Kosten eines Laufs`;
+      case "es":
+        return `Coste de una ejecución`;
+      case "fr":
+        return `Coût d’une exécution`;
+      case "ja":
+        return `1 回の実行コスト`;
+      case "ko":
+        return `한 번 실행하는 비용`;
+      case "pl":
+        return `Koszt jednego uruchomienia`;
+      case "pt-BR":
+        return `Custo de uma execução`;
+      case "ru":
+        return `Стоимость одного запуска`;
+      case "vi":
+        return `Chi phí một lần chạy`;
+      case "zh-Hans":
+        return `每次运行的费用`;
+      case "zh-Hant":
+        return `每次執行的費用`;
+      case "en-XA":
+        return `[Çöšţ öƒ öñé ŕûñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Cost of one run‬`;
+    }
+    return `Cost of one run`;
+  }
+  function cardCheckListCovers(input2) {
+    const button = input2.button;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشمل ${button} كل تشغيل لاحق لكل فحص محدد في هذه المهمة، بعد الإصلاحات وفي الإصدارات اللاحقة، ما دام كل تشغيل يستخدم ما يذكره صفه فقط ولا يكلف أكثر مما يقوله. الفحص غير المحدد مرفوض. ولا يمنح ذلك إذنًا بالدمج.`;
+      case "cs":
+        return `${button} platí pro každé další spuštění každé zaškrtnuté kontroly v tomto úkolu, po opravách i v dalších verzích, dokud každé spuštění používá jen to, co uvádí jeho řádek, a nestojí víc, než řádek říká. Nezaškrtnutá kontrola je odmítnuta. Povolení ke sloučení to nedává.`;
+      case "de":
+        return `${button} gilt für jeden späteren Lauf jeder angehakten Prüfung in dieser Aufgabe, nach Korrekturen und bei späteren Versionen, solange jeder Lauf nur nutzt, was seine Zeile nennt, und nicht mehr kostet, als sie angibt. Eine nicht angehakte Prüfung ist abgelehnt. Eine Erlaubnis zum Zusammenführen ist das nicht.`;
+      case "es":
+        return `${button} cubre todas las ejecuciones posteriores de cada comprobación marcada en esta tarea, tras correcciones y en versiones posteriores, mientras cada ejecución use solo lo que indica su fila y no cueste más de lo que dice. Una comprobación sin marcar queda rechazada. No concede permiso para fusionar.`;
+      case "fr":
+        return `${button} couvre toutes les exécutions ultérieures de chaque vérification cochée dans cette tâche, après des corrections et sur les versions suivantes, tant que chaque exécution n’utilise que ce que sa ligne indique et ne coûte pas plus que ce qu’elle annonce. Une vérification décochée est refusée. Cela n’accorde aucune autorisation de fusion.`;
+      case "ja":
+        return `${button}は、印の付いた各チェックのこのタスクでの以後の実行すべてに及びます。修正後や以後のバージョンも含みますが、各実行が使うのはその行に書かれたものだけで、コストもその行の内容を超えない場合に限ります。印を外したチェックは却下されます。マージの許可にはなりません。`;
+      case "ko":
+        return `${button} 버튼은 체크된 각 검사가 이 작업에서 이후 실행되는 모든 경우에 적용됩니다. 수정 후와 이후 버전도 포함되며, 각 실행이 해당 행에 적힌 것만 사용하고 비용이 해당 행의 내용을 넘지 않는 동안만 적용됩니다. 체크하지 않은 검사는 거절됩니다. 병합 권한은 주지 않습니다.`;
+      case "pl":
+        return `${button} obejmuje każde późniejsze uruchomienie każdej zaznaczonej kontroli w tym zadaniu, po poprawkach i w późniejszych wersjach, dopóki każde uruchomienie używa tylko tego, co podaje jego wiersz, i nie kosztuje więcej, niż w nim zapisano. Odznaczona kontrola zostaje odrzucona. Nie daje to zgody na scalenie.`;
+      case "pt-BR":
+        return `${button} cobre todas as execuções posteriores de cada verificação marcada nesta tarefa, depois de correções e em versões posteriores, enquanto cada execução usar só o que a linha dela indica e não custar mais do que a linha diz. Uma verificação desmarcada fica recusada. Isso não concede permissão de mesclagem.`;
+      case "ru":
+        return `${button}: действует на все последующие запуски каждой отмеченной проверки в этой задаче, после исправлений и в следующих версиях, пока каждый запуск использует только то, что указано в его строке, и стоит не больше указанного. Проверка без галочки отклоняется. Разрешения на слияние это не даёт.`;
+      case "vi":
+        return `${button} áp dụng cho mọi lần chạy sau này của từng bước kiểm tra được chọn trong tác vụ này, cả sau khi sửa và ở các phiên bản sau, miễn là mỗi lần chạy chỉ dùng những gì dòng của nó nêu và không tốn hơn mức dòng đó ghi. Bước kiểm tra không được chọn là bị từ chối. Điều này không cấp quyền gộp.`;
+      case "zh-Hans":
+        return `${button}涵盖每项勾选的检查在这个任务中以后的每次运行，包括修复之后和后续版本，前提是每次运行只使用该行列出的资源，且费用不超过该行所写。未勾选的检查视为拒绝。这不授予任何合并许可。`;
+      case "zh-Hant":
+        return `${button}涵蓋每項勾選的檢查在這個任務中之後的每次執行，包括修正之後和後續版本，前提是每次執行只使用該列列出的資源，且費用不超過該列所寫。未勾選的檢查視為拒絕。這不授予任何合併許可。`;
+      case "en-XA":
+        return `[${button} çöṽéŕš éṽéŕý ļáţéŕ ŕûñ öƒ éáçĥ ţîçķéð çĥéçķ îñ ţĥîš ţášķ, áƒţéŕ ƒîẋéš áñð öñ ļáţéŕ ṽéŕšîöñš, ŵĥîļé éáçĥ ŕûñ ûšéš öñļý ŵĥáţ îţš ŕöŵ ñáɱéš áñð çöšţš ñö ɱöŕé ţĥáñ îţš ŕöŵ šáýš. Åñ ûñţîçķéð çĥéçķ îš ðéçļîñéð. Îţ ĝŕáñţš ñö ɱéŕĝé þéŕɱîššîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${button}‮ covers every later run of each ticked check in this task, after fixes and on later versions, while each run uses only what its row names and costs no more than its row says. An unticked check is declined. It grants no merge permission.‬`;
+    }
+    return `${button} covers every later run of each ticked check in this task, after fixes and on later versions, while each run uses only what its row names and costs no more than its row says. An unticked check is declined. It grants no merge permission.`;
+  }
+  function cardCheckListLead(input2) {
+    const button = input2.button;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يوافق ${button} على الفحوص المحددة. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.`;
+      case "cs":
+        return `${button} schválí zaškrtnuté kontroly. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.`;
+      case "de":
+        return `${button} genehmigt die angehakten Prüfungen. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.`;
+      case "es":
+        return `${button} aprueba las comprobaciones marcadas. Todas las filas vienen marcadas; desmarca las que no quieras ejecutar.`;
+      case "fr":
+        return `${button} approuve les vérifications cochées. Toutes les lignes arrivent cochées ; décochez celles que vous ne voulez pas lancer.`;
+      case "ja":
+        return `${button}は、印の付いた行のチェックを承認します。各行には最初から印が付いています。実行したくない行は印を外してください。`;
+      case "ko":
+        return `${button} 버튼은 체크된 검사를 승인합니다. 모든 행은 체크된 상태로 옵니다. 실행하지 않을 행은 체크를 해제하세요.`;
+      case "pl":
+        return `${button} zatwierdza zaznaczone kontrole. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.`;
+      case "pt-BR":
+        return `${button} aprova as verificações marcadas. Todas as linhas vêm marcadas; desmarque as que você não quer executar.`;
+      case "ru":
+        return `${button}: одобряет отмеченные проверки. Во всех строках стоят галочки; снимите их там, где запускать не нужно.`;
+      case "vi":
+        return `${button} chấp thuận các bước kiểm tra được chọn. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.`;
+      case "zh-Hans":
+        return `${button}会批准勾选的检查。每一行默认已勾选；取消勾选你不想运行的检查。`;
+      case "zh-Hant":
+        return `${button}會核准勾選的檢查。每一列預設已勾選；取消勾選你不想執行的檢查。`;
+      case "en-XA":
+        return `[${button} áþþŕöṽéš ţĥé ţîçķéð çĥéçķš. Éṽéŕý ŕöŵ çöɱéš ţîçķéð; ûñţîçķ áñý ýöû ðö ñöţ ŵáñţ ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${button}‮ approves the ticked checks. Every row comes ticked; untick any you do not want run.‬`;
+    }
+    return `${button} approves the ticked checks. Every row comes ticked; untick any you do not want run.`;
+  }
+  function cardCheckListLeftOut(input2) {
+    const checks = input2.checks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُسأل عنه في هذه البطاقة وما زال يحتاج إلى موافقتك: ${checks}`;
+      case "cs":
+        return `Na této kartě se neptáme a stále potřebuje váš souhlas: ${checks}`;
+      case "de":
+        return `Auf dieser Karte nicht gefragt und noch ohne dein Ja: ${checks}`;
+      case "es":
+        return `No se pregunta en esta tarjeta y aún necesita tu sí: ${checks}`;
+      case "fr":
+        return `Non demandé sur cette carte et nécessitant encore votre accord : ${checks}`;
+      case "ja":
+        return `このカードでは尋ねておらず、まだあなたの承認が必要なチェック：${checks}`;
+      case "ko":
+        return `이 카드에서 묻지 않았고 아직 허락이 필요한 검사: ${checks}`;
+      case "pl":
+        return `Nieujęte w pytaniu na tej karcie i nadal wymagające twojej zgody: ${checks}`;
+      case "pt-BR":
+        return `Não perguntado neste cartão e ainda precisando do seu sim: ${checks}`;
+      case "ru":
+        return `Не спрошено на этой карточке и всё ещё требует вашего согласия: ${checks}`;
+      case "vi":
+        return `Thẻ này không hỏi và vẫn cần bạn đồng ý: ${checks}`;
+      case "zh-Hans":
+        return `这张卡片没有询问、仍需要你同意的检查：${checks}`;
+      case "zh-Hant":
+        return `這張卡片沒有詢問、仍需要你同意的檢查：${checks}`;
+      case "en-XA":
+        return `[Ñöţ ášķéð öñ ţĥîš çáŕð, áñð šţîļļ ñééðîñĝ ýöûŕ ýéš: ${checks} ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not asked on this card, and still needing your yes: ‬${checks}`;
+    }
+    return `Not asked on this card, and still needing your yes: ${checks}`;
+  }
+  function cardCheckListUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يستخدمه`;
+      case "cs":
+        return `Co používá`;
+      case "de":
+        return `Was sie nutzt`;
+      case "es":
+        return `Qué usa`;
+      case "fr":
+        return `Ce qu’elle utilise`;
+      case "ja":
+        return `使うもの`;
+      case "ko":
+        return `사용하는 것`;
+      case "pl":
+        return `Czego używa`;
+      case "pt-BR":
+        return `O que ela usa`;
+      case "ru":
+        return `Что использует`;
+      case "vi":
+        return `Dùng gì`;
+      case "zh-Hans":
+        return `使用的资源`;
+      case "zh-Hant":
+        return `使用的資源`;
+      case "en-XA":
+        return `[Ŵĥáţ îţ ûšéš ~~~~]`;
+      case "ar-XB":
+        return `‮What it uses‬`;
+    }
+    return `What it uses`;
+  }
   function cardChosenAutomaticallyByProject(input2) {
     const label = input2.label;
     switch (currentLanguage()) {
@@ -347551,6 +347799,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardChat,
     cardCheckChangedBody,
     cardCheckChangedTitle,
+    cardCheckListChangedBody,
+    cardCheckListChangedTitle,
+    cardCheckListCost,
+    cardCheckListCovers,
+    cardCheckListLead,
+    cardCheckListLeftOut,
+    cardCheckListUses,
     cardChosenAutomaticallyByProject,
     cardChosenAutomaticallyByTask,
     cardChosenAutomaticallyReply,
@@ -356384,6 +356639,13 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardChat": [],
     "cardCheckChangedBody": [],
     "cardCheckChangedTitle": [],
+    "cardCheckListChangedBody": [],
+    "cardCheckListChangedTitle": [],
+    "cardCheckListCost": [],
+    "cardCheckListCovers": ["button"],
+    "cardCheckListLead": ["button"],
+    "cardCheckListLeftOut": ["checks"],
+    "cardCheckListUses": [],
     "cardChosenAutomaticallyByProject": ["label"],
     "cardChosenAutomaticallyByTask": ["label"],
     "cardChosenAutomaticallyReply": [],

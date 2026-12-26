@@ -1005,6 +1005,13 @@
     <string name="cardChat">Discuter</string>
     <string name="cardCheckChangedBody">L’équipier a changé ce que fait, utilise ou coûte cette vérification, j’ai donc retiré les boutons de cette question. Il redemandera pour la vérification telle qu’elle est maintenant.</string>
     <string name="cardCheckChangedTitle">Cette vérification a changé avant votre réponse</string>
+    <string name="cardCheckListChangedBody">L’équipier a changé ce que fait, utilise ou coûte une vérification de cette liste, j’ai donc retiré les boutons de cette question. Il redemandera pour les vérifications telles qu’elles sont maintenant.</string>
+    <string name="cardCheckListChangedTitle">Une vérification de cette liste a changé avant votre réponse</string>
+    <string name="cardCheckListCost">Coût d’une exécution</string>
+    <string name="cardCheckListCovers">%1$s couvre toutes les exécutions ultérieures de chaque vérification cochée dans cette tâche, après des corrections et sur les versions suivantes, tant que chaque exécution n’utilise que ce que sa ligne indique et ne coûte pas plus que ce qu’elle annonce. Une vérification décochée est refusée. Cela n’accorde aucune autorisation de fusion.</string>
+    <string name="cardCheckListLead">%1$s approuve les vérifications cochées. Toutes les lignes arrivent cochées ; décochez celles que vous ne voulez pas lancer.</string>
+    <string name="cardCheckListLeftOut">Non demandé sur cette carte et nécessitant encore votre accord : %1$s</string>
+    <string name="cardCheckListUses">Ce qu’elle utilise</string>
     <string name="cardChosenAutomaticallyByProject">Le réglage Cartes de décision de ce projet a choisi « %1$s ».</string>
     <string name="cardChosenAutomaticallyByTask">Le réglage Cartes de décision de cette tâche a choisi « %1$s ».</string>
     <string name="cardChosenAutomaticallyReply">Répondez ici pour changer de cap ; d’ici là, le travail continue avec ce choix.</string>

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { CaptainAllowance, ListedCheck } from "./captainAllowances";
 import { STANDING_WORDS_FROM } from "./holds";
 import { reviewFindingSchema, reviewRiskSchema } from "./rigor";
 
@@ -430,6 +431,16 @@ export const liveValidationSchema = z.object({
 export type LiveValidation = z.infer<typeof liveValidationSchema>;
 /** INF-1824: the host-drawn checklist's field, whose ticked values are the gaps the captain accepts. */
 export const VALIDATION_GAPS_FIELD = "inf-accepted-gaps";
+/** INF-18616: the host-drawn check list's field, whose ticked values are the check requests the captain approves. */
+export const VALIDATION_CHECKS_FIELD = "inf-approved-checks";
+/** The requests ticked on whichever list a validation card drew. */
+export function tickedRequests(
+  answers: readonly { name: string; values: string[] }[] | undefined,
+): string[] {
+  return (answers ?? [])
+    .filter(({ name }) => name === VALIDATION_GAPS_FIELD || name === VALIDATION_CHECKS_FIELD)
+    .flatMap(({ values }) => values);
+}
 export const LIVE_VALIDATION_WORDS = {
   demonstrated: "Demonstrated for this version",
   noSurface: "No running surface",
@@ -568,7 +579,10 @@ export function gapPermission(
   return observation.result === "untested" ? acceptedGap(state, scenario.id) : undefined;
 }
 /** The same resources and cost per run, which is all a check approval covers. */
-export function sameCheckReach(a: ValidationScenario, b: ValidationScenario): boolean {
+export function sameCheckReach(
+  a: Pick<ValidationScenario, "resources" | "cost">,
+  b: Pick<ValidationScenario, "resources" | "cost">,
+): boolean {
   return a.resources === b.resources && a.cost === b.cost;
 }
 /**
@@ -589,9 +603,44 @@ export function changedShownCheck(
  * INF-1824: the approval kept on a check, current while it declares the same
  * reach and cost. INF-4446: and while the yes it rests on is still on the
  * task's Already allowed list (`kept`, the captain's yeses by card and when
- * each was given), so taking that yes back, or replacing it, ends it.
+ * each was given), so taking that yes back, or replacing it, ends it. A yes
+ * that lists its checks covers what it lists, whenever its card was last
+ * answered (INF-18616).
  */
-export type ValidationAllowance = { card: string; at: number; revision?: number };
+export type ValidationAllowance = {
+  card: string;
+  at: number;
+  revision?: number;
+  /** The checks this yes lists, when its card listed them; it covers no other. */
+  checks?: readonly ListedCheck[];
+};
+
+/** A check's facts as its approval card shows them and a kept yes lists them. */
+export function listedCheck(scenario: ValidationScenario): ListedCheck {
+  return {
+    id: scenario.id,
+    action: scenario.action,
+    resources: scenario.resources ?? "",
+    cost: scenario.cost ?? "",
+  };
+}
+
+/**
+ * INF-18616, the captain's pick "any other check asks you on a new card":
+ * whether a yes that lists checks lists this one, under its id or, for a
+ * retry or takeover that planned it under another id, under the same words
+ * for what it does. Either way only with the same resources and cost.
+ */
+export function yesListsCheck(
+  checks: readonly ListedCheck[],
+  scenario: ValidationScenario,
+): boolean {
+  return checks.some(
+    (listed) =>
+      (listed.id === scenario.id || listed.action === scenario.action) &&
+      sameCheckReach(listed, scenario),
+  );
+}
 
 export function checkApproval(
   state: LiveValidation,
@@ -608,9 +657,35 @@ export function checkApproval(
         kept.some(
           (entry) =>
             entry.card === permission.yes &&
-            entry.at === permission.answer?.at &&
-            entry.revision === permission.allowanceSnapshot?.revision,
+            (entry.checks
+              ? yesListsCheck(entry.checks, scenario)
+              : entry.at === permission.answer?.at &&
+                entry.revision === permission.allowanceSnapshot?.revision),
         )),
+  );
+}
+
+/**
+ * INF-18616: the planned checks that declare what they use, hold no yes the
+ * captain keeps now and are not among the requests a card asks about, so a
+ * card's words and its approval cannot part without anyone saying so.
+ */
+export function checksLeftOut(
+  state: LiveValidation | undefined,
+  asked: readonly string[],
+  kept: readonly ValidationAllowance[],
+): ValidationScenario[] {
+  if (!state) return [];
+  const inAsk = new Set(
+    state.permissions
+      .filter((permission) => asked.includes(permission.request.id))
+      .map((permission) => permission.request.scenario),
+  );
+  return state.scenarios.filter(
+    (scenario) =>
+      scenario.resources !== undefined &&
+      !inAsk.has(scenario.id) &&
+      !checkApproval(state, scenario, kept),
   );
 }
 /**
@@ -618,8 +693,53 @@ export function checkApproval(
  * record of the captain's yeses keeps it: the check's declared resources and
  * the cost of one run, the words its card showed.
  */
-export function checkYesCovers(scenario: ValidationScenario): string {
-  return `Runs of the check "${scenario.action}" that use only "${scenario.resources ?? ""}" and cost no more than "${scenario.cost ?? ""}" each`;
+export function checkYesCovers(
+  check: Pick<ValidationScenario, "action" | "resources" | "cost">,
+): string {
+  return `Runs of the check "${check.action}" that use only "${check.resources ?? ""}" and cost no more than "${check.cost ?? ""}" each`;
+}
+/**
+ * INF-18616: the captain's yeses once a click on a card of checks is recorded
+ * in `state`: one yes for that card, listing exactly the checks it approved,
+ * or undefined when it approved none. A card asked again under its own id
+ * keeps the checks its earlier yes listed too, so approving another check
+ * never ends those; taking the yes back ends all of them.
+ */
+export function yesesAfterChecks(
+  kept: readonly CaptainAllowance[],
+  state: LiveValidation,
+  click: Pick<CaptainAllowance, "words" | "card" | "at">,
+): CaptainAllowance[] | undefined {
+  const approved = state.permissions
+    .filter(
+      (permission) =>
+        permission.request.kind === "check" &&
+        permission.state === "approved" &&
+        permission.yes === click.card &&
+        permission.answer?.at === click.at,
+    )
+    .map((permission) => permission.scenario);
+  if (!approved.length) return undefined;
+  const earlier = kept.find((entry) => entry.card === click.card);
+  const before = (earlier?.checks ?? []).filter(
+    (listed) =>
+      !approved.some(
+        (scenario) =>
+          listed.id === scenario.id &&
+          listed.action === scenario.action &&
+          sameCheckReach(listed, scenario),
+      ),
+  );
+  const checks = [...before, ...approved.map(listedCheck)];
+  return [
+    ...kept.filter((entry) => entry !== earlier),
+    {
+      ...click,
+      words: earlier && before.length ? `${earlier.words}; ${click.words}` : click.words,
+      covers: checks.map(checkYesCovers).join("; "),
+      checks,
+    },
+  ];
 }
 /** Closed contradictions, not a judgment of whether the evidence proves the claim. */
 export function checkValidationRun(

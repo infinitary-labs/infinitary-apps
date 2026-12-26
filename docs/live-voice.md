@@ -461,7 +461,8 @@ Speakers that have not played within 10 seconds (`SPEAKERS_WAIT_MS`) end the cal
 From the moment the speakers open until the call ends, the window also plays a 30 Hz sine 60 dB below full scale at its peak straight to the speakers, past the voice's level meter (`CallPlayback`; `WAKE_HUM_HZ` and `WAKE_HUM_GAIN` in `src/shared/liveVoice.ts`), and that hum is the sound the wait hears reach the device.
 Many USB speakers, sound adapters and headsets switch their amplifier off in quiet stretches and take a quarter to half a second to switch it on again, which cut the first word of each reply; the hum keeps them on, and sits under what small speakers reproduce.
 Keep the hum under about 50 dB below full scale: louder, the echo canceller treats it as the voice talking during the call's first seconds and drops the person's first words, which a 40 dB hum did to a sentence spoken right after the call went live.
-Audio is only ever in memory: nothing writes it to disk (D-13).
+A call's audio is only ever in memory: nothing writes it to disk (D-13).
+The one sound kept is a sample of a voice reading the app's own line (`docs/live-voice/hear-it.md`), which holds nothing a person said.
 The main process allows the window's microphone during a call even with dictation off (`src/main/callsHere.ts`).
 On a Mac the first call can be the first time macOS asks for the microphone, so the sentence it shows names calls as well as dictation (`docs/composer.md`, "Voice").
 
@@ -603,7 +604,7 @@ The provider's transcript of the call stays in memory for the call's turns,
 the first mate's computer's and the window's,
 and goes with the call;
 the window's last turns go once they dissolve ("The words").
-A call's tokens land in usage with the task id `live-voice-call`, and a test call's with `live-voice-check`, on the account the call used or as Google's model, so both count as other work (`docs/usage.md`).
+A call's tokens land in usage with the task id `live-voice-call`, a test call's with `live-voice-check`, and a sample's with `live-voice-sample` (`docs/live-voice/hear-it.md`), on the account the call used or as Google's model, so all three count as other work (`docs/usage.md`).
 Usage holds only what the provider reports: a call's minutes are not recorded, and a provider that reports no tokens, as Grok Voice does, leaves nothing in usage.
 
 ### The call trace

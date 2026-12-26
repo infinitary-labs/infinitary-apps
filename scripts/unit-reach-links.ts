@@ -1596,6 +1596,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   // change to a committed file selects them.
   {
     owns: (path, root) =>
+      wordsOwner(path) ||
       path === "scripts/generate-phone-cards.ts" ||
       // The committed record of the modules each host bundles.
       path === HOST_MODULES ||
@@ -1604,6 +1605,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
   },
   {
     owns: (path, root) =>
+      wordsOwner(path) ||
       path === "scripts/generate-phone-settings.ts" ||
       path === "ios/Infinitary/SettingsRuntime/settingsWords.ts" ||
       path === PHONE_PAGES ||
@@ -1617,6 +1619,11 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     readers: ["src/core/phoneGlance.test.ts"],
   },
 ];
+
+/** The catalogs and their compiler, which word every script the phone's bundles are built into. */
+function wordsOwner(path: string): boolean {
+  return path === "scripts/generate-messages.ts" || path.startsWith("src/shared/i18n/");
+}
 
 const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
 const MCP_SIGN_INS = "src/core/integrations/providers/mcp/mcpSignIns.ts";

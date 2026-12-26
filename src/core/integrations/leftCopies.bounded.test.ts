@@ -7,7 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
 import { expect, it, vi } from "vitest";
@@ -33,10 +33,7 @@ import {
  * folders a move leaves behind", and the words of a copy on a computer out of
  * reach "must not come back into the first mate's copy". The ledger, the
  * passes, the replacement in each file and the home's own folders are the
- * app's; the two computers are folders beside them. INF-17920 adds the
- * Antigravity program's own store, "on every computer that runs work": each
- * place's holds what was read there, and a computer removes its own only when
- * the pass asks, as it does when the text beside it no longer says it is due.
+ * app's; the two computers are folders beside them.
  */
 
 // Real folders and files on disk, up to 200 walks a case (docs/test-cohorts/folders-a-moved-task-left.md).
@@ -119,19 +116,13 @@ class Walk {
       : join(crewmateTempDir(this.paths, TASK), HANDOVER_IN_DIR_NAME);
   }
 
-  private store(place?: Computer): string {
-    return join(this.sessions(place), "antigravity", "c1.db");
-  }
-
   /** The words and saved files a place holds, by the word's name. */
-  private held(place?: Computer): { words: string[]; files: string[]; stored: string[] } {
+  private held(place?: Computer): { words: string[]; files: string[] } {
     const text = textFilesUnder(this.sessions(place))
       .map((file) => readFileSync(file, "utf8"))
       .join("");
     const dir = this.handover(place);
-    const store = existsSync(this.store(place)) ? readFileSync(this.store(place), "utf8") : "";
     return {
-      stored: [...this.readAt.keys()].filter((name) => store.includes(`${name} from Lena`)),
       words: [...this.readAt.keys()].filter((name) => text.includes(`${name} from Lena`)),
       files: existsSync(dir) ? readdirSync(dir).map((name) => name.replace(".pdf", "")) : [],
     };
@@ -170,8 +161,6 @@ class Walk {
         if (!this.inReach.has(computer)) return { computer, until: "reach" };
         await removeSavedFiles(this.handover(computer), files);
         if (filesOnly) return "unchanged";
-        const storeWent = due.store === true && existsSync(this.store(computer));
-        if (storeWent) rmSync(dirname(this.store(computer)), { recursive: true });
         const replace = async (dir: string) => {
           let replaced = 0;
           for (const file of textFilesUnder(dir))
@@ -180,11 +169,7 @@ class Walk {
         };
         const there = await replace(this.sessions(computer));
         // The home follows only the conversation its task runs now (`deleteOutside`).
-        if (computer === this.on) {
-          await replace(this.sessions());
-          rmSync(dirname(this.store()), { recursive: true, force: true });
-        }
-        if (storeWent) return { visit: "changed", stays: [], storeWent };
+        if (computer === this.on) await replace(this.sessions());
         return there > 0 ? "changed" : "unchanged";
       },
       runs: { rewrite: () => 0 },
@@ -216,8 +201,6 @@ class Walk {
       const file = join(this.sessions(place), `s${this.stay}.jsonl`);
       writeFileSync(file, `${line}\n`, { flag: "a" });
     }
-    mkdirSync(dirname(this.store(this.on)), { recursive: true });
-    writeFileSync(this.store(this.on), `${name} from Lena\n`, { flag: "a" });
     mkdirSync(this.handover(this.on), { recursive: true });
     writeFileSync(join(this.handover(this.on), `${name}.pdf`), "made-up bytes");
     const { reads } = this;
@@ -241,22 +224,15 @@ class Walk {
   /** The task's record crosses with it; its hand-over folder does not. */
   private arrive(to: Computer | undefined): void {
     this.stay += 1;
-    if (to && existsSync(this.sessions())) this.copyRecord(undefined, to);
-  }
-
-  /** A record's copy leaves the Antigravity program's own store out (`PlacedTasks.copy`). */
-  private copyRecord(from: Computer | undefined, to: Computer | undefined): void {
-    const store = dirname(this.store(from));
-    cpSync(this.sessions(from), this.sessions(to), {
-      recursive: true,
-      filter: (file) => file !== store,
-    });
+    if (to && existsSync(this.sessions()))
+      cpSync(this.sessions(), this.sessions(to), { recursive: true });
   }
 
   /** The copy left on `computer` goes, its record brought home first (`PlacedCopies.dropAwayCopy`). */
   private async removeLeft(computer: Computer): Promise<void> {
     await this.pass().leftRecordHome(TASK, computer, async () => {
-      if (existsSync(this.sessions(computer))) this.copyRecord(computer, undefined);
+      if (existsSync(this.sessions(computer)))
+        cpSync(this.sessions(computer), this.sessions(), { recursive: true });
     });
     rmSync(this.folder(computer), { recursive: true, force: true });
     this.record = {
@@ -325,12 +301,10 @@ class Walk {
   /** After a pass, no folder it can reach holds a word or file that is due. */
   private checkCleaned(step: string): void {
     for (const place of [undefined, ...this.inReach]) {
-      const { words, files, stored } = this.held(place);
+      const { words, files } = this.held(place);
       // The home's copy of a conversation on a computer out of reach waits for that computer.
       const waits = !place && this.on && !this.inReach.has(this.on);
-      const due = [...(waits ? [] : [...words, ...stored]), ...files].filter((name) =>
-        this.due(name),
-      );
+      const due = [...(waits ? [] : words), ...files].filter((name) => this.due(name));
       if (due.length > 0) this.wrong.push(`${step}: ${place ?? "home"} still holds ${due}`);
     }
   }

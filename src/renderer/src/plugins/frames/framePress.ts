@@ -115,7 +115,6 @@ export function pageLostFocus(at: number): void {
 export function frameInFocus(): HTMLIFrameElement | null {
   const active = document.activeElement;
   const named = active instanceof HTMLIFrameElement ? active : null;
-  if (!guarding) return named;
   if (pageHolds) return null;
   for (const frame of holding) if (!frame.isConnected) holding.delete(frame);
   const latest = [...holding].at(-1);
@@ -193,6 +192,7 @@ export function frameAdmitted(frame: HTMLIFrameElement): boolean {
 
 /** Whether `frame` holds the window's focus and the captain put it there. */
 export function holdsAdmittedFocus(frame: HTMLIFrameElement | null): boolean {
+  if (!guarding) return frame !== null && document.activeElement === frame;
   return frame !== null && frameInFocus() === frame && frameAdmitted(frame);
 }
 

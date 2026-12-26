@@ -11,6 +11,7 @@ import {
   wholeFrom,
   worthCutting,
 } from "../session/lateTurnCut";
+import { writeAgain } from "./unansweredCalls";
 
 /**
  * A late first mate turn's cut on Pi (`session/lateTurnCut.ts`): Pi's own
@@ -95,7 +96,8 @@ export async function cutPiConversation(
 /**
  * Where the file's own branch stands in a cut the model has not answered in:
  * the entries from the cut's first edit on. A session opened again reads the
- * same, so a cut that an outage left unanswered can still be taken back.
+ * same, so a cut that an outage left unanswered can still be taken back. Pi
+ * writes edits of its own when it retries a failed request, with no replacement.
  */
 function unanswered(manager: SessionManager) {
   const branch = manager.getBranch();
@@ -106,7 +108,10 @@ function unanswered(manager: SessionManager) {
       message.stopReason !== "error" &&
       message.stopReason !== "aborted",
   );
-  const first = branch.findIndex(({ type }, index) => index > answered && type === "context_edit");
+  const first = branch.findIndex(
+    (entry, index) =>
+      index > answered && entry.type === "context_edit" && entry.replacement !== null,
+  );
   return first < 0 ? [] : branch.slice(first);
 }
 
@@ -128,13 +133,8 @@ export function undoPiCut(session: AgentSession, resent?: object): void {
   manager.branch(before);
   // A session opened again goes on from the file's last entry, so one stands on the whole branch.
   manager.appendCustomEntry(CUT_UNDONE_ENTRY);
-  for (const entry of tail) {
-    if (entry.type === "custom") manager.appendCustomEntry(entry.customType, entry.data);
-    if (entry.type !== "message") continue;
-    if (entry.message === resent) break;
-    if (entry.message.role === "user" || entry.message.role === "assistant")
-      manager.appendMessage(entry.message);
-  }
+  const from = tail.findIndex((entry) => entry.type === "message" && entry.message === resent);
+  writeAgain(manager, from < 0 ? tail : tail.slice(0, from));
   showBranch(session);
 }
 

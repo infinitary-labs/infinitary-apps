@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { frameServedInput, typedWords } from "@shared/servedFrame";
 import { Type } from "typebox";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import {
   answerText,
   beginAnthropicStream,
@@ -35,6 +35,7 @@ const LONG = "INF-204 is merged and its crewmate is idle. ".repeat(200);
 const opened: ModelSession[] = [];
 let api: StubApi | undefined;
 afterEach(async () => {
+  vi.useRealTimers();
   for (const session of opened.splice(0)) {
     session.dispose();
     await session.closed();
@@ -228,4 +229,32 @@ it("still goes back after an outage in the cut conversation and a restart", asyn
   ]);
   expect(cuts(again.events)).toEqual([{ type: "late_cut", outcome: "refused" }]);
   expect(failures(again.events)).toBe(0);
+});
+
+it("takes no edit Pi made while it retried an outage for a cut", async () => {
+  const w = await world();
+  w.stub.answer((_request, res) =>
+    writeAnthropicError(res, 529, { type: "overloaded_error", message: "Overloaded" }),
+  );
+  // Pi waits 2 and 4 seconds before its two retries.
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const failed = w.session.prompt(input(9));
+  while (failures(w.events) === 0) await vi.advanceTimersByTimeAsync(500);
+  await failed;
+  vi.useRealTimers();
+  w.session.dispose();
+  await w.session.closed();
+  // Pi leaves the attempt it retried out of the conversation with an edit of its own.
+  expect(readFileSync(w.file, "utf8")).toContain('"type":"context_edit"');
+
+  const again = await w.open({ backend: "pi", sessionFile: w.file });
+  const first = w.stub.requests.length;
+  w.stub.answer((_request, res) =>
+    writeAnthropicError(res, 400, { type: "invalid_request_error", message: "refused" }),
+  );
+  await again.session.prompt(input(10));
+  expect(w.stub.requests).toHaveLength(first + 1);
+  expect(failures(again.events)).toBe(1);
+  expect(cuts(again.events)).toEqual([]);
+  expect(await again.session.cutForLateTurn?.()).toBe(true);
 });

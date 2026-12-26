@@ -146,8 +146,8 @@ import XCTest
             "id": "t-1887", "key": "INF-1887", "projectId": "p-inf", "parentId": NSNull(), "kind": "work",
             "title": "Show the crewmate's checks on the phone", "status": "active", "createdAt": now - 4 * 3_600_000, "blockedBy": [],
             "model": "anthropic-claude/claude-opus-5-6", "tier": "premium", "reasoning": ["level": "xhigh", "lower": "capped"],
-            "delivery": ["mode": "queue-pr", "changeLabel": "inf/iphone-task-record-cuts-a-long-delivery-fact-at-02e2",
-                         "prUrl": "https://github.com/infinitary-labs/infinitary-apps/compare/main...inf/iphone-task-record-cuts-a-long-delivery-fact-at-02e2",
+            "delivery": ["mode": "queue-pr", "changeLabel": "inf/show-the-crewmates-checks-on-the-phone-7c1e",
+                         "prUrl": "https://example.com/compare/main...inf/show-the-crewmates-checks-on-the-phone-7c1e",
                          "headSha": "fb4c258283f9602ecf1179b776ea018993acf56d", "ci": "red", "ciAt": now - 60_000,
                          "ciStartedAt": now - 900_000, "ciFinishedAt": now - 60_000,
                          "checks": ["headSha": "fb4c258283f9602ecf1179b776ea018993acf56d", "complete": true, "items": [
@@ -156,7 +156,7 @@ import XCTest
                          "reviewVerdict": "findings", "reviewRisk": "medium"],
             "policies": ["delivery": ["value": "queue-pr", "source": "project"], "autonomy": ["value": false, "source": "project"],
                          "rigor": ["value": "standard", "source": "project"]],
-            "runsOn": ["label": "Kun’s MacBook Pro (2)", "source": "task", "reason": "It has the iPhone simulators."],
+            "runsOn": ["label": "Studio MacBook Pro (2)", "source": "task", "reason": "It has the iPhone simulators."],
         ])
         let facts = PhoneTaskFacts(task, modelName: { _ in "Claude Opus 5.6" })
         XCTAssertNotNil(facts.reason, "The strip has its footnote")

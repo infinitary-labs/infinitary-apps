@@ -1670,7 +1670,7 @@ describe("the comparison with the local rounds", () => {
     expect(both.held).toEqual({ items: 1, posted: [412], undecided: [] });
   });
 
-  // INF-16041: at least 100 items are compared before sending turns on.
+  // INF-16041: the report counts compared items, not answered acts, so a busy issue weighs once.
   it("counts an item once toward the comparison, however many of its acts were answered", () => {
     const acts = ["2026-12-19T09:10:00Z", "2026-12-19T12:00:00Z"];
     const report = compareShadow({

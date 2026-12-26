@@ -440,7 +440,7 @@ one with `null` has none yet,
 and one with `unknown` is checked with `github_read` first.
 On an issue with no reply yet,
 `openPulls` names the open pull requests that name it,
-which is why GitHub sent no reply:
+which alone keeps GitHub from replying:
 the proposer asks for a one-item read ("The read") of each,
 never reading its description itself,
 and goes by the issues its digest says it closes.
@@ -908,17 +908,19 @@ The follow-up's goal begins with the outside request and the sentence that keeps
 
 It holds no link and nothing the report asks the fleet to do.
 
-An issue labeled `needs reproduce` already has that first reply from GitHub's side when its digest shows a crew reply:
+An issue labeled `needs reproduce` has that first reply from GitHub's side only when its digest shows a crew reply:
 by a time in `crewRepliedAt` in the hand-off's file,
 or by what changed since the crew's last reply in a reader's digest.
 The proposer then drafts no first reply and, while no waiting task carries the issue, files the reproduce follow-up from either kind of digest, under the same standing answer.
 One with no crew reply yet gets that reply too:
+GitHub's replies are off ("On GitHub"),
 its run stopped before the reply went out,
 or GitHub's readers differed on whether the bug is high priority,
 which counts as high ("Which bugs the crew takes").
 The label stays on until the bug's next marked reply takes it off; meanwhile the issue's waiting task keeps it off the list until the step finishes.
 The round that lists it then files no second step and drafts the reply its result calls for ("After the reproduce step").
-An issue labeled `needs maintainer` is owed whatever this method says of it: its offer alone when GitHub's side already replied, else its reply too.
+An issue labeled `needs maintainer` is owed whatever this method says of it, its reply included;
+one GitHub's side already replied to is owed only what that reply's mark left undone ("The hand-off").
 What follows `skip` on an offer is in "After the click".
 An idea gets a `plan` offer, whose brief names the problem behind the ask ("What a round answers"), never the ask as a spec; an idea whose case is a number follows "Measure first" instead.
 
@@ -1933,8 +1935,8 @@ Two labels hand an issue to the local rounds:
 
 | Label | The issue |
 | --- | --- |
-| `needs reproduce` | a high priority bug with steps, with its first reply from GitHub, or with none when GitHub's readers differed on whether it is high priority; a round files its reproduce step ("Reproduce first") |
-| `needs maintainer` | any other issue GitHub did not answer, or one it answered that is still owed an offer or a plan |
+| `needs reproduce` | a high priority bug with steps, with its first reply from GitHub only when GitHub's replies are on and its readers agreed on the priority; a round sends any first reply it lacks and files its reproduce step ("Reproduce first") |
+| `needs maintainer` | any other issue GitHub did not answer, every idea and question among them, or one whose reply landed without its mark |
 
 An issue carries at most one of them, GitHub's side skips an issue with either, and every disposition of the triage mark takes both off.
 The registry labels a listing report `needs maintainer` too (`docs/public-ci.md`, "The registry"): GitHub's side neither answers nor hands over an issue labeled `listing report`.
@@ -1954,7 +1956,7 @@ An issue that is owed no reply and no offer would be listed every round, so the 
   `needs triage` off,
   the hand-off label off unless an offer is still owed,
   then its close.
-  A reply with no mark owes none: it is a bug's or a measured idea's first reply, and the round goes on with its step ("Reproduce first", "Measure first").
+  A reply with no mark owes none: it is a high priority bug's first reply, and the round goes on with its step ("Reproduce first").
 - **The reproduce step's result says `keep`**, or a maintainer answered the issue by hand with no mark: the hand-off label off, and nothing else.
 
 An issue that an open pull request says it closes is the exception: it gets no label write and stays listed ("The proposals").

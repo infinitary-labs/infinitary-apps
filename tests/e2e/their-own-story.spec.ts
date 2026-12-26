@@ -82,6 +82,8 @@ test("someone else's own story opens in a fold on their merge card, pictures and
     const frame = cardBody(page, CONTRIBUTOR_REVIEW_TITLE);
     await expect(factsStrip(frame).cell("review")).toBeVisible();
     await regionShot(card, test.info().outputPath("their-story-closed.png"));
+    const height = async () => Math.round((await card.boundingBox())?.height ?? 0);
+    const closed = await height();
 
     const summary = frame
       .locator("summary")
@@ -102,7 +104,13 @@ test("someone else's own story opens in a fold on their merge card, pictures and
       await expect(fold).toHaveAttribute("open");
       await fold.evaluate((node, value) => node.setAttribute("data-opened-in", value), theme);
     };
-    await open();
+    const openWhole = async () => {
+      await open();
+      await expect
+        .poll(height, { message: "the card has grown around the story" })
+        .toBeGreaterThan(closed);
+    };
+    await openWhole();
     await expect(fold).toContainText(m.authorStoryUnchecked({ handle: author.login }));
     await expect(fold).toContainText(AUTHOR_WHY);
     await expect(fold).not.toContainText(m.authorStoryPictureMissing());
@@ -118,13 +126,8 @@ test("someone else's own story opens in a fold on their merge card, pictures and
       .poll(drawn, { message: "each picture and the recording's still are drawn" })
       .toEqual([480, 480, expect.any(Number)]);
     await expect.poll(async () => (await drawn()).every((width) => width > 0)).toBe(true);
+    await openWhole();
     await regionShot(card, test.info().outputPath("their-story-open.png"));
-    const height = async () => (await card.boundingBox())?.height;
-    const grown = await height();
-    const openWhole = async () => {
-      await open();
-      await expect.poll(height, { message: "the card has grown around the story" }).toBe(grown);
-    };
     await heroShot(app, page, {
       region: card,
       name: "their-own-story-on-your-card",

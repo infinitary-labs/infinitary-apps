@@ -170,10 +170,11 @@ class CallJourney : TalkJourney() {
         requireWords(YOU, TWICE, "The turn after its call")
         requireWords(LINE, "It is North Harbour, and the crew knows.", "Its answer after its call")
         tap(LINE)
-        val bubble = By.res("conversation-you")
-        requireVisible(bubble.text(TWICE), "the turn as one bubble in the Conversation", 20_000)
+        // A selector takes its words once, so each look needs its own.
+        fun bubble(words: String) = By.res("conversation-you").text(words)
+        requireVisible(bubble(TWICE), "the turn as one bubble in the Conversation", 20_000)
         picture("call-conversation")
-        for (part in listOf("Name it North Harbour", "and tell the crew", "Show me the next.")) requireAbsent(bubble.text(part), "$part stands beside the one bubble of its turn")
+        for (part in listOf("Name it North Harbour", "and tell the crew", "Show me the next.")) requireAbsent(bubble(part), "$part stands beside the one bubble of its turn")
         device.pressBack()
         requireThat(waitForGone(By.res("conversation-sheet")), "The Conversation never closed")
     }

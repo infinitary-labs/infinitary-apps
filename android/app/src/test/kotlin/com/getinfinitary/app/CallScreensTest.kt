@@ -141,7 +141,7 @@ class CallScreensTest : PhoneScreenFixture() {
         fun reads(tag: String, words: String) = compose.onNodeWithTag(tag, useUnmergedTree = true).assertTextEquals(words)
 
         turn("hearing" to true)
-        compose.onNodeWithTag("last-turn").assert(hasAnyDescendant(hasTestTag("spoken-mark")))
+        compose.onNodeWithTag("last-turn", useUnmergedTree = true).assert(hasAnyDescendant(hasTestTag("spoken-mark")))
         reads("last-turn-you", "")
         picture("call-turn-heard-$look")
 

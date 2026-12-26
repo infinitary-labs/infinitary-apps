@@ -287,9 +287,7 @@ describe("prompt_cache_options in a saved connection", () => {
   });
 });
 
-// Source: INA-82 (captain's ask). A profile that supports explicit prompt-cache
-// mode (openai/gpt-6.2-sol) must send Pi's 30-minute lifetime at long.
-describe("prompt_cache_options on a profile with explicit cache mode (INA-82)", () => {
+describe("prompt_cache_options on a profile with explicit cache mode", () => {
   const explicitProfile = customCapabilityProfiles().find(
     ({ id, protocol }) =>
       protocol === "openai-responses" &&

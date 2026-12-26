@@ -1,5 +1,3 @@
-import { createServer, type IncomingHttpHeaders } from "node:http";
-import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { mcpOwnAppReturn, NOTICE_ACCEPTED } from "@shared/integrations";
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
@@ -7,6 +5,7 @@ import { expect, it, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { serveDiscord } from "../../../tests/helpers/discordStandIn";
 import { OWN_CLIENT_ID, startGoogleStandIn } from "../../../tests/helpers/googleStandIn";
+import { keyedService } from "../../../tests/helpers/keyedServices";
 import { serveSignInNotes } from "../../../tests/helpers/mcpSignInStandIn";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { liveVoiceKeys } from "../call/liveVoiceKeys";
@@ -47,46 +46,6 @@ const stops: (() => Promise<void> | void)[] = [];
 /** Each test file runs this after every test: hooks set here would run for one file of a shared worker. */
 export async function stopPlaces(): Promise<void> {
   while (stops.length) await stops.pop()?.();
-}
-
-type Asked = {
-  method: string;
-  path: string;
-  headers: IncomingHttpHeaders;
-  body: string;
-  status: number;
-};
-
-/** A service answering each request with `answer`, and noting it. */
-async function service(
-  answer: (asked: Omit<Asked, "status">) => { status: number; body: unknown },
-) {
-  const asked: Asked[] = [];
-  const server = createServer((request, response) => {
-    const chunks: Buffer[] = [];
-    request.on("data", (chunk: Buffer) => chunks.push(chunk));
-    request.on("end", () => {
-      const one = {
-        method: request.method ?? "",
-        path: request.url ?? "",
-        headers: request.headers,
-        body: Buffer.concat(chunks).toString("utf8"),
-      };
-      const { status, body } = answer(one);
-      asked.push({ ...one, status });
-      response.writeHead(status, { "content-type": "application/json" });
-      response.end(JSON.stringify(body));
-    });
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  stops.push(
-    () =>
-      new Promise((resolve) => {
-        server.closeAllConnections();
-        server.close(() => resolve());
-      }),
-  );
-  return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, asked };
 }
 
 export function home() {
@@ -136,32 +95,11 @@ export type Joined = {
   url: string;
 };
 
-/** A place's service, of its own code, that takes one key wherever `read` finds it. */
-async function keyed(
-  read: (asked: Omit<Asked, "status">) => string | undefined,
-  takes: (asked: Omit<Asked, "status">) => unknown,
-  refuses: { status: number; body: unknown },
-) {
-  let key = VALUE;
-  const stand = await service((asked) =>
-    read(asked) === key ? { status: 200, body: takes(asked) } : refuses,
-  );
-  return {
-    ...stand,
-    takes: (next: string) => {
-      key = next;
-    },
-  };
+async function keyed(kind: Parameters<typeof keyedService>[0]) {
+  const stand = await keyedService(kind, VALUE);
+  stops.push(stand.close);
+  return stand;
 }
-
-const header =
-  (name: string, lead = "") =>
-  ({ headers }: Pick<Asked, "headers">) => {
-    const value = headers[name];
-    return typeof value === "string" && value.startsWith(lead)
-      ? value.slice(lead.length)
-      : undefined;
-  };
 
 /** An integration's binding in a service of its own, its key field registered as the home registers it. */
 function integrated(h: Home, make: (changed: () => void) => IntegrationBinding) {
@@ -181,14 +119,7 @@ function integrated(h: Home, make: (changed: () => void) => IntegrationBinding) 
 
 export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
   "web-search": async (h) => {
-    const stand = await keyed(
-      header("x-subscription-token"),
-      () => ({
-        type: "search",
-        web: { results: [{ title: "A page", url: "https://example.com/", description: "" }] },
-      }),
-      { status: 422, body: { error: { code: "SUBSCRIPTION_TOKEN_INVALID" } } },
-    );
+    const stand = await keyed("brave");
     const keys = searchKeys({
       keys: h.f.settings,
       settings: h.settings,
@@ -205,11 +136,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
     };
   },
   "live-voice": async (h) => {
-    const stand = await keyed(
-      header("x-goog-api-key"),
-      () => ({ models: [], name: "tokens/one" }),
-      { status: 400, body: { error: { details: [{ reason: "API_KEY_INVALID" }] } } },
-    );
+    const stand = await keyed("geminiLive");
     const keys = liveVoiceKeys({ secrets: h.f.settings, settings: h.settings, url: stand.url });
     return {
       ...stand,
@@ -222,25 +149,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
     };
   },
   "decision-model": async (h) => {
-    const stand = await keyed(
-      header("authorization", "Bearer "),
-      ({ body }) => {
-        const { questions } = JSON.parse(body) as {
-          questions: Record<string, { criteria: Record<string, string> }>;
-        };
-        const answers = Object.fromEntries(
-          Object.entries(questions).map(([id, { criteria }]) => {
-            const choice = Object.keys(criteria)[0] ?? "";
-            return [
-              id,
-              { type: "choice", choice, confidence: 0.95, probabilities: { [choice]: 0.95 } },
-            ];
-          }),
-        );
-        return { model: "jev-1.13.0", answers, usage: { input_tokens: 1, output_tokens: 0 } };
-      },
-      { status: 401, body: {} },
-    );
+    const stand = await keyed("jev");
     const { answers } = decisionPlace({
       secrets: h.f.settings,
       settings: h.settings,
@@ -258,7 +167,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
     };
   },
   "usage-report": async (h) => {
-    const stand = await keyed(header("x-api-key"), () => ({}), { status: 401, body: {} });
+    const stand = await keyed("collector");
     const connection = usageConnection({
       file: join(h.root, USAGE_CONNECTION_FILE),
       keys: h.f.settings,
@@ -370,11 +279,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
     };
   },
   "code-host": async (h) => {
-    const stand = await keyed(
-      header("authorization", "Bearer "),
-      () => ({ username: "octo", id: 583231, name: "Octo" }),
-      { status: 401, body: { message: "401 Unauthorized" } },
-    );
+    const stand = await keyed("gitlab");
     const host = "gitlab.example.com";
     const signIns = new ForgeSignIns({
       store: new ForgeSignInStore(join(h.root, "forges")),

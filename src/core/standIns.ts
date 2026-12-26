@@ -113,6 +113,8 @@ export type StandIns = {
   geminiUrl?: string;
   /** Grok Voice's realtime address, for a stand-in voice (docs/live-voice.md). */
   liveVoiceGrokUrl?: string;
+  /** Google's address for the live voice's models, tokens and sessions, for a stand-in voice. */
+  liveVoiceGeminiUrl?: string;
   /** OpenAI's live voice address, as `ws://…/v1`, for a stand-in voice. */
   liveVoiceOpenAiUrl?: string;
   /** How long a call stays quiet before its session closes, for a journey's own pace. */
@@ -217,6 +219,7 @@ export function readStandIns(
     jevUrl: text(env, "JEV_URL"),
     geminiUrl: text(env, "GEMINI_DECISIONS_URL"),
     liveVoiceGrokUrl: text(env, "LIVE_VOICE_GROK_URL"),
+    liveVoiceGeminiUrl: text(env, "LIVE_VOICE_GEMINI_URL"),
     liveVoiceOpenAiUrl: text(env, "LIVE_VOICE_OPENAI_URL"),
     ...(liveVoiceQuietMs > 0 ? { liveVoiceQuietMs } : {}),
     openRouterDecisionsBaseUrl: text(env, "OPENROUTER_DECISIONS_BASE_URL"),

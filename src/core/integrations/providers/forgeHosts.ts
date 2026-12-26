@@ -5,7 +5,7 @@ import {
   type ServerIntegrationKind,
   serverIntegrationHost,
 } from "@shared/forgeKinds";
-import { type ForgesView, SERVER_VIEWS, serverHostName } from "@shared/forges";
+import { SERVER_VIEWS, serverHostName } from "@shared/forges";
 import { INTEGRATION_KIND_NAMES, INTEGRATIONS_SIGN_IN_HOST } from "@shared/integrations";
 import type { IntegrationBinding } from "../binding";
 import {
@@ -41,12 +41,15 @@ export function forgeHostIntegrationIds(key: string): string[] {
   ];
 }
 
+type SignedInRow = { host: string; key: string; login: string | null; kind?: string };
+
 /** Views over the forge's existing per-host sign-ins; no secrets or files move. */
 export function forgeHostIntegration(
   kind: ServerIntegrationKind,
   options: {
     signIns: GithubIntegrationOptions["signIns"] & {
-      view: () => ForgesView;
+      /** Every sign-in with its server's kind, without building the full Settings view. */
+      signedInServerHosts: () => SignedInRow[];
       /** The hosts with a sign-in file, read without any file's contents; null where unknown. */
       presentHosts: () => string[] | null;
     };
@@ -57,51 +60,53 @@ export function forgeHostIntegration(
   // A kind whose public host is one of its rows (GitLab's) lists it beside its servers.
   const hosts = () =>
     options.signIns
-      .view()
-      .signIns.filter((row) =>
+      .signedInServerHosts()
+      .filter((row) =>
         facts.publicHostIsServerRow
-          ? row.server?.kind === facts.kind || row.host === facts.publicHost
-          : row.server?.kind === facts.kind && row.host !== facts.publicHost,
+          ? row.kind === facts.kind || row.host === facts.publicHost
+          : row.kind === facts.kind && row.host !== facts.publicHost,
       );
   const rowName = (host: string) =>
     facts.publicHostIsServerRow && host === facts.publicHost
       ? INTEGRATION_KIND_NAMES[kind]
       : serverHostName(host, SERVER_VIEWS[facts.kind]);
-  const keyOf = (row: { host: string; key?: string }) => row.key ?? row.host;
   // Each account on a host is a row of its own, named by its login once the host holds several.
-  const several = (host: string) => hosts().filter((row) => row.host === host).length > 1;
-  const accountName = (row: { host: string; login: string | null }) =>
-    several(row.host) && row.login ? `${rowName(row.host)} (${row.login})` : rowName(row.host);
-  const binding = (id: string) => {
-    const row = hosts().find((each) => forgeIntegrationId(kind, keyOf(each)) === id);
-    if (!row) throw new Error("This account is no longer signed in.");
-    return githubIntegration(
-      { signIns: options.signIns, gateway: options.gateway(keyOf(row)) },
+  const accountName = (row: SignedInRow, all: readonly SignedInRow[]) =>
+    row.login && all.filter((each) => each.host === row.host).length > 1
+      ? `${rowName(row.host)} (${row.login})`
+      : rowName(row.host);
+  const bindingFor = (row: SignedInRow, all: readonly SignedInRow[]) =>
+    githubIntegration(
+      { signIns: options.signIns, gateway: options.gateway(row.key) },
       {
         host: row.host,
-        key: keyOf(row),
-        name: accountName(row),
+        key: row.key,
+        name: accountName(row, all),
         label: INTEGRATION_KIND_NAMES[kind],
-        id,
+        id: forgeIntegrationId(kind, row.key),
         kind: facts.kind,
       },
     );
+  const binding = (id: string) => {
+    const all = hosts();
+    const row = all.find((each) => forgeIntegrationId(kind, each.key) === id);
+    if (!row) throw new Error("This account is no longer signed in.");
+    return bindingFor(row, all);
   };
   return {
     kind,
     connections: () =>
-      hosts().flatMap((row) => {
-        const id = forgeIntegrationId(kind, keyOf(row));
+      hosts().flatMap((row, _, all) =>
         // Each host is a service of its own: one GitLab server is not another's account.
-        return binding(id)
+        bindingFor(row, all)
           .connections()
           .map((connection) => ({
             ...connection,
             host: row.host,
-            name: accountName(row),
+            name: accountName(row, all),
             service: { key: row.host, name: rowName(row.host) },
-          }));
-      }),
+          })),
+      ),
     // From the store's own listing, never a view: no sign-in file is read to
     // tell whether one is here. A server's kind is inside its file, so any
     // host this kind could list counts, and a folder that cannot be listed too.

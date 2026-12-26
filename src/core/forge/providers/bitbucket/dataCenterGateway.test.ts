@@ -299,22 +299,9 @@ describe("the gateway on a Bitbucket Data Center repository, through crewmate to
       bindings: [
         forgeHostIntegration("bitbucket", {
           signIns: {
-            view: () => ({
-              signIns: [
-                {
-                  host: HOST,
-                  name: HOST,
-                  login: "jane.doe",
-                  state: "ok",
-                  projects: 1,
-                  since: 1,
-                  server: BITBUCKET,
-                },
-              ],
-              hosts: [],
-              flow: null,
-              ended: null,
-            }),
+            signedInServerHosts: () => [
+              { host: HOST, key: HOST, login: "jane.doe", kind: BITBUCKET.kind },
+            ],
             stateOf: () => "ok",
             loginOf: () => "jane.doe",
             checkNow: async () => {},

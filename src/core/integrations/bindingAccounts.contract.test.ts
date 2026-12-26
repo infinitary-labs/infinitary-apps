@@ -37,7 +37,7 @@ const signIns = {
   loginOf: () => null,
   checkNow: async () => {},
   signOut: () => {},
-  view: () => ({ signIns: [] }),
+  signedInServerHosts: () => [],
   presentHosts: () => [],
 };
 
@@ -52,7 +52,7 @@ function registered(): Record<IntegrationKind, IntegrationBinding> {
   const root = scratchDir("infinitary-binding-accounts-");
   const forgeHost = (kind: "gitlab" | "github-enterprise" | "bitbucket") =>
     forgeHostIntegration(kind, {
-      signIns: signIns as never,
+      signIns,
       gateway: () => gateway,
     });
   return {

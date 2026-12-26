@@ -273,22 +273,7 @@ describe("the GitHub gateway through crewmate tools and the app's sign-in", () =
         forgeHostIntegration("github-enterprise", {
           signIns: {
             presentHosts: () => [host],
-            view: () => ({
-              signIns: [
-                {
-                  host,
-                  name: host,
-                  login: "octo",
-                  state: "ok",
-                  projects: 0,
-                  since: 1,
-                  server: { kind: "github", name: "GitHub Enterprise" },
-                },
-              ],
-              hosts: [],
-              flow: null,
-              ended: null,
-            }),
+            signedInServerHosts: () => [{ host, key: host, login: "octo", kind: "github" }],
             stateOf: () => "ok",
             loginOf: () => "octo",
             checkNow: async () => {},

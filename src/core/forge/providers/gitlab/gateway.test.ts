@@ -375,22 +375,7 @@ describe("the gateway on a GitLab project, through crewmate tools and the key ma
           forgeHostIntegration("gitlab", {
             signIns: {
               presentHosts: () => [host],
-              view: () => ({
-                signIns: [
-                  {
-                    host,
-                    name: host,
-                    login: "octo",
-                    state: "ok",
-                    projects: 1,
-                    since: 1,
-                    server: GITLAB,
-                  },
-                ],
-                hosts: [],
-                flow: null,
-                ended: null,
-              }),
+              signedInServerHosts: () => [{ host, key: host, login: "octo", kind: GITLAB.kind }],
               stateOf: () => "ok",
               loginOf: () => "octo",
               checkNow: async () => {},

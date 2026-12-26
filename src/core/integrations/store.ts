@@ -103,6 +103,11 @@ export type IntegrationSettings = z.infer<typeof entrySchema> & {
 const idSchema = z.string().min(1).max(48);
 const fileSchema = z.record(idSchema, entrySchema);
 const moreOffSchema = z.record(idSchema, z.array(actionNameSchema));
+const approvalsSchema = z.record(z.string(), z.record(z.string(), z.string()));
+const savedPlacesSchema = z.record(z.string(), z.record(z.string(), z.array(z.unknown())));
+const savedPlaceKeepsSchema = z.record(z.string(), z.array(z.unknown()));
+const ruleMarksSchema = z.record(z.string(), z.record(z.string(), z.string()));
+const chosenAsksSchema = z.record(z.string(), z.array(z.string()));
 const repairsSchema = z.record(
   idSchema,
   z.strictObject({
@@ -251,9 +256,9 @@ export class IntegrationSettingsStore {
   /** INF-950: connection-bound grants live beside the older strict settings file. */
   approvals(): Record<string, Record<string, string>> {
     try {
-      return z
-        .record(z.string(), z.record(z.string(), z.string()))
-        .parse(JSON.parse(readFileSync(join(this.root, "action-approvals.json"), "utf8")));
+      return approvalsSchema.parse(
+        JSON.parse(readFileSync(join(this.root, "action-approvals.json"), "utf8")),
+      );
     } catch {
       return {};
     }
@@ -274,9 +279,9 @@ export class IntegrationSettingsStore {
   places(): Record<string, Record<string, IntegrationPlaceGrant[]>> {
     let saved: Record<string, Record<string, unknown[]>>;
     try {
-      saved = z
-        .record(z.string(), z.record(z.string(), z.array(z.unknown())))
-        .parse(JSON.parse(readFileSync(join(this.root, PLACES_FILE), "utf8")));
+      saved = savedPlacesSchema.parse(
+        JSON.parse(readFileSync(join(this.root, PLACES_FILE), "utf8")),
+      );
     } catch {
       return {};
     }
@@ -300,9 +305,9 @@ export class IntegrationSettingsStore {
   placeKeeps(): Record<string, IntegrationPlaceKeep[]> {
     let saved: Record<string, unknown[]>;
     try {
-      saved = z
-        .record(z.string(), z.array(z.unknown()))
-        .parse(JSON.parse(readFileSync(join(this.root, PLACE_KEEPS_FILE), "utf8")));
+      saved = savedPlaceKeepsSchema.parse(
+        JSON.parse(readFileSync(join(this.root, PLACE_KEEPS_FILE), "utf8")),
+      );
     } catch {
       return {};
     }
@@ -361,9 +366,9 @@ export class IntegrationSettingsStore {
    */
   ruleMarks(): Record<string, Record<string, string>> {
     try {
-      return z
-        .record(z.string(), z.record(z.string(), z.string()))
-        .parse(JSON.parse(readFileSync(join(this.root, "rule-marks.json"), "utf8")));
+      return ruleMarksSchema.parse(
+        JSON.parse(readFileSync(join(this.root, "rule-marks.json"), "utf8")),
+      );
     } catch {
       return {};
     }
@@ -389,7 +394,7 @@ export class IntegrationSettingsStore {
       return undefined;
     }
     try {
-      return z.record(z.string(), z.array(z.string())).parse(JSON.parse(text));
+      return chosenAsksSchema.parse(JSON.parse(text));
     } catch {
       return undefined;
     }

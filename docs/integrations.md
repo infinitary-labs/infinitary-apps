@@ -245,6 +245,10 @@ Settings shows an action's state as a keyboard-reachable choice between Asks you
 A press shows its new choice at once while the core keeps it, the newest of several quick presses stays shown whichever answer comes last, and a refusal puts the choice back with the tab saying why (`IntegrationsTab.tsx`).
 A server can list hundreds of actions, so drawing a connection's actions reads each rule file once however many there are (`RuleReads`), a press answers with the one view it pushed, and only an action line whose content changed draws again.
 A crewmate's list and show of a connection read its rule files the same way, and signing a connection in again ends Always allow on all its actions with one write of each rule file and one pushed view (`writeRules`).
+Across connections,
+`view` and `roster` share one `RuleReads` and policy read,
+`rosterLine` and call checks read connection metadata directly instead of building an action view,
+and pruning or listing saved places reads `rule-marks.json` once per pass rather than once per grant.
 Under each action it lists the places Always allow here keeps, each with a Remove button, and under the actions each open task's Allow for this task, by task (`inf:integrations:places`, `inf:integrations:forget-place`, `IntegrationPlaces.tsx`).
 On a forge connection with a `write` action it then lists where directions heard from the captain let a crewmate's write go when it names one: one line per project with how many, then one for Everywhere, each with a Show button opening those directions in Knowledge (`IntegrationPlacesView.directions`, `directionYeses.ts`, `DirectionYeses`); an older view leaves the lines out.
 The rule choice and the group press are captain-only catalog actions; the first mate cannot grant itself access by changing Settings.

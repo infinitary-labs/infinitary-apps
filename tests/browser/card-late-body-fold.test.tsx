@@ -1,68 +1,77 @@
-import type { CardThread } from "@shared/cards";
+import { useRef } from "react";
+import { flushSync } from "react-dom";
+import { createRoot } from "react-dom/client";
 import { expect, test } from "vitest";
-import { page } from "vitest/browser";
-import { fakeBridge } from "./bridge";
-import { seededHome } from "./freshHome";
-import { bodyDrawn, inCardBody, inShown, stageAtRest } from "./stack";
-import { openWindow } from "./window";
+import { useCardPresentation } from "../../src/renderer/src/cards/cardPresentation";
+import "../../src/renderer/src/design/styles.css";
 
 /**
- * INF-16716: a card's body mounts once its thread is read, and one that came
- * after the stage had begun watching the card was never watched. Opening a
- * fold in it, such as someone else's own story on a merge card, left the card
- * at its closed height with the fold in a scroller a few lines tall (the
- * journey tests/e2e/their-own-story.spec.ts, on hosted Linux).
+ * A card's body takes its placeholder's place once the card's thread is read
+ * (StackedCard's `bodyPending`), and one that came after the stage had begun
+ * watching the card was never watched. INF-16716: opening someone else's own
+ * story on their merge card then left the card at its closed height, the story
+ * in a scroller a few lines tall (tests/e2e/their-own-story.spec.ts, on hosted
+ * Linux).
+ *
+ * The heights are that card's there: 432 px closed, and a body 200 px taller
+ * with the story open, as far as the window let it grow.
  */
+const CLOSED = 432;
+const STORY = 200;
+const FOOTER = 172;
 
-const TITLE = "Merge the reviewed contribution";
-const STORY = [
-  "The footer's last word dropped to a line of its own on narrow windows.",
-  "The footer now keeps its last two words together at every width.",
-  "I opened the page at 360, 768 and 1440 pixels and read the footer at each.",
-  "Pages in languages with long words can still wrap earlier than before.",
-];
-const BODY = `<p>I read the contributor's change and its checks at this version.</p><details><summary>Their own story</summary>${STORY.map((line) => `<p>${line}</p>`).join("")}</details>`;
+function Card({ body }: { body: number | null }) {
+  const shell = useRef<HTMLDivElement>(null);
+  useCardPresentation(shell, "card-contribution", "body-1", "safe", true);
+  return (
+    <div data-card-envelope="" style={{ height: 700 }}>
+      <div ref={shell} data-card-presentation="" style={{ width: 800 }}>
+        <div data-stage-entry="shown" style={{ position: "relative" }}>
+          <section data-response-card="" style={{ display: "flex", flexDirection: "column" }}>
+            <div
+              data-card-middle=""
+              style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}
+            >
+              <div data-card-body="" style={{ overflowY: "auto", flex: 1, minHeight: 0 }}>
+                {body === null ? (
+                  <div key="placeholder" aria-busy="true" style={{ minHeight: CLOSED - FOOTER }} />
+                ) : (
+                  <div key="body">
+                    <div data-frame="" style={{ height: body }} />
+                  </div>
+                )}
+              </div>
+            </div>
+            <div data-card-actions="" style={{ height: FOOTER, flexShrink: 0 }} />
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 test("a card whose body came late grows around a fold opened in it", async () => {
-  const home = await seededHome({ title: TITLE, body: BODY });
-  const bridge = fakeBridge(home);
-  let answerThread = () => {};
-  const read = new Promise<void>((resolve) => {
-    answerThread = resolve;
-  });
-  bridge.answer("inf:cards:thread", async (cardId) => {
-    await read;
-    return { cardId, messages: [] } satisfies CardThread;
-  });
-  bridge.answer("inf:cards:seen-update", { ok: true });
-  await page.viewport(1280, 1000);
-  await openWindow(bridge);
-  await expect.poll(() => bridge.requests("inf:cards:thread").length).toBeGreaterThan(0);
-  await expect
-    .poll(() => document.querySelector('[data-stage-entry="shown"] [data-card-body] [aria-busy]'))
-    .not.toBeNull();
-  await stageAtRest();
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  const draw = (body: number | null) => flushSync(() => root.render(<Card body={body} />));
+  const shell = () => host.querySelector("[data-card-presentation]") as HTMLElement;
+  const height = () => shell().getBoundingClientRect().height;
+  const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  try {
+    draw(null);
+    await expect.poll(height).toBe(CLOSED);
+    draw(CLOSED - FOOTER);
+    // What the body's arrival itself schedules is over before the fold opens.
+    await nextFrame();
+    await nextFrame();
+    expect(height()).toBe(CLOSED);
 
-  answerThread();
-  await bodyDrawn(TITLE);
-  await stageAtRest();
-  const card = inShown("[data-response-card]");
-  const scroller = inShown("[data-card-body]");
-  const closed = card.getBoundingClientRect().height;
-  expect(scroller.scrollHeight - scroller.clientHeight).toBe(0);
-
-  const story = await inCardBody(TITLE, () => {
-    const fold = document.querySelector("details");
-    if (!fold) throw new Error("The card drew no fold");
-    const before = fold.getBoundingClientRect().height;
-    fold.open = true;
-    return fold.getBoundingClientRect().height - before;
-  });
-  expect(story).toBeGreaterThan(100);
-  await expect
-    .poll(() => card.getBoundingClientRect().height, { message: "the card grows" })
-    .toBeGreaterThan(closed);
-  await expect
-    .poll(() => scroller.scrollHeight - scroller.clientHeight, { message: "the fold is whole" })
-    .toBe(0);
+    // The frame's page reports its new height, and only the frame's style changes.
+    draw(CLOSED - FOOTER + STORY);
+    await expect.poll(height).toBe(CLOSED + STORY);
+  } finally {
+    root.unmount();
+    host.remove();
+  }
 });

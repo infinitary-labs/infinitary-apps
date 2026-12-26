@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { statSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import type { AttachmentRef } from "@shared/attachments";
 import type { TurnImage } from "@shared/cards";
 import { keepImages } from "../attachments";
@@ -74,17 +74,21 @@ export async function briefVideoFrames(
 type ReferencedFile = Extract<MessageFile, { kind: "reference" }>;
 
 /**
- * Whether a video too large to keep a copy of is framed where it stays:
- * only on the first mate's computer, which makes the frames, and only while
- * it is still the size its message recorded.
+ * Whether a referenced file is a video on the first mate's computer, which
+ * alone makes the frames, as its message recorded it.
  */
-export function framedInPlace(file: ReferencedFile): boolean {
-  if (file.computerId !== LOCAL_MACHINE_ID || !isVideoName(file.name)) return false;
-  try {
-    return statSync(file.path).size === file.bytes;
-  } catch {
-    return false;
-  }
+export function videoStaysHere(file: ReferencedFile): boolean {
+  return file.computerId === LOCAL_MACHINE_ID && isVideoName(file.name);
+}
+
+/**
+ * Whether a video too large to keep a copy of is framed where it stays:
+ * only while it is still the size its message recorded.
+ */
+export async function framedInPlace(file: ReferencedFile): Promise<boolean> {
+  if (!videoStaysHere(file)) return false;
+  const found = await stat(file.path).catch(() => undefined);
+  return found?.size === file.bytes;
 }
 
 /** The line for each referenced video on another computer, whose frames no brief can read. */

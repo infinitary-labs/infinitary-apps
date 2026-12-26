@@ -107,9 +107,9 @@ test("a project follows its moved folder with its open tasks, one of them mid-tu
     // Told by its words, not through `projects.ts`: the journey selection stops
     // reading a page's hook once over 40 journeys reach it, and 40 reach that helper's.
     const settings = settingsSection(page, "projects");
+    const field = settings.getByLabel(m.settingsProjectsFolderLabel());
     /** Settings → Projects → the project, with its Folder field naming `path`, saved. */
     const nameFolder = async (path: string): Promise<void> => {
-      const field = settings.getByLabel(m.settingsProjectsFolderLabel());
       if (!(await field.isVisible())) {
         await pressWindowKey(app, ",", ["meta"]);
         await pressKey(page.locator('[role="tab"][id$="-tab-projects"]'), "Enter");
@@ -155,7 +155,7 @@ test("a project follows its moved folder with its open tasks, one of them mid-tu
     expect(copyState(copy)).toEqual(before);
     // Escape goes back to the list of projects, then out of Settings.
     await page.keyboard.press("Escape");
-    await expect(settings).toBeHidden();
+    await expect(field).toBeHidden();
     await page.keyboard.press("Escape");
     await expect(promptInput(page)).toBeVisible();
     await expect(

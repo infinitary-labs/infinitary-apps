@@ -262,7 +262,7 @@ async function lineFollows(
   const approval = task.delivery?.mergeAuthorization;
   if (!TaskService.isClosed(task)) return approval?.after !== "continue";
   if (TaskGraph.mergedAt(task) === undefined)
-    return !TaskGraph.workMerged(task) && (await movedOnto(version));
+    return TaskGraph.closedUnmerged(task) && (await movedOnto(version));
   const landed = approval?.receipt?.sha;
   return !landed || (await holds(repoDir, head, landed)) !== true;
 }

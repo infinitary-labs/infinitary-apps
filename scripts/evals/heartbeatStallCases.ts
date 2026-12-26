@@ -78,7 +78,7 @@ export const stallCases: StallCase[] = [
       {
         id: "d-evals1",
         heard: { from: "turn" },
-        text: "Evaluations may run on plan allowance without asking, up to 100M input tokens a round.",
+        text: "Spend plan allowance on evaluations, replays and live checks up to 100M input tokens per round without asking on a card.",
       },
     ],
     ask: {

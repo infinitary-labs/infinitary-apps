@@ -8,9 +8,18 @@ which stays down until someone opens it again (#759).
 
 - **The crew slice is watched on its own.**
   At startup the app asks the system's systemd which limits `user@<uid>.service` and the slices above it carry,
-  and gives `infinitary-crew.slice` four fifths of the lowest: 40% under Ubuntu's 50% (`watchCrewPressure`, `src/core/crewGroups.ts`).
-  The session's pressure counts time when every program in it stalls, the crew's included, so while the crew causes it the crew's own pressure is at least as high and reaches its lower limit first.
+  and gives `infinitary-crew.slice` two fifths of the lowest: 20% under Ubuntu's 50% (`watchCrewPressure`, `src/core/crewGroups.ts`).
   There systemd-oomd can pick only a crew program, and it then waits 15 seconds before it acts again, while the pressure falls.
+- **Why two fifths and not just lower.**
+  systemd-oomd acts on a group after 20 seconds above its limit,
+  but skips a group whose memory the kernel last scanned over 30 seconds ago.
+  The kernel stops scanning a runaway within seconds of its swap share filling,
+  so the crew's pressure has 10 seconds from then to pass its limit,
+  or the session's own limit makes the pick.
+  A crew stalled half the time, the least that takes the session past 50%, passes 20% in about 5 seconds and 40% in about 16.
+  Measured on Ubuntu 24.04, a 40% limit acted 28 to 30 seconds after the last scan and lost to the session's in 2 of 18 runs;
+  a 20% limit acted 18 to 25 seconds after it.
+  A runaway whose pressure climbs slowly after the scanning stops can still leave the pick to the session's limit.
 - **What it costs.**
   A crew program that would have kept its pressure between the two limits is stopped, where before it was slowed.
   That band was narrow where it was measured, one program on an 8 GB computer:

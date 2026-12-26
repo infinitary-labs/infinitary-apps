@@ -1603,8 +1603,8 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_LAUNCHED: physical(
       "the oldest program's name is forgotten; a hold or stop in its task is still told, as one of its programs",
     ),
-    // Four fifths of the limit already set around the session, so the crew's group is
-    // judged before the app's: 40% where Ubuntu sets 50% (docs/helper/memory-guard.md).
+    // Two fifths of the limit already set around the session, so systemd-oomd judges the
+    // crew's group while it still counts its memory as scanned: 20% where Ubuntu sets 50% (docs/helper/memory-guard.md).
     OOMD_LIMIT_SHARE: outside(
       "systemd stops one crew program instead of the app; its crewmate is told and can run it again",
     ),

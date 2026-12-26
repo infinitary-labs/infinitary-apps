@@ -960,7 +960,7 @@ infinitary.slice                          CPUWeight=20
 - **systemd-oomd.**
   Where it watches the person's session (Ubuntu's default),
   it watches the crew slice too,
-  at four fifths of that limit,
+  at two fifths of that limit,
   so a stop under memory pressure the crew causes falls on a task program's scope and not on the app ([helper/memory-guard.md](helper/memory-guard.md)).
   A program held at the ceiling is therefore stopped once its stall outlasts systemd-oomd's window, and the ceiling no longer holds it for minutes.
 - **Where it does not apply.**

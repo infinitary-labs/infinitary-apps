@@ -192,25 +192,27 @@ describe("starting the groups", () => {
     ];
     const rest = [unit("auto", 0), unit("auto", 0), unit("auto", 0)];
     // Ubuntu 24.04's own answer: 50% on user@1000.service, as a share of 2^32.
-    expect(await watchedAt([...rest, unit("kill", 2_147_483_648)].join("\n"))).toEqual(crewAt(40));
+    expect(await watchedAt([...rest, unit("kill", 2_147_483_648)].join("\n"))).toEqual(crewAt(20));
     // Watched with no limit of its own: systemd-oomd's 60%.
-    expect(await watchedAt([...rest, unit("kill", 0)].join("\n"))).toEqual(crewAt(48));
+    expect(await watchedAt([...rest, unit("kill", 0)].join("\n"))).toEqual(crewAt(24));
     // The lowest of two counts: 80% on the session, 50% on the slice above it.
     expect(
       await watchedAt(
         [unit("auto", 0), unit("kill", 2_147_483_648), unit("kill", 3_435_973_837)].join("\n"),
       ),
-    ).toEqual(crewAt(40));
+    ).toEqual(crewAt(20));
     // Nothing watched: the app brings no stop of its own.
     expect(await watchedAt(UNWATCHED)).toEqual([]);
   });
 
   // Formal verification, bounded check. The rule: wherever systemd-oomd watches
-  // the session or a group above it, the crew's own limit is lower than every one
-  // of those, and where it watches none of them the crew is not watched either.
+  // the session or a group above it, the crew's own limit is at most half of every
+  // one of those, and where it watches none of them the crew is not watched either.
+  // Half, since a limit that was only lower lost the race in 2 of 18 lab runs
+  // (docs/helper/memory-guard.md).
   // Every choice of watched units, each in turn at every whole percent from 2 to
   // 100 with the others at 100; an unwatched unit's 1% must not count.
-  it("always gives the crew a lower limit than anything watched around it", async () => {
+  it("always gives the crew at most half the limit of anything watched around it", async () => {
     let cases = 0;
     for (let watched = 0; watched < 16; watched += 1) {
       for (let at = 0; at < 4; at += 1) {
@@ -234,7 +236,7 @@ describe("starting the groups", () => {
           const lowest = watched & (1 << at) ? percent : 100;
           const crew = Number(set?.match(/=(\d+)%$/)?.[1]);
           expect(crew, where).toBeGreaterThanOrEqual(1);
-          expect(crew, where).toBeLessThan(lowest);
+          expect(crew, where).toBeLessThanOrEqual(lowest / 2);
         }
       }
     }

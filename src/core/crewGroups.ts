@@ -66,12 +66,17 @@ export const APP_RESERVE_MAX_SHARE = 0.5;
 export const RESERVE_STEP_BYTES = 64 * MIB;
 /**
  * The crew slice's memory pressure limit, as a share of the lowest one
- * systemd-oomd holds the person's session to: 40% under Ubuntu's 50%. The
- * session's pressure never passes the crew's while the crew causes it, so the
- * crew's limit is always reached first, and there systemd-oomd can only pick a
- * crew program.
+ * systemd-oomd holds the person's session to: 20% under Ubuntu's 50%.
+ *
+ * Being lower is not enough. systemd-oomd acts on a group after 20 seconds
+ * above its limit, but skips one whose memory was last scanned over 30 seconds
+ * ago, and the kernel stops scanning a runaway once its swap share is full. So
+ * the crew has to pass its limit within 10 seconds of that, or the session's
+ * own limit makes the pick. A crew stalled for just the session's limit passes
+ * two fifths of it in 5 seconds and four fifths in 16, the kernel's average
+ * being over 10 (docs/helper/memory-guard.md).
  */
-export const OOMD_LIMIT_SHARE = 0.8;
+export const OOMD_LIMIT_SHARE = 0.4;
 
 export type CrewCeiling = {
   /** Installed memory, or the lower limit of a container or slice above the person's systemd. */

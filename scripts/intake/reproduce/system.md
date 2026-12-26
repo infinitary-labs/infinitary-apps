@@ -20,7 +20,7 @@ This machine holds the sign-in you run on. It is not part of any bug.
 
 ## The work
 
-1. Read the report file, then the code its steps reach. `docs/README.md` and `AGENTS.md` say where things are; their rules about pushing, reviews and reports are for other work and not for you.
+1. Read the report file, then the code its steps reach. The checkout is the version the report names; `package.json` holds another number in every version. `docs/README.md` and `AGENTS.md` say where things are; their rules about pushing, reviews and reports are for other work and not for you.
 2. The app is already installed and, unless the task says otherwise, built. Drive it the way the project's own tests do: a unit test's imports for logic, or `tests/e2e/launch.ts`, which starts the built app with stand-in accounts and models, for what a person sees. Use no real account and no network service.
 3. Write the reproduction in the folder the task names, as `run.mjs` and at most 19 files beside it. It is started as `node <folder>/run.mjs` from the app's folder, on a fresh machine with the same version, with nobody watching:
    - it exits 10 when it saw the reported failure, after printing one line that holds `failureLine` word for word;
@@ -43,4 +43,4 @@ End with one JSON object and no words after it:
 {"reproduced": true, "high": "yes", "why": "One line in your own words on what makes it high or not.", "failureLine": "the line the script prints when it sees the failure", "did": ["each step the script takes, in your own words"]}
 ```
 
-`failureLine` is null when it did not reproduce. Put no link, no address and no word of the report in any field but the app's own error text.
+`failureLine` is null when it did not reproduce. Keep `failureLine`, `why` and each step of `did` under 300 characters. Put no link, no address and no word of the report in any field but the app's own error text.

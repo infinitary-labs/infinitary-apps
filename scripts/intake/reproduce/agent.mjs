@@ -133,6 +133,9 @@ const oneLine = (value, field, max = LINE) => {
   return value.trim();
 };
 
+/** The agent's own words cut to a line's length: a long one is no reason to lose a reproduction. */
+const cut = (value) => (typeof value === "string" && value.trim().length > LINE ? `${value.trim().slice(0, LINE - 1)}…` : value);
+
 /** The agent's answer in its closed fields, or an error naming the first that breaks them. */
 export function checkAnswer(answer) {
   if (typeof answer?.reproduced !== "boolean") throw new Error("reproduced is not true or false");
@@ -141,9 +144,9 @@ export function checkAnswer(answer) {
   return {
     reproduced: answer.reproduced,
     high: answer.reproduced ? answer.high : "no",
-    why: oneLine(answer.why, "why"),
+    why: oneLine(cut(answer.why), "why"),
     failureLine: answer.reproduced ? oneLine(answer.failureLine, "failureLine") : null,
-    did: answer.did.map((step, i) => oneLine(step, `did[${i}]`)),
+    did: answer.did.map((step, i) => oneLine(cut(step), `did[${i}]`)),
   };
 }
 

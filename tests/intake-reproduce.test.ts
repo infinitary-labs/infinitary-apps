@@ -251,6 +251,10 @@ describe("the agent's run", () => {
     };
     expect(checkAnswer(answer)).toEqual(answer);
     expect(checkAnswer({ ...answer, reproduced: false }).high).toBe("no");
+    expect(checkAnswer({ ...answer, why: "Lost. ".repeat(60) }).why).toHaveLength(300);
+    expect(() => checkAnswer({ ...answer, failureLine: "x".repeat(301) })).toThrow(
+      "failureLine is not one line of 300 characters",
+    );
     expect(() => checkAnswer({ ...answer, why: "See https://example.com/x" })).toThrow(
       "why holds a link",
     );

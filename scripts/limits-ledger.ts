@@ -1173,7 +1173,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/main/frames/frameMounts.ts": {
     FRAME_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
     CARD_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
-    PANEL_MOUNT_CAP: physical("refused in words naming the cap: unmount one first"),
+    PANEL_MOUNT_CAP: record(
+      "sized from the computer's memory as its task browsers are, from 32 up to 256 panel mounts; a mount past the limit is refused in words naming the cap, and the next mounts once a panel is closed",
+    ),
+  },
+  "src/main/frames/panelMountLimit.ts": {
+    PANEL_MOUNT_MEMORY_BUDGET: record(
+      "each panel mount is a renderer process of its own carrying the panel library, budgeted 256 MiB; a mount past the limit is refused in words naming the cap, and the next mounts once a panel is closed",
+    ),
+    PANEL_MOUNTS_FLOOR: record(
+      "the least memory-sized limit on any computer, so both rails hold a full arrangement and every panel can draw",
+    ),
+    PANEL_MOUNTS_CEILING: record(
+      "the most memory-sized limit on any computer; a mount past it is refused in words naming the cap, and the next mounts once a panel is closed",
+    ),
   },
   "src/main/host/claudeKeychainTool.ts": {
     MAX_OUTPUT: physical("the read counts as incomplete or untrusted; the next refresh retries"),

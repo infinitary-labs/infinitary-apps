@@ -239,6 +239,7 @@
     "src/renderer/src/plugins/frames/frameLink.ts",
     "src/renderer/src/plugins/frames/frameStylesheet.ts",
     "src/renderer/src/plugins/frames/frameSubscriptions.ts",
+    "src/renderer/src/plugins/frames/namedCardFile.ts",
     "src/renderer/src/plugins/frames/storeSeen.ts",
     "src/renderer/src/plugins/panelSettingChange.ts",
     "src/renderer/src/plugins/panelTasks.ts",

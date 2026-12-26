@@ -1,4 +1,3 @@
-import { cardDataName, cardLibraryName } from "@shared/cardPictures";
 import {
   CARD_QUESTIONS_MAX_BYTES,
   type CardAnswer,
@@ -42,6 +41,7 @@ import type { ReadGrant } from "@shared/reads";
 import type { ReadExecutor } from "../reads/executor";
 import { noteDroppedLinkMessage, noteFrameLink } from "./frameLink";
 import { type FrameReadRefusal, FrameSubscriptions, type LiveRead } from "./frameSubscriptions";
+import { type CardFileRequest, namedCardFile } from "./namedCardFile";
 import { StoreSeen } from "./storeSeen";
 
 /**
@@ -1623,40 +1623,25 @@ export class FrameController {
       case "store":
         void this.storeRequest(asker, request);
         return;
-      case "data": {
-        const { src } = request;
-        void this.fileRequest(
-          asker,
-          { kind: "data", src, name: cardDataName(src) },
-          this.deps.data,
-        );
+      case "data":
+      case "bytes":
+        void this.fileRequest(asker, request);
         return;
-      }
-      case "bytes": {
-        const { src } = request;
-        const name = cardLibraryName(src, "bin");
-        void this.fileRequest(asker, { kind: "binary", src, name }, this.deps.bytes);
-        return;
-      }
     }
   }
 
-  /** A kept file the mount's own body names, by its minted name: a data file's text or a binary file's bytes. */
-  private async fileRequest(
-    asker: Asker,
-    asked: { kind: "data" | "binary"; src: string; name: string | undefined },
-    read: ((name: string) => Promise<string | ArrayBuffer>) | undefined,
-  ) {
-    const { kind, src, name } = asked;
-    if (!name || !this.spec[kind]?.has(name) || !read) {
+  private async fileRequest(asker: Asker, request: CardFileRequest) {
+    const read = namedCardFile(request, this.spec, this.deps);
+    if (!read) {
+      const kind = request.verb === "data" ? "data" : "binary";
       // i18n-exempt: not shown (a console line, or an error for the card's code)
-      const refused = `this frame's body names no ${kind} file at "${src}"`;
+      const refused = `this frame's body names no ${kind} file at "${request.src}"`;
       this.refuse(asker, "capability_not_granted", refused);
       return;
     }
     if (!this.admit(asker)) return;
     try {
-      this.respond(asker, await read(name));
+      this.respond(asker, await read());
     } catch (caught) {
       this.refuse(asker, "data_failed", caught instanceof Error ? caught.message : String(caught));
     } finally {

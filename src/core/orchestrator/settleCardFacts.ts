@@ -972,11 +972,9 @@ export class SettleFacts {
     // offer names the care that record says it ran at, as the author's word.
     const policies = this.options.tasks.policiesOf(record);
     if (their?.record?.covers && policies?.rigor.value !== "reviewed")
-      ref(
-        "care",
-        saidMark(rigorReferenceSaid("reviewed")),
-        [said("settleCareAuthorRecordRest", { handle: their.author.handle })],
-      );
+      ref("care", saidMark(rigorReferenceSaid("reviewed")), [
+        said("settleCareAuthorRecordRest", { handle: their.author.handle }),
+      ]);
     else if (policies && policies.rigor.value !== "standard")
       ref("care", saidMark(rigorReferenceSaid(policies.rigor.value)));
     // A Review finding card names the change it asks about and none of its

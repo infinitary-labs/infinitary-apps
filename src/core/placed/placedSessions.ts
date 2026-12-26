@@ -1293,12 +1293,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
       placed.replays = [];
     }
     // A save that fails leaves the older place, which the next start here moves on again.
-    placed.ledger
-      .keepPlace(placed.kept, placed.ended)
-      .catch((caught: unknown) =>
-        // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window
-        this.log(`could not keep ${placed.task}'s place: ${errorText(caught)}`),
-      );
+    placed.ledger.keepPlace(placed.kept, placed.ended).catch((caught: unknown) =>
+      // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window
+      this.log(`could not keep ${placed.task}'s place: ${errorText(caught)}`),
+    );
   }
 
   /**

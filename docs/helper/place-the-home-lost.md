@@ -9,7 +9,10 @@ A place that is lost here after that leaves a gap neither side can fill, so the 
   A home that starts again before then takes them again, so a turn whose end it had heard is heard once more.
 - **A power cut.**
   A place is saved unsynced, so a power cut can leave the one before it, or none.
-  That computer's roster row names the newest event it has let go of (`kept`, `roster-kept.md`), and a home whose place is before it moves its place there, so it is caught up and the task's next message goes (`PlacedSessions.passLetGo`).
+  That computer's roster row names the newest event it has let go of (`kept`,
+  `roster-kept.md`),
+  and a home whose place is before it moves its place there,
+  so it is caught up and the task's next message goes (`PlacedSessions.passLetGo`).
   Without that, the home would wait for events nobody holds any more, and every message to the task would wait with it.
 - **What was let go of unheard.**
   A turn the home still followed whose end was among those events ends here as one whose end did not arrive.

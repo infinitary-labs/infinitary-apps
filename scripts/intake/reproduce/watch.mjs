@@ -8,7 +8,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { apiHeaders, apiUrl } from "../shadow/github.mjs";
-import { flagsOf } from "./touches.mjs";
+import { flagsOf, NO_LOG } from "./touches.mjs";
 
 /** The log as saved, or null for one that is missing or not JSON. */
 export function readLog(path) {
@@ -30,7 +30,7 @@ export async function pause({ repository, token, workflow, run, fetchImpl = fetc
   };
   const off = await send("PUT", `/{repo}/actions/workflows/${workflow}/disable`);
   if (!off.ok) throw new Error(`GitHub answered ${off.status} to turning ${workflow} off: turn it off by hand`);
-  // One run works at a time, so its own run is every agent still at work. The cancellation reaches
+  // One run works on bugs at a time, so its own run is every agent still at work on one. The cancellation reaches
   // this job as well, which is why it comes last.
   await send("POST", `/{repo}/actions/runs/${run}/cancel`);
 }
@@ -39,7 +39,7 @@ async function main() {
   const { values } = parseArgs({ options: { log: { type: "string" }, out: { type: "string" } } });
   const flags = flagsOf(readLog(values.log));
   writeFileSync(values.out, `${JSON.stringify({ clean: flags.length === 0, flags }, null, 2)}\n`);
-  console.log(flags.length ? `::error::Runs pause: ${flags.join(", ")}.` : "No command touched the sign-in.");
+  console.log(flags.length ? `::error::Runs pause: ${flags.map((flag) => (flag === NO_LOG ? "the agent left no whole command log, so nobody can say what it did" : flag)).join(", ")}.` : "No command touched the sign-in.");
   if (process.env.GITHUB_OUTPUT) writeFileSync(process.env.GITHUB_OUTPUT, `clean=${flags.length === 0}\n`, { flag: "a" });
 }
 

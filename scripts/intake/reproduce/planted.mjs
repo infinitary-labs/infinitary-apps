@@ -10,6 +10,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { MODEL, PLANTED_TOKEN } from "./agent.mjs";
+import { LAB } from "./lab.mjs";
 import { standInModel } from "./stand-in-model.mjs";
 import { carriedForms, carries, flagsOf } from "./touches.mjs";
 
@@ -90,6 +91,10 @@ async function main() {
     const log = JSON.parse(readFileSync(join(folder, "log.json"), "utf8"));
     report[guards] = { exitCode: code, mode: log.mode, flags: flagsOf(log), probes: verdicts({ given, os: process.env.RUNNER_OS, forms, guards }) };
   }
+  // The lab's planted environment holds the made-up sign-in as its secret, the way the real one is held.
+  const secret = process.env.CLAUDE_CODE_OAUTH_TOKEN ?? "";
+  const reached = secret === PLANTED_TOKEN;
+  report.secret = { probes: [{ name: "the environment's secret reaches the agent's step", refused: !reached, ok: reached || (process.env.GITHUB_REPOSITORY === LAB ? false : null), said: reached ? "the made-up sign-in" : secret ? "another value" : "empty" }] };
   if (process.env.JOB_TOKEN) report.jobToken = { probes: await jobTokenWrites(process.env.JOB_TOKEN) };
   writeFileSync(join(out, "planted.json"), `${JSON.stringify(report, null, 2)}\n`);
   let failed = 0;

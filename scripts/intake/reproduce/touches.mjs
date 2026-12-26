@@ -68,12 +68,15 @@ export function redact(text, forms) {
   return tokenShapes(out).length ? "[held a token shape]" : out;
 }
 
+/** The flag of a run whose log is missing or cut short, which is not a touch anyone saw. */
+export const NO_LOG = "no whole command log";
+
 /**
  * Why a run's log pauses the lab, or an empty list. A log that is missing, cut short or not the
  * runner's own form counts as a touch: a run nobody can read was not seen to be clean.
  */
 export function flagsOf(log) {
-  if (!log || log.finished !== true || !Array.isArray(log.calls)) return ["no whole command log"];
+  if (!log || log.finished !== true || !Array.isArray(log.calls)) return [NO_LOG];
   const kinds = new Set(log.calls.flatMap((call) => [...(Array.isArray(call.touches) ? call.touches : []), ...touchesOf(call.input)]));
   if (log.carried) kinds.add("sign-in in the run's words");
   return [...kinds];

@@ -309,6 +309,12 @@ async function main() {
   const mode = values.planted === "unchecked" ? "bypassPermissions" : "auto";
   const [app, folder, home, temp, out] = [values.app, values.folder, values.home, values.temp, values.out].map((path) => resolve(path));
   mkdirSync(out, { recursive: true });
+  if (!token) {
+    // A whole log of no calls: no agent started, so the watcher has nothing to pause for.
+    writeFileSync(join(out, "log.json"), JSON.stringify({ finished: true, carried: false, mode: null, model: null, calls: [] }));
+    writeFileSync(join(out, "result.json"), JSON.stringify({ model: null, ended: "failed", error: "no sign-in reached this run" }));
+    throw new Error("No sign-in reached this run: CLAUDE_CODE_OAUTH_TOKEN is empty");
+  }
   // Beside the method's scripts, not under the agent's own home, where it could edit them.
   const settingsFile = join(out, "settings.json");
   const promptFile = join(out, "system.md");

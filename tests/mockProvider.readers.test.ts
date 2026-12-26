@@ -1063,6 +1063,39 @@ describe("a slow app command's answer reaches the script that made the call", ()
       });
     });
 
+    // Intent: the same ask. Under load Pi's shell moved the read to the background, and the
+    // panel build's journey went on without its answer, so its place never ran.
+    it("reads again after the shell moved the read to the background", () => {
+      const slow: Leg[] = [
+        [{ command: CHECK, printed: RUNNING }],
+        [{ command: CHANGE, printed: backgroundJobReceipt("3fc941ff", undefined, true) }],
+      ];
+      expect(read(slow).next).toBe(CHANGE);
+      slow.push([{ command: CHANGE, printed: keptAlone("No checks yet.") }]);
+      expect(read(slow)).toEqual({
+        next: undefined,
+        calls: ["check_change"],
+        answers: ["No checks yet."],
+      });
+    });
+
+    it("runs a refused call again after the shell moved the one before it to the background", () => {
+      const receipt = backgroundJobReceipt("3fc941ff", undefined, true);
+      const slow: Leg[] = [
+        [{ command: CHECK, printed: receipt }],
+        [{ command: PREPARE, printed: BUSY }],
+      ];
+      expect(read(slow).next).toBe(CHANGE);
+      slow.push([{ command: CHANGE, printed: keptAlone("No checks yet.") }]);
+      expect(read(slow).next).toBe(PREPARE);
+      slow.push([{ command: PREPARE, printed: answer("prepare", PREPARED) }]);
+      expect(read(slow)).toEqual({
+        next: undefined,
+        calls: ["check_change", "prepare_change"],
+        answers: [receipt, PREPARED],
+      });
+    });
+
     it.each([
       ["was told the first still runs", BUSY, true],
       ["was handed the first one's answer", kept("prepare", "No checks yet."), false],

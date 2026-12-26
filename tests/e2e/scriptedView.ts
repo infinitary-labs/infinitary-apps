@@ -1,4 +1,5 @@
 import { decode, encode } from "@toon-format/toon";
+import { backgroundJobReceipt } from "../../src/core/pi/bashWords";
 import { asAppCalls, messageText, type ProviderToolCall } from "./providerRequest";
 
 /**
@@ -141,6 +142,9 @@ const EARLIER = /^(?:bin: .*\ndescription: .*\n)?earlier: .*\n/m;
 const EARLIER_REFUSED =
   /^(error: "?)Your earlier [^:]* finished, so this [^:]* was not run[^:]*: /m;
 
+/** What Pi's shell answers for a command it moved to the background: a receipt, never that command's answer. */
+const [BACKGROUNDED = ""] = backgroundJobReceipt("\0").split("\0");
+
 function slowCommands(request: WireRequest): {
   /** Each slow call's own answer, by its id. */
   answers: Map<string, string>;
@@ -152,8 +156,12 @@ function slowCommands(request: WireRequest): {
   const followUps = new Set<string>();
   /** Each app command's call: its line, and the call it was run for, itself unless the stand-in ran it. */
   const calls = new Map<string, { command: string; line: string; for: string | undefined }>();
-  /** The call whose answer the app keeps, by command. */
-  const kept = new Map<string, string>();
+  /**
+   * The call whose answer the app keeps, by command; no call where the app
+   * said so only by refusing a later one, the shell having moved the kept one
+   * to the background before the app could answer it.
+   */
+  const kept = new Map<string, string | undefined>();
   /** The calls that did not run, oldest first. */
   let unrun: { call: string; line: string }[] = [];
   for (const event of itemsOf(request).flatMap(eventsOf)) {
@@ -170,7 +178,6 @@ function slowCommands(request: WireRequest): {
     const made = calls.get(event.id);
     if (!made) continue;
     const { command, line, for: call } = made;
-    const waiting = kept.get(command);
     const printed = event.result.replace(/^(?:exit|Exit code) \d+\n/, "");
     const earlier = EARLIER.test(printed)
       ? printed.replace(EARLIER, "")
@@ -178,16 +185,19 @@ function slowCommands(request: WireRequest): {
         ? printed.replace(EARLIER_REFUSED, "$1")
         : undefined;
     const notRun = earlier !== undefined || /^code: BUSY$/m.test(printed);
-    if (waiting !== undefined && earlier !== undefined) {
-      answers.set(waiting, earlier);
+    if (earlier !== undefined) {
+      const waiting = kept.get(command);
+      if (waiting !== undefined) answers.set(waiting, earlier);
       kept.delete(command);
     }
-    if (waiting !== undefined && notRun) {
+    if (notRun) {
+      if (earlier === undefined && !kept.has(command)) kept.set(command, undefined);
       if (call && !unrun.some((left) => left.call === call)) unrun.push({ call, line });
       continue;
     }
     const running = /^running: /m.test(printed);
     if (call === undefined) {
+      if (printed.startsWith(BACKGROUNDED)) continue;
       // A restart ends the work, so nothing is kept to read any more.
       if (!running) kept.delete(command);
       continue;

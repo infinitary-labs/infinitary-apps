@@ -22,6 +22,7 @@ import type { SecretAskEnded } from "../secrets/asks";
 import type { SecretBringEnded } from "../secrets/bring";
 import { failureWords, SECRETS_FILES_WORDS } from "../secrets/commandWords";
 import type { SecretGiveEnded } from "../secrets/give";
+import type { SecretAnswerFacts } from "../secrets/requesters";
 import type { EndedUseReceipt } from "../secrets/requests";
 import { FIRSTMATE_TASK_CLOSE_WORDS } from "../tasks/firstmateTasks";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -58,12 +59,7 @@ export type DeliveryFacts =
   | { kind: "secrets-use-started"; request: string }
   /** `restarted`: the app closed while the use waited or ran, and ended it as Secrets opened again. */
   | { kind: "secrets-use-ended"; receipt: EndedUseReceipt; restarted?: true }
-  /** An ask to keep a secret ended (docs/secrets.md, "Asking to keep a secret"): names and references, never a value. */
-  | { kind: "secrets-ask-ended"; ended: SecretAskEnded }
-  /** A bring from another tool ended (docs/secrets.md, "Bringing secrets from another tool"): names, references and outcomes, never a value. */
-  | { kind: "secrets-bring-ended"; ended: SecretBringEnded }
-  /** A give to a connection ended (docs/secrets.md, "Handing a kept secret to a connection"): names, never a value or a program's output. */
-  | { kind: "secrets-give-ended"; ended: SecretGiveEnded }
+  | SecretAnswerFacts
   | {
       /** A settle the captain chose on a card, run by the host, and its outcome. */
       kind: "settled";

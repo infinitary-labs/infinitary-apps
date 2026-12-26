@@ -43,6 +43,7 @@ import {
 } from "../../binding";
 import { type HeldReason, serverBlockedWords, toolDeniedWords } from "../../heldWords";
 import { type IntegrationKeys, REDACTED } from "../../secrets";
+import { mcpCommandSwap } from "./commandSwap";
 import {
   followsLoopbackRule,
   guardedMcpFetch,
@@ -73,8 +74,6 @@ import {
   mcpService,
   parseRuns,
   runsWithKey,
-  runsWithKeys,
-  runsWithoutKeys,
   STAYS_ON_LINE,
   serverFacts,
 } from "./runs";
@@ -746,68 +745,24 @@ export function mcpIntegration(
     ...(credits.has(server.id) ? { outOfCredits: true as const } : {}),
   });
 
-  /**
-   * Start a server's new command beside its live one, then save it and swap:
-   * one that cannot start, list its tools or be saved leaves the live link,
-   * the saved line and its keys as they were, and forgets what was kept for
-   * it. `make` answers the new line, handing `holds` each reference it kept.
-   */
-  const swapCommand = async (
-    before: McpSavedServer,
-    line: string,
-    make: (holds: (refs: string[]) => void) => Promise<string>,
-    commit: (save: () => void) => void,
-  ): Promise<void> => {
-    const { id } = before;
-    // The candidate has its own broker identity; probing it cannot replace the live link.
-    const candidateId = randomUUID();
-    const keys = options.keys;
-    // Before its keys are kept or the candidate starts.
-    const refused = policyRefusal(line);
-    if (refused) throw new McpConnectError(refused);
-    editing.set(id, candidateId);
-    adding.set(candidateId, { name: before.name, runs: line });
-    let kept: string[] = [];
-    let link: Link | undefined;
-    try {
-      const runs = await make((refs) => {
-        kept = refs;
-      });
-      if (runs.length > RUNS_LENGTH) throw new McpConnectError(m.integrationsMcpEditTooLong());
-      if (runs === before.runs) return;
-      adding.set(candidateId, { name: before.name, runs });
-      link = await connect({ id: candidateId, name: before.name, runs });
-      const discovered = await listed(link.client);
-      const current = serverOf(id);
-      if (current.runs !== before.runs || editing.get(id) !== candidateId)
-        throw new McpConnectError(m.integrationsMcpEditChanged());
-      const lists = takeLists(link, discovered, current);
-      commit(() =>
-        save(
-          servers.map((entry) =>
-            entry === current ? { ...entry, runs, health: "ok", ...lists } : entry,
-          ),
-        ),
-      );
+  const { editLine, giveKey, keyPlace } = mcpCommandSwap<Link>({
+    keys: () => options.keys,
+    keepValues,
+    forgetKept,
+    policyRefusal,
+    editing,
+    adding,
+    runsLength: RUNS_LENGTH,
+    connect,
+    serverOf,
+    save: (current, patch) =>
+      save(servers.map((entry) => (entry === current ? { ...entry, ...patch } : entry))),
+    replaceLink: (id, link) => {
       const stopped = stop(id);
       installLink(id, link);
-      link = undefined;
-      kept = [];
-      await stopped;
-      const earlier = parseRuns(before.runs);
-      if (keys && earlier.kind === "program") await forgetKept(keys, Object.values(earlier.keys));
-    } catch (error) {
-      // A candidate can print its environment before it answers.
-      throw error instanceof McpConnectError || error instanceof McpRunsError
-        ? error
-        : new McpConnectError(m.integrationsMcpEditCannotConnect());
-    } finally {
-      await link?.client.close().catch(() => undefined);
-      adding.delete(candidateId);
-      if (editing.get(id) === candidateId) editing.delete(id);
-      if (keys && kept.length > 0) await forgetKept(keys, kept);
-    }
-  };
+      return stopped;
+    },
+  });
 
   const binding: IntegrationBinding & {
     moveKeys: () => Promise<void>;
@@ -976,59 +931,11 @@ export function mcpIntegration(
       const line = [before.runs.trim().slice(0, earlier.assignmentsEnd), typed]
         .filter(Boolean)
         .join(" ");
-      const keys = options.keys;
-      await swapCommand(
-        before,
-        line,
-        async (holds) => {
-          const parsed = parseRuns(line);
-          const needsSecrets =
-            parsed.kind === "program" &&
-            Object.keys(parsed.env).some((key) => !STAYS_ON_LINE.has(key));
-          const moved =
-            needsSecrets && keys?.shown() ? await keepValues(keys, before.name, line) : undefined;
-          if (needsSecrets && !moved)
-            throw new McpConnectError(m.integrationsMcpEditSecretsLocked());
-          holds(moved?.kept ?? []);
-          return moved?.runs ?? runsWithKeys(line, {});
-        },
-        commit,
-      );
+      await editLine(before, line, commit);
     },
 
-    giveKey: async (id, { variable, keep }, commit) => {
-      const before = serverOf(id);
-      if (parseRuns(before.runs).kind !== "program")
-        throw new McpConnectError(m.integrationsMcpEditUnavailable());
-      if (editing.has(id)) throw new McpConnectError(m.integrationsMcpEditChanged());
-      await swapCommand(
-        before,
-        before.runs,
-        async (holds) => {
-          const ref = await keep(`${before.name}: ${variable}`);
-          if (!ref) throw new McpConnectError(m.integrationsMcpEditSecretsLocked());
-          holds([ref]);
-          return runsWithKey(before.runs, variable, ref);
-        },
-        commit,
-      );
-    },
-
-    keyPlace: (at) => {
-      const line = "id" in at ? serverOf(at.id).runs : at.runs;
-      let runs: McpRuns;
-      try {
-        runs = parseRuns(line);
-      } catch {
-        return { refused: "runs" };
-      }
-      if (policyRefusal(line)) return { refused: "policy" };
-      if (runs.kind !== "program") return { refused: "not-a-program" };
-      if (Object.keys(runs.env).some((name) => !STAYS_ON_LINE.has(name)))
-        return { refused: "runs" };
-      return { program: runsWithoutKeys(line), keys: { ...runs.keys } };
-    },
-
+    giveKey,
+    keyPlace,
     heldKeys: (id) => [...(namedRefs([serverOf(id)]) ?? [])],
 
     signInAgain: async (id, handle) => {

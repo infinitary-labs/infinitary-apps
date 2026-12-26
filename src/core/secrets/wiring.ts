@@ -9,15 +9,14 @@ import { hostPlatform } from "../platform";
 import { TaskService } from "../tasks/taskService";
 import { readLinuxInstallation } from "../update/linuxInstall";
 import type { LinuxPackage } from "../update/releaseBuilds";
-import type { SecretAskEnded } from "./asks";
-import { type SecretBringEnded, SecretBrings } from "./bring";
+import { SecretBrings } from "./bring";
 import type { PageKeys } from "./bringSource";
 import { secretChangeLine } from "./fromAWindow";
-import type { GiveConnections, SecretGiveEnded } from "./give";
+import type { GiveConnections } from "./give";
 import { ProtectedSecrets } from "./protected";
 import type { WorkingCopy } from "./recipient";
 import { recoverSeal } from "./recoverSeal";
-import type { SecretUseConsent } from "./requesters";
+import type { SecretAnswerFacts, SecretUseConsent } from "./requesters";
 import type { EndedUseReceipt } from "./requests";
 import { SecretsSettings } from "./settings";
 
@@ -64,9 +63,7 @@ type SecretsSupervisor = {
   steer: {
     secretsUseStarted(task: string, request: string, consent?: SecretUseConsent): void;
     secretsUseEnded(task: string, receipt: EndedUseReceipt, restarted?: boolean): void;
-    secretsAskEnded(task: string | null, ended: SecretAskEnded): void;
-    secretsBringEnded(task: string, ended: SecretBringEnded): void;
-    secretsGiveEnded(task: string | null, ended: SecretGiveEnded): void;
+    secretsAnswered(task: string | null, facts: SecretAnswerFacts): void;
   };
   hostOps: {
     setSecretsDecision(
@@ -206,10 +203,12 @@ export function startSecrets(options: {
     settled: (task, receipt, restarted) =>
       supervisor.steer.secretsUseEnded(task, receipt, restarted),
     ...(host ? { asksFile: join(userData, "secret-asks.json") } : {}),
-    asked: (task, ended) => supervisor.steer.secretsAskEnded(task, ended),
+    asked: (task, ended) =>
+      supervisor.steer.secretsAnswered(task, { kind: "secrets-ask-ended", ended }),
     connections: () => options.connections,
     ...(options.listening ? { listening: options.listening } : {}),
-    gave: (task, ended) => supervisor.steer.secretsGiveEnded(task, ended),
+    gave: (task, ended) =>
+      supervisor.steer.secretsAnswered(task, { kind: "secrets-give-ended", ended }),
     notGiven: (name, connection) => options.note?.(said("secretsGiveFailed", { name, connection })),
     taskOpen,
     taskClosedSince: (task, since) => tasks.closedSince(task, since),
@@ -234,7 +233,8 @@ export function startSecrets(options: {
     raise: (card) => hostCards.raiseHostCard(card),
     withdraw: (id, reason) => hostCards.withdrawHostCard(id, reason),
     changed,
-    brought: (task, ended) => supervisor.steer.secretsBringEnded(task, ended),
+    brought: (task, ended) =>
+      supervisor.steer.secretsAnswered(task, { kind: "secrets-bring-ended", ended }),
     taskOpen,
     taskTitle,
     ...(host ? { file: join(userData, "secret-brings.json") } : {}),

@@ -1,3 +1,6 @@
+import type { SecretAskEnded } from "./asks";
+import type { SecretBringEnded } from "./bring";
+import type { SecretGiveEnded } from "./give";
 import type { EndedUseReceipt, UseReceipt } from "./requests";
 
 /**
@@ -6,6 +9,15 @@ import type { EndedUseReceipt, UseReceipt } from "./requests";
  * its title read when drawn, and the crewmate's reason, which names the check.
  */
 export type SecretUseConsent = { card: string; title: string; reason: string };
+
+/** What an asker hears once when its ask, bring or give ended. */
+export type SecretAnswerFacts =
+  /** An ask to keep a secret ended (docs/secrets.md, "Asking to keep a secret"): names and references, never a value. */
+  | { kind: "secrets-ask-ended"; ended: SecretAskEnded }
+  /** A bring from another tool ended (docs/secrets.md, "Bringing secrets from another tool"): names, references and outcomes, never a value. */
+  | { kind: "secrets-bring-ended"; ended: SecretBringEnded }
+  /** A give to a connection ended (docs/secrets.md, "Handing a kept secret to a connection"): names, never a value or a program's output. */
+  | { kind: "secrets-give-ended"; ended: SecretGiveEnded };
 
 /**
  * Which tasks asked for each Secrets use (docs/secrets.md, "Trusted controller"): the

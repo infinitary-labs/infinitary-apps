@@ -71,9 +71,7 @@ function home() {
         steer: {
           secretsUseStarted: () => {},
           secretsUseEnded: () => {},
-          secretsAskEnded: () => {},
-          secretsBringEnded: () => {},
-          secretsGiveEnded: () => {},
+          secretsAnswered: () => {},
         },
         hostOps: {
           setSecretsDecision: (decision) => {

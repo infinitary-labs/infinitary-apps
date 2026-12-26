@@ -20,6 +20,8 @@ const ORDER_LIMIT = 4;
 const SETTLE_MS = 40;
 const LATE_MS = 5;
 const PAUSE_MS = 6_000;
+/** Time in another program: a frame's word that it lost focus has long arrived. */
+const PAUSE_BEHIND_MS = 20;
 /** The second the window waits for a frame's answer (docs/browser-door.md), and longer: how long a busy one says nothing. */
 const ANSWER_LIMIT_MS = 1_000;
 const BUSY_MS = 1_500;
@@ -164,33 +166,38 @@ class Page {
     }
     this.tellWord(to, "focus");
   }
-  /** `element.blur()`, or, with no element, the window's own page taking focus by itself. */
-  letGo(element: FakeElement | null) {
+  /** `element.blur()`. */
+  letGo(element: FakeElement) {
     const named = this.document.activeElement;
-    if (element && named !== element && this.at !== element) return;
+    if (named !== element && this.at !== element) return;
     const from = this.at;
-    if (element && from && !(from instanceof FakeFrame) && from !== element) {
+    if (from && !(from instanceof FakeFrame) && from !== element) {
       this.document.activeElement = from;
       return;
     }
     this.at = null;
-    if (element || named !== this.movedInto) this.document.activeElement = null;
+    this.document.activeElement = null;
     if (from instanceof FakeFrame) {
       this.tellWord(from, "blur");
       this.window.tell("focus");
     }
   }
-  /** Another program takes focus; `click` brings the window forward, which gives focus back to what had it first. */
-  goBehind(click: () => void) {
-    if (this.at instanceof FakeFrame) {
-      this.tellWord(this.at, "blur");
-      click();
-      this.tellWord(this.at, "focus");
-    } else {
-      this.window.tell("blur");
-      click();
+  /**
+   * Another program takes focus; `click` brings the window forward, which first gives focus back to
+   * what had it, or to the window's own page when a frame was born meanwhile (docs/keyboard.md).
+   */
+  goBehind(click: () => void, { pageTakesFocus = false } = {}) {
+    const inFrame = this.at instanceof FakeFrame ? this.at : null;
+    if (inFrame) this.tellWord(inFrame, "blur");
+    else this.window.tell("blur");
+    vi.advanceTimersByTime(PAUSE_BEHIND_MS);
+    click();
+    if (!inFrame) this.window.tell("focus");
+    else if (pageTakesFocus) {
+      this.at = null;
+      if (this.document.activeElement !== this.movedInto) this.document.activeElement = null;
       this.window.tell("focus");
-    }
+    } else this.tellWord(inFrame, "focus");
   }
   private tellWord(frame: FakeFrame, word: "focus" | "blur") {
     frame.port.say(word, 1);
@@ -260,6 +267,23 @@ const inFrame = (at: 0 | 1, name: string): Act[] => {
           frames[at].port.say("press", 1);
           vi.advanceTimersByTime(1);
         });
+        page.move(frames[at], "inside");
+      },
+      means: (held, { frames }) => {
+        held.by = frames[at];
+      },
+    },
+    {
+      name: `another program, then a press in ${name} just before the page takes focus by itself`,
+      run: ({ frames }) => {
+        page.pressed();
+        page.goBehind(
+          () => {
+            frames[at].port.say("press", 1);
+            vi.advanceTimersByTime(1);
+          },
+          { pageTakesFocus: true },
+        );
         page.move(frames[at], "inside");
       },
       means: (held, { frames }) => {
@@ -337,6 +361,13 @@ const ACTS: Act[] = [
     },
   },
   {
+    name: "the window moves focus to the message box",
+    run: ({ box }) => box.focus(),
+    means: (held, { box }) => {
+      held.by = box;
+    },
+  },
+  {
     name: "type a key",
     run: () => {
       // The page hears no key while a frame holds focus.
@@ -382,7 +413,7 @@ const ACTS: Act[] = [
   {
     name: "the window comes forward and its page takes focus",
     run: () => {
-      if (page.at instanceof FakeFrame) page.letGo(null);
+      if (page.at instanceof FakeFrame) page.goBehind(() => {}, { pageTakesFocus: true });
     },
     means: (held) => {
       if (held.by instanceof FakeFrame && held.takers.has(held.by)) held.by = null;
@@ -392,6 +423,16 @@ const ACTS: Act[] = [
   ...inFrame(0, "the card"),
   ...inFrame(1, "the panel"),
 ];
+
+/** Longer than ORDER_LIMIT: a second press in a frame that took focus, unspent when the page takes focus from it. */
+const LONGER = [
+  "type a key",
+  "the card's script takes focus",
+  "press in the card",
+  "press in the card",
+  "the window comes forward and its page takes focus",
+  "the card's script takes focus",
+].map((name) => ACTS.find((act) => act.name === name) as Act);
 
 let entry: typeof import("./frameEntry");
 let focus: typeof import("./frameFocus");
@@ -512,6 +553,8 @@ it.each(BROWSERS)(
       for (const act of ACTS) if (wrong.length < 5) await each([...acts, act]);
     };
     await each([]);
+    const longer = await play(browser, LONGER);
+    if (longer) wrong.push(longer);
     expect(wrong).toEqual([]);
     expect(orders).toBe(ACTS.length ** ORDER_LIMIT);
   },

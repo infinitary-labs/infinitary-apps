@@ -5,6 +5,7 @@ import {
   admitFrame,
   admittedFrame,
   askPresses,
+  controlTookFocus,
   DOUBTED_LIMIT_MS,
   frameInFocus,
   moveExplained,
@@ -90,7 +91,7 @@ export function guardFrameEntry(): () => void {
 
   const focusin = ({ target }: FocusEvent) => {
     if (target instanceof HTMLIFrameElement) return;
-    tabStayed();
+    controlTookFocus();
     if (target instanceof HTMLElement) holder = target;
   };
   const focusout = () => {
@@ -104,8 +105,8 @@ export function guardFrameEntry(): () => void {
     pageTookFocus(timeOf(event));
     takenFrom = null;
   };
-  const blur = () => {
-    pageLostFocus();
+  const blur = (event: FocusEvent) => {
+    pageLostFocus(timeOf(event));
     takenFrom = left;
     decide();
   };

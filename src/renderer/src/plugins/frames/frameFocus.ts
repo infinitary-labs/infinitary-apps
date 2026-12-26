@@ -27,10 +27,11 @@ export { GESTURE_FOCUS_FRAMES } from "./gestureFocusFrames";
  * - Counting a gesture: a frame's message that would open something over
  *   the window or in the browser, or move the captain's focus (a picture, a
  *   task, a link, leaving the body), counts only while that frame holds the
- *   window's focus, which the captain's own click or key gives it and its
- *   own script cannot take where FRAME_ALLOW holds; elsewhere the window
- *   counts it only with proof (./framePress.ts). A message a script sends
- *   while focus is elsewhere opens nothing.
+ *   window's focus, which the captain's own click or key gives it. In the
+ *   app its own script cannot take it (FRAME_ALLOW, ./frameActivation.ts);
+ *   in a paired browser the window counts it only with proof
+ *   (./framePress.ts). A message a script sends while focus is elsewhere
+ *   opens nothing.
  */
 
 type Tracked = { frame: React.RefObject<HTMLIFrameElement | null>; controller: FrameController };
@@ -317,7 +318,7 @@ function whenFrameHoldsFocus(
  * page goes on naming that frame when the captain's click moves focus
  * straight into another one (`focusFrame`, `giveFocusBack`), so a page that never names
  * this frame asks where Chromium itself has focus (`inf:frames:focused`),
- * which only his click or key moves into a frame where FRAME_ALLOW holds.
+ * which only his click or key moves into a frame in the app.
  */
 export function frameHoldsFocus(frame: () => HTMLIFrameElement | null): Promise<boolean> {
   return new Promise((resolve) =>

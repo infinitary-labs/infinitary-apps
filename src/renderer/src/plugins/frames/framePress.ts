@@ -45,8 +45,8 @@ let admitted: HTMLIFrameElement | null = null;
 let heardFrame = () => {};
 /** The page's own window holds focus: no frame does, whatever the page or a late word names. */
 let pageHolds = false;
-/** Focus left the page for a frame, not for another window. */
-let wasInFrame = false;
+/** When focus last left the page or a frame, as far as either has said. */
+let leftAt = Number.NEGATIVE_INFINITY;
 /** Frames that said they gained focus and not yet that they lost it, the latest last. */
 const holding = new Set<HTMLIFrameElement>();
 let lastHeld: HTMLIFrameElement | null = null;
@@ -95,20 +95,19 @@ export function provesFocus(): boolean {
 
 /** The page's own window took focus, by the captain's act, the window's or by itself. */
 export function pageTookFocus(at: number): void {
-  // A click in a frame can bring the browser's window forward, and the page may take focus first:
-  // focus was in no frame, so that press is no old one.
-  if (wasInFrame) notePageAct(at);
+  // Presses from before focus left are old. A click in a frame can bring the browser's window
+  // forward, and the page may take focus just after it: that press came after focus had left.
+  notePageAct(holding.size > 0 ? at : Math.max(actedAt, leftAt));
   pageHolds = true;
   admitted = null;
   lastHeld = null;
-  movedInto = null;
   holding.clear();
 }
 
 /** The page's own window lost focus, to a frame or to another window. */
-export function pageLostFocus(): void {
+export function pageLostFocus(at: number): void {
   pageHolds = false;
-  wasInFrame = document.activeElement instanceof HTMLIFrameElement;
+  leftAt = at;
 }
 
 /** The frame that holds the window's focus, by the frames' own word first and then by the page's. */
@@ -155,12 +154,15 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
     if (word === "press") channel.pressedAt = at;
     else if (word === "tab") channel.tabbedAt = at;
     else if (word === "kept") channel.tabbedAt = Number.NEGATIVE_INFINITY;
-    else if (word === "blur") holding.delete(frame);
-    else {
+    else if (word === "blur") {
+      holding.delete(frame);
+      // A frame can say both that it gained and lost focus after the one that holds it now spoke.
+      lastHeld = [...holding].at(-1) ?? lastHeld;
+      leftAt = Math.max(leftAt, at);
+    } else {
       holding.delete(frame);
       holding.add(frame);
       lastHeld = frame;
-      wasInFrame ||= !pageHolds;
     }
     heardFrame();
   };
@@ -206,6 +208,15 @@ export function moveExplained(frame: HTMLIFrameElement): number | null {
   if (now - tabbedAt < TAB_MS) return tabbedAt;
   const fromTabbedAt = (admitted && channels.get(admitted)?.tabbedAt) ?? Number.NEGATIVE_INFINITY;
   return fromTabbedAt > actedAt && now - fromTabbedAt < TAB_MS ? fromTabbedAt : null;
+}
+
+/**
+ * A control of the page took focus, so the page names no frame, and a Tab has made its one move.
+ * Until then it can go on naming a frame the window moved into, also after the page itself had focus.
+ */
+export function controlTookFocus(): void {
+  movedInto = null;
+  tabStayed();
 }
 
 /** A Tab in the page moved focus within the page, or a control used it: its one move is made. */

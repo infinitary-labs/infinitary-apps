@@ -564,9 +564,27 @@ A PDF's embedded fonts load through `FontFace` from its own bytes, which the pol
   The frame runs with an opaque origin: no DOM access to the parent, no `window.infinitary` bridge, no storage, no cookies.
 - Focus: every frame's `allow` (`FRAME_ALLOW`) also carries `focus-without-user-activation 'none'`, which Chromium honours because the main process turns on `BlockingFocusWithoutUserActivation` (`docs/ui-plugins.md`, "Focus and the frames").
   There, a script cannot take focus from the main message, so the captain's typing cannot be pulled into a frame.
-  Some browsers a person pairs do not honour the rule; there the window counts a frame's focus only with proof of a press (`docs/browser-door.md`, "Focus in a browser").
-  Chromium lets a frame's script take focus for about five seconds after the captain's own click or key inside it, so the shell spends the page's user activation, which spends every frame's, each time focus comes back to the window's own page, while a frame holds focus each time the pointer moves over the page's own content, and each time it sees focus move from one frame to another (`guardFrameActivation`); `tests/e2e/frame-focus.spec.ts` proves it for the main message and for a panel's field.
-  Where the pointer never crossed the page (frames that touch, a pointer already resting on the frame clicked into, Tab from one frame straight into the next), a script may still take focus back in the task right after its frame lost it; the shell then gives focus back to the frame the captain moved to, unless a click or key of the captain's holds the page again by then.
+  In every paired browser,
+  whether it honours the rule or not,
+  the window counts a frame's focus only with proof of a press,
+  a Tab or its own move,
+  and gives back focus a script takes (`docs/browser-door.md`,
+  "Focus in a browser").
+  Chromium lets a frame's script take focus for about five seconds after the captain's own click or key inside it,
+  so in the app the shell spends the page's user activation,
+  which spends every frame's,
+  each time focus comes back to the window's own page,
+  while a frame holds focus each time the pointer moves over the page's own content,
+  and each time it sees focus move from one frame to another (`guardFrameActivation`);
+  `tests/e2e/frame-focus.spec.ts` proves it for the main message and for a panel's field.
+  In a paired browser that click stays unspent, because the page opens links with it, so there a script in Chrome or Edge can take focus in those five seconds, and the window gives it back.
+  In the app,
+  where the pointer never crossed the page (frames that touch,
+  a pointer already resting on the frame clicked into,
+  Tab from one frame straight into the next),
+  a script may still take focus back in the task right after its frame lost it;
+  the shell then gives focus back to the frame the captain moved to,
+  unless a click or key of the captain's holds the page again by then.
   Residual: on that path, a script that keeps its frame's thread busy until the captain has clicked or typed again, and only then takes focus back, keeps it.
 - Sound: `FRAME_ALLOW` also carries `autoplay 'none'`, and every app window holds the `document-user-activation-required` autoplay policy, so a frame's script starts no Web Audio, media or speech until the captain presses inside that frame, and a panel's until the captain has pressed in that panel once ("Sound", above).
 - Frame CSP:

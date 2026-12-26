@@ -239,12 +239,12 @@ The file viewer is the desktop program's still: a card file a browser opens says
 ## Focus in a browser
 
 The app has Chromium refuse a frame's script the window's focus (`FRAME_ALLOW`; `docs/ui-plugins.md`, "Focus and the frames").
-Chrome and Edge from version 158 refuse it too.
+Chrome and Edge from version 158 refuse it too, except for about five seconds after the captain's click or key in that frame, which the window does not spend there (below).
 Safari, Firefox and older Chromium let a card's or a panel's script take focus,
 and with it the keys typed next and everything the window takes only from the frame that holds its focus:
 a link, words for the message box, a step to the card's default button, a panel's task moves.
 
-So in a paired browser the window asks for proof (`guardFrameEntry`, `src/renderer/src/plugins/frames/frameEntry.ts`; `framePress.ts` beside it).
+So in every paired browser the window asks for proof (`guardFrameEntry`, `src/renderer/src/plugins/frames/frameEntry.ts`; `framePress.ts` beside it).
 A frame counts as holding focus only when the captain pressed in it, when Tab moved into it, or when the window moved focus there.
 Each press or Tab explains one move.
 A frame's bridge says its presses on a channel it hands the window with its first message, before any other script of the document runs,
@@ -266,7 +266,7 @@ What remains:
   A single first key after two seconds without typing can land there uncounted.
 - A screen reader that moves focus into a frame with no press and no Tab is sent back; F6 and Tab reach every frame.
 - A script that takes focus again and again, and keeps its page busy each time, can still catch keys, up to a tenth of a second at a time.
-- In Chromium before version 158, after the window's own move into a frame, focus another frame takes is seen only once that frame speaks.
+- In Chrome, Edge and other Chromium browsers, after the window's own move into a frame, focus another frame takes is seen only once that frame speaks.
 
 The app's other guard, `guardFrameActivation`, does not run in a browser.
 It spends the captain's click so no frame can use it, but there the page opens links itself, which the browser's popup blocker allows only while that click is unspent.

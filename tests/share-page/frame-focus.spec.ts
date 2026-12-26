@@ -42,7 +42,7 @@ const HOSTILE = `<label>Name <input></label><script>
   });
 </script>`;
 
-// Chromium refuses a script the focus itself from version 158, which would leave the guard nothing to do.
+// Chromium refuses a script the focus itself from version 158, unless its frame was pressed lately, which would leave the guard little to do.
 test.use({
   launchOptions: async ({ browserName }, use) =>
     use(

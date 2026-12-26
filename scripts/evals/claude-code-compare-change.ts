@@ -8,7 +8,7 @@ import type { Selection, SeatName } from "./claudeCodeCompareChange.ts";
 
 const { values } = parseArgs({
   options: {
-    manifest: { type: "string" }, out: { type: "string" }, account: { type: "string" }, before: { type: "string" },
+    manifest: { type: "string" }, out: { type: "string" }, account: { type: "string" }, "user-data": { type: "string" }, before: { type: "string" },
     seats: { type: "string", default: "firstmate,infinitary" }, tasks: { type: "string" }, repeats: { type: "string", default: "1" },
     ceiling: { type: "string" }, live: { type: "boolean", default: false }, "approved-hash": { type: "string" },
     help: { type: "boolean", default: false },
@@ -18,6 +18,7 @@ const USAGE = `Run this version beside the version before it, on one computer, a
   --manifest FILE     the comparison's manifest (docs/account-evaluation.md); its root, ceiling and filters are replaced
   --out DIR           a new folder outside the repository for both versions' records
   --account ID        the Claude account of the crewmate that runs this
+  --user-data DIR     the app's data folder that keeps the account; found by the account unless named
   --before COMMIT     the version before; where this branch left origin/main unless named
   --seats LIST --tasks LIST --repeats LIST    firstmate,infinitary  t01,t05  1,2
   --ceiling TOKENS    the most input each run sheet may read
@@ -35,11 +36,23 @@ const need = (name: "manifest" | "out" | "account") => {
 };
 const list = (value: string | undefined) => value?.split(",").map((item) => item.trim()).filter(Boolean);
 
+function holdsAccount(folder: string, account: string): boolean {
+  const file = join(folder, "accounts", "registry.json");
+  if (!existsSync(file)) return false;
+  const { accounts } = JSON.parse(readFileSync(file, "utf8")) as { accounts: { id: string }[] };
+  return accounts.some(({ id }) => id === account);
+}
+
 async function main() {
   const runner = await openModuleRunner();
   try {
     const { shellScriptEnv } = await runner.import<typeof import("../../src/core/hostEnv.ts")>(join(REPO_ROOT, "src/core/hostEnv.ts"));
+    const { defaultUserDataDir } = await runner.import<typeof import("../dispatch-corpus/userData.ts")>(join(REPO_ROOT, "scripts/dispatch-corpus/userData.ts"));
     const env = shellScriptEnv();
+    const account = need("account");
+    // A computer that takes another one's work keeps its accounts under `work/` (docs/helper.md).
+    const userData = values["user-data"] ?? [defaultUserDataDir(), join(defaultUserDataDir(), "work")].find((folder) => holdsAccount(folder, account));
+    if (!userData) throw new Error("This computer has no such account; name its data folder with --user-data");
     const git = (...args: string[]) => execFileSync("git", args, { cwd: REPO_ROOT, env, encoding: "utf8" }).trim();
     const out = resolve(need("out"));
     const planFile = join(out, "plan.json");
@@ -48,9 +61,9 @@ async function main() {
       if (existsSync(trees.before)) git("worktree", "remove", "--force", trees.before);
     };
     const evaluate = (planned: Pick<Planned, "side" | "out" | "manifest">, extra: string[]) => {
-      const role = (name: string) => [`--${name}-account`, need("account"), `--${name}-provider`, "anthropic-claude", `--${name}-model`, "claude-opus-5-5"];
+      const role = (name: string) => [`--${name}-account`, account, `--${name}-provider`, "anthropic-claude", `--${name}-model`, "claude-opus-5-5"];
       return spawnSync(process.execPath, ["scripts/evals/account-eval.ts", "--module", "scripts/evals/claudeCodeCompare.ts", "--arm", "commands",
-        "--out", planned.out, ...role("firstmate"), ...role("builder"), ...extra],
+        "--user-data", userData, "--out", planned.out, ...role("firstmate"), ...role("builder"), ...extra],
       { cwd: trees[planned.side], env: { ...env, CLAUDE_COMPARE_CASES: planned.manifest }, stdio: ["ignore", extra.length ? "inherit" : "ignore", "inherit"] }).status;
     };
 

@@ -1042,7 +1042,10 @@ The manifest has:
 The sheet's `comparison` says what its runs can be compared with.
 `computer` is the kind of computer they are timed on (processor, cores and memory, never its name), and `timing` says that their times compare only with runs on that kind.
 `ceiling` says whether `inputCeiling` holds the scheduled trials at their highest recorded input and one web search besides.
-One web search reserves 9 million tokens, a whole 1-million window for the request and for each of its eight searches, so a ceiling below that sum can stop the round at a search; the sheet then names the ceiling to set.
+One web search reserves 9 million tokens,
+a whole 1-million window for the request and for each of its eight searches,
+so a ceiling below that sum can stop the round at a search;
+the sheet then names the ceiling to set.
 
 The full list uses eight public tasks covering four languages and four Infinitary tasks, with four small, five medium and three multi-file tasks.
 Select work merged after the model's cutoff, with a runnable acceptance patch that rejects the unmodified base and passes the merged solution.
@@ -1093,9 +1096,14 @@ The real account meter, time lanes and verdict are measured separately, not by t
 
 #### Measuring one change
 
-`scripts/evals/claudeCodeCompareRecorded.json` keeps the last full round, 36 pairs on Claude Code 2.1.356 and `claude-opus-5-5`: each trial's usage per seat, its time and result, the kind of computer it ran on and each task's identity.
+`scripts/evals/claudeCodeCompareRecorded.json` keeps the last full round,
+36 pairs on Claude Code 2.1.356 and `claude-opus-5-5`:
+each trial's usage per seat,
+its time and result,
+the kind of computer it ran on and each task's identity.
 A change is scored from a few new Infinitary runs against it, so neither the plain runs nor the other Infinitary runs are paid for again.
-The recorded runs stand only while the client, the model and the task are the same; a task's identity covers its base, words, goal, delivery, acceptance command and hidden patch, and leaves out its folders and install command, which differ between computers.
+The recorded runs stand only while the client, the model and the task are the same.
+A task's identity is what it asks and how it is judged; its folders and install command differ between computers and are left out.
 
 `pnpm eval:compare-change` runs the version before beside the version after on one computer:
 
@@ -1104,23 +1112,37 @@ pnpm eval:compare-change --manifest FILE --out DIR --account ID --tasks t01,t05 
 pnpm eval:compare-change --out DIR --account ID --live --approved-hash HASH
 ```
 
-The first command is free: it checks the version before out into a disposable worktree, writes a run sheet for each version and repeat, and prints the most input they may read together and one hash for them all.
+The first command is free:
+it checks the version before out into a disposable worktree,
+writes a run sheet for each version and repeat,
+and prints the most input they may read together and one hash for them all.
 The second runs exactly those sheets from a Claude crewmate's own shell, removes the worktree and writes `score.json`.
 Both versions must be committed and hold these filters; the version before is where the branch left `origin/main`, unless `--before` names another.
 Which version goes first alternates with each repeat, so a slow hour weighs on both alike.
 `--seats` keeps one seat: `firstmate` for a change to filing, `infinitary` for one to the builder.
 
 `node scripts/evals/claude-code-compare-score.ts --after DIR [--before DIR]` gives the same score from records already on disk; without `--before` it reads the recorded round as the version before.
-For the first mate, the builder and the whole trial it gives the median of each task's runs, the after-over-before ratio of each task, and their geometric mean (`change`), for weighted tokens, input tokens, requests and time.
+For the first mate,
+the builder and the whole trial it gives the median of each task's runs,
+the after-over-before ratio of each task,
+and their geometric mean (`change`),
+for weighted tokens,
+input tokens,
+requests and time.
 `spread` beside it is how far unchanged runs land from each other: each run over the median of its task's other runs, as a geometric mean over the tasks, lowest to highest.
 A change inside that band (`beyondSpread` false) shows nothing.
-`againstPlain` places the whole trial before and after beside the recorded plain runs; where the change ran one seat alone, the other seat's medians come from the runs before it, and `measuredApart` says so.
+`againstPlain` places the whole trial before and after beside the recorded plain runs;
+where the change ran one seat alone,
+the other seat's medians come from the runs before it,
+and `measuredApart` says so.
 A run stopped by the round's input limit is listed under `leftOut`, and `notes` says what was not compared and why.
 
 Tokens compare across computers: the provider counts them, and the served prompt, tools, task and client that set them are the same on each.
 Time does not, since the processor, the memory and the network set how long tools and the client take, so a time ratio is given only between runs on one kind of computer.
 
-A second verdict on a later version runs the full manifest with `"only": { "seats": ["firstmate", "infinitary"] }` from main on the kind of computer the recorded round used, then `--run DIR`: the recorded plain runs take the other side of each pair.
+A second verdict on a later version runs the full manifest with `"only": { "seats": ["firstmate", "infinitary"] }` from main on the kind of computer the recorded round used,
+then `--run DIR`:
+the recorded plain runs take the other side of each pair.
 `--run DIR --record scripts/evals/claudeCodeCompareRecorded.json` writes a new recorded round from a whole one that ran both sides, which a new client or model needs.
 
 ### Antigravity crewmate evaluation

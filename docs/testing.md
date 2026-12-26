@@ -1071,8 +1071,7 @@ Priority never interrupts running work, and capacity, test gates and merge conse
 ## The prompt budget's two lines
 
 The first mate's and a crewmate's fixed prompts each have a budget derived from the smallest local window (`docs/orchestrator-contract.md`, "The fixed-context budget"), and each budget has two lines (INF-2930).
-`tests/helpers/promptBudget.ts` owns the budgets, the count and both lines; the two fixed-context tests and `scripts/prompt-budget.ts` read it.
-Budgets and readings are in real tokens, which `tests/helpers/realTokens.ts` estimates from the text; `tests/real-tokens.test.ts` holds the estimate to counts Claude Code reported.
+`tests/helpers/promptBudget.ts` owns the budgets, the count in real tokens (`tests/helpers/realTokens.ts`) and both lines; the two fixed-context tests and `scripts/prompt-budget.ts` read it.
 
 - **The hard line, one and a half times a crewmate's budget and a quarter over the first mate's raised one.**
   `tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail only past it, naming each reading, its budget and its hard line.

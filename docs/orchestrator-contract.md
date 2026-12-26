@@ -226,10 +226,19 @@ The budget measures the typed tools, the larger of the two ways the first mate i
 A crewmate's reading counts what its session on tools is served: the typed tools it holds (`servedAsTools`) and, for a command-only tool such as `sql`, the shell note that names it (`commandOnlyNote`), never that tool's schema.
 `tests/helpers/promptBudget.ts` is the one measurement both read.
 Those window budgets are in the app's own count, a token for every four characters, which the pre-send guard that keeps the window uses too.
-That count reads the served text low, so the tests state each budget and reading in real tokens, as `tests/helpers/realTokens.ts` estimates them from counts Claude Code reported for the served prompts and tools.
-Each budget is restated by what the text that filled it takes in real tokens, 1.295 for a crewmate and 1.343 for the first mate, so it allows no more text than before: 43,760 for a crewmate and 29,304 for the first mate.
+That count reads the served text low,
+so the tests state each budget and reading in real tokens,
+as `tests/helpers/realTokens.ts` estimates them from counts Claude Code reported for the served prompts and tools.
+Each budget is restated by what the text that filled it takes in real tokens,
+1.295 for a crewmate and 1.343 for the first mate,
+so it allows no more text than before:
+43,760 for a crewmate and 29,304 for the first mate.
 Each budget has two lines (`docs/testing.md`, "The prompt budget's two lines").
-`tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail a change only past the hard line: a quarter over the first mate's budget, 36,630 real tokens, and one and a half times a crewmate's raised budget, 65,640.
+`tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail a change only past the hard line:
+a quarter over the first mate's budget,
+36,630 real tokens,
+and one and a half times a crewmate's raised budget,
+65,640.
 The prompt-budget check on main fails past the budget itself, and a red run files one trim task, which works as "How a trim works" says.
 A change that would cross the budget trims first where it can.
 A revision never raises a budget on its own.

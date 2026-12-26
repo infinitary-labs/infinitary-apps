@@ -17,7 +17,10 @@
           "commit": "929b206c25b696c245255a6a78c3333039972ab3",
           "listedOn": "2026-12-25"
         }
-      ]
+      ],
+      "withdrawn": {
+        "reason": "author"
+      }
     }
   ]
 }

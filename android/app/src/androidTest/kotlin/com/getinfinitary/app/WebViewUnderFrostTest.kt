@@ -41,7 +41,7 @@ import org.junit.runner.RunWith
 /**
  * The `web-view-frost` part (scripts/android-test-plan.ts): the app stays open while a frosted surface draws the screen
  * under it and a web view with no layer of its own lies outside that surface, the path on which Google Play recorded
- * build 18 ending in Android's render thread (`GLFunctorDrawable::onDraw`). The emulator's OpenGL renderer is what it
+ * the app ending in Android's render thread (`GLFunctorDrawable::onDraw`). The emulator's OpenGL renderer is what it
  * proves.
  *
  * Fixture: one web view the app draws, in a raised, rounded card as Home's are, taller than the GPU's largest texture, so

@@ -82,6 +82,8 @@ const FOLLOWUP_OFFER = contractChange("followup-offer");
 /** A report's waits on other tasks reach a home only once it keeps them. */
 const REPORT_WAITS_ON = contractChange("report-waits-on");
 const CREW_STOP = contractChange("crew-stop");
+/** A kept transcript that starts with a byte order mark reaches a home only once it verifies one (`transcript-byte-order-marks.md`). */
+const TRANSCRIPT_BYTE_ORDER_MARKS = contractChange("transcript-byte-order-marks");
 /** A tasks query's `tag` filter reaches a home only once it reads it. */
 const TASKS_TAG = contractChange("tasks-tag");
 /** A review window's tasks and conversation reads reach a home only once it answers them. */
@@ -433,11 +435,17 @@ export function toolCallbacks(
               "inf:work:report",
               async (signal) => {
                 if (declared?.validation?.kind === "run") {
-                  verifyKeptValidationEvidenceSync(
+                  const marked = verifyKeptValidationEvidenceSync(
                     declared.validation.evidence,
                     folders.cards,
                     asks.task,
                   );
+                  if (
+                    marked &&
+                    !listsChange(options.homeChanges?.() ?? null, TRANSCRIPT_BYTE_ORDER_MARKS)
+                  )
+                    // i18n-exempt: served to the crewmate as a tool answer
+                    return `Refused: ${HOME.the} runs an older Infinitary that cannot verify a transcript that starts with a byte order mark. Nothing was reported. A transcript without one, UTF-8 as ${HOME.the} already reads it, still goes; a new file written that way is a different file from the original, so say so in the report. Or update Infinitary on ${HOME.the}.`;
                   for (const proof of declared.validation.evidence) {
                     for (const file of [
                       proof.file,

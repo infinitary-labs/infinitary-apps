@@ -10,6 +10,7 @@ import type {
 import { getBuiltinModels, getBuiltinProviders } from "@earendil-works/pi-ai/providers/all";
 import type { ModelRuntime } from "@earendil-works/pi-coding-agent";
 import {
+  CUSTOM_REMOVED_REQUEST_KEYS,
   type CustomCapabilityProfile,
   type CustomModelCost,
   type CustomRequestFields,
@@ -359,6 +360,18 @@ export function customModelCost(
   };
 }
 
+/**
+ * A saved connection may still hold a key the request policy owns (a file's
+ * sampling fields could set it before the reader dropped it). Pi merges
+ * sampling fields over the cache field it builds itself, so dropping it here
+ * keeps the person's cache choice the only one on the wire.
+ */
+function withoutRemovedKeys(params: Record<string, unknown>) {
+  const kept = structuredClone(params);
+  for (const key of CUSTOM_REMOVED_REQUEST_KEYS) delete kept[key];
+  return kept;
+}
+
 /** The same definition serves checks, the model menu and actual requests. */
 export function customPiModel(input: {
   protocol: CustomApiProtocol;
@@ -396,9 +409,18 @@ export function customPiModel(input: {
       cacheRead: Number.NaN,
       cacheWrite: Number.NaN,
     },
-    ...(sampled?.samplingParams ? { samplingParams: { ...sampled.samplingParams } } : {}),
+    ...(sampled?.samplingParams
+      ? { samplingParams: withoutRemovedKeys(sampled.samplingParams) }
+      : {}),
     ...(sampled?.samplingParamsByThinkingLevel
-      ? { samplingParamsByThinkingLevel: structuredClone(sampled.samplingParamsByThinkingLevel) }
+      ? {
+          samplingParamsByThinkingLevel: Object.fromEntries(
+            Object.entries(sampled.samplingParamsByThinkingLevel).map(([level, params]) => [
+              level,
+              withoutRemovedKeys(params),
+            ]),
+          ),
+        }
       : {}),
     // A profile's strict-tool flag never reaches a custom address. Pi marks
     // only the tools that prefer strict sampling (read, edit, write) strict and

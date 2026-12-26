@@ -9,8 +9,12 @@ import {
 } from "../../../tests/helpers/customApiDialect";
 import { checkCustomApiModel, customModelFingerprint } from "./customApiCheck";
 import { readCustomApiFile } from "./customApiFile";
-import { customStatedCapabilities } from "./customApiModels";
-import { generateCustomApi } from "./customApiProtocol";
+import {
+  customCapabilities,
+  customCapabilityProfiles,
+  customStatedCapabilities,
+} from "./customApiModels";
+import { type CustomGeneration, generateCustomApi } from "./customApiProtocol";
 import type { CustomApiTransport } from "./customApiTransport";
 
 const token = "FIRSTMATE_CUSTOM_API_OK";
@@ -230,14 +234,14 @@ describe("the import check and the request fields", () => {
   });
 });
 
-describe("prompt_cache_options in a saved connection", () => {
-  // A connection file could set it through sampling fields before the reader
-  // dropped it; such a saved model must keep loading and never send it.
-  const saved = {
-    samplingParams: { prompt_cache_options: { mode: "explicit" }, top_p: 0.5 },
-    samplingParamsByThinkingLevel: { low: { prompt_cache_options: { ttl: "24h" } } },
-  };
+// A connection file could set it through sampling fields before the reader
+// dropped it; such a saved model must keep loading and never send it.
+const saved = {
+  samplingParams: { prompt_cache_options: { mode: "explicit" }, top_p: 0.5 },
+  samplingParamsByThinkingLevel: { low: { prompt_cache_options: { ttl: "24h" } } },
+};
 
+describe("prompt_cache_options in a saved connection", () => {
   it("still loads a saved model whose sampling fields carry it", () => {
     const parsed = customModelInputSchema.safeParse({
       id: "r",
@@ -280,5 +284,69 @@ describe("prompt_cache_options in a saved connection", () => {
     expect(bodies).toHaveLength(1);
     expect(bodies[0]?.top_p).toBe(0.5);
     expect(bodies[0]).not.toHaveProperty("prompt_cache_options");
+  });
+});
+
+// INA-82: a profile that supports explicit prompt-cache mode (openai/gpt-6.2-sol)
+// sent identical bodies at short and long because the policy deleted the
+// prompt_cache_options Pi builds; long must carry Pi's 30-minute lifetime.
+describe("INA-82: prompt_cache_options on a profile with explicit cache mode", () => {
+  const profile = customCapabilityProfiles().find(
+    ({ id, protocol }) =>
+      protocol === "openai-responses" &&
+      (customCapabilities(protocol, id).compat as { supportsExplicitPromptCacheMode?: boolean })
+        .supportsExplicitPromptCacheMode === true,
+  )?.id;
+
+  const send = async (
+    cacheRetention: "none" | "short" | "long",
+    requestFields?: CustomGeneration["requestFields"],
+  ) => {
+    const bodies: Record<string, unknown>[] = [];
+    const transport: CustomApiTransport = {
+      async request(_sent, raw) {
+        bodies.push(JSON.parse(raw ?? "{}"));
+        return new Response(customResponsesText(token), {
+          headers: { "Content-Type": "text/event-stream" },
+        });
+      },
+      assertSafeOutput() {},
+      close() {},
+    };
+    await generateCustomApi(transport, {
+      protocol: "openai-responses",
+      model: "r",
+      limits: { context: 32_768, output: 4_096 },
+      storage: { kind: "no-store" },
+      capabilities: customCapabilities("openai-responses", profile ?? ""),
+      cacheRetention,
+      sessionId: "session-1",
+      ...(requestFields ? { requestFields } : {}),
+      context: normalizeContext({
+        systemPrompt: "Synthetic instructions.",
+        messages: [{ role: "user", content: "Synthetic request.", timestamp: 0 }],
+      }),
+    });
+    return bodies[0] ?? {};
+  };
+
+  it("has a bundled Responses profile with explicit cache mode", () => {
+    expect(profile).toBeDefined();
+  });
+
+  it("sends Pi's 30-minute lifetime at long and nothing at short", async () => {
+    expect((await send("long")).prompt_cache_options).toEqual({ ttl: "30m" });
+    expect(await send("short")).not.toHaveProperty("prompt_cache_options");
+  });
+
+  it("strips Pi's explicit mode at none and sends no cache key", async () => {
+    const body = await send("none");
+    expect(body).not.toHaveProperty("prompt_cache_options");
+    expect(body).not.toHaveProperty("prompt_cache_key");
+  });
+
+  it("never lets a file's saved sampling fields replace Pi's field", async () => {
+    const body = await send("long", saved);
+    expect(body.prompt_cache_options).toEqual({ ttl: "30m" });
   });
 });

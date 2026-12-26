@@ -142,10 +142,16 @@ describe("where a saved window opens", () => {
 });
 
 describe("the saved place's file", () => {
-  it("is read back by a later start", () => {
+  it("is read back by a later start", async () => {
     const path = join(scratchDir("window-place"), "window-place.json");
-    new WindowPlaceFile(path).save({ x: 2100, y: 100, width: 1300, height: 900, maximized: true });
-    expect(new WindowPlaceFile(path).read()).toEqual({
+    (await WindowPlaceFile.open(path)).save({
+      x: 2100,
+      y: 100,
+      width: 1300,
+      height: 900,
+      maximized: true,
+    });
+    expect((await WindowPlaceFile.open(path)).read()).toEqual({
       x: 2100,
       y: 100,
       width: 1300,
@@ -154,15 +160,15 @@ describe("the saved place's file", () => {
     });
   });
 
-  it("reads as nothing saved when missing, cut short or out of range", () => {
+  it("reads as nothing saved when missing, cut short or out of range", async () => {
     const dir = scratchDir("window-place-unreadable");
-    expect(new WindowPlaceFile(join(dir, "missing.json")).read()).toBeNull();
+    expect((await WindowPlaceFile.open(join(dir, "missing.json"))).read()).toBeNull();
     const cut = join(dir, "cut.json");
     writeFileSync(cut, '{"x":2100,"y":100,"wid');
-    expect(new WindowPlaceFile(cut).read()).toBeNull();
+    expect((await WindowPlaceFile.open(cut)).read()).toBeNull();
     const zero = join(dir, "zero.json");
     writeFileSync(zero, '{"x":0,"y":0,"width":0,"height":900,"maximized":false}');
-    expect(new WindowPlaceFile(zero).read()).toBeNull();
+    expect((await WindowPlaceFile.open(zero)).read()).toBeNull();
   });
 });
 
@@ -196,18 +202,18 @@ describe("following the window's place", () => {
 
   const savedText = (path: string) => readFileSync(path, "utf8");
 
-  it("saves once the window rests after a drag, not at each step", () => {
+  it("saves once the window rests after a drag, not at each step", async () => {
     const path = join(scratchDir("window-place-follow"), "window-place.json");
     const { win, state, send } = standInWindow();
-    followWindowPlace(win, new WindowPlaceFile(path), true);
+    followWindowPlace(win, await WindowPlaceFile.open(path), true);
     for (const x of [700, 900, 1500, 2100]) {
       state.normal = { ...state.normal, x, y: 100 };
       send("move");
       vi.advanceTimersByTime(100);
     }
-    expect(new WindowPlaceFile(path).read()).toBeNull();
+    expect((await WindowPlaceFile.open(path)).read()).toBeNull();
     vi.advanceTimersByTime(SAVE_AFTER_MS);
-    expect(new WindowPlaceFile(path).read()).toEqual({
+    expect((await WindowPlaceFile.open(path)).read()).toEqual({
       x: 2100,
       y: 100,
       width: 1200,
@@ -216,17 +222,17 @@ describe("following the window's place", () => {
     });
   });
 
-  it("saves a resize and a maximize, keeping the bounds it un-maximizes to", () => {
+  it("saves a resize and a maximize, keeping the bounds it un-maximizes to", async () => {
     const path = join(scratchDir("window-place-follow"), "window-place.json");
     const { win, state, send } = standInWindow();
-    followWindowPlace(win, new WindowPlaceFile(path), true);
+    followWindowPlace(win, await WindowPlaceFile.open(path), true);
     state.normal = { x: 680, y: 400, width: 1400, height: 900 };
     send("resize");
     vi.advanceTimersByTime(SAVE_AFTER_MS);
     state.maximized = true;
     send("maximize");
     vi.advanceTimersByTime(SAVE_AFTER_MS);
-    expect(new WindowPlaceFile(path).read()).toEqual({
+    expect((await WindowPlaceFile.open(path)).read()).toEqual({
       x: 680,
       y: 400,
       width: 1400,
@@ -235,10 +241,10 @@ describe("following the window's place", () => {
     });
   });
 
-  it("keeps the last place while the window is minimized or full screen", () => {
+  it("keeps the last place while the window is minimized or full screen", async () => {
     const path = join(scratchDir("window-place-follow"), "window-place.json");
     const { win, state, send } = standInWindow();
-    followWindowPlace(win, new WindowPlaceFile(path), true);
+    followWindowPlace(win, await WindowPlaceFile.open(path), true);
     send("move");
     vi.advanceTimersByTime(SAVE_AFTER_MS);
     const before = savedText(path);
@@ -256,14 +262,14 @@ describe("following the window's place", () => {
     expect(savedText(path)).toBe(before);
   });
 
-  it("saves at once as the window closes, without waiting for it to rest", () => {
+  it("saves at once as the window closes, without waiting for it to rest", async () => {
     const path = join(scratchDir("window-place-follow"), "window-place.json");
     const { win, state, send } = standInWindow();
-    followWindowPlace(win, new WindowPlaceFile(path), true);
+    followWindowPlace(win, await WindowPlaceFile.open(path), true);
     state.normal = { x: 200, y: 150, width: 1000, height: 700 };
     send("move");
     send("close");
-    expect(new WindowPlaceFile(path).read()).toEqual({
+    expect((await WindowPlaceFile.open(path)).read()).toEqual({
       x: 200,
       y: 150,
       width: 1000,
@@ -272,14 +278,14 @@ describe("following the window's place", () => {
     });
   });
 
-  it("saves no position where the window reports none (Wayland)", () => {
+  it("saves no position where the window reports none (Wayland)", async () => {
     const path = join(scratchDir("window-place-follow"), "window-place.json");
     const { win, state, send } = standInWindow();
-    followWindowPlace(win, new WindowPlaceFile(path), false);
+    followWindowPlace(win, await WindowPlaceFile.open(path), false);
     state.normal = { x: 0, y: 0, width: 1400, height: 900 };
     send("resize");
     vi.advanceTimersByTime(SAVE_AFTER_MS);
-    expect(new WindowPlaceFile(path).read()).toEqual({
+    expect((await WindowPlaceFile.open(path)).read()).toEqual({
       width: 1400,
       height: 900,
       maximized: false,

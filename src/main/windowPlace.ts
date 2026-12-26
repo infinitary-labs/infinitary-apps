@@ -1,12 +1,11 @@
-import { mkdirSync, readFileSync } from "node:fs";
-import { dirname } from "node:path";
+import { readFile } from "node:fs/promises";
 import { writePrivate } from "@core/devices/identity";
 import { z } from "zod";
 
 /**
  * The main window's size, place and maximized state, kept across starts
- * (issue #919): saved each time they change, and read when a main window is
- * made, fitted to the screens connected then.
+ * (issue #919): saved each time they change, read once at start, and fitted
+ * to the screens connected when a main window is made.
  */
 
 /** A rectangle in Electron's desktop-wide coordinates, which span every screen. */
@@ -128,24 +127,38 @@ export function placeOnScreens(
 /**
  * The saved place, in one file of this computer's own, whichever first mate
  * the window follows: it belongs to this computer's screens. The one writer
- * of that file. A file that cannot be read is a new profile's: no place.
+ * of that file. It is read once, before the first window is made, since
+ * making a window waits for no file; a window made later in the same run
+ * opens where this run last saved. A file that cannot be read is a new
+ * profile's: no place.
  */
 export class WindowPlaceFile {
-  constructor(private readonly path: string) {}
+  private constructor(
+    private readonly path: string,
+    private place: WindowPlace | null,
+  ) {}
 
-  read(): WindowPlace | null {
+  static async open(path: string): Promise<WindowPlaceFile> {
     try {
-      return windowPlaceSchema.parse(JSON.parse(readFileSync(this.path, "utf8")));
+      return new WindowPlaceFile(
+        path,
+        windowPlaceSchema.parse(JSON.parse(await readFile(path, "utf8"))),
+      );
     } catch {
-      return null;
+      return new WindowPlaceFile(path, null);
     }
   }
 
+  read(): WindowPlace | null {
+    return this.place;
+  }
+
   save(place: WindowPlace): void {
+    this.place = place;
     try {
-      mkdirSync(dirname(this.path), { recursive: true });
       // Written whole to a new file, then renamed over the old one, so a
-      // start never reads a half-written place.
+      // start never reads a half-written place, and before this returns, so
+      // a place saved as the window closes is on disk before the app quits.
       writePrivate(this.path, JSON.stringify(place));
     } catch (error) {
       // The window keeps its place for this run.

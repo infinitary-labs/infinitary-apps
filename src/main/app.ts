@@ -1582,7 +1582,7 @@ export async function startApp(
         // own first mate share one place.
         windowPlace:
           !isolatedUserDataDir || settingFrom(process.env, "WINDOW_PLACE") === "remember"
-            ? new WindowPlaceFile(join(dataDir, "window-place.json"))
+            ? await WindowPlaceFile.open(join(dataDir, "window-place.json"))
             : null,
       });
       followReleaseNotes = opened.followReleaseNotes;

@@ -1331,7 +1331,18 @@ A unit that needs one takes it from its composer rather than reading the host it
 - Closing: a Mac keeps Infinitary in its Dock; another desktop keeps it working with its icon in the top bar (`src/main/trayIcon.ts`, its mark rendered by `scripts/render-tray-icon.mjs`).
   Pressing that icon, a second launch or a notification's click opens the window again, shown and focused, even one that is there but hidden (`bringWindowForward`, `src/main/runCommand.ts`); a development run quits on either desktop, except one `pnpm dev`'s starter started, which keeps working as the installed app does (`docs/alpha.md`, "Updates from source").
 - Showing a new window: it is made hidden and shows once its page first painted, so it never opens blank; where Chromium draws on Wayland, a compositor sends no frame to a window not yet shown, so it shows once its page finished loading instead (`src/main/showWhenReady.ts`).
-- The main window's size and place: saved to `window-place.json` in the data folder half a second after the window last moves, resizes, maximizes or un-maximizes, and at once when it closes, since a restart for an update can end the app without closing its window; a new main window opens there, maximized first if it was left maximized, and one whose title bar no connected screen's work area holds, or one larger than its screen that reaches off every screen, moves to the screen it overlaps most or the nearest, shrunk only to fit it (`src/main/windowPlace.ts`).
+- The main window's size and place:
+  saved to `window-place.json` in the data folder half a second after the window last moves,
+  resizes,
+  maximizes or un-maximizes,
+  and at once when it closes,
+  since a restart for an update can end the app without closing its window;
+  a new main window opens there,
+  maximized first if it was left maximized,
+  and one whose title bar no connected screen's work area holds,
+  or one larger than its screen that reaches off every screen,
+  moves to the screen it overlaps most or the nearest,
+  shrunk only to fit it (`src/main/windowPlace.ts`).
   Where Chromium draws on Wayland, which lets no app read or set its window's position, it keeps only the size and maximized state.
   An isolated run, as every journey is, opens at the default size unless `INFINITARY_WINDOW_PLACE=remember` asks it to remember.
 - Notifications: a click on a card's notification brings the window forward with that card at the front, on every desktop (`docs/view.md`, "Notifications").

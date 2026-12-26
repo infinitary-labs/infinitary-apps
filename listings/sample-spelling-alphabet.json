@@ -8,5 +8,14 @@
   "repositoryId": 1422452335,
   "folder": "sample-spelling-alphabet",
   "license": "MIT",
-  "versions": [{ "version": "1.0.0", "commit": "929b206c25b696c245255a6a78c3333039972ab3", "listedOn": "2026-12-25" }]
+  "versions": [
+    {
+      "version": "1.0.0",
+      "commit": "929b206c25b696c245255a6a78c3333039972ab3",
+      "listedOn": "2026-12-25"
+    }
+  ],
+  "withdrawn": {
+    "reason": "author"
+  }
 }

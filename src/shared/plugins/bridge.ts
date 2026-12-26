@@ -515,6 +515,8 @@ export const frameMessageSchema = z.discriminatedUnion("type", [
     held: z.boolean().optional(),
     /** The width a card's facts take on one line; absent for facts that need lines of their own. */
     line: z.number().finite().nonnegative().optional(),
+    /** The page scrolls a list of its own (`data-inf-scrolls`), whose bar is the one to see. */
+    scrolls: z.boolean().optional(),
   }),
   z.object({
     fm: fmMarker,

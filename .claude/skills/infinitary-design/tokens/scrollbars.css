@@ -14,50 +14,69 @@
   :root[data-bars-take-room] {
     --bar-room: 12px;
   }
-  /* :where keeps these below any bar a person's own panel or card draws. */
-  :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-  }
-  :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-track,
-  :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-  :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-button {
-    display: none;
-    width: 0;
-    height: 0;
-  }
-  /* The drawn bar is the thumb's outer border: the rest of the strip stays
-     clear and still takes the press. The inline end is the bar's outer side
-     in either direction, since a bar stands at its scroller's inline end. */
-  :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-thumb {
-    min-width: 32px;
-    min-height: 32px;
-    border: 0 solid var(--fg-3);
-    border-inline-end-width: 3px;
-  }
-  :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-thumb:hover,
-  :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-thumb:active {
-    border-color: var(--fg-2);
-    border-inline-end-width: 8px;
-  }
-  :where(
-    :root[data-bars-take-room],
-    :root[data-bars-take-room] *
-  )::-webkit-scrollbar-thumb:horizontal {
-    border-inline-end-width: 0;
-    border-block-end-width: 3px;
-  }
-  :where(
-    :root[data-bars-take-room],
-    :root[data-bars-take-room] *
-  )::-webkit-scrollbar-thumb:horizontal:hover,
-  :where(
-    :root[data-bars-take-room],
-    :root[data-bars-take-room] *
-  )::-webkit-scrollbar-thumb:horizontal:active {
-    border-inline-end-width: 0;
-    border-block-end-width: 8px;
+}
+/* In a layer, so any bar a person's own panel or card styles wins whatever
+   its selector. The drawn bar is the thumb's background, which that person's
+   own `background` replaces whole. The `:where` is needed: Chromium
+   never draws the pointer state of a plain `*::-webkit-scrollbar-thumb:hover`. */
+@layer scroll-bars {
+  @media not (forced-colors: active) {
+    :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar {
+      width: 12px;
+      height: 12px;
+    }
+    :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-track,
+    :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-button {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    /* The background fills the thumb inside its border: the rest of the strip
+       is that clear border, still taking the press (Chromium gives a thumb no
+       padding). The inline end is the bar's outer side in either direction,
+       since a bar stands at its scroller's inline end. */
+    :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-thumb {
+      min-width: 32px;
+      min-height: 32px;
+      border: 0 solid transparent;
+      border-inline-start-width: 9px;
+      background: linear-gradient(var(--fg-3), var(--fg-3)) no-repeat;
+    }
+    :where(
+        :root[data-bars-take-room],
+        :root[data-bars-take-room] *
+      )::-webkit-scrollbar-thumb:horizontal {
+      border-inline-start-width: 0;
+      border-block-start-width: 9px;
+    }
+    :where(:root[data-bars-take-room], :root[data-bars-take-room] *)::-webkit-scrollbar-thumb:hover,
+    :where(
+        :root[data-bars-take-room],
+        :root[data-bars-take-room] *
+      )::-webkit-scrollbar-thumb:active {
+      border-inline-start-width: 4px;
+      background-image: linear-gradient(var(--fg-2), var(--fg-2));
+    }
+    :where(
+        :root[data-bars-take-room],
+        :root[data-bars-take-room] *
+      )::-webkit-scrollbar-thumb:horizontal:hover,
+    :where(
+        :root[data-bars-take-room],
+        :root[data-bars-take-room] *
+      )::-webkit-scrollbar-thumb:horizontal:active {
+      border-inline-start-width: 0;
+      border-block-start-width: 4px;
+    }
+    /* A panel's page that scrolls its own list says so (data-inf-scrolls):
+       while it does, that list's bar is the one to see, and the panel around
+       it keeps the strip but draws nothing in it. */
+    :root[data-bars-take-room]
+      [data-side-panel-body]:has(iframe[data-frame-scrolls])::-webkit-scrollbar-thumb {
+      background: none;
+    }
   }
 }

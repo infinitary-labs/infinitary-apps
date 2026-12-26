@@ -41,8 +41,12 @@ and a resize observer hears it change when a mouse is plugged in or the system's
 The offline refusal pages run no script, so `standaloneDocument` writes the mark for every system but a Mac.
 The phones' bars take no room, so their card and panel pages carry the sheet and never the mark.
 
-The bar is drawn as its thumb's outer border, so the whole 12 px strip takes the press while 3 px show, and `border-inline-end` keeps it at the outer side in a right-to-left scroller.
-The rules have no specificity, so a bar a person's own panel or card draws for itself wins.
+The bar is its thumb's background, painted inside a clear inline-start border, so the whole 12 px strip takes the press while 3 px show, at the outer side in either direction.
+The rules stand in a cascade layer, so a bar a person's own panel or card styles for itself wins whatever its selector, and its thumb's `background` replaces the shared one whole.
+One limit stays:
+a thumb given only a `background-color` keeps the shared bar's painting over that color where the thumb is wider than that border,
+9 px at rest and 4 px under the pointer;
+`background` avoids it.
 `scrollbar-width` or `scrollbar-color` other than `auto` turns the sheet off where it is set; `scripts/scroll-bars.ts` refuses both, and any second `::-webkit-scrollbar` rule, in the app's own code.
 
 `--bar-room` is the strip's width, 12px, or 0px while the system draws its own bars.
@@ -51,8 +55,14 @@ A panel clips past its own edge,
 so the rail hands its outer `--space-3` to the panel (`design/styles.css`),
 and the panel's body runs toward its rail's edge,
 which puts the bar on the window's own edge while its content keeps the language's direction.
-A panel that reads newest last, as Activity does, scrolls its own list; with less room than that list its body scrolls too and hides its own bar, so one shows (#807).
-A list short enough not to scroll itself then shows none, though the wheel and the keys still scroll the body.
+Activity scrolls its own list, and with less room than that list the panel's body scrolls too.
+While the list scrolls,
+its page carries `data-inf-scrolls`,
+the bridge says so with each height it reports,
+and the body around that frame draws nothing in its strip,
+so one bar shows (#807);
+a list short enough not to scroll leaves the body's bar in sight.
+The pictures `capture_panel` takes carry the root's mark, its direction and the panel's rail, so they show the same bars (`src/main/host/panelCaptureDocument.ts`).
 `tests/e2e/scroll-bars.spec.ts` reads every bar in the window and its pages, drags each from 9 px inside its edge, and on a Mac switches the bars while the app runs.
 
 ## Task record and content-panel sizing

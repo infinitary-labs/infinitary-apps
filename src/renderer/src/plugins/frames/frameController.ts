@@ -123,6 +123,8 @@ export type FrameMountSpec = {
   onResize?: (height: number) => void;
   /** Beside each `onResize`: the width a card's facts take on one line, or none when they need more lines. */
   onFactsLine?: (width: number | undefined) => void;
+  /** Whether the page scrolls a list of its own, with each reading of its height. */
+  onScrollsItself?: (scrolls: boolean) => void;
   /**
    * Initialized, positive drawing at the reported viewport width, not
    * document birth. `held` when the page drew held (a card's page before it
@@ -904,6 +906,7 @@ export class FrameController {
           this.spec.onResize?.(message.height);
           this.spec.onFactsLine?.(message.line);
         }
+        this.spec.onScrollsItself?.(message.scrolls === true);
         if (
           message.initialized &&
           message.height > 0 &&

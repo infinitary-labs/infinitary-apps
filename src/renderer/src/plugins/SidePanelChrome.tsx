@@ -252,10 +252,10 @@ export function SidePanelChrome({
               : {}),
             ...(collapsed ? { display: "none" } : {}),
             // On its rail's own edge the body holds the bar's strip
-            // (design/styles.css): its gutter keeps that room, and a body that
-            // draws no bar of its own pads it instead.
+            // (design/styles.css): a content body's gutter keeps that room,
+            // and a fill body pads it instead.
             padding:
-              size === "content" && !newestLast
+              size === "content"
                 ? "0 var(--space-4) var(--space-4)"
                 : "0 calc(var(--space-4) + var(--rail-bar-right, 0px)) var(--space-4) calc(var(--space-4) + var(--rail-bar-left, 0px))",
             fontSize: "var(--text-sm)",

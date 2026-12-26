@@ -932,8 +932,12 @@ ${FRAME_FORM_SCRIPT}
   var lastReported = "";
   var resizeQueued = false;
   var liveChange = false;
+  // Whether the page scrolls a list of its own, as it says itself.
+  function scrollsItself() {
+    return document.querySelector("[data-inf-scrolls]") !== null;
+  }
   function reading(height, width, line) {
-    return height + ":" + width + ":" + line + ":" + initialized + ":" + (hold !== null);
+    return height + ":" + width + ":" + line + ":" + initialized + ":" + (hold !== null) + ":" + scrollsItself();
   }
   // The width a card's facts take on one line, their page's own edges with
   // them, so the window can tell whether every fact fits beside the buttons.
@@ -968,7 +972,7 @@ ${FRAME_FORM_SCRIPT}
       var read = reading(height, width, line);
       if (read === lastReported) return;
       lastReported = read;
-      var message = { type: "resize", height: height, width: width, initialized: initialized, live: liveChange };
+      var message = { type: "resize", height: height, width: width, initialized: initialized, live: liveChange, scrolls: scrollsItself() };
       if (line !== undefined) message.line = line;
       // A held page's drawing: prepared, its own behavior not started.
       if (hold) message.held = true;
@@ -992,7 +996,7 @@ ${FRAME_FORM_SCRIPT}
     var line = factsLine();
     lastReported = reading(height, width, line);
     liveChange = false;
-    var message = { type: "resize", height: height, width: width, initialized: true, live: false };
+    var message = { type: "resize", height: height, width: width, initialized: true, live: false, scrolls: scrollsItself() };
     if (line !== undefined) message.line = line;
     post(message);
   }
@@ -1081,4 +1085,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-IBeE8e+xoUQ2wwVB/cXMPYKA7OpPbx2qLTfCBXoK1m0=";
+export const FRAME_BRIDGE_SHA256 = "sha256-Y25Saa3uF4x1LEGvDhUzVg6zC/1RYS/Up2Xq/EJQIdM=";

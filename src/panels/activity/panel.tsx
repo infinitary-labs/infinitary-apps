@@ -277,7 +277,8 @@ export default function ActivityPanel({ reads, asks, rail, point, view }: PanelP
       const scroller = scrollerRef.current;
       const feed = feedRef.current;
       if (!scroller || !feed) return;
-      feed.toggleAttribute("data-overflow", scroller.scrollHeight > scroller.clientHeight);
+      // Read by the frame bridge: the panel around a list that scrolls draws no second bar.
+      feed.toggleAttribute("data-inf-scrolls", scroller.scrollHeight > scroller.clientHeight);
       feed.toggleAttribute("data-feed-above", scroller.scrollTop > STICK_THRESHOLD_PX);
       feed.toggleAttribute("data-feed-below", !edges.current.atBottom());
     },

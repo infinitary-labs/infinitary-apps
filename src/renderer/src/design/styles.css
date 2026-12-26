@@ -320,12 +320,6 @@ html[data-rails-folded]:not([data-rails-folded-for-settings])
 :root[data-bars-take-room][dir="rtl"] [data-side-panel-body] > * {
   direction: rtl;
 }
-/* A panel that reads newest last scrolls its own list, whose bar is the one
-   to see: a body with less room than that list still scrolls, with no second
-   bar beside it (outside request #807). */
-:root[data-bars-take-room] [data-side-panel-newest-last] > [data-side-panel-body] {
-  scrollbar-width: none;
-}
 [data-rail]:not(
   :has(> :is([data-side-panel], [data-create-panel-slot], [data-rail-more]):not([hidden]))
 ) {

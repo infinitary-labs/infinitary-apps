@@ -438,12 +438,8 @@ The connection sends them on every request it makes - the model list, all check 
 ## A key from Secrets
 
 A secret kept in Secrets can be the connection's key or a secret header's value, given with one Allow and nothing typed (`docs/secrets.md`, "The other places a key goes"; `customApiKeys.ts`).
-The give names a saved connection,
-or adds one by its address,
-protocol,
-models and name;
-plain `http` is taken only for an address on this computer,
-since sending a key over it elsewhere is the person's own approval in the form.
+The give names a saved connection, or adds one by its address, protocol, models and name.
+Plain `http` is taken only for an address on this computer, since sending a key over it elsewhere is the person's own approval in the form.
 A new connection's models take the token limits its server's list states; the give states `context` and `output` for a server that lists none, and a model with neither fails its check, as in the form.
 It runs the check Save runs, with every model of the connection, and saves only when each passes.
 A connection whose key comes from a token command, or that waits to be approved again, takes none, and one that follows another computer's settings takes no new header.
@@ -451,6 +447,7 @@ A connection whose key comes from a token command, or that waits to be approved 
 The value is a hidden Secrets entry of the `custom-api` consumer, which `custom-auth.json` names under `kept` and never holds.
 The `custom-api` broker reads it into the account owner's memory when the connection is first used, with no question, and it is sent as a typed one is.
 Replace on the kept secret drops the value in memory, so the next request reads the new one; removing the connection, or typing another value in the form, forgets the entry.
+A value Secrets can no longer open fails the turn that needs it, and never stops another from being typed or given in its place.
 A key typed in the form stays in `custom-auth.json`.
 On a computer that runs work, a key is typed in Settings.
 

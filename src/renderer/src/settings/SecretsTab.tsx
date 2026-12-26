@@ -1069,9 +1069,10 @@ const KEPT_FOR: Record<SecretConsumer, { note: () => string; open: () => void }>
 
 /**
  * A reporting connection's header, a search service's key, a decision
- * model's key or a custom API's key given from Secrets (docs/secrets.md, "App sign-ins"): saving the connection,
- * adding the service or turning the model on with its key in Settings →
- * Intelligence was the consent, and it is changed or removed there.
+ * model's key or a custom API's key given from Secrets (docs/secrets.md,
+ * "App sign-ins"): saving the connection, adding the service, turning the
+ * model on with its key in Settings → Intelligence or pressing Allow on the
+ * give's card was the consent, and it is changed or removed there.
  */
 function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
   const kept = KEPT_FOR[consumer];

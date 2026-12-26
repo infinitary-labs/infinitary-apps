@@ -248,7 +248,8 @@ export class CustomApiAccountOwner {
     const input = customApiConnectInputSchema.parse(raw);
     let draft: Draft;
     try {
-      if (input.replaceAccountId) await this.unlock(this.requireLive(input.replaceAccountId));
+      if (input.replaceAccountId)
+        await this.unlockCarried(this.requireLive(input.replaceAccountId), input);
       const { mode, exception } = await this.networkFor(input);
       const { addressException, homeChecks, ...rest } = input;
       const view = this.prepare(
@@ -621,26 +622,22 @@ export class CustomApiAccountOwner {
     value: string,
   ): Promise<CustomApiView> {
     const live = this.requireLive(accountId);
-    await this.unlock(live);
-    const { input } = live.stored;
-    // Blank values carry over the saved ones, where each is kept with them.
-    const headers = input.headers.map((one) => (one.secret ? { ...one, value: "" } : one));
-    if (header === undefined)
-      return this.prepare({
-        ...input,
-        headers,
-        key: value,
-        noKey: false,
-        replaceAccountId: accountId,
-      });
-    const at = headers.findIndex((one) => one.name.toLowerCase() === header.toLowerCase());
-    const given = { name: headers[at]?.name ?? header, value, secret: true };
-    return this.prepare({
-      ...input,
-      key: "",
-      headers: at < 0 ? [...headers, given] : headers.with(at, given),
-      replaceAccountId: accountId,
-    });
+    const drafted = (): CustomApiInput => {
+      const { input } = live.stored;
+      // Blank values carry over the saved ones, where each is kept with them.
+      const headers = input.headers.map((one) => (one.secret ? { ...one, value: "" } : one));
+      const replacing = { ...input, headers, replaceAccountId: accountId };
+      if (header === undefined) return { ...replacing, key: value, noKey: false };
+      const at = headers.findIndex((one) => one.name.toLowerCase() === header.toLowerCase());
+      const given = { name: headers[at]?.name ?? header, value, secret: true };
+      return {
+        ...replacing,
+        key: "",
+        headers: at < 0 ? [...headers, given] : headers.with(at, given),
+      };
+    };
+    await this.unlockCarried(live, drafted());
+    return this.prepare(drafted());
   }
 
   /** Checks every model of a draft, as Save does; throws the first failure. */
@@ -786,6 +783,23 @@ export class CustomApiAccountOwner {
       if (!live.active) live.transport?.close();
       live.transport = undefined;
     }
+  }
+
+  /**
+   * Before a draft of it: reads its kept values only when the draft leaves
+   * one blank to carry over, so a value Secrets can no longer open never
+   * stops a new one from taking its place.
+   */
+  private async unlockCarried(
+    live: Live,
+    draft: Pick<CustomApiInput, "key" | "noKey" | "tokenCommand" | "headers">,
+  ): Promise<void> {
+    const { kept } = live.stored;
+    const key = kept?.key && !draft.key && !draft.noKey && !draft.tokenCommand;
+    const header = draft.headers.some(
+      ({ name, secret, value }) => secret && !value && kept?.headers?.[name.toLowerCase()],
+    );
+    if (key || header) await this.unlock(live);
   }
 
   /** Reads its kept values into memory, once until one is replaced. */

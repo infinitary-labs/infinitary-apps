@@ -188,6 +188,48 @@ describe("giving a kept secret to a saved custom API connection", () => {
     expect(everyFile(world.paths.userData)).not.toContain(VALUE);
   });
 
+  // Intent: INF-17634's "Typing a key stays possible".
+  it("takes a typed key, or another given one, while Secrets cannot open the one it has", async () => {
+    const { h, api, world, account, give } = await saved();
+    await give();
+    const again = async () => {
+      const kept = (await h.f.entries()).find((entry) => entry.ref === SECRET);
+      await h.f.settings.put({
+        ref: SECRET,
+        label: SECRET,
+        value: "a-newer-key",
+        expectedVersion: kept?.version ?? 0,
+        expectedRevision: kept?.revision ?? null,
+        environment: "",
+      });
+    };
+    await again();
+    const closed = vi.spyOn(h.f.settings, "use").mockResolvedValue({ state: "unavailable" });
+    expect(await turn(world, api)).toBe(false);
+
+    api.takes("a-newer-key");
+    await h.give({ place: "custom-api", name: account.label }, "again");
+    await h.f.click(SECRET_GIVE_WORDS.allow, h.card());
+    await h.ended(2);
+    expect(h.heard[1]?.state).toBe("given");
+    expect(await turn(world, api)).toBe(true);
+
+    await again();
+    expect(await turn(world, api)).toBe(false);
+    api.takes("typed-again");
+    const { view } = await world.vault.customConnect({
+      ...input(api.baseUrl),
+      key: "typed-again",
+      replaceAccountId: account.id,
+    });
+    const draft = view?.draftId ?? "";
+    await world.vault.customCheck(draft, "operator-model");
+    await world.vault.customSave(draft, false);
+    expect(await turn(world, api)).toBe(true);
+    expect(closed).toHaveBeenCalled();
+    await vi.waitFor(async () => expect(await h.copies()).toEqual([]));
+  });
+
   it("forgets its copy when the connection is removed", async () => {
     const { h, world, account, give } = await saved();
     await give();

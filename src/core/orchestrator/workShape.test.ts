@@ -726,7 +726,9 @@ describe("the deliverable axis (Task B)", () => {
     expect(brief).toContain("this task's deliverable is an answer, not a change");
     expect(brief).toContain("Rigor: none - this task ships nothing");
     // An answer gets no origin section, so it keeps the line telling it to read the origin.
-    expect(brief).toContain("Read the origin's report and card with the tasks query");
+    expect(brief).toContain(
+      "Read the origin's report and card with the infinitary-task-axi tasks query",
+    );
     expect(brief).not.toContain("Recorded origin ");
     expect(spec.onOpenChange).toBeUndefined();
     expect(spec.onCheckChange).toBeUndefined();
@@ -743,7 +745,9 @@ describe("the deliverable axis (Task B)", () => {
     // A change is handed its origin's findings, so its origin reaches it
     // once: the section, without the filing's line telling it to go and read them.
     expect(brief.split("Recorded origin ").length).toBe(2);
-    expect(brief).not.toContain("Read the origin's report and card with the tasks query");
+    expect(brief).not.toContain(
+      "Read the origin's report and card with the infinitary-task-axi tasks query",
+    );
     expect(await spec.onOpenChange?.({ title: "t", body: "b" })).toBe("opened");
     expect(await spec.onCheckChange?.()).toBe("green");
   });
@@ -1072,7 +1076,9 @@ describe("the deliverable axis (Task B)", () => {
     expect(brief).toContain(`grounded in ${originKey}`);
     expect(brief).toContain("The meter test races its timer.");
     expect(brief).not.toContain("Recorded origin ");
-    expect(brief).not.toContain("Read the origin's report and card with the tasks query");
+    expect(brief).not.toContain(
+      "Read the origin's report and card with the infinitary-task-axi tasks query",
+    );
   });
 
   it("keeps the card whole in the brief when its file cannot be written", async () => {

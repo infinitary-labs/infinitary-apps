@@ -87,6 +87,7 @@ async function openAt(place: Place, backend: SessionBinding["backend"], spec: Cr
       device: () => ({ roster: {} }),
       nameOf: () => "Mac Studio",
       listsChange: (_id: string, change: ContractChangeName) => lists(place, change),
+      takes: { listsChange: (_id: string, change: ContractChangeName) => lists(place, change) },
       load: () => {
         went = true;
         throw new Error("the open reached that computer");

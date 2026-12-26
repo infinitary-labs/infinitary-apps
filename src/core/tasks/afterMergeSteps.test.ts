@@ -597,7 +597,7 @@ describe("after-merge steps at the merge", () => {
     const words = afterMergeWords(crew, firstmate);
     expect(words).toContain(`${filed[0]?.key} "${filed[0]?.title}"`);
     expect(words).toContain(`${row?.key} "${INF2959_RULE_STEP.title}": ${INF2959_RULE_STEP.goal}`);
-    expect(words).toContain("settle_task done, why finished");
+    expect(words).toContain("infinitary-task-axi settle done, why finished");
   });
 
   it("refuses a first mate's step that names a task or a project, and takes its wait as a link", () => {

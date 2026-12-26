@@ -287,7 +287,7 @@ describe("an integrations call asks only where the crewmate's own tool would ask
           expect(sent.length === 1 && viaTool.presented.length === asked, label).toBe(named);
           if (!named) continue;
           const call =
-            /Call github_(read|write) with method (\S+), path (\S+?)( and the same body)?\.$/.exec(
+            /Call infinitary-forge-axi (read|write) with method (\S+), path (\S+?)( and the same body)?\.$/.exec(
               answer.text,
             );
           expect(call?.[1], label).toBe(reads ? "read" : "write");

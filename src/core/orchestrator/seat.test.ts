@@ -42,7 +42,7 @@ describe("seatSessionSpec", () => {
     }
   });
 
-  it("serves the short-name sentence only to a Claude seat, and stamps the prompt it served (INF-3718)", () => {
+  it("says how its tools are called only to a Claude seat, and stamps the prompt it served (INF-3718)", () => {
     const specFor = (binding: Parameters<typeof seatSessionSpec>[0]["binding"]) =>
       seatSessionSpec({
         paths: appPathsFor("/tmp/firstmate"),
@@ -53,7 +53,9 @@ describe("seatSessionSpec", () => {
       });
     const claude = specFor({ backend: "claude", accountId: "claude-1" });
     const pi = specFor(fakeBinding());
-    expect(claude.instructions.base).toContain(`${CLAUDE_SEAT_TOOL_PREFIX}<name>`);
+    expect(claude.instructions.base).toContain(
+      `Call app_command as ${CLAUDE_SEAT_TOOL_PREFIX}app_command`,
+    );
     expect(pi.instructions.base).not.toContain(CLAUDE_SEAT_TOOL_PREFIX);
     // A Claude client resumes only on the prompt its record stamped, so the
     // stamp is the prompt this seat was served, never the Pi seat's.

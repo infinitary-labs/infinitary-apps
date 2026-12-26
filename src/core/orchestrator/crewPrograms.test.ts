@@ -886,7 +886,7 @@ describe("programs (INF-799 piece 2)", () => {
     const bound = h.ops.filter((line) => line.includes("reached its bound of"));
     expect(bound).toHaveLength(1);
     expect(bound[0]).toContain(
-      "on the captain's words raise it with update_task program_bound, or drop the program",
+      "on the captain's words raise it with infinitary-task-axi update program_bound, or drop the program",
     );
     expect(h.tasks.graph.children(h.program.id)).toHaveLength(1);
     expect(h.tasks.updateFields(h.program.id, { programBound: 2 }, "firstmate")).toEqual([

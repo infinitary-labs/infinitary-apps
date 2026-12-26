@@ -213,7 +213,7 @@ describe("a crew row's heavy-run line wait", () => {
   it("changes when the wait starts and ends, never when only its place in line moves", async () => {
     // INF-14700, fix A (the captain's Start now): the place-in-line count moved
     // with every run admitted ahead and resent the whole row each time, so the
-    // row names the wait without it; crew_status and the line-wait wake keep it.
+    // row names the wait without it; infinitary-crew-axi status and the line-wait wake keep it.
     let run: LoadRun | undefined;
     const fixture = setup({
       seedTasks: [{ id: "phone", title: "Run the phone tests", status: "running" }],

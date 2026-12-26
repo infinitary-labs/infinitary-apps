@@ -2,6 +2,7 @@ import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
 import { setCurrentLanguage } from "@shared/i18n/current";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { describe, expect, it } from "vitest";
+import { inSeatCommands } from "../axi/appToolWords";
 import { languageCompletionHeadings } from "../prompts/captainLanguage";
 import { ABANDON, SAVE_AND_DEFER } from "../prompts/cardContract";
 import {
@@ -275,19 +276,21 @@ describe("lintCardShape (both boundaries)", () => {
       "<p>Paste the key.</p><INPUT TYPE='Password' name='key'>",
       '<p>Paste the key.</p><figure><script>const i=document.createElement("input");i.setAttribute("type","password");</script></figure>',
     ]) {
-      expect(lintCardShape(decision({ body })), body).toBe(PASSWORD_FIELD_REFUSAL);
+      expect(lintCardShape(decision({ body })), body).toBe(inSeatCommands(PASSWORD_FIELD_REFUSAL));
     }
     for (const body of [
       '<p>The form reads:</p><pre><code>&lt;input type="password" name="key"&gt;</code></pre>',
       "<p>Set <code>type='password'</code> on the field.</p>",
     ]) {
-      expect(lintCardShape(decision({ body })), body).not.toBe(PASSWORD_FIELD_REFUSAL);
+      expect(lintCardShape(decision({ body })), body).not.toBe(
+        inSeatCommands(PASSWORD_FIELD_REFUSAL),
+      );
     }
     expect(
       lintCardShape(
         decision({ body: '<p>Which password manager?</p><input type="text" name="manager">' }),
       ),
-    ).not.toBe(PASSWORD_FIELD_REFUSAL);
+    ).not.toBe(inSeatCommands(PASSWORD_FIELD_REFUSAL));
   });
 
   it("names an entity-escaped body as such, never as a shape problem (v2.0)", () => {
@@ -1219,7 +1222,7 @@ describe("lintFirstmateCard", () => {
     });
     expect(lintFirstmateCard(build, closed)).toBe(closedTaskChoiceRefusal("36410f14"));
     expect(closedTaskChoiceRefusal("36410f14")).toMatch(
-      /create_task, with basis 36410f14.*without task_id.*basis 36410f14/,
+      /infinitary-task-axi create, with basis 36410f14.*without task_id.*basis 36410f14/,
     );
     expect(
       lintFirstmateCard(note({ taskId: "36410f14", reviewTaskId: "rv01" }), closed),
@@ -1365,7 +1368,7 @@ describe("lintFirstmateCard", () => {
     });
     const refusal = lintFirstmateCard(answer, ctx);
     expect(refusal).toBe(steerNotAnswerRefusal("t58", crew));
-    expect(refusal).toContain("emit_card with id card-t58-3");
+    expect(refusal).toContain("infinitary-card-axi emit with id card-t58-3");
     expect(refusal).toContain("expected_revision");
     expect(lintFirstmateCard(decision({ taskId: "t58" }), ctx)).toBe(
       steerNotAnswerRefusal("t58", crew),
@@ -1449,7 +1452,7 @@ describe("lintFirstmateCard", () => {
     expect(refusal).toMatch(
       /^task t58 already has its crewmate's card "PR 58 is ready" \(card-t58-3\) on screen\. When this card answers the message the captain typed to you, send it again with answering true: a line on that card does not answer that message\. Otherwise write on that card instead of a second one beside it: /,
     );
-    expect(refusal).toContain("emit_card with id card-t58-3");
+    expect(refusal).toContain("infinitary-card-axi emit with id card-t58-3");
   });
 
   it("v3.6: refuses a merge card while the task's own crewmate still owes its merge card (INF-2744)", () => {
@@ -1463,7 +1466,7 @@ describe("lintFirstmateCard", () => {
     // INF-2744: the words are the refusal's own owner's; the merge card is
     // still the crewmate's to emit.
     expect(lintFirstmateCard(merge, ctx)).toBe(crewmateOwesCompletionRefusal("t91"));
-    expect(crewmateOwesCompletionRefusal("t91")).toContain("steer_crewmate");
+    expect(crewmateOwesCompletionRefusal("t91")).toContain("infinitary-crew-axi steer");
     // Once the crewmate has emitted it, a settle refusal's ways out are a
     // legitimate Firstmate card on the same task.
     expect(lintFirstmateCard({ ...merge, taskId: "t92" }, ctx)).toBeUndefined();

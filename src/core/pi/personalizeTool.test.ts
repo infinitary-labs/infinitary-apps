@@ -338,7 +338,7 @@ describe("the your-surfaces section", () => {
       },
     );
     expect(lines[0]).toBe(
-      "your surfaces (app_change panel and personalize remove act on these ids; theme: light):",
+      "your surfaces (infinitary-app-axi change panel and infinitary-app-axi personalize remove act on these ids; theme: light):",
     );
     // Each state is the window's word (INF-607); the layout's hidden stands without one.
     // Each place is the panel's in its slot (INF-2344), so the first mate can say above or below.

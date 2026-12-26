@@ -659,7 +659,7 @@ describe("FirstmateAgent", () => {
     );
     expect(asked).not.toContain("inf:devices:sign-in");
     expect((await change({ deviceId: "gone", provider: "xai" })).text).toBe(
-      "No computer that runs work has that deviceId. Look with app_state.",
+      "No computer that runs work has that deviceId. Look with infinitary-app-axi state.",
     );
 
     const open = card.actions.find((action) => action.default);

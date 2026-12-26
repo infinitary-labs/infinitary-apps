@@ -148,7 +148,7 @@ describe("what the first mate and panels read of Settings, driven through the co
       expect(actions).toEqual(ACTION_NAMES.filter((name) => ACTIONS[name].area === area));
     expect(index.areas.flatMap(({ actions }) => actions).sort()).toEqual([...ACTION_NAMES].sort());
     expect(index.next).toBe(
-      "area <area> answers an area's actions in full, action <name> one action; area reads lists the reads.",
+      "--area <area> answers an area's actions in full, --action <name> one action; --area reads lists the reads.",
     );
     expect(bare).not.toContain("valueSchema");
     const general = (await state.run({ area: "general" })).text;

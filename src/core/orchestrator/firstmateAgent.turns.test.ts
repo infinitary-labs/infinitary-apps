@@ -952,7 +952,9 @@ describe("FirstmateAgent", () => {
     const cardId = action?.delivery?.captainAction?.cardId;
     const about = decodeContext(f.agent.buildContextBlock(undefined, undefined, cardId)).about;
     expect(about).toContain(`required captain action task_id ${action?.id}`);
-    expect(about).toContain("Answer with emit_card using this same id, task_id and reply");
+    expect(about).toContain(
+      "Answer with infinitary-card-axi emit using this same id, task_id and reply",
+    );
     expect(decodeContext(f.agent.buildContextBlock()).about).toBeUndefined();
     await Promise.resolve();
     await closeFixture(f);
@@ -972,7 +974,7 @@ describe("FirstmateAgent", () => {
     const turn = session.prompts[0] as string;
     const asked = supervisor.cards.thread(card?.id ?? "").messages[0]?.id;
     expect(decodeContext(turn).about).toBe(
-      `about: card ${card?.id} (decision) "Pick one" - the captain replied in its thread as message ${asked}; answer it with an emit_card reply on this id naming answers_message ${asked}, since your closing words alone leave it open; when your reads leave its question open, start the read that settles it first (a steer's response_context names this card and message), and that reply says what you started; when their words, however put, say they need nothing more from this card and ask, correct or approve nothing, pass signs_off true with that reply instead of close_card; when their words decide what this decision asks, however put, pass settles with that reply, naming what they decided: its choices go and their message is its answer; when their words ask to see this card later, however put, pass puts_off with that reply naming the moment: the same card comes back then, so never promise to raise it yourself`,
+      `about: card ${card?.id} (decision) "Pick one" - the captain replied in its thread as message ${asked}; answer it with an infinitary-card-axi emit reply on this id naming answers_message ${asked}, since your closing words alone leave it open; when your reads leave its question open, start the read that settles it first (a steer's response_context names this card and message), and that reply says what you started; when their words, however put, say they need nothing more from this card and ask, correct or approve nothing, pass signs_off true with that reply instead of infinitary-card-axi close; when their words decide what this decision asks, however put, pass settles with that reply, naming what they decided: its choices go and their message is its answer; when their words ask to see this card later, however put, pass puts_off with that reply naming the moment: the same card comes back then, so never promise to raise it yourself`,
     );
     expect(turn).not.toContain("maybe on screen");
     expect(turn).toContain("[user]\nthe second option is wrong");

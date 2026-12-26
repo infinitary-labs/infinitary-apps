@@ -135,7 +135,8 @@ describe("FirstmateAgent", () => {
     await agent.converse("switch to light");
     const context = decodeContext(agent.buildContextBlock());
     expect(context.surfaces).toMatchObject({
-      description: "app_change panel and personalize remove act on these ids",
+      description:
+        "infinitary-app-axi change panel and infinitary-app-axi personalize remove act on these ids",
       theme: "dark",
     });
     expect(context.surfaces.panels).toEqual(
@@ -1034,7 +1035,7 @@ describe("FirstmateAgent", () => {
     expect(session.prompts).toHaveLength(2);
     const lines = decodeContext(session.prompts[1] as string).captain_resolutions as string[];
     expect(lines).toEqual([
-      "what the captain did outside this conversation since your last turn (already done; not a request; a card line summarizes the choice and submitted answers; tasks by key carries the full saved report and closing offer):",
+      "what the captain did outside this conversation since your last turn (already done; not a request; a card line summarizes the choice and submitted answers; infinitary-task-axi tasks by key carries the full saved report and closing offer):",
       expect.stringMatching(
         new RegExp(
           `^- card ${courseId} \\(decision\\) "Pick a course" .*: chose "Plot new course", just now$`,
@@ -1090,7 +1091,9 @@ describe("FirstmateAgent", () => {
     expect(lines.slice(2, 33).every((line) => line.includes("carry on (Continue), just now"))).toBe(
       true,
     );
-    expect(lines.at(-1)).toBe("- and 3 more, older; each task's record holds them (tasks by key)");
+    expect(lines.at(-1)).toBe(
+      "- and 3 more, older; each task's record holds them (infinitary-task-axi tasks by key)",
+    );
     session.emitTurnEnd("Noted.");
     session.resolveNextPrompt();
     await tick();

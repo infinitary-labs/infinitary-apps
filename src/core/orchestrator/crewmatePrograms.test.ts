@@ -195,7 +195,9 @@ describe("a crewmate's start_program (INF-3022)", () => {
       () => expect(h.heard().filter((text) => text.includes(`Your program`))).toHaveLength(1),
       WAIT,
     );
-    expect(h.heard().join(" ")).toContain(`Read its result with tasks key ${program.key}`);
+    expect(h.heard().join(" ")).toContain(
+      `Read its result with infinitary-task-axi tasks key ${program.key}`,
+    );
     expect(h.tasks.latestResult(program.id)?.value).toEqual({ value: "capped" });
     // The crewmate reads the result; the first mate hears no end of its own.
     expect(h.ops.filter((line) => line.includes(`the program on task ${program.key}`))).toEqual([]);
@@ -221,7 +223,9 @@ describe("a crewmate's start_program (INF-3022)", () => {
         ),
       WAIT,
     );
-    expect(h.heard().join(" ")).toContain("raise it with start_program program and bound");
+    expect(h.heard().join(" ")).toContain(
+      "raise it with infinitary-task-axi program program and bound",
+    );
     expect(h.ops.filter((line) => line.includes("reached its bound of"))).toEqual([]);
 
     expect(await h.spec?.onStartProgram?.({ program: program.key, bound: 1 })).toContain(

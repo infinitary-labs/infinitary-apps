@@ -720,7 +720,7 @@ describe("the graph tools at the Firstmate boundary (task-system P2)", () => {
     const before = tasks.get(id);
 
     expect(await text("update_task", { task: "NOTE-2", project: "WEB" })).toBe(
-      `Refused: NOTE-2 is a part of NOTE-1, which stays in notes, and a part lives in its parent's project. Move NOTE-1 instead, and its parts go with it, or clear NOTE-2's parent in the same update_task (parent "") to move it on its own; NOTE-1 then no longer waits for it.`,
+      `Refused: NOTE-2 is a part of NOTE-1, which stays in notes, and a part lives in its parent's project. Move NOTE-1 instead, and its parts go with it, or clear NOTE-2's parent in the same infinitary-task-axi update (parent "") to move it on its own; NOTE-1 then no longer waits for it.`,
     );
     expect(tasks.get(id)).toEqual(before);
 

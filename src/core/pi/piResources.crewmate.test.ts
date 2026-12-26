@@ -414,7 +414,9 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     expect(current).toContain("a file for the captain rides your card's files");
     const older = prompt(false);
     expect(older).not.toContain("card's files");
-    expect(older).toContain("To hand files to another task, pass their paths in report files.");
+    expect(older).toContain(
+      "To hand files to another task, pass their paths in infinitary-task-axi report files.",
+    );
   });
 
   it("briefs itself on the record, not in message text (ruling D5)", () => {
@@ -422,7 +424,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     expect(prompt).toContain("Your task's structured intent gives");
     expect(prompt).toContain("The user's words outrank every elaboration, including yours.");
     expect(prompt).toContain(
-      "Record the brief and acceptance plan with note_progress, not message text (a report)",
+      "Record the brief and acceptance plan with infinitary-task-axi progress, not message text (a report)",
     );
     expect(CREWMATE_TOOLS.find((tool) => tool.name === "note_progress")?.description).toContain(
       "the final report leaves every item done or skipped",
@@ -435,7 +437,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     expect(prompt).toContain(
       "A card is only allowed when: 1. work cannot move forward without a captain decision, or 2. the captain cannot move forward without seeing that fact.",
     );
-    expect(prompt).toContain("Follow emit_card's contract for the outcome card");
+    expect(prompt).toContain("Follow infinitary-card-axi emit's contract for the outcome card");
     // Putting a card away grants neither permission nor a task ending;
     // ordinary-read acknowledgement is covered through both served runtimes.
     expect(prompt).toContain("Putting a card away grants no permission and ends no task.");
@@ -525,7 +527,9 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     // The completion decision itself is gated on green, not merely on push.
     expect(prompt).toContain("Never emit a merge card on anything but green");
     // Captain INF-1555 F12 replaces the earlier F2 declaration prerequisite, not diagnosis or consent.
-    expect(prompt).toContain("finished checks you diagnosed with check_change still fail");
+    expect(prompt).toContain(
+      "finished checks you diagnosed with infinitary-change-axi check still fail",
+    );
     expect(prompt).toContain("naming each failed check and your diagnosis");
     expect(prompt).not.toContain("record an evidence-backed red verdict");
     expect(prompt).not.toContain("Diagnosis alone does not permit that offer");
@@ -539,7 +543,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     // INF-2114: a project recorded as running no checks needs no declaration per version.
     // Outside issue #355: a pushed branch's declaration covers that branch, never its batch.
     expect(prompt).toContain(
-      "A reading where no check ran, none registered or every one skipped, is pending, not no checks, until you declare their absence with check_change's absentChecks from positive evidence, adding project true when the project's pull requests run none, as its default branch shows; a pushed branch's declaration covers that branch only, since its batch pull request runs the project's pull request checks; once a project is recorded as running none, its readings say so and need no declaration.",
+      "A reading where no check ran, none registered or every one skipped, is pending, not no checks, until you declare their absence with infinitary-change-axi check's absentChecks from positive evidence, adding project true when the project's pull requests run none, as its default branch shows; a pushed branch's declaration covers that branch only, since its batch pull request runs the project's pull request checks; once a project is recorded as running none, its readings say so and need no declaration.",
     );
     // The freshness rule is the host's: a completion card is refused unless
     // the checks it reads at that moment passed (INF-490).
@@ -583,7 +587,7 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
       // A gap someone else closes surfaces before the build, through the
       // existing filing and blocker paths, in a report that ends the turn.
       expect(prompt).toContain(
-        "file a missing tool or a defect in the way with file_followup, blocks_me when you cannot deliver without it, or report a sign-in or access only the captain can give as a blocker",
+        "file a missing tool or a defect in the way with infinitary-task-axi followup, blocks_me when you cannot deliver without it, or report a sign-in or access only the captain can give as a blocker",
       );
       expect(prompt).toContain(
         "End that turn with the report and say what you can build meanwhile",

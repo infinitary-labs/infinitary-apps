@@ -113,10 +113,10 @@ describe.each<Backend>(["pi", "claude", "antigravity"])("a %s crewmate", (backen
     expect(served(spec.tools).filter(isBridgedAppTool)).toEqual([]);
     expect(served(spec.tools)).not.toContain("app_command");
     expect(bridged).toEqual(
-      expect.arrayContaining(["report", "emit_card", "tasks", "open_change", "github_read"]),
+      expect.arrayContaining(["report", "emit_card", "tasks", "note_progress"]),
     );
     expect(bridged.filter((name) => !isBridgedAppTool(name))).toEqual([]);
-    expect(granted[0]?.tools).toEqual(bridged);
+    expect([...(granted[0]?.tools ?? [])].sort()).toEqual([...bridged].sort());
     expect(bridged.length).toBeLessThanOrEqual(BRIDGED_COUNT);
     // A command's line describes only the verbs the seat holds (INF-11054 item 7).
     for (const def of APP_TOOL_COMMANDS.filter((d) =>

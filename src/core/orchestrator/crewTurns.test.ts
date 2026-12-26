@@ -70,7 +70,7 @@ describe("a crewmate's turn, as CrewTurns runs it", () => {
     crewmate.finishPrompt();
     await tick();
     const key = h.tasks.get(taskId)?.key;
-    const handed = `Files handed on, kept for steer_crewmate files_from ${key}: ${kept.file} (${fileSizeWords(kept.size)}).`;
+    const handed = `Files handed on, kept for infinitary-crew-axi steer files_from ${key}: ${kept.file} (${fileSizeWords(kept.size)}).`;
     expect(h.ledger.filter((wake) => wake.includes("The screenshot is ready."))).toEqual([
       expect.stringContaining(`The screenshot is ready.\n\n${handed}`),
     ]);
@@ -341,7 +341,7 @@ describe("a crewmate's turn after its conversation folded into a summary", () =>
     crewmate.emit({ type: "context_compacted" });
     const told = await steer("Report when the meter passes.");
     expect(told).toContain(
-      ' Your saved plan, sent just now, reads 0 of 2 · Fix the meter: [{"label":"Fix the meter","short":"Fix","state":"current"},{"label":"Open the pull request","short":"PR","state":"next"}]. The summary may not hold it: if an item has moved, send the whole list with note_progress before you go on.',
+      ' Your saved plan, sent just now, reads 0 of 2 · Fix the meter: [{"label":"Fix the meter","short":"Fix","state":"current"},{"label":"Open the pull request","short":"PR","state":"next"}]. The summary may not hold it: if an item has moved, send the whole list with infinitary-task-axi progress before you go on.',
     );
   });
 

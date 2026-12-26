@@ -31,7 +31,7 @@ import { renderWake, type TypedWake } from "./wakes";
 /**
  * The check watch's own clock and outcomes (docs/forge.md, "The check
  * watch"), over the real task record and inbox with a scripted read. The
- * whole path - check_change, the supervisor's tick and steer, a restart -
+ * whole path - infinitary-change-axi check, the supervisor's tick and steer, a restart -
  * is `crewWatch.git.test.ts` ("the host's check watch").
  */
 
@@ -283,7 +283,7 @@ describe("CheckWatcher", () => {
     expect(steers).toHaveLength(1);
     expect(steers[0]?.once).toBe(`check-watch:${HEAD}:1000000:end`);
     expect(renderWake(steers[0] as TypedWake)).toBe(
-      "The checks on PR #7 at cafe000 are still running after 2h: linux-checks (pending). The app stopped watching them: read them with check_change, and report a blocker if they never finish.",
+      "The checks on PR #7 at cafe000 are still running after 2h: linux-checks (pending). The app stopped watching them: read them with infinitary-change-axi check, and report a blocker if they never finish.",
     );
     expect(watch()).toBeUndefined();
     const readsAtEnd = reads.length;
@@ -302,7 +302,7 @@ describe("CheckWatcher", () => {
     answer({ kind: "failed", transient: false, problem: "GitHub answered 404 to GET /repos/o/r" });
     await at(minutes(4));
     expect(steers.map((wake) => renderWake(wake))).toEqual([
-      "The app could not read the checks on your pull request, so it stopped watching them: GitHub answered 404 to GET /repos/o/r. Read them with check_change; if that fails too, report it as a blocker.",
+      "The app could not read the checks on your pull request, so it stopped watching them: GitHub answered 404 to GET /repos/o/r. Read them with infinitary-change-axi check; if that fails too, report it as a blocker.",
     ]);
     expect(watch()).toBeUndefined();
   });
@@ -313,7 +313,7 @@ describe("CheckWatcher", () => {
     await at(minutes(1));
     await at(minutes(2));
     expect(steers.map((wake) => renderWake(wake))).toEqual([
-      "Your pull request is no longer open where the project lives, so the app stopped watching its checks. Read it with check_change and carry on.",
+      "Your pull request is no longer open where the project lives, so the app stopped watching its checks. Read it with infinitary-change-axi check and carry on.",
     ]);
     expect(watch()).toBeUndefined();
   });
@@ -968,7 +968,7 @@ describe("CheckWatcher while its run waits in its CI's queue", () => {
     for (let minute = 1; minute <= 120; minute++) await at(minutes(minute));
     expect(steers).toHaveLength(1);
     expect(renderWake(steers[0] as TypedWake)).toBe(
-      "The checks on PR #7 at cafe000 have not started after 2h: waited 2h in its CI's queue; linux-checks (pending). The app stopped watching them: read the project's runs and runners with read_workflow, and report a blocker if no machine takes them.",
+      "The checks on PR #7 at cafe000 have not started after 2h: waited 2h in its CI's queue; linux-checks (pending). The app stopped watching them: read the project's runs and runners with infinitary-forge-axi workflow, and report a blocker if no machine takes them.",
     );
     expect(watch()).toBeUndefined();
   });
@@ -985,7 +985,7 @@ describe("CheckWatcher while its run waits in its CI's queue", () => {
     for (let minute = 1; minute <= 120; minute++) await at(minutes(minute));
     expect(steers).toHaveLength(1);
     expect(renderWake(steers[0] as TypedWake)).toBe(
-      "The checks on PR #7 at cafe000 are still running after 2h (waited 2h in its CI's queue): linux-checks (pending). The app stopped watching them: read them with check_change, and report a blocker if they never finish.",
+      "The checks on PR #7 at cafe000 are still running after 2h (waited 2h in its CI's queue): linux-checks (pending). The app stopped watching them: read them with infinitary-change-axi check, and report a blocker if they never finish.",
     );
   });
 
@@ -998,7 +998,7 @@ describe("CheckWatcher while its run waits in its CI's queue", () => {
     expect(steers).toHaveLength(1);
     // Two hours of running after 1h 40m held in the queue: 3h 40m in all.
     expect(renderWake(steers[0] as TypedWake)).toBe(
-      "The checks on PR #7 at cafe000 are still running after 3h 40m (waited 1h 40m in its CI's queue, ran 2h): linux-checks (pending). The app stopped watching them: read them with check_change, and report a blocker if they never finish.",
+      "The checks on PR #7 at cafe000 are still running after 3h 40m (waited 1h 40m in its CI's queue, ran 2h): linux-checks (pending). The app stopped watching them: read them with infinitary-change-axi check, and report a blocker if they never finish.",
     );
   });
 

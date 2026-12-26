@@ -261605,37 +261605,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsPrivateSitesLead() {
     switch (currentLanguage()) {
       case "ar":
-        return `مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام فتحها.`;
+        return `مواقع على شبكة مكتبك أو منزلك أو شبكتك الافتراضية الخاصة يجوز لمتصفحات المهام والروابط في البطاقات فتحها.`;
       case "cs":
-        return `Weby ve vaší kancelářské, domácí nebo VPN síti, které smějí otevírat prohlížeče úkolů.`;
+        return `Weby ve vaší kancelářské, domácí nebo VPN síti, které smějí otevírat prohlížeče úkolů a odkazy na kartách.`;
       case "de":
-        return `Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser öffnen dürfen.`;
+        return `Websites im Netz deines Büros, deines Zuhauses oder deines VPN, die Aufgabenbrowser und Links auf Karten öffnen dürfen.`;
       case "es":
-        return `Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas pueden abrir.`;
+        return `Sitios de la red de tu oficina, tu casa o tu VPN que los navegadores de tareas y los enlaces de las tarjetas pueden abrir.`;
       case "fr":
-        return `Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches peuvent ouvrir.`;
+        return `Les sites du réseau de votre bureau, de votre domicile ou de votre VPN que les navigateurs des tâches et les liens des cartes peuvent ouvrir.`;
       case "ja":
-        return `タスクのブラウザーが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。`;
+        return `タスクのブラウザーとカードのリンクが開いてよい、オフィス、自宅、VPN のネットワーク上のサイトです。`;
       case "ko":
-        return `작업 브라우저가 열 수 있는 사무실, 집, VPN 네트워크의 사이트예요.`;
+        return `작업 브라우저와 카드의 링크가 열 수 있는 사무실, 집, VPN 네트워크의 사이트예요.`;
       case "pl":
-        return `Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań.`;
+        return `Strony w twojej sieci firmowej, domowej lub VPN, które mogą otwierać przeglądarki zadań i linki na kartach.`;
       case "pt-BR":
-        return `Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas podem abrir.`;
+        return `Sites da rede do seu escritório, da sua casa ou da sua VPN que os navegadores das tarefas e os links dos cartões podem abrir.`;
       case "ru":
-        return `Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач.`;
+        return `Сайты в вашей офисной, домашней сети или в сети VPN, которые могут открывать браузеры задач и ссылки на карточках.`;
       case "vi":
-        return `Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ được phép mở.`;
+        return `Các trang trong mạng văn phòng, gia đình hoặc VPN mà trình duyệt tác vụ và liên kết trên thẻ được phép mở.`;
       case "zh-Hans":
-        return `任务浏览器可以打开的、位于你的办公室、家庭或 VPN 网络上的网站。`;
+        return `任务浏览器和卡片上的链接可以打开的、位于你的办公室、家庭或 VPN 网络上的网站。`;
       case "zh-Hant":
-        return `任務瀏覽器可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。`;
+        return `任務瀏覽器和卡片上的連結可以開啟的、位於你的辦公室、家庭或 VPN 網路上的網站。`;
       case "en-XA":
-        return `[Šîţéš öñ ýöûŕ öƒƒîçé, ĥöɱé öŕ ṼÞÑ ñéţŵöŕķ ţĥáţ ţášķ ƀŕöŵšéŕš ɱáý öþéñ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šîţéš öñ ýöûŕ öƒƒîçé, ĥöɱé öŕ ṼÞÑ ñéţŵöŕķ ţĥáţ ţášķ ƀŕöŵšéŕš áñð ļîñķš öñ çáŕðš ɱáý öþéñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Sites on your office, home or VPN network that task browsers may open.‬`;
+        return `‮Sites on your office, home or VPN network that task browsers and links on cards may open.‬`;
     }
-    return `Sites on your office, home or VPN network that task browsers may open.`;
+    return `Sites on your office, home or VPN network that task browsers and links on cards may open.`;
   }
   function settingsPrivateSitesOpen() {
     switch (currentLanguage()) {
@@ -367098,26 +367098,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return { url, trailing };
   }
-  function isSafeCardHref(value) {
+  function listsPrivateSite(sites, hostname) {
+    const host = hostname.toLowerCase().replace(/\.$/, "");
+    if (host.length === 0) return false;
+    return sites.some((site) => site.startsWith(".") ? host.endsWith(site) : host === site);
+  }
+  function isWrittenOutHost(hostname) {
+    const host = hostname.toLowerCase().replace(/\.$/, "");
+    if (host.includes(":") || host.startsWith("[")) return true;
+    const last = host.slice(host.lastIndexOf(".") + 1);
+    return /^[0-9]+$/.test(last) || /^0x[0-9a-f]*$/.test(last);
+  }
+  function isSafeCardHref(value, privateSites2 = []) {
     try {
       const url = new URL(value);
       if (url.protocol === "https:") return true;
       if (url.protocol === "http:") {
         const host = url.hostname.toLowerCase();
-        return LOOPBACK_HOSTS.includes(host) || host.endsWith(LOCALHOST_SUFFIX);
+        if (LOOPBACK_HOSTS.includes(host) || host.endsWith(LOCALHOST_SUFFIX)) return true;
+        return !isWrittenOutHost(host) && listsPrivateSite(privateSites2, host);
       }
       return false;
     } catch {
       return false;
     }
   }
-  function splitCardBodyUrls(body, max = OPEN_EXTERNAL_HREF_MAX) {
+  function splitCardBodyUrls(body, max = OPEN_EXTERNAL_HREF_MAX, privateSites2 = []) {
     const parts = [];
     let cursor = 0;
     for (const match of body.matchAll(URL_RE)) {
       const start = match.index ?? 0;
       const { url } = trimTrailingUrlPunctuation(match[0]);
-      if (!url || url.length > max || !isSafeCardHref(url)) continue;
+      if (!url || url.length > max || !isSafeCardHref(url, privateSites2)) continue;
       if (start > cursor) {
         parts.push({ type: "text", value: body.slice(cursor, start) });
       }
@@ -369687,7 +369699,8 @@ ${FRAME_TAG_SCRIPT}
     }
     return depth < 0;
   }
-  // The safe opener's rule (linkify's isSafeCardHref), and the bridge's length cap: an address either would refuse stays words.
+  // The safe opener's rule (linkify's isSafeCardHref, listsPrivateSite and
+  // isWrittenOutHost), and the bridge's length cap: an address either would refuse stays words.
   function opens(address) {
     if (address.length > ADDRESS_MAX) return false;
     var url;
@@ -369695,7 +369708,36 @@ ${FRAME_TAG_SCRIPT}
     if (url.protocol === "https:") return true;
     if (url.protocol !== "http:") return false;
     var host = url.hostname.toLowerCase();
-    return LOOPBACK_HOSTS.indexOf(host) >= 0 || host.slice(-LOCALHOST_SUFFIX.length) === LOCALHOST_SUFFIX;
+    if (LOOPBACK_HOSTS.indexOf(host) >= 0 || host.slice(-LOCALHOST_SUFFIX.length) === LOCALHOST_SUFFIX) return true;
+    return !writtenOut(host) && listed(host);
+  }
+  function listed(hostname) {
+    var host = hostname.toLowerCase().replace(/\\.$/, "");
+    if (host.length === 0) return false;
+    for (var i = 0; i < addresses.sites.length; i++) {
+      var site = addresses.sites[i];
+      if (site.charAt(0) === "." ? host.slice(-site.length) === site : host === site) return true;
+    }
+    return false;
+  }
+  function writtenOut(hostname) {
+    var host = hostname.toLowerCase().replace(/\\.$/, "");
+    if (host.indexOf(":") >= 0 || host.charAt(0) === "[") return true;
+    var last = host.slice(host.lastIndexOf(".") + 1);
+    return /^[0-9]+$/.test(last) || /^0x[0-9a-f]*$/.test(last);
+  }
+  // Each address the bridge linked that no longer opens goes back to its words; answers whether any did.
+  function unlinkClosed() {
+    if (!document.body) return false;
+    var changed = false;
+    document.querySelectorAll("a[data-inf-address]").forEach(function (link) {
+      if (opens(link.getAttribute("href") || "")) return;
+      var parent = link.parentNode;
+      if (!parent) return;
+      parent.replaceChild(document.createTextNode(link.textContent || ""), link);
+      changed = true;
+    });
+    return changed;
   }
   // Links the addresses in a text node; answers the text nodes left around them.
   function linkAddresses(node) {
@@ -371618,7 +371660,7 @@ ${FRAME_PRIVATE_FINDER}
   var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
-  var addresses = { on: false };
+  var addresses = { on: false, sites: [] };
   var caps = { pictures: false, escape: false, expand: false, sound: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
@@ -371889,6 +371931,14 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         if (typeof key === "string") { known[key] = true; any = true; }
       });
       keys.known = any ? known : null;
+      rewriteLinks();
+    } else if (data.type === "sites") {
+      addresses.sites = (Array.isArray(data.sites) ? data.sites : []).filter(function (site) { return typeof site === "string"; });
+      if (document.readyState === "loading") return;
+      if (unlinkClosed()) {
+        sizeWatch.takeRecords();
+        keyWatch.takeRecords();
+      }
       rewriteLinks();
     } else if (data.type === "lit") {
       keys.lit = typeof data.key === "string" ? data.key : null;
@@ -372436,7 +372486,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-IBeE8e+xoUQ2wwVB/cXMPYKA7OpPbx2qLTfCBXoK1m0=";
+  const FRAME_BRIDGE_SHA256 = "sha256-HmS0fGZYUuKnlKJR5r5mhY1Tk4U4/elaDQsL0UKCcOI=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -393577,6 +393627,7 @@ svg { ${pinned} }
   let handedBack;
   let bodyDrawn = false;
   let linked = [];
+  let privateSites = [];
   let rebuiltFor;
   function rebuildAccessibility(element) {
     const was = element.getAttribute("aria-hidden");
@@ -393627,6 +393678,7 @@ svg { ${pinned} }
       send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true, ...input.readOnly || input.expanded ? {} : { sound: true } });
       send({ type: "width", width: input.width });
       send({ type: "text-scale", scale });
+      send({ type: "sites", sites: privateSites });
       if (linked.length > 0) send({ type: "tasks", keys: linked });
       send({ type: "initialize", document: documentID, latePictures: true, ...input.rebuildsAccessibility ? { rebuildAccessibility: true } : {} });
       return;
@@ -393759,7 +393811,7 @@ svg { ${pinned} }
         break;
       // INF-1524: a link opens in the phone's own browser, a draft goes to the message box and a key opens its record.
       case "link":
-        if (pressed() && isSafeCardHref(message.href)) void native({ type: "link", href: message.href }).catch(() => {
+        if (pressed() && isSafeCardHref(message.href, privateSites)) void native({ type: "link", href: message.href }).catch(() => {
         });
         break;
       case "draft":
@@ -393847,6 +393899,7 @@ svg { ${pinned} }
     const worded = app === void 0 ? wordSaidBody(given.body) : { body: app, at: () => 0 };
     const value = worded.body === given.body ? given : { ...given, body: worded.body, ...given.marks ? { marks: given.marks.map(worded.at) } : {} };
     input = value;
+    privateSites = value.privateSites ?? [];
     previewRevision = void 0;
     if (!value.votes) voteInput = void 0;
     scale = textScale(value.textScale);
@@ -394004,6 +394057,11 @@ svg { ${pinned} }
     },
     resync() {
       reads.resync();
+    },
+    // #660: the list changed at the computer; the body links and unlinks its plain http addresses by it.
+    privateSites(sites) {
+      privateSites = sites.filter((site) => typeof site === "string");
+      if (documentID) send({ type: "sites", sites: privateSites });
     },
     // The shared card's counts changed, or first came: the frame draws them beside its options.
     votes(value) {

@@ -38,6 +38,7 @@ import {
   CLIENT_INTERRUPT_NOTICE,
   CLIENT_NOTICE,
   type FollowerRead,
+  isHeldPicture,
   jsonlFilesIn,
   SessionFollower,
   sessionFilesIn,
@@ -331,8 +332,7 @@ export class CrewTranscripts {
 
   /** A call's whole result, by the ref its line carries, cut at its bound; null when it is gone. */
   result(task: TaskRecord, ref: string): CrewResultText | null {
-    const entry = this.entryAt(task, ref);
-    const message = entry?.message as JsonRecord | undefined;
+    const message = this.entryAt(task, ref)?.entry.message as JsonRecord | undefined;
     if (message?.role !== "toolResult") return null;
     const text = redactObserveText(textOf(message.content)).replace(/\s+$/, "");
     return {
@@ -345,28 +345,34 @@ export class CrewTranscripts {
   picture(task: TaskRecord, ref: string): CrewPicture | null {
     const last = ref.lastIndexOf("#");
     if (last <= 0) return null;
-    const content = (this.entryAt(task, ref.slice(0, last))?.message as JsonRecord | undefined)
-      ?.content;
-    const image = Array.isArray(content)
-      ? (content[Number(ref.slice(last + 1))] as JsonRecord | undefined)
-      : undefined;
-    if (image?.type !== "image" || typeof image.data !== "string") return null;
+    const at = this.entryAt(task, ref.slice(0, last));
+    const image = at?.follower.picture(at.entry, Number(ref.slice(last + 1)));
+    if (!image) return null;
     return {
       mimeType: typeof image.mimeType === "string" ? image.mimeType : "image/png",
       data: image.data,
     };
   }
 
-  /** The entry a `<file>#<entry id>` ref names in the task's sessions; the file never holds a `#`. */
-  private entryAt(task: TaskRecord, ref: string): JsonRecord | undefined {
+  /**
+   * The entry a `<file>#<entry id>` ref names in the task's sessions, and the follower that read
+   * it; the file never holds a `#`.
+   */
+  private entryAt(
+    task: TaskRecord,
+    ref: string,
+  ): { entry: JsonRecord; follower: SessionFollower } | undefined {
     const split = ref.indexOf("#");
     if (split <= 0) return undefined;
     const file = ref.slice(0, split);
     const entryId = ref.slice(split + 1);
     const path = this.files(task).find((candidate) => basename(candidate) === file);
     if (!path) return undefined;
-    const { entries } = this.follower(path).read();
-    return entries.find((candidate, index) => entryIdOf(candidate, index) === entryId);
+    const follower = this.follower(path);
+    const entry = follower
+      .read()
+      .entries.find((candidate, index) => entryIdOf(candidate, index) === entryId);
+    return entry && { entry, follower };
   }
 
   /**
@@ -1140,7 +1146,7 @@ function resultOf(message: JsonRecord, entryRef: string): CrewResult {
   const text = textOf(content).replace(/\s+$/, "");
   const pictures: CrewPictureRef[] = [];
   content.forEach((part, index) => {
-    if (part?.type === "image" && typeof part.data === "string" && part.data) {
+    if (isHeldPicture(part)) {
       pictures.push({
         ref: `${entryRef}#${index}`,
         mimeType: typeof part.mimeType === "string" && part.mimeType ? part.mimeType : "image/png",

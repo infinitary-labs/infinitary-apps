@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "crewmate-pictures-out-of-memory",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Crewmate conversations full of pictures take less memory",
+      "body": "Infinitary now reads a picture in a crewmate's conversation from disk when it shows. Before, it kept every picture of the conversations it read last, which could take hundreds of megabytes of memory.",
+      "noPicture": "Nothing on screen changes; the app keeps less in memory.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

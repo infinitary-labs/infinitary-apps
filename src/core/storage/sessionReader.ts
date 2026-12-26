@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { type FileHandle, open } from "node:fs/promises";
 import { join } from "node:path";
+import type { LineSpot } from "./appendLog";
 
 /**
  * The one reader of a rolling session's record (W1 S11; the session
@@ -61,8 +62,8 @@ import { join } from "node:path";
  * sidechains, its own injected lines) is not the conversation and is left
  * out.
  *
- * No imports beyond Node's own: the offline scripts load this file through
- * Node's type stripping.
+ * No imports beyond Node's own but types: the offline scripts load this file
+ * through Node's type stripping.
  */
 
 type JsonRecord = Record<string, unknown>;
@@ -334,7 +335,8 @@ export function claudeSessionEntries(lines: JsonRecord[], sidecar: JsonRecord[])
  */
 class ClaudeSessionMapper {
   private readonly contracts: ReturnType<typeof sidecarContracts>;
-  private readonly out: JsonRecord[] = [];
+  /** The entries since the last take; a line only adds to its end or fills in a message already there. */
+  readonly out: JsonRecord[] = [];
   private readonly toolNames = new Map<string, string>();
   private readonly assistants = new Map<string, JsonRecord>();
   /** Which entry each message `take` gave out was, by the message's id; null until the first take. */
@@ -543,6 +545,9 @@ function fileLook(path: string): FollowerRead["file"] {
   }
 }
 
+/** A session's line, parsed, and where it sits in its file. */
+type TakenLine = { entry: JsonRecord; line: LineSpot };
+
 /**
  * How far a growing session file has been read: its whole lines are taken
  * once each, in order. A file shorter than what was read, or one written
@@ -571,11 +576,11 @@ class SessionTail {
   }
 
   /**
-   * The entries of the whole lines not yet taken before byte `size`, null
-   * when there are none. At most `max` bytes of lines at a time, or one line
+   * The whole lines not yet taken before byte `size`, each parsed as it is
+   * walked, null when there are none. At most `max` bytes of lines at a time, or one line
    * where a line is longer than that.
    */
-  take(size: number, max = Number.POSITIVE_INFINITY): JsonRecord[] | null {
+  take(size: number, max = Number.POSITIVE_INFINITY): Iterable<TakenLine> | null {
     for (let step = max; size > this.offset; step *= 2) {
       const to = Math.min(size, this.offset + step);
       const taken = this.takeLines(wholeLinesBetween(this.path, this.offset, to));
@@ -584,15 +589,16 @@ class SessionTail {
     return null;
   }
 
-  /** The entries of the whole lines in `bytes`, read from `offset` on; null when there are none. */
-  takeOf(bytes: Buffer): JsonRecord[] | null {
+  /** The whole lines in `bytes`, read from `offset` on, as `take` gives them. */
+  takeOf(bytes: Buffer): Iterable<TakenLine> | null {
     return this.takeLines(wholeLinesOf(bytes));
   }
 
-  private takeLines({ text, bytes }: WholeLines): JsonRecord[] | null {
-    if (bytes === 0) return null;
-    this.offset += bytes;
-    return parseLines(text);
+  private takeLines(lines: Buffer): Iterable<TakenLine> | null {
+    if (lines.length === 0) return null;
+    const from = this.offset;
+    this.offset += lines.length;
+    return parsedLinesOf(lines, from);
   }
 }
 
@@ -611,6 +617,10 @@ const AHEAD_SLICE = 512 * 1024;
  * served sidecar's contract stamps, which say nothing about the
  * conversation. The task card's Crewmate tab reads a crewmate's sessions through
  * this (docs/task-card-tabs.md, "The Crewmate tab").
+ *
+ * A follower lives as long as its reader keeps it, and pictures are most of a
+ * session's bytes, so its entries hold each picture as a `HeldPicture` and
+ * `picture` reads one back from the file.
  */
 export class SessionFollower {
   private readonly tail: SessionTail;
@@ -699,13 +709,32 @@ export class SessionFollower {
     this.claude = this.tail.dialect === "claude" ? new ClaudeSessionMapper([]) : null;
   }
 
-  private push(appended: readonly JsonRecord[] | null): void {
+  private push(appended: Iterable<TakenLine> | null): void {
     if (!appended) return;
     this.generation = ++lastGeneration;
-    for (const entry of appended) {
+    const held = this.claude ? this.claude.out : this.pi;
+    for (const { entry, line } of appended) {
+      const count = held.length;
       if (this.claude) this.claude.push(entry);
       else this.pi.push(entry);
+      for (const added of held.slice(count)) leavePictures(added, line);
     }
+  }
+
+  /**
+   * The picture at `index` of a read entry's content, its bytes read back
+   * from the file; null when the file no longer holds that entry there.
+   */
+  picture(entry: JsonRecord, index: number): { mimeType: unknown; data: string } | null {
+    const held = contentOf(entry)[index];
+    if (!isHeldPicture(held)) return null;
+    const { at, bytes } = held.line;
+    const line = parseLine(bytesBetween(this.path, at, at + bytes).toString("utf8"));
+    if (!line) return null;
+    const again = this.claude ? claudeSessionEntries([line], []) : [line];
+    const part = contentOf(again.find((candidate) => candidate.id === entry.id))[index];
+    if (part?.type !== "image" || typeof part.data !== "string") return null;
+    return { mimeType: part.mimeType, data: part.data };
   }
 
   private entries(): readonly JsonRecord[] {
@@ -751,42 +780,81 @@ export class SessionStepper {
     if (this.tail.dialect === null)
       return { restarted: true, entries: [], more: false, file: null };
     const lines = this.tail.take(look.size, max);
-    for (const line of lines ?? []) this.claude?.push(line);
+    const entries = Array.from(lines ?? [], ({ entry }) => entry);
+    for (const entry of entries) this.claude?.push(entry);
     return {
       restarted,
-      entries: this.claude ? this.claude.take() : (lines ?? []),
+      entries: this.claude ? this.claude.take() : entries,
       more: lines !== null && this.tail.offset < look.size,
       file: look,
     };
   }
 }
 
-type WholeLines = { text: string; bytes: number };
+/** A picture in a followed session's entry: its bytes stay in the file, on the line named here. */
+export type HeldPicture = { type: "image"; mimeType: unknown; line: LineSpot };
 
-const NO_LINES: WholeLines = { text: "", bytes: 0 };
+export function isHeldPicture(part: JsonRecord | undefined): part is HeldPicture {
+  return part?.type === "image" && part.line !== undefined;
+}
+
+function leavePictures(entry: JsonRecord, line: LineSpot): void {
+  const content = contentOf(entry);
+  content.forEach((part, index) => {
+    if (part?.type !== "image" || typeof part.data !== "string" || !part.data) return;
+    content[index] = { type: "image", mimeType: part.mimeType, line } satisfies HeldPicture;
+  });
+}
+
+function contentOf(entry: JsonRecord | undefined): JsonRecord[] {
+  const content = (entry?.message as JsonRecord | undefined)?.content;
+  return Array.isArray(content) ? (content as JsonRecord[]) : [];
+}
 
 /** The whole lines `bytes` holds; a torn last line waits for the next read. */
-function wholeLinesOf(bytes: Buffer): WholeLines {
-  const end = bytes.lastIndexOf(0x0a) + 1;
-  return end === 0 ? NO_LINES : { text: bytes.toString("utf8", 0, end), bytes: end };
+function wholeLinesOf(bytes: Buffer): Buffer {
+  return bytes.subarray(0, bytes.lastIndexOf(0x0a) + 1);
 }
 
 /** The whole lines between byte `from` and `to`. */
-function wholeLinesBetween(path: string, from: number, to: number): WholeLines {
+function wholeLinesBetween(path: string, from: number, to: number): Buffer {
+  return wholeLinesOf(bytesBetween(path, from, to));
+}
+
+function bytesBetween(path: string, from: number, to: number): Buffer {
   let fd: number;
   try {
     fd = openSync(path, "r");
   } catch {
-    return NO_LINES;
+    return Buffer.alloc(0);
   }
   try {
     const buffer = Buffer.alloc(to - from);
-    const read = readSync(fd, buffer, 0, buffer.length, from);
-    return wholeLinesOf(buffer.subarray(0, read));
+    return buffer.subarray(0, readSync(fd, buffer, 0, buffer.length, from));
   } catch {
-    return NO_LINES;
+    return Buffer.alloc(0);
   } finally {
     closeSync(fd);
+  }
+}
+
+/**
+ * Each line of `lines` and where it sits in them, made text one at a time: a
+ * long session's lines as one string can pass the longest string V8 makes.
+ */
+function* linesOf(lines: Buffer): Generator<{ text: string } & LineSpot> {
+  for (let at = 0; at < lines.length; ) {
+    const end = lines.indexOf(0x0a, at);
+    yield { text: lines.toString("utf8", at, end), at, bytes: end - at };
+    at = end + 1;
+  }
+}
+
+/** Each line of `lines` that parses; `lines` begin at byte `from` of the file. */
+function* parsedLinesOf(lines: Buffer, from: number): Generator<TakenLine> {
+  for (const { text, at, bytes } of linesOf(lines)) {
+    const entry = parseLine(text);
+    if (entry) yield { entry, line: { at: from + at, bytes } };
   }
 }
 
@@ -920,12 +988,12 @@ export function claudeCallsBetween(
   from: number,
   to: number,
 ): { bytes: number; calls: string[]; results: string[] } {
-  const { text, bytes } = wholeLinesBetween(path, from, to);
+  const lines = wholeLinesBetween(path, from, to);
   const calls: string[] = [];
   const results: string[] = [];
-  for (const line of text.split("\n")) {
-    if (!CLAUDE_CALL_LINE.test(line)) continue;
-    const entry = parseLine(line);
+  for (const { text } of linesOf(lines)) {
+    if (!CLAUDE_CALL_LINE.test(text)) continue;
+    const entry = parseLine(text);
     if (entry?.type !== "assistant" && entry?.type !== "user") continue;
     const content = (entry.message as JsonRecord | undefined)?.content;
     if (!Array.isArray(content)) continue;
@@ -937,7 +1005,7 @@ export function claudeCallsBetween(
         results.push(typed.tool_use_id);
     }
   }
-  return { bytes, calls, results };
+  return { bytes: lines.length, calls, results };
 }
 
 /** A message's counters, not a turn total: later content blocks may finish its usage. */

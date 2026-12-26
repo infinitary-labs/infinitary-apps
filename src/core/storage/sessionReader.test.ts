@@ -1,10 +1,12 @@
-import { writeFileSync } from "node:fs";
+import { appendFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it } from "vitest";
+import { encodePng } from "../../../tests/e2e/pictureFixtures";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import {
   readSession,
+  SessionFollower,
   sessionDialect,
   sessionDialectAt,
   sessionEntriesBetween,
@@ -670,5 +672,125 @@ describe("a session's lines between two moments", () => {
         ]),
       ],
     ]);
+  });
+});
+
+/**
+ * #2261: the app ran out of memory over long conversations. A task's session
+ * is mostly the pictures its tools answered with, and its follower outlives
+ * the read, so the pictures stay in the file.
+ */
+describe("the pictures of a followed session", () => {
+  const png = (shade: number) =>
+    encodePng(24, 16, (x, y) => [shade, x * 10, y * 15]).toString("base64");
+  const first = png(40);
+  const second = png(200);
+  const claudePicture = (data: string) => ({
+    type: "image",
+    source: { type: "base64", media_type: "image/png", data },
+  });
+  const piPicture = (data: string) => ({ type: "image", data, mimeType: "image/png" });
+  // Letters of two bytes come before each picture, so a place counted in letters misses its line.
+  const sessions = {
+    claude: {
+      start: [
+        claude({ type: "user", uuid: "u1", message: { role: "user", content: "Regarde le café" } }),
+      ],
+      rest: [
+        claude({
+          type: "user",
+          uuid: "r1",
+          message: {
+            role: "user",
+            content: [
+              {
+                type: "tool_result",
+                tool_use_id: "c1",
+                content: [{ type: "text", text: "Écran clair" }, claudePicture(first)],
+              },
+              {
+                type: "tool_result",
+                tool_use_id: "c2",
+                content: [{ type: "text", text: "Écran sombre" }, claudePicture(second)],
+              },
+            ],
+          },
+        }),
+      ],
+      ids: ["r1:0", "r1:1"],
+    },
+    pi: {
+      start: [
+        { type: "session", id: "pi-1" },
+        { type: "message", id: "u1", message: { role: "user", content: "Regarde le café" } },
+      ],
+      rest: [
+        {
+          type: "message",
+          id: "e1",
+          message: {
+            role: "toolResult",
+            toolCallId: "c1",
+            content: [{ type: "text", text: "Écran clair" }, piPicture(first)],
+          },
+        },
+        {
+          type: "message",
+          id: "e2",
+          message: {
+            role: "toolResult",
+            toolCallId: "c2",
+            content: [{ type: "text", text: "Écran sombre" }, piPicture(second)],
+          },
+        },
+      ],
+      ids: ["e1", "e2"],
+    },
+  };
+
+  /** Less than one picture's line, so a read ahead widens its slice to reach the line's end. */
+  const SLICE = 64;
+
+  async function followed(dialect: keyof typeof sessions, by: "read" | "read ahead") {
+    const { start, rest, ids } = sessions[dialect];
+    const path = join(scratchDir("infinitary-session-pictures-"), "session.jsonl");
+    writeFileSync(path, jsonl(start));
+    const follower = new SessionFollower(path);
+    if (by === "read ahead") await follower.readAhead(SLICE);
+    follower.read();
+    appendFileSync(path, jsonl(rest));
+    if (by === "read ahead") await follower.readAhead(SLICE);
+    const { entries } = follower.read();
+    const results = ids.map((id) => entries.find((entry) => entry.id === id) as Line);
+    return { path, follower, entries, results };
+  }
+
+  it.each([
+    ["claude", "read"],
+    ["claude", "read ahead"],
+    ["pi", "read"],
+    ["pi", "read ahead"],
+  ] as const)(
+    "leaves them in a %s session's file on a %s, and reads each back by its entry",
+    async (dialect, by) => {
+      const { follower, entries, results } = await followed(dialect, by);
+      const held = JSON.stringify(entries);
+      expect(held).toContain("Écran sombre");
+      expect(held).not.toContain(first);
+      expect(held).not.toContain(second);
+      expect(results.map((entry) => follower.picture(entry, 1))).toEqual([
+        { mimeType: "image/png", data: first },
+        { mimeType: "image/png", data: second },
+      ]);
+      expect(follower.picture(results[0] as Line, 0)).toBeNull();
+    },
+  );
+
+  it("answers none for an entry whose file was written again without it", async () => {
+    const { path, follower, results } = await followed("claude", "read");
+    const { start, rest } = sessions.claude;
+    // The same bytes in the same places, under another entry's id.
+    writeFileSync(path, jsonl([...start, ...rest]).replace('"uuid":"r1"', '"uuid":"r9"'));
+    expect(follower.picture(results[1] as Line, 1)).toBeNull();
   });
 });

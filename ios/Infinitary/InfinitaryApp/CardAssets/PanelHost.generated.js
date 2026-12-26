@@ -6571,7 +6571,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crew-slots-reset": true,
     "model-pins": true,
     "decision-model": true,
-    "live-voice-style": true,
     "refresh-usage": true,
     "account-rename": true,
     "account-pause": true,
@@ -11083,77 +11082,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This profile does not offer Short.`;
   }
-  function accountsCustomApiCacheRefused() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `رفض الخادم علامات الذاكرة المؤقتة التي يرسلها «قصير»، وردّ من دونها.`;
-      case "cs":
-        return `Server odmítl značky mezipaměti, které posílá volba „Krátké“, a odpověděl bez nich.`;
-      case "de":
-        return `Der Server hat die Cache-Markierungen abgelehnt, die „Kurz“ sendet, und ohne sie geantwortet.`;
-      case "es":
-        return `El servidor rechazó las marcas de caché que envía «Corta» y respondió sin ellas.`;
-      case "fr":
-        return `Le serveur a refusé les repères de cache qu’envoie « Courte », et a répondu sans eux.`;
-      case "ja":
-        return `サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。`;
-      case "ko":
-        return `서버가 ‘짧게’가 보내는 캐시 표시를 거부했고, 그 표시 없이는 응답했어요.`;
-      case "pl":
-        return `Serwer odrzucił oznaczenia pamięci podręcznej, które wysyła „Krótkie”, i odpowiedział bez nich.`;
-      case "pt-BR":
-        return `O servidor recusou as marcas de cache que “Curta” envia e respondeu sem elas.`;
-      case "ru":
-        return `Сервер отклонил отметки кеша, которые отправляет вариант «Короткое», и ответил без них.`;
-      case "vi":
-        return `Máy chủ đã từ chối các dấu bộ nhớ đệm mà Ngắn gửi, và đã phản hồi khi không có chúng.`;
-      case "zh-Hans":
-        return `服务器拒绝了“短”发送的缓存标记，去掉这些标记后则有回复。`;
-      case "zh-Hant":
-        return `伺服器拒絕了「短」傳送的快取標記，去掉這些標記後則有回覆。`;
-      case "en-XA":
-        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð ţĥé çáçĥé ɱáŕķš Šĥöŕţ šéñðš, áñð áñšŵéŕéð ŵîţĥöûţ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The server refused the cache marks Short sends, and answered without them.‬`;
-    }
-    return `The server refused the cache marks Short sends, and answered without them.`;
-  }
-  function accountsCustomApiCacheRefusedSaid(input2) {
-    const reason = input2.reason;
-    switch (currentLanguage()) {
-      case "ar":
-        return `رفض الخادم علامات الذاكرة المؤقتة التي يرسلها «قصير»، وردّ من دونها. قال: «${reason}»`;
-      case "cs":
-        return `Server odmítl značky mezipaměti, které posílá volba „Krátké“, a odpověděl bez nich. Uvedl: „${reason}“`;
-      case "de":
-        return `Der Server hat die Cache-Markierungen abgelehnt, die „Kurz“ sendet, und ohne sie geantwortet. Er sagt: „${reason}“`;
-      case "es":
-        return `El servidor rechazó las marcas de caché que envía «Corta» y respondió sin ellas. Dijo: «${reason}»`;
-      case "fr":
-        return `Le serveur a refusé les repères de cache qu’envoie « Courte », et a répondu sans eux. Il a répondu : « ${reason} »`;
-      case "ja":
-        return `サーバーは「短」が送るキャッシュ用の印を拒否し、その印なしでは応答しました。理由:「${reason}」`;
-      case "ko":
-        return `서버가 ‘짧게’가 보내는 캐시 표시를 거부했고, 그 표시 없이는 응답했어요. 서버의 답: "${reason}"`;
-      case "pl":
-        return `Serwer odrzucił oznaczenia pamięci podręcznej, które wysyła „Krótkie”, i odpowiedział bez nich. Jego odpowiedź: „${reason}”`;
-      case "pt-BR":
-        return `O servidor recusou as marcas de cache que “Curta” envia e respondeu sem elas. Ele disse: “${reason}”`;
-      case "ru":
-        return `Сервер отклонил отметки кеша, которые отправляет вариант «Короткое», и ответил без них. Ответ сервера: «${reason}»`;
-      case "vi":
-        return `Máy chủ đã từ chối các dấu bộ nhớ đệm mà Ngắn gửi, và đã phản hồi khi không có chúng. Phản hồi: “${reason}”`;
-      case "zh-Hans":
-        return `服务器拒绝了“短”发送的缓存标记，去掉这些标记后则有回复。它的回复：“${reason}”`;
-      case "zh-Hant":
-        return `伺服器拒絕了「短」傳送的快取標記，去掉這些標記後則有回覆。它的回覆：「${reason}」`;
-      case "en-XA":
-        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð ţĥé çáçĥé ɱáŕķš Šĥöŕţ šéñðš, áñð áñšŵéŕéð ŵîţĥöûţ ţĥéɱ. Îţ šáîð: “${reason}” ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The server refused the cache marks Short sends, and answered without them. It said: “‬${reason}‮”‬`;
-    }
-    return `The server refused the cache marks Short sends, and answered without them. It said: “${reason}”`;
-  }
   function accountsCustomApiCacheShort() {
     switch (currentLanguage()) {
       case "ar":
@@ -11188,76 +11116,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Short‬`;
     }
     return `Short`;
-  }
-  function accountsCustomApiCacheShortMarks() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يضع «قصير» علامات على الطلبات لحفظها في الذاكرة المؤقتة، وهو ما يحتاجه Claude خلف بوابة. ويفحص الحفظ قبول الخادم لهذه العلامات. ويحتاج «طويل» إلى ملف يدعم ذاكرة مؤقتة لمدة ساعة.`;
-      case "cs":
-        return `Volba „Krátké“ označí požadavky k uložení do mezipaměti, což Claude za bránou potřebuje. Uložení ověří, že server značky přijímá. Volba „Dlouhé“ vyžaduje profil s hodinovou mezipamětí.`;
-      case "de":
-        return `„Kurz“ markiert Anfragen zum Zwischenspeichern, was Claude hinter einem Gateway braucht. Speichern prüft, ob der Server die Markierungen annimmt. „Lang“ braucht ein Profil mit einem Cache von einer Stunde.`;
-      case "es":
-        return `«Corta» marca las solicitudes para guardarlas en caché, algo que Claude necesita detrás de una puerta de enlace. Guardar comprueba que el servidor acepta las marcas. «Larga» necesita un perfil con caché de una hora.`;
-      case "fr":
-        return `« Courte » pose des repères de cache sur les requêtes, ce dont Claude a besoin derrière une passerelle. Enregistrer vérifie que le serveur accepte ces repères. « Longue » demande un profil avec un cache d’une heure.`;
-      case "ja":
-        return `「短」はプロンプトにキャッシュ用の印を付けます。ゲートウェイの先にある Claude のキャッシュにはこの印が必要です。「保存」で、サーバーがこの印を受け付けるかどうかをチェックします。「長」には、1時間キャッシュするプロファイルが必要です。`;
-      case "ko":
-        return `‘짧게’는 프롬프트에 캐시 표시를 붙여요. 게이트웨이 뒤에 있는 Claude가 캐시하려면 이 표시가 필요해요. 저장하면 서버가 표시를 받아들이는지 확인해요. ‘길게’를 쓰려면 1시간 캐시를 지원하는 프로필이 필요해요.`;
-      case "pl":
-        return `„Krótkie” oznacza zapytania do zapisania w pamięci podręcznej, czego potrzebuje Claude za bramą. „Zapisz” sprawdza, czy serwer przyjmuje te oznaczenia. „Długie” wymaga profilu z godzinną pamięcią podręczną.`;
-      case "pt-BR":
-        return `“Curta” marca as solicitações para o cache, o que o Claude precisa atrás de um gateway. Salvar verifica se o servidor aceita as marcas. “Longa” precisa de um perfil com cache de uma hora.`;
-      case "ru":
-        return `Вариант «Короткое» помечает запросы для кеширования: это нужно Claude за шлюзом. «Сохранить» проверяет, что сервер принимает эти отметки. Для варианта «Долгое» нужен профиль с кешем на один час.`;
-      case "vi":
-        return `Ngắn đánh dấu lời nhắc để lưu vào bộ nhớ đệm, điều mà Claude phía sau một cổng cần. Nhấn Lưu sẽ kiểm tra xem máy chủ có chấp nhận các dấu này không. Dài cần một cấu hình có bộ nhớ đệm một giờ.`;
-      case "zh-Hans":
-        return `“短”会给提示词加上缓存标记，网关后面的 Claude 需要这些标记才会缓存。“保存”会检查服务器是否接受这些标记。“长”需要一个支持一小时缓存的推理配置。`;
-      case "zh-Hant":
-        return `「短」會為提示詞加上快取標記，閘道後方的 Claude 需要這些標記才會快取。「儲存」會檢查伺服器是否接受這些標記。「長」需要支援一小時快取的設定檔。`;
-      case "en-XA":
-        return `[Šĥöŕţ ɱáŕķš þŕöɱþţš ƒöŕ çáçĥîñĝ, ŵĥîçĥ Çļáûðé ƀéĥîñð á ĝáţéŵáý ñééðš. Šáṽé çĥéçķš ţĥáţ ţĥé šéŕṽéŕ áççéþţš ţĥé ɱáŕķš. Ļöñĝ ñééðš á þŕöƒîļé ŵîţĥ á öñé-ĥöûŕ çáçĥé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Short marks prompts for caching, which Claude behind a gateway needs. Save checks that the server accepts the marks. Long needs a profile with a one-hour cache.‬`;
-    }
-    return `Short marks prompts for caching, which Claude behind a gateway needs. Save checks that the server accepts the marks. Long needs a profile with a one-hour cache.`;
-  }
-  function accountsCustomApiCacheUseNone() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التبديل إلى «لا شيء»`;
-      case "cs":
-        return `Nastavit na „Žádné“`;
-      case "de":
-        return `Auf „Keine“ stellen`;
-      case "es":
-        return `Cambiar a «Ninguna»`;
-      case "fr":
-        return `Passer à « Aucune »`;
-      case "ja":
-        return `「なし」にする`;
-      case "ko":
-        return `‘없음’으로 바꾸기`;
-      case "pl":
-        return `Ustaw „Brak”`;
-      case "pt-BR":
-        return `Mudar para “Nenhuma”`;
-      case "ru":
-        return `Выбрать «Нет»`;
-      case "vi":
-        return `Đặt thành Không`;
-      case "zh-Hans":
-        return `改为“无”`;
-      case "zh-Hant":
-        return `改為「無」`;
-      case "en-XA":
-        return `[Šéţ ţö Ñöñé ~~~~]`;
-      case "ar-XB":
-        return `‮Set to None‬`;
-    }
-    return `Set to None`;
   }
   function accountsCustomApiCancel() {
     switch (currentLanguage()) {
@@ -31228,77 +31086,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Steps only you can do‬`;
     }
     return `Steps only you can do`;
-  }
-  function cardCarefulConfirm(input2) {
-    const handle = input2.handle;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يقول سجل Infinitary الخاص بـ @${handle} إن هذه النسخة اجتازت مراجعة متأنية بالفعل. هل تراجعها بتأنٍّ مرة أخرى على أي حال؟`;
-      case "cs":
-        return `Podle vlastního záznamu Infinitary uživatele @${handle} už tato verze prošla pečlivým posouzením. Přesto ji znovu pečlivě posoudit?`;
-      case "de":
-        return `Laut dem eigenen Infinitary-Nachweis von @${handle} hat diese Version schon ein sorgfältiges Review bestanden. Trotzdem noch einmal sorgfältig prüfen?`;
-      case "es":
-        return `El propio registro de Infinitary de @${handle} dice que esta versión ya superó una revisión cuidadosa. ¿Revisarla con cuidado otra vez de todos modos?`;
-      case "fr":
-        return `Le propre relevé Infinitary de @${handle} indique que cette version a déjà réussi une revue minutieuse. La revoir minutieusement quand même ?`;
-      case "ja":
-        return `@${handle} 自身の Infinitary の記録では、このバージョンは慎重なレビューにすでに合格しています。それでももう一度慎重にレビューしますか？`;
-      case "ko":
-        return `@${handle}님의 Infinitary 기록에 따르면 이 버전은 이미 신중한 검토를 통과했어요. 그래도 다시 신중하게 검토할까요?`;
-      case "pl":
-        return `Według własnego zapisu Infinitary od @${handle} ta wersja już przeszła staranną recenzję. Mimo to sprawdzić ją starannie jeszcze raz?`;
-      case "pt-BR":
-        return `O próprio registro do Infinitary de @${handle} diz que esta versão já passou por uma revisão cuidadosa. Revisar com cuidado de novo mesmo assim?`;
-      case "ru":
-        return `Собственная запись Infinitary от @${handle} говорит, что эта версия уже прошла тщательное ревью. Всё равно проверить её тщательно ещё раз?`;
-      case "vi":
-        return `Bản ghi Infinitary của chính @${handle} cho biết phiên bản này đã qua một đánh giá cẩn thận. Vẫn đánh giá cẩn thận lại chứ?`;
-      case "zh-Hans":
-        return `@${handle} 自己的 Infinitary 记录说这个版本已经通过了谨慎审查。仍要再谨慎审查一次吗？`;
-      case "zh-Hant":
-        return `@${handle} 自己的 Infinitary 紀錄說這個版本已經通過了謹慎審查。仍要再謹慎審查一次嗎？`;
-      case "en-XA":
-        return `[@${handle}'š öŵñ Îñƒîñîţáŕý ŕéçöŕð šáýš ţĥîš ṽéŕšîöñ áļŕéáðý þáššéð á çáŕéƒûļ ŕéṽîéŵ. Ŕéṽîéŵ îţ çáŕéƒûļļý áĝáîñ áñýŵáý? ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮@‬${handle}‮'s own Infinitary record says this version already passed a careful review. Review it carefully again anyway?‬`;
-    }
-    return `@${handle}'s own Infinitary record says this version already passed a careful review. Review it carefully again anyway?`;
-  }
-  function cardCarefulConfirmYes() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `راجع مرة أخرى`;
-      case "cs":
-        return `Posoudit znovu`;
-      case "de":
-        return `Erneut prüfen`;
-      case "es":
-        return `Revisar de nuevo`;
-      case "fr":
-        return `Revoir`;
-      case "ja":
-        return `もう一度レビュー`;
-      case "ko":
-        return `다시 검토`;
-      case "pl":
-        return `Sprawdź ponownie`;
-      case "pt-BR":
-        return `Revisar de novo`;
-      case "ru":
-        return `Проверить снова`;
-      case "vi":
-        return `Đánh giá lại`;
-      case "zh-Hans":
-        return `再次审查`;
-      case "zh-Hant":
-        return `再次審查`;
-      case "en-XA":
-        return `[Ŕéṽîéŵ áĝáîñ ~~~~]`;
-      case "ar-XB":
-        return `‮Review again‬`;
-    }
-    return `Review again`;
   }
   function cardCarriedNotes(input2) {
     const count = formatNumber(input2.count);
@@ -53651,115 +53438,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Task card‬`;
     }
     return `Task card`;
-  }
-  function cardTheirMergeRequest(input2) {
-    const handle = input2.handle;
-    switch (currentLanguage()) {
-      case "ar":
-        return `طلب الدمج من @${handle}`;
-      case "cs":
-        return `Merge request uživatele @${handle}`;
-      case "de":
-        return `Merge Request von @${handle}`;
-      case "es":
-        return `Solicitud de fusión de @${handle}`;
-      case "fr":
-        return `Demande de fusion de @${handle}`;
-      case "ja":
-        return `@${handle} のマージリクエスト`;
-      case "ko":
-        return `@${handle}의 병합 요청`;
-      case "pl":
-        return `Merge request od @${handle}`;
-      case "pt-BR":
-        return `Solicitação de mesclagem de @${handle}`;
-      case "ru":
-        return `Мерж-реквест @${handle}`;
-      case "vi":
-        return `Merge request của @${handle}`;
-      case "zh-Hans":
-        return `@${handle} 的合并请求`;
-      case "zh-Hant":
-        return `@${handle} 的 merge request`;
-      case "en-XA":
-        return `[@${handle}'š ɱéŕĝé ŕéǫûéšţ ~~~~~~]`;
-      case "ar-XB":
-        return `‮@‬${handle}‮'s merge request‬`;
-    }
-    return `@${handle}'s merge request`;
-  }
-  function cardTheirPullRequest(input2) {
-    const handle = input2.handle;
-    switch (currentLanguage()) {
-      case "ar":
-        return `طلب السحب من @${handle}`;
-      case "cs":
-        return `Pull request uživatele @${handle}`;
-      case "de":
-        return `Pull Request von @${handle}`;
-      case "es":
-        return `Solicitud de incorporación de cambios de @${handle}`;
-      case "fr":
-        return `Demande de tirage de @${handle}`;
-      case "ja":
-        return `@${handle} のプルリクエスト`;
-      case "ko":
-        return `@${handle}의 끌어오기 요청`;
-      case "pl":
-        return `Pull request od @${handle}`;
-      case "pt-BR":
-        return `Solicitação de pull de @${handle}`;
-      case "ru":
-        return `Пул-реквест @${handle}`;
-      case "vi":
-        return `Pull request của @${handle}`;
-      case "zh-Hans":
-        return `@${handle} 的拉取请求`;
-      case "zh-Hant":
-        return `@${handle} 的 pull request`;
-      case "en-XA":
-        return `[@${handle}'š þûļļ ŕéǫûéšţ ~~~~~~]`;
-      case "ar-XB":
-        return `‮@‬${handle}‮'s pull request‬`;
-    }
-    return `@${handle}'s pull request`;
-  }
-  function cardTheirRest(input2) {
-    const handle = input2.handle;
-    const host = input2.host;
-    switch (currentLanguage()) {
-      case "ar":
-        return `فتحه @${handle} على ${host}، ولم يفتحه أي من تسجيلات دخولك هناك.`;
-      case "cs":
-        return `Otevřeno uživatelem @${handle} na serveru ${host}, žádným z vašich přihlášení tam.`;
-      case "de":
-        return `@${handle} hat es auf ${host} geöffnet, keine deiner Anmeldungen dort.`;
-      case "es":
-        return `La abrió @${handle} en ${host}; ninguna de tus sesiones allí lo hizo.`;
-      case "fr":
-        return `@${handle} l'a ouverte sur ${host} ; aucune de vos connexions là-bas.`;
-      case "ja":
-        return `@${handle} が ${host} で作成しました。そこにあるあなたのサインインではありません。`;
-      case "ko":
-        return `@${handle}님이 ${host}에서 열었어요. 그곳의 내 로그인으로 연 것이 아니에요.`;
-      case "pl":
-        return `Otwarte przez @${handle} na ${host}, nie przez żadne z twoich logowań tam.`;
-      case "pt-BR":
-        return `@${handle} abriu em ${host}; nenhuma das suas contas conectadas lá abriu.`;
-      case "ru":
-        return `Открыт @${handle} на ${host}, а не одним из ваших входов там.`;
-      case "vi":
-        return `@${handle} đã mở trên ${host}, không phải tài khoản đăng nhập nào của bạn ở đó.`;
-      case "zh-Hans":
-        return `由 @${handle} 在 ${host} 上创建，不是你在那里的任何登录账号。`;
-      case "zh-Hant":
-        return `由 @${handle} 在 ${host} 上建立，不是你在那裡的任何登入帳號。`;
-      case "en-XA":
-        return `[@${handle} öþéñéð îţ öñ ${host}; ñöñé öƒ ýöûŕ šîĝñ-îñš ţĥéŕé ðîð. ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮@‬${handle}‮ opened it on ‬${host}‮; none of your sign-ins there did.‬`;
-    }
-    return `@${handle} opened it on ${host}; none of your sign-ins there did.`;
   }
   function cardThreadAddFiles() {
     switch (currentLanguage()) {
@@ -99630,272 +99308,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${line2} · The server said: ${reason}`;
   }
-  function feedServerRestarted(input2) {
-    const computer = input2.computer;
-    const minutes = formatNumber(input2.minutes);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.minutes)) {
-          case "zero":
-            return `لم يعمل أي شيء في Infinitary على ${computer} لمدة ${minutes} دقيقة، ولم ينفع إيقاظه، لذلك أُعيد تشغيله.`;
-          case "one":
-            return `لم يعمل أي شيء في Infinitary على ${computer} لمدة دقيقة واحدة، ولم ينفع إيقاظه، لذلك أُعيد تشغيله.`;
-          case "two":
-            return `لم يعمل أي شيء في Infinitary على ${computer} لمدة دقيقتين، ولم ينفع إيقاظه، لذلك أُعيد تشغيله.`;
-          case "few":
-            return `لم يعمل أي شيء في Infinitary على ${computer} لمدة ${minutes} دقائق، ولم ينفع إيقاظه، لذلك أُعيد تشغيله.`;
-          case "many":
-            return `لم يعمل أي شيء في Infinitary على ${computer} لمدة ${minutes} دقيقة، ولم ينفع إيقاظه، لذلك أُعيد تشغيله.`;
-          default:
-            return `لم يعمل أي شيء في Infinitary على ${computer} لمدة ${minutes} دقيقة، ولم ينفع إيقاظه، لذلك أُعيد تشغيله.`;
-        }
-      case "cs":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `${computer}: v Infinitary ${minutes} minutu nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.`;
-          case "few":
-            return `${computer}: v Infinitary ${minutes} minuty nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.`;
-          case "many":
-            return `${computer}: v Infinitary ${minutes} minuty nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.`;
-          default:
-            return `${computer}: v Infinitary ${minutes} minut nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.`;
-        }
-      case "de":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `Auf ${computer} lief ${minutes} Minute lang nichts in Infinitary, und Wecken half nicht. Deshalb wurde es neu gestartet.`;
-          default:
-            return `Auf ${computer} lief ${minutes} Minuten lang nichts in Infinitary, und Wecken half nicht. Deshalb wurde es neu gestartet.`;
-        }
-      case "es":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `Nada de Infinitary se ejecutó en ${computer} durante ${minutes} minuto y despertarlo no sirvió, así que se reinició.`;
-          case "many":
-            return `Nada de Infinitary se ejecutó en ${computer} durante ${minutes} minutos y despertarlo no sirvió, así que se reinició.`;
-          default:
-            return `Nada de Infinitary se ejecutó en ${computer} durante ${minutes} minutos y despertarlo no sirvió, así que se reinició.`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `Rien dans Infinitary n’a tourné sur ${computer} pendant ${minutes} minute, et le réveiller n’a rien changé. Il a donc été redémarré.`;
-          case "many":
-            return `Rien dans Infinitary n’a tourné sur ${computer} pendant ${minutes} minutes, et le réveiller n’a rien changé. Il a donc été redémarré.`;
-          default:
-            return `Rien dans Infinitary n’a tourné sur ${computer} pendant ${minutes} minutes, et le réveiller n’a rien changé. Il a donc été redémarré.`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `${computer}で、Infinitary の処理が ${minutes} 分間まったく動かず、再開もできなかったため、再起動しました。`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `${computer}에서 Infinitary가 ${minutes}분 동안 전혀 실행되지 않았고 깨워도 소용이 없어 다시 시작했어요.`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `${computer}: przez ${minutes} minutę nic w Infinitary nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.`;
-          case "few":
-            return `${computer}: przez ${minutes} minuty nic w Infinitary nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.`;
-          case "many":
-            return `${computer}: przez ${minutes} minut nic w Infinitary nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.`;
-          default:
-            return `${computer}: przez ${minutes} minuty nic w Infinitary nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `Nada do Infinitary foi executado em ${computer} por ${minutes} minuto, e despertá-lo não adiantou. Por isso ele foi reiniciado.`;
-          case "many":
-            return `Nada do Infinitary foi executado em ${computer} por ${minutes} minutos, e despertá-lo não adiantou. Por isso ele foi reiniciado.`;
-          default:
-            return `Nada do Infinitary foi executado em ${computer} por ${minutes} minutos, e despertá-lo não adiantou. Por isso ele foi reiniciado.`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `${computer}: в Infinitary ничего не выполнялось ${minutes} минуту, и возобновить работу не удалось, поэтому Infinitary перезапущен.`;
-          case "few":
-            return `${computer}: в Infinitary ничего не выполнялось ${minutes} минуты, и возобновить работу не удалось, поэтому Infinitary перезапущен.`;
-          case "many":
-            return `${computer}: в Infinitary ничего не выполнялось ${minutes} минут, и возобновить работу не удалось, поэтому Infinitary перезапущен.`;
-          default:
-            return `${computer}: в Infinitary ничего не выполнялось ${minutes} минуты, и возобновить работу не удалось, поэтому Infinitary перезапущен.`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `Infinitary hoàn toàn không chạy trên ${computer} trong ${minutes} phút, và đánh thức cũng không có tác dụng, nên đã được khởi động lại.`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `Infinitary 在${computer}上有 ${minutes} 分钟完全没有运行，唤醒也不起作用，因此已重新启动。`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `Infinitary 在${computer}上有 ${minutes} 分鐘完全沒有執行，喚醒也不起作用，因此已重新啟動。`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.minutes, "en")) {
-          case "one":
-            return `[Ñöţĥîñĝ îñ Îñƒîñîţáŕý ŕáñ öñ ${computer} ƒöŕ ${minutes} ɱîñûţé, áñð ŵáķîñĝ îţ ðîð ñöţ ĥéļþ, šö îţ ŵáš ŕéšţáŕţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-          default:
-            return `[Ñöţĥîñĝ îñ Îñƒîñîţáŕý ŕáñ öñ ${computer} ƒöŕ ${minutes} ɱîñûţéš, áñð ŵáķîñĝ îţ ðîð ñöţ ĥéļþ, šö îţ ŵáš ŕéšţáŕţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.minutes, "en")) {
-          case "one":
-            return `‮Nothing in Infinitary ran on ‬${computer}‮ for ‬${minutes}‮ minute, and waking it did not help, so it was restarted.‬`;
-          default:
-            return `‮Nothing in Infinitary ran on ‬${computer}‮ for ‬${minutes}‮ minutes, and waking it did not help, so it was restarted.‬`;
-        }
-    }
-    switch (pluralCategory(input2.minutes)) {
-      case "one":
-        return `Nothing in Infinitary ran on ${computer} for ${minutes} minute, and waking it did not help, so it was restarted.`;
-      default:
-        return `Nothing in Infinitary ran on ${computer} for ${minutes} minutes, and waking it did not help, so it was restarted.`;
-    }
-  }
-  function feedServerWoken(input2) {
-    const computer = input2.computer;
-    const minutes = formatNumber(input2.minutes);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.minutes)) {
-          case "zero":
-            return `أوقف النظام Infinitary مؤقتًا على ${computer} لمدة ${minutes} دقيقة. ثم أُيقظ وتابع من حيث توقف.`;
-          case "one":
-            return `أوقف النظام Infinitary مؤقتًا على ${computer} لمدة دقيقة واحدة. ثم أُيقظ وتابع من حيث توقف.`;
-          case "two":
-            return `أوقف النظام Infinitary مؤقتًا على ${computer} لمدة دقيقتين. ثم أُيقظ وتابع من حيث توقف.`;
-          case "few":
-            return `أوقف النظام Infinitary مؤقتًا على ${computer} لمدة ${minutes} دقائق. ثم أُيقظ وتابع من حيث توقف.`;
-          case "many":
-            return `أوقف النظام Infinitary مؤقتًا على ${computer} لمدة ${minutes} دقيقة. ثم أُيقظ وتابع من حيث توقف.`;
-          default:
-            return `أوقف النظام Infinitary مؤقتًا على ${computer} لمدة ${minutes} دقيقة. ثم أُيقظ وتابع من حيث توقف.`;
-        }
-      case "cs":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `${computer}: systém pozastavil Infinitary na ${minutes} minutu. Aplikace byla probuzena a pokračovala tam, kde přestala.`;
-          case "few":
-            return `${computer}: systém pozastavil Infinitary na ${minutes} minuty. Aplikace byla probuzena a pokračovala tam, kde přestala.`;
-          case "many":
-            return `${computer}: systém pozastavil Infinitary na ${minutes} minuty. Aplikace byla probuzena a pokračovala tam, kde přestala.`;
-          default:
-            return `${computer}: systém pozastavil Infinitary na ${minutes} minut. Aplikace byla probuzena a pokračovala tam, kde přestala.`;
-        }
-      case "de":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `Das System hat Infinitary auf ${computer} für ${minutes} Minute angehalten. Es wurde geweckt und hat dort weitergemacht, wo es stehen geblieben war.`;
-          default:
-            return `Das System hat Infinitary auf ${computer} für ${minutes} Minuten angehalten. Es wurde geweckt und hat dort weitergemacht, wo es stehen geblieben war.`;
-        }
-      case "es":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `El sistema pausó Infinitary en ${computer} durante ${minutes} minuto. Se despertó y siguió donde se había detenido.`;
-          case "many":
-            return `El sistema pausó Infinitary en ${computer} durante ${minutes} minutos. Se despertó y siguió donde se había detenido.`;
-          default:
-            return `El sistema pausó Infinitary en ${computer} durante ${minutes} minutos. Se despertó y siguió donde se había detenido.`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `Le système a mis Infinitary en pause sur ${computer} pendant ${minutes} minute. Il a été réveillé et a repris là où il s’était arrêté.`;
-          case "many":
-            return `Le système a mis Infinitary en pause sur ${computer} pendant ${minutes} minutes. Il a été réveillé et a repris là où il s’était arrêté.`;
-          default:
-            return `Le système a mis Infinitary en pause sur ${computer} pendant ${minutes} minutes. Il a été réveillé et a repris là où il s’était arrêté.`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `${computer}で、システムが Infinitary を ${minutes} 分間一時停止していました。再開させ、止まったところから続いています。`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `${computer}에서 시스템이 Infinitary를 ${minutes}분 동안 멈춰 두었어요. 다시 깨워서 멈춘 곳부터 이어 가고 있어요.`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `${computer}: system wstrzymał Infinitary na ${minutes} minutę. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.`;
-          case "few":
-            return `${computer}: system wstrzymał Infinitary na ${minutes} minuty. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.`;
-          case "many":
-            return `${computer}: system wstrzymał Infinitary na ${minutes} minut. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.`;
-          default:
-            return `${computer}: system wstrzymał Infinitary na ${minutes} minuty. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `O sistema pausou o Infinitary em ${computer} por ${minutes} minuto. Ele foi despertado e continuou de onde parou.`;
-          case "many":
-            return `O sistema pausou o Infinitary em ${computer} por ${minutes} minutos. Ele foi despertado e continuou de onde parou.`;
-          default:
-            return `O sistema pausou o Infinitary em ${computer} por ${minutes} minutos. Ele foi despertado e continuou de onde parou.`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.minutes)) {
-          case "one":
-            return `${computer}: система приостановила Infinitary на ${minutes} минуту. Работа возобновлена с того места, где остановилась.`;
-          case "few":
-            return `${computer}: система приостановила Infinitary на ${minutes} минуты. Работа возобновлена с того места, где остановилась.`;
-          case "many":
-            return `${computer}: система приостановила Infinitary на ${minutes} минут. Работа возобновлена с того места, где остановилась.`;
-          default:
-            return `${computer}: система приостановила Infinitary на ${minutes} минуты. Работа возобновлена с того места, где остановилась.`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `Hệ thống đã tạm dừng Infinitary trên ${computer} trong ${minutes} phút. Infinitary đã được đánh thức và tiếp tục từ chỗ đã dừng.`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `系统在${computer}上把 Infinitary 暂停了 ${minutes} 分钟。它已被唤醒，并从停下的地方继续。`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.minutes)) {
-          default:
-            return `系統在${computer}上把 Infinitary 暫停了 ${minutes} 分鐘。它已被喚醒，並從停下的地方繼續。`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.minutes, "en")) {
-          case "one":
-            return `[Ţĥé šýšţéɱ þáûšéð Îñƒîñîţáŕý öñ ${computer} ƒöŕ ${minutes} ɱîñûţé. Îţ ŵáš ŵöķéñ áñð çáŕŕîéð öñ ŵĥéŕé îţ šţöþþéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-          default:
-            return `[Ţĥé šýšţéɱ þáûšéð Îñƒîñîţáŕý öñ ${computer} ƒöŕ ${minutes} ɱîñûţéš. Îţ ŵáš ŵöķéñ áñð çáŕŕîéð öñ ŵĥéŕé îţ šţöþþéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.minutes, "en")) {
-          case "one":
-            return `‮The system paused Infinitary on ‬${computer}‮ for ‬${minutes}‮ minute. It was woken and carried on where it stopped.‬`;
-          default:
-            return `‮The system paused Infinitary on ‬${computer}‮ for ‬${minutes}‮ minutes. It was woken and carried on where it stopped.‬`;
-        }
-    }
-    switch (pluralCategory(input2.minutes)) {
-      case "one":
-        return `The system paused Infinitary on ${computer} for ${minutes} minute. It was woken and carried on where it stopped.`;
-      default:
-        return `The system paused Infinitary on ${computer} for ${minutes} minutes. It was woken and carried on where it stopped.`;
-    }
-  }
   function feedSignedOff() {
     switch (currentLanguage()) {
       case "ar":
@@ -125665,41 +125077,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Language`;
   }
-  function panelChangeLiveVoiceStyle() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `كيف يبدو الصوت في المكالمات`;
-      case "cs":
-        return `Jak zní hovory`;
-      case "de":
-        return `Wie Anrufe klingen`;
-      case "es":
-        return `Cómo suenan las llamadas`;
-      case "fr":
-        return `Le son de la voix pendant les appels`;
-      case "ja":
-        return `通話の声と話し方`;
-      case "ko":
-        return `통화가 들리는 방식`;
-      case "pl":
-        return `Jak brzmią połączenia`;
-      case "pt-BR":
-        return `Como as ligações soam`;
-      case "ru":
-        return `Как звучат звонки`;
-      case "vi":
-        return `Âm sắc giọng nói trong cuộc gọi`;
-      case "zh-Hans":
-        return `通话的声音效果`;
-      case "zh-Hant":
-        return `通話的聲音效果`;
-      case "en-XA":
-        return `[Ĥöŵ çáļļš šöûñð ~~~~~]`;
-      case "ar-XB":
-        return `‮How calls sound‬`;
-    }
-    return `How calls sound`;
-  }
   function panelChangeModelPins() {
     switch (currentLanguage()) {
       case "ar":
@@ -138390,176 +137767,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} tasks in ${project} now build locally, without a pull request.`;
     }
   }
-  function projectsFolderCopyStranded(input2) {
-    const copy = input2.copy;
-    const folder = input2.folder;
-    switch (currentLanguage()) {
-      case "ar":
-        return `نسخة العمل في ${copy} تابعة لمجلد مشروع لم يعد في ${folder}، لذلك تُركت كما هي. إذا نُقل المجلد، فأدخل موقعه الجديد في الإعدادات ← المشاريع.`;
-      case "cs":
-        return `Pracovní kopie ${copy} patří ke složce projektu, která už není na místě ${folder}, takže zůstala beze změny. Pokud se složka přesunula, zadejte její nové umístění v Nastavení → Projekty.`;
-      case "de":
-        return `Die Arbeitskopie unter ${copy} gehört zu einem Projektordner, der nicht mehr unter ${folder} liegt, daher blieb sie, wie sie ist. Wenn der Ordner verschoben wurde, gib seinen neuen Ort unter Einstellungen → Projekte ein.`;
-      case "es":
-        return `La copia de trabajo en ${copy} pertenece a una carpeta de proyecto que ya no está en ${folder}, así que se dejó como está. Si la carpeta se movió, escribe su nueva ubicación en Configuración → Proyectos.`;
-      case "fr":
-        return `La copie de travail dans ${copy} appartient à un dossier de projet qui n’est plus dans ${folder}, elle a donc été laissée telle quelle. Si le dossier a été déplacé, saisissez son nouvel emplacement dans Réglages → Projets.`;
-      case "ja":
-        return `${copy} の作業コピーが属するプロジェクトのフォルダが ${folder} にないため、そのまま残しました。フォルダを移動した場合は、「設定 → プロジェクト」で新しい場所を入力してください。`;
-      case "ko":
-        return `${copy}에 있는 작업 사본의 프로젝트 폴더가 더 이상 ${folder}에 없어서 그대로 두었어요. 폴더를 옮겼다면 설정 → 프로젝트에서 새 위치를 입력하세요.`;
-      case "pl":
-        return `Kopia robocza ${copy} należy do folderu projektu, którego nie ma już pod ścieżką ${folder}, więc pozostała bez zmian. Jeśli folder został przeniesiony, podaj jego nowe położenie w Ustawienia → Projekty.`;
-      case "pt-BR":
-        return `A cópia de trabalho em ${copy} pertence a uma pasta de projeto que não está mais em ${folder}, então ficou como está. Se a pasta foi movida, informe o novo local em Configurações → Projetos.`;
-      case "ru":
-        return `Рабочая копия ${copy} принадлежит папке проекта, которой больше нет по пути ${folder}, поэтому она оставлена как есть. Если папку переместили, укажите её новое расположение в разделе «Настройки → Проекты».`;
-      case "vi":
-        return `Bản sao làm việc tại ${copy} thuộc về một thư mục dự án không còn ở ${folder}, nên được giữ nguyên. Nếu thư mục đã được di chuyển, hãy nhập vị trí mới trong Cài đặt → Dự án.`;
-      case "zh-Hans":
-        return `${copy} 处的工作副本属于一个已不在 ${folder} 的项目文件夹，因此保持原样。如果文件夹已移动，请在“设置 → 项目”中输入它的新位置。`;
-      case "zh-Hant":
-        return `${copy} 的工作副本屬於一個已不在 ${folder} 的專案資料夾，因此保持原樣。如果資料夾已移動，請在「設定 → 專案」輸入它的新位置。`;
-      case "en-XA":
-        return `[Ţĥé ŵöŕķîñĝ çöþý áţ ${copy} ƀéļöñĝš ţö á þŕöĵéçţ ƒöļðéŕ ţĥáţ îš ñö ļöñĝéŕ áţ ${folder}, šö îţ ŵáš ļéƒţ áš îţ îš. Îƒ ţĥé ƒöļðéŕ ɱöṽéð, éñţéŕ îţš ñéŵ ļöçáţîöñ îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The working copy at ‬${copy}‮ belongs to a project folder that is no longer at ‬${folder}‮, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.‬`;
-    }
-    return `The working copy at ${copy} belongs to a project folder that is no longer at ${folder}, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.`;
-  }
-  function projectsFolderFollowed(input2) {
-    const count = formatNumber(input2.count);
-    const project = input2.project;
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
-          case "one":
-            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
-          case "two":
-            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
-          case "few":
-            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهام مفتوحة.`;
-          case "many":
-            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
-          default:
-            return `يستخدم ${project} الآن مجلده المنقول. انتقلت معه ${count} مهمة مفتوحة.`;
-        }
-      case "cs":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Projekt ${project} teď používá přesunutou složku. Přešel s ní ${count} otevřený úkol.`;
-          case "few":
-            return `Projekt ${project} teď používá přesunutou složku. Přešly s ní ${count} otevřené úkoly.`;
-          case "many":
-            return `Projekt ${project} teď používá přesunutou složku. Přešlo s ní ${count} otevřeného úkolu.`;
-          default:
-            return `Projekt ${project} teď používá přesunutou složku. Přešlo s ní ${count} otevřených úkolů.`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} nutzt jetzt den verschobenen Ordner. ${count} offene Aufgabe ist mitgekommen.`;
-          default:
-            return `${project} nutzt jetzt den verschobenen Ordner. ${count} offene Aufgaben sind mitgekommen.`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} ya usa su carpeta movida. ${count} tarea abierta vino con ella.`;
-          case "many":
-            return `${project} ya usa su carpeta movida. ${count} de tareas abiertas vinieron con ella.`;
-          default:
-            return `${project} ya usa su carpeta movida. ${count} tareas abiertas vinieron con ella.`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} utilise désormais son dossier déplacé. ${count} tâche ouverte l’a suivi.`;
-          case "many":
-            return `${project} utilise désormais son dossier déplacé. ${count} de tâches ouvertes l’ont suivi.`;
-          default:
-            return `${project} utilise désormais son dossier déplacé. ${count} tâches ouvertes l’ont suivi.`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project} は移動先のフォルダを使うようになりました。未完了のタスク${count}件も一緒に移りました。`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project}은(는) 이제 옮긴 폴더를 사용해요. 열린 작업 ${count}개도 함께 옮겨졌어요.`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszło ${count} otwarte zadanie.`;
-          case "few":
-            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszły ${count} otwarte zadania.`;
-          case "many":
-            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszło ${count} otwartych zadań.`;
-          default:
-            return `Projekt ${project} korzysta teraz z przeniesionego folderu. Razem z nim przeszło ${count} otwartego zadania.`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${project} agora usa a pasta movida. ${count} tarefa aberta foi junto.`;
-          case "many":
-            return `${project} agora usa a pasta movida. ${count} tarefas abertas foram junto.`;
-          default:
-            return `${project} agora usa a pasta movida. ${count} tarefas abertas foram junto.`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешла ${count} открытая задача.`;
-          case "few":
-            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешли ${count} открытые задачи.`;
-          case "many":
-            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешли ${count} открытых задач.`;
-          default:
-            return `Проект ${project} теперь использует перемещённую папку. Вместе с ней перешло ${count} открытой задачи.`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project} hiện dùng thư mục đã di chuyển. ${count} tác vụ đang mở đi cùng.`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project} 现在使用移动后的文件夹。${count} 项未完成的任务随之转移。`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${project} 現在使用移動後的資料夾。${count} 項未完成的任務隨之轉移。`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${project} ñöŵ ûšéš îţš ɱöṽéð ƒöļðéŕ. ${count} öþéñ ţášķ çáɱé ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~]`;
-          default:
-            return `[${project} ñöŵ ûšéš îţš ɱöṽéð ƒöļðéŕ. ${count} öþéñ ţášķš çáɱé ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${project}‮ now uses its moved folder. ‬${count}‮ open task came with it.‬`;
-          default:
-            return `${project}‮ now uses its moved folder. ‬${count}‮ open tasks came with it.‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${project} now uses its moved folder. ${count} open task came with it.`;
-      default:
-        return `${project} now uses its moved folder. ${count} open tasks came with it.`;
-    }
-  }
   function projectsFolderHoldsSignIns(input2) {
     const path = input2.path;
     switch (currentLanguage()) {
@@ -138631,77 +137838,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${path}‮ is a file, not a folder: name the project's folder.‬`;
     }
     return `${path} is a file, not a folder: name the project's folder.`;
-  }
-  function projectsFolderLacksWork(input2) {
-    const tasks = input2.tasks;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يحتوي هذا المجلد على عمل ${tasks}، لذلك لم يتغير شيء. اختر المجلد الذي نُقل، لا نسخة أخرى من المشروع.`;
-      case "cs":
-        return `Tato složka neobsahuje práci z úkolů: ${tasks}, takže se nic nezměnilo. Vyberte složku, která se přesunula, ne jinou kopii projektu.`;
-      case "de":
-        return `Dieser Ordner enthält die Arbeit von ${tasks} nicht, daher wurde nichts geändert. Wähle den verschobenen Ordner, nicht eine andere Kopie des Projekts.`;
-      case "es":
-        return `Esta carpeta no contiene el trabajo de ${tasks}, así que nada cambió. Elige la carpeta que se movió, no otra copia del proyecto.`;
-      case "fr":
-        return `Ce dossier ne contient pas le travail de ${tasks}, donc rien n’a changé. Choisissez le dossier qui a été déplacé, pas une autre copie du projet.`;
-      case "ja":
-        return `このフォルダには ${tasks} の作業が入っていないため、何も変更していません。プロジェクトの別のコピーではなく、移動したフォルダを選んでください。`;
-      case "ko":
-        return `이 폴더에는 ${tasks}의 작업 내용이 없어서 아무것도 바꾸지 않았어요. 프로젝트의 다른 사본이 아니라 옮긴 폴더를 선택하세요.`;
-      case "pl":
-        return `Ten folder nie zawiera pracy z zadań: ${tasks}, więc nic się nie zmieniło. Wybierz folder, który został przeniesiony, a nie inną kopię projektu.`;
-      case "pt-BR":
-        return `Esta pasta não contém o trabalho de ${tasks}, então nada mudou. Escolha a pasta que foi movida, não outra cópia do projeto.`;
-      case "ru":
-        return `В этой папке нет работы по задачам: ${tasks}, поэтому ничего не изменилось. Выберите папку, которую переместили, а не другую копию проекта.`;
-      case "vi":
-        return `Thư mục này không chứa công việc của ${tasks}, nên không có gì thay đổi. Hãy chọn thư mục đã được di chuyển, không phải một bản sao khác của dự án.`;
-      case "zh-Hans":
-        return `此文件夹不包含 ${tasks} 的工作，因此没有任何更改。请选择移动后的那个文件夹，而不是项目的另一份副本。`;
-      case "zh-Hant":
-        return `這個資料夾不含 ${tasks} 的工作，因此沒有任何變更。請選擇移動後的那個資料夾，而不是專案的另一份副本。`;
-      case "en-XA":
-        return `[Ţĥîš ƒöļðéŕ ðöéš ñöţ ĥöļð ţĥé ŵöŕķ öƒ ${tasks}, šö ñöţĥîñĝ çĥáñĝéð. Çĥööšé ţĥé ƒöļðéŕ ţĥáţ ɱöṽéð, ñöţ áñöţĥéŕ çöþý öƒ ţĥé þŕöĵéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮This folder does not hold the work of ‬${tasks}‮, so nothing changed. Choose the folder that moved, not another copy of the project.‬`;
-    }
-    return `This folder does not hold the work of ${tasks}, so nothing changed. Choose the folder that moved, not another copy of the project.`;
-  }
-  function projectsFolderMoveFirst() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `انقل مجلد المشروع أولًا؛ تغيير مجلده هنا لا ينقل الملفات أبدًا.`;
-      case "cs":
-        return `Nejdřív přesuňte složku projektu; změna složky tady nikdy nepřesouvá soubory.`;
-      case "de":
-        return `Verschieb zuerst den Ordner des Projekts; hier den Ordner zu ändern verschiebt nie Dateien.`;
-      case "es":
-        return `Primero mueve la carpeta del proyecto; cambiar su carpeta aquí nunca mueve archivos.`;
-      case "fr":
-        return `Déplacez d’abord le dossier du projet ; changer son dossier ici ne déplace jamais de fichiers.`;
-      case "ja":
-        return `先にプロジェクトのフォルダを移動してください。フォルダの設定を変えてもファイルは移動しません。`;
-      case "ko":
-        return `먼저 프로젝트 폴더를 옮기세요. 폴더 설정을 바꿔도 파일은 옮겨지지 않아요.`;
-      case "pl":
-        return `Najpierw przenieś folder projektu; zmiana folderu tutaj nigdy nie przenosi plików.`;
-      case "pt-BR":
-        return `Mova a pasta do projeto primeiro; mudar a pasta aqui nunca move arquivos.`;
-      case "ru":
-        return `Сначала переместите папку проекта: изменение папки здесь никогда не перемещает файлы.`;
-      case "vi":
-        return `Hãy di chuyển thư mục của dự án trước; đổi thư mục ở đây không bao giờ di chuyển tệp.`;
-      case "zh-Hans":
-        return `请先移动项目的文件夹；更改它的文件夹从不移动文件。`;
-      case "zh-Hant":
-        return `請先移動專案的資料夾；變更它的資料夾從不移動檔案。`;
-      case "en-XA":
-        return `[Ṁöṽé ţĥé þŕöĵéçţ'š ƒöļðéŕ ƒîŕšţ; çĥáñĝîñĝ îţš ƒöļðéŕ ñéṽéŕ ɱöṽéš ƒîļéš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Move the project's folder first; changing its folder never moves files.‬`;
-    }
-    return `Move the project's folder first; changing its folder never moves files.`;
   }
   function projectsFolderNotBundled(input2) {
     const path = input2.path;
@@ -156695,43 +155831,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${lead}‮. Using Standard on the same model and account because ‬${reason}‮. Provider confirmed ‬${confirmed}‮.‬`;
     }
     return `${lead}. Using Standard on the same model and account because ${reason}. Provider confirmed ${confirmed}.`;
-  }
-  function recordNoteCrewSpeedUnnamed(input2) {
-    const lead = input2.lead;
-    const provider = input2.provider;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${lead} وأُرسلت. لا يذكر ${provider} السرعة التي استخدمها.`;
-      case "cs":
-        return `${lead} a odesláno. ${provider} neuvádí, jakou rychlost použil.`;
-      case "de":
-        return `${lead} und gesendet. ${provider} gibt nicht an, welches Tempo verwendet wurde.`;
-      case "es":
-        return `${lead} y se envió. ${provider} no indica qué velocidad usó.`;
-      case "fr":
-        return `${lead} et envoyée. ${provider} n’indique pas la vitesse utilisée.`;
-      case "ja":
-        return `${lead}して送信しました。${provider} は実際に使った速度を示しません。`;
-      case "ko":
-        return `${lead}, 전송함. ${provider}는 실제로 쓴 속도를 알려주지 않아요.`;
-      case "pl":
-        return `${lead} i wysłano. ${provider} nie podaje, jakiej szybkości użyto.`;
-      case "pt-BR":
-        return `${lead} e enviada. O ${provider} não informa qual velocidade usou.`;
-      case "ru":
-        return `${lead}, запрос отправлен. ${provider} не сообщает, какая скорость использовалась.`;
-      case "vi":
-        return `${lead} và đã gửi. ${provider} không cho biết đã dùng tốc độ nào.`;
-      case "zh-Hans":
-        return `${lead}并已发送。${provider} 不会说明实际使用的速度。`;
-      case "zh-Hant":
-        return `${lead}並已送出。${provider} 不會說明實際使用的速度。`;
-      case "en-XA":
-        return `[${lead} áñð šéñţ. ${provider} ðöéš ñöţ šáý ŵĥîçĥ šþééð îţ ûšéð. ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${lead}‮ and sent. ‬${provider}‮ does not say which speed it used.‬`;
-    }
-    return `${lead} and sent. ${provider} does not say which speed it used.`;
   }
   function recordNoteCrewStartedAsIs(input2) {
     const why = input2.why;
@@ -186702,821 +185801,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Each Allow from ‬${device}‮ needs Windows Hello, Face ID, Touch ID, a passcode or a password for that one use. Approving a use does not send it the secret. Your saved decisions still apply.‬`;
     }
     return `Each Allow from ${device} needs Windows Hello, Face ID, Touch ID, a passcode or a password for that one use. Approving a use does not send it the secret. Your saved decisions still apply.`;
-  }
-  function secretsGiveAdded() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يُضاف بهذه الضغطة`;
-      case "cs":
-        return `přidá se tímto stisknutím`;
-      case "de":
-        return `wird mit diesem Klick hinzugefügt`;
-      case "es":
-        return `se añade con esta pulsación`;
-      case "fr":
-        return `ajoutée par ce clic`;
-      case "ja":
-        return `この操作で追加`;
-      case "ko":
-        return `이번에 누르면 추가됨`;
-      case "pl":
-        return `zostanie dodane tym naciśnięciem`;
-      case "pt-BR":
-        return `adicionada com este clique`;
-      case "ru":
-        return `добавится этим нажатием`;
-      case "vi":
-        return `được thêm bằng lần nhấn này`;
-      case "zh-Hans":
-        return `按下后添加`;
-      case "zh-Hant":
-        return `按下後加入`;
-      case "en-XA":
-        return `[áððéð ŵîţĥ ţĥîš þŕéšš ~~~~~~~]`;
-      case "ar-XB":
-        return `‮added with this press‬`;
-    }
-    return `added with this press`;
-  }
-  function secretsGiveAllow() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `سماح`;
-      case "cs":
-        return `Povolit`;
-      case "de":
-        return `Erlauben`;
-      case "es":
-        return `Permitir`;
-      case "fr":
-        return `Autoriser`;
-      case "ja":
-        return `許可`;
-      case "ko":
-        return `허용`;
-      case "pl":
-        return `Zezwól`;
-      case "pt-BR":
-        return `Permitir`;
-      case "ru":
-        return `Разрешить`;
-      case "vi":
-        return `Cho phép`;
-      case "zh-Hans":
-        return `允许`;
-      case "zh-Hant":
-        return `允許`;
-      case "en-XA":
-        return `[Åļļöŵ ~~]`;
-      case "ar-XB":
-        return `‮Allow‬`;
-    }
-    return `Allow`;
-  }
-  function secretsGiveArrivesAs() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يصل باسم`;
-      case "cs":
-        return `Předá se jako`;
-      case "de":
-        return `Kommt an als`;
-      case "es":
-        return `Llega como`;
-      case "fr":
-        return `Arrive sous le nom`;
-      case "ja":
-        return `渡す名前`;
-      case "ko":
-        return `전달되는 이름`;
-      case "pl":
-        return `Trafia jako`;
-      case "pt-BR":
-        return `Chega como`;
-      case "ru":
-        return `Передаётся как`;
-      case "vi":
-        return `Được truyền dưới tên`;
-      case "zh-Hans":
-        return `传入名称`;
-      case "zh-Hant":
-        return `傳入名稱`;
-      case "en-XA":
-        return `[Åŕŕîṽéš áš ~~~~]`;
-      case "ar-XB":
-        return `‮Arrives as‬`;
-    }
-    return `Arrives as`;
-  }
-  function secretsGiveAsksHere() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يطلب «سماح» بصمتك أو كلمة السر.`;
-      case "cs":
-        return `Povolení vyžaduje váš otisk prstu nebo heslo.`;
-      case "de":
-        return `Erlauben fragt nach deinem Fingerabdruck oder Passwort.`;
-      case "es":
-        return `Permitir pide tu huella digital o tu contraseña.`;
-      case "fr":
-        return `Autoriser demande votre empreinte digitale ou votre mot de passe.`;
-      case "ja":
-        return `許可すると、指紋かパスワードを求めます。`;
-      case "ko":
-        return `허용하면 지문이나 암호를 요청해요.`;
-      case "pl":
-        return `Zezwolenie wymaga twojego odcisku palca lub hasła.`;
-      case "pt-BR":
-        return `Permitir pede sua impressão digital ou senha.`;
-      case "ru":
-        return `Разрешение требует отпечатка пальца или пароля.`;
-      case "vi":
-        return `Cho phép sẽ yêu cầu dấu vân tay hoặc mật khẩu của bạn.`;
-      case "zh-Hans":
-        return `允许时会要求你的指纹或密码。`;
-      case "zh-Hant":
-        return `允許時會要求你的指紋或密碼。`;
-      case "en-XA":
-        return `[Åļļöŵ ášķš ƒöŕ ýöûŕ ƒîñĝéŕþŕîñţ öŕ þáššŵöŕð. ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Allow asks for your fingerprint or password.‬`;
-    }
-    return `Allow asks for your fingerprint or password.`;
-  }
-  function secretsGiveConfirm() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `السماح للاتصال المعروض في Infinitary بالاحتفاظ بهذا السر واستخدامه عند كل بدء.`;
-      case "cs":
-        return `Povolit připojení, které zobrazuje aplikace Infinitary, ponechat si tento tajný údaj a používat ho při každém spuštění.`;
-      case "de":
-        return `Erlaube der in Infinitary gezeigten Verbindung, dieses Geheimnis zu behalten und bei jedem Start zu nutzen.`;
-      case "es":
-        return `Permite que la conexión que muestra Infinitary conserve este secreto y lo use en cada inicio.`;
-      case "fr":
-        return `Autoriser la connexion affichée dans Infinitary à conserver ce secret et à l’utiliser à chaque démarrage.`;
-      case "ja":
-        return `Infinitary に表示された接続に、このシークレットを保持し、起動のたびに使うことを許可します。`;
-      case "ko":
-        return `Infinitary에 표시된 연결이 이 비밀 정보를 보관하고 시작할 때마다 쓰도록 허용합니다.`;
-      case "pl":
-        return `Zezwól połączeniu pokazanemu w Infinitary na zachowanie tego sekretu i używanie go przy każdym uruchomieniu.`;
-      case "pt-BR":
-        return `Permitir que a conexão mostrada no Infinitary guarde este segredo e o use em cada início.`;
-      case "ru":
-        return `Разрешить показанному в Infinitary подключению хранить этот секрет и использовать его при каждом запуске.`;
-      case "vi":
-        return `Cho phép kết nối hiển thị trong Infinitary giữ bí mật này và dùng nó mỗi lần khởi chạy.`;
-      case "zh-Hans":
-        return `允许 Infinitary 中显示的连接保留此机密，并在每次启动时使用。`;
-      case "zh-Hant":
-        return `允許 Infinitary 中顯示的連線保留此機密，並在每次啟動時使用。`;
-      case "en-XA":
-        return `[Åļļöŵ ţĥé çöññéçţîöñ šĥöŵñ îñ Îñƒîñîţáŕý ţö ķééþ ţĥîš šéçŕéţ áñð ûšé îţ áţ éṽéŕý šţáŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Allow the connection shown in Infinitary to keep this secret and use it at every start.‬`;
-    }
-    return `Allow the connection shown in Infinitary to keep this secret and use it at every start.`;
-  }
-  function secretsGiveConnection() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الاتصال`;
-      case "cs":
-        return `Připojení`;
-      case "de":
-        return `Verbindung`;
-      case "es":
-        return `Conexión`;
-      case "fr":
-        return `Connexion`;
-      case "ja":
-        return `接続`;
-      case "ko":
-        return `연결`;
-      case "pl":
-        return `Połączenie`;
-      case "pt-BR":
-        return `Conexão`;
-      case "ru":
-        return `Подключение`;
-      case "vi":
-        return `Kết nối`;
-      case "zh-Hans":
-        return `连接`;
-      case "zh-Hant":
-        return `連線`;
-      case "en-XA":
-        return `[Çöññéçţîöñ ~~~~]`;
-      case "ar-XB":
-        return `‮Connection‬`;
-    }
-    return `Connection`;
-  }
-  function secretsGiveFailed(input2) {
-    const connection = input2.connection;
-    const name = input2.name;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يبدأ ${connection} ويستجب باستخدام ${name}، أو أنه تغيّر قبل ذلك. لم يُعطَ أي شيء، وهو يعمل كما كان.`;
-      case "cs":
-        return `Připojení ${connection} se s údajem ${name} nespustilo a neodpovědělo, nebo se mezitím změnilo. Nic se nepředalo a funguje jako dřív.`;
-      case "de":
-        return `${connection} ist mit ${name} nicht gestartet und hat nicht geantwortet oder wurde vorher geändert. Es wurde nichts übergeben, und alles funktioniert wie zuvor.`;
-      case "es":
-        return `${connection} no se inició ni respondió con ${name}, o cambió antes. No se dio nada y funciona como antes.`;
-      case "fr":
-        return `${connection} n’a pas démarré ni répondu avec ${name}, ou a changé entre-temps. Rien n’a été donné, et tout fonctionne comme avant.`;
-      case "ja":
-        return `${connection} が ${name} で起動して応答しなかったか、その前に変更されました。何も渡しておらず、これまでどおり動作します。`;
-      case "ko":
-        return `${connection}이(가) ${name}(으)로 시작해 응답하지 않았거나 그 전에 바뀌었어요. 아무것도 주지 않았고, 이전처럼 작동해요.`;
-      case "pl":
-        return `Połączenie ${connection} nie uruchomiło się i nie odpowiedziało z sekretem ${name} albo wcześniej się zmieniło. Nic nie przekazano i działa jak dotąd.`;
-      case "pt-BR":
-        return `${connection} não iniciou nem respondeu com ${name}, ou mudou antes disso. Nada foi dado, e tudo funciona como antes.`;
-      case "ru":
-        return `Подключение ${connection} не запустилось и не ответило с секретом ${name} или до этого изменилось. Ничего не передано, и оно работает как раньше.`;
-      case "vi":
-        return `${connection} không khởi chạy và phản hồi được với ${name}, hoặc đã thay đổi trước đó. Chưa cấp gì cả, và nó vẫn hoạt động như trước.`;
-      case "zh-Hans":
-        return `${connection} 未能使用 ${name} 启动并响应，或在此之前已发生变化。没有交出任何内容，它仍照常工作。`;
-      case "zh-Hant":
-        return `${connection} 未能使用 ${name} 啟動並回應，或在此之前已有變更。沒有交出任何內容，它仍照常運作。`;
-      case "en-XA":
-        return `[${connection} ðîð ñöţ šţáŕţ áñð áñšŵéŕ ŵîţĥ ţĥé ${name}, öŕ îţ çĥáñĝéð ƒîŕšţ. Ñöţĥîñĝ ŵáš ĝîṽéñ, áñð îţ ŵöŕķš áš ƀéƒöŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${connection}‮ did not start and answer with the ‬${name}‮, or it changed first. Nothing was given, and it works as before.‬`;
-    }
-    return `${connection} did not start and answer with the ${name}, or it changed first. Nothing was given, and it works as before.`;
-  }
-  function secretsGiveForgetHolds(input2) {
-    const connections = input2.connections;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تبقى نسخة لدى ${connections}، ولا يُنهي نسيان السر استخدامه هناك. لإنهاء ذلك، أزل الاتصال من الإعدادات.`;
-      case "cs":
-        return `Kopie zůstává zde: ${connections}. Zapomenutí tajného údaje jeho používání tam neukončí. Chcete-li ho ukončit, odeberte připojení v Nastavení.`;
-      case "de":
-        return `Eine Kopie bleibt bei ${connections}, und das Vergessen des Geheimnisses beendet die Nutzung dort nicht. Um sie zu beenden, entferne die Verbindung in den Einstellungen.`;
-      case "es":
-        return `Queda una copia en ${connections}, y olvidar el secreto no pone fin a su uso allí. Para ponerle fin, elimina la conexión en Configuración.`;
-      case "fr":
-        return `Une copie reste dans ${connections}, et oublier le secret ne met pas fin à son utilisation là-bas. Pour y mettre fin, supprimez la connexion dans Réglages.`;
-      case "ja":
-        return `コピーが ${connections} に残り、シークレットを削除してもそこでの使用は終わりません。終わらせるには、設定で接続を削除してください。`;
-      case "ko":
-        return `사본이 ${connections}에 남아 있고, 비밀 정보를 지워도 그곳에서의 사용은 끝나지 않아요. 끝내려면 설정에서 연결을 제거하세요.`;
-      case "pl":
-        return `Kopia pozostaje tutaj: ${connections}. Zapomnienie sekretu nie kończy jego używania w tym miejscu. Aby je zakończyć, usuń połączenie w Ustawieniach.`;
-      case "pt-BR":
-        return `Uma cópia fica em ${connections}, e esquecer o segredo não encerra o uso dele ali. Para encerrar, remova a conexão em Ajustes.`;
-      case "ru":
-        return `Копия остаётся здесь: ${connections}. Если забыть секрет, его использование там не прекратится. Чтобы прекратить его, удалите подключение в Настройках.`;
-      case "vi":
-        return `Một bản sao vẫn ở ${connections}, và việc quên bí mật không chấm dứt việc dùng nó ở đó. Để chấm dứt, hãy gỡ kết nối trong Cài đặt.`;
-      case "zh-Hans":
-        return `${connections} 中仍留有副本，忘记此机密不会终止它在那里的使用。要终止，请在设置中移除该连接。`;
-      case "zh-Hant":
-        return `${connections} 中仍留有副本，忘記此機密不會終止它在那裡的使用。若要終止，請在設定中移除該連線。`;
-      case "en-XA":
-        return `[Å çöþý šţáýš ŵîţĥ ${connections}, áñð ƒöŕĝéţţîñĝ ţĥé šéçŕéţ ðöéš ñöţ éñð îţš ûšé ţĥéŕé. Ţö éñð ţĥáţ, ŕéɱöṽé ţĥé çöññéçţîöñ îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮A copy stays with ‬${connections}‮, and forgetting the secret does not end its use there. To end that, remove the connection in Settings.‬`;
-    }
-    return `A copy stays with ${connections}, and forgetting the secret does not end its use there. To end that, remove the connection in Settings.`;
-  }
-  function secretsGiveKeep() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يحتفظ الاتصال بنسخته الخاصة حتى تزيل الاتصال.`;
-      case "cs":
-        return `Připojení si ponechá vlastní kopii, dokud ho neodeberete.`;
-      case "de":
-        return `Die Verbindung behält ihre eigene Kopie, bis du die Verbindung entfernst.`;
-      case "es":
-        return `La conexión conserva su propia copia hasta que elimines la conexión.`;
-      case "fr":
-        return `La connexion garde sa propre copie jusqu’à ce que vous supprimiez la connexion.`;
-      case "ja":
-        return `接続を削除するまで、接続は自分用のコピーを保持します。`;
-      case "ko":
-        return `연결을 제거할 때까지 연결이 자체 사본을 보관해요.`;
-      case "pl":
-        return `Połączenie zachowuje własną kopię, dopóki go nie usuniesz.`;
-      case "pt-BR":
-        return `A conexão guarda a própria cópia até você remover a conexão.`;
-      case "ru":
-        return `Подключение хранит собственную копию, пока вы его не удалите.`;
-      case "vi":
-        return `Kết nối giữ bản sao riêng cho đến khi bạn gỡ kết nối.`;
-      case "zh-Hans":
-        return `该连接会保留自己的副本，直到你移除该连接。`;
-      case "zh-Hant":
-        return `該連線會保留自己的副本，直到你移除該連線。`;
-      case "en-XA":
-        return `[Ţĥé çöññéçţîöñ ķééþš îţš öŵñ çöþý ûñţîļ ýöû ŕéɱöṽé ţĥé çöññéçţîöñ. ~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The connection keeps its own copy until you remove the connection.‬`;
-    }
-    return `The connection keeps its own copy until you remove the connection.`;
-  }
-  function secretsGiveNoAllow() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يظهر «سماح» هنا؟ اضغطه في Infinitary على حاسوب نائب القبطان، أو حدِّث Infinitary على هذا الحاسوب.`;
-      case "cs":
-        return `Nevidíte tu Povolit? Stiskněte ho v aplikaci Infinitary na počítači prvního důstojníka, nebo aktualizujte aplikaci Infinitary na tomto počítači.`;
-      case "de":
-        return `Hier ist kein Erlauben zu sehen? Drücke es in Infinitary auf dem Computer deines ersten Offiziers, oder aktualisiere Infinitary auf diesem.`;
-      case "es":
-        return `¿No ves Permitir aquí? Púlsalo en Infinitary en la computadora del primer oficial, o actualiza Infinitary en esta.`;
-      case "fr":
-        return `Pas de bouton Autoriser ici ? Appuyez dessus dans Infinitary sur l’ordinateur du second, ou mettez Infinitary à jour sur celui-ci.`;
-      case "ja":
-        return `ここに「許可」が表示されませんか？一等航海士のコンピュータの Infinitary で押すか、このコンピュータの Infinitary を更新してください。`;
-      case "ko":
-        return `여기에 허용이 보이지 않나요? 일등항해사의 컴퓨터에 있는 Infinitary에서 누르거나, 이 컴퓨터의 Infinitary를 업데이트하세요.`;
-      case "pl":
-        return `Nie widać tu przycisku Zezwól? Naciśnij go w Infinitary na komputerze pierwszego oficera albo zaktualizuj Infinitary na tym komputerze.`;
-      case "pt-BR":
-        return `Permitir não aparece aqui? Pressione-o no Infinitary no computador do imediato, ou atualize o Infinitary neste.`;
-      case "ru":
-        return `Здесь нет кнопки «Разрешить»? Нажмите её в Infinitary на компьютере старпома или обновите Infinitary на этом компьютере.`;
-      case "vi":
-        return `Không thấy Cho phép ở đây? Hãy nhấn nút đó trong Infinitary trên máy tính của thuyền phó, hoặc cập nhật Infinitary trên máy tính này.`;
-      case "zh-Hans":
-        return `这里没有“允许”？请在大副所在电脑上的 Infinitary 中按下，或在这台电脑上更新 Infinitary。`;
-      case "zh-Hant":
-        return `這裡沒有「允許」？請在大副所在電腦上的 Infinitary 按下，或在這台電腦上更新 Infinitary。`;
-      case "en-XA":
-        return `[Ñö Åļļöŵ ĥéŕé? Þŕéšš îţ îñ Îñƒîñîţáŕý öñ ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ, öŕ ûþðáţé Îñƒîñîţáŕý öñ ţĥîš öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮No Allow here? Press it in Infinitary on the first mate's computer, or update Infinitary on this one.‬`;
-    }
-    return `No Allow here? Press it in Infinitary on the first mate's computer, or update Infinitary on this one.`;
-  }
-  function secretsGiveNoAllowUpdate() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يظهر «سماح» هنا؟ حدِّث Infinitary على هذا الحاسوب.`;
-      case "cs":
-        return `Nevidíte tu Povolit? Aktualizujte aplikaci Infinitary na tomto počítači.`;
-      case "de":
-        return `Hier ist kein Erlauben zu sehen? Aktualisiere Infinitary auf diesem Computer.`;
-      case "es":
-        return `¿No ves Permitir aquí? Actualiza Infinitary en esta computadora.`;
-      case "fr":
-        return `Pas de bouton Autoriser ici ? Mettez Infinitary à jour sur cet ordinateur.`;
-      case "ja":
-        return `ここに「許可」が表示されませんか？このコンピュータの Infinitary を更新してください。`;
-      case "ko":
-        return `여기에 허용이 보이지 않나요? 이 컴퓨터의 Infinitary를 업데이트하세요.`;
-      case "pl":
-        return `Nie widać tu przycisku Zezwól? Zaktualizuj Infinitary na tym komputerze.`;
-      case "pt-BR":
-        return `Permitir não aparece aqui? Atualize o Infinitary neste computador.`;
-      case "ru":
-        return `Здесь нет кнопки «Разрешить»? Обновите Infinitary на этом компьютере.`;
-      case "vi":
-        return `Không thấy Cho phép ở đây? Hãy cập nhật Infinitary trên máy tính này.`;
-      case "zh-Hans":
-        return `这里没有“允许”？请在这台电脑上更新 Infinitary。`;
-      case "zh-Hant":
-        return `這裡沒有「允許」？請在這台電腦上更新 Infinitary。`;
-      case "en-XA":
-        return `[Ñö Åļļöŵ ĥéŕé? Ûþðáţé Îñƒîñîţáŕý öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮No Allow here? Update Infinitary on this computer.‬`;
-    }
-    return `No Allow here? Update Infinitary on this computer.`;
-  }
-  function secretsGiveReplaces() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يحلّ محل`;
-      case "cs":
-        return `Nahrazuje`;
-      case "de":
-        return `Ersetzt`;
-      case "es":
-        return `Sustituye a`;
-      case "fr":
-        return `Remplace`;
-      case "ja":
-        return `置き換え対象`;
-      case "ko":
-        return `대체함`;
-      case "pl":
-        return `Zastępuje`;
-      case "pt-BR":
-        return `Substitui`;
-      case "ru":
-        return `Заменяет`;
-      case "vi":
-        return `Thay thế`;
-      case "zh-Hans":
-        return `取代`;
-      case "zh-Hant":
-        return `取代`;
-      case "en-XA":
-        return `[Ŕéþļáçéš ~~~]`;
-      case "ar-XB":
-        return `‮Replaces‬`;
-    }
-    return `Replaces`;
-  }
-  function secretsGiveReplacesValue(input2) {
-    const variable = input2.variable;
-    switch (currentLanguage()) {
-      case "ar":
-        return `المفتاح الذي يتلقاه ${variable} الآن`;
-      case "cs":
-        return `Klíč, který teď dostává ${variable}`;
-      case "de":
-        return `Den Schlüssel, den ${variable} jetzt bekommt`;
-      case "es":
-        return `La clave que recibe ${variable} ahora`;
-      case "fr":
-        return `La clé que ${variable} reçoit aujourd’hui`;
-      case "ja":
-        return `現在 ${variable} が受け取っているキー`;
-      case "ko":
-        return `지금 ${variable}이(가) 받는 키`;
-      case "pl":
-        return `Klucz, który teraz otrzymuje ${variable}`;
-      case "pt-BR":
-        return `A chave que ${variable} recebe agora`;
-      case "ru":
-        return `Ключ, который сейчас получает ${variable}`;
-      case "vi":
-        return `Khóa mà ${variable} đang nhận`;
-      case "zh-Hans":
-        return `${variable} 目前收到的密钥`;
-      case "zh-Hant":
-        return `${variable} 目前收到的金鑰`;
-      case "en-XA":
-        return `[Ţĥé ķéý ${variable} ĝéţš ñöŵ ~~~~~~]`;
-      case "ar-XB":
-        return `‮The key ‬${variable}‮ gets now‬`;
-    }
-    return `The key ${variable} gets now`;
-  }
-  function secretsGiveSavedHeld(input2) {
-    const connections = input2.connections;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تبقى القيمة السابقة لدى ${connections}. اطلب من نائب القبطان إعطاء هذا السر هناك مجددًا.`;
-      case "cs":
-        return `Dřívější hodnota zůstává zde: ${connections}. Požádejte svého prvního důstojníka, aby tam tento tajný údaj předal znovu.`;
-      case "de":
-        return `Der frühere Wert bleibt bei ${connections}. Bitte deinen ersten Offizier, dieses Geheimnis dort erneut zu übergeben.`;
-      case "es":
-        return `El valor anterior sigue en ${connections}. Pide a tu primer oficial que vuelva a dar allí este secreto.`;
-      case "fr":
-        return `L’ancienne valeur reste dans ${connections}. Demandez à votre second d’y donner de nouveau ce secret.`;
-      case "ja":
-        return `以前の値が ${connections} に残っています。このシークレットをもう一度そこに渡すよう、一等航海士に頼んでください。`;
-      case "ko":
-        return `이전 값이 ${connections}에 남아 있어요. 일등항해사에게 이 비밀 정보를 그곳에 다시 주라고 하세요.`;
-      case "pl":
-        return `Wcześniejsza wartość pozostaje tutaj: ${connections}. Poproś swojego pierwszego oficera, aby ponownie przekazał tam ten sekret.`;
-      case "pt-BR":
-        return `O valor anterior continua em ${connections}. Peça ao seu imediato para dar este segredo ali de novo.`;
-      case "ru":
-        return `Прежнее значение остаётся здесь: ${connections}. Попросите старпома снова передать туда этот секрет.`;
-      case "vi":
-        return `Giá trị trước đó vẫn ở ${connections}. Hãy nhờ thuyền phó của bạn cấp lại bí mật này ở đó.`;
-      case "zh-Hans":
-        return `${connections} 仍保留先前的值。请让你的大副再次把此机密交到那里。`;
-      case "zh-Hant":
-        return `${connections} 仍保留先前的值。請讓你的大副再次把此機密交到那裡。`;
-      case "en-XA":
-        return `[Ţĥé éáŕļîéŕ ṽáļûé šţáýš ŵîţĥ ${connections}. Åšķ ýöûŕ ƒîŕšţ ɱáţé ţö ĝîṽé ţĥîš šéçŕéţ ţĥéŕé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The earlier value stays with ‬${connections}‮. Ask your first mate to give this secret there again.‬`;
-    }
-    return `The earlier value stays with ${connections}. Ask your first mate to give this secret there again.`;
-  }
-  function secretsGiveSavedUpdated(input2) {
-    const connections = input2.connections;
-    switch (currentLanguage()) {
-      case "ar":
-        return `تم الحفظ والتحديث في ${connections}.`;
-      case "cs":
-        return `Uloženo a aktualizováno zde: ${connections}.`;
-      case "de":
-        return `Gespeichert und in ${connections} aktualisiert.`;
-      case "es":
-        return `Guardado y actualizado en ${connections}.`;
-      case "fr":
-        return `Enregistré et mis à jour dans ${connections}.`;
-      case "ja":
-        return `保存し、${connections} でも更新しました。`;
-      case "ko":
-        return `저장했고 ${connections}에서도 업데이트했어요.`;
-      case "pl":
-        return `Zapisano i zaktualizowano tutaj: ${connections}.`;
-      case "pt-BR":
-        return `Salvo e atualizado em ${connections}.`;
-      case "ru":
-        return `Сохранено и обновлено здесь: ${connections}.`;
-      case "vi":
-        return `Đã lưu và cập nhật trong ${connections}.`;
-      case "zh-Hans":
-        return `已保存，并已在 ${connections} 中更新。`;
-      case "zh-Hant":
-        return `已儲存，並已在 ${connections} 中更新。`;
-      case "en-XA":
-        return `[Šáṽéð, áñð ûþðáţéð îñ ${connections}. ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Saved, and updated in ‬${connections}‮.‬`;
-    }
-    return `Saved, and updated in ${connections}.`;
-  }
-  function secretsGiveStays() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يبقى`;
-      case "cs":
-        return `Zůstává`;
-      case "de":
-        return `Bleibt`;
-      case "es":
-        return `Se mantiene`;
-      case "fr":
-        return `Reste`;
-      case "ja":
-        return `維持`;
-      case "ko":
-        return `유지됨`;
-      case "pl":
-        return `Pozostaje`;
-      case "pt-BR":
-        return `Continua`;
-      case "ru":
-        return `Остаётся`;
-      case "vi":
-        return `Giữ nguyên`;
-      case "zh-Hans":
-        return `保持不变`;
-      case "zh-Hant":
-        return `維持不變`;
-      case "en-XA":
-        return `[Šţáýš ~~]`;
-      case "ar-XB":
-        return `‮Stays‬`;
-    }
-    return `Stays`;
-  }
-  function secretsGiveStaysActions(input2) {
-    const actions = input2.actions;
-    switch (currentLanguage()) {
-      case "ar":
-        return `المضبوط على «السماح دائمًا»: ${actions}`;
-      case "cs":
-        return `Nastaveno na „Vždy povolit“: ${actions}`;
-      case "de":
-        return `Auf „Immer erlauben“ gesetzt: ${actions}`;
-      case "es":
-        return `Con «Permitir siempre»: ${actions}`;
-      case "fr":
-        return `Réglé sur « Toujours autoriser » : ${actions}`;
-      case "ja":
-        return `「常に許可」に設定済み：${actions}`;
-      case "ko":
-        return `“항상 허용”으로 설정됨: ${actions}`;
-      case "pl":
-        return `Ustawione na „Zawsze zezwalaj”: ${actions}`;
-      case "pt-BR":
-        return `Definido como “Sempre permitir”: ${actions}`;
-      case "ru":
-        return `Установлено «Разрешать всегда»: ${actions}`;
-      case "vi":
-        return `Đặt là “Luôn cho phép”: ${actions}`;
-      case "zh-Hans":
-        return `已设为“始终允许”：${actions}`;
-      case "zh-Hant":
-        return `已設為「一律允許」：${actions}`;
-      case "en-XA":
-        return `[Šéţ ţö Åļŵáýš áļļöŵ: ${actions} ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Set to Always allow: ‬${actions}`;
-    }
-    return `Set to Always allow: ${actions}`;
-  }
-  function secretsGiveStaysChanges() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `«السماح دائمًا» لكل إجراء يغيّر شيئًا`;
-      case "cs":
-        return `„Vždy povolit“ pro každou akci, která něco mění`;
-      case "de":
-        return `„Immer erlauben“ für jede Aktion, die etwas ändert`;
-      case "es":
-        return `«Permitir siempre» para cada acción que cambia algo`;
-      case "fr":
-        return `« Toujours autoriser » pour chaque action qui modifie quelque chose`;
-      case "ja":
-        return `何かを変更するすべてのアクションの「常に許可」`;
-      case "ko":
-        return `무언가를 바꾸는 모든 동작의 “항상 허용”`;
-      case "pl":
-        return `„Zawsze zezwalaj” dla każdego działania, które coś zmienia`;
-      case "pt-BR":
-        return `“Sempre permitir” para toda ação que muda algo`;
-      case "ru":
-        return `«Разрешать всегда» для каждого действия, которое что-то меняет`;
-      case "vi":
-        return `“Luôn cho phép” cho mọi hành động có thay đổi`;
-      case "zh-Hans":
-        return `对每个会更改内容的操作“始终允许”`;
-      case "zh-Hant":
-        return `對每個會變更內容的動作「一律允許」`;
-      case "en-XA":
-        return `[Åļŵáýš áļļöŵ ƒöŕ éṽéŕý áçţîöñ ţĥáţ çĥáñĝéš šöɱéţĥîñĝ ~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Always allow for every action that changes something‬`;
-    }
-    return `Always allow for every action that changes something`;
-  }
-  function secretsGiveStaysEvents(input2) {
-    const rules = input2.rules;
-    switch (currentLanguage()) {
-      case "ar":
-        return `الأتمتة التي تستمع إليه: ${rules}`;
-      case "cs":
-        return `Automatizace, které na něj reagují: ${rules}`;
-      case "de":
-        return `Automatisierungen, die darauf hören: ${rules}`;
-      case "es":
-        return `Automatizaciones que la escuchan: ${rules}`;
-      case "fr":
-        return `Automatisations qui l’écoutent : ${rules}`;
-      case "ja":
-        return `これを待ち受ける自動化：${rules}`;
-      case "ko":
-        return `이 연결을 지켜보는 자동화: ${rules}`;
-      case "pl":
-        return `Automatyzacje, które go nasłuchują: ${rules}`;
-      case "pt-BR":
-        return `Automações que a ouvem: ${rules}`;
-      case "ru":
-        return `Автоматизации, которые ждут его событий: ${rules}`;
-      case "vi":
-        return `Tự động hóa lắng nghe kết nối này: ${rules}`;
-      case "zh-Hans":
-        return `监听它的自动化：${rules}`;
-      case "zh-Hant":
-        return `監聽它的自動化：${rules}`;
-      case "en-XA":
-        return `[Åûţöɱáţîöñ ţĥáţ ļîšţéñš ţö îţ: ${rules} ~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Automation that listens to it: ‬${rules}`;
-    }
-    return `Automation that listens to it: ${rules}`;
-  }
-  function secretsGiveStaysReads() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `«السماح دائمًا» لكل إجراء يقرأ فقط`;
-      case "cs":
-        return `„Vždy povolit“ pro každou akci, která jen čte`;
-      case "de":
-        return `„Immer erlauben“ für jede Aktion, die nur liest`;
-      case "es":
-        return `«Permitir siempre» para cada acción que solo lee`;
-      case "fr":
-        return `« Toujours autoriser » pour chaque action qui ne fait que lire`;
-      case "ja":
-        return `読み取りだけのすべてのアクションの「常に許可」`;
-      case "ko":
-        return `읽기만 하는 모든 동작의 “항상 허용”`;
-      case "pl":
-        return `„Zawsze zezwalaj” dla każdego działania, które tylko czyta`;
-      case "pt-BR":
-        return `“Sempre permitir” para toda ação que só lê`;
-      case "ru":
-        return `«Разрешать всегда» для каждого действия, которое только читает`;
-      case "vi":
-        return `“Luôn cho phép” cho mọi hành động chỉ đọc`;
-      case "zh-Hans":
-        return `对每个只读取的操作“始终允许”`;
-      case "zh-Hant":
-        return `對每個只讀取的動作「一律允許」`;
-      case "en-XA":
-        return `[Åļŵáýš áļļöŵ ƒöŕ éṽéŕý áçţîöñ ţĥáţ öñļý ŕéáðš ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Always allow for every action that only reads‬`;
-    }
-    return `Always allow for every action that only reads`;
-  }
-  function secretsGiveTitle(input2) {
-    const connection = input2.connection;
-    const name = input2.name;
-    switch (currentLanguage()) {
-      case "ar":
-        return `هل تعطي ${name} إلى ${connection}؟`;
-      case "cs":
-        return `Předat ${name} připojení ${connection}?`;
-      case "de":
-        return `${name} an ${connection} geben?`;
-      case "es":
-        return `¿Dar ${name} a ${connection}?`;
-      case "fr":
-        return `Donner ${name} à ${connection} ?`;
-      case "ja":
-        return `${name} を ${connection} に渡しますか？`;
-      case "ko":
-        return `${name}을(를) ${connection}에 줄까요?`;
-      case "pl":
-        return `Przekazać ${name} połączeniu ${connection}?`;
-      case "pt-BR":
-        return `Dar ${name} a ${connection}?`;
-      case "ru":
-        return `Передать ${name} подключению ${connection}?`;
-      case "vi":
-        return `Cấp ${name} cho ${connection}?`;
-      case "zh-Hans":
-        return `将 ${name} 交给 ${connection}？`;
-      case "zh-Hant":
-        return `將 ${name} 交給 ${connection}？`;
-      case "en-XA":
-        return `[Ĝîṽé ţĥé ${name} ţö ${connection}? ~~~~~]`;
-      case "ar-XB":
-        return `‮Give the ‬${name}‮ to ‬${connection}‮?‬`;
-    }
-    return `Give the ${name} to ${connection}?`;
-  }
-  function secretsGiveUsed() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الاستخدام`;
-      case "cs":
-        return `Použití`;
-      case "de":
-        return `Genutzt`;
-      case "es":
-        return `Se usa`;
-      case "fr":
-        return `Utilisation`;
-      case "ja":
-        return `使用`;
-      case "ko":
-        return `사용`;
-      case "pl":
-        return `Użycie`;
-      case "pt-BR":
-        return `Uso`;
-      case "ru":
-        return `Использование`;
-      case "vi":
-        return `Sử dụng`;
-      case "zh-Hans":
-        return `使用`;
-      case "zh-Hant":
-        return `使用`;
-      case "en-XA":
-        return `[Ûšéð ~~]`;
-      case "ar-XB":
-        return `‮Used‬`;
-    }
-    return `Used`;
-  }
-  function secretsGiveUsedValue() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `عند كل بدء، دون أي سؤال آخر`;
-      case "cs":
-        return `Při každém spuštění, bez dalšího dotazu`;
-      case "de":
-        return `Bei jedem Start, ohne weitere Rückfrage`;
-      case "es":
-        return `En cada inicio, sin más preguntas`;
-      case "fr":
-        return `À chaque démarrage, sans autre question`;
-      case "ja":
-        return `起動のたびに、以後は確認なし`;
-      case "ko":
-        return `시작할 때마다, 더 묻지 않고`;
-      case "pl":
-        return `Przy każdym uruchomieniu, bez dalszych pytań`;
-      case "pt-BR":
-        return `Em cada início, sem mais perguntas`;
-      case "ru":
-        return `При каждом запуске, без дальнейших вопросов`;
-      case "vi":
-        return `Mỗi lần khởi chạy, không hỏi thêm`;
-      case "zh-Hans":
-        return `每次启动时，不再询问`;
-      case "zh-Hant":
-        return `每次啟動時，不再詢問`;
-      case "en-XA":
-        return `[Åţ éṽéŕý šţáŕţ, ŵîţĥ ñö ƒûŕţĥéŕ ǫûéšţîöñ ~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮At every start, with no further question‬`;
-    }
-    return `At every start, with no further question`;
   }
   function secretsHistoryExportTitle() {
     switch (currentLanguage()) {
@@ -251713,147 +249997,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Needs an OpenRouter sign-in`;
   }
-  function settingsLiveVoicePaceFaster() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أسرع`;
-      case "cs":
-        return `Rychleji`;
-      case "de":
-        return `Schneller`;
-      case "es":
-        return `Más rápido`;
-      case "fr":
-        return `Plus rapide`;
-      case "ja":
-        return `速め`;
-      case "ko":
-        return `빠르게`;
-      case "pl":
-        return `Szybciej`;
-      case "pt-BR":
-        return `Mais rápido`;
-      case "ru":
-        return `Быстрее`;
-      case "vi":
-        return `Nhanh hơn`;
-      case "zh-Hans":
-        return `较快`;
-      case "zh-Hant":
-        return `較快`;
-      case "en-XA":
-        return `[Ƒášţéŕ ~~]`;
-      case "ar-XB":
-        return `‮Faster‬`;
-    }
-    return `Faster`;
-  }
-  function settingsLiveVoicePaceSlower() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أبطأ`;
-      case "cs":
-        return `Pomaleji`;
-      case "de":
-        return `Langsamer`;
-      case "es":
-        return `Más lento`;
-      case "fr":
-        return `Plus lent`;
-      case "ja":
-        return `遅め`;
-      case "ko":
-        return `느리게`;
-      case "pl":
-        return `Wolniej`;
-      case "pt-BR":
-        return `Mais lento`;
-      case "ru":
-        return `Медленнее`;
-      case "vi":
-        return `Chậm hơn`;
-      case "zh-Hans":
-        return `较慢`;
-      case "zh-Hant":
-        return `較慢`;
-      case "en-XA":
-        return `[Šļöŵéŕ ~~]`;
-      case "ar-XB":
-        return `‮Slower‬`;
-    }
-    return `Slower`;
-  }
-  function settingsLiveVoicePaceStandard() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `قياسي`;
-      case "cs":
-        return `Standardně`;
-      case "de":
-        return `Standard`;
-      case "es":
-        return `Estándar`;
-      case "fr":
-        return `Standard`;
-      case "ja":
-        return `標準`;
-      case "ko":
-        return `기본`;
-      case "pl":
-        return `Standardowo`;
-      case "pt-BR":
-        return `Padrão`;
-      case "ru":
-        return `Стандартно`;
-      case "vi":
-        return `Chuẩn`;
-      case "zh-Hans":
-        return `标准`;
-      case "zh-Hant":
-        return `標準`;
-      case "en-XA":
-        return `[Šţáñðáŕð ~~~]`;
-      case "ar-XB":
-        return `‮Standard‬`;
-    }
-    return `Standard`;
-  }
-  function settingsLiveVoicePaceWords(input2) {
-    const model = input2.model;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يقبل ${model} إعدادًا للسرعة، لذا تُطلب سرعة الكلام في تعليماته وقد تتغير.`;
-      case "cs":
-        return `Model ${model} nepřijímá nastavení rychlosti, takže se o tempo žádá v jeho pokynech a může kolísat.`;
-      case "de":
-        return `${model} nimmt keine Einstellung für die Geschwindigkeit an, daher wird das Tempo in seinen Anweisungen erbeten und kann abweichen.`;
-      case "es":
-        return `${model} no admite un ajuste de velocidad, así que el ritmo se pide en sus instrucciones y puede variar.`;
-      case "fr":
-        return `${model} n’accepte aucun réglage de vitesse : le débit est donc demandé dans ses instructions et peut varier.`;
-      case "ja":
-        return `${model} には速さの設定がないため、話す速さは指示の中で頼んでいます。速さがずれることがあります。`;
-      case "ko":
-        return `${model}에는 속도 설정이 없어서 말하는 속도를 지시로 요청해요. 그래서 속도가 달라질 수 있어요.`;
-      case "pl":
-        return `Model ${model} nie przyjmuje ustawienia szybkości, więc o tempo prosi się w jego instrukcjach i może się ono zmieniać.`;
-      case "pt-BR":
-        return `${model} não aceita ajuste de velocidade, então o ritmo é pedido nas instruções dele e pode variar.`;
-      case "ru":
-        return `Модель ${model} не принимает настройку скорости, поэтому темп задаётся в её инструкциях и может сбиваться.`;
-      case "vi":
-        return `${model} không có cài đặt tốc độ, nên tốc độ nói được yêu cầu trong hướng dẫn của nó và có thể bị lệch.`;
-      case "zh-Hans":
-        return `${model} 不支持语速设置，因此语速通过指令来要求，可能会有偏差。`;
-      case "zh-Hant":
-        return `${model} 不支援語速設定，因此語速是透過指示來要求，可能會有偏差。`;
-      case "en-XA":
-        return `[${model} ţáķéš ñö šþééð šéţţîñĝ, šö ţĥé þáçé îš ášķéð ƒöŕ îñ îţš îñšţŕûçţîöñš áñð ɱáý ðŕîƒţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${model}‮ takes no speed setting, so the pace is asked for in its instructions and may drift.‬`;
-    }
-    return `${model} takes no speed setting, so the pace is asked for in its instructions and may drift.`;
-  }
   function settingsLiveVoicePickFailed(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
@@ -252211,952 +250354,73 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const provider = input2.provider;
     switch (currentLanguage()) {
       case "ar":
-        return `أثناء المكالمة، يذهب ما تقوله، وعنوان البطاقة التي أمامك ونصها وخياراتها، وعنوان كل بطاقة مفتوحة لديك وعنوان مهمتها ورمزها، وردود نائب القبطان المنطوقة إلى ${model} من ${provider}. لا يُحفظ الصوت أبدًا على هذا الحاسوب.`;
+        return `أثناء المكالمة، يذهب ما تقوله، وعنوان البطاقة التي أمامك ونصها وخياراتها، وردود نائب القبطان المنطوقة إلى ${model} من ${provider}. لا يُحفظ الصوت أبدًا على هذا الحاسوب.`;
       case "cs":
-        return `Během hovoru se modelu ${model} od poskytovatele ${provider} posílá to, co říkáte, nadpis, text a volby karty, kterou máte před sebou, nadpis, název úkolu a klíč úkolu každé vaší otevřené karty, a mluvené odpovědi vašeho prvního důstojníka. Zvuk se na tomto počítači nikdy neuchovává.`;
+        return `Během hovoru se modelu ${model} od poskytovatele ${provider} posílá to, co říkáte, nadpis, text a volby karty, kterou máte před sebou, a mluvené odpovědi vašeho prvního důstojníka. Zvuk se na tomto počítači nikdy neuchovává.`;
       case "de":
-        return `Während eines Anrufs gehen das, was du sagst, Titel, Text und Auswahlmöglichkeiten der Karte vor dir, Titel, Aufgabentitel und Aufgabenkürzel jeder deiner offenen Karten sowie die gesprochenen Antworten deines ersten Offiziers an ${model} von ${provider}. Audio wird nie auf diesem Computer aufbewahrt.`;
+        return `Während eines Anrufs gehen das, was du sagst, Titel, Text und Auswahlmöglichkeiten der Karte vor dir sowie die gesprochenen Antworten deines ersten Offiziers an ${model} von ${provider}. Audio wird nie auf diesem Computer aufbewahrt.`;
       case "es":
-        return `Durante una llamada, lo que dices, el título, el texto y las opciones de la tarjeta que tienes delante, el título, el título de la tarea y la clave de la tarea de cada una de tus tarjetas abiertas, y las respuestas habladas de tu primer oficial van a ${model} de ${provider}. El audio nunca se guarda en esta computadora.`;
+        return `Durante una llamada, lo que dices, el título, el texto y las opciones de la tarjeta que tienes delante, y las respuestas habladas de tu primer oficial van a ${model} de ${provider}. El audio nunca se guarda en esta computadora.`;
       case "fr":
-        return `Pendant un appel, ce que vous dites, le titre, le texte et les choix de la carte devant vous, le titre, le titre de tâche et la clé de tâche de chacune de vos cartes ouvertes, ainsi que les réponses parlées de votre second, vont à ${model} de ${provider}. L’audio n’est jamais gardé sur cet ordinateur.`;
+        return `Pendant un appel, ce que vous dites, le titre, le texte et les choix de la carte devant vous, ainsi que les réponses parlées de votre second, vont à ${model} de ${provider}. L’audio n’est jamais gardé sur cet ordinateur.`;
       case "ja":
-        return `通話中は、あなたが話す内容、目の前のカードのタイトル・文面・選択肢、開いているすべてのカードのタイトル・タスク名・タスクのキー、一等航海士の音声での返答が ${provider} の ${model} に送られます。音声がこのコンピューターに保存されることはありません。`;
+        return `通話中は、あなたが話す内容、目の前のカードのタイトル・文面・選択肢、一等航海士の音声での返答が ${provider} の ${model} に送られます。音声がこのコンピューターに保存されることはありません。`;
       case "ko":
-        return `통화 중에는 선장님이 하는 말, 앞에 있는 카드의 제목·내용·선택지, 열려 있는 모든 카드의 제목·작업 제목·작업 키, 일등항해사가 말로 한 답이 ${provider}의 ${model}에 전달돼요. 음성은 이 컴퓨터에 절대 보관하지 않아요.`;
+        return `통화 중에는 선장님이 하는 말, 앞에 있는 카드의 제목·내용·선택지, 일등항해사가 말로 한 답이 ${provider}의 ${model}에 전달돼요. 음성은 이 컴퓨터에 절대 보관하지 않아요.`;
       case "pl":
-        return `Podczas połączenia to, co mówisz, tytuł, treść i opcje karty, którą masz przed sobą, tytuł, tytuł zadania i klucz zadania każdej twojej otwartej karty, oraz mówione odpowiedzi twojego pierwszego oficera trafiają do modelu ${model} od ${provider}. Dźwięk nigdy nie jest przechowywany na tym komputerze.`;
+        return `Podczas połączenia to, co mówisz, tytuł, treść i opcje karty, którą masz przed sobą, oraz mówione odpowiedzi twojego pierwszego oficera trafiają do modelu ${model} od ${provider}. Dźwięk nigdy nie jest przechowywany na tym komputerze.`;
       case "pt-BR":
-        return `Durante uma ligação, o que você diz, o título, o texto e as opções do cartão à sua frente, o título, o título da tarefa e a chave da tarefa de cada cartão aberto e as respostas faladas do seu imediato vão para o ${model} do ${provider}. O áudio nunca fica guardado neste computador.`;
+        return `Durante uma ligação, o que você diz, o título, o texto e as opções do cartão à sua frente e as respostas faladas do seu imediato vão para o ${model} do ${provider}. O áudio nunca fica guardado neste computador.`;
       case "ru":
-        return `Во время звонка то, что вы говорите, заголовок, текст и варианты карточки перед вами, заголовок, название задачи и номер задачи каждой вашей открытой карточки, а также устные ответы вашего старпома уходят в модель ${model} провайдера ${provider}. Звук никогда не хранится на этом компьютере.`;
+        return `Во время звонка то, что вы говорите, заголовок, текст и варианты карточки перед вами, а также устные ответы вашего старпома уходят в модель ${model} провайдера ${provider}. Звук никогда не хранится на этом компьютере.`;
       case "vi":
-        return `Trong lúc gọi, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, tiêu đề, tên tác vụ và mã khóa tác vụ của từng thẻ đang mở, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến ${model} của ${provider}. Âm thanh không bao giờ được giữ trên máy tính này.`;
+        return `Trong lúc gọi, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến ${model} của ${provider}. Âm thanh không bao giờ được giữ trên máy tính này.`;
       case "zh-Hans":
-        return `通话期间，你说的话、你面前卡片的标题、文字和选项，你每张打开的卡片的标题、任务标题和任务编号，以及你的大副的语音回复，都会发送给 ${provider} 的 ${model}。音频绝不会保存在这台电脑上。`;
+        return `通话期间，你说的话、你面前卡片的标题、文字和选项，以及你的大副的语音回复，都会发送给 ${provider} 的 ${model}。音频绝不会保存在这台电脑上。`;
       case "zh-Hant":
-        return `通話期間，你說的話、你面前卡片的標題、文字和選項，你每張開啟中卡片的標題、任務標題和任務編號，以及你的大副的語音回覆，都會傳送給 ${provider} 的 ${model}。音訊絕不會保存在這台電腦上。`;
+        return `通話期間，你說的話、你面前卡片的標題、文字和選項，以及你的大副的語音回覆，都會傳送給 ${provider} 的 ${model}。音訊絕不會保存在這台電腦上。`;
       case "en-XA":
-        return `[Ŵĥîļé á çáļļ îš öñ, ŵĥáţ ýöû šáý, ţĥé ţîţļé, ŵöŕðš áñð çĥöîçéš öƒ ţĥé çáŕð îñ ƒŕöñţ öƒ ýöû, ţĥé ţîţļé, ţášķ ţîţļé áñð ţášķ ķéý öƒ éáçĥ öƒ ýöûŕ öþéñ çáŕðš, áñð ýöûŕ ƒîŕšţ ɱáţé'š šþöķéñ ŕéþļîéš ĝö ţö ${provider}'š ${model}. Åûðîö îš ñéṽéŕ ķéþţ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŵĥîļé á çáļļ îš öñ, ŵĥáţ ýöû šáý, ţĥé ţîţļé, ŵöŕðš áñð çĥöîçéš öƒ ţĥé çáŕð îñ ƒŕöñţ öƒ ýöû, áñð ýöûŕ ƒîŕšţ ɱáţé'š šþöķéñ ŕéþļîéš ĝö ţö ${provider}'š ${model}. Åûðîö îš ñéṽéŕ ķéþţ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮While a call is on, what you say, the title, words and choices of the card in front of you, the title, task title and task key of each of your open cards, and your first mate's spoken replies go to ‬${provider}‮'s ‬${model}‮. Audio is never kept on this computer.‬`;
+        return `‮While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to ‬${provider}‮'s ‬${model}‮. Audio is never kept on this computer.‬`;
     }
-    return `While a call is on, what you say, the title, words and choices of the card in front of you, the title, task title and task key of each of your open cards, and your first mate's spoken replies go to ${provider}'s ${model}. Audio is never kept on this computer.`;
+    return `While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to ${provider}'s ${model}. Audio is never kept on this computer.`;
   }
   function settingsLiveVoiceSharedOpenrouter(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
       case "ar":
-        return `أثناء المكالمة، يذهب ما تقوله، وعنوان البطاقة التي أمامك ونصها وخياراتها، وعنوان كل بطاقة مفتوحة لديك وعنوان مهمتها ورمزها، وردود نائب القبطان المنطوقة إلى OpenRouter، الذي يمررها إلى ${model} من xAI. لا يُحفظ الصوت أبدًا على هذا الحاسوب.`;
+        return `أثناء المكالمة، يذهب ما تقوله، وعنوان البطاقة التي أمامك ونصها وخياراتها، وردود نائب القبطان المنطوقة إلى OpenRouter، الذي يمررها إلى ${model} من xAI. لا يُحفظ الصوت أبدًا على هذا الحاسوب.`;
       case "cs":
-        return `Během hovoru se službě OpenRouter posílá to, co říkáte, nadpis, text a volby karty, kterou máte před sebou, nadpis, název úkolu a klíč úkolu každé vaší otevřené karty, a mluvené odpovědi vašeho prvního důstojníka; OpenRouter je předá modelu ${model} od společnosti xAI. Zvuk se na tomto počítači nikdy neuchovává.`;
+        return `Během hovoru se službě OpenRouter posílá to, co říkáte, nadpis, text a volby karty, kterou máte před sebou, a mluvené odpovědi vašeho prvního důstojníka; OpenRouter je předá modelu ${model} od společnosti xAI. Zvuk se na tomto počítači nikdy neuchovává.`;
       case "de":
-        return `Während eines Anrufs gehen das, was du sagst, Titel, Text und Auswahlmöglichkeiten der Karte vor dir, Titel, Aufgabentitel und Aufgabenkürzel jeder deiner offenen Karten sowie die gesprochenen Antworten deines ersten Offiziers an OpenRouter, das sie an ${model} von xAI weitergibt. Audio wird nie auf diesem Computer aufbewahrt.`;
+        return `Während eines Anrufs gehen das, was du sagst, Titel, Text und Auswahlmöglichkeiten der Karte vor dir sowie die gesprochenen Antworten deines ersten Offiziers an OpenRouter, das sie an ${model} von xAI weitergibt. Audio wird nie auf diesem Computer aufbewahrt.`;
       case "es":
-        return `Durante una llamada, lo que dices, el título, el texto y las opciones de la tarjeta que tienes delante, el título, el título de la tarea y la clave de la tarea de cada una de tus tarjetas abiertas, y las respuestas habladas de tu primer oficial van a OpenRouter, que los pasa a ${model} de xAI. El audio nunca se guarda en esta computadora.`;
+        return `Durante una llamada, lo que dices, el título, el texto y las opciones de la tarjeta que tienes delante, y las respuestas habladas de tu primer oficial van a OpenRouter, que los pasa a ${model} de xAI. El audio nunca se guarda en esta computadora.`;
       case "fr":
-        return `Pendant un appel, ce que vous dites, le titre, le texte et les choix de la carte devant vous, le titre, le titre de tâche et la clé de tâche de chacune de vos cartes ouvertes, ainsi que les réponses parlées de votre second, vont à OpenRouter, qui les transmet à ${model} de xAI. L’audio n’est jamais gardé sur cet ordinateur.`;
+        return `Pendant un appel, ce que vous dites, le titre, le texte et les choix de la carte devant vous, ainsi que les réponses parlées de votre second, vont à OpenRouter, qui les transmet à ${model} de xAI. L’audio n’est jamais gardé sur cet ordinateur.`;
       case "ja":
-        return `通話中は、あなたが話す内容、目の前のカードのタイトル・文面・選択肢、開いているすべてのカードのタイトル・タスク名・タスクのキー、一等航海士の音声での返答が OpenRouter に送られ、OpenRouter から xAI の ${model} に渡されます。音声がこのコンピューターに保存されることはありません。`;
+        return `通話中は、あなたが話す内容、目の前のカードのタイトル・文面・選択肢、一等航海士の音声での返答が OpenRouter に送られ、OpenRouter から xAI の ${model} に渡されます。音声がこのコンピューターに保存されることはありません。`;
       case "ko":
-        return `통화 중에는 선장님이 하는 말, 앞에 있는 카드의 제목·내용·선택지, 열려 있는 모든 카드의 제목·작업 제목·작업 키, 일등항해사가 말로 한 답이 OpenRouter에 전달되고, OpenRouter가 xAI의 ${model}에 넘겨요. 음성은 이 컴퓨터에 절대 보관하지 않아요.`;
+        return `통화 중에는 선장님이 하는 말, 앞에 있는 카드의 제목·내용·선택지, 일등항해사가 말로 한 답이 OpenRouter에 전달되고, OpenRouter가 xAI의 ${model}에 넘겨요. 음성은 이 컴퓨터에 절대 보관하지 않아요.`;
       case "pl":
-        return `Podczas połączenia to, co mówisz, tytuł, treść i opcje karty, którą masz przed sobą, tytuł, tytuł zadania i klucz zadania każdej twojej otwartej karty, oraz mówione odpowiedzi twojego pierwszego oficera trafiają do OpenRouter, który przekazuje je do modelu ${model} od xAI. Dźwięk nigdy nie jest przechowywany na tym komputerze.`;
+        return `Podczas połączenia to, co mówisz, tytuł, treść i opcje karty, którą masz przed sobą, oraz mówione odpowiedzi twojego pierwszego oficera trafiają do OpenRouter, który przekazuje je do modelu ${model} od xAI. Dźwięk nigdy nie jest przechowywany na tym komputerze.`;
       case "pt-BR":
-        return `Durante uma ligação, o que você diz, o título, o texto e as opções do cartão à sua frente, o título, o título da tarefa e a chave da tarefa de cada cartão aberto e as respostas faladas do seu imediato vão para o OpenRouter, que os repassa ao ${model} da xAI. O áudio nunca fica guardado neste computador.`;
+        return `Durante uma ligação, o que você diz, o título, o texto e as opções do cartão à sua frente e as respostas faladas do seu imediato vão para o OpenRouter, que os repassa ao ${model} da xAI. O áudio nunca fica guardado neste computador.`;
       case "ru":
-        return `Во время звонка то, что вы говорите, заголовок, текст и варианты карточки перед вами, заголовок, название задачи и номер задачи каждой вашей открытой карточки, а также устные ответы вашего старпома уходят в OpenRouter, который передаёт их модели ${model} от xAI. Звук никогда не хранится на этом компьютере.`;
+        return `Во время звонка то, что вы говорите, заголовок, текст и варианты карточки перед вами, а также устные ответы вашего старпома уходят в OpenRouter, который передаёт их модели ${model} от xAI. Звук никогда не хранится на этом компьютере.`;
       case "vi":
-        return `Trong lúc gọi, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, tiêu đề, tên tác vụ và mã khóa tác vụ của từng thẻ đang mở, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến OpenRouter, rồi OpenRouter chuyển tiếp đến ${model} của xAI. Âm thanh không bao giờ được giữ trên máy tính này.`;
+        return `Trong lúc gọi, những gì bạn nói, tiêu đề, nội dung và các lựa chọn của thẻ trước mặt bạn, cùng các câu trả lời bằng lời của thuyền phó sẽ được gửi đến OpenRouter, rồi OpenRouter chuyển tiếp đến ${model} của xAI. Âm thanh không bao giờ được giữ trên máy tính này.`;
       case "zh-Hans":
-        return `通话期间，你说的话、你面前卡片的标题、文字和选项，你每张打开的卡片的标题、任务标题和任务编号，以及你的大副的语音回复，都会发送给 OpenRouter，再由它转交给 xAI 的 ${model}。音频绝不会保存在这台电脑上。`;
+        return `通话期间，你说的话、你面前卡片的标题、文字和选项，以及你的大副的语音回复，都会发送给 OpenRouter，再由它转交给 xAI 的 ${model}。音频绝不会保存在这台电脑上。`;
       case "zh-Hant":
-        return `通話期間，你說的話、你面前卡片的標題、文字和選項，你每張開啟中卡片的標題、任務標題和任務編號，以及你的大副的語音回覆，都會傳送給 OpenRouter，再由它轉交給 xAI 的 ${model}。音訊絕不會保存在這台電腦上。`;
+        return `通話期間，你說的話、你面前卡片的標題、文字和選項，以及你的大副的語音回覆，都會傳送給 OpenRouter，再由它轉交給 xAI 的 ${model}。音訊絕不會保存在這台電腦上。`;
       case "en-XA":
-        return `[Ŵĥîļé á çáļļ îš öñ, ŵĥáţ ýöû šáý, ţĥé ţîţļé, ŵöŕðš áñð çĥöîçéš öƒ ţĥé çáŕð îñ ƒŕöñţ öƒ ýöû, ţĥé ţîţļé, ţášķ ţîţļé áñð ţášķ ķéý öƒ éáçĥ öƒ ýöûŕ öþéñ çáŕðš, áñð ýöûŕ ƒîŕšţ ɱáţé'š šþöķéñ ŕéþļîéš ĝö ţö ÖþéñŔöûţéŕ, ŵĥîçĥ þáššéš ţĥéɱ öñ ţö ẋÅÎ'š ${model}. Åûðîö îš ñéṽéŕ ķéþţ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ŵĥîļé á çáļļ îš öñ, ŵĥáţ ýöû šáý, ţĥé ţîţļé, ŵöŕðš áñð çĥöîçéš öƒ ţĥé çáŕð îñ ƒŕöñţ öƒ ýöû, áñð ýöûŕ ƒîŕšţ ɱáţé'š šþöķéñ ŕéþļîéš ĝö ţö ÖþéñŔöûţéŕ, ŵĥîçĥ þáššéš ţĥéɱ öñ ţö ẋÅÎ'š ${model}. Åûðîö îš ñéṽéŕ ķéþţ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮While a call is on, what you say, the title, words and choices of the card in front of you, the title, task title and task key of each of your open cards, and your first mate's spoken replies go to OpenRouter, which passes them on to xAI's ‬${model}‮. Audio is never kept on this computer.‬`;
+        return `‮While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to OpenRouter, which passes them on to xAI's ‬${model}‮. Audio is never kept on this computer.‬`;
     }
-    return `While a call is on, what you say, the title, words and choices of the card in front of you, the title, task title and task key of each of your open cards, and your first mate's spoken replies go to OpenRouter, which passes them on to xAI's ${model}. Audio is never kept on this computer.`;
-  }
-  function settingsLiveVoiceSpeakerAbout(input2) {
-    const about = input2.about;
-    const name = input2.name;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${name} ${about}`;
-      case "cs":
-        return `${name} ${about}`;
-      case "de":
-        return `${name} ${about}`;
-      case "es":
-        return `${name} ${about}`;
-      case "fr":
-        return `${name} ${about}`;
-      case "ja":
-        return `${name} ${about}`;
-      case "ko":
-        return `${name} ${about}`;
-      case "pl":
-        return `${name} ${about}`;
-      case "pt-BR":
-        return `${name} ${about}`;
-      case "ru":
-        return `${name} ${about}`;
-      case "vi":
-        return `${name} ${about}`;
-      case "zh-Hans":
-        return `${name} ${about}`;
-      case "zh-Hant":
-        return `${name} ${about}`;
-      case "en-XA":
-        return `[${name} ${about} ~]`;
-      case "ar-XB":
-        return `${name}‮ ‬${about}`;
-    }
-    return `${name} ${about}`;
-  }
-  function settingsLiveVoiceSpeakerBreathy() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `هامس`;
-      case "cs":
-        return `vzdušný`;
-      case "de":
-        return `hauchig`;
-      case "es":
-        return `aireada`;
-      case "fr":
-        return `soufflée`;
-      case "ja":
-        return `息まじり`;
-      case "ko":
-        return `숨소리 섞인`;
-      case "pl":
-        return `przydechowy`;
-      case "pt-BR":
-        return `soprosa`;
-      case "ru":
-        return `воздушный`;
-      case "vi":
-        return `nhiều hơi`;
-      case "zh-Hans":
-        return `气声`;
-      case "zh-Hant":
-        return `氣音`;
-      case "en-XA":
-        return `[ƀŕéáţĥý ~~~]`;
-      case "ar-XB":
-        return `‮breathy‬`;
-    }
-    return `breathy`;
-  }
-  function settingsLiveVoiceSpeakerBreezy() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `خفيف`;
-      case "cs":
-        return `svěží`;
-      case "de":
-        return `luftig`;
-      case "es":
-        return `desenfadada`;
-      case "fr":
-        return `légère`;
-      case "ja":
-        return `軽やか`;
-      case "ko":
-        return `산뜻한`;
-      case "pl":
-        return `lekki`;
-      case "pt-BR":
-        return `descontraída`;
-      case "ru":
-        return `лёгкий`;
-      case "vi":
-        return `thanh thoát`;
-      case "zh-Hans":
-        return `轻快`;
-      case "zh-Hant":
-        return `輕快`;
-      case "en-XA":
-        return `[ƀŕééžý ~~]`;
-      case "ar-XB":
-        return `‮breezy‬`;
-    }
-    return `breezy`;
-  }
-  function settingsLiveVoiceSpeakerBright() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مشرق`;
-      case "cs":
-        return `jasný`;
-      case "de":
-        return `hell`;
-      case "es":
-        return `brillante`;
-      case "fr":
-        return `lumineuse`;
-      case "ja":
-        return `明るい`;
-      case "ko":
-        return `밝은`;
-      case "pl":
-        return `jasny`;
-      case "pt-BR":
-        return `brilhante`;
-      case "ru":
-        return `яркий`;
-      case "vi":
-        return `tươi sáng`;
-      case "zh-Hans":
-        return `明亮`;
-      case "zh-Hant":
-        return `明亮`;
-      case "en-XA":
-        return `[ƀŕîĝĥţ ~~]`;
-      case "ar-XB":
-        return `‮bright‬`;
-    }
-    return `bright`;
-  }
-  function settingsLiveVoiceSpeakerCasual() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `عفوي`;
-      case "cs":
-        return `nenucený`;
-      case "de":
-        return `lässig`;
-      case "es":
-        return `informal`;
-      case "fr":
-        return `décontractée`;
-      case "ja":
-        return `気さく`;
-      case "ko":
-        return `캐주얼한`;
-      case "pl":
-        return `luźny`;
-      case "pt-BR":
-        return `casual`;
-      case "ru":
-        return `разговорный`;
-      case "vi":
-        return `tự nhiên`;
-      case "zh-Hans":
-        return `随意`;
-      case "zh-Hant":
-        return `隨興`;
-      case "en-XA":
-        return `[çášûáļ ~~]`;
-      case "ar-XB":
-        return `‮casual‬`;
-    }
-    return `casual`;
-  }
-  function settingsLiveVoiceSpeakerClear() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `واضح`;
-      case "cs":
-        return `zřetelný`;
-      case "de":
-        return `klar`;
-      case "es":
-        return `clara`;
-      case "fr":
-        return `claire`;
-      case "ja":
-        return `はっきり`;
-      case "ko":
-        return `또렷한`;
-      case "pl":
-        return `wyraźny`;
-      case "pt-BR":
-        return `clara`;
-      case "ru":
-        return `чёткий`;
-      case "vi":
-        return `rõ ràng`;
-      case "zh-Hans":
-        return `清晰`;
-      case "zh-Hant":
-        return `清晰`;
-      case "en-XA":
-        return `[çļéáŕ ~~]`;
-      case "ar-XB":
-        return `‮clear‬`;
-    }
-    return `clear`;
-  }
-  function settingsLiveVoiceSpeakerDefault(input2) {
-    const provider = input2.provider;
-    switch (currentLanguage()) {
-      case "ar":
-        return `الصوت الافتراضي لدى ${provider}`;
-      case "cs":
-        return `Výchozí hlas poskytovatele ${provider}`;
-      case "de":
-        return `Standardstimme von ${provider}`;
-      case "es":
-        return `Voz predeterminada de ${provider}`;
-      case "fr":
-        return `Voix par défaut de ${provider}`;
-      case "ja":
-        return `${provider} の標準の声`;
-      case "ko":
-        return `${provider} 기본 목소리`;
-      case "pl":
-        return `Domyślny głos dostawcy ${provider}`;
-      case "pt-BR":
-        return `Voz padrão de ${provider}`;
-      case "ru":
-        return `Голос по умолчанию провайдера ${provider}`;
-      case "vi":
-        return `Giọng mặc định của ${provider}`;
-      case "zh-Hans":
-        return `${provider} 的默认声音`;
-      case "zh-Hant":
-        return `${provider} 的預設聲音`;
-      case "en-XA":
-        return `[${provider}'š ðéƒáûļţ ṽöîçé ~~~~~~]`;
-      case "ar-XB":
-        return `${provider}‮'s default voice‬`;
-    }
-    return `${provider}'s default voice`;
-  }
-  function settingsLiveVoiceSpeakerEasyGoing() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `هادئ`;
-      case "cs":
-        return `pohodový`;
-      case "de":
-        return `locker`;
-      case "es":
-        return `tranquila`;
-      case "fr":
-        return `nonchalante`;
-      case "ja":
-        return `おおらか`;
-      case "ko":
-        return `느긋한`;
-      case "pl":
-        return `swobodny`;
-      case "pt-BR":
-        return `tranquila`;
-      case "ru":
-        return `непринуждённый`;
-      case "vi":
-        return `thoải mái`;
-      case "zh-Hans":
-        return `随和`;
-      case "zh-Hant":
-        return `隨和`;
-      case "en-XA":
-        return `[éášý-ĝöîñĝ ~~~~]`;
-      case "ar-XB":
-        return `‮easy-going‬`;
-    }
-    return `easy-going`;
-  }
-  function settingsLiveVoiceSpeakerEven() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `متزن`;
-      case "cs":
-        return `vyrovnaný`;
-      case "de":
-        return `gleichmäßig`;
-      case "es":
-        return `uniforme`;
-      case "fr":
-        return `égale`;
-      case "ja":
-        return `落ち着いた`;
-      case "ko":
-        return `차분한`;
-      case "pl":
-        return `równy`;
-      case "pt-BR":
-        return `uniforme`;
-      case "ru":
-        return `ровный`;
-      case "vi":
-        return `đều đặn`;
-      case "zh-Hans":
-        return `平稳`;
-      case "zh-Hant":
-        return `平穩`;
-      case "en-XA":
-        return `[éṽéñ ~~]`;
-      case "ar-XB":
-        return `‮even‬`;
-    }
-    return `even`;
-  }
-  function settingsLiveVoiceSpeakerExcitable() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `متحمس`;
-      case "cs":
-        return `temperamentní`;
-      case "de":
-        return `temperamentvoll`;
-      case "es":
-        return `efusiva`;
-      case "fr":
-        return `fougueuse`;
-      case "ja":
-        return `感情豊か`;
-      case "ko":
-        return `들뜬`;
-      case "pl":
-        return `żywiołowy`;
-      case "pt-BR":
-        return `empolgada`;
-      case "ru":
-        return `пылкий`;
-      case "vi":
-        return `hăng hái`;
-      case "zh-Hans":
-        return `激昂`;
-      case "zh-Hant":
-        return `激昂`;
-      case "en-XA":
-        return `[éẋçîţáƀļé ~~~]`;
-      case "ar-XB":
-        return `‮excitable‬`;
-    }
-    return `excitable`;
-  }
-  function settingsLiveVoiceSpeakerFirm() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `حازم`;
-      case "cs":
-        return `pevný`;
-      case "de":
-        return `bestimmt`;
-      case "es":
-        return `firme`;
-      case "fr":
-        return `ferme`;
-      case "ja":
-        return `きっぱり`;
-      case "ko":
-        return `단호한`;
-      case "pl":
-        return `stanowczy`;
-      case "pt-BR":
-        return `firme`;
-      case "ru":
-        return `твёрдый`;
-      case "vi":
-        return `dứt khoát`;
-      case "zh-Hans":
-        return `坚定`;
-      case "zh-Hant":
-        return `堅定`;
-      case "en-XA":
-        return `[ƒîŕɱ ~~]`;
-      case "ar-XB":
-        return `‮firm‬`;
-    }
-    return `firm`;
-  }
-  function settingsLiveVoiceSpeakerForward() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مباشر`;
-      case "cs":
-        return `přímý`;
-      case "de":
-        return `direkt`;
-      case "es":
-        return `directa`;
-      case "fr":
-        return `directe`;
-      case "ja":
-        return `積極的`;
-      case "ko":
-        return `적극적인`;
-      case "pl":
-        return `bezpośredni`;
-      case "pt-BR":
-        return `direta`;
-      case "ru":
-        return `напористый`;
-      case "vi":
-        return `thẳng thắn`;
-      case "zh-Hans":
-        return `直率`;
-      case "zh-Hant":
-        return `直率`;
-      case "en-XA":
-        return `[ƒöŕŵáŕð ~~~]`;
-      case "ar-XB":
-        return `‮forward‬`;
-    }
-    return `forward`;
-  }
-  function settingsLiveVoiceSpeakerFriendly() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ودود`;
-      case "cs":
-        return `přátelský`;
-      case "de":
-        return `freundlich`;
-      case "es":
-        return `amable`;
-      case "fr":
-        return `amicale`;
-      case "ja":
-        return `親しみやすい`;
-      case "ko":
-        return `친근한`;
-      case "pl":
-        return `przyjazny`;
-      case "pt-BR":
-        return `amigável`;
-      case "ru":
-        return `дружелюбный`;
-      case "vi":
-        return `thân thiện`;
-      case "zh-Hans":
-        return `友好`;
-      case "zh-Hant":
-        return `友善`;
-      case "en-XA":
-        return `[ƒŕîéñðļý ~~~]`;
-      case "ar-XB":
-        return `‮friendly‬`;
-    }
-    return `friendly`;
-  }
-  function settingsLiveVoiceSpeakerGentle() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `رقيق`;
-      case "cs":
-        return `jemný`;
-      case "de":
-        return `sanft`;
-      case "es":
-        return `delicada`;
-      case "fr":
-        return `délicate`;
-      case "ja":
-        return `穏やか`;
-      case "ko":
-        return `온화한`;
-      case "pl":
-        return `łagodny`;
-      case "pt-BR":
-        return `delicada`;
-      case "ru":
-        return `нежный`;
-      case "vi":
-        return `dịu dàng`;
-      case "zh-Hans":
-        return `温柔`;
-      case "zh-Hant":
-        return `溫柔`;
-      case "en-XA":
-        return `[ĝéñţļé ~~]`;
-      case "ar-XB":
-        return `‮gentle‬`;
-    }
-    return `gentle`;
-  }
-  function settingsLiveVoiceSpeakerGravelly() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أجش`;
-      case "cs":
-        return `chraplavý`;
-      case "de":
-        return `rau`;
-      case "es":
-        return `rasposa`;
-      case "fr":
-        return `rocailleuse`;
-      case "ja":
-        return `しゃがれた`;
-      case "ko":
-        return `거친`;
-      case "pl":
-        return `chropowaty`;
-      case "pt-BR":
-        return `áspera`;
-      case "ru":
-        return `хрипловатый`;
-      case "vi":
-        return `khàn`;
-      case "zh-Hans":
-        return `沙哑`;
-      case "zh-Hant":
-        return `沙啞`;
-      case "en-XA":
-        return `[ĝŕáṽéļļý ~~~]`;
-      case "ar-XB":
-        return `‮gravelly‬`;
-    }
-    return `gravelly`;
-  }
-  function settingsLiveVoiceSpeakerInformative() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `توضيحي`;
-      case "cs":
-        return `informativní`;
-      case "de":
-        return `informativ`;
-      case "es":
-        return `informativa`;
-      case "fr":
-        return `informative`;
-      case "ja":
-        return `説明的`;
-      case "ko":
-        return `설명적인`;
-      case "pl":
-        return `rzeczowy`;
-      case "pt-BR":
-        return `informativa`;
-      case "ru":
-        return `информативный`;
-      case "vi":
-        return `giàu thông tin`;
-      case "zh-Hans":
-        return `知性`;
-      case "zh-Hant":
-        return `知性`;
-      case "en-XA":
-        return `[îñƒöŕɱáţîṽé ~~~~]`;
-      case "ar-XB":
-        return `‮informative‬`;
-    }
-    return `informative`;
-  }
-  function settingsLiveVoiceSpeakerKnowledgeable() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مطّلع`;
-      case "cs":
-        return `znalý`;
-      case "de":
-        return `sachkundig`;
-      case "es":
-        return `erudita`;
-      case "fr":
-        return `érudite`;
-      case "ja":
-        return `物知り`;
-      case "ko":
-        return `박식한`;
-      case "pl":
-        return `kompetentny`;
-      case "pt-BR":
-        return `conhecedora`;
-      case "ru":
-        return `знающий`;
-      case "vi":
-        return `hiểu biết`;
-      case "zh-Hans":
-        return `博学`;
-      case "zh-Hant":
-        return `博學`;
-      case "en-XA":
-        return `[ķñöŵļéðĝéáƀļé ~~~~~]`;
-      case "ar-XB":
-        return `‮knowledgeable‬`;
-    }
-    return `knowledgeable`;
-  }
-  function settingsLiveVoiceSpeakerLively() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `حيوي`;
-      case "cs":
-        return `živý`;
-      case "de":
-        return `lebhaft`;
-      case "es":
-        return `vivaz`;
-      case "fr":
-        return `vive`;
-      case "ja":
-        return `生き生き`;
-      case "ko":
-        return `활기찬`;
-      case "pl":
-        return `żywy`;
-      case "pt-BR":
-        return `vivaz`;
-      case "ru":
-        return `живой`;
-      case "vi":
-        return `sôi nổi`;
-      case "zh-Hans":
-        return `活泼`;
-      case "zh-Hant":
-        return `活潑`;
-      case "en-XA":
-        return `[ļîṽéļý ~~]`;
-      case "ar-XB":
-        return `‮lively‬`;
-    }
-    return `lively`;
-  }
-  function settingsLiveVoiceSpeakerMature() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ناضج`;
-      case "cs":
-        return `zralý`;
-      case "de":
-        return `reif`;
-      case "es":
-        return `madura`;
-      case "fr":
-        return `mature`;
-      case "ja":
-        return `大人っぽい`;
-      case "ko":
-        return `성숙한`;
-      case "pl":
-        return `dojrzały`;
-      case "pt-BR":
-        return `madura`;
-      case "ru":
-        return `зрелый`;
-      case "vi":
-        return `chín chắn`;
-      case "zh-Hans":
-        return `成熟`;
-      case "zh-Hant":
-        return `成熟`;
-      case "en-XA":
-        return `[ɱáţûŕé ~~]`;
-      case "ar-XB":
-        return `‮mature‬`;
-    }
-    return `mature`;
-  }
-  function settingsLiveVoiceSpeakerSmooth() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `انسيابي`;
-      case "cs":
-        return `hladký`;
-      case "de":
-        return `geschmeidig`;
-      case "es":
-        return `fluida`;
-      case "fr":
-        return `fluide`;
-      case "ja":
-        return `なめらか`;
-      case "ko":
-        return `매끄러운`;
-      case "pl":
-        return `gładki`;
-      case "pt-BR":
-        return `fluida`;
-      case "ru":
-        return `плавный`;
-      case "vi":
-        return `mượt mà`;
-      case "zh-Hans":
-        return `顺滑`;
-      case "zh-Hant":
-        return `滑順`;
-      case "en-XA":
-        return `[šɱööţĥ ~~]`;
-      case "ar-XB":
-        return `‮smooth‬`;
-    }
-    return `smooth`;
-  }
-  function settingsLiveVoiceSpeakerSoft() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ناعم`;
-      case "cs":
-        return `měkký`;
-      case "de":
-        return `weich`;
-      case "es":
-        return `suave`;
-      case "fr":
-        return `douce`;
-      case "ja":
-        return `やわらか`;
-      case "ko":
-        return `부드러운`;
-      case "pl":
-        return `miękki`;
-      case "pt-BR":
-        return `suave`;
-      case "ru":
-        return `мягкий`;
-      case "vi":
-        return `mềm mại`;
-      case "zh-Hans":
-        return `柔和`;
-      case "zh-Hant":
-        return `柔和`;
-      case "en-XA":
-        return `[šöƒţ ~~]`;
-      case "ar-XB":
-        return `‮soft‬`;
-    }
-    return `soft`;
-  }
-  function settingsLiveVoiceSpeakerStandard(input2) {
-    const name = input2.name;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${name} (قياسي)`;
-      case "cs":
-        return `${name} (výchozí)`;
-      case "de":
-        return `${name} (Standard)`;
-      case "es":
-        return `${name} (predeterminada)`;
-      case "fr":
-        return `${name} (par défaut)`;
-      case "ja":
-        return `${name}（標準）`;
-      case "ko":
-        return `${name} (기본)`;
-      case "pl":
-        return `${name} (domyślny)`;
-      case "pt-BR":
-        return `${name} (padrão)`;
-      case "ru":
-        return `${name} (по умолчанию)`;
-      case "vi":
-        return `${name} (chuẩn)`;
-      case "zh-Hans":
-        return `${name}（标准）`;
-      case "zh-Hant":
-        return `${name}（標準）`;
-      case "en-XA":
-        return `[${name} (šţáñðáŕð) ~~~~]`;
-      case "ar-XB":
-        return `${name}‮ (standard)‬`;
-    }
-    return `${name} (standard)`;
-  }
-  function settingsLiveVoiceSpeakerUpbeat() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `مبهج`;
-      case "cs":
-        return `veselý`;
-      case "de":
-        return `fröhlich`;
-      case "es":
-        return `animada`;
-      case "fr":
-        return `enjouée`;
-      case "ja":
-        return `陽気`;
-      case "ko":
-        return `경쾌한`;
-      case "pl":
-        return `pogodny`;
-      case "pt-BR":
-        return `animada`;
-      case "ru":
-        return `бодрый`;
-      case "vi":
-        return `vui tươi`;
-      case "zh-Hans":
-        return `欢快`;
-      case "zh-Hant":
-        return `歡快`;
-      case "en-XA":
-        return `[ûþƀéáţ ~~]`;
-      case "ar-XB":
-        return `‮upbeat‬`;
-    }
-    return `upbeat`;
-  }
-  function settingsLiveVoiceSpeakerWarm() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `دافئ`;
-      case "cs":
-        return `vřelý`;
-      case "de":
-        return `warm`;
-      case "es":
-        return `cálida`;
-      case "fr":
-        return `chaleureuse`;
-      case "ja":
-        return `温かい`;
-      case "ko":
-        return `따뜻한`;
-      case "pl":
-        return `ciepły`;
-      case "pt-BR":
-        return `calorosa`;
-      case "ru":
-        return `тёплый`;
-      case "vi":
-        return `ấm áp`;
-      case "zh-Hans":
-        return `温暖`;
-      case "zh-Hant":
-        return `溫暖`;
-      case "en-XA":
-        return `[ŵáŕɱ ~~]`;
-      case "ar-XB":
-        return `‮warm‬`;
-    }
-    return `warm`;
-  }
-  function settingsLiveVoiceSpeakerYouthful() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `شبابي`;
-      case "cs":
-        return `mladistvý`;
-      case "de":
-        return `jugendlich`;
-      case "es":
-        return `juvenil`;
-      case "fr":
-        return `juvénile`;
-      case "ja":
-        return `若々しい`;
-      case "ko":
-        return `젊은`;
-      case "pl":
-        return `młodzieńczy`;
-      case "pt-BR":
-        return `jovial`;
-      case "ru":
-        return `молодой`;
-      case "vi":
-        return `trẻ trung`;
-      case "zh-Hans":
-        return `年轻`;
-      case "zh-Hant":
-        return `年輕`;
-      case "en-XA":
-        return `[ýöûţĥƒûļ ~~~]`;
-      case "ar-XB":
-        return `‮youthful‬`;
-    }
-    return `youthful`;
+    return `While a call is on, what you say, the title, words and choices of the card in front of you, and your first mate's spoken replies go to OpenRouter, which passes them on to xAI's ${model}. Audio is never kept on this computer.`;
   }
   function settingsLiveVoiceStateLocked() {
     switch (currentLanguage()) {
@@ -253227,219 +250491,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮ready‬`;
     }
     return `ready`;
-  }
-  function settingsLiveVoiceStyleHeading() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `كيف يبدو الصوت`;
-      case "cs":
-        return `Jak zní`;
-      case "de":
-        return `So klingt es`;
-      case "es":
-        return `Cómo suena`;
-      case "fr":
-        return `Le son de la voix`;
-      case "ja":
-        return `声と話し方`;
-      case "ko":
-        return `들리는 방식`;
-      case "pl":
-        return `Jak brzmi`;
-      case "pt-BR":
-        return `Como soa`;
-      case "ru":
-        return `Как звучит`;
-      case "vi":
-        return `Âm sắc giọng nói`;
-      case "zh-Hans":
-        return `声音效果`;
-      case "zh-Hant":
-        return `聲音效果`;
-      case "en-XA":
-        return `[Ĥöŵ îţ šöûñðš ~~~~~]`;
-      case "ar-XB":
-        return `‮How it sounds‬`;
-    }
-    return `How it sounds`;
-  }
-  function settingsLiveVoiceStyleNote() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يسري التغيير على المكالمة عند وقفتها التالية.`;
-      case "cs":
-        return `Změna se do hovoru promítne při jeho nejbližší pauze.`;
-      case "de":
-        return `Eine Änderung erreicht einen Anruf bei seiner nächsten Pause.`;
-      case "es":
-        return `Un cambio llega a una llamada en su próxima pausa.`;
-      case "fr":
-        return `Un changement s’applique à un appel à sa prochaine pause.`;
-      case "ja":
-        return `変更は、通話の次の間合いで反映されます。`;
-      case "ko":
-        return `바꾼 내용은 통화의 다음 쉬는 틈에 적용돼요.`;
-      case "pl":
-        return `Zmiana trafia do połączenia przy jego najbliższej pauzie.`;
-      case "pt-BR":
-        return `Uma mudança chega à ligação na próxima pausa.`;
-      case "ru":
-        return `Изменение доходит до звонка на его следующей паузе.`;
-      case "vi":
-        return `Thay đổi áp dụng cho cuộc gọi ở lần ngắt nghỉ tiếp theo.`;
-      case "zh-Hans":
-        return `更改会在通话的下一次停顿时生效。`;
-      case "zh-Hant":
-        return `變更會在通話的下一次停頓時生效。`;
-      case "en-XA":
-        return `[Å çĥáñĝé ŕéáçĥéš á çáļļ áţ îţš ñéẋţ þáûšé. ~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮A change reaches a call at its next pause.‬`;
-    }
-    return `A change reaches a call at its next pause.`;
-  }
-  function settingsLiveVoiceStylePace() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `سرعة الكلام`;
-      case "cs":
-        return `Tempo`;
-      case "de":
-        return `Tempo`;
-      case "es":
-        return `Ritmo`;
-      case "fr":
-        return `Débit`;
-      case "ja":
-        return `話す速さ`;
-      case "ko":
-        return `말하는 속도`;
-      case "pl":
-        return `Tempo`;
-      case "pt-BR":
-        return `Ritmo`;
-      case "ru":
-        return `Темп`;
-      case "vi":
-        return `Tốc độ nói`;
-      case "zh-Hans":
-        return `语速`;
-      case "zh-Hant":
-        return `語速`;
-      case "en-XA":
-        return `[Þáçé ~~]`;
-      case "ar-XB":
-        return `‮Pace‬`;
-    }
-    return `Pace`;
-  }
-  function settingsLiveVoiceStyleRefused(input2) {
-    const model = input2.model;
-    const provider = input2.provider;
-    const settings = input2.settings;
-    switch (currentLanguage()) {
-      case "ar":
-        return `رفض ${provider} إعدادات ${settings} للنموذج ${model}، لذا تستخدم مكالماته «قياسي». غيّر أي إعداد هنا للمحاولة من جديد.`;
-      case "cs":
-        return `Poskytovatel ${provider} pro model ${model} odmítl nastavení: ${settings}, takže jeho hovory používají „Standardně“. Změňte tu libovolné nastavení a zkusí se to znovu.`;
-      case "de":
-        return `${provider} hat ${settings} für ${model} abgelehnt, daher nutzen Anrufe damit „Standard“. Ändere hier eine beliebige Einstellung, um es noch einmal zu versuchen.`;
-      case "es":
-        return `${provider} rechazó ${settings} para ${model}, así que sus llamadas usan «Estándar». Cambia cualquier ajuste de aquí para intentarlo otra vez.`;
-      case "fr":
-        return `${provider} a refusé ${settings} pour ${model} : ses appels utilisent donc « Standard ». Modifiez n’importe quel réglage ici pour réessayer.`;
-      case "ja":
-        return `${provider} が ${model} の ${settings} を受け付けなかったため、通話は「標準」を使います。ここでいずれかの設定を変えると再度試します。`;
-      case "ko":
-        return `${provider}에서 ${model}의 ${settings} 설정을 거부해서 통화에 ‘기본’을 써요. 여기서 아무 설정이나 바꾸면 다시 시도해요.`;
-      case "pl":
-        return `Dostawca ${provider} odrzucił dla modelu ${model} ustawienia: ${settings}, więc jego połączenia używają opcji „Standardowo”. Zmień tu dowolne ustawienie, aby spróbować jeszcze raz.`;
-      case "pt-BR":
-        return `${provider} recusou ${settings} para ${model}, então as ligações com ele usam “Padrão”. Mude qualquer ajuste aqui para tentar de novo.`;
-      case "ru":
-        return `Провайдер ${provider} отклонил для модели ${model} настройки: ${settings}, поэтому её звонки идут с вариантом «Стандартно». Измените здесь любую настройку, чтобы попробовать ещё раз.`;
-      case "vi":
-        return `${provider} đã từ chối ${settings} cho ${model}, nên các cuộc gọi với nó dùng “Chuẩn”. Đổi bất kỳ thiết lập nào ở đây để thử lại.`;
-      case "zh-Hans":
-        return `${provider} 拒绝了 ${model} 的 ${settings} 设置，因此其通话使用“标准”。在这里更改任一设置即可再试一次。`;
-      case "zh-Hant":
-        return `${provider} 拒絕了 ${model} 的 ${settings} 設定，因此其通話使用「標準」。在這裡變更任一設定即可再試一次。`;
-      case "en-XA":
-        return `[${provider} ŕéƒûšéð ${settings} ƒöŕ ${model}, šö îţš çáļļš ûšé Šţáñðáŕð. Çĥáñĝé áñý šéţţîñĝ ĥéŕé ţö ţŕý îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${provider}‮ refused ‬${settings}‮ for ‬${model}‮, so its calls use Standard. Change any setting here to try it again.‬`;
-    }
-    return `${provider} refused ${settings} for ${model}, so its calls use Standard. Change any setting here to try it again.`;
-  }
-  function settingsLiveVoiceStyleVoice() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الصوت`;
-      case "cs":
-        return `Hlas`;
-      case "de":
-        return `Stimme`;
-      case "es":
-        return `Voz`;
-      case "fr":
-        return `Voix`;
-      case "ja":
-        return `声`;
-      case "ko":
-        return `목소리`;
-      case "pl":
-        return `Głos`;
-      case "pt-BR":
-        return `Voz`;
-      case "ru":
-        return `Голос`;
-      case "vi":
-        return `Giọng`;
-      case "zh-Hans":
-        return `声音`;
-      case "zh-Hant":
-        return `聲音`;
-      case "en-XA":
-        return `[Ṽöîçé ~~]`;
-      case "ar-XB":
-        return `‮Voice‬`;
-    }
-    return `Voice`;
-  }
-  function settingsLiveVoiceStyleWait() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الانتظار قبل الرد`;
-      case "cs":
-        return `Čekání před odpovědí`;
-      case "de":
-        return `Warten vor der Antwort`;
-      case "es":
-        return `Espera antes de responder`;
-      case "fr":
-        return `Attente avant de répondre`;
-      case "ja":
-        return `応答までの間`;
-      case "ko":
-        return `응답 전 대기`;
-      case "pl":
-        return `Czekanie przed odpowiedzią`;
-      case "pt-BR":
-        return `Espera antes de responder`;
-      case "ru":
-        return `Пауза перед ответом`;
-      case "vi":
-        return `Chờ trước khi trả lời`;
-      case "zh-Hans":
-        return `回答前等待`;
-      case "zh-Hant":
-        return `回答前等待`;
-      case "en-XA":
-        return `[Ŵáîţ ƀéƒöŕé áñšŵéŕîñĝ ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Wait before answering‬`;
-    }
-    return `Wait before answering`;
   }
   function settingsLiveVoiceSubtitle() {
     switch (currentLanguage()) {
@@ -253936,112 +250987,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model}`;
     }
     return `${model}`;
-  }
-  function settingsLiveVoiceWaitLonger() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أطول`;
-      case "cs":
-        return `Déle`;
-      case "de":
-        return `Länger`;
-      case "es":
-        return `Más larga`;
-      case "fr":
-        return `Plus longue`;
-      case "ja":
-        return `長め`;
-      case "ko":
-        return `길게`;
-      case "pl":
-        return `Dłużej`;
-      case "pt-BR":
-        return `Mais longa`;
-      case "ru":
-        return `Дольше`;
-      case "vi":
-        return `Lâu hơn`;
-      case "zh-Hans":
-        return `较长`;
-      case "zh-Hant":
-        return `較長`;
-      case "en-XA":
-        return `[Ļöñĝéŕ ~~]`;
-      case "ar-XB":
-        return `‮Longer‬`;
-    }
-    return `Longer`;
-  }
-  function settingsLiveVoiceWaitNone(input2) {
-    const model = input2.model;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يملك ${model} إعدادًا لمدة انتظاره، لذا لا يغيّرها «الانتظار قبل الرد».`;
-      case "cs":
-        return `Model ${model} nemá nastavení, jak dlouho čeká, takže „Čekání před odpovědí“ na něm nic nemění.`;
-      case "de":
-        return `Für ${model} gibt es keine Einstellung, wie lange es wartet, daher ändert „Warten vor der Antwort“ daran nichts.`;
-      case "es":
-        return `${model} no tiene un ajuste de cuánto espera, así que «Espera antes de responder» no lo cambia.`;
-      case "fr":
-        return `${model} n’a pas de réglage du temps d’attente : « Attente avant de répondre » ne le change donc pas.`;
-      case "ja":
-        return `${model} には待つ時間の設定がないため、「応答までの間」を変えても変わりません。`;
-      case "ko":
-        return `${model}에는 기다리는 시간 설정이 없어서 ‘응답 전 대기’를 바꿔도 달라지지 않아요.`;
-      case "pl":
-        return `Model ${model} nie ma ustawienia, jak długo czeka, więc „Czekanie przed odpowiedzią” go nie zmienia.`;
-      case "pt-BR":
-        return `${model} não tem ajuste de quanto tempo espera, então “Espera antes de responder” não muda isso.`;
-      case "ru":
-        return `У модели ${model} нет настройки того, сколько она ждёт, поэтому «Пауза перед ответом» на неё не влияет.`;
-      case "vi":
-        return `${model} không có cài đặt thời gian chờ, nên “Chờ trước khi trả lời” không thay đổi được nó.`;
-      case "zh-Hans":
-        return `${model} 没有等待时长的设置，因此“回答前等待”不会改变它。`;
-      case "zh-Hant":
-        return `${model} 沒有等待時間的設定，因此「回答前等待」不會改變它。`;
-      case "en-XA":
-        return `[${model} ĥáš ñö šéţţîñĝ ƒöŕ ĥöŵ ļöñĝ îţ ŵáîţš, šö Ŵáîţ ƀéƒöŕé áñšŵéŕîñĝ ðöéš ñöţ çĥáñĝé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${model}‮ has no setting for how long it waits, so Wait before answering does not change it.‬`;
-    }
-    return `${model} has no setting for how long it waits, so Wait before answering does not change it.`;
-  }
-  function settingsLiveVoiceWaitStandard() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `قياسي`;
-      case "cs":
-        return `Standardně`;
-      case "de":
-        return `Standard`;
-      case "es":
-        return `Estándar`;
-      case "fr":
-        return `Standard`;
-      case "ja":
-        return `標準`;
-      case "ko":
-        return `기본`;
-      case "pl":
-        return `Standardowo`;
-      case "pt-BR":
-        return `Padrão`;
-      case "ru":
-        return `Стандартно`;
-      case "vi":
-        return `Chuẩn`;
-      case "zh-Hans":
-        return `标准`;
-      case "zh-Hant":
-        return `標準`;
-      case "en-XA":
-        return `[Šţáñðáŕð ~~~]`;
-      case "ar-XB":
-        return `‮Standard‬`;
-    }
-    return `Standard`;
   }
   function settingsLiveVoiceWhyBedrockAddress() {
     switch (currentLanguage()) {
@@ -267780,37 +264725,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsProjectsFolderDescription() {
     switch (currentLanguage()) {
       case "ar":
-        return `انقل المجلد أولًا، ثم أدخل موقعه الجديد. تنتقل مهامه المفتوحة معه.`;
+        return `انقل المجلد أولًا، ثم أدخل موقعه الجديد. يجب أن تكون مهامه منتهية أو مُسقطة.`;
       case "cs":
-        return `Nejdřív složku přesuňte, potom zadejte její nové umístění. Otevřené úkoly přejdou s ní.`;
+        return `Nejdřív složku přesuňte, potom zadejte její nové umístění. Úkoly projektu musí být dokončené nebo vzdané.`;
       case "de":
-        return `Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine offenen Aufgaben kommen mit.`;
+        return `Verschieb zuerst den Ordner und gib dann seinen neuen Ort ein. Seine Aufgaben müssen fertig oder aufgegeben sein.`;
       case "es":
-        return `Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas abiertas vienen con ella.`;
+        return `Primero mueve la carpeta y luego escribe su nueva ubicación. Sus tareas deben estar terminadas o abandonadas.`;
       case "fr":
-        return `Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches ouvertes le suivent.`;
+        return `Déplacez d’abord le dossier, puis saisissez son nouvel emplacement. Ses tâches doivent être terminées ou écartées.`;
       case "ja":
-        return `先にフォルダを移動してから、新しい場所を入力してください。未完了のタスクも一緒に移ります。`;
+        return `先にフォルダを移動してから、新しい場所を入力してください。タスクはすべて完了または取りやめ済みである必要があります。`;
       case "ko":
-        return `먼저 폴더를 옮긴 다음 새 위치를 입력하세요. 열린 작업도 함께 옮겨져요.`;
+        return `먼저 폴더를 옮긴 다음 새 위치를 입력하세요. 이 프로젝트의 작업은 모두 끝났거나 중단된 상태여야 해요.`;
       case "pl":
-        return `Najpierw przenieś folder, a potem podaj jego nowe położenie. Otwarte zadania przejdą razem z nim.`;
+        return `Najpierw przenieś folder, a potem podaj jego nowe położenie. Zadania projektu muszą być ukończone lub porzucone.`;
       case "pt-BR":
-        return `Mova a pasta primeiro e depois informe o novo local. As tarefas abertas vão junto.`;
+        return `Mova a pasta primeiro e depois informe o novo local. As tarefas dele precisam estar concluídas ou descartadas.`;
       case "ru":
-        return `Сначала переместите папку, затем укажите её новое расположение. Открытые задачи перейдут вместе с ней.`;
+        return `Сначала переместите папку, затем укажите её новое расположение. Задачи проекта должны быть завершены или сняты.`;
       case "vi":
-        return `Di chuyển thư mục trước, rồi nhập vị trí mới. Các tác vụ đang mở sẽ đi cùng.`;
+        return `Di chuyển thư mục trước, rồi nhập vị trí mới. Các tác vụ của dự án phải đã hoàn tất hoặc bị bỏ qua.`;
       case "zh-Hans":
-        return `先移动文件夹，再输入它的新位置。未完成的任务会随之转移。`;
+        return `先移动文件夹，再输入它的新位置。它的任务必须已完成或已放弃。`;
       case "zh-Hant":
-        return `先移動資料夾，再輸入它的新位置。未完成的任務會隨之轉移。`;
+        return `先移動資料夾，再輸入它的新位置。它的任務必須已完成或已放棄。`;
       case "en-XA":
-        return `[Ṁöṽé ţĥé ƒöļðéŕ ƒîŕšţ, ţĥéñ éñţéŕ îţš ñéŵ ļöçáţîöñ. Îţš öþéñ ţášķš çöɱé ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ṁöṽé ţĥé ƒöļðéŕ ƒîŕšţ, ţĥéñ éñţéŕ îţš ñéŵ ļöçáţîöñ. Îţš ţášķš ɱûšţ ƀé ƒîñîšĥéð öŕ ðŕöþþéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Move the folder first, then enter its new location. Its open tasks come with it.‬`;
+        return `‮Move the folder first, then enter its new location. Its tasks must be finished or dropped.‬`;
     }
-    return `Move the folder first, then enter its new location. Its open tasks come with it.`;
+    return `Move the folder first, then enter its new location. Its tasks must be finished or dropped.`;
   }
   function settingsProjectsFolderLabel() {
     switch (currentLanguage()) {
@@ -284714,37 +281659,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSpeedCostCodex() {
     switch (currentLanguage()) {
       case "ar":
-        return `تستهلك Fast ضعفَي الاعتمادات المشتراة. وتستهلك ضعفَي رصيد باقتك على GPT-6.3 Astra وGPT-6.2، و‏2.5 ضعف على النماذج الأقدم. وتستهلك Ultrafast ‏6 أضعاف الرصيد على GPT-6.2 و‏8 أضعاف على النماذج الأقدم. وتستهلك 6 أضعاف الاعتمادات، أو 3 أضعاف على GPT-6.2 حتى 28 فبراير 2027.`;
+        return `تستهلك Ultrafast ‏8 أضعاف رصيد باقتك أو 6 أضعاف الاعتمادات المشتراة. وتستهلك Fast ‏2.5 ضعف الرصيد أو ضعفَي الاعتمادات.`;
       case "cs":
-        return `Fast čerpá 2× víc zakoupených kreditů. Z limitu vašeho tarifu čerpá 2× víc na GPT-6.3 Astra a GPT-6.2 a 2,5× víc na starších modelech. Ultrafast čerpá z limitu 6× víc na GPT-6.2 a 8× víc na starších modelech. Kreditů čerpá 6× víc, na GPT-6.2 do 28. února 2027 jen 3× víc.`;
+        return `Ultrafast čerpá 8× víc z limitu vašeho tarifu nebo 6× víc zakoupených kreditů. Fast čerpá 2,5× víc z limitu nebo 2× víc kreditů.`;
       case "de":
-        return `Fast verbraucht das 2-Fache gekauften Guthabens. Vom Kontingent deines Tarifs verbraucht es bei GPT-6.3 Astra und GPT-6.2 das 2-Fache, bei älteren Modellen das 2,5-Fache. Ultrafast verbraucht bei GPT-6.2 das 6-Fache des Kontingents, bei älteren Modellen das 8-Fache. Vom Guthaben verbraucht es das 6-Fache, bei GPT-6.2 bis zum 28. Februar 2027 das 3-Fache.`;
+        return `Ultrafast verbraucht das 8-Fache des Kontingents deines Tarifs oder das 6-Fache gekauften Guthabens. Fast verbraucht das 2,5-Fache des Kontingents oder das 2-Fache des Guthabens.`;
       case "es":
-        return `Fast usa 2× los créditos comprados. Usa 2× la asignación de tu plan en GPT-6.3 Astra y GPT-6.2, y 2,5× en modelos anteriores. Ultrafast usa 6× la asignación en GPT-6.2 y 8× en modelos anteriores. Usa 6× los créditos, o 3× en GPT-6.2 hasta el 28 de febrero de 2027.`;
+        return `Ultrafast usa 8× la asignación de tu plan o 6× los créditos comprados. Fast usa 2,5× la asignación o 2× los créditos.`;
       case "fr":
-        return `Fast utilise 2× les crédits achetés. Il utilise 2× l’allocation de votre forfait sur GPT-6.3 Astra et GPT-6.2, et 2,5× sur les modèles plus anciens. Ultrafast utilise 6× l’allocation sur GPT-6.2 et 8× sur les modèles plus anciens. Il utilise 6× les crédits, ou 3× sur GPT-6.2 jusqu’au 28 février 2027.`;
+        return `Ultrafast utilise 8× l’allocation de votre forfait ou 6× les crédits achetés. Fast utilise 2,5× l’allocation ou 2× les crédits.`;
       case "ja":
-        return `Fast は購入したクレジットを 2 倍使います。プランの利用枠は、GPT-6.3 Astra と GPT-6.2 で 2 倍、それより古いモデルで 2.5 倍使います。Ultrafast は利用枠を GPT-6.2 で 6 倍、それより古いモデルで 8 倍使います。クレジットは 6 倍、GPT-6.2 では 2027 年 2 月 28 日まで 3 倍使います。`;
+        return `Ultrafast はプランの利用枠を 8 倍、または購入したクレジットを 6 倍使います。Fast は利用枠を 2.5 倍、またはクレジットを 2 倍使います。`;
       case "ko":
-        return `Fast는 구매한 크레딧을 2배 써요. 사용 한도는 GPT-6.3 Astra와 GPT-6.2에서 2배, 이전 모델에서 2.5배 써요. Ultrafast는 한도를 GPT-6.2에서 6배, 이전 모델에서 8배 써요. 크레딧은 6배 쓰고, GPT-6.2에서는 2027년 2월 28일까지 3배 써요.`;
+        return `Ultrafast는 사용 한도를 8배, 또는 구매한 크레딧을 6배 써요. Fast는 한도를 2.5배, 또는 크레딧을 2배 써요.`;
       case "pl":
-        return `Fast zużywa 2 razy więcej kupionych kredytów. Limitu twojego planu zużywa 2 razy więcej na GPT-6.3 Astra i GPT-6.2, a na starszych modelach 2,5 raza więcej. Ultrafast zużywa 6 razy więcej limitu na GPT-6.2 i 8 razy więcej na starszych modelach. Kredytów zużywa 6 razy więcej, a na GPT-6.2 do 28 lutego 2027 r. 3 razy więcej.`;
+        return `Ultrafast zużywa 8 razy więcej limitu twojego planu lub 6 razy więcej kupionych kredytów. Fast zużywa 2,5 raza więcej limitu lub 2 razy więcej kredytów.`;
       case "pt-BR":
-        return `Fast usa 2× os créditos comprados. Usa 2× a franquia do seu plano no GPT-6.3 Astra e no GPT-6.2, e 2,5× em modelos mais antigos. Ultrafast usa 6× a franquia no GPT-6.2 e 8× em modelos mais antigos. Usa 6× os créditos, ou 3× no GPT-6.2 até 28 de fevereiro de 2027.`;
+        return `Ultrafast usa 8× a franquia do seu plano ou 6× os créditos comprados. Fast usa 2,5× a franquia ou 2× os créditos.`;
       case "ru":
-        return `Fast расходует в 2 раза больше купленных кредитов. Лимита вашего тарифа она расходует в 2 раза больше на GPT-6.3 Astra и GPT-6.2 и в 2,5 раза больше на более старых моделях. Ultrafast расходует в 6 раз больше лимита на GPT-6.2 и в 8 раз больше на более старых моделях. Кредитов она расходует в 6 раз больше, а на GPT-6.2 до 28 февраля 2027 г. включительно — в 3 раза больше.`;
+        return `Ultrafast расходует в 8 раз больше лимита вашего тарифа или в 6 раз больше купленных кредитов. Fast расходует в 2,5 раза больше лимита или в 2 раза больше кредитов.`;
       case "vi":
-        return `Fast dùng gấp 2 lần tín dụng đã mua. Fast dùng gấp 2 lần hạn mức gói của bạn trên GPT-6.3 Astra và GPT-6.2, và gấp 2,5 lần trên các mô hình cũ hơn. Ultrafast dùng gấp 6 lần hạn mức trên GPT-6.2 và gấp 8 lần trên các mô hình cũ hơn. Ultrafast dùng gấp 6 lần tín dụng, hoặc gấp 3 lần trên GPT-6.2 đến hết ngày 28 tháng 2 năm 2027.`;
+        return `Ultrafast dùng gấp 8 lần hạn mức gói của bạn hoặc gấp 6 lần tín dụng đã mua. Fast dùng gấp 2,5 lần hạn mức hoặc gấp 2 lần tín dụng.`;
       case "zh-Hans":
-        return `Fast 会用掉 2 倍的已购点数。在 GPT-6.3 Astra 和 GPT-6.2 上会用掉 2 倍的套餐额度，在更早的模型上为 2.5 倍。Ultrafast 在 GPT-6.2 上会用掉 6 倍额度，在更早的模型上为 8 倍。点数会用掉 6 倍，在 GPT-6.2 上到 2027 年 2 月 28 日为止为 3 倍。`;
+        return `Ultrafast 会用掉 8 倍的套餐额度或 6 倍的已购点数。Fast 会用掉 2.5 倍额度或 2 倍点数。`;
       case "zh-Hant":
-        return `Fast 會用掉 2 倍的已購點數。在 GPT-6.3 Astra 和 GPT-6.2 上會用掉 2 倍的方案額度，在更早的模型上為 2.5 倍。Ultrafast 在 GPT-6.2 上會用掉 6 倍額度，在更早的模型上為 8 倍。點數會用掉 6 倍，在 GPT-6.2 上到 2027 年 2 月 28 日為止為 3 倍。`;
+        return `Ultrafast 會用掉 8 倍的方案額度或 6 倍的已購點數。Fast 會用掉 2.5 倍額度或 2 倍點數。`;
       case "en-XA":
-        return `[Ƒášţ ûšéš 2× þûŕçĥášéð çŕéðîţš. Îţ ûšéš 2× ýöûŕ þļáñ’š áļļöŵáñçé öñ ĜÞŢ-6.3 Åšţŕá áñð ĜÞŢ-6.2, áñð 2.5× öñ öļðéŕ ɱöðéļš. Ûļţŕáƒášţ ûšéš 6× áļļöŵáñçé öñ ĜÞŢ-6.2 áñð 8× öñ öļðéŕ ɱöðéļš. Îţ ûšéš 6× çŕéðîţš, öŕ 3× öñ ĜÞŢ-6.2 ţĥŕöûĝĥ Ƒéƀŕûáŕý 28, 2027. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ûļţŕáƒášţ ûšéš 8× ýöûŕ þļáñ’š áļļöŵáñçé öŕ 6× þûŕçĥášéð çŕéðîţš. Ƒášţ ûšéš 2.5× áļļöŵáñçé öŕ 2× çŕéðîţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Fast uses 2× purchased credits. It uses 2× your plan’s allowance on GPT-6.3 Astra and GPT-6.2, and 2.5× on older models. Ultrafast uses 6× allowance on GPT-6.2 and 8× on older models. It uses 6× credits, or 3× on GPT-6.2 through February 28, 2027.‬`;
+        return `‮Ultrafast uses 8× your plan’s allowance or 6× purchased credits. Fast uses 2.5× allowance or 2× credits.‬`;
     }
-    return `Fast uses 2× purchased credits. It uses 2× your plan’s allowance on GPT-6.3 Astra and GPT-6.2, and 2.5× on older models. Ultrafast uses 6× allowance on GPT-6.2 and 8× on older models. It uses 6× credits, or 3× on GPT-6.2 through February 28, 2027.`;
+    return `Ultrafast uses 8× your plan’s allowance or 6× purchased credits. Fast uses 2.5× allowance or 2× credits.`;
   }
   function settingsSpeedCostGrok() {
     switch (currentLanguage()) {
@@ -292174,31 +289119,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsUpdateChannelAbout() {
     switch (currentLanguage()) {
       case "ar":
-        return `تتبع القناة «المستقرة» الإصدارات المنشورة. وتشمل «ألفا» الإصدارات المبكرة أيضًا. ولا يثبّت تغيير القناة نسخة أقدم أبدًا.`;
+        return `يتبع Stable الإصدارات المنشورة. ويشمل Alpha الإصدارات المبكرة أيضًا. ولا يثبّت تغيير القناة نسخة أقدم أبدًا.`;
       case "cs":
-        return `„Stabilní“ sleduje zveřejněná vydání. „Alfa“ zahrnuje i předběžná vydání. Změna kanálu nikdy nenainstaluje starší verzi.`;
+        return `Stabilní aktualizace sledují zveřejněná vydání. Alfa aktualizace zahrnují i předběžná vydání. Změna kanálu nikdy nenainstaluje starší verzi.`;
       case "de":
-        return `„Stabil“ folgt veröffentlichten Versionen. „Alpha“ bekommt auch frühe Versionen. Ein Wechsel des Kanals installiert nie eine ältere Version.`;
+        return `Stable folgt veröffentlichten Versionen. Alpha bekommt auch frühe Versionen. Ein Wechsel des Kanals installiert nie eine ältere Version.`;
       case "es":
-        return `«Estable» sigue las versiones publicadas. «Alfa» incluye también las versiones tempranas. Cambiar de canal nunca instala una versión anterior.`;
+        return `Stable sigue las versiones publicadas. Alpha incluye también las versiones tempranas. Cambiar de canal nunca instala una versión anterior.`;
       case "fr":
         return `Stable suit les versions publiées. Alpha inclut aussi les versions précoces. Changer de canal n’installe jamais une version plus ancienne.`;
       case "ja":
-        return `「安定版」は公開済みのリリースに従います。「アルファ版」には早期リリースも含まれます。チャンネルを切り替えても、古いバージョンがインストールされることはありません。`;
+        return `Stable は公開済みのリリースに従います。Alpha には早期リリースも含まれます。チャンネルを切り替えても、古いバージョンがインストールされることはありません。`;
       case "ko":
-        return `“안정”은 공개된 버전을 따라가요. “알파”에는 초기 버전도 포함돼요. 채널을 바꿔도 이전 버전이 설치되지는 않아요.`;
+        return `Stable은 공개된 버전을 따라가요. Alpha에는 초기 버전도 포함돼요. 채널을 바꿔도 이전 버전이 설치되지는 않아요.`;
       case "pl":
-        return `„Stabilny” podąża za opublikowanymi wydaniami. „Alfa” obejmuje także wczesne wydania. Zmiana kanału nigdy nie instaluje starszej wersji.`;
+        return `Stable podąża za opublikowanymi wydaniami. Alpha obejmuje także wczesne wydania. Zmiana kanału nigdy nie instaluje starszej wersji.`;
       case "pt-BR":
-        return `“Estável” acompanha as versões publicadas. “Alfa” inclui também as versões iniciais. Trocar de canal nunca instala uma versão mais antiga.`;
+        return `Stable acompanha as versões publicadas. Alpha inclui também as versões iniciais. Trocar de canal nunca instala uma versão mais antiga.`;
       case "ru":
         return `Stable следует опубликованным версиям. Alpha включает и ранние версии. Смена канала никогда не устанавливает более старую версию.`;
       case "vi":
-        return `“Ổn định” theo các bản phát hành chính thức. “Alpha” có cả các bản phát hành sớm. Đổi kênh không bao giờ cài phiên bản cũ hơn.`;
+        return `Stable theo các bản phát hành chính thức. Alpha có cả các bản phát hành sớm. Đổi kênh không bao giờ cài phiên bản cũ hơn.`;
       case "zh-Hans":
-        return `“稳定版”跟随已发布的版本。“Alpha 版”还包括早期版本。切换渠道绝不会安装更旧的版本。`;
+        return `Stable 跟随已发布的版本。Alpha 还包括早期版本。切换渠道绝不会安装更旧的版本。`;
       case "zh-Hant":
-        return `「穩定版」跟隨已發布的版本。「Alpha 版」還包括早期版本。切換管道絕不會安裝更舊的版本。`;
+        return `Stable 跟隨已發布的版本。Alpha 還包括早期版本。切換管道絕不會安裝更舊的版本。`;
       case "en-XA":
         return `[Šţáƀļé ƒöļļöŵš þûƀļîšĥéð ŕéļéášéš. Åļþĥá îñçļûðéš éáŕļý ŕéļéášéš. Çĥáñĝîñĝ çĥáññéļš ñéṽéŕ îñšţáļļš áñ öļðéŕ ṽéŕšîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
@@ -306146,42 +303091,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${care} rigor`;
   }
-  function settleCareAuthorRecordRest(input2) {
-    const handle = input2.handle;
-    switch (currentLanguage()) {
-      case "ar":
-        return `من سجل Infinitary الخاص بـ @${handle}؛ لم يضبط طاقمك هذه العناية.`;
-      case "cs":
-        return `Ze záznamu Infinitary uživatele @${handle}; tuto důkladnost nenastavila vaše posádka.`;
-      case "de":
-        return `Aus dem Infinitary-Nachweis von @${handle}; deine Crew hat diese Sorgfalt nicht gesetzt.`;
-      case "es":
-        return `Del registro de Infinitary de @${handle}; tu tripulación no fijó este cuidado.`;
-      case "fr":
-        return `D'après le relevé Infinitary de @${handle} ; votre équipage n'a pas fixé ce soin.`;
-      case "ja":
-        return `@${handle} の Infinitary の記録によるもので、あなたのクルーが設定した慎重さではありません。`;
-      case "ko":
-        return `@${handle}님의 Infinitary 기록에서 온 것으로, 내 크루가 정한 신중함이 아니에요.`;
-      case "pl":
-        return `Z zapisu Infinitary od @${handle}; twoja załoga nie ustawiła tej staranności.`;
-      case "pt-BR":
-        return `Do registro do Infinitary de @${handle}; sua tripulação não definiu este cuidado.`;
-      case "ru":
-        return `Из записи Infinitary от @${handle}; ваша команда не задавала эту тщательность.`;
-      case "vi":
-        return `Lấy từ bản ghi Infinitary của @${handle}; đội của bạn không đặt mức cẩn thận này.`;
-      case "zh-Hans":
-        return `来自 @${handle} 的 Infinitary 记录；不是你的船员设定的谨慎程度。`;
-      case "zh-Hant":
-        return `來自 @${handle} 的 Infinitary 紀錄；不是你的船員設定的謹慎程度。`;
-      case "en-XA":
-        return `[Ƒŕöɱ @${handle}'š Îñƒîñîţáŕý ŕéçöŕð; ýöûŕ çŕéŵ ðîð ñöţ šéţ ţĥîš çáŕé. ~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮From @‬${handle}‮'s Infinitary record; your crew did not set this care.‬`;
-    }
-    return `From @${handle}'s Infinitary record; your crew did not set this care.`;
-  }
   function settleChangeDraft() {
     switch (currentLanguage()) {
       case "ar":
@@ -309843,84 +306752,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `queued for ${duration2}`;
   }
-  function settleReviewAuthorEarlierRest(input2) {
-    const handle = input2.handle;
-    const offered = input2.offered;
-    const version2 = input2.version;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يذكر سجل Infinitary الخاص بـ @${handle} النسخة ${version2}، لا ${offered}، النسخة المعروضة. يعرض التطبيق كلمات من وصف طلب السحب؛ ولا يستطيع تأكيدها.`;
-      case "cs":
-        return `Záznam Infinitary uživatele @${handle} uvádí verzi ${version2}, ne nabízenou verzi ${offered}. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.`;
-      case "de":
-        return `Der Infinitary-Nachweis von @${handle} nennt ${version2}, nicht ${offered}, die angebotene Version. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.`;
-      case "es":
-        return `El registro de Infinitary de @${handle} nombra ${version2}, no ${offered}, la versión ofrecida. La aplicación muestra palabras de la descripción de la solicitud; no puede confirmarlas.`;
-      case "fr":
-        return `Le relevé Infinitary de @${handle} nomme ${version2}, pas ${offered}, la version proposée. L'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.`;
-      case "ja":
-        return `@${handle} の Infinitary の記録が示すのは ${version2} で、提示中のバージョン ${offered} ではありません。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。`;
-      case "ko":
-        return `@${handle}님 Infinitary 기록은 제시된 버전 ${offered}이 아니라 ${version2}을 가리켜요. 앱은 끌어오기 요청 설명의 글을 보여 줄 뿐 확인할 수는 없어요.`;
-      case "pl":
-        return `Zapis Infinitary od @${handle} wskazuje ${version2}, a nie ${offered}, oferowaną wersję. Aplikacja pokazuje słowa z opisu pull requesta; nie może ich potwierdzić.`;
-      case "pt-BR":
-        return `O registro do Infinitary de @${handle} cita ${version2}, não ${offered}, a versão oferecida. O app mostra palavras da descrição da solicitação; ele não pode confirmá-las.`;
-      case "ru":
-        return `Запись Infinitary от @${handle} называет ${version2}, а не ${offered}, предложенную версию. Приложение показывает слова из описания пул-реквеста и не может их подтвердить.`;
-      case "vi":
-        return `Bản ghi Infinitary của @${handle} ghi ${version2}, không phải ${offered}, phiên bản đang đề xuất. Ứng dụng hiển thị chữ từ phần mô tả của pull request; nó không thể xác nhận chúng.`;
-      case "zh-Hans":
-        return `@${handle} 的 Infinitary 记录指的是 ${version2}，不是待合并的版本 ${offered}。应用显示的是拉取请求描述里的文字，无法确认。`;
-      case "zh-Hant":
-        return `@${handle} 的 Infinitary 紀錄指的是 ${version2}，不是待合併的版本 ${offered}。應用程式顯示的是 pull request 描述裡的文字，無法確認。`;
-      case "en-XA":
-        return `[@${handle}'š Îñƒîñîţáŕý ŕéçöŕð ñáɱéš ${version2}, ñöţ ${offered}, ţĥé ṽéŕšîöñ öñ öƒƒéŕ. Ţĥé áþþ šĥöŵš ŵöŕðš ƒŕöɱ ţĥé þûļļ ŕéǫûéšţ'š ðéšçŕîþţîöñ; îţ çáññöţ çöñƒîŕɱ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮@‬${handle}‮'s Infinitary record names ‬${version2}‮, not ‬${offered}‮, the version on offer. The app shows words from the pull request's description; it cannot confirm them.‬`;
-    }
-    return `@${handle}'s Infinitary record names ${version2}, not ${offered}, the version on offer. The app shows words from the pull request's description; it cannot confirm them.`;
-  }
-  function settleReviewAuthorRecordRest(input2) {
-    const handle = input2.handle;
-    const live = input2.live;
-    const total = input2.total;
-    const verdict = input2.verdict;
-    const version2 = input2.version;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يقول سجل Infinitary الخاص بـ @${handle} عند ${version2} إن المراجعة اجتازت والتحقق المباشر ${verdict}، ${live} من ${total} مباشرة. يعرض التطبيق كلمات من وصف طلب السحب؛ ولا يستطيع تأكيدها.`;
-      case "cs":
-        return `Záznam Infinitary uživatele @${handle} u verze ${version2} uvádí: posouzení prošlo, ověření naživo ${verdict}, ${live} z ${total} naživo. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.`;
-      case "de":
-        return `Der Infinitary-Nachweis von @${handle} bei ${version2} sagt: Review bestanden, Live-Prüfung ${verdict}, ${live} von ${total} live. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.`;
-      case "es":
-        return `El registro de Infinitary de @${handle} en ${version2} dice que la revisión se superó y la validación en vivo dio ${verdict}, ${live} de ${total} en vivo. La aplicación muestra palabras de la descripción de la solicitud; no puede confirmarlas.`;
-      case "fr":
-        return `Le relevé Infinitary de @${handle} à ${version2} indique revue réussie et validation en direct ${verdict}, ${live} sur ${total} en direct. L'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.`;
-      case "ja":
-        return `${version2} 時点の @${handle} の Infinitary の記録では、レビューは合格、実地検証は ${verdict}、${total} 件中 ${live} 件が実地です。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。`;
-      case "ko":
-        return `${version2}에서의 @${handle}님 Infinitary 기록에 따르면 검토 통과, 실제 검증 ${verdict}, ${total}개 중 ${live}개 실제 확인이에요. 앱은 끌어오기 요청 설명의 글을 보여 줄 뿐 확인할 수는 없어요.`;
-      case "pl":
-        return `Zapis Infinitary od @${handle} przy ${version2} mówi: recenzja zaliczona, sprawdzenie na żywo ${verdict}, ${live} z ${total} na żywo. Aplikacja pokazuje słowa z opisu pull requesta; nie może ich potwierdzić.`;
-      case "pt-BR":
-        return `O registro do Infinitary de @${handle} em ${version2} diz que a revisão foi aprovada e a validação ao vivo deu ${verdict}, ${live} de ${total} ao vivo. O app mostra palavras da descrição da solicitação; ele não pode confirmá-las.`;
-      case "ru":
-        return `Запись Infinitary от @${handle} на ${version2}: ревью пройдено, проверка вживую ${verdict}, ${live} из ${total} вживую. Приложение показывает слова из описания пул-реквеста и не может их подтвердить.`;
-      case "vi":
-        return `Bản ghi Infinitary của @${handle} tại ${version2} cho biết đánh giá đã qua và kiểm chứng trực tiếp ${verdict}, ${live} trên ${total} trực tiếp. Ứng dụng hiển thị chữ từ phần mô tả của pull request; nó không thể xác nhận chúng.`;
-      case "zh-Hans":
-        return `@${handle} 在 ${version2} 的 Infinitary 记录说：审查通过，实测验证 ${verdict}，${total} 项中 ${live} 项实测。应用显示的是拉取请求描述里的文字，无法确认。`;
-      case "zh-Hant":
-        return `@${handle} 在 ${version2} 的 Infinitary 紀錄說：審查通過，實際驗證 ${verdict}，${total} 項中 ${live} 項實測。應用程式顯示的是 pull request 描述裡的文字，無法確認。`;
-      case "en-XA":
-        return `[@${handle}'š Îñƒîñîţáŕý ŕéçöŕð áţ ${version2} šáýš ŕéṽîéŵ þáššéð áñð ļîṽé ṽáļîðáţîöñ ${verdict}, ${live} öƒ ${total} ļîṽé. Ţĥé áþþ šĥöŵš ŵöŕðš ƒŕöɱ ţĥé þûļļ ŕéǫûéšţ'š ðéšçŕîþţîöñ; îţ çáññöţ çöñƒîŕɱ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮@‬${handle}‮'s Infinitary record at ‬${version2}‮ says review passed and live validation ‬${verdict}‮, ‬${live}‮ of ‬${total}‮ live. The app shows words from the pull request's description; it cannot confirm them.‬`;
-    }
-    return `@${handle}'s Infinitary record at ${version2} says review passed and live validation ${verdict}, ${live} of ${total} live. The app shows words from the pull request's description; it cannot confirm them.`;
-  }
   function settleReviewBlocked() {
     switch (currentLanguage()) {
       case "ar":
@@ -310060,41 +306891,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Review‬`;
     }
     return `Review`;
-  }
-  function settleReviewNoneRecorded() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا شيء مسجّل`;
-      case "cs":
-        return `nic nezaznamenáno`;
-      case "de":
-        return `keines erfasst`;
-      case "es":
-        return `ninguna registrada`;
-      case "fr":
-        return `aucune enregistrée`;
-      case "ja":
-        return `記録なし`;
-      case "ko":
-        return `기록 없음`;
-      case "pl":
-        return `brak zapisu`;
-      case "pt-BR":
-        return `nenhuma registrada`;
-      case "ru":
-        return `не записано`;
-      case "vi":
-        return `chưa có ghi nhận`;
-      case "zh-Hans":
-        return `无记录`;
-      case "zh-Hant":
-        return `無紀錄`;
-      case "en-XA":
-        return `[ñöñé ŕéçöŕðéð ~~~~~]`;
-      case "ar-XB":
-        return `‮none recorded‬`;
-    }
-    return `none recorded`;
   }
   function settleReviewOpen() {
     switch (currentLanguage()) {
@@ -339619,41 +336415,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Task prompt`;
   }
-  function updateAhead() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `هذه النسخة أحدث مما في هذه القناة. ستنتظر إصدارًا أحدث، دون العودة إلى إصدار أقدم.`;
-      case "cs":
-        return `Tato kopie je novější než tento kanál. Počká na novější vydání a ke starší verzi se nevrátí.`;
-      case "de":
-        return `Diese Kopie ist diesem Kanal voraus. Sie wartet auf eine neuere Version, ohne zu einer älteren zurückzukehren.`;
-      case "es":
-        return `Esta copia va por delante de este canal. Esperará a una versión más reciente, sin volver a una anterior.`;
-      case "fr":
-        return `Cette copie est en avance sur ce canal. Elle attendra une version plus récente, sans revenir en arrière.`;
-      case "ja":
-        return `このコピーは、このチャンネルより新しいバージョンです。古いバージョンには戻らず、より新しいリリースを待ちます。`;
-      case "ko":
-        return `이 사본은 이 채널보다 앞선 버전이에요. 이전 버전으로 돌아가지 않고 더 새로운 릴리스를 기다려요.`;
-      case "pl":
-        return `Ta kopia wyprzedza ten kanał. Poczeka na nowsze wydanie, bez powrotu do starszej wersji.`;
-      case "pt-BR":
-        return `Esta cópia está à frente deste canal. Ela vai esperar uma versão mais recente, sem voltar para uma anterior.`;
-      case "ru":
-        return `Эта копия новее, чем версия в этом канале. Она дождётся более нового выпуска и не вернётся к старой версии.`;
-      case "vi":
-        return `Bản sao này mới hơn kênh này. Bản sao sẽ chờ một bản phát hành mới hơn, không quay về phiên bản cũ.`;
-      case "zh-Hans":
-        return `这份副本比此渠道的版本更新。它会等待更新的版本，不会退回旧版本。`;
-      case "zh-Hant":
-        return `這份副本比此管道的版本更新。它會等待更新的版本，不會退回舊版本。`;
-      case "en-XA":
-        return `[Ţĥîš çöþý îš áĥéáð öƒ ţĥîš çĥáññéļ. Îţ ŵîļļ ŵáîţ ƒöŕ á ñéŵéŕ ŕéļéášé, ŵîţĥöûţ ðöŵñĝŕáðîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮This copy is ahead of this channel. It will wait for a newer release, without downgrading.‬`;
-    }
-    return `This copy is ahead of this channel. It will wait for a newer release, without downgrading.`;
-  }
   function updateAlreadyInstalling() {
     switch (currentLanguage()) {
       case "ar":
@@ -339688,148 +336449,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The update is already installing.‬`;
     }
     return `The update is already installing.`;
-  }
-  function updateAndRestart() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحديث وإعادة التشغيل`;
-      case "cs":
-        return `Aktualizovat a restartovat`;
-      case "de":
-        return `Aktualisieren und neu starten`;
-      case "es":
-        return `Actualizar y reiniciar`;
-      case "fr":
-        return `Mettre à jour et redémarrer`;
-      case "ja":
-        return `アップデートして再起動`;
-      case "ko":
-        return `업데이트 후 다시 시작`;
-      case "pl":
-        return `Zaktualizuj i uruchom ponownie`;
-      case "pt-BR":
-        return `Atualizar e reiniciar`;
-      case "ru":
-        return `Обновить и перезапустить`;
-      case "vi":
-        return `Cập nhật và khởi động lại`;
-      case "zh-Hans":
-        return `更新并重启`;
-      case "zh-Hant":
-        return `更新並重新啟動`;
-      case "en-XA":
-        return `[Ûþðáţé áñð ŕéšţáŕţ ~~~~~~]`;
-      case "ar-XB":
-        return `‮Update and restart‬`;
-    }
-    return `Update and restart`;
-  }
-  function updateAppImageMissing() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر على Infinitary العثور على ملف AppImage الذي يعمل منه، لذا لم يُثبَّت شيء.`;
-      case "cs":
-        return `Aplikace Infinitary nemůže najít soubor AppImage, ze kterého běží, takže se nic nenainstalovalo.`;
-      case "de":
-        return `Infinitary findet das AppImage nicht, aus dem es läuft, daher wurde nichts installiert.`;
-      case "es":
-        return `Infinitary no encuentra la AppImage desde la que se ejecuta, así que no se instaló nada.`;
-      case "fr":
-        return `Infinitary ne trouve pas l’AppImage depuis laquelle il s’exécute ; rien n’a donc été installé.`;
-      case "ja":
-        return `Infinitary は実行元の AppImage を見つけられないため、何もインストールしませんでした。`;
-      case "ko":
-        return `Infinitary가 실행 중인 AppImage를 찾지 못해서 아무것도 설치하지 않았어요.`;
-      case "pl":
-        return `Infinitary nie może znaleźć pliku AppImage, z którego działa, więc niczego nie zainstalowano.`;
-      case "pt-BR":
-        return `O Infinitary não encontra a AppImage de onde está rodando, então nada foi instalado.`;
-      case "ru":
-        return `Infinitary не может найти файл AppImage, из которого запущено приложение, поэтому ничего не установлено.`;
-      case "vi":
-        return `Infinitary không tìm thấy tệp AppImage mà ứng dụng đang chạy, nên chưa có gì được cài đặt.`;
-      case "zh-Hans":
-        return `Infinitary 找不到它运行所用的 AppImage，因此未安装任何内容。`;
-      case "zh-Hant":
-        return `Infinitary 找不到它執行所用的 AppImage，因此未安裝任何內容。`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý çáññöţ ƒîñð ţĥé ÅþþÎɱáĝé îţ ŕûñš ƒŕöɱ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary cannot find the AppImage it runs from, so nothing was installed.‬`;
-    }
-    return `Infinitary cannot find the AppImage it runs from, so nothing was installed.`;
-  }
-  function updateAppImageNotReplaced(input2) {
-    const target = input2.target;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يستطيع Infinitary استبدال ${target}. انقل الملف إلى مجلد تملكه، مثل مجلد المنزل، ثم حاول مرة أخرى.`;
-      case "cs":
-        return `Aplikace Infinitary nemůže nahradit soubor ${target}. Přesuňte ho do složky, která patří vám, například do své domovské složky, a zkuste to znovu.`;
-      case "de":
-        return `Infinitary kann ${target} nicht ersetzen. Verschiebe die Datei in einen Ordner, der dir gehört, etwa deinen Benutzerordner, und versuche es erneut.`;
-      case "es":
-        return `Infinitary no puede reemplazar ${target}. Mueve el archivo a una carpeta tuya, como tu carpeta personal, e inténtalo de nuevo.`;
-      case "fr":
-        return `Infinitary ne peut pas remplacer ${target}. Déplacez ce fichier dans un dossier qui vous appartient, comme votre dossier personnel, puis réessayez.`;
-      case "ja":
-        return `Infinitary は ${target} を置き換えられません。ホームフォルダなど、自分が所有するフォルダに移動して、もう一度お試しください。`;
-      case "ko":
-        return `Infinitary가 ${target} 파일을 바꿀 수 없어요. 홈 폴더처럼 본인 소유의 폴더로 옮긴 후 다시 시도하세요.`;
-      case "pl":
-        return `Infinitary nie może zastąpić pliku ${target}. Przenieś go do folderu, który należy do ciebie, na przykład do folderu domowego, i spróbuj ponownie.`;
-      case "pt-BR":
-        return `O Infinitary não consegue substituir ${target}. Mova o arquivo para uma pasta sua, como sua pasta pessoal, e tente de novo.`;
-      case "ru":
-        return `Infinitary не может заменить файл ${target}. Переместите его в папку, которая принадлежит вам, например в домашнюю, и попробуйте снова.`;
-      case "vi":
-        return `Infinitary không thể thay thế ${target}. Hãy chuyển tệp sang một thư mục bạn sở hữu, chẳng hạn thư mục chính của bạn, rồi thử lại.`;
-      case "zh-Hans":
-        return `Infinitary 无法替换 ${target}。请将它移到你拥有的文件夹（例如你的个人文件夹）中，然后重试。`;
-      case "zh-Hant":
-        return `Infinitary 無法取代 ${target}。請將它移到你擁有的資料夾（例如你的個人資料夾），然後再試一次。`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý çáññöţ ŕéþļáçé ${target}. Ṁöṽé îţ ţö á ƒöļðéŕ ýöû öŵñ, šûçĥ áš ýöûŕ ĥöɱé ƒöļðéŕ, áñð ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary cannot replace ‬${target}‮. Move it to a folder you own, such as your home folder, and try again.‬`;
-    }
-    return `Infinitary cannot replace ${target}. Move it to a folder you own, such as your home folder, and try again.`;
-  }
-  function updateAvailable(input2) {
-    const version2 = input2.version;
-    switch (currentLanguage()) {
-      case "ar":
-        return `الإصدار ${version2} متاح.`;
-      case "cs":
-        return `Je k dispozici verze ${version2}.`;
-      case "de":
-        return `Version ${version2} ist verfügbar.`;
-      case "es":
-        return `La versión ${version2} está disponible.`;
-      case "fr":
-        return `La version ${version2} est disponible.`;
-      case "ja":
-        return `バージョン ${version2} を利用できます。`;
-      case "ko":
-        return `버전 ${version2}을(를) 사용할 수 있어요.`;
-      case "pl":
-        return `Dostępna jest wersja ${version2}.`;
-      case "pt-BR":
-        return `A versão ${version2} está disponível.`;
-      case "ru":
-        return `Доступна версия ${version2}.`;
-      case "vi":
-        return `Đã có phiên bản ${version2}.`;
-      case "zh-Hans":
-        return `版本 ${version2} 可用。`;
-      case "zh-Hant":
-        return `版本 ${version2} 可供使用。`;
-      case "en-XA":
-        return `[Ṽéŕšîöñ ${version2} îš áṽáîļáƀļé. ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Version ‬${version2}‮ is available.‬`;
-    }
-    return `Version ${version2} is available.`;
   }
   function updateCaskFailed(input2) {
     const command = input2.command;
@@ -339867,111 +336486,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Homebrew could not upgrade Infinitary, so nothing changed. Run ${command} in Terminal to see why.`;
   }
-  function updateChannelAlpha() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ألفا`;
-      case "cs":
-        return `Alfa`;
-      case "de":
-        return `Alpha`;
-      case "es":
-        return `Alfa`;
-      case "fr":
-        return `Alpha`;
-      case "ja":
-        return `アルファ版`;
-      case "ko":
-        return `알파`;
-      case "pl":
-        return `Alfa`;
-      case "pt-BR":
-        return `Alfa`;
-      case "ru":
-        return `Alpha`;
-      case "vi":
-        return `Alpha`;
-      case "zh-Hans":
-        return `Alpha 版`;
-      case "zh-Hant":
-        return `Alpha 版`;
-      case "en-XA":
-        return `[Åļþĥá ~~]`;
-      case "ar-XB":
-        return `‮Alpha‬`;
-    }
-    return `Alpha`;
-  }
-  function updateChannelFailed() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر تغيير قناة التحديث. حاول مرة أخرى بعد انتهاء أي تحديث جارٍ.`;
-      case "cs":
-        return `Kanál aktualizací se nepodařilo změnit. Zkuste to znovu, až žádná aktualizace nepoběží.`;
-      case "de":
-        return `Der Update-Kanal konnte nicht gewechselt werden. Versuche es erneut, sobald kein Update mehr läuft.`;
-      case "es":
-        return `No se pudo cambiar el canal de actualizaciones. Inténtalo de nuevo cuando no haya ninguna actualización en curso.`;
-      case "fr":
-        return `Le canal de mise à jour n’a pas pu être changé. Réessayez une fois toute mise à jour terminée.`;
-      case "ja":
-        return `アップデートチャンネルを変更できませんでした。進行中のアップデートが終わってから、もう一度お試しください。`;
-      case "ko":
-        return `업데이트 채널을 바꾸지 못했어요. 진행 중인 업데이트가 끝난 후 다시 시도하세요.`;
-      case "pl":
-        return `Nie udało się zmienić kanału aktualizacji. Spróbuj ponownie, gdy żadna aktualizacja nie będzie już trwać.`;
-      case "pt-BR":
-        return `Não foi possível trocar o canal de atualização. Tente de novo quando nenhuma atualização estiver em andamento.`;
-      case "ru":
-        return `Не удалось сменить канал обновлений. Попробуйте снова, когда ни одно обновление не будет выполняться.`;
-      case "vi":
-        return `Không đổi được kênh cập nhật. Hãy thử lại khi không còn bản cập nhật nào đang chạy.`;
-      case "zh-Hans":
-        return `无法更改更新渠道。请等正在进行的更新完成后重试。`;
-      case "zh-Hant":
-        return `無法變更更新管道。請等進行中的更新完成後再試一次。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé çĥáññéļ çöûļð ñöţ ƀé çĥáñĝéð. Ţŕý áĝáîñ áƒţéŕ áñý ûþðáţé ĥáš ƒîñîšĥéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update channel could not be changed. Try again after any update has finished.‬`;
-    }
-    return `The update channel could not be changed. Try again after any update has finished.`;
-  }
-  function updateChannelLetGo() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تغيّرت القناة، لذا أُلغي التحديث السابق.`;
-      case "cs":
-        return `Kanál se změnil, takže předchozí aktualizace byla zrušena.`;
-      case "de":
-        return `Der Kanal wurde gewechselt, daher wurde das vorherige Update abgebrochen.`;
-      case "es":
-        return `El canal cambió, así que se canceló la actualización anterior.`;
-      case "fr":
-        return `Le canal a changé ; la mise à jour précédente a donc été annulée.`;
-      case "ja":
-        return `チャンネルが変わったため、前のアップデートはキャンセルされました。`;
-      case "ko":
-        return `채널이 바뀌어서 이전 업데이트를 취소했어요.`;
-      case "pl":
-        return `Kanał się zmienił, więc poprzednia aktualizacja została anulowana.`;
-      case "pt-BR":
-        return `O canal mudou, então a atualização anterior foi cancelada.`;
-      case "ru":
-        return `Канал сменился, поэтому предыдущее обновление отменено.`;
-      case "vi":
-        return `Kênh đã đổi, nên bản cập nhật trước đó đã bị hủy.`;
-      case "zh-Hans":
-        return `渠道已更改，因此取消了之前的更新。`;
-      case "zh-Hant":
-        return `管道已變更，因此取消了先前的更新。`;
-      case "en-XA":
-        return `[Ţĥé çĥáññéļ çĥáñĝéð, šö ţĥé þŕéṽîöûš ûþðáţé ŵáš çáñçéļļéð. ~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The channel changed, so the previous update was cancelled.‬`;
-    }
-    return `The channel changed, so the previous update was cancelled.`;
-  }
   function updateChannelNotRecorded() {
     switch (currentLanguage()) {
       case "ar":
@@ -340006,111 +336520,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary could not record the update's channel, so nothing was installed.‬`;
     }
     return `Infinitary could not record the update's channel, so nothing was installed.`;
-  }
-  function updateChannelStable() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `المستقرة`;
-      case "cs":
-        return `Stabilní`;
-      case "de":
-        return `Stabil`;
-      case "es":
-        return `Estable`;
-      case "fr":
-        return `Stable`;
-      case "ja":
-        return `安定版`;
-      case "ko":
-        return `안정`;
-      case "pl":
-        return `Stabilny`;
-      case "pt-BR":
-        return `Estável`;
-      case "ru":
-        return `Stable`;
-      case "vi":
-        return `Ổn định`;
-      case "zh-Hans":
-        return `稳定版`;
-      case "zh-Hant":
-        return `穩定版`;
-      case "en-XA":
-        return `[Šţáƀļé ~~]`;
-      case "ar-XB":
-        return `‮Stable‬`;
-    }
-    return `Stable`;
-  }
-  function updateChannelWhileInstalling() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحديث قيد التثبيت. غيّر القناة بعد إعادة تشغيل Infinitary.`;
-      case "cs":
-        return `Aktualizace se právě instaluje. Kanál změňte, až se aplikace Infinitary restartuje.`;
-      case "de":
-        return `Das Update wird gerade installiert. Wechsle den Kanal, nachdem Infinitary neu gestartet ist.`;
-      case "es":
-        return `La actualización se está instalando. Cambia de canal cuando Infinitary se reinicie.`;
-      case "fr":
-        return `La mise à jour est en cours d’installation. Changez de canal après le redémarrage d’Infinitary.`;
-      case "ja":
-        return `アップデートをインストールしています。チャンネルは Infinitary の再起動後に変更してください。`;
-      case "ko":
-        return `업데이트를 설치하고 있어요. Infinitary가 다시 시작된 후 채널을 바꾸세요.`;
-      case "pl":
-        return `Aktualizacja jest instalowana. Zmień kanał, gdy Infinitary uruchomi się ponownie.`;
-      case "pt-BR":
-        return `A atualização está sendo instalada. Troque de canal depois que o Infinitary reiniciar.`;
-      case "ru":
-        return `Обновление устанавливается. Смените канал после перезапуска Infinitary.`;
-      case "vi":
-        return `Bản cập nhật đang được cài đặt. Hãy đổi kênh sau khi Infinitary khởi động lại.`;
-      case "zh-Hans":
-        return `正在安装更新。请在 Infinitary 重启后再更改渠道。`;
-      case "zh-Hant":
-        return `正在安裝更新。請在 Infinitary 重新啟動後再變更管道。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé îš îñšţáļļîñĝ. Çĥáñĝé çĥáññéļš áƒţéŕ Îñƒîñîţáŕý ŕéšţáŕţš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update is installing. Change channels after Infinitary restarts.‬`;
-    }
-    return `The update is installing. Change channels after Infinitary restarts.`;
-  }
-  function updateCheckFailed() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر التحقق من التحديثات.`;
-      case "cs":
-        return `Nepodařilo se vyhledat aktualizace.`;
-      case "de":
-        return `Es konnte nicht nach Updates gesucht werden.`;
-      case "es":
-        return `No se pudieron buscar actualizaciones.`;
-      case "fr":
-        return `Impossible de rechercher les mises à jour.`;
-      case "ja":
-        return `アップデートを確認できませんでした。`;
-      case "ko":
-        return `업데이트를 확인하지 못했어요.`;
-      case "pl":
-        return `Nie udało się sprawdzić aktualizacji.`;
-      case "pt-BR":
-        return `Não foi possível verificar atualizações.`;
-      case "ru":
-        return `Не удалось проверить обновления.`;
-      case "vi":
-        return `Không kiểm tra được bản cập nhật.`;
-      case "zh-Hans":
-        return `未能检查更新。`;
-      case "zh-Hant":
-        return `無法檢查更新。`;
-      case "en-XA":
-        return `[Ûþðáţéš çöûļð ñöţ ƀé çĥéçķéð. ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Updates could not be checked.‬`;
-    }
-    return `Updates could not be checked.`;
   }
   function updateChecked(input2) {
     const age = input2.age;
@@ -340183,76 +336592,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Checked just now.`;
   }
-  function updateChecking() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `جارٍ التحقق من وجود تحديثات…`;
-      case "cs":
-        return `Vyhledávají se aktualizace…`;
-      case "de":
-        return `Es wird nach Updates gesucht…`;
-      case "es":
-        return `Buscando actualizaciones…`;
-      case "fr":
-        return `Recherche de mises à jour…`;
-      case "ja":
-        return `アップデートを確認しています…`;
-      case "ko":
-        return `업데이트 확인 중…`;
-      case "pl":
-        return `Sprawdzanie aktualizacji…`;
-      case "pt-BR":
-        return `Verificando atualizações…`;
-      case "ru":
-        return `Проверка обновлений…`;
-      case "vi":
-        return `Đang kiểm tra bản cập nhật…`;
-      case "zh-Hans":
-        return `正在检查更新…`;
-      case "zh-Hant":
-        return `正在檢查更新…`;
-      case "en-XA":
-        return `[Çĥéçķîñĝ ƒöŕ ûþðáţéš… ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Checking for updates…‬`;
-    }
-    return `Checking for updates…`;
-  }
-  function updateCheckingButton() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `جارٍ التحقق…`;
-      case "cs":
-        return `Kontroluje se…`;
-      case "de":
-        return `Wird geprüft…`;
-      case "es":
-        return `Comprobando…`;
-      case "fr":
-        return `Vérification…`;
-      case "ja":
-        return `確認中…`;
-      case "ko":
-        return `확인 중…`;
-      case "pl":
-        return `Sprawdzanie…`;
-      case "pt-BR":
-        return `Verificando…`;
-      case "ru":
-        return `Проверка…`;
-      case "vi":
-        return `Đang kiểm tra…`;
-      case "zh-Hans":
-        return `正在检查…`;
-      case "zh-Hant":
-        return `正在檢查…`;
-      case "en-XA":
-        return `[Çĥéçķîñĝ… ~~~]`;
-      case "ar-XB":
-        return `‮Checking…‬`;
-    }
-    return `Checking…`;
-  }
   function updateDownloadChecksum() {
     switch (currentLanguage()) {
       case "ar":
@@ -340323,41 +336662,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary cannot write in ‬${folder}‮. Move the app to a folder you own, such as your home folder, and try again.‬`;
     }
     return `Infinitary cannot write in ${folder}. Move the app to a folder you own, such as your home folder, and try again.`;
-  }
-  function updateDownloadProgress() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تقدّم التنزيل`;
-      case "cs":
-        return `Průběh stahování`;
-      case "de":
-        return `Fortschritt des Downloads`;
-      case "es":
-        return `Progreso de la descarga`;
-      case "fr":
-        return `Progression du téléchargement`;
-      case "ja":
-        return `ダウンロードの進み具合`;
-      case "ko":
-        return `다운로드 진행률`;
-      case "pl":
-        return `Postęp pobierania`;
-      case "pt-BR":
-        return `Progresso do download`;
-      case "ru":
-        return `Ход загрузки`;
-      case "vi":
-        return `Tiến độ tải xuống`;
-      case "zh-Hans":
-        return `下载进度`;
-      case "zh-Hant":
-        return `下載進度`;
-      case "en-XA":
-        return `[Ðöŵñļöáð þŕöĝŕéšš ~~~~~~]`;
-      case "ar-XB":
-        return `‮Download progress‬`;
-    }
-    return `Download progress`;
   }
   function updateDownloadRefused(input2) {
     const status = input2.status;
@@ -340465,182 +336769,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Infinitary could not reach the download. Check your connection and try again.`;
   }
-  function updateDownloading(input2) {
-    const version2 = input2.version;
-    switch (currentLanguage()) {
-      case "ar":
-        return `جارٍ تنزيل ${version2}`;
-      case "cs":
-        return `Stahuje se verze ${version2}`;
-      case "de":
-        return `${version2} wird geladen`;
-      case "es":
-        return `Descargando ${version2}`;
-      case "fr":
-        return `Téléchargement de ${version2}`;
-      case "ja":
-        return `${version2} をダウンロードしています`;
-      case "ko":
-        return `${version2} 다운로드 중`;
-      case "pl":
-        return `Pobieranie wersji ${version2}`;
-      case "pt-BR":
-        return `Baixando a ${version2}`;
-      case "ru":
-        return `Загрузка версии ${version2}`;
-      case "vi":
-        return `Đang tải ${version2}`;
-      case "zh-Hans":
-        return `正在下载 ${version2}`;
-      case "zh-Hant":
-        return `正在下載 ${version2}`;
-      case "en-XA":
-        return `[Ðöŵñļöáðîñĝ ${version2} ~~~~]`;
-      case "ar-XB":
-        return `‮Downloading ‬${version2}`;
-    }
-    return `Downloading ${version2}`;
-  }
-  function updateDownloadingButton() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `جارٍ التنزيل…`;
-      case "cs":
-        return `Stahuje se…`;
-      case "de":
-        return `Wird geladen…`;
-      case "es":
-        return `Descargando…`;
-      case "fr":
-        return `Téléchargement…`;
-      case "ja":
-        return `ダウンロード中…`;
-      case "ko":
-        return `다운로드 중…`;
-      case "pl":
-        return `Pobieranie…`;
-      case "pt-BR":
-        return `Baixando…`;
-      case "ru":
-        return `Загрузка…`;
-      case "vi":
-        return `Đang tải…`;
-      case "zh-Hans":
-        return `正在下载…`;
-      case "zh-Hant":
-        return `正在下載…`;
-      case "en-XA":
-        return `[Ðöŵñļöáðîñĝ… ~~~~]`;
-      case "ar-XB":
-        return `‮Downloading…‬`;
-    }
-    return `Downloading…`;
-  }
-  function updateFromTerminal() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يُحدَّث هذا التثبيت من الطرفية.`;
-      case "cs":
-        return `Tato instalace se aktualizuje z terminálu.`;
-      case "de":
-        return `Diese Installation wird im Terminal aktualisiert.`;
-      case "es":
-        return `Esta instalación se actualiza desde la terminal.`;
-      case "fr":
-        return `Cette installation se met à jour depuis le terminal.`;
-      case "ja":
-        return `このインストールはターミナルからアップデートします。`;
-      case "ko":
-        return `이 설치본은 터미널에서 업데이트해요.`;
-      case "pl":
-        return `Ta instalacja aktualizuje się z terminala.`;
-      case "pt-BR":
-        return `Esta instalação é atualizada pelo terminal.`;
-      case "ru":
-        return `Эта установка обновляется из терминала.`;
-      case "vi":
-        return `Bản cài đặt này được cập nhật từ terminal.`;
-      case "zh-Hans":
-        return `此安装通过终端更新。`;
-      case "zh-Hant":
-        return `這個安裝透過終端機更新。`;
-      case "en-XA":
-        return `[Ţĥîš îñšţáļļáţîöñ ûþðáţéš ƒŕöɱ ţĥé ţéŕɱîñáļ. ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮This installation updates from the terminal.‬`;
-    }
-    return `This installation updates from the terminal.`;
-  }
-  function updateInstallAsksPassword() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يطلب «تثبيت» كلمة مرورك، ثم يبدأ Infinitary من جديد.`;
-      case "cs":
-        return `„Nainstalovat“ si vyžádá vaše heslo a potom se aplikace Infinitary znovu spustí.`;
-      case "de":
-        return `„Installieren“ fragt nach deinem Passwort, danach startet Infinitary neu.`;
-      case "es":
-        return `«Instalar» pide tu contraseña y después Infinitary se inicia de nuevo.`;
-      case "fr":
-        return `« Installer » demande votre mot de passe, puis Infinitary redémarre.`;
-      case "ja":
-        return `「インストール」を押すとパスワードを求められ、その後 Infinitary がもう一度起動します。`;
-      case "ko":
-        return `“설치”를 누르면 암호를 물어본 다음 Infinitary가 다시 시작돼요.`;
-      case "pl":
-        return `„Zainstaluj” poprosi o twoje hasło, a potem Infinitary uruchomi się ponownie.`;
-      case "pt-BR":
-        return `“Instalar” pede sua senha e depois o Infinitary inicia de novo.`;
-      case "ru":
-        return `«Установить» запросит ваш пароль, после чего Infinitary запустится снова.`;
-      case "vi":
-        return `“Cài đặt” sẽ hỏi mật khẩu của bạn, rồi Infinitary khởi động lại.`;
-      case "zh-Hans":
-        return `“安装”会要求输入你的密码，然后 Infinitary 会重新启动。`;
-      case "zh-Hant":
-        return `「安裝」會要求輸入你的密碼，然後 Infinitary 會重新啟動。`;
-      case "en-XA":
-        return `[Îñšţáļļ ášķš ƒöŕ ýöûŕ þáššŵöŕð, ţĥéñ Îñƒîñîţáŕý šţáŕţš áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Install asks for your password, then Infinitary starts again.‬`;
-    }
-    return `Install asks for your password, then Infinitary starts again.`;
-  }
-  function updateInstallReplaces() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يستبدل «تثبيت» هذه النسخة، ثم يبدأ Infinitary من جديد.`;
-      case "cs":
-        return `„Nainstalovat“ nahradí tuto kopii a potom se aplikace Infinitary znovu spustí.`;
-      case "de":
-        return `„Installieren“ ersetzt diese Kopie, danach startet Infinitary neu.`;
-      case "es":
-        return `«Instalar» reemplaza esta copia y después Infinitary se inicia de nuevo.`;
-      case "fr":
-        return `« Installer » remplace cette copie, puis Infinitary redémarre.`;
-      case "ja":
-        return `「インストール」を押すとこのコピーが置き換えられ、その後 Infinitary がもう一度起動します。`;
-      case "ko":
-        return `“설치”를 누르면 이 사본을 바꾼 다음 Infinitary가 다시 시작돼요.`;
-      case "pl":
-        return `„Zainstaluj” zastąpi tę kopię, a potem Infinitary uruchomi się ponownie.`;
-      case "pt-BR":
-        return `“Instalar” substitui esta cópia e depois o Infinitary inicia de novo.`;
-      case "ru":
-        return `«Установить» заменит эту копию, после чего Infinitary запустится снова.`;
-      case "vi":
-        return `“Cài đặt” sẽ thay thế bản sao này, rồi Infinitary khởi động lại.`;
-      case "zh-Hans":
-        return `“安装”会替换这份副本，然后 Infinitary 会重新启动。`;
-      case "zh-Hant":
-        return `「安裝」會取代這份副本，然後 Infinitary 會重新啟動。`;
-      case "en-XA":
-        return `[Îñšţáļļ ŕéþļáçéš ţĥîš çöþý, ţĥéñ Îñƒîñîţáŕý šţáŕţš áĝáîñ. ~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Install replaces this copy, then Infinitary starts again.‬`;
-    }
-    return `Install replaces this copy, then Infinitary starts again.`;
-  }
   function updateInstallerNoStart() {
     switch (currentLanguage()) {
       case "ar":
@@ -340675,76 +336803,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The installer could not start, so nothing was installed.‬`;
     }
     return `The installer could not start, so nothing was installed.`;
-  }
-  function updateInstallingButton() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `جارٍ التثبيت…`;
-      case "cs":
-        return `Probíhá instalace…`;
-      case "de":
-        return `Installation läuft…`;
-      case "es":
-        return `Instalando…`;
-      case "fr":
-        return `Installation…`;
-      case "ja":
-        return `インストール中…`;
-      case "ko":
-        return `설치 중…`;
-      case "pl":
-        return `Instalowanie…`;
-      case "pt-BR":
-        return `Instalando…`;
-      case "ru":
-        return `Установка…`;
-      case "vi":
-        return `Đang cài đặt…`;
-      case "zh-Hans":
-        return `正在安装…`;
-      case "zh-Hant":
-        return `正在安裝…`;
-      case "en-XA":
-        return `[Îñšţáļļîñĝ… ~~~~]`;
-      case "ar-XB":
-        return `‮Installing…‬`;
-    }
-    return `Installing…`;
-  }
-  function updateLater() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ينتظر التحديث حتى تختاره من جديد. ويستمر عملك.`;
-      case "cs":
-        return `Aktualizace počká, dokud ji znovu nevyberete. Vaše práce pokračuje.`;
-      case "de":
-        return `Das Update wartet, bis du es wieder wählst. Deine Arbeit läuft weiter.`;
-      case "es":
-        return `La actualización espera hasta que vuelvas a elegirla. Tu trabajo continúa.`;
-      case "fr":
-        return `La mise à jour attend que vous la choisissiez de nouveau. Votre travail continue.`;
-      case "ja":
-        return `アップデートは、もう一度選ぶまで待ちます。作業はそのまま続きます。`;
-      case "ko":
-        return `업데이트는 다시 고를 때까지 기다려요. 작업은 계속 진행돼요.`;
-      case "pl":
-        return `Aktualizacja czeka, aż wybierzesz ją ponownie. Twoja praca trwa dalej.`;
-      case "pt-BR":
-        return `A atualização espera até você escolhê-la de novo. Seu trabalho continua.`;
-      case "ru":
-        return `Обновление подождёт, пока вы снова его не выберете. Ваша работа продолжается.`;
-      case "vi":
-        return `Bản cập nhật sẽ chờ đến khi bạn chọn lại. Công việc của bạn vẫn tiếp tục.`;
-      case "zh-Hans":
-        return `更新会等到你再次选择它。你的工作会继续进行。`;
-      case "zh-Hant":
-        return `更新會等到你再次選擇它。你的工作會繼續進行。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé ŵáîţš ûñţîļ ýöû çĥööšé îţ áĝáîñ. Ýöûŕ ŵöŕķ çáŕŕîéš öñ. ~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update waits until you choose it again. Your work carries on.‬`;
-    }
-    return `The update waits until you choose it again. Your work carries on.`;
   }
   function updateLinuxInstallerNeeds(input2) {
     const needs = input2.needs;
@@ -340782,217 +336840,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The system's installer stopped, so nothing changed. It could not install what this version needs: ${needs}.`;
   }
-  function updateLinuxInstallerNoStart() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر بدء مثبّت النظام، لذا لم يُثبَّت شيء.`;
-      case "cs":
-        return `Instalační program systému se nepodařilo spustit, takže se nic nenainstalovalo.`;
-      case "de":
-        return `Das Installationsprogramm des Systems konnte nicht starten, daher wurde nichts installiert.`;
-      case "es":
-        return `El instalador del sistema no pudo iniciarse, así que no se instaló nada.`;
-      case "fr":
-        return `Le programme d’installation du système n’a pas pu démarrer ; rien n’a donc été installé.`;
-      case "ja":
-        return `システムのインストーラーを起動できなかったため、何もインストールしませんでした。`;
-      case "ko":
-        return `시스템 설치 프로그램을 시작하지 못해서 아무것도 설치하지 않았어요.`;
-      case "pl":
-        return `Nie udało się uruchomić instalatora systemu, więc niczego nie zainstalowano.`;
-      case "pt-BR":
-        return `O instalador do sistema não conseguiu iniciar, então nada foi instalado.`;
-      case "ru":
-        return `Не удалось запустить системный установщик, поэтому ничего не установлено.`;
-      case "vi":
-        return `Trình cài đặt của hệ thống không thể khởi chạy, nên chưa có gì được cài đặt.`;
-      case "zh-Hans":
-        return `系统的安装程序无法启动，因此未安装任何内容。`;
-      case "zh-Hant":
-        return `系統的安裝程式無法啟動，因此未安裝任何內容。`;
-      case "en-XA":
-        return `[Ţĥé šýšţéɱ'š îñšţáļļéŕ çöûļð ñöţ šţáŕţ, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The system's installer could not start, so nothing was installed.‬`;
-    }
-    return `The system's installer could not start, so nothing was installed.`;
-  }
-  function updateLinuxInstallerStopped(input2) {
-    const said = input2.said;
-    switch (currentLanguage()) {
-      case "ar":
-        return `توقّف مثبّت النظام، لذا لم يتغيّر شيء. قال: ${said}`;
-      case "cs":
-        return `Instalační program systému se zastavil, takže se nic nezměnilo. Hlášení: ${said}`;
-      case "de":
-        return `Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es meldete: ${said}`;
-      case "es":
-        return `El instalador del sistema se detuvo, así que nada cambió. Dijo: ${said}`;
-      case "fr":
-        return `Le programme d’installation du système s’est arrêté ; rien n’a donc changé. Il a indiqué : ${said}`;
-      case "ja":
-        return `システムのインストーラーが止まったため、何も変わっていません。メッセージ: ${said}`;
-      case "ko":
-        return `시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요. 메시지: ${said}`;
-      case "pl":
-        return `Instalator systemu się zatrzymał, więc nic się nie zmieniło. Jego komunikat: ${said}`;
-      case "pt-BR":
-        return `O instalador do sistema parou, então nada mudou. Ele disse: ${said}`;
-      case "ru":
-        return `Системный установщик остановился, поэтому ничего не изменилось. Сообщение: ${said}`;
-      case "vi":
-        return `Trình cài đặt của hệ thống đã dừng, nên không có gì thay đổi. Thông báo: ${said}`;
-      case "zh-Hans":
-        return `系统的安装程序已停止，因此没有任何改变。它的信息：${said}`;
-      case "zh-Hant":
-        return `系統的安裝程式已停止，因此沒有任何改變。它的訊息：${said}`;
-      case "en-XA":
-        return `[Ţĥé šýšţéɱ'š îñšţáļļéŕ šţöþþéð, šö ñöţĥîñĝ çĥáñĝéð. Îţ šáîð: ${said} ~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The system's installer stopped, so nothing changed. It said: ‬${said}`;
-    }
-    return `The system's installer stopped, so nothing changed. It said: ${said}`;
-  }
-  function updateLinuxInstallerStoppedSilent() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `توقّف مثبّت النظام، لذا لم يتغيّر شيء.`;
-      case "cs":
-        return `Instalační program systému se zastavil, takže se nic nezměnilo.`;
-      case "de":
-        return `Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert.`;
-      case "es":
-        return `El instalador del sistema se detuvo, así que nada cambió.`;
-      case "fr":
-        return `Le programme d’installation du système s’est arrêté ; rien n’a donc changé.`;
-      case "ja":
-        return `システムのインストーラーが止まったため、何も変わっていません。`;
-      case "ko":
-        return `시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요.`;
-      case "pl":
-        return `Instalator systemu się zatrzymał, więc nic się nie zmieniło.`;
-      case "pt-BR":
-        return `O instalador do sistema parou, então nada mudou.`;
-      case "ru":
-        return `Системный установщик остановился, поэтому ничего не изменилось.`;
-      case "vi":
-        return `Trình cài đặt của hệ thống đã dừng, nên không có gì thay đổi.`;
-      case "zh-Hans":
-        return `系统的安装程序已停止，因此没有任何改变。`;
-      case "zh-Hant":
-        return `系統的安裝程式已停止，因此沒有任何改變。`;
-      case "en-XA":
-        return `[Ţĥé šýšţéɱ'š îñšţáļļéŕ šţöþþéð, šö ñöţĥîñĝ çĥáñĝéð. ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The system's installer stopped, so nothing changed.‬`;
-    }
-    return `The system's installer stopped, so nothing changed.`;
-  }
-  function updateLinuxNoPrompt() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا توجد في هذا الحاسوب طريقة لطلب كلمة مرورك، لذا لم يُثبَّت شيء.`;
-      case "cs":
-        return `Tento počítač nemá jak si vyžádat vaše heslo, takže se nic nenainstalovalo.`;
-      case "de":
-        return `Dieser Computer hat keine Möglichkeit, nach deinem Passwort zu fragen, daher wurde nichts installiert.`;
-      case "es":
-        return `Esta computadora no tiene forma de pedir tu contraseña, así que no se instaló nada.`;
-      case "fr":
-        return `Cet ordinateur n’a aucun moyen de demander votre mot de passe ; rien n’a donc été installé.`;
-      case "ja":
-        return `このコンピューターにはパスワードを求める手段がないため、何もインストールしませんでした。`;
-      case "ko":
-        return `이 컴퓨터에는 암호를 물어볼 방법이 없어서 아무것도 설치하지 않았어요.`;
-      case "pl":
-        return `Ten komputer nie ma jak zapytać o twoje hasło, więc niczego nie zainstalowano.`;
-      case "pt-BR":
-        return `Este computador não tem como pedir sua senha, então nada foi instalado.`;
-      case "ru":
-        return `На этом компьютере нечем запросить ваш пароль, поэтому ничего не установлено.`;
-      case "vi":
-        return `Máy tính này không có cách nào để hỏi mật khẩu của bạn, nên chưa có gì được cài đặt.`;
-      case "zh-Hans":
-        return `这台电脑没有办法请求你的密码，因此未安装任何内容。`;
-      case "zh-Hant":
-        return `這台電腦沒有辦法要求你的密碼，因此未安裝任何內容。`;
-      case "en-XA":
-        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö ŵáý ţö ášķ ƒöŕ ýöûŕ þáššŵöŕð, šö ñöţĥîñĝ ŵáš îñšţáļļéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮This computer has no way to ask for your password, so nothing was installed.‬`;
-    }
-    return `This computer has no way to ask for your password, so nothing was installed.`;
-  }
-  function updateMacNotInApplications() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `انسخ Infinitary إلى التطبيقات وافتح تلك النسخة قبل التحديث.`;
-      case "cs":
-        return `Před aktualizací zkopírujte Infinitary do složky Aplikace a otevřete tuto kopii.`;
-      case "de":
-        return `Kopiere Infinitary in den Ordner „Programme“ und öffne diese Kopie, bevor du aktualisierst.`;
-      case "es":
-        return `Copia Infinitary en Aplicaciones y abre esa copia antes de actualizar.`;
-      case "fr":
-        return `Copiez Infinitary dans Applications et ouvrez cette copie avant de mettre à jour.`;
-      case "ja":
-        return `アップデートの前に、Infinitary をアプリケーションフォルダーにコピーし、そのコピーを開いてください。`;
-      case "ko":
-        return `업데이트하기 전에 Infinitary를 응용 프로그램 폴더로 복사하고 그 사본을 여세요.`;
-      case "pl":
-        return `Przed aktualizacją skopiuj Infinitary do folderu Aplikacje i otwórz tę kopię.`;
-      case "pt-BR":
-        return `Copie o Infinitary para Aplicativos e abra essa cópia antes de atualizar.`;
-      case "ru":
-        return `Перед обновлением скопируйте Infinitary в «Программы» и откройте эту копию.`;
-      case "vi":
-        return `Hãy sao chép Infinitary vào Ứng dụng (Applications) và mở bản sao đó trước khi cập nhật.`;
-      case "zh-Hans":
-        return `更新前，请把 Infinitary 复制到“应用程序”，并打开那份副本。`;
-      case "zh-Hant":
-        return `更新前，請把 Infinitary 複製到「應用程式」，並開啟那份副本。`;
-      case "en-XA":
-        return `[Çöþý Îñƒîñîţáŕý îñţö Åþþļîçáţîöñš áñð öþéñ ţĥáţ çöþý ƀéƒöŕé ûþðáţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Copy Infinitary into Applications and open that copy before updating.‬`;
-    }
-    return `Copy Infinitary into Applications and open that copy before updating.`;
-  }
-  function updateMacNotInstalled() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر تثبيت التحديث. حاول مرة أخرى، أو نزّل صورة القرص من صفحة الإصدارات.`;
-      case "cs":
-        return `Aktualizaci se nepodařilo nainstalovat. Zkuste to znovu, nebo si stáhněte obraz disku ze stránky s vydáními.`;
-      case "de":
-        return `Das Update konnte nicht installiert werden. Versuche es erneut oder lade das Disk-Image von der Release-Seite herunter.`;
-      case "es":
-        return `No se pudo instalar la actualización. Inténtalo de nuevo o descarga la imagen de disco desde la página de versiones.`;
-      case "fr":
-        return `La mise à jour n’a pas pu être installée. Réessayez, ou téléchargez l’image disque depuis la page des versions.`;
-      case "ja":
-        return `アップデートをインストールできませんでした。もう一度お試しいただくか、リリースページからディスクイメージをダウンロードしてください。`;
-      case "ko":
-        return `업데이트를 설치하지 못했어요. 다시 시도하거나 릴리스 페이지에서 디스크 이미지를 다운로드하세요.`;
-      case "pl":
-        return `Nie udało się zainstalować aktualizacji. Spróbuj ponownie albo pobierz obraz dysku ze strony wydań.`;
-      case "pt-BR":
-        return `Não foi possível instalar a atualização. Tente de novo ou baixe a imagem de disco na página de versões.`;
-      case "ru":
-        return `Не удалось установить обновление. Попробуйте снова или скачайте образ диска со страницы выпусков.`;
-      case "vi":
-        return `Không cài được bản cập nhật. Hãy thử lại, hoặc tải ảnh đĩa từ trang phát hành.`;
-      case "zh-Hans":
-        return `无法安装更新。请重试，或从发布页面下载磁盘映像。`;
-      case "zh-Hant":
-        return `無法安裝更新。請再試一次，或從發行頁面下載磁碟映像檔。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé çöûļð ñöţ ƀé îñšţáļļéð. Ţŕý áĝáîñ, öŕ ðöŵñļöáð ţĥé ðîšķ îɱáĝé ƒŕöɱ ţĥé ŕéļéášéš þáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update could not be installed. Try again, or download the disk image from the releases page.‬`;
-    }
-    return `The update could not be installed. Try again, or download the disk image from the releases page.`;
-  }
   function updateMacNotStaged() {
     switch (currentLanguage()) {
       case "ar":
@@ -341027,111 +336874,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The update downloaded, but it could not be prepared to replace this copy, so nothing changed. Try again, or download the disk image from the releases page.‬`;
     }
     return `The update downloaded, but it could not be prepared to replace this copy, so nothing changed. Try again, or download the disk image from the releases page.`;
-  }
-  function updateMacTooOld() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ثبّت Infinitary على macOS Monterey أو أحدث لاستخدام التحديثات داخل التطبيق.`;
-      case "cs":
-        return `Chcete-li aktualizovat přímo v aplikaci, nainstalujte Infinitary na macOS Monterey nebo novější.`;
-      case "de":
-        return `Installiere Infinitary auf macOS Monterey oder neuer, um Updates in der App zu nutzen.`;
-      case "es":
-        return `Instala Infinitary en macOS Monterey o posterior para usar las actualizaciones dentro de la app.`;
-      case "fr":
-        return `Installez Infinitary sur macOS Monterey ou une version ultérieure pour utiliser les mises à jour dans l’app.`;
-      case "ja":
-        return `アプリ内アップデートを使うには、macOS Monterey 以降に Infinitary をインストールしてください。`;
-      case "ko":
-        return `앱 안에서 업데이트하려면 macOS Monterey 이상에 Infinitary를 설치하세요.`;
-      case "pl":
-        return `Aby korzystać z aktualizacji w aplikacji, zainstaluj Infinitary na macOS Monterey lub nowszym.`;
-      case "pt-BR":
-        return `Instale o Infinitary no macOS Monterey ou posterior para usar as atualizações no app.`;
-      case "ru":
-        return `Чтобы обновляться в приложении, установите Infinitary на macOS Monterey или новее.`;
-      case "vi":
-        return `Hãy cài Infinitary trên macOS Monterey trở lên để dùng cập nhật trong ứng dụng.`;
-      case "zh-Hans":
-        return `要使用应用内更新，请在 macOS Monterey 或更高版本上安装 Infinitary。`;
-      case "zh-Hant":
-        return `若要使用 App 內更新，請在 macOS Monterey 或以上版本安裝 Infinitary。`;
-      case "en-XA":
-        return `[Îñšţáļļ Îñƒîñîţáŕý öñ ɱáçÖŠ Ṁöñţéŕéý öŕ ļáţéŕ ţö ûšé îñ-áþþ ûþðáţéš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Install Infinitary on macOS Monterey or later to use in-app updates.‬`;
-    }
-    return `Install Infinitary on macOS Monterey or later to use in-app updates.`;
-  }
-  function updateNoRelease() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يتوفر أي إصدار في هذه القناة بعد.`;
-      case "cs":
-        return `V tomto kanálu zatím není k dispozici žádné vydání.`;
-      case "de":
-        return `In diesem Kanal ist noch keine Version verfügbar.`;
-      case "es":
-        return `Todavía no hay ninguna versión disponible en este canal.`;
-      case "fr":
-        return `Aucune version n’est encore disponible sur ce canal.`;
-      case "ja":
-        return `このチャンネルには、まだ利用できるリリースがありません。`;
-      case "ko":
-        return `이 채널에는 아직 사용할 수 있는 릴리스가 없어요.`;
-      case "pl":
-        return `W tym kanale nie ma jeszcze żadnego wydania.`;
-      case "pt-BR":
-        return `Ainda não há nenhuma versão disponível neste canal.`;
-      case "ru":
-        return `В этом канале пока нет ни одного выпуска.`;
-      case "vi":
-        return `Kênh này chưa có bản phát hành nào.`;
-      case "zh-Hans":
-        return `此渠道还没有可用的版本。`;
-      case "zh-Hant":
-        return `此管道還沒有可用的版本。`;
-      case "en-XA":
-        return `[Ñö ŕéļéášé îš áṽáîļáƀļé öñ ţĥîš çĥáññéļ ýéţ. ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮No release is available on this channel yet.‬`;
-    }
-    return `No release is available on this channel yet.`;
-  }
-  function updateNoneToInstall() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يوجد تحديث يستطيع هذا التطبيق تثبيته بنفسه.`;
-      case "cs":
-        return `Není tu žádná aktualizace, kterou by tato aplikace mohla nainstalovat sama.`;
-      case "de":
-        return `Es gibt kein Update, das diese App selbst installieren kann.`;
-      case "es":
-        return `No hay ninguna actualización que esta app pueda instalar por sí misma.`;
-      case "fr":
-        return `Il n’y a aucune mise à jour que cette app puisse installer elle-même.`;
-      case "ja":
-        return `このアプリが自分でインストールできるアップデートはありません。`;
-      case "ko":
-        return `이 앱이 직접 설치할 수 있는 업데이트가 없어요.`;
-      case "pl":
-        return `Nie ma aktualizacji, którą ta aplikacja może zainstalować sama.`;
-      case "pt-BR":
-        return `Não há nenhuma atualização que este app consiga instalar sozinho.`;
-      case "ru":
-        return `Нет обновления, которое это приложение может установить само.`;
-      case "vi":
-        return `Không có bản cập nhật nào mà ứng dụng này tự cài được.`;
-      case "zh-Hans":
-        return `没有这个应用能自行安装的更新。`;
-      case "zh-Hant":
-        return `沒有這個應用程式能自行安裝的更新。`;
-      case "en-XA":
-        return `[Ţĥéŕé îš ñö ûþðáţé ţĥîš áþþ çáñ îñšţáļļ îţšéļƒ. ~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮There is no update this app can install itself.‬`;
-    }
-    return `There is no update this app can install itself.`;
   }
   function updateNotFollowed() {
     switch (currentLanguage()) {
@@ -341168,41 +336910,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `This app no longer follows that version, so nothing was installed.`;
   }
-  function updateNotFromImage() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحديثات داخل التطبيق مخصّصة للنسخ المثبّتة من صورة القرص فقط. حدّث نسخ Homebrew عبر Homebrew.`;
-      case "cs":
-        return `Aktualizace přímo v aplikaci jsou jen pro kopie nainstalované z obrazu disku. Kopie z Homebrew aktualizujte přes Homebrew.`;
-      case "de":
-        return `Updates in der App gibt es nur für Kopien, die vom Disk-Image installiert wurden. Halte Homebrew-Kopien über Homebrew aktuell.`;
-      case "es":
-        return `Las actualizaciones dentro de la app son solo para copias instaladas desde la imagen de disco. Mantén actualizadas las copias de Homebrew con Homebrew.`;
-      case "fr":
-        return `Les mises à jour dans l’app ne concernent que les copies installées depuis l’image disque. Gardez les copies Homebrew à jour avec Homebrew.`;
-      case "ja":
-        return `アプリ内アップデートは、ディスクイメージからインストールしたコピーだけで使えます。Homebrew のコピーは Homebrew でアップデートしてください。`;
-      case "ko":
-        return `앱 안의 업데이트는 디스크 이미지로 설치한 사본에서만 쓸 수 있어요. Homebrew 사본은 Homebrew로 업데이트하세요.`;
-      case "pl":
-        return `Aktualizacje w aplikacji są tylko dla kopii zainstalowanych z obrazu dysku. Kopie z Homebrew aktualizuj przez Homebrew.`;
-      case "pt-BR":
-        return `As atualizações no app são só para cópias instaladas pela imagem de disco. Mantenha as cópias do Homebrew atualizadas pelo Homebrew.`;
-      case "ru":
-        return `Обновления в приложении доступны только для копий, установленных из образа диска. Копии из Homebrew обновляйте через Homebrew.`;
-      case "vi":
-        return `Cập nhật trong ứng dụng chỉ dành cho bản sao được cài từ ảnh đĩa. Hãy cập nhật bản sao Homebrew bằng Homebrew.`;
-      case "zh-Hans":
-        return `应用内更新仅适用于从磁盘映像安装的副本。请通过 Homebrew 更新 Homebrew 副本。`;
-      case "zh-Hant":
-        return `App 內更新僅適用於從磁碟映像檔安裝的副本。請透過 Homebrew 更新 Homebrew 副本。`;
-      case "en-XA":
-        return `[Îñ-áþþ ûþðáţéš áŕé öñļý ƒöŕ çöþîéš îñšţáļļéð ƒŕöɱ ţĥé ðîšķ îɱáĝé. Ķééþ Ĥöɱéƀŕéŵ çöþîéš ûþðáţéð ţĥŕöûĝĥ Ĥöɱéƀŕéŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮In-app updates are only for copies installed from the disk image. Keep Homebrew copies updated through Homebrew.‬`;
-    }
-    return `In-app updates are only for copies installed from the disk image. Keep Homebrew copies updated through Homebrew.`;
-  }
   function updateNotInstalled() {
     switch (currentLanguage()) {
       case "ar":
@@ -341237,76 +336944,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The update could not be installed, so nothing changed.‬`;
     }
     return `The update could not be installed, so nothing changed.`;
-  }
-  function updateNotRestarted() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحديث جاهز، لكن تعذّر على Infinitary إكمال إعادة التشغيل. حاول إعادة التشغيل مرة أخرى بعد توقف عملك الجاري.`;
-      case "cs":
-        return `Aktualizace je připravená, ale aplikaci Infinitary se nepodařilo dokončit restart. Zkuste restart znovu, až se vaše běžící práce zastaví.`;
-      case "de":
-        return `Das Update ist bereit, aber Infinitary konnte den Neustart nicht abschließen. Versuche den Neustart erneut, wenn deine laufende Arbeit angehalten hat.`;
-      case "es":
-        return `La actualización está lista, pero Infinitary no pudo terminar de reiniciarse. Intenta reiniciar de nuevo cuando se detenga tu trabajo en curso.`;
-      case "fr":
-        return `La mise à jour est prête, mais Infinitary n’a pas pu finir de redémarrer. Essayez de redémarrer de nouveau une fois votre travail en cours arrêté.`;
-      case "ja":
-        return `アップデートの準備はできていますが、Infinitary は再起動を完了できませんでした。実行中の作業が止まってから、もう一度再起動してください。`;
-      case "ko":
-        return `업데이트는 준비됐지만 Infinitary가 다시 시작을 마치지 못했어요. 실행 중인 작업이 멈춘 후 다시 시작해 보세요.`;
-      case "pl":
-        return `Aktualizacja jest gotowa, ale Infinitary nie udało się dokończyć ponownego uruchamiania. Spróbuj uruchomić ponownie, gdy twoja trwająca praca się zatrzyma.`;
-      case "pt-BR":
-        return `A atualização está pronta, mas o Infinitary não conseguiu terminar de reiniciar. Tente reiniciar de novo depois que seu trabalho em andamento parar.`;
-      case "ru":
-        return `Обновление готово, но Infinitary не удалось завершить перезапуск. Попробуйте перезапустить снова, когда текущая работа остановится.`;
-      case "vi":
-        return `Bản cập nhật đã sẵn sàng, nhưng Infinitary không thể khởi động lại xong. Hãy thử khởi động lại sau khi công việc đang chạy dừng.`;
-      case "zh-Hans":
-        return `更新已就绪，但 Infinitary 未能完成重启。请在正在运行的工作停下后再次尝试重启。`;
-      case "zh-Hant":
-        return `更新已就緒，但 Infinitary 沒能完成重新啟動。請在執行中的工作停下後再次嘗試重新啟動。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé îš ŕéáðý, ƀûţ Îñƒîñîţáŕý çöûļð ñöţ ƒîñîšĥ ŕéšţáŕţîñĝ. Ţŕý ŕéšţáŕţîñĝ áĝáîñ áƒţéŕ ýöûŕ ŕûññîñĝ ŵöŕķ šţöþš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update is ready, but Infinitary could not finish restarting. Try restarting again after your running work stops.‬`;
-    }
-    return `The update is ready, but Infinitary could not finish restarting. Try restarting again after your running work stops.`;
-  }
-  function updateNothingNewer() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يوجد تحديث أحدث لتثبيته.`;
-      case "cs":
-        return `Není tu žádná novější aktualizace k instalaci.`;
-      case "de":
-        return `Es gibt kein neueres Update zum Installieren.`;
-      case "es":
-        return `No hay ninguna actualización más reciente que instalar.`;
-      case "fr":
-        return `Il n’y a pas de mise à jour plus récente à installer.`;
-      case "ja":
-        return `インストールできる、より新しいアップデートはありません。`;
-      case "ko":
-        return `설치할 더 새로운 업데이트가 없어요.`;
-      case "pl":
-        return `Nie ma nowszej aktualizacji do zainstalowania.`;
-      case "pt-BR":
-        return `Não há nenhuma atualização mais recente para instalar.`;
-      case "ru":
-        return `Нет более нового обновления для установки.`;
-      case "vi":
-        return `Không có bản cập nhật nào mới hơn để cài đặt.`;
-      case "zh-Hans":
-        return `没有更新的版本可安装。`;
-      case "zh-Hant":
-        return `沒有更新的版本可安裝。`;
-      case "en-XA":
-        return `[Ţĥéŕé îš ñö ñéŵéŕ ûþðáţé ţö îñšţáļļ. ~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮There is no newer update to install.‬`;
-    }
-    return `There is no newer update to install.`;
   }
   function updatePasswordFreeAsk() {
     switch (currentLanguage()) {
@@ -341517,146 +337154,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Turn off‬`;
     }
     return `Turn off`;
-  }
-  function updateReady() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `التحديث جاهز. أعد التشغيل لإكمال تثبيته.`;
-      case "cs":
-        return `Aktualizace je připravená. Restartováním dokončíte její instalaci.`;
-      case "de":
-        return `Das Update ist bereit. Starte neu, um die Installation abzuschließen.`;
-      case "es":
-        return `La actualización está lista. Reinicia para terminar de instalarla.`;
-      case "fr":
-        return `La mise à jour est prête. Redémarrez pour terminer son installation.`;
-      case "ja":
-        return `アップデートの準備ができました。再起動するとインストールが完了します。`;
-      case "ko":
-        return `업데이트가 준비됐어요. 다시 시작하면 설치가 끝나요.`;
-      case "pl":
-        return `Aktualizacja jest gotowa. Uruchom ponownie, aby dokończyć instalację.`;
-      case "pt-BR":
-        return `A atualização está pronta. Reinicie para terminar de instalá-la.`;
-      case "ru":
-        return `Обновление готово. Перезапустите приложение, чтобы завершить установку.`;
-      case "vi":
-        return `Bản cập nhật đã sẵn sàng. Hãy khởi động lại để cài đặt xong.`;
-      case "zh-Hans":
-        return `更新已就绪。重启即可完成安装。`;
-      case "zh-Hant":
-        return `更新已就緒。重新啟動即可完成安裝。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé îš ŕéáðý. Ŕéšţáŕţ ţö ƒîñîšĥ îñšţáļļîñĝ îţ. ~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update is ready. Restart to finish installing it.‬`;
-    }
-    return `The update is ready. Restart to finish installing it.`;
-  }
-  function updateReleasesPage() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `فتح صفحة الإصدارات`;
-      case "cs":
-        return `Otevřít stránku s vydáními`;
-      case "de":
-        return `Release-Seite öffnen`;
-      case "es":
-        return `Abrir la página de versiones`;
-      case "fr":
-        return `Ouvrir la page des versions`;
-      case "ja":
-        return `リリースページを開く`;
-      case "ko":
-        return `릴리스 페이지 열기`;
-      case "pl":
-        return `Otwórz stronę wydań`;
-      case "pt-BR":
-        return `Abrir a página de versões`;
-      case "ru":
-        return `Открыть страницу выпусков`;
-      case "vi":
-        return `Mở trang phát hành`;
-      case "zh-Hans":
-        return `打开发布页面`;
-      case "zh-Hant":
-        return `開啟發行頁面`;
-      case "en-XA":
-        return `[Öþéñ ţĥé ŕéļéášéš þáĝé ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Open the releases page‬`;
-    }
-    return `Open the releases page`;
-  }
-  function updateRestart() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `إعادة التشغيل`;
-      case "cs":
-        return `Restartovat`;
-      case "de":
-        return `Neu starten`;
-      case "es":
-        return `Reiniciar`;
-      case "fr":
-        return `Redémarrer`;
-      case "ja":
-        return `再起動`;
-      case "ko":
-        return `다시 시작`;
-      case "pl":
-        return `Uruchom ponownie`;
-      case "pt-BR":
-        return `Reiniciar`;
-      case "ru":
-        return `Перезапустить`;
-      case "vi":
-        return `Khởi động lại`;
-      case "zh-Hans":
-        return `重启`;
-      case "zh-Hant":
-        return `重新啟動`;
-      case "en-XA":
-        return `[Ŕéšţáŕţ ~~~]`;
-      case "ar-XB":
-        return `‮Restart‬`;
-    }
-    return `Restart`;
-  }
-  function updateRestartsSaves() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يحفظ «التحديث وإعادة التشغيل» العمل الجاري أولًا.`;
-      case "cs":
-        return `„Aktualizovat a restartovat“ nejdřív uloží běžící práci.`;
-      case "de":
-        return `„Aktualisieren und neu starten“ sichert zuerst laufende Arbeit.`;
-      case "es":
-        return `«Actualizar y reiniciar» guarda primero el trabajo en curso.`;
-      case "fr":
-        return `« Mettre à jour et redémarrer » enregistre d’abord le travail en cours.`;
-      case "ja":
-        return `「アップデートして再起動」は、先に実行中の作業を保存します。`;
-      case "ko":
-        return `“업데이트 후 다시 시작”은 실행 중인 작업을 먼저 저장해요.`;
-      case "pl":
-        return `„Zaktualizuj i uruchom ponownie” najpierw zapisuje trwającą pracę.`;
-      case "pt-BR":
-        return `“Atualizar e reiniciar” salva primeiro o trabalho em andamento.`;
-      case "ru":
-        return `«Обновить и перезапустить» сначала сохраняет текущую работу.`;
-      case "vi":
-        return `“Cập nhật và khởi động lại” sẽ lưu công việc đang chạy trước.`;
-      case "zh-Hans":
-        return `“更新并重启”会先保存正在运行的工作。`;
-      case "zh-Hant":
-        return `「更新並重新啟動」會先儲存執行中的工作。`;
-      case "en-XA":
-        return `[Ûþðáţé áñð ŕéšţáŕţ šáṽéš ŕûññîñĝ ŵöŕķ ƒîŕšţ. ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Update and restart saves running work first.‬`;
-    }
-    return `Update and restart saves running work first.`;
   }
   function updateRootAllowFailed() {
     switch (currentLanguage()) {
@@ -342114,76 +337611,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary could not turn off updates with no password. Run this in a terminal to turn it off: ‬${command}`;
     }
     return `Infinitary could not turn off updates with no password. Run this in a terminal to turn it off: ${command}`;
-  }
-  function updateRunCommand() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `شغّل هذا الأمر للتحديث:`;
-      case "cs":
-        return `Aktualizujte spuštěním tohoto příkazu:`;
-      case "de":
-        return `Führe zum Aktualisieren diesen Befehl aus:`;
-      case "es":
-        return `Ejecuta este comando para actualizar:`;
-      case "fr":
-        return `Exécutez cette commande pour mettre à jour :`;
-      case "ja":
-        return `アップデートするには、このコマンドを実行してください:`;
-      case "ko":
-        return `업데이트하려면 이 명령을 실행하세요:`;
-      case "pl":
-        return `Uruchom to polecenie, aby zaktualizować:`;
-      case "pt-BR":
-        return `Execute este comando para atualizar:`;
-      case "ru":
-        return `Чтобы обновить, выполните эту команду:`;
-      case "vi":
-        return `Chạy lệnh này để cập nhật:`;
-      case "zh-Hans":
-        return `运行此命令即可更新：`;
-      case "zh-Hant":
-        return `執行這個指令即可更新：`;
-      case "en-XA":
-        return `[Ŕûñ ţĥîš çöɱɱáñð ţö ûþðáţé: ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Run this command to update:‬`;
-    }
-    return `Run this command to update:`;
-  }
-  function updateSavingButton() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `جارٍ حفظ العمل…`;
-      case "cs":
-        return `Ukládá se práce…`;
-      case "de":
-        return `Arbeit wird gesichert…`;
-      case "es":
-        return `Guardando el trabajo…`;
-      case "fr":
-        return `Enregistrement du travail…`;
-      case "ja":
-        return `作業を保存中…`;
-      case "ko":
-        return `작업 저장 중…`;
-      case "pl":
-        return `Zapisywanie pracy…`;
-      case "pt-BR":
-        return `Salvando o trabalho…`;
-      case "ru":
-        return `Сохранение работы…`;
-      case "vi":
-        return `Đang lưu công việc…`;
-      case "zh-Hans":
-        return `正在保存工作…`;
-      case "zh-Hant":
-        return `正在儲存工作…`;
-      case "en-XA":
-        return `[Šáṽîñĝ ŵöŕķ… ~~~~]`;
-      case "ar-XB":
-        return `‮Saving work…‬`;
-    }
-    return `Saving work…`;
   }
   function updateSavingUntil(input2) {
     const time2 = input2.time;
@@ -342957,253 +338384,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `${handle} waits for Infinitary on ${name} to be updated. It starts by itself once it is, and never runs on ${here} instead.`;
   }
-  function updateStillAvailable(input2) {
-    const version2 = input2.version;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يزال الإصدار ${version2} متاحًا.`;
-      case "cs":
-        return `Verze ${version2} je stále k dispozici.`;
-      case "de":
-        return `Version ${version2} ist weiterhin verfügbar.`;
-      case "es":
-        return `La versión ${version2} sigue disponible.`;
-      case "fr":
-        return `La version ${version2} est toujours disponible.`;
-      case "ja":
-        return `バージョン ${version2} は引き続き利用できます。`;
-      case "ko":
-        return `버전 ${version2}은(는) 여전히 사용할 수 있어요.`;
-      case "pl":
-        return `Wersja ${version2} jest nadal dostępna.`;
-      case "pt-BR":
-        return `A versão ${version2} continua disponível.`;
-      case "ru":
-        return `Версия ${version2} по-прежнему доступна.`;
-      case "vi":
-        return `Phiên bản ${version2} vẫn có sẵn.`;
-      case "zh-Hans":
-        return `版本 ${version2} 仍然可用。`;
-      case "zh-Hant":
-        return `版本 ${version2} 仍可供使用。`;
-      case "en-XA":
-        return `[Ṽéŕšîöñ ${version2} îš šţîļļ áṽáîļáƀļé. ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Version ‬${version2}‮ is still available.‬`;
-    }
-    return `Version ${version2} is still available.`;
-  }
-  function updateUnconfirmed() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر تأكيد التحديث. راجع «الإصدار» في الإعدادات قبل المحاولة مرة أخرى.`;
-      case "cs":
-        return `Aktualizaci se nepodařilo potvrdit. Než to zkusíte znovu, podívejte se v Nastavení na řádek „Verze“.`;
-      case "de":
-        return `Das Update konnte nicht bestätigt werden. Sieh in den Einstellungen unter „Version“ nach, bevor du es erneut versuchst.`;
-      case "es":
-        return `No se pudo confirmar la actualización. Mira «Versión» en Configuración antes de volver a intentarlo.`;
-      case "fr":
-        return `La mise à jour n’a pas pu être confirmée. Regardez « Version » dans les Réglages avant de réessayer.`;
-      case "ja":
-        return `アップデートを確認できませんでした。もう一度試す前に、設定の「バージョン」を確認してください。`;
-      case "ko":
-        return `업데이트가 됐는지 확인하지 못했어요. 다시 시도하기 전에 설정의 “버전”을 확인하세요.`;
-      case "pl":
-        return `Nie udało się potwierdzić aktualizacji. Zanim spróbujesz ponownie, sprawdź wiersz „Wersja” w Ustawieniach.`;
-      case "pt-BR":
-        return `Não foi possível confirmar a atualização. Veja “Versão” em Ajustes antes de tentar de novo.`;
-      case "ru":
-        return `Не удалось подтвердить обновление. Прежде чем пробовать снова, посмотрите строку «Версия» в Настройках.`;
-      case "vi":
-        return `Không xác nhận được bản cập nhật. Hãy xem “Phiên bản” trong Cài đặt trước khi thử lại.`;
-      case "zh-Hans":
-        return `无法确认更新是否完成。重试前，请查看设置中的“版本”。`;
-      case "zh-Hant":
-        return `無法確認更新是否完成。再試一次前，請查看設定裡的「版本」。`;
-      case "en-XA":
-        return `[Ţĥé ûþðáţé çöûļð ñöţ ƀé çöñƒîŕɱéð. Çĥéçķ Ṽéŕšîöñ îñ Šéţţîñĝš ƀéƒöŕé ţŕýîñĝ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The update could not be confirmed. Check Version in Settings before trying again.‬`;
-    }
-    return `The update could not be confirmed. Check Version in Settings before trying again.`;
-  }
-  function updateUnknownInstallation() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تعذّر على Infinitary التأكد من طريقة تثبيت هذه النسخة. أعد تثبيتها من صفحة الإصدارات، وسيبقى عملك المحفوظ.`;
-      case "cs":
-        return `Aplikaci Infinitary se nepodařilo zjistit, jak byla tato kopie nainstalována. Nainstalujte ji znovu ze stránky s vydáními; vaše uložená práce zůstane zachována.`;
-      case "de":
-        return `Infinitary konnte nicht feststellen, wie diese Kopie installiert wurde. Installiere sie von der Release-Seite neu; deine gesicherte Arbeit bleibt erhalten.`;
-      case "es":
-        return `Infinitary no pudo confirmar cómo se instaló esta copia. Vuelve a instalarla desde la página de versiones; tu trabajo guardado se conserva.`;
-      case "fr":
-        return `Infinitary n’a pas pu confirmer comment cette copie a été installée. Réinstallez-la depuis la page des versions ; votre travail enregistré est conservé.`;
-      case "ja":
-        return `Infinitary は、このコピーがどのようにインストールされたかを確認できませんでした。リリースページからインストールし直してください。保存済みの作業はそのまま残ります。`;
-      case "ko":
-        return `Infinitary가 이 사본이 어떻게 설치됐는지 확인하지 못했어요. 릴리스 페이지에서 다시 설치하세요. 저장된 작업은 그대로 남아요.`;
-      case "pl":
-        return `Infinitary nie udało się ustalić, jak zainstalowano tę kopię. Zainstaluj ją ponownie ze strony wydań; twoja zapisana praca pozostanie.`;
-      case "pt-BR":
-        return `O Infinitary não conseguiu confirmar como esta cópia foi instalada. Reinstale-a pela página de versões; seu trabalho salvo é mantido.`;
-      case "ru":
-        return `Infinitary не удалось определить, как была установлена эта копия. Переустановите её со страницы выпусков; ваша сохранённая работа останется.`;
-      case "vi":
-        return `Infinitary không xác nhận được bản sao này đã được cài đặt như thế nào. Hãy cài lại từ trang phát hành; công việc đã lưu của bạn được giữ nguyên.`;
-      case "zh-Hans":
-        return `Infinitary 无法确认这份副本是如何安装的。请从发布页面重新安装，你已保存的工作会保留。`;
-      case "zh-Hant":
-        return `Infinitary 無法確認這份副本是如何安裝的。請從發行頁面重新安裝，你已儲存的工作會保留。`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý çöûļð ñöţ çöñƒîŕɱ ĥöŵ ţĥîš çöþý ŵáš îñšţáļļéð. Ŕéîñšţáļļ îţ ƒŕöɱ ţĥé ŕéļéášéš þáĝé, ķééþîñĝ ýöûŕ šáṽéð ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary could not confirm how this copy was installed. Reinstall it from the releases page, keeping your saved work.‬`;
-    }
-    return `Infinitary could not confirm how this copy was installed. Reinstall it from the releases page, keeping your saved work.`;
-  }
-  function updateUnwritable() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا يستطيع Infinitary استبدال هذه النسخة. اطلب من مسؤول الحاسوب تثبيت صورة القرص الجديدة، وسيبقى عملك المحفوظ.`;
-      case "cs":
-        return `Aplikace Infinitary nemůže tuto kopii nahradit. Požádejte správce, aby nainstaloval nový obraz disku; vaše uložená práce zůstane zachována.`;
-      case "de":
-        return `Infinitary kann diese Kopie nicht ersetzen. Bitte einen Administrator, das neue Disk-Image zu installieren; deine gesicherte Arbeit bleibt erhalten.`;
-      case "es":
-        return `Infinitary no puede reemplazar esta copia. Pide a un administrador que instale la nueva imagen de disco; tu trabajo guardado se conserva.`;
-      case "fr":
-        return `Infinitary ne peut pas remplacer cette copie. Demandez à un administrateur d’installer la nouvelle image disque ; votre travail enregistré est conservé.`;
-      case "ja":
-        return `Infinitary はこのコピーを置き換えられません。新しいディスクイメージのインストールを管理者に依頼してください。保存済みの作業はそのまま残ります。`;
-      case "ko":
-        return `Infinitary가 이 사본을 바꿀 수 없어요. 관리자에게 새 디스크 이미지를 설치해 달라고 요청하세요. 저장된 작업은 그대로 남아요.`;
-      case "pl":
-        return `Infinitary nie może zastąpić tej kopii. Poproś administratora o zainstalowanie nowego obrazu dysku; twoja zapisana praca pozostanie.`;
-      case "pt-BR":
-        return `O Infinitary não consegue substituir esta cópia. Peça a um administrador que instale a nova imagem de disco; seu trabalho salvo é mantido.`;
-      case "ru":
-        return `Infinitary не может заменить эту копию. Попросите администратора установить новый образ диска; ваша сохранённая работа останется.`;
-      case "vi":
-        return `Infinitary không thể thay thế bản sao này. Hãy nhờ quản trị viên cài ảnh đĩa mới; công việc đã lưu của bạn được giữ nguyên.`;
-      case "zh-Hans":
-        return `Infinitary 无法替换这份副本。请让管理员安装新的磁盘映像，你已保存的工作会保留。`;
-      case "zh-Hant":
-        return `Infinitary 無法取代這份副本。請讓管理員安裝新的磁碟映像檔，你已儲存的工作會保留。`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý çáññöţ ŕéþļáçé ţĥîš çöþý. Åšķ áñ áðɱîñîšţŕáţöŕ ţö îñšţáļļ ţĥé ñéŵ ðîšķ îɱáĝé, ķééþîñĝ ýöûŕ šáṽéð ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.‬`;
-    }
-    return `Infinitary cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.`;
-  }
-  function updateUpToDate(input2) {
-    const channel = input2.channel;
-    switch (currentLanguage()) {
-      case "ar":
-        return `محدّثة على القناة «${channel}».`;
-      case "cs":
-        return `Nejnovější verze v kanálu „${channel}“.`;
-      case "de":
-        return `Aktuell im Kanal „${channel}“.`;
-      case "es":
-        return `Al día en el canal «${channel}».`;
-      case "fr":
-        return `À jour sur le canal « ${channel} ».`;
-      case "ja":
-        return `「${channel}」チャンネルの最新バージョンです。`;
-      case "ko":
-        return `“${channel}” 채널의 최신 버전이에요.`;
-      case "pl":
-        return `Najnowsza wersja w kanale „${channel}”.`;
-      case "pt-BR":
-        return `Em dia no canal “${channel}”.`;
-      case "ru":
-        return `Установлена последняя версия канала «${channel}».`;
-      case "vi":
-        return `Đã cập nhật mới nhất trên kênh “${channel}”.`;
-      case "zh-Hans":
-        return `已是“${channel}”渠道的最新版本。`;
-      case "zh-Hant":
-        return `已是「${channel}」管道的最新版本。`;
-      case "en-XA":
-        return `[Ûþ ţö ðáţé öñ ${channel}. ~~~~~]`;
-      case "ar-XB":
-        return `‮Up to date on ‬${channel}‮.‬`;
-    }
-    return `Up to date on ${channel}.`;
-  }
-  function updateUpdatingButton() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `جارٍ التحديث…`;
-      case "cs":
-        return `Aktualizuje se…`;
-      case "de":
-        return `Wird aktualisiert…`;
-      case "es":
-        return `Actualizando…`;
-      case "fr":
-        return `Mise à jour…`;
-      case "ja":
-        return `アップデート中…`;
-      case "ko":
-        return `업데이트 중…`;
-      case "pl":
-        return `Aktualizowanie…`;
-      case "pt-BR":
-        return `Atualizando…`;
-      case "ru":
-        return `Обновление…`;
-      case "vi":
-        return `Đang cập nhật…`;
-      case "zh-Hans":
-        return `正在更新…`;
-      case "zh-Hant":
-        return `正在更新…`;
-      case "en-XA":
-        return `[Ûþðáţîñĝ… ~~~]`;
-      case "ar-XB":
-        return `‮Updating…‬`;
-    }
-    return `Updating…`;
-  }
-  function updateViewRelease() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `عرض الإصدار`;
-      case "cs":
-        return `Zobrazit vydání`;
-      case "de":
-        return `Version ansehen`;
-      case "es":
-        return `Ver la versión`;
-      case "fr":
-        return `Voir la version`;
-      case "ja":
-        return `リリースを見る`;
-      case "ko":
-        return `릴리스 보기`;
-      case "pl":
-        return `Zobacz wydanie`;
-      case "pt-BR":
-        return `Ver a versão`;
-      case "ru":
-        return `Открыть выпуск`;
-      case "vi":
-        return `Xem bản phát hành`;
-      case "zh-Hans":
-        return `查看版本`;
-      case "zh-Hant":
-        return `查看版本`;
-      case "en-XA":
-        return `[Ṽîéŵ ŕéļéášé ~~~~]`;
-      case "ar-XB":
-        return `‮View release‬`;
-    }
-    return `View release`;
-  }
   function updateWindowsChannelNotPutBack() {
     switch (currentLanguage()) {
       case "ar":
@@ -343344,244 +338524,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Infinitary took more than five minutes to close, so the update stopped and nothing was installed.‬`;
     }
     return `Infinitary took more than five minutes to close, so the update stopped and nothing was installed.`;
-  }
-  function updateWorkResuming(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في ${count} مهمة.`;
-          case "one":
-            return `جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا.`;
-          case "two":
-            return `جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في مهمتين.`;
-          case "few":
-            return `جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في ${count} مهام.`;
-          case "many":
-            return `جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في ${count} مهمة.`;
-          default:
-            return `جارٍ استئناف العمل الذي أوقفه التحديث مؤقتًا، في ${count} مهمة.`;
-        }
-      case "cs":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Obnovuje se práce, kterou aktualizace pozastavila.`;
-          case "few":
-            return `Obnovuje se práce, kterou aktualizace pozastavila, u ${count} úkolů.`;
-          case "many":
-            return `Obnovuje se práce, kterou aktualizace pozastavila, u ${count} úkolu.`;
-          default:
-            return `Obnovuje se práce, kterou aktualizace pozastavila, u ${count} úkolů.`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Die vom Update pausierte Arbeit wird fortgesetzt.`;
-          default:
-            return `Die vom Update pausierte Arbeit wird für ${count} Aufgaben fortgesetzt.`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Reanudando el trabajo que pausó la actualización.`;
-          case "many":
-            return `Reanudando el trabajo que pausó la actualización, en ${count} de tareas.`;
-          default:
-            return `Reanudando el trabajo que pausó la actualización, en ${count} tareas.`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Reprise du travail que la mise à jour a mis en pause.`;
-          case "many":
-            return `Reprise du travail que la mise à jour a mis en pause, pour ${count} de tâches.`;
-          default:
-            return `Reprise du travail que la mise à jour a mis en pause, pour ${count} tâches.`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `アップデートで一時停止した${count}件のタスクの作業を再開しています。`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `업데이트로 멈춘 작업 ${count}개를 다시 시작하고 있어요.`;
-        }
-      case "pl":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Wznawianie pracy zapauzowanej przez aktualizację.`;
-          case "few":
-            return `Wznawianie pracy zapauzowanej przez aktualizację, w ${count} zadaniach.`;
-          case "many":
-            return `Wznawianie pracy zapauzowanej przez aktualizację, w ${count} zadaniach.`;
-          default:
-            return `Wznawianie pracy zapauzowanej przez aktualizację, w ${count} zadania.`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Retomando o trabalho que a atualização pausou.`;
-          case "many":
-            return `Retomando o trabalho que a atualização pausou, em ${count} de tarefas.`;
-          default:
-            return `Retomando o trabalho que a atualização pausou, em ${count} tarefas.`;
-        }
-      case "ru":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `Возобновляется работа, приостановленная обновлением, в ${count} задаче.`;
-          case "few":
-            return `Возобновляется работа, приостановленная обновлением, в ${count} задачах.`;
-          case "many":
-            return `Возобновляется работа, приостановленная обновлением, в ${count} задачах.`;
-          default:
-            return `Возобновляется работа, приостановленная обновлением, в ${count} задачах.`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `Đang tiếp tục công việc đã tạm dừng do cập nhật, cho ${count} nhiệm vụ.`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `正在恢复更新暂停的工作，共 ${count} 个任务。`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `正在恢復更新暫停的工作，共 ${count} 個任務。`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[Ŕéšûɱîñĝ ŵöŕķ ţĥé ûþðáţé þáûšéð. ~~~~~~~~~~~]`;
-          default:
-            return `[Ŕéšûɱîñĝ ŵöŕķ ţĥé ûþðáţé þáûšéð, ƒöŕ ${count} ţášķš. ~~~~~~~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `‮Resuming work the update paused.‬`;
-          default:
-            return `‮Resuming work the update paused, for ‬${count}‮ tasks.‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `Resuming work the update paused.`;
-      default:
-        return `Resuming work the update paused, for ${count} tasks.`;
-    }
-  }
-  function updateWorkSaving() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `جارٍ حفظ العمل قبل التحديث. ينتهي العمل الجاري أولًا، فلا يضيع شيء.`;
-      case "cs":
-        return `Před aktualizací se ukládá práce. Běžící práce se nejdřív dokončí, takže se nic neztratí.`;
-      case "de":
-        return `Arbeit wird vor dem Update gesichert. Laufende Arbeit wird zuerst beendet, damit nichts verloren geht.`;
-      case "es":
-        return `Guardando el trabajo antes de la actualización. El trabajo en curso termina primero, así que no se pierde nada.`;
-      case "fr":
-        return `Enregistrement du travail avant la mise à jour. Le travail en cours se termine d’abord, rien n’est donc perdu.`;
-      case "ja":
-        return `アップデートの前に作業を保存しています。実行中の作業は先に終わるため、何も失われません。`;
-      case "ko":
-        return `업데이트하기 전에 작업을 저장하고 있어요. 실행 중인 작업을 먼저 마치므로 잃는 것이 없어요.`;
-      case "pl":
-        return `Zapisywanie pracy przed aktualizacją. Trwająca praca najpierw się skończy, więc nic nie zginie.`;
-      case "pt-BR":
-        return `Salvando o trabalho antes da atualização. O trabalho em andamento termina primeiro, então nada se perde.`;
-      case "ru":
-        return `Работа сохраняется перед обновлением. Текущая работа сначала завершится, поэтому ничего не потеряется.`;
-      case "vi":
-        return `Đang lưu công việc trước khi cập nhật. Công việc đang chạy sẽ hoàn tất trước, nên không mất gì.`;
-      case "zh-Hans":
-        return `更新前正在保存工作。正在运行的工作会先完成，因此不会丢失任何内容。`;
-      case "zh-Hant":
-        return `更新前正在儲存工作。執行中的工作會先完成，因此不會遺失任何內容。`;
-      case "en-XA":
-        return `[Šáṽîñĝ ŵöŕķ ƀéƒöŕé ţĥé ûþðáţé. Ŕûññîñĝ ŵöŕķ ƒîñîšĥéš ƒîŕšţ, šö ñöţĥîñĝ îš ļöšţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Saving work before the update. Running work finishes first, so nothing is lost.‬`;
-    }
-    return `Saving work before the update. Running work finishes first, so nothing is lost.`;
-  }
-  function updateWorkUpdating() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `جارٍ التحديث. يفحص Infinitary النسخة الجديدة ثم يعيد التشغيل.`;
-      case "cs":
-        return `Aktualizuje se. Aplikace Infinitary zkontroluje novou kopii a restartuje se.`;
-      case "de":
-        return `Wird aktualisiert. Infinitary prüft die neue Kopie und startet neu.`;
-      case "es":
-        return `Actualizando. Infinitary comprueba la nueva copia y se reinicia.`;
-      case "fr":
-        return `Mise à jour. Infinitary vérifie la nouvelle copie et redémarre.`;
-      case "ja":
-        return `アップデートしています。Infinitary は新しいコピーを確認して再起動します。`;
-      case "ko":
-        return `업데이트하고 있어요. Infinitary가 새 사본을 확인하고 다시 시작해요.`;
-      case "pl":
-        return `Aktualizowanie. Infinitary sprawdza nową kopię i uruchamia się ponownie.`;
-      case "pt-BR":
-        return `Atualizando. O Infinitary confere a nova cópia e reinicia.`;
-      case "ru":
-        return `Обновление. Infinitary проверяет новую копию и перезапускается.`;
-      case "vi":
-        return `Đang cập nhật. Infinitary kiểm tra bản sao mới rồi khởi động lại.`;
-      case "zh-Hans":
-        return `正在更新。Infinitary 会检查新副本并重启。`;
-      case "zh-Hant":
-        return `正在更新。Infinitary 會檢查新副本並重新啟動。`;
-      case "en-XA":
-        return `[Ûþðáţîñĝ. Îñƒîñîţáŕý çĥéçķš ţĥé ñéŵ çöþý áñð ŕéšţáŕţš. ~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Updating. Infinitary checks the new copy and restarts.‬`;
-    }
-    return `Updating. Infinitary checks the new copy and restarts.`;
-  }
-  function updateWorkWaitingFor(input2) {
-    const task = input2.task;
-    switch (currentLanguage()) {
-      case "ar":
-        return `في انتظار أن تُنهي «${task}» ما يعمل الآن.`;
-      case "cs":
-        return `Čeká se, až úkol „${task}“ dokončí, co v něm právě běží.`;
-      case "de":
-        return `Warte darauf, dass „${task}“ beendet, was gerade läuft.`;
-      case "es":
-        return `Esperando a que «${task}» termine lo que está ejecutando.`;
-      case "fr":
-        return `En attente que « ${task} » termine ce qui est en cours.`;
-      case "ja":
-        return `「${task}」が実行中の処理を終えるのを待っています。`;
-      case "ko":
-        return `“${task}” 작업이 실행 중인 일을 마치기를 기다리고 있어요.`;
-      case "pl":
-        return `Oczekiwanie, aż zadanie „${task}” skończy to, co jest w nim uruchomione.`;
-      case "pt-BR":
-        return `Esperando “${task}” terminar o que está rodando.`;
-      case "ru":
-        return `Ждём, пока задача «${task}» закончит то, что выполняется.`;
-      case "vi":
-        return `Đang chờ “${task}” hoàn tất phần đang chạy.`;
-      case "zh-Hans":
-        return `正在等待“${task}”完成正在运行的内容。`;
-      case "zh-Hant":
-        return `正在等待「${task}」完成正在執行的內容。`;
-      case "en-XA":
-        return `[Ŵáîţîñĝ ƒöŕ “${task}” ţö ƒîñîšĥ ŵĥáţ îţ îš ŕûññîñĝ. ~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waiting for “‬${task}‮” to finish what it is running.‬`;
-    }
-    return `Waiting for “${task}” to finish what it is running.`;
   }
   function viewBrowserAddressUpdateThere(input2) {
     const mac = input2.mac;
@@ -348522,11 +343464,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiCacheProfileNoCaching,
     accountsCustomApiCacheProfileNoLong,
     accountsCustomApiCacheProfileNoShort,
-    accountsCustomApiCacheRefused,
-    accountsCustomApiCacheRefusedSaid,
     accountsCustomApiCacheShort,
-    accountsCustomApiCacheShortMarks,
-    accountsCustomApiCacheUseNone,
     accountsCustomApiCancel,
     accountsCustomApiCancelled,
     accountsCustomApiCapabilityHint,
@@ -349044,8 +343982,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardBrowserUnansweredWorking,
     cardBrowserWord,
     cardCaptainStepsLead,
-    cardCarefulConfirm,
-    cardCarefulConfirmYes,
     cardCarriedNotes,
     cardCarriedPictures,
     cardCarriedWithChoice,
@@ -349567,9 +344503,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardStandingStripNote,
     cardStandingYes,
     cardTabStripLabel,
-    cardTheirMergeRequest,
-    cardTheirPullRequest,
-    cardTheirRest,
     cardThreadAddFiles,
     cardThreadCard,
     cardThreadCardUpdated,
@@ -350807,8 +345740,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedRunsOnHere,
     feedRunsOnThere,
     feedServerReason,
-    feedServerRestarted,
-    feedServerWoken,
     feedSignedOff,
     feedStarted,
     feedStopped,
@@ -351509,7 +346440,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     panelChangeIntegrationSettings,
     panelChangeKeptJobCheck,
     panelChangeLanguage,
-    panelChangeLiveVoiceStyle,
     panelChangeModelPins,
     panelChangeModelsCheck,
     panelChangeNoDelete,
@@ -351847,12 +346777,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsAddressDiffers,
     projectsAddressKept,
     projectsContributionBuildLocally,
-    projectsFolderCopyStranded,
-    projectsFolderFollowed,
     projectsFolderHoldsSignIns,
     projectsFolderIsFile,
-    projectsFolderLacksWork,
-    projectsFolderMoveFirst,
     projectsFolderNotBundled,
     projectsForgeAccountUpdate,
     projectsHost,
@@ -352275,7 +347201,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordNoteCrewSpeedSent,
     recordNoteCrewSpeedStandard,
     recordNoteCrewSpeedStandardConfirmed,
-    recordNoteCrewSpeedUnnamed,
     recordNoteCrewStartedAsIs,
     recordNoteCrewTurnEndUnheard,
     recordNoteCrewWaitsForUpdateOn,
@@ -353037,29 +347962,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsEnrollHomeReason,
     secretsEnrollOnComputer,
     secretsEnrollUse,
-    secretsGiveAdded,
-    secretsGiveAllow,
-    secretsGiveArrivesAs,
-    secretsGiveAsksHere,
-    secretsGiveConfirm,
-    secretsGiveConnection,
-    secretsGiveFailed,
-    secretsGiveForgetHolds,
-    secretsGiveKeep,
-    secretsGiveNoAllow,
-    secretsGiveNoAllowUpdate,
-    secretsGiveReplaces,
-    secretsGiveReplacesValue,
-    secretsGiveSavedHeld,
-    secretsGiveSavedUpdated,
-    secretsGiveStays,
-    secretsGiveStaysActions,
-    secretsGiveStaysChanges,
-    secretsGiveStaysEvents,
-    secretsGiveStaysReads,
-    secretsGiveTitle,
-    secretsGiveUsed,
-    secretsGiveUsedValue,
     secretsHistoryExportTitle,
     secretsKeyOpenTitle,
     secretsKeySaveMessage,
@@ -354752,10 +349654,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLiveVoiceNeedGrok,
     settingsLiveVoiceNeedOpenai,
     settingsLiveVoiceNeedOpenrouter,
-    settingsLiveVoicePaceFaster,
-    settingsLiveVoicePaceSlower,
-    settingsLiveVoicePaceStandard,
-    settingsLiveVoicePaceWords,
     settingsLiveVoicePickFailed,
     settingsLiveVoicePickGone,
     settingsLiveVoicePriceBedrock,
@@ -354768,39 +349666,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLiveVoiceReplaceKey,
     settingsLiveVoiceShared,
     settingsLiveVoiceSharedOpenrouter,
-    settingsLiveVoiceSpeakerAbout,
-    settingsLiveVoiceSpeakerBreathy,
-    settingsLiveVoiceSpeakerBreezy,
-    settingsLiveVoiceSpeakerBright,
-    settingsLiveVoiceSpeakerCasual,
-    settingsLiveVoiceSpeakerClear,
-    settingsLiveVoiceSpeakerDefault,
-    settingsLiveVoiceSpeakerEasyGoing,
-    settingsLiveVoiceSpeakerEven,
-    settingsLiveVoiceSpeakerExcitable,
-    settingsLiveVoiceSpeakerFirm,
-    settingsLiveVoiceSpeakerForward,
-    settingsLiveVoiceSpeakerFriendly,
-    settingsLiveVoiceSpeakerGentle,
-    settingsLiveVoiceSpeakerGravelly,
-    settingsLiveVoiceSpeakerInformative,
-    settingsLiveVoiceSpeakerKnowledgeable,
-    settingsLiveVoiceSpeakerLively,
-    settingsLiveVoiceSpeakerMature,
-    settingsLiveVoiceSpeakerSmooth,
-    settingsLiveVoiceSpeakerSoft,
-    settingsLiveVoiceSpeakerStandard,
-    settingsLiveVoiceSpeakerUpbeat,
-    settingsLiveVoiceSpeakerWarm,
-    settingsLiveVoiceSpeakerYouthful,
     settingsLiveVoiceStateLocked,
     settingsLiveVoiceStateReady,
-    settingsLiveVoiceStyleHeading,
-    settingsLiveVoiceStyleNote,
-    settingsLiveVoiceStylePace,
-    settingsLiveVoiceStyleRefused,
-    settingsLiveVoiceStyleVoice,
-    settingsLiveVoiceStyleWait,
     settingsLiveVoiceSubtitle,
     settingsLiveVoiceThrough,
     settingsLiveVoiceTurnOn,
@@ -354815,9 +349682,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsLiveVoiceUseToken,
     settingsLiveVoiceVoiceList,
     settingsLiveVoiceVoiceName,
-    settingsLiveVoiceWaitLonger,
-    settingsLiveVoiceWaitNone,
-    settingsLiveVoiceWaitStandard,
     settingsLiveVoiceWhyBedrockAddress,
     settingsLiveVoiceWhyKeyOnly,
     settingsLiveVoiceWhyNoProfile,
@@ -356192,7 +351056,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleBranchOpenElsewhere,
     settleCannotMerge,
     settleCare,
-    settleCareAuthorRecordRest,
     settleChangeDraft,
     settleChangeDraftAgain,
     settleChangeDraftUnanswered,
@@ -356291,13 +351154,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleProblemUnknown,
     settleProjectAddressChanged,
     settleQueuedFor,
-    settleReviewAuthorEarlierRest,
-    settleReviewAuthorRecordRest,
     settleReviewBlocked,
     settleReviewEarlier,
     settleReviewFindings,
     settleReviewLabel,
-    settleReviewNoneRecorded,
     settleReviewOpen,
     settleReviewPassed,
     settleReviewRestAt,
@@ -357032,64 +351892,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     uiVoiceRemove,
     uiVoiceSubmit,
     uiVoiceTaskPrompt,
-    updateAhead,
     updateAlreadyInstalling,
-    updateAndRestart,
-    updateAppImageMissing,
-    updateAppImageNotReplaced,
-    updateAvailable,
     updateCaskFailed,
-    updateChannelAlpha,
-    updateChannelFailed,
-    updateChannelLetGo,
     updateChannelNotRecorded,
-    updateChannelStable,
-    updateChannelWhileInstalling,
-    updateCheckFailed,
     updateChecked,
     updateCheckedNow,
-    updateChecking,
-    updateCheckingButton,
     updateDownloadChecksum,
     updateDownloadNoWrite,
-    updateDownloadProgress,
     updateDownloadRefused,
     updateDownloadStopped,
     updateDownloadUnreachable,
-    updateDownloading,
-    updateDownloadingButton,
-    updateFromTerminal,
-    updateInstallAsksPassword,
-    updateInstallReplaces,
     updateInstallerNoStart,
-    updateInstallingButton,
-    updateLater,
     updateLinuxInstallerNeeds,
-    updateLinuxInstallerNoStart,
-    updateLinuxInstallerStopped,
-    updateLinuxInstallerStoppedSilent,
-    updateLinuxNoPrompt,
-    updateMacNotInApplications,
-    updateMacNotInstalled,
     updateMacNotStaged,
-    updateMacTooOld,
-    updateNoRelease,
-    updateNoneToInstall,
     updateNotFollowed,
-    updateNotFromImage,
     updateNotInstalled,
-    updateNotRestarted,
-    updateNothingNewer,
     updatePasswordFreeAsk,
     updatePasswordFreeAskHint,
     updatePasswordFreeHelp,
     updatePasswordFreeLine,
     updatePasswordFreeOn,
     updatePasswordFreeTurnOff,
-    updateReady,
-    updateReleasesPage,
-    updateRestart,
-    updateRestartsSaves,
     updateRootAllowFailed,
     updateRootAsksAgain,
     updateRootForeignRule,
@@ -357103,8 +351926,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateRootStopped,
     updateRootStoppedSilent,
     updateRootTurnOffFailed,
-    updateRunCommand,
-    updateSavingButton,
     updateSavingUntil,
     updateSourceAhead,
     updateSourceAlreadyUpdating,
@@ -357121,21 +351942,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateSourceUpToDate,
     updateStartReturned,
     updateStartWaits,
-    updateStillAvailable,
-    updateUnconfirmed,
-    updateUnknownInstallation,
-    updateUnwritable,
-    updateUpToDate,
-    updateUpdatingButton,
-    updateViewRelease,
     updateWindowsChannelNotPutBack,
     updateWindowsInstallFailed,
     updateWindowsNoCopy,
     updateWindowsShutdownTimeout,
-    updateWorkResuming,
-    updateWorkSaving,
-    updateWorkUpdating,
-    updateWorkWaitingFor,
     viewBrowserAddressUpdateThere,
     viewBrowserHttpUpdateThere,
     viewControlOnAgain,
@@ -357390,11 +352200,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiCacheProfileNoCaching": [],
     "accountsCustomApiCacheProfileNoLong": [],
     "accountsCustomApiCacheProfileNoShort": [],
-    "accountsCustomApiCacheRefused": [],
-    "accountsCustomApiCacheRefusedSaid": ["reason"],
     "accountsCustomApiCacheShort": [],
-    "accountsCustomApiCacheShortMarks": [],
-    "accountsCustomApiCacheUseNone": [],
     "accountsCustomApiCancel": [],
     "accountsCustomApiCancelled": [],
     "accountsCustomApiCapabilityHint": [],
@@ -357912,8 +352718,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardBrowserUnansweredWorking": ["site"],
     "cardBrowserWord": [],
     "cardCaptainStepsLead": [],
-    "cardCarefulConfirm": ["handle"],
-    "cardCarefulConfirmYes": [],
     "cardCarriedNotes": ["count"],
     "cardCarriedPictures": ["count"],
     "cardCarriedWithChoice": ["count", "items"],
@@ -358435,9 +353239,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardStandingStripNote": [],
     "cardStandingYes": [],
     "cardTabStripLabel": [],
-    "cardTheirMergeRequest": ["handle"],
-    "cardTheirPullRequest": ["handle"],
-    "cardTheirRest": ["handle", "host"],
     "cardThreadAddFiles": [],
     "cardThreadCard": [],
     "cardThreadCardUpdated": [],
@@ -359675,8 +354476,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedRunsOnHere": ["computer", "here", "name"],
     "feedRunsOnThere": ["name", "where"],
     "feedServerReason": ["line", "reason"],
-    "feedServerRestarted": ["computer", "minutes"],
-    "feedServerWoken": ["computer", "minutes"],
     "feedSignedOff": [],
     "feedStarted": [],
     "feedStopped": [],
@@ -360377,7 +355176,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "panelChangeIntegrationSettings": [],
     "panelChangeKeptJobCheck": [],
     "panelChangeLanguage": [],
-    "panelChangeLiveVoiceStyle": [],
     "panelChangeModelPins": [],
     "panelChangeModelsCheck": [],
     "panelChangeNoDelete": [],
@@ -360715,12 +355513,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsAddressDiffers": [],
     "projectsAddressKept": [],
     "projectsContributionBuildLocally": ["count", "project"],
-    "projectsFolderCopyStranded": ["copy", "folder"],
-    "projectsFolderFollowed": ["count", "project"],
     "projectsFolderHoldsSignIns": ["path"],
     "projectsFolderIsFile": ["path"],
-    "projectsFolderLacksWork": ["tasks"],
-    "projectsFolderMoveFirst": [],
     "projectsFolderNotBundled": ["path", "reason"],
     "projectsForgeAccountUpdate": ["name"],
     "projectsHost": [],
@@ -361143,7 +355937,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordNoteCrewSpeedSent": ["lead", "sent"],
     "recordNoteCrewSpeedStandard": ["lead", "reason"],
     "recordNoteCrewSpeedStandardConfirmed": ["confirmed", "lead", "reason"],
-    "recordNoteCrewSpeedUnnamed": ["lead", "provider"],
     "recordNoteCrewStartedAsIs": ["why"],
     "recordNoteCrewTurnEndUnheard": [],
     "recordNoteCrewWaitsForUpdateOn": ["computer"],
@@ -361905,29 +356698,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsEnrollHomeReason": ["device"],
     "secretsEnrollOnComputer": ["computer"],
     "secretsEnrollUse": ["device"],
-    "secretsGiveAdded": [],
-    "secretsGiveAllow": [],
-    "secretsGiveArrivesAs": [],
-    "secretsGiveAsksHere": [],
-    "secretsGiveConfirm": [],
-    "secretsGiveConnection": [],
-    "secretsGiveFailed": ["connection", "name"],
-    "secretsGiveForgetHolds": ["connections"],
-    "secretsGiveKeep": [],
-    "secretsGiveNoAllow": [],
-    "secretsGiveNoAllowUpdate": [],
-    "secretsGiveReplaces": [],
-    "secretsGiveReplacesValue": ["variable"],
-    "secretsGiveSavedHeld": ["connections"],
-    "secretsGiveSavedUpdated": ["connections"],
-    "secretsGiveStays": [],
-    "secretsGiveStaysActions": ["actions"],
-    "secretsGiveStaysChanges": [],
-    "secretsGiveStaysEvents": ["rules"],
-    "secretsGiveStaysReads": [],
-    "secretsGiveTitle": ["connection", "name"],
-    "secretsGiveUsed": [],
-    "secretsGiveUsedValue": [],
     "secretsHistoryExportTitle": [],
     "secretsKeyOpenTitle": [],
     "secretsKeySaveMessage": [],
@@ -363620,10 +358390,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLiveVoiceNeedGrok": [],
     "settingsLiveVoiceNeedOpenai": ["address"],
     "settingsLiveVoiceNeedOpenrouter": [],
-    "settingsLiveVoicePaceFaster": [],
-    "settingsLiveVoicePaceSlower": [],
-    "settingsLiveVoicePaceStandard": [],
-    "settingsLiveVoicePaceWords": ["model"],
     "settingsLiveVoicePickFailed": ["model"],
     "settingsLiveVoicePickGone": [],
     "settingsLiveVoicePriceBedrock": [],
@@ -363636,39 +358402,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLiveVoiceReplaceKey": [],
     "settingsLiveVoiceShared": ["model", "provider"],
     "settingsLiveVoiceSharedOpenrouter": ["model"],
-    "settingsLiveVoiceSpeakerAbout": ["about", "name"],
-    "settingsLiveVoiceSpeakerBreathy": [],
-    "settingsLiveVoiceSpeakerBreezy": [],
-    "settingsLiveVoiceSpeakerBright": [],
-    "settingsLiveVoiceSpeakerCasual": [],
-    "settingsLiveVoiceSpeakerClear": [],
-    "settingsLiveVoiceSpeakerDefault": ["provider"],
-    "settingsLiveVoiceSpeakerEasyGoing": [],
-    "settingsLiveVoiceSpeakerEven": [],
-    "settingsLiveVoiceSpeakerExcitable": [],
-    "settingsLiveVoiceSpeakerFirm": [],
-    "settingsLiveVoiceSpeakerForward": [],
-    "settingsLiveVoiceSpeakerFriendly": [],
-    "settingsLiveVoiceSpeakerGentle": [],
-    "settingsLiveVoiceSpeakerGravelly": [],
-    "settingsLiveVoiceSpeakerInformative": [],
-    "settingsLiveVoiceSpeakerKnowledgeable": [],
-    "settingsLiveVoiceSpeakerLively": [],
-    "settingsLiveVoiceSpeakerMature": [],
-    "settingsLiveVoiceSpeakerSmooth": [],
-    "settingsLiveVoiceSpeakerSoft": [],
-    "settingsLiveVoiceSpeakerStandard": ["name"],
-    "settingsLiveVoiceSpeakerUpbeat": [],
-    "settingsLiveVoiceSpeakerWarm": [],
-    "settingsLiveVoiceSpeakerYouthful": [],
     "settingsLiveVoiceStateLocked": [],
     "settingsLiveVoiceStateReady": [],
-    "settingsLiveVoiceStyleHeading": [],
-    "settingsLiveVoiceStyleNote": [],
-    "settingsLiveVoiceStylePace": [],
-    "settingsLiveVoiceStyleRefused": ["model", "provider", "settings"],
-    "settingsLiveVoiceStyleVoice": [],
-    "settingsLiveVoiceStyleWait": [],
     "settingsLiveVoiceSubtitle": [],
     "settingsLiveVoiceThrough": ["model", "provider"],
     "settingsLiveVoiceTurnOn": [],
@@ -363683,9 +358418,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsLiveVoiceUseToken": [],
     "settingsLiveVoiceVoiceList": ["names"],
     "settingsLiveVoiceVoiceName": ["model"],
-    "settingsLiveVoiceWaitLonger": [],
-    "settingsLiveVoiceWaitNone": ["model"],
-    "settingsLiveVoiceWaitStandard": [],
     "settingsLiveVoiceWhyBedrockAddress": [],
     "settingsLiveVoiceWhyKeyOnly": [],
     "settingsLiveVoiceWhyNoProfile": [],
@@ -365060,7 +359792,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleBranchOpenElsewhere": [],
     "settleCannotMerge": ["problem"],
     "settleCare": ["care"],
-    "settleCareAuthorRecordRest": ["handle"],
     "settleChangeDraft": [],
     "settleChangeDraftAgain": [],
     "settleChangeDraftUnanswered": [],
@@ -365159,13 +359890,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleProblemUnknown": [],
     "settleProjectAddressChanged": [],
     "settleQueuedFor": ["duration"],
-    "settleReviewAuthorEarlierRest": ["handle", "offered", "version"],
-    "settleReviewAuthorRecordRest": ["handle", "live", "total", "verdict", "version"],
     "settleReviewBlocked": [],
     "settleReviewEarlier": [],
     "settleReviewFindings": [],
     "settleReviewLabel": [],
-    "settleReviewNoneRecorded": [],
     "settleReviewOpen": [],
     "settleReviewPassed": [],
     "settleReviewRestAt": ["head", "verdict"],
@@ -365900,64 +360628,27 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "uiVoiceRemove": ["name"],
     "uiVoiceSubmit": [],
     "uiVoiceTaskPrompt": [],
-    "updateAhead": [],
     "updateAlreadyInstalling": [],
-    "updateAndRestart": [],
-    "updateAppImageMissing": [],
-    "updateAppImageNotReplaced": ["target"],
-    "updateAvailable": ["version"],
     "updateCaskFailed": ["command"],
-    "updateChannelAlpha": [],
-    "updateChannelFailed": [],
-    "updateChannelLetGo": [],
     "updateChannelNotRecorded": [],
-    "updateChannelStable": [],
-    "updateChannelWhileInstalling": [],
-    "updateCheckFailed": [],
     "updateChecked": ["age"],
     "updateCheckedNow": [],
-    "updateChecking": [],
-    "updateCheckingButton": [],
     "updateDownloadChecksum": [],
     "updateDownloadNoWrite": ["folder"],
-    "updateDownloadProgress": [],
     "updateDownloadRefused": ["status"],
     "updateDownloadStopped": [],
     "updateDownloadUnreachable": [],
-    "updateDownloading": ["version"],
-    "updateDownloadingButton": [],
-    "updateFromTerminal": [],
-    "updateInstallAsksPassword": [],
-    "updateInstallReplaces": [],
     "updateInstallerNoStart": [],
-    "updateInstallingButton": [],
-    "updateLater": [],
     "updateLinuxInstallerNeeds": ["needs"],
-    "updateLinuxInstallerNoStart": [],
-    "updateLinuxInstallerStopped": ["said"],
-    "updateLinuxInstallerStoppedSilent": [],
-    "updateLinuxNoPrompt": [],
-    "updateMacNotInApplications": [],
-    "updateMacNotInstalled": [],
     "updateMacNotStaged": [],
-    "updateMacTooOld": [],
-    "updateNoRelease": [],
-    "updateNoneToInstall": [],
     "updateNotFollowed": [],
-    "updateNotFromImage": [],
     "updateNotInstalled": [],
-    "updateNotRestarted": [],
-    "updateNothingNewer": [],
     "updatePasswordFreeAsk": [],
     "updatePasswordFreeAskHint": [],
     "updatePasswordFreeHelp": [],
     "updatePasswordFreeLine": [],
     "updatePasswordFreeOn": [],
     "updatePasswordFreeTurnOff": [],
-    "updateReady": [],
-    "updateReleasesPage": [],
-    "updateRestart": [],
-    "updateRestartsSaves": [],
     "updateRootAllowFailed": [],
     "updateRootAsksAgain": [],
     "updateRootForeignRule": [],
@@ -365971,8 +360662,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateRootStopped": ["said"],
     "updateRootStoppedSilent": [],
     "updateRootTurnOffFailed": ["command"],
-    "updateRunCommand": [],
-    "updateSavingButton": [],
     "updateSavingUntil": ["time"],
     "updateSourceAhead": ["branch"],
     "updateSourceAlreadyUpdating": [],
@@ -365989,21 +360678,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateSourceUpToDate": ["branch"],
     "updateStartReturned": ["name"],
     "updateStartWaits": ["handle", "here", "name"],
-    "updateStillAvailable": ["version"],
-    "updateUnconfirmed": [],
-    "updateUnknownInstallation": [],
-    "updateUnwritable": [],
-    "updateUpToDate": ["channel"],
-    "updateUpdatingButton": [],
-    "updateViewRelease": [],
     "updateWindowsChannelNotPutBack": [],
     "updateWindowsInstallFailed": [],
     "updateWindowsNoCopy": ["page"],
     "updateWindowsShutdownTimeout": [],
-    "updateWorkResuming": ["count"],
-    "updateWorkSaving": [],
-    "updateWorkUpdating": [],
-    "updateWorkWaitingFor": ["task"],
     "viewBrowserAddressUpdateThere": ["mac"],
     "viewBrowserHttpUpdateThere": ["mac"],
     "viewControlOnAgain": ["name"],
@@ -370041,23 +364719,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
      * kind, never stored on the row and never an author's.
      */
     quick: literal(true).optional(),
-    /**
-     * Someone else's pull request the card is about (docs/delivery-rigor.md,
-     * "Someone else's pull request"): its author's handle, the host it lives
-     * on and whether the host calls it a merge request (GitLab), which the
-     * chrome draws as one quiet chip after the Quick mark's place. `careful`
-     * says the author's Infinitary Careful record covers the version on offer,
-     * so the chrome asks the captain to confirm a press of Review carefully
-     * before it runs (the button's `care`). Host-computed
-     * on the stage's snapshot from the task's merge review and the app's
-     * sign-ins (`pullIsTheirs`), never stored on the row and never an author's.
-     */
-    theirs: object({
-      handle: string().max(256),
-      host: string().max(256),
-      request: _enum(["pull", "merge"]),
-      careful: literal(true).optional()
-    }).optional(),
     /**
      * A crewmate's card from an unsafe data reader (docs/agents-reach.md, "An
      * unsafe data reader"), which the chrome draws as one line saying it read
@@ -374148,34 +368809,31 @@ ${FRAME_TAG_SCRIPT}
   }, true);
   window.addEventListener("keydown", function () { press.acted = false; }, true);
 `;
-  const TERMINAL_CODE = String.raw`(?:(?:[\x1b\u241b]|\^\[|\\(?:u001[bB]|x1[bB]|0?33|e))\[[\d;:?]*[A-Za-z]|\[\d[\d;:]*m)`;
-  const AFTER_CODE = String.raw`(?<=${TERMINAL_CODE}|\\[nrt])`;
-  const keyFormat = (prefix, rest) => new RegExp(`(?=${prefix})(?:\\b|${AFTER_CODE})${prefix}${rest}`, "g");
   const KEY_FORMATS = {
-    anthropic: keyFormat("sk-ant-", "[A-Za-z0-9_-]+"),
-    openai: keyFormat("sk-", "[A-Za-z0-9_-]{10,}"),
-    xai: keyFormat("xai-", "[A-Za-z0-9_-]+"),
+    anthropic: /\bsk-ant-[A-Za-z0-9_-]+/g,
+    openai: /\bsk-[A-Za-z0-9_-]{10,}/g,
+    xai: /\bxai-[A-Za-z0-9_-]+/g,
     // GitHub's sign-in shapes: the app's own OAuth sign-in (gho_), a user's
     // app sign-in (ghu_), a server's (ghs_), a refresh (ghr_), a personal one.
-    github: keyFormat("gh[opusr]_", "[A-Za-z0-9]+"),
-    githubPat: keyFormat("github_pat_", "[A-Za-z0-9_]+"),
-    gitlab: keyFormat("glpat-", "[A-Za-z0-9_-]+"),
+    github: /\bgh[opusr]_[A-Za-z0-9]+/g,
+    githubPat: /\bgithub_pat_[A-Za-z0-9_]+/g,
+    gitlab: /\bglpat-[A-Za-z0-9_-]+/g,
     // An Atlassian API token, Bitbucket's sign-in.
-    atlassian: keyFormat("ATATT", "[A-Za-z0-9_=-]+"),
+    atlassian: /\bATATT[A-Za-z0-9_=-]+/g,
     // The type is optional: PKCS #8, which cloud consoles and openssl genpkey write, names none.
     privateKey: /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,
-    awsKeyId: keyFormat("AKIA", String.raw`[0-9A-Z]{16}\b`),
-    slack: keyFormat("xox[abprs]-", "[A-Za-z0-9-]+"),
+    awsKeyId: /\bAKIA[0-9A-Z]{16}\b/g,
+    slack: /\bxox[abprs]-[A-Za-z0-9-]+/g,
     // Google's OAuth client secret, which a person may bring to the Google
     // integration (docs/secrets.md).
-    googleClientSecret: keyFormat("GOCSPX-", "[A-Za-z0-9_-]+"),
+    googleClientSecret: /\bGOCSPX-[A-Za-z0-9_-]+/g,
     // A Google API key is always AIza and 35 more characters; the exact length
     // keeps a word that only starts with AIza readable.
-    googleApiKey: keyFormat("AIza", "[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])")
+    googleApiKey: /\bAIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])/g
   };
   const LETTER = String.raw`\p{L}\p{N}`;
   const OCTET = String.raw`(?:25[0-5]|2[0-4]\d|[01]?\d?\d)`;
-  const V6_BEFORE = String.raw`(?:(?<![\p{L}\p{N}_:])|(?<=[\p{L}\p{N}_]:)|${AFTER_CODE})`;
+  const V6_BEFORE = String.raw`(?:(?<![\p{L}\p{N}_:])|(?<=[\p{L}\p{N}_]:))`;
   const V6_AFTER = String.raw`(?![\p{L}\p{N}_]|:[\p{L}\p{N}_:])`;
   const NUMBERED_ADDRESSES = [
     new RegExp(String.raw`(?<![\d.])${OCTET}(?:\.${OCTET}){3}(?![\d.]*\d)`, "gu"),
@@ -374226,7 +368884,7 @@ ${FRAME_TAG_SCRIPT}
   }
 `;
   const FRAME_PRIVATE_SCRIPT = `
-  var privacy = { on: document.documentElement.hasAttribute("${FRAME_PRIVATE_ATTRIBUTE}"), words: null, found: new Map(), revealed: new Set(), showing: false, elsewhere: false, hidden: null, figures: new Set(), label: null, pointing: null, queued: false, x: 0, y: 0 };
+  var privacy = { on: document.documentElement.hasAttribute("${FRAME_PRIVATE_ATTRIBUTE}"), words: null, found: new Map(), revealed: new Set(), showing: false, elsewhere: false, hidden: null, figures: new Set(), label: null, pointing: null, queued: false, x: 0, y: 0, pressed: null };
 ${FRAME_PRIVATE_FINDER}
   // Never read: code, and parts a person types in; text fields draw dots (PRIVATE_FIELDS), a list box and an editable region draw neither (docs/private-details.md).
   var PRIVATE_SKIP = "script,style,noscript,template,textarea,input,select,[contenteditable]";
@@ -374415,8 +369073,14 @@ ${FRAME_PRIVATE_FINDER}
     requestAnimationFrame(function () { privacy.queued = false; privatePoint(privateAt(privacy.x, privacy.y)); });
   }, { passive: true });
   document.addEventListener("pointerdown", privateUnlabel, true);
-  window.addEventListener("click", function (event) {
+  // Read at the press and its release, as the window reads its own (privateOnScreen.ts): the page may move before the click.
+  window.addEventListener("pointerdown", function (event) { privacy.pressed = privateAt(event.clientX, event.clientY); }, true);
+  window.addEventListener("pointerup", function (event) {
     var hit = privateAt(event.clientX, event.clientY);
+    if (!hit || !privacy.pressed || hit.detail.text !== privacy.pressed.detail.text) privacy.pressed = null;
+  }, true);
+  window.addEventListener("click", function (event) {
+    var hit = event.detail > 0 ? privacy.pressed : privateAt(event.clientX, event.clientY);
     if (!hit) return;
     // The press shows the words and does nothing else.
     event.preventDefault();
@@ -375534,13 +370198,12 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       if (element.getAttribute(attribute.name) !== attribute.value) element.setAttribute(attribute.name, attribute.value);
     }
   }
-  // Android's WebView (Chromium 133) keeps a copy of each accessibility node
-  // it has handed out, and an element that held nothing and is given its first
-  // content does not clear its parent's copy: TalkBack keeps reading the parent
-  // as empty while the content is on screen. Any change to aria-hidden makes
-  // Chromium drop the element's whole accessibility subtree and build it again
-  // from the document; "false" hides nothing, and the attribute is back as it
-  // was before anything draws.
+  // Android's WebView (Chromium) at times keeps a stale list of an element's
+  // children in the accessibility tree once the parser and this bridge have
+  // built the body, so words on screen never reach TalkBack. Any change to
+  // aria-hidden makes Chromium drop the element's whole accessibility subtree
+  // and build it again from the document; "false" hides nothing, and the
+  // attribute is back as it was before anything draws.
   function rebuildAccessibility(element) {
     var was = element.getAttribute("aria-hidden");
     element.setAttribute("aria-hidden", "false");
@@ -375586,7 +370249,6 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
         requestAnimationFrame(function () { requestAnimationFrame(function () {
           initialized = true;
           if (rebuild) {
-            rebuildsFills = true;
             rebuildAccessibility(document.documentElement);
             // The flip changes nothing drawn, so it is neither a live change nor a reason to measure again.
             sizeWatch.takeRecords();
@@ -376075,17 +370737,7 @@ ${FRAME_FORM_SCRIPT}
     liveChange = false;
     post({ type: "resize", height: height, width: width, initialized: true, live: false });
   }
-  // From the first drawing on, for a host that asked for the rebuild.
-  var rebuildsFills = false;
-  // Words replaced in one step, such as a ticking clock's, are no first content.
-  function firstContent(record) {
-    return record.addedNodes.length > 0 && !record.removedNodes.length && !record.previousSibling && !record.nextSibling;
-  }
-  var sizeWatch = new MutationObserver(function (records) {
-    if (rebuildsFills && records.some(firstContent)) {
-      rebuildAccessibility(document.documentElement);
-      sizeWatch.takeRecords();
-    }
+  var sizeWatch = new MutationObserver(function () {
     if (initialized && !settling) liveChange = true;
     resize();
   });
@@ -376154,7 +370806,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-XxB2Eb0g42gLj3bfG9+CwjlkkeysdjAQCxr7NpouCzk=";
+  const FRAME_BRIDGE_SHA256 = "sha256-itaI+lU8bU2KlZsHo4dHLOGQ91acmWI9dRbiCydoXIc=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -376918,35 +371570,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     }
   });
   const updateChannelSchema = _enum(["stable", "alpha"]);
-  const CARRIED = {
-    installation: updateNotFromImage,
-    unknownInstallation: updateUnknownInstallation,
-    unwritable: updateUnwritable,
-    macTooOld: updateMacTooOld,
-    notInApplications: updateMacNotInApplications,
-    staged: updateNotRestarted,
-    checkFailed: updateCheckFailed,
-    /** A failed channel change, the one problem the Update channel row shows. */
-    channelFailed: updateChannelFailed,
-    unconfirmed: updateUnconfirmed,
-    later: updateLater
-  };
-  const carried = (name) => inLanguage(SOURCE_LANGUAGE, CARRIED[name]);
-  ({
-    installation: carried("installation"),
-    unknownInstallation: carried("unknownInstallation"),
-    unwritable: carried("unwritable"),
-    macTooOld: carried("macTooOld"),
-    notInApplications: carried("notInApplications"),
-    staged: carried("staged"),
-    checkFailed: carried("checkFailed"),
-    channelFailed: carried("channelFailed"),
-    unconfirmed: carried("unconfirmed")
-  });
-  carried("later");
-  new Map(
-    Object.values(CARRIED).map((word) => [inLanguage(SOURCE_LANGUAGE, word), word])
-  );
   const updateWorkSchema = object({
     state: _enum(["saving", "resuming"]),
     /**
@@ -377009,9 +371632,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     channelChoice: boolean().optional(),
     phase: _enum(["idle", "checking", "downloading", "installing", "ready", "error"]).optional(),
     percent: number().min(0).max(100).optional(),
-    /** What went wrong; the sentences code compares travel in English (`updateWorded` words them). */
     problem: string().optional(),
-    /** What a check that offered nothing newer found, in English; a window words it with `nothingNewerWords`. */
     notice: string().optional(),
     /**
      * When the release source last answered a check, in milliseconds since the
@@ -380826,12 +375447,6 @@ ${FRAME_KEYBOARD_SCRIPT}
          * request was refused with a 4xx, and answered without reasoning or cache.
          */
         settingsRefused: literal(true).optional(),
-        /**
-         * The server refused the cache marks a Chat line with no catalog profile
-         * sends: a check request was refused with a 4xx, and the same request
-         * without them was answered.
-         */
-        cacheRefused: literal(true).optional(),
         /** The check ran out of time at this reasoning level, after the ones before it passed. */
         timedOutAt: customCheckTimeoutSchema.optional()
       })
@@ -381095,35 +375710,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     const further = FURTHER_KEY.exec(key);
     return further !== null && isForgeHostName(further[1]);
   }
-  const MODEL_CHECK_OUTCOMES = [
-    "checked",
-    "busy",
-    "signed-out",
-    "timed-out",
-    "missing",
-    "failed",
-    "none"
-  ];
-  const MODEL_CHECK_CLIENTS = ["codex", "claude-code"];
-  const modelCheckListSchema = object({
-    client: _enum(MODEL_CHECK_CLIENTS).optional(),
-    clientVersion: string().max(40).optional(),
-    newModels: array(
-      object({
-        id: string().max(200),
-        name: string().max(200).optional(),
-        slots: array(slotSchema).max(4)
-      })
-    ).max(200).optional(),
-    catalogAt: number().optional(),
-    cannotRun: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional(),
-    failsWithChatGpt: array(object({ id: string().max(200), name: string().max(200).optional() })).max(200).optional()
-  });
-  object({
-    outcome: _enum(MODEL_CHECK_OUTCOMES),
-    /** Only on a `checked` answer. */
-    list: modelCheckListSchema.optional()
-  });
   const savedResetResultSchema = object({
     outcome: _enum(["used", "nothing-to-reset", "none-left"]),
     left: number().int().nonnegative().optional()
@@ -381517,17 +376103,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     "inf:sign-ins:allowance-reader-check": {
       request: tuple([object({ command: allowanceReaderCommandSchema })])
     },
-    /**
-     * Check for new models on one of that computer's own accounts
-     * (docs/model-lists.md, "Checking one account now"): it reads that
-     * account's model list there now, with no model turn, and answers how the
-     * read ended and what it found, from the contract change
-     * `model-check-on-computers`. That computer keeps no Models board, so the
-     * home adds the models its board marks new.
-     */
-    "inf:sign-ins:model-check": {
-      request: tuple([object({ accountId: string().min(1).max(256) })])
-    },
     /** Extends a limited account’s list on its own computer (`project-setup-account-choices`). */
     "inf:sign-ins:allow-new-project": {
       request: tuple([
@@ -381696,12 +376271,6 @@ ${FRAME_KEYBOARD_SCRIPT}
      * item stays dim.
      */
     autoSavedResets: boolean().optional(),
-    /**
-     * It checks its own accounts for new models on the home's order (the
-     * contract change `model-check-on-computers`). Absent means it does not,
-     * so the item stays dim.
-     */
-    modelCheck: boolean().optional(),
     /**
      * It takes Use on for its own accounts (the contract change
      * `account-use-on`). Absent means it does not, so the item stays dim.
@@ -381912,7 +376481,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   });
   const hoursWatchSchema = object({
     watched: literal(true).optional(),
-    /** The captain's Start now placed it, or a move for the hours was cancelled: its computer's own hours never keep it off until it closes or the app moves it. */
+    /** The captain's Start now placed it: its computer's own hours never keep it off until it closes or the app moves it. */
     startNow: literal(true).optional(),
     moved: number().optional(),
     paused: object({
@@ -383270,19 +377839,6 @@ ${FRAME_KEYBOARD_SCRIPT}
       name: string(),
       on: boolean(),
       changedOn: string().optional()
-    }),
-    /**
-     * A server the system had paused was woken by its guard, or ended by it
-     * and started again (docs/run.md, "When the system pauses it"), after
-     * `silentMs` without a sign of life. `deviceId` and `name` are absent for
-     * the first mate's own computer.
-     */
-    object({
-      type: literal("server_silent"),
-      outcome: _enum(["woken", "restarted"]),
-      silentMs: number().int().nonnegative(),
-      deviceId: string().optional(),
-      name: string().optional()
     }),
     /**
      * A paired computer out of reach when Infinitary was reset came back and
@@ -384896,7 +379452,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     computer_move: computerMoveSchema.optional(),
     /** The captain's keep of the task in its computer's heavy-run line, written only by the host (`lineKeepSchema`). */
     line_kept: lineKeepSchema.optional(),
-    /** What the app keeps of a started Automatic task for its computer's own work hours, written only by the host (`hoursWatchSchema`). */
+    /** The end of a direction's hours watched for a started Automatic task, written only by the host (`hoursWatchSchema`). */
     hours_watch: hoursWatchSchema.optional(),
     /** What the app's own moves of its waiting heavy runs read, written only by the host (`waitMoveSchema`). */
     wait_move: waitMoveSchema.optional(),
@@ -387575,7 +382131,6 @@ ${FRAME_KEYBOARD_SCRIPT}
     "device_ability",
     "device_scheduler",
     "device_reset_removal",
-    "server_silent",
     "device_signed_in",
     "device_signed_out",
     "turn_failed"
@@ -389134,12 +383689,7 @@ ${FRAME_KEYBOARD_SCRIPT}
             this.port.post({ fm: V, type: "entries", entries: [...this.spec.entryRefs] });
           }
           if (message.document)
-            this.port.post({
-              fm: V,
-              type: "initialize",
-              document: message.document,
-              ...this.spec.rebuildsAccessibility ? { rebuildAccessibility: true } : {}
-            });
+            this.port.post({ fm: V, type: "initialize", document: message.document });
           if (this.activated) this.port.post({ fm: V, type: "activate" });
           this.armWatchdog();
           this.listenToStore();
@@ -391397,8 +385947,7 @@ svg { ${pinned} }
             });
           },
           store: { extensionId: panel.id },
-          state: viewState(),
-          rebuildsAccessibility: value.rebuildsAccessibility
+          state: viewState()
         },
         value.theme,
         {

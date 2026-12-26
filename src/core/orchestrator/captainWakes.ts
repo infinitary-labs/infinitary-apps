@@ -1076,7 +1076,7 @@ function answerReceipt(
         ? { settled: { ...handoff.settled, crewmate: words(handoff.settled.crewmate) } }
         : {}),
       read: { tool: "tasks", arguments: { key: handoff.task.key || handoff.task.id } },
-      ...(open ? { read_card: { tool: "open_work", arguments: { card: handoff.card.id } } } : {}),
+      ...(open && false ? { read_card: { tool: "open_work", arguments: { card: handoff.card.id } } } : {}),
       next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report${open ? OWN_CARD_READ_WORDS : ","} closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF and the plans guide: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${open}${handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
     })}${carriedText(sent.carried, "firstmate")}`,
   );

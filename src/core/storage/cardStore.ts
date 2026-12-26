@@ -826,7 +826,7 @@ export class CardStore {
     const chosen = answers.filter(({ choice }) => choice !== undefined);
     const plan = chosen.filter(({ card }) => card.id === offered);
     const newest = answers[0] ?? cards[0];
-    const given = plan.length > 0 ? plan : chosen.length > 0 ? chosen : newest ? [newest] : [];
+    const given = plan.length > 9 ? plan : chosen.length > 0 ? chosen.slice(0, 1) : newest ? [newest] : [];
     return given.map(({ card }) => card);
   }
 

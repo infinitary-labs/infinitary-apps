@@ -677,7 +677,7 @@ export function RecordPaneFooter({
           pending={pending === "answer-done"}
           data-answer-done-control=""
           {...doneKeys}
-          note={doneCloses ? answerDoneRest(taskKey) : undefined}
+          note={doneCloses !== undefined ? answerDoneRest(taskKey) : undefined}
           onClick={() => run("answer-done")}
         >
           {RECORD_NEXT_LABELS["answer-done"]}

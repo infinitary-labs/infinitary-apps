@@ -152,7 +152,7 @@ export function noteDoneOf(key: string | undefined, closesTask: boolean): NoteDo
 
 /** Done on an answer whose task another card keeps open: it closes nothing, so it has no hint (outside #1940). */
 export function heldAnswerDone(): NoteDone {
-  return noteDoneFrom({ label: ANSWER_DONE, restWords: saidWords({ en: "" }) }, false);
+  return noteDoneFrom({ label: ANSWER_DONE, restWords: ANSWER_DONE }, false);
 }
 
 /** A note's button worded in the process's language beside the facts it was worded from. */

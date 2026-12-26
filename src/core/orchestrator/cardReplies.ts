@@ -290,7 +290,7 @@ export class CardReplies {
 
   /** The same refusal for a note's press, whose words go as a reply unless Done closes its task. */
   refuseNotePictures(card: Card, press: NotePress | undefined): void {
-    if (!press || this.replyToFirstmate(card, press.words, this.core.cards.doneClosesTask(card)))
+    if (!press || this.replyToFirstmate(card, press.words, card.answering === true))
       return;
     this.refusePictureSet(card.taskId, press.carried?.images?.length ?? 0);
   }

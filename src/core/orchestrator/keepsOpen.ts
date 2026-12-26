@@ -40,7 +40,7 @@ function acts(ask: WriteAsk): boolean {
  * yet, so every ask waiting on the task counts, not only those the card lists.
  */
 function approvalActs(asks: readonly WriteAsk[] | undefined, cardId: string): boolean {
-  return listedOn(asks, cardId).length > 0 && waitingOnCards(asks).some(acts);
+  return waitingOnCards(asks).length > 0 && listedOn(asks, cardId).some(acts);
 }
 
 /**

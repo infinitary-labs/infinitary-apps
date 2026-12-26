@@ -187,7 +187,8 @@ export class PiRollingSession implements ModelSession {
     },
   ) {
     this.servedPrefix = options.servedPrefix;
-    this.cut = piCutUnanswered(session);
+    // Only the first mate's seat is ever cut (`cutForLateTurn`), and it alone is opened watched.
+    this.cut = options.stripFailed && piCutUnanswered(session);
     if (options.stripFailed) this.servedPrefix.stripFailedThinking(session.messages);
     this.unsubscribeTracking = session.subscribe((event) => this.onPiEvent(event));
     // Pi polls for steers after preparing its next request (where it folds

@@ -731,6 +731,8 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       tools = [...tools, intakeScriptTool(repo.path, scriptRuns)];
     }
     stopRows();
+    // host.effect counts starts as it reads them, so each answer is judged once and its verdict kept.
+    const verdicts = new WeakMap<object, ReturnType<typeof host.effect>>();
     if (!crewmate) {
       // The evaluated turn runs outside the first mate's own turn, so the app never records the
       // wake's automation run or the captain's message as read and refuses an origin or ask_id
@@ -743,14 +745,14 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       const asks = new Set(host.tasks.capture.listOpenAsks().map((ask) => ask.id));
       tools = tools.map((tool) => ({
         ...tool,
-        run: (args: unknown) => {
+        run: async (args: unknown) => {
           const { origin, ask_id, ...rest } = args as Record<string, unknown>;
           const unread = Array.isArray(ask_id)
             ? ask_id.filter((id) => !(typeof id === "string" && asks.has(id)))
             : typeof ask_id === "string" && asks.has(ask_id)
               ? undefined
               : ask_id;
-          return tool.run({
+          const out = await tool.run({
             ...rest,
             ...(origin !== undefined && !(typeof origin === "string" && origins.has(origin))
               ? { origin }
@@ -759,6 +761,13 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
               ? { ask_id: unread }
               : {}),
           });
+          // In the app a refused call is an answer and the turn goes on, as when the first mate
+          // starts a task that already started. The runner ends a case at a refusal a tool returns
+          // and goes on after one it throws.
+          const verdict = host.effect(tool.name, args, out);
+          if (verdict === "refused") throw new Error(out.text);
+          verdicts.set(out, verdict);
+          return out;
         },
       }));
     }
@@ -796,6 +805,8 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       prompt,
       ids,
       spec: { ...host.spec, tools },
+      effect: (name: string, args: unknown, output: Parameters<typeof host.effect>[2]) =>
+        verdicts.get(output) ?? host.effect(name, args, output),
       fenced: step.turn.kind === "reader",
       normalize: (value: unknown) => {
         const named = host.normalize(value);

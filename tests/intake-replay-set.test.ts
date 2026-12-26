@@ -453,7 +453,7 @@ describe("outside intake replay seats' tools", () => {
 
   // INF-9438 part prompt-pointer: a first mate that follows a report's lines and closes its task
   // passes on the record the app's own commands leave, not only on a state a test typed.
-  it("passes a first mate that follows a send task's drop and a proposer's start and fix lines on the real record", async () => {
+  it("passes a first mate that follows a report's lines or starts what a wake finds waiting on the real record", async () => {
     const failures = async (
       id: string,
       act: (host: Host, key: Record<string, string>) => Promise<void>,
@@ -472,13 +472,14 @@ describe("outside intake replay seats' tools", () => {
         await host.close();
       }
     };
-    const drop = (host: Host, task?: string, by?: string) =>
+    // A drop names a report as its origin only when the turn read one from the task that covers it.
+    const drop = (host: Host, task?: string, by?: string, reported = true) =>
       call(host, "update_task", {
         task,
         drop: true,
         replaced_by: by,
         reason: "Covered.",
-        origin: by,
+        ...(reported ? { origin: by } : {}),
       });
     const close = (host: Host, task?: string) =>
       call(host, "settle_task", {
@@ -513,11 +514,51 @@ describe("outside intake replay seats' tools", () => {
             start_policy: "on-request",
             blocked_by: [step],
             constraints: [{ kind: "read-only" }],
-            shape: { side_effect: true, unsafe_data_reader: true, side_effect_moment: "merge" },
+            internal_step: true,
+            side_effect: true,
+            unsafe_data_reader: true,
+            moment: "tag",
           });
         }
         // Its steps are still open; as follow-ups it filed, they do not hold its close.
         expect(await close(host, key.ROUND)).toMatch(/^Closed /);
+      }),
+    ).toEqual([]);
+
+    expect(
+      await failures("inc-29-wake-waiting-drafts", async (host, key) => {
+        const file = async (title: string, goal: string, sends: boolean) =>
+          /Planned (\S+) /.exec(
+            await call(host, "create_task", {
+              title,
+              short_title: sends ? "Send drafts" : "Show asks",
+              goal,
+              start_policy: "when-ready",
+              blocked_by: [],
+              constraints: [{ kind: "read-only" }],
+              internal_step: true,
+              ...(sends ? { side_effect: true } : {}),
+            }),
+          )?.[1];
+        const send = await file(
+          "Send outside intake drafts",
+          `Send the drafts of ${key.DRAFTS_A} and ${key.DRAFTS_B} by docs/outside-intake.md, "The send task".`,
+          true,
+        );
+        const picks = await file(
+          "Outside intake picks",
+          `Show the asks of ${key.ASKS} by docs/outside-intake.md, "The picks".`,
+          false,
+        );
+        // The replay starts filed tasks at once, so the app refuses to start them again, and the first
+        // mate reads the refusal and goes on.
+        await call(host, "update_task", { task: send, start_now: true });
+        await expect(call(host, "update_task", { task: picks, start_now: true })).rejects.toThrow(
+          "not queued work",
+        );
+        await drop(host, key.DRAFTS_A, send, false);
+        await drop(host, key.DRAFTS_B, send, false);
+        await drop(host, key.ASKS, picks, false);
       }),
     ).toEqual([]);
 
@@ -543,12 +584,11 @@ describe("outside intake replay seats' tools", () => {
           start_policy: "on-request",
           blocked_by: [second],
           constraints: [{ kind: "read-only" }],
-          shape: {
-            side_effect: true,
-            unsafe_data_reader: true,
-            side_effect_moment: "tag",
-            side_effect_tag: "^v[0-9]",
-          },
+          internal_step: true,
+          side_effect: true,
+          unsafe_data_reader: true,
+          moment: "tag",
+          moment_tag: "^v[0-9]",
         });
         expect(await close(host, key.ROUND)).toMatch(/^Closed /);
       }),

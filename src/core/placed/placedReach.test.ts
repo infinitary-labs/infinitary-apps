@@ -407,6 +407,166 @@ describe("a task that runs on a computer that runs work", () => {
     ).toEqual([]);
   });
 
+  // Upstream issue #1852: a crewmate's report command went on as a
+  // background job and reached the home after its turn had ended there. The
+  // task showed running for hours, and no interrupt ended it.
+  it("ends the turn a late report opened when it is interrupted, and sends the words waiting on it", async () => {
+    const at = await world();
+    model([
+      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
+      { text: "Done." },
+      { text: "Read your follow-up." },
+    ]);
+    await at.start("t-late");
+    const home = at.home();
+    await expect.poll(() => home.tasks.get("t-late")?.outcome).toBe("Merge request open.");
+    await expect.poll(() => home.tasks.get("t-late")?.activity).toBe("idle");
+
+    await home.placed.answer(at.deviceId, "inf:work:report", {
+      task: "t-late",
+      callId: "report-late",
+      text: "The check finished too.",
+    });
+    const requests = api.requests.length;
+    await home.supervisor.steer.steerCrewmate("t-late", "Now check the header.");
+    await home.supervisor.sessions.interruptCrewmate("t-late", "interrupt");
+
+    await expect.poll(() => said(api.requests[requests])).toContain("Now check the header.");
+    await expect.poll(() => home.tasks.get("t-late")?.outcome).toBe("Read your follow-up.");
+    await expect.poll(() => home.tasks.get("t-late")?.activity).toBe("idle");
+    expect(home.tasks.timeline("t-late").map((event) => event.text)).not.toContain(
+      UNHEARD_END_NOTE,
+    );
+  });
+
+  it("ends the turn a late report opened at the twenty-minute check, counting the report once (#1852)", async () => {
+    const at = await world();
+    model([
+      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
+      { text: "Done." },
+    ]);
+    await at.start("t-quiet");
+    const home = at.home();
+    await expect.poll(() => home.tasks.get("t-quiet")?.outcome).toBe("Merge request open.");
+    await expect.poll(() => home.tasks.get("t-quiet")?.activity).toBe("idle");
+    await home.placed.answer(at.deviceId, "inf:work:report", {
+      task: "t-quiet",
+      callId: "report-quiet",
+      text: "The check finished too.",
+    });
+
+    home.supervisor.watch.checkQuietTasks(now() + QUIET_CARD_MS);
+
+    await expect.poll(() => home.tasks.get("t-quiet")?.activity).toBe("idle");
+    const reports = home.tasks
+      .timeline("t-quiet")
+      .filter((event) => event.kind === "report" && event.text === "The check finished too.");
+    expect(reports).toHaveLength(1);
+  });
+
+  it("ends the turn a refused late report opened when it is interrupted (#1852)", async () => {
+    const at = await world();
+    model([
+      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
+      { text: "Done." },
+    ]);
+    await at.start("t-refused");
+    const home = at.home();
+    await expect.poll(() => home.tasks.get("t-refused")?.outcome).toBe("Merge request open.");
+    await expect.poll(() => home.tasks.get("t-refused")?.activity).toBe("idle");
+    await expect(
+      home.placed.answer(at.deviceId, "inf:work:report", {
+        task: "t-refused",
+        callId: "report-refused",
+        text: "Halfway.",
+      }),
+    ).rejects.toThrow("Report refused");
+
+    await home.supervisor.sessions.interruptCrewmate("t-refused", "interrupt");
+
+    await expect.poll(() => home.tasks.get("t-refused")?.activity, { timeout: 2000 }).toBe("idle");
+  });
+
+  it("leaves a turn still working there running when a report comes in (#1852)", async () => {
+    const at = await world();
+    const slow = gate();
+    stops.push(() => slow.open());
+    model([{ held: slow.held, text: "The suite passed." }]);
+    await at.start("t-busy");
+    await expect.poll(() => api.openRequests()).toBe(1);
+    const home = at.home();
+    await home.placed.answer(at.deviceId, "inf:work:report", {
+      task: "t-busy",
+      callId: "report-busy",
+      text: "Halfway through the suite.",
+    });
+
+    expect(await home.placed.confirm("t-busy")).toBe(false);
+    expect(home.tasks.get("t-busy")?.activity).toBe("running");
+    slow.open();
+    await expect.poll(() => home.tasks.get("t-busy")?.activity).toBe("idle");
+  });
+
+  // Upstream issue #1852: an interrupt answers why the task still shows running when it
+  // cannot reach the computer that runs the turn.
+  it("says which computer an interrupt waits for while it is out of reach, and ends the turn once it is back", async () => {
+    const at = await world();
+    const slow = gate();
+    stops.push(() => slow.open());
+    model([{ held: slow.held, text: "Never read." }]);
+    await at.start("t-wait");
+    await expect.poll(() => api.openRequests()).toBe(1);
+    const home = at.home();
+    const computer = at
+      .pairing()
+      .list()
+      .find((device) => device.id === at.deviceId)?.name;
+    await home.drop();
+    await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
+
+    const answer = await home.supervisor.sessions.interruptCrewmate("t-wait", "interrupt");
+
+    expect(answer).toEqual({ stillRunningOn: computer });
+    expect(home.tasks.get("t-wait")?.activity).toBe("running");
+    await home.listen();
+    await expect.poll(() => home.tasks.get("t-wait")?.activity).toBe("idle");
+  });
+
+  it("does not give a spent late report to the next turn after a home restart (#1852)", async () => {
+    const at = await world();
+    model([
+      { tools: [{ name: "report", args: { text: "Merge request open." } }] },
+      { text: "Done." },
+      { text: "Checked it again." },
+    ]);
+    await at.start("t-spent");
+    await expect.poll(() => at.home().tasks.get("t-spent")?.outcome).toBe("Merge request open.");
+    await expect.poll(() => at.home().tasks.get("t-spent")?.activity).toBe("idle");
+    await at.home().placed.answer(at.deviceId, "inf:work:report", {
+      task: "t-spent",
+      callId: "report-spent",
+      text: "The check finished too.",
+    });
+    await at.home().supervisor.sessions.interruptCrewmate("t-spent", "interrupt");
+    await expect.poll(() => at.home().tasks.get("t-spent")?.activity).toBe("idle");
+
+    await at.restartHome();
+    await expect
+      .poll(() => at.home().placed.ready(at.deviceId, "t-spent"), { timeout: 2000 })
+      .toBe(true);
+    // A message opens the conversation again, which is when kept reports replay.
+    await at.home().supervisor.steer.steerCrewmate("t-spent", "Check once more.");
+    await expect
+      .poll(() => at.home().tasks.get("t-spent")?.outcome, { timeout: 2000 })
+      .toBe("Checked it again.");
+
+    const saved = at
+      .home()
+      .tasks.timeline("t-spent")
+      .filter((event) => event.kind === "note" && event.text.includes("The check finished too."));
+    expect(saved).toHaveLength(1);
+  });
+
   it("follows a turn a home restart left running there, with no second prompt, and keeps the report it already gave", async () => {
     const at = await world();
     const slow = gate();

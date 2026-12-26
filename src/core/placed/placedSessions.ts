@@ -1278,9 +1278,15 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     if (!session) return false;
     const following = session.isStreaming();
     if (following) await session.endedThere(said.earlier?.asked);
+    const ended = following && !session.isStreaming();
+    if (ended)
+      await placed.ledger.spendReports(placed.ended).catch((caught: unknown) =>
+        // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window
+        this.log(`could not mark ${placed.task}'s reports spent: ${errorText(caught)}`),
+      );
     // Nothing runs there with every event in: an open owed goes now.
     this.reopenIfOwed(placed);
-    return following && !session.isStreaming();
+    return ended;
   }
 
   /**

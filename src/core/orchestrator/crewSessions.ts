@@ -1320,7 +1320,7 @@ export class CrewSessions {
     mode: "interrupt" | "cancel",
     source?: InterruptSource,
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true }> {
+  ): Promise<{ approvalEnded?: true; stillRunningOn?: string }> {
     return this.stops.interruptCrewmate(taskId, mode, source, closingSentence);
   }
 

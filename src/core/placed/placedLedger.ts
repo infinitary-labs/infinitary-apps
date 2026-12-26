@@ -342,6 +342,15 @@ export class PlacedLedger {
     );
   }
 
+  /**
+   * The turn the reports kept since `since` were given to ended on the idle
+   * answer, with no numbered end to move the place past them: each answer is
+   * kept again without its words, so no restart gives them to a later turn.
+   */
+  async spendReports(since: number): Promise<void> {
+    await Promise.all(this.reports(since).map(({ report: _, ...line }) => this.keep(line)));
+  }
+
   private async readBack(callId: string, kept: KeptCall): Promise<CallLine> {
     const line = await callLineAt(kept);
     if (line?.callId === callId) return line;

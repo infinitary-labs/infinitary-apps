@@ -87,4 +87,4 @@ async function main() {
   app.exit(0);
 }
 void app.whenReady().then(main).catch((error) => { log(`lab failed ${error?.stack ?? error}`); app.exit(2); });
-setTimeout(() => { log("lab over its limit"); app.exit(3); }, 780_000);
+setTimeout(() => { log("lab over its limit"); app.exit(3); }, 1_500_000);

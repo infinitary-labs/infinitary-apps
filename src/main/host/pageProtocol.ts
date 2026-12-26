@@ -761,14 +761,32 @@ export function pageDrawn(send: ProtocolSend): Promise<unknown> {
 }
 
 /**
+ * Answers once the document has shown its first frame, by its first paint,
+ * which Chromium records when that frame is presented, or after
+ * `FRAME_WAIT_MS` when it records none.
+ */
+function firstPaint(send: ProtocolSend): Promise<unknown> {
+  return Promise.race([
+    send("Runtime.evaluate", {
+      // i18n-exempt: a script the page runs
+      expression:
+        "new Promise((done) => new PerformanceObserver((_list, seen) => { seen.disconnect(); done(true); }).observe({ type: 'paint', buffered: true }))",
+      awaitPromise: true,
+    }).catch(() => undefined),
+    new Promise((resolve) => setTimeout(resolve, FRAME_WAIT_MS)),
+  ]);
+}
+
+/**
  * A wait for each new document's first frame, which a page's pointer input
  * takes before it is sent. Chromium drops a press that reaches a document
- * before its first frame, though it answers it. Pointer moves are handed over
- * at once (`Overlay.enable`), so nothing else keeps a click sent just after a
- * load from arriving that early. Only a new document's first input waits: a
- * page Chromium slows to a frame a second would otherwise wait on every
- * click, hover and drag. A wait that ran out counts too, as `pageDrawn` goes
- * on anyway.
+ * before its first frame is shown, though it answers it. Pointer moves are
+ * handed over at once (`Overlay.enable`), so nothing else keeps a click sent
+ * just after a load from arriving that early. Two animation frames
+ * (`pageDrawn`) were not enough: on hosted Linux a click after them was
+ * still lost in 3 of 60 rounds. Only a new document's first input waits,
+ * since a wait on every one would bring back the second-long waits of a page
+ * Chromium draws once a second. A wait that ran out counts too.
  */
 export function firstFrame(send: ProtocolSend): {
   /** A new document replaced the page's last one. */
@@ -784,7 +802,7 @@ export function firstFrame(send: ProtocolSend): {
     wait: async () => {
       const waited = document;
       if (drawn === waited) return;
-      await pageDrawn(send);
+      await firstPaint(send);
       if (waited === document) drawn = waited;
     },
   };

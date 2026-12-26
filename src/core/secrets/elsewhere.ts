@@ -85,6 +85,7 @@ export class SecretUsesElsewhere {
             ...(found.filesRemoved !== undefined ? { filesRemoved: found.filesRemoved } : {}),
             ...(found.reason ? { reason: found.reason } : {}),
             ...(found.failure ? { failure: { ...found.failure } } : {}),
+            ...(found.libraryNotLoaded ? { libraryNotLoaded: found.libraryNotLoaded } : {}),
           }
         : null;
     switch (input.op) {
@@ -321,5 +322,15 @@ export function withoutAllowedBy(answer: PlacedSecretUseAnswer): PlacedSecretUse
 export function withoutFailure(answer: PlacedSecretUseAnswer): PlacedSecretUseAnswer {
   if (!("receipt" in answer) || !answer.receipt?.failure) return answer;
   const { failure: _failure, ...receipt } = answer.receipt;
+  return { ...answer, receipt };
+}
+
+/**
+ * The same answer for a computer whose build lists no `secret-library-not-loaded`:
+ * its strict schema has no library fact on a receipt.
+ */
+export function withoutLibraryNotLoaded(answer: PlacedSecretUseAnswer): PlacedSecretUseAnswer {
+  if (!("receipt" in answer) || !answer.receipt?.libraryNotLoaded) return answer;
+  const { libraryNotLoaded: _libraryNotLoaded, ...receipt } = answer.receipt;
   return { ...answer, receipt };
 }

@@ -50,6 +50,8 @@ export type UseReceipt = {
   state: UseState;
   exitCode?: number;
   filesRemoved?: number;
+  /** A signal end where the system's loader reported a library it could not load. */
+  libraryNotLoaded?: true;
   reason?: UseRefused["refused"];
   failure?: UseFailure;
 };
@@ -199,6 +201,7 @@ export type PreparedUse = {
         state: "invalidated" | "unavailable" | "unknown";
         filesRemoved?: number;
         failure?: UseFailure;
+        libraryNotLoaded?: true;
       }
   >;
   /** Dispose snapshots and private output, recording how the use ended; failure makes the outcome unknown. */
@@ -718,6 +721,9 @@ export class SecretRequests {
             ? { filesRemoved: result.filesRemoved }
             : {}),
           ...("failure" in result && result.failure ? { failure: result.failure } : {}),
+          ...("libraryNotLoaded" in result && result.libraryNotLoaded
+            ? { libraryNotLoaded: result.libraryNotLoaded }
+            : {}),
         };
         if ("state" in result) kept.receipt = { ...kept.receipt, state: result.state, ...removed };
         else if ("completed" in result)

@@ -183174,6 +183174,10 @@
                                     "additionalProperties": false
                                   }
                                 ]
+                              },
+                              "libraryNotLoaded": {
+                                "type": "boolean",
+                                "const": true
                               }
                             },
                             "required": [
@@ -183401,6 +183405,10 @@
                             ]
                           }
                         ]
+                      },
+                      "libraryNotLoaded": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [

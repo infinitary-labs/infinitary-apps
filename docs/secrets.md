@@ -1017,9 +1017,18 @@ Infinitary works it out itself, inside the recipient, before the run's folder is
 6. `names-copy`: the error output names the private copy of the program or interpreter and nothing above matched; its words hedge, since a shell names its script's path in every error.
 
 The recipient reads at most the last 64 KB of the run's error output and of its standard output (`FAILURE_TAIL_BYTES`), each through the handle the run wrote and never by path; standard output counts only for the launcher's lines, which it prints there.
-It reads them once the program ends, and looks only for strings Infinitary itself made: the run's own random folder and the launcher's fixed lines.
+It reads them once the program ends,
+and looks only for strings Infinitary itself made (the run's own random folder and the launcher's fixed lines) and,
+on a `SIGABRT` end,
+for dyld's `Library not loaded:` line.
 A name in the run's folder is read up to a space or a quote, except one of the run's own copies, which is read whole, since its name may hold a space.
-It keeps nothing it read, and only the reason's name and code leave: no output text, path from the output or count.
+It keeps nothing it read, and only the reason's name and code, and the library fact below, leave: no output text, path from the output or count.
+A `signal` end by `SIGABRT` whose error output holds dyld's `Library not loaded:` line also carries `libraryNotLoaded`,
+a yes beside the reason rather than a member of the list,
+since a view on an older build refuses a member it does not know (`libraryNotLoaded` in `useFailure.ts`).
+The task's receipt and the crewmate's message say it, the journal keeps it across a restart, and Use history shows the signal alone.
+A program can print that line itself, so the use stays `unknown`.
+A computer that runs work sends it, and is sent it, only where the other side lists `secret-library-not-loaded`.
 A run that exited 0, or whose output holds none of these, carries no reason; the crewmate's words for exit 126 and 127 without one say what those codes usually mean, for the crewmate to judge.
 Some failures, such as a service refusing a token, are the program's own, and no reason names them.
 On a computer that runs work, that computer works out the reason the same way before removing its folder and sends it with `ended` (`notStarted` for a refused start), each only to a home that lists `secret-use-failure`; an older home hears a refused start as a failed one, which ends the use `unknown` as before, and the home sends `failure` on a receipt only to a computer that lists the change.

@@ -3667,8 +3667,15 @@ The squash uses the authored subject and body, including the agent’s choice of
 
 Evidence: `providers/gitlab/attachments.test.ts` (the multipart upload, media protection, identity, role and returned-reference rules), `providers/gitlab/gitlabForge.test.ts` ("saved-story writes"), `presentation.test.ts` ("the layout GitLab can actually display"), `providers/gitlab/gateway.test.ts` (the raw-write refusals), `tests/gitlabStub.test.ts` ("a saved story through the real GitLab forge and the stand-in": a refused private upload, uploads before the opening read back byte for byte, a lost upload answer, a restart with a person's words and the squash), and `tests/e2e/gitlab-delivery.spec.ts`, whose public and self-hosted journeys open the story and squash its summary.
 
-Existing PRs are not rewritten into this format.
+Existing PRs that predate saved stories are not rewritten into this format.
 An open pull or merge request that predates saved stories takes `body` again on a later `open_change` (INF-291), on every host, and `prepare_change` points there.
+An open pull or merge request whose saved story was published or reconciled by a closed task on the same hosted project is not a legacy one.
+When no other open or active task holds a story ledger for it, a follow-up task prepares its story on that branch,
+or carries a never-sent story prepared on its own branch via `open_change`'s `branch`.
+It replaces the closed task's story region in place while preserving surrounding text,
+checks human edits and title renames against that prior publication,
+and writes the Careful review record for the new version when its records cover it (`src/core/orchestrator/priorStory.ts`, `changePublication.followup.test.ts`, `priorStory.bounded.test.ts`).
+If another open or active task still holds a story ledger for that pull or merge request, `prepare_change`, `open_change` and `show_merge_card` refuse rather than writing a competing ledger.
 One opened from outside the app after the branch's story was saved is not a legacy one: `open_change` with that story's revision adds the story's `projectText` and then the story below the description it already carries, and from then on it is the story's pull request (`changePublication.outsidePull.test.ts`).
 The forge rereads it, replaces the whole description only while it is still open at the version and words just read, and `ChangePublication` reads it back, so the answer says what the host now shows rather than only that the change exists.
 An identical body sends nothing, no body leaves the description unchanged, and the title is never renamed; each answer says which.

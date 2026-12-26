@@ -591,6 +591,7 @@
         "!src/core/orchestrator/changeMerge.test.ts",
         "!src/core/orchestrator/changePublication.test.ts",
         "!src/core/orchestrator/changePublication.stories.test.ts",
+        "!src/core/orchestrator/changePublication.followup.test.ts",
         "!src/core/orchestrator/carefulRepair.story.integration.test.ts",
         "!src/core/orchestrator/changePublication.mergedStory.test.ts",
         "!src/core/orchestrator/changePublication.record.test.ts",

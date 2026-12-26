@@ -1010,7 +1010,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // that refused removal fails the purge only after every other part has
       // gone.
       const { purged: purgedTasks, refusal } = await services.supervisor.purgeAllTasks();
-      const refusals = refusal === undefined ? [] : [refusal];
+      const refusals: unknown[] = refusal === undefined ? [] : [refusal];
       services.corrections?.cases.purge();
       refusals.push(...(await services.firstmate.reset()));
       // Right after the reset, which drops every message sent until then: one

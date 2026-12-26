@@ -339,7 +339,7 @@ describe("a closed task's working files kept longer", () => {
     const control = startHomeTaskFiles(
       {
         pairing: {
-          list: () => [{ id: "mini", kind: "helper", name: "Mini" }],
+          list: () => [{ id: "mini", kind: "work", name: "Mini" }],
           readable: () => true,
         },
         work: {

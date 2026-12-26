@@ -320,7 +320,6 @@ it("tells a drop after a quiet merge, though the merge's note was never shown", 
   await tick();
   const thread = supervisor.askEnding.thread(message.id) as AskThread;
   expect(supervisor.askEnding.quietAnswer(thread)?.cardId).toBe(noteId);
-  tasks.capture.markAnswered(message.id, noteId);
   await supervisor.settling.closing.withClosingSentence(taskId, "I dropped the rest.", () =>
     supervisor.settling.closing.closeTask(taskId, {
       status: "cancelled",

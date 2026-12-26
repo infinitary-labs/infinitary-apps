@@ -305,13 +305,13 @@ export class TaskWriter {
     patch: Partial<TaskDelivery>,
     close?: { reason: string; at: number },
   ) {
-    const notesOff =
-      close?.reason !== "released" &&
+    const merges = mergeEvents(record, delivery, patch, close);
+    if (
+      merges.length &&
       record.repoId != null &&
-      this.options.repos?.get(record.repoId)?.mergeNotes === false;
-    const merges = mergeEvents(record, delivery, patch, close).map((event) =>
-      notesOff ? { ...event, quiet: true as const } : event,
-    );
+      this.options.repos?.get(record.repoId)?.mergeNotes === false
+    )
+      for (const event of merges) event.quiet = true;
     if (delivery && merges.length) {
       delete delivery.mergeResult;
       if (!this.store.changes.hasOwnChange(record.id)) {

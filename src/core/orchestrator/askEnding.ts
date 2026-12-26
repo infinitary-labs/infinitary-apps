@@ -729,9 +729,7 @@ export class AskEnding {
     const { ask } = thread;
     const answer =
       ask.answeredAt !== null ? (ask.answerCardId ?? undefined) : this.acceptance(thread);
-    const quiet = this.quietAnswer(thread);
-    // A note a quiet merge closed unshown told the captain nothing of a later drop.
-    if (answer && answer !== quiet?.cardId) {
+    if (answer) {
       const open = [...this.host.openCards()].find((card) => card.id === answer);
       const card = open ?? this.host.storedCard(answer);
       if (!card) return { kind: "quiet" };
@@ -742,8 +740,9 @@ export class AskEnding {
         ? { kind: "quiet" }
         : { kind: "note", answering: false };
     }
-    // Answered by a merge that left no note: other work of the message, or a
-    // drop, still tells its own outcome, as beside any answer.
+    const quiet = this.quietAnswer(thread);
+    // Answered by a merge that left no note: other work of the message still
+    // tells its own outcome, as beside any answer.
     const byQuietMerge = quiet !== undefined && quiet.at <= (ask.answeredAt ?? 0);
     if (ask.answeredAt !== null ? !byQuietMerge : ask.delivery === "unresolved")
       return { kind: "quiet" };

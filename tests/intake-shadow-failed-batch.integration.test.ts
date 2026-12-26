@@ -42,13 +42,13 @@ const { jobs } = loadYamlFile(".github/workflows/intake-shadow.yml") as {
   jobs: Record<string, Job>;
 };
 
-/** 25 open issues with no reply, so two batches: 501 to 520 and 521 to 525. */
+/** 25 open issues with no reply, new enough for GitHub's side, so two batches: 501 to 520 and 521 to 525. */
 const ISSUES = Array.from({ length: 25 }, (_, i) => ({
   number: 501 + i,
   state: "open",
   title: "The task list has no filter by project",
   body: "Version 0.8.19. The menu shows every project's tasks.",
-  created_at: `2026-12-24T09:${String(i + 10)}:00Z`,
+  created_at: `2026-12-25T07:${String(i + 10)}:00Z`,
   comments: 0,
   user: { login: "octo-reporter", type: "User" },
   author_association: "NONE",
@@ -197,7 +197,10 @@ function runWorkflow(
   const done: Record<string, { result: string; outputs: Record<string, string> }> = {};
   for (const [id, job] of Object.entries(jobs)) {
     const needs = Object.fromEntries([job.needs ?? []].flat().map((need) => [need, done[need]!]));
-    const contexts = { needs, github: { event_name: "schedule", run_attempt: 1 } };
+    const contexts = {
+      needs,
+      github: { event_name: "schedule", ref: "refs/heads/main", run_attempt: 1 },
+    };
     const failure = Object.values(needs).some((need) => need.result === "failure");
     const success = Object.values(needs).every((need) => need.result === "success");
     if (!jobStarts(job.if, contexts, { success, failure, always: true, cancelled: false })) {
@@ -240,7 +243,7 @@ describe("an intake shadow run whose reader gives one batch no usable answer", {
       check: "success",
       judge: "success",
       gate: "success",
-      post: "skipped",
+      post: "success",
       "hand-off": "skipped",
       "keep-cursor": "success",
     });
@@ -259,10 +262,10 @@ describe("an intake shadow run whose reader gives one batch no usable answer", {
     runWorkflow(kept, { now: "2026-12-25T08:02:52Z", bad: "521" });
     const second = runWorkflow(kept, { now: "2026-12-25T08:09:08Z", bad: null });
     expect(second.batches).toEqual([SECOND_BATCH]);
-    const { post, "hand-off": handOff, ...ran } = second.results;
-    // GitHub's side does not send, so nothing is posted or handed over.
-    expect([post, handOff]).toEqual(["skipped", "skipped"]);
-    expect(Object.values(ran)).toEqual(Array(7).fill("success"));
+    const { "hand-off": handOff, ...ran } = second.results;
+    // The posting step runs only on GitHub, so nothing here is owed a hand-off.
+    expect(handOff).toBe("skipped");
+    expect(Object.values(ran)).toEqual(Array(8).fill("success"));
     const third = runWorkflow(kept, { now: "2026-12-25T08:33:32Z", bad: null });
     expect(third.batches).toEqual([]);
   });

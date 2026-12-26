@@ -4456,6 +4456,7 @@
     <string name="phoneRecordDeliveryLocal">本地合并</string>
     <string name="phoneRecordDeliveryPullRequest">拉取请求</string>
     <string name="phoneRecordDeliveryRigor">%1$s把关</string>
+    <string name="phoneRecordDropOpenCard">它的卡片“%1$s”仍在等你回答，会随任务一起消失。</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="other">它的 %1$s 个部分（%2$s）保持已计划状态。</item>
     </plurals>
@@ -5466,6 +5467,7 @@
     <string name="recordDeliveryLocalMerge">本地合并</string>
     <string name="recordDeliveryPullRequest">拉取请求</string>
     <string name="recordDropCancel">取消</string>
+    <string name="recordDropOpenCard">它的卡片“%1$s”仍在等你回答，会随任务一起消失。</string>
     <string name="recordDropReviewStale">此任务已有变化。放弃前请再审查一次。</string>
     <string name="recordDropTask">放弃任务</string>
     <string name="recordEffortKeep">保留 %1$s</string>
@@ -5852,6 +5854,7 @@
     <string name="recordNoteMergeWriteRan">已按船长的点击在 %2$s 上运行一次 %1$s。</string>
     <string name="recordNoteMergeWriteRefused">船长对 %1$s 的点击没有发送任何内容：%2$s</string>
     <string name="recordNoteMergeWriteUnknown">已按船长的点击向 %2$s 发送一次 %1$s；结果未知（%3$s）。它不会再次发送。</string>
+    <string name="recordNoteQuestionLost">任务关闭时，它的问题“%1$s”仍未得到回答</string>
     <string name="recordNoteReviewAssessmentCloseFailed">无法关闭评估：%1$s</string>
     <string name="recordNoteReviewBuildersComputer">构建者的电脑</string>
     <string name="recordNoteReviewCloseFailed">无法关闭审查：%1$s</string>

@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "本機合併";
 "phoneRecordDeliveryPullRequest" = "Pull request";
 "phoneRecordDeliveryRigor" = "謹慎度：%1$@";
+"phoneRecordDropOpenCard" = "它的卡片「%1$@」仍在等你回答，會隨任務一起消失。";
 "phoneRecordDropStarted" = "要放棄 %1$@ 嗎？這會結束任務，並保留一份未完成工作的副本。";
 "phoneRecordDropUnstarted" = "要放棄 %1$@ 嗎？它不會開始，也沒有未完成的工作需要保留。它的紀錄會留著。";
 "phoneRecordElapsedHours" = "%1$@ 小時 %2$@ 分";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "本機合併";
 "recordDeliveryPullRequest" = "Pull request";
 "recordDropCancel" = "取消";
+"recordDropOpenCard" = "它的卡片「%1$@」仍在等你回答，會隨任務一起消失。";
 "recordDropReviewStale" = "這項任務已變更。放棄前請再審查一次。";
 "recordDropTask" = "放棄任務";
 "recordEffortKeep" = "保留 %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "依船長的點選，已在 %2$@ 上執行一次 %1$@。";
 "recordNoteMergeWriteRefused" = "船長對 %1$@ 的點選沒有送出任何內容：%2$@";
 "recordNoteMergeWriteUnknown" = "依船長的點選，已向 %2$@ 送出一次 %1$@；結果不明（%3$@）。它不會再次送出。";
+"recordNoteQuestionLost" = "任務關閉時，它的問題「%1$@」仍未得到回答";
 "recordNoteReviewAssessmentCloseFailed" = "無法關閉評估：%1$@";
 "recordNoteReviewBuildersComputer" = "建置者的電腦";
 "recordNoteReviewCloseFailed" = "無法關閉審查：%1$@";

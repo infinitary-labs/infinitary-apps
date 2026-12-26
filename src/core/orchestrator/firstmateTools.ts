@@ -83,6 +83,7 @@ import { lineNamesRefusal, linkLineRelated, linkRelated } from "./firstmateLine"
 import { premiumCanServe } from "./firstmateModelPick";
 import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTaskTools";
 import { keepInLine, type LineKeepDirection } from "./lineKeep";
+import { lostQuestionsText, questionsAtRisk, questionsLostBy } from "./lostQuestions";
 import { openWorkHost, readOpenWork } from "./openWork";
 import { servedTaskTitle } from "./readerData";
 import { startedReply } from "./replyLine";
@@ -186,6 +187,8 @@ export function buildFirstmateTools(
     closingSentence: string | undefined,
     close: () => Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }>,
   ): Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }> => {
+    const before = host.options.tasks.get(taskId);
+    const wasOpen = before !== undefined && !TaskService.isClosed(before);
     const result = closingSentence
       ? await supervisor.settling.closing.withClosingSentence(
           host.options.tasks.resolve(taskId)?.id ?? taskId,
@@ -199,7 +202,9 @@ export function buildFirstmateTools(
       host.noteDelivery({ outcome: "action", kind: "work", tool: "settle_task", ref: taskId });
       // The parent this close left with no open part, named for the first mate to judge (INF-4509).
       const parent = supervisor.intake.parentCloseNote(taskId);
-      if (parent) return { ...result, text: `${result.text} ${parent}` };
+      const lost = wasOpen ? lostQuestionsText(questionsLostBy(host.options.tasks, taskId)) : "";
+      if (parent || lost)
+        return { ...result, text: [result.text, lost, parent].filter(Boolean).join(" ") };
     }
     return result;
   };
@@ -378,6 +383,11 @@ export function buildFirstmateTools(
       // (`recordInterrupt`), said on their cards in the first mate's words.
       const record = host.options.tasks.get(taskId) ?? host.options.tasks.resolve(taskId);
       const clicked = clickedMergeCards(record?.delivery?.mergeAuthorization);
+      // Read before the cancel, whose close can wait behind a move and take them down later.
+      const lost =
+        mode === "cancel" && record && !TaskService.isClosed(record)
+          ? questionsAtRisk(supervisor.cards.values(), record.id, host.options.tasks)
+          : [];
       const refused = clicked.length
         ? cancelWhyRefusal(closingSentence, clicked, "closing_sentence")
         : undefined;
@@ -407,7 +417,11 @@ export function buildFirstmateTools(
         tool: "interrupt_crewmate",
         ref: taskId,
       });
-      return { ...done, ...(wrote.length ? { wrote } : {}) };
+      return {
+        ...done,
+        ...(wrote.length ? { wrote } : {}),
+        ...(lost.length ? { lost: lostQuestionsText(lost) } : {}),
+      };
     },
     crewStatus: (taskId) => supervisor.facts.crewStatus(taskId),
     moveTask: async (taskId, computer, keep, leaveBehind, asked) => {

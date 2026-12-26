@@ -33,6 +33,9 @@ export const GUARD_NOTE_KEYS = [
   "rerouted",
   // Why main's checks could not be read for a waiting task (`MainCheckWatcher`).
   "mainCheckReadProblem",
+  // A question a close took down unanswered (`lostQuestions.ts`): the record is all that still
+  // names it, and a stronger model's restart reads it back for its brief.
+  "lostQuestion",
 ] as const;
 
 export type GuardNoteKey = (typeof GUARD_NOTE_KEYS)[number];

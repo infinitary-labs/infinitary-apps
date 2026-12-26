@@ -49,6 +49,7 @@ export {
   DROP_TASK_LABEL,
   DROP_WORDS,
   dropConfirmLead,
+  dropOpenCardsLine,
   dropPartsLine,
   dropReviewKeys,
   dropUnderwayLine,

@@ -1,3 +1,4 @@
+import type { Card } from "@shared/cards";
 import {
   DROPPED_BEFORE_START_ACTIVITY,
   dropReviewKeys,
@@ -40,6 +41,33 @@ describe("the task protocol (task-system P3)", () => {
       ["Reading the log.", ["Read the failing journey's log", "Run the journey alone"]],
     ]);
     expect(f.tasks.timeline("t")).toHaveLength(before);
+    f.protocol.dispose();
+    f.db.close();
+  });
+
+  it("lists the cards still asking while the task is open, which Drop task names first", () => {
+    const f = taskProtocolFixture();
+    f.tasks.create({ id: "t", title: "Publish the charts", prompt: "p", repoId: "r1" });
+    const card = (id: string, title: string, actions: Card["actions"]): Card => ({
+      id,
+      taskId: "t",
+      author: "crewmate",
+      priority: 50,
+      title,
+      meta: "",
+      body: "<p>The charts are ready.</p>",
+      actions,
+      status: "ready",
+      createdAt: f.tick(),
+    });
+    f.cards.push(
+      card("ask", "Make the charts public?", [{ id: "yes", label: "Yes", default: true }]),
+      card("note", "The charts are up", []),
+    );
+    const read = () => taskDetailSchema.parse(f.protocol.detail("t")).openQuestions;
+    expect(read()).toEqual([{ id: "ask", title: "Make the charts public?" }]);
+    f.tasks.close("t", { status: "dropped", reason: "cancelled", actor: "captain" });
+    expect(read()).toBeUndefined();
     f.protocol.dispose();
     f.db.close();
   });

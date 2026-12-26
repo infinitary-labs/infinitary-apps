@@ -850,6 +850,30 @@ The first mate dropping on its own meets three holds: open parts, which `proceed
 For an independent review that work is only its own, as the close as done reads it, and the refusal offers no merge, since a review delivers nothing.
 Never-started work has no crewmate, copy or pull request, so its record closes within the click.
 `interrupt_crewmate` cancel, the first mate's own stop of a turn, and `update_task drop` on open work keep their own closes.
+Drop task's confirm line names each card still asking before anything else the drop does ("A question a close takes down").
+
+## A question a close takes down
+
+A task's cards leave with it, so a close can take down a question nobody answered, such as a card still holding an action the captain asked for.
+`src/core/orchestrator/lostQuestions.ts` owns which cards count and what is said of them.
+
+- **What counts.**
+  A crewmate's or the first mate's card with choices, a reviewer's question about the task, and an approval card that still holds something to send.
+  A merge card counts when the task stops without merging, never after a merge.
+  A note, a step only the captain can do, a page to open and a call that only reads do not count, and a card the captain answered has already left the stack.
+- **What the record keeps.**
+  `TaskClosing.closeAndPurge` reads the open questions before the close, since the close strips the asks an approval card listed, and writes one news `note` for each in the same commit.
+  Its `data.lostQuestion` holds the card's id, title and choices, and compaction keeps it.
+  Activity words it from the catalog (`recordNoteQuestionLost`).
+- **What the first mate is told.**
+  The answers of `settle_task`,
+  `interrupt_crewmate` cancel and `update_task drop`,
+  the wake of a Discard click and the notice of a failed task name each question with its card and choices,
+  and say to ask it again if it still matters.
+- **What a stronger-model retry gets.**
+  Its brief names each question the earlier attempt left, with the card saved as a file, and asks for it again only if it still applies (`CrewBrief.leftQuestions`).
+- **What the captain sees first.**
+  `TaskDetail.openQuestions` lists the open ones while the task is open, and Drop task's confirm line names each on the record, the task board and both phone apps.
 
 ## Work carried on by another task
 

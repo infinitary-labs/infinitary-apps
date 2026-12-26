@@ -59,6 +59,7 @@ const GUARD_NOTES: Record<string, unknown>[] = [
   { startedRun: { kind: "automation", ruleId: "nightly-sweep", run: 4 } },
   { modelWait: "openai-codex/sol" },
   { rerouted: { from: "openai-codex/sol", to: "openai-codex/terra" } },
+  { lostQuestion: { cardId: "card-1", title: "Make the charts public?", choices: ["Yes"] } },
   { mainCheckReadProblem: { problem: "GitHub answered 403" } },
 ];
 const GUARD_KEYS = [
@@ -73,6 +74,7 @@ const GUARD_KEYS = [
   "startedRun",
   "modelWait",
   "rerouted",
+  "lostQuestion",
   "mainCheckReadProblem",
 ];
 

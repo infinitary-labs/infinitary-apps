@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "本地合并";
 "phoneRecordDeliveryPullRequest" = "拉取请求";
 "phoneRecordDeliveryRigor" = "%1$@把关";
+"phoneRecordDropOpenCard" = "它的卡片“%1$@”仍在等你回答，会随任务一起消失。";
 "phoneRecordDropStarted" = "放弃 %1$@？这会结束任务，并保留它未完成工作的副本。";
 "phoneRecordDropUnstarted" = "放弃 %1$@？它不会开始，也没有未完成的工作需要保留。它的记录会保留。";
 "phoneRecordElapsedHours" = "%1$@ 小时 %2$@ 分";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "本地合并";
 "recordDeliveryPullRequest" = "拉取请求";
 "recordDropCancel" = "取消";
+"recordDropOpenCard" = "它的卡片“%1$@”仍在等你回答，会随任务一起消失。";
 "recordDropReviewStale" = "此任务已有变化。放弃前请再审查一次。";
 "recordDropTask" = "放弃任务";
 "recordEffortKeep" = "保留 %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "已按船长的点击在 %2$@ 上运行一次 %1$@。";
 "recordNoteMergeWriteRefused" = "船长对 %1$@ 的点击没有发送任何内容：%2$@";
 "recordNoteMergeWriteUnknown" = "已按船长的点击向 %2$@ 发送一次 %1$@；结果未知（%3$@）。它不会再次发送。";
+"recordNoteQuestionLost" = "任务关闭时，它的问题“%1$@”仍未得到回答";
 "recordNoteReviewAssessmentCloseFailed" = "无法关闭评估：%1$@";
 "recordNoteReviewBuildersComputer" = "构建者的电脑";
 "recordNoteReviewCloseFailed" = "无法关闭审查：%1$@";

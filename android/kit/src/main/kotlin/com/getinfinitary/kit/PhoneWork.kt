@@ -212,6 +212,8 @@ data class PhoneTask(
     val policies: Policies? = null,
     val rigor: String? = null,
     val dropEffects: DropEffects? = null,
+    /** The cards still asking that a drop takes down unanswered (`taskDetailSchema.openQuestions`); absent when there are none, and from an older Mac. */
+    val openQuestions: List<OpenQuestion>? = null,
     val closing: Closing? = null,
     val hold: Hold? = null,
     val filing: Filing? = null,
@@ -386,6 +388,8 @@ data class PhoneTask(
         }
     }
 
+    /** A card still asking, by its id and title. */
+    data class OpenQuestion(val id: String, val title: String)
     data class Closing(val at: Double, val note: String?)
     data class Hold(val title: String, val text: String)
     data class Filing(val why: String, val originKey: String, val verdict: String?)
@@ -690,6 +694,7 @@ data class PhoneTask(
                 },
                 rigor = f.stringOr("rigor"),
                 dropEffects = f.objOr("dropEffects", DropEffects::read),
+                openQuestions = f.listOr("openQuestions") { val q = PhoneFields.of(it); OpenQuestion(q.string("id"), q.string("title")) },
                 closing = f.objOr("closing") { val c = PhoneFields.of(it); Closing(c.double("at"), c.stringOr("note")) },
                 hold = f.objOr("hold") { val h = PhoneFields.of(it); Hold(h.string("title"), h.string("text")) },
                 filing = f.objOr("filing") { val g = PhoneFields.of(it); Filing(g.string("why"), g.string("originKey"), g.stringOr("verdict")) },

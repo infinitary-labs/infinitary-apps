@@ -55,6 +55,7 @@ import {
   renderIntentBrief,
   type SpawnIntent,
 } from "./intentBrief";
+import { lostQuestionsText, questionsAtRisk, questionsLostBy } from "./lostQuestions";
 import type { Reviews } from "./reviews";
 import type { SettleOwners } from "./settleOwners";
 import { describeStatus } from "./settleService";
@@ -1381,6 +1382,9 @@ export class TaskIntake {
     const started = this.options.tasks.graph
       .descendants(record.id)
       .filter((child) => child.status === "active");
+    const { cards } = this.host;
+    const risk = (ids: readonly string[]) =>
+      ids.flatMap((id) => questionsAtRisk(cards.values(), id, this.options.tasks));
     if (record.shape?.program) {
       // With no part started, the close below may refuse for its open parts: then the program runs on.
       const refusal =
@@ -1390,6 +1394,12 @@ export class TaskIntake {
       // parts close first, their work saved, and then it drops (INF-799).
       this.host.haltProgram(record.id);
       if (started.length > 0) {
+        const lost = lostQuestionsText(
+          risk([
+            record.id,
+            ...this.options.tasks.graph.descendants(record.id).map((child) => child.id),
+          ]),
+        );
         void (async () => {
           for (const part of started)
             await this.host.settling.closing.closeTask(part.id, {
@@ -1401,7 +1411,7 @@ export class TaskIntake {
           this.dropTask(record.id, { ...input, confirm: true });
         })().catch((caught: unknown) => console.warn("[program] drop did not finish:", caught));
         const names = started.map((child) => child.key || child.id).join(", ");
-        return `Dropping ${handle}: its program stopped, and its started ${started.length === 1 ? "part" : "parts"} ${names} close first, their work saved.`;
+        return `Dropping ${handle}: its program stopped, and its started ${started.length === 1 ? "part" : "parts"} ${names} close first, their work saved.${lost ? ` ${lost}` : ""}`;
       }
     }
     if (started.length > 0) {
@@ -1438,14 +1448,18 @@ export class TaskIntake {
     });
     this.host.cards.scheduleBroadcast();
     this.graphChanged();
+    const lost = lostQuestionsText(
+      [record, ...dropped].flatMap((task) => questionsLostBy(this.options.tasks, task.id)),
+    );
+    const andLost = lost ? ` ${lost}` : "";
     const named = dropped.map((child) => child.key || child.id).join(", ");
     if (droppedStep)
       // i18n-exempt: update_task result served to the first mate
-      return `Dropped ${handle} as superseded. Any tasks waiting on it now wait on ${other}.${named ? ` Dropped ${named} as superseded.` : ""}`;
+      return `Dropped ${handle} as superseded. Any tasks waiting on it now wait on ${other}.${named ? ` Dropped ${named} as superseded.` : ""}${andLost}`;
     if (replacement)
-      return `Closed ${handle} as done: ${other} carries on its work.${named ? ` Dropped ${named} as superseded.` : ""}`;
+      return `Closed ${handle} as done: ${other} carries on its work.${named ? ` Dropped ${named} as superseded.` : ""}${andLost}`;
     return dropped.length > 0
-      ? `Dropped ${handle} and ${named} as superseded.`
-      : `Dropped ${handle}.`;
+      ? `Dropped ${handle} and ${named} as superseded.${andLost}`
+      : `Dropped ${handle}.${andLost}`;
   }
 }

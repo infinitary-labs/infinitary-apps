@@ -544,17 +544,23 @@ public enum PhoneRecord {
         return task.dropEffects == nil ? PhoneRecordWords.dropReviewStale : nil
     }
 
-    /// Drop task's one question: whether unfinished work is kept, then its parts, who still waits on it and what keeps
+    /// Drop task's one question: whether unfinished work is kept, then the cards it takes down unanswered, its parts, who still waits on it and what keeps
     /// working.
     public static func dropQuestion(_ task: PhoneTask, end: End) -> String {
         let effects = end == .dropTask ? task.dropEffects : nil
-        return [dropLead(task.key, started: end == .stopTask), effects.flatMap { dropParts($0.parts) },
+        return [dropLead(task.key, started: end == .stopTask), dropOpenCards(task.openQuestions), effects.flatMap { dropParts($0.parts) },
                 effects.flatMap { dropWaiting($0.waiting.map(\.key)) },
                 effects.flatMap { dropUnderway($0.underway.map(\.key)) }].compactMap(\.self).joined(separator: " ")
     }
 
     static func dropLead(_ key: String, started: Bool) -> String {
         started ? PhoneMessages.phoneRecordDropStarted(key: key) : PhoneMessages.phoneRecordDropUnstarted(key: key)
+    }
+
+    /// The cards the drop takes down unanswered, one sentence each (`dropOpenCardsLine`).
+    static func dropOpenCards(_ questions: [PhoneTask.OpenQuestion]?) -> String? {
+        guard let questions, !questions.isEmpty else { return nil }
+        return questions.map { PhoneMessages.phoneRecordDropOpenCard(title: $0.title) }.joined(separator: " ")
     }
 
     static func dropWaiting(_ keys: [String]) -> String? {

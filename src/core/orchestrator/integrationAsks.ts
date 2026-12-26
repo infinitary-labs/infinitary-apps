@@ -577,6 +577,18 @@ export function asksOnlyPages(asks: readonly WriteAsk[] | undefined, cardId: str
   return listed.length > 0 && listed.every((ask) => ask.kind === "web");
 }
 
+/**
+ * Whether an approval card holds an action still to be sent: a write, a call
+ * that changes or sends something, or an offer to start work. A page to open
+ * and a call that only reads lose nothing the person asked for when their
+ * card goes down.
+ */
+export function asksForAction(asks: readonly WriteAsk[] | undefined, cardId: string): boolean {
+  return waitingOn(asks, cardId).some(
+    (ask) => ask.kind !== "web" && !(ask.kind === "integration" && ask.effect === "reads"),
+  );
+}
+
 function closedCardWhy(by: "crewmate" | "duplicate"): string {
   // i18n-exempt: the why the crewmate's model hears
   return by === "crewmate"

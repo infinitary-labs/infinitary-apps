@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "Слито локально";
 "phoneRecordDeliveryPullRequest" = "Пул-реквест";
 "phoneRecordDeliveryRigor" = "Тщательность: %1$@";
+"phoneRecordDropOpenCard" = "Её карточка «%1$@» всё ещё ждёт вашего ответа и исчезнет вместе с ней.";
 "phoneRecordDropStarted" = "Снять задачу %1$@? Она будет завершена, а копия её незавершённой работы сохранится.";
 "phoneRecordDropUnstarted" = "Снять задачу %1$@? Она не запустится, а незавершённой работы, которую нужно сохранить, нет. Её журнал останется.";
 "phoneRecordElapsedHours" = "%1$@ ч %2$@ мин";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "Слито локально";
 "recordDeliveryPullRequest" = "Пул-реквест";
 "recordDropCancel" = "Отменить";
+"recordDropOpenCard" = "Её карточка «%1$@» всё ещё ждёт вашего ответа и исчезнет вместе с ней.";
 "recordDropReviewStale" = "Эта задача изменилась. Посмотрите её ещё раз, прежде чем снимать.";
 "recordDropTask" = "Снять задачу";
 "recordEffortKeep" = "Оставить %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "Вызов %1$@ выполнен в %2$@ один раз по нажатию капитана.";
 "recordNoteMergeWriteRefused" = "По нажатию капитана вызов %1$@ не отправлен: %2$@";
 "recordNoteMergeWriteUnknown" = "Вызов %1$@ отправлен в %2$@ один раз по нажатию капитана; его результат неизвестен (%3$@). Повторно он не отправляется никогда.";
+"recordNoteQuestionLost" = "Вопрос «%1$@» остался без ответа, когда задача была закрыта";
 "recordNoteReviewAssessmentCloseFailed" = "не удалось закрыть оценку: %1$@";
 "recordNoteReviewBuildersComputer" = "компьютер автора изменения";
 "recordNoteReviewCloseFailed" = "не удалось закрыть ревью: %1$@";

@@ -4903,6 +4903,7 @@
     <string name="phoneRecordDeliveryLocal">Scalono lokalnie</string>
     <string name="phoneRecordDeliveryPullRequest">Pull request</string>
     <string name="phoneRecordDeliveryRigor">Staranność: %1$s</string>
+    <string name="phoneRecordDropOpenCard">Karta „%1$s” tego zadania nadal czeka na twoją odpowiedź i zniknie razem z nim.</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="one">Jego część %2$s pozostaje zaplanowana.</item>
         <item quantity="few">Jego %1$s części (%2$s) pozostają zaplanowane.</item>
@@ -6063,6 +6064,7 @@
     <string name="recordDeliveryLocalMerge">Scalenie lokalne</string>
     <string name="recordDeliveryPullRequest">Pull request</string>
     <string name="recordDropCancel">Anuluj</string>
+    <string name="recordDropOpenCard">Karta „%1$s” tego zadania nadal czeka na twoją odpowiedź i zniknie razem z nim.</string>
     <string name="recordDropReviewStale">To zadanie się zmieniło. Przejrzyj je ponownie, zanim je porzucisz.</string>
     <string name="recordDropTask">Porzuć zadanie</string>
     <string name="recordEffortKeep">Zostaw %1$s</string>
@@ -6488,6 +6490,7 @@
     <string name="recordNoteMergeWriteRan">Wykonano wywołanie %1$s w %2$s raz, po twoim kliknięciu.</string>
     <string name="recordNoteMergeWriteRefused">Twoje kliknięcie przy wywołaniu %1$s niczego nie wysłało: %2$s</string>
     <string name="recordNoteMergeWriteUnknown">Wysłano wywołanie %1$s do %2$s raz, po twoim kliknięciu; jego wynik jest nieznany (%3$s). Nigdy nie zostanie wysłane ponownie.</string>
+    <string name="recordNoteQuestionLost">Pytanie „%1$s” pozostało bez odpowiedzi, gdy zadanie zostało zamknięte</string>
     <string name="recordNoteReviewAssessmentCloseFailed">nie udało się zamknąć oceny: %1$s</string>
     <string name="recordNoteReviewBuildersComputer">komputer autora zmiany</string>
     <string name="recordNoteReviewCloseFailed">nie udało się zamknąć recenzji: %1$s</string>

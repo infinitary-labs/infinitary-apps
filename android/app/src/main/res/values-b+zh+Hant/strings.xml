@@ -4456,6 +4456,7 @@
     <string name="phoneRecordDeliveryLocal">本機合併</string>
     <string name="phoneRecordDeliveryPullRequest">Pull request</string>
     <string name="phoneRecordDeliveryRigor">謹慎度：%1$s</string>
+    <string name="phoneRecordDropOpenCard">它的卡片「%1$s」仍在等你回答，會隨任務一起消失。</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="other">它的 %1$s 個部分（%2$s）仍維持計畫中。</item>
     </plurals>
@@ -5466,6 +5467,7 @@
     <string name="recordDeliveryLocalMerge">本機合併</string>
     <string name="recordDeliveryPullRequest">Pull request</string>
     <string name="recordDropCancel">取消</string>
+    <string name="recordDropOpenCard">它的卡片「%1$s」仍在等你回答，會隨任務一起消失。</string>
     <string name="recordDropReviewStale">這項任務已變更。放棄前請再審查一次。</string>
     <string name="recordDropTask">放棄任務</string>
     <string name="recordEffortKeep">保留 %1$s</string>
@@ -5852,6 +5854,7 @@
     <string name="recordNoteMergeWriteRan">依船長的點選，已在 %2$s 上執行一次 %1$s。</string>
     <string name="recordNoteMergeWriteRefused">船長對 %1$s 的點選沒有送出任何內容：%2$s</string>
     <string name="recordNoteMergeWriteUnknown">依船長的點選，已向 %2$s 送出一次 %1$s；結果不明（%3$s）。它不會再次送出。</string>
+    <string name="recordNoteQuestionLost">任務關閉時，它的問題「%1$s」仍未得到回答</string>
     <string name="recordNoteReviewAssessmentCloseFailed">無法關閉評估：%1$s</string>
     <string name="recordNoteReviewBuildersComputer">建置者的電腦</string>
     <string name="recordNoteReviewCloseFailed">無法關閉審查：%1$s</string>

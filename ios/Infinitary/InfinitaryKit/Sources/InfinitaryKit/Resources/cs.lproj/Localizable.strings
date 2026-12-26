@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "Lokálně sloučeno";
 "phoneRecordDeliveryPullRequest" = "Pull request";
 "phoneRecordDeliveryRigor" = "Důkladnost: %1$@";
+"phoneRecordDropOpenCard" = "Jeho karta „%1$@“ stále čeká na vaši odpověď a zmizí spolu s ním.";
 "phoneRecordDropStarted" = "Vzdát úkol %1$@? Úkol tím skončí a kopie jeho nedokončené práce zůstane zachována.";
 "phoneRecordDropUnstarted" = "Vzdát úkol %1$@? Nespustí se a nezůstane po něm žádná nedokončená práce. Jeho záznam zůstane.";
 "phoneRecordElapsedHours" = "%1$@ h %2$@ min";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "Lokálně sloučeno";
 "recordDeliveryPullRequest" = "Pull request";
 "recordDropCancel" = "Zrušit";
+"recordDropOpenCard" = "Jeho karta „%1$@“ stále čeká na vaši odpověď a zmizí spolu s ním.";
 "recordDropReviewStale" = "Tento úkol se změnil. Než ho vzdáte, projděte si ho znovu.";
 "recordDropTask" = "Vzdát úkol";
 "recordEffortKeep" = "Ponechat úroveň %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "%1$@ proběhlo ve službě %2$@ jednou, na kliknutí kapitána.";
 "recordNoteMergeWriteRefused" = "Kliknutí kapitána na %1$@ nic neodeslalo: %2$@";
 "recordNoteMergeWriteUnknown" = "%1$@ odesláno do služby %2$@ jednou, na kliknutí kapitána; co z toho vzešlo, není známo (%3$@). Už se nikdy znovu neodešle.";
+"recordNoteQuestionLost" = "Otázka úkolu „%1$@“ zůstala při jeho uzavření nezodpovězená";
 "recordNoteReviewAssessmentCloseFailed" = "posouzení se nepodařilo uzavřít: %1$@";
 "recordNoteReviewBuildersComputer" = "počítač autora změny";
 "recordNoteReviewCloseFailed" = "posouzení se nepodařilo uzavřít: %1$@";

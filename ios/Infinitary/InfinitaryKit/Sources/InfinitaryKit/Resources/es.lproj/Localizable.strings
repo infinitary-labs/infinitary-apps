@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "Fusión local";
 "phoneRecordDeliveryPullRequest" = "Solicitud de incorporación de cambios";
 "phoneRecordDeliveryRigor" = "Cuidado: %1$@";
+"phoneRecordDropOpenCard" = "Su tarjeta «%1$@» aún espera tu respuesta y desaparece con ella.";
 "phoneRecordDropStarted" = "¿Abandonar %1$@? Termina la tarea y conserva una copia de su trabajo sin terminar.";
 "phoneRecordDropUnstarted" = "¿Abandonar %1$@? No se iniciará y no hay trabajo sin terminar que conservar. Su registro se mantiene.";
 "phoneRecordElapsedHours" = "%1$@ h %2$@ min";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "Fusión local";
 "recordDeliveryPullRequest" = "Solicitud de incorporación de cambios";
 "recordDropCancel" = "Cancelar";
+"recordDropOpenCard" = "Su tarjeta «%1$@» aún espera tu respuesta y desaparece con ella.";
 "recordDropReviewStale" = "Esta tarea cambió. Revísala de nuevo antes de abandonarla.";
 "recordDropTask" = "Abandonar tarea";
 "recordEffortKeep" = "Mantener %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "Se ejecutó %1$@ en %2$@ una vez, con el clic del capitán.";
 "recordNoteMergeWriteRefused" = "El clic del capitán en %1$@ no envió nada: %2$@";
 "recordNoteMergeWriteUnknown" = "Se envió %1$@ a %2$@ una vez, con el clic del capitán; se desconoce el resultado (%3$@). No se vuelve a enviar nunca.";
+"recordNoteQuestionLost" = "Su pregunta «%1$@» quedó sin responder al cerrarse la tarea";
 "recordNoteReviewAssessmentCloseFailed" = "no se pudo cerrar la evaluación: %1$@";
 "recordNoteReviewBuildersComputer" = "la computadora de quien construyó el cambio";
 "recordNoteReviewCloseFailed" = "no se pudo cerrar la revisión: %1$@";

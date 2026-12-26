@@ -4605,6 +4605,7 @@
     <string name="phoneRecordDeliveryLocal">Lokal zusammengeführt</string>
     <string name="phoneRecordDeliveryPullRequest">Pull Request</string>
     <string name="phoneRecordDeliveryRigor">Sorgfalt: %1$s</string>
+    <string name="phoneRecordDropOpenCard">Ihre Karte „%1$s“ wartet noch auf deine Antwort und verschwindet mit ihr.</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="one">Ihr Teil %2$s bleibt geplant.</item>
         <item quantity="other">Ihre %1$s Teile (%2$s) bleiben geplant.</item>
@@ -5665,6 +5666,7 @@
     <string name="recordDeliveryLocalMerge">Lokal zusammengeführt</string>
     <string name="recordDeliveryPullRequest">Pull Request</string>
     <string name="recordDropCancel">Abbrechen</string>
+    <string name="recordDropOpenCard">Ihre Karte „%1$s“ wartet noch auf deine Antwort und verschwindet mit ihr.</string>
     <string name="recordDropReviewStale">Diese Aufgabe hat sich geändert. Sieh sie dir noch einmal an, bevor du sie aufgibst.</string>
     <string name="recordDropTask">Aufgabe aufgeben</string>
     <string name="recordEffortKeep">%1$s behalten</string>
@@ -6064,6 +6066,7 @@
     <string name="recordNoteMergeWriteRan">%1$s auf den Klick des Kapitäns hin einmal auf %2$s ausgeführt.</string>
     <string name="recordNoteMergeWriteRefused">Der Klick des Kapitäns auf %1$s hat nichts gesendet: %2$s</string>
     <string name="recordNoteMergeWriteUnknown">%1$s auf den Klick des Kapitäns hin einmal an %2$s gesendet; was daraus wurde, ist unbekannt (%3$s). Der Aufruf wird nie erneut gesendet.</string>
+    <string name="recordNoteQuestionLost">Ihre Frage „%1$s“ blieb unbeantwortet, als die Aufgabe geschlossen wurde</string>
     <string name="recordNoteReviewAssessmentCloseFailed">konnte die Bewertung nicht schließen: %1$s</string>
     <string name="recordNoteReviewBuildersComputer">der Computer des Erstellers</string>
     <string name="recordNoteReviewCloseFailed">konnte das Review nicht schließen: %1$s</string>

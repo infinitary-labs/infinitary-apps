@@ -4754,6 +4754,7 @@
     <string name="phoneRecordDeliveryLocal">Fusion locale</string>
     <string name="phoneRecordDeliveryPullRequest">Demande de tirage</string>
     <string name="phoneRecordDeliveryRigor">Soin : %1$s</string>
+    <string name="phoneRecordDropOpenCard">Sa carte « %1$s » attend encore votre réponse et disparaîtra avec elle.</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="one">Sa partie %2$s reste planifiée.</item>
         <item quantity="many">Ses %1$s parties (%2$s) restent planifiées.</item>
@@ -5864,6 +5865,7 @@
     <string name="recordDeliveryLocalMerge">Fusion locale</string>
     <string name="recordDeliveryPullRequest">Demande de tirage</string>
     <string name="recordDropCancel">Annuler</string>
+    <string name="recordDropOpenCard">Sa carte « %1$s » attend encore votre réponse et disparaîtra avec elle.</string>
     <string name="recordDropReviewStale">Cette tâche a changé. Regardez-la de nouveau avant de l’écarter.</string>
     <string name="recordDropTask">Écarter la tâche</string>
     <string name="recordEffortKeep">Garder %1$s</string>
@@ -6276,6 +6278,7 @@
     <string name="recordNoteMergeWriteRan">Appel %1$s exécuté une fois sur %2$s, sur le clic du capitaine.</string>
     <string name="recordNoteMergeWriteRefused">Le clic du capitaine sur %1$s n’a rien envoyé : %2$s</string>
     <string name="recordNoteMergeWriteUnknown">Appel %1$s envoyé une fois à %2$s, sur le clic du capitaine ; son résultat est inconnu (%3$s). Il n’est jamais renvoyé.</string>
+    <string name="recordNoteQuestionLost">Sa question « %1$s » est restée sans réponse à la fermeture de la tâche</string>
     <string name="recordNoteReviewAssessmentCloseFailed">impossible de fermer l’évaluation : %1$s</string>
     <string name="recordNoteReviewBuildersComputer">l’ordinateur du constructeur</string>
     <string name="recordNoteReviewCloseFailed">impossible de fermer la revue : %1$s</string>

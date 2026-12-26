@@ -432,6 +432,8 @@ export type PanelTaskDetail = PanelTaskRow & {
     waiting: PanelDropEffect[];
     underway: PanelDropEffect[];
   };
+  /** The cards still asking the captain that go down unanswered if the open task is dropped, oldest first. */
+  openQuestions?: { id: string; title: string }[];
 };
 
 /** `feed.recent`: one line of the activity feed, oldest first in the array. */

@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "Local merge";
 "phoneRecordDeliveryPullRequest" = "Pull request";
 "phoneRecordDeliveryRigor" = "%1$@ rigor";
+"phoneRecordDropOpenCard" = "Its card \"%1$@\" still waits for your answer and goes away with it.";
 "phoneRecordDropStarted" = "Drop %1$@? It ends the task and keeps a copy of its unfinished work.";
 "phoneRecordDropUnstarted" = "Drop %1$@? It won't start, and there is no unfinished work to keep. Its record stays.";
 "phoneRecordElapsedHours" = "%1$@h %2$@m";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "Local merge";
 "recordDeliveryPullRequest" = "Pull request";
 "recordDropCancel" = "Cancel";
+"recordDropOpenCard" = "Its card \"%1$@\" still waits for your answer and goes away with it.";
 "recordDropReviewStale" = "This task changed. Review it again before dropping it.";
 "recordDropTask" = "Drop task";
 "recordEffortKeep" = "Keep %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "Ran %1$@ on %2$@ once, on the captain's click.";
 "recordNoteMergeWriteRefused" = "The captain's click on %1$@ sent nothing: %2$@";
 "recordNoteMergeWriteUnknown" = "Sent %1$@ to %2$@ once, on the captain's click; what came of it is unknown (%3$@). It is never sent again.";
+"recordNoteQuestionLost" = "Its question \"%1$@\" went unanswered when the task closed";
 "recordNoteReviewAssessmentCloseFailed" = "could not close the assessment: %1$@";
 "recordNoteReviewBuildersComputer" = "the builder's computer";
 "recordNoteReviewCloseFailed" = "could not close the review: %1$@";

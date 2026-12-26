@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "دمج محلي";
 "phoneRecordDeliveryPullRequest" = "طلب سحب";
 "phoneRecordDeliveryRigor" = "العناية: %1$@";
+"phoneRecordDropOpenCard" = "لا تزال بطاقتها «%1$@» تنتظر إجابتك، وستزول معها.";
 "phoneRecordDropStarted" = "إسقاط %1$@؟ ينهي ذلك المهمة ويحتفظ بنسخة من عملها غير المكتمل.";
 "phoneRecordDropUnstarted" = "إسقاط %1$@؟ لن تبدأ، ولا يوجد عمل غير مكتمل للاحتفاظ به. يبقى سجلها.";
 "phoneRecordElapsedHours" = "%1$@ س %2$@ د";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "دمج محلي";
 "recordDeliveryPullRequest" = "طلب سحب";
 "recordDropCancel" = "إلغاء";
+"recordDropOpenCard" = "لا تزال بطاقتها «%1$@» تنتظر إجابتك، وستزول معها.";
 "recordDropReviewStale" = "تغيّرت هذه المهمة. راجعها مرة أخرى قبل إسقاطها.";
 "recordDropTask" = "إسقاط المهمة";
 "recordEffortKeep" = "الإبقاء على %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "نُفّذ %1$@ على %2$@ مرة واحدة بنقرة من القبطان.";
 "recordNoteMergeWriteRefused" = "لم ترسل نقرة القبطان على %1$@ شيئًا: %2$@";
 "recordNoteMergeWriteUnknown" = "أُرسل %1$@ إلى %2$@ مرة واحدة بنقرة من القبطان؛ ونتيجته غير معروفة (%3$@). ولن يُرسل مرة أخرى أبدًا.";
+"recordNoteQuestionLost" = "بقي سؤالها «%1$@» دون إجابة عند إغلاق المهمة";
 "recordNoteReviewAssessmentCloseFailed" = "تعذّر إغلاق التقييم: %1$@";
 "recordNoteReviewBuildersComputer" = "حاسوب من بنى التغيير";
 "recordNoteReviewCloseFailed" = "تعذّر إغلاق المراجعة: %1$@";

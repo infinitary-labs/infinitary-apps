@@ -192,7 +192,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
 
     /**
      * The Mac's move (`boardMoveOf`): a refusal says why and writes nothing, an at-once move runs, and a move that asks
-     * asks once; a never-started Drop task asks in its record's words, from the effects the record lists now.
+     * asks once; Drop task asks in its record's words, from the cards and effects the record lists now.
      */
     fun perform(task: PhoneTask, lane: PhoneRowMoves.Lane, target: PhoneRowMoves.Target) {
         when (val move = PhoneRowMoves.move(task, lane, target)) {
@@ -200,10 +200,14 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
             is PhoneRowMoves.Move.refused -> say(move.why)
             is PhoneRowMoves.Move.now -> run(listOf(JsonPrimitive(task.id), JsonPrimitive(move.op)))
             is PhoneRowMoves.Move.card -> { focus.letThrough(move.cardId); session.show(move.cardId) }
-            is PhoneRowMoves.Move.ask -> if (move.op != "drop-task") asking = RowAsk(task, move.op, move.sentence, move.confirm, null)
+            is PhoneRowMoves.Move.ask -> if (move.op != "drop-task" && move.op != "stop-task") asking = RowAsk(task, move.op, move.sentence, move.confirm, null)
             else scope.launch {
-                val effects = attempt { PhoneTask.read(session.readDetail(task.id)).dropEffects }.getOrNull()
-                when (val ask = PhoneRowMoves.dropAsk(task.key, effects)) {
+                val detail = attempt { PhoneTask.read(session.readDetail(task.id)) }.getOrNull()
+                if (move.op == "stop-task") {
+                    asking = RowAsk(task, move.op, PhoneRowMoves.stopSentence(task.key, detail?.openQuestions), move.confirm, null)
+                    return@launch
+                }
+                when (val ask = PhoneRowMoves.dropAsk(task.key, detail?.dropEffects, detail?.openQuestions)) {
                     is PhoneRowMoves.DropAsk.refused -> say(ask.why)
                     is PhoneRowMoves.DropAsk.ask -> asking = RowAsk(task, move.op, ask.sentence, move.confirm, ask.review)
                 }

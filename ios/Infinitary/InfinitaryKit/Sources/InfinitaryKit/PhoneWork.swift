@@ -185,6 +185,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let policies: Policies?
     public let rigor: String?
     public let dropEffects: DropEffects?
+    /// The cards still asking that a drop takes down unanswered (`taskDetailSchema.openQuestions`); absent when there
+    /// are none, and from an older Mac.
+    public let openQuestions: [OpenQuestion]?
     public let closing: Closing?
     public let hold: Hold?
     public let filing: Filing?
@@ -249,6 +252,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public struct Part: Decodable, Sendable { public let key: String; public let title: String; public let started: Bool? }
         public struct Named: Decodable, Sendable { public let key: String; public let title: String }
     }
+    /// A card still asking, by its id and title.
+    public struct OpenQuestion: Decodable, Sendable { public let id: String; public let title: String }
     public struct Closing: Decodable, Sendable { public let at: Double; public let note: String? }
     public struct Hold: Decodable, Sendable { public let title: String; public let text: String }
     public struct Filing: Decodable, Sendable { public let why: String; public let originKey: String; public let verdict: String? }

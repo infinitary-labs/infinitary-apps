@@ -491,19 +491,24 @@ struct PhoneTasks: View {
     }
 
     /// The Mac's move (`boardMoveOf`): a refusal says why and writes nothing, an at-once move runs, and a move that asks
-    /// asks once; a never-started Drop task asks in its record's words, from the effects the record lists now.
+    /// asks once; Drop task asks in its record's words, from the cards and effects the record lists now.
     private func perform(_ task: PhoneTask, from lane: PhoneRowMoves.Lane, to target: PhoneRowMoves.Target) {
         switch PhoneRowMoves.move(task, from: lane, to: target) {
         case .none(let why), .refused(let why): say(why)
         case .now(let op, _, _): run(task, args: [task.id, op])
         case .card(let card, _): messageContext.restoring = card
         case .ask(let op, let sentence, let confirm):
-            guard op == "drop-task" else {
+            guard op == "drop-task" || op == "stop-task" else {
                 asking = RowAsk(task: task, op: op, sentence: sentence, confirm: confirm, review: nil); return
             }
             Task {
-                let effects = try? await session.readDetail(task.id).dropEffects
-                switch PhoneRowMoves.dropAsk(task.key, effects: effects) {
+                let detail = try? await session.readDetail(task.id)
+                if op == "stop-task" {
+                    asking = RowAsk(task: task, op: op, sentence: PhoneRowMoves.stopSentence(task.key, questions: detail?.openQuestions),
+                                    confirm: confirm, review: nil)
+                    return
+                }
+                switch PhoneRowMoves.dropAsk(task.key, effects: detail?.dropEffects, questions: detail?.openQuestions) {
                 case .refused(let why): say(why)
                 case .ask(let sentence, let review):
                     asking = RowAsk(task: task, op: op, sentence: sentence, confirm: confirm, review: review)

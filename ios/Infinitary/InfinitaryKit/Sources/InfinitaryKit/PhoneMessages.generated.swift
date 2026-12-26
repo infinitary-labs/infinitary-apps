@@ -4160,6 +4160,7 @@ public enum PhoneMessages {
     public static func `phoneRecordDeliveryLocal`() -> String { PhoneWords.format("phoneRecordDeliveryLocal", []) }
     public static func `phoneRecordDeliveryPullRequest`() -> String { PhoneWords.format("phoneRecordDeliveryPullRequest", []) }
     public static func `phoneRecordDeliveryRigor`(`care`: String) -> String { PhoneWords.format("phoneRecordDeliveryRigor", [`care`]) }
+    public static func `phoneRecordDropOpenCard`(`title`: String) -> String { PhoneWords.format("phoneRecordDropOpenCard", [`title`]) }
     public static func `phoneRecordDropPartsPlanned`(`count`: Int, `keys`: String) -> String { PhoneWords.format("phoneRecordDropPartsPlanned", [`count`, `keys`]) }
     public static func `phoneRecordDropPartsStarted`(`count`: Int, `keys`: String) -> String { PhoneWords.format("phoneRecordDropPartsStarted", [`count`, `keys`]) }
     public static func `phoneRecordDropStarted`(`key`: String) -> String { PhoneWords.format("phoneRecordDropStarted", [`key`]) }
@@ -5070,6 +5071,7 @@ public enum PhoneMessages {
     public static func `recordDeliveryLocalMerge`() -> String { PhoneWords.format("recordDeliveryLocalMerge", []) }
     public static func `recordDeliveryPullRequest`() -> String { PhoneWords.format("recordDeliveryPullRequest", []) }
     public static func `recordDropCancel`() -> String { PhoneWords.format("recordDropCancel", []) }
+    public static func `recordDropOpenCard`(`title`: String) -> String { PhoneWords.format("recordDropOpenCard", [`title`]) }
     public static func `recordDropReviewStale`() -> String { PhoneWords.format("recordDropReviewStale", []) }
     public static func `recordDropTask`() -> String { PhoneWords.format("recordDropTask", []) }
     public static func `recordEffortKeep`(`running`: String) -> String { PhoneWords.format("recordEffortKeep", [`running`]) }
@@ -5430,6 +5432,7 @@ public enum PhoneMessages {
     public static func `recordNoteMergeWriteRan`(`call`: String, `place`: String) -> String { PhoneWords.format("recordNoteMergeWriteRan", [`call`, `place`]) }
     public static func `recordNoteMergeWriteRefused`(`call`: String, `why`: String) -> String { PhoneWords.format("recordNoteMergeWriteRefused", [`call`, `why`]) }
     public static func `recordNoteMergeWriteUnknown`(`call`: String, `place`: String, `why`: String) -> String { PhoneWords.format("recordNoteMergeWriteUnknown", [`call`, `place`, `why`]) }
+    public static func `recordNoteQuestionLost`(`title`: String) -> String { PhoneWords.format("recordNoteQuestionLost", [`title`]) }
     public static func `recordNoteReviewAssessmentCloseFailed`(`error`: String) -> String { PhoneWords.format("recordNoteReviewAssessmentCloseFailed", [`error`]) }
     public static func `recordNoteReviewBuildersComputer`() -> String { PhoneWords.format("recordNoteReviewBuildersComputer", []) }
     public static func `recordNoteReviewCloseFailed`(`error`: String) -> String { PhoneWords.format("recordNoteReviewCloseFailed", [`error`]) }
@@ -14408,6 +14411,7 @@ extension PhoneWords {
         "phoneRecordDeliveryLocal": [],
         "phoneRecordDeliveryPullRequest": [],
         "phoneRecordDeliveryRigor": ["care"],
+        "phoneRecordDropOpenCard": ["title"],
         "phoneRecordDropPartsPlanned": ["count", "keys"],
         "phoneRecordDropPartsStarted": ["count", "keys"],
         "phoneRecordDropStarted": ["key"],
@@ -15318,6 +15322,7 @@ extension PhoneWords {
         "recordDeliveryLocalMerge": [],
         "recordDeliveryPullRequest": [],
         "recordDropCancel": [],
+        "recordDropOpenCard": ["title"],
         "recordDropReviewStale": [],
         "recordDropTask": [],
         "recordEffortKeep": ["running"],
@@ -15678,6 +15683,7 @@ extension PhoneWords {
         "recordNoteMergeWriteRan": ["call", "place"],
         "recordNoteMergeWriteRefused": ["call", "why"],
         "recordNoteMergeWriteUnknown": ["call", "place", "why"],
+        "recordNoteQuestionLost": ["title"],
         "recordNoteReviewAssessmentCloseFailed": ["error"],
         "recordNoteReviewBuildersComputer": [],
         "recordNoteReviewCloseFailed": ["error"],

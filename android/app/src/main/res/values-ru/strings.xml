@@ -4903,6 +4903,7 @@
     <string name="phoneRecordDeliveryLocal">Слито локально</string>
     <string name="phoneRecordDeliveryPullRequest">Пул-реквест</string>
     <string name="phoneRecordDeliveryRigor">Тщательность: %1$s</string>
+    <string name="phoneRecordDropOpenCard">Её карточка «%1$s» всё ещё ждёт вашего ответа и исчезнет вместе с ней.</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="one">Её %1$s часть (%2$s) остаётся запланированной.</item>
         <item quantity="few">Её %1$s части (%2$s) остаются запланированными.</item>
@@ -6063,6 +6064,7 @@
     <string name="recordDeliveryLocalMerge">Слито локально</string>
     <string name="recordDeliveryPullRequest">Пул-реквест</string>
     <string name="recordDropCancel">Отменить</string>
+    <string name="recordDropOpenCard">Её карточка «%1$s» всё ещё ждёт вашего ответа и исчезнет вместе с ней.</string>
     <string name="recordDropReviewStale">Эта задача изменилась. Посмотрите её ещё раз, прежде чем снимать.</string>
     <string name="recordDropTask">Снять задачу</string>
     <string name="recordEffortKeep">Оставить %1$s</string>
@@ -6488,6 +6490,7 @@
     <string name="recordNoteMergeWriteRan">Вызов %1$s выполнен в %2$s один раз по нажатию капитана.</string>
     <string name="recordNoteMergeWriteRefused">По нажатию капитана вызов %1$s не отправлен: %2$s</string>
     <string name="recordNoteMergeWriteUnknown">Вызов %1$s отправлен в %2$s один раз по нажатию капитана; его результат неизвестен (%3$s). Повторно он не отправляется никогда.</string>
+    <string name="recordNoteQuestionLost">Вопрос «%1$s» остался без ответа, когда задача была закрыта</string>
     <string name="recordNoteReviewAssessmentCloseFailed">не удалось закрыть оценку: %1$s</string>
     <string name="recordNoteReviewBuildersComputer">компьютер автора изменения</string>
     <string name="recordNoteReviewCloseFailed">не удалось закрыть ревью: %1$s</string>

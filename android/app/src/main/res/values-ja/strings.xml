@@ -4456,6 +4456,7 @@
     <string name="phoneRecordDeliveryLocal">ローカルマージ</string>
     <string name="phoneRecordDeliveryPullRequest">プルリクエスト</string>
     <string name="phoneRecordDeliveryRigor">慎重さ：%1$s</string>
+    <string name="phoneRecordDropOpenCard">カード「%1$s」はまだあなたの回答を待っており、タスクと一緒になくなります。</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="other">%1$s件のパート（%2$s）は計画されたまま残ります。</item>
     </plurals>
@@ -5466,6 +5467,7 @@
     <string name="recordDeliveryLocalMerge">ローカルマージ</string>
     <string name="recordDeliveryPullRequest">プルリクエスト</string>
     <string name="recordDropCancel">キャンセル</string>
+    <string name="recordDropOpenCard">カード「%1$s」はまだあなたの回答を待っており、タスクと一緒になくなります。</string>
     <string name="recordDropReviewStale">このタスクは変更されました。取りやめる前にもう一度確認してください。</string>
     <string name="recordDropTask">タスクを取りやめ</string>
     <string name="recordEffortKeep">%1$s のままにする</string>
@@ -5852,6 +5854,7 @@
     <string name="recordNoteMergeWriteRan">あなたのクリックで %2$s の %1$s を1回実行しました。</string>
     <string name="recordNoteMergeWriteRefused">%1$s に対するあなたのクリックでは何も送信されませんでした：%2$s</string>
     <string name="recordNoteMergeWriteUnknown">あなたのクリックで %1$s を %2$s に1回送信しましたが、結果は不明です（%3$s）。再送はしません。</string>
+    <string name="recordNoteQuestionLost">タスクの終了時、質問「%1$s」は未回答のままでした</string>
     <string name="recordNoteReviewAssessmentCloseFailed">評価を終了できませんでした：%1$s</string>
     <string name="recordNoteReviewBuildersComputer">ビルダーのコンピューター</string>
     <string name="recordNoteReviewCloseFailed">レビューを終了できませんでした：%1$s</string>

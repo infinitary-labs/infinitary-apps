@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "Scalono lokalnie";
 "phoneRecordDeliveryPullRequest" = "Pull request";
 "phoneRecordDeliveryRigor" = "Staranność: %1$@";
+"phoneRecordDropOpenCard" = "Karta „%1$@” tego zadania nadal czeka na twoją odpowiedź i zniknie razem z nim.";
 "phoneRecordDropStarted" = "Porzucić zadanie %1$@? Zadanie zostanie zakończone, a kopia jego niedokończonej pracy zostanie zachowana.";
 "phoneRecordDropUnstarted" = "Porzucić zadanie %1$@? Nie zostanie uruchomione i nie ma niedokończonej pracy do zachowania. Jego dziennik pozostanie.";
 "phoneRecordElapsedHours" = "%1$@ godz. %2$@ min";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "Scalenie lokalne";
 "recordDeliveryPullRequest" = "Pull request";
 "recordDropCancel" = "Anuluj";
+"recordDropOpenCard" = "Karta „%1$@” tego zadania nadal czeka na twoją odpowiedź i zniknie razem z nim.";
 "recordDropReviewStale" = "To zadanie się zmieniło. Przejrzyj je ponownie, zanim je porzucisz.";
 "recordDropTask" = "Porzuć zadanie";
 "recordEffortKeep" = "Zostaw %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "Wykonano wywołanie %1$@ w %2$@ raz, po twoim kliknięciu.";
 "recordNoteMergeWriteRefused" = "Twoje kliknięcie przy wywołaniu %1$@ niczego nie wysłało: %2$@";
 "recordNoteMergeWriteUnknown" = "Wysłano wywołanie %1$@ do %2$@ raz, po twoim kliknięciu; jego wynik jest nieznany (%3$@). Nigdy nie zostanie wysłane ponownie.";
+"recordNoteQuestionLost" = "Pytanie „%1$@” pozostało bez odpowiedzi, gdy zadanie zostało zamknięte";
 "recordNoteReviewAssessmentCloseFailed" = "nie udało się zamknąć oceny: %1$@";
 "recordNoteReviewBuildersComputer" = "komputer autora zmiany";
 "recordNoteReviewCloseFailed" = "nie udało się zamknąć recenzji: %1$@";

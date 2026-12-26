@@ -457,6 +457,7 @@ export function RecordCard({
           <RecordPaneFooter
             bar={recordBarOf(shown)}
             effects={shown.dropEffects ?? null}
+            questions={shown.openQuestions}
             taskId={taskId}
             taskKey={shown.key}
             revision={shown}

@@ -4903,6 +4903,7 @@
     <string name="phoneRecordDeliveryLocal">Lokálně sloučeno</string>
     <string name="phoneRecordDeliveryPullRequest">Pull request</string>
     <string name="phoneRecordDeliveryRigor">Důkladnost: %1$s</string>
+    <string name="phoneRecordDropOpenCard">Jeho karta „%1$s“ stále čeká na vaši odpověď a zmizí spolu s ním.</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="one">Jeho část %2$s zůstává naplánovaná.</item>
         <item quantity="few">Jeho %1$s části (%2$s) zůstávají naplánované.</item>
@@ -6063,6 +6064,7 @@
     <string name="recordDeliveryLocalMerge">Lokálně sloučeno</string>
     <string name="recordDeliveryPullRequest">Pull request</string>
     <string name="recordDropCancel">Zrušit</string>
+    <string name="recordDropOpenCard">Jeho karta „%1$s“ stále čeká na vaši odpověď a zmizí spolu s ním.</string>
     <string name="recordDropReviewStale">Tento úkol se změnil. Než ho vzdáte, projděte si ho znovu.</string>
     <string name="recordDropTask">Vzdát úkol</string>
     <string name="recordEffortKeep">Ponechat úroveň %1$s</string>
@@ -6488,6 +6490,7 @@
     <string name="recordNoteMergeWriteRan">%1$s proběhlo ve službě %2$s jednou, na kliknutí kapitána.</string>
     <string name="recordNoteMergeWriteRefused">Kliknutí kapitána na %1$s nic neodeslalo: %2$s</string>
     <string name="recordNoteMergeWriteUnknown">%1$s odesláno do služby %2$s jednou, na kliknutí kapitána; co z toho vzešlo, není známo (%3$s). Už se nikdy znovu neodešle.</string>
+    <string name="recordNoteQuestionLost">Otázka úkolu „%1$s“ zůstala při jeho uzavření nezodpovězená</string>
     <string name="recordNoteReviewAssessmentCloseFailed">posouzení se nepodařilo uzavřít: %1$s</string>
     <string name="recordNoteReviewBuildersComputer">počítač autora změny</string>
     <string name="recordNoteReviewCloseFailed">posouzení se nepodařilo uzavřít: %1$s</string>

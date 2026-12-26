@@ -4754,6 +4754,7 @@
     <string name="phoneRecordDeliveryLocal">Fusión local</string>
     <string name="phoneRecordDeliveryPullRequest">Solicitud de incorporación de cambios</string>
     <string name="phoneRecordDeliveryRigor">Cuidado: %1$s</string>
+    <string name="phoneRecordDropOpenCard">Su tarjeta «%1$s» aún espera tu respuesta y desaparece con ella.</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="one">Su parte %2$s sigue planificada.</item>
         <item quantity="many">Sus %1$s de partes (%2$s) siguen planificadas.</item>
@@ -5864,6 +5865,7 @@
     <string name="recordDeliveryLocalMerge">Fusión local</string>
     <string name="recordDeliveryPullRequest">Solicitud de incorporación de cambios</string>
     <string name="recordDropCancel">Cancelar</string>
+    <string name="recordDropOpenCard">Su tarjeta «%1$s» aún espera tu respuesta y desaparece con ella.</string>
     <string name="recordDropReviewStale">Esta tarea cambió. Revísala de nuevo antes de abandonarla.</string>
     <string name="recordDropTask">Abandonar tarea</string>
     <string name="recordEffortKeep">Mantener %1$s</string>
@@ -6276,6 +6278,7 @@
     <string name="recordNoteMergeWriteRan">Se ejecutó %1$s en %2$s una vez, con el clic del capitán.</string>
     <string name="recordNoteMergeWriteRefused">El clic del capitán en %1$s no envió nada: %2$s</string>
     <string name="recordNoteMergeWriteUnknown">Se envió %1$s a %2$s una vez, con el clic del capitán; se desconoce el resultado (%3$s). No se vuelve a enviar nunca.</string>
+    <string name="recordNoteQuestionLost">Su pregunta «%1$s» quedó sin responder al cerrarse la tarea</string>
     <string name="recordNoteReviewAssessmentCloseFailed">no se pudo cerrar la evaluación: %1$s</string>
     <string name="recordNoteReviewBuildersComputer">la computadora de quien construyó el cambio</string>
     <string name="recordNoteReviewCloseFailed">no se pudo cerrar la revisión: %1$s</string>

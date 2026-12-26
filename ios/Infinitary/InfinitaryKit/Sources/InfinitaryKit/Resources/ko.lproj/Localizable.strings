@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "로컬 병합";
 "phoneRecordDeliveryPullRequest" = "끌어오기 요청";
 "phoneRecordDeliveryRigor" = "주의 수준: %1$@";
+"phoneRecordDropOpenCard" = "이 작업의 카드 “%1$@”은(는) 아직 답을 기다리고 있고, 작업과 함께 사라져요.";
 "phoneRecordDropStarted" = "%1$@을(를) 중단할까요? 작업이 끝나고, 끝나지 않은 작업 내용은 사본으로 남아요.";
 "phoneRecordDropUnstarted" = "%1$@을(를) 중단할까요? 시작되지 않고, 남길 작업 내용도 없어요. 작업 기록은 그대로 남아요.";
 "phoneRecordElapsedHours" = "%1$@시간 %2$@분";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "로컬 병합";
 "recordDeliveryPullRequest" = "끌어오기 요청";
 "recordDropCancel" = "취소";
+"recordDropOpenCard" = "이 작업의 카드 “%1$@”은(는) 아직 답을 기다리고 있고, 작업과 함께 사라져요.";
 "recordDropReviewStale" = "이 작업이 바뀌었어요. 중단하기 전에 다시 검토하세요.";
 "recordDropTask" = "작업 중단";
 "recordEffortKeep" = "%1$@ 유지";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "선장님의 클릭에 따라 %2$@에서 %1$@을(를) 한 번 실행했어요.";
 "recordNoteMergeWriteRefused" = "선장님이 %1$@을(를) 클릭했지만 아무것도 보내지 않았어요: %2$@";
 "recordNoteMergeWriteUnknown" = "선장님의 클릭에 따라 %2$@에 %1$@을(를) 한 번 보냈지만 결과를 알 수 없어요 (%3$@). 다시 보내지 않아요.";
+"recordNoteQuestionLost" = "작업이 닫힐 때 질문 “%1$@”에 답이 없는 상태였어요";
 "recordNoteReviewAssessmentCloseFailed" = "평가를 닫지 못했어요: %1$@";
 "recordNoteReviewBuildersComputer" = "빌더의 컴퓨터";
 "recordNoteReviewCloseFailed" = "검토를 닫지 못했어요: %1$@";

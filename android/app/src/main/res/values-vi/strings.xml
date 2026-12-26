@@ -4456,6 +4456,7 @@
     <string name="phoneRecordDeliveryLocal">Gộp cục bộ</string>
     <string name="phoneRecordDeliveryPullRequest">Pull request</string>
     <string name="phoneRecordDeliveryRigor">Độ kỹ lưỡng %1$s</string>
+    <string name="phoneRecordDropOpenCard">Thẻ “%1$s” của tác vụ vẫn đang chờ bạn trả lời và sẽ mất cùng tác vụ.</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="other">%1$s phần của tác vụ này (%2$s) vẫn được giữ trong kế hoạch.</item>
     </plurals>
@@ -5466,6 +5467,7 @@
     <string name="recordDeliveryLocalMerge">Gộp cục bộ</string>
     <string name="recordDeliveryPullRequest">Pull request</string>
     <string name="recordDropCancel">Hủy</string>
+    <string name="recordDropOpenCard">Thẻ “%1$s” của tác vụ vẫn đang chờ bạn trả lời và sẽ mất cùng tác vụ.</string>
     <string name="recordDropReviewStale">Tác vụ này đã thay đổi. Hãy xem lại trước khi bỏ qua.</string>
     <string name="recordDropTask">Bỏ qua tác vụ</string>
     <string name="recordEffortKeep">Giữ %1$s</string>
@@ -5852,6 +5854,7 @@
     <string name="recordNoteMergeWriteRan">Đã chạy %1$s trên %2$s một lần, theo lần nhấn của thuyền trưởng.</string>
     <string name="recordNoteMergeWriteRefused">Lần nhấn của thuyền trưởng cho %1$s không gửi gì: %2$s</string>
     <string name="recordNoteMergeWriteUnknown">Đã gửi %1$s tới %2$s một lần, theo lần nhấn của thuyền trưởng; không rõ kết quả ra sao (%3$s). Lệnh này sẽ không bao giờ được gửi lại.</string>
+    <string name="recordNoteQuestionLost">Câu hỏi “%1$s” của tác vụ chưa được trả lời khi tác vụ đóng</string>
     <string name="recordNoteReviewAssessmentCloseFailed">không thể đóng lượt đánh giá: %1$s</string>
     <string name="recordNoteReviewBuildersComputer">máy tính của người xây dựng</string>
     <string name="recordNoteReviewCloseFailed">không thể đóng lượt rà soát: %1$s</string>

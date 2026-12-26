@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "Gộp cục bộ";
 "phoneRecordDeliveryPullRequest" = "Pull request";
 "phoneRecordDeliveryRigor" = "Độ kỹ lưỡng %1$@";
+"phoneRecordDropOpenCard" = "Thẻ “%1$@” của tác vụ vẫn đang chờ bạn trả lời và sẽ mất cùng tác vụ.";
 "phoneRecordDropStarted" = "Bỏ qua %1$@? Việc này sẽ kết thúc tác vụ và giữ lại một bản sao công việc chưa hoàn thành.";
 "phoneRecordDropUnstarted" = "Bỏ qua %1$@? Tác vụ sẽ không khởi chạy và không có công việc dở dang nào cần giữ. Hồ sơ tác vụ vẫn được lưu.";
 "phoneRecordElapsedHours" = "%1$@ g %2$@ ph";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "Gộp cục bộ";
 "recordDeliveryPullRequest" = "Pull request";
 "recordDropCancel" = "Hủy";
+"recordDropOpenCard" = "Thẻ “%1$@” của tác vụ vẫn đang chờ bạn trả lời và sẽ mất cùng tác vụ.";
 "recordDropReviewStale" = "Tác vụ này đã thay đổi. Hãy xem lại trước khi bỏ qua.";
 "recordDropTask" = "Bỏ qua tác vụ";
 "recordEffortKeep" = "Giữ %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "Đã chạy %1$@ trên %2$@ một lần, theo lần nhấn của thuyền trưởng.";
 "recordNoteMergeWriteRefused" = "Lần nhấn của thuyền trưởng cho %1$@ không gửi gì: %2$@";
 "recordNoteMergeWriteUnknown" = "Đã gửi %1$@ tới %2$@ một lần, theo lần nhấn của thuyền trưởng; không rõ kết quả ra sao (%3$@). Lệnh này sẽ không bao giờ được gửi lại.";
+"recordNoteQuestionLost" = "Câu hỏi “%1$@” của tác vụ chưa được trả lời khi tác vụ đóng";
 "recordNoteReviewAssessmentCloseFailed" = "không thể đóng lượt đánh giá: %1$@";
 "recordNoteReviewBuildersComputer" = "máy tính của người xây dựng";
 "recordNoteReviewCloseFailed" = "không thể đóng lượt rà soát: %1$@";

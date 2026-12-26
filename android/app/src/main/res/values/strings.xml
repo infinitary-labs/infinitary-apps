@@ -4605,6 +4605,7 @@
     <string name="phoneRecordDeliveryLocal">Local merge</string>
     <string name="phoneRecordDeliveryPullRequest">Pull request</string>
     <string name="phoneRecordDeliveryRigor">%1$s rigor</string>
+    <string name="phoneRecordDropOpenCard">Its card \"%1$s\" still waits for your answer and goes away with it.</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="one">Its part %2$s stays planned.</item>
         <item quantity="other">Its %1$s parts (%2$s) stay planned.</item>
@@ -5665,6 +5666,7 @@
     <string name="recordDeliveryLocalMerge">Local merge</string>
     <string name="recordDeliveryPullRequest">Pull request</string>
     <string name="recordDropCancel">Cancel</string>
+    <string name="recordDropOpenCard">Its card \"%1$s\" still waits for your answer and goes away with it.</string>
     <string name="recordDropReviewStale">This task changed. Review it again before dropping it.</string>
     <string name="recordDropTask">Drop task</string>
     <string name="recordEffortKeep">Keep %1$s</string>
@@ -6064,6 +6066,7 @@
     <string name="recordNoteMergeWriteRan">Ran %1$s on %2$s once, on the captain\'s click.</string>
     <string name="recordNoteMergeWriteRefused">The captain\'s click on %1$s sent nothing: %2$s</string>
     <string name="recordNoteMergeWriteUnknown">Sent %1$s to %2$s once, on the captain\'s click; what came of it is unknown (%3$s). It is never sent again.</string>
+    <string name="recordNoteQuestionLost">Its question \"%1$s\" went unanswered when the task closed</string>
     <string name="recordNoteReviewAssessmentCloseFailed">could not close the assessment: %1$s</string>
     <string name="recordNoteReviewBuildersComputer">the builder\'s computer</string>
     <string name="recordNoteReviewCloseFailed">could not close the review: %1$s</string>

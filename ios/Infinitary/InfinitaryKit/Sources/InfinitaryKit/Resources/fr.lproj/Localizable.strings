@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "Fusion locale";
 "phoneRecordDeliveryPullRequest" = "Demande de tirage";
 "phoneRecordDeliveryRigor" = "Soin : %1$@";
+"phoneRecordDropOpenCard" = "Sa carte « %1$@ » attend encore votre réponse et disparaîtra avec elle.";
 "phoneRecordDropStarted" = "Écarter %1$@ ? Cela met fin à la tâche et conserve une copie de son travail inachevé.";
 "phoneRecordDropUnstarted" = "Écarter %1$@ ? Elle ne démarrera pas, et il n’y a aucun travail inachevé à conserver. Sa fiche reste.";
 "phoneRecordElapsedHours" = "%1$@ h %2$@ min";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "Fusion locale";
 "recordDeliveryPullRequest" = "Demande de tirage";
 "recordDropCancel" = "Annuler";
+"recordDropOpenCard" = "Sa carte « %1$@ » attend encore votre réponse et disparaîtra avec elle.";
 "recordDropReviewStale" = "Cette tâche a changé. Regardez-la de nouveau avant de l’écarter.";
 "recordDropTask" = "Écarter la tâche";
 "recordEffortKeep" = "Garder %1$@";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "Appel %1$@ exécuté une fois sur %2$@, sur le clic du capitaine.";
 "recordNoteMergeWriteRefused" = "Le clic du capitaine sur %1$@ n’a rien envoyé : %2$@";
 "recordNoteMergeWriteUnknown" = "Appel %1$@ envoyé une fois à %2$@, sur le clic du capitaine ; son résultat est inconnu (%3$@). Il n’est jamais renvoyé.";
+"recordNoteQuestionLost" = "Sa question « %1$@ » est restée sans réponse à la fermeture de la tâche";
 "recordNoteReviewAssessmentCloseFailed" = "impossible de fermer l’évaluation : %1$@";
 "recordNoteReviewBuildersComputer" = "l’ordinateur du constructeur";
 "recordNoteReviewCloseFailed" = "impossible de fermer la revue : %1$@";

@@ -290,12 +290,17 @@ export type CrewDelegate = {
     message: string,
     response?: import("@shared/crewResponses").AskedResponsePolicy,
   ): Promise<void>;
-  /** Answers `approvalEnded` when the stop ended a kept merge approval that stood before it. */
+  /**
+   * Answers `approvalEnded` when the stop ended a kept merge approval that stood before it, and
+   * `lost` with the sentence naming the open questions a cancel takes down.
+   */
   interruptCrewmate(
     taskId: string,
     mode: "interrupt" | "cancel",
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true; refused?: string; wrote?: string[] } | undefined>;
+  ): Promise<
+    { approvalEnded?: true; refused?: string; wrote?: string[]; lost?: string } | undefined
+  >;
   crewStatus(taskId?: string): CrewStatusEntry[];
   /**
    * Moves a started task to another computer at a safe pause, or cancels
@@ -1022,7 +1027,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       return {
         text:
           params.mode === "cancel"
-            ? `Cancelled task ${params.task_id}.${wrote}`
+            ? `Cancelled task ${params.task_id}.${wrote}${done?.lost ? ` ${done.lost}` : ""}`
             : `Interrupted task ${params.task_id}; it remains steerable.${done?.approvalEnded ? ` ${STOP_ENDED_APPROVAL}` : ""}${wrote}`,
       };
     },

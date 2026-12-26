@@ -23,7 +23,8 @@ import {
 } from "./briefLines";
 import { FLEET_STARTED_ANSWER_WORDS, FLEET_STARTED_OPERATION_WORDS } from "./crewStartedWords";
 import { IN_PLACE_OPENING } from "./inPlaceBriefs";
-import { holdsReaderData, READER_DATA_LABEL } from "./readerData";
+import type { LostQuestion } from "./lostQuestions";
+import { holdsReaderData, READER_DATA_LABEL, withReaderDataReminder } from "./readerData";
 
 /**
  * spawn_crewmate v2's structured intent and its fixed rendering (contract
@@ -872,6 +873,38 @@ export function renderProgramPartSection(program: { key: string; title: string }
     "Commit what you change on your branch - a later part may start from your last commit - but push nothing, open no pull request and show no merge card: this part delivers its branch and its result, and the program closes it once it has read your report, keeping your work.",
     `Run the checks that prove your part works; while one still runs, a ${appTool("report")} with check_back is progress the program does not read. Show a card only when the captain must decide something before you can go on, and then ${appTool("report")} with waiting_on_captain.`,
   ].join(" ");
+}
+
+/** A question an earlier attempt left unanswered, with its card's file or, where none could be saved, its body. */
+export type LeftQuestionFacts = Pick<LostQuestion, "title" | "choices"> &
+  Pick<BasisBriefFacts, "card" | "cardFile" | "pictures" | "recordings">;
+
+/**
+ * The questions the attempt this task replaces had open when it closed
+ * (docs/task-record.md, "A question a close takes down"). Their cards are
+ * gone with it, so only this crewmate can ask them again.
+ */
+export function renderLeftQuestions(
+  previousKey: string,
+  questions: readonly LeftQuestionFacts[],
+): string {
+  const one = questions.length === 1;
+  // i18n-exempt: served to the retry's crewmate in its brief, stays English
+  const opening = `${previousKey} closed with ${one ? "a question" : `${questions.length} questions`} the captain had not answered, and ${one ? "its card" : "their cards"} went down with it. Ask ${one ? "it" : "one"} again, on a card of your own, only if it still applies to your work:`;
+  const lines = questions.flatMap(({ title, choices, card, cardFile, pictures, recordings }) => {
+    const labels = choices.map((choice) => `"${choice}"`).join(", ");
+    // i18n-exempt: served to the retry's crewmate in its brief, stays English
+    const saved = ` Its card is saved whole in ${cardFile}; open it to read what it asked.`;
+    return [
+      `- "${title}" (choices: ${labels}).${cardFile ? saved : ""}`,
+      ...(card ? ["  Its card:", card] : []),
+      ...[...(pictures ?? []), ...(recordings ?? [])].map(
+        // i18n-exempt: served to the retry's crewmate in its brief, stays English
+        (file) => `  - A file in that card: ${file}`,
+      ),
+    ];
+  });
+  return withReaderDataReminder([opening, ...lines].join("\n"));
 }
 
 /**

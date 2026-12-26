@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "Lokal zusammengeführt";
 "phoneRecordDeliveryPullRequest" = "Pull Request";
 "phoneRecordDeliveryRigor" = "Sorgfalt: %1$@";
+"phoneRecordDropOpenCard" = "Ihre Karte „%1$@“ wartet noch auf deine Antwort und verschwindet mit ihr.";
 "phoneRecordDropStarted" = "%1$@ aufgeben? Das beendet die Aufgabe und behält eine Kopie ihrer unfertigen Arbeit.";
 "phoneRecordDropUnstarted" = "%1$@ aufgeben? Sie startet nicht, und es gibt keine unfertige Arbeit zu behalten. Ihr Protokoll bleibt.";
 "phoneRecordElapsedHours" = "%1$@ Std. %2$@ Min.";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "Lokal zusammengeführt";
 "recordDeliveryPullRequest" = "Pull Request";
 "recordDropCancel" = "Abbrechen";
+"recordDropOpenCard" = "Ihre Karte „%1$@“ wartet noch auf deine Antwort und verschwindet mit ihr.";
 "recordDropReviewStale" = "Diese Aufgabe hat sich geändert. Sieh sie dir noch einmal an, bevor du sie aufgibst.";
 "recordDropTask" = "Aufgabe aufgeben";
 "recordEffortKeep" = "%1$@ behalten";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "%1$@ auf den Klick des Kapitäns hin einmal auf %2$@ ausgeführt.";
 "recordNoteMergeWriteRefused" = "Der Klick des Kapitäns auf %1$@ hat nichts gesendet: %2$@";
 "recordNoteMergeWriteUnknown" = "%1$@ auf den Klick des Kapitäns hin einmal an %2$@ gesendet; was daraus wurde, ist unbekannt (%3$@). Der Aufruf wird nie erneut gesendet.";
+"recordNoteQuestionLost" = "Ihre Frage „%1$@“ blieb unbeantwortet, als die Aufgabe geschlossen wurde";
 "recordNoteReviewAssessmentCloseFailed" = "konnte die Bewertung nicht schließen: %1$@";
 "recordNoteReviewBuildersComputer" = "der Computer des Erstellers";
 "recordNoteReviewCloseFailed" = "konnte das Review nicht schließen: %1$@";

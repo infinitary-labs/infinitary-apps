@@ -5201,6 +5201,7 @@
     <string name="phoneRecordDeliveryLocal">دمج محلي</string>
     <string name="phoneRecordDeliveryPullRequest">طلب سحب</string>
     <string name="phoneRecordDeliveryRigor">العناية: %1$s</string>
+    <string name="phoneRecordDropOpenCard">لا تزال بطاقتها «%1$s» تنتظر إجابتك، وستزول معها.</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="zero">تبقى أجزاؤها الـ %1$s (%2$s) مخططًا لها.</item>
         <item quantity="one">يبقى جزؤها %2$s مخططًا له.</item>
@@ -6461,6 +6462,7 @@
     <string name="recordDeliveryLocalMerge">دمج محلي</string>
     <string name="recordDeliveryPullRequest">طلب سحب</string>
     <string name="recordDropCancel">إلغاء</string>
+    <string name="recordDropOpenCard">لا تزال بطاقتها «%1$s» تنتظر إجابتك، وستزول معها.</string>
     <string name="recordDropReviewStale">تغيّرت هذه المهمة. راجعها مرة أخرى قبل إسقاطها.</string>
     <string name="recordDropTask">إسقاط المهمة</string>
     <string name="recordEffortKeep">الإبقاء على %1$s</string>
@@ -6912,6 +6914,7 @@
     <string name="recordNoteMergeWriteRan">نُفّذ %1$s على %2$s مرة واحدة بنقرة من القبطان.</string>
     <string name="recordNoteMergeWriteRefused">لم ترسل نقرة القبطان على %1$s شيئًا: %2$s</string>
     <string name="recordNoteMergeWriteUnknown">أُرسل %1$s إلى %2$s مرة واحدة بنقرة من القبطان؛ ونتيجته غير معروفة (%3$s). ولن يُرسل مرة أخرى أبدًا.</string>
+    <string name="recordNoteQuestionLost">بقي سؤالها «%1$s» دون إجابة عند إغلاق المهمة</string>
     <string name="recordNoteReviewAssessmentCloseFailed">تعذّر إغلاق التقييم: %1$s</string>
     <string name="recordNoteReviewBuildersComputer">حاسوب من بنى التغيير</string>
     <string name="recordNoteReviewCloseFailed">تعذّر إغلاق المراجعة: %1$s</string>

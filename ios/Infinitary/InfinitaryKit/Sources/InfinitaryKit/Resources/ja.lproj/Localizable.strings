@@ -4006,6 +4006,7 @@
 "phoneRecordDeliveryLocal" = "ローカルマージ";
 "phoneRecordDeliveryPullRequest" = "プルリクエスト";
 "phoneRecordDeliveryRigor" = "慎重さ：%1$@";
+"phoneRecordDropOpenCard" = "カード「%1$@」はまだあなたの回答を待っており、タスクと一緒になくなります。";
 "phoneRecordDropStarted" = "%1$@ を取りやめますか？タスクは終了し、未完了の作業のコピーは保存されます。";
 "phoneRecordDropUnstarted" = "%1$@ を取りやめますか？開始されず、保存する未完了の作業もありません。記録は残ります。";
 "phoneRecordElapsedHours" = "%1$@時間%2$@分";
@@ -4866,6 +4867,7 @@
 "recordDeliveryLocalMerge" = "ローカルマージ";
 "recordDeliveryPullRequest" = "プルリクエスト";
 "recordDropCancel" = "キャンセル";
+"recordDropOpenCard" = "カード「%1$@」はまだあなたの回答を待っており、タスクと一緒になくなります。";
 "recordDropReviewStale" = "このタスクは変更されました。取りやめる前にもう一度確認してください。";
 "recordDropTask" = "タスクを取りやめ";
 "recordEffortKeep" = "%1$@ のままにする";
@@ -5213,6 +5215,7 @@
 "recordNoteMergeWriteRan" = "あなたのクリックで %2$@ の %1$@ を1回実行しました。";
 "recordNoteMergeWriteRefused" = "%1$@ に対するあなたのクリックでは何も送信されませんでした：%2$@";
 "recordNoteMergeWriteUnknown" = "あなたのクリックで %1$@ を %2$@ に1回送信しましたが、結果は不明です（%3$@）。再送はしません。";
+"recordNoteQuestionLost" = "タスクの終了時、質問「%1$@」は未回答のままでした";
 "recordNoteReviewAssessmentCloseFailed" = "評価を終了できませんでした：%1$@";
 "recordNoteReviewBuildersComputer" = "ビルダーのコンピューター";
 "recordNoteReviewCloseFailed" = "レビューを終了できませんでした：%1$@";

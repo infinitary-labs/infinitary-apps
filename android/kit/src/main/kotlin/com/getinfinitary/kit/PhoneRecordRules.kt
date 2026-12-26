@@ -587,13 +587,13 @@ object PhoneRecord {
     }
 
     /**
-     * Drop task's one question: whether unfinished work is kept, then its parts, who still waits on it and what keeps
+     * Drop task's one question: whether unfinished work is kept, then the cards it takes down unanswered, its parts, who still waits on it and what keeps
      * working.
      */
     fun dropQuestion(task: PhoneTask, end: End): String {
         val effects = if (end == End.dropTask) task.dropEffects else null
         return listOfNotNull(
-            dropLead(task.key, started = end == End.stopTask), effects?.let { dropParts(it.parts) },
+            dropLead(task.key, started = end == End.stopTask), dropOpenCards(task.openQuestions), effects?.let { dropParts(it.parts) },
             effects?.let { dropWaiting(it.waiting.map { named -> named.key }) },
             effects?.let { dropUnderway(it.underway.map { named -> named.key }) },
         ).joinToString(" ")
@@ -601,6 +601,10 @@ object PhoneRecord {
 
     internal fun dropLead(key: String, started: Boolean): String =
         if (started) PhoneMessages.phoneRecordDropStarted(key = key) else PhoneMessages.phoneRecordDropUnstarted(key = key)
+
+    /** The cards the drop takes down unanswered, one sentence each (`dropOpenCardsLine`). */
+    internal fun dropOpenCards(questions: List<PhoneTask.OpenQuestion>?): String? =
+        if (questions.isNullOrEmpty()) null else questions.joinToString(" ") { PhoneMessages.phoneRecordDropOpenCard(title = it.title) }
 
     internal fun dropWaiting(keys: List<String>): String? =
         if (keys.isEmpty()) null else PhoneMessages.phoneRecordDropWaiting(count = keys.size, keys = keys.joinToString(", "))

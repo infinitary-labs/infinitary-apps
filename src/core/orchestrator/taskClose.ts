@@ -23,6 +23,7 @@ import { escapeCardText } from "./cardText";
 import type { PrOutcome } from "./changeMerge";
 import { PULL_REPAIR_TITLE } from "./intentBrief";
 import type { KeptApproval } from "./keptApproval";
+import { keepLostQuestions, openQuestionsOf } from "./lostQuestions";
 import { endedAuthorization, standingAuthorization } from "./mergeAuthorization";
 import { refreshPlanCard } from "./planCritiques";
 import type { SettleServiceHost } from "./settleHost";
@@ -875,7 +876,8 @@ export class TaskClosing {
    * queued wake about it, so no reader ever sees a closed task with a live
    * wake. Background jobs are killed right before, synchronously - a
    * process is not a row - and a job that still exits later becomes a feed
-   * line, never a wake (deliverJobResult).
+   * line, never a wake (deliverJobResult). A question the close takes down
+   * unanswered keeps its line in the same commit (`keepLostQuestions`).
    */
   closeAndPurge<T>(taskIds: string[], close: () => T, stopping?: Promise<unknown>): T {
     for (const id of taskIds) this.host.killJobs?.(id);
@@ -885,8 +887,16 @@ export class TaskClosing {
     for (const id of taskIds)
       this.host.cards.hostCards.withdrawHostCard(mergePendingCardId(id), "task-closed");
     const closed = this.host.inbox.transaction(() => {
+      const { tasks, cards } = this.host;
+      const asking = taskIds.flatMap((id) => {
+        const record = tasks.get(id);
+        if (!record || TaskService.isClosed(record)) return [];
+        return [{ id, open: openQuestionsOf(cards.values(), id, tasks) }];
+      });
       for (const id of taskIds) this.host.inbox.purgeTask(id);
-      return close();
+      const result = close();
+      for (const { id, open } of asking) keepLostQuestions(tasks, id, open);
+      return result;
     });
     // What each closed task left running stops once its crewmate has: begun
     // as the record closes, so its working copy's retirement and its

@@ -57,6 +57,7 @@ import {
   boardPinText,
   dropAskOf,
   moveContextOf,
+  stopSentenceOf,
 } from "../boardMoves";
 import { BoardPager, focusWhenAble, pageRangeWords } from "../boardParts";
 import { BoardTagChips, BoardTagTable } from "../boardTags";
@@ -877,12 +878,15 @@ export default function TaskBoardCard({
         // effects its record lists, and the app checks them again.
         if (move.op === "drop-task") {
           const detail = await readDetail(reads, task.id);
-          const reviewed = dropAskOf(task.key, detail?.dropEffects);
+          const reviewed = dropAskOf(task.key, detail?.dropEffects, detail?.openQuestions);
           if (reviewed.kind === "refused") {
             refused(task.id, reviewed.text);
             return;
           }
           asking = { ...asking, sentence: reviewed.sentence, review: reviewed.review };
+        } else if (move.op === "stop-task") {
+          const detail = await readDetail(reads, task.id);
+          asking = { ...asking, sentence: stopSentenceOf(task.key, detail?.openQuestions) };
         }
         setPending(asking);
         say(

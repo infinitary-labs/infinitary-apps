@@ -265,6 +265,7 @@ export function AccountRow({
   onShowModels,
   onResetSlots,
   onCheckModels,
+  onUpdateClaude,
   modelCheck,
   useOn,
   onAnswerUseOn,
@@ -323,6 +324,11 @@ export function AccountRow({
    * row offers none.
    */
   onCheckModels?: () => void;
+  /**
+   * Update Claude Code, offered on a check's line that found the installed
+   * Claude Code too old to list a shipped model; absent where the row offers none.
+   */
+  onUpdateClaude?: () => void;
   /** How this account's last Check for new models stands, told under the row. */
   modelCheck?: ModelCheckLine;
   /** Its Use on item and projects picker (docs/subscriptions-tab.md, "Use on"); absent where the row offers none. */
@@ -684,6 +690,24 @@ export function AccountRow({
                   {detail}
                 </div>
               ))}
+              {modelCheck.update && onUpdateClaude && (
+                <div className="fm-subs-model-check-detail">
+                  <button
+                    type="button"
+                    className="fm-subs-model-check-update"
+                    data-update-client="claude"
+                    disabled={modelCheck.update === "running"}
+                    onClick={onUpdateClaude}
+                  >
+                    {modelCheck.update === "running"
+                      ? m.accountsUpdating()
+                      : m.accountsUpdateClaude()}
+                  </button>
+                  {modelCheck.update === "failed" && (
+                    <span role="status">{m.accountsUpdateFailed()}</span>
+                  )}
+                </div>
+              )}
             </>
           )}
         </div>

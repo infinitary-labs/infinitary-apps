@@ -409,6 +409,9 @@ accountsSavedResetUsedAutoChecking	account
 accountsSavedResetUsedChecking	account	
 accountsSignInNoAnswer	name	
 accountsStopCommand		
+accountsUpdateClaude		
+accountsUpdateFailed		
+accountsUpdating		
 accountsUseSavedResetsSignInFirst	account	
 activityMadeAPicture		
 activityMadePicture	path	
@@ -8637,6 +8640,7 @@ settingsSubscriptionsModelCheckDoneAsked	version
 settingsSubscriptionsModelCheckDoneClaude	version	
 settingsSubscriptionsModelCheckFailed		
 settingsSubscriptionsModelCheckMissing	provider	
+settingsSubscriptionsModelCheckNeedsNewer	have,model,needs	
 settingsSubscriptionsModelCheckNewNotInUse	model	
 settingsSubscriptionsModelCheckNewUsedAt	levels,model	
 settingsSubscriptionsModelCheckNoNew		

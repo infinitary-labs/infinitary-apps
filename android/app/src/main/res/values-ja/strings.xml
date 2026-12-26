@@ -429,6 +429,9 @@
     <string name="accountsSavedResetUsedChecking">%1$s の保存済みのリセットを使いました。Infinitary が利用枠を読み取り直しています。</string>
     <string name="accountsSignInNoAnswer">%1$s が 1 分以内に応答しなかったため、サインインは始まりませんでした。もう一度お試しください。</string>
     <string name="accountsStopCommand">コマンドを停止</string>
+    <string name="accountsUpdateClaude">Claude Code を更新</string>
+    <string name="accountsUpdateFailed">Infinitary は更新を確認できませんでした。もう一度お試しください。</string>
+    <string name="accountsUpdating">更新中…</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex はまだ %1$s にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。</string>
     <string name="activityMadeAPicture">画像を作成</string>
     <string name="activityMadePicture">画像を作成：%1$s</string>
@@ -9241,6 +9244,7 @@
     <string name="settingsSubscriptionsModelCheckDoneClaude">たった今 Claude Code %1$s として確認しました</string>
     <string name="settingsSubscriptionsModelCheckFailed">確認に失敗しました。後で自動的にもう一度確認します。</string>
     <string name="settingsSubscriptionsModelCheckMissing">確認できませんでした: このコンピュータに %1$s がインストールされていません。</string>
+    <string name="settingsSubscriptionsModelCheckNeedsNewer">%2$s には Claude Code %3$s 以降が必要です。このコンピューターのバージョンは %1$s です。</string>
     <string name="settingsSubscriptionsModelCheckNewNotInUse">新規: %1$s - レベルを割り当てるまで使われません。</string>
     <string name="settingsSubscriptionsModelCheckNewUsedAt">新規: %2$s - %1$sを担当します。</string>
     <string name="settingsSubscriptionsModelCheckNoNew">新しいモデルはありません。</string>

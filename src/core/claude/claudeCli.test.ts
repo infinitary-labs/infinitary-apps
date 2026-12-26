@@ -20,6 +20,7 @@ import {
   claudeClientIssueText,
   claudeEnvFor,
   compareVersions,
+  forgetClaudeExecutable,
   parseClaudeVersion,
   pasteCodeLink,
   primeClaudeExecutable,
@@ -57,6 +58,23 @@ function client(path: string, version = "2.1.278"): string {
 function hermetic(home: string): NodeJS.ProcessEnv {
   return { HOME: home, PATH: "" };
 }
+
+describe("forgetClaudeExecutable", () => {
+  // After an update the vendor's installer adds its client beside an older
+  // Homebrew or npm one on the path; the remembered one still runs, so only
+  // forgetting it lets the lookup find the new one.
+  it("finds the client an install added, where the remembered older one still runs", () => {
+    const home = tree();
+    const oldOnPath = client(join(home, "brew", "bin", "claude"), "2.1.352");
+    const env = { HOME: home, PATH: join(home, "brew", "bin") };
+    expect(resolveClaudeExecutable(env)).toBe(oldOnPath);
+
+    const native = client(join(home, ".local", "bin", "claude"), "2.1.358");
+    expect(resolveClaudeExecutable(env)).toBe(oldOnPath);
+    forgetClaudeExecutable();
+    expect(resolveClaudeExecutable(env)).toBe(native);
+  });
+});
 
 describe("resolveClaudeExecutable", () => {
   /**

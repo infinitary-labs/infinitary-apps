@@ -21824,6 +21824,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Stop the command`;
   }
+  function accountsUpdateClaude() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث Claude Code`;
+      case "cs":
+        return `Aktualizovat Claude Code`;
+      case "de":
+        return `Claude Code aktualisieren`;
+      case "es":
+        return `Actualizar Claude Code`;
+      case "fr":
+        return `Mettre à jour Claude Code`;
+      case "ja":
+        return `Claude Code を更新`;
+      case "ko":
+        return `Claude Code 업데이트`;
+      case "pl":
+        return `Zaktualizuj Claude Code`;
+      case "pt-BR":
+        return `Atualizar Claude Code`;
+      case "ru":
+        return `Обновить Claude Code`;
+      case "vi":
+        return `Cập nhật Claude Code`;
+      case "zh-Hans":
+        return `更新 Claude Code`;
+      case "zh-Hant":
+        return `更新 Claude Code`;
+      case "en-XA":
+        return `[Ûþðáţé Çļáûðé Çöðé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Claude Code‬`;
+    }
+    return `Update Claude Code`;
+  }
+  function accountsUpdateFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر على Infinitary تأكيد التحديث. حاول مجددًا.`;
+      case "cs":
+        return `Aplikaci Infinitary se nepodařilo ověřit aktualizaci. Zkuste to znovu.`;
+      case "de":
+        return `Infinitary konnte die Aktualisierung nicht bestätigen. Versuche es erneut.`;
+      case "es":
+        return `Infinitary no pudo confirmar la actualización. Inténtalo de nuevo.`;
+      case "fr":
+        return `Infinitary n’a pas pu confirmer la mise à jour. Réessayez.`;
+      case "ja":
+        return `Infinitary は更新を確認できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `Infinitary에서 업데이트를 확인하지 못했습니다. 다시 시도하세요.`;
+      case "pl":
+        return `Infinitary nie może potwierdzić aktualizacji. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu confirmar a atualização. Tente de novo.`;
+      case "ru":
+        return `Infinitary не удалось подтвердить обновление. Повторите попытку.`;
+      case "vi":
+        return `Infinitary không thể xác nhận bản cập nhật. Hãy thử lại.`;
+      case "zh-Hans":
+        return `Infinitary 无法确认是否更新成功。请重试。`;
+      case "zh-Hant":
+        return `Infinitary 無法確認是否更新成功。請再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ çöñƒîŕɱ ţĥé ûþðáţé. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not confirm the update. Try again.‬`;
+    }
+    return `Infinitary could not confirm the update. Try again.`;
+  }
+  function accountsUpdating() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ التحديث…`;
+      case "cs":
+        return `Probíhá aktualizace…`;
+      case "de":
+        return `Aktualisierung läuft…`;
+      case "es":
+        return `Actualizando…`;
+      case "fr":
+        return `Mise à jour…`;
+      case "ja":
+        return `更新中…`;
+      case "ko":
+        return `업데이트 중…`;
+      case "pl":
+        return `Aktualizowanie…`;
+      case "pt-BR":
+        return `Atualizando…`;
+      case "ru":
+        return `Обновление…`;
+      case "vi":
+        return `Đang cập nhật…`;
+      case "zh-Hans":
+        return `正在更新…`;
+      case "zh-Hant":
+        return `正在更新…`;
+      case "en-XA":
+        return `[Ûþðáţîñĝ… ~~~]`;
+      case "ar-XB":
+        return `‮Updating…‬`;
+    }
+    return `Updating…`;
+  }
   function accountsUseSavedResetsSignInFirst(input2) {
     const account = input2.account;
     switch (currentLanguage()) {
@@ -284233,6 +284338,44 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Not checked: ${provider} isn't installed on this computer.`;
   }
+  function settingsSubscriptionsModelCheckNeedsNewer(input2) {
+    const have = input2.have;
+    const model = input2.model;
+    const needs = input2.needs;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يتطلب ${model} إصدار Claude Code ${needs} أو أحدث. هذا الحاسوب لديه ${have}.`;
+      case "cs":
+        return `${model} vyžaduje Claude Code ${needs} nebo novější. Tento počítač má ${have}.`;
+      case "de":
+        return `${model} braucht Claude Code ${needs} oder neuer. Dieser Computer hat ${have}.`;
+      case "es":
+        return `${model} necesita Claude Code ${needs} o posterior. Esta computadora tiene ${have}.`;
+      case "fr":
+        return `${model} nécessite Claude Code ${needs} ou une version plus récente. Cet ordinateur a la version ${have}.`;
+      case "ja":
+        return `${model} には Claude Code ${needs} 以降が必要です。このコンピューターのバージョンは ${have} です。`;
+      case "ko":
+        return `${model}에는 Claude Code ${needs} 이상이 필요합니다. 이 컴퓨터의 버전은 ${have}입니다.`;
+      case "pl":
+        return `${model} wymaga Claude Code ${needs} lub nowszego. Ten komputer ma ${have}.`;
+      case "pt-BR":
+        return `${model} precisa do Claude Code ${needs} ou mais recente. Este computador tem a versão ${have}.`;
+      case "ru":
+        return `Для ${model} нужен Claude Code ${needs} или новее. На этом компьютере установлена версия ${have}.`;
+      case "vi":
+        return `${model} cần Claude Code ${needs} trở lên. Máy tính này đang dùng ${have}.`;
+      case "zh-Hans":
+        return `${model} 需要 Claude Code ${needs} 或更高版本。这台电脑的版本是 ${have}。`;
+      case "zh-Hant":
+        return `${model} 需要 Claude Code ${needs} 或更新版本。這台電腦的版本是 ${have}。`;
+      case "en-XA":
+        return `[${model} ñééðš Çļáûðé Çöðé ${needs} öŕ ñéŵéŕ. Ţĥîš çöɱþûţéŕ ĥáš ${have}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮ needs Claude Code ‬${needs}‮ or newer. This computer has ‬${have}‮.‬`;
+    }
+    return `${model} needs Claude Code ${needs} or newer. This computer has ${have}.`;
+  }
   function settingsSubscriptionsModelCheckNewNotInUse(input2) {
     const model = input2.model;
     switch (currentLanguage()) {
@@ -342184,6 +342327,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSavedResetUsedChecking,
     accountsSignInNoAnswer,
     accountsStopCommand,
+    accountsUpdateClaude,
+    accountsUpdateFailed,
+    accountsUpdating,
     accountsUseSavedResetsSignInFirst,
     activityMadeAPicture,
     activityMadePicture,
@@ -348999,6 +349145,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsModelCheckDoneClaude,
     settingsSubscriptionsModelCheckFailed,
     settingsSubscriptionsModelCheckMissing,
+    settingsSubscriptionsModelCheckNeedsNewer,
     settingsSubscriptionsModelCheckNewNotInUse,
     settingsSubscriptionsModelCheckNewUsedAt,
     settingsSubscriptionsModelCheckNoNew,
@@ -350883,6 +351030,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSavedResetUsedChecking": ["account"],
     "accountsSignInNoAnswer": ["name"],
     "accountsStopCommand": [],
+    "accountsUpdateClaude": [],
+    "accountsUpdateFailed": [],
+    "accountsUpdating": [],
     "accountsUseSavedResetsSignInFirst": ["account"],
     "activityMadeAPicture": [],
     "activityMadePicture": ["path"],
@@ -357698,6 +357848,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsModelCheckDoneClaude": ["version"],
     "settingsSubscriptionsModelCheckFailed": [],
     "settingsSubscriptionsModelCheckMissing": ["provider"],
+    "settingsSubscriptionsModelCheckNeedsNewer": ["have", "model", "needs"],
     "settingsSubscriptionsModelCheckNewNotInUse": ["model"],
     "settingsSubscriptionsModelCheckNewUsedAt": ["levels", "model"],
     "settingsSubscriptionsModelCheckNoNew": [],

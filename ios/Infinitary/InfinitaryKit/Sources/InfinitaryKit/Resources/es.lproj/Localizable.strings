@@ -402,6 +402,9 @@
 "accountsSavedResetUsedChecking" = "Se usó un restablecimiento guardado de %1$@. Infinitary vuelve a consultar su asignación.";
 "accountsSignInNoAnswer" = "%1$@ no respondió en un minuto, así que su inicio de sesión no llegó a empezar. Vuelve a intentarlo.";
 "accountsStopCommand" = "Detener el comando";
+"accountsUpdateClaude" = "Actualizar Claude Code";
+"accountsUpdateFailed" = "Infinitary no pudo confirmar la actualización. Inténtalo de nuevo.";
+"accountsUpdating" = "Actualizando…";
 "accountsUseSavedResetsSignInFirst" = "Codex todavía no inició sesión en %1$@, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex.";
 "activityMadeAPicture" = "Creó una imagen";
 "activityMadePicture" = "Creó una imagen: %1$@";
@@ -8338,6 +8341,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "Comprobado ahora mismo como Claude Code %1$@";
 "settingsSubscriptionsModelCheckFailed" = "La comprobación falló. Se repetirá sola más tarde.";
 "settingsSubscriptionsModelCheckMissing" = "No comprobado: %1$@ no está instalado en este ordenador.";
+"settingsSubscriptionsModelCheckNeedsNewer" = "%2$@ necesita Claude Code %3$@ o posterior. Esta computadora tiene %1$@.";
 "settingsSubscriptionsModelCheckNewNotInUse" = "Nuevo: %1$@: no se usa hasta que le asignes un nivel.";
 "settingsSubscriptionsModelCheckNewUsedAt" = "Nuevo: %2$@: realiza %1$@.";
 "settingsSubscriptionsModelCheckNoNew" = "No hay modelos nuevos.";

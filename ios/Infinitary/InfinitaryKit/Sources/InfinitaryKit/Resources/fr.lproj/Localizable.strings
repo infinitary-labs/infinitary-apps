@@ -402,6 +402,9 @@
 "accountsSavedResetUsedChecking" = "Une réinitialisation enregistrée de %1$@ a été utilisée. Infinitary revérifie son allocation.";
 "accountsSignInNoAnswer" = "%1$@ n’a pas répondu en moins d’une minute, sa connexion n’a donc jamais commencé. Réessayez.";
 "accountsStopCommand" = "Arrêter la commande";
+"accountsUpdateClaude" = "Mettre à jour Claude Code";
+"accountsUpdateFailed" = "Infinitary n’a pas pu confirmer la mise à jour. Réessayez.";
+"accountsUpdating" = "Mise à jour…";
 "accountsUseSavedResetsSignInFirst" = "Codex n’est pas encore connecté à %1$@, donc « Utiliser les réinitialisations enregistrées d’office » reste désactivé. Activez-le sur la ligne du compte dans les réglages pour connecter Codex.";
 "activityMadeAPicture" = "A créé une image";
 "activityMadePicture" = "A créé une image : %1$@";
@@ -8338,6 +8341,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "Vérifié à l’instant en tant que Claude Code %1$@";
 "settingsSubscriptionsModelCheckFailed" = "La vérification a échoué. Elle sera relancée automatiquement plus tard.";
 "settingsSubscriptionsModelCheckMissing" = "Non vérifié : %1$@ n’est pas installé sur cet ordinateur.";
+"settingsSubscriptionsModelCheckNeedsNewer" = "%2$@ nécessite Claude Code %3$@ ou une version plus récente. Cet ordinateur a la version %1$@.";
 "settingsSubscriptionsModelCheckNewNotInUse" = "Nouveau : %1$@ – inutilisé tant que vous ne lui donnez pas de niveau.";
 "settingsSubscriptionsModelCheckNewUsedAt" = "Nouveau : %2$@ – prend en charge %1$@.";
 "settingsSubscriptionsModelCheckNoNew" = "Aucun nouveau modèle.";

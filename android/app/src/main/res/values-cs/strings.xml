@@ -453,6 +453,9 @@
     <string name="accountsSavedResetUsedChecking">U účtu %1$s byl uplatněn uložený reset. Aplikace Infinitary znovu ověřuje jeho limit.</string>
     <string name="accountsSignInNoAnswer">Poskytovatel %1$s do minuty neodpověděl, a proto se jeho přihlášení vůbec nespustilo. Zkuste to znovu.</string>
     <string name="accountsStopCommand">Zastavit příkaz</string>
+    <string name="accountsUpdateClaude">Aktualizovat Claude Code</string>
+    <string name="accountsUpdateFailed">Aplikaci Infinitary se nepodařilo ověřit aktualizaci. Zkuste to znovu.</string>
+    <string name="accountsUpdating">Probíhá aktualizace…</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ještě není přihlášen k účtu %1$s, takže volba „Uplatňovat uložené resety automaticky“ zůstává vypnutá. Zapnutím na řádku účtu v Nastavení Codex přihlásíte.</string>
     <string name="activityMadeAPicture">Vytvořil obrázek</string>
     <string name="activityMadePicture">Vytvořil obrázek: %1$s</string>
@@ -10141,6 +10144,7 @@
     <string name="settingsSubscriptionsModelCheckDoneClaude">Zkontrolováno právě teď jako Claude Code %1$s</string>
     <string name="settingsSubscriptionsModelCheckFailed">Kontrola selhala. Později proběhne znovu sama.</string>
     <string name="settingsSubscriptionsModelCheckMissing">Nezkontrolováno: %1$s není na tomto počítači nainstalovaný.</string>
+    <string name="settingsSubscriptionsModelCheckNeedsNewer">%2$s vyžaduje Claude Code %3$s nebo novější. Tento počítač má %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNewNotInUse">Nový: %1$s – nepoužívá se, dokud mu nepřiřadíte úroveň.</string>
     <string name="settingsSubscriptionsModelCheckNewUsedAt">Nový: %2$s – zpracovává %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNoNew">Žádné nové modely.</string>

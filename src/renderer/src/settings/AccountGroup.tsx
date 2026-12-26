@@ -107,6 +107,7 @@ export type RowExtras = {
   onShowModels?: () => void;
   onResetSlots?: () => void;
   onCheckModels?: () => void;
+  onUpdateClaude?: () => void;
   modelCheck?: ModelCheckLine;
 };
 
@@ -371,6 +372,7 @@ export function AccountGroup({
               onShowModels={more.onShowModels ?? (() => {})}
               onResetSlots={more.onResetSlots ?? (() => {})}
               {...(more.onCheckModels ? { onCheckModels: more.onCheckModels } : {})}
+              {...(more.onUpdateClaude ? { onUpdateClaude: more.onUpdateClaude } : {})}
               {...(more.modelCheck ? { modelCheck: more.modelCheck } : {})}
               useOn={useOn}
               {...(!useOn.off && useQuestions.has(question)

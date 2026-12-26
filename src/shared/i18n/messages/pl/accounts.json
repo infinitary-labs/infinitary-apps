@@ -458,5 +458,8 @@
   "accountsSavedResetUsedChecking": "Wykorzystano zapisany reset na koncie {account}. Infinitary ponownie sprawdza jego limit.",
   "accountsSignInNoAnswer": "Dostawca {name} nie odpowiedział w ciągu minuty, więc jego logowanie w ogóle się nie rozpoczęło. Spróbuj ponownie.",
   "accountsStopCommand": "Zatrzymaj polecenie",
+  "accountsUpdateClaude": "Zaktualizuj Claude Code",
+  "accountsUpdateFailed": "Infinitary nie może potwierdzić aktualizacji. Spróbuj ponownie.",
+  "accountsUpdating": "Aktualizowanie…",
   "accountsUseSavedResetsSignInFirst": "Codex nie jest jeszcze zalogowany na konto {account}, więc przełącznik „Samodzielnie używaj zapisanych resetów” pozostaje wyłączony. Włącz go w wierszu konta w Ustawieniach, aby zalogować Codex."
 }

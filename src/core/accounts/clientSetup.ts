@@ -7,7 +7,8 @@ import { promisify } from "node:util";
 import type { SetupClient } from "@shared/clientSetup";
 import * as m from "@shared/i18n/messages.generated";
 import { said } from "@shared/i18n/said";
-import { checkClaudeClient } from "../claude/claudeCli";
+import { checkClaudeClient, forgetClaudeExecutable } from "../claude/claudeCli";
+import { claudeModelsNeedingNewerClient } from "../claude/claudeModelCatalog";
 import { checkCodexCli } from "../codex/codexCli";
 import type { Computer, ComputerSignInsSide } from "../computers/computers";
 import { contractChange } from "../connection/contractChanges";
@@ -38,11 +39,16 @@ export async function missingClients(): Promise<SetupClient[]> {
   return missing;
 }
 
-/** The order selects a vendor, never a URL, path or command. Fetch the entire installer before starting it. */
+/**
+ * The order selects a vendor, never a URL, path or command. Fetch the entire
+ * installer before starting it. `target` is the vendor's own release name for
+ * an update, which both Claude installers take as their one argument.
+ */
 export async function runClientInstaller(
   client: SetupClient,
   run: InstallerRun = runUnattended,
   platform = hostPlatform(),
+  target?: "latest",
 ): Promise<void> {
   const windows = platform === "win32";
   const file = windows ? "install.ps1" : "install.sh";
@@ -73,27 +79,50 @@ export async function runClientInstaller(
       await run(
         "powershell.exe",
         // i18n-exempt: PowerShell switches for this process only, not interface text.
-        ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", file],
+        [
+          "-NoProfile",
+          "-NonInteractive",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          file,
+          ...(target ? [target] : []),
+        ],
         options,
       );
-    else await run(client === "claude" ? "bash" : "sh", [file], options);
+    else await run(client === "claude" ? "bash" : "sh", target ? [file, target] : [file], options);
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }
 }
 
 const installing = new Map<SetupClient, Promise<boolean>>();
-type ClientCheck = (client: SetupClient) => Promise<{ state: string }>;
+type ClientCheck = (client: SetupClient) => Promise<{ state: string; version?: string }>;
+
+/**
+ * An install order installs a missing client. A present Claude Code older
+ * than the first one that lists a model Infinitary ships is updated to the
+ * vendor's latest release: the person's click on Update Claude Code is their
+ * approval, and the default channel may still be behind that model.
+ */
 export function installClient(
   client: SetupClient,
-  install: (client: SetupClient) => Promise<void> = runClientInstaller,
+  install: (client: SetupClient, target?: "latest") => Promise<void> = (which, target) =>
+    runClientInstaller(which, undefined, undefined, target),
   check: ClientCheck = async (which) =>
     which === "claude" ? checkClaudeClient() : checkCodexCli(),
 ): Promise<boolean> {
   const busy = installing.get(client);
   if (busy) return busy;
   const done = (async () => {
-    if ((await check(client)).state === "missing") await install(client);
+    const found = await check(client);
+    const behind =
+      client === "claude" &&
+      found.state !== "missing" &&
+      claudeModelsNeedingNewerClient([], found.version).length > 0;
+    if (found.state === "missing") await install(client);
+    else if (behind) await install(client, "latest");
+    if (client === "claude" && (found.state === "missing" || behind)) forgetClaudeExecutable();
     return (await check(client)).state === "ready";
   })()
     .catch(() => false)

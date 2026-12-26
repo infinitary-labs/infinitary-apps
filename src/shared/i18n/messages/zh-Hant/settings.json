@@ -2748,6 +2748,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "剛剛以 Claude Code {version} 檢查",
   "settingsSubscriptionsModelCheckFailed": "檢查失敗。稍後會自動重試。",
   "settingsSubscriptionsModelCheckMissing": "未檢查：這台電腦上未安裝 {provider}。",
+  "settingsSubscriptionsModelCheckNeedsNewer": "{model} 需要 Claude Code {needs} 或更新版本。這台電腦的版本是 {have}。",
   "settingsSubscriptionsModelCheckNewNotInUse": "新加入：{model} - 在你為它指定等級之前不會使用。",
   "settingsSubscriptionsModelCheckNewUsedAt": "新加入：{model} - 處理{levels}。",
   "settingsSubscriptionsModelCheckNoNew": "沒有新模型。",

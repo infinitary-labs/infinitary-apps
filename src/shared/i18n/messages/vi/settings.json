@@ -2748,6 +2748,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "Vừa kiểm tra xong với tư cách Claude Code {version}",
   "settingsSubscriptionsModelCheckFailed": "Kiểm tra không thành công. Ứng dụng sẽ tự thử lại sau.",
   "settingsSubscriptionsModelCheckMissing": "Chưa kiểm tra: {provider} chưa được cài trên máy tính này.",
+  "settingsSubscriptionsModelCheckNeedsNewer": "{model} cần Claude Code {needs} trở lên. Máy tính này đang dùng {have}.",
   "settingsSubscriptionsModelCheckNewNotInUse": "Mới: {model} — chưa được dùng cho đến khi bạn xếp vào một mức.",
   "settingsSubscriptionsModelCheckNewUsedAt": "Mới: {model} — đang dùng cho {levels}.",
   "settingsSubscriptionsModelCheckNoNew": "Không có mô hình mới.",

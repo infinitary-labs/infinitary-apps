@@ -429,6 +429,9 @@
     <string name="accountsSavedResetUsedChecking">Đã dùng một lượt đặt lại đã lưu trên %1$s. Infinitary đang kiểm tra lại hạn mức.</string>
     <string name="accountsSignInNoAnswer">%1$s không phản hồi trong một phút, nên việc đăng nhập chưa bắt đầu. Hãy thử lại.</string>
     <string name="accountsStopCommand">Dừng lệnh</string>
+    <string name="accountsUpdateClaude">Cập nhật Claude Code</string>
+    <string name="accountsUpdateFailed">Infinitary không thể xác nhận bản cập nhật. Hãy thử lại.</string>
+    <string name="accountsUpdating">Đang cập nhật…</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex chưa đăng nhập vào %1$s, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.</string>
     <string name="activityMadeAPicture">Đã tạo hình ảnh</string>
     <string name="activityMadePicture">Đã tạo hình ảnh: %1$s</string>
@@ -9241,6 +9244,7 @@
     <string name="settingsSubscriptionsModelCheckDoneClaude">Vừa kiểm tra xong với tư cách Claude Code %1$s</string>
     <string name="settingsSubscriptionsModelCheckFailed">Kiểm tra không thành công. Ứng dụng sẽ tự thử lại sau.</string>
     <string name="settingsSubscriptionsModelCheckMissing">Chưa kiểm tra: %1$s chưa được cài trên máy tính này.</string>
+    <string name="settingsSubscriptionsModelCheckNeedsNewer">%2$s cần Claude Code %3$s trở lên. Máy tính này đang dùng %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNewNotInUse">Mới: %1$s — chưa được dùng cho đến khi bạn xếp vào một mức.</string>
     <string name="settingsSubscriptionsModelCheckNewUsedAt">Mới: %2$s — đang dùng cho %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNoNew">Không có mô hình mới.</string>

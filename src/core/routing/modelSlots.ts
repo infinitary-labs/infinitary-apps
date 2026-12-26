@@ -339,6 +339,18 @@ export class ModelSlots {
   }
 
   /**
+   * The keys among `keys` not told before, remembered as told: a note that
+   * says one thing about one model on one computer says it once, across
+   * restarts.
+   */
+  tellOnce(keys: readonly string[]): string[] {
+    const told = new Set(this.options.settings.getOlderClientTold());
+    const fresh = [...new Set(keys)].filter((key) => !told.has(key));
+    if (fresh.length > 0) this.options.settings.setOlderClientTold([...told, ...fresh]);
+    return fresh;
+  }
+
+  /**
    * The slot record as one comparable string: every offering's slots, a
    * model only another computer serves included, for a wait to compare.
    */

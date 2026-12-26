@@ -4,6 +4,10 @@ import { join } from "node:path";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  CLAUDE_CODE_2_1_352_LIST,
+  CLAUDE_CODE_2_1_358_LIST,
+} from "../../../tests/helpers/claudeCodeLists";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
 import { IdleClaudeQueryStopped } from "../claude/claudeIdleQuery";
@@ -158,6 +162,8 @@ async function countedClaudeStore(
   const configDir = join(dir, "claude-config");
   const client = {
     rows: CLIENT_ROWS,
+    /** The Claude Code version the list is asked as. */
+    version: CLAUDE_HAIKU_CATALOG_VERSION,
     reads: [] as number[],
     /** The words the client fails with, if it does. */
     fails: undefined as string | undefined,
@@ -186,7 +192,7 @@ async function countedClaudeStore(
           }
           return client.rows;
         },
-        clientVersion: async () => CLAUDE_HAIKU_CATALOG_VERSION,
+        clientVersion: async () => client.version,
       },
       rail: { protectedIds: () => [] },
       now: () => clock,
@@ -437,6 +443,9 @@ describe("what Check for new models on a Claude account found", () => {
       list: {
         client: "claude-code",
         clientVersion: CLAUDE_HAIKU_CATALOG_VERSION,
+        needsNewerClient: [
+          { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", needs: "2.1.354" },
+        ],
         newModels: [{ id: "claude-opus-5-6", name: "Claude Opus 5.6", slots: [] }],
       },
     });
@@ -450,9 +459,49 @@ describe("what Check for new models on a Claude account found", () => {
       list: {
         client: "claude-code",
         clientVersion: CLAUDE_HAIKU_CATALOG_VERSION,
+        needsNewerClient: [
+          { id: "claude-opus-5-6", name: "Claude Opus 5.6", needs: "2.1.354" },
+          { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", needs: "2.1.354" },
+        ],
         newModels: [],
       },
     });
+  });
+
+  // An older Claude Code hides Opus 5.6 and Sonnet 5.6: the check names a shipped
+  // model the read lacks because Claude Code is too old, from the real
+  // 2.1.352 reading, and names none from the real 2.1.358 reading.
+  it("names Opus 5.6 and Sonnet 5.6 as needing 2.1.354 on a 2.1.352 reading", async () => {
+    const store = await boardedClaudeStore();
+    store.client.version = "2.1.352";
+    store.client.rows = CLAUDE_CODE_2_1_352_LIST;
+
+    const { list } = await store.checkAccount(store.accountId);
+    expect(list?.clientVersion).toBe("2.1.352");
+    expect(list?.needsNewerClient).toEqual([
+      { id: "claude-opus-5-6", name: "Claude Opus 5.6", needs: "2.1.354" },
+      { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", needs: "2.1.354" },
+    ]);
+  });
+
+  it("names none on a 2.1.358 reading", async () => {
+    const store = await boardedClaudeStore();
+    store.client.version = "2.1.358";
+    store.client.rows = CLAUDE_CODE_2_1_358_LIST;
+
+    const { list } = await store.checkAccount(store.accountId);
+    expect(list?.clientVersion).toBe("2.1.358");
+    expect(list).not.toHaveProperty("needsNewerClient");
+  });
+
+  // Item 7: a client new enough that lacks the models keeps today's answer.
+  it("names none where a 2.1.358 client's account lacks the models", async () => {
+    const store = await boardedClaudeStore();
+    store.client.version = "2.1.358";
+    store.client.rows = CLAUDE_CODE_2_1_352_LIST;
+
+    const { list } = await store.checkAccount(store.accountId);
+    expect(list).not.toHaveProperty("needsNewerClient");
   });
 });
 

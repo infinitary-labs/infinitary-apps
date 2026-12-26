@@ -453,6 +453,9 @@
     <string name="accountsSavedResetUsedChecking">Использован сохранённый сброс аккаунта %1$s. Infinitary снова проверяет его лимит.</string>
     <string name="accountsSignInNoAnswer">%1$s не ответил за минуту, поэтому вход так и не начался. Попробуйте снова.</string>
     <string name="accountsStopCommand">Остановить команду</string>
+    <string name="accountsUpdateClaude">Обновить Claude Code</string>
+    <string name="accountsUpdateFailed">Infinitary не удалось подтвердить обновление. Повторите попытку.</string>
+    <string name="accountsUpdating">Обновление…</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ещё не вошёл в аккаунт %1$s, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.</string>
     <string name="activityMadeAPicture">Создал изображение</string>
     <string name="activityMadePicture">Создал изображение: %1$s</string>
@@ -10141,6 +10144,7 @@
     <string name="settingsSubscriptionsModelCheckDoneClaude">Проверено только что как Claude Code %1$s</string>
     <string name="settingsSubscriptionsModelCheckFailed">Проверка не удалась. Позже она повторится сама.</string>
     <string name="settingsSubscriptionsModelCheckMissing">Не проверено: провайдер %1$s не установлен на этом компьютере.</string>
+    <string name="settingsSubscriptionsModelCheckNeedsNewer">Для %2$s нужен Claude Code %3$s или новее. На этом компьютере установлена версия %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNewNotInUse">Новая: %1$s — не используется, пока вы не дадите ей уровень.</string>
     <string name="settingsSubscriptionsModelCheckNewUsedAt">Новая: %2$s — берёт %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNoNew">Новых моделей нет.</string>

@@ -8,7 +8,13 @@ import {
   GROK_PROVIDER_ID,
 } from "@shared/providers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHECK_LINE_SHOWN_MS, checkModels, offersModelCheck, useModelChecks } from "./modelChecks";
+import {
+  CHECK_LINE_SHOWN_MS,
+  checkModels,
+  offersModelCheck,
+  updateClaudeCode,
+  useModelChecks,
+} from "./modelChecks";
 
 /**
  * INF-8664's approved plan, part 3: "Check for new models in each account
@@ -219,5 +225,97 @@ describe("the line a check leaves under its row", () => {
       outcome: "refused",
       text: "The check failed. It tries again on its own later.",
     });
+  });
+});
+
+// An older Claude Code hides Opus 5.6 and Sonnet 5.6: the check line says per model
+// what Claude Code it needs and what this computer has, and offers Update
+// Claude Code, which updates and then reads the list again.
+describe("the line for a Claude Code too old to list a shipped model", () => {
+  const checked: ModelCheck = {
+    outcome: "checked",
+    list: {
+      client: "claude-code",
+      clientVersion: "2.1.352",
+      needsNewerClient: [
+        { id: "claude-opus-5-6", name: "Claude Opus 5.6", needs: "2.1.354" },
+        { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", needs: "2.1.354" },
+      ],
+      newModels: [],
+    },
+  };
+  const check = vi.fn<(accountId: string) => Promise<ModelCheck>>();
+  const installClient = vi.fn<(client: string) => Promise<boolean>>();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    setComputerLocale("en-US");
+    useModelChecks.setState({ lines: {} });
+    check.mockReset();
+    installClient.mockReset();
+    vi.stubGlobal("window", { infinitary: { models: { check }, auth: { installClient } } });
+  });
+
+  afterEach(() => {
+    setComputerLocale(null);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("says per model what it needs and what this computer has, and offers the update", async () => {
+    check.mockResolvedValue(checked);
+    await checkModels(CLAUDE);
+    expect(useModelChecks.getState().lines[CLAUDE.id]).toEqual({
+      state: "done",
+      outcome: "checked",
+      text: "Checked just now as Claude Code 2.1.352",
+      details: [
+        "Claude Opus 5.6 needs Claude Code 2.1.354 or newer. This computer has 2.1.352.",
+        "Claude Sonnet 5.6 needs Claude Code 2.1.354 or newer. This computer has 2.1.352.",
+        "No new models.",
+      ],
+      update: "offer",
+    });
+  });
+
+  it("offers no update on a read that names no model needing a newer one", async () => {
+    check.mockResolvedValue({
+      outcome: "checked",
+      list: { client: "claude-code", clientVersion: "2.1.358", newModels: [] },
+    });
+    await checkModels(CLAUDE);
+    expect(useModelChecks.getState().lines[CLAUDE.id]).toEqual({
+      state: "done",
+      outcome: "checked",
+      text: "Checked just now as Claude Code 2.1.358",
+      details: ["No new models."],
+    });
+  });
+
+  it("updates Claude Code once, then reads the list again", async () => {
+    check.mockResolvedValueOnce(checked).mockResolvedValueOnce({
+      outcome: "checked",
+      list: { client: "claude-code", clientVersion: "2.1.358", newModels: [] },
+    });
+    installClient.mockResolvedValue(true);
+    await checkModels(CLAUDE);
+    const first = updateClaudeCode(CLAUDE);
+    await updateClaudeCode(CLAUDE);
+    await first;
+    expect(installClient).toHaveBeenCalledTimes(1);
+    expect(installClient).toHaveBeenCalledWith("claude");
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(useModelChecks.getState().lines[CLAUDE.id]).toMatchObject({
+      text: "Checked just now as Claude Code 2.1.358",
+    });
+  });
+
+  it("keeps the offer and says so when the update could not be confirmed", async () => {
+    check.mockResolvedValue(checked);
+    installClient.mockResolvedValue(false);
+    await checkModels(CLAUDE);
+    await updateClaudeCode(CLAUDE);
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(useModelChecks.getState().lines[CLAUDE.id]).toMatchObject({ update: "failed" });
   });
 });

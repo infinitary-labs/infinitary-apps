@@ -3,6 +3,10 @@ import type { Options, SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
 import { staleDefaults } from "@shared/modelListing";
 import { HELD_BACK } from "@shared/modelSlots";
 import { describe, expect, it, vi } from "vitest";
+import {
+  CLAUDE_CODE_2_1_352_LIST,
+  CLAUDE_CODE_2_1_358_LIST,
+} from "../../../tests/helpers/claudeCodeLists";
 import { checkCatalog } from "../models/catalogChecks";
 import { IdleClaudeQueryStopped } from "./claudeIdleQuery";
 import {
@@ -11,6 +15,7 @@ import {
   canonicalClaudeModelIds,
   claudeCatalogIsBuiltInPicker,
   claudeCatalogIsOutdated,
+  claudeModelsNeedingNewerClient,
   claudeServedModels,
   readClaudeModelCatalog,
 } from "./claudeModelCatalog";
@@ -360,5 +365,35 @@ describe("reading the catalog from the client", () => {
       IdleClaudeQueryStopped,
     );
     expect(started).toBe(0);
+  });
+});
+
+// The app says when an older Claude Code hides a model the shipped list
+// names: Opus 5.6 and Sonnet 5.6 first came in Claude Code 2.1.354
+// (Anthropic's changelog).
+describe("a shipped model an older Claude Code cannot list", () => {
+  const listed = (rows: ClaudeModelRow[]) => canonicalClaudeModelIds(rows);
+
+  it("names Opus 5.6 and Sonnet 5.6 as needing 2.1.354 on a 2.1.352 reading", () => {
+    expect(claudeModelsNeedingNewerClient(listed(CLAUDE_CODE_2_1_352_LIST), "2.1.352")).toEqual([
+      { id: "claude-opus-5-6", name: "Claude Opus 5.6", needs: "2.1.354" },
+      { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", needs: "2.1.354" },
+    ]);
+  });
+
+  it("names none on a 2.1.358 reading, which lists both", () => {
+    expect(claudeModelsNeedingNewerClient(listed(CLAUDE_CODE_2_1_358_LIST), "2.1.358")).toEqual([]);
+  });
+
+  it("keeps the account's own wording where a new enough client lacks the models", () => {
+    const withoutBoth = listed(CLAUDE_CODE_2_1_352_LIST);
+    expect(claudeModelsNeedingNewerClient(withoutBoth, "2.1.358")).toEqual([]);
+    expect(claudeModelsNeedingNewerClient(withoutBoth, "2.1.354")).toEqual([]);
+  });
+
+  it("changes at 2.1.354 exactly, and says nothing without a version", () => {
+    const withoutBoth = listed(CLAUDE_CODE_2_1_352_LIST);
+    expect(claudeModelsNeedingNewerClient(withoutBoth, "2.1.353")).toHaveLength(2);
+    expect(claudeModelsNeedingNewerClient(withoutBoth, undefined)).toEqual([]);
   });
 });

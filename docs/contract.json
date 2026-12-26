@@ -84128,6 +84128,31 @@
                   ]
                 }
               },
+              "needsNewerClient": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "name": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "needs": {
+                      "type": "string",
+                      "maxLength": 40
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "needs"
+                  ]
+                }
+              },
               "catalogAt": {
                 "type": "number"
               },

@@ -445,6 +445,9 @@
     <string name="accountsSavedResetUsedChecking">Se usó un restablecimiento guardado de %1$s. Infinitary vuelve a consultar su asignación.</string>
     <string name="accountsSignInNoAnswer">%1$s no respondió en un minuto, así que su inicio de sesión no llegó a empezar. Vuelve a intentarlo.</string>
     <string name="accountsStopCommand">Detener el comando</string>
+    <string name="accountsUpdateClaude">Actualizar Claude Code</string>
+    <string name="accountsUpdateFailed">Infinitary no pudo confirmar la actualización. Inténtalo de nuevo.</string>
+    <string name="accountsUpdating">Actualizando…</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex todavía no inició sesión en %1$s, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex.</string>
     <string name="activityMadeAPicture">Creó una imagen</string>
     <string name="activityMadePicture">Creó una imagen: %1$s</string>
@@ -9841,6 +9844,7 @@
     <string name="settingsSubscriptionsModelCheckDoneClaude">Comprobado ahora mismo como Claude Code %1$s</string>
     <string name="settingsSubscriptionsModelCheckFailed">La comprobación falló. Se repetirá sola más tarde.</string>
     <string name="settingsSubscriptionsModelCheckMissing">No comprobado: %1$s no está instalado en este ordenador.</string>
+    <string name="settingsSubscriptionsModelCheckNeedsNewer">%2$s necesita Claude Code %3$s o posterior. Esta computadora tiene %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNewNotInUse">Nuevo: %1$s: no se usa hasta que le asignes un nivel.</string>
     <string name="settingsSubscriptionsModelCheckNewUsedAt">Nuevo: %2$s: realiza %1$s.</string>
     <string name="settingsSubscriptionsModelCheckNoNew">No hay modelos nuevos.</string>

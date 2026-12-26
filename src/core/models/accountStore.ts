@@ -6,6 +6,7 @@ import {
   type AntigravityOffers,
   antigravityAvailableModels,
 } from "../antigravity/antigravityModels";
+import { claudeModelsNeedingNewerClient } from "../claude/claudeModelCatalog";
 import { claudeAvailableModels } from "../claude/claudeModels";
 import type { AppPaths } from "../paths";
 import { AccountVault, type AccountVaultOptions } from "../pi/accountVault";
@@ -339,13 +340,21 @@ export function createAccountStore(
     if (settled !== "failed") {
       if (isPi(account.providerId))
         return { outcome: "checked", list: await checkedList(accountId, account.providerId) };
-      const clientVersion =
-        account.providerId === CLAUDE_PROVIDER_ID
-          ? ownLists.read(accountId)?.clientVersion
-          : undefined;
-      return clientVersion
-        ? { outcome: "checked", list: { client: "claude-code", clientVersion } }
-        : { outcome: "checked" };
+      const read = account.providerId === CLAUDE_PROVIDER_ID ? ownLists.read(accountId) : undefined;
+      const clientVersion = read?.clientVersion;
+      if (!clientVersion) return { outcome: "checked" };
+      const needsNewerClient = claudeModelsNeedingNewerClient(
+        read.models.map((model) => model.id),
+        clientVersion,
+      );
+      return {
+        outcome: "checked",
+        list: {
+          client: "claude-code",
+          clientVersion,
+          ...(needsNewerClient.length > 0 ? { needsNewerClient } : {}),
+        },
+      };
     }
     const why = ownLists.lastFailure(accountId);
     return {

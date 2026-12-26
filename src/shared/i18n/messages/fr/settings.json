@@ -2868,6 +2868,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "Vérifié à l’instant en tant que Claude Code {version}",
   "settingsSubscriptionsModelCheckFailed": "La vérification a échoué. Elle sera relancée automatiquement plus tard.",
   "settingsSubscriptionsModelCheckMissing": "Non vérifié : {provider} n’est pas installé sur cet ordinateur.",
+  "settingsSubscriptionsModelCheckNeedsNewer": "{model} nécessite Claude Code {needs} ou une version plus récente. Cet ordinateur a la version {have}.",
   "settingsSubscriptionsModelCheckNewNotInUse": "Nouveau : {model} – inutilisé tant que vous ne lui donnez pas de niveau.",
   "settingsSubscriptionsModelCheckNewUsedAt": "Nouveau : {model} – prend en charge {levels}.",
   "settingsSubscriptionsModelCheckNoNew": "Aucun nouveau modèle.",

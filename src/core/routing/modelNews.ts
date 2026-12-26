@@ -4,7 +4,10 @@
  * later successful read no longer serves. `provider` is the provider's
  * name as the captain reads it, `slots` the levels the model is used at.
  */
+import { type Said, said } from "@shared/i18n/said";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { ComputerSignIns } from "@shared/signIns";
+import { claudeModelsNeedingNewerClient } from "../claude/claudeModelCatalog";
 import type { Computer } from "../computers/computers";
 import type { ServedModels } from "../models/servedModels";
 import type { AccountVault } from "../pi/accountVault";
@@ -86,12 +89,28 @@ export type ModelNewsSources = {
   served: Pick<ServedModels, "reads" | "read">;
   /** What each computer that runs work last said of its sign-ins (`reportsOf`), read for departures alike. */
   computers?: readonly { deviceId: string; said: ComputerSignIns }[];
-  slots: Pick<ModelSlots, "departures" | "reconcile" | "labelOf">;
+  slots: Pick<ModelSlots, "departures" | "reconcile" | "labelOf" | "tellOnce">;
   /** The provider's name as the captain reads it. */
   providerName: (providerId: string) => string;
   /** One note on the feed. */
   note: (text: string) => void;
+  /**
+   * The home's own Claude Code too old to list a shipped model, said once per
+   * model and computer (`ModelSlots.tellOnce`), as one note on the feed in
+   * the catalog's words. The home has no computer to name but its own: its
+   * "this computer" becomes its name on another screen (`hereAs`).
+   */
+  olderClient?: { say: (line: Said) => void };
 };
+
+/** A shipped model this computer's Claude Code is too old to list: the feed's line for it. */
+function needsNewerClientLine(model: { name: string; needs: string }, have: string): Said {
+  return said("settingsSubscriptionsModelCheckNeedsNewer", {
+    model: model.name,
+    needs: model.needs,
+    have,
+  });
+}
 
 /**
  * Seeds never-seen offerings from the starter map and reports live-catalog
@@ -124,6 +143,25 @@ export function reconcileModelNews(sources: ModelNewsSources): void {
     const name = providerName(notice.providerId);
     const label = slots.labelOf({ provider: notice.providerId, id: notice.id }) ?? notice.id;
     note(modelGoneNote(name, label, notice.slots));
+  }
+  if (sources.olderClient) {
+    const { say } = sources.olderClient;
+    const found = vault
+      .availableModelsByAccount()
+      .filter((row) => row.providerId === CLAUDE_PROVIDER_ID)
+      .flatMap((row) => {
+        const read = served.read(row.accountId);
+        return read?.clientVersion
+          ? claudeModelsNeedingNewerClient(
+              read.models.map((model) => model.id),
+              read.clientVersion,
+            ).map((model) => ({ model, have: read.clientVersion as string }))
+          : [];
+      });
+    const fresh = new Set(slots.tellOnce(found.map(({ model }) => `${model.id}@home`)));
+    for (const { model, have } of found) {
+      if (fresh.delete(`${model.id}@home`)) say(needsNewerClientLine(model, have));
+    }
   }
   for (const notice of slots.reconcile()) {
     const name = providerName(notice.providerId);

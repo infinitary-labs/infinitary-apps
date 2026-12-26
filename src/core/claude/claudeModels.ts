@@ -13,18 +13,21 @@ import { CLAUDE_PROVIDER_ID } from "@shared/providers";
  * (Fable 5.1 replacing Fable 5 on Claude Code 2.1.278; Opus 5.5 replacing
  * Opus 5 on 2.1.280). It also names every Claude starter, since seeding
  * runs only over the models served: Opus 5.5 and Sonnet 5.5 stay here
- * beside Opus 5.6 and Sonnet 5.6 (Claude Code 2.1.356) while HELD_BACK keeps
- * them the high and medium starters. Earlier generations the client
+ * beside Opus 5.6 and Sonnet 5.6 (Claude Code 2.1.354) while HELD_BACK keeps
+ * them the high and medium starters. A row's `since` is the first Claude
+ * Code that lists it (Anthropic's changelog), so a read on an older one is
+ * told apart from a read that lacks the model (`claudeModelsNeedingNewerClient`).
+ * Earlier generations the client
  * re-lists are not named: they are reachable by name once the runtime read
  * has them, and never listed on their own.
  */
-export const CLAUDE_MODELS: ReadonlyArray<{ id: string; name: string }> = [
+export const CLAUDE_MODELS: ReadonlyArray<{ id: string; name: string; since?: string }> = [
   { id: "claude-fable-5-2", name: "Claude Fable 5.2" },
   // i18n-exempt: a model's own name
-  { id: "claude-opus-5-6", name: "Claude Opus 5.6" },
+  { id: "claude-opus-5-6", name: "Claude Opus 5.6", since: "2.1.354" },
   { id: "claude-opus-5-5", name: "Claude Opus 5.5" },
   // i18n-exempt: a model's own name
-  { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6" },
+  { id: "claude-sonnet-5-6", name: "Claude Sonnet 5.6", since: "2.1.354" },
   { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5" },
   { id: "claude-haiku-5-5", name: "Claude Haiku 5.5" },
 ];

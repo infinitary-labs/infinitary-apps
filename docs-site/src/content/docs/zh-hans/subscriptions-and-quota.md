@@ -188,6 +188,10 @@ Amazon Bedrock 和自定义 API 连接不会这样检查。
 对于 Codex 或 Grok 账户，该行还会显示 Infinitary 可运行的模型列表的日期。
 对于 Codex 账户，它会显示 Infinitary 询问时使用的 Codex 版本，列出你的账户提供但 Infinitary 暂时无法运行的模型，以及使用 ChatGPT 账户时始终无法运行的模型，例如 GPT-5.5。
 对于 Claude 账户，它会显示作答的 Claude Code 版本。
+如果这台电脑上的 Claude Code 比列出 Infinitary 自带模型的第一个版本更旧，这一行也会说明，例如“Claude Opus 5.6 需要 Claude Code 2.1.354 或更高版本。这台电脑的版本是 2.1.352。”，并提供 **更新 Claude Code**。
+按下它会在这台电脑上运行 Anthropic 自己的更新程序，不需要管理员权限，然后再次检查该账户。
+它会安装 Anthropic 的最新版本，此后 Claude Code 的更新都会沿用最新通道。
+你的动态每个模型只说一次。
 对于任何账户，它会列出模型面板上每个新模型及其所在位置，没有时则说明没有新模型。
 
 ## 船员速度 {#crew-speed}

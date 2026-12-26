@@ -402,6 +402,9 @@
 "accountsSavedResetUsedChecking" = "%1$@ の保存済みのリセットを使いました。Infinitary が利用枠を読み取り直しています。";
 "accountsSignInNoAnswer" = "%1$@ が 1 分以内に応答しなかったため、サインインは始まりませんでした。もう一度お試しください。";
 "accountsStopCommand" = "コマンドを停止";
+"accountsUpdateClaude" = "Claude Code を更新";
+"accountsUpdateFailed" = "Infinitary は更新を確認できませんでした。もう一度お試しください。";
+"accountsUpdating" = "更新中…";
 "accountsUseSavedResetsSignInFirst" = "Codex はまだ %1$@ にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。";
 "activityMadeAPicture" = "画像を作成";
 "activityMadePicture" = "画像を作成：%1$@";
@@ -8338,6 +8341,7 @@
 "settingsSubscriptionsModelCheckDoneClaude" = "たった今 Claude Code %1$@ として確認しました";
 "settingsSubscriptionsModelCheckFailed" = "確認に失敗しました。後で自動的にもう一度確認します。";
 "settingsSubscriptionsModelCheckMissing" = "確認できませんでした: このコンピュータに %1$@ がインストールされていません。";
+"settingsSubscriptionsModelCheckNeedsNewer" = "%2$@ には Claude Code %3$@ 以降が必要です。このコンピューターのバージョンは %1$@ です。";
 "settingsSubscriptionsModelCheckNewNotInUse" = "新規: %1$@ - レベルを割り当てるまで使われません。";
 "settingsSubscriptionsModelCheckNewUsedAt" = "新規: %2$@ - %1$@を担当します。";
 "settingsSubscriptionsModelCheckNoNew" = "新しいモデルはありません。";

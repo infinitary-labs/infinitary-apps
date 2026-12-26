@@ -415,6 +415,9 @@ public enum PhoneMessages {
     public static func `accountsSavedResetUsedChecking`(`account`: String) -> String { PhoneWords.format("accountsSavedResetUsedChecking", [`account`]) }
     public static func `accountsSignInNoAnswer`(`name`: String) -> String { PhoneWords.format("accountsSignInNoAnswer", [`name`]) }
     public static func `accountsStopCommand`() -> String { PhoneWords.format("accountsStopCommand", []) }
+    public static func `accountsUpdateClaude`() -> String { PhoneWords.format("accountsUpdateClaude", []) }
+    public static func `accountsUpdateFailed`() -> String { PhoneWords.format("accountsUpdateFailed", []) }
+    public static func `accountsUpdating`() -> String { PhoneWords.format("accountsUpdating", []) }
     public static func `accountsUseSavedResetsSignInFirst`(`account`: String) -> String { PhoneWords.format("accountsUseSavedResetsSignInFirst", [`account`]) }
     public static func `activityMadeAPicture`() -> String { PhoneWords.format("activityMadeAPicture", []) }
     public static func `activityMadePicture`(`path`: String) -> String { PhoneWords.format("activityMadePicture", [`path`]) }
@@ -8643,6 +8646,7 @@ public enum PhoneMessages {
     public static func `settingsSubscriptionsModelCheckDoneClaude`(`version`: String) -> String { PhoneWords.format("settingsSubscriptionsModelCheckDoneClaude", [`version`]) }
     public static func `settingsSubscriptionsModelCheckFailed`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckFailed", []) }
     public static func `settingsSubscriptionsModelCheckMissing`(`provider`: String) -> String { PhoneWords.format("settingsSubscriptionsModelCheckMissing", [`provider`]) }
+    public static func `settingsSubscriptionsModelCheckNeedsNewer`(`have`: String, `model`: String, `needs`: String) -> String { PhoneWords.format("settingsSubscriptionsModelCheckNeedsNewer", [`have`, `model`, `needs`]) }
     public static func `settingsSubscriptionsModelCheckNewNotInUse`(`model`: String) -> String { PhoneWords.format("settingsSubscriptionsModelCheckNewNotInUse", [`model`]) }
     public static func `settingsSubscriptionsModelCheckNewUsedAt`(`levels`: String, `model`: String) -> String { PhoneWords.format("settingsSubscriptionsModelCheckNewUsedAt", [`levels`, `model`]) }
     public static func `settingsSubscriptionsModelCheckNoNew`() -> String { PhoneWords.format("settingsSubscriptionsModelCheckNoNew", []) }
@@ -10530,6 +10534,9 @@ extension PhoneWords {
         "accountsSavedResetUsedChecking": ["account"],
         "accountsSignInNoAnswer": ["name"],
         "accountsStopCommand": [],
+        "accountsUpdateClaude": [],
+        "accountsUpdateFailed": [],
+        "accountsUpdating": [],
         "accountsUseSavedResetsSignInFirst": ["account"],
         "activityMadeAPicture": [],
         "activityMadePicture": ["path"],
@@ -18758,6 +18765,7 @@ extension PhoneWords {
         "settingsSubscriptionsModelCheckDoneClaude": ["version"],
         "settingsSubscriptionsModelCheckFailed": [],
         "settingsSubscriptionsModelCheckMissing": ["provider"],
+        "settingsSubscriptionsModelCheckNeedsNewer": ["have", "model", "needs"],
         "settingsSubscriptionsModelCheckNewNotInUse": ["model"],
         "settingsSubscriptionsModelCheckNewUsedAt": ["levels", "model"],
         "settingsSubscriptionsModelCheckNoNew": [],

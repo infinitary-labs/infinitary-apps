@@ -24,6 +24,11 @@ export type ModelCheckLine =
       outcome: ModelCheckOutcome | "refused";
       text: string;
       details?: readonly string[];
+      /**
+       * Where Update Claude Code stands on the line, present only when the
+       * read found the installed Claude Code too old to list a shipped model.
+       */
+      update?: "offer" | "running" | "failed";
     };
 
 /**
@@ -65,14 +70,17 @@ export function checkLineText(outcome: ModelCheckOutcome, providerName: string):
 
 /**
  * What a checked read found, one line each: the main line names the Codex or
- * Claude Code version the list was asked as; then each model the Models
- * board marks new and where it sits, or that none is; then the catalog's
- * date, any model the account offers that Infinitary cannot run yet, and
- * any it offers that never runs with a ChatGPT account.
+ * Claude Code version the list was asked as; then each shipped Claude model
+ * the installed Claude Code is too old to list, with the version it needs
+ * (and the row then offers Update Claude Code); each model the Models board
+ * marks new and where it sits, or that none is; then the catalog's date, any
+ * model the account offers that Infinitary cannot run yet, and any it offers
+ * that never runs with a ChatGPT account.
  */
 export function checkedLines(list: ModelCheckList | undefined): {
   text: string;
   details?: string[];
+  update?: "offer";
 } {
   // An answer naming a version and no program is an older home's, which named Codex alone.
   const text = !list?.clientVersion
@@ -80,7 +88,15 @@ export function checkedLines(list: ModelCheckList | undefined): {
     : list.client === "claude-code"
       ? m.settingsSubscriptionsModelCheckDoneClaude({ version: list.clientVersion })
       : m.settingsSubscriptionsModelCheckDoneAsked({ version: list.clientVersion });
+  const needsNewer = list?.client === "claude-code" ? (list.needsNewerClient ?? []) : [];
   const details = [
+    ...needsNewer.map((model) =>
+      m.settingsSubscriptionsModelCheckNeedsNewer({
+        model: model.name ?? model.id,
+        needs: model.needs,
+        have: list?.clientVersion ?? "",
+      }),
+    ),
     ...(list?.newModels === undefined
       ? []
       : list.newModels.length === 0
@@ -115,7 +131,11 @@ export function checkedLines(list: ModelCheckList | undefined): {
         ]
       : []),
   ];
-  return details.length > 0 ? { text, details } : { text };
+  return {
+    text,
+    ...(details.length > 0 ? { details } : {}),
+    ...(needsNewer.length > 0 ? { update: "offer" as const } : {}),
+  };
 }
 
 /**
@@ -155,8 +175,36 @@ export async function checkModels(account: Pick<AccountView, "id" | "providerId"
           : m.settingsSubscriptionsModelCheckFailed(),
     };
   }
-  setLine(accountId, done);
+  showFor(accountId, done);
+}
+
+/** Tells the row's line, then takes it away after `CHECK_LINE_SHOWN_MS` unless the line has moved on. */
+function showFor(accountId: string, line: ModelCheckLine): void {
+  setLine(accountId, line);
   setTimeout(() => {
-    if (useModelChecks.getState().lines[accountId] === done) setLine(accountId, undefined);
+    if (useModelChecks.getState().lines[accountId] === line) setLine(accountId, undefined);
   }, CHECK_LINE_SHOWN_MS);
+}
+
+/**
+ * Update Claude Code from a check's line: runs the Install Claude Code
+ * setup on this computer, which updates a Claude Code too old for a shipped
+ * model, then reads the account's list again so the line tells what the
+ * update changed. The line stays while the update runs, however long, and a
+ * second press while it runs starts nothing more. Never rejects.
+ */
+export async function updateClaudeCode(
+  account: Pick<AccountView, "id" | "providerId">,
+): Promise<void> {
+  const line = useModelChecks.getState().lines[account.id];
+  if (line?.state !== "done" || (line.update !== "offer" && line.update !== "failed")) return;
+  setLine(account.id, { ...line, update: "running" });
+  let updated = false;
+  try {
+    updated = await window.infinitary.auth.installClient("claude");
+  } catch {
+    updated = false;
+  }
+  if (updated) await checkModels(account);
+  else showFor(account.id, { ...line, update: "failed" });
 }

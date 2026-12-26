@@ -450,5 +450,8 @@
   "accountsSavedResetUsedChecking": "Se usó un restablecimiento guardado de {account}. Infinitary vuelve a consultar su asignación.",
   "accountsSignInNoAnswer": "{name} no respondió en un minuto, así que su inicio de sesión no llegó a empezar. Vuelve a intentarlo.",
   "accountsStopCommand": "Detener el comando",
+  "accountsUpdateClaude": "Actualizar Claude Code",
+  "accountsUpdateFailed": "Infinitary no pudo confirmar la actualización. Inténtalo de nuevo.",
+  "accountsUpdating": "Actualizando…",
   "accountsUseSavedResetsSignInFirst": "Codex todavía no inició sesión en {account}, así que «Usar restablecimientos guardados por sí solo» sigue desactivado. Actívalo en la fila de la cuenta en Ajustes para iniciar sesión en Codex."
 }

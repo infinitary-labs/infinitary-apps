@@ -2928,6 +2928,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "Проверено только что как Claude Code {version}",
   "settingsSubscriptionsModelCheckFailed": "Проверка не удалась. Позже она повторится сама.",
   "settingsSubscriptionsModelCheckMissing": "Не проверено: провайдер {provider} не установлен на этом компьютере.",
+  "settingsSubscriptionsModelCheckNeedsNewer": "Для {model} нужен Claude Code {needs} или новее. На этом компьютере установлена версия {have}.",
   "settingsSubscriptionsModelCheckNewNotInUse": "Новая: {model} — не используется, пока вы не дадите ей уровень.",
   "settingsSubscriptionsModelCheckNewUsedAt": "Новая: {model} — берёт {levels}.",
   "settingsSubscriptionsModelCheckNoNew": "Новых моделей нет.",

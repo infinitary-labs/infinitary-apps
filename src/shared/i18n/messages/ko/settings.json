@@ -2742,6 +2742,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "방금 Claude Code {version}(으)로 확인함",
   "settingsSubscriptionsModelCheckFailed": "확인에 실패했습니다. 나중에 자동으로 다시 확인합니다.",
   "settingsSubscriptionsModelCheckMissing": "확인하지 못함: 이 컴퓨터에 {provider}이(가) 설치되어 있지 않습니다.",
+  "settingsSubscriptionsModelCheckNeedsNewer": "{model}에는 Claude Code {needs} 이상이 필요합니다. 이 컴퓨터의 버전은 {have}입니다.",
   "settingsSubscriptionsModelCheckNewNotInUse": "새 모델: {model} - 수준을 정해 주기 전까지는 사용되지 않아요.",
   "settingsSubscriptionsModelCheckNewUsedAt": "새 모델: {model} - {levels}을 담당합니다.",
   "settingsSubscriptionsModelCheckNoNew": "새 모델이 없습니다.",

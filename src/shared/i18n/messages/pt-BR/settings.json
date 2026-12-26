@@ -2868,6 +2868,7 @@
   "settingsSubscriptionsModelCheckDoneClaude": "Verificado agora mesmo como Claude Code {version}",
   "settingsSubscriptionsModelCheckFailed": "A verificação falhou. Ela será repetida sozinha mais tarde.",
   "settingsSubscriptionsModelCheckMissing": "Não verificado: {provider} não está instalado neste computador.",
+  "settingsSubscriptionsModelCheckNeedsNewer": "{model} precisa do Claude Code {needs} ou mais recente. Este computador tem a versão {have}.",
   "settingsSubscriptionsModelCheckNewNotInUse": "Novo: {model} - não é usado até você dar um nível a ele.",
   "settingsSubscriptionsModelCheckNewUsedAt": "Novo: {model} - executa {levels}.",
   "settingsSubscriptionsModelCheckNoNew": "Nenhum modelo novo.",

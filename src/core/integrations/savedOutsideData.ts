@@ -276,17 +276,18 @@ export class SavedOutsideData {
     await overflow;
   }
 
-  /** Puts in line, once for each computer, the tasks whose saved outputs no pass ever read. */
+  /** Puts in line, once for each computer, the tasks and left copies whose saved outputs no pass ever read. */
   private oweOutputs(): void {
     const { outputs, reads } = this.options;
     const owed = outputs?.computers().filter((computer) => !reads.outputsWereRead(computer));
     if (!outputs || !owed?.length) return;
     const tasks = outputs.tasks();
+    const left = [...this.left.values()];
     for (const computer of owed)
-      reads.readOutputs(
-        computer,
-        tasks.filter((task) => (task.deviceId ?? "") === computer).map((task) => task.id),
-      );
+      reads.readOutputs(computer, [
+        ...tasks.filter((task) => (task.deviceId ?? "") === computer).map((task) => task.id),
+        ...left.filter((copy) => copy.from === computer).map((copy) => copy.key),
+      ]);
   }
 
   /** A panel's store that could not be cleaned is said, and the conversations still go. */

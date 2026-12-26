@@ -21,4 +21,5 @@ The end of a command is dated by when it ended, in the file and in memory alike,
 An event whose write failed is written later as it was asked, so the answer is then `waiting` too.
 `src/core/helper/outboxWriter.bounded.test.ts` runs every order of a few steps over the real writer, a failed write among them.
 
-A computer without `outside-words-in-outputs` replaces a conversation's own files alone, and its home asks once more about each task there that may still hold such outputs once the computer lists it.
+A computer without `outside-words-in-outputs` replaces a conversation's own files alone.
+Once a computer lists the change, its home asks once more about each task there that may still hold such outputs, and about each copy of its folder a task left there.

@@ -495,6 +495,7 @@ A text the captain pasted (`pasted-text-*`) is their own message, handed on by i
 A file a crewmate made, in its working copy or anywhere in its temporary folder, is never read.
 A pass before this one settled conversations without reading their outputs,
 so the first sweep, or a delete before it, visits once more each task that may still hold some,
+and each copy of its folder a task left on another computer,
 once for this computer and once for each computer that runs work,
 when it first lists `outside-words-in-outputs` (`OutsideReads.readOutputs`).
 

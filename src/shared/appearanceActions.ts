@@ -4,6 +4,7 @@ import * as m from "./i18n/messages.generated";
 import { said, saidPart } from "./i18n/said";
 import { choosableLanguages } from "./i18n/start";
 import type { KeyReminders } from "./keyReminders";
+import { NEW_CARD_CHIMES, newCardChimeOf } from "./newCardChimes";
 import {
   type Appearance,
   type CrewLabels,
@@ -181,6 +182,41 @@ export const appearanceLines = {
     toRequest: (v, current) => [{ ...(current as Appearance), ambientPlaysWhenAway: !v.pause }],
     readValue: (current) => ({ pause: (current as Appearance).ambientPlaysWhenAway !== true }),
     done: (v) => `ambient music ${v.pause ? "pauses" : "plays"} while you're away`,
+  },
+  "new-card-sound": {
+    fields: ["newCardSound", "newCardChime"],
+    sets: (v) => [
+      ...(v.on === undefined ? [] : ["newCardSound"]),
+      ...(v.chime === undefined ? [] : ["newCardChime"]),
+    ],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z
+      .strictObject({
+        on: z.boolean().optional(),
+        chime: z.enum(NEW_CARD_CHIMES).optional(),
+      })
+      .refine((v) => v.on !== undefined || v.chime !== undefined, {
+        // i18n-exempt: served to the first mate, a model, never shown
+        message: "Name on, chime or both.",
+      }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Sound for new cards, when asked: with on true the window plays a short chime each time a card it never held before arrives, one chime for cards arriving together and a second of quiet after each (off is the default); chime picks it: glass (Glass fifth, the default), bell (Small bell), marimba, drop (Soft drop) or dingdong (Ding-dong). It changes only this computer's window, never any card.",
+    toRequest: (v, current) => [
+      {
+        ...(current as Appearance),
+        ...(v.on === undefined ? {} : { newCardSound: v.on }),
+        ...(v.chime === undefined ? {} : { newCardChime: v.chime }),
+      },
+    ],
+    readValue: (current) => ({
+      on: (current as Appearance).newCardSound === true,
+      chime: newCardChimeOf((current as Appearance).newCardChime),
+    }),
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `sound for new cards ${v.on ? "on" : "off"}, chime ${v.chime}`,
   },
   "card-size": {
     // Keep cards maximized turned on or off forgets the last maximize (cardsMaximized).

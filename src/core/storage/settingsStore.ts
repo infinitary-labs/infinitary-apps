@@ -61,6 +61,7 @@ import {
   savedServedStartersSchema,
   servedBaselinesSchema,
 } from "@shared/modelSlots";
+import { DEFAULT_NEW_CARD_CHIME } from "@shared/newCardChimes";
 import { type OfferDecline, offerDeclinesSchema } from "@shared/offerAnswers";
 import { ownColorThemesSchema } from "@shared/ownColorThemes";
 import type { OwnList, OwnListChange } from "@shared/ownList";
@@ -80,6 +81,7 @@ import {
   type Layout,
   languageChoiceSchema,
   layoutSchema,
+  newCardChimeSchema,
   type PersonalPanels,
   panelArrangementSchema,
   panelProjectsSchema,
@@ -212,6 +214,8 @@ const ambientMusicRowSchema = z.strictObject({ on: z.boolean(), volume: ambientV
 
 /** The `ambient-style` row: which style the ambient music plays (docs/ambient-music.md). */
 const ambientStyleRowSchema = z.strictObject({ style: ambientStyleSchema });
+/** The `new-card-sound` row: the new-card chime's switch and which chime (docs/new-card-sound.md). */
+const newCardSoundRowSchema = z.strictObject({ on: z.boolean(), chime: newCardChimeSchema });
 /** The `ambient-own-styles` row: the person's own styles (docs/ambient-music.md, "Your own styles"). */
 const ambientOwnRowSchema = z.strictObject({ styles: ownStylesSchema });
 /**
@@ -713,6 +717,7 @@ export class SettingsStore {
     const opened = usageWrappedOpenedRowSchema.safeParse(this.get("usage-wrapped-opened"));
     const ambient = ambientMusicRowSchema.safeParse(this.get("ambient-music"));
     const style = ambientStyleRowSchema.safeParse(this.get("ambient-style"));
+    const chime = newCardSoundRowSchema.safeParse(this.get("new-card-sound"));
     const own = ambientOwnRowSchema.safeParse(this.get("ambient-own-styles"));
     const color = colorThemeRowSchema.safeParse(this.get("color-theme"));
     const ownThemes = ownColorThemesRowSchema.safeParse(this.get("own-color-themes"));
@@ -739,6 +744,7 @@ export class SettingsStore {
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
         : {}),
       ...(style.success ? { ambientStyle: style.data.style } : {}),
+      ...(chime.success ? { newCardSound: chime.data.on, newCardChime: chime.data.chime } : {}),
       ...(wrapped.success ? { usageWrapped: wrapped.data.choices } : {}),
       ...(opened.success ? { usageWrappedOpened: opened.data.on } : {}),
       ...(own.success && own.data.styles.length > 0 ? { ambientOwnStyles: own.data.styles } : {}),
@@ -766,7 +772,9 @@ export class SettingsStore {
    * style goes to `ambient-style` the same way. Keep playing while away is
    * `ambient-away-plays`, kept only while on, and grouping the crew by
    * project or not at all is `crew-grouping`, kept only while chosen; an
-   * older build reads anything but project there as by computer. Crew labels showing
+   * older build reads anything but project there as by computer. The new-card
+   * chime's switch and chime go to `new-card-sound`, kept only while the switch
+   * is on or another chime is picked. Crew labels showing
    * a task's key or short title are `crew-labels`, kept only while chosen,
    * and the look keeps `showCrewModelNames` false for Off and true for every
    * other choice, which an older build reads (`crewLabelsOf`), as the list view is
@@ -804,6 +812,8 @@ export class SettingsStore {
       ambientVolume,
       ambientStyle,
       ambientOwnStyles: _ownStyles,
+      newCardSound,
+      newCardChime,
       colorTheme,
       ownColorThemes: _ownThemes,
       crewGrouping,
@@ -836,6 +846,12 @@ export class SettingsStore {
     if (usageWrappedOpened !== undefined)
       this.set("usage-wrapped-opened", { on: usageWrappedOpened });
     this.remove("ambient-paused");
+    if (newCardSound || (newCardChime !== undefined && newCardChime !== DEFAULT_NEW_CARD_CHIME))
+      this.set("new-card-sound", {
+        on: newCardSound ?? false,
+        chime: newCardChime ?? DEFAULT_NEW_CARD_CHIME,
+      });
+    else this.remove("new-card-sound");
     if (ambientPlaysWhenAway) this.set("ambient-away-plays", true);
     else this.remove("ambient-away-plays");
     if (crewGrouping === "project" || crewGrouping === "none")

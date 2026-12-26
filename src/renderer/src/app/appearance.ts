@@ -1,6 +1,7 @@
 import type { SavedOwnStyle } from "@shared/ambientOwn";
 import { themeOf } from "@shared/colorThemes";
 import type { FontChoices, FontSlot } from "@shared/fonts";
+import { DEFAULT_NEW_CARD_CHIME } from "@shared/newCardChimes";
 import type { SavedOwnTheme } from "@shared/ownColorThemes";
 import type { OwnListRemoval } from "@shared/ownList";
 import {
@@ -87,6 +88,13 @@ export type AppearanceSlice = {
   ambientStyle: string;
   /** The person's own styles, which the first mate writes (docs/ambient-music.md, "Your own styles"). */
   ambientOwnStyles: SavedOwnStyle[];
+  /** Whether a new card plays a chime in this window (docs/new-card-sound.md). */
+  newCardSound: boolean;
+  /**
+   * The chime it plays, as saved: a name this build lacks stays saved and
+   * plays the default (`newCardChimeOf`).
+   */
+  newCardChime: string;
   /** How Settings → Usage shows every amount, remembered by the core (docs/usage.md). */
   usageUnit: UsageUnit;
   /** The Wrapped view's last options as saved, or null before any (docs/usage.md, "Wrapped"). */
@@ -124,6 +132,8 @@ export type AppearanceSlice = {
   setPrivateDetailsShown: (shown: boolean) => void;
   setAmbientMusic: (on: boolean) => void;
   setAmbientPlaysWhenAway: (plays: boolean) => void;
+  setNewCardSound: (on: boolean) => void;
+  setNewCardChime: (chime: string) => void;
   setAmbientVolume: (volume: number) => void;
   setAmbientStyle: (style: string) => void;
   /** Removes one of the person's own styles; the default plays if it was playing. */
@@ -159,6 +169,8 @@ function lookOf(s: ShellState, appearance: Appearance): Partial<ShellState> {
     ambientVolume: appearance.ambientVolume ?? DEFAULT_AMBIENT_VOLUME,
     ambientStyle: appearance.ambientStyle ?? DEFAULT_AMBIENT_STYLE,
     ambientOwnStyles: appearance.ambientOwnStyles ?? NO_OWN_STYLES,
+    newCardSound: appearance.newCardSound ?? false,
+    newCardChime: appearance.newCardChime ?? DEFAULT_NEW_CARD_CHIME,
     usageUnit: appearance.usageUnit ?? DEFAULT_USAGE_UNIT,
     usageWrapped: appearance.usageWrapped ?? null,
     usageWrappedOpened: appearance.usageWrappedOpened ?? null,
@@ -285,6 +297,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
         ambientVolume: s.ambientVolume,
         ambientStyle: s.ambientStyle,
         ambientOwnStyles: s.ambientOwnStyles,
+        newCardSound: s.newCardSound,
+        newCardChime: s.newCardChime,
         usageUnit: s.usageUnit,
         ...(s.usageWrapped ? { usageWrapped: s.usageWrapped } : {}),
         ...(s.usageWrappedOpened ? { usageWrappedOpened: s.usageWrappedOpened } : {}),
@@ -316,6 +330,8 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     ambientVolume: DEFAULT_AMBIENT_VOLUME,
     ambientStyle: DEFAULT_AMBIENT_STYLE,
     ambientOwnStyles: NO_OWN_STYLES,
+    newCardSound: false,
+    newCardChime: DEFAULT_NEW_CARD_CHIME,
     usageUnit: DEFAULT_USAGE_UNIT,
     usageWrapped: null,
     usageWrappedOpened: null,
@@ -401,6 +417,14 @@ export function appearanceSlice(set: ShellSet, get: ShellGet): AppearanceSlice {
     setAmbientPlaysWhenAway: (ambientPlaysWhenAway) => {
       set({ ambientPlaysWhenAway });
       saveAppearance("ambientPlaysWhenAway", { ambientPlaysWhenAway });
+    },
+    setNewCardSound: (newCardSound) => {
+      set({ newCardSound });
+      saveAppearance("newCardSound", { newCardSound });
+    },
+    setNewCardChime: (newCardChime) => {
+      set({ newCardChime });
+      saveAppearance("newCardChime", { newCardChime });
     },
     setAmbientVolume: (ambientVolume) => {
       set({ ambientVolume });

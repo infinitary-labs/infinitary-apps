@@ -1636,6 +1636,7 @@ declare module "@infinitary/contracts" {
     | "live-voice-style"
     | "model-pins"
     | "models-check"
+    | "new-card-sound"
     | "notifications"
     | "panel"
     | "panel-collapse"

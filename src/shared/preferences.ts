@@ -99,6 +99,15 @@ export const ambientVolumeSchema = z.number().int().min(0).max(100);
 export const DEFAULT_AMBIENT_VOLUME = 40;
 export { AMBIENT_STYLES, type AmbientStyle, DEFAULT_AMBIENT_STYLE };
 /**
+ * A saved chime: any short name, so a chime a newer build saved still reads
+ * here, where it plays as the default (`newCardChimeOf`).
+ */
+export const newCardChimeSchema = z
+  .string()
+  .min(1)
+  .max(40)
+  .regex(/^[a-z0-9-]+$/);
+/**
  * A saved style: any short name, so a style a newer build saved still reads
  * here, where it plays as the default (`ambientStyleOf`).
  */
@@ -275,6 +284,18 @@ export const appearanceSchema = z.strictObject({
    * row of their own, so an older build never meets them.
    */
   ambientOwnStyles: ownStylesSchema.optional(),
+  /**
+   * Whether this window plays a chime when a new card arrives
+   * (docs/new-card-sound.md); missing means off, as on a fresh install. The
+   * core keeps it and `newCardChime` in a row of their own, so an older build
+   * never meets them.
+   */
+  newCardSound: z.boolean().optional(),
+  /**
+   * Which chime a new card plays (`NEW_CARD_CHIMES`); missing, or one this
+   * build lacks, means Glass fifth (`newCardChimeOf`).
+   */
+  newCardChime: newCardChimeSchema.optional(),
   /** How Settings → Usage shows every amount (docs/usage.md); missing means tokens. */
   usageUnit: usageUnitSchema.optional(),
   /**

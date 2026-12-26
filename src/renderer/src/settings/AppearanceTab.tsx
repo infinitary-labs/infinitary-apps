@@ -5,6 +5,7 @@ import { ownLanguageName, SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { loadLanguage } from "@shared/i18n/load";
 import * as m from "@shared/i18n/messages.generated";
 import { choosableLanguages, FOLLOWS_COMPUTER } from "@shared/i18n/start";
+import { NEW_CARD_CHIMES, type NewCardChime, newCardChimeOf } from "@shared/newCardChimes";
 import { ambientStyleIn, UI_SIZES, type UiSize } from "@shared/preferences";
 import { useEffect, useRef, useState } from "react";
 import { usePresence } from "../ambient/presence";
@@ -14,6 +15,7 @@ import { useCrewGroupingShown } from "../app/crewGroupingShown";
 import { useCommandKeys } from "../app/keyHints";
 import { notePickerChange, takePickerFocus, windowDefaultLanguage } from "../app/language";
 import { useShellStore } from "../app/store";
+import { previewChime } from "../cards/newCardSound";
 import { CREW_NAMES_UP_TO } from "../character/crew/orbitalPlanes";
 import { Button, GroupedPills, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
@@ -355,10 +357,26 @@ export function AppearanceTab() {
   );
 }
 
+/** Each new-card chime's name and line, in the picker's order. */
+const CHIME_WORDS: Record<NewCardChime, { name: () => string; description: () => string }> = {
+  glass: { name: m.settingsSoundChimeGlass, description: m.settingsSoundChimeGlassDescription },
+  bell: { name: m.settingsSoundChimeBell, description: m.settingsSoundChimeBellDescription },
+  marimba: {
+    name: m.settingsSoundChimeMarimba,
+    description: m.settingsSoundChimeMarimbaDescription,
+  },
+  drop: { name: m.settingsSoundChimeDrop, description: m.settingsSoundChimeDropDescription },
+  dingdong: {
+    name: m.settingsSoundChimeDingdong,
+    description: m.settingsSoundChimeDingdongDescription,
+  },
+};
+
 /**
  * The Sound group (docs/ambient-music.md): the ambient music's switch, its
  * style and its volume, kept for this window like the rest of its look.
- * The person's own styles are listed under Yours.
+ * The person's own styles are listed under Yours. The new-card chime's
+ * switch and picker close it (docs/new-card-sound.md).
  */
 function SoundRows() {
   const ambientMusic = useShellStore((s) => s.ambientMusic);
@@ -378,6 +396,11 @@ function SoundRows() {
   const setPlaysWhenAway = useShellStore((s) => s.setAmbientPlaysWhenAway);
   // Offered only where this computer can tell nobody is at it.
   const watched = usePresence((s) => s.watched);
+  const newCardSound = useShellStore((s) => s.newCardSound);
+  const setNewCardSound = useShellStore((s) => s.setNewCardSound);
+  // A chime a newer Infinitary saved shows, and plays, as the default.
+  const chime = newCardChimeOf(useShellStore((s) => s.newCardChime));
+  const setNewCardChime = useShellStore((s) => s.setNewCardChime);
   const appearanceError = useShellStore((s) => s.appearanceError);
   const errorFor = (choice: AppearanceChoice) =>
     appearanceError?.choice === choice ? appearanceError.message : null;
@@ -508,6 +531,43 @@ function SoundRows() {
             }
           />
         )}
+        <SettingRow
+          id="new-card-sound"
+          error={errorFor("newCardSound")}
+          title={m.settingsSoundNewCard()}
+          description={m.settingsSoundNewCardDescription()}
+          control={
+            <Switch
+              checked={newCardSound}
+              aria-label={m.settingsSoundNewCard()}
+              onChange={setNewCardSound}
+            />
+          }
+        />
+        <SettingRow
+          id="new-card-chime"
+          error={errorFor("newCardChime")}
+          title={m.settingsSoundChime()}
+          description={CHIME_WORDS[chime].description()}
+          control={
+            <select
+              aria-label={m.settingsSoundChime()}
+              value={chime}
+              onChange={(event) => {
+                // A pick plays once, so the captain hears what they chose.
+                setNewCardChime(event.target.value);
+                previewChime(event.target.value);
+              }}
+              style={{ ...FIRSTMATE_SELECT_STYLE, fontFamily: "var(--font-ui)" }}
+            >
+              {NEW_CARD_CHIMES.map((id) => (
+                <option key={id} value={id}>
+                  {CHIME_WORDS[id].name()}
+                </option>
+              ))}
+            </select>
+          }
+        />
       </div>
     </div>
   );

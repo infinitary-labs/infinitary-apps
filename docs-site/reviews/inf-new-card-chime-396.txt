@@ -1,0 +1,11 @@
+reviewed ar/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed de/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed es/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed fr/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed ja/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed ko/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed pt-br/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed ru/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed vi/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed zh-hans/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00
+reviewed zh-hant/settings.md #sound read=02a0b4b9ba388186 lines=bfc6ee8a,8f6cf49c,13c2126a,0156cd00

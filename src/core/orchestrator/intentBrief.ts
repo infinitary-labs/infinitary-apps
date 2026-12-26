@@ -895,9 +895,13 @@ export function renderLeftQuestions(
     const labels = choices.map((choice) => `"${choice}"`).join(", ");
     // i18n-exempt: served to the retry's crewmate in its brief, stays English
     const saved = ` Its card is saved whole in ${cardFile}; open it to read what it asked.`;
+    // i18n-exempt: served to the retry's crewmate in its brief, stays English
+    const named = `- "${title}" (choices: ${labels}).${cardFile ? saved : ""}`;
+    // i18n-exempt: served to the retry's crewmate in its brief, stays English
+    const inline = card ? ["  Its card:", card] : [];
     return [
-      `- "${title}" (choices: ${labels}).${cardFile ? saved : ""}`,
-      ...(card ? ["  Its card:", card] : []),
+      named,
+      ...inline,
       ...[...(pictures ?? []), ...(recordings ?? [])].map(
         // i18n-exempt: served to the retry's crewmate in its brief, stays English
         (file) => `  - A file in that card: ${file}`,

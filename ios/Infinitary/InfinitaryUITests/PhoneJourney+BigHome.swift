@@ -61,14 +61,11 @@ extension PhoneJourney {
         for _ in 0..<12 where !(asideRow.exists && asideRow.isHittable) { app.swipeDown() }
         XCTAssertTrue(asideRow.isHittable, app.debugDescription)
         // The long body is drawn well after its title, and until then a reading of the card at rest reads that drawing
-        // instead. The card's buttons take a press once the body is drawn.
+        // instead. Its buttons stand at the end of the body, off the screen, so the card's own drawn marker says when.
         func longBodyDrawn() async throws {
             let began = Date()
-            let buttons = app.buttons.matching(identifier: "card-action-start")
-            // The cards beside the shown one carry the same buttons off screen.
-            let drawn = try await readPhoneUntil(
-                120, read: { buttons.allElementsBoundByIndex.contains { $0.isHittable && $0.isEnabled } }, until: { $0 })
-            XCTAssertTrue(drawn, "The long card's body was never drawn\n\(app.debugDescription)")
+            let drawn = app.descendants(matching: .any).matching(identifier: "frame-drawn").firstMatch
+            XCTAssertTrue(drawn.waitForPresence(timeout: 120), "The long card's body was never drawn\n\(app.debugDescription)")
             _ = try await home("big-home-reading", body: "the long card was drawn \(Int(Date().timeIntervalSince(began) * 1000)) ms after its title")
         }
         try await timeOpening(
@@ -86,6 +83,9 @@ extension PhoneJourney {
             XCTAssertGreaterThanOrEqual(used["updates"] as? Int ?? 0, 20, "The updates arrived while \(screen) was read")
             resting.append((screen, percent))
         }
+        // WebKit goes on painting a long body after it reports it drawn. This window lets that end and records it.
+        let settling = try await home("big-home-processors", body: "{\"simulator\":\"\(simulator)\",\"seconds\":20}")
+        _ = try await home("big-home-reading", body: "a card before the updates: \(settling)")
         _ = try await home("big-home-updates")
         try await readAtRest("a card")
         tab("Tasks")

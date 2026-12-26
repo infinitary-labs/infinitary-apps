@@ -117,18 +117,24 @@ class BigHomeJourney : TalkJourney() {
         picture("big-home-card")
 
         val resting = mutableListOf<Pair<String, Double>>()
-        fun rest(screen: String) {
+        fun used(screen: String): Pair<Double, Int> {
             val before = processorMillis()
             val started = SystemClock.uptimeMillis()
             // The home answers once the window is over.
             val updates = home("big-home-window", body = "{\"seconds\":$REST_SECONDS}").getInt("updates")
             val used = processorMillis().entries.sumOf { (pid, millis) -> millis - (before[pid] ?: 0) }
             val percent = used * 100.0 / (SystemClock.uptimeMillis() - started)
-            home("big-home-reading", body = "updates on $screen: $percent% of one core, $updates updates")
+            home("big-home-reading", body = "$screen: $percent% of one core, $updates updates")
+            return percent to updates
+        }
+        fun rest(screen: String) {
+            val (percent, updates) = used("updates on $screen")
             // A reading with no updates arriving would pass an app that redraws everything on each one.
             requireThat(updates >= 20, "The updates arrived while $screen was read: $updates")
             resting += screen to percent
         }
+        // The long body can go on painting after it reports drawn. This window lets that end and records it.
+        used("a card before the updates")
         home("big-home-updates")
         rest("a card")
         tab("tasks")

@@ -6503,6 +6503,46 @@
       <string>%1$ld ждут в других проектах</string>
     </dict>
   </dict>
+  <key>shellQuietMarkerShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Показать %1$ld карточку, ждущую в тихом режиме</string>
+      <key>few</key>
+      <string>Показать %1$ld карточки, ждущие в тихом режиме</string>
+      <key>many</key>
+      <string>Показать %1$ld карточек, ждущих в тихом режиме</string>
+      <key>other</key>
+      <string>Показать %1$ld карточки, ждущие в тихом режиме</string>
+    </dict>
+  </dict>
+  <key>shellQuietMarkerWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Тихо · %1$ld ждёт</string>
+      <key>few</key>
+      <string>Тихо · %1$ld ждут</string>
+      <key>many</key>
+      <string>Тихо · %1$ld ждут</string>
+      <key>other</key>
+      <string>Тихо · %1$ld ждут</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

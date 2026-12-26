@@ -11,6 +11,7 @@ import { FirstMateLine } from "../devices/FirstMateSwitcher";
 import { CoveredCall } from "./CoveredCall";
 import { useCommandKeys } from "./keyHints";
 import { type BarRoom, ProjectFocusControl } from "./ProjectFocusControl";
+import { QuietMarker } from "./QuietMarker";
 import { ReducedMotionIndicator } from "./ReducedMotionIndicator";
 import type { ShellView } from "./store";
 import { UpdateIndicator } from "./UpdateIndicator";
@@ -280,6 +281,8 @@ export function TopBar({ view, onSettings, onBack, backButtonRef }: TopBarProps)
         {/* In December, Wrapped's door, first in the group (docs/usage.md, "The December door"). */}
         <WrappedDoor style={noDrag} hidden={view === "settings"} />
         <UpdateIndicator />
+        {/* Quiet mode and the cards waiting in their tasks (docs/quiet-mode.md). */}
+        {view !== "settings" && <QuietMarker />}
         {view !== "settings" && <ReducedMotionIndicator />}
         {/* The call, while this view covers its row in the message box (docs/live-voice.md, "The look"). */}
         <CoveredCall style={noDrag} covered={view === "settings"} />

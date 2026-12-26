@@ -218,6 +218,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | put off by you (sub-line under Working) | pospuesto por ti | |
 | queued | en cola | |
 | Quick answer (a card's mark) | Respuesta rápida | The chip on a quick answer's card. |
+| quiet mode | modo silencioso | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says Silencio alone. |
 | quota, rate limit (never said) | asignación de tu plan | |
 | rail | barra | The column of panels at a window's side; "barras" in command search words. |
 | reading (of an allowance) | lectura | From "leer": "leyendo…", "sin lectura de la asignación". |

@@ -1373,6 +1373,10 @@
 "commandCardsPreviousTab" = "Předchozí záložka";
 "commandCardsPreviousTabWords" = "úkol, záložka";
 "commandCardsQuestionWords" = "rozhodnutí, vybrat, možnost, odpověď, skočit";
+"commandCardsQuiet" = "Zapnout nebo vypnout tichý režim";
+"commandCardsQuietShow" = "Zobrazit karty čekající v tichém režimu";
+"commandCardsQuietShowWords" = "ticho, čekající, přivolat, zobrazit, karty, počet";
+"commandCardsQuietWords" = "ticho, nerušit, soustředění, zadržet, vyskakovat, rušit, karty, čekající";
 "commandCardsReviewModel" = "Vybrat model pro kontrolu této karty";
 "commandCardsReviewModelWords" = "model, kritika, kontrola, pečlivě, vybrat, úroveň, nabídka";
 "commandCardsSelectWords" = "Vybrat slova v kartě";
@@ -5399,6 +5403,7 @@
 "refuseNoCallIsOn" = "Neprobíhá žádný hovor";
 "refuseNoCardIsShown" = "Není zobrazena žádná karta";
 "refuseNoCardIsShownOrPutAside" = "Žádná karta není zobrazena ani dána stranou";
+"refuseNoCardIsWaitingInQuietMode" = "V tichém režimu nečeká žádná karta";
 "refuseNoCardThreadIsReadAboveIts" = "Žádné vlákno karty není posunuté nad svou nejnovější zprávu";
 "refuseNoCardsAreOpen" = "Nejsou otevřené žádné karty";
 "refuseNoMessageToRevert" = "Není co vzít zpět: zpráva je starší než minuta, nebo už byla vzata zpět";
@@ -5410,6 +5415,7 @@
 "refuseNoUpdateIsSavingWorkNow" = "Žádná aktualizace teď neukládá práci";
 "refuseNothingIsBeingFound" = "V této kartě se nic nehledá";
 "refuseOnlyOneFirstMate" = "Je tu jen jeden první důstojník";
+"refuseQuietModeIsOff" = "Tichý režim je vypnutý";
 "refuseRunbooksFolderOn" = "Vaše složka s postupy je na počítači %1$@";
 "refuseSecretsIsNotInThisBuild" = "Tajné údaje v tomto sestavení nejsou";
 "refuseSecretsTab" = "Tajné údaje";
@@ -5910,6 +5916,8 @@
 "settingsAppearanceKeepMaximized" = "Ponechat karty maximalizované";
 "settingsAppearanceKeepMaximizedDescription" = "Když maximalizujete kartu, zůstane každá karta maximalizovaná, dokud některou neobnovíte.";
 "settingsAppearanceOwnLook" = "Nastaveno jen pro %2$@. %1$@ má vlastní nastavení.";
+"settingsAppearanceQuietMode" = "Tichý režim";
+"settingsAppearanceQuietModeDescription" = "Nové karty čekají ve svých úkolech, místo aby se objevily samy. Horní lišta je počítá; klikněte na ni a uvidíte je.";
 "settingsAppearanceSideBySide" = "Zobrazení vedle sebe v širokých oknech";
 "settingsAppearanceSideBySideDescription" = "V širokém okně se seznam, karta a konverzace zobrazují ve sloupcích.";
 "settingsAppearanceSize" = "Velikost";
@@ -7594,6 +7602,7 @@
 "settingsPlaceWordsNotifications" = "upozornění, oznámení, výstrahy, bannery";
 "settingsPlaceWordsPrivateDetails" = "soukromí, e-mail, IP adresa, klíč, sdílení obrazovky, streamování, nahrávání, skrýt";
 "settingsPlaceWordsPurge" = "smazat, vymazat, uklidit, místo na disku";
+"settingsPlaceWordsQuietMode" = "nerušit, soustředění, vyskakovat, rušit, karty, čekající";
 "settingsPlaceWordsReset" = "začít znovu, vymazat, tovární nastavení";
 "settingsPlaceWordsSize" = "zoom, přiblížení, měřítko, velikost textu, větší, menší";
 "settingsPlaceWordsSound" = "zvuk, audio, hudba";
@@ -9048,6 +9057,7 @@
 "shellCardSearchHeld" = "Jiný projekt";
 "shellCardSearchLabel" = "Hledat otevřené karty";
 "shellCardSearchNew" = "Nové";
+"shellCardSearchQuiet" = "Tichý režim";
 "shellCardSearchShown" = "Zobrazené";
 "shellCardSearchUpdateHere" = "Pro změny aktualizujte aplikaci Infinitary na tomto počítači";
 "shellCardSearchUpdateThere" = "Pro změny aktualizujte aplikaci Infinitary na počítači %1$@";
@@ -9157,6 +9167,7 @@
 "shellPromptVoice" = "pište, nebo pro mluvení stiskněte či podržte pravý %1$@";
 "shellPromptVoiceShort" = "pro mluvení stiskněte či podržte pravý %1$@";
 "shellPromptVoiceShortest" = "podržte pravý %1$@ a mluvte";
+"shellQuietMarker" = "Ticho";
 "shellReducedMotionChangeLinux" = "Chcete-li to změnit, znovu zapněte animace v nastavení přístupnosti vašeho pracovního prostředí.";
 "shellReducedMotionChangeMac" = "Chcete-li to změnit, otevřete Nastavení systému › Zpřístupnění › Pohyb › Omezit pohyb.";
 "shellReducedMotionChangeMacDisplay" = "Chcete-li to změnit, otevřete Nastavení systému › Zpřístupnění › Monitor › Omezit pohyb.";

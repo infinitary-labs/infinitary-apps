@@ -1373,6 +1373,10 @@
 "commandCardsPreviousTab" = "Onglet précédent";
 "commandCardsPreviousTabWords" = "tâche, onglet";
 "commandCardsQuestionWords" = "décision, choisir, option, réponse, sauter";
+"commandCardsQuiet" = "Activer ou désactiver le mode silencieux";
+"commandCardsQuietShow" = "Afficher les cartes en attente en mode silencieux";
+"commandCardsQuietShowWords" = "silence, en attente, ramener, afficher, cartes, nombre";
+"commandCardsQuietWords" = "silence, ne pas déranger, concentration, retenir, surgir, interrompre, cartes, en attente";
 "commandCardsReviewModel" = "Choisir un modèle pour la relecture de cette carte";
 "commandCardsReviewModelWords" = "modèle, critiquer, relire, attentivement, choisir, niveau, menu";
 "commandCardsSelectWords" = "Sélectionner des mots dans la carte";
@@ -5399,6 +5403,7 @@
 "refuseNoCallIsOn" = "Aucun appel n’est en cours";
 "refuseNoCardIsShown" = "Aucune carte n’est affichée";
 "refuseNoCardIsShownOrPutAside" = "Aucune carte n’est affichée ni mise de côté";
+"refuseNoCardIsWaitingInQuietMode" = "Aucune carte n’attend en mode silencieux";
 "refuseNoCardThreadIsReadAboveIts" = "Aucun fil de carte n’est lu au-dessus de son dernier message";
 "refuseNoCardsAreOpen" = "Aucune carte ouverte";
 "refuseNoMessageToRevert" = "Aucun message à annuler : il date de plus d’une minute ou a déjà été annulé";
@@ -5410,6 +5415,7 @@
 "refuseNoUpdateIsSavingWorkNow" = "Aucune mise à jour n’enregistre de travail en ce moment";
 "refuseNothingIsBeingFound" = "Aucune recherche n’est en cours dans cette carte";
 "refuseOnlyOneFirstMate" = "Un seul second est gardé ici";
+"refuseQuietModeIsOff" = "Le mode silencieux est désactivé";
 "refuseRunbooksFolderOn" = "Votre dossier de procédures est sur %1$@";
 "refuseSecretsIsNotInThisBuild" = "Secrets n’est pas inclus dans cette version";
 "refuseSecretsTab" = "Secrets";
@@ -5910,6 +5916,8 @@
 "settingsAppearanceKeepMaximized" = "Garder les cartes agrandies";
 "settingsAppearanceKeepMaximizedDescription" = "Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.";
 "settingsAppearanceOwnLook" = "Réglé sur %2$@ seulement. %1$@ garde le sien.";
+"settingsAppearanceQuietMode" = "Mode silencieux";
+"settingsAppearanceQuietModeDescription" = "Les nouvelles cartes attendent dans leurs tâches au lieu d’apparaître d’elles-mêmes. La barre du haut les compte ; appuyez dessus pour les voir.";
 "settingsAppearanceSideBySide" = "Afficher les vues côte à côte dans les fenêtres larges";
 "settingsAppearanceSideBySideDescription" = "Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.";
 "settingsAppearanceSize" = "Taille";
@@ -7594,6 +7602,7 @@
 "settingsPlaceWordsNotifications" = "notifications, alertes, bannières";
 "settingsPlaceWordsPrivateDetails" = "confidentialité, e-mail, adresse IP, clé, partage d’écran, streaming, enregistrement, masquer";
 "settingsPlaceWordsPurge" = "supprimer, effacer, nettoyer, espace disque";
+"settingsPlaceWordsQuietMode" = "ne pas déranger, concentration, surgir, interrompre, cartes, en attente";
 "settingsPlaceWordsReset" = "recommencer, effacer, usine";
 "settingsPlaceWordsSize" = "zoom, échelle, taille du texte, plus grand, plus petit";
 "settingsPlaceWordsSound" = "son, audio, musique";
@@ -9048,6 +9057,7 @@
 "shellCardSearchHeld" = "Autre projet";
 "shellCardSearchLabel" = "Rechercher les cartes ouvertes";
 "shellCardSearchNew" = "Nouvelle";
+"shellCardSearchQuiet" = "Mode silencieux";
 "shellCardSearchShown" = "Affichée";
 "shellCardSearchUpdateHere" = "Mettez à jour Infinitary sur cet ordinateur pour apporter des modifications";
 "shellCardSearchUpdateThere" = "Mettez à jour Infinitary sur %1$@ pour apporter des modifications";
@@ -9157,6 +9167,7 @@
 "shellPromptVoice" = "tapez, ou appuyez/maintenez %1$@ droite pour parler";
 "shellPromptVoiceShort" = "appuyez/maintenez %1$@ droite pour parler";
 "shellPromptVoiceShortest" = "%1$@ droite pour parler";
+"shellQuietMarker" = "Silence";
 "shellReducedMotionChangeLinux" = "Pour modifier ce réglage, réactivez les animations dans les réglages d’accessibilité de votre bureau.";
 "shellReducedMotionChangeMac" = "Pour modifier ce réglage, ouvrez Réglages Système › Accessibilité › Mouvements › Réduire les animations.";
 "shellReducedMotionChangeMacDisplay" = "Pour modifier ce réglage, ouvrez Réglages Système › Accessibilité › Affichage › Réduire les animations.";

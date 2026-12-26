@@ -21,6 +21,7 @@ import {
   crewGroupingValue,
   crewLabelsValue,
   crewModelNamesValue,
+  quietModeValue,
   sideBySideValue,
   sizeValue,
   washValue,
@@ -148,6 +149,20 @@ export const appearanceLines = {
     toRequest: (v, current) => [{ ...(current as Appearance), sideBySideViews: v.on }],
     readValue: sideBySideValue,
     done: (v) => `side-by-side views ${v.on ? "on" : "off"}`,
+  },
+  "quiet-mode": {
+    fields: ["quietMode"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ on: z.boolean() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Quiet mode, when asked: on keeps every new card waiting in its task instead of coming onto the stage by itself, and the top bar counts the waiting cards; off (the default) lets cards come as usual. Showing a card (show-card) still brings it forward while quiet mode stays on.",
+    toRequest: (v, current) => [{ ...(current as Appearance), quietMode: v.on }],
+    readValue: quietModeValue,
+    // i18n-exempt: a catalog action's Activity line without doneSaid stays English (docs/i18n.md, "Saved facts")
+    done: (v) => `quiet mode ${v.on ? "on" : "off"}`,
   },
   "crew-grouping": {
     fields: ["crewGrouping"],

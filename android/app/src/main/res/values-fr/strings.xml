@@ -1791,6 +1791,10 @@
     <string name="commandCardsPreviousTab">Onglet précédent</string>
     <string name="commandCardsPreviousTabWords">tâche, onglet</string>
     <string name="commandCardsQuestionWords">décision, choisir, option, réponse, sauter</string>
+    <string name="commandCardsQuiet">Activer ou désactiver le mode silencieux</string>
+    <string name="commandCardsQuietShow">Afficher les cartes en attente en mode silencieux</string>
+    <string name="commandCardsQuietShowWords">silence, en attente, ramener, afficher, cartes, nombre</string>
+    <string name="commandCardsQuietWords">silence, ne pas déranger, concentration, retenir, surgir, interrompre, cartes, en attente</string>
     <string name="commandCardsReviewModel">Choisir un modèle pour la relecture de cette carte</string>
     <string name="commandCardsReviewModelWords">modèle, critiquer, relire, attentivement, choisir, niveau, menu</string>
     <string name="commandCardsSelectWords">Sélectionner des mots dans la carte</string>
@@ -6532,6 +6536,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">Aucune carte n’est affichée</string>
     <string name="refuseNoCardIsShownOrPutAside">Aucune carte n’est affichée ni mise de côté</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">Aucune carte n’attend en mode silencieux</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Aucun fil de carte n’est lu au-dessus de son dernier message</string>
     <string name="refuseNoCardsAreOpen">Aucune carte ouverte</string>
     <string name="refuseNoMessageToRevert">Aucun message à annuler : il date de plus d’une minute ou a déjà été annulé</string>
@@ -6543,6 +6548,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">Aucune mise à jour n’enregistre de travail en ce moment</string>
     <string name="refuseNothingIsBeingFound">Aucune recherche n’est en cours dans cette carte</string>
     <string name="refuseOnlyOneFirstMate">Un seul second est gardé ici</string>
+    <string name="refuseQuietModeIsOff">Le mode silencieux est désactivé</string>
     <string name="refuseRunbooksFolderOn">Votre dossier de procédures est sur %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Secrets n’est pas inclus dans cette version</string>
     <string name="refuseSecretsTab">Secrets</string>
@@ -7128,6 +7134,8 @@
     <string name="settingsAppearanceKeepMaximized">Garder les cartes agrandies</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Après avoir agrandi une carte, toutes les cartes restent agrandies jusqu’à ce que vous en restauriez une.</string>
     <string name="settingsAppearanceOwnLook">Réglé sur %2$s seulement. %1$s garde le sien.</string>
+    <string name="settingsAppearanceQuietMode">Mode silencieux</string>
+    <string name="settingsAppearanceQuietModeDescription">Les nouvelles cartes attendent dans leurs tâches au lieu d’apparaître d’elles-mêmes. La barre du haut les compte ; appuyez dessus pour les voir.</string>
     <string name="settingsAppearanceSideBySide">Afficher les vues côte à côte dans les fenêtres larges</string>
     <string name="settingsAppearanceSideBySideDescription">Dans une fenêtre large, la liste, la carte et la conversation s’affichent en colonnes.</string>
     <string name="settingsAppearanceSize">Taille</string>
@@ -9017,6 +9025,7 @@
     <string name="settingsPlaceWordsNotifications">notifications, alertes, bannières</string>
     <string name="settingsPlaceWordsPrivateDetails">confidentialité, e-mail, adresse IP, clé, partage d’écran, streaming, enregistrement, masquer</string>
     <string name="settingsPlaceWordsPurge">supprimer, effacer, nettoyer, espace disque</string>
+    <string name="settingsPlaceWordsQuietMode">ne pas déranger, concentration, surgir, interrompre, cartes, en attente</string>
     <string name="settingsPlaceWordsReset">recommencer, effacer, usine</string>
     <string name="settingsPlaceWordsSize">zoom, échelle, taille du texte, plus grand, plus petit</string>
     <string name="settingsPlaceWordsSound">son, audio, musique</string>
@@ -10661,6 +10670,7 @@
     <string name="shellCardSearchHeld">Autre projet</string>
     <string name="shellCardSearchLabel">Rechercher les cartes ouvertes</string>
     <string name="shellCardSearchNew">Nouvelle</string>
+    <string name="shellCardSearchQuiet">Mode silencieux</string>
     <string name="shellCardSearchShown">Affichée</string>
     <string name="shellCardSearchUpdateHere">Mettez à jour Infinitary sur cet ordinateur pour apporter des modifications</string>
     <string name="shellCardSearchUpdateThere">Mettez à jour Infinitary sur %1$s pour apporter des modifications</string>
@@ -10785,6 +10795,17 @@
     <string name="shellPromptVoice">tapez, ou appuyez/maintenez %1$s droite pour parler</string>
     <string name="shellPromptVoiceShort">appuyez/maintenez %1$s droite pour parler</string>
     <string name="shellPromptVoiceShortest">%1$s droite pour parler</string>
+    <string name="shellQuietMarker">Silence</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="one">Afficher la carte en attente en mode silencieux</item>
+        <item quantity="many">Afficher les %1$s de cartes en attente en mode silencieux</item>
+        <item quantity="other">Afficher les %1$s cartes en attente en mode silencieux</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="one">Silence · %1$s en attente</item>
+        <item quantity="many">Silence · %1$s en attente</item>
+        <item quantity="other">Silence · %1$s en attente</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">Pour modifier ce réglage, réactivez les animations dans les réglages d’accessibilité de votre bureau.</string>
     <string name="shellReducedMotionChangeMac">Pour modifier ce réglage, ouvrez Réglages Système › Accessibilité › Mouvements › Réduire les animations.</string>
     <string name="shellReducedMotionChangeMacDisplay">Pour modifier ce réglage, ouvrez Réglages Système › Accessibilité › Affichage › Réduire les animations.</string>

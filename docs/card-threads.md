@@ -140,6 +140,10 @@ A click resolves against the version on the stage.
 
 What reads it: the renderer shows a card only when it is on the stage (`visibleCards`) and has no door of its own - a thread message never brings a card forward, and an ordinary card's return is an arrival: onto the stage when nothing else is shown, else without displacing the shown card, unread, with the notice pulse; a replied-under card is also an arrival when its `awaiting` clears, unread unless it is the shown card.
 A newly visible marked card instead becomes the shown card, already read, at its author's close-out, unless the captain is typing in the shown card: then it arrives as an ordinary card does (`typingInShownCard`; `docs/card-authoring.md`, "Declared continuity").
+An arrival that would come to the front while the captain types in a text field of the window,
+the main message box included,
+waits off the stage until they stop,
+and with quiet mode on no arrival comes onto the stage at all (`docs/quiet-mode.md`).
 The core's push moves the stack: `reconcileStack` sees the shown card leave - a close, withdrawal or task closure - and `departureIndex` picks what comes up: the first unread card in stack order, else the card after where the shown card was, else the one before it (INF-3155), passing over any that left at the same time.
 A withdrawal of a card the captain had seen moves nothing: the card stays in its place, marked ended, its thread carrying an app line with Close card, until the captain closes it (`docs/card-authoring.md`, "A card its author ended while the captain had seen it").
 A reply never moves the stack.

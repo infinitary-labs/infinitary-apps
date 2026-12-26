@@ -57645,6 +57645,146 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `decision, pick, option, answer, jump`;
   }
+  function commandCardsQuiet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تشغيل الوضع الهادئ أو إيقافه`;
+      case "cs":
+        return `Zapnout nebo vypnout tichý režim`;
+      case "de":
+        return `Ruhemodus ein- oder ausschalten`;
+      case "es":
+        return `Activar o desactivar el modo silencioso`;
+      case "fr":
+        return `Activer ou désactiver le mode silencieux`;
+      case "ja":
+        return `クワイエットモードのオン/オフを切り替える`;
+      case "ko":
+        return `조용 모드 켜기 또는 끄기`;
+      case "pl":
+        return `Włącz lub wyłącz tryb cichy`;
+      case "pt-BR":
+        return `Ativar ou desativar o modo silencioso`;
+      case "ru":
+        return `Включить или выключить тихий режим`;
+      case "vi":
+        return `Bật hoặc tắt chế độ yên lặng`;
+      case "zh-Hans":
+        return `开启或关闭安静模式`;
+      case "zh-Hant":
+        return `開啟或關閉安靜模式`;
+      case "en-XA":
+        return `[Ţûŕñ ǫûîéţ ɱöðé öñ öŕ öƒƒ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn quiet mode on or off‬`;
+    }
+    return `Turn quiet mode on or off`;
+  }
+  function commandCardsQuietShow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عرض البطاقات المنتظرة في الوضع الهادئ`;
+      case "cs":
+        return `Zobrazit karty čekající v tichém režimu`;
+      case "de":
+        return `Im Ruhemodus wartende Karten anzeigen`;
+      case "es":
+        return `Mostrar las tarjetas en espera en modo silencioso`;
+      case "fr":
+        return `Afficher les cartes en attente en mode silencieux`;
+      case "ja":
+        return `クワイエットモードで待っているカードを表示`;
+      case "ko":
+        return `조용 모드에서 기다리는 카드 보기`;
+      case "pl":
+        return `Pokaż karty czekające w trybie cichym`;
+      case "pt-BR":
+        return `Mostrar os cartões aguardando no modo silencioso`;
+      case "ru":
+        return `Показать карточки, ждущие в тихом режиме`;
+      case "vi":
+        return `Hiện các thẻ đang chờ trong chế độ yên lặng`;
+      case "zh-Hans":
+        return `显示安静模式中等待的卡片`;
+      case "zh-Hant":
+        return `顯示安靜模式中等待的卡片`;
+      case "en-XA":
+        return `[Šĥöŵ çáŕðš ŵáîţîñĝ îñ ǫûîéţ ɱöðé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Show cards waiting in quiet mode‬`;
+    }
+    return `Show cards waiting in quiet mode`;
+  }
+  function commandCardsQuietShowWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هادئ, انتظار, إحضار, عرض, بطاقات, عدد`;
+      case "cs":
+        return `ticho, čekající, přivolat, zobrazit, karty, počet`;
+      case "de":
+        return `ruhe, wartend, holen, anzeigen, karten, anzahl`;
+      case "es":
+        return `silencio, en espera, traer, mostrar, tarjetas, número`;
+      case "fr":
+        return `silence, en attente, ramener, afficher, cartes, nombre`;
+      case "ja":
+        return `静か, 待機, 表示, カード, 枚数`;
+      case "ko":
+        return `조용, 대기, 가져오기, 보기, 카드, 개수`;
+      case "pl":
+        return `cisza, czekające, przywołaj, pokaż, karty, liczba`;
+      case "pt-BR":
+        return `silêncio, aguardando, trazer, mostrar, cartões, quantidade`;
+      case "ru":
+        return `тихо, ждут, вернуть, показать, карточки, число`;
+      case "vi":
+        return `yên lặng, đang chờ, đưa ra, hiện, thẻ, số lượng`;
+      case "zh-Hans":
+        return `安静, 等待, 拿回, 显示, 卡片, 数量`;
+      case "zh-Hant":
+        return `安靜, 等待, 拿回, 顯示, 卡片, 數量`;
+      case "en-XA":
+        return `[ǫûîéţ, ŵáîţîñĝ, ƀŕîñĝ, šĥöŵ, çáŕðš, çöûñţ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮quiet, waiting, bring, show, cards, count‬`;
+    }
+    return `quiet, waiting, bring, show, cards, count`;
+  }
+  function commandCardsQuietWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هادئ, عدم الإزعاج, تركيز, تأجيل, منبثقة, مقاطعة, بطاقات, انتظار`;
+      case "cs":
+        return `ticho, nerušit, soustředění, zadržet, vyskakovat, rušit, karty, čekající`;
+      case "de":
+        return `ruhe, nicht stören, fokus, zurückhalten, aufpoppen, unterbrechen, karten, wartend`;
+      case "es":
+        return `silencio, no molestar, concentración, retener, emergente, interrumpir, tarjetas, en espera`;
+      case "fr":
+        return `silence, ne pas déranger, concentration, retenir, surgir, interrompre, cartes, en attente`;
+      case "ja":
+        return `静か, 通知, 集中, 保留, ポップアップ, 割り込み, カード, 待機`;
+      case "ko":
+        return `조용, 방해 금지, 집중, 보류, 팝업, 방해, 카드, 대기`;
+      case "pl":
+        return `cisza, nie przeszkadzać, skupienie, wstrzymaj, wyskakujące, przerywać, karty, czekające`;
+      case "pt-BR":
+        return `silêncio, não perturbe, foco, segurar, aparecer, interromper, cartões, aguardando`;
+      case "ru":
+        return `тихо, не беспокоить, фокус, удержать, всплывать, прерывать, карточки, ждут`;
+      case "vi":
+        return `yên lặng, không làm phiền, tập trung, giữ lại, bật lên, gián đoạn, thẻ, đang chờ`;
+      case "zh-Hans":
+        return `安静, 勿扰, 专注, 暂缓, 弹出, 打扰, 卡片, 等待`;
+      case "zh-Hant":
+        return `安靜, 勿擾, 專注, 暫緩, 彈出, 打擾, 卡片, 等待`;
+      case "en-XA":
+        return `[ǫûîéţ, ðö ñöţ ðîšţûŕƀ, ƒöçûš, ĥöļð, þöþ ûþ, îñţéŕŕûþţ, çáŕðš, ŵáîţîñĝ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮quiet, do not disturb, focus, hold, pop up, interrupt, cards, waiting‬`;
+    }
+    return `quiet, do not disturb, focus, hold, pop up, interrupt, cards, waiting`;
+  }
   function commandCardsReviewModel() {
     switch (currentLanguage()) {
       case "ar":
@@ -170443,6 +170583,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `No card is shown or put aside`;
   }
+  function refuseNoCardIsWaitingInQuietMode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا توجد بطاقة منتظرة في الوضع الهادئ`;
+      case "cs":
+        return `V tichém režimu nečeká žádná karta`;
+      case "de":
+        return `Keine Karte wartet im Ruhemodus`;
+      case "es":
+        return `Ninguna tarjeta está en espera en modo silencioso`;
+      case "fr":
+        return `Aucune carte n’attend en mode silencieux`;
+      case "ja":
+        return `クワイエットモードで待っているカードはありません`;
+      case "ko":
+        return `조용 모드에서 기다리는 카드가 없어요`;
+      case "pl":
+        return `Żadna karta nie czeka w trybie cichym`;
+      case "pt-BR":
+        return `Nenhum cartão está aguardando no modo silencioso`;
+      case "ru":
+        return `В тихом режиме не ждёт ни одной карточки`;
+      case "vi":
+        return `Không có thẻ nào đang chờ trong chế độ yên lặng`;
+      case "zh-Hans":
+        return `安静模式中没有等待的卡片`;
+      case "zh-Hant":
+        return `安靜模式中沒有等待的卡片`;
+      case "en-XA":
+        return `[Ñö çáŕð îš ŵáîţîñĝ îñ ǫûîéţ ɱöðé ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No card is waiting in quiet mode‬`;
+    }
+    return `No card is waiting in quiet mode`;
+  }
   function refuseNoCardThreadIsReadAboveIts() {
     switch (currentLanguage()) {
       case "ar":
@@ -170827,6 +171002,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Only one first mate is kept here‬`;
     }
     return `Only one first mate is kept here`;
+  }
+  function refuseQuietModeIsOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الوضع الهادئ متوقف`;
+      case "cs":
+        return `Tichý režim je vypnutý`;
+      case "de":
+        return `Der Ruhemodus ist aus`;
+      case "es":
+        return `El modo silencioso está desactivado`;
+      case "fr":
+        return `Le mode silencieux est désactivé`;
+      case "ja":
+        return `クワイエットモードはオフです`;
+      case "ko":
+        return `조용 모드가 꺼져 있어요`;
+      case "pl":
+        return `Tryb cichy jest wyłączony`;
+      case "pt-BR":
+        return `O modo silencioso está desativado`;
+      case "ru":
+        return `Тихий режим выключен`;
+      case "vi":
+        return `Chế độ yên lặng đang tắt`;
+      case "zh-Hans":
+        return `安静模式已关闭`;
+      case "zh-Hant":
+        return `安靜模式已關閉`;
+      case "en-XA":
+        return `[Ǫûîéţ ɱöðé îš öƒƒ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Quiet mode is off‬`;
+    }
+    return `Quiet mode is off`;
   }
   function refuseRunbooksFolderOn(input2) {
     const computer = input2.computer;
@@ -190819,6 +191029,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Set on ‬${place}‮ only. ‬${computer}‮ keeps its own.‬`;
     }
     return `Set on ${place} only. ${computer} keeps its own.`;
+  }
+  function settingsAppearanceQuietMode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الوضع الهادئ`;
+      case "cs":
+        return `Tichý režim`;
+      case "de":
+        return `Ruhemodus`;
+      case "es":
+        return `Modo silencioso`;
+      case "fr":
+        return `Mode silencieux`;
+      case "ja":
+        return `クワイエットモード`;
+      case "ko":
+        return `조용 모드`;
+      case "pl":
+        return `Tryb cichy`;
+      case "pt-BR":
+        return `Modo silencioso`;
+      case "ru":
+        return `Тихий режим`;
+      case "vi":
+        return `Chế độ yên lặng`;
+      case "zh-Hans":
+        return `安静模式`;
+      case "zh-Hant":
+        return `安靜模式`;
+      case "en-XA":
+        return `[Ǫûîéţ ɱöðé ~~~~]`;
+      case "ar-XB":
+        return `‮Quiet mode‬`;
+    }
+    return `Quiet mode`;
+  }
+  function settingsAppearanceQuietModeDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنتظر البطاقات الجديدة في مهامها بدلًا من الظهور من تلقاء نفسها. يعدّها الشريط العلوي؛ اضغط عليه لرؤيتها.`;
+      case "cs":
+        return `Nové karty čekají ve svých úkolech, místo aby se objevily samy. Horní lišta je počítá; klikněte na ni a uvidíte je.`;
+      case "de":
+        return `Neue Karten warten in ihren Aufgaben, statt von selbst zu erscheinen. Die obere Leiste zählt sie; ein Klick darauf zeigt sie.`;
+      case "es":
+        return `Las tarjetas nuevas esperan en sus tareas en lugar de aparecer solas. La barra superior las cuenta; púlsala para verlas.`;
+      case "fr":
+        return `Les nouvelles cartes attendent dans leurs tâches au lieu d’apparaître d’elles-mêmes. La barre du haut les compte ; appuyez dessus pour les voir.`;
+      case "ja":
+        return `新しいカードは自動で表示されず、それぞれのタスクで待ちます。上部のバーに枚数が出るので、押すと表示されます。`;
+      case "ko":
+        return `새 카드가 저절로 나타나지 않고 각 작업에서 기다려요. 상단 막대에 개수가 표시되고, 누르면 볼 수 있어요.`;
+      case "pl":
+        return `Nowe karty czekają w swoich zadaniach, zamiast pojawiać się same. Górny pasek je liczy; kliknij go, aby je zobaczyć.`;
+      case "pt-BR":
+        return `Novos cartões esperam nas suas tarefas em vez de aparecerem sozinhos. A barra superior conta quantos são; clique nela para vê-los.`;
+      case "ru":
+        return `Новые карточки ждут в своих задачах, а не появляются сами. На верхней панели видно их число; нажмите на него, чтобы их увидеть.`;
+      case "vi":
+        return `Thẻ mới chờ trong tác vụ của chúng thay vì tự hiện lên. Thanh trên cùng đếm số thẻ; nhấn vào để xem.`;
+      case "zh-Hans":
+        return `新卡片会在各自的任务中等待，不会自行弹出。顶部栏会显示数量，点按即可查看。`;
+      case "zh-Hant":
+        return `新卡片會在各自的任務中等待，不會自行彈出。頂端列會顯示數量，點按即可查看。`;
+      case "en-XA":
+        return `[Ñéŵ çáŕðš ŵáîţ îñ ţĥéîŕ ţášķš îñšţéáð öƒ çöɱîñĝ ûþ öñ ţĥéîŕ öŵñ. Ţĥé ţöþ ƀáŕ çöûñţš ţĥéɱ; þŕéšš îţ ţö šéé ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New cards wait in their tasks instead of coming up on their own. The top bar counts them; press it to see them.‬`;
+    }
+    return `New cards wait in their tasks instead of coming up on their own. The top bar counts them; press it to see them.`;
   }
   function settingsAppearanceSideBySide() {
     switch (currentLanguage()) {
@@ -255859,6 +256139,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `delete, erase, clean up, disk space`;
   }
+  function settingsPlaceWordsQuietMode() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عدم الإزعاج, تركيز, منبثقة, مقاطعة, بطاقات, انتظار`;
+      case "cs":
+        return `nerušit, soustředění, vyskakovat, rušit, karty, čekající`;
+      case "de":
+        return `nicht stören, fokus, aufpoppen, unterbrechen, karten, wartend`;
+      case "es":
+        return `no molestar, concentración, emergente, interrumpir, tarjetas, en espera`;
+      case "fr":
+        return `ne pas déranger, concentration, surgir, interrompre, cartes, en attente`;
+      case "ja":
+        return `通知, 集中, ポップアップ, 割り込み, カード, 待機`;
+      case "ko":
+        return `방해 금지, 집중, 팝업, 방해, 카드, 대기`;
+      case "pl":
+        return `nie przeszkadzać, skupienie, wyskakujące, przerywać, karty, czekające`;
+      case "pt-BR":
+        return `não perturbe, foco, aparecer, interromper, cartões, aguardando`;
+      case "ru":
+        return `не беспокоить, фокус, всплывать, прерывать, карточки, ждут`;
+      case "vi":
+        return `không làm phiền, tập trung, bật lên, gián đoạn, thẻ, đang chờ`;
+      case "zh-Hans":
+        return `勿扰, 专注, 弹出, 打扰, 卡片, 等待`;
+      case "zh-Hant":
+        return `勿擾, 專注, 彈出, 打擾, 卡片, 等待`;
+      case "en-XA":
+        return `[ðö ñöţ ðîšţûŕƀ, ƒöçûš, þöþ ûþ, îñţéŕŕûþţ, çáŕðš, ŵáîţîñĝ ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮do not disturb, focus, pop up, interrupt, cards, waiting‬`;
+    }
+    return `do not disturb, focus, pop up, interrupt, cards, waiting`;
+  }
   function settingsPlaceWordsReset() {
     switch (currentLanguage()) {
       case "ar":
@@ -312228,6 +312543,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `New`;
   }
+  function shellCardSearchQuiet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الوضع الهادئ`;
+      case "cs":
+        return `Tichý režim`;
+      case "de":
+        return `Ruhemodus`;
+      case "es":
+        return `Modo silencioso`;
+      case "fr":
+        return `Mode silencieux`;
+      case "ja":
+        return `クワイエットモード`;
+      case "ko":
+        return `조용 모드`;
+      case "pl":
+        return `Tryb cichy`;
+      case "pt-BR":
+        return `Modo silencioso`;
+      case "ru":
+        return `Тихий режим`;
+      case "vi":
+        return `Chế độ yên lặng`;
+      case "zh-Hans":
+        return `安静模式`;
+      case "zh-Hant":
+        return `安靜模式`;
+      case "en-XA":
+        return `[Ǫûîéţ ɱöðé ~~~~]`;
+      case "ar-XB":
+        return `‮Quiet mode‬`;
+    }
+    return `Quiet mode`;
+  }
   function shellCardSearchShown() {
     switch (currentLanguage()) {
       case "ar":
@@ -316462,6 +316812,305 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮hold right ‬${key}‮ to talk‬`;
     }
     return `hold right ${key} to talk`;
+  }
+  function shellQuietMarker() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هادئ`;
+      case "cs":
+        return `Ticho`;
+      case "de":
+        return `Ruhe`;
+      case "es":
+        return `Silencio`;
+      case "fr":
+        return `Silence`;
+      case "ja":
+        return `クワイエット`;
+      case "ko":
+        return `조용`;
+      case "pl":
+        return `Cisza`;
+      case "pt-BR":
+        return `Silêncio`;
+      case "ru":
+        return `Тихо`;
+      case "vi":
+        return `Yên lặng`;
+      case "zh-Hans":
+        return `安静`;
+      case "zh-Hant":
+        return `安靜`;
+      case "en-XA":
+        return `[Ǫûîéţ ~~]`;
+      case "ar-XB":
+        return `‮Quiet‬`;
+    }
+    return `Quiet`;
+  }
+  function shellQuietMarkerShow(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `عرض البطاقات المنتظرة في الوضع الهادئ: ${count}`;
+          case "one":
+            return `عرض البطاقات المنتظرة في الوضع الهادئ: ${count}`;
+          case "two":
+            return `عرض البطاقات المنتظرة في الوضع الهادئ: ${count}`;
+          case "few":
+            return `عرض البطاقات المنتظرة في الوضع الهادئ: ${count}`;
+          case "many":
+            return `عرض البطاقات المنتظرة في الوضع الهادئ: ${count}`;
+          default:
+            return `عرض البطاقات المنتظرة في الوضع الهادئ: ${count}`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Zobrazit kartu čekající v tichém režimu`;
+          case "few":
+            return `Zobrazit ${count} karty čekající v tichém režimu`;
+          case "many":
+            return `Zobrazit ${count} karty čekající v tichém režimu`;
+          default:
+            return `Zobrazit ${count} karet čekajících v tichém režimu`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Die im Ruhemodus wartende Karte anzeigen`;
+          default:
+            return `Die ${count} im Ruhemodus wartenden Karten anzeigen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mostrar la tarjeta en espera en modo silencioso`;
+          case "many":
+            return `Mostrar los ${count} de tarjetas en espera en modo silencioso`;
+          default:
+            return `Mostrar las ${count} tarjetas en espera en modo silencioso`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Afficher la carte en attente en mode silencieux`;
+          case "many":
+            return `Afficher les ${count} de cartes en attente en mode silencieux`;
+          default:
+            return `Afficher les ${count} cartes en attente en mode silencieux`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `クワイエットモードで待っている${count}枚のカードを表示`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `조용 모드에서 기다리는 카드 ${count}장 보기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Pokaż kartę czekającą w trybie cichym`;
+          case "few":
+            return `Pokaż ${count} karty czekające w trybie cichym`;
+          case "many":
+            return `Pokaż ${count} kart czekających w trybie cichym`;
+          default:
+            return `Pokaż ${count} karty czekającej w trybie cichym`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mostrar o cartão aguardando no modo silencioso`;
+          case "many":
+            return `Mostrar os ${count} de cartões aguardando no modo silencioso`;
+          default:
+            return `Mostrar os ${count} cartões aguardando no modo silencioso`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Показать ${count} карточку, ждущую в тихом режиме`;
+          case "few":
+            return `Показать ${count} карточки, ждущие в тихом режиме`;
+          case "many":
+            return `Показать ${count} карточек, ждущих в тихом режиме`;
+          default:
+            return `Показать ${count} карточки, ждущие в тихом режиме`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Hiện ${count} thẻ đang chờ trong chế độ yên lặng`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `显示安静模式中等待的 ${count} 张卡片`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `顯示安靜模式中等待的 ${count} 張卡片`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Šĥöŵ ţĥé çáŕð ŵáîţîñĝ îñ ǫûîéţ ɱöðé ~~~~~~~~~~~~]`;
+          default:
+            return `[Šĥöŵ ţĥé ${count} çáŕðš ŵáîţîñĝ îñ ǫûîéţ ɱöðé ~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Show the card waiting in quiet mode‬`;
+          default:
+            return `‮Show the ‬${count}‮ cards waiting in quiet mode‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Show the card waiting in quiet mode`;
+      default:
+        return `Show the ${count} cards waiting in quiet mode`;
+    }
+  }
+  function shellQuietMarkerWaiting(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `هادئ · بالانتظار: ${count}`;
+          case "one":
+            return `هادئ · بالانتظار: ${count}`;
+          case "two":
+            return `هادئ · بالانتظار: ${count}`;
+          case "few":
+            return `هادئ · بالانتظار: ${count}`;
+          case "many":
+            return `هادئ · بالانتظار: ${count}`;
+          default:
+            return `هادئ · بالانتظار: ${count}`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ticho · ${count} čeká`;
+          case "few":
+            return `Ticho · ${count} čekají`;
+          case "many":
+            return `Ticho · ${count} čeká`;
+          default:
+            return `Ticho · ${count} čeká`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ruhe · ${count} wartet`;
+          default:
+            return `Ruhe · ${count} warten`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Silencio · ${count} en espera`;
+          case "many":
+            return `Silencio · ${count} en espera`;
+          default:
+            return `Silencio · ${count} en espera`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Silence · ${count} en attente`;
+          case "many":
+            return `Silence · ${count} en attente`;
+          default:
+            return `Silence · ${count} en attente`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `クワイエット · ${count}枚待機中`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `조용 · ${count}장 대기 중`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Cisza · ${count} czeka`;
+          case "few":
+            return `Cisza · ${count} czekają`;
+          case "many":
+            return `Cisza · ${count} czeka`;
+          default:
+            return `Cisza · ${count} czeka`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Silêncio · ${count} aguardando`;
+          case "many":
+            return `Silêncio · ${count} aguardando`;
+          default:
+            return `Silêncio · ${count} aguardando`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Тихо · ${count} ждёт`;
+          case "few":
+            return `Тихо · ${count} ждут`;
+          case "many":
+            return `Тихо · ${count} ждут`;
+          default:
+            return `Тихо · ${count} ждут`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Yên lặng · ${count} đang chờ`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `安静 · ${count} 张等待中`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `安靜 · ${count} 張等待中`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ǫûîéţ · ${count} ŵáîţîñĝ ~~~~~~]`;
+          default:
+            return `[Ǫûîéţ · ${count} ŵáîţîñĝ ~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Quiet · ‬${count}‮ waiting‬`;
+          default:
+            return `‮Quiet · ‬${count}‮ waiting‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Quiet · ${count} waiting`;
+      default:
+        return `Quiet · ${count} waiting`;
+    }
   }
   function shellReducedMotionChangeLinux() {
     switch (currentLanguage()) {
@@ -344806,6 +345455,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     commandCardsPreviousTab,
     commandCardsPreviousTabWords,
     commandCardsQuestionWords,
+    commandCardsQuiet,
+    commandCardsQuietShow,
+    commandCardsQuietShowWords,
+    commandCardsQuietWords,
     commandCardsReviewModel,
     commandCardsReviewModelWords,
     commandCardsSelectWords,
@@ -347742,6 +348395,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNoCardInThisProjectIsPutAside,
     refuseNoCardIsShown,
     refuseNoCardIsShownOrPutAside,
+    refuseNoCardIsWaitingInQuietMode,
     refuseNoCardThreadIsReadAboveIts,
     refuseNoCardsAreOpen,
     refuseNoMessageToRevert,
@@ -347753,6 +348407,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseNoUpdateIsSavingWorkNow,
     refuseNothingIsBeingFound,
     refuseOnlyOneFirstMate,
+    refuseQuietModeIsOff,
     refuseRunbooksFolderOn,
     refuseSecretsIsNotInThisBuild,
     refuseSecretsTab,
@@ -348270,6 +348925,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceKeepMaximized,
     settingsAppearanceKeepMaximizedDescription,
     settingsAppearanceOwnLook,
+    settingsAppearanceQuietMode,
+    settingsAppearanceQuietModeDescription,
     settingsAppearanceSideBySide,
     settingsAppearanceSideBySideDescription,
     settingsAppearanceSize,
@@ -349995,6 +350652,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsPlaceWordsNotifications,
     settingsPlaceWordsPrivateDetails,
     settingsPlaceWordsPurge,
+    settingsPlaceWordsQuietMode,
     settingsPlaceWordsReset,
     settingsPlaceWordsSize,
     settingsPlaceWordsSound,
@@ -351487,6 +352145,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellCardSearchHeld,
     shellCardSearchLabel,
     shellCardSearchNew,
+    shellCardSearchQuiet,
     shellCardSearchShown,
     shellCardSearchUpdateHere,
     shellCardSearchUpdateThere,
@@ -351599,6 +352258,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     shellPromptVoice,
     shellPromptVoiceShort,
     shellPromptVoiceShortest,
+    shellQuietMarker,
+    shellQuietMarkerShow,
+    shellQuietMarkerWaiting,
     shellReducedMotionChangeLinux,
     shellReducedMotionChangeMac,
     shellReducedMotionChangeMacDisplay,
@@ -353552,6 +354214,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "commandCardsPreviousTab": [],
     "commandCardsPreviousTabWords": [],
     "commandCardsQuestionWords": [],
+    "commandCardsQuiet": [],
+    "commandCardsQuietShow": [],
+    "commandCardsQuietShowWords": [],
+    "commandCardsQuietWords": [],
     "commandCardsReviewModel": [],
     "commandCardsReviewModelWords": [],
     "commandCardsSelectWords": [],
@@ -356488,6 +357154,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNoCardInThisProjectIsPutAside": ["count"],
     "refuseNoCardIsShown": [],
     "refuseNoCardIsShownOrPutAside": [],
+    "refuseNoCardIsWaitingInQuietMode": [],
     "refuseNoCardThreadIsReadAboveIts": [],
     "refuseNoCardsAreOpen": [],
     "refuseNoMessageToRevert": [],
@@ -356499,6 +357166,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseNoUpdateIsSavingWorkNow": [],
     "refuseNothingIsBeingFound": [],
     "refuseOnlyOneFirstMate": [],
+    "refuseQuietModeIsOff": [],
     "refuseRunbooksFolderOn": ["computer"],
     "refuseSecretsIsNotInThisBuild": [],
     "refuseSecretsTab": [],
@@ -357016,6 +357684,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceKeepMaximized": [],
     "settingsAppearanceKeepMaximizedDescription": [],
     "settingsAppearanceOwnLook": ["computer", "place"],
+    "settingsAppearanceQuietMode": [],
+    "settingsAppearanceQuietModeDescription": [],
     "settingsAppearanceSideBySide": [],
     "settingsAppearanceSideBySideDescription": [],
     "settingsAppearanceSize": [],
@@ -358741,6 +359411,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsPlaceWordsNotifications": [],
     "settingsPlaceWordsPrivateDetails": [],
     "settingsPlaceWordsPurge": [],
+    "settingsPlaceWordsQuietMode": [],
     "settingsPlaceWordsReset": [],
     "settingsPlaceWordsSize": [],
     "settingsPlaceWordsSound": [],
@@ -360233,6 +360904,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellCardSearchHeld": [],
     "shellCardSearchLabel": [],
     "shellCardSearchNew": [],
+    "shellCardSearchQuiet": [],
     "shellCardSearchShown": [],
     "shellCardSearchUpdateHere": [],
     "shellCardSearchUpdateThere": ["mac"],
@@ -360345,6 +361017,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "shellPromptVoice": ["key"],
     "shellPromptVoiceShort": ["key"],
     "shellPromptVoiceShortest": ["key"],
+    "shellQuietMarker": [],
+    "shellQuietMarkerShow": ["count"],
+    "shellQuietMarkerWaiting": ["count"],
     "shellReducedMotionChangeLinux": [],
     "shellReducedMotionChangeMac": [],
     "shellReducedMotionChangeMacDisplay": [],
@@ -369832,6 +370507,34 @@ ${FRAME_KEYBOARD_SCRIPT}
       risk: "view",
       keys: [{ key: "m", meta: true, alt: true, shift: true }]
     },
+    // Settings → Appearance's Quiet mode, and the top bar's quiet marker
+    // (docs/quiet-mode.md). No default keys.
+    "cards.quiet": {
+      get label() {
+        return commandCardsQuiet();
+      },
+      get searchWords() {
+        return searchWords(commandCardsQuietWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: []
+    },
+    "cards.quiet-show": {
+      get label() {
+        return commandCardsQuietShow();
+      },
+      get searchWords() {
+        return searchWords(commandCardsQuietShowWords());
+      },
+      scope: "window",
+      runs: "shell",
+      repeat: false,
+      risk: "view",
+      keys: []
+    },
     "cards.done": {
       get label() {
         return commandCardsDone();
@@ -371343,6 +372046,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "crew-labels": true,
     "crew-grouping": true,
     "side-by-side-views": true,
+    "quiet-mode": true,
     "card-view": true,
     "ambient-music": true,
     // Saves only: panelChange.ts refuses a panel's `remove`, since a panel never deletes.

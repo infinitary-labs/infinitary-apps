@@ -205,6 +205,24 @@ describe("SettingsStore preferences", () => {
     expect(new SettingsStore(db).getAppearance().privateDetailsShown).toBeUndefined();
   });
 
+  // Issue #1801: quiet mode is off until the person turns it on, and kept in its own
+  // row only while on, so an older build's strict read of the appearance row never meets it.
+  it("keeps quiet mode on only in its own row, and reads it off without one", () => {
+    const db = openInMemoryDatabase();
+    const settings = new SettingsStore(db);
+    const readRow = (key: string) =>
+      db.prepare("SELECT value FROM settings WHERE key = ?").get(key);
+    expect(settings.getAppearance().quietMode).toBeUndefined();
+    settings.setAppearance({ theme: "dark", quietMode: true });
+    expect(readRow("quiet-mode")).toBeDefined();
+    expect(String((readRow("appearance") as { value: string }).value)).not.toContain("quietMode");
+    settings.setAppearance({ theme: "light", washStrength: 30 });
+    expect(new SettingsStore(db).getAppearance().quietMode).toBe(true);
+    settings.setAppearance({ theme: "light", quietMode: false });
+    expect(readRow("quiet-mode")).toBeUndefined();
+    expect(new SettingsStore(db).getAppearance().quietMode).toBeUndefined();
+  });
+
   // #430's approved plan: Size gains 90% and 80%, kept in a row of their own
   // while the appearance row keeps 100, because an older build reads that row
   // strictly and would reset the whole look on a size it does not know.

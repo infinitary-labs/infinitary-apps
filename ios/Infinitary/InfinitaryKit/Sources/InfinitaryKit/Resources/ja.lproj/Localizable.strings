@@ -1373,6 +1373,10 @@
 "commandCardsPreviousTab" = "前のタブ";
 "commandCardsPreviousTabWords" = "タスク, タブ";
 "commandCardsQuestionWords" = "判断, 選択, 選択肢, 回答, ジャンプ";
+"commandCardsQuiet" = "クワイエットモードのオン/オフを切り替える";
+"commandCardsQuietShow" = "クワイエットモードで待っているカードを表示";
+"commandCardsQuietShowWords" = "静か, 待機, 表示, カード, 枚数";
+"commandCardsQuietWords" = "静か, 通知, 集中, 保留, ポップアップ, 割り込み, カード, 待機";
 "commandCardsReviewModel" = "このカードのレビューに使うモデルを選ぶ";
 "commandCardsReviewModelWords" = "モデル, 批評, レビュー, 慎重, 選ぶ, レベル, メニュー";
 "commandCardsSelectWords" = "カード内の言葉を選択";
@@ -5399,6 +5403,7 @@
 "refuseNoCallIsOn" = "通話中ではありません";
 "refuseNoCardIsShown" = "カードが表示されていません";
 "refuseNoCardIsShownOrPutAside" = "表示中のカードも脇に置いたカードもありません";
+"refuseNoCardIsWaitingInQuietMode" = "クワイエットモードで待っているカードはありません";
 "refuseNoCardThreadIsReadAboveIts" = "最新メッセージより上を読んでいるカードのスレッドはありません";
 "refuseNoCardsAreOpen" = "開いているカードはありません";
 "refuseNoMessageToRevert" = "取り消せるメッセージがありません。送信から 1 分を過ぎたか、すでに取り消しています";
@@ -5410,6 +5415,7 @@
 "refuseNoUpdateIsSavingWorkNow" = "作業を保存中のアップデートはありません";
 "refuseNothingIsBeingFound" = "このカードでは何も検索していません";
 "refuseOnlyOneFirstMate" = "ここにある一等航海士は1人だけです";
+"refuseQuietModeIsOff" = "クワイエットモードはオフです";
 "refuseRunbooksFolderOn" = "ランブックのフォルダは %1$@ にあります";
 "refuseSecretsIsNotInThisBuild" = "このビルドにはシークレットがありません";
 "refuseSecretsTab" = "シークレット";
@@ -5910,6 +5916,8 @@
 "settingsAppearanceKeepMaximized" = "カードを最大化したままにする";
 "settingsAppearanceKeepMaximizedDescription" = "カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。";
 "settingsAppearanceOwnLook" = "%2$@ だけの設定です。%1$@ は独自の設定を保ちます。";
+"settingsAppearanceQuietMode" = "クワイエットモード";
+"settingsAppearanceQuietModeDescription" = "新しいカードは自動で表示されず、それぞれのタスクで待ちます。上部のバーに枚数が出るので、押すと表示されます。";
 "settingsAppearanceSideBySide" = "広いウィンドウでビューを並べて表示";
 "settingsAppearanceSideBySideDescription" = "広いウィンドウでは、リスト、カード、会話が列として並びます。";
 "settingsAppearanceSize" = "サイズ";
@@ -7594,6 +7602,7 @@
 "settingsPlaceWordsNotifications" = "通知, アラート, バナー";
 "settingsPlaceWordsPrivateDetails" = "プライバシー, メール, IP アドレス, キー, 画面共有, 配信, 録画, 隠す";
 "settingsPlaceWordsPurge" = "削除, 消去, 片付け, ディスク容量";
+"settingsPlaceWordsQuietMode" = "通知, 集中, ポップアップ, 割り込み, カード, 待機";
 "settingsPlaceWordsReset" = "やり直す, 消去, 初期化";
 "settingsPlaceWordsSize" = "ズーム, 拡大縮小, 文字サイズ, 大きく, 小さく";
 "settingsPlaceWordsSound" = "サウンド, 音, 音楽";
@@ -9048,6 +9057,7 @@
 "shellCardSearchHeld" = "別のプロジェクト";
 "shellCardSearchLabel" = "開いているカードを検索";
 "shellCardSearchNew" = "新着";
+"shellCardSearchQuiet" = "クワイエットモード";
 "shellCardSearchShown" = "表示中";
 "shellCardSearchUpdateHere" = "変更するにはこのコンピューターの Infinitary を更新してください";
 "shellCardSearchUpdateThere" = "変更するには %1$@ の Infinitary を更新してください";
@@ -9157,6 +9167,7 @@
 "shellPromptVoice" = "入力するか、右 %1$@ を押す/長押しして話す";
 "shellPromptVoiceShort" = "右 %1$@ を押す/長押しして話す";
 "shellPromptVoiceShortest" = "右 %1$@ を長押しして話す";
+"shellQuietMarker" = "クワイエット";
 "shellReducedMotionChangeLinux" = "変更するには、デスクトップのアクセシビリティ設定でアニメーションをオンに戻してください。";
 "shellReducedMotionChangeMac" = "変更するには、システム設定 › アクセシビリティ › 視差効果 › 視差効果を減らす を開いてください。";
 "shellReducedMotionChangeMacDisplay" = "変更するには、システム設定 › アクセシビリティ › ディスプレイ › 視差効果を減らす を開いてください。";

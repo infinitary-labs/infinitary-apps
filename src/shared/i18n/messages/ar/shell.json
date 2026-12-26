@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "مشروع آخر",
   "shellCardSearchLabel": "البحث عن البطاقات المفتوحة",
   "shellCardSearchNew": "جديدة",
+  "shellCardSearchQuiet": "الوضع الهادئ",
   "shellCardSearchShown": "معروضة",
   "shellCardSearchUpdateHere": "حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات",
   "shellCardSearchUpdateThere": "حدّث Infinitary على {mac} لإجراء تغييرات",
@@ -157,6 +158,25 @@
   "shellPromptVoice": "اكتب، أو اضغط على {key} الأيمن أو استمر بالضغط للتحدث",
   "shellPromptVoiceShort": "اضغط على {key} الأيمن أو استمر بالضغط للتحدث",
   "shellPromptVoiceShortest": "تحدث بالضغط على {key} الأيمن",
+  "shellQuietMarker": "هادئ",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "zero": "عرض البطاقات المنتظرة في الوضع الهادئ: {count}",
+    "one": "عرض البطاقات المنتظرة في الوضع الهادئ: {count}",
+    "two": "عرض البطاقات المنتظرة في الوضع الهادئ: {count}",
+    "few": "عرض البطاقات المنتظرة في الوضع الهادئ: {count}",
+    "many": "عرض البطاقات المنتظرة في الوضع الهادئ: {count}",
+    "other": "عرض البطاقات المنتظرة في الوضع الهادئ: {count}"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "zero": "هادئ · بالانتظار: {count}",
+    "one": "هادئ · بالانتظار: {count}",
+    "two": "هادئ · بالانتظار: {count}",
+    "few": "هادئ · بالانتظار: {count}",
+    "many": "هادئ · بالانتظار: {count}",
+    "other": "هادئ · بالانتظار: {count}"
+  },
   "shellReducedMotionChangeLinux": "لتغيير ذلك، أعِد تشغيل الحركات في إعدادات تسهيلات الاستخدام لسطح المكتب.",
   "shellReducedMotionChangeMac": "لتغيير ذلك، افتح إعدادات النظام › تسهيلات الاستخدام › الحركة › تقليل الحركة.",
   "shellReducedMotionChangeMacDisplay": "لتغيير ذلك، افتح إعدادات النظام › تسهيلات الاستخدام › شاشة العرض › تقليل الحركة.",

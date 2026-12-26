@@ -1791,6 +1791,10 @@
     <string name="commandCardsPreviousTab">Aba anterior</string>
     <string name="commandCardsPreviousTabWords">tarefa, aba</string>
     <string name="commandCardsQuestionWords">decisão, escolher, opção, resposta, pular</string>
+    <string name="commandCardsQuiet">Ativar ou desativar o modo silencioso</string>
+    <string name="commandCardsQuietShow">Mostrar os cartões aguardando no modo silencioso</string>
+    <string name="commandCardsQuietShowWords">silêncio, aguardando, trazer, mostrar, cartões, quantidade</string>
+    <string name="commandCardsQuietWords">silêncio, não perturbe, foco, segurar, aparecer, interromper, cartões, aguardando</string>
     <string name="commandCardsReviewModel">Escolher um modelo para a revisão deste cartão</string>
     <string name="commandCardsReviewModelWords">modelo, criticar, revisar, com cuidado, escolher, nível, menu</string>
     <string name="commandCardsSelectWords">Selecionar palavras no cartão</string>
@@ -6532,6 +6536,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">Nenhum cartão está sendo mostrado</string>
     <string name="refuseNoCardIsShownOrPutAside">Nenhum cartão está sendo mostrado nem foi deixado de lado</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">Nenhum cartão está aguardando no modo silencioso</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Nenhuma conversa de cartão está sendo lida acima da última mensagem</string>
     <string name="refuseNoCardsAreOpen">Não há cartões abertos</string>
     <string name="refuseNoMessageToRevert">Nenhuma mensagem para reverter: já passou de um minuto ou já foi revertida</string>
@@ -6543,6 +6548,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">Nenhuma atualização está salvando trabalho agora</string>
     <string name="refuseNothingIsBeingFound">Nada está sendo buscado neste cartão</string>
     <string name="refuseOnlyOneFirstMate">Só há um imediato aqui</string>
+    <string name="refuseQuietModeIsOff">O modo silencioso está desativado</string>
     <string name="refuseRunbooksFolderOn">Sua pasta de manuais está em %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Segredos não está nesta versão</string>
     <string name="refuseSecretsTab">Segredos</string>
@@ -7128,6 +7134,8 @@
     <string name="settingsAppearanceKeepMaximized">Manter os cartões maximizados</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Depois que você maximiza um cartão, todos ficam maximizados até você restaurar um.</string>
     <string name="settingsAppearanceOwnLook">Definido só em %2$s. %1$s mantém o próprio.</string>
+    <string name="settingsAppearanceQuietMode">Modo silencioso</string>
+    <string name="settingsAppearanceQuietModeDescription">Novos cartões esperam nas suas tarefas em vez de aparecerem sozinhos. A barra superior conta quantos são; clique nela para vê-los.</string>
     <string name="settingsAppearanceSideBySide">Mostrar as visualizações lado a lado em janelas largas</string>
     <string name="settingsAppearanceSideBySideDescription">Em uma janela larga, a lista, o cartão e a conversa aparecem como colunas.</string>
     <string name="settingsAppearanceSize">Tamanho</string>
@@ -9017,6 +9025,7 @@
     <string name="settingsPlaceWordsNotifications">notificações, alertas, avisos</string>
     <string name="settingsPlaceWordsPrivateDetails">privacidade, e-mail, endereço IP, chave, compartilhar tela, transmissão, gravação, ocultar</string>
     <string name="settingsPlaceWordsPurge">apagar, excluir, limpar, espaço em disco</string>
+    <string name="settingsPlaceWordsQuietMode">não perturbe, foco, aparecer, interromper, cartões, aguardando</string>
     <string name="settingsPlaceWordsReset">começar de novo, apagar, fábrica</string>
     <string name="settingsPlaceWordsSize">zoom, escala, tamanho do texto, maior, menor</string>
     <string name="settingsPlaceWordsSound">som, áudio, música</string>
@@ -10661,6 +10670,7 @@
     <string name="shellCardSearchHeld">Outro projeto</string>
     <string name="shellCardSearchLabel">Buscar cartões abertos</string>
     <string name="shellCardSearchNew">Novo</string>
+    <string name="shellCardSearchQuiet">Modo silencioso</string>
     <string name="shellCardSearchShown">Exibido</string>
     <string name="shellCardSearchUpdateHere">Atualize o Infinitary neste computador para fazer alterações</string>
     <string name="shellCardSearchUpdateThere">Atualize o Infinitary em %1$s para fazer alterações</string>
@@ -10785,6 +10795,17 @@
     <string name="shellPromptVoice">digite, ou pressione/segure o %1$s direito para falar</string>
     <string name="shellPromptVoiceShort">pressione/segure o %1$s direito para falar</string>
     <string name="shellPromptVoiceShortest">%1$s direito para falar</string>
+    <string name="shellQuietMarker">Silêncio</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="one">Mostrar o cartão aguardando no modo silencioso</item>
+        <item quantity="many">Mostrar os %1$s de cartões aguardando no modo silencioso</item>
+        <item quantity="other">Mostrar os %1$s cartões aguardando no modo silencioso</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="one">Silêncio · %1$s aguardando</item>
+        <item quantity="many">Silêncio · %1$s aguardando</item>
+        <item quantity="other">Silêncio · %1$s aguardando</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">Para mudar, ative de novo as animações nos ajustes de acessibilidade do seu desktop.</string>
     <string name="shellReducedMotionChangeMac">Para mudar, abra Ajustes do Sistema › Acessibilidade › Movimento › Reduzir movimento.</string>
     <string name="shellReducedMotionChangeMacDisplay">Para mudar, abra Ajustes do Sistema › Acessibilidade › Tela › Reduzir movimento.</string>

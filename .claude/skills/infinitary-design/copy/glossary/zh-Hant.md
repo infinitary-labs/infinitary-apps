@@ -222,6 +222,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | put off by you (sub-line under Working) | 你已延後 | |
 | queued | 排入佇列 | Taiwan writes 佇列 for a queue; 队列 is mainland. |
 | Quick answer (a card's mark) | 快速回答 | The chip on a quick answer's card. |
+| quiet mode | 安靜模式 | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says 安靜 alone. |
 | quota, rate limit (never said) | 方案額度 | Never 配額. |
 | rail | 側欄 | Used in command search words. |
 | reading (of the allowance) | 讀數 / 讀取 | The noun is 讀數 and the verb 讀取, as in 尚未讀取. |

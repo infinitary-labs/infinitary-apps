@@ -1874,6 +1874,10 @@
     <string name="commandCardsPreviousTab">Перейти на предыдущую вкладку</string>
     <string name="commandCardsPreviousTabWords">задача, вкладка</string>
     <string name="commandCardsQuestionWords">решение, выбрать, вариант, ответ, перейти</string>
+    <string name="commandCardsQuiet">Включить или выключить тихий режим</string>
+    <string name="commandCardsQuietShow">Показать карточки, ждущие в тихом режиме</string>
+    <string name="commandCardsQuietShowWords">тихо, ждут, вернуть, показать, карточки, число</string>
+    <string name="commandCardsQuietWords">тихо, не беспокоить, фокус, удержать, всплывать, прерывать, карточки, ждут</string>
     <string name="commandCardsReviewModel">Выбрать модель для проверки этой карточки</string>
     <string name="commandCardsReviewModelWords">модель, критика, проверка, тщательно, выбрать, уровень, меню</string>
     <string name="commandCardsSelectWords">Выделить текст в карточке</string>
@@ -6758,6 +6762,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">Ни одна карточка не показана</string>
     <string name="refuseNoCardIsShownOrPutAside">Нет показанных или убранных в сторону карточек</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">В тихом режиме не ждёт ни одной карточки</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Ни одна переписка карточки не прокручена выше последнего сообщения</string>
     <string name="refuseNoCardsAreOpen">Открытых карточек нет</string>
     <string name="refuseNoMessageToRevert">Нет сообщения, которое можно отозвать: прошло больше минуты или его уже отозвали</string>
@@ -6769,6 +6774,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">Сейчас никакое обновление не сохраняет работу</string>
     <string name="refuseNothingIsBeingFound">Поиск в этой карточке не идёт</string>
     <string name="refuseOnlyOneFirstMate">Здесь хранится только один старпом</string>
+    <string name="refuseQuietModeIsOff">Тихий режим выключен</string>
     <string name="refuseRunbooksFolderOn">Папка ваших руководств находится на компьютере %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Раздела «Секреты» нет в этой сборке</string>
     <string name="refuseSecretsTab">Секреты</string>
@@ -7371,6 +7377,8 @@
     <string name="settingsAppearanceKeepMaximized">Оставлять карточки развёрнутыми</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Если развернуть карточку, все карточки остаются развёрнутыми, пока вы не вернёте одной из них прежний размер.</string>
     <string name="settingsAppearanceOwnLook">Задано только для одного компьютера: %2$s. У компьютера %1$s своё оформление.</string>
+    <string name="settingsAppearanceQuietMode">Тихий режим</string>
+    <string name="settingsAppearanceQuietModeDescription">Новые карточки ждут в своих задачах, а не появляются сами. На верхней панели видно их число; нажмите на него, чтобы их увидеть.</string>
     <string name="settingsAppearanceSideBySide">Показывать виды рядом в широких окнах</string>
     <string name="settingsAppearanceSideBySideDescription">В широком окне список, карточка и разговор показываются колонками.</string>
     <string name="settingsAppearanceSize">Размер</string>
@@ -9301,6 +9309,7 @@
     <string name="settingsPlaceWordsNotifications">уведомления, оповещения, баннеры</string>
     <string name="settingsPlaceWordsPrivateDetails">конфиденциальность, почта, IP-адрес, ключ, демонстрация экрана, трансляция, запись, скрыть</string>
     <string name="settingsPlaceWordsPurge">удалить, стереть, очистить, место на диске</string>
+    <string name="settingsPlaceWordsQuietMode">не беспокоить, фокус, всплывать, прерывать, карточки, ждут</string>
     <string name="settingsPlaceWordsReset">начать заново, стереть, заводские</string>
     <string name="settingsPlaceWordsSize">масштаб, увеличение, размер текста, больше, меньше</string>
     <string name="settingsPlaceWordsSound">звук, аудио, музыка</string>
@@ -10983,6 +10992,7 @@
     <string name="shellCardSearchHeld">Другой проект</string>
     <string name="shellCardSearchLabel">Поиск открытых карточек</string>
     <string name="shellCardSearchNew">Новая</string>
+    <string name="shellCardSearchQuiet">Тихий режим</string>
     <string name="shellCardSearchShown">Показана</string>
     <string name="shellCardSearchUpdateHere">Обновите Infinitary на этом компьютере, чтобы вносить изменения</string>
     <string name="shellCardSearchUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы вносить изменения</string>
@@ -11110,6 +11120,19 @@
     <string name="shellPromptVoice">введите текст или нажмите/удерживайте правый %1$s, чтобы говорить</string>
     <string name="shellPromptVoiceShort">нажмите/удерживайте правый %1$s, чтобы говорить</string>
     <string name="shellPromptVoiceShortest">правый %1$s — говорить</string>
+    <string name="shellQuietMarker">Тихо</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="one">Показать %1$s карточку, ждущую в тихом режиме</item>
+        <item quantity="few">Показать %1$s карточки, ждущие в тихом режиме</item>
+        <item quantity="many">Показать %1$s карточек, ждущих в тихом режиме</item>
+        <item quantity="other">Показать %1$s карточки, ждущие в тихом режиме</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="one">Тихо · %1$s ждёт</item>
+        <item quantity="few">Тихо · %1$s ждут</item>
+        <item quantity="many">Тихо · %1$s ждут</item>
+        <item quantity="other">Тихо · %1$s ждут</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">Чтобы изменить это, снова включите анимацию в настройках специальных возможностей вашей среды рабочего стола.</string>
     <string name="shellReducedMotionChangeMac">Чтобы изменить это, откройте Системные настройки › Универсальный доступ › Движение › Уменьшить движение.</string>
     <string name="shellReducedMotionChangeMacDisplay">Чтобы изменить это, откройте Системные настройки › Универсальный доступ › Дисплей › Уменьшить движение.</string>

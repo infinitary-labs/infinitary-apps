@@ -213,6 +213,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   { section: "appearance", item: "side-by-side-views", title: m.settingsAppearanceSideBySide },
   {
     section: "appearance",
+    item: "quiet-mode",
+    title: m.settingsAppearanceQuietMode,
+    words: m.settingsPlaceWordsQuietMode,
+  },
+  {
+    section: "appearance",
     item: "crew-labels",
     title: m.settingsAppearanceCrewLabels,
     words: m.settingsPlaceWordsCrewLabels,

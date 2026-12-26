@@ -247,6 +247,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | queued | в очереди | |
 | Queued (board lane) | В очереди | |
 | Quick answer (a card's mark) | Быстрый ответ | The chip on a quick answer's card. |
+| quiet mode | тихий режим | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says Тихо alone. |
 | rail | колонка | The side column; kept apart from "панель". |
 | Reasoning | Рассуждения | |
 | rebase merges, merge commits (the host's settings) | слияния с перебазированием, коммиты слияния | Named only as the settings where the project lives; the app's own action stays "обновить". |

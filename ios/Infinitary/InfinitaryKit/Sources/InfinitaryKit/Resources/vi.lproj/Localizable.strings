@@ -1373,6 +1373,10 @@
 "commandCardsPreviousTab" = "Thẻ mục trước";
 "commandCardsPreviousTabWords" = "tác vụ, tab, thẻ mục";
 "commandCardsQuestionWords" = "quyết định, chọn, tùy chọn, trả lời, nhảy tới";
+"commandCardsQuiet" = "Bật hoặc tắt chế độ yên lặng";
+"commandCardsQuietShow" = "Hiện các thẻ đang chờ trong chế độ yên lặng";
+"commandCardsQuietShowWords" = "yên lặng, đang chờ, đưa ra, hiện, thẻ, số lượng";
+"commandCardsQuietWords" = "yên lặng, không làm phiền, tập trung, giữ lại, bật lên, gián đoạn, thẻ, đang chờ";
 "commandCardsReviewModel" = "Chọn mô hình cho lần xem xét của thẻ này";
 "commandCardsReviewModelWords" = "mô hình, phản biện, xem xét, kỹ, chọn, mức, menu";
 "commandCardsSelectWords" = "Chọn từ trong thẻ";
@@ -5399,6 +5403,7 @@
 "refuseNoCallIsOn" = "Không có cuộc gọi nào";
 "refuseNoCardIsShown" = "Không có thẻ nào đang hiển thị";
 "refuseNoCardIsShownOrPutAside" = "Không có thẻ nào đang hiển thị hoặc được gác lại";
+"refuseNoCardIsWaitingInQuietMode" = "Không có thẻ nào đang chờ trong chế độ yên lặng";
 "refuseNoCardThreadIsReadAboveIts" = "Không có chuỗi trao đổi nào của thẻ đang được xem phía trên tin nhắn mới nhất";
 "refuseNoCardsAreOpen" = "Không có thẻ nào đang mở";
 "refuseNoMessageToRevert" = "Không có tin nhắn nào để hoàn tác: tin nhắn đã quá một phút hoặc đã được hoàn tác rồi";
@@ -5410,6 +5415,7 @@
 "refuseNoUpdateIsSavingWorkNow" = "Hiện không có bản cập nhật nào đang lưu công việc";
 "refuseNothingIsBeingFound" = "Không có nội dung nào đang được tìm trong thẻ này";
 "refuseOnlyOneFirstMate" = "Ở đây chỉ giữ một thuyền phó";
+"refuseQuietModeIsOff" = "Chế độ yên lặng đang tắt";
 "refuseRunbooksFolderOn" = "Thư mục quy trình của bạn nằm trên %1$@";
 "refuseSecretsIsNotInThisBuild" = "Bí mật không có trong bản dựng này";
 "refuseSecretsTab" = "Bí mật";
@@ -5910,6 +5916,8 @@
 "settingsAppearanceKeepMaximized" = "Giữ thẻ ở trạng thái phóng to";
 "settingsAppearanceKeepMaximizedDescription" = "Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.";
 "settingsAppearanceOwnLook" = "Chỉ đặt trên %2$@. %1$@ giữ cài đặt riêng.";
+"settingsAppearanceQuietMode" = "Chế độ yên lặng";
+"settingsAppearanceQuietModeDescription" = "Thẻ mới chờ trong tác vụ của chúng thay vì tự hiện lên. Thanh trên cùng đếm số thẻ; nhấn vào để xem.";
 "settingsAppearanceSideBySide" = "Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng";
 "settingsAppearanceSideBySideDescription" = "Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.";
 "settingsAppearanceSize" = "Kích thước";
@@ -7594,6 +7602,7 @@
 "settingsPlaceWordsNotifications" = "thông báo, cảnh báo, biểu ngữ";
 "settingsPlaceWordsPrivateDetails" = "quyền riêng tư, email, địa chỉ IP, khóa, chia sẻ màn hình, phát trực tiếp, ghi màn hình, ẩn";
 "settingsPlaceWordsPurge" = "xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa";
+"settingsPlaceWordsQuietMode" = "không làm phiền, tập trung, bật lên, gián đoạn, thẻ, đang chờ";
 "settingsPlaceWordsReset" = "bắt đầu lại, xóa, khôi phục gốc";
 "settingsPlaceWordsSize" = "thu phóng, tỉ lệ, cỡ chữ, to hơn, nhỏ hơn";
 "settingsPlaceWordsSound" = "âm thanh, nhạc";
@@ -9048,6 +9057,7 @@
 "shellCardSearchHeld" = "Dự án khác";
 "shellCardSearchLabel" = "Tìm trong các thẻ đang mở";
 "shellCardSearchNew" = "Mới";
+"shellCardSearchQuiet" = "Chế độ yên lặng";
 "shellCardSearchShown" = "Đang hiện";
 "shellCardSearchUpdateHere" = "Cập nhật Infinitary trên máy tính này để thực hiện thay đổi";
 "shellCardSearchUpdateThere" = "Cập nhật Infinitary trên %1$@ để thực hiện thay đổi";
@@ -9157,6 +9167,7 @@
 "shellPromptVoice" = "nhập chữ, hoặc nhấn/giữ phím %1$@ phải để nói";
 "shellPromptVoiceShort" = "nhấn/giữ phím %1$@ phải để nói";
 "shellPromptVoiceShortest" = "giữ phím %1$@ phải để nói";
+"shellQuietMarker" = "Yên lặng";
 "shellReducedMotionChangeLinux" = "Để thay đổi, hãy bật lại hiệu ứng chuyển động trong cài đặt trợ năng của máy tính.";
 "shellReducedMotionChangeMac" = "Để thay đổi, hãy mở Cài đặt hệ thống › Trợ năng › Chuyển động › Giảm chuyển động.";
 "shellReducedMotionChangeMacDisplay" = "Để thay đổi, hãy mở Cài đặt hệ thống › Trợ năng › Màn hình › Giảm chuyển động.";

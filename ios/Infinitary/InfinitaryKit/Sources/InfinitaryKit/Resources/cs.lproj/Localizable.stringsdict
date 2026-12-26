@@ -6503,6 +6503,46 @@
       <string>%1$ld čeká jinde</string>
     </dict>
   </dict>
+  <key>shellQuietMarkerShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zobrazit kartu čekající v tichém režimu</string>
+      <key>few</key>
+      <string>Zobrazit %1$ld karty čekající v tichém režimu</string>
+      <key>many</key>
+      <string>Zobrazit %1$ld karty čekající v tichém režimu</string>
+      <key>other</key>
+      <string>Zobrazit %1$ld karet čekajících v tichém režimu</string>
+    </dict>
+  </dict>
+  <key>shellQuietMarkerWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Ticho · %1$ld čeká</string>
+      <key>few</key>
+      <string>Ticho · %1$ld čekají</string>
+      <key>many</key>
+      <string>Ticho · %1$ld čeká</string>
+      <key>other</key>
+      <string>Ticho · %1$ld čeká</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

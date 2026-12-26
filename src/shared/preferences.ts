@@ -245,6 +245,13 @@ export const appearanceSchema = z.strictObject({
    */
   privateDetailsShown: z.boolean().optional(),
   /**
+   * Whether new cards wait in their tasks instead of coming onto the stage
+   * on their own (docs/quiet-mode.md); missing means off, as on a fresh
+   * install. The core keeps it in a row of its own, written only while on,
+   * so an older build never meets it.
+   */
+  quietMode: z.boolean().optional(),
+  /**
    * Whether the ambient music plays in this window (docs/ambient-music.md);
    * missing means off, as on a fresh install. The core keeps it and
    * `ambientVolume` in a row of their own, so an older build never meets them.

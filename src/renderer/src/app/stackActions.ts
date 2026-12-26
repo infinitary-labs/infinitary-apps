@@ -21,6 +21,7 @@ import { readCardsAgain } from "./cardsReadAgain";
 import { forgetConversationVisit } from "./conversationVisit";
 import { pressesSoFar } from "./presses";
 import { focusHoldsBack, heldProjectFocus } from "./projectFocus";
+import { quietWaitingCards } from "./quietMode";
 import {
   type BrowserViewFrom,
   type CenterView,
@@ -56,12 +57,14 @@ import {
   sideBySide,
   stackEntry,
   stackOf,
+  visibleCards,
   withoutKey,
   withoutShown,
 } from "./stack";
 import { columnChange, conversationOnScreen } from "./stage/viewColumns";
 import { noteCardPress } from "./stageCleared";
 import type { ShellGet, ShellSet, ShellState } from "./store";
+import { typingInWindow, watchTypingHold } from "./typingHold";
 import { typingInShownCard } from "./typingInCard";
 
 /**
@@ -103,12 +106,22 @@ export type StackSlice = {
   browserPageFocus: BrowserPageFocus | null;
   /** Current-update news from the owner, with local marks only for legacy or shell-held entries. */
   unreadCardIds: string[];
-  /** Cards the project focus holds back off the stack (docs/project-focus.md "The card stack"). */
+  /**
+   * Cards held back off the stack: by the project focus (docs/project-focus.md
+   * "The card stack"), by quiet mode, or while the person types
+   * (docs/quiet-mode.md).
+   */
   heldBackCardIds: string[];
-  /** Held-back cards the captain pointed at: on the stack while the focus they were pointed under holds. */
+  /** Held-back cards the captain pointed at: on the stack while the hold they were pointed under holds. */
   letThroughCardIds: string[];
-  /** The focus `letThroughCardIds` were pointed under. */
+  /** The hold `letThroughCardIds` were pointed under: the project focus, and quiet mode while on (`holdKey`). */
   letThroughFocus: string | null;
+  /**
+   * Cards that arrived while the person typed and would have taken the
+   * stage: held back until typing stops (docs/quiet-mode.md, "While the
+   * person types"). Window memory only.
+   */
+  typingHeldCardIds: string[];
   /** False until the first cards snapshot restores its unread cards without a notice pulse. */
   cardsSeeded: boolean;
   /**
@@ -279,8 +292,16 @@ export type StackSlice = {
   unseeUpdate: (intent: SeenIntent) => void;
   /** The captain dragged a card's edge; null returns it to the width the host decided. */
   dragCard: (cardId: string, width: number | null) => void;
-  /** Holds back, or lets back, the cards the project focus names as it moves (docs/project-focus.md). */
+  /**
+   * Holds back, or lets back, the cards the project focus names as it moves
+   * (docs/project-focus.md), and those quiet mode or typing holds as they
+   * change (docs/quiet-mode.md).
+   */
   applyHold: () => void;
+  /** Lets every card quiet mode holds back onto the stack and shows the first (docs/quiet-mode.md). */
+  showQuietCards: () => void;
+  /** Typing stopped: the cards it held come as if they had just been let through. */
+  releaseTypingHold: () => void;
   /**
    * Cards this window just put aside all at once, drawn put aside until the
    * owner's snapshot says so, so the stage drops once rather than card by
@@ -364,19 +385,59 @@ function withoutConversation(s: ShellState): Partial<ShellState> {
   };
 }
 
-/** The cards the captain let through, while the focus they were pointed under still holds. */
-function letThroughUnder(s: Pick<ShellState, "letThroughCardIds" | "letThroughFocus">): string[] {
-  return s.letThroughFocus === heldProjectFocus() || s.letThroughCardIds.length === 0
+/** What a hold reads besides the cards let through; a reader without them holds as quiet mode off. */
+type HoldState = Pick<ShellState, "letThroughCardIds" | "letThroughFocus"> &
+  Partial<Pick<ShellState, "quietMode" | "typingHeldCardIds">>;
+
+/**
+ * The hold cards are let through under: the project focus, and quiet mode
+ * while it is on, so a change of either lets the cards pointed at go again.
+ */
+function holdKey(s: Pick<HoldState, "quietMode">): string | null {
+  const focus = heldProjectFocus();
+  return s.quietMode ? `quiet:${focus ?? ""}` : focus;
+}
+
+/** The cards the captain let through, while the hold they were pointed under still holds. */
+function letThroughUnder(s: HoldState): string[] {
+  return s.letThroughFocus === holdKey(s) || s.letThroughCardIds.length === 0
     ? s.letThroughCardIds
     : [];
 }
 
-/** What the project focus holds back now: its other projects' cards, short of those let through. */
-function holdOf(
-  s: Pick<ShellState, "letThroughCardIds" | "letThroughFocus">,
-): (card: Card) => boolean {
+/**
+ * What the window holds back now, short of the cards let through: the
+ * project focus's other projects' cards, every card while quiet mode is on,
+ * and the cards that arrived while the person typed (docs/quiet-mode.md).
+ */
+function holdOf(s: HoldState): (card: Card) => boolean {
   const letThrough = letThroughUnder(s);
-  return (card) => !letThrough.includes(card.id) && focusHoldsBack(card);
+  const typing = s.typingHeldCardIds ?? [];
+  return (card) =>
+    !letThrough.includes(card.id) &&
+    (s.quietMode === true || typing.includes(card.id) || focusHoldsBack(card));
+}
+
+/**
+ * The cards arriving in `cards` that would take the stage while the person
+ * types: new to this window, not held back already, and arriving on an
+ * empty stage or declared to take it (docs/quiet-mode.md, "While the person
+ * types"). None while quiet mode holds every card anyway.
+ */
+function arrivalsWhileTyping(s: ShellState, cards: Card[]): string[] {
+  if (!s.cardsSeeded || s.quietMode || !typingInWindow()) return [];
+  const onStack = new Set(stackOf(s).map((entry) => entry.id));
+  const stageEmpty = onStack.size === 0;
+  const hold = holdOf(s);
+  return visibleCards(cards)
+    .filter(
+      (card) =>
+        !onStack.has(card.id) &&
+        !s.heldBackCardIds.includes(card.id) &&
+        !hold(card) &&
+        (stageEmpty || card.holdsPlace === true),
+    )
+    .map((card) => card.id);
 }
 
 /** Puts `held` at the front of the stack, shown, in place of the records `replaces` names. */
@@ -491,7 +552,9 @@ export async function openNotifiedCard(get: ShellGet): Promise<void> {
 }
 
 type AsideState = Pick<ShellState, "cards"> &
-  Partial<Pick<ShellState, "letThroughCardIds" | "letThroughFocus" | "goingAsideCardIds">>;
+  Partial<
+    Pick<ShellState, "letThroughCardIds" | "letThroughFocus" | "goingAsideCardIds" | "quietMode">
+  >;
 
 /**
  * The cards put aside that Put every card aside or bring them back would
@@ -511,10 +574,14 @@ export function cardsHeldAside(s: AsideState): Card[] {
 }
 
 function asideCards(s: AsideState, held: boolean): Card[] {
-  const holds = holdOf({
+  // Quiet mode keeps no card put aside: bringing them back is the person's
+  // own ask, which lets them through it (`bringBackEveryCard`).
+  const letThrough = letThroughUnder({
     letThroughCardIds: s.letThroughCardIds ?? [],
     letThroughFocus: s.letThroughFocus ?? null,
+    quietMode: s.quietMode,
   });
+  const holds = (card: Card) => !letThrough.includes(card.id) && focusHoldsBack(card);
   const going = s.goingAsideCardIds ?? [];
   return s.cards.filter(
     (card) => card.minimized && onStage(card) && !going.includes(card.id) && holds(card) === held,
@@ -578,6 +645,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     heldBackCardIds: [],
     letThroughCardIds: [],
     letThroughFocus: null,
+    typingHeldCardIds: [],
     cardsSeeded: false,
     cardDrags: {},
     panelAskOver: null,
@@ -911,8 +979,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         restoreCard(get, set, cardId, () => get().focusCard(cardId, since));
         return true;
       }
-      // Pointing at a card the focus holds back lets it through while that
-      // focus holds (docs/project-focus.md "The card stack").
+      // Pointing at a card the window holds back lets it through while that
+      // hold holds (docs/project-focus.md "The card stack", docs/quiet-mode.md).
       const now = get();
       const heldBackCardIds = now.heldBackCardIds.filter((id) => id !== cardId);
       const index = stackOf({ ...now, heldBackCardIds }).findIndex((card) => card.id === cardId);
@@ -930,7 +998,11 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         cardFocusPresses: since,
         heldBackCardIds,
         ...(heldBackCardIds.length < s.heldBackCardIds.length
-          ? { letThroughCardIds: [...letThrough, cardId], letThroughFocus: heldProjectFocus() }
+          ? {
+              letThroughCardIds: [...letThrough, cardId],
+              letThroughFocus: holdKey(s),
+              typingHeldCardIds: s.typingHeldCardIds.filter((id) => id !== cardId),
+            }
           : {}),
         unreadCardIds: s.unreadCardIds.filter(
           (id) =>
@@ -942,6 +1014,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
     applyCards: (listed, from = "owner") => {
       retainCardReadingPlaces(new Set(listed.map((card) => card.id)));
       let noticed = 0;
+      let typingHeld = false;
       set((s) => {
         // Only the owner's own list settles a sighting; the window's drawn one already shows it read.
         const seenIntents =
@@ -951,12 +1024,25 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         const ownedCards = from === "owner" ? listed : s.ownedCards;
         const owned = foldCards(listed, seenIntents);
         const { cards, going } = withGoingAside(owned, s.goingAsideCardIds);
-        const reconciled = reconcileStack(s, cards, holdOf(s), typingInShownCard());
-        noticed = reconciled.noticed;
         const present = new Set(cards.map((card) => card.id));
+        const arriving = arrivalsWhileTyping(s, cards);
+        typingHeld = arriving.length > 0;
+        const typingHeldCardIds = [...s.typingHeldCardIds, ...arriving].filter((id) =>
+          present.has(id),
+        );
+        const reconciled = reconcileStack(
+          s,
+          cards,
+          holdOf({ ...s, typingHeldCardIds }),
+          typingInShownCard(),
+        );
+        noticed = reconciled.noticed;
         return {
           cards,
           ...reconciled.state,
+          ...(typingHeldCardIds.length === 0 && s.typingHeldCardIds.length === 0
+            ? {}
+            : { typingHeldCardIds }),
           ...(going.length === s.goingAsideCardIds.length ? {} : { goingAsideCardIds: going }),
           ...(seenIntents.length === s.seenIntents.length ? {} : { seenIntents }),
           ownedCards,
@@ -989,6 +1075,7 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       // A card landed behind the shown one: the character's notice pulse, a
       // side channel like the emotes - never shell state.
       if (noticed > 0) requestCharacterNotice();
+      if (typingHeld) watchTypingHold();
     },
     dragCard: (cardId, width) =>
       set((s) =>
@@ -1001,14 +1088,33 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
         // Before the first cards snapshot there is no stack to hold.
         if (!s.cardsSeeded) return s;
         const letThrough = letThroughUnder(s);
-        const held = { letThroughCardIds: letThrough, letThroughFocus: heldProjectFocus() };
-        const { state } = reconcileStack(s, s.cards, holdOf(held));
+        const held = { letThroughCardIds: letThrough, letThroughFocus: holdKey(s) };
+        const { state } = reconcileStack(s, s.cards, holdOf({ ...s, ...held }));
         // The focus store speaks on every rest in the pill row: unchanged, nothing is written.
         if (state.heldBackCardIds === s.heldBackCardIds && letThrough === s.letThroughCardIds) {
           return s;
         }
         return { ...state, ...held };
       });
+    },
+    showQuietCards: () => {
+      const waiting = quietWaitingCards(get()).map((card) => card.id);
+      if (waiting.length === 0) return;
+      set((s) => {
+        const held = {
+          letThroughCardIds: [...letThroughUnder(s), ...waiting],
+          letThroughFocus: holdKey(s),
+        };
+        const { state } = reconcileStack(s, s.cards, holdOf({ ...s, ...held }));
+        return { ...state, ...held };
+      });
+      const first = stackOf(get()).find((entry) => waiting.includes(entry.id));
+      if (first) get().focusCard(first.id);
+    },
+    releaseTypingHold: () => {
+      if (get().typingHeldCardIds.length === 0) return;
+      set({ typingHeldCardIds: [] });
+      get().applyHold();
     },
     putEveryCardAside: () => {
       const s = get();
@@ -1050,6 +1156,12 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       if (changesOff(s.thisMac)) return;
       const back = cardsPutAside(s);
       if (back.length === 0) return;
+      // Quiet mode lets through the cards the person asked back.
+      if (s.quietMode)
+        set({
+          letThroughCardIds: [...letThroughUnder(s), ...back.map((card) => card.id)],
+          letThroughFocus: holdKey(s),
+        });
       void Promise.allSettled(
         back.map((card) => window.infinitary.cards.minimize(card.id, false)),
       ).then(async () => {

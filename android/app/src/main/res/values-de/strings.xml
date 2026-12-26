@@ -1708,6 +1708,10 @@
     <string name="commandCardsPreviousTab">Vorheriger Tab</string>
     <string name="commandCardsPreviousTabWords">Aufgabe, Tab</string>
     <string name="commandCardsQuestionWords">Entscheidung, wählen, Option, Antwort, springen</string>
+    <string name="commandCardsQuiet">Ruhemodus ein- oder ausschalten</string>
+    <string name="commandCardsQuietShow">Im Ruhemodus wartende Karten anzeigen</string>
+    <string name="commandCardsQuietShowWords">ruhe, wartend, holen, anzeigen, karten, anzahl</string>
+    <string name="commandCardsQuietWords">ruhe, nicht stören, fokus, zurückhalten, aufpoppen, unterbrechen, karten, wartend</string>
     <string name="commandCardsReviewModel">Modell für die Prüfung dieser Karte wählen</string>
     <string name="commandCardsReviewModelWords">Modell, Kritik, Prüfung, sorgfältig, wählen, Stufe, Menü</string>
     <string name="commandCardsSelectWords">Wörter in der Karte auswählen</string>
@@ -6306,6 +6310,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">Es wird keine Karte angezeigt</string>
     <string name="refuseNoCardIsShownOrPutAside">Keine Karte wird angezeigt oder liegt beiseite</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">Keine Karte wartet im Ruhemodus</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Kein Kartenverlauf ist oberhalb seiner neuesten Nachricht gelesen</string>
     <string name="refuseNoCardsAreOpen">Keine Karten sind offen</string>
     <string name="refuseNoMessageToRevert">Keine Nachricht zum Zurücknehmen: Sie ist älter als eine Minute oder schon zurückgenommen</string>
@@ -6317,6 +6322,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">Gerade sichert kein Update Arbeit</string>
     <string name="refuseNothingIsBeingFound">In dieser Karte wird gerade nichts gesucht</string>
     <string name="refuseOnlyOneFirstMate">Hier gibt es nur einen ersten Offizier</string>
+    <string name="refuseQuietModeIsOff">Der Ruhemodus ist aus</string>
     <string name="refuseRunbooksFolderOn">Dein Leitfäden-Ordner ist auf %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Geheimnisse ist in diesem Build nicht enthalten</string>
     <string name="refuseSecretsTab">Geheimnisse</string>
@@ -6885,6 +6891,8 @@
     <string name="settingsAppearanceKeepMaximized">Karten maximiert lassen</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.</string>
     <string name="settingsAppearanceOwnLook">Nur auf %2$s eingestellt. %1$s behält seine eigene Einstellung.</string>
+    <string name="settingsAppearanceQuietMode">Ruhemodus</string>
+    <string name="settingsAppearanceQuietModeDescription">Neue Karten warten in ihren Aufgaben, statt von selbst zu erscheinen. Die obere Leiste zählt sie; ein Klick darauf zeigt sie.</string>
     <string name="settingsAppearanceSideBySide">Ansichten in breiten Fenstern nebeneinander zeigen</string>
     <string name="settingsAppearanceSideBySideDescription">In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.</string>
     <string name="settingsAppearanceSize">Größe</string>
@@ -8733,6 +8741,7 @@
     <string name="settingsPlaceWordsNotifications">Mitteilungen, Benachrichtigungen, Hinweise</string>
     <string name="settingsPlaceWordsPrivateDetails">Datenschutz, E-Mail, IP-Adresse, Schlüssel, Bildschirm teilen, Streaming, Aufnahme, verbergen</string>
     <string name="settingsPlaceWordsPurge">löschen, entfernen, aufräumen, Speicherplatz</string>
+    <string name="settingsPlaceWordsQuietMode">nicht stören, fokus, aufpoppen, unterbrechen, karten, wartend</string>
     <string name="settingsPlaceWordsReset">neu beginnen, löschen, Werkseinstellungen</string>
     <string name="settingsPlaceWordsSize">Zoom, Skalierung, Schriftgröße, größer, kleiner</string>
     <string name="settingsPlaceWordsSound">Ton, Audio, Musik</string>
@@ -10339,6 +10348,7 @@
     <string name="shellCardSearchHeld">Anderes Projekt</string>
     <string name="shellCardSearchLabel">Offene Karten suchen</string>
     <string name="shellCardSearchNew">Neu</string>
+    <string name="shellCardSearchQuiet">Ruhemodus</string>
     <string name="shellCardSearchShown">Angezeigt</string>
     <string name="shellCardSearchUpdateHere">Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen</string>
     <string name="shellCardSearchUpdateThere">Aktualisiere Infinitary auf %1$s, um Änderungen vorzunehmen</string>
@@ -10460,6 +10470,15 @@
     <string name="shellPromptVoice">tippen oder rechte %1$s drücken/halten zum Sprechen</string>
     <string name="shellPromptVoiceShort">rechte %1$s drücken/halten zum Sprechen</string>
     <string name="shellPromptVoiceShortest">halt rechte %1$s, sprich</string>
+    <string name="shellQuietMarker">Ruhe</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="one">Die im Ruhemodus wartende Karte anzeigen</item>
+        <item quantity="other">Die %1$s im Ruhemodus wartenden Karten anzeigen</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="one">Ruhe · %1$s wartet</item>
+        <item quantity="other">Ruhe · %1$s warten</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">Zum Ändern schalte die Animationen in den Bedienungshilfen deines Desktops wieder ein.</string>
     <string name="shellReducedMotionChangeMac">Zum Ändern öffne Systemeinstellungen › Bedienungshilfen › Bewegung › Bewegung reduzieren.</string>
     <string name="shellReducedMotionChangeMacDisplay">Zum Ändern öffne Systemeinstellungen › Bedienungshilfen › Anzeige › Bewegung reduzieren.</string>

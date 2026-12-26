@@ -222,6 +222,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | queued | 待機中 | The Queued lane. |
 | Quick | クイック | Rigor level. |
 | Quick answer (a card's mark) | クイック回答 | The chip on a quick answer's card. |
+| quiet mode | クワイエットモード | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says クワイエット alone. |
 | rail | パネル列 | The column of panels; レール would be opaque. |
 | reading (of the allowance) | 読み取り | As in 「読み取り中…」 and 「利用枠の読み取りなし」. |
 | Reasoning | 推論 | The fact strip's label. |

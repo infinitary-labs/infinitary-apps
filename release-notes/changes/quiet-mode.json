@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "id": "quiet-mode",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Quiet mode keeps new cards from coming up while you work",
+      "body": "Turn on Quiet mode in Settings, Appearance, from command search or by asking your first mate, and new cards wait in their tasks instead of coming up on their own. The top bar shows Quiet with how many cards wait; press it to bring them up, or open any one card from its task. Your phones and tablets keep showing cards as before.",
+      "picture": {
+        "dark": "quiet-mode-dark.webp",
+        "light": "quiet-mode-light.webp",
+        "alt": "Settings, Appearance with the new Quiet mode row switched on, its description saying new cards wait in their tasks and the top bar counts them"
+      },
+      "docsSite": ["settings", "cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    },
+    {
+      "id": "cards-wait-while-you-type",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "A new card waits while you type",
+      "body": "A card that would come up in front while you type in the message box or a card's reply field now waits until you send, empty or leave the field, or stop typing for ten seconds, so it no longer takes the window in the middle of a sentence.",
+      "noPicture": "The change is when a card comes up, which a still picture cannot show: the window looks the same as any window with words being typed.",
+      "docsSite": ["cards-and-decisions"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

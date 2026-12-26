@@ -1874,6 +1874,10 @@
     <string name="commandCardsPreviousTab">Poprzednia zakładka</string>
     <string name="commandCardsPreviousTabWords">zadanie, zakładka</string>
     <string name="commandCardsQuestionWords">decyzja, wybór, opcja, odpowiedź, skocz</string>
+    <string name="commandCardsQuiet">Włącz lub wyłącz tryb cichy</string>
+    <string name="commandCardsQuietShow">Pokaż karty czekające w trybie cichym</string>
+    <string name="commandCardsQuietShowWords">cisza, czekające, przywołaj, pokaż, karty, liczba</string>
+    <string name="commandCardsQuietWords">cisza, nie przeszkadzać, skupienie, wstrzymaj, wyskakujące, przerywać, karty, czekające</string>
     <string name="commandCardsReviewModel">Wybierz model do przeglądu tej karty</string>
     <string name="commandCardsReviewModelWords">model, krytyka, przegląd, starannie, wybierz, poziom, menu</string>
     <string name="commandCardsSelectWords">Zaznacz słowa w karcie</string>
@@ -6758,6 +6762,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">Żadna karta nie jest pokazana</string>
     <string name="refuseNoCardIsShownOrPutAside">Żadna karta nie jest pokazana ani odłożona na bok</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">Żadna karta nie czeka w trybie cichym</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Żaden wątek karty nie jest czytany powyżej najnowszej wiadomości</string>
     <string name="refuseNoCardsAreOpen">Żadna karta nie jest otwarta</string>
     <string name="refuseNoMessageToRevert">Nie ma wiadomości do cofnięcia: ma ponad minutę albo już ją cofnięto</string>
@@ -6769,6 +6774,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">Żadna aktualizacja nie zapisuje teraz pracy</string>
     <string name="refuseNothingIsBeingFound">Na tej karcie nic nie jest teraz wyszukiwane</string>
     <string name="refuseOnlyOneFirstMate">Tutaj jest tylko jeden pierwszy oficer</string>
+    <string name="refuseQuietModeIsOff">Tryb cichy jest wyłączony</string>
     <string name="refuseRunbooksFolderOn">Twój folder procedur jest na komputerze %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">W tym wydaniu aplikacji nie ma Sekretów</string>
     <string name="refuseSecretsTab">Sekrety</string>
@@ -7371,6 +7377,8 @@
     <string name="settingsAppearanceKeepMaximized">Utrzymuj karty zmaksymalizowane</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.</string>
     <string name="settingsAppearanceOwnLook">Ustawione tylko dla jednego komputera: %2$s. Komputer %1$s zachowuje własny wygląd.</string>
+    <string name="settingsAppearanceQuietMode">Tryb cichy</string>
+    <string name="settingsAppearanceQuietModeDescription">Nowe karty czekają w swoich zadaniach, zamiast pojawiać się same. Górny pasek je liczy; kliknij go, aby je zobaczyć.</string>
     <string name="settingsAppearanceSideBySide">Pokazuj widoki obok siebie w szerokich oknach</string>
     <string name="settingsAppearanceSideBySideDescription">W szerokim oknie lista, karta i rozmowa są pokazywane jako kolumny.</string>
     <string name="settingsAppearanceSize">Rozmiar</string>
@@ -9301,6 +9309,7 @@
     <string name="settingsPlaceWordsNotifications">powiadomienia, alerty, banery</string>
     <string name="settingsPlaceWordsPrivateDetails">prywatność, e-mail, adres IP, klucz, udostępnianie ekranu, transmisja, nagrywanie, ukryj</string>
     <string name="settingsPlaceWordsPurge">usuń, wymaż, wyczyść, miejsce na dysku</string>
+    <string name="settingsPlaceWordsQuietMode">nie przeszkadzać, skupienie, wyskakujące, przerywać, karty, czekające</string>
     <string name="settingsPlaceWordsReset">zacznij od nowa, wymaż, reset, ustawienia fabryczne</string>
     <string name="settingsPlaceWordsSize">zoom, skala, rozmiar tekstu, powiększ, pomniejsz, większy, mniejszy</string>
     <string name="settingsPlaceWordsSound">dźwięk, audio, muzyka</string>
@@ -10983,6 +10992,7 @@
     <string name="shellCardSearchHeld">Inny projekt</string>
     <string name="shellCardSearchLabel">Szukaj w otwartych kartach</string>
     <string name="shellCardSearchNew">Nowe</string>
+    <string name="shellCardSearchQuiet">Tryb cichy</string>
     <string name="shellCardSearchShown">Wyświetlone</string>
     <string name="shellCardSearchUpdateHere">Zaktualizuj Infinitary na tym komputerze, aby wprowadzać zmiany</string>
     <string name="shellCardSearchUpdateThere">Zaktualizuj Infinitary na komputerze %1$s, aby wprowadzać zmiany</string>
@@ -11110,6 +11120,19 @@
     <string name="shellPromptVoice">pisz albo naciśnij lub przytrzymaj prawy %1$s, aby mówić</string>
     <string name="shellPromptVoiceShort">naciśnij lub przytrzymaj prawy %1$s, aby mówić</string>
     <string name="shellPromptVoiceShortest">prawy %1$s – mów</string>
+    <string name="shellQuietMarker">Cisza</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="one">Pokaż kartę czekającą w trybie cichym</item>
+        <item quantity="few">Pokaż %1$s karty czekające w trybie cichym</item>
+        <item quantity="many">Pokaż %1$s kart czekających w trybie cichym</item>
+        <item quantity="other">Pokaż %1$s karty czekającej w trybie cichym</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="one">Cisza · %1$s czeka</item>
+        <item quantity="few">Cisza · %1$s czekają</item>
+        <item quantity="many">Cisza · %1$s czeka</item>
+        <item quantity="other">Cisza · %1$s czeka</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">Aby to zmienić, włącz ponownie animacje w ustawieniach dostępności swojego pulpitu.</string>
     <string name="shellReducedMotionChangeMac">Aby to zmienić, otwórz Ustawienia systemowe › Dostępność › Ruch › Redukuj ruch.</string>
     <string name="shellReducedMotionChangeMacDisplay">Aby to zmienić, otwórz Ustawienia systemowe › Dostępność › Ekran › Redukuj ruch.</string>

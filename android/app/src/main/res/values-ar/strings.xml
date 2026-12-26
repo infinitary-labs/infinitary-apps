@@ -2040,6 +2040,10 @@
     <string name="commandCardsPreviousTab">علامة التبويب السابقة</string>
     <string name="commandCardsPreviousTabWords">مهمة, علامة تبويب</string>
     <string name="commandCardsQuestionWords">قرار, اختيار, خيار, إجابة, انتقال</string>
+    <string name="commandCardsQuiet">تشغيل الوضع الهادئ أو إيقافه</string>
+    <string name="commandCardsQuietShow">عرض البطاقات المنتظرة في الوضع الهادئ</string>
+    <string name="commandCardsQuietShowWords">هادئ, انتظار, إحضار, عرض, بطاقات, عدد</string>
+    <string name="commandCardsQuietWords">هادئ, عدم الإزعاج, تركيز, تأجيل, منبثقة, مقاطعة, بطاقات, انتظار</string>
     <string name="commandCardsReviewModel">اختر نموذجًا لمراجعة هذه البطاقة</string>
     <string name="commandCardsReviewModelWords">نموذج، انتقاد، مراجعة، بعناية، اختيار، مستوى، قائمة</string>
     <string name="commandCardsSelectWords">تحديد كلمات في البطاقة</string>
@@ -7210,6 +7214,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">لا توجد بطاقة معروضة</string>
     <string name="refuseNoCardIsShownOrPutAside">لا توجد بطاقة معروضة أو موضوعة جانبًا</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">لا توجد بطاقة منتظرة في الوضع الهادئ</string>
     <string name="refuseNoCardThreadIsReadAboveIts">لا توجد سلسلة بطاقة مقروءة حتى ما قبل أحدث رسائلها</string>
     <string name="refuseNoCardsAreOpen">لا توجد بطاقات مفتوحة</string>
     <string name="refuseNoMessageToRevert">لا توجد رسالة للتراجع عنها: مرّت عليها أكثر من دقيقة أو تم التراجع عنها</string>
@@ -7221,6 +7226,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">لا يوجد تحديث يحفظ العمل الآن</string>
     <string name="refuseNothingIsBeingFound">لا يجري البحث عن شيء في هذه البطاقة</string>
     <string name="refuseOnlyOneFirstMate">لا يوجد هنا سوى نائب قبطان واحد</string>
+    <string name="refuseQuietModeIsOff">الوضع الهادئ متوقف</string>
     <string name="refuseRunbooksFolderOn">مجلد أدلة التشغيل على %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">الأسرار غير موجودة في هذا الإصدار</string>
     <string name="refuseSecretsTab">الأسرار</string>
@@ -7857,6 +7863,8 @@
     <string name="settingsAppearanceKeepMaximized">إبقاء البطاقات مكبّرة</string>
     <string name="settingsAppearanceKeepMaximizedDescription">بعد تكبير بطاقة، تبقى كل البطاقات مكبّرة حتى تعيد إحداها إلى حجمها.</string>
     <string name="settingsAppearanceOwnLook">مضبوط على %2$s فقط. يحتفظ %1$s بإعداده الخاص.</string>
+    <string name="settingsAppearanceQuietMode">الوضع الهادئ</string>
+    <string name="settingsAppearanceQuietModeDescription">تنتظر البطاقات الجديدة في مهامها بدلًا من الظهور من تلقاء نفسها. يعدّها الشريط العلوي؛ اضغط عليه لرؤيتها.</string>
     <string name="settingsAppearanceSideBySide">عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة</string>
     <string name="settingsAppearanceSideBySideDescription">في نافذة عريضة، تظهر القائمة والبطاقة والمحادثة كأعمدة.</string>
     <string name="settingsAppearanceSize">الحجم</string>
@@ -9869,6 +9877,7 @@
     <string name="settingsPlaceWordsNotifications">إشعارات, تنبيهات, لافتات</string>
     <string name="settingsPlaceWordsPrivateDetails">الخصوصية, بريد إلكتروني, عنوان IP, مفتاح, مشاركة الشاشة, بث, تسجيل, إخفاء</string>
     <string name="settingsPlaceWordsPurge">حذف, مسح, تنظيف, مساحة القرص</string>
+    <string name="settingsPlaceWordsQuietMode">عدم الإزعاج, تركيز, منبثقة, مقاطعة, بطاقات, انتظار</string>
     <string name="settingsPlaceWordsReset">البدء من جديد, مسح, ضبط المصنع</string>
     <string name="settingsPlaceWordsSize">تكبير, مقياس, حجم النص, أكبر, أصغر</string>
     <string name="settingsPlaceWordsSound">صوت, صوتيات, موسيقى</string>
@@ -11627,6 +11636,7 @@
     <string name="shellCardSearchHeld">مشروع آخر</string>
     <string name="shellCardSearchLabel">البحث عن البطاقات المفتوحة</string>
     <string name="shellCardSearchNew">جديدة</string>
+    <string name="shellCardSearchQuiet">الوضع الهادئ</string>
     <string name="shellCardSearchShown">معروضة</string>
     <string name="shellCardSearchUpdateHere">حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات</string>
     <string name="shellCardSearchUpdateThere">حدّث Infinitary على %1$s لإجراء تغييرات</string>
@@ -11760,6 +11770,23 @@
     <string name="shellPromptVoice">اكتب، أو اضغط على %1$s الأيمن أو استمر بالضغط للتحدث</string>
     <string name="shellPromptVoiceShort">اضغط على %1$s الأيمن أو استمر بالضغط للتحدث</string>
     <string name="shellPromptVoiceShortest">تحدث بالضغط على %1$s الأيمن</string>
+    <string name="shellQuietMarker">هادئ</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="zero">عرض البطاقات المنتظرة في الوضع الهادئ: %1$s</item>
+        <item quantity="one">عرض البطاقات المنتظرة في الوضع الهادئ: %1$s</item>
+        <item quantity="two">عرض البطاقات المنتظرة في الوضع الهادئ: %1$s</item>
+        <item quantity="few">عرض البطاقات المنتظرة في الوضع الهادئ: %1$s</item>
+        <item quantity="many">عرض البطاقات المنتظرة في الوضع الهادئ: %1$s</item>
+        <item quantity="other">عرض البطاقات المنتظرة في الوضع الهادئ: %1$s</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="zero">هادئ · بالانتظار: %1$s</item>
+        <item quantity="one">هادئ · بالانتظار: %1$s</item>
+        <item quantity="two">هادئ · بالانتظار: %1$s</item>
+        <item quantity="few">هادئ · بالانتظار: %1$s</item>
+        <item quantity="many">هادئ · بالانتظار: %1$s</item>
+        <item quantity="other">هادئ · بالانتظار: %1$s</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">لتغيير ذلك، أعِد تشغيل الحركات في إعدادات تسهيلات الاستخدام لسطح المكتب.</string>
     <string name="shellReducedMotionChangeMac">لتغيير ذلك، افتح إعدادات النظام › تسهيلات الاستخدام › الحركة › تقليل الحركة.</string>
     <string name="shellReducedMotionChangeMacDisplay">لتغيير ذلك، افتح إعدادات النظام › تسهيلات الاستخدام › شاشة العرض › تقليل الحركة.</string>

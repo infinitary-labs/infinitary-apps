@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "Anderes Projekt",
   "shellCardSearchLabel": "Offene Karten suchen",
   "shellCardSearchNew": "Neu",
+  "shellCardSearchQuiet": "Ruhemodus",
   "shellCardSearchShown": "Angezeigt",
   "shellCardSearchUpdateHere": "Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen",
   "shellCardSearchUpdateThere": "Aktualisiere Infinitary auf {mac}, um Änderungen vorzunehmen",
@@ -145,6 +146,17 @@
   "shellPromptVoice": "tippen oder rechte {key} drücken/halten zum Sprechen",
   "shellPromptVoiceShort": "rechte {key} drücken/halten zum Sprechen",
   "shellPromptVoiceShortest": "halt rechte {key}, sprich",
+  "shellQuietMarker": "Ruhe",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "one": "Die im Ruhemodus wartende Karte anzeigen",
+    "other": "Die {count} im Ruhemodus wartenden Karten anzeigen"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "one": "Ruhe · {count} wartet",
+    "other": "Ruhe · {count} warten"
+  },
   "shellReducedMotionChangeLinux": "Zum Ändern schalte die Animationen in den Bedienungshilfen deines Desktops wieder ein.",
   "shellReducedMotionChangeMac": "Zum Ändern öffne Systemeinstellungen › Bedienungshilfen › Bewegung › Bewegung reduzieren.",
   "shellReducedMotionChangeMacDisplay": "Zum Ändern öffne Systemeinstellungen › Bedienungshilfen › Anzeige › Bewegung reduzieren.",

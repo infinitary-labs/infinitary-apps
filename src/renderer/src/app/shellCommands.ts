@@ -732,6 +732,11 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
     const s = useShellStore.getState();
     s.setPrivateDetailsShown(!s.privateDetailsShown);
   },
+  "cards.quiet": () => {
+    const s = useShellStore.getState();
+    s.setQuietMode(!s.quietMode);
+  },
+  "cards.quiet-show": () => useShellStore.getState().showQuietCards(),
   "crew-grouping.computer": () => useShellStore.getState().setCrewGrouping("computer"),
   "crew-grouping.project": () => useShellStore.getState().setCrewGrouping("project"),
   "crew-grouping.none": () => useShellStore.getState().setCrewGrouping("none"),

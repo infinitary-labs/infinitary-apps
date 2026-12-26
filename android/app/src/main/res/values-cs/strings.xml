@@ -1874,6 +1874,10 @@
     <string name="commandCardsPreviousTab">Předchozí záložka</string>
     <string name="commandCardsPreviousTabWords">úkol, záložka</string>
     <string name="commandCardsQuestionWords">rozhodnutí, vybrat, možnost, odpověď, skočit</string>
+    <string name="commandCardsQuiet">Zapnout nebo vypnout tichý režim</string>
+    <string name="commandCardsQuietShow">Zobrazit karty čekající v tichém režimu</string>
+    <string name="commandCardsQuietShowWords">ticho, čekající, přivolat, zobrazit, karty, počet</string>
+    <string name="commandCardsQuietWords">ticho, nerušit, soustředění, zadržet, vyskakovat, rušit, karty, čekající</string>
     <string name="commandCardsReviewModel">Vybrat model pro kontrolu této karty</string>
     <string name="commandCardsReviewModelWords">model, kritika, kontrola, pečlivě, vybrat, úroveň, nabídka</string>
     <string name="commandCardsSelectWords">Vybrat slova v kartě</string>
@@ -6758,6 +6762,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">Není zobrazena žádná karta</string>
     <string name="refuseNoCardIsShownOrPutAside">Žádná karta není zobrazena ani dána stranou</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">V tichém režimu nečeká žádná karta</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Žádné vlákno karty není posunuté nad svou nejnovější zprávu</string>
     <string name="refuseNoCardsAreOpen">Nejsou otevřené žádné karty</string>
     <string name="refuseNoMessageToRevert">Není co vzít zpět: zpráva je starší než minuta, nebo už byla vzata zpět</string>
@@ -6769,6 +6774,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">Žádná aktualizace teď neukládá práci</string>
     <string name="refuseNothingIsBeingFound">V této kartě se nic nehledá</string>
     <string name="refuseOnlyOneFirstMate">Je tu jen jeden první důstojník</string>
+    <string name="refuseQuietModeIsOff">Tichý režim je vypnutý</string>
     <string name="refuseRunbooksFolderOn">Vaše složka s postupy je na počítači %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Tajné údaje v tomto sestavení nejsou</string>
     <string name="refuseSecretsTab">Tajné údaje</string>
@@ -7371,6 +7377,8 @@
     <string name="settingsAppearanceKeepMaximized">Ponechat karty maximalizované</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Když maximalizujete kartu, zůstane každá karta maximalizovaná, dokud některou neobnovíte.</string>
     <string name="settingsAppearanceOwnLook">Nastaveno jen pro %2$s. %1$s má vlastní nastavení.</string>
+    <string name="settingsAppearanceQuietMode">Tichý režim</string>
+    <string name="settingsAppearanceQuietModeDescription">Nové karty čekají ve svých úkolech, místo aby se objevily samy. Horní lišta je počítá; klikněte na ni a uvidíte je.</string>
     <string name="settingsAppearanceSideBySide">Zobrazení vedle sebe v širokých oknech</string>
     <string name="settingsAppearanceSideBySideDescription">V širokém okně se seznam, karta a konverzace zobrazují ve sloupcích.</string>
     <string name="settingsAppearanceSize">Velikost</string>
@@ -9301,6 +9309,7 @@
     <string name="settingsPlaceWordsNotifications">upozornění, oznámení, výstrahy, bannery</string>
     <string name="settingsPlaceWordsPrivateDetails">soukromí, e-mail, IP adresa, klíč, sdílení obrazovky, streamování, nahrávání, skrýt</string>
     <string name="settingsPlaceWordsPurge">smazat, vymazat, uklidit, místo na disku</string>
+    <string name="settingsPlaceWordsQuietMode">nerušit, soustředění, vyskakovat, rušit, karty, čekající</string>
     <string name="settingsPlaceWordsReset">začít znovu, vymazat, tovární nastavení</string>
     <string name="settingsPlaceWordsSize">zoom, přiblížení, měřítko, velikost textu, větší, menší</string>
     <string name="settingsPlaceWordsSound">zvuk, audio, hudba</string>
@@ -10983,6 +10992,7 @@
     <string name="shellCardSearchHeld">Jiný projekt</string>
     <string name="shellCardSearchLabel">Hledat otevřené karty</string>
     <string name="shellCardSearchNew">Nové</string>
+    <string name="shellCardSearchQuiet">Tichý režim</string>
     <string name="shellCardSearchShown">Zobrazené</string>
     <string name="shellCardSearchUpdateHere">Pro změny aktualizujte aplikaci Infinitary na tomto počítači</string>
     <string name="shellCardSearchUpdateThere">Pro změny aktualizujte aplikaci Infinitary na počítači %1$s</string>
@@ -11110,6 +11120,19 @@
     <string name="shellPromptVoice">pište, nebo pro mluvení stiskněte či podržte pravý %1$s</string>
     <string name="shellPromptVoiceShort">pro mluvení stiskněte či podržte pravý %1$s</string>
     <string name="shellPromptVoiceShortest">podržte pravý %1$s a mluvte</string>
+    <string name="shellQuietMarker">Ticho</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="one">Zobrazit kartu čekající v tichém režimu</item>
+        <item quantity="few">Zobrazit %1$s karty čekající v tichém režimu</item>
+        <item quantity="many">Zobrazit %1$s karty čekající v tichém režimu</item>
+        <item quantity="other">Zobrazit %1$s karet čekajících v tichém režimu</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="one">Ticho · %1$s čeká</item>
+        <item quantity="few">Ticho · %1$s čekají</item>
+        <item quantity="many">Ticho · %1$s čeká</item>
+        <item quantity="other">Ticho · %1$s čeká</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">Chcete-li to změnit, znovu zapněte animace v nastavení přístupnosti vašeho pracovního prostředí.</string>
     <string name="shellReducedMotionChangeMac">Chcete-li to změnit, otevřete Nastavení systému › Zpřístupnění › Pohyb › Omezit pohyb.</string>
     <string name="shellReducedMotionChangeMacDisplay">Chcete-li to změnit, otevřete Nastavení systému › Zpřístupnění › Monitor › Omezit pohyb.</string>

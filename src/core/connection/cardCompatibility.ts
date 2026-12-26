@@ -54,6 +54,8 @@ export const CARD_VIEW = contractChange("card-view");
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
 /** Personal details drawn in the open, in the look (`private-details-shown.md`). */
 export const PRIVATE_DETAILS_SHOWN = contractChange("private-details-shown");
+/** Quiet mode in the look (`quiet-mode.md`). */
+export const QUIET_MODE = contractChange("quiet-mode");
 /** Sizes below 100 in the look (`smaller-sizes.md`). */
 export const SMALLER_SIZES = contractChange("smaller-sizes");
 /**

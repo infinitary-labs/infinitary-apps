@@ -8,7 +8,11 @@ import type { ShellState } from "./store";
 export type CardSearchState = Pick<
   ShellState,
   "cards" | "heldBackCardIds" | "unreadCardIds" | "cardIndex" | "records" | "thisMac"
->;
+> &
+  Partial<Pick<ShellState, "typingHeldCardIds">> & {
+    /** The held-back cards quiet mode alone keeps waiting (`quietWaitingCards`). */
+    quietCardIds?: readonly string[];
+  };
 
 export type CardSearchRow = {
   cardId: string;
@@ -38,7 +42,7 @@ export type CardSearchFacts = {
   away?: boolean;
 };
 
-type State = "shown" | "new" | "aside" | "held" | "waiting" | "away";
+type State = "shown" | "new" | "aside" | "held" | "quiet" | "waiting" | "away";
 
 export function searchableCard(card: Card): boolean {
   return !card.ended && (card.minimized === true || onStage(card));
@@ -105,7 +109,7 @@ function waitRefusal(card: Card, wait: CardWait | undefined, mac: ShellState["th
  * of them, in its title, its task's title, its task key, its project or its
  * author; those holding more come first, and cards holding as many keep the
  * order the list has untyped: the pager's, then put aside by newest, then
- * held back by the project focus, then waiting, each card followed by the
+ * held back by the project focus, quiet mode or typing, then waiting, each card followed by the
  * rows inside it.
  */
 export function cardSearchRows(
@@ -143,6 +147,7 @@ export function cardSearchRows(
     new: m.shellCardSearchNew(),
     aside: m.shellCardSearchAside(),
     held: m.shellCardSearchHeld(),
+    quiet: m.shellCardSearchQuiet(),
     waiting: m.shellCardSearchWaiting(),
     away: m.shellCardSearchAway(),
   };
@@ -193,7 +198,11 @@ export function cardSearchRows(
   };
   group(onStack, (card) => (card.id !== shown && unread.has(card.id) ? "new" : "shown"));
   group(aside, () => "aside");
-  group(other, () => "held");
+  // Held back by quiet mode, by the project focus, or for a moment while the
+  // person types, after which it comes as new (docs/quiet-mode.md).
+  const quiet = new Set(shell.quietCardIds);
+  const typing = new Set(shell.typingHeldCardIds);
+  group(other, (card) => (quiet.has(card.id) ? "quiet" : typing.has(card.id) ? "new" : "held"));
   group(waiting, (card) => (facts(card).away === true ? "away" : "waiting"));
   // A stable sort keeps the untyped order among cards holding as many words.
   return listed.sort((a, b) => b.holds - a.holds).map(({ row }) => row);

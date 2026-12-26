@@ -10,14 +10,18 @@ describe("appearance saves", () => {
     showCrewModelNames: true,
   } as const;
 
-  function arrange(write: (appearance: Record<string, unknown>) => Promise<unknown>) {
+  function arrange(
+    write: (appearance: Record<string, unknown>) => Promise<unknown>,
+    page: "window" | "overlay" = "window",
+  ) {
     const sent: Record<string, unknown>[] = [];
     const wash: string[] = [];
-    // The window's own page: no card overlay mark on it (src/renderer/src/overlay/overlayPage.ts).
+    // The window's own page has no card overlay mark on it; the overlay's does
+    // (src/renderer/src/overlay/overlayPage.ts).
     vi.stubGlobal("document", {
       documentElement: {
         style: { setProperty: (_name: string, value: string) => wash.push(value) },
-        hasAttribute: () => false,
+        hasAttribute: () => page === "overlay",
       },
     });
     vi.stubGlobal("window", {
@@ -127,6 +131,22 @@ describe("appearance saves", () => {
     expect(useShellStore.getState().crewLabels).toBe("off");
     useShellStore.getState().applyAppearance({ ...SAVED, theme: "light" });
     expect(useShellStore.getState()).toMatchObject({ theme: "light", crewLabels: "model" });
+  });
+
+  // Issue #1801: the window holds cards back while quiet mode is saved on;
+  // the card overlay, opened by the person's own key to see their cards,
+  // never does (docs/quiet-mode.md).
+  it("keeps quiet mode as saved in the window and off on the card overlay", async () => {
+    const { sent } = arrange(async (appearance) => appearance);
+    useShellStore.getState().setQuietMode(true);
+    expect(useShellStore.getState().quietMode).toBe(true);
+    await vi.waitFor(() => expect(sent).toEqual([expect.objectContaining({ quietMode: true })]));
+    vi.unstubAllGlobals();
+    resetShell();
+
+    arrange(async (appearance) => appearance, "overlay");
+    useShellStore.getState().applyAppearance({ ...SAVED, quietMode: true });
+    expect(useShellStore.getState().quietMode).toBe(false);
   });
 
   // The bug: a reset kept the saver's look, so a voice move test's look reached the card

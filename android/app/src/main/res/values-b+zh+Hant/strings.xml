@@ -1625,6 +1625,10 @@
     <string name="commandCardsPreviousTab">上一個分頁</string>
     <string name="commandCardsPreviousTabWords">任務, 分頁</string>
     <string name="commandCardsQuestionWords">決定, 選擇, 選項, 回答, 跳轉</string>
+    <string name="commandCardsQuiet">開啟或關閉安靜模式</string>
+    <string name="commandCardsQuietShow">顯示安靜模式中等待的卡片</string>
+    <string name="commandCardsQuietShowWords">安靜, 等待, 拿回, 顯示, 卡片, 數量</string>
+    <string name="commandCardsQuietWords">安靜, 勿擾, 專注, 暫緩, 彈出, 打擾, 卡片, 等待</string>
     <string name="commandCardsReviewModel">為這張卡片的審查選擇模型</string>
     <string name="commandCardsReviewModelWords">模型, 評審, 審查, 仔細, 選擇, 級別, 選單</string>
     <string name="commandCardsSelectWords">選取卡片中的文字</string>
@@ -6080,6 +6084,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">目前沒有顯示卡片</string>
     <string name="refuseNoCardIsShownOrPutAside">目前沒有顯示或放到一旁的卡片</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">安靜模式中沒有等待的卡片</string>
     <string name="refuseNoCardThreadIsReadAboveIts">沒有卡片討論串停在最新訊息之前</string>
     <string name="refuseNoCardsAreOpen">沒有開啟的卡片</string>
     <string name="refuseNoMessageToRevert">沒有可撤回的訊息：已超過一分鐘或已經撤回</string>
@@ -6091,6 +6096,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">目前沒有更新正在儲存工作</string>
     <string name="refuseNothingIsBeingFound">這張卡片中沒有正在尋找的內容</string>
     <string name="refuseOnlyOneFirstMate">這裡只有一位大副</string>
+    <string name="refuseQuietModeIsOff">安靜模式已關閉</string>
     <string name="refuseRunbooksFolderOn">你的作業手冊資料夾在 %1$s 上</string>
     <string name="refuseSecretsIsNotInThisBuild">這個版本沒有機密功能</string>
     <string name="refuseSecretsTab">機密</string>
@@ -6642,6 +6648,8 @@
     <string name="settingsAppearanceKeepMaximized">讓卡片保持最大化</string>
     <string name="settingsAppearanceKeepMaximizedDescription">最大化一張卡片後，所有卡片都會保持最大化，直到你還原其中一張。</string>
     <string name="settingsAppearanceOwnLook">只在 %2$s 上設定。%1$s 保留自己的設定。</string>
+    <string name="settingsAppearanceQuietMode">安靜模式</string>
+    <string name="settingsAppearanceQuietModeDescription">新卡片會在各自的任務中等待，不會自行彈出。頂端列會顯示數量，點按即可查看。</string>
     <string name="settingsAppearanceSideBySide">在寬視窗中並排顯示檢視</string>
     <string name="settingsAppearanceSideBySideDescription">在寬視窗中，清單、卡片和對話會以欄的形式並排顯示。</string>
     <string name="settingsAppearanceSize">大小</string>
@@ -8449,6 +8457,7 @@
     <string name="settingsPlaceWordsNotifications">通知, 提醒, 橫幅</string>
     <string name="settingsPlaceWordsPrivateDetails">隱私, 電子郵件, IP 位址, 金鑰, 螢幕分享, 直播, 錄影, 隱藏</string>
     <string name="settingsPlaceWordsPurge">刪除, 清除, 清理, 磁碟空間</string>
+    <string name="settingsPlaceWordsQuietMode">勿擾, 專注, 彈出, 打擾, 卡片, 等待</string>
     <string name="settingsPlaceWordsReset">重新開始, 清除, 回復原廠</string>
     <string name="settingsPlaceWordsSize">縮放, 比例, 文字大小, 放大, 縮小</string>
     <string name="settingsPlaceWordsSound">聲音, 音訊, 音樂</string>
@@ -10017,6 +10026,7 @@
     <string name="shellCardSearchHeld">其他專案</string>
     <string name="shellCardSearchLabel">搜尋開啟的卡片</string>
     <string name="shellCardSearchNew">新卡片</string>
+    <string name="shellCardSearchQuiet">安靜模式</string>
     <string name="shellCardSearchShown">已顯示</string>
     <string name="shellCardSearchUpdateHere">更新此電腦上的 Infinitary 後才能進行變更</string>
     <string name="shellCardSearchUpdateThere">更新 %1$s 上的 Infinitary 後才能進行變更</string>
@@ -10135,6 +10145,13 @@
     <string name="shellPromptVoice">輸入文字，或按一下/按住右側 %1$s 說話</string>
     <string name="shellPromptVoiceShort">按一下/按住右側 %1$s 說話</string>
     <string name="shellPromptVoiceShortest">按住右側 %1$s 說話</string>
+    <string name="shellQuietMarker">安靜</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="other">顯示安靜模式中等待的 %1$s 張卡片</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="other">安靜 · %1$s 張等待中</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">若要變更，請在桌面環境的輔助使用設定中重新開啟動畫。</string>
     <string name="shellReducedMotionChangeMac">若要變更，請開啟「系統設定」›「輔助使用」›「動態效果」›「減少動態效果」。</string>
     <string name="shellReducedMotionChangeMacDisplay">若要變更，請開啟「系統設定」›「輔助使用」›「顯示器」›「減少動態效果」。</string>

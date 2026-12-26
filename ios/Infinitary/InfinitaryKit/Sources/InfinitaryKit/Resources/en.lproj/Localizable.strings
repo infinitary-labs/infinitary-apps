@@ -1373,6 +1373,10 @@
 "commandCardsPreviousTab" = "Previous tab";
 "commandCardsPreviousTabWords" = "task, tab";
 "commandCardsQuestionWords" = "decision, pick, option, answer, jump";
+"commandCardsQuiet" = "Turn quiet mode on or off";
+"commandCardsQuietShow" = "Show cards waiting in quiet mode";
+"commandCardsQuietShowWords" = "quiet, waiting, bring, show, cards, count";
+"commandCardsQuietWords" = "quiet, do not disturb, focus, hold, pop up, interrupt, cards, waiting";
 "commandCardsReviewModel" = "Choose a model for this card's review";
 "commandCardsReviewModelWords" = "model, critique, review, carefully, choose, pick, level, dropdown";
 "commandCardsSelectWords" = "Select words in the card";
@@ -5399,6 +5403,7 @@
 "refuseNoCallIsOn" = "No call is on";
 "refuseNoCardIsShown" = "No card is shown";
 "refuseNoCardIsShownOrPutAside" = "No card is shown or put aside";
+"refuseNoCardIsWaitingInQuietMode" = "No card is waiting in quiet mode";
 "refuseNoCardThreadIsReadAboveIts" = "No card thread is read above its latest message";
 "refuseNoCardsAreOpen" = "No cards are open";
 "refuseNoMessageToRevert" = "No message to revert: it is past a minute old or already reverted";
@@ -5410,6 +5415,7 @@
 "refuseNoUpdateIsSavingWorkNow" = "No update is saving work now";
 "refuseNothingIsBeingFound" = "Nothing is being found in this card";
 "refuseOnlyOneFirstMate" = "Only one first mate is kept here";
+"refuseQuietModeIsOff" = "Quiet mode is off";
 "refuseRunbooksFolderOn" = "Your runbooks folder is on %1$@";
 "refuseSecretsIsNotInThisBuild" = "Secrets is not in this build";
 "refuseSecretsTab" = "Secrets";
@@ -5910,6 +5916,8 @@
 "settingsAppearanceKeepMaximized" = "Keep cards maximized";
 "settingsAppearanceKeepMaximizedDescription" = "After you maximize a card, every card stays maximized until you restore one.";
 "settingsAppearanceOwnLook" = "Set on %2$@ only. %1$@ keeps its own.";
+"settingsAppearanceQuietMode" = "Quiet mode";
+"settingsAppearanceQuietModeDescription" = "New cards wait in their tasks instead of coming up on their own. The top bar counts them; press it to see them.";
 "settingsAppearanceSideBySide" = "Show views side by side on wide windows";
 "settingsAppearanceSideBySideDescription" = "On a wide window, the list, the card and the conversation show as columns.";
 "settingsAppearanceSize" = "Size";
@@ -7594,6 +7602,7 @@
 "settingsPlaceWordsNotifications" = "notifications, alerts, banners";
 "settingsPlaceWordsPrivateDetails" = "privacy, email, IP address, key, screen sharing, streaming, recording, hide";
 "settingsPlaceWordsPurge" = "delete, erase, clean up, disk space";
+"settingsPlaceWordsQuietMode" = "do not disturb, focus, pop up, interrupt, cards, waiting";
 "settingsPlaceWordsReset" = "start over, erase, factory";
 "settingsPlaceWordsSize" = "zoom, scale, text size, bigger, smaller";
 "settingsPlaceWordsSound" = "sound, audio, music";
@@ -9048,6 +9057,7 @@
 "shellCardSearchHeld" = "Other project";
 "shellCardSearchLabel" = "Search open cards";
 "shellCardSearchNew" = "New";
+"shellCardSearchQuiet" = "Quiet mode";
 "shellCardSearchShown" = "Shown";
 "shellCardSearchUpdateHere" = "Update Infinitary on this computer to make changes";
 "shellCardSearchUpdateThere" = "Update Infinitary on %1$@ to make changes";
@@ -9157,6 +9167,7 @@
 "shellPromptVoice" = "type, or press/hold right %1$@ to talk";
 "shellPromptVoiceShort" = "press/hold right %1$@ to talk";
 "shellPromptVoiceShortest" = "hold right %1$@ to talk";
+"shellQuietMarker" = "Quiet";
 "shellReducedMotionChangeLinux" = "To change it, turn animations back on in your desktop's accessibility settings.";
 "shellReducedMotionChangeMac" = "To change it, open System Settings › Accessibility › Motion › Reduce motion.";
 "shellReducedMotionChangeMacDisplay" = "To change it, open System Settings › Accessibility › Display › Reduce motion.";

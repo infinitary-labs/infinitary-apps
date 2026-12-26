@@ -1373,6 +1373,10 @@
 "commandCardsPreviousTab" = "上一个标签页";
 "commandCardsPreviousTabWords" = "任务, 标签页";
 "commandCardsQuestionWords" = "决定, 选择, 选项, 回答, 跳转";
+"commandCardsQuiet" = "开启或关闭安静模式";
+"commandCardsQuietShow" = "显示安静模式中等待的卡片";
+"commandCardsQuietShowWords" = "安静, 等待, 拿回, 显示, 卡片, 数量";
+"commandCardsQuietWords" = "安静, 勿扰, 专注, 暂缓, 弹出, 打扰, 卡片, 等待";
 "commandCardsReviewModel" = "为这张卡片的审查选择模型";
 "commandCardsReviewModelWords" = "模型, 评审, 审查, 仔细, 选择, 级别, 菜单";
 "commandCardsSelectWords" = "选择卡片中的文字";
@@ -5399,6 +5403,7 @@
 "refuseNoCallIsOn" = "当前没有通话";
 "refuseNoCardIsShown" = "没有显示任何卡片";
 "refuseNoCardIsShownOrPutAside" = "没有显示或放到一边的卡片";
+"refuseNoCardIsWaitingInQuietMode" = "安静模式中没有等待的卡片";
 "refuseNoCardThreadIsReadAboveIts" = "没有哪张卡片的讨论停在最新消息之上";
 "refuseNoCardsAreOpen" = "没有打开的卡片";
 "refuseNoMessageToRevert" = "没有可撤回的消息：已超过一分钟或已经撤回";
@@ -5410,6 +5415,7 @@
 "refuseNoUpdateIsSavingWorkNow" = "目前没有更新在保存工作";
 "refuseNothingIsBeingFound" = "此卡片中没有正在查找的内容";
 "refuseOnlyOneFirstMate" = "这里只有一位大副";
+"refuseQuietModeIsOff" = "安静模式已关闭";
 "refuseRunbooksFolderOn" = "你的操作手册文件夹在 %1$@ 上";
 "refuseSecretsIsNotInThisBuild" = "此版本不包含机密功能";
 "refuseSecretsTab" = "机密";
@@ -5910,6 +5916,8 @@
 "settingsAppearanceKeepMaximized" = "保持卡片最大化";
 "settingsAppearanceKeepMaximizedDescription" = "最大化一张卡片后，所有卡片都会保持最大化，直到你还原其中一张。";
 "settingsAppearanceOwnLook" = "仅在 %2$@ 上设置。%1$@ 保留自己的设置。";
+"settingsAppearanceQuietMode" = "安静模式";
+"settingsAppearanceQuietModeDescription" = "新卡片会在各自的任务中等待，不会自行弹出。顶部栏会显示数量，点按即可查看。";
 "settingsAppearanceSideBySide" = "在宽窗口中并排显示视图";
 "settingsAppearanceSideBySideDescription" = "在宽窗口中，列表、卡片和对话以列的形式并排显示。";
 "settingsAppearanceSize" = "大小";
@@ -7594,6 +7602,7 @@
 "settingsPlaceWordsNotifications" = "通知, 提醒, 横幅";
 "settingsPlaceWordsPrivateDetails" = "隐私, 邮箱, 电子邮件, IP 地址, 密钥, 屏幕共享, 直播, 录屏, 隐藏";
 "settingsPlaceWordsPurge" = "删除, 清除, 清理, 磁盘空间";
+"settingsPlaceWordsQuietMode" = "勿扰, 专注, 弹出, 打扰, 卡片, 等待";
 "settingsPlaceWordsReset" = "重新开始, 清除, 恢复出厂";
 "settingsPlaceWordsSize" = "缩放, 比例, 文字大小, 放大, 缩小";
 "settingsPlaceWordsSound" = "声音, 音频, 音乐";
@@ -9048,6 +9057,7 @@
 "shellCardSearchHeld" = "其他项目";
 "shellCardSearchLabel" = "搜索打开的卡片";
 "shellCardSearchNew" = "新卡片";
+"shellCardSearchQuiet" = "安静模式";
 "shellCardSearchShown" = "已显示";
 "shellCardSearchUpdateHere" = "更新此电脑上的 Infinitary 后才能进行更改";
 "shellCardSearchUpdateThere" = "更新 %1$@ 上的 Infinitary 后才能进行更改";
@@ -9157,6 +9167,7 @@
 "shellPromptVoice" = "输入文字，或按一下/按住右侧 %1$@ 说话";
 "shellPromptVoiceShort" = "按一下/按住右侧 %1$@ 说话";
 "shellPromptVoiceShortest" = "按住右侧 %1$@ 说话";
+"shellQuietMarker" = "安静";
 "shellReducedMotionChangeLinux" = "要更改，请在桌面的辅助功能设置中重新开启动画。";
 "shellReducedMotionChangeMac" = "要更改，请打开“系统设置” › “辅助功能” › “动态效果” › “减弱动态效果”。";
 "shellReducedMotionChangeMacDisplay" = "要更改，请打开“系统设置” › “辅助功能” › “显示” › “减弱动态效果”。";

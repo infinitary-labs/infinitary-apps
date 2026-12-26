@@ -1708,6 +1708,10 @@
     <string name="commandCardsPreviousTab">Previous tab</string>
     <string name="commandCardsPreviousTabWords">task, tab</string>
     <string name="commandCardsQuestionWords">decision, pick, option, answer, jump</string>
+    <string name="commandCardsQuiet">Turn quiet mode on or off</string>
+    <string name="commandCardsQuietShow">Show cards waiting in quiet mode</string>
+    <string name="commandCardsQuietShowWords">quiet, waiting, bring, show, cards, count</string>
+    <string name="commandCardsQuietWords">quiet, do not disturb, focus, hold, pop up, interrupt, cards, waiting</string>
     <string name="commandCardsReviewModel">Choose a model for this card\'s review</string>
     <string name="commandCardsReviewModelWords">model, critique, review, carefully, choose, pick, level, dropdown</string>
     <string name="commandCardsSelectWords">Select words in the card</string>
@@ -6306,6 +6310,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">No card is shown</string>
     <string name="refuseNoCardIsShownOrPutAside">No card is shown or put aside</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">No card is waiting in quiet mode</string>
     <string name="refuseNoCardThreadIsReadAboveIts">No card thread is read above its latest message</string>
     <string name="refuseNoCardsAreOpen">No cards are open</string>
     <string name="refuseNoMessageToRevert">No message to revert: it is past a minute old or already reverted</string>
@@ -6317,6 +6322,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">No update is saving work now</string>
     <string name="refuseNothingIsBeingFound">Nothing is being found in this card</string>
     <string name="refuseOnlyOneFirstMate">Only one first mate is kept here</string>
+    <string name="refuseQuietModeIsOff">Quiet mode is off</string>
     <string name="refuseRunbooksFolderOn">Your runbooks folder is on %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Secrets is not in this build</string>
     <string name="refuseSecretsTab">Secrets</string>
@@ -6885,6 +6891,8 @@
     <string name="settingsAppearanceKeepMaximized">Keep cards maximized</string>
     <string name="settingsAppearanceKeepMaximizedDescription">After you maximize a card, every card stays maximized until you restore one.</string>
     <string name="settingsAppearanceOwnLook">Set on %2$s only. %1$s keeps its own.</string>
+    <string name="settingsAppearanceQuietMode">Quiet mode</string>
+    <string name="settingsAppearanceQuietModeDescription">New cards wait in their tasks instead of coming up on their own. The top bar counts them; press it to see them.</string>
     <string name="settingsAppearanceSideBySide">Show views side by side on wide windows</string>
     <string name="settingsAppearanceSideBySideDescription">On a wide window, the list, the card and the conversation show as columns.</string>
     <string name="settingsAppearanceSize">Size</string>
@@ -8733,6 +8741,7 @@
     <string name="settingsPlaceWordsNotifications">notifications, alerts, banners</string>
     <string name="settingsPlaceWordsPrivateDetails">privacy, email, IP address, key, screen sharing, streaming, recording, hide</string>
     <string name="settingsPlaceWordsPurge">delete, erase, clean up, disk space</string>
+    <string name="settingsPlaceWordsQuietMode">do not disturb, focus, pop up, interrupt, cards, waiting</string>
     <string name="settingsPlaceWordsReset">start over, erase, factory</string>
     <string name="settingsPlaceWordsSize">zoom, scale, text size, bigger, smaller</string>
     <string name="settingsPlaceWordsSound">sound, audio, music</string>
@@ -10339,6 +10348,7 @@
     <string name="shellCardSearchHeld">Other project</string>
     <string name="shellCardSearchLabel">Search open cards</string>
     <string name="shellCardSearchNew">New</string>
+    <string name="shellCardSearchQuiet">Quiet mode</string>
     <string name="shellCardSearchShown">Shown</string>
     <string name="shellCardSearchUpdateHere">Update Infinitary on this computer to make changes</string>
     <string name="shellCardSearchUpdateThere">Update Infinitary on %1$s to make changes</string>
@@ -10460,6 +10470,15 @@
     <string name="shellPromptVoice">type, or press/hold right %1$s to talk</string>
     <string name="shellPromptVoiceShort">press/hold right %1$s to talk</string>
     <string name="shellPromptVoiceShortest">hold right %1$s to talk</string>
+    <string name="shellQuietMarker">Quiet</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="one">Show the card waiting in quiet mode</item>
+        <item quantity="other">Show the %1$s cards waiting in quiet mode</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="one">Quiet · %1$s waiting</item>
+        <item quantity="other">Quiet · %1$s waiting</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">To change it, turn animations back on in your desktop\'s accessibility settings.</string>
     <string name="shellReducedMotionChangeMac">To change it, open System Settings › Accessibility › Motion › Reduce motion.</string>
     <string name="shellReducedMotionChangeMacDisplay">To change it, open System Settings › Accessibility › Display › Reduce motion.</string>

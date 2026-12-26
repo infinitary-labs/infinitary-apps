@@ -1461,6 +1461,10 @@ public enum PhoneMessages {
     public static func `commandCardsPreviousTab`() -> String { PhoneWords.format("commandCardsPreviousTab", []) }
     public static func `commandCardsPreviousTabWords`() -> String { PhoneWords.format("commandCardsPreviousTabWords", []) }
     public static func `commandCardsQuestionWords`() -> String { PhoneWords.format("commandCardsQuestionWords", []) }
+    public static func `commandCardsQuiet`() -> String { PhoneWords.format("commandCardsQuiet", []) }
+    public static func `commandCardsQuietShow`() -> String { PhoneWords.format("commandCardsQuietShow", []) }
+    public static func `commandCardsQuietShowWords`() -> String { PhoneWords.format("commandCardsQuietShowWords", []) }
+    public static func `commandCardsQuietWords`() -> String { PhoneWords.format("commandCardsQuietWords", []) }
     public static func `commandCardsReviewModel`() -> String { PhoneWords.format("commandCardsReviewModel", []) }
     public static func `commandCardsReviewModelWords`() -> String { PhoneWords.format("commandCardsReviewModelWords", []) }
     public static func `commandCardsSelectWords`() -> String { PhoneWords.format("commandCardsSelectWords", []) }
@@ -5630,6 +5634,7 @@ public enum PhoneMessages {
     public static func `refuseNoCardInThisProjectIsPutAside`(`count`: Int) -> String { PhoneWords.format("refuseNoCardInThisProjectIsPutAside", [`count`]) }
     public static func `refuseNoCardIsShown`() -> String { PhoneWords.format("refuseNoCardIsShown", []) }
     public static func `refuseNoCardIsShownOrPutAside`() -> String { PhoneWords.format("refuseNoCardIsShownOrPutAside", []) }
+    public static func `refuseNoCardIsWaitingInQuietMode`() -> String { PhoneWords.format("refuseNoCardIsWaitingInQuietMode", []) }
     public static func `refuseNoCardThreadIsReadAboveIts`() -> String { PhoneWords.format("refuseNoCardThreadIsReadAboveIts", []) }
     public static func `refuseNoCardsAreOpen`() -> String { PhoneWords.format("refuseNoCardsAreOpen", []) }
     public static func `refuseNoMessageToRevert`() -> String { PhoneWords.format("refuseNoMessageToRevert", []) }
@@ -5641,6 +5646,7 @@ public enum PhoneMessages {
     public static func `refuseNoUpdateIsSavingWorkNow`() -> String { PhoneWords.format("refuseNoUpdateIsSavingWorkNow", []) }
     public static func `refuseNothingIsBeingFound`() -> String { PhoneWords.format("refuseNothingIsBeingFound", []) }
     public static func `refuseOnlyOneFirstMate`() -> String { PhoneWords.format("refuseOnlyOneFirstMate", []) }
+    public static func `refuseQuietModeIsOff`() -> String { PhoneWords.format("refuseQuietModeIsOff", []) }
     public static func `refuseRunbooksFolderOn`(`computer`: String) -> String { PhoneWords.format("refuseRunbooksFolderOn", [`computer`]) }
     public static func `refuseSecretsIsNotInThisBuild`() -> String { PhoneWords.format("refuseSecretsIsNotInThisBuild", []) }
     public static func `refuseSecretsTab`() -> String { PhoneWords.format("refuseSecretsTab", []) }
@@ -6158,6 +6164,8 @@ public enum PhoneMessages {
     public static func `settingsAppearanceKeepMaximized`() -> String { PhoneWords.format("settingsAppearanceKeepMaximized", []) }
     public static func `settingsAppearanceKeepMaximizedDescription`() -> String { PhoneWords.format("settingsAppearanceKeepMaximizedDescription", []) }
     public static func `settingsAppearanceOwnLook`(`computer`: String, `place`: String) -> String { PhoneWords.format("settingsAppearanceOwnLook", [`computer`, `place`]) }
+    public static func `settingsAppearanceQuietMode`() -> String { PhoneWords.format("settingsAppearanceQuietMode", []) }
+    public static func `settingsAppearanceQuietModeDescription`() -> String { PhoneWords.format("settingsAppearanceQuietModeDescription", []) }
     public static func `settingsAppearanceSideBySide`() -> String { PhoneWords.format("settingsAppearanceSideBySide", []) }
     public static func `settingsAppearanceSideBySideDescription`() -> String { PhoneWords.format("settingsAppearanceSideBySideDescription", []) }
     public static func `settingsAppearanceSize`() -> String { PhoneWords.format("settingsAppearanceSize", []) }
@@ -7883,6 +7891,7 @@ public enum PhoneMessages {
     public static func `settingsPlaceWordsNotifications`() -> String { PhoneWords.format("settingsPlaceWordsNotifications", []) }
     public static func `settingsPlaceWordsPrivateDetails`() -> String { PhoneWords.format("settingsPlaceWordsPrivateDetails", []) }
     public static func `settingsPlaceWordsPurge`() -> String { PhoneWords.format("settingsPlaceWordsPurge", []) }
+    public static func `settingsPlaceWordsQuietMode`() -> String { PhoneWords.format("settingsPlaceWordsQuietMode", []) }
     public static func `settingsPlaceWordsReset`() -> String { PhoneWords.format("settingsPlaceWordsReset", []) }
     public static func `settingsPlaceWordsSize`() -> String { PhoneWords.format("settingsPlaceWordsSize", []) }
     public static func `settingsPlaceWordsSound`() -> String { PhoneWords.format("settingsPlaceWordsSound", []) }
@@ -9375,6 +9384,7 @@ public enum PhoneMessages {
     public static func `shellCardSearchHeld`() -> String { PhoneWords.format("shellCardSearchHeld", []) }
     public static func `shellCardSearchLabel`() -> String { PhoneWords.format("shellCardSearchLabel", []) }
     public static func `shellCardSearchNew`() -> String { PhoneWords.format("shellCardSearchNew", []) }
+    public static func `shellCardSearchQuiet`() -> String { PhoneWords.format("shellCardSearchQuiet", []) }
     public static func `shellCardSearchShown`() -> String { PhoneWords.format("shellCardSearchShown", []) }
     public static func `shellCardSearchUpdateHere`() -> String { PhoneWords.format("shellCardSearchUpdateHere", []) }
     public static func `shellCardSearchUpdateThere`(`mac`: String) -> String { PhoneWords.format("shellCardSearchUpdateThere", [`mac`]) }
@@ -9487,6 +9497,9 @@ public enum PhoneMessages {
     public static func `shellPromptVoice`(`key`: String) -> String { PhoneWords.format("shellPromptVoice", [`key`]) }
     public static func `shellPromptVoiceShort`(`key`: String) -> String { PhoneWords.format("shellPromptVoiceShort", [`key`]) }
     public static func `shellPromptVoiceShortest`(`key`: String) -> String { PhoneWords.format("shellPromptVoiceShortest", [`key`]) }
+    public static func `shellQuietMarker`() -> String { PhoneWords.format("shellQuietMarker", []) }
+    public static func `shellQuietMarkerShow`(`count`: Int) -> String { PhoneWords.format("shellQuietMarkerShow", [`count`]) }
+    public static func `shellQuietMarkerWaiting`(`count`: Int) -> String { PhoneWords.format("shellQuietMarkerWaiting", [`count`]) }
     public static func `shellReducedMotionChangeLinux`() -> String { PhoneWords.format("shellReducedMotionChangeLinux", []) }
     public static func `shellReducedMotionChangeMac`() -> String { PhoneWords.format("shellReducedMotionChangeMac", []) }
     public static func `shellReducedMotionChangeMacDisplay`() -> String { PhoneWords.format("shellReducedMotionChangeMacDisplay", []) }
@@ -11623,6 +11636,10 @@ extension PhoneWords {
         "commandCardsPreviousTab": [],
         "commandCardsPreviousTabWords": [],
         "commandCardsQuestionWords": [],
+        "commandCardsQuiet": [],
+        "commandCardsQuietShow": [],
+        "commandCardsQuietShowWords": [],
+        "commandCardsQuietWords": [],
         "commandCardsReviewModel": [],
         "commandCardsReviewModelWords": [],
         "commandCardsSelectWords": [],
@@ -15792,6 +15809,7 @@ extension PhoneWords {
         "refuseNoCardInThisProjectIsPutAside": ["count"],
         "refuseNoCardIsShown": [],
         "refuseNoCardIsShownOrPutAside": [],
+        "refuseNoCardIsWaitingInQuietMode": [],
         "refuseNoCardThreadIsReadAboveIts": [],
         "refuseNoCardsAreOpen": [],
         "refuseNoMessageToRevert": [],
@@ -15803,6 +15821,7 @@ extension PhoneWords {
         "refuseNoUpdateIsSavingWorkNow": [],
         "refuseNothingIsBeingFound": [],
         "refuseOnlyOneFirstMate": [],
+        "refuseQuietModeIsOff": [],
         "refuseRunbooksFolderOn": ["computer"],
         "refuseSecretsIsNotInThisBuild": [],
         "refuseSecretsTab": [],
@@ -16320,6 +16339,8 @@ extension PhoneWords {
         "settingsAppearanceKeepMaximized": [],
         "settingsAppearanceKeepMaximizedDescription": [],
         "settingsAppearanceOwnLook": ["computer", "place"],
+        "settingsAppearanceQuietMode": [],
+        "settingsAppearanceQuietModeDescription": [],
         "settingsAppearanceSideBySide": [],
         "settingsAppearanceSideBySideDescription": [],
         "settingsAppearanceSize": [],
@@ -18045,6 +18066,7 @@ extension PhoneWords {
         "settingsPlaceWordsNotifications": [],
         "settingsPlaceWordsPrivateDetails": [],
         "settingsPlaceWordsPurge": [],
+        "settingsPlaceWordsQuietMode": [],
         "settingsPlaceWordsReset": [],
         "settingsPlaceWordsSize": [],
         "settingsPlaceWordsSound": [],
@@ -19537,6 +19559,7 @@ extension PhoneWords {
         "shellCardSearchHeld": [],
         "shellCardSearchLabel": [],
         "shellCardSearchNew": [],
+        "shellCardSearchQuiet": [],
         "shellCardSearchShown": [],
         "shellCardSearchUpdateHere": [],
         "shellCardSearchUpdateThere": ["mac"],
@@ -19649,6 +19672,9 @@ extension PhoneWords {
         "shellPromptVoice": ["key"],
         "shellPromptVoiceShort": ["key"],
         "shellPromptVoiceShortest": ["key"],
+        "shellQuietMarker": [],
+        "shellQuietMarkerShow": ["count"],
+        "shellQuietMarkerWaiting": ["count"],
         "shellReducedMotionChangeLinux": [],
         "shellReducedMotionChangeMac": [],
         "shellReducedMotionChangeMacDisplay": [],
@@ -20652,6 +20678,8 @@ extension PhoneWords {
         "shellGateFreshCheckLine": "count",
         "shellProjectMoreCount": "count",
         "shellProjectWaitingElsewhere": "count",
+        "shellQuietMarkerShow": "count",
+        "shellQuietMarkerWaiting": "count",
         "taskChecksAllowedToFailCount": "count",
         "taskChecksCancelledCount": "count",
         "taskChecksDidNotStartCount": "count",

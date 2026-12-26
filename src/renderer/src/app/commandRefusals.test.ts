@@ -794,6 +794,22 @@ describe("why a window command cannot run now", () => {
     }
   });
 
+  // Issue #1801: the person asks for the cards quiet mode keeps waiting.
+  it("shows the cards waiting in quiet mode only from home while some wait, and toggles quiet mode anywhere", () => {
+    const quiet = { ...HOME, quietMode: true, heldBackCardIds: ["b"] };
+    expect(commandRefusal("cards.quiet-show", quiet, CLEAR)).toBeNull();
+    expect(commandRefusal("cards.quiet-show", { ...quiet, heldBackCardIds: [] }, CLEAR)).toBe(
+      "No card is waiting in quiet mode",
+    );
+    expect(commandRefusal("cards.quiet-show", { ...quiet, quietMode: false }, CLEAR)).toBe(
+      "Quiet mode is off",
+    );
+    expect(commandRefusal("cards.quiet-show", { ...quiet, view: "settings" }, CLEAR)).toBe(
+      "Settings is open",
+    );
+    expect(commandRefusal("cards.quiet", { ...HOME, view: "settings" }, CLEAR)).toBeNull();
+  });
+
   it("moves between the window's parts from home or Settings, but not during a recording", () => {
     for (const id of ["regions.next", "regions.previous"] as const) {
       expect(commandRefusal(id, { ...HOME, view: "settings" }, CLEAR)).toBeNull();

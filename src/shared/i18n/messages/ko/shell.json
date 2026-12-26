@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "다른 프로젝트",
   "shellCardSearchLabel": "열린 카드 검색",
   "shellCardSearchNew": "새 카드",
+  "shellCardSearchQuiet": "조용 모드",
   "shellCardSearchShown": "표시됨",
   "shellCardSearchUpdateHere": "변경하려면 이 컴퓨터의 Infinitary를 업데이트하세요",
   "shellCardSearchUpdateThere": "변경하려면 {mac}의 Infinitary를 업데이트하세요",
@@ -142,6 +143,15 @@
   "shellPromptVoice": "입력하거나, 오른쪽 {key} 키를 누르거나 누른 채로 말하기",
   "shellPromptVoiceShort": "오른쪽 {key} 키를 누르거나 누른 채로 말하기",
   "shellPromptVoiceShortest": "오른쪽 {key} 키 누른 채 말하기",
+  "shellQuietMarker": "조용",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "other": "조용 모드에서 기다리는 카드 {count}장 보기"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "other": "조용 · {count}장 대기 중"
+  },
   "shellReducedMotionChangeLinux": "바꾸려면 데스크톱의 접근성 설정에서 애니메이션을 다시 켜세요.",
   "shellReducedMotionChangeMac": "바꾸려면 시스템 설정 › 손쉬운 사용 › 동작 › 동작 줄이기를 여세요.",
   "shellReducedMotionChangeMacDisplay": "바꾸려면 시스템 설정 › 손쉬운 사용 › 디스플레이 › 동작 줄이기를 여세요.",

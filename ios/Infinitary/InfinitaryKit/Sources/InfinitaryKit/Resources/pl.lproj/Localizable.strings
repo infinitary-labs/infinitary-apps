@@ -1373,6 +1373,10 @@
 "commandCardsPreviousTab" = "Poprzednia zakładka";
 "commandCardsPreviousTabWords" = "zadanie, zakładka";
 "commandCardsQuestionWords" = "decyzja, wybór, opcja, odpowiedź, skocz";
+"commandCardsQuiet" = "Włącz lub wyłącz tryb cichy";
+"commandCardsQuietShow" = "Pokaż karty czekające w trybie cichym";
+"commandCardsQuietShowWords" = "cisza, czekające, przywołaj, pokaż, karty, liczba";
+"commandCardsQuietWords" = "cisza, nie przeszkadzać, skupienie, wstrzymaj, wyskakujące, przerywać, karty, czekające";
 "commandCardsReviewModel" = "Wybierz model do przeglądu tej karty";
 "commandCardsReviewModelWords" = "model, krytyka, przegląd, starannie, wybierz, poziom, menu";
 "commandCardsSelectWords" = "Zaznacz słowa w karcie";
@@ -5399,6 +5403,7 @@
 "refuseNoCallIsOn" = "Nie trwa żadne połączenie";
 "refuseNoCardIsShown" = "Żadna karta nie jest pokazana";
 "refuseNoCardIsShownOrPutAside" = "Żadna karta nie jest pokazana ani odłożona na bok";
+"refuseNoCardIsWaitingInQuietMode" = "Żadna karta nie czeka w trybie cichym";
 "refuseNoCardThreadIsReadAboveIts" = "Żaden wątek karty nie jest czytany powyżej najnowszej wiadomości";
 "refuseNoCardsAreOpen" = "Żadna karta nie jest otwarta";
 "refuseNoMessageToRevert" = "Nie ma wiadomości do cofnięcia: ma ponad minutę albo już ją cofnięto";
@@ -5410,6 +5415,7 @@
 "refuseNoUpdateIsSavingWorkNow" = "Żadna aktualizacja nie zapisuje teraz pracy";
 "refuseNothingIsBeingFound" = "Na tej karcie nic nie jest teraz wyszukiwane";
 "refuseOnlyOneFirstMate" = "Tutaj jest tylko jeden pierwszy oficer";
+"refuseQuietModeIsOff" = "Tryb cichy jest wyłączony";
 "refuseRunbooksFolderOn" = "Twój folder procedur jest na komputerze %1$@";
 "refuseSecretsIsNotInThisBuild" = "W tym wydaniu aplikacji nie ma Sekretów";
 "refuseSecretsTab" = "Sekrety";
@@ -5910,6 +5916,8 @@
 "settingsAppearanceKeepMaximized" = "Utrzymuj karty zmaksymalizowane";
 "settingsAppearanceKeepMaximizedDescription" = "Po zmaksymalizowaniu karty każda karta pozostaje zmaksymalizowana, dopóki którejś nie przywrócisz.";
 "settingsAppearanceOwnLook" = "Ustawione tylko dla jednego komputera: %2$@. Komputer %1$@ zachowuje własny wygląd.";
+"settingsAppearanceQuietMode" = "Tryb cichy";
+"settingsAppearanceQuietModeDescription" = "Nowe karty czekają w swoich zadaniach, zamiast pojawiać się same. Górny pasek je liczy; kliknij go, aby je zobaczyć.";
 "settingsAppearanceSideBySide" = "Pokazuj widoki obok siebie w szerokich oknach";
 "settingsAppearanceSideBySideDescription" = "W szerokim oknie lista, karta i rozmowa są pokazywane jako kolumny.";
 "settingsAppearanceSize" = "Rozmiar";
@@ -7594,6 +7602,7 @@
 "settingsPlaceWordsNotifications" = "powiadomienia, alerty, banery";
 "settingsPlaceWordsPrivateDetails" = "prywatność, e-mail, adres IP, klucz, udostępnianie ekranu, transmisja, nagrywanie, ukryj";
 "settingsPlaceWordsPurge" = "usuń, wymaż, wyczyść, miejsce na dysku";
+"settingsPlaceWordsQuietMode" = "nie przeszkadzać, skupienie, wyskakujące, przerywać, karty, czekające";
 "settingsPlaceWordsReset" = "zacznij od nowa, wymaż, reset, ustawienia fabryczne";
 "settingsPlaceWordsSize" = "zoom, skala, rozmiar tekstu, powiększ, pomniejsz, większy, mniejszy";
 "settingsPlaceWordsSound" = "dźwięk, audio, muzyka";
@@ -9048,6 +9057,7 @@
 "shellCardSearchHeld" = "Inny projekt";
 "shellCardSearchLabel" = "Szukaj w otwartych kartach";
 "shellCardSearchNew" = "Nowe";
+"shellCardSearchQuiet" = "Tryb cichy";
 "shellCardSearchShown" = "Wyświetlone";
 "shellCardSearchUpdateHere" = "Zaktualizuj Infinitary na tym komputerze, aby wprowadzać zmiany";
 "shellCardSearchUpdateThere" = "Zaktualizuj Infinitary na komputerze %1$@, aby wprowadzać zmiany";
@@ -9157,6 +9167,7 @@
 "shellPromptVoice" = "pisz albo naciśnij lub przytrzymaj prawy %1$@, aby mówić";
 "shellPromptVoiceShort" = "naciśnij lub przytrzymaj prawy %1$@, aby mówić";
 "shellPromptVoiceShortest" = "prawy %1$@ – mów";
+"shellQuietMarker" = "Cisza";
 "shellReducedMotionChangeLinux" = "Aby to zmienić, włącz ponownie animacje w ustawieniach dostępności swojego pulpitu.";
 "shellReducedMotionChangeMac" = "Aby to zmienić, otwórz Ustawienia systemowe › Dostępność › Ruch › Redukuj ruch.";
 "shellReducedMotionChangeMacDisplay" = "Aby to zmienić, otwórz Ustawienia systemowe › Dostępność › Ekran › Redukuj ruch.";

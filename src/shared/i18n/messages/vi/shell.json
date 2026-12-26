@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "Dự án khác",
   "shellCardSearchLabel": "Tìm trong các thẻ đang mở",
   "shellCardSearchNew": "Mới",
+  "shellCardSearchQuiet": "Chế độ yên lặng",
   "shellCardSearchShown": "Đang hiện",
   "shellCardSearchUpdateHere": "Cập nhật Infinitary trên máy tính này để thực hiện thay đổi",
   "shellCardSearchUpdateThere": "Cập nhật Infinitary trên {mac} để thực hiện thay đổi",
@@ -142,6 +143,15 @@
   "shellPromptVoice": "nhập chữ, hoặc nhấn/giữ phím {key} phải để nói",
   "shellPromptVoiceShort": "nhấn/giữ phím {key} phải để nói",
   "shellPromptVoiceShortest": "giữ phím {key} phải để nói",
+  "shellQuietMarker": "Yên lặng",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "other": "Hiện {count} thẻ đang chờ trong chế độ yên lặng"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "other": "Yên lặng · {count} đang chờ"
+  },
   "shellReducedMotionChangeLinux": "Để thay đổi, hãy bật lại hiệu ứng chuyển động trong cài đặt trợ năng của máy tính.",
   "shellReducedMotionChangeMac": "Để thay đổi, hãy mở Cài đặt hệ thống › Trợ năng › Chuyển động › Giảm chuyển động.",
   "shellReducedMotionChangeMacDisplay": "Để thay đổi, hãy mở Cài đặt hệ thống › Trợ năng › Màn hình › Giảm chuyển động.",

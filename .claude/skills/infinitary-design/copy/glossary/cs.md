@@ -256,6 +256,7 @@ A count, a price or a version a person types keeps the form the app reads, such 
 | queued | ve frontě | |
 | Queued (board lane) | Ve frontě | |
 | Quick answer (a card's mark) | Rychlá odpověď | The chip on a quick answer's card. |
+| quiet mode | tichý režim | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says Ticho alone. |
 | rail | lišta | |
 | Reasoning | Uvažování | |
 | rebase merges, merge commits (the host's settings) | rebase merge, merge commity | Named only as the settings where the project lives; the app's own action stays "aktualizovat". |

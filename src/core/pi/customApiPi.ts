@@ -14,7 +14,7 @@ import { streamSimple as streamMessages } from "@earendil-works/pi-ai/api/anthro
 import { streamSimple as streamCompletions } from "@earendil-works/pi-ai/api/openai-completions";
 import { streamSimple as streamResponses } from "@earendil-works/pi-ai/api/openai-responses";
 import { calculateContextTokens } from "@earendil-works/pi-ai/utils/estimate";
-import { CUSTOM_REMOVED_REQUEST_KEYS, customDefaultCacheRetention } from "@shared/customApi";
+import { customDefaultCacheRetention } from "@shared/customApi";
 import { CUSTOM_PI_BASE, CUSTOM_PI_MESSAGES_BASE, customPiModel } from "./customApiModels";
 import { CustomApiError } from "./customApiPolicy";
 import {
@@ -235,13 +235,13 @@ function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string
     delete body.metadata;
     delete body.service_tier;
   }
-  // The connection's compat never lets Pi send these, so only a file's
-  // sampling fields could; they would choose a cache the person did not.
-  for (const key of CUSTOM_REMOVED_REQUEST_KEYS) delete body[key];
   if ((input.cacheRetention ?? customDefaultCacheRetention(input.protocol)) === "none") {
+    // Pi's {mode: "explicit"} at none would switch the server's automatic
+    // caching off for a line saved at none; a file's sampling fields never
+    // reach here (customPiModel drops them), so Pi's own field is the only one.
+    delete body.prompt_cache_options;
     delete body.prompt_cache_key;
     delete body.prompt_cache_retention;
-    // Pi's explicit off is allowed: it requests no caching, never server storage.
   }
   return body;
 }

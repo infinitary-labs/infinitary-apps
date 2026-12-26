@@ -9,8 +9,12 @@ import {
 } from "../../../tests/helpers/customApiDialect";
 import { checkCustomApiModel, customModelFingerprint } from "./customApiCheck";
 import { readCustomApiFile } from "./customApiFile";
-import { customStatedCapabilities } from "./customApiModels";
-import { generateCustomApi } from "./customApiProtocol";
+import {
+  customCapabilities,
+  customCapabilityProfiles,
+  customStatedCapabilities,
+} from "./customApiModels";
+import { type CustomGeneration, generateCustomApi } from "./customApiProtocol";
 import type { CustomApiTransport } from "./customApiTransport";
 
 const token = "FIRSTMATE_CUSTOM_API_OK";
@@ -230,14 +234,14 @@ describe("the import check and the request fields", () => {
   });
 });
 
-describe("prompt_cache_options in a saved connection", () => {
-  // A connection file could set it through sampling fields before the reader
-  // dropped it; such a saved model must keep loading and never send it.
-  const saved = {
-    samplingParams: { prompt_cache_options: { mode: "explicit" }, top_p: 0.5 },
-    samplingParamsByThinkingLevel: { low: { prompt_cache_options: { ttl: "24h" } } },
-  };
+// A connection file could set it through sampling fields before the reader
+// dropped it; such a saved model must keep loading and never send it.
+const saved = {
+  samplingParams: { prompt_cache_options: { mode: "explicit" }, top_p: 0.5 },
+  samplingParamsByThinkingLevel: { low: { prompt_cache_options: { ttl: "24h" } } },
+};
 
+describe("prompt_cache_options in a saved connection", () => {
   it("still loads a saved model whose sampling fields carry it", () => {
     const parsed = customModelInputSchema.safeParse({
       id: "r",
@@ -281,4 +285,89 @@ describe("prompt_cache_options in a saved connection", () => {
     expect(bodies[0]?.top_p).toBe(0.5);
     expect(bodies[0]).not.toHaveProperty("prompt_cache_options");
   });
+});
+
+describe("prompt_cache_options on a profile with explicit cache mode", () => {
+  const explicitProfile = customCapabilityProfiles().find(
+    ({ id, protocol }) =>
+      protocol === "openai-responses" &&
+      (customCapabilities(protocol, id).compat as { supportsExplicitPromptCacheMode?: boolean })
+        .supportsExplicitPromptCacheMode === true,
+  )?.id;
+  const chatProfile = customCapabilityProfiles().find(
+    ({ id, protocol }) =>
+      protocol === "openai-completions" &&
+      ["short", "long"].every((kept) =>
+        customCapabilities(protocol, id).cacheRetentions.includes(kept as "short" | "long"),
+      ),
+  )?.id;
+
+  const send = async (
+    protocol: "openai-responses" | "openai-completions",
+    cacheRetention: "none" | "short" | "long",
+    requestFields?: CustomGeneration["requestFields"],
+  ) => {
+    const bodies: Record<string, unknown>[] = [];
+    const transport: CustomApiTransport = {
+      async request(_sent, raw) {
+        bodies.push(JSON.parse(raw ?? "{}"));
+        return new Response(
+          protocol === "openai-responses" ? customResponsesText(token) : customChatText(token),
+          { headers: { "Content-Type": "text/event-stream" } },
+        );
+      },
+      assertSafeOutput() {},
+      close() {},
+    };
+    const profile = protocol === "openai-responses" ? explicitProfile : chatProfile;
+    await generateCustomApi(transport, {
+      protocol,
+      model: "r",
+      limits: { context: 32_768, output: 4_096 },
+      storage: { kind: "no-store" },
+      capabilities: customCapabilities(protocol, profile ?? ""),
+      cacheRetention,
+      reasoning: "low",
+      sessionId: "session-1",
+      ...(requestFields ? { requestFields } : {}),
+      context: normalizeContext({
+        systemPrompt: "Synthetic instructions.",
+        messages: [{ role: "user", content: "Synthetic request.", timestamp: 0 }],
+      }),
+    });
+    return bodies[0] ?? {};
+  };
+
+  it("has bundled Responses and Chat profiles that offer long", () => {
+    expect([explicitProfile, chatProfile]).not.toContain(undefined);
+  });
+
+  it("sends Pi's 30-minute lifetime at long and nothing at short", async () => {
+    expect((await send("openai-responses", "long")).prompt_cache_options).toEqual({ ttl: "30m" });
+    expect(await send("openai-responses", "short")).not.toHaveProperty("prompt_cache_options");
+  });
+
+  it("strips Pi's explicit mode at none and sends no cache key", async () => {
+    const body = await send("openai-responses", "none");
+    expect(body).not.toHaveProperty("prompt_cache_options");
+    expect(body).not.toHaveProperty("prompt_cache_key");
+  });
+
+  it("never lets a file's saved sampling fields replace Pi's field at long", async () => {
+    const body = await send("openai-responses", "long", saved);
+    expect(body.prompt_cache_options).toEqual({ ttl: "30m" });
+  });
+
+  it.each([
+    ["openai-responses", "short"],
+    ["openai-completions", "short"],
+    ["openai-completions", "long"],
+  ] as const)(
+    "never sends a saved prompt_cache_options on %s at %s",
+    async (protocol, retention) => {
+      const body = await send(protocol, retention, saved);
+      expect(body.top_p).toBe(0.5);
+      expect(body).not.toHaveProperty("prompt_cache_options");
+    },
+  );
 });

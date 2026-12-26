@@ -1700,7 +1700,13 @@ export class CrewStarts {
     const since = this.clientJobStart(taskId);
     if (since === undefined || (host && host.startedAt <= since)) return host;
     const named = this.core.tasks.get(taskId)?.clientJob;
-    if (named) return { jobId: named.id, command: named.command, startedAt: since };
+    if (named)
+      return {
+        jobId: named.id,
+        command: named.command,
+        startedAt: since,
+        ...(named.selfWaking ? { selfWaking: true } : {}),
+      };
     const machine = this.core.facts.machineOf(taskId);
     return {
       jobId: `client-${taskId}`,

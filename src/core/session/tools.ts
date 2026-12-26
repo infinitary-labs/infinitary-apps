@@ -51,6 +51,7 @@ import type { CardRefusal, CardRefusalReason } from "../storage/taskRecords";
 import type { TaskQueryInput, TaskQueryProject, TaskQueryRow } from "../tasks/taskQuery";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskWindowSummary } from "../tasks/taskWindow";
+import type { WaitForRequest } from "../waits/conditionWait";
 import type { WebReadInput } from "../web/publicPage";
 import type { PersistentAsk, PersistentSelection } from "./session";
 
@@ -499,6 +500,12 @@ export type CrewmateToolDelegate = {
    * served. Returns the tool text.
    */
   onStartProgram?: (input: StartProgramInput, signal?: AbortSignal) => Awaitable<string>;
+  /**
+   * Register an outside wait (`wait_for`): its watcher runs as a background
+   * job and the tool answers at once so the turn can end. Absent where no
+   * wait can run: the tool is not served. Returns the tool text.
+   */
+  onWaitFor?: (input: WaitForRequest, signal?: AbortSignal) => Awaitable<string>;
   /**
    * One progress line onto this crewmate's own timeline (P2), with the
    * whole plan when the note carries one (FI3-734). Returns the tool text.

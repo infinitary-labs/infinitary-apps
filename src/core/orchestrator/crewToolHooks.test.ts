@@ -13,6 +13,7 @@ import { fixedHoldWords } from "@shared/holds";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
 import {
+  endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
   fakeQueuedSteerCrewmate,
@@ -142,6 +143,99 @@ describe("the sign-in where a project lives", () => {
     expect(readWorkflow).toHaveBeenCalledWith(taskId, { runId: 10, jobId: 20 });
     expect(await spec?.onDownloadArtifact?.({ runId: 10, artifactId: 30 })).toBe("downloaded ZIP");
     expect(downloadArtifact).toHaveBeenCalledWith(taskId, { runId: 10, artifactId: 30 });
+  });
+
+  // Intent: issue #2721 - wait_for starts a self-waking background job in the
+  // crewmate's own shell, so its wake follows the job exit and no check-back is asked.
+  it("gives an ordinary crewmate wait_for, running with its shell and marked self-waking", async () => {
+    const folder = scratchDir("hooks-wait-");
+    const line = new LoadLine({
+      stateFile: join(folder, "holds.json"),
+      processes: async () => [],
+      groupExists: () => false,
+    });
+    try {
+      const runWait = vi.fn(async () => ({ kind: "job" as const, jobId: "1234abcd", tail: "" }));
+      const { supervisor, specs } = setup(fakeCrewmate(), {
+        runWait,
+        load: {
+          forTask: (taskId) => line.forTask(taskId),
+          available: () => true,
+          scheduled: () => false,
+        },
+        taskCommands: {
+          grant: (taskId) => ({
+            env: { INFINITARY_AXI_KEY: `/channel/${taskId}.key` },
+            path: ["/app/axi-bin"],
+          }),
+        },
+      });
+      const { taskId } = await supervisor.intake.commission({
+        title: "Wait for the build",
+        intent: intentOf("wait for the build to pass"),
+      });
+      await tick();
+      const spec = specs[0];
+      expect(spec?.shell).toBeDefined();
+      const waitFor = spec?.onWaitFor;
+      expect(waitFor).toBeDefined();
+      await expect(
+        waitFor?.({ kind: "file", path: join(folder, "ready"), timeoutSeconds: 30 }),
+      ).resolves.toContain("Waiting in background job 1234abcd");
+      expect(runWait).toHaveBeenCalledWith(
+        expect.objectContaining({
+          ownerId: taskId,
+          background: true,
+          selfWaking: true,
+          shell: spec?.shell,
+        }),
+      );
+    } finally {
+      line.dispose();
+    }
+  });
+
+  // Intent: issue #2721 and the remote self-waking review finding - a
+  // wait_for watcher reported by a computer that runs work is self-waking,
+  // so ending a turn while it runs asks for no check-back.
+  it("does not ask a remote Pi crewmate for a check-back while its wait_for watcher runs", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor } = setup(crewmate);
+    const { taskId } = await supervisor.intake.commission({
+      title: "Wait for the build",
+      intent: intentOf("wait for the build to pass"),
+    });
+    await tick();
+    crewmate.emit({
+      type: "background_work_changed",
+      count: 1,
+      job: { id: "wait-1", command: "wait_for --file ready --timeout 30", selfWaking: true },
+    });
+    await tick();
+    await endTurn(crewmate, taskId, "The watcher is running.");
+    const checkBackAsks = crewmate.promptCalls.filter((prompt) =>
+      prompt.includes("Report again with check_back"),
+    );
+    expect(checkBackAsks).toHaveLength(0);
+  });
+
+  // Intent: issue #2721 and docs/agents-reach.md - an unsafe data reader has no
+  // shell, so wait_for is withheld from it.
+  it("keeps wait_for off an unsafe data reader", async () => {
+    const runWait = vi.fn(async () => ({ kind: "job" as const, jobId: "1234abcd", tail: "" }));
+    const { supervisor, specs } = setup(fakeCrewmate(), { runWait });
+    await supervisor.intake.commission({
+      title: "Read an untrusted page",
+      shape: { unsafe_data_reader: true },
+      intent: {
+        ...intentOf("read the untrusted page"),
+        constraints: [{ kind: "read-only" as const }],
+      },
+    });
+    await tick();
+    expect(specs[0]?.fenced).toBe(true);
+    expect(specs[0]?.onWaitFor).toBeUndefined();
+    expect(runWait).not.toHaveBeenCalled();
   });
 
   it("gives an answer task evidence tools but neither delivery tool: it ships nothing", async () => {

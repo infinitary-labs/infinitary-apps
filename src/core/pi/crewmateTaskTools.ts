@@ -20,6 +20,11 @@ import {
 } from "../session/tools";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
 import { DELIVERED_ASK_LIMIT } from "../tasks/reportEntry";
+import {
+  WAIT_FOR_MAX_TIMEOUT_SECONDS,
+  WAIT_FOR_TOOL_NAME,
+  type WaitForRequest,
+} from "../waits/conditionWait";
 import { cardPictureRoot } from "./cardImages";
 import {
   closeCardToolFor,
@@ -297,6 +302,62 @@ export const START_PROGRAM_TOOL = crewmateTool({
         signal,
       ),
     })),
+});
+
+export const WAIT_FOR_TOOL_DESCRIPTION = [
+  "Wait for an outside event without polling from the shell: pass one of url, file or command and timeout_seconds, then end your turn.",
+  "Returns at once after registering a background watcher; the app wakes you when the condition holds or the timeout passes, and the wake reports which and the watcher's output.",
+  "url holds when it answers with a 2xx or 3xx response; file holds when the path exists; command holds when it exits, whatever its exit code.",
+  "Use this instead of repeated sleep, curl or ls calls.",
+].join(" ");
+
+export const WAIT_FOR_TOOL = crewmateTool({
+  name: WAIT_FOR_TOOL_NAME,
+  label: "Wait for event",
+  description: WAIT_FOR_TOOL_DESCRIPTION,
+  parameters: Type.Object({
+    url: Type.Optional(
+      Type.String({
+        description:
+          "Web address to wait for (http or https): holds when it answers with a 2xx or 3xx response. Pass exactly one of url, file or command.",
+      }),
+    ),
+    file: Type.Optional(
+      Type.String({
+        description:
+          "Path to wait for: holds when it exists, relative to your working copy or absolute. Pass exactly one of url, file or command.",
+      }),
+    ),
+    command: Type.Optional(
+      Type.String({
+        description:
+          "Shell command to wait for (run with bash -c): holds when it exits, whatever its exit code. Pass exactly one of url, file or command.",
+      }),
+    ),
+    timeout_seconds: Type.Integer({
+      minimum: 1,
+      maximum: WAIT_FOR_MAX_TIMEOUT_SECONDS,
+      description: `Seconds to wait before the wake reports a timeout: 1 to ${WAIT_FOR_MAX_TIMEOUT_SECONDS}.`,
+    }),
+  }),
+  bind: ({ onWaitFor }) =>
+    onWaitFor &&
+    (async (params, signal) => {
+      const given = [params.url, params.file, params.command].filter(
+        (value) => value !== undefined,
+      ).length;
+      if (given !== 1)
+        // i18n-exempt: refusal served only to the crewmate
+        throw new Error("Pass exactly one of url, file or command.");
+      const timeoutSeconds = params.timeout_seconds;
+      const request: WaitForRequest =
+        params.url !== undefined
+          ? { kind: "url", url: params.url, timeoutSeconds }
+          : params.file !== undefined
+            ? { kind: "file", path: params.file, timeoutSeconds }
+            : { kind: "command", command: params.command ?? "", timeoutSeconds };
+      return { text: await callWithSignal(onWaitFor, [request], signal) };
+    }),
 });
 
 export function reportToolFor(mode?: AppToolWordsMode) {
@@ -729,6 +790,7 @@ function buildCrewmateTools(mode: AppToolWordsMode) {
     closeCardToolFor(mode),
     fileFollowupToolFor(mode),
     START_PROGRAM_TOOL,
+    WAIT_FOR_TOOL,
     NOTE_PROGRESS_TOOL,
     reportToolFor(mode),
     REPLY_TOOL,
@@ -783,6 +845,8 @@ export const HOME_ONLY_TOOLS = {
  * itself, each with why (`SessionHost`).
  */
 export const RUN_THERE_TOOLS = {
+  wait_for:
+    "a wait watches for an outside event beside the crewmate, as a background job of its own shell whose exit wakes it there",
   web_search:
     "a search runs beside the crewmate on that computer's own accounts, asking the home only its Web search list",
   generate_image:

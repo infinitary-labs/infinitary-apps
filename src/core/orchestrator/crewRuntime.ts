@@ -7,7 +7,7 @@ import type { InterruptEventData, SteerEventData } from "@shared/provenance";
 import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
 import type { OpenReads } from "../session/openReads";
-import type { BackgroundJobName, ModelSession } from "../session/session";
+import type { BackgroundJobName, ModelSession, TaskShell } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { ReportDeclaration } from "../tasks/taskTurns";
 import type { TaskWorkspace } from "../workspace/workspaceService";
@@ -243,6 +243,8 @@ export type TaskRuntime = {
   appToolWords?: AppToolWordsMode;
   workspace?: TaskWorkspace;
   session?: ModelSession;
+  /** The shell this conversation runs with here, for a background tool job (`wait_for`). */
+  shell?: TaskShell;
   /** Why the current conversation opened, including ids minted on its first turn. */
   conversationBegan?: string;
   /**

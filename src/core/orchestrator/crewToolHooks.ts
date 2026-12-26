@@ -61,6 +61,7 @@ import {
   type TaskQueryReach,
   type TaskQueryRow,
 } from "../tasks/taskQuery";
+import { startWaitFor } from "../waits/conditionWait";
 import type { WebReadInput } from "../web/publicPage";
 import { withCommitName } from "../workspace/commitName";
 import { cardMutationText } from "./cardMutationText";
@@ -93,6 +94,8 @@ const SECRET_USE_FAILURE = contractChange("secret-use-failure");
 const SECRET_ALWAYS_ALLOWED = contractChange("secret-always-allowed");
 /** That the asking task's allowance covered a run (`secret-task-any-program.md`). */
 const SECRET_TASK_ANY_PROGRAM = contractChange("secret-task-any-program");
+/** A crewmate's `wait_for` watcher on a computer that runs work (`wait-for-outside-event.md`). */
+const WAIT_FOR_OUTSIDE_EVENT = contractChange("wait-for-outside-event");
 
 /**
  * A task's uses as `machine` reads them: the typed confirmation refusal only
@@ -256,6 +259,13 @@ export class CrewToolHooks {
     // record or saved knowledge (docs/agents-reach.md, "An unsafe data reader").
     const record = this.core.options.tasks.get(task.id);
     const reader = record?.shape?.unsafe_data_reader === true;
+    const runWait = this.core.options.runWait;
+    const waitRun =
+      !reader &&
+      (machine === LOCAL_MACHINE_ID ||
+        this.core.options.machines?.listsChange?.(machine, WAIT_FOR_OUTSIDE_EVENT) === true)
+        ? runWait
+        : undefined;
     const project = record?.repoId ? this.core.options.repos.get(record.repoId) : undefined;
     const workBranch = record?.repoId ? branchWorkGoesInto(record, project) : undefined;
     return {
@@ -338,6 +348,17 @@ export class CrewToolHooks {
       // Served only where a program can run (docs/programs.md, "Starting a program").
       ...(!reader && this.programs.servedTo(task.id)
         ? { onStartProgram: (input) => this.programs.start(task, input) }
+        : {}),
+      ...(waitRun
+        ? {
+            onWaitFor: (input) =>
+              startWaitFor(waitRun, {
+                ownerId: task.id,
+                cwd: task.workspace?.cwd ?? this.core.options.paths.userData,
+                ...(task.shell ? { shell: task.shell } : {}),
+                ...input,
+              }),
+          }
         : {}),
       onProgress: (text, plan) => this.core.reportIntake.noteProgress(task, text, plan),
       onReport: (text, summary, declared) => {

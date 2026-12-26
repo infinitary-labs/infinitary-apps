@@ -9,14 +9,13 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { TaskStore } from "../../src/core/storage/taskRecords";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { englishOf, said } from "../../src/shared/i18n/said";
 import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
-import { openProject } from "./projects";
 import { promptInput } from "./prompt";
 import { feedLine } from "./rails";
 import { readSavedData } from "./savedData";
@@ -31,6 +30,7 @@ import {
   WAITING_TASK,
   WHERE_FILE,
 } from "./scenarios/movedFolder";
+import { settingsSection } from "./settings";
 import { pressKey, pressWindowKey } from "./windowKeys";
 
 const git = (folder: string, ...args: string[]) =>
@@ -104,18 +104,19 @@ test("a project follows its moved folder with its open tasks, one of them mid-tu
       const { project, tasks } = record();
       return [project?.path, ...tasks.map((each) => each?.repoDir)];
     };
+    // Told by its words, not through `projects.ts`: the journey selection stops
+    // reading a page's hook once over 40 journeys reach it, and 40 reach that helper's.
+    const settings = settingsSection(page, "projects");
     /** Settings → Projects → the project, with its Folder field naming `path`, saved. */
-    const nameFolder = async (path: string): Promise<Locator> => {
-      const settings = page.locator(`[data-project="${repo.id}"]`);
-      if (!(await settings.isVisible())) {
+    const nameFolder = async (path: string): Promise<void> => {
+      const field = settings.getByLabel(m.settingsProjectsFolderLabel());
+      if (!(await field.isVisible())) {
         await pressWindowKey(app, ",", ["meta"]);
         await pressKey(page.locator('[role="tab"][id$="-tab-projects"]'), "Enter");
-        await openProject(page, repo.id);
+        await settings.getByRole("button", { name: repo.name }).click();
       }
-      const field = settings.getByLabel(m.settingsProjectsFolderLabel());
       await field.fill(path);
       await pressKey(field, "Enter");
-      return settings;
     };
 
     await say(`${START_WORK}${repo.name}`);
@@ -130,7 +131,7 @@ test("a project follows its moved folder with its open tasks, one of them mid-tu
     const recorded = record();
 
     // The folder has not moved yet: that is all it says, with three tasks open.
-    let settings = await nameFolder(place);
+    await nameFolder(place);
     await expect(settings.getByRole("alert")).toHaveText(m.projectsFolderMoveFirst());
 
     // A fresh clone has the project's commits, but not the started task's work.
@@ -141,7 +142,7 @@ test("a project follows its moved folder with its open tasks, one of them mid-tu
     renameSync(folder, moved);
     const onDisk = () => [clone, moved, copy].map((dir) => filesUnder(dir));
     const untouched = onDisk();
-    settings = await nameFolder(clone);
+    await nameFolder(clone);
     await expect(settings.getByRole("alert")).toHaveText(
       m.projectsFolderLacksWork({ tasks: `${task(COPY_TASK)?.key} "${COPY_TASK}"` }),
     );

@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { basename, join, relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
+import { REPOSITORY_GONE } from "../../../tests/helpers/repositoryGone";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor } from "../paths";
 import { followFolder } from "./folderFollow";
@@ -46,9 +47,6 @@ const HEADS = ["on its branch", "detached", "in a rebase", "in a merge"] as cons
 const EDITS = ["none", "staged, unstaged, new and ignored"] as const;
 
 type Links = (typeof LINKS)[number];
-
-/** What git says of a copy whose repository is gone; Git for Windows has words of its own. */
-const UNREADABLE = /not a git repository|gitfile does not point to a valid repository/;
 
 const as = ["-c", "user.name=Crew", "-c", "user.email=crew@localhost"];
 
@@ -163,7 +161,7 @@ describe("a moved folder's working copies follow it", () => {
 
         const moved = move(holder, folder, how);
         for (const { cwd, what } of made)
-          await expect(git(cwd, ["status"]), what).rejects.toThrow(UNREADABLE);
+          await expect(git(cwd, ["status"]), what).rejects.toThrow(REPOSITORY_GONE);
         const follow = await followFolder(moved, made);
         expect(follow.missing).toBeUndefined();
 

@@ -7,6 +7,7 @@ import { englishOf, said } from "@shared/i18n/said";
 import Database from "better-sqlite3";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { fakeHost, quotaFixture } from "../../../tests/helpers/bootedCore";
+import { REPOSITORY_GONE } from "../../../tests/helpers/repositoryGone";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type Core, startCore } from "../index";
 import { catalogRefreshesSettled } from "../pi/modelRuntime";
@@ -188,7 +189,7 @@ describe("a project whose folder moved, told where it is", () => {
     expect(p.saved()).toEqual(before);
     // Activity says the refusal, as it does for any settings change, and no task moved.
     expect(linesSaid().map((line) => line.text)).toEqual([expect.stringContaining(refusal)]);
-    await expect(git(copy.cwd, ["status"])).rejects.toThrow(/not a git repository/);
+    await expect(git(copy.cwd, ["status"])).rejects.toThrow(REPOSITORY_GONE);
   });
 
   it("puts the copies' links and every row back when the project's own row cannot be saved", async () => {
@@ -203,7 +204,7 @@ describe("a project whose folder moved, told where it is", () => {
       );
       await expect(p.follow(moved)).rejects.toThrow(/disk full/);
       expect(p.saved()).toEqual(before);
-      await expect(git(copy.cwd, ["status"])).rejects.toThrow(/not a git repository/);
+      await expect(git(copy.cwd, ["status"])).rejects.toThrow(REPOSITORY_GONE);
     } finally {
       db.exec("DROP TRIGGER disk_full");
       db.close();

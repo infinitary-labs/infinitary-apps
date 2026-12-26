@@ -32,10 +32,10 @@ import { hostPlatform } from "./platform";
  * `keepTaskProgramsThrough` found that it runs here: the program starts under
  * it, so whatever the program leaves running has the keeper as its parent,
  * never the person's service manager, which a crewmate ending that parent
- * would take down with the app (docs/helper.md, "Who a leftover's parent
- * is"). The number the app started is then the keeper's front, which leads
- * the program's group and ends as the program ends; `kept` says so. With no
- * keeper the pid is the program's own.
+ * would take down with the app (docs/helper/leftover-parent.md). The number
+ * the app started is then the keeper's front, which leads the program's group
+ * and ends as the program ends; `kept` says so. With no keeper the pid is the
+ * program's own.
  *
  * A Mac and Windows have no such killer, and there no leftover's parent is a
  * program a crewmate can end: the command comes back unchanged.

@@ -16,6 +16,7 @@ import {
   type LiveValidation,
   proofReadHold,
   runWithCarried,
+  sameForgeWrite,
   type ValidationAllowance,
   type ValidationForgeWrite,
   validationRevision,
@@ -227,13 +228,7 @@ export class ReportIntake {
         (item) => item.request.id === request,
       )?.request;
       const approved = requested?.kind === "effect" ? requested.forgeWrite : undefined;
-      if (
-        !approved ||
-        approved.host !== write.host ||
-        approved.method !== write.method ||
-        approved.path !== write.path ||
-        approved.bodyDigest !== write.bodyDigest
-      )
+      if (!approved || !sameForgeWrite(approved, write))
         throw new Error(
           "This exact write was not included in the validation request. Ask about its destination, action and contents before sending it.",
         );

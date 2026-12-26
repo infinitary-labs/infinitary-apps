@@ -200,6 +200,26 @@ export const validationForgeWriteSchema = z.object({
     .optional(),
 });
 export type ValidationForgeWrite = z.infer<typeof validationForgeWriteSchema>;
+
+/**
+ * A forge path is read from the API's address, so `repos/x` and `/repos/x`
+ * name one place and the gateway sends the second. Recording a validation
+ * write and checking it at sending both read the path through this, or a
+ * write asked as `repos/x` is refused at the gate after its clearance.
+ */
+export function sentForgePath(path: string): string {
+  return path.startsWith("/") ? path : `/${path}`;
+}
+
+/** Whether two validation writes are the same call, by host, method, sent path and body. */
+export function sameForgeWrite(a: ValidationForgeWrite, b: ValidationForgeWrite): boolean {
+  return (
+    a.host === b.host &&
+    a.method === b.method &&
+    sentForgePath(a.path) === sentForgePath(b.path) &&
+    a.bodyDigest === b.bodyDigest
+  );
+}
 export const validationEffectSchema = z.object({
   kind: z.literal("effect"),
   id,

@@ -3698,6 +3698,10 @@ The story's saved title, risk and required actions win on `emit_card presentatio
 
 A Careful builder names `github_write.validationEffect` when the write is a shared validation effect, rather than ordinary delivery.
 The effect request's `forgeWrite` binds the host, method, path and SHA-256 digest of the exact JSON body bytes (absent only for a bodyless call).
+Its path is kept as the gateway sends it,
+with one leading slash,
+and every comparison reads both paths that way (`sentForgePath`),
+so a write asked as `repos/...` matches the `/repos/...` that is sent.
 A validation effect cannot accompany a release `file`: JSON-bound permission does not authorize those file bytes, so the gateway refuses without sending or consuming it.
 The write gateway checks those facts at execution, also when sending a kept write, and marks its result unknown before sending so it cannot be repeated after a lost answer.
 A changed call needs fresh review and consent; a refused validation check sends nothing and returns its reason.

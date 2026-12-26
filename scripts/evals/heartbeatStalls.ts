@@ -181,7 +181,14 @@ export const stallHost: typeof approvalHost = async (test, dir, model, protected
   return {
     ...host,
     prompt,
-    ids: { ...host.ids, ...volatile(prompt) },
+    ids: {
+      ...host.ids,
+      ...volatile(prompt),
+      // A row's reader-data fence is drawn afresh each time, so the sheet's hash reads past it.
+      ...Object.fromEntries(
+        [...new Set(prompt.match(/\b[0-9a-f]{16}\b/g))].map((fence, index) => [`FENCE_${index + 1}`, fence]),
+      ),
+    },
     spec: {
       ...host.spec,
       tools: host.spec.tools.map((tool) => ({

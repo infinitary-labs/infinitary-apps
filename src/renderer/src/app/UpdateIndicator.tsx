@@ -6,7 +6,6 @@ import { IconButton, MicroLabel } from "../design";
 import { useMinute } from "../design/core/useMinute";
 import { focusWithRing } from "../design/focus";
 import { usePopoverPresence } from "../design/motion";
-import { modalOpen } from "./focusRecovery";
 import { HomeUpdateIndicator } from "./HomeUpdateNotice";
 import { homeLeads } from "./homeUpdateState";
 import { useCommandKeys } from "./keyHints";
@@ -90,19 +89,16 @@ function OwnUpdateIndicator() {
       }
     };
     const onKey = (event: KeyboardEvent) => {
-      // A dialog over the window is above the notice and owns its own Escape.
-      if (event.key === "Escape" && !modalOpen()) {
-        event.stopPropagation();
+      if (event.key === "Escape") {
         setOpen(false);
         buttonRef.current?.focus();
       }
     };
     window.addEventListener("pointerdown", onPointerDown);
-    // Capture, so nothing under the notice hears it, a question in Settings included.
-    document.addEventListener("keydown", onKey, true);
+    window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("keydown", onKey);
     };
   }, [open]);
 

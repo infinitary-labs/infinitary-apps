@@ -209,6 +209,9 @@ test("Remove asks in its row before an own style goes from every computer", asyn
   expect(ambientOwnStyles?.map((style) => style.id)).toEqual([RAINY_DESK]);
 
   // A window on another computer shows that computer's notice, with its own Escape.
+  await userEvent.selectOptions(picker(), RAINY_DESK);
+  await userEvent.click(remove());
+  await expect.poll(cancel).toBeTruthy();
   useShellStore.setState({
     thisMac: {
       role: "view",
@@ -231,5 +234,9 @@ test("Remove asks in its row before an own style goes from every computer", asyn
   expect(homeNotice()).toBeTruthy();
   await userEvent.keyboard("{Escape}");
   await expect.poll(homeNotice).toBeNull();
+  settingsStays();
+  expect(cancel()).toBeTruthy();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(cancel).toBeUndefined();
   settingsStays();
 });

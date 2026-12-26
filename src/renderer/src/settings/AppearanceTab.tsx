@@ -15,6 +15,7 @@ import { modalOpen } from "../app/focusRecovery";
 import { useCommandKeys } from "../app/keyHints";
 import { notePickerChange, takePickerFocus, windowDefaultLanguage } from "../app/language";
 import { useShellStore } from "../app/store";
+import { useUpdateState } from "../app/updateState";
 import { CREW_NAMES_UP_TO } from "../character/crew/orbitalPlanes";
 import { Button, focusWithRing, GroupedPills, Switch } from "../design";
 import { thisDesktop } from "../design/core/desktop";
@@ -396,6 +397,8 @@ function SoundRows() {
     // the app's Escape on the window would then close Settings.
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
+      // An update notice is above the question and closes on the window, after this.
+      if (useUpdateState.getState().noticeOpen) return;
       // A menu or dialog above the question listens on this node too and owns its Escape.
       const from = event.target instanceof Element ? event.target : null;
       if (modalOpen() || from?.closest('[role="menu"]')) return;

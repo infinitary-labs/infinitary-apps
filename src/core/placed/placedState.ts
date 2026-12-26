@@ -226,7 +226,7 @@ export type PlacedHome = Pick<RecordCopyOptions, "devices" | "now" | "schedule">
 export function ledgerOfStay(
   task: string,
   stay: number,
-  home: Pick<PlacedHome, "paths" | "now">,
+  home: Pick<PlacedHome, "now"> & { readonly paths: Pick<AppPaths, "crewmatesDir"> },
   log: (line: string) => void,
   held: PlacedLedger | undefined,
 ): PlacedLedger {

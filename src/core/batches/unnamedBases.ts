@@ -18,14 +18,12 @@ const keyOf = (change: BatchChange) => `${change.taskId} ${change.head}`;
  */
 export class UnnamedBases {
   /**
-   * What each version in line was last found to sit on, for one set of
-   * changes in the line and the open batch: another task's approval, which
-   * is what makes its version count, comes with its change joining them.
+   * The versions in line last found to sit on nothing, for one set of changes
+   * in the line and the open batch, so a pass asks git nothing it asked before.
+   * No combine goes by them: another task's approval makes its version count,
+   * and it is given before that task's checks pass and its change joins the line.
    */
-  private readonly found = new Map<
-    string,
-    { at: string; bases: Map<string, UnnamedBase | undefined> }
-  >();
+  private readonly alone = new Map<string, { at: string; versions: Set<string> }>();
 
   constructor(
     private readonly host: {
@@ -35,9 +33,14 @@ export class UnnamedBases {
     },
   ) {}
 
-  /** The changes in line that name no base and are not a declared fix, an outside pull request or one stacked on a branch. */
-  private unnamed(record: BatchRecord): BatchChange[] {
-    return record.line.filter(
+  /**
+   * The changes in line to read: each that names no base and is not a declared
+   * fix, an outside pull request or one stacked on a branch; for a pass, those
+   * not found to sit on nothing.
+   */
+  private toRead(repo: RepoView, record: BatchRecord, by: "pass" | "combine"): BatchChange[] {
+    if (!this.host.options.unnamedBase) return [];
+    const unnamed = record.line.filter(
       (change) =>
         change.after === undefined &&
         change.base === undefined &&
@@ -45,47 +48,40 @@ export class UnnamedBases {
         change.heldBase === undefined &&
         declarationsOf(record, change).length === 0,
     );
+    if (by === "combine" || unnamed.length === 0) return unnamed;
+    const alone = this.aloneAt(repo, record);
+    return unnamed.filter((change) => !alone.has(keyOf(change)));
   }
 
-  /** Whether `mark` has something to read or to write, so a pass with neither waits on nothing. */
-  asks(repo: RepoView, record: BatchRecord): boolean {
-    if (!this.host.options.unnamedBase) return false;
-    const unnamed = this.unnamed(record);
-    if (unnamed.length === 0) return false;
-    const bases = this.basesAt(repo, record);
-    return unnamed.some((change) => !bases.has(keyOf(change)) || bases.get(keyOf(change)));
+  /** Whether `mark` has something to read, so a caller with nothing to read waits on nothing. */
+  asks(repo: RepoView, record: BatchRecord, by: "pass" | "combine"): boolean {
+    return this.toRead(repo, record, by).length > 0;
   }
 
-  private basesAt(repo: RepoView, record: BatchRecord): Map<string, UnnamedBase | undefined> {
-    const at = JSON.stringify(
-      [...(record.open?.members ?? []), ...record.line].map(({ taskId, head }) => [taskId, head]),
-    );
-    const known = this.found.get(repo.id);
-    if (known?.at === at) return known.bases;
-    const bases = new Map<string, UnnamedBase | undefined>();
-    this.found.set(repo.id, { at, bases });
-    return bases;
+  private aloneAt(repo: RepoView, record: BatchRecord): Set<string> {
+    const at = JSON.stringify([...(record.open?.members ?? []), ...record.line].map(keyOf));
+    const known = this.alone.get(repo.id);
+    if (known?.at === at) return known.versions;
+    const versions = new Set<string>();
+    this.alone.set(repo.id, { at, versions });
+    return versions;
   }
 
   /**
-   * The record with each such change marked. A read the time limit cut ends
-   * the pass, as the combine's own does, so no batch forms without the answer;
-   * a branch that cannot be read otherwise is the combine's to judge, and is
-   * read again next time.
+   * The record with each such change marked. A read the time limit cut ends a
+   * combine, as its own reads do, so no batch forms without the answer; a pass
+   * goes on without it, since one waiting change's branch must not hold up the
+   * open batch. A branch that cannot be read otherwise is the combine's to
+   * judge, and is read again next time.
    */
-  async mark(repo: RepoView, record: BatchRecord): Promise<BatchRecord> {
+  async mark(repo: RepoView, record: BatchRecord, by: "pass" | "combine"): Promise<BatchRecord> {
     const read = this.host.options.unnamedBase;
     if (!read) return record;
-    const bases = this.basesAt(repo, record);
+    const alone = this.aloneAt(repo, record);
     let next = record;
-    for (const change of this.unnamed(record)) {
-      const key = keyOf(change);
-      if (!bases.has(key)) {
-        const base = await read(change, repo).catch(unread);
-        if (base === null) continue;
-        bases.set(key, base);
-      }
-      const base = bases.get(key);
+    for (const change of this.toRead(repo, record, by)) {
+      const base = await read(change, repo).catch(by === "combine" ? unread : () => null);
+      if (base === undefined) alone.add(keyOf(change));
       if (!base) continue;
       next = {
         ...next,

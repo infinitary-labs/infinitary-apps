@@ -1053,7 +1053,8 @@ export class Batches {
       )
     )
       record = await this.rebuilds.markRebuilt(repo, record);
-    if (this.unnamedBases.asks(repo, record)) record = await this.unnamedBases.mark(repo, record);
+    if (this.unnamedBases.asks(repo, record, "pass"))
+      record = await this.unnamedBases.mark(repo, record, "pass");
     lap("rebuilt");
     if (record.open) record = await this.follow(repo, record);
     lap("follow");
@@ -1471,7 +1472,9 @@ export class Batches {
     if (record.open && !this.atBatchAddress(repo, record.open)) return record;
     const current = this.withCurrentApprovals(repo, record);
     if (current !== record) record = this.save(repo.id, current);
-    if (this.unnamedBases.asks(repo, record)) record = await this.unnamedBases.mark(repo, record);
+    // Only a combine that takes changes from the line waits on what they sit on.
+    if ((!record.open || join === "line") && this.unnamedBases.asks(repo, record, "combine"))
+      record = await this.unnamedBases.mark(repo, record, "combine");
     const wasHeld = Boolean(record.open?.hold);
     const everHeld = Boolean(
       record.open && (record.open.hold !== undefined || record.open.holds !== undefined),

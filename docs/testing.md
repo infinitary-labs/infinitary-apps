@@ -1119,10 +1119,16 @@ The sentence-per-line check runs in `pnpm check` on every pull request.
 Other docs breaks that only a unit test reads, such as `tests/served-boundary.test.ts`, surface at the next push that runs, and a skipped push leaves main's green mark on the older version.
 The full check is `verify.yml`'s checks part (`part: checks`, `all_journeys: false`): the Linux checks, and the three Mac lanes with only the journeys tagged `MAC_ONLY_TAG` beside the unit, client, replay and package stages.
 It runs no old journey set (INF-2480, the captain: "old set at the release check only, from the first piece on"): every alpha runs every journey on Linux and the Mac itself, or reuses the swept batch's (`docs/alpha.md`, "Full alpha checks, inherited stable checks").
-It replaces the nightly full check, which requested it and the phone check on `main` once a night.
-A push to main starts no phone check (INF-2492, the captain: "remove phone check from main altogether. we run all phone check parts at release").
-Once a day a run of its own checks every phone part on main, which brings a phone check back to main and holds no merge or release (DOP-535; `docs/testing/daily-phone-run.md`).
-The phone release keeps its own full run:
+It replaces the nightly full check,
+which requested it and the phone check on `main` once a night;
+INF-2492 removed that phone check,
+and once a day a run of its own brings one back to main,
+which holds no merge or release (DOP-535;
+`docs/testing/daily-phone-run.md`).
+No push to main starts a phone check (INF-2492,
+the captain:
+"remove phone check from main altogether. we run all phone check parts at release"),
+and the phone release keeps its own full run:
 `ios-release.yml` calls `phone.yml` once at its resolved source before each TestFlight upload,
 naming no device,
 and that call runs every part on the iPhone and the parts about the iPad and the iPhone Duo on each,

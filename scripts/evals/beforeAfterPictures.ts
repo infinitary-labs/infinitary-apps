@@ -20,7 +20,7 @@ import type {
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
 import { SERVED_FOLDERS } from "./shellFiles.ts";
-import { withTaskShell } from "./servedCommands.ts";
+import { inCommandWords, withTaskShell } from "./servedCommands.ts";
 import { FIX_1_WORDS, SERVED_REFUSAL } from "./refusalReplay.ts";
 
 /**

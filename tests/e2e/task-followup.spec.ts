@@ -159,12 +159,12 @@ test("a crewmate's follow-up is its own task, not a child, and the Firstmate hea
     originEvents.some((event) => event.kind === "decided" && event.actor === "firstmate"),
   ).toBe(true);
   const workEvents = originEvents.filter((event) => event.kind !== "decided");
-  expect(workEvents.map((event) => event.kind)).toEqual([
-    ...SPAWNED_TASK_START,
-    "linked",
-    "progress",
-    "report",
-  ]);
+  const kinds = workEvents.map((event) => event.kind);
+  const start = SPAWNED_TASK_START.length;
+  expect(kinds.slice(0, start)).toEqual(SPAWNED_TASK_START);
+  // One turn files the follow-up and notes progress as two commands, which end in either order.
+  expect(kinds.slice(start, -1).sort()).toEqual(["linked", "progress"]);
+  expect(kinds.at(-1)).toBe("report");
   expect(originEvents.find((event) => event.kind === "progress")).toMatchObject({
     actor: "crewmate",
     text: MOCK_PROGRESS_TEXT,

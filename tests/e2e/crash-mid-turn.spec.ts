@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { seatTool } from "../../src/core/axi/appToolWords";
 import { CRASH_HELD_WORDS } from "../../src/core/orchestrator/outageWakes";
 import { RESTART_REPLAY_NOTE } from "../../src/core/orchestrator/wakes";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
@@ -139,8 +140,8 @@ test("a crewmate turn the app stops under twice in a row is held with its messag
 
     await test.step("the first mate hears it once, with the ways on", async () => {
       const wake = toldFirstmate()[0] ?? "";
-      expect(wake).toContain(`update_task task ${task.key} unstick restart`);
-      expect(wake).toContain("steer_crewmate");
+      expect(wake).toContain(`${seatTool("update_task")} task ${task.key} unstick restart`);
+      expect(wake).toContain(seatTool("steer_crewmate"));
       // Told once: a later first mate turn does not carry the same wake again.
       const held = providerMessages(toldFirstmate().at(-1) ?? "").filter(
         (message) => message.role === "user" && message.text.includes(CRASH_HELD_WORDS),

@@ -634,7 +634,7 @@ async function runBoxedPair(
   writeFileSync(patch, `${git("diff", "--cached", "--binary")}\n`);
   git("reset", "-q", "HEAD", "--", "handbook-check.sh");
   unlinkSync(join(mirror, "handbook-check.sh"));
-  const opts = { ...options(root, "claude"), arm: "commands" as const };
+  const opts = { ...options(root, "claude") };
   const story = restartStory(base, { noPicture: "Only handbook text changes." });
   let turns = 0;
   const api = createServer(async (req, res) => {
@@ -1113,7 +1113,7 @@ it("refuses a comparison sheet whose named client is gone or reports another ver
     patch,
     "diff --git a/handbook-check.sh b/handbook-check.sh\nnew file mode 100644\n--- /dev/null\n+++ b/handbook-check.sh\n@@ -0,0 +1 @@\n+grep -Fx 'Journey stand-ins live beside the journey.' handbook.md\n",
   );
-  const opts = { ...options(root, "claude"), arm: "commands" as const };
+  const opts = { ...options(root, "claude") };
   const sheet = (executable: string) =>
     runEvaluation(opts, {
       module: comparisonEvaluation(
@@ -1226,7 +1226,7 @@ async function firstmateSeatFor(words: string) {
     module,
     firstmate,
     scratchDir("compare-firstmate-seat-"),
-    { ...options(root, "claude"), arm: "commands" as const },
+    { ...options(root, "claude") },
     [],
     module.comparison?.cases[index],
   );

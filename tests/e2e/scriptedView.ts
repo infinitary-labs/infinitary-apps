@@ -110,6 +110,7 @@ export function answerAsGiven(tool: string, printed: string): string {
 const json = (value: unknown) => JSON.stringify(value, null, 2);
 
 const GIVEN: Record<string, (given: Answer) => string> = {
+  integrations: (given) => JSON.stringify(given),
   github_read: ({ count, items, body, ...rest }) => {
     const whole =
       isAnswer(body) && count === 0

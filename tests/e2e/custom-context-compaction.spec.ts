@@ -2,6 +2,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { inSeatCommands } from "../../src/core/axi/appToolWords";
 import { SEAT_COMMAND_TOOL_NAME } from "../../src/core/axi/seatCommands";
 import {
   DELIVERY_CHANGES,
@@ -58,6 +59,7 @@ test("Firstmate compacts and keeps answering on a 48k custom model", async () =>
   const out = test.info().outputPath("wire");
   mkdirSync(out, { recursive: true });
   const log: Logged[] = [];
+  const whole = [DELIVERY_COMPLETE, DELIVERY_COMPACT].map(inSeatCommands);
   let calls = 0;
   const server = createServer(async (req, res) => {
     let raw = "";
@@ -106,8 +108,7 @@ test("Firstmate compacts and keeps answering on a 48k custom model", async () =>
     if (kind === "summary") entry.summaryInputChars = transcript.length;
     if (kind === "firstmate" && body.messages.at(-1)?.role === "user") {
       const context = servedContext(raw);
-      if (context?.delivery === DELIVERY_COMPLETE || context?.delivery === DELIVERY_COMPACT)
-        entry.context = "complete";
+      if (whole.includes(String(context?.delivery))) entry.context = "complete";
       if (context?.delivery === DELIVERY_CHANGES) entry.context = "changes";
       entry.recovery = context?.recovery !== undefined;
     }

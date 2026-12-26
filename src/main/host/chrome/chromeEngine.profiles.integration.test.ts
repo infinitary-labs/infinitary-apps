@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
@@ -11,6 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import {
   chrome,
+  engine,
   engines,
   local,
   NO_CLIPBOARD,
@@ -24,6 +26,7 @@ import { writeNodeStandIn } from "../../../../tests/helpers/nodeStandIn";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
 import { type ChromeEngine, ChromeUnavailable, createChromeEngine } from "./chromeEngine";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
+import { createEngineCopy } from "./engineCopy";
 
 /**
  * How the task browser's Chrome starts, why one is declined, and what its
@@ -362,5 +365,59 @@ describe.skipIf(!chrome)("the disk cache of a profile under the app data folder"
     expect(existsSync(profileDir)).toBe(false);
     expect(existsSync(join(caches, "task-browser-profiles", "chrome-1"))).toBe(false);
     expect(filesUnder(caches)).toEqual([]);
+  });
+});
+
+describe.skipIf(!chrome)("the app Chrome runs from", () => {
+  // The task's intent: on a Mac, another app's open of Google Chrome reaches
+  // the person's own Chrome while a task browser runs. macOS decides that by
+  // the folder each running copy was started from, which it lists.
+  it.runIf(process.platform === "darwin")(
+    "runs from a copy of Chrome's app that macOS does not take for the installed one",
+    async () => {
+      const { open } = await opening();
+      const dir = scratchDir("chrome-engine-");
+      const folder = join(dir, "app");
+      const copy = createEngineCopy({ folder, env: chromiumTempEnv, log: () => undefined });
+      // macOS checks a new copy's files at its first run, which the copy
+      // does before any browser is given it.
+      expect(await copy.executableFor(String(chrome))).toBe(chrome);
+      await copy.settled();
+      const running = engine(dir, undefined, undefined, undefined, copy.executableFor);
+      const page = await running.open(open);
+      expect(await page.load(local("/facts"))).toEqual({ ok: true, status: 200 });
+      expect(JSON.parse(await until(() => textOf(page, "webdriver"))).brands).toContain(
+        "Google Chrome",
+      );
+      const processes = execFileSync("/bin/ps", ["-axo", "pid=,command="], { encoding: "utf8" });
+      const browser = processes
+        .split("\n")
+        .find((line) => line.includes(`--user-data-dir=${join(dir, "profile")}`));
+      const [, pid, command] = /^\s*(\d+)\s+(.*)$/.exec(browser ?? "") ?? [];
+      expect(command).toContain(`${folder}/`);
+      const listed = execFileSync(
+        "/usr/bin/lsappinfo",
+        ["info", "-only", "bundlepath", `#${pid}`],
+        {
+          encoding: "utf8",
+        },
+      );
+      expect(listed).toContain(`${folder}/`);
+      expect(listed).not.toContain("Google Chrome.app");
+      page.close();
+    },
+    240_000,
+  );
+
+  // A computer may refuse to run an app from outside Applications.
+  it("opens with the installed Chrome when its copy does not start", async () => {
+    const { open } = await opening();
+    const dir = scratchDir("chrome-engine-");
+    const copy = join(dir, "copy-that-ends-at-start");
+    writeFileSync(copy, "#!/bin/sh\nexit 3\n", { mode: 0o755 });
+    const running = engine(dir, undefined, undefined, undefined, async () => copy);
+    const page = await running.open(open);
+    expect(await page.load(local("/facts"))).toEqual({ ok: true, status: 200 });
+    page.close();
   });
 });

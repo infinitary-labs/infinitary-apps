@@ -1456,7 +1456,42 @@ An installed engine on that page shows no line, since nothing has shown Google r
 
 ### The person's own browser on a Mac
 
-On a Mac, the installed engine's Chrome or Edge is the person's own app run from its own bundle, so macOS counts it as that browser running (outside request #1044). macOS sends a running copy of a browser the Dock click on its icon and every link another app opens in it, to the copy that started first, so while the person's own copy is not running, or started after it, the engine's copy gets them. macOS lets no other program change how it counts a running app, so the engine hands each on to the person's own copy instead (`ownBrowser`, `src/main/host/chrome/chromeEngine.ts`):
+On a Mac,
+the installed engine's Chrome or Edge is the person's own signed app,
+so macOS counts it as that browser running (outside request #1044). macOS sends an open by name or bundle id,
+an activation that follows it,
+and each link another app opens,
+to the running copy that started first,
+and computer-use apps reach the browser that way.
+
+**Chrome runs from a clone of its app** (`createEngineCopy`,
+`src/main/host/chrome/engineCopy.ts`),
+so that macOS gives those to the person's own Chrome. macOS does so when the running copy that started first runs from a folder whose name differs from the installed app's,
+whether the person's Chrome is running or not.
+With no copy running, probes with a stand-in app show macOS preferring an installed app that has run since it was installed or updated.
+Without that run it can give an open by bundle id or a link to the clone: for an app never run, or one in `~/Applications` updated since.
+So the host runs each installed version once before it clones it: headless, with a profile and keychain of its own (`--version` quits before macOS counts a run).
+The stand-in has no updater, so what Chrome's own update tells macOS is not in those probes.
+
+- The host clones the installed `Google Chrome.app` with `cp -c` into `task-browser-app/<version>/Task Browser Chrome.app` under the app's data.
+  The name must differ from the installed app's and still end in `.app`, which Chrome finds its own app by.
+  APFS clones take no more disk, and the folder is excluded from backups, which would keep the whole app again.
+- macOS checks an app's files the first time they run from a new place, about half a minute for Chrome's, which is past the engine's start limit.
+  So the host runs the clone once with `--version`, which opens no window and no profile, and starts browsers from it only after that.
+  Until then a browser starts from the installed app, so none waits.
+- A person who has used task browsers gets the clone made as the app starts; anyone else at their first task browser.
+  A kept-profile Chrome that started from the installed app first stays there until the app quits.
+- The clone's bytes and signature are the installed app's, so it keeps the entitlement a passkey needs, and its profiles and saved sign-ins are the same folders as before.
+- A clone is kept across the app's runs, named by a hash of the app's `Info.plist`, so an update gets a clone of its own.
+  A running Chrome keeps reading the clone it started from, and the clones of other versions go when the app next starts.
+- Chrome's updater finds an install by its app's path, so the clone must never register itself with it: `--disable-updater-scheduler` keeps Chrome from doing that on its own.
+- A clone that cannot be made, run or started leaves the installed app to start from.
+
+An app that lists the running processes of Chrome's bundle id itself can still pick the engine's first; macOS offers no way to leave that list.
+
+**Edge, and Chrome started from where it is installed,** still receive what was meant for the person's own browser.
+Edge is not cloned, since how its updater takes to a clone has not been seen.
+The engine hands each such thing on to the person's own copy (`ownBrowser`, `src/main/host/chrome/chromeEngine.ts`), for Chrome from its clone too, since a Dock click may still reach a running one:
 
 - A page Chrome opens with no opener and with an address no page of its own asked to open (`fromOutside`), a web or file address, came from another app: it closes without running, the window it came out in goes back to the Dock, and the person's own copy opens the address.
   A page's own new tab, such as a link it opens with a modifier key, also has no opener, but its page asked first (`Page.frameRequestedNavigation`, `Page.windowOpen`), and Chrome names no address until it runs, so it opens as the browser's second page ("Installed browser engines").

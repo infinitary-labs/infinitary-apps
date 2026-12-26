@@ -342,8 +342,10 @@ export function engine(
   kept?: { kept: true },
   claims?: (url: string) => boolean,
   ownBrowser?: (url: string | undefined) => void,
+  startFrom?: (installed: string) => Promise<string>,
 ): ChromeEngine {
   const made = createChromeEngine({
+    ...(startFrom ? { startFrom } : {}),
     ...kept,
     ...(claims ? { claims } : {}),
     ...(ownBrowser ? { ownBrowser } : {}),

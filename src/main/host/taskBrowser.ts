@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { rm } from "node:fs/promises";
+import { access, rm } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
 import { join } from "node:path";
 import { GUARD_SIGN_IN_HOST } from "@core/browser/connectionGuard";
@@ -45,6 +45,7 @@ import {
   removeCachesOutside,
 } from "./chrome/chromeEngine";
 import { readInstalledBrowserPolicy } from "./chrome/chromePolicy";
+import { createEngineCopy } from "./chrome/engineCopy";
 import { findInstalledBrowser, ownBrowserArguments } from "./chrome/findChrome";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 import { inputThroughFrames } from "./offscreenInput";
@@ -1011,6 +1012,7 @@ export function createTaskBrowserHost(
   // Leftovers of browsers' own profiles from a run that ended without
   // closing them go before any browser makes its own there.
   const cleared = rm(freshProfiles(), { recursive: true, force: true }).catch(() => undefined);
+  prepareEngineCopy();
   // So does each profile's folder in the cache folder, where an older version
   // left Chrome's disk cache, outside the profile the files command refuses.
   void removeCachesOutside(
@@ -1076,6 +1078,32 @@ export function createTaskBrowserHost(
       },
     },
   };
+}
+
+/** Chrome from its own copy on a Mac (`./chrome/engineCopy.ts`), once the host is made. */
+let startEngineFrom: ((installed: string) => Promise<string>) | undefined;
+
+/**
+ * On a Mac, makes the copy of Chrome that task browsers start from. A person
+ * who has used task browsers gets it made as the app starts, before a task
+ * asks for one; anyone else at their first.
+ */
+function prepareEngineCopy(): void {
+  if (hostPlatform() !== "darwin") return;
+  const folder = join(app.getPath("userData"), "task-browser-app");
+  const copy = createEngineCopy({
+    folder,
+    env: () => hostEnv(),
+    log: (line) => console.info(line),
+  });
+  startEngineFrom = copy.executableFor;
+  const installed = findInstalledBrowser("chrome", "darwin", process.env, homedir());
+  if (!installed) return;
+  const profiles = [keptBrowserProfile("chrome"), emptyBrowserProfile("chrome")];
+  void Promise.any(profiles.map((profile) => access(profile))).then(
+    () => copy.executableFor(installed),
+    () => undefined,
+  );
 }
 
 /** The profile folder of an installed browser's empty contexts under the app's data. */
@@ -1197,6 +1225,9 @@ function chromeEngine(
     ...(hostPlatform() === "darwin"
       ? { ownBrowser: (url) => openOwnBrowser(executable(), url) }
       : {}),
+    // Edge is left where it is installed: its updater reads an app's own path,
+    // and how it takes to a copy has not been seen.
+    ...(browser === "chrome" && startEngineFrom ? { startFrom: startEngineFrom } : {}),
     ...(options.kept ? { kept: true as const } : {}),
     ...(options.fresh ? { fresh: options.fresh } : {}),
   });

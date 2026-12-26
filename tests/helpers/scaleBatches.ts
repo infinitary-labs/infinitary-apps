@@ -14,12 +14,8 @@ import { scratchDir } from "./scratchDirs";
 
 /** The changes the held batch carries, inside the 33 to 58 that batches of Dec 23 and 24 held. */
 export const HELD = 40;
-/**
- * The waiting changes that edit a line a held change also edits, the same number at every line
- * size: practice compares each clashing change with every change ahead of it, so a share of the
- * line that clashes makes its git work grow with the line times that share.
- */
-const CLASHING = 3;
+/** One waiting change in five edits a line a held change also edits, at every line size. */
+const CLASHING_SHARE = 5;
 const REPO = "repo-scale-batches";
 const AUTHOR = "Meter Dev <dev@example.com> 1790000000 +0000";
 
@@ -75,8 +71,9 @@ function project(changes: number) {
       "\n",
     ].join("");
   const branch = (i: number) => `inf/change-${i}`;
-  // Held changes are 0 to HELD - 1; each clashing change, first in the waiting line, edits one's file.
-  const fileOf = (i: number) => (i >= HELD && i - HELD < CLASHING ? i - HELD : i);
+  // Held changes are 0 to HELD - 1; every fifth waiting change edits a held change's file.
+  const fileOf = (i: number) =>
+    i >= HELD && (i - HELD) % CLASHING_SHARE === 0 ? (i - HELD) / CLASHING_SHARE : i;
   const stream = [
     commit(
       "refs/heads/main",

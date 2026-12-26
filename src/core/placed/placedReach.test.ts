@@ -22,6 +22,7 @@ import {
   model,
   placedWorldHooks,
   said,
+  savedPlaceAtHome,
   stops,
   updatingNow,
   world,
@@ -928,7 +929,7 @@ describe("a task that runs on a computer that runs work", () => {
       await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
 
       const ledger = new PlacedLedger(crewmatePlacedDir(home.paths, taskId));
-      const lastEnd = ledger.place().ended;
+      const lastEnd = (await savedPlaceAtHome(home, at.deviceId, taskId)).ended;
       let terminalSeq: number | undefined;
       let firstStarted: number | undefined;
       let nextStarted: number | undefined;

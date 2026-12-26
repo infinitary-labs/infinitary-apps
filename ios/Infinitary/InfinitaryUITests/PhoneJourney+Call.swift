@@ -80,13 +80,13 @@ extension PhoneJourney {
         _ = try await readPhoneUntil(45, interval: 1, read: { try await self.home("call-held", method: "GET")["held"] as? Int }, until: { $0 == 1 })
         try await callWrites("important card", item: "turn-2", settled: true)
         callYou("Show me the next. important card")
-        picture("call-turn-added")
+        callPicture("call-turn-added")
         _ = try await home("call-finish", body: "Show me the next important card.")
         callYou("Said on a call, Show me the next important card.", exactly: true)
         _ = try await home("call-answer")
         callLine("The next important card is in front of you.", timeout: 45)
         callYou("Said on a call, Show me the next important card.", exactly: true)
-        picture("call-turn-answered")
+        callPicture("call-turn-answered")
     }
 
     /// The same plan: while words arrive a line keeps its newest in sight, and the voice's words show as they are heard and
@@ -123,7 +123,7 @@ extension PhoneJourney {
         XCTAssertTrue(row.label.contains(card), row.label)
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "last-turn-press-you").firstMatch.label.contains("Use it"), app.debugDescription)
         callYou("Use it, please.")
-        picture("call-turn-press")
+        callPicture("call-turn-press")
     }
 
     /// Two requests said before the first was answered stand in one bubble, which becomes the recorded message as it is.
@@ -136,7 +136,7 @@ extension PhoneJourney {
         _ = try await readPhoneUntil(45, interval: 1, read: { try await self.home("call-held", method: "GET")["held"] as? Int }, until: { $0 == 1 })
         _ = try await home("call-answer")
         callLine("It is North Harbour, and the crew knows.", timeout: 45)
-        picture("call-spoken-message")
+        callPicture("call-spoken-message")
     }
 
     /// The plan's rule 8: after the call too, on the strip and in the Conversation, a turn's spoken messages are one bubble.
@@ -167,7 +167,7 @@ extension PhoneJourney {
         callYou("Said on a call, Which card needs me first?", exactly: true)
         _ = try await home("call-say", body: callJSON(["words": "The harbour card does."]))
         callLine("The harbour card does.")
-        picture("call-older-home")
+        callPicture("call-older-home")
         _ = try await home("call-ask", body: "Name it North Harbour")
         // The recorded round took the caption's place, so beside a card it waits for the box's focus.
         let focused = focusBoxForLastTurn()
@@ -197,6 +197,19 @@ extension PhoneJourney {
         let bubble = app.descendants(matching: .any).matching(identifier: "last-turn-you").firstMatch
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: exactly ? "label == %@" : "label CONTAINS %@", words), object: bubble, timeout: timeout),
                        .completed, "The bubble never read \(words): \(app.debugDescription)")
+    }
+
+    /// A picture once the newest bubble holds still: its words read as changed before their cross-fade has drawn them.
+    private func callPicture(_ name: String) {
+        let bubble = app.descendants(matching: .any).matching(identifier: "last-turn-you").firstMatch
+        var last: Data?
+        let still = NSPredicate { _, _ in
+            let now = bubble.exists ? bubble.screenshot().pngRepresentation : nil
+            defer { last = now }
+            return now != nil && now == last
+        }
+        XCTAssertEqual(waitForPhonePredicate(still, object: nil, timeout: 10), .completed, "The bubble never held still for \(name)")
+        picture(name)
     }
 
     /// The first mate's line of the newest round.
@@ -357,7 +370,7 @@ extension PhoneJourney {
         tapOnPhone(app.buttons["call-end"])
         callIsOver()
         callYou(long)
-        picture("call-turn-arabic-large-settled")
+        callPicture("call-turn-arabic-large-settled")
         try await callReads("The voice is closed") { $0.opened == 7 && $0.closed == 7 }
         try await relaunch(englishPhone)
     }

@@ -4,9 +4,10 @@ import { stopsWithoutWaiting } from "./stopWithoutWaiting";
 
 /**
  * The guard outside this server, as a utility process (docs/run.md, "When
- * the system pauses it"): macOS pauses only the server itself, which carries
- * the mark that allows it, and leaves the app's helpers running. The entry
- * is the built `silenceGuardProcess` (src/core/silence/guardProcess.ts).
+ * the system pauses it"): macOS pauses one program at a time and leaves the
+ * app's helpers running, so this one still looks while the server is paused,
+ * where the server's withdrawn permission (./macPauseMark.ts) did not hold.
+ * The entry is the built `silenceGuardProcess` (src/core/silence/guardProcess.ts).
  */
 export function createSilenceGuardSpawner(entryPath: string): HostChildSpawner {
   return {

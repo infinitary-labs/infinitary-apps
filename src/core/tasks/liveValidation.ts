@@ -14,8 +14,10 @@ import {
   latestValidationRun,
   plannedGapProblem,
   sameCheckReach,
+  sameForgeWrite,
   sameScenario,
   scenariosOfRun,
+  sentForgePath,
   standingGap,
   unprovenRequired,
   type ValidationAllowance,
@@ -329,13 +331,25 @@ export function recordValidation(
       // A prerequisite publication is tied to the branch its version is
       // published from: a request that names none takes that branch, so its
       // approval covers the branch's later versions instead of asking again.
-      const request =
-        input.request.kind === "effect" &&
-        input.request.prerequisitePublication &&
-        !input.request.publication &&
-        context.publication
-          ? { ...input.request, publication: context.publication }
+      // A write is kept as the path the gateway sends (`sentForgePath`), so
+      // its card, its gate and a later identical request all read one path.
+      const asked =
+        input.request.kind === "effect" && input.request.forgeWrite
+          ? {
+              ...input.request,
+              forgeWrite: {
+                ...input.request.forgeWrite,
+                path: sentForgePath(input.request.forgeWrite.path),
+              },
+            }
           : input.request;
+      const request =
+        asked.kind === "effect" &&
+        asked.prerequisitePublication &&
+        !asked.publication &&
+        context.publication
+          ? { ...asked, publication: context.publication }
+          : asked;
       if (request.head !== context.head)
         fail(
           `request.head is ${request.head}, and this task's branch head is ${context.head}. Send request.head ${context.head}.`,
@@ -986,12 +1000,7 @@ function unresolvedWrite(
         other.request.destination === request.destination
       );
     }
-    return (
-      previous?.host === write.host &&
-      previous.method === write.method &&
-      previous.path === write.path &&
-      previous.bodyDigest === write.bodyDigest
-    );
+    return previous !== undefined && sameForgeWrite(previous, write);
   });
 }
 
@@ -1025,11 +1034,15 @@ type EffectRequest = Extract<ValidationRequest, { kind: "effect" }>;
 
 /** Whether two write requests ask the same thing: every field but the id and the version asked at. */
 function sameWriteRequest(a: EffectRequest, b: EffectRequest): boolean {
-  const { id: _a, head: _aHead, ...aRest } = a;
-  const { id: _b, head: _bHead, ...bRest } = b;
+  const { id: _a, head: _aHead, forgeWrite: aWrite, ...aRest } = a;
+  const { id: _b, head: _bHead, forgeWrite: bWrite, ...bRest } = b;
   // The schema's parse gives every request its fields in one order, as the
-  // check that a request id names unchanged contents relies on.
-  return JSON.stringify(aRest) === JSON.stringify(bRest);
+  // check that a request id names unchanged contents relies on. A write
+  // recorded before its path was kept as sent still matches by `sameForgeWrite`.
+  return (
+    (aWrite && bWrite ? sameForgeWrite(aWrite, bWrite) : aWrite === bWrite) &&
+    JSON.stringify(aRest) === JSON.stringify(bRest)
+  );
 }
 
 /**

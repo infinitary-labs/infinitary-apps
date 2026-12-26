@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { AUTHOR_MEDIA, AUTHOR_URLS, authorDescription } from "../helpers/authorStory";
+import { AUTHOR_MEDIA, AUTHOR_URLS, AUTHOR_WHY, authorDescription } from "../helpers/authorStory";
 import { scratchDir } from "../helpers/scratchDirs";
 import { cardBody } from "./frames";
 import { STUB_USER_ID, seedGitHubSignIn, seedRepo, startGitHubStub } from "./githubStub";
@@ -96,7 +96,7 @@ test("someone else's own story opens in a fold on their merge card, pictures and
     };
     await open();
     await expect(fold).toContainText(m.authorStoryUnchecked({ handle: author.login }));
-    await expect(fold).toContainText("The footer cut its last word on narrow windows");
+    await expect(fold).toContainText(AUTHOR_WHY);
     await expect(fold).not.toContainText(m.authorStoryPictureMissing());
 
     // Their before and after are one picture split by a line, as the app draws its own stories.

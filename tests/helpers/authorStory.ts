@@ -37,6 +37,7 @@ const GITLAB: Record<Name, string> = {
   drag: "/uploads/a1b2c3d4e5f60718293a4b5c6d7e8f90/recording.mp4",
 };
 export const AUTHOR_URLS = { github: GITHUB, gitlab: GITLAB };
+export const AUTHOR_WHY = "The footer cut its last word on narrow windows (seen at 1,280 px).";
 
 export function authorChange(
   host: "github" | "gitlab" = "github",
@@ -75,7 +76,7 @@ export function authorChange(
       fullName: "example-studio/evidence-sample",
       visibility: "public",
     },
-    why: ["The footer cut its last word on narrow windows (seen at 1,280 px)."],
+    why: [AUTHOR_WHY],
     whatChanged: ["The footer takes the free width first, then a second line."],
     before: ["The last word was cut."],
     after: ["The whole line reads at every width."],

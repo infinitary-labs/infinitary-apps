@@ -25,6 +25,7 @@ import {
   type SeatCommandStep,
   seatCommandsNote,
   seatCommandTool,
+  seatServing,
   seatToolSpec,
 } from "./seatCommands";
 import { SEAT_COMMANDS } from "./seatRegistry";
@@ -79,7 +80,9 @@ describe("the first mate's commands", () => {
   it("give each tool it holds one verb, and leave only read_more a tool", async () => {
     const held = (await firstmateTools()).map((tool) => tool.name);
     const verbsOf = (name: string) => VERBS.filter(({ tool }) => tool === name).length;
-    expect(held.filter((name) => verbsOf(name) !== 1)).toEqual(["read_more"]);
+    expect(held.filter((name) => verbsOf(name) !== 1)).toEqual([]);
+    const served = seatServing(await firstmateTools(), 10_000).tools;
+    expect(served.map((tool) => tool.name)).toEqual(["app_command", "read_more"]);
     expect(VERBS.filter(({ tool }) => !held.includes(tool))).toEqual([]);
     expect(new Set(VERBS.map(({ words }) => words)).size).toBe(VERBS.length);
   });

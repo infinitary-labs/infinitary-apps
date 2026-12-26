@@ -26,8 +26,9 @@ import { scratchDir } from "./scratchDirs";
  * The Firstmate's whole tool set, read off the live agent: a
  * `FirstmateAgent` with every optional host side present attaches once, and
  * these are the bound tools its session factory received, behind the command
- * tool that runs them and the one that reads a long answer on. The self-source pin, the Claude-side check and the
- * Claude census read it, so none of them keeps a second copy of the set.
+ * tool that runs them and the one that reads a long answer on. The self-source
+ * pin, the Claude-side check and the Claude census read it, so none of them
+ * keeps a second copy of the set.
  * A census reads what the tools say; nothing here runs one.
  */
 export async function firstmateTools(): Promise<BoundTool[]> {

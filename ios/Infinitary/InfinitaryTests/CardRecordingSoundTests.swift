@@ -15,6 +15,7 @@ import XCTest
         for sounding in [true, false] {
             try session.setCategory(.soloAmbient)
             let recording = MemoryCardRecording(bytes: try bytes(sounding: sounding), onCall: { false })
+            recording.player.appliesMediaSelectionCriteriaAutomatically = false
             await recording.readySound()
             XCTAssertEqual(recording.player.timeControlStatus, .paused, "Nothing plays before the session is ready")
             XCTAssertEqual(session.category, .playback, "sounding: \(sounding)")
@@ -39,6 +40,7 @@ import XCTest
                     bytes: bytes, onCall: { phone.onCall },
                     ready: { phone.asked.append($0 ? "ready" : "ready mixing") }, end: { phone.asked.append("let go") })
                 let player = try XCTUnwrap(recording).player
+                player.appliesMediaSelectionCriteriaAutomatically = false
                 let started = "sounding: \(sounding), a call on at each moment: \(onCall)"
                 func asked(_ moment: Int, _ expected: String?) {
                     XCTAssertEqual(phone.asked, onCall[moment] ? [] : expected.map { [$0] } ?? [], "moment \(moment), \(started)")
@@ -81,8 +83,9 @@ import XCTest
     private final class Phone { var onCall = false; var asked: [String] = [] }
 
     /// The check's simulators run on machines with no sound output, where a player waits minutes for one as soon as it
-    /// has loaded a sound track that is on. So the recording's own header marks its sound track off: the app still finds
-    /// the track, and the player opens no sound output for it.
+    /// has loaded a sound track that is on. So the recording's own header marks its sound track off, and each test keeps
+    /// its player from picking the track itself (`appliesMediaSelectionCriteriaAutomatically`): the app still finds the
+    /// track, and the player opens no sound output for it.
     private func bytes(sounding: Bool) throws -> Data {
         let name = sounding ? "moving-box-sound" : "moving-box"
         var bytes = try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: name, withExtension: "mp4")))

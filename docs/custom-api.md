@@ -685,4 +685,4 @@ No screen shows an id:
 the Crewmate tab's lines and Observe's live rows carry one longer than 256 characters as its first 128,
 a colon and a SHA-256 (`shortCallId` in `src/core/session/shortCallId.ts`),
 as the audit stream does,
-and no phone receives one.
+and the phones' Crewmate tab reads the same lines.
